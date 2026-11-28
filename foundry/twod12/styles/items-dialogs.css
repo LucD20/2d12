@@ -5,114 +5,243 @@
    checkwindow.mjs, pickwindow.mjs, classwindow.mjs, item-sheet.mjs, and utility windows.
    ============================================================================ */
 
-/* 1. Attack & Save Action Roll Dialog (.twod12.rolldlg / .rd) */
+/* 1. Attack & Save Action Roll Dialog (.twod12.rolldlg / .rd)
+   Sole owner of Roll Dialog styling (legacy overrides retired from build-theme.mjs/theme.css). */
 .twod12-type .twod12.rolldlg,
 .twod12-type .twod12.rolldlg .window-content {
-  background: var(--ui-bg) !important;
-  color: var(--ui-ink) !important;
-  font-family: var(--ui-font-body) !important;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+  --cc-bg: var(--ui-panel);
+  --cc-line: var(--ui-border);
+  --cc-ink: var(--ui-ink);
+  --cc-mute: var(--ui-mute);
+  --cc-panel: var(--ui-band);
+  --cc-gold: var(--ui-gold);
+  --cc-gline: var(--ui-border);
+  --cc-vig: var(--ui-vigor);
+  --cc-res: var(--ui-resolve);
+  --cc-btn: var(--ui-btn-primary-bg);
+  --cc-btn2: var(--ui-border-strong);
+  --rd-box: var(--ui-panel-2);
+  --rd-boxline: var(--ui-border);
+  --rd-buff: var(--ui-t2-bg);
+  --rd-debuff: var(--ui-t1-bg);
+  --rd-label: var(--ui-mute);
+  --rd-boon: var(--ui-boon);
+  --rd-bane: var(--ui-bane);
+}
+
+.twod12-type .twod12.rolldlg .window-header {
+  background: var(--ui-band);
+  color: var(--ui-ink);
+  border-bottom: 1px solid var(--ui-rule-gold);
+}
+.twod12-type .twod12.rolldlg .window-header button {
+  color: var(--ui-ink);
 }
 
 .twod12-type .twod12.rolldlg .rd-body {
-  padding: 10px 12px !important;
-  gap: 10px !important;
+  padding: 10px 12px;
+  gap: 10px;
 }
 
 /* Action Card inside Roll Dialog — Illuminated Double-Rule Frame */
 .twod12-type .twod12.rolldlg .rd-card {
-  background: var(--ui-panel) !important;
-  border: 1px solid var(--ui-rule-gold) !important;
-  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner) !important;
-  border-radius: var(--ui-radius-md) !important;
-  padding: 10px 12px !important;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-rule-gold);
+  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner);
+  border-radius: var(--ui-radius-md);
+  padding: 10px 12px;
+  margin: 0;
+  font: 400 13.5px/1.45 var(--ui-font-body);
+  color: var(--ui-ink);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Illuminated Header Band (.rdc-head) */
 .twod12-type .twod12.rolldlg .rdc-head {
-  background: var(--ui-band) !important;
-  border-top: 1px solid var(--ui-rule-gold) !important;
-  border-bottom: 1px solid var(--ui-border) !important;
-  margin: -4px -6px 8px !important;
-  padding: 6px 10px !important;
-  align-items: center !important;
+  display: flex;
+  align-items: center;
+  gap: 0 12px;
+  background: var(--ui-band);
+  border-top: 1px solid var(--ui-rule-gold);
+  border-bottom: 1px solid var(--ui-border);
+  margin: -4px -6px 8px;
+  padding: 6px 10px;
 }
 
-.twod12-type .twod12.rolldlg .rd-name {
-  font-family: var(--ui-font-display) !important;
-  font-variant: small-caps !important;
-  font-size: 18px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.04em !important;
-  color: var(--ui-gold) !important;
+.twod12-type .twod12.rolldlg .rdc-head .rd-name {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  color: var(--ui-gold);
 }
 
-.twod12-type .twod12.rolldlg .rdc-cost.rd-freq {
-  background: var(--ui-panel) !important;
-  color: var(--ui-ink) !important;
-  border: 1px solid var(--ui-border) !important;
-  border-radius: var(--ui-radius-sm) !important;
-  padding: 2px 8px !important;
-  font-weight: 700 !important;
+.twod12-type .twod12.rolldlg .rdc-head .rdc-cost.rd-freq {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  height: auto;
+  padding: 2px 9px;
+  margin: 0;
+  background: var(--ui-panel-2);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border-strong);
+  border-left: 3px solid var(--fq, var(--ui-rule-gold));
+  border-radius: var(--ui-radius-sm);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .twod12-type .twod12.rolldlg .rdc-flavor {
-  color: var(--ui-mute) !important;
+  font-family: var(--ui-font-display);
   font-style: italic;
-  border-bottom: 1px solid var(--ui-border) !important;
-  padding-bottom: 6px !important;
-  margin-bottom: 6px !important;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ui-mute);
+  text-align: left;
+  padding: 0 0 6px;
+  margin: 0 0 6px;
+  border-bottom: 1px solid var(--ui-border);
 }
 
 .twod12-type .twod12.rolldlg .rdc-traits {
-  color: var(--ui-ink) !important;
-  border-bottom: 1px solid var(--ui-rule-gold) !important;
-  padding-bottom: 5px !important;
-  margin-bottom: 6px !important;
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-ink);
+  padding: 0 0 5px;
+  margin: 0 0 6px;
+  border: 0;
+  border-bottom: 1px solid var(--ui-rule-gold);
 }
+.twod12-type .twod12.rolldlg .rdc-traits .rd-trait {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.twod12-type .twod12.rolldlg .rdc-traits i {
+  font-style: normal;
+  margin: 0 0.45em;
+  opacity: 0.55;
+}
+
+.twod12-type .twod12.rolldlg .rdc-grid {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+.twod12-type .twod12.rolldlg .rdc-gl {
+  display: inline-flex;
+  gap: 0 1.1rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.twod12-type .twod12.rolldlg .rdc-l {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  gap: 0.6rem;
+  margin: 2px 0;
+  align-items: baseline;
+}
+.twod12-type .twod12.rolldlg .rdc-l > b,
+.twod12-type .twod12.rolldlg .rdc-grid b {
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.rolldlg .rdc-l > b .rd-tforce {
+  all: unset;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  color: inherit;
+}
+.twod12-type .twod12.rolldlg .rdc-l > b .rd-tforce:hover,
+.twod12-type .twod12.rolldlg .rdc-l.forced > b .rd-tforce {
+  color: var(--ui-gold);
+  text-decoration: underline;
+}
+.twod12-type .twod12.rolldlg .rdc-l.rd-forcable {
+  cursor: pointer;
+}
+.twod12-type .twod12.rolldlg .rdc-l.rd-forcable:hover {
+  filter: brightness(1.08);
+}
+
+/* Damage pool coloring & notes inside cardHtml */
+.twod12-type .twod12.rolldlg .rdc-pv.v { color: var(--ui-vigor); font-weight: 700; }
+.twod12-type .twod12.rolldlg .rdc-pv.r { color: var(--ui-resolve); font-weight: 700; }
+.twod12-type .twod12.rolldlg .rdc-pv .rd-sub { color: var(--ui-gold); }
+.twod12-type .twod12.rolldlg .rdc-chg { color: var(--ui-success); font-weight: 600; font-size: 12.5px; }
+.twod12-type .twod12.rolldlg .rdc-avg { color: var(--ui-faint); font-size: 12px; margin-left: 0.5em; white-space: nowrap; }
+.twod12-type .twod12.rolldlg .rdc-l .rd-rider { display: inline; margin: 0; }
+.twod12-type .twod12.rolldlg .rdc-l small { font-weight: 400; color: var(--ui-mute); }
+.twod12-type .twod12.rolldlg .rd-step { color: var(--ui-gold); font-size: 12.5px; margin-top: 4px; }
 
 /* Tier 1 / 2 / 3 / Critical lines inside cardHtml (.rdc-l) — Muted Palette A left bar + crisp ink */
 .twod12-type .twod12.rolldlg .rdc-l.t1,
 .twod12-type .twod12.rolldlg .rdc-l.t2,
 .twod12-type .twod12.rolldlg .rdc-l.t3,
 .twod12-type .twod12.rolldlg .rdc-l.crit {
-  padding: 4px 8px !important;
-  margin: 2px 0 !important;
-  border-radius: var(--ui-radius-sm) !important;
+  padding: 4px 8px;
+  margin: 2px 0;
+  border-radius: var(--ui-radius-sm);
 }
 .twod12-type .twod12.rolldlg .rdc-l.t1 {
-  background: var(--ui-t1-tint) !important;
-  border-left: 3px solid var(--ui-t1-bg) !important;
+  background: var(--ui-t1-tint);
+  border-left: 3px solid var(--ui-t1-bg);
 }
 .twod12-type .twod12.rolldlg .rdc-l.t2 {
-  background: var(--ui-t2-tint) !important;
-  border-left: 3px solid var(--ui-t2-bg) !important;
+  background: var(--ui-t2-tint);
+  border-left: 3px solid var(--ui-t2-bg);
 }
 .twod12-type .twod12.rolldlg .rdc-l.t3 {
-  background: var(--ui-t3-tint) !important;
-  border-left: 3px solid var(--ui-t3-bg) !important;
+  background: var(--ui-t3-tint);
+  border-left: 3px solid var(--ui-t3-bg);
 }
 .twod12-type .twod12.rolldlg .rdc-l.crit {
-  background: var(--ui-crit-tint) !important;
-  border-left: 3px solid var(--ui-crit-border) !important;
+  background: var(--ui-crit-tint);
+  border-left: 3px solid var(--ui-crit-border);
 }
 .twod12-type .twod12.rolldlg .rdc-l.forced {
-  outline: 1.5px solid var(--ui-rule-gold) !important;
+  outline: 1.5px solid var(--ui-rule-gold);
 }
-.twod12-type .twod12.rolldlg .rdc-l > b,
-.twod12-type .twod12.rolldlg .rdc-l .rd-tforce {
-  font-family: var(--ui-font-display) !important;
-  font-variant: small-caps !important;
-  letter-spacing: 0.03em !important;
-  color: var(--ui-ink) !important;
+.twod12-type .twod12.rolldlg .rdc-l.t1 > b,
+.twod12-type .twod12.rolldlg .rdc-l.t2 > b,
+.twod12-type .twod12.rolldlg .rdc-l.t3 > b,
+.twod12-type .twod12.rolldlg .rdc-l.crit > b {
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+  color: var(--ui-ink);
 }
 
 /* Roll Modifiers Panel (.rd-roll) — Illuminated Frame */
 .twod12-type .twod12.rolldlg .rd-roll {
-  background: var(--ui-panel) !important;
-  border: 1px solid var(--ui-border) !important;
-  border-top: 2px solid var(--ui-rule-gold) !important;
-  border-radius: var(--ui-radius-md) !important;
-  padding: 10px 12px !important;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-top: 2px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-md);
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -120,141 +249,302 @@
 
 /* Hero Dice / Save Summary Strip (.rd-dice) */
 .twod12-type .twod12.rolldlg .rd-dice {
-  background: var(--ui-panel-2) !important;
-  border: 1px solid var(--ui-border) !important;
-  border-left: 3px solid var(--ui-rule-gold) !important;
-  border-radius: var(--ui-radius-sm) !important;
-  padding: 7px 10px !important;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-sm);
+  padding: 7px 10px;
   font-variant-numeric: tabular-nums;
 }
-
 .twod12-type .twod12.rolldlg .rd-dtxt {
-  font-family: var(--ui-font-display) !important;
-  font-size: 16px !important;
-  color: var(--ui-gold) !important;
+  font-family: var(--ui-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ui-gold);
+}
+.twod12-type .twod12.rolldlg .rd-net {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  font: 700 11px/1.45 var(--ui-font-body);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  margin-left: 4px;
+}
+.twod12-type .twod12.rolldlg .rd-net.up {
+  color: var(--ui-boon);
+  border-color: color-mix(in srgb, var(--ui-boon) 45%, var(--ui-border));
+  background: color-mix(in srgb, var(--ui-boon) 14%, transparent);
+}
+.twod12-type .twod12.rolldlg .rd-net.down {
+  color: var(--ui-bane);
+  border-color: color-mix(in srgb, var(--ui-bane) 45%, var(--ui-border));
+  background: color-mix(in srgb, var(--ui-bane) 14%, transparent);
+}
+.twod12-type .twod12.rolldlg .rd-net.zero {
+  color: var(--ui-mute);
 }
 
 .twod12-type .twod12.rolldlg .rd-mhead {
-  font-family: var(--ui-font-display) !important;
-  font-variant: small-caps !important;
-  letter-spacing: 0.05em !important;
-  color: var(--ui-gold) !important;
-  font-size: 12px !important;
-  margin: 0 !important;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  color: var(--ui-gold);
+  font-size: 12px;
+  margin: 0;
 }
 
 /* Manual Quick Modifier Buttons (.rd-qb) & Chips (.rd-chip) — Flat Direction 3 */
 .twod12-type .twod12.rolldlg .rd-quick {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px !important;
+  gap: 5px;
 }
 
 .twod12-type .twod12.rolldlg .rd-qb,
 .twod12-type .twod12.rolldlg .rd-tgtbtn,
 .twod12-type .twod12.rolldlg .rd-area {
-  background: var(--ui-btn-secondary-bg) !important;
-  color: var(--ui-ink) !important;
-  border: 1px solid var(--ui-btn-secondary-border) !important;
-  border-radius: var(--ui-radius-sm) !important;
-  box-shadow: none !important;
-  background-image: none !important;
-  padding: 4px 8px !important;
-  font-weight: 700 !important;
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-md);
+  box-shadow: none;
+  background-image: none;
+  padding: 4px 9px;
+  font-family: var(--ui-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
-
+.twod12-type .twod12.rolldlg .rd-tgtbtn {
+  height: 24px;
+  line-height: 1;
+  padding: 0 9px;
+  white-space: nowrap;
+}
 .twod12-type .twod12.rolldlg .rd-qb:hover:not(:disabled),
 .twod12-type .twod12.rolldlg .rd-tgtbtn:hover:not(:disabled),
 .twod12-type .twod12.rolldlg .rd-area:hover:not(:disabled) {
-  background: var(--ui-btn-secondary-hover) !important;
-  border-color: var(--ui-rule-gold) !important;
+  background: var(--ui-btn-secondary-hover);
+  border-color: var(--ui-rule-gold);
+  color: var(--ui-ink);
+}
+
+.twod12-type .twod12.rolldlg .rd-chips > .rd-chip {
+  background: var(--ui-panel-2);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  box-shadow: none;
+}
+.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.buff.on {
+  background: color-mix(in srgb, var(--ui-success) 16%, var(--ui-panel-2));
+  border-color: color-mix(in srgb, var(--ui-success) 55%, var(--ui-border));
+}
+.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.debuff.on {
+  background: color-mix(in srgb, var(--ui-danger) 16%, var(--ui-panel-2));
+  border-color: color-mix(in srgb, var(--ui-danger) 55%, var(--ui-border));
+}
+.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.capped,
+.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.cancelled {
+  border-style: dashed;
+  opacity: 0.72;
+  background: transparent;
+}
+.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.capped .rd-clabel,
+.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.cancelled .rd-clabel {
+  text-decoration: line-through;
+}
+.twod12-type .twod12.rolldlg .rd-cap {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ui-gold);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 0 4px;
+  margin-left: 3px;
+  line-height: 1.25;
+}
+.twod12-type .twod12.rolldlg .rd-cx:hover,
+.twod12-type .twod12.rolldlg .rd-ci:hover {
+  background: var(--ui-band);
 }
 
 .twod12-type .twod12.rolldlg .rd-fold {
-  background: var(--ui-bg) !important;
-  color: var(--ui-mute) !important;
-  border: 1px solid var(--ui-border) !important;
-  border-radius: var(--ui-radius-sm) !important;
-  padding: 2px 7px !important;
-  font-size: 11px !important;
+  background: var(--ui-bg);
+  color: var(--ui-mute);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
 }
-
 .twod12-type .twod12.rolldlg .rd-fold:hover {
-  color: var(--ui-ink) !important;
-  border-color: var(--ui-rule-gold) !important;
+  color: var(--ui-ink);
+  border-color: var(--ui-rule-gold);
 }
 
 /* Target Creature Cards (.rd-cbox) & Muted Palette A Probability Ladder */
 .twod12-type .twod12.rolldlg .rd-cbox {
-  background: var(--ui-panel-2) !important;
-  border: 1px solid var(--ui-border) !important;
-  border-left: 3px solid var(--ui-rule-gold) !important;
-  border-radius: var(--ui-radius-sm) !important;
-  padding: 8px 10px !important;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-md);
+  padding: 8px 10px;
+}
+.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 {
+  display: grid;
+  grid-template-columns: minmax(70px, max-content) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 > .rd-cname {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 > .rd-cname b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 > .rd-ladder {
+  margin: 0;
+}
+.twod12-type .twod12.rolldlg .rd-dcin {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.twod12-type .twod12.rolldlg .rd-dcin input {
+  width: 44px;
+  height: 24px;
+  padding: 0 4px;
+  margin: 0;
+  text-align: center;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+}
+.twod12-type .twod12.rolldlg .rd-tgtrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ui-mute);
+  margin: 0 0 4px;
+}
+.twod12-type .twod12.rolldlg .rd-none .rd-tgtbtn {
+  margin-left: 8px;
 }
 
 .twod12-type .twod12.rolldlg .rd-def {
-  background: var(--ui-band) !important;
-  color: var(--ui-gold) !important;
-  border: 1px solid var(--ui-rule-gold) !important;
-  border-radius: var(--ui-radius-sm) !important;
-  font-weight: 700 !important;
+  background: var(--ui-band);
+  color: var(--ui-gold);
+  border: 1px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-sm);
+  padding: 2px 7px;
+  font-weight: 700;
 }
 
-.twod12-type .twod12.rolldlg .rd-lseg.t1 { background: var(--ui-t1-bg) !important; color: var(--ui-t1-ink) !important; }
-.twod12-type .twod12.rolldlg .rd-lseg.t2 { background: var(--ui-t2-bg) !important; color: var(--ui-t2-ink) !important; }
-.twod12-type .twod12.rolldlg .rd-lseg.t3 { background: var(--ui-t3-bg) !important; color: var(--ui-t3-ink) !important; }
-.twod12-type .twod12.rolldlg .rd-lseg.crit { background: var(--ui-crit-bg) !important; color: var(--ui-crit-ink) !important; }
+.twod12-type .twod12.rolldlg .rd-ladder {
+  border-radius: var(--ui-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+}
+.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg {
+  flex-direction: row;
+  padding: 2px 5px;
+  line-height: 1.3;
+  font-size: 11px;
+}
+.twod12-type .twod12.rolldlg .rd-ladder.short {
+  display: flex;
+}
+.twod12-type .twod12.rolldlg .rd-ladder.short .rd-lseg {
+  flex: 1 1 auto;
+  justify-content: center;
+  font-size: 10px;
+  padding: 2px 3px;
+  letter-spacing: -0.01em;
+}
+.twod12-type .twod12.rolldlg .rd-ladder.short .rd-lseg > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lpct {
+  font-weight: 700;
+}
+.twod12-type .twod12.rolldlg .rd-lseg.t1 { background: var(--ui-t1-bg); color: var(--ui-t1-ink); }
+.twod12-type .twod12.rolldlg .rd-lseg.t2 { background: var(--ui-t2-bg); color: var(--ui-t2-ink); }
+.twod12-type .twod12.rolldlg .rd-lseg.t3 { background: var(--ui-t3-bg); color: var(--ui-t3-ink); }
+.twod12-type .twod12.rolldlg .rd-lseg.crit { background: var(--ui-crit-bg); color: var(--ui-crit-ink); }
 
 /* Sticky Illuminated Footer Bar (.rd-bar) */
 .twod12-type .twod12.rolldlg .rd-bar {
-  background: var(--ui-band) !important;
-  border-top: 1px solid var(--ui-rule-gold) !important;
-  padding: 8px 12px !important;
-  gap: 8px !important;
+  background: var(--ui-band);
+  border-top: 1px solid var(--ui-rule-gold);
+  padding: 8px 12px;
+  gap: 8px;
 }
-
-.twod12-type .twod12.rolldlg .rd-mode {
-  background: var(--ui-bg) !important;
-  color: var(--ui-ink) !important;
-  border: 1px solid var(--ui-border) !important;
-  border-radius: var(--ui-radius-sm) !important;
+.twod12-type .twod12.rolldlg .rd-mode,
+.twod12-type .twod12.rolldlg select {
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+}
+.twod12-type .twod12.rolldlg select option {
+  background: var(--ui-panel);
+  color: var(--ui-ink);
 }
 
 .twod12-type .twod12.rolldlg .rd-vers button {
-  background: var(--ui-panel) !important;
-  color: var(--ui-ink) !important;
-  border: 1px solid var(--ui-border) !important;
-  border-radius: var(--ui-radius-sm) !important;
-  font-weight: 700 !important;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  font-weight: 700;
 }
-
 .twod12-type .twod12.rolldlg .rd-vers button[aria-pressed="true"] {
-  background: var(--ui-btn-primary-bg) !important;
-  color: var(--ui-btn-primary-ink) !important;
-  border-color: var(--ui-rule-gold) !important;
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+  border-color: var(--ui-rule-gold);
+}
+.twod12-type .twod12.rolldlg .rd-vers button.cant {
+  color: var(--ui-faint);
 }
 
 /* Primary Roll / Use button — flat antique bronze, crisp cream ink */
 .twod12-type .twod12.rolldlg .rd-go,
 .twod12-type .twod12.rolldlg button.primary {
-  background: var(--ui-btn-primary-bg) !important;
-  color: var(--ui-btn-primary-ink) !important;
-  border: 1px solid transparent !important;
-  border-radius: var(--ui-radius-sm) !important;
-  box-shadow: none !important;
-  background-image: none !important;
-  font-family: var(--ui-font-display) !important;
-  font-variant: small-caps !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.05em !important;
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  box-shadow: none;
+  background-image: none;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
 }
-
 .twod12-type .twod12.rolldlg .rd-go:hover:not(:disabled),
 .twod12-type .twod12.rolldlg button.primary:hover:not(:disabled) {
-  background: var(--ui-btn-primary-hover) !important;
-  color: var(--ui-btn-primary-ink) !important;
+  background: var(--ui-btn-primary-hover);
+  color: var(--ui-btn-primary-ink);
 }
 
 /* 2. Check / Save / Shake Off Window (.application.ckwin) */

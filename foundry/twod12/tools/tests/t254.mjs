@@ -5,7 +5,9 @@
 // Reaction alert (a chime, the name on the map, the HUD's tab).
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
+import { readAllStyles } from "./_css.mjs";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
+const allCss = readAllStyles(ROOT);
 const V = await import(ROOTURL + "module/hudview.mjs");
 
 console.log("--- the marks");
@@ -61,7 +63,7 @@ console.log("--- v0.0.393 (Lucas, testing v0.0.392)");
 const act = src("module/actions.mjs"), ri = src("module/rollinput.mjs"), th = src("styles/theme.css");
 console.log("no refusal for too few targets:", !act.includes("different creatures as targets"), "| a marking Action rolls with none:", !act.includes("marks first."), "| the multi roll with no creature falls to the DC row:", ri.includes("if (c.multi && (c.perT?.length ?? 0) > 0) creatures = c.perT.map("));
 console.log("a used Action says so:", V.lineHtml({ id: "i1", name: "Judge", used: true, stamps: [{ ap: 1, label: "1 AP" }] }).includes('<span class="hb-pv used">used</span>'),
-  "| the roll dialog's Tiers in palette A (above the dark set):", th.includes(".twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t2 th { background: var(--s-ta-2p) !important;"),
+  "| the roll dialog's Tiers in palette A (above the dark set):", allCss.includes(".twod12.rolldlg .rdc-l.t2") && allCss.includes("background: var(--ui-t2-tint)"),
   "| the granted uses on the chat card outlined:", th.includes(".twod12-type .twod12.chat .tline.grantrow .cc-gbtn { flex: 1 1 100% !important;"));
 console.log("--- v0.0.394 (Lucas, on the chat leftovers mockup)");
 const th4 = src("styles/theme.css"), dock = src("module/turndock.mjs");

@@ -280,11 +280,7 @@ const TYPE = `
 .twod12-type .application.classwin .cw-attr > span { color: ${LIGHT.ink}; font-weight: 600; }
 .twod12-type .application.classwin .cw-btn { min-height: 28px; min-width: 84px; padding: 0 14px; }
 .twod12-type .application.classwin .cw-sec h2 { border-left: 0; background: none; padding: 0 0 2px; border-bottom: 1px solid #8a6d3b; color: ${LIGHT.gold}; }
-.twod12-type .twod12.rolldlg { font-family: "Source Sans 3", sans-serif; --cc-title: "Source Sans 3", sans-serif; --cc-t2: #e4dd80; --cc-t2i: #423d00; }
-.twod12-type .twod12.rolldlg .rd-name { font: 700 18px "Source Sans 3", sans-serif; letter-spacing: 0; }
-.twod12-type .twod12.rolldlg .rd-go { border-radius: 2px; }
-/* the roll dialog's Tier rows: the yellower Tier 2 (its own rules set these colors with !important) */
-.twod12-type .twod12.rolldlg .rd-tiers tr.t2 th { background: ${LIGHT.t2bg} !important; color: ${LIGHT.t2}; box-shadow: inset 4px 0 0 ${LIGHT.t2n}, inset -1px 0 0 #dcd6a4; }
+/* Legacy .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* THE OTHER CHAT MESSAGES in the chat card's look (style only): no navy bars, no orange line, no Cinzel; a heading is a band or a bold line. */
 .twod12-type .twod12.chat.rx2 { border-radius: 5px; border-color: #bfae8c; background: ${LIGHT.pg}; color: ${LIGHT.ink}; }
 .twod12-type .twod12.chat.rx2 .rx-hd { background: ${LIGHT.band}; color: ${LIGHT.ink}; border-bottom: 1px solid ${LIGHT.hair}; font: 700 15px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; }
@@ -335,7 +331,7 @@ const surfaces = pick => ({
   car: pick(/#twod12-carousel/),
   tools: pick(/enclog|\.el-|twod12-builder|twod12-gencard|\.gc-|\.bb-/),
   item: pick(/twod12-styled|\.twod12\.sheet\.item|\.sheet\.sk\b|\.fr-|\.as-|\.twod12\.sheet(?![.\w-])|^\s*\.twod12 \./),
-  wins: pick(/\.classwin\b|\.pickwin\b|\.twod12\.rolldlg\b|\.trhl\b|\.trgrp\b|\.twod12 \.kw-/),
+  wins: pick(/\.classwin\b|\.pickwin\b|\.trhl\b|\.trgrp\b|\.twod12 \.kw-/),
   iwin: pick(/\.twod12\.iwin\b/)
 });
 const BY_HAND = `
@@ -446,31 +442,7 @@ const BY_HAND = `
 .twod12-dark .application.classwin .cw-seg button[aria-pressed="true"] * { color: inherit; }
 .twod12-dark .application.classwin .cw-sec h2 { color: ${T.gold}; }
 .twod12-dark .application.classwin .cw-seg .neg { color: ${T.bad}; }
-.twod12-dark .twod12.rolldlg { --cc-bg: ${T.pg}; --cc-line: ${T.rule}; --cc-ink: ${T.ink}; --cc-mute: ${T.mute}; --cc-panel: ${T.band}; --cc-gold: ${T.gold}; --cc-gline: ${T.hair};
-  --cc-t1: #8f2a22; --cc-t1p: ${T.t1bg}; --cc-t1i: ${T.t1}; --cc-t2: #453f18; --cc-t2i: ${T.t2}; --cc-t3: #2f6b3a; --cc-crit: #2f6fb8; --cc-vig: ${T.vig}; --cc-res: ${T.res}; --cc-btn: ${T.stamp}; --cc-btn2: #8c7d63;
-  --rd-box: ${T.pg2}; --rd-boxline: ${T.hair}; --rd-buff: #4d7a45; --rd-debuff: #8a4a42; --rd-label: ${T.mute}; --rd-boon: ${T.boon}; --rd-bane: ${T.bane}; background: ${T.pg}; color: ${T.ink}; }
-.twod12-dark .twod12.rolldlg button, .twod12-dark .twod12.rolldlg select, .twod12-dark .twod12.rolldlg input { color: ${T.ink}; }
-.twod12-dark .twod12.rolldlg select, .twod12-dark .twod12.rolldlg input { background: ${T.pg2}; border-color: #8c7d63; }
-.twod12-dark .twod12.rolldlg .rd-go, .twod12-dark .twod12.rolldlg .rd-vers button[aria-pressed="true"] { background: ${T.stamp}; color: ${T.stampInk}; }
-.twod12-dark .twod12.rolldlg .rd-go { border-radius: 2px; }
-.twod12-dark .twod12.rolldlg .rd-roll { background: ${T.pg2}; }
-.twod12-dark .twod12.rolldlg .rd-cbox { background: ${T.pg}; border-color: ${T.hair}; }
-.twod12-dark .twod12.rolldlg .rd-def { border-color: ${T.ink}; color: ${T.ink}; }
-.twod12-dark .twod12.rolldlg .rd-vers button.cant { color: ${T.faint}; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.rd-eff th { background: ${T.band}; color: ${T.ink}; }
-.twod12-dark .twod12.rolldlg .rd-lseg.t1, .twod12-dark .twod12.rolldlg .rd-lseg.t2, .twod12-dark .twod12.rolldlg .rd-lseg.t3 { color: #fff; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.t1 th { background: ${T.t1bg} !important; color: ${T.t1}; box-shadow: inset 4px 0 0 #b23a30, inset -1px 0 0 ${T.hair}; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.t2 th { background: ${T.t2bg} !important; color: ${T.t2}; box-shadow: inset 4px 0 0 ${T.t2n}, inset -1px 0 0 ${T.hair}; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.t3 th { background: ${T.t3bg} !important; color: ${T.t3}; box-shadow: inset 4px 0 0 #3f8f4c, inset -1px 0 0 ${T.hair}; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.crit th { background: ${T.critbg} !important; color: ${T.crit}; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.rd-eff th { background: ${T.band} !important; color: ${T.ink}; box-shadow: inset 4px 0 0 #8c7d63, inset -1px 0 0 ${T.hair}; }
-.twod12-dark .twod12.rolldlg .rd-tiers th, .twod12-dark .twod12.rolldlg .rd-tiers td { border-top-color: ${T.hair} !important; }
-.twod12-dark .twod12.rolldlg { --cc-t1p: #8f2a22; --cc-t2: #7d7414; }
-.twod12-dark .twod12.rolldlg .rd-ptag { background: #26331f; color: #aed79e; }
-.twod12-dark .twod12.rolldlg .rd-step { color: ${T.gold}; }
-.twod12-dark .twod12.rolldlg .rd-sub, .twod12-dark .twod12.rolldlg [class*="rd-"] .cc-sub { color: #e3ba62 !important; }
-.twod12-dark .twod12.rolldlg .rd-cx:hover, .twod12-dark .twod12.rolldlg .rd-ci:hover { background: ${T.band}; }
-.twod12-dark .twod12.rolldlg .rd-freq { color: #fff; }
+/* Legacy dark .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* v0.0.370 (Lucas: "the header of the roll dialog has old colors"): its window bar stays dark on the dark page (the swap had made it light) */
 .twod12-dark .twod12.rolldlg .window-header { background: #15130f; color: ${T.ink}; border-bottom: 1px solid ${T.rule}; } .twod12-dark .twod12.rolldlg .window-header button { color: ${T.ink}; }
 /* ---- by hand: the PC sheet (its variables: one dark page, the side panel a shade apart; the stamp; inputs) */
@@ -703,10 +675,10 @@ const STYLE3 = `
 .twod12-type .twod12.sheet.pcs .ps-use, .twod12-type .twod12.sheet.pcs .ps-use.rx { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-gold) !important; box-shadow: none !important; font-weight: 600 !important; min-width: 46px; height: 26px; }
 .twod12-type .twod12.sheet.pcs .ps-use:hover, .twod12-type .twod12.sheet.pcs .ps-use:focus-visible { background: var(--s-gold) !important; color: var(--s-pg) !important; }
 /* ==== STYLE-3: the Tiers in palette A (both themes through the --s-ta-* variables): a fill for the result, a pale range for the others ==== */
-.twod12-type .twod12.chat.cc .t1:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t1, .twod12-type .twod12.chat.cc .cc-srow.t1.hit, .twod12-type .twod12.chat.cc .cc-seg.s1.lit, .twod12-type .twod12.rolldlg .rd-lseg.t1, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t1:hover { background: var(--s-ta-1) !important; color: #fff !important; border-color: var(--s-ta-1) !important; }
-.twod12-type .twod12.chat.cc .t2:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t2, .twod12-type .twod12.chat.cc .cc-srow.t2, .twod12-type .twod12.chat.cc .cc-seg.s2.lit, .twod12-type .twod12.rolldlg .rd-lseg.t2, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t2:hover { background: var(--s-ta-2) !important; color: #fff !important; border-color: var(--s-ta-2) !important; }
-.twod12-type .twod12.chat.cc .t3:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t3, .twod12-type .twod12.chat.cc .cc-srow.t3, .twod12-type .twod12.chat.cc .cc-seg.s3.lit, .twod12-type .twod12.rolldlg .rd-lseg.t3, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t3:hover { background: var(--s-ta-3) !important; color: #fff !important; border-color: var(--s-ta-3) !important; }
-.twod12-type .twod12.chat.cc .crit:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.crit, .twod12-type .twod12.chat.cc .cc-czone.solid, .twod12-type .twod12.rolldlg .rd-lseg.crit, .twod12-type .twod12.chat.cc .cc-tag.crit, .twod12-type .twod12.chat.cc .cc-stamp.dmg.crit:hover { background: var(--s-ta-c) !important; color: var(--s-ta-ci) !important; border-color: var(--s-ta-cr) !important; }
+.twod12-type .twod12.chat.cc .t1:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t1, .twod12-type .twod12.chat.cc .cc-srow.t1.hit, .twod12-type .twod12.chat.cc .cc-seg.s1.lit, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t1:hover { background: var(--s-ta-1) !important; color: #fff !important; border-color: var(--s-ta-1) !important; }
+.twod12-type .twod12.chat.cc .t2:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t2, .twod12-type .twod12.chat.cc .cc-srow.t2, .twod12-type .twod12.chat.cc .cc-seg.s2.lit, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t2:hover { background: var(--s-ta-2) !important; color: #fff !important; border-color: var(--s-ta-2) !important; }
+.twod12-type .twod12.chat.cc .t3:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t3, .twod12-type .twod12.chat.cc .cc-srow.t3, .twod12-type .twod12.chat.cc .cc-seg.s3.lit, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t3:hover { background: var(--s-ta-3) !important; color: #fff !important; border-color: var(--s-ta-3) !important; }
+.twod12-type .twod12.chat.cc .crit:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.crit, .twod12-type .twod12.chat.cc .cc-czone.solid, .twod12-type .twod12.chat.cc .cc-tag.crit, .twod12-type .twod12.chat.cc .cc-stamp.dmg.crit:hover { background: var(--s-ta-c) !important; color: var(--s-ta-ci) !important; border-color: var(--s-ta-cr) !important; }
 .twod12-type .twod12.chat.cc .cc-stamp.crit { box-shadow: inset 0 0 0 3px var(--s-ta-cr) !important; } .twod12-type .twod12.chat.cc .cc-pill.crit { box-shadow: inset 0 0 0 2px var(--s-ta-cr) !important; }
 .twod12-type .twod12.chat.cc .cc-stamp *, .twod12-type .twod12.chat.cc .cc-srow:is(.t2, .t3, .t1.hit) :is(.cc-pv, .cc-pr, .cc-sub, .cc-dot, .cc-none) { color: inherit !important; }
 .twod12-type .twod12.chat.cc .cc-seg.s1:not(.lit), .twod12-type .twod12.chat.cc .cc-srow.t1:not(.hit) { background: var(--s-ta-1p) !important; color: var(--s-ink) !important; }
@@ -720,10 +692,6 @@ const STYLE3 = `
 .twod12-type .twod12.chat.cc .cc-critlbl.on { background: var(--s-ta-c) !important; color: var(--s-ta-ci) !important; border-color: var(--s-ta-cr) !important; }
 .twod12-type .twod12.chat.cc .cc-bbl.five .cc-tag.up { background: var(--s-ta-3) !important; color: #fff !important; }
 .twod12-type .twod12.chat.cc .cc-bbl.five .cc-tag.down { background: var(--s-ta-1) !important; color: #fff !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t1 th { background: var(--s-ta-1p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-1) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t2 th { background: var(--s-ta-2p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-2) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t3 th { background: var(--s-ta-3p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-3) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.crit th { background: var(--s-ta-cp) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-c) !important; }
 .twod12-type .twod12.acard.d2 table.ap-tt tr.t1 { --c: var(--s-ta-1t) !important; --n: var(--s-ta-1) !important; --bg: var(--s-ta-1p) !important; }
 .twod12-type .twod12.acard.d2 table.ap-tt tr.t2 { --c: var(--s-ta-2t) !important; --n: var(--s-ta-2) !important; --bg: var(--s-ta-2p) !important; }
 .twod12-type .twod12.acard.d2 table.ap-tt :is(tr.t3, tr.tall) { --c: var(--s-ta-3t) !important; --n: var(--s-ta-3) !important; --bg: var(--s-ta-3p) !important; }
@@ -731,31 +699,7 @@ const STYLE3 = `
 .twod12-type .twod12.acard.d2 table.ap-tt tr.crit td:not(.tl) { background: var(--s-ta-cp) !important; }
 /* ==== STYLE-3: a light window inside the dark interface keeps the light values of the variables the dark theme changes (system.css :root) ==== */
 .theme-light { --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55; --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; --tw-strike: #c25a28; }
-/* ==== v0.0.393 (Lucas: "Did we do the run for this screen yet?"): the roll dialog in the STYLE-3 look: the traits as words (no fills, no group
-   labels), the Frequency a small mark beside its word, the Tier rows in palette A, the quick buttons square and outlined ==== */
-.twod12-type .twod12.rolldlg .rd-trait { background: transparent !important; border-color: transparent !important; color: var(--s-ink) !important; padding-left: 0 !important; padding-right: 0 !important; border-radius: 0 !important; font-weight: 600; }
-.twod12-type .twod12.rolldlg .rd-tchips { gap: 0 !important; } .twod12-type .twod12.rolldlg .rd-trait + .rd-trait::before { content: "\\00b7"; margin: 0 .4em; color: var(--s-mute); }
-.twod12-type .twod12.rolldlg .rd-glabel { display: none !important; }
-.twod12-type .twod12.rolldlg .rd-tsep { width: 0 !important; margin: 0 .5em !important; } .twod12-type .twod12.rolldlg .rd-tsep::before { content: "\\00b7"; color: var(--s-mute); }
-.twod12-type .twod12.rolldlg .rd-traits { border-bottom: 1px solid var(--s-gold); padding-bottom: 3px; }
-.twod12-type .twod12.rolldlg .rd-freq { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-hair) !important; border-radius: 0 !important; }
-.twod12-type .twod12.rolldlg .rd-freq::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; vertical-align: .05em; background: var(--fq, #888); }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t1 th { background: var(--s-ta-1p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-1) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t2 th { background: var(--s-ta-2p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-2) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t3 th { background: var(--s-ta-3p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-3) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.crit th { background: var(--s-ta-cp) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-c) !important; }
-.twod12-type .twod12.rolldlg .rd-qb, .twod12-type .twod12.rolldlg .rd-chips > * { border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.buff.on { background: color-mix(in srgb, var(--s-good) 13%, transparent) !important; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.debuff.on { background: color-mix(in srgb, var(--s-bad) 13%, transparent) !important; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.capped { border-style: dashed !important; opacity: .72; background: transparent !important; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.capped .rd-clabel { text-decoration: line-through; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.cancelled { border-style: dashed !important; opacity: .75; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.cancelled .rd-clabel { text-decoration: line-through; }
-.twod12-type .twod12.rolldlg .rd-cap { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--s-gold); border: 1px solid var(--s-hair); padding: 0 3px; margin-left: 3px; line-height: 1.25; }
-.twod12-type .twod12.rolldlg .rd-net { display: inline-flex; align-items: center; padding: 0 5px; font: 700 11px/1.45 "Source Sans 3", sans-serif; border: 1px solid var(--s-hair); margin-left: 2px; }
-.twod12-type .twod12.rolldlg .rd-net.up { color: var(--s-boon); border-color: color-mix(in srgb, var(--s-boon) 45%, var(--s-hair)); background: color-mix(in srgb, var(--s-boon) 12%, transparent); }
-.twod12-type .twod12.rolldlg .rd-net.down { color: var(--s-bane); border-color: color-mix(in srgb, var(--s-bane) 45%, var(--s-hair)); background: color-mix(in srgb, var(--s-bane) 12%, transparent); }
-.twod12-type .twod12.rolldlg .rd-net.zero { color: var(--s-mute); }
+/* Legacy v0.0.393 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* ==== v0.0.393 (Lucas: "granted actions card is still old format"): the granted uses on the chat card, outlined, no icons, a used one as plain text ==== */
 .twod12-type .twod12.chat .tline.grantrow, .twod12-type .twod12.chat.cc .tline.grantrow { background: none !important; border: 0 !important; border-top: 1px solid var(--s-hair) !important; border-radius: 0 !important; padding: 5px 0 0 !important; margin: 6px 0 0 !important; }
 .twod12-type .twod12.chat .tline.grantrow .cc-gbtn { flex: 1 1 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; padding: 1px 8px !important; border-radius: 0 !important; background: transparent !important; border: 1px solid var(--s-gold) !important; color: var(--s-ink) !important; justify-content: flex-start !important; font: 600 .78rem "Source Sans 3", sans-serif !important; box-shadow: none !important; }
@@ -834,38 +778,7 @@ const STYLE3 = `
 .twod12-hud .hb-col > .hb-ch:empty { margin-left: -14px; } .twod12-hud .hb-col > .hb-ch:empty::after { content: "\\00a0"; }
 /* a name too long for its column at the smallest size: two lines */
 .twod12-hud .hb-ln > b.wrap { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.1; }
-/* ==== v0.0.397 (Lucas, on the mockup foundry/mockups/rolldlg-card.html: "Go, build it"): the roll dialog's card part in the book's card format
-   (a flat tinted panel, a bronze rule above and below, labeled lines, no Tier color on them); the ladder one line and muted ==== */
-.twod12-type .twod12.rolldlg .rd-card { background: var(--s-pg-2); border-top: 2px solid var(--s-gold); border-bottom: 2px solid var(--s-gold); padding: 8px 12px 9px; margin: 0 0 10px; font: 400 14px/1.5 "Source Sans 3", sans-serif; color: var(--s-ink); font-variant-numeric: lining-nums tabular-nums; }
-.twod12-type .twod12.rolldlg .rdc-head { display: flex; align-items: baseline; gap: 0 14px; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-head .rd-name { font: 700 1.15rem "Source Sans 3", sans-serif !important; color: var(--s-gold) !important; flex: 1; margin: 0 !important; border: 0 !important; padding: 0 !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-head .rdc-cost { font-weight: 600; white-space: nowrap; border: 0 !important; padding: 0 !important; background: none !important; color: var(--s-ink) !important; display: inline !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-head .rdc-cost::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; background: var(--fq); vertical-align: .05em; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-flavor { font: italic 400 14.5px/1.45 "Source Serif 4", Georgia, serif !important; color: var(--s-mute) !important; margin: 1px 0 3px !important; text-align: left !important; padding: 0 !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-traits { display: block !important; font-weight: 600; padding: 0 0 2px !important; margin: 0 0 4px !important; border: 0 !important; border-bottom: 1px solid var(--s-gold) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-traits .rd-trait { display: inline !important; padding: 0 !important; border: 0 !important; background: none !important; color: var(--s-ink) !important; font-weight: 600 !important; }
-.twod12-type .twod12.rolldlg .rdc-traits i { font-style: normal; margin: 0 .45em; opacity: .55; }
-.twod12-type .twod12.rolldlg .rdc-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 1.5rem; align-items: baseline; }
-.twod12-type .twod12.rolldlg .rdc-gl { display: inline-flex; gap: 0 1.2rem; flex-wrap: wrap; align-items: baseline; }
-.twod12-type .twod12.rolldlg .rdc-l { display: grid; grid-template-columns: 4.8rem minmax(0, 1fr); gap: .6rem; margin: 1px 0; align-items: baseline; }
-.twod12-type .twod12.rolldlg .rdc-l > b, .twod12-type .twod12.rolldlg .rdc-grid b { font-weight: 700; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-l > b .rd-tforce { all: unset; font-weight: 700; cursor: pointer; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-l > b .rd-tforce:hover, .twod12-type.twod12-type .twod12.rolldlg .rdc-l.forced > b .rd-tforce { color: var(--s-gold); text-decoration: underline; }
-.twod12-type .twod12.rolldlg .rdc-l.forced { box-shadow: inset 2px 0 0 var(--s-gold); }
-.twod12-type .twod12.rolldlg .rdc-pv.v { color: var(--s-vig); font-weight: 600; } .twod12-type .twod12.rolldlg .rdc-pv.r { color: var(--s-res); font-weight: 600; }
-.twod12-type .twod12.rolldlg .rdc-pv .rd-sub { color: inherit; }
-.twod12-type .twod12.rolldlg .rdc-chg { color: var(--s-good); font-weight: 600; font-size: 13px; }
-.twod12-type .twod12.rolldlg .rdc-avg { color: var(--s-faint); font-size: 12px; margin-left: .5em; white-space: nowrap; }
-.twod12-type .twod12.rolldlg .rdc-l .rd-rider { display: inline; margin: 0; }
-.twod12-type .twod12.rolldlg .rdc-l small { font-weight: 400; color: var(--s-mute); }
-/* the ladder: one line, muted (each Tier's color mixed toward the surface; the ink on it) */
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg { flex-direction: row !important; padding: 2px 4px !important; line-height: 1.3 !important; font-size: 11.5px; color: var(--s-ink) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg.t1 { background: color-mix(in srgb, var(--s-ta-1) 48%, var(--s-pg)) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg.t2 { background: color-mix(in srgb, var(--s-ta-2) 48%, var(--s-pg)) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg.t3 { background: color-mix(in srgb, var(--s-ta-3) 48%, var(--s-pg)) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg.crit { background: color-mix(in srgb, var(--s-ta-c) 48%, var(--s-pg)) !important; }
-.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lpct { font-weight: 700; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-traits, .twod12-type.twod12-type .twod12.rolldlg .rdc-traits .rd-trait { font-size: 13.5px !important; }
+/* Legacy v0.0.397 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* ==== v0.0.397 (Lucas: "This should also be in the same area as the granted action"; the Push picker "with token images only, side by side in
    squares, like Draw Steel; hover over shows the name; top the text, middle the squares, bottom Done"): a question in the HUD's side panel ==== */
 .twod12-hud .hb-ask:empty { display: none; }
@@ -913,27 +826,7 @@ const STYLE3 = `
 /* ==== v0.0.398 (Lucas: "Macro bar is placed up when no token is selected, should be at bottom and only move up when opening the HUD of a token. And
    it should be transparent just like when the HUD is open"): with the party strip, the hotbar sits at the bottom beside the cards, see-through ==== */
 .twod12-hud.is-strip.with-hot .hud-hot { position: static !important; inset: auto !important; align-self: flex-end !important; margin-left: 6px; padding: 4px 6px !important; background: color-mix(in srgb, var(--hud-bg) 80%, transparent) !important; backdrop-filter: blur(3px); border: 1px solid var(--hud-hair) !important; }
-/* ==== v0.0.398: the roll dialog's creature on one line: its name, its ladder, its DC, Target ==== */
-.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 { display: grid; grid-template-columns: minmax(70px, max-content) minmax(0, 1fr) auto auto; align-items: center; gap: 8px; }
-.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 > .rd-cname { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; }
-.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 > .rd-cname b { overflow: hidden; text-overflow: ellipsis; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 > .rd-ladder { margin: 0 !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 .rd-lseg { font-size: 11px !important; padding: 2px 3px !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-dcin { display: inline-flex !important; align-items: center; gap: 4px; margin: 0 !important; font-weight: 600; font-size: 12px; white-space: nowrap; flex-direction: row !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-dcin input { width: 44px !important; height: 22px !important; padding: 0 4px !important; margin: 0 !important; text-align: center; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tgtbtn { height: 22px; line-height: 20px; padding: 0 8px; margin: 0; width: auto; border: 1px solid var(--s-gold); border-radius: 0; background: transparent; color: var(--s-ink); font: 600 12px "Source Sans 3", sans-serif; white-space: nowrap; cursor: pointer; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tgtbtn:hover { background: var(--s-gold); color: var(--s-pg); }
-.twod12-type .twod12.rolldlg .rd-tgtrow { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--s-mute); margin: 0 0 4px; }
-.twod12-type .twod12.rolldlg .rd-none .rd-tgtbtn { margin-left: 8px; }
-/* ==== v0.0.399 (Lucas: "Need to reduce text size"): the creature line's ladder ==== */
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.short .rd-lseg { font-size: 10px !important; padding: 2px 2px !important; letter-spacing: -.01em; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.short { display: flex !important; } .twod12-type.twod12-type .twod12.rolldlg .rd-ladder.short .rd-lseg { flex: 1 1 auto; justify-content: center; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.short .rd-lseg > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* ==== v0.0.400 (Lucas, testing v0.0.399) ==== */
-/* a forced Tier: the whole line lit (GM) */
-.twod12-type .twod12.rolldlg .rdc-l.rd-forcable { cursor: pointer; }
-.twod12-type .twod12.rolldlg .rdc-l.rd-forcable:hover { background: color-mix(in srgb, var(--s-gold) 8%, transparent); }
-.twod12-type .twod12.rolldlg .rdc-l.forced { background: color-mix(in srgb, var(--s-gold) 18%, transparent); box-shadow: inset 3px 0 0 var(--s-gold); }
+/* Legacy v0.0.398-400 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* "2× Ogre Chieftain": its creatures, each with its row, in the panel a click opens */
 .twod12-type.twod12-type .twod12.chat .cc-clp.open { display: block !important; background: none !important; padding: 0 0 0 10px !important; border: 0 !important; border-left: 1px solid var(--s-hair) !important; margin: 0 0 4px 10px !important; border-radius: 0 !important; }
 .twod12-type.twod12-type .twod12.chat .cc-clp .cc-trow { padding-left: 0; }
