@@ -3,6 +3,7 @@
 // Pure rendering helpers (stackPanelHtml, chainSummaryHtml, formatHeldDamage) have no DOM/Foundry dependency for unit tests (t336).
 import { esc } from "./util.mjs";
 import * as O from "./rxoverlay.mjs";
+import { themePortals } from "./theme.mjs";
 
 const PANEL_ID = "twod12-stack";
 const active = new Map();   // momentId -> { st, msgId }
@@ -154,6 +155,7 @@ function ensureHost() {
     host.id = PANEL_ID;
     host.className = "twod12-stack-host";
     document.body.appendChild(host);
+    try { themePortals(host); } catch (e) { /* no body */ }
   }
   return host;
 }

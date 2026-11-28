@@ -1,0 +1,9 @@
+--- 1. Global --s-* -> --ui-* token bridge in tokens.css
+dark & light bridge present: true
+--- 2. Universal ApplicationV2 & portal theme sync in theme.mjs
+renderApplicationV2 hook & themePortals: true
+--- 3. Central UI_HEX palette registry in config.mjs
+UI_HEX exported with fq & rank & tiers: true
+--- 4. gallery.html loads all system.json stylesheets
+all system.json styles linked in gallery.html: true
+readAllStyles loads all stylesheets: true

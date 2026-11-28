@@ -1,7 +1,9 @@
 /* ============================================================================
-   2d12 UI/UX OVERHAUL — PHASE 1 FOUNDATION: SEMANTIC DESIGN TOKENS
+   2d12 UI/UX OVERHAUL — PHASE 1 + 2.5 FOUNDATION: SEMANTIC DESIGN TOKENS
    Direction 3: Rich Illuminated Fantasy (Muted Earthy Palette, Flat Controls)
    Targets Foundry VTT v14 native .theme-dark / .theme-light scopes.
+   Includes global --s-* -> --ui-* bridge so all surfaces inherit Direction 3
+   automatically without per-surface !important wars.
    ============================================================================ */
 
 :root,
@@ -101,6 +103,43 @@
   --ui-space-2: 8px;
   --ui-space-3: 12px;
   --ui-space-4: 16px;
+
+  /* Global --s-* -> --ui-* Bridge (unifies legacy theme.css surfaces automatically) */
+  --s-pg: var(--ui-panel);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-boon: var(--ui-boon);
+  --s-bane: var(--ui-bane);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+  --s-rk-minion: var(--ui-rk-minion);
+  --s-rk-grunt: var(--ui-rk-grunt);
+  --s-rk-standard: var(--ui-rk-standard);
+  --s-rk-elite: var(--ui-rk-elite);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint);
 }
 
 .theme-light {
@@ -181,4 +220,37 @@
   --ui-fq-daily: #563e8a;
 
   --ui-rx-bg: rgba(77, 47, 97, 0.11);
+
+  /* Global --s-* -> --ui-* Bridge (Light) */
+  --s-pg: var(--ui-panel);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-boon: var(--ui-boon);
+  --s-bane: var(--ui-bane);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint);
 }
