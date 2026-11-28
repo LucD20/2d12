@@ -717,4 +717,4 @@ Decided with the action economy (a Reaction costs 1 AP of the creature's next tu
 | Crack the Ground Tier 2 | 11 + 1d12 (17.5) | 15.8 | **9 + 1d12** (15.5) |
 | Kept: every Tier 2 of 1d10, every Critical of 1d10!, Dying Flare's 1d10, Lingering 1d10, Backhand's 1d6 | | | unchanged |
 
-The rank table's "damage a turn at the table" column follows (about 8 / 9 / 17 / 17). The fight's whole damage comes out about ×0.9 (the kept lines are the smallest ones).
+The rank table's "damage a turn at the table" column follows (about 7 / 8½ / 17 / 17). The fight's whole damage comes out about ×0.9 (the kept lines are the smallest ones).
