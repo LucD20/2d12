@@ -1,22 +1,40 @@
 /* ============================================================================
-   2d12 UI/UX OVERHAUL — PHASE 3: ROLL DIALOGS, PICK WINDOWS & ITEM SHEETS
+   2d12 UI/UX OVERHAUL — PHASE 3 (REV 2): ROLL DIALOGS, PICK WINDOWS & ITEM SHEETS
    Direction 3: Rich Illuminated Fantasy (Muted Earthy Palette, Flat Controls)
-   Covers: RollWindow (Attack & Save), CheckRollWindow, PickWindow (Split/Hands),
-   Class/Species Windows, all 9 Item Sheets, and Utility Windows.
+   Targets the actual live DOM classes rendered by rolldlg.mjs (cardHtml/dialogHtml),
+   checkwindow.mjs, pickwindow.mjs, classwindow.mjs, item-sheet.mjs, and utility windows.
    ============================================================================ */
 
-/* 1. Attack & Save Action Roll Dialog (.twod12.rolldlg) */
+/* 1. Attack & Save Action Roll Dialog (.twod12.rolldlg / .rd) */
 .twod12-type .twod12.rolldlg,
-.twod12-type .application.twod12-rolldlg .window-content {
-  background: var(--ui-panel) !important;
+.twod12-type .twod12.rolldlg .window-content {
+  background: var(--ui-bg) !important;
   color: var(--ui-ink) !important;
-  font-family: var(--ui-font-body);
+  font-family: var(--ui-font-body) !important;
 }
 
-.twod12-type .twod12.rolldlg .rd-head {
+.twod12-type .twod12.rolldlg .rd-body {
+  padding: 10px 12px !important;
+  gap: 10px !important;
+}
+
+/* Action Card inside Roll Dialog — Illuminated Double-Rule Frame */
+.twod12-type .twod12.rolldlg .rd-card {
+  background: var(--ui-panel) !important;
+  border: 1px solid var(--ui-rule-gold) !important;
+  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner) !important;
+  border-radius: var(--ui-radius-md) !important;
+  padding: 10px 12px !important;
+}
+
+/* Illuminated Header Band (.rdc-head) */
+.twod12-type .twod12.rolldlg .rdc-head {
   background: var(--ui-band) !important;
   border-top: 1px solid var(--ui-rule-gold) !important;
   border-bottom: 1px solid var(--ui-border) !important;
+  margin: -4px -6px 8px !important;
+  padding: 6px 10px !important;
+  align-items: center !important;
 }
 
 .twod12-type .twod12.rolldlg .rd-name {
@@ -25,10 +43,199 @@
   font-size: 18px !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
+  color: var(--ui-gold) !important;
+}
+
+.twod12-type .twod12.rolldlg .rdc-cost.rd-freq {
+  background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  padding: 2px 8px !important;
+  font-weight: 700 !important;
+}
+
+.twod12-type .twod12.rolldlg .rdc-flavor {
+  color: var(--ui-mute) !important;
+  font-style: italic;
+  border-bottom: 1px solid var(--ui-border) !important;
+  padding-bottom: 6px !important;
+  margin-bottom: 6px !important;
+}
+
+.twod12-type .twod12.rolldlg .rdc-traits {
+  color: var(--ui-ink) !important;
+  border-bottom: 1px solid var(--ui-rule-gold) !important;
+  padding-bottom: 5px !important;
+  margin-bottom: 6px !important;
+}
+
+/* Tier 1 / 2 / 3 / Critical lines inside cardHtml (.rdc-l) — Muted Palette A left bar + crisp ink */
+.twod12-type .twod12.rolldlg .rdc-l.t1,
+.twod12-type .twod12.rolldlg .rdc-l.t2,
+.twod12-type .twod12.rolldlg .rdc-l.t3,
+.twod12-type .twod12.rolldlg .rdc-l.crit {
+  padding: 4px 8px !important;
+  margin: 2px 0 !important;
+  border-radius: var(--ui-radius-sm) !important;
+}
+.twod12-type .twod12.rolldlg .rdc-l.t1 {
+  background: var(--ui-t1-tint) !important;
+  border-left: 3px solid var(--ui-t1-bg) !important;
+}
+.twod12-type .twod12.rolldlg .rdc-l.t2 {
+  background: var(--ui-t2-tint) !important;
+  border-left: 3px solid var(--ui-t2-bg) !important;
+}
+.twod12-type .twod12.rolldlg .rdc-l.t3 {
+  background: var(--ui-t3-tint) !important;
+  border-left: 3px solid var(--ui-t3-bg) !important;
+}
+.twod12-type .twod12.rolldlg .rdc-l.crit {
+  background: var(--ui-crit-tint) !important;
+  border-left: 3px solid var(--ui-crit-border) !important;
+}
+.twod12-type .twod12.rolldlg .rdc-l.forced {
+  outline: 1.5px solid var(--ui-rule-gold) !important;
+}
+.twod12-type .twod12.rolldlg .rdc-l > b,
+.twod12-type .twod12.rolldlg .rdc-l .rd-tforce {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.03em !important;
   color: var(--ui-ink) !important;
 }
 
-/* Primary Roll / Post Save button — flat antique bronze, crisp cream ink */
+/* Roll Modifiers Panel (.rd-roll) — Illuminated Frame */
+.twod12-type .twod12.rolldlg .rd-roll {
+  background: var(--ui-panel) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-top: 2px solid var(--ui-rule-gold) !important;
+  border-radius: var(--ui-radius-md) !important;
+  padding: 10px 12px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Hero Dice / Save Summary Strip (.rd-dice) */
+.twod12-type .twod12.rolldlg .rd-dice {
+  background: var(--ui-panel-2) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-left: 3px solid var(--ui-rule-gold) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  padding: 7px 10px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.twod12-type .twod12.rolldlg .rd-dtxt {
+  font-family: var(--ui-font-display) !important;
+  font-size: 16px !important;
+  color: var(--ui-gold) !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-mhead {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.05em !important;
+  color: var(--ui-gold) !important;
+  font-size: 12px !important;
+  margin: 0 !important;
+}
+
+/* Manual Quick Modifier Buttons (.rd-qb) & Chips (.rd-chip) — Flat Direction 3 */
+.twod12-type .twod12.rolldlg .rd-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-qb,
+.twod12-type .twod12.rolldlg .rd-tgtbtn,
+.twod12-type .twod12.rolldlg .rd-area {
+  background: var(--ui-btn-secondary-bg) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-btn-secondary-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  box-shadow: none !important;
+  background-image: none !important;
+  padding: 4px 8px !important;
+  font-weight: 700 !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-qb:hover:not(:disabled),
+.twod12-type .twod12.rolldlg .rd-tgtbtn:hover:not(:disabled),
+.twod12-type .twod12.rolldlg .rd-area:hover:not(:disabled) {
+  background: var(--ui-btn-secondary-hover) !important;
+  border-color: var(--ui-rule-gold) !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-fold {
+  background: var(--ui-bg) !important;
+  color: var(--ui-mute) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-fold:hover {
+  color: var(--ui-ink) !important;
+  border-color: var(--ui-rule-gold) !important;
+}
+
+/* Target Creature Cards (.rd-cbox) & Muted Palette A Probability Ladder */
+.twod12-type .twod12.rolldlg .rd-cbox {
+  background: var(--ui-panel-2) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-left: 3px solid var(--ui-rule-gold) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  padding: 8px 10px !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-def {
+  background: var(--ui-band) !important;
+  color: var(--ui-gold) !important;
+  border: 1px solid var(--ui-rule-gold) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  font-weight: 700 !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-lseg.t1 { background: var(--ui-t1-bg) !important; color: var(--ui-t1-ink) !important; }
+.twod12-type .twod12.rolldlg .rd-lseg.t2 { background: var(--ui-t2-bg) !important; color: var(--ui-t2-ink) !important; }
+.twod12-type .twod12.rolldlg .rd-lseg.t3 { background: var(--ui-t3-bg) !important; color: var(--ui-t3-ink) !important; }
+.twod12-type .twod12.rolldlg .rd-lseg.crit { background: var(--ui-crit-bg) !important; color: var(--ui-crit-ink) !important; }
+
+/* Sticky Illuminated Footer Bar (.rd-bar) */
+.twod12-type .twod12.rolldlg .rd-bar {
+  background: var(--ui-band) !important;
+  border-top: 1px solid var(--ui-rule-gold) !important;
+  padding: 8px 12px !important;
+  gap: 8px !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-mode {
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-vers button {
+  background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  font-weight: 700 !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-vers button[aria-pressed="true"] {
+  background: var(--ui-btn-primary-bg) !important;
+  color: var(--ui-btn-primary-ink) !important;
+  border-color: var(--ui-rule-gold) !important;
+}
+
+/* Primary Roll / Use button — flat antique bronze, crisp cream ink */
 .twod12-type .twod12.rolldlg .rd-go,
 .twod12-type .twod12.rolldlg button.primary {
   background: var(--ui-btn-primary-bg) !important;
@@ -37,67 +244,17 @@
   border-radius: var(--ui-radius-sm) !important;
   box-shadow: none !important;
   background-image: none !important;
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  font-size: 14px !important;
   font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
 }
 
 .twod12-type .twod12.rolldlg .rd-go:hover:not(:disabled),
 .twod12-type .twod12.rolldlg button.primary:hover:not(:disabled) {
   background: var(--ui-btn-primary-hover) !important;
   color: var(--ui-btn-primary-ink) !important;
-}
-
-/* Secondary buttons, AP version tabs, manual Boons/Banes/Favored/Doomed/Empowered chips */
-.twod12-type .twod12.rolldlg .rd-vbtn,
-.twod12-type .twod12.rolldlg .rd-chip,
-.twod12-type .twod12.rolldlg .rd-bb,
-.twod12-type .twod12.rolldlg .rd-cancel {
-  background: var(--ui-btn-secondary-bg) !important;
-  color: var(--ui-ink) !important;
-  border: 1px solid var(--ui-btn-secondary-border) !important;
-  border-radius: var(--ui-radius-sm) !important;
-  box-shadow: none !important;
-  background-image: none !important;
-}
-
-.twod12-type .twod12.rolldlg .rd-vbtn.on,
-.twod12-type .twod12.rolldlg .rd-vbtn[aria-pressed="true"] {
-  background: var(--ui-btn-primary-bg) !important;
-  color: var(--ui-btn-primary-ink) !important;
-  border-color: var(--ui-rule-gold) !important;
-}
-
-.twod12-type .twod12.rolldlg .rd-tile {
-  background: var(--ui-panel-2) !important;
-  border: 1px solid var(--ui-border) !important;
-  border-radius: var(--ui-radius-sm) !important;
-}
-
-.twod12-type .twod12.rolldlg .rd-tile.on {
-  background: var(--ui-band) !important;
-  border-color: var(--ui-rule-gold) !important;
-  border-left: 3px solid var(--ui-rule-gold) !important;
-}
-
-/* Tier Preview Rows — muted Palette A accent bar + crisp ink (preserves colored [V]/[R] damage) */
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t1 th {
-  background: var(--ui-t1-tint) !important;
-  color: var(--ui-ink) !important;
-  box-shadow: inset 4px 0 0 var(--ui-t1-bg) !important;
-}
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t2 th {
-  background: var(--ui-t2-tint) !important;
-  color: var(--ui-ink) !important;
-  box-shadow: inset 4px 0 0 var(--ui-t2-bg) !important;
-}
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t3 th {
-  background: var(--ui-t3-tint) !important;
-  color: var(--ui-ink) !important;
-  box-shadow: inset 4px 0 0 var(--ui-t3-bg) !important;
-}
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.crit th {
-  background: var(--ui-crit-tint) !important;
-  color: var(--ui-ink) !important;
-  box-shadow: inset 4px 0 0 var(--ui-crit-border) !important;
 }
 
 /* 2. Check / Save / Shake Off Window (.application.ckwin) */
