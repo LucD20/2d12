@@ -20,7 +20,9 @@
   ],
   "styles": [
     "styles/system.css",
-    "styles/theme.css"
+    "styles/theme.css",
+    "styles/tokens.css",
+    "styles/primitives.css"
   ],
   "languages": [
     {
