@@ -26,7 +26,7 @@ for (const n of ["Goblin Sneak", "Grave Wisp", "Orc Warrior", "Ogre Chieftain"])
   for (const x of acts) console.log("  ", x.slice(0, 160));
 }
 const ch14 = book("rules-src/14-bestiary.md");
-console.log("Chapter 14: the fight lasts 3 to 4 rounds:", ch14.includes("- **It lasts 3 to 4 rounds.**"), "| the ranks' Health:", ["Health 22 (11 / 11)", "Health 45 (23 / 22)", "Health 90 (45 / 45)"].every(x => ch14.includes(x)), "| the Basic attacks:", ch14.includes("[V] 1d10 / 2 + 1d12") && ch14.includes("[V] 2 + 1d10! / 8 + 1d12!"), "| the Critical rows kept:", (ch14.match(/Critical: \[[VR]\] 1d10!/g) ?? []).length);
+console.log("Chapter 14: the fight lasts 3 to 4 rounds:", ch14.includes("- **It lasts 3 to 4 rounds.**"), "| the ranks' Health:", ["Health 24 (12 / 12)", "Health 50 (25 / 25)", "Health 99 (50 / 49)"].every(x => ch14.includes(x)), "| the Basic attacks:", ch14.includes("[V] 1d10 / 1 + 1d12") && ch14.includes("[V] 1 + 1d10! / 7 + 1d12!"), "| the Critical rows kept:", (ch14.match(/Critical: \[[VR]\] 1d10!/g) ?? []).length);
 
 console.log("--- 3. Judge: no reduction (Lucas: \"I will remove the flat judged reduction\")");
 const pal = JSON.parse(book("cards/stage0/paladin.json")).cards.find(c => c.name === "Judge");

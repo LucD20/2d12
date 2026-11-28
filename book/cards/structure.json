@@ -164,11 +164,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 2 + 1d10! Pi."
+    "text": "[V] 1 + 1d10! Pi."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 2 + 1d10! Pi; [[Lingering]] 1d10 Pi (Bo/In)."
+    "text": "[V] 1 + 1d10! Pi; [[Lingering]] 1d10 Pi (Bo/In)."
    },
    {
     "label": "Critical",
@@ -868,11 +868,11 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] 20 + 2d12 Bl."
+    "text": "[V] 17 + 2d12 Bl."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 11 + 1d12 Bl."
+    "text": "[V] 9 + 1d12 Bl."
    },
    {
     "label": "Tier 3",
@@ -954,11 +954,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 2 + 1d10! Bl."
+    "text": "[V] 1 + 1d10! Bl."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 8 + 1d12! Bl; Grabbed."
+    "text": "[V] 7 + 1d12! Bl; Grabbed."
    },
    {
     "label": "Critical",
@@ -1805,11 +1805,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 6 + 1d12 Bl."
+    "text": "[V] 5 + 1d12 Bl."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 13 + 1d12 Bl."
+    "text": "[V] 11 + 1d12 Bl."
    }
   ],
   "blocks": [],
@@ -1954,11 +1954,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 2 + 1d10! Sl."
+    "text": "[V] 1 + 1d10! Sl."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 8 + 1d12! Sl; Hindered (EoT)."
+    "text": "[V] 7 + 1d12! Sl; Hindered (EoT)."
    },
    {
     "label": "Critical",
@@ -2338,11 +2338,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 2 + 1d10! Bl."
+    "text": "[V] 1 + 1d10! Bl."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 5 + 1d12! Bl."
+    "text": "[V] 4 + 1d12! Bl."
    },
    {
     "label": "Effect",
@@ -2527,11 +2527,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 6 + 1d12 Pi."
+    "text": "[V] 5 + 1d12 Pi."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 13 + 1d12 Pi."
+    "text": "[V] 11 + 1d12 Pi."
    }
   ],
   "blocks": [],
@@ -3082,7 +3082,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[R] 4 + 1d12 Co."
+    "text": "[R] 3 + 1d12 Co."
    }
   ],
   "blocks": [],
@@ -3647,11 +3647,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[R] 2 + 1d10! Ps."
+    "text": "[R] 1 + 1d10! Ps."
    },
    {
     "label": "Tier 3",
-    "text": "[R] 2 + 1d10! Ps; Staggered (EoT)."
+    "text": "[R] 1 + 1d10! Ps; Staggered (EoT)."
    },
    {
     "label": "Critical",
@@ -4015,7 +4015,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[V] 2 + 1d12 Pi."
+    "text": "[V] 1 + 1d12 Pi."
    },
    {
     "label": "Critical",
@@ -4151,7 +4151,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[R] 2 + 1d12 Co."
+    "text": "[R] 1 + 1d12 Co."
    },
    {
     "label": "Critical",
@@ -4975,11 +4975,11 @@
    },
    {
     "label": "Tier 1",
-    "text": "[R] 5 + 1d12! Ps; Vulnerable 1 (EoT)."
+    "text": "[R] 4 + 1d12! Ps; Vulnerable 1 (EoT)."
    },
    {
     "label": "Tier 2",
-    "text": "[R] 4 + 1d10! Ps."
+    "text": "[R] 3 + 1d10! Ps."
    },
    {
     "label": "Tier 3",

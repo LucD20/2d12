@@ -718,3 +718,5 @@ Decided with the action economy (a Reaction costs 1 AP of the creature's next tu
 | Kept: every Tier 2 of 1d10, every Critical of 1d10!, Dying Flare's 1d10, Lingering 1d10, Backhand's 1d6 | | | unchanged |
 
 The rank table's "damage a turn at the table" column follows (about 7 / 8½ / 17 / 17). The fight's whole damage comes out about ×0.9 (the kept lines are the smallest ones).
+
+**Lucas (2026-11-28): "Go for it". DECIDED L4 and BUILT (the book, Chapter 14, and `cards/stage0/bestiary.json`; Foundry v0.0.542):** the lines as proposed above, L2's Health in the ranks' table, the four creatures and Foundry's NPCs. Next: playtest 13, the same fight; it says whether 2.75 rounds is enough or the margin grows.

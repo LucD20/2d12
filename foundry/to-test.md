@@ -19,6 +19,10 @@ differ):
 
 ## Characters and sheets
 
+### fl-numbers · v0.0.542 · The creatures' new Health and damage
+Do: In a new world, open the Grave Wisp's, the Orc Warrior's and the Ogre Chieftain's sheets; the Orc Warrior uses Hamstringing Axe on Durgan.
+Expect: Health 24 (Vigor 9, Resolve 15), 50 (31 / 19) and 99 (61 / 38). The axe's Tiers read [V] 1 + 1d10! Sl and [V] 7 + 1d12! Sl, and the roll uses them; the ogre's Crack the Ground reads 17 + 2d12 / 9 + 1d12.
+
 ## Hiding
 
 ## The HUD
