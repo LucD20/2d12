@@ -674,24 +674,7 @@ const STYLE3 = `
 /* ==== STYLE-3: "Use" outlined in the accent, the word in ink, filled on hover; the Reactions' the same (their teal gone) ==== */
 .twod12-type .twod12.sheet.pcs .ps-use, .twod12-type .twod12.sheet.pcs .ps-use.rx { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-gold) !important; box-shadow: none !important; font-weight: 600 !important; min-width: 46px; height: 26px; }
 .twod12-type .twod12.sheet.pcs .ps-use:hover, .twod12-type .twod12.sheet.pcs .ps-use:focus-visible { background: var(--s-gold) !important; color: var(--s-pg) !important; }
-/* ==== STYLE-3: the Tiers in palette A (both themes through the --s-ta-* variables): a fill for the result, a pale range for the others ==== */
-.twod12-type .twod12.chat.cc .t1:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t1, .twod12-type .twod12.chat.cc .cc-srow.t1.hit, .twod12-type .twod12.chat.cc .cc-seg.s1.lit, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t1:hover { background: var(--s-ta-1) !important; color: #fff !important; border-color: var(--s-ta-1) !important; }
-.twod12-type .twod12.chat.cc .t2:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t2, .twod12-type .twod12.chat.cc .cc-srow.t2, .twod12-type .twod12.chat.cc .cc-seg.s2.lit, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t2:hover { background: var(--s-ta-2) !important; color: #fff !important; border-color: var(--s-ta-2) !important; }
-.twod12-type .twod12.chat.cc .t3:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t3, .twod12-type .twod12.chat.cc .cc-srow.t3, .twod12-type .twod12.chat.cc .cc-seg.s3.lit, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t3:hover { background: var(--s-ta-3) !important; color: #fff !important; border-color: var(--s-ta-3) !important; }
-.twod12-type .twod12.chat.cc .crit:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.crit, .twod12-type .twod12.chat.cc .cc-czone.solid, .twod12-type .twod12.chat.cc .cc-tag.crit, .twod12-type .twod12.chat.cc .cc-stamp.dmg.crit:hover { background: var(--s-ta-c) !important; color: var(--s-ta-ci) !important; border-color: var(--s-ta-cr) !important; }
-.twod12-type .twod12.chat.cc .cc-stamp.crit { box-shadow: inset 0 0 0 3px var(--s-ta-cr) !important; } .twod12-type .twod12.chat.cc .cc-pill.crit { box-shadow: inset 0 0 0 2px var(--s-ta-cr) !important; }
-.twod12-type .twod12.chat.cc .cc-stamp *, .twod12-type .twod12.chat.cc .cc-srow:is(.t2, .t3, .t1.hit) :is(.cc-pv, .cc-pr, .cc-sub, .cc-dot, .cc-none) { color: inherit !important; }
-.twod12-type .twod12.chat.cc .cc-seg.s1:not(.lit), .twod12-type .twod12.chat.cc .cc-srow.t1:not(.hit) { background: var(--s-ta-1p) !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-seg.s2:not(.lit) { background: var(--s-ta-2p) !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-seg.s3:not(.lit) { background: var(--s-ta-3p) !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-czone:not(.solid) { background: var(--s-ta-cp) !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-dbl, .twod12-type .twod12.chat.cc .cc-dbl.crit { border-color: var(--s-ta-c) !important; box-shadow: none !important; }
-.twod12-type .twod12.chat.cc .cc-critbox { background: var(--s-ta-cp) !important; border: 1px solid var(--s-ta-cr) !important; border-radius: 0 !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-critline { background: var(--s-ta-cp) !important; border: 1px dashed var(--s-ta-cr) !important; border-radius: 0 !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-critlbl { color: var(--s-ta-ct) !important; border-color: var(--s-ta-cr) !important; background: var(--s-pg) !important; border-radius: 0 !important; }
-.twod12-type .twod12.chat.cc .cc-critlbl.on { background: var(--s-ta-c) !important; color: var(--s-ta-ci) !important; border-color: var(--s-ta-cr) !important; }
-.twod12-type .twod12.chat.cc .cc-bbl.five .cc-tag.up { background: var(--s-ta-3) !important; color: #fff !important; }
-.twod12-type .twod12.chat.cc .cc-bbl.five .cc-tag.down { background: var(--s-ta-1) !important; color: #fff !important; }
+/* Legacy STYLE-3 .twod12.chat.cc Tier/Crit !important rules retired — now owned cleanly by styles/cards-chat.css */
 .twod12-type .twod12.acard.d2 table.ap-tt tr.t1 { --c: var(--s-ta-1t) !important; --n: var(--s-ta-1) !important; --bg: var(--s-ta-1p) !important; }
 .twod12-type .twod12.acard.d2 table.ap-tt tr.t2 { --c: var(--s-ta-2t) !important; --n: var(--s-ta-2) !important; --bg: var(--s-ta-2p) !important; }
 .twod12-type .twod12.acard.d2 table.ap-tt :is(tr.t3, tr.tall) { --c: var(--s-ta-3t) !important; --n: var(--s-ta-3) !important; --bg: var(--s-ta-3p) !important; }

@@ -52,3 +52,13 @@ const undefinedTokens = [...new Set(
     .filter(t => !definedTokens.has(t))
 )];
 console.log("zero undefined --ui-* token references:", undefinedTokens.length === 0, undefinedTokens.join(","));
+
+console.log("--- 6. CSS hygiene guards (zero !important in actor-sheets.css; retired theme.css blocks stay deleted)");
+const thmCss = src("styles/theme.css");
+const sheetCss = src("styles/actor-sheets.css");
+console.log(
+  "actor-sheets.css !important-free:",
+  !sheetCss.includes("!important"),
+  "| theme.css free of retired rolldlg/chat-tier overrides:",
+  !thmCss.includes(".rdc-head .rd-name") && !thmCss.includes(".cc-stamp.dmg.t1:hover")
+);

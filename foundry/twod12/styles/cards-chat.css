@@ -99,37 +99,96 @@
   color: var(--ui-btn-primary-ink) !important;
 }
 
-/* Solid muted Tier stamps & pills with consistent crisp light ink */
+/* Solid muted Tier stamps, pills, save bands & ladder segments (sole owner; retired from theme.css) */
 .twod12-type .twod12.chat.cc .cc-stamp {
-  border-radius: var(--ui-radius-sm) !important;
+  border-radius: var(--ui-radius-sm);
 }
 .twod12-type .twod12.chat.cc .cc-stamp b {
-  font-family: var(--ui-font-display) !important;
+  font-family: var(--ui-font-display);
 }
-.twod12-type .twod12.chat.cc .cc-stamp.t1,
-.twod12-type .twod12.chat.cc .cc-pill.t1 {
-  background: var(--ui-t1-bg) !important;
-  color: var(--ui-t1-ink) !important;
-  border-color: var(--ui-t1-bg) !important;
+.twod12-type .twod12.chat.cc .t1:is(.cc-stamp, .cc-pill),
+.twod12-type .twod12.chat.cc .cc-sband.t1,
+.twod12-type .twod12.chat.cc .cc-srow.t1.hit,
+.twod12-type .twod12.chat.cc .cc-seg.s1.lit,
+.twod12-type .twod12.chat.cc .cc-stamp.dmg.t1:hover,
+.twod12-type .twod12.chat.cc .cc-bbl.five .cc-tag.down {
+  background: var(--ui-t1-bg);
+  color: var(--ui-t1-ink);
+  border-color: var(--ui-t1-bg);
 }
-.twod12-type .twod12.chat.cc .cc-stamp.t2,
-.twod12-type .twod12.chat.cc .cc-pill.t2 {
-  background: var(--ui-t2-bg) !important;
-  color: var(--ui-t2-ink) !important;
-  border-color: var(--ui-t2-bg) !important;
+.twod12-type .twod12.chat.cc .t2:is(.cc-stamp, .cc-pill),
+.twod12-type .twod12.chat.cc .cc-sband.t2,
+.twod12-type .twod12.chat.cc .cc-srow.t2,
+.twod12-type .twod12.chat.cc .cc-seg.s2.lit,
+.twod12-type .twod12.chat.cc .cc-stamp.dmg.t2:hover {
+  background: var(--ui-t2-bg);
+  color: var(--ui-t2-ink);
+  border-color: var(--ui-t2-bg);
 }
-.twod12-type .twod12.chat.cc .cc-stamp.t3,
-.twod12-type .twod12.chat.cc .cc-pill.t3 {
-  background: var(--ui-t3-bg) !important;
-  color: var(--ui-t3-ink) !important;
-  border-color: var(--ui-t3-bg) !important;
+.twod12-type .twod12.chat.cc .t3:is(.cc-stamp, .cc-pill),
+.twod12-type .twod12.chat.cc .cc-sband.t3,
+.twod12-type .twod12.chat.cc .cc-srow.t3,
+.twod12-type .twod12.chat.cc .cc-seg.s3.lit,
+.twod12-type .twod12.chat.cc .cc-stamp.dmg.t3:hover,
+.twod12-type .twod12.chat.cc .cc-bbl.five .cc-tag.up {
+  background: var(--ui-t3-bg);
+  color: var(--ui-t3-ink);
+  border-color: var(--ui-t3-bg);
 }
-.twod12-type .twod12.chat.cc .cc-stamp.crit,
-.twod12-type .twod12.chat.cc .cc-pill.crit {
-  background: var(--ui-crit-bg) !important;
-  color: var(--ui-crit-ink) !important;
-  border: 1px solid var(--ui-crit-border) !important;
-  box-shadow: none !important;
+.twod12-type .twod12.chat.cc .crit:is(.cc-stamp, .cc-pill),
+.twod12-type .twod12.chat.cc .cc-sband.crit,
+.twod12-type .twod12.chat.cc .cc-czone.solid,
+.twod12-type .twod12.chat.cc .cc-tag.crit,
+.twod12-type .twod12.chat.cc .cc-critlbl.on,
+.twod12-type .twod12.chat.cc .cc-stamp.dmg.crit:hover {
+  background: var(--ui-crit-bg);
+  color: var(--ui-crit-ink);
+  border: 1px solid var(--ui-crit-border);
+  box-shadow: none;
+}
+.twod12-type .twod12.chat.cc .cc-stamp *,
+.twod12-type .twod12.chat.cc .cc-srow:is(.t2, .t3, .t1.hit) :is(.cc-pv, .cc-pr, .cc-sub, .cc-dot, .cc-none) {
+  color: inherit;
+}
+.twod12-type .twod12.chat.cc .cc-seg.s1:not(.lit),
+.twod12-type .twod12.chat.cc .cc-srow.t1:not(.hit) {
+  background: var(--ui-t1-tint);
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.chat.cc .cc-seg.s2:not(.lit) {
+  background: var(--ui-t2-tint);
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.chat.cc .cc-seg.s3:not(.lit) {
+  background: var(--ui-t3-tint);
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.chat.cc .cc-czone:not(.solid) {
+  background: var(--ui-crit-tint);
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.chat.cc .cc-dbl,
+.twod12-type .twod12.chat.cc .cc-dbl.crit {
+  border-color: var(--ui-crit-border);
+  box-shadow: none;
+}
+.twod12-type .twod12.chat.cc .cc-critbox {
+  background: var(--ui-crit-tint);
+  border: 1px solid var(--ui-crit-border);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.chat.cc .cc-critline {
+  background: var(--ui-crit-tint);
+  border: 1px dashed var(--ui-crit-border);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.chat.cc .cc-critlbl {
+  color: var(--ui-gold);
+  border-color: var(--ui-crit-border);
+  background: var(--ui-panel);
+  border-radius: var(--ui-radius-sm);
 }
 
 /* Written-sum breakdown panel (v0.0.533) */
