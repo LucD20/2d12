@@ -485,7 +485,7 @@ Lucas, on the Elite's open rule (K6): "Ok, lets settle it and start." **Proposed
 - **The Critical (B3-052, with B1-003; "Yes"):** each Basic attack card writes its own Critical row, by default 1d10! of its own pool and subtype (a Minor enemy's too: the only die of a Minor enemy that explodes). Nothing plays differently; each row can now be tuned on its own.
 - **Still held:** an NPC's items and losing its weapon (B3-033, B3-065; B3-069's section stays under its open box): its own section below, "An NPC losing its weapon".
 
-### An NPC losing its weapon (B3-033, B3-065, B3-069; 2026-11-26; OPEN, to work on with Lucas after the audit)
+### An NPC losing its weapon (B3-033, B3-065, B3-069; 2026-11-26; OPEN, for MUCH LATER: Lucas, 2026-11-28: "Losing weapon is something so specific, log it for much later")
 
 Lucas: "We need to work more on it. Save it for when we are done running the audit." Nothing is decided and nothing is in the book or in Foundry.
 

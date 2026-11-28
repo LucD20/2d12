@@ -11,7 +11,7 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 
 ## 2. The Bestiary (`book/bestiary-design.md`)
 
-1. The retune of the four ranks' numbers from the table (decision 16): the first step is in (v0.0.527); the next playtest says what is left. Then the small creatures' attacks ("after the new numbers are in") and an NPC losing its weapon with the loot sentence ("after I am happy with the current playtest").
+1. The four ranks' numbers: retuned (v0.0.527, then v0.0.542 after playtest 12: Health ×1.1, damage ×0.9); playtest 13 hit the aim (3 rounds, 1.7 Rally Points a PC). The small creatures' attacks: answered (2026-11-28: the numbers stay; a PC's Tier 1 does something, an enemy's may be empty, a suggestion: `class-charter.md` rule 23). **Next: a different encounter** (the same four creatures were played six times). **Much later (Lucas, 2026-11-28: "so specific"):** an NPC losing its weapon, with the loot sentence.
 2. The Boss (parked; three proposals are in the record).
 3. The budget: the CV of an easy, a hard and a deadly fight, the caps, the party's size, the fights a day.
 4. Roles; whether the ratings (Terrible to Extreme) come back; a simple pricing of an NPC's Actions.

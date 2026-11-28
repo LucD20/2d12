@@ -80,7 +80,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(v0.0.527, Foundry only) Old world migrations removed.** **Lucas:** "I dont run any old world" (audit F-033).
 - [x] **Closed with no change: "Does Hide end after 1 round?"** **Lucas:** "Lets leave it off for now". (The open line under "Point Out lasts until the target Hides again" below.)
 - [x] **Closed with no change: the thick wall.** **Lucas:** "Yes. Actual Sound in foundry shouldnt be affected, only the 'ripples'". Checked: Foundry's own sound is untouched (`foundry/foundry-backlog.md`).
-- [ ] **NOTED FOR LATER, NOT NOW (Lucas, 2026-11-26).** (1) **The class Actions' rebalance** is his next pass with Claude: Quick Shots, Strafe, then Demoralize; Hit and Run's automation with it; Smite after seeing Feint's change ("I will rebalance the classes actions"). (2) **The small creatures' attacks** (seven of ten Shivs missed in the three fights): "to do after the new numbers are in". (3) **The disarmed NPC and the loot sentence, together:** "after I am happy with the current playtest".
+- [ ] **NOTED FOR LATER, NOT NOW (Lucas, 2026-11-26).** (1) **The class Actions' rebalance** is his next pass with Claude: Quick Shots, Strafe, then Demoralize; Hit and Run's automation with it; Smite after seeing Feint's change ("I will rebalance the classes actions"). (2) ~~The small creatures' attacks~~ **answered (2026-11-28): the numbers stay; a PC's Tier 1 does something, an enemy's may be empty (a suggestion, `class-charter.md` rule 23).** (3) **The disarmed NPC and the loot sentence, together:** **much later** (Lucas, 2026-11-28: "Losing weapon is something so specific, log it for much later").
 
 ## POINT OUT LASTS UNTIL THE TARGET HIDES AGAIN (2026-11-26)
 
