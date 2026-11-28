@@ -31,6 +31,14 @@ Expect: Health 24 (Vigor 9, Resolve 15), 50 (31 / 19) and 99 (61 / 38). The axe'
 
 ## The roll dialog
 
+### ui-roll-dialogs · v0.0.546 · Direction 3 Attack & Save Roll Dialogs and Pick Windows
+Do: Have Aveline open Smite (targeting Orc Warrior) and Sylwen open Volley (targeting Orc Warrior and Goblin Sneak). Toggle Boons, Banes, Favored, Doomed, Empowered, and Nonlethal; also open a Weapon Hands or Class window.
+Expect: Both normal Attack and Save Action Roll Dialogs use Direction 3 muted framing, small-caps serif headers, flat antique bronze primary Roll buttons with crisp cream ink, muted Palette A Tier rows with colored [V]/[R] damage intact, and all manual modifier controls working cleanly in Dark and Light themes.
+
+### ui-item-sheets · v0.0.546 · Direction 3 Item Sheets & Utility Windows
+Do: Open Aveline's Smite (Action), Arming Sword (Weapon), Paladin (Class), and an Effect item sheet; open the Encounter Log and Initiative window.
+Expect: All item sheets and utility windows follow Foundry's Applications color scheme automatically (Dark and Light) with Direction 3 headers, small-caps tabs, and flat antique bronze active/primary buttons.
+
 ### ar-arms · v0.0.541 · The Arms Modifier
 Do: Open Durgan's sheet and the HUD; Durgan uses a Basic Attack on the Orc Warrior; the Ogre Chieftain uses Crushing Grip and Hurled Goblin (a Goblin Sneak within its Reach) on Kaela.
 Expect: The sheet, the HUD and the class window say "Arms" (Modifier, DC) where they said "Weapon"; the Basic Attack's card reads "Arms vs. Armor Defense" and its traits "Arms · Strike · Weapon"; the roll adds the Arms Modifier. Crushing Grip and Hurled Goblin are [Arms] with no Weapon, and Hurled Goblin is no longer refused for the ogre's missing weapon (Doomed only if the ogre is Engaged, a [Ranged] Action).

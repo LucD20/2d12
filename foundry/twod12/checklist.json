@@ -17,6 +17,22 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "ui-roll-dialogs",
+     "v": "v0.0.546",
+     "title": "Direction 3 Attack & Save Roll Dialogs and Pick Windows",
+     "do": "Have Aveline open Smite (targeting Orc Warrior) and Sylwen open Volley (targeting Orc Warrior and Goblin Sneak). Toggle Boons, Banes, Favored, Doomed, Empowered, and Nonlethal; also open a Weapon Hands or Class window.",
+     "expect": "Both normal Attack and Save Action Roll Dialogs use Direction 3 muted framing, small-caps serif headers, flat antique bronze primary Roll buttons with crisp cream ink, muted Palette A Tier rows with colored [V]/[R] damage intact, and all manual modifier controls working cleanly in Dark and Light themes.",
+     "rev": 1
+    },
+    {
+     "id": "ui-item-sheets",
+     "v": "v0.0.546",
+     "title": "Direction 3 Item Sheets & Utility Windows",
+     "do": "Open Aveline's Smite (Action), Arming Sword (Weapon), Paladin (Class), and an Effect item sheet; open the Encounter Log and Initiative window.",
+     "expect": "All item sheets and utility windows follow Foundry's Applications color scheme automatically (Dark and Light) with Direction 3 headers, small-caps tabs, and flat antique bronze active/primary buttons.",
+     "rev": 1
+    },
+    {
      "id": "ar-arms",
      "v": "v0.0.541",
      "title": "The Arms Modifier",

@@ -1,0 +1,251 @@
+/* ============================================================================
+   2d12 UI/UX OVERHAUL — PHASE 3: ROLL DIALOGS, PICK WINDOWS & ITEM SHEETS
+   Direction 3: Rich Illuminated Fantasy (Muted Earthy Palette, Flat Controls)
+   Covers: RollWindow (Attack & Save), CheckRollWindow, PickWindow (Split/Hands),
+   Class/Species Windows, all 9 Item Sheets, and Utility Windows.
+   ============================================================================ */
+
+/* 1. Attack & Save Action Roll Dialog (.twod12.rolldlg) */
+.twod12-type .twod12.rolldlg,
+.twod12-type .application.twod12-rolldlg .window-content {
+  background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+  font-family: var(--ui-font-body);
+}
+
+.twod12-type .twod12.rolldlg .rd-head {
+  background: var(--ui-band) !important;
+  border-top: 1px solid var(--ui-rule-gold) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-name {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ui-ink) !important;
+}
+
+/* Primary Roll / Post Save button — flat antique bronze, crisp cream ink */
+.twod12-type .twod12.rolldlg .rd-go,
+.twod12-type .twod12.rolldlg button.primary {
+  background: var(--ui-btn-primary-bg) !important;
+  color: var(--ui-btn-primary-ink) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ui-radius-sm) !important;
+  box-shadow: none !important;
+  background-image: none !important;
+  font-weight: 700 !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-go:hover:not(:disabled),
+.twod12-type .twod12.rolldlg button.primary:hover:not(:disabled) {
+  background: var(--ui-btn-primary-hover) !important;
+  color: var(--ui-btn-primary-ink) !important;
+}
+
+/* Secondary buttons, AP version tabs, manual Boons/Banes/Favored/Doomed/Empowered chips */
+.twod12-type .twod12.rolldlg .rd-vbtn,
+.twod12-type .twod12.rolldlg .rd-chip,
+.twod12-type .twod12.rolldlg .rd-bb,
+.twod12-type .twod12.rolldlg .rd-cancel {
+  background: var(--ui-btn-secondary-bg) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-btn-secondary-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-vbtn.on,
+.twod12-type .twod12.rolldlg .rd-vbtn[aria-pressed="true"] {
+  background: var(--ui-btn-primary-bg) !important;
+  color: var(--ui-btn-primary-ink) !important;
+  border-color: var(--ui-rule-gold) !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-tile {
+  background: var(--ui-panel-2) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+}
+
+.twod12-type .twod12.rolldlg .rd-tile.on {
+  background: var(--ui-band) !important;
+  border-color: var(--ui-rule-gold) !important;
+  border-left: 3px solid var(--ui-rule-gold) !important;
+}
+
+/* Tier Preview Rows — muted Palette A accent bar + crisp ink (preserves colored [V]/[R] damage) */
+.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t1 th {
+  background: var(--ui-t1-tint) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: inset 4px 0 0 var(--ui-t1-bg) !important;
+}
+.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t2 th {
+  background: var(--ui-t2-tint) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: inset 4px 0 0 var(--ui-t2-bg) !important;
+}
+.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t3 th {
+  background: var(--ui-t3-tint) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: inset 4px 0 0 var(--ui-t3-bg) !important;
+}
+.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.crit th {
+  background: var(--ui-crit-tint) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: inset 4px 0 0 var(--ui-crit-border) !important;
+}
+
+/* 2. Check / Save / Shake Off Window (.application.ckwin) */
+.twod12-type .application.ckwin .window-content {
+  background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+}
+
+.twod12-type .application.ckwin .cw-head {
+  background: var(--ui-band) !important;
+  border-top: 1px solid var(--ui-rule-gold) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+}
+
+.twod12-type .application.ckwin .cw-head h1 {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.04em !important;
+}
+
+/* 3. Pick Windows, [Split] Mode, Weapon Hands, Class & Species Windows (.application.classwin, .pickwin) */
+.twod12-type .application.classwin .window-content,
+.twod12-type .application.pickwin .window-content {
+  background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+  font-family: var(--ui-font-body);
+}
+
+.twod12-type .application.classwin .cw-head,
+.twod12-type .application.pickwin .cw-head {
+  background: var(--ui-band) !important;
+  border-top: 1px solid var(--ui-rule-gold) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+}
+
+.twod12-type .application.classwin .cw-head h1,
+.twod12-type .application.pickwin .cw-head h1 {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ui-ink) !important;
+}
+
+.twod12-type .application.classwin .cw-sec h2,
+.twod12-type .application.pickwin .cw-sec h2 {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ui-gold) !important;
+  border-bottom: 1px solid var(--ui-rule-gold) !important;
+}
+
+.twod12-type .application.classwin .cw-btn.primary,
+.twod12-type .application.classwin .cw-seg button[aria-pressed="true"],
+.twod12-type .application.pickwin .cw-btn.primary {
+  background: var(--ui-btn-primary-bg) !important;
+  border-color: var(--ui-btn-primary-bg) !important;
+  color: var(--ui-btn-primary-ink) !important;
+  box-shadow: none !important;
+  border-radius: var(--ui-radius-sm) !important;
+}
+
+.twod12-type .application.classwin .cw-btn.primary:hover:not(:disabled),
+.twod12-type .application.pickwin .cw-btn.primary:hover:not(:disabled) {
+  background: var(--ui-btn-primary-hover) !important;
+  color: var(--ui-btn-primary-ink) !important;
+}
+
+.twod12-type .application.pickwin .pw-opt {
+  background: var(--ui-panel-2) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  color: var(--ui-ink) !important;
+}
+
+.twod12-type .application.pickwin .pw-opt:hover:not([disabled]) {
+  background: var(--ui-band) !important;
+  border-color: var(--ui-rule-gold) !important;
+}
+
+/* 4. Item Sheets (all 9 Item types: .application.twod12-styled, .twod12.item) */
+.twod12-type .application.twod12-styled .window-content,
+.twod12-type .twod12.item {
+  background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+  font-family: var(--ui-font-body);
+}
+
+.twod12-type .application.twod12-styled .sk .head {
+  background: var(--ui-band) !important;
+  border-top: 1px solid var(--ui-rule-gold) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+}
+
+.twod12-type .application.twod12-styled .sk .head .name,
+.twod12-type .application.twod12-styled .sk .head input.name {
+  font-family: var(--ui-font-display) !important;
+  font-weight: 700 !important;
+  color: var(--ui-ink) !important;
+}
+
+.twod12-type .application.twod12-styled .sk nav.tabs a,
+.twod12-type .application.twod12-styled .sk nav.tabs button {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ui-mute) !important;
+}
+
+.twod12-type .application.twod12-styled .sk nav.tabs .active {
+  color: var(--ui-gold) !important;
+  border-bottom-color: var(--ui-rule-gold) !important;
+}
+
+.twod12-type .application .fr-tab .fr-sec > h3 {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  color: var(--ui-gold) !important;
+  border-bottom: 1px solid var(--ui-rule-gold) !important;
+}
+
+.twod12-type .application.twod12-styled .sk .as-tab button.as-vtab.on,
+.twod12-type .application.twod12-styled .sk .bb-foot button.bb-go {
+  background: var(--ui-btn-primary-bg) !important;
+  border-color: var(--ui-btn-primary-bg) !important;
+  color: var(--ui-btn-primary-ink) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  box-shadow: none !important;
+}
+
+/* 5. Utility Windows (Initiative, Encounter Log, Damage Report, World Clock, Cover/Area Height) */
+.twod12-type .twod12.iwin .iw-go,
+.twod12-type .twod12.iwin .iw-seg button[aria-pressed="true"],
+.twod12-type .twod12.enclog-app .el-btn.primary,
+.twod12-type .twod12.clockwin button.clock-wide,
+.twod12-type .twod12-height .hc-row button.on,
+.twod12-type .twod12-areaheight .ah-seg button.on {
+  background: var(--ui-btn-primary-bg) !important;
+  border-color: var(--ui-btn-primary-bg) !important;
+  color: var(--ui-btn-primary-ink) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  box-shadow: none !important;
+}
+
+.twod12-type .twod12.iwin .iw-ttl h1,
+.twod12-type .twod12.enclog-app .el-round,
+.twod12-type .twod12.dmgreport-win th {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.04em !important;
+}
