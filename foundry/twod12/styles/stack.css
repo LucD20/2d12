@@ -1,0 +1,258 @@
+/* ============================================================================
+   2d12 UI/UX OVERHAUL — PHASE 2: ACTIVE LIFO REACTION STACK & IN-PLACE CHAIN
+   Direction 3: Rich Illuminated Fantasy (Muted Earthy Palette, Flat Controls)
+   ============================================================================ */
+
+/* Hide transient live reaction voting chat messages while the Stack Panel handles them */
+.chat-message.twod12-rx-live-hidden {
+  display: none !important;
+}
+
+/* Canvas-edge Stack Panel host (anchored left of Foundry's right sidebar, above bottom HUD) */
+#twod12-stack.twod12-stack-host {
+  position: fixed;
+  right: 320px;
+  bottom: 148px;
+  z-index: 65;
+  width: 340px;
+  max-width: calc(100vw - 340px);
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+#twod12-stack .st-panel {
+  padding: 10px 12px 12px;
+  box-shadow:
+    inset 0 0 0 2px var(--ui-panel),
+    inset 0 0 0 3px var(--ui-rule-inner),
+    0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+#twod12-stack .st-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -2px -4px 10px;
+  padding: 6px 10px;
+}
+
+#twod12-stack .st-ttl {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ui-gold);
+}
+
+#twod12-stack .st-order {
+  font-family: var(--ui-font-body);
+  font-variant: normal;
+  font-size: 11px;
+  color: var(--ui-mute);
+}
+
+#twod12-stack .st-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#twod12-stack .st-moment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Individual Reaction Slab (LIFO Top -> Bottom) */
+#twod12-stack .st-slab {
+  padding: 8px 10px;
+  background: var(--ui-rx-bg);
+  border: 1px solid var(--ui-btn-rx-border);
+  border-left: 3px solid var(--ui-btn-rx-border);
+  border-radius: var(--ui-radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#twod12-stack .st-slab.run {
+  border-color: var(--ui-rule-gold);
+  border-left-color: var(--ui-rule-gold);
+}
+
+#twod12-stack .st-slab-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+#twod12-stack .st-slab-l {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+#twod12-stack .st-grip {
+  color: var(--ui-mute);
+  cursor: grab;
+  font-size: 12px;
+  user-select: none;
+}
+
+#twod12-stack .st-rank {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-band);
+  color: var(--ui-mute);
+  white-space: nowrap;
+}
+
+#twod12-stack .st-rank.top {
+  background: var(--ui-btn-rx-bg);
+  color: var(--ui-btn-ink-light);
+}
+
+#twod12-stack .st-name {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ui-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#twod12-stack .st-name:hover {
+  color: var(--ui-gold);
+}
+
+#twod12-stack .st-meta {
+  font-size: 11px;
+  color: var(--ui-mute);
+  white-space: nowrap;
+}
+
+#twod12-stack .st-sub {
+  font-size: 12px;
+  color: var(--ui-mute);
+}
+#twod12-stack .st-sub b {
+  color: var(--ui-ink);
+}
+
+#twod12-stack .st-btns {
+  display: flex;
+  gap: 6px;
+}
+#twod12-stack .st-btns .st-use {
+  flex: 1 1 auto;
+}
+
+#twod12-stack .st-deciding,
+#twod12-stack .st-status {
+  font-size: 11.5px;
+  font-style: italic;
+  color: var(--ui-mute);
+}
+
+/* Base Paused / Triggering Event Slab (#1) */
+#twod12-stack .st-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-t3-bg);
+  border-radius: var(--ui-radius-sm);
+}
+
+#twod12-stack .st-base-t {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+
+#twod12-stack .st-muted {
+  font-family: var(--ui-font-body);
+  font-variant: normal;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--ui-mute);
+}
+
+#twod12-stack .st-base-s {
+  font-size: 12px;
+  color: var(--ui-mute);
+  margin-top: 2px;
+}
+
+#twod12-stack .st-vig {
+  color: var(--ui-vig-ink);
+  font-weight: 700;
+}
+
+#twod12-stack .st-res {
+  color: var(--ui-res-ink);
+  font-weight: 700;
+}
+
+#twod12-stack .st-chip {
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--ui-band);
+  color: var(--ui-mute);
+  border-radius: var(--ui-radius-sm);
+}
+
+/* GM Footer */
+#twod12-stack .st-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ui-border);
+}
+
+#twod12-stack .st-sm {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+#twod12-stack .st-right {
+  margin-left: auto;
+}
+
+/* In-Place Resolved Reaction Chain Block attached to Triggering Chat Cards */
+.twod12-rx-chain {
+  margin-top: 6px;
+  padding: 6px 8px 6px 10px;
+  background: var(--ui-rx-bg);
+  border-left: 3px solid var(--ui-btn-rx-border);
+  border-radius: var(--ui-radius-sm);
+  font-family: var(--ui-font-body);
+  font-size: 12px;
+  color: var(--ui-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.twod12-rx-chain .rxc-lead b {
+  color: var(--ui-ink);
+}
+
+.twod12-rx-chain .rxc-res {
+  color: var(--ui-mute);
+  font-weight: 600;
+}

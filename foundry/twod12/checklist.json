@@ -35,8 +35,29 @@
    ]
   },
   {
+   "name": "Chat cards",
+   "items": [
+    {
+     "id": "ui-chat-cards",
+     "v": "v0.0.543",
+     "title": "Direction 3 Chat cards & flat colored buttons (Dark and Light)",
+     "do": "Have Aveline use Smite on the Orc Warrior, click to expand the written-sum breakdown, roll damage, and have Durgan use Steel Yourself. Switch Foundry's Interface theme between Dark and Light.",
+     "expect": "Chat cards and system cards use the muted Direction 3 illuminated framing, crisp light cream text on dark mode, solid muted Tier badges, and flat colored buttons with no bevel/gradient. Expanding the breakdown keeps all dice, modifiers, and Boon/Bane details legible.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Reactions and Judge",
    "items": [
+    {
+     "id": "ui-stack-panel",
+     "v": "v0.0.543",
+     "title": "Option A LIFO Active Stack Panel & in-place Chat chain",
+     "do": "Have Aveline use Smite to deal lethal damage to the Grave Wisp (triggering Dying Flare) or have Aveline stand near the Orc Warrior and trigger Rebuke / Shield of Faith. Hover the slab in the Stack Panel, then click Trigger.",
+     "expect": "Live reaction prompts appear in the canvas-edge Active Stack Panel (LIFO Top -> Bottom) instead of cluttering Chat; hovering a slab highlights the creature on the map; resolving attaches a compact in-place Triggered/Interrupted block to the triggering card without deleting and reposting the card at the bottom of Chat.",
+     "rev": 1
+    },
     {
      "id": "pt12-bugs",
      "v": "v0.0.541",

@@ -1,5 +1,5 @@
 --- the theme file
-styles/theme.css is current (run node tools/build-theme.mjs): true | loaded after system.css: ["styles/system.css","styles/theme.css","styles/tokens.css","styles/primitives.css"]
+styles/theme.css is current (run node tools/build-theme.mjs): true | loaded after system.css: ["styles/system.css","styles/theme.css","styles/tokens.css","styles/primitives.css","styles/cards-chat.css","styles/stack.css"]
 dark rules (in Foundry's dark scope since STYLE-3): true | both-theme rules: true | the shared colors: true
 not in this pack (STYLE-2): 'On you' hidden: false | the Class sheet's ruled form: false | the Immune / Resist / Weak block (built in v0.0.373, STYLE-2): true
 the carousel's look B in both themes: true

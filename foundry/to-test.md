@@ -41,11 +41,19 @@ Expect: Drawing Light after the Charge is not Doomed for a repeat (the Charge's 
 
 ## Chat cards
 
+### ui-chat-cards · v0.0.543 · Direction 3 Chat cards & flat colored buttons (Dark and Light)
+Do: Have Aveline use Smite on the Orc Warrior, click to expand the written-sum breakdown, roll damage, and have Durgan use Steel Yourself. Switch Foundry's Interface theme between Dark and Light.
+Expect: Chat cards and system cards use the muted Direction 3 illuminated framing, crisp light cream text on dark mode, solid muted Tier badges, and flat colored buttons with no bevel/gradient. Expanding the breakdown keeps all dice, modifiers, and Boon/Bane details legible.
+
 ## Conditions and their Tiers
 
 ## Movement
 
 ## Reactions and Judge
+
+### ui-stack-panel · v0.0.543 · Option A LIFO Active Stack Panel & in-place Chat chain
+Do: Have Aveline use Smite to deal lethal damage to the Grave Wisp (triggering Dying Flare) or have Aveline stand near the Orc Warrior and trigger Rebuke / Shield of Faith. Hover the slab in the Stack Panel, then click Trigger.
+Expect: Live reaction prompts appear in the canvas-edge Active Stack Panel (LIFO Top -> Bottom) instead of cluttering Chat; hovering a slab highlights the creature on the map; resolving attaches a compact in-place Triggered/Interrupted block to the triggering card without deleting and reposting the card at the bottom of Chat.
 
 ### pt12-bugs · v0.0.541 · Playtest 12's bugs: Rebuke's target, the first AP, Dying Flare, Difficult Terrain
 Do: In a new world, start a combat with the four pregens and the four creatures. Aveline (Rebuke) stands next to the Grave Wisp and selects her own token; the wisp moves away (and dies to the Rebuke if its Health allows). Then Kaela Advances through Aveline's square and a dark square she can't see in.

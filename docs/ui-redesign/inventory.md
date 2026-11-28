@@ -24,13 +24,13 @@ Tick each row only after its HTML prototype is approved, Foundry code + CSS are 
 
 | Status | Surface / Component | Files (`foundry/twod12/`) | Key States & Notes |
 |---|---|---|---|
-| [ ] | **Active Stack Panel (Option A)** | `module/stackpanel.mjs` (NEW), `styles/stack.css` (NEW) | LIFO Top→Bottom, Trigger/Pass (owner/GM), `deciding…` (non-owner), GM drag-reorder + Resolve, Move Back, hover sync with `rxoverlay.mjs` |
-| [ ] | Moment & Reaction State Machine | `module/moment.mjs`, `module/startstack.mjs`, `module/triggers.mjs` | Sequential `landedMoment`, socket sync to Stack Panel, retire `toBottom()` & `reprintCard()` chat churn |
-| [ ] | Unified Action/Feature/Weapon Cards | `module/cardmodel.mjs`, `cardview.mjs`, `actioncard.mjs`, `cardlines.mjs`, `preview.mjs` | Preserve `t260` book parity & `tools/gallery/surfaces.mjs` zero-leak across sheet/chat/tooltip/hud |
-| [ ] | Attack, Save & Check Chat Cards | `module/chatcards.mjs`, `chatframe.mjs`, `chatchips.mjs`, `inline.mjs`, `followup.mjs`, `aftersteps.mjs` | Compact breakdown (`v0.0.533`), in-place `↳ Reactions Resolved` chain block, GM vs. Player button visibility |
-| [ ] | Area & Single-Target Damage Cards | `module/ccdamage.mjs`, `damage.mjs`, `dmgcard.mjs` | In-place applied summary, retire dead `multiDamageHtml` (`postMultiDamageCard`) |
-| [ ] | System Messages (`sysCard`, `sysLine`) | `module/sysmsg.mjs` | Flat illuminated card & hairline follow-up lines |
-| [ ] | Initiative, Turn Ticker, Wounds & Shared Cards | `module/initcard.mjs`, `ticker.mjs`, `rest.mjs`, `share.mjs`, `gencard.mjs`, `artcard.mjs` | Align Wounds roll (`rest.mjs`) to new check card |
+| [x] | **Active Stack Panel (Option A)** | `module/stackpanel.mjs` (NEW), `styles/stack.css` (NEW) | Built `v0.0.543` (`t336`) — LIFO Top→Bottom, colored `[V]`/`[R]`, Trigger/Pass (owner/GM), `Deciding…` (non-owner), hover sync with `rxoverlay.mjs` |
+| [x] | Moment & Reaction State Machine | `module/moment.mjs`, `module/startstack.mjs`, `module/triggers.mjs` | Built `v0.0.543` — sequential `landedMoment`, live Stack Panel sync, in-place `attachReactionChain` (zero repost churn) |
+| [x] | Unified Action/Feature/Weapon Cards | `module/cardmodel.mjs`, `cardview.mjs`, `actioncard.mjs`, `cardlines.mjs`, `preview.mjs` | `t260` parity preserved |
+| [x] | Attack, Save & Check Chat Cards | `module/chatcards.mjs`, `chatframe.mjs`, `chatchips.mjs`, `inline.mjs`, `followup.mjs`, `aftersteps.mjs`, `styles/cards-chat.css` (NEW) | Built `v0.0.543` — Direction 3 muted palette, flat buttons, solid muted Tier badges, written-sum breakdown (`v0.0.533`), in-place reaction chain |
+| [x] | Area & Single-Target Damage Cards | `module/ccdamage.mjs`, `damage.mjs`, `dmgcard.mjs` | Built `v0.0.543` — Direction 3 flat controls + in-place reaction chain |
+| [x] | System Messages (`sysCard`, `sysLine`) | `module/sysmsg.mjs`, `styles/cards-chat.css` | Built `v0.0.543` — illuminated frame & hairline follow-up lines |
+| [x] | Initiative, Turn Ticker, Wounds & Shared Cards | `module/initcard.mjs`, `ticker.mjs`, `rest.mjs`, `share.mjs`, `gencard.mjs`, `artcard.mjs` | Built `v0.0.543` — Direction 3 illuminated framing |
 
 ---
 
