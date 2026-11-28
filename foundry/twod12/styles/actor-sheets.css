@@ -82,28 +82,38 @@
   padding-top: 2px;
 }
 
-/* Crisp antique-gold icons on AD / WD / Speed / Evade */
+/* Crisp antique-gold icons on AD / WD / Speed / Reach / Size / Steady (Option A) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.grid {
+  padding-top: 3px;
+  padding-bottom: 4px;
+  align-items: baseline;
+  font-size: 12.5px;
+}
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.grid .k i,
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.grid .k svg {
   color: var(--ui-gold);
-  margin-right: 4px;
+  margin-right: 3px;
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.grid .big {
   font-family: var(--ui-font-display);
-  font-size: 16px;
+  font-size: 14.5px;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.grid > span:nth-child(-n+2) .big {
+  font-size: 15.5px;
+  color: var(--ui-ink);
 }
 
-/* High-Legibility Guard Badge */
+/* Guard Badge — subtle outline when 0, illuminated slate-blue badge when > 0 */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-guard {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   background: var(--ui-guard-bg);
   border: 1px solid var(--ui-guard-border);
   border-radius: var(--ui-radius-sm);
   color: var(--ui-guard-ink);
-  padding: 1px 8px;
-  margin-left: 10px;
+  padding: 1px 7px;
+  margin-left: 8px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -112,82 +122,42 @@
   color: var(--ui-guard-ink);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-guard.zero {
-  opacity: 0.72;
+  background: transparent;
+  border-color: var(--ui-border);
+  color: var(--ui-mute);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-guard.zero .k,
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-guard.zero b {
+  color: var(--ui-mute);
 }
 
-/* Zero-Jump Down Banner: overlays the bottom of .ps2-stats without increasing sheet height */
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-downbox {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 2px;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  margin: 0;
-  padding: 4px 10px;
-  background: color-mix(in srgb, var(--ui-btn-danger-bg) 32%, var(--ui-panel));
-  border: 1px solid var(--ui-btn-danger-bg);
-  border-left: 3px solid var(--ui-strike-border);
-  border-radius: var(--ui-radius-sm);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-}
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-downbox .ps-dt {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--ui-font-display);
-  font-variant: small-caps;
-  letter-spacing: 0.04em;
-  color: var(--ui-vig-ink);
-  font-size: 13px;
-}
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-downbox .ps-dn {
-  display: none;
-}
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-downbox .ps-dbtns {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-left: auto;
-}
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-downbox .ps-dkeep {
-  background: var(--ui-btn-danger-bg);
-  color: var(--ui-btn-ink-light);
-  border: 1px solid transparent;
-  border-radius: var(--ui-radius-sm);
-  padding: 2px 8px;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-downbox .ps-dline {
-  background: var(--ui-btn-secondary-bg);
-  color: var(--ui-ink);
-  border: 1px solid var(--ui-btn-secondary-border);
-  border-radius: var(--ui-radius-sm);
-  padding: 2px 8px;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2.npcs .ps-downbox {
-  display: none;
-}
-
-/* Vigor & Resolve Gauges */
+/* Vigor & Resolve Gauges — keep 18px invisible click hitbox on .ps2-track, style 7px bar in ::before */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.v { --c: var(--ui-vig); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.r { --c: var(--ui-res); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.v > .k { color: var(--ui-vig-ink); font-weight: 700; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.r > .k { color: var(--ui-res-ink); font-weight: 700; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-track {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-track::before {
+  top: 5.5px;
+  height: 7px;
   background: var(--ui-pip-empty-bg);
   box-shadow: inset 0 0 0 1px var(--ui-border);
   border-radius: var(--ui-radius-sm);
-  overflow: hidden;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.v.is-low .ps2-track::before {
+  box-shadow: inset 0 0 0 1px var(--ui-strike-border);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.r.is-low .ps2-track::before {
+  box-shadow: inset 0 0 0 1px var(--ui-res-ink);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-track i {
+  height: 7px;
+  border-radius: 1px;
 }
 
 /* Rally Pips */
@@ -226,12 +196,127 @@
   border-color: var(--ui-rule-gold);
 }
 
-/* 4. Combat Line — Locked AP Diamonds & Option F Upright Crimson Strike Tally Bars */
+/* 4. Combat Line — Formatted Hooks/Escalation, In-Place Down Cell, AP Diamonds, Option F Strike Bars & Gold Stepped Escalation */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-combat {
   background: var(--ui-panel-2);
   border-top: 1px solid var(--ui-rule-gold);
   border-bottom: 1px solid var(--ui-border);
 }
+
+/* Formatted Hooks & Escalation Columns */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-lists .ps2-hk {
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ui-gold);
+  margin-bottom: 2px;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 4px;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hks b {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  color: var(--ui-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hks b:hover {
+  border-color: var(--ui-rule-gold);
+  color: var(--ui-gold);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hks b.used {
+  background: transparent;
+  border-style: dashed;
+  color: var(--ui-mute);
+  opacity: 0.8;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ld > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--ui-mute);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ld > span.lit {
+  color: var(--ui-gold);
+  font-weight: 700;
+}
+
+/* In-Place Down Cell (replaces Hooks/Escalation cell while Down — 0px shift, zero covered stats!) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-combat .ps-downbox {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--ui-btn-danger-bg) 24%, var(--ui-panel-2));
+  border: 0;
+  border-left: 3px solid var(--ui-strike-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-combat .ps-downbox .ps-dt {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--ui-vig-ink);
+  font-size: 13px;
+  line-height: 1.1;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-combat .ps-downbox .ps-dt span {
+  font-family: var(--ui-font-body);
+  font-variant: normal;
+  font-size: 11px;
+  color: var(--ui-mute);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-combat .ps-downbox .ps-dbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-combat .ps-downbox .ps-dkeep {
+  background: var(--ui-btn-danger-bg);
+  color: var(--ui-btn-ink-light);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm);
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-combat .ps-downbox .ps-dline {
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-combat .ps-downbox [aria-disabled="true"] {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+/* Locked AP Diamonds */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-pips {
   gap: 7px;
   padding: 0 2px;
@@ -273,6 +358,34 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-strk i.on {
   background: var(--ui-strike-bg);
   border-color: var(--ui-strike-border);
+}
+
+/* Option A: Gold Stepped Escalation Bars (taller gold-bordered rungs at 2, 4, 6) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ticks {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 14px;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ticks a {
+  width: 6px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--ui-pip-empty-bg);
+  border: 1.5px solid var(--ui-pip-empty-border);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ticks a.rg {
+  height: 14px;
+  border-color: var(--ui-rule-gold);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ticks a.on {
+  background: var(--ui-gold);
+  border-color: var(--ui-gold);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-en {
+  font-family: var(--ui-font-display);
+  color: var(--ui-gold);
+  font-weight: 700;
 }
 
 /* 5. Tabs (Source Serif 4 Small-Caps + Antique Gold Active Underline) */
