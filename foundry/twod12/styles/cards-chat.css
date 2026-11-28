@@ -1,169 +1,209 @@
 /* ============================================================================
    2d12 UI/UX OVERHAUL — PHASE 2: CHAT CARDS & SYSTEM MESSAGES
    Direction 3: Rich Illuminated Fantasy (Muted Earthy Palette, Flat Controls)
-   Scoped cleanly over legacy chat rules so Phase 2 ships playable immediately.
+   Uses .twod12-type specificity + --s-* token bridge to cleanly override
+   legacy styles/theme.css rules during Phases 2-5 until Phase 6 retires it.
    ============================================================================ */
 
 /* 1. Attack, Save, Check & Damage Chat Cards (.twod12.chat.cc) */
-.twod12.chat.cc {
-  background: var(--ui-panel);
-  color: var(--ui-ink);
-  border: 1px solid var(--ui-rule-gold);
-  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner);
-  border-radius: var(--ui-radius-md);
+.twod12-type .twod12.chat.cc {
+  /* Bridge legacy STYLE-3 variables inside Chat Cards to locked Direction 3 tokens */
+  --s-pg: var(--ui-bg);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+
+  background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-rule-gold) !important;
+  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner) !important;
+  border-radius: var(--ui-radius-md) !important;
   font-family: var(--ui-font-body);
 }
 
-.twod12.chat.cc .cc-head {
-  background: var(--ui-band);
-  border-top: 1px solid var(--ui-rule-gold);
-  border-bottom: 1px solid var(--ui-border);
-  padding: 5px 8px;
+.twod12-type .twod12.chat.cc .cc-head {
+  background: var(--ui-band) !important;
+  border-top: 1px solid var(--ui-rule-gold) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+  padding: 6px 8px;
 }
 
-.twod12.chat.cc .cc-name {
-  font-family: var(--ui-font-display);
-  font-variant: small-caps;
-  letter-spacing: 0.04em;
-  font-weight: 700;
-  color: var(--ui-ink);
+.twod12-type .twod12.chat.cc .cc-name {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  font-size: 16.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ui-ink) !important;
 }
 
 /* Flat colored buttons inside Chat Cards (zero bevel, zero gradient) */
-.twod12.chat.cc .cc-btn,
-.twod12.chat.cc .cc-dmgbtn,
-.twod12.chat.cc .cc-apply,
-.twod12.chat.cc .cc-chip {
-  background: var(--ui-btn-secondary-bg);
-  color: var(--ui-ink);
-  border: 1px solid var(--ui-btn-secondary-border);
-  border-radius: var(--ui-radius-sm);
-  box-shadow: none;
-  background-image: none;
+.twod12-type .twod12.chat.cc .cc-btn,
+.twod12-type .twod12.chat.cc .cc-icon,
+.twod12-type .twod12.chat.cc .cc-dmgbtn,
+.twod12-type .twod12.chat.cc .cc-apply,
+.twod12-type .twod12.chat.cc .cc-chip {
+  background: var(--ui-btn-secondary-bg) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-btn-secondary-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  box-shadow: none !important;
+  background-image: none !important;
   font-weight: 700;
 }
 
-.twod12.chat.cc .cc-btn:hover:not(:disabled),
-.twod12.chat.cc .cc-chip:hover:not(:disabled) {
-  background: var(--ui-btn-secondary-hover);
-  border-color: var(--ui-rule-gold);
+.twod12-type .twod12.chat.cc .cc-btn:hover:not(:disabled),
+.twod12-type .twod12.chat.cc .cc-icon:hover:not(:disabled),
+.twod12-type .twod12.chat.cc .cc-chip:hover:not(:disabled) {
+  background: var(--ui-btn-secondary-hover) !important;
+  border-color: var(--ui-rule-gold) !important;
 }
 
-.twod12.chat.cc .cc-btn.primary,
-.twod12.chat.cc .cc-dmgbtn.primary,
-.twod12.chat.cc .cc-apply.primary {
-  background: var(--ui-btn-primary-bg);
-  color: var(--ui-btn-primary-ink);
-  border-color: transparent;
+.twod12-type .twod12.chat.cc .cc-btn.primary,
+.twod12-type .twod12.chat.cc .cc-dmgbtn.primary,
+.twod12-type .twod12.chat.cc .cc-apply.primary {
+  background: var(--ui-btn-primary-bg) !important;
+  color: var(--ui-btn-primary-ink) !important;
+  border-color: transparent !important;
 }
 
-.twod12.chat.cc .cc-btn.primary:hover:not(:disabled),
-.twod12.chat.cc .cc-dmgbtn.primary:hover:not(:disabled),
-.twod12.chat.cc .cc-apply.primary:hover:not(:disabled) {
-  background: var(--ui-btn-primary-hover);
+.twod12-type .twod12.chat.cc .cc-btn.primary:hover:not(:disabled),
+.twod12-type .twod12.chat.cc .cc-dmgbtn.primary:hover:not(:disabled),
+.twod12-type .twod12.chat.cc .cc-apply.primary:hover:not(:disabled) {
+  background: var(--ui-btn-primary-hover) !important;
+  color: var(--ui-btn-primary-ink) !important;
 }
 
 /* Solid muted Tier stamps & pills with consistent crisp light ink */
-.twod12.chat.cc .cc-stamp.t1,
-.twod12.chat.cc .cc-pill.t1 {
-  background: var(--ui-t1-bg);
-  color: var(--ui-t1-ink);
-  border-color: var(--ui-t1-bg);
+.twod12-type .twod12.chat.cc .cc-stamp {
+  border-radius: var(--ui-radius-sm) !important;
 }
-
-.twod12.chat.cc .cc-stamp.t2,
-.twod12.chat.cc .cc-pill.t2 {
-  background: var(--ui-t2-bg);
-  color: var(--ui-t2-ink);
-  border-color: var(--ui-t2-bg);
+.twod12-type .twod12.chat.cc .cc-stamp b {
+  font-family: var(--ui-font-display) !important;
 }
-
-.twod12.chat.cc .cc-stamp.t3,
-.twod12.chat.cc .cc-pill.t3 {
-  background: var(--ui-t3-bg);
-  color: var(--ui-t3-ink);
-  border-color: var(--ui-t3-bg);
+.twod12-type .twod12.chat.cc .cc-stamp.t1,
+.twod12-type .twod12.chat.cc .cc-pill.t1 {
+  background: var(--ui-t1-bg) !important;
+  color: var(--ui-t1-ink) !important;
+  border-color: var(--ui-t1-bg) !important;
 }
-
-.twod12.chat.cc .cc-stamp.crit,
-.twod12.chat.cc .cc-pill.crit {
-  background: var(--ui-crit-bg);
-  color: var(--ui-crit-ink);
-  border: 1px solid var(--ui-crit-border);
+.twod12-type .twod12.chat.cc .cc-stamp.t2,
+.twod12-type .twod12.chat.cc .cc-pill.t2 {
+  background: var(--ui-t2-bg) !important;
+  color: var(--ui-t2-ink) !important;
+  border-color: var(--ui-t2-bg) !important;
+}
+.twod12-type .twod12.chat.cc .cc-stamp.t3,
+.twod12-type .twod12.chat.cc .cc-pill.t3 {
+  background: var(--ui-t3-bg) !important;
+  color: var(--ui-t3-ink) !important;
+  border-color: var(--ui-t3-bg) !important;
+}
+.twod12-type .twod12.chat.cc .cc-stamp.crit,
+.twod12-type .twod12.chat.cc .cc-pill.crit {
+  background: var(--ui-crit-bg) !important;
+  color: var(--ui-crit-ink) !important;
+  border: 1px solid var(--ui-crit-border) !important;
+  box-shadow: none !important;
 }
 
 /* Written-sum breakdown panel (v0.0.533) */
-.twod12.chat.cc .cc-break.cc-rb {
-  background: var(--ui-panel-2);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-sm);
-  color: var(--ui-ink);
+.twod12-type .twod12.chat.cc .cc-break.cc-rb {
+  background: var(--ui-panel-2) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  color: var(--ui-ink) !important;
 }
 
 /* 2. System Messages (sysCard & sysLine) */
-.twod12.chat.action.sysmsg {
-  background: var(--ui-panel);
-  color: var(--ui-ink);
-  border: 1px solid var(--ui-rule-gold);
-  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner);
-  border-radius: var(--ui-radius-md);
+.twod12-type .twod12.chat.action.sysmsg {
+  background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-rule-gold) !important;
+  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner) !important;
+  border-radius: var(--ui-radius-md) !important;
   font-family: var(--ui-font-body);
 }
 
-.twod12.chat.action.sysmsg > .ahead {
+.twod12-type .twod12.chat.action.sysmsg > .ahead {
   background: var(--ui-band) !important;
   color: var(--ui-ink) !important;
   border: 0 !important;
   border-top: 1px solid var(--ui-rule-gold) !important;
   border-bottom: 1px solid var(--ui-border) !important;
-  padding: 4px 8px;
+  padding: 5px 8px;
   margin: -2px -2px 6px;
 }
 
-.twod12.chat.action.sysmsg > .ahead > b {
-  font-family: var(--ui-font-display);
-  font-variant: small-caps;
-  letter-spacing: 0.04em;
-  color: var(--ui-ink);
+.twod12-type .twod12.chat.action.sysmsg > .ahead > b {
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ui-ink) !important;
 }
 
-.twod12.chat.action.sysmsg > .ahead .apmark {
-  background: var(--ui-ap);
-  color: var(--ui-btn-ink-light);
-  border-radius: var(--ui-radius-sm);
+.twod12-type .twod12.chat.action.sysmsg > .ahead .apmark {
+  background: var(--ui-ap) !important;
+  color: var(--ui-btn-ink-light) !important;
+  border-radius: var(--ui-radius-sm) !important;
 }
 
-.twod12.chat.sysline {
-  background: var(--ui-panel-2);
-  color: var(--ui-ink);
-  border: 1px solid var(--ui-border);
-  border-left: 3px solid var(--ui-rule-gold);
-  border-radius: var(--ui-radius-sm);
+.twod12-type .twod12.chat.sysline {
+  background: var(--ui-panel-2) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-left: 3px solid var(--ui-rule-gold) !important;
+  border-radius: var(--ui-radius-sm) !important;
   font-family: var(--ui-font-body);
 }
 
-.twod12.chat.sysline > i[data-ic^="shield"] {
-  color: var(--ui-guard-ink);
+.twod12-type .twod12.chat.sysline > i[data-ic^="shield"] {
+  color: var(--ui-guard-ink) !important;
 }
 
 /* 3. Resolved Reaction Cards (movement reactions without a parent card) & Initiative */
-.twod12.chat.rx2,
-.twod12.chat.initcard,
-.twod12.chat.ticker {
-  background: var(--ui-panel);
-  color: var(--ui-ink);
-  border: 1px solid var(--ui-rule-gold);
-  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner);
-  border-radius: var(--ui-radius-md);
+.twod12-type .twod12.chat.rx2,
+.twod12-type .twod12.chat.initcard,
+.twod12-type .twod12.chat.ticker {
+  background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-rule-gold) !important;
+  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner) !important;
+  border-radius: var(--ui-radius-md) !important;
   font-family: var(--ui-font-body);
 }
 
-.twod12.chat.rx2 .rx-hd,
-.twod12.chat.initcard .ic-head {
-  background: var(--ui-band);
-  color: var(--ui-ink);
-  border-bottom: 1px solid var(--ui-border);
-  font-family: var(--ui-font-display);
-  font-variant: small-caps;
-  letter-spacing: 0.04em;
+.twod12-type .twod12.chat.rx2 .rx-hd,
+.twod12-type .twod12.chat.initcard .ic-head {
+  background: var(--ui-band) !important;
+  color: var(--ui-ink) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+  font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.04em !important;
 }
