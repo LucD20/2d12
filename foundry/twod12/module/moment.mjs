@@ -734,8 +734,12 @@ export async function runHere(data) {
     const ap = Math.min(...(item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0));
     try { const C = await import("./combat.mjs"); return { ok: ap > 0 ? (await C.spendAP(actor, ap, item.name, { reaction: true, quiet: true })) !== false : true }; } catch (e) { return { ok: false }; }
   }
-  const tok = tdoc?.object ?? tokenOf(actorOf(tdoc));
+  // v0.0.543 (Lucas, playtest 13: Dying Flare "glitched, targeting the Wisp"): a Reaction about its owner (the triggering creature is itself) is not
+  // aimed at its owner: its targets are its Area's (or none), so the user's targets are cleared instead
+  const selfRx = actorOf(tdoc)?.uuid === actor.uuid;
+  const tok = selfRx ? null : (tdoc?.object ?? tokenOf(actorOf(tdoc)));
   if (tok) tok.setTarget(true, { user: game.user, releaseOthers: true, groupSelection: false });
+  else if (selfRx) { try { for (const t of [...(game.user.targets ?? [])]) t.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: false }); } catch (e) { /* no map */ } }
   const t0 = Date.now(), before = new Set((game.messages?.contents ?? []).slice(-30).map(m => m.id));
   H.halfCtx.held = true;
   let ok = false;

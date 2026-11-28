@@ -25,13 +25,19 @@ Lucas ran the fight of playtests 8 to 12 again, solo, on v0.0.542: the four leve
 5. **The Reactions kept their weight:** 9 used, each traded against the next turn's AP (Rebuke passed twice before it was used on the orc; Sylwen's two Snap Shots ended the orc). Shield of Faith fired both times the ogre's Great Sweep hit Aveline, on the Judged ogre, as designed.
 6. **Round-by-round:** round 1 took both goblins and Bloodied the wisp; round 2 the wisp; round 3 the orc and the ogre. Feint came out three times against the ogre (Durgan's Tier 3, then +3 Boons on his Basic Attack), a sign the Boons it gives are worth an AP against a high Defense.
 
-## 3. Foundry: what the log shows
+## 3. Foundry: what the log shows, and Lucas's answers
 
-| # | What | What it looks like | To do |
+**Lucas, on the review: "Dying Flare did fire but it glitched, targeting the Wisp. So I deleted it from the log. The Wisp wrong attack was my mistake, the backhand was also a bug, which targeted the OC instead of Durgan."**
+
+| # | What | Cause | Done |
 |---|---|---|---|
-| 1 | **Dying Flare didn't fire again** (the wisp went Down to Kaela's Basic Attack in round 2; no Reaction listed for it) | Its trigger is opened (`moment.mjs landedMoment`, `selfDowned`) and a Down creature is let through for it; the code read doesn't show why it was dropped. Candidates: the "No Reactions" line (it disappears after 5 seconds) gave a reason (`blockedWhy`), or the token was out of `canvas.tokens` when it was marked Dead. | Lucas: was the world new on v0.0.542? Did a short "No Reactions: Grave Wisp's [Dying Flare]: ..." line show? The browser console's "twod12 \| Reactions" warnings, if any. |
-| 2 | **The Encounter Log credits the wisp's attacks to itself:** "Slipping Touch vs GW", "Pass Through vs GW", the wisp's damage dealt 0, Durgan's 7 Resolve under "Adjust" | The log takes the attack's target from somewhere that held the wisp (its own token targeted or selected when it attacked?) | Check how the log names an NPC's target (the playtest 8 log fixes are still open, `foundry-backlog.md`). |
-| 3 | **Backhand's 1 Vigor** also lands under Durgan's "Adjust" (8 = the wisp's 7 + Backhand's 1), not under the ogre | The Reaction's damage chip has no origin in the log | With 2. |
+| 1 | **Dying Flare aimed at the wisp** (Lucas deleted it from the log) | A Reaction's Use targets its triggering creature; for Dying Flare that is the wisp itself | v0.0.543: a Reaction about its owner clears the targets; its Area decides |
+| 2 | ~~The log credits the wisp's attacks to itself~~ | Lucas's own mistake at the table | Nothing |
+| 3 | **Backhand's damage went to the ogre** (Durgan's 1 Vigor in the log was Lucas's correction) | Its damage button, clicked by hand, went to the selected token (the ogre, selected to use the Reaction) | v0.0.543: a Reaction's card deals its damage to its own targets |
+| 4 | The ogre's late regain fired (console, 14:50: "the AP of the end of its last turn were regained late") | The round 1 bug of playtest 12 is real; the safety net of v0.0.541 caught it | Open: why the end of its turn misses the regain (it is last in the round) |
+| 5 | Console, 14:55: `ActiveEffect "wJL1UxVpSZTHdwa0" does not exist` (twod12 \| conditions) | An effect deleted twice (two clients or two hooks ending the same condition) | Open, harmless so far |
+
+**Lucas's notes for later:** the Charge needs a better selector of where it ends (screenshot: the path to the ogre picks a square by itself, "3 squares · in Reach"); diagrams for flanking creatures of different sizes.
 
 ## 4. What it means for the plan (Claude's reading, not decided)
 

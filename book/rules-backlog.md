@@ -2,6 +2,10 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## FOR LATER (Lucas, 2026-11-28, playtest 13)
+
+- [ ] **Diagrams for flanking creatures of different sizes** (Chapter 3 or 5, Flanking: a Large and a Medium creature flanking, a Large creature flanked).
+
 ## THE FIGHT'S LENGTH AFTER PLAYTEST 12 (Lucas, 2026-11-28: "Lets increase hp just by a tiny margin, for testing", "Let's do 0.9", "Go for it"; the book and Foundry v0.0.542; the record: `bestiary-design.md`, the last section)
 
 - [x] **(the book and v0.0.542)** **Every rank's and creature's Health ×1.1:** Grunt 24 (12 / 12), Standard 50 (25 / 25), Elite 99 (50 / 49); the Grave Wisp 24 (9 / 15), the Orc Warrior 50 (31 / 19), the Ogre Chieftain 99 (61 / 38); a Minion keeps 2 ticks (Chapter 14; the glossary; the README).

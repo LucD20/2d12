@@ -598,7 +598,7 @@ async function doDamage(cfg, ctx = {}) {
   await postDamageCard({
     actor, title: ctx?.source || "Damage", comps, rolls, texts: await Promise.all(cfg.parts.texts.map(t => enrich(t))),
     fx: cfg.parts.uuids.map(u => ({ uuid: u, mode: "auto" })), originUuid: actor?.uuid ?? "",
-    targets: chainT.length ? chainT.map(t => ({ uuid: t.uuid, name: t.name ?? "" })) : handTargetTokens({}).map(t => ({ uuid: t.document.uuid, name: t.name }))   // v0.0.252: the selected tokens first
+    targets: chainT.length ? chainT.map(t => ({ uuid: t.uuid, name: t.name ?? "" })) : (reactionCardTokens(ctx).length ? reactionCardTokens(ctx) : handTargetTokens({})).map(t => ({ uuid: t.document.uuid, name: t.name }))   // v0.0.252: the selected tokens first (v0.0.543: a Reaction's card: its target)
   });
 }
 
@@ -616,6 +616,12 @@ export function cardTargetTokens(ctx) {
  * v0.0.252 (Lucas): a chip clicked by hand on a card goes to the tokens you have selected; with none selected, to the tokens you target; with none,
  * to the card's targets. A chain (the Apply buttons, after the damage) brings its own targets and is not touched.
  */
+/** v0.0.543 (Lucas, playtest 13: Backhand "targeted the OC instead of Durgan"): a Reaction's card (used against its triggering creature) deals its
+ *  damage and its Forced Movement to its own targets, whatever token is selected (the GM selects the reacting creature to use it). */
+export function reactionCardTokens(ctx) {
+  const rx = ctx?.message?.getFlag?.("twod12", "action");
+  return rx?.triggerUuid && rx.targets?.length ? cardTargetTokens({ message: ctx.message }) : [];
+}
 export function handTargetTokens(ctx) {
   if (ctx?.targets) return cardTargetTokens(ctx);
   const sel = (canvas.tokens?.controlled ?? []).filter(t => t.actor);

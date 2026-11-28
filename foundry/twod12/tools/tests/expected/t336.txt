@@ -1,0 +1,3 @@
+a Reaction's card: its own targets: true
+doDamage takes them before the selected tokens: true
+a Reaction about its owner is not aimed at it: true
