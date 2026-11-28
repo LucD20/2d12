@@ -368,6 +368,35 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   return true;
 }
 
+/** v0.0.544: the combatant whose turn ended, from the hook's prior state: its combatant id, else its token, else its place in the turns. */
+export function endedCombatant(combat, prior) {
+  return combat?.combatants?.get?.(prior?.combatantId)
+    ?? (prior?.tokenId ? [...(combat?.combatants ?? [])].find(c => c.tokenId === prior.tokenId) : null)
+    ?? (Number.isInteger(prior?.turn) ? combat?.turns?.[prior.turn] ?? null : null);
+}
+/**
+ * v0.0.544 (playtest 13: the safety net caught the Ogre Chieftain, last in round 1, at its round 2 start). Pure: the creatures whose turn started
+ * (apTurn) and is over (not the current creature, unless it is the one that just ended) but never regained its AP (apRegained), leaving out
+ * one that swapped away (frozen: its turn waits). currentId: the creature whose turn begins now; endedId: the one whose turn just ended.
+ */
+export function missedRegainIds(entries, currentId, endedId = null) {
+  return (entries ?? []).filter(x => x.apTurn && x.apRegained !== x.apTurn && !x.frozen && (x.id !== currentId || x.id === endedId)).map(x => x.id);
+}
+/** v0.0.544: at a turn change, every creature whose turn ended without its regain regains now (with its "ends its turn" Triggers), with a console line. GM only. */
+async function regainMissed(combat, ended, prior) {
+  if (!game.user.isActiveGM || !combat?.started) return;
+  const all = [...(combat.combatants ?? [])];
+  const ids = missedRegainIds(all.map(c => ({ id: c.id, apTurn: c.getFlag(F, "apTurn"), apRegained: c.getFlag(F, "apRegained"), frozen: !!c.getFlag(F, "frozen") })), combat.combatant?.id, ended?.id);
+  for (const id of ids) {
+    const c = combat.combatants.get(id);
+    try {
+      if (!(await regainAtTurnEnd(combat, c))) continue;
+      console.warn(`twod12 | ${c.name}: its turn ended without its regain; regained at the turn change (prior: ${JSON.stringify({ round: prior?.round, turn: prior?.turn, combatantId: prior?.combatantId ?? null, found: ended?.name ?? null })}, now: round ${combat.round}, turn ${combat.turn})`);
+      if (c.actor) import("./moment.mjs").then(M => M.endTurnMoment(c.actor)).catch(e => console.warn("twod12 | ends its turn", e));
+    } catch (e) { console.warn("twod12 | the missed regain", e); }
+  }
+}
+
 /** Start the turn of the creature whose turn it is (once per turn). GM only. */
 async function startTurn(combat) {
   if (!game.user.isActiveGM) return;
@@ -506,9 +535,10 @@ export async function performSwap(combat, aId, bId, userId = null) {
   let ia = A.initiative ?? 0; const ib = B.initiative ?? 0;
   const aNew = ia === ib ? ib - 0.01 : ib;
   await combat.updateEmbeddedDocuments("Combatant", [{ _id: A.id, initiative: aNew }, { _id: B.id, initiative: ia }]);
+  // v0.0.544: A is frozen before the turn moves, so the turn change doesn't take its swap for the end of its turn (no regain, no "ends its turn")
+  await A.update({ [`flags.${F}.frozen`]: true });
   const idx = combat.turns.findIndex(c => c.id === B.id);
   if (idx >= 0 && idx !== combat.turn) await combat.update({ turn: idx });
-  await A.update({ [`flags.${F}.frozen`]: true });
   await setAP(A, left - 1, `swap with ${B.name}`, { kind: "act" });   // its own turn, though the turn has already moved to B
   const bHad = !!B.getFlag(F, "apTurn"), bLeft = B.getFlag(F, "ap") === undefined ? baseAP(B.actor) : getAP(B);   // v0.0.535: its AP (4 at the start of the encounter)   // v0.0.274: B's unused AP from its last turn
   await B.update({ [`flags.${F}.apTurn`]: `${combat.round}:${B.id}`, [`flags.${F}.acted`]: false, [`flags.${F}.diagPar`]: 0, [`flags.${F}.frozen`]: false, [`flags.${F}.moveLeft`]: 0, [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.ignoreTerrain`), [`flags.${F}.rap`]: 0 });
@@ -556,11 +586,14 @@ export function registerCombatHooks() {
   Hooks.on("combatStart", async combat => { await startTurn(combat); });   // v0.0.541: the AP are given in startCombat, before this
   Hooks.on("combatTurnChange", async (combat, prior) => {
     // v0.0.535 (the action economy, Lucas 2026-11-27): the turn that ended regains its AP (its end), then the next one starts
-    const ended = combat.combatants.get(prior?.combatantId);
+    // v0.0.544 (playtest 13, the late regain): the creature whose turn ended is found by its combatant, its token or its place in the turns (as the
+    // durations hook does), and every other creature whose turn started and ended without its regain regains now (regainMissed)
+    const ended = endedCombatant(combat, prior);
     let regained = false;
     try { regained = await regainAtTurnEnd(combat, ended, prior); } catch (e) { console.warn("twod12 | AP at the end of the turn", e); }
     // v0.0.535 (book, Chapter 2, Ends Its Turn): after everything at the end of that turn, its "ends its turn" Triggers (Slip Away, Backhand); nothing waits on them
     if (regained && ended?.actor) import("./moment.mjs").then(M => M.endTurnMoment(ended.actor)).catch(e => console.warn("twod12 | ends its turn", e));
+    await regainMissed(combat, ended, prior);
     await startTurn(combat);
   });
   // a creature added once the encounter has started has its AP at once (Chapter 2: every creature starts an encounter with 4 AP)

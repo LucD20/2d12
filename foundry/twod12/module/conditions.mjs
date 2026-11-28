@@ -126,17 +126,23 @@ export async function saveEndAtTurnEnd(actor) {
 }
 
 /** Grabbed (and any effect with the "endsWithOrigin" rule): it ends when its origin goes Down or Unconscious. */
+// v0.0.544 (playtest 13: `ActiveEffect ... does not exist` from "twod12 | conditions"): a creature that dies gains Unconscious and Dead together,
+// so this ran twice at once and the second call deleted the same Grabbed again. The effects being ended are held here; a second call skips them.
+const ENDING = new Set();
+export const endingNow = (ids, held = ENDING) => { const fresh = ids.filter(id => !held.has(id)); fresh.forEach(id => held.add(id)); return fresh; };
 export async function endHeldBy(origin) {
   if (!origin?.uuid) return;
   const actors = new Set();
   for (const c of game.combat?.combatants ?? []) if (c.actor) actors.add(c.actor);
   for (const td of canvas?.scene?.tokens ?? []) if (td.actor) actors.add(td.actor);
   for (const a of actors) {
-    const ids = fxList(a).filter(e => e.getFlag?.(F, "endsWithOrigin") && e.origin === origin.uuid).map(e => e.id);
+    const ids = endingNow(fxList(a).filter(e => e.getFlag?.(F, "endsWithOrigin") && e.origin === origin.uuid).map(e => e.id));
     if (!ids.length) continue;
     const names = ids.map(id => a.effects.get(id)?.name).filter(Boolean).join(", ");
-    await a.deleteEmbeddedDocuments("ActiveEffect", ids);
-    await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(a.name)}</b>: ${esc(names)} ends (${esc(origin.name)} is Down).`) });
+    try {
+      await a.deleteEmbeddedDocuments("ActiveEffect", ids);
+      await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(a.name)}</b>: ${esc(names)} ends (${esc(origin.name)} is Down).`) });
+    } finally { ids.forEach(id => ENDING.delete(id)); }
   }
 }
 

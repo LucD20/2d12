@@ -12,4 +12,4 @@ Orc: {"rawDealt":10,"removedOff":6,"cardsOff":4} | Aveline cardsTaken: 4
 - **Flanking Boons:** PCs 1, enemies 0, cancelled 1 · R1 Aveline Basic Attack vs Orc Warrior; R1 Orc Warrior Cleaver vs Aveline (cancelled)
 - **Moves refused by blocking:** R2 Kaela (Advance) by Orc Warrior
 - **Checks (Tumbles and others):** R2 Kaela Instinct Check 15/14 vs Orc Warrior, Goblin Sneak (1 Bane) T2
-wired: actions (flank) true | move (logBlocked) 2 | inline (logCheck) true | ccdamage (mods) true | damage (Guard's ap) true
+wired: actions (flank) true | move (logBlocked) 3 | inline (logCheck) true | ccdamage (mods) true | damage (Guard's ap) true

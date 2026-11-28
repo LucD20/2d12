@@ -6,3 +6,4 @@ frozen action blocked: true
 PC1 new turn: PC1 AP 4 frozen false | PC1 thaws and carries on with 4 AP. No new AP.
 acted/earlier ally: WARN: PC2 has already taken an action this turn.
 done
+twod12 | PC3: its turn ended without its regain; regained at the turn change (prior: {"combatantId":null,"found":null}, now: round 1, turn 4)

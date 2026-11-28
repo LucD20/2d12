@@ -112,8 +112,8 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
       return `${tgt} takes ${d.text}${red}${d.ally ? " (ally)" : ""}`;
     }
     case "heal": return `${nm(d.target ?? e.who)} heals ${d.n}${d.rp ? ` (${d.rp} RP)` : ""}`;
-    case "cond": return `${nm(e.who)}: ${cleanEffectName(d.name)}`;
-    case "state": return `${nm(e.who)} becomes ${d.state}${d.by ? ` (${d.by})` : ""}${d.cardLine ? ` · ${d.cardLine}` : ""}`;
+    case "cond": return d.zone ? `${nm(e.who)} is in ${cleanEffectName(d.name)} (a Zone)` : `${nm(e.who)}: ${cleanEffectName(d.name)}`;
+    case "state": return d.line ? `${nm(e.who)}, ${d.state}: ${d.cardLine}` : `${nm(e.who)} becomes ${d.state}${d.by ? ` (${d.by})` : ""}${d.cardLine ? ` · ${d.cardLine}` : ""}`;   // v0.0.544: a card's line
     case "rx": return `${nm(e.who)} ${d.outcome === "used" ? "uses" : d.outcome === "skipped" ? "skipped" : "passed"} ${an(d.action)}${d.trigger ? ` on ${d.trigger}` : ""}${d.detail ? ` (${d.detail})` : ""}`;
     case "block": return `${nm(e.who)}'s ${d.mode || "movement"} is blocked${d.by ? ` by ${d.by}` : ""}`;
     case "save": return `${nm(e.who)}: ${d.label} ${d.total} vs DC ${d.dc}${d.action ? ` (${an(d.action)})` : ""} T${d.tier}`;   // v0.0.532
@@ -320,6 +320,9 @@ export function computeEncounterStats(log, creatures = []) {
     }
     if (e.k === "state" || e.k === "down") {
       const w = find(e.who), st = e.k === "down" ? "Down" : (d.state ?? "");
+      // v0.0.544 (playtest 8's report: "R2 Orc Warrior → Bloodied · Drawing Light: You can Slide...", on a creature already Bloodied): a card's
+      // Bloodied or Strained line is the card's, not a new state: written apart, and not counted as one
+      if (d.line) { sectionR.states.push(`R${r} ${labelOf(e.who)} (${st}): ${d.cardLine}`); continue; }
       if (w && st) {
         const tag = `${st} R${r}`;
         if (!w.states.includes(tag)) w.states.push(tag);
@@ -530,7 +533,7 @@ export function noteCardDamageApplied(actorUuid) {
 }
 
 /** v0.0.488: rich card-damage entry (raw, net Vigor/Resolve, reducedBy, protector source, ally flag, collision). Returns the entry id for Undo voiding. */
-export async function logDamageCard({ origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", mods = [] } = {}) {
+export async function logDamageCard({ origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", mods = [], ticks = null, ticksFrom = null } = {}) {
   const n = (Number(v) || 0) + (Number(r) || 0);
   if (n <= 0 && !(Number(raw) > 0)) return "";
   const tgtRef = refOf(target);
@@ -538,7 +541,8 @@ export async function logDamageCard({ origin = null, target = null, v = 0, r = 0
   const parts = [];
   if (v > 0) parts.push(`${v} Vigor`);
   if (r > 0) parts.push(`${r} Resolve`);
-  const text = parts.join(", ") || "0 damage";
+  // v0.0.544: a Minion's line names its ticks (one point each in its damage), and the damage that removed them
+  const text = Number.isFinite(ticks) ? `${ticks} tick${ticks === 1 ? "" : "s"}${Number(ticksFrom) > 0 ? ` (of ${ticksFrom} damage)` : ""}` : (parts.join(", ") || "0 damage");
   if (!game.combat?.started) return "";
   const id = newId();
   // v0.0.532 (playtest 11: "Backhand's 2 damage is in the Adjust column, not in Raw"): the update was already logged by hand (the actor's hook):
@@ -557,6 +561,7 @@ export async function logDamageCard({ origin = null, target = null, v = 0, r = 0
     ...(ally ? { ally: true } : {}),
     ...(collision ? { collision: true } : {}),
     ...(note ? { note } : {}),
+    ...(Number.isFinite(ticks) ? { ticks } : {}),
     // v0.0.511 (the Bestiary: "the Encounter Log keeps apart what their class cards took"): what cards removed (another creature's reduction or Judge, Guard a card
     // gave) apart from what the target did itself (the unspent AP's Guard) and Resist
     ...(cardShare(mods) ? { cards: cardShare(mods) } : {})
@@ -597,8 +602,8 @@ export function logReactionMoment(st) {
 }
 
 /** v0.0.488: log Bloodied / Strained / Down / Up state transitions with source pool and optional card line. */
-export function logStateChange(actor, state, { by = "", cardLine = "" } = {}) {
-  logLine("state", refOf(actor), { state, ...(by ? { by } : {}), ...(cardLine ? { cardLine } : {}) });
+export function logStateChange(actor, state, { by = "", cardLine = "", line = false } = {}) {
+  logLine("state", refOf(actor), { state, ...(by ? { by } : {}), ...(cardLine ? { cardLine } : {}), ...(line ? { line: true } : {}) });
 }
 
 /** v0.0.488: log turn-end AP telemetry (spent, max, kept, Guard gained, Strikes). */
@@ -737,7 +742,8 @@ export function registerEncLogHooks() {
       const actor = effect.parent;
       if (userId !== game.user.id || !game.combat?.started || actor?.documentName !== "Actor" || effect.getFlag?.(F, "rider") || options?.twod12Reset) return;
       const dur = effect.getFlag?.(F, "duration")?.type === "eot" ? " (EoT)" : "";
-      logLine("cond", refOf(actor), { name: `${cleanEffectName(effect.name)}${dur}` });
+      // v0.0.544 (playtest 8's report: "Aveline: Crack the Ground" read as a state of hers): an effect a Zone gives is written as being in that Zone
+      logLine("cond", refOf(actor), { name: `${cleanEffectName(effect.name)}${dur}`, ...(effect.getFlag?.(F, "zoneFrom") ? { zone: true } : {}) });
     } catch (e) { console.warn("twod12 | encounter log (effect)", e); }
   });
 }

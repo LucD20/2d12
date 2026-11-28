@@ -1,4 +1,4 @@
-import { creatureWay } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting
+import { creatureWay, evadeCanCross } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.544: an Evade crosses only an ally's space
 import { homePos, leanOf } from "./lean.mjs";
 import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint, verticalSquares, withHeight } from "./light.mjs";
 // Movement: AP tracking for the creature whose turn it is (v0.0.414: an Advance is one piece, combat.mjs advanceAfterAction; free movement from @Move[walk]),
@@ -591,6 +591,7 @@ export const downTok = t => !deadTok(t) && !!t?.actor?.statuses?.has?.("unconsci
  * creature's space is never Difficult Terrain for it"): a Feature hook on the creature, { kind: "drift" } (a setting anyone can remove).
  */
 export const isDrifting = actor => { try { return [...(actor?.items ?? [])].some(i => (i.system?.hooks ?? []).some(h => h?.kind === "drift")); } catch (e) { return false; } };
+const unwillingTo = (t, doc) => (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0);   // v0.0.544: the same test wayKind makes
 export const wayKind = (t, doc) => creatureWay({ drifting: isDrifting(doc?.actor), unwilling: (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0), down: downTok(t), dead: deadTok(t), bloodied: !!t?.actor?.system?.bloodied });   // v0.0.535: a Bloodied creature's space
 /** An enemy that blocks (unwilling and not Down) in a square, for the diagonal between two of them (book: blocked); none for a drifting mover. */
 const blockerIn = (cell, doc) => { if (isDrifting(doc?.actor)) return null; const t = unwillingIn(cell, doc); return t && !downTok(t) && !deadTok(t) ? t : null; };
@@ -1667,7 +1668,7 @@ function cellLine(a, b) {
 export function creaturesOnPath(doc, points, { ignoring = false } = {}) {
   // batch 4: through = the enemies whose spaces it passes (blocked), allies = the allies' and Down creatures' (Difficult Terrain), allyExtra = the steps
   // those cost more, cornerBlock / cornerBy = the diagonals between two enemies (blocked); cornerDT stays 0 (no Difficult Terrain from creatures' corners)
-  const out = { through: [], allies: [], endIn: "", extra: 0, allyExtra: 0, dark: 0, solidCorner: false, cornerDT: 0, cornerBlock: 0, cornerBy: [] };
+  const out = { through: [], allies: [], unwillingDt: [], endIn: "", extra: 0, allyExtra: 0, dark: 0, solidCorner: false, cornerDT: 0, cornerBlock: 0, cornerBy: [] };   // v0.0.544: unwillingDt
   try {
     const pts = points.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
     if (pts.length < 2) return out;
@@ -1695,6 +1696,8 @@ export function creaturesOnPath(doc, points, { ignoring = false } = {}) {
       let hit = false;
       for (const k of passed) if (o.cells.has(k)) { hit = true; break; }
       if (hit) out[wayKind(o.t, doc) === "block" ? "through" : "allies"].push(o.t.name);   // batch 4: an enemy blocks, an ally or a Down creature is Difficult Terrain
+      // v0.0.544: a Bloodied or Unconscious enemy's space is Difficult Terrain an Evade can't cross (only an ally's is)
+      if (hit && wayKind(o.t, doc) === "dt" && !evadeCanCross({ way: "dt", unwilling: unwillingTo(o.t, doc) })) out.unwillingDt.push(o.t.name);
     }
     // Darkness: the squares it enters (the one it ends in too) that its Sight sees as Darkness are Difficult Terrain for it (Dark Sight sees them as Bright).
     const senses = sightSenses(doc.actor), darkCells = new Set();   // v0.0.459: Blinded too
@@ -2227,6 +2230,12 @@ export function registerMovement() {
       // Difficult Terrain it can cross (v0.0.533: at 1 more a step, as any Difficult Terrain)
       const dist = num(movement?.pending?.distance), cost = num(movement?.pending?.cost);
       const evading = num(c.getFlag(F, "evadeMove")) > 0;
+      // v0.0.544 (book, Chapter 3: an ally's space is the one Difficult Terrain an Evade can cross): a Bloodied or Unconscious enemy's space is refused
+      if (evading && !ignoring && !passing && way.unwillingDt?.length) {
+        warn(`Evade can't pass through ${way.unwillingDt.join(", ")}'s space: an ally's space is the one Difficult Terrain an Evade can cross. Choose another path, or use End movement to give up the Evade.`);
+        try { logBlocked(doc, way.unwillingDt.join(", "), "Evade"); } catch (e) { /* no log */ }
+        return false;
+      }
       if (evading && !ignoring && ((dist > 0 && cost - (way.allyExtra ?? 0) > dist + 1e-6) || way.dark)) {
         warn(`Evade can't enter or pass through Difficult Terrain${way.dark ? " (Darkness: it can't see in it)" : ""}${way.cornerDT ? " (a diagonal between two creatures)" : ""}. Choose another path, or use End movement to give up the Evade.`);
         return false;
@@ -2405,7 +2414,9 @@ export function showRange(c, squares, dest = null, par = 0) {
       memo.set(k, d);
       return d;
     };
-    const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? Infinity : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" ? 1 : 0));
+    // v0.0.544: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's)
+    const evadeShut = cell => { const o2 = creatureIn(cell, [tok.id]); return !!o2 && !evadeCanCross({ way: wayKind(o2, tok.document), unwilling: unwillingTo(o2, tok.document) }); };
+    const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? Infinity : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" ? (evading && !passing && evadeShut(cell) ? Infinity : 1) : 0));
     const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
     const blocked = (a, b) => wallBetween(pt(a), pt(b)) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
     const area0 = reachableCells(cells, squares, blocked, par, enterCost);

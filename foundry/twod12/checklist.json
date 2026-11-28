@@ -1,14 +1,40 @@
 {
  "groups": [
   {
-   "name": "Reactions and Judge",
+   "name": "Starting a combat",
    "items": [
     {
-     "id": "pt13-rx",
-     "v": "v0.0.543",
-     "title": "Backhand's and Dying Flare's targets",
-     "do": "Durgan ends his turn next to the Ogre Chieftain; with the ogre's token selected, use Backhand and click its damage and Pushed 2 buttons. Then Kaela takes the Grave Wisp Down with a Basic Attack, with the wisp targeted; use Dying Flare.",
-     "expect": "Backhand's 1d6 Blunt damage card goes to Durgan, not the ogre, and Durgan is Pushed. Dying Flare is not aimed at the wisp: its 1 Emanation around the wisp holds the creatures next to it, each makes its Instinct Save, and the wisp is not among them.",
+     "id": "bp-regain",
+     "v": "v0.0.544",
+     "title": "The last creature of a round regains its AP",
+     "do": "Start a combat with the four pregens and the four creatures, and order it so the Ogre Chieftain goes last in round 1 (or note who is last). Play round 1 to its end; at the last creature's End Turn, open the console (F12). Then, in round 2, have Aveline swap initiative with an ally at the start of her turn.",
+     "expect": "The last creature of round 1 shows \"AP regained\" in its Turn Log at the end of its turn and starts round 2 with 4 AP. No console line \"regained late (at its turn's start)\". If the console shows \"its turn ended without its regain; regained at the turn change (prior: ...)\", the fix caught it: paste that line in the report. Aveline's swap posts no \"AP regained\" for her and offers no \"ends its turn\" Reaction (Backhand, Slip Away) at the swap.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Movement",
+   "items": [
+    {
+     "id": "bp-evade",
+     "v": "v0.0.544",
+     "title": "An Evade crosses only an ally's space",
+     "do": "Make the Orc Warrior Bloodied (damage past half its Vigor). Give Sylwen an Evade (Snap Shot's Setup, or the Evade Action) and drag her through the orc's square; then through Kaela's square. Then put the Goblin Sneak Unconscious and try an Evade through its square.",
+     "expect": "The Evade's area (dashed edge) doesn't reach past the Bloodied orc's or the Unconscious goblin's square, and the drag is refused with \"Evade can't pass through Orc Warrior's space: an ally's space is the one Difficult Terrain an Evade can cross\". Through Kaela's square the Evade goes (it costs 1 more). An Advance through the Bloodied orc's square still goes, as Difficult Terrain.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "The Encounter Log",
+   "items": [
+    {
+     "id": "bp-log",
+     "v": "v0.0.544",
+     "title": "A card's Bloodied line, a Minion's ticks, a Zone",
+     "do": "Bloody the Orc Warrior, then hit it with Durgan's Drawing Light (its Bloodied line). Hit a Goblin Sneak with Kaela's Basic Attack for a Tier 2. Let the Ogre Chieftain's Crack the Ground land on Aveline. Copy the Encounter Report.",
+     "expect": "The orc's States line reads \"Orc Warrior (Bloodied): Drawing Light: ...\" once, beside its one \"→ Bloodied\"; the goblin's line reads \"2 ticks (of N damage)\" with nothing in Reduced and no Attempted above 100%; Aveline's line reads \"Aveline is in Crack the Ground (a Zone)\".",
      "rev": 1
     }
    ]
