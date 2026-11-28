@@ -7,3 +7,5 @@ UI_HEX exported with fq & rank & tiers: true
 --- 4. gallery.html loads all system.json stylesheets
 all system.json styles linked in gallery.html: true
 readAllStyles loads all stylesheets: true
+--- 5. All --ui-* token references in modular CSS are defined in tokens.css
+zero undefined --ui-* token references: true 

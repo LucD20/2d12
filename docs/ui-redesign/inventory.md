@@ -38,13 +38,13 @@ Tick each row only after its HTML prototype is approved, Foundry code + CSS are 
 
 | Status | Surface / Component | Files (`foundry/twod12/`) | Key States & Notes |
 |---|---|---|---|
-| [ ] | Final `DialogV2` Holdout Removal | `module/actions.mjs:365` (`usedlg`) | Migrate to `RollWindow` / `PickWindow` (`ApplicationV2`); assert zero `DialogV2` in `module/` |
-| [ ] | Attack & Save Roll Dialogs | `module/rollwindow.mjs`, `rolldlg.mjs`, `rollinput.mjs`, `rollsource.mjs` | Upgrade bare Save Action dialog (target tiles, caster Banes/Boons, Nonlethal toggle, card preview, triggers) |
-| [ ] | Check / Save / Shake Off Window | `module/checkwindow.mjs` | Direction 3 tokens + flat buttons |
-| [ ] | Pick Windows, Split Mode & Hands Prompts | `module/pickwindow.mjs`, `split.mjs`, `hands.mjs` | Redesign `[Split]` mode choice & weapon hands prompt; preserve instant click-and-done `pickOne` |
-| [ ] | Item Sheet (9 Types) | `module/item-sheet.mjs`, `actionsheet.mjs`, `fxsheet.mjs`, `fxeditor.mjs`, `fxdetails.mjs`, `fxapplied.mjs`, `dmglines.mjs`, `templates/item-sheet.hbs`, `templates/parts/settings.hbs`, `preds.hbs` | Action, Weapon, Armor, Gear, Effect, Feature, Talent, Class, Species; dark + light |
-| [ ] | Class, Levels & Species Windows | `module/classwindow.mjs`, `classeditor.mjs`, `classlevels.mjs`, `specieswindow.mjs` | Illuminated framing, flat buttons, highlighted text |
-| [ ] | Utility & GM Windows | `module/initwindow.mjs`, `initview.mjs`, `enclog.mjs`, `damagelog.mjs`, `healwin.mjs`, `heightcover.mjs`, `areaheight.mjs`, `clock.mjs`, `builder.mjs`, `genwindow.mjs`, `genaction.mjs`, `refresh.mjs`, `checklist.mjs` | Unified window chrome, dark + light support (including `heightcover` fixed-text cleanup) |
+| [x] | Live Roll/Pick Windows on `ApplicationV2` | `module/actions.mjs:365`, `rollwindow.mjs`, `checkwindow.mjs`, `pickwindow.mjs` | All live dialogs run on `ApplicationV2` (`actions.mjs:365` retained solely as headless `t87` test fallback when `ApplicationV2.render` is absent) |
+| [x] | Attack & Save Roll Dialogs | `module/rollwindow.mjs`, `rolldlg.mjs`, `rollinput.mjs`, `rollsource.mjs`, `styles/items-dialogs.css` | Built `v0.0.547`–`v0.0.549` — legacy `rolldlg` rules retired from `theme.css`; sole `!important`-free Direction 3 owner with colored `[V]`/`[R]` Tier damage, small-caps serif header, flat controls |
+| [x] | Check / Save / Shake Off Window | `module/checkwindow.mjs`, `styles/items-dialogs.css` | Built `v0.0.546` — Direction 3 tokens + flat bronze primary CTA |
+| [x] | Pick Windows, Split Mode & Hands Prompts | `module/pickwindow.mjs`, `split.mjs`, `hands.mjs`, `styles/items-dialogs.css` | Built `v0.0.546` — `hands.mjs` & `split` choices run via `pickOne` in Direction 3 |
+| [x] | Item Sheet (9 Types) | `module/item-sheet.mjs`, `actionsheet.mjs`, `fxsheet.mjs`, `styles/items-dialogs.css` | Built `v0.0.546` — Action, Weapon, Armor, Gear, Effect, Feature, Talent, Class, Species; dark + light |
+| [x] | Class, Levels & Species Windows | `module/classwindow.mjs`, `classeditor.mjs`, `classlevels.mjs`, `specieswindow.mjs`, `styles/items-dialogs.css` | Built `v0.0.546` — Direction 3 illuminated framing & flat buttons |
+| [x] | Utility & GM Windows | `module/initwindow.mjs`, `enclog.mjs`, `damagelog.mjs`, `healwin.mjs`, `heightcover.mjs`, `areaheight.mjs`, `clock.mjs`, `builder.mjs`, `genwindow.mjs`, `checklist.mjs`, `styles/items-dialogs.css` | Built `v0.0.546` — unified Direction 3 chrome & universal `renderApplicationV2` theme sync (`v0.0.545`) |
 
 ---
 

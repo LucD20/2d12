@@ -19,10 +19,10 @@
   --cc-panel: var(--ui-band);
   --cc-gold: var(--ui-gold);
   --cc-gline: var(--ui-border);
-  --cc-vig: var(--ui-vigor);
-  --cc-res: var(--ui-resolve);
+  --cc-vig: var(--ui-vig-ink);
+  --cc-res: var(--ui-res-ink);
   --cc-btn: var(--ui-btn-primary-bg);
-  --cc-btn2: var(--ui-border-strong);
+  --cc-btn2: var(--ui-btn-secondary-border);
   --rd-box: var(--ui-panel-2);
   --rd-boxline: var(--ui-border);
   --rd-buff: var(--ui-t2-bg);
@@ -95,7 +95,7 @@
   margin: 0;
   background: var(--ui-panel-2);
   color: var(--ui-ink);
-  border: 1px solid var(--ui-border-strong);
+  border: 1px solid var(--ui-btn-secondary-border);
   border-left: 3px solid var(--fq, var(--ui-rule-gold));
   border-radius: var(--ui-radius-sm);
   font-size: 11.5px;
@@ -188,10 +188,10 @@
 }
 
 /* Damage pool coloring & notes inside cardHtml */
-.twod12-type .twod12.rolldlg .rdc-pv.v { color: var(--ui-vigor); font-weight: 700; }
-.twod12-type .twod12.rolldlg .rdc-pv.r { color: var(--ui-resolve); font-weight: 700; }
+.twod12-type .twod12.rolldlg .rdc-pv.v { color: var(--ui-vig-ink); font-weight: 700; }
+.twod12-type .twod12.rolldlg .rdc-pv.r { color: var(--ui-res-ink); font-weight: 700; }
 .twod12-type .twod12.rolldlg .rdc-pv .rd-sub { color: var(--ui-gold); }
-.twod12-type .twod12.rolldlg .rdc-chg { color: var(--ui-success); font-weight: 600; font-size: 12.5px; }
+.twod12-type .twod12.rolldlg .rdc-chg { color: var(--ui-btn-ok-bg); font-weight: 600; font-size: 12.5px; }
 .twod12-type .twod12.rolldlg .rdc-avg { color: var(--ui-faint); font-size: 12px; margin-left: 0.5em; white-space: nowrap; }
 .twod12-type .twod12.rolldlg .rdc-l .rd-rider { display: inline; margin: 0; }
 .twod12-type .twod12.rolldlg .rdc-l small { font-weight: 400; color: var(--ui-mute); }
@@ -333,17 +333,17 @@
 .twod12-type .twod12.rolldlg .rd-chips > .rd-chip {
   background: var(--ui-panel-2);
   color: var(--ui-ink);
-  border: 1px solid var(--ui-border-strong);
+  border: 1px solid var(--ui-btn-secondary-border);
   border-radius: var(--ui-radius-md);
   box-shadow: none;
 }
 .twod12-type .twod12.rolldlg .rd-chips > .rd-chip.buff.on {
-  background: color-mix(in srgb, var(--ui-success) 16%, var(--ui-panel-2));
-  border-color: color-mix(in srgb, var(--ui-success) 55%, var(--ui-border));
+  background: color-mix(in srgb, var(--ui-btn-ok-bg) 16%, var(--ui-panel-2));
+  border-color: color-mix(in srgb, var(--ui-btn-ok-bg) 55%, var(--ui-border));
 }
 .twod12-type .twod12.rolldlg .rd-chips > .rd-chip.debuff.on {
-  background: color-mix(in srgb, var(--ui-danger) 16%, var(--ui-panel-2));
-  border-color: color-mix(in srgb, var(--ui-danger) 55%, var(--ui-border));
+  background: color-mix(in srgb, var(--ui-btn-danger-bg) 16%, var(--ui-panel-2));
+  border-color: color-mix(in srgb, var(--ui-btn-danger-bg) 55%, var(--ui-border));
 }
 .twod12-type .twod12.rolldlg .rd-chips > .rd-chip.capped,
 .twod12-type .twod12.rolldlg .rd-chips > .rd-chip.cancelled {
@@ -433,7 +433,7 @@
   text-align: center;
   background: var(--ui-bg);
   color: var(--ui-ink);
-  border: 1px solid var(--ui-border-strong);
+  border: 1px solid var(--ui-btn-secondary-border);
   border-radius: var(--ui-radius-sm);
 }
 .twod12-type .twod12.rolldlg .rd-tgtrow {
@@ -502,7 +502,7 @@
 .twod12-type .twod12.rolldlg select {
   background: var(--ui-bg);
   color: var(--ui-ink);
-  border: 1px solid var(--ui-border-strong);
+  border: 1px solid var(--ui-btn-secondary-border);
   border-radius: var(--ui-radius-md);
 }
 .twod12-type .twod12.rolldlg select option {
@@ -513,7 +513,7 @@
 .twod12-type .twod12.rolldlg .rd-vers button {
   background: var(--ui-panel);
   color: var(--ui-ink);
-  border: 1px solid var(--ui-border-strong);
+  border: 1px solid var(--ui-btn-secondary-border);
   border-radius: var(--ui-radius-md);
   font-weight: 700;
 }
