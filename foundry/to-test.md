@@ -19,6 +19,10 @@ differ):
 
 ## Characters and sheets
 
+### ui-actor-sheets · v0.0.551 · Direction 3 PC & NPC Actor Sheets (AP Diamonds, Option F Strike Bars, Zero-Jump Down)
+Do: Open Aveline's PC sheet and Orc Warrior's NPC sheet in combat; resize Aveline's sheet narrow (~550px) and wide (~800px), and reduce Aveline's Health to 0 to trigger the Down banner.
+Expect: Preserves the proven ps2 Actions layout with Direction 3 illuminated framing, small-caps serif headers, diamond frequency icons next to each Action section, locked blue AP diamonds, Option F upright crimson Strike tally bars, high-legibility Guard pill, antique-gold Defense/Movement icons with no extra divider under Vigor/Resolve, and a compact overlay Down banner that adds 0px height shift.
+
 ## Hiding
 
 ## The HUD

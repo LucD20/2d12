@@ -52,9 +52,9 @@ Tick each row only after its HTML prototype is approved, Foundry code + CSS are 
 
 | Status | Surface / Component | Files (`foundry/twod12/`) | Key States & Notes |
 |---|---|---|---|
-| [ ] | PC Sheet (`character`) | `module/actor-sheets.mjs`, `pcsheet.mjs`, `sheetmodel.mjs`, `actionrows.mjs`, `inventory.mjs`, `healthview.mjs`, `escblock.mjs`, `templates/actor-sheet-pc.hbs`, `styles/actor-sheets.css` (NEW) | Responsive 540–900px (zero clipped `Use` stamps), remove oversized Down section (compact inline banner when Down), Vigor/Resolve + Classic HP slot, 4-AP + Strike slashes + `dE`, extensible slots for Talents/Magic/Skills |
-| [ ] | NPC Sheet (`npc` Main & Loot) | `module/actor-sheets.mjs`, `pcsheet.mjs`, `inventory.mjs`, `templates/actor-sheet-pc.hbs` | Printed stat-block clarity, rank-colored nameplate, always-on Features |
-| [ ] | NPC Builder Tab (Volatile — Light Touch) | `module/npcbuilder.mjs`, `npcbudget.mjs`, `templates/actor-sheet-pc.hbs` | Clean Direction 3 token pass only (dark + light readable); no structural rework until Bestiary numbers hold |
+| [x] | PC Sheet (`character`) | `module/actor-sheets.mjs`, `pcsheet.mjs`, `templates/actor-sheet-pc.hbs`, `styles/actor-sheets.css` (NEW) | Built `v0.0.551` — preserves proven `ps2` Actions layout with Direction 3 framing, diamond frequency marks, locked AP diamonds, Option F crimson Strike tally bars, zero-jump overlay Down banner, antique-gold Defense/Movement icons, and `@container` narrow-sheet protection |
+| [x] | NPC Sheet (`npc` Main & Loot) | `module/actor-sheets.mjs`, `pcsheet.mjs`, `templates/actor-sheet-pc.hbs`, `styles/actor-sheets.css` | Built `v0.0.551` — rank-accented nameplate, crisp stat-block clarity, always-on Features |
+| [x] | NPC Builder Tab (Volatile — Light Touch) | `module/npcbuilder.mjs`, `npcbudget.mjs`, `styles/tokens.css`, `styles/actor-sheets.css` | Built `v0.0.545`–`v0.0.551` — inherits Direction 3 palette via global `--s-*` bridge without structural rework |
 
 ---
 
