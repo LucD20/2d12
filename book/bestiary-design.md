@@ -697,3 +697,24 @@ Decided with the action economy (a Reaction costs 1 AP of the creature's next tu
 **Lucas (2026-11-28), on A: "But then we are at the problem of enemies with high hp again no? Is it better to reduce the pcs damage? Though I feel like reducing it can be boring to players." Claude then offered more bodies (Minions) for the rest; Lucas: "Filling the map with bodies is not a great idea either, as we get the draw steel problem. Lets increase hp just by a tiny margin, for testing." DECIDED L2, not built: Health ×1.1 on every rank, a Minion keeps 2 ticks, the encounter's makeup unchanged.** Claude chose the factor (a "tiny margin"): the ranks **Grunt 24 (12 / 12), Standard 50 (25 / 25), Elite 99 (50 / 49)**; the creatures, each keeping its own split (Vigor takes the odd point): **Grave Wisp 24 (Vigor 9, Resolve 15)**, **Orc Warrior 50 (31 / 19)**, **Ogre Chieftain 99 (61 / 38)**. The fight's total about 161 → 177: **about 2.75 rounds**, not 3.5. A Standard stays under the 54 to 72 Lucas called "too much HP" (`research/combat-length.md`, lever 1). PC damage is not touched (C rejected), no more bodies (D rejected).
 
 **What it does to L1 [Claude's arithmetic]:** L1's ×0.8 on damage was paired with ×1.4 rounds. With ×1.1 rounds the cost is about 1.8 × 1.1 × 0.8 ≈ **1.6** (easier than today's 1.8); ×0.9 gives about 1.8 (today's), ×1.0 about 2.0. That is L3.
+
+**Lucas (2026-11-28): "Let's do 0.9". DECIDED L3, not built:** enemy damage ×0.9 (L1's ×0.8 was paired with ×1.4 rounds; with L2's ×1.1 the cost stays about today's 1.8 Rally Points a PC). The playtest then changes one thing: the length.
+
+**Decision L4: the lines (PROPOSED, for Lucas).** Claude's method: each line's average ×0.9, the cut taken from its flat number, rounded to the nearest point (a tie: the smaller cut); **a line with no flat number keeps its die** (1d10, 1d10!, 1d6: a cut would mean a smaller die, ×0.8, more than asked). The Conditions, Boons and Banes and areas don't change. Averages: 1d10! about 6.1, 1d12! about 7.1.
+
+| Line | Now (average) | ×0.9 | Proposed (average) |
+|---|---|---|---|
+| Rank Grunt / Minion Tier 3; Shiv, Slipping Touch Tier 3 | 2 + 1d12 (8.5) | 7.7 | **1 + 1d12** (7.5) |
+| Rank Standard / Elite Tier 2; Hamstringing Axe, Barbed Javelin, Crushing Grip, Roar, Hurled Goblin Tier 2 | 2 + 1d10! (8.1) | 7.3 | **1 + 1d10!** (7.1) |
+| Rank Standard / Elite Tier 3; Hamstringing Axe, Crushing Grip Tier 3 | 8 + 1d12! (15.1) | 13.6 | **7 + 1d12!** (14.1) |
+| Pass Through Tier 3 | 4 + 1d12 (10.5) | 9.5 | **3 + 1d12** (9.5) |
+| War Howl Tier 1 | 5 + 1d12! (12.1) | 10.9 | **4 + 1d12!** (11.1) |
+| War Howl Tier 2 | 4 + 1d10! (10.1) | 9.1 | **3 + 1d10!** (9.1) |
+| Knife in the Back, Great Sweep Tier 2 | 6 + 1d12 (12.5) | 11.3 | **5 + 1d12** (11.5) |
+| Knife in the Back, Great Sweep Tier 3 | 13 + 1d12 (19.5) | 17.6 | **11 + 1d12** (17.5) |
+| Hurled Goblin Tier 3 | 5 + 1d12! (12.1) | 10.9 | **4 + 1d12!** (11.1) |
+| Crack the Ground Tier 1 | 20 + 2d12 (33) | 29.7 | **17 + 2d12** (30) |
+| Crack the Ground Tier 2 | 11 + 1d12 (17.5) | 15.8 | **9 + 1d12** (15.5) |
+| Kept: every Tier 2 of 1d10, every Critical of 1d10!, Dying Flare's 1d10, Lingering 1d10, Backhand's 1d6 | | | unchanged |
+
+The rank table's "damage a turn at the table" column follows (about 8 / 9 / 17 / 17). The fight's whole damage comes out about ×0.9 (the kept lines are the smallest ones).
