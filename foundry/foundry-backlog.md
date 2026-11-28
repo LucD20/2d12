@@ -1,10 +1,19 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.542**. Tests: `node tools/tests/run.mjs` (331 tests, see the README; the next new test is t336). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.543**. Tests: `node tools/tests/run.mjs` (331 tests, see the README; the next new test is t337). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
 
+
+## PLAYTEST 13 (2026-11-28; open; the review: `book/playtest-13.md`, section 3)
+
+- [x] **(v0.0.543: a Reaction about its owner clears the targets)** **Dying Flare fired aimed at the wisp** (Lucas: "it glitched, targeting the Wisp").
+- [x] **(v0.0.543: a Reaction's card deals its damage to its own targets)** **Backhand's damage went to the ogre**, not Durgan (the ogre selected to use it).
+- [x] **(not a bug: Lucas's mistake at the table)** The wisp's attacks credited to itself.
+- [ ] **The late regain is real:** the console showed the safety net catching the Ogre Chieftain (last in round 1) on its round 2 start. Find why the end of a round's last turn misses the regain.
+- [ ] Console: `ActiveEffect ... does not exist` from "twod12 | conditions" (an effect deleted twice).
+- [ ] **For later (Lucas: "for later"): the Charge needs a better selector of where it ends** (`book/playtest-13.md` screenshot: the path picks the square by itself). With the redesign after Stage 0 (the path search, Push's Tab).
 
 ## PLAYTEST 12: LUCAS'S NOTES (2026-11-28; not built: "Dont apply any changes except about the playtest notes"; the review: `book/playtest-12.md`, section 3)
 

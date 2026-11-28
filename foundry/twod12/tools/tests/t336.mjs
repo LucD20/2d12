@@ -1,56 +1,11 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t336.mjs)
-// v0.0.543 (UI Overhaul Phase 2): Option A MTG-style LIFO Active Stack Panel (module/stackpanel.mjs) + in-place Reaction chain summary +
-// Direction 3 Chat Cards & Stack CSS (styles/cards-chat.css, styles/stack.css).
+// v0.0.543 (Lucas, playtest 13): Backhand's damage went to the selected token (the ogre) instead of Durgan: a Reaction's card (used against its
+// triggering creature) deals its damage to its own targets; Dying Flare "glitched, targeting the Wisp": a Reaction whose triggering creature is its
+// owner is not aimed at its owner (the user's targets are cleared; its Area decides).
+import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 import fs from "node:fs";
-import { fileURLToPath } from "node:url";
-
-const ROOTURL = new URL("../../", import.meta.url).href;
-const ROOT = fileURLToPath(ROOTURL);
 const src = f => fs.readFileSync(ROOT + f, "utf8");
-const SP = await import(ROOTURL + "module/stackpanel.mjs");
-
-console.log("--- 1. formatHeldDamage pool coloring");
-console.log(SP.formatHeldDamage("14 [V] held -> Goblin Sneak"));
-console.log(SP.formatHeldDamage("8 [R] dealt"));
-
-console.log("--- 2. lifoSlabs ordering (waiting first, then used Interrupts before Triggers by order desc)");
-const sampleRows = [
-  { i: 0, name: "Goblin Sneak", itemName: "Shriek", kind: "trigger", state: "wait", order: 0, ap: 1, answerer: "gm1", targetName: "Durgan", actorUuid: "Actor.g1" },
-  { i: 1, name: "Aveline", itemName: "Shield of Faith", kind: "interrupt", state: "use", order: 1, ap: 1, answerer: "p1", targetName: "Durgan", actorUuid: "Actor.a1" },
-  { i: 2, name: "Durgan", itemName: "Rebuke", kind: "trigger", state: "use", order: 2, ap: 1, answerer: "p2", targetName: "Orc", actorUuid: "Actor.d1" }
-];
-console.log("order:", SP.lifoSlabs(sampleRows).map(r => `${r.itemName}:${r.state}`).join(" | "));
-
-console.log("--- 3. stackPanelHtml (GM vs Player, no hover tooltips)");
-const st = {
-  id: "m1",
-  done: false,
-  hold: true,
-  ready: false,
-  base: { kind: "damage", label: "Smite", face: { name: "Durgan" }, target: { name: "Goblin Sneak" }, held: 14 },
-  rows: [sampleRows[0]]
-};
-const gmHtml = SP.stackPanelHtml([{ st, msgId: "msg1" }], { userId: "gm1", isGM: true });
-const plHtml = SP.stackPanelHtml([{ st, msgId: "msg1" }], { userId: "p99", isGM: false });
-console.log("GM has Trigger & Pass & Skip Others & Cancel:", gmHtml.includes('data-st-act="use"') && gmHtml.includes('data-st-act="pass"') && gmHtml.includes('data-st-act="skipAll"') && gmHtml.includes('data-st-act="cancel"'));
-console.log("GM base slab colors [V]:", gmHtml.includes('<span class="st-vig">[V]</span>'));
-console.log("Non-owner sees Deciding and no buttons:", plHtml.includes("Deciding") && !plHtml.includes('data-st-act="use"') && !plHtml.includes('data-st-act="skipAll"'));
-console.log("Zero hover tooltips:", !/data-tooltip|title=/.test(gmHtml + plHtml));
-console.log("Empty when all done:", SP.stackPanelHtml([{ st: { ...st, done: true }, msgId: "msg1" }], { isGM: true }) === "");
-
-console.log("--- 4. chainSummaryHtml (in-place Chat card reaction summary)");
-const doneSt = {
-  id: "m1",
-  done: true,
-  rows: [
-    { i: 0, name: "Goblin Sneak", itemName: "Shriek", kind: "trigger", state: "use", order: 1, result: "done", out: { tier: 2 } },
-    { i: 1, name: "Orc", itemName: "Backhand", kind: "trigger", state: "pass", order: 0 }
-  ]
-};
-const chain = SP.chainSummaryHtml(doneSt);
-console.log("chain has Triggered + Goblin Sneak + Shriek + Tier 2, excludes passed Orc:", chain.includes("Triggered:") && chain.includes("Goblin Sneak") && chain.includes("Shriek") && chain.includes("Tier 2") && !chain.includes("Backhand"));
-
-console.log("--- 5. moment.mjs wiring & stylesheets");
-const mom = src("module/moment.mjs");
-console.log("moment wires Stack Panel & attachReactionChain & sequential landedMoment:", mom.includes("syncStackPanel(st, msg.id)") && mom.includes("attachReactionChain(st.base.msgId, st)") && mom.includes("twod12-rx-live-hidden") && mom.includes("registerStackPanel("));
-console.log("styles/cards-chat.css & styles/stack.css registered:", src("system.json").includes("styles/cards-chat.css") && src("system.json").includes("styles/stack.css"));
+const inl = src("module/inline.mjs"), mo = src("module/moment.mjs");
+console.log("a Reaction's card: its own targets:", inl.includes("export function reactionCardTokens(ctx)") && inl.includes("rx?.triggerUuid && rx.targets?.length ? cardTargetTokens({ message: ctx.message }) : []"));
+console.log("doDamage takes them before the selected tokens:", inl.includes("(reactionCardTokens(ctx).length ? reactionCardTokens(ctx) : handTargetTokens({}))"));
+console.log("a Reaction about its owner is not aimed at it:", mo.includes("const selfRx = actorOf(tdoc)?.uuid === actor.uuid;") && mo.includes("const tok = selfRx ? null :"));

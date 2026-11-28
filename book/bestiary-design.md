@@ -485,7 +485,7 @@ Lucas, on the Elite's open rule (K6): "Ok, lets settle it and start." **Proposed
 - **The Critical (B3-052, with B1-003; "Yes"):** each Basic attack card writes its own Critical row, by default 1d10! of its own pool and subtype (a Minor enemy's too: the only die of a Minor enemy that explodes). Nothing plays differently; each row can now be tuned on its own.
 - **Still held:** an NPC's items and losing its weapon (B3-033, B3-065; B3-069's section stays under its open box): its own section below, "An NPC losing its weapon".
 
-### An NPC losing its weapon (B3-033, B3-065, B3-069; 2026-11-26; OPEN, to work on with Lucas after the audit)
+### An NPC losing its weapon (B3-033, B3-065, B3-069; 2026-11-26; OPEN, for MUCH LATER: Lucas, 2026-11-28: "Losing weapon is something so specific, log it for much later")
 
 Lucas: "We need to work more on it. Save it for when we are done running the audit." Nothing is decided and nothing is in the book or in Foundry.
 
@@ -719,4 +719,6 @@ Decided with the action economy (a Reaction costs 1 AP of the creature's next tu
 
 The rank table's "damage a turn at the table" column follows (about 7 / 8½ / 17 / 17). The fight's whole damage comes out about ×0.9 (the kept lines are the smallest ones).
 
-**Lucas (2026-11-28): "Go for it". DECIDED L4 and BUILT (the book, Chapter 14, and `cards/stage0/bestiary.json`; Foundry v0.0.542):** the lines as proposed above, L2's Health in the ranks' table, the four creatures and Foundry's NPCs. Next: playtest 13, the same fight; it says whether 2.75 rounds is enough or the margin grows.
+**Lucas (2026-11-28): "Go for it". DECIDED L4 and BUILT (the book, Chapter 14, and `cards/stage0/bestiary.json`; Foundry v0.0.542):** the lines as proposed above, L2's Health in the ranks' table, the four creatures and Foundry's NPCs. Next: playtest 13, the same fight; it says whether 2.75 rounds is enough or the margin grows. **Playtest 13 (`playtest-13.md`): 3.0 rounds, 1.7 Rally Points a PC, 0 Downs; Lucas: "I think we nailed it".**
+
+**The small creatures' attacks (2026-11-28, after playtest 13):** Claude's reading: a goblin's first Shiv lands about 62% against Armor Defense 14, its second (Doomed as a repeat since v0.0.535) about 35%, and a Shiv's Tier 1 does nothing. Lucas first proposed no null turns for anyone ("remove Null turns for good, including T1"); on learning the PCs' cards already have a Tier 1 and that an enemy floor would add about 8% enemy damage: "as a GM, Tier 1 isnt so bad [...] Should we really mess with the numbers? As they seem to be working well." **Kept as a suggestion** (`class-charter.md` rule 23): a PC's Tier 1 does something, an enemy's may be empty; **the numbers stay.** His Shiv answer from the Actions review ("Tier 1: Advance 1 instead of Evade") stays on file, for when a playtest shows the goblins as dead weight.

@@ -117,4 +117,5 @@ The book's shape for levels 1 to 3 stays (Chapter 5); the redesign adds the Arts
 20. **Teamwork even in a class that stands alone** (the Archer's Clear Lines, Opening Shot, Call Out).
 21. **No silent bonuses, no tracking across turns** if a "this turn" or "once a round" will do.
 22. **A cost of the class's range or role is never erased for free** (Cover, Doomed while Engaged): a card lifts it for a price.
+23. **A suggestion, not a rule (Lucas, 2026-11-28: "As a suggestion yeah"): a PC's Action in a fight does something on a Tier 1** (the Basic Attack's [Mod], every Paladin and Archer card); an empty Tier 1 only for a very specific case (Tend, Break Free). **An enemy's Tier 1 may be empty** (the PCs' small win; the GM loses a swing, not a player's turn). The numbers are not moved for it.
 
