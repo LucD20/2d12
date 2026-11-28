@@ -6,6 +6,11 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
 
 
+## PLAYTEST 13 (2026-11-28; open; the review: `book/playtest-13.md`, section 3)
+
+- [ ] **Dying Flare still not offered** when the wisp went Down (round 2, Kaela's Basic Attack), on v0.0.542. To learn first from Lucas: a new world? a "No Reactions" line for it? console warnings.
+- [ ] **The Encounter Log credits the wisp's attacks to itself** ("Slipping Touch vs GW", its damage dealt 0, Durgan's 7 Resolve under Adjust), and Backhand's 1 Vigor lands under Adjust, not under the ogre.
+
 ## PLAYTEST 12: LUCAS'S NOTES (2026-11-28; not built: "Dont apply any changes except about the playtest notes"; the review: `book/playtest-12.md`, section 3)
 
 - [x] **(v0.0.541: the chain's targets)** **Rebuke's damage lands on the selected token** (Aveline), not the triggering creature: `inline.mjs doDamage` takes the selected tokens first and ignores the chain's targets. Fix: use `ctx.targets` when given.

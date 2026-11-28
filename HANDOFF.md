@@ -15,7 +15,7 @@ A homebrew tabletop RPG (the "2d12 system") and its Foundry VTT V14 system. **Re
 
 ## What is happening now
 
-1. **Playtest 12 is played** (`book/playtest-12.md`: "Much much more interesting"; 2.5 rounds, 1.8 Rally Points a PC). Its notes are built (v0.0.541: the Foundry bugs, the Charge, Snap Shot, Hurled Goblin, the Arms Modifier); the path search and Push's Tab wait for Foundry's redesign after Stage 0. **The fight's length is decided and built** (v0.0.542; `book/bestiary-design.md`, the last section: Health ×1.1, damage ×0.9, expected about 2.75 rounds at about 1.8 Rally Points a PC). **Next: playtest 13**, the same fight, on a new world.
+1. **Playtest 12 is played** (`book/playtest-12.md`: "Much much more interesting"; 2.5 rounds, 1.8 Rally Points a PC). Its notes are built (v0.0.541: the Foundry bugs, the Charge, Snap Shot, Hurled Goblin, the Arms Modifier); the path search and Push's Tab wait for Foundry's redesign after Stage 0. **The fight's length is decided and built** (v0.0.542; `book/bestiary-design.md`, the last section: Health ×1.1, damage ×0.9, expected about 2.75 rounds at about 1.8 Rally Points a PC). **Playtest 13 is played** (`book/playtest-13.md`; Lucas: "I think we nailed it"): 3.0 rounds, 1.7 Rally Points a PC, 0 Downs; found: Dying Flare still not offered, the Encounter Log crediting the wisp's attacks to itself.
 2. **The cleanup audit** (`book/audit-2026-11-25/`): answered and applied (the book; Foundry v0.0.520, v0.0.521, v0.0.525); 5 questions still held (`work-order.json`, `do: "hold"`). The approved removals and moves are done.
 
 ## Waiting on Lucas

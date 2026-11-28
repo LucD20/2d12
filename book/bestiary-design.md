@@ -719,4 +719,4 @@ Decided with the action economy (a Reaction costs 1 AP of the creature's next tu
 
 The rank table's "damage a turn at the table" column follows (about 7 / 8½ / 17 / 17). The fight's whole damage comes out about ×0.9 (the kept lines are the smallest ones).
 
-**Lucas (2026-11-28): "Go for it". DECIDED L4 and BUILT (the book, Chapter 14, and `cards/stage0/bestiary.json`; Foundry v0.0.542):** the lines as proposed above, L2's Health in the ranks' table, the four creatures and Foundry's NPCs. Next: playtest 13, the same fight; it says whether 2.75 rounds is enough or the margin grows.
+**Lucas (2026-11-28): "Go for it". DECIDED L4 and BUILT (the book, Chapter 14, and `cards/stage0/bestiary.json`; Foundry v0.0.542):** the lines as proposed above, L2's Health in the ranks' table, the four creatures and Foundry's NPCs. Next: playtest 13, the same fight; it says whether 2.75 rounds is enough or the margin grows. **Playtest 13 (`playtest-13.md`): 3.0 rounds, 1.7 Rally Points a PC, 0 Downs; Lucas: "I think we nailed it".**
