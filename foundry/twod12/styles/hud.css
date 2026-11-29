@@ -315,12 +315,15 @@
   align-items: stretch;
   justify-content: space-between;
   padding: 1px 0;
+  min-width: 0;
 }
 .twod12-hud .h3-sg {
   display: flex;
   align-items: stretch;
   gap: 3px;
+  min-width: 0;
 }
+.twod12-hud .h3-sg.attrs { flex: 1; }
 .twod12-hud .h3-sgap {
   width: 1px;
   background: var(--ui-hairline);
@@ -332,12 +335,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  padding: 2px 4px;
+  flex: 1 1 0;
+  min-width: 30px;
+  padding: 2px 3px;
   border: 1px solid var(--ui-hairline);
   border-radius: var(--ui-radius-sm);
   background: transparent;
   line-height: 1;
+  box-sizing: border-box;
 }
 .twod12-hud .h3-sc .k {
   font-size: 8.5px;
@@ -534,6 +539,7 @@
   justify-content: space-between;
   gap: 4px;
   min-height: 23px;
+  min-width: 0;
 }
 .twod12-hud .hb-ln:hover { background: var(--ui-hover); }
 .twod12-hud .hb-ln.dim { opacity: 0.48; }
@@ -913,22 +919,35 @@
   display: flex;
   align-items: center;
   gap: 5px;
+  min-width: 0;
   cursor: pointer;
   text-align: left;
   color: var(--ui-ink);
 }
-.twod12-hud .h3-hd-fold b { color: var(--ui-gold); }
-.twod12-hud .h3-hd-fold .tg { margin-right: auto; text-transform: none; color: var(--ui-mute); font-weight: 600; }
-.twod12-hud .h3-hd-fold i { color: var(--ui-chev); font-size: 9px; }
+.twod12-hud .h3-hd-fold b { color: var(--ui-gold); flex: none; }
+.twod12-hud .h3-hd-fold .tg { margin-right: auto; text-transform: none; color: var(--ui-mute); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12-hud .h3-hd-fold i { color: var(--ui-chev); font-size: 9px; flex: none; }
 .twod12-hud .h3-hd-r {
   display: flex;
   align-items: center;
   gap: 5px;
   font-size: 10.5px;
   padding: 1px 0;
+  min-width: 0;
 }
-.twod12-hud .h3-hd-r .hm { width: 12px; height: 12px; flex: none; color: var(--ui-boon); }
+.twod12-hud .h3-hd-r .hm {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--ui-boon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+}
 .twod12-hud .h3-hd-r .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ui-ink); font-weight: 600; }
+.twod12-hud .h3-hd-r .h3-hd-st { flex: none; }
 .twod12-hud .h3-hd-x {
   border: 0;
   background: transparent;
@@ -936,6 +955,7 @@
   cursor: pointer;
   padding: 0 3px;
   font-size: 11px;
+  flex: none;
 }
 .twod12-hud .h3-hd-x:hover { color: var(--ui-bane); }
 .twod12-hud .h3-hd-add {
@@ -947,14 +967,15 @@
 }
 .twod12-hud .h3-hd-add .hm { width: 11px; height: 11px; margin-right: 3px; vertical-align: -1px; }
 
-/* Granted Uses inside Situational */
+/* Granted Uses inside Situational — always show Use button (never hidden behind hover) */
 .twod12-hud .hb-gr {
-  padding: 3px 5px;
+  padding: 4px 6px;
   border-left: 2px solid var(--ui-rule-gold);
-  background: color-mix(in srgb, var(--ui-bg) 40%, transparent);
+  background: color-mix(in srgb, var(--ui-bg) 45%, transparent);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  min-width: 0;
 }
 .twod12-hud .hb-grh {
   display: flex;
@@ -964,8 +985,26 @@
   font-size: 10px;
   font-weight: 700;
   color: var(--ui-gold);
+  min-width: 0;
 }
 .twod12-hud .hb-grh .src { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12-hud .hb-gr .hb-ln {
+  border-left: 0;
+  padding: 1px 0;
+  min-height: 20px;
+  min-width: 0;
+}
+.twod12-hud .hb-gr .hb-ln > b { font-size: 11px; }
+.twod12-hud .hb-gr .hb-ln > .h3-ap,
+.twod12-hud .hb-gr .hb-ln > .h3-esc { display: none; }
+.twod12-hud .hb-gr .hb-ln:not(.pass) > .hb-sts {
+  position: static;
+  transform: none;
+  display: inline-flex;
+  background: transparent;
+  padding-left: 0;
+  flex: none;
+}
 
 /* Target Glance Card */
 .twod12-hud .tg-card {
@@ -1107,6 +1146,9 @@
   border: 0 !important;
 }
 .twod12-hud .h3-hot #hotbar #hotbar-page-controls > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   width: 16px !important;
   height: 15px !important;
   padding: 0 !important;

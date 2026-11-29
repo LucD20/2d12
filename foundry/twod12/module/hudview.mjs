@@ -200,7 +200,7 @@ export function rightHtml(s = {}) {
   const avail = [];
   if ((s.grants ?? []).length) {
     const cancels = s.cancels ?? [], mine = new Set(cancels.map(x => x.effect));
-    const group = (head, lines, x) => `<div class="hb-gr"><div class="hb-grh"><span class="src">${head}</span>${x ? `<button type="button" class="hb-btn q" data-hud="grantcancel" data-effect="${esc(x.effect)}">Cancel</button>` : ""}</div>${lines.map(lineHtml).join("")}</div>`;
+    const group = (head, lines, x) => `<div class="hb-gr${lines.every(l => l.wait) ? " wait" : ""}"><div class="hb-grh"><span class="src">${head}</span>${x ? `<button type="button" class="hb-btn q" data-hud="grantcancel" data-effect="${esc(x.effect)}">Cancel</button>` : ""}</div>${lines.map(lineHtml).join("")}</div>`;
     for (const x of cancels) { const lines = s.grants.filter(l => l.grant?.effect === x.effect); if (lines.length) avail.push(group(`Granted by ${esc(x.source)}`, lines, x)); }
     const rest = s.grants.filter(l => !mine.has(l.grant?.effect));
     if (rest.length) avail.push(group("Granted", rest, null));

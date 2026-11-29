@@ -197,7 +197,7 @@ async function barModel(actor, token = null) {
       const action = FU.actionsFor(actor, g.spec)[0]?.name ?? String(g.spec ?? "").replace(/^(category|trait):/i, "");
       let free = [];
       try { free = FU.grantTargetOrder(FU.grantCardTargets(actor, ef.id), g.used ?? [], 0).filter(t => !(g.used ?? []).includes(t?.uuid)); } catch (e) { free = []; }
-      for (let k = 0; k < g.left; k++) { const t = free[k]; grants.push({ id: "", name: t?.name ? `${action} \u2192 ${t.name}` : action, freq: "granted", fqColor: "#d2a75a", sub: `from ${source}`, grant: { effect: ef.id, index, target: t?.uuid ?? "" }, stamps: [{ ap: nn(g.ap), label: `${nn(g.ap)} AP` }] }); }
+      for (let k = 0; k < g.left; k++) { const t = free[k]; grants.push({ id: "", name: t?.name ? `${action} \u2192 ${t.name}` : action, freq: "granted", fqColor: "#d2a75a", sub: `from ${source}`, wait: !!g.wait, grant: { effect: ef.id, index, target: t?.uuid ?? "" }, stamps: [{ ap: nn(g.ap), label: `${nn(g.ap)} AP` }] }); }
       if (!cancels.some(x => x.effect === ef.id)) cancels.push({ effect: ef.id, source });
     });
   }
@@ -807,9 +807,8 @@ function syncSide() {
   if (sit) { sit.classList.toggle("on", has); sit.classList.toggle("urg", urg); }
   const cnt = side.querySelector(".h3-rt-sit .h3-rcnt");
   if (cnt) cnt.textContent = total ? String(total) : "";
-  // v0.0.539 (Lucas, checklist v0.0.537, rx-slipaway: the Interact "is opening automatically, only needs to open if player clicks on the situational
-  // tab"): a granted use alone (Slip Away's Interact) counts on the tab and waits there; it never switches the tab by itself
-  const pull = urg || availEls.some(el => !el.classList.contains("hb-gr"));
+  // v0.0.539 (rx-slipaway): optional grantWait uses (Slip Away's Interact) stay quiet; immediate attack grants (Double Shot, Rolling Shot, etc.) switch to Situational
+  const pull = urg || availEls.some(el => !el.classList.contains("hb-gr") || !el.classList.contains("wait"));
   if ((pull && !st.sitWas) || (urg && urgKey !== st.sitKey)) st.view = "sit";
   if (!has && st.view === "sit") st.view = st.rview;
   st.sitWas = pull;
