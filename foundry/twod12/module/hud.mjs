@@ -411,8 +411,8 @@ function ensureRoot() {
   // v0.0.382: a click anywhere outside the HUD (and its card) closes its panel and unlights its category
   document.addEventListener("pointerdown", ev => { if (root?.isConnected && !root.contains(ev.target) && !st.card?.contains(ev.target)) closePop(); }, true);
   root.addEventListener("contextmenu", onContext);
-  window.addEventListener("resize", placeRoot);
-  try { const ro = new ResizeObserver(() => placeRoot()); for (const id of ["ui-right", "sidebar", "sidebar-content", "chat-notifications", "scene-controls", "ui-left"]) { const el = document.getElementById(id); if (el) ro.observe(el); } } catch (e) { /* no observer */ }
+  window.addEventListener("resize", () => trackPlace(200));
+  try { const ro = new ResizeObserver(() => trackPlace(320)); for (const id of ["ui-right", "sidebar", "sidebar-content", "chat-notifications", "scene-controls", "ui-left"]) { const el = document.getElementById(id); if (el) ro.observe(el); } } catch (e) { /* no observer */ }
   return root;
 }
 /** Pure: the HUD's left, right and bottom offsets (px) from the edges it sits between. */
@@ -420,6 +420,19 @@ export function hudBox({ controlsRight = 0, sidebarLeft = 0, width = 0, hotbarTo
   const left = Math.round(Math.max(8, controlsRight + 10)), right = Math.round(Math.max(8, width - (sidebarLeft || width) + 10));
   const bottom = hotbarTop === null ? 6 : Math.round(Math.max(6, height - hotbarTop + 6));
   return { left, right, bottom };
+}
+let placeRaf = 0, placeUntil = 0, lastExpandedLeft = 0;
+function trackPlace(ms = 420) {
+  placeRoot();
+  if (typeof requestAnimationFrame === "undefined") return;
+  placeUntil = Math.max(placeUntil, performance.now() + ms);
+  if (placeRaf) return;
+  const step = now => {
+    placeRoot();
+    if (now < placeUntil) { placeRaf = requestAnimationFrame(step); }
+    else { placeRaf = 0; fitNames(); }
+  };
+  placeRaf = requestAnimationFrame(step);
 }
 function placeRoot() {
   if (!root?.isConnected) return;
@@ -433,10 +446,18 @@ function placeRoot() {
   const ctl = vis(document.getElementById("scene-controls"));
   // v0.0.384 (Lucas: "the width still doesn't go all the way in fullscreen"): #chat-notifications is a wide, empty area beside the sidebar; only
   // what is drawn there counts (the sidebar and its tabs, the chat's input when it floats over the map)
+  const sbContent = document.getElementById("sidebar-content");
+  const sbExpanded = !!(globalThis.ui?.sidebar?.expanded || sbContent?.classList?.contains("expanded"));
   const rightEls = ["sidebar", "sidebar-tabs", "sidebar-content", "chat-message", "chat-form"].map(id => document.getElementById(id)).concat([...document.querySelectorAll(".chat-form")]);
   const lefts = rightEls.map(vis).filter(r => r && r.bottom > band && r.top < H && r.left > W * 0.35).map(r => r.left);
+  let sidebarLeft = lefts.length ? Math.min(...lefts) : W;
+  // Guard against transient 1-frame full-width glitch when switching sidebar tabs (Chat <-> Actors <-> Journal) while expanded
+  if (sbExpanded) {
+    if (sidebarLeft < W - 120) lastExpandedLeft = sidebarLeft;
+    else if (lastExpandedLeft > W * 0.35 && lastExpandedLeft < W - 120) sidebarLeft = lastExpandedLeft;
+  }
   const hb = document.getElementById("hotbar"), hbOut = hb && !root.contains(hb) && hb.offsetParent ? hb.getBoundingClientRect() : null;
-  const b = hudBox({ controlsRight: ctl && ctlBottom > band - 20 ? ctl.right : 0, sidebarLeft: lefts.length ? Math.min(...lefts) : W, width: W, hotbarTop: hbOut ? hbOut.top : null, height: H });
+  const b = hudBox({ controlsRight: ctl && ctlBottom > band - 20 ? ctl.right : 0, sidebarLeft, width: W, hotbarTop: hbOut ? hbOut.top : null, height: H });
   Object.assign(root.style, { left: `${b.left}px`, right: `${b.right}px`, bottom: `${b.bottom}px` });
 }
 /** The hotbar into the HUD's right end (a setting), and back out when the setting is off (a reload puts it back exactly). */
@@ -872,7 +893,7 @@ export function registerHud() {
   Hooks.on("targetToken", user => { if (user === game.user && st.actorUuid) renderHud(); });   // v0.0.517: the Hiding entry's Add follows your targets   // v0.0.512: the Charge's Basic Attack waits in Situational
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, i => { if (mine(i.parent)) renderHud(); });
   Hooks.on("renderHotbar", () => { if (root) placeHotbar(); });
-  for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => { placeRoot(); fitNames(); setTimeout(() => { placeRoot(); fitNames(); }, 450); });
+  for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => trackPlace(450));
   for (const h of ["renderPlayers", "renderPlayerList"]) Hooks.on(h, () => { if (root && !root.hidden) placePlayers(); });
   Hooks.on("updateUser", (u, ch) => { if (u.isSelf && "character" in (ch ?? {})) renderHud(); });
 }
