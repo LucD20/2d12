@@ -290,11 +290,12 @@ export function headHtml(m, { cardBtn = true } = {}) {
   const chip = [FREQ[m.freq] ?? "", m.cost].filter(Boolean).join(" · ");
   const fqDot = fqKey && fqKey !== "none" ? `<i class="cc-fq fq-${esc(fqKey)}" aria-hidden="true"></i>` : "";
   const cbtn = cardBtn ? cardBtnHtml : "";
+  const nlen = String(m.name ?? "").length, ncls = nlen >= 20 ? " xlong" : nlen >= 14 ? " long" : "";
   // v0.0.556: flat editorial header with frequency diamond; quiet Card button sits on the traits row (or header when no traits)
   if (m.traitsHtml) {
-    return `<div class="cc-head"><b class="cc-name">${esc(m.name)}${m.auto ?? ""}</b>${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div><div class="cc-traits"><span class="cc-trlist">${m.traitsHtml}</span>${cbtn}</div>`;
+    return `<div class="cc-head"><b class="cc-name${ncls}">${esc(m.name)}${m.auto ?? ""}</b>${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div><div class="cc-traits"><span class="cc-trlist">${m.traitsHtml}</span>${cbtn}</div>`;
   }
-  return `<div class="cc-head"><b class="cc-name">${esc(m.name)}${m.auto ?? ""}</b>${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}${cbtn}</div>`;
+  return `<div class="cc-head"><b class="cc-name${ncls}">${esc(m.name)}${m.auto ?? ""}</b>${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}${cbtn}</div>`;
 }
 /**
  * v0.0.285 (Lucas, after v0.0.284): the attack card's target goes to the bottom, beside its buttons, as on the damage message: the top keeps
@@ -505,7 +506,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
         const row = di >= 0 ? d.rowHtml(di, nameBtn) : `<div class="cc-trow cc-svrow">${nameBtn}</div>`;
         return row + breakdownHtml(c.result, { save: true, id: `s${i}` });
       }).join("");
-      return `<div class="cc-tg2 t${t}"><div class="cc-tg2h">${tierPill(t)}<span class="cc-tg2d">${dline}</span></div>${dbreak}${riders}<div class="cc-trows">${crows}</div></div>`;
+      return `<div class="cc-tg2 t${t}"><div class="cc-tg2h">${tierPill(t, false, true)}<span class="cc-tg2d">${dline}</span></div>${dbreak}${riders}<div class="cc-trows">${crows}</div></div>`;
     }).join("");
     const pendingRows = unrolled.length ? `<div class="cc-crows">${cs.map((c, i) => c.result ? "" : `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(c.name)}</span><span class="cc-cdef">${view.owns(c.uuid) ? rollBtn(i) : '<span class="cc-muted">Waiting…</span>'}</span></div>`).join("")}</div>` : "";
     body = `<div class="cc-groups2 cc-svgrp">${tgroups}</div>${pendingRows}${d?.note ?? ""}`;
@@ -519,16 +520,26 @@ export function saveCardHtml(m, view = FULL_VIEW) {
       : `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(cs[0].name)}</span><span class="cc-cdef">${view.owns(cs[0].uuid) ? rollBtn(0) : '<span class="cc-muted">Waiting…</span>'}</span></div>`;
     body = `${quiet}${waitRow}`;
   }
-  const topLines = m.card ? cardLinesHtml(m.card.top) : "", trig = m.card ? cardLinesHtml((m.card.before ?? []).filter(l => showStateLine(m, l.label))) : triggerLineHtml(m);
-  const special = settled ? "" : cardSpecial(m);
+  const topLines = m.card ? cardLinesHtml((m.card.top ?? []).filter(l => l.label === "Effect" || l.label === "Trigger" || l.label === "Interrupt" || (!settled && l.label === "Setup"))) : "";
+  const trig = m.card ? cardLinesHtml((m.card.before ?? []).filter(l => (l.label === "Bloodied" || l.label === "Strained") && showStateLine(m, l.label))) : triggerLineHtml(m);
+  const special = "";
   const des = designerFoot([m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
-  const after = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => showStateLine(m, l.label))) : "";
+  const after = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => (l.label === "Effect" || l.label === "Bloodied" || l.label === "Strained") && showStateLine(m, l.label))) : "";
   const bestTier = rolled.length ? Math.min(...rolled.map(c => c.result.tier)) : 0;
   const mCls = bestTier ? marginClsOf(bestTier, false) : "cc-m-gold";
+  const foldChips = () => {
+    const stem = n => String(n ?? "").replace(/\s+\d+$/, ""), list = [];
+    for (const c of cs) {
+      const t = c.result?.tier ?? 1, s = stem(c.name), prev = list.find(x => x.t === t && x.s === s);
+      if (prev) prev.n += 1; else list.push({ t, s, n: 1 });
+    }
+    list.sort((a, b) => a.t - b.t);
+    return list.map(x => `<span class="cc-foldc">${tierPill(x.t)} ${x.n > 1 ? `${x.n}× ` : ""}${esc(x.s)}</span>`).join("");
+  };
   const content = settled && !one
-    ? `${saveHead}<details class="cc-fold"><summary class="cc-foldsum">${cs.map(c => `<span class="cc-foldc">${tierPill(c.result.tier)} ${esc(c.name)}</span>`).join("")}${chevSvg}</summary>${body}</details>`
+    ? `${saveHead}<details class="cc-fold"><summary class="cc-foldsum"><span class="cc-foldchips">${foldChips()}</span>${chevSvg}</summary><div class="cc-foldbody">${body}</div></details>`
     : `${settled ? "" : topLines}${saveHead}${settled ? "" : trig}${body}${settled ? "" : after}`;
-  return `<div class="cc-card cc-save ${mCls}${one ? "" : " many"}${settled ? " settled" : ""}">${headHtml(m)}${settled ? "" : metaLineHtml(m)}${special}${content}${des}</div>`;
+  return `<div class="cc-card cc-save ${mCls}${one ? "" : " many"}${settled ? " settled" : ""}">${headHtml(m)}${settled ? "" : metaLineHtml(m, { areaOnly: true })}${special}${content}${des}</div>`;
 }
 
 /* ------------------------------------------------------------------ the Trigger line, the non-roll card (brief sections 12 and 13) */
