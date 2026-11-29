@@ -124,7 +124,7 @@ You hold a **Strung** weapon in one hand and draw it with the other: **[Strike, 
 
 #### Thrown
 
-A weapon with the **Thrown** property (placeholder rule) can be used in hand or thrown, and it has a Range for each, written like "Range 1, Thrown 4 / 8 / 12". Used in hand, a Weapon Action with it is a Melee Action; thrown, it is a Ranged Action, uses the thrown Range and **deals 1 less damage on Tiers 2 and 3**. A thrown weapon leaves your hand.
+A weapon with the **Thrown** property (placeholder rule) can be used in hand or thrown, and it has a Range for each, written like "Range 1, Thrown 4 / 8 / 12". Used in hand, a Weapon Action with it is a Melee Action; thrown, it is a Ranged Action, uses the thrown Range and **deals 1 less damage on Tiers 2 and 3**. **A thrown weapon leaves your hand** and lands in the target's space, whatever the Tier (in a square of that space the thrower chooses, for a target larger than 1 square). It lies there until a creature picks it up with the [[Interact|Interact Action]] (grab an object within Reach).
 
 #### Non-threatening
 
@@ -134,7 +134,7 @@ A weapon with the **Non-threatening** property doesn't threaten: you can't flank
 
 A weapon with the Reload property (placeholder rule) doesn't need to be reloaded every time you use it: you can reload quickly between shots. But you can make a more powerful shot that does require a reload.
 
-Before you roll a Weapon Strike with the weapon, you can choose to make a **Reload Shot**: the Strike is **[[Favored and Doomed Rolls|Favored]]**, and its damage adds **1d6!**, as [[Empowered]] does (even if you already dealt damage this turn; you don't become Empowered). After the shot, you must Reload before you can use that weapon again. See the Reload Action in [[Chapter 6: Basic Actions]].
+Before you roll a Weapon Strike with the weapon, you can choose to make a **Reload Shot**: the Strike is **[[Favored and Doomed Rolls|Favored]]**, and its damage adds **1[D]**: your weapon's die on that Tier, rolled once more (see [[Weapon Damage]]; a Tier whose weapon damage has no die adds nothing). It has nothing to do with [[Empowered]]. After the shot, you must Reload before you can use that weapon again. See the Reload Action in [[Chapter 6: Basic Actions]].
 
 ### Weapon Groups
 

@@ -1645,7 +1645,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p><strong>Heal.</strong> When a feature says a creature <strong>heals</strong> a number, it removes that much damage. The creature chooses which damage, as with a <span class="kw-rally">Rally Point</span>. A heal to several creatures is rolled once: each of them heals that much.</p>
 <p>If you are <a class="xref" href="#exhausted">Exhausted</a>, use your Health Pool as if you weren't: Exhausted doesn't lower your <span class="kw-rally">Rally Points</span> or the damage each one removes.</p>
 <p>While <strong><span class="kw-neg">Down</span></strong> or <strong>Unconscious</strong>, you can't use Steel Yourself. Other Actions can still let you use <span class="kw-rally">Rally Points</span>, such as Lay On Hands.</p>
-<p>Nonlethal damage is removed like any other damage.</p>
+<p>Nonlethal damage is removed like any other damage, and completing a <a class="xref" href="#sleep">Sleep</a> removes all of it.</p>
 <p>Only a Rest restores <span class="kw-rally">Rally Points</span>. Sleep does not. A new encounter does not.</p>
 <p><strong>NPCs</strong> have no <span class="kw-rally">Rally Points</span>.</p>
 <h2 id="guard">Guard</h2>
@@ -1658,11 +1658,9 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </ul>
 <div class="callout example"><div class="ctitle">Example</div><p>Zack has <span class="kw-guard">Guard 6</span> and takes 8 Vigor damage: his <span class="kw-guard">Guard</span> takes 6 and ends, and he takes 2 Vigor damage.</p></div>
 <h2 id="recovery">Recovery</h2>
-<p>There are three ways to recover, from shortest to longest: a Breather, a Sleep and a Rest.</p>
-<h3 id="take-a-breather">Take a Breather</h3>
-<p><strong>Taking a Breather</strong> is 10 minutes of rest. It removes all of your Nonlethal damage. It is not a Rest (see below).</p>
+<p>There are two ways to recover, from shorter to longer: a Sleep and a Rest.</p>
 <h3 id="sleep">Sleep</h3>
-<p><strong>Sleep</strong> is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. You can complete a Sleep at most once every 16 hours. Completing a Sleep lets you use your Daily Actions again.</p>
+<p><strong>Sleep</strong> is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. You can complete a Sleep at most once every 16 hours. Completing a Sleep <strong>removes all of your Nonlethal damage</strong> and lets you use your Daily Actions again.</p>
 <p>If you go 24 hours without completing a Sleep, you are <strong><a class="xref" href="#exhausted">Exhausted</a> 1</strong>. The value increases by 1 for every further 24 hours without one.</p>
 <p>Completing a Sleep reduces your Exhausted value by 2.</p>
 <h3 id="rest">Rest</h3>
@@ -2214,10 +2212,6 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>An Action with the <span class="at-body">Body</span> or the <span class="at-mind">Mind</span> trait, even when it rolls another Attribute Modifier.</td>
 </tr>
 <tr>
-<td><a class="xref" href="#take-a-breather"><strong>Breather</strong></a></td>
-<td>10 minutes of rest that removes all Nonlethal damage.</td>
-</tr>
-<tr>
 <td><a class="xref" href="#buffs"><strong>Buff</strong></a></td>
 <td>An effect that modifies another Action, such as the <span class="kw-boon">2 Boons</span> that Feint's Tier 3 gives your next [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action against its target.</td>
 </tr>
@@ -2719,7 +2713,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#recovery"><strong>Recovery</strong></a></td>
-<td>The three ways to recover: a Breather, a Sleep and a Rest.</td>
+<td>The two ways to recover: a Sleep and a Rest.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#card-regrip"><strong>Regrip</strong></a></td>
@@ -2735,7 +2729,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="gear.html#reload-property"><strong>Reload Shot</strong></a></td>
-<td>A <span class="kw-pos">Favored</span> and <span class="kw-pos">Empowered</span> shot with a Reload weapon.</td>
+<td>A <span class="kw-pos">Favored</span> shot with a Reload weapon whose damage adds 1[D]; the weapon must be reloaded after it.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#reposition"><strong>Reposition</strong></a></td>
@@ -2827,7 +2821,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#sleep"><strong>Sleep</strong></a></td>
-<td>8 hours of non-strenuous activity, at most once every 16 hours; it renews Daily Actions.</td>
+<td>8 hours of non-strenuous activity, at most once every 16 hours; it removes all Nonlethal damage and renews Daily Actions.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#slid"><strong>Slid</strong></a></td>
@@ -2943,7 +2937,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="gear.html#thrown"><strong>Thrown</strong></a></td>
-<td>A weapon property: the weapon can be used in hand or thrown, with a Range for each. A thrown weapon stays in your hand for the rules: the game doesn't track where it lands.</td>
+<td>A weapon property: the weapon can be used in hand or thrown, with a Range for each. A thrown weapon leaves your hand and lands in the target's space; Interact picks it up.</td>
 </tr>
 <tr>
 <td><a class="xref" href="bestiary.html#ticks"><strong>Ticks</strong></a></td>

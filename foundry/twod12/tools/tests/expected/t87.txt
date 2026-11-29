@@ -51,10 +51,10 @@ Enfeebled 2, the player lowers it to 0                       chips: Empowered 0,
 Enfeebled 2, the player raises it to 3                       chips: Empowered 0, Enfeebled - | the damage uses step 0
 Bloodlust, the player lowers Empowered to 0                  chips: Empowered 1, Enfeebled - | the damage uses step 0
 an effect that only matches [Ranged] Actions                 chips: Empowered 0, Enfeebled - | the damage uses step 0
-a Reload shot by itself (Empowered 2)                        chips: Empowered 0, Enfeebled - | the damage uses step 1
+a Reload shot by itself (Empowered 2)                        chips: Empowered 0, Enfeebled - | the damage uses step 0
 a Reload shot with Bloodlust: the highest, 2                 chips: Empowered 1, Enfeebled - | the damage uses step 1
-a Reload shot with Enfeebled 1: 2 - 1                        chips: Empowered 0, Enfeebled - | the damage uses step 1
-a Reload shot, the player lowers Enfeebled to 0              chips: Empowered 0, Enfeebled - | the damage uses step 1
+a Reload shot with Enfeebled 1: 2 - 1                        chips: Empowered 0, Enfeebled - | the damage uses step 0
+a Reload shot, the player lowers Enfeebled to 0              chips: Empowered 0, Enfeebled - | the damage uses step 0
 granted by an Action (@Use ...|empowered:1)                  chips: Empowered 1, Enfeebled - | the damage uses step 1
 granted Empowered 1 and Enfeebled 2                          chips: Empowered 1, Enfeebled - | the damage uses step 1
 an older effect that stored true                             chips: Empowered 1, Enfeebled - | the damage uses step 1

@@ -1460,7 +1460,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const { endOfTurn } = await import("./down.mjs");
     await endOfTurn(this.actor, { force: true });
   }
-  /** v0.0.289: the Upkeep tab's Breather, Sleep and Rest (each asks to confirm in the system's window, then posts a chat card). */
+  /** v0.0.289: the Upkeep tab's Sleep and Rest (v0.0.545: the Breather is deleted) (each asks to confirm in the system's window, then posts a chat card). */
 /** v0.0.418 (Lucas, playtest 5, E7: "Rally Points editable by hand"; the player too, with a chat line): a click on a Rally pip sets the Points
    *  left to that pip (the last one lit, clicked: one fewer). */
   static async setRally(event, target) {
@@ -1472,9 +1472,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
   static async recover(event, target) {
     if (!this.isEditable || target.getAttribute("aria-disabled") === "true") return;
-    const { takeBreather, completeRest } = await import("./rest.mjs"), { completeSleep } = await import("./sleep.mjs");
+    const { completeRest } = await import("./rest.mjs"), { completeSleep } = await import("./sleep.mjs");
     const k = target.dataset.k;
-    if (k === "breather") return takeBreather(this.actor, { ask: true });
     if (k === "sleep") return completeSleep(this.actor, { ask: true });
     if (k === "rest") return completeRest(this.actor);
   }

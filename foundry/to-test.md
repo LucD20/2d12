@@ -31,9 +31,21 @@ Expect: The last creature of round 1 shows "AP regained" in its Turn Log at the 
 
 ## The roll dialog
 
+### ans-reload · v0.0.545 · A Reload Shot adds 1[D]
+Do: Give Kaela a Crossbow from the compendium (in both hands), target the Orc Warrior and use her Basic Attack with the Reload shot chip on; roll until a Tier 2 or 3.
+Expect: The roll is Favored. The damage shows the Crossbow's die twice (Tier 2: 2 + 2d4!, a "Reload Shot" die beside the weapon's), no Empowered 1d6!, and Kaela's Empowered (if she has it) is not spent. The Crossbow is unloaded afterwards.
+
 ## Chat cards
 
+### ans-thrown · v0.0.545 · A thrown Dagger lands in the target's space
+Do: Kaela draws her Dagger; target the Goblin Sneak 3 or more squares away and use her Basic Attack with the Dagger thrown.
+Expect: After the roll, a line says "Kaela's Dagger is thrown and lands in Goblin Sneak's space: Interact picks it up". On her sheet the Dagger is Dropped, and her hand is free.
+
 ## Conditions and their Tiers
+
+### ans-wounding · v0.0.545 · Wounding Shot's Lingering is Piercing
+Do: Import Sylwen again (or update her Hunting Bow from the compendium). Without moving, use Wounding Shot on the Orc Warrior until a Tier 2.
+Expect: Its card reads "Lingering 1 Pi (Bo/In)" (Tier 3: "Lingering 2 Pi"); the orc gets a Piercing Lingering, which its damage at the end of its turn deals as Piercing.
 
 ## Movement
 
@@ -46,6 +58,10 @@ Expect: The Evade's area (dashed edge) doesn't reach past the Bloodied orc's or 
 ## Areas, light and Cover
 
 ## Ending an encounter and resting
+
+### ans-sleep · v0.0.545 · No Breather; a Sleep removes Nonlethal damage
+Do: Give Aveline some Nonlethal damage (her sheet's Health, Nonlethal). Open her Upkeep tab, the HUD's Utility tab and the Recovery window; complete a Sleep.
+Expect: No Breather anywhere (only Sleep and Rest). The Sleep card says "Now: removes N Nonlethal" before, and its chat card "N Nonlethal damage removed. Daily Actions are renewed"; her Nonlethal damage is 0 after.
 
 ## The Encounter Log
 

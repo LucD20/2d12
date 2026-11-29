@@ -524,10 +524,8 @@ export async function pcModel(sheet, ctx) {
   const upkeep = {
     exhausted: s.exhausted ?? 0, lastSleep: since === null ? "not recorded" : `${hoursText(since)} ago`,
     cards: [
-      { k: "breather", name: "Breather", time: "10 minutes", color: "#2c5d9e", text: "Removes all your Nonlethal damage. Not a Rest.", button: "Take a Breather",
-        now: `Now: removes ${nlV + nlR}${nlV + nlR ? ` (${[nlV ? "Vigor" : "", nlR ? "Resolve" : ""].filter(Boolean).join(", ")})` : ""}` },
-      { k: "sleep", name: "Sleep", time: "8 hours", color: "#5B3FA6", text: "Daily Actions return. Exhausted −2. Once every 16 hours.", button: "Sleep",
-        now: lockLeft ? `Available in ${Math.ceil(lockLeft / 3600)} h` : "", nowCls: lockLeft ? "bad" : "", off: lockLeft && !game.user.isGM ? `Available in ${Math.ceil(lockLeft / 3600)} h (once every 16 hours; the GM can still confirm one)` : "" },
+      { k: "sleep", name: "Sleep", time: "8 hours", color: "#5B3FA6", text: "Removes all your Nonlethal damage. Daily Actions return. Exhausted −2. Once every 16 hours.", button: "Sleep",   // v0.0.545: the Breather is deleted, a Sleep removes Nonlethal
+        now: lockLeft ? `Available in ${Math.ceil(lockLeft / 3600)} h` : (nlV + nlR ? `Now: removes ${nlV + nlR} Nonlethal` : ""), nowCls: lockLeft ? "bad" : "", off: lockLeft && !game.user.isGM ? `Available in ${Math.ceil(lockLeft / 3600)} h (once every 16 hours; the GM can still confirm one)` : "" },
       { k: "rest", name: "Rest", time: "24 h, safe place", color: "#4c7a2e", text: "Removes all damage, restores all Rally Points, includes a Sleep, then a Body Check and a Mind Check for Wounds.", button: "Rest" }
     ]
   };

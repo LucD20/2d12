@@ -1128,10 +1128,10 @@ export async function useAction(actor, item, opts = {}) {
     perT.splice(0, perT.length, ...perT.filter(x => !gone.has(x.actorUuid)));
     if (!perT.length) return ui.notifications.warn(`${item.name} has no target left.`);
   }
-  // The step the damage uses: the two chips (Empowered and Enfeebled; the player can change them, they start at the highest value that effects and conditions give), and a Reload shot adds the 1d6! by itself (v0.0.431: as Empowered does, even after this turn's first damage; you don't become Empowered).
+  // The step the damage uses: the two chips (Empowered and Enfeebled; the player can change them, they start at the highest value that effects and conditions give).
   const reloadShot = data.reloadshot === "on";
   // v0.0.407 (book, Chapter 8; Lucas, 2026-11-13): Empowered has no value (on: 1) and Enfeebled is gone (its old values are ignored)
-  const damageStep = (Math.trunc(Number(data.empowered)) || 0) > 0 || reloadShot ? 1 : 0;
+  const damageStep = (Math.trunc(Number(data.empowered)) || 0) > 0 ? 1 : 0;   // v0.0.545: a Reload Shot adds 1[D] in the damage (reloadExtraD), not Empowered's die
   const talentMods = talentModsFor(actor, item);
   let version = applyTalentMods(versions.find(v => v.ap === Number(data.ap)), talentMods);
   // v0.0.264 (Lucas): a Grant's "On [a result], the card says [line]" goes on the granted use's card rows (freeuse.mjs withGrantLine)
@@ -1492,7 +1492,7 @@ export async function useAction(actor, item, opts = {}) {
           bonuses,
           weaponSub: weapon?.system?.subtype ?? "",
           empowered: damageStep,
-          reloadShot,   // v0.0.431 (the book audit Q37): its 1d6! even after this turn's first damage, and it doesn't spend Empowered
+          reloadShot,   // v0.0.545 (Lucas, 2026-11-29, B3-011: "Yes"; book, Chapter 15, Reload): its damage adds 1[D] (reloadExtraD)
           actorUuid: actor.uuid,
           itemId: item.id,
           ap: version.ap,
@@ -1822,6 +1822,16 @@ export async function useAction(actor, item, opts = {}) {
     if (prone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", prone);
   }
   if (data.reloadshot === "on") { const w = weapon ?? previewWeapon; if (w) await w.update({ "system.unloaded": true }); }
+  // v0.0.545 (Lucas, 2026-11-29, B3-015: "dropping on the square of the target"; book, Chapter 15, Thrown): a thrown weapon leaves your hand and lands
+  // in the target's space, whatever the Tier; it is Dropped on the sheet, and Interact picks it up (grab objects within Reach)
+  if (wUse?.thrown) {
+    const w = weapon ?? previewWeapon;
+    if (w && w.system?.wielded) {
+      await w.update(weaponMove("dropped"));
+      const where = targets[0]?.name ? `in <b>${esc(targets[0].name)}</b>'s space` : "where it was thrown";
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-arrow-down", `<b>${esc(actor.name)}</b>'s ${esc(w.name)} is thrown and lands ${where}: Interact picks it up.`) });
+    }
+  }
   if (opts.grant) await consumeGrant(actor, opts.grant, targets[0]?.uuid ?? "");
   // v0.0.261 (Lucas, Covering Shot): a granted use that halves the target's next damage on a Tier 3: the target's next damage card lights its Half button
   const gg = opts.grant?.grant, halves = gg && ((gg.does === "half" && halfHits(gg.on, tier ?? 0, !!chk?.crit)) || (gg.does2 === "half" && halfHits(gg.on2, tier ?? 0, !!chk?.crit)));   // v0.0.266: either line
@@ -1944,6 +1954,9 @@ export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained =
   return hooks.filter(h => Number(h?.hook?.strainedBeforeD) > 0).map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.hook.strainedBeforeD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" }));
 }
 
+/** v0.0.545 (Lucas, 2026-11-29, B3-011; book, Chapter 15, Reload): a Reload Shot's damage adds 1[D], the weapon's die on that Tier once more (a Tier with no die adds nothing). Pure. */
+export const reloadExtraD = on => (on ? [{ pool: "B", useW: false, wCount: 1, useD: true, dCount: 1, dice: "", useAt: false, subtype: "", source: "Reload Shot" }] : []);
+
 /** Roll the damage for the tier rolled on an action card; v0.0.388 (pack ONE): written into that card (again: the GM's "Roll the damage again"). */
 export async function rollDamage(message, { again = false } = {}) {
   const f = message.getFlag("twod12", "action");
@@ -1956,7 +1969,7 @@ export async function rollDamage(message, { again = false } = {}) {
   const weapon = f.weaponId ? actor.items.get(f.weaponId) : null;
   // v0.0.428 (the audit: the GM's "Roll the damage again" dropped the Empowered die): a re-roll keeps it when the first roll had it (not spent again)
   const hadEmp = again && (message.getFlag("twod12", "ccDmg")?.groups ?? []).some(g => (g.comps ?? []).some(c => c.kind === "E"));
-  const empOn = hadEmp || !!f.reloadShot || (stepOf(f.empowered) > 0 && empoweredNow(actor));   // v0.0.407: Empowered's 1d6!, once a turn (explode.mjs)
+  const empOn = hadEmp || (stepOf(f.empowered) > 0 && empoweredNow(actor));   // v0.0.407: Empowered's 1d6!, once a turn (explode.mjs)
   // v0.0.411 (pack F3, One More Arrow: hooks.mjs moreW): once on each of its turns, a [Strike] that deals [W] deals 1[W] more
   let moreW = 0, moreWName = "1[W] more";
   // v0.0.426 (the audit: a Tier 1 Quick Shots, "[V] [Mod]", used it up): only a Tier that was rolled and deals [W] takes it
@@ -1972,7 +1985,7 @@ export async function rollDamage(message, { again = false } = {}) {
   let empUsed = false, empLater = false;   // v0.0.426: with several targets the Empowered die is rolled once, after the Tiers, for one creature
   // One creature's damage: its tier, its bonuses, and only that creature as the target of the damage and its effects.
   const rollFor = async (tier, bonus, targets, who, crit = false) => {
-    const extraD = [...strainedExtraD(basicLines, tier, targets, preStrained), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => Number(h.hook?.deMore) > 0)?.item?.name ?? "")];
+    const extraD = [...reloadExtraD(!!f.reloadShot), ...strainedExtraD(basicLines, tier, targets, preStrained), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => Number(h.hook?.deMore) > 0)?.item?.name ?? "")];
     const insts = [...(moreW ? withMoreW(version[`t${tier}`], moreW, moreWName) : version[`t${tier}`]), ...extraD, ...bonus.filter(b => b.dmg).map(b => ({ pool: b.pool, useW: false, wCount: 1, dice: b.dmg, useAt: false, subtype: b.sub === "W" ? (weapon?.system?.subtype ?? "") : b.sub, source: b.effect, srcUuid: b.srcUuid ?? "" }))];
     const riders = f.ridersOnDamage && version[`t${tier}`]?.some(i => i.useW || i.useD || i.dice || i.useAt) ? (version.fx?.[`t${tier}`] ?? []).filter(x => x.mode === "auto").map(x => ({ ...x, rider: true })) : [];
     const fx = [...[...(version.fx?.all ?? []), ...(version.fx?.[`t${tier}`] ?? []), ...bonus.filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
@@ -2094,7 +2107,7 @@ export async function rollDamage(message, { again = false } = {}) {
     const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283 (pack chat-cards): the new damage message
     await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), srcId: message.id, into: message, replace: again, escalation: !!f.escalation });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
   }
-  if (empUsed && !hadEmp && !f.reloadShot) await markEmpoweredUsed(actor);
+  if (empUsed && !hadEmp) await markEmpoweredUsed(actor);
   // (the card is no longer collapsed: v0.0.388, the damage is on it)
 }
 

@@ -14,6 +14,45 @@
    ]
   },
   {
+   "name": "The roll dialog",
+   "items": [
+    {
+     "id": "ans-reload",
+     "v": "v0.0.545",
+     "title": "A Reload Shot adds 1[D]",
+     "do": "Give Kaela a Crossbow from the compendium (in both hands), target the Orc Warrior and use her Basic Attack with the Reload shot chip on; roll until a Tier 2 or 3.",
+     "expect": "The roll is Favored. The damage shows the Crossbow's die twice (Tier 2: 2 + 2d4!, a \"Reload Shot\" die beside the weapon's), no Empowered 1d6!, and Kaela's Empowered (if she has it) is not spent. The Crossbow is unloaded afterwards.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Chat cards",
+   "items": [
+    {
+     "id": "ans-thrown",
+     "v": "v0.0.545",
+     "title": "A thrown Dagger lands in the target's space",
+     "do": "Kaela draws her Dagger; target the Goblin Sneak 3 or more squares away and use her Basic Attack with the Dagger thrown.",
+     "expect": "After the roll, a line says \"Kaela's Dagger is thrown and lands in Goblin Sneak's space: Interact picks it up\". On her sheet the Dagger is Dropped, and her hand is free.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Conditions and their Tiers",
+   "items": [
+    {
+     "id": "ans-wounding",
+     "v": "v0.0.545",
+     "title": "Wounding Shot's Lingering is Piercing",
+     "do": "Import Sylwen again (or update her Hunting Bow from the compendium). Without moving, use Wounding Shot on the Orc Warrior until a Tier 2.",
+     "expect": "Its card reads \"Lingering 1 Pi (Bo/In)\" (Tier 3: \"Lingering 2 Pi\"); the orc gets a Piercing Lingering, which its damage at the end of its turn deals as Piercing.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Movement",
    "items": [
     {
@@ -22,6 +61,19 @@
      "title": "An Evade crosses only an ally's space",
      "do": "Make the Orc Warrior Bloodied (damage past half its Vigor). Give Sylwen an Evade (Snap Shot's Setup, or the Evade Action) and drag her through the orc's square; then through Kaela's square. Then put the Goblin Sneak Unconscious and try an Evade through its square.",
      "expect": "The Evade's area (dashed edge) doesn't reach past the Bloodied orc's or the Unconscious goblin's square, and the drag is refused with \"Evade can't pass through Orc Warrior's space: an ally's space is the one Difficult Terrain an Evade can cross\". Through Kaela's square the Evade goes (it costs 1 more). An Advance through the Bloodied orc's square still goes, as Difficult Terrain.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Ending an encounter and resting",
+   "items": [
+    {
+     "id": "ans-sleep",
+     "v": "v0.0.545",
+     "title": "No Breather; a Sleep removes Nonlethal damage",
+     "do": "Give Aveline some Nonlethal damage (her sheet's Health, Nonlethal). Open her Upkeep tab, the HUD's Utility tab and the Recovery window; complete a Sleep.",
+     "expect": "No Breather anywhere (only Sleep and Rest). The Sleep card says \"Now: removes N Nonlethal\" before, and its chat card \"N Nonlethal damage removed. Daily Actions are renewed\"; her Nonlethal damage is 0 after.",
      "rev": 1
     }
    ]

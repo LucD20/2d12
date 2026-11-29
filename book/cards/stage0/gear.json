@@ -34,17 +34,17 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1[W] + [Mod]; [[Lingering]] 1 (Bo/In)."
+     "text": "[V] 1[W] + [Mod]; [[Lingering]] 1 Pi (Bo/In)."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; [[Lingering]] 2 (Bo/In)."
+     "text": "[V] 1[W] + [Mod]; [[Lingering]] 2 Pi (Bo/In)."
     }
    ],
    "foundry": {
     "img": "icons/svg/target.svg",
     "automation": "gold",
-    "automationNote": "its Requirement checked on your turn in a combat (you haven't left your square: your token's moves); the shot, Lingering 1 / Lingering 2 (Bo/In) by Tier."
+    "automationNote": "its Requirement checked on your turn in a combat (you haven't left your square: your token's moves); the shot, Lingering 1 Pi / Lingering 2 Pi (Bo/In) by Tier."
    }
   },
   {

@@ -98,7 +98,7 @@ If you are [[Exhausted]], use your Health Pool as if you weren't: Exhausted does
 
 While **Down** or **Unconscious**, you can't use Steel Yourself. Other Actions can still let you use Rally Points, such as Lay On Hands.
 
-Nonlethal damage is removed like any other damage.
+Nonlethal damage is removed like any other damage, and completing a [[Sleep]] removes all of it.
 
 Only a Rest restores Rally Points. Sleep does not. A new encounter does not.
 
@@ -119,15 +119,11 @@ Some effects give you **Guard**, written with a value: **Guard 6**. When you tak
 
 ## Recovery
 
-There are three ways to recover, from shortest to longest: a Breather, a Sleep and a Rest.
-
-### Take a Breather
-
-**Taking a Breather** is 10 minutes of rest. It removes all of your Nonlethal damage. It is not a Rest (see below).
+There are two ways to recover, from shorter to longer: a Sleep and a Rest.
 
 ### Sleep
 
-**Sleep** is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. You can complete a Sleep at most once every 16 hours. Completing a Sleep lets you use your Daily Actions again.
+**Sleep** is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. You can complete a Sleep at most once every 16 hours. Completing a Sleep **removes all of your Nonlethal damage** and lets you use your Daily Actions again.
 
 If you go 24 hours without completing a Sleep, you are **[[Exhausted]] 1**. The value increases by 1 for every further 24 hours without one.
 

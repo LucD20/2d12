@@ -344,7 +344,7 @@ async function panelRows(actor, cat) {
       ...actor.itemTypes.gear.map(g => ({ button: g.name, hud: "open", data: { item: g.id }, sub: "gear" })), { button: "The sheet's Hands", hud: "sheet", data: { tab: "items" }, cls: "out" }];
   }
   if (cat === "fx") return [...actor.effects].filter(e => !e.disabled).map(e => ({ button: e.name, hud: "effect", data: { effect: e.id } })).concat([{ button: "The Effects tab", hud: "sheet", data: { tab: "effects" }, cls: "out" }]);
-  if (cat === "utility") return [{ button: "Breather", hud: "rest", data: { k: "breather" }, sub: "10 minutes" }, { button: "Sleep", hud: "rest", data: { k: "sleep" }, sub: "8 hours" }, { button: "Rest", hud: "rest", data: { k: "rest" }, sub: "24 h, safe place" }, { button: "Guard, Rally and the rest: the sheet", hud: "sheet", data: { tab: "actions" }, cls: "out" }];
+  if (cat === "utility") return [{ button: "Sleep", hud: "rest", data: { k: "sleep" }, sub: "8 hours" }, { button: "Rest", hud: "rest", data: { k: "rest" }, sub: "24 h, safe place" }, { button: "Guard, Rally and the rest: the sheet", hud: "sheet", data: { tab: "actions" }, cls: "out" }];
   return [];
 }
 const CAT_TITLE = { actions: "Actions", basic: "Basic Actions", react: "Reactions", esc: "Escalation", hands: "Hands and Gear", checks: "Checks and Saves", fx: "Conditions and Effects", utility: "Utility" };
@@ -695,8 +695,7 @@ async function onClick(ev) {
   if (kind === "effect") return actor.effects.get(b.dataset.effect)?.sheet?.render(true);
   if (kind === "sheet") { const sh = actor.sheet; sh._activeTab = b.dataset.tab; return sh.render(true); }
   if (kind === "rest") {
-    const { takeBreather, completeRest } = await import("./rest.mjs"), { completeSleep } = await import("./sleep.mjs");
-    if (b.dataset.k === "breather") return takeBreather(actor, { ask: true });
+    const { completeRest } = await import("./rest.mjs"), { completeSleep } = await import("./sleep.mjs");   // v0.0.545: no Breather
     if (b.dataset.k === "sleep") return completeSleep(actor, { ask: true });
     if (b.dataset.k === "rest") return completeRest(actor);
   }
