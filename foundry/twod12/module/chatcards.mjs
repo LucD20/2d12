@@ -232,10 +232,8 @@ export function breakdownHtml(r, { hide = false, save = false, id = "", open = f
     const words = rollSumCancel(m);
     lines.push(num(sg(m.add), m.add ? "" : "zero") + `<div class="cc-rb-t"><b>Boons and Banes</b>${words ? ` <span class="cc-rb-q cc-rb-g">${words}</span>` : ""}<div class="cc-rb-sub">${rows}</div></div>`);
   }
-  const badge = `${esc(r.dcLabel ?? "DC")}${hide && !save ? "" : ` ${esc(r.dc)}`}`;
-  const why = m.crit ? `Tier 3${m.critWhy ? `, ${m.critWhy}` : ""}:` : m.raised ? `Tier ${m.base}, Doubles:` : "";
-  const tag = m.crit ? `<span class="cc-pill word crit">Critical</span>` : `<span class="cc-pill word t${m.tier}">${save ? "Their " : ""}Tier ${m.tier}${m.forced ? " (forced)" : ""}</span>`;
-  lines.push(`<span class="cc-rb-n cc-rb-tot"><b class="cc-total">${esc(m.total)}</b></span><div class="cc-rb-t cc-rb-tot"><span class="cc-rb-end"><span class="cc-rb-vs">against <span class="cc-badge${vsk(r.dcLabel)}">${badge}</span></span><span class="cc-rb-res">${why ? `<span class="cc-rb-why">${why}</span> ` : ""}${tag}</span></span></div>`);
+  const why = m.crit ? `Critical${m.critWhy ? ` · ${m.critWhy}` : ""}` : m.raised ? `Tier ${m.base} → Tier ${m.tier} · Doubles` : m.forced ? "Forced" : "";
+  lines.push(`<span class="cc-rb-n cc-rb-tot"><b class="cc-total">${esc(m.total)}</b></span><div class="cc-rb-t cc-rb-tot"><span class="cc-rb-end"><span class="cc-rb-vs">Total</span>${why ? `<span class="cc-rb-res"><span class="cc-rb-why">${esc(why)}</span></span>` : ""}</span></div>`);
   // v0.0.347: "Applied": the effects this roll's damage takes something from (Killer's Focus), each a link that opens it (a line of its own under the total)
   const app = (applied ?? []).length ? `<div class="cc-rb-app">Applied: ${applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}" aria-label="Open ${esc(a.name)}"><i class="fa-solid fa-sparkles" aria-hidden="true"></i>${esc(a.name)}</a>` : `<span>${esc(a.name)}</span>`)).join(", ")}</div>` : "";
   return `<div class="cc-break cc-rb${open ? " open" : ""}" data-cc-panel="${esc(id)}">${lead ? `<p class="cc-rb-lead">${esc(lead)}</p>` : ""}<div class="cc-rb-sum">${lines.join("")}</div>${app}</div>`;

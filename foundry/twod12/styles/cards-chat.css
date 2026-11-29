@@ -202,9 +202,11 @@
 }
 
 /* 5. Option B Editorial Result Strip & Full-Width Tier Ladder */
-.twod12-type .twod12.chat.cc .cc-card .cc-body {
+.twod12-type .twod12.chat.cc .cc-card .cc-body,
+.twod12-type .twod12.chat.cc .cc-card.cc-attack.withdmg.notgt .cc-body {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 0;
   padding: 4px 0 0;
   margin: 0;

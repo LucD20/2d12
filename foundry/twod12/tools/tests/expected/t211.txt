@@ -18,13 +18,13 @@ the dialog's DC doesn't override each target's Defense (useAction keeps each dcI
 --- the attack card
 Tier 2: strip Tier 2 11 vs AD 11 | outcome: Vigor 1d8 Sl · Resolve 2d6 + 1d6 Ho | the effect (no label): true | no Critical row on a Tier 2: true
 Tier 1: a pool with 0 is left out: Resolve 1d6 Ho | no effect text, and no "No Effects" line: true
-Doubles raise: strip Tier 3 14 vs AD 11 Doubles ↑ | chip: Tier 2, Doubles: Tier 3 | the Critical row muted:  | a rider: ↳ Pushed 2
-a Critical by total: strip Critical 36 vs AD 13 Critical | the box: Critical the target is Prone. | explosion chain: 11 + 11 + 7 | total row: 36 against AD 13 Tier 3, 20 over: Critical
+Doubles raise: strip Tier 3 14 vs AD 11 Doubles ↑ | chip: Tier 2 → Tier 3 · Doubles | the Critical row muted:  | a rider: ↳ Pushed 2
+a Critical by total: strip Critical 36 vs AD 13 Critical | the box: Critical the target is Prone. | explosion chain: 11 + 11 + 7 | total row: 36 Total Critical · 20 over
 Boon / Bane lines: +1 Flanking | −1 Frightened | −1 Dim light | +2 Boon | the modifiers, a line each: +2 Signature | −1 Situational
 every clickable thing is a button with aria-expanded where it toggles: true | the retarget has a label: true | decorative icons hidden: true
 --- settings: Designer mode, hidden Defenses (players), the GM always sees everything
 Designer mode off: no odds, Ruler or automation anywhere: true | on: Odds: T1 20% · T2 50% · T3 30% Automation: Mithril
-player, Defenses hidden: no AD number: true | no ranges: true | no threshold: true | the badge: AD | the footer: Player view · enemy Defenses hidden by the GM
+player, Defenses hidden: no AD number: true | no ranges: true | no threshold: true | the badge:  | the footer: Player view · enemy Defenses hidden by the GM
 the GM with the same setting sees the Defense: true
 retarget: only for the author and the GM, gone once locked: false true false
 the retarget is refused after damage was applied (actions.mjs): true | the damage message locks its roll card: true
@@ -35,7 +35,7 @@ player view: no WD labels: true
 --- the Save card
 Tier 1 on top (v0.0.335, the Action preview's order; v0.0.431 quiet lines):  | the DC: Appeal Save · DC 13 | no effect on Tier 3: true
 before the roll: the owner rolls: false | the others wait:  | no stamp yet: true
-after (v0.0.431): the stamp:  | the ladder opens the roll: true | its total: 8 | only the rolled Tier: true | Their Tier: Their Tier 1 | Damage at the bottom: true
+after (v0.0.431): the stamp:  | the ladder opens the roll: true | its total: 8 | only the rolled Tier: true | Their Tier:  | Damage at the bottom: true
 v0.0.294 (brief section 12): the Trigger under the Save line, above the Tier rows, then one diamond: false | Trigger: An enemy within 5 squares makes a [Strike] Action against an ally.
 --- Resist / Weak / Immunity: once per subtype per Action, across both pools; Resist capped at what that subtype dealt
 parsed: {"resist":{"Fi":5},"weak":{"Ho":2},"immune":["Co"]}

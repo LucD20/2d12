@@ -340,11 +340,16 @@
 }
 .twod12-type .twod12.rolldlg .rd-quick.tight .rd-pip,
 .twod12-type .twod12.rolldlg .rd-sym {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 9.5px;
   fill: currentColor;
   flex: none;
   transform: none;
+}
+.twod12-type .twod12.rolldlg .rd-psep {
+  color: var(--ui-mute);
+  font-weight: 700;
+  margin: 0 2px;
 }
 .twod12-type .twod12.rolldlg .rd-sym.boon,
 .twod12-type .twod12.rolldlg .rd-sym.fav { color: var(--ui-boon); }
@@ -427,6 +432,10 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+.twod12-type .twod12.rolldlg .rd-chip.emp.on {
+  border-color: var(--ui-rule-gold);
+  background: var(--ui-crit-tint);
 }
 .twod12-type .twod12.rolldlg .rd-chip.buff.on {
   border-color: color-mix(in srgb, var(--ui-boon) 50%, var(--ui-border));
@@ -632,10 +641,10 @@
 .twod12-type .twod12.rolldlg .rd-ladder.one .rd-lpct {
   font-weight: 700;
 }
-.twod12-type .twod12.rolldlg .rd-lseg.t1 { background: var(--ui-t1-tint); color: var(--ui-ink); }
-.twod12-type .twod12.rolldlg .rd-lseg.t2 { background: var(--ui-t2-tint); color: var(--ui-ink); }
-.twod12-type .twod12.rolldlg .rd-lseg.t3 { background: var(--ui-t3-tint); color: var(--ui-ink); }
-.twod12-type .twod12.rolldlg .rd-lseg.crit { background: var(--ui-crit-tint); color: var(--ui-gold); }
+.twod12-type .twod12.rolldlg .rd-lseg.t1 { background: var(--ui-t1-bg); color: var(--ui-t1-ink); }
+.twod12-type .twod12.rolldlg .rd-lseg.t2 { background: var(--ui-t2-bg); color: var(--ui-t2-ink); }
+.twod12-type .twod12.rolldlg .rd-lseg.t3 { background: var(--ui-t3-bg); color: var(--ui-t3-ink); }
+.twod12-type .twod12.rolldlg .rd-lseg.crit { background: var(--ui-crit-bg); color: var(--ui-crit-ink); }
 
 /* Sticky Illuminated Footer Bar (.rd-bar) + Live Formula + Optional +1 AP Spender */
 .twod12-type .twod12.rolldlg .rd-bar {

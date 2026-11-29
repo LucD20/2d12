@@ -56,7 +56,7 @@ export const newState = (inp, old = null) => ({ ap: old?.ap ?? inp.ap ?? inp.ver
 /** A click on a quick button: one more step (Boon ×2, +2, Empowered 2); Favored and Doomed once only. */
 export function addManual(st, scope, kind) {
   const m = (st.manual[scope] ??= {});
-  if (kind === "fav" || kind === "doom") m[kind] = true;
+  if (kind === "fav" || kind === "doom" || kind === "emp") m[kind] = true;
   else m[kind] = (Number(m[kind]) || 0) + 1;
   delete st.toggled[`man:${scope}:${kind}`];   // a manual chip added again is on
   return st;
@@ -65,7 +65,7 @@ export function addManual(st, scope, kind) {
 export function stepManual(st, scope, kind) {
   const m = st.manual[scope];
   if (!m) return st;
-  if (kind === "fav" || kind === "doom" || (Number(m[kind]) || 0) <= 1) delete m[kind];
+  if (kind === "fav" || kind === "doom" || kind === "emp" || (Number(m[kind]) || 0) <= 1) delete m[kind];
   else m[kind] -= 1;
   return st;
 }
@@ -369,7 +369,8 @@ export function chipHtml(c, st, meta = null) {
   const on = chipOn(c, st), na = c.start === "na";
   const capped = on && !!meta?.capped?.has(c.id);
   const cancelled = on && !!meta?.cancelled && (c.kind === "fav" || c.kind === "doom");
-  const cls = `rd-chip ${isBuff(c) ? "buff" : "debuff"}${na ? " na" : on ? " on" : " off"}${capped ? " capped" : ""}${cancelled ? " cancelled" : ""}`;
+  const isEmp = c.kind === "emp" || c.row === "damage";
+  const cls = `rd-chip ${isEmp ? "emp" : isBuff(c) ? "buff" : "debuff"}${na ? " na" : on ? " on" : " off"}${capped ? " capped" : ""}${cancelled ? " cancelled" : ""}`;
   const tip = na ? `Not this time: ${c.why || "it doesn't apply"}` : [c.tip ?? "", c.manual ? "Right-click: one less" : ""].filter(Boolean).join(". ");
   const body = `<button type="button" class="rd-cbody" data-act="chip" data-id="${esc(c.id)}"${na ? ' aria-disabled="true"' : ` aria-pressed="${on}"`}${na ? ` data-tooltip="${esc(tip)}"` : ""}>${pip(c)}<span class="rd-clabel">${esc(c.label)}</span>${c.bb && BB_NAMES[c.bb] ? `<small class="rd-bbn">${esc(BB_NAMES[c.bb])}</small>` : ""}${capped ? '<small class="rd-cap">cap</small>' : ""}</button>`;
   const x = c.manual ? `<button type="button" class="rd-cx" data-act="rm" data-id="${esc(c.id)}" aria-label="Remove ${esc(c.label)}">×</button>` : "";
@@ -499,7 +500,7 @@ const DEF_NAME = { AD: "Armor Defense", WD: "Ward Defense" };
  */
 export function dualHtml(inp, st, v, can = false) {
   const ws = inp.dual?.weapons ?? [], cur = ws.find(w => w.id === inp.dual.current) ?? ws[0];
-  const dmg = (tiers, n) => { const lines = poolLines(tiers?.[n], []); const riders = (tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join(""); const d = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(x => `${esc(x.t)}${x.sub ? ` <b class="rd-sub">${esc(x.sub)}</b>` : ""}`).join(" + ")}</span>`).join(" "); return d || riders ? `${d}${riders}` : "&mdash;"; };
+  const dmg = (tiers, n) => { const lines = poolLines(tiers?.[n], []); const riders = (tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join(""); const d = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(x => `${esc(x.t)}${x.sub ? ` <b class="rd-sub">${esc(x.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> '); return d || riders ? `${d}${riders}` : "&mdash;"; };
   const head = `<div class="rdd-r rdd-h"><b></b>${ws.map(w => `<span><b>${esc(w.name)}</b> <small>${esc(w.hand)}</small></span>`).join("")}</div>`;
   const dist = `<div class="rdd-r"><b>Distance</b>${ws.map(w => `<span>${esc(w.dist || "—")}</span>`).join("")}</div>`;
   const fa = n => (can ? ` data-force="${n}"` : "");
@@ -546,7 +547,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
       const tierText = n => {
         const tags = tierTags(inp, st, n);
         const lines = poolLines(v.tiers?.[n], []);
-        const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(" ");
+        const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
         const bon = tags.map(c => ` <span class="rdc-chg">${esc(c.tag)} ${esc(c.label)}</span>`).join("");
         const riders = (v.tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join("");
         const avg = stats[n]?.avg ? `<span class="rdc-avg">avg ${stats[n].avg}</span>` : "";
@@ -564,7 +565,6 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
     }
     if (tierRows.length) out.push(`<div class="rdc-tiers">${tierRows.join("")}</div>`);
     out.push(...afterOut);
-    if (v && !v.noTiers) { const net = stepNet(inp, st); if (net.line) out.push(`<div class="rd-step">${esc(net.line)}</div>`); }
     if (C.special) out.push(line(esc(C.special.label), C.special.html));
     return `<div class="rd-card">${head}${flavor}${traits}${grid}${out.join("")}</div>`;
   }
@@ -582,7 +582,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
     const tierText = n => {
       const tags = tierTags(inp, st, n);
       const lines = poolLines(v.tiers?.[n], []);
-      const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(" ");
+      const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
       const bon = tags.map(c => ` <span class="rdc-chg">${esc(c.tag)} ${esc(c.label)}</span>`).join("");
       const riders = (v.tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join("");
       const avg = stats[n]?.avg ? `<span class="rdc-avg">avg ${stats[n].avg}</span>` : "";
@@ -593,8 +593,6 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
     if (v.crit) tierRows.push(`<div class="rdc-l rdc-tier crit${Number(st.forceTier) === 4 ? " forced" : ""}${can ? " rd-forcable" : ""}"${fa(4)}><b>${name(4, "Critical")}</b><span>${v.crit}</span></div>`);
     out.push(`<div class="rdc-tiers">${tierRows.join("")}</div>`);
     if (v.effects) out.push(line((v.effectsFrom ?? 1) > 1 ? `Effects <small>(T${v.effectsFrom}+)</small>` : "Effects", v.effects));
-    const net = stepNet(inp, st);
-    if (net.line) out.push(`<div class="rd-step">${esc(net.line)}</div>`);
   } else if (v?.effects) out.push(line("Effects", v.effects));
   return `<div class="rd-card">${head}${flavor}${traits}${grid}${out.join("")}</div>`;
 }
