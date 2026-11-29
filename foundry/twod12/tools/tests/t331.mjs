@@ -53,7 +53,7 @@ console.log("--- a Save: the target rolls; the user's Banes turned into the targ
 const sv = { name: "Goblin Archer", d1: [7], d2: [5], total: 15, dc: 14, dcLabel: "DC", tier: 2, base: 2, boonFaces: [1, 1, 1], baneFaces: [1], mods: [{ v: 1, label: "Instinct" }, { v: 0, label: "Situational" }],
   sources: [{ name: "Caster's Banes", boons: 2 }, { name: "Low cover", boons: 1, bb: "field" }, { name: "Vulnerable 1", banes: 1 }] };
 show("Instinct Save", sv, { save: true });
-console.log("its lines:", txt(CC.breakdownHtml(sv, { save: true, lead: "Goblin Archer rolls" })), "| a Tier 3 with Doubles: no Critical:", txt(CC.breakdownHtml({ ...sv, d1: [9], d2: [9], total: 22, tier: 3, base: 3, doubles: true, crit: true }, { save: true }).match(/<span class="cc-rb-res">[\s\S]*?<\/span><\/span>/)[0]));
+console.log("its lines:", txt(CC.breakdownHtml(sv, { save: true, lead: "Goblin Archer rolls" })), "| a Tier 3 with Doubles: no Critical:", !CC.breakdownHtml({ ...sv, d1: [9], d2: [9], total: 22, tier: 3, base: 3, doubles: true, crit: true }, { save: true }).includes("Critical"));
 show("the caster Doomed: the Save Favored (v0.0.536)", { d1: [7], d2: [9], dropped: [5], state: "favored", total: 17, dc: 14, tier: 2, base: 2, boonFaces: [], baneFaces: [], mods: [{ v: 1, label: "Instinct" }], sources: [{ name: "Caster Doomed", fav: true }] }, { save: true });
 
 console.log("--- the total line: Doubles, a Critical, hidden Defenses, forced, the Applied line");

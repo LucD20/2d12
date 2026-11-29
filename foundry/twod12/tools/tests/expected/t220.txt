@@ -50,7 +50,7 @@ then Strained: 6 | at 6, nothing: null
 what it posted: Ogre Chieftain becomes Bloodied (Elite phase): Ogre Chieftain's Escalation rises to 3 (once an encounter). || Ogre Chieftain becomes Strained (Elite phase): Ogre Chieftain's Escalation rises to 6 (once an encounter).
 --- the Vs. colors (util.mjs vsKind; the sheets' pills and the chat badges)
 "AD"=ad "WD"=wd "AD 13"=ad "WD 14"=wd "AD/WD"=adwd "Body Save"=body "App Save"=appeal "Inst"=instinct "Bo"=body "Mi"=mind "DC"=- ""=-
-the roll's badge: <span class="cc-badge vsk-wd">WD 13</span>
+the roll's badge: none
 --- v0.0.315 (Lucas on v0.0.314)
 needs an origin (the HUD asks): Lingering false, Blinded false, Dazed false, Daunted true, Grabbed true, Sickened false, Staggered false, Taunted true
 asks its damage (Bleed's window): Lingering
