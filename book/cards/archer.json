@@ -437,8 +437,7 @@
    "level": 1,
    "flavor": "You and the quarry, and nothing else in the world.",
    "traits": [
-    "focus",
-    "self"
+    "focus"
    ],
    "frequency": "Daily",
    "versions": [

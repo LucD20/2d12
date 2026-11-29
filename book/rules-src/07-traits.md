@@ -65,10 +65,6 @@ These Actions target creatures from a distance (how a range is written: [[Weapon
 
 A Save Action: its targets roll a Save instead of you rolling against their Defense. See [[Save Actions]].
 
-### Self
-
-An Action with the Self trait always targets you, the origin of the Action. An [Area] Action with Self is centered on you: you are the target of its Emanation.
-
 ### Signature
 
 These Actions roll your **Signature Modifier**: the higher of your Arms Modifier and your Power Modifier, even when they also have the Arms or Power trait. They keep their other traits: a [Signature, Weapon] Action still needs a weapon and gets every effect on [Weapon] Actions (see [[Rolls]]). Signature is used for a class's own Actions, such as the Paladin's Smite.

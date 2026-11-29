@@ -1,5 +1,5 @@
 Hide: turn · 1 AP · [instinct, subtle] · vs instinct · silver
-Sneak: round · 1 AP · [move, self, subtle] · vs - · silver
+Sneak: round · 1 AP · [move, subtle] · vs - · silver
 Seek: atwill · 1 AP / 2 AP · [instinct, mind, subtle] · vs instinct · silver
 Point Out: atwill · 1 AP · [appeal, instinct] · vs instinct · silver
 Lean is Subtle: true | Interact isn't, with its note: true true | Sneak keeps Hide: true

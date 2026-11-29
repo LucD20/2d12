@@ -363,8 +363,7 @@
    "flavor": "You plant your feet, and light rims the shoulders of everyone near you.",
    "traits": [
     "area",
-    "divine",
-    "self"
+    "divine"
    ],
    "frequency": "Encounter",
    "target": "You and allies in the Area",
@@ -670,7 +669,6 @@
     "area",
     "divine",
     "melee",
-    "self",
     "signature",
     "strike",
     "weapon"
@@ -710,8 +708,7 @@
    "flavor": "Dawn breaks where you stand, and it chooses sides.",
    "traits": [
     "area",
-    "divine",
-    "self"
+    "divine"
    ],
    "frequency": "Encounter",
    "escalation": 3,

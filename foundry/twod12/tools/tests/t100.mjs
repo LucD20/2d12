@@ -31,7 +31,7 @@ const user = tok("user", 1, "Kai"), friend = tok("friend", 1, "Nari"), enemy = t
 globalThis.fromUuidSync = u => byUuid[u];
 globalThis.canvas = { tokens: { placeables: Object.values(toks), controlled: [] } };
 const msg = (self, targets) => ({ getFlag: (s, k) => (k === "action" ? { self, targets: targets.map(t => ({ uuid: "Token." + t.id })), actorUuid: "Actor.kai" } : undefined) });
-const who = (label, kind, { self = false, targets = [], selected = [], traits = [], token } = {}) => { canvas.tokens.controlled = selected; const r = M.moverToken({ message: msg(self, targets), actor: user.actor, token }, { kind, traits }); console.log(label.padEnd(66), "->", r?.name ?? r); };
+const who = (label, kind, { self = false, targets = [], selected = [], traits = [], who: w = "", token } = {}) => { canvas.tokens.controlled = selected; const r = M.moverToken({ message: msg(self, targets), actor: user.actor, token }, { kind, traits, who: w }); console.log(label.padEnd(66), "->", r?.name ?? r); };
 who("Evade, the Action targets an enemy (the case that was refused)", "evade", { targets: [enemy] });
 who("Advance, the Action targets an enemy, Kai is selected", "advance", { targets: [enemy], selected: [user] });
 who("Charge, two enemy targets", "charge", { targets: [enemy, enemy2] });
@@ -41,7 +41,7 @@ who("Evade, an ally and an enemy are targets", "evade", { targets: [friend, enem
 who("Evade, two allies, one of them selected", "evade", { targets: [friend, user], selected: [friend] });
 who("Evade, a neutral target", "evade", { targets: [neutral] });
 who("Evade on a Self Action", "evade", { self: true, targets: [enemy] });
-who("Evade with |traits:self and an enemy target", "evade", { targets: [enemy], traits: ["self"] });
+who("Evade with |who:self and an enemy target", "evade", { targets: [enemy], who: "self" });
 who("Evade, no targets, nobody selected", "evade", {});
 who("Evade, no targets, Nari selected", "evade", { selected: [friend] });
 who("Evade, from the Setup (the token is given)", "evade", { token: user, targets: [enemy] });

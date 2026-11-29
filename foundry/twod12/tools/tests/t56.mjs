@@ -4,7 +4,7 @@ globalThis.Combat = class {}; globalThis.CONFIG = {};
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.Hooks = { on() {} }; globalThis.game = { settings: { get: () => true } };
 const cf = await import(ROOTURL + "module/config.mjs");
-const chips = cf.traitChevrons(new Set(["weapon", "strike", "divine", "self", "body"]));
+const chips = cf.traitChevrons(new Set(["weapon", "strike", "divine", "body"]));
 console.log("chips:", (chips.match(/class="tchip[^"]*"/g) || []).length, "| order:", chips.replace(/<[^>]+>/g, " ").trim().split(/\s+/).join(", "), "| rule underline on Strike/Weapon:", (chips.match(/tchip rule/g) || []).length);
 const rl = await import(ROOTURL + "module/roll.mjs");
 const html = rl.checkHtml("Weapon Modifier (Body)", { d1: [8], d2: [8], total: 18, dc: 13, doubles: true, base: 2, tier: 3, crit: false, boonFaces: [], baneFaces: [], sources: [], state: "" });

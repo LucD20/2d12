@@ -673,7 +673,9 @@ export async function useAction(actor, item, opts = {}) {
     if (!st.ok) return;
     setupDone = st.done; stanceRan = st.stance;
   }
-  const isSelf = it.traits.has("self");
+  // v0.0.546 (Lucas, 2026-11-29: the Self trait removed everywhere; book, Chapter 1: "A card with no Target affects only you"): an Action on its user is
+  // one whose Distance field is Self, with no Targets and no Area (the book's cards with no Target and no Area get that Distance: cardgen.mjs distanceKey)
+  const isSelf = String(it.distance ?? "").trim().toLowerCase() === "self" && !String(it.area ?? "").trim() && !String(it.targets ?? "").trim();
   const selfToken = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
   // An Action with an Area and a roll: the area is placed first, so the roll is made once for the creatures in it.
   let areaOutcome = null;
@@ -1454,7 +1456,7 @@ export async function useAction(actor, item, opts = {}) {
   if (mvInner && game.combat?.started && canvas?.ready) {
     const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
     const cfg = parseInline("Move", mvInner);
-    bannerMove = (await handleMove({ ...cfg, traits: [...new Set([...(cfg.traits ?? []), "self"])], banner: item.name, bannerAp: apCost }, { actor, token: selfToken })) === true;
+    bannerMove = (await handleMove({ ...cfg, who: "self", banner: item.name, bannerAp: apCost }, { actor, token: selfToken })) === true;
   }
   // v0.0.292: the roll dialog's roll mode, for this roll only (the chat's own mode stays as it is)
   const rdMode = (() => { const d = {}, m = data.rollMode, CM = ChatMessage.implementation ?? ChatMessage; if (m) try { if (typeof CM.applyRollMode === "function") CM.applyRollMode(d, m); else d.rollMode = m; } catch (e) { console.warn("twod12 | roll mode", e); } return d; })();
@@ -1851,7 +1853,7 @@ export async function useAction(actor, item, opts = {}) {
     try {
       const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs"), cb = (await import("./combat.mjs")).combatantOf(actor);
       if (cb && chain.length > 1) await cb.setFlag("twod12", "thenMove", chain.slice(1));
-      const mcfg = parseInline("Move", chain[0]); mcfg.traits = [...new Set([...(mcfg.traits ?? []), "self"])];
+      const mcfg = parseInline("Move", chain[0]); mcfg.who = "self";   // v0.0.546: the user moves (was the Self trait)
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | Reaction movement", e));
     } catch (e) { console.warn("twod12 | Reaction movement", e); }
   }
@@ -1861,7 +1863,7 @@ export async function useAction(actor, item, opts = {}) {
     try {
       const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
       const mcfg = parseInline("Move", autoEvade);
-      mcfg.traits = [...new Set([...(mcfg.traits ?? []), "self"])];
+      mcfg.who = "self";   // v0.0.546: the user moves (was the Self trait)
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e));
     } catch (e) { console.warn("twod12 | auto-Evade", e); }
   }

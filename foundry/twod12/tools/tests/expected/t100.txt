@@ -17,7 +17,7 @@ Evade, an ally and an enemy are targets                            -> Kai
 Evade, two allies, one of them selected                            -> Kai
 Evade, a neutral target                                            -> Kai
 Evade on a Self Action                                             -> Kai
-Evade with |traits:self and an enemy target                        -> Kai
+Evade with |who:self and an enemy target                           -> Kai
 Evade, no targets, nobody selected                                 -> Kai
 Evade, no targets, Nari selected                                   -> Kai
 Evade, from the Setup (the token is given)                         -> Kai

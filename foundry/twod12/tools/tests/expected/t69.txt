@@ -1,4 +1,4 @@
-Whirlwind: requires: Melee, Weapon | kind: Area, Self, Strike
+Whirlwind: requires: Melee, Weapon | kind: Area, Strike
 Smite:     requires: Weapon | kind: Strike | keywords: Divine
 Trip:      roll: Body, Instinct | requires: Handle | kind: Strike
 Area help: These Actions target every creature in their area that they ... | Area is a trait: Area

@@ -30,7 +30,7 @@ globalThis.fromUuidSync = u => ({ object: { paladin: pal, ally, skel }[u.replace
 const msg = (targets, self) => ({ getFlag: () => ({ targets: targets.map(t => ({ uuid: "T." + t })), actorUuid: "Actor.paladin", self }) });
 const mv = await import(ROOTURL + "module/move.mjs");
 const who = (sel, targets, self, cfg = {}) => { globalThis.canvas.tokens.controlled = sel; return mv.moverToken({ message: msg(targets, self) }, cfg)?.id; };
-console.log("Self Action (Reload), paladin selected:", who([pal], [], true), "| Self + skeleton selected:", who([skel], [], true), "| Lay On Hands on ally, paladin selected:", who([pal], ["ally"], false), "| ally selected:", who([ally], ["ally"], false), "| |traits:self on a non-Self card:", who([pal], ["ally"], false, { traits: ["self"] }));
+console.log("Self Action (Reload), paladin selected:", who([pal], [], true), "| Self + skeleton selected:", who([skel], [], true), "| Lay On Hands on ally, paladin selected:", who([pal], ["ally"], false), "| ally selected:", who([ally], ["ally"], false), "| |who:self on a non-Self card:", who([pal], ["ally"], false, { who: "self" }));
 // basic actions and generator
 const bs = await import(ROOTURL + "module/basic.mjs");
 console.log("Charge:", bs.BASIC_ACTIONS.charge.traits.join(","), "| targets:", JSON.stringify(bs.BASIC_ACTIONS.charge.targets), "|", bs.BASIC_ACTIONS.charge.versions[0].effects.match(/@Move\[[^\]]+\]/)?.[0]);

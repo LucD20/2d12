@@ -8,8 +8,7 @@
   "area": null,
   "target": null,
   "traits": [
-   "move",
-   "self"
+   "move"
   ],
   "cost": "1 AP",
   "body": [
@@ -229,8 +228,7 @@
   "target": "You and allies in the Area",
   "traits": [
    "area",
-   "divine",
-   "self"
+   "divine"
   ],
   "cost": "1 AP",
   "body": [
@@ -896,8 +894,7 @@
   "area": null,
   "target": null,
   "traits": [
-   "move",
-   "self"
+   "move"
   ],
   "cost": "1 or 2 AP",
   "body": [],
@@ -1478,9 +1475,7 @@
   "distance": null,
   "area": null,
   "target": null,
-  "traits": [
-   "self"
-  ],
+  "traits": [],
   "cost": "1 or 2 AP",
   "body": [],
   "blocks": [
@@ -1557,7 +1552,6 @@
    "area",
    "divine",
    "melee",
-   "self",
    "signature",
    "strike",
    "weapon"
@@ -1898,8 +1892,7 @@
   "target": "All creatures in the Area",
   "traits": [
    "area",
-   "divine",
-   "self"
+   "divine"
   ],
   "cost": "3 AP",
   "body": [
@@ -2299,8 +2292,7 @@
   "area": null,
   "target": null,
   "traits": [
-   "focus",
-   "self"
+   "focus"
   ],
   "cost": "1 AP",
   "body": [
@@ -2667,7 +2659,6 @@
   "area": null,
   "target": null,
   "traits": [
-   "self",
    "subtle"
   ],
   "cost": "1 AP",
@@ -3314,7 +3305,6 @@
    "power",
    "save",
    "area",
-   "self",
    "divine"
   ],
   "cost": "0 AP",
@@ -3348,9 +3338,7 @@
   "distance": null,
   "area": null,
   "target": null,
-  "traits": [
-   "self"
-  ],
+  "traits": [],
   "cost": "1 AP",
   "body": [
    {
@@ -3370,9 +3358,7 @@
   "distance": null,
   "area": null,
   "target": null,
-  "traits": [
-   "self"
-  ],
+  "traits": [],
   "cost": "0 AP",
   "body": [
    {
@@ -4266,7 +4252,6 @@
   "target": null,
   "traits": [
    "move",
-   "self",
    "subtle"
   ],
   "cost": "1 AP",
@@ -4383,8 +4368,7 @@
   "area": null,
   "target": null,
   "traits": [
-   "move",
-   "self"
+   "move"
   ],
   "cost": "1 AP",
   "body": [
@@ -4425,9 +4409,7 @@
   "distance": null,
   "area": null,
   "target": null,
-  "traits": [
-   "self"
-  ],
+  "traits": [],
   "cost": "1 or 2 AP",
   "body": [],
   "blocks": [
@@ -4549,9 +4531,7 @@
   "distance": null,
   "area": null,
   "target": null,
-  "traits": [
-   "self"
-  ],
+  "traits": [],
   "cost": "0 AP",
   "body": [
    {
@@ -5022,7 +5002,6 @@
    "power",
    "save",
    "area",
-   "self",
    "divine",
    "paladin"
   ],

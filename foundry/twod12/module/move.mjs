@@ -368,15 +368,15 @@ export function moveDistance(cfg, actor) {
 
 /**
  * Who moves when a free Advance, Evade or Charge button is clicked:
- *  - a Self Action (or a button with |traits:self): the selected token, otherwise the creature that used the Action;
+ *  - an Action on its user (Distance: Self) or a button with |who:self: the selected token, otherwise the creature that used the Action;
  *  - any other Action: the target of the Action (a selected token that is a target comes first), otherwise the selected token.
  */
 export function moverToken(ctx, cfg = {}) {
   const f = ctx?.message?.getFlag("twod12", "action");
   const targets = (f?.targets ?? []).map(t => { try { return fromUuidSync(t.uuid)?.object; } catch (e) { return null; } }).filter(Boolean);
   const selected = canvas.tokens.controlled.filter(t => t.actor?.isOwner);
-  // The button inherits the Self trait of its Action (or has it written: |traits:self).
-  const self = (cfg.traits ?? []).includes("self") || !!f?.self;
+  // v0.0.546 (the Self trait removed): the button of an Action on its user (Distance: Self, the card's flag) moves its user, or one written |who:self
+  const self = cfg.who === "self" || !!f?.self;
   // Self: the creature that used the Action (the selected token). Otherwise: the target of the Action (the ally of a Lay On Hands).
   if (self) return ctx?.token ?? (selected.length === 1 ? selected[0] : tokenOf(contextActor(ctx)));
   // v0.0.226 (Lucas: Rolling Shot's Evade moved the targeted ally): an Evade and a Charge are always made by the creature that used the Action.
@@ -897,7 +897,7 @@ async function runThenMove(c) {
   const token = c.token?.object ?? c.actor?.getActiveTokens?.()[0] ?? null;
   if (!token) return;
   const { parseInline } = await import("./inline.mjs");
-  const cfg = parseInline("Move", rest[0]); cfg.traits = [...new Set([...(cfg.traits ?? []), "self"])];
+  const cfg = parseInline("Move", rest[0]); cfg.who = "self";   // v0.0.546: the user moves (was the Self trait)
   await handleMove(cfg, { actor: c.actor, token });
 }
 /** v0.0.198: the strip's Advance instead (an Evade becomes an Advance; the movement's line says Advanced). */

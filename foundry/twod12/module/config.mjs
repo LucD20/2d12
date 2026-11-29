@@ -23,7 +23,6 @@ const actionTraits = sortObj({
   paladin: "Paladin",   // v0.0.522: the class trait of every Paladin Action
   ranged: "Ranged",
   save: "Save",
-  self: "Self",
   shot: "Projectile",   // v0.0.411 (pack F3; the book, 2026-11-16): the trait is called Projectile (the key stays shot)
   signature: "Signature",
   split: "Split",
@@ -240,7 +239,7 @@ export const TWOD12 = {
   traitGroups: [
     { key: "roll", label: "Roll", traits: ["appeal", "arms", "body", "instinct", "magic", "mind", "save", "signature", "split"] },
     { key: "requires", label: "Requires", traits: ["gun", "handle", "melee", "ranged", "shot", "weapon"] },   // v0.0.541: Weapon only needs a weapon
-    { key: "kind", label: "Kind", traits: ["area", "move", "self", "strike"] },
+    { key: "kind", label: "Kind", traits: ["area", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal"] },
     { key: "keywords", label: "Keywords", traits: ["archer", "divine", "focus", "fear", "magical", "paladin", "subtle", "unfailing"] }   // v0.0.522: archer, paladin (the class traits)
   ],
@@ -338,7 +337,7 @@ export const TWOD12 = {
   // A Stage 1 PC's damage a turn against a Defense (ruler: book/ruler/defense.mjs, mean of the Paladin's and the Archer's turn), for the Builder's check.
   // v0.0.181: checked against the P1 and A1 main turns (book/ruler/report.md: 24.7 / 23.1 / 21.4 at Defense 12 / 13 / 14), within 2%: kept.
   pcDamageVsDefense: { 11: 27.0, 12: 25.2, 13: 23.3, 14: 21.3, 15: 19.2, 16: 17.3 },
-  cardColors: { weapon: "#d6b53f", self: "Always targets you, the origin of the Action. An [Area] Action with Self is centered on you.", default: "#9c9c9c" },
+  cardColors: { weapon: "#d6b53f", default: "#9c9c9c" },
   movementActions: { walk: "Walk", fly: "Fly", swim: "Swim", climb: "Climb", crawl: "Crawl", burrow: "Burrow" },
   vsChoices: { "": "None (DC 13)", action: "The Action DC of what holds you (Break Free)", roll: "The attribute rolled (Body or Instinct...)", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
   // Collision when Pushed: unused squares of the push x damage per square (Body). A wall hurts the pushed creature; a creature hurts both.
@@ -480,12 +479,12 @@ export const categoryText = d => {
   return c ? (l > 0 ? `${c} ${l}` : c) : (l > 0 ? `Level ${l}` : "");
 };
 
-/** The card color of an Action: gold for Weapon actions, blue for Self actions. */
+/** The card color of an Action: gold for Weapon actions. */
 /** The title bar of a card is colored by its Frequency: At-will green, Round blue, Encounter red, no limit grey. */
 export const FREQ_COLORS = { atwill: "#3B6D11", turn: "#0F6E6E", round: "#185FA5", encounter: "#A32D2D", daily: "#5B3FA6", "": "#5F5E5A", none: "#5F5E5A" };
 export const cardColorFor = d => FREQ_COLORS[effectiveFrequency(d ?? {})] ?? FREQ_COLORS[""];
 
-const TRAIT_WORDS = { Strike: "strike", Nonlethal: "nonlethal", Divine: "divine", Focus: "focus", Handle: "handle", Magical: "magical", Subtle: "subtle", Power: "magic", Signature: "signature", Melee: "melee", Ranged: "ranged", Self: "self", Weapon: "weapon", Reload: "reload", "Two-handed": "twohanded" };
+const TRAIT_WORDS = { Strike: "strike", Nonlethal: "nonlethal", Divine: "divine", Focus: "focus", Handle: "handle", Magical: "magical", Subtle: "subtle", Power: "magic", Signature: "signature", Melee: "melee", Ranged: "ranged", Weapon: "weapon", Reload: "reload", "Two-handed": "twohanded" };
 const DAMAGE_WORDS = { Acid: "Ac", Blunt: "Bl", Cold: "Co", Electricity: "El", Fire: "Fi", Force: "Fo", Holy: "Ho", Pierce: "Pi", Psychic: "Ps", Slash: "Sl", Thunder: "Th", Unholy: "Un" };
 const famColor = key => traitColor(key);
 // v0.0.192: every trait name (as the book writes them in brackets) → its key, for "[Ranged, Shot]".
@@ -569,7 +568,7 @@ export function metaRowHtml({ distanceTip = "", frequency = "", targetText = "",
   // v0.0.297 (PACK ACTION-PREVIEW): the sheet card passes its own separator (a gold ✦) and its Area chip (the Place Area button) as areaHtml
   const sep = sepHtml || ' <i class="fa-solid fa-sparkle sep"></i> ';
   // Three lines, always in the same place (v0.0.157): 1 Escalation; 2 Targets ✦ Area; 3 Distance ✦ Vs. (a Save: "Instinct Save").
-  // The Frequency is in the title bar (cardHead). The Self trait already says it targets you, so Self is left out.
+  // The Frequency is in the title bar (cardHead). An Action on its user (Distance: Self) shows no Distance and no Targets.
   // v0.0.176: the Area (line 2, with the Targets) and the Distance (line 3) are separate; an older caller may still pass "Area: ..." as the distance.
   if (!areaLine && /^Area: /.test(distance)) { areaLine = distance.slice(6); distance = ""; }
   // v0.0.249 (Lucas): "Targets:" is labeled, and the meta texts are colored like the rules text (a [Strike] in a Trigger is a trait chip, the Attribute of "Appeal Save" has its color)

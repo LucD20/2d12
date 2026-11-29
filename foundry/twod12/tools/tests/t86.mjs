@@ -47,7 +47,7 @@ kai.itemTypes = { weapon: [sword], talent: [], action: [] };
 kai.system = { ...kai.system, weaponAttribute: "body", weaponMod: 2, magicAttribute: "", magicMod: 0, ap: 5, exhausted: 0, size: 3 };
 const inst = (o = {}) => ({ pool: "B", useW: true, wCount: 1, dice: "", useAt: false, subtype: "", ...o });
 const whirl = { id: "wh", name: "Whirlwind", type: "action", img: "", getFlag() {}, system: {
-  traits: new Set(["area", "melee", "self", "strike", "weapon"]), area: "1 Emanation", areaCfg: { size: 1, shape: "emanation", within: 0, targets: "all", center: false, keep: false, rounds: 0 }, targets: "All creatures in the Area", frequency: "encounter",
+  traits: new Set(["area", "melee", "strike", "weapon"]), area: "1 Emanation", areaCfg: { size: 1, shape: "emanation", within: 0, targets: "all", center: false, keep: false, rounds: 0 }, targets: "All creatures in the Area", frequency: "encounter",
   requirements: "", vs: "", category: "Talent", level: 1, reaction: false, trigger: "", flavor: "", description: "", setup: "", prerequisites: "", modifiers: [],
   versions: [{ ap: 2, noTiers: false, t1: [inst({ useW: false, useAt: true })], t2: [inst({ dice: "", wCount: 1 })], t3: [inst({ dice: "1d6" })], x1: "", x2: "", x3: "", effects: "", critical: "", fx: { all: [], t1: [], t2: [], t3: [] } }] } };
 kai.items = { get: id => ({ wh: whirl, gs: sword })[id], find: f => [whirl, sword].find(f), filter: f => [whirl, sword].filter(f), [Symbol.iterator]: function* () { yield whirl; yield sword; } };

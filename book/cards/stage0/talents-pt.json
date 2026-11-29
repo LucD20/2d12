@@ -9,7 +9,7 @@
    "flavor": "You plant your feet, slow your breath, and let the world narrow to the arrowhead.",
    "frequency": "Round",
    "cost": "0 AP",
-   "traits": ["self"],
+   "traits": [],
    "body": [
     { "label": "Requirement", "text": "You haven't left your square this turn." },
     { "label": "Effect", "text": "Until the end of your turn (EoT), your [Ranged, Strike] Actions gain 1 Boon and take no Bane for the far range (Chapter 15). This ends when you leave your square." }

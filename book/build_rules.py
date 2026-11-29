@@ -22,7 +22,7 @@ RATIO = {1: 0.898, 2: 1.078, 3: 1.203, 4: 1.469, 5: 1.594}
 # Weapon properties (Barehanded, Long, Reload, Two-handed...) are not traits and have no color.
 GROUPS = [("roll", "Roll", ["appeal", "arms", "body", "instinct", "mind", "power", "save", "signature", "split"]),   # 2026-11-28 (Lucas): Arms is the roll; Weapon only needs a weapon
           ("requires", "Requires", ["gun", "handle", "melee", "ranged", "shot", "weapon"]),   # the keys Foundry still has (test t146 compares the two lists); the book prints gun as Firearm and shot as Projectile (cards.py RENAMED) until the Foundry pass renames the keys
-          ("kind", "Kind", ["area", "move", "self", "strike"]),
+          ("kind", "Kind", ["area", "move", "strike"]),
           ("damage", "Damage", ["nonlethal"]),
           ("keywords", "Keywords", ["archer", "divine", "focus", "fear", "magical", "paladin", "subtle", "unfailing"])]   # archer, paladin: the class traits (Lucas, 2026-11-26)
 def group_of(k):
@@ -31,7 +31,7 @@ def group_of(k):
     return next((g for g, _, ks in GROUPS if k in ks), 'keywords')
 RULES = {"strike", "weapon", "arms", "power", "signature", "split"}
 LABEL = {"twohanded": "Two-handed"}
-TRAIT_WORDS = {"Strike": "strike", "Nonlethal": "nonlethal", "Divine": "divine", "Focus": "focus", "Handle": "handle", "Magical": "magical", "Subtle": "subtle", "Power": "power", "Arms": "arms", "Signature": "signature", "Split": "split", "Melee": "melee", "Ranged": "ranged", "Self": "self", "Weapon": "weapon", "Save": "save"}
+TRAIT_WORDS = {"Strike": "strike", "Nonlethal": "nonlethal", "Divine": "divine", "Focus": "focus", "Handle": "handle", "Magical": "magical", "Subtle": "subtle", "Power": "power", "Arms": "arms", "Signature": "signature", "Split": "split", "Melee": "melee", "Ranged": "ranged", "Weapon": "weapon", "Save": "save"}
 
 ASSETS = 'rules-assets'
 ICONS = json.load(open(os.path.join(ASSETS, 'dtype-icons.json')))   # Font Awesome Free (CC BY 4.0), see rules-assets/FONTAWESOME-LICENSE.txt

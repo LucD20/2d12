@@ -4,13 +4,13 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 27.7 | 320 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 27.8 | 320 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 36.3 | 374 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 49.3 | 515 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 12.6 | 221 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 7.2 | 105 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 64 |
-| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 5.8 | 103 |
+| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 5.6 | 99 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 34.9 | 237 |
 | 11-species.md | Species | species |  | 0.9 | 34 |
@@ -211,15 +211,14 @@ Open (to be decided) boxes: 58: "Tend is a playtest version (2026-11-21): it rol
 - 56:   ### Projectile
 - 60:   ### Ranged
 - 64:   ### Save
-- 68:   ### Self
-- 72:   ### Signature
-- 76:   ### Strike
-- 80:   ### Subtle
-- 84:   ### Unfailing
-- 88:   ### Weapon
-- 96:   ### Tags
+- 68:   ### Signature
+- 72:   ### Strike
+- 76:   ### Subtle
+- 80:   ### Unfailing
+- 84:   ### Weapon
+- 92:   ### Tags
 
-Open (to be decided) boxes: 100: "The list of Tags (Profane, Beast, Undead...) and what each one covers "
+Open (to be decided) boxes: 96: "The list of Tags (Profane, Beast, Undead...) and what each one covers "
 
 ## 08-conditions.md: Chapter 8: Conditions
 

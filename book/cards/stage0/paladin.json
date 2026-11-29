@@ -784,7 +784,6 @@
     "power",
     "save",
     "area",
-    "self",
     "divine",
     "paladin"
    ],
@@ -879,7 +878,6 @@
     "power",
     "save",
     "area",
-    "self",
     "divine"
    ],
    "area": "2 Emanation",

@@ -65,7 +65,6 @@
     "arms",
     "area",
     "melee",
-    "self",
     "strike",
     "weapon"
    ],
@@ -107,9 +106,7 @@
    "category": "Combat Talent",
    "level": 1,
    "flavor": "The red haze settles, and you stop caring about pain.",
-   "traits": [
-    "self"
-   ],
+   "traits": [],
    "frequency": "Encounter",
    "versions": [
     {
@@ -462,8 +459,7 @@
    "flavor": "Frost creeps along your weapon, a gift from a winter god.",
    "traits": [
     "divine",
-    "power",
-    "self"
+    "power"
    ],
    "frequency": "Round",
    "versions": [

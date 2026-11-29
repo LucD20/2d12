@@ -308,7 +308,7 @@ Also from the research: a grid with no labels is hard on a first reading (said o
 
 > **Word of Radiance** · Encounter · 2 AP
 > *You speak a single word of your god, and light bursts from you: your foes burn in it and stagger back.*
-> Power · Save · Area · Self · Divine
+> Power · Save · Area · Divine
 > Area: 2 Emanation | Target: All enemies in the Area
 > **Save:** Appeal
 > **Tier 1:** [R] 3d6 Ho; Pushed 3.
@@ -330,7 +330,7 @@ Also from the research: a grid with no labels is hard on a first reading (said o
 
 > **Reckoning** · Escalation 6 · Encounter · 0 AP
 > *You stride among your foes, and your god's light breaks from you and throws them back.*
-> Power · Save · Area · Self · Divine
+> Power · Save · Area · Divine
 > Area: 2 Emanation | Target: All enemies in the Area
 > **Setup:** You Advance.
 > **Effect:** Each target is Pushed 2.

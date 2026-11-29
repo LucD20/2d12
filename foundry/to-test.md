@@ -23,6 +23,10 @@ differ):
 
 ## The HUD
 
+### self-gone · v0.0.546 · No Self trait; Actions on their user still work
+Do: Make a new world (or update Sylwen and Aveline from the compendium). Sylwen: use Take Aim and Evade with a goblin targeted. Aveline: use Word of Radiance with two enemies next to her; Steel Yourself. Open any Action's sheet: set its Distance to "self", clear its Targets, and use it.
+Expect: No card shows a Self trait. Take Aim and Steel Yourself act on their user (no target row; an Effect lands on the user even with a goblin targeted); the Evade moves Sylwen, not the goblin. Word of Radiance's Emanation is around Aveline and hits the enemies in it. The Action you edited acts on its user like Take Aim.
+
 ## Starting a combat
 
 ### bp-regain · v0.0.544 · The last creature of a round regains its AP
