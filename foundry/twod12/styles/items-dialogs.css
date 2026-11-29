@@ -905,6 +905,12 @@
   border-radius: var(--ui-radius-sm) !important;
   box-shadow: none !important;
 }
+.twod12-type .application.twod12-styled .sk .as-tab button.as-fill,
+.twod12-type .application.twod12-styled .sk .as-tab button.as-vtab.add,
+.twod12-type .application.twod12-styled .sk button:not(.tabbtn):not(.on):not(.bb-go):not(.st-use) {
+  color: var(--ui-ink) !important;
+  border-color: var(--ui-border) !important;
+}
 
 /* 5. Utility Windows (Initiative, Encounter Log, Damage Report, World Clock, Cover/Area Height) */
 .twod12-type .twod12.iwin .iw-go,

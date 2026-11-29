@@ -10,7 +10,7 @@ Longsword (main hand) [Two-handed, held in one hand: 3 Banes on its Strikes.]: H
 Dagger (off hand): Swap hands with the Longsword = Regrip free || Change to the Arming Sword = Interact free; Drop the Longsword, then change to the Greatsword = Release, Interact free || Stow = Interact free; Drop = Release free
 Free hand (off hand): Drop the Arming Sword, then draw the Greatsword = Release, Interact 1 AP STRUCK (No AP left)
 a one-handed weapon has no "both hands" row: true
-the HUD opens it above the tile: true | the macro bar's look: true
+the HUD opens it above the tile: true | the macro bar's look: false
 --- the card's weapon requirement
 Darting Blade fits: Dagger | its card sets it: true | the Action sheet edits it: true
 --- the book

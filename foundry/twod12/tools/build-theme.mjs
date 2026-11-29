@@ -321,11 +321,11 @@ const BY_HAND = `
 /* ---- v0.0.418 (Lucas, playtest 5, C11): Bloodied on the dark chat card in the Vigor red (the swap made it almost pink) */
 /* ---- v0.0.418 (Lucas, playtest 5, F1: "the AP pips: empty and full too alike"): a full pip a solid square in the AP gold (center and border the
    same), an empty one the outline only with a dark center; the HUD's and the carousel's */
-.twod12-dark .twod12-hud .hm-ap i:not(.x), .twod12-dark #twod12-carousel .tp-marks .hm-ap i:not(.x) { background: #1f1c18; border-color: #d2a75a; }   /* v0.0.421: a Slowed pip (x) keeps its own look */
+.twod12-dark #twod12-carousel .tp-marks .hm-ap i:not(.x) { background: #1f1c18; border-color: #d2a75a; }   /* v0.0.421: a Slowed pip (x) keeps its own look */
 /* v0.0.440 (the HUD mockup found it: full AP pips drew empty in dark): doubled .twod12-type so it beats the scoped "every pip dark" rule (equal specificity lost on scope proximity) */
-.twod12-type.twod12-type .twod12-hud .hm-ap i.on, .twod12-type.twod12-type #twod12-carousel .tp-marks .hm-ap i.on { background: #d2a75a; border-color: #d2a75a; }
+.twod12-type.twod12-type #twod12-carousel .tp-marks .hm-ap i.on { background: #d2a75a; border-color: #d2a75a; }
 /* v0.0.453 (Lucas, playtest 6: "The reaction pip in the combat strip still has old fill color, like old AP"): the Reaction AP diamond the same */
-.twod12-type.twod12-type .twod12-hud .hm-r i.on, .twod12-type.twod12-type #twod12-carousel .tp-marks .hm-r i.on { background: #d2a75a; border-color: #d2a75a; }
+.twod12-type.twod12-type #twod12-carousel .tp-marks .hm-r i.on { background: #d2a75a; border-color: #d2a75a; }
 /* ---- v0.0.418 (Lucas, playtest 5, B4): a calculated chip's blue (#1a3fb0) has a dark variant: the Boon blue */
 .twod12-dark a.twod12-inline.calc .ti-name, .twod12-dark a.twod12-inline.calc,
 .twod12-dark .application.twod12.twod12-actor .acard a.twod12-inline.calc .ti-name, .twod12-dark .application.twod12.twod12-actor .acard a.twod12-inline.calc,
@@ -593,7 +593,7 @@ export function foundryThemes(css) {
    Step 3: a color only for a meaning. Steps 3 and 6 rounds: palette A for the Tiers, the Basic Actions' strips muted, Use outlined. */
 const STYLE3 = `
 /* ==== STYLE-3: game words in text take the ink (AP, Guard, Boon, Bane, the Attributes, the Modifiers); the frequency a small mark beside its word ==== */
-.twod12-type :is(.twod12, .classwin, .application, .twod12-hud) :is(.kw-ap, .kw-guard, .kw-bane, .kw-boon, .kw-pos, .kw-neg, .kw-rally, .kw-mv, .at-body, .at-mind, .at-instinct, .at-appeal, .mod-weapon, .mod-power, .mod-signature) { color: inherit !important; }
+.twod12-type :is(.twod12, .classwin, .application) :is(.kw-ap, .kw-guard, .kw-bane, .kw-boon, .kw-pos, .kw-neg, .kw-rally, .kw-mv, .at-body, .at-mind, .at-instinct, .at-appeal, .mod-weapon, .mod-power, .mod-signature) { color: inherit !important; }
 .twod12-type .twod12.sheet.pcs .ps-pill:not(.line) { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-hair) !important; }
 .twod12-type .twod12.sheet.pcs .ps-pill:not(.line)::before::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; vertical-align: .05em; background: var(--fqm, #888); }
 .twod12-type .twod12.sheet.pcs .ps-pill { --fqm: var(--fc); }
@@ -622,8 +622,6 @@ const STYLE3 = `
 .twod12-type .twod12.chat .tline.grantrow .cc-gbtn.gl-cancel { flex: 0 0 auto !important; border-color: var(--s-hair) !important; color: var(--s-mute) !important; justify-content: center !important; }
 .twod12-type .twod12.chat .tline.grantrow .gl-used { background: none !important; border: 0 !important; color: var(--s-mute) !important; font-size: .78rem !important; padding: 1px 0 !important; }
 /* ==== v0.0.393: a used Action in the HUD: struck, faded, "used" in the place of its stamps ==== */
-.twod12-hud .hb-ln.used { opacity: .45; } .twod12-hud .hb-ln.used > b { text-decoration: line-through; color: var(--hud-mute); }
-.twod12-hud .hb-pv.used { font-style: italic; }
 /* ==== STYLE-3: a button's text takes the browser's color scheme unless it is set: the damage card's pools line was white on the light card in a dark browser ==== */
 /* ==== v0.0.394 (Lucas, on the mockup foundry/mockups/chat-leftovers.html: "Yes, but add a horizontal line below the header"): the leftovers
    STYLE-3 missed. The chat card's traits as words (a bronze line under them), the trait words in its text in ink, plain dividers; the End of Turn
@@ -655,14 +653,6 @@ const STYLE3 = `
 /* the chat card's meta line: the fact names in the muted ink */
 .twod12-type.twod12-type .twod12.chat .cc-tline.meta .cc-ml { font-weight: 600; color: var(--s-mute); }
 /* the HUD's lines: the whole name; the cost buttons over its right end on hover (or keyboard focus), the name and its roll faded under them */
-.twod12-hud .hb-ln:not(.pass) { grid-template-columns: minmax(0, 1fr); position: relative; }
-.twod12-hud .hb-ln:not(.pass) > b { text-overflow: clip; }
-.twod12-hud .hb-ln:not(.pass) > .hb-sts { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: none; gap: 3px; z-index: 1; }
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .hb-sts { display: inline-flex; }
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > b, .twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .r { opacity: .3; }
-.twod12-hud .hb-ln:not(.pass) > .hb-sts .hb-st { background: var(--hud-bg, #1f1c18); }
-.twod12-hud .hb-ln:not(.pass) > .hb-sts .hb-st:hover { background: var(--s-gold, #d2a75a); }
-.twod12-hud .hb-ln:not(.pass) > .hb-sts .hb-pv.used { background: var(--hud-bg, #1f1c18); padding: 0 4px; }
 /* the marks bigger, to read from across the table (Lucas: "The AP pips are a bit difficult to see from a distance") */
 .twod12-type.twod12-type #twod12-carousel .tp-marks .hm-ap, .twod12-type.twod12-type #twod12-carousel .tp-marks .hm-r, .twod12-type.twod12-type #twod12-carousel .tp-marks .hm-sk { gap: 2px !important; }
 .twod12-type.twod12-type #twod12-carousel .tp-marks .hm-ap i { width: 10px !important; height: 10px !important; }
@@ -672,41 +662,15 @@ const STYLE3 = `
 /* v0.0.539 (Lucas, checklist v0.0.537, ae-start: "the Strike pips on the combat strip [...] it needs to show always"): every plate shows its Strikes
    (a creature can Strike in another's turn); with no Reaction Point's diamond a waiting plate has the room, its slashes a little smaller */
 .twod12-type.twod12-type #twod12-carousel .tp:not(.act) .tp-marks .hm-sk i { width: 3px !important; height: 10px !important; }
-.twod12-hud .hm-ap i { width: 11px; height: 11px; } .twod12-hud .hm-r i { width: 10px; height: 10px; margin: 0 1px; } .twod12-hud .hm-sk i { width: 5px; height: 13px; } .twod12-hud .hm-sep { height: 14px; }
 /* ==== v0.0.396 (Lucas, testing v0.0.395) ==== */
 /* the chat card's grid: Distance and Area at the left, Target at the right */
 /* the HUD: the Regrip and Cancel buttons over their line's right end on hover, as the cost buttons (they spilled out of a narrow side panel) */
-.twod12-hud .hb-sb .line, .twod12-hud .hb-grh { position: relative; }
-.twod12-hud .hb-sb .line > .hb-btn, .twod12-hud .hb-grh > .hb-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; display: none; background: var(--hud-bg, #1f1c18); }
-.twod12-hud .hb-sb .line:is(:hover, :focus-within) > .hb-btn, .twod12-hud .hb-gr:is(:hover, :focus-within) .hb-grh > .hb-btn { display: inline-block; }
-.twod12-hud .hb-sb .line, .twod12-hud .hb-grh { min-width: 0; overflow: hidden; }
-.twod12-hud .hb-side { overflow: hidden; }
 /* a Frequency's second column: its header's rule joins the first's across the gap (one header) */
-.twod12-hud .hb-col > .hb-ch:empty { margin-left: -14px; } .twod12-hud .hb-col > .hb-ch:empty::after { content: "\\00a0"; }
 /* a name too long for its column at the smallest size: two lines */
-.twod12-hud .hb-ln > b.wrap { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.1; }
 /* Legacy v0.0.397 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* ==== v0.0.397 (Lucas: "This should also be in the same area as the granted action"; the Push picker "with token images only, side by side in
    squares, like Draw Steel; hover over shows the name; top the text, middle the squares, bottom Done"): a question in the HUD's side panel ==== */
-.twod12-hud .hb-ask:empty { display: none; }
-.twod12-hud .hb-ask { padding: 5px 9px 6px; border-bottom: 1px solid var(--hud-hair); box-shadow: inset 2px 0 0 var(--s-gold, #d2a75a); background: color-mix(in srgb, var(--s-gold, #d2a75a) 10%, transparent); }
-.twod12-hud .hb-ask .twod12-linebar.in-side { position: static; inset: auto; transform: none; width: 100%; max-width: none; margin: 0; padding: 0; box-shadow: none; border: 0; border-radius: 0; background: transparent; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; align-items: center; font-size: .78rem; }
-.twod12-hud .hb-ask .in-side .lb-ic { display: none; }
-.twod12-hud .hb-ask .in-side .lb-text { grid-column: 1 / -1; white-space: normal; line-height: 1.25; color: var(--hud-ink); }
-.twod12-hud .hb-ask .in-side .lb-opts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
-.twod12-hud .hb-ask .in-side .lb-side button, .twod12-hud .hb-ask .in-side > button { height: 22px; line-height: 20px; padding: 0 8px; margin: 0; font: 600 .75rem "Source Sans 3", sans-serif; background: transparent; color: var(--hud-ink); border: 1px solid var(--s-gold, #d2a75a); border-radius: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.twod12-hud .hb-ask .in-side .lb-side button:hover, .twod12-hud .hb-ask .in-side > button:hover, .twod12-hud .hb-ask .in-side .lb-opt.hover { background: var(--s-gold, #d2a75a); color: var(--hud-bg, #1f1c18); }
-.twod12-hud .hb-ask .in-side > .lb-give { border-color: var(--hud-hair); color: var(--hud-mute); }
-.twod12-hud .hb-ask .in-side:not(:has(.lb-go)) > .lb-give { grid-column: 1 / -1; }
-.twod12-hud .hb-ask .in-side .lb-opts > .lb-opt:not(.sq) { flex: 1 1 calc(50% - 4px); min-width: 0; padding: 0 4px; }
-.twod12-hud.asking-side .hb-side { overflow-y: auto; }
-.twod12-hud .hb-ask .in-side .lb-opt.sq { width: 38px; height: 38px; padding: 0; line-height: 0; border: 1px solid var(--hud-hair); background: var(--hud-bg, #1f1c18); }
-.twod12-hud .hb-ask .in-side .lb-opt.sq img { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
-.twod12-hud .hb-ask .in-side .lb-opt.sq:hover, .twod12-hud .hb-ask .in-side .lb-opt.sq.hover { border-color: var(--s-gold, #d2a75a); box-shadow: 0 0 0 1px var(--s-gold, #d2a75a); background: var(--hud-bg, #1f1c18); }
 /* while it asks: the side panel shows in a narrow window too, the granted uses and the notes step aside, the HUD's edge lit */
-.twod12-hud.asking-side { box-shadow: 0 0 0 1px var(--s-gold, #d2a75a), 0 0 14px rgba(212, 165, 72, .35); }
-.twod12-hud.asking-side .hb-side .hb-gr, .twod12-hud.asking-side .hb-side .hb-info { display: none; }
-@container (max-width: 820px) { .twod12-hud.asking-side .hb-bar-wrap:not(.h3-wrap) { grid-template-columns: 26px 210px minmax(0, 1fr) 190px; } .twod12-hud.asking-side .hb-bar-wrap:not(.h3-wrap) .hb-side { display: grid; } }
 /* the bottom bar's squares too (no HUD on screen) */
 .twod12-linebar .lb-opt.sq { width: 34px; height: 34px; padding: 0; overflow: hidden; } .twod12-linebar .lb-opt.sq img { width: 100%; height: 100%; object-fit: cover; border: 0; }
 /* ==== v0.0.398 (Lucas, on foundry/mockups/multi-damage.html: "Looks good"): a card on several creatures, a group a Tier, each creature once ==== */
@@ -718,33 +682,19 @@ const STYLE3 = `
 .twod12-type .twod12.chat .cc-attack.v398 .cc-applyall { padding-top: 5px; }
 /* ==== v0.0.398 (Lucas: "Macro bar is placed up when no token is selected, should be at bottom and only move up when opening the HUD of a token. And
    it should be transparent just like when the HUD is open"): with the party strip, the hotbar sits at the bottom beside the cards, see-through ==== */
-.twod12-hud.is-strip.with-hot .hud-hot { position: static !important; inset: auto !important; align-self: flex-end !important; margin-left: 6px; padding: 4px 6px !important; background: color-mix(in srgb, var(--hud-bg) 80%, transparent) !important; backdrop-filter: blur(3px); border: 1px solid var(--hud-hair) !important; }
 /* Legacy v0.0.398-400 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* "2× Ogre Chieftain": its creatures, each with its row, in the panel a click opens */
 /* a question in the HUD's middle with the party strip (no HUD surface behind it): the HUD's own surface */
-.twod12-hud.is-strip.asking .hud-ask { background: color-mix(in srgb, var(--hud-bg) 92%, transparent); border: 1px solid var(--s-gold, #d2a75a); padding: 6px 10px; backdrop-filter: blur(3px); }
 /* ==== v0.0.401 (Lucas: "Make that area, where you show Push, linked actions, reactions etc glow like the Reactions tab"): the side panel's
    question, granted uses and waiting Reaction pulse in the accent ==== */
-.twod12-hud .hb-ask:not(:empty), .twod12-hud .hb-gr, .twod12-hud .hb-side .hb-info.alert { animation: twod12-hud-glow 1.2s ease-in-out infinite; }
 @keyframes twod12-hud-glow { 50% { background-color: color-mix(in srgb, var(--s-gold, #d2a75a) 26%, transparent); box-shadow: inset 2px 0 0 var(--s-gold, #d2a75a), inset 0 0 10px color-mix(in srgb, var(--s-gold, #d2a75a) 45%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .twod12-hud .hb-ask:not(:empty), .twod12-hud .hb-gr, .twod12-hud .hb-side .hb-info.alert { animation: none; background-color: color-mix(in srgb, var(--s-gold, #d2a75a) 20%, transparent); } }
 /* ==== v0.0.404 (Lucas, testing v0.0.403) ==== */
 /* the forced movement's bar in the side panel: the text, then Rules and End forced movement side by side; its small rule line hidden (Rules opens it) */
-.twod12-hud .hb-ask .twod12-forcedbar.in-side .lb-text small { display: none; }
-.twod12-hud .hb-ask .twod12-forcedbar.in-side .lb-res { display: block; color: var(--s-gold, #d2a75a); }
-.twod12-hud .hb-ask .twod12-forcedbar.in-side > button { overflow: hidden; text-overflow: ellipsis; }
 /* the HUD in the same place with or without a creature: the party strip keeps the bar's 1 px border, transparent */
-.twod12-hud.is-strip { border: 1px solid transparent !important; }
 /* ==== v0.0.405 (Lucas: "Still slightly off"; measured: the hotbar moved 7 px between the party strip and a creature's bar): no frame of its own over
    the party strip, its right edge where the bar puts it (6 px in, as the bar's slot; flush in a narrow window, where the bar sends it above) ==== */
-.twod12-hud.twod12-hud.is-strip.with-hot .hud-hot { background: transparent !important; border: 0 !important; backdrop-filter: none !important; padding: 0 6px 0 0 !important; margin-left: auto !important; }
-@container (max-width: 1000px) { .twod12-hud.twod12-hud.is-strip.with-hot .hud-hot { padding: 0 !important; } }
 /* ==== v0.0.406 (Lucas: "Still slightly twitching when clicking: the unselected is a bit bigger than the selected HUD"): the party strip as tall as a
    creature's bar (150 px), its cards filling it, tighter, so the players box above never moves ==== */
-.twod12-hud.twod12-hud.is-strip { height: 150px !important; min-height: 150px !important; }
-.twod12-hud.is-strip .hud-main { align-self: stretch; display: flex; align-items: stretch; }
-.twod12-hud.is-strip .hb-strip { align-items: stretch !important; height: 100%; }
-.twod12-hud.twod12-hud .hb-pc { box-sizing: border-box; height: 100%; max-height: 100%; overflow: hidden; gap: 2px !important; padding: 4px 8px 3px !important; justify-content: space-between; }
 /* (v0.0.556: legacy Action Card rules retired -> items-dialogs.css Unified Option A Action Card) */
 
 /* ==== Combat Strip polish, scroll chevrons, badges, squad bracket, and STYLE-3 GM AP+R float bar ==== */
@@ -1068,7 +1018,7 @@ const STYLE3 = `
 .twod12-type .application.pickwin .pw-logbtn:hover { border-color: var(--s-gold); background: color-mix(in srgb, var(--s-gold) 12%, var(--s-pg-2)); }
 
 /* ==== System-wide Foundry V14 button & icon centering audit (v0.0.488) ==== */
-.twod12-type :is(.twod12, .twod12-timebar, .twod12-toolbox, .twod12-hud, #twod12-carousel, #twod12-apfloat, #twod12-lightpop, .twod12-linebar, .twod12-pickbar) button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
+.twod12-type :is(.twod12, .twod12-timebar, .twod12-toolbox, #twod12-carousel, #twod12-apfloat, #twod12-lightpop, .twod12-linebar, .twod12-pickbar) button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
 .twod12-type #twod12-apfloat button,
 .twod12-type #twod12-lightpop button,
 .twod12-type .twod12-linebar .lb-side button,

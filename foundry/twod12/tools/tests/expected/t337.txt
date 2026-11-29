@@ -10,4 +10,4 @@ readAllStyles loads all stylesheets: true
 --- 5. All --ui-* token references in modular CSS are defined in tokens.css
 zero undefined --ui-* token references: true 
 --- 6. CSS hygiene guards (zero !important in actor-sheets.css; retired legacy blocks stay deleted)
-actor-sheets.css !important-free: true | system.css & theme.css free of retired .chat.cc, .rolldlg & .acard.d2 rules: true
+actor-sheets.css !important-free: true | system.css & theme.css free of retired .chat.cc, .rolldlg, .acard.d2 & .twod12-hud rules: true

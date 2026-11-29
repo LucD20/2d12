@@ -21,8 +21,8 @@ module/pickbar.mjs uses it: 1
 the texts start with a capital: true true true true
 true .twod12-linebar:not(.in-side) > .lb-acts { display: flex;
 true .twod12-linebar:not(.in-side) > .lb-acts > .lb-sp { display: block;
-true .twod12-hud .hud-ask > .twod12-linebar.in-hud:not(.in-side) { max-height: 100%;
-true .twod12-hud .hud-ask > .twod12-linebar.twod12-forcedbar.in-hud:not(.in-side) > .lb-text small { display: none; }
+false .twod12-hud .hud-ask > .twod12-linebar.in-hud:not(.in-side) { max-height: 100%;
+false .twod12-hud .hud-ask > .twod12-linebar.twod12-forcedbar.in-hud:not(.in-side) > .lb-text small { display: none; }
 true .twod12-linebar.twod12-chargebar:not(.in-side) { flex-wrap: wrap; }
 --- 5. ox-shakeoff: the Save's result card
 {"lead":"Durgan: Body Save <b>7</b> vs. DC 13: <b>Tier 1</b>","text":"Lingering [V] 1 Ac (Bo/In) goes on (no effect)."}

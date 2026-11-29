@@ -436,7 +436,7 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 @font-face { font-family: "Source Serif 4"; src: url("../fonts/source-serif-4-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
 /* STYLE-3 (2026-11-17, foundry/mockups/style-book.md step 2): the book's faces, Source Sans 3 in the place of Signika and Source Serif 4 in the place
    of Cinzel (shipped in fonts/, the book's files). Foundry's own font variable is the system's inside its surfaces. */
-.twod12, .twod12-hud, .twod12-dock, #twod12-carousel, .application.twod12-styled { --font-primary: "Source Sans 3", "Signika", sans-serif; }
+.twod12, .twod12-dock, #twod12-carousel, .application.twod12-styled { --font-primary: "Source Sans 3", "Signika", sans-serif; }
 .twod12.chat.action, .twod12.chat.dmg { background: #f4ecdc; border: 1px solid #c8b48a; color: #2c2c2a; }
 .twod12.chat.action > .ahead, .twod12.chat.dmg > .ahead { border-bottom: 2px solid #EF9F27; }
 .twod12.chat .ahead > b { font-family: "Source Serif 4", "Palatino Linotype", "Book Antiqua", Georgia, serif; font-weight: 700; letter-spacing: .3px; }
@@ -1619,7 +1619,7 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 #combat .twod12-momentum { margin-left: 4px; } #combat .twod12-momentum.on { color: #c2521f; border-color: #c2521f; }
 /* v0.0.407: the combat strip's Momentum, the GM clicks it (left +1, right -1) */
 #twod12-carousel .tc-mom.gm { cursor: pointer; } #twod12-carousel .tc-mom b { color: inherit; }
-.twod12-hud .hb-mom[data-hud-mom] b { font-weight: 700; }
+
 
 /* v0.0.244 (Lucas): the Reaction AP pip is teal everywhere, in your turn too, with a thin divider before it; the pick windows (Species, Initiative) in the class window's look */
  
@@ -3405,83 +3405,81 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .application.twod12-sbsheet[class*="sb-rk-"] > .window-header { background: color-mix(in srgb, var(--rk) 78%, #000) !important; color: #f8eed8; }
 /* ==== v0.0.376 (PACK STYLE-2): the HUD across the bottom of the screen (module/hud.mjs, hudmodel.mjs; foundry/mockups/npc-hud-hud.html and
    npc-hud-screen.html): the dark table look, 70 px and two lines for every creature, the hotbar at its right end, the pick bar in its middle. ==== */
-.twod12-hud { --hud-bg: var(--s-pg, #1f1c18); --hud-line: var(--s-rule, #7a683f); --hud-hair: var(--s-hair, #4a4132); --hud-ink: var(--s-ink, #ece3cf); --hud-mute: var(--s-mute, #b3a68e);
-  display: flex; align-items: stretch; gap: 0; box-sizing: border-box; height: 70px; width: 100%; margin: 0 0 4px; border: 1px solid var(--hud-line); border-radius: 3px; background: var(--hud-bg); color: var(--hud-ink);
-  font: 400 13px/1.25 "Source Sans 3", sans-serif; pointer-events: auto; position: relative; box-shadow: 0 3px 12px rgba(0, 0, 0, .45); }
-.twod12-hud[hidden] { display: none; }
-.twod12-hud.floating { position: fixed; left: 120px; right: 320px; bottom: 6px; width: auto; z-index: 60; }
-.twod12-hud .hud-main { display: flex; flex: 1; min-width: 0; align-items: stretch; }
-.twod12-hud .hud-id { flex: none; display: flex; align-items: center; gap: 9px; padding: 0 12px 0 10px; border-right: 1px solid var(--hud-hair); max-width: 230px; }
-.twod12-hud .hud-id img { width: 46px; height: 46px; flex: none; border-radius: 50%; object-fit: cover; border: 2px solid #8c7d63; background: rgba(0, 0, 0, .25); }
-.twod12-hud .hud-id.rk-minion img { border-color: #8a929c; } .twod12-hud .hud-id.rk-grunt img { border-color: #8aa04a; } .twod12-hud .hud-id.rk-standard img { border-color: #b8432f; } .twod12-hud .hud-id.rk-elite img { border-color: #9a64c4; }
-.twod12-hud .hud-who { display: flex; flex-direction: column; min-width: 0; } .twod12-hud .hud-who b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .twod12-hud .hud-who small { font-size: 12px; color: var(--hud-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.twod12-hud .hud-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 0 10px; }
-.twod12-hud .hud-l { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; }
-.twod12-hud .hud-g { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.twod12-hud .hud-gl { flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--hud-mute); }
-.twod12-hud .hud-gl .fa-star { color: var(--s-gold, #d4a548); }
-.twod12-hud .ha { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 1px 3px 1px 7px; border: 1px solid var(--hud-hair); border-left: 3px solid var(--fq, #5F5E5A); border-radius: 2px; background: rgba(255, 255, 255, .02); }
-.twod12-hud .ha > b { font-weight: 600; cursor: context-menu; } .twod12-hud .ha.dim > b { opacity: .5; } .twod12-hud .ha[hidden] { display: none; }
-.twod12-hud :is(.hud-main, .hud-pop, .hud-menu) button { width: auto; min-height: 0; margin: 0; line-height: 1.2; box-shadow: none; font-family: "Source Sans 3", sans-serif; }
+
+
+
+
+
+
+   
+  
+
+
+
+
+
+
+  
+
 /* v0.0.450 (Lucas, g2-hotbar: the macro bar's buttons "have no icons"): an icon button (Foundry's fa-* classes) keeps the icon font */
-.twod12-hud :is(.hud-main, .hud-pop, .hud-menu) button[class*="fa-"], .twod12-hud #hotbar [class*="fa-"]::before { font-family: var(--font-awesome, "Font Awesome 6 Pro"), "Font Awesome 6 Pro", "Font Awesome 6 Free" !important; }
-.twod12-hud .hv { height: 20px; padding: 0 6px; border: 0; border-radius: 2px; background: var(--s-stamp, #eadfc8); color: var(--s-stamp-ink, #221d16); font-weight: 700; font-size: 11.5px; cursor: pointer; }
-.twod12-hud .hv:hover { background: var(--s-stamp-hover, #fff8e8); } .twod12-hud .hv.fav { box-shadow: inset 0 -2px 0 var(--s-gold, #d4a548); }
-.twod12-hud .hv.no { background: transparent; border: 1px dashed var(--s-faint, #8a7f6b); color: var(--s-faint, #8a7f6b); cursor: default; } .twod12-hud .hv.used { text-decoration: line-through; }
-.twod12-hud .hsv { height: 22px; padding: 0 7px; border: 1px solid var(--ac, #8c7d63); border-radius: 2px; background: transparent; color: var(--hud-ink); font-weight: 600; font-size: 12px; cursor: pointer; }
-.twod12-hud .hsv.at-body { --ac: #ef8a96; } .twod12-hud .hsv.at-mind { --ac: #8db3ff; } .twod12-hud .hsv.at-appeal { --ac: #e6bd5a; } .twod12-hud .hsv.at-instinct { --ac: #7fd49a; }
-.twod12-hud .hsv.fold { display: none; } .twod12-hud .hud-l.fold-saves .hsv:not(.fold) { display: none; } .twod12-hud .hud-l.fold-saves .hsv.fold { display: inline-block; }
-.twod12-hud .hud-more { flex: none; height: 22px; padding: 0 8px; border: 1px solid #8c7d63; border-radius: 2px; background: transparent; color: var(--hud-ink); font-weight: 600; cursor: pointer; } .twod12-hud .hud-more[hidden] { display: none; }
-.twod12-hud .hud-none { color: var(--hud-mute); font-style: italic; }
-.twod12-hud .cat { height: 24px; padding: 0 10px; border: 1px solid #8c7d63; border-radius: 2px; background: transparent; color: var(--hud-ink); font-weight: 600; font-size: 12.5px; cursor: pointer; flex: none; }
-.twod12-hud .cat.on { background: var(--s-stamp, #eadfc8); border-color: var(--s-stamp, #eadfc8); color: var(--s-stamp-ink, #221d16); }
-.twod12-hud .cat.later { display: inline-flex; align-items: center; height: 24px; border-style: dashed; color: var(--hud-mute); cursor: default; } .twod12-hud .cat.later i { margin-left: 4px; font-size: 11px; }
-.twod12-hud .hud-mid.list { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; overflow: hidden; }
-.twod12-hud .hud-ll { flex: none; font-size: 12px; color: var(--hud-mute); }
-.twod12-hud .tk { display: inline-flex; align-items: center; gap: 7px; flex: none; height: 46px; padding: 0 10px 0 4px; border: 1px solid var(--hud-hair); border-radius: 3px; background: transparent; color: var(--hud-ink); cursor: pointer; text-align: left; }
-.twod12-hud .tk img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #8c7d63; } .twod12-hud .tk.rk-standard img { border-color: #b8432f; } .twod12-hud .tk.rk-elite img { border-color: #9a64c4; } .twod12-hud .tk.rk-minion img { border-color: #8a929c; } .twod12-hud .tk.rk-grunt img { border-color: #8aa04a; }
-.twod12-hud .tk span { display: flex; flex-direction: column; } .twod12-hud .tk small { font-size: 11px; color: var(--hud-mute); }
-.twod12-hud .tk:hover { background: var(--s-stamp, #eadfc8); color: var(--s-stamp-ink, #221d16); } .twod12-hud .tk:hover small { color: inherit; }
-.twod12-hud .hud-mid.empty { align-items: flex-start; }
+
+
+ 
+ 
+
+   
+  
+ 
+
+
+
+ 
+
+
+
+    
+ 
+ 
+
 /* the hotbar at the right end: two rows of five */
-.twod12-hud .hud-hot { flex: none; display: none; align-items: center; padding: 0 6px; border-left: 1px solid var(--hud-hair); }
-.twod12-hud.with-hot .hud-hot { display: flex; }
-.twod12-hud .hud-hot #hotbar { position: static; inset: auto; margin: 0; width: auto; height: auto; transform: none; }
-.twod12-hud .hud-hot #hotbar #action-bar, .twod12-hud .hud-hot #hotbar .action-bar, .twod12-hud .hud-hot #hotbar ol { display: grid; grid-template-columns: repeat(5, 28px); grid-auto-rows: 28px; gap: 2px; margin: 0; padding: 0; width: auto; height: auto; }
-.twod12-hud .hud-hot #hotbar .slot { width: 28px; height: 28px; min-width: 0; flex: none; }
+
+
+
+
+
 /* a choice on the map: the HUD keeps its frame, its middle asks */
-.twod12-hud .hud-ask { display: none; flex: 1; min-width: 0; align-items: center; padding: 0 8px; }
-.twod12-hud.asking .hud-main { display: none; } .twod12-hud.asking .hud-ask { display: flex; } .twod12-hud.asking { box-shadow: 0 0 0 1px var(--s-gold, #d4a548), 0 0 14px rgba(212, 165, 72, .45); }
-.twod12-hud .hud-ask .twod12-linebar.in-hud { position: static; inset: auto; transform: none; width: 100%; max-width: none; margin: 0; box-shadow: none; border: 0; background: transparent; }
+
+  
+
 /* a category's panel, the "+N more" panel and the right-click menu: above the HUD */
-.twod12-hud .hud-pop, .twod12-hud .hud-menu { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 2; min-width: 240px; max-width: 420px; max-height: 50vh; overflow: auto; border: 1px solid var(--hud-line); border-radius: 3px; background: var(--hud-bg); color: var(--hud-ink); box-shadow: 0 4px 16px rgba(0, 0, 0, .55); }
-.twod12-hud .hud-poph { display: flex; align-items: center; padding: 4px 8px; border-bottom: 1px solid var(--hud-line); background: var(--s-band, #332c22); font: 700 14px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; }
-.twod12-hud .hud-poph .x { margin-left: auto; border: 0; background: none; color: var(--hud-mute); font-size: 16px; cursor: pointer; }
-.twod12-hud .hud-popb { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 8px; }
-.twod12-hud .pr { display: flex; align-items: center; gap: 8px; } .twod12-hud .pr small { color: var(--hud-mute); font-size: 11.5px; } .twod12-hud .pr.txt { flex-direction: column; align-items: flex-start; gap: 0; padding: 2px 0; border-bottom: 1px solid var(--hud-hair); }
-.twod12-hud .hp-btn { height: 24px; padding: 0 10px; border: 1px solid #8c7d63; border-radius: 2px; background: transparent; color: var(--hud-ink); font-weight: 600; cursor: pointer; } .twod12-hud .hp-btn:hover { background: var(--s-stamp, #eadfc8); color: var(--s-stamp-ink, #221d16); } .twod12-hud .hp-btn.out { border-style: dashed; }
-.twod12-hud .hud-menu { display: flex; flex-direction: column; min-width: 180px; padding: 4px; } .twod12-hud .hud-menu button { height: 26px; padding: 0 10px; border: 0; background: none; color: var(--hud-ink); text-align: left; cursor: pointer; } .twod12-hud .hud-menu button:hover { background: var(--s-stamp, #eadfc8); color: var(--s-stamp-ink, #221d16); }
+
+
+
+
+  
+  
+  
 .twod12-hudcard { position: fixed; z-index: 100; width: 360px; max-height: 70vh; overflow: auto; box-shadow: 0 6px 20px rgba(0, 0, 0, .6); }
-.theme-light .twod12-hud .hsv.at-body { --ac: #7a1626; } .theme-light .twod12-hud .hsv.at-mind { --ac: #17327a; } .theme-light .twod12-hud .hsv.at-appeal { --ac: #6b4e00; } .theme-light .twod12-hud .hsv.at-instinct { --ac: #14532d; }
+   
 /* ==== v0.0.377 (Lucas on v0.0.376) ==== */
 /* the HUD never sets the width of Foundry's bottom area (a long row made it push over the sidebar on a smaller window, whose buttons then took no clicks):
    it takes the area's full width, its own content is clipped inside it */
 #ui-bottom:has(> #twod12-hud) { width: 100%; min-width: 0; max-width: 100%; }
-.twod12-hud { contain: inline-size; min-width: 0; max-width: 100%; overflow: visible; }
-.twod12-hud .hud-main { overflow: hidden; }
+
+
 /* closer to the mockup: a narrower name block, tighter categories */
-.twod12-hud .hud-id { max-width: 200px; padding: 0 10px 0 8px; } .twod12-hud .hud-who b { font-size: 14.5px; }
-.twod12-hud .hud-mid { gap: 6px; padding: 0 8px; } .twod12-hud .hud-l { gap: 6px; }
-.twod12-hud .cat { height: 23px; padding: 0 8px; font-size: 12px; }
+ 
+ 
+
 /* the hotbar in the HUD: its own icons keep Font Awesome; small square slots */
-.twod12-hud .hud-hot #hotbar { display: flex; align-items: center; gap: 4px; }
-.twod12-hud .hud-hot #hotbar .slot { font-size: 11px; }
+
+
 /* v0.0.418 (Lucas, playtest 5, D8: "the buttons' icons are a little off-center"): every icon button in the HUD (the hotbar's slots and arrows, the fold
    button) centers its icon both ways */
-.twod12-hud .hud-hot #hotbar .slot, .twod12-hud .hud-hot #hotbar button { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
-.twod12-hud .hb-fold { display: inline-flex; align-items: center; justify-content: center; }
-.twod12-hud .hud-hot #hotbar .slot > img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
-.twod12-hud .hud-hot #hotbar button > i, .twod12-hud .hud-hot #hotbar .slot > i { margin: 0; line-height: 1; }
+
+
+
+
 /* the one-page NPC sheet at about 480 px (Lucas): smaller side margins, a hairline between the stats (AD | WD | Speed...) */
 .twod12.sheet.pcs.sbs .ps-tabs { padding: 6px 8px 0; }
 .twod12-sb .sbl { padding: 3px 8px; } .twod12-sb .sb-body { padding: 6px 6px 10px; } .twod12-sb .sb-plate { padding: 6px 8px 5px; }
@@ -3503,80 +3501,73 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .application.classwin .pw-step button { width: 28px; height: 26px; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font-size: 15px; cursor: pointer; }
 .application.classwin .pw-step b { min-width: 30px; text-align: center; font-size: 14px; }
 /* ==== v0.0.378 (Lucas on v0.0.377): the players list above the HUD's left end; the HUD on a narrow window; the stat block's Steady and Size ==== */
-.twod12-hud .hud-players { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 1; pointer-events: auto; }
-.twod12-hud .hud-players #players { position: static; inset: auto; margin: 0; width: auto; max-width: 260px; }
-.twod12-hud { container-type: inline-size; }
-@container (max-width: 1100px) { .twod12-hud .cat { padding: 0 6px; font-size: 11.5px; } .twod12-hud .cat.later { display: none; } .twod12-hud .hud-id { max-width: 170px; } .twod12-hud .hud-gl { letter-spacing: .04em; } }
-@container (max-width: 860px) { .twod12-hud .hud-who small { display: none; } .twod12-hud .hud-id { max-width: 130px; padding: 0 8px 0 6px; } .twod12-hud .hud-id img { width: 38px; height: 38px; } .twod12-hud .hud-quick .hud-none { display: none; } }
-@container (max-width: 700px) { .twod12-hud .hud-who { display: none; } .twod12-hud .hud-hot { padding: 0 3px; } }
+
+
+
+
+
+
 /* v0.0.379: the HUD placed on the screen (hud.mjs placeRoot sets left, right and bottom) */
-.twod12-hud.floating { position: fixed; width: auto; margin: 0; z-index: 60; }
+
 /* v0.0.380 (Lucas: "the player list is still Foundry style"): the players list above the HUD in its look: a flat dark pill, a dot in each player's color */
-.twod12-hud .hud-players #players { min-width: 0; padding: 4px 8px; border: 1px solid var(--hud-line); border-radius: 2px; background: var(--hud-bg); color: var(--hud-ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); font: 400 12px/1.3 "Source Sans 3", sans-serif; opacity: 1; }
-.twod12-hud .hud-players #players .players-list { gap: 2px; margin: 0; padding: 0; }
-.twod12-hud .hud-players #players .player { display: flex; align-items: center; gap: 6px; padding: 1px 0; border: 0; background: none; color: var(--hud-ink); font-weight: 600; }
-.twod12-hud .hud-players #players .player::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--player-color, #888); border: 0; }
-.twod12-hud .hud-players #players .player:not(.active) { color: var(--hud-mute); font-weight: 400; } .twod12-hud .hud-players #players .player:not(.active)::before { opacity: .45; }
-.twod12-hud .hud-players #players #players-inactive { margin-bottom: 3px; padding-bottom: 3px; border-bottom: 1px solid var(--hud-hair); }
-.twod12-hud .hud-players #players #players-inactive:empty { display: none; }
-.twod12-hud .hud-players #players #performance-stats { gap: 8px; align-items: center; margin-top: 2px; font-size: 11px; color: var(--hud-mute); }
-.twod12-hud .hud-players #players #performance-stats label { color: var(--hud-mute); font-size: 11px; }
-.twod12-hud .hud-players #players #players-expand { width: 18px; height: 18px; min-height: 0; margin-left: auto; padding: 0; border: 0; background: none; color: var(--hud-mute); }
+
+
+
+
+ 
+
+
+
+
+
 /* ==== v0.0.381 (Lucas on v0.0.380: "too much mouse travel"; a smaller window should make it taller, not cut buttons) ==== */
-.twod12-hud { height: auto; min-height: 70px; }
-.twod12-hud .hud-main { overflow: visible; }
-.twod12-hud .hud-mid { flex-direction: row; align-items: stretch; gap: 0; padding: 4px 0; }
-.twod12-hud .hud-blk { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; padding: 0 10px; }
-.twod12-hud .hud-blk + .hud-blk { border-left: 1px solid var(--hud-hair); }
-.twod12-hud .hud-l { flex-wrap: wrap; overflow: visible; white-space: normal; row-gap: 4px; min-height: 26px; }
-.twod12-hud .hud-g { flex-wrap: wrap; row-gap: 4px; }
-.twod12-hud .hud-g + .hud-g { padding-left: 8px; border-left: 1px solid var(--hud-hair); }
-.twod12-hud .ha { min-height: 24px; box-sizing: border-box; }
+
+
+
+
+
+
+
+
+
 /* NPC: Escalation over the Checks and Saves beside the name; the attacks and Reactions in the middle */
-.twod12-hud .hud-mid.npc .hud-side { flex: 0 1 auto; } .twod12-hud .hud-mid.npc .hud-center { flex: 1 1 auto; align-items: center; }
-.twod12-hud .hud-mid.npc .hud-center .hud-l { justify-content: center; }
-.twod12-hud .hsv.fold, .twod12-hud .hud-more { display: none !important; }
+ 
+
+
 /* PC: the categories beside the name (they wrap to two lines), the Quick row in the middle */
-.twod12-hud .hud-mid.pc .hud-cats { flex: 0 1 540px; flex-direction: row; flex-wrap: wrap; align-content: center; gap: 4px 5px; }
-.twod12-hud .hud-mid.pc .hud-quick { flex: 1 1 auto; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 6px; min-height: 0; }
+
+
 /* the players pill: Foundry's inner box and monospace font go */
-.twod12-hud .hud-players #players #players-active, .twod12-hud .hud-players #players #performance-stats, .twod12-hud .hud-players #players .players-list { margin: 0; padding: 0; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; }
-.twod12-hud .hud-players #players :is(span, label, li, div) { font-family: "Source Sans 3", sans-serif; }
-.twod12-hud .hud-players #players #performance-stats .average { font-weight: 600; }
-.twod12-hud .hud-blk .hud-g { flex: 0 1 auto; min-width: 0; } .twod12-hud .hud-mid.npc .hud-side { flex: 0 1 auto; max-width: 45%; }
-.twod12-hud .hud-mid.pc .hud-cats { justify-content: flex-start; }
+
+
+
+ 
+
 /* ==== v0.0.382 (Lucas on v0.0.381) ==== */
 /* the Action card opened from the HUD sits over Foundry's interface */
 .twod12-hudcard { z-index: 1000; }
-.twod12-hud .ha > b { cursor: pointer; }
+
 /* a clicked button doesn't stay colored (Foundry's focus look) */
-.twod12-hud .cat:focus:not(.on), .twod12-hud .hp-btn:focus, .twod12-hud .hsv:focus { background: transparent; box-shadow: none; outline: none; }
-.twod12-hud .cat:focus-visible, .twod12-hud .hv:focus-visible { outline: 1px solid var(--s-gold, #d4a548); outline-offset: 1px; }
+
+
 /* the categories as an aligned table of two rows (a column as wide as its widest button), at any width */
-.twod12-hud .hud-mid.pc .hud-cats { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: max-content; gap: 4px 5px; align-content: center; justify-content: start; flex: 0 0 auto; }
-.twod12-hud .hud-mid.pc .hud-cats > .cat { width: 100%; justify-content: center; text-align: center; }
+
+
 /* a short HUD: the hotbar goes up, above the HUD's right end (no frame of its own), and Quick takes the room */
-@container (max-width: 1000px) {
-  .twod12-hud .hud-hot { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; border-left: 0; background: transparent; }
-}
-.twod12-hud .hud-mid.pc .hud-cats > .cat { box-sizing: border-box; justify-content: center; }
+
+
 /* ==== v0.0.383 (Lucas on v0.0.382) ==== */
 /* a PC's pinned Actions: two rows of slots, dashed when empty (the look of "Skills later"), each pinned Action filling one */
-.twod12-hud .hud-mid.pc .hud-quick { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 26px); grid-auto-columns: minmax(118px, max-content); gap: 4px 5px; align-content: center; justify-content: start; }
-.twod12-hud .qslot { box-sizing: border-box; height: 26px; border: 1px dashed var(--hud-hair); border-radius: 2px; }
-.twod12-hud .qslot.full { border: 0; display: flex; align-items: center; } .twod12-hud .qslot.full > .ha { width: 100%; box-sizing: border-box; justify-content: space-between; }
+
+
+ 
 /* an NPC on a smaller screen: the side block keeps its four Saves on one line; tighter type */
-.twod12-hud .hud-mid.npc .hud-side { max-width: none; flex: 0 0 auto; }
-@container (max-width: 1000px) {
-  .twod12-hud .hsv { padding: 0 5px; font-size: 11.5px; } .twod12-hud .hud-gl { font-size: 10px; letter-spacing: .03em; }
-  .twod12-hud .hud-who b { font-size: 13.5px; white-space: normal; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .twod12-hud .hud-blk { padding: 0 8px; }
-  .twod12-hud .hud-mid.pc .hud-quick { grid-auto-columns: minmax(104px, max-content); }
-}
-.twod12-hud .hud-mid.pc .hud-quick { flex: 1 1 0; min-width: 0; overflow: hidden; }
-.twod12-hud .qslot .ha, .twod12-hud .hv, .twod12-hud .ha > b { white-space: nowrap; flex-wrap: nowrap; }
-.twod12-hud .hud-mid.pc .hud-quick { grid-auto-columns: max-content; } .twod12-hud .qslot { min-width: 112px; }
-@container (max-width: 1000px) { .twod12-hud .hud-mid.pc .hud-quick { grid-auto-columns: max-content; } .twod12-hud .qslot { min-width: 96px; } }
+
+
+
+
+ 
+
 
 /* ==== v0.0.388 (pack ONE, Lucas: "C"; foundry/mockups/chatone): one message per Action. The damage written into its attack or Save card:
    "Damage N" and the pools beside the stamp, under the ladder (one target); the target's damage row in the footer, in the Damage button's place;
@@ -3588,110 +3579,110 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 /* ==== v0.0.390 (PACK HUD2; Lucas: "All your picks"; foundry/mockups/hud2/index.html): the HUD remade. The party strip when nothing is selected,
    the bar for a token (the identity column, tabs over columns by Frequency, the side panel), folded to one line; the marks: AP squares, the
    Reaction AP a diamond, Strikes slashes, a hairline between them, the same on every turn. Text in rem (Foundry's font size slider). ==== */
-.twod12-hud.is-strip { background: none; border: 0; box-shadow: none; height: auto; min-height: 0; }
-.twod12-hud.is-bar { height: 150px; min-height: 150px; padding: 0; }
-.twod12-hud.is-bar.is-folded { height: 40px; min-height: 40px; }
-.twod12-hud.is-strip .hud-hot { display: none; }
-.twod12-hud.is-strip.with-hot .hud-hot { display: flex; align-self: flex-end; background: var(--hud-bg); border: 1px solid var(--hud-hair); }
-.twod12-hud .k { color: var(--s-faint, #8a7f6b); font-size: .72rem; margin-right: 3px; }
-.twod12-hud .m { color: var(--hud-mute); }
-.twod12-hud .chg { text-decoration: underline dotted var(--s-bad, #ff9c92); text-underline-offset: 2px; }
+
+
+
+
+
+
+
+
 /* the marks */
-.twod12-hud .hm { display: inline-flex; align-items: center; vertical-align: -1px; }
-.twod12-hud .hm-ap, .twod12-hud .hm-r, .twod12-hud .hm-esc, .twod12-hud .hm-sk { display: inline-flex; gap: 3px; align-items: center; }
-.twod12-hud .hm-ap i { width: 9px; height: 9px; border: 1px solid var(--s-gold, #d2a75a); display: inline-block; }
-.twod12-hud .hm-ap i.on { background: var(--s-gold, #d2a75a); }
-.twod12-hud .hm-ap i.x { border-style: dashed; border-color: var(--hud-mute); background: linear-gradient(135deg, transparent 45%, var(--hud-mute) 45% 55%, transparent 55%); }
-.twod12-hud .hm-r i { width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--s-gold, #d2a75a); display: inline-block; }
-.twod12-hud .hm-r i.on { background: var(--s-gold, #d2a75a); }
-.twod12-hud .hm-sep { display: inline-block; width: 1px; height: 12px; background: var(--hud-line); margin: 0 4px; }
-.twod12-hud .hm-sk i { width: 4px; height: 11px; transform: skewX(-22deg); border: 1px solid #c0675c; display: inline-block; opacity: .45; }
-.twod12-hud .hm-sk i.on { background: #c0675c; opacity: 1; }
-.twod12-hud .hm-esc i { width: 7px; height: 10px; border: 1px solid var(--hud-mute); display: inline-block; }
-.twod12-hud .hm-esc i.on { background: var(--hud-ink); border-color: var(--hud-ink); }
+
+
+
+
+
+
+
+
+
+
+
+
 /* bars and tags */
-.twod12-hud .hb-bars { display: grid; gap: 2px; }
-.twod12-hud .hb-bar { position: relative; height: 12px; background: #14110e; border: 1px solid rgba(125, 104, 68, .75); }
-.twod12-hud .hb-bar i { position: absolute; left: 0; top: 0; bottom: 0; }
-.twod12-hud .hb-bar.v i { background: #c23b32; } .twod12-hud .hb-bar.r i { background: #3f73c9; }
+
+
+
+ 
 /* the Bestiary's rebuild (2026-11-25): a Minion's ticks, one segment each, in the Vigor red (its staying power) */
-.twod12-hud .hb-bar.t i { background: #c23b32; }
-.twod12-hud .hb-bar.t em { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n) - 2px), #14110e calc(100% / var(--n) - 2px) calc(100% / var(--n))); }
-.twod12-hud .hb-bar u { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(-50deg, rgba(255, 255, 255, .55) 0 3px, transparent 3px 6px); }
-.twod12-hud .hb-bar.v u { background: repeating-linear-gradient(-50deg, #e8965d 0 3px, #6e261d 3px 6px); }
-.twod12-hud .hb-bar.r u { background: repeating-linear-gradient(-50deg, #74dbe2 0 3px, #203c66 3px 6px); }
-.twod12-hud .hb-bar.neg { border-color: #df5b50; } .twod12-hud .hb-bar.neg span b { color: #ffada6; }
-.twod12-hud .hb-bar span { position: absolute; left: 4px; right: 4px; top: -2px; display: flex; justify-content: center; font-size: .66rem; font-weight: 700; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
-.twod12-hud .hb-tag { font-size: .69rem; font-weight: 700; padding: 0 4px; border: 1px solid var(--hud-hair); white-space: nowrap; }
-.twod12-hud .hb-tag.hurt { border-color: var(--s-vig, #d0564f); } .twod12-hud .hb-tag.down { border-color: var(--s-vig, #d0564f); background: color-mix(in srgb, var(--s-vig, #d0564f) 30%, transparent); }
-.twod12-hud .hb-btn { font: 600 .75rem/1.5 "Source Sans 3", sans-serif; color: var(--hud-ink); background: none; border: 1px solid var(--s-gold, #d2a75a); padding: 0 8px; cursor: pointer; width: auto; height: auto; }
-.twod12-hud .hb-btn:hover { background: var(--s-gold, #d2a75a); color: var(--hud-bg); }
-.twod12-hud .hb-btn.q { border-color: var(--hud-hair); color: var(--hud-mute); }
+
+
+
+
+
+ 
+
+
+ 
+
+
+
 /* the party strip */
-.twod12-hud .hb-strip { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; }
-.twod12-hud .hb-mom { align-self: stretch; writing-mode: vertical-rl; transform: rotate(180deg); font-size: .72rem; color: var(--hud-mute); background: var(--hud-bg); border: 1px solid var(--hud-hair); padding: 6px 3px; text-align: center; }
-.twod12-hud .hb-pc { width: 214px; background: var(--hud-bg); border: 1px solid var(--hud-hair); padding: 6px 8px 5px; font-size: .78rem; cursor: pointer; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 3px 12px rgba(0, 0, 0, .45); }
-.twod12-hud .hb-pc:hover, .twod12-hud .hb-pc:focus-visible { border-color: var(--s-gold, #d2a75a); outline: 0; }
-.twod12-hud .hb-pc .top { display: flex; gap: 7px; align-items: center; }
-.twod12-hud .hb-pc .av { width: 32px; height: 32px; flex: none; border-radius: 50%; object-fit: cover; border: 2px solid var(--hud-line); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
-.twod12-hud .hb-pc .nm { font-weight: 700; font-size: .88rem; line-height: 1.1; } .twod12-hud .hb-pc .cl { color: var(--hud-mute); font-size: .72rem; }
-.twod12-hud .hb-pc .st { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--hud-hair); border-bottom: 1px solid var(--hud-hair); }
-.twod12-hud .hb-pc .st div { text-align: center; } .twod12-hud .hb-pc .st b { display: block; font-size: .88rem; line-height: 1.15; } .twod12-hud .hb-pc .st small { color: var(--s-faint, #8a7f6b); font-size: .66rem; }
-.twod12-hud .hb-pc .row { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 18px; }
-.twod12-hud .hb-pc .cond { font-size: .72rem; color: var(--hud-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.twod12-hud .hb-none { color: var(--hud-mute); padding: 6px 10px; background: var(--hud-bg); border: 1px solid var(--hud-hair); }
+
+
+
+
+
+
+ 
+
+  
+
+
+
 /* the bar */
-.twod12-hud .hb-bar-wrap { flex: 1; min-width: 0; display: grid; grid-template-columns: 84px 268px minmax(0, 1fr) 296px; height: 100%; }
-.twod12-hud .hb-bar-wrap.folded { grid-template-columns: 84px minmax(0, 1fr) 296px; }
-.twod12-hud .hb-por { position: relative; background: linear-gradient(#4a3e30, #2a241d); border-right: 1px solid var(--hud-hair); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.twod12-hud .hb-por img { width: 100%; height: 100%; object-fit: cover; border: 0; }
-.twod12-hud .hb-fold { position: absolute; top: 3px; left: 3px; width: auto; height: auto; line-height: 14px; font-size: .7rem; padding: 0 4px; color: var(--hud-mute); background: var(--hud-bg); border: 1px solid var(--hud-hair); cursor: pointer; }
-.twod12-hud .hb-id { padding: 5px 9px; border-right: 1px solid var(--hud-hair); display: flex; flex-direction: column; gap: 3px; font-size: .78rem; min-width: 0; }
-.twod12-hud .hb-id .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; } .twod12-hud .hb-id .nm b { font-size: .97rem; } .twod12-hud .hb-id .nm small { color: var(--hud-mute); white-space: nowrap; }
-.twod12-hud .hb-id .line { display: flex; justify-content: space-between; align-items: center; gap: 6px; white-space: nowrap; }
-.twod12-hud .hb-defs { display: grid; grid-template-columns: repeat(5, 1fr) 6px repeat(4, 1fr); border-top: 1px solid var(--hud-hair); margin-top: auto; padding-top: 1px; }
-.twod12-hud .hb-d { all: unset; cursor: default; text-align: center; } .twod12-hud .hb-d[data-hud] { cursor: pointer; } .twod12-hud .hb-d[data-hud]:hover b { color: var(--s-gold, #d2a75a); }
-.twod12-hud .hb-d b { display: block; font-size: .88rem; line-height: 1.1; } .twod12-hud .hb-d small { color: var(--s-faint, #8a7f6b); font-size: .63rem; }
-.twod12-hud .hb-defs .gap { border-left: 1px solid var(--hud-hair); }
-.twod12-hud .hb-mid { display: flex; flex-direction: column; min-width: 0; }
-.twod12-hud .hb-tabs { display: flex; border-bottom: 1px solid var(--hud-hair); }
-.twod12-hud .hb-tab { flex: 1; width: auto; height: auto; font: 600 .81rem "Source Sans 3", sans-serif; color: var(--hud-mute); background: none; border: 0; border-right: 1px solid var(--hud-hair); border-radius: 0; padding: 4px 6px; cursor: pointer; }
-.twod12-hud .hb-tab small { color: var(--s-faint, #8a7f6b); font-weight: 400; }
-.twod12-hud .hb-tab[aria-selected="true"] { color: var(--hud-ink); box-shadow: inset 0 -2px 0 var(--s-gold, #d2a75a); }
-.twod12-hud .hb-tab.alert { color: var(--hud-ink); animation: twod12-hud-pulse 1.2s ease-in-out infinite; }
+
+
+
+
+
+
+  
+
+
+  
+ 
+
+
+
+
+
+
+
 @keyframes twod12-hud-pulse { 50% { background: color-mix(in srgb, var(--s-gold, #d2a75a) 28%, transparent); } }
 /* v0.0.514 (Lucas: the Charge's Basic Attack in Situational "needs to have the blinking as well"): an entry that waits on you pulses as the Reactions tab does */
-.twod12-hud .h3-si.pulse { animation: twod12-hud-pulse 1.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .twod12-hud .h3-si.pulse { animation: none; } }
-.twod12-hud .hb-cols { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 14px; padding: 4px 10px; overflow: hidden; }
-.twod12-hud .hb-col { min-width: 0; }
-.twod12-hud .hb-ch { font-size: .75rem; font-weight: 700; color: var(--hud-mute); border-bottom: 1px solid var(--hud-line); padding-bottom: 1px; margin-bottom: 1px; display: flex; align-items: center; gap: 5px; min-height: 1.2em; }
-.twod12-hud .hb-ch:not(:empty)::before { content: ""; width: .6em; height: .6em; background: color-mix(in srgb, var(--fq) 75%, var(--hud-bg)); flex: none; }
-.twod12-hud .hb-ln { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; border-bottom: 1px solid var(--hud-hair); padding: 2px 2px 2px 0; cursor: pointer; }
-.twod12-hud .hb-ln:hover > b { color: var(--s-gold, #d2a75a); }
-.twod12-hud .hb-ln > b { font-size: .81rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.twod12-hud .hb-ln .r { grid-column: 1 / -1; font-size: .72rem; color: var(--hud-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.twod12-hud .hb-sts { display: inline-flex; gap: 3px; align-self: center; }
-.twod12-hud .hb-st { width: auto; height: auto; border: 1px solid var(--s-gold, #d2a75a); border-radius: 0; background: none; color: var(--hud-ink); padding: 0 4px; font: 600 .69rem/15px "Source Sans 3", sans-serif; cursor: pointer; }
-.twod12-hud .hb-st:hover { background: var(--s-gold, #d2a75a); color: var(--hud-bg); }
-.twod12-hud .hb-st.no { border-style: dashed; border-color: var(--hud-mute); color: var(--hud-mute); cursor: not-allowed; }
-.twod12-hud .hb-ln.used, .twod12-hud .hb-ln.dim { opacity: .5; }
-.twod12-hud .hb-ln.pass { cursor: default; } .twod12-hud .hb-pv { color: var(--hud-mute); font-size: .72rem; }
-.twod12-hud .hb-ln.ready { background: color-mix(in srgb, var(--s-gold, #d2a75a) 14%, transparent); box-shadow: inset 2px 0 0 var(--s-gold, #d2a75a); padding-left: 6px; }
-.twod12-hud .hb-more { width: auto; height: auto; background: none; border: 0; padding: 2px 0; color: var(--hud-mute); font-size: .72rem; text-decoration: underline dotted; cursor: pointer; }
-.twod12-hud .hb-side { border-left: 1px solid var(--hud-hair); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; font-size: .78rem; min-width: 0; }
-.twod12-hud .hb-sb { padding: 4px 9px; border-bottom: 1px solid var(--hud-hair); display: flex; flex-direction: column; gap: 2px; }
-.twod12-hud .hb-sb .line { display: flex; gap: 6px; align-items: baseline; white-space: nowrap; overflow: hidden; }
-.twod12-hud .hb-sb .hb-btn { margin-left: auto; }
-.twod12-hud .hb-sb .cond a { color: var(--hud-ink); text-decoration: none; border-bottom: 1px dotted var(--s-faint, #8a7f6b); margin-right: 7px; cursor: pointer; }
-.twod12-hud .hb-sb .cond a small { color: var(--hud-mute); }
-.twod12-hud .hb-info { padding: 4px 9px; color: var(--hud-mute); overflow: hidden; }
-.twod12-hud .hb-info.alert { background: color-mix(in srgb, var(--s-gold, #d2a75a) 12%, transparent); color: var(--hud-ink); }
-.twod12-hud .hb-rxb { display: flex; gap: 6px; margin-top: 4px; }
-.twod12-hud .hb-hot { border-top: 1px solid var(--hud-hair); padding: 3px 6px; display: flex; align-items: center; min-height: 28px; }
-.twod12-hud .hb-hot #hotbar { position: static; inset: auto; margin: 0; width: auto; height: auto; transform: none; }
-.twod12-hud .hb-fl { display: flex; align-items: center; gap: 14px; padding: 0 10px; white-space: nowrap; overflow: hidden; }
-.twod12-hud .hb-fl .nm { font-size: .88rem; } .twod12-hud .hb-fl .hb-bar { width: 200px; flex: none; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
 /* v0.0.390 (PACK HUD2): the carousel takes the HUD's marks (the same shapes on every turn; frozen: dashed), plain words in its band, a health tag
    under the name, Momentum beside the round */
 #twod12-carousel .tp-marks .hm { display: inline-flex; align-items: center; }
@@ -3709,52 +3700,39 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 #twod12-carousel .tp-tag { margin: 2px auto 0; width: fit-content; font-size: .69rem; font-weight: 700; padding: 0 4px; border: 1px solid #d0564f; color: #ece3cf; }
 #twod12-carousel .tp-tag.down { background: color-mix(in srgb, #d0564f 30%, transparent); }
 #twod12-carousel .tc-mom { color: #b3a68e; font-weight: 400; }
-.twod12-hud .hb-pc .hm-esc { margin: 0 6px; }
+
 /* ==== v0.0.391 (Lucas, testing v0.0.390): the HUD in a small window (by the HUD's own width), the hotbar back at its end, the carousel's marks
    box and its compact rows, the granted uses on the chat card in the outlined look ==== */
-.twod12-hud.is-bar .hud-main { min-width: 0; }
-.twod12-hud .hb-bar-wrap { grid-template-columns: 84px 268px minmax(0, 1fr) 260px; }
-.twod12-hud .hb-side { grid-template-rows: auto minmax(0, 1fr); }
-.twod12-hud .hb-sts { flex-wrap: nowrap; } .twod12-hud .hb-st { white-space: nowrap; }
-.twod12-hud .hb-tab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-@container (max-width: 1250px) {
-  .twod12-hud .hb-bar-wrap { grid-template-columns: 64px 236px minmax(0, 1fr) 210px; }
-  .twod12-hud .hb-bar-wrap.folded { grid-template-columns: 64px minmax(0, 1fr) 0; }
-}
-@container (max-width: 1020px) {
-  .twod12-hud .hb-bar-wrap { grid-template-columns: 26px 220px minmax(0, 1fr) 170px; }
-  .twod12-hud .hb-bar-wrap.folded { grid-template-columns: 26px minmax(0, 1fr) 0; }
-  .twod12-hud .hb-por img, .twod12-hud .hb-por > span { display: none; }
-  .twod12-hud .hb-tab small { display: none; }
-}
-@container (max-width: 820px) {
-  .twod12-hud .hb-bar-wrap { grid-template-columns: 26px 210px minmax(0, 1fr) 0; }
-  .twod12-hud .hb-bar-wrap .hb-side { display: none; }
-  .twod12-hud .hb-bar-wrap.rx { grid-template-columns: 26px 210px minmax(0, 1fr) 170px; }
-  .twod12-hud .hb-bar-wrap.rx .hb-side { display: grid; }
-}
-.twod12-hud .hb-bar-wrap.folded .hb-side { display: none; }
+
+
+
+ 
+
+
+
+
+
 #twod12-carousel .tp-marks { order: 4; display: flex; justify-content: center; margin: 0; padding: 2px 4px 4px; background: rgba(26, 23, 19, .94); }
 /* ==== v0.0.392 (Lucas, testing v0.0.391) ==== */
 /* more room around the hairlines between the marks */
-.twod12-hud .hm-sep { margin: 0 6px; }
+
 #twod12-carousel .tp-marks .hm-sep { margin: 0 4px; }
 #twod12-carousel .tp:not(.act) .tp-marks .hm-ap i { width: 7px; height: 7px; }
 #twod12-carousel .tp:not(.act) .tp-marks { padding-left: 2px; padding-right: 2px; }
 #twod12-carousel .tp.act .tp-swap i { margin-right: 3px; }
 /* the HUD a little see-through, as Foundry's own panels (Lucas's examples): the map shows behind it */
-.twod12-hud.is-bar { background: color-mix(in srgb, var(--hud-bg) 80%, transparent); backdrop-filter: blur(3px); }
-.twod12-hud .hb-pc, .twod12-hud .hb-mom, .twod12-hud .hb-none { background: color-mix(in srgb, var(--hud-bg) 80%, transparent); backdrop-filter: blur(3px); }
-.twod12-hud .hb-por { background: transparent; }
+
+
+
 /* the HUD's Action card: an x in its corner */
 .twod12-hudcard { position: fixed; }
 .twod12-hudcard > .hc-x { position: absolute; top: 2px; right: 2px; z-index: 2; width: 20px; height: 20px; line-height: 16px; padding: 0; font-size: 16px; border: 1px solid var(--s-hair, #4a4132); border-radius: 0; background: var(--s-pg, #1f1c18); color: var(--s-ink, #ece3cf); cursor: pointer; }
 .twod12-hudcard > .hc-x:hover { border-color: var(--s-gold, #d2a75a); }
 /* the granted uses, top right, in the accent */
-.twod12-hud .hb-gr { padding: 4px 9px 5px; border-bottom: 1px solid var(--hud-hair); box-shadow: inset 2px 0 0 var(--s-gold, #d2a75a); background: color-mix(in srgb, var(--s-gold, #d2a75a) 10%, transparent); }
-.twod12-hud .hb-grh { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: .75rem; color: var(--s-gold, #d2a75a); margin-bottom: 1px; }
-.twod12-hud .hb-grh .hb-btn { margin-left: auto; }
-.twod12-hud .hb-gr .hb-ln { border-bottom-color: color-mix(in srgb, var(--s-gold, #d2a75a) 30%, transparent); }
+
+
+
+
 /* the roll dialog's Target button beside the DC of "No target" */
 
 /* v0.0.415 (pack CL): the pick window's fields (pickInput), in the place of the Foundry dialogs' forms */
@@ -3963,63 +3941,63 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 /* ==================================================================== v0.0.441 (pack SHEETS-HUD): THE HUD OF THE APPROVED MOCKUP
    foundry/mockups/hud3 (Lucas, 2026-11-18: "All recommended"): portrait 84 | identity 300 | the tabs | one right column 312 (the Situational section
    over the Hands over the macro bar). The bar keeps its height. Only the HUD's own variables (--hud-*) and the shared --s-* colors. */
-.twod12-hud .hb-bar-wrap.h3-wrap { grid-template-columns: 84px 300px minmax(0, 1fr) 312px; grid-template-rows: minmax(0, 1fr); }
-.twod12-hud .hb-bar-wrap.h3-wrap > * { min-height: 0; overflow: hidden; }
-.twod12-hud.hot-in-bar .hud-hot { display: none; }
+
+
+
 /* D2: the identity column, every label readable (600, the muted ink), every number bold */
-.twod12-hud .h3-id { box-sizing: border-box; padding: 3px 10px 2px; border-right: 1px solid var(--hud-hair); display: flex; flex-direction: column; gap: 1px; font-size: .81rem; min-width: 0; }
-.twod12-hud .h3-id .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; line-height: 1.15; } .twod12-hud .h3-id .nm b { font-size: .97rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .twod12-hud .h3-id .nm small { color: var(--hud-mute); font-size: .78rem; white-space: nowrap; }
-.twod12-hud .h3-l { display: flex; justify-content: space-between; align-items: center; gap: 8px; white-space: nowrap; height: 18.5px; flex: none; }
-.twod12-hud .h3-id .hb-bars { flex: none; gap: 1px; }
-.twod12-hud .h3-l.rule { border-top: 1px solid var(--hud-hair); padding-top: 1px; }
-.twod12-hud .h3-p { all: unset; display: inline-flex; align-items: center; gap: 4px; } .twod12-hud .h3-p b { font-weight: 700; font-size: .88rem; }
-.twod12-hud .h3-id .k { color: var(--hud-mute); font-size: .78rem; font-weight: 600; margin: 0; }
-.twod12-hud .h3-p.at { cursor: pointer; } .twod12-hud .h3-p.at:hover b { color: var(--s-gold); }
-.twod12-hud .h3-p.chg b { text-decoration: underline dotted var(--s-bad); text-underline-offset: 2px; }
-.twod12-hud .h3-l .sep { width: 1px; height: 13px; background: var(--hud-line); }
-.twod12-hud .h3-id .hb-btn { font-size: .78rem; line-height: 1.3; }
+
+  
+
+
+
+ 
+
+ 
+
+
+
 /* D4: the conditions, a row always there (19 px) */
-.twod12-hud .h3-conds { display: flex; gap: 10px; align-items: center; height: 19px; flex: none; overflow: hidden; }
-.twod12-hud .h3-c { all: unset; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; font-size: .78rem; font-weight: 600; color: var(--hud-ink); }
-.twod12-hud .h3-c i { box-sizing: border-box; width: 18px; height: 18px; border: 1px solid var(--hud-line); display: inline-flex; align-items: center; justify-content: center; flex: none; font-style: normal; font-size: .7rem; }
-.twod12-hud .h3-c i img { width: 14px; height: 14px; border: 0; object-fit: contain; }
-.twod12-hud .h3-c small { color: var(--hud-mute); font-weight: 400; font-size: .72rem; } .twod12-hud .h3-c:hover i { border-color: var(--s-gold); }
-.twod12-hud .h3-conds.ic { gap: 5px; } .twod12-hud .h3-conds.ic .h3-c { gap: 2px; }
+
+
+
+
+ 
+ 
 /* D1: the Basic tab, the four groups */
-.twod12-hud .h3-wrap .hb-mid { position: relative; }
-.twod12-hud .h3-basic { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 12px;   /* v0.0.514: five columns (config.mjs hudBasicGroups) */ padding: 3px 10px 0; overflow: hidden; align-content: start; }
-.twod12-hud .h3-bh { font-size: .75rem; font-weight: 700; color: var(--hud-mute); border-bottom: 1px solid var(--hud-line); line-height: 1.25; margin-bottom: 1px; }
-.twod12-hud .h3-bl { display: flex; justify-content: space-between; align-items: center; gap: 6px; height: 15.5px; padding-left: 6px; border-left: 3px solid color-mix(in srgb, var(--fq) 60%, var(--hud-bg)); border-bottom: 1px solid var(--hud-hair); cursor: pointer; }
-.twod12-hud .h3-bl.strike { box-shadow: inset 2px 0 0 color-mix(in srgb, var(--s-bad) 70%, var(--hud-bg)); }
-.twod12-hud .h3-bl > b { font-size: .78rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .twod12-hud .h3-bl:hover > b { color: var(--s-gold); }
-.twod12-hud .h3-bl .hb-st { line-height: 11.5px; font-size: .66rem; } .twod12-hud .h3-bl.off > b { color: var(--s-faint); font-weight: 400; } .twod12-hud .h3-bl.off { cursor: pointer; border-left-style: dotted; } .twod12-hud .h3-bl.off:hover > b { color: var(--hud-ink); }
+
+
+
+
+
+ 
+   
 /* D3 / D7: the right column */
-.twod12-hud .h3-side { border-left: 1px solid var(--hud-hair); display: grid; grid-template-rows: minmax(0, 1fr) auto auto; min-width: 0; font-size: .81rem; }
-.twod12-hud .h3-sit { padding: 4px 9px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
-.twod12-hud .h3-sit.on, .twod12-hud .h3-sit:has(.hb-ask > *) { box-shadow: inset 0 2px 0 var(--s-gold); background: color-mix(in srgb, var(--s-gold) 9%, transparent); }
-.twod12-hud .h3-none { color: var(--s-faint); font-size: .78rem; } .twod12-hud .h3-sit.on .h3-none, .twod12-hud .h3-sit:has(.hb-ask > *) .h3-none { display: none; }
-.twod12-hud .h3-sit .hb-ask:empty { display: none; }
-.twod12-hud .h3-si .h { display: flex; align-items: baseline; gap: 7px; } .twod12-hud .h3-si .h b { font-size: .88rem; } .twod12-hud .h3-si .tg { color: var(--hud-mute); font-size: .75rem; }
-.twod12-hud .h3-si .t { line-height: 1.25; margin: 1px 0 4px; color: var(--hud-ink); } .twod12-hud .h3-si .bs { display: flex; gap: 6px; flex-wrap: wrap; }
-.twod12-hud .h3-si .hb-btn { font-size: .78rem; line-height: 1.55; padding: 0 9px; } .twod12-hud .h3-si .hb-btn.q { color: var(--hud-mute); }
-.twod12-hud .h3-sit .hb-gr { margin: 0; border: 0; background: none; box-shadow: none; padding: 0; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud { position: static; transform: none; margin: 0; width: auto; max-width: none; flex-wrap: wrap; gap: 4px 6px; padding: 0; border: 0; background: none; box-shadow: none; font-size: .8rem; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-ic { display: none; } .twod12-hud .h3-sit .twod12-linebar.in-hud .lb-text { flex: 1 1 100%; white-space: normal; line-height: 1.25; }
-.twod12-hud .h3-hands { display: flex; gap: 5px; padding: 4px 9px; border-top: 1px solid var(--hud-hair); }
-.twod12-hud .h3-hand { all: unset; box-sizing: border-box; flex: 1 1 0; min-width: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 1px 7px; border: 1px solid var(--hud-line); font: 600 .78rem/1.4 "Source Sans 3", sans-serif; color: var(--hud-ink); cursor: pointer; }
-.twod12-hud .h3-hand span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .twod12-hud .h3-hand b { color: var(--hud-mute); font-weight: 400; font-size: .72rem; }
-.twod12-hud .h3-hand.free { border-style: dashed; border-color: var(--hud-hair); color: var(--hud-mute); font-weight: 400; } .twod12-hud .h3-hand.warn { border-color: var(--s-bad); } .twod12-hud .h3-hand:hover { border-color: var(--s-gold); }
-.twod12-hud .h3-hot { padding: 3px 9px 4px; border-top: 1px solid var(--hud-hair); }
-.twod12-hud .h3-hot:empty { display: none; }
-.twod12-hud .h3-hot #hotbar { position: static; inset: auto; margin: 0; width: auto; height: auto; transform: none; display: flex; align-items: center; gap: 3px; }
-.twod12-hud .h3-hot #hotbar #action-bar, .twod12-hud .h3-hot #hotbar .action-bar, .twod12-hud .h3-hot #hotbar ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-auto-rows: 24px; gap: 2px; flex: 1; margin: 0; padding: 0; width: auto; height: auto; list-style: none; }
-.twod12-hud .h3-hot #hotbar .slot { width: auto; height: 24px; min-width: 0; flex: none; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
-.twod12-hud .h3-hot #hotbar .slot > img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
-.twod12-hud .h3-hot #hotbar button { width: 18px; min-width: 0; height: 24px; padding: 0; font-size: 10px; }
+
+
+
+ 
+
+  
+ 
+ 
+
+
+ 
+
+
+ 
+  
+
+
+
+
+
+
+
 /* a smaller screen: the identity and the right column narrow (container queries on the HUD's width, as v0.0.391) */
-@container (max-width: 1250px) { .twod12-hud .hb-bar-wrap.h3-wrap { grid-template-columns: 64px 280px minmax(0, 1fr) 260px; } }
-@container (max-width: 1020px) { .twod12-hud .hb-bar-wrap.h3-wrap { grid-template-columns: 26px 270px minmax(0, 1fr) 220px; } .twod12-hud .h3-basic { gap: 0 8px; } }
-@container (max-width: 820px) { .twod12-hud .hb-bar-wrap.h3-wrap { grid-template-columns: 26px 260px minmax(0, 1fr) 200px; } }
+
+
+
 
 /* ==================================================================== v0.0.442 (Lucas on v0.0.441; the fixes mockup, foundry/mockups/sheets/fixes.html) */
 /* 1. a bar's Frequency only where its heading doesn't say it (Reactions, Granted, Escalation, Favorites): a muted word, no square */
@@ -4108,79 +4086,79 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 /* ==================================================================== v0.0.444 (group 2; Lucas, 2026-11-19: foundry/mockups/group2, "Proposed") */
 /* the roll dialog with two weapons: a column each, every line on one line ("make sure to make all fill a single line") */
 /* the HUD's hand menu: the HUD's flat surface and thin line, opening upward from the tile (hud.mjs handMenu) */
-.twod12-hud .hud-hmenu { position: absolute; z-index: 30; box-sizing: border-box; width: max-content; min-width: 220px; max-width: 340px; border: 1px solid var(--hud-line); background: var(--hud-bg); color: var(--hud-ink); box-shadow: 0 4px 16px rgba(0, 0, 0, .55); font: 400 13px/1.3 "Source Sans 3", sans-serif; }
-.twod12-hud .hud-hmenu .hm-h { padding: 5px 9px 4px; color: var(--hud-mute); } .twod12-hud .hud-hmenu .hm-h b { color: var(--hud-ink); font-weight: 700; font-size: 14px; }
-.twod12-hud .hud-hmenu .hm-w { display: block; padding-top: 2px; font-size: 12.5px; color: var(--s-bad); }
-.twod12-hud .hud-hmenu .hm-g { display: flex; flex-direction: column; padding: 3px 0; border-top: 1px solid var(--hud-hair); }
-.twod12-hud .hud-hmenu .hm-row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: baseline; padding: 3px 9px; font: 600 13px/1.3 "Source Sans 3", sans-serif; color: var(--hud-ink); cursor: pointer; }
-.twod12-hud .hud-hmenu .hm-row:hover, .twod12-hud .hud-hmenu .hm-row:focus-visible { background: color-mix(in srgb, var(--hud-ink) 9%, transparent); }
-.twod12-hud .hud-hmenu .hm-c { white-space: nowrap; font-weight: 400; color: var(--hud-mute); } .twod12-hud .hud-hmenu .hm-c b { color: var(--hud-ink); font-weight: 700; }
-.twod12-hud .hud-hmenu .hm-row.off { cursor: default; } .twod12-hud .hud-hmenu .hm-row.off:hover { background: none; }
-.twod12-hud .hud-hmenu .hm-row.off .hm-l, .twod12-hud .hud-hmenu .hm-row.off .hm-c { text-decoration: line-through; color: var(--hud-mute); font-weight: 400; }
-.twod12-hud .hud-hmenu .hm-l small { display: block; text-decoration: none; font-weight: 400; font-size: 12.5px; color: var(--hud-ink); }
-.twod12-hud .hud-hmenu .hm-row.off .hm-l small { text-decoration: none; display: block; }
-.twod12-hud .h3-hand.on { background: color-mix(in srgb, var(--hud-ink) 14%, transparent); border-color: var(--s-gold); }
+
+ 
+
+
+
+
+ 
+ 
+
+
+
+
 /* the macro bar (Lucas: "I like the macrobar of that mockup"): flat square slots with a thin line, the number small at the top right, the icon muted */
-.twod12-hud .h3-hot #hotbar .slot, .twod12-hud .hud-hot #hotbar .slot { position: relative; box-sizing: border-box; border: 1px solid var(--s-hair) !important; border-radius: 0 !important; background: rgba(0, 0, 0, .28) !important; box-shadow: none !important; color: var(--s-mute); outline: none; }
-.theme-light .twod12-hud .h3-hot #hotbar .slot, .theme-light .twod12-hud .hud-hot #hotbar .slot { background: rgba(0, 0, 0, .06) !important; }
-.twod12-hud .h3-hot #hotbar .slot:hover, .twod12-hud .hud-hot #hotbar .slot:hover { border-color: var(--s-gold) !important; }
-.twod12-hud #hotbar .slot .key, .twod12-hud #hotbar .slot .slot-key, .twod12-hud #hotbar .slot [class*="key"] { position: absolute; right: 2px; top: 0; font-size: 8.5px; line-height: 10px; color: var(--s-faint); background: none; text-shadow: none; }
-.twod12-hud #hotbar .slot img, .twod12-hud #hotbar .slot .slot-icon { opacity: .85; border: 0; }
+
+
+
+
+
 /* v0.0.445 (Lucas on v0.0.444: "The hotbar and buttons can fit better"): in the HUD's right column the macro bar's own controls (Foundry's lock and
    clear at its left, the page arrows and number at its right) are small and flat, two stacked in a slot's height; the ten slots take the rest */
-.twod12-hud .h3-hot #hotbar { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 4px; width: 100% !important; height: auto !important; }
-.twod12-hud .h3-hot #hotbar > #action-bar, .twod12-hud .h3-hot #hotbar > ol { flex: 1 1 auto !important; min-width: 0; width: auto !important; grid-auto-rows: 26px; gap: 3px; }
-.twod12-hud .h3-hot #hotbar .slot { height: 26px !important; width: auto !important; min-width: 0 !important; }
-.twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) { flex: none !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 14px !important; min-width: 0 !important; height: auto !important; max-height: 30px; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
-.twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) button, .twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) a { flex: none !important; display: inline-flex !important; align-items: center; justify-content: center; width: 14px !important; min-width: 0 !important; height: 10px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 1px solid var(--s-hair) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--s-mute) !important; font-size: 8px !important; line-height: 1 !important; }
-.twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) button:hover, .twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) a:hover { color: var(--s-ink) !important; border-color: var(--s-gold) !important; }
-.twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) i { font-size: 8px !important; margin: 0 !important; }
-.twod12-hud .h3-hot #hotbar .page-number, .twod12-hud .h3-hot #hotbar [class*="page-number"] { font-size: 9px !important; line-height: 1 !important; color: var(--s-faint) !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
+
+
+
+
+
+
+
+
 
 /* ==================================================================== v0.0.446 (Lucas: "Make each a tab, but only show the 'Situational' tab when there
    is something happening. When it happens, change tabs to the situational automatically"): the HUD's right column as three tabs */
-.twod12-hud .h3-side { grid-template-rows: auto minmax(0, 1fr); }
-.twod12-hud .h3-rtabs { display: flex; border-bottom: 1px solid var(--hud-hair); }
-.twod12-hud .h3-rt { all: unset; box-sizing: border-box; flex: 1 1 0; text-align: center; padding: 3px 6px 4px; font: 600 .78rem/1.3 "Source Sans 3", sans-serif; color: var(--hud-mute); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
-.twod12-hud .h3-rt:hover { color: var(--hud-ink); } .twod12-hud .h3-rt[aria-selected="true"] { color: var(--hud-ink); border-bottom-color: var(--s-gold); }
-.twod12-hud .h3-side:not(.has-sit) .h3-rt-sit { display: none; }
-.twod12-hud .h3-side.has-sit .h3-rt-sit { color: var(--s-gold); }
-.twod12-hud .h3-pane { display: none; min-height: 0; overflow: hidden; }
-.twod12-hud .h3-side[data-rtab="sit"] .h3-p-sit { display: flex; flex-direction: column; }
-.twod12-hud .h3-p-sit .h3-sit { flex: 1; min-height: 0; overflow-y: auto; }
+
+
+
+ 
+
+
+
+
+
 /* v0.0.447: a hook or a rung opens what it does (no underline: Lucas); the hand menu's text centered in its rows (Lucas's checklist, g2-handmenu) */
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hks b[data-action], .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ld > span[data-action] { cursor: pointer; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-hks b[data-action]:focus-visible, .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ld > span[data-action]:focus-visible { outline: 1px solid var(--s-gold); outline-offset: 1px; }
-.twod12-hud .hud-hmenu .hm-row { align-items: center; } .twod12-hud .hud-hmenu .hm-c { text-align: right; }
+ 
 .application.pickwin .pw-info h4.pw-ih { margin: 8px 0 2px; font: 700 14px "Source Sans 3", sans-serif; }
 /* v0.0.449 (Lucas: "I mean in the roll dialog"): a weapon column's hand Bane is a button: off, it is struck and muted */
 /* v0.0.449 (Lucas, g2-hotbar): the Hands over the macro bar in one pane; the tabs only while something waits; Foundry's macro bar buttons
    (mute, menu, lock, clear, page arrows) visible: their icon in ink, a slight fill */
-.twod12-hud .h3-side:not(.has-sit) .h3-rtabs { display: none; }
-.twod12-hud .h3-side[data-rtab="main"] .h3-p-main { display: flex; flex-direction: column; justify-content: flex-end; }
-.twod12-hud .h3-p-main .h3-hands { border-top: 0; padding: 4px 9px; }
-.twod12-hud .h3-p-main .h3-hot { border-top: 1px solid var(--hud-hair); padding: 4px 9px 5px; }
-.twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) { display: grid !important; grid-template-rows: repeat(2, 12px); grid-auto-flow: column; grid-auto-columns: 16px; gap: 2px; width: auto !important; height: 26px !important; max-height: none; }
-.twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) button, .twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) a { width: 16px !important; height: 12px !important; background: color-mix(in srgb, var(--hud-ink) 10%, transparent) !important; color: var(--hud-ink) !important; border-color: var(--hud-line) !important; font-size: 9px !important; }
-.twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) button::before, .twod12-hud .h3-hot #hotbar > :not(#action-bar):not(ol) a::before { font-size: 8px !important; line-height: 1 !important; color: var(--hud-ink) !important; margin: 0 !important; }
-.twod12-hud .h3-hot #hotbar .page-number, .twod12-hud .h3-hot #hotbar [class*="page-number"] { display: flex !important; align-items: center; justify-content: center; font-size: 9px !important; color: var(--hud-ink) !important; }
+
+
+
+
+
+
+
+
 /* v0.0.451 (Lucas, g2-hotbar: "The three on the right still are cluttered together and weird"): built on Foundry V14's own markup
    (templates/ui/hotbar.hbs: left mute and menu; right a page column ▲ number ▼ and a column of lock and clear). Each group a column of its own:
    the left and the lock/clear columns two flat boxed buttons; the page column bare arrows around the number. */
-.twod12-hud .h3-hot #hotbar > div#hotbar-controls-left, .twod12-hud .h3-hot #hotbar > div#hotbar-controls-right > div.flexcol { display: flex !important; flex-direction: column; justify-content: space-between; gap: 2px; width: 16px !important; height: 26px !important; max-height: none; flex: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
-.twod12-hud .h3-hot #hotbar > div#hotbar-controls-right { display: flex !important; flex-direction: row; align-items: stretch; gap: 3px; width: auto !important; height: 26px !important; max-height: none; flex: none !important; }
-.twod12-hud .h3-hot #hotbar #hotbar-controls-left > button, .twod12-hud .h3-hot #hotbar #hotbar-controls-right > div.flexcol > button { width: 16px !important; height: 12px !important; flex: none !important; }
-.twod12-hud .h3-hot #hotbar > div#hotbar-controls-right > nav#hotbar-page-controls { display: flex !important; flex-direction: column; align-items: center; justify-content: space-between; width: 12px !important; height: 26px !important; margin: 0 !important; padding: 0 !important; gap: 0; background: none !important; border: 0 !important; }
-.twod12-hud .h3-hot #hotbar #hotbar-controls-right #hotbar-page-controls > button { width: 12px !important; height: 8px !important; border: 0 !important; background: none !important; color: var(--hud-mute) !important; }
-.twod12-hud .h3-hot #hotbar #hotbar-controls-right #hotbar-page-controls > button:hover { color: var(--s-gold) !important; }
-.twod12-hud .h3-hot #hotbar #hotbar-controls-right #hotbar-page-controls > button::before { font-size: 8px !important; color: inherit !important; }
-.twod12-hud .h3-hot #hotbar #hotbar-controls-right #hotbar-page-controls > button.page-prev::before { display: inline-block; transform: scaleX(.75) scaleY(-1); }
-.twod12-hud .h3-hot #hotbar #hotbar-page-controls > .hotbar-page-number { display: block !important; position: static !important; text-align: center; width: auto !important; height: 10px !important; margin: 0 !important; padding: 0 !important; font-size: 10px !important; line-height: 10px !important; font-weight: 600; color: var(--hud-ink) !important; background: none !important; border: 0 !important; }
+
+
+
+
+
+
+
+
+
 /* v0.0.453 (Lucas, playtest 6: "Token hud shouldnt prevent clicking on used actions. Just give a warning"): a struck stamp that isn't locked can
    be clicked (the roll dialog warns); a used line keeps its word and its struck stamps */
-.twod12-hud .hb-st.no:not(:disabled) { cursor: pointer; }
-.twod12-hud .hb-st.no:not(:disabled):hover { border-color: var(--s-gold, #d2a75a); color: var(--hud-ink); }
-.twod12-hud .hb-pv.used + .hb-st { margin-left: 4px; }
+
+
+
 /* v0.0.454 (Lucas, playtest 6, D5 "Proposed A"): a picture option of the pick bar is a 40 px square with its token's picture, its number in a corner;
    the Minions' question in the Situational section's format (the lead, a quiet tag, the question on its line, the squares) */
 .twod12-pickbar .lb-opt.sq { all: unset; position: relative; box-sizing: border-box; width: 40px; height: 40px; flex: none; border: 1px solid var(--s-gold, #d2a75a); background: rgba(0, 0, 0, .25); cursor: pointer; }
@@ -4358,26 +4336,25 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
    asks in the Situational section (the pick bar, a Forced Movement, a Setup's or a Charge's movement, End movement) takes the section's item look:
    its words in the item's text (the bold lead a little larger), its buttons the HUD's outlined ones (the first filled on hover, Cancel quiet),
    no icons in them, a thin line above it */
-.twod12-hud .h3-sit .twod12-linebar.in-hud { padding-top: 3px; font-size: .81rem; color: var(--hud-ink); }
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-text { color: var(--hud-ink); margin: 0 0 3px; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-text > b:first-child { font-size: .88rem; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud :is(.lb-go, .lb-give, .lb-opt:not(.sq), .lb-side button, .lb-adv) { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; height: auto; margin: 0; padding: 0 9px; border: 1px solid var(--s-gold, #d2a75a); border-radius: 0; background: none; box-shadow: none; font: 600 .78rem/1.55 "Source Sans 3", sans-serif; color: var(--hud-ink); cursor: pointer; white-space: nowrap; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud :is(.lb-go, .lb-give, .lb-opt:not(.sq), .lb-side button, .lb-adv):hover,
-.twod12-hud .h3-sit .twod12-linebar.in-hud :is(.lb-opt.hover:not(.sq), .lb-side button.on) { background: var(--s-gold, #d2a75a); color: var(--hud-bg); }
-.twod12-hud .h3-sit .twod12-linebar.in-hud :is(.lb-give, [data-id="__cancel"]) { color: var(--hud-mute); border-color: var(--hud-line); }
-.twod12-hud .h3-sit .twod12-linebar.in-hud :is(.lb-go, .lb-give, .lb-opt:not(.sq), .lb-adv) i { display: none; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-side { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-lbl { color: var(--hud-mute); font-size: .75rem; align-self: center; }
+
+
+
+
+
+
+
+
+
 /* v0.0.456: the theme's scoped linebar rules (a frame, a shadow, filled buttons) beat these on proximity: the in-HUD look is decisive here */
-.twod12-hud .h3-sit .twod12-linebar.in-hud { border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud :is(.lb-go, .lb-give, .lb-opt:not(.sq), .lb-side button, .lb-adv) { flex: none !important; width: auto !important; background: none !important; border: 1px solid var(--s-gold, #d2a75a) !important; border-radius: 0 !important; color: var(--hud-ink) !important; box-shadow: none !important; height: auto !important; line-height: 1.55 !important; font-size: .78rem !important; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud :is(.lb-go, .lb-give, .lb-opt:not(.sq), .lb-side button, .lb-adv):hover, .twod12-hud .h3-sit .twod12-linebar.in-hud :is(.lb-opt.hover:not(.sq), .lb-side button.on) { background: var(--s-gold, #d2a75a) !important; color: var(--hud-bg) !important; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud :is(.lb-give, [data-id="__cancel"]) { color: var(--hud-mute) !important; border-color: var(--hud-line) !important; }
-.twod12-hud .h3-sit .hb-ask { padding: 0; border-bottom: 0; box-shadow: none; background: none; animation: none; }   /* v0.0.456: the section's own highlight is enough */
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-give.lb-give, .twod12-hud .h3-sit .twod12-linebar.in-hud [data-id="__cancel"][data-id="__cancel"] { color: var(--hud-mute) !important; border-color: var(--hud-line) !important; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud :is(.lb-go, .lb-give, .lb-opt:not(.sq), .lb-side button, .lb-adv) { min-width: 0 !important; max-width: none !important; padding: 0 9px !important; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud { display: flex !important; flex-wrap: wrap !important; align-items: center; gap: 4px 6px !important; padding: 3px 0 0 !important; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-text { flex: 1 1 100% !important; }
+
+
+
+
+   /* v0.0.456: the section's own highlight is enough */
+
+
+
+
 
 /* ==== v0.0.457 (B3/E6, Lucas 2026-11-19: "each damage type one color everywhere"): one hue a type (config.mjs subtypeInk on a light surface,
    subtypeColors on a dark one, the --sc-d each colored span carries). The roll dialog's own types, the chat card's codes and words, the
@@ -4398,9 +4375,9 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 @keyframes twod12-placepulse { 0%, 100% { border-color: var(--tw-accent, #b08a4a); box-shadow: inset 0 0 0 0 transparent; } 50% { border-color: color-mix(in srgb, var(--tw-accent, #b08a4a) 35%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tw-accent, #b08a4a) 45%, transparent); } }
 /* v0.0.460 (Lucas, checklist v0.0.459: "Tokens cover all the Situational area, covering all of it, having to scroll"): a pick of pictures (the
    Minions' squad) inside the Situational section: small squares in a wrapping row, never the section's width each */
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-opts { display: flex !important; flex-wrap: wrap !important; gap: 4px !important; grid-template-columns: none !important; flex: 1 1 100% !important; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-opt.sq { width: 34px !important; height: 34px !important; min-width: 0 !important; max-width: 34px !important; flex: none !important; padding: 0 !important; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-opt.sq img { width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; }
+
+
+
 /* ==== v0.0.461 (the map notes' redesign, foundry/mockups/mapnotes; Lucas's answers 2026-11-20): every Situational ask ends the same way: the
    main button filled, the way out quiet and last, one line naming the keys; the count of squares big; a warning in the Bane's ink ==== */
 .twod12-linebar .lb-keys { flex: 1 1 100%; display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.4; color: var(--hud-mute, #b3a68e); white-space: normal; }
@@ -4414,12 +4391,12 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-linebar .lb-cands .lb-opt.sq { all: unset; position: relative; box-sizing: border-box; width: 34px; height: 34px; flex: none; border: 1px solid var(--s-gold, #d2a75a); cursor: pointer; }
 .twod12-linebar .lb-cands .lb-opt.sq img { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; }
 .twod12-linebar .lb-cands .lb-opt.sq .lb-num { position: absolute; right: -1px; bottom: -1px; min-width: 13px; height: 13px; padding: 0 2px; box-sizing: border-box; background: var(--s-gold, #d2a75a); color: #1f1c18; font: 700 10px/13px "Source Sans 3", sans-serif; text-align: center; }
-.twod12-linebar.twod12-linebar button.fill, .twod12-hud .h3-sit .twod12-linebar.in-hud button.fill { background: var(--s-gold, #d2a75a) !important; border-color: var(--s-gold, #d2a75a) !important; color: var(--hud-bg, #1f1c18) !important; }
+.twod12-linebar.twod12-linebar button.fill{ background: var(--s-gold, #d2a75a) !important; border-color: var(--s-gold, #d2a75a) !important; color: var(--hud-bg, #1f1c18) !important; }
 .twod12-linebar .lb-give.fill { opacity: 1 !important; }
-.twod12-hud.twod12-hud .h3-sit .twod12-linebar.twod12-linebar.in-hud button.fill { background: var(--s-gold, #d2a75a) !important; border-color: var(--s-gold, #d2a75a) !important; color: var(--hud-bg, #1f1c18) !important; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-left { display: block; margin-top: 2px; }
-.twod12-hud .h3-sit .twod12-linebar.in-hud .lb-left b { font-size: 17px; }
-.twod12-hud.twod12-hud .h3-sit .twod12-linebar.twod12-linebar.in-hud button.fill, .twod12-linebar.twod12-linebar.twod12-linebar button.fill { color: var(--hud-bg, #1f1c18) !important; }
+
+
+
+ .twod12-linebar.twod12-linebar.twod12-linebar button.fill { color: var(--hud-bg, #1f1c18) !important; }
 /* v0.0.463 (Lucas, checklist v0.0.462, armor-faith-source: "The linked actions are too big in the chat card"): a name linked in a short chat line
    (Armor of Faith, for using Shield of Faith) reads as text: bold, a dotted underline, no box */
 .twod12.chat.sysline a.content-link, .twod12.chat.sysline.sysline a.content-link { display: inline; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 700; color: inherit; text-decoration: underline dotted; text-underline-offset: 2px; line-height: inherit; white-space: normal; }
@@ -4438,55 +4415,55 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .enclog .el-dmg td.c { text-align: center; }
 
 /* ==== ui-chat-hud-polish: tabular numerals, damage card clarity, Save caret, HUD conditions & Situational hierarchy ==== */
-.twod12, .twod12-hud { font-variant-numeric: lining-nums tabular-nums; }
+.twod12{ font-variant-numeric: lining-nums tabular-nums; }
 /* exploding damage die: inverted Palette A gold badge matching .cc-die.boom */
 /* clickable damage pools caret + conditional modifier summary bar */
 /* post-Apply defense tags (Resist / Weak / Immune) */
 /* Save card multi-target expand caret */
 /* HUD Identity marks: prevent clipping at 260-270px with AP + Slowed + R + Strikes + 6 Escalation ticks */
-.twod12-hud .hm-esc { gap: 2px; }
-.twod12-hud .hm-esc i { width: 5px; height: 10px; }
-.twod12-hud .hm-sep { margin: 0 2px; }
-@container (max-width: 1020px) { .twod12-hud .hm-esc i { width: 4px; } .twod12-hud .hm-ap, .twod12-hud .hm-r, .twod12-hud .hm-sk { gap: 2px; } }
+
+
+
+
 /* HUD Buff / Debuff conditions + overflow popover */
-.twod12-hud .h3-conds { gap: 4px; height: 20px; }
-.twod12-hud .h3-c { box-sizing: border-box; padding: 0 5px 0 2px; height: 18px; border: 1px solid var(--hud-line); background: color-mix(in srgb, var(--hud-ink) 5%, transparent); min-width: 0; max-width: 132px; overflow: hidden; }
-.twod12-hud .h3-c > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.twod12-hud .h3-c i { width: 14px; height: 14px; border: 0; }
-.twod12-hud .h3-c i img { width: 13px; height: 13px; }
-.twod12-hud .h3-c .h3-cmk { font-size: 8px; line-height: 1; flex: none; }
-.twod12-hud .h3-c.buff { border-color: color-mix(in srgb, var(--s-good) 55%, var(--hud-line)); background: color-mix(in srgb, var(--s-good) 14%, transparent); }
-.twod12-hud .h3-c.buff .h3-cmk { color: var(--s-good); }
-.twod12-hud .h3-c.debuff { border-color: color-mix(in srgb, var(--s-bad) 55%, var(--hud-line)); background: color-mix(in srgb, var(--s-bad) 14%, transparent); }
-.twod12-hud .h3-c.debuff .h3-cmk { color: var(--s-bad); }
-.twod12-hud .h3-c:hover { border-color: var(--s-gold); }
-.twod12-hud .h3-cmore { all: unset; box-sizing: border-box; flex: none; height: 18px; padding: 0 5px; border: 1px solid var(--hud-line); background: color-mix(in srgb, var(--s-gold) 12%, transparent); color: var(--s-gold); font: 700 .72rem/16px "Source Sans 3", sans-serif; cursor: pointer; white-space: nowrap; }
-.twod12-hud .h3-cmore:hover, .twod12-hud .h3-cmore[aria-expanded="true"] { border-color: var(--s-gold); background: var(--s-gold); color: var(--hud-bg); }
-.twod12-hud .h3-condpop { position: absolute; z-index: 30; min-width: 240px; max-width: 340px; max-height: 240px; overflow-y: auto; background: var(--hud-bg); border: 1px solid var(--s-gold); padding: 7px 9px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 16px rgba(0, 0, 0, .55); }
-.twod12-hud .h3-cpg { display: flex; flex-direction: column; gap: 4px; }
-.twod12-hud .h3-cpgh { font: 700 .72rem/1.2 "Source Sans 3", sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--hud-mute); border-bottom: 1px solid var(--hud-hair); padding-bottom: 2px; display: flex; align-items: baseline; gap: 4px; }
-.twod12-hud .h3-cpg.debuff .h3-cpgh { color: var(--s-bad); }
-.twod12-hud .h3-cpg.buff .h3-cpgh { color: var(--s-good); }
-.twod12-hud .h3-cpgl { display: flex; flex-wrap: wrap; gap: 4px; }
-.twod12-hud .h3-condpop .h3-c { max-width: none; height: 20px; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* HUD Situational: urgent vs passive hierarchy, cross-actor Reaction jump strip, Charge text unwrap, and folded ask bar */
-.twod12-hud .h3-sit.on:not(.urg):not(:has(.hb-ask > *)) { box-shadow: none; background: transparent; }
-.twod12-hud .h3-sit.urg, .twod12-hud .h3-sit:has(.hb-ask > *) { box-shadow: inset 0 2px 0 var(--s-gold); background: color-mix(in srgb, var(--s-gold) 9%, transparent); }
-.twod12-hud .h3-sit-urg { display: flex; flex-direction: column; gap: 5px; }
-.twod12-hud .h3-sit-urg:not(:has(.h3-si, .h3-rxjump, .hb-ask > *)) { display: none; }
-.twod12-hud .h3-sit-avail { display: flex; flex-direction: column; gap: 5px; }
-.twod12-hud .h3-sit-urg:has(.h3-si, .h3-rxjump, .hb-ask > *) + .h3-sit-avail { border-top: 1px solid var(--hud-hair); padding-top: 5px; }
-.twod12-hud .h3-rxjump { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 6px; border: 1px solid color-mix(in srgb, var(--s-gold) 55%, var(--hud-hair)); background: color-mix(in srgb, var(--s-gold) 12%, var(--hud-bg)); font-size: .76rem; line-height: 1.25; }
-.twod12-hud .h3-rxjump .rj-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--hud-ink); }
-.twod12-hud .h3-rxjump .rj-txt b { color: var(--s-gold); font-weight: 700; }
-.twod12-hud .h3-rxjump .hb-btn { flex: none; padding: 0 7px; font-size: .72rem; line-height: 1.45; }
-.twod12-hud .h3-sit .twod12-chargebar .lb-text { height: auto; -webkit-line-clamp: unset; overflow: visible; display: block; }
-.twod12-hud.is-folded.asking .hud-ask { background: color-mix(in srgb, var(--hud-bg) 95%, transparent); border: 1px solid var(--s-gold, #d2a75a); padding: 6px 10px; }
-.twod12-hud .h3-rt-sit { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
-.twod12-hud .h3-rcnt:empty { display: none; }
-.twod12-hud .h3-rcnt { display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; padding: 0 4px; font-size: .68rem; font-weight: 700; line-height: 1; border: 1px solid var(--hud-line); color: var(--hud-mute); }
-.twod12-hud .h3-side.has-urg .h3-rcnt { background: var(--s-gold); border-color: var(--s-gold); color: var(--hud-bg); }
-.twod12-hud .h3-side.has-sit:not(.has-urg) .h3-rt-sit { color: var(--hud-ink); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* v0.0.500 (Lucas on v0.0.499: "the health bar moves when the damage is reduced by single numbers"; "Bloodied and Strained ... also moves the
    bar"): the sheet's gauge keeps its track still: the number's column is a fixed width (digits of one width), and the tag's column stays when
@@ -4517,7 +4494,7 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 
 /* v0.0.500 (Lucas on v0.0.499): a condition's number on its HUD pill is a badge on the icon (hudview.mjs condPillHtml) */
 /* v0.0.501 (on v0.0.500: the row clips at 20 px, so the badge on the icon was cut): the number beside the icon, bold, never cut */
-.twod12-hud .h3-c .h3-cnum { flex: none; font-size: .82rem; font-weight: 800; line-height: 1; color: var(--hud-ink); font-variant-numeric: tabular-nums; }
+
 
 /* v0.0.502 (Lucas on v0.0.501: the numbers of the effects next to the chat "are still difficult to read"): a large number, white on a dark disc
    with a gold ring, over the icon's lower right */
@@ -4539,21 +4516,21 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 
 /* v0.0.517 (Lucas: the HUD's Hiding entry, the mockup foundry/mockups/hide-hud, layout A): one line a creature: its mark, its name, its state as the
    button (outlined), a remove; the Add line below */
-.twod12-hud .h3-hd .h3-hd-r { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto 18px; align-items: center; gap: 6px; padding: 2px 0; border-top: 1px solid var(--hud-hair); }
-.twod12-hud .h3-hd .h3-hd-r:first-of-type { border-top: 0; }
-.twod12-hud .h3-hd .hm { width: 14px; height: 14px; color: var(--hud-ink); flex: none; }
-.twod12-hud .h3-hd .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--hud-ink); }
-.twod12-hud .h3-hd .h3-hd-st { min-width: 74px; justify-content: center; padding: 1px 8px; }
-.twod12-hud .h3-hd .h3-hd-x { background: none; border: 0; color: var(--hud-mute, #b3a68e); cursor: pointer; padding: 0; line-height: 1; font-size: 13px; }
-.twod12-hud .h3-hd .h3-hd-x:hover, .twod12-hud .h3-hd .h3-hd-x:focus-visible { color: var(--hud-ink); }
-.twod12-hud .h3-hd .h3-hd-add { margin-top: 4px; }
-.twod12-hud .h3-hd .h3-hd-add .bs { display: flex; gap: 6px; margin-top: 3px; }
-.twod12-hud .h3-hd .h3-hd-add .hb-btn { display: inline-flex; align-items: center; gap: 5px; }
-.twod12-hud .h3-hd .h3-hd-hint { margin-top: 3px; color: var(--hud-mute, #b3a68e); font-size: 12px; }
+
+
+
+
+
+
+
+
+
+
+
 /* v0.0.518: the Hiding entry's title folds it (a plain button: the title's look, a chevron) */
-.twod12-hud .h3-hd .h3-hd-fold { display: flex; align-items: baseline; gap: 6px; width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.twod12-hud .h3-hd .h3-hd-fold .fa-solid { margin-left: auto; font-size: 10px; color: var(--hud-mute, #b3a68e); }
-.twod12-hud .h3-hd .h3-hd-fold:focus-visible { outline: 1px solid var(--hud-line); outline-offset: 2px; }
+
+
+
 
 /* ==== v0.0.529 (Lucas, 2026-11-27: "use mockup A"; foundry/mockups/sit-fixed, rule A): the Situational tab's buttons never move. Every question is
    one frame of fixed bands (sitframe.mjs askHtml): a title line, a text box of a fixed number of lines (cut, never grown), what changes on lines of
@@ -4562,87 +4539,82 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
    entries (a Reaction, Granted, Hiding, Prone) keep one title line and one row of buttons. Replaces, in the tab, the wrapping row of v0.0.456 /
    v0.0.460 / v0.0.461. ==== */
 /* the tab: its scrollbar's place always kept; a size container, so a question can take exactly its height */
-.twod12-hud .h3-p-sit .h3-sit { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--hud-hair) transparent; container-type: size; padding-right: 3px; }
-.twod12-hud .h3-sit:has(> .hb-ask > .twod12-linebar) { padding-top: 2px; padding-bottom: 2px; }
-.twod12-hud .h3-sit > .hb-ask { flex: none; display: flex; flex-direction: column; gap: 5px; }
-.twod12-hud .h3-sit > .hb-ask:has(> *) ~ .h3-sit-avail { border-top: 1px solid var(--hud-hair); padding-top: 5px; }
+
+
+
+
 /* a question: title 17 px | text | status | options | keys | buttons, the last row */
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud { flex: none; height: 100cqh; min-width: 0; display: flex !important; flex-direction: column; flex-wrap: nowrap !important; align-items: stretch; gap: 2px !important; padding: 0 !important; font-size: .78rem; line-height: 15px; color: var(--hud-ink); }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-head { flex: none; height: 17px; line-height: 17px; display: flex; align-items: baseline; gap: 7px; white-space: nowrap; overflow: hidden; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-head > b { font-size: .88rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-head .lb-pl { font-weight: 400; font-size: .81rem; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-head > .lb-tag { flex: none; margin: 0; color: var(--hud-mute); font-size: .75rem; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-text { flex: 0 1 auto !important; height: calc(var(--n, 2) * 15px); min-height: 0; margin: 0 !important; line-height: 15px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--n, 2); }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-text small { font-size: .72rem; color: var(--hud-mute); }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-text .lb-tag { margin-left: 0; color: var(--hud-mute); }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.twod12-forcedbar.in-hud > .lb-text small { display: none; }   /* the rule's reminder: the Rules button */
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-stat { flex: none; height: 15px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--hud-mute); font-size: inherit; margin: 0; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-stat.two { height: 30px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-stat.lb-warn { color: var(--s-bane, #f3a79e); }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-stat.res { height: 26px; line-height: 13px; color: var(--hud-ink); white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-stat.res b { font-weight: 700; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-stat.cnt { height: 20px; line-height: 20px; color: var(--hud-ink); }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-stat.cnt b { font-size: 17px; font-weight: 700; margin-right: 2px; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-stat .lb-left { display: inline; margin: 0; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-stat .lb-left b { font-size: 17px; }
+
+
+
+
+
+
+
+
+   /* the rule's reminder: the Rules button */
+
+
+
+
+
+
+
+
+
 /* the options: their own row (sized when the bar opens: they never change while it is up), pictures 27 px from the left */
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts { flex: none !important; min-height: 27px; display: flex !important; flex-wrap: wrap !important; align-items: center; align-content: center; gap: 4px !important; overflow: hidden; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts .lb-opt.sq { box-sizing: border-box !important; width: 27px !important; height: 27px !important; max-width: 27px !important; min-width: 0 !important; position: relative; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts .lb-opt.sq img { display: block; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts .lb-opt.sq .lb-num { min-width: 12px; height: 12px; font: 700 9.5px/12px "Source Sans 3", sans-serif; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts .lb-opt.sq.on::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--s-gold); background: color-mix(in srgb, var(--s-gold) 22%, transparent); pointer-events: none; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts .lb-opt.sq:hover, .twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts .lb-opt.sq.hover { outline: 2px solid var(--hud-ink); outline-offset: -1px; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts .lb-opt.sq[disabled] { border-color: var(--hud-hair) !important; opacity: .5; cursor: default; outline: 0; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts .lb-opt.sq[disabled] .lb-num { background: var(--hud-hair); color: var(--hud-mute); }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts > .lb-cands { flex: none; display: flex; flex-wrap: nowrap; gap: 4px; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud .lb-sp { flex: 1 1 0; min-width: 0; }
+
+
+
+
+
+
+
+
+
+
 /* the keys' line, then the buttons: the last row (the band above takes what is left) */
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-keys { flex: none !important; display: block; height: 15px; line-height: 15px; margin: 0 !important; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-keys kbd { line-height: 11px; vertical-align: 1px; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.twod12-chargebar.in-hud > .lb-keys { display: none; }   /* the Charge: no room for the keys */
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > :is(.lb-head, .lb-text, .lb-stat) + :is(.lb-opts, .lb-keys, .lb-acts) { margin-top: auto !important; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-acts { flex: none; min-height: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-acts > .lb-sp { display: none; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-acts > .lb-give { margin-left: auto !important; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud :is(.lb-acts, .lb-opts) button:not(.sq) { padding: 0 7px !important; }
+
+
+   /* the Charge: no room for the keys */
+
+
+
+
+
 /* two wordings of one button, one slot of one width */
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud .lb-acts .lb-adv { width: 100px !important; justify-content: center; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud .lb-acts .lb-w-go { width: 96px !important; justify-content: center; }
+
+
 /* the Ties (the Line, the Charge): always there, off with no tie; the Tab key is in the keys' line */
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud .lb-ties { flex: none; display: inline-flex !important; flex-wrap: nowrap !important; align-items: center; gap: 6px; visibility: visible !important; }
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud .lb-ties kbd { display: none; }
+
+
 /* a button that can't be used now: in its place, off */
-.twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud :is(.lb-acts, .lb-opts) button[disabled]:not(.sq), .twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud :is(.lb-acts, .lb-opts) button[disabled]:not(.sq):hover { background: none !important; border-color: var(--hud-hair) !important; color: var(--s-faint) !important; cursor: default; }
+
 /* a list entry: one title line, a Reaction's sentence two lines kept, one row of buttons, the quiet one at its right end */
-.twod12-hud .h3-sit .h3-si { flex: none; min-width: 0; }
-.twod12-hud .h3-sit .h3-si > .h { height: 17px; line-height: 17px; white-space: nowrap; overflow: hidden; }
-.twod12-hud .h3-sit .h3-si > .h > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .twod12-hud .h3-sit .h3-si > .h > .tg { flex: none; }
-.twod12-hud .h3-sit .h3-si > .t:has(+ .bs) { height: 30px; line-height: 15px; margin: 1px 0 3px; font-size: .78rem; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.twod12-hud .h3-sit .h3-si .bs { min-height: 22px; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin-top: 2px; }
-.twod12-hud .h3-sit .h3-si .bs > .h3-sp { display: none; } .twod12-hud .h3-sit .h3-si .bs > .h3-sp + * { margin-left: auto; }
-.twod12-hud .h3-sit .h3-si .bs .hb-btn { padding: 0 7px; }
-.twod12-hud .h3-sit .hb-btn[disabled], .twod12-hud .h3-sit .hb-btn[disabled]:hover { background: none; border-color: var(--hud-hair); color: var(--s-faint); cursor: default; }
+
+
+ 
+
+
+ 
+
+
 /* Granted: one line a source, its Cancel at the right end */
-.twod12-hud .h3-sit .hb-grh { height: 22px; margin-bottom: 0; }
-.twod12-hud .h3-sit .hb-grh .src { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+
 /* Hiding: the Add line first, always two lines, then the creatures; the state's button one width */
-.twod12-hud .h3-sit .h3-hd .h3-hd-add { margin: 2px 0 0; padding-bottom: 4px; }
-.twod12-hud .h3-sit .h3-hd .h3-hd-add .t { height: 16px; line-height: 16px; margin: 0; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--hud-mute); }
-.twod12-hud .h3-sit .h3-hd .h3-hd-add .t b { color: var(--hud-ink); }
-.twod12-hud .h3-sit .h3-hd .h3-hd-add .bs { margin-top: 1px; flex-wrap: nowrap; }
-.twod12-hud .h3-sit .h3-hd .h3-hd-add .hb-btn { width: 96px; justify-content: center; }
-.twod12-hud .h3-sit .h3-hd .h3-hd-r { grid-template-columns: 14px minmax(0, 1fr) 78px 18px; height: 25px; padding: 0; }
-.twod12-hud .h3-sit .h3-hd .h3-hd-st { width: 78px; min-width: 0; padding: 0; justify-content: center; color: var(--hud-ink); }
+
+
+
+
+
+
+
 /* a narrower window (the right column 260 / 220 / 200 px; not drawn in the mockup): the buttons may take a second row (still fixed: they never
    change while a bar is up), the keys' line and the Ties' word give their room, so the way out stays in the corner (at the narrowest, 200 px,
    the text of End movement's question gives its room to a third row of buttons) */
-@container (max-width: 260px) {
-  .twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-keys { display: none; }
-  .twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > :is(.lb-head, .lb-text, .lb-stat) + .lb-keys + .lb-acts { margin-top: auto !important; }
-  .twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud .lb-ties .lb-lbl, .twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts > .lb-sp { display: none; }
-  .twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts > .lb-ties { margin-left: auto; }
-}
-@container (max-width: 190px) { .twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts > .lb-ties { gap: 3px; } .twod12-hud .h3-sit .hb-ask > .twod12-linebar.in-hud > .lb-opts > .lb-ties button { padding: 0 4px !important; } }
+
+
 /* outside the tab (the HUD's middle, the floating bar: not in the mockup) the bands fall back into the old row, and what the tab shows off is
    hidden there as before */
 .twod12-linebar:not(.in-side) > .lb-head { flex: none; display: inline-flex; align-items: baseline; gap: 4px; }
@@ -4664,8 +4636,8 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-linebar:not(.in-side) > .lb-acts { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .twod12-linebar:not(.in-side) > .lb-acts > .lb-sp { display: block; flex: 1 1 0; min-width: 0; }
 .twod12-linebar:not(.in-side) > .lb-keys { order: 9; flex: 1 1 100%; margin-top: 0; }
-.twod12-hud .hud-ask > .twod12-linebar.in-hud:not(.in-side) { max-height: 100%; box-sizing: border-box; overflow-y: auto; padding-top: 4px; padding-bottom: 4px; }
-.twod12-hud .hud-ask > .twod12-linebar.twod12-forcedbar.in-hud:not(.in-side) > .lb-text small { display: none; }
+
+
 .twod12-linebar.twod12-chargebar:not(.in-side) { flex-wrap: wrap; }
 /* v0.0.530 (Lucas on v0.0.529, ox-shakeoff, his picture: "the Shakeoff message is weirdly formated"): a system card's lead is one flowing line of
    text; as a flex row (v0.0.204, for the swap card's pair of names) a bold name and the words after it were separate pieces, a long name took a
@@ -4673,7 +4645,7 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12.chat.sysmsg .sm-lead { display: block; }
 .twod12.chat.sysmsg.swapmsg .sm-lead { display: flex; }
 /* v0.0.530 (ox-pointout): the Hiding entry's Point Out row: "Pointed out" in the state button's place and width (a label, not a button), its remove */
-.twod12-hud .h3-sit .h3-hd .h3-hd-po, .twod12-hud .h3-sit .h3-hd .h3-hd-po:hover { cursor: default; background: none; border-color: var(--hud-hair); color: var(--hud-mute); font-size: .72rem; white-space: nowrap; }
+
 /* ==== v0.0.533 (Lucas, 2026-11-27: foundry/mockups/roll-breakdown, design C, "the written sum"): the roll's breakdown (chatcards.mjs breakdownHtml,
    .cc-break.cc-rb) behind the ladder's click, as before. Every line starts with its number in one right-aligned column (the dice's sum, each
    Modifier, Boons and Banes), each Boon and Bane its own line under it (number first, a long name wraps under itself), a rule, the total against

@@ -16,6 +16,7 @@ Authoritative guide to where every UI surface lives, stylesheet load order, requ
 | 6 | `styles/stack.css` | **Sole owner** of Active Stack Panel (`#twod12-stack`) | Zero hardcoded hexes. |
 | 7 | `styles/items-dialogs.css` | **Sole owner** of Roll Dialogs (`.twod12.rolldlg`), Unified Option A Action Cards (`.twod12.acard.d2.st`), Pick/Class/Check Windows, Item Sheets, Utility Windows | Zero hardcoded hexes; 100% `--ui-*` tokens. |
 | 8 | `styles/actor-sheets.css` | **Sole owner** of PC & NPC Actor Sheets (`.twod12.sheet.pcs.ps2`) | **`!important`-free** (guarded by `t337.mjs`). Zero hardcoded hexes. |
+| 9 | `styles/hud.css` | **Sole owner** of Token HUD & Party Strip (`.twod12-hud`) | Zero hardcoded hexes; 100% `--ui-*` tokens. All legacy `.twod12-hud` rules retired from `system.css` & `theme.css` (guarded by `t337.mjs`). |
 
 ---
 
@@ -29,14 +30,15 @@ Authoritative guide to where every UI surface lives, stylesheet load order, requ
 | **Roll Dialogs (Attack, Save, Multi-Target, Dual-Wield)** | `module/rolldlg.mjs`, `module/rollwindow.mjs` | `styles/items-dialogs.css` (Section 1: `.twod12.rolldlg`) | — |
 | **Chat Cards (Attack, Multi-Target, Save, Non-Roll, Standalone Damage)** | `module/chatcards.mjs`, `module/inline.mjs` (`saveRoll`, `saveRollAll`), `module/twod12.mjs` (chat click handlers) | `styles/cards-chat.css` | — |
 | **Active Stack Panel (Reactions)** | `module/stackpanel.mjs` | `styles/stack.css` | — |
-| **Token HUD, `#twod12-carousel`, Turn Dock** *(Phase 5 — pending)* | `module/hud.mjs`, `module/turnbar.mjs` | Legacy `system.css` + `tools/build-theme.mjs` (78 HUD rules to strip first) | — |
+| **Token HUD & Party Strip** *(Phase 5a — migrated)* | `module/hud.mjs`, `module/hudview.mjs` | `styles/hud.css` | — |
+| **`#twod12-carousel` & Turn Dock** *(Phase 5b — pending)* | `module/turnbar.mjs` | Legacy `system.css` + `tools/build-theme.mjs` | — |
 | **Canvas Overlays & Legacy Retirement** *(Phase 6 — pending)* | `module/template.mjs`, `module/light.mjs`, `module/move.mjs` | Legacy `system.css` | — |
 
 ---
 
 ## 3. Legacy CSS Retirement & Locked Direction 3 Formatting Rules
 
-**Hard Rule (enforced by `t337.mjs`):** `styles/system.css` and `styles/theme.css` now contain **ZERO** `.chat.cc`, **ZERO** `.rolldlg`, and **ZERO** `.acard.d2` rules (755 rules deleted from `system.css` + 102 lines deleted from `build-theme.mjs`). Before migrating any future surface (e.g. Phase 5 Token HUD / Carousel), **strip its legacy rules from `system.css` & `build-theme.mjs` FIRST** and add it to the `t337.mjs` zero-leak guard!
+**Hard Rule (enforced by `t337.mjs`):** `styles/system.css` and `styles/theme.css` now contain **ZERO** `.chat.cc`, **ZERO** `.rolldlg`, **ZERO** `.acard.d2`, and **ZERO** `.twod12-hud` rules. Before migrating any future surface (e.g. Phase 5b Combat Strip / Turn Dock), **strip its legacy rules from `system.css` & `build-theme.mjs` FIRST** and add it to the `t337.mjs` zero-leak guard!
 
 1. **Chat Cards (`cards-chat.css` — 100% self-contained sole owner):**
    - **Card Title (`.cc-name`):** `Source Serif 4` small-caps in `var(--ui-ink)` (white/parchment, NOT gold!), `14.5px` default, `.long` (`>= 14` chars → `13px`), `.xlong` (`>= 20` chars → `11.5px`, wrap allowed). Rendered as a left-aligned borderless `<button data-twod12="ccCard">` (`display: inline-flex; justify-content: flex-start;`, no underline; subtle gold hover) so clicking the title opens the Action Card — no separate `Card` button.
@@ -51,15 +53,20 @@ Authoritative guide to where every UI surface lives, stylesheet load order, requ
    - **Multi-Target Attack Cards:** Both pre-damage and post-damage group targets directly by Tier (`3 → 2 → 1`) in `.cc-groups2` / `.cc-tg2` with stem clustering (`2× Name`) and clickable `.cc-cnbtn` rows expanding roll breakdowns (never per-enemy `.cc-ladder.thin`). When a Tier has no damage and no effect, render `No effect.` inline next to the Tier pill in `.cc-tg2h` instead of a separate rider line.
 2. **Roll Dialogs & Action Cards (`items-dialogs.css` — 100% self-contained sole owner):**
    - Zero `.rolldlg` and zero `.acard.d2` rules remain in `system.css` or `theme.css`.
-   - Action Cards (`.twod12.acard.d2.st` — Card popup, Item Sheet, Actions tab) match the Roll Dialog: white `var(--ui-ink)` `15px` `Source Serif 4` title, flat transparent frequency diamond + `var(--ui-mute)` cost (zero box), `11px` `var(--ui-faint)` traits, `var(--ui-gold)` prose labels (`Distance:`, `Target:`, `Attack:`, `Setup:`, `Special:`, `Effect:`), and tight `1.35` line rhythm.
+   - Action Cards (`.twod12.acard.d2.st` — Card popup, Item Sheet, Actions tab) match the Roll Dialog: white `var(--ui-ink)` `15px` `Source Serif 4` title, flat transparent frequency diamond + `var(--ui-mute)` cost (zero box), `11px` `var(--ui-faint)` traits, `var(--ui-gold)` prose labels (`Distance:`, `Target:`, `Attack:`, `Setup:`, `Special:`, `Effect:`), and tight `1.35` line rhythm. Item sheet secondary buttons stay `var(--ui-ink)` (not gold).
 3. **Actor Sheets (`actor-sheets.css`):**
    - `system.css` still holds legacy `.sheet.pcs` rules; `.ps-body` MUST stay `display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;` so wide tab content never pushes past the window edge when resizing.
+4. **Token HUD (`hud.css` — 100% self-contained sole owner):**
+   - **Fixed-Height 4-Zone Editorial Ledger (`172px` height, zero vertical/horizontal shift):** Lean Left Identity (`260px`) | 3-Tab Scrollable Center Action Deck (`1fr`) | Fixed Right Situational & Target Glance Pane (`298px`) | Far-Right Vertical 2×5 (10-slot) Foundry Macro Hotbar Dock (`70px` + bar switcher).
+   - **Lean Identity:** Portrait (with Guard badge & sheet click) + Name, Vigor/Resolve/Ticks bars, framed flat editorial `AD / WD` + hairline gap + framed clickable `BO / MI / AP / IN` buttons, and bottom Hands button (upward menu) + Conditions `+N` popover button. No AP/Movement/Strike duplication.
+   - **3-Tab Action Deck (`Actions` / `Reactions` / `Basic` — no `Escalation` tab):** Escalation actions live inside `Actions` with an `E#` badge. Scrollable `.hb-deck-body` with sticky frequency column headers.
+   - **Right Pane (`Situational` + `Target`):** Hairline tabs show ONLY for whichever pane(s) have content and hide completely when both are empty (zero layout shift). Target Glance shows portrait, name, rank/size, distance (`N sq`), status/condition pills, Cover (if any), and `Clear ×`.
 
 ---
 
 ## 4. Mandatory Hygiene Checklist (Before Every Push)
 
-1. Zero hardcoded hex colors in modular CSS: `rg -n "#[0-9a-fA-F]{3,8}\b" foundry/twod12/styles/{primitives,cards-chat,stack,items-dialogs,actor-sheets}.css` → empty.
+1. Zero hardcoded hex colors in modular CSS: `rg -n "#[0-9a-fA-F]{3,8}\b" foundry/twod12/styles/{primitives,cards-chat,stack,items-dialogs,actor-sheets,hud}.css` → empty.
 2. Zero undefined `--ui-*` tokens & `!important`-free `actor-sheets.css`: `node foundry/twod12/tools/tests/t337.mjs` → all `true`.
 3. Card parity & tooltip guards: `node foundry/twod12/tools/tests/run.mjs t183 t260 t264 t268 t324 t337 t338` → `0 failed, 0 changed`.
 4. `foundry/twod12/docs/reference.md` matches `foundry/reference.md` (`cp foundry/reference.md foundry/twod12/docs/reference.md`).
