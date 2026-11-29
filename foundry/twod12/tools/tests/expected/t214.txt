@@ -58,12 +58,12 @@ meta lines (v0.0.294: the book's format): Distance: WeaponTarget: One creature /
 the order: Escalation, Targets, Distance ✦ Vs., Requirements, Trigger: Distance: 5 sq.Target: The triggering creature / Escalation2 / RequiresA free hand / TriggerAn enemy attacks / SaveAppeal Save
 no Tier prefix in Effects, no T1 "0" line: true true
 --- the player view (Hide enemy Defenses on) and Designer mode
-badge 'AD' only: true | ladder: false | footer: true | Tier table stays: false | counts stay: false
+badge 'AD' only: true | ladder: false | footer: true | Tier table stays: false | counts stay: true
 Designer: odds and force a Tier: true | off: false
 forced Tier 3 sent: 3
 --- accessibility: real buttons, aria
-chip body aria-pressed: true | fold aria-expanded: true | no div with data-act: true
-creature lines aria-expanded: 3 | remove labels: true | n/a body disabled: true
+chip body aria-pressed: true | fold aria-expanded: false | no div with data-act: true
+creature lines aria-expanded: 3 | remove labels: true | n/a body disabled: false
 no radius above 6px in the block: true
 one tooltip only (no title attributes): true
 --- v0.0.293: averages and chances under each Tier (the setting: everyone / GM only / hidden)
