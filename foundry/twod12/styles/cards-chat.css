@@ -147,7 +147,7 @@
   margin: 0;
   border-bottom: 1px solid var(--ui-hairline);
 }
-.twod12-type .twod12.chat.cc .cc-card .cc-tline.meta b { color: var(--ui-ink); font-weight: 700; }
+.twod12-type .twod12.chat.cc .cc-card .cc-tline.meta b { color: var(--ui-gold); font-weight: 700; }
 
 .twod12-type .twod12.chat.cc .cc-card .cc-trigger.plain,
 .twod12-type .twod12.chat.cc .cc-card .cc-effect {
@@ -158,7 +158,10 @@
   margin: 0;
   border-bottom: 1px solid var(--ui-hairline);
 }
-.twod12-type .twod12.chat.cc .cc-card .cc-trigger.plain b { color: var(--ui-ink); font-weight: 700; }
+.twod12-type .twod12.chat.cc .cc-card .cc-trigger.plain > b,
+.twod12-type .twod12.chat.cc .cc-card .cc-trigger.plain .cc-fade-in > b,
+.twod12-type .twod12.chat.cc .cc-card .cc-effect > b,
+.twod12-type .twod12.chat.cc .cc-card .cc-effect .cc-fade-in > b { color: var(--ui-gold); font-weight: 700; }
 
 /* Smooth fade-to-expand for long Effect / Special prose */
 .twod12-type .twod12.chat.cc .cc-card .cc-fade {
@@ -271,60 +274,49 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-pill.crit { background: var(--ui-crit-bg); color: var(--ui-crit-ink); border-color: var(--ui-crit-border); }
 .twod12-type .twod12.chat.cc .cc-card .cc-pill.dbl { box-shadow: 0 0 0 1px var(--ui-crit-border); }
 
-/* Tier Ladder — explicit padding-top for roll arrow + unified Direction 3 colors */
-.twod12-type .twod12.chat.cc .cc-card .cc-ladder {
+/* Tier Ladder — Direction 3 flush tinted track (no pointing arrow; total is in Result Strip) */
+.twod12-type .twod12.chat.cc .cc-card .cc-ladder,
+.twod12-type .twod12.chat.cc .cc-card .cc-ladder.thin {
   position: relative;
   display: block;
   background: transparent;
   border: 0;
-  padding: 16px 0 0;
-  margin: 0;
+  padding: 0;
+  margin: 2px 0 0;
+  min-height: 0;
   width: 100%;
   cursor: pointer;
   overflow: visible;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-arrows {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 16px;
-  pointer-events: none;
+  display: none;
 }
-.twod12-type .twod12.chat.cc .cc-card .cc-arrow b {
-  color: var(--ui-ink);
-  font-size: 10.5px;
-  line-height: 11px;
-  font-weight: 700;
-}
-.twod12-type .twod12.chat.cc .cc-card .cc-arrow i {
-  border-top-color: var(--ui-ink);
-}
-.twod12-type .twod12.chat.cc .cc-card .cc-arrow.up b { color: var(--ui-gold); }
-.twod12-type .twod12.chat.cc .cc-card .cc-arrow.up i { border-top-color: var(--ui-gold); }
 .twod12-type .twod12.chat.cc .cc-card .cc-bar {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 2px;
-  height: 17px;
+  gap: 0;
+  height: 16px;
+  border-radius: var(--ui-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
 }
-.twod12-type .twod12.chat.cc .cc-card .cc-seg,
-.twod12-type .twod12.chat.cc .cc-card .cc-seg.s1,
-.twod12-type .twod12.chat.cc .cc-card .cc-seg.s2,
-.twod12-type .twod12.chat.cc .cc-card .cc-seg.s3 {
+.twod12-type .twod12.chat.cc .cc-card .cc-seg {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--ui-radius-sm);
+  border-radius: 0;
   font-size: 10px;
-  font-weight: 600;
-  background: var(--ui-panel-2);
+  font-weight: 700;
   color: var(--ui-mute);
-  border: 1px solid var(--ui-hairline);
+  border: 0;
+  padding: 0;
 }
-.twod12-type .twod12.chat.cc .cc-card .cc-seg.s1.lit { background: var(--ui-t1-bg); color: var(--ui-t1-ink); border-color: var(--ui-t1-bg); }
-.twod12-type .twod12.chat.cc .cc-card .cc-seg.s2.lit { background: var(--ui-t2-bg); color: var(--ui-t2-ink); border-color: var(--ui-t2-bg); }
-.twod12-type .twod12.chat.cc .cc-card .cc-seg.s3.lit { background: var(--ui-t3-bg); color: var(--ui-t3-ink); border-color: var(--ui-t3-bg); }
+.twod12-type .twod12.chat.cc .cc-card .cc-seg.s1 { background: var(--ui-t1-tint); }
+.twod12-type .twod12.chat.cc .cc-card .cc-seg.s2 { background: var(--ui-t2-tint); }
+.twod12-type .twod12.chat.cc .cc-card .cc-seg.s3 { background: var(--ui-t3-tint); }
+.twod12-type .twod12.chat.cc .cc-card .cc-seg.s1.lit { background: var(--ui-t1-bg); color: var(--ui-t1-ink); }
+.twod12-type .twod12.chat.cc .cc-card .cc-seg.s2.lit { background: var(--ui-t2-bg); color: var(--ui-t2-ink); }
+.twod12-type .twod12.chat.cc .cc-card .cc-seg.s3.lit { background: var(--ui-t3-bg); color: var(--ui-t3-ink); }
 .twod12-type .twod12.chat.cc .cc-card .cc-czone.solid {
   background: var(--ui-crit-bg);
   color: var(--ui-crit-ink);
@@ -336,6 +328,7 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-break.cc-rb,
 .twod12-type .twod12.chat.cc .cc-card .cc-break.dmg {
   display: block;
+  flex: 1 0 100%;
   max-height: 0;
   opacity: 0;
   overflow: hidden;
@@ -364,7 +357,19 @@
   font-size: 12px;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-n { text-align: right; font-weight: 700; color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-n.plus { color: var(--ui-boon); }
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-n.minus { color: var(--ui-bane); }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-n.zero { color: var(--ui-faint); }
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-sub {
+  margin: 2px 0;
+  padding-left: 6px;
+  border-left: 1px solid var(--ui-border);
+  font-size: 11.5px;
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-en { font-weight: 700; }
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-en.boon { color: var(--ui-boon); }
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-en.bane { color: var(--ui-bane); }
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-en.off { color: var(--ui-faint); }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-tot {
   border-top: 1px solid var(--ui-border);
   padding-top: 3px;
@@ -488,6 +493,8 @@
   font-size: 11.5px;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-in { text-align: right; font-weight: 700; color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card .cc-in.cc-plus { color: var(--ui-boon); }
+.twod12-type .twod12.chat.cc .cc-card .cc-in.cc-minus { color: var(--ui-bane); }
 .twod12-type .twod12.chat.cc .cc-card .cc-iv {
   display: flex;
   flex-direction: row;
@@ -503,6 +510,11 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-outcome:empty { display: none; }
 .twod12-type .twod12.chat.cc .cc-card .cc-dmgline { font-size: 12.5px; font-weight: 600; color: var(--ui-ink); }
 .twod12-type .twod12.chat.cc .cc-card .cc-rider { font-size: 12px; color: var(--ui-ink); margin-top: 2px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-rarrow,
+.twod12-type .twod12.chat.cc .cc-card .cc-rider > span[aria-hidden="true"] {
+  color: var(--ui-gold);
+  font-weight: 700;
+}
 .twod12-type .twod12.chat.cc .cc-card .cc-rchip {
   background: transparent;
   border: 0;
@@ -574,6 +586,7 @@
   flex: 1;
   min-width: 0;
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
@@ -712,7 +725,11 @@
   border-top: 1px solid var(--ui-hairline);
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-crow:first-child { border-top: 0; }
-.twod12-type .twod12.chat.cc .cc-card .cc-cdef { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 11.5px; color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .cc-cdef { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 11px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .twod12.chat.cc .cc-card .cc-mtrow .cc-svtot { margin-left: 4px; padding-right: 2px; color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card .cc-kept { flex: 1 0 100%; font-size: 11px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-break.cc-clp { background: transparent; margin-left: 6px; padding: 0 0 0 8px; border-left: 1px solid var(--ui-border); }
+.twod12-type .twod12.chat.cc .cc-card .cc-break.cc-clp.open { padding: 2px 0 2px 8px; border-bottom: 0; }
 
 /* 11. Unified Save Card (1-line Save bar, Tiers preview, Tier 1->3 merge, Settled Auto-Fold) */
 .twod12-type .twod12.chat.cc .cc-card .cc-savehead {

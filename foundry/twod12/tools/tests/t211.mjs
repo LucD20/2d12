@@ -71,8 +71,8 @@ console.log("the retarget is refused after damage was applied (actions.mjs):", s
 
 console.log("--- several targets on the card");
 const many = CC.attackCardHtml({ ...smite, name: "Word of Radiance", shared: { d: [[9], [7], [7]], mod: 2 }, rows: rows.map(r => CC.FULL_VIEW && { ...r.chk, name: r.name, uuid: r.uuid, boons: 0, banes: 0, mods: [{ v: 2, label: "Power" }] }) });
-console.log("shared roll:", txt(many.match(/<div class="cc-shared">[\s\S]*?<\/div>/)[0]), "| a row per creature:", (many.match(/class="cc-crow"/g) ?? []).length, "| defenses:", [...many.matchAll(/cc-cdef">([\s\S]*?)<\/span><button/g)].map(m => txt(m[1])).join(" | "));
-console.log("grouped by Tier:", txt(many.match(/<div class="cc-groups">[\s\S]*$/)[0]).slice(0, 140));
+console.log("shared roll:", txt(many.match(/<div class="cc-shared">[\s\S]*?<\/div>/)[0]), "| a row per creature:", (many.match(/class="cc-trow cc-mtrow"/g) ?? []).length, "| defenses:", [...many.matchAll(/cc-cdef">([\s\S]*?)<\/span>/g)].map(m => txt(m[1])).join(" | "));
+console.log("grouped by Tier:", txt((many.match(/<div class="cc-groups2">[\s\S]*$/) ?? [""])[0]).slice(0, 140));
 const pmany = CC.attackCardHtml({ ...smite, shared: { d: [[9], [7], [7]], mod: 2 }, rows: rows.map(r => ({ ...r.chk, name: r.name, uuid: r.uuid, mods: [] })) }, CC.viewOf({ hideDef: true }));
 console.log("player view: no WD labels:", !/WD 1\d/.test(pmany));
 

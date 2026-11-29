@@ -43,7 +43,13 @@ Before styling any element in a migrated surface, check `rg -n "<class>" foundry
    - `system.css:2483 & 4742`: `.cc-body` had `display: grid; grid-template-columns: 60px 1fr` and `.cc-attack.withdmg.notgt .cc-body { align-items: start; }` (which shrank flex column children to half width). → **Beaten by `display: flex; flex-direction: column; align-items: stretch;`.**
    - `system.css:2607`: `.cc-inst` had a 2-column `62px 1fr` grid (squishing `.cc-ilines` into 62px). → **Beaten by `display: block;`.**
    - `system.css:2653 & 5648–5654`: `.cc-ptot` had `border-left: 1px solid`, `.cc-pools::after` injected a duplicate `▸`, `.cc-modbar` had `border-left: 2px solid`. → **All explicitly reset in `cards-chat.css`.**
-   - `system.css:5904`: `.cc-break.cc-rb` had `border-top: 1px solid` (causing double hairlines). → **Reset to `border: 0` with smooth `max-height` transition.**
+   - `system.css:2679`: `.cc-nblk` had `flex-direction: column;` (stacking `✓` vertically above target names after Apply). → **Beaten by explicit `flex-direction: row;` on `.cc-nblk`.**
+   - `system.css:5904`: `.cc-break.cc-rb` had `border-top: 1px solid` (causing double hairlines). → **Reset to `border: 0` with smooth `max-height` transition and `flex: 1 0 100%` so breakdowns inside flex `.cc-trow` take full width.**
+   - **CSS ordering trap (`.cc-in` vs `.cc-plus`/`.cc-minus`):** Always declare `.cc-in.cc-plus` / `.cc-in.cc-minus` AFTER `.cc-in` (or with higher compound specificity) so Damage Breakdown modifier numbers stay colored (`--ui-boon` / `--ui-bane`). Same for Roll Breakdown `.cc-rb-n.plus`/`.minus` and `.cc-rb-en.boon`/`.bane`.
+   - **Direction 3 Chat Formatting Rules (Locked):**
+     - **Ladder (`.cc-ladder`):** Flush 3-column track (`gap: 0`, `padding: 0`, `.cc-arrows { display: none }`). Unlit segments use `--ui-t1-tint` / `--ui-t2-tint` / `--ui-t3-tint`; lit segment uses `--ui-t*-bg` / `--ui-t*-ink`.
+     - **Prose Labels & Riders:** Leading labels (`Distance:`, `Target:`, `Area:`, `Setup:`, `Special:`, `Effect:`) and rider arrows (`↳` `.cc-rarrow`) use `--ui-gold` (`> b` so mid-sentence bold keywords stay `--ui-ink`).
+     - **Multi-Target Attack Cards:** Both pre-damage and post-damage group targets directly by Tier (`3 → 2 → 1`) in `.cc-groups2` / `.cc-tg2` with stem clustering (`2× Name`) and clickable `.cc-cnbtn` rows expanding roll breakdowns (never per-enemy `.cc-ladder.thin`).
 2. **Roll Dialogs (`items-dialogs.css`):**
    - `system.css:4121–4123`: `.rd-quick.tight .rd-qb { flex: 0 1 auto }` and `.rd-quick.tight .rd-pip { transform: scale(.85) }`. → **Beaten by `.twod12-type .twod12.rolldlg .rd-quick.tight .rd-qb { flex: 1 1 0 }` and `transform: none`.**
    - `system.css:3221`: `.rd-chip { min-height: 26px }`. → **Reset to `min-height: 0` in `items-dialogs.css`.**

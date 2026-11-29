@@ -7,7 +7,7 @@ no Boon, no Bane: dice 19 | mods 3 Weapon | no Boon or Bane | B 0 N 0 adds 0 | w
 one side only: dice 12 | mods 2 Weapon | +1 Flanking with Durgan [Field] | B 1 N 0 adds 1 | words: - | total 15
 --- over a name's limit: struck through, its number 0, its reason
 five Boons, three Banes: dice 13 | mods 2 Weapon | +1 Flanking with Durgan [Field] | +1 Prone [Field] | 0 Shifting Aim [Field] | +1 War cry [Support] | +1 Vulnerable 1 | −1 Engaged with Ogre Chieftain [Field] | −1 Low cover [Field] | −1 Far range | B 4 N 3 adds 1 | words: 4 Boons, 3 Banes | total 16
-the third Field: <span class="cc-rb-e off"><span class="cc-rb-en">0</span><span class="cc-rb-nm"><s>Shifting Aim</s> <span class="cc-rb-k">(Field: 2 at most)</span></span>
+the third Field: <span class="cc-rb-e off"><span class="cc-rb-en off">0</span><span class="cc-rb-nm"><s>Shifting Aim</s> <span class="cc-rb-k">(Field: 2 at most)</span></span>
 a Field source of 3 (2 of 3 count): dice 10 | mods 2 Weapon | +2 Wall of spears [Field] | B 2 N 0 adds 2 | words: - | total 14
 its words: +2 Wall of spears (Field: 2 of 3 count)
 --- Favored and Doomed (3d12, one dropped; v0.0.536: not Boons or Banes, the Boons and Banes beside them add; at most 4 count)

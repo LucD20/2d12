@@ -225,12 +225,13 @@ const rbDieGroup = d => `<span class="cc-rb-dg${d.off ? " off" : ""}">${(d.faces
 export function breakdownHtml(r, { hide = false, save = false, id = "", open = false, applied = [], lead = "" } = {}) {
   const m = rollSumModel(r, { save, hide });
   const num = (n, cls = "") => `<span class="cc-rb-n${cls ? ` ${cls}` : ""}">${n}</span>`;
+  const scls = n => (n > 0 ? "plus" : n < 0 ? "minus" : "zero");
   const lines = [num(m.diceSum) + `<div class="cc-rb-t"><span class="cc-rb-dice">${m.dice.map(rbDieGroup).join("")}</span>${m.note ? ` <span class="cc-rb-q">${esc(m.note)}</span>` : ""}</div>`];
-  for (const x of m.mods) lines.push(num(sg(x.v)) + `<div class="cc-rb-t">${esc(x.label)}</div>`);
+  for (const x of m.mods) lines.push(num(sg(x.v), x.v ? scls(x.v) : "") + `<div class="cc-rb-t">${esc(x.label)}</div>`);
   if (m.entries.length) {
-    const rows = m.entries.map(e => `<span class="cc-rb-e${e.counted === 0 && !e.special ? " off" : ""}"><span class="cc-rb-en">${e.special ? "" : e.counted === 0 ? "0" : sg(e.side === "boon" ? e.counted : -e.counted)}</span><span class="cc-rb-nm">${rollSumName(e)}</span></span>`).join("");
+    const rows = m.entries.map(e => `<span class="cc-rb-e${e.counted === 0 && !e.special ? " off" : ""}"><span class="cc-rb-en ${e.counted === 0 && !e.special ? "off" : e.side}">${e.special ? "" : e.counted === 0 ? "0" : sg(e.side === "boon" ? e.counted : -e.counted)}</span><span class="cc-rb-nm">${rollSumName(e)}</span></span>`).join("");
     const words = rollSumCancel(m);
-    lines.push(num(sg(m.add), m.add ? "" : "zero") + `<div class="cc-rb-t"><b>Boons and Banes</b>${words ? ` <span class="cc-rb-q cc-rb-g">${words}</span>` : ""}<div class="cc-rb-sub">${rows}</div></div>`);
+    lines.push(num(sg(m.add), scls(m.add)) + `<div class="cc-rb-t"><b>Boons and Banes</b>${words ? ` <span class="cc-rb-q cc-rb-g">${words}</span>` : ""}<div class="cc-rb-sub">${rows}</div></div>`);
   }
   const why = m.crit ? `Critical${m.critWhy ? ` · ${m.critWhy}` : ""}` : m.raised ? `Tier ${m.base} → Tier ${m.tier} · Doubles` : m.forced ? "Forced" : "";
   lines.push(`<span class="cc-rb-n cc-rb-tot"><b class="cc-total">${esc(m.total)}</b></span><div class="cc-rb-t cc-rb-tot"><span class="cc-rb-end"><span class="cc-rb-vs">Total</span>${why ? `<span class="cc-rb-res"><span class="cc-rb-why">${esc(why)}</span></span>` : ""}</span></div>`);
@@ -259,7 +260,7 @@ export function poolLines(parts) {
  */
 export const riderHtml = h => (/<a\b|class="fxname"|data-twod12-inline/.test(h)
   ? `<div class="cc-rider cc-rflow"><span class="cc-rtext"><span class="cc-rarrow" aria-hidden="true">↳</span> ${h}</span></div>`
-  : `<div class="cc-rider"><span aria-hidden="true">↳</span> <span class="cc-rchip">${h}</span></div>`);
+  : `<div class="cc-rider"><span class="cc-rarrow" aria-hidden="true">↳</span> <span class="cc-rchip">${h}</span></div>`);
 /** The outcome of one Tier: the damage line, then each rider on its own line ("↳ Pushed 2"). o: { parts, riders: [html] } */
 export function outcomeHtml(o, { none = "" } = {}) {
   const dmg = poolLines(o?.parts);
@@ -413,14 +414,29 @@ export function attackCardHtml(m, view = FULL_VIEW) {
     return `<div class="cc-card cc-attack many v398 ${mCls}${settled ? " settled" : ""}">${head}${special}${sharedBar(allTop)}<div class="cc-groups2">${tgroups}</div>${stateAfter}${d.note}${effects}${m.extraHtml ?? ""}${des}${pf}</div>`;
   }
   const dmgTop = m.hasDamage ? `<button type="button" class="cc-btn small primary" data-twod12="rollDamage"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>` : "";
-  const crows = rows.map((r, i) => `<div class="cc-crow">${tierPill(r.tier, r.crit, false, !!r.doubles)}<span class="cc-cname">${esc(r.name)}</span><span class="cc-cdef">${hide ? "" : `<span class="cc-badge${vsk(r.dcLabel)}">${esc(r.dcLabel ?? "DC")} ${r.dc}</span>`}${defText(r, true) ? `<span>${esc(defText(r, true))}</span>` : ""}</span>${ladderHtml(r, { hide, thin: true, id: `r${i}` })}${keptNote(r) ? `<div class="cc-muted cc-kept">${esc(keptNote(r))}</div>` : ""}${breakdownHtml(r, { hide, id: `r${i}` })}</div>`).join("");
-  const groups = [3, 2, 1].map(t => {
-    const who = rows.filter(r => r.tier === t);
+  const stem = n => String(n ?? "").replace(/\s+\d+$/, "");
+  const preRow = ({ r, k }) => {
+    const def = defText(r, hide);
+    const meta = def ? `<span class="cc-cdef">${esc(def)}</span>` : "";
+    const tot = hide ? "" : `<span class="cc-svtot">${esc(r.total)}</span>`;
+    return `<div class="cc-trow cc-mtrow"><button type="button" class="cc-cnbtn" data-cc-toggle="r${k}" aria-expanded="false"><span class="cc-cname">${esc(r.name)}</span>${meta}${tot}${chevSvg}</button>${keptNote(r) ? `<div class="cc-muted cc-kept">${esc(keptNote(r))}</div>` : ""}${breakdownHtml(r, { hide, id: `r${k}` })}</div>`;
+  };
+  const preGroups = [3, 2, 1].map(t => {
+    const who = rows.map((r, k) => ({ r, k })).filter(x => x.r.tier === t);
     if (!who.length) return "";
-    const out = outcomeHtml(m.outcomes?.[t]);
-    return `<div class="cc-tgroup"><div class="cc-ghd">${tierPill(t, false, true)}<span class="cc-who">${who.map(r => `<span class="cc-nchip">${esc(r.name)}</span>`).join("")}</span></div>${out}${t === 3 ? critLine(m, who, hide) : ""}</div>`;
+    const anyCrit = who.some(x => x.r.crit), anyDbl = who.some(x => x.r.doubles);
+    const dline = poolLines(m.outcomes?.[t]?.parts);
+    const riders = (m.outcomes?.[t]?.riders ?? []).filter(Boolean).map(riderHtml).join("");
+    const clusters = [];
+    for (const x of who) { const c = clusters.find(y => stem(y[0].r.name) === stem(x.r.name)); if (c) c.push(x); else clusters.push([x]); }
+    const lines = clusters.map((cl, ci) => {
+      if (cl.length === 1) return preRow(cl[0]);
+      const id = `pc${t}_${ci}`;
+      return `<div class="cc-trow cc-clus"><button type="button" class="cc-cnbtn cc-clusbtn" data-cc-toggle="${id}" aria-expanded="false"><span class="cc-cname">${cl.length}× ${esc(stem(cl[0].r.name))}</span>${chevSvg}</button></div><div class="cc-break cc-clp" data-cc-panel="${id}">${cl.map(preRow).join("")}</div>`;
+    }).join("");
+    return `<div class="cc-tg2"><div class="cc-tg2h">${tierPill(t, anyCrit, true, anyDbl)}${dline ? `<span class="cc-tg2d"><span class="cc-dmgline">${dline}</span></span>` : ""}</div>${riders}${t === 3 ? critLine(m, who.map(x => x.r), hide) : ""}<div class="cc-trows">${lines}</div></div>`;
   }).join("");
-  return `<div class="cc-card cc-attack many ${mCls}">${head}${special}${sharedBar(dmgTop)}<div class="cc-crows">${crows}</div><div class="cc-groups">${groups}</div>${stateAfter}${effects}${dpart}${m.extraHtml ?? ""}${des}${pf}</div>`;
+  return `<div class="cc-card cc-attack many ${mCls}">${head}${special}${sharedBar(dmgTop)}<div class="cc-groups2">${preGroups}</div>${stateAfter}${effects}${dpart}${m.extraHtml ?? ""}${des}${pf}</div>`;
 }
 
 /* ------------------------------------------------------------------ the Save card */
