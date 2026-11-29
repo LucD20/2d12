@@ -234,7 +234,7 @@ export function breakdownHtml(r, { hide = false, save = false, id = "", open = f
     lines.push(num(sg(m.add), scls(m.add)) + `<div class="cc-rb-t"><b>Boons and Banes</b>${words ? ` <span class="cc-rb-q cc-rb-g">${words}</span>` : ""}<div class="cc-rb-sub">${rows}</div></div>`);
   }
   const why = m.crit ? `Critical${m.critWhy ? ` · ${m.critWhy}` : ""}` : m.raised ? `Tier ${m.base} → Tier ${m.tier} · Doubles` : m.forced ? "Forced" : "";
-  lines.push(`<span class="cc-rb-n cc-rb-tot"><b class="cc-total">${esc(m.total)}</b></span><div class="cc-rb-t cc-rb-tot"><span class="cc-rb-end"><span class="cc-rb-vs">Total</span>${why ? `<span class="cc-rb-res"><span class="cc-rb-why">${esc(why)}</span></span>` : ""}</span></div>`);
+  lines.push(`<div class="cc-rb-tot cc-rb-totrow"><span class="cc-rb-vs">Total</span>${why ? `<span class="cc-rb-why">${esc(why)}</span>` : ""}<b class="cc-total">${esc(m.total)}</b></div>`);
   // v0.0.347: "Applied": the effects this roll's damage takes something from (Killer's Focus), each a link that opens it (a line of its own under the total)
   const app = (applied ?? []).length ? `<div class="cc-rb-app">Applied: ${applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}" aria-label="Open ${esc(a.name)}"><i class="fa-solid fa-sparkles" aria-hidden="true"></i>${esc(a.name)}</a>` : `<span>${esc(a.name)}</span>`)).join(", ")}</div>` : "";
   return `<div class="cc-break cc-rb${open ? " open" : ""}" data-cc-panel="${esc(id)}">${lead ? `<p class="cc-rb-lead">${esc(lead)}</p>` : ""}<div class="cc-rb-sum">${lines.join("")}</div>${app}</div>`;
@@ -377,6 +377,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   const sh = m.shared ?? {};
   const reBtn = view.author && !m.locked && !m.dmg && m.tline?.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="${esc(m.tline?.retargetKind ?? "retargetAction")}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
   const sharedBar = actHtml => `<div class="cc-shared"><span class="cc-shl">${(sh.d ?? []).map(dieGroup).join("")}${sh.mod ? `<span class="cc-shmod">${sg(sh.mod)}</span>` : ""}</span><span class="cc-shr">${reBtn}${actHtml}</span></div>${(m.applied ?? []).length ? `<div class="cc-applied-row"><span class="cc-bl">Applied</span> ${m.applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}"><i class="fa-solid fa-sparkles"></i>${esc(a.name)}</a>` : esc(a.name))).join(" ")}</div>` : ""}`;
+  const isNoEffect = rs => !rs.length || (rs.length === 1 && /^no effect\.?$/i.test(String(rs[0]).replace(/<[^>]+>/g, "").trim()));
   if (m.dmg) {
     const d = dmgParts(m.dmg, view, { riders: false, idp: "d" });
     const tiers = [...new Set([...rows.map(r => r.tier), ...d.groups.map(g => g.tier)])].filter(t => t > 0).sort((a, b) => b - a);
@@ -385,11 +386,15 @@ export function attackCardHtml(m, view = FULL_VIEW) {
     const tgroups = tiers.map(t => {
       const who = rows.map((r, k) => ({ r, k })).filter(x => x.r.tier === t);
       const gi = d.groups.findIndex(g => g.tier === t), g = gi >= 0 ? d.groups[gi] : null;
-      const dline = g ? d.poolsOf(gi) : outcomeHtml(m.outcomes?.[t]).replace(/<div class="cc-dmgline">([\s\S]*?)<\/div>.*/, "$1");
+      const hasDmg = g ? (g.comps ?? []).length > 0 && d.sum(g.comps) > 0 : !!poolLines(m.outcomes?.[t]?.parts);
+      const rawRiders = (m.outcomes?.[t]?.riders ?? []).filter(Boolean);
+      const noEff = !hasDmg && isNoEffect(rawRiders);
+      const dline = noEff ? '<span class="cc-noeff">No effect.</span>' : g ? d.poolBtnOf(gi) : poolLines(m.outcomes?.[t]?.parts);
+      const dbreak = !noEff && g ? d.poolBreakOf(gi) : "";
       const pend = g ? (g.rows ?? []).filter(i => d.rows[i] && !d.rows[i].applied) : [];
       const oneLine = new Set(who.map(({ r }) => String(r.name ?? "").replace(/\s+\d+$/, ""))).size === 1 && who.length > 1;
       const all = view.author && !view.hideTgt && pend.length > 1 && !oneLine ? `<button type="button" class="cc-btn small primary cc-gall" data-twod12="ccApplyAll" data-group="${gi}">Apply all</button>` : "";
-      const riders = (m.outcomes?.[t]?.riders ?? []).filter(Boolean).map(riderHtml).join("");
+      const riders = noEff ? "" : rawRiders.map(riderHtml).join("");
       const oneRow = ({ r, k }) => {
         const di = d.rows.findIndex(x => (x.uuid && x.uuid === r.uuid) || (!x.uuid && x.name === r.name));
         const row = di >= 0 ? d.rowHtml(di, nameBtn(r, k)) : `<div class="cc-trow">${nameBtn(r, k)}</div>`;
@@ -407,7 +412,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
         return `<div class="cc-trow cc-clus">${name}${act}</div><div class="cc-break cc-clp" data-cc-panel="${id}">${cl.map(oneRow).join("")}</div>`;
       }).join("");
       const extra = g ? (g.rows ?? []).filter(i => !rows.some(r => (d.rows[i]?.uuid && d.rows[i].uuid === r.uuid) || d.rows[i]?.name === r.name)).map(i => d.rowHtml(i)).join("") : "";
-      return `<div class="cc-tg2"><div class="cc-tg2h">${tierPill(t, g?.crit ?? false, true)}<span class="cc-tg2d">${dline}</span>${all}</div>${riders}${t === 3 ? critLine(m, who.map(x => x.r), hide) : ""}<div class="cc-trows">${lines}${extra}</div></div>`;
+      return `<div class="cc-tg2"><div class="cc-tg2h">${tierPill(t, g?.crit ?? false, true)}<span class="cc-tg2d">${dline}</span>${all}</div>${dbreak}${riders}${t === 3 ? critLine(m, who.map(x => x.r), hide) : ""}<div class="cc-trows">${lines}${extra}</div></div>`;
     }).join("");
     const pendAll = d.rows.filter(r => !r.applied);
     const allTop = view.author && !view.hideTgt && pendAll.length > 1 ? `<button type="button" class="cc-btn small primary" data-twod12="ccApplyAll">Apply all</button>` : "";
@@ -426,7 +431,9 @@ export function attackCardHtml(m, view = FULL_VIEW) {
     if (!who.length) return "";
     const anyCrit = who.some(x => x.r.crit), anyDbl = who.some(x => x.r.doubles);
     const dline = poolLines(m.outcomes?.[t]?.parts);
-    const riders = (m.outcomes?.[t]?.riders ?? []).filter(Boolean).map(riderHtml).join("");
+    const rawRiders = (m.outcomes?.[t]?.riders ?? []).filter(Boolean);
+    const noEff = !dline && isNoEffect(rawRiders);
+    const riders = noEff ? "" : rawRiders.map(riderHtml).join("");
     const clusters = [];
     for (const x of who) { const c = clusters.find(y => stem(y[0].r.name) === stem(x.r.name)); if (c) c.push(x); else clusters.push([x]); }
     const lines = clusters.map((cl, ci) => {
@@ -434,7 +441,8 @@ export function attackCardHtml(m, view = FULL_VIEW) {
       const id = `pc${t}_${ci}`;
       return `<div class="cc-trow cc-clus"><button type="button" class="cc-cnbtn cc-clusbtn" data-cc-toggle="${id}" aria-expanded="false"><span class="cc-cname">${cl.length}× ${esc(stem(cl[0].r.name))}</span>${chevSvg}</button></div><div class="cc-break cc-clp" data-cc-panel="${id}">${cl.map(preRow).join("")}</div>`;
     }).join("");
-    return `<div class="cc-tg2"><div class="cc-tg2h">${tierPill(t, anyCrit, true, anyDbl)}${dline ? `<span class="cc-tg2d"><span class="cc-dmgline">${dline}</span></span>` : ""}</div>${riders}${t === 3 ? critLine(m, who.map(x => x.r), hide) : ""}<div class="cc-trows">${lines}</div></div>`;
+    const headRight = noEff ? '<span class="cc-tg2d"><span class="cc-noeff">No effect.</span></span>' : dline ? `<span class="cc-tg2d"><span class="cc-dmgline">${dline}</span></span>` : "";
+    return `<div class="cc-tg2"><div class="cc-tg2h">${tierPill(t, anyCrit, true, anyDbl)}${headRight}</div>${riders}${t === 3 ? critLine(m, who.map(x => x.r), hide) : ""}<div class="cc-trows">${lines}</div></div>`;
   }).join("");
   return `<div class="cc-card cc-attack many ${mCls}">${head}${special}${sharedBar(dmgTop)}<div class="cc-groups2">${preGroups}</div>${stateAfter}${effects}${dpart}${m.extraHtml ?? ""}${des}${pf}</div>`;
 }
@@ -488,7 +496,8 @@ export function saveCardHtml(m, view = FULL_VIEW) {
     const tgroups = tiers.map(t => {
       const who = cs.map((c, i) => ({ c, i })).filter(x => x.c.result?.tier === t);
       const gi = d ? d.groups.findIndex(g => g.tier === t) : -1, g = gi >= 0 ? d.groups[gi] : null;
-      const dline = g ? d.poolsOf(gi) : `<span class="cc-stxt">${inline(t)}</span>`;
+      const dline = g ? d.poolBtnOf(gi) : `<span class="cc-stxt">${inline(t)}</span>`;
+      const dbreak = g ? d.poolBreakOf(gi) : "";
       const riders = g ? (m.tiers?.[t]?.riders ?? []).filter(Boolean).map(riderHtml).join("") : "";
       const crows = who.map(({ c, i }) => {
         const nameBtn = `<button type="button" class="cc-cnbtn cc-svbtn" data-cc-toggle="s${i}" aria-expanded="false"><span class="cc-cname">${esc(c.name)}</span><span class="cc-svtot">${c.result.total}</span></button>`;
@@ -496,7 +505,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
         const row = di >= 0 ? d.rowHtml(di, nameBtn) : `<div class="cc-trow cc-svrow">${nameBtn}</div>`;
         return row + breakdownHtml(c.result, { save: true, id: `s${i}` });
       }).join("");
-      return `<div class="cc-tg2 t${t}"><div class="cc-tg2h">${tierPill(t)}<span class="cc-tg2d">${dline}</span></div>${riders}<div class="cc-trows">${crows}</div></div>`;
+      return `<div class="cc-tg2 t${t}"><div class="cc-tg2h">${tierPill(t)}<span class="cc-tg2d">${dline}</span></div>${dbreak}${riders}<div class="cc-trows">${crows}</div></div>`;
     }).join("");
     const pendingRows = unrolled.length ? `<div class="cc-crows">${cs.map((c, i) => c.result ? "" : `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(c.name)}</span><span class="cc-cdef">${view.owns(c.uuid) ? rollBtn(i) : '<span class="cc-muted">Waiting…</span>'}</span></div>`).join("")}</div>` : "";
     body = `<div class="cc-groups2 cc-svgrp">${tgroups}</div>${pendingRows}${d?.note ?? ""}`;
@@ -816,12 +825,17 @@ function dmgParts(m, view = FULL_VIEW, { riders = true, idp = "g", retarget = ""
     return `<div class="cc-trow">${reBtn}${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}${view.author ? `<button type="button" class="cc-icon small cc-eq" data-cc-more="${i}" aria-expanded="false" aria-label="Damage breakdown"><i class="fa-solid fa-equals" aria-hidden="true"></i></button><button type="button" class="cc-btn small primary cc-rbtn" data-twod12="ccApply" data-row="${i}" data-factor="1" data-ctx="apply">Apply</button>${afterBtn}<div class="cc-adjrow ondemand">${led}</div>` : afterBtn}</div>`;
   };
   const many = groups.length > 1 || rows.length > 1;
-  const poolsOf = gi => {
-    const g = groups[gi] ?? { comps: [] }, id = `${idp}${gi}`, insts = mergeInstances(instancesOf(g.comps));
+  const poolBtnOf = gi => {
+    const g = groups[gi] ?? { comps: [] }, id = `${idp}${gi}`;
     const vals = `<span class="cc-dmgvals">${poolBlock(g.comps) || '<span class="cc-muted">No damage.</span>'}</span>`;
     const inner = many ? `${vals}${chevSvg}` : `<span class="cc-dmglbl">${chevSvg} Damage</span>${vals}`;
-    return `<button type="button" class="cc-pools${many ? " cc-mtpools" : ""}" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${inner}</button><div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
+    return `<button type="button" class="cc-pools${many ? " cc-mtpools" : ""}" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${inner}</button>`;
   };
+  const poolBreakOf = gi => {
+    const g = groups[gi] ?? { comps: [] }, id = `${idp}${gi}`, insts = mergeInstances(instancesOf(g.comps));
+    return `<div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
+  };
+  const poolsOf = gi => poolBtnOf(gi) + poolBreakOf(gi);
   const body = groups.map((g, gi) => {
     const head = many ? `<div class="cc-ghead">${tierPill(g.tier, g.crit, true)}<span>${poolLinesSummary(g.comps)}</span><b>${sum(g.comps)}</b></div>` : "";
     const rid = riders ? (g.riders ?? []).filter(Boolean).map(riderHtml).join("") : "";
@@ -833,7 +847,7 @@ function dmgParts(m, view = FULL_VIEW, { riders = true, idp = "g", retarget = ""
   const tagHere = rows.length ? "" : nlTag;
   const all = allBtn || tagHere ? `<div class="cc-applyall">${allBtn}${tagHere}</div>` : "";
   const note = m.note ? `<div class="cc-dnote">${m.note}</div>` : "";
-  return { groups, rows, top, sum, rowHtml, body, all, noTgt, note, poolsOf, nlTag };
+  return { groups, rows, top, sum, rowHtml, body, all, noTgt, note, poolsOf, poolBtnOf, poolBreakOf, nlTag };
 }
 export function damageCardHtml(m, view = FULL_VIEW) {
   const { groups, rows, top, sum, rowHtml, body, all, noTgt, note } = dmgParts(m, view);

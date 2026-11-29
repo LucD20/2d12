@@ -57,7 +57,7 @@ console.log("its lines:", txt(CC.breakdownHtml(sv, { save: true, lead: "Goblin A
 show("the caster Doomed: the Save Favored (v0.0.536)", { d1: [7], d2: [9], dropped: [5], state: "favored", total: 17, dc: 14, tier: 2, base: 2, boonFaces: [], baneFaces: [], mods: [{ v: 1, label: "Instinct" }], sources: [{ name: "Caster Doomed", fav: true }] }, { save: true });
 
 console.log("--- the total line: Doubles, a Critical, hidden Defenses, forced, the Applied line");
-const end = (r, o = {}) => txt(CC.breakdownHtml(r, o).match(/<span class="cc-rb-n cc-rb-tot">[\s\S]*$/)[0]);
+const end = (r, o = {}) => txt(CC.breakdownHtml(r, o).match(/<div class="cc-rb-tot cc-rb-totrow">[\s\S]*$/)[0]);
 console.log("Doubles raise:", end({ d1: [6], d2: [6], total: 15, dc: 14, dcLabel: "AD", tier: 3, base: 2, doubles: true, sources: [], mods: W }));
 console.log("a Critical (Doubles on a Tier 3):", end({ d1: [10], d2: [10], total: 23, dc: 15, dcLabel: "AD", tier: 3, base: 3, doubles: true, crit: true, sources: [], mods: [{ v: 3, label: "Weapon" }] }));
 console.log("a Critical by 20 over:", end({ d1: [12, 12, 7], d2: [5], total: 36, dc: 13, dcLabel: "AD", tier: 3, base: 3, crit: true, sources: [], mods: W }), "| hidden:", end({ d1: [12, 12, 7], d2: [5], total: 36, dc: 13, dcLabel: "AD", tier: 3, base: 3, crit: true, sources: [], mods: W }, { hide: true }));

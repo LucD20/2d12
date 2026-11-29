@@ -284,19 +284,27 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-pill.crit { background: var(--ui-crit-bg); color: var(--ui-crit-ink); border-color: var(--ui-crit-border); }
 .twod12-type .twod12.chat.cc .cc-card .cc-pill.dbl { box-shadow: 0 0 0 1px var(--ui-crit-border); }
 
-/* Tier Ladder — Direction 3 flush tinted track (no pointing arrow; total is in Result Strip) */
+/* Tier Ladder — Direction 3 flush tinted track (no pointing arrow, no outline, no focus glow) */
 .twod12-type .twod12.chat.cc .cc-card .cc-ladder,
 .twod12-type .twod12.chat.cc .cc-card .cc-ladder.thin {
   position: relative;
   display: block;
   background: transparent;
   border: 0;
+  outline: none;
+  box-shadow: none;
   padding: 0;
   margin: 2px 0 0;
   min-height: 0;
   width: 100%;
   cursor: pointer;
   overflow: visible;
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-ladder:focus,
+.twod12-type .twod12.chat.cc .cc-card .cc-ladder:focus-visible,
+.twod12-type .twod12.chat.cc .cc-card .cc-ladder:hover .cc-bar {
+  outline: none;
+  box-shadow: none;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-arrows {
   display: none;
@@ -308,7 +316,7 @@
   height: 16px;
   border-radius: var(--ui-radius-sm);
   overflow: hidden;
-  border: 1px solid var(--ui-border);
+  border: 0;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-seg {
   display: flex;
@@ -333,7 +341,7 @@
   border-left: 1px solid var(--ui-crit-border);
 }
 
-/* 6. Smooth Slide-Open Breakdowns (.cc-break / .cc-adjrow) — Zero Double Hairlines */
+/* 6. Smooth Slide-Open Breakdowns (.cc-break) — Transparent + Editorial Left Line */
 .twod12-type .twod12.chat.cc .cc-card .cc-break,
 .twod12-type .twod12.chat.cc .cc-card .cc-break.cc-rb,
 .twod12-type .twod12.chat.cc .cc-card .cc-break.dmg {
@@ -342,12 +350,16 @@
   max-height: 0;
   opacity: 0;
   overflow: hidden;
-  padding: 0 8px;
-  margin: 0;
-  background: var(--ui-panel-2);
+  padding: 0 4px 0 9px;
+  margin: 0 0 0 4px;
+  background: transparent;
   border: 0;
+  border-left: 2px solid var(--ui-border);
   border-radius: 0;
-  transition: max-height 0.22s ease, opacity 0.16s ease, padding 0.22s ease;
+  transition: max-height 0.22s ease, opacity 0.16s ease, padding 0.22s ease, margin 0.22s ease;
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-break.cc-rb {
+  border-left-color: var(--ui-rule-gold);
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-break.open,
 .twod12-type .twod12.chat.cc .cc-card .cc-break.cc-rb.open,
@@ -355,8 +367,9 @@
   display: block;
   max-height: 520px;
   opacity: 1;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--ui-hairline);
+  padding: 4px 4px 4px 9px;
+  margin: 2px 0 6px 4px;
+  border-bottom: 0;
 }
 
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-sum {
@@ -380,10 +393,23 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-en.boon { color: var(--ui-boon); }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-en.bane { color: var(--ui-bane); }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-en.off { color: var(--ui-faint); }
-.twod12-type .twod12.chat.cc .cc-card .cc-rb-tot {
-  border-top: 1px solid var(--ui-border);
-  padding-top: 3px;
-  margin-top: 2px;
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-tot,
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-totrow {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--ui-hairline);
+  padding-top: 4px;
+  margin-top: 3px;
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-totrow .cc-total {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ui-ink);
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-q,
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-k { color: var(--ui-mute); font-size: 11px; }
@@ -688,25 +714,26 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-icon.cc-eq { border: 1px solid var(--ui-border); }
 .twod12-type .twod12.chat.cc .cc-card .cc-icon.cc-eq:hover { border-color: var(--ui-rule-gold); }
 
-/* Damage Ledger (.cc-adjrow) — smooth slide-open */
+/* Damage Ledger (.cc-adjrow) — smooth slide-open, transparent + left border */
 .twod12-type .twod12.chat.cc .cc-card .cc-adjrow {
   display: block;
   flex: 1 0 100%;
   max-height: 0;
   opacity: 0;
   overflow: hidden;
-  background: var(--ui-panel-2);
-  border-top: 0;
-  padding: 0 7px;
-  margin-top: 0;
-  transition: max-height 0.22s ease, opacity 0.16s ease, padding 0.22s ease, margin-top 0.22s ease;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid var(--ui-border);
+  padding: 0 4px 0 9px;
+  margin: 0 0 0 4px;
+  transition: max-height 0.22s ease, opacity 0.16s ease, padding 0.22s ease, margin 0.22s ease;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-adjrow.open {
   max-height: 360px;
   opacity: 1;
-  border-top: 1px solid var(--ui-hairline);
-  padding: 5px 7px;
-  margin-top: 3px;
+  border-top: 0;
+  padding: 3px 4px 3px 9px;
+  margin: 2px 0 2px 4px;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-lgh { font-size: 11.5px; font-weight: 700; color: var(--ui-ink); margin-bottom: 2px; }
 .twod12-type .twod12.chat.cc .cc-card .cc-lgl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ui-mute); }
@@ -748,7 +775,10 @@
   gap: 6px;
   min-height: 24px;
 }
-.twod12-type .twod12.chat.cc .cc-card .cc-tg2d { flex: 1; min-width: 0; }
+.twod12-type .twod12.chat.cc .cc-card .cc-tg2d { flex: 1; min-width: 0; display: flex; align-items: center; }
+.twod12-type .twod12.chat.cc .cc-card .cc-tg2d .cc-pools.cc-mtpools { margin-left: auto; width: auto; }
+.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-tg2d .cc-ptot { display: inline !important; }
+.twod12-type .twod12.chat.cc .cc-card .cc-noeff { font-size: 12px; color: var(--ui-mute); font-weight: 500; }
 .twod12-type .twod12.chat.cc .cc-card .cc-crow {
   display: flex;
   flex-wrap: wrap;
