@@ -13,6 +13,14 @@
   font-family: var(--ui-font-body);
   font-variant-numeric: lining-nums tabular-nums;
   container-type: inline-size;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-body,
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-main,
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-scroll {
+  flex: 0 0 auto;
+  overflow: visible;
 }
 
 /* 1. Illuminated Nameplate (PC gold double-rule / NPC rank accent) */
@@ -134,7 +142,16 @@
   font-size: 12px;
   font-weight: 700;
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-guard .k,
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-guard .k {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ui-guard-ink);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-guard .stat-sym {
+  vertical-align: 0;
+  margin-right: 0;
+}
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-guard b {
   color: var(--ui-guard-ink);
 }
@@ -271,12 +288,20 @@
   color: var(--ui-mute);
   opacity: 0.8;
 }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ld {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ld > span {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 4px;
   font-size: 11.5px;
+  line-height: 1.25;
+  height: auto;
   color: var(--ui-mute);
+  white-space: nowrap;
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ld > span.lit {
   color: var(--ui-gold);

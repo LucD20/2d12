@@ -5,11 +5,11 @@
    "items": [
     {
      "id": "ui-actor-sheets",
-     "v": "v0.0.551",
-     "title": "Direction 3 PC & NPC Actor Sheets (AP Diamonds, Option F Strike Bars, Zero-Jump Down)",
-     "do": "Open Aveline's PC sheet and Orc Warrior's NPC sheet in combat; resize Aveline's sheet narrow (~550px) and wide (~800px), and reduce Aveline's Health to 0 to trigger the Down banner.",
-     "expect": "Preserves the proven ps2 Actions layout with Direction 3 illuminated framing, small-caps serif headers, diamond frequency icons next to each Action section, locked blue AP diamonds, Option F upright crimson Strike tally bars, high-legibility Guard pill, antique-gold Defense/Movement icons with no extra divider under Vigor/Resolve, and a compact overlay Down banner that adds 0px height shift.",
-     "rev": 1
+     "v": "v0.0.556",
+     "title": "Direction 3 PC & NPC Actor Sheets (Whole-Sheet Scroll, Heater Guard Icon, Escalation Column, Option A Action Preview)",
+     "do": "Open Aveline's PC sheet and Orc Warrior's NPC sheet in combat; scroll down through the Actions tab, click an Action row (e.g. Smite) to expand its preview card, check the Guard pill and Escalation rungs, and reduce Aveline's Health to 0 to trigger the Down cell.",
+     "expect": "The whole sheet scrolls smoothly (header scrolls with the tabs), Guard displays a crisp centered heater shield icon, Escalation rungs stack cleanly as a vertical column, and the expanded Action preview uses the Option A editorial layout (run-in bold prose + aligned Tier block with Warm Ochre / Forest Green / Slate Blue / Gold left ticks).",
+     "rev": 2
     }
    ]
   },
@@ -18,19 +18,19 @@
    "items": [
     {
      "id": "ui-roll-dialogs",
-     "v": "v0.0.546",
-     "title": "Direction 3 Attack & Save Roll Dialogs and Pick Windows",
-     "do": "Have Aveline open Smite (targeting Orc Warrior) and Sylwen open Volley (targeting Orc Warrior and Goblin Sneak). Toggle Boons, Banes, Favored, Doomed, Empowered, and Nonlethal; also open a Weapon Hands or Class window.",
-     "expect": "Both normal Attack and Save Action Roll Dialogs use Direction 3 muted framing, small-caps serif headers, flat antique bronze primary Roll buttons with crisp cream ink, muted Palette A Tier rows with colored [V]/[R] damage intact, and all manual modifier controls working cleanly in Dark and Light themes.",
-     "rev": 1
+     "v": "v0.0.556",
+     "title": "Direction 3 Editorial Roll Dialogs (Option A Card, SVG Symbols, Header AP Tabs, Footer Live Formula & +1 AP Spender)",
+     "do": "Have Aveline open Smite (targeting Orc Warrior), Durgan open Relocate or Trip (multi-version + multi-attribute), and Sylwen open Volley (targeting Orc Warrior and Goblin Sneak). Toggle Boons, Banes, Favored, Doomed, Empowered, and Smite's +1 AP spender; also test with Bloodied / Strained active.",
+     "expect": "Action Card uses Option A run-in prose + aligned Tier block (Flavor kept); multi-version AP tabs sit cleanly in the card header so dual Attribute/Weapon Roll buttons never overflow; Quick-Add buttons stay on one line with crisp distinct SVG symbols (▲/▼/▲▲/▼▼/✦); active state effects appear before Empowered; footer shows quiet live formula (and Save's live target Bane/Boon translation) + optional +1 AP spender toggle beside Roll.",
+     "rev": 2
     },
     {
      "id": "ui-item-sheets",
-     "v": "v0.0.546",
-     "title": "Direction 3 Item Sheets & Utility Windows",
-     "do": "Open Aveline's Smite (Action), Arming Sword (Weapon), Paladin (Class), and an Effect item sheet; open the Encounter Log and Initiative window.",
-     "expect": "All item sheets and utility windows follow Foundry's Applications color scheme automatically (Dark and Light) with Direction 3 headers, small-caps tabs, and flat antique bronze active/primary buttons.",
-     "rev": 1
+     "v": "v0.0.556",
+     "title": "Direction 3 Item Sheets & Option A Solo Cards",
+     "do": "Open Aveline's Smite (Action), Arming Sword (Weapon), Paladin (Class), and an Effect item sheet; also click Card on a chat message.",
+     "expect": "Solo Action Cards and Item Sheet previews use the unified Direction 3 Option A layout (serif small-caps title + frequency diamond, run-in bold prose, aligned Tier block with quiet 3px semantic left ticks, flat Version/Mode subheaders) in Dark and Light themes.",
+     "rev": 2
     }
    ]
   },
@@ -39,11 +39,11 @@
    "items": [
     {
      "id": "ui-chat-cards",
-     "v": "v0.0.543",
-     "title": "Direction 3 Chat cards & flat colored buttons (Dark and Light)",
-     "do": "Have Aveline use Smite on the Orc Warrior, click to expand the written-sum breakdown, roll damage, and have Durgan use Steel Yourself. Switch Foundry's Interface theme between Dark and Light.",
-     "expect": "Chat cards and system cards use the muted Direction 3 illuminated framing, crisp light cream text on dark mode, solid muted Tier badges, and flat colored buttons with no bevel/gradient. Expanding the breakdown keeps all dice, modifiers, and Boon/Bane details legible.",
-     "rev": 1
+     "v": "v0.0.556",
+     "title": "Direction 3 Editorial Chat Cards (Attack, Multi-Target, Unified Save, Non-Roll, Standalone Damage)",
+     "do": "Have Aveline use Smite on Orc Warrior (expand Roll breakdown, click Damage, expand Damage breakdown, click Apply and [=] ledger); have Sylwen use Volley on Orc Warrior and Goblin Sneak (test Roll all / Damage / Apply all / Settled Auto-Fold); have Aveline use Bulwark of Faith and Charge (check long text fade-to-expand). Switch Foundry's Interface theme between Dark and Light.",
+     "expect": "4px semantic left margin bar (Warm Ochre T1 / Forest Green T2 / Slate Blue T3 / Gold Crit / Aubergine Reaction), flat header with frequency diamond and quiet Card button (no Flavor on chat cards), Option B Result Strip + full-width Written-Sum Roll & Damage Breakdowns with polyhedral SVG dice, State Tag Only 1-line post-apply with 0px vertical shift from Damage -> Apply, Retarget preserved until Apply, Unified Save Card with Tiers above targets while waiting and Tier 1 -> Tier 3 in-place merge once rolled, and fade-to-expand on long non-roll prose.",
+     "rev": 2
     }
    ]
   },

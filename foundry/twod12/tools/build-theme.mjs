@@ -394,10 +394,7 @@ const BY_HAND = `
 .twod12-dark .twod12.chat.action.sysmsg > .ahead { background: none !important; border-bottom: 1px solid ${T.hair} !important; }
 .twod12-dark .twod12.chat.sysline > i { color: ${T.gold}; }
 .twod12-dark .twod12.chat.sysline > i[data-ic^="shield"], .twod12-dark .twod12.chat .kw-guard { color: #7fb4ee; }
-/* the ladder: every segment's range can be read when it is not the lit one */
-.twod12-dark .twod12.chat.cc .cc-seg.s1 { background: rgba(143, 42, 34, .38); color: #f3a79e; } .twod12-dark .twod12.chat.cc .cc-seg.s1.lit { background: #8f2a22; color: #fff; }
-.twod12-dark .twod12.chat.cc .cc-seg.s2 { background: rgba(140, 130, 24, .32); color: #e0d65a; } .twod12-dark .twod12.chat.cc .cc-seg.s2.lit { background: #7d7414; color: #fff; }
-.twod12-dark .twod12.chat.cc .cc-seg.s3 { background: rgba(47, 107, 58, .38); color: #8fd69b; } .twod12-dark .twod12.chat.cc .cc-seg.s3.lit { background: #2f6b3a; color: #fff; }
+/* (v0.0.556: legacy Red/Yellow/Green chat ladder overrides retired -> cards-chat.css) */
 .twod12-dark .twod12.chat .kw-bane { color: ${T.bane}; } .twod12-dark .twod12.chat .kw-boon { color: ${T.boon}; }
 /* ---- by hand: the other chat messages */
 .twod12-dark .twod12.chat.rx2, .twod12-dark .twod12.chat.dmg { background: ${T.pg}; border-color: ${T.rule}; color: ${T.ink}; }
@@ -655,11 +652,9 @@ export function foundryThemes(css) {
 const STYLE3 = `
 /* ==== STYLE-3: game words in text take the ink (AP, Guard, Boon, Bane, the Attributes, the Modifiers); the frequency a small mark beside its word ==== */
 .twod12-type :is(.twod12, .classwin, .application, .twod12-hud) :is(.kw-ap, .kw-guard, .kw-bane, .kw-boon, .kw-pos, .kw-neg, .kw-rally, .kw-mv, .at-body, .at-mind, .at-instinct, .at-appeal, .mod-weapon, .mod-power, .mod-signature) { color: inherit !important; }
-.twod12-type .twod12.sheet.pcs .ps-pill:not(.line), .twod12-type .twod12.chat.cc .cc-cost, .twod12-type .twod12.acard.d2 .ap-freq { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-hair) !important; }
-.twod12-type .twod12.sheet.pcs .ps-pill:not(.line)::before, .twod12-type .twod12.chat.cc .cc-cost::before, .twod12-type .twod12.acard.d2 .ap-freq::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; vertical-align: .05em; background: var(--fqm, #888); }
+.twod12-type .twod12.sheet.pcs .ps-pill:not(.line), .twod12-type .twod12.acard.d2 .ap-freq { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-hair) !important; }
+.twod12-type .twod12.sheet.pcs .ps-pill:not(.line)::before, .twod12-type .twod12.acard.d2 .ap-freq::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; vertical-align: .05em; background: var(--fqm, #888); }
 .twod12-type .twod12.sheet.pcs .ps-pill { --fqm: var(--fc); } .twod12-type .twod12.acard.d2 .ap-freq { --fqm: var(--fq); }
-.twod12-type .twod12.chat.cc .cc-cost.f-atwill { --fqm: var(--s-fq-atwill); } .twod12-type .twod12.chat.cc .cc-cost.f-round { --fqm: var(--s-fq-round); } .twod12-type .twod12.chat.cc .cc-cost.f-encounter { --fqm: var(--s-fq-encounter); }
-.twod12-type .twod12.chat.cc .cc-cost.f-turn { --fqm: var(--s-fq-turn); } .twod12-type .twod12.chat.cc .cc-cost.f-daily { --fqm: var(--s-fq-daily); }
 /* the trait chips lose their fills (their group names go with the Action card's Structure pass) */
 .twod12-type .twod12 .ap-chip { background: transparent !important; border-color: transparent !important; color: var(--s-ink) !important; padding-left: 0 !important; padding-right: 0 !important; }
 /* ==== STYLE-3: the Basic Actions' and the Reactions' strips, muted (the frequency's color and Strike's mixed toward the surface) ==== */
@@ -837,47 +832,7 @@ const STYLE3 = `
 .twod12-hud.is-strip .hud-main { align-self: stretch; display: flex; align-items: stretch; }
 .twod12-hud.is-strip .hb-strip { align-items: stretch !important; height: 100%; }
 .twod12-hud.twod12-hud .hb-pc { box-sizing: border-box; height: 100%; max-height: 100%; overflow: hidden; gap: 2px !important; padding: 4px 8px 3px !important; justify-content: space-between; }
-/* ==== v0.0.411 (pack F2; style-book.md step 5, foundry/mockups/card): the Action card in the book's look and Structure (actioncard.mjs, class "st") ==== */
-.twod12-type .twod12.acard.d2.st { display: block; background: color-mix(in srgb, var(--s-gold) 5%, var(--s-pg)) !important; color: var(--s-ink) !important; border: 0 !important; border-top: 2px solid var(--s-gold) !important; border-bottom: 2px solid var(--s-gold) !important; border-radius: 0 !important; outline: 0 !important; box-shadow: none !important; padding: 7px 11px 8px; font: 400 14px/1.5 "Source Sans 3", sans-serif; font-variant-numeric: lining-nums tabular-nums; }
-.twod12-type .twod12.acard.d2.st > .ap-title { display: flex; align-items: baseline; gap: 0 12px; margin: 0 0 2px; padding: 0; background: none !important; border: 0 !important; }
-.twod12-type .twod12.acard.d2.st > .ap-title > b { color: var(--s-gold) !important; font: 700 16px "Source Sans 3", sans-serif; flex: 1 1 auto; }
-.twod12-type .twod12.acard.d2.st > .ap-title .ap-tcost { background: none !important; color: var(--s-ink) !important; font: 600 13px "Source Sans 3", sans-serif; padding: 0; }
-.twod12-type .twod12.acard.d2.st .st-flavor { font: italic 400 14.5px/1.45 "Source Serif 4", Georgia, serif; color: var(--s-mute); margin: 0 0 3px; }
-.twod12-type .twod12.acard.d2.st .st-traits { display: flex; flex-wrap: wrap; align-items: baseline; font-weight: 600; padding-bottom: 2px; margin-bottom: 3px; border-bottom: 1px solid var(--s-gold); }
-.twod12-type .twod12.acard.d2.st .st-dot { font-style: normal; margin: 0 .45em; opacity: .55; }
-.twod12-type .twod12.acard.d2.st .st-auto { margin-left: auto; font-weight: 400; font-size: 12.5px; color: var(--s-mute); white-space: nowrap; }
-.twod12-type .twod12.acard.d2.st .st-auto .autodia { font-size: 13px; }
-.twod12-type .twod12.acard.d2.st .st-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.2rem; }
-.twod12-type .twod12.acard.d2.st .st-grid b, .twod12-type .twod12.acard.d2.st .st-l > b { font-weight: 700; color: var(--s-ink); }
-.twod12-type .twod12.acard.d2.st .st-l { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: 0 .6rem; margin: 1px 0; }
-.twod12-type .twod12.acard.d2.st .st-l > span > p, .twod12-type .twod12.acard.d2.st .st-prose p { margin: 0; }
-.twod12-type .twod12.acard.d2.st .st-prose { display: block; }
-.twod12-type .twod12.acard.d2.st .ap-rid { display: inline; } .twod12-type .twod12.acard.d2.st .ap-rid .arr { display: none; } .twod12-type .twod12.acard.d2.st .ap-rid::before { content: "; "; }
-.twod12-type .twod12.acard.d2.st .st-b { margin-top: 6px; border-top: 1px solid var(--s-rule); padding-top: 4px; }
-.twod12-type .twod12.acard.d2.st .st-traits + .st-b, .twod12-type .twod12.acard.d2.st .st-grid + .st-b { border-top: 0; padding-top: 0; }
-.twod12-type .twod12.acard.d2.st .st-bh { display: flex; align-items: center; gap: .6rem; color: var(--s-gold); font-weight: 700; margin-bottom: 1px; }
-.twod12-type .twod12.acard.d2.st .st-bh > :last-child:not(:first-child) { margin-left: auto; }
-.twod12-type .twod12.acard.d2.st .st-bh .st-why { font-weight: 400; font-size: 12.5px; color: var(--s-mute); margin-left: auto; }
-.twod12-type .twod12.acard.d2.st .st-bh .st-why + * { margin-left: 0 !important; }
-.twod12-type .twod12.acard.d2.st .st-btr { font-weight: 600; }
-.twod12-type .twod12.acard.d2.st .st-b.off > :not(.st-bh) { opacity: .5; }
-.twod12-type .twod12.acard.d2.st .st-live { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--s-hair); }
-.twod12-type .twod12.acard.d2.st .st-live .st-l { align-items: center; } .twod12-type .twod12.acard.d2.st .st-live .st-l > b { font-weight: 600; color: var(--s-mute); }
-.twod12-type .twod12.acard.d2.st .st-live.st-only { display: flex; justify-content: flex-end; }
-.twod12-type .twod12.acard.d2.st .st-roll { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
-.twod12-type .twod12.acard.d2.st .st-m { font-weight: 700; }
-.twod12-type .twod12.acard.d2.st .st-rc.g { color: var(--s-good); } .twod12-type .twod12.acard.d2.st .st-rc.g::before { content: "+ "; font-weight: 700; }
-.twod12-type .twod12.acard.d2.st .st-rc.b { color: var(--s-bad); } .twod12-type .twod12.acard.d2.st .st-rc.b::before { content: "\\25BC  "; font-size: .75em; }
-.twod12-type .twod12.acard.d2.st .st-rc.na { color: var(--s-mute); text-decoration: line-through; }
-.twod12-type .twod12.acard.d2.st .st-roll > .ap-vbtn, .twod12-type .twod12.acard.d2.st .st-roll > .ap-vwrap { margin-left: auto; }
-.twod12-type .twod12.acard.d2.st .ap-vbtn.st-use { font: 600 12.5px/1 "Source Sans 3", sans-serif !important; color: var(--s-ink) !important; background: transparent !important; border: 1px solid var(--s-gold) !important; border-radius: 0 !important; padding: 5px 9px !important; box-shadow: none !important; white-space: nowrap; cursor: pointer; }
-.twod12-type .twod12.acard.d2.st .ap-vbtn.st-use:hover, .twod12-type .twod12.acard.d2.st .ap-vbtn.st-use:focus-visible { background: var(--s-gold) !important; color: var(--s-pg) !important; outline: 0; }
-.twod12-type .twod12.acard.d2.st .ap-vbtn.st-use.no { border-style: dashed !important; color: var(--s-mute) !important; text-decoration: line-through; cursor: pointer; }
-.twod12-type .twod12.acard.d2.st .ap-vbtn.st-use.no:hover { background: color-mix(in srgb, var(--s-gold) 12%, transparent) !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.acard.d2.st .chg { font-size: 13px; font-weight: 600; white-space: nowrap; } .twod12-type .twod12.acard.d2.st .chg.up { color: var(--s-good) !important; } .twod12-type .twod12.acard.d2.st .chg.down { color: var(--s-bad) !important; }
-.twod12-type .twod12.acard.d2.st .st-ruler { font-size: 12px; color: var(--s-mute); margin-top: 4px; }
-.twod12-type .twod12.acard.d2.st .ap-grant { margin: 3px 0 6px 10px; }
-.twod12-type .twod12.acard.d2.st .pool-b { color: var(--s-vig) !important; font-weight: 600; } .twod12-type .twod12.acard.d2.st .pool-m { color: var(--s-res) !important; font-weight: 600; }
+/* (v0.0.556: legacy Action Card rules retired -> items-dialogs.css Unified Option A Action Card) */
 
 /* ==== Combat Strip polish, scroll chevrons, badges, squad bracket, and STYLE-3 GM AP+R float bar ==== */
 .twod12-type.twod12-type #twod12-carousel .tp-wrap { pointer-events: auto; display: flex; align-items: center; max-width: 100%; gap: 4px; }

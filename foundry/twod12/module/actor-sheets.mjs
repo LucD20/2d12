@@ -56,8 +56,8 @@ import { pickConfirm, pickKeepRemove } from "./pickwindow.mjs";
 import { sysLine } from "./sysmsg.mjs";
 // What keeps its scroll position when the sheet is drawn again (v0.0.165): the window, the side panel, the main pane and each tab.
 // (v0.0.164's "scrollable" parts were not enough: the tab is shown after Foundry puts the position back, and a hidden element can't be scrolled.)
-const SCROLL_SEL = ".window-content, .np, .mn, .ps-scroll, .tab[data-tab]";   // v0.0.289: .ps-scroll, the character sheet's tab pane
-const scrollKey = el => (el.matches(".tab[data-tab]") ? `tab:${el.dataset.tab}` : el.classList.contains("np") ? "np" : el.classList.contains("ps-scroll") ? `ps:${el.querySelector(".tab.active")?.dataset.tab ?? ""}` : el.classList.contains("mn") ? "mn" : "window");
+const SCROLL_SEL = ".window-content, .twod12.sheet, .np, .mn, .ps-scroll, .tab[data-tab]";   // v0.0.289: .ps-scroll; v0.0.556: .twod12.sheet whole-sheet scroll
+const scrollKey = el => (el.matches(".tab[data-tab]") ? `tab:${el.dataset.tab}` : el.matches(".twod12.sheet") ? "sheet" : el.classList.contains("np") ? "np" : el.classList.contains("ps-scroll") ? `ps:${el.querySelector(".tab.active")?.dataset.tab ?? ""}` : el.classList.contains("mn") ? "mn" : "window");
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 

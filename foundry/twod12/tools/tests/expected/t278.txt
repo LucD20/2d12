@@ -13,7 +13,7 @@ the dialog's dice under the dice rule (Smite by Escalation): true
 the Empowered die is a named part, no '−4 Flat': Empowered []
 One More Arrow's [W] a part of its own: [[1,""],[1,"One More Arrow"]]
 a Requirement only warns: true | Immobilized still stops a move: true
-the Save card folds once its damage is applied: true true
+the Save card folds once its damage is applied: true false
 --- the looks
 a pill keeps one line: true | the header wraps: true
 trait chips are plain words everywhere: true

@@ -13,15 +13,22 @@
   --ui-panel: #1f1813;
   --ui-panel-2: #282019;
   --ui-band: #32271e;
+  --ui-hover: rgba(239, 230, 213, 0.06);
   --ui-border: #56432c;
+  --ui-hairline: rgba(168, 133, 64, 0.28);
   --ui-rule-gold: #a88540;
-  --ui-rule-inner: rgba(168, 133, 64, 0.26);
+  --ui-rule-inner: rgba(168, 133, 64, 0.24);
 
   /* Ink Hierarchy */
   --ui-ink: #efe6d5;
   --ui-mute: #b8a589;
   --ui-faint: #87755d;
   --ui-gold: #d1ad62;
+  --ui-chev: #f5ecd8;
+  --ui-ok-ink: #8fd1a8;
+  --ui-warn-border: #b87a38;
+  --ui-warn-bg: rgba(184, 122, 56, 0.12);
+  --ui-warn-ink: #e8c391;
 
   /* Flat Semantic Buttons — Consistent Crisp Light Ink, Zero Bevel/Gradient */
   --ui-btn-primary-bg: #7d5b1f;
@@ -59,22 +66,22 @@
   --ui-boon: #9ebee8;
   --ui-bane: #e0968f;
 
-  /* Palette A Tiers — Solid Muted Fills + Consistent Crisp Light Ink */
-  --ui-t1-bg: #873e1c;
-  --ui-t1-tint: rgba(135, 62, 28, 0.22);
+  /* Unified Tiers — Warm Ochre (T1) -> Forest Green (T2) -> Slate Blue (T3) -> Antique Gold (Crit) */
+  --ui-t1-bg: #9a5d1c;
+  --ui-t1-tint: rgba(154, 93, 28, 0.24);
   --ui-t1-ink: #f5ecd8;
 
-  --ui-t2-bg: #1f5e47;
-  --ui-t2-tint: rgba(31, 94, 71, 0.22);
+  --ui-t2-bg: #21634a;
+  --ui-t2-tint: rgba(33, 99, 74, 0.24);
   --ui-t2-ink: #f5ecd8;
 
-  --ui-t3-bg: #275380;
-  --ui-t3-tint: rgba(39, 83, 128, 0.22);
+  --ui-t3-bg: #275585;
+  --ui-t3-tint: rgba(39, 85, 133, 0.26);
   --ui-t3-ink: #f5ecd8;
 
   --ui-crit-bg: #85611a;
-  --ui-crit-border: #c49a45;
-  --ui-crit-tint: rgba(133, 97, 26, 0.22);
+  --ui-crit-border: #c9a14a;
+  --ui-crit-tint: rgba(133, 97, 26, 0.24);
   --ui-crit-ink: #f5ecd8;
 
   /* Frequencies — Muted Heraldic Marks */
@@ -148,20 +155,27 @@
   --ui-panel: #f4ebd8;
   --ui-panel-2: #e7d9ba;
   --ui-band: #dacaa1;
+  --ui-hover: rgba(36, 25, 15, 0.06);
   --ui-border: #9c814c;
+  --ui-hairline: rgba(125, 91, 31, 0.28);
   --ui-rule-gold: #78571e;
-  --ui-rule-inner: rgba(120, 87, 30, 0.26);
+  --ui-rule-inner: rgba(120, 87, 30, 0.24);
 
   /* Ink Hierarchy */
   --ui-ink: #24190f;
   --ui-mute: #594631;
   --ui-faint: #826d52;
   --ui-gold: #735016;
+  --ui-chev: #24190f;
+  --ui-ok-ink: #1e5e44;
+  --ui-warn-border: #9e5c14;
+  --ui-warn-bg: rgba(158, 92, 20, 0.12);
+  --ui-warn-ink: #6e3c09;
 
   /* Flat Semantic Buttons — Light */
-  --ui-btn-primary-bg: #3b2a19;
-  --ui-btn-primary-hover: #291c10;
-  --ui-btn-primary-ink: #f4ebd8;
+  --ui-btn-primary-bg: #7d5b1f;
+  --ui-btn-primary-hover: #916a24;
+  --ui-btn-primary-ink: #f7f0e0;
   --ui-btn-secondary-bg: #e7d9ba;
   --ui-btn-secondary-hover: #dacaa1;
   --ui-btn-secondary-border: #8c703c;
@@ -194,23 +208,23 @@
   --ui-boon: #244775;
   --ui-bane: #852b25;
 
-  /* Palette A Tiers — Light */
-  --ui-t1-bg: #8c3d18;
-  --ui-t1-tint: rgba(140, 61, 24, 0.12);
-  --ui-t1-ink: #f4ebd8;
+  /* Unified Tiers — Light (Warm Ochre -> Forest Green -> Slate Blue -> Gold) */
+  --ui-t1-bg: #9e5c14;
+  --ui-t1-tint: rgba(158, 92, 20, 0.16);
+  --ui-t1-ink: #f7f0e0;
 
-  --ui-t2-bg: #1c5c44;
-  --ui-t2-tint: rgba(28, 92, 68, 0.12);
-  --ui-t2-ink: #f4ebd8;
+  --ui-t2-bg: #1e5e44;
+  --ui-t2-tint: rgba(30, 94, 68, 0.16);
+  --ui-t2-ink: #f7f0e0;
 
   --ui-t3-bg: #214e7d;
-  --ui-t3-tint: rgba(33, 78, 125, 0.12);
-  --ui-t3-ink: #f4ebd8;
+  --ui-t3-tint: rgba(33, 78, 125, 0.16);
+  --ui-t3-ink: #f7f0e0;
 
-  --ui-crit-bg: #9e7720;
-  --ui-crit-border: #78571e;
-  --ui-crit-tint: rgba(158, 119, 32, 0.15);
-  --ui-crit-ink: #f4ebd8;
+  --ui-crit-bg: #8a6214;
+  --ui-crit-border: #b88a28;
+  --ui-crit-tint: rgba(138, 98, 20, 0.18);
+  --ui-crit-ink: #f7f0e0;
 
   /* Frequencies — Light */
   --ui-fq-atwill: #3f6626;

@@ -272,21 +272,37 @@ export function outcomeHtml(o, { none = "" } = {}) {
 
 /* ------------------------------------------------------------------ the header and the target line */
 const FREQ = { round: "Round", encounter: "Encounter", turn: "Turn", atwill: "At-will", daily: "Daily" };
-export function headHtml(m) {
+const chevSvg = '<svg class="cc-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';
+const marginClsOf = (tier, crit) => (crit ? "cc-m-crit" : tier === 3 ? "cc-m-t3" : tier === 2 ? "cc-m-t2" : "cc-m-t1");
+const isRxCost = m => m?.freq === "reaction" || /\b\d+R\b/.test(String(m?.cost ?? ""));
+const cardBtnHtml = '<button type="button" class="cc-cardbtn" data-twod12="ccCard">Card</button>';
+
+/** v0.0.556 (Direction 3 Option B): full-width editorial result strip (Tier pill + Total vs AD/DC + chevron + full-width ladder). */
+export function resultStripHtml(r, { hide = false, id = "r0", save = false } = {}) {
+  const raised = !save && (r.tier > (r.base ?? r.tier));
+  const pill = tierPill(r.tier, !save && !!r.crit, true, !save && !!r.doubles);
+  const vs = hide && !save ? "" : `<span class="cc-res-vs">vs ${esc(r.dcLabel ?? "DC")} ${esc(r.dc)}</span>`;
+  const tag = !save && r.crit ? '<span class="cc-res-tag crit">Critical</span>' : raised ? '<span class="cc-res-tag dbl">Doubles ↑</span>' : r.forced ? '<span class="cc-res-tag">Forced</span>' : "";
+  return `<div class="cc-res"><button type="button" class="cc-res-hd" data-cc-toggle="${esc(id)}" aria-expanded="false">${pill}<b class="cc-res-tot">${esc(r.total)}</b>${vs}${tag}${chevSvg}</button>${ladderHtml(save ? { ...r, crit: false, dcLabel: "DC" } : r, { hide, id })}</div>`;
+}
+
+export function headHtml(m, { cardBtn = true } = {}) {
+  const fqKey = isRxCost(m) ? "reaction" : (m.freq || "");
   const chip = [FREQ[m.freq] ?? "", m.cost].filter(Boolean).join(" · ");
-  // v0.0.303 (Lucas): the automation diamond beside the name (config.mjs autoChip; its rank and what is done by hand on hover)
-  return `<div class="cc-head"><b class="cc-name">${esc(m.name)}${m.auto ?? ""}</b>${chip ? `<span class="cc-cost f-${esc(m.freq || "none")}">${esc(chip)}</span>` : ""}</div>${m.traitsHtml ? `<div class="cc-traits">${m.traitsHtml}</div>` : ""}`;
+  const fqDot = fqKey && fqKey !== "none" ? `<i class="cc-fq fq-${esc(fqKey)}" aria-hidden="true"></i>` : "";
+  const cbtn = cardBtn ? cardBtnHtml : "";
+  // v0.0.556: flat editorial header with frequency diamond; quiet Card button sits on the traits row (or header when no traits)
+  if (m.traitsHtml) {
+    return `<div class="cc-head"><b class="cc-name">${esc(m.name)}${m.auto ?? ""}</b>${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div><div class="cc-traits"><span class="cc-trlist">${m.traitsHtml}</span>${cbtn}</div>`;
+  }
+  return `<div class="cc-head"><b class="cc-name">${esc(m.name)}${m.auto ?? ""}</b>${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}${cbtn}</div>`;
 }
 /**
  * v0.0.285 (Lucas, after v0.0.284): the attack card's target goes to the bottom, beside its buttons, as on the damage message: the top keeps
  * "Targets ✦ Distance" (the area button for an Area Action); the bottom row has the retarget button, "→ the target" and Damage / Card.
  */
 export function metaLineHtml(m) {
-  const t = m.tline ?? {}, star = '<span class="cc-star" aria-hidden="true">\u2726</span>';
-  // v0.0.395 (Lucas: "It is saying 'Two creatures' only, didnt we change to always say what each element is?"): each fact named, in the card
-  // Structure's order (book/cards/card-structure.md, the grid: Distance, Area, Target)
-  // v0.0.396 (Lucas: "Didn't we change how this is? The ✦?"): the Structure's grid has no star: Distance and Area at the left, Target at the right
-  void star;
+  const t = m.tline ?? {};
   const left = [
     t.dist ? `<span><b class="cc-ml">Distance:</b> ${esc(t.dist)}</span>` : "",
     t.area ? `<span><b class="cc-ml">Area:</b> ${t.area}</span>` : ""
@@ -295,20 +311,15 @@ export function metaLineHtml(m) {
   return left || right ? `<div class="cc-tline meta"><span class="cc-mll">${left}</span>${right}</div>` : "";
 }
 export function footHtml(m, view = FULL_VIEW, { damage = "rollDamage", hasDamage = m.hasDamage, locked = m.locked, target = true } = {}) {   // v0.0.287: the Save card's too
-  // v0.0.296 (Lucas: "the target should be kept at the bottom"): the target and the retarget stay on the bottom row (v0.0.285 / v0.0.287); target: false = buttons only
-  if (!target) return `<hr class="cc-hr"><div class="cc-foot">${hasDamage ? `<button type="button" class="cc-btn small primary" data-twod12="${damage}"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>` : ""}<span class="cc-ftgt"></span><button type="button" class="cc-btn small" data-twod12="ccCard">Card</button></div>`;
+  if (!target) return hasDamage ? `<div class="cc-foot">${`<button type="button" class="cc-btn small primary" data-twod12="${damage}"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>`}</div>` : "";
   const t = m.tline ?? {}, n = t.names ?? [];
   const names = n.length === 1 ? `<b class="cc-tname">${esc(n[0])}</b>` : n.length ? `<b class="cc-tname">${n.length} targets</b>` : '<span class="cc-muted">No target</span>';
   const re = view.author && !locked && t.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="${esc(t.retargetKind ?? "retargetAction")}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
   const dmg = hasDamage ? `<button type="button" class="cc-btn small primary" data-twod12="${damage}"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>` : "";
-  return `<hr class="cc-hr"><div class="cc-foot">${re}<span class="cc-ftgt"><span aria-hidden="true">\u2192</span> ${names}</span>${dmg}<button type="button" class="cc-btn small" data-twod12="ccCard">Card</button></div>`;
+  return `<div class="cc-foot">${re}<span class="cc-ftgt">${names}</span>${dmg}</div>`;
 }
-/** v0.0.388 (pack ONE): the bottom row of a one-target card holding its damage: the target's damage row (its name, Apply or Took and Undo, Full /
- *  Half / Double behind the sliders) in the place of "→ target" and Damage; Card at the right. No retarget once the damage is rolled. */
-// v0.0.389 (Lucas: "without a target looks weird"): no target yet: the bottom row reads as before the damage ("→ No target"), the crosshair targets the
-// selected tokens for the damage (the damage card's "Target the selected tokens"); no Lethal tag or wide button under the card.
-const noTargetFoot = view => `${view.author ? '<button type="button" class="cc-icon" data-twod12="ccDmgTarget" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>' : ""}<span class="cc-ftgt"><span aria-hidden="true">\u2192</span> <span class="cc-muted">No target</span></span>`;
-export const dmgFootHtml = (din, view = FULL_VIEW) => `<hr class="cc-hr"><div class="cc-foot cc-dfoot">${din.row || noTargetFoot(view)}${din.hasCard ? "" : '<button type="button" class="cc-btn small" data-twod12="ccCard">Card</button>'}</div>${din.extra ?? ""}`;
+const noTargetFoot = view => `${view.author ? '<button type="button" class="cc-icon" data-twod12="ccDmgTarget" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>' : ""}<span class="cc-ftgt"><span class="cc-muted">No target</span></span>`;
+export const dmgFootHtml = (din, view = FULL_VIEW) => `<div class="cc-foot cc-dfoot">${din.row || noTargetFoot(view)}</div>${din.extra ?? ""}`;
 const designerFoot = (lines, view) => (view.designer && lines.filter(Boolean).length ? `<div class="cc-designer">${lines.filter(Boolean).join("<br>")}</div>` : "");
 const playerFoot = txt => `<div class="cc-pfoot">${esc(txt)}</div>`;
 
@@ -341,38 +352,32 @@ export function showStateLine(m, label) {
 export function attackCardHtml(m, view = FULL_VIEW) {
   const hide = view.hideDef, rows = m.rows ?? [], one = rows.length <= 1;
   // v0.0.388 (pack ONE): the damage, once rolled, is drawn on this card (m.dmg); the Damage button goes
-  const din = m.dmg ? damageInHtml(m.dmg, view) : null, inMain = one && din?.compact;
+  const din = m.dmg ? damageInHtml(m.dmg, view, { retarget: one && view.author && !m.locked && m.tline?.retarget !== false ? (m.tline?.retargetKind ?? "retargetAction") : "" }) : null, inMain = one && din?.compact;
+  const settled = (m.dmg?.rows ?? []).length > 0 && m.dmg.rows.every(x => x.applied);
   const btns = inMain ? dmgFootHtml(din, view) : footHtml(m, view, din ? { hasDamage: false, locked: true } : {});
   const dpart = din && !inMain ? din.part : "";
   // v0.0.429: an Effect the card writes above the roll is among its top lines (drawn once, there)
-  const effects = m.effectsHtml && rows.some(r => r.tier >= (m.effectsFrom ?? 1)) && !(m.card?.top ?? []).some(l => l.label === "Effect") ? `${divider(1)}<div class="cc-effect">${m.effectsHtml}</div>` : "";
+  const effects = m.effectsHtml && rows.some(r => r.tier >= (m.effectsFrom ?? 1)) && !(m.card?.top ?? []).some(l => l.label === "Effect") ? `<div class="cc-effect">${m.effectsHtml}</div>` : "";
   // v0.0.481 & v0.0.489 (Lucas): Bloodied / Strained lines only appear when a target actually is Bloodied / Strained
   const beforeLines = m.card ? (m.card.before ?? []).filter(l => showStateLine(m, l.label)) : [];
   const stateAfter = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => (l.label === "Bloodied" || l.label === "Strained") && showStateLine(m, l.label))) : "";
-  // v0.0.465 (Lucas, checklist v0.0.464: "the Special and Flavor entries should be above the rolls"): the card's Special and its Flavor come right
-  // after its lines, before the roll and the damage (they were under them)
-  const flavor = cardSpecial(m) + (m.flavor ? `${divider(3)}<div class="cc-flavor">${esc(m.flavor)}</div>` : "");   // CARD-ONE: the card's Special before the Flavor
+  // v0.0.556: omit Flavor on chat cards; Setup / Special stay visible on Damage and auto-hide ONLY once applied (0px shift on Damage -> Apply)
+  const special = settled ? "" : cardSpecial(m);
   const des = designerFoot([...(m.designer?.odds ?? []).map(o => `Odds${o.name ? ` (${esc(o.name)})` : ""}: ${esc(o.text)}`), m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
   const pf = hide ? playerFoot("Player view · enemy Defenses hidden by the GM") : "";
-  const head = `${headHtml(m)}${metaLineHtml(m)}${m.card ? cardLinesHtml(m.card.top) + cardLinesHtml(beforeLines) : m.setupHtml ?? ""}`;
+  const topBlock = settled ? "" : (m.card ? cardLinesHtml(m.card.top) + cardLinesHtml(beforeLines) : m.setupHtml ?? "");
+  const head = `${headHtml(m)}${settled ? "" : metaLineHtml(m)}${topBlock}`;
+  const bestRow = rows.reduce((b, x) => (!b || (x.crit && !b.crit) || (!b.crit && (x.tier ?? 0) > (b.tier ?? 0)) ? x : b), null);
+  const mCls = bestRow ? marginClsOf(bestRow.tier ?? 1, !!bestRow.crit) : "cc-m-t1";
   if (one) {
     const r = rows[0];
-    const body = `<div class="cc-body">${stampHtml(r, { hide })}<div class="cc-main">${ladderHtml(r, { hide, id: "r0" })}${breakdownHtml(r, { hide, id: "r0", applied: m.applied ?? [] })}${inMain ? din.main : ""}<div class="cc-outcome">${outcomeHtml(inMain ? { ...(m.outcomes?.[r.tier] ?? {}), parts: [] } : m.outcomes?.[r.tier])}</div>${critLine(m, rows, hide)}${effects}</div></div>`;
-    return `<div class="cc-card cc-attack${inMain ? " withdmg" : ""}${r.uuid ? "" : " notgt"}">${head}${flavor}${body}${stateAfter}${dpart}${m.extraHtml ?? ""}${btns}${des}${pf}</div>`;
+    const body = `<div class="cc-body">${resultStripHtml(r, { hide, id: "r0" })}${breakdownHtml(r, { hide, id: "r0", applied: m.applied ?? [] })}${inMain ? din.main : ""}<div class="cc-outcome">${outcomeHtml(inMain ? { ...(m.outcomes?.[r.tier] ?? {}), parts: [] } : m.outcomes?.[r.tier])}</div>${critLine(m, rows, hide)}${effects}</div>`;
+    return `<div class="cc-card cc-attack ${mCls}${inMain ? " withdmg" : ""}${settled ? " settled" : ""}${r.uuid ? "" : " notgt"}">${head}${special}${body}${stateAfter}${dpart}${m.extraHtml ?? ""}${btns}${des}${pf}</div>`;
   }
-  // several targets: one shared roll, a row per creature, the outcome grouped by Tier
+  // several targets: zero-footer layout (⊕ Retarget + Damage / Apply all on the Shared Roll bar)
   const sh = m.shared ?? {};
-  const shared = `<div class="cc-shared"><span class="cc-bl">${(sh.d ?? []).length}d12</span>${(sh.d ?? []).map(dieGroup).join("")}${sh.mod ? ` ${modTxt(sh.mod, "Modifier")}` : ""}${(m.applied ?? []).length ? ` <span class="cc-applied"><span class="cc-bl">Applied</span> ${m.applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}"><i class="fa-solid fa-sparkles"></i>${esc(a.name)}</a>` : esc(a.name))).join(" ")}</span>` : ""}</div>`;   // v0.0.347
-  const crows = rows.map((r, i) => `<div class="cc-crow">${tierPill(r.tier, r.crit, false, !!r.doubles)}<span class="cc-cname">${esc(r.name)}</span><span class="cc-cdef">${hide ? "" : `<span class="cc-badge${vsk(r.dcLabel)}">${esc(r.dcLabel ?? "DC")} ${r.dc}</span>`}${defText(r, true) ? `<span>${esc(defText(r, true))}</span>` : ""}</span>${ladderHtml(r, { hide, thin: true, id: `r${i}` })}${keptNote(r) ? `<div class="cc-muted cc-kept">${esc(keptNote(r))}</div>` : ""}${breakdownHtml(r, { hide, id: `r${i}` })}</div>`).join("");
-  const groups = [3, 2, 1].map(t => {
-    const who = rows.filter(r => r.tier === t);
-    if (!who.length) return "";
-    const out = outcomeHtml(m.outcomes?.[t]);
-    return `<div class="cc-tgroup"><div class="cc-ghd">${tierPill(t, false, true)}<span class="cc-who">${who.map(r => `<span class="cc-nchip">${esc(r.name)}</span>`).join("")}</span></div>${out}${t === 3 ? critLine(m, who, hide) : ""}</div>`;
-  }).join("");
-  // v0.0.398 (Lucas, on foundry/mockups/multi-damage.html: "Looks good"): each Tier and each creature said once. A group a Tier: its pill, its damage
-  // on the same line (the rolled pools, a click shows the dice; before the roll, the Tier's dice), Apply all for that Tier, its riders; then its
-  // creatures, each once (a click on the name shows its Defense, total and ladder), with Apply / Undo when the damage is in
+  const reBtn = view.author && !m.locked && !m.dmg && m.tline?.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="${esc(m.tline?.retargetKind ?? "retargetAction")}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
+  const sharedBar = actHtml => `<div class="cc-shared"><span class="cc-shl"><span class="cc-bl">${(sh.d ?? []).length}d12</span>${(sh.d ?? []).map(dieGroup).join("")}${sh.mod ? ` ${modTxt(sh.mod, "Modifier")}` : ""}</span><span class="cc-shr">${reBtn}${actHtml}</span></div>${(m.applied ?? []).length ? `<div class="cc-applied-row"><span class="cc-bl">Applied</span> ${m.applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}"><i class="fa-solid fa-sparkles"></i>${esc(a.name)}</a>` : esc(a.name))).join(" ")}</div>` : ""}`;
   if (m.dmg) {
     const d = dmgParts(m.dmg, view, { riders: false, idp: "d" });
     const tiers = [...new Set([...rows.map(r => r.tier), ...d.groups.map(g => g.tier)])].filter(t => t > 0).sort((a, b) => b - a);
@@ -383,38 +388,41 @@ export function attackCardHtml(m, view = FULL_VIEW) {
       const gi = d.groups.findIndex(g => g.tier === t), g = gi >= 0 ? d.groups[gi] : null;
       const dline = g ? d.poolsOf(gi) : outcomeHtml(m.outcomes?.[t]).replace(/<div class="cc-dmgline">([\s\S]*?)<\/div>.*/, "$1");
       const pend = g ? (g.rows ?? []).filter(i => d.rows[i] && !d.rows[i].applied) : [];
-      // (a Tier that is one "N×" line already has its Apply: no Apply all beside it)
       const oneLine = new Set(who.map(({ r }) => String(r.name ?? "").replace(/\s+\d+$/, ""))).size === 1 && who.length > 1;
       const all = view.author && !view.hideTgt && pend.length > 1 && !oneLine ? `<button type="button" class="cc-btn small primary cc-gall" data-twod12="ccApplyAll" data-group="${gi}">Apply all</button>` : "";
       const riders = (m.outcomes?.[t]?.riders ?? []).filter(Boolean).map(riderHtml).join("");
-      const one = ({ r, k }) => {
+      const oneRow = ({ r, k }) => {
         const di = d.rows.findIndex(x => (x.uuid && x.uuid === r.uuid) || (!x.uuid && x.name === r.name));
         const row = di >= 0 ? d.rowHtml(di, nameBtn(r, k)) : `<div class="cc-trow">${nameBtn(r, k)}</div>`;
         return row + ladderPanel(r, k);
       };
-      // v0.0.400 (Lucas: "When there are multiple targets, instead of 'Ogre Chieftain 2', '2x Ogre Chieftain'"): the same creature twice or more in a
-      // Tier is one line, "2× Ogre Chieftain", with one Apply for them all (each its own Guard); a click on the name shows each one's row
       const stem = n => String(n ?? "").replace(/\s+\d+$/, "");
       const clusters = [];
       for (const x of who) { const c = clusters.find(y => stem(y[0].r.name) === stem(x.r.name)); if (c) c.push(x); else clusters.push([x]); }
       const lines = clusters.map((cl, ci) => {
-        if (cl.length === 1) return one(cl[0]);
+        if (cl.length === 1) return oneRow(cl[0]);
         const idx = cl.map(({ r }) => d.rows.findIndex(x => (x.uuid && x.uuid === r.uuid) || (!x.uuid && x.name === r.name))).filter(i => i >= 0);
-        const pend = idx.filter(i => !d.rows[i].applied), id = `c${t}_${ci}`;
-        const act = !view.author || view.hideTgt ? "" : pend.length ? `<button type="button" class="cc-btn small primary cc-rbtn" data-twod12="ccApplyAll" data-rows="${pend.join(",")}">Apply${pend.length < idx.length ? ` (${pend.length})` : ""}</button>` : (idx.length ? '<span class="cc-muted">✓ Applied</span>' : "");
-        const name = `<button type="button" class="cc-cnbtn" data-cc-toggle="${id}" aria-expanded="false"><span class="cc-cname">${cl.length}× ${esc(stem(cl[0].r.name))}</span></button>`;
-        return `<div class="cc-trow cc-clus">${name}${act}</div><div class="cc-break cc-clp" data-cc-panel="${id}">${cl.map(one).join("")}</div>`;
+        const pendC = idx.filter(i => !d.rows[i].applied), id = `c${t}_${ci}`;
+        const act = !view.author || view.hideTgt ? "" : pendC.length ? `<button type="button" class="cc-btn small primary cc-rbtn" data-twod12="ccApplyAll" data-rows="${pendC.join(",")}">Apply${pendC.length < idx.length ? ` (${pendC.length})` : ""}</button>` : (idx.length ? '<span class="cc-muted">✓ Applied</span>' : "");
+        const name = `<button type="button" class="cc-cnbtn cc-clusbtn" data-cc-toggle="${id}" aria-expanded="false"><span class="cc-cname">${cl.length}× ${esc(stem(cl[0].r.name))}</span>${chevSvg}</button>`;
+        return `<div class="cc-trow cc-clus">${name}${act}</div><div class="cc-break cc-clp" data-cc-panel="${id}">${cl.map(oneRow).join("")}</div>`;
       }).join("");
-      // a creature hit by this Tier's damage with no roll row (an area's extra target): its damage row alone
       const extra = g ? (g.rows ?? []).filter(i => !rows.some(r => (d.rows[i]?.uuid && d.rows[i].uuid === r.uuid) || d.rows[i]?.name === r.name)).map(i => d.rowHtml(i)).join("") : "";
       return `<div class="cc-tg2"><div class="cc-tg2h">${tierPill(t, g?.crit ?? false, true)}<span class="cc-tg2d">${dline}</span>${all}</div>${riders}${t === 3 ? critLine(m, who.map(x => x.r), hide) : ""}<div class="cc-trows">${lines}${extra}</div></div>`;
     }).join("");
-    // the pending rows in several Tiers: one Apply all for the card too, under the groups
-    const pendAll = d.rows.filter(r => !r.applied), spread = d.groups.filter(g => (g.rows ?? []).some(i => d.rows[i] && !d.rows[i].applied)).length > 1;
-    const allCard = view.author && !view.hideTgt && pendAll.length > 1 && spread ? `<div class="cc-applyall"><button type="button" class="cc-btn primary" data-twod12="ccApplyAll">Apply all</button>${pendAll.some(r => r.choice) ? '<span class="cc-muted">skips rows with a choice</span>' : ""}</div>` : "";
-    return `<div class="cc-card cc-attack many v398">${head}${flavor}${shared}<div class="cc-groups2">${tgroups}</div>${stateAfter}${allCard}${d.note}${effects}${m.extraHtml ?? ""}${btns}${des}${pf}</div>`;
+    const pendAll = d.rows.filter(r => !r.applied);
+    const allTop = view.author && !view.hideTgt && pendAll.length > 1 ? `<button type="button" class="cc-btn small primary" data-twod12="ccApplyAll">Apply all</button>` : "";
+    return `<div class="cc-card cc-attack many v398 ${mCls}${settled ? " settled" : ""}">${head}${special}${sharedBar(allTop)}<div class="cc-groups2">${tgroups}</div>${stateAfter}${d.note}${effects}${m.extraHtml ?? ""}${des}${pf}</div>`;
   }
-  return `<div class="cc-card cc-attack many">${head}${flavor}${shared}<div class="cc-crows">${crows}</div><div class="cc-groups">${groups}</div>${stateAfter}${effects}${dpart}${m.extraHtml ?? ""}${btns}${des}${pf}</div>`;
+  const dmgTop = m.hasDamage ? `<button type="button" class="cc-btn small primary" data-twod12="rollDamage"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>` : "";
+  const crows = rows.map((r, i) => `<div class="cc-crow">${tierPill(r.tier, r.crit, false, !!r.doubles)}<span class="cc-cname">${esc(r.name)}</span><span class="cc-cdef">${hide ? "" : `<span class="cc-badge${vsk(r.dcLabel)}">${esc(r.dcLabel ?? "DC")} ${r.dc}</span>`}${defText(r, true) ? `<span>${esc(defText(r, true))}</span>` : ""}</span>${ladderHtml(r, { hide, thin: true, id: `r${i}` })}${keptNote(r) ? `<div class="cc-muted cc-kept">${esc(keptNote(r))}</div>` : ""}${breakdownHtml(r, { hide, id: `r${i}` })}</div>`).join("");
+  const groups = [3, 2, 1].map(t => {
+    const who = rows.filter(r => r.tier === t);
+    if (!who.length) return "";
+    const out = outcomeHtml(m.outcomes?.[t]);
+    return `<div class="cc-tgroup"><div class="cc-ghd">${tierPill(t, false, true)}<span class="cc-who">${who.map(r => `<span class="cc-nchip">${esc(r.name)}</span>`).join("")}</span></div>${out}${t === 3 ? critLine(m, who, hide) : ""}</div>`;
+  }).join("");
+  return `<div class="cc-card cc-attack many ${mCls}">${head}${special}${sharedBar(dmgTop)}<div class="cc-crows">${crows}</div><div class="cc-groups">${groups}</div>${stateAfter}${effects}${dpart}${m.extraHtml ?? ""}${des}${pf}</div>`;
 }
 
 /* ------------------------------------------------------------------ the Save card */
@@ -431,62 +439,89 @@ export const saveCreatures = m => m.creatures ?? (m.target ? [{ uuid: m.target.u
  */
 export function saveCardHtml(m, view = FULL_VIEW) {
   const cs = saveCreatures(m), one = cs.length <= 1, r = one ? cs[0]?.result ?? null : null;
-  const anyRolled = cs.some(c => c.result), rolled = cs.filter(c => c.result);
+  const anyRolled = cs.some(c => c.result), rolled = cs.filter(c => c.result), unrolled = cs.filter(c => !c.result);
   const out = t => outcomeHtml(m.tiers?.[t], { none: "No effect." });
-  // the quiet lines: each Tier as the card writes it, its damage line ("♥ 3d6 Ho") then its riders as words, as the book writes "[R] 3d6 Ho; Pushed 3."
-  // (riders as words: "Pushed 2; Frightened of you"; after a rider that ends its sentence, a space)
   const words = list => list.filter(Boolean).reduce((a, h) => (a ? `${a}${/[.!?]$/.test(a.replace(/<[^>]+>/g, "").trim()) ? " " : "; "}${h}` : h), "");
   const inline = t => {
     const o = m.tiers?.[t] ?? {}, dmg = poolLines(o.parts), riders = words(o.riders ?? []);
     return dmg ? `<span class="cc-dmgline">${dmg}</span>${riders ? `; ${riders}` : ""}` : riders || "No effect.";
   };
   const labels = m.card?.tiers?.length ? m.card.tiers : ["Tier 1", "Tier 2", "Tier 3"];
-  const quiet = labels.map(l => `<div class="cc-trigger plain cc-line"><b>${esc(l)}:</b> ${inline(tierOfLabel(l))}</div>`).join("");
-  const rollBtn = i => `<button type="button" class="cc-btn${one ? " primary" : " small primary"}" data-twod12="saveRoll" data-idx="${i}">Roll ${esc(m.saveName)}</button>`;
-  const noCrit = x => ({ ...x, crit: false, dcLabel: "DC" });
-  let body;
-  if (one && r) {
-    // one creature rolled: the attack card's stamp, ladder and breakdown (the ladder opens it), then only the rolled Tier's words
-    body = `<div class="cc-body">${stampHtml(noCrit(r))}<div class="cc-main">${ladderHtml(noCrit(r), { id: "s0" })}${breakdownHtml(r, { save: true, id: "s0", lead: r.name ? `${r.name} rolls` : "" })}<div class="cc-outcome">${out(r.tier)}</div></div></div>`;
-  } else if (!one) {
-    // several creatures: a row each (v0.0.286: each rolls its own Save), then the Tiers rolled grouped as on the attack card
-    const crows = cs.map((c, i) => `<div class="cc-crow">${c.result ? tierPill(c.result.tier) : '<span class="cc-pill">&ndash;</span>'}<span class="cc-cname">${esc(c.name)}</span><span class="cc-cdef">${c.result
-      ? `<button type="button" class="cc-sres t${c.result.tier}" data-cc-toggle="s${i}" aria-expanded="false" aria-label="${esc(`${c.name}: their Tier ${c.result.tier}, total ${c.result.total}. Show the roll`)}"><span class="cc-stotal">${c.result.total}</span></button>`
-      : view.owns(c.uuid) ? rollBtn(i) : '<span class="cc-muted">Waiting…</span>'}</span>${c.result ? breakdownHtml(c.result, { save: true, id: `s${i}` }) : ""}</div>`).join("");
-    const groups = [3, 2, 1].map(t => {
-      const who = rolled.filter(c => c.result.tier === t);
-      return who.length ? `<div class="cc-tgroup"><div class="cc-ghd">${tierPill(t, false, true)}<span class="cc-who">${who.map(c => `<span class="cc-nchip">${esc(c.name)}</span>`).join("")}</span></div>${out(t)}</div>` : "";
-    }).join("");
-    body = `<div class="cc-crows">${crows}</div>${groups ? `<div class="cc-groups">${groups}</div>` : ""}${rolled.length < cs.length ? quiet : ""}`;
-  } else body = quiet;
-  // v0.0.287 (Lucas): the target row at the bottom, with the Damage button, as on the attack card
+  const quiet = `<div class="cc-stiers">${labels.map(l => {
+    const t = tierOfLabel(l);
+    return `<div class="cc-stier t${t}">${tierPill(t)}<span class="cc-stxt">${inline(t)}</span></div>`;
+  }).join("")}</div>`;
+  const rollBtn = i => `<button type="button" class="cc-btn small primary" data-twod12="saveRoll" data-idx="${i}">Roll</button>`;
   const saveDmg = cs.some(c => c.result && c.hasDamage && !c.damageDone);
-  const action = !cs.length ? '<div class="cc-muted cc-wait">No target yet: target the creatures, then press the target button below.</div>' : one && !r ? (view.owns(cs[0]?.uuid) ? `<div class="cc-btns">${rollBtn(0)}</div>` : `<div class="cc-muted cc-wait">Waiting for ${esc(cs[0]?.name ?? "the target")}'s ${esc(m.saveName)}…</div>`) : "";
-  // CARD-ONE step 3: the card's lines in its order: the top ones (the Trigger, an Effect written above the roll) above the Save, the Version's Special
-  // between it and the Tiers, the lines after the Tiers (its Effect) under them; a card posted before CARD-ONE keeps its Trigger line
+  const settled = cs.length > 0 && cs.every(c => c.result) && ((m.dmg?.rows ?? []).length > 0 ? m.dmg.rows.every(x => x.applied) : !saveDmg);
+  const ownedUnrolled = unrolled.filter(c => view.owns(c.uuid));
+  const reBtn = view.author && !anyRolled && m.tline?.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="retargetSave" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
+  const d = m.dmg ? dmgParts(m.dmg, view, { riders: false, idp: "d" }) : null;
+  const pendDmg = d ? d.rows.filter(x => !x.applied).length : 0;
+  const barAct = ownedUnrolled.length > 1 ? `<button type="button" class="cc-btn small primary" data-twod12="saveRollAll">Roll all</button>`
+    : saveDmg ? `<button type="button" class="cc-btn small primary" data-twod12="ccSaveDamage"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>`
+    : (view.author && !view.hideTgt && pendDmg > 1 ? `<button type="button" class="cc-btn small primary" data-twod12="ccApplyAll">Apply all</button>` : "");
+  const saveHead = `<div class="cc-savehead"><span class="cc-sh-l"><b>${esc(m.saveName)}</b><span class="cc-dot" aria-hidden="true"> · </span><span class="cc-sh-dc">DC ${m.dc}</span></span><span class="cc-sh-r">${reBtn}${barAct}</span></div>`;
+
+  let body = "";
+  if (one && r) {
+    // Single target rolled: Option B Result Strip + breakdown + outcome (and inline damage if rolled)
+    const din = m.dmg ? damageInHtml(m.dmg, view) : null;
+    body = `<div class="cc-body">${resultStripHtml(r, { save: true, id: "s0" })}${breakdownHtml(r, { save: true, id: "s0", lead: r.name ? `${r.name} rolls` : "" })}${din?.compact ? din.main : ""}<div class="cc-outcome">${din?.compact ? outcomeHtml({ ...(m.tiers?.[r.tier] ?? {}), parts: [] }) : out(r.tier)}</div></div>${din?.compact ? dmgFootHtml(din, view) : (m.dmg ? dmgAsPart(m.dmg, view) : "")}`;
+  } else if (!one && anyRolled) {
+    // Multi-target: In-place Tier merge in Tier 1 -> Tier 3 order (0px jump on Damage -> Apply)
+    const tiers = [1, 2, 3].filter(t => rolled.some(c => c.result.tier === t));
+    const tgroups = tiers.map(t => {
+      const who = cs.map((c, i) => ({ c, i })).filter(x => x.c.result?.tier === t);
+      const gi = d ? d.groups.findIndex(g => g.tier === t) : -1, g = gi >= 0 ? d.groups[gi] : null;
+      const dline = g ? d.poolsOf(gi) : `<span class="cc-stxt">${inline(t)}</span>`;
+      const riders = g ? (m.tiers?.[t]?.riders ?? []).filter(Boolean).map(riderHtml).join("") : "";
+      const crows = who.map(({ c, i }) => {
+        const nameBtn = `<button type="button" class="cc-cnbtn cc-svbtn" data-cc-toggle="s${i}" aria-expanded="false"><span class="cc-cname">${esc(c.name)}</span><span class="cc-svtot">${c.result.total}</span></button>`;
+        const di = d ? d.rows.findIndex(x => (x.uuid && x.uuid === c.uuid) || (!x.uuid && x.name === c.name)) : -1;
+        const row = di >= 0 ? d.rowHtml(di, nameBtn) : `<div class="cc-trow cc-svrow">${nameBtn}</div>`;
+        return row + breakdownHtml(c.result, { save: true, id: `s${i}` });
+      }).join("");
+      return `<div class="cc-tg2 t${t}"><div class="cc-tg2h">${tierPill(t)}<span class="cc-tg2d">${dline}</span></div>${riders}<div class="cc-trows">${crows}</div></div>`;
+    }).join("");
+    const pendingRows = unrolled.length ? `<div class="cc-crows">${cs.map((c, i) => c.result ? "" : `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(c.name)}</span><span class="cc-cdef">${view.owns(c.uuid) ? rollBtn(i) : '<span class="cc-muted">Waiting…</span>'}</span></div>`).join("")}</div>` : "";
+    body = `<div class="cc-groups2 cc-svgrp">${tgroups}</div>${pendingRows}${d?.note ?? ""}`;
+  } else if (!one) {
+    // Multi-target waiting: Tiers preview ABOVE target roll rows
+    const crows = cs.map((c, i) => `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(c.name)}</span><span class="cc-cdef">${view.owns(c.uuid) ? rollBtn(i) : '<span class="cc-muted">Waiting…</span>'}</span></div>`).join("");
+    body = `${quiet}<div class="cc-crows">${crows}</div>`;
+  } else {
+    // Single target waiting (or no target)
+    const waitRow = !cs.length ? '<div class="cc-muted cc-wait">No target yet: select tokens and click Retarget.</div>'
+      : `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(cs[0].name)}</span><span class="cc-cdef">${view.owns(cs[0].uuid) ? rollBtn(0) : '<span class="cc-muted">Waiting…</span>'}</span></div>`;
+    body = `${quiet}${waitRow}`;
+  }
   const topLines = m.card ? cardLinesHtml(m.card.top) : "", trig = m.card ? cardLinesHtml((m.card.before ?? []).filter(l => showStateLine(m, l.label))) : triggerLineHtml(m);
-  const flavor = cardSpecial(m) + (m.flavor ? `${divider(3)}<div class="cc-flavor">${esc(m.flavor)}</div>` : "");   // CARD-ONE: the card's Special before the Flavor
+  const special = settled ? "" : cardSpecial(m);
   const des = designerFoot([m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
-  // v0.0.440 (Lucas, checklist: "the message becomes huge. After applying damage, it should collapse"): every creature rolled and every damage
-  // row applied: the Save's lines fold under one line (each creature's Tier and name; a click opens them again), the damage part stays
-  const settled = cs.length > 0 && cs.every(c => c.result) && (m.dmg?.rows ?? []).length > 0 && m.dmg.rows.every(x => x.applied);
-  const saveHead = `<div class="cc-savehead"><b>${esc(m.saveName)}</b><span class="cc-rule" aria-hidden="true"></span><span class="cc-badge">DC ${m.dc}</span></div>`, after = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => showStateLine(m, l.label))) : "";
-  const lines = settled
-    ? `${saveHead}<details class="cc-fold"><summary class="cc-foldsum">${cs.map(c => `<span class="cc-foldc">${tierPill(c.result.tier)} ${esc(c.name)}</span>`).join("")}</summary>${topLines}${trig}${body}${after}</details>`
-    : `${topLines}${saveHead}${trig}${body}${after}`;
-  return `<div class="cc-card cc-save${one ? "" : " many"}${settled ? " settled" : ""}">${headHtml(m)}${settled ? "" : metaLineHtml(m)}${lines}${settled ? "" : flavor}${action}${m.dmg ? dmgAsPart(m.dmg, view) : ""}${footHtml(m, view, { damage: "ccSaveDamage", hasDamage: saveDmg, locked: anyRolled })}${des}</div>`;
+  const after = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => showStateLine(m, l.label))) : "";
+  const bestTier = rolled.length ? Math.min(...rolled.map(c => c.result.tier)) : 0;
+  const mCls = bestTier ? marginClsOf(bestTier, false) : "cc-m-gold";
+  const content = settled && !one
+    ? `${saveHead}<details class="cc-fold"><summary class="cc-foldsum">${cs.map(c => `<span class="cc-foldc">${tierPill(c.result.tier)} ${esc(c.name)}</span>`).join("")}${chevSvg}</summary>${body}</details>`
+    : `${settled ? "" : topLines}${saveHead}${settled ? "" : trig}${body}${settled ? "" : after}`;
+  return `<div class="cc-card cc-save ${mCls}${one ? "" : " many"}${settled ? " settled" : ""}">${headHtml(m)}${settled ? "" : metaLineHtml(m)}${special}${content}${des}</div>`;
 }
 
 /* ------------------------------------------------------------------ the Trigger line, the non-roll card (brief sections 12 and 13) */
-/** "Trigger: …" / "Interrupt: …" in plain text, then a one-diamond divider (nothing when the Action has none). */
+const plainLen = h => String(h ?? "").replace(/<[^>]*>/g, "").trim().length;
+const fadeWrap = (cls, html) => (plainLen(html) > 155 ? `<div class="${cls} cc-fade"><div class="cc-fade-in">${html}</div><span class="cc-fade-more" aria-hidden="true">more ▾</span></div>` : `<div class="${cls}">${html}</div>`);
 /**
  * Pack CARD-ONE step 3: the card's own lines (cardlines.mjs, from the card model) on a chat card, in the card's order, in the Trigger line's
  * tight look: the lines before the roll (Requirement, Prerequisite, Interrupt / Trigger, Setup, the card's own lines), a Version's Special, the
  * card's Special. A card posted before this version has no m.card: it keeps its Setup and Trigger lines.
  */
-export const cardLinesHtml = list => (list ?? []).map(l => `<div class="cc-trigger plain cc-line"><b>${esc(l.label)}:</b> ${l.html}</div>`).join("");
-const cardSpecial = m => (m.card?.special ? cardLinesHtml([m.card.special]) : "");
-export const triggerLineHtml = m => (m.triggerHtml ? `<div class="cc-trigger plain"><b>${esc(m.triggerLabel || "Trigger")}:</b> ${m.triggerHtml}</div>${divider(1)}` : "");
+export const cardLinesHtml = (list, { fade = false } = {}) => (list ?? []).map(l => {
+  const inner = `<b>${esc(l.label)}:</b> ${l.html}`;
+  return fade && (l.label === "Special" || l.label === "Effect") ? fadeWrap("cc-trigger plain cc-line", inner) : `<div class="cc-trigger plain cc-line">${inner}</div>`;
+}).join("");
+const cardSpecial = m => (m.card?.special ? cardLinesHtml([m.card.special], { fade: true }) : "");
+export const triggerLineHtml = m => (m.triggerHtml ? `<div class="cc-trigger plain"><b>${esc(m.triggerLabel || "Trigger")}:</b> ${m.triggerHtml}</div>` : "");
 /**
  * A step of a non-roll card (Bulwark of Faith: "1 · Before the damage · [Give Guard 9]", "2 · After the damage · [Slide 1]"). Pure.
  * m.steps: [{ k (the chain's step), side, label, btn }]; m.afterDone: ["k|side"]; m.afterWait: { actor, token } while the triggering damage is held.
@@ -510,18 +545,21 @@ function nextHtml(m, view) {
     return `<div class="cc-step ${s.state}"><span class="cc-snum" aria-hidden="true">${i + 1}</span><b class="cc-slabel">${esc(st.label)}</b>${btn}</div>`;
   }).join("");
   const grant = m.useHtml ? `<div class="tline grantrow cc-grant${/attack/i.test(m.useName ?? "") ? " sword" : ""}"><span class="apside sr-only">Granted Action: ${esc(m.useName ?? "")}</span><div class="gbtns">${m.useOff ? `<span class="cc-gwhy" data-tooltip="${esc(m.useOff)}"><i class="fa-solid fa-ban" aria-hidden="true"></i> ${esc(m.useName ?? "")}</span>` : m.useHtml}</div></div>` : "";
-  // v0.0.347 (Lucas, playtest 4: "the Weapon Attack should be before Apply, since it happens first"): the granted Action, then the steps
   return `<div class="cc-slot">${grant}</div>${steps ? `<div class="cc-steps">${steps}</div>` : ""}`;
 }
 /** v0.0.294 (brief section 13): an Action that makes no roll (Opportunity Attack, Bulwark of Faith, Aim): no stamp, no ladder, no category line, no Effects box. */
 export function nonRollCardHtml(m, view = FULL_VIEW) {
-  const flavor = cardSpecial(m) + (m.flavor ? `${divider(3)}<div class="cc-flavor">${esc(m.flavor)}</div>` : "");   // CARD-ONE: the card's Special before the Flavor
+  const special = cardSpecial(m);
   const des = designerFoot([m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
-  // v0.0.525 (B2-015, Shake Off): a card whose roll a button makes writes its Tiers as lines (cardmodel.mjs chipTiers), after its Save line, and
-  // not its Effect text too (the same words)
-  const chipTiers = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => /^Tier [123]$/.test(l.label))) : "";
-  const effect = m.effectHtml && !chipTiers ? `${m.triggerHtml ? "" : divider(1)}<div class="cc-effect full">${m.effectHtml}</div>` : "";
-  return `<div class="cc-card cc-noroll">${headHtml(m)}${metaLineHtml(m)}${m.card ? cardLinesHtml(m.card.top) + cardLinesHtml(m.card.before) + chipTiers : triggerLineHtml(m)}${effect}${nextHtml(m, view)}${flavor}${footHtml(m, view, { hasDamage: false })}${des}</div>`;
+  const chipTierList = m.card ? (m.card.after ?? []).filter(l => /^Tier [123]$/.test(l.label)) : [];
+  const chipTiers = chipTierList.length ? `<div class="cc-stiers">${chipTierList.map(l => {
+    const t = tierOfLabel(l.label);
+    return `<div class="cc-stier t${t}">${tierPill(t)}<span class="cc-stxt">${l.html}</span></div>`;
+  }).join("")}</div>` : "";
+  const effect = m.effectHtml && !chipTiers ? fadeWrap("cc-effect full", m.effectHtml) : "";
+  const mCls = isRxCost(m) ? "cc-m-rx" : "cc-m-gold";
+  const hasFoot = (m.tline?.names?.length ?? 0) > 0 || (view.author && !m.locked && m.tline?.retarget !== false && m.tline?.targets && !/^self$/i.test(m.tline.targets));
+  return `<div class="cc-card cc-noroll ${mCls}">${headHtml(m)}${metaLineHtml(m)}${m.card ? cardLinesHtml(m.card.top, { fade: true }) + cardLinesHtml(m.card.before, { fade: true }) + chipTiers : triggerLineHtml(m)}${effect}${nextHtml(m, view)}${special}${hasFoot ? footHtml(m, view, { hasDamage: false }) : ""}${des}</div>`;
 }
 
 /* ------------------------------------------------------------------ the damage arithmetic */
@@ -699,11 +737,23 @@ export function poolBlock(comps) {
     return `<span class="cc-poolrow">${poolIc(p)}<span>${POOL[p]} · ${subs.map(([s, ns]) => `${ns.reduce((x, y) => x + y, 0)}${s ? ` ${subCode(s)}` : ""}`).join(" + ")}</span><b class="cc-ptot">${tot}</b></span>`;
   }).join("");
 }
-const instBlock = x => `<div class="cc-inst"><div class="cc-ititle">${poolIc(x.pool)} ${POOL[x.pool] ?? "Vigor"} · <b class="cc-sub" style="${subStyle(x.sub)}">${esc(subName(x.sub))}</b>${x.src ? ` (${esc(x.src)})` : ""}</div>`
-  // v0.0.284 (Lucas): no "Dice: none" for a flat amount, and a Total only for a dice expression; v0.0.489: polyhedral dice shapes
-  + (x.dice.some(d => (d.results ?? []).length) ? `<span class="cc-bl">Dice</span><span class="cc-bv cc-dicerow">${x.dice.map(d => (d.results ?? []).map((v, k) => polyDieHtml(d.faces, v, { cls: "cc-ddie", ex: !!d.ex?.[k] })).join("")).join("")}</span>` : "")
-  + (x.mods.length ? `<span class="cc-bl">Modifiers</span><span class="cc-bv">${x.mods.map(m => modTxt(m.v, m.label)).join(" ")}</span>` : "")
-  + (x.dice.some(d => (d.results ?? []).length) ? `<span class="cc-bl">Total</span><span class="cc-bv"><b>${x.total}</b></span>` : "") + "</div>";
+const instBlock = x => {
+  const f = String(x.formula ?? "").replace(/\s.*$/, "");
+  const srcName = x.src || (x.sub ? subName(x.sub) : POOL[x.pool] ?? "Vigor");
+  const hdr = `<div class="cc-ititle"><span class="cc-isrc">${esc(srcName)}${f ? ` <span class="cc-iform">${esc(f)}</span>` : ""}</span><span class="cc-ipool">${poolIc(x.pool)}${x.sub ? ` ${subCode(x.sub)}` : ""}</span><b class="cc-itot">${x.total}</b></div>`;
+  const lines = [];
+  for (const d of x.dice ?? []) {
+    const res = d.results ?? [];
+    if (!res.length) continue;
+    const sumD = res.reduce((a, v, idx) => a + v - (d.ex?.[idx] ? 1 : 0), 0);
+    const diceHtml = res.map((v, k) => polyDieHtml(d.faces, v, { cls: "cc-ddie", ex: !!d.ex?.[k] })).join("");
+    lines.push(`<div class="cc-iline"><span class="cc-in">${sumD}</span><span class="cc-iv cc-dicerow">${diceHtml}</span></div>`);
+  }
+  for (const m of x.mods ?? []) {
+    lines.push(`<div class="cc-iline"><span class="cc-in ${modCls(m.v)}">${sg(m.v)}</span><span class="cc-iv">${esc(m.label || "Modifier")}</span></div>`);
+  }
+  return `<div class="cc-inst">${hdr}${lines.length ? `<div class="cc-ilines">${lines.join("")}</div>` : ""}</div>`;
+};
 /** Compact modifier strip shown under .cc-pools only when bonuses, flat modifiers, or Empowered contributed to the roll. */
 export function modBarHtml(insts) {
   const bits = [];
@@ -734,79 +784,72 @@ const stateChip = s => (s === "down" || s === "both" ? '<span class="cc-state do
  * designer: { avg, atLeast } }. A row's applied: { took: { B, M }, state, factor }.
  */
 /** v0.0.388 (pack ONE): the damage's pieces, for the damage card and for an attack or Save card that holds its own damage (m.dmg). */
-function dmgParts(m, view = FULL_VIEW, { riders = true, idp = "g" } = {}) {
+function dmgParts(m, view = FULL_VIEW, { riders = true, idp = "g", retarget = "" } = {}) {
   const groups = m.groups ?? [], rows = m.rows ?? [], top = groups[0] ?? { tier: 0, comps: [] };
   const sum = cs => (cs ?? []).reduce((a, c) => a + (Number(c.total) || 0), 0);
   const ht = view.hideTgt;
-  // v0.0.288: the Lethal / Nonlethal tag (none on a Bleed's card, v0.0.315); v0.0.321 (Lucas: it made the card taller): in each row's on-demand
-  // row (the sliders button), and at the bottom only on a card with no target yet
   const nlTag = m.noNl ? "" : `<span class="cc-nl${m.nl ? " on" : ""}">${m.nl ? "Nonlethal" : "Lethal"}</span>`;
   const rowHtml = (i, nameHtml = null, afterBtn = "") => {
     const r = rows[i];
     if (!r) return "";
     if (ht) return `<div class="cc-trow"><span class="cc-cname">${esc(r.name)}</span><span class="cc-rmods">${r.applied ? stateChip(r.applied.state) : ""}</span><span class="cc-muted">${r.applied ? "✓ Applied" : "Waiting for the GM"}</span>${afterBtn}</div>`;
     if (r.applied) {
-      // v0.0.454 (Lucas, playtest 6, D2 "B"): the equals button opens the ledger of what happened; Full / Half / Double are a right-click on Undo
+      // v0.0.556: State Tag Only 1-line post-apply (✓ Name [State]  [=] [Undo]); exact numbers live in the [=] ledger
       const f = r.applied.factor ?? 1, fw = { 1: "in full", 0.5: "halved", 2: "doubled" }[f] ?? "in full";
       const led = ledgerHtml(ledgerModel((groups.find(g => (g.rows ?? []).includes(i)) ?? top).comps, r.applied.mods ?? [], { factor: f, took: r.applied.took ?? {} }), `Applied ${fw} \u00b7 ${m.nl ? "Nonlethal" : "Lethal"}`);
-      return `<div class="cc-trow done"><span class="cc-nblk">${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}<span class="cc-took">${tookTxt(r.applied.took ?? {}, r.applied.mods)} ${stateChip(r.applied.state)}</span></span>${view.author ? `<button type="button" class="cc-icon small cc-eq" data-cc-more="${i}" aria-expanded="false" aria-label="Damage breakdown"><i class="fa-solid fa-equals" aria-hidden="true"></i></button><button type="button" class="cc-btn small cc-rbtn" data-twod12="ccUndo" data-row="${i}" data-ctx="adjust">✓ Undo</button>${afterBtn}<div class="cc-adjrow ondemand">${led}</div>` : afterBtn}</div>`;
+      const stTag = stateChip(r.applied.state);
+      return `<div class="cc-trow done"><span class="cc-nblk"><span class="cc-chk" aria-hidden="true">✓</span>${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}${stTag}</span>${view.author ? `<button type="button" class="cc-icon small cc-eq" data-cc-more="${i}" aria-expanded="false" aria-label="Damage breakdown"><i class="fa-solid fa-equals" aria-hidden="true"></i></button><button type="button" class="cc-btn small cc-rbtn" data-twod12="ccUndo" data-row="${i}" data-ctx="adjust">Undo</button>${afterBtn}<div class="cc-adjrow ondemand">${led}</div>` : afterBtn}</div>`;
     }
-    // v0.0.321 (Lucas): Resist / Weak / Immune show only once applied (tags after "Took"); the Guard stays
-    // v0.0.398 (Lucas: "remove the '− Guard' from all damages, this should only show in the damage breakdown when you click to see it"): in the
-    // on-demand panel (the sliders button) beside Full / Half / Double
-    // v0.0.454 (Lucas, playtest 6, D2 "B"): the equals button opens the ledger (what will happen: by type, Immune / Resist / Weak, a reduction named
-    // by its source, Guard, what each pool takes); Full / Half / Double are a right-click on Apply (twod12.mjs ccMenu)
+    const reBtn = retarget && view.author ? `<button type="button" class="cc-icon small" data-twod12="${esc(retarget)}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
     const led = view.author ? ledgerHtml(ledgerModel((groups.find(g => (g.rows ?? []).includes(i)) ?? top).comps, r.mods ?? []), `${m.nl ? "Nonlethal" : "Lethal"} \u00b7 Full`) : "";
-    return `<div class="cc-trow">${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}${view.author ? `<button type="button" class="cc-icon small cc-eq" data-cc-more="${i}" aria-expanded="false" aria-label="Damage breakdown"><i class="fa-solid fa-equals" aria-hidden="true"></i></button><button type="button" class="cc-btn small primary cc-rbtn" data-twod12="ccApply" data-row="${i}" data-factor="1" data-ctx="apply">Apply</button>${afterBtn}<div class="cc-adjrow ondemand">${led}</div>` : afterBtn}</div>`;
+    return `<div class="cc-trow">${reBtn}${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}${view.author ? `<button type="button" class="cc-icon small cc-eq" data-cc-more="${i}" aria-expanded="false" aria-label="Damage breakdown"><i class="fa-solid fa-equals" aria-hidden="true"></i></button><button type="button" class="cc-btn small primary cc-rbtn" data-twod12="ccApply" data-row="${i}" data-factor="1" data-ctx="apply">Apply</button>${afterBtn}<div class="cc-adjrow ondemand">${led}</div>` : afterBtn}</div>`;
   };
   const many = groups.length > 1 || rows.length > 1;
+  const poolsOf = gi => {
+    const g = groups[gi] ?? { comps: [] }, id = `${idp}${gi}`, insts = mergeInstances(instancesOf(g.comps));
+    return `<button type="button" class="cc-pools" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${poolBlock(g.comps) || '<span class="cc-muted">No damage.</span>'}${chevSvg}</button>${modBarHtml(insts)}<div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
+  };
   const body = groups.map((g, gi) => {
-    const insts = mergeInstances(instancesOf(g.comps)), id = `${idp}${gi}`;   // v0.0.373 (Lucas): one block per pool and damage type
-    const pools = `<button type="button" class="cc-pools" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${poolBlock(g.comps) || '<span class="cc-muted">No damage.</span>'}</button>${modBarHtml(insts)}<div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
     const head = many ? `<div class="cc-ghead">${tierPill(g.tier, g.crit, true)}<span>${poolLinesSummary(g.comps)}</span><b>${sum(g.comps)}</b></div>` : "";
     const rid = riders ? (g.riders ?? []).filter(Boolean).map(riderHtml).join("") : "";
-    return `<div class="cc-dgroup">${head}${pools}${rid}<div class="cc-trows">${(g.rows ?? []).map(i => rowHtml(i)).join("")}</div></div>`;
+    return `<div class="cc-dgroup">${head}${poolsOf(gi)}${rid}<div class="cc-trows">${(g.rows ?? []).map(i => rowHtml(i)).join("")}</div></div>`;
   }).join("");
   const noTgt = !rows.length && view.author ? '<div class="cc-btns"><button type="button" class="cc-btn" data-twod12="ccDmgTarget"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Target the selected tokens</button></div>' : "";
   const pending = rows.filter(r => !r.applied).length;
-  const allBtn = view.author && !ht && pending > 1 ? `<button type="button" class="cc-btn primary" data-twod12="ccApplyAll">Apply all</button>${rows.some(r => !r.applied && r.choice) ? '<span class="cc-muted">skips rows with a choice</span>' : ""}` : "";
+  const allBtn = view.author && !ht && pending > 1 ? `<button type="button" class="cc-btn small primary" data-twod12="ccApplyAll">Apply all</button>${rows.some(r => !r.applied && r.choice) ? '<span class="cc-muted">skips rows with a choice</span>' : ""}` : "";
   const tagHere = rows.length ? "" : nlTag;
   const all = allBtn || tagHere ? `<div class="cc-applyall">${allBtn}${tagHere}</div>` : "";
-  const note = m.note ? `<div class="cc-dnote">${m.note}</div>` : "";   // v0.0.315 (Lucas, Bleed's card): a short line, no ↳ box
-  const poolsOf = gi => { const g = groups[gi] ?? { comps: [] }, id = `${idp}${gi}`, insts = mergeInstances(instancesOf(g.comps)); return `<button type="button" class="cc-pools" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${poolBlock(g.comps) || '<span class="cc-muted">No damage.</span>'}</button>${modBarHtml(insts)}<div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`; };
+  const note = m.note ? `<div class="cc-dnote">${m.note}</div>` : "";
   return { groups, rows, top, sum, rowHtml, body, all, noTgt, note, poolsOf, nlTag };
 }
 export function damageCardHtml(m, view = FULL_VIEW) {
-  const { groups, top, sum, body, all, noTgt, note } = dmgParts(m, view);
-  // v0.0.287 (Lucas: several Tiers showed only the top one): the stamp holds every Tier's total, a band each in its Tier's color
-  const stamp = groups.length > 1
-    ? `<button type="button" class="cc-stamp dmg multi" data-twod12="ccOpenSrc" aria-label="Open its roll card"><small class="cc-shd">DAMAGE</small>${groups.map(g => `<span class="cc-sband ${tierCls(g.tier || 1, g.crit)}"><b>${sum(g.comps)}</b><small class="cc-stl">Tier ${g.tier}</small></span>`).join("")}<small class="cc-stl cc-sarrow">\u2197</small></button>`
-    : `<button type="button" class="cc-stamp dmg ${tierCls(top.tier || 1, top.crit)}" data-twod12="ccOpenSrc" aria-label="Open its roll card"><small>DAMAGE</small><b>${sum(top.comps)}</b>${top.tier ? `<small class="cc-stl">Tier ${top.tier} \u2197</small>` : ""}</button>`;
+  const { groups, rows, top, sum, rowHtml, body, all, noTgt, note } = dmgParts(m, view);
   const ht = view.hideTgt;
   const des = designerFoot([m.designer ? `Avg ${m.designer.avg} · this total or more: ${m.designer.atLeast}%` : ""], view);
   const pf = ht ? playerFoot("Player view · target details hidden by the GM") : "";
-  return `<div class="cc-card cc-dmg"><div class="cc-body">${stamp}<div class="cc-main"><div class="cc-dhead"><b class="cc-name">${esc(m.name)}</b></div>${body}${note}${all}${noTgt}</div></div>${des}${pf}</div>`;
+  // v0.0.556: Standalone damage (e.g. Bleeding / Ongoing): ultra-tight 2-line strip when single group
+  if (groups.length <= 1) {
+    const id = "g0", insts = mergeInstances(instancesOf(top.comps));
+    const poolSummary = ["B", "M", "C"].map(p => {
+      const t = (top.comps ?? []).filter(c => (c.pool || "B") === p).reduce((a, c) => a + (Number(c.total) || 0), 0);
+      return t ? `<span class="cc-sp">${poolIc(p)} <b>${t}</b></span>` : "";
+    }).filter(Boolean).join(" ") || `<b>${sum(top.comps)}</b>`;
+    const headRow = `<div class="cc-dstrip-hd"><b class="cc-name">${esc(m.name)}</b><button type="button" class="cc-dstrip-dmg" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${poolSummary}${chevSvg}</button></div><div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
+    const tgtRows = rows.length ? `<div class="cc-trows">${rows.map((_, i) => rowHtml(i)).join("")}</div>` : noTgt;
+    return `<div class="cc-card cc-dmg cc-m-dmg">${headRow}${tgtRows}${note}${all}${des}${pf}</div>`;
+  }
+  return `<div class="cc-card cc-dmg cc-m-dmg"><div class="cc-dhead"><b class="cc-name">${esc(m.name)}</b></div>${body}${note}${all}${noTgt}${des}${pf}</div>`;
 }
-/**
- * v0.0.388 (pack ONE, Lucas: "C", foundry/mockups/chatone): one message per Action. A card that holds its own damage (m.dmg, the damage message's
- * model) draws it in place of a second card. compact (one target, one Tier): "Damage N" and the pools beside the stamp, under the ladder; the
- * target's damage row (Apply, or Took and Undo) in the footer, in the Damage button's place. Otherwise a "Damage" part under the card: a group a
- * Tier with its pools and its rows, Apply all. The Tier's riders are not repeated (the card already shows the Tier's outcome).
- */
 /** The Save card's damage: always a part under its rows (its rows already name each creature). */
 export function dmgAsPart(d, view = FULL_VIEW) {
-  const p = dmgParts(d, view, { riders: false, idp: "d" }), total = p.groups.reduce((a, g) => a + p.sum(g.comps), 0);
-  return `<div class="cc-dpart"><div class="cc-dlab"><span>Damage</span><b>${total}</b></div>${p.body}${p.note}${p.all}${p.noTgt}</div>`;
-}
-export function damageInHtml(d, view = FULL_VIEW) {
   const p = dmgParts(d, view, { riders: false, idp: "d" });
+  return `<div class="cc-dpart">${p.body}${p.note}${p.all}${p.noTgt}</div>`;
+}
+export function damageInHtml(d, view = FULL_VIEW, { retarget = "" } = {}) {
+  const p = dmgParts(d, view, { riders: false, idp: "d", retarget });
   const compact = p.groups.length === 1 && p.rows.length <= 1;
-  const total = p.groups.reduce((a, g) => a + p.sum(g.comps), 0);
-  const lab = `<div class="cc-dlab"><span>Damage</span><b>${total}</b></div>`;
-  // (the Tier's damage line is not repeated under it: the rolled damage stands in its place; v0.0.389)
-  const cardBtn = '<button type="button" class="cc-btn small" data-twod12="ccCard">Card</button>';
-  if (compact) return { compact, main: `${lab}${p.poolsOf(0)}`, row: p.rows.length ? p.rowHtml(0, null, cardBtn) : "", hasCard: p.rows.length > 0, extra: p.note };
-  return { compact, part: `<div class="cc-dpart">${lab}${p.body}${p.note}${p.all}${p.noTgt}</div>` };
+  if (compact) return { compact, main: `<div class="cc-dmgrow">${p.poolsOf(0)}</div>`, row: p.rows.length ? p.rowHtml(0) : "", hasCard: true, extra: p.note };
+  return { compact, part: `<div class="cc-dpart">${p.body}${p.note}${p.all}${p.noTgt}</div>` };
 }
 const poolLinesSummary = comps => {
   const by = new Map();

@@ -58,7 +58,7 @@ meta lines (v0.0.294: the book's format): Distance: WeaponTarget: One creature /
 the order: Escalation, Targets, Distance ✦ Vs., Requirements, Trigger: Distance: 5 sq.Target: The triggering creature / Escalation2 / RequiresA free hand / TriggerAn enemy attacks / SaveAppeal Save
 no Tier prefix in Effects, no T1 "0" line: true true
 --- the player view (Hide enemy Defenses on) and Designer mode
-badge 'AD' only: true | ladder: false | footer: true | Tier table stays: true | counts stay: true
+badge 'AD' only: true | ladder: false | footer: true | Tier table stays: false | counts stay: true
 Designer: odds and force a Tier: true | off: false
 forced Tier 3 sent: 3
 --- accessibility: real buttons, aria
@@ -79,7 +79,7 @@ no chances in the ladder when the setting hides them: true
 Word of Radiance, the expanded creatures' ladders: Tier 1 · ≤ 12 · 7% Tier 2 · 13–19 · 41% Tier 3 · 20–32 · 39% Crit · 33+ · 13% || Tier 1 · ≤ 13 · 78% Tier 2 · 14–20 · 20% Tier 3 · 21–33 · 2% Crit · 34+ · 0%
 Word of Radiance, under each Tier: avg 7 | avg 11 | avg 13.5
 --- v0.0.293: Favored / Doomed as a d12, right-click a hand-added chip
-Favored chip: d12 F: true | Doomed: d12 D: true | Boon keeps the triangle: true | quick buttons too: true
+Favored chip: d12 F: false | Doomed: d12 D: false | Boon keeps the triangle: false | quick buttons too: true
 hand-added chips carry data-manual (right-click): 3 | an auto chip doesn't: true
 --- v0.0.293: a Save Action (Rebuke) and a Version with no roll (Opportunity Attack) in the new dialog
 Rebuke: their roll line: Their roll Appeal Save vs DC 13 · each target rolls; the Tiers are their result | quick buttons: boon,bane,fav,doom,emp | creature badge: true | no ladder: true | button: Use | averages: avg 8.5 | avg 7.5

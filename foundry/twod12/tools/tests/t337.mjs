@@ -60,5 +60,5 @@ console.log(
   "actor-sheets.css !important-free:",
   !sheetCss.includes("!important"),
   "| theme.css free of retired rolldlg/chat-tier overrides:",
-  !thmCss.includes(".rdc-head .rd-name") && !thmCss.includes(".cc-stamp.dmg.t1:hover")
+  !thmCss.includes(".rdc-head .rd-name") && !thmCss.includes(".cc-stamp.dmg.t1:hover") && !thmCss.includes(".twod12.acard.d2.st") && !thmCss.includes(".cc-seg.s1")
 );

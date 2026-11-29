@@ -1417,6 +1417,52 @@ export function saveExtraMods(cfg = {}, row = {}) {
   return out;
 }
 
+/** v0.0.556: Roll all pending owned targets on a Save card in one click (no N modal dialogs). */
+export async function saveRollAll(msg) {
+  const st0 = msg.getFlag("twod12", "saveCard");
+  if (!st0?.rows?.length) return;
+  const cfg = st0.cfg, key = cfg.attr;
+  const fromList = msg.getFlag?.("twod12", "action")?.traits ?? cfg.fromTraits ?? [];
+  const fromSet = fromList.length ? new Set(fromList) : null;
+  const traits = new Set([...(cfg.traits ?? []), key, "__save"]);
+  const allRolls = [];
+  let rolledAny = false;
+  for (let idx = 0; idx < st0.rows.length; idx++) {
+    const st = msg.getFlag("twod12", "saveCard");
+    const row = st?.rows?.[idx];
+    if (!row || row.result) continue;
+    const actor = (await fromUuid(row.uuid))?.actor;
+    if (!actor?.isOwner) continue;
+    rolledAny = true;
+    const mod = actor.system.attributes[key] ?? 0;
+    const doomed = unconsciousDoom(actor, key, "Save");
+    const extraMods = saveExtraMods(cfg, row);
+    const fxList = modifierList(actor, traits, [], fromSet);
+    const fxm = resolveModifiers(actor, fxList.filter(x => x.applies).map(x => x.id), extraMods);
+    const isDoom = !!(doomed || fxm.doomed);
+    const stSrc = stateSources(fxm.favored ? (fxm.favBy ?? []) : [], isDoom ? [...(fxm.doomBy ?? []), ...(doomed ? [doomStatus(actor) || "Unconscious"] : [])] : []);
+    const chk = await performCheck({ mod, boons: fxm.boons, banes: fxm.banes, dc: cfg.dc, adj: Number(cfg.adj) || 0, adjLabel: "", favored: !!fxm.favored, doomed: isDoom, sources: [...fxm.sources, ...stSrc], manualBoons: 0, manualBanes: 0 });
+    expireOnUse(actor, new Set(), new Set(), { rolled: true }).catch(() => {});
+    try { const { logSave } = await import("./enclog.mjs"); const fa = msg.getFlag?.("twod12", "action"); logSave(actor, { label: `${TWOD12.attributes[key]} Save`, total: chk.total, dc: cfg.dc, tier: chk.tier, action: (() => { try { const a0 = fa?.actorUuid ? fromUuidSync(fa.actorUuid) : null; return (a0?.actor ?? a0)?.items?.get?.(fa.itemId)?.name ?? ""; } catch (e) { return ""; } })() }); } catch (e) { /* ok */ }
+    const parts = parseParts(cfg.tiers[`t${chk.tier}`]);
+    const shared = st.tierDmg?.[`t${chk.tier}`] ?? null;
+    const { comps, rolls } = shared ? { comps: shared.map(c => ({ ...c })), rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);
+    allRolls.push(...chk.rolls, ...rolls);
+    if (st.cc) {
+      chk.dcLabel = "DC";
+      const r = ccRowOf(chk, actor.name, row.uuid, TWOD12.attributes[key]);
+      if (!comps.length && parts.uuids.length) await applyEffects(parts.uuids, [actor.uuid], originInfo(cfg.actorUuid ?? ""));
+      if (!comps.length) for (const chip of tierConditionChips(cfg.tiers[`t${chk.tier}`])) {
+        try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: cfg.actorUuid ? await fromUuid(cfg.actorUuid).catch(() => null) : null }); } catch (e) { /* ok */ }
+      }
+      const result = { total: chk.total, tier: chk.tier, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared ? null : comps };
+      if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
+      else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
+    }
+  }
+  if (rolledAny && allRolls.length) await showDice(allRolls);
+}
+
 export async function saveRoll(msg, idx) {
   const st = msg.getFlag("twod12", "saveCard");
   const row = st?.rows[idx];

@@ -63,7 +63,7 @@ the origin is the Action's user (else it asks): Daunted true, Grabbed true, Taun
 a Blinded observer sees no creature by sight (Hearing is another mode): false
 --- v0.0.317 (Lucas on v0.0.316)
 a rider with buttons flows after the arrow: <div class="cc-rider cc-rflow"><span class="cc-rtext"><span class="cc-rarrow" aria-hidden="true">↳</span> [Pushed 2], and [Daunted] of you for 1 round.</span></div> | plain words keep the chip: <div class="cc-rider"><span aria-hidden="true">↳</span> <span class="cc-rchip">Pushed 2</span></div>
-a Save card with no target says so: No target yet: target the creatures, then press the target button below.
+a Save card with no target says so: No target yet: select tokens and click Retarget.
 the name with its origin: Daunted (Ogre) | no origin: Daunted | its own: Daunted | Prone (needs none): Prone
 --- v0.0.319 (Lucas: the Blinded Grave Wisp still had no Hearing mode)
 Hearing added to a list: [{"id":"basicSight","enabled":true,"range":0},{"id":"hearing","enabled":true,"range":null}] | to a record: {"basicSight":{"enabled":true,"range":0},"hearing":{"id":"hearing","enabled":true,"range":null}} | to nothing: [{"id":"hearing","enabled":true,"range":null}] | already there: false false

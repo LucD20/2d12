@@ -452,6 +452,13 @@ Hooks.once("ready", async () => {
       try { await handleInline(inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg), { message: game.messages.get(inl.closest("[data-message-id]")?.dataset.messageId) ?? null }); } catch (err) { console.error("twod12 | inline roll failed", err); }
       return;
     }
+    // v0.0.556: fade-to-expand long prose blocks on chat cards (Effect / Special)
+    const fd = ev.target.closest?.(".cc-fade");
+    if (fd && !ev.target.closest?.("a, button")) {
+      ev.preventDefault();
+      fd.classList.toggle("open");
+      return;
+    }
     // v0.0.283: a new card's ladder, result row and pool lines open their breakdown (a class: chat content drops the hidden attribute)
     const tg = ev.target.closest?.("[data-cc-toggle], [data-cc-more]");
     if (tg) {
@@ -470,6 +477,7 @@ Hooks.once("ready", async () => {
     if (b.dataset.twod12 === "clearMove") return clearLooseMove();
     if (b.dataset.twod12 === "evadeAdvance") return evadeAsAdvance(b.dataset.combatant);
     if (b.dataset.twod12 === "saveRoll") await saveRoll(msg, Number(b.dataset.idx));
+    else if (b.dataset.twod12 === "saveRollAll") await (await import("./inline.mjs")).saveRollAll(msg);
     else if (b.dataset.twod12 === "retargetSave") await retargetSave(msg);
     else if (b.dataset.twod12 === "retargetAction") await retargetAction(msg);
     else if (b.dataset.twod12 === "useGrant") await useGrant(msg, b.dataset.effectId, Number(b.dataset.index) || 0, b.dataset.target ?? "");

@@ -17,10 +17,10 @@ no title bar, no Place Area button, no old badge: true
 the new look: true | the Flavor first: true
 trait words: Signature · Weapon · Strike · Divine · Paladin · Unfailing Gold
 the grid: Distance: Weapon Target: One creature
-labels: Smite dice, Attack, Tier 1, Tier 2, Tier 3, Special, Your roll
+labels: Smite dice, Attack, Special, Your roll
 Use buttons: 1 live, 0 struck | at the end of Your roll: true | a button uses its Version: true
 Your roll: Your roll Signature +2 Frightened Radiant Zeal Use · 2 AP | Boons "+" and Banes "▼" by class: true
-Word of Radiance: the Area is the chip: Area: 2 / 3 Burst true | its Save line: Save Appeal | its Tier labels: Tier 1, Tier 2, Tier 3 | no Your roll (the targets roll): true
+Word of Radiance: the Area is the chip: Area: 2 / 3 Burst true | its Save line: Save Appeal | its Tier labels:  | no Your roll (the targets roll): true
 Opportunity Attack: Interrupt, Effect | no Tier lines: true | its Use alone: true
 Judge (two blocks): headers 0 AP, 1 AP | a Use button in each header: 2 | Special before Effect: true
 Smite with 1 AP left: its button struck with the reason: Not enough AP: 1 left

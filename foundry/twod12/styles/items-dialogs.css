@@ -154,17 +154,22 @@
   flex-wrap: wrap;
   align-items: baseline;
 }
+/* Option A Run-in Bold Prose (Setup:, Attack:, Save:, Effect:, Special:) */
 .twod12-type .twod12.rolldlg .rdc-l {
-  display: grid;
-  grid-template-columns: 5.2rem minmax(0, 1fr);
-  gap: 0.6rem;
-  margin: 2px 0;
-  align-items: baseline;
+  display: block;
+  margin: 3px 0;
 }
 .twod12-type .twod12.rolldlg .rdc-l > b,
 .twod12-type .twod12.rolldlg .rdc-grid b {
+  display: inline;
   font-weight: 700;
   color: var(--ui-ink);
+}
+.twod12-type .twod12.rolldlg .rdc-l > b::after {
+  content: ": ";
+}
+.twod12-type .twod12.rolldlg .rdc-l > span {
+  display: inline;
 }
 .twod12-type .twod12.rolldlg .rdc-l > b .rd-tforce {
   all: unset;
@@ -184,55 +189,66 @@
   cursor: pointer;
 }
 .twod12-type .twod12.rolldlg .rdc-l.rd-forcable:hover {
-  filter: brightness(1.08);
+  background: var(--ui-hover);
 }
 
 /* Damage pool coloring & notes inside cardHtml */
 .twod12-type .twod12.rolldlg .rdc-pv.v { color: var(--ui-vig-ink); font-weight: 700; }
 .twod12-type .twod12.rolldlg .rdc-pv.r { color: var(--ui-res-ink); font-weight: 700; }
 .twod12-type .twod12.rolldlg .rdc-pv .rd-sub { color: var(--ui-gold); }
-.twod12-type .twod12.rolldlg .rdc-chg { color: var(--ui-btn-ok-bg); font-weight: 600; font-size: 12.5px; }
+.twod12-type .twod12.rolldlg .rdc-chg { color: var(--ui-ok-ink); font-weight: 600; font-size: 12.5px; }
 .twod12-type .twod12.rolldlg .rdc-avg { color: var(--ui-faint); font-size: 12px; margin-left: 0.5em; white-space: nowrap; }
 .twod12-type .twod12.rolldlg .rdc-l .rd-rider { display: inline; margin: 0; }
 .twod12-type .twod12.rolldlg .rdc-l small { font-weight: 400; color: var(--ui-mute); }
 .twod12-type .twod12.rolldlg .rd-step { color: var(--ui-gold); font-size: 12.5px; margin-top: 4px; }
 
-/* Tier 1 / 2 / 3 / Critical lines inside cardHtml (.rdc-l) — Muted Palette A left bar + crisp ink */
-.twod12-type .twod12.rolldlg .rdc-l.t1,
-.twod12-type .twod12.rolldlg .rdc-l.t2,
-.twod12-type .twod12.rolldlg .rdc-l.t3,
-.twod12-type .twod12.rolldlg .rdc-l.crit {
-  padding: 4px 8px;
-  margin: 2px 0;
-  border-radius: var(--ui-radius-sm);
+/* Option A Aligned Tier Block (5.1rem vertically centered labels + quiet 3px semantic left ticks) */
+.twod12-type .twod12.rolldlg .rdc-tiers {
+  margin: 6px 0;
+  border-top: 1px solid var(--ui-hairline);
+  border-bottom: 1px solid var(--ui-hairline);
 }
-.twod12-type .twod12.rolldlg .rdc-l.t1 {
-  background: var(--ui-t1-tint);
-  border-left: 3px solid var(--ui-t1-bg);
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier {
+  display: grid;
+  grid-template-columns: 5.1rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 4px 6px 4px 8px;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
 }
-.twod12-type .twod12.rolldlg .rdc-l.t2 {
-  background: var(--ui-t2-tint);
-  border-left: 3px solid var(--ui-t2-bg);
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier + .rdc-l.rdc-tier {
+  border-top: 1px solid var(--ui-hairline);
 }
-.twod12-type .twod12.rolldlg .rdc-l.t3 {
-  background: var(--ui-t3-tint);
-  border-left: 3px solid var(--ui-t3-bg);
-}
-.twod12-type .twod12.rolldlg .rdc-l.crit {
-  background: var(--ui-crit-tint);
-  border-left: 3px solid var(--ui-crit-border);
-}
-.twod12-type .twod12.rolldlg .rdc-l.forced {
-  outline: 1.5px solid var(--ui-rule-gold);
-}
-.twod12-type .twod12.rolldlg .rdc-l.t1 > b,
-.twod12-type .twod12.rolldlg .rdc-l.t2 > b,
-.twod12-type .twod12.rolldlg .rdc-l.t3 > b,
-.twod12-type .twod12.rolldlg .rdc-l.crit > b {
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier > b {
+  display: block;
   font-family: var(--ui-font-display);
   font-variant: small-caps;
+  font-size: 12px;
+  font-weight: 700;
   letter-spacing: 0.03em;
+  line-height: 1.2;
   color: var(--ui-ink);
+}
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier > b::after {
+  content: none;
+}
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier > span {
+  display: block;
+  min-width: 0;
+}
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier.t1 { border-left-color: var(--ui-t1-bg); }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier.t2 { border-left-color: var(--ui-t2-bg); }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier.t3 { border-left-color: var(--ui-t3-bg); }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier.crit {
+  border-left-color: var(--ui-crit-border);
+  background: var(--ui-crit-tint);
+}
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier.crit > b { color: var(--ui-gold); }
+.twod12-type .twod12.rolldlg .rdc-l.forced {
+  outline: 1.5px solid var(--ui-rule-gold);
 }
 
 /* Roll Modifiers Panel (.rd-roll) — Illuminated Frame */
@@ -294,12 +310,38 @@
   margin: 0;
 }
 
-/* Manual Quick Modifier Buttons (.rd-qb) & Chips (.rd-chip) — Flat Direction 3 */
+/* Manual Quick Modifier Buttons (.rd-qb) & Distinct SVG Symbols (.rd-sym) */
 .twod12-type .twod12.rolldlg .rd-quick {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
 }
+.twod12-type .twod12.rolldlg .rd-qb {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  padding: 4px 5px;
+}
+.twod12-type .twod12.rolldlg .rd-qb.rd-qb-num {
+  flex: 0 0 38px;
+  padding: 4px 2px;
+}
+.twod12-type .twod12.rolldlg .rd-sym {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  flex: none;
+}
+.twod12-type .twod12.rolldlg .rd-sym.boon,
+.twod12-type .twod12.rolldlg .rd-sym.fav { color: var(--ui-boon); }
+.twod12-type .twod12.rolldlg .rd-sym.bane,
+.twod12-type .twod12.rolldlg .rd-sym.doom { color: var(--ui-bane); }
+.twod12-type .twod12.rolldlg .rd-sym.emp { color: var(--ui-gold); }
 
 .twod12-type .twod12.rolldlg .rd-qb,
 .twod12-type .twod12.rolldlg .rd-tgtbtn,
@@ -310,11 +352,13 @@
   border-radius: var(--ui-radius-md);
   box-shadow: none;
   background-image: none;
-  padding: 4px 9px;
   font-family: var(--ui-font-body);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
+}
+.twod12-type .twod12.rolldlg .rd-area {
+  padding: 2px 7px;
 }
 .twod12-type .twod12.rolldlg .rd-tgtbtn {
   height: 24px;
@@ -491,12 +535,63 @@
 .twod12-type .twod12.rolldlg .rd-lseg.t3 { background: var(--ui-t3-bg); color: var(--ui-t3-ink); }
 .twod12-type .twod12.rolldlg .rd-lseg.crit { background: var(--ui-crit-bg); color: var(--ui-crit-ink); }
 
-/* Sticky Illuminated Footer Bar (.rd-bar) */
+/* Sticky Illuminated Footer Bar (.rd-bar) + Live Formula + Optional +1 AP Spender */
 .twod12-type .twod12.rolldlg .rd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   background: var(--ui-band);
   border-top: 1px solid var(--ui-rule-gold);
   padding: 8px 12px;
   gap: 8px;
+}
+.twod12-type .twod12.rolldlg .rd-foot-live {
+  font-size: 12px;
+  color: var(--ui-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twod12-type .twod12.rolldlg .rd-foot-live b { color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rd-svtr { color: var(--ui-gold); margin-left: 5px; }
+.twod12-type .twod12.rolldlg .rd-bar-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
+}
+.twod12-type .twod12.rolldlg .rd-spend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-md);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.twod12-type .twod12.rolldlg .rd-spend.on {
+  background: var(--ui-crit-tint);
+  border-color: var(--ui-rule-gold);
+  color: var(--ui-gold);
+}
+.twod12-type .twod12.rolldlg .rd-warn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  background: var(--ui-warn-bg);
+  border: 1px solid var(--ui-warn-border);
+  border-left: 3px solid var(--ui-warn-border);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-warn-ink);
+  font-size: 12px;
+  font-weight: 600;
 }
 .twod12-type .twod12.rolldlg .rd-mode,
 .twod12-type .twod12.rolldlg select {
@@ -510,12 +605,21 @@
   color: var(--ui-ink);
 }
 
+.twod12-type .twod12.rolldlg .rd-vers {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
 .twod12-type .twod12.rolldlg .rd-vers button {
   background: var(--ui-panel);
   color: var(--ui-ink);
   border: 1px solid var(--ui-btn-secondary-border);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-sm);
+  padding: 2px 8px;
+  font-size: 11.5px;
   font-weight: 700;
+  cursor: pointer;
 }
 .twod12-type .twod12.rolldlg .rd-vers button[aria-pressed="true"] {
   background: var(--ui-btn-primary-bg);
@@ -524,6 +628,8 @@
 }
 .twod12-type .twod12.rolldlg .rd-vers button.cant {
   color: var(--ui-faint);
+  border-style: dashed;
+  text-decoration: line-through;
 }
 
 /* Primary Roll / Use button — flat antique bronze, crisp cream ink */
@@ -696,3 +802,247 @@
   font-variant: small-caps !important;
   letter-spacing: 0.04em !important;
 }
+
+/* 6. Unified Option A Action Card (.twod12.acard.d2.st — Sheets, Item Preview, Chat Card Popup, Class Window, HUD) */
+.twod12-type .twod12.acard.d2.st {
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: lining-nums tabular-nums;
+  border-top: 2px solid var(--ui-rule-gold);
+  border-bottom: 2px solid var(--ui-rule-gold);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  padding: 8px 11px 9px;
+}
+.twod12-type .twod12.acard.d2.st.st-short {
+  border-top: 1px solid var(--ui-hairline);
+  border-bottom: 0;
+  background: var(--ui-panel-2);
+  padding: 6px 10px 8px;
+}
+.twod12-type .twod12.acard.d2.st .ap-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--ui-hairline);
+}
+.twod12-type .twod12.acard.d2.st .ap-title > b {
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: var(--ui-gold);
+}
+.twod12-type .twod12.acard.d2.st .ap-tcost {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ui-mute);
+  white-space: nowrap;
+}
+.twod12-type .twod12.acard.d2.st .ap-fq {
+  display: inline-block;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  flex: none;
+}
+.twod12-type .twod12.acard.d2.st .ap-fq.fq-atwill { background: var(--ui-fq-atwill); }
+.twod12-type .twod12.acard.d2.st .ap-fq.fq-round { background: var(--ui-fq-round); }
+.twod12-type .twod12.acard.d2.st .ap-fq.fq-turn { background: var(--ui-fq-turn); }
+.twod12-type .twod12.acard.d2.st .ap-fq.fq-reaction { background: var(--ui-btn-rx-bg); }
+.twod12-type .twod12.acard.d2.st .ap-fq.fq-encounter { background: var(--ui-fq-encounter); }
+.twod12-type .twod12.acard.d2.st .ap-fq.fq-daily { background: var(--ui-fq-daily); }
+.twod12-type .twod12.acard.d2.st .ap-fq.fq-apex { background: var(--ui-gold); }
+
+.twod12-type .twod12.acard.d2.st .st-flavor {
+  font-family: var(--ui-font-display);
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ui-mute);
+  margin: 0 0 4px;
+}
+.twod12-type .twod12.acard.d2.st .st-traits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-ink);
+  padding-bottom: 4px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid var(--ui-rule-gold);
+}
+.twod12-type .twod12.acard.d2.st .st-dot {
+  font-style: normal;
+  margin: 0 0.4em;
+  color: var(--ui-faint);
+}
+.twod12-type .twod12.acard.d2.st .st-auto {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ui-mute);
+}
+.twod12-type .twod12.acard.d2.st .st-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 12.5px;
+  margin-bottom: 4px;
+}
+.twod12-type .twod12.acard.d2.st .st-grid b {
+  color: var(--ui-ink);
+  font-weight: 700;
+}
+
+/* Option A Run-in Bold Prose (Setup:, Attack:, Save:, Effect:, Special:, Trigger:) */
+.twod12-type .twod12.acard.d2.st .st-l {
+  display: block;
+  margin: 3px 0;
+}
+.twod12-type .twod12.acard.d2.st .st-l > b {
+  display: inline;
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.acard.d2.st .st-l > b::after {
+  content: ": ";
+}
+.twod12-type .twod12.acard.d2.st .st-l > span {
+  display: inline;
+}
+
+/* Option A Aligned Tier Block (5.1rem vertically centered labels + quiet 3px semantic left ticks) */
+.twod12-type .twod12.acard.d2.st .st-tiers {
+  margin: 5px 0;
+  border-top: 1px solid var(--ui-hairline);
+  border-bottom: 1px solid var(--ui-hairline);
+}
+.twod12-type .twod12.acard.d2.st .st-l.st-tier {
+  display: grid;
+  grid-template-columns: 5.1rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 4px 6px 4px 8px;
+  border-left: 3px solid transparent;
+}
+.twod12-type .twod12.acard.d2.st .st-l.st-tier + .st-l.st-tier {
+  border-top: 1px solid var(--ui-hairline);
+}
+.twod12-type .twod12.acard.d2.st .st-l.st-tier > b {
+  display: block;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.acard.d2.st .st-l.st-tier > b::after {
+  content: none;
+}
+.twod12-type .twod12.acard.d2.st .st-l.st-tier > span {
+  display: block;
+  min-width: 0;
+}
+.twod12-type .twod12.acard.d2.st .st-l.st-tier.t1 {
+  border-left-color: var(--ui-t1-bg);
+}
+.twod12-type .twod12.acard.d2.st .st-l.st-tier.t2 {
+  border-left-color: var(--ui-t2-bg);
+}
+.twod12-type .twod12.acard.d2.st .st-l.st-tier.t3 {
+  border-left-color: var(--ui-t3-bg);
+}
+.twod12-type .twod12.acard.d2.st .st-l.st-tier.crit {
+  border-left-color: var(--ui-crit-border);
+  background: var(--ui-crit-tint);
+}
+.twod12-type .twod12.acard.d2.st .st-l.st-tier.crit > b {
+  color: var(--ui-gold);
+}
+
+/* Flat Editorial Multi-Version / Mode Subheaders (zero nested boxes) */
+.twod12-type .twod12.acard.d2.st .st-b {
+  margin-top: 7px;
+  padding-top: 5px;
+  border-top: 1px solid var(--ui-rule-gold);
+}
+.twod12-type .twod12.acard.d2.st .st-bh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+  background: transparent;
+  padding: 0;
+}
+.twod12-type .twod12.acard.d2.st .st-bh > span:first-child {
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ui-gold);
+}
+.twod12-type .twod12.acard.d2.st .st-use {
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm);
+  padding: 1px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: none;
+}
+.twod12-type .twod12.acard.d2.st .st-use:hover {
+  background: var(--ui-btn-primary-hover);
+}
+.twod12-type .twod12.acard.d2.st .st-use.no {
+  background: transparent;
+  color: var(--ui-faint);
+  border: 1px dashed var(--ui-border);
+  text-decoration: line-through;
+}
+.twod12-type .twod12.acard.d2.st .st-live {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--ui-hairline);
+}
+.twod12-type .twod12.acard.d2.st .st-roll {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.twod12-type .twod12.acard.d2.st .st-m {
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.acard.d2.st .st-rc.g { color: var(--ui-boon); font-weight: 600; }
+.twod12-type .twod12.acard.d2.st .st-rc.b { color: var(--ui-bane); font-weight: 600; }
+.twod12-type .twod12.acard.d2.st .st-rc.na { opacity: 0.55; }
+.twod12-type .twod12.acard.d2.st .chg.up { color: var(--ui-ok-ink); font-weight: 600; }
+.twod12-type .twod12.acard.d2.st .ap-rid { display: block; margin-top: 1px; }
+.twod12-type .twod12.acard.d2.st .ap-rid .arr { color: var(--ui-mute); }
+.twod12-type .twod12.acard.d2.st .st-prose p { margin: 0.25em 0; }
+.twod12-type .twod12.acard.d2.st .st-prose p:first-child { margin-top: 0; }
+.twod12-type .twod12.acard.d2.st .st-prose p:last-child { margin-bottom: 0; }
+
