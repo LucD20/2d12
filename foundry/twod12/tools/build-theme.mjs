@@ -123,11 +123,6 @@ const TYPE = `
 .twod12-type .twod12.acard.d2 .ap-fxh::before { content: none; }
 .twod12-type .twod12.acard.d2 .ap-strip .lab { font: 700 14px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; text-transform: none; }
 .twod12-type .twod12.acard.d2 .ap-ap, .twod12-type .twod12.acard.d2 > .ap-title .ap-tcost { font: 700 12px "Source Sans 3", sans-serif; }
-.twod12-type .twod12.chat.cc .cc-name { font: 700 15.5px "Source Sans 3", sans-serif; letter-spacing: 0; }
-.twod12-type .twod12.chat.cc .cc-stamp b { font-family: "Source Sans 3", sans-serif; font-weight: 700; }
-.twod12-type .twod12.chat.cc .cc-stamp small { font: 700 12px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .03em; text-transform: none; }
-.twod12-type .twod12.chat.cc .cc-stamp .cc-stl { font-variant: normal; font-size: 11px; }
-.twod12-type .twod12.chat.cc .cc-seg, .twod12-type .twod12.chat.cc .cc-arrow b, .twod12-type .twod12.chat.cc .cc-total, .twod12-type .twod12.chat.cc .cc-stotal, .twod12-type .twod12.chat.cc .cc-savehead b, .twod12-type .twod12.chat.cc .cc-srow b, .twod12-type .twod12.chat.cc .cc-ptot, .twod12-type .twod12.chat.cc [class*="cc-"]:not(i):not([class*="fa-"]) { font-family: "Source Sans 3", sans-serif; }
 .twod12-type .twod12.chat .ahead > b, .twod12-type .twod12.chat.sysmsg > .ahead > b { font: 700 14.5px "Source Sans 3", sans-serif; letter-spacing: 0; }
 .twod12-type .twod12-dock .td-ttl { font: 700 14.5px "Source Sans 3", sans-serif; font-variant: normal; letter-spacing: 0; text-transform: none; }
 /* the cost stamp in the light theme too (Lucas: "if it is helpful"): the chat card's dark brown button, square, no shadow */
@@ -135,7 +130,6 @@ const TYPE = `
 .twod12-type .twod12.acard.d2 .ap-vbtn:hover { background: ${LIGHT.stampHover}; }
 .twod12-type .twod12.acard.d2 .ap-vbtn.no { background: transparent; color: #8f8774; border: 1px dashed #a99f8a; }
 .twod12-type .twod12.acard.d2 .ap-ap:not(.no), .twod12-type .twod12.acard.d2 > .ap-title .ap-tcost { background: ${LIGHT.stamp}; color: ${LIGHT.stampInk}; border-radius: 2px; }
-.twod12-type .twod12.chat.cc .cc-btn.primary { border-radius: 2px; }
 /* THE SYSTEM MESSAGES (sysCard, sysLine) in the chat card's look (Lucas: the navy header, the orange line and the Cinzel title no longer fit):
    the same card as an attack roll (a flat surface, a thin line), the title as a line of bold text over a hairline, the AP as the chat card's pill.
    Style only: the message's elements and text don't change. */
@@ -316,8 +310,6 @@ const TYPE = `
 .twod12-type .twod12.chat.follow i[data-ic^="shield"] { color: #2f6fb3; }
 /* Tier 2, more yellow (Lucas): still a green, toward yellow. The light theme's values; the dark set has its own. */
 .twod12-type .twod12.acard.d2 table.ap-tt tr.t2 { --c: ${LIGHT.t2}; --bg: ${LIGHT.t2bg}; --n: ${LIGHT.t2n}; }
-.twod12-type .twod12.chat.cc { --cc-t2: #e4dd80; --cc-t2i: #423d00; }
-.twod12-type .twod12.chat.cc .cc-srow.t2 { --c: #857c12; --n: ${LIGHT.t2n}; --bg: ${LIGHT.t2bg}; }
 `;
 
 /* ------------------------------------------------------------------ the dark sets */
@@ -339,7 +331,6 @@ const BY_HAND = `
    reached the card; the dark set's scoped values still win in the dark theme) */
 :where(.twod12-type) .application.twod12.twod12-actor .acard, :where(.twod12-type) .application.twod12.twod12-actor .acard .twod12 { --g-keywords: #5c5a55; }
 /* ---- v0.0.418 (Lucas, playtest 5, C11): Bloodied on the dark chat card in the Vigor red (the swap made it almost pink) */
-.twod12-dark .twod12.chat.cc .cc-state.bloodied { background: ${T.vig}; }
 /* ---- v0.0.418 (Lucas, playtest 5, F1: "the AP pips: empty and full too alike"): a full pip a solid square in the AP gold (center and border the
    same), an empty one the outline only with a dark center; the HUD's and the carousel's */
 .twod12-dark .twod12-hud .hm-ap i:not(.x), .twod12-dark #twod12-carousel .tp-marks .hm-ap i:not(.x) { background: #1f1c18; border-color: #d2a75a; }   /* v0.0.421: a Slowed pip (x) keeps its own look */
@@ -369,25 +360,6 @@ const BY_HAND = `
 .twod12-dark .twod12.acard.d2 .ap-ac .pg, .twod12-dark .twod12.acard.d2 .ap-freq { color: #fff; }
 .twod12-dark .twod12.acard.d2 .ap-fxh { color: ${T.gold}; }
 /* ---- by hand: the chat cards (their variables, the primary button as the stamp, the pills) */
-.twod12-dark .twod12.chat.cc { --cc-bg: ${T.pg}; --cc-line: ${T.rule}; --cc-ink: ${T.ink}; --cc-mute: ${T.mute}; --cc-panel: ${T.band}; --cc-gold: ${T.gold}; --cc-gline: ${T.hair};
-  --cc-t1: #8f2a22; --cc-t1p: ${T.t1bg}; --cc-t1i: ${T.t1}; --cc-t2: #453f18; --cc-t2i: ${T.t2}; --cc-t3: #2f6b3a; --cc-crit: #2f6fb8; --cc-critp: rgba(141,184,240,.3); --cc-criti: ${T.crit};
-  --cc-plus: ${T.boon}; --cc-minus: ${T.bane}; --cc-vig: ${T.vig}; --cc-res: ${T.res}; --cc-btn: ${T.stamp}; --cc-btn2: #8c7d63; color: ${T.ink}; }
-.twod12-dark .twod12.chat.cc .cc-card { background: ${T.pg}; }
-.twod12-dark .twod12.chat.cc .cc-btn.primary { background: ${T.stamp}; border-color: ${T.stamp}; color: ${T.stampInk}; border-radius: 2px; }
-.twod12-dark .twod12.chat.cc .cc-card .cc-btn.primary:hover { background: ${T.stampHover}; color: ${T.stampInk}; }
-.twod12-dark .twod12.chat.cc .cc-btn, .twod12-dark .twod12.chat.cc .cc-icon, .twod12-dark .twod12.chat.cc .cc-adj { border-radius: 2px; }
-.twod12-dark .twod12.chat.cc .cc-cost { color: #fff; }
-.twod12-dark .twod12.chat.cc .cc-seg.s3.lit, .twod12-dark .twod12.chat.cc .cc-stamp.t3, .twod12-dark .twod12.chat.cc .cc-pill.t3 { color: #f1f7ec; }
-.twod12-dark .twod12.chat.cc .cc-srow { --c: #8f2a22; --bg: ${T.t1bg}; --n: #8f2a22; border-bottom-color: ${T.hair}; color: ${T.ink}; }
-.twod12-dark .twod12.chat.cc .cc-srow > :first-child, .twod12-dark .twod12.chat.cc .cc-srow > :first-child * { color: #fff !important; opacity: 1; }
-.twod12-dark .twod12.chat.cc .cc-pools, .twod12-dark .twod12.chat.cc .cc-poolrow, .twod12-dark .twod12.chat.cc .cc-ptot { color: ${T.ink}; }
-.twod12-dark .twod12.chat.cc .cc-card .cc-pools:hover { background: ${T.pg2}; }
-.twod12-dark .twod12.chat.cc button { color: ${T.ink}; }
-.twod12-dark .twod12.chat.cc .cc-stamp.t1 { color: #fff; }
-.twod12-dark .twod12.chat.cc .cc-srow.t2 { --c: #7d7414; --bg: ${T.t2bg}; --n: ${T.t2n}; }
-.twod12-dark .twod12.chat.cc .cc-srow.t3 { --c: #2f6b3a; --bg: ${T.t3bg}; }
-.twod12-dark .twod12.chat.cc .cc-sub { color: #e3ba62 !important; }
-.twod12-dark .twod12.chat.cc .cc-stotal { background: ${T.stamp}; color: ${T.stampInk}; }
 /* ---- by hand: the system messages and the older Action head (a band, not a navy bar) */
 .twod12-dark .twod12.chat.action, .twod12-dark .twod12.chat.sysline, .twod12-dark .twod12.chat.action.sysmsg { background: ${T.pg}; border-color: ${T.rule}; color: ${T.ink}; }
 .twod12-dark .twod12.chat.action > .ahead { background: ${T.band} !important; color: ${T.ink}; border-bottom: 1px solid ${T.rule}; }
@@ -441,7 +413,6 @@ const BY_HAND = `
 .twod12-dark .application.classwin .cw-seg .neg { color: ${T.bad}; }
 /* Legacy dark .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* v0.0.370 (Lucas: "the header of the roll dialog has old colors"): its window bar stays dark on the dark page (the swap had made it light) */
-.twod12-dark .twod12.rolldlg .window-header { background: #15130f; color: ${T.ink}; border-bottom: 1px solid ${T.rule}; } .twod12-dark .twod12.rolldlg .window-header button { color: ${T.ink}; }
 /* ---- by hand: the PC sheet (its variables: one dark page, the side panel a shade apart; the stamp; inputs) */
 .twod12-dark .twod12.sheet.pcs { --ps-navy: ${T.pg}; --ps-cell: ${T.pg2}; --ps-edge: ${T.hair}; --ps-tile: ${T.pg2}; --ps-parch: #24201b; --ps-card: ${T.pg2}; --ps-cline: ${T.hair};
   --ps-strip: ${T.band}; --ps-amber: ${T.gold}; --ps-amberl: ${T.gold}; --ps-teal: #2fa59a; --ps-tealr: #2fa59a; --ps-ink: ${T.ink}; --ps-mut: ${T.mute}; --ps-lt: ${T.mute}; --ps-k: ${T.mute}; color: ${T.ink}; }
@@ -567,7 +538,6 @@ const EXTRA = `
 .twod12-dark { --tw-strike: #ec8a55; }
 /* ---- v0.0.372: the chat frame's top line on the dark page (the cards' own variables cover theirs; the other messages use these) */
 .twod12-dark .twod12 .tw-top { color: ${T.mute}; border-bottom-color: ${T.hair}; } .twod12-dark .twod12 .tw-who img { border-color: ${T.hair}; }
-.twod12-dark .twod12.chat.cc .tw-top { color: var(--cc-mute); border-bottom-color: var(--cc-gline); }
 /* ---- v0.0.373: the Immune / Resist / Weak block and chips on the dark page */
 .twod12-dark .twod12 .rw-chip, .twod12-dark .twod12 .rw-sub { --sc: var(--sc-d); }
 .twod12-dark .twod12.sheet.pcs .nb-rw.rwA { --rw-ink: ${T.ink}; --rw-mute: ${T.mute}; --rw-hair: ${T.hair}; --rw-out: #8c7d63; --rw-res: #8fd69b; --rw-wk: #f3a79e; --rw-ona: ${T.band}; }
@@ -597,7 +567,7 @@ const EXTRA = `
 .twod12-type.twod12-type .application.classwin .cw-seg > button.pw-sub[aria-pressed="true"] { background: transparent; color: inherit; border-color: var(--sc); box-shadow: inset 0 -3px 0 var(--sc); }
 .twod12-light .application.classwin .cw-seg > button.pw-sub[aria-pressed="true"] { color: #2a241d; } .twod12-dark .application.classwin .cw-seg > button.pw-sub[aria-pressed="true"] { color: ${T.ink}; }
 /* ---- v0.0.371 (Lucas: "the rainbow is missing the glow that the diamond has"): Mithril glows like Diamond, in two of its own colors */
-.twod12-type .twod12 .autodia.auto-mithril, .twod12-type .twod12.sheet.pcs .autodia.auto-mithril, .twod12-type .twod12.acard.d2 .autodia.auto-mithril, .twod12-type .twod12.chat.cc .autodia.auto-mithril { filter: saturate(1.5) drop-shadow(-1px 0 2px #5ad7ff) drop-shadow(1px 0 2px #ff6fb5); }
+.twod12-type .twod12 .autodia.auto-mithril, .twod12-type .twod12.sheet.pcs .autodia.auto-mithril, .twod12-type .twod12.acard.d2 .autodia.auto-mithril { filter: saturate(1.5) drop-shadow(-1px 0 2px #5ad7ff) drop-shadow(1px 0 2px #ff6fb5); }
 /* ---- the pick window's text goes through the highlighter now: its colors on the dark window */
 .twod12-dark .application.classwin .kw-ap { color: #9aa7ff; } .twod12-dark .application.classwin .kw-bane, .twod12-dark .application.classwin .kw-neg { color: ${T.bane}; } .twod12-dark .application.classwin .kw-boon, .twod12-dark .application.classwin .kw-pos { color: ${T.boon}; }
 `;
@@ -679,7 +649,6 @@ const STYLE3 = `
 .theme-light { --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55; --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; --tw-strike: #c25a28; }
 /* Legacy v0.0.393 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* ==== v0.0.393 (Lucas: "granted actions card is still old format"): the granted uses on the chat card, outlined, no icons, a used one as plain text ==== */
-.twod12-type .twod12.chat .tline.grantrow, .twod12-type .twod12.chat.cc .tline.grantrow { background: none !important; border: 0 !important; border-top: 1px solid var(--s-hair) !important; border-radius: 0 !important; padding: 5px 0 0 !important; margin: 6px 0 0 !important; }
 .twod12-type .twod12.chat .tline.grantrow .cc-gbtn { flex: 1 1 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; padding: 1px 8px !important; border-radius: 0 !important; background: transparent !important; border: 1px solid var(--s-gold) !important; color: var(--s-ink) !important; justify-content: flex-start !important; font: 600 .78rem "Source Sans 3", sans-serif !important; box-shadow: none !important; }
 .twod12-type .twod12.chat .tline.grantrow .cc-gbtn:hover { background: var(--s-gold) !important; color: var(--s-pg) !important; }
 .twod12-type .twod12.chat .tline.grantrow .cc-gbtn i, .twod12-type .twod12.chat .tline.grantrow .cc-gbtn img { display: none !important; }
@@ -689,11 +658,9 @@ const STYLE3 = `
 .twod12-hud .hb-ln.used { opacity: .45; } .twod12-hud .hb-ln.used > b { text-decoration: line-through; color: var(--hud-mute); }
 .twod12-hud .hb-pv.used { font-style: italic; }
 /* ==== STYLE-3: a button's text takes the browser's color scheme unless it is set: the damage card's pools line was white on the light card in a dark browser ==== */
-.twod12-type .twod12.chat.cc .cc-pools { color: var(--s-ink); }
 /* ==== v0.0.394 (Lucas, on the mockup foundry/mockups/chat-leftovers.html: "Yes, but add a horizontal line below the header"): the leftovers
    STYLE-3 missed. The chat card's traits as words (a bronze line under them), the trait words in its text in ink, plain dividers; the End of Turn
    lines and the Turn panel flat with one thin line (a line under the header when open), the HUD's marks, game words in ink ==== */
-.twod12-type.twod12-type .twod12.chat.cc .cc-traits { border-bottom: 1px solid var(--s-gold); padding-bottom: 3px; margin-bottom: 4px; }
 .twod12-type.twod12-type .twod12 .tcompact { gap: 0 !important; }
 .twod12-type.twod12-type .twod12 .tcompact .tchip.tc { background: none !important; border: 0 !important; color: var(--s-ink) !important; padding: 0 !important; height: auto !important; font: 600 12px "Source Sans 3", sans-serif !important; border-radius: 0 !important; box-shadow: none !important; }
 .twod12-type.twod12-type .twod12 .tcompact .tchip.tc + .tchip.tc::before, .twod12-type.twod12-type .twod12 .tcompact .tsep::before { content: "\\00b7"; margin: 0 .4em; color: var(--s-mute); font-weight: 400; }
@@ -704,8 +671,6 @@ const STYLE3 = `
 .twod12-type.twod12-type .twod12 .tg .tgc .tchip + .tchip::before, .twod12-type.twod12-type .twod12 .tprops .tchip.prop + .tchip.prop::before { content: "\\00b7"; margin: 0 .4em; color: var(--s-mute); font-weight: 400; }
 .twod12-type.twod12-type .twod12 .tg .tgc, .twod12-type.twod12-type .twod12 .tprops { gap: 0 !important; }
 .twod12-type.twod12-type .twod12.chat .trhl { background: none !important; color: inherit !important; padding: 0 !important; border: 0 !important; font-weight: 600; }
-.twod12-type.twod12-type .twod12.chat.cc .cc-div { gap: 0; } .twod12-type.twod12-type .twod12.chat.cc .cc-div i { display: none; }
-.twod12-type.twod12-type .twod12.chat.cc .cc-div span { background: var(--s-hair) !important; }
 .twod12-type.twod12-type .twod12.chat.turnend, .twod12-type.twod12-type .twod12-dock { background: var(--s-pg) !important; border: 1px solid var(--s-hair) !important; border-radius: 0 !important; box-shadow: none !important; }
 .twod12-type.twod12-type .twod12.chat.turnend > summary, .twod12-type.twod12-type .twod12-dock .td-hd { background: none !important; box-shadow: none !important; border: 0 !important; }
 .twod12-type.twod12-type .twod12.chat.turnend[open] > summary, .twod12-type.twod12-type .twod12-dock.open .td-hd { border-bottom: 1px solid var(--s-hair) !important; }
@@ -743,9 +708,6 @@ const STYLE3 = `
 .twod12-hud .hm-ap i { width: 11px; height: 11px; } .twod12-hud .hm-r i { width: 10px; height: 10px; margin: 0 1px; } .twod12-hud .hm-sk i { width: 5px; height: 13px; } .twod12-hud .hm-sep { height: 14px; }
 /* ==== v0.0.396 (Lucas, testing v0.0.395) ==== */
 /* the chat card's grid: Distance and Area at the left, Target at the right */
-.twod12-type.twod12-type .twod12.chat.cc .cc-tline.meta { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
-.twod12-type.twod12-type .twod12.chat.cc .cc-tline.meta .cc-mll { display: inline-flex; gap: 12px; flex-wrap: wrap; }
-.twod12-type.twod12-type .twod12.chat.cc .cc-tline.meta .cc-mlr { margin-left: auto; text-align: right; }
 /* the HUD: the Regrip and Cancel buttons over their line's right end on hover, as the cost buttons (they spilled out of a narrow side panel) */
 .twod12-hud .hb-sb .line, .twod12-hud .hb-grh { position: relative; }
 .twod12-hud .hb-sb .line > .hb-btn, .twod12-hud .hb-grh > .hb-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; display: none; background: var(--hud-bg, #1f1c18); }
@@ -782,32 +744,16 @@ const STYLE3 = `
 .twod12-linebar .lb-opt.sq { width: 34px; height: 34px; padding: 0; overflow: hidden; } .twod12-linebar .lb-opt.sq img { width: 100%; height: 100%; object-fit: cover; border: 0; }
 /* ==== v0.0.398 (Lucas, on foundry/mockups/multi-damage.html: "Looks good"): a card on several creatures, a group a Tier, each creature once ==== */
 .twod12-type .twod12.chat .cc-attack.v398 .cc-shared { border-bottom: 1px solid var(--s-hair); padding-bottom: 5px; }
-.twod12-type .twod12.chat .cc-tg2 { padding: 5px 0 3px; border-bottom: 1px solid var(--s-hair); }
-.twod12-type .twod12.chat .cc-tg2h { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.twod12-type .twod12.chat .cc-tg2d { flex: 1 1 auto; min-width: 0; font-weight: 600; }
-.twod12-type .twod12.chat .cc-tg2d .cc-pools { display: inline-flex; width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
-.twod12-type.twod12-type .twod12.chat .cc-tg2 .cc-gall { margin-left: auto; padding: 0 8px; min-height: 0; height: 22px; width: auto; }
-.twod12-type.twod12-type .twod12.chat .cc-tg2d .cc-ptot { display: none !important; }
-.twod12-type.twod12-type .twod12.chat .cc-tg2d .cc-poolrow { display: inline-flex; gap: 4px; padding: 0 !important; background: none !important; border: 0 !important; font-size: 13.5px; }
-.twod12-type.twod12-type .twod12.chat .cc-tg2d .cc-poolrow + .cc-poolrow { margin-left: 8px; }
-.twod12-type .twod12.chat .cc-tg2 .cc-trows { margin-top: 2px; }
-.twod12-type .twod12.chat .cc-tg2 .cc-trow { padding-left: 10px; }
 /* the name takes the room the Guard left (it moved into the on-demand row): the buttons stay at the right */
-.twod12-type .twod12.chat.cc .cc-trow > .cc-cname, .twod12-type .twod12.chat.cc .cc-trow > .cc-cnbtn, .twod12-type .twod12.chat.cc .cc-trow > .cc-nblk { flex: 1 1 auto; min-width: 0; }
 
 .twod12-type.twod12-type .twod12.chat .cc-cnbtn { all: unset; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .twod12-type.twod12-type .twod12.chat .cc-cnbtn:hover .cc-cname, .twod12-type.twod12-type .twod12.chat .cc-cnbtn[aria-expanded="true"] .cc-cname { text-decoration: underline dotted; }
-.twod12-type .twod12.chat .cc-lad { padding: 0 0 4px 10px; }
-.twod12-type .twod12.chat .cc-ladcap { font-size: 11.5px; color: var(--s-mute); margin-bottom: 2px; }
 .twod12-type .twod12.chat .cc-attack.v398 .cc-applyall { padding-top: 5px; }
-.twod12-type .twod12.chat .cc-adjrow .cc-rmods { margin-left: 6px; font-size: 12px; }
 /* ==== v0.0.398 (Lucas: "Macro bar is placed up when no token is selected, should be at bottom and only move up when opening the HUD of a token. And
    it should be transparent just like when the HUD is open"): with the party strip, the hotbar sits at the bottom beside the cards, see-through ==== */
 .twod12-hud.is-strip.with-hot .hud-hot { position: static !important; inset: auto !important; align-self: flex-end !important; margin-left: 6px; padding: 4px 6px !important; background: color-mix(in srgb, var(--hud-bg) 80%, transparent) !important; backdrop-filter: blur(3px); border: 1px solid var(--hud-hair) !important; }
 /* Legacy v0.0.398-400 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* "2× Ogre Chieftain": its creatures, each with its row, in the panel a click opens */
-.twod12-type.twod12-type .twod12.chat .cc-clp.open { display: block !important; background: none !important; padding: 0 0 0 10px !important; border: 0 !important; border-left: 1px solid var(--s-hair) !important; margin: 0 0 4px 10px !important; border-radius: 0 !important; }
-.twod12-type.twod12-type .twod12.chat .cc-clp .cc-trow { padding-left: 0; }
 /* a question in the HUD's middle with the party strip (no HUD surface behind it): the HUD's own surface */
 .twod12-hud.is-strip.asking .hud-ask { background: color-mix(in srgb, var(--hud-bg) 92%, transparent); border: 1px solid var(--s-gold, #d2a75a); padding: 6px 10px; backdrop-filter: blur(3px); }
 /* ==== v0.0.401 (Lucas: "Make that area, where you show Push, linked actions, reactions etc glow like the Reactions tab"): the side panel's
@@ -1036,21 +982,6 @@ const STYLE3 = `
 .twod12-type .twod12.iwin .iw-sqnote { font-size: 11.5px; color: var(--s-mute); }
 
 /* ==== Polyhedral SVG Dice on Expanded Chat Cards (v0.0.489 STYLE-3) ==== */
-.twod12-type .twod12.chat.cc .cc-die,
-.twod12-type .twod12.chat.cc .cc-ddie { background: transparent; border: 0; transform: none; width: 26px; height: 26px; margin: 1px 0; }
-.twod12-type .twod12.chat.cc :is(.cc-die, .cc-ddie) :is(polygon, rect) { fill: var(--s-pg-2); stroke: var(--s-rule); stroke-width: 1.65; stroke-linejoin: round; }
-.twod12-type .twod12.chat.cc :is(.cc-die, .cc-ddie) text { fill: var(--s-ink); font-size: 11px; font-weight: 800; }
-.twod12-type .twod12.chat.cc :is(.cc-die.boom, .cc-ddie.ex) :is(polygon, rect) { fill: color-mix(in srgb, var(--s-gold) 24%, var(--s-pg-2)); stroke: var(--s-gold); stroke-width: 2; }
-.twod12-type .twod12.chat.cc :is(.cc-die.boom, .cc-ddie.ex) text { fill: var(--s-gold); }
-.twod12-type .twod12.chat.cc .cc-dropped :is(polygon, rect) { fill: var(--s-pg); stroke: var(--s-hair); stroke-dasharray: 2.5 2; }
-.twod12-type .twod12.chat.cc .cc-dropped text { fill: var(--s-faint); text-decoration: line-through; }
-.twod12-type .twod12.chat.cc .cc-btn,
-.twod12-type .twod12.chat.cc .cc-icon,
-.twod12-type .twod12.chat.cc .cc-dtag { display: inline-flex; align-items: center; justify-content: center; gap: 4px; line-height: 1.15; }
-.twod12-type .twod12.chat.cc .cc-icon { padding: 0 !important; gap: 0 !important; min-width: 0; flex: 0 0 auto; }
-.twod12-type .twod12.chat.cc .cc-btn i,
-.twod12-type .twod12.chat.cc .cc-icon i,
-.twod12-type .twod12.chat.cc .cc-dtag i { margin: 0 !important; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 
 /* ==== World Clock & Above-Chat Time Bar (Image 1 STYLE-3 format, centered controls) ==== */
 .twod12-type .twod12.clockwin .window-content { padding: 0; background: var(--s-pg); color: var(--s-ink); font-family: "Source Sans 3", sans-serif; }

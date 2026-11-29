@@ -9,5 +9,5 @@ all system.json styles linked in gallery.html: true
 readAllStyles loads all stylesheets: true
 --- 5. All --ui-* token references in modular CSS are defined in tokens.css
 zero undefined --ui-* token references: true 
---- 6. CSS hygiene guards (zero !important in actor-sheets.css; retired theme.css blocks stay deleted)
-actor-sheets.css !important-free: true | theme.css free of retired rolldlg/chat-tier overrides: false
+--- 6. CSS hygiene guards (zero !important in actor-sheets.css; retired legacy blocks stay deleted)
+actor-sheets.css !important-free: true | system.css & theme.css free of retired .chat.cc & .rolldlg rules: true

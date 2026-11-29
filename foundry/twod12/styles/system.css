@@ -312,79 +312,11 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 /* What a Talent granted by a choice: a dotted line from the Talent, always visible, each one expandable */
 /* ===================== v0.0.44: character and NPC sheet (sidebar layout) ===================== */
 
-
-
-
-
 .twod12.hptip { font-size: 12px; line-height: 1.5; text-align: left; }
 .twod12.hptip .hint { opacity: .75; border-top: 1px solid rgba(128,128,128,.4); margin-top: 3px; padding-top: 3px; font-size: 11px; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .twod12 .apmark.free { background: #5F5E5A; }
 /* sheet: no faded text; hierarchy by size and weight */
-
-
-
-
-
 
 /* the extra fields in the same style as the rest of the sidebar */
 
@@ -481,39 +413,14 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 
 /* ===== v0.0.54: Talents and Features tab (rows like the Actions tab) and clickable Attribute boxes ===== */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* v0.0.55: Talent and Feature cards (plain title bar) and the cards inside expanded rows */
 .twod12.chat.infocard .anote { margin-top: 4px; }
 .twod12.chat.infocard .iblock { margin-top: 6px; }
 .twod12.chat.infocard .iblock .eh { font-weight: 600; }
 .twod12.chat.infocard .ikid { display: flex; align-items: center; gap: 6px; margin: 2px 0 0 4px; padding: 2px 0 2px 10px; border-left: 2px dotted rgba(128,128,128,.6); }
 
-
-
 /* v0.0.56: trait chips keep the card's side margin (a card rule had reset it to 0) */
 .twod12.chat.action > .traits, .twod12.chat.dmg > .traits { margin-left: 8px; margin-right: 8px; }
-
 
 /* v0.0.57: Size box, Barehanded note, Area row */
 
@@ -707,9 +614,6 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 
 /* v0.0.91: a star only on favorites (right-click a row to change it); the colored line on Talents and Features */
 
-
-
-
 /* a button that shows a calculated number */
 a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 
@@ -851,122 +755,11 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .application.twod12.twod12-actor > .window-content, .application.twod12.twod12-actor .window-content { padding: 0 !important; }
 /* v0.0.130: the new sheet, step 1: the header band and the dark side panel (Donut / Classic health). The tabs keep the v44 rules above. */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* v0.0.131: the new sheet, step 2: the Actions table (rows tinted by Frequency, a card opens in place) and the new Action card. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .twod12 .eff { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 8px; font-size: 10px; font-weight: 700; vertical-align: 1px; line-height: 16px; }
 .twod12 .eff.up { background: #e3f3e6; color: #1f6b2e; }
 .twod12 .eff.down { background: #f8e1e1; color: #a12b2b; }
-
-
-
-
-
-
-
-
 
 /* The Action card (book format). */
 .twod12.acard { border: 1px solid #cfc6b4; border-radius: 8px; overflow: hidden; background: #fffdf8; color: #1e2430; font-size: 12px; }
@@ -1001,118 +794,24 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12.acard .iblock { border-top: 1px dashed #cfc6b4; padding-top: 5px; }
 /* v0.0.132: the new sheet, step 3: the Features tab (each Feature a card, what it gives indented under it). */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* v0.0.133: Features start folded; Expand all / Collapse all; an opened card shows its description, then what it Grants. */
 
-
-
-
-
 /* v0.0.133: the new sheet, step 4: the Items tab (weapon and armor cards, gear and loot list, coins). */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* v0.0.134: the sheet has no padding of its own (the old 8px made a border under the title bar). */
 
 /* v0.0.134: Feature cards: what they grant always shows; the chevron opens the description. Class picks is a card. */
 
-
-
-
 /* v0.0.134: the new sheet, step 5: the Effects tab (conditions as chips, effects and passives as rows) and the Notes tab. */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* v0.0.135: Class picks groups the pick Features; the window is dark blue behind Foundry's own (translucent) title bar, like other systems' sheets; the notes editors show what is written and can be made taller. */
-
-
 
 /* v0.0.141: the window keeps Foundry's own background and title bar; the dark blue is on the sheet itself (below). */
 .application.twod12.twod12-actor .window-content { background: transparent; }
 
-
-
-
-
-
-
 /* v0.0.136: no "Grants" word; the rows sit right under the card's title. */
 
 /* v0.0.136: the new sheet, step 6: the NPC stat block (Tag chips) and the toolbar on its Actions tab. */
-
-
-
-
-
-
-
-
-
-
 
 /* v0.0.136: the Generate Action and Generate Weapon dialogs. */
 .twod12.genact { display: flex; flex-direction: column; gap: 8px; }
@@ -1164,64 +863,12 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12.genact .gw-chip { display: inline-block; margin: 2px 3px 0 0; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 600; }
 /* v0.0.137: the Favorites tab uses the Actions table's rows (a card opens in place; drag to reorder). */
 
-
 /* v0.0.139: the Items tab's loadout (hand and armor slots) and the Weapons and Armor lists; Foundry's title bar shows the window behind it. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* v0.0.140: loadout warnings condensed to an icon next to the slot label (reason on hover) */
 
-
-
 /* v0.0.141: the window and its title bar are Foundry's own (translucent); the sheet carries the dark blue. Right-click menus are not clipped (fixed menus).
    Where a weapon or armor is: a row of buttons (Dropped / Worn / 1H / 2H; Dropped / Carried / Worn). */
-
-
-
-
-
-
-
-
-
 
 /* v0.0.142: a see-through title bar. The sheet is light-themed, so Foundry gives the window a parchment background and an opaque grey header;
    the window's own background is removed (the sheet below the header is opaque anyway) and the header is a translucent dark glass over the canvas.
@@ -1236,43 +883,14 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 
 /* v0.0.146: an NPC's Escalation switch */
 
-
-
 /* v0.0.148: one Version at a time on description cards, in the chat too (the chat drops the hidden attribute) */
 .rawcard .rawv.off, .twod12.rawcard .rawv.off { display: none !important; }   /* the chat card is .twod12.rawcard itself (v0.0.149) */
 
 /* v0.0.154: the Mastery tab */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* v0.0.155: Mastery rows: one small line when shrunk, what each step grants when opened, the Techniques toggle */
 
-
-
-
-
-
-
-
-
-
-
 /* v0.0.156: the Techniques option and Bow Mastery in the Mastery tab */
-
-
-
-
 
 /* v0.0.157: the Frequency in the title bar, next to the cost (as in the book); the meta-lines are three rows */
 .twod12.chat .ahead .aright .atop { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -1283,59 +901,7 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 
 /* v0.0.164: the parchment pane needs dark text whatever Foundry's theme is (its text color is light in a dark theme) */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* v0.0.165: Strike Actions get a red line at the start of the row, like the tier line on cards (sheets only, not chat cards) */
-
 
 /* v0.0.166: Cover height calculation (heightcover.mjs): a light side view */
 .twod12-height .window-content { padding: 8px 10px; background: #f4ecdc; color: #1e2430; }
@@ -1443,10 +1009,6 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 
 /* v0.0.172: the Movement group is always four small squares: Speed, Reach, Size (SR), Steadiness */
 
-
-
-
-
 /* v0.0.172: the Damage Instance dialog (a tier's damage, from Edit Versions) in the item sheets' look */
 .application.twod12-styled.twod12-tierdlg .window-content { padding: 12px 14px 10px; }
 .application.twod12-styled.twod12-tierdlg .tierdlg .form-group { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
@@ -1495,8 +1057,7 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 /* v0.0.450 (Lucas, g3-res: "Still very dark blue" in the chat log): a chat card in the sidebar carries the tokens too (it took :root's);
    v0.0.452 ("on the roll dialog is still looking with the dark blue"): the roll dialog too; v0.0.501 ("the blue is very dark in dark theme"): the
    Save / Check dialog (ckwin) too */
-.twod12.acard, .application.twod12.twod12-actor .acard, .application.twod12.twod12-actor .twod12.chat, .twod12.acard .twod12, .application.twod12.twod12-actor .acard .twod12, .application.twod12.twod12-actor .twod12.chat .twod12,
-.application.twod12.twod12-actor .nb, .twod12.chat, .twod12.chat .twod12, .twod12.rolldlg, .twod12.rolldlg .twod12, .twod12.ckwin, .twod12.ckwin .twod12 {
+.twod12.acard, .application.twod12.twod12-actor .acard, .application.twod12.twod12-actor .twod12.chat, .twod12.acard .twod12, .application.twod12.twod12-actor .acard .twod12, .application.twod12.twod12-actor .twod12.chat .twod12, .application.twod12.twod12-actor .nb, .twod12.chat, .twod12.chat .twod12, .twod12.ckwin, .twod12.ckwin .twod12 {
   --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55;
   --c-body: #7a1626; --c-mind: #17327a; --c-instinct: #14532d; --c-appeal: #6b4e00; --c-wmod: #9a4a00; --c-pmod: #5b3a9e; --c-smod: #455566;
   --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; }
@@ -1541,16 +1102,9 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 
 /* v0.0.182: Guard: a blue ring around the Health donut while you have some, and a button under the Donut / Classic switch (v0.0.183). */
 
-
-
 /* v0.0.184: in the Donut view it floats beside the donut, under the switch, and takes no room (the Classic bars need the full width: a row there). */
 
-
-
-
-
 /* v0.0.182: a granted use waiting for this Action: a light blue use button (click uses it; Shift-click, a normal use). */
-
 
 /* v0.0.183: the damage card says what it did, under its target line ("15 − Guard 5 = 10 Body"). */
 .twod12.chat.dmg .applied.dres { margin: 4px 0; padding: 4px 6px; border-radius: 4px; background: rgba(0,0,0,.06); font-style: normal; font-size: 12px; }
@@ -1659,10 +1213,6 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 
 /* v0.0.186 (pack C-a): the Features tab's Escalation section and the Talent subsections by Category. */
 
-
-
-
-
 /* v0.0.187: a Talent's Prerequisites as one line, like an effect's traits: chips joined by "and" / "or" (click to switch). */
 .twod12 .prereqs { margin: 6px 0; }
 .twod12 .prereqs .pq-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; }
@@ -1730,55 +1280,11 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 
 /* ------------------------------------------------------------------ v0.0.194 (Lucas, mockup granted-C2-ladder): Granted tickets and the Escalation ladder */
 
-
-
-
-
-
-
-
-
-
 /* Granted tickets */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* the Escalation ladder */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* narrow sheet (about 420 px): Range off the rows, Frequency off the Escalation Actions, the ticket badges into its body */
-
 
 /* v0.0.195 (C-c): the class window's Talent filter bar (search, Category, Only what I can take, tiles / compact list). */
 .classwin .cw-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 6px; }
@@ -1817,21 +1323,9 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 /* v0.0.198 (Lucas, mockup basic-actions-grouped): the Basic Actions in 4 groups, 2x2; a row is grip, chevron, name / Range / AP chip / Use
    (no Frequency column: the chip's color and the row's tint say it); the Strike line stays; a one-line legend. */
 
-
-
-
-
-
-
-
-
-
  
  
  
-
-
-
 
 /* ------------------------------------------------------------------ v0.0.199 (Lucas, mockup "D2. Plates, condensed"): the combat strip */
 #twod12-carousel { --tp-navy: #1b2640; --tp-navy2: #26345a; --tp-parch: #d9dbcc; --tp-parch2: #c6cab7; --tp-border: #8a8d7c; --tp-ink: #23252b; --tp-mut: #4a4d45;
@@ -2008,23 +1502,13 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 
 /* v0.0.208 (W): the hand buttons of a [Weapon] Action (2H, or M and O) and the Items tab's Swap. */
 
-
-
-
-
 /* The Use column holds two hand buttons: 52px instead of 28px (every row, so the columns stay aligned); a single button sits at its right. */
-
-
-
 
 /* v0.0.209: the hand buttons in the Basic Actions rows sit where the use button does (last), not first. */
 
 /* v0.0.210 (Lucas, test of v0.0.209): in the Basic Actions' two columns a row with hand buttons lets its name wrap ("Weapon Attack" was cut to "Weapon ...") and its buttons are narrower. */
 
-
 /* v0.0.211: a hand button of a Two-handed weapon held in one hand (3 Banes): an amber ring; a greyed button can be clicked (it asks). */
-
-
 
 /* v0.0.215 (Lucas, playtest 2): what a Talent or Feature grants is shown as the Action's card; a choice's options fold. */
 .twod12.chat.infocard .igrant { margin: 4px 0 0 4px; padding-left: 8px; border-left: 2px solid rgba(128,128,128,.45); }
@@ -2119,12 +1603,7 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 
 /* v0.0.243 (pack R): the Reaction AP pip (a diamond with an R) on the sheet header, the strip and the ticker; the Guard of the kept AP; the Health line */
 
-
-
-
-
  
-
 
 #twod12-carousel .tp-pips i.rap { border-radius: 2px; transform: rotate(45deg) scale(.8); font-size: 0; margin-left: 3px; border-color: var(--tp-teal); }
 #twod12-carousel .tp-pips i.rap.on { background: var(--tp-teal); border-color: var(--tp-teal); }
@@ -2229,8 +1708,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12.chat .fxrow .fxname { cursor: help; border-bottom: 1px dotted currentColor; }
 /* v0.0.255 (Lucas): a linked condition (brought by another effect) wears a chain, and sits just after it; the Granted area's inline Actions */
 
-
-
 /* v0.0.256 (Lucas): the Apply rows: the label wraps, the buttons share one width; the card's target name draws the eye */
 .twod12.chat .applyrow { display: grid; grid-template-columns: minmax(0, 1fr) 196px; align-items: center; }
 .twod12.chat .applyrow > .apside, .twod12.chat .applyrow > details.apside { white-space: normal; overflow: visible; text-overflow: clip; }
@@ -2300,8 +1777,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 /* v0.0.263 (Lucas): in the Versions editor an effect's name opens it. */
 .twod12 .fxline .iname { cursor: pointer; } .twod12 .fxline .iname:hover { text-decoration: underline dotted; }
 /* v0.0.266 (Lucas): a long badge on a Granted ticket made its use button unreachable: the badges shrink and cut, the button keeps its place. */
-
-
 
 /* v0.0.267 (Lucas): the hover card's "what it does" line (the effect's settings). */
 .twod12.fxtip .ft-what { margin-top: 3px; font-size: 11px; font-style: italic; opacity: .9; }
@@ -2452,260 +1927,29 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
    damage message (module/chatcards.mjs draws them). One block, its own tokens; the older card rules above are untouched.
    Frequency colors: the system's own (FREQ_COLORS in config.mjs), not the brief's (Round #185FA5, Encounter #A32D2D, Turn #0F6E6E, At-will #3B6D11).
    ============================================================================================================================================ */
-.twod12.chat.cc {
-  --cc-bg: #f4ede0; --cc-line: #bfae8c; --cc-ink: #2a241d; --cc-mute: #5d5446; --cc-panel: #e8dec8; --cc-gold: #b07a12; --cc-gline: #cdb88a;
-  --cc-t1: #a8261c; --cc-t1p: #f2cdc7; --cc-t1i: #8a1c13; --cc-t2: #cfe3c2; --cc-t2i: #234d27; --cc-t3: #2b5a2f; --cc-crit: #1d5a9e; --cc-critp: rgba(29,90,158,.35); --cc-criti: #1d3f6b;
-  --cc-plus: #1d4f8f; --cc-minus: #a8261c; --cc-vig: #9b2c2c; --cc-res: #2c4a9b; --cc-btn: #3b3128; --cc-btn2: #8c7d63;
-  --cc-title: "Source Serif 4", "Palatino Linotype", Georgia, serif;
-  padding: 0; background: none; border: 0; color: var(--cc-ink);
-}
-.twod12.chat.cc .cc-card { background: #f4ede0; border: 1px solid var(--cc-line); border-radius: 5px; padding: 7px 8px 6px; color: var(--cc-ink); font-family: var(--font-primary, "Source Sans 3", sans-serif); font-size: 12.5px; line-height: 1.35; overflow: hidden; }
-.twod12.chat.cc .cc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.twod12.chat.cc button { font-family: inherit; line-height: 1.2; margin: 0; box-shadow: none; }
-.twod12.chat.cc button:focus-visible { outline: 2px solid var(--cc-crit); outline-offset: 1px; }
 /* the header */
-.twod12.chat.cc .cc-head { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.twod12.chat.cc .cc-name { font-family: var(--cc-title); font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; color: var(--cc-ink); }
-.twod12.chat.cc .cc-cost { flex: none; font-size: 11px; font-weight: 700; color: #fff; padding: 2px 7px; border-radius: 10px; background: #5F5E5A; white-space: nowrap; }
-.twod12.chat.cc .cc-cost.f-round { background: #185FA5; } .twod12.chat.cc .cc-cost.f-encounter { background: #A32D2D; }
-.twod12.chat.cc .cc-cost.f-turn { background: #0F6E6E; } .twod12.chat.cc .cc-cost.f-atwill { background: #3B6D11; } .twod12.chat.cc .cc-cost.f-daily { background: #5B3FA6; }
-.twod12.chat.cc .cc-traits { margin: 4px 0 2px; }
-.twod12.chat.cc .cc-traits .tchip { border: 0; padding: 1px 6px; border-radius: 3px; font-size: 10.5px; font-weight: 600; }
-.twod12.chat.cc .cc-traits .tg-roll { background: #d5ebe6; color: #1d5a53; } .twod12.chat.cc .cc-traits .tg-requires { background: #dbe5f2; color: #24467a; }
-.twod12.chat.cc .cc-traits .tg-kind { background: #f4ddd5; color: #8a3324; } .twod12.chat.cc .cc-traits .tg-keywords, .twod12.chat.cc .cc-traits .tg-damage { background: #e5e0d6; color: #4a443b; }
-.twod12.chat.cc .cc-traits .tsep { display: inline-block; width: 1px; height: 12px; background: #b8a988; margin: 0 4px; vertical-align: middle; }
-.twod12.chat.cc .cc-tline { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; margin: 3px 0 5px; color: var(--cc-ink); }
-.twod12.chat.cc .cc-star { color: var(--cc-gold); }
-.twod12.chat.cc .cc-icon { width: 26px; height: 26px; min-height: 26px; padding: 0; border: 1px solid var(--cc-btn2); border-radius: 4px; background: transparent; color: var(--cc-ink); display: inline-flex; align-items: center; justify-content: center; }
-.twod12.chat.cc .cc-icon.small { width: 24px; height: 24px; min-height: 24px; }
-.twod12.chat.cc .cc-tline a.inline-roll, .twod12.chat.cc .cc-tline a[data-twod12-inline] { border: 1px solid var(--cc-btn2); border-radius: 4px; padding: 2px 6px; background: transparent; color: var(--cc-ink); }
 /* the body: the stamp on the left, the content on the right */
-.twod12.chat.cc .cc-body { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 8px; align-items: stretch; }
-.twod12.chat.cc .cc-main { min-width: 0; }
-.twod12.chat.cc .cc-stamp { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px; padding: 4px 2px; text-align: center; border: 0; min-height: 64px; }
-.twod12.chat.cc .cc-stamp small { font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
-.twod12.chat.cc .cc-stamp b { font-family: var(--cc-title); font-size: 32px; line-height: 1; font-weight: 700; }
-.twod12.chat.cc .cc-stamp .cc-stl { text-transform: none; letter-spacing: 0; font-size: 10px; font-weight: 600; margin-top: 2px; }
-.twod12.chat.cc .cc-stamp.dmg b { font-size: 30px; }
-.twod12.chat.cc .cc-stamp.dmg { cursor: pointer; width: 100%; }
-.twod12.chat.cc .t1:is(.cc-stamp, .cc-pill) { background: var(--cc-t1); color: #fff; }
-.twod12.chat.cc .t2:is(.cc-stamp, .cc-pill) { background: var(--cc-t2); color: var(--cc-t2i); }
-.twod12.chat.cc .t3:is(.cc-stamp, .cc-pill) { background: var(--cc-t3); color: #fff; }
-.twod12.chat.cc .crit:is(.cc-stamp, .cc-pill) { background: var(--cc-crit); color: #fff; }
-.twod12.chat.cc .cc-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.twod12.chat.cc .cc-pill.word { height: auto; padding: 2px 8px; }
 /* the Tier ladder (a button) */
-.twod12.chat.cc .cc-ladder { display: block; width: 100%; padding: 16px 0 0; border: 0; background: transparent; cursor: pointer; position: relative; text-align: left; min-height: 26px; }
-.twod12.chat.cc .cc-ladder.thin { padding-top: 14px; grid-column: 1 / -1; }
-.twod12.chat.cc .cc-arrows { position: absolute; left: 0; right: 0; top: 0; height: 16px; }
-.twod12.chat.cc .cc-arrow { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; color: var(--cc-ink); }
-.twod12.chat.cc .cc-arrow b { font-family: var(--cc-title); font-size: 11px; line-height: 11px; }
-.twod12.chat.cc .cc-arrow i { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--cc-ink); }
-.twod12.chat.cc .cc-arrow.faded { opacity: .35; }
-.twod12.chat.cc .cc-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; border-radius: 3px; overflow: hidden; border: 1px solid rgba(42,36,29,.25); }
-.twod12.chat.cc .cc-seg { position: relative; text-align: center; font-size: 10.5px; padding: 3px 1px; overflow: hidden; }
-.twod12.chat.cc .cc-ladder.thin .cc-seg { font-size: 10px; padding: 2px 1px; }
-.twod12.chat.cc .cc-seg.lit { font-weight: 700; }
 /* the unlit segments at 45%: only their fill fades, so their labels keep a 4.5:1 contrast (brief section 8) */
-.twod12.chat.cc .cc-seg.s1 { background: rgba(242,205,199,.45); color: var(--cc-t1i); } .twod12.chat.cc .cc-seg.s1.lit { background: var(--cc-t1p); }
-.twod12.chat.cc .cc-seg.s2 { background: rgba(207,227,194,.45); color: var(--cc-t2i); } .twod12.chat.cc .cc-seg.s2.lit { background: var(--cc-t2); }
-.twod12.chat.cc .cc-seg.s3 { background: rgba(43,90,47,.45); color: #1c3a1f; } .twod12.chat.cc .cc-seg.s3.lit { background: var(--cc-t3); color: #fff; }
-.twod12.chat.cc .cc-sl { position: relative; z-index: 1; }
-.twod12.chat.cc .cc-czone { position: absolute; top: 0; bottom: 0; right: 0; width: 30%; font-size: 8px; font-weight: 700; display: flex; align-items: center; justify-content: center; color: var(--cc-criti); background: var(--cc-critp); }
-.twod12.chat.cc .cc-czone.solid { background: var(--cc-crit); color: #fff; }
-.twod12.chat.cc .cc-czone + .cc-sl { margin-right: 30%; display: inline-block; }
 /* the breakdown panel (opens under its ladder) */
-.twod12.chat.cc .cc-break { display: none; grid-template-columns: 62px minmax(0, 1fr); gap: 3px 6px; background: var(--cc-panel); border-radius: 4px; padding: 6px; margin: 4px 0; align-items: center; }
-.twod12.chat.cc .cc-break.open { display: grid; }
-.twod12.chat.cc .cc-bl { font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--cc-mute); }
-.twod12.chat.cc .cc-bv { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; min-width: 0; }
-.twod12.chat.cc .cc-btot { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; border-top: 1px solid var(--cc-line); padding-top: 4px; margin-top: 2px; }
-.twod12.chat.cc .cc-total { font-family: var(--cc-title); font-size: 18px; font-weight: 700; }
-.twod12.chat.cc .cc-btot small { color: var(--cc-mute); }
-.twod12.chat.cc .cc-badge { font-family: var(--cc-title); font-weight: 700; font-size: 11.5px; border: 1.5px solid var(--cc-ink); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
-.twod12.chat.cc .cc-chips { margin-left: auto; display: flex; flex-wrap: wrap; gap: 3px; }
-.twod12.chat.cc .cc-dicerow { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.twod12.chat.cc .cc-dg { display: inline-flex; align-items: center; gap: 3px; padding: 0 2px; }
-.twod12.chat.cc .cc-die { display: inline-flex; width: 25px; height: 25px; align-items: center; justify-content: center; margin: 1px 0; flex: none; vertical-align: middle; }
-.twod12.chat.cc :is(.cc-die, .cc-ddie) > svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.twod12.chat.cc :is(.cc-die, .cc-ddie) :is(polygon, rect) { fill: #fff; stroke: var(--cc-ink); stroke-width: 1.7; stroke-linejoin: round; }
-.twod12.chat.cc :is(.cc-die, .cc-ddie) text { font-family: inherit; font-size: 11px; font-weight: 800; fill: var(--cc-ink); }
-.twod12.chat.cc :is(.cc-die.boom, .cc-ddie.ex) :is(polygon, rect) { fill: var(--cc-ink); stroke: var(--cc-gold); stroke-width: 2; }
-.twod12.chat.cc :is(.cc-die.boom, .cc-ddie.ex) text { fill: #f4ede0; }
-.twod12.chat.cc .cc-dbl { display: inline-flex; align-items: center; gap: 2px; border: 1.5px solid var(--cc-t3); border-radius: 4px; padding: 1px 3px; }
-.twod12.chat.cc .cc-dbl.crit { border-color: var(--cc-crit); }
-.twod12.chat.cc .cc-dropped { opacity: .5; }
-.twod12.chat.cc .cc-dropped :is(polygon, rect) { stroke-dasharray: 2.5 2; }
-.twod12.chat.cc .cc-tag { font-size: 10px; font-weight: 700; color: #fff; background: var(--cc-t3); border-radius: 3px; padding: 1px 5px; }
-.twod12.chat.cc .cc-tag.crit { background: var(--cc-crit); }
-.twod12.chat.cc .cc-bbl { display: flex; align-items: center; gap: 5px; width: 100%; }
-.twod12.chat.cc .cc-d3 { display: inline-flex; width: 18px; height: 16px; align-items: flex-end; justify-content: center; clip-path: polygon(50% 0, 100% 100%, 0 100%); color: #fff; font-size: 9.5px; font-weight: 700; padding-bottom: 1px; flex: none; }
-.twod12.chat.cc .cc-d3.boon { background: #1d5a9e; } .twod12.chat.cc .cc-d3.bane { background: #a8261c; }
-.twod12.chat.cc .cc-plus { color: var(--cc-plus); font-weight: 700; } .twod12.chat.cc .cc-minus { color: var(--cc-minus); font-weight: 700; }
-.twod12.chat.cc .cc-muted { color: var(--cc-mute); font-size: 11px; }
 /* the outcome */
-.twod12.chat.cc .cc-outcome { margin-top: 5px; }
-.twod12.chat.cc .cc-dmgline { font-weight: 600; }
-.twod12.chat.cc .cc-pv { color: var(--cc-vig); } .twod12.chat.cc .cc-pr { color: var(--cc-res); }
-.twod12.chat.cc .cc-sub { font-weight: 700; }
-.twod12.chat.cc .cc-dot { color: var(--cc-mute); }
-.twod12.chat.cc .cc-rider { margin: 2px 0 0 4px; }
-.twod12.chat.cc .cc-rchip { display: inline-block; border: 1px solid var(--cc-btn2); border-radius: 3px; padding: 0 5px; font-size: 11.5px; }
-.twod12.chat.cc .cc-none { color: var(--cc-mute); font-style: italic; }
-.twod12.chat.cc .cc-div { display: flex; align-items: center; gap: 6px; margin: 6px 0 4px; color: var(--cc-gold); }
-.twod12.chat.cc .cc-div span { flex: 1; height: 1px; background: var(--cc-gline); }
-.twod12.chat.cc .cc-div i { font-style: normal; font-size: 7px; letter-spacing: 3px; }
-.twod12.chat.cc .cc-effect { font-size: 12px; }
-.twod12.chat.cc .cc-critline { margin-top: 4px; font-size: 11.5px; color: var(--cc-criti); }
-.twod12.chat.cc .cc-critbox { margin-top: 4px; font-size: 12px; background: rgba(29,90,158,.12); border: 1px solid var(--cc-crit); border-radius: 4px; padding: 3px 6px; color: var(--cc-criti); }
-.twod12.chat.cc .cc-flavor { font-style: italic; color: var(--cc-mute); font-size: 11.5px; }
-.twod12.chat.cc .cc-btns { display: flex; gap: 6px; margin-top: 7px; }
-.twod12.chat.cc .cc-btn { min-height: 26px; padding: 3px 10px; border-radius: 4px; border: 1px solid var(--cc-btn2); background: transparent; color: var(--cc-ink); font-size: 12px; font-weight: 600; cursor: pointer; width: auto; }
-.twod12.chat.cc .cc-btn.primary { background: var(--cc-btn); border-color: var(--cc-btn); color: #f4ede0; flex: 1; }
-.twod12.chat.cc .cc-btn.small { min-height: 24px; padding: 2px 8px; font-size: 11px; flex: none; }
-.twod12.chat.cc .cc-designer { margin-top: 6px; border: 1px dashed var(--cc-btn2); border-radius: 4px; padding: 3px 6px; font-size: 10.5px; color: var(--cc-mute); }
-.twod12.chat.cc .cc-pfoot { margin-top: 5px; font-size: 10px; color: var(--cc-mute); text-align: center; }
 /* several targets */
-.twod12.chat.cc .cc-shared { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
-.twod12.chat.cc .cc-crow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 6px; padding: 4px 0; border-top: 1px solid rgba(191,174,140,.6); }
-.twod12.chat.cc .cc-crow > .cc-break, .twod12.chat.cc .cc-crow > .cc-kept { grid-column: 1 / -1; }
-.twod12.chat.cc .cc-cname { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.twod12.chat.cc .cc-cdef { font-size: 11px; color: var(--cc-mute); text-align: right; }
-.twod12.chat.cc .cc-tgroup { margin-top: 6px; }
-.twod12.chat.cc .cc-who { font-weight: 600; }
 /* the Save card */
-.twod12.chat.cc .cc-savehead { display: flex; align-items: center; gap: 6px; margin: 2px 0 5px; }
-.twod12.chat.cc .cc-savehead > b { font-family: var(--cc-title); font-size: 14px; }
-.twod12.chat.cc .cc-rule { flex: 1; height: 1px; background: var(--cc-line); }
-.twod12.chat.cc .cc-srows { display: flex; flex-direction: column; gap: 3px; }
-.twod12.chat.cc .cc-srow { box-sizing: border-box; margin: 0; display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; gap: 6px; border-radius: 4px; padding: 3px 6px 3px 0; border: 2px solid transparent; text-align: left; width: 100%; font-size: inherit; }
-.twod12.chat.cc .cc-srow.t1 { background: var(--cc-t1p); color: var(--cc-t1i); }
-.twod12.chat.cc .cc-srow.t2 { background: var(--cc-t2); color: var(--cc-t2i); }
-.twod12.chat.cc .cc-srow.t3 { background: var(--cc-t3); color: #fff; }
-.twod12.chat.cc .cc-srow.t3 :is(.cc-pv, .cc-pr, .cc-sub, .cc-dot) { color: #fff !important; }
-.twod12.chat.cc .cc-srow.t3 .cc-rchip { border-color: rgba(255,255,255,.6); }
-.twod12.chat.cc .cc-srow.t3 .cc-none, .twod12.chat.cc .cc-srow.t1.hit .cc-none { color: #fff; }
-.twod12.chat.cc .cc-card *, .twod12.chat.cc .cc-card *::before { box-sizing: border-box; }
-.twod12.chat.cc .cc-srow.hit { border-color: var(--cc-ink); cursor: pointer; }
-.twod12.chat.cc .cc-srow.t1.hit { background: var(--cc-t1); color: #fff; }
-.twod12.chat.cc .cc-srow.t1.hit :is(.cc-pv, .cc-pr, .cc-sub, .cc-dot) { color: #fff !important; }
-.twod12.chat.cc .cc-srow.dim { opacity: .6; }
-.twod12.chat.cc .cc-scell { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.twod12.chat.cc .cc-scell b { font-family: var(--cc-title); font-size: 13px; } .twod12.chat.cc .cc-scell small { font-size: 10px; }
-.twod12.chat.cc .cc-stotal { font-family: var(--cc-title); font-weight: 700; font-size: 18px; background: var(--cc-ink); color: #f4ede0; border-radius: 10px; padding: 0 8px; }
-.twod12.chat.cc .cc-trigger { font-size: 12px; }
-.twod12.chat.cc .cc-wait { margin-top: 7px; font-style: italic; }
 /* the damage message */
-.twod12.chat.cc .cc-dhead { display: flex; align-items: baseline; gap: 6px; }
-.twod12.chat.cc .cc-dhead .cc-name { flex: 0 1 auto; }
-.twod12.chat.cc .cc-nl { margin-left: auto; font-size: 10.5px; border: 1px solid var(--cc-btn2); border-radius: 3px; padding: 0 5px; color: var(--cc-mute); }
-.twod12.chat.cc .cc-nl.on { font-weight: 700; color: var(--cc-ink); }
-.twod12.chat.cc .cc-pools { display: flex; flex-direction: column; gap: 2px; width: 100%; background: var(--cc-panel); border: 0; border-radius: 4px; padding: 4px 6px; margin-top: 4px; cursor: pointer; text-align: left; min-height: 26px; }
-.twod12.chat.cc .cc-poolrow { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 4px; }
-.twod12.chat.cc .cc-poolrow b { font-family: var(--cc-title); font-size: 14px; }
-.twod12.chat.cc .cc-break.dmg { grid-template-columns: 1fr; }
-.twod12.chat.cc .cc-inst { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 2px 6px; align-items: center; }
-.twod12.chat.cc .cc-inst + .cc-inst { border-top: 1px solid var(--cc-line); padding-top: 4px; }
-.twod12.chat.cc .cc-ititle { grid-column: 1 / -1; font-size: 11.5px; }
-.twod12.chat.cc .cc-ddie { display: inline-flex; width: 25px; height: 25px; align-items: center; justify-content: center; flex: none; vertical-align: middle; }
-.twod12.chat.cc .cc-ghead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; margin-top: 6px; }
-.twod12.chat.cc .cc-ghead b { font-family: var(--cc-title); font-size: 14px; }
-.twod12.chat.cc .cc-trows { margin-top: 3px; }
-.twod12.chat.cc .cc-trow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 3px 0; border-top: 1px solid rgba(191,174,140,.6); }
-.twod12.chat.cc .cc-trow .cc-cname { flex: 1 1 auto; }
-.twod12.chat.cc .cc-rmods { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; }
-.twod12.chat.cc .cc-took { font-size: 12px; }
-.twod12.chat.cc .cc-state { font-size: 10.5px; font-weight: 700; color: #fff; border-radius: 3px; padding: 1px 5px; }
-.twod12.chat.cc .cc-state.bloodied { background: #a8261c; } .twod12.chat.cc .cc-state.strained { background: #1d5a9e; }
-.twod12.chat.cc .cc-state.down { background: #3b1c1a; border: 1px solid #a8261c; }
-.twod12.chat.cc .cc-adjrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; width: 100%; }
-.twod12.chat.cc .cc-adjrow.ondemand { display: none; }
-.twod12.chat.cc .cc-adjrow.ondemand.open, .twod12.chat.cc .cc-adjrow.ondemand:has(.hinted) { display: grid; }
-.twod12.chat.cc .cc-adj { min-height: 26px; border: 1px solid var(--cc-btn2); border-radius: 4px; background: transparent; color: var(--cc-ink); font-size: 11.5px; cursor: pointer; }
-.twod12.chat.cc .cc-adj.on { background: var(--cc-panel); font-weight: 700; }
-.twod12.chat.cc .cc-adj.hinted { border-color: #1f6b3a; box-shadow: 0 0 0 1px #1f6b3a inset; }
-.twod12.chat.cc .cc-applyall { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-.twod12.chat.cc .cc-applyall .cc-btn { flex: none; }
-.twod12.chat.cc .fxname { text-decoration: underline dotted; }
 #chat-log .chat-message.cc-flash, .chat-log .chat-message.cc-flash { box-shadow: 0 0 0 2px #b07a12 inset; transition: box-shadow .3s; }
 .twod12.cc-window .cc-srcs { margin-top: 8px; } .twod12.cc-window .cc-srcs ul { margin: 4px 0 0 16px; padding: 0; }
 /* v0.0.284 (Lucas tested v0.0.283): the chat cards, tidied. */
 /* Foundry's own button look (a light text and a background on hover) never reaches the cards' buttons */
-.twod12.chat.cc .cc-card button:hover, .twod12.chat.cc .cc-card button:focus { color: var(--cc-ink); background-color: transparent; text-shadow: none; box-shadow: none; }
-.twod12.chat.cc .cc-card .cc-pools:hover { background: #dfd2b6; }
-.twod12.chat.cc .cc-card .cc-ladder:hover .cc-bar { box-shadow: 0 0 0 1px var(--cc-ink); }
-.twod12.chat.cc .cc-card .cc-btn.primary:hover { background: #2a231c; color: #f4ede0; }
-.twod12.chat.cc .cc-card .cc-adj:hover, .twod12.chat.cc .cc-card .cc-icon:hover, .twod12.chat.cc .cc-card .cc-btn:not(.primary):hover { background: var(--cc-panel); }
-.twod12.chat.cc .cc-card .cc-srow.hit:hover { filter: brightness(1.06); }
-.twod12.chat.cc .cc-card .cc-srow.t3:hover, .twod12.chat.cc .cc-card .cc-srow.t1.hit:hover { color: #fff; }
-.twod12.chat.cc .cc-card .cc-srow.t1.hit:hover { background: var(--cc-t1); } .twod12.chat.cc .cc-card .cc-srow.t3.hit:hover { background: var(--cc-t3); }
-.twod12.chat.cc .cc-card .cc-srow.t2.hit:hover { background: var(--cc-t2); color: var(--cc-t2i); }
 /* the damage stamp fills the card's height (a button: Foundry gives buttons a fixed height) */
-.twod12.chat.cc .cc-dmg .cc-body { align-items: stretch; }
-.twod12.chat.cc .cc-card .cc-stamp.dmg { height: auto; min-height: 100%; align-self: stretch; margin: 0; }
-.twod12.chat.cc .cc-card .cc-stamp.dmg:hover { color: inherit; filter: brightness(1.05); }
-.twod12.chat.cc .cc-card .cc-stamp.dmg.t1:hover, .twod12.chat.cc .cc-card .cc-stamp.dmg.t3:hover, .twod12.chat.cc .cc-card .cc-stamp.dmg.crit:hover { color: #fff; }
-.twod12.chat.cc .cc-card .cc-stamp.dmg.t2:hover { color: var(--cc-t2i); }
-.twod12.chat.cc .cc-card .cc-stamp.dmg.t1:hover { background: var(--cc-t1); } .twod12.chat.cc .cc-card .cc-stamp.dmg.t2:hover { background: var(--cc-t2); }
-.twod12.chat.cc .cc-card .cc-stamp.dmg.t3:hover { background: var(--cc-t3); } .twod12.chat.cc .cc-card .cc-stamp.dmg.crit:hover { background: var(--cc-crit); }
 /* the pool totals: a column of their own at the right, a little bigger */
-.twod12.chat.cc .cc-poolrow { grid-template-columns: 16px minmax(0, 1fr) 34px; }
-.twod12.chat.cc .cc-poolrow .cc-ptot { font-size: 17px; text-align: right; border-left: 1px solid var(--cc-line); padding-left: 6px; }
-.twod12.chat.cc .cc-ghead b { font-size: 16px; }
 /* a rider that is already a chip (an inline button, an effect's name) gets no second box */
-.twod12.chat.cc .cc-rchip:has(a, .fxname, [data-twod12-inline]) { border: 0; padding: 0; background: none; }
-.twod12.chat.cc .cc-rider a[data-twod12-inline], .twod12.chat.cc .cc-crittxt a[data-twod12-inline] { background: #fbf7ee; border: 1px solid var(--cc-btn2); border-radius: 3px; color: var(--cc-ink); padding: 0 5px; box-shadow: none; }
-.twod12.chat.cc .cc-srow.t3 .cc-rider a[data-twod12-inline], .twod12.chat.cc .cc-srow.t1.hit .cc-rider a[data-twod12-inline] { background: rgba(255,255,255,.92); }
 /* the Critical row: a label, the threshold, the text, readable */
-.twod12.chat.cc .cc-critline, .twod12.chat.cc .cc-critbox { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; font-size: 12px; color: var(--cc-ink); }
-.twod12.chat.cc .cc-critline { background: rgba(29,90,158,.07); border: 1px dashed rgba(29,90,158,.55); border-radius: 4px; padding: 3px 6px; }
-.twod12.chat.cc .cc-critlbl { font-size: 10px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--cc-crit); border: 1px solid var(--cc-crit); border-radius: 3px; padding: 0 4px; background: #fff; }
-.twod12.chat.cc .cc-critlbl.on { background: var(--cc-crit); color: #fff; }
-.twod12.chat.cc .cc-critline small { color: var(--cc-criti); font-size: 11px; }
-.twod12.chat.cc .cc-crittxt { flex: 1 1 100%; }
 /* several targets: who got each Tier, as name chips */
-.twod12.chat.cc .cc-ghd { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 2px; }
-.twod12.chat.cc .cc-who { display: flex; flex-wrap: wrap; gap: 3px; }
-.twod12.chat.cc .cc-nchip { font-size: 11px; font-weight: 600; background: #fbf7ee; border: 1px solid var(--cc-line); border-radius: 10px; padding: 0 7px; white-space: nowrap; }
 /* v0.0.284: Foundry gives every button a fixed height: the cards' block buttons (pool lines, the Save's result row, the ladder, the stamp) take their content's */
-.twod12.chat.cc .cc-card :is(.cc-pools, .cc-srow, .cc-ladder, .cc-stamp) { height: auto; line-height: 1.35; }
 /* v0.0.285 (Lucas tested v0.0.284): the attack card's target at the bottom beside its buttons; compact applied rows; the damage header on one line */
-.twod12.chat.cc .cc-tline.meta { grid-template-columns: 1fr; }
-.twod12.chat.cc .cc-hr { border: 0; border-top: 1px solid var(--cc-line); margin: 7px 0 5px; height: 0; }
-.twod12.chat.cc .cc-foot { display: flex; align-items: center; gap: 6px; }
-.twod12.chat.cc .cc-ftgt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.twod12.chat.cc .cc-foot .cc-btn { flex: none; min-height: 26px; height: 26px; }
-.twod12.chat.cc .cc-trow.done { flex-wrap: wrap; }
-.twod12.chat.cc .cc-nblk { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
-.twod12.chat.cc .cc-nblk .cc-took { font-size: 11px; color: var(--cc-mute); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.twod12.chat.cc .cc-dhead { display: flex; align-items: flex-start; gap: 6px; }
-.twod12.chat.cc .cc-dhead .cc-name { flex: 1 1 auto; min-width: 0; white-space: normal; }
-.twod12.chat.cc .cc-dtags { flex: none; display: flex; align-items: center; gap: 5px; white-space: nowrap; margin-top: 2px; }
-.twod12.chat.cc .cc-dtags .cc-nl { margin-left: 0; }
 /* v0.0.286 (Lucas tested v0.0.285): each creature's Defense as the Save card's framed badge; the Save card with several creatures (a row each) */
-.twod12.chat.cc .cc-cdef { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-.twod12.chat.cc .cc-cdef .cc-badge { color: var(--cc-ink); font-size: 11px; }
-.twod12.chat.cc .cc-crow.save { grid-template-columns: minmax(0, 1fr) auto; }
-.twod12.chat.cc .cc-card .cc-sres { display: inline-flex; align-items: center; gap: 5px; height: auto; padding: 1px 2px; border: 0; background: transparent; cursor: pointer; }
-.twod12.chat.cc .cc-card .cc-sres .cc-stotal { font-size: 15px; }
-.twod12.chat.cc .cc-srow.many .cc-who { margin-bottom: 2px; }
-.twod12.chat.cc .cc-srow.t3 .cc-nchip, .twod12.chat.cc .cc-srow.t1.hit .cc-nchip { color: var(--cc-ink); }
 /* v0.0.287 (Lucas tested v0.0.286): the pills and the Frequency chip squared like the trait chips; the damage stamp with a band per Tier */
-.twod12.chat.cc .cc-pill, .twod12.chat.cc .cc-cost, .twod12.chat.cc .cc-nchip, .twod12.chat.cc .cc-stotal, .twod12.chat.cc .cc-tag, .twod12.chat.cc .cc-state { border-radius: 3px; }
-.twod12.chat.cc .cc-pill { min-width: 24px; height: 20px; padding: 0 5px; font-size: 11px; }
-.twod12.chat.cc .cc-pill.word { height: auto; }
-.twod12.chat.cc .cc-cost { padding: 1px 6px; font-size: 10.5px; }
-.twod12.chat.cc .cc-card .cc-stamp.dmg.multi { background: #e8dec8; color: var(--cc-ink); padding: 3px; gap: 3px; justify-content: flex-start; }
-.twod12.chat.cc .cc-card .cc-stamp.dmg.multi:hover { background: #dfd2b6; color: var(--cc-ink); }
-.twod12.chat.cc .cc-stamp.multi .cc-shd { margin-top: 2px; }
-.twod12.chat.cc .cc-sband { flex: 1 1 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 3px; padding: 3px 0; }
-.twod12.chat.cc .cc-sband b { font-size: 24px; }
-.twod12.chat.cc .cc-sband.t1 { background: var(--cc-t1); color: #fff; } .twod12.chat.cc .cc-sband.t2 { background: var(--cc-t2); color: var(--cc-t2i); }
-.twod12.chat.cc .cc-sband.t3 { background: var(--cc-t3); color: #fff; } .twod12.chat.cc .cc-sband.crit { background: var(--cc-crit); color: #fff; }
-.twod12.chat.cc .cc-sarrow { font-size: 11px; }
-.twod12.chat.cc .cc-save .cc-foot .cc-btn.primary { flex: none; }
 /* v0.0.288 (Lucas): the damage message's title alone in its header; the Lethal / Nonlethal tag at the bottom right, beside Apply all */
-.twod12.chat.cc .cc-applyall .cc-nl { margin-left: auto; }
 
 /* ==== v0.0.289 PACK SHEET: the character sheet redesign (Lucas's approved prototype: archive/mockups/sheet-prototype.html). Its own block, scoped to
    .twod12.sheet.pcs (the NPC sheet keeps .ns). Light surfaces use fixed dark text (Foundry's theme text is light in dark mode). ==== */
@@ -3138,222 +2382,26 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 /* ==== v0.0.292 PACK ROLL-DIALOG: the roll dialog of an Action that rolls against a Defense (module/rolldlg.mjs draws it, rollwindow.mjs is the window).
    Lucas's design 2026-11-07, boards C2; brief: foundry/mockups/roll-dialog-brief.md. The chat cards' tokens (--cc-*, same values); radii 2-5px, no pills.
    Frequency colors: the system's own (FREQ_COLORS). One block; nothing above is regrouped. ==== */
-.twod12.rolldlg {
-  --cc-bg: #f4ede0; --cc-line: #bfae8c; --cc-ink: #2a241d; --cc-mute: #5d5446; --cc-panel: #e8dec8; --cc-gold: #b07a12; --cc-gline: #cdb88a;
-  --cc-t1: #a8261c; --cc-t1p: #f2cdc7; --cc-t1i: #8a1c13; --cc-t2: #cfe3c2; --cc-t2i: #234d27; --cc-t3: #2b5a2f; --cc-crit: #1d5a9e;
-  --cc-vig: #9b2c2c; --cc-res: #2c4a9b; --cc-btn: #3b3128; --cc-btn2: #8c7d63;
-  --cc-title: "Source Serif 4", "Palatino Linotype", Georgia, serif;
-  --rd-box: #fbf7ef; --rd-boxline: #d6c8a8; --rd-buff: #9cbf8c; --rd-debuff: #d9a39c; --rd-label: #6b6152; --rd-boon: #1d5a9e; --rd-bane: #a8261c;
-  max-height: 90vh; background: var(--cc-bg); border: 1px solid var(--cc-line); border-radius: 5px; color: var(--cc-ink);
-}
-.twod12.rolldlg .window-header { background: #2a241d; color: #f4ede0; border-radius: 4px 4px 0 0; }
-.twod12.rolldlg .window-header button { color: #f4ede0; }
-.twod12.rolldlg .window-content { padding: 0; background: var(--cc-bg); display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
-.twod12.rolldlg .rd { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; font-family: "Source Sans 3", sans-serif; font-size: 13px; color: var(--cc-ink); }
-.twod12.rolldlg .rd button { font-family: inherit; line-height: 1.1; box-shadow: none; }
-.twod12.rolldlg .rd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 /* header (fixed): the name, the Versions, the traits and the Frequency chip */
-.twod12.rolldlg .rd-head { flex: 0 0 auto; padding: 10px 14px 6px; border-bottom: 1px solid var(--cc-gline); }
-.twod12.rolldlg .rd-nameline { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.twod12.rolldlg .rd-name { margin: 0; border: 0; font-family: var(--cc-title); font-size: 23px; font-weight: 700; line-height: 1.15; color: var(--cc-ink); }
-.twod12.rolldlg .rd-vers { display: inline-flex; border: 1px solid var(--cc-btn2); border-radius: 4px; overflow: hidden; }
-.twod12.rolldlg .rd-vers button { min-height: 26px; padding: 0 10px; border: 0; border-radius: 0; background: transparent; color: var(--cc-ink); font-weight: 600; font-size: 12.5px; cursor: pointer; }
-.twod12.rolldlg .rd-vers button + button { border-left: 1px solid var(--cc-btn2); }
-.twod12.rolldlg .rd-vers button[aria-pressed="true"] { background: var(--cc-btn); color: #f4ede0; }
-.twod12.rolldlg .rd-vers button.cant { text-decoration: line-through; color: #8a7f6d; cursor: not-allowed; }
-.twod12.rolldlg .rd-traits { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 7px; }
-.twod12.rolldlg .rd-tlist { display: inline-flex; align-items: flex-start; flex-wrap: wrap; gap: 4px 0; }
-.twod12.rolldlg .rd-tgroup { display: inline-flex; flex-direction: column; align-items: center; }
-.twod12.rolldlg .rd-tchips { display: inline-flex; gap: 3px; }
-.twod12.rolldlg .rd-glabel { font-size: 10px; font-style: italic; color: var(--rd-label); line-height: 1.2; margin-top: 1px; }
-.twod12.rolldlg .rd-tsep { display: inline-block; width: 1px; height: 20px; background: #b8a988; margin: 0 7px; }
-.twod12.rolldlg .rd-trait { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 11.5px; font-weight: 600; border: 1px solid; }
-.twod12.rolldlg .rd-trait.tg-roll { background: #d5ebe6; color: #1d5a53; border-color: #a9cfc7; }
-.twod12.rolldlg .rd-trait.tg-requires { background: #dbe5f2; color: #24467a; border-color: #b3c5df; }
-.twod12.rolldlg .rd-trait.tg-kind { background: #f4ddd5; color: #8a3324; border-color: #e2b8aa; }
-.twod12.rolldlg .rd-trait.tg-keywords, .twod12.rolldlg .rd-trait.tg-damage { background: #e5e0d6; color: #4a443b; border-color: #cfc6b5; }
-.twod12.rolldlg .rd-freq { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 3px; color: #fff; font-size: 11.5px; font-weight: 700; margin-left: auto; white-space: nowrap; }
 /* the body (scrolls): meta, Tier table, your roll, Flavor */
-.twod12.rolldlg .rd-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 14px 10px; }
-.twod12.rolldlg .rd-meta { font-size: 12.5px; line-height: 1.45; }
-.twod12.rolldlg .rd-star { color: var(--cc-gold); }
-.twod12.rolldlg .rd-area { display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 0 7px; border: 1px solid var(--cc-btn2); border-radius: 3px; background: var(--rd-box); color: var(--cc-ink); font-size: 12px; font-weight: 600; cursor: pointer; vertical-align: middle; }
-.twod12.rolldlg .rd-tiers { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 2px; margin: 8px 0 2px; font-size: 12.5px; }
-.twod12.rolldlg .rd-tiers th { width: 52px; text-align: center; font-weight: 700; border-radius: 2px 0 0 2px; padding: 3px 2px; vertical-align: middle; font-family: var(--cc-title); }
-.twod12.rolldlg .rd-tiers th small { display: block; font-family: "Source Sans 3", sans-serif; font-weight: 400; font-size: 10px; }
-.twod12.rolldlg .rd-tiers td { padding: 3px 8px; background: var(--rd-box); border: 1px solid var(--rd-boxline); border-left: 0; border-radius: 0 2px 2px 0; line-height: 1.4; }
-.twod12.rolldlg .rd-tiers tr.t1 th { background: var(--cc-t1p); color: var(--cc-t1i); }
-.twod12.rolldlg .rd-tiers tr.t2 th { background: var(--cc-t2); color: var(--cc-t2i); }
-.twod12.rolldlg .rd-tiers tr.t3 th { background: var(--cc-t3); color: #fff; }
-.twod12.rolldlg .rd-tiers tr.crit th { background: var(--cc-crit); color: #fff; }
-.twod12.rolldlg .rd-tiers tr.rd-eff th { background: #e5e0d6; color: #4a443b; font-size: 11.5px; }
-.twod12.rolldlg .rd-pv { color: var(--cc-vig); } .twod12.rolldlg .rd-pr { color: var(--cc-res); }
-.twod12.rolldlg .rd-sub { font-weight: 700; }
-.twod12.rolldlg .rd-dot { color: var(--cc-mute); }
-.twod12.rolldlg .rd-ptag { display: inline-block; padding: 0 5px; border-radius: 3px; background: #e3eedb; border: 1px solid var(--rd-buff); color: #234d27; font-size: 11.5px; font-weight: 600; line-height: 16px; }
-.twod12.rolldlg .rd-rider { color: var(--cc-ink); }
-.twod12.rolldlg .rd-tiers td .cond, .twod12.rolldlg .rd-tiers td .mvchip, .twod12.rolldlg .rd-tiers td a.inline-roll { border: 1px dashed var(--cc-btn2); border-radius: 3px; padding: 0 4px; background: transparent; }
-.twod12.rolldlg .rd-step { margin: 2px 0 0; color: #7a5400; font-size: 12px; font-weight: 600; }
 /* your roll */
-.twod12.rolldlg .rd-roll { margin-top: 10px; padding: 8px 10px 10px; background: var(--cc-panel); border-radius: 5px; }
-.twod12.rolldlg .rd-dice { font-size: 15px; line-height: 1.3; }
-.twod12.rolldlg .rd-dice > b { font-family: var(--cc-title); font-size: 17px; }
-.twod12.rolldlg .rd-dnames { color: var(--cc-mute); font-size: 12.5px; }
-.twod12.rolldlg .rd-dnote { color: var(--cc-mute); font-size: 12px; }
-.twod12.rolldlg .rd-cnt { font-size: 12px; font-weight: 700; white-space: nowrap; }
-.twod12.rolldlg .rd-cnt .up { color: var(--rd-boon); } .twod12.rolldlg .rd-cnt .down { color: var(--rd-bane); }
-.twod12.rolldlg .rd-mhead { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cc-mute); }
-.twod12.rolldlg .rd-mhead::after { content: ""; flex: 1; height: 1px; background: var(--cc-gline); }
-.twod12.rolldlg .rd-quick { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
-.twod12.rolldlg .rd-qb, .twod12.rolldlg .rd-addhere { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 7px; border: 1px solid var(--cc-btn2); border-radius: 4px; background: transparent; color: var(--cc-ink); font-size: 12px; font-weight: 600; cursor: pointer; width: auto; flex: 0 0 auto; }
-.twod12.rolldlg .rd-addhere { border-style: dashed; }
-.twod12.rolldlg .rd-qb:hover, .twod12.rolldlg .rd-addhere:hover { background: var(--rd-box); }
-.twod12.rolldlg .rd-notes { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
-.twod12.rolldlg .rd-note { font-size: 11.5px; color: #5b5245; border: 1px dashed var(--cc-btn2); border-radius: 4px; padding: 2px 7px; background: rgba(255,255,255,.35); }
-.twod12.rolldlg .rd-note.na.boon { border-color: rgba(43,90,47,.45); color: #3d5840; }
-.twod12.rolldlg .rd-note.na.bane { border-color: rgba(168,38,28,.45); color: #7a3e38; }
-.twod12.rolldlg .rd-note.active { color: var(--cc-ink); border-style: solid; border-color: var(--rd-buff); background: #eef5e8; font-weight: 600; }
-.twod12.rolldlg .rd-note.active.bane { color: #7b1e16; border-color: var(--rd-debuff); background: #faecea; }
-.twod12.rolldlg .rd-row { display: flex; align-items: flex-start; gap: 6px; margin: 3px 0; }
-.twod12.rolldlg .rd-rlabel { flex: 0 0 68px; font-size: 11.5px; font-weight: 700; color: var(--cc-mute); padding-top: 6px; }
-.twod12.rolldlg .rd-chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
 /* a chip: [pip] Label | × | i */
-.twod12.rolldlg .rd-chip { display: inline-flex; align-items: stretch; min-height: 26px; border: 1px solid var(--rd-buff); border-radius: 4px; background: var(--rd-box); }
-.twod12.rolldlg .rd-chip.debuff { border-color: var(--rd-debuff); }
-.twod12.rolldlg .rd-chip.off { background: transparent; border: 1px dashed var(--cc-line); color: var(--cc-mute); }
-.twod12.rolldlg .rd-chip.off .rd-clabel { text-decoration: line-through; }
-.twod12.rolldlg .rd-chip.off .rd-pip { opacity: .45; }
-.twod12.rolldlg .rd-chip.na { background: transparent; border: 1px dashed #d8ccb2; color: #625a4e; }
-.twod12.rolldlg .rd-chip.na .rd-pip { opacity: .4; }
-.twod12.rolldlg .rd-cbody { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; border: 0; background: transparent; color: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; width: auto; min-height: 26px; }
-.twod12.rolldlg .rd-chip.na .rd-cbody { cursor: not-allowed; }
-.twod12.rolldlg .rd-cx, .twod12.rolldlg .rd-ci { flex: 0 0 auto; width: auto; min-width: 28px; padding: 0 6px; border: 0; border-left: 1px solid var(--rd-boxline); border-radius: 0; background: transparent; color: var(--cc-mute); font-size: 13px; font-weight: 700; cursor: pointer; }
-.twod12.rolldlg .rd-ci { font-family: Georgia, serif; font-style: italic; }
-.twod12.rolldlg .rd-cx:hover, .twod12.rolldlg .rd-ci:hover { color: var(--cc-ink); background: #efe6d4; }
-.twod12.rolldlg .rd-pip { display: inline-block; flex: 0 0 auto; }
-.twod12.rolldlg .rd-pip.up { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--rd-boon); }
-.twod12.rolldlg .rd-pip.down { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 10px solid var(--rd-bane); }
-.twod12.rolldlg .rd-pip.sq { width: 13px; height: 13px; border-radius: 2px; color: #fff; font-size: 11px; font-weight: 700; line-height: 13px; text-align: center; }
-.twod12.rolldlg .rd-pip.sq.plus { background: #2b5a2f; } .twod12.rolldlg .rd-pip.sq.minus { background: #a8261c; }
-.twod12.rolldlg .rd-fold { min-height: 26px; padding: 0 7px; border: 1px dashed var(--cc-btn2); border-radius: 4px; background: transparent; color: var(--cc-mute); font-size: 11.5px; cursor: pointer; width: auto; flex: 0 0 auto; }
-.twod12.rolldlg .rd-fold.na { border-style: dotted; }
 /* the creatures */
-.twod12.rolldlg .rd-creatures { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
-.twod12.rolldlg .rd-cbox { background: var(--rd-box); border: 1px solid var(--rd-boxline); border-radius: 4px; padding: 6px 8px; }
-.twod12.rolldlg .rd-cname { display: flex; align-items: center; gap: 6px; font-size: 13.5px; margin-bottom: 2px; }
-.twod12.rolldlg .rd-cname small, .twod12.rolldlg .rd-cline small { color: var(--cc-mute); }
-.twod12.rolldlg .rd-def { margin-left: auto; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border: 1.5px solid var(--cc-ink); border-radius: 3px; font-family: var(--cc-title); font-weight: 700; font-size: 12.5px; background: #fff; white-space: nowrap; }
-.twod12.rolldlg .rd-cline { display: flex; align-items: center; gap: 6px; }
-.twod12.rolldlg .rd-copen { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; min-height: 26px; padding: 0 2px; border: 0; background: transparent; color: var(--cc-ink); font-size: 13px; text-align: left; cursor: pointer; }
-.twod12.rolldlg .rd-chev { width: 12px; color: var(--cc-mute); }
-.twod12.rolldlg .rd-cdice { color: var(--cc-mute); font-size: 12px; margin-left: auto; }
-.twod12.rolldlg .rd-cmod { font-weight: 700; font-size: 12.5px; }
-.twod12.rolldlg .rd-cline .rd-def { margin-left: 0; }
-.twod12.rolldlg .rd-cx.rm { border: 1px solid var(--rd-boxline); border-radius: 4px; min-height: 26px; }
-.twod12.rolldlg .rd-cbox.open .rd-row { margin-left: 4px; }
-.twod12.rolldlg .rd-none { color: var(--cc-mute); font-style: italic; padding: 4px 2px; }
-.twod12.rolldlg .rd-ladder { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 6px; border: 1px solid var(--cc-line); border-radius: 2px; overflow: hidden; font-size: 11.5px; font-weight: 600; text-align: center; }
-.twod12.rolldlg .rd-ladder.crit { grid-template-columns: 3fr 3fr 3fr 2fr; }
-.twod12.rolldlg .rd-lseg { padding: 3px 2px; white-space: nowrap; }
-.twod12.rolldlg .rd-lseg + .rd-lseg { border-left: 1px solid rgba(42, 36, 29, .25); }
-.twod12.rolldlg .rd-lseg.t1 { background: var(--cc-t1p); color: var(--cc-t1i); }
-.twod12.rolldlg .rd-lseg.t2 { background: var(--cc-t2); color: var(--cc-t2i); }
-.twod12.rolldlg .rd-lseg.t3 { background: var(--cc-t3); color: #fff; }
-.twod12.rolldlg .rd-lseg.crit { background: var(--cc-crit); color: #fff; }
 /* Flavor */
-.twod12.rolldlg .rd-div { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; color: var(--cc-gold); font-size: 9px; }
-.twod12.rolldlg .rd-div span { flex: 1; height: 1px; background: var(--cc-gline); }
-.twod12.rolldlg .rd-flavor { margin: 0; text-align: center; font-style: italic; color: var(--cc-mute); }
 /* Designer footer, bottom bar (fixed) */
-.twod12.rolldlg .rd-designer { flex: 0 0 auto; margin: 0 14px 6px; padding: 5px 8px; border: 1px dashed var(--cc-btn2); border-radius: 4px; font-size: 12px; color: var(--cc-mute); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.twod12.rolldlg .rd-force { display: inline-flex; align-items: center; gap: 4px; }
-.twod12.rolldlg .rd-force button { min-height: 26px; width: auto; padding: 0 8px; border: 1px solid var(--cc-btn2); border-radius: 4px; background: transparent; color: var(--cc-ink); cursor: pointer; }
-.twod12.rolldlg .rd-force button[aria-pressed="true"] { background: var(--cc-btn); color: #f4ede0; }
-.twod12.rolldlg .rd-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-top: 1px solid var(--cc-gline); background: var(--cc-bg); }
-.twod12.rolldlg .rd-mode { flex: 0 0 auto; width: auto; height: 30px; border: 1px solid var(--cc-btn2); border-radius: 4px; background: var(--rd-box); color: var(--cc-ink); font-size: 12.5px; }
-.twod12.rolldlg .rd-btn2 { flex: 0 0 auto; width: auto; min-height: 30px; padding: 0 12px; border: 1px solid var(--cc-btn2); border-radius: 4px; background: transparent; color: var(--cc-ink); font-weight: 600; cursor: pointer; }
-.twod12.rolldlg .rd-go { flex: 1 1 auto; min-height: 30px; border: 0; border-radius: 4px; background: var(--cc-btn); color: #f4ede0; font-family: var(--cc-title); font-weight: 700; font-size: 15px; text-align: center; justify-content: center; cursor: pointer; }
-.twod12.rolldlg .rd-go[disabled] { opacity: .5; cursor: not-allowed; }
-.twod12.rolldlg .rd-why { flex: 0 0 auto; padding: 0 14px 6px; text-align: right; font-size: 12px; color: #8a1c13; }
-.twod12.rolldlg .rd-pview { flex: 0 0 auto; padding: 4px 14px 7px; font-size: 11.5px; color: var(--cc-mute); font-style: italic; text-align: center; border-top: 1px dashed var(--cc-line); }
-.twod12.rolldlg button:focus-visible { outline: 2px solid #1d5a9e; outline-offset: 1px; }
 
 /* ==== v0.0.293 (Lucas tested v0.0.292): the roll dialog's follow-ups; a faded Action on the sheet can be used anyway ==== */
 .twod12.sheet.pcs .dis[data-off] { cursor: pointer; }
 /* the Tier table: Foundry's own table rules drew thick lines between the rows */
-.twod12.rolldlg .rd-tiers, .twod12.rolldlg .rd-tiers tbody, .twod12.rolldlg .rd-tiers tr { border: 0 !important; background: none !important; box-shadow: none; }
-.twod12.rolldlg .rd-tiers tr:nth-child(odd), .twod12.rolldlg .rd-tiers tr:nth-child(even) { background: none !important; }
-.twod12.rolldlg .rd-tiers th { border: 0 !important; }
-.twod12.rolldlg .rd-tiers td { border: 1px solid var(--rd-boxline) !important; border-left: 0 !important; }
-.twod12.rolldlg .rd-stat { margin-top: 1px; font-size: 11px; color: var(--cc-mute); }
 /* Favored / Doomed: a d12 face (pentagon) with its letter, blue / red */
-.twod12.rolldlg .rd-pip.d12 { width: 14px; height: 14px; flex: 0 0 auto; }
-.twod12.rolldlg .rd-pip.d12 polygon { stroke: none; }
-.twod12.rolldlg .rd-pip.d12.fav polygon { fill: #1d5a9e; } .twod12.rolldlg .rd-pip.d12.doom polygon { fill: #a8261c; }
-.twod12.rolldlg .rd-pip.d12 text { fill: #fff; font: 700 10px "Source Sans 3", sans-serif; }
-.twod12.rolldlg .rd-chip.off .rd-pip.d12, .twod12.rolldlg .rd-chip.na .rd-pip.d12 { opacity: .45; }
-.twod12.rolldlg .rd-chip.na .rd-cbody[aria-disabled="true"] { cursor: not-allowed; }
-.twod12.rolldlg .rd-vers button.cant { cursor: pointer; }
-.twod12.rolldlg .rd-warn { flex: 0 0 auto; margin: 0 14px 4px; padding: 4px 8px; border: 1px solid #d9a39c; border-radius: 4px; background: #f8e4df; color: #8a1c13; font-size: 12px; }
-.twod12.rolldlg .rd-tline { margin-top: 8px; font-size: 13px; font-weight: 600; }
 /* ==== v0.0.294 (Lucas tested v0.0.293): the roll dialog's Tier labels (a tinted cell with a colored bar on the left, "Tier 1" in Cinzel),
    the ladder with each creature's chances, the "≤" in a font that draws it ==== */
-.twod12.rolldlg .rd-tiers th { width: 78px; text-align: left; padding: 4px 6px 4px 10px !important; font-size: 13px; letter-spacing: .02em; border-radius: 2px 0 0 2px; }
-.twod12.rolldlg .rd-tiers tr.t1 th { background: #fbeceb !important; color: #8a1c13; box-shadow: inset 4px 0 0 #a8261c; }
-.twod12.rolldlg .rd-tiers tr.t2 th { background: #eef4ea !important; color: #234d27; box-shadow: inset 4px 0 0 #9cbf8c; }
-.twod12.rolldlg .rd-tiers tr.t3 th { background: #e4ece2 !important; color: #2b5a2f; box-shadow: inset 4px 0 0 #2b5a2f; }
-.twod12.rolldlg .rd-tiers tr.crit th { background: #e3ebf5 !important; color: #1d3f6b; box-shadow: inset 4px 0 0 #1d5a9e; }
-.twod12.rolldlg .rd-tiers tr.rd-eff th { background: #f1ece2 !important; color: #4a443b; box-shadow: inset 4px 0 0 #8c7d63; font-family: var(--cc-title); }
-.twod12.rolldlg .rd-lseg { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; padding: 3px 2px; }
-.twod12.rolldlg .rd-lpct { font-size: 12.5px; font-weight: 800; }
-.twod12.rolldlg .rd-le { font-family: "Segoe UI", Arial, "Helvetica Neue", sans-serif; font-weight: 600; text-decoration: none; }
 /* ==== v0.0.294 (chat cards addendum, brief sections 12 and 13): the Trigger line in plain text; the non-roll card (no stamp, no ladder, no category
    line, no Effects box), its numbered steps and the "Granted Action:" row. The cards' tokens (.twod12.chat.cc). ==== */
-.twod12.chat.cc .cc-trigger.plain { background: none; border: 0; padding: 0; margin: 4px 0 0; font-size: 12px; }
-.twod12.chat.cc .cc-noroll { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; }
-.twod12.chat.cc .cc-noroll .cc-head { flex-wrap: nowrap; }
-.twod12.chat.cc .cc-noroll .cc-cost { white-space: nowrap; }
-.twod12.chat.cc .cc-noroll .cc-div { margin: 0; }
-.twod12.chat.cc .cc-effect.full { font-size: 12.5px; line-height: 1.45; }
-.twod12.chat.cc .cc-steps { display: flex; flex-direction: column; }
-.twod12.chat.cc .cc-step { display: flex; align-items: center; gap: 7px; padding: 5px 0; border-top: 1px solid #e0d4ba; font-size: 12px; }
-.twod12.chat.cc .cc-snum { flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; background: var(--cc-ink); color: #f4ede0; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
-.twod12.chat.cc .cc-slabel { flex: 1 1 auto; }
-.twod12.chat.cc .cc-step .cc-btn { flex: 0 0 auto; }
-.twod12.chat.cc .cc-step .cc-btn[disabled] { opacity: .5; cursor: not-allowed; }
-.twod12.chat.cc .cc-done, .twod12.chat.cc .cc-used { color: #2b5a2f; font-weight: 700; font-size: 12px; white-space: nowrap; }
-.twod12.chat.cc .tline.grantrow { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 8px; background: #efe7d6; border: 0; border-radius: 4px; }
-.twod12.chat.cc .tline.grantrow .apside { flex: 1 1 auto; color: var(--cc-mute); font-size: 12px; }
-.twod12.chat.cc .tline.grantrow .apside b { color: var(--cc-ink); }
-.twod12.chat.cc .tline.grantrow .gbtns { display: flex; gap: 4px; flex: 0 0 auto; }
-.twod12.chat.cc .tline.grantrow .cc-gbtn, .twod12.chat.cc .cc-grant a[data-twod12-inline="Use"] { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 2px 10px; border: 0; border-radius: 4px; background: var(--cc-btn); color: #f4ede0; font-size: 12px; font-weight: 700; cursor: pointer; width: auto; text-decoration: none; }
-.twod12.chat.cc .cc-grant a[data-twod12-inline="Use"].spent { background: none; color: #2b5a2f; pointer-events: none; padding: 0; }
-.twod12.chat.cc .cc-gwhy { color: var(--cc-mute); font-size: 11.5px; opacity: .7; cursor: help; }
-.twod12.chat.cc .cc-slot:empty { display: none; }
-.twod12.chat.cc .tline.grantrow { flex-wrap: nowrap; justify-content: space-between; }
-.twod12.chat.cc .tline.grantrow .apside { width: auto; min-width: 0; }
 /* ==== v0.0.295 (Lucas tested v0.0.294): a line between the Tier's label and its dice (the roll dialog); the target line at the top of every card;
    the Granted Action's icon light on its dark button (a sword for a Weapon Attack); no empty space under the non-roll card's target line ==== */
-.twod12.rolldlg .rd-tiers tr.t1 th { box-shadow: inset 4px 0 0 #a8261c, inset -1px 0 0 #e2c7c0; }
-.twod12.rolldlg .rd-tiers tr.t2 th { box-shadow: inset 4px 0 0 #9cbf8c, inset -1px 0 0 #c9dcbf; }
-.twod12.rolldlg .rd-tiers tr.t3 th { box-shadow: inset 4px 0 0 #2b5a2f, inset -1px 0 0 #b9cdb5; }
-.twod12.rolldlg .rd-tiers tr.crit th { box-shadow: inset 4px 0 0 #1d5a9e, inset -1px 0 0 #b9cbe2; }
-.twod12.rolldlg .rd-tiers tr.rd-eff th { box-shadow: inset 4px 0 0 #8c7d63, inset -1px 0 0 #d6c8a8; }
-.twod12.rolldlg .rd-tiers td { padding-left: 10px; }
-.twod12.chat.cc .cc-foot .cc-ftgt { flex: 1 1 auto; }
-.twod12.chat.cc .tline.grantrow .cc-gbtn i, .twod12.chat.cc .cc-grant a[data-twod12-inline="Use"] i { color: #f4ede0; }
-.twod12.chat.cc .cc-gico { width: 14px; height: 14px; border: 0; vertical-align: -2px; filter: brightness(0) invert(94%) sepia(6%) saturate(400%); }
-.twod12.chat.cc .cc-noroll { gap: 4px; }
-.twod12.chat.cc .cc-noroll > .cc-tline, .twod12.chat.cc .cc-noroll > .cc-trigger { margin: 0; }
-.twod12.chat.cc .cc-noroll .cc-trigger p, .twod12.chat.cc .cc-noroll .cc-effect > p:first-child { margin-top: 0; }
-.twod12.chat.cc .cc-noroll .cc-trigger p:last-child, .twod12.chat.cc .cc-noroll .cc-effect > p:last-child { margin-bottom: 0; }
-.twod12 .vs .vsv, .twod12.rolldlg .vsv { font-weight: 700; }
-.twod12.rolldlg .rd-tiers td { border-left: 1px solid #cdb88a !important; }
+.twod12 .vs .vsv { font-weight: 700; }
 /* ==== v0.0.296 (Lucas tested v0.0.295): the roll dialog's Tier rows read as one table (no gap between the Tiers, a thin line between rows) ==== */
-.twod12.rolldlg .rd-tiers { border-spacing: 0 !important; border: 1px solid #d6c8a8 !important; border-radius: 3px; overflow: hidden; background: var(--rd-box) !important; }
-.twod12.rolldlg .rd-tiers th, .twod12.rolldlg .rd-tiers td { border: 0 !important; border-top: 1px solid #e0d4ba !important; border-radius: 0 !important; }
-.twod12.rolldlg .rd-tiers td { border-left: 1px solid #cdb88a !important; background: var(--rd-box); }
-.twod12.rolldlg .rd-tiers tr:first-child th, .twod12.rolldlg .rd-tiers tr:first-child td { border-top: 0 !important; }
 
 /* ==== v0.0.297 PACK ACTION-PREVIEW: the Action card that opens in place on the sheets, Lucas's design D2 "Ink and gold, book order"
    (foundry/mockups/action-preview-prototype.html; module/actioncard.mjs draws it, cardview.mjs the pure pieces). The open row is the card's head
@@ -3514,13 +2562,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 
 /* ==== v0.0.301 PACK BB (the new Boons and Banes, book Ch. 1): a named Boon or Bane carries its name as a small tag (Field, Pressure, Support);
    one past its name's limit is faded on the chat breakdown; the dice line notes a capped name or the five b/b ==== */
-.twod12.rolldlg .rd-bbn { margin-left: 4px; font-size: 9.5px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--cc-mute); }
-.twod12.rolldlg .rd-bbcap { font-style: italic; }
-.twod12.rolldlg .rd-cline .rd-bbcap { margin-left: 6px; font-size: 11px; }
-.twod12.chat.cc .cc-bbn { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: var(--cc-mute, #6b6358); }
-.twod12.chat.cc .cc-bbl.over { opacity: .55; }
-.twod12.chat.cc .cc-bbl.five .cc-tag.up { background: #1d5a9e; }
-.twod12.chat.cc .cc-bbl.five .cc-tag.down { background: #a8261c; }
 
 /* ==== v0.0.302 (Lucas tested v0.0.301): a Reaction's row on the Actions tab carries its Frequency line (the Basic Actions' buttons' 4px line),
    then the red Strike line beside it for a Strike (Opportunity Attack) ==== */
@@ -3534,8 +2575,8 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 
 /* ==== v0.0.304 (Lucas: "diamonds don't show in any card"): the diamond's colors were made for the old dark card heads; on the new light parchment
    (the sheet's rows, the open card, the chat cards) silver, gold and Mithril's pale rainbow vanish. A navy outline and a touch bigger there. ==== */
-.twod12.sheet.pcs .autodia, .twod12.acard.d2 .autodia, .twod12.chat.cc .autodia { font-size: 12px; margin-left: 5px; vertical-align: 0; width: auto; -webkit-text-stroke: 1.2px #1b2433; paint-order: stroke fill; filter: drop-shadow(0 0 1px rgba(27, 36, 51, .45)); }
-.twod12.sheet.pcs .autodia.auto-mithril, .twod12.acard.d2 .autodia.auto-mithril, .twod12.chat.cc .autodia.auto-mithril { -webkit-text-stroke: 1.2px #1b2433; filter: saturate(1.5) drop-shadow(0 0 1px rgba(27, 36, 51, .5)); }
+.twod12.sheet.pcs .autodia, .twod12.acard.d2 .autodia { font-size: 12px; margin-left: 5px; vertical-align: 0; width: auto; -webkit-text-stroke: 1.2px #1b2433; paint-order: stroke fill; filter: drop-shadow(0 0 1px rgba(27, 36, 51, .45)); }
+.twod12.sheet.pcs .autodia.auto-mithril, .twod12.acard.d2 .autodia.auto-mithril { -webkit-text-stroke: 1.2px #1b2433; filter: saturate(1.5) drop-shadow(0 0 1px rgba(27, 36, 51, .5)); }
 .twod12.acard.d2 .ap-cat .autodia { margin-left: 0; }
 .twod12.sheet.pcs .ps-nm .autodia { display: inline-block; }
 
@@ -3736,13 +2777,13 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 
 /* ==== v0.0.314 (pack AU, the AD / WD coloring; Lucas, after v0.0.240: "AD or WD on the card at a glance, colored"): the Vs. pill on the sheets'
    Action rows and the Defense badge on the chat cards take the Vs. line's colors (util.mjs VS_COLORS: AD amber, WD violet, the Attributes theirs). ==== */
-.twod12.sheet.pcs .ps-vs.vsk-ad, .twod12.chat.cc .cc-badge.vsk-ad { color: #9a4a00; border-color: #9a4a00; background: rgba(154, 74, 0, 0.08); }
-.twod12.sheet.pcs .ps-vs.vsk-wd, .twod12.chat.cc .cc-badge.vsk-wd { color: #5b3a9e; border-color: #5b3a9e; background: rgba(91, 58, 158, 0.08); }
+.twod12.sheet.pcs .ps-vs.vsk-ad { color: #9a4a00; border-color: #9a4a00; background: rgba(154, 74, 0, 0.08); }
+.twod12.sheet.pcs .ps-vs.vsk-wd { color: #5b3a9e; border-color: #5b3a9e; background: rgba(91, 58, 158, 0.08); }
 .twod12.sheet.pcs .ps-vs.vsk-adwd { color: #5b3a9e; border-color: #9a4a00; background: linear-gradient(90deg, rgba(154, 74, 0, 0.1), rgba(91, 58, 158, 0.1)); }
-.twod12.sheet.pcs .ps-vs.vsk-body, .twod12.chat.cc .cc-badge.vsk-body { color: #7a1626; border-color: #7a1626; }
-.twod12.sheet.pcs .ps-vs.vsk-mind, .twod12.chat.cc .cc-badge.vsk-mind { color: #17327a; border-color: #17327a; }
-.twod12.sheet.pcs .ps-vs.vsk-appeal, .twod12.chat.cc .cc-badge.vsk-appeal { color: #6b4e00; border-color: #6b4e00; }
-.twod12.sheet.pcs .ps-vs.vsk-instinct, .twod12.chat.cc .cc-badge.vsk-instinct { color: #14532d; border-color: #14532d; }
+.twod12.sheet.pcs .ps-vs.vsk-body { color: #7a1626; border-color: #7a1626; }
+.twod12.sheet.pcs .ps-vs.vsk-mind { color: #17327a; border-color: #17327a; }
+.twod12.sheet.pcs .ps-vs.vsk-appeal { color: #6b4e00; border-color: #6b4e00; }
+.twod12.sheet.pcs .ps-vs.vsk-instinct { color: #14532d; border-color: #14532d; }
 .twod12.sheet.pcs .nb-atkblk .ps-bh .nb-vsw { margin-left: auto; display: inline-flex; gap: 4px; }
 .twod12.sheet.pcs .nb-atkblk .nb-vsb { flex: none; width: auto; height: 20px; line-height: 16px; padding: 0 8px; font-size: 11px; font-weight: 700; border-radius: 4px; border: 1.5px solid #8f8774; background: transparent; color: #5f5244; }
 .twod12.sheet.pcs .nb-atkblk .nb-vsb.vsk-ad.on { color: #fff; background: #9a4a00; border-color: #9a4a00; }
@@ -3755,30 +2796,17 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12 .fxd-s .fxd-orbtn { display: inline-flex; width: auto; height: 22px; line-height: 20px; padding: 0 8px; margin-left: 6px; font-size: 11.5px; gap: 4px; align-items: center; }
 .classwin .bw-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .classwin .bw-row input[type="text"] { width: 110px; } .classwin .bw-row input[type="number"] { width: 56px; } .classwin .bw-row select { width: auto; }
-.twod12.chat.cc .cc-dnote { margin: 3px 0 0; font-size: 11px; line-height: 1.3; color: var(--cc-mute); }
-.twod12.chat.cc .cc-dnote i { margin-right: 3px; }
 /* ==== v0.0.316 (Lucas: "Frightened could fit next to 'and' but goes into a new paragraph"): a rider with buttons in its text flows as one
    sentence after the ↳ (it was an inline-block, a box that dropped under the arrow and broke early). ==== */
-.twod12.chat.cc .cc-rchip:has(a, .fxname, [data-twod12-inline]) { display: inline; }
 /* v0.0.316 (Lucas: "too similar to silver"): the Diamond, a blue sheen as Mithril's rainbow */
 .twod12 .autodia.auto-diamond { background: linear-gradient(135deg, #e8fbff 0%, #7fd6ff 30%, #2f7fd8 55%, #9fe8ff 78%, #ffffff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.1px #1d5f9e; filter: saturate(1.4) drop-shadow(0 0 2px #5cc8ff); }
-.twod12.sheet.pcs .autodia.auto-diamond, .twod12.acard.d2 .autodia.auto-diamond, .twod12.chat.cc .autodia.auto-diamond { -webkit-text-stroke: 1.2px #12365c; filter: saturate(1.6) drop-shadow(0 0 2px #4fb8ff); }
+.twod12.sheet.pcs .autodia.auto-diamond, .twod12.acard.d2 .autodia.auto-diamond { -webkit-text-stroke: 1.2px #12365c; filter: saturate(1.6) drop-shadow(0 0 2px #4fb8ff); }
 .twod12 .autochip.auto-diamond { background: linear-gradient(135deg, #f2fcff 0%, #bfeaff 30%, #8fc8ff 55%, #d6f4ff 80%, #f2fcff 100%); color: #12365c; }
 /* ==== v0.0.317 (Lucas: Frightened still on its own line): a rider with buttons is plain inline text after the ↳ (cc-rtext), no box, so the
    sentence wraps word by word; its buttons stay whole. ==== */
-.twod12.chat.cc .cc-rider.cc-rflow { display: block; }
-.twod12.chat.cc .cc-rtext { display: inline; font-size: 11.5px; line-height: 1.6; }
-.twod12.chat.cc .cc-rtext a[data-twod12-inline] { white-space: nowrap; }
 
 /* v0.0.321 (Lucas on v0.0.320): Apply and Undo in the same place (the row's far right, one width); the Lethal tag in the on-demand row;
    Resist / Weak / Immune as small icons after "Took" (their numbers in the tooltip) */
-.twod12.chat.cc .cc-trow .cc-rbtn { flex: 0 0 64px; margin-left: auto; justify-content: center; text-align: center; }
-.twod12.chat.cc .cc-trow .cc-icon + .cc-rbtn { margin-left: 0; }
-.twod12.chat.cc .cc-adjrow { grid-template-columns: 1fr 1fr 1fr auto; align-items: center; }
-.twod12.chat.cc .cc-adjrow .cc-nl { margin-left: 2px; }
-.twod12.chat.cc .cc-rwi { font-size: 10px; margin-left: 4px; color: var(--cc-mute); cursor: help; }
-.twod12.chat.cc .cc-rwi.weak { color: #b5532a; }
-.twod12.chat.cc .cc-rwi.resist { color: #3f6b8f; }
 
 /* v0.0.322: the new card with its own title line (buildSoloCard: the chat's Card button, the Action sheet's preview, hover cards, the class window) */
 .twod12.acard.d2 > .ap-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #c9a35a; }
@@ -3977,19 +3005,15 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12.sheet.pcs .ps-rpips { gap: 4px; }
 .twod12.sheet.pcs .ps-rpips i { width: 9px; height: 9px; border-width: 1.5px; }
 .twod12.sheet.pcs .ps-rwi .ps-dlrow { grid-template-columns: 48px 1fr; }
-.twod12 .dist-i { font-size: .8em; opacity: .65; cursor: help; }
-.twod12.chat.cc .cc-arrow b { white-space: nowrap; }   /* v0.0.334 (Lucas): a two-digit total at the right edge was stacked digit by digit */
+.twod12 .dist-i { font-size: .8em; opacity: .65; cursor: help; }   /* v0.0.334 (Lucas): a two-digit total at the right edge was stacked digit by digit */
 /* v0.0.334: the roll window's Tier names are buttons for the GM (force that result) */
 .rd-tiers button.rd-tforce { all: unset; cursor: pointer; font: inherit; border-bottom: 1px dotted currentColor; }
 .rd-tiers button.rd-tforce[aria-pressed="true"] { border-bottom-style: solid; font-weight: 800; }
 .rd-tiers tr.forced td { box-shadow: inset 3px 0 0 #d9b45a; }
 /* v0.0.334 (Lucas): the roll window's trait chips in the sheets' colors (the trait group variables, tinted 16%), not their own palette */
-.twod12.rolldlg .rd-trait:is(.tg-roll, .tg-requires, .tg-kind, .tg-damage, .tg-keywords) { color: var(--tg); background: color-mix(in srgb, var(--tg) 16%, #fff); border-color: color-mix(in srgb, var(--tg) 35%, transparent); }
-.twod12.rolldlg .rd-trait.tg-roll { --tg: var(--g-roll); } .twod12.rolldlg .rd-trait.tg-requires { --tg: var(--g-requires); } .twod12.rolldlg .rd-trait.tg-kind { --tg: var(--g-kind); }
-.twod12.rolldlg .rd-trait.tg-damage { --tg: var(--g-damage); } .twod12.rolldlg .rd-trait.tg-keywords { --tg: var(--g-keywords); }
 /* v0.0.335 (Lucas: "the traits aren't formatted like in the preview"): a trait in a Trigger or meta line looks like the Action preview's ([ Strike ] chip),
    in the chat cards and the roll window too */
-.twod12 .cc-trigger .trhl, .twod12 .cc-meta .trhl, .twod12.rolldlg .rd-meta .trhl { background: #e3eef1; border: 1px solid #b6d0d6; color: #1d4f5a; border-radius: 3px; padding: 0 6px; font-size: 12px; font-weight: 600; }
+.twod12 .cc-trigger .trhl, .twod12 .cc-meta .trhl { background: #e3eef1; border: 1px solid #b6d0d6; color: #1d4f5a; border-radius: 3px; padding: 0 6px; font-size: 12px; font-weight: 600; }
 /* v0.0.335: the whole Tier row is the GM's click (no underline); hover shows it, the forced one keeps a gold bar */
 .rd-tiers button.rd-tforce { border-bottom: none; }
 .rd-tiers button.rd-tforce[aria-pressed="true"] { border-bottom: none; }
@@ -3999,32 +3023,10 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .rd-tiers tr.forced th { box-shadow: inset 3px 0 0 #d9b45a, inset 0 2px 0 #d9b45a, inset 0 -2px 0 #d9b45a; }
 /* v0.0.335 (Lucas): the Save card's Tier rows in the Action preview's table look: a tinted "Tier N" cell with its color on the left edge, a light body,
    a line between rows; the rolled row keeps its colors and gets a dark outline with the total; the others fade. Overrides the v0.0.283 blocks above. */
-.twod12.chat.cc .cc-srows { gap: 0; border-top: 1px solid #e6d6b2; }
-.twod12.chat.cc .cc-srow { --c: #a8261c; --bg: #fbefed; --n: var(--c); grid-template-columns: 70px minmax(0, 1fr) auto; gap: 0; border-radius: 0; padding: 0; border: none; border-bottom: 1px solid #e6d6b2;
-  background: #fffdf8 !important; color: #26241f !important; align-items: stretch; width: 100%; text-align: left; font: inherit; }
-.twod12.chat.cc .cc-srow.t2 { --c: #3f6e31; --bg: #f1f7ec; --n: #7fae6c; }
-.twod12.chat.cc .cc-srow.t3 { --c: #2b5a2f; --bg: #e8f1e3; }
-.twod12.chat.cc .cc-srow :is(.cc-pv, .cc-pr, .cc-sub, .cc-dot, .cc-none) { color: inherit; }
-.twod12.chat.cc .cc-srow.t3 :is(.cc-pv, .cc-pr, .cc-sub, .cc-dot), .twod12.chat.cc .cc-srow.t1.hit :is(.cc-pv, .cc-pr, .cc-sub, .cc-dot) { color: revert !important; }
-.twod12.chat.cc .cc-srow .cc-pv { color: var(--c-body, #7a1626) !important; } .twod12.chat.cc .cc-srow .cc-pr { color: var(--c-mind, #17327a) !important; }
-.twod12.chat.cc .cc-srow .cc-scell { background: var(--bg); color: var(--c); box-shadow: inset 5px 0 0 var(--n); padding: 5px 6px 5px 11px; align-items: flex-start; justify-content: center; }
-.twod12.chat.cc .cc-srow .cc-scell b { font-family: "Source Serif 4", serif; font-size: 12px; white-space: nowrap; }
-.twod12.chat.cc .cc-srow .cc-scell small { color: #6f6a5c; }
-.twod12.chat.cc .cc-srow .cc-sbody { padding: 5px 8px; line-height: 1.45; }
-.twod12.chat.cc .cc-srow .cc-rchip, .twod12.chat.cc .cc-srow.t3 .cc-rchip { border-color: #d9b26a; }
-.twod12.chat.cc .cc-srow .cc-rider a[data-twod12-inline] { background: transparent; }
-.twod12.chat.cc .cc-srow .cc-stotal { align-self: center; margin-right: 6px; }
-.twod12.chat.cc .cc-srow.hit, .twod12.chat.cc .cc-card .cc-srow.hit:hover { box-shadow: inset 0 0 0 2px var(--cc-ink); background: #fffdf8 !important; color: #26241f !important; filter: none; }
-.twod12.chat.cc .cc-srow.hit .cc-scell { background: var(--c); color: #fff; } .twod12.chat.cc .cc-srow.hit .cc-scell small { color: rgba(255,255,255,.85); }
-.twod12.chat.cc .cc-srow.dim { opacity: .5; }
 /* v0.0.335: the Forced Movement bar (Pushed, Pulled, Slid, Reposition): the hovered square's result after the text */
 .twod12-forcedbar .lb-text small { display: block; opacity: .75; font-size: 11px; }
 .twod12-forcedbar .lb-res { color: #f3d39c; }
 /* v0.0.336 (Lucas: Double Shot's "Granted Action" stacked one letter a line): the label on its own line, the buttons under it, wrapping */
-.twod12.chat.cc .tline.grantrow { flex-wrap: wrap; }
-.twod12.chat.cc .tline.grantrow .apside { flex: 1 1 100%; white-space: normal; }
-.twod12.chat.cc .tline.grantrow .gbtns { flex: 1 1 100%; flex-wrap: wrap; }
-.twod12.chat.cc .tline.grantrow .gbtns > * { flex: 1 1 0; justify-content: center; min-width: 110px; }
 /* v0.0.336 (Lucas: the "uses left" card after a granted use was the old style with a huge sword): the grant rows and their icon in every system
    chat message (a sysCard too), in the chat cards' look */
 .twod12 img.cc-gico { width: 14px; height: 14px; border: 0; vertical-align: -2px; }
@@ -4036,26 +3038,18 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12.chat .tline.grantrow .cc-gbtn img.cc-gico { filter: brightness(0) invert(94%) sepia(6%) saturate(400%); }
 .twod12.chat .tline.grantrow .cc-used { color: #2b5a2f; font-weight: 700; font-size: 12px; white-space: nowrap; flex: 1 1 0; text-align: center; }
 /* v0.0.336 (Lucas: the Save card's Tier table "too white", "a very thick black outline" on the result): the card's own parchment, a thin outline */
-.twod12.chat.cc .cc-srow, .twod12.chat.cc .cc-srow.hit, .twod12.chat.cc .cc-card .cc-srow.hit:hover { background: transparent !important; }
-.twod12.chat.cc .cc-srow.hit, .twod12.chat.cc .cc-card .cc-srow.hit:hover { box-shadow: inset 0 0 0 1px #8a7650; }
 /* v0.0.336 (Lucas, Double Shot): the granted uses' bar, above the other bottom bars (it stays while the token is selected); its sword icon light */
 .twod12-linebar.twod12-grantbar { bottom: 140px; gap: 8px; padding: 6px 12px; }
 .twod12-grantbar .lb-grant img.cc-gico { width: 14px; height: 14px; border: 0; vertical-align: -2px; filter: brightness(0) invert(94%) sepia(6%) saturate(400%); }
 .twod12.chat .cc-critl { color: #1d5a9e; }
-.twod12.rolldlg .rd-dcin { margin-left: auto; font-size: 12px; font-weight: 700; } .twod12.rolldlg .rd-dcin input { width: 4em; margin-left: 4px; }
 /* v0.0.342 (Lucas: "the crit ladder broke"): in a narrow chat the Critical zone (30% of Tier 3) clipped its label: at least 30px */
-.twod12.chat.cc .cc-czone { width: max(30%, 30px); }
-.twod12.chat.cc .cc-czone + .cc-sl { margin-right: max(30%, 30px); }
 /* v0.0.342 (Lucas): the Save card's "No effect." in the row's ink (it was white from the old dark Tier 3 row); the roll window's Use fills the bar */
-.twod12.chat.cc .cc-srow.t3 .cc-none, .twod12.chat.cc .cc-srow.t1.hit .cc-none, .twod12.chat.cc .cc-srow .cc-none { color: #6f6a5c; }
-.twod12.rolldlg .rd-bar .rd-go { flex: 1 1 auto; }
 
 /* v0.0.343 (Lucas, playtest 4): the Charge bar's "Charge!" next to Give up */
 .twod12-chargebar .lb-go { width: auto; height: 26px; line-height: 24px; padding: 0 10px; margin: 0; font-size: 13px; background: #2e5a3a; color: #f4e9d0; border: 1px solid #c9a24a; border-radius: 5px; cursor: pointer; white-space: nowrap; flex: 0 0 auto; }
 .twod12-chargebar .lb-go:hover { background: #3a7049; }
 /* v0.0.344 (Lucas: "still showing like this", the Ogre's Tier 3): the pale CRIT zone (a Tier 3 that is not a Critical) sits on the lit dark green
    segment, so its dark blue label vanished: a lighter blue band with light text, still clearly paler than a rolled Critical's solid blue */
-.twod12.chat.cc .cc-czone.pale { background: rgba(120,160,215,.45); color: #eef4fb; border-left: 1px dashed rgba(238,244,251,.6); }
 /* v0.0.346 (Lucas: "copy the style of the other cards; see the Reactions card"): the start-of-the-encounter stack is an rx2 card (moment.mjs's
    look); these rules only add its row buttons and states. (v0.0.345's own look is gone.) */
 .twod12.chat.startstack .ss-it { display: flex; align-items: center; gap: 6px; }
@@ -4080,24 +3074,13 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12 .grantrow.grantlist .gl-used { display: flex; align-items: center; gap: 5px; color: #2f6b3a; opacity: .8; }
 .twod12 .cc-grant .apside.sr-only, .twod12 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* v0.0.347 (Lucas, playtest 4): the roll's Boons and Banes on the right, smaller, "+1 Marked Quarry" (no triangle, no Boon / Bane word) */
-.twod12.chat.cc .cc-bv.cc-bbv { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-.twod12.chat.cc .cc-bbv .cc-bbl { width: auto; justify-content: flex-end; font-size: 11px; gap: 4px; }
-.twod12.chat.cc .cc-bbv .cc-bbl.boon > span:not([class]) { color: #1d5a9e; }
-.twod12.chat.cc .cc-bbv .cc-bbl.bane > span:not([class]) { color: #a8261c; }
-.twod12.chat.cc .cc-bbv .cc-bbl.five { width: 100%; justify-content: flex-end; }
 /* v0.0.347 (Lucas, playtest 4): a used Damage button (its damage card exists) */
-.twod12.chat.cc .cc-btn.dmg-used, .twod12 .cc-btn.dmg-used { background: #e6dcc4; color: #2f6b3a; border-color: #bfae86; }
-.twod12.chat.cc .cc-applied { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.twod12.chat.cc .cc-applied a.content-link { font-size: 11.5px; }
+.twod12 .cc-btn.dmg-used { background: #e6dcc4; color: #2f6b3a; border-color: #bfae86; }
 .twod12 .grantrow.grantlist .gl-btn, .twod12 .grantrow.grantlist .gl-used { box-sizing: border-box; margin: 0; }
 .twod12 .grantrow.grantlist .gl-used { justify-content: flex-start; text-align: left; }
 .twod12.chat .tline.grantrow.grantlist .cc-used.gl-used { flex: none; text-align: left; justify-content: flex-start; }
 .twod12.chat .tline.grantrow.grantlist .cc-gbtn.gl-btn { display: flex; align-items: center; gap: 5px; justify-content: flex-start; }
 /* v0.0.348 (Lucas: "doubles need to be clearer: a golden outline?"): gold for Doubles (green is the Tiers, blue the Critical) */
-.twod12.chat.cc .cc-stamp.dbl { position: relative; box-shadow: 0 0 0 2px #e0b23a, 0 0 6px 1px rgba(224, 178, 58, .55); }
-.twod12.chat.cc .cc-stamp .cc-dbltag { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); background: #e0b23a; color: #2a2010; font-size: 8.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; padding: 0 4px; border-radius: 3px; line-height: 13px; white-space: nowrap; }
-.twod12.chat.cc .cc-pill.dbl { box-shadow: 0 0 0 2px #e0b23a; }
-.twod12.chat.cc .cc-dbl, .twod12.chat.cc .cc-dbl.crit { border-color: #e0b23a; box-shadow: 0 0 4px rgba(224, 178, 58, .6); }
 /* v0.0.348 (Lucas): the line left where a Reactions chain started, as the Reactions card's title bar */
 .twod12.chat.rx2.rxused .rx-hd { gap: 7px; flex-wrap: wrap; }
 .twod12.chat.rx2.rxused .rx-hd .rx-ttl { flex: none; }
@@ -4118,13 +3101,7 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12.sheet.pcs .ps-shield b { font-size: 12px; line-height: 1; margin-top: -2px; }
 .twod12.sheet.pcs .ps-shield.zero { background: #5d6675; color: #d6dbe3; }
 /* v0.0.349 (Lucas, playtest 4, Step 4): the roll window's quick buttons on one line (tighter), and the Versions at the bottom next to Roll */
-.twod12.rolldlg .rd-quick.tight { flex-wrap: nowrap; gap: 3px; overflow: hidden; }
-.twod12.rolldlg .rd-quick.tight .rd-qb { flex: 0 1 auto; min-width: 0; padding: 0 5px; gap: 3px; font-size: 11.5px; white-space: nowrap; }
-.twod12.rolldlg .rd-quick.tight .rd-pip { transform: scale(.85); }
-.twod12.rolldlg .rd-bar .rd-vers { flex: none; }
-.twod12.rolldlg .rd-bar .rd-vers button { min-height: 30px; }
 /* v0.0.350 (Lucas): the stamp's "Doubles ↑" line on gold (the "Doubles" tag over the outline is gone) */
-.twod12.chat.cc .cc-stamp .cc-stl.dbl { background: #e0b23a; color: #2a2010; border-radius: 3px; padding: 0 4px; font-weight: 700; }
 /* v0.0.350 (Lucas, playtest 4): the tooltip over a placed area */
 .twod12-zonetip { position: fixed; z-index: 1000; display: none; pointer-events: none; max-width: 280px; padding: 5px 9px; border-radius: 5px; background: rgba(27, 36, 51, .94); border: 1px solid #c9a24a; color: #f1e6c8; font: 12px/1.35 "Source Sans 3", sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
 .twod12-zonetip b { display: block; color: #ecdcae; font-size: 12.5px; margin-bottom: 2px; }
@@ -4412,7 +3389,6 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12.sheet.pcs .ps-row.lnfreq > .ps-line { background: color-mix(in srgb, var(--lnf) 7%, transparent); }
 .twod12.sheet.pcs .ps-row.lnfreq.off > .ps-line { background: none; }
 /* the roll dialog: the target's token image before its name */
-.twod12.rolldlg .rd-cimg { flex: none; width: 30px; height: 30px; object-fit: cover; border: 1px solid var(--cc-line); border-radius: 50%; background: rgba(0, 0, 0, .2); }
 /* the Turn dock: the chat card's text (no spaced small capitals, the rows at the card's size) */
 .twod12-dock, .twod12.chat.turnend { font-size: 13px; line-height: 1.35; }
 .twod12 .td-tl .td-sep { font-size: 12px; font-variant: normal; letter-spacing: 0; text-transform: none; }
@@ -4726,20 +3702,9 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 /* ==== v0.0.388 (pack ONE, Lucas: "C"; foundry/mockups/chatone): one message per Action. The damage written into its attack or Save card:
    "Damage N" and the pools beside the stamp, under the ladder (one target); the target's damage row in the footer, in the Damage button's place;
    with several targets or Tiers, a "Damage" part under the card. ==== */
-.twod12.chat.cc .cc-dlab { display: flex; align-items: baseline; gap: 6px; margin: 5px 0 0; }
-.twod12.chat.cc .cc-dlab span { font-size: 9.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; opacity: .8; }
-.twod12.chat.cc .cc-dlab b { font-size: 15px; line-height: 1; }
-.twod12.chat.cc .cc-attack .cc-main .cc-pools { margin-top: 2px; padding: 2px 6px; }
-.twod12.chat.cc .cc-dpart { margin-top: 6px; }
-.twod12.chat.cc .cc-foot.cc-dfoot { flex-wrap: nowrap; align-items: center; gap: 4px; }
-.twod12.chat.cc .cc-foot.cc-dfoot > .cc-trow { flex: 1 1 100%; min-width: 0; border-top: 0; padding: 0; }
-.twod12.chat.cc .cc-foot.cc-dfoot > .cc-trow .cc-adjrow { flex-basis: 100%; width: 100%; }
-.twod12.chat.cc .cc-foot.cc-dfoot > .cc-btn { flex: 0 0 auto; }
-.twod12.chat.cc .cc-pools { color: var(--cc-ink); }
 /* v0.0.389 (Lucas: "without a target looks weird"): the stamp keeps its own height beside the damage (it stretched down the whole card) */
 /* v0.0.418 (Lucas, playtest 5, C7: "the box doesn't grow with the card when damage is rolled"): with a target it stretches to its row again; only
    the card with no target keeps the stamp's own height */
-.twod12.chat.cc .cc-attack.withdmg.notgt .cc-body { align-items: start; }
 
 /* ==== v0.0.390 (PACK HUD2; Lucas: "All your picks"; foundry/mockups/hud2/index.html): the HUD remade. The party strip when nothing is selected,
    the bar for a token (the identity column, tabs over columns by Frequency, the side panel), folded to one line; the marks: AP squares, the
@@ -4912,8 +3877,6 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-hud .hb-grh .hb-btn { margin-left: auto; }
 .twod12-hud .hb-gr .hb-ln { border-bottom-color: color-mix(in srgb, var(--s-gold, #d2a75a) 30%, transparent); }
 /* the roll dialog's Target button beside the DC of "No target" */
-.twod12.rolldlg .rd-tgtbtn { width: auto; height: auto; margin-left: 6px; padding: 0 8px; font: 600 .75rem/1.6 "Source Sans 3", sans-serif; border: 1px solid var(--s-gold, #7a5418); border-radius: 0; background: none; color: inherit; cursor: pointer; }
-.twod12.rolldlg .rd-tgtbtn:hover { background: var(--s-gold, #7a5418); color: var(--s-pg, #f4ede0); }
 
 /* v0.0.415 (pack CL): the pick window's fields (pickInput), in the place of the Foundry dialogs' forms */
 .application.pickwin .pw-field { display: flex; align-items: center; gap: .6rem; }
@@ -4967,11 +3930,6 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12.sheet.pcs .ps-nameline { flex-wrap: wrap; row-gap: 2px; }
 .twod12.sheet.pcs .ps-nameline .ps-nameinput { max-width: 100%; }
 /* v0.0.440 (Lucas, checklist: the Save card "becomes huge"): once every damage row is applied, its lines fold under one summary line */
-.twod12.chat.cc .cc-fold > summary.cc-foldsum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; cursor: pointer; padding: 3px 0; list-style: none; }
-.twod12.chat.cc .cc-fold > summary.cc-foldsum::-webkit-details-marker { display: none; }
-.twod12.chat.cc .cc-fold > summary.cc-foldsum::after { content: "\25B8"; margin-left: auto; color: var(--cc-mute); }
-.twod12.chat.cc .cc-fold[open] > summary.cc-foldsum::after { content: "\25BE"; }
-.twod12.chat.cc .cc-foldc { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
 
 /* ==================================================================== v0.0.441 (pack SHEETS-HUD): THE SMALL SHEETS
    Lucas, 2026-11-18: the approved sheets (foundry/mockups/sheets, "Option 1"; the PC 540 x 840, the NPC 540 x 760), in STYLE-3's look: Source Serif 4
@@ -5270,17 +4228,6 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 
 /* ==================================================================== v0.0.444 (group 2; Lucas, 2026-11-19: foundry/mockups/group2, "Proposed") */
 /* the roll dialog with two weapons: a column each, every line on one line ("make sure to make all fill a single line") */
-.twod12.rolldlg .rd-dual { margin: 2px 0 4px; }
-.twod12.rolldlg .rdd-r { display: grid; grid-template-columns: 4.8rem repeat(var(--n, 2), minmax(0, 1fr)); gap: 0 .6rem; margin: 1px 0; align-items: baseline; }
-.twod12.rolldlg .rdd-r > * { min-width: 0; white-space: nowrap; overflow: hidden; }
-.twod12.rolldlg .rdd-r > b { font-weight: 700; } .twod12.rolldlg .rdd-h { border-bottom: 1px solid var(--s-hair); padding-bottom: 2px; margin-bottom: 2px; }
-.twod12.rolldlg .rdd-h small { color: var(--s-mute); font-weight: 400; }
-.twod12.rolldlg .rdd-r > b .rd-tforce { all: unset; font-weight: 700; cursor: pointer; } .twod12.rolldlg .rdd-r.forced { box-shadow: inset 2px 0 0 var(--s-gold); }
-.twod12.rolldlg .rdd-roll { border-top: 1px solid var(--s-hair); padding-top: 3px; margin-top: 3px; } .twod12.rolldlg .rdd-dice { font-weight: 700; }
-.twod12.rolldlg .rdd-notes > span { display: flex; flex-direction: column; } .twod12.rolldlg .rdd-notes i { font-style: normal; font-size: 12px; white-space: nowrap; }
-.twod12.rolldlg .rdd-bane { color: var(--s-bane); } .twod12.rolldlg .rdd-out { color: var(--s-mute); }
-.twod12.rolldlg .rd-go.rd-gow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.twod12.rolldlg .rd-go.rd-gow.out { text-decoration: line-through; opacity: .6; }
 /* the HUD's hand menu: the HUD's flat surface and thin line, opening upward from the tile (hud.mjs handMenu) */
 .twod12-hud .hud-hmenu { position: absolute; z-index: 30; box-sizing: border-box; width: max-content; min-width: 220px; max-width: 340px; border: 1px solid var(--hud-line); background: var(--hud-bg); color: var(--hud-ink); box-shadow: 0 4px 16px rgba(0, 0, 0, .55); font: 400 13px/1.3 "Source Sans 3", sans-serif; }
 .twod12-hud .hud-hmenu .hm-h { padding: 5px 9px 4px; color: var(--hud-mute); } .twod12-hud .hud-hmenu .hm-h b { color: var(--hud-ink); font-weight: 700; font-size: 14px; }
@@ -5328,9 +4275,6 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-hud .hud-hmenu .hm-row { align-items: center; } .twod12-hud .hud-hmenu .hm-c { text-align: right; }
 .application.pickwin .pw-info h4.pw-ih { margin: 8px 0 2px; font: 700 14px "Source Sans 3", sans-serif; }
 /* v0.0.449 (Lucas: "I mean in the roll dialog"): a weapon column's hand Bane is a button: off, it is struck and muted */
-.twod12.rolldlg .rdd-notes button.rdd-bane { all: unset; display: block; font-size: 12px; white-space: nowrap; color: var(--s-bane); cursor: pointer; }
-.twod12.rolldlg .rdd-notes button.rdd-bane:hover, .twod12.rolldlg .rdd-notes button.rdd-bane:focus-visible { text-decoration: underline; }
-.twod12.rolldlg .rdd-notes button.rdd-bane.off { color: var(--s-faint); text-decoration: line-through; }
 /* v0.0.449 (Lucas, g2-hotbar): the Hands over the macro bar in one pane; the tabs only while something waits; Foundry's macro bar buttons
    (mute, menu, lock, clear, page arrows) visible: their icon in ink, a slight fill */
 .twod12-hud .h3-side:not(.has-sit) .h3-rtabs { display: none; }
@@ -5380,23 +4324,10 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-artcard .ac-top .ac-ask { grid-column: 1 / -1; font-weight: 600; color: var(--s-gold, #d2a75a); }
 /* v0.0.454 (Lucas, playtest 6, D2 "B"): the damage breakdown under a target's row, a ledger (one step a line, the numbers in a column), opened by
    the equals button; Full / Half / Double in a small menu on a right-click of Apply or Undo */
-.twod12.chat.cc .cc-adjrow.ondemand .cc-ledger { flex: 1 1 100%; box-sizing: border-box; margin: 2px 0 0; padding: 5px 7px; background: var(--cc-panel); border-left: 2px solid var(--s-rule, #7a683f); font-size: 12.5px; line-height: 1.4; color: var(--cc-ink); font-variant-numeric: tabular-nums; }
-.twod12.chat.cc .cc-ledger .cc-lg { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 1px 0 3px; }
-.twod12.chat.cc .cc-ledger .cc-lg + .cc-lg { border-top: 1px solid color-mix(in srgb, var(--cc-ink) 18%, transparent); padding-top: 3px; }
-.twod12.chat.cc .cc-ledger .cc-lgh { grid-column: 1 / -1; font-weight: 700; }
-.twod12.chat.cc .cc-ledger .cc-lgl { display: contents; }
-.twod12.chat.cc .cc-ledger .cc-lgl > span { padding-left: 16px; color: var(--cc-mute); }
-.twod12.chat.cc .cc-ledger .cc-lgl > b { text-align: right; font-weight: 400; }
-.twod12.chat.cc .cc-ledger .cc-lgt > span { color: var(--cc-ink); font-weight: 700; }
-.twod12.chat.cc .cc-ledger .cc-lgt > b { font-weight: 700; font-size: 14px; border-top: 1px solid var(--cc-ink); }
-.twod12.chat.cc .cc-ledger .cc-lgf { margin-top: 3px; padding-top: 3px; border-top: 1px solid color-mix(in srgb, var(--cc-ink) 18%, transparent); font-size: 11.5px; color: var(--cc-mute); }
-.twod12.chat.cc .cc-trow { position: relative; }
 .cc-ctxmenu { position: absolute; z-index: 20; display: flex; flex-direction: column; min-width: 150px; padding: 3px 0; background: var(--s-pg, #1f1c18); border: 1px solid var(--s-rule, #7a683f); box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
 .cc-ctxmenu button { all: unset; box-sizing: border-box; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 3px 10px; font: 600 13px/1.4 "Source Sans 3", sans-serif; color: var(--s-ink, #ece3cf); cursor: pointer; }
 .cc-ctxmenu button small { font-weight: 400; font-size: 11.5px; color: var(--s-mute, #b3a68e); }
 .cc-ctxmenu button:hover, .cc-ctxmenu button:focus-visible { background: color-mix(in srgb, var(--s-ink, #ece3cf) 10%, transparent); }
-.twod12.chat.cc .cc-adjrow.ondemand.open { display: block; }
-.twod12.chat.cc .cc-trow .cc-btn.cc-rbtn.hinted { box-shadow: 0 0 0 2px var(--s-stamp, #e8c25a); }
 /* v0.0.454 (Lucas, playtest 6, D1 "B for both windows, A for the chat message"): the Rally and Heal window in the table look (400 px): the count, one
    sentence and its parts, the Rally Points' marks, the pools as the HUD's bars (the healed part hatched), the split behind its link, Cancel and Use */
 .application.twod12-healwin .window-content { padding: 0; background: var(--s-pg, #1f1c18); color: var(--s-ink, #ece3cf); }
@@ -5579,25 +4510,15 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
   .twod12.chat.dmg .comp[style*="--sc-d"], .twod12.chat .comp[style*="--sc-d"] { --sc: var(--sc-d) !important; } }
 
 /* ==== v0.0.460 (Lucas, checklist v0.0.459): the roll dialog's warnings, above the bar: a ruled line each, the icon in the Bane's ink ==== */
-.twod12.rolldlg .rd-warns { margin: 4px 14px 0; border-top: 1px solid var(--cc-btn2, rgba(128,128,128,.4)); padding-top: 4px; }
-.twod12.rolldlg .rd-warn { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; line-height: 1.4; padding: 1px 0; }
-.twod12.rolldlg .rd-warn > i { color: var(--c-bane); font-size: 11px; flex: 0 0 auto; }
-.twod12.rolldlg .rd-setup-note { display: flex; align-items: baseline; gap: 7px; margin: 4px 14px 0; padding: 5px 9px; border-left: 3px solid var(--tw-accent, #b08a4a); background: color-mix(in srgb, var(--tw-accent, #b08a4a) 10%, transparent); font-size: 12px; line-height: 1.38; }
-.twod12.rolldlg .rd-setup-note > i { color: var(--tw-accent, #b08a4a); font-size: 11px; flex: 0 0 auto; }
 /* v0.0.460 (Lucas, checklist v0.0.459, reload-chip: "Its red until I click away from it"): Foundry's own button:focus glow (red) on a clicked chip; only
    the keyboard's focus outline stays */
-.twod12.rolldlg.rolldlg button:focus:not(:focus-visible) { box-shadow: none !important; outline: none !important; }
-.twod12.rolldlg.rolldlg .rd-chip:focus-within:not(:has(:focus-visible)) { box-shadow: none !important; }
 /* v0.0.460: Apply's right-click menu floats over the page (it was inside the card, under the chat's input) */
 .cc-ctxmenu.floating { position: fixed; z-index: 1000; }
 /* v0.0.460: the Art's card moves by its top line */
 .twod12-artcard .ac-top { cursor: move; user-select: none; }
 /* v0.0.460 (Lucas, checklist v0.0.459): an area's "Place …" button where the creatures go, until it is placed; a slow bronze pulse on its
    outline (no glow, no color fill: STYLE-3's serious tone) */
-.twod12.rolldlg .rd-placebig { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; margin: 2px 0; padding: 0 12px; background: transparent; border: 1px solid var(--tw-accent, #b08a4a); border-radius: 2px; color: inherit; font: 600 14px/1.2 "Source Sans 3", sans-serif; cursor: pointer; animation: twod12-placepulse 1.6s ease-in-out infinite; }
-.twod12.rolldlg .rd-placebig:hover { background: color-mix(in srgb, var(--tw-accent, #b08a4a) 12%, transparent); }
 @keyframes twod12-placepulse { 0%, 100% { border-color: var(--tw-accent, #b08a4a); box-shadow: inset 0 0 0 0 transparent; } 50% { border-color: color-mix(in srgb, var(--tw-accent, #b08a4a) 35%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tw-accent, #b08a4a) 45%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .twod12.rolldlg .rd-placebig { animation: none; } }
 /* v0.0.460 (Lucas, checklist v0.0.459: "Tokens cover all the Situational area, covering all of it, having to scroll"): a pick of pictures (the
    Minions' squad) inside the Situational section: small squares in a wrapping row, never the section's width each */
 .twod12-hud .h3-sit .twod12-linebar.in-hud .lb-opts { display: flex !important; flex-wrap: wrap !important; gap: 4px !important; grid-template-columns: none !important; flex: 1 1 100% !important; }
@@ -5642,28 +4563,9 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 /* ==== ui-chat-hud-polish: tabular numerals, damage card clarity, Save caret, HUD conditions & Situational hierarchy ==== */
 .twod12, .twod12-hud { font-variant-numeric: lining-nums tabular-nums; }
 /* exploding damage die: inverted Palette A gold badge matching .cc-die.boom */
-.twod12.chat.cc .cc-ddie.ex { background: var(--s-ta-c); border-color: var(--s-ta-cr); color: var(--s-ta-ci); font-weight: 800; }
 /* clickable damage pools caret + conditional modifier summary bar */
-.twod12.chat.cc .cc-pools { position: relative; padding-right: 18px; }
-.twod12.chat.cc .cc-pools::after { content: "▸"; position: absolute; right: 5px; top: 50%; transform: translateY(-50%); font-size: 10px; color: var(--s-mute); transition: transform .15s ease, color .15s ease; }
-.twod12.chat.cc .cc-pools:hover::after, .twod12.chat.cc .cc-pools[aria-expanded="true"]::after { color: var(--s-gold); }
-.twod12.chat.cc .cc-pools[aria-expanded="true"]::after { transform: translateY(-50%) rotate(90deg); }
-.twod12.chat.cc .cc-tg2d .cc-pools { padding-right: 0; align-items: center; }
-.twod12.chat.cc .cc-tg2d .cc-pools::after { position: static; transform: none; margin-left: 5px; }
-.twod12.chat.cc .cc-tg2d .cc-pools[aria-expanded="true"]::after { transform: rotate(90deg); }
-.twod12.chat.cc .cc-modbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 4px; margin-top: 2px; padding: 1px 6px; font-size: 11px; line-height: 1.35; color: var(--s-mute); border-left: 2px solid var(--s-hair); }
-.twod12.chat.cc .cc-tg2d .cc-modbar { margin-top: 2px; padding: 0 0 0 6px; }
 /* post-Apply defense tags (Resist / Weak / Immune) */
-.twod12.chat.cc .cc-rwi { cursor: default; }
-.twod12.chat.cc .cc-dtag { display: inline-flex; align-items: center; gap: 3px; padding: 0 4px; font-size: 10.5px; font-weight: 600; line-height: 1.45; border: 1px solid var(--s-hair); color: var(--s-mute); white-space: nowrap; }
-.twod12.chat.cc .cc-dtag i { font-size: 9.5px; }
-.twod12.chat.cc .cc-dtag.resist { color: var(--s-boon); border-color: color-mix(in srgb, var(--s-boon) 45%, var(--s-hair)); background: color-mix(in srgb, var(--s-boon) 12%, transparent); }
-.twod12.chat.cc .cc-dtag.weak { color: var(--s-bane); border-color: color-mix(in srgb, var(--s-bane) 45%, var(--s-hair)); background: color-mix(in srgb, var(--s-bane) 12%, transparent); }
-.twod12.chat.cc .cc-dtag.immune { color: var(--s-gold); border-color: color-mix(in srgb, var(--s-gold) 45%, var(--s-hair)); background: color-mix(in srgb, var(--s-gold) 12%, transparent); }
 /* Save card multi-target expand caret */
-.twod12.chat.cc .cc-card .cc-sres::after { content: "▸"; font-size: 10px; color: var(--s-mute); transition: transform .15s ease, color .15s ease; }
-.twod12.chat.cc .cc-card .cc-sres:hover::after, .twod12.chat.cc .cc-card .cc-sres[aria-expanded="true"]::after { color: var(--s-gold); }
-.twod12.chat.cc .cc-card .cc-sres[aria-expanded="true"]::after { transform: rotate(90deg); }
 /* HUD Identity marks: prevent clipping at 260-270px with AP + Slowed + R + Strikes + 6 Escalation ticks */
 .twod12-hud .hm-esc { gap: 2px; }
 .twod12-hud .hm-esc i { width: 5px; height: 10px; }
@@ -5901,47 +4803,9 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
    the Defense badge and the Tier. No labels' column, no right alignment, no kind tag: a kind is a word in parentheses. Flat on the card (no panel
    box), a hairline above it. The old classes (.cc-bl, .cc-bv, .cc-bbl, .cc-btot) keep their rules: the damage breakdown and a Check posted
    before this version use them. ==== */
-.twod12.chat.cc .cc-break.cc-rb { display: none; background: none; border-radius: 0; border-top: 1px solid var(--s-hair, var(--cc-gline, #cdb88a)); padding: 5px 0 2px; margin: 4px 0; font-size: 12.5px; line-height: 1.32; font-variant-numeric: tabular-nums; }
-.twod12.chat.cc .cc-break.cc-rb.open { display: block; }
-.twod12.chat.cc .cc-rb p.cc-rb-lead { margin: 0 0 2px; color: var(--s-mute, var(--cc-mute)); }
-.twod12.chat.cc .cc-rb-sum { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 9px; row-gap: 0; align-items: baseline; }
-.twod12.chat.cc .cc-rb-n { text-align: right; font-weight: 700; min-width: 20px; white-space: nowrap; }
-.twod12.chat.cc .cc-rb-n.zero { color: var(--s-mute, var(--cc-mute)); }
-.twod12.chat.cc .cc-rb-sum > .cc-rb-n:first-child { align-self: center; }
-.twod12.chat.cc .cc-rb-t { min-width: 0; overflow-wrap: break-word; }
-.twod12.chat.cc .cc-rb-q, .twod12.chat.cc .cc-rb-k, .twod12.chat.cc .cc-rb-why { color: var(--s-mute, var(--cc-mute)); }
-.twod12.chat.cc .cc-rb-q b { color: var(--s-ink, var(--cc-ink)); }
-.twod12.chat.cc .cc-rb-g { white-space: nowrap; }
-.twod12.chat.cc .cc-rb-dice, .twod12.chat.cc .cc-rb-dg { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; flex-wrap: wrap; }
-.twod12.chat.cc .cc-rb-dice { gap: 4px; }
-.twod12.chat.cc .cc-rb-dg.off { margin-left: 2px; }
-.twod12.chat.cc .cc-rb-dg .cc-rb-q { margin-left: 1px; }
-.twod12.chat.cc .cc-rb .cc-die { width: 22px; height: 22px; margin: 0; }
-.twod12-type .twod12.chat.cc .cc-rb .cc-die.dbl :is(polygon, rect), .twod12.chat.cc .cc-rb .cc-die.dbl :is(polygon, rect) { stroke: var(--s-gold, #b07a12); stroke-width: 2.4; }
-.twod12-type .twod12.chat.cc .cc-rb .cc-rb-dg.off .cc-die :is(polygon, rect), .twod12.chat.cc .cc-rb .cc-rb-dg.off .cc-die :is(polygon, rect) { fill: transparent; stroke: var(--s-hair, #cdb88a); stroke-dasharray: 2.5 2; }
-.twod12-type .twod12.chat.cc .cc-rb .cc-rb-dg.off .cc-die text, .twod12.chat.cc .cc-rb .cc-rb-dg.off .cc-die text { fill: var(--s-faint, #8f8774); text-decoration: line-through; }
-.twod12.chat.cc .cc-rb-sub { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 7px; margin: 1px 0 2px; }
-.twod12.chat.cc .cc-rb-e { display: contents; }
-.twod12.chat.cc .cc-rb-en { text-align: right; align-self: start; white-space: nowrap; }
-.twod12.chat.cc .cc-rb-nm { min-width: 0; overflow-wrap: break-word; }
-.twod12.chat.cc .cc-rb-e.off .cc-rb-en, .twod12.chat.cc .cc-rb-e.off s { color: var(--s-faint, #8f8774); }
-.twod12.chat.cc .cc-rb-e.off s { text-decoration-thickness: 1px; }
-.twod12.chat.cc .cc-rb-tot { border-top: 1px solid var(--s-rule, var(--cc-line)); padding-top: 3px; margin-top: 2px; align-self: stretch; display: flex; align-items: center; }
-.twod12.chat.cc .cc-rb-n.cc-rb-tot { justify-content: flex-end; }
-.twod12.chat.cc .cc-rb .cc-total { font-size: 16px; line-height: 1; }
-.twod12.chat.cc .cc-rb-end { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1px 7px; min-height: 24px; }
-.twod12.chat.cc .cc-rb-vs, .twod12.chat.cc .cc-rb-res { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
-.twod12.chat.cc .cc-rb-res { margin-left: auto; }
-.twod12.chat.cc .cc-rb .cc-pill.word { padding: 0 7px; line-height: 19px; height: auto; border-radius: 2px; }
-.twod12.chat.cc .cc-rb-app { margin-top: 3px; color: var(--s-mute, var(--cc-mute)); }
-.twod12.chat.cc .cc-rb-app a.content-link { font-size: 11.5px; }
 /* v0.0.533: a one-target card's opened breakdown spans the card (Lucas's chat is about 220 px: beside the 60 px stamp the sum had 150 px). While it
    is open the main column's parts join the card's grid: the ladder stays beside the stamp, the breakdown and what follows it (the damage, the
    outcome, the Critical, the Effect) take the card's full width under them. Closed, nothing moves. */
-.twod12.chat.cc .cc-body:has(> .cc-main > .cc-rb.open) > .cc-main { display: contents; }
-.twod12.chat.cc .cc-body:has(> .cc-main > .cc-rb.open) > .cc-main > .cc-ladder { grid-column: 2; align-self: start; }
-.twod12.chat.cc .cc-body:has(> .cc-main > .cc-rb.open) > .cc-main > :not(.cc-ladder) { grid-column: 1 / -1; min-width: 0; }
-.twod12.chat.cc .cc-body:has(> .cc-main > .cc-rb.open) { row-gap: 0; }
 /* v0.0.533 (Lucas: "the right click -> active effect window"): the status palette keeps its size on screen when the map is zoomed out (statuspal.mjs
    fitPalette sets the factor: 1 at 100% or closer, else the canvas scale undone, at most 4) and is moved back inside the window. The `scale` and
    `translate` properties compose with any transform Foundry gives the palette; from its top-left corner, so it stays on its button's side. */

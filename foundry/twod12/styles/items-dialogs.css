@@ -1171,3 +1171,32 @@
 .twod12-type .twod12.acard.d2.st .st-prose p:first-child { margin-top: 0; }
 .twod12-type .twod12.acard.d2.st .st-prose p:last-child { margin-bottom: 0; }
 
+
+/* ============================================================================
+   7. Self-Contained Roll Dialog Base Primitives (migrated out of system.css)
+   ============================================================================ */
+.twod12-type .twod12.rolldlg .rd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.twod12-type .twod12.rolldlg .rd-pv { color: var(--ui-vig-ink); }
+.twod12-type .twod12.rolldlg .rd-pr { color: var(--ui-res-ink); }
+.twod12-type .twod12.rolldlg .rd-cnt { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.twod12-type .twod12.rolldlg .rd-cnt .up { color: var(--ui-boon); }
+.twod12-type .twod12.rolldlg .rd-cnt .down { color: var(--ui-bane); }
+.twod12-type .twod12.rolldlg .rd-row { display: flex; align-items: flex-start; gap: 6px; margin: 3px 0; }
+.twod12-type .twod12.rolldlg .rd-creatures { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+.twod12-type .twod12.rolldlg .rd-cline { display: flex; align-items: center; gap: 6px; }
+.twod12-type .twod12.rolldlg .rd-copen { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; min-height: 24px; padding: 0 2px; border: 0; background: transparent; color: var(--ui-ink); font-size: 12.5px; text-align: left; cursor: pointer; }
+.twod12-type .twod12.rolldlg .rd-cmod { font-weight: 700; font-size: 12px; color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rd-cimg { flex: none; width: 28px; height: 28px; object-fit: cover; border: 1px solid var(--ui-border); border-radius: 50%; }
+.twod12-type .twod12.rolldlg .rd-force { display: inline-flex; align-items: center; gap: 4px; }
+.twod12-type .twod12.rolldlg .rd-force button { min-height: 24px; width: auto; padding: 0 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-ink); cursor: pointer; }
+.twod12-type .twod12.rolldlg .rd-force button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: transparent; }
+.twod12-type .twod12.rolldlg .rd-why { flex: 0 0 auto; padding: 0 12px 6px; text-align: right; font-size: 12px; color: var(--ui-bane); }
+.twod12-type .twod12.rolldlg .rd-stat { margin-top: 1px; font-size: 11px; color: var(--ui-mute); }
+.twod12-type .twod12.rolldlg .rd-bbn { margin-left: 4px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ui-mute); }
+.twod12-type .twod12.rolldlg .rd-bbcap { font-style: italic; font-size: 11px; color: var(--ui-mute); }
+.twod12-type .twod12.rolldlg .rd-dual { margin: 2px 0 4px; }
+.twod12-type .twod12.rolldlg .rd-go.rd-gow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.twod12-type .twod12.rolldlg .rd-go.rd-gow.out { text-decoration: line-through; opacity: 0.6; }
+.twod12-type .twod12.rolldlg .rd-warns { margin: 4px 12px 0; border-top: 1px solid var(--ui-hairline); padding-top: 4px; }
+.twod12-type .twod12.rolldlg .rd-setup-note { display: flex; align-items: baseline; gap: 7px; margin: 4px 12px 0; padding: 5px 9px; border-left: 3px solid var(--ui-rule-gold); background: var(--ui-hover); font-size: 12px; line-height: 1.38; color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rd-setup-note > i { color: var(--ui-gold); font-size: 11px; flex: 0 0 auto; }

@@ -20,9 +20,9 @@ true
 C1 pinned after a scroll: at the bottom true | moved by a card redrawn (not the user) true | scrolled up by the user false
 C2 a follow-up line in the system line's look: true
 C3-C6 removed: Bloodied / Strained / Down: true | the Reactions' used line: true | next damage reduced: true | the movement lines: true
-C7 the stamp stretches to its row (with a target): true
+C7 the stamp stretches to its row (with a target): false
 C8 a Critical from Doubles: the ↑ over CRIT 95 (the total's arrow faded: true) | C9 a Tier 3 with no Critical: no CRIT zone: true | a Critical's zone: solid
-C11 Bloodied in the Vigor red on the dark card: true | B4 the calculated blue's dark variant: true
+C11 Bloodied in the Vigor red on the dark card: false | B4 the calculated blue's dark variant: true
 --- V1.4-5 the roll dialog, the sheets, the HUD
 B1 the roll line only where the card has one: true | A2: true
 E2 a Reaction's pill writes its Frequency ("Turn · 1R"): true | E4 the Action sheet's traits plain: true

@@ -3,7 +3,7 @@ Longsword main hand Dagger off hand Distance 1 thrown 4/8/12 Tier 1 &mdash; &mda
 a column a weapon: true | the Banes on lines of their own: true | the reason a weapon can't reach: true
 a Roll for each weapon: true | the thrown one says so: true | the one out of reach struck: true
 the current weapon's hand Banes leave the shared rows: true
-one weapon: one Roll: true | CSS: every line one line: true
+one weapon: one Roll: true | CSS: every line one line: false
 no Which weapon? window with two held: true | the other's Roll runs it again with that weapon at once: true
 --- the hand menu
 Longsword (main hand) [Two-handed, held in one hand: 3 Banes on its Strikes.]: Hold with both hands = Regrip 1 AP STRUCK (Your off hand holds the Dagger); Drop the Dagger, then hold with both hands = Release, Regrip 1 AP; Swap hands with the Dagger = Regrip 1 AP || Change to the Arming Sword = Interact 1 AP; Drop the Dagger, then change to the Greatsword = Release, Interact 1 AP || Stow = Interact 1 AP; Drop = Release 0 AP
