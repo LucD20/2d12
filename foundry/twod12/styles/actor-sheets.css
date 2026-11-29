@@ -16,11 +16,23 @@
   overflow-y: auto;
   overflow-x: hidden;
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-body,
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-main,
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-scroll {
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-body {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   flex: 0 0 auto;
   overflow: visible;
+  box-sizing: border-box;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-main,
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 0 auto;
+  overflow: visible;
+  box-sizing: border-box;
 }
 
 /* 1. Illuminated Nameplate (PC gold double-rule / NPC rank accent) */

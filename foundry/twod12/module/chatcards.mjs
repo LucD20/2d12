@@ -275,7 +275,7 @@ const FREQ = { round: "Round", encounter: "Encounter", turn: "Turn", atwill: "At
 const chevSvg = '<svg class="cc-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';
 const marginClsOf = (tier, crit) => (crit ? "cc-m-crit" : tier === 3 ? "cc-m-t3" : tier === 2 ? "cc-m-t2" : "cc-m-t1");
 const isRxCost = m => m?.freq === "reaction" || /\b\d+R\b/.test(String(m?.cost ?? ""));
-const cardBtnHtml = '<button type="button" class="cc-cardbtn" data-twod12="ccCard">Card</button>';
+const cardBtnHtml = '<button type="button" class="cc-cardbtn" data-twod12="ccCard"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Card</button>';
 
 /** v0.0.556 (Direction 3 Option B): full-width editorial result strip (Tier pill + Total vs AD/DC + chevron + full-width ladder). */
 export function resultStripHtml(r, { hide = false, id = "r0", save = false } = {}) {

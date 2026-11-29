@@ -642,7 +642,7 @@ export function dialogHtml(inp, st) {
   }).join("");
   const ctxChips = !inp.multi && live.length === 1 ? [...sharedChips, ...chipsOf(inp, st, live[0].uuid)] : sharedChips;
   const panel = noRoll ? (named.length ? `<div class="rd-tline">→ ${esc(named.map(c => c.name).join(", "))}</div>` : "")
-    : `<section class="rd-roll">${head}
+    : `<section class="rd-roll">
     <div class="rd-mhead"><span>${inp.multi && !inp.save ? "Modifiers · every target" : "Modifiers"}</span></div>${quick}${notices}${rowsHtml(sharedChips, st, "shared", inp.save ? ROWS.filter(r => ["passives", "boons", "banes", "damage"].includes(r[0])) : ROWS, ctxChips)}
     <div class="rd-creatures">${creaturesHtml(inp, st, v)}</div></section>`;
   const designer = inp.designer && v && !v.noTiers && !inp.save ? `<div class="rd-designer"><div>${inp.showOdds && !inp.hideDef ? "" : liveCreatures(inp, st).map(c => `<div>${cImg(c)}<b>${esc(c.name)}</b>: ${oddsLine(oddsOf(creatureCalc(inp, st, c.uuid), !!v.crit))}</div>`).join("")}</div><div class="rd-force" role="group" aria-label="Force a Tier">Force a Tier: ${[1, 2, 3].map(n => `<button type="button" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">T${n}</button>`).join("")}</div></div>` : "";
