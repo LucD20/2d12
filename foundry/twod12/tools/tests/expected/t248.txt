@@ -12,7 +12,7 @@ the conversion: "@scope (.theme-dark) to (.themed) {\n:scope .a .b, :is(.a):scop
 --- STYLE-3 (steps 2 and 3)
 the book's faces shipped and declared: true | no Signika or Cinzel in a rule: true | Foundry's font variable inside the system's surfaces: true
 the accent is the book's bronze (dark / light): true true | palette A (dark / light): true true
-game words in the ink: true | no AP blue left with !important: true | the frequency a small mark: true
+game words in the ink: true | no AP blue left with !important: true | the frequency a small mark: false
 the strips muted: true | Use outlined: true | the light pools line keeps its ink: false
 --- the pick window
 no empty heading: true | the text highlighted: true | no Confirm: true | Cancel: true

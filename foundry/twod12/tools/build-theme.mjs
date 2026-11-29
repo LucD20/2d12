@@ -116,20 +116,9 @@ function warmSet(rules) {
 // Cinzel only for a big title. Names and labels are Signika: bold for a name, bold small capitals for a label (Tier 1, Effects, Your roll).
 const TYPE = `
 /* THE TYPE (Lucas, 2026-11-12: "copy the font style from the NPC sheet"), for both themes */
-.twod12-type .twod12.acard.d2 > .ap-title > b { font: 700 16.5px "Source Sans 3", sans-serif; letter-spacing: 0; }
-.twod12-type .twod12.acard.d2 table.ap-tt td.tl { font: 700 14px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; }
-.twod12-type .twod12.acard.d2 .ap-vbtn, .twod12-type .twod12.acard.d2 .ap-vcost { font: 700 12.5px "Source Sans 3", sans-serif; font-variant: normal; letter-spacing: 0; }
-.twod12-type .twod12.acard.d2 .ap-fxh { font: 700 15px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; }
-.twod12-type .twod12.acard.d2 .ap-fxh::before { content: none; }
-.twod12-type .twod12.acard.d2 .ap-strip .lab { font: 700 14px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; text-transform: none; }
-.twod12-type .twod12.acard.d2 .ap-ap, .twod12-type .twod12.acard.d2 > .ap-title .ap-tcost { font: 700 12px "Source Sans 3", sans-serif; }
 .twod12-type .twod12.chat .ahead > b, .twod12-type .twod12.chat.sysmsg > .ahead > b { font: 700 14.5px "Source Sans 3", sans-serif; letter-spacing: 0; }
 .twod12-type .twod12-dock .td-ttl { font: 700 14.5px "Source Sans 3", sans-serif; font-variant: normal; letter-spacing: 0; text-transform: none; }
 /* the cost stamp in the light theme too (Lucas: "if it is helpful"): the chat card's dark brown button, square, no shadow */
-.twod12-type .twod12.acard.d2 .ap-vbtn { background: ${LIGHT.stamp}; color: ${LIGHT.stampInk}; box-shadow: none; border-radius: 2px; }
-.twod12-type .twod12.acard.d2 .ap-vbtn:hover { background: ${LIGHT.stampHover}; }
-.twod12-type .twod12.acard.d2 .ap-vbtn.no { background: transparent; color: #8f8774; border: 1px dashed #a99f8a; }
-.twod12-type .twod12.acard.d2 .ap-ap:not(.no), .twod12-type .twod12.acard.d2 > .ap-title .ap-tcost { background: ${LIGHT.stamp}; color: ${LIGHT.stampInk}; border-radius: 2px; }
 /* THE SYSTEM MESSAGES (sysCard, sysLine) in the chat card's look (Lucas: the navy header, the orange line and the Cinzel title no longer fit):
    the same card as an attack roll (a flat surface, a thin line), the title as a line of bold text over a hairline, the AP as the chat card's pill.
    Style only: the message's elements and text don't change. */
@@ -309,7 +298,6 @@ const TYPE = `
 .twod12-type .twod12-dock .td-pips i.r.on, .twod12-type .twod12.chat.turnend .td-pips i.r.on { background: #b07a12; }
 .twod12-type .twod12.chat.follow i[data-ic^="shield"] { color: #2f6fb3; }
 /* Tier 2, more yellow (Lucas): still a green, toward yellow. The light theme's values; the dark set has its own. */
-.twod12-type .twod12.acard.d2 table.ap-tt tr.t2 { --c: ${LIGHT.t2}; --bg: ${LIGHT.t2bg}; --n: ${LIGHT.t2n}; }
 `;
 
 /* ------------------------------------------------------------------ the dark sets */
@@ -343,22 +331,6 @@ const BY_HAND = `
 .twod12-dark .application.twod12.twod12-actor .acard a.twod12-inline.calc .ti-name, .twod12-dark .application.twod12.twod12-actor .acard a.twod12-inline.calc,
 .twod12-dark .application.twod12.twod12-actor .twod12.chat a.twod12-inline.calc .ti-name { color: ${T.boon}; }
 /* ---- by hand: the Action card (the frame, the cost stamps, the Tier table's head, the book links) */
-.twod12-dark .twod12.acard.d2 { border-color: ${T.rule}; outline-color: ${T.hair}; }
-.twod12-dark .twod12.acard.d2 .ap-vbtn { background: ${T.stamp}; color: ${T.stampInk}; box-shadow: none; border-radius: 2px; }
-.twod12-dark .twod12.acard.d2 .ap-vbtn:hover { background: ${T.stampHover}; }
-.twod12-dark .twod12.acard.d2 .ap-vbtn.no { background: transparent; color: ${T.faint}; border: 1px dashed ${T.faint}; }
-.twod12-dark .twod12.acard.d2 .ap-ap { background: ${T.stamp}; color: ${T.stampInk}; border-radius: 2px; }
-.twod12-dark .twod12.acard.d2 .ap-ap.no { background: transparent; color: ${T.faint}; border: 1px dashed ${T.faint}; }
-.twod12-dark .twod12.acard.d2 > .ap-title .ap-tcost { background: ${T.stamp}; color: ${T.stampInk}; border-radius: 2px; }
-.twod12-dark .twod12.acard.d2 table.ap-tt thead th { background: ${T.band}; color: ${T.ink}; border-bottom: 1px solid ${T.rule}; }
-.twod12-dark .twod12.acard.d2 table.ap-tt thead th + th, .twod12-dark .twod12.acard.d2 table.ap-tt td + td { border-left-color: ${T.hair}; }
-.twod12-dark .twod12.acard.d2 table.ap-tt td { border-bottom-color: ${T.hair}; }
-.twod12-dark .twod12.acard.d2 table.ap-tt td:not(.tl) { color: ${T.ink}; }
-.twod12-dark .twod12.acard.d2 table.ap-tt td.dim { color: ${T.faint}; }
-.twod12-dark .twod12.acard.d2 table.ap-tt tr.t2 { --c: ${T.t2}; --bg: ${T.t2bg}; --n: ${T.t2n}; }
-.twod12-dark .twod12.acard.d2 a.twod12-inline.book, .twod12-dark .twod12.acard.d2 a.content-link { border: 0; border-bottom: 1px dashed ${T.gold}; background: none; color: ${T.gold}; }
-.twod12-dark .twod12.acard.d2 .ap-ac .pg, .twod12-dark .twod12.acard.d2 .ap-freq { color: #fff; }
-.twod12-dark .twod12.acard.d2 .ap-fxh { color: ${T.gold}; }
 /* ---- by hand: the chat cards (their variables, the primary button as the stamp, the pills) */
 /* ---- by hand: the system messages and the older Action head (a band, not a navy bar) */
 .twod12-dark .twod12.chat.action, .twod12-dark .twod12.chat.sysline, .twod12-dark .twod12.chat.action.sysmsg { background: ${T.pg}; border-color: ${T.rule}; color: ${T.ink}; }
@@ -567,7 +539,7 @@ const EXTRA = `
 .twod12-type.twod12-type .application.classwin .cw-seg > button.pw-sub[aria-pressed="true"] { background: transparent; color: inherit; border-color: var(--sc); box-shadow: inset 0 -3px 0 var(--sc); }
 .twod12-light .application.classwin .cw-seg > button.pw-sub[aria-pressed="true"] { color: #2a241d; } .twod12-dark .application.classwin .cw-seg > button.pw-sub[aria-pressed="true"] { color: ${T.ink}; }
 /* ---- v0.0.371 (Lucas: "the rainbow is missing the glow that the diamond has"): Mithril glows like Diamond, in two of its own colors */
-.twod12-type .twod12 .autodia.auto-mithril, .twod12-type .twod12.sheet.pcs .autodia.auto-mithril, .twod12-type .twod12.acard.d2 .autodia.auto-mithril { filter: saturate(1.5) drop-shadow(-1px 0 2px #5ad7ff) drop-shadow(1px 0 2px #ff6fb5); }
+.twod12-type .twod12 .autodia.auto-mithril, .twod12-type .twod12.sheet.pcs .autodia.auto-mithril { filter: saturate(1.5) drop-shadow(-1px 0 2px #5ad7ff) drop-shadow(1px 0 2px #ff6fb5); }
 /* ---- the pick window's text goes through the highlighter now: its colors on the dark window */
 .twod12-dark .application.classwin .kw-ap { color: #9aa7ff; } .twod12-dark .application.classwin .kw-bane, .twod12-dark .application.classwin .kw-neg { color: ${T.bane}; } .twod12-dark .application.classwin .kw-boon, .twod12-dark .application.classwin .kw-pos { color: ${T.boon}; }
 `;
@@ -622,9 +594,9 @@ export function foundryThemes(css) {
 const STYLE3 = `
 /* ==== STYLE-3: game words in text take the ink (AP, Guard, Boon, Bane, the Attributes, the Modifiers); the frequency a small mark beside its word ==== */
 .twod12-type :is(.twod12, .classwin, .application, .twod12-hud) :is(.kw-ap, .kw-guard, .kw-bane, .kw-boon, .kw-pos, .kw-neg, .kw-rally, .kw-mv, .at-body, .at-mind, .at-instinct, .at-appeal, .mod-weapon, .mod-power, .mod-signature) { color: inherit !important; }
-.twod12-type .twod12.sheet.pcs .ps-pill:not(.line), .twod12-type .twod12.acard.d2 .ap-freq { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-hair) !important; }
-.twod12-type .twod12.sheet.pcs .ps-pill:not(.line)::before, .twod12-type .twod12.acard.d2 .ap-freq::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; vertical-align: .05em; background: var(--fqm, #888); }
-.twod12-type .twod12.sheet.pcs .ps-pill { --fqm: var(--fc); } .twod12-type .twod12.acard.d2 .ap-freq { --fqm: var(--fq); }
+.twod12-type .twod12.sheet.pcs .ps-pill:not(.line) { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-hair) !important; }
+.twod12-type .twod12.sheet.pcs .ps-pill:not(.line)::before::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; vertical-align: .05em; background: var(--fqm, #888); }
+.twod12-type .twod12.sheet.pcs .ps-pill { --fqm: var(--fc); }
 /* the trait chips lose their fills (their group names go with the Action card's Structure pass) */
 .twod12-type .twod12 .ap-chip { background: transparent !important; border-color: transparent !important; color: var(--s-ink) !important; padding-left: 0 !important; padding-right: 0 !important; }
 /* ==== STYLE-3: the Basic Actions' and the Reactions' strips, muted (the frequency's color and Strike's mixed toward the surface) ==== */
@@ -640,11 +612,6 @@ const STYLE3 = `
 .twod12-type .twod12.sheet.pcs .ps-use, .twod12-type .twod12.sheet.pcs .ps-use.rx { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-gold) !important; box-shadow: none !important; font-weight: 600 !important; min-width: 46px; height: 26px; }
 .twod12-type .twod12.sheet.pcs .ps-use:hover, .twod12-type .twod12.sheet.pcs .ps-use:focus-visible { background: var(--s-gold) !important; color: var(--s-pg) !important; }
 /* Legacy STYLE-3 .twod12.chat.cc Tier/Crit !important rules retired — now owned cleanly by styles/cards-chat.css */
-.twod12-type .twod12.acard.d2 table.ap-tt tr.t1 { --c: var(--s-ta-1t) !important; --n: var(--s-ta-1) !important; --bg: var(--s-ta-1p) !important; }
-.twod12-type .twod12.acard.d2 table.ap-tt tr.t2 { --c: var(--s-ta-2t) !important; --n: var(--s-ta-2) !important; --bg: var(--s-ta-2p) !important; }
-.twod12-type .twod12.acard.d2 table.ap-tt :is(tr.t3, tr.tall) { --c: var(--s-ta-3t) !important; --n: var(--s-ta-3) !important; --bg: var(--s-ta-3p) !important; }
-.twod12-type .twod12.acard.d2 table.ap-tt tr.crit { --c: var(--s-ta-ct) !important; --n: var(--s-ta-c) !important; --bg: var(--s-ta-cp) !important; }
-.twod12-type .twod12.acard.d2 table.ap-tt tr.crit td:not(.tl) { background: var(--s-ta-cp) !important; }
 /* ==== STYLE-3: a light window inside the dark interface keeps the light values of the variables the dark theme changes (system.css :root) ==== */
 .theme-light { --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55; --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; --tw-strike: #c25a28; }
 /* Legacy v0.0.393 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */

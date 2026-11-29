@@ -36,7 +36,7 @@ Authoritative guide to where every UI surface lives, stylesheet load order, requ
 
 ## 3. Legacy CSS Retirement & Locked Direction 3 Formatting Rules
 
-**Hard Rule (enforced by `t337.mjs`):** `styles/system.css` and `styles/theme.css` now contain **ZERO** `.chat.cc` and **ZERO** `.rolldlg` rules (630 rules deleted from `system.css` + 69 lines deleted from `build-theme.mjs` in `v0.0.566`). Before migrating any future surface (e.g. Phase 5 Token HUD / Carousel), **strip its legacy rules from `system.css` & `build-theme.mjs` FIRST** and add it to the `t337.mjs` zero-leak guard!
+**Hard Rule (enforced by `t337.mjs`):** `styles/system.css` and `styles/theme.css` now contain **ZERO** `.chat.cc`, **ZERO** `.rolldlg`, and **ZERO** `.acard.d2` rules (755 rules deleted from `system.css` + 102 lines deleted from `build-theme.mjs`). Before migrating any future surface (e.g. Phase 5 Token HUD / Carousel), **strip its legacy rules from `system.css` & `build-theme.mjs` FIRST** and add it to the `t337.mjs` zero-leak guard!
 
 1. **Chat Cards (`cards-chat.css` — 100% self-contained sole owner):**
    - **Card Title (`.cc-name`):** `Source Serif 4` small-caps in `var(--ui-ink)` (white/parchment, NOT gold!), `14.5px` default, `.long` (`>= 14` chars → `13px`), `.xlong` (`>= 20` chars → `11.5px`, wrap allowed). Rendered as a left-aligned borderless `<button data-twod12="ccCard">` (`display: inline-flex; justify-content: flex-start;`, no underline; subtle gold hover) so clicking the title opens the Action Card — no separate `Card` button.
@@ -49,8 +49,9 @@ Authoritative guide to where every UI surface lives, stylesheet load order, requ
    - **Damage Row & Multi-Target Totals:** Compact `▸ DAMAGE   ♥ 15 Sl  🧠 5 Ho` (no "Vigor"/"Resolve" words, no duplicate totals, no `modBarHtml` strip outside the expanded breakdown). Multi-target shared roll bar shows dice + subtle `+N` (no `2D12` or `Modifier` label).
    - **Prose Labels & Riders:** Leading labels (`Distance:`, `Target:`, `Area:`, `Setup:`, `Special:`, `Effect:`) and rider arrows (`↳` `.cc-rarrow`) use `--ui-gold` (`> b` so mid-sentence bold keywords stay `--ui-ink`).
    - **Multi-Target Attack Cards:** Both pre-damage and post-damage group targets directly by Tier (`3 → 2 → 1`) in `.cc-groups2` / `.cc-tg2` with stem clustering (`2× Name`) and clickable `.cc-cnbtn` rows expanding roll breakdowns (never per-enemy `.cc-ladder.thin`). When a Tier has no damage and no effect, render `No effect.` inline next to the Tier pill in `.cc-tg2h` instead of a separate rider line.
-2. **Roll Dialogs (`items-dialogs.css` — 100% self-contained sole owner):**
-   - Zero `.rolldlg` rules remain in `system.css` or `theme.css`.
+2. **Roll Dialogs & Action Cards (`items-dialogs.css` — 100% self-contained sole owner):**
+   - Zero `.rolldlg` and zero `.acard.d2` rules remain in `system.css` or `theme.css`.
+   - Action Cards (`.twod12.acard.d2.st` — Card popup, Item Sheet, Actions tab) match the Roll Dialog: white `var(--ui-ink)` `15px` `Source Serif 4` title, flat transparent frequency diamond + `var(--ui-mute)` cost (zero box), `11px` `var(--ui-faint)` traits, `var(--ui-gold)` prose labels (`Distance:`, `Target:`, `Attack:`, `Setup:`, `Special:`, `Effect:`), and tight `1.35` line rhythm.
 3. **Actor Sheets (`actor-sheets.css`):**
    - `system.css` still holds legacy `.sheet.pcs` rules; `.ps-body` MUST stay `display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;` so wide tab content never pushes past the window edge when resizing.
 

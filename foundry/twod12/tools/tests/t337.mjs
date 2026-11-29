@@ -61,6 +61,6 @@ const sheetCss = src("styles/actor-sheets.css");
 console.log(
   "actor-sheets.css !important-free:",
   !sheetCss.includes("!important"),
-  "| system.css & theme.css free of retired .chat.cc & .rolldlg rules:",
-  !/\.chat\.cc\b|\.rolldlg\b/.test(sysCss) && !/\.chat\.cc\b|\.rolldlg\b/.test(thmCss)
+  "| system.css & theme.css free of retired .chat.cc, .rolldlg & .acard.d2 rules:",
+  !/\.chat\.cc\b|\.rolldlg\b|\.acard\.d2\b/.test(sysCss) && !/\.chat\.cc\b|\.rolldlg\b|\.acard\.d2\b/.test(thmCss)
 );

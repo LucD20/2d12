@@ -941,38 +941,46 @@
   border-left: 0;
   border-right: 0;
   border-radius: 0;
-  padding: 8px 11px 9px;
+  padding: 7px 10px 8px;
+  font-size: 12.5px;
+  line-height: 1.35;
 }
 .twod12-type .twod12.acard.d2.st.st-short {
   border-top: 1px solid var(--ui-hairline);
   border-bottom: 0;
   background: var(--ui-panel-2);
-  padding: 6px 10px 8px;
+  padding: 6px 10px 7px;
 }
 .twod12-type .twod12.acard.d2.st .ap-title {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 4px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--ui-hairline);
+  margin-bottom: 2px;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 .twod12-type .twod12.acard.d2.st .ap-title > b {
   font-family: var(--ui-font-display);
   font-variant: small-caps;
-  font-size: 16.5px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.025em;
-  color: var(--ui-gold);
+  color: var(--ui-ink);
+  line-height: 1.15;
 }
 .twod12-type .twod12.acard.d2.st .ap-tcost {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--ui-mute);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
   white-space: nowrap;
 }
 .twod12-type .twod12.acard.d2.st .ap-fq {
@@ -994,55 +1002,60 @@
 .twod12-type .twod12.acard.d2.st .st-flavor {
   font-family: var(--ui-font-display);
   font-style: italic;
-  font-size: 12.5px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.32;
   color: var(--ui-mute);
-  margin: 0 0 4px;
+  margin: 0 0 3px;
 }
 .twod12-type .twod12.acard.d2.st .st-traits {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--ui-ink);
+  letter-spacing: 0.02em;
+  color: var(--ui-faint);
   padding-bottom: 4px;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   border-bottom: 1px solid var(--ui-rule-gold);
 }
 .twod12-type .twod12.acard.d2.st .st-dot {
   font-style: normal;
-  margin: 0 0.4em;
+  margin: 0 0.35em;
   color: var(--ui-faint);
+  font-weight: 400;
 }
 .twod12-type .twod12.acard.d2.st .st-auto {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
-  color: var(--ui-mute);
+  color: var(--ui-faint);
 }
 .twod12-type .twod12.acard.d2.st .st-grid {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 2px 12px;
-  font-size: 12.5px;
-  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 1.32;
+  margin-bottom: 3px;
 }
 .twod12-type .twod12.acard.d2.st .st-grid b {
-  color: var(--ui-ink);
+  color: var(--ui-gold);
   font-weight: 700;
 }
 
 /* Option A Run-in Bold Prose (Setup:, Attack:, Save:, Effect:, Special:, Trigger:) */
 .twod12-type .twod12.acard.d2.st .st-l {
   display: block;
-  margin: 3px 0;
+  margin: 2px 0;
+  font-size: 12px;
+  line-height: 1.35;
 }
 .twod12-type .twod12.acard.d2.st .st-l > b {
   display: inline;
   font-weight: 700;
-  color: var(--ui-ink);
+  color: var(--ui-gold);
 }
 .twod12-type .twod12.acard.d2.st .st-l > b::after {
   content: ": ";
@@ -1053,7 +1066,7 @@
 
 /* Option A Aligned Tier Block (5.1rem vertically centered labels + quiet 3px semantic left ticks) */
 .twod12-type .twod12.acard.d2.st .st-tiers {
-  margin: 5px 0;
+  margin: 4px 0;
   border-top: 1px solid var(--ui-hairline);
   border-bottom: 1px solid var(--ui-hairline);
 }
@@ -1061,9 +1074,9 @@
   display: grid;
   grid-template-columns: 5.1rem minmax(0, 1fr);
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   margin: 0;
-  padding: 4px 6px 4px 8px;
+  padding: 3px 6px 3px 8px;
   border-left: 3px solid transparent;
 }
 .twod12-type .twod12.acard.d2.st .st-l.st-tier + .st-l.st-tier {
