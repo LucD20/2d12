@@ -274,7 +274,7 @@ const FREQ = { round: "Round", encounter: "Encounter", turn: "Turn", atwill: "At
 const chevSvg = '<svg class="cc-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';
 const marginClsOf = (tier, crit) => (crit ? "cc-m-crit" : tier === 3 ? "cc-m-t3" : tier === 2 ? "cc-m-t2" : "cc-m-t1");
 const isRxCost = m => m?.freq === "reaction" || /\b\d+R\b/.test(String(m?.cost ?? ""));
-const cardBtnHtml = '<button type="button" class="cc-cardbtn" data-twod12="ccCard"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Card</button>';
+const cardBtnHtml = '<button type="button" class="cc-cardbtn" data-twod12="ccCard"><i class="fa-solid fa-book" aria-hidden="true"></i> Card</button>';
 
 /** v0.0.556 (Direction 3 Option B): full-width editorial result strip (Tier pill + Total vs AD/DC + chevron + full-width ladder). */
 export function resultStripHtml(r, { hide = false, id = "r0", save = false } = {}) {
@@ -300,8 +300,9 @@ export function headHtml(m, { cardBtn = true } = {}) {
  * v0.0.285 (Lucas, after v0.0.284): the attack card's target goes to the bottom, beside its buttons, as on the damage message: the top keeps
  * "Targets ✦ Distance" (the area button for an Area Action); the bottom row has the retarget button, "→ the target" and Damage / Card.
  */
-export function metaLineHtml(m) {
+export function metaLineHtml(m, { areaOnly = false } = {}) {
   const t = m.tline ?? {};
+  if (areaOnly) return t.area ? `<div class="cc-tline meta"><span class="cc-mll"><span><b class="cc-ml">Area:</b> ${t.area}</span></span></div>` : "";
   const left = [
     t.dist ? `<span><b class="cc-ml">Distance:</b> ${esc(t.dist)}</span>` : "",
     t.area ? `<span><b class="cc-ml">Area:</b> ${t.area}</span>` : ""
@@ -355,17 +356,16 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   const settled = (m.dmg?.rows ?? []).length > 0 && m.dmg.rows.every(x => x.applied);
   const btns = inMain ? dmgFootHtml(din, view) : footHtml(m, view, din ? { hasDamage: false, locked: true } : {});
   const dpart = din && !inMain ? din.part : "";
-  // v0.0.429: an Effect the card writes above the roll is among its top lines (drawn once, there)
-  const effects = m.effectsHtml && rows.some(r => r.tier >= (m.effectsFrom ?? 1)) && !(m.card?.top ?? []).some(l => l.label === "Effect") ? `<div class="cc-effect">${m.effectsHtml}</div>` : "";
-  // v0.0.481 & v0.0.489 (Lucas): Bloodied / Strained lines only appear when a target actually is Bloodied / Strained
-  const beforeLines = m.card ? (m.card.before ?? []).filter(l => showStateLine(m, l.label)) : [];
+  // v0.0.561: Attack chat cards keep ONLY Effect, Setup (before applying), triggered Bloodied/Strained, and interactive Area button
+  const topLines = m.card ? (m.card.top ?? []).filter(l => l.label === "Effect" || (!settled && l.label === "Setup")) : [];
+  const beforeLines = m.card ? (m.card.before ?? []).filter(l => (l.label === "Bloodied" || l.label === "Strained") && showStateLine(m, l.label)) : [];
   const stateAfter = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => (l.label === "Bloodied" || l.label === "Strained") && showStateLine(m, l.label))) : "";
-  // v0.0.556: omit Flavor on chat cards; Setup / Special stay visible on Damage and auto-hide ONLY once applied (0px shift on Damage -> Apply)
-  const special = settled ? "" : cardSpecial(m);
+  const effects = m.effectsHtml && rows.some(r => r.tier >= (m.effectsFrom ?? 1)) && !topLines.some(l => l.label === "Effect") ? `<div class="cc-effect">${m.effectsHtml}</div>` : "";
+  const special = "";
   const des = designerFoot([...(m.designer?.odds ?? []).map(o => `Odds${o.name ? ` (${esc(o.name)})` : ""}: ${esc(o.text)}`), m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
   const pf = hide ? playerFoot("Player view · enemy Defenses hidden by the GM") : "";
-  const topBlock = settled ? "" : (m.card ? cardLinesHtml(m.card.top) + cardLinesHtml(beforeLines) : m.setupHtml ?? "");
-  const head = `${headHtml(m)}${settled ? "" : metaLineHtml(m)}${topBlock}`;
+  const topBlock = m.card ? cardLinesHtml(topLines) + cardLinesHtml(beforeLines) : (settled ? "" : m.setupHtml ?? "");
+  const head = `${headHtml(m)}${settled ? "" : metaLineHtml(m, { areaOnly: true })}${topBlock}`;
   const bestRow = rows.reduce((b, x) => (!b || (x.crit && !b.crit) || (!b.crit && (x.tier ?? 0) > (b.tier ?? 0)) ? x : b), null);
   const mCls = bestRow ? marginClsOf(bestRow.tier ?? 1, !!bestRow.crit) : "cc-m-t1";
   if (one) {
@@ -376,7 +376,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   // several targets: zero-footer layout (⊕ Retarget + Damage / Apply all on the Shared Roll bar)
   const sh = m.shared ?? {};
   const reBtn = view.author && !m.locked && !m.dmg && m.tline?.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="${esc(m.tline?.retargetKind ?? "retargetAction")}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
-  const sharedBar = actHtml => `<div class="cc-shared"><span class="cc-shl"><span class="cc-bl">${(sh.d ?? []).length}d12</span>${(sh.d ?? []).map(dieGroup).join("")}${sh.mod ? ` ${modTxt(sh.mod, "Modifier")}` : ""}</span><span class="cc-shr">${reBtn}${actHtml}</span></div>${(m.applied ?? []).length ? `<div class="cc-applied-row"><span class="cc-bl">Applied</span> ${m.applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}"><i class="fa-solid fa-sparkles"></i>${esc(a.name)}</a>` : esc(a.name))).join(" ")}</div>` : ""}`;
+  const sharedBar = actHtml => `<div class="cc-shared"><span class="cc-shl">${(sh.d ?? []).map(dieGroup).join("")}${sh.mod ? `<span class="cc-shmod">${sg(sh.mod)}</span>` : ""}</span><span class="cc-shr">${reBtn}${actHtml}</span></div>${(m.applied ?? []).length ? `<div class="cc-applied-row"><span class="cc-bl">Applied</span> ${m.applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}"><i class="fa-solid fa-sparkles"></i>${esc(a.name)}</a>` : esc(a.name))).join(" ")}</div>` : ""}`;
   if (m.dmg) {
     const d = dmgParts(m.dmg, view, { riders: false, idp: "d" });
     const tiers = [...new Set([...rows.map(r => r.tier), ...d.groups.map(g => g.tier)])].filter(t => t > 0).sort((a, b) => b - a);
@@ -741,14 +741,11 @@ export function ledgerModel(comps, mods = [], { factor = 1, took = null } = {}) 
 export const ledgerHtml = (blocks, foot = "") => `<div class="cc-ledger">${blocks.map(b => `<div class="cc-lg"><div class="cc-lgh">${poolIc(b.pool)} ${esc(b.name)}</div>${b.lines.map(l => `<div class="cc-lgl"><span>${esc(l.label)}</span><b>${esc(l.v)}</b></div>`).join("")}<div class="cc-lgl cc-lgt"><span>Takes</span><b>${b.takes}</b></div></div>`).join("") || '<div class="cc-lgl"><span>No damage.</span></div>'}${foot ? `<div class="cc-lgf">${foot}</div>` : ""}</div>`;
 /** The pool lines: "♥ Vigor · 6 Sl + 4 Fi" → 10 (the same subtype from several sources is one number). */
 export function poolBlock(comps) {
-  // v0.0.345 (Lucas, playtest 4: "the +[Mod] before Pi, both are the same subtype"): each subtype lists its parts, then its code once ("7 + 2 Pi")
   const by = { B: {}, M: {}, C: {} };
   for (const c of comps ?? []) { const p = by[c.pool] ? c.pool : "B", k = c.sub || ""; (by[p][k] ??= []).push(Number(c.total) || 0); }
   return ["B", "M", "C"].filter(p => Object.keys(by[p]).length).map(p => {
-    const subs = Object.entries(by[p]), tot = subs.reduce((a, [, ns]) => a + ns.reduce((x, y) => x + y, 0), 0);
-    // v0.0.346 (Lucas: "0 + 7 Pi + 2"): a part that is 0 (a Tier 1's weapon dice) is left out when the subtype has another
-    // v0.0.373 (STYLE-2, Lucas): one number per damage type ("Resolve · 16 Ho", not "7 + 3 + 6 Ho"); the breakdown shows the parts
-    return `<span class="cc-poolrow">${poolIc(p)}<span>${POOL[p]} · ${subs.map(([s, ns]) => `${ns.reduce((x, y) => x + y, 0)}${s ? ` ${subCode(s)}` : ""}`).join(" + ")}</span><b class="cc-ptot">${tot}</b></span>`;
+    const subs = Object.entries(by[p]);
+    return `<span class="cc-poolrow">${poolIc(p)} ${subs.map(([s, ns]) => `<b class="cc-ptot">${ns.reduce((x, y) => x + y, 0)}</b>${s ? ` ${subCode(s)}` : ""}`).join(" + ")}</span>`;
   }).join("");
 }
 const instBlock = x => {
@@ -821,7 +818,9 @@ function dmgParts(m, view = FULL_VIEW, { riders = true, idp = "g", retarget = ""
   const many = groups.length > 1 || rows.length > 1;
   const poolsOf = gi => {
     const g = groups[gi] ?? { comps: [] }, id = `${idp}${gi}`, insts = mergeInstances(instancesOf(g.comps));
-    return `<button type="button" class="cc-pools" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${poolBlock(g.comps) || '<span class="cc-muted">No damage.</span>'}${chevSvg}</button>${modBarHtml(insts)}<div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
+    const vals = `<span class="cc-dmgvals">${poolBlock(g.comps) || '<span class="cc-muted">No damage.</span>'}</span>`;
+    const inner = many ? `${vals}${chevSvg}` : `<span class="cc-dmglbl">${chevSvg} Damage</span>${vals}`;
+    return `<button type="button" class="cc-pools${many ? " cc-mtpools" : ""}" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${inner}</button><div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
   };
   const body = groups.map((g, gi) => {
     const head = many ? `<div class="cc-ghead">${tierPill(g.tier, g.crit, true)}<span>${poolLinesSummary(g.comps)}</span><b>${sum(g.comps)}</b></div>` : "";
