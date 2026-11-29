@@ -64,7 +64,21 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  height: auto;
+  min-height: 0;
+  text-align: left;
+  text-decoration: none;
+  outline: none;
+  box-shadow: none;
 }
+.twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name { cursor: pointer; }
+.twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:hover { color: var(--ui-gold); text-decoration: none; }
+.twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:focus,
+.twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:focus-visible { outline: none; box-shadow: none; }
 .twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-name.long {
   font-size: 13px;
   letter-spacing: 0.015em;
@@ -781,7 +795,7 @@
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgl {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   font-size: 11.5px;
@@ -791,6 +805,15 @@
   padding-left: 0;
   color: inherit;
   min-width: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgdice {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgl > b {
   color: var(--ui-ink);

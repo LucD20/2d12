@@ -289,13 +289,14 @@ export function headHtml(m, { cardBtn = true } = {}) {
   const fqKey = isRxCost(m) ? "reaction" : (m.freq || "");
   const chip = [FREQ[m.freq] ?? "", m.cost].filter(Boolean).join(" · ");
   const fqDot = fqKey && fqKey !== "none" ? `<i class="cc-fq fq-${esc(fqKey)}" aria-hidden="true"></i>` : "";
-  const cbtn = cardBtn ? cardBtnHtml : "";
   const nlen = String(m.name ?? "").length, ncls = nlen >= 20 ? " xlong" : nlen >= 14 ? " long" : "";
-  // v0.0.556: flat editorial header with frequency diamond; quiet Card button sits on the traits row (or header when no traits)
+  const title = cardBtn
+    ? `<button type="button" class="cc-name${ncls}" data-twod12="ccCard">${esc(m.name)}${m.auto ?? ""}</button>`
+    : `<b class="cc-name${ncls}">${esc(m.name)}${m.auto ?? ""}</b>`;
   if (m.traitsHtml) {
-    return `<div class="cc-head"><b class="cc-name${ncls}">${esc(m.name)}${m.auto ?? ""}</b>${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div><div class="cc-traits"><span class="cc-trlist">${m.traitsHtml}</span>${cbtn}</div>`;
+    return `<div class="cc-head">${title}${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div><div class="cc-traits"><span class="cc-trlist">${m.traitsHtml}</span></div>`;
   }
-  return `<div class="cc-head"><b class="cc-name${ncls}">${esc(m.name)}${m.auto ?? ""}</b>${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}${cbtn}</div>`;
+  return `<div class="cc-head">${title}${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div>`;
 }
 /**
  * v0.0.285 (Lucas, after v0.0.284): the attack card's target goes to the bottom, beside its buttons, as on the damage message: the top keeps
@@ -737,9 +738,13 @@ export function ledgerModel(comps, mods = [], { factor = 1, took = null } = {}) 
   const sg = n => (n < 0 ? `\u2212${Math.abs(n)}` : `${n}`);
   for (const x of insts) {
     const p = x.pool === "M" ? "M" : "B", dice = x.dice.flatMap(d => d.results ?? []);
-    const bits = [dice.length ? `${String(x.formula ?? "").replace(/\s.*$/, "")}${x.formula ? ": " : ""}${dice.join(", ")}` : "", ...x.mods.filter(m => m.label).map(m => `${m.label} ${m.v < 0 ? "\u2212" : "+"}${Math.abs(m.v)}`)].filter(Boolean);
+    const f = String(x.formula ?? "").replace(/\s.*$/, "");
+    const bits = [dice.length ? `${f}${x.formula ? ": " : ""}${dice.join(", ")}` : "", ...x.mods.filter(m => m.label).map(m => `${m.label} ${m.v < 0 ? "\u2212" : "+"}${Math.abs(m.v)}`)].filter(Boolean);
     const head = `${x.sub ? subName(x.sub) : "Damage"}${x.src ? ` \u00b7 ${x.src}` : ""}`;
-    pools[p].lines.push({ label: `${head}${bits.length ? ` (${bits.join(", ")})` : ""}`, v: `${x.total}` });
+    const diceSvg = (x.dice ?? []).flatMap(d => (d.results ?? []).map((v, k) => polyDieHtml(d.faces, v, { cls: "cc-ddie", ex: !!d.ex?.[k] }))).join("");
+    const modHtml = x.mods.filter(m => m.label).map(m => `<span class="${modCls(m.v)}">${m.v < 0 ? "\u2212" : "+"}${Math.abs(m.v)} ${esc(m.label)}</span>`).join(" ");
+    const html = `${esc(head)}${f ? ` <span class="cc-iform">${esc(f)}</span>` : ""}${diceSvg ? ` <span class="cc-lgdice">${diceSvg}</span>` : ""}${modHtml ? ` ${modHtml}` : ""}`;
+    pools[p].lines.push({ label: `${head}${bits.length ? ` (${bits.join(", ")})` : ""}`, html, v: `${x.total}` });
     pools[p].v += x.total; (bySub[x.sub] ??= { B: 0, M: 0 })[p] += x.total;
   }
   for (const m of mods ?? []) {
@@ -758,7 +763,7 @@ export function ledgerModel(comps, mods = [], { factor = 1, took = null } = {}) 
   return ["B", "M"].filter(p => pools[p].lines.length).map(p => ({ pool: p, name: POOL[p], lines: pools[p].lines, takes: took ? (Number(took[p]) || 0) : Math.max(0, pools[p].v) }));
 }
 /** The ledger's HTML (pure): a block a pool, its steps, "Takes N" under a rule; foot: "Lethal · Full" or what was applied. */
-export const ledgerHtml = (blocks, foot = "") => `<div class="cc-ledger">${blocks.map(b => `<div class="cc-lg"><div class="cc-lgh">${poolIc(b.pool)} ${esc(b.name)}</div>${b.lines.map(l => `<div class="cc-lgl"><span>${esc(l.label)}</span><b>${esc(l.v)}</b></div>`).join("")}<div class="cc-lgl cc-lgt"><span>Takes</span><b>${b.takes}</b></div></div>`).join("") || '<div class="cc-lgl"><span>No damage.</span></div>'}${foot ? `<div class="cc-lgf">${foot}</div>` : ""}</div>`;
+export const ledgerHtml = (blocks, foot = "") => `<div class="cc-ledger">${blocks.map(b => `<div class="cc-lg"><div class="cc-lgh">${poolIc(b.pool)} ${esc(b.name)}</div>${b.lines.map(l => `<div class="cc-lgl"><span>${l.html ?? esc(l.label)}</span><b>${esc(l.v)}</b></div>`).join("")}<div class="cc-lgl cc-lgt"><span>Takes</span><b>${b.takes}</b></div></div>`).join("") || '<div class="cc-lgl"><span>No damage.</span></div>'}${foot ? `<div class="cc-lgf">${foot}</div>` : ""}</div>`;
 /** The pool lines: "♥ Vigor · 6 Sl + 4 Fi" → 10 (the same subtype from several sources is one number). */
 export function poolBlock(comps) {
   const by = { B: {}, M: {}, C: {} };
@@ -826,13 +831,13 @@ function dmgParts(m, view = FULL_VIEW, { riders = true, idp = "g", retarget = ""
     if (ht) return `<div class="cc-trow"><span class="cc-cname">${esc(r.name)}</span><span class="cc-rmods">${r.applied ? stateChip(r.applied.state) : ""}</span><span class="cc-muted">${r.applied ? "✓ Applied" : "Waiting for the GM"}</span>${afterBtn}</div>`;
     if (r.applied) {
       // v0.0.556: State Tag Only 1-line post-apply (✓ Name [State]  [=] [Undo]); exact numbers live in the [=] ledger
-      const f = r.applied.factor ?? 1, fw = { 1: "in full", 0.5: "halved", 2: "doubled" }[f] ?? "in full";
-      const led = ledgerHtml(ledgerModel((groups.find(g => (g.rows ?? []).includes(i)) ?? top).comps, r.applied.mods ?? [], { factor: f, took: r.applied.took ?? {} }), `Applied ${fw} \u00b7 ${m.nl ? "Nonlethal" : "Lethal"}`);
+      const f = r.applied.factor ?? 1;
+      const led = ledgerHtml(ledgerModel((groups.find(g => (g.rows ?? []).includes(i)) ?? top).comps, r.applied.mods ?? [], { factor: f, took: r.applied.took ?? {} }));
       const stTag = stateChip(r.applied.state);
       return `<div class="cc-trow done"><span class="cc-nblk"><span class="cc-chk" aria-hidden="true">✓</span>${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}${stTag}</span>${view.author ? `<button type="button" class="cc-icon small cc-eq" data-cc-more="${i}" aria-expanded="false" aria-label="Damage breakdown"><i class="fa-solid fa-equals" aria-hidden="true"></i></button><button type="button" class="cc-btn small cc-rbtn" data-twod12="ccUndo" data-row="${i}" data-ctx="adjust">Undo</button>${afterBtn}<div class="cc-adjrow ondemand">${led}</div>` : afterBtn}</div>`;
     }
     const reBtn = retarget && view.author ? `<button type="button" class="cc-icon small" data-twod12="${esc(retarget)}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
-    const led = view.author ? ledgerHtml(ledgerModel((groups.find(g => (g.rows ?? []).includes(i)) ?? top).comps, r.mods ?? []), `${m.nl ? "Nonlethal" : "Lethal"} \u00b7 Full`) : "";
+    const led = view.author ? ledgerHtml(ledgerModel((groups.find(g => (g.rows ?? []).includes(i)) ?? top).comps, r.mods ?? [])) : "";
     return `<div class="cc-trow">${reBtn}${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}${view.author ? `<button type="button" class="cc-icon small cc-eq" data-cc-more="${i}" aria-expanded="false" aria-label="Damage breakdown"><i class="fa-solid fa-equals" aria-hidden="true"></i></button><button type="button" class="cc-btn small primary cc-rbtn" data-twod12="ccApply" data-row="${i}" data-factor="1" data-ctx="apply">Apply</button>${afterBtn}<div class="cc-adjrow ondemand">${led}</div>` : afterBtn}</div>`;
   };
   const many = groups.length > 1 || rows.length > 1;
