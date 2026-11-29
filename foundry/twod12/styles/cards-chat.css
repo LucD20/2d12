@@ -51,14 +51,14 @@
   background: transparent;
   border: 0;
 }
-.twod12-type .twod12.chat.cc .cc-card .cc-name {
+.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-name {
   font-family: var(--ui-font-display);
   font-variant: small-caps;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.03em;
   color: var(--ui-gold);
-  line-height: 1.15;
+  line-height: 1.1;
   flex: 1;
   min-width: 0;
 }
@@ -587,7 +587,7 @@
   border-left: 3px solid var(--ui-crit-border);
   font-size: 12px;
 }
-.twod12-type .twod12.chat.cc .cc-card .cc-critlbl {
+.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-critlbl {
   font-family: var(--ui-font-display);
   font-variant: small-caps;
   font-weight: 700;
@@ -711,11 +711,15 @@
   flex: none;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-icon:hover { color: var(--ui-gold); background: var(--ui-hover); }
+.twod12-type .twod12.chat.cc .cc-card .cc-icon:focus,
+.twod12-type .twod12.chat.cc .cc-card .cc-icon:focus-visible { outline: none; box-shadow: none; }
 .twod12-type .twod12.chat.cc .cc-card .cc-icon.cc-eq { border: 1px solid var(--ui-border); }
-.twod12-type .twod12.chat.cc .cc-card .cc-icon.cc-eq:hover { border-color: var(--ui-rule-gold); }
+.twod12-type .twod12.chat.cc .cc-card .cc-icon.cc-eq:hover,
+.twod12-type .twod12.chat.cc .cc-card .cc-icon.cc-eq[aria-expanded="true"] { border-color: var(--ui-rule-gold); color: var(--ui-gold); }
 
-/* Damage Ledger (.cc-adjrow) — smooth slide-open, transparent + left border */
-.twod12-type .twod12.chat.cc .cc-card .cc-adjrow {
+/* Damage Ledger (.cc-adjrow + .cc-ledger) — overrides system.css:5383-5392 grid & nested box */
+.twod12-type .twod12.chat.cc .cc-card .cc-adjrow,
+.twod12-type .twod12.chat.cc .cc-card .cc-adjrow.ondemand {
   display: block;
   flex: 1 0 100%;
   max-height: 0;
@@ -728,18 +732,76 @@
   margin: 0 0 0 4px;
   transition: max-height 0.22s ease, opacity 0.16s ease, padding 0.22s ease, margin 0.22s ease;
 }
-.twod12-type .twod12.chat.cc .cc-card .cc-adjrow.open {
+.twod12-type .twod12.chat.cc .cc-card .cc-adjrow.open,
+.twod12-type .twod12.chat.cc .cc-card .cc-adjrow.ondemand.open {
+  display: block;
   max-height: 360px;
   opacity: 1;
   border-top: 0;
   padding: 3px 4px 3px 9px;
   margin: 2px 0 2px 4px;
 }
-.twod12-type .twod12.chat.cc .cc-card .cc-lgh { font-size: 11.5px; font-weight: 700; color: var(--ui-ink); margin-bottom: 2px; }
-.twod12-type .twod12.chat.cc .cc-card .cc-lgl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ui-mute); }
-.twod12-type .twod12.chat.cc .cc-card .cc-lgl b { color: var(--ui-ink); }
-.twod12-type .twod12.chat.cc .cc-card .cc-lgl.cc-lgt { border-top: 1px solid var(--ui-border); margin-top: 2px; padding-top: 2px; font-weight: 700; color: var(--ui-ink); }
-.twod12-type .twod12.chat.cc .cc-card .cc-lgf { font-size: 10.5px; color: var(--ui-faint); margin-top: 3px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-adjrow.ondemand .cc-ledger {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ui-mute);
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lg {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0;
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lg + .cc-lg {
+  border-top: 1px solid var(--ui-hairline);
+  margin-top: 3px;
+  padding-top: 4px;
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgh {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ui-ink);
+  margin-bottom: 1px;
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgl {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ui-mute);
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgl > span {
+  padding-left: 0;
+  color: inherit;
+  min-width: 0;
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgl > b {
+  color: var(--ui-ink);
+  font-weight: 700;
+  white-space: nowrap;
+  flex: none;
+  border-top: 0;
+  font-size: 11.5px;
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgl.cc-lgt {
+  border-top: 1px solid var(--ui-hairline);
+  margin-top: 2px;
+  padding-top: 3px;
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.twod12-type .twod12.chat.cc .cc-card .cc-ledger .cc-lgf {
+  font-size: 10.5px;
+  color: var(--ui-faint);
+  border-top: 0;
+  margin-top: 2px;
+  padding-top: 0;
+}
 
 /* 10. Multi-Target Attack & Shared Roll Bar */
 .twod12-type .twod12.chat.cc .cc-card .cc-shared {
