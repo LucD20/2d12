@@ -16,7 +16,8 @@ A homebrew tabletop RPG (the "2d12 system") and its Foundry VTT V14 system. **Re
 ## What is happening now
 
 1. **Playtest 12 is played** (`book/playtest-12.md`: "Much much more interesting"; 2.5 rounds, 1.8 Rally Points a PC). Its notes are built (v0.0.541: the Foundry bugs, the Charge, Snap Shot, Hurled Goblin, the Arms Modifier); the path search and Push's Tab wait for Foundry's redesign after Stage 0. **The fight's length is decided and built** (v0.0.542; `book/bestiary-design.md`, the last section: Health ×1.1, damage ×0.9, expected about 2.75 rounds at about 1.8 Rally Points a PC). **Playtest 13 is played** (`book/playtest-13.md`; Lucas: "I think we nailed it"): 3.0 rounds, 1.7 Rally Points a PC, 0 Downs; its two Reaction bugs fixed in v0.0.543 (Backhand's damage on the selected ogre, Dying Flare aimed at the wisp).
-2. **The cleanup audit** (`book/audit-2026-11-25/`): answered and applied (the book; Foundry v0.0.520, v0.0.521, v0.0.525); 5 questions still held (`work-order.json`, `do: "hold"`). The approved removals and moves are done.
+2. **Playtest 14 is set up, not played** (`book/playtest-14.md`, 2026-11-30): a different encounter at the same CV 400: three Orc Warriors and two Grave Wisps at a ford (the map: `book/playtest-14/map.png`); Claude's estimate about 3.5 rounds and 2 to 2.3 Rally Points a PC. It asks whether a fight without the Elite costs the same.
+3. **The cleanup audit** (`book/audit-2026-11-25/`): answered and applied (the book; Foundry v0.0.520 to v0.0.527); its held questions are answered but B3-033 / B3-065 (much later) and the reminders B2-008, B2-080.
 
 ## Waiting on Lucas
 
@@ -51,7 +52,7 @@ A homebrew tabletop RPG (the "2d12 system") and its Foundry VTT V14 system. **Re
 | Magic, play outside a fight | `book/decided.md` (the map), `book/magic-design.md`, `book/magic-out-of-combat.md` | guarded: `bash book/tools/guard.sh check` |
 | Talents | `book/talents-design.md` | the current cards: `book/cards/talents-playtest.md` |
 | The look | `foundry/mockups/style-book.md`, `foundry/mockups/style-audit.md` | the Situational tab's fixed buttons: `foundry/mockups/sit-fixed/` |
-| Playtests | `book/playtest-2.md` to `playtest-6.md`, `playtest-8.md` to `playtest-12.md` | playtest 7 has no file of its own: its notes are `foundry/foundry-backlog.md`, "PLAYTEST 7" |
+| Playtests | `book/playtest-2.md` to `playtest-6.md`, `playtest-8.md` to `playtest-13.md`; playtest 14's setup: `playtest-14.md` (a different encounter, not played yet) | playtest 7 has no file of its own: its notes are `foundry/foundry-backlog.md`, "PLAYTEST 7" |
 | Research outside the project | `book/research/README.md` (the index) | |
 | The numbers | `book/ruler/README.md` | `book/ruler/benchmark.mjs`, `fight-identity.mjs` (the Bestiary's counts) |
 
