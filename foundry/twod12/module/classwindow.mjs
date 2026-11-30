@@ -73,7 +73,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
   /** v0.0.195: a Talent's filter data: { q (name, Category, Theme), cat, ok, reasons } (canTake against the level being taken). */
   _talentData(u) {
     const d = this.o.data.docs.get(u), s = d?.system ?? {};
-    const cat = d?.type === "talent" ? (s.group || "combat") : (/^(combat|mobility|magic|skill)/i.exec(String(s.category ?? ""))?.[1]?.toLowerCase() ?? "combat");
+    const cat = d?.type === "talent" ? (s.group || "") : (/^(skill)/i.exec(String(s.category ?? ""))?.[1]?.toLowerCase() ?? "");   // v0.0.590: Skill is the one group
     const who = { system: { level: this.o.level, attributes: this.o.actor?.system?.attributes ?? {} }, items: this.o.actor?.items ?? [] };
     const r = d?.type === "talent" ? canTake(who, d) : { ok: true, reasons: [] };
     return { q: [d?.name, TWOD12.talentGroups[cat], s.theme].filter(Boolean).join(" ").toLowerCase(), cat, ok: r.ok, reasons: r.reasons };

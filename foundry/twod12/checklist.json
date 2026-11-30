@@ -4,6 +4,14 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "talent-groups",
+     "v": "v0.0.590",
+     "title": "Skill is the one Talent group",
+     "do": "Open Aveline's class window at a level with a Talent slot, and her sheet's Talents.",
+     "expect": "The category filter offers \"All categories\" and \"Skill\" only; her playtest Talent shows under \"Other\".",
+     "rev": 1
+    },
+    {
      "id": "ui-cleanup",
      "v": "v0.0.587",
      "title": "The UI branch's cleanup, merged",

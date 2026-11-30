@@ -1,5 +1,5 @@
 --- the head: Category + Level
-Combat Talent 1 | Mobility Talent 1 | Combat Talent 5 | Paladin Feature 1
+Talent 1 | Level 1 | Talent 5 | Paladin Feature 1
 old 'Magic Talent' in the Category: {"category":"Talent","group":"magic"} | 'Talent' stays: {"category":"Talent"}
 --- the Prerequisites line
 Sacred Weapon: Lesser Blessing or a [Divine] Action

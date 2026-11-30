@@ -218,7 +218,7 @@ export const TWOD12 = {
   automationRanks: { "": "(not set)", none: "Not implemented", bronze: "Bronze", silver: "Silver", gold: "Gold", mithril: "Mithril (retired)", diamond: "Diamond (retired)" },   // v0.0.315 (Lucas): Diamond, a Mithril card changed since (even only its text or buttons): to revise with him   // v0.0.250 (Lucas): Mithril, a card written with him (book/cards/with-lucas.txt)
   automationHints: { diamond: "Diamond: written with Lucas (Mithril), then changed by a later pack; it needs his quick revision (book/cards/with-lucas.txt lists what changed)", none: "Not implemented: read the card and do it by hand", bronze: "Bronze: a main part of the card is by hand", silver: "Silver: it runs; one limit or a minor part is by hand", gold: "Gold: the whole card runs, every limit it states checked", mithril: "Mithril: written with Lucas, card by card; what the rules leave by hand is listed" },
   // v0.0.186 (pack OT in the book, 16-talents.md): a Talent's Category, and the kinds of Prerequisite the Talent picker can check.
-  talentGroups: { combat: "Combat", mobility: "Mobility", magic: "Magic", skill: "Skill" },
+  talentGroups: { skill: "Skill" },   // v0.0.590 (Lucas, 2026-11-30: placeholders until the Talents pass; "the only so far that I am sure will exist is Skill Talents"): Combat, Mobility and Magic removed
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5, Talents): the Talents are set aside: the class window offers none (every Talent slot stays empty;
   // the slots and the compendium's Talent items stay, and a Talent dropped on a sheet still works). book/cards/set-aside.txt lists them.
   talentsSetAside: true,

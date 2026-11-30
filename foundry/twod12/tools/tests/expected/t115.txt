@@ -7,7 +7,7 @@ Class · Paladin | +1 Body, +1 Appeal · Weapon Modifier: Body · Power Modifier
 species: Human [Species | Body +1, Appeal +1 · Speed 5 · Reach 1 · Size 3 (Medium)] text: Human text. (removable) (folded)
 talents: 1 of 1 slot filled | Brawler [Talent | Slot from Field Training] text: Brawler text. (removable) (folded) | extras: Patient Hunter [Talent | Extra] text: Patient Hunter text. (removable) (folded)
 others: Bulwark [Feature] text: Bulwark text. (removable) (folded)
-v0.0.186: Escalation section: Radiant Zeal [Passive | works at Escalation 1+ | passive esc] | Escalation now 0 | Talents by Category: Combat: Brawler ; Other: Patient Hunter | empty slots: 0
+v0.0.186: Escalation section: Radiant Zeal [Passive | works at Escalation 1+ | passive esc] | Escalation now 0 | Talents by Category: Other: Brawler, Patient Hunter | empty slots: 0
 opened Divine Power stays open, the others start folded: Class picks folded, Profane Judgment folded, Divine Power open, Escalation Passive folded, Field Training folded
 --- the sheet: tabs: false false | cards fold: false | slots kept: true | feature order saved: true | non-Action rows open their card: true
 v0.0.133: band and panel always dark blue: true | Foundry's own title bar: true | no padding: true | Species above Class: false | Expand / Collapse all: false | description before Grants: false | rows show only Unloaded: true | Escalation cost as a chip: false
