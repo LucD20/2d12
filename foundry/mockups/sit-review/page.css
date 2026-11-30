@@ -1,0 +1,46 @@
+/* The review page's own look (plain: headings, captions, the columns). The columns themselves are styled by the system's stylesheets. */
+body.pg { margin: 0; padding: 20px 28px 60px; font: 15px/1.45 "Source Sans 3", system-ui, sans-serif; background: #15120f; color: #e6ddcc; overflow: auto; height: auto; min-width: 0; }
+body.pg.theme-light { background: #f6f1e6; color: #24190f; }
+html { overflow: auto; height: auto; }
+.pg h1 { font: 700 26px/1.2 "Source Sans 3", sans-serif; margin: 0 0 10px; color: inherit; border: 0; text-transform: none; letter-spacing: 0; }
+.pg h2 { font: 700 21px/1.25 "Source Sans 3", sans-serif; margin: 0 0 6px; padding: 0; border: 0; color: inherit; text-transform: none; letter-spacing: 0; }
+.pg h3 { font: 700 16px/1.3 "Source Sans 3", sans-serif; margin: 0 0 3px; padding: 0; border: 0; color: inherit; text-transform: none; letter-spacing: 0; }
+.pg h4 { font: 700 14px/1.3 "Source Sans 3", sans-serif; margin: 14px 0 4px; padding: 0; border: 0; color: inherit; text-transform: none; letter-spacing: 0; }
+.pg p { margin: 0 0 8px; max-width: 900px; }
+.pg ul { margin: 0 0 10px; padding-left: 20px; max-width: 900px; }
+.pg li { margin: 0 0 3px; }
+.pg a { color: inherit; }
+.pg code { font: 13px/1.3 ui-monospace, Menlo, Consolas, monospace; background: transparent; color: inherit; padding: 0; border: 0; }
+.pg .lu { border-left: 3px solid currentColor; padding: 2px 0 2px 10px; margin: 6px 0 10px; max-width: 880px; opacity: .92; }
+.pg .dim { opacity: .72; }
+.pgh { border-bottom: 1px solid rgba(128, 110, 80, .5); padding-bottom: 12px; margin-bottom: 8px; }
+.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; position: sticky; top: 0; }
+.ctl span { margin-left: 10px; font-weight: 600; } .ctl span:first-child { margin-left: 0; }
+.ctl button { font: 600 14px/1 "Source Sans 3", sans-serif; height: 28px; padding: 0 10px; border: 1px solid rgba(128, 110, 80, .8); background: transparent; color: inherit; border-radius: 2px; cursor: pointer; width: auto; margin: 0; }
+.ctl button.on { background: #7d5b1f; border-color: #7d5b1f; color: #f5ecd8; }
+.pgn { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; }
+.sec { padding: 26px 0 10px; border-bottom: 1px solid rgba(128, 110, 80, .5); }
+.pb { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid rgba(128, 110, 80, .28); }
+.pb > h3 .cost { font-weight: 400; }
+.row { display: flex; flex-wrap: wrap; gap: 18px 22px; margin: 10px 0 4px; align-items: flex-start; }
+.var { width: 298px; margin: 0; flex: none; }
+.var > .vl { font: 700 14px/1.3 "Source Sans 3", sans-serif; margin: 0 0 5px; }
+.var > .vl small { font-weight: 400; font-size: 13px; }
+.var > figcaption { font-size: 13.5px; line-height: 1.35; margin-top: 2px; }
+.var > figcaption b { font-weight: 700; }
+.var .rec { font-weight: 700; }
+.mkw { margin: 0 0 8px; }
+.mkn { font-size: 12.5px; line-height: 1.3; opacity: .75; margin-top: 3px; }
+/* a column: the HUD's right column alone, cut out of the full bar (the same layout as in the replica) */
+.mk { position: relative; width: 298px; height: 172px; overflow: hidden; outline: 1px solid rgba(128, 110, 80, .55); }
+.mk .hudpos { position: absolute; left: -631px; top: -2px; width: 1000px; }
+.mk .twod12-hud { position: relative !important; left: 0 !important; right: auto !important; bottom: auto !important; top: auto !important; width: 1000px !important; transform: none !important; margin: 0 !important; }
+/* the bar's blur is behind the column's own opaque fill: off here, it changes no pixel and 261 blurred layers break a full-page capture */
+.mk .h3-wrap { backdrop-filter: none !important; box-shadow: none !important; }
+body.z2 .row .var { width: 596px; }
+body.z2 .row .mk { zoom: 2; }
+.today2 { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-start; margin: 8px 0 6px; }
+.today2 .x2 .mk { zoom: 2; }
+.today2 .lab { font: 700 14px/1.3 "Source Sans 3", sans-serif; margin-bottom: 5px; }
+.refs { font-size: 14.5px; }
+.pgf { padding-top: 16px; font-size: 14px; opacity: .8; }

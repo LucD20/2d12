@@ -32,7 +32,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **Lucas's question, for the redesign after Stage 0 (with the path search):** should an Advance's area update when a waypoint is placed during the drag, or is that too finicky? Claude's view: useful (the area would show what is left from the waypoint), but it hooks into Foundry's ruler mid-drag, the code behind several of this list's movement bugs; better done with the path search than alone.
 
 **Mockup passes (Lucas: no changes, even if asked, until the mockups)**
-- [ ] **The Situational tab, one mockup pass for all of it:** Minion selection is too small, its words too small; gather everything else on that tab first, a mockup for each piece, in its own pass.
+- [ ] **The Situational tab, one mockup pass for all of it:** Minion selection is too small, its words too small; gather everything else on that tab first, a mockup for each piece, in its own pass. **(2026-11-30: the mockups are made, NOT built: `foundry/mockups/sit-review/` (index.html, README.md with one question per problem, P1 to P30 and L2, L3; the inventory `inventory.md`); waiting for Lucas's answers.)**
 - [ ] **The end-of-turn text becomes an "X Turn" tracker:** fixed at the bottom, the AP the turn started with, updated after each Action used (it still shows pips as if counting the AP kept, and the AP regained at the turn's start). A mockup run first.
 
 ## PLAYTEST 18 (2026-11-30; open; the review: `book/playtest-18.md`, sections 3 and 4)
