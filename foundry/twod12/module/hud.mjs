@@ -307,11 +307,19 @@ async function barModel(actor, token = null) {
   if (targets.length) {
     const tt = targets[0], ta = tt.actor, ts = ta.system ?? {};
     const th = await healthOf(ta);
-    const pills = [];
-    if (th.tag) pills.push({ text: th.tag.text, cls: th.tag.cls === "down" ? "bane" : "vig" });
+    const pills = [], seenPills = new Set();
+    const pushPill = (text, cls) => {
+      const k = String(text ?? "").trim().toLowerCase();
+      if (!k || seenPills.has(k)) return;
+      seenPills.add(k);
+      pills.push({ text, cls });
+    };
+    if (th.tag) {
+      for (const part of String(th.tag.text ?? "").split(/\s*,\s*/)) pushPill(part, th.tag.cls === "down" ? "bane" : "vig");
+    }
     const hideMap = actor.getFlag?.(F, "hide") ?? {};
-    if (hideMap[tt.id] === "hidden" || hideMap[tt.id] === "unsensed") pills.push({ text: hideMap[tt.id] === "unsensed" ? "Unsensed by Target" : "Hidden from Target", cls: "ok" });
-    for (const c of condsOf(ta, durationText).slice(0, 4)) pills.push({ text: c.name, cls: c.pol === "buff" ? "boon" : c.pol === "debuff" ? "bane" : "" });
+    if (hideMap[tt.id] === "hidden" || hideMap[tt.id] === "unsensed") pushPill(hideMap[tt.id] === "unsensed" ? "Unsensed by Target" : "Hidden from Target", "ok");
+    for (const c of condsOf(ta, durationText).slice(0, 6)) pushPill(c.name, c.pol === "buff" ? "boon" : c.pol === "debuff" ? "bane" : "");
     let dist = "";
     try {
       const selfTok = token ?? actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
@@ -487,6 +495,13 @@ export function renderHud() {
   // after the other; the redraws are gathered (150 ms), one at a time, and a redraw that changes nothing leaves the HUD as it is
   timer = setTimeout(() => { if (drawing) { again = true; return; } drawing = true; drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; if (again) { again = false; renderHud(); } }); }, 150);
 }
+function renderHudNow() {
+  if (typeof document === "undefined") return;
+  clearTimeout(timer);
+  if (drawing) { again = true; return; }
+  drawing = true;
+  drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; if (again) { again = false; renderHud(); } });
+}
 async function drawHud() {
   const show = setting("hudShow", true);
   if (!show) { if (root) root.hidden = true; return; }
@@ -605,7 +620,10 @@ async function showCardNow(actor, item, at) {
  * upward from the tile and kept on the screen (pcsheet.mjs handMenuModel; a row that can't be done now is struck, its reason under it).
  */
 async function handMenu(actor, tile) {
+  const already = tile.classList.contains("on");
   closePop({ keepOpen: true });
+  root?.querySelectorAll(".h3-hbtn.on").forEach(x => x.classList.remove("on"));
+  if (already) return;
   const P = await import("./pcsheet.mjs"), cb = await combatOf(actor);
   const weapons = actor.itemTypes?.weapon ?? [];
   const m = P.handMenuModel(weapons, tile.dataset.hand, { inCombat: !!cb, ap: cb ? cb.ap : 99 });
@@ -621,7 +639,7 @@ async function handMenu(actor, tile) {
   div.style.left = `${Math.round(Math.max(0, Math.min(r.left - h.left, h.width - div.offsetWidth)))}px`;
   div.querySelector("button[data-k]")?.focus({ preventScroll: true });
   const close = () => { div.remove(); tile.classList.remove("on"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!div.isConnected) { tile.classList.remove("on"); document.removeEventListener("pointerdown", away, true); return; } if (!div.contains(e.target) && e.target !== tile) close(); };
+  const away = e => { if (!div.isConnected) { tile.classList.remove("on"); document.removeEventListener("pointerdown", away, true); return; } if (!div.contains(e.target) && !tile.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   div.addEventListener("keydown", e => { if (e.key === "Escape") { close(); tile.focus(); } });
   div.addEventListener("click", async e => {
@@ -651,7 +669,7 @@ async function openCondPop(actor, btn) {
   pop.style.bottom = `${Math.round(h.bottom - r.top + 4)}px`;
   pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
   const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && e.target !== btn) close(); };
+  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
 }
@@ -693,8 +711,8 @@ async function onClick(ev) {
   if (kind === "party") { const c = st.cards?.get(b.dataset.key); if (!c) return; if (ev.detail >= 2) return c.actor.sheet?.render(true); if (c.token) return c.token.control({ releaseOthers: true }); if (!game.user.isGM && c.actor.isOwner) return c.actor.sheet?.render(true); return; }
   if (kind === "fold") { await game.settings.set(F, "hudFolded", !setting("hudFolded", false)); return; }
   if (kind === "rtab") { st.view = b.dataset.rtab === "sit" ? "sit" : "tgt"; st.rview = st.view; return syncSide(); }
-  if (kind === "cleartarget") { try { game.user?.updateTokenTargets?.([]); } catch (e) { /* no targets */ } return renderHud(); }
-  if (kind === "tab") { st.tab = b.dataset.tab; st.tabChosen = true; return renderHud(); }
+  if (kind === "cleartarget") { try { game.user?.updateTokenTargets?.([]); } catch (e) { /* no targets */ } return renderHudNow(); }
+  if (kind === "tab") { st.tab = b.dataset.tab; st.tabChosen = true; return renderHudNow(); }
   if (kind === "rx") {
     const msg = game.messages.get(b.dataset.msg); if (!msg) return;
     const row = Number(b.dataset.row);

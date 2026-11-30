@@ -235,11 +235,9 @@ function idHtml(m) {
   const attrBtn = x => `<button type="button" class="h3-sc at" data-hud="attr" data-key="${esc(x.data?.key ?? "")}" aria-label="${esc(`${x.word}: click a Check, Shift-click a Save`)}"><span class="k">${esc(x.label ?? x.word)}</span><b>${esc(x.value)}</b></button>`;
   const por = `<div class="hb-por" data-hud="sheet" data-tab="actions" aria-label="Open Sheet">${m.img ? `<img src="${esc(m.img)}" alt="">` : `<span>${esc((m.name ?? "?").slice(0, 2).toUpperCase())}</span>`}${n0(m.guard) > 0 ? `<span class="h3-guard" aria-label="Guard ${n0(m.guard)}">${n0(m.guard)}</span>` : ""}<button type="button" class="hb-fold" data-hud="fold" aria-label="Fold the HUD">&#9662;</button></div>`;
   const tiles = m.right?.tiles ?? [];
-  const mainTile = tiles[0] ?? null;
-  const handsLabel = m.handsSummary || (mainTile ? `${mainTile.name}${mainTile.grip ? ` (${mainTile.grip})` : ""}` : "");
-  const handsBtn = mainTile
-    ? `<button type="button" class="h3-hbtn" data-hud="hands" data-hand="${esc(mainTile.hand ?? "main")}" aria-label="Weapon hands menu"><span class="h3-htxt">${esc(handsLabel)}</span><span class="h3-harr" aria-hidden="true">\u25b4</span></button>`
-    : (handsLabel ? `<span class="h3-htxt-static">${esc(handsLabel)}</span>` : `<span class="h3-htxt-static"></span>`);
+  const handsHtml = tiles.length
+    ? `<div class="h3-hands">${tiles.map(t => `<button type="button" class="h3-hbtn${t.free ? " free" : ""}${t.warn ? " warn" : ""}" data-hud="hands" data-hand="${esc(t.hand ?? "main")}" aria-label="${esc(t.tip ?? t.name)}"><span class="h3-htxt">${esc(t.name)}</span>${t.grip ? `<b class="h3-hgrip">${esc(t.grip)}</b>` : ""}</button>`).join("")}</div>`
+    : (m.handsSummary ? `<span class="h3-htxt-static">${esc(m.handsSummary)}</span>` : `<span class="h3-htxt-static"></span>`);
   const conds = sortConds(m.conds ?? []);
   const hasBuff = conds.some(c => c.pol === "buff"), hasDebuff = conds.some(c => c.pol === "debuff");
   const condBtn = conds.length
@@ -249,7 +247,7 @@ function idHtml(m) {
     + `<div class="h3-top">${por}<div class="nm"><b>${esc(m.name)}</b><small>${esc(m.sub ?? "")}</small></div>${m.tag ? tagHtml(m.tag) : ""}</div>`
     + barsHtml(m.bars)
     + `<div class="h3-stats"><div class="h3-sg defs">${defCell("ad")}${defCell("wd")}</div><i class="h3-sgap"></i><div class="h3-sg attrs">${(m.defs ?? []).filter(x => x.hud === "attr").map(attrBtn).join("")}</div></div>`
-    + `<div class="h3-foot">${handsBtn}${condBtn}</div>`
+    + `<div class="h3-foot">${handsHtml}${condBtn}</div>`
     + `</div>`;
 }
 
