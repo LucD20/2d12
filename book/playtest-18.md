@@ -1,6 +1,6 @@
 # Playtest 18 (2026-11-30): the Elite with fodder again, a Rally Point of a third
 
-Lucas ran playtest 15's line-up again (the Ogre Chieftain, two Grave Wisps, three Goblin Sneaks, CV 390; by the screenshot, the goblin camp), on v0.0.583 or v0.0.584 (the report doesn't say): **the first fight with a Rally Point of a third.** His notes: "Should Durgan and Aveline flank here?" (then: "Sorry, I meant Sylwen") (`playtest-18/1-flank.png`) and "Aveline for some reason didn't regain APs on round 2." Strafe at three targets.
+Lucas ran playtest 15's line-up again (the Ogre Chieftain, two Grave Wisps, three Goblin Sneaks, CV 390; by the screenshot, the goblin camp), on v0.0.583 or v0.0.584 (the report doesn't say): **the first fight with a Rally Point of a third.** His notes: "Should Durgan and Aveline flank here?" (then: "Sorry, I meant Sylwen") (`playtest-18/1-flank.png`) and "Aveline for some reason didn't regain APs on round 2." (then: "I mean the round 2 non AP regain": it was Sylwen) Strafe at three targets.
 
 ## 1. The numbers
 
@@ -26,7 +26,7 @@ Lucas ran playtest 15's line-up again (the Ogre Chieftain, two Grave Wisps, thre
 - **The ogre threatens both of them.** "If an ally of that enemy threatens the flanker, it gains no Boon." The Ogre Chieftain is Large with Reach 2, 2 squares from each. So even with Sylwen's Dagger drawn, neither would gain the Boon.
 - The log agrees: Durgan's Basic Attack on the wisp in round 2 had no Boon.
 
-**"Aveline didn't regain AP in round 2."** She was the last creature of round 1, the same round-wrap case as the console lines of the last checklist. The log's round 2 line reads "Aveline [AP 4/4]", so **something gave her the AP back by her own turn**, most likely the older safety net at a turn's start. That net writes the console line "the AP of the end of its last turn were regained late (at its turn's start)". In between, during the ogre's round 2 turn, she had none: her Rebuke was passed. **Claude can't find the cause from the log alone.** Open: `foundry/foundry-backlog.md`, "PLAYTEST 18", with what to paste next time (the version and the console lines).
+**"Aveline didn't regain AP in round 2"**, corrected: **"I mean the round 2 non AP regain" was Sylwen.** Sylwen was 4th in round 1 (after Durgan and the first goblin), **not the last creature of the round**, so it isn't the round-wrap case. The log's round 2 line reads "Sylwen [AP 4/4]", so something gave her the AP back by her own turn, most likely the older safety net at a turn's start (its console line: "the AP of the end of its last turn were regained late (at its turn's start)"). **Claude can't find the cause from the log alone.** Open: `foundry/foundry-backlog.md`, "PLAYTEST 18", with what to paste next time.
 
 ## 4. Foundry: what else the log shows
 
