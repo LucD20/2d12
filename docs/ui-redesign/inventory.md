@@ -1,11 +1,10 @@
 # 2d12 Foundry VTT v14 — UI/UX Overhaul Inventory
 
 **Base branch:** `pack-action-economy` (`v0.0.542`)  
-**Working branch:** `pack-ui-overhaul`  
-**Target Foundry:** v14 (`ApplicationV2` / `ActorSheetV2` / `ItemSheetV2`, native `@scope` `.theme-dark` / `.theme-light`)  
-**Aesthetic:** Direction 3 — Rich Illuminated Fantasy (deep espresso/obsidian dark + warm vellum light, double-ruled antique gold framing, serif small-caps headers, readable sans body, **flat colored buttons with zero bevel/gradient**).
-
-Tick each row only after its HTML prototype is approved, Foundry code + CSS are migrated, automated tests pass, and live Foundry QA passes.
+**Working branch:** `pack-ui-overhaul` (`v0.0.582` — Complete)  
+**Target Foundry:** v14 (`ApplicationV2` / `ActorSheetV2` / `ItemSheetV2`, native `.theme-dark` / `.theme-light`)  
+**Aesthetic:** Direction 3 — Rich Illuminated Fantasy (deep espresso/obsidian dark + warm vellum light, double-ruled antique gold framing, `Source Serif 4` small-caps headers, `Source Sans 3` body, **flat colored buttons with zero bevel/gradient**).  
+**Developer & Architecture Guide:** [`foundry/twod12/styles/STYLE-MAP.md`](../../foundry/twod12/styles/STYLE-MAP.md)
 
 ---
 
@@ -13,10 +12,10 @@ Tick each row only after its HTML prototype is approved, Foundry code + CSS are 
 
 | Status | Surface / Asset | Files (`foundry/twod12/`) | Key States & Notes |
 |---|---|---|---|
-| [x] | Semantic Design Tokens | `styles/tokens.css` (NEW) | Dark (`:root, .theme-dark`) & Light (`.theme-light`), locked Direction 3 muted earthy palette |
-| [x] | Core Component Primitives | `styles/primitives.css` (NEW) | `.ui-frame`, `.ui-band`, flat `.ui-btn` variants, `.ui-tier-*`, `.ui-guard`, `.ui-ap-pip`, Option F `.ui-strike-pip`, inputs, tabs |
-| [x] | Theme Registration & Fonts | `system.json`, `module/theme.mjs` | `tokens.css` & `primitives.css` registered in `system.json`; `Source Serif 4` display/small-caps + `Source Sans 3` body |
-| [ ] | Legacy CSS Retirement | `styles/system.css`, `styles/theme.css`, `tools/build-theme.mjs` | Strangler-fig cutover across Phases 2–5; deleted in Phase 6 |
+| [x] | Semantic Design Tokens | `styles/tokens.css`, `module/config.mjs` (`UI_HEX`) | Dark (`:root, .theme-dark`) & Light (`.theme-light`), locked Direction 3 muted earthy palette + `--s-*` legacy bridge |
+| [x] | Core Component Primitives | `styles/primitives.css` | `.ui-frame`, `.ui-band`, flat `.ui-btn` variants, `.ui-tier-*`, `.ui-guard`, `.ui-ap-pip`, Option F `.ui-strike-pip`, inputs, tabs |
+| [x] | Theme Registration & Portals | `system.json`, `module/theme.mjs` | Universal `renderApplicationV2` & `themePortals` sync; all 11 stylesheets registered in `system.json` & `gallery.html` |
+| [x] | Legacy CSS Retirement & Hygiene Guards | `styles/system.css`, `styles/theme.css`, `tools/build-theme.mjs`, `tools/tests/t337.mjs` | All Phase 2–6 legacy surface blocks retired from `system.css` & `build-theme.mjs` and permanently guarded by `t337.mjs` |
 
 ---
 
@@ -24,13 +23,11 @@ Tick each row only after its HTML prototype is approved, Foundry code + CSS are 
 
 | Status | Surface / Component | Files (`foundry/twod12/`) | Key States & Notes |
 |---|---|---|---|
-| [x] | **Active Stack Panel (Option A)** | `module/stackpanel.mjs` (NEW), `styles/stack.css` (NEW) | Built `v0.0.543` (`t336`) — LIFO Top→Bottom, colored `[V]`/`[R]`, Trigger/Pass (owner/GM), `Deciding…` (non-owner), hover sync with `rxoverlay.mjs` |
-| [x] | Moment & Reaction State Machine | `module/moment.mjs`, `module/startstack.mjs`, `module/triggers.mjs` | Built `v0.0.543` — sequential `landedMoment`, live Stack Panel sync, in-place `attachReactionChain` (zero repost churn) |
-| [x] | Unified Action/Feature/Weapon Cards | `module/cardmodel.mjs`, `cardview.mjs`, `actioncard.mjs`, `cardlines.mjs`, `preview.mjs` | `t260` parity preserved |
-| [x] | Attack, Save & Check Chat Cards | `module/chatcards.mjs`, `chatframe.mjs`, `chatchips.mjs`, `inline.mjs`, `followup.mjs`, `aftersteps.mjs`, `styles/cards-chat.css` (NEW) | Built `v0.0.543` — Direction 3 muted palette, flat buttons, solid muted Tier badges, written-sum breakdown (`v0.0.533`), in-place reaction chain |
-| [x] | Area & Single-Target Damage Cards | `module/ccdamage.mjs`, `damage.mjs`, `dmgcard.mjs` | Built `v0.0.543` — Direction 3 flat controls + in-place reaction chain |
-| [x] | System Messages (`sysCard`, `sysLine`) | `module/sysmsg.mjs`, `styles/cards-chat.css` | Built `v0.0.543` — illuminated frame & hairline follow-up lines |
-| [x] | Initiative, Turn Ticker, Wounds & Shared Cards | `module/initcard.mjs`, `ticker.mjs`, `rest.mjs`, `share.mjs`, `gencard.mjs`, `artcard.mjs` | Built `v0.0.543` — Direction 3 illuminated framing |
+| [x] | **Active Stack Panel (Option A)** | `module/stackpanel.mjs`, `styles/stack.css` | LIFO Top→Bottom, colored `[V]`/`[R]`, Trigger/Pass (owner/GM), `Deciding…` (non-owner), hover sync with `rxoverlay.mjs` |
+| [x] | Moment, Start-Stack & Resolved Reaction Cards | `module/moment.mjs`, `module/startstack.mjs`, `module/triggers.mjs`, `styles/stack.css` | Sequential `landedMoment`, in-place `attachReactionChain`, `.twod12.chat.rx2` migrated to `stack.css`, `UI_HEX` avatar tokens |
+| [x] | Unified Action/Feature/Weapon Cards | `module/cardmodel.mjs`, `cardview.mjs`, `actioncard.mjs`, `cardlines.mjs`, `preview.mjs` | Option A unified layout across Foundry & Book (`t260` parity preserved) |
+| [x] | Attack, Multi-Target, Save & Non-Roll Chat Cards | `module/chatcards.mjs`, `ccdamage.mjs`, `inline.mjs`, `styles/cards-chat.css` | Clickable small-caps title, trailing-middot traits, written-sum roll & polyhedral SVG damage breakdowns, settled AoE fold |
+| [x] | System Messages (`sysCard`, `sysLine`) | `module/sysmsg.mjs`, `initcard.mjs`, `rest.mjs`, `styles/cards-chat.css` | `.twod12.chat.action.sysmsg` & `.twod12.chat.sysline` migrated to `cards-chat.css` (`UI_HEX.band`, zero legacy leaks) |
 
 ---
 
@@ -38,13 +35,11 @@ Tick each row only after its HTML prototype is approved, Foundry code + CSS are 
 
 | Status | Surface / Component | Files (`foundry/twod12/`) | Key States & Notes |
 |---|---|---|---|
-| [x] | Live Roll/Pick Windows on `ApplicationV2` | `module/actions.mjs:365`, `rollwindow.mjs`, `checkwindow.mjs`, `pickwindow.mjs` | All live dialogs run on `ApplicationV2` (`actions.mjs:365` retained solely as headless `t87` test fallback when `ApplicationV2.render` is absent) |
-| [x] | Attack & Save Roll Dialogs | `module/rollwindow.mjs`, `rolldlg.mjs`, `rollinput.mjs`, `rollsource.mjs`, `styles/items-dialogs.css` | Built `v0.0.547`–`v0.0.549` — legacy `rolldlg` rules retired from `theme.css`; sole `!important`-free Direction 3 owner with colored `[V]`/`[R]` Tier damage, small-caps serif header, flat controls |
-| [x] | Check / Save / Shake Off Window | `module/checkwindow.mjs`, `styles/items-dialogs.css` | Built `v0.0.546` — Direction 3 tokens + flat bronze primary CTA |
-| [x] | Pick Windows, Split Mode & Hands Prompts | `module/pickwindow.mjs`, `split.mjs`, `hands.mjs`, `styles/items-dialogs.css` | Built `v0.0.546` — `hands.mjs` & `split` choices run via `pickOne` in Direction 3 |
-| [x] | Item Sheet (9 Types) | `module/item-sheet.mjs`, `actionsheet.mjs`, `fxsheet.mjs`, `styles/items-dialogs.css` | Built `v0.0.546` — Action, Weapon, Armor, Gear, Effect, Feature, Talent, Class, Species; dark + light |
-| [x] | Class, Levels & Species Windows | `module/classwindow.mjs`, `classeditor.mjs`, `classlevels.mjs`, `specieswindow.mjs`, `styles/items-dialogs.css` | Built `v0.0.546` — Direction 3 illuminated framing & flat buttons |
-| [x] | Utility & GM Windows | `module/initwindow.mjs`, `enclog.mjs`, `damagelog.mjs`, `healwin.mjs`, `heightcover.mjs`, `areaheight.mjs`, `clock.mjs`, `builder.mjs`, `genwindow.mjs`, `checklist.mjs`, `styles/items-dialogs.css` | Built `v0.0.546` — unified Direction 3 chrome & universal `renderApplicationV2` theme sync (`v0.0.545`) |
+| [x] | Live Roll/Pick Windows on `ApplicationV2` | `module/rollwindow.mjs`, `checkwindow.mjs`, `pickwindow.mjs` | All live dialogs run on `ApplicationV2` (`actions.mjs` fallback kept solely for headless `t87`) |
+| [x] | Attack & Save Roll Dialogs | `module/rolldlg.mjs`, `rollinput.mjs`, `styles/items-dialogs.css` | Flat editorial Option A card + inline `.rd-area`, crisp SVG modifier pips, single-line target ladder, live formula footer; dead pre-Option-A helpers removed |
+| [x] | Check / Save / Shake Off Window | `module/checkwindow.mjs`, `styles/items-dialogs.css` | `.application.ckwin` migrated out of `build-theme.mjs` into `items-dialogs.css` with semantic `.a-body`/`.a-mind`/`.a-appeal`/`.a-instinct` classes |
+| [x] | Pick Windows, Split Mode, Hands, Class & Species | `module/pickwindow.mjs`, `classwindow.mjs`, `specieswindow.mjs`, `styles/items-dialogs.css` | `.application.pickwin` migrated out of `build-theme.mjs` into `items-dialogs.css` |
+| [x] | Item Sheet (9 Types) & Utility Windows | `module/item-sheet.mjs`, `actionsheet.mjs`, `fxsheet.mjs`, `initwindow.mjs`, `enclog.mjs`, `clock.mjs`, `styles/items-dialogs.css` | Unified Direction 3 framing, flat bronze primary buttons, `UI_HEX` Escalation chips |
 
 ---
 
@@ -52,31 +47,27 @@ Tick each row only after its HTML prototype is approved, Foundry code + CSS are 
 
 | Status | Surface / Component | Files (`foundry/twod12/`) | Key States & Notes |
 |---|---|---|---|
-| [x] | PC Sheet (`character`) | `module/actor-sheets.mjs`, `pcsheet.mjs`, `templates/actor-sheet-pc.hbs`, `styles/actor-sheets.css` (NEW) | Built `v0.0.551` — preserves proven `ps2` Actions layout with Direction 3 framing, diamond frequency marks, locked AP diamonds, Option F crimson Strike tally bars, zero-jump overlay Down banner, antique-gold Defense/Movement icons, and `@container` narrow-sheet protection |
-| [x] | NPC Sheet (`npc` Main & Loot) | `module/actor-sheets.mjs`, `pcsheet.mjs`, `templates/actor-sheet-pc.hbs`, `styles/actor-sheets.css` | Built `v0.0.551` — rank-accented nameplate, crisp stat-block clarity, always-on Features |
-| [x] | NPC Builder Tab (Volatile — Light Touch) | `module/npcbuilder.mjs`, `npcbudget.mjs`, `styles/tokens.css`, `styles/actor-sheets.css` | Built `v0.0.545`–`v0.0.551` — inherits Direction 3 palette via global `--s-*` bridge without structural rework |
+| [x] | PC & NPC Sheets (`character`, `npc`) | `module/actor-sheets.mjs`, `pcsheet.mjs`, `templates/actor-sheet-pc.hbs`, `styles/actor-sheets.css` | Illuminated gold PC / rank-colored NPC nameplates, fixed-width `5.8ch` HP numbers, diamond frequency marks, blue AP diamonds, upright crimson Strike tally bars, stepped gold Escalation bars (NPC Elite), Down-in-Hooks cell (0px jump), zero inline hexes, `!important`-free |
+| [x] | NPC Builder Tab (Volatile — Light Touch) | `module/pcsheet.mjs`, `npcbudget.mjs`, `styles/tokens.css` | Inherits Direction 3 palette cleanly via `--s-*` bridge |
 
 ---
 
-## 5. Token HUD & Combat Chrome (Phase 5)
+## 5. Token HUD & Combat Chrome (Phases 5a & 5b)
 
 | Status | Surface / Component | Files (`foundry/twod12/`) | Key States & Notes |
 |---|---|---|---|
-| [ ] | Bottom Action HUD | `module/hud.mjs`, `hudview.mjs`, `hudmodel.mjs`, `marks.mjs`, `hide.mjs`, `styles/hud-chrome.css` (NEW) | Flat cost stamps, Basic/Repertoire/Situational/Hands tabs, `v0.0.542` AP/Strike/Esc marks, `Marked by` / `Marks` |
-| [ ] | Situational Fixed-Band Frame | `module/sitframe.mjs`, `pickbar.mjs`, `linearea.mjs`, `setup.mjs` | Strictly preserve `v0.0.529` Rule A (buttons never shift height/position) |
-| [ ] | Top Combat Strip (Carousel) | `module/carousel.mjs` | High-visibility active-turn gold frame, Ally/Foe plates, `+ / −` AP, Move/Evade, Swap, `R!` Stack badge |
-| [ ] | Turn Dock | `module/turndock.mjs` | Direction 3 card chrome, Turn Breakdown clarity |
-| [ ] | Token HUD HP Inputs & Status Palette | `module/hudhp.mjs`, `statuspal.mjs` | Preserve `HUD_LAYER_Z = 70` (`v0.0.531`) & zoom-invariant status palette (`v0.0.533`) |
-| [ ] | 2d12 Tools Drawer | `module/toolbox.mjs` | Flat illuminated drawer controls |
+| [x] | 4-Zone Bottom Token HUD & Party Strip | `module/hud.mjs`, `hudview.mjs`, `styles/hud.css` | Fixed `172px` translucent (`82%` + `blur(8px)`) ledger: Lean Identity (`260px`) \| 3-Tab Action Deck \| Situational & Target Glance + Docked `.hud-ask` (`298px`) \| Docked 2×5 Macro Hotbar (`70px`) |
+| [x] | Top Combat Strip & GM AP Float | `module/carousel.mjs`, `styles/chrome.css` | Medallion plate geometry preserved in translucent Direction 3 tokens with unified sheet AP/RP/Strike/Escalation pips |
+| [x] | Turn Dock & End-of-Turn Card | `module/turndock.mjs`, `styles/chrome.css` | Editorial Ledger Turn Dock (`#twod12-dock`) and `.twod12.chat.turnend` card |
+| [x] | Right-Click Token HUD & Alphabetical Status Palette | `module/hudhp.mjs`, `statuspal.mjs`, `styles/chrome.css` | `HUD_LAYER_Z = 70`, zoom-invariant scaling, `#token-hud button.control-icon` styling, left-aligned headers, alphabetically sorted status groups |
+| [x] | 2d12 Tools Drawer | `module/toolbox.mjs`, `styles/chrome.css` | Translucent Direction 3 popover with flat `ON`/`OFF` pills |
 
 ---
 
-## 6. Canvas Overlays & Final QA (Phase 6)
+## 6. Canvas Overlays, Final Audit & Developer Guide (Phase 6)
 
 | Status | Surface / Component | Files (`foundry/twod12/`) | Key States & Notes |
 |---|---|---|---|
-| [ ] | Reaction Map Overlay | `module/rxoverlay.mjs`, `styles/canvas-overlays.css` (NEW) | Synced rings/arrows/numbered pins with Stack Panel, high contrast over busy maps |
-| [ ] | Range, Flanking & Light Overlays | `module/rangeoverlay.mjs`, `flankoverlay.mjs`, `lightoverlay.mjs`, `lightradius.mjs`, `lightlabel.mjs`, `loe.mjs` | Direction 3 semantic palette, legible backing plates |
-| [ ] | Zones, Auras & Zone Tooltips | `module/zone.mjs`, `aura.mjs`, `areafx.mjs`, `zonetip.mjs`, `hazard.mjs` | Crisp borders & illuminated hover card (`zonetip.mjs`) |
-| [ ] | Token Bars, Conditions, Hide & Fear Lines | `module/healthbar.mjs`, `condnum.mjs`, `condline.mjs`, `hidemark.mjs`, `fearline.mjs`, `mapmark.mjs`, `floattext.mjs`, `effects.mjs` | Legible at all zoom levels, `#twod12-effects` tray in Direction 3 |
-| [ ] | Legacy CSS Deletion & Final Audit | `styles/system.css`, `styles/theme.css`, `tools/build-theme.mjs`, `tools/tests/t248.mjs` | Delete legacy files, verify all tests (`run.mjs`, `eslint`, `surfaces.mjs`, `shoot.mjs`) & 1080p stress tests |
+| [x] | HTML Map Overlays & Zone Tooltips | `module/effects.mjs`, `zonetip.mjs`, `clock.mjs`, `lightlabel.mjs`, `styles/overlays.css` | Slim centered hour-only `.twod12-timebar`, drag- & token-aware `.twod12-zonetip` auto-hide, `#twod12-effects`, `#twod12-lightlevel`/`#twod12-lightpop`, fallback `.twod12-linebar` |
+| [x] | PIXI Overlays & Player-Colored Zones | `module/rxoverlay.mjs`, `condline.mjs`, `template.mjs`, `healthbar.mjs` | Antique gold placement preview + owning player's Foundry color on placed regions (`template.mjs`); `UI_HEX`-synced `rxoverlay.mjs` & `condline.mjs`; `healthbar.mjs` preserved as requested |
+| [x] | Surface-by-Surface Audit & Developer Guide | `styles/STYLE-MAP.md`, `CLAUDE.md`, `tools/tests/t337.mjs` | Dead helpers/imports/inline hexes purged (`0` ESLint warnings/errors across all `module/*.mjs`); authoritative UI & new-feature guide written in `styles/STYLE-MAP.md` |

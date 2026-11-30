@@ -6,7 +6,6 @@ import { TWOD12, highlightText } from "./config.mjs";
 import { ladder, oddsOf, bbState } from "./rolldlg.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 
-const ATTR_COLOR = { body: "#c44536", mind: "#4c80c4", appeal: "#c99732", instinct: "#4c9665" };
 const sgn = n => (Number(n) >= 0 ? `+${Number(n) || 0}` : `\u2212${Math.abs(Number(n) || 0)}`);
 
 function showOddsEnabled() {
@@ -55,7 +54,6 @@ export function saveTierWords(text) {
 /** Pure model for the compact Check / Save Roll Dialog. */
 export function checkRollHtml(st) {
   const attrName = TWOD12.attributes[st.attrKey] ?? "";
-  const attrCol = ATTR_COLOR[st.attrKey] ?? "#d2a75a";
   const baseMod = Number(st.baseMod) || 0;
   const adj = Number(st.adj) || 0;
   const dc = Math.max(1, Math.trunc(Number(st.dc) || 13));
@@ -132,7 +130,7 @@ export function checkRollHtml(st) {
   return `<header class="cw-head ck-head">
       <div class="cw-top">
         <div class="cw-ttl">${img}<div><h1>${esc(st.title)}</h1><div class="ck-sub">${esc(st.actorName)}${st.dcNote ? ` \u00b7 ${esc(st.dcNote)}` : ""}</div></div></div>
-        ${attrName ? `<span class="ck-attr" style="--ac:${attrCol}">${esc(attrName)} <b>${sgn(baseMod)}</b></span>` : ""}
+        ${attrName ? `<span class="ck-attr${st.attrKey ? ` a-${esc(st.attrKey)}` : ""}">${esc(attrName)} <b>${sgn(baseMod)}</b></span>` : ""}
       </div>
     </header>
     <div class="cw-body ck-body">

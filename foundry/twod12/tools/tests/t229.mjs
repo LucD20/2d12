@@ -19,7 +19,7 @@ console.log("the meta line (no ⓘ since v0.0.420, the tooltip review):", /Dista
 console.log("--- the roll window: the GM forces a Tier or the Critical");
 const src = n => fs.readFileSync(ROOT + n, "utf8");
 const rd = src("module/rolldlg.mjs"), ac = src("module/actions.mjs");
-console.log("Tier and Critical names are buttons for the GM:", rd.includes('data-act="force" data-t="${n}"') && rd.includes('th(4, "Critical")') && src("module/rollinput.mjs").includes("canForce: !!game.user?.isGM"), "| 4 = a Critical (Tier 3 and its line):", ac.includes("const ft = forcedTier === 4 ? 3 : forcedTier, fcrit = forcedTier === 4;"));
+console.log("Tier and Critical names are buttons for the GM:", rd.includes('data-act="force" data-t="${n}"') && rd.includes('data-act="force" data-t="4"') && src("module/rollinput.mjs").includes("canForce: !!game.user?.isGM"), "| 4 = a Critical (Tier 3 and its line):", ac.includes("const ft = forcedTier === 4 ? 3 : forcedTier, fcrit = forcedTier === 4;"));
 
 console.log("--- Save Actions: Effects by Tier and the chain after the damage");
 const il = src("module/inline.mjs"), cd = src("module/ccdamage.mjs");

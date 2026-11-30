@@ -94,11 +94,12 @@ console.log("7. World Clock & Time Bar:", ch.includes("clock-now") && ch.include
 
 // 7. Theme CSS checks (zero undefined vars, red warning button fix, clock/timebar/enclog & global button centering)
 const css = fs.readFileSync(ROOT + "styles/theme.css", "utf8");
+const itemsCss = fs.readFileSync(ROOT + "styles/items-dialogs.css", "utf8");
 const defined = new Set([...css.matchAll(/(--s-[a-z0-9-]+)\s*:/g)].map(m => m[1]));
 const used = [...new Set([...css.matchAll(/var\((--s-[a-z0-9-]+)\)/g)].map(m => m[1]))];
 const undef = used.filter(u => !defined.has(u));
 console.log("8. CSS health:", `undef=${undef.length}`,
-  "| darkWarnRed:", css.includes("background: #a8322a"),
+  "| darkWarnRed:", itemsCss.includes(".application.pickwin.pw-warn .cw-btn.primary") && itemsCss.includes("var(--ui-btn-danger-bg)"),
   "| timebarBtn:", css.includes(".twod12-timebar button"),
   "| enclogCss:", css.includes(".twod12.enclog-app .el-pbar"),
   "| iconCenterFix:", css.includes("margin-inline-end: 0"));
