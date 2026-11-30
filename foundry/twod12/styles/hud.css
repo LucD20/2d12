@@ -1524,14 +1524,19 @@
 .twod12-hud .hb-pc .row { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 14px; }
 .twod12-hud .hb-pc .cond { font-size: 10px; color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* AP / Escalation marks inside Party Strip */
-.twod12-hud .hm { display: inline-flex; align-items: center; gap: 3px; }
-.twod12-hud .hm-ap, .twod12-hud .hm-r, .twod12-hud .hm-sk, .twod12-hud .hm-esc { display: inline-flex; align-items: center; gap: 2px; }
-.twod12-hud .hm-ap i { width: 9px; height: 9px; border: 1px solid var(--ui-pip-empty-border); background: var(--ui-pip-empty-bg); border-radius: 1px; display: inline-block; }
-.twod12-hud .hm-ap i.on { background: var(--ui-ap); border-color: var(--ui-ap); }
-.twod12-hud .hm-ap i.x { background: transparent; border-color: var(--ui-bane); opacity: 0.6; }
-.twod12-hud .hm-r i { width: 8px; height: 8px; border: 1px solid var(--ui-btn-rx-border); transform: rotate(45deg); display: inline-block; }
-.twod12-hud .hm-r i.on { background: var(--ui-btn-rx-bg); }
-.twod12-hud .hm-esc i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--ui-border); display: inline-block; }
+/* AP / RP Diamonds, Upright Crimson Strike Bars & Gold Stepped Escalation Bars (matches actor-sheets.css) */
+.twod12-hud .hm { display: inline-flex; align-items: center; gap: 4px; }
+.twod12-hud .hm-ap, .twod12-hud .hm-r { display: inline-flex; align-items: center; gap: 5px; padding: 0 2px; }
+.twod12-hud .hm-sk { display: inline-flex; align-items: center; gap: 2px; }
+.twod12-hud .hm-esc { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+.twod12-hud .hm-ap i { width: 7px; height: 7px; border: 1.5px solid var(--ui-pip-empty-border); background: var(--ui-pip-empty-bg); border-radius: 0; transform: rotate(45deg); display: inline-block; box-sizing: border-box; }
+.twod12-hud .hm-ap i.on { background: var(--ui-ap); border-color: var(--ui-ap-ink); }
+.twod12-hud .hm-ap i.x { background: transparent; border-style: dashed; border-color: var(--ui-bane); opacity: 0.7; }
+.twod12-hud .hm-r i { width: 7px; height: 7px; border: 1.5px solid var(--ui-rule-gold); background: var(--ui-pip-empty-bg); transform: rotate(45deg); display: inline-block; box-sizing: border-box; }
+.twod12-hud .hm-r i.on { background: var(--ui-gold); border-color: var(--ui-ink); }
+.twod12-hud .hm-sk i { width: 4px; height: 10px; border: 1.5px solid var(--ui-pip-empty-border); background: var(--ui-pip-empty-bg); border-radius: 1px; display: inline-block; box-sizing: border-box; }
+.twod12-hud .hm-sk i.on { background: var(--ui-strike-bg); border-color: var(--ui-strike-border); }
+.twod12-hud .hm-esc i { width: 4px; height: 7px; border-radius: 1px; border: 1px solid var(--ui-pip-empty-border); background: var(--ui-pip-empty-bg); display: inline-block; box-sizing: border-box; }
+.twod12-hud .hm-esc i:nth-child(even) { height: 11px; border-color: var(--ui-rule-gold); }
 .twod12-hud .hm-esc i.on { background: var(--ui-gold); border-color: var(--ui-gold); }
 .twod12-hud .hm-sep { width: 1px; height: 11px; background: var(--ui-hairline); display: inline-block; }
