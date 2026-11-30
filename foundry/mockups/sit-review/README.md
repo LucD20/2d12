@@ -99,3 +99,27 @@ is drawn; the problems that touch them are the cross-cutting ones, linked in eac
 - P30 - C
 
 **Not answered in this batch** (Claude's picks stand as proposals until he answers): P1, P5, P6, P7, P10, P11, P12, P16, P17, P18, P20, P22, P23, P24, P25, L2, L3.
+
+## Lucas's answers (2026-11-30), batch 2 (verbatim)
+
+**The trims (one rule, Claude's wording, Lucas: "Yeah, keep the same trims and for now, the cost is alright, later I plan to make a introductory screen and such."):** the tab says what is happening and its values, never how to use the mouse: every how-to sentence goes ("Drag your token.", "Move your token, then Continue.", "Click its token.", "click a creature (here or its token) to move it.", "Click the last square again, or press Enter, to move...", "click the squares of the path one by one", "(on the map, or pick it here)", "Another enemy: click it.", ": click the square where it ends.", "Within the area: click its new square.").
+
+- P24 - B
+- P25 - A, but make sure to allow to revert back to Evade, also dont allow clicking to change after you have already moved, but allow clicking again if the movement has been Undone.
+- P10 - A, same trim, keepin just the 'away from ogre...' and 'within the area'. Though I dont think you need the "Wall: 1 unused, 3 Vigor damage (1 of 2 squares aimed (maximum 2))", just do like reposition "Push X squares". The damage already shows in the map while moving around.
+- L3 - B.
+- P12 - C but Trim 'An ally's space is Difficult Terrain.'
+- P6 - A, but we might change to just pictures.
+- P7 - C, but always do the first as capital letter ('Which ally perceives...' and trim '(click here or the token)'
+- P20 - This is one I noticed is annoying to do, you place the area, then ahve to go to the situational tab, confirm... Instead, when using such an ability, make the default not target yourself, while PLACING the area, tab clicking targets you as well, skipping the necessity of this window.
+- P22 - C is not bad at all... My fear is GMs who dont like showing the name of NPCs, would just be "Unidentified creature" or something, so while I like it, I think we have to go with token image.
+- P1 - Oh, here it is. C is the choice.
+- P16 - A.
+- P5 - A
+- P11 - B.
+- L2 - B, but without the note, since its already in the map.
+- P18 - C
+- P23 - A.
+- P17 - B, but we can make the glow like P18, since granted actions are used immediately. I dont think any grants actions that arent used right away.
+
+Then: "Now review all of them together, then build how they would like unless you have questions. Some are overlapping since they were answer later, you should carefully see the ones who actually overlap." The consolidated result: `decisions.md`.
