@@ -28,14 +28,14 @@ function drawOne(t) {
   if (!text) return;
   const size = canvas.dimensions?.size ?? 100, fontSize = Math.max(11, Math.round(size * 0.17));
   const PT = globalThis.foundry?.canvas?.containers?.PreciseText ?? globalThis.PreciseText ?? globalThis.PIXI.Text;
-  const txt = new PT(text, { fontFamily: "Signika, system-ui, sans-serif", fontSize, fontWeight: "700", fill: 0xf0ece4, wordWrap: true, wordWrapWidth: Math.max(t.w * 1.8, size * 1.6), align: "center" });
+  const txt = new PT(text, { fontFamily: '"Source Sans 3", system-ui, sans-serif', fontSize, fontWeight: "700", fill: 0xefe6d5, wordWrap: true, wordWrapWidth: Math.max(t.w * 1.8, size * 1.6), align: "center" });
   txt.anchor?.set?.(0.5, 0);
   const padX = Math.round(fontSize * 0.5), padY = Math.round(fontSize * 0.25), w = txt.width + padX * 2, h = txt.height + padY * 2;
   const plate = new PIXI.Container();
   plate.name = NAME; plate.eventMode = "none"; plate.zIndex = 1000;
   const g = new PIXI.Graphics();
-  roundRectFill(g, -w / 2, 0, w, h, 3, 0x0b0b0d, 0.88);
-  roundRectStroke(g, -w / 2, 0, w, h, 3, 1.5, 0xc9a227, 0.85);
+  roundRectFill(g, -w / 2, 0, w, h, 3, 0x16110e, 0.90);
+  roundRectStroke(g, -w / 2, 0, w, h, 3, 1.5, 0xa88540, 0.90);
   txt.position.set(0, padY);
   plate.addChild(g, txt);
   const np = t.nameplate, below = np?.visible && np?.text ? np.y + np.height + 3 : t.h + 4;

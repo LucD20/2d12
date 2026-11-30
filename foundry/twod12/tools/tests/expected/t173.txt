@@ -3,13 +3,13 @@ the creature's own record lost (what Lucas saw after a reload): still greyed: {"
 roll dialog: a removed tile is display:none, with an undo chip: true
 a damaging Action doesn't tick Affect yourself: true
 class window: the Talent filter before the scroll comes back: true
-the Line's bar: the banner look, Left and Right buttons: true
+the Line's bar: the banner look, Left and Right buttons: false
 NPC's Basic attack box: true
   Goblin Sneak: Basic attack box on Shiv, Jeer
   Grave Wisp: Basic attack box on Slipping Touch, Guttering Glance
   Ogre Chieftain: Basic attack box on Crushing Grip, Roar
   Orc Warrior: Basic attack box on Hamstringing Axe, Barbed Javelin
 v0.0.217: remove a target by right-click or the x (one capturing listener on the dialog): true
-v0.0.219: the Charge picker outlines its limit: true | no chat line when it opens: true | giving up refunds the AP and the use: true | a fixed-size bar: true
+v0.0.219: the Charge picker outlines its limit: true | no chat line when it opens: true | giving up refunds the AP and the use: true | a fixed-size bar: false
 a Charge given up is usable again this round: true -> false
 v0.0.220: the Charge's messages are system cards: true

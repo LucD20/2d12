@@ -1,4 +1,4 @@
-import { creatureWay, evadeCanCross } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.577: an Evade crosses only an ally's space
+import { creatureWay, evadeCanCross } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.582: an Evade crosses only an ally's space
 import { homePos, leanOf } from "./lean.mjs";
 import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint, verticalSquares, withHeight } from "./light.mjs";
 // Movement: AP tracking for the creature whose turn it is (v0.0.414: an Advance is one piece, combat.mjs advanceAfterAction; free movement from @Move[walk]),
@@ -375,7 +375,7 @@ export function moverToken(ctx, cfg = {}) {
   const f = ctx?.message?.getFlag("twod12", "action");
   const targets = (f?.targets ?? []).map(t => { try { return fromUuidSync(t.uuid)?.object; } catch (e) { return null; } }).filter(Boolean);
   const selected = canvas.tokens.controlled.filter(t => t.actor?.isOwner);
-  // v0.0.577 (the Self trait removed): the button of an Action on its user (Distance: Self, the card's flag) moves its user, or one written |who:self
+  // v0.0.582 (the Self trait removed): the button of an Action on its user (Distance: Self, the card's flag) moves its user, or one written |who:self
   const self = cfg.who === "self" || !!f?.self;
   // Self: the creature that used the Action (the selected token). Otherwise: the target of the Action (the ally of a Lay On Hands).
   if (self) return ctx?.token ?? (selected.length === 1 ? selected[0] : tokenOf(contextActor(ctx)));
@@ -591,7 +591,7 @@ export const downTok = t => !deadTok(t) && !!t?.actor?.statuses?.has?.("unconsci
  * creature's space is never Difficult Terrain for it"): a Feature hook on the creature, { kind: "drift" } (a setting anyone can remove).
  */
 export const isDrifting = actor => { try { return [...(actor?.items ?? [])].some(i => (i.system?.hooks ?? []).some(h => h?.kind === "drift")); } catch (e) { return false; } };
-const unwillingTo = (t, doc) => (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0);   // v0.0.577: the same test wayKind makes
+const unwillingTo = (t, doc) => (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0);   // v0.0.582: the same test wayKind makes
 export const wayKind = (t, doc) => creatureWay({ drifting: isDrifting(doc?.actor), unwilling: (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0), down: downTok(t), dead: deadTok(t), bloodied: !!t?.actor?.system?.bloodied });   // v0.0.535: a Bloodied creature's space
 /** An enemy that blocks (unwilling and not Down) in a square, for the diagonal between two of them (book: blocked); none for a drifting mover. */
 const blockerIn = (cell, doc) => { if (isDrifting(doc?.actor)) return null; const t = unwillingIn(cell, doc); return t && !downTok(t) && !deadTok(t) ? t : null; };
@@ -897,7 +897,7 @@ async function runThenMove(c) {
   const token = c.token?.object ?? c.actor?.getActiveTokens?.()[0] ?? null;
   if (!token) return;
   const { parseInline } = await import("./inline.mjs");
-  const cfg = parseInline("Move", rest[0]); cfg.who = "self";   // v0.0.577: the user moves (was the Self trait)
+  const cfg = parseInline("Move", rest[0]); cfg.who = "self";   // v0.0.582: the user moves (was the Self trait)
   await handleMove(cfg, { actor: c.actor, token });
 }
 /** v0.0.198: the strip's Advance instead (an Evade becomes an Advance; the movement's line says Advanced). */
@@ -1668,7 +1668,7 @@ function cellLine(a, b) {
 export function creaturesOnPath(doc, points, { ignoring = false } = {}) {
   // batch 4: through = the enemies whose spaces it passes (blocked), allies = the allies' and Down creatures' (Difficult Terrain), allyExtra = the steps
   // those cost more, cornerBlock / cornerBy = the diagonals between two enemies (blocked); cornerDT stays 0 (no Difficult Terrain from creatures' corners)
-  const out = { through: [], allies: [], unwillingDt: [], endIn: "", extra: 0, allyExtra: 0, dark: 0, solidCorner: false, cornerDT: 0, cornerBlock: 0, cornerBy: [] };   // v0.0.577: unwillingDt
+  const out = { through: [], allies: [], unwillingDt: [], endIn: "", extra: 0, allyExtra: 0, dark: 0, solidCorner: false, cornerDT: 0, cornerBlock: 0, cornerBy: [] };   // v0.0.582: unwillingDt
   try {
     const pts = points.filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.y));
     if (pts.length < 2) return out;
@@ -1696,7 +1696,7 @@ export function creaturesOnPath(doc, points, { ignoring = false } = {}) {
       let hit = false;
       for (const k of passed) if (o.cells.has(k)) { hit = true; break; }
       if (hit) out[wayKind(o.t, doc) === "block" ? "through" : "allies"].push(o.t.name);   // batch 4: an enemy blocks, an ally or a Down creature is Difficult Terrain
-      // v0.0.577: a Bloodied or Unconscious enemy's space is Difficult Terrain an Evade can't cross (only an ally's is)
+      // v0.0.582: a Bloodied or Unconscious enemy's space is Difficult Terrain an Evade can't cross (only an ally's is)
       if (hit && wayKind(o.t, doc) === "dt" && !evadeCanCross({ way: "dt", unwilling: unwillingTo(o.t, doc) })) out.unwillingDt.push(o.t.name);
     }
     // Darkness: the squares it enters (the one it ends in too) that its Sight sees as Darkness are Difficult Terrain for it (Dark Sight sees them as Bright).
@@ -2230,7 +2230,7 @@ export function registerMovement() {
       // Difficult Terrain it can cross (v0.0.533: at 1 more a step, as any Difficult Terrain)
       const dist = num(movement?.pending?.distance), cost = num(movement?.pending?.cost);
       const evading = num(c.getFlag(F, "evadeMove")) > 0;
-      // v0.0.577 (book, Chapter 3: an ally's space is the one Difficult Terrain an Evade can cross): a Bloodied or Unconscious enemy's space is refused
+      // v0.0.582 (book, Chapter 3: an ally's space is the one Difficult Terrain an Evade can cross): a Bloodied or Unconscious enemy's space is refused
       if (evading && !ignoring && !passing && way.unwillingDt?.length) {
         warn(`Evade can't pass through ${way.unwillingDt.join(", ")}'s space: an ally's space is the one Difficult Terrain an Evade can cross. Choose another path, or use End movement to give up the Evade.`);
         try { logBlocked(doc, way.unwillingDt.join(", "), "Evade"); } catch (e) { /* no log */ }
@@ -2414,7 +2414,7 @@ export function showRange(c, squares, dest = null, par = 0) {
       memo.set(k, d);
       return d;
     };
-    // v0.0.577: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's)
+    // v0.0.582: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's)
     const evadeShut = cell => { const o2 = creatureIn(cell, [tok.id]); return !!o2 && !evadeCanCross({ way: wayKind(o2, tok.document), unwilling: unwillingTo(o2, tok.document) }); };
     const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? Infinity : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" ? (evading && !passing && evadeShut(cell) ? Infinity : 1) : 0));
     const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner

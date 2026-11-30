@@ -412,14 +412,9 @@ const BY_HAND = `
 .twod12-dark .application .fr-tab code { background: ${T.band}; color: ${T.ink}; }
 /* ---- by hand: the Turn dock (a band for its head, the page for its body) */
 /* ---- by hand: the pick bar and the Line bar, in the HUD's look (warm, square, outlined buttons, the pick as a stamp) */
-.twod12-dark .twod12-linebar { background: ${T.pg}; color: ${T.ink}; border: 1px solid ${T.gold}; border-radius: 2px; box-shadow: 0 3px 14px rgba(0, 0, 0, .6); }
-.twod12-dark .twod12-linebar .lb-ic { color: ${T.gold}; }
-.twod12-dark .twod12-linebar .lb-side button, .twod12-dark .twod12-pickbar .lb-opt { background: transparent; color: ${T.ink}; border: 1px solid #8c7d63; border-radius: 2px; font-weight: 600; }
-.twod12-dark .twod12-linebar .lb-side button:hover, .twod12-dark .twod12-linebar .lb-side button.on, .twod12-dark .twod12-pickbar .lb-opt:hover, .twod12-dark .twod12-pickbar .lb-opt.hover { background: ${T.stamp}; border-color: ${T.stamp}; color: ${T.stampInk}; font-weight: 700; }
 .twod12-dark .twod12-pickbar .lb-opt.you { background: transparent; border-color: ${T.good}; color: ${T.good}; }
 .twod12-dark .twod12-pickbar .lb-go { background: ${T.stamp}; color: ${T.stampInk}; border: 1px solid ${T.stamp}; border-radius: 2px; }
 .twod12-dark .twod12-pickbar .lb-give { background: transparent; color: ${T.bad}; border: 1px solid ${T.bad}; border-radius: 2px; }
-.twod12-dark .twod12-linebar kbd { background: ${T.pg2}; color: ${T.gold}; border-color: ${T.hair}; }
 `;
 
 /* ------------------------------------------------------------------ the carousel: look B, the medallions (Lucas, 2026-11-13), one dark look for both themes */
@@ -579,7 +574,6 @@ const STYLE3 = `
    squares, like Draw Steel; hover over shows the name; top the text, middle the squares, bottom Done"): a question in the HUD's side panel ==== */
 /* while it asks: the side panel shows in a narrow window too, the granted uses and the notes step aside, the HUD's edge lit */
 /* the bottom bar's squares too (no HUD on screen) */
-.twod12-linebar .lb-opt.sq { width: 34px; height: 34px; padding: 0; overflow: hidden; } .twod12-linebar .lb-opt.sq img { width: 100%; height: 100%; object-fit: cover; border: 0; }
 /* ==== v0.0.398 (Lucas, on foundry/mockups/multi-damage.html: "Looks good"): a card on several creatures, a group a Tier, each creature once ==== */
 .twod12-type .twod12.chat .cc-attack.v398 .cc-shared { border-bottom: 1px solid var(--s-hair); padding-bottom: 5px; }
 /* the name takes the room the Guard left (it moved into the on-demand row): the buttons stay at the right */
@@ -786,12 +780,6 @@ const STYLE3 = `
 .twod12-type .twod12.clockwin .clock-setrow input, .twod12-type .twod12.clockwin .clock-setrow select { background: var(--s-pg); color: var(--s-ink); border: 1px solid var(--s-rule); border-radius: 0; }
 .twod12-type .twod12.clockwin .clock-set .hint { color: var(--s-mute); }
 .twod12-type .twod12.clockwin .clock-track { color: var(--s-mute); font-size: 12px; }
-.twod12-type .twod12-timebar { background: var(--s-band); border: 1px solid var(--s-rule); border-radius: 0; color: var(--s-ink); font-family: "Source Sans 3", sans-serif; padding: 4px 6px; gap: 4px; box-shadow: 0 2px 10px rgba(0,0,0,.45); }
-.twod12-type .twod12-timebar button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 24px; width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0; line-height: 1; border-radius: 0; border: 1px solid var(--s-hair); background: var(--s-pg-2); color: var(--s-ink); font-size: 10px; }
-.twod12-type .twod12-timebar button:hover { border-color: var(--s-gold); color: var(--s-gold); background: color-mix(in srgb, var(--s-gold) 12%, var(--s-pg-2)); }
-.twod12-type .twod12-timebar .tb-readout { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 9px; line-height: 1.05; cursor: pointer; font-variant-numeric: lining-nums tabular-nums; }
-.twod12-type .twod12-timebar .tb-day { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--s-mute); }
-.twod12-type .twod12-timebar .tb-time { padding: 0; font-size: 13px; font-weight: 800; color: var(--s-gold); letter-spacing: .03em; margin-top: 1px; }
 
 /* ==== Upgraded Encounter Log (v0.0.488 STYLE-3: Health Pressure %, Archive, Tabs) ==== */
 .twod12-type .twod12.enclog-app .window-content { padding: 0; background: var(--s-pg); color: var(--s-ink); font-family: "Source Sans 3", sans-serif; display: flex; flex-direction: column; min-height: 0; }
@@ -885,9 +873,7 @@ const STYLE3 = `
 .twod12-type .application.pickwin .pw-logbtn:hover { border-color: var(--s-gold); background: color-mix(in srgb, var(--s-gold) 12%, var(--s-pg-2)); }
 
 /* ==== System-wide Foundry V14 button & icon centering audit (v0.0.488) ==== */
-.twod12-type :is(.twod12, .twod12-timebar, #twod12-lightpop, .twod12-linebar, .twod12-pickbar) button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
-.twod12-type #twod12-lightpop button,
-.twod12-type .twod12-linebar .lb-side button,
+.twod12-type :is(.twod12, .twod12-pickbar) button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
 .twod12-type .twod12-pickbar .lb-opt,
 .twod12-type .twod12.iwin .iw-seg button,
 .twod12-type .twod12.iwin .iw-ib,
@@ -919,9 +905,6 @@ const STYLE3 = `
 .twod12-type .twod12.dmgreport-win td.dr-tot b { position: relative; color: var(--s-gold); }
 .twod12-type .twod12.dmgreport-win td.dr-ally { color: var(--s-bad); font-weight: 700; }
 
-.twod12-type #twod12-lightpop, .twod12-type .twod12-lightpop { background: var(--s-pg); color: var(--s-ink); border: 1px solid var(--s-rule); border-radius: 0; font-family: "Source Sans 3", sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
-.twod12-type #twod12-lightpop button, .twod12-type .twod12-lightpop button { border-radius: 0; border: 1px solid var(--s-rule); background: var(--s-pg-2); color: var(--s-ink); }
-.twod12-type #twod12-lightpop button.on, .twod12-type .twod12-lightpop button.on { background: var(--s-stamp); color: var(--s-stamp-ink); border-color: var(--s-stamp); }
 
 /* ==== Consolidated 2d12 Tools floating drawer (toolbox.mjs) ==== */
 

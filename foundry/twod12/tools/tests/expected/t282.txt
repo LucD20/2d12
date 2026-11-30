@@ -14,7 +14,7 @@ the HUD opens it above the tile: true | the macro bar's look: false
 --- the card's weapon requirement
 Darting Blade fits: Dagger | its card sets it: true | the Action sheet edits it: true
 --- the book
-Handle: stowing and swapping need no free hand: true | Thrown leaves the hand, in the target's space (v0.0.577): true
+Handle: stowing and swapping need no free hand: true | Thrown leaves the hand, in the target's space (v0.0.582): true
 the menu's warning plain text: Two-handed, held in one hand: 3 Banes on its Strikes. | true | the HUD draws it as text: true
 the dialog's Banes are buttons: 2 true
 off: struck, out of both rolls: true | Your roll 2d12 + 1 ▲0 ▼0 2d12 + 1 ▲0 ▼1 | the window toggles it: true

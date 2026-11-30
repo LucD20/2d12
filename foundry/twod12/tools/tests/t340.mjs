@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t340.mjs)
-// v0.0.577 (the bug pass after playtest 13): the late regain (the ended creature found by its combatant, token or place; every creature whose turn
+// v0.0.582 (the bug pass after playtest 13): the late regain (the ended creature found by its combatant, token or place; every creature whose turn
 // ended without its regain regains at the next turn change; a swap freezes A before the turn moves), the double delete of Grabbed when its holder
 // dies (Unconscious and Dead together), and an Evade through a Bloodied or Unconscious enemy's space (book, Chapter 3: only an ally's).
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);

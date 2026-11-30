@@ -32,7 +32,7 @@ console.log("--- a Large token in a wall");
 const mv = src("module/move.mjs");
 console.log("inset corners tested (the Alt-drag):", mv.includes("squareProbes(c.i + di, c.j + dj, size)"), "| a willing drag isn't checked (v0.0.502):", !mv.includes("every position change of a larger token is checked here too"));
 console.log("--- v0.0.502: the panel beside the chat draws the plain icon and a large number");
-console.log(src("module/effects.mjs").includes("const img = plainIcon(e.img);"), src("styles/system.css").includes("#twod12-effects .fx-val { right: -6px; bottom: -6px; min-width: 22px;"));
+console.log(src("module/effects.mjs").includes("const img = plainIcon(e.img);"), /#twod12-effects \.fx-val\s*\{[^}]*right:\s*-6px;[^}]*bottom:\s*-6px;[^}]*min-width:\s*22px;/.test(src("styles/overlays.css")));
 
 console.log("--- the cone of a larger creature being moved (book, Chapter 3)");
 const big = [{ i: 0, j: 0 }, { i: 0, j: 1 }, { i: 1, j: 0 }, { i: 1, j: 1 }];

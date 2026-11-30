@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t341.mjs)
-// v0.0.577 (Lucas's answers, 2026-11-29): a Reload Shot adds 1[D] (not Empowered); a thrown weapon leaves the hand and lands in the target's space;
+// v0.0.582 (Lucas's answers, 2026-11-29): a Reload Shot adds 1[D] (not Empowered); a thrown weapon leaves the hand and lands in the target's space;
 // a Sleep removes all Nonlethal damage and the Breather is deleted (magic decisions 55 and 56); Wounding Shot's Lingering is Piercing.
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 import fs from "node:fs";

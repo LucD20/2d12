@@ -767,7 +767,7 @@ async function onClick(ev) {
   if (kind === "effect") return actor.effects.get(b.dataset.effect)?.sheet?.render(true);
   if (kind === "sheet") { const sh = actor.sheet; sh._activeTab = b.dataset.tab; return sh.render(true); }
   if (kind === "rest") {
-    const { completeRest } = await import("./rest.mjs"), { completeSleep } = await import("./sleep.mjs");   // v0.0.577: no Breather
+    const { completeRest } = await import("./rest.mjs"), { completeSleep } = await import("./sleep.mjs");   // v0.0.582: no Breather
     if (b.dataset.k === "sleep") return completeSleep(actor, { ask: true });
     if (b.dataset.k === "rest") return completeRest(actor);
   }

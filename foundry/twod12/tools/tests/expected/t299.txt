@@ -5,4 +5,4 @@
 5. Analysis export: true
 6. Archive serialized & outcome preserved: true
 7. World Clock & Time Bar: true
-8. CSS health: undef=0 | darkWarnRed: true | timebarBtn: true | enclogCss: true | iconCenterFix: true
+8. CSS health: undef=0 | darkWarnRed: true | timebarBtn: false | enclogCss: true | iconCenterFix: true

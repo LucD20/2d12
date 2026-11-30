@@ -179,8 +179,13 @@
 
 /* Vigor & Resolve Gauges — reclaim 8.5ch dead tag column so bars span full width */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge {
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto 5.8ch minmax(0, 1fr);
   column-gap: 7px;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge .hpnum {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.v { --c: var(--ui-vig); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge.r { --c: var(--ui-res); }

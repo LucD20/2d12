@@ -673,7 +673,7 @@ export async function useAction(actor, item, opts = {}) {
     if (!st.ok) return;
     setupDone = st.done; stanceRan = st.stance;
   }
-  // v0.0.577 (Lucas, 2026-11-29: the Self trait removed everywhere; book, Chapter 1: "A card with no Target affects only you"): an Action on its user is
+  // v0.0.582 (Lucas, 2026-11-29: the Self trait removed everywhere; book, Chapter 1: "A card with no Target affects only you"): an Action on its user is
   // one whose Distance field is Self, with no Targets and no Area (the book's cards with no Target and no Area get that Distance: cardgen.mjs distanceKey)
   const isSelf = String(it.distance ?? "").trim().toLowerCase() === "self" && !String(it.area ?? "").trim() && !String(it.targets ?? "").trim();
   const selfToken = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
@@ -1133,7 +1133,7 @@ export async function useAction(actor, item, opts = {}) {
   // The step the damage uses: the two chips (Empowered and Enfeebled; the player can change them, they start at the highest value that effects and conditions give).
   const reloadShot = data.reloadshot === "on";
   // v0.0.407 (book, Chapter 8; Lucas, 2026-11-13): Empowered has no value (on: 1) and Enfeebled is gone (its old values are ignored)
-  const damageStep = (Math.trunc(Number(data.empowered)) || 0) > 0 ? 1 : 0;   // v0.0.577: a Reload Shot adds 1[D] in the damage (reloadExtraD), not Empowered's die
+  const damageStep = (Math.trunc(Number(data.empowered)) || 0) > 0 ? 1 : 0;   // v0.0.582: a Reload Shot adds 1[D] in the damage (reloadExtraD), not Empowered's die
   const talentMods = talentModsFor(actor, item);
   let version = applyTalentMods(versions.find(v => v.ap === Number(data.ap)), talentMods);
   // v0.0.264 (Lucas): a Grant's "On [a result], the card says [line]" goes on the granted use's card rows (freeuse.mjs withGrantLine)
@@ -1494,7 +1494,7 @@ export async function useAction(actor, item, opts = {}) {
           bonuses,
           weaponSub: weapon?.system?.subtype ?? "",
           empowered: damageStep,
-          reloadShot,   // v0.0.577 (Lucas, 2026-11-29, B3-011: "Yes"; book, Chapter 15, Reload): its damage adds 1[D] (reloadExtraD)
+          reloadShot,   // v0.0.582 (Lucas, 2026-11-29, B3-011: "Yes"; book, Chapter 15, Reload): its damage adds 1[D] (reloadExtraD)
           actorUuid: actor.uuid,
           itemId: item.id,
           ap: version.ap,
@@ -1824,7 +1824,7 @@ export async function useAction(actor, item, opts = {}) {
     if (prone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", prone);
   }
   if (data.reloadshot === "on") { const w = weapon ?? previewWeapon; if (w) await w.update({ "system.unloaded": true }); }
-  // v0.0.577 (Lucas, 2026-11-29, B3-015: "dropping on the square of the target"; book, Chapter 15, Thrown): a thrown weapon leaves your hand and lands
+  // v0.0.582 (Lucas, 2026-11-29, B3-015: "dropping on the square of the target"; book, Chapter 15, Thrown): a thrown weapon leaves your hand and lands
   // in the target's space, whatever the Tier; it is Dropped on the sheet, and Interact picks it up (grab objects within Reach)
   if (wUse?.thrown) {
     const w = weapon ?? previewWeapon;
@@ -1853,7 +1853,7 @@ export async function useAction(actor, item, opts = {}) {
     try {
       const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs"), cb = (await import("./combat.mjs")).combatantOf(actor);
       if (cb && chain.length > 1) await cb.setFlag("twod12", "thenMove", chain.slice(1));
-      const mcfg = parseInline("Move", chain[0]); mcfg.who = "self";   // v0.0.577: the user moves (was the Self trait)
+      const mcfg = parseInline("Move", chain[0]); mcfg.who = "self";   // v0.0.582: the user moves (was the Self trait)
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | Reaction movement", e));
     } catch (e) { console.warn("twod12 | Reaction movement", e); }
   }
@@ -1863,7 +1863,7 @@ export async function useAction(actor, item, opts = {}) {
     try {
       const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
       const mcfg = parseInline("Move", autoEvade);
-      mcfg.who = "self";   // v0.0.577: the user moves (was the Self trait)
+      mcfg.who = "self";   // v0.0.582: the user moves (was the Self trait)
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e));
     } catch (e) { console.warn("twod12 | auto-Evade", e); }
   }
@@ -1956,7 +1956,7 @@ export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained =
   return hooks.filter(h => Number(h?.hook?.strainedBeforeD) > 0).map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.hook.strainedBeforeD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" }));
 }
 
-/** v0.0.577 (Lucas, 2026-11-29, B3-011; book, Chapter 15, Reload): a Reload Shot's damage adds 1[D], the weapon's die on that Tier once more (a Tier with no die adds nothing). Pure. */
+/** v0.0.582 (Lucas, 2026-11-29, B3-011; book, Chapter 15, Reload): a Reload Shot's damage adds 1[D], the weapon's die on that Tier once more (a Tier with no die adds nothing). Pure. */
 export const reloadExtraD = on => (on ? [{ pool: "B", useW: false, wCount: 1, useD: true, dCount: 1, dice: "", useAt: false, subtype: "", source: "Reload Shot" }] : []);
 
 /** Roll the damage for the tier rolled on an action card; v0.0.388 (pack ONE): written into that card (again: the GM's "Roll the damage again"). */

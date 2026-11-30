@@ -1,0 +1,484 @@
+/* ============================================================================
+   2d12 UI/UX OVERHAUL — PHASE 6: CANVAS OVERLAYS & FLOATING MAP CHROME
+   Sole owner of:
+     1. Active Effects Tray (#twod12-effects)
+     2. Zone / Aura Hover Tooltip (.twod12-zonetip)
+     3. World Time Bar (.twod12-timebar)
+     4. Light Level Indicator & Popover (#twod12-lightlevel, #twod12-lightpop)
+     5. Fallback Floating Map Bars (.twod12-linebar, #twod12-targeting, #twod12-movebar, #twod12-movetag)
+   100% --ui-* semantic tokens, zero hardcoded hexes, Dark & Light via tokens.css.
+   ============================================================================ */
+
+/* ============================================================================
+   1. ACTIVE EFFECTS TRAY (#twod12-effects)
+   ============================================================================ */
+#twod12-effects {
+  position: fixed;
+  top: 14px;
+  right: 64px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-end;
+  pointer-events: auto;
+  font-family: var(--ui-font-body);
+}
+#twod12-effects .fx-icon {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--ui-panel) 86%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  overflow: visible;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ui-bg) 60%, transparent);
+}
+#twod12-effects .fx-icon:hover {
+  border-color: var(--ui-rule-gold);
+  box-shadow: 0 0 0 1px var(--ui-rule-inner), 0 2px 10px color-mix(in srgb, var(--ui-bg) 65%, transparent);
+}
+#twod12-effects .fx-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  display: block;
+}
+#twod12-effects .fx-icon.fx-linked {
+  border-color: var(--ui-rule-gold);
+  border-style: dashed;
+}
+#twod12-effects .fx-val {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  border: 1.5px solid var(--ui-rule-gold);
+  color: var(--ui-ink);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  z-index: 1;
+}
+#twod12-effects .fx-chain {
+  width: 36px;
+  height: 14px;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+#twod12-effects .fx-chain .fx-chainline {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ui-rule-gold);
+}
+#twod12-effects .fx-chain i {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-rule-gold);
+  color: var(--ui-gold);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  transform: rotate(90deg);
+}
+
+/* ============================================================================
+   2. ZONE / AURA HOVER TOOLTIP (.twod12-zonetip)
+   ============================================================================ */
+.twod12-zonetip {
+  position: fixed;
+  z-index: 1000;
+  display: none;
+  pointer-events: none;
+  max-width: 280px;
+  padding: 7px 10px;
+  background: color-mix(in srgb, var(--ui-panel) 90%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--ui-border);
+  border-top: 2px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-md);
+  color: var(--ui-ink);
+  font: 12px/1.35 var(--ui-font-body);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ui-bg) 70%, transparent);
+}
+.twod12-zonetip b {
+  display: block;
+  padding-bottom: 3px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--ui-hairline);
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  color: var(--ui-ink);
+  font-size: 13.5px;
+}
+.twod12-zonetip .zt-zone + .zt-zone {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ui-border);
+}
+.twod12-zonetip .zt-sec { margin-top: 4px; }
+.twod12-zonetip .zt-sec .zt-who {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0 5px;
+  border-radius: var(--ui-radius-sm);
+  margin-bottom: 2px;
+}
+.twod12-zonetip .zt-who.enemies {
+  color: var(--ui-bane);
+  background: color-mix(in srgb, var(--ui-vig) 22%, transparent);
+}
+.twod12-zonetip .zt-who.allies {
+  color: var(--ui-boon);
+  background: color-mix(in srgb, var(--ui-ap) 22%, transparent);
+}
+.twod12-zonetip .zt-who.everyone {
+  color: var(--ui-gold);
+  background: var(--ui-warn-bg);
+}
+.twod12-zonetip .zt-sec .zt-l {
+  padding-left: 4px;
+  color: var(--ui-ink);
+}
+.twod12-zonetip .zt-foot {
+  margin-top: 5px;
+  padding-top: 3px;
+  border-top: 1px solid var(--ui-hairline);
+  color: var(--ui-mute);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ============================================================================
+   3. WORLD TIME BAR (.twod12-timebar)
+   ============================================================================ */
+.twod12-timebar {
+  flex: 0 0 auto;
+  align-self: center;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  box-sizing: border-box;
+  position: relative;
+  z-index: 10;
+  pointer-events: auto !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 4px auto 2px;
+  padding: 2px 5px;
+  background: color-mix(in srgb, var(--ui-panel) 86%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--ui-border);
+  border-top: 2px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-md);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--ui-bg) 55%, transparent);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+  font-size: 11px;
+  line-height: 1;
+}
+.twod12-timebar button,
+.twod12-timebar .tb-readout,
+.twod12-timebar .tb-time { pointer-events: auto !important; }
+.twod12-timebar button {
+  flex: 0 0 auto;
+  width: 22px;
+  min-width: 0;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 9.5px/1 var(--ui-font-body);
+  background: var(--ui-btn-secondary-bg);
+  border: 1px solid var(--ui-btn-secondary-border);
+  color: var(--ui-ink);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+.twod12-timebar button:hover {
+  background: var(--ui-btn-secondary-hover);
+  border-color: var(--ui-rule-gold);
+  color: var(--ui-gold);
+}
+.twod12-timebar button > i {
+  margin-right: 0;
+  margin-inline-end: 0;
+  line-height: 1;
+}
+.twod12-timebar .tb-readout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.twod12-timebar .tb-day { display: none; }
+.twod12-timebar .tb-time {
+  flex: 0 0 auto;
+  padding: 0 8px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 11.5px;
+  line-height: 18px;
+  color: var(--ui-gold);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   4. LIGHT LEVEL INDICATOR & POPOVER (#twod12-lightlevel, #twod12-lightpop)
+   ============================================================================ */
+#twod12-lightlevel {
+  position: fixed;
+  z-index: 70;
+  display: none;
+  pointer-events: none;
+  font-family: var(--ui-font-body);
+  font-size: 11px;
+  color: var(--ui-ink);
+  box-sizing: border-box;
+}
+:is(#twod12-lightlevel, #twod12-lightpop) .lb-track {
+  position: relative;
+  display: flex;
+  height: 14px;
+  border-radius: var(--ui-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+}
+:is(#twod12-lightlevel, #twod12-lightpop) .lb-track span {
+  display: block;
+  text-align: center;
+  line-height: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+}
+:is(#twod12-lightlevel, #twod12-lightpop) .lb-bright {
+  background: var(--ui-crit-bg);
+  color: var(--ui-crit-ink);
+}
+:is(#twod12-lightlevel, #twod12-lightpop) .lb-dim {
+  background: var(--ui-t1-bg);
+  color: var(--ui-t1-ink);
+}
+:is(#twod12-lightlevel, #twod12-lightpop) .lb-dark {
+  background: var(--ui-t3-bg);
+  color: var(--ui-t3-ink);
+}
+:is(#twod12-lightlevel, #twod12-lightpop) .lb-mark {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ui-ink);
+}
+:is(#twod12-lightlevel, #twod12-lightpop) .lb-text {
+  margin-top: 3px;
+  text-align: center;
+  padding: 2px 7px;
+  background: color-mix(in srgb, var(--ui-panel) 88%, transparent);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-ink);
+  display: inline-block;
+}
+#twod12-lightpop,
+.twod12-lightpop {
+  position: fixed;
+  z-index: 70;
+  display: none;
+  width: 260px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--ui-panel) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-top: 2px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-md);
+  font-family: var(--ui-font-body);
+  font-size: 12px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-bg) 72%, transparent);
+}
+#twod12-lightpop .lb-range { width: 100%; margin: 8px 0 2px; accent-color: var(--ui-rule-gold); }
+#twod12-lightpop .lb-hint { color: var(--ui-faint); font-size: 10.5px; text-align: center; }
+#twod12-lightpop button,
+.twod12-lightpop button {
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-btn-secondary-border);
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  cursor: pointer;
+}
+#twod12-lightpop button:hover,
+.twod12-lightpop button:hover { border-color: var(--ui-rule-gold); }
+#twod12-lightpop button.on,
+.twod12-lightpop button.on {
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+  border-color: transparent;
+}
+#twod12-lightpop button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
+
+/* ============================================================================
+   5. FALLBACK FLOATING MAP BARS (when bottom HUD is disabled)
+   ============================================================================ */
+.twod12-linebar,
+#twod12-targeting,
+#twod12-movebar {
+  position: fixed;
+  bottom: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 340px);
+  padding: 7px 14px;
+  background: color-mix(in srgb, var(--ui-panel) 90%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-top: 2px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-md);
+  font-family: var(--ui-font-body);
+  font-size: 13px;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ui-bg) 72%, transparent);
+  pointer-events: auto;
+}
+.twod12-linebar.twod12-chargebar { width: min(780px, calc(100vw - 340px)); max-width: none; flex-wrap: nowrap; box-sizing: border-box; }
+.twod12-linebar.twod12-pickbar { width: min(860px, calc(100vw - 340px)); max-width: none; box-sizing: border-box; }
+.twod12-linebar .lb-ic,
+#twod12-targeting i { color: var(--ui-gold); }
+#twod12-movebar .tb-text i { color: var(--ui-ap-ink); margin-right: 4px; }
+#twod12-targeting .tb-grip,
+#twod12-movebar .tb-grip { cursor: grab; color: var(--ui-gold); }
+#twod12-targeting .tb-btns,
+#twod12-movebar .tb-btns,
+.twod12-linebar .lb-side { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+#twod12-targeting .tb-dc { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+#twod12-targeting .tb-dc input {
+  width: 46px;
+  height: 24px;
+  text-align: center;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+.twod12-linebar button,
+#twod12-targeting button,
+#twod12-movebar button {
+  width: auto;
+  height: 25px;
+  min-height: 0;
+  line-height: 23px;
+  padding: 0 9px;
+  margin: 0;
+  font: 600 12px/23px var(--ui-font-body);
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.twod12-linebar button:hover,
+#twod12-targeting button:hover,
+#twod12-movebar button:hover {
+  background: var(--ui-btn-secondary-hover);
+  border-color: var(--ui-rule-gold);
+}
+.twod12-linebar button.on,
+.twod12-linebar button.lb-go {
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+  border-color: transparent;
+  font-weight: 700;
+}
+.twod12-linebar button.lb-go:hover { background: var(--ui-btn-primary-hover); }
+.twod12-linebar button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
+.twod12-linebar kbd {
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  color: var(--ui-gold);
+}
+.twod12-linebar .lb-opt.sq { width: 34px; height: 34px; padding: 0; overflow: hidden; }
+.twod12-linebar .lb-opt.sq img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+
+#twod12-movetag {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px 2px 8px;
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--ui-panel) 90%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-rule-gold);
+  font-family: var(--ui-font-body);
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ui-bg) 65%, transparent);
+  pointer-events: auto;
+}
+#twod12-movetag .mt-txt i { color: var(--ui-ap-ink); margin-right: 3px; }
+#twod12-movetag button {
+  width: 22px;
+  height: 20px;
+  min-height: 0;
+  line-height: 18px;
+  padding: 0;
+  font-size: 11px;
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+#twod12-movetag button:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }

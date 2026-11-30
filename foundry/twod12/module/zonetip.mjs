@@ -52,17 +52,26 @@ export function zoneTipGroups(lines) {
   return { groups, foot };
 }
 
-let el = null, queued = false, last = null, stageMove = null;
+let el = null, queued = false, last = null, stageMove = null, dragging = false;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function hide() { if (el) el.style.display = "none"; }
 /** v0.0.359 (Lucas: "still showing over windows"): the map's pointermove also fires while the mouse is over a window (PIXI listens on the document):
  *  only the map itself under the mouse counts. */
 const overMap = ev => { try { const t = document.elementFromPoint(ev.clientX, ev.clientY); return !t || t === canvas?.app?.view || t.id === "board"; } catch (e) { return true; } };
+const overToken = p => {
+  try {
+    if (canvas?.tokens?.hover) return true;
+    return (canvas?.tokens?.placeables ?? []).some(t => t?.visible && p.x >= t.x && p.x <= t.x + t.w && p.y >= t.y && p.y <= t.y + t.h);
+  } catch (e) { return false; }
+};
 function show(ev) {
   queued = false;
+  if (dragging || ev?.buttons) return hide();
   if (!overMap(ev)) return hide();
   if (!canvas?.ready || !canvas.grid?.isSquare || !last) return hide();
-  const p = last, off = canvas.grid.getOffset?.({ x: p.x, y: p.y });
+  const p = last;
+  if (overToken(p)) return hide();
+  const off = canvas.grid.getOffset?.({ x: p.x, y: p.y });
   if (!off) return hide();
   const k = `${off.i},${off.j}`, gm = !!globalThis.game?.user?.isGM;
   // v0.0.467 (Lucas, checklist v0.0.466: "If two overlap, it should still show both, separated by name"): every visible area under the mouse
@@ -91,16 +100,20 @@ export function registerZoneTip() {
   Hooks.on("canvasReady", () => {
     if (stageMove) { try { canvas.stage?.off?.("pointermove", stageMove); canvas.stage?.off?.("pointerleave", hide); } catch (e) { /* gone */ } }
     stageMove = ev => {
-      if (ev.buttons) return hide();   // dragging: no tooltip
-      try { last = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data?.getLocalPosition?.(canvas.stage); } catch (e) { last = null; }
       const n = ev.nativeEvent ?? ev.data?.originalEvent ?? ev;
+      if (dragging || ev.buttons || n?.buttons) return hide();   // dragging: no tooltip
+      try { last = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data?.getLocalPosition?.(canvas.stage); } catch (e) { last = null; }
       if (queued) return; queued = true;
       requestAnimationFrame(() => { try { show(n); } catch (e) { hide(); } });
     };
     canvas.stage?.on?.("pointermove", stageMove);
     canvas.stage?.on?.("pointerleave", hide);
   });
-  Hooks.on("canvasTearDown", () => { hide(); stageMove = null; });
+  Hooks.on("canvasTearDown", () => { hide(); dragging = false; stageMove = null; });
+  document.addEventListener("pointerdown", () => { dragging = true; hide(); }, true);
+  window.addEventListener("pointerup", () => { dragging = false; }, true);
+  window.addEventListener("pointercancel", () => { dragging = false; }, true);
+  window.addEventListener("blur", () => { dragging = false; hide(); });
   // v0.0.358 (Lucas: the tooltip showed over the windows): the map's own pointer events don't say when the mouse goes onto a window or the sidebar
-  document.addEventListener("pointermove", ev => { if (el && el.style.display !== "none" && ev.target !== canvas?.app?.view && ev.target?.id !== "board") hide(); }, { passive: true });
+  document.addEventListener("pointermove", ev => { if (el && el.style.display !== "none" && (dragging || ev.buttons || (ev.target !== canvas?.app?.view && ev.target?.id !== "board"))) hide(); }, { passive: true });
 }
