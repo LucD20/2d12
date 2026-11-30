@@ -6,6 +6,35 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
 
 
+## PLAYTEST 19 (2026-11-30; NOT BUILT: Lucas, "Don't apply any changes, add to the log alongside the other bug/improvements, we will run them after the review of Playtest"; the review: `book/playtest-19.md`; screenshots in `book/playtest-19/`)
+
+**Bugs**
+- [ ] **AP not regained: in round 3, the first Grave Wisp and Kaela.** The log shows GW1 in round 2 as "[AP 0/3, kept 3]". With PLAYTEST 18's Sylwen, the third report since v0.0.584. Needs the version and the console lines ("its turn ended without its regain", "regained late (at its turn's start)").
+- [ ] **The "Triggered:" line on a chat card has a transparent background** (`stackpanel.mjs chainSummaryHtml`, `.twod12-rx-chain`). Check first whether the cleanup's CSS move (v0.0.586 / 587) dropped its rule.
+- [ ] **Lay On Hands' Advance doesn't use the straight-line bar** as Charge does (the book: "You Advance 5 squares in a straight line toward the target").
+- [ ] **A ruler waypoint on a foe's square is refused** ("ending your movement on the same space isn't allowed"): a waypoint is not the end of the movement.
+- [ ] **An Evade through an ally's space:** the rule's count is right (the ally's space costs nothing extra), but Foundry's ruler counts 3 squares for an Evade 2 and starts another Advance.
+- [ ] **With a token selected during a Minion's turn, Lucas can't unselect it to pick a Minion.**
+- [ ] **Creatures out of the combat trigger Reactions:** only creatures in the encounter should.
+
+**The roll dialog**
+- [ ] **The Critical row's dice colors (the red and the blue) are too dark** (`playtest-19/1-crit-dice.png`).
+- [ ] **Psychic (Ps) damage shows in gold** in the Tier rows (`playtest-19/2-ps-gold.png`); the Critical row shows its own color.
+
+**The chat cards (multi-target)**
+- [ ] **No line explaining Doomed** ("Doomed: the two lowest, 5 · 2, no Doubles") on a multi-target card; **color "1 Boon · Doomed"** instead (`playtest-19/3-doomed-line.png`).
+- [ ] **One "Apply all" for the card,** not one for each Tier; **the dice icons and their numbers a little bigger** (`playtest-19/4-apply-all.png`).
+- [ ] **A way to re-target after damage is rolled and before Apply all** (Pass Through's card has none).
+
+**The HUD and the map**
+- [ ] **Charge starts its movement button by itself** (the Charge's Setup runs on use).
+- [ ] **Reorder the HUD's Actions, per client** (Lucas). **The default on the Action tab:** by AP, 0 first, then 1, and so on; an Action with several Versions sits by its smallest cost (Judge, 0 AP, at the top); the same cost alphabetically. **On the Basic tab:** alphabetically, whatever the AP.
+- [ ] **Lucas's question, for the redesign after Stage 0 (with the path search):** should an Advance's area update when a waypoint is placed during the drag, or is that too finicky? Claude's view: useful (the area would show what is left from the waypoint), but it hooks into Foundry's ruler mid-drag, the code behind several of this list's movement bugs; better done with the path search than alone.
+
+**Mockup passes (Lucas: no changes, even if asked, until the mockups)**
+- [ ] **The Situational tab, one mockup pass for all of it:** Minion selection is too small, its words too small; gather everything else on that tab first, a mockup for each piece, in its own pass.
+- [ ] **The end-of-turn text becomes an "X Turn" tracker:** fixed at the bottom, the AP the turn started with, updated after each Action used (it still shows pips as if counting the AP kept, and the AP regained at the turn's start). A mockup run first.
+
 ## PLAYTEST 18 (2026-11-30; open; the review: `book/playtest-18.md`, sections 3 and 4)
 
 - [ ] **Sylwen had no AP regained for round 2** (Lucas: "Aveline for some reason didn't regain APs on round 2", then "I mean the round 2 non AP regain" was Sylwen). She was 4th of 8 in round 1, **not the round-wrap case**; the log's round 2 line reads "[AP 4/4]", so most likely the safety net at her turn's start gave them back. The report doesn't say the version (v0.0.583 or v0.0.584, which changed the turn-change hook: `combat.mjs endedFromOpen`). **To check:** which version; the console lines ("its turn ended without its regain" from the turn change, or "regained late (at its turn's start)" from `combat.mjs` line 427); when he saw it (during the enemies' turns, or at her own). Ask Lucas to paste them with the next report.
