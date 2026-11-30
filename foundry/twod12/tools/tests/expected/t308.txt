@@ -15,7 +15,7 @@ true true
 "\"You are @Condition[vulnerable|value:1|eot] and @Condition[prone]{Prone}.\"" -> You are Vulnerable 1 and Prone.
 "@Move[pull|distance:2]" -> Pulled 2
 "@Condition[bleed]" -> Lingering
-the dialog carries the cards' color tokens (dark theme): true | in the theme: true
+the dialog carries the cards' color tokens (dark theme): false | in the theme: true
 --- the Token HUD above the interface
 true
 --- a Large token in a wall

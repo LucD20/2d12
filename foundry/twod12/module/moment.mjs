@@ -17,6 +17,7 @@ import { sysLine } from "./sysmsg.mjs";
 import { esc } from "./util.mjs";
 import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Action
 import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
+import { syncStackPanel, dropStackMoment, registerStackPanel, chainSummaryHtml } from "./stackpanel.mjs";   // UI Overhaul Phase 2: Option A LIFO Stack Panel
 const F = "twod12", SOCKET = "system.twod12";
 
 /** The moments. who: the side of the creature the moment is about, seen from the Reaction's owner. */
@@ -546,6 +547,7 @@ async function cancelMoment(L, deleted = false) {
   st.done = true; st.cancelled = true; st.resolving = false; st.closed = "Cancelled by the GM: no Reaction resolved.";
   live.delete(st.id);
   try { O.dropOverlay(st.id); } catch (e) { /* no canvas */ }
+  try { dropStackMoment(st.id); } catch (e) { /* no DOM */ }
   if (!deleted) await redraw(L);
   L.resolve({ id: "", used: [], cancelled: true });
 }
@@ -596,6 +598,7 @@ async function resolveStack(L) {
   st.resolving = false; st.done = true; st.resolvedAt = Date.now();
   freezePositions(st);
   // v0.0.392 (Lucas: "When no reaction is taken, just remove the reaction chat message to unclutter the chat")
+  try { dropStackMoment(st.id); } catch (e) { /* no DOM */ }
   if (!st.rows.some(r => r.state === "use")) {
     try { (await import("./enclog.mjs")).logReactionMoment(st); } catch (e) { /* no log */ }
     try { await L.msg?.delete(); } catch (e) { console.warn("twod12 | Reactions message", e); }
@@ -604,13 +607,18 @@ async function resolveStack(L) {
     L.resolve({ id: st.id, used, never: !!st.base?.never });
     return;
   }
-  // v0.0.278 (Lucas: "after its resolve, put the chat message at the bottom"): the resolved line is posted again under the Reactions' cards
-  // and the live message is removed (still one message for the moment)
-  L.msg = await toBottom(L.msg, st);
+  // UI Overhaul Phase 2 (Option A): attach resolved chain in-place on triggering Attack/Damage cards (no delete-and-repost churn);
+  // standalone moments (e.g. movement reactions) still finalize their resolved card at the bottom via toBottom.
+  const attached = ["against", "landed"].includes(st.base?.kind) && st.base?.msgId && !st.base?.never
+    ? await attachReactionChain(st.base.msgId, st)
+    : false;
+  if (attached) {
+    try { await L.msg?.delete(); } catch (e) { console.warn("twod12 | Reactions message", e); }
+    L.msg = null;
+  } else {
+    L.msg = await toBottom(L.msg, st);
+  }
   try { (await import("./enclog.mjs")).logReactionMoment(st); } catch (e) { /* no log */ }
-  // v0.0.347: the triggering card reprinted under the chain; v0.0.348 (Lucas: "only after the Reaction is resolved: Club -> Rebuke, Appeal
-  // Save, damage, apply -> Club's card"): a Reaction that deals damage waits for its damage to be applied (reprintAfter)
-  if (["against", "landed"].includes(st.base?.kind) && st.base?.msgId && !st.base?.never) { try { await reprintAfter(st.base.msgId, st.rows.filter(r => r.state === "use" && r.result === "done")); } catch (e) { console.warn("twod12 | reprint", e); } }
   live.delete(st.id);
   finished.set(st.id, { st, msg: L.msg });
   if (finished.size > 20) finished.delete(finished.keys().next().value);
@@ -885,6 +893,9 @@ export function rxRender(msg, html) {
   if (!el?.querySelectorAll) return;
   if (st.v !== 2) return oldRender(st, el);   // a message from before v0.0.275
   try { O.syncOverlay(st); } catch (e) { /* no canvas */ }
+  try { syncStackPanel(st, msg.id); } catch (e) { /* no DOM */ }
+  const hostMsg = el.closest?.(".chat-message") ?? el;
+  if (hostMsg?.classList) hostMsg.classList.toggle("twod12-rx-live-hidden", !st.done);
   el.querySelectorAll(".rx-av img").forEach(img => img.addEventListener("error", () => img.remove(), { once: true }));
   if (st.done) {
     const card = el.querySelector(".rx2");
@@ -1051,7 +1062,7 @@ const waitingReprints = [];
 /** Pure: does this Action deal damage (a Tier with a damage instance)? */
 export const dealsDamage = item => (item?.system?.versions ?? []).some(v => ["t1", "t2", "t3"].some(t => (v?.[t] ?? []).length));
 /** Reprint now when no used Reaction deals damage; else when their damage has been applied (or at the end of the turn, at the latest). */
-async function reprintAfter(msgId, usedRows) {
+export async function reprintAfter(msgId, usedRows) {
   const reactors = new Set();
   for (const r of usedRows ?? []) { const a = actorOf(docSync(r.actorUuid)); if (dealsDamage(a?.items?.get?.(r.itemId))) reactors.add(a.uuid); }
   if (!reactors.size) return reprintCard(msgId);
@@ -1075,21 +1086,32 @@ export function registerReprintHooks() {
   Hooks.on("updateChatMessage", msg => { try { reprintOnApplied(msg); } catch (e) { console.warn("twod12 | reprint", e); } });
   Hooks.on("combatTurnChange", () => { if (waitingReprints.length) flushReprints(); });   // the turn ended without the damage: reprinted anyway
 }
+/** UI Overhaul Phase 2 (Option A): appends/updates a resolved Reaction chain block in-place on the triggering Chat card (zero repost churn). */
+export async function attachReactionChain(msgId, st) {
+  const m = msgId ? game.messages?.get?.(msgId) : null;
+  const block = chainSummaryHtml(st);
+  if (!m || !block || (!m.isOwner && !game.user?.isGM)) return false;
+  const cur = String(m.content ?? "");
+  const re = new RegExp(`<div class="twod12-rx-chain" data-rx-chain="${String(st.id ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[\\s\\S]*?<\\/div>`);
+  const next = re.test(cur) ? cur.replace(re, block) : `${cur}${block}`;
+  try { await m.update({ content: next }); return true; } catch (e) { console.warn("twod12 | attachReactionChain", e); return false; }
+}
 export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
   // the Bestiary's rebuild (2026-11-25): "you take damage" (selfDamage, with the pools it took and the state after: extra.pools, extra.state) and
   // "an ally goes Down" (allyDown)
   const kinds = [...(dealt > 0 && from?.strike ? ["strikeDamage"] : []), ...(dealt > 0 ? ["allyDamage", "selfDamage"] : []), ...(wentDown ? ["wouldDown", "allyDown"] : [])];
   if (!kinds.length) return;
-  // v0.0.535 (Dying Flare): the owner's damage reached its Pool: its own Trigger, offered before the others (a Down creature, alone: collectReactions)
-  if (wentDown) (async () => {
-    const subject = party(actor), source = await sourceOf(from), plain = `<b>${nameOf(subject)}</b>'s damage reaches its Health Pool`;
-    const base = { kind: "landed", label: "Down", face: faceOf(source ?? subject), target: faceOf(subject), dealt };
-    await openMoment({ kinds: ["selfDowned"], subjects: [subject], source, only: "trigger", plain, lead: plain, base });
-  })().catch(e => console.warn("twod12 | Reactions", e));
+  // UI Overhaul Phase 2: run selfDowned (e.g. Dying Flare / Shriek) sequentially before other landed Triggers so stack prompts never collide.
   (async () => {
     const source = await sourceOf(from), subject = party(actor);
+    const dmgMsgId = lastCardId(m => !!(m.getFlag?.(F, "ccDmg") || m.getFlag?.(F, "dmgCard")));
+    if (wentDown) {
+      const downPlain = `<b>${nameOf(subject)}</b>'s damage reaches its Health Pool`;
+      const downBase = { kind: "landed", label: "Down", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
+      await openMoment({ kinds: ["selfDowned"], subjects: [subject], source, only: "trigger", plain: downPlain, lead: downPlain, base: downBase });
+    }
     const plain = wentDown ? `<b>${nameOf(subject)}</b> goes Down` : `<b>${nameOf(subject)}</b> takes <b>${dealt}</b> damage${source ? ` from <b>${nameOf(source)}</b>` : ""}`;
-    const base = { kind: "landed", label: wentDown ? "Down" : from?.strike ? "Strike" : "Damage", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: lastCardId(m => !!(m.getFlag?.(F, "ccDmg") || m.getFlag?.(F, "dmgCard"))) };   // v0.0.347: the damage card (reprinted after the chain)
+    const base = { kind: "landed", label: wentDown ? "Down" : from?.strike ? "Strike" : "Damage", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
     await openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
@@ -1241,6 +1263,7 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
 const moving = new Map();   // token id -> { forced, evading }, on the client that moves it
 export function registerMomentHooks() {
   try { O.registerOverlayHooks(); } catch (e) { console.warn("twod12 | Reaction overlay", e); }   // v0.0.275: the map overlay
+  try { registerStackPanel({ answer: (st, choice, row) => send(st, choice, row), openItem: openRowItem }); } catch (e) { console.warn("twod12 | Stack panel", e); }   // UI Overhaul Phase 2: Option A LIFO Stack Panel
   registerLateResults();   // v0.0.276: an attack rolled after its slab resolved (Opportunity Attack's Weapon Attack) still gets its chip
   registerReprintHooks();   // v0.0.348: the triggering card reprinted once the Reaction's damage is applied
   Hooks.on("preMoveToken", (doc, movement, operation) => {

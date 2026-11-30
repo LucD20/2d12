@@ -17,6 +17,6 @@ damage to itself counts with its side: true | the table's 7 columns: true
 a Basic Action's new rating updated in place (not replaced): true
 the HUD's classes switch with its content (the jump): true
 Reach (X) on NPCs only: true | the Frequency word on Reactions only: true
-a Slowed AP pip keeps its look on dark: true
+a Slowed AP pip keeps its look on dark: false
 --- the book
 Stacking: Judge-type effects per giver; conditions keep Chapter 8's rule: true

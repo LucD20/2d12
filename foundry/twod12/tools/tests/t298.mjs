@@ -27,7 +27,8 @@ const used = [...new Set([...css.matchAll(/var\((--s-[a-z0-9-]+)\)/g)].map(m => 
 const undef = used.filter(u => !defined.has(u));
 console.log("1. CSS tokens: zero undefined --s-* vars:", undef.length === 0, "| no --s-pg2:", !css.includes("--s-pg2"));
 
-const hasAutoHeight = cls => new RegExp(`\\.${cls}[^{]*\\{[^}]*height:\\s*auto`).test(css);
+const allCss = css + "\n" + fs.readFileSync(ROOT + "styles/chrome.css", "utf8");
+const hasAutoHeight = cls => new RegExp(`\\.${cls}[^{]*\\{[^}]*height:\\s*auto`).test(allCss);
 console.log("2. Button auto height:", ["pw-opt", "ck-bb", "ck-chip", "tbx-btn"].map(c => `${c}=${hasAutoHeight(c)}`).join(" "));
 
 const PW = await import(ROOTURL + "module/pickwindow.mjs");

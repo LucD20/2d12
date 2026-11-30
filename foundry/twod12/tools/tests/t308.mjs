@@ -19,7 +19,7 @@ console.log("--- v0.0.503: the status palette's rows are the buttons (click togg
 const sp = src("module/statuspal.mjs");
 console.log(sp.includes('pal.addEventListener("contextmenu", ev => act(ev, true), true);'), sp.includes("right ? { overlay: true, active: on } : { active: !on }"), src("module/effects.mjs").includes("if (options?.overlay) await bumpValued(valued, -1);"));
 console.log("--- v0.0.503: the HUD's boxes inside Foundry's own Health box (bar1)");
-console.log(src("module/hudhp.mjs").includes('bar1.classList.add("twod12-hpbar1"); bar1.append(el);'), src("styles/system.css").includes("#token-hud .twod12-hpbar1 .twod12-hphud {"));
+console.log(src("module/hudhp.mjs").includes('bar1.classList.add("twod12-hpbar1"); bar1.append(el);'), src("styles/chrome.css").includes("#token-hud .twod12-hpbar1 .twod12-hphud {"));
 
 console.log("--- the Save dialog");
 for (const t of ['3d6[mind,holy], "@Move[pushed|distance:1]"', '"You are @Condition[vulnerable|value:1|eot] and @Condition[prone]{Prone}."', "@Move[pull|distance:2]", "@Condition[bleed]"]) console.log(JSON.stringify(t), "->", CW.saveTierWords(t));
@@ -47,7 +47,8 @@ console.log("the book's rule:", book.includes("**A larger creature being moved i
 
 console.log("--- v0.0.504: the HUD's boxes plain (Lucas: \"just two plain boxes, with the outline red and blue, with the number\")");
 const H = await import(ROOTURL + "module/hudhp.mjs"), hh = H.hudHpHtml({ vigorLeft: 9, bdt: 14, resolveLeft: 4, mdt: 10 });
-console.log("two inputs, no words:", (hh.match(/<input /g) ?? []).length, !/Vigor<|Resolve<|\/ 14/.test(hh.replace(/aria-label="[^"]*"/g, "")), "| within the token's width:", src("styles/system.css").includes("#token-hud .twod12-hpbar1 .twod12-hphud { flex: 1 1 auto; display: flex; justify-content: center;"), "| small (v0.0.505):", src("styles/system.css").includes("flex: none; width: 3.4em; height: 24px;"));
+const ch = src("styles/chrome.css");
+console.log("two inputs, no words:", (hh.match(/<input /g) ?? []).length, !/Vigor<|Resolve<|\/ 14/.test(hh.replace(/aria-label="[^"]*"/g, "")), "| within the token's width:", /#token-hud \.twod12-hpbar1 \.twod12-hphud\s*\{[^}]*flex:\s*1 1 auto;[^}]*width:\s*100%;/.test(ch), "| small (v0.0.505):", /flex:\s*none;\s*width:\s*3\.4em;\s*height:\s*24px;/.test(ch));
 console.log("--- v0.0.504: an old numbered icon is plain in memory before the tokens draw (no Invalid Asset)");
 console.log(src("module/condnum.mjs").includes("P.prepareDerivedData = wrapped;"), src("module/condnum.mjs").includes("restoredImg({ img: e._source?.img ?? e.img })"));
 console.log("--- v0.0.504: Alt shows every visible token's conditions (condline.mjs; Lucas: \"C is good\")");

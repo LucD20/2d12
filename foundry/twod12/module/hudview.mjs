@@ -7,7 +7,7 @@
 import { placedHtml } from "./marks.mjs";   // v0.0.532: the Marks entry (the marks a creature placed; not the AP marks below)
 import { esc } from "./util.mjs";
 
-export const HUD_TABS_PC = [["act", "Actions"], ["rx", "Reactions"], ["basic", "Basic"], ["esc", "Escalation"]];
+export const HUD_TABS_PC = [["act", "Actions"], ["rx", "Reactions"], ["basic", "Basic"]];
 export const HUD_TABS_NPC = [["act", "Attacks"], ["rx", "Reactions"], ["basic", "Basic"]];
 export const FREQ_ORDER = ["granted", "atwill", "turn", "round", "encounter", "daily", "none"];
 export const FREQ_LABEL = { granted: "Granted", atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily", none: "No Frequency" };
@@ -43,7 +43,7 @@ export function barHtml(b) {
   const negCls = left < 0 ? " neg" : "";
   // the Bestiary's rebuild (2026-11-25): a Minion's ticks, one segment each (b.ticks), "1/2 ticks"
   const segs = b.ticks ? `<em style="--n:${max}"></em>` : "", word = b.ticks ? ` tick${max === 1 ? "" : "s"}` : "";
-  return `<div class="hb-bar ${esc(b.cls)}${negCls}" title="${esc(`${b.name}: ${left} of ${n0(b.max)} left${nl ? ` (${nl} Nonlethal damage)` : ""}`)}"><i style="width:${pct(fill)}%"></i>${nl ? `<u style="left:${pct(fill)}%;width:${pct(nl)}%"></u>` : ""}${segs}<span><b>${left}/${n0(b.max)}${word}</b></span></div>`;
+  return `<div class="hb-bar ${esc(b.cls)}${negCls}" title="${esc(`${b.name}: ${left} of ${n0(b.max)} left${nl ? ` (${nl} Nonlethal damage)` : ""}`)}"><i style="width:${pct(fill)}%"></i>${nl ? `<u style="left:${pct(fill)}%;width:${pct(nl)}%"></u>` : ""}${segs}<span class="hb-blbl">${esc(b.name ?? "")}</span><span class="hb-bval"><b>${left}/${n0(b.max)}${word}</b></span></div>`;
 }
 const barsHtml = bars => `<div class="hb-bars">${(bars ?? []).map(barHtml).join("")}</div>`;
 /** A state tag: Bloodied, Strained, or the Down state (one word, never only a tint). */
@@ -75,7 +75,8 @@ export function lineHtml(l) {
   const cls = ["hb-ln", l.used ? "used" : "", l.pass ? "pass" : "", l.ready ? "ready" : "", l.dim ? "dim" : ""].filter(Boolean).join(" ");
   // v0.0.393 (Lucas: "difficult to see what has been used"): a used Action shows the word, not struck stamps; its name is struck through
   const stamps = l.pass ? `<span class="hb-pv">${esc(l.state ?? "")}</span>` : `${l.used ? '<span class="hb-pv used">used</span>' : ""}${(l.stamps ?? []).map(stamp).join("")}`;   // v0.0.453: a used one keeps its stamps (struck, clickable)
-  return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.pass ? "" : ` data-hud="line"`}><b>${esc(l.name)}</b><span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
+  const apHint = l.escTag ? `<span class="h3-esc">${esc(l.escTag)}</span>` : ((l.stamps ?? []).length ? `<span class="h3-ap">${esc((l.stamps ?? []).map(s => String(s.label).replace(/\s*AP$/, "")).join("/"))}</span>` : "");
+  return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.pass ? "" : ` data-hud="line"`}><b>${esc(l.name)}</b>${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
 }
 /** The columns of a tab: one per Frequency that has something, its word with its small square on a rule. cols = [{ key, label, fq, lines, more }] */
 export const colsHtml = cols => (cols.length
@@ -174,11 +175,22 @@ export function hidingHtml(h) {
   const head = `<button type="button" class="h h3-hd-fold" data-hud="hidefold" aria-expanded="${h.folded ? "false" : "true"}"><b>Hiding</b><span class="tg">${h.rows.some(r => r.state === "pointed") ? "Hide, Point Out" : "from Hide"}${h.rows.length ? ` \u00b7 ${h.rows.length}` : ""}</span><i class="fa-solid fa-chevron-${h.folded ? "right" : "down"}" aria-hidden="true"></i></button>`;
   return `<div class="h3-si h3-hd${h.folded ? " folded" : ""}">${head}${h.folded ? "" : `${add}${rows}`}</div>`;
 }
+/** Phase 5: Current Target Glance card shown in the right pane when a token is targeted. */
+export function targetGlanceHtml(t) {
+  if (!t) return "";
+  const ini = String(t.name ?? "?").slice(0, 2).toUpperCase();
+  const por = t.img ? `<img class="tg-img" src="${esc(t.img)}" alt="">` : `<span class="tg-ini">${esc(ini)}</span>`;
+  const pills = (t.pills ?? []).length
+    ? `<div class="tg-states">${t.pills.map(p => `<span class="tg-pill${p.cls ? ` ${esc(p.cls)}` : ""}">${esc(p.text)}</span>`).join("")}</div>`
+    : "";
+  const coverHtml = t.cover ? `<span>Cover: <b>${esc(t.cover)}</b></span>` : "";
+  const extraHtml = t.extra ? `<button type="button" class="tg-next" data-hud="nexttarget">${esc(t.extra)} \u25b8</button>` : "";
+  return `<div class="tg-card"><div class="tg-head"><div class="tg-port">${por}</div><div class="tg-who"><div class="tg-name">${esc(t.name)}</div>${t.sub ? `<div class="tg-meta">${esc(t.sub)}</div>` : ""}</div>${t.dist ? `<span class="tg-dist">${esc(t.dist)}</span>` : ""}</div>${pills}<div class="tg-foot"><span class="tg-fl">${coverHtml}${extraHtml}</span><button type="button" class="tg-clr" data-hud="cleartarget">Clear \u00d7</button></div></div>`;
+}
+
 /**
- * D3 / D7: the right column. s = { rx, grants, cancels, prone: sitItem | null, tiles: [hand tile] | null, view }
- * v0.0.446 (Lucas: the Situational section was cut by the Hands and the macro bar: "Make each a tab, but only show the 'Situational' tab when
- * there is something happening. When it happens, change tabs to the situational automatically"): two panes, Situational (urgent prompts above
- * passive options like Granted / Prone) and Hands / Macros.
+ * Phase 5 Right Pane: Situational (Urgent prompts pinned above expandable trackers) + Current Target Glance.
+ * Tabs show ONLY for whichever pane(s) have content; when both are empty the tab bar hides completely (zero layout shift).
  */
 export function rightHtml(s = {}) {
   const rxs = (s.rxs ?? (s.rx ? [s.rx] : [])).filter(Boolean);
@@ -187,63 +199,69 @@ export function rightHtml(s = {}) {
   const chargeHtml = s.charge ? sitItemHtml(s.charge) : "";   // v0.0.514: the Charge's Basic Attack (1A), urgent (it pulses)
   const otherRxHtml = otherRxs.map(r => `<div class="h3-rxjump"><span class="rj-txt"><b>${esc(r.who)}</b> \u00b7 ${esc(r.name)} (${esc(r.cost)})</span><button type="button" class="hb-btn" data-hud="pickactor" data-actor="${esc(r.actorUuid)}">Select</button></div>`).join("");
   const avail = [];
-  // v0.0.529 (the sit-fixed mockup, rule A): one line a source, each with its own Cancel at its right end, the source's name cut with an ellipsis
-  // (it was one line "Granted by A, B" and then two Cancel buttons that did not say which)
   if ((s.grants ?? []).length) {
     const cancels = s.cancels ?? [], mine = new Set(cancels.map(x => x.effect));
-    const group = (head, lines, x) => `<div class="hb-gr"><div class="hb-grh"><span class="src">${head}</span>${x ? `<button type="button" class="hb-btn q" data-hud="grantcancel" data-effect="${esc(x.effect)}">Cancel</button>` : ""}</div>${lines.map(lineHtml).join("")}</div>`;
+    const group = (head, lines, x) => `<div class="hb-gr${lines.every(l => l.wait) ? " wait" : ""}"><div class="hb-grh"><span class="src">${head}</span>${x ? `<button type="button" class="hb-btn q" data-hud="grantcancel" data-effect="${esc(x.effect)}">Cancel</button>` : ""}</div>${lines.map(lineHtml).join("")}</div>`;
     for (const x of cancels) { const lines = s.grants.filter(l => l.grant?.effect === x.effect); if (lines.length) avail.push(group(`Granted by ${esc(x.source)}`, lines, x)); }
     const rest = s.grants.filter(l => !mine.has(l.grant?.effect));
     if (rest.length) avail.push(group("Granted", rest, null));
   }
-  // v0.0.463 (Lucas: "prone should be low priority, moving under new situational effects"): Prone's Stand / Crawl goes after the asks (below)
-  if (s.hiding) avail.push(hidingHtml(s.hiding));   // v0.0.517: Hiding (not urgent), before Prone
-  if (s.placed) avail.push(placedHtml(s.placed));   // v0.0.532: the marks placed by this creature (marks.mjs), after Hiding
-  if (s.carried) avail.push(placedHtml(s.carried));   // v0.0.534: the marks on this creature ("Marked by"), next to it
+  if (s.hiding) avail.push(hidingHtml(s.hiding));
+  if (s.placed) avail.push(placedHtml(s.placed));
+  if (s.carried) avail.push(placedHtml(s.carried));
   if (s.prone) avail.push(sitItemHtml(s.prone));
   for (const ex of s.extras ?? []) avail.push(sitItemHtml(ex));
   if (s.notes) avail.push(`<div class="h3-si"><div class="t">${esc(s.notes)}</div></div>`);
-  const tiles = s.tiles ?? [];
-  const hands = tiles.length ? `<div class="h3-hands">${tiles.map(t => `<button type="button" class="h3-hand${t.free ? " free" : ""}${t.warn ? " warn" : ""}" data-hud="hands" data-hand="${esc(t.hand ?? "")}" aria-label="${esc(t.tip ?? t.name)}"><span>${esc(t.name)}</span><b>${esc(t.grip)}</b></button>`).join("")}</div>` : "";
-  // v0.0.449 (Lucas, g2-hotbar: "Hands and macro should be in the same tab still, only the situational is new"): two panes, the Hands over the
-  // macro bar ("main") and Situational; the tabs show only while something waits
+
   const urgCount = rxs.length + otherRxs.length + (s.charge ? 1 : 0);
   const urg = urgCount > 0, count = urgCount + avail.length;
-  const has = count > 0, view = has && (s.view === "sit" || !s.view) ? "sit" : "main";
+  const hasSit = count > 0, hasTgt = !!s.target, hasAny = hasSit || hasTgt;
+  const view = hasSit && (s.view === "sit" || !hasTgt) ? "sit" : hasTgt ? "tgt" : "empty";
   const tab = (k, label) => `<button type="button" class="h3-rt h3-rt-${k}" role="tab" data-hud="rtab" data-rtab="${k}" aria-selected="${k === view}">${label}</button>`;
-  const sitLbl = `Situational<span class="h3-rcnt">${count || ""}</span>`;
-  const tabs = `<div class="h3-rtabs" role="tablist">${tab("sit", sitLbl)}${tab("main", hands ? "Hands" : "Macros")}</div>`;
-  // the pick bar, a Forced Movement, a Setup's movement and End movement ask in .hb-ask (pickbar.mjs, move.mjs, setup.mjs: hudAskSlot); v0.0.529 (the
-  // sit-fixed mockup, rule A 5 and 6): it is the tab's first thing, so a Reaction that arrives meanwhile goes under the question and can't push it
+  const sitLbl = `<i class="h3-udot" aria-hidden="true"></i>Situational<span class="h3-rcnt">${count || ""}</span>`;
+  const tgtLbl = `Target<span class="h3-rcnt">${s.targetCount || (hasTgt ? 1 : "")}</span>`;
+  const tabs = `<div class="h3-rtabs" role="tablist">${tab("sit", sitLbl)}${tab("tgt", tgtLbl)}</div>`;
   const availHtml = avail.length ? `<div class="h3-sit-avail">${avail.join("")}</div>` : "";
-  return `<div class="h3-side${has ? " has-sit" : ""}${urg ? " has-urg" : ""}" data-rtab="${view}">${tabs}<div class="h3-pane h3-p-sit"><div class="h3-sit${has ? " on" : ""}${urg ? " urg" : ""}"><div class="hb-ask"></div><div class="h3-sit-urg">${rxHtml}${chargeHtml}${otherRxHtml}</div>${availHtml}</div></div>`
-    + `<div class="h3-pane h3-p-main">${hands}<div class="h3-hot"></div></div></div>`;
+  return `<div class="h3-side${hasSit ? " has-sit" : ""}${hasTgt ? " has-tgt" : ""}${hasAny ? " has-any" : ""}${urg ? " has-urg" : ""}" data-rtab="${view}">${tabs}`
+    + `<div class="h3-pane h3-p-sit"><div class="h3-sit${hasSit ? " on" : ""}${urg ? " urg" : ""}"><div class="hb-ask"></div><div class="h3-sit-urg">${rxHtml}${chargeHtml}${otherRxHtml}</div>${availHtml}</div></div>`
+    + `<div class="h3-pane h3-p-tgt">${targetGlanceHtml(s.target)}</div>`
+    + `<div class="h3-pane h3-p-empty"><span class="h3-empty-msg">No target or active situational effects</span></div>`
+    + `</div>`;
 }
-/** D2: the identity column. m: the bar's model (tokenBarHtml). */
+
+/** Phase 5 Lean Left Identity Column: Portrait+Guard, Name, Vigor/Resolve bars, Framed AD/WD + BO/MI/AP/IN, Hands + Conditions footer. */
 function idHtml(m) {
-  const pair = (k, v, cls = "", attrs = "") => `<span class="h3-p${cls ? ` ${cls}` : ""}"${attrs}><span class="k">${esc(k)}</span><b>${esc(v)}</b></span>`;
   const d = Object.fromEntries((m.defs ?? []).filter(x => x.key).map(x => [x.key, x]));
-  const attr = x => `<button type="button" class="h3-p at" data-hud="attr" data-key="${esc(x.data?.key ?? "")}" aria-label="${esc(`${x.word}: click a Check, Shift-click a Save`)}"><span class="k">${esc(x.word)}</span><b>${esc(x.value)}</b></button>`;
-  const rally = m.rally ? `<span class="h3-p" data-hud="res" data-res="rally"><span class="k">Rally</span><b>${n0(m.rally.left)}/${n0(m.rally.max)}</b></span><button type="button" class="hb-btn" data-hud="steel">Steel Yourself</button>` : (m.tag ? tagHtml(m.tag) : "");
-  const escIn = m.escMax ? `<span class="h3-p" data-hud="res" data-res="esc"><span class="k">Esc.</span>${escHtml(m.escN, m.escMax)}<b>${n0(m.escN)}</b></span>` : "";
-  return `<div class="h3-id"><div class="nm"><b>${esc(m.name)}</b><small>${esc(m.sub ?? "")}</small></div>${barsHtml(m.bars)}`
-    + `<div class="h3-l">${pair("Guard", n0(m.guard))}${rally}${m.rally && m.tag ? tagHtml(m.tag) : ""}</div>`
-    + `<div class="h3-l">${m.marks ? `<span class="h3-p" data-hud="res" data-res="ap"><span class="k">AP</span>${m.marks}</span>` : '<span class="m">Out of combat</span>'}${escIn}</div>`
-    + condsHtml(m.conds ?? [])
-    + `<div class="h3-l rule">${["ad", "wd", "speed"].filter(k => d[k]).map(k => pair(d[k].word, d[k].value, d[k].chg ? "chg" : "")).join("")}<i class="sep"></i>${["weapon", "power"].filter(k => d[k]).map(k => pair(d[k].word, d[k].value)).join("")}</div>`
-    + `<div class="h3-l">${(m.defs ?? []).filter(x => x.hud === "attr").map(attr).join("")}</div></div>`;
+  const defCell = k => d[k] ? `<div class="h3-sc def${d[k].chg ? " chg" : ""}" aria-label="${esc(d[k].tip ?? d[k].word)}"><span class="k">${esc(d[k].word)}</span><b>${esc(d[k].value)}</b></div>` : "";
+  const attrBtn = x => `<button type="button" class="h3-sc at" data-hud="attr" data-key="${esc(x.data?.key ?? "")}" aria-label="${esc(`${x.word}: click a Check, Shift-click a Save`)}"><span class="k">${esc(x.label ?? x.word)}</span><b>${esc(x.value)}</b></button>`;
+  const por = `<div class="hb-por" data-hud="sheet" data-tab="actions" aria-label="Open Sheet">${m.img ? `<img src="${esc(m.img)}" alt="">` : `<span>${esc((m.name ?? "?").slice(0, 2).toUpperCase())}</span>`}${n0(m.guard) > 0 ? `<span class="h3-guard" aria-label="Guard ${n0(m.guard)}">${n0(m.guard)}</span>` : ""}<button type="button" class="hb-fold" data-hud="fold" aria-label="Fold the HUD">&#9662;</button></div>`;
+  const tiles = m.right?.tiles ?? [];
+  const handsHtml = tiles.length
+    ? `<div class="h3-hands">${tiles.map(t => `<button type="button" class="h3-hbtn${t.free ? " free" : ""}${t.warn ? " warn" : ""}" data-hud="hands" data-hand="${esc(t.hand ?? "main")}" aria-label="${esc(t.tip ?? t.name)}"><span class="h3-htxt">${esc(t.name)}</span>${t.grip ? `<b class="h3-hgrip">${esc(t.grip)}</b>` : ""}</button>`).join("")}</div>`
+    : (m.handsSummary ? `<span class="h3-htxt-static">${esc(m.handsSummary)}</span>` : `<span class="h3-htxt-static"></span>`);
+  const conds = sortConds(m.conds ?? []);
+  const hasBuff = conds.some(c => c.pol === "buff"), hasDebuff = conds.some(c => c.pol === "debuff");
+  const condBtn = conds.length
+    ? `<button type="button" class="h3-cmore" data-hud="condpop" aria-expanded="false" aria-label="${esc(`Show all ${conds.length} conditions and effects`)}">${hasBuff ? '<i class="h3-cdot buff"></i>' : ""}${hasDebuff ? '<i class="h3-cdot debuff"></i>' : ""}<span>+${conds.length}</span></button>`
+    : "";
+  return `<div class="h3-id">`
+    + `<div class="h3-top">${por}<div class="nm"><b>${esc(m.name)}</b><small>${esc(m.sub ?? "")}</small></div>${m.tag ? tagHtml(m.tag) : ""}</div>`
+    + barsHtml(m.bars)
+    + `<div class="h3-stats"><div class="h3-sg defs">${defCell("ad")}${defCell("wd")}</div><i class="h3-sgap"></i><div class="h3-sg attrs">${(m.defs ?? []).filter(x => x.hud === "attr").map(attrBtn).join("")}</div></div>`
+    + `<div class="h3-foot">${handsHtml}${condBtn}</div>`
+    + `</div>`;
 }
 
 /**
  * The bar. m = { npc, name, img, sub, bars, guard, rally: { left, max } | null, marks, escN, escMax (0: none), defs: [{ k, label, value, tip, chg, hud, data }],
  * tabs: [{ k, label, count }], tab, cols, side, folded, cond (folded: one line of conditions), rxAlert (the tab pulses) }
- * v0.0.441: with m.h3 (every bar now) the approved layout: idHtml, the Basic tab's groups (m.basicGroups), rightHtml (m.right).
+ * Phase 5: 4-zone Fixed-Height Editorial Ledger: Lean Identity | 3-Tab Scrollable Action Deck | Situational/Target Pane | Far-Right 2x5 Hotbar Dock.
  */
 export function tokenBarHtml(m) {
   if (m.h3 && !m.folded) {
-    const por = `<div class="hb-por">${m.img ? `<img src="${esc(m.img)}" alt="">` : `<span>${esc((m.name ?? "?").slice(0, 2).toUpperCase())}</span>`}<button type="button" class="hb-fold" data-hud="fold" aria-label="Fold the HUD">&#9662;</button></div>`;
-    const tabs = `<div class="hb-tabs" role="tablist">${(m.tabs ?? []).map(t => `<button type="button" class="hb-tab" role="tab" aria-selected="${t.k === m.tab}" data-hud="tab" data-tab="${esc(t.k)}">${esc(t.label)} <small>${esc(String(t.count ?? ""))}</small></button>`).join("")}</div>`;
-    return `<div class="hb-bar-wrap h3-wrap">${por}${idHtml(m)}<div class="hb-mid">${tabs}${m.tab === "basic" && m.basicGroups ? basicTabHtml(m.basicGroups) : colsHtml(m.cols ?? [])}</div>${rightHtml(m.right ?? {})}</div>`;
+    const tabs = `<div class="hb-tabs" role="tablist">${(m.tabs ?? []).map(t => `<button type="button" class="hb-tab" role="tab" aria-selected="${t.k === m.tab}" data-hud="tab" data-tab="${esc(t.k)}">${esc(t.label)} <small>${esc(String(t.count ?? ""))}</small></button>`).join("")}<span class="hb-thint">Right-click: Card</span></div>`;
+    const body = m.tab === "basic" && m.basicGroups ? basicTabHtml(m.basicGroups) : colsHtml(m.cols ?? []);
+    return `<div class="hb-bar-wrap h3-wrap">${idHtml(m)}<div class="hb-mid">${tabs}<div class="hb-deck-body">${body}</div></div>${rightHtml(m.right ?? {})}<div class="h3-hot"></div></div>`;
   }
   return oldBarHtml(m);
 }

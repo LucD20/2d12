@@ -50,7 +50,7 @@ then Strained: 6 | at 6, nothing: null
 what it posted: Ogre Chieftain becomes Bloodied (Elite phase): Ogre Chieftain's Escalation rises to 3 (once an encounter). || Ogre Chieftain becomes Strained (Elite phase): Ogre Chieftain's Escalation rises to 6 (once an encounter).
 --- the Vs. colors (util.mjs vsKind; the sheets' pills and the chat badges)
 "AD"=ad "WD"=wd "AD 13"=ad "WD 14"=wd "AD/WD"=adwd "Body Save"=body "App Save"=appeal "Inst"=instinct "Bo"=body "Mi"=mind "DC"=- ""=-
-the roll's badge: <span class="cc-badge vsk-wd">WD 13</span>
+the roll's badge: none
 --- v0.0.315 (Lucas on v0.0.314)
 needs an origin (the HUD asks): Lingering false, Blinded false, Dazed false, Daunted true, Grabbed true, Sickened false, Staggered false, Taunted true
 asks its damage (Bleed's window): Lingering
@@ -62,8 +62,8 @@ an origin on the Details tab: {"name":"Grave Wisp","token":"AjaXvWGAPxEypR0a","u
 the origin is the Action's user (else it asks): Daunted true, Grabbed true, Taunted true
 a Blinded observer sees no creature by sight (Hearing is another mode): false
 --- v0.0.317 (Lucas on v0.0.316)
-a rider with buttons flows after the arrow: <div class="cc-rider cc-rflow"><span class="cc-rtext"><span class="cc-rarrow" aria-hidden="true">↳</span> [Pushed 2], and [Daunted] of you for 1 round.</span></div> | plain words keep the chip: <div class="cc-rider"><span aria-hidden="true">↳</span> <span class="cc-rchip">Pushed 2</span></div>
-a Save card with no target says so: No target yet: target the creatures, then press the target button below.
+a rider with buttons flows after the arrow: <div class="cc-rider cc-rflow"><span class="cc-rtext"><span class="cc-rarrow" aria-hidden="true">↳</span> [Pushed 2], and [Daunted] of you for 1 round.</span></div> | plain words keep the chip: <div class="cc-rider"><span class="cc-rarrow" aria-hidden="true">↳</span> <span class="cc-rchip">Pushed 2</span></div>
+a Save card with no target says so: No target yet: select tokens and click Retarget.
 the name with its origin: Daunted (Ogre) | no origin: Daunted | its own: Daunted | Prone (needs none): Prone
 --- v0.0.319 (Lucas: the Blinded Grave Wisp still had no Hearing mode)
 Hearing added to a list: [{"id":"basicSight","enabled":true,"range":0},{"id":"hearing","enabled":true,"range":null}] | to a record: {"basicSight":{"enabled":true,"range":0},"hearing":{"id":"hearing","enabled":true,"range":null}} | to nothing: [{"id":"hearing","enabled":true,"range":null}] | already there: false false

@@ -126,7 +126,7 @@ export async function saveEndAtTurnEnd(actor) {
 }
 
 /** Grabbed (and any effect with the "endsWithOrigin" rule): it ends when its origin goes Down or Unconscious. */
-// v0.0.544 (playtest 13: `ActiveEffect ... does not exist` from "twod12 | conditions"): a creature that dies gains Unconscious and Dead together,
+// v0.0.577 (playtest 13: `ActiveEffect ... does not exist` from "twod12 | conditions"): a creature that dies gains Unconscious and Dead together,
 // so this ran twice at once and the second call deleted the same Grabbed again. The effects being ended are held here; a second call skips them.
 const ENDING = new Set();
 export const endingNow = (ids, held = ENDING) => { const fresh = ids.filter(id => !held.has(id)); fresh.forEach(id => held.add(id)); return fresh; };

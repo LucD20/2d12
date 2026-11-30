@@ -1,0 +1,261 @@
+/* ============================================================================
+   2d12 UI/UX OVERHAUL — PHASE 1 FOUNDATION: REUSABLE COMPONENT PRIMITIVES
+   Direction 3: Rich Illuminated Fantasy (Flat Buttons, Option F Strike Pips)
+   ============================================================================ */
+
+/* Surfaces & Illuminated Frames */
+.twod12 .ui-frame,
+.twod12-ui.ui-frame {
+  position: relative;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+  border: 1px solid var(--ui-rule-gold);
+  box-shadow: inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner);
+  border-radius: var(--ui-radius-md);
+}
+
+.twod12 .ui-frame.ornate::before,
+.twod12 .ui-frame.ornate::after,
+.twod12-ui.ui-frame.ornate::before,
+.twod12-ui.ui-frame.ornate::after {
+  content: "\25C6";
+  position: absolute;
+  font-size: 8px;
+  color: var(--ui-rule-gold);
+  line-height: 1;
+  background: var(--ui-bg);
+  padding: 0 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.twod12 .ui-frame.ornate::before,
+.twod12-ui.ui-frame.ornate::before { top: -5px; }
+.twod12 .ui-frame.ornate::after,
+.twod12-ui.ui-frame.ornate::after { bottom: -5px; }
+
+.twod12 .ui-subframe,
+.twod12-ui .ui-subframe {
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+.twod12 .ui-band,
+.twod12-ui .ui-band {
+  background: var(--ui-band);
+  color: var(--ui-ink);
+  border-top: 1px solid var(--ui-rule-gold);
+  border-bottom: 1px solid var(--ui-border);
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+}
+
+.twod12 .ui-sc,
+.twod12-ui .ui-sc {
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+
+.twod12 .ui-tabular,
+.twod12-ui .ui-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flat Colored Buttons — Zero Bevel, Zero Gradient */
+.twod12 .ui-btn,
+.twod12-ui .ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 11px;
+  font-family: var(--ui-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid transparent;
+  box-shadow: none;
+  background-image: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.twod12 .ui-btn-primary,
+.twod12-ui .ui-btn-primary {
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+}
+.twod12 .ui-btn-primary:hover:not(:disabled),
+.twod12-ui .ui-btn-primary:hover:not(:disabled) {
+  background: var(--ui-btn-primary-hover);
+}
+
+.twod12 .ui-btn-rx,
+.twod12-ui .ui-btn-rx {
+  background: var(--ui-btn-rx-bg);
+  color: var(--ui-btn-ink-light);
+}
+.twod12 .ui-btn-rx:hover:not(:disabled),
+.twod12-ui .ui-btn-rx:hover:not(:disabled) {
+  background: var(--ui-btn-rx-hover);
+}
+
+.twod12 .ui-btn-ok,
+.twod12-ui .ui-btn-ok {
+  background: var(--ui-btn-ok-bg);
+  color: var(--ui-btn-ink-light);
+}
+.twod12 .ui-btn-ok:hover:not(:disabled),
+.twod12-ui .ui-btn-ok:hover:not(:disabled) {
+  background: var(--ui-btn-ok-hover);
+}
+
+.twod12 .ui-btn-danger,
+.twod12-ui .ui-btn-danger {
+  background: var(--ui-btn-danger-bg);
+  color: var(--ui-btn-ink-light);
+}
+.twod12 .ui-btn-danger:hover:not(:disabled),
+.twod12-ui .ui-btn-danger:hover:not(:disabled) {
+  background: var(--ui-btn-danger-hover);
+}
+
+.twod12 .ui-btn-secondary,
+.twod12-ui .ui-btn-secondary {
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  border-color: var(--ui-btn-secondary-border);
+}
+.twod12 .ui-btn-secondary:hover:not(:disabled),
+.twod12-ui .ui-btn-secondary:hover:not(:disabled) {
+  background: var(--ui-btn-secondary-hover);
+  border-color: var(--ui-rule-gold);
+}
+
+.twod12 .ui-btn-outline,
+.twod12-ui .ui-btn-outline {
+  background: transparent;
+  color: var(--ui-ink);
+  border-color: var(--ui-border);
+}
+.twod12 .ui-btn-outline:hover:not(:disabled),
+.twod12-ui .ui-btn-outline:hover:not(:disabled) {
+  background: var(--ui-panel-2);
+  border-color: var(--ui-rule-gold);
+}
+
+.twod12 .ui-btn:disabled,
+.twod12-ui .ui-btn:disabled {
+  background: transparent;
+  color: var(--ui-faint);
+  border: 1px dashed var(--ui-border);
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* Tier Badges (Palette A — Solid Muted Fills + Consistent Light Ink) */
+.twod12 .ui-tier,
+.twod12-ui .ui-tier {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: var(--ui-radius-sm);
+}
+.twod12 .ui-tier-1, .twod12-ui .ui-tier-1 { background: var(--ui-t1-bg); color: var(--ui-t1-ink); }
+.twod12 .ui-tier-2, .twod12-ui .ui-tier-2 { background: var(--ui-t2-bg); color: var(--ui-t2-ink); }
+.twod12 .ui-tier-3, .twod12-ui .ui-tier-3 { background: var(--ui-t3-bg); color: var(--ui-t3-ink); }
+.twod12 .ui-tier-c, .twod12-ui .ui-tier-c {
+  background: var(--ui-crit-bg);
+  color: var(--ui-crit-ink);
+  border: 1px solid var(--ui-crit-border);
+}
+
+/* High-Legibility Guard Badge */
+.twod12 .ui-guard,
+.twod12-ui .ui-guard {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--ui-guard-bg);
+  color: var(--ui-guard-ink);
+  border: 1px solid var(--ui-guard-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+/* Combat Marks: AP Diamonds & Option F Upright Crimson Tally Strike Pips */
+.twod12 .ui-ap-pip,
+.twod12-ui .ui-ap-pip {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: var(--ui-pip-empty-bg);
+  border: 1.5px solid var(--ui-pip-empty-border);
+}
+.twod12 .ui-ap-pip.on,
+.twod12-ui .ui-ap-pip.on {
+  background: var(--ui-ap);
+  border-color: var(--ui-ap-ink);
+}
+
+.twod12 .ui-strike-pip,
+.twod12-ui .ui-strike-pip {
+  display: inline-block;
+  width: 6px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--ui-pip-empty-bg);
+  border: 1.5px solid var(--ui-pip-empty-border);
+}
+.twod12 .ui-strike-pip.on,
+.twod12-ui .ui-strike-pip.on {
+  background: var(--ui-strike-bg);
+  border-color: var(--ui-strike-border);
+}
+
+/* Inputs & Tabs */
+.twod12 .ui-input,
+.twod12-ui .ui-input {
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 5px 8px;
+  font-family: var(--ui-font-body);
+  font-size: 12px;
+}
+.twod12 .ui-input:focus,
+.twod12-ui .ui-input:focus {
+  outline: none;
+  border-color: var(--ui-rule-gold);
+}
+
+.twod12 .ui-tab,
+.twod12-ui .ui-tab {
+  padding: 6px 12px;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ui-mute);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.twod12 .ui-tab.active,
+.twod12-ui .ui-tab.active {
+  color: var(--ui-gold);
+  border-bottom-color: var(--ui-rule-gold);
+  background: var(--ui-panel-2);
+}

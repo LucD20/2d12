@@ -122,17 +122,25 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   const M0 = cardModel(item, { actor, weapon, fists: item.getFlag?.("twod12", "weaponUse") === "fists" }), M = short ? shortModel(M0) : M0;
   const save = !!it.traits?.has?.("save"), modes = M.modes;
   const fmt = async l => (l.fmt === "hl" ? highlightText(esc(l.text)) : l.fmt === "esc" ? esc(l.text) : l.fmt === "rich-esc" ? await enrich(esc(l.text), item) : await enrich(l.text, item));
+  const tierCls = lab => (/^Tiers? 1\b/.test(lab) ? "st-tier t1" : /^Tiers? 2\b/.test(lab) ? "st-tier t2" : /^Tiers? 3\b/.test(lab) ? "st-tier t3" : /^Critical$/i.test(lab) ? "st-tier crit" : "");
   // a Version's labeled lines: its Special, the Tiers (with the creature's changes in the cells; grouped as the cells read), the Critical, its Effect
   const versionLines = async vm => {
-    const v = vm.source, out = [];
+    const v = vm.source, out = [], tierBuf = [];
+    const flushTiers = () => { if (tierBuf.length) { out.push(`<div class="st-tiers">${tierBuf.join("")}</div>`); tierBuf.length = 0; } };
     for (const l of vm.lines) {
       if (l.kind === "tier") {
         if (l.tier !== vm.lines.find(x => x.kind === "tier").tier) continue;   // the Tiers are drawn once, together, at the first one
         const cells = [await cell(item, v, 1, ch), await cell(item, v, 2, ch), await cell(item, v, 3, ch)];
         const noDmg = ![1, 2, 3].some(n => (v[`t${n}`] ?? []).length);
-        for (const [lab, h] of tierLines(cells, save, noDmg, v.orTiers ?? "", v.tiersWritten ?? "")) out.push(stLine(lab, h));
-      } else out.push(stLine(l.label, await fmt(l)));
+        for (const [lab, h] of tierLines(cells, save, noDmg, v.orTiers ?? "", v.tiersWritten ?? "")) tierBuf.push(stLine(lab, h, tierCls(lab)));
+      } else if (/^Critical$/i.test(l.label)) {
+        tierBuf.push(stLine(l.label, await fmt(l), "st-tier crit"));
+      } else {
+        flushTiers();
+        out.push(stLine(l.label, await fmt(l)));
+      }
     }
+    flushTiers();
     return out.join("");
   };
   // the grid: Distance, Area (the Place Area chip), Target
@@ -217,14 +225,15 @@ export async function buildFeatureCard(item, { actor = null } = {}) {
  * (the chat's Card button, the Action sheet's preview, a condensed row's hover card, the class window, the older sheets' panels): a title line
  * (the name, and the cost or the kind) on top of buildActionCard / buildFeatureCard. No Use buttons: these are for reading.
  */
-export const soloTitle = (name, right = "") => `<div class="ap-title"><b>${esc(name)}</b>${right ? `<span class="ap-tcost">${esc(right)}</span>` : ""}</div>`;
+export const soloTitle = (name, right = "", fqKey = "") => `<div class="ap-title"><b>${esc(name)}</b>${right ? `<span class="ap-tcost">${fqKey ? `<i class="ap-fq fq-${esc(fqKey)}" aria-hidden="true"></i>` : ""}${esc(right)}</span>` : ""}</div>`;
 const KIND = { feature: "Feature", talent: "Talent", species: "Species", class: "Class" };   // v0.0.439 (CARD-ONE step 7): a Species and a Class on this card too
 export async function buildSoloCard(item, { actor = null } = {}) {
   if (!item) return "";
   const s = item.system ?? {};
   const card = item.type === "action" ? await buildActionCard(item, { actor, use: false }) : await buildFeatureCard(item, { actor });
   // v0.0.411 (the book's card head): the Frequency and the cost ("Encounter · 2 AP"); a Feature or Talent its kind
+  const fqKey = item.type === "action" ? (s.reaction ? "reaction" : effectiveFrequency(s)) : "";
   const fq = item.type === "action" ? (TWOD12.frequencies[effectiveFrequency(s)] ?? "") : "";
   const right = item.type === "action" ? [fq && !/^none$/i.test(fq) ? fq : "", costPill((s.versions ?? []).map(v => v.ap), !!s.reaction)].filter(Boolean).join(" \u00b7 ") : (KIND[item.type] ?? "");
-  return card.replace(/^(\s*<div class="twod12 acard d2[^"]*"[^>]*>)/, `$1${soloTitle(item.name, right)}`);
+  return card.replace(/^(\s*<div class="twod12 acard d2[^"]*"[^>]*>)/, `$1${soloTitle(item.name, right, fqKey)}`);
 }

@@ -9,7 +9,7 @@ coverBanesApply: false false true
 EoT shifted slotInit (own non-frozen turn): end | frozen swap stays: null
 combatTurnChange fallbacks: true
 carousel clears stripHovered: true
-cc-icon zero padding & icon margin: true
+cc-icon zero padding & icon margin: false
 clean reducedNote: Aveline takes 5 Vigor (raw 7, Judge (Durgan) −2)
 aliveSquadRun skips dead g1: g2,g3
 aliveSquadRun with 1 alive: g2

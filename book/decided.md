@@ -103,7 +103,7 @@
 |---|---|
 | 1 | The Save DC: a Save Action's DC takes the user's Boons and Banes; a hidden target lowers it unless the spell is an [Area]; Resistance, Weakness and Immunity written word first ("Weakness Fire 2, Holy 3"), may name Lingering, and the highest of two that cover one Lingering applies |
 | 2 | Surge; an Interrupt on "would gain a condition"; the order of a turn's start; the help Basic Action (1 Support Boon) |
-| 4 | Nonlethal damage leaves on a Sleep and **the Breather is deleted** (**written**, 2026-11-29, Foundry v0.0.545); false damage; the Poison subtype |
+| 4 | Nonlethal damage leaves on a Sleep and **the Breather is deleted** (**written**, 2026-11-29, Foundry v0.0.577); false damage; the Poison subtype |
 | 6 | The basic Grab, a Basic Action shaped like Trip (`rules-backlog.md`, "THE BASIC GRAB") |
 | 7 | [Melee] no longer asks for a weapon (**written**); [Spell], the Paths and Schools, [Woven], [Sustained], [Incanted], [Subtle]; a class trait on each class's cards |
 | 8 | One Lingering for each damage subtype, an untyped Lingering its own kind (the default, described for any body); one Shake Off ends one, your choice; Charmed, Confused |

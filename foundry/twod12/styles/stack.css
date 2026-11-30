@@ -1,0 +1,613 @@
+/* ============================================================================
+   2d12 UI/UX OVERHAUL — PHASE 2: ACTIVE LIFO REACTION STACK & IN-PLACE CHAIN
+   Direction 3: Rich Illuminated Fantasy (Muted Earthy Palette, Flat Controls)
+   ============================================================================ */
+
+/* Hide transient live reaction voting chat messages while the Stack Panel handles them */
+.chat-message.twod12-rx-live-hidden {
+  display: none !important;
+}
+
+/* Canvas-edge Stack Panel host (anchored left of Foundry's right sidebar, above bottom HUD) */
+#twod12-stack.twod12-stack-host {
+  position: fixed;
+  right: 320px;
+  bottom: 148px;
+  z-index: 65;
+  width: 340px;
+  max-width: calc(100vw - 340px);
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+#twod12-stack .st-panel {
+  padding: 10px 12px 12px;
+  box-shadow:
+    inset 0 0 0 2px var(--ui-panel),
+    inset 0 0 0 3px var(--ui-rule-inner),
+    0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+#twod12-stack .st-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -2px -4px 10px;
+  padding: 6px 10px;
+}
+
+#twod12-stack .st-ttl {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ui-gold);
+}
+
+#twod12-stack .st-order {
+  font-family: var(--ui-font-body);
+  font-variant: normal;
+  font-size: 11px;
+  color: var(--ui-mute);
+}
+
+#twod12-stack .st-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#twod12-stack .st-moment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Individual Reaction Slab (LIFO Top -> Bottom) */
+#twod12-stack .st-slab {
+  padding: 8px 10px;
+  background: var(--ui-rx-bg);
+  border: 1px solid var(--ui-btn-rx-border);
+  border-left: 3px solid var(--ui-btn-rx-border);
+  border-radius: var(--ui-radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#twod12-stack .st-slab.run {
+  border-color: var(--ui-rule-gold);
+  border-left-color: var(--ui-rule-gold);
+}
+
+#twod12-stack .st-slab-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+#twod12-stack .st-slab-l {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+#twod12-stack .st-grip {
+  color: var(--ui-mute);
+  cursor: grab;
+  font-size: 12px;
+  user-select: none;
+}
+
+#twod12-stack .st-rank {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-band);
+  color: var(--ui-mute);
+  white-space: nowrap;
+}
+
+#twod12-stack .st-rank.top {
+  background: var(--ui-btn-rx-bg);
+  color: var(--ui-btn-ink-light);
+}
+
+#twod12-stack .st-name {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ui-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#twod12-stack .st-name:hover {
+  color: var(--ui-gold);
+}
+
+#twod12-stack .st-meta {
+  font-size: 11px;
+  color: var(--ui-mute);
+  white-space: nowrap;
+}
+
+#twod12-stack .st-sub {
+  font-size: 12px;
+  color: var(--ui-mute);
+}
+#twod12-stack .st-sub b {
+  color: var(--ui-ink);
+}
+
+#twod12-stack .st-btns {
+  display: flex;
+  gap: 6px;
+}
+#twod12-stack .st-btns .st-use {
+  flex: 1 1 auto;
+}
+
+#twod12-stack .st-deciding,
+#twod12-stack .st-status {
+  font-size: 11.5px;
+  font-style: italic;
+  color: var(--ui-mute);
+}
+
+/* Base Paused / Triggering Event Slab (#1) */
+#twod12-stack .st-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-t3-bg);
+  border-radius: var(--ui-radius-sm);
+}
+
+#twod12-stack .st-base-t {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+
+#twod12-stack .st-muted {
+  font-family: var(--ui-font-body);
+  font-variant: normal;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--ui-mute);
+}
+
+#twod12-stack .st-base-s {
+  font-size: 12px;
+  color: var(--ui-mute);
+  margin-top: 2px;
+}
+
+#twod12-stack .st-vig {
+  color: var(--ui-vig-ink);
+  font-weight: 700;
+}
+
+#twod12-stack .st-res {
+  color: var(--ui-res-ink);
+  font-weight: 700;
+}
+
+#twod12-stack .st-chip {
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--ui-band);
+  color: var(--ui-mute);
+  border-radius: var(--ui-radius-sm);
+}
+
+/* GM Footer */
+#twod12-stack .st-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ui-border);
+}
+
+#twod12-stack .st-sm {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+#twod12-stack .st-right {
+  margin-left: auto;
+}
+
+/* In-Place Resolved Reaction Chain Block attached to Triggering Chat Cards */
+.twod12-rx-chain {
+  margin-top: 6px;
+  padding: 6px 8px 6px 10px;
+  background: var(--ui-rx-bg);
+  border-left: 3px solid var(--ui-btn-rx-border);
+  border-radius: var(--ui-radius-sm);
+  font-family: var(--ui-font-body);
+  font-size: 12px;
+  color: var(--ui-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.twod12-rx-chain .rxc-lead b {
+  color: var(--ui-ink);
+}
+
+.twod12-rx-chain .rxc-res {
+  color: var(--ui-mute);
+  font-weight: 600;
+}
+
+/* ============================================================================
+   RESOLVED & LEGACY REACTIONS CHAT CARD (.twod12.chat.rx2)
+   Direction 3 Editorial Ledger card — zero hardcoded hexes, crisp Dark/Light
+   contrast on header buttons, resolved pill, stack rows, and undo button.
+   ============================================================================ */
+.twod12.chat.rx2 {
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-btn-rx-border);
+  border-radius: var(--ui-radius-md);
+  overflow: hidden;
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.twod12.chat.rx2 .rx-i { display: block; flex: none; }
+.twod12.chat.rx2 i.rx-i { font-size: 12px; line-height: 1; width: auto; text-align: center; }
+
+/* Card Header */
+.twod12.chat.rx2 .rx-hd {
+  background: var(--ui-band);
+  color: var(--ui-ink);
+  border-bottom: 1px solid var(--ui-hairline);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 4px 8px 4px 10px;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 13.5px;
+}
+.twod12.chat.rx2 .rx-hd .rx-ttl { flex: 1; color: var(--ui-ink); }
+.twod12.chat.rx2 .rx-hd i.rx-i { font-size: 11px; }
+.twod12.chat.rx2 .rx-tm {
+  font-family: var(--ui-font-body);
+  font-variant: normal;
+  font-size: 11.5px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-mute);
+}
+.twod12.chat.rx2 .rx-tm[data-twod12] { cursor: pointer; }
+.twod12.chat.rx2 .rx-tm.paused { color: var(--ui-gold); }
+.twod12.chat.rx2 .rx-okh {
+  font-family: var(--ui-font-body);
+  font-variant: normal;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ui-ok-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.twod12.chat.rx2 button.rx-hb {
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  line-height: 1;
+  cursor: pointer;
+}
+.twod12.chat.rx2 button.rx-hb:hover {
+  border-color: var(--ui-rule-gold);
+  background: var(--ui-btn-secondary-hover);
+  color: var(--ui-gold);
+}
+.twod12.chat.rx2 .rx-hd button.rx-replay { margin-left: 2px; }
+
+/* Sections, Avatars & Decision Rows */
+.twod12.chat.rx2 .rx-sec {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ui-mute);
+  padding: 7px 10px 3px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.twod12.chat.rx2 .rx-sub { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.twod12.chat.rx2 .rx-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 4px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-btn-danger-bg);
+  color: var(--ui-btn-ink-light);
+  text-transform: uppercase;
+}
+.twod12.chat.rx2 .rx-av {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ui-btn-ink-light);
+  font-size: 9px;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--ui-border);
+}
+.twod12.chat.rx2 .rx-av b { font-weight: 700; }
+.twod12.chat.rx2 .rx-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; margin: 0; max-width: none; }
+.twod12.chat.rx2 .rx-av-s { width: 16px; height: 16px; font-size: 7px; }
+.twod12.chat.rx2 .rx-av-m { width: 20px; height: 20px; font-size: 8px; }
+
+.twod12.chat.rx2 .rx-dl { display: flex; align-items: center; gap: 7px; min-height: 28px; padding: 1px 10px; }
+.twod12.chat.rx2 .rx-nm { flex: 1; min-width: 0; font-size: 12px; line-height: 1.25; }
+.twod12.chat.rx2 .rx-nm a.rx-open { color: var(--ui-ink); font-weight: 700; text-decoration: none; cursor: pointer; }
+.twod12.chat.rx2 .rx-nm a.rx-open:hover { color: var(--ui-gold); text-decoration: underline dotted; }
+.twod12.chat.rx2 .rx-tg { color: var(--ui-mute); }
+.twod12.chat.rx2 .rx-ctl { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.twod12.chat.rx2 .rx-deciding { font-size: 11px; color: var(--ui-gold); font-style: italic; }
+
+.twod12.chat.rx2 button.rx-ib {
+  width: 26px;
+  height: 26px;
+  min-width: 0;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  line-height: 1;
+  cursor: pointer;
+}
+.twod12.chat.rx2 button.rx-ib:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+.twod12.chat.rx2 button.rx-ib i.rx-i { font-size: 12px; }
+.twod12.chat.rx2 button.rx-use { color: var(--ui-ok-ink); }
+.twod12.chat.rx2 button.rx-use:hover { border-color: var(--ui-ok-ink); background: var(--ui-t2-tint); }
+.twod12.chat.rx2 button.rx-pass { color: var(--ui-bane); }
+.twod12.chat.rx2 button.rx-pass:hover { border-color: var(--ui-bane); background: var(--ui-t1-tint); }
+
+.twod12.chat.rx2 .rx-grp {
+  margin: 3px 10px;
+  border: 1px dashed var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.twod12.chat.rx2 .rx-gh { display: flex; align-items: center; gap: 7px; }
+.twod12.chat.rx2 .rx-grp.mine .rx-oth,
+.twod12.chat.rx2 .rx-grp:not(.mine) .rx-own { display: none; }
+.twod12.chat.rx2 .rx-chs { display: flex; gap: 4px; }
+.twod12.chat.rx2 button.rx-ch {
+  flex: 1;
+  height: 26px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-btn-secondary-bg);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ui-ink);
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.twod12.chat.rx2 button.rx-ch:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+
+/* Stack Rows */
+.twod12.chat.rx2 .rx-stk {
+  padding: 6px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.twod12.chat.rx2 .rx-it {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  box-sizing: border-box;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  padding: 4px 7px;
+  font-size: 12px;
+  color: var(--ui-ink);
+  box-shadow: none;
+}
+.twod12.chat.rx2 .rx-it.top { border-color: var(--ui-ok-ink); }
+.twod12.chat.rx2 .rx-it.rx-base {
+  background: var(--ui-band);
+  color: var(--ui-ink);
+  border-color: var(--ui-border);
+  border-left: 3px solid var(--ui-t3-bg);
+}
+.twod12.chat.rx2 .rx-it.rx-base .rx-bw { flex: 1; min-width: 0; }
+.twod12.chat.rx2 .rx-it.rx-base .rx-bw b { color: var(--ui-ink); }
+.twod12.chat.rx2 .rx-it[draggable="true"] { cursor: grab; }
+.twod12.chat.rx2 .rx-it.rx-drag { opacity: 0.5; }
+.twod12.chat.rx2 .rx-it.rx-hl,
+.twod12.chat.rx2 .rx-dl.rx-hl,
+.twod12.chat.rx2 .rx-grp.rx-hl { outline: 2px solid var(--ui-rule-gold); outline-offset: 1px; }
+.twod12.chat.rx2 .rx-it.gone { opacity: 0.55; }
+.twod12.chat.rx2 .rx-grip { color: var(--ui-faint); display: inline-flex; }
+.twod12.chat.rx2 .rx-num {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.twod12.chat.rx2 .rx-sw { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+.twod12.chat.rx2 .rx-run,
+.twod12.chat.rx2 .rx-ok { margin-left: auto; display: inline-flex; color: var(--ui-ok-ink); }
+.twod12.chat.rx2 .rx-run .rx-i,
+.twod12.chat.rx2 .rx-ft.rx-busy .rx-i { animation: rx-spin 1s linear infinite; }
+@keyframes rx-spin { to { transform: rotate(360deg); } }
+
+/* Outcome Pills */
+.twod12.chat.rx2 .rx-out {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-hairline);
+  white-space: nowrap;
+}
+.twod12.chat.rx2 .rx-out s { opacity: 0.75; }
+.twod12.chat.rx2 .rx-out.dmg { background: var(--ui-btn-danger-bg); border-color: transparent; color: var(--ui-btn-ink-light); }
+.twod12.chat.rx2 .rx-out.blk { background: var(--ui-guard-bg); border-color: var(--ui-guard-border); color: var(--ui-guard-ink); }
+.twod12.chat.rx2 .rx-out.hit { background: var(--ui-warn-bg); border-color: var(--ui-rule-gold); color: var(--ui-gold); }
+.twod12.chat.rx2 .rx-out.spent,
+.twod12.chat.rx2 .rx-out.none { background: var(--ui-bg); border-color: var(--ui-hairline); color: var(--ui-mute); }
+.twod12.chat.rx2 .rx-out.never { background: var(--ui-t3-tint); border-color: var(--ui-t3-bg); color: var(--ui-ink); }
+
+.twod12.chat.rx2 .rx-it.rx-base > button.rx-hb,
+.twod12.chat.rx2 .rx-it.rx-base > .rx-backed { margin-left: auto; }
+.twod12.chat.rx2 .rx-it.rx-base > .rx-out + button.rx-hb,
+.twod12.chat.rx2 .rx-it.rx-base > .rx-out + .rx-backed { margin-left: 4px; }
+.twod12.chat.rx2 .rx-backed { display: inline-flex; color: var(--ui-ok-ink); }
+
+/* Footer */
+.twod12.chat.rx2 .rx-ft {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--ui-hairline);
+  background: var(--ui-band);
+  font-size: 12px;
+  align-items: center;
+}
+.twod12.chat.rx2 .rx-ft.rx-busy { color: var(--ui-ok-ink); font-weight: 600; }
+.twod12.chat.rx2 button.rx-btn {
+  flex: 1;
+  height: 26px;
+  margin: 0;
+  border: 1px solid var(--ui-btn-secondary-border);
+  background: var(--ui-btn-secondary-bg);
+  border-radius: var(--ui-radius-sm);
+  font-family: inherit;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--ui-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.twod12.chat.rx2 button.rx-btn:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+.twod12.chat.rx2 button.rx-btn.rx-pri { background: var(--ui-btn-ok-bg); color: var(--ui-btn-ink-light); border-color: transparent; }
+.twod12.chat.rx2 button.rx-btn.rx-pri:hover { background: var(--ui-btn-ok-hover); }
+
+/* Collapsed 1-Line Resolved View & Unfolded Stack */
+.twod12.chat.rx2.rx-done .rx-full { display: none; }
+.twod12.chat.rx2.rx-done.open .rx-full { display: block; }
+.twod12.chat.rx2.rx-done.open .rx-line { display: none; }
+.twod12.chat.rx2 .rx-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  cursor: pointer;
+  min-height: 28px;
+  box-sizing: border-box;
+}
+.twod12.chat.rx2 .rx-line .rx-out { margin-left: 3px; }
+.twod12.chat.rx2 .rx-line button.rx-fold { margin-left: auto; width: 22px; height: 22px; }
+.twod12.chat.rx2 .rx-okc { color: var(--ui-ok-ink); display: inline-flex; }
+.twod12.chat.rx2 .rx-ic { display: inline-flex; color: var(--ui-mute); }
+.twod12.chat.rx2 .rx-ic.gone { opacity: 0.5; }
+.twod12.chat.rx2 .rx-dot { color: var(--ui-faint); padding: 0 1px; }
+.twod12.chat.rx2 .rx-line .rx-ic i.rx-i,
+.twod12.chat.rx2 .rx-it .rx-ic i.rx-i { font-size: 11px; }
+.twod12.chat.rx2 .rx-mini {
+  position: relative;
+  width: 258px;
+  max-width: calc(100% - 20px);
+  height: 110px;
+  margin: 8px 10px 4px;
+  border-radius: var(--ui-radius-sm);
+  overflow: hidden;
+  cursor: pointer;
+  background-color: var(--ui-bg);
+}
+.twod12.chat.rx2 .rx-mini svg { display: block; }
+.twod12.chat.rx2 .rx-note { padding: 0 10px 8px; font-size: 11px; color: var(--ui-mute); }
+.twod12.chat.rx2 .rx-it > b,
+.twod12.chat.rx2 .rx-it > s { white-space: nowrap; flex: none; }
+.twod12.chat.rx2 .rx-it > .rx-tg,
+.twod12.chat.rx2 .rx-it > .rx-bw { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12.chat.rx2.rx-done .rx-it > .rx-tg,
+.twod12.chat.rx2.rx-done .rx-it > .rx-av-s:last-of-type { flex: none; }
+.twod12.chat.rx2 .rx-it.rx-res { cursor: pointer; gap: 7px; }
+.twod12.chat.rx2 .rx-it.rx-res:hover { border-color: var(--ui-rule-gold); }
+.twod12.chat.rx2 .rx-it.rx-res .rx-num { color: var(--ui-bg); box-shadow: inset 0 0 0 1px var(--ui-border); }
+.twod12.chat.rx2 .rx-it.rx-res .rx-out { margin-left: 0; min-width: 34px; text-align: center; }
+.twod12.chat.rx2 .rx-vs { color: var(--ui-mute); font-size: 11px; font-style: italic; }
+.twod12.chat.rx2.rxused .rxu-txt { color: var(--ui-ink); }
+.twod12.chat.rx2.rxused .rxu-txt b { color: var(--ui-gold); }

@@ -9,7 +9,7 @@ export const STAT_SYM = {
   reach: S("M3.5 20.5 14 10M10.6 9.4l4 4", "M21 3c-.6 3.6-2.6 6.6-7 8 1.4-4.4 4.4-6.4 7-8z"),                                  // a spear
   size: S("M4.5 3.5v17M2.5 3.5h4M2.5 20.5h4M14.5 9.5v6.5M10.5 12h8M14.5 16l-3 4.5M14.5 16l3 4.5", "M14.5 3.6a2.5 2.5 0 1 0 .01 0z"),   // a figure against a measure
   steady: S("M12 3a2 2 0 1 0 .01 0zM12 7v13.5M8 10.5h8M4.5 13.5c.4 4.2 3.6 7 7.5 7s7.1-2.8 7.5-7M4.5 13.5l-1.6 2.6M4.5 13.5l2.7 1.3M19.5 13.5l1.6 2.6M19.5 13.5l-2.7 1.3"),   // an anchor
-  guard: S("M12 3.5a8.5 8.5 0 1 0 .01 0z", "M12 9.3a2.7 2.7 0 1 0 .01 0z"),                                                   // a buckler
+  guard: S("M4.5 4h15v7c0 4.8-3.2 8-7.5 9.5C7.7 19 4.5 15.8 4.5 11zM8.5 10.5L12 14l3.5-3.5"),                                       // a heater shield with inner chevron
   immune: S("M12 3.5a8.5 8.5 0 1 0 .01 0zM6 18 18 6"),                                                                         // a ring, barred
   resist: S("M4.5 4h15v7c0 4.8-3.2 8-7.5 9.5C7.7 19 4.5 15.8 4.5 11z", "M4.5 4H12v16.5C7.7 19 4.5 15.8 4.5 11z"),              // a shield, half filled
   weak: S("M4.5 4h15v7c0 4.8-3.2 8-7.5 9.5C7.7 19 4.5 15.8 4.5 11zM13 4l-3 5.5 4 2.5-3 4.5 1 4")                               // a shield, cracked

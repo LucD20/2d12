@@ -1,9 +1,16 @@
---- (1) the Reload Shot
-its damage:  [{"pool":"B","useW":false,"wCount":1,"useD":true,"dCount":1,"dice":"","useAt":false,"subtype":"","source":"Reload Shot"}] | off: []
-no Empowered step from it: true | the book: true | the chip: true
---- (2) a thrown weapon
-dropped after a thrown use, with a line: true | the book: true
---- (3) Sleep and the Breather
-a Sleep removes Nonlethal: true | no Breather left: rest.mjs true, hud.mjs true, actor-sheets.mjs true, pcsheet.mjs true | the book: true
---- (4) Wounding Shot
-its Lingering is Piercing: true
+--- 1. formatHeldDamage pool coloring
+14 <span class="st-vig">[V]</span> held -&gt; Goblin Sneak
+8 <span class="st-res">[R]</span> dealt
+--- 2. lifoSlabs ordering (waiting first, then used Interrupts before Triggers by order desc)
+order: Shriek:wait | Shield of Faith:use | Rebuke:use
+--- 3. stackPanelHtml (GM vs Player, no hover tooltips)
+GM has Trigger & Pass & Skip Others & Cancel: true
+GM base slab colors [V]: true
+Non-owner sees Deciding and no buttons: true
+Zero hover tooltips: true
+Empty when all done: true
+--- 4. chainSummaryHtml (in-place Chat card reaction summary)
+chain has Triggered + Goblin Sneak + Shriek + Tier 2, excludes passed Orc: true
+--- 5. moment.mjs wiring & stylesheets
+moment wires Stack Panel & attachReactionChain & sequential landedMoment: true
+styles/cards-chat.css & styles/stack.css registered: true

@@ -23,7 +23,7 @@ show("the picture", pic);
 const html = CC.breakdownHtml(pic, { id: "r0" });
 console.log("its lines:", txt(html));
 console.log("closed at first, opened by the ladder's id:", html.startsWith('<div class="cc-break cc-rb" data-cc-panel="r0">'), "| open:", CC.breakdownHtml(pic, { open: true }).startsWith('<div class="cc-break cc-rb open"'), "| no hover text:", !/title=|data-tooltip/.test(html), "| no button inside:", !html.includes("<button"));
-console.log("every line starts with its number:", [...html.matchAll(/<span class="cc-rb-n(?: [^"]*)?">(?:<b class="cc-total">)?([^<]*)/g)].map(m => m[1]).join(" "), "| each entry too:", [...html.matchAll(/<span class="cc-rb-en">([^<]*)<\/span><span class="cc-rb-nm">([^<]*)/g)].map(m => `${m[1]} ${m[2].trim()}`).join(", "));
+console.log("every line starts with its number:", [...html.matchAll(/<span class="cc-rb-n(?: [^"]*)?">(?:<b class="cc-total">)?([^<]*)/g)].map(m => m[1]).join(" "), "| each entry too:", [...html.matchAll(/<span class="cc-rb-en(?: [^"]*)?">([^<]*)<\/span><span class="cc-rb-nm">([^<]*)/g)].map(m => `${m[1]} ${m[2].trim()}`).join(", "));
 show("no Boon, no Bane", { d1: [9], d2: [10], total: 22, dc: 15, tier: 3, base: 3, boonFaces: [], baneFaces: [], sources: [], mods: [{ v: 3, label: "Weapon" }] });
 show("one side only", { d1: [6], d2: [6], total: 15, dc: 14, tier: 3, base: 2, doubles: true, boonFaces: [1], baneFaces: [], sources: [{ name: "Flanking with Durgan", boons: 1, bb: "field" }], mods: W });
 
@@ -53,17 +53,17 @@ console.log("--- a Save: the target rolls; the user's Banes turned into the targ
 const sv = { name: "Goblin Archer", d1: [7], d2: [5], total: 15, dc: 14, dcLabel: "DC", tier: 2, base: 2, boonFaces: [1, 1, 1], baneFaces: [1], mods: [{ v: 1, label: "Instinct" }, { v: 0, label: "Situational" }],
   sources: [{ name: "Caster's Banes", boons: 2 }, { name: "Low cover", boons: 1, bb: "field" }, { name: "Vulnerable 1", banes: 1 }] };
 show("Instinct Save", sv, { save: true });
-console.log("its lines:", txt(CC.breakdownHtml(sv, { save: true, lead: "Goblin Archer rolls" })), "| a Tier 3 with Doubles: no Critical:", txt(CC.breakdownHtml({ ...sv, d1: [9], d2: [9], total: 22, tier: 3, base: 3, doubles: true, crit: true }, { save: true }).match(/<span class="cc-rb-res">[\s\S]*?<\/span><\/span>/)[0]));
+console.log("its lines:", txt(CC.breakdownHtml(sv, { save: true, lead: "Goblin Archer rolls" })), "| a Tier 3 with Doubles: no Critical:", !CC.breakdownHtml({ ...sv, d1: [9], d2: [9], total: 22, tier: 3, base: 3, doubles: true, crit: true }, { save: true }).includes("Critical"));
 show("the caster Doomed: the Save Favored (v0.0.536)", { d1: [7], d2: [9], dropped: [5], state: "favored", total: 17, dc: 14, tier: 2, base: 2, boonFaces: [], baneFaces: [], mods: [{ v: 1, label: "Instinct" }], sources: [{ name: "Caster Doomed", fav: true }] }, { save: true });
 
 console.log("--- the total line: Doubles, a Critical, hidden Defenses, forced, the Applied line");
-const end = (r, o = {}) => txt(CC.breakdownHtml(r, o).match(/<span class="cc-rb-n cc-rb-tot">[\s\S]*$/)[0]);
+const end = (r, o = {}) => txt(CC.breakdownHtml(r, o).match(/<div class="cc-rb-tot cc-rb-totrow">[\s\S]*$/)[0]);
 console.log("Doubles raise:", end({ d1: [6], d2: [6], total: 15, dc: 14, dcLabel: "AD", tier: 3, base: 2, doubles: true, sources: [], mods: W }));
 console.log("a Critical (Doubles on a Tier 3):", end({ d1: [10], d2: [10], total: 23, dc: 15, dcLabel: "AD", tier: 3, base: 3, doubles: true, crit: true, sources: [], mods: [{ v: 3, label: "Weapon" }] }));
 console.log("a Critical by 20 over:", end({ d1: [12, 12, 7], d2: [5], total: 36, dc: 13, dcLabel: "AD", tier: 3, base: 3, crit: true, sources: [], mods: W }), "| hidden:", end({ d1: [12, 12, 7], d2: [5], total: 36, dc: 13, dcLabel: "AD", tier: 3, base: 3, crit: true, sources: [], mods: W }, { hide: true }));
 console.log("hidden Defense: the badge keeps its word:", (CC.breakdownHtml(pic, { hide: true }).match(/<span class="cc-badge[^"]*">[^<]*<\/span>/) ?? [""])[0], "| a Save's DC is never hidden:", (CC.breakdownHtml(sv, { hide: true, save: true }).match(/<span class="cc-badge[^"]*">[^<]*<\/span>/) ?? [""])[0]);
 console.log("no target: DC 13:", end({ d1: [4], d2: [5], total: 11, dc: 13, dcLabel: "DC", tier: 1, base: 1, sources: [], mods: [{ v: 2, label: "Signature" }] }), "| forced:", end({ d1: [4], d2: [5], total: 11, dc: 13, dcLabel: "DC", tier: 2, base: 2, forced: true, sources: [], mods: [] }));
-console.log("an exploded die:", txt(CC.breakdownHtml({ d1: [12, 6], d2: [4], total: 24, dc: 15, tier: 3, base: 3, sources: [], mods: [{ v: 3, label: "Weapon" }] }).match(/<div class="cc-rb-t">[\s\S]*?<\/div>/)[0]), "| the Flat as its own line:", txt(CC.breakdownHtml({ ...pic, total: 17, mods: [{ v: 2, label: "Weapon" }, { v: 1, label: "Situational" }] }).match(/<span class="cc-rb-n">\+1<\/span><div class="cc-rb-t">[^<]*/)[0]));
+console.log("an exploded die:", txt(CC.breakdownHtml({ d1: [12, 6], d2: [4], total: 24, dc: 15, tier: 3, base: 3, sources: [], mods: [{ v: 3, label: "Weapon" }] }).match(/<div class="cc-rb-t">[\s\S]*?<\/div>/)[0]), "| the Flat as its own line:", txt(CC.breakdownHtml({ ...pic, total: 17, mods: [{ v: 2, label: "Weapon" }, { v: 1, label: "Situational" }] }).match(/<span class="cc-rb-n(?: [^"]*)?">\+1<\/span><div class="cc-rb-t">[^<]*/)[0]));
 const ap = CC.breakdownHtml(pic, { applied: [{ name: "Killer's Focus", uuid: "Item.kf" }] });
 console.log("Applied, under the total:", txt(ap.match(/<div class="cc-rb-app">[\s\S]*?<\/div>/)[0]), "| a link:", ap.includes('data-uuid="Item.kf"'), "| after the sum:", ap.indexOf("cc-rb-app") > ap.indexOf("cc-rb-tot"));
 console.log("an unnamed Boon counted by hand before v0.0.292:", ent(CC.rollSumModel({ d1: [6], d2: [7], total: 17, dc: 13, tier: 2, base: 2, boonFaces: [1, 1], baneFaces: [], sources: [{ name: "Flanking", boons: 1 }], mods: W })));

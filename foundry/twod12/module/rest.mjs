@@ -1,6 +1,6 @@
 import { completeSleep, sleepEffects, setExhausted, hoursText } from "./sleep.mjs";
 import { clockText } from "./clock.mjs";
-// Recovery (see Recovery in the rules): Sleep (8 hours) or Rest (24 hours in a safe place); v0.0.545: the Breather is deleted.
+// Recovery (see Recovery in the rules): Sleep (8 hours) or Rest (24 hours in a safe place); v0.0.577: the Breather is deleted.
 import { performCheck, checkHtml, combineRolls, sgn, esc } from "./roll.mjs";
 import { sysCard } from "./sysmsg.mjs";
 import { pickConfirm } from "./pickwindow.mjs";
@@ -37,7 +37,7 @@ export async function completeRest(actor) {
   return true;
 }
 
-/** The recovery button: pick a Sleep or a Rest (v0.0.545: the Breather is deleted, magic decision 56; a Sleep removes Nonlethal damage). */
+/** The recovery button: pick a Sleep or a Rest (v0.0.577: the Breather is deleted, magic decision 56; a Sleep removes Nonlethal damage). */
 export async function chooseRecovery(actor) {
   const last = actor.getFlag("twod12", "lastSleep"), exh = Number(actor.system.exhausted ?? 0);
   const st = { k: null };

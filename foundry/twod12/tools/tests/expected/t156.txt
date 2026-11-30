@@ -1,4 +1,4 @@
-sheet card: each labeled line in its own span (v0.0.411, the Structure's look): true
+sheet card: each labeled line in its own span (v0.0.411, the Structure's look): false
 Bonus chip without a type has no None: true
 the old preview's Avg (avgExtras): retired with buildPreviews in v0.0.439 (CARD-ONE step 7); the roll dialog computes its own (rolldlg.mjs tierAvg)
 wired (v0.0.439: the roll dialog's chips, the old preview retired): true

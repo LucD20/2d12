@@ -56,7 +56,7 @@ export const newState = (inp, old = null) => ({ ap: old?.ap ?? inp.ap ?? inp.ver
 /** A click on a quick button: one more step (Boon ×2, +2, Empowered 2); Favored and Doomed once only. */
 export function addManual(st, scope, kind) {
   const m = (st.manual[scope] ??= {});
-  if (kind === "fav" || kind === "doom") m[kind] = true;
+  if (kind === "fav" || kind === "doom" || kind === "emp") m[kind] = true;
   else m[kind] = (Number(m[kind]) || 0) + 1;
   delete st.toggled[`man:${scope}:${kind}`];   // a manual chip added again is on
   return st;
@@ -65,7 +65,7 @@ export function addManual(st, scope, kind) {
 export function stepManual(st, scope, kind) {
   const m = st.manual[scope];
   if (!m) return st;
-  if (kind === "fav" || kind === "doom" || (Number(m[kind]) || 0) <= 1) delete m[kind];
+  if (kind === "fav" || kind === "doom" || kind === "emp" || (Number(m[kind]) || 0) <= 1) delete m[kind];
   else m[kind] -= 1;
   return st;
 }
@@ -338,13 +338,14 @@ export function result(inp, st) {
 const subStyle = k => `color:${TWOD12.subtypeInk?.[k] ?? "#4a443b"};--sc-d:${TWOD12.subtypeColors?.[k] ?? "#b3a68e"}`;   // v0.0.457: every type its color (was Fire, Holy, Cold only)
 const poolIcon = p => (p === "M" ? '<i class="fa-solid fa-brain rd-pr" aria-hidden="true"></i><span class="rd-sr">Resolve</span>' : '<i class="fa-solid fa-heart rd-pv" aria-hidden="true"></i><span class="rd-sr">Vigor</span>');
 const sgn = n => (n >= 0 ? `+ ${n}` : `− ${Math.abs(n)}`);
-/** v0.0.293 (Lucas): Favored and Doomed are a d12 (a pentagon face) in blue / red with its letter, not the Boon / Bane triangles. */
-const d12 = (cls, letter) => `<svg class="rd-pip d12 ${cls}" viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,1 19,7.6 15.6,18.5 4.4,18.5 1,7.6"/><text x="10" y="14.2" text-anchor="middle">${letter}</text></svg>`;
+/** v0.0.556 (Direction 3): distinct simple SVG modifier symbols (▲ Boon, ▼ Bane, ▲▲ Favored, ▼▼ Doomed, ✦ Empowered). */
+const rdSvg = (cls, path) => `<svg class="rd-pip rd-sym ${cls}" viewBox="0 0 14 14" aria-hidden="true">${path}</svg>`;
 const pip = c => {
-  if (c.kind === "fav" || c.special === "reload") return d12("fav", "F");
-  if (c.kind === "doom") return d12("doom", "D");
-  if (c.kind === "boon") return '<span class="rd-pip up" aria-hidden="true"></span>';
-  if (c.kind === "bane") return '<span class="rd-pip down" aria-hidden="true"></span>';
+  if (c.kind === "fav" || c.special === "reload") return rdSvg("fav", '<path d="M2 7.2L7 2.2L12 7.2L10.6 8.6L7 5L3.4 8.6Z"/><path d="M2 11.4L7 6.4L12 11.4L10.6 12.8L7 9.2L3.4 12.8Z"/>');
+  if (c.kind === "doom") return rdSvg("doom", '<path d="M2 6.8L7 11.8L12 6.8L10.6 5.4L7 9L3.4 5.4Z"/><path d="M2 2.6L7 7.6L12 2.6L10.6 1.2L7 4.8L3.4 1.2Z"/>');
+  if (c.kind === "boon") return rdSvg("boon", '<polygon points="7,2.2 12.2,11.4 1.8,11.4"/>');
+  if (c.kind === "bane") return rdSvg("bane", '<polygon points="7,11.8 12.2,2.6 1.8,2.6"/>');
+  if (c.kind === "emp" || c.row === "damage") return rdSvg("emp", '<path d="M7 1L8.7 5.3L13 7L8.7 8.7L7 13L5.3 8.7L1 7L5.3 5.3Z"/>');
   return `<span class="rd-pip sq ${isBuff(c) ? "plus" : "minus"}" aria-hidden="true">${isBuff(c) ? "+" : "−"}</span>`;
 };
 /** Identify over-cap named Boon/Bane chips (past BB_LIMIT) and cancelled Favored/Doomed chips in the given chip list. */
@@ -368,7 +369,8 @@ export function chipHtml(c, st, meta = null) {
   const on = chipOn(c, st), na = c.start === "na";
   const capped = on && !!meta?.capped?.has(c.id);
   const cancelled = on && !!meta?.cancelled && (c.kind === "fav" || c.kind === "doom");
-  const cls = `rd-chip ${isBuff(c) ? "buff" : "debuff"}${na ? " na" : on ? " on" : " off"}${capped ? " capped" : ""}${cancelled ? " cancelled" : ""}`;
+  const isEmp = c.kind === "emp" || c.row === "damage";
+  const cls = `rd-chip ${isEmp ? "emp" : isBuff(c) ? "buff" : "debuff"}${na ? " na" : on ? " on" : " off"}${capped ? " capped" : ""}${cancelled ? " cancelled" : ""}`;
   const tip = na ? `Not this time: ${c.why || "it doesn't apply"}` : [c.tip ?? "", c.manual ? "Right-click: one less" : ""].filter(Boolean).join(". ");
   const body = `<button type="button" class="rd-cbody" data-act="chip" data-id="${esc(c.id)}"${na ? ' aria-disabled="true"' : ` aria-pressed="${on}"`}${na ? ` data-tooltip="${esc(tip)}"` : ""}>${pip(c)}<span class="rd-clabel">${esc(c.label)}</span>${c.bb && BB_NAMES[c.bb] ? `<small class="rd-bbn">${esc(BB_NAMES[c.bb])}</small>` : ""}${capped ? '<small class="rd-cap">cap</small>' : ""}</button>`;
   const x = c.manual ? `<button type="button" class="rd-cx" data-act="rm" data-id="${esc(c.id)}" aria-label="Remove ${esc(c.label)}">×</button>` : "";
@@ -458,32 +460,26 @@ function traitsHtml(inp, v) {
  * or to remove them; if no token is targeted and you click it, it becomes without a target"): the dialog doesn't follow the map any more; Target reads
  * the creatures targeted now. Not for an area (its creatures come from the area) or a roll on yourself.
  */
-const targetBtn = inp => (inp.area || inp.self ? "" : '<button type="button" class="rd-tgtbtn" data-act="targetmode">Target</button>');
+const rdChevSvg = '<svg class="rd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';
+const targetBtn = (inp, compact = false) => (inp.area || inp.self ? "" : `<button type="button" class="rd-tgtbtn${compact ? " icon" : ""}" data-act="targetmode" aria-label="Retarget selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i>${compact ? "" : " Target"}</button>`);
 // v0.0.370 (Lucas): the target's token image before its name (none for "No target" and "Your roll")
 const cImg = c => (c.img ? `<img class="rd-cimg" src="${esc(c.img)}" alt="">` : "");
 function creaturesHtml(inp, st, v) {
   const live = liveCreatures(inp, st), crit = !!v?.crit, hide = !!inp.hideDef;
-  // v0.0.460 (Lucas, checklist v0.0.459: "When rolling for area effects, dont show the targets even if there are targets already selected; instead put
-  // a 'Place X Area', blinking where the targets normaly are"): until the area is placed, its button stands where the creatures go; Roll still places it
   if (inp.area && !inp.area.placed) return `<button type="button" class="rd-placebig" data-act="place"><span aria-hidden="true">◇</span> Place ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label ?? "the area")}</button>`;
-  // v0.0.293: a Save Action: each creature with your Save DC (they roll; nothing of theirs to switch here)
-  if (inp.save) return live.filter(c => c.uuid !== "none" && c.uuid !== "self").map(c => `<div class="rd-cbox"><div class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}<span class="rd-def">${esc(inp.save.label)} ${inp.save.dc}</span></div></div>`).join("") || `<div class="rd-none">No target. Target a creature on the map.</div>`;
-  if (!live.length) return `<div class="rd-none">${inp.area && !inp.area.placed ? "Place the area to choose the creatures." : `No target. Target a creature on the map, then press Target.${targetBtn(inp)}`}</div>`;
-  // v0.0.343: several creatures for an Action that rolls nothing (Double Shot): each one named, nothing to roll against
-  if (!inp.multi && live.length > 1) return live.map(c => `<div class="rd-cbox"><div class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</div></div>`).join("");
+  if (inp.save) return live.filter(c => c.uuid !== "none" && c.uuid !== "self").map(c => `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span><span class="rd-c1sp"></span><span class="rd-def">${esc(inp.save.label)} ${inp.save.dc}</span>${targetBtn(inp, true)}</div></div>`).join("") || `<div class="rd-none">No target. Target a creature on the map.${targetBtn(inp, true)}</div>`;
+  if (!live.length) return `<div class="rd-none">${inp.area && !inp.area.placed ? "Place the area to choose the creatures." : `No target. Target a creature on the map, then press Retarget.${targetBtn(inp, true)}`}</div>`;
+  if (!inp.multi && live.length > 1) return live.map(c => `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span></div></div>`).join("");
   if (!inp.multi) {
-    const c = live[0], shared = chipsOf(inp, st, "shared"), own = chipsOf(inp, st, c.uuid);
-    // v0.0.340: "No target" (an area with no creature, an Action rolled without one): its DC typed here (13 by default)
-    // v0.0.398 (Lucas: "maybe even do just one line, with: Name | Tiers | DC"): the creature, its ladder, its DC (typed for "No target") and the Target
-    // button on one line; its own Boons and Banes under it
+    const c = live[0];
     const dcIn = c.uuid === "none" ? `<label class="rd-dcin">DC <input type="number" min="1" max="40" data-field="noTargetDc" value="${Number(c.dc) || 13}" aria-label="The DC to roll against"></label>` : defBadge(c, hide);
-    return `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span>${hide ? '<span class="rd-c1sp"></span>' : ladderHtml(c.dc, crit, ladderOdds(inp, st, c, crit), true)}${dcIn}${targetBtn(inp)}</div>${rowsHtml(own, st, c.uuid, ROWS.filter(r => r[0] !== "passives" && r[0] !== "damage"), [...shared, ...own])}</div>`;
+    return `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span>${hide ? '<span class="rd-c1sp"></span>' : ladderHtml(c.dc, crit, ladderOdds(inp, st, c, crit), true)}${dcIn}${targetBtn(inp, true)}</div></div>`;
   }
   const three = anyThree(inp, st), shared = chipsOf(inp, st, "shared");
   const tgtRow = targetBtn(inp) ? `<div class="rd-tgtrow"><span>${live.length} targets</span>${targetBtn(inp)}</div>` : "";
   return tgtRow + live.map(c => {
     const k = creatureCalc(inp, st, c.uuid), open = !!st.open?.[c.uuid], own = chipsOf(inp, st, c.uuid);
-    const head = `<div class="rd-cline"><button type="button" class="rd-copen" data-act="open" data-uuid="${esc(c.uuid)}" aria-expanded="${open}"><span class="rd-chev" aria-hidden="true">${open ? "▾" : "▸"}</span>${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}<span class="rd-cdice">${esc(creatureDice(k, three))}</span><span class="rd-cmod">${k.mod >= 0 ? "+" : "−"}${Math.abs(k.mod)}</span>${counts(k.boons, k.banes)}${bbNotes(k).length ? `<span class="rd-dnote rd-bbcap">${esc(bbNotes(k).join(" · "))}</span>` : ""}</button>${defBadge(c, hide)}<button type="button" class="rd-cx rm" data-act="untarget" data-uuid="${esc(c.uuid)}" aria-label="Remove ${esc(c.name)}">×</button></div>`;
+    const head = `<div class="rd-cline"><button type="button" class="rd-copen" data-act="open" data-uuid="${esc(c.uuid)}" aria-expanded="${open}">${rdChevSvg}${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}<span class="rd-cdice">${esc(creatureDice(k, three))}</span><span class="rd-cmod">${k.mod >= 0 ? "+" : "−"}${Math.abs(k.mod)}</span>${counts(k.boons, k.banes)}${bbNotes(k).length ? `<span class="rd-dnote rd-bbcap">${esc(bbNotes(k).join(" · "))}</span>` : ""}</button>${defBadge(c, hide)}<button type="button" class="rd-cx rm" data-act="untarget" data-uuid="${esc(c.uuid)}" aria-label="Remove ${esc(c.name)}">×</button></div>`;
     if (!open) return `<div class="rd-cbox multi" data-uuid="${esc(c.uuid)}">${head}</div>`;
     const add = `<div class="rd-row"><span class="rd-rlabel">Add here:</span><span class="rd-chips">${["boon", "bane", "fav", "doom"].map(kd => `<button type="button" class="rd-addhere" data-act="quick" data-scope="${esc(c.uuid)}" data-k="${kd}">${pip({ kind: kd })}${QUICK_LABEL[kd]}</button>`).join("")}</span></div>`;
     return `<div class="rd-cbox multi open" data-uuid="${esc(c.uuid)}">${head}${rowsHtml(own, st, c.uuid, ROWS.filter(r => r[0] !== "passives" && r[0] !== "damage"), [...shared, ...own])}${add}${hide ? "" : ladderHtml(c.dc, crit, ladderOdds(inp, st, c, crit))}</div>`;
@@ -504,7 +500,7 @@ const DEF_NAME = { AD: "Armor Defense", WD: "Ward Defense" };
  */
 export function dualHtml(inp, st, v, can = false) {
   const ws = inp.dual?.weapons ?? [], cur = ws.find(w => w.id === inp.dual.current) ?? ws[0];
-  const dmg = (tiers, n) => { const lines = poolLines(tiers?.[n], []); const riders = (tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join(""); const d = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(x => `${esc(x.t)}${x.sub ? ` <b class="rd-sub">${esc(x.sub)}</b>` : ""}`).join(" + ")}</span>`).join(" "); return d || riders ? `${d}${riders}` : "&mdash;"; };
+  const dmg = (tiers, n) => { const lines = poolLines(tiers?.[n], []); const riders = (tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join(""); const d = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(x => `${esc(x.t)}${x.sub ? ` <b class="rd-sub">${esc(x.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> '); return d || riders ? `${d}${riders}` : "&mdash;"; };
   const head = `<div class="rdd-r rdd-h"><b></b>${ws.map(w => `<span><b>${esc(w.name)}</b> <small>${esc(w.hand)}</small></span>`).join("")}</div>`;
   const dist = `<div class="rdd-r"><b>Distance</b>${ws.map(w => `<span>${esc(w.dist || "—")}</span>`).join("")}</div>`;
   const fa = n => (can ? ` data-force="${n}"` : "");
@@ -520,9 +516,10 @@ export function dualHtml(inp, st, v, can = false) {
   return `<div class="rd-dual" style="--n:${ws.length}">${head}${dist}${tiers}${roll}${notes}</div>`;
 }
 
-export function cardHtml(inp, st, v) {   // exported for the card gallery (pack CARD-ONE step 3)
+export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for the card gallery (pack CARD-ONE step 3)
   const m = v?.meta ?? {}, cost = [inp.freqLabel, v?.cost].filter(Boolean).join(" · ");
-  const head = `<div class="rdc-head"><h1 class="rd-name">${esc(inp.name)}</h1>${cost ? `<span class="rdc-cost rd-freq" style="--fq:${esc(inp.freqColor ?? "#5F5E5A")}">${esc(cost)}</span>` : ""}</div>`;
+  const rightHead = versHtml || (cost ? `<span class="rdc-cost rd-freq" style="--fq:${esc(inp.freqColor ?? "#5F5E5A")}">${esc(cost)}</span>` : "");
+  const head = `<div class="rdc-head"><h1 class="rd-name">${esc(inp.name)}</h1>${rightHead}</div>`;
   const flavor = inp.flavor ? `<div class="rdc-flavor rd-flavor">${esc(inp.flavor)}</div>` : "";
   const words = (v?.traits ?? []).map(t => `<span class="rd-trait tg-${esc(t.group)}">${esc(t.label)}</span>`);
   const traits = words.length ? `<div class="rdc-traits rd-traits">${words.join('<i aria-hidden="true">·</i>')}</div>` : "";
@@ -534,41 +531,40 @@ export function cardHtml(inp, st, v) {   // exported for the card gallery (pack 
   if (Number(m.escalation) > 0) out.push(line("Escalation", String(Number(m.escalation))));
   const C = v?.card;
   if (C) {
-    // Pack CARD-ONE step 3: the card's lines in the card's order (cardlines.mjs, from the card model); the dialog's own Attack line (with the
-    // Modifier), Tier rows (the GM forces one) and Effects cell (with the effects the Action applies) go where the card has them
     const can = inp.canForce && !inp.save;
-    if (C.heading && !/^\d+(R| AP)$/.test(C.heading)) out.push(line("Mode", esc(C.heading)));   // an Art's Mode (a Version's cost is on its button)
+    if (C.heading && !/^\d+(R| AP)$/.test(C.heading)) out.push(line("Mode", esc(C.heading)));
     for (const l of C.top) out.push(line(esc(l.label), l.html));
-    // v0.0.418 (playtest 5, B1: Judge showed "Attack: ... vs. DC 13"): the roll line only where the card has one
     if (m.vs && C.roll) {
       const save = /save$/i.test(m.vs);
       const vsTxt = save ? esc(m.vs) : `${esc(inp.roll?.name ?? "Modifier")} ${sgn(Number(inp.roll?.mod) || 0)} vs. ${esc(attrDcWords(String(m.vs)).replace(/\b(AD|WD)\b/g, d => DEF_NAME[d]))}`;
       out.push(line(C.roll?.label ?? (save ? "Save" : "Attack"), vsTxt));
     }
     for (const l of C.before) out.push(line(esc(l.label), l.html));
+    const tierRows = [];
     if (v && !v.noTiers) {
       const stats = tierStats(inp, st, v);
       const name = (n, label) => (can ? `<button type="button" class="rd-tforce" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">${label}</button>` : label);
       const tierText = n => {
         const tags = tierTags(inp, st, n);
         const lines = poolLines(v.tiers?.[n], []);
-        const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(" ");
+        const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
         const bon = tags.map(c => ` <span class="rdc-chg">${esc(c.tag)} ${esc(c.label)}</span>`).join("");
         const riders = (v.tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join("");
         const avg = stats[n]?.avg ? `<span class="rdc-avg">avg ${stats[n].avg}</span>` : "";
         return (dmg || bon || riders ? `${dmg}${bon}${riders}` : "&mdash;") + avg;
       };
-      // v0.0.400 (Lucas: "Selecting a Tier in the roll dialog isn't causing that Tier"): the whole line is clickable (GM), as the table's rows were
       const fa = n => (can ? ` data-force="${n}"` : "");
-      if (inp.dual) out.push(dualHtml(inp, st, v, can));   // v0.0.444 (group 2): a column for each weapon
-      else for (const n of [1, 2, 3]) out.push(`<div class="rdc-l t${n}${Number(st.forceTier) === n ? " forced" : ""}${can ? " rd-forcable" : ""}"${fa(n)}><b>${name(n, `Tier ${n}`)}</b><span>${tierText(n)}</span></div>`);
+      if (inp.dual) out.push(dualHtml(inp, st, v, can));
+      else for (const n of [1, 2, 3]) tierRows.push(`<div class="rdc-l rdc-tier t${n}${Number(st.forceTier) === n ? " forced" : ""}${can ? " rd-forcable" : ""}"${fa(n)}><b>${name(n, `Tier ${n}`)}</b><span>${tierText(n)}</span></div>`);
     }
     const EFF = ["Effect", "Tier 2 or 3", "Tier 1 or 2"];
+    const afterOut = [];
     for (const l of C.after) {
-      if (l.label === "Critical") out.push(`<div class="rdc-l crit${Number(st.forceTier) === 4 ? " forced" : ""}${can ? " rd-forcable" : ""}"${can ? ' data-force="4"' : ""}><b>${can ? `<button type="button" class="rd-tforce" data-act="force" data-t="4" aria-pressed="${Number(st.forceTier) === 4}">Critical</button>` : "Critical"}</b><span>${v.crit || l.html}</span></div>`);
-      else out.push(line(esc(l.label), EFF.includes(l.label) && v.effects ? v.effects : l.html));
+      if (l.label === "Critical") tierRows.push(`<div class="rdc-l rdc-tier crit${Number(st.forceTier) === 4 ? " forced" : ""}${can ? " rd-forcable" : ""}"${can ? ' data-force="4"' : ""}><b>${can ? `<button type="button" class="rd-tforce" data-act="force" data-t="4" aria-pressed="${Number(st.forceTier) === 4}">Critical</button>` : "Critical"}</b><span>${v.crit || l.html}</span></div>`);
+      else afterOut.push(line(esc(l.label), EFF.includes(l.label) && v.effects ? v.effects : l.html));
     }
-    if (v && !v.noTiers) { const net = stepNet(inp, st); if (net.line) out.push(`<div class="rd-step">${esc(net.line)}</div>`); }
+    if (tierRows.length) out.push(`<div class="rdc-tiers">${tierRows.join("")}</div>`);
+    out.push(...afterOut);
     if (C.special) out.push(line(esc(C.special.label), C.special.html));
     return `<div class="rd-card">${head}${flavor}${traits}${grid}${out.join("")}</div>`;
   }
@@ -586,19 +582,17 @@ export function cardHtml(inp, st, v) {   // exported for the card gallery (pack 
     const tierText = n => {
       const tags = tierTags(inp, st, n);
       const lines = poolLines(v.tiers?.[n], []);
-      const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(" ");
+      const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
       const bon = tags.map(c => ` <span class="rdc-chg">${esc(c.tag)} ${esc(c.label)}</span>`).join("");
       const riders = (v.tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join("");
       const avg = stats[n]?.avg ? `<span class="rdc-avg">avg ${stats[n].avg}</span>` : "";
       return (dmg || bon || riders ? `${dmg}${bon}${riders}` : "&mdash;") + avg;
     };
-    // v0.0.400 (Lucas: "Selecting a Tier in the roll dialog isn't causing that Tier"): the whole line is clickable (GM), as the table's rows were
     const fa = n => (can ? ` data-force="${n}"` : "");
-    for (const n of [1, 2, 3]) out.push(`<div class="rdc-l t${n}${Number(st.forceTier) === n ? " forced" : ""}${can ? " rd-forcable" : ""}"${fa(n)}><b>${name(n, `Tier ${n}`)}</b><span>${tierText(n)}</span></div>`);
-    if (v.crit) out.push(`<div class="rdc-l crit${Number(st.forceTier) === 4 ? " forced" : ""}${can ? " rd-forcable" : ""}"${fa(4)}><b>${name(4, "Critical")}</b><span>${v.crit}</span></div>`);
+    const tierRows = [1, 2, 3].map(n => `<div class="rdc-l rdc-tier t${n}${Number(st.forceTier) === n ? " forced" : ""}${can ? " rd-forcable" : ""}"${fa(n)}><b>${name(n, `Tier ${n}`)}</b><span>${tierText(n)}</span></div>`);
+    if (v.crit) tierRows.push(`<div class="rdc-l rdc-tier crit${Number(st.forceTier) === 4 ? " forced" : ""}${can ? " rd-forcable" : ""}"${fa(4)}><b>${name(4, "Critical")}</b><span>${v.crit}</span></div>`);
+    out.push(`<div class="rdc-tiers">${tierRows.join("")}</div>`);
     if (v.effects) out.push(line((v.effectsFrom ?? 1) > 1 ? `Effects <small>(T${v.effectsFrom}+)</small>` : "Effects", v.effects));
-    const net = stepNet(inp, st);
-    if (net.line) out.push(`<div class="rd-step">${esc(net.line)}</div>`);
   } else if (v?.effects) out.push(line("Effects", v.effects));
   return `<div class="rd-card">${head}${flavor}${traits}${grid}${out.join("")}</div>`;
 }
@@ -611,45 +605,57 @@ const netBadgeHtml = dl => {
   if (d < 0) return ` <span class="rd-net down">Net −${Math.abs(d)}</span>`;
   return ' <span class="rd-net zero">Net 0</span>';
 };
+/** Quiet live translation for Save Action caster modifiers in footer. */
+const saveTranslation = dl => {
+  const net = (dl.boons ?? 0) - (dl.banes ?? 0);
+  if (dl.state === "favored") return "→ Targets are Doomed";
+  if (dl.state === "doomed") return "→ Targets are Favored";
+  if (net > 0) return `→ Targets take ${Math.min(4, net)} Bane${net === 1 ? "" : "s"}`;
+  if (net < 0) return `→ Targets gain ${Math.min(4, -net)} Boon${net === -1 ? "" : "s"}`;
+  return "";
+};
 /** The whole dialog's inner HTML: header (fixed), body (scrolls), Designer footer, bottom bar (fixed). */
 export function dialogHtml(inp, st) {
   const v = versionOf(inp, st), dl = diceLine(inp, st), why = blockedReason(inp, st), noRoll = !!v?.noTiers;
-  // v0.0.293 (Lucas: allow it with a warning): a Version you can't afford is struck through but can be chosen
   const vers = (inp.versions ?? []).length > 1 ? `<div class="rd-vers" role="group" aria-label="Version">${inp.versions.map(x => `<button type="button" data-act="ver" data-ap="${x.ap}" aria-pressed="${Number(x.ap) === Number(v?.ap)}"${x.disabled ? ` data-tooltip="${esc(x.why ?? "")}" class="cant"` : ""}>${esc(x.cost)}</button>`).join("")}</div>` : "";
-  // v0.0.349 (Lucas, playtest 4: "Enfeebled on the same line, tighter, no +1 / −1 on the icons"): +1 / −1 without a sign icon (the label says it)
-  // v0.0.537 (Lucas, checklist v0.0.536, fd-save: "The roll dialog for a save action has no modifiers except Empowered"): your Boons, Banes, Favored and
-  // Doomed count for a Save Action too (book, Chapter 1, Save Actions: your Banes left are the targets' Boons, your Doomed makes their Saves Favored)
-  const quick = `<div class="rd-quick tight">${(inp.save ? ["boon", "bane", "fav", "doom", "emp"] : quickKinds(inp.multi)).map(k => `<button type="button" class="rd-qb" data-act="quick" data-scope="shared" data-k="${k}">${["plus", "minus"].includes(k) ? "" : pip({ kind: k })}${QUICK_LABEL[k]}</button>`).join("")}</div>`;
-  const notices = (inp.notices ?? []).length ? `<div class="rd-notes">${inp.notices.map(n => `<span class="rd-note${n.active ? " active" : " na"}${n.tone ? ` ${esc(n.tone)}` : ""}"${n.why ? ` data-tooltip="${esc(n.why)}"` : ""}>${esc(n.text)}</span>`).join("")}</div>` : "";
-  const head = inp.save ? `<div class="rd-dice"><b class="rd-dtxt">Their roll</b> <i class="rd-dnames">${esc(inp.save.label)} vs DC ${inp.save.dc}</i> <span class="rd-dnote">· each target rolls; the Tiers are their result</span></div>`
-    : `<div class="rd-dice"><b class="rd-dtxt">${esc(dl.dice)}</b> <b>${sgn(dl.mod)}</b> <i class="rd-dnames">${esc(dl.names.join(", "))}</i> ${counts(dl.boons, dl.banes)}${netBadgeHtml(dl)}${dl.note ? ` <span class="rd-dnote">· ${esc(dl.note)}</span>` : ""}${(dl.bbNotes ?? []).map(x => ` <span class="rd-dnote rd-bbcap">· ${esc(x)}</span>`).join("")}</div>`;
-  // v0.0.293 (Lucas: Reactions and Opportunity Attack still had the old window): a Version with no roll shows the card and its targets; Use
   const live = liveCreatures(inp, st), named = live.filter(c => !["self", "none"].includes(c.uuid));
-  const sharedChips = chipsOf(inp, st, "shared").filter(c => !inp.dual || !["syn:hand", "syn:onehand"].includes(c.id));
-  const ctxChips = !inp.multi && live.length === 1 ? [...sharedChips, ...chipsOf(inp, st, live[0].uuid)] : sharedChips;
+  const allShared = chipsOf(inp, st, "shared").filter(c => !inp.dual || !["syn:hand", "syn:onehand"].includes(c.id));
+  const spenders = allShared.filter(c => c.id === "syn:smite" || c.id === "syn:steadyde");
+  const sharedChips = allShared.filter(c => c.id !== "syn:smite" && c.id !== "syn:steadyde");
+  const singleOwn = !inp.multi && live.length === 1 && !inp.save ? chipsOf(inp, st, live[0].uuid) : [];
+  const poolChips = inp.save ? sharedChips.filter(c => ["passives", "boons", "banes", "damage"].includes(c.row)) : [...sharedChips, ...singleOwn];
+  const meta = chipMeta(poolChips, st);
+  // Active chips sorted: passives/specials first -> damage/Empowered -> Boons/Banes/Favored/Doomed
+  const rankOf = c => (c.row === "passives" ? 0 : c.row === "damage" || c.kind === "emp" ? 1 : 2);
+  const activeChips = poolChips.filter(c => c.start !== "na" && chipOn(c, st)).sort((a, b) => rankOf(a) - rankOf(b));
+  const hiddenChips = poolChips.filter(c => c.start === "na" || !chipOn(c, st));
+  const drawerKey = "shared|all|off", drawerOpen = !!st.fold?.[drawerKey];
+  const offToggle = hiddenChips.length ? `<button type="button" class="rd-offtog${drawerOpen ? " open" : ""}" data-act="fold" data-key="${drawerKey}" aria-expanded="${drawerOpen}"><span>+${hiddenChips.length} off</span>${rdChevSvg}</button>` : "";
+  const quick = `<div class="rd-quick tight">${(inp.save ? ["boon", "bane", "fav", "doom", "emp"] : quickKinds(inp.multi)).map(k => `<button type="button" class="rd-qb${["plus", "minus"].includes(k) ? " rd-qb-num" : ""}" data-act="quick" data-scope="shared" data-k="${k}">${["plus", "minus"].includes(k) ? "" : pip({ kind: k })}${QUICK_LABEL[k]}</button>`).join("")}${offToggle}</div>`;
+  const noticeHtml = n => `<span class="rd-note ${n.active ? "active" : "na"}${n.tone ? ` ${esc(n.tone)}` : ""}"${n.why ? ` data-tooltip="${esc(n.why)}"` : ""}>${esc(n.text)}</span>`;
+  const activeNotices = (inp.notices ?? []).filter(n => n.active).map(noticeHtml).join("");
+  const inactiveNotices = (inp.notices ?? []).filter(n => !n.active).map(noticeHtml).join("");
+  const chipStrip = activeNotices || activeChips.length ? `<div class="rd-chipwrap">${activeNotices}${activeChips.map(c => chipHtml(c, st, meta)).join("")}</div>` : "";
+  const offDrawer = drawerOpen && (hiddenChips.length || inactiveNotices) ? `<div class="rd-offdrawer open">${hiddenChips.map(c => chipHtml(c, st, meta)).join("")}${inactiveNotices}</div>` : "";
+  const spenderHtml = spenders.map(c => {
+    const on = chipOn(c, st);
+    return `<button type="button" class="rd-spend${on ? " on" : ""}" data-act="chip" data-id="${esc(c.id)}" aria-pressed="${on}">${pip(c)}<span>${esc(c.label)}</span></button>`;
+  }).join("");
   const panel = noRoll ? (named.length ? `<div class="rd-tline">→ ${esc(named.map(c => c.name).join(", "))}</div>` : "")
-    : `<section class="rd-roll">${head}
-    <div class="rd-mhead"><span>${inp.multi && !inp.save ? "Modifiers · every target" : "Modifiers"}</span></div>${quick}${notices}${rowsHtml(sharedChips, st, "shared", inp.save ? ROWS.filter(r => ["passives", "boons", "banes", "damage"].includes(r[0])) : ROWS, ctxChips)}
-    <div class="rd-creatures">${creaturesHtml(inp, st, v)}</div></section>`;
-  // v0.0.397: the Flavor opens the card (cardHtml), as in the book
+    : `<section class="rd-roll">${quick}${chipStrip}${offDrawer}<div class="rd-creatures">${creaturesHtml(inp, st, v)}</div></section>`;
   const designer = inp.designer && v && !v.noTiers && !inp.save ? `<div class="rd-designer"><div>${inp.showOdds && !inp.hideDef ? "" : liveCreatures(inp, st).map(c => `<div>${cImg(c)}<b>${esc(c.name)}</b>: ${oddsLine(oddsOf(creatureCalc(inp, st, c.uuid), !!v.crit))}</div>`).join("")}</div><div class="rd-force" role="group" aria-label="Force a Tier">Force a Tier: ${[1, 2, 3].map(n => `<button type="button" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">T${n}</button>`).join("")}</div></div>` : "";
   const modes = (inp.rollModes ?? []).length ? `<select class="rd-mode" data-field="rollMode" aria-label="Roll mode">${inp.rollModes.map(([k, l]) => `<option value="${esc(k)}"${k === st.rollMode ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "";
-  // v0.0.444 (group 2): two held weapons fit: a Roll button for each ("Roll · Longsword", "Roll · Dagger (thrown)"); one that can't reach is struck (it still rolls)
   const goBtns = inp.dual && !noRoll && !inp.save ? inp.dual.weapons.map(w => `<button type="button" class="rd-go rd-gow${w.out ? " out" : ""}" data-act="roll" data-weapon="${esc(w.id)}"${why ? " disabled" : ""}>Roll \u00b7 ${esc(w.name)}${w.thrown ? " (thrown)" : ""}</button>`).join("")
-    // v0.0.520 (the cleanup audit, B2-046; book, Chapter 1: you choose which Attribute to roll): an Action with two Attribute traits has a Roll button
-    // for each ("Roll · Body +2", "Roll · Instinct +1"); the dialog is the first's, the other's Roll runs the Action again with that Attribute at once
     : inp.attrs?.list?.length > 1 && !noRoll && !inp.save ? inp.attrs.list.map(x => `<button type="button" class="rd-go rd-gow" data-act="roll" data-attr="${esc(x.key)}"${why ? " disabled" : ""}>Roll \u00b7 ${esc(x.label)} ${x.mod >= 0 ? "+" : "\u2212"}${Math.abs(x.mod)}</button>`).join("")
     : `<button type="button" class="rd-go" data-act="roll"${why ? " disabled" : ""}>${noRoll || inp.save ? "Use" : "Roll"}</button>`;
-  const bar = `<footer class="rd-bar">${modes}${vers}${goBtns}</footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Player view · enemy Defenses hidden by the GM</div>' : ""}`;
-  // v0.0.370 (Lucas): no yellow warning at the bottom (the struck Version and the reason on it say it); warnings() stays for the tests and callers
-  // v0.0.460 (Lucas, checklist v0.0.459: "It didnt show the warning"): what the Action breaks but may still do (inp.blocked: no Line of Effect, an
-  // unloaded weapon, a missing Light weapon, a Requirement) is written above the bar, one line each; a Version's AP stays on its struck button
+  const shortDice = dl.state === "favored" ? "3d12 (Fav)" : dl.state === "doomed" ? "3d12 (Doom)" : "2d12";
+  const liveFormula = noRoll ? "" : inp.save
+    ? `<span class="rd-foot-live">${esc(inp.save.label)} · DC ${inp.save.dc}${saveTranslation(dl) ? ` <b class="rd-svtr">${esc(saveTranslation(dl))}</b>` : ""}</span>`
+    : `<span class="rd-foot-live"><b>${esc(shortDice)} ${sgn(dl.mod)}</b> ${counts(dl.boons, dl.banes)}${netBadgeHtml(dl)}</span>`;
+  const bar = `<footer class="rd-bar">${modes}${liveFormula}<span class="rd-bar-act">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Player view · enemy Defenses hidden by the GM</div>' : ""}`;
   const ws = [...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
   const warnHtml = ws.length ? `<div class="rd-warns" role="status">${ws.map(w => `<div class="rd-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>${esc(w)}</div>`).join("")}</div>` : "";
-  // v0.0.498 (Pass 3): remind players on Setup-move Actions to set manual modifiers now before clicking Roll (position modifiers update after Setup)
   const setupNote = inp.setupPending && !noRoll ? '<div class="rd-setup-note" role="note"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><span><b>Setup movement runs after Roll:</b> set any manual modifiers now — range, Cover, and Flanking update automatically after you move.</span></div>' : "";
-  // v0.0.349 (Lucas, playtest 4: "the AP Version buttons at the bottom next to Roll")
-  // v0.0.397: the card part in the book's format (cardHtml); the old head, meta lines and Tier table (traitsHtml, metaHtml, tierTableHtml) stay for reference
   void traitsHtml; void metaHtml; void tierTableHtml;
-  return `<div class="rd-body rd-cardbody">${cardHtml(inp, st, v)}${panel}</div>${designer}${setupNote}${warnHtml}${bar}`;
+  return `<div class="rd-body rd-cardbody">${cardHtml(inp, st, v, { versHtml: vers })}${panel}</div>${designer}${setupNote}${warnHtml}${bar}`;
 }

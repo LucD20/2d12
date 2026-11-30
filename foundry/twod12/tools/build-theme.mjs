@@ -116,26 +116,8 @@ function warmSet(rules) {
 // Cinzel only for a big title. Names and labels are Signika: bold for a name, bold small capitals for a label (Tier 1, Effects, Your roll).
 const TYPE = `
 /* THE TYPE (Lucas, 2026-11-12: "copy the font style from the NPC sheet"), for both themes */
-.twod12-type .twod12.acard.d2 > .ap-title > b { font: 700 16.5px "Source Sans 3", sans-serif; letter-spacing: 0; }
-.twod12-type .twod12.acard.d2 table.ap-tt td.tl { font: 700 14px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; }
-.twod12-type .twod12.acard.d2 .ap-vbtn, .twod12-type .twod12.acard.d2 .ap-vcost { font: 700 12.5px "Source Sans 3", sans-serif; font-variant: normal; letter-spacing: 0; }
-.twod12-type .twod12.acard.d2 .ap-fxh { font: 700 15px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; }
-.twod12-type .twod12.acard.d2 .ap-fxh::before { content: none; }
-.twod12-type .twod12.acard.d2 .ap-strip .lab { font: 700 14px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; text-transform: none; }
-.twod12-type .twod12.acard.d2 .ap-ap, .twod12-type .twod12.acard.d2 > .ap-title .ap-tcost { font: 700 12px "Source Sans 3", sans-serif; }
-.twod12-type .twod12.chat.cc .cc-name { font: 700 15.5px "Source Sans 3", sans-serif; letter-spacing: 0; }
-.twod12-type .twod12.chat.cc .cc-stamp b { font-family: "Source Sans 3", sans-serif; font-weight: 700; }
-.twod12-type .twod12.chat.cc .cc-stamp small { font: 700 12px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .03em; text-transform: none; }
-.twod12-type .twod12.chat.cc .cc-stamp .cc-stl { font-variant: normal; font-size: 11px; }
-.twod12-type .twod12.chat.cc .cc-seg, .twod12-type .twod12.chat.cc .cc-arrow b, .twod12-type .twod12.chat.cc .cc-total, .twod12-type .twod12.chat.cc .cc-stotal, .twod12-type .twod12.chat.cc .cc-savehead b, .twod12-type .twod12.chat.cc .cc-srow b, .twod12-type .twod12.chat.cc .cc-ptot, .twod12-type .twod12.chat.cc [class*="cc-"]:not(i):not([class*="fa-"]) { font-family: "Source Sans 3", sans-serif; }
 .twod12-type .twod12.chat .ahead > b, .twod12-type .twod12.chat.sysmsg > .ahead > b { font: 700 14.5px "Source Sans 3", sans-serif; letter-spacing: 0; }
-.twod12-type .twod12-dock .td-ttl { font: 700 14.5px "Source Sans 3", sans-serif; font-variant: normal; letter-spacing: 0; text-transform: none; }
 /* the cost stamp in the light theme too (Lucas: "if it is helpful"): the chat card's dark brown button, square, no shadow */
-.twod12-type .twod12.acard.d2 .ap-vbtn { background: ${LIGHT.stamp}; color: ${LIGHT.stampInk}; box-shadow: none; border-radius: 2px; }
-.twod12-type .twod12.acard.d2 .ap-vbtn:hover { background: ${LIGHT.stampHover}; }
-.twod12-type .twod12.acard.d2 .ap-vbtn.no { background: transparent; color: #8f8774; border: 1px dashed #a99f8a; }
-.twod12-type .twod12.acard.d2 .ap-ap:not(.no), .twod12-type .twod12.acard.d2 > .ap-title .ap-tcost { background: ${LIGHT.stamp}; color: ${LIGHT.stampInk}; border-radius: 2px; }
-.twod12-type .twod12.chat.cc .cc-btn.primary { border-radius: 2px; }
 /* THE SYSTEM MESSAGES (sysCard, sysLine) in the chat card's look (Lucas: the navy header, the orange line and the Cinzel title no longer fit):
    the same card as an attack roll (a flat surface, a thin line), the title as a line of bold text over a hairline, the AP as the chat card's pill.
    Style only: the message's elements and text don't change. */
@@ -194,13 +176,6 @@ const TYPE = `
 .twod12-type .twod12.sheet.pcs .ps-init:not(.dis) { background: #ecd9a4; color: #2b2520; box-shadow: none; }
 .twod12-type .twod12.sheet.pcs .ps-line[data-action="toggleCard"]:hover, .twod12-type .twod12.sheet.pcs .ps-brow[data-action="toggleCard"]:hover { background: ${LIGHT.pg2}; }
 /* THE CAROUSEL, both themes: Signika in the place of Cinzel, square corners; light keeps its parchment cards, its bar the warm dark brown. */
-.twod12-type #twod12-carousel { --tp-navy: #2b2520; --tp-navy2: #3a3229; --tp-parch: #f4ede0; --tp-parch2: #eae0c8; --tp-border: #bfae8c; --tp-ink: ${LIGHT.ink}; --tp-mut: ${LIGHT.mute}; --tp-gold: ${LIGHT.gold}; }
-.twod12-type #twod12-carousel .tc-head.tc-bar { font: 600 13px "Source Sans 3", sans-serif; letter-spacing: 0; border-color: #1a1612; border-radius: 3px; }
-.twod12-type #twod12-carousel .tc-round { font: 700 14px "Source Sans 3", sans-serif; font-variant: small-caps; font-style: normal; letter-spacing: .02em; }
-.twod12-type #twod12-carousel .tc-bar .tc-btn { font: 700 12px "Source Sans 3", sans-serif; letter-spacing: 0; text-transform: none; font-variant: normal; background: transparent; border: 1px solid #8c7d63; border-radius: 2px; color: #f4ede0; }
-.twod12-type #twod12-carousel .tp { border-radius: 3px; }
-.twod12-type #twod12-carousel .tp-band { font: 700 11px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .06em; text-transform: none; }
-.twod12-type #twod12-carousel .tp-name { font: 700 12.5px "Source Sans 3", sans-serif; letter-spacing: 0; text-transform: none; font-variant: normal; }
 /* THE ITEM SHEETS (an Action's, an Effect's, a Feature's: the editor), both themes: the warm dark brown for the head, gold for amber and maroon,
    Signika headings on a rule in the place of the Cinzel gradient bars, square corners, the chosen option filled as the stamp. */
 .twod12-type .application.twod12-styled { --sk-navy: #2b2520; --sk-amber: #c9962b; --sk-acc: ${LIGHT.gold}; --sk-par: ${LIGHT.pg}; --sk-panel: #fbf7ee; --sk-line: ${LIGHT.hair}; --sk-ink: ${LIGHT.ink}; --sk-mut: ${LIGHT.mute}; }
@@ -280,20 +255,9 @@ const TYPE = `
 .twod12-type .application.classwin .cw-attr > span { color: ${LIGHT.ink}; font-weight: 600; }
 .twod12-type .application.classwin .cw-btn { min-height: 28px; min-width: 84px; padding: 0 14px; }
 .twod12-type .application.classwin .cw-sec h2 { border-left: 0; background: none; padding: 0 0 2px; border-bottom: 1px solid #8a6d3b; color: ${LIGHT.gold}; }
-.twod12-type .twod12.rolldlg { font-family: "Source Sans 3", sans-serif; --cc-title: "Source Sans 3", sans-serif; --cc-t2: #e4dd80; --cc-t2i: #423d00; }
-.twod12-type .twod12.rolldlg .rd-name { font: 700 18px "Source Sans 3", sans-serif; letter-spacing: 0; }
-.twod12-type .twod12.rolldlg .rd-go { border-radius: 2px; }
-/* the roll dialog's Tier rows: the yellower Tier 2 (its own rules set these colors with !important) */
-.twod12-type .twod12.rolldlg .rd-tiers tr.t2 th { background: ${LIGHT.t2bg} !important; color: ${LIGHT.t2}; box-shadow: inset 4px 0 0 ${LIGHT.t2n}, inset -1px 0 0 #dcd6a4; }
+/* Legacy .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* THE OTHER CHAT MESSAGES in the chat card's look (style only): no navy bars, no orange line, no Cinzel; a heading is a band or a bold line. */
-.twod12-type .twod12.chat.rx2 { border-radius: 5px; border-color: #bfae8c; background: ${LIGHT.pg}; color: ${LIGHT.ink}; }
-.twod12-type .twod12.chat.rx2 .rx-hd { background: ${LIGHT.band}; color: ${LIGHT.ink}; border-bottom: 1px solid ${LIGHT.hair}; font: 700 15px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; }
-.twod12-type .twod12.chat.rx2.rxused .rxu-txt, .twod12-type .twod12.chat.rx2.rxused .rxu-txt b { color: ${LIGHT.ink}; }
-.twod12-type .twod12.chat.rx2 .rx-base { background: ${LIGHT.band}; color: ${LIGHT.ink}; border: 1px solid ${LIGHT.hair}; }
-.twod12-type .twod12.chat.rx2 .rx-it.rx-base, .twod12-type .twod12.chat.rx2 .rx-it.rx-base .rx-bw b, .twod12-type .twod12.chat.rx2 .rx-tm { color: ${LIGHT.ink}; }
-.twod12-type .twod12.chat.rx2 .rx-it.rx-base { background: ${LIGHT.band}; border-color: ${LIGHT.hair}; }
 .twod12-type .twod12.chat select { background: transparent; color: ${LIGHT.ink}; border: 1px solid #8c7d63; border-radius: 2px; font-family: "Source Sans 3", sans-serif; }
-.twod12-type .twod12.chat.rx2 .rx-hd .rx-hb { background: transparent; border: 1px solid #8c7d63; color: ${LIGHT.ink}; border-radius: 2px; }
 .twod12-type .twod12.chat.initcard > .orn { display: none; }
 .twod12-type .twod12.chat.action.sysmsg.initcard { padding: 0 0 4px; overflow: hidden; }
 .twod12-type .twod12.chat.action.sysmsg.initcard > .ahead { background: ${LIGHT.band} !important; border-bottom: 1px solid ${LIGHT.hair} !important; padding: 4px 8px; margin: 0; justify-content: center; }
@@ -307,21 +271,8 @@ const TYPE = `
 .twod12-type .twod12.chat.dmg.multi .mdl { font: 700 14px "Source Sans 3", sans-serif; font-variant: small-caps; }
 .twod12-type .twod12.chat .dbtns button, .twod12-type .twod12.chat .dbtns select { background: transparent; color: ${LIGHT.ink}; border: 1px solid #8c7d63; border-radius: 2px; box-shadow: none; font-family: "Source Sans 3", sans-serif; }
 .twod12-type .twod12.chat .dbtns button:first-child { background: ${LIGHT.stamp}; border-color: ${LIGHT.stamp}; color: ${LIGHT.stampInk}; }
-.twod12-type .twod12.chat.turnend > summary { background: ${LIGHT.band}; color: ${LIGHT.ink}; border-bottom: 1px solid ${LIGHT.hair}; }
-.twod12-type .twod12.chat.turnend .td-ttl { font: 700 14.5px "Source Sans 3", sans-serif; font-variant: normal; letter-spacing: 0; text-transform: none; }
-.twod12-type .twod12-dock { background: ${LIGHT.pg}; color: ${LIGHT.ink}; border: 1px solid #bfae8c; border-radius: 5px; box-shadow: none; font-size: 13px; }
-.twod12-type .twod12-dock .td-hd { background: ${LIGHT.band}; color: ${LIGHT.ink}; border-bottom: 1px solid ${LIGHT.hair}; min-height: 28px; padding: 3px 8px 3px 10px; gap: 8px; }
-.twod12-type .twod12-dock:not(.open) .td-hd { border-bottom: 0; }
-.twod12-type .twod12-dock .td-ttl { font-size: 15px; } .twod12-type .twod12-dock .td-who { font-size: 14px; } .twod12-type .twod12-dock .td-rd { color: ${LIGHT.mute}; opacity: 1; font-size: 12px; }
-.twod12-type .twod12-dock .td-who { color: ${LIGHT.ink}; }
-.twod12-type .twod12-dock .td-pips i, .twod12-type .twod12.chat.turnend .td-pips i { background: rgba(42, 36, 29, .2); }
-.twod12-type .twod12-dock .td-pips i.on, .twod12-type .twod12.chat.turnend .td-pips i.on { background: #3b4cb8; }
-.twod12-type .twod12-dock .td-pips i.r.on, .twod12-type .twod12.chat.turnend .td-pips i.r.on { background: #b07a12; }
 .twod12-type .twod12.chat.follow i[data-ic^="shield"] { color: #2f6fb3; }
 /* Tier 2, more yellow (Lucas): still a green, toward yellow. The light theme's values; the dark set has its own. */
-.twod12-type .twod12.acard.d2 table.ap-tt tr.t2 { --c: ${LIGHT.t2}; --bg: ${LIGHT.t2bg}; --n: ${LIGHT.t2n}; }
-.twod12-type .twod12.chat.cc { --cc-t2: #e4dd80; --cc-t2i: #423d00; }
-.twod12-type .twod12.chat.cc .cc-srow.t2 { --c: #857c12; --n: ${LIGHT.t2n}; --bg: ${LIGHT.t2bg}; }
 `;
 
 /* ------------------------------------------------------------------ the dark sets */
@@ -332,10 +283,9 @@ const surfaces = pick => ({
   dock: pick(/twod12-dock\b|\.twod12 \.td-/),
   bars: pick(/twod12-(linebar|pickbar)\b/),
   pcs: pick(/\.sheet\.pcs\b|twod12-actor|\.twod12\.sheet(?![.\w-])|^\s*\.twod12 \.|\.hpnum|\.autodia|\.np-guardbtn|\.np-track/),
-  car: pick(/#twod12-carousel/),
   tools: pick(/enclog|\.el-|twod12-builder|twod12-gencard|\.gc-|\.bb-/),
   item: pick(/twod12-styled|\.twod12\.sheet\.item|\.sheet\.sk\b|\.fr-|\.as-|\.twod12\.sheet(?![.\w-])|^\s*\.twod12 \./),
-  wins: pick(/\.classwin\b|\.pickwin\b|\.twod12\.rolldlg\b|\.trhl\b|\.trgrp\b|\.twod12 \.kw-/),
+  wins: pick(/\.classwin\b|\.pickwin\b|\.trhl\b|\.trgrp\b|\.twod12 \.kw-/),
   iwin: pick(/\.twod12\.iwin\b/)
 });
 const BY_HAND = `
@@ -343,71 +293,26 @@ const BY_HAND = `
    reached the card; the dark set's scoped values still win in the dark theme) */
 :where(.twod12-type) .application.twod12.twod12-actor .acard, :where(.twod12-type) .application.twod12.twod12-actor .acard .twod12 { --g-keywords: #5c5a55; }
 /* ---- v0.0.418 (Lucas, playtest 5, C11): Bloodied on the dark chat card in the Vigor red (the swap made it almost pink) */
-.twod12-dark .twod12.chat.cc .cc-state.bloodied { background: ${T.vig}; }
 /* ---- v0.0.418 (Lucas, playtest 5, F1: "the AP pips: empty and full too alike"): a full pip a solid square in the AP gold (center and border the
    same), an empty one the outline only with a dark center; the HUD's and the carousel's */
-.twod12-dark .twod12-hud .hm-ap i:not(.x), .twod12-dark #twod12-carousel .tp-marks .hm-ap i:not(.x) { background: #1f1c18; border-color: #d2a75a; }   /* v0.0.421: a Slowed pip (x) keeps its own look */
 /* v0.0.440 (the HUD mockup found it: full AP pips drew empty in dark): doubled .twod12-type so it beats the scoped "every pip dark" rule (equal specificity lost on scope proximity) */
-.twod12-type.twod12-type .twod12-hud .hm-ap i.on, .twod12-type.twod12-type #twod12-carousel .tp-marks .hm-ap i.on { background: #d2a75a; border-color: #d2a75a; }
 /* v0.0.453 (Lucas, playtest 6: "The reaction pip in the combat strip still has old fill color, like old AP"): the Reaction AP diamond the same */
-.twod12-type.twod12-type .twod12-hud .hm-r i.on, .twod12-type.twod12-type #twod12-carousel .tp-marks .hm-r i.on { background: #d2a75a; border-color: #d2a75a; }
 /* ---- v0.0.418 (Lucas, playtest 5, B4): a calculated chip's blue (#1a3fb0) has a dark variant: the Boon blue */
 .twod12-dark a.twod12-inline.calc .ti-name, .twod12-dark a.twod12-inline.calc,
 .twod12-dark .application.twod12.twod12-actor .acard a.twod12-inline.calc .ti-name, .twod12-dark .application.twod12.twod12-actor .acard a.twod12-inline.calc,
 .twod12-dark .application.twod12.twod12-actor .twod12.chat a.twod12-inline.calc .ti-name { color: ${T.boon}; }
 /* ---- by hand: the Action card (the frame, the cost stamps, the Tier table's head, the book links) */
-.twod12-dark .twod12.acard.d2 { border-color: ${T.rule}; outline-color: ${T.hair}; }
-.twod12-dark .twod12.acard.d2 .ap-vbtn { background: ${T.stamp}; color: ${T.stampInk}; box-shadow: none; border-radius: 2px; }
-.twod12-dark .twod12.acard.d2 .ap-vbtn:hover { background: ${T.stampHover}; }
-.twod12-dark .twod12.acard.d2 .ap-vbtn.no { background: transparent; color: ${T.faint}; border: 1px dashed ${T.faint}; }
-.twod12-dark .twod12.acard.d2 .ap-ap { background: ${T.stamp}; color: ${T.stampInk}; border-radius: 2px; }
-.twod12-dark .twod12.acard.d2 .ap-ap.no { background: transparent; color: ${T.faint}; border: 1px dashed ${T.faint}; }
-.twod12-dark .twod12.acard.d2 > .ap-title .ap-tcost { background: ${T.stamp}; color: ${T.stampInk}; border-radius: 2px; }
-.twod12-dark .twod12.acard.d2 table.ap-tt thead th { background: ${T.band}; color: ${T.ink}; border-bottom: 1px solid ${T.rule}; }
-.twod12-dark .twod12.acard.d2 table.ap-tt thead th + th, .twod12-dark .twod12.acard.d2 table.ap-tt td + td { border-left-color: ${T.hair}; }
-.twod12-dark .twod12.acard.d2 table.ap-tt td { border-bottom-color: ${T.hair}; }
-.twod12-dark .twod12.acard.d2 table.ap-tt td:not(.tl) { color: ${T.ink}; }
-.twod12-dark .twod12.acard.d2 table.ap-tt td.dim { color: ${T.faint}; }
-.twod12-dark .twod12.acard.d2 table.ap-tt tr.t2 { --c: ${T.t2}; --bg: ${T.t2bg}; --n: ${T.t2n}; }
-.twod12-dark .twod12.acard.d2 a.twod12-inline.book, .twod12-dark .twod12.acard.d2 a.content-link { border: 0; border-bottom: 1px dashed ${T.gold}; background: none; color: ${T.gold}; }
-.twod12-dark .twod12.acard.d2 .ap-ac .pg, .twod12-dark .twod12.acard.d2 .ap-freq { color: #fff; }
-.twod12-dark .twod12.acard.d2 .ap-fxh { color: ${T.gold}; }
 /* ---- by hand: the chat cards (their variables, the primary button as the stamp, the pills) */
-.twod12-dark .twod12.chat.cc { --cc-bg: ${T.pg}; --cc-line: ${T.rule}; --cc-ink: ${T.ink}; --cc-mute: ${T.mute}; --cc-panel: ${T.band}; --cc-gold: ${T.gold}; --cc-gline: ${T.hair};
-  --cc-t1: #8f2a22; --cc-t1p: ${T.t1bg}; --cc-t1i: ${T.t1}; --cc-t2: #453f18; --cc-t2i: ${T.t2}; --cc-t3: #2f6b3a; --cc-crit: #2f6fb8; --cc-critp: rgba(141,184,240,.3); --cc-criti: ${T.crit};
-  --cc-plus: ${T.boon}; --cc-minus: ${T.bane}; --cc-vig: ${T.vig}; --cc-res: ${T.res}; --cc-btn: ${T.stamp}; --cc-btn2: #8c7d63; color: ${T.ink}; }
-.twod12-dark .twod12.chat.cc .cc-card { background: ${T.pg}; }
-.twod12-dark .twod12.chat.cc .cc-btn.primary { background: ${T.stamp}; border-color: ${T.stamp}; color: ${T.stampInk}; border-radius: 2px; }
-.twod12-dark .twod12.chat.cc .cc-card .cc-btn.primary:hover { background: ${T.stampHover}; color: ${T.stampInk}; }
-.twod12-dark .twod12.chat.cc .cc-btn, .twod12-dark .twod12.chat.cc .cc-icon, .twod12-dark .twod12.chat.cc .cc-adj { border-radius: 2px; }
-.twod12-dark .twod12.chat.cc .cc-cost { color: #fff; }
-.twod12-dark .twod12.chat.cc .cc-seg.s3.lit, .twod12-dark .twod12.chat.cc .cc-stamp.t3, .twod12-dark .twod12.chat.cc .cc-pill.t3 { color: #f1f7ec; }
-.twod12-dark .twod12.chat.cc .cc-srow { --c: #8f2a22; --bg: ${T.t1bg}; --n: #8f2a22; border-bottom-color: ${T.hair}; color: ${T.ink}; }
-.twod12-dark .twod12.chat.cc .cc-srow > :first-child, .twod12-dark .twod12.chat.cc .cc-srow > :first-child * { color: #fff !important; opacity: 1; }
-.twod12-dark .twod12.chat.cc .cc-pools, .twod12-dark .twod12.chat.cc .cc-poolrow, .twod12-dark .twod12.chat.cc .cc-ptot { color: ${T.ink}; }
-.twod12-dark .twod12.chat.cc .cc-card .cc-pools:hover { background: ${T.pg2}; }
-.twod12-dark .twod12.chat.cc button { color: ${T.ink}; }
-.twod12-dark .twod12.chat.cc .cc-stamp.t1 { color: #fff; }
-.twod12-dark .twod12.chat.cc .cc-srow.t2 { --c: #7d7414; --bg: ${T.t2bg}; --n: ${T.t2n}; }
-.twod12-dark .twod12.chat.cc .cc-srow.t3 { --c: #2f6b3a; --bg: ${T.t3bg}; }
-.twod12-dark .twod12.chat.cc .cc-sub { color: #e3ba62 !important; }
-.twod12-dark .twod12.chat.cc .cc-stotal { background: ${T.stamp}; color: ${T.stampInk}; }
 /* ---- by hand: the system messages and the older Action head (a band, not a navy bar) */
 .twod12-dark .twod12.chat.action, .twod12-dark .twod12.chat.sysline, .twod12-dark .twod12.chat.action.sysmsg { background: ${T.pg}; border-color: ${T.rule}; color: ${T.ink}; }
 .twod12-dark .twod12.chat.action > .ahead { background: ${T.band} !important; color: ${T.ink}; border-bottom: 1px solid ${T.rule}; }
 .twod12-dark .twod12.chat.action.sysmsg > .ahead { background: none !important; border-bottom: 1px solid ${T.hair} !important; }
 .twod12-dark .twod12.chat.sysline > i { color: ${T.gold}; }
 .twod12-dark .twod12.chat.sysline > i[data-ic^="shield"], .twod12-dark .twod12.chat .kw-guard { color: #7fb4ee; }
-/* the ladder: every segment's range can be read when it is not the lit one */
-.twod12-dark .twod12.chat.cc .cc-seg.s1 { background: rgba(143, 42, 34, .38); color: #f3a79e; } .twod12-dark .twod12.chat.cc .cc-seg.s1.lit { background: #8f2a22; color: #fff; }
-.twod12-dark .twod12.chat.cc .cc-seg.s2 { background: rgba(140, 130, 24, .32); color: #e0d65a; } .twod12-dark .twod12.chat.cc .cc-seg.s2.lit { background: #7d7414; color: #fff; }
-.twod12-dark .twod12.chat.cc .cc-seg.s3 { background: rgba(47, 107, 58, .38); color: #8fd69b; } .twod12-dark .twod12.chat.cc .cc-seg.s3.lit { background: #2f6b3a; color: #fff; }
+/* (v0.0.556: legacy Red/Yellow/Green chat ladder overrides retired -> cards-chat.css) */
 .twod12-dark .twod12.chat .kw-bane { color: ${T.bane}; } .twod12-dark .twod12.chat .kw-boon { color: ${T.boon}; }
 /* ---- by hand: the other chat messages */
-.twod12-dark .twod12.chat.rx2, .twod12-dark .twod12.chat.dmg { background: ${T.pg}; border-color: ${T.rule}; color: ${T.ink}; }
-.twod12-dark .twod12.chat.rx2 .rx-hd, .twod12-dark .twod12.chat.rx2 .rx-base, .twod12-dark .twod12.chat.turnend > summary { background: ${T.band}; color: ${T.ink}; border-color: ${T.hair}; }
-.twod12-dark .twod12.chat.rx2.rxused .rxu-txt, .twod12-dark .twod12.chat.rx2.rxused .rxu-txt b, .twod12-dark .twod12.chat.rx2 .rx-it.rx-base, .twod12-dark .twod12.chat.rx2 .rx-it.rx-base .rx-bw b, .twod12-dark .twod12.chat.rx2 .rx-tm { color: ${T.ink}; }
-.twod12-dark .twod12.chat.rx2 .rx-it.rx-base { background: ${T.band}; border-color: ${T.hair}; }
+.twod12-dark .twod12.chat.dmg { background: ${T.pg}; border-color: ${T.rule}; color: ${T.ink}; }
 .twod12-dark .twod12.chat select { background: ${T.pg2}; color: ${T.ink}; border: 1px solid #8c7d63; }
 /* the AP blue, the movement green and the Guard blue on the dark page (the Turn dock's and the End of Turn line's rows) */
 .twod12-dark .twod12 .td-tl .td-ic.ap, .twod12-dark .twod12 .td-tl .td-c.ap { color: #9aa7ff; }
@@ -415,7 +320,6 @@ const BY_HAND = `
 .twod12-dark .twod12 .td-tl .td-ic.guard, .twod12-dark .twod12 .td-tl .td-g { color: #7fb4ee; }
 .twod12-dark .twod12 .td-tl .tk-pips i.on { background: #9aa7ff; }
 .twod12-dark .twod12 .td-badge.tick { background: #232a4a; color: #9aa7ff; }
-.twod12-dark .twod12.chat.rx2 .rx-hd .rx-hb { background: transparent; border: 1px solid #8c7d63; color: ${T.ink}; }
 .twod12-dark .twod12.chat.initcard { --ic-foe: #8f2626; --ic-ally: #3b6d11; --ic-neutral: #6b6456; }
 .twod12-dark .twod12.chat.initcard .ic-name { color: ${T.ink}; }
 .twod12-dark .twod12.chat.action.sysmsg.initcard > .ahead { background: ${T.band} !important; border-bottom: 1px solid ${T.rule} !important; }
@@ -425,7 +329,6 @@ const BY_HAND = `
 .twod12-dark .twod12.chat .dbtns select option { background: ${T.pg}; }
 .twod12-dark .twod12.chat.dmg .mdsum, .twod12-dark .twod12.chat.dmg .mdsum * { color: ${T.ink}; }
 .twod12-dark .twod12.chat.follow i[data-ic^="shield"] { color: #7fb4ee; }
-.twod12-dark .twod12.chat.turnend .td-ttl, .twod12-dark .twod12.chat.turnend > summary { color: ${T.ink}; }
 /* ---- by hand: the pick window / class window and the roll dialog (their variables; the confirm button as the stamp) */
 .twod12-dark .application.classwin { --cw-navy: ${T.band}; --cw-navy2: ${T.pg2}; --cw-paper: ${T.pg}; --cw-paper2: ${T.pg2}; --cw-card: ${T.pg2}; --cw-ink: ${T.ink}; --cw-mut: ${T.mute};
   --cw-line: ${T.hair}; --cw-acc: ${T.gold}; --cw-orange: ${T.gold}; --cw-chosen: ${T.band}; --cw-band: ${T.band}; --cw-head: ${T.gold}; color-scheme: dark; background: ${T.pg}; color: ${T.ink}; }
@@ -446,33 +349,8 @@ const BY_HAND = `
 .twod12-dark .application.classwin .cw-seg button[aria-pressed="true"] * { color: inherit; }
 .twod12-dark .application.classwin .cw-sec h2 { color: ${T.gold}; }
 .twod12-dark .application.classwin .cw-seg .neg { color: ${T.bad}; }
-.twod12-dark .twod12.rolldlg { --cc-bg: ${T.pg}; --cc-line: ${T.rule}; --cc-ink: ${T.ink}; --cc-mute: ${T.mute}; --cc-panel: ${T.band}; --cc-gold: ${T.gold}; --cc-gline: ${T.hair};
-  --cc-t1: #8f2a22; --cc-t1p: ${T.t1bg}; --cc-t1i: ${T.t1}; --cc-t2: #453f18; --cc-t2i: ${T.t2}; --cc-t3: #2f6b3a; --cc-crit: #2f6fb8; --cc-vig: ${T.vig}; --cc-res: ${T.res}; --cc-btn: ${T.stamp}; --cc-btn2: #8c7d63;
-  --rd-box: ${T.pg2}; --rd-boxline: ${T.hair}; --rd-buff: #4d7a45; --rd-debuff: #8a4a42; --rd-label: ${T.mute}; --rd-boon: ${T.boon}; --rd-bane: ${T.bane}; background: ${T.pg}; color: ${T.ink}; }
-.twod12-dark .twod12.rolldlg button, .twod12-dark .twod12.rolldlg select, .twod12-dark .twod12.rolldlg input { color: ${T.ink}; }
-.twod12-dark .twod12.rolldlg select, .twod12-dark .twod12.rolldlg input { background: ${T.pg2}; border-color: #8c7d63; }
-.twod12-dark .twod12.rolldlg .rd-go, .twod12-dark .twod12.rolldlg .rd-vers button[aria-pressed="true"] { background: ${T.stamp}; color: ${T.stampInk}; }
-.twod12-dark .twod12.rolldlg .rd-go { border-radius: 2px; }
-.twod12-dark .twod12.rolldlg .rd-roll { background: ${T.pg2}; }
-.twod12-dark .twod12.rolldlg .rd-cbox { background: ${T.pg}; border-color: ${T.hair}; }
-.twod12-dark .twod12.rolldlg .rd-def { border-color: ${T.ink}; color: ${T.ink}; }
-.twod12-dark .twod12.rolldlg .rd-vers button.cant { color: ${T.faint}; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.rd-eff th { background: ${T.band}; color: ${T.ink}; }
-.twod12-dark .twod12.rolldlg .rd-lseg.t1, .twod12-dark .twod12.rolldlg .rd-lseg.t2, .twod12-dark .twod12.rolldlg .rd-lseg.t3 { color: #fff; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.t1 th { background: ${T.t1bg} !important; color: ${T.t1}; box-shadow: inset 4px 0 0 #b23a30, inset -1px 0 0 ${T.hair}; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.t2 th { background: ${T.t2bg} !important; color: ${T.t2}; box-shadow: inset 4px 0 0 ${T.t2n}, inset -1px 0 0 ${T.hair}; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.t3 th { background: ${T.t3bg} !important; color: ${T.t3}; box-shadow: inset 4px 0 0 #3f8f4c, inset -1px 0 0 ${T.hair}; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.crit th { background: ${T.critbg} !important; color: ${T.crit}; }
-.twod12-dark .twod12.rolldlg .rd-tiers tr.rd-eff th { background: ${T.band} !important; color: ${T.ink}; box-shadow: inset 4px 0 0 #8c7d63, inset -1px 0 0 ${T.hair}; }
-.twod12-dark .twod12.rolldlg .rd-tiers th, .twod12-dark .twod12.rolldlg .rd-tiers td { border-top-color: ${T.hair} !important; }
-.twod12-dark .twod12.rolldlg { --cc-t1p: #8f2a22; --cc-t2: #7d7414; }
-.twod12-dark .twod12.rolldlg .rd-ptag { background: #26331f; color: #aed79e; }
-.twod12-dark .twod12.rolldlg .rd-step { color: ${T.gold}; }
-.twod12-dark .twod12.rolldlg .rd-sub, .twod12-dark .twod12.rolldlg [class*="rd-"] .cc-sub { color: #e3ba62 !important; }
-.twod12-dark .twod12.rolldlg .rd-cx:hover, .twod12-dark .twod12.rolldlg .rd-ci:hover { background: ${T.band}; }
-.twod12-dark .twod12.rolldlg .rd-freq { color: #fff; }
+/* Legacy dark .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* v0.0.370 (Lucas: "the header of the roll dialog has old colors"): its window bar stays dark on the dark page (the swap had made it light) */
-.twod12-dark .twod12.rolldlg .window-header { background: #15130f; color: ${T.ink}; border-bottom: 1px solid ${T.rule}; } .twod12-dark .twod12.rolldlg .window-header button { color: ${T.ink}; }
 /* ---- by hand: the PC sheet (its variables: one dark page, the side panel a shade apart; the stamp; inputs) */
 .twod12-dark .twod12.sheet.pcs { --ps-navy: ${T.pg}; --ps-cell: ${T.pg2}; --ps-edge: ${T.hair}; --ps-tile: ${T.pg2}; --ps-parch: #24201b; --ps-card: ${T.pg2}; --ps-cline: ${T.hair};
   --ps-strip: ${T.band}; --ps-amber: ${T.gold}; --ps-amberl: ${T.gold}; --ps-teal: #2fa59a; --ps-tealr: #2fa59a; --ps-ink: ${T.ink}; --ps-mut: ${T.mute}; --ps-lt: ${T.mute}; --ps-k: ${T.mute}; color: ${T.ink}; }
@@ -509,16 +387,6 @@ const BY_HAND = `
 .twod12-dark .twod12.sheet.pcs .nb-dc b, .twod12-dark .twod12.sheet.pcs .nb-dhc { color: color-mix(in srgb, var(--rc) 40%, #f4ecd9); }
 .twod12-dark .twod12.sheet.pcs select { background: ${T.pg2}; color: ${T.ink}; border-color: #8c7d63; }
 /* ---- by hand: the carousel (the bar and the cards on the dark page) */
-.twod12-type #twod12-carousel { --tp-navy: ${T.pg}; --tp-navy2: ${T.pg2}; --tp-parch: ${T.pg2}; --tp-parch2: ${T.pg}; --tp-border: ${T.rule}; --tp-ink: ${T.ink}; --tp-mut: ${T.mute}; --tp-gold: ${T.gold}; --tp-foe: #8f2626; --tp-ally: #3b6d11; }
-.twod12-type #twod12-carousel .tc-head.tc-bar { background: ${T.pg}; border-color: ${T.rule}; color: ${T.ink}; }
-.twod12-type #twod12-carousel .tc-round { color: ${T.ink}; opacity: 1; }
-.twod12-type #twod12-carousel .tc-bar .tc-btn { background: transparent; color: ${T.ink}; border-color: #8c7d63; opacity: 1; }
-.twod12-type #twod12-carousel .tp { background: linear-gradient(${T.pg2}, ${T.pg}); border-color: ${T.rule}; color: ${T.ink}; }
-.twod12-type #twod12-carousel .tp-name { color: ${T.ink}; }
-.twod12-type #twod12-carousel .tp-pips i { border-color: ${T.mute}; }
-.twod12-type #twod12-carousel .tp-swap { background: transparent; color: ${T.ink}; border-color: #6a5d48; } .twod12-type #twod12-carousel .tp-move.none { color: ${T.mute}; }
-.twod12-type #twod12-carousel .tc-round { white-space: nowrap; }
-.twod12-type #twod12-carousel .tp-move, .twod12-type #twod12-carousel .tp-swap { font-family: "Source Sans 3", sans-serif; font-size: 11.5px; font-weight: 600; }
 .twod12-dark .application.twod12-styled .sk .head, .twod12-dark .application.twod12-styled .sk .tabs { border-color: ${T.rule} !important; box-shadow: none; }
 .twod12-type .application .fr-tab .fr-tip b { font-family: "Source Sans 3", sans-serif; font-weight: 700; }
 .twod12-type.twod12-type .twod12.sheet .fr-headline { color: #b3a68e; } .twod12-type.twod12-type .twod12.sheet .fr-headline b { color: #eadfc8; }
@@ -543,15 +411,6 @@ const BY_HAND = `
 .twod12-dark .application .fr-tab .as-tier.t1 { --tc: #c8483d; } .twod12-dark .application .fr-tab .as-tier.t2 { --tc: ${T.t2n}; } .twod12-dark .application .fr-tab .as-tier.t3 { --tc: #3f8f4c; } .twod12-dark .application .fr-tab .as-tier.crit { --tc: ${T.gold}; }
 .twod12-dark .application .fr-tab code { background: ${T.band}; color: ${T.ink}; }
 /* ---- by hand: the Turn dock (a band for its head, the page for its body) */
-.twod12-dark .twod12-dock, .twod12-dark .twod12.chat.turnend { background: ${T.pg}; color: ${T.ink}; border-color: ${T.rule}; border-radius: 5px; }
-.twod12-dark .twod12-dock .td-hd { border-bottom-color: ${T.rule}; }
-.twod12-dark .twod12-dock .td-hd, .twod12-dark .twod12.chat.turnend > summary { background: ${T.band}; color: ${T.ink}; }
-.twod12-dark .twod12-dock .td-who { color: ${T.ink}; }
-.twod12-dark .twod12-dock .td-pips i, .twod12-dark .twod12.chat.turnend .td-pips i { background: rgba(236, 227, 207, .22); }
-.twod12-dark .twod12-dock .td-pips i.on, .twod12-dark .twod12.chat.turnend .td-pips i.on { background: #9aa7ff; }
-.twod12-dark .twod12-dock .td-pips i.r.on, .twod12-dark .twod12.chat.turnend .td-pips i.r.on { background: #e6bd5a; }
-.twod12-dark .twod12-dock .td-ttl, .twod12-dark .twod12-dock .td-rd { color: ${T.mute}; }
-.twod12-dark .twod12-dock .td-sep { color: ${T.mute}; border-color: ${T.hair}; }
 /* ---- by hand: the pick bar and the Line bar, in the HUD's look (warm, square, outlined buttons, the pick as a stamp) */
 .twod12-dark .twod12-linebar { background: ${T.pg}; color: ${T.ink}; border: 1px solid ${T.gold}; border-radius: 2px; box-shadow: 0 3px 14px rgba(0, 0, 0, .6); }
 .twod12-dark .twod12-linebar .lb-ic { color: ${T.gold}; }
@@ -564,28 +423,7 @@ const BY_HAND = `
 `;
 
 /* ------------------------------------------------------------------ the carousel: look B, the medallions (Lucas, 2026-11-13), one dark look for both themes */
-const CAR_B = `
-.twod12-type.twod12-type #twod12-carousel { gap: 6px; font-family: "Source Sans 3", sans-serif; }
-.twod12-type.twod12-type #twod12-carousel .tc-head.tc-bar { align-self: center; width: auto; gap: 14px; background: rgba(26,23,19,.92); border: 0; border-bottom: 2px solid ${T.rule}; border-radius: 0; box-shadow: 0 2px 8px rgba(0,0,0,.4); padding: 4px 8px; }
-.twod12-type.twod12-type #twod12-carousel .tc-round { color: ${T.ink}; font: 700 14px "Source Sans 3", sans-serif; font-variant: normal; letter-spacing: 0; white-space: nowrap; } .twod12-type.twod12-type #twod12-carousel .tc-round b { color: ${T.gold}; font-size: 16px; }
-.twod12-type.twod12-type #twod12-carousel .tc-bar .tc-btn { border-radius: 0; border-color: #6a5d48; color: ${T.ink}; font-weight: 600; height: 22px; }
-.twod12-type.twod12-type #twod12-carousel .tc-bar .tc-btn[data-tc="next"], .twod12-type.twod12-type #twod12-carousel .tc-bar .tc-btn[data-tc="begin"] { background: ${T.stamp}; color: ${T.stampInk}; border-color: ${T.stamp}; }
-.twod12-type.twod12-type #twod12-carousel .tp-list { gap: 10px; padding: 0 4px 6px; justify-content: center; align-items: flex-start; }
-.twod12-type.twod12-type #twod12-carousel .tp, .twod12-type.twod12-type #twod12-carousel .tp.act { width: 104px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; display: flex; flex-direction: column; align-items: stretch; filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)); }
-.twod12-type.twod12-type #twod12-carousel .tp.act { width: 136px; }
-/* v0.0.391 (Lucas: "the whole strip is occupying too much vertical space"): Move and Swap side by side on the acting plate */
-.twod12-type.twod12-type #twod12-carousel .tp.act { flex-direction: row; flex-wrap: wrap; } .twod12-type.twod12-type #twod12-carousel .tp.act > * { flex: 0 0 100%; }
-.twod12-type.twod12-type #twod12-carousel .tp.act > .tp-por { flex: 0 0 auto; } .twod12-type.twod12-type #twod12-carousel .tp.act > .tp-move { flex: 0 1 auto; min-width: 0; padding: 2px 6px; white-space: nowrap; }
-.twod12-type.twod12-type #twod12-carousel .tp.act > .tp-swap { flex: 1 1 0; min-width: 0; height: auto; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; padding: 0 3px; border-left: 1px solid ${T.hair}; }
-.twod12-type.twod12-type #twod12-carousel .tp-band { order: 2; height: auto; padding: 11px 4px 0; margin-top: -10px; background: rgba(26,23,19,.94); font: 700 11px/13px "Source Sans 3", sans-serif; font-variant: normal; letter-spacing: 0; color: ${T.mute}; border-top: 2px solid #8c7d63; }
-.twod12-type.twod12-type #twod12-carousel .tp.d1 .tp-band { color: #9fcf7a; border-top-color: #5c9a34; } .twod12-type.twod12-type #twod12-carousel .tp.dm1 .tp-band { color: #ea8f84; border-top-color: #c0453b; } .twod12-type.twod12-type #twod12-carousel .tp.act .tp-band { color: ${T.gold}; border-top-color: ${T.gold}; background: rgba(26,23,19,.94); }
-.twod12-type.twod12-type #twod12-carousel .tp-por { order: 1; position: relative; z-index: 2; width: 46px; height: 46px; margin: 0 auto; } .twod12-type.twod12-type #twod12-carousel .tp.act .tp-por { width: 58px; height: 58px; }
-.twod12-type.twod12-type #twod12-carousel .tp-por img { border: 2px solid #1a1612; outline: none; } .twod12-type.twod12-type #twod12-carousel .tp.act .tp-por img { border-color: ${T.gold}; box-shadow: 0 0 0 1px #1a1612, 0 0 12px rgba(212,165,72,.55); }
-.twod12-type.twod12-type #twod12-carousel .tp-seal { right: -6px; bottom: 0; border-radius: 0; border: 0; background: ${T.stamp}; color: ${T.stampInk}; font: 700 11px/17px "Source Sans 3", sans-serif; height: 17px; }
-.twod12-type.twod12-type #twod12-carousel .tp-name, .twod12-type.twod12-type #twod12-carousel .tp.act .tp-name { order: 3; margin: 0; padding: 0 5px; background: rgba(26,23,19,.94); font: 700 13px/16px "Source Sans 3", sans-serif; color: ${T.ink}; }
-.twod12-type.twod12-type #twod12-carousel .tp-pips { order: 4; margin: 0; padding: 3px 4px 5px; background: rgba(26,23,19,.94); } .twod12-type.twod12-type #twod12-carousel .tp-strikes { order: 5; margin: 0; padding: 0 4px 6px; background: rgba(26,23,19,.94); }
-.twod12-type.twod12-type #twod12-carousel .tp-move { order: 6; margin: 0; padding: 4px 4px; border: 0; border-top: 1px solid ${T.hair}; border-radius: 0; background: rgba(26,23,19,.94); font: 600 11.5px "Source Sans 3", sans-serif; }
-.twod12-type.twod12-type #twod12-carousel .tp-swap { order: 7; width: auto; margin: 0; border-radius: 0; background: rgba(26,23,19,.94); border: 0; border-top: 1px solid ${T.hair}; color: ${T.ink}; font: 600 11.5px/22px "Source Sans 3", sans-serif; height: 24px; }`;
+const CAR_B = ``;
 
 
 /* ------------------------------------------------------------------ added at the build (STYLE-1), beyond the mockups' rules */
@@ -598,7 +436,6 @@ const EXTRA = `
 .twod12-dark { --tw-strike: #ec8a55; }
 /* ---- v0.0.372: the chat frame's top line on the dark page (the cards' own variables cover theirs; the other messages use these) */
 .twod12-dark .twod12 .tw-top { color: ${T.mute}; border-bottom-color: ${T.hair}; } .twod12-dark .twod12 .tw-who img { border-color: ${T.hair}; }
-.twod12-dark .twod12.chat.cc .tw-top { color: var(--cc-mute); border-bottom-color: var(--cc-gline); }
 /* ---- v0.0.373: the Immune / Resist / Weak block and chips on the dark page */
 .twod12-dark .twod12 .rw-chip, .twod12-dark .twod12 .rw-sub { --sc: var(--sc-d); }
 .twod12-dark .twod12.sheet.pcs .nb-rw.rwA { --rw-ink: ${T.ink}; --rw-mute: ${T.mute}; --rw-hair: ${T.hair}; --rw-out: #8c7d63; --rw-res: #8fd69b; --rw-wk: #f3a79e; --rw-ona: ${T.band}; }
@@ -628,7 +465,7 @@ const EXTRA = `
 .twod12-type.twod12-type .application.classwin .cw-seg > button.pw-sub[aria-pressed="true"] { background: transparent; color: inherit; border-color: var(--sc); box-shadow: inset 0 -3px 0 var(--sc); }
 .twod12-light .application.classwin .cw-seg > button.pw-sub[aria-pressed="true"] { color: #2a241d; } .twod12-dark .application.classwin .cw-seg > button.pw-sub[aria-pressed="true"] { color: ${T.ink}; }
 /* ---- v0.0.371 (Lucas: "the rainbow is missing the glow that the diamond has"): Mithril glows like Diamond, in two of its own colors */
-.twod12-type .twod12 .autodia.auto-mithril, .twod12-type .twod12.sheet.pcs .autodia.auto-mithril, .twod12-type .twod12.acard.d2 .autodia.auto-mithril, .twod12-type .twod12.chat.cc .autodia.auto-mithril { filter: saturate(1.5) drop-shadow(-1px 0 2px #5ad7ff) drop-shadow(1px 0 2px #ff6fb5); }
+.twod12-type .twod12 .autodia.auto-mithril, .twod12-type .twod12.sheet.pcs .autodia.auto-mithril { filter: saturate(1.5) drop-shadow(-1px 0 2px #5ad7ff) drop-shadow(1px 0 2px #ff6fb5); }
 /* ---- the pick window's text goes through the highlighter now: its colors on the dark window */
 .twod12-dark .application.classwin .kw-ap { color: #9aa7ff; } .twod12-dark .application.classwin .kw-bane, .twod12-dark .application.classwin .kw-neg { color: ${T.bane}; } .twod12-dark .application.classwin .kw-boon, .twod12-dark .application.classwin .kw-pos { color: ${T.boon}; }
 `;
@@ -682,12 +519,10 @@ export function foundryThemes(css) {
    Step 3: a color only for a meaning. Steps 3 and 6 rounds: palette A for the Tiers, the Basic Actions' strips muted, Use outlined. */
 const STYLE3 = `
 /* ==== STYLE-3: game words in text take the ink (AP, Guard, Boon, Bane, the Attributes, the Modifiers); the frequency a small mark beside its word ==== */
-.twod12-type :is(.twod12, .classwin, .application, .twod12-hud) :is(.kw-ap, .kw-guard, .kw-bane, .kw-boon, .kw-pos, .kw-neg, .kw-rally, .kw-mv, .at-body, .at-mind, .at-instinct, .at-appeal, .mod-weapon, .mod-power, .mod-signature) { color: inherit !important; }
-.twod12-type .twod12.sheet.pcs .ps-pill:not(.line), .twod12-type .twod12.chat.cc .cc-cost, .twod12-type .twod12.acard.d2 .ap-freq { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-hair) !important; }
-.twod12-type .twod12.sheet.pcs .ps-pill:not(.line)::before, .twod12-type .twod12.chat.cc .cc-cost::before, .twod12-type .twod12.acard.d2 .ap-freq::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; vertical-align: .05em; background: var(--fqm, #888); }
-.twod12-type .twod12.sheet.pcs .ps-pill { --fqm: var(--fc); } .twod12-type .twod12.acard.d2 .ap-freq { --fqm: var(--fq); }
-.twod12-type .twod12.chat.cc .cc-cost.f-atwill { --fqm: var(--s-fq-atwill); } .twod12-type .twod12.chat.cc .cc-cost.f-round { --fqm: var(--s-fq-round); } .twod12-type .twod12.chat.cc .cc-cost.f-encounter { --fqm: var(--s-fq-encounter); }
-.twod12-type .twod12.chat.cc .cc-cost.f-turn { --fqm: var(--s-fq-turn); } .twod12-type .twod12.chat.cc .cc-cost.f-daily { --fqm: var(--s-fq-daily); }
+.twod12-type :is(.twod12, .classwin, .application) :is(.kw-ap, .kw-guard, .kw-bane, .kw-boon, .kw-pos, .kw-neg, .kw-rally, .kw-mv, .at-body, .at-mind, .at-instinct, .at-appeal, .mod-weapon, .mod-power, .mod-signature) { color: inherit !important; }
+.twod12-type .twod12.sheet.pcs .ps-pill:not(.line) { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-hair) !important; }
+.twod12-type .twod12.sheet.pcs .ps-pill:not(.line)::before::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; vertical-align: .05em; background: var(--fqm, #888); }
+.twod12-type .twod12.sheet.pcs .ps-pill { --fqm: var(--fc); }
 /* the trait chips lose their fills (their group names go with the Action card's Structure pass) */
 .twod12-type .twod12 .ap-chip { background: transparent !important; border-color: transparent !important; color: var(--s-ink) !important; padding-left: 0 !important; padding-right: 0 !important; }
 /* ==== STYLE-3: the Basic Actions' and the Reactions' strips, muted (the frequency's color and Strike's mixed toward the surface) ==== */
@@ -702,76 +537,21 @@ const STYLE3 = `
 /* ==== STYLE-3: "Use" outlined in the accent, the word in ink, filled on hover; the Reactions' the same (their teal gone) ==== */
 .twod12-type .twod12.sheet.pcs .ps-use, .twod12-type .twod12.sheet.pcs .ps-use.rx { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-gold) !important; box-shadow: none !important; font-weight: 600 !important; min-width: 46px; height: 26px; }
 .twod12-type .twod12.sheet.pcs .ps-use:hover, .twod12-type .twod12.sheet.pcs .ps-use:focus-visible { background: var(--s-gold) !important; color: var(--s-pg) !important; }
-/* ==== STYLE-3: the Tiers in palette A (both themes through the --s-ta-* variables): a fill for the result, a pale range for the others ==== */
-.twod12-type .twod12.chat.cc .t1:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t1, .twod12-type .twod12.chat.cc .cc-srow.t1.hit, .twod12-type .twod12.chat.cc .cc-seg.s1.lit, .twod12-type .twod12.rolldlg .rd-lseg.t1, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t1:hover { background: var(--s-ta-1) !important; color: #fff !important; border-color: var(--s-ta-1) !important; }
-.twod12-type .twod12.chat.cc .t2:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t2, .twod12-type .twod12.chat.cc .cc-srow.t2, .twod12-type .twod12.chat.cc .cc-seg.s2.lit, .twod12-type .twod12.rolldlg .rd-lseg.t2, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t2:hover { background: var(--s-ta-2) !important; color: #fff !important; border-color: var(--s-ta-2) !important; }
-.twod12-type .twod12.chat.cc .t3:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.t3, .twod12-type .twod12.chat.cc .cc-srow.t3, .twod12-type .twod12.chat.cc .cc-seg.s3.lit, .twod12-type .twod12.rolldlg .rd-lseg.t3, .twod12-type .twod12.chat.cc .cc-stamp.dmg.t3:hover { background: var(--s-ta-3) !important; color: #fff !important; border-color: var(--s-ta-3) !important; }
-.twod12-type .twod12.chat.cc .crit:is(.cc-stamp, .cc-pill), .twod12-type .twod12.chat.cc .cc-sband.crit, .twod12-type .twod12.chat.cc .cc-czone.solid, .twod12-type .twod12.rolldlg .rd-lseg.crit, .twod12-type .twod12.chat.cc .cc-tag.crit, .twod12-type .twod12.chat.cc .cc-stamp.dmg.crit:hover { background: var(--s-ta-c) !important; color: var(--s-ta-ci) !important; border-color: var(--s-ta-cr) !important; }
-.twod12-type .twod12.chat.cc .cc-stamp.crit { box-shadow: inset 0 0 0 3px var(--s-ta-cr) !important; } .twod12-type .twod12.chat.cc .cc-pill.crit { box-shadow: inset 0 0 0 2px var(--s-ta-cr) !important; }
-.twod12-type .twod12.chat.cc .cc-stamp *, .twod12-type .twod12.chat.cc .cc-srow:is(.t2, .t3, .t1.hit) :is(.cc-pv, .cc-pr, .cc-sub, .cc-dot, .cc-none) { color: inherit !important; }
-.twod12-type .twod12.chat.cc .cc-seg.s1:not(.lit), .twod12-type .twod12.chat.cc .cc-srow.t1:not(.hit) { background: var(--s-ta-1p) !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-seg.s2:not(.lit) { background: var(--s-ta-2p) !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-seg.s3:not(.lit) { background: var(--s-ta-3p) !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-czone:not(.solid) { background: var(--s-ta-cp) !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-dbl, .twod12-type .twod12.chat.cc .cc-dbl.crit { border-color: var(--s-ta-c) !important; box-shadow: none !important; }
-.twod12-type .twod12.chat.cc .cc-critbox { background: var(--s-ta-cp) !important; border: 1px solid var(--s-ta-cr) !important; border-radius: 0 !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-critline { background: var(--s-ta-cp) !important; border: 1px dashed var(--s-ta-cr) !important; border-radius: 0 !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.chat.cc .cc-critlbl { color: var(--s-ta-ct) !important; border-color: var(--s-ta-cr) !important; background: var(--s-pg) !important; border-radius: 0 !important; }
-.twod12-type .twod12.chat.cc .cc-critlbl.on { background: var(--s-ta-c) !important; color: var(--s-ta-ci) !important; border-color: var(--s-ta-cr) !important; }
-.twod12-type .twod12.chat.cc .cc-bbl.five .cc-tag.up { background: var(--s-ta-3) !important; color: #fff !important; }
-.twod12-type .twod12.chat.cc .cc-bbl.five .cc-tag.down { background: var(--s-ta-1) !important; color: #fff !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t1 th { background: var(--s-ta-1p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-1) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t2 th { background: var(--s-ta-2p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-2) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t3 th { background: var(--s-ta-3p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-3) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.crit th { background: var(--s-ta-cp) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-c) !important; }
-.twod12-type .twod12.acard.d2 table.ap-tt tr.t1 { --c: var(--s-ta-1t) !important; --n: var(--s-ta-1) !important; --bg: var(--s-ta-1p) !important; }
-.twod12-type .twod12.acard.d2 table.ap-tt tr.t2 { --c: var(--s-ta-2t) !important; --n: var(--s-ta-2) !important; --bg: var(--s-ta-2p) !important; }
-.twod12-type .twod12.acard.d2 table.ap-tt :is(tr.t3, tr.tall) { --c: var(--s-ta-3t) !important; --n: var(--s-ta-3) !important; --bg: var(--s-ta-3p) !important; }
-.twod12-type .twod12.acard.d2 table.ap-tt tr.crit { --c: var(--s-ta-ct) !important; --n: var(--s-ta-c) !important; --bg: var(--s-ta-cp) !important; }
-.twod12-type .twod12.acard.d2 table.ap-tt tr.crit td:not(.tl) { background: var(--s-ta-cp) !important; }
+/* Legacy STYLE-3 .twod12.chat.cc Tier/Crit !important rules retired — now owned cleanly by styles/cards-chat.css */
 /* ==== STYLE-3: a light window inside the dark interface keeps the light values of the variables the dark theme changes (system.css :root) ==== */
 .theme-light { --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55; --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; --tw-strike: #c25a28; }
-/* ==== v0.0.393 (Lucas: "Did we do the run for this screen yet?"): the roll dialog in the STYLE-3 look: the traits as words (no fills, no group
-   labels), the Frequency a small mark beside its word, the Tier rows in palette A, the quick buttons square and outlined ==== */
-.twod12-type .twod12.rolldlg .rd-trait { background: transparent !important; border-color: transparent !important; color: var(--s-ink) !important; padding-left: 0 !important; padding-right: 0 !important; border-radius: 0 !important; font-weight: 600; }
-.twod12-type .twod12.rolldlg .rd-tchips { gap: 0 !important; } .twod12-type .twod12.rolldlg .rd-trait + .rd-trait::before { content: "\\00b7"; margin: 0 .4em; color: var(--s-mute); }
-.twod12-type .twod12.rolldlg .rd-glabel { display: none !important; }
-.twod12-type .twod12.rolldlg .rd-tsep { width: 0 !important; margin: 0 .5em !important; } .twod12-type .twod12.rolldlg .rd-tsep::before { content: "\\00b7"; color: var(--s-mute); }
-.twod12-type .twod12.rolldlg .rd-traits { border-bottom: 1px solid var(--s-gold); padding-bottom: 3px; }
-.twod12-type .twod12.rolldlg .rd-freq { background: transparent !important; color: var(--s-ink) !important; border: 1px solid var(--s-hair) !important; border-radius: 0 !important; }
-.twod12-type .twod12.rolldlg .rd-freq::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; vertical-align: .05em; background: var(--fq, #888); }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t1 th { background: var(--s-ta-1p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-1) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t2 th { background: var(--s-ta-2p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-2) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.t3 th { background: var(--s-ta-3p) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-3) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tiers tr.crit th { background: var(--s-ta-cp) !important; color: var(--s-ink) !important; box-shadow: inset 4px 0 0 var(--s-ta-c) !important; }
-.twod12-type .twod12.rolldlg .rd-qb, .twod12-type .twod12.rolldlg .rd-chips > * { border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.buff.on { background: color-mix(in srgb, var(--s-good) 13%, transparent) !important; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.debuff.on { background: color-mix(in srgb, var(--s-bad) 13%, transparent) !important; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.capped { border-style: dashed !important; opacity: .72; background: transparent !important; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.capped .rd-clabel { text-decoration: line-through; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.cancelled { border-style: dashed !important; opacity: .75; }
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip.cancelled .rd-clabel { text-decoration: line-through; }
-.twod12-type .twod12.rolldlg .rd-cap { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--s-gold); border: 1px solid var(--s-hair); padding: 0 3px; margin-left: 3px; line-height: 1.25; }
-.twod12-type .twod12.rolldlg .rd-net { display: inline-flex; align-items: center; padding: 0 5px; font: 700 11px/1.45 "Source Sans 3", sans-serif; border: 1px solid var(--s-hair); margin-left: 2px; }
-.twod12-type .twod12.rolldlg .rd-net.up { color: var(--s-boon); border-color: color-mix(in srgb, var(--s-boon) 45%, var(--s-hair)); background: color-mix(in srgb, var(--s-boon) 12%, transparent); }
-.twod12-type .twod12.rolldlg .rd-net.down { color: var(--s-bane); border-color: color-mix(in srgb, var(--s-bane) 45%, var(--s-hair)); background: color-mix(in srgb, var(--s-bane) 12%, transparent); }
-.twod12-type .twod12.rolldlg .rd-net.zero { color: var(--s-mute); }
+/* Legacy v0.0.393 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* ==== v0.0.393 (Lucas: "granted actions card is still old format"): the granted uses on the chat card, outlined, no icons, a used one as plain text ==== */
-.twod12-type .twod12.chat .tline.grantrow, .twod12-type .twod12.chat.cc .tline.grantrow { background: none !important; border: 0 !important; border-top: 1px solid var(--s-hair) !important; border-radius: 0 !important; padding: 5px 0 0 !important; margin: 6px 0 0 !important; }
 .twod12-type .twod12.chat .tline.grantrow .cc-gbtn { flex: 1 1 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; padding: 1px 8px !important; border-radius: 0 !important; background: transparent !important; border: 1px solid var(--s-gold) !important; color: var(--s-ink) !important; justify-content: flex-start !important; font: 600 .78rem "Source Sans 3", sans-serif !important; box-shadow: none !important; }
 .twod12-type .twod12.chat .tline.grantrow .cc-gbtn:hover { background: var(--s-gold) !important; color: var(--s-pg) !important; }
 .twod12-type .twod12.chat .tline.grantrow .cc-gbtn i, .twod12-type .twod12.chat .tline.grantrow .cc-gbtn img { display: none !important; }
 .twod12-type .twod12.chat .tline.grantrow .cc-gbtn.gl-cancel { flex: 0 0 auto !important; border-color: var(--s-hair) !important; color: var(--s-mute) !important; justify-content: center !important; }
 .twod12-type .twod12.chat .tline.grantrow .gl-used { background: none !important; border: 0 !important; color: var(--s-mute) !important; font-size: .78rem !important; padding: 1px 0 !important; }
 /* ==== v0.0.393: a used Action in the HUD: struck, faded, "used" in the place of its stamps ==== */
-.twod12-hud .hb-ln.used { opacity: .45; } .twod12-hud .hb-ln.used > b { text-decoration: line-through; color: var(--hud-mute); }
-.twod12-hud .hb-pv.used { font-style: italic; }
 /* ==== STYLE-3: a button's text takes the browser's color scheme unless it is set: the damage card's pools line was white on the light card in a dark browser ==== */
-.twod12-type .twod12.chat.cc .cc-pools { color: var(--s-ink); }
 /* ==== v0.0.394 (Lucas, on the mockup foundry/mockups/chat-leftovers.html: "Yes, but add a horizontal line below the header"): the leftovers
    STYLE-3 missed. The chat card's traits as words (a bronze line under them), the trait words in its text in ink, plain dividers; the End of Turn
    lines and the Turn panel flat with one thin line (a line under the header when open), the HUD's marks, game words in ink ==== */
-.twod12-type.twod12-type .twod12.chat.cc .cc-traits { border-bottom: 1px solid var(--s-gold); padding-bottom: 3px; margin-bottom: 4px; }
 .twod12-type.twod12-type .twod12 .tcompact { gap: 0 !important; }
 .twod12-type.twod12-type .twod12 .tcompact .tchip.tc { background: none !important; border: 0 !important; color: var(--s-ink) !important; padding: 0 !important; height: auto !important; font: 600 12px "Source Sans 3", sans-serif !important; border-radius: 0 !important; box-shadow: none !important; }
 .twod12-type.twod12-type .twod12 .tcompact .tchip.tc + .tchip.tc::before, .twod12-type.twod12-type .twod12 .tcompact .tsep::before { content: "\\00b7"; margin: 0 .4em; color: var(--s-mute); font-weight: 400; }
@@ -782,268 +562,49 @@ const STYLE3 = `
 .twod12-type.twod12-type .twod12 .tg .tgc .tchip + .tchip::before, .twod12-type.twod12-type .twod12 .tprops .tchip.prop + .tchip.prop::before { content: "\\00b7"; margin: 0 .4em; color: var(--s-mute); font-weight: 400; }
 .twod12-type.twod12-type .twod12 .tg .tgc, .twod12-type.twod12-type .twod12 .tprops { gap: 0 !important; }
 .twod12-type.twod12-type .twod12.chat .trhl { background: none !important; color: inherit !important; padding: 0 !important; border: 0 !important; font-weight: 600; }
-.twod12-type.twod12-type .twod12.chat.cc .cc-div { gap: 0; } .twod12-type.twod12-type .twod12.chat.cc .cc-div i { display: none; }
-.twod12-type.twod12-type .twod12.chat.cc .cc-div span { background: var(--s-hair) !important; }
-.twod12-type.twod12-type .twod12.chat.turnend, .twod12-type.twod12-type .twod12-dock { background: var(--s-pg) !important; border: 1px solid var(--s-hair) !important; border-radius: 0 !important; box-shadow: none !important; }
-.twod12-type.twod12-type .twod12.chat.turnend > summary, .twod12-type.twod12-type .twod12-dock .td-hd { background: none !important; box-shadow: none !important; border: 0 !important; }
-.twod12-type.twod12-type .twod12.chat.turnend[open] > summary, .twod12-type.twod12-type .twod12-dock.open .td-hd { border-bottom: 1px solid var(--s-hair) !important; }
-.twod12-type.twod12-type .twod12.chat.turnend .td-ttl, .twod12-type.twod12-type .twod12-dock .td-ttl { font: 600 13px "Source Sans 3", sans-serif !important; color: var(--s-ink) !important; }
-.twod12-type.twod12-type .twod12-dock .td-ttl { color: var(--s-mute) !important; }
-.twod12-type.twod12-type :is(.twod12-dock, .twod12.chat.turnend) :is(.td-pips, .tk-pips) { display: inline-flex !important; gap: 3px !important; align-items: center; }
-.twod12-type.twod12-type :is(.twod12-dock, .twod12.chat.turnend) :is(.td-pips, .tk-pips) i { width: 8px !important; height: 8px !important; border-radius: 0 !important; border: 1px solid var(--s-gold) !important; background: none !important; box-shadow: none !important; box-sizing: border-box; margin: 0 !important; }
-.twod12-type.twod12-type :is(.twod12-dock, .twod12.chat.turnend) :is(.td-pips, .tk-pips) i.on { background: var(--s-gold) !important; }
-.twod12-type.twod12-type :is(.twod12-dock, .twod12.chat.turnend) .tk-pips i.spent { border-color: #c0675c !important; background: none !important; }
-.twod12-type.twod12-type :is(.twod12-dock, .twod12.chat.turnend) :is(.td-pips i.r, .tk-pips i.rap) { transform: rotate(45deg); width: 7px !important; height: 7px !important; margin: 0 2px !important; }
-.twod12-type.twod12-type :is(.twod12-dock, .twod12.chat.turnend) :is(.td-pips, .tk-pips) .hsep { display: inline-block !important; width: 1px !important; height: 11px !important; background: var(--s-rule) !important; margin: 0 2px !important; border: 0 !important; }
-.twod12-type.twod12-type :is(.twod12-dock, .twod12.chat.turnend) :is(.td-ic.ap, .td-c.ap, .td-g) { color: var(--s-ink) !important; }
-.twod12-type.twod12-type :is(.twod12-dock, .twod12.chat.turnend) .td-badge { background: none !important; border: 1px solid var(--s-hair) !important; border-radius: 0 !important; color: var(--s-mute) !important; }
 /* ==== v0.0.395 (Lucas, testing v0.0.394) ==== */
 /* the chat card's meta line: the fact names in the muted ink */
 .twod12-type.twod12-type .twod12.chat .cc-tline.meta .cc-ml { font-weight: 600; color: var(--s-mute); }
 /* the HUD's lines: the whole name; the cost buttons over its right end on hover (or keyboard focus), the name and its roll faded under them */
-.twod12-hud .hb-ln:not(.pass) { grid-template-columns: minmax(0, 1fr); position: relative; }
-.twod12-hud .hb-ln:not(.pass) > b { text-overflow: clip; }
-.twod12-hud .hb-ln:not(.pass) > .hb-sts { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: none; gap: 3px; z-index: 1; }
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .hb-sts { display: inline-flex; }
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > b, .twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .r { opacity: .3; }
-.twod12-hud .hb-ln:not(.pass) > .hb-sts .hb-st { background: var(--hud-bg, #1f1c18); }
-.twod12-hud .hb-ln:not(.pass) > .hb-sts .hb-st:hover { background: var(--s-gold, #d2a75a); }
-.twod12-hud .hb-ln:not(.pass) > .hb-sts .hb-pv.used { background: var(--hud-bg, #1f1c18); padding: 0 4px; }
 /* the marks bigger, to read from across the table (Lucas: "The AP pips are a bit difficult to see from a distance") */
-.twod12-type.twod12-type #twod12-carousel .tp-marks .hm-ap, .twod12-type.twod12-type #twod12-carousel .tp-marks .hm-r, .twod12-type.twod12-type #twod12-carousel .tp-marks .hm-sk { gap: 2px !important; }
-.twod12-type.twod12-type #twod12-carousel .tp-marks .hm-ap i { width: 10px !important; height: 10px !important; }
-.twod12-type.twod12-type #twod12-carousel .tp-marks .hm-r i { width: 9px !important; height: 9px !important; margin: 0 1px; }
-.twod12-type.twod12-type #twod12-carousel .tp-marks .hm-sk i { width: 4px !important; height: 12px !important; }
-.twod12-type.twod12-type #twod12-carousel .tp-marks .hm-sep { height: 13px !important; }
 /* v0.0.539 (Lucas, checklist v0.0.537, ae-start: "the Strike pips on the combat strip [...] it needs to show always"): every plate shows its Strikes
    (a creature can Strike in another's turn); with no Reaction Point's diamond a waiting plate has the room, its slashes a little smaller */
-.twod12-type.twod12-type #twod12-carousel .tp:not(.act) .tp-marks .hm-sk i { width: 3px !important; height: 10px !important; }
-.twod12-hud .hm-ap i { width: 11px; height: 11px; } .twod12-hud .hm-r i { width: 10px; height: 10px; margin: 0 1px; } .twod12-hud .hm-sk i { width: 5px; height: 13px; } .twod12-hud .hm-sep { height: 14px; }
 /* ==== v0.0.396 (Lucas, testing v0.0.395) ==== */
 /* the chat card's grid: Distance and Area at the left, Target at the right */
-.twod12-type.twod12-type .twod12.chat.cc .cc-tline.meta { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
-.twod12-type.twod12-type .twod12.chat.cc .cc-tline.meta .cc-mll { display: inline-flex; gap: 12px; flex-wrap: wrap; }
-.twod12-type.twod12-type .twod12.chat.cc .cc-tline.meta .cc-mlr { margin-left: auto; text-align: right; }
 /* the HUD: the Regrip and Cancel buttons over their line's right end on hover, as the cost buttons (they spilled out of a narrow side panel) */
-.twod12-hud .hb-sb .line, .twod12-hud .hb-grh { position: relative; }
-.twod12-hud .hb-sb .line > .hb-btn, .twod12-hud .hb-grh > .hb-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; display: none; background: var(--hud-bg, #1f1c18); }
-.twod12-hud .hb-sb .line:is(:hover, :focus-within) > .hb-btn, .twod12-hud .hb-gr:is(:hover, :focus-within) .hb-grh > .hb-btn { display: inline-block; }
-.twod12-hud .hb-sb .line, .twod12-hud .hb-grh { min-width: 0; overflow: hidden; }
-.twod12-hud .hb-side { overflow: hidden; }
 /* a Frequency's second column: its header's rule joins the first's across the gap (one header) */
-.twod12-hud .hb-col > .hb-ch:empty { margin-left: -14px; } .twod12-hud .hb-col > .hb-ch:empty::after { content: "\\00a0"; }
 /* a name too long for its column at the smallest size: two lines */
-.twod12-hud .hb-ln > b.wrap { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.1; }
-/* ==== v0.0.397 (Lucas, on the mockup foundry/mockups/rolldlg-card.html: "Go, build it"): the roll dialog's card part in the book's card format
-   (a flat tinted panel, a bronze rule above and below, labeled lines, no Tier color on them); the ladder one line and muted ==== */
-.twod12-type .twod12.rolldlg .rd-card { background: var(--s-pg-2); border-top: 2px solid var(--s-gold); border-bottom: 2px solid var(--s-gold); padding: 8px 12px 9px; margin: 0 0 10px; font: 400 14px/1.5 "Source Sans 3", sans-serif; color: var(--s-ink); font-variant-numeric: lining-nums tabular-nums; }
-.twod12-type .twod12.rolldlg .rdc-head { display: flex; align-items: baseline; gap: 0 14px; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-head .rd-name { font: 700 1.15rem "Source Sans 3", sans-serif !important; color: var(--s-gold) !important; flex: 1; margin: 0 !important; border: 0 !important; padding: 0 !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-head .rdc-cost { font-weight: 600; white-space: nowrap; border: 0 !important; padding: 0 !important; background: none !important; color: var(--s-ink) !important; display: inline !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-head .rdc-cost::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; background: var(--fq); vertical-align: .05em; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-flavor { font: italic 400 14.5px/1.45 "Source Serif 4", Georgia, serif !important; color: var(--s-mute) !important; margin: 1px 0 3px !important; text-align: left !important; padding: 0 !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-traits { display: block !important; font-weight: 600; padding: 0 0 2px !important; margin: 0 0 4px !important; border: 0 !important; border-bottom: 1px solid var(--s-gold) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-traits .rd-trait { display: inline !important; padding: 0 !important; border: 0 !important; background: none !important; color: var(--s-ink) !important; font-weight: 600 !important; }
-.twod12-type .twod12.rolldlg .rdc-traits i { font-style: normal; margin: 0 .45em; opacity: .55; }
-.twod12-type .twod12.rolldlg .rdc-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 1.5rem; align-items: baseline; }
-.twod12-type .twod12.rolldlg .rdc-gl { display: inline-flex; gap: 0 1.2rem; flex-wrap: wrap; align-items: baseline; }
-.twod12-type .twod12.rolldlg .rdc-l { display: grid; grid-template-columns: 4.8rem minmax(0, 1fr); gap: .6rem; margin: 1px 0; align-items: baseline; }
-.twod12-type .twod12.rolldlg .rdc-l > b, .twod12-type .twod12.rolldlg .rdc-grid b { font-weight: 700; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-l > b .rd-tforce { all: unset; font-weight: 700; cursor: pointer; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-l > b .rd-tforce:hover, .twod12-type.twod12-type .twod12.rolldlg .rdc-l.forced > b .rd-tforce { color: var(--s-gold); text-decoration: underline; }
-.twod12-type .twod12.rolldlg .rdc-l.forced { box-shadow: inset 2px 0 0 var(--s-gold); }
-.twod12-type .twod12.rolldlg .rdc-pv.v { color: var(--s-vig); font-weight: 600; } .twod12-type .twod12.rolldlg .rdc-pv.r { color: var(--s-res); font-weight: 600; }
-.twod12-type .twod12.rolldlg .rdc-pv .rd-sub { color: inherit; }
-.twod12-type .twod12.rolldlg .rdc-chg { color: var(--s-good); font-weight: 600; font-size: 13px; }
-.twod12-type .twod12.rolldlg .rdc-avg { color: var(--s-faint); font-size: 12px; margin-left: .5em; white-space: nowrap; }
-.twod12-type .twod12.rolldlg .rdc-l .rd-rider { display: inline; margin: 0; }
-.twod12-type .twod12.rolldlg .rdc-l small { font-weight: 400; color: var(--s-mute); }
-/* the ladder: one line, muted (each Tier's color mixed toward the surface; the ink on it) */
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg { flex-direction: row !important; padding: 2px 4px !important; line-height: 1.3 !important; font-size: 11.5px; color: var(--s-ink) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg.t1 { background: color-mix(in srgb, var(--s-ta-1) 48%, var(--s-pg)) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg.t2 { background: color-mix(in srgb, var(--s-ta-2) 48%, var(--s-pg)) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg.t3 { background: color-mix(in srgb, var(--s-ta-3) 48%, var(--s-pg)) !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg.crit { background: color-mix(in srgb, var(--s-ta-c) 48%, var(--s-pg)) !important; }
-.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lpct { font-weight: 700; }
-.twod12-type.twod12-type .twod12.rolldlg .rdc-traits, .twod12-type.twod12-type .twod12.rolldlg .rdc-traits .rd-trait { font-size: 13.5px !important; }
+/* Legacy v0.0.397 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* ==== v0.0.397 (Lucas: "This should also be in the same area as the granted action"; the Push picker "with token images only, side by side in
    squares, like Draw Steel; hover over shows the name; top the text, middle the squares, bottom Done"): a question in the HUD's side panel ==== */
-.twod12-hud .hb-ask:empty { display: none; }
-.twod12-hud .hb-ask { padding: 5px 9px 6px; border-bottom: 1px solid var(--hud-hair); box-shadow: inset 2px 0 0 var(--s-gold, #d2a75a); background: color-mix(in srgb, var(--s-gold, #d2a75a) 10%, transparent); }
-.twod12-hud .hb-ask .twod12-linebar.in-side { position: static; inset: auto; transform: none; width: 100%; max-width: none; margin: 0; padding: 0; box-shadow: none; border: 0; border-radius: 0; background: transparent; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; align-items: center; font-size: .78rem; }
-.twod12-hud .hb-ask .in-side .lb-ic { display: none; }
-.twod12-hud .hb-ask .in-side .lb-text { grid-column: 1 / -1; white-space: normal; line-height: 1.25; color: var(--hud-ink); }
-.twod12-hud .hb-ask .in-side .lb-opts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
-.twod12-hud .hb-ask .in-side .lb-side button, .twod12-hud .hb-ask .in-side > button { height: 22px; line-height: 20px; padding: 0 8px; margin: 0; font: 600 .75rem "Source Sans 3", sans-serif; background: transparent; color: var(--hud-ink); border: 1px solid var(--s-gold, #d2a75a); border-radius: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.twod12-hud .hb-ask .in-side .lb-side button:hover, .twod12-hud .hb-ask .in-side > button:hover, .twod12-hud .hb-ask .in-side .lb-opt.hover { background: var(--s-gold, #d2a75a); color: var(--hud-bg, #1f1c18); }
-.twod12-hud .hb-ask .in-side > .lb-give { border-color: var(--hud-hair); color: var(--hud-mute); }
-.twod12-hud .hb-ask .in-side:not(:has(.lb-go)) > .lb-give { grid-column: 1 / -1; }
-.twod12-hud .hb-ask .in-side .lb-opts > .lb-opt:not(.sq) { flex: 1 1 calc(50% - 4px); min-width: 0; padding: 0 4px; }
-.twod12-hud.asking-side .hb-side { overflow-y: auto; }
-.twod12-hud .hb-ask .in-side .lb-opt.sq { width: 38px; height: 38px; padding: 0; line-height: 0; border: 1px solid var(--hud-hair); background: var(--hud-bg, #1f1c18); }
-.twod12-hud .hb-ask .in-side .lb-opt.sq img { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
-.twod12-hud .hb-ask .in-side .lb-opt.sq:hover, .twod12-hud .hb-ask .in-side .lb-opt.sq.hover { border-color: var(--s-gold, #d2a75a); box-shadow: 0 0 0 1px var(--s-gold, #d2a75a); background: var(--hud-bg, #1f1c18); }
 /* while it asks: the side panel shows in a narrow window too, the granted uses and the notes step aside, the HUD's edge lit */
-.twod12-hud.asking-side { box-shadow: 0 0 0 1px var(--s-gold, #d2a75a), 0 0 14px rgba(212, 165, 72, .35); }
-.twod12-hud.asking-side .hb-side .hb-gr, .twod12-hud.asking-side .hb-side .hb-info { display: none; }
-@container (max-width: 820px) { .twod12-hud.asking-side .hb-bar-wrap:not(.h3-wrap) { grid-template-columns: 26px 210px minmax(0, 1fr) 190px; } .twod12-hud.asking-side .hb-bar-wrap:not(.h3-wrap) .hb-side { display: grid; } }
 /* the bottom bar's squares too (no HUD on screen) */
 .twod12-linebar .lb-opt.sq { width: 34px; height: 34px; padding: 0; overflow: hidden; } .twod12-linebar .lb-opt.sq img { width: 100%; height: 100%; object-fit: cover; border: 0; }
 /* ==== v0.0.398 (Lucas, on foundry/mockups/multi-damage.html: "Looks good"): a card on several creatures, a group a Tier, each creature once ==== */
 .twod12-type .twod12.chat .cc-attack.v398 .cc-shared { border-bottom: 1px solid var(--s-hair); padding-bottom: 5px; }
-.twod12-type .twod12.chat .cc-tg2 { padding: 5px 0 3px; border-bottom: 1px solid var(--s-hair); }
-.twod12-type .twod12.chat .cc-tg2h { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.twod12-type .twod12.chat .cc-tg2d { flex: 1 1 auto; min-width: 0; font-weight: 600; }
-.twod12-type .twod12.chat .cc-tg2d .cc-pools { display: inline-flex; width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
-.twod12-type.twod12-type .twod12.chat .cc-tg2 .cc-gall { margin-left: auto; padding: 0 8px; min-height: 0; height: 22px; width: auto; }
-.twod12-type.twod12-type .twod12.chat .cc-tg2d .cc-ptot { display: none !important; }
-.twod12-type.twod12-type .twod12.chat .cc-tg2d .cc-poolrow { display: inline-flex; gap: 4px; padding: 0 !important; background: none !important; border: 0 !important; font-size: 13.5px; }
-.twod12-type.twod12-type .twod12.chat .cc-tg2d .cc-poolrow + .cc-poolrow { margin-left: 8px; }
-.twod12-type .twod12.chat .cc-tg2 .cc-trows { margin-top: 2px; }
-.twod12-type .twod12.chat .cc-tg2 .cc-trow { padding-left: 10px; }
 /* the name takes the room the Guard left (it moved into the on-demand row): the buttons stay at the right */
-.twod12-type .twod12.chat.cc .cc-trow > .cc-cname, .twod12-type .twod12.chat.cc .cc-trow > .cc-cnbtn, .twod12-type .twod12.chat.cc .cc-trow > .cc-nblk { flex: 1 1 auto; min-width: 0; }
 
 .twod12-type.twod12-type .twod12.chat .cc-cnbtn { all: unset; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .twod12-type.twod12-type .twod12.chat .cc-cnbtn:hover .cc-cname, .twod12-type.twod12-type .twod12.chat .cc-cnbtn[aria-expanded="true"] .cc-cname { text-decoration: underline dotted; }
-.twod12-type .twod12.chat .cc-lad { padding: 0 0 4px 10px; }
-.twod12-type .twod12.chat .cc-ladcap { font-size: 11.5px; color: var(--s-mute); margin-bottom: 2px; }
 .twod12-type .twod12.chat .cc-attack.v398 .cc-applyall { padding-top: 5px; }
-.twod12-type .twod12.chat .cc-adjrow .cc-rmods { margin-left: 6px; font-size: 12px; }
 /* ==== v0.0.398 (Lucas: "Macro bar is placed up when no token is selected, should be at bottom and only move up when opening the HUD of a token. And
    it should be transparent just like when the HUD is open"): with the party strip, the hotbar sits at the bottom beside the cards, see-through ==== */
-.twod12-hud.is-strip.with-hot .hud-hot { position: static !important; inset: auto !important; align-self: flex-end !important; margin-left: 6px; padding: 4px 6px !important; background: color-mix(in srgb, var(--hud-bg) 80%, transparent) !important; backdrop-filter: blur(3px); border: 1px solid var(--hud-hair) !important; }
-/* ==== v0.0.398: the roll dialog's creature on one line: its name, its ladder, its DC, Target ==== */
-.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 { display: grid; grid-template-columns: minmax(70px, max-content) minmax(0, 1fr) auto auto; align-items: center; gap: 8px; }
-.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 > .rd-cname { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; }
-.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 > .rd-cname b { overflow: hidden; text-overflow: ellipsis; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 > .rd-ladder { margin: 0 !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-cbox.one .rd-c1 .rd-lseg { font-size: 11px !important; padding: 2px 3px !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-dcin { display: inline-flex !important; align-items: center; gap: 4px; margin: 0 !important; font-weight: 600; font-size: 12px; white-space: nowrap; flex-direction: row !important; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-dcin input { width: 44px !important; height: 22px !important; padding: 0 4px !important; margin: 0 !important; text-align: center; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tgtbtn { height: 22px; line-height: 20px; padding: 0 8px; margin: 0; width: auto; border: 1px solid var(--s-gold); border-radius: 0; background: transparent; color: var(--s-ink); font: 600 12px "Source Sans 3", sans-serif; white-space: nowrap; cursor: pointer; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-tgtbtn:hover { background: var(--s-gold); color: var(--s-pg); }
-.twod12-type .twod12.rolldlg .rd-tgtrow { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--s-mute); margin: 0 0 4px; }
-.twod12-type .twod12.rolldlg .rd-none .rd-tgtbtn { margin-left: 8px; }
-/* ==== v0.0.399 (Lucas: "Need to reduce text size"): the creature line's ladder ==== */
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.short .rd-lseg { font-size: 10px !important; padding: 2px 2px !important; letter-spacing: -.01em; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.short { display: flex !important; } .twod12-type.twod12-type .twod12.rolldlg .rd-ladder.short .rd-lseg { flex: 1 1 auto; justify-content: center; }
-.twod12-type.twod12-type .twod12.rolldlg .rd-ladder.short .rd-lseg > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* ==== v0.0.400 (Lucas, testing v0.0.399) ==== */
-/* a forced Tier: the whole line lit (GM) */
-.twod12-type .twod12.rolldlg .rdc-l.rd-forcable { cursor: pointer; }
-.twod12-type .twod12.rolldlg .rdc-l.rd-forcable:hover { background: color-mix(in srgb, var(--s-gold) 8%, transparent); }
-.twod12-type .twod12.rolldlg .rdc-l.forced { background: color-mix(in srgb, var(--s-gold) 18%, transparent); box-shadow: inset 3px 0 0 var(--s-gold); }
+/* Legacy v0.0.398-400 .twod12.rolldlg rules retired in Phase 3 — now owned by styles/items-dialogs.css */
 /* "2× Ogre Chieftain": its creatures, each with its row, in the panel a click opens */
-.twod12-type.twod12-type .twod12.chat .cc-clp.open { display: block !important; background: none !important; padding: 0 0 0 10px !important; border: 0 !important; border-left: 1px solid var(--s-hair) !important; margin: 0 0 4px 10px !important; border-radius: 0 !important; }
-.twod12-type.twod12-type .twod12.chat .cc-clp .cc-trow { padding-left: 0; }
 /* a question in the HUD's middle with the party strip (no HUD surface behind it): the HUD's own surface */
-.twod12-hud.is-strip.asking .hud-ask { background: color-mix(in srgb, var(--hud-bg) 92%, transparent); border: 1px solid var(--s-gold, #d2a75a); padding: 6px 10px; backdrop-filter: blur(3px); }
 /* ==== v0.0.401 (Lucas: "Make that area, where you show Push, linked actions, reactions etc glow like the Reactions tab"): the side panel's
    question, granted uses and waiting Reaction pulse in the accent ==== */
-.twod12-hud .hb-ask:not(:empty), .twod12-hud .hb-gr, .twod12-hud .hb-side .hb-info.alert { animation: twod12-hud-glow 1.2s ease-in-out infinite; }
 @keyframes twod12-hud-glow { 50% { background-color: color-mix(in srgb, var(--s-gold, #d2a75a) 26%, transparent); box-shadow: inset 2px 0 0 var(--s-gold, #d2a75a), inset 0 0 10px color-mix(in srgb, var(--s-gold, #d2a75a) 45%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .twod12-hud .hb-ask:not(:empty), .twod12-hud .hb-gr, .twod12-hud .hb-side .hb-info.alert { animation: none; background-color: color-mix(in srgb, var(--s-gold, #d2a75a) 20%, transparent); } }
 /* ==== v0.0.404 (Lucas, testing v0.0.403) ==== */
 /* the forced movement's bar in the side panel: the text, then Rules and End forced movement side by side; its small rule line hidden (Rules opens it) */
-.twod12-hud .hb-ask .twod12-forcedbar.in-side .lb-text small { display: none; }
-.twod12-hud .hb-ask .twod12-forcedbar.in-side .lb-res { display: block; color: var(--s-gold, #d2a75a); }
-.twod12-hud .hb-ask .twod12-forcedbar.in-side > button { overflow: hidden; text-overflow: ellipsis; }
 /* the HUD in the same place with or without a creature: the party strip keeps the bar's 1 px border, transparent */
-.twod12-hud.is-strip { border: 1px solid transparent !important; }
 /* ==== v0.0.405 (Lucas: "Still slightly off"; measured: the hotbar moved 7 px between the party strip and a creature's bar): no frame of its own over
    the party strip, its right edge where the bar puts it (6 px in, as the bar's slot; flush in a narrow window, where the bar sends it above) ==== */
-.twod12-hud.twod12-hud.is-strip.with-hot .hud-hot { background: transparent !important; border: 0 !important; backdrop-filter: none !important; padding: 0 6px 0 0 !important; margin-left: auto !important; }
-@container (max-width: 1000px) { .twod12-hud.twod12-hud.is-strip.with-hot .hud-hot { padding: 0 !important; } }
 /* ==== v0.0.406 (Lucas: "Still slightly twitching when clicking: the unselected is a bit bigger than the selected HUD"): the party strip as tall as a
    creature's bar (150 px), its cards filling it, tighter, so the players box above never moves ==== */
-.twod12-hud.twod12-hud.is-strip { height: 150px !important; min-height: 150px !important; }
-.twod12-hud.is-strip .hud-main { align-self: stretch; display: flex; align-items: stretch; }
-.twod12-hud.is-strip .hb-strip { align-items: stretch !important; height: 100%; }
-.twod12-hud.twod12-hud .hb-pc { box-sizing: border-box; height: 100%; max-height: 100%; overflow: hidden; gap: 2px !important; padding: 4px 8px 3px !important; justify-content: space-between; }
-/* ==== v0.0.411 (pack F2; style-book.md step 5, foundry/mockups/card): the Action card in the book's look and Structure (actioncard.mjs, class "st") ==== */
-.twod12-type .twod12.acard.d2.st { display: block; background: color-mix(in srgb, var(--s-gold) 5%, var(--s-pg)) !important; color: var(--s-ink) !important; border: 0 !important; border-top: 2px solid var(--s-gold) !important; border-bottom: 2px solid var(--s-gold) !important; border-radius: 0 !important; outline: 0 !important; box-shadow: none !important; padding: 7px 11px 8px; font: 400 14px/1.5 "Source Sans 3", sans-serif; font-variant-numeric: lining-nums tabular-nums; }
-.twod12-type .twod12.acard.d2.st > .ap-title { display: flex; align-items: baseline; gap: 0 12px; margin: 0 0 2px; padding: 0; background: none !important; border: 0 !important; }
-.twod12-type .twod12.acard.d2.st > .ap-title > b { color: var(--s-gold) !important; font: 700 16px "Source Sans 3", sans-serif; flex: 1 1 auto; }
-.twod12-type .twod12.acard.d2.st > .ap-title .ap-tcost { background: none !important; color: var(--s-ink) !important; font: 600 13px "Source Sans 3", sans-serif; padding: 0; }
-.twod12-type .twod12.acard.d2.st .st-flavor { font: italic 400 14.5px/1.45 "Source Serif 4", Georgia, serif; color: var(--s-mute); margin: 0 0 3px; }
-.twod12-type .twod12.acard.d2.st .st-traits { display: flex; flex-wrap: wrap; align-items: baseline; font-weight: 600; padding-bottom: 2px; margin-bottom: 3px; border-bottom: 1px solid var(--s-gold); }
-.twod12-type .twod12.acard.d2.st .st-dot { font-style: normal; margin: 0 .45em; opacity: .55; }
-.twod12-type .twod12.acard.d2.st .st-auto { margin-left: auto; font-weight: 400; font-size: 12.5px; color: var(--s-mute); white-space: nowrap; }
-.twod12-type .twod12.acard.d2.st .st-auto .autodia { font-size: 13px; }
-.twod12-type .twod12.acard.d2.st .st-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.2rem; }
-.twod12-type .twod12.acard.d2.st .st-grid b, .twod12-type .twod12.acard.d2.st .st-l > b { font-weight: 700; color: var(--s-ink); }
-.twod12-type .twod12.acard.d2.st .st-l { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: 0 .6rem; margin: 1px 0; }
-.twod12-type .twod12.acard.d2.st .st-l > span > p, .twod12-type .twod12.acard.d2.st .st-prose p { margin: 0; }
-.twod12-type .twod12.acard.d2.st .st-prose { display: block; }
-.twod12-type .twod12.acard.d2.st .ap-rid { display: inline; } .twod12-type .twod12.acard.d2.st .ap-rid .arr { display: none; } .twod12-type .twod12.acard.d2.st .ap-rid::before { content: "; "; }
-.twod12-type .twod12.acard.d2.st .st-b { margin-top: 6px; border-top: 1px solid var(--s-rule); padding-top: 4px; }
-.twod12-type .twod12.acard.d2.st .st-traits + .st-b, .twod12-type .twod12.acard.d2.st .st-grid + .st-b { border-top: 0; padding-top: 0; }
-.twod12-type .twod12.acard.d2.st .st-bh { display: flex; align-items: center; gap: .6rem; color: var(--s-gold); font-weight: 700; margin-bottom: 1px; }
-.twod12-type .twod12.acard.d2.st .st-bh > :last-child:not(:first-child) { margin-left: auto; }
-.twod12-type .twod12.acard.d2.st .st-bh .st-why { font-weight: 400; font-size: 12.5px; color: var(--s-mute); margin-left: auto; }
-.twod12-type .twod12.acard.d2.st .st-bh .st-why + * { margin-left: 0 !important; }
-.twod12-type .twod12.acard.d2.st .st-btr { font-weight: 600; }
-.twod12-type .twod12.acard.d2.st .st-b.off > :not(.st-bh) { opacity: .5; }
-.twod12-type .twod12.acard.d2.st .st-live { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--s-hair); }
-.twod12-type .twod12.acard.d2.st .st-live .st-l { align-items: center; } .twod12-type .twod12.acard.d2.st .st-live .st-l > b { font-weight: 600; color: var(--s-mute); }
-.twod12-type .twod12.acard.d2.st .st-live.st-only { display: flex; justify-content: flex-end; }
-.twod12-type .twod12.acard.d2.st .st-roll { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
-.twod12-type .twod12.acard.d2.st .st-m { font-weight: 700; }
-.twod12-type .twod12.acard.d2.st .st-rc.g { color: var(--s-good); } .twod12-type .twod12.acard.d2.st .st-rc.g::before { content: "+ "; font-weight: 700; }
-.twod12-type .twod12.acard.d2.st .st-rc.b { color: var(--s-bad); } .twod12-type .twod12.acard.d2.st .st-rc.b::before { content: "\\25BC  "; font-size: .75em; }
-.twod12-type .twod12.acard.d2.st .st-rc.na { color: var(--s-mute); text-decoration: line-through; }
-.twod12-type .twod12.acard.d2.st .st-roll > .ap-vbtn, .twod12-type .twod12.acard.d2.st .st-roll > .ap-vwrap { margin-left: auto; }
-.twod12-type .twod12.acard.d2.st .ap-vbtn.st-use { font: 600 12.5px/1 "Source Sans 3", sans-serif !important; color: var(--s-ink) !important; background: transparent !important; border: 1px solid var(--s-gold) !important; border-radius: 0 !important; padding: 5px 9px !important; box-shadow: none !important; white-space: nowrap; cursor: pointer; }
-.twod12-type .twod12.acard.d2.st .ap-vbtn.st-use:hover, .twod12-type .twod12.acard.d2.st .ap-vbtn.st-use:focus-visible { background: var(--s-gold) !important; color: var(--s-pg) !important; outline: 0; }
-.twod12-type .twod12.acard.d2.st .ap-vbtn.st-use.no { border-style: dashed !important; color: var(--s-mute) !important; text-decoration: line-through; cursor: pointer; }
-.twod12-type .twod12.acard.d2.st .ap-vbtn.st-use.no:hover { background: color-mix(in srgb, var(--s-gold) 12%, transparent) !important; color: var(--s-ink) !important; }
-.twod12-type .twod12.acard.d2.st .chg { font-size: 13px; font-weight: 600; white-space: nowrap; } .twod12-type .twod12.acard.d2.st .chg.up { color: var(--s-good) !important; } .twod12-type .twod12.acard.d2.st .chg.down { color: var(--s-bad) !important; }
-.twod12-type .twod12.acard.d2.st .st-ruler { font-size: 12px; color: var(--s-mute); margin-top: 4px; }
-.twod12-type .twod12.acard.d2.st .ap-grant { margin: 3px 0 6px 10px; }
-.twod12-type .twod12.acard.d2.st .pool-b { color: var(--s-vig) !important; font-weight: 600; } .twod12-type .twod12.acard.d2.st .pool-m { color: var(--s-res) !important; font-weight: 600; }
+/* (v0.0.556: legacy Action Card rules retired -> items-dialogs.css Unified Option A Action Card) */
 
 /* ==== Combat Strip polish, scroll chevrons, badges, squad bracket, and STYLE-3 GM AP+R float bar ==== */
-.twod12-type.twod12-type #twod12-carousel .tp-wrap { pointer-events: auto; display: flex; align-items: center; max-width: 100%; gap: 4px; }
-.twod12-type.twod12-type #twod12-carousel .tc-nav { flex: none; width: 22px; height: 48px; padding: 0; border: 1px solid ${T.rule}; border-radius: 0; background: rgba(26,23,19,.94); color: ${T.gold}; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-.twod12-type.twod12-type #twod12-carousel .tc-nav[hidden] { display: none; }
-.twod12-type.twod12-type #twod12-carousel .tc-nav[disabled] { opacity: .32; cursor: default; }
-.twod12-type.twod12-type #twod12-carousel .tc-nav:hover:not([disabled]) { background: ${T.stamp}; color: ${T.stampInk}; border-color: ${T.stamp}; }
-.twod12-type.twod12-type #twod12-carousel .tp-list { justify-content: safe center; }
-.twod12-type.twod12-type #twod12-carousel .tc-head .tc-side { min-width: 0; align-items: center; }
-.twod12-type.twod12-type #twod12-carousel .tc-sep { display: inline-block; width: 1px; height: 14px; background: ${T.hair}; margin: 0 3px; }
-.twod12-type.twod12-type #twod12-carousel .tc-swapmsg { color: ${T.gold}; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
-.twod12-type.twod12-type #twod12-carousel .tp.act { width: 148px; }
-.twod12-type.twod12-type #twod12-carousel .tp.defeated { opacity: .44; filter: grayscale(1) drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
-.twod12-type.twod12-type #twod12-carousel .tp.acted { opacity: .76; }
-.twod12-type.twod12-type #twod12-carousel .tp.gmhid { opacity: .72; }
-.twod12-type.twod12-type #twod12-carousel .tp.noinit .tp-por img { border: 2px dashed ${T.gold}; }
-.twod12-type.twod12-type #twod12-carousel .tp.tok-hov .tp-por img, .twod12-type.twod12-type #twod12-carousel .tp:hover .tp-por img { box-shadow: 0 0 0 1px #1a1612, 0 0 10px rgba(210,167,90,.5); }
-.twod12-type.twod12-type #twod12-carousel .tp.d0 .tp-band { color: #d6c9a8; border-top-color: #9e8c68; }
-.twod12-type.twod12-type #twod12-carousel .tp.dm2 .tp-band { color: #c7a6ee; border-top-color: #8c63bd; }
-.twod12-type.twod12-type #twod12-carousel .tp.frozen .tp-band { color: #8ec9f5; border-top-color: #5ca8e0; }
-.twod12-type.twod12-type #twod12-carousel .tp.frozen .tp-marks .hm-ap i.on { background: rgba(124,196,242,.32); border: 1.5px dashed #7cc4f2; }
-.twod12-type.twod12-type #twod12-carousel .tp-marks.dense .hm-ap i { width: 7px !important; height: 7px !important; }
-.twod12-type.twod12-type #twod12-carousel .tp-move { color: #b9dc6a; }
-.twod12-type.twod12-type #twod12-carousel .tp-move.evade { color: #7cc4f2; }
-.twod12-type.twod12-type #twod12-carousel .tp-move.none { color: ${T.faint}; }
-.twod12-type.twod12-type #twod12-carousel .tp-swap.on { background: ${T.stamp}; color: ${T.stampInk}; border-top-color: ${T.stamp}; font-weight: 700; }
-.twod12-type.twod12-type #twod12-carousel .tp.swapok { outline: 0; }
-.twod12-type.twod12-type #twod12-carousel .tp.swapok .tp-por img { border-color: ${T.gold}; box-shadow: 0 0 0 2px rgba(210,167,90,.55); }
-.twod12-type.twod12-type #twod12-carousel .tp-hid, .twod12-type.twod12-type #twod12-carousel .tp-rxw, .twod12-type.twod12-type #twod12-carousel .tp-tgt { position: absolute; z-index: 3; display: inline-flex; align-items: center; justify-content: center; padding: 0; font: 800 9.5px/1 "Source Sans 3", sans-serif; border: 1px solid #1a1612; }
-.twod12-type.twod12-type #twod12-carousel .tp-hid { left: -4px; top: -2px; width: 16px; height: 16px; background: #2d2820; color: ${T.mute}; }
-.twod12-type.twod12-type #twod12-carousel .tp-rxw { right: -6px; top: -3px; padding: 2px 4px; background: ${T.stamp}; color: ${T.stampInk}; }
-.twod12-type.twod12-type #twod12-carousel .tp-tgt { left: -5px; bottom: 0; width: 16px; height: 16px; background: #c0453b; color: #fff; }
-.twod12-type.twod12-type #twod12-carousel .tp-tgt i, .twod12-type.twod12-type #twod12-carousel .tp-hid i { margin: 0 !important; font-size: 10px; line-height: 1; display: block; }
-.twod12-type.twod12-type #twod12-carousel .tp.sq-start, .twod12-type.twod12-type #twod12-carousel .tp.sq-mid, .twod12-type.twod12-type #twod12-carousel .tp.sq-end { border-bottom: 2px solid ${T.gold}; padding-bottom: 2px; }
-.twod12-type.twod12-type #twod12-carousel .tp.sq-start { border-left: 2px solid ${T.gold}; }
-.twod12-type.twod12-type #twod12-carousel .tp.sq-end { border-right: 2px solid ${T.gold}; }
-.twod12-type #twod12-apfloat { background: rgba(26,23,19,.96); border: 1px solid ${T.rule}; border-radius: 0; padding: 3px 5px; gap: 4px; align-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
-.twod12-type #twod12-apfloat button { width: 22px; height: 22px; border-radius: 0; border: 1px solid #6a5d48; background: ${T.pg2}; color: ${T.ink}; font: 700 12px/1 "Source Sans 3", sans-serif; cursor: pointer; }
-.twod12-type #twod12-apfloat button:hover { border-color: ${T.gold}; color: ${T.gold}; }
-.twod12-type #twod12-apfloat button[data-tc="raptog"].on { background: ${T.stamp}; color: ${T.stampInk}; border-color: ${T.stamp}; }
-.twod12-type #twod12-apfloat .af-lbl { font: 700 10px/1 "Source Sans 3", sans-serif; color: ${T.mute}; text-transform: uppercase; letter-spacing: .04em; }
-.twod12-type #twod12-apfloat .af-sep { width: 1px; height: 14px; background: ${T.hair}; margin: 0 1px; }
 
 /* ==== Compact PickWindow, Warning tone, Structured Choice Rows, and CheckRollWindow ==== */
 .twod12-type .application.pickwin.pw-compact .cw-head { padding: 8px 12px; }
@@ -1205,21 +766,6 @@ const STYLE3 = `
 .twod12-type .twod12.iwin .iw-sqnote { font-size: 11.5px; color: var(--s-mute); }
 
 /* ==== Polyhedral SVG Dice on Expanded Chat Cards (v0.0.489 STYLE-3) ==== */
-.twod12-type .twod12.chat.cc .cc-die,
-.twod12-type .twod12.chat.cc .cc-ddie { background: transparent; border: 0; transform: none; width: 26px; height: 26px; margin: 1px 0; }
-.twod12-type .twod12.chat.cc :is(.cc-die, .cc-ddie) :is(polygon, rect) { fill: var(--s-pg-2); stroke: var(--s-rule); stroke-width: 1.65; stroke-linejoin: round; }
-.twod12-type .twod12.chat.cc :is(.cc-die, .cc-ddie) text { fill: var(--s-ink); font-size: 11px; font-weight: 800; }
-.twod12-type .twod12.chat.cc :is(.cc-die.boom, .cc-ddie.ex) :is(polygon, rect) { fill: color-mix(in srgb, var(--s-gold) 24%, var(--s-pg-2)); stroke: var(--s-gold); stroke-width: 2; }
-.twod12-type .twod12.chat.cc :is(.cc-die.boom, .cc-ddie.ex) text { fill: var(--s-gold); }
-.twod12-type .twod12.chat.cc .cc-dropped :is(polygon, rect) { fill: var(--s-pg); stroke: var(--s-hair); stroke-dasharray: 2.5 2; }
-.twod12-type .twod12.chat.cc .cc-dropped text { fill: var(--s-faint); text-decoration: line-through; }
-.twod12-type .twod12.chat.cc .cc-btn,
-.twod12-type .twod12.chat.cc .cc-icon,
-.twod12-type .twod12.chat.cc .cc-dtag { display: inline-flex; align-items: center; justify-content: center; gap: 4px; line-height: 1.15; }
-.twod12-type .twod12.chat.cc .cc-icon { padding: 0 !important; gap: 0 !important; min-width: 0; flex: 0 0 auto; }
-.twod12-type .twod12.chat.cc .cc-btn i,
-.twod12-type .twod12.chat.cc .cc-icon i,
-.twod12-type .twod12.chat.cc .cc-dtag i { margin: 0 !important; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 
 /* ==== World Clock & Above-Chat Time Bar (Image 1 STYLE-3 format, centered controls) ==== */
 .twod12-type .twod12.clockwin .window-content { padding: 0; background: var(--s-pg); color: var(--s-ink); font-family: "Source Sans 3", sans-serif; }
@@ -1339,8 +885,7 @@ const STYLE3 = `
 .twod12-type .application.pickwin .pw-logbtn:hover { border-color: var(--s-gold); background: color-mix(in srgb, var(--s-gold) 12%, var(--s-pg-2)); }
 
 /* ==== System-wide Foundry V14 button & icon centering audit (v0.0.488) ==== */
-.twod12-type :is(.twod12, .twod12-timebar, .twod12-toolbox, .twod12-hud, #twod12-carousel, #twod12-apfloat, #twod12-lightpop, .twod12-linebar, .twod12-pickbar) button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
-.twod12-type #twod12-apfloat button,
+.twod12-type :is(.twod12, .twod12-timebar, #twod12-lightpop, .twod12-linebar, .twod12-pickbar) button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
 .twod12-type #twod12-lightpop button,
 .twod12-type .twod12-linebar .lb-side button,
 .twod12-type .twod12-pickbar .lb-opt,
@@ -1359,7 +904,6 @@ const STYLE3 = `
 .twod12-type .application.classwin .cw-seg button,
 .twod12-type .twod12.chat .applyrow button,
 .twod12-type .twod12.chat .dbtns button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; line-height: 1; box-sizing: border-box; }
-.twod12-type #twod12-apfloat button,
 .twod12-type .twod12.iwin .iw-ib,
 .twod12-type .twod12.iwin .iw-step button { padding: 0; }
 
@@ -1380,26 +924,6 @@ const STYLE3 = `
 .twod12-type #twod12-lightpop button.on, .twod12-type .twod12-lightpop button.on { background: var(--s-stamp); color: var(--s-stamp-ink); border-color: var(--s-stamp); }
 
 /* ==== Consolidated 2d12 Tools floating drawer (toolbox.mjs) ==== */
-.twod12-type .twod12-toolbox { position: fixed; z-index: 95; width: 280px; max-height: calc(100vh - 28px); display: flex; flex-direction: column; background: var(--s-pg); color: var(--s-ink); border: 1px solid var(--s-rule); box-shadow: 0 10px 28px rgba(0,0,0,.6); font-family: "Source Sans 3", sans-serif; }
-.twod12-type .twod12-toolbox .tbx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: var(--s-band); border-bottom: 1px solid var(--s-rule); }
-.twod12-type .twod12-toolbox .tbx-ttl { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; color: var(--s-ink); }
-.twod12-type .twod12-toolbox .tbx-ttl i { color: var(--s-gold); }
-.twod12-type .twod12-toolbox .tbx-cnt { padding: 1px 6px; font-size: 10.5px; font-weight: 700; background: var(--s-stamp); color: var(--s-stamp-ink); }
-.twod12-type .twod12-toolbox .tbx-close { width: 24px; height: 24px; min-height: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--s-hair); border-radius: 0; background: var(--s-pg-2); color: var(--s-mute); cursor: pointer; }
-.twod12-type .twod12-toolbox .tbx-close:hover { border-color: var(--s-gold); color: var(--s-ink); }
-.twod12-type .twod12-toolbox .tbx-body { overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 10px; }
-.twod12-type .twod12-toolbox .tbx-sec h4 { margin: 0 0 5px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--s-gold); border: 0; }
-.twod12-type .twod12-toolbox .tbx-list { display: flex; flex-direction: column; gap: 4px; }
-.twod12-type .twod12-toolbox .tbx-btn { display: flex; align-items: center; gap: 9px; width: 100%; height: auto; min-height: 36px; box-sizing: border-box; padding: 6px 8px; text-align: left; border: 1px solid var(--s-hair); border-radius: 0; background: var(--s-pg-2); color: var(--s-ink); cursor: pointer; font: 600 12.5px/1.25 "Source Sans 3", sans-serif; white-space: normal; }
-.twod12-type .twod12-toolbox .tbx-btn:hover { border-color: var(--s-gold); background: color-mix(in srgb, var(--s-gold) 12%, var(--s-pg-2)); }
-.twod12-type .twod12-toolbox .tbx-btn.on { border-color: var(--s-gold); border-left: 3px solid var(--s-gold); background: color-mix(in srgb, var(--s-gold) 14%, var(--s-pg-2)); }
-.twod12-type .twod12-toolbox .tbx-ic { width: 18px; flex: none; text-align: center; color: var(--s-gold); font-size: 13px; line-height: 1; }
-.twod12-type .twod12-toolbox .tbx-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.twod12-type .twod12-toolbox .tbx-lbl { display: block; font-weight: 700; line-height: 1.2; color: var(--s-ink); }
-.twod12-type .twod12-toolbox .tbx-sub { display: block; font-size: 11px; font-weight: 400; line-height: 1.25; color: var(--s-mute); }
-.twod12-type .twod12-toolbox .tbx-pill { flex: none; padding: 1px 5px; font-size: 10px; font-weight: 800; line-height: 1.2; border: 1px solid var(--s-hair); background: var(--s-pg); color: var(--s-mute); }
-.twod12-type .twod12-toolbox .tbx-pill.on { background: var(--s-stamp); border-color: var(--s-stamp); color: var(--s-stamp-ink); }
-.twod12-type .twod12-toolbox .tbx-go { flex: none; color: var(--s-mute); font-size: 11px; }
 
 /* ==== Upgraded Cover Height (STYLE-3 stone blocks) & 3D Area Height Calculator ==== */
 .twod12-type .twod12-height .window-content { background: var(--s-pg); color: var(--s-ink); font-family: "Source Sans 3", sans-serif; padding: 10px 12px; }

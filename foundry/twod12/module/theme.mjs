@@ -3,6 +3,10 @@
 // @scope (.theme-dark) / (.theme-light) to (.themed): the chat and the bars on the map follow Foundry's Interface setting, the sheets and
 // windows its Applications setting (or a sheet's own theme). The system's own "Theme" setting is gone. <html> keeps .twod12-type (the
 // settled type and shapes, both themes).
+// Phase 2.5 De-Rigging Pass: universal renderApplicationV2 theme propagation + body-mounted portal theme sync.
+import { ensureWindowTheme } from "./sheetmodel.mjs";
+
+const PORTAL_SEL = "#twod12-stack, .twod12-hud, #twod12-carousel, .twod12-dock, .twod12-toolbox, .twod12-pickbar, .twod12-timebar";
 
 /** Pure: the classes <html> carries (the theme is Foundry's now; the argument is ignored, kept for old callers). */
 export const themeClasses = () => ["twod12-type"];
@@ -16,7 +20,21 @@ export function applyTheme(_theme, root = globalThis.document?.documentElement) 
 
 export function registerTheme() {
   applyTheme();
-  try { Hooks.on("renderChatMessageHTML", (_msg, html) => themeChatCards(html instanceof HTMLElement ? html : html?.[0])); Hooks.once("ready", watchInterfaceTheme); } catch (e) { console.warn("twod12 | chat theme", e); }
+  try {
+    Hooks.on("renderChatMessageHTML", (_msg, html) => themeChatCards(html instanceof HTMLElement ? html : html?.[0]));
+    // Phase 2.5: ensure all 18 ApplicationV2 / DocumentSheetV2 windows inherit Foundry's Applications color scheme
+    Hooks.on("renderApplicationV2", (_app, el) => {
+      try {
+        if (el?.matches?.(".twod12, .twod12-actor, .twod12-styled, .classwin, .pickwin, .ckwin, .enclog-app, .dmgreport-win, .clockwin, .twod12-height, .twod12-areaheight")) {
+          ensureWindowTheme(el);
+        }
+      } catch (e) { /* keep Foundry's own classes */ }
+    });
+    Hooks.once("ready", () => {
+      themePortals(globalThis.document);
+      watchInterfaceTheme();
+    });
+  } catch (e) { console.warn("twod12 | chat theme", e); }
 }
 
 /**
@@ -40,10 +58,26 @@ export function themeChatCards(root, theme = interfaceTheme()) {
     el.classList.toggle("theme-light", theme === "light");
   }
 }
-/** The Interface setting changed (Foundry swaps <body>'s class): the cards already drawn follow. */
+/** Phase 2.5: sync Foundry's Interface theme onto body-mounted HUD/Stack/Carousel/Toolbox portals. */
+export function themePortals(root = globalThis.document, theme = interfaceTheme()) {
+  const nodes = root?.matches?.(PORTAL_SEL) ? [root] : [...(root?.querySelectorAll?.(PORTAL_SEL) ?? [])];
+  for (const el of nodes) {
+    el.classList.add("themed");
+    el.classList.toggle("theme-dark", theme === "dark");
+    el.classList.toggle("theme-light", theme === "light");
+  }
+}
+/** The Interface setting changed (Foundry swaps <body>'s class): the cards and portals already drawn follow. */
 export function watchInterfaceTheme() {
   const body = globalThis.document?.body;
   if (!body || typeof MutationObserver === "undefined") return;
   let last = interfaceTheme(body);
-  new MutationObserver(() => { const t = interfaceTheme(body); if (t !== last) { last = t; themeChatCards(globalThis.document, t); } }).observe(body, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => {
+    const t = interfaceTheme(body);
+    if (t !== last) {
+      last = t;
+      themeChatCards(globalThis.document, t);
+      themePortals(globalThis.document, t);
+    }
+  }).observe(body, { attributes: true, attributeFilter: ["class"] });
 }

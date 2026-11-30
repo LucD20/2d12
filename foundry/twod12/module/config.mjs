@@ -481,6 +481,14 @@ export const categoryText = d => {
 
 /** The card color of an Action: gold for Weapon actions. */
 /** The title bar of a card is colored by its Frequency: At-will green, Round blue, Encounter red, no limit grey. */
+/** Phase 2.5 De-Rigging Pass: Single JS semantic color registry matching styles/tokens.css (for PIXI overlays & JS helpers). */
+export const UI_HEX = {
+  bg: "#16110e", panel: "#1f1813", band: "#32271e", border: "#56432c", gold: "#d1ad62", ruleGold: "#a88540", ink: "#efe6d5", mute: "#b8a589",
+  ap: "#3b6396", guard: "#4a6e96", vig: "#9e423c", res: "#5976a8", rx: "#523466", strike: "#b55447",
+  t1: "#873e1c", t2: "#1f5e47", t3: "#275380", crit: "#85611a",
+  fq: { atwill: "#4f7d32", turn: "#247878", round: "#356496", encounter: "#943b36", daily: "#5b4387" },
+  rank: { minion: "#4d545c", grunt: "#4b5a26", standard: "#75271b", elite: "#523466" }
+};
 export const FREQ_COLORS = { atwill: "#3B6D11", turn: "#0F6E6E", round: "#185FA5", encounter: "#A32D2D", daily: "#5B3FA6", "": "#5F5E5A", none: "#5F5E5A" };
 export const cardColorFor = d => FREQ_COLORS[effectiveFrequency(d ?? {})] ?? FREQ_COLORS[""];
 

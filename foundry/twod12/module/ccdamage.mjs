@@ -234,7 +234,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
     const netTot = took.B + took.M;
     // v0.0.532 (playtest 11: "the Grave Wisp's row: Raw 15, Net 21"): a Weakness adds to the damage (its Weak Holy 3 on two Drawing Lights): the
     // raw damage is what would land before the reductions, Weak's extra in it, so Raw is never below what landed
-    // v0.0.544 (playtest 8's report: "Goblin Sneak 1 takes 2 Vigor (raw 9, −7)", Reduced 7 and Attempted 450%): a Minion's ticks are no reduction:
+    // v0.0.577 (playtest 8's report: "Goblin Sneak 1 takes 2 Vigor (raw 9, −7)", Reduced 7 and Attempted 450%): a Minion's ticks are no reduction:
     // its line counts the ticks it lost, Raw and Net alike, and keeps the damage that removed them as a note
     const minion = Number.isFinite(took.ticks);
     const rawLog = minion ? netTot : Math.max(rawPre, a.B + a.M);
@@ -310,7 +310,7 @@ async function runChainIn(s, idx, msg = null) {
     for (const r of landed) {
       const a = actorOf(r.uuid), texts = stateLinesFor(s.lines, r.pre ?? {}, { b: !!a?.system?.bloodied, s: !!a?.system?.strained }, r.tier ?? 0);
       for (const t of texts) {
-        try { (await import("./enclog.mjs")).logStateChange(a, a?.system?.bloodied ? "Bloodied" : "Strained", { cardLine: `${s.name}: ${String(t).replace(/@\w+\[[^\]]*\](\{([^}]*)\})?/g, (_, __, l) => l ?? "").trim()}`, line: true }); } catch (e) { /* no log */ }   // v0.0.544: the card's line, not a new state
+        try { (await import("./enclog.mjs")).logStateChange(a, a?.system?.bloodied ? "Bloodied" : "Strained", { cardLine: `${s.name}: ${String(t).replace(/@\w+\[[^\]]*\](\{([^}]*)\})?/g, (_, __, l) => l ?? "").trim()}`, line: true }); } catch (e) { /* no log */ }   // v0.0.577: the card's line, not a new state
         if (isMoveAddLine(t)) continue;   // already folded into the Tier's single forced movement in applyRow
         try { await runAfter(t, { save: !!s.save, actor: user, targets: [{ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: s.groups?.[r.g]?.comps ?? [], factor: Number(r.applied?.factor) || 1 }], attrVal: Number.isFinite(s.originMod) ? s.originMod : null, message: msg }); }
         catch (e) { console.warn("twod12 | a Bloodied / Strained line", e); }

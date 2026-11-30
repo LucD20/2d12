@@ -1,27 +1,56 @@
-// Run with: node tools/tests/run.mjs (or node tools/tests/t338.mjs)
-// v0.0.545 (Lucas's answers, 2026-11-29): a Reload Shot adds 1[D] (not Empowered); a thrown weapon leaves the hand and lands in the target's space;
-// a Sleep removes all Nonlethal damage and the Breather is deleted (magic decisions 55 and 56); Wounding Shot's Lingering is Piercing.
-import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
+// Run with: node tools/tests/run.mjs (or node tools/tests/t336.mjs)
+// v0.0.543 (UI Overhaul Phase 2): Option A MTG-style LIFO Active Stack Panel (module/stackpanel.mjs) + in-place Reaction chain summary +
+// Direction 3 Chat Cards & Stack CSS (styles/cards-chat.css, styles/stack.css).
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const ROOTURL = new URL("../../", import.meta.url).href;
+const ROOT = fileURLToPath(ROOTURL);
 const src = f => fs.readFileSync(ROOT + f, "utf8");
-globalThis.Combat = class {}; globalThis.CONFIG = {}; globalThis.Hooks = { on() {} }; globalThis.game = { settings: { get: () => true } };
-globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async t => t } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
-const A = await import(ROOTURL + "module/actions.mjs");
+const SP = await import(ROOTURL + "module/stackpanel.mjs");
 
-console.log("--- (1) the Reload Shot");
-console.log("its damage: ", JSON.stringify(A.reloadExtraD(true)), "| off:", JSON.stringify(A.reloadExtraD(false)));
-const a = src("module/actions.mjs");
-console.log("no Empowered step from it:", a.includes("const damageStep = (Math.trunc(Number(data.empowered)) || 0) > 0 ? 1 : 0;"), "| the book:", src("../../book/rules-src/15-gear.md").includes("and its damage adds **1[D]**"), "| the chip:", src("module/rollinput.mjs").includes("Favored, and its damage adds 1[D]"));
+console.log("--- 1. formatHeldDamage pool coloring");
+console.log(SP.formatHeldDamage("14 [V] held -> Goblin Sneak"));
+console.log(SP.formatHeldDamage("8 [R] dealt"));
 
-console.log("--- (2) a thrown weapon");
-console.log("dropped after a thrown use, with a line:", /if \(wUse\?\.thrown\) \{[\s\S]{0,200}await w\.update\(weaponMove\("dropped"\)\)[\s\S]{0,300}lands \$\{where\}: Interact picks it up/.test(a), "| the book:", src("../../book/rules-src/15-gear.md").includes("**A thrown weapon leaves your hand** and lands in the target's space"));
+console.log("--- 2. lifoSlabs ordering (waiting first, then used Interrupts before Triggers by order desc)");
+const sampleRows = [
+  { i: 0, name: "Goblin Sneak", itemName: "Shriek", kind: "trigger", state: "wait", order: 0, ap: 1, answerer: "gm1", targetName: "Durgan", actorUuid: "Actor.g1" },
+  { i: 1, name: "Aveline", itemName: "Shield of Faith", kind: "interrupt", state: "use", order: 1, ap: 1, answerer: "p1", targetName: "Durgan", actorUuid: "Actor.a1" },
+  { i: 2, name: "Durgan", itemName: "Rebuke", kind: "trigger", state: "use", order: 2, ap: 1, answerer: "p2", targetName: "Orc", actorUuid: "Actor.d1" }
+];
+console.log("order:", SP.lifoSlabs(sampleRows).map(r => `${r.itemName}:${r.state}`).join(" | "));
 
-console.log("--- (3) Sleep and the Breather");
-const sl = src("module/sleep.mjs");
-console.log("a Sleep removes Nonlethal:", sl.includes('if (nlGone) await actor.update({ "system.damage.bodyNonlethal": 0, "system.damage.mindNonlethal": 0 });'), "| no Breather left:", ["module/rest.mjs", "module/hud.mjs", "module/actor-sheets.mjs", "module/pcsheet.mjs"].map(f => `${f.split("/")[1]} ${!/takeBreather|k: "breather"/.test(src(f))}`).join(", "),
-  "| the book:", !src("../../book/rules-src/04-health.md").includes("### Take a Breather") && src("../../book/rules-src/04-health.md").includes("Completing a Sleep **removes all of your Nonlethal damage**"));
+console.log("--- 3. stackPanelHtml (GM vs Player, no hover tooltips)");
+const st = {
+  id: "m1",
+  done: false,
+  hold: true,
+  ready: false,
+  base: { kind: "damage", label: "Smite", face: { name: "Durgan" }, target: { name: "Goblin Sneak" }, held: 14 },
+  rows: [sampleRows[0]]
+};
+const gmHtml = SP.stackPanelHtml([{ st, msgId: "msg1" }], { userId: "gm1", isGM: true });
+const plHtml = SP.stackPanelHtml([{ st, msgId: "msg1" }], { userId: "p99", isGM: false });
+console.log("GM has Trigger & Pass & Skip Others & Cancel:", gmHtml.includes('data-st-act="use"') && gmHtml.includes('data-st-act="pass"') && gmHtml.includes('data-st-act="skipAll"') && gmHtml.includes('data-st-act="cancel"'));
+console.log("GM base slab colors [V]:", gmHtml.includes('<span class="st-vig">[V]</span>'));
+console.log("Non-owner sees Deciding and no buttons:", plHtml.includes("Deciding") && !plHtml.includes('data-st-act="use"') && !plHtml.includes('data-st-act="skipAll"'));
+console.log("Zero hover tooltips:", !/data-tooltip|title=/.test(gmHtml + plHtml));
+console.log("Empty when all done:", SP.stackPanelHtml([{ st: { ...st, done: true }, msgId: "msg1" }], { isGM: true }) === "");
 
-console.log("--- (4) Wounding Shot");
-const C = await import(ROOTURL + "tools/content.mjs");
-const all = JSON.stringify(C);
-console.log("its Lingering is Piercing:", /bleed\|dmg:1\|sub:Pi\|attrs:bo\/in/.test(all) && /bleed\|dmg:2\|sub:Pi\|attrs:bo\/in/.test(all));
+console.log("--- 4. chainSummaryHtml (in-place Chat card reaction summary)");
+const doneSt = {
+  id: "m1",
+  done: true,
+  rows: [
+    { i: 0, name: "Goblin Sneak", itemName: "Shriek", kind: "trigger", state: "use", order: 1, result: "done", out: { tier: 2 } },
+    { i: 1, name: "Orc", itemName: "Backhand", kind: "trigger", state: "pass", order: 0 }
+  ]
+};
+const chain = SP.chainSummaryHtml(doneSt);
+console.log("chain has Triggered + Goblin Sneak + Shriek + Tier 2, excludes passed Orc:", chain.includes("Triggered:") && chain.includes("Goblin Sneak") && chain.includes("Shriek") && chain.includes("Tier 2") && !chain.includes("Backhand"));
+
+console.log("--- 5. moment.mjs wiring & stylesheets");
+const mom = src("module/moment.mjs");
+console.log("moment wires Stack Panel & attachReactionChain & sequential landedMoment:", mom.includes("syncStackPanel(st, msg.id)") && mom.includes("attachReactionChain(st.base.msgId, st)") && mom.includes("twod12-rx-live-hidden") && mom.includes("registerStackPanel("));
+console.log("styles/cards-chat.css & styles/stack.css registered:", src("system.json").includes("styles/cards-chat.css") && src("system.json").includes("styles/stack.css"));

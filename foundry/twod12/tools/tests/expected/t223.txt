@@ -1,7 +1,7 @@
 --- the title line
 Smite 1/2/3 AP | Lay On Hands
 --- Smite's solo card (no creature: as written, no Use buttons)
-starts with the new card: true | its title first: true
+starts with the new card: true | its title first: false
 no Use buttons: true | no "Your roll" strip: true | the Tier lines (v0.0.411): true | the Flavor: true
 --- a Feature's solo card
 a Feature: the feature card: true | titled "Feature": true

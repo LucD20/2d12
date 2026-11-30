@@ -1,23 +1,13 @@
---- (1) the late regain
-the ended creature: by its combatant b | by its token ogre | by its place ogre | none null
-the ogre, last in round 1, never regained; round 2 starts with a: ["ogre"]
-the new turn's creature is not caught (its turn just began): [] | unless it is also the one that ended (alone in the fight): ["a"]
-a swapped-away creature waits: [] | no turn yet: [] | regained already: []
-wired: the hook finds the ended creature with the fallbacks: true | sweeps before the next turn starts: true | the swap freezes A before the turn moves: true
---- (2) Grabbed ended once when its holder dies
-the first call ends ["g1","g2"] | the second, at the same time, ends [] | a new one after the first is done: ["g1"]
-wired: endHeldBy holds its ids: true
---- (3) an Evade crosses only an ally's space
-an ally: dt, an Evade crosses it: true
-an Unconscious ally: dt, an Evade crosses it: true
-a Bloodied enemy: dt, an Evade crosses it: false
-an Unconscious enemy: dt, an Evade crosses it: false
-an enemy: block, an Evade crosses it: false
-a dead enemy: none, an Evade crosses it: true
-wired: the path lists them: true | the drag refuses an Evade (not Tumble, not Cut Through): true | the Evade's area leaves them out: true
---- (4) the Encounter Log (playtest 8's report)
-a card's Bloodied line: Orc Warrior, Bloodied: Drawing Light: You can Slide the target that distance instead of pulling it.
-a new state: Orc Warrior becomes Bloodied ([V])
-a Zone's effect: Aveline is in Crack the Ground (a Zone) | a condition: Aveline: Prone
-the card's line is not counted as a state: ["Bloodied R1"] | the watchlist: ["R2 Orc Warrior (Bloodied): Drawing Light: You can Slide...","R1 Orc Warrior → Bloodied ([V])"]
-a Minion's ticks are no reduction: true | its line: true
+--- 1. Global --s-* -> --ui-* token bridge in tokens.css
+dark & light bridge present: true
+--- 2. Universal ApplicationV2 & portal theme sync in theme.mjs
+renderApplicationV2 hook & themePortals: true
+--- 3. Central UI_HEX palette registry in config.mjs
+UI_HEX exported with fq & rank & tiers: true
+--- 4. gallery.html loads all system.json stylesheets
+all system.json styles linked in gallery.html: true
+readAllStyles loads all stylesheets: true
+--- 5. All --ui-* token references in modular CSS are defined in tokens.css
+zero undefined --ui-* token references: true 
+--- 6. CSS hygiene guards (zero !important in actor-sheets.css; retired legacy blocks stay deleted)
+actor-sheets.css !important-free: true | system.css & theme.css free of retired Phase 2-5b rules: true

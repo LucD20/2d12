@@ -1,0 +1,228 @@
+// Phase 2 UI Overhaul (Option A): Dedicated MTG-style LIFO Active Reaction Stack Panel.
+// Anchored to the canvas right edge (beside Foundry's chat sidebar, above the bottom HUD).
+// Pure rendering helpers (stackPanelHtml, chainSummaryHtml, formatHeldDamage) have no DOM/Foundry dependency for unit tests (t336).
+import { esc } from "./util.mjs";
+import * as O from "./rxoverlay.mjs";
+import { themePortals } from "./theme.mjs";
+
+const PANEL_ID = "twod12-stack";
+const active = new Map();   // momentId -> { st, msgId }
+let handlers = null;        // { answer(st, choice, row, extra), openItem(r), moveBack(msgId, st, toStart) }
+
+/** Pure: formats a held/dealt damage readout with pool coloring ([V] / [R]) when present. */
+export function formatHeldDamage(text) {
+  const s = esc(String(text ?? ""));
+  return s
+    .replace(/(\[V\]|\bVigor\b)/g, '<span class="st-vig">$1</span>')
+    .replace(/(\[R\]|\bResolve\b)/g, '<span class="st-res">$1</span>');
+}
+
+/** Pure: orders active/waiting rows in LIFO display order (top resolves first). */
+export function lifoSlabs(rows = []) {
+  const used = rows
+    .filter(r => r.state === "use")
+    .sort((a, b) => (a.kind === "interrupt" ? 0 : 1) - (b.kind === "interrupt" ? 0 : 1) || (b.order || 0) - (a.order || 0) || a.i - b.i);
+  const waiting = rows.filter(r => r.state === "wait");
+  return [...waiting, ...used];
+}
+
+/** Pure: describes the base triggering event cleanly for the bottom slab of the stack. */
+function baseSummary(st) {
+  const b = st.base ?? {};
+  const who = b.face?.name ? esc(b.face.name) : "";
+  const lbl = esc(b.label || "Action");
+  const tgt = b.target?.name ? ` &rarr; ${esc(b.target.name)}` : "";
+  const title = who ? `${who} &middot; ${lbl}` : lbl;
+  let sub = "";
+  if (b.kind === "move") sub = `Moves ${Number(b.squares) || 0} sq.${tgt}`;
+  else if (b.kind === "stand") sub = "Stands up";
+  else if (st.hold && b.held) sub = `${formatHeldDamage(`${b.held} [V]`)} held${tgt}`;
+  else if (b.dealt) sub = `${formatHeldDamage(`${b.dealt} [V]`)} dealt${tgt}`;
+  else sub = tgt ? tgt.replace(/^\s*&rarr;\s*/, "Target: ") : "";
+  return { title, sub };
+}
+
+/**
+ * Pure: renders the live LIFO Stack Panel HTML for all active moments.
+ * opts: { userId, isGM }
+ */
+export function stackPanelHtml(moments = [], { userId = "", isGM = false } = {}) {
+  const live = moments.filter(m => m?.st && !m.st.done);
+  if (!live.length) return "";
+  const totalWaiting = live.reduce((n, m) => n + (m.st.rows ?? []).filter(r => r.state === "wait" || r.state === "use").length, 0);
+
+  const blocks = live.map(({ st, msgId }) => {
+    const slabs = lifoSlabs(st.rows ?? []);
+    const usedCount = (st.rows ?? []).filter(r => r.state === "use").length;
+    const allDoneAns = (st.rows ?? []).every(r => r.state !== "wait");
+    const base = baseSummary(st);
+
+    const slabHtml = slabs.map((r, idx) => {
+      const topNum = slabs.length - idx + 1;
+      const isTop = idx === 0;
+      const mayAnswer = isGM || (!!userId && r.answerer === userId);
+      const isWait = r.state === "wait";
+      const isRun = r.result === "run";
+      const kindLbl = r.kind === "interrupt" ? "Interrupt" : "Trigger";
+      const apNote = r.ap ? `-${r.ap} AP next` : "0 AP";
+      const grip = isGM && r.state === "use" && usedCount > 1
+        ? `<span class="st-grip" draggable="true" data-stack-drag="${r.i}" aria-label="Drag to reorder">&#8942;&#8942;</span>`
+        : "";
+      const tag = `<span class="st-rank${isTop ? " top" : ""}">${isTop ? `TOP &middot; #${topNum}` : `#${topNum}`}</span>`;
+      let controls = "";
+      if (isRun) {
+        controls = '<div class="st-status">Resolving&hellip;</div>';
+      } else if (isWait) {
+        controls = mayAnswer
+          ? `<div class="st-btns"><button type="button" class="ui-btn ui-btn-rx st-use" data-st-act="use" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Trigger ${esc(r.itemName)}</button><button type="button" class="ui-btn ui-btn-secondary st-pass" data-st-act="pass" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Pass</button></div>`
+          : '<div class="st-deciding">Deciding&hellip;</div>';
+      } else {
+        controls = `<div class="st-status queued">Queued &middot; ${kindLbl}</div>`;
+      }
+      return `<div class="st-slab ${isWait ? "wait" : "used"}${isRun ? " run" : ""}" data-st-id="${esc(st.id)}" data-st-row="${r.i}" data-rx-hover="${r.i}" data-actor="${esc(r.actorUuid ?? "")}">
+        <div class="st-slab-h">
+          <div class="st-slab-l">${grip}${tag}<button type="button" class="st-name ui-sc" data-st-act="open" data-st-id="${esc(st.id)}" data-st-row="${r.i}">${esc(r.name)} &middot; ${esc(r.itemName)}</button></div>
+          <span class="st-meta">${esc(apNote)}</span>
+        </div>
+        ${r.targetName ? `<div class="st-sub">Target: <b>${esc(r.targetName)}</b> &middot; ${esc(kindLbl)}</div>` : ""}
+        ${controls}
+      </div>`;
+    }).join("");
+
+    const gmFoot = isGM
+      ? `<div class="st-foot">
+          ${!allDoneAns ? `<button type="button" class="ui-btn ui-btn-secondary st-sm" data-st-act="skipAll" data-st-id="${esc(st.id)}">Skip Others</button>` : ""}
+          ${st.ready && usedCount > 1 ? `<button type="button" class="ui-btn ui-btn-ok st-sm" data-st-act="resolve" data-st-id="${esc(st.id)}">Resolve Stack</button>` : ""}
+          <button type="button" class="ui-btn ui-btn-outline st-sm st-right" data-st-act="cancel" data-st-id="${esc(st.id)}">Cancel</button>
+        </div>`
+      : "";
+
+    return `<div class="st-moment" data-st-id="${esc(st.id)}" data-msg-id="${esc(msgId ?? "")}">
+      ${slabHtml}
+      <div class="st-base" data-st-id="${esc(st.id)}" data-rx-hover="base">
+        <div class="st-base-l">
+          <div class="ui-sc st-base-t">#1 &middot; ${base.title} <span class="st-muted">(${st.hold ? "Paused" : "Triggering"})</span></div>
+          ${base.sub ? `<div class="st-base-s">${base.sub}</div>` : ""}
+        </div>
+        <span class="st-chip">${st.hold ? "Held" : "Active"}</span>
+      </div>
+      ${gmFoot}
+    </div>`;
+  }).join("");
+
+  return `<div class="twod12-ui ui-frame st-panel" role="region" aria-label="Active Reaction Stack">
+    <div class="ui-band st-head">
+      <span class="st-ttl">Reaction Stack &middot; ${totalWaiting} Pending</span>
+      <span class="st-order">Top resolves first (LIFO)</span>
+    </div>
+    <div class="st-body">${blocks}</div>
+  </div>`;
+}
+
+/**
+ * Pure: renders the compact in-place Reaction chain summary appended to a triggering Chat card
+ * once the stack resolves (replaces delete-and-repost reprintCard churn).
+ */
+export function chainSummaryHtml(st) {
+  const used = (st?.rows ?? [])
+    .filter(r => r.state === "use")
+    .sort((a, b) => (a.kind === "interrupt" ? 0 : 1) - (b.kind === "interrupt" ? 0 : 1) || (b.order || 0) - (a.order || 0) || a.i - b.i);
+  if (!used.length) return "";
+  const isInterrupt = used.some(r => r.kind === "interrupt");
+  const label = isInterrupt ? "Interrupted" : "Triggered";
+  const rows = used.map(r => {
+    const parts = [];
+    if (r.out?.spent) parts.push("spent");
+    else if (r.result === "failed") parts.push("not used");
+    else {
+      if (r.out?.tier) parts.push(`Tier ${r.out.tier}${r.out.crit ? " Crit" : ""}`);
+      if (r.out?.blocked > 0) parts.push(`-${r.out.blocked}`);
+      if (r.out?.down) parts.push("Down");
+    }
+    const res = parts.length ? ` <span class="rxc-res">(${esc(parts.join(", "))})</span>` : "";
+    return `<div class="rxc-row"><span class="rxc-lead">&#8627; ${esc(label)}: <b>${esc(r.name)}</b> &middot; ${esc(r.itemName)}</span>${res}</div>`;
+  }).join("");
+  return `<div class="twod12-rx-chain" data-rx-chain="${esc(st.id ?? "")}">${rows}</div>`;
+}
+
+/* ------------------------------------------------------------------ Live DOM mount */
+
+function ensureHost() {
+  if (typeof document === "undefined") return null;
+  let host = document.getElementById(PANEL_ID);
+  if (!host) {
+    host = document.createElement("aside");
+    host.id = PANEL_ID;
+    host.className = "twod12-stack-host";
+    document.body.appendChild(host);
+    try { themePortals(host); } catch (e) { /* no body */ }
+  }
+  return host;
+}
+
+function bindPanel(host) {
+  host.querySelectorAll("[data-st-act]").forEach(btn => {
+    btn.addEventListener("click", async ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const id = btn.dataset.stId, act = btn.dataset.stAct, rowIdx = Number(btn.dataset.stRow);
+      const entry = active.get(id);
+      if (!entry || !handlers) return;
+      if (act === "open") return handlers.openItem?.(entry.st.rows?.[rowIdx]);
+      btn.disabled = true;
+      await handlers.answer?.(entry.st, act, Number.isFinite(rowIdx) ? rowIdx : -1);
+    });
+  });
+
+  host.querySelectorAll("[data-rx-hover]").forEach(el => {
+    const id = el.dataset.stId;
+    const row = el.dataset.rxHover === "base" ? "base" : Number(el.dataset.rxHover);
+    el.addEventListener("mouseenter", () => { try { O.setHover(id, row); } catch (e) { /* no canvas */ } });
+    el.addEventListener("mouseleave", () => { try { O.setHover(null); } catch (e) { /* no canvas */ } });
+  });
+}
+
+export function renderStackPanel() {
+  if (typeof document === "undefined") return;
+  const host = ensureHost();
+  if (!host) return;
+  const list = [...active.values()];
+  const html = stackPanelHtml(list, {
+    userId: globalThis.game?.user?.id ?? "",
+    isGM: !!globalThis.game?.user?.isGM
+  });
+  host.innerHTML = html;
+  host.hidden = !html;
+  if (html) bindPanel(host);
+}
+
+/** Syncs a moment state into (or out of) the live Stack Panel. */
+export function syncStackPanel(st, msgId = "") {
+  if (!st?.id) return;
+  if (st.done || st.cancelled) active.delete(st.id);
+  else active.set(st.id, { st, msgId });
+  renderStackPanel();
+}
+
+export function dropStackMoment(id) {
+  if (!id || !active.has(id)) return;
+  active.delete(id);
+  renderStackPanel();
+}
+
+export function registerStackPanel(h) {
+  handlers = h;
+  if (typeof Hooks === "undefined") return;
+  Hooks.on("canvasReady", () => {
+    active.clear();
+    for (const m of globalThis.game?.messages?.contents?.slice(-30) ?? []) {
+      const st = m.getFlag?.("twod12", "rx");
+      if (st?.v === 2 && !st.done) active.set(st.id, { st, msgId: m.id });
+    }
+    renderStackPanel();
+  });
+  Hooks.on("deleteChatMessage", m => {
+    const st = m?.getFlag?.("twod12", "rx");
+    if (st?.id) dropStackMoment(st.id);
+  });
+}

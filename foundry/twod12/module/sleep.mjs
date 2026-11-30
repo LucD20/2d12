@@ -71,7 +71,7 @@ export async function completeSleep(actor, { force = false, ask = false } = {}) 
   } else if (ask && !(await pickConfirm({ title: `Sleep: ${actor.name}`, name: "Sleep", sub: "8 hours", icon: "fa-bed", confirm: "Sleep",
     text: "8 hours of sleep or quiet watch: all your Nonlethal damage is removed, your Daily Actions return and Exhausted goes down by 2. Complete a Sleep?" }))) return false;
   const { before, after } = await sleepEffects(actor);
-  // v0.0.545 (Lucas, 2026-11-29: magic decisions 55 and 56 written into Chapter 4): completing a Sleep removes all Nonlethal damage (the Breather is deleted)
+  // v0.0.577 (Lucas, 2026-11-29: magic decisions 55 and 56 written into Chapter 4): completing a Sleep removes all Nonlethal damage (the Breather is deleted)
   const dmg = actor.system.damage ?? {}, nlGone = (Number(dmg.bodyNonlethal) || 0) + (Number(dmg.mindNonlethal) || 0);
   if (nlGone) await actor.update({ "system.damage.bodyNonlethal": 0, "system.damage.mindNonlethal": 0 });
   // v0.0.407 (book, Momentum): -1 at each Sleep, once a night for the party (a player's Sleep: the GM's client writes it)

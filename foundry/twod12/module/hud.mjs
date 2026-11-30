@@ -9,7 +9,7 @@ import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, condPola
 import { techniqueState } from "./mastery.mjs";   // v0.0.418 (D6)
 
 const F = "twod12";
-const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "" };   // v0.0.446: the right column's tab
+const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "", targetIdx: 0 };   // v0.0.446: the right column's tab
 let root = null, timer = null;
 const setting = (k, d) => { try { return game.settings.get(F, k); } catch (e) { return d; } };
 
@@ -153,7 +153,7 @@ const partyActors = () => (game.actors?.contents ?? []).filter(a => a.type === "
  *  past the tab's last column ("+N more") are the movements and the rest, never an NPC's Fists added after its other items. */
 export const BASIC_ORDER = ["basicWeaponAttack", "fists", "rally", "heal", "aid", "charge", "shove", "haul", "relocate", "trip", "demoralize", "feint", "advance", "safeMovement", "tumble", "sneak", "stand", "hide", "seek", "pointOut", "leaning", "interact", "reload"];   // v0.0.513: the Hide package
 export const basicOrder = list => [...list].sort((x, y) => { const p = k => { const n = BASIC_ORDER.indexOf(k); return n < 0 ? 99 : n; }; return p(x.bkey) - p(y.bkey) || String(x.name).localeCompare(String(y.name)); });
-function colsOf(lines, { per = 3, maxCols = 6 } = {}) {
+function colsOf(lines, { per = 99, maxCols = 6 } = {}) {
   const cols = [];
   for (const k of FREQ_ORDER) {
     const ls = lines.filter(l => l.freq === k);
@@ -169,6 +169,7 @@ function colsOf(lines, { per = 3, maxCols = 6 } = {}) {
 const lineOf = a => ({
   id: a.id, name: a.name, freq: a.freq, fqColor: a.fq, sub: a.versions.every(v => v.off) && a.versions.some(v => v.used) ? (a.versions.find(v => v.why)?.why ?? "used") : a.roll,
   used: a.versions.length > 0 && a.versions.every(v => v.used),   // v0.0.393: "used" only when spent (not when short of AP)
+  escTag: a.escalation ? `E${a.escalation}` : "",
   // v0.0.453 (Lucas, playtest 6: "Token hud shouldnt prevent clicking on used actions. Just give a warning, like using from the sheet"): only an
   // Escalation lock blocks; a spent Frequency or too few AP open the roll dialog, which says so (rolldlg.mjs warnings)
   // v0.0.478 (Lucas's checklist, ice-pillar: Rime Strike showed "1 AP" "1 AP", its two modes): one stamp for each cost (the mode is chosen after)
@@ -182,7 +183,6 @@ async function barModel(actor, token = null) {
   const { list } = await actionsOf(actor);
   const h = await healthOf(actor), cb = await combatOf(actor), e = await escOf(actor);
   const { durationText } = await import("./sheet-common.mjs");
-  const { FREQ_COLORS } = await import("./config.mjs");
   const usable = l => !l.used;
   // the lines of each tab
   // v0.0.391 (Lucas: "the granted action hud should be inserted in the actor hud"): a line per use left, each named for the creature it goes to (the
@@ -197,16 +197,14 @@ async function barModel(actor, token = null) {
       const action = FU.actionsFor(actor, g.spec)[0]?.name ?? String(g.spec ?? "").replace(/^(category|trait):/i, "");
       let free = [];
       try { free = FU.grantTargetOrder(FU.grantCardTargets(actor, ef.id), g.used ?? [], 0).filter(t => !(g.used ?? []).includes(t?.uuid)); } catch (e) { free = []; }
-      for (let k = 0; k < g.left; k++) { const t = free[k]; grants.push({ id: "", name: t?.name ? `${action} \u2192 ${t.name}` : action, freq: "granted", fqColor: "#d2a75a", sub: `from ${source}`, grant: { effect: ef.id, index, target: t?.uuid ?? "" }, stamps: [{ ap: nn(g.ap), label: `${nn(g.ap)} AP` }] }); }
+      for (let k = 0; k < g.left; k++) { const t = free[k]; grants.push({ id: "", name: t?.name ? `${action} \u2192 ${t.name}` : action, freq: "granted", fqColor: "#d2a75a", sub: `from ${source}`, wait: !!g.wait, grant: { effect: ef.id, index, target: t?.uuid ?? "" }, stamps: [{ ap: nn(g.ap), label: `${nn(g.ap)} AP` }] }); }
       if (!cancels.some(x => x.effect === ef.id)) cancels.push({ effect: ef.id, source });
     });
   }
   const inBasicTab = a => a.basic && a.bkey !== "basicWeaponAttack";
-  const act = list.filter(a => !inBasicTab(a) && !a.reaction && !a.escalation).map(lineOf);
-  const rx = list.filter(a => a.reaction && !a.escalation).map(lineOf);
+  const act = list.filter(a => !inBasicTab(a) && !a.reaction).map(lineOf);
+  const rx = list.filter(a => a.reaction).map(lineOf);
   const basic = basicOrder(list.filter(a => inBasicTab(a) && !a.reaction)).map(lineOf);
-  const escLines = [...actor.itemTypes.feature.filter(f => Number(f.system?.escalation) > 0).map(f => ({ id: f.id, name: f.name, freq: "none", fqColor: FREQ_COLORS.none, pass: true, state: (e?.n ?? 0) >= Number(f.system.escalation) ? "working" : `at ${f.system.escalation}`, sub: `Escalation ${f.system.escalation}` })),
-    ...list.filter(a => a.escalation).map(a => ({ ...lineOf(a), sub: `Escalation ${a.escalation}${a.roll ? ` · ${a.roll}` : ""}` }))];
   // the rx alert: all waiting Reactions this user answers (selected creature + jump strip for others)
   const allRx = setting("rxHud", true) ? (st.rxs.size ? [...st.rxs.values()].flat() : (st.rx ? [st.rx] : [])) : [];
   const myRxs = allRx.filter(x => x.actorUuid === actor.uuid);
@@ -217,13 +215,12 @@ async function barModel(actor, token = null) {
   });
   const wait = myRxs[0] ?? null;
   for (const w of myRxs) rx.forEach(l => { if (l.id === w.itemId) l.ready = true; });
-  const tabs = (npc ? HUD_TABS_NPC : HUD_TABS_PC).map(([k, label]) => ({ k, label, count: k === "act" ? act.filter(usable).length : k === "rx" ? rx.filter(usable).length : k === "basic" ? basic.filter(usable).length : `${escLines.filter(l => l.state === "working").length} of ${escLines.filter(l => l.pass).length}` }));
+  const tabs = (npc ? HUD_TABS_NPC : HUD_TABS_PC).map(([k, label]) => ({ k, label, count: k === "act" ? act.filter(usable).length : k === "rx" ? rx.filter(usable).length : basic.filter(usable).length }));
   if (!tabs.some(t => t.k === st.tab)) st.tab = "act";
   // v0.0.441 (the HUD mockup's decision 2, R4): a waiting Reaction no longer opens the Reactions tab: it shows in the Situational section
   const tab = st.tab;
   if (grants.length && !st.tabChosen) st.tab = "act";
-  const cols0 = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : tab === "esc" ? colsOf(escLines.map(l => ({ ...l, freq: "none" })), { per: 3 }).map((c, i) => ({ ...c, label: i ? "" : "Escalation" })) : colsOf(act);
-  const cols = cols0;
+  const cols = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : colsOf(act);
   // the identity column
   const sg = v => (Number(v) > 0 ? `+${Number(v)}` : Number(v) < 0 ? `−${-Number(v)}` : "0");
   const speed = nn(s.moveSpeed ?? s.speed), base = nn(s.speed);
@@ -304,9 +301,51 @@ async function barModel(actor, token = null) {
   } catch (e) { /* no Charge waiting */ }
   let tiles = null;
   try { if (!npc && actor.itemTypes.weapon?.length) { const { handTiles } = await import("./pcsheet.mjs"); tiles = handTiles(actor.itemTypes.weapon, !!cb); } } catch (e) { tiles = null; }
+  // Phase 5: Current Target Glance for the right pane (first targeted token, distance in squares, health tag, active conditions, cover)
+  const targets = [...(game.user?.targets ?? [])].filter(t => t?.actor);
+  let targetGlance = null;
+  if (targets.length) {
+    const idx = ((st.targetIdx % targets.length) + targets.length) % targets.length;
+    const tt = targets[idx], ta = tt.actor, ts = ta.system ?? {};
+    const th = await healthOf(ta);
+    const pills = [], seenPills = new Set();
+    const pushPill = (text, cls) => {
+      const k = String(text ?? "").trim().toLowerCase();
+      if (!k || seenPills.has(k)) return;
+      seenPills.add(k);
+      pills.push({ text, cls });
+    };
+    if (th.tag) {
+      for (const part of String(th.tag.text ?? "").split(/\s*,\s*/)) pushPill(part, th.tag.cls === "down" ? "bane" : "vig");
+    }
+    const hideMap = actor.getFlag?.(F, "hide") ?? {};
+    if (hideMap[tt.id] === "hidden" || hideMap[tt.id] === "unsensed") pushPill(hideMap[tt.id] === "unsensed" ? "Unsensed by Target" : "Hidden from Target", "ok");
+    for (const c of condsOf(ta, durationText).slice(0, 6)) pushPill(c.name, c.pol === "buff" ? "boon" : c.pol === "debuff" ? "bane" : "");
+    let dist = "";
+    try {
+      const selfTok = token ?? actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
+      if (selfTok && tt && globalThis.canvas?.grid) {
+        const gs = canvas.grid.size || 100;
+        const dx = Math.abs(Math.round((tt.x - selfTok.x) / gs)), dy = Math.abs(Math.round((tt.y - selfTok.y) / gs));
+        dist = `${Math.max(dx, dy)} sq`;
+      }
+    } catch (e) { dist = ""; }
+    const tCls = ta.itemTypes?.class?.[0], tSp = ta.itemTypes?.species?.[0];
+    const tSub = ta.type === "npc" ? [rankLabel(ta), ts.size ? String(ts.size).charAt(0).toUpperCase() + String(ts.size).slice(1) : ""].filter(Boolean).join(" · ") : [tSp?.name, tCls?.name, ts.level ?? 1].filter(Boolean).join(" ");
+    targetGlance = {
+      name: tt.name ?? ta.name,
+      img: tt.document?.texture?.src || ta.prototypeToken?.texture?.src || ta.img,
+      sub: tSub,
+      dist,
+      pills,
+      cover: "",
+      extra: targets.length > 1 ? `+${targets.length - 1} more (${idx + 1}/${targets.length})` : ""
+    };
+  }
+  const handsSummary = hands ? `${hands.text}${hands.note ? ` ${hands.note}` : ""}` : "";
   return {
-    h3: true, basicGroups, conds,
-    right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, view: st.view },
+    h3: true, basicGroups, conds, handsSummary,
+    right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, target: targetGlance, targetCount: targets.length, view: st.view },
     npc, name: token?.name ?? actor.name, img: token?.document?.texture?.src || actor.prototypeToken?.texture?.src || actor.img,
     sub: npc ? `${rankLabel(actor)}${s.cv ? ` · CV ${s.cv}` : ""}` : [sp?.name, cls?.name, s.level ?? 1].filter(Boolean).join(" "),
     bars: h.bars, guard: h.guard, tag: h.tag, rally: npc ? null : { left: nn(s.rallyLeft), max: nn(s.rallyMax) },
@@ -381,8 +420,8 @@ function ensureRoot() {
   // v0.0.382: a click anywhere outside the HUD (and its card) closes its panel and unlights its category
   document.addEventListener("pointerdown", ev => { if (root?.isConnected && !root.contains(ev.target) && !st.card?.contains(ev.target)) closePop(); }, true);
   root.addEventListener("contextmenu", onContext);
-  window.addEventListener("resize", placeRoot);
-  try { const ro = new ResizeObserver(() => placeRoot()); for (const id of ["ui-right", "sidebar", "sidebar-content", "chat-notifications", "scene-controls", "ui-left"]) { const el = document.getElementById(id); if (el) ro.observe(el); } } catch (e) { /* no observer */ }
+  window.addEventListener("resize", () => trackPlace(200));
+  try { const ro = new ResizeObserver(() => trackPlace(320)); for (const id of ["ui-right", "sidebar", "sidebar-content", "chat-notifications", "scene-controls", "ui-left"]) { const el = document.getElementById(id); if (el) ro.observe(el); } } catch (e) { /* no observer */ }
   return root;
 }
 /** Pure: the HUD's left, right and bottom offsets (px) from the edges it sits between. */
@@ -390,6 +429,20 @@ export function hudBox({ controlsRight = 0, sidebarLeft = 0, width = 0, hotbarTo
   const left = Math.round(Math.max(8, controlsRight + 10)), right = Math.round(Math.max(8, width - (sidebarLeft || width) + 10));
   const bottom = hotbarTop === null ? 6 : Math.round(Math.max(6, height - hotbarTop + 6));
   return { left, right, bottom };
+}
+let placeRaf = 0, placeUntil = 0, lastExpandedLeft = 0, holdRightUntil = 0;
+function trackPlace(ms = 420, holdMs = 0) {
+  if (holdMs > 0 && typeof performance !== "undefined") holdRightUntil = Math.max(holdRightUntil, performance.now() + holdMs);
+  placeRoot();
+  if (typeof requestAnimationFrame === "undefined") return;
+  placeUntil = Math.max(placeUntil, performance.now() + ms);
+  if (placeRaf) return;
+  const step = now => {
+    placeRoot();
+    if (now < placeUntil) { placeRaf = requestAnimationFrame(step); }
+    else { placeRaf = 0; fitNames(); }
+  };
+  placeRaf = requestAnimationFrame(step);
 }
 function placeRoot() {
   if (!root?.isConnected) return;
@@ -403,10 +456,17 @@ function placeRoot() {
   const ctl = vis(document.getElementById("scene-controls"));
   // v0.0.384 (Lucas: "the width still doesn't go all the way in fullscreen"): #chat-notifications is a wide, empty area beside the sidebar; only
   // what is drawn there counts (the sidebar and its tabs, the chat's input when it floats over the map)
-  const rightEls = ["sidebar", "sidebar-tabs", "sidebar-content", "chat-message", "chat-form"].map(id => document.getElementById(id)).concat([...document.querySelectorAll(".chat-form")]);
+  const sbContent = document.getElementById("sidebar-content");
+  const sbExpanded = typeof globalThis.ui?.sidebar?.expanded === "boolean" ? globalThis.ui.sidebar.expanded : !!sbContent?.classList?.contains("expanded");
+  const rightEls = ["sidebar", "sidebar-tabs", "sidebar-content", "chat-message", "chat-form"].map(id => document.getElementById(id)).concat([...document.querySelectorAll(".chat-form, #chat-notifications > *")]);
   const lefts = rightEls.map(vis).filter(r => r && r.bottom > band && r.top < H && r.left > W * 0.35).map(r => r.left);
+  let sidebarLeft = lefts.length ? Math.min(...lefts) : W;
+  // Guard against transient full-width flash during sidebar tab switch OR Chat-tab collapse (before #chat-notifications mounts)
+  const holding = typeof performance !== "undefined" && performance.now() < holdRightUntil;
+  if (sidebarLeft < W - 120) lastExpandedLeft = sidebarLeft;
+  else if ((sbExpanded || holding) && lastExpandedLeft > W * 0.35 && lastExpandedLeft < W - 120) sidebarLeft = lastExpandedLeft;
   const hb = document.getElementById("hotbar"), hbOut = hb && !root.contains(hb) && hb.offsetParent ? hb.getBoundingClientRect() : null;
-  const b = hudBox({ controlsRight: ctl && ctlBottom > band - 20 ? ctl.right : 0, sidebarLeft: lefts.length ? Math.min(...lefts) : W, width: W, hotbarTop: hbOut ? hbOut.top : null, height: H });
+  const b = hudBox({ controlsRight: ctl && ctlBottom > band - 20 ? ctl.right : 0, sidebarLeft, width: W, hotbarTop: hbOut ? hbOut.top : null, height: H });
   Object.assign(root.style, { left: `${b.left}px`, right: `${b.right}px`, bottom: `${b.bottom}px` });
 }
 /** The hotbar into the HUD's right end (a setting), and back out when the setting is off (a reload puts it back exactly). */
@@ -436,6 +496,13 @@ export function renderHud() {
   // after the other; the redraws are gathered (150 ms), one at a time, and a redraw that changes nothing leaves the HUD as it is
   timer = setTimeout(() => { if (drawing) { again = true; return; } drawing = true; drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; if (again) { again = false; renderHud(); } }); }, 150);
 }
+function renderHudNow() {
+  if (typeof document === "undefined") return;
+  clearTimeout(timer);
+  if (drawing) { again = true; return; }
+  drawing = true;
+  drawHud().catch(e => console.warn("twod12 | HUD", e)).finally(() => { drawing = false; if (again) { again = false; renderHud(); } });
+}
 async function drawHud() {
   const show = setting("hudShow", true);
   if (!show) { if (root) root.hidden = true; return; }
@@ -454,7 +521,7 @@ async function drawHud() {
     if (!cur.list && !setting("hudParty", true)) {
       shape();
       setMain(main, emptyHudHtml(game.user.isGM ? "No token selected." : "No character: select your token."));
-      for (const w of waiting) { mid?.append(w); w.classList.add("in-hud"); w.classList.remove("in-side"); }
+      for (const w of waiting) { mid?.append(w); w.classList.add("in-hud", "in-side"); }
       hudAsking();
       return;
     }
@@ -466,7 +533,7 @@ async function drawHud() {
     const waitingNow = [...new Set([...waiting, ...main.querySelectorAll(".hb-ask > .twod12-linebar")])];
     shape("is-strip");
     setMain(main, partyStripHtml({ cards, momentum }));
-    for (const w of waitingNow) { mid?.append(w); w.classList.add("in-hud"); w.classList.remove("in-side"); }
+    for (const w of waitingNow) { mid?.append(w); w.classList.add("in-hud", "in-side"); }
     hudAsking();
     st.cards = new Map(pairs.map(([a, t], k) => [cards[k].key, { actor: a, token: t }]));
     return;
@@ -554,7 +621,10 @@ async function showCardNow(actor, item, at) {
  * upward from the tile and kept on the screen (pcsheet.mjs handMenuModel; a row that can't be done now is struck, its reason under it).
  */
 async function handMenu(actor, tile) {
+  const already = tile.classList.contains("on");
   closePop({ keepOpen: true });
+  root?.querySelectorAll(".h3-hbtn.on").forEach(x => x.classList.remove("on"));
+  if (already) return;
   const P = await import("./pcsheet.mjs"), cb = await combatOf(actor);
   const weapons = actor.itemTypes?.weapon ?? [];
   const m = P.handMenuModel(weapons, tile.dataset.hand, { inCombat: !!cb, ap: cb ? cb.ap : 99 });
@@ -570,7 +640,7 @@ async function handMenu(actor, tile) {
   div.style.left = `${Math.round(Math.max(0, Math.min(r.left - h.left, h.width - div.offsetWidth)))}px`;
   div.querySelector("button[data-k]")?.focus({ preventScroll: true });
   const close = () => { div.remove(); tile.classList.remove("on"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!div.isConnected) { tile.classList.remove("on"); document.removeEventListener("pointerdown", away, true); return; } if (!div.contains(e.target) && e.target !== tile) close(); };
+  const away = e => { if (!div.isConnected) { tile.classList.remove("on"); document.removeEventListener("pointerdown", away, true); return; } if (!div.contains(e.target) && !tile.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   div.addEventListener("keydown", e => { if (e.key === "Escape") { close(); tile.focus(); } });
   div.addEventListener("click", async e => {
@@ -600,7 +670,7 @@ async function openCondPop(actor, btn) {
   pop.style.bottom = `${Math.round(h.bottom - r.top + 4)}px`;
   pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
   const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && e.target !== btn) close(); };
+  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
 }
@@ -641,8 +711,10 @@ async function onClick(ev) {
   // v0.0.390 (PACK HUD2)
   if (kind === "party") { const c = st.cards?.get(b.dataset.key); if (!c) return; if (ev.detail >= 2) return c.actor.sheet?.render(true); if (c.token) return c.token.control({ releaseOthers: true }); if (!game.user.isGM && c.actor.isOwner) return c.actor.sheet?.render(true); return; }
   if (kind === "fold") { await game.settings.set(F, "hudFolded", !setting("hudFolded", false)); return; }
-  if (kind === "rtab") { st.view = b.dataset.rtab === "sit" ? "sit" : "main"; st.rview = "main"; return syncSide(); }   // v0.0.446: the right column's tabs
-  if (kind === "tab") { st.tab = b.dataset.tab; st.tabChosen = true; return renderHud(); }
+  if (kind === "rtab") { st.view = b.dataset.rtab === "sit" ? "sit" : "tgt"; st.rview = st.view; return syncSide(); }
+  if (kind === "nexttarget") { st.targetIdx = (st.targetIdx || 0) + 1; return renderHudNow(); }
+  if (kind === "cleartarget") { st.targetIdx = 0; try { game.user?.updateTokenTargets?.([]); } catch (e) { /* no targets */ } return renderHudNow(); }
+  if (kind === "tab") { st.tab = b.dataset.tab; st.tabChosen = true; return renderHudNow(); }
   if (kind === "rx") {
     const msg = game.messages.get(b.dataset.msg); if (!msg) return;
     const row = Number(b.dataset.row);
@@ -695,7 +767,7 @@ async function onClick(ev) {
   if (kind === "effect") return actor.effects.get(b.dataset.effect)?.sheet?.render(true);
   if (kind === "sheet") { const sh = actor.sheet; sh._activeTab = b.dataset.tab; return sh.render(true); }
   if (kind === "rest") {
-    const { completeRest } = await import("./rest.mjs"), { completeSleep } = await import("./sleep.mjs");   // v0.0.545: no Breather
+    const { completeRest } = await import("./rest.mjs"), { completeSleep } = await import("./sleep.mjs");   // v0.0.577: no Breather
     if (b.dataset.k === "sleep") return completeSleep(actor, { ask: true });
     if (b.dataset.k === "rest") return completeRest(actor);
   }
@@ -765,21 +837,23 @@ function syncSide() {
   const availEls = [...side.querySelectorAll(".h3-sit-avail > .h3-si, .h3-sit-avail > .hb-gr")];
   const allUrg = [...urgEls, ...jumpEls];
   const total = allUrg.length + availEls.length, has = total > 0, urg = allUrg.length > 0;
+  const hasTgt = !!side.querySelector(".h3-p-tgt .tg-card"), hasAny = has || hasTgt;
   const urgKey = allUrg.map(el => (el.textContent ?? "").trim().slice(0, 60)).join("|");
   side.classList.toggle("has-sit", has);
+  side.classList.toggle("has-tgt", hasTgt);
+  side.classList.toggle("has-any", hasAny);
   side.classList.toggle("has-urg", urg);
   const sit = side.querySelector(".h3-sit");
   if (sit) { sit.classList.toggle("on", has); sit.classList.toggle("urg", urg); }
-  const cnt = side.querySelector(".h3-rcnt");
+  const cnt = side.querySelector(".h3-rt-sit .h3-rcnt");
   if (cnt) cnt.textContent = total ? String(total) : "";
-  // v0.0.539 (Lucas, checklist v0.0.537, rx-slipaway: the Interact "is opening automatically, only needs to open if player clicks on the situational
-  // tab"): a granted use alone (Slip Away's Interact) counts on the tab and waits there; it never switches the tab by itself
-  const pull = urg || availEls.some(el => !el.classList.contains("hb-gr"));
+  // v0.0.539 (rx-slipaway): optional grantWait uses (Slip Away's Interact) stay quiet; immediate attack grants (Double Shot, Rolling Shot, etc.) switch to Situational
+  const pull = urg || availEls.some(el => !el.classList.contains("hb-gr") || !el.classList.contains("wait"));
   if ((pull && !st.sitWas) || (urg && urgKey !== st.sitKey)) st.view = "sit";
   if (!has && st.view === "sit") st.view = st.rview;
   st.sitWas = pull;
   st.sitKey = urgKey;
-  const v = has && st.view === "sit" ? "sit" : "main";   // v0.0.449: Situational, or the Hands with the macro bar
+  const v = has && (st.view === "sit" || !hasTgt) ? "sit" : hasTgt ? "tgt" : "empty";
   side.dataset.rtab = v;
   side.querySelectorAll(".h3-rt").forEach(b => b.setAttribute("aria-selected", String(b.dataset.rtab === v)));
 }
@@ -838,7 +912,7 @@ export function registerHud() {
   Hooks.on("targetToken", user => { if (user === game.user && st.actorUuid) renderHud(); });   // v0.0.517: the Hiding entry's Add follows your targets   // v0.0.512: the Charge's Basic Attack waits in Situational
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, i => { if (mine(i.parent)) renderHud(); });
   Hooks.on("renderHotbar", () => { if (root) placeHotbar(); });
-  for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => { placeRoot(); fitNames(); setTimeout(() => { placeRoot(); fitNames(); }, 450); });
+  for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => trackPlace(450, 220));
   for (const h of ["renderPlayers", "renderPlayerList"]) Hooks.on(h, () => { if (root && !root.hidden) placePlayers(); });
   Hooks.on("updateUser", (u, ch) => { if (u.isSelf && "character" in (ch ?? {})) renderHud(); });
 }

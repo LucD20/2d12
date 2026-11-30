@@ -1,0 +1,270 @@
+/* ============================================================================
+   2d12 UI/UX OVERHAUL — PHASE 1 + 2.5 FOUNDATION: SEMANTIC DESIGN TOKENS
+   Direction 3: Rich Illuminated Fantasy (Muted Earthy Palette, Flat Controls)
+   Targets Foundry VTT v14 native .theme-dark / .theme-light scopes.
+   Includes global --s-* -> --ui-* bridge so all surfaces inherit Direction 3
+   automatically without per-surface !important wars.
+   ============================================================================ */
+
+:root,
+.theme-dark {
+  /* Surfaces & Framing (Espresso / Leather Obsidian) */
+  --ui-bg: #16110e;
+  --ui-panel: #1f1813;
+  --ui-panel-2: #282019;
+  --ui-band: #32271e;
+  --ui-hover: rgba(239, 230, 213, 0.06);
+  --ui-border: #56432c;
+  --ui-hairline: rgba(168, 133, 64, 0.28);
+  --ui-rule-gold: #a88540;
+  --ui-rule-inner: rgba(168, 133, 64, 0.24);
+
+  /* Ink Hierarchy */
+  --ui-ink: #efe6d5;
+  --ui-mute: #b8a589;
+  --ui-faint: #87755d;
+  --ui-gold: #d1ad62;
+  --ui-chev: #f5ecd8;
+  --ui-ok-ink: #8fd1a8;
+  --ui-warn-border: #b87a38;
+  --ui-warn-bg: rgba(184, 122, 56, 0.12);
+  --ui-warn-ink: #e8c391;
+
+  /* Flat Semantic Buttons — Consistent Crisp Light Ink, Zero Bevel/Gradient */
+  --ui-btn-primary-bg: #7d5b1f;
+  --ui-btn-primary-hover: #916a24;
+  --ui-btn-primary-ink: #f5ecd8;
+  --ui-btn-secondary-bg: #32271e;
+  --ui-btn-secondary-hover: #3f3126;
+  --ui-btn-secondary-border: #665036;
+  --ui-btn-rx-bg: #523466;
+  --ui-btn-rx-hover: #63407a;
+  --ui-btn-rx-border: #6e4a87;
+  --ui-btn-ok-bg: #316949;
+  --ui-btn-ok-hover: #3d7d58;
+  --ui-btn-danger-bg: #8c332d;
+  --ui-btn-danger-hover: #a13c35;
+  --ui-btn-ink-light: #f5ecd8;
+
+  /* Game Semantics — Muted Fills + High-Contrast Text Tokens */
+  --ui-ap: #3b6396;
+  --ui-ap-ink: #9ebee8;
+  --ui-pip-empty-bg: #130e0b;
+  --ui-pip-empty-border: #8a7558;
+  --ui-strike-bg: #b55447;
+  --ui-strike-border: #d17062;
+
+  --ui-guard-bg: #26394f;
+  --ui-guard-border: #4a6e96;
+  --ui-guard-ink: #c2dbf5;
+
+  --ui-vig: #9e423c;
+  --ui-vig-ink: #e0968f;
+  --ui-res: #5976a8;
+  --ui-res-ink: #b2c8ed;
+
+  --ui-boon: #9ebee8;
+  --ui-bane: #e0968f;
+
+  /* Unified Tiers — Warm Ochre (T1) -> Forest Green (T2) -> Slate Blue (T3) -> Antique Gold (Crit) */
+  --ui-t1-bg: #9a5d1c;
+  --ui-t1-tint: rgba(154, 93, 28, 0.24);
+  --ui-t1-ink: #f5ecd8;
+
+  --ui-t2-bg: #21634a;
+  --ui-t2-tint: rgba(33, 99, 74, 0.24);
+  --ui-t2-ink: #f5ecd8;
+
+  --ui-t3-bg: #275585;
+  --ui-t3-tint: rgba(39, 85, 133, 0.26);
+  --ui-t3-ink: #f5ecd8;
+
+  --ui-crit-bg: #85611a;
+  --ui-crit-border: #c9a14a;
+  --ui-crit-tint: rgba(133, 97, 26, 0.24);
+  --ui-crit-ink: #f5ecd8;
+
+  /* Frequencies — Muted Heraldic Marks */
+  --ui-fq-atwill: #4f7d32;
+  --ui-fq-round: #356496;
+  --ui-fq-turn: #247878;
+  --ui-fq-encounter: #943b36;
+  --ui-fq-daily: #5b4387;
+
+  /* NPC Ranks (Anchor Palette) */
+  --ui-rk-minion: #4d545c;
+  --ui-rk-grunt: #4b5a26;
+  --ui-rk-standard: #75271b;
+  --ui-rk-elite: #523466;
+
+  /* Reaction Stack Tint */
+  --ui-rx-bg: rgba(82, 52, 102, 0.22);
+
+  /* Typography, Spacing & Geometry */
+  --ui-font-display: "Source Serif 4", Georgia, "Palatino Linotype", serif;
+  --ui-font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-radius-sm: 2px;
+  --ui-radius-md: 3px;
+  --ui-radius-lg: 4px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+
+  /* Global --s-* -> --ui-* Bridge (unifies legacy theme.css surfaces automatically) */
+  --s-pg: var(--ui-panel);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-boon: var(--ui-boon);
+  --s-bane: var(--ui-bane);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+  --s-rk-minion: var(--ui-rk-minion);
+  --s-rk-grunt: var(--ui-rk-grunt);
+  --s-rk-standard: var(--ui-rk-standard);
+  --s-rk-elite: var(--ui-rk-elite);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint);
+}
+
+.theme-light {
+  /* Surfaces & Framing (Warm Vellum) */
+  --ui-bg: #e8ddc6;
+  --ui-panel: #f4ebd8;
+  --ui-panel-2: #e7d9ba;
+  --ui-band: #dacaa1;
+  --ui-hover: rgba(36, 25, 15, 0.06);
+  --ui-border: #9c814c;
+  --ui-hairline: rgba(125, 91, 31, 0.28);
+  --ui-rule-gold: #78571e;
+  --ui-rule-inner: rgba(120, 87, 30, 0.24);
+
+  /* Ink Hierarchy */
+  --ui-ink: #24190f;
+  --ui-mute: #594631;
+  --ui-faint: #826d52;
+  --ui-gold: #735016;
+  --ui-chev: #24190f;
+  --ui-ok-ink: #1e5e44;
+  --ui-warn-border: #9e5c14;
+  --ui-warn-bg: rgba(158, 92, 20, 0.12);
+  --ui-warn-ink: #6e3c09;
+
+  /* Flat Semantic Buttons — Light */
+  --ui-btn-primary-bg: #7d5b1f;
+  --ui-btn-primary-hover: #916a24;
+  --ui-btn-primary-ink: #f7f0e0;
+  --ui-btn-secondary-bg: #e7d9ba;
+  --ui-btn-secondary-hover: #dacaa1;
+  --ui-btn-secondary-border: #8c703c;
+  --ui-btn-rx-bg: #4d2f61;
+  --ui-btn-rx-hover: #3f2552;
+  --ui-btn-rx-border: #66427d;
+  --ui-btn-ok-bg: #26593b;
+  --ui-btn-ok-hover: #1d472e;
+  --ui-btn-danger-bg: #852b25;
+  --ui-btn-danger-hover: #6e221d;
+  --ui-btn-ink-light: #f4ebd8;
+
+  /* Game Semantics — Light */
+  --ui-ap: #2b5080;
+  --ui-ap-ink: #244775;
+  --ui-pip-empty-bg: #d9c9a8;
+  --ui-pip-empty-border: #785f3a;
+  --ui-strike-bg: #94332a;
+  --ui-strike-border: #a83c32;
+
+  --ui-guard-bg: #d3e1ef;
+  --ui-guard-border: #54779c;
+  --ui-guard-ink: #1b3b5e;
+
+  --ui-vig: #8a322c;
+  --ui-vig-ink: #7d2923;
+  --ui-res: #355285;
+  --ui-res-ink: #2a4473;
+
+  --ui-boon: #244775;
+  --ui-bane: #852b25;
+
+  /* Unified Tiers — Light (Warm Ochre -> Forest Green -> Slate Blue -> Gold) */
+  --ui-t1-bg: #9e5c14;
+  --ui-t1-tint: rgba(158, 92, 20, 0.16);
+  --ui-t1-ink: #f7f0e0;
+
+  --ui-t2-bg: #1e5e44;
+  --ui-t2-tint: rgba(30, 94, 68, 0.16);
+  --ui-t2-ink: #f7f0e0;
+
+  --ui-t3-bg: #214e7d;
+  --ui-t3-tint: rgba(33, 78, 125, 0.16);
+  --ui-t3-ink: #f7f0e0;
+
+  --ui-crit-bg: #8a6214;
+  --ui-crit-border: #b88a28;
+  --ui-crit-tint: rgba(138, 98, 20, 0.18);
+  --ui-crit-ink: #f7f0e0;
+
+  /* Frequencies — Light */
+  --ui-fq-atwill: #3f6626;
+  --ui-fq-round: #265280;
+  --ui-fq-turn: #1b6363;
+  --ui-fq-encounter: #852e29;
+  --ui-fq-daily: #563e8a;
+
+  --ui-rx-bg: rgba(77, 47, 97, 0.11);
+
+  /* Global --s-* -> --ui-* Bridge (Light) */
+  --s-pg: var(--ui-panel);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-boon: var(--ui-boon);
+  --s-bane: var(--ui-bane);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint);
+}

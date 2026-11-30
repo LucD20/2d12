@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t339.mjs)
-// v0.0.546 (Lucas, 2026-11-29: "Remove it everywhere"; "options always need to be able to be replicated, no hardcodes"): the Self trait is gone. An Action
+// v0.0.577 (Lucas, 2026-11-29: "Remove it everywhere"; "options always need to be able to be replicated, no hardcodes"): the Self trait is gone. An Action
 // on its user is one whose Distance field is Self, with no Targets and no Area (the book: "A card with no Target affects only you"; cardgen.mjs gives the book's cards with no
 // Target and no Area that Distance); a movement button moves its user with |who:self; an Emanation with no Distance is around you (areaCfg).
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);

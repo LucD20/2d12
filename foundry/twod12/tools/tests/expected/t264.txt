@@ -23,11 +23,11 @@ hover texts left: 32
   module/pickwindow.mjs: data-tooltip="${esc(o.tip)}"` : ""}${o.style ? ` style="${esc(o.style)
   module/rolldlg.mjs: data-tooltip="${esc(tip)}"` : ""}>${pip(c)}<span class="rd-clabel">${e
   module/rolldlg.mjs: data-tooltip="${esc(x.why ?? "")}" class="cant"` : ""}>${esc(x.cost)}<
-  module/rolldlg.mjs: data-tooltip="${esc(n.why)}"` : ""}>${esc(n.text)}</span>`).join("")}<
+  module/rolldlg.mjs: data-tooltip="${esc(n.why)}"` : ""}>${esc(n.text)}</span>`;
   templates/actor-sheet-pc.hbs: data-tooltip="Unloaded: Reload first (1 AP)" aria-label="{{name}}: unl
   templates/actor-sheet-pc.hbs: data-tooltip="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}} (click
-  templates/actor-sheet-pc.hbs: data-tooltip="{{down.keepOff}}"{{/if}}>Keep fighting</button>
-  templates/actor-sheet-pc.hbs: data-tooltip="{{down.collapseOff}}"{{/if}}>{{down.collapseWord}}</butt
   templates/actor-sheet-pc.hbs: data-tooltip="{{tip}}"><i class="l" style="width:{{seg.lethal}}%"></i>
+  templates/actor-sheet-pc.hbs: data-tooltip="{{keepOff}}"{{/if}}>Keep fighting</button>
+  templates/actor-sheet-pc.hbs: data-tooltip="{{collapseOff}}"{{/if}}>{{collapseWord}}</button>
   templates/actor-sheet-pc.hbs: data-tooltip="{{offWhy}} (click to use it anyway)"{{else}}{{#if weapon
   templates/actor-sheet-pc.hbs: data-tooltip="{{off}}"{{/if}}>{{button}}</button>

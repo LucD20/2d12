@@ -65,6 +65,6 @@ const mv = src("module/move.mjs");
 console.log("moveBanner mounts freeMoveBar:", mv.includes("closeSit = freeMoveBar(c, kind, what, { drag, onEnd: () => finish(true)") && mv.includes("try { closeSit?.(); }"));
 
 // 5. CSS: calculated inline button size & centered .tp-tgt crosshair
-const css = src("styles/system.css"), th = src("styles/theme.css");
+const css = src("styles/system.css"), ch = src("styles/chrome.css");
 console.log("calc inline buttons keep full size:", css.includes(".twod12 .calc:not(.twod12-inline)"),
-  "| tp-tgt icon centered:", th.includes(".tp-tgt i, .twod12-type.twod12-type #twod12-carousel .tp-hid i { margin: 0 !important; font-size: 10px; line-height: 1; display: block; }"));
+  "| tp-tgt icon centered:", /#twod12-carousel \.tp-tgt i,\s*#twod12-carousel \.tp-hid i\s*\{[^}]*margin:\s*0;[^}]*display:\s*block;/.test(ch));

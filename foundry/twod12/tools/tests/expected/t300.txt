@@ -9,4 +9,4 @@
 9. cleanEffectName: Taunted (Durgan) | with EoT: Taunted (Durgan) (EoT)
 10. Export turn line: - OW: Durgan Judge 0A vs OW; OW: Taunted (Durgan); Durgan Rx Shield of Faith vs Sylwen; [Rx passed: Durgan Bulwark of Faith].
 11. EncLog HP Bar & ccUndo void: true
-12. CSS health: undef=0 | squadCss=true | diceCss=true
+12. CSS health: undef=0 | squadCss=true | diceCss=false

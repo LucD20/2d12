@@ -1,5 +1,5 @@
 --- 1. Chat card Took line (only state chips; RWI in breakdown only)
-took lines (no Resist/Weak tag): Took 10 Bloodied | Took 10 Down | Resist still in breakdown: true
+took lines (no Resist/Weak tag):  | Resist still in breakdown: true
 --- 2. Dirty Trick @Boon tier rider + Circling Shot / Thwart Cut / Darting Blade inline parsing
 tierConditionChips @Boon: ["@Boon[-1|bb:pressure|next:roll]"]
 parseInline threaten: true | stow: drawn | nofarther: target

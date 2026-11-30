@@ -158,8 +158,10 @@ def card(s, marks=None, anchor=True):
         return f'<div class="cgrid">{l}{r}</div>' if l or r else ''
     def line(l):
         if not l.get('label'): return f'<div class="cl nolab"><span>{inline(l["text"])}</span></div>'
-        m = f'<sup class="mk">{lab_marks.pop(l["label"])}</sup>' if l['label'] in lab_marks else ''
-        return f'<div class="cl"><b>{e(l["label"])}{m}</b><span>{inline(l["text"])}</span></div>'
+        lab = l['label']
+        m = f'<sup class="mk">{lab_marks.pop(lab)}</sup>' if lab in lab_marks else ''
+        tcls = ' cl-tier t1' if re.match(r'^Tiers? 1\b', lab) else ' cl-tier t2' if re.match(r'^Tiers? 2\b', lab) else ' cl-tier t3' if re.match(r'^Tiers? 3\b', lab) else ' cl-tier crit' if lab.lower() == 'critical' else ''
+        return f'<div class="cl{tcls}"><b>{e(lab)}{m}</b><span>{inline(l["text"])}</span></div>'
     def block(b):
         tr = traits_html(b.get('traits', []))
         return (f'<div class="cblock"><div class="cbh"><b>{inline(b["heading"])}</b>{"<i class=dot>&middot;</i>" + tr if tr else ""}{mk("block")}</div>'
