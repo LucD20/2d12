@@ -8,6 +8,9 @@
 3. **Side initiative with chosen order:** Draw Steel (a roll decides which side goes first; then the sides alternate and the players choose which hero acts) and Lancer (the players choose who acts, then the GM activates an NPC, alternating). It keeps alternation and adds choice. [memory]
 4. **What players report liking:** planning together (set-up, then pay-off), no waiting for a number, less dead time. **What GMs report:** analysis paralysis in a group that argues; the enemies also combo. [memory]
 
+## From Lucas's own table (2026-11-30)
+- Draw Steel, played "quite a bit": "the problem with it is the paralysis, people take so long to decide who goes when." [Lucas]
+
 ## How it applies to 2d12 (Claude's reading)
 - 2d12 already alternates sides (the zipper) and sells a little choice for 1 AP (Swapping Initiative). Side initiative with chosen order is that choice made free and constant.
 - Chapter 2's EoT rule is written on initiative slots; alternating sides keep the slots, full popcorn doesn't.
