@@ -1,6 +1,6 @@
 # Playtest 18 (2026-11-30): the Elite with fodder again, a Rally Point of a third
 
-Lucas ran playtest 15's line-up again (the Ogre Chieftain, two Grave Wisps, three Goblin Sneaks, CV 390; by the screenshot, the goblin camp), on v0.0.583 or v0.0.584 (the report doesn't say): **the first fight with a Rally Point of a third.** His notes: "Should Durgan and Aveline flank here?" (`playtest-18/1-flank.png`) and "Aveline for some reason didn't regain APs on round 2." Strafe at three targets.
+Lucas ran playtest 15's line-up again (the Ogre Chieftain, two Grave Wisps, three Goblin Sneaks, CV 390; by the screenshot, the goblin camp), on v0.0.583 or v0.0.584 (the report doesn't say): **the first fight with a Rally Point of a third.** His notes: "Should Durgan and Aveline flank here?" (then: "Sorry, I meant Sylwen") (`playtest-18/1-flank.png`) and "Aveline for some reason didn't regain APs on round 2." Strafe at three targets.
 
 ## 1. The numbers
 
@@ -21,10 +21,10 @@ Lucas ran playtest 15's line-up again (the Ogre Chieftain, two Grave Wisps, thre
 
 ## 3. Lucas's two notes
 
-**"Should Durgan and Aveline flank here?"** (the screenshot: Durgan diagonally up-left of the Bloodied Grave Wisp, Aveline right below it, Kaela beside it, the Ogre Chieftain two squares down-left). **By Chapter 3: they are on opposite sides, but neither gets the Boon.**
-- **Opposite sides: yes.** Next to a one-square enemy, the three squares across from Durgan's diagonal are the far diagonal and the two beside it. Aveline's square is one of them: the 45° edge counts ("the 45° edge counts").
-- **No Boon: the ogre threatens both of them.** "If an ally of that enemy threatens the flanker, it gains no Boon (it has to watch its own back)." The Ogre Chieftain is Large with Reach 2, and its nearest square is 2 squares from Durgan and 2 from Aveline.
-- The log agrees: Durgan's Basic Attack on the wisp in round 2 had no Boon. **If Foundry showed no flank, it was right.** If it showed none for the geometry rather than the ogre, it's a bug to check (the roll dialog names the reason).
+**"Should Durgan and Aveline flank here?"**, then **"Sorry, I meant Sylwen"** (the screenshot: Durgan diagonally up-left of the Bloodied Grave Wisp, Sylwen right below it, the Ogre Chieftain two squares down-left). **By Chapter 3: no, for two reasons, either one enough.**
+- **Sylwen threatens no one.** A creature threatens with "the normal range of a Melee weapon, for as long as it qualifies to use that weapon's Basic Attack". Sylwen holds her Recurve Bow, a ranged weapon; her Dagger is stowed (Darting Blade's Setup draws it, and she didn't use Darting Blade in this fight). Her Fists are Non-threatening. **With the Dagger drawn she would threaten**, and her square is across from Durgan's (the three squares across from a diagonal include it; the 45° edge counts).
+- **The ogre threatens both of them.** "If an ally of that enemy threatens the flanker, it gains no Boon." The Ogre Chieftain is Large with Reach 2, 2 squares from each. So even with Sylwen's Dagger drawn, neither would gain the Boon.
+- The log agrees: Durgan's Basic Attack on the wisp in round 2 had no Boon.
 
 **"Aveline didn't regain AP in round 2."** She was the last creature of round 1, the same round-wrap case as the console lines of the last checklist. The log's round 2 line reads "Aveline [AP 4/4]", so **something gave her the AP back by her own turn**, most likely the older safety net at a turn's start. That net writes the console line "the AP of the end of its last turn were regained late (at its turn's start)". In between, during the ogre's round 2 turn, she had none: her Rebuke was passed. **Claude can't find the cause from the log alone.** Open: `foundry/foundry-backlog.md`, "PLAYTEST 18", with what to paste next time (the version and the console lines).
 

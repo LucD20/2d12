@@ -10,7 +10,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [ ] **Aveline, last in round 1, had no AP until her round 2 turn** (Lucas: "Aveline for some reason didn't regain APs on round 2"; her Rebuke was passed in the ogre's turn; the log's round 2 line reads "[AP 4/4]"). The round-wrap case again. The report doesn't say the version (v0.0.583 or v0.0.584, which changed the turn-change hook: `combat.mjs endedFromOpen`). **To check:** which version; the console lines ("its turn ended without its regain" from the turn change, or "regained late (at its turn's start)" from `combat.mjs` line 427). Ask Lucas to paste both with the next report.
 - [ ] **Round 1's first enemy turns show too few AP:** "OC [AP 2/4, kept 2]" then three Advances, "GS1 [AP 0/3, kept 3]" then six Actions. Every creature starts with 4 (a Minion 3; `combat.mjs encounterAP`). Either the log reads the AP before `startCombat` gives them, or the AP were really missing. Likely the same family as "The Encounter Log still misses a turn's [AP 4/4]" (PLAYTEST 8 PLAYED).
-- [x] **(not a bug, by Chapter 3)** "Should Durgan and Aveline flank here?" (`book/playtest-18/1-flank.png`): they stand on opposite sides of the wisp (the 45° edge), but the Ogre Chieftain (Large, Reach 2) threatens both, so neither gains the Boon. The log agrees.
+- [x] **(not a bug, by Chapter 3)** "Should Durgan and Sylwen flank here?" (`book/playtest-18/1-flank.png`): Sylwen holds her bow (her Dagger stowed), so she threatens no one; and the Ogre Chieftain (Large, Reach 2) threatens both, so neither would gain the Boon anyway. The log agrees.
 
 ## LUCAS'S CHECKLIST ON v0.0.582 AND v0.0.583 (2026-11-30; 12 passed, 2 failed)
 
