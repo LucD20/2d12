@@ -391,17 +391,20 @@
 #twod12-carousel .tp-marks .hm-ap i {
   width: 10px;
   height: 10px;
-  border: 1px solid var(--ui-rule-gold);
+  border: 1px solid var(--ui-pip-empty-border);
   display: inline-block;
-  border-radius: 0;
-  background: none;
+  border-radius: 1px;
+  background: var(--ui-pip-empty-bg);
   box-sizing: border-box;
 }
-#twod12-carousel .tp-marks .hm-ap i.on { background: var(--ui-rule-gold); }
+#twod12-carousel .tp-marks .hm-ap i.on {
+  background: var(--ui-ap);
+  border-color: var(--ui-ap);
+}
 #twod12-carousel .tp-marks .hm-ap i.x {
   border-style: dashed;
-  border-color: var(--ui-mute);
-  background: linear-gradient(135deg, transparent 45%, var(--ui-mute) 45% 55%, transparent 55%);
+  border-color: var(--ui-bane);
+  background: linear-gradient(135deg, transparent 45%, var(--ui-bane) 45% 55%, transparent 55%);
 }
 #twod12-carousel .tp:not(.act) .tp-marks .hm-ap i { width: 8px; height: 8px; }
 #twod12-carousel .tp-marks.dense .hm-ap i { width: 7px; height: 7px; }
@@ -415,13 +418,16 @@
   height: 9px;
   margin: 0 1px;
   transform: rotate(45deg);
-  border: 1px solid var(--ui-rule-gold);
+  border: 1px solid var(--ui-btn-rx-border);
   display: inline-block;
-  background: none;
-  border-radius: 0;
+  background: var(--ui-pip-empty-bg);
+  border-radius: 1px;
   box-sizing: border-box;
 }
-#twod12-carousel .tp-marks .hm-r i.on { background: var(--ui-rule-gold); }
+#twod12-carousel .tp-marks .hm-r i.on {
+  background: var(--ui-btn-rx-bg);
+  border-color: var(--ui-btn-rx-border);
+}
 #twod12-carousel .tp-marks .hm-sep {
   display: inline-block;
   width: 1px;
@@ -770,6 +776,21 @@
 /* ============================================================================
    3. RIGHT-CLICK TOKEN HUD (#token-hud .twod12-hphud & .twod12-statuspal)
    ============================================================================ */
+#token-hud .control-icon {
+  background: color-mix(in srgb, var(--ui-panel) 86%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  color: var(--ui-ink);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ui-bg) 60%, transparent);
+}
+#token-hud .control-icon:hover,
+#token-hud .control-icon.active {
+  border-color: var(--ui-rule-gold);
+  background: color-mix(in srgb, var(--ui-band) 92%, transparent);
+  box-shadow: 0 0 0 1px var(--ui-rule-inner), 0 2px 8px color-mix(in srgb, var(--ui-bg) 65%, transparent);
+}
 #token-hud .twod12-hphud {
   display: flex;
   gap: 4px;
