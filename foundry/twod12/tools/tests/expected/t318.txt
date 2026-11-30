@@ -5,7 +5,7 @@
 6. a heal restores 1 (never past its ticks): 1 2 2
 7. 1 tick left: by Vigor {"left":1,"max":2,"down":false,"bloodied":true,"strained":false} | by both {"left":1,"max":2,"down":false,"bloodied":true,"strained":true} | full {"left":2,"max":2,"down":false,"bloodied":false,"strained":false} | no overflow, Down: {"left":0,"max":2,"down":true,"bloodied":false,"strained":false}
 the ticks in the damage record: [V] 4 + [R] 1, 2 ticks: {"a":{"B":{"l":2,"n":0},"M":{"l":0,"n":0}},"by":"BM"} | Nonlethal [R]: {"a":{"B":{"l":0,"n":0},"M":{"l":0,"n":1}},"by":"M"}
-squads of 2 | 4 Minions: [2,2] | a Minion's ticks by default: 2
+squads of 2 | 4 Minions: [2,2] | a Minion's ticks by default: 3
 --- a Minion's damage, heal and bars
 a Tier 2 of 6 Vigor on a fresh Minion: {"B":{"l":2,"n":0},"M":{"l":0,"n":0},"ticks":2,"ticksFrom":6} {"system.tickBy":"","flags.twod12.tickedBy":["card1"]}
 then its own Push's Collision (the same Action): 0 {}
@@ -36,7 +36,7 @@ the Basic attack that reaches: adjacent Axe,Javelin | 4 squares Javelin | 9 squa
 the flanking Requirement (a warning): true
 a Line written the book's way: {"size":3,"shape":"line","within":0,"targets":"all","center":false,"keep":false,"rounds":0}
 --- the creatures
-Goblin Sneak: minion | ratings custom/custom | custom {"body":0,"mind":0,"appeal":-1,"instinct":2,"bodyHealth":0,"mindHealth":0,"weapon":2,"power":2} | AD 13 WD 12 | Speed 6 | ticks 2 tags ["goblin"]   | goblin-sneak.png
+Goblin Sneak: minion | ratings custom/custom | custom {"body":0,"mind":0,"appeal":-1,"instinct":2,"bodyHealth":0,"mindHealth":0,"weapon":2,"power":2} | AD 13 WD 12 | Speed 6 | ticks 3 tags ["goblin"]   | goblin-sneak.png
     Shiv:gold, Jeer:gold, Knife in the Back:gold, Goblin Shriek:gold(allyDown)
 Grave Wisp: grunt | ratings custom/custom | custom {"body":-1,"mind":2,"appeal":0,"instinct":1,"bodyHealth":9,"mindHealth":15,"weapon":2,"power":2} | AD 12 WD 14 | Speed 6 |   Resistance Psychic 3, Weakness Holy 3, Immunity Cold  | grave-wisp.png
     Drifting:gold, Slipping Touch:gold, Guttering Glance:gold, Pass Through:silver, Dying Flare:gold(selfDowned)

@@ -8,6 +8,7 @@
  * Pure: the new damage of one pool for what was typed. now = { left, lethal, nonlethal } (left: the pool's threshold minus its damage).
  * Returns { lethal, nonlethal }, or null when the text isn't a number or changes nothing.
  */
+import { MINION_TICKS } from "./roundrules.mjs";   // v0.0.585: a Minion's default ticks
 export function hudHpChange(text, now = {}) {
   const t = String(text ?? "").trim().replace(/\s+/g, "");
   const m = t.match(/^([+\-=]?)(\d+)$/);
@@ -27,7 +28,7 @@ export function hudHpChange(text, now = {}) {
  * restores one, "2" sets what is left), never past its ticks; removed ticks count as Vigor Lethal, restored ones come off the record Lethal first.
  * Returns the new { bodyLethal, bodyNonlethal, mindLethal, mindNonlethal }, or null.
  */
-export function hudTickChange(text, damage = {}, max = 2) {
+export function hudTickChange(text, damage = {}, max = MINION_TICKS) {
   const t = String(text ?? "").trim().replace(/\s+/g, ""), m = t.match(/^([+\-=]?)(\d+)$/);
   if (!m) return null;
   const d = { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 };
@@ -86,9 +87,9 @@ export function hpHud(app, html) {
       ev.stopPropagation();   // v0.0.503: the HUD's own form doesn't submit it
       const pool = input.dataset.twod12Pool, d = actor.system.damage ?? {};
       if (pool === "ticks") {   // the Bestiary's rebuild: a Minion's ticks
-        const nd = hudTickChange(input.value, d, Number(actor.system.ticksMax) || 2);
+        const nd = hudTickChange(input.value, d, Number(actor.system.ticksMax) || MINION_TICKS);
         if (!nd) { input.value = String(actor.system.ticksLeft ?? 0); return; }
-        const left = (Number(actor.system.ticksMax) || 2) - Object.values(nd).reduce((a, b) => a + b, 0);
+        const left = (Number(actor.system.ticksMax) || MINION_TICKS) - Object.values(nd).reduce((a, b) => a + b, 0);
         try { (await import("./damage.mjs")).writeDamage(actor, { ...Object.fromEntries(Object.entries(nd).map(([k, v]) => [`system.damage.${k}`, v])), ...(left === 1 ? {} : { "system.tickBy": "" }) }, {}); }
         catch (e) { console.warn("twod12 | the HUD's ticks box", e); }
         return;

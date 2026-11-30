@@ -53,6 +53,11 @@ Expect: Volley's roll dialog shows no "Engaged with Durgan (1 Field Bane)" row f
 
 ## The Encounter Log
 
+### minion-three · v0.0.585 · A Minion has 3 ticks
+Do: Make a new world (or update the Goblin Sneak from the compendium). Place a Goblin Sneak. Kaela: Strafe it and two other enemies, getting a Tier 2 on the goblin; then a Basic Attack on it.
+Expect: The goblin's sheet, HUD and token bar show 3 ticks. The Tier 2 removes 2: the goblin has 1 tick left and counts as Bloodied. Any damaging hit then puts it Down. The Encounter Log reads "2 ticks (of N damage)", then "1 tick".
+
+
 ### bp-log · v0.0.582 · A card's Bloodied line, a Minion's ticks, a Zone
 Do: Bloody the Orc Warrior, then hit it with Durgan's Drawing Light (its Bloodied line). Hit a Goblin Sneak with Kaela's Basic Attack for a Tier 2. Let the Ogre Chieftain's Crack the Ground land on Aveline. Copy the Encounter Report.
 Expect: The orc's States line reads "Orc Warrior (Bloodied): Drawing Light: ..." once, beside its one "→ Bloodied"; the goblin's line reads "2 ticks (of N damage)" with nothing in Reduced and no Attempted above 100%; Aveline's line reads "Aveline is in Crack the Ground (a Zone)".

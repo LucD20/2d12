@@ -96,7 +96,7 @@ export const evadeCanCross = ({ way = "", unwilling = false } = {}) => way === "
 
 /* ---- Minion ticks (the Bestiary's rebuild, 2026-11-25; book, Bestiary, Ticks; book/cards/goblin-sneak-redesign.md) ---- */
 /** A Minion's ticks when its entry names no other number. */
-export const MINION_TICKS = 2;
+export const MINION_TICKS = 3;   // v0.0.585 (Lucas, 2026-11-30, after playtests 17 and 18): 3 by default (it was 2)
 /**
  * The ticks one damage removes from a Minion (pure). dealt: the damage that reaches it (after its Resistance, Immunity, reductions and Guard);
  * tier: the Action's Tier against it (1 to 3; 0 or none: damage with no Tier: a Collision, a Lingering, a hazard, a zone); save: the Tier is the

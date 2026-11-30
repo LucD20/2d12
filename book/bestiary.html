@@ -349,7 +349,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td><strong>Minion</strong></td>
 <td>30</td>
-<td>2 ticks</td>
+<td>3 ticks</td>
 <td>3</td>
 <td><span class="pool-b">[V] 1d10 / 1 + 1d12</span></td>
 <td>about 7</td>
@@ -389,7 +389,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Minions are announced:</strong> the players know which enemies are Minions and how many ticks each has left.</li>
 </ul>
 <h3 id="ticks">Ticks</h3>
-<p>A Minion has <strong>ticks</strong> instead of Health: 2 by default (its entry can give it another number). Damage removes ticks; when it has none left, it goes <span class="kw-neg">Down</span>.</p>
+<p>A Minion has <strong>ticks</strong> instead of Health: 3 by default (its entry can give it another number). Damage removes ticks; when it has none left, it goes <span class="kw-neg">Down</span>.</p>
 <ol>
 <li><strong>An Action that damages a Minion removes ticks equal to its Tier against that Minion</strong> (Tier 1 removes 1, Tier 2 removes 2, Tier 3 removes 3), <strong>once an Action, whatever the Action does.</strong> A Tier that deals it no damage removes none: a Tier 1 that deals nothing, or damage that its <a class="xref" href="core-rules.html#resistance-weakness-and-immunity">Resistance or Immunity</a> takes to 0.</li>
 <li><strong>A <span class="trhl" style="--tc:var(--g-roll)">Save</span> Action</strong> removes ticks by the Minion's own Save, turned over: its Tier 1 removes 3, its Tier 2 removes 2, its Tier 3 removes 1, each only if that Tier deals it damage.</li>
@@ -400,7 +400,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>With 1 tick left, a Minion counts as Bloodied or Strained, by the damage that left it there:</strong> Vigor damage makes it Bloodied, Resolve damage Strained, damage to both pools both. It stops counting so when a heal gives it a tick back.</li>
 </ol>
 <p>When a Minion goes <span class="kw-neg">Down</span>, each tick it lost counts as the damage that removed it, Lethal or Nonlethal, and <a class="xref" href="core-rules.html#npcs-going-down">NPCs Going <span class="kw-neg">Down</span></a> decides whether it dies or falls Unconscious.</p>
-<div class="callout example"><div class="ctitle">Example</div><p>A goblin has 2 ticks. Drak's Basic Attack gets a Tier 1 against it and deals 2: the goblin loses 1 tick and counts as Bloodied. A second goblin is caught by a <span class="trhl" style="--tc:var(--g-roll)">Save</span> Action: its Save is a Tier 2, so it loses 2 ticks and goes <span class="kw-neg">Down</span>. A third is Shoved into a wall: the Shove dealt it no damage, so the Collision removes 1 tick.</p></div>
+<div class="callout example"><div class="ctitle">Example</div><p>A goblin has 3 ticks. Drak's Basic Attack gets a Tier 2 against it: the goblin loses 2 ticks and counts as Bloodied, with 1 left. A second goblin is caught by a <span class="trhl" style="--tc:var(--g-roll)">Save</span> Action: its Save is a Tier 1, so it loses 3 ticks and goes <span class="kw-neg">Down</span>. The first goblin is then Shoved into a wall: the Shove dealt it no damage, so the Collision removes its last tick and it goes <span class="kw-neg">Down</span>.</p></div>
 <h3 id="squads">Squads</h3>
 <p><strong>Minions act in squads of up to 2.</strong> A squad takes one place in its side's turn order: the GM rolls one Initiative for it (see <a class="xref" href="core-rules.html#initiative">Initiative</a>) and decides who goes together when Initiative is rolled, and the order inside the squad. Each Minion still has its own turn (its own AP, its own start and end of turn) and takes it whole before the next one starts. A Minion's EoT effects end at the end of its own turn; durations in rounds count down at the end of the slot, after the last of them.</p>
 <h3 id="grunts">Grunts</h3>
@@ -472,7 +472,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h2 id="the-playtest-creatures-stage-0-level-1">The playtest creatures (Stage 0, level 1)</h2>
 <p>The four creatures of the next playtest, one for each rank. <strong>Their numbers are playtest values.</strong> The Flavor line of each card is in italics.</p>
 <h3 id="goblin-sneak">Goblin Sneak</h3>
-<p><strong>Goblin Sneak</strong> (Minion, CV 30, level 1). <strong>2 ticks.</strong> Armor Defense 13, Ward Defense 12. Arms Modifier +2, <span class="mod-power">Power Modifier</span> +2. <span class="at-instinct">Instinct</span> +2, <span class="at-body">Body</span> 0, <span class="at-mind">Mind</span> 0, <span class="at-appeal">Appeal</span> −1. Speed 6, Reach 1, Medium. <span class="kw-ap">3 AP</span>. It acts in squads of 2. Tag: Goblin. A short blade in its hand.</p>
+<p><strong>Goblin Sneak</strong> (Minion, CV 30, level 1). <strong>3 ticks.</strong> Armor Defense 13, Ward Defense 12. Arms Modifier +2, <span class="mod-power">Power Modifier</span> +2. <span class="at-instinct">Instinct</span> +2, <span class="at-body">Body</span> 0, <span class="at-mind">Mind</span> 0, <span class="at-appeal">Appeal</span> −1. Speed 6, Reach 1, Medium. <span class="kw-ap">3 AP</span>. It acts in squads of 2. Tag: Goblin. A short blade in its hand.</p>
 <ul>
 <li><strong>Shiv</strong> (Basic attack; At-will, <span class="kw-ap">1 AP</span>; [<span class="trhl" style="--tc:var(--g-roll)">Arms</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>, <span class="trhl" style="--tc:var(--g-requires)">Melee</span>, <span class="trhl" style="--tc:var(--g-kind)">Strike</span>]; Reach (1); one creature; Arms vs. Armor Defense). <em>A short, ugly blade, and it knows where the armor ends.</em> Tier 2: <span class="pool-b">[V] 1d10</span> <span class="dcode" style="--dc:#44513f;--dcd:#a9b8a4">Pi</span>. Tier 3: <span class="pool-b">[V] 1 + 1d12</span> <span class="dcode" style="--dc:#44513f;--dcd:#a9b8a4">Pi</span>. Critical: <span class="pool-b">[V] 1d10!</span> <span class="dcode" style="--dc:#44513f;--dcd:#a9b8a4">Pi</span>.</li>
 <li><strong>Jeer</strong> (Basic attack; At-will, <span class="kw-ap">1 AP</span>; [<span class="trhl" style="--tc:var(--g-roll)">Power</span>, <span class="trhl" style="--tc:var(--g-requires)">Ranged</span>, <span class="trhl" style="--tc:var(--g-kind)">Strike</span>]; 6 sq.; one creature; Power vs. Ward Defense). <em>It says something about your mother, in Goblin, and somehow you understand.</em> Tier 2: <span class="pool-m">[R] 1d10</span> <span class="dcode" style="--dc:#a3335c;--dcd:#e07a9e">Ps</span>. Tier 3: <span class="pool-m">[R] 1d10</span> <span class="dcode" style="--dc:#a3335c;--dcd:#e07a9e">Ps</span>; Taunted by the goblin (1 round). Critical: <span class="pool-m">[R] 1d10!</span> <span class="dcode" style="--dc:#a3335c;--dcd:#e07a9e">Ps</span>.</li>

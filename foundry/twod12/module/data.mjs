@@ -297,7 +297,7 @@ export class NpcData extends CharacterData {
         // the Bestiary's rebuild (2026-11-25): "custom", a typed Modifier (custom.weapon / custom.power), as the new creatures' numbers are typed
         .concat(["wmod", "pmod"].map(k => [k, choice({ "": "Default", terrible: "Terrible", low: "Low", medium: "Medium", high: "High", extreme: "Extreme", custom: "Custom" }, "")])))),   // speed: Custom uses system.speed
       custom: new SchemaField({ body: sint(), mind: sint(), appeal: sint(), instinct: sint(), bodyHealth: sint(10), mindHealth: sint(10), weapon: sint(2), power: sint(2) }),
-      // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion has ticks instead of Health (a typed number, 2 by default); its damage
+      // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion has ticks instead of Health (a typed number, 3 by default since v0.0.585); its damage
       // record holds the ticks it lost (one point each, in the pool and kind of the damage that removed it: roundrules.mjs tickBuckets); tickBy: the
       // pools of the damage that left it at 1 tick ("B", "M", "BM"), so it counts as Bloodied or Strained
       ticks: int(MINION_TICKS, 0), tickBy: str(""),

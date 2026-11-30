@@ -291,14 +291,14 @@ const npc = ({ name, img, role, weaponAttribute, powerAttribute = "mind", modLea
 // Stage 0 examples (book: Example NPCs (Stage 0); their Actions: book/cards/bestiary.json, on the turn budget, the damage written whole); the Bandit
 // Thug, a Grunt, is built the same way. The weapon in its hands is only what the attack looks like.
 // The Bestiary's rebuild (2026-11-25; book, Bestiary, The playtest creatures; book/cards/goblin-sneak-redesign.md): the Goblin Sneak, the first Minion:
-// 2 ticks (no Health), Armor Defense 13, Ward Defense 12, Weapon and Power +2 (typed), Instinct +2, Body 0, Mind 0, Appeal -1, Speed 6, Tag Goblin;
+// 3 ticks (no Health; v0.0.585, it was 2), Armor Defense 13, Ward Defense 12, Weapon and Power +2 (typed), Instinct +2, Body 0, Mind 0, Appeal -1, Speed 6, Tag Goblin;
 // 3 AP and no Reaction Point (its rank). Its cards: book/cards/stage0/bestiary.json; its old cards (Rusty Knife, Dirty Trick) left Foundry.
 const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "custom", bodyHm: "custom", mindHm: "custom", ad: "custom", wd: "custom", wmod: "custom", pmod: "custom" };
 {
   const n = "Goblin Sneak", shiv = npcWeapon(n, "shiv: melee, pierce, 0/1d4/1d6", "icons/svg/dagger.svg");
   npc({ name: n, img: "systems/twod12/art/npcs/goblin-sneak.png", role: "minion", weaponAttribute: "instinct", speed: 6, ratings: TYPED,
     custom: { body: 0, mind: 0, appeal: -1, instinct: 2, bodyHealth: 0, mindHealth: 0, weapon: 2, power: 2 }, armorDef: 13, wardDef: 12,
-    sys: { ticks: 2, tags: ["goblin"] }, extra: [shiv] });
+    sys: { ticks: 3, tags: ["goblin"] }, extra: [shiv] });
 }
 {
   const n = "Bandit Thug", club = npcWeapon(n, "cudgel: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");

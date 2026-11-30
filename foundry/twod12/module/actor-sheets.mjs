@@ -1,4 +1,5 @@
 // The character and NPC sheets.
+import { MINION_TICKS } from "./roundrules.mjs";   // v0.0.585: a Minion's default ticks
 import { prereqLine } from "./talents.mjs";
 import { escalationModel, grantBadges } from "./escblock.mjs";
 
@@ -1610,7 +1611,7 @@ export class NpcSheet extends CharacterSheet {
     const k = target.dataset.key, v = target.dataset.v;
     if (k === "armor" && v in TWOD12.armors) return this.actor.update({ "system.armor": v });
     if (k === "reachBase" || k === "size") return this.actor.update({ [`system.${k}`]: Math.max(1, Number(v) || 1) });
-    if (k === "ticks") return this.actor.update({ "system.ticks": Math.max(1, Number(v) || 2), "system.tickBy": "" });   // the Bestiary's rebuild: a Minion's ticks (typed, 2 by default)
+    if (k === "ticks") return this.actor.update({ "system.ticks": Math.max(1, Number(v) || MINION_TICKS), "system.tickBy": "" });   // the Bestiary's rebuild: a Minion's ticks (typed, 3 by default since v0.0.585)
   }
 
   /** v0.0.308 (Lucas): Resist / Weak / Immune from the Builder's row: the damage type and the number beside the button. */

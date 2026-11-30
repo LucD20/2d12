@@ -1,6 +1,7 @@
 // PACK SHEET (v0.0.289, Lucas's approved design: archive/mockups/sheet-prototype.html): the data of the character sheet's new layout.
 // pcModel(sheet, ctx) reads the actor and the context the sheet already built (_sheetModel: granted tickets, conditions, effects, gear) and returns
 // the template's `pc` object. The pure rules (sections, Defenses, Save DCs, Down state...) are in sheetmodel.mjs (tests t212).
+import { MINION_TICKS } from "./roundrules.mjs";   // v0.0.585: a Minion's default ticks
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
 import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, npcRoleRow, stageOf } from "./config.mjs";
@@ -641,8 +642,8 @@ export function npcBuilderModel(a) {
     frameRow("armor", "Armor type", ARM.map(([k, a]) => [k, a.label, `${a.label} armor`]), armNow, "", TWOD12.armors[armNow]?.label ?? ""),
     frameRow("reachBase", "Reach", [1, 2, 3, 4].map(v => [v, String(v), `Reach ${v}`]), reachNow, reachNow === 1 ? "Default" : "", reachNow),
     frameRow("size", "Size", [1, 2, 3, 4, 5, 6, 7].map(v => [v, String(v), `${SIZE_NAMES[v]} (${v})`]), sizeNow, SIZE_NAMES[sizeNow] ?? "", sizeNow),
-    // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks, 2 by default (its entry can give it another number)
-    ...(s.isMinion ? [frameRow("ticks", "Ticks", [1, 2, 3, 4].map(v => [v, String(v), `${v} tick${v === 1 ? "" : "s"}`]), Number(s.ticksMax) || 2, (Number(s.ticksMax) || 2) === 2 ? "Default" : "", Number(s.ticksMax) || 2)] : [])
+    // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks, 3 by default (v0.0.585; it was 2) (its entry can give it another number)
+    ...(s.isMinion ? [frameRow("ticks", "Ticks", [1, 2, 3, 4].map(v => [v, String(v), `${v} tick${v === 1 ? "" : "s"}`]), Number(s.ticksMax) || MINION_TICKS, (Number(s.ticksMax) || MINION_TICKS) === MINION_TICKS ? "Default" : "", Number(s.ticksMax) || MINION_TICKS)] : [])
   ];
   // v0.0.308 (Lucas): Resist and Weak as chips; added by damage type and number
   // v0.0.373 (STYLE-2): version A, three lines of chips in their subtype's icon and color, a list of the twelve subtypes, a stepper

@@ -29,7 +29,7 @@ An NPC has one of four ranks. Each has a **default**: the numbers to build it wi
 
 | Rank | CV | Staying power | AP | Basic attack (Tier 2 / Tier 3) | Its damage to Health a turn, at the table |
 |---|---|---|---|---|---|
-| **Minion** | 30 | 2 ticks | 3 | [V] 1d10 / 1 + 1d12 | about 7 |
+| **Minion** | 30 | 3 ticks | 3 | [V] 1d10 / 1 + 1d12 | about 7 |
 | **Grunt** | 50 | Health 24 (12 / 12) | 3 | [V] 1d10 / 1 + 1d12 | about 8½ |
 | **Standard** | 100 | Health 50 (25 / 25) | 4 | [V] 1 + 1d10! / 7 + 1d12! | about 17 |
 | **Elite** | 200 | Health 99 (50 / 49) | 4 | [V] 1 + 1d10! / 7 + 1d12! | about 17, and its Encounter Action |
@@ -43,7 +43,7 @@ An NPC has one of four ranks. Each has a **default**: the numbers to build it wi
 
 ### Ticks
 
-A Minion has **ticks** instead of Health: 2 by default (its entry can give it another number). Damage removes ticks; when it has none left, it goes Down.
+A Minion has **ticks** instead of Health: 3 by default (its entry can give it another number). Damage removes ticks; when it has none left, it goes Down.
 
 1. **An Action that damages a Minion removes ticks equal to its Tier against that Minion** (Tier 1 removes 1, Tier 2 removes 2, Tier 3 removes 3), **once an Action, whatever the Action does.** A Tier that deals it no damage removes none: a Tier 1 that deals nothing, or damage that its [[Resistance, Weakness and Immunity|Resistance or Immunity]] takes to 0.
 2. **A Save Action** removes ticks by the Minion's own Save, turned over: its Tier 1 removes 3, its Tier 2 removes 2, its Tier 3 removes 1, each only if that Tier deals it damage.
@@ -56,7 +56,7 @@ A Minion has **ticks** instead of Health: 2 by default (its entry can give it an
 When a Minion goes Down, each tick it lost counts as the damage that removed it, Lethal or Nonlethal, and [[NPCs Going Down]] decides whether it dies or falls Unconscious.
 
 > [!example]
-> A goblin has 2 ticks. Drak's Basic Attack gets a Tier 1 against it and deals 2: the goblin loses 1 tick and counts as Bloodied. A second goblin is caught by a Save Action: its Save is a Tier 2, so it loses 2 ticks and goes Down. A third is Shoved into a wall: the Shove dealt it no damage, so the Collision removes 1 tick.
+> A goblin has 3 ticks. Drak's Basic Attack gets a Tier 2 against it: the goblin loses 2 ticks and counts as Bloodied, with 1 left. A second goblin is caught by a Save Action: its Save is a Tier 1, so it loses 3 ticks and goes Down. The first goblin is then Shoved into a wall: the Shove dealt it no damage, so the Collision removes its last tick and it goes Down.
 
 ### Squads
 
@@ -168,7 +168,7 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 
 ### Goblin Sneak
 
-**Goblin Sneak** (Minion, CV 30, level 1). **2 ticks.** Armor Defense 13, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Instinct +2, Body 0, Mind 0, Appeal −1. Speed 6, Reach 1, Medium. 3 AP. It acts in squads of 2. Tag: Goblin. A short blade in its hand.
+**Goblin Sneak** (Minion, CV 30, level 1). **3 ticks.** Armor Defense 13, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Instinct +2, Body 0, Mind 0, Appeal −1. Speed 6, Reach 1, Medium. 3 AP. It acts in squads of 2. Tag: Goblin. A short blade in its hand.
 
 - **Shiv** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *A short, ugly blade, and it knows where the armor ends.* Tier 2: [V] 1d10 Pi. Tier 3: [V] 1 + 1d12 Pi. Critical: [V] 1d10! Pi.
 - **Jeer** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *It says something about your mother, in Goblin, and somehow you understand.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 1d10 Ps; Taunted by the goblin (1 round). Critical: [R] 1d10! Ps.

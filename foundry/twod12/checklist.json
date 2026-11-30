@@ -43,6 +43,14 @@
    "name": "The Encounter Log",
    "items": [
     {
+     "id": "minion-three",
+     "v": "v0.0.585",
+     "title": "A Minion has 3 ticks",
+     "do": "Make a new world (or update the Goblin Sneak from the compendium). Place a Goblin Sneak. Kaela: Strafe it and two other enemies, getting a Tier 2 on the goblin; then a Basic Attack on it.",
+     "expect": "The goblin's sheet, HUD and token bar show 3 ticks. The Tier 2 removes 2: the goblin has 1 tick left and counts as Bloodied. Any damaging hit then puts it Down. The Encounter Log reads \"2 ticks (of N damage)\", then \"1 tick\".",
+     "rev": 1
+    },
+    {
      "id": "bp-log",
      "v": "v0.0.582",
      "title": "A card's Bloodied line, a Minion's ticks, a Zone",
