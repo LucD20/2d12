@@ -77,3 +77,25 @@ is drawn; the problems that touch them are the cross-cutting ones, linked in eac
 - The Crawl and Tumble notes of P24 are taken from `basic-data.mjs`; the Sneak's was not drawn.
 - Three Today columns are put together from two replica states (P27, P28, P30) and say so in their caption; P22's second row and P23's
   long sentence are a replica state with more data.
+
+## Lucas's answers (2026-11-30), batch 1: the P questions (verbatim; nothing built yet)
+
+- P2 - A is best, but I feel the buttons are too off when its written text, like different sizes, etc I think we can do the token image for all.
+  - Judge: Change from later to Cancel.
+  - Reposition: Remove the "within the area".
+- P3 - B
+- P4 - A, but also removing the "Drag your token" and "In any direction: click the squares of its path one by one, then the last one again (Enter)."
+- P8 - A, but removing the ": click the square where it ends."
+- P9 - A, but allow clicking on the name of the creature to ping it on the map. Just add a faint dashed line under the name.
+- P13 - A, but allow clicking on the name of the creature to ping it on the map. Just add a faint dashed line under the name. Allow clicking on the Action name to open its card as well.
+- P14 - A, but I make the button size for Unsensed and Hidden the same.
+- P15 - A, but I think Break Free should be filled as well.
+- P19 - A.
+- P21 - B.
+- P26 - A, but removing "Within the area: click its new square."
+- P27 - B.
+- P28 - Lets keep today's.
+- P29 - A.
+- P30 - C
+
+**Not answered in this batch** (Claude's picks stand as proposals until he answers): P1, P5, P6, P7, P10, P11, P12, P16, P17, P18, P20, P22, P23, P24, P25, L2, L3.
