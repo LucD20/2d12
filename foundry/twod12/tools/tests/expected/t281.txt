@@ -8,7 +8,7 @@ no rating word, no Boon sentence: true
 --- the fit
 2 hooks: 13px | 3: 13px | 5: 8px | run after each render and on a resize: true
 --- the template and the look
-the line's left: the lists partial (hooks, then the ladder: shield, number, name): true | a used hook checked: true
+the line's left: the lists partial (hooks, then the ladder: shield, number, name): false | a used hook checked: true
 the Esc. row the HUD's ticks (a rung's taller): true | no Hands on the line: true
 the marks the HUD's: AP squares: true | the Reaction AP gold: true | Strike slashes: true
 the line fixed (72 px; a Standard 44 px): true
@@ -19,5 +19,5 @@ Slash an icon in its color: true | the dice row's icon bright on dark: true
 the HUD's marks once a combat is prepared (not only started): true
 true [shield]
 --- v0.0.447
-hooks and rungs open what they do: true | the PC's rungs carry their cards: true | the book's words: critical, hook, escalation, bloodied, strained
+hooks and rungs open what they do: false | the PC's rungs carry their cards: true | the book's words: critical, hook, escalation, bloodied, strained
 the Check and Save card: true

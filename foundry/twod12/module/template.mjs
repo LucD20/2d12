@@ -1,6 +1,6 @@
 // Grid areas: Emanation (squares within N by the 1-2-1 diagonal rule, from the creature's squares),
 // Burst (squares whose centers are within N of a square center or a grid corner) and, v0.0.214, Line (linearea.mjs: from your square, aimed).
-const COLOR = 0xb05aa0;
+const COLOR = 0xa88540;
 const MOVES = { walk: "Walk", fly: "Fly", swim: "Swim", climb: "Climb", crawl: "Crawl", burrow: "Burrow" };
 const key = c => `${c.i},${c.j}`;
 const size = () => canvas.grid.size;
@@ -152,7 +152,7 @@ function lineHeightOk(user, t, height = 1) {
 }
 
 /** Dashed square edges (PIXI has no dashed lines): the tie squares a Line passed over. */
-function dashedCells(g, cells, color = 0xf3c9ee) {
+function dashedCells(g, cells, color = 0xe6c67c) {
   const s = size(), dash = s / 8;
   for (const c of cells) {
     const tl = cTL(c.i, c.j), pts = [[tl.x, tl.y, 1, 0], [tl.x + s, tl.y, 0, 1], [tl.x + s, tl.y + s, -1, 0], [tl.x, tl.y + s, 0, -1]];
@@ -262,7 +262,7 @@ function place(shape, n, { within = 0, user = null } = {}) {
       try { canvas.app.view.style.cursor = far ? "not-allowed" : "crosshair"; } catch (e) { /* no view */ }
       if (!current) return;
       fillCells(gfx, current.cells, far ? MK.RED : COLOR, far ? 0.35 : 0.45);
-      outlineCells(gfx, current.cells, { color: far ? MK.RED : 0xf3c9ee });
+      outlineCells(gfx, current.cells, { color: far ? MK.RED : 0xe6c67c });
       if (current.passed?.length) dashedCells(gfx, current.passed);
       if (isLine && current.line) { const t = current.line.target; line(gfx, current.point, cellCenter(t.y, t.x), 0xffffff, 1.5, 0.7); }
       if (!far) {
@@ -335,7 +335,7 @@ export async function startTemplate(cfg, ctx = {}) {
       preview = new PIXI.Graphics();
       (canvas.interface ?? canvas.stage).addChild(preview);
       fillCells(preview, placed.cells, COLOR, 0.5);
-      outlineCells(preview, placed.cells, { color: 0xf3c9ee });
+      outlineCells(preview, placed.cells, { color: 0xe6c67c });
     }
   } else {
     const back = await stepAside();   // the sheets and dialogs get out of the way of the map, and come back after
@@ -434,7 +434,7 @@ export async function startTemplate(cfg, ctx = {}) {
     const zoneLook = zone && (zone.outline || zone.fill) ? { color: zone.outline || zone.fill } : {};
     const base = {
       ...zoneLook,
-      name: zone ? `${zone.name}${timed && data.rounds ? ` (${data.rounds} round${data.rounds === 1 ? "" : "s"})` : ""}` : hazard && flags.twod12.ht.name ? `${flags.twod12.ht.name} [HT: ${patternText(data.ht)}]` : `${hazard ? "[HT] " : ""}${difficult ? "Difficult " : ""}${areaName(shape, n)}`, color: zone ? "#c9a227" : hazard ? "#c0502a" : difficult ? "#8a6a3a" : "#b05aa0",
+      name: zone ? `${zone.name}${timed && data.rounds ? ` (${data.rounds} round${data.rounds === 1 ? "" : "s"})` : ""}` : hazard && flags.twod12.ht.name ? `${flags.twod12.ht.name} [HT: ${patternText(data.ht)}]` : `${hazard ? "[HT] " : ""}${difficult ? "Difficult " : ""}${areaName(shape, n)}`, color: zone ? "#c9a227" : hazard ? "#c0502a" : difficult ? "#8a6a3a" : "#a88540",
       visibility: zone?.show === false ? (CONST.REGION_VISIBILITY?.LAYER ?? 0) : (CONST.REGION_VISIBILITY?.ALWAYS ?? 2), flags
     };
     const core = { type: "modifyMovementCost", name: "Difficult Terrain", system: { difficulties } };
