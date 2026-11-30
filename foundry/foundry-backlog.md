@@ -1,10 +1,18 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.582**. Tests: `node tools/tests/run.mjs` (337 tests, see the README; the next new test is t342). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.584**. Tests: `node tools/tests/run.mjs` (338 tests, see the README; the next new test is t343). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
 
+
+## LUCAS'S CHECKLIST ON v0.0.582 AND v0.0.583 (2026-11-30; 12 passed, 2 failed)
+
+- [x] **(v0.0.584: `combat.mjs endedFromOpen`)** **The late regain's cause:** the console lines (Orc Warrior and Goblin Sneak, Durgan, a Grave Wisp) all had "found" = the creature whose turn begins: Foundry's prior state already showed the new turn. The hook now takes the one turn still open. Retest: `regain-found`.
+- [x] **(v0.0.584)** Console: `Reactions message TypeError: Cannot read properties of null (reading 'update')` (`moment.mjs rewrite`, a message already gone).
+- [ ] **`ans-reload` failed on its look (the UI overhaul's roll dialog; for `pack-ui-overhaul`):** "Works but the dialog preview doesn't automatically update the dice to show it, the roll breakdown is just dice piled up, instead of neatly organized." The 1[D] is added; the dialog's damage preview doesn't show it when Reload is chosen, and the chat card's breakdown lists the dice unordered.
+- [ ] **`bp-log` failed on a Minion's sheet:** "The HP on the minions sheet should likely be ticks as well." The sheet model already gives a Minion one "Ticks" bar (`pcsheet.mjs` line 217) and the HUD shows ticks; Claude couldn't find which HP he saw (the Builder tab's Health rows, line 617, or the UI overhaul's sheet). Ask Lucas for a screenshot, or check on `pack-ui-overhaul`.
+- [ ] **Console: `Failed to initialize Item ... traits: self is not a valid choice`** (6 items of one token in an old scene): items made before v0.0.582 removed the Self trait. Old worlds don't matter (Lucas, 2026-11-28); a new world or the token placed again from the compendium clears it. Nothing to build unless it shows in a new world.
 
 ## PLAYTEST 14 (2026-11-30; open; Lucas: "Dont apply anything"; the review: `book/playtest-14.md`, section 8)
 

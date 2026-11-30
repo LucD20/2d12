@@ -893,7 +893,7 @@ export async function useAction(actor, item, opts = {}) {
         if (wUse.long && band?.squares <= 1) extraMods.push({ id: `syn:long|${a.uuid}`, name: `Long weapon, adjacent (${tk.name})`, boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Field Bane against adjacent creatures` });
       }
       if (useTraits.has("melee") && selfToken) { const fm = flankingMod(selfToken, tk, { tag: a.uuid, na: true }); if (fm) extraMods.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
-      if (useTraits.has("weapon") && useTraits.has("ranged") && !noEngagedTarget.length && engagedWithOther(tk, selfToken))
+      if (useTraits.has("weapon") && useTraits.has("ranged") && !isAreaAction && !noEngagedTarget.length && engagedWithOther(tk, selfToken))   // v0.0.584 (Lucas): an Area Action takes no Bane for a target Engaged with another
         extraMods.push({
           id: `syn:engaged-target|${a.uuid}`,
           name: `Engaged with ${engagedWith(tk).filter(t => (t.document?.id ?? t.id) !== (selfToken.document?.id ?? selfToken.id)).map(t => t.name).join(", ") || "another"} (${tk.name}, 1 Field Bane)`,
@@ -962,7 +962,7 @@ export async function useAction(actor, item, opts = {}) {
     if (engagedNow && !it.engagedOk && !ignoredBy(actor, "engagedSelf", useTraits).length) extraMods.push(ENGAGED_RANGED_DOOMED
       ? { id: "syn:engaged", name: "You are Engaged (Doomed)", boons: 0, banes: 0, doomed: true, match: true, predicate: "A [Ranged] Action while you are Engaged is Doomed" }
       : { id: "syn:engaged", name: `You are Engaged (${ENGAGED_RANGED_BANES} Banes)`, boons: 0, banes: ENGAGED_RANGED_BANES, match: true, predicate: "Using a [Ranged] Action while you are Engaged is hard" });
-    if (!multi && rollsAtOthers && targetToken && !noEngagedTarget.length && engagedWithOther(targetToken, selfToken))   // "Ignore a Bane" (Sharpshooter: [Shot] Actions)
+    if (!multi && rollsAtOthers && targetToken && !isAreaAction && !noEngagedTarget.length && engagedWithOther(targetToken, selfToken))   // "Ignore a Bane" (Sharpshooter: [Shot] Actions); v0.0.584: not for an Area Action
       extraMods.push({
         id: "syn:engaged-target",
         // v0.0.478 (Lucas's checklist, doomed-counts-five: it read as a second "Engaged" beside "You are Engaged"): it names whom the target is Engaged with

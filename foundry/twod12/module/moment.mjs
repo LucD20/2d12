@@ -686,7 +686,7 @@ export function usedLine(st) {
 }
 /** v0.0.348 (Lucas: "it should look more unique, like the Reactions' title bar"): the line as the Reactions card's dark title bar. */
 export const usedBarHtml = st => `<div class="twod12 chat rx2 rxused"><div class="rx-hd"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span class="rx-ttl">Reactions</span><span class="rxu-txt">${usedLine(st).replace(/^Reactions:\s*/, "").replace(/\.$/, "")}</span></div></div>`;
-async function rewrite(F2) { try { await F2.msg.update({ content: rxCardHtml(F2.st), [`flags.${F}.rx`]: F2.st }); } catch (e) { console.warn("twod12 | Reactions message", e); } }
+async function rewrite(F2) { if (!F2?.msg) return; try { await F2.msg.update({ content: rxCardHtml(F2.st), [`flags.${F}.rx`]: F2.st }); } catch (e) { console.warn("twod12 | Reactions message", e); } }
 export function registerLateResults() {
   // v0.0.282 (Lucas: "deleting the message does nothing, after the countdown it resolves even if deleted"): deleting it cancels the moment
   Hooks.on("deleteChatMessage", msg => {

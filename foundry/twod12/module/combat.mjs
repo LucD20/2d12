@@ -382,6 +382,12 @@ export function endedCombatant(combat, prior) {
 export function missedRegainIds(entries, currentId, endedId = null) {
   return (entries ?? []).filter(x => x.apTurn && x.apRegained !== x.apTurn && !x.frozen && (x.id !== currentId || x.id === endedId)).map(x => x.id);
 }
+/** v0.0.584. Pure: when the hook's prior state shows the creature whose turn begins, the creature whose turn ended is the one other creature whose
+ *  turn started and never regained (missedRegainIds); null when there is none or more than one (then the safety net, regainMissed, handles them). */
+export function endedFromOpen(entries, currentId) {
+  const open = missedRegainIds(entries, currentId, null);
+  return open.length === 1 ? open[0] : null;
+}
 /** v0.0.582: at a turn change, every creature whose turn ended without its regain regains now (with its "ends its turn" Triggers), with a console line. GM only. */
 async function regainMissed(combat, ended, prior) {
   if (!game.user.isActiveGM || !combat?.started) return;
@@ -588,7 +594,13 @@ export function registerCombatHooks() {
     // v0.0.535 (the action economy, Lucas 2026-11-27): the turn that ended regains its AP (its end), then the next one starts
     // v0.0.582 (playtest 13, the late regain): the creature whose turn ended is found by its combatant, its token or its place in the turns (as the
     // durations hook does), and every other creature whose turn started and ended without its regain regains now (regainMissed)
-    const ended = endedCombatant(combat, prior);
+    let ended = endedCombatant(combat, prior);
+    // v0.0.584 (Lucas's report on v0.0.582: the safety net caught the Orc Warrior, Goblin Sneak and Durgan, each with "found" the creature whose
+    // turn begins): Foundry's prior state can already show the new turn. Then the creature whose turn ended is the one turn still open (endedFromOpen).
+    if (ended && ended.id === combat.combatant?.id) {
+      const openId = endedFromOpen([...(combat.combatants ?? [])].map(c => ({ id: c.id, apTurn: c.getFlag(F, "apTurn"), apRegained: c.getFlag(F, "apRegained"), frozen: !!c.getFlag(F, "frozen") })), combat.combatant?.id);
+      if (openId) ended = combat.combatants.get(openId) ?? ended;
+    }
     let regained = false;
     try { regained = await regainAtTurnEnd(combat, ended, prior); } catch (e) { console.warn("twod12 | AP at the end of the turn", e); }
     // v0.0.535 (book, Chapter 2, Ends Its Turn): after everything at the end of that turn, its "ends its turn" Triggers (Slip Away, Backhand); nothing waits on them

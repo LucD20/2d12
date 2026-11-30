@@ -20,7 +20,7 @@ console.log("the ogre, last in round 1, never regained; round 2 starts with a:",
 console.log("the new turn's creature is not caught (its turn just began):", JSON.stringify(CB.missedRegainIds([e("a", "2:a", "1:a")], "a")), "| unless it is also the one that ended (alone in the fight):", JSON.stringify(CB.missedRegainIds([e("a", "1:a", "")], "a", "a")));
 console.log("a swapped-away creature waits:", JSON.stringify(CB.missedRegainIds([e("b", "1:b", "", true)], "a")), "| no turn yet:", JSON.stringify(CB.missedRegainIds([e("b", "", "")], "a")), "| regained already:", JSON.stringify(CB.missedRegainIds([e("b", "1:b", "1:b")], "a")));
 const cb = src("module/combat.mjs");
-console.log("wired: the hook finds the ended creature with the fallbacks:", cb.includes("const ended = endedCombatant(combat, prior);"), "| sweeps before the next turn starts:", /await regainMissed\(combat, ended, prior\);\s*await startTurn\(combat\);/.test(cb), "| the swap freezes A before the turn moves:", /flags\.\$\{F\}\.frozen`\]: true \}\);\s*const idx = combat\.turns\.findIndex[\s\S]{0,120}await combat\.update\(\{ turn: idx \}\)/.test(cb));
+console.log("wired: the hook finds the ended creature with the fallbacks:", cb.includes("let ended = endedCombatant(combat, prior);"), "| sweeps before the next turn starts:", /await regainMissed\(combat, ended, prior\);\s*await startTurn\(combat\);/.test(cb), "| the swap freezes A before the turn moves:", /flags\.\$\{F\}\.frozen`\]: true \}\);\s*const idx = combat\.turns\.findIndex[\s\S]{0,120}await combat\.update\(\{ turn: idx \}\)/.test(cb));
 
 console.log("--- (2) Grabbed ended once when its holder dies");
 const held = new Set();

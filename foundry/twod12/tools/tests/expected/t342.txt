@@ -1,0 +1,11 @@
+--- (1) the ended creature when the prior state shows the new turn
+the Orc Warrior, last in round 1, its turn open; round 2 starts with Aveline: orc
+the Goblin Sneak mid-round: gob
+none open: null | two open (left to the safety net): null | a swapped-away creature waits: null
+wired: used only when the prior state names the creature whose turn begins: true
+--- (2) an Area Action and a target Engaged with another
+each target's row (Area Actions): true
+one target: true
+the book says it: true
+--- (3) the Reactions message with no message left
+rewrite returns at once: true

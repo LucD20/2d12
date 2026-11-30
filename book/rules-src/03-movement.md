@@ -296,7 +296,7 @@ By itself, being Engaged does nothing. Other rules use the word, such as [[Range
 
 Using a [Ranged] Action while you are [[Engaged]] is very hard: the roll is **[[Favored and Doomed Rolls|Doomed]]**.
 
-When you use a [Ranged] Action against a creature that is Engaged with a creature other than yourself, you suffer **1 Field Bane**.
+When you use a [Ranged] Action against a creature that is Engaged with a creature other than yourself, you suffer **1 Field Bane**. An Action with an Area doesn't take this Bane: it covers a patch of ground, so the crowd around a creature doesn't shield it.
 
 ## Flanking
 
