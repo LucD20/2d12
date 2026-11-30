@@ -520,6 +520,15 @@
   margin: 0;
 }
 .twod12-type .twod12.rolldlg .rd-area {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  white-space: nowrap;
+  vertical-align: baseline;
   background: var(--ui-panel);
   color: var(--ui-ink);
   border: 1px solid var(--ui-border);
@@ -527,6 +536,7 @@
   padding: 1px 6px;
   font-size: 11.5px;
   font-weight: 600;
+  line-height: 1.3;
   cursor: pointer;
 }
 .twod12-type .twod12.rolldlg .rd-area:hover {
