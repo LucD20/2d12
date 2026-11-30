@@ -191,6 +191,16 @@ export function repositionShifts(cells, originCells, N, reach = 1) {
   return out;
 }
 
+/**
+ * v0.0.588 (Lay On Hands). Pure: is the square at `to` (top-left pixels) on the straight line from `from` toward `target` (either tie side), or
+ * `from` itself? Grid squares from the scene's grid size.
+ */
+export function onLineToward(from, target, to, size = canvas?.grid?.size ?? 100) {
+  const cell = p => ({ x: Math.round(p.x / size), y: Math.round(p.y / size) });
+  const a = cell(from), t = cell(target), d = cell(to);
+  if (d.x === a.x && d.y === a.y) return true;
+  return ["left", "right"].some(side => lineSteps(a, t, side).some(c => c.x === d.x && c.y === d.y));
+}
 /** v0.0.214 (book: Straight Line): the squares of a straight line from the creature's square to the shift, one tie side for the whole line. */
 export const sideShifts = (di, dj, side = "left") => [{ di: 0, dj: 0 }, ...lineSteps({ x: 0, y: 0 }, { x: dj, y: di }, side).map(c => ({ di: c.y, dj: c.x }))];
 
@@ -690,6 +700,14 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
       nfNote = `; ending no farther from ${tgtTok.name} (${maxDist} sq.)`;
     }
   }
+  // v0.0.588 (Lay On Hands): @Move[...|line:target]: the movement goes in a straight line from where it starts toward its target
+  if (cfg.line === "target" && token) {
+    const tRef = (ctx?.targets ?? fAct?.targets ?? [])[0];
+    let tgtTok = null;
+    try { const d = tRef?.uuid ? fromUuidSync(tRef.uuid) : null; tgtTok = d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { tgtTok = null; }
+    tgtTok ??= [...(game.user.targets ?? [])].find(t => t.id !== token.id) ?? null;
+    if (tgtTok) { await c.setFlag(F, "lineTo", { targetId: tgtTok.id, targetName: tgtTok.name, x: token.document.x, y: token.document.y }); nfNote += `; in a straight line toward ${tgtTok.name}`; }
+  }
   if (kind === "charge") {
     // v0.0.219 (Lucas): giving up a Charge before it moves refunds the AP its Action cost (from its card).
     const f = fAct;
@@ -701,12 +719,12 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     await c.setFlag(F, "charge", { min: cfg.min || 3, max: n, refund: Math.max(0, num(f?.apPaid ?? f?.ap)), itemId: f?.itemId ?? "", actorUuid: f?.actorUuid ?? "", targetId, messageId: ctx?.message?.id ?? "", stopRange: stop.normal, stopWith: stop.label, use: stop.use ?? {} });   // v0.0.532: use, the granted Basic Attack's weapon   // v0.0.343: its card (deleted when given up)
   }
   const sq = `${n} square${n === 1 ? "" : "s"}`;
-  if (cfg.quiet && kind !== "charge") { showRange(c, n); return true; }   // v0.0.224: a Setup's movement (its bar says it), no chat line
+  if (cfg.quiet && kind !== "charge") { showRange(c, n, null, diagParOf(c)); return true; }   // v0.0.224: a Setup's movement (its bar says it), no chat line
   // v0.0.195 (Lucas): from a movement-only Action, the banner instead of a chat line; one short line is posted when the movement ends.
-  if (cfg.banner && kind !== "charge") { showRange(c, n); moveBanner(c, kind, n, cfg.banner, { ap: cfg.bannerAp ?? 0 }); return true; }
+  if (cfg.banner && kind !== "charge") { showRange(c, n, null, diagParOf(c)); moveBanner(c, kind, n, cfg.banner, { ap: cfg.bannerAp ?? 0 }); return true; }
   if (kind === "charge") {
     // v0.0.218 (Lucas): aimed like a Line (the Charge picker), not dragged. v0.0.219: no chat line (the picker's bar says it all).
-    if (!openChargePicker(c, token)) { await post(`<b>${esc(c.name)}</b> can Charge: in a straight line, at least ${cfg.min || 3} and up to ${sq}. ${endBtn(c)}`); showRange(c, n); }
+    if (!openChargePicker(c, token)) { await post(`<b>${esc(c.name)}</b> can Charge: in a straight line, at least ${cfg.min || 3} and up to ${sq}. ${endBtn(c)}`); showRange(c, n, null, diagParOf(c)); }
     return true;
   }
   // v0.0.225 (Lucas: "End movement" and "Advance instead" were still chat buttons): a bottom bar, as a Setup's movement (Cut Through).
@@ -714,7 +732,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     ? `Evade up to ${sq}: no reactions; ${cfg.ignoreTerrain === "dt" ? "ignoring Difficult Terrain" : cfg.ignoreTerrain ? "through any creature's space (not ending in one), ignoring Difficult Terrain" : "not into or through Difficult Terrain"}${nfNote}. Drag your token.`
     : `Advance up to ${sq} without spending AP${nfNote}. Drag your token.`;
   freeMoveBar(c, kind, what);
-  showRange(c, n);
+  showRange(c, n, null, diagParOf(c));
   return true;   // granted: the area is on the map
 }
 
@@ -782,7 +800,7 @@ export async function evadeAsAdvance(combatantId, { quiet = false } = {}) {
   if (!n) return warn("There is no Evade movement left.");
   await c.update({ [`flags.${F}.evadeMove`]: 0, [`flags.${F}.freeMove`]: num(c.getFlag(F, "freeMove")) + n, ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`) });
   if (!quiet) await post(`<b>${esc(c.name)}</b> uses the movement as an Advance of up to ${n} square${n === 1 ? "" : "s"} instead of an Evade.`);
-  showRange(c, n);
+  showRange(c, n, null, diagParOf(c));
 }
 
 /** v0.0.226: an Evade turned into an Advance goes back to an Evade (the free squares left, up to what the Evade was). */
@@ -792,7 +810,7 @@ export async function advanceAsEvade(combatantId, max = 0) {
   const free = num(c.getFlag(F, "freeMove")), n = max > 0 ? Math.min(free, max) : free;
   if (!n) return warn("There is no movement left to Evade with.");
   await c.update({ [`flags.${F}.evadeMove`]: num(c.getFlag(F, "evadeMove")) + n, [`flags.${F}.freeMove`]: free - n });   // v0.0.532: the diagonals' count carries on
-  showRange(c, n);
+  showRange(c, n, null, diagParOf(c));
 }
 
 /* ------------------------------------------------------------------ v0.0.197-v0.0.198: a movement's line and its squares left (on the strip) */
@@ -883,7 +901,7 @@ export async function endMoveFor(combatantId) {
   if (c.getFlag(F, "charge")) return endMovement(combatantId);
   if (!c.isOwner) return warn("Only the owner can end this movement.");
   const hadStow = !!c.getFlag(F, "stowAfter");
-  await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, [`flags.${F}.moveLeft`]: 0, ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`) });
+  await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, [`flags.${F}.moveLeft`]: 0, ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`), ...unset(`flags.${F}.lineTo`) });
   clearRange();
   if (hadStow) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
   runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: ending a chained movement starts the next one
@@ -914,7 +932,7 @@ export async function endMovement(combatantId) {
   if (!c) return warn("That combatant is no longer in the combat.");
   if (!c.isOwner) return warn("Only the owner can end this movement.");
   const charging = c.getFlag(F, "charge"), hadStow = !!c.getFlag(F, "stowAfter");
-  await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.charge`), ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`) });
+  await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.charge`), ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`), ...unset(`flags.${F}.lineTo`) });
   clearRange();
   if (hadStow) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
   // v0.0.219 (Lucas): giving up a Charge before it moves takes it back: its AP are refunded.
@@ -2214,9 +2232,20 @@ export function registerMovement() {
           if (nextD > Number(nf.maxDist) + 1e-6) { warn(`${doc.name} must end no farther from ${nf.targetName} (${nf.maxDist} sq.; that square is ${nextD} sq. away).`); return false; }
         }
       }
+      // v0.0.588 (Lay On Hands): a movement "in a straight line toward the target" ends on that line (either tie side), counted from where it started
+      const lt = c.getFlag(F, "lineTo");
+      if (lt?.targetId && num(c.getFlag(F, "freeMove")) > 0) {
+        const tgt = canvas.tokens?.get?.(lt.targetId);
+        if (tgt && !onLineToward({ x: lt.x, y: lt.y }, { x: tgt.document.x, y: tgt.document.y }, to)) { warn(`${doc.name} moves in a straight line toward ${lt.targetName}: that square is off the line.`); return false; }
+      }
       // Creatures in the way: no move ends inside another creature's space, and an unwilling creature's squares are Difficult Terrain.
       const way = creaturesOnPath(doc, [origin, ...(movement?.pending?.waypoints ?? []), to], { ignoring: cutThrough });
-      if (way.endIn) { warn(`You can't end your movement in ${way.endIn}'s space.`); return false; }
+      // v0.0.588 (playtest 19: a ruler waypoint on a creature's square was refused as "ending your movement" there): only the drag's last point is its
+      // end. Foundry's pending waypoints may be the path still to come: when the last of them isn't this update's destination, it is the end.
+      const pendW = movement?.pending?.waypoints ?? [], lastW = pendW.at(-1);
+      const endPt = lastW && (Math.round(lastW.x) !== Math.round(to.x) || Math.round(lastW.y) !== Math.round(to.y)) ? { x: lastW.x, y: lastW.y } : null;
+      const endIn = endPt ? creaturesOnPath(doc, [to, endPt], { ignoring: cutThrough }).endIn : way.endIn;
+      if (endIn) { warn(`You can't end your movement in ${endIn}'s space.`); return false; }
       const ch = c.getFlag(F, "charge");
       // Corners: no movement cuts a solid corner (a Charge is judged by its straight line, below).
       if (!ch && way.solidCorner) { warn("You can't cut a solid corner (a wall, a pillar or an object reaches the corner point): go around it."); return false; }
@@ -2377,6 +2406,9 @@ export function rangeStops(area, kindAt, own = new Set()) {
 }
 
 /** Draw the area around the combatant's token (or around a position it is about to be at). */
+/** v0.0.588 (playtest 14: "Diagonals are not counting for the whole turn except for the foundry ruler"): the turn's diagonal count, for an area drawn
+ *  for a granted movement (a Setup's, an Evade's); the drag itself already priced it (diagPar). */
+const diagParOf = c => num(c?.getFlag?.(F, "diagPar")) % 2;
 export function showRange(c, squares, dest = null, par = 0) {
   clearRange();
   try {

@@ -7,6 +7,9 @@ import { themePortals } from "./theme.mjs";
 
 const PANEL_ID = "twod12-stack";
 const active = new Map();   // momentId -> { st, msgId }
+/** v0.0.588 (playtest 14: "undo movement when reactions are triggered disappeared"): the old chat card's Move back, on the stack's triggering row
+ *  (the mover's owner or the GM; moment.mjs moveBack checks it). Shift+click: back to where the movement started. */
+export const backBtnHtml = st => { const b = st?.base?.back ?? st?.back; return b && !b.used ? `<button type="button" class="ui-btn ui-btn-outline st-sm st-back" data-st-act="back" data-st-id="${esc(st.id)}" aria-label="Move ${esc(b.name ?? "it")} back (Shift: to where it started)"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Back</button>` : ""; };
 let handlers = null;        // { answer(st, choice, row, extra), openItem(r), moveBack(msgId, st, toStart) }
 
 /** Pure: formats a held/dealt damage readout with pool coloring ([V] / [R]) when present. */
@@ -104,7 +107,7 @@ export function stackPanelHtml(moments = [], { userId = "", isGM = false } = {})
           <div class="ui-sc st-base-t">#1 &middot; ${base.title} <span class="st-muted">(${st.hold ? "Paused" : "Triggering"})</span></div>
           ${base.sub ? `<div class="st-base-s">${base.sub}</div>` : ""}
         </div>
-        <span class="st-chip">${st.hold ? "Held" : "Active"}</span>
+        ${backBtnHtml(st)}<span class="st-chip">${st.hold ? "Held" : "Active"}</span>
       </div>
       ${gmFoot}
     </div>`;
@@ -169,6 +172,7 @@ function bindPanel(host) {
       const entry = active.get(id);
       if (!entry || !handlers) return;
       if (act === "open") return handlers.openItem?.(entry.st.rows?.[rowIdx]);
+      if (act === "back") return handlers.moveBack?.(entry.msgId, entry.st, !!ev.shiftKey);
       btn.disabled = true;
       await handlers.answer?.(entry.st, act, Number.isFinite(rowIdx) ? rowIdx : -1);
     });

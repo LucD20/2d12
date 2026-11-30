@@ -361,11 +361,21 @@ const sneakHidden = (sj, tk) => {
     return st === "hidden" || st === "unsensed";
   } catch (e) { return false; }
 };
+/** v0.0.588. Pure: is this token a creature of the combat (its own combatant)? */
+export function reactsIn(combat, tk) {
+  const id = tk?.id ?? tk?.document?.id;
+  return !!id && [...(combat?.combatants ?? [])].some(c => c.tokenId === id);
+}
 export async function collectReactions(ev) {
   const rows = [], blocked = [];
+  // v0.0.588 (Lucas, playtest 19: "Make it so out of combat creatures dont trigger reactions", then "both"): no Reactions without a started combat,
+  // and only from creatures in it (reactsIn)
+  const combat = globalThis.game?.combat ?? null;
+  if (!combat?.started) return { rows, blocked };
   for (const tk of globalThis.canvas?.tokens?.placeables ?? []) {
     const actor = tk.actor;
     if (!actor) continue;
+    if (!reactsIn(combat, tk)) continue;
     // v0.0.535: a moment about the owner going Down (selfDowned: Dying Flare) is offered to a creature that is Down, and only that one
     const downNow = isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated;
     if (downNow && !ev.kinds.some(k => MOMENTS[k]?.downOk)) continue;   // v0.0.493: defeated/down tokens never trigger Reactions; v0.0.343: a token the GM hid on the map reacts too
@@ -869,7 +879,7 @@ async function moveBack(msg, st, toStart = false) {
     const flags = whole && (Number(now.ap) || 0) < (Number(b.flags.ap) || 0) ? b.flags : backRefund(b.flags, now, whole ? (b.total || steps) : steps);
     try { await c.update(Object.fromEntries(Object.entries(flags).map(([k, v]) => [`flags.${F}.${k}`, v]))); } catch (e) { console.warn("twod12 | movement refund", e); }
   }
-  await markBack(msg.id);
+  if (msg?.id) await markBack(msg.id);
 }
 /** The message of that moment says the mover went back: its author writes it; through the socket otherwise (v0.0.275: one message, edited in place). */
 async function markBack(msgId) {
@@ -1264,7 +1274,7 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
 const moving = new Map();   // token id -> { forced, evading }, on the client that moves it
 export function registerMomentHooks() {
   try { O.registerOverlayHooks(); } catch (e) { console.warn("twod12 | Reaction overlay", e); }   // v0.0.275: the map overlay
-  try { registerStackPanel({ answer: (st, choice, row) => send(st, choice, row), openItem: openRowItem }); } catch (e) { console.warn("twod12 | Stack panel", e); }   // UI Overhaul Phase 2: Option A LIFO Stack Panel
+  try { registerStackPanel({ answer: (st, choice, row) => send(st, choice, row), openItem: openRowItem, moveBack: (msgId, st, toStart) => moveBack(game.messages?.get?.(msgId) ?? null, st, toStart) }); /* v0.0.588: Move back on the stack */ } catch (e) { console.warn("twod12 | Stack panel", e); }   // UI Overhaul Phase 2: Option A LIFO Stack Panel
   registerLateResults();   // v0.0.276: an attack rolled after its slab resolved (Opportunity Attack's Weapon Attack) still gets its chip
   registerReprintHooks();   // v0.0.348: the triggering card reprinted once the Reaction's damage is applied
   Hooks.on("preMoveToken", (doc, movement, operation) => {

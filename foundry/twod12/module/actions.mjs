@@ -1857,6 +1857,16 @@ export async function useAction(actor, item, opts = {}) {
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | Reaction movement", e));
     } catch (e) { console.warn("twod12 | Reaction movement", e); }
   }
+  // v0.0.588 (playtest 19: "Charge should trigger the charge button automatically"): an Action whose card moves by a Charge (@Move[charge...])
+  // starts it at once, its Line bar on the map (the card's own setting, not its name)
+  const autoCharge = String(version?.effects ?? "").match(/@Move\[(charge\b[^\]]*)\]/)?.[1];
+  if (autoCharge && !it.reaction && !bannerMove && selfToken && game.combat?.started && !actor.statuses?.has?.("prone")) {
+    try {
+      const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
+      const mcfg = parseInline("Move", autoCharge); mcfg.who = "self";
+      handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Charge", e));
+    } catch (e) { console.warn("twod12 | auto-Charge", e); }
+  }
   // v0.0.498 (Pass 3): Quick Shots / Darting Blade / Volley — start the Effects row's Evade automatically after rolling
   const autoEvade = autoEffectEvadeTag(version);
   if (autoEvade && !saveAct && !bannerMove && selfToken && game.combat?.started && !actor.statuses?.has?.("prone")) {
@@ -1957,7 +1967,14 @@ export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained =
 }
 
 /** v0.0.582 (Lucas, 2026-11-29, B3-011; book, Chapter 15, Reload): a Reload Shot's damage adds 1[D], the weapon's die on that Tier once more (a Tier with no die adds nothing). Pure. */
-export const reloadExtraD = on => (on ? [{ pool: "B", useW: false, wCount: 1, useD: true, dCount: 1, dice: "", useAt: false, subtype: "", source: "Reload Shot" }] : []);
+// v0.0.588 (checklist ans-reload: "the roll breakdown is just dice piled up"): the die takes the Tier's own pool and damage type, so the card's
+// breakdown merges it with the weapon's dice; a Tier with no die adds none (book, Chapter 15, Reload)
+export const reloadExtraD = (on, base = null) => {
+  if (!on) return [];
+  const b = Array.isArray(base) ? base.find(i => i.useW || i.useD) : null;
+  if (Array.isArray(base) && !b) return [];
+  return [{ pool: b?.pool ?? "B", useW: false, wCount: 1, useD: true, dCount: 1, dice: "", useAt: false, subtype: b?.subtype ?? "", source: "Reload Shot" }];
+};
 
 /** Roll the damage for the tier rolled on an action card; v0.0.388 (pack ONE): written into that card (again: the GM's "Roll the damage again"). */
 export async function rollDamage(message, { again = false } = {}) {
@@ -1987,7 +2004,7 @@ export async function rollDamage(message, { again = false } = {}) {
   let empUsed = false, empLater = false;   // v0.0.426: with several targets the Empowered die is rolled once, after the Tiers, for one creature
   // One creature's damage: its tier, its bonuses, and only that creature as the target of the damage and its effects.
   const rollFor = async (tier, bonus, targets, who, crit = false) => {
-    const extraD = [...reloadExtraD(!!f.reloadShot), ...strainedExtraD(basicLines, tier, targets, preStrained), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => Number(h.hook?.deMore) > 0)?.item?.name ?? "")];
+    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => Number(h.hook?.deMore) > 0)?.item?.name ?? "")];
     const insts = [...(moreW ? withMoreW(version[`t${tier}`], moreW, moreWName) : version[`t${tier}`]), ...extraD, ...bonus.filter(b => b.dmg).map(b => ({ pool: b.pool, useW: false, wCount: 1, dice: b.dmg, useAt: false, subtype: b.sub === "W" ? (weapon?.system?.subtype ?? "") : b.sub, source: b.effect, srcUuid: b.srcUuid ?? "" }))];
     const riders = f.ridersOnDamage && version[`t${tier}`]?.some(i => i.useW || i.useD || i.dice || i.useAt) ? (version.fx?.[`t${tier}`] ?? []).filter(x => x.mode === "auto").map(x => ({ ...x, rider: true })) : [];
     const fx = [...[...(version.fx?.all ?? []), ...(version.fx?.[`t${tier}`] ?? []), ...bonus.filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
@@ -2179,6 +2196,10 @@ async function retargetCc(msg, toks) {
   const { resolveShared } = await import("./roll.mjs");
   const res = CC.recheckRows(roll, specs, resolveShared);
   const old = foundry.utils.deepClone(model);
+  // v0.0.588 (playtest 19: a way to re-target after the damage is rolled, before Apply all): the damage rolled for the old targets goes, and is rolled
+  // again for the new rows once the card is updated (each new target's Tier decides its damage)
+  const hadDmg = !!model.dmg;
+  if (hadDmg) delete model.dmg;
   const tokState = new Map(toks.map(t => [t.document.uuid, { preB: !!t.actor?.system?.bloodied, preS: !!t.actor?.system?.strained }]));
   model.rows = res.map(r => ({ ...ccRowOf(r.chk, r.name, r.uuid, roll.chip), ...(tokState.get(r.uuid) ?? {}) }));
   model.tline.names = res.map(r => r.name);
@@ -2188,7 +2209,8 @@ async function retargetCc(msg, toks) {
   const tier = Math.max(...res.map(r => r.chk.tier));
   const upd = { content: CC.replaceCard(msg.content, old, model), "flags.twod12.cc": model, "flags.twod12.ccRoll": roll, "flags.twod12.action.targets": targets, "flags.twod12.action.preStrained": preStrained, "flags.twod12.action.tier": tier, "flags.twod12.action.crit": res.length === 1 && !!res[0].chk.crit, "flags.twod12.action.total": res.length === 1 ? res[0].chk.total : null,
     "flags.twod12.action.results": res.length > 1 ? res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: r.chk.crit, bonuses: f.bonuses ?? [], total: r.chk.total })) : null };
-  try { await msg.update(upd); } catch (e) { ui.notifications.warn("Only the author of this card or the GM can change its targets."); }
+  try { await msg.update(upd); } catch (e) { return ui.notifications.warn("Only the author of this card or the GM can change its targets."); }
+  if (hadDmg) { try { await rollDamage(game.messages?.get?.(msg.id) ?? msg); } catch (e) { console.warn("twod12 | the damage again after a retarget", e); } }
 }
 
 /**

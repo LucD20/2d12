@@ -57,6 +57,7 @@ const bandit = mkTok("ban", "Bandit", 1, -1, [mkItem("bw", "Bulwark", { moment: 
 const farBandit = mkTok("ban2", "Bandit 2", 30, -1, []);
 canvas.tokens.placeables = [paladin, archer, ally, bandit, farBandit];
 const P = t => ({ actor: t.actor, token: t, at: t });
+globalThis.game.combat ??= { started: true, get combatants() { return (globalThis.canvas?.tokens?.placeables ?? []).map(t => ({ tokenId: t.id ?? t.document?.id })); } };   // v0.0.588: Reactions only in a started combat, from its creatures
 let out = await M.collectReactions({ kinds: ["strikeDamage"], subjects: [P(ally)], source: P(bandit), only: "interrupt" });
 console.log("a Strike would damage Krysta:", out.rows.map(r => `${r.actor.name}'s ${r.item.name} on ${r.target.token.name} (${r.dist} sq)`).join("; "), "| the enemy's own Reaction is not offered:", !out.rows.some(r => r.actor.name === "Bandit"));
 out = await M.collectReactions({ kinds: ["strikeDamage"], subjects: [P(paladin)], source: P(bandit), only: "interrupt" });

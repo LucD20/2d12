@@ -43,7 +43,9 @@ export async function pickBar(o) {
   let held = [];
   // v0.0.472 (Lucas, checklist v0.0.471: "my selection locked on orc warrior, clicking on the map didnt remove it"): the selection is held only for a
   // pick made on the map (a token or squares to click); a question with buttons only (Judge's "reduce that damage?") leaves Foundry's selection alone
-  try { held = toks.length ? (globalThis.canvas?.tokens?.controlled ?? []).map(t => t.id) : []; } catch (e) { held = []; }
+  // v0.0.588 (playtest 19: "I had Kaela selected, passed the turn, then it was the Minions, I couldn't unselect Kaela"): o.hold false (the squad's
+  // pick) leaves the selection alone
+  try { held = toks.length && o.hold !== false ? (globalThis.canvas?.tokens?.controlled ?? []).map(t => t.id) : []; } catch (e) { held = []; }
   const reselect = () => { try { for (const id of held) { const t = canvas.tokens?.get?.(id); if (t && !t.destroyed && !t.controlled) t.control?.({ releaseOthers: false }); } } catch (e) { /* gone */ } };
   // v0.0.401 (Lucas: "Don't deselect the token after push"; in target mode he can't select it again): Foundry releases the tokens on the map
   // click's pointer-up, after the pick: while the bar is up (and a moment after) a held token that is released is controlled again at once

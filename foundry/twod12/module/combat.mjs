@@ -80,7 +80,19 @@ export function combatantOf(actor, combat = game.combat) {
   const same = combat.combatants.find(c => c.actor === actor);
   if (same) return same;
   const byId = combat.combatants.filter(c => c.actorId === actor.id);
-  return byId.length === 1 ? byId[0] : null;
+  return byId.length === 1 ? byId[0] : pickAmbiguous(byId, combat.combatant?.id, (globalThis.canvas?.tokens?.controlled ?? []).map(t => t.id));
+}
+/**
+ * v0.0.588 (playtests 18 and 19: "GW1 [AP 0/3, kept 3]" after six Actions): the base actor of an unlinked NPC with copies in the combat matched
+ * several combatants, so combatantOf gave up and spendAP paid nothing. Pure: among them, the creature whose turn it is, else the one whose token
+ * is selected (one only), else null.
+ */
+export function pickAmbiguous(list, currentId, controlledTokenIds = []) {
+  if (!list?.length) return null;
+  const cur = list.find(c => c.id === currentId);
+  if (cur) return cur;
+  const sel = list.filter(c => controlledTokenIds.includes(c.tokenId));
+  return sel.length === 1 ? sel[0] : null;
 }
 
 
@@ -146,7 +158,13 @@ export function advanceAfterAction(st, kind = "") {
 /** Pay the AP of an action. Returns false when the player decides not to go ahead. Does nothing outside combat. */
 export async function spendAP(actor, cost, label = "", { quiet = false, reaction = false, force = false, kind = "" } = {}) {   // force (v0.0.293): no "Not enough AP" question (the roll dialog warned); kind (v0.0.414): the Basic Action's key
   const c = combatantOf(actor);
-  if (!c || !game.combat?.started) return true;
+  if (!game.combat?.started) return true;
+  if (!c) {
+    // v0.0.588: never pay silently for a creature that is in the combat (an ambiguous actor no longer costs nothing without a word)
+    const inIt = (game.combat.combatants ?? []).some(x => x.actorId === actor?.id);
+    if (inIt) { console.warn(`twod12 | ${actor?.name}: its combatant couldn't be told apart (several copies, none taking its turn or selected): ${cost} AP not spent for ${label}`); ui.notifications?.warn?.(`${actor?.name}: select the token that acts, so its AP are spent.`); }
+    return true;
+  }
   // v0.0.243 (book, Reactions): a Reaction is paid with the Reaction Point first, then with AP (kept from the turn, or the turn's own on its own turn).
   const have = getAP(c), rap = reaction ? getRAP(c) : 0, pay = payReaction(cost, have, rap);
   if (c.getFlag(F, "frozen") && pay.fromAp > 0) {
@@ -270,7 +288,7 @@ export class TwoD12Combat extends Combat {
     const { pickBar } = await import("./pickbar.mjs");
     // v0.0.454 (Lucas, playtest 6, D5 "Proposed A"): the token pictures, each with its number; the name on a hover
     const kinds = new Set(alive.map(c => c.name.replace(/\s*\d+$/, "")));
-    const pick = await pickBar({ icon: "fa-people-group", cls: "squadpick", text: `<b>${esc(kinds.size === 1 ? [...kinds][0] : "Minions")}</b> <span class="lb-tag">${alive.length} of the squad left</span><span class="lb-q">Which one goes now?</span>`,
+    const pick = await pickBar({ hold: false, icon: "fa-people-group", cls: "squadpick", text: `<b>${esc(kinds.size === 1 ? [...kinds][0] : "Minions")}</b> <span class="lb-tag">${alive.length} of the squad left</span><span class="lb-q">Which one goes now?</span>`,
       options: alive.map(c => ({ id: c.id, label: c.name, token: c.token?.object ?? null, img: c.token?.texture?.src || c.img || c.actor?.img || "icons/svg/mystery-man.svg", num: /(\d+)\s*$/.exec(c.name)?.[1] ?? "" })) });
     if (!pick || pick === run[0].id) return;
     const order = squadOrderAfter(this.turns, i, pick);

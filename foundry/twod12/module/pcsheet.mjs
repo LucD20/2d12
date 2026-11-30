@@ -206,7 +206,7 @@ export async function pcModel(sheet, ctx) {
   const vLeft = (s.bdt ?? 0) - (s.bodyDamage ?? 0), rLeft = (s.mdt ?? 0) - (s.mindDamage ?? 0);
   const barTip = (name, l, n, max, note) => `<b>${name}</b> ${max - (l + n)} / ${max} · ${note}<br>Damage taken: ${l + n} (Lethal ${l}, Nonlethal ${n})<br>Left click: −1 (take damage); Ctrl + click: −5<br>Shift + click: nonlethal<br>Right click: +1 (heal)`;
   const health = {
-    pool: s.pool, toDown: toDown(s.pool, s.totalDamage), damage: s.totalDamage, down, dominant: dom,
+    pool: s.pool, toDown: toDown(s.pool, s.totalDamage), damage: s.totalDamage, down, dominant: dom, poolLabel: s.isMinion ? "Ticks" : "Health",   // v0.0.588 (checklist bp-log: a Minion's header read "Health 3 / 3")
     bars: [
       { name: "Vigor", pool: "body", value: vLeft, max: s.bdt, neg: vLeft < 0, tag: tags.bloodied ? "BLOODIED" : "",
         seg: barRemainingSegments(d.bodyLethal, d.bodyNonlethal, s.bdt), tip: barTip("Vigor", d.bodyLethal, d.bodyNonlethal, s.bdt, "Bloodied at 0") },

@@ -15,6 +15,7 @@
 //   removed: [uuid], rollMode, forceTier }
 import { EMPOWERED_DIE } from "./roundrules.mjs";   // v0.0.407
 import { esc } from "./util.mjs";
+import { subStyle } from "./chatcards.mjs";   // v0.0.588 (playtest 19: "Ps damage is showing as gold"): each damage type in its own color, as on the chat card
 import { tierProbs, bbCount, bbResolve, BB_NAMES, BB_LIMIT } from "./calc.mjs";
 
 /* ------------------------------------------------------------------ chips */
@@ -115,7 +116,7 @@ export function tally(chips, st) {
     else if (c.kind === "minus") { t.flat -= n; t.flatSrc.push({ name: c.manual ? "Situational" : (c.srcName ?? c.label), v: -n }); }
     else if (c.kind === "emp") { if (c.inc) t.empInc = (t.empInc ?? 0) + n; else t.emp = Math.max(t.emp, n); t.empSrc.push({ name: c.srcName ?? c.label, n }); }   // v0.0.323: "Increase by" adds
     else if (c.kind === "enf") { if (c.inc) t.enfInc = (t.enfInc ?? 0) + n; else t.enf = Math.max(t.enf, n); t.enfSrc.push({ name: c.srcName ?? c.label, n }); }
-    else if (c.kind === "fav") { t.fav = true; t.favBy.push(name === "Favored" ? "Situational" : name); if (c.special === "reload") { t.emp = Math.max(t.emp, 1); t.empSrc.push({ name, n: 1 }); } }
+    else if (c.kind === "fav") { t.fav = true; t.favBy.push(name === "Favored" ? "Situational" : name); }   // v0.0.588 (checklist ans-reload): a Reload Shot is Favored and 1[D] more (reloadTag), no longer Empowered
     else if (c.kind === "doom") { t.doom = true; t.doomBy.push(name === "Doomed" ? "Situational" : name); }
   }
   t.emp += t.empInc ?? 0; t.enf += t.enfInc ?? 0;
@@ -266,6 +267,13 @@ export function tierAvg(tier, tags = [], net = 0) {
 /* ------------------------------------------------------------------ the Tier table */
 /** The Passives' tags of one Tier ("+1d6 Ho" on T1 to T3; Heavy Blows "+2" on T3), the chips that are on only. */
 // v0.0.440 (Lucas, checklist: Smite's dice "need to grow"): a damage chip with a tag (Smite's Reaction Point die) adds to the Tiers too
+/** v0.0.588 (checklist ans-reload: "the dialog preview doesn't automatically update the dice"): a Reload Shot's 1[D] on a Tier, the weapon's die
+ *  that Tier rolls (a Tier with no die adds none; book, Chapter 15, Reload). */
+export const reloadTag = (inp, st, tier) => {
+  if (!chipsOf(inp, st, "shared").some(c => c.special === "reload" && chipOn(c, st))) return [];
+  const m = (tier?.parts ?? []).map(p => String(p.t ?? "")).join(" ").match(/\d*d(\d+)/);
+  return m ? [{ tag: `+1d${m[1]}`, label: "Reload Shot", special: "reload" }] : [];
+};
 export const tierTags = (inp, st, n) => chipsOf(inp, st, "shared").filter(c => (c.row === "passives" || c.special === "smite" || c.special === "steadyde") && c.tag && (c.tiers ?? [1, 2, 3]).includes(n) && chipOn(c, st));
 /** One Tier's pool lines: [{ pool, text ("1d8 + 2 Sl"), tags: ["+2"] }]; a pool with no damage is left out (no "0" lines). */
 export function poolLines(tier, tags = []) {
@@ -401,7 +409,7 @@ export function tierStats(inp, st, v) {
   const pct = inp.showOdds && !inp.hideDef && !inp.save && !v?.noTiers;
   const odds = pct ? live.map(c => ({ name: c.name, o: oddsOf(creatureCalc(inp, st, c.uuid), crit) })) : [];
   const out = {};
-  for (const n of [1, 2, 3]) out[n] = { avg: inp.showAvg ? tierAvg(v?.tiers?.[n], tierTags(inp, st, n), net) : 0, odds: odds.map(x => ({ name: x.name, p: x.o[n - 1] })) };
+  for (const n of [1, 2, 3]) out[n] = { avg: inp.showAvg ? tierAvg(v?.tiers?.[n], [...tierTags(inp, st, n), ...reloadTag(inp, st, v?.tiers?.[n])], net) : 0, odds: odds.map(x => ({ name: x.name, p: x.o[n - 1] })) };
   out.crit = { avg: 0, odds: crit ? odds.map(x => ({ name: x.name, p: x.o[3] })) : [] };
   return out;
 }
@@ -452,7 +460,7 @@ const DEF_NAME = { AD: "Armor Defense", WD: "Ward Defense" };
  */
 export function dualHtml(inp, st, v, can = false) {
   const ws = inp.dual?.weapons ?? [], cur = ws.find(w => w.id === inp.dual.current) ?? ws[0];
-  const dmg = (tiers, n) => { const lines = poolLines(tiers?.[n], []); const riders = (tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join(""); const d = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(x => `${esc(x.t)}${x.sub ? ` <b class="rd-sub">${esc(x.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> '); return d || riders ? `${d}${riders}` : "&mdash;"; };
+  const dmg = (tiers, n) => { const lines = poolLines(tiers?.[n], []); const riders = (tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join(""); const d = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(x => `${esc(x.t)}${x.sub ? ` <b class="rd-sub" style="${subStyle(x.sub)}">${esc(x.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> '); return d || riders ? `${d}${riders}` : "&mdash;"; };
   const head = `<div class="rdd-r rdd-h"><b></b>${ws.map(w => `<span><b>${esc(w.name)}</b> <small>${esc(w.hand)}</small></span>`).join("")}</div>`;
   const dist = `<div class="rdd-r"><b>Distance</b>${ws.map(w => `<span>${esc(w.dist || "—")}</span>`).join("")}</div>`;
   const fa = n => (can ? ` data-force="${n}"` : "");
@@ -497,9 +505,9 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
       const stats = tierStats(inp, st, v);
       const name = (n, label) => (can ? `<button type="button" class="rd-tforce" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">${label}</button>` : label);
       const tierText = n => {
-        const tags = tierTags(inp, st, n);
+        const tags = [...tierTags(inp, st, n), ...reloadTag(inp, st, v.tiers?.[n])];
         const lines = poolLines(v.tiers?.[n], []);
-        const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
+        const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub" style="${subStyle(s.sub)}">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
         const bon = tags.map(c => ` <span class="rdc-chg">${esc(c.tag)} ${esc(c.label)}</span>`).join("");
         const riders = (v.tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join("");
         const avg = stats[n]?.avg ? `<span class="rdc-avg">avg ${stats[n].avg}</span>` : "";
@@ -532,9 +540,9 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
     const stats = tierStats(inp, st, v), can = inp.canForce && !inp.save;
     const name = (n, label) => (can ? `<button type="button" class="rd-tforce" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">${label}</button>` : label);
     const tierText = n => {
-      const tags = tierTags(inp, st, n);
+      const tags = [...tierTags(inp, st, n), ...reloadTag(inp, st, v.tiers?.[n])];
       const lines = poolLines(v.tiers?.[n], []);
-      const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
+      const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub" style="${subStyle(s.sub)}">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
       const bon = tags.map(c => ` <span class="rdc-chg">${esc(c.tag)} ${esc(c.label)}</span>`).join("");
       const riders = (v.tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join("");
       const avg = stats[n]?.avg ? `<span class="rdc-avg">avg ${stats[n].avg}</span>` : "";

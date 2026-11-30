@@ -1,0 +1,17 @@
+--- (1) the AP of copies
+the one whose turn it is: w2 | else the one selected: w1 | two selected: null | none: null
+wired: combatantOf uses it: true | spendAP warns instead of paying silently: true
+--- (2) Lay On Hands' straight line (squares of 100 px)
+on the line (2,1): true | off it (0,2): false | where it starts: true | straight ahead (3,0) toward (4,0): true
+the card's words become the setting: true | read by the drag: true
+--- (3) Reactions only from the combat's creatures
+in it: true | not in it: false | no combat: false
+no Reactions without a started combat: true
+--- (4) the HUD's order
+Actions, the default: Judge, Binding Light, Lay On Hands, Smite
+Basic, by name: Advance, Charge, Trip
+a dragged order wins, the others after: Smite, Judge, Binding Light, Lay On Hands
+a drag (Smite before Judge): s,j,b,l | to the end: b,l,s,j
+--- (5) a Reload Shot's die
+its die takes the Tier's pool and type: true | a Tier with no die adds none: true
+no longer Empowered in the dialog's tally: true | its Tiers show it: true

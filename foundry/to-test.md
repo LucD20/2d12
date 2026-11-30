@@ -28,25 +28,79 @@ Expect: Everything looks as it did on v0.0.586: no unstyled element, no default 
 
 ## The HUD
 
+### hud-order · v0.0.588 · The HUD's Action order
+Do: Select Aveline. Look at her Actions tab and Basic tab; drag Smite onto another Action; reload Foundry; then right-click the Actions tab.
+Expect: By default the Actions tab is by AP (Judge, 0 AP, first; then 1 AP, and so on; the same cost by name) and the Basic tab by name. The drag moves Smite there and it stays after the reload (only for you). The right-click puts the default order back.
+
+### charge-auto · v0.0.588 · Charge starts its movement
+Do: Durgan targets an Orc Warrior 5 squares away and uses Charge from the HUD.
+Expect: The Charge's Line bar opens at once (no need to click the card's button).
+
+
 ## Starting a combat
 
-### regain-found · v0.0.584 · The creature whose turn ended regains with no console line
-Do: Start a combat with the four pregens and the Orc Warriors; play two rounds, ending each turn with End Turn (the last creature of round 1 too).
-Expect: Each creature's Turn Log shows "AP regained" at the end of its own turn. The console shows no "its turn ended without its regain" line. If one shows, paste it.
+### squad-unselect · v0.0.588 · Picking a Minion after a PC's turn
+Do: With Kaela selected, End Turn into the Goblin Sneaks' squad.
+Expect: The "Which one goes now?" bar shows, and clicking empty map unselects Kaela; clicking a goblin's token selects it.
 
+
+### regain-found · v0.0.588 · Copies of one creature spend their own AP
+Rev: 1
+Do: Start a combat with the four pregens, two Grave Wisps and three Goblin Sneaks, the copies placed by copy-paste. Play two rounds; on each wisp's and goblin's turn, use Actions from its HUD and End Turn.
+Expect: Each copy's Turn Log and the Encounter Log show its own AP spent (no "[AP 0/3, kept 3]" after a turn of Actions). If a creature's AP can't be told apart, a warning says "select the token that acts" instead of a free Action. No "its turn ended without its regain" in the console; paste any that shows, with the version.
 ## The roll dialog
 
-### ans-reload · v0.0.582 · A Reload Shot adds 1[D]
-Do: Give Kaela a Crossbow from the compendium (in both hands), target the Orc Warrior and use her Basic Attack with the Reload shot chip on; roll until a Tier 2 or 3.
-Expect: The roll is Favored. The damage shows the Crossbow's die twice (Tier 2: 2 + 2d4!, a "Reload Shot" die beside the weapon's), no Empowered 1d6!, and Kaela's Empowered (if she has it) is not spent. The Crossbow is unloaded afterwards.
+### rd-colors · v0.0.588 · Damage types and the Critical row in the roll dialog
+Do: Open a Grave Wisp's Guttering Glance (Psychic) against Sylwen, in the dark scheme.
+Expect: "Ps" shows in Psychic's own color in the Tier rows (not gold); the Critical row's [R] and dice are as light as the Tier rows' (not dark red and blue).
 
+
+### ans-reload · v0.0.588 · A Reload Shot adds 1[D]
+Rev: 1
+Do: Give Kaela a Crossbow from the compendium (in both hands), target the Orc Warrior, open her Basic Attack and turn on the Reload shot chip; look at the Tier rows, then roll until a Tier 2 or 3.
+Expect: Before the roll, Tiers 2 and 3 show "+1d4 Reload Shot" (the Crossbow's die) and the averages grow; Tier 1 (no die) shows none. The roll is Favored, with no Empowered. The chat breakdown shows the Crossbow's dice together in one block (2d4!), not a separate untyped die.
 ## Chat cards
+
+### multi-card · v0.0.588 · A card of several targets
+Do: Kaela Strafes three goblins (one Engaged with Durgan, for its Bane), rolls, then the damage. Before Apply all, target two other creatures and click the card's target button.
+Expect: No "Doomed: the two lowest ..." line; each target's "AD 13 · 1 Boon · Doomed" has its words in color. One Apply all for the card, none for each Tier. The shared dice are larger. The target button is there after the damage: the card's rows and damage are rebuilt for the new targets (the damage is rolled again).
+
+### states-text · v0.0.588 · Bloodied and Strained say what they do
+Do: Make Durgan Bloodied and Strained; open his sheet's Effects tab.
+Expect: Bloodied: Steadiness −1 and his space open to passing creatures; Strained: Speed −2 (minimum 1). No "No effect by itself".
+
 
 ## Conditions and their Tiers
 
 ## Movement
 
+### lay-line · v0.0.588 · Lay On Hands moves in a straight line toward its target
+Do: Durgan targets Aveline 4 squares away on a diagonal-and-straight path, uses Lay On Hands and drags his Setup's Advance off the line, then along it.
+Expect: Off the straight line toward Aveline: refused ("that square is off the line"). Along it: allowed, at most 5 squares, never into her square.
+
+### waypoint-creature · v0.0.588 · A ruler waypoint on a creature's square
+Do: Kaela drags with Foundry's ruler, placing a waypoint on Aveline's square, and ends 2 squares past her.
+Expect: The movement is allowed (only its last square can't be in a creature's space). Ending on Aveline's square is still refused.
+
+### diag-area · v0.0.588 · The diagonal count in a granted movement's area
+Do: Kaela Advances 1 square diagonally, then uses Quick Shots (its Evade 2 starts by itself).
+Expect: The Evade's area counts her next diagonal as the second of the turn (2 squares): one diagonal step reaches, two don't.
+
+
 ## Reactions and Judge
+
+### rx-combat · v0.0.588 · Only creatures in the combat react
+Do: Place a second Grave Wisp outside the combat (not in the tracker) next to Durgan, start a combat without it, and move Aveline past both wisps. Then end the combat and move Aveline past an Orc Warrior.
+Expect: Only the wisp in the combat is offered a Reaction. With no combat, nobody is.
+
+### rx-back · v0.0.588 · Move back from the Reaction stack; its place
+Do: Move a Grave Wisp next to Aveline so her Rebuke triggers.
+Expect: The stack sits above the HUD (not over it). Its triggering row has a Back button: it moves the wisp back (Shift: to where it started), the squares refunded.
+
+### triggered-bg · v0.0.588 · The "Triggered:" line on a card
+Do: Let Aveline's Rebuke resolve on an Orc Warrior's movement.
+Expect: The "Triggered: Aveline · Rebuke" block under the card has a solid background, in both schemes.
+
 
 ## Areas, light and Cover
 
@@ -63,8 +117,8 @@ Do: Make a new world (or update the Goblin Sneak from the compendium). Place a G
 Expect: The goblin's sheet, HUD and token bar show 3 ticks. The Tier 2 removes 2: the goblin has 1 tick left and counts as Bloodied. Any damaging hit then puts it Down. The Encounter Log reads "2 ticks (of N damage)", then "1 tick".
 
 
-### bp-log · v0.0.582 · A card's Bloodied line, a Minion's ticks, a Zone
-Do: Bloody the Orc Warrior, then hit it with Durgan's Drawing Light (its Bloodied line). Hit a Goblin Sneak with Kaela's Basic Attack for a Tier 2. Let the Ogre Chieftain's Crack the Ground land on Aveline. Copy the Encounter Report.
-Expect: The orc's States line reads "Orc Warrior (Bloodied): Drawing Light: ..." once, beside its one "→ Bloodied"; the goblin's line reads "2 ticks (of N damage)" with nothing in Reduced and no Attempted above 100%; Aveline's line reads "Aveline is in Crack the Ground (a Zone)".
-
+### bp-log · v0.0.588 · A Minion's sheet reads Ticks
+Rev: 1
+Do: Open a Goblin Sneak's sheet.
+Expect: Its header line reads "Ticks 3 / 3" (it read "Health 3 / 3"), above its Ticks bar.
 ## Windows

@@ -5,7 +5,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 27.8 | 320 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 36.3 | 374 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 36.5 | 375 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 49.4 | 515 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 12.6 | 221 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 7.2 | 105 |
@@ -61,42 +61,42 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 59:   ### A Turn With 0 AP
 - 63:   ### Losing and Gaining Action Points
 - 70: ## Reactions
-- 91:   ### What a Reaction Responds To
-- 97:   ### A Reaction's Target
-- 116:   ### Disrupting Actions
-- 126:   ### Entering a Square
-- 137:   ### Moving Closer
-- 141:   ### Moving Away
-- 154:   ### Moving Within N Squares
-- 162:   ### Ends Its Turn
-- 166: ## Actions
-- 172:   ### Setup
-- 182:   ### Targets
-- 186:   ### Willing and Unwilling
-- 190:   ### Requirements
-- 194:   ### 0 AP Actions
-- 198:   ### Linked Actions
-- 214:   ### Targets of Effects
-- 222:   ### Effect Timing
-- 230:   ### Buffs
-- 238:     #### Stacking
-- 258:   ### Frequency
-- 264:     #### At-will
-- 272:     #### Turn
-- 276:     #### Round
-- 280:     #### Encounter
-- 284:     #### Daily
-- 288: ## Versus
-- 292:   ### Defenses
-- 307: ## Rounds and Durations
-- 311:   ### Until
-- 315:   ### Your Next Action
-- 321:   ### Rounds
-- 330:   ### End of Turn
-- 336:   ### End of Encounter
-- 340: ## Escalation
-- 356:     #### Escalation Die
-- 360:   ### Momentum
+- 92:   ### What a Reaction Responds To
+- 98:   ### A Reaction's Target
+- 117:   ### Disrupting Actions
+- 127:   ### Entering a Square
+- 138:   ### Moving Closer
+- 142:   ### Moving Away
+- 155:   ### Moving Within N Squares
+- 163:   ### Ends Its Turn
+- 167: ## Actions
+- 173:   ### Setup
+- 183:   ### Targets
+- 187:   ### Willing and Unwilling
+- 191:   ### Requirements
+- 195:   ### 0 AP Actions
+- 199:   ### Linked Actions
+- 215:   ### Targets of Effects
+- 223:   ### Effect Timing
+- 231:   ### Buffs
+- 239:     #### Stacking
+- 259:   ### Frequency
+- 265:     #### At-will
+- 273:     #### Turn
+- 277:     #### Round
+- 281:     #### Encounter
+- 285:     #### Daily
+- 289: ## Versus
+- 293:   ### Defenses
+- 308: ## Rounds and Durations
+- 312:   ### Until
+- 316:   ### Your Next Action
+- 322:   ### Rounds
+- 331:   ### End of Turn
+- 337:   ### End of Encounter
+- 341: ## Escalation
+- 357:     #### Escalation Die
+- 361:   ### Momentum
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 

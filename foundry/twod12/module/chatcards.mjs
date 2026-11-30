@@ -12,7 +12,7 @@ import { bbKey, bbResolve, BB_LIMIT, BB_NAMES } from "./calc.mjs";
 /** The subtypes' names and the card's ink for them (brief section 3; the others keep the system's ink). */
 export const SUBS = Object.fromEntries(Object.entries(TWOD12.subtypes).filter(([k]) => k).map(([k, n]) => [k, [n, TWOD12.subtypeInk[k]]]));   // v0.0.457: config.mjs's colors (one hue a type)
 const subInk = s => SUBS[s]?.[1] ?? "#4a443b";
-const subStyle = s => `color:${subInk(s)};--sc-d:${TWOD12.subtypeColors?.[s] ?? subInk(s)}`;
+export const subStyle = s => `color:${subInk(s)};--sc-d:${TWOD12.subtypeColors?.[s] ?? subInk(s)}`;
 export const subName = s => SUBS[s]?.[0] ?? (s || "Untyped");
 /** A subtype's code in its color ("Ho"). */
 export const subCode = s => (s ? `<span class="cc-sub" style="${subStyle(s)}">${esc(s)}</span>` : "");
@@ -327,11 +327,12 @@ const playerFoot = txt => `<div class="cc-pfoot">${esc(txt)}</div>`;
 export function keptNote(r) {
   if (!r.dropped) return "";
   const kept = `${dieValue(r.d1)} · ${dieValue(r.d2)}`;
-  if (r.state === "doomed") return `Doomed: the two lowest, ${kept}, no Doubles`;
+  if (r.state === "doomed") return "";   // v0.0.588 (playtest 19: "No reason to include what doomed is on a multi-target chat card"); its word is colored (defHtml)
   if (r.state === "favored") return r.triple ? `Favored: three of a kind, a Critical` : r.doubles ? `Favored: the two highest, ${kept}, and a pair: Doubles${r.tier > r.base ? `, Tier ${r.base} ↑ Tier ${r.tier}` : ""}` : `Favored: the two highest, ${kept}`;
   return `Normal: the first two, ${kept}`;
 }
-const defText = (r, hide) => [hide ? "" : `${r.dcLabel ?? "DC"} ${r.dc}`, r.banes ? `${r.banes} Bane${r.banes === 1 ? "" : "s"}` : "", r.boons ? `${r.boons} Boon${r.boons === 1 ? "" : "s"}` : "", r.state === "favored" ? "Favored" : r.state === "doomed" ? "Doomed" : ""].filter(Boolean).join(" · ");
+/** v0.0.588 (playtest 19: "do make '1 Boon · Doomed' colored"): a target's Defense line, its words in their colors (Boons, Banes, Favored, Doomed). */
+const defHtml = (r, hide) => [hide ? "" : esc(`${r.dcLabel ?? "DC"} ${r.dc}`), r.banes ? `<span class="cc-w-bane">${r.banes} Bane${r.banes === 1 ? "" : "s"}</span>` : "", r.boons ? `<span class="cc-w-boon">${r.boons} Boon${r.boons === 1 ? "" : "s"}</span>` : "", r.state === "favored" ? '<span class="cc-w-fav">Favored</span>' : r.state === "doomed" ? '<span class="cc-w-doom">Doomed</span>' : ""].filter(Boolean).join(" \u00b7 ");
 const critLine = (m, rows, hide) => {
   if (!m.critHtml || !rows.some(r => r.tier === 3)) return "";
   const any = rows.some(r => r.crit);
@@ -374,14 +375,14 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   }
   // several targets: zero-footer layout (⊕ Retarget + Damage / Apply all on the Shared Roll bar)
   const sh = m.shared ?? {};
-  const reBtn = view.author && !m.locked && !m.dmg && m.tline?.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="${esc(m.tline?.retargetKind ?? "retargetAction")}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
+  const reBtn = view.author && !m.locked && !(m.dmg?.rows ?? []).some(x => x.applied) && m.tline?.retarget !== false ?   /* v0.0.588: also after the damage, until a row is applied */ `<button type="button" class="cc-icon" data-twod12="${esc(m.tline?.retargetKind ?? "retargetAction")}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
   const sharedBar = actHtml => `<div class="cc-shared"><span class="cc-shl">${(sh.d ?? []).map(dieGroup).join("")}${sh.mod ? `<span class="cc-shmod">${sg(sh.mod)}</span>` : ""}</span><span class="cc-shr">${reBtn}${actHtml}</span></div>${(m.applied ?? []).length ? `<div class="cc-applied-row"><span class="cc-bl">Applied</span> ${m.applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}"><i class="fa-solid fa-sparkles"></i>${esc(a.name)}</a>` : esc(a.name))).join(" ")}</div>` : ""}`;
   const isNoEffect = rs => !rs.length || (rs.length === 1 && /^no effect\.?$/i.test(String(rs[0]).replace(/<[^>]+>/g, "").trim()));
   if (m.dmg) {
     const d = dmgParts(m.dmg, view, { riders: false, idp: "d" });
     const tiers = [...new Set([...rows.map(r => r.tier), ...d.groups.map(g => g.tier)])].filter(t => t > 0).sort((a, b) => b - a);
     const nameBtn = (r, k) => `<button type="button" class="cc-cnbtn" data-cc-toggle="l${k}" aria-expanded="false"><span class="cc-cname">${esc(r.name)}</span></button>`;
-    const ladderPanel = (r, k) => `<div class="cc-break cc-lad" data-cc-panel="l${k}"><div class="cc-ladcap">${esc(defText(r, hide))}${hide ? "" : ` · rolled ${Number(r.total) || 0}`}</div>${ladderHtml(r, { hide, id: `l${k}` })}</div>`;
+    const ladderPanel = (r, k) => `<div class="cc-break cc-lad" data-cc-panel="l${k}"><div class="cc-ladcap">${defHtml(r, hide)}${hide ? "" : ` · rolled ${Number(r.total) || 0}`}</div>${ladderHtml(r, { hide, id: `l${k}` })}</div>`;
     const tgroups = tiers.map(t => {
       const who = rows.map((r, k) => ({ r, k })).filter(x => x.r.tier === t);
       const gi = d.groups.findIndex(g => g.tier === t), g = gi >= 0 ? d.groups[gi] : null;
@@ -390,9 +391,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
       const noEff = !hasDmg && isNoEffect(rawRiders);
       const dline = noEff ? '<span class="cc-noeff">No effect.</span>' : g ? d.poolBtnOf(gi) : poolLines(m.outcomes?.[t]?.parts);
       const dbreak = !noEff && g ? d.poolBreakOf(gi) : "";
-      const pend = g ? (g.rows ?? []).filter(i => d.rows[i] && !d.rows[i].applied) : [];
-      const oneLine = new Set(who.map(({ r }) => String(r.name ?? "").replace(/\s+\d+$/, ""))).size === 1 && who.length > 1;
-      const all = view.author && !view.hideTgt && pend.length > 1 && !oneLine ? `<button type="button" class="cc-btn small primary cc-gall" data-twod12="ccApplyAll" data-group="${gi}">Apply all</button>` : "";
+      const all = "";   // v0.0.588 (playtest 19: "I dont think we need the apply all button per tier, just in general"): the card's one Apply all (allTop)
       const riders = noEff ? "" : rawRiders.map(riderHtml).join("");
       const oneRow = ({ r, k }) => {
         const di = d.rows.findIndex(x => (x.uuid && x.uuid === r.uuid) || (!x.uuid && x.name === r.name));
@@ -420,8 +419,8 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   const dmgTop = m.hasDamage ? `<button type="button" class="cc-btn small primary" data-twod12="rollDamage"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>` : "";
   const stem = n => String(n ?? "").replace(/\s+\d+$/, "");
   const preRow = ({ r, k }) => {
-    const def = defText(r, hide);
-    const meta = def ? `<span class="cc-cdef">${esc(def)}</span>` : "";
+    const def = defHtml(r, hide);
+    const meta = def ? `<span class="cc-cdef">${def}</span>` : "";
     const tot = hide ? "" : `<span class="cc-svtot">${esc(r.total)}</span>`;
     return `<div class="cc-trow cc-mtrow"><button type="button" class="cc-cnbtn" data-cc-toggle="r${k}" aria-expanded="false"><span class="cc-cname">${esc(r.name)}</span>${meta}${tot}${chevSvg}</button>${keptNote(r) ? `<div class="cc-muted cc-kept">${esc(keptNote(r))}</div>` : ""}${breakdownHtml(r, { hide, id: `r${k}` })}</div>`;
   };

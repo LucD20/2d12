@@ -20,7 +20,7 @@ for (const k of ["advance", "safeMovement", "crawl", "stand", "charge", "relocat
 const card = n => ALLDOCS.find(d => d.type === "action" && d.name === n);
 for (const n of ["Rolling Shot", "Double Shot"]) { const d = card(n); console.log(`${n}:`, d.system.versions.map(v => JSON.stringify(A.pureMove({ traits: traits(d.system.traits) }, v))).join(" | ")); }
 const src = f => fs.readFileSync(ROOT + f, "utf8"), act = src("module/actions.mjs"), mv = src("module/move.mjs");
-console.log("wired: no card when the banner takes it", act.includes("const cmsg = bannerMove ? null : await ChatMessage.create({"), "| the movement tag (v0.0.197)", mv.includes("if (cfg.banner && kind !== \"charge\") { showRange(c, n); moveBanner(c, kind, n, cfg.banner, { ap: cfg.bannerAp ?? 0 }); return true; }"),
+console.log("wired: no card when the banner takes it", act.includes("const cmsg = bannerMove ? null : await ChatMessage.create({"), "| the movement tag (v0.0.197)", mv.includes("if (cfg.banner && kind !== \"charge\") { showRange(c, n, null, diagParOf(c)); moveBanner(c, kind, n, cfg.banner, { ap: cfg.bannerAp ?? 0 }); return true; }"),
   "| one Turn Log line when it ends (v0.0.200)", mv.includes('await logMoveDone(c, { ...makeLine("move", name, after + ap, after,'), "| End, Advance instead (on the strip, v0.0.198)", src("module/carousel.mjs").includes('btn("endmove"') && src("module/carousel.mjs").includes('data-tc="evadeadv"'), "| closes on a turn change", mv.includes('on("combatTurnChange", () => finish(false));'));
 console.log("--- the Talent filter bar");
 const cw = src("module/classwindow.mjs"), css = src("styles/system.css");

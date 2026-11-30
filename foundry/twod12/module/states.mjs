@@ -1,4 +1,4 @@
-// Health states (v0.0.243, pack R; book, Chapter 4): Bloodied and Strained have no effect by themselves. They are hooks: every creature knows when a
+// Health states (v0.0.243, pack R; book, Chapter 4): Bloodied and Strained (v0.0.535: Bloodied lowers Steadiness by 1 and opens its space, Strained lowers Speed by 2; the book, Chapter 4) are also hooks: every creature knows when a
 // creature it perceives becomes one, so the system says so in the chat (a system line), and the class's Escalation hooks read them: an "Escalation hook"
 // setting on a Feature (Kindled Wrath: an ally within 5 squares becomes Bloodied or goes Down; Thrill of the Kill: the mark goes Down, mark.mjs).
 // The active GM's client does it after a damage update.

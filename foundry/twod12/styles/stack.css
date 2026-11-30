@@ -12,11 +12,11 @@
 #twod12-stack.twod12-stack-host {
   position: fixed;
   right: 320px;
-  bottom: 148px;
+  bottom: 190px;   /* v0.0.588 (playtest 14: "inside the HUD area"): above the HUD bar (6px + 172px tall) with a 12px gap */
   z-index: 65;
   width: 340px;
   max-width: calc(100vw - 340px);
-  max-height: calc(100vh - 220px);
+  max-height: calc(100vh - 262px);
   overflow-y: auto;
   pointer-events: auto;
 }
@@ -237,7 +237,8 @@
 .twod12-rx-chain {
   margin-top: 6px;
   padding: 6px 8px 6px 10px;
-  background: var(--ui-rx-bg);
+  background: linear-gradient(var(--ui-rx-bg), var(--ui-rx-bg)), var(--ui-panel);   /* v0.0.588 (playtest 19: "transparent background"): the tint over the card panel, it sits after the card */
+  border: 1px solid var(--ui-border);
   border-left: 3px solid var(--ui-btn-rx-border);
   border-radius: var(--ui-radius-sm);
   font-family: var(--ui-font-body);

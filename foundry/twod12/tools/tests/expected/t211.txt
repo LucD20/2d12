@@ -10,7 +10,7 @@ hidden Defenses: labels Tier 1 · Tier 2 · Tier 3 | the arrow in the middle of 
 --- several targets, one roll: each its own Defense, Boons, Banes, Favored, Doomed
 Bandit Thug     total 18 base 2 tier 2 crit false | kept 9 · 7 | 
 Grave Wisp      total 18 base 2 tier 3 crit false | kept 9 · 7 | Favored: the two highest, 9 · 7, and a pair: Doubles, Tier 2 ↑ Tier 3
-Ogre Chieftain  total 16 base 2 tier 2 crit false | kept 7 · 7 | Doomed: the two lowest, 7 · 7, no Doubles
+Ogre Chieftain  total 16 base 2 tier 2 crit false | kept 7 · 7 | 
 a Boon on one, a Bane and another DC on the other: Bandit Thug 19 vs 13: Tier 2 | Other 17 vs 17: Tier 2
 Boon · Bane lines name their source: boon 1 Flanking | bane -1 Frightened
 dice still needed: a Favored target on a 2d12 roll: {"d12":1,"boon":0,"bane":0} | 3 Boons with 1 rolled: {"d12":0,"boon":0,"bane":0}

@@ -120,6 +120,7 @@ const tkOrc = mkTok("tOrc", orcWithRx, 100, 100, -1);
 const tkSyl = mkTok("tSyl", syl, 200, 100, 1);
 const tkKae = mkTok("tKae", kaela, 200, 100, 1);
 globalThis.canvas.tokens.placeables = [tkOrc, tkSyl, tkKae];
+globalThis.game.combat ??= { started: true, get combatants() { return (globalThis.canvas?.tokens?.placeables ?? []).map(t => ({ tokenId: t.id ?? t.document?.id })); } };   // v0.0.588: Reactions only in a started combat, from its creatures
 const rxVsSyl = await MM.collectReactions({ kinds: ["enemyAway"], subjects: [{ actor: syl, token: tkSyl, at: tkSyl }] });
 const rxVsKae = await MM.collectReactions({ kinds: ["enemyAway"], subjects: [{ actor: kaela, token: tkKae, at: tkKae }] });
 console.log("collectReactions Feint Critical (vs Sylwen open/blocked | vs Kaela open/blocked):",

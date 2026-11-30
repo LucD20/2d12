@@ -84,6 +84,7 @@ const pal = mkTok("pal", "Nari", 2, 1, [mkItem("sof", "Shield of Faith", { momen
 const arc = mkTok("arc", "Lana", 6, 1, [mkItem("cs", "Covering Shot", { moment: "strikeDamage", momentRange: 10, momentTarget: "source" })], "p2");
 const kry = mkTok("kry", "Krysta", 0, 1, []), ban = mkTok("ban", "Bandit", 1, -1, []);
 canvas.tokens.placeables = [pal, arc, kry, ban];
+globalThis.game.combat ??= { started: true, get combatants() { return (globalThis.canvas?.tokens?.placeables ?? []).map(t => ({ tokenId: t.id ?? t.document?.id })); } };   // v0.0.588: Reactions only in a started combat, from its creatures
 globalThis.fromUuid = async u => docs[u] ?? null; globalThis.fromUuidSync = u => docs[u] ?? null;
 const wait = M.damageMoment(kry.actor, { B: { l: 9, n: 0 }, M: { l: 0, n: 0 } }, { uuid: "Actor.ban", strike: true }, true);
 await tick();

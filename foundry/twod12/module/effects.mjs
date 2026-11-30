@@ -156,7 +156,7 @@ export async function applyFeintNoReactions(targetActor, feinter, origin = null)
 export const shortName = n => String(n ?? "").replace(/^\s*Effect:\s*/i, "");
 
 /**
- * Banes from the creature's own state. v0.0.243 (pack R; book, Health States): Bloodied and Strained have no effect by themselves any more (they are
+ * Banes from the creature's own state. v0.0.243 (pack R; book, Health States): Bloodied and Strained give no Banes any more (their effects since v0.0.535 are Steadiness, the open space and Speed, not Banes; they are also
  * hooks other cards use: "when an ally becomes Bloodied", "against a Strained target"); their Banes are gone.
  */
 export function derivedMods(actor) {

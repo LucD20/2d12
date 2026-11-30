@@ -26,7 +26,7 @@ the squares a Reaction could come back to (range 3, from 0): [2,1,0] | closer, b
   That damage is reduced by @Reduce[1+pow]{1 + Pow}.
   @Condition[half-blinded|eot]{Half-Blinded (EoT)}.
   @Condition[blinded|eot]{Blinded (EoT)}.
-  You @Move[advance|distance:5]{Advance up to 5 squares} in a straight line toward the target.
+  You @Move[advance|distance:5|line:target]{Advance up to 5 squares in a straight line toward the target}.
   You @Move[advance|distance:speed]{Advance}.
 --- Half-Blinded, the Zone's Guard
 the Guard row: {"on":true,"who":"allies","self":true,"formula":"@origin.pow"} | active: true | its sentence: Its squares are Difficult Terrain for enemies. Allies inside, and the Paladin, gain Guard equal to the origin's Power Modifier at the start of each of their turns.

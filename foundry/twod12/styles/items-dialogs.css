@@ -208,6 +208,12 @@
 .twod12-type .twod12.rolldlg .rdc-pv.v { color: var(--ui-vig-ink); font-weight: 700; }
 .twod12-type .twod12.rolldlg .rdc-pv.r { color: var(--ui-res-ink); font-weight: 700; }
 .twod12-type .twod12.rolldlg .rdc-pv .rd-sub { color: var(--ui-gold); }
+/* v0.0.588 (playtest 19: "Critical dice colors on the roll dialog are too dark, the red and the blue"): the Critical row is the card's own text;
+   its pool colors take the Tier rows' inks */
+.twod12-type .twod12.rolldlg .rdc-tier .pool-b { color: var(--ui-vig-ink); font-weight: 700; }
+.twod12-type .twod12.rolldlg .rdc-tier .pool-m { color: var(--ui-res-ink); font-weight: 700; }
+.twod12-type .twod12.rolldlg .rdc-tier i.dt-body { color: var(--ui-vig-ink); }
+.twod12-type .twod12.rolldlg .rdc-tier i.dt-mind { color: var(--ui-res-ink); }
 .twod12-type .twod12.rolldlg .rdc-chg { color: var(--ui-ok-ink); font-weight: 600; font-size: 12.5px; }
 .twod12-type .twod12.rolldlg .rdc-avg { color: var(--ui-faint); font-size: 12px; margin-left: 0.5em; white-space: nowrap; }
 .twod12-type .twod12.rolldlg .rdc-l .rd-rider { display: inline; margin: 0; }

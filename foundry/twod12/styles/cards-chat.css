@@ -868,6 +868,11 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-shr { display: inline-flex; align-items: center; gap: 5px; }
 .twod12-type .twod12.chat.cc .cc-card .cc-bl { font-size: 11px; font-weight: 700; color: var(--ui-mute); text-transform: uppercase; letter-spacing: 0.03em; }
 .twod12-type .twod12.chat.cc .cc-card .cc-shmod { font-size: 12px; font-weight: 600; color: var(--ui-mute); }
+/* v0.0.588 (playtest 19: "The dice icon and numbers are also a bit too small"): the shared roll's dice on a card of several targets, larger */
+.twod12-type .twod12.chat.cc .cc-card .cc-shared .cc-die,
+.twod12-type .twod12.chat.cc .cc-card .cc-shared .cc-die svg { width: 26px; height: 26px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-shared .cc-die svg text { font-size: 13px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-shared .cc-shmod { font-size: 14px; font-weight: 700; color: var(--ui-ink); }
 .twod12-type .twod12.chat.cc .cc-card .cc-cnbtn {
   all: unset;
   display: inline-flex;
@@ -1226,3 +1231,9 @@
   white-space: normal;
 }
 .twod12-type .twod12.chat.sysline a.content-link > i { display: none; }
+
+/* v0.0.588 (playtest 19): a target's Boons, Banes, Favored and Doomed on a card of several targets, in their colors */
+.twod12-type .twod12.chat .cc-w-boon { color: var(--ui-boon); font-weight: 700; }
+.twod12-type .twod12.chat .cc-w-bane { color: var(--ui-bane); font-weight: 700; }
+.twod12-type .twod12.chat .cc-w-fav { color: var(--ui-ok-ink); font-weight: 700; }
+.twod12-type .twod12.chat .cc-w-doom { color: var(--ui-bane); font-weight: 700; }

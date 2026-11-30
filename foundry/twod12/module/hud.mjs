@@ -22,6 +22,8 @@ export function registerHudSettings() {
   // v0.0.390 (PACK HUD2): the party strip, the fold, and the Reaction alert (Lucas: "it can pass unnoticed"), each its own setting
   game.settings.register(F, "hudParty", { name: "HUD: the party strip", hint: "With no token selected, a small card for each player character (AD, WD, Speed, Rally Points, AP, Escalation, Vigor and Resolve).", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });
   game.settings.register(F, "hudFolded", { name: "HUD folded", scope: "client", config: false, type: Boolean, default: false, onChange: redraw });
+  // v0.0.588 (playtest 19): the order of the HUD's Actions dragged by this user, per character and tab ({ actorId: { act: [ids], basic: [ids] } })
+  game.settings.register(F, "hudOrder", { name: "HUD order", scope: "client", config: false, type: Object, default: {}, onChange: redraw });
   game.settings.register(F, "rxChime", { name: "Reactions: a chime", hint: "A short soft chime when one of your creatures can react (it follows Foundry's interface volume).", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(F, "rxFloat", { name: "Reactions: the name on the map", hint: "The Reaction's name over your reacting token, with its ring, until it is used or passed.", scope: "client", config: true, type: Boolean, default: true });
   // v0.0.461 (the map notes' redesign): the attention ring's slow ripple (still when off, or with the browser's reduced motion)
@@ -153,6 +155,25 @@ const partyActors = () => (game.actors?.contents ?? []).filter(a => a.type === "
 /** v0.0.440 (Lucas, checklist: "I don't see the Fists" on the Orc): the Basic Actions in the sheet's fixed order (the attacks first), so the ones
  *  past the tab's last column ("+N more") are the movements and the rest, never an NPC's Fists added after its other items. */
 export const BASIC_ORDER = ["basicWeaponAttack", "fists", "rally", "heal", "aid", "charge", "shove", "haul", "relocate", "trip", "demoralize", "feint", "advance", "safeMovement", "tumble", "sneak", "stand", "hide", "seek", "pointOut", "leaning", "interact", "reload"];   // v0.0.513: the Hide package
+/**
+ * v0.0.588 (Lucas, playtest 19). Pure: a tab's lines in their order. The defaults: the Actions tab by AP (an Action of several Versions by its
+ * cheapest; 0 first), then by name; the Basic tab by name; the Reactions as they come. A user's dragged order (saved, a list of ids) wins; an
+ * Action it doesn't list takes its default place after the listed ones.
+ */
+export function hudSorted(lines, tab, saved = null) {
+  const byName = (a, b) => String(a.name).localeCompare(String(b.name));
+  const base = tab === "act" ? [...lines].sort((a, b) => (Number(a.minAp) || 0) - (Number(b.minAp) || 0) || byName(a, b)) : tab === "basic" ? [...lines].sort(byName) : [...lines];
+  if (!Array.isArray(saved) || !saved.length) return base;
+  const at = id => { const i = saved.indexOf(id); return i < 0 ? Infinity : i; };
+  return base.map((l, k) => ({ l, k })).sort((x, y) => (at(x.l.id) - at(y.l.id)) || (x.k - y.k)).map(x => x.l);
+}
+/** v0.0.588: a saved order moved by a drag: `id` goes before `beforeId` (or last); ids is the tab's order as shown. Pure. */
+export function moveInOrder(ids, id, beforeId = null) {
+  const out = ids.filter(x => x !== id), i = beforeId ? out.indexOf(beforeId) : -1;
+  out.splice(i < 0 ? out.length : i, 0, id);
+  return out;
+}
+const orderKey = actor => actor?.id ?? "";
 export const basicOrder = list => [...list].sort((x, y) => { const p = k => { const n = BASIC_ORDER.indexOf(k); return n < 0 ? 99 : n; }; return p(x.bkey) - p(y.bkey) || String(x.name).localeCompare(String(y.name)); });
 function colsOf(lines, { per = 99, maxCols = 6 } = {}) {
   const cols = [];
@@ -168,7 +189,7 @@ function colsOf(lines, { per = 99, maxCols = 6 } = {}) {
   return shown;
 }
 const lineOf = a => ({
-  id: a.id, name: a.name, freq: a.freq, fqColor: a.fq, sub: a.versions.every(v => v.off) && a.versions.some(v => v.used) ? (a.versions.find(v => v.why)?.why ?? "used") : a.roll,
+  id: a.id, name: a.name, freq: a.freq, fqColor: a.fq, minAp: a.minAp, sub: a.versions.every(v => v.off) && a.versions.some(v => v.used) ? (a.versions.find(v => v.why)?.why ?? "used") : a.roll,
   used: a.versions.length > 0 && a.versions.every(v => v.used),   // v0.0.393: "used" only when spent (not when short of AP)
   escTag: a.escalation ? `E${a.escalation}` : "",
   // v0.0.453 (Lucas, playtest 6: "Token hud shouldnt prevent clicking on used actions. Just give a warning, like using from the sheet"): only an
@@ -203,9 +224,10 @@ async function barModel(actor, token = null) {
     });
   }
   const inBasicTab = a => a.basic && a.bkey !== "basicWeaponAttack";
-  const act = list.filter(a => !inBasicTab(a) && !a.reaction).map(lineOf);
+  const saved = setting("hudOrder", {})?.[orderKey(actor)] ?? {};   // v0.0.588: this user's order, if dragged
+  const act = hudSorted(list.filter(a => !inBasicTab(a) && !a.reaction).map(lineOf), "act", saved.act);
   const rx = list.filter(a => a.reaction).map(lineOf);
-  const basic = basicOrder(list.filter(a => inBasicTab(a) && !a.reaction)).map(lineOf);
+  const basic = hudSorted(list.filter(a => inBasicTab(a) && !a.reaction).map(lineOf), "basic", saved.basic);
   // the rx alert: all waiting Reactions this user answers (selected creature + jump strip for others)
   const allRx = setting("rxHud", true) ? (st.rxs.size ? [...st.rxs.values()].flat() : (st.rx ? [st.rx] : [])) : [];
   const myRxs = allRx.filter(x => x.actorUuid === actor.uuid);
@@ -421,6 +443,21 @@ function ensureRoot() {
   // v0.0.382: a click anywhere outside the HUD (and its card) closes its panel and unlights its category
   document.addEventListener("pointerdown", ev => { if (root?.isConnected && !root.contains(ev.target) && !st.card?.contains(ev.target)) closePop(); }, true);
   root.addEventListener("contextmenu", onContext);
+  // v0.0.588 (Lucas, playtest 19): drag an Action line onto another to put it before that one; saved for this user, this character and this tab
+  const lineSel = '[data-hud="line"][data-item-id]';
+  root.addEventListener("dragstart", ev => { const l = ev.target.closest?.(lineSel); if (!l?.dataset.itemId) return; ev.dataTransfer?.setData("text/twod12-hud", l.dataset.itemId); if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move"; });
+  root.addEventListener("dragover", ev => { if (ev.target.closest?.(lineSel) && [...(ev.dataTransfer?.types ?? [])].includes("text/twod12-hud")) ev.preventDefault(); });
+  root.addEventListener("drop", ev => {
+    const to = ev.target.closest?.(lineSel), id = ev.dataTransfer?.getData("text/twod12-hud");
+    if (!to || !id || id === to.dataset.itemId || !["act", "basic"].includes(st.tab)) return;
+    ev.preventDefault();
+    const actor = current().actor, key = orderKey(actor);
+    if (!key) return;
+    const shown = [...root.querySelectorAll(lineSel)].map(e => e.dataset.itemId).filter(Boolean);
+    const all = foundry.utils.deepClone(setting("hudOrder", {}) ?? {});
+    all[key] = { ...(all[key] ?? {}), [st.tab]: moveInOrder(shown, id, to.dataset.itemId) };
+    game.settings.set(F, "hudOrder", all);
+  });
   window.addEventListener("resize", () => trackPlace(200));
   try { const ro = new ResizeObserver(() => trackPlace(320)); for (const id of ["ui-right", "sidebar", "sidebar-content", "chat-notifications", "scene-controls", "ui-left"]) { const el = document.getElementById(id); if (el) ro.observe(el); } } catch (e) { /* no observer */ }
   return root;
@@ -775,6 +812,14 @@ async function onClick(ev) {
 }
 function onContext(ev) {
   if (game.user.isGM && ev.target.closest?.("[data-hud-mom]")) { momentumClick(ev, -1); return; }
+  // v0.0.588: right-click on a tab: its Actions back in the default order (this user only)
+  const tabEl = ev.target.closest?.('[data-hud="tab"]');
+  if (tabEl && ["act", "basic"].includes(tabEl.dataset.tab)) {
+    ev.preventDefault();
+    const actor = current().actor, all = foundry.utils.deepClone(setting("hudOrder", {}) ?? {}), key = orderKey(actor);
+    if (all[key]?.[tabEl.dataset.tab]) { delete all[key][tabEl.dataset.tab]; game.settings.set(F, "hudOrder", all); ui.notifications?.info?.(`${tabEl.textContent.trim()}: the default order again.`); }
+    return;
+  }
   // v0.0.390 (PACK HUD2): right-click on AP, Rally or Escalation adjusts it (-1; Shift: +1), for the owner and the GM
   const res = ev.target.closest('[data-hud="res"]');
   if (res) { ev.preventDefault(); return adjust(current().actor, res.dataset.res, ev.shiftKey ? 1 : -1); }

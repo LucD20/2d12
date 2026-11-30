@@ -31,4 +31,4 @@ freqMore: {"round":"its own Round Actions (not the Basic Actions) can be used tw
 the four creatures' card categories: Basic Action | Basic attack | Encounter Action | Other Action | Reaction
 Hurled Goblin: The ogre places the Minion in an empty square adjacent to the target (hit or miss); it takes no damage and triggers no Reactions.
 --- 5. Lay On Hands
-Setup: You @Move[advance|distance:5]{Advance 5 squares} in a straight line toward the target.
+Setup: You @Move[advance|distance:5|line:target]{Advance 5 squares in a straight line toward the target}.
