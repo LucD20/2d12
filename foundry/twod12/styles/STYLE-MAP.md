@@ -61,12 +61,17 @@ Authoritative guide to where every UI surface lives, stylesheet load order, requ
    - **Lean Identity:** Portrait (with Guard badge & sheet click) + Name, Vigor/Resolve/Ticks bars, framed flat editorial `AD / WD` + hairline gap + framed clickable `BO / MI / AP / IN` buttons, and bottom 1-box (2H) / 2-box (1H+Off) Hands tiles (click-to-toggle menu) + Conditions `+N` popover button. No AP/Movement/Strike duplication.
    - **3-Tab Action Deck (`Actions` / `Reactions` / `Basic` — no `Escalation` tab):** Escalation actions live inside `Actions` with an `E#` badge. Scrollable `.hb-deck-body` with sticky frequency column headers; 5-column Basic tab so Utility fits without scroll.
    - **Right Pane (`Situational` + `Target`) & Permanent Docked Prompt Pane (`.hud-ask`):** Hairline tabs show ONLY for whichever pane(s) have content and hide completely when both are empty (zero layout shift). All active `.twod12-linebar` prompts (Evade, Push/Pull/Slide, Charge, Pickbar, Setup, Template) dock inline inside `.hb-ask` or `.hud-ask` (never floating over the canvas) with compact buttons and hidden redundant name/shortcut hints. Target Glance shows portrait, name, rank/size, distance (`N sq`), deduplicated status/condition pills, Cover (if any), clickable `+N more (i/n)` target cycling, and `Clear ×`.
+5. **Combat Chrome (`chrome.css` — 100% self-contained sole owner):**
+   - **Top Combat Strip (`#twod12-carousel`) & GM AP Float (`#twod12-apfloat`):** Preserves the medallion plate geometry (floating round portrait overlapping each plate, side-by-side Move + Swap on `.tp.act`) restyled in translucent Direction 3 `--ui-*` tokens.
+   - **Turn Dock (`#twod12-dock`, `.twod12-dock`) & End-of-Turn Chat Card (`.twod12.chat.turnend`):** Direction 3 Editorial Ledger card with compact timeline rows, flat AP/RP pips, and semantic badges.
+   - **Right-Click Token HUD (`#token-hud .twod12-hphud` & `.twod12-statuspal`):** Two plain Vigor (`--ui-vig`) / Resolve (`--ui-res`) inputs + 5-group **alphabetically sorted** Status Palette in translucent Direction 3 ledger frame with zoom-invariant scaling and neutral thin scrollbars.
+   - **2d12 Tools Drawer (`.twod12-toolbox`):** Translucent Direction 3 popover with flat `ON`/`OFF` pills and neutral thin scrollbars.
 
 ---
 
 ## 4. Mandatory Hygiene Checklist (Before Every Push)
 
-1. Zero hardcoded hex colors in modular CSS: `rg -n "#[0-9a-fA-F]{3,8}\b" foundry/twod12/styles/{primitives,cards-chat,stack,items-dialogs,actor-sheets,hud}.css` → empty.
+1. Zero hardcoded hex colors in modular CSS: `rg -n "#[0-9a-fA-F]{3,8}\b" foundry/twod12/styles/{primitives,cards-chat,stack,items-dialogs,actor-sheets,hud,chrome}.css` → empty.
 2. Zero undefined `--ui-*` tokens & `!important`-free `actor-sheets.css`: `node foundry/twod12/tools/tests/t337.mjs` → all `true`.
 3. Card parity & tooltip guards: `node foundry/twod12/tools/tests/run.mjs t183 t260 t264 t268 t324 t337 t338` → `0 failed, 0 changed`.
 4. `foundry/twod12/docs/reference.md` matches `foundry/reference.md` (`cp foundry/reference.md foundry/twod12/docs/reference.md`).

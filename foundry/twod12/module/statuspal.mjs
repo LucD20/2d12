@@ -14,10 +14,10 @@
 export const lingeringChoices = list => [{ id: "__add", label: "Add another Lingering" }, ...(list ?? []).map(x => ({ id: x.id, label: `End ${x.text}` }))];
 
 export const STATUS_GROUPS = [
-  { key: "health", label: "Health", ids: ["bloodied", "strained", "desperate", "dying", "shattered", "unconscious", "dead"] },
-  { key: "movement", label: "Movement", ids: ["prone", "hindered", "immobilized", "grabbed", "slowed", "squeezing", "leaning"] },
-  { key: "senses", label: "Senses", ids: ["blinded", "half-blinded", "obscured", "hidden", "unsensed", "called-out"] },
-  { key: "harmful", label: "Harmful", ids: ["vulnerable", "daunted", "dazed", "pressed", "sickened", "staggered", "taunted", "imperiled", "bleed", "exhausted"] },
+  { key: "health", label: "Health", ids: ["bloodied", "dead", "desperate", "dying", "shattered", "strained", "unconscious"] },
+  { key: "movement", label: "Movement", ids: ["grabbed", "hindered", "immobilized", "leaning", "prone", "slowed", "squeezing"] },
+  { key: "senses", label: "Senses", ids: ["blinded", "called-out", "half-blinded", "hidden", "obscured", "unsensed"] },
+  { key: "harmful", label: "Harmful", ids: ["daunted", "dazed", "exhausted", "imperiled", "bleed", "pressed", "sickened", "staggered", "taunted", "vulnerable"] },
   { key: "helpful", label: "Helpful", ids: ["empowered", "quickened"] }
 ];
 
@@ -58,7 +58,8 @@ export function groupPalette(app, html) {
     sec.className = `twod12-sg ${g.key}`;
     sec.innerHTML = `<h4>${esc(g.label)}</h4><div class="twod12-sg-list"></div>`;
     const list = sec.querySelector(".twod12-sg-list");
-    for (const id of g.ids) {
+    const sortedIds = [...g.ids].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    for (const id of sortedIds) {
       const icon = byId.get(id), row = document.createElement("div");
       row.className = "twod12-sitem";
       row.append(icon);

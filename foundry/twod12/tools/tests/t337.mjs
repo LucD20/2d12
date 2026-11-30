@@ -58,9 +58,10 @@ const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
 const sysCss = noComments(src("styles/system.css"));
 const thmCss = noComments(src("styles/theme.css"));
 const sheetCss = src("styles/actor-sheets.css");
+const retiredRe = /\.chat\.cc\b|\.rolldlg\b|\.acard\.d2\b|\.twod12-hud\b|#twod12-carousel\b|#twod12-apfloat\b|\.twod12-dock\b|#twod12-dock\b|\.twod12\.chat\.turnend\b|\.twod12-hphud\b|\.twod12-statuspal\b|\.twod12-toolbox\b/;
 console.log(
   "actor-sheets.css !important-free:",
   !sheetCss.includes("!important"),
-  "| system.css & theme.css free of retired .chat.cc, .rolldlg, .acard.d2 & .twod12-hud rules:",
-  !/\.chat\.cc\b|\.rolldlg\b|\.acard\.d2\b|\.twod12-hud\b/.test(sysCss) && !/\.chat\.cc\b|\.rolldlg\b|\.acard\.d2\b|\.twod12-hud\b/.test(thmCss)
+  "| system.css & theme.css free of retired Phase 2-5b rules:",
+  !retiredRe.test(sysCss) && !retiredRe.test(thmCss)
 );

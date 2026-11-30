@@ -236,24 +236,6 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 .twod12 .warnline { color: #b85c20; font-size: 12px; }
 .twod12 [draggable="true"] { cursor: grab; }
 /* combat strip */
-#twod12-carousel { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 25; max-width: min(92vw, 1100px); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; font-family: var(--font-primary, sans-serif); }
-#twod12-carousel .tc-head { pointer-events: auto; display: flex; align-items: center; border-radius: 10px; background: rgba(15,15,20,.8); color: #eee; font-size: 12px; }
-#twod12-carousel .tc-head button { width: 22px; height: 18px; padding: 0; line-height: 1; font-size: 10px; background: #333; color: #eee; border: 1px solid #555; border-radius: 4px; cursor: pointer; }
-#twod12-carousel .tc-list { pointer-events: auto; display: flex; gap: 6px; padding: 6px 8px; overflow-x: auto; max-width: 100%; border-radius: 10px; background: rgba(15,15,20,.72); }
-#twod12-carousel .tc-card { flex: none; width: 66px; text-align: center; cursor: pointer; opacity: .85; transition: transform .12s, opacity .12s; }
-#twod12-carousel .tc-card.current { opacity: 1; transform: scale(1.14); margin: 0 6px; }
-#twod12-carousel .tc-portrait { position: relative; width: 56px; height: 56px; margin: 0 auto; border: 3px solid var(--tcc, #888); border-radius: 8px; overflow: hidden; background: #222; }
-#twod12-carousel .tc-portrait img { width: 100%; height: 100%; object-fit: cover; border: none; }
-#twod12-carousel .tc-card.friendly { --tcc: #4b9ad8; }
-#twod12-carousel .tc-card.hostile { --tcc: #c8503f; }
-#twod12-carousel .tc-card.neutral { --tcc: #b7b7b7; }
-#twod12-carousel .tc-card.current .tc-portrait { box-shadow: 0 0 10px 2px var(--tcc); border-color: #f0d060; }
-#twod12-carousel .tc-card.defeated { opacity: .35; filter: grayscale(1); }
-#twod12-carousel .tc-init { position: absolute; right: 0; bottom: 0; min-width: 16px; padding: 0 3px; background: rgba(0,0,0,.75); color: #fff; font-size: 11px; line-height: 15px; border-top-left-radius: 5px; }
-#twod12-carousel .tc-name { margin-top: 2px; font-size: 10px; line-height: 12px; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#twod12-carousel .tc-ap { display: flex; justify-content: center; gap: 3px; margin-top: 2px; }
-#twod12-carousel .dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #aaa; background: transparent; }
-#twod12-carousel .dot.on { background: #f0d060; border-color: #f0d060; }
 /* v0.0.31: short cards, effect settings, combat strip buttons */
 .twod12.chat .ahead.clickable { cursor: pointer; }
 .twod12.chat.collapsed .ahead.clickable::after { content: "\25be"; margin-left: 8px; opacity: .6; font-size: .8em; }
@@ -267,18 +249,9 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 .twod12 details.setting > summary.shead::-webkit-details-marker { display: none; }
 .twod12 details.setting > summary.shead::before { content: "\25b8"; opacity: .6; }
 .twod12 details.setting[open] > summary.shead::before { content: "\25be"; }
-#twod12-carousel .tc-head .tc-btn { width: auto; padding: 0 8px; height: 18px; font-size: 11px; }
-#twod12-carousel .tc-prep { opacity: .85; font-style: italic; }
 /* v0.0.32 */
-#twod12-carousel .tc-head { width: 100%; box-sizing: border-box; justify-content: space-between; gap: 10px; padding: 2px 8px; }
-#twod12-carousel .tc-head .tc-side { display: flex; gap: 4px; min-width: 90px; }
-#twod12-carousel .tc-head .tc-side.right { justify-content: flex-end; }
-#twod12-apfloat { position: fixed; z-index: 26; display: none; gap: 4px; padding: 3px 5px; border-radius: 8px; background: rgba(15,15,20,.92); box-shadow: 0 2px 8px rgba(0,0,0,.5); }
-#twod12-apfloat button { width: 24px; height: 20px; padding: 0; line-height: 1; font-size: 13px; background: #333; color: #eee; border: 1px solid #666; border-radius: 4px; cursor: pointer; }
-#twod12-apfloat button:hover { background: #555; }
 
 .twod12 .talentslot { margin: 4px 0; }
-#twod12-carousel .tc-card { --tcc: #888; }
 .combat-tracker li.combatant.tc-group, #combat-tracker li.combatant.tc-group { border-left: 5px solid var(--tcc); }
 /* forced tier (testing) */
 .twod12 .usepreview tr[data-t] { cursor: pointer; }
@@ -287,8 +260,6 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 .twod12 .forcehint { margin: 2px 0 0; }
 .twod12 a.twod12-inline.spent { opacity: .4; text-decoration: line-through; pointer-events: none; }
 /* v0.0.38: AP outside your turn (reactions) are teal; the roll dialog layout; class choices */
-#twod12-carousel .tc-card:not(.current) .dot.on { background: #43b3a8; border-color: #43b3a8; }
-#twod12-carousel .tc-card.frozen .dot.on { background: #6fa8ff; border-color: #6fa8ff; }
 .twod12.usedlg .rollfields { display: flex; flex-direction: column; gap: 6px; }
 .twod12.usedlg .rf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .twod12.usedlg .rf-label { min-width: 54px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
@@ -436,7 +407,7 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 @font-face { font-family: "Source Serif 4"; src: url("../fonts/source-serif-4-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
 /* STYLE-3 (2026-11-17, foundry/mockups/style-book.md step 2): the book's faces, Source Sans 3 in the place of Signika and Source Serif 4 in the place
    of Cinzel (shipped in fonts/, the book's files). Foundry's own font variable is the system's inside its surfaces. */
-.twod12, .twod12-dock, #twod12-carousel, .application.twod12-styled { --font-primary: "Source Sans 3", "Signika", sans-serif; }
+.twod12, .application.twod12-styled { --font-primary: "Source Sans 3", "Signika", sans-serif; }
 .twod12.chat.action, .twod12.chat.dmg { background: #f4ecdc; border: 1px solid #c8b48a; color: #2c2c2a; }
 .twod12.chat.action > .ahead, .twod12.chat.dmg > .ahead { border-bottom: 2px solid #EF9F27; }
 .twod12.chat .ahead > b { font-family: "Source Serif 4", "Palatino Linotype", "Book Antiqua", Georgia, serif; font-weight: 700; letter-spacing: .3px; }
@@ -1257,9 +1228,6 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12 .autodia.auto-silver { color: #d9dde2; }
 .twod12 .autodia.auto-gold { color: #f2c94c; }
 /* v0.0.190: a portrait with no initiative yet: click it to roll. */
-#twod12-carousel .tc-card.noinit .tc-portrait { cursor: pointer; outline: 2px dashed rgba(242, 201, 76, .8); outline-offset: -2px; }
-#twod12-carousel .tc-card.noinit .tc-portrait::after { content: "\f6cf"; font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free"; font-weight: 900; position: absolute; right: 2px; bottom: 2px; font-size: 11px; color: #f2c94c; text-shadow: 0 0 2px #000; }
-#twod12-carousel .tc-portrait { position: relative; }
 /* v0.0.191: the item sheet's tabs are links (they work on a read-only sheet). */
 .twod12 nav.tabs a.tabbtn { display: inline-block; cursor: pointer; text-decoration: none; color: inherit; }
 /* v0.0.191: the targeting banner at the bottom (above the macro bar), draggable by its grip. */
@@ -1316,9 +1284,6 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 #twod12-movetag button { width: 22px; height: 20px; min-height: 0; line-height: 18px; padding: 0; font-size: 11px; background: #2e3442; color: #f4e9d0; border: 1px solid #6b5a33; border-radius: 10px; cursor: pointer; }
 #twod12-movetag button:hover { background: #3c4458; }
 /* v0.0.198 (Lucas): the squares left of a movement, under the AP dots on the combat strip (the tag over the token is gone). */
-#twod12-carousel .tc-move { margin-top: 1px; font-size: 10.5px; font-weight: 700; line-height: 14px; text-align: center; color: #7cc4f2; white-space: nowrap; }
-#twod12-carousel .tc-move.evade { color: #9fe0b5; }
-#twod12-carousel .tc-move i { font-size: 9px; margin-right: 1px; }
 
 /* v0.0.198 (Lucas, mockup basic-actions-grouped): the Basic Actions in 4 groups, 2x2; a row is grip, chevron, name / Range / AP chip / Use
    (no Frequency column: the chip's color and the row's tint say it); the Strike line stays; a one-line legend. */
@@ -1328,49 +1293,9 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
  
 
 /* ------------------------------------------------------------------ v0.0.199 (Lucas, mockup "D2. Plates, condensed"): the combat strip */
-#twod12-carousel { --tp-navy: #1b2640; --tp-navy2: #26345a; --tp-parch: #d9dbcc; --tp-parch2: #c6cab7; --tp-border: #8a8d7c; --tp-ink: #23252b; --tp-mut: #4a4d45;
-  --tp-foe: #a8322f; --tp-ally: #2f6b3a; --tp-neutral: #6b6a60; --tp-gold: #e8a22c; --tp-teal: #43b3a8; gap: 4px; }
-#twod12-carousel .tc-head.tc-bar { background: var(--tp-navy); color: #e9e4d2; border: 1px solid #0e1528; border-radius: 6px; padding: 3px 8px; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); font-variant: small-caps; letter-spacing: .04em; }
-#twod12-carousel .tc-bar .tc-btn { height: 20px; padding: 0 8px; font-size: 11.5px; font-variant: small-caps; letter-spacing: .03em; background: var(--tp-navy2); color: #e9e4d2; border: 1px solid #3a4a76; border-radius: 4px; }
-#twod12-carousel .tc-bar .tc-btn:hover:not([disabled]) { border-color: var(--tp-gold); color: #fff; }
-#twod12-carousel .tc-bar .tc-btn[disabled] { opacity: .4; cursor: default; }
-#twod12-carousel .tc-round { font-size: 13px; }
-#twod12-carousel .tc-round b { color: var(--tp-gold); font-size: 15px; margin-left: 3px; }
 /* the plates: top-aligned, the active one wider and taller (it grows down); many creatures scroll sideways, never down */
-#twod12-carousel .tp-list { display: flex; align-items: flex-start; gap: 5px; padding: 0 2px 4px; overflow-x: auto; overflow-y: hidden; max-width: 100%; background: none; scrollbar-width: thin; }
-#twod12-carousel .tp { flex: none; width: 100px; box-sizing: border-box; background: linear-gradient(var(--tp-parch), var(--tp-parch2)); color: var(--tp-ink); border: 1px solid var(--tp-border); border-radius: 6px; overflow: hidden; text-align: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0, 0, 0, .35); padding-bottom: 4px; }
-#twod12-carousel .tp-band { height: 15px; line-height: 15px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--tp-neutral); }
-#twod12-carousel .tp.d1 .tp-band { background: var(--tp-ally); }
-#twod12-carousel .tp.dm1 .tp-band { background: var(--tp-foe); }
-#twod12-carousel .tp.act .tp-band { background: var(--tp-navy); color: var(--tp-gold); }
-#twod12-carousel .tp-por { position: relative; width: 52px; height: 52px; margin: 4px auto 0; }
-#twod12-carousel .tp-por img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid var(--tp-neutral); box-sizing: border-box; background: #2a2a2a; }
-#twod12-carousel .tp.d1 .tp-por img { border-color: var(--tp-ally); }
-#twod12-carousel .tp.dm1 .tp-por img { border-color: var(--tp-foe); }
-#twod12-carousel .tp-seal { position: absolute; right: -4px; bottom: -2px; min-width: 18px; height: 18px; padding: 0 3px; box-sizing: border-box; border-radius: 9px; background: var(--tp-navy); color: #f4e9d0; border: 1px solid var(--tp-gold); font-size: 10.5px; font-weight: 700; line-height: 16px; }
-#twod12-carousel .tp-name { margin: 2px 4px 0; font-size: 14px; line-height: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#twod12-carousel .tp-pips { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px; margin: 3px 4px 0; }
-#twod12-carousel .tp-pips i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--tp-teal); box-sizing: border-box; }
-#twod12-carousel .tp-pips i.on { background: var(--tp-teal); }
-#twod12-carousel .tp.act .tp-pips i { border-color: var(--c-ap, #3b4cb8); }
-#twod12-carousel .tp.act .tp-pips i.on { background: var(--c-ap, #3b4cb8); }
 /* the active plate */
-#twod12-carousel .tp.act { width: 130px; border: 2px solid var(--tp-gold); box-shadow: 0 0 0 1px #7a5410, 0 3px 10px rgba(0, 0, 0, .45); }
-#twod12-carousel .tp.act .tp-por { width: 56px; height: 56px; }
-#twod12-carousel .tp-move { margin: 4px 6px 0; padding: 1px 4px; border-radius: 4px; font-size: 11px; font-variant: small-caps; letter-spacing: .04em; color: var(--c-mv, #4d6b0a); background: rgba(77, 107, 10, .1); border: 1px solid rgba(77, 107, 10, .3); }
-#twod12-carousel .tp-move b { font-size: 13px; font-variant: normal; }
-#twod12-carousel .tp-move:not(.none):hover { border-color: var(--c-mv, #4d6b0a); }
-#twod12-carousel .tp-move.none { color: var(--tp-mut); background: none; border-color: transparent; cursor: default; }
-#twod12-carousel .tp-adv { margin-left: 4px; color: var(--tp-ink); }
-#twod12-carousel .tp-swap { display: block; width: calc(100% - 12px); margin: 4px 6px 0; height: 20px; line-height: 18px; padding: 0; font-size: 11px; font-variant: small-caps; letter-spacing: .04em; background: var(--tp-navy2); color: #e9e4d2; border: 1px solid #3a4a76; border-radius: 4px; }
-#twod12-carousel .tp-swap.on { background: var(--tp-gold); color: var(--tp-navy); border-color: #7a5410; }
-#twod12-carousel .tp-swap[disabled] { opacity: .4; cursor: default; }
 /* while choosing who to swap with: the allies it can swap with */
-#twod12-carousel .tp.swapok { outline: 2px dashed var(--tp-gold); outline-offset: -3px; }
-#twod12-carousel .tp-swapb { position: absolute; left: -4px; top: -2px; width: 18px; height: 18px; border-radius: 50%; background: var(--tp-gold); color: var(--tp-navy); font-size: 9px; line-height: 18px; }
-#twod12-carousel .tp.defeated { filter: grayscale(1); opacity: .45; }
-#twod12-carousel .tp.frozen .tp-pips i.on { background: #6fa8ff; border-color: #6fa8ff; }
-#twod12-carousel .tp.noinit .tp-por img { outline: 2px dashed var(--tp-gold); outline-offset: 1px; }
 
 /* ------------------------------------------------------------------ v0.0.200 (Lucas, design M1 + L3): the AP ticker and its Turn Log */
 .twod12.chat.ticker { padding: 0; margin: 0; background: none; border: none; }
@@ -1407,43 +1332,9 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12.chat.ticker .tl-c { opacity: .7; font-size: 11px; min-width: 20px; text-align: right; }
 
 /* ------------------------------------------------------------------ v0.0.201 (Lucas): the strip in the chat cards' and sheet's own look */
-#twod12-carousel { --tp-navy: #1e2a3a; --tp-navy2: #2a3a52; --tp-parch: #f4ecdc; --tp-parch2: #ebe0c8; --tp-border: #c8b48a; --tp-ink: #2c2a26; --tp-mut: #6b5a3a;
-  --tp-foe: #a32d2d; --tp-ally: #3b6d11; --tp-neutral: #8a7d62; --tp-gold: #BA7517; --tp-teal: #0f6e6e; --tp-ice: #3d7fc4; }
-#twod12-carousel .tc-head.tc-bar { background: var(--tp-navy); border-color: #0f1622; color: #f4ecdc; font-family: "Source Serif 4", Georgia, serif; font-variant: normal; letter-spacing: .03em; }
-#twod12-carousel .tc-bar .tc-btn { font-family: "Source Serif 4", Georgia, serif; font-variant: normal; font-weight: 700; font-size: 10.5px; background: var(--tp-navy2); border-color: #3a4a62; color: #f4ecdc; }
-#twod12-carousel .tc-bar .tc-btn:hover:not([disabled]) { border-color: #EF9F27; }
-#twod12-carousel .tc-round b { color: #EF9F27; }
-#twod12-carousel .tp { background: linear-gradient(var(--tp-parch), var(--tp-parch2)); border-color: var(--tp-border); color: var(--tp-ink); }
-#twod12-carousel .tp-band { font-family: "Source Serif 4", Georgia, serif; letter-spacing: .08em; font-size: 9.5px; }
-#twod12-carousel .tp.act { border-color: #EF9F27; box-shadow: 0 0 0 1px var(--tp-gold), 0 3px 10px rgba(0, 0, 0, .45); }
-#twod12-carousel .tp.act .tp-band { color: #EF9F27; }
-#twod12-carousel .tp-seal { background: var(--tp-navy); border-color: #EF9F27; font-family: "Source Serif 4", Georgia, serif; }
-#twod12-carousel .tp-name { font-family: "Source Serif 4", Georgia, serif; font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .02em; }
-#twod12-carousel .tp.act .tp-name { font-size: 11.5px; }
 /* pips: its turn = indigo discs; out of turn = teal diamonds (AP left for Reactions); frozen = dashed ice rings */
-#twod12-carousel .tp-pips { gap: 3px; }
-#twod12-carousel .tp-pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(44, 42, 38, .35); background: transparent; }
-#twod12-carousel .tp-pips.turn i.on, #twod12-carousel .tp.act .tp-pips.turn i.on { background: var(--c-ap, #3b4cb8); border-color: var(--c-ap, #3b4cb8); }
-#twod12-carousel .tp.act .tp-pips i { width: 10px; height: 10px; }
-#twod12-carousel .tp-pips.react i { border-radius: 1px; transform: rotate(45deg) scale(.82); }
-#twod12-carousel .tp-pips.react i.on { background: var(--tp-teal); border-color: var(--tp-teal); }
-#twod12-carousel .tp-pips.frozen i { border-style: dashed; border-color: var(--tp-ice); }
-#twod12-carousel .tp-pips.frozen i.on { background: color-mix(in srgb, var(--tp-ice) 35%, transparent); border-color: var(--tp-ice); }
-#twod12-carousel .tp.frozen .tp-pips i.on { background: color-mix(in srgb, var(--tp-ice) 35%, transparent); }
-#twod12-carousel .tp-move { font-family: "Source Serif 4", Georgia, serif; font-variant: normal; font-size: 10px; font-weight: 700; color: var(--c-mv, #4d6b0a); background: rgba(77, 107, 10, .08); border-color: rgba(77, 107, 10, .35); }
-#twod12-carousel .tp-move b { font-size: 12px; }
-#twod12-carousel .tp-move.none { color: var(--tp-mut); }
-#twod12-carousel .tp-swap { font-family: "Source Serif 4", Georgia, serif; font-variant: normal; font-weight: 700; font-size: 10px; background: var(--tp-navy); border-color: #3a4a62; color: #f4ecdc; }
-#twod12-carousel .tp-swap.on { background: #EF9F27; color: var(--tp-navy); border-color: var(--tp-gold); }
-#twod12-carousel .tp.swapok { outline-color: #EF9F27; }
-#twod12-carousel .tp-swapb { background: #EF9F27; }
 
 /* ------------------------------------------------------------------ v0.0.202 (Lucas): the strip stays between the controls and the sidebar; the plates scroll */
-#twod12-carousel { align-items: stretch; width: max-content; box-sizing: border-box; }
-#twod12-carousel .tc-head.tc-bar { flex: none; flex-wrap: nowrap; }
-#twod12-carousel .tc-head .tc-btn { white-space: nowrap; }
-#twod12-carousel .tp-list { min-width: 0; max-width: 100%; box-sizing: border-box; scroll-behavior: smooth; }
-#twod12-carousel .tp-list > .tp { flex: none; }
 
 /* ------------------------------------------------------------------ v0.0.203 (Lucas): the system messages' default look (module/sysmsg.mjs): Swap Initiative, the thaw line */
 .twod12.chat.sysmsg { padding-bottom: 7px; }
@@ -1584,9 +1475,6 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12-setupbar .lb-give { background: #4a2420; } .twod12-setupbar .lb-give:hover { background: #6a3028; }
 .twod12-setupbar .lb-text { flex: 1 1 auto; min-width: 0; }
 /* v0.0.224 (Lucas): the 3 Strikes of the turn, under the AP pips: red diamonds, hollow when spent. */
-#twod12-carousel .tp-strikes { display: flex; justify-content: center; gap: 3px; margin: 2px 4px 0; }
-#twod12-carousel .tp-strikes i { width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid var(--tw-strike); box-sizing: border-box; }
-#twod12-carousel .tp-strikes i.on { background: var(--tw-strike); }
 /* v0.0.224 (Lucas, playtest 3): too few AP: the cost and the dice dimmed, the cost struck through; 3 Strikes made: a red diamond before the name. */
 .twod12.sheet .ar.noap .ar-ap { opacity: .45; text-decoration: line-through; }
 .twod12.sheet .ar.noap .ar-use { opacity: .4; }
@@ -1605,9 +1493,6 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 
  
 
-#twod12-carousel .tp-pips i.rap { border-radius: 2px; transform: rotate(45deg) scale(.8); font-size: 0; margin-left: 3px; border-color: var(--tp-teal); }
-#twod12-carousel .tp-pips i.rap.on { background: var(--tp-teal); border-color: var(--tp-teal); }
-#twod12-carousel .tp-pips.react i.rap { transform: rotate(45deg) scale(.8); }
 .twod12.chat.ticker .tk-pips i.rap { border-radius: 2px; transform: rotate(45deg) scale(.78); margin-left: 3px; background: rgba(47, 179, 166, .25); }
 .twod12.chat.ticker .tk-pips i.rap.on { background: #2fb3a6; }
 .twod12.chat.ticker .tk-pips i.rap.spent { background: transparent; border: 1.5px solid var(--c-bane); }
@@ -1618,16 +1503,13 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12.chat.sysline.statemsg > i { color: #a32d2d; }
 #combat .twod12-momentum { margin-left: 4px; } #combat .twod12-momentum.on { color: #c2521f; border-color: #c2521f; }
 /* v0.0.407: the combat strip's Momentum, the GM clicks it (left +1, right -1) */
-#twod12-carousel .tc-mom.gm { cursor: pointer; } #twod12-carousel .tc-mom b { color: inherit; }
 
 
 /* v0.0.244 (Lucas): the Reaction AP pip is teal everywhere, in your turn too, with a thin divider before it; the pick windows (Species, Initiative) in the class window's look */
  
 
-#twod12-carousel .tp-marks .hsep, .twod12.chat.ticker .tk-pips .hsep, .twod12-ap .hsep { display: inline-block; width: 0; height: 10px; border-left: 1px solid rgba(128, 128, 128, .55); margin: 0 3px 0 4px; border-radius: 0; background: none; transform: none; align-self: center; }
+.twod12.chat.ticker .tk-pips .hsep, .twod12-ap .hsep { display: inline-block; width: 0; height: 10px; border-left: 1px solid rgba(128, 128, 128, .55); margin: 0 3px 0 4px; border-radius: 0; background: none; transform: none; align-self: center; }
 .twod12.chat.ticker .tk-pips .hsep { height: 8px; } .twod12.chat.ticker .tk-pips.sm .hsep { height: 6px; margin: 0 2px 0 3px; }
-#twod12-carousel .tp-pips i.rap, #twod12-carousel .tp-pips.turn i.rap, #twod12-carousel .tp.act .tp-pips i.rap { border-color: var(--tp-teal); background: transparent; margin-left: 0; }
-#twod12-carousel .tp-pips i.rap.on, #twod12-carousel .tp-pips.turn i.rap.on, #twod12-carousel .tp.act .tp-pips.turn i.rap.on, #twod12-carousel .tp.act .tp-pips i.rap.on { background: var(--tp-teal); border-color: var(--tp-teal); }
 .twod12.chat.ticker .tk-pips i.rap { margin-left: 0; border: 1.5px solid #43b3a8; background: transparent; } .twod12.chat.ticker .tk-pips i.rap.on { background: #43b3a8; }
 .twod12-ap .twod12-rap { margin: 0 4px 0 0; border-color: #43b3a8; } .twod12-ap .twod12-rap.on { background: #43b3a8; }
 .application.pickwin .cw-body { display: block; overflow-y: auto; }
@@ -1640,7 +1522,7 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
  
 
 /* v0.0.245 (Lucas): the AP / Reaction AP separator is a thin vertical line (a span: no pip rule reaches it); the colored names of the pick windows */
-#twod12-carousel .tp-marks .hsep, .twod12.chat.ticker .tk-pips .hsep, .twod12-ap .hsep { display: inline-block; flex: none; width: 1px; height: 10px; border: 0; border-radius: 0; background: rgba(128, 128, 128, .6); margin: 0 4px 0 5px; align-self: center; vertical-align: middle; transform: none; }
+.twod12.chat.ticker .tk-pips .hsep, .twod12-ap .hsep { display: inline-block; flex: none; width: 1px; height: 10px; border: 0; border-radius: 0; background: rgba(128, 128, 128, .6); margin: 0 4px 0 5px; align-self: center; vertical-align: middle; transform: none; }
 .twod12.chat.ticker .tk-pips .hsep { height: 8px; } .twod12.chat.ticker .tk-pips.sm .hsep { height: 6px; margin: 0 3px 0 4px; }
 .twod12-ap .hsep { height: 12px; margin: 0 2px 0 4px; }
 .classwin .cw-ally { color: #2f6b3a; } .classwin .cw-foe { color: #a8322f; } .classwin .cw-neutral { color: #6b6a60; }
@@ -1807,8 +1689,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .application.twod12-styled fieldset.rx-moment > legend { padding: 0 4px; font-weight: 700; font-size: 12px; }
 .application.twod12-styled fieldset.rx-moment.off { opacity: .6; }
 .application.twod12-styled fieldset.rx-moment .hint { margin: 0 0 4px; }
-#twod12-carousel .tp-initskip { display: inline-flex; align-items: center; gap: 3px; width: auto; height: 16px; line-height: 14px; margin: 2px auto 0; padding: 0 6px; font-size: 10px; font-weight: 700; border: 1px solid var(--tp-gold, #c9a24a); border-radius: 8px; background: rgba(0, 0, 0, .35); color: #f2e6c4; cursor: pointer; }
-#twod12-carousel .tp-initskip.off { border-color: #777; color: #aaa; text-decoration: line-through; }
 .twod12.chat.rxmsg .rxrow a.rx-open { color: inherit; text-decoration: underline dotted; cursor: pointer; }
 .twod12.chat.rxmsg .rxrow .rx-move { float: right; display: inline-flex; gap: 2px; }
 .twod12.chat.rxmsg .rxrow .rx-move button { width: 18px; height: 16px; line-height: 14px; padding: 0; margin: 0; font-size: 9px; border: 1px solid #8a7650; border-radius: 3px; background: #fbf7ee; }
@@ -3204,58 +3084,8 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 
 /* ------------------------------------------------------------------ v0.0.362 (Lucas, mockup turn-breakdown.html, layout A): the Turn Breakdown dock
    under the chat messages (turndock.mjs), and the "End of X's Turn" line. The parchment card and the Reactions card's navy bar. */
-.twod12-dockwrap { flex: none; margin: 4px 6px 6px; }
-.twod12-dockwrap[hidden] { display: none; }
 .twod12-hidden { display: none !important; }
-.twod12-dock, .twod12.chat.turnend { background: #f4eddc; color: #2b2216; border: 1px solid #bfae86; border-radius: 6px; overflow: hidden; font-family: "Source Sans 3", sans-serif; font-size: 12.5px; line-height: 1.3; }
-.twod12-dock { box-shadow: 0 -2px 8px rgba(0, 0, 0, .35); }
-.twod12-dock .td-hd, .twod12.chat.turnend > summary { background: #1d2738; color: #ecdcae; display: flex; align-items: center; gap: 7px; min-height: 26px; padding: 2px 8px; cursor: pointer; user-select: none; list-style: none; white-space: nowrap; }
-.twod12.chat.turnend > summary::-webkit-details-marker { display: none; }
-.twod12-dock .td-ttl, .twod12.chat.turnend .td-ttl { font-variant: small-caps; font-weight: 600; letter-spacing: .04em; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; }
-.twod12-dock .td-who { font-weight: 700; color: #fff3d0; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.twod12-dock .td-rd, .twod12.chat.turnend .td-rd { opacity: .75; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.twod12-dock .td-sp, .twod12.chat.turnend .td-sp { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; flex: none; }
-.twod12-dock .td-chev { font-size: 9px; opacity: .75; transition: transform .15s; display: inline-block; }
-.twod12-dock.open .td-chev { transform: rotate(180deg); }
-.twod12.chat.turnend .td-chev { font-size: 8px; opacity: .7; transition: transform .15s; display: inline-block; }
-.twod12.chat.turnend[open] .td-chev { transform: rotate(90deg); }
-.twod12-dock .td-body { display: none; max-height: 40vh; overflow-y: auto; }
-.twod12-dock.open .td-body { display: block; }
-.twod12-dock .td-pips, .twod12.chat.turnend .td-pips { display: inline-flex; gap: 3px; align-items: center; }
-.twod12-dock .td-pips i, .twod12.chat.turnend .td-pips i { width: 8px; height: 8px; border-radius: 50%; background: rgba(236, 220, 174, .25); display: inline-block; }
-.twod12-dock .td-pips i.on, .twod12.chat.turnend .td-pips i.on { background: #9aa7ff; }
-.twod12-dock .td-pips i.r, .twod12.chat.turnend .td-pips i.r { border-radius: 2px; transform: rotate(45deg); width: 7px; height: 7px; margin-left: 4px; }
-.twod12-dock .td-pips i.r.on, .twod12.chat.turnend .td-pips i.r.on { background: #e6bd5a; }
-.twod12 .td-tl { padding: 3px 0; }
-.twod12 .td-tl .td-r { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 6px; padding: 2px 8px; }
-.twod12 .td-tl .td-r.now { background: rgba(59, 76, 184, .08); }
-.twod12 .td-tl .td-none { display: block; color: #6f6350; font-style: italic; }
-.twod12 .td-tl .td-ic { text-align: center; font-size: 11px; color: #6f6350; }
-.twod12 .td-tl .td-ic.ap { color: #3b4cb8; } .twod12 .td-tl .td-ic.mv { color: #4d6b0a; } .twod12 .td-tl .td-ic.rx { color: #8a5a00; } .twod12 .td-tl .td-ic.guard { color: #2f6fb3; }
-.twod12 .td-tl .td-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.twod12 .td-tl .td-on { color: #6f6350; }
-.twod12 .td-tl .td-c.ap { color: #3b4cb8; font-weight: 700; }
-.twod12 .td-tl .td-g { color: #2f6fb3; }
-.twod12 .td-tl .td-link { color: #0b5cad; text-decoration: underline dotted; cursor: pointer; }
-.twod12 .td-tl .td-sep { font-size: 10.5px; font-variant: small-caps; letter-spacing: .05em; color: #6f6350; font-weight: 700; padding: 5px 8px 1px; border-top: 1px solid #d9cca8; margin-top: 3px; }
-.twod12 .td-tl .td-live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4d6b0a; margin-left: 5px; animation: twod12-tdpulse 1.2s infinite; }
-@keyframes twod12-tdpulse { 50% { opacity: .25; } }
-.twod12 .td-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 0 6px; line-height: 17px; white-space: nowrap; }
-.twod12 .td-badge.rd { background: #e3d7b8; color: #5a4a28; }
-.twod12 .td-badge.end { background: #f3d3cf; color: #b3261e; }
-.twod12 .td-badge.tick { background: #dfe3f6; color: #3b4cb8; }
-.twod12 .td-tl .tk-pips { display: inline-flex; gap: 3px; flex: none; }
-.twod12 .td-tl .tk-pips i { width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; background: rgba(128, 128, 128, .28); }
-.twod12 .td-tl .tk-pips i.on { background: #3b4cb8; }
-.twod12 .td-tl .tk-pips i.spent { background: transparent; border: 1.2px solid #b3261e; }
-.twod12 .td-tl .tk-pips i.rap { border-radius: 1px; transform: rotate(45deg); width: 6px; height: 6px; }
-.twod12 .td-tl .tk-pips i.rap.on { background: #a8800f; }
-.twod12 .td-tl .tk-pips .hsep { width: 3px; }
-.twod12-exportchat { margin-top: 4px; }
-.twod12.chat.turnend .td-ttl { flex: none; }
 /* v0.0.363 (Lucas: it floated over the map and took no clicks): the dock is its own fixed element, placed above the chat's input (turndock.mjs placeDock) */
-#twod12-dock { position: fixed; z-index: 70; margin: 0; pointer-events: auto; }
-#twod12-dock[hidden] { display: none; }
 
 /* ==== v0.0.370 (Lucas on v0.0.369, the style pack): the sheet's columns and tabs, the rows' Frequency tint, the roll dialog's target image, the dock's text ==== */
 /* the Actions tab: Distance narrower and smaller gaps, so a name keeps its room when the window is narrow */
@@ -3269,9 +3099,6 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12.sheet.pcs .ps-row.lnfreq.off > .ps-line { background: none; }
 /* the roll dialog: the target's token image before its name */
 /* the Turn dock: the chat card's text (no spaced small capitals, the rows at the card's size) */
-.twod12-dock, .twod12.chat.turnend { font-size: 13px; line-height: 1.35; }
-.twod12 .td-tl .td-sep { font-size: 12px; font-variant: normal; letter-spacing: 0; text-transform: none; }
-.twod12 .td-badge { font-size: 11.5px; }
 
 /* ==== v0.0.372 (Lucas, 2026-11-13: "Strike takes the terracotta"): the [Strike] marks (the row's and button's second line, the Strike pips on the
    sheet and the carousel) in the Kind trait's terracotta, leaning orange so it stays apart from Encounter's red. The dark value is in the theme. ==== */
@@ -3685,21 +3512,6 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
  
 /* v0.0.390 (PACK HUD2): the carousel takes the HUD's marks (the same shapes on every turn; frozen: dashed), plain words in its band, a health tag
    under the name, Momentum beside the round */
-#twod12-carousel .tp-marks .hm { display: inline-flex; align-items: center; }
-#twod12-carousel .tp-marks .hm-ap, #twod12-carousel .tp-marks .hm-r, #twod12-carousel .tp-marks .hm-sk { display: inline-flex; gap: 2px; align-items: center; }
-#twod12-carousel .tp-marks .hm-ap i { width: 8px; height: 8px; border: 1px solid #d2a75a; display: inline-block; border-radius: 0; background: none; transform: none; }
-#twod12-carousel .tp-marks .hm-ap i.on { background: #d2a75a; }
-#twod12-carousel .tp-marks .hm-ap i.x { border-style: dashed; border-color: #b3a68e; background: linear-gradient(135deg, transparent 45%, #b3a68e 45% 55%, transparent 55%); }
-#twod12-carousel .tp-marks.frozen .hm-ap i { border-style: dashed; }
-#twod12-carousel .tp-marks .hm-r i { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid #d2a75a; display: inline-block; background: none; border-radius: 0; }
-#twod12-carousel .tp-marks .hm-r i.on { background: #d2a75a; }
-#twod12-carousel .tp-marks .hm-sep { display: inline-block; width: 1px; height: 11px; background: #7a683f; margin: 0 3px; }
-#twod12-carousel .tp-marks .hm-sk i { width: 3px; height: 10px; transform: skewX(-22deg); border: 1px solid var(--ps-strike, #c0675c); display: inline-block; opacity: .45; border-radius: 0; background: none; }   /* playtest 7: the sheet's Strike color (group 1, v0.0.443) */
-#twod12-carousel .tp-marks .hm-sk i.on { background: var(--ps-strike, #c0675c); opacity: 1; }
-#twod12-carousel .tp-band { font-variant: normal !important; text-transform: none !important; letter-spacing: 0 !important; }
-#twod12-carousel .tp-tag { margin: 2px auto 0; width: fit-content; font-size: .69rem; font-weight: 700; padding: 0 4px; border: 1px solid #d0564f; color: #ece3cf; }
-#twod12-carousel .tp-tag.down { background: color-mix(in srgb, #d0564f 30%, transparent); }
-#twod12-carousel .tc-mom { color: #b3a68e; font-weight: 400; }
 
 /* ==== v0.0.391 (Lucas, testing v0.0.390): the HUD in a small window (by the HUD's own width), the hotbar back at its end, the carousel's marks
    box and its compact rows, the granted uses on the chat card in the outlined look ==== */
@@ -3712,14 +3524,9 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 
 
 
-#twod12-carousel .tp-marks { order: 4; display: flex; justify-content: center; margin: 0; padding: 2px 4px 4px; background: rgba(26, 23, 19, .94); }
 /* ==== v0.0.392 (Lucas, testing v0.0.391) ==== */
 /* more room around the hairlines between the marks */
 
-#twod12-carousel .tp-marks .hm-sep { margin: 0 4px; }
-#twod12-carousel .tp:not(.act) .tp-marks .hm-ap i { width: 7px; height: 7px; }
-#twod12-carousel .tp:not(.act) .tp-marks { padding-left: 2px; padding-right: 2px; }
-#twod12-carousel .tp.act .tp-swap i { margin-right: 3px; }
 /* the HUD a little see-through, as Foundry's own panels (Lucas's examples): the map shows behind it */
 
 
@@ -4473,24 +4280,9 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge .ps2-tag { justify-self: start; white-space: nowrap; }
 
 /* v0.0.500 (Lucas on v0.0.499): the Token HUD's bottom box is two, Vigor (red) and Resolve (blue) (hudhp.mjs) */
-#token-hud .twod12-hphud { display: flex; gap: 4px; justify-content: center; pointer-events: all; }
-#token-hud .twod12-hphud .twod12-hpbox { display: flex; align-items: center; gap: 3px; padding: 0 5px; height: 30px; border: 1px solid var(--c); background: rgba(10, 10, 12, 0.85); border-radius: 3px; color: #e8e4dc; font-size: 12px; }
-#token-hud .twod12-hphud .twod12-hpbox.v { --c: #c23b32; } #token-hud .twod12-hphud .twod12-hpbox.r { --c: #3f73c9; }
-#token-hud .twod12-hphud .twod12-hpbox .k { color: var(--c); font-weight: 700; filter: brightness(1.35); }
-#token-hud .twod12-hphud .twod12-hpbox input { width: 3.2em; height: 22px; padding: 0 2px; text-align: center; font-variant-numeric: tabular-nums; background: transparent; border: none; border-bottom: 1px solid var(--c); color: inherit; font-size: 14px; font-weight: 700; }
-#token-hud .twod12-hphud .twod12-hpbox .max { opacity: 0.75; white-space: nowrap; }
 
 /* v0.0.500 (Lucas on v0.0.499: "show each category instead of just a list ... even better if it can show the names"): the Token HUD's status
    palette in groups, each icon with its name (statuspal.mjs) */
-#token-hud .status-effects.twod12-statuspal { display: flex !important; flex-direction: column; gap: 6px; width: 430px; max-height: 70vh; overflow-y: auto; padding: 8px; grid-template-columns: none; }
-#token-hud .twod12-statuspal .twod12-sg h4 { margin: 0 0 3px; padding: 0 0 2px; border-bottom: 1px solid rgba(201, 162, 39, 0.45); font-size: 11px; font-weight: 700; letter-spacing: .02em; color: #d9c48f; }
-#token-hud .twod12-statuspal .twod12-sg-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 6px; }
-#token-hud .twod12-statuspal .twod12-sitem { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 1px 3px; border: 1px solid transparent; }
-#token-hud .twod12-statuspal .twod12-sitem:hover { border-color: rgba(201, 162, 39, 0.6); }
-#token-hud .twod12-statuspal .twod12-sitem [data-status-id] { flex: none; width: 24px; height: 24px; margin: 0; }
-#token-hud .twod12-statuspal .twod12-sname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: #c9c4b8; cursor: pointer; }
-#token-hud .twod12-statuspal .twod12-sitem:has(.active) .twod12-sname { color: #ffffff; font-weight: 700; }
-#token-hud .twod12-statuspal .twod12-sitem:has(.active) { border-color: rgba(201, 162, 39, 0.85); background: rgba(201, 162, 39, 0.12); }
 
 /* v0.0.500 (Lucas on v0.0.499): a condition's number on its HUD pill is a badge on the icon (hudview.mjs condPillHtml) */
 /* v0.0.501 (on v0.0.500: the row clips at 20 px, so the badge on the icon was cut): the number beside the icon, bold, never cut */
@@ -4508,11 +4300,7 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
    number"): two plain inputs that share Foundry's Health box (the token's width), nothing past it */
 #token-hud .attribute.bar1.twod12-hpbar1 { display: flex; background: none; border: none; box-shadow: none; }
 /* v0.0.505 (on v0.0.504: "Boxes are huge"): a small fixed size (they filled Foundry's Health box), centered under the token */
-#token-hud .twod12-hpbar1 .twod12-hphud { flex: 1 1 auto; display: flex; justify-content: center; align-items: center; gap: 4px; width: 100%; }
-#token-hud .twod12-hphud input.twod12-hpbox { flex: none; width: 3.4em; height: 24px; min-height: 0; padding: 0 2px; margin: 0; box-sizing: border-box; text-align: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: #f0ece4; background: rgba(0, 0, 0, 0.6); border: 2px solid var(--c); border-radius: 3px; }
-#token-hud .twod12-hphud input.twod12-hpbox.v { --c: #c23b32; } #token-hud .twod12-hphud input.twod12-hpbox.r { --c: #3f73c9; }
 /* v0.0.503 (Lucas on v0.0.502): the whole row of the status palette is the button */
-#token-hud .twod12-statuspal .twod12-sitem { cursor: pointer; }
 
 /* v0.0.517 (Lucas: the HUD's Hiding entry, the mockup foundry/mockups/hide-hud, layout A): one line a creature: its mark, its name, its state as the
    button (outlined), a remove; the Add line below */
@@ -4658,4 +4446,3 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 /* v0.0.533 (Lucas: "the right click -> active effect window"): the status palette keeps its size on screen when the map is zoomed out (statuspal.mjs
    fitPalette sets the factor: 1 at 100% or closer, else the canvas scale undone, at most 4) and is moved back inside the window. The `scale` and
    `translate` properties compose with any transform Foundry gives the palette; from its top-left corner, so it stays on its button's side. */
-#token-hud .status-effects.twod12-statuspal { scale: var(--twod12-palk, 1); translate: var(--twod12-paldx, 0px) var(--twod12-paldy, 0px); transform-origin: 0 0; }

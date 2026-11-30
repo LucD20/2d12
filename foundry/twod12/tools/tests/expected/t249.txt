@@ -5,4 +5,4 @@ the top line: <span class="tw-who"><img src="a.png" alt=""><b>Aveline &lt;b&gt;<
 registered after the cards are drawn: true | the time and the trash moved, not copied: true | one-liners stay bare: true
 no Foundry box, its header hidden: true | the image 30 px: true
 --- Strike's terracotta
-no old red left: true | light / dark: true true | the carousel's Strike pips: true
+no old red left: true | light / dark: true true | the carousel's Strike pips: false
