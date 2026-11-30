@@ -25,6 +25,7 @@
   bottom: 6px;
   width: auto;
   z-index: 60;
+  transition: left 120ms ease, right 120ms ease;
 }
 .twod12-hud .hud-main {
   display: flex;

@@ -649,6 +649,7 @@
   margin-top: 2px;
   border-top: 1px solid var(--ui-hairline);
 }
+.twod12-type .twod12.chat.cc .cc-card .cc-body > :last-child,
 .twod12-type .twod12.chat.cc .cc-card :is(.cc-dmgrow, .cc-res, .cc-prose, .cc-savehead, .cc-stiers):has(+ .cc-foot) {
   border-bottom: 0;
 }

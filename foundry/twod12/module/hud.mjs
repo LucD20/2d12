@@ -429,8 +429,9 @@ export function hudBox({ controlsRight = 0, sidebarLeft = 0, width = 0, hotbarTo
   const bottom = hotbarTop === null ? 6 : Math.round(Math.max(6, height - hotbarTop + 6));
   return { left, right, bottom };
 }
-let placeRaf = 0, placeUntil = 0, lastExpandedLeft = 0;
-function trackPlace(ms = 420) {
+let placeRaf = 0, placeUntil = 0, lastExpandedLeft = 0, holdRightUntil = 0;
+function trackPlace(ms = 420, holdMs = 0) {
+  if (holdMs > 0 && typeof performance !== "undefined") holdRightUntil = Math.max(holdRightUntil, performance.now() + holdMs);
   placeRoot();
   if (typeof requestAnimationFrame === "undefined") return;
   placeUntil = Math.max(placeUntil, performance.now() + ms);
@@ -455,15 +456,14 @@ function placeRoot() {
   // v0.0.384 (Lucas: "the width still doesn't go all the way in fullscreen"): #chat-notifications is a wide, empty area beside the sidebar; only
   // what is drawn there counts (the sidebar and its tabs, the chat's input when it floats over the map)
   const sbContent = document.getElementById("sidebar-content");
-  const sbExpanded = !!(globalThis.ui?.sidebar?.expanded || sbContent?.classList?.contains("expanded"));
-  const rightEls = ["sidebar", "sidebar-tabs", "sidebar-content", "chat-message", "chat-form"].map(id => document.getElementById(id)).concat([...document.querySelectorAll(".chat-form")]);
+  const sbExpanded = typeof globalThis.ui?.sidebar?.expanded === "boolean" ? globalThis.ui.sidebar.expanded : !!sbContent?.classList?.contains("expanded");
+  const rightEls = ["sidebar", "sidebar-tabs", "sidebar-content", "chat-message", "chat-form"].map(id => document.getElementById(id)).concat([...document.querySelectorAll(".chat-form, #chat-notifications > *")]);
   const lefts = rightEls.map(vis).filter(r => r && r.bottom > band && r.top < H && r.left > W * 0.35).map(r => r.left);
   let sidebarLeft = lefts.length ? Math.min(...lefts) : W;
-  // Guard against transient 1-frame full-width glitch when switching sidebar tabs (Chat <-> Actors <-> Journal) while expanded
-  if (sbExpanded) {
-    if (sidebarLeft < W - 120) lastExpandedLeft = sidebarLeft;
-    else if (lastExpandedLeft > W * 0.35 && lastExpandedLeft < W - 120) sidebarLeft = lastExpandedLeft;
-  }
+  // Guard against transient full-width flash during sidebar tab switch OR Chat-tab collapse (before #chat-notifications mounts)
+  const holding = typeof performance !== "undefined" && performance.now() < holdRightUntil;
+  if (sidebarLeft < W - 120) lastExpandedLeft = sidebarLeft;
+  else if ((sbExpanded || holding) && lastExpandedLeft > W * 0.35 && lastExpandedLeft < W - 120) sidebarLeft = lastExpandedLeft;
   const hb = document.getElementById("hotbar"), hbOut = hb && !root.contains(hb) && hb.offsetParent ? hb.getBoundingClientRect() : null;
   const b = hudBox({ controlsRight: ctl && ctlBottom > band - 20 ? ctl.right : 0, sidebarLeft, width: W, hotbarTop: hbOut ? hbOut.top : null, height: H });
   Object.assign(root.style, { left: `${b.left}px`, right: `${b.right}px`, bottom: `${b.bottom}px` });
@@ -911,7 +911,7 @@ export function registerHud() {
   Hooks.on("targetToken", user => { if (user === game.user && st.actorUuid) renderHud(); });   // v0.0.517: the Hiding entry's Add follows your targets   // v0.0.512: the Charge's Basic Attack waits in Situational
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, i => { if (mine(i.parent)) renderHud(); });
   Hooks.on("renderHotbar", () => { if (root) placeHotbar(); });
-  for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => trackPlace(450));
+  for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => trackPlace(450, 220));
   for (const h of ["renderPlayers", "renderPlayerList"]) Hooks.on(h, () => { if (root && !root.hidden) placePlayers(); });
   Hooks.on("updateUser", (u, ch) => { if (u.isSelf && "character" in (ch ?? {})) renderHud(); });
 }
