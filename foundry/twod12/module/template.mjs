@@ -430,13 +430,12 @@ export async function startTemplate(cfg, ctx = {}) {
       appliedRound: game.combat?.round ?? null, appliedTurn: game.combat?.turn ?? null
     });
     const difficulties = Object.fromEntries(data.dtypes.map(a => [a, 2]));
-    // v0.0.327 (PACK ZONE): a Zone's colors (its outline) and "Shown on the map" (off: only on the Regions layer; it still works)
-    const userColor = String(game.user?.color?.css ?? game.user?.color ?? "").trim() || "#4b86b4";
-    const zoneLook = zone && (zone.outline || zone.fill) ? { color: zone.outline || zone.fill } : {};
+    const ownerUser = origin ? game.users?.find?.(u => !u.isGM && origin.testUserPermission?.(u, "OWNER")) : null;
+    const rawColor = (ownerUser ?? game.user)?.color;
+    const userColor = String(rawColor?.css ?? rawColor ?? "").trim() || "#4b86b4";
     const base = {
       name: zone ? `${zone.name}${timed && data.rounds ? ` (${data.rounds} round${data.rounds === 1 ? "" : "s"})` : ""}` : hazard && flags.twod12.ht.name ? `${flags.twod12.ht.name} [HT: ${patternText(data.ht)}]` : `${hazard ? "[HT] " : ""}${difficult ? "Difficult " : ""}${areaName(shape, n)}`,
       color: userColor,
-      ...zoneLook,
       visibility: zone?.show === false ? (CONST.REGION_VISIBILITY?.LAYER ?? 0) : (CONST.REGION_VISIBILITY?.ALWAYS ?? 2), flags
     };
     const core = { type: "modifyMovementCost", name: "Difficult Terrain", system: { difficulties } };
