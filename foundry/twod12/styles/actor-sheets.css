@@ -581,3 +581,19 @@
     row-gap: 2px;
   }
 }
+
+/* Semantic section header diamonds (.ps-dot) and Upkeep Recovery cards (.ps-rcard) — zero inline hexes */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .fq-granted { background: var(--ui-ap); }
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  transform: rotate(45deg);
+  background: var(--ui-gold);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-dot.cond { background: var(--ui-vig); }
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-dot.fx { background: var(--ui-ap); }
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-dot.esc,
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-dot.gold { background: var(--ui-gold); }
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-rcard.rc-sleep { --rc: var(--ui-fq-daily); }
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-rcard.rc-rest { --rc: var(--ui-fq-atwill); }

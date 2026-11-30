@@ -19,6 +19,11 @@ differ):
 
 ## Characters and sheets
 
+### ui-cleanup · v0.0.587 · The UI branch's cleanup, merged
+Do: Make a new world. Open Aveline's sheet (the Effects tab's dots, the Recovery tab: Sleep and Rest only), an Orc Warrior's sheet, Kaela's roll dialog for Strafe, a Save from War Howl (the Check window), a swap of Initiative (a system card), the Initiative card at a combat's start, and an archived Encounter Log's window ("Copy log"). Do it in the dark and the light scheme.
+Expect: Everything looks as it did on v0.0.586: no unstyled element, no default Foundry button. The Initiative card's title sits left in its band (it was centered; the cleanup's one look for system cards). The archived log's "Copy log" button is a full-width outlined gold button.
+
+
 ## Hiding
 
 ## The HUD

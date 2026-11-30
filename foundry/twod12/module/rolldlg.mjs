@@ -14,8 +14,7 @@
 // state: { ap, toggled: { id: bool }, manual: { scope: { boon, bane, plus, minus, emp, enf, fav, doom } }, fold: { "scope|row|off": bool }, open: { uuid: bool },
 //   removed: [uuid], rollMode, forceTier }
 import { EMPOWERED_DIE } from "./roundrules.mjs";   // v0.0.407
-import { esc, vsColored } from "./util.mjs";
-import { TWOD12 } from "./config.mjs";   // v0.0.457: the damage types' colors
+import { esc } from "./util.mjs";
 import { tierProbs, bbCount, bbResolve, BB_NAMES, BB_LIMIT } from "./calc.mjs";
 
 /* ------------------------------------------------------------------ chips */
@@ -335,7 +334,6 @@ export function result(inp, st) {
 }
 
 /* ------------------------------------------------------------------ HTML */
-const subStyle = k => `color:${TWOD12.subtypeInk?.[k] ?? "#4a443b"};--sc-d:${TWOD12.subtypeColors?.[k] ?? "#b3a68e"}`;   // v0.0.457: every type its color (was Fire, Holy, Cold only)
 const poolIcon = p => (p === "M" ? '<i class="fa-solid fa-brain rd-pr" aria-hidden="true"></i><span class="rd-sr">Resolve</span>' : '<i class="fa-solid fa-heart rd-pv" aria-hidden="true"></i><span class="rd-sr">Vigor</span>');
 const sgn = n => (n >= 0 ? `+ ${n}` : `− ${Math.abs(n)}`);
 /** v0.0.556 (Direction 3): distinct simple SVG modifier symbols (▲ Boon, ▼ Bane, ▲▲ Favored, ▼▼ Doomed, ✦ Empowered). */
@@ -407,53 +405,7 @@ export function tierStats(inp, st, v) {
   out.crit = { avg: 0, odds: crit ? odds.map(x => ({ name: x.name, p: x.o[3] })) : [] };
   return out;
 }
-// v0.0.294: the line under each Tier is the average only; the chances moved to each creature's ladder
-const statLine = x => (x.avg ? `<div class="rd-stat">Avg ${x.avg}</div>` : "");
 
-function tierTableHtml(inp, st, v) {
-  if (!v) return "";
-  if (v.noTiers) return v.effects ? `<table class="rd-tiers"><tr class="rd-eff"><th scope="row">Effects</th><td>${v.effects}</td></tr></table>` : "";
-  const stats = tierStats(inp, st, v);
-  const cell = n => {
-    const lines = poolLines(v.tiers?.[n], tierTags(inp, st, n).map(c => ({ pool: c.pool, tag: c.tag })));
-    const dmg = lines.map(l => `<span class="rd-pool">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub" style="${subStyle(s.sub)}">${esc(s.sub)}</b>` : ""}`).join(" + ")}${l.tags.map(g => ` <span class="rd-ptag">${esc(g)}</span>`).join("")}</span>`).join('<span class="rd-dot" aria-hidden="true"> · </span>');
-    const riders = (v.tiers?.[n]?.riders ?? []).map(r => `<div class="rd-rider">↳ ${r}</div>`).join("");
-    return (dmg || riders ? `${dmg ? `<div>${dmg}</div>` : ""}${riders}` : "&mdash;") + statLine(stats[n]);
-  };
-  // v0.0.334 (Lucas): the GM clicks a Tier (or Critical) to make it the result (again: back to the roll); forceTier 4 = a Critical
-  const th = (n, label) => (inp.canForce && !inp.save ? `<th scope="row"><button type="button" class="rd-tforce" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">${label}</button></th>` : `<th scope="row">${label}</th>`);
-  const can = inp.canForce && !inp.save, rowAt = n => (can ? ` data-force="${n}"` : "");
-  const rows = [1, 2, 3].map(n => `<tr class="t${n}${Number(st.forceTier) === n ? " forced" : ""}${can ? " rd-forcable" : ""}"${rowAt(n)}>${th(n, `Tier ${n}`)}<td>${cell(n)}</td></tr>`);
-  if (v.crit) rows.push(`<tr class="crit${Number(st.forceTier) === 4 ? " forced" : ""}${can ? " rd-forcable" : ""}"${rowAt(4)}>${th(4, "Critical")}<td>${v.crit}</td></tr>`);
-  if (v.effects) rows.push(`<tr class="rd-eff"><th scope="row">Effects${(v.effectsFrom ?? 1) > 1 ? `<small>(T${v.effectsFrom}+)</small>` : ""}</th><td>${v.effects}</td></tr>`);
-  const net = stepNet(inp, st);
-  return `<table class="rd-tiers">${rows.join("")}</table>${net.line ? `<div class="rd-step">${esc(net.line)}</div>` : ""}`;
-}
-
-function metaHtml(inp, v) {
-  const m = v?.meta ?? {}, sep = '<span class="rd-star" aria-hidden="true"> ✦ </span>';
-  // v0.0.294 (Lucas): the book's format (Ch. 1, Reading an Action): Targets (✦ the Area) on one line, "Distance: X ✦ Vs. X" on the next, the
-  // Trigger / Interrupt after the meta lines (the chat cards' order too, brief section 12)
-  const l1 = [m.targets ? `<b>Targets:</b> ${esc(m.targets)}` : "", inp.area ? `<button type="button" class="rd-area" data-act="place" aria-label="${inp.area.placed ? "Place the area again" : "Place the area"}"><span aria-hidden="true">◇</span> ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label)}</button>` : ""].filter(Boolean);
-  const l2 = [m.dist && !/^self$/i.test(m.dist) ? `<b>Distance:</b> ${esc(m.dist)}` : "", m.vs ? `${/save$/i.test(m.vs) ? "" : "<b>Vs.</b> "}${vsColored(/save$/i.test(m.vs) ? m.vs : attrDcWords(m.vs))}` : ""].filter(Boolean);
-  const out = [];
-  if (Number(m.escalation) > 0) out.push(`<div class="rd-meta">${Number(m.escalation)} Escalation</div>`);
-  if (l1.length) out.push(`<div class="rd-meta">${l1.join(sep)}</div>`);
-  if (l2.length) out.push(`<div class="rd-meta">${l2.join(sep)}</div>`);
-  if (m.requirements) out.push(`<div class="rd-meta"><b>Requirements:</b> ${esc(m.requirements)}</div>`);
-  if (m.setup) out.push(`<div class="rd-meta"><b>Setup:</b> ${m.setup}</div>`);
-  // v0.0.335 (Lucas): the traits in the Trigger as chips, the Action preview's look (triggerHtml: rollinput.mjs runs config.mjs highlightText)
-  if (m.trigger) out.push(`<div class="rd-meta"><b>${m.triggerKind === "interrupt" ? "Interrupt" : "Trigger"}:</b> ${m.triggerHtml ?? esc(m.trigger)}</div>`);
-  return out.join("");
-}
-
-function traitsHtml(inp, v) {
-  const groups = [];
-  for (const t of v?.traits ?? []) { let g = groups.find(x => x.key === t.group); if (!g) groups.push(g = { key: t.group, label: t.groupLabel ?? t.group, list: [] }); g.list.push(t); }
-  const blocks = groups.map(g => `<span class="rd-tgroup"><span class="rd-tchips">${g.list.map(t => `<span class="rd-trait tg-${esc(g.key)}">${esc(t.label)}</span>`).join("")}</span><span class="rd-glabel">${esc(g.label)}</span></span>`);
-  const freq = `<span class="rd-freq" style="--fq:${esc(inp.freqColor ?? "#5F5E5A")};background:var(--fq)">${esc([inp.freqLabel, v?.cost].filter(Boolean).join(" · "))}</span>`;
-  return `<div class="rd-traits"><span class="rd-tlist">${blocks.join('<span class="rd-tsep" aria-hidden="true"></span>')}</span>${freq}</div>`;
-}
 
 /**
  * v0.0.398 (Lucas: "Only update the targets if we click the Target button; the button needs to be there even if there are already targets, to change
@@ -656,6 +608,5 @@ export function dialogHtml(inp, st) {
   const ws = [...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
   const warnHtml = ws.length ? `<div class="rd-warns" role="status">${ws.map(w => `<div class="rd-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>${esc(w)}</div>`).join("")}</div>` : "";
   const setupNote = inp.setupPending && !noRoll ? '<div class="rd-setup-note" role="note"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><span><b>Setup movement runs after Roll:</b> set any manual modifiers now — range, Cover, and Flanking update automatically after you move.</span></div>' : "";
-  void traitsHtml; void metaHtml; void tierTableHtml;
   return `<div class="rd-body rd-cardbody">${cardHtml(inp, st, v, { versHtml: vers })}${panel}</div>${designer}${setupNote}${warnHtml}${bar}`;
 }

@@ -1,10 +1,10 @@
 // The default look of the system's own chat messages (v0.0.203, Lucas: design "one line", mockup 2d12_Swap_chat_message.html).
 // A card: the Action cards' title bar (sheet navy) with the name and a tight cost chip, then one bold line and one plain line.
 // A line: a small parchment strip with an icon, for a short follow-up (no title bar).
-import { cardHead, cardVars, apIcon, highlightText } from "./config.mjs";
+import { cardHead, cardVars, apIcon, highlightText, UI_HEX } from "./config.mjs";
 import { esc, shortNames } from "./util.mjs";
 
-export const SYS_COLOR = "#1e2a3a";
+export const SYS_COLOR = UI_HEX.band;
 // v0.0.221 (Lucas): the class documents' colors in the system's messages too (Bane red, Boon blue, Rally Point turquoise, AP, movement).
 const hl = html => { try { return highlightText(html); } catch (e) { return html; } };
 /** AP in the book's AP color ("5 AP"). */

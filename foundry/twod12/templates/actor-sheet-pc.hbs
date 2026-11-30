@@ -158,7 +158,7 @@
 
       <div class="tab" data-tab="effects">
         <div class="ps-stack">
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot" style="background:#a8322d"></span><b>Conditions</b></div>
+          <div class="ps-block"><div class="ps-bh"><span class="ps-dot cond"></span><b>Conditions</b></div>
             {{#each pc.effects.conditions}}
             <div class="ps-erow" {{#if id}}data-effect-id="{{id}}"{{/if}}{{#if counter}} data-counter="1"{{/if}}>
               <span class="ps-eic {{tone}}">{{#if img}}<img src="{{img}}" alt="">{{else}}{{initial}}{{/if}}</span>
@@ -169,7 +169,7 @@
             </div>
             {{else}}<div class="ps-erow none">No conditions.</div>{{/each}}
           </div>
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot" style="background:#1b2433"></span><b>Effects</b></div>
+          <div class="ps-block"><div class="ps-bh"><span class="ps-dot fx"></span><b>Effects</b></div>
             {{#each pc.effects.effects}}
             <div class="ps-erow{{#if off}} offfx{{/if}}" data-effect-id="{{id}}">
               <span class="ps-eic good">{{#if img}}<img src="{{img}}" alt="">{{else}}+{{/if}}</span>
@@ -210,22 +210,22 @@
             {{else}}<div class="ps-empty">Drop a Species and a Class on this sheet.</div>{{/each}}
           </div>
           {{#each pc.build.levels}}
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot" style="background:#6b665a"></span><b>{{title}}</b></div>
+          <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>{{title}}</b></div>
             <div class="flist olist ps-blist" data-order-flag="featureOrder">{{#each rows}}{{> brow}}{{/each}}</div>
           </div>
           {{/each}}
           {{#if pc.build.esc.length}}
-          <div class="ps-block esc"><div class="ps-bh"><span class="ps-dot" style="background:#c9821f"></span><b>Escalation</b></div>
+          <div class="ps-block esc"><div class="ps-bh"><span class="ps-dot esc"></span><b>Escalation</b></div>
             {{#each pc.build.esc}}{{> brow}}{{/each}}
           </div>
           {{/if}}
           {{#if pc.build.other.length}}
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot" style="background:#6b665a"></span><b>Other</b><span class="ps-bsub">given by hand (not from your class table)</span></div>
+          <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>Other</b><span class="ps-bsub">given by hand (not from your class table)</span></div>
             {{#each pc.build.other}}{{> brow}}{{/each}}
           </div>
           {{/if}}
           {{#if pc.build.next.length}}
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot" style="background:#6b665a"></span><b>Next levels</b></div>
+          <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>Next levels</b></div>
             <div class="ps-next">{{#each pc.build.next}}<span>Level {{level}}</span><span>{{text}}</span>{{/each}}</div>
           </div>
           {{/if}}
@@ -259,7 +259,7 @@
           <div class="ps-ih"><span class="ps-h2">Recovery</span><span class="ps-mut">each button asks to confirm and posts a chat line</span><span class="ps-right">Exhausted <b>{{pc.upkeep.exhausted}}</b> &middot; last Sleep <b>{{pc.upkeep.lastSleep}}</b></span></div>
           <div class="ps-g3">
             {{#each pc.upkeep.cards}}
-            <div class="ps-rcard" style="--rc:{{color}}">
+            <div class="ps-rcard rc-{{k}}">
               <div class="ps-rch"><b>{{name}}</b><span>{{time}}</span></div>
               <span>{{text}}</span>
               {{#if now}}<span class="ps-mut {{nowCls}}">{{now}}</span>{{/if}}

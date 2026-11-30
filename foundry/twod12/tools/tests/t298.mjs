@@ -27,7 +27,7 @@ const used = [...new Set([...css.matchAll(/var\((--s-[a-z0-9-]+)\)/g)].map(m => 
 const undef = used.filter(u => !defined.has(u));
 console.log("1. CSS tokens: zero undefined --s-* vars:", undef.length === 0, "| no --s-pg2:", !css.includes("--s-pg2"));
 
-const allCss = css + "\n" + fs.readFileSync(ROOT + "styles/chrome.css", "utf8");
+const allCss = [css, fs.readFileSync(ROOT + "styles/items-dialogs.css", "utf8"), fs.readFileSync(ROOT + "styles/chrome.css", "utf8")].join("\n");
 const hasAutoHeight = cls => new RegExp(`\\.${cls}[^{]*\\{[^}]*height:\\s*auto`).test(allCss);
 console.log("2. Button auto height:", ["pw-opt", "ck-bb", "ck-chip", "tbx-btn"].map(c => `${c}=${hasAutoHeight(c)}`).join(" "));
 

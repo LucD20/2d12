@@ -1302,12 +1302,8 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12.chat.sysmsg .sm-lead { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; font-weight: 700; font-size: 1.12em; line-height: 1.3; }
 .twod12.chat.sysmsg .sm-swap { font-size: .8em; opacity: .7; }
 .twod12.chat.sysmsg .sm-text { margin-top: 2px; line-height: 1.4; }
-.twod12.chat.sysline { display: flex; align-items: baseline; gap: 7px; padding: 4px 9px; border: 1px solid #c8b48a; border-radius: 5px; background: #f4ecdc; color: #2c2a26; line-height: 1.35; }
-.twod12.chat.sysline > i { flex: none; font-size: 11px; color: #6b5a3a; }
-.twod12.chat.sysline .kw-ap { color: #3b4cb8; }
 
 /* ------------------------------------------------------------------ v0.0.204: the mark lines (archer.mjs) in the system line's look; the swap card's names wrap as a pair */
-.twod12.chat.sysline.mark > i { color: #a32d2d; }
 .twod12.chat.sysmsg .sm-lead .sm-swap { flex: none; }
 
 /* ------------------------------------------------------------------ v0.0.206 (Lucas, B4): the Initiative card (module/initcard.mjs); bands in the strip's banner colors */
@@ -1391,7 +1387,6 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12-chargebar .lb-text { flex: 1 1 auto; min-width: 0; height: 2.6em; line-height: 1.3em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .twod12-chargebar .lb-side, .twod12-chargebar .lb-give, .twod12-chargebar .lb-ic { flex: 0 0 auto; }
 /* v0.0.221: movement messages are system lines; their buttons (End movement, Advance instead) sit on the line. */
-.twod12.chat.sysline.movemsg button.endmove { width: auto; display: inline-flex; align-items: center; gap: 4px; margin: 3px 4px 0 0; padding: 1px 8px; font-size: 12px; line-height: 18px; }
 
 /* v0.0.223 (Lucas): the Encounter Log window. Parchment with fixed dark text (like the Builder tab), whatever the theme. */
 .enclog-app .window-content { padding: 0; background: #f4ecdc; color: #2c2a26; }
@@ -1448,9 +1443,6 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12.chat.ticker .tk-pips i.rap.spent { background: transparent; border: 1.5px solid var(--c-bane); }
 .twod12-ap .twod12-rap { display: inline-block; width: 8px; height: 8px; border: 1.5px solid #2fb3a6; border-radius: 2px; transform: rotate(45deg); margin: 0 4px; cursor: pointer; box-sizing: border-box; }
 .twod12-ap .twod12-rap.on { background: #2fb3a6; }
-.twod12.chat.sysline.escmsg > i { color: #c2521f; }
-.twod12.chat.sysline.apguard > i { color: #2f6fb3; }
-.twod12.chat.sysline.statemsg > i { color: #a32d2d; }
 #combat .twod12-momentum { margin-left: 4px; } #combat .twod12-momentum.on { color: #c2521f; border-color: #c2521f; }
 /* v0.0.407: the combat strip's Momentum, the GM clicks it (left +1, right -1) */
 
@@ -1507,7 +1499,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .classwin .hw-row .hw-lbl { font-weight: 600; } .classwin .hw-row .hw-v { color: #a8322f; } .classwin .hw-row .hw-r { color: #5b3fa6; }
 .classwin .hw-row .hw-dmg { font-size: .9em; opacity: .8; }
 .classwin .hw-row .hw-in { width: 72px; height: 26px; text-align: center; }
-.twod12.chat.sysline.healmsg > i { color: #2f6b3a; }
 /* v0.0.251 (Lucas): the Heal window's rows: the label, the damage now and after, left-aligned numbers in fixed columns so nothing moves; minus and plus buttons; the Apply rows' buttons in the card's style */
 .classwin .hw-head { display: grid; grid-template-columns: 1fr 64px 24px 64px 112px; gap: 8px; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; opacity: .7; padding: 2px 0; }
 .classwin .hw-row { display: grid; grid-template-columns: 1fr 64px 24px 64px 112px; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(128, 128, 128, .25); font-variant-numeric: tabular-nums; }
@@ -1623,7 +1614,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12.chat.rxmsg .rx-foot button.rx-gm { width: auto; flex: none; height: 22px; line-height: 20px; padding: 0 8px; margin: 0; font-size: 11.5px; border: 1px solid #8a7650; border-radius: 4px; background: #fbf7ee; color: #2c2c2a; }
 .twod12.chat.rxmsg .rx-foot button.rx-gm:hover { background: #FAEEDA; border-color: #BA7517; }
 .twod12.chat.rxmsg .rx-foot.rx-done > i { color: #2f5a14; }
-.twod12.chat.sysline.rxnote > i { color: #8a7650; }
 
 /* v0.0.273 (Lucas, after v0.0.272): the Action sheet's "Reaction moment" section; the combat strip's Initiative chip; the Reactions
    message's order arrows, Resolve, the clock that pauses, Move back, the Action's name as a link. */
@@ -2613,20 +2603,11 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12.sheet.pcs .ps-rwi .ps-dlrow { grid-template-columns: 48px 1fr; }
 .twod12 .dist-i { font-size: .8em; opacity: .65; cursor: help; }   /* v0.0.334 (Lucas): a two-digit total at the right edge was stacked digit by digit */
 /* v0.0.334: the roll window's Tier names are buttons for the GM (force that result) */
-.rd-tiers button.rd-tforce { all: unset; cursor: pointer; font: inherit; border-bottom: 1px dotted currentColor; }
-.rd-tiers button.rd-tforce[aria-pressed="true"] { border-bottom-style: solid; font-weight: 800; }
-.rd-tiers tr.forced td { box-shadow: inset 3px 0 0 #d9b45a; }
 /* v0.0.334 (Lucas): the roll window's trait chips in the sheets' colors (the trait group variables, tinted 16%), not their own palette */
 /* v0.0.335 (Lucas: "the traits aren't formatted like in the preview"): a trait in a Trigger or meta line looks like the Action preview's ([ Strike ] chip),
    in the chat cards and the roll window too */
 .twod12 .cc-trigger .trhl, .twod12 .cc-meta .trhl { background: #e3eef1; border: 1px solid #b6d0d6; color: #1d4f5a; border-radius: 3px; padding: 0 6px; font-size: 12px; font-weight: 600; }
 /* v0.0.335: the whole Tier row is the GM's click (no underline); hover shows it, the forced one keeps a gold bar */
-.rd-tiers button.rd-tforce { border-bottom: none; }
-.rd-tiers button.rd-tforce[aria-pressed="true"] { border-bottom: none; }
-.rd-tiers tr.rd-forcable { cursor: pointer; }
-.rd-tiers tr.rd-forcable:hover td, .rd-tiers tr.rd-forcable:hover th { filter: brightness(.96); }
-.rd-tiers tr.forced th, .rd-tiers tr.forced td { box-shadow: inset 0 2px 0 #d9b45a, inset 0 -2px 0 #d9b45a; }
-.rd-tiers tr.forced th { box-shadow: inset 3px 0 0 #d9b45a, inset 0 2px 0 #d9b45a, inset 0 -2px 0 #d9b45a; }
 /* v0.0.335 (Lucas): the Save card's Tier rows in the Action preview's table look: a tinted "Tier N" cell with its color on the left edge, a light body,
    a line between rows; the rolled row keeps its colors and gets a dark outline with the total; the others fade. Overrides the v0.0.283 blocks above. */
 /* v0.0.335: the Forced Movement bar (Pushed, Pulled, Slid, Reposition): the hovered square's result after the text */
@@ -4024,8 +4005,6 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 
 /* v0.0.463 (Lucas, checklist v0.0.462, armor-faith-source: "The linked actions are too big in the chat card"): a name linked in a short chat line
    (Armor of Faith, for using Shield of Faith) reads as text: bold, a dotted underline, no box */
-.twod12.chat.sysline a.content-link, .twod12.chat.sysline.sysline a.content-link { display: inline; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 700; color: inherit; text-decoration: underline dotted; text-underline-offset: 2px; line-height: inherit; white-space: normal; }
-.twod12.chat.sysline a.content-link > i { display: none; }
 /* v0.0.467 (Lucas, checklist v0.0.466): the area hover: every area under the mouse, each under its name, its lines in sections by who they affect */
 /* v0.0.471: the Encounter Log's damage table */
 .enclog .el-dmg { margin-top: 8px; border-top: 1px solid rgba(128, 128, 128, .35); padding-top: 4px; }

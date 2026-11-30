@@ -8,8 +8,9 @@
 // creature's answerer's client (moment.mjs runHere's way), waiting for each; Done / Skip on the row now end a wait by hand.
 // The stack lives on the message's flags (twod12.startStack); the content is rebuilt from it on every change. Only the GM changes the order.
 import { esc } from "./util.mjs";
+import { UI_HEX } from "./config.mjs";
 const F = "twod12";
-const FACE_BG = { "-1": "#8a2f22", "0": "#6b5d45", "1": "#2d5d7a", "-2": "#3a3a3a" };
+const FACE_BG = { "-1": UI_HEX.vig, "0": UI_HEX.border, "1": UI_HEX.ap, "-2": UI_HEX.rx };
 const ini = name => { const w = String(name ?? "").trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] ?? "?").slice(0, 2)).toUpperCase(); };
 const face = r => `<span class="rx-av rx-av-m" style="background:${FACE_BG[String(r.disp ?? 0)] ?? FACE_BG[0]}" aria-label="${esc(r.name)}"><b>${esc(ini(r.name))}</b>${r.img ? `<img src="${esc(r.img)}" alt="">` : ""}</span>`;   // as moment.mjs faceHtml
 const fa = c => `<i class="${c}" aria-hidden="true"></i>`;

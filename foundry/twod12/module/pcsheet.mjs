@@ -22,7 +22,7 @@ import { firstTimeThisEncounter } from "./down.mjs";
 import { hoursText } from "./sleep.mjs";
 import {
   SHEET_FREQ, SECTION_ORDER, actionSection, vsDefenses, saveDCs, strikesLine, costPill, vsShort, distanceShort, basicUnavailable, nextBanes,
-  healthTags, toDown, downState, dominantPool, barSegments, barRemainingSegments, apPips, escRungs, hooksLeft, slotLabel, escSectionRank, ESC_APEX, slotless, nextLevels, plainEnrichers,
+  healthTags, toDown, downState, dominantPool, barRemainingSegments, apPips, escRungs, hooksLeft, slotLabel, escSectionRank, ESC_APEX, slotless, nextLevels, plainEnrichers,
   rowLines, senseChips, strikePips, actionBar, escMarks, combatLists, basicAttackLine, ratingKeys, npcRow, specialAvg, ratingsAverage, downIn, diceFor, dmgModChips, dmgModLines, dmgModPalette
 } from "./sheetmodel.mjs";
 import { parseDmgMods, SUBS } from "./chatcards.mjs";
@@ -206,18 +206,18 @@ export async function pcModel(sheet, ctx) {
   const vLeft = (s.bdt ?? 0) - (s.bodyDamage ?? 0), rLeft = (s.mdt ?? 0) - (s.mindDamage ?? 0);
   const barTip = (name, l, n, max, note) => `<b>${name}</b> ${max - (l + n)} / ${max} · ${note}<br>Damage taken: ${l + n} (Lethal ${l}, Nonlethal ${n})<br>Left click: −1 (take damage); Ctrl + click: −5<br>Shift + click: nonlethal<br>Right click: +1 (heal)`;
   const health = {
-    pool: s.pool, toDown: toDown(s.pool, s.totalDamage), damage: s.totalDamage, down, dominant: dom, domColor: dom === "Resolve" ? "#8fb3ee" : dom === "Vigor" ? "#ef8a80" : "#c9cfda",
+    pool: s.pool, toDown: toDown(s.pool, s.totalDamage), damage: s.totalDamage, down, dominant: dom,
     bars: [
-      { name: "Vigor", label: "#ef8a80", pool: "body", value: vLeft, max: s.bdt, neg: vLeft < 0, tag: tags.bloodied ? "BLOODIED" : "", bg: "#c23b32", solid: "#c23b32", dark: "#6e261d",
+      { name: "Vigor", pool: "body", value: vLeft, max: s.bdt, neg: vLeft < 0, tag: tags.bloodied ? "BLOODIED" : "",
         seg: barRemainingSegments(d.bodyLethal, d.bodyNonlethal, s.bdt), tip: barTip("Vigor", d.bodyLethal, d.bodyNonlethal, s.bdt, "Bloodied at 0") },
-      { name: "Resolve", label: "#8fb3ee", pool: "mind", value: rLeft, max: s.mdt, neg: rLeft < 0, tag: tags.strained ? "STRAINED" : "", bg: "#3f73c9", solid: "#3f73c9", dark: "#203c66",
+      { name: "Resolve", pool: "mind", value: rLeft, max: s.mdt, neg: rLeft < 0, tag: tags.strained ? "STRAINED" : "",
         seg: barRemainingSegments(d.mindLethal, d.mindNonlethal, s.mdt), tip: barTip("Resolve", d.mindLethal, d.mindNonlethal, s.mdt, `Strained at 0${s.exhausted ? ` (Exhausted ${s.exhausted}: −${4 * s.exhausted})` : ""}`) }
     ]
   };
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's one bar is its ticks (a click removes one, a right-click restores one)
   if (s.isMinion) {
     const lt = (d.bodyLethal ?? 0) + (d.mindLethal ?? 0), nt = (d.bodyNonlethal ?? 0) + (d.mindNonlethal ?? 0), mx = s.ticksMax ?? s.pool;
-    health.bars = [{ name: "Ticks", label: "#ef8a80", pool: "body", value: s.ticksLeft ?? 0, max: mx, neg: false, tag: tags.bloodied && tags.strained ? "BLOODIED · STRAINED" : tags.bloodied ? "BLOODIED" : tags.strained ? "STRAINED" : "", bg: "#c23b32", solid: "#c23b32", dark: "#6e261d",
+    health.bars = [{ name: "Ticks", pool: "body", value: s.ticksLeft ?? 0, max: mx, neg: false, tag: tags.bloodied && tags.strained ? "BLOODIED · STRAINED" : tags.bloodied ? "BLOODIED" : tags.strained ? "STRAINED" : "",
       seg: barRemainingSegments(lt, nt, mx), tip: `<b>Ticks</b> ${s.ticksLeft ?? 0} / ${mx} · a Minion (no Health): an Action removes its Tier's ticks once, damage with no Tier 1, a heal restores 1<br>Left click: −1 tick; Right click: +1 tick`, ticks: true }];
   }
   const rally = { left: s.rallyLeft, max: s.rallyMax, heal: s.rallyHeal, pips: Array.from({ length: s.rallyMax }, (_, k) => k < s.rallyLeft) };
@@ -353,17 +353,17 @@ export async function pcModel(sheet, ctx) {
     const it = a.items.get(g.actionId);
     const base = it ? rowOf(it, { section: "granted" }) : { id: "", name: g.name, dist: "—", vs: "" };
     secRows.granted.push({ ...base, sub: `from ${g.source || "an effect"}${g.dur ? ` · ${g.dur}` : ""}${g.inline ? "" : ` · ${g.left} of ${g.count} left`}`,
-      cost: g.inline ? String(g.cost ?? "").replace(/\s*AP$/, "") : (g.free ? "0" : String(g.cost).replace(/\s*AP$/, "")), outline: true, fc: "#1b2433",
+      cost: g.inline ? String(g.cost ?? "").replace(/\s*AP$/, "") : (g.free ? "0" : String(g.cost).replace(/\s*AP$/, "")), outline: true,
       off: base.off && !/used|Round|turn/i.test(base.offWhy ?? "") ? base.off : false, handBtns: null,
       grant: { tip: g.tip, effectId: g.effectId ?? "", index: g.grantIndex ?? 0 },
       bar: { ...(base.bar ?? actionBar({})), stamps: [{ ap: 0, label: g.inline ? String(g.cost ?? "") || "Use" : (g.free ? "0 AP" : `${String(g.cost).replace(/\s*AP$/, "")} AP`), off: false, why: "" }], weaponId: "", hands: null } });
   }
   const SEC_META = {
-    granted: { title: "Granted", sub: "from other effects · gone when spent or expired", dot: "#4a5a78", cls: "granted" },
-    apex: { title: `Escalation ${apexAt || TWOD12.escalation.max}`, sub: "in combat only", dot: "#c9821f", cls: "escal" },
-    round: { title: SHEET_FREQ.round.label, dot: SHEET_FREQ.round.color }, turn: { title: SHEET_FREQ.turn.label, dot: SHEET_FREQ.turn.color },
-    encounter: { title: SHEET_FREQ.encounter.label, dot: SHEET_FREQ.encounter.color }, daily: { title: SHEET_FREQ.daily.label, dot: SHEET_FREQ.daily.color },
-    atwill: { title: SHEET_FREQ.atwill.label, dot: SHEET_FREQ.atwill.color }, reaction: { title: SHEET_FREQ.reaction.label, dot: SHEET_FREQ.reaction.color }
+    granted: { title: "Granted", sub: "from other effects · gone when spent or expired", cls: "granted" },
+    apex: { title: `Escalation ${apexAt || TWOD12.escalation.max}`, sub: "in combat only", cls: "escal" },
+    round: { title: SHEET_FREQ.round.label }, turn: { title: SHEET_FREQ.turn.label },
+    encounter: { title: SHEET_FREQ.encounter.label }, daily: { title: SHEET_FREQ.daily.label },
+    atwill: { title: SHEET_FREQ.atwill.label }, reaction: { title: SHEET_FREQ.reaction.label }
   };
   if (npc) { const lv = Math.max(0, ...secRows.apex.map(r => Number(a.items.get(r.id)?.system?.escalation) || 0)); SEC_META.apex = { ...SEC_META.apex, title: `Escalation ${lv || 1}` }; }
   // v0.0.303 (Lucas: "I can't edit the Escalation things from NPCs"): an NPC's Escalation Actions are always listed (out of combat too, and on a non-Elite),
@@ -525,9 +525,9 @@ export async function pcModel(sheet, ctx) {
   const upkeep = {
     exhausted: s.exhausted ?? 0, lastSleep: since === null ? "not recorded" : `${hoursText(since)} ago`,
     cards: [
-      { k: "sleep", name: "Sleep", time: "8 hours", color: "#5B3FA6", text: "Removes all your Nonlethal damage. Daily Actions return. Exhausted −2. Once every 16 hours.", button: "Sleep",   // v0.0.582: the Breather is deleted, a Sleep removes Nonlethal
+      { k: "sleep", name: "Sleep", time: "8 hours", text: "Removes all your Nonlethal damage. Daily Actions return. Exhausted −2. Once every 16 hours.", button: "Sleep",   // v0.0.582: the Breather is deleted, a Sleep removes Nonlethal
         now: lockLeft ? `Available in ${Math.ceil(lockLeft / 3600)} h` : (nlV + nlR ? `Now: removes ${nlV + nlR} Nonlethal` : ""), nowCls: lockLeft ? "bad" : "", off: lockLeft && !game.user.isGM ? `Available in ${Math.ceil(lockLeft / 3600)} h (once every 16 hours; the GM can still confirm one)` : "" },
-      { k: "rest", name: "Rest", time: "24 h, safe place", color: "#4c7a2e", text: "Removes all damage, restores all Rally Points, includes a Sleep, then a Body Check and a Mind Check for Wounds.", button: "Rest" }
+      { k: "rest", name: "Rest", time: "24 h, safe place", text: "Removes all damage, restores all Rally Points, includes a Sleep, then a Body Check and a Mind Check for Wounds.", button: "Rest" }
     ]
   };
 

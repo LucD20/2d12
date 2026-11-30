@@ -5,10 +5,11 @@
 // unused option as a dashed line, and once every row is answered a numbered green pin on each line (its place in the stack; a drag in the
 // chat renumbers them live). A client setting turns it off. The data comes from the message's flags (moment.mjs); nothing here is saved.
 import { attentionRing, plate, numberPin, zoomScale, INK, GOLD, PLATE_BG } from "./mapmark.mjs";   // v0.0.461 (the map notes' redesign)
+import { UI_HEX } from "./config.mjs";
 const F = "twod12";
-export const PALETTE = ["#d1ad62", "#5b9be0", "#9e73bf", "#5fa336"];
+export const PALETTE = [UI_HEX.gold, "#5b9be0", "#9e73bf", "#5fa336"];
 const RED = 0xd15a4f, AMBER = 0xd1ad62, BEIGE = 0xefe6d5, PIN = 0x316949;
-const hex = c => (typeof c === "number" ? c : parseInt(String(c ?? "#d1ad62").replace("#", ""), 16) || AMBER);
+const hex = c => (typeof c === "number" ? c : parseInt(String(c ?? UI_HEX.gold).replace("#", ""), 16) || AMBER);
 
 const shown = new Map();   // moment id -> its state (the message's flags)
 const local = { hover: null, order: new Map() };   // hover: { id, row } (row: a number or "base"); order: id -> row ids (a drag under way)
@@ -71,7 +72,7 @@ function arrowHead(g, from, to, color, size) {
 /** A point short of the token's edge (lines end at the ring, not at the center). */
 const shortOf = (a, b, by) => { const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1; return { x: b.x - dx / l * by, y: b.y - dy / l * by }; };
 function tag(text, color, fg, size) {
-  return plate([String(text)], { fs: Math.round(size * 0.9), color: fg === 0xffffff ? INK : hex(color), warn: color === "#b8432f" });
+  return plate([String(text)], { fs: Math.round(size * 0.9), color: fg === 0xffffff ? INK : hex(color), warn: color === UI_HEX.vig });
 }
 /** A STYLE-3 square pin in the slab's color with its place in the stack, or a small square before the order is known. */
 function pin(n, size, color = PIN) {
@@ -133,7 +134,7 @@ function drawOne(st, gs, fs) {
       g.lineStyle(hov === "base" ? 8 : 5, RED, 1).moveTo(a.x, a.y).quadraticCurveTo(ctrl.x, ctrl.y, end.x, end.y);
       arrowHead(g, ctrl, end, RED, fs * 1.1);
     }
-    if (t && st.hold && b.held) { const bub = tag(`${b.held} held`, "#b8432f", 0xffffff, fs); const c = centerOf(t); bub.position.set(c.x, t.y - 4); labels.addChild(bub); }
+    if (t && st.hold && b.held) { const bub = tag(`${b.held} held`, UI_HEX.vig, 0xffffff, fs); const c = centerOf(t); bub.position.set(c.x, t.y - 4); labels.addChild(bub); }
   }
   // the rings, the lines, the pins
   const pins = st.ready ? pinNumbers(st, local.order.get(st.id)) : null, ringed = new Set();
@@ -188,14 +189,14 @@ function drawReplay(R, gs, fs) {
   layer.addChild(g, labels);
   const at = u => pos.get(u) ?? null;
   const ring = (p, color, w = 3) => { if (p) g.lineStyle(w, hex(color), 1).drawCircle(p.x, p.y, rad); };
-  if (b.kind === "move") { const s = at("start"), z = at(b.face?.uuid); if (s && z) { g.lineStyle(3, BEIGE, 0.9); dashLine(g, s, z, 10, 7); g.lineStyle(2, BEIGE, 0.9).beginFill(BEIGE, 0.2).drawCircle(s.x, s.y, rad * 0.9).endFill(); } ring(z, "#ecdcae"); }
-  else { const s = at(b.face?.uuid), z = at(b.target?.uuid); if (s && z) { g.lineStyle(5, RED, b.never ? 0.45 : 1).moveTo(s.x, s.y).lineTo(shortOf(s, z, rad).x, shortOf(s, z, rad).y); arrowHead(g, s, shortOf(s, z, rad), RED, fs * 1.1); } ring(s, "#e0553b"); }
+  if (b.kind === "move") { const s = at("start"), z = at(b.face?.uuid); if (s && z) { g.lineStyle(3, BEIGE, 0.9); dashLine(g, s, z, 10, 7); g.lineStyle(2, BEIGE, 0.9).beginFill(BEIGE, 0.2).drawCircle(s.x, s.y, rad * 0.9).endFill(); } ring(z, UI_HEX.ink); }
+  else { const s = at(b.face?.uuid), z = at(b.target?.uuid); if (s && z) { g.lineStyle(5, RED, b.never ? 0.45 : 1).moveTo(s.x, s.y).lineTo(shortOf(s, z, rad).x, shortOf(s, z, rad).y); arrowHead(g, s, shortOf(s, z, rad), RED, fs * 1.1); } ring(s, UI_HEX.strike); }
   const used = st.rows.filter(r => r.state === "use").sort((x, y) => (kindRank(x) - kindRank(y)) || (y.order - x.order));
   used.forEach((r, k) => {
     const a = at(r.tokenUuid), z = at(r.targetUuid);
     if (!a) return;
     ring(a, r.color);
-    const p = pin(k + 1, Math.round(fs * 0.85), r.out?.spent ? "#6b5d45" : r.color);
+    const p = pin(k + 1, Math.round(fs * 0.85), r.out?.spent ? UI_HEX.border : r.color);
     p.position.set(a.x + rad * 0.8, a.y - rad * 0.8);
     labels.addChild(p);
     if (!z || z === a) return;
@@ -204,5 +205,5 @@ function drawReplay(R, gs, fs) {
     arrowHead(g, s0, e, hex(r.color), fs);
   });
   const tgt = at(b.kind === "move" ? b.face?.uuid : b.target?.uuid);
-  if (tgt && R.label) { const bub = tag(R.label, b.never ? "#3b4559" : "#b8432f", 0xffffff, fs); bub.position.set(tgt.x, tgt.y - rad - fs); labels.addChild(bub); }
+  if (tgt && R.label) { const bub = tag(R.label, b.never ? UI_HEX.t3 : UI_HEX.vig, 0xffffff, fs); bub.position.set(tgt.x, tgt.y - rad - fs); labels.addChild(bub); }
 }

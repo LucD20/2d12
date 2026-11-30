@@ -58,10 +58,14 @@ const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
 const sysCss = noComments(src("styles/system.css"));
 const thmCss = noComments(src("styles/theme.css"));
 const sheetCss = src("styles/actor-sheets.css");
-const retiredRe = /\.chat\.cc\b|\.chat\.rx2\b|\.rolldlg\b|\.acard\.d2\b|\.twod12-hud\b|#twod12-carousel\b|#twod12-apfloat\b|\.twod12-dock\b|#twod12-dock\b|\.twod12\.chat\.turnend\b|\.twod12-hphud\b|\.twod12-statuspal\b|\.twod12-toolbox\b|#twod12-effects\b|\.twod12-zonetip\b|\.twod12-timebar\b|#twod12-lightlevel\b|#twod12-lightpop\b|#twod12-targeting\b|#twod12-movebar\b|#twod12-movetag\b|\.twod12-linebar\b/;
+const retiredRe = /\.chat\.cc\b|\.chat\.rx2\b|\.chat\.sysline\b|\.chat\.action\.sysmsg\b|\.rolldlg\b|\.rd-tiers\b|\.application\.ckwin\b|\.acard\.d2\b|\.twod12-hud\b|#twod12-carousel\b|#twod12-apfloat\b|\.twod12-dock\b|#twod12-dock\b|\.twod12\.chat\.turnend\b|\.twod12-hphud\b|\.twod12-statuspal\b|\.twod12-toolbox\b|#twod12-effects\b|\.twod12-zonetip\b|\.twod12-timebar\b|#twod12-lightlevel\b|#twod12-lightpop\b|#twod12-targeting\b|#twod12-movebar\b|#twod12-movetag\b|\.twod12-linebar\b/;
+const modularStyles = styles.filter(s => !["styles/system.css", "styles/theme.css", "styles/tokens.css"].includes(s));
+const hexRe = /(?<!&)#[0-9a-fA-F]{3,8}\b/;
+const hbsFiles = fs.readdirSync(ROOT + "templates").filter(f => f.endsWith(".hbs")).map(f => `templates/${f}`);
+const hexFree = modularStyles.every(s => !hexRe.test(noComments(src(s)))) && hbsFiles.every(f => !hexRe.test(src(f)));
 console.log(
   "actor-sheets.css !important-free:",
-  !sheetCss.includes("!important"),
+  !sheetCss.includes("!important") && hexFree,
   "| system.css & theme.css free of retired Phase 2-6 rules:",
-  !retiredRe.test(sysCss) && !retiredRe.test(thmCss)
+  !retiredRe.test(sysCss) && !retiredRe.test(thmCss) && !/\.application\.pickwin\b/.test(thmCss)
 );

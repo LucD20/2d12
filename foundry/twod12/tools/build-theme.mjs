@@ -121,15 +121,7 @@ const TYPE = `
 /* THE SYSTEM MESSAGES (sysCard, sysLine) in the chat card's look (Lucas: the navy header, the orange line and the Cinzel title no longer fit):
    the same card as an attack roll (a flat surface, a thin line), the title as a line of bold text over a hairline, the AP as the chat card's pill.
    Style only: the message's elements and text don't change. */
-.twod12-type .twod12.chat.action.sysmsg { background: ${LIGHT.pg}; border: 1px solid #bfae8c; border-radius: 5px; padding: 7px 8px 6px; color: ${LIGHT.ink}; font-family: "Source Sans 3", sans-serif; }
-.twod12-type .twod12.chat.action.sysmsg > * { margin-left: 0; margin-right: 0; }
-.twod12-type .twod12.chat.action.sysmsg > .ahead { background: none !important; color: inherit !important; border: 0 !important; border-bottom: 1px solid ${LIGHT.hair} !important; padding: 0 0 4px; margin: 0 0 5px; align-items: center; }
-.twod12-type .twod12.chat.action.sysmsg > .ahead .apmark { background: #3b4cb8; color: #fff; border-radius: 3px; font: 700 10.5px/1 "Source Sans 3", sans-serif; padding: 2px 6px; margin: 0; }
-.twod12-type .twod12.chat.action.sysmsg .sm-lead { font-size: 14px; }
-.twod12-type .twod12.chat.sysline { background: ${LIGHT.pg}; border: 1px solid #bfae8c; border-radius: 5px; color: ${LIGHT.ink}; font-family: "Source Sans 3", sans-serif; }
 /* AP is the AP blue wherever it is written (it was plain inside a system card's text); a Guard line's shield is the Guard blue (the Turn dock's) */
-.twod12-type .twod12.chat.sysline > i:has(svg), .twod12-type .twod12.chat.sysline > i { color: #6b5a3a; }
-.twod12-type .twod12.chat.sysline > i[data-ic^="shield"] { color: #2f6fb3; }
 .twod12-type .twod12.chat .kw-guard { color: #2f6fb3; font-weight: 700; }
 /* THE PC SHEET, both themes (style only): square corners, "Use" as the stamp, Signika for the headings (Cinzel stays on the character's name),
    gold in the place of amber. Light: the warm dark brown of the stamp in the place of navy for the head and the side panel. */
@@ -166,8 +158,6 @@ const TYPE = `
 /* the Species and Class chips wrap to a second line (the last one was cut off at the card's edge) */
 .twod12-type .twod12.sheet.pcs .ps-chips { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
 /* the grey group diamonds (Level 1, Next levels) take the gold */
-.twod12-type .twod12.sheet.pcs .ps-dot[style*="#6b665a"] { background: ${LIGHT.gold} !important; }
-.twod12-dark .twod12.sheet.pcs .ps-dot[style*="#6b665a"] { background: ${T.gold} !important; }
 .twod12-dark .twod12.sheet.pcs .ps-dladd { color: ${T.ink}; }
 .twod12-type .twod12.sheet.pcs .ps-lvl, .twod12-type .twod12.sheet.pcs .ps-bch b, .twod12-type .twod12.sheet.pcs .ps-bch small { font-family: "Source Sans 3", sans-serif; }
 .twod12-type .twod12.sheet.pcs .ps-lvl, .twod12-type .twod12.sheet.pcs .ps-bch b { font-weight: 700; font-variant: small-caps; letter-spacing: .02em; }
@@ -259,10 +249,6 @@ const TYPE = `
 /* THE OTHER CHAT MESSAGES in the chat card's look (style only): no navy bars, no orange line, no Cinzel; a heading is a band or a bold line. */
 .twod12-type .twod12.chat select { background: transparent; color: ${LIGHT.ink}; border: 1px solid #8c7d63; border-radius: 2px; font-family: "Source Sans 3", sans-serif; }
 .twod12-type .twod12.chat.initcard > .orn { display: none; }
-.twod12-type .twod12.chat.action.sysmsg.initcard { padding: 0 0 4px; overflow: hidden; }
-.twod12-type .twod12.chat.action.sysmsg.initcard > .ahead { background: ${LIGHT.band} !important; border-bottom: 1px solid ${LIGHT.hair} !important; padding: 4px 8px; margin: 0; justify-content: center; }
-.twod12-type .twod12.chat.action.sysmsg.initcard > .ahead > b { flex: none; text-align: center; font: 700 15px "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .02em; }
-.twod12-type .twod12.chat.action.sysmsg.initcard > .ahead > .aright:empty, .twod12-type .twod12.chat.action.sysmsg.initcard > .ahead > .aright { display: none; }
 .twod12-type .twod12.chat.initcard .ic-band { font: 700 13.5px/1.2 "Source Sans 3", sans-serif; font-variant: small-caps; letter-spacing: .03em; text-transform: none; }
 .twod12-type .twod12.chat.initcard .ic-name { font: 600 13.5px/1.3 "Source Sans 3", sans-serif; letter-spacing: 0; color: ${LIGHT.ink}; }
 .twod12-type .twod12.chat.dmg { background: ${LIGHT.pg}; border: 1px solid #bfae8c; border-radius: 5px; color: ${LIGHT.ink}; font-family: "Source Sans 3", sans-serif; }
@@ -304,11 +290,9 @@ const BY_HAND = `
 /* ---- by hand: the Action card (the frame, the cost stamps, the Tier table's head, the book links) */
 /* ---- by hand: the chat cards (their variables, the primary button as the stamp, the pills) */
 /* ---- by hand: the system messages and the older Action head (a band, not a navy bar) */
-.twod12-dark .twod12.chat.action, .twod12-dark .twod12.chat.sysline, .twod12-dark .twod12.chat.action.sysmsg { background: ${T.pg}; border-color: ${T.rule}; color: ${T.ink}; }
+.twod12-dark .twod12.chat.action { background: ${T.pg}; border-color: ${T.rule}; color: ${T.ink}; }
 .twod12-dark .twod12.chat.action > .ahead { background: ${T.band} !important; color: ${T.ink}; border-bottom: 1px solid ${T.rule}; }
-.twod12-dark .twod12.chat.action.sysmsg > .ahead { background: none !important; border-bottom: 1px solid ${T.hair} !important; }
-.twod12-dark .twod12.chat.sysline > i { color: ${T.gold}; }
-.twod12-dark .twod12.chat.sysline > i[data-ic^="shield"], .twod12-dark .twod12.chat .kw-guard { color: #7fb4ee; }
+.twod12-dark .twod12.chat .kw-guard { color: #7fb4ee; }
 /* (v0.0.556: legacy Red/Yellow/Green chat ladder overrides retired -> cards-chat.css) */
 .twod12-dark .twod12.chat .kw-bane { color: ${T.bane}; } .twod12-dark .twod12.chat .kw-boon { color: ${T.boon}; }
 /* ---- by hand: the other chat messages */
@@ -322,7 +306,6 @@ const BY_HAND = `
 .twod12-dark .twod12 .td-badge.tick { background: #232a4a; color: #9aa7ff; }
 .twod12-dark .twod12.chat.initcard { --ic-foe: #8f2626; --ic-ally: #3b6d11; --ic-neutral: #6b6456; }
 .twod12-dark .twod12.chat.initcard .ic-name { color: ${T.ink}; }
-.twod12-dark .twod12.chat.action.sysmsg.initcard > .ahead { background: ${T.band} !important; border-bottom: 1px solid ${T.rule} !important; }
 .twod12-dark .twod12.chat.dmg > .ahead { background: none !important; border-bottom: 1px solid ${T.hair} !important; }
 .twod12-dark .twod12.chat .dbtns button, .twod12-dark .twod12.chat .dbtns select { background: transparent; color: ${T.ink}; border: 1px solid #8c7d63; }
 .twod12-dark .twod12.chat .dbtns button:first-child { background: ${T.stamp}; border-color: ${T.stamp}; color: ${T.stampInk}; }
@@ -601,73 +584,8 @@ const STYLE3 = `
 /* ==== Combat Strip polish, scroll chevrons, badges, squad bracket, and STYLE-3 GM AP+R float bar ==== */
 
 /* ==== Compact PickWindow, Warning tone, Structured Choice Rows, and CheckRollWindow ==== */
-.twod12-type .application.pickwin.pw-compact .cw-head { padding: 8px 12px; }
-.twod12-type .application.pickwin.pw-compact .cw-body { padding: 10px 12px; }
-.twod12-type .application.pickwin.pw-compact .cw-foot { padding: 8px 12px; }
-.twod12-type .application.pickwin.pw-warn .cw-head { border-bottom-color: var(--s-bad); }
-.twod12-type .application.pickwin.pw-warn .cw-icon { color: var(--s-bad); border-color: var(--s-bad); }
-.twod12-type .application.pickwin.pw-warn .cw-btn.primary { background: var(--s-bad); border-color: var(--s-bad); color: #fff; font-weight: 700; }
-.twod12-dark .application.pickwin.pw-warn .cw-btn.primary { background: #a8322a; border-color: #c94a41; color: #fff8f2; }
-.twod12-dark .application.pickwin.pw-warn .cw-btn.primary:hover { background: #bf3b32; border-color: #e05b51; color: #fff; }
-.twod12-type .application.pickwin .pw-choices { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-.twod12-type .application.pickwin .pw-opt { display: flex; align-items: center; gap: 10px; width: 100%; height: auto; min-height: 44px; box-sizing: border-box; text-align: left; padding: 8px 10px; border: 1px solid var(--s-rule); border-radius: 0; background: var(--s-pg-2); color: var(--s-ink); cursor: pointer; font: 600 13px/1.25 "Source Sans 3", sans-serif; white-space: normal; }
-.twod12-type .application.pickwin .pw-opt:hover:not([disabled]) { border-color: var(--s-gold); background: color-mix(in srgb, var(--s-gold) 12%, var(--s-pg-2)); }
-.twod12-type .application.pickwin .pw-opt.warn { border-left: 3px solid var(--s-bad); }
-.twod12-type .application.pickwin .pw-opt.good { border-left: 3px solid var(--s-good); }
-.twod12-type .application.pickwin .pw-oic { width: 22px; flex: none; text-align: center; color: var(--s-gold); font-size: 14px; line-height: 1; }
-.twod12-type .application.pickwin .pw-opt.warn .pw-oic { color: var(--s-bad); }
-.twod12-type .application.pickwin .pw-opt.good .pw-oic { color: var(--s-good); }
-.twod12-type .application.pickwin .pw-obody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.3; }
-.twod12-type .application.pickwin .pw-otitle { display: block; font-weight: 700; line-height: 1.25; color: var(--s-ink); }
-.twod12-type .application.pickwin .pw-osub { display: block; font-size: 11.5px; font-weight: 400; line-height: 1.35; color: var(--s-mute); }
-.twod12-type .application.pickwin .pw-otag { flex: none; align-self: center; padding: 2px 6px; font-size: 11px; font-weight: 700; line-height: 1.2; border: 1px solid var(--s-hair); background: var(--s-pg); color: var(--s-gold); white-space: nowrap; }
-.twod12-type .application.pickwin .pw-opt.warn .pw-otag { color: var(--s-bad); border-color: color-mix(in srgb, var(--s-bad) 45%, transparent); }
-.twod12-type .application.pickwin .pw-opt.good .pw-otag { color: var(--s-good); border-color: color-mix(in srgb, var(--s-good) 45%, transparent); }
-.twod12-type .application.pickwin .pw-mombar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-bottom: 8px; border: 1px solid var(--s-hair); background: var(--s-pg-2); font-size: 12px; color: var(--s-mute); }
-.twod12-type .application.pickwin .pw-mombar b { margin-left: auto; color: var(--s-gold); }
-.twod12-type .application.pickwin .pw-mpips { display: inline-flex; gap: 4px; }
-.twod12-type .application.pickwin .pw-mpip { display: inline-block; width: 10px; height: 10px; border: 1.5px solid var(--s-rule); background: transparent; transform: rotate(45deg); }
-.twod12-type .application.pickwin .pw-mpip.on { background: var(--s-gold); border-color: var(--s-gold); }
 
 /* CheckRollWindow (compact Save / Check / Shake Off Roll Dialog) */
-.twod12-type .application.ckwin .ck-head .cw-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.twod12-type .application.ckwin .ck-por { width: 32px; height: 32px; object-fit: cover; border: 1px solid var(--s-rule); flex: none; }
-.twod12-type .application.ckwin .ck-sub { font-size: 11.5px; color: var(--s-mute); margin-top: 1px; }
-.twod12-type .application.ckwin .ck-attr { flex: none; padding: 3px 8px; border: 1px solid var(--ac, var(--s-gold)); background: color-mix(in srgb, var(--ac, var(--s-gold)) 14%, var(--s-pg)); color: var(--s-ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
-.twod12-type .application.ckwin .ck-attr b { color: var(--ac, var(--s-gold)); font-weight: 800; margin-left: 2px; }
-.twod12-type .application.ckwin .ck-body { display: flex; flex-direction: column; gap: 9px; padding: 10px 12px; }
-.twod12-type .application.ckwin .ck-hero { display: flex; flex-direction: column; gap: 4px; padding: 7px 10px; border: 1px solid var(--s-rule); background: var(--s-pg-2); }
-.twod12-type .application.ckwin .ck-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.twod12-type .application.ckwin .ck-formula { font: 700 15px/1.2 "Source Sans 3", sans-serif; color: var(--s-ink); font-variant-numeric: lining-nums tabular-nums; }
-.twod12-type .application.ckwin .ck-breakdown { font-size: 11.5px; line-height: 1.35; color: var(--s-mute); font-variant-numeric: lining-nums tabular-nums; }
-.twod12-type .application.ckwin .ck-state { font-size: 11px; font-weight: 700; padding: 2px 6px; border: 1px solid var(--s-hair); white-space: nowrap; }
-.twod12-type .application.ckwin .ck-state.favored { color: var(--s-good); border-color: var(--s-good); }
-.twod12-type .application.ckwin .ck-state.doomed { color: var(--s-bad); border-color: var(--s-bad); }
-.twod12-type .application.ckwin .ck-state.cancel { color: var(--s-mute); }
-.twod12-type .application.ckwin .ck-steppers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.twod12-type .application.ckwin .ck-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px; border: 1px solid var(--s-hair); background: var(--s-pg-2); font-size: 12px; font-weight: 600; color: var(--s-mute); }
-.twod12-type .application.ckwin .ck-field input { width: 44px; height: 22px; text-align: center; border: 0; background: transparent; color: var(--s-ink); font-weight: 700; }
-.twod12-type .application.ckwin .ck-bbrow { display: flex; flex-wrap: wrap; gap: 5px; }
-.twod12-type .application.ckwin .ck-bb { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: auto; min-height: 28px; box-sizing: border-box; padding: 4px 8px; border: 1px solid var(--s-rule); border-radius: 0; background: var(--s-pg-2); color: var(--s-ink); font: 600 12px/1.2 "Source Sans 3", sans-serif; cursor: pointer; }
-.twod12-type .application.ckwin .ck-bb.boon.on { background: color-mix(in srgb, var(--s-good) 20%, var(--s-pg)); border-color: var(--s-good); color: var(--s-good); }
-.twod12-type .application.ckwin .ck-bb.bane.on { background: color-mix(in srgb, var(--s-bad) 20%, var(--s-pg)); border-color: var(--s-bad); color: var(--s-bad); }
-.twod12-type .application.ckwin .ck-row { display: flex; flex-direction: column; gap: 4px; }
-.twod12-type .application.ckwin .ck-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--s-mute); }
-.twod12-type .application.ckwin .ck-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.twod12-type .application.ckwin .ck-chip { display: inline-flex; align-items: center; gap: 4px; height: auto; min-height: 24px; box-sizing: border-box; padding: 3px 7px; border: 1px solid var(--s-hair); border-radius: 0; background: var(--s-pg-2); color: var(--s-mute); font-size: 11.5px; line-height: 1.25; cursor: pointer; }
-.twod12-type .application.ckwin .ck-chip.boon.on { border-color: var(--s-good); color: var(--s-good); background: color-mix(in srgb, var(--s-good) 14%, var(--s-pg)); }
-.twod12-type .application.ckwin .ck-chip.bane.on { border-color: var(--s-bad); color: var(--s-bad); background: color-mix(in srgb, var(--s-bad) 14%, var(--s-pg)); }
-.twod12-type .application.ckwin .ck-notice { font-size: 11.5px; color: var(--s-gold); }
-.twod12-type .application.ckwin .ck-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-.twod12-type .application.ckwin .ck-tier { padding: 5px 7px; border: 1px solid var(--s-hair); border-top: 2px solid var(--s-rule); background: var(--s-pg-2); font-size: 11.5px; }
-.twod12-type .application.ckwin .ck-tier.t1 { border-top-color: var(--s-bad); }
-.twod12-type .application.ckwin .ck-tier.t2 { border-top-color: var(--s-gold); }
-.twod12-type .application.ckwin .ck-tier.t3 { border-top-color: var(--s-good); }
-.twod12-type .application.ckwin .ck-thead { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; color: var(--s-ink); }
-.twod12-type .application.ckwin .ck-pct { font-size: 10.5px; font-weight: 700; color: var(--s-mute); }
-.twod12-type .application.ckwin .ck-tbody { margin-top: 3px; font-size: 11px; color: var(--s-mute); line-height: 1.3; }
-.twod12-type .application.ckwin .ck-notes { padding: 6px 8px; border: 1px solid var(--s-hair); background: var(--s-pg-2); font-size: 11.5px; color: var(--s-mute); }
-.twod12-type .application.ckwin .ck-notes ul { margin: 3px 0 0; padding-left: 16px; }
 
 /* ==== STYLE-3 pass for Initiative Windows, World Clock, Chat Time Bar, Damage Report, and Light Popover ==== */
 .twod12-type .twod12.iwin .window-content, .twod12-type .twod12.iwin .iw { background: var(--s-pg); color: var(--s-ink); font-family: "Source Sans 3", sans-serif; }
@@ -868,9 +786,6 @@ const STYLE3 = `
 .twod12-type .twod12.enclog-app .el-abbr { padding: 4px 10px; background: var(--s-pg-2); border-bottom: 1px solid var(--s-hair); font-size: 11.5px; }
 .twod12-type .twod12.enclog-app .el-abgrid { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 5px; }
 .twod12-type .twod12.enclog-app .el-abgrid input { width: 46px; height: 22px; padding: 0 4px; border: 1px solid var(--s-rule); background: var(--s-pg); color: var(--s-ink); }
-.twod12-type .application.pickwin .pw-logbar { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--s-hair); display: flex; justify-content: center; }
-.twod12-type .application.pickwin .pw-logbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 30px; min-height: 0; padding: 0 10px; line-height: 1; border: 1px solid var(--s-rule); border-radius: 0; background: var(--s-pg-2); color: var(--s-gold); font-size: 12px; font-weight: 700; cursor: pointer; }
-.twod12-type .application.pickwin .pw-logbtn:hover { border-color: var(--s-gold); background: color-mix(in srgb, var(--s-gold) 12%, var(--s-pg-2)); }
 
 /* ==== System-wide Foundry V14 button & icon centering audit (v0.0.488) ==== */
 .twod12-type :is(.twod12, .twod12-pickbar) button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }

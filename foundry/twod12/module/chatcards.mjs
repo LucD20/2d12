@@ -3,11 +3,9 @@
 // The card is drawn for each viewer (the render hook in twod12.mjs calls render with that viewer's view): the GM sees everything; a player may have
 // the enemy Defenses or the target details hidden by the GM; Designer mode (a client setting) adds the odds, the Ruler line and the Mithril mark.
 // The message's stored content is the GM's view without Designer mode (the fallback when the hook can't run).
-import { esc, vsKind, tierOfLabel } from "./util.mjs";
+import { esc, tierOfLabel } from "./util.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.457: the damage types' colors
 import { mergeDiceLine, mergeInstances } from "./dicemerge.mjs";
-/** v0.0.314 (pack AU): an AD / WD (or an Attribute's) badge in its color: the Vs. line's colors (util.mjs VS_COLORS). */
-const vsk = label => { const k = vsKind(label); return k ? ` vsk-${k}` : ""; };
 import { bbKey, bbResolve, BB_LIMIT, BB_NAMES } from "./calc.mjs";
 
 /* ------------------------------------------------------------------ small pieces */
@@ -274,7 +272,6 @@ const FREQ = { round: "Round", encounter: "Encounter", turn: "Turn", atwill: "At
 const chevSvg = '<svg class="cc-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';
 const marginClsOf = (tier, crit) => (crit ? "cc-m-crit" : tier === 3 ? "cc-m-t3" : tier === 2 ? "cc-m-t2" : "cc-m-t1");
 const isRxCost = m => m?.freq === "reaction" || /\b\d+R\b/.test(String(m?.cost ?? ""));
-const cardBtnHtml = '<button type="button" class="cc-cardbtn" data-twod12="ccCard"><i class="fa-solid fa-book" aria-hidden="true"></i> Card</button>';
 
 /** v0.0.556 (Direction 3 Option B): full-width editorial result strip (Tier pill + Total vs AD/DC + chevron + full-width ladder). */
 export function resultStripHtml(r, { hide = false, id = "r0", save = false } = {}) {
@@ -812,8 +809,6 @@ export const rwIcons = (mods = []) => Object.entries(RWI).map(([k, [ic, word]]) 
   const tip = list.map(x => (k === "immune" ? x.label : `${x.v > 0 ? "+" : "\u2212"}${Math.abs(Number(x.v) || 0)} ${x.label}`)).join(", ");
   return `<span class="cc-dtag ${k}" aria-label="${esc(`${word}: ${tip}`)}"><i class="fa-solid ${ic}" aria-hidden="true"></i>${esc(txt)}</span>`;
 }).join("");
-const tookTxt = t => { if (Number.isFinite(t?.ticks)) return `Took <b>${t.ticks} tick${t.ticks === 1 ? "" : "s"}</b>`;   // the Bestiary's rebuild: a Minion's ticks
-  const bits = [t.B ? `${poolIc("B")} ${t.B}` : "", t.M ? `${poolIc("M")} ${t.M}` : ""].filter(Boolean); return bits.length ? `Took ${bits.join(" · ")}` : "Took <b>No damage</b>"; };
 const stateChip = s => (s === "down" || s === "both" ? '<span class="cc-state down">Down</span>' : s === "bloodied" ? '<span class="cc-state bloodied">Bloodied</span>' : s === "strained" ? '<span class="cc-state strained">Strained</span>' : "");
 /**
  * The damage message. m: { name, nl, srcId, groups: [{ tier, crit, comps, riders: [html], rows: [i] }], rows: [{ uuid, name, tier, mods, choice, applied }],

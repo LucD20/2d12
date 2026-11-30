@@ -23,7 +23,7 @@ console.log(src("module/hudhp.mjs").includes('bar1.classList.add("twod12-hpbar1"
 
 console.log("--- the Save dialog");
 for (const t of ['3d6[mind,holy], "@Move[pushed|distance:1]"', '"You are @Condition[vulnerable|value:1|eot] and @Condition[prone]{Prone}."', "@Move[pull|distance:2]", "@Condition[bleed]"]) console.log(JSON.stringify(t), "->", CW.saveTierWords(t));
-console.log("the dialog carries the cards' color tokens (dark theme):", src("styles/system.css").includes(".twod12.rolldlg .twod12, .twod12.ckwin, .twod12.ckwin .twod12 {"), "| in the theme:", src("styles/theme.css").includes("ckwin"));
+console.log("the dialog carries the cards' color tokens (dark theme):", src("styles/system.css").includes(".twod12.rolldlg .twod12, .twod12.ckwin, .twod12.ckwin .twod12 {"), "| in the theme:", (src("styles/theme.css") + src("styles/items-dialogs.css")).includes("ckwin"));
 
 console.log("--- the Token HUD above the interface");
 console.log(src("module/hudhp.mjs").includes("layer.style.zIndex = String(HUD_LAYER_Z);"));   // v0.0.531: 70, not v0.0.501's 1000 (over every window; t327)

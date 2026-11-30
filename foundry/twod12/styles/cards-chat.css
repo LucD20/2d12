@@ -1158,3 +1158,71 @@
   background: var(--ui-btn-secondary-hover);
   color: var(--ui-gold);
 }
+
+/* ============================================================================
+   SYSTEM ONE-LINERS (.twod12.chat.sysline — Thaw, Mark, Heal, Escalation, etc.)
+   ============================================================================ */
+.twod12-type .twod12.chat.sysline {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.twod12-type .twod12.chat.sysline > i {
+  flex: none;
+  font-size: 11px;
+  color: var(--ui-gold);
+}
+.twod12-type .twod12.chat.sysline > i[data-ic^="shield"],
+.twod12-type .twod12.chat.sysline.apguard > i { color: var(--ui-guard-ink); }
+.twod12-type .twod12.chat.sysline.mark > i,
+.twod12-type .twod12.chat.sysline.statemsg > i { color: var(--ui-bane); }
+.twod12-type .twod12.chat.sysline.escmsg > i { color: var(--ui-gold); }
+.twod12-type .twod12.chat.sysline.healmsg > i { color: var(--ui-ok-ink); }
+.twod12-type .twod12.chat.sysline.rxnote > i { color: var(--ui-mute); }
+.twod12-type .twod12.chat.sysline .kw-ap { color: var(--ui-ap-ink); font-weight: 700; }
+.twod12-type .twod12.chat.sysline.movemsg button.endmove {
+  width: auto;
+  height: 22px;
+  min-height: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 3px 4px 0 0;
+  padding: 0 8px;
+  font: 600 11.5px/20px var(--ui-font-body);
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-btn-secondary-border);
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  cursor: pointer;
+}
+.twod12-type .twod12.chat.sysline.movemsg button.endmove:hover {
+  border-color: var(--ui-rule-gold);
+  background: var(--ui-btn-secondary-hover);
+}
+.twod12-type .twod12.chat.sysline a.content-link,
+.twod12-type .twod12.chat.sysline.sysline a.content-link {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  line-height: inherit;
+  white-space: normal;
+}
+.twod12-type .twod12.chat.sysline a.content-link > i { display: none; }

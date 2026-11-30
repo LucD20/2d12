@@ -1,6 +1,6 @@
 // The item sheet (every item type; the Details tab of an Effect is written as sentences: fxdetails.mjs).
 import { rollSource } from "./rollsource.mjs";
-import { TWOD12, categoryText, traitPicker, npcDamage, FREQ_COLORS, highlightText } from "./config.mjs";
+import { TWOD12, categoryText, traitPicker, npcDamage, FREQ_COLORS, UI_HEX, highlightText } from "./config.mjs";
 import { npcSuggest } from "./npcbudget.mjs";
 /** v0.0.407 (the Bestiary, the turn budget): the Builder's suggestion for an NPC's Action (Stage 0: its points and damage; later Stages: pack R's averages). */
 export function npcActionSuggest(npc, s) {
@@ -221,7 +221,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       oldMods: !(Number(s.modHigh) > 0 || Number(s.modLow) > 0) && (w.length || p.length) ? `${w.map(k => TWOD12.attributes[k]).join(" or ") || "-"} (Weapon) and ${p.map(k => TWOD12.attributes[k]).join(" or ") || "-"} (Power)` : "",
       levels: (s.levels ?? []).map((l, i) => { const c = choicesToMake(s, i + 1, info); return { n: i + 1, sections: l.sections.length, one: l.sections.length === 1, choices: c, oneChoice: c === 1 }; }),
       rep: repGroups, seg, hp, speedTxt: sg(s.speedMod), modHighTxt: sg(s.modHigh), modLowTxt: sg(s.modLow), attrLineHtml: highlightText(String(attrLine(s, 1) ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")),
-      esc: [{ key: "escPassives", label: "Passives", fq: "#c9821f", list: (s.escPassives ?? []).map(chip) }, { key: "escActives", label: "Actives", fq: "#c9821f", list: (s.escActives ?? []).map(chip) }]
+      esc: [{ key: "escPassives", label: "Passives", fq: UI_HEX.gold, list: (s.escPassives ?? []).map(chip) }, { key: "escActives", label: "Actives", fq: UI_HEX.gold, list: (s.escActives ?? []).map(chip) }]
     };
   }
 

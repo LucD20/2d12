@@ -14,6 +14,7 @@ import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you t
 import { isFaded } from "./usage.mjs";
 import { answererFor } from "./healwin.mjs";
 import { sysLine } from "./sysmsg.mjs";
+import { UI_HEX } from "./config.mjs";
 import { esc } from "./util.mjs";
 import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Action
 import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
@@ -126,7 +127,7 @@ export const colorFor = n => PALETTE[((n % PALETTE.length) + PALETTE.length) % P
 /** v0.0.276 (Lucas): pure: a token's name without the build in parentheses ("Archer 1 (Double Shot, Marksman)" is "Archer 1"). */
 export const cleanName = n => String(n ?? "").replace(/\s*\([^()]*\)\s*$/, "").trim() || String(n ?? "");
 export const initials = name => { const w = String(name ?? "").trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] ?? "?").slice(0, 2)).toUpperCase(); };
-const FACE_BG = { "-1": "#8a2f22", "0": "#6b5d45", "1": "#2d5d7a", "-2": "#3a3a3a" };
+const FACE_BG = { "-1": UI_HEX.vig, "0": UI_HEX.border, "1": UI_HEX.ap, "-2": UI_HEX.rx };
 /** Pure: what a Reaction does, from its own data: an attack (a Strike, or used on the attacker or an enemy), a protection (used on an ally), else a hand. */
 export function roleOf(item, def) {
   const traits = item?.system?.traits, strike = !!(traits?.has?.("strike") || (Array.isArray(traits) && traits.includes("strike")));
