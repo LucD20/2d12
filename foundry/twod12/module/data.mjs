@@ -99,7 +99,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     // v0.0.535 (Lucas, 2026-11-27): the Speed −2 moved from Bloodied to Strained (minimum 1); Bloodied keeps its Steadiness −1 and opens its space (roundrules.mjs creatureWay)
     this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: (this.exhausted > 0 ? this.exhausted : 0) + (this.strained ? 2 : 0) });
 
-    this.rallyHeal = Math.ceil((this.bdt + mdtFull) / 4);   // Rally Points use the Health Pool before Exhausted lowers Resolve
+    this.rallyHeal = Math.ceil((this.bdt + mdtFull) / 3);   // Rally Points use the Health Pool before Exhausted lowers Resolve; v0.0.583 (Lucas, 2026-11-30): a third (was a quarter)
     // v0.0.243 (pack R; book, Rally Points): the class's Rally value + 1 / 2 / 3 / 4 by Stage (v0.0.407: Stages 0 to 3).
     this.rallyMax = rallyPointsOf(csys?.rallyMod ?? 0, lv);
     this.rallyLeft = Math.max(0, this.rallyMax - this.rallyUsed);

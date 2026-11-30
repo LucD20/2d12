@@ -1,4 +1,4 @@
-// Rally Points: each point heals ceil(Health Pool / 4). @Rally[N] buttons and Actions with "Use Rally Points" spend them.
+// Rally Points: each point heals ceil(Health Pool / 3) (v0.0.583; it was / 4). @Rally[N] buttons and Actions with "Use Rally Points" spend them.
 import { rallyBonusFor } from "./automation.mjs";
 import { sysLine } from "./sysmsg.mjs";
 const warn = m => ui.notifications.warn(m);

@@ -79,7 +79,7 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 - **Its Basic attack:** [V] 1 + 1d10! on a Tier 2, [V] 7 + 1d12! on a Tier 3.
 - **For reference:** a 2 AP Round Action of its own deals about 15 / 23½ to one creature, or 11 / 17 to each of up to two.
 - **The turn its damage a turn counts:** 1 AP to move, a 2 AP Round Action and a Basic attack; a turn that doesn't need to move adds a second Basic attack, Doomed as a repeat.
-- **About 17 damage to Health a turn at the table** (a playtest value): about a third of a PC's Health, about one and a third Rally Points.
+- **About 17 damage to Health a turn at the table** (a playtest value): about a third of a PC's Health, about one Rally Point.
 
 ### Elites
 

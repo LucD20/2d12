@@ -38,6 +38,10 @@ Expect: No card shows a Self trait. Take Aim and Steel Yourself act on their use
 Do: Start a combat with the four pregens and the four creatures, and order it so the Ogre Chieftain goes last in round 1 (or note who is last). Play round 1 to its end; at the last creature's End Turn, open the console (F12). Then, in round 2, have Aveline swap initiative with an ally at the start of her turn.
 Expect: The last creature of round 1 shows "AP regained" in its Turn Log at the end of its turn and starts round 2 with 4 AP. No console line "regained late (at its turn's start)". If the console shows "its turn ended without its regain; regained at the turn change (prior: ...)", the fix caught it: paste that line in the report. Aveline's swap posts no "AP regained" for her and offers no "ends its turn" Reaction (Backhand, Slip Away) at the swap.
 
+### rally-third · v0.0.583 · A Rally Point heals a third of the Health Pool
+Do: Durgan and Sylwen: take some damage, then use Steel Yourself (1 Rally Point each). Kaela: use Tend on Durgan. End the fight and read the Encounter Log's "RP a PC".
+Expect: Each Rally Point heals 17 on Durgan (Health 50) and 14 on Sylwen (Health 41); the sheets' Rally line shows the same; Tend's heal uses the target's 17. The Encounter Log's cost divides the damage by 17 + 17 + 14 + 14 = 62.
+
 ## The roll dialog
 
 ### ans-reload · v0.0.582 · A Reload Shot adds 1[D]

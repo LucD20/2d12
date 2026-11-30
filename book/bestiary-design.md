@@ -782,3 +782,11 @@ The suggested next playtest (the Elite with fodder, `playtest-14.md` section 5) 
 **Playtest 17 (2026-11-30; `playtest-17.md`): three Goblin Sneaks, two Grave Wisps and one Orc Warrior (CV 290, about 72 a PC), on the second map. 0.9 Rally Points a PC (Easy), about 1.75 rounds, 0 Downs; the count said about 1.05 before Reactions.** Four fights out of four on the count. **Found: Strafe at three targets takes Minions far below their CV** (two Strafes, 4 AP, killed all three goblins): a Minion's 30 assumes about one PC hit each. For the Minion rule and Strafe's class pass.
 
 **The length stays (Lucas, 2026-11-30: "Let's keep like this then, no need to increase to 3.5").** DECIDED: the normal fight lasts about 3 rounds (the aim's floor), and no Health is added. So the cost comes down through the enemies' damage a turn alone (about ×0.6 for the normal fight at 1½; the open decision above).
+
+### A Rally Point of a third (Lucas, 2026-11-30; the book and Foundry v0.0.583)
+
+**The talk that led to it:** Claude's ×0.6 on the enemies' damage ("Wont reducing to x0.6 be too little damage for NPCs?") and fewer enemy AP ("No, this isnt great") were turned down, then PC Health ×1.73. Claude showed that any change that gets the cost to 1½ cuts the enemies' share of the party's Health per fight by the same amount. The only lever that doesn't is the Rally Point, which changes what a fight costs the day and leaves the fight as it plays (playtest 16 had 0 Downs). **Lucas: "Lets do 1/3, no HP increase and let future playtests dictate it."**
+
+**DECIDED and BUILT:** a Rally Point removes ⌈Health Pool ÷ 3⌉. No enemy number and no PC Health changes. Measured in the new unit, playtest 16's 126 damage is about **2.0 Rally Points a PC** (62 for the four together), and each Rally Point is about 30% of the pool for that fight instead of 40%. The enemies' damage cut (above) is dropped. **The bands' edges wait on future playtests** (the proposal above was in the old unit).
+
+**What it touches [Claude's reading]:** every heal "in Rally Points" (Steel Yourself, Lay On Hands, Tend) grows by a third, so the party recovers more in a fight with the same AP. A Down is no less likely, but getting back up heals more. The day: 6 or 7 Rally Points now heal about 2 to 2⅓ Health Pools, not 1½ to 1¾.

@@ -90,7 +90,7 @@ Every result on the Dying or Shattered Table is a **Wound**. A Wound from the Dy
 
 Each character begins with Rally Points equal to **your class's Rally value + 1**, and 1 more at each [[Stages|Stage]] after Stage 0 (Rally + 2 at Stage 1, + 3 at Stage 2, + 4 at Stage 3).
 
-When a Rally Point is used, normally with Steel Yourself, the target removes **⌈their Health Pool ÷ 4⌉** damage. You choose which damage to remove.
+When a Rally Point is used, normally with Steel Yourself, the target removes **⌈their Health Pool ÷ 3⌉** damage. You choose which damage to remove.
 
 **Heal.** When a feature says a creature **heals** a number, it removes that much damage. The creature chooses which damage, as with a Rally Point. A heal to several creatures is rolled once: each of them heals that much.
 

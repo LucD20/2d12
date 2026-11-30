@@ -77,7 +77,7 @@ export function unifiedCreatures(combat, overrides = null) {
       maxHp,
       vigMax: Number(s.vigMax ?? sys.bdt) || 0,
       resMax: Number(s.resMax ?? sys.mdt) || 0,
-      rallyHeal: Number(s.rallyHeal ?? sys.rallyHeal) || Math.ceil(maxHp / 4),
+      rallyHeal: Number(s.rallyHeal ?? sys.rallyHeal) || Math.ceil(maxHp / 3),
       startHp,
       liveHp: Math.max(0, maxHp - dmgNow)
     });
@@ -178,7 +178,7 @@ export function exportText(log, { abbr = {}, short = true, details = false, full
 /* ------------------------------------------------------------------ pure: v0.0.488 analytics (Health Pressure %, Offense, Matrix, Section R) */
 /** v0.0.524: a fight's difficulty by its cost in Rally Points a PC (book/bestiary-design.md, "The designers' measure of a fight":
  *  Easy up to 1¼, Normal above 1¼ up to 2, Hard above 2 up to 3, Deadly above 3). The cost: all the damage that reached the
- *  PCs' Health, healed or not, divided by what one Rally Point of each PC removes (ceil(Health Pool / 4) each), added together. */
+ *  PCs' Health, healed or not, divided by what one Rally Point of each PC removes (ceil(Health Pool / 3) each, v0.0.583), added together. */
 export const DIFFICULTY_LEGEND = "Difficulty by cost in Rally Points a PC: Easy up to 1¼ · Normal up to 2 · Hard up to 3 · Deadly above 3";
 export function fightDifficulty(cost) {
   const c = Number(cost) || 0, txt = `${c.toFixed(1)} RP a PC`;
@@ -195,7 +195,7 @@ export function computeEncounterStats(log, creatures = []) {
   const byId = new Map(), byUuid = new Map(), byName = new Map();
   const makeRow = c => ({
     id: c.id, actorUuid: c.actorUuid ?? "", name: c.fullName ?? c.name ?? "?", abbr: c.abbr ?? c.name ?? "?",
-    side: c.side ?? "npc", maxHp: Number(c.maxHp) || 0, rallyHeal: Number(c.rallyHeal) || Math.ceil((Number(c.maxHp) || 0) / 4), startHp: Number.isFinite(c.startHp) ? c.startHp : (Number(c.maxHp) || 0),
+    side: c.side ?? "npc", maxHp: Number(c.maxHp) || 0, rallyHeal: Number(c.rallyHeal) || Math.ceil((Number(c.maxHp) || 0) / 3), startHp: Number.isFinite(c.startHp) ? c.startHp : (Number(c.maxHp) || 0),
     liveHp: Number.isFinite(c.liveHp) ? c.liveHp : null,
     rawTaken: 0, reducedTaken: 0, reducedNotes: [], selfAllyTaken: 0, adjust: 0, cardsTaken: 0,
     rawDealt: 0, removedOff: 0, cardsOff: 0,   // v0.0.511: its own damage, before reductions, and what reductions (and cards among them) took off it
@@ -630,7 +630,7 @@ export async function snapshotCombat(combat) {
       actorUuid: a?.uuid ?? "",
       side: a?.type === "character" || disp === 1 ? "pc" : "npc",
       maxHp, vigMax: Number(sys.bdt) || 0, resMax: Number(sys.mdt) || 0,
-      rallyHeal: Number(sys.rallyHeal) || Math.ceil(maxHp / 4),
+      rallyHeal: Number(sys.rallyHeal) || Math.ceil(maxHp / 3),
       startHp: Math.max(0, maxHp - dmg)
     };
     changed = true;
