@@ -730,11 +730,11 @@ function freeMoveBar(c, kind, text) {
   // (its two wordings one slot), Undo move (off before a move, never hidden) and End movement at the right end
   bar.innerHTML = askHtml({ icon: kind === "evade" ? "fa-wind" : "fa-person-running", head: esc(c.name), text: esc(text), lines: 2, stat: "", statCls: "cnt lb-count",
     keys: "<kbd>Ctrl+Z</kbd> Undo \u00b7 <kbd>Esc</kbd> End movement",
-    left: `${kind === "evade" ? '<button type="button" class="lb-go lb-adv"><i class="fa-solid fa-person-running"></i> Advance instead</button>' : ""}<button type="button" class="lb-go lb-undo" disabled><i class="fa-solid fa-rotate-left"></i> Undo move</button>`,
-    give: '<button type="button" class="lb-give lb-end">End movement</button>' });
+    left: `${kind === "evade" ? '<button type="button" class="lb-go lb-adv"><i class="fa-solid fa-person-running"></i> Advance</button>' : ""}<button type="button" class="lb-go lb-undo" disabled><i class="fa-solid fa-rotate-left"></i> Undo</button>`,
+    give: '<button type="button" class="lb-give lb-end">End move</button>' });
   // v0.0.441 (D7): End movement asks in the HUD's Situational section too (the floating bar only with no HUD)
   const hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null, side = !!slot?.classList?.contains("hb-ask");
-  if (slot) { bar.classList.add("in-hud"); bar.classList.toggle("in-side", side); slot.append(bar); hud.hudAsking(true, side); } else document.body.append(bar);
+  if (slot) { bar.classList.add("in-hud", "in-side"); slot.append(bar); hud.hudAsking(true, side); } else document.body.append(bar);
   // v0.0.461 (the map notes' redesign, b / c / h): the squares left, big, kept up to date; Escape ends the movement (it did nothing)
   const leftOf = cb => num(cb?.getFlag(F, "freeMove")) + num(cb?.getFlag(F, "evadeMove")) + (barOpts.drag ? num(cb?.getFlag(F, "moveLeft")) : 0);
   const refreshUndo = () => { const ub = bar.querySelector(".lb-undo"); if (ub) ub.disabled = !canUndoMove(c.tokenId); };   // v0.0.529: off, in its place
@@ -756,12 +756,12 @@ function freeMoveBar(c, kind, text) {
     if (toAdvance) {
       bar.dataset.evadeN = String(num(game.combat?.combatants.get(c.id)?.getFlag(F, "evadeMove")));
       (barOpts.onSwap ? barOpts.onSwap(true) : evadeAsAdvance(c.id)).catch?.(() => {});
-      if (b) b.innerHTML = '<i class="fa-solid fa-wind"></i> Evade instead';
-      if (t) t.innerHTML = "the movement is an Advance now (it triggers reactions). Drag your token.";
+      if (b) b.innerHTML = '<i class="fa-solid fa-wind"></i> Evade';
+      if (t) t.innerHTML = "Advance now (triggers reactions). Drag your token.";
     } else {
       const n = num(bar.dataset.evadeN);
       (barOpts.onSwap ? barOpts.onSwap(false, n) : advanceAsEvade(c.id, n)).catch?.(() => {});
-      if (b) b.innerHTML = '<i class="fa-solid fa-person-running"></i> Advance instead';
+      if (b) b.innerHTML = '<i class="fa-solid fa-person-running"></i> Advance';
       if (t) t.innerHTML = esc(text);
     }
     bar.dataset.mode = toAdvance ? "advance" : "evade";

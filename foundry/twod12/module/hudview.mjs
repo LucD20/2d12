@@ -183,8 +183,9 @@ export function targetGlanceHtml(t) {
   const pills = (t.pills ?? []).length
     ? `<div class="tg-states">${t.pills.map(p => `<span class="tg-pill${p.cls ? ` ${esc(p.cls)}` : ""}">${esc(p.text)}</span>`).join("")}</div>`
     : "";
-  const footLeft = [t.cover ? `Cover: <b>${esc(t.cover)}</b>` : "", t.extra ? `<b>${esc(t.extra)}</b>` : ""].filter(Boolean).join(" · ");
-  return `<div class="tg-card"><div class="tg-head"><div class="tg-port">${por}</div><div class="tg-who"><div class="tg-name">${esc(t.name)}</div>${t.sub ? `<div class="tg-meta">${esc(t.sub)}</div>` : ""}</div>${t.dist ? `<span class="tg-dist">${esc(t.dist)}</span>` : ""}</div>${pills}<div class="tg-foot"><span>${footLeft}</span><button type="button" class="tg-clr" data-hud="cleartarget">Clear \u00d7</button></div></div>`;
+  const coverHtml = t.cover ? `<span>Cover: <b>${esc(t.cover)}</b></span>` : "";
+  const extraHtml = t.extra ? `<button type="button" class="tg-next" data-hud="nexttarget">${esc(t.extra)} \u25b8</button>` : "";
+  return `<div class="tg-card"><div class="tg-head"><div class="tg-port">${por}</div><div class="tg-who"><div class="tg-name">${esc(t.name)}</div>${t.sub ? `<div class="tg-meta">${esc(t.sub)}</div>` : ""}</div>${t.dist ? `<span class="tg-dist">${esc(t.dist)}</span>` : ""}</div>${pills}<div class="tg-foot"><span class="tg-fl">${coverHtml}${extraHtml}</span><button type="button" class="tg-clr" data-hud="cleartarget">Clear \u00d7</button></div></div>`;
 }
 
 /**

@@ -9,7 +9,7 @@ import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, condPola
 import { techniqueState } from "./mastery.mjs";   // v0.0.418 (D6)
 
 const F = "twod12";
-const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "" };   // v0.0.446: the right column's tab
+const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "", targetIdx: 0 };   // v0.0.446: the right column's tab
 let root = null, timer = null;
 const setting = (k, d) => { try { return game.settings.get(F, k); } catch (e) { return d; } };
 
@@ -305,7 +305,8 @@ async function barModel(actor, token = null) {
   const targets = [...(game.user?.targets ?? [])].filter(t => t?.actor);
   let targetGlance = null;
   if (targets.length) {
-    const tt = targets[0], ta = tt.actor, ts = ta.system ?? {};
+    const idx = ((st.targetIdx % targets.length) + targets.length) % targets.length;
+    const tt = targets[idx], ta = tt.actor, ts = ta.system ?? {};
     const th = await healthOf(ta);
     const pills = [], seenPills = new Set();
     const pushPill = (text, cls) => {
@@ -338,7 +339,7 @@ async function barModel(actor, token = null) {
       dist,
       pills,
       cover: "",
-      extra: targets.length > 1 ? `+${targets.length - 1} more` : ""
+      extra: targets.length > 1 ? `+${targets.length - 1} more (${idx + 1}/${targets.length})` : ""
     };
   }
   const handsSummary = hands ? `${hands.text}${hands.note ? ` ${hands.note}` : ""}` : "";
@@ -520,7 +521,7 @@ async function drawHud() {
     if (!cur.list && !setting("hudParty", true)) {
       shape();
       setMain(main, emptyHudHtml(game.user.isGM ? "No token selected." : "No character: select your token."));
-      for (const w of waiting) { mid?.append(w); w.classList.add("in-hud"); w.classList.remove("in-side"); }
+      for (const w of waiting) { mid?.append(w); w.classList.add("in-hud", "in-side"); }
       hudAsking();
       return;
     }
@@ -532,7 +533,7 @@ async function drawHud() {
     const waitingNow = [...new Set([...waiting, ...main.querySelectorAll(".hb-ask > .twod12-linebar")])];
     shape("is-strip");
     setMain(main, partyStripHtml({ cards, momentum }));
-    for (const w of waitingNow) { mid?.append(w); w.classList.add("in-hud"); w.classList.remove("in-side"); }
+    for (const w of waitingNow) { mid?.append(w); w.classList.add("in-hud", "in-side"); }
     hudAsking();
     st.cards = new Map(pairs.map(([a, t], k) => [cards[k].key, { actor: a, token: t }]));
     return;
@@ -711,7 +712,8 @@ async function onClick(ev) {
   if (kind === "party") { const c = st.cards?.get(b.dataset.key); if (!c) return; if (ev.detail >= 2) return c.actor.sheet?.render(true); if (c.token) return c.token.control({ releaseOthers: true }); if (!game.user.isGM && c.actor.isOwner) return c.actor.sheet?.render(true); return; }
   if (kind === "fold") { await game.settings.set(F, "hudFolded", !setting("hudFolded", false)); return; }
   if (kind === "rtab") { st.view = b.dataset.rtab === "sit" ? "sit" : "tgt"; st.rview = st.view; return syncSide(); }
-  if (kind === "cleartarget") { try { game.user?.updateTokenTargets?.([]); } catch (e) { /* no targets */ } return renderHudNow(); }
+  if (kind === "nexttarget") { st.targetIdx = (st.targetIdx || 0) + 1; return renderHudNow(); }
+  if (kind === "cleartarget") { st.targetIdx = 0; try { game.user?.updateTokenTargets?.([]); } catch (e) { /* no targets */ } return renderHudNow(); }
   if (kind === "tab") { st.tab = b.dataset.tab; st.tabChosen = true; return renderHudNow(); }
   if (kind === "rx") {
     const msg = game.messages.get(b.dataset.msg); if (!msg) return;
