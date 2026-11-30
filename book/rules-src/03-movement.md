@@ -49,7 +49,7 @@ An Action that lets you move gives a distance, written "Advance 5" or "Evade 2".
 
 **No movement ends in another creature's square:** an Advance, an Evade, a Forced Movement or a Reposition.
 
-**Creatures in your way.** Your own movement (an Advance, an Evade, a Charge, a Crawl) **can't enter or pass through an unwilling creature's space**: an enemy holds its ground. A [[Bloodied]] creature's space is the exception: anyone can pass through it as [[Difficult Terrain]], never ending there. **An ally's space** (any willing creature's) is [[Difficult Terrain]]: you can pass through it, never end in it, and it is the one Difficult Terrain an Evade can cross (it still counts 1 more). **An Unconscious creature** is Difficult Terrain too, whichever side it is on; a creature that is Down and still fighting holds its space like any other. **A dead creature** doesn't affect movement: you can pass through its space and end in it. Size doesn't change this. The [[Tumble]] Action is the way past an enemy, and an Action can say otherwise. Forced Movement and Reposition keep their own rules: a Prone, an Unconscious or a dead creature is never in the moved creature's way (see [[Collision]]).
+**Creatures in your way.** Your own movement (an Advance, an Evade, a Charge, a Crawl) **can't enter or pass through an unwilling creature's space**: an enemy holds its ground. A [[Bloodied]] creature's space is the exception: anyone can pass through it as [[Difficult Terrain]], never ending there. **An ally's space** (any willing creature's) is [[Difficult Terrain]]: you can pass through it, never end in it, and an Evade ignores it: an Evade crosses an ally's space as normal terrain (an enemy's Difficult Terrain still stops it). **An Unconscious creature** is Difficult Terrain too, whichever side it is on; a creature that is Down and still fighting holds its space like any other. **A dead creature** doesn't affect movement: you can pass through its space and end in it. Size doesn't change this. The [[Tumble]] Action is the way past an enemy, and an Action can say otherwise. Forced Movement and Reposition keep their own rules: a Prone, an Unconscious or a dead creature is never in the moved creature's way (see [[Collision]]).
 
 **Changes to your Speed.** Apply every other change first, then halve it: with Speed 6, a −2 to your Speed and Hindered, your Speed is (6 − 2) halved = 2. Halving rounds down.
 
@@ -65,7 +65,7 @@ A Reaction that triggers on your movement can fire only once for an Advance, at 
 
 ### Evade
 
-Evade is a type of movement that doesn't trigger reactions. You can't Evade into or pass through Difficult Terrain (an ally's space is the one exception: see [[Movement|Creatures in your way]]). What an Evade costs is decided by the Action that lets you Evade, such as the [[Evade|Evade Action]]. The Evade Action doesn't have the Move trait.
+Evade is a type of movement that doesn't trigger reactions. You can't Evade into or pass through Difficult Terrain, except an ally's space, which an Evade ignores (see [[Movement|Creatures in your way]]). What an Evade costs is decided by the Action that lets you Evade, such as the [[Evade|Evade Action]]. The Evade Action doesn't have the Move trait.
 
 An Evade is one piece too, and nothing fits inside it: if an Action lets you Evade 3 and you Evade 1 square, the other 2 squares are lost.
 

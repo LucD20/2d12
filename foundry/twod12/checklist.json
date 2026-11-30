@@ -101,6 +101,14 @@
    "name": "Movement",
    "items": [
     {
+     "id": "evade-ally",
+     "v": "v0.0.589",
+     "title": "An Evade through an ally's space costs nothing more",
+     "do": "Sylwen stands next to Kaela; Sylwen uses the Evade Action (Evade 2) and drags across Kaela's square to the square beyond.",
+     "expect": "Foundry's ruler says 2, the Evade's area includes the square beyond Kaela, the move is allowed, and no Advance starts after it. Ending on Kaela's square is still refused.",
+     "rev": 1
+    },
+    {
      "id": "lay-line",
      "v": "v0.0.588",
      "title": "Lay On Hands moves in a straight line toward its target",

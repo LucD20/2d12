@@ -10,6 +10,6 @@ the grid rules (the SIM): straight 2 | first diagonal 2 | second diagonal 3 | pl
 two diagonals into rubble: the drag pays 5 (1 + 1, then 2 + 1) | along that path, the area with 5 has (2,2): true | with 4 it does not: true
 a straight step into rubble: the drag pays 2 | the area with 1 doesn't have (0,1): true | with 2 it does: true
 the move hook's own count adds 1 a hard step: true | the area adds 1 a square: true | hardStep uses hardStepCost: true
-an Evade through an ally's space pays its 1 more when Foundry didn't count it: true
+an Evade through an ally's space pays nothing more (v0.0.589; v0.0.533 added 1): true
 Crawl (dt:ignore) and Cut Through still pay nothing more: true
 no 'double' left in the pricing: true

@@ -74,6 +74,11 @@ Expect: Bloodied: Steadiness −1 and his space open to passing creatures; Strai
 
 ## Movement
 
+### evade-ally · v0.0.589 · An Evade through an ally's space costs nothing more
+Do: Sylwen stands next to Kaela; Sylwen uses the Evade Action (Evade 2) and drags across Kaela's square to the square beyond.
+Expect: Foundry's ruler says 2, the Evade's area includes the square beyond Kaela, the move is allowed, and no Advance starts after it. Ending on Kaela's square is still refused.
+
+
 ### lay-line · v0.0.588 · Lay On Hands moves in a straight line toward its target
 Do: Durgan targets Aveline 4 squares away on a diagonal-and-straight path, uses Lay On Hands and drags his Setup's Advance off the line, then along it.
 Expect: Off the straight line toward Aveline: refused ("that square is off the line"). Along it: allowed, at most 5 squares, never into her square.

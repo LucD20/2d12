@@ -456,7 +456,9 @@ function hardStep(doc, to, step, cost, from = null) {
     let hard = cells.some(c => seenLight(lightAt(canvas.grid.getCenterPoint(c)), senses) === "dark");
     if (!hard) {
       // the core rework batch 4: an ally's or a Down creature's square is Difficult Terrain; an enemy's blocks (the move hook refuses it; Tumble passes at no extra cost)
-      const others = (canvas.tokens?.placeables ?? []).filter(t => t.document?.id !== doc.id && t.actor && !t.document?.hidden && wayKind(t, doc) === "dt");
+      // v0.0.589 (Lucas, 2026-11-30: an Evade "should ignore difficult terrain through allies"; book, Chapter 3): an Evade pays nothing for an ally's space
+      const evadingNow = num(doc.combatant?.getFlag?.(F, "evadeMove")) > 0;
+      const others = (canvas.tokens?.placeables ?? []).filter(t => t.document?.id !== doc.id && t.actor && !t.document?.hidden && wayKind(t, doc) === "dt" && !(evadingNow && !unwillingTo(t, doc)));
       hard = others.some(t => tokenCells(t).some(c => cells.some(m => m.i === c.i && m.j === c.j)));
     }
     // (v0.0.171 made the diagonal between two creatures Difficult Terrain; batch 4 blocks it: the move hook refuses it)
@@ -2301,7 +2303,7 @@ export function registerMovement() {
       // An Advance through an unwilling creature's squares pays for Difficult Terrain (unless Foundry already counted it).
       if (!ch && !evading && !ignoring) squares += extraCost(way, ownCounted || cost > dist + 1e-6);
       // v0.0.533: an Evade through an ally's space pays its 1 more a step too when Foundry's measure didn't count it (it paid nothing then)
-      else if (!ch && evading && !ignoring) squares += extraCost({ extra: way.allyExtra ?? 0, cornerDT: 0 }, cost > dist + 1e-6);   // v0.0.468: a Large token's too, through Foundry's cost (hardStep reads how its steps come)
+      // v0.0.589 (Lucas: an Evade ignores an ally's space; book, Chapter 3): nothing added for it (v0.0.533 added 1 a step)   // v0.0.468: a Large token's too, through Foundry's cost (hardStep reads how its steps come)
       // v0.0.418 (G6): off its turn a creature moves only the squares a Reaction gave it (no AP spent for more)
       if (game.combat?.combatant?.id !== c.id && squares > offTurnFree(c) + 1e-6) { warn(`${c.name} has ${offTurnFree(c)} free square${offTurnFree(c) === 1 ? "" : "s"} left (it isn't its turn). Choose a shorter path, or use End movement.`); return false; }
       mark(keyOf(doc, to.x, to.y));
@@ -2448,7 +2450,7 @@ export function showRange(c, squares, dest = null, par = 0) {
     };
     // v0.0.582: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's)
     const evadeShut = cell => { const o2 = creatureIn(cell, [tok.id]); return !!o2 && !evadeCanCross({ way: wayKind(o2, tok.document), unwilling: unwillingTo(o2, tok.document) }); };
-    const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? Infinity : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" ? (evading && !passing && evadeShut(cell) ? Infinity : 1) : 0));
+    const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? Infinity : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" ? (evading ? (evadeShut(cell) ? (passing ? 1 : Infinity) : 0) : 1) : 0));   // v0.0.589: an ally's space costs an Evade nothing
     const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
     const blocked = (a, b) => wallBetween(pt(a), pt(b)) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
     const area0 = reachableCells(cells, squares, blocked, par, enterCost);

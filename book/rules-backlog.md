@@ -16,7 +16,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## REACTIONS ONLY IN AN ENCOUNTER (Lucas, 2026-11-30, playtest 19: "Make it so out of combat creatures dont trigger reactions", then "both"; the book and Foundry v0.0.588)
 
 - [x] **(Chapter 2, Reactions; Foundry v0.0.588)** Reactions are used during an encounter, and only by the creatures taking part in it: none outside an encounter, none from a creature that isn't part of it.
-- [ ] **(QUESTION for Lucas)** An Evade through an ally's space: Chapter 3 says it is the one Difficult Terrain an Evade can cross **and still counts 1 more**; his playtest 19 note reads as if it should cost an Evade nothing (`foundry-backlog.md`, PLAYTEST 19).
+- [x] **(Chapter 3 and the Glossary; Foundry v0.0.589)** **An Evade ignores the Difficult Terrain of an ally's space** (Lucas, 2026-11-30: "It should ignore difficult terrain through allies"): it crosses it as normal terrain (it was the one Difficult Terrain an Evade could cross, at 1 more). It still can't end there, and an enemy's Difficult Terrain (a Bloodied or Unconscious one's space) still stops an Evade.
 
 ## A MINION HAS 3 TICKS (Lucas, 2026-11-30, after playtests 17 and 18: "Doing a default 3 Ticks for a minion like the goblin", then "Yes, go for it"; the book and Foundry v0.0.585)
 

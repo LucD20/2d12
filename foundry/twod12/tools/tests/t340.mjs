@@ -35,7 +35,7 @@ for (const [label, opt] of [["an ally", { unwilling: false }], ["an Unconscious 
   console.log(`${label}: ${way}, an Evade crosses it: ${RR.evadeCanCross({ way, unwilling: opt.unwilling })}`);
 }
 const mv = src("module/move.mjs");
-console.log("wired: the path lists them:", mv.includes("out.unwillingDt.push(o.t.name)"), "| the drag refuses an Evade (not Tumble, not Cut Through):", mv.includes("if (evading && !ignoring && !passing && way.unwillingDt?.length)"), "| the Evade's area leaves them out:", mv.includes("(evading && !passing && evadeShut(cell) ? Infinity : 1)"));
+console.log("wired: the path lists them:", mv.includes("out.unwillingDt.push(o.t.name)"), "| the drag refuses an Evade (not Tumble, not Cut Through):", mv.includes("if (evading && !ignoring && !passing && way.unwillingDt?.length)"), "| the Evade's area leaves them out:", mv.includes("(evading ? (evadeShut(cell) ? (passing ? 1 : Infinity) : 0) : 1)"));
 
 console.log("--- (4) the Encounter Log (playtest 8's report)");
 globalThis.game.combat = null;

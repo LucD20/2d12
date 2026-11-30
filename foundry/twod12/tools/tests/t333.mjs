@@ -33,6 +33,6 @@ console.log("two diagonals into rubble: the drag pays", dragCost(diag2), "(1 + 1
 console.log("a straight step into rubble: the drag pays", dragCost([{ i: 0, j: 1, di: 0, dj: 1 }]), "| the area with 1 doesn't have (0,1):", !reach(1).includes("0,1"), "| with 2 it does:", reach(2).includes("0,1"));
 const m = src("module/move.mjs");
 console.log("the move hook's own count adds 1 a hard step:", m.includes("out.extra = hardSteps.length;"), "| the area adds 1 a square:", m.includes("difficult(cell) ? (evading ? Infinity : 1)"), "| hardStep uses hardStepCost:", m.includes("return hardStepCost(step, cost, hard, globalThis.canvas?.grid?.distance"));
-console.log("an Evade through an ally's space pays its 1 more when Foundry didn't count it:", m.includes("else if (!ch && evading && !ignoring) squares += extraCost({ extra: way.allyExtra ?? 0, cornerDT: 0 }, cost > dist + 1e-6);"));
+console.log("an Evade through an ally's space pays nothing more (v0.0.589; v0.0.533 added 1):", !m.includes("else if (!ch && evading && !ignoring) squares += extraCost(") && m.includes("!(evadingNow && !unwillingTo(t, doc))"));
 console.log("Crawl (dt:ignore) and Cut Through still pay nothing more:", m.includes("if (ignoresTerrain(doc)) return Number.isFinite(step) && step > 0 ? step : cost;") && m.includes("const enterCost = cell => (ignoring ? 0 :"));
 console.log("no 'double' left in the pricing:", !/Math\.max\(cost, 2 \* step\)|cost \* 2/.test(m));
