@@ -6,9 +6,9 @@
 // chat renumbers them live). A client setting turns it off. The data comes from the message's flags (moment.mjs); nothing here is saved.
 import { attentionRing, plate, numberPin, zoomScale, INK, GOLD, PLATE_BG } from "./mapmark.mjs";   // v0.0.461 (the map notes' redesign)
 const F = "twod12";
-export const PALETTE = ["#f0b54a", "#5fc4c0", "#b48ce0", "#7fc97f"];
-const RED = 0xe0553b, AMBER = 0xf0b54a, BEIGE = 0xecdcae, PIN = 0x2f6b3a;
-const hex = c => (typeof c === "number" ? c : parseInt(String(c ?? "#f0b54a").replace("#", ""), 16) || AMBER);
+export const PALETTE = ["#d1ad62", "#5b9be0", "#9e73bf", "#5fa336"];
+const RED = 0xd15a4f, AMBER = 0xd1ad62, BEIGE = 0xefe6d5, PIN = 0x316949;
+const hex = c => (typeof c === "number" ? c : parseInt(String(c ?? "#d1ad62").replace("#", ""), 16) || AMBER);
 
 const shown = new Map();   // moment id -> its state (the message's flags)
 const local = { hover: null, order: new Map() };   // hover: { id, row } (row: a number or "base"); order: id -> row ids (a drag under way)

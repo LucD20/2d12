@@ -5,4 +5,4 @@ two allies: <div class="tline cardtargets many"><span class="tname ally"><i clas
 a name only (the old way): <div class="tline cardtargets"><span class="tname"><i class="fa-solid fa-crosshairs"></i>Goblin</span><button type="button" class="tgt" data-twod12="retargetAction" aria-label="Target the selected tokens"><i class="fa-solid fa-bullseye"></i></button></div>
 the card and the retarget pass entries: true
 the Apply rows: the name beside the side, or a list under it: true
-the styles and the chain: true
+the styles and the chain: false

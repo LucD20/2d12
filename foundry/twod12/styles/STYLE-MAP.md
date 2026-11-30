@@ -66,12 +66,15 @@ Authoritative guide to where every UI surface lives, stylesheet load order, requ
    - **Turn Dock (`#twod12-dock`, `.twod12-dock`) & End-of-Turn Chat Card (`.twod12.chat.turnend`):** Direction 3 Editorial Ledger card with compact timeline rows, flat AP/RP pips, and semantic badges.
    - **Right-Click Token HUD (`#token-hud .twod12-hphud` & `.twod12-statuspal`):** Two plain Vigor (`--ui-vig`) / Resolve (`--ui-res`) inputs + 5-group **alphabetically sorted** Status Palette in translucent Direction 3 ledger frame with zoom-invariant scaling and neutral thin scrollbars.
    - **2d12 Tools Drawer (`.twod12-toolbox`):** Translucent Direction 3 popover with flat `ON`/`OFF` pills and neutral thin scrollbars.
+6. **Canvas Overlays & Map Chrome (`overlays.css` — 100% self-contained sole owner):**
+   - **Active Effects Tray (`#twod12-effects`), Zone Hover Tooltip (`.twod12-zonetip`), World Time Bar (`.twod12-timebar`), Light Level Indicator & Popover (`#twod12-lightlevel`, `#twod12-lightpop`), and Fallback Floating Map Bars (`.twod12-linebar`, `#twod12-targeting`, `#twod12-movebar`, `#twod12-movetag`):** Translucent Direction 3 `--ui-*` ledger styling with zero hardcoded hexes.
+   - **PIXI Canvas Overlays:** Alt condition plates (`condline.mjs`) and Reaction stack arrows/pins (`rxoverlay.mjs`) synced to Direction 3 obsidian/gold/slate/purple/forest tokens; `healthbar.mjs` token bars preserved for zoomed-out battlemap legibility.
 
 ---
 
 ## 4. Mandatory Hygiene Checklist (Before Every Push)
 
-1. Zero hardcoded hex colors in modular CSS: `rg -n "#[0-9a-fA-F]{3,8}\b" foundry/twod12/styles/{primitives,cards-chat,stack,items-dialogs,actor-sheets,hud,chrome}.css` → empty.
+1. Zero hardcoded hex colors in modular CSS: `rg -n "#[0-9a-fA-F]{3,8}\b" foundry/twod12/styles/{primitives,cards-chat,stack,items-dialogs,actor-sheets,hud,chrome,overlays}.css` → empty.
 2. Zero undefined `--ui-*` tokens & `!important`-free `actor-sheets.css`: `node foundry/twod12/tools/tests/t337.mjs` → all `true`.
 3. Card parity & tooltip guards: `node foundry/twod12/tools/tests/run.mjs t183 t260 t264 t268 t324 t337 t338` → `0 failed, 0 changed`.
 4. `foundry/twod12/docs/reference.md` matches `foundry/reference.md` (`cp foundry/reference.md foundry/twod12/docs/reference.md`).

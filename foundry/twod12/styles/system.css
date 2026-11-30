@@ -95,9 +95,6 @@
 .twod12 .usenotes h4 { margin: 0 0 4px; }
 .twod12 .fx-drop { border: 1px dashed var(--color-border-light-tertiary, #999); border-radius: 4px; padding: 3px; text-align: center; font-size: 11px; opacity: .7; margin: 3px 0; }
 .twod12 .fxline { display: flex; gap: 6px; align-items: center; margin: 2px 0; }
-#twod12-effects { position: fixed; top: 14px; right: 64px; z-index: 60; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; pointer-events: auto; }
-#twod12-effects .fx-icon { width: 36px; height: 36px; border: 1px solid #555; border-radius: 4px; background: rgba(0,0,0,.55); cursor: pointer; overflow: hidden; }
-#twod12-effects .fx-icon img { width: 100%; height: 100%; object-fit: cover; border: none; }
 /* v0.0.8 */
 .usewrap { display: flex; gap: 12px; align-items: flex-start; }
 .usewrap .useleft { flex: 1; min-width: 0; }
@@ -522,14 +519,7 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 .twod12 .clock-custom { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; }
 .twod12 .clock-custom input, .twod12 .clock-custom select { background: #fbf7ee; border: 1px solid #c8b48a; color: #2c2c2a; border-radius: 4px; min-width: 0; }
 .twod12 .clock-track { display: flex; align-items: center; gap: 6px; justify-content: center; text-align: center; font-size: .95em; cursor: pointer; }
-.twod12-timebar { flex: 0 0 auto; align-self: center; width: fit-content; max-width: calc(100% - 20px); box-sizing: border-box; position: relative; z-index: 10; pointer-events: auto !important; display: flex; align-items: center; justify-content: center; gap: 3px; margin: 6px auto 4px; padding: 3px 6px; background: #f4ecdc; border: 1px solid #c8b48a; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.35); color: #2c2c2a; font-size: 11px; line-height: 1; }
-.twod12-timebar button, .twod12-timebar .tb-time { pointer-events: auto !important; }
-.twod12-timebar button { flex: 0 0 24px; min-width: 0; height: 18px; padding: 0; font-size: 9px; background: #fbf7ee; border: 1px solid #8a7650; color: #2c2c2a; border-radius: 3px; cursor: pointer; line-height: 1; min-height: 0; }
-.twod12-timebar button:hover { background: #FAEEDA; border-color: #BA7517; }
-.twod12-timebar .tb-time { flex: 0 0 auto; padding: 0 8px; text-align: center; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
 /* Conditions with a value (Exhausted): the number on the icon in the token's condition panel */
-#twod12-effects .fx-icon { position: relative; }
-#twod12-effects .fx-val { position: absolute; right: 1px; bottom: 1px; min-width: 14px; padding: 0 3px; border-radius: 8px; background: #8a7650; color: #fff; font-size: 11px; font-weight: 600; line-height: 14px; text-align: center; }
 
 /* the + and - on the Exhausted condition of the sheet; the 2d12 tab of an effect's window */
 .twod12 .cond2 .cadj { cursor: pointer; padding: 0 5px; margin-left: 2px; border: 1px solid #8a7650; border-radius: 3px; background: #fbf7ee; color: #2c2c2a; text-decoration: none; font-weight: 700; line-height: 14px; }
@@ -646,19 +636,8 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12 .ttiles.compact .ttile .tdots { top: -7px; }
 
 /* the scene's light level, near the lighting controls */
-#twod12-lightlevel { position: fixed; z-index: 70; display: none; pointer-events: none; font-size: 11px; color: #f4ecdc; text-shadow: 0 1px 2px #000; box-sizing: border-box; }
-:is(#twod12-lightlevel, #twod12-lightpop) .lb-track { position: relative; display: flex; height: 14px; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); }
-:is(#twod12-lightlevel, #twod12-lightpop) .lb-track span { display: block; text-align: center; line-height: 14px; font-size: 10px; overflow: hidden; white-space: nowrap; }
-:is(#twod12-lightlevel, #twod12-lightpop) .lb-bright { background: #eadc8e; color: #4a4328; text-shadow: none; }
-:is(#twod12-lightlevel, #twod12-lightpop) .lb-dim { background: #d3a7a3; color: #4a2c2a; text-shadow: none; }
-:is(#twod12-lightlevel, #twod12-lightpop) .lb-dark { background: #3d4163; color: #e8e8f5; }
-:is(#twod12-lightlevel, #twod12-lightpop) .lb-mark { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 3px #000; }
-:is(#twod12-lightlevel, #twod12-lightpop) .lb-text { margin-top: 2px; text-align: center; padding: 1px 6px; background: rgba(30, 30, 30, 0.85); border-radius: 4px; display: inline-block; }
 
 /* the panel of the light level button: the zones and a slider for the Darkness */
-#twod12-lightpop { position: fixed; z-index: 70; display: none; width: 260px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; background: rgba(30, 30, 30, 0.93); color: #f4ecdc; font-size: 12px; box-shadow: 0 2px 10px #000; text-shadow: 0 1px 2px #000; }
-#twod12-lightpop .lb-range { width: 100%; margin: 8px 0 2px; }
-#twod12-lightpop .lb-hint { opacity: 0.7; font-size: 10px; text-align: center; }
 
 /* v0.0.112: the Details tab of an Effect, written as sentences (fxdetails.mjs) */
 .twod12 .fxd { display: flex; flex-direction: column; gap: 4px; }
@@ -1212,15 +1191,7 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12 .autosel select { width: auto; }
 
 /* v0.0.189: targeting mode (an Action asks for its targets on the map). */
-#twod12-targeting { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1000; padding: 8px 16px; border-radius: 8px; background: rgba(20, 24, 32, .92); color: #f4e9d0; border: 1px solid #c9a24a; font-size: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); pointer-events: none; }
-#twod12-targeting i { color: #e05a4f; margin-right: 6px; }
 /* v0.0.190: the targeting banner's buttons (Cancel; No target with its DC). */
-#twod12-targeting { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
-#twod12-targeting .tb-btns { display: inline-flex; align-items: center; gap: 8px; }
-#twod12-targeting button { width: auto; height: 26px; line-height: 24px; padding: 0 10px; font-size: 13px; background: #2e3442; color: #f4e9d0; border: 1px solid #c9a24a; border-radius: 5px; cursor: pointer; }
-#twod12-targeting button:hover { background: #3c4458; }
-#twod12-targeting .tb-dc { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-#twod12-targeting .tb-dc input { width: 46px; height: 24px; text-align: center; background: #1b1f28; color: #f4e9d0; border: 1px solid #6b5a33; }
 /* v0.0.190 (Lucas): the automation rank is a small diamond after the name (grey, bronze, silver, gold), its rank on hover; no extra line. */
 .twod12 .autodia { margin-left: 5px; font-size: 9px; vertical-align: 2px; -webkit-text-stroke: .6px rgba(0, 0, 0, .55); }
 .twod12 .autodia.auto-none { color: #9a9a9a; }
@@ -1231,9 +1202,6 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 /* v0.0.191: the item sheet's tabs are links (they work on a read-only sheet). */
 .twod12 nav.tabs a.tabbtn { display: inline-block; cursor: pointer; text-decoration: none; color: inherit; }
 /* v0.0.191: the targeting banner at the bottom (above the macro bar), draggable by its grip. */
-#twod12-targeting { top: auto; bottom: 86px; max-width: calc(100vw - 340px); flex-wrap: wrap; }
-#twod12-targeting .tb-grip { cursor: grab; color: #c9a24a; margin-right: 0; }
-#twod12-targeting button { white-space: nowrap; }
 /* v0.0.191: the automation diamond a little bigger. */
 .twod12 .autodia { font-size: 11px; vertical-align: 1px; }
 /* v0.0.192 (Lucas, image of Twin Shot): a card's Effects text is plain flowing text everywhere (in the sheet's Actions tab something
@@ -1272,17 +1240,7 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .classwin .cw-tiles.compact .cw-view .mt { display: inline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .classwin .cw-tiles.compact .cw-choose { min-width: 64px; padding: 1px 8px; font-size: .8rem; }
 /* v0.0.195: the movement banner (Advance, Evade, Crawl): the targeting banner's look and place. */
-#twod12-movebar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 86px; z-index: 1000; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: calc(100vw - 340px); padding: 8px 16px; border-radius: 8px; background: rgba(20, 24, 32, .92); color: #f4e9d0; border: 1px solid #c9a24a; font-size: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
-#twod12-movebar .tb-grip { cursor: grab; color: #c9a24a; }
-#twod12-movebar .tb-text i { color: #7cc4f2; margin-right: 4px; }
-#twod12-movebar .tb-btns { display: inline-flex; gap: 8px; }
-#twod12-movebar button { width: auto; height: 26px; line-height: 24px; padding: 0 10px; font-size: 13px; background: #2e3442; color: #f4e9d0; border: 1px solid #c9a24a; border-radius: 5px; cursor: pointer; white-space: nowrap; }
-#twod12-movebar button:hover { background: #3c4458; }
 /* v0.0.197 (Lucas): the movement tag over the token (Advance, Evade, Crawl, a drag): squares left, Done, Evade → Advance. */
-#twod12-movetag { position: fixed; transform: translate(-50%, -100%); z-index: 70; display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; border-radius: 12px; background: rgba(20, 24, 32, .88); color: #f4e9d0; border: 1px solid #c9a24a; font-size: 12px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); pointer-events: auto; }
-#twod12-movetag .mt-txt i { color: #7cc4f2; margin-right: 3px; }
-#twod12-movetag button { width: 22px; height: 20px; min-height: 0; line-height: 18px; padding: 0; font-size: 11px; background: #2e3442; color: #f4e9d0; border: 1px solid #6b5a33; border-radius: 10px; cursor: pointer; }
-#twod12-movetag button:hover { background: #3c4458; }
 /* v0.0.198 (Lucas): the squares left of a movement, under the AP dots on the combat strip (the tag over the token is gone). */
 
 /* v0.0.198 (Lucas, mockup basic-actions-grouped): the Basic Actions in 4 groups, 2x2; a row is grip, chevron, name / Range / AP chip / Use
@@ -1426,18 +1384,10 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
 .twod12.usedlg .tremoved:empty { display: none; }
 .twod12.usedlg .tremoved .trm-chip { cursor: pointer; padding: 1px 7px; border-radius: 9px; background: rgba(143,42,32,.15); border: 1px solid rgba(143,42,32,.5); }
 /* v0.0.216 (Lucas): the Line's placing bar, in the target-picking banner's look (#twod12-targeting). */
-.twod12-linebar { position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: calc(100vw - 340px); padding: 8px 16px; border-radius: 8px; background: rgba(20, 24, 32, .92); color: #f4e9d0; border: 1px solid #c9a24a; font-size: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
-.twod12-linebar .lb-ic { color: #e05a4f; }
-.twod12-linebar .lb-side { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-.twod12-linebar .lb-side button { width: auto; height: 26px; line-height: 24px; padding: 0 10px; margin: 0; font-size: 13px; background: #2e3442; color: #f4e9d0; border: 1px solid #c9a24a; border-radius: 5px; cursor: pointer; white-space: nowrap; }
-.twod12-linebar .lb-side button:hover { background: #3c4458; }
-.twod12-linebar .lb-side button.on { background: #c9a24a; color: #1b1f28; font-weight: 700; }
-.twod12-linebar kbd { font-size: 11px; padding: 1px 5px; border: 1px solid #6b5a33; border-radius: 3px; background: #1b1f28; color: #c9a24a; }
 /* v0.0.218 (Lucas): the Charge picker's bar (the Line's bar) and its Give up button. */
 .twod12-chargebar .lb-give { width: auto; height: 26px; line-height: 24px; padding: 0 10px; margin: 0; font-size: 13px; background: #4a2420; color: #f4e9d0; border: 1px solid #c9a24a; border-radius: 5px; cursor: pointer; white-space: nowrap; }
 .twod12-chargebar .lb-give:hover { background: #6a3028; }
 /* v0.0.219 (Lucas): the Charge bar keeps one size (its text changes as you aim; the buttons stay where they are). */
-.twod12-linebar.twod12-chargebar { width: min(780px, calc(100vw - 340px)); max-width: none; flex-wrap: nowrap; box-sizing: border-box; }
 .twod12-chargebar .lb-text { flex: 1 1 auto; min-width: 0; height: 2.6em; line-height: 1.3em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .twod12-chargebar .lb-side, .twod12-chargebar .lb-give, .twod12-chargebar .lb-ic { flex: 0 0 auto; }
 /* v0.0.221: movement messages are system lines; their buttons (End movement, Advance instead) sit on the line. */
@@ -1539,7 +1489,6 @@ a.twod12-inline { display: inline-flex; align-items: center; gap: 0.3em; vertica
 a.twod12-inline i.areaic { display: inline-block; width: 1em; height: 1em; flex: none; background: currentColor; -webkit-mask: url(../icons/area-emanation.svg) center / contain no-repeat; mask: url(../icons/area-emanation.svg) center / contain no-repeat; }
 a.twod12-inline i.areaic.burst { -webkit-mask-image: url(../icons/area-burst.svg); mask-image: url(../icons/area-burst.svg); }
 a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.05em; -webkit-mask-image: url(../icons/area-line.svg); mask-image: url(../icons/area-line.svg); }
-.twod12-linebar.twod12-pickbar { width: min(860px, calc(100vw - 340px)); max-width: none; box-sizing: border-box; }
 .twod12-pickbar .lb-ic { color: #c9a24a; flex: 0 0 auto; }
 .twod12-pickbar .lb-text { flex: 1 1 auto; min-width: 0; }
 .twod12-pickbar .lb-opts { flex-wrap: wrap; gap: 6px; }
@@ -1606,7 +1555,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12.chat .cardtargets .tgt { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; margin: 0; border: 1px solid #8a7650; border-radius: 12px; background: #fbf7ee; color: #854F0B; font-size: 12px; box-shadow: none; }
 .twod12.chat .cardtargets .tgt i { color: #854F0B; margin: 0; }
 .twod12.chat .cardtargets .tgt:hover { background: #FAEEDA; border-color: #BA7517; color: #633806; }
-#twod12-effects .fx-icon:hover { border-color: #c8b48a; box-shadow: 0 0 0 1px rgba(200, 180, 138, .6); }
 /* v0.0.258 (Lucas): the target line squared, with thin rules on both sides, colored by side (allies green, enemies red); the panel's chain between an effect and the condition it brought. */
 .twod12.chat .cardtargets { gap: 8px; padding: 0 32px 0 0; }
 .twod12.chat .cardtargets::before, .twod12.chat .cardtargets::after { content: ""; flex: 1 1 0; height: 1px; background: #c8b48a; }
@@ -1618,8 +1566,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12.chat .cardtargets:has(.tname.ally)::before, .twod12.chat .cardtargets:has(.tname.ally)::after { background: #97C459; }
 .twod12.chat .cardtargets:has(.tname.enemy)::before, .twod12.chat .cardtargets:has(.tname.enemy)::after { background: #F09595; }
 .twod12.chat .cardtargets .tgt { border-radius: 3px; width: 24px; height: 22px; }
-#twod12-effects .fx-chain { width: 36px; height: 12px; margin: -8px 0; display: flex; justify-content: center; align-items: center; position: relative; z-index: 2; pointer-events: auto; }
-#twod12-effects .fx-chain i { width: 14px; height: 14px; border-radius: 7px; background: #1e1b16; border: 1px solid #c8b48a; color: #e0c98a; font-size: 8px; line-height: 12px; text-align: center; transform: rotate(90deg); }
 /* v0.0.259 (Lucas): one target is a tag, several are "N targets" with a small list under it (a dot per side); the Apply rows' names under the side, the whole width; the panel's chain clearer. */
 .twod12.chat .cardtargets { flex-wrap: wrap; row-gap: 2px; }
 .twod12.chat .cardtargets .tname { white-space: normal; overflow: visible; text-overflow: clip; text-align: center; }
@@ -1634,10 +1580,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12.chat .applyrow > .aplist li { position: relative; break-inside: avoid; }
 .twod12.chat .applyrow > .aplist li::before { content: ""; position: absolute; left: -11px; top: 5px; width: 6px; height: 6px; border-radius: 3px; background: #a8a08e; }
 .twod12.chat .applyrow > .aplist.allies li::before { background: #3B6D11; } .twod12.chat .applyrow > .aplist.enemies li::before { background: #A32D2D; }
-#twod12-effects .fx-chain { height: 14px; margin: 0; }
-#twod12-effects .fx-chain .fx-chainline { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #c8b48a; }
-#twod12-effects .fx-chain i { position: relative; width: 18px; height: 18px; border-radius: 9px; font-size: 10px; line-height: 16px; color: #f0dca8; background: #2a241a; border-color: #e0c98a; }
-#twod12-effects .fx-icon.fx-linked { border-color: #c8b48a; border-style: dashed; }
 /* v0.0.260 (Lucas): the enemy red less pink (a brick red); the grant rows on a card (Double Shot): a ticket line and one button per granted use, the spent ones grayed. */
 .twod12.chat .cardtargets .tname.enemy { background: #F3DDD8; border-color: #C9736A; color: #6E1F1F; }
 .twod12.chat .cardtargets .tname.enemy i.fa-crosshairs { color: #9E2B2B; }
@@ -2703,7 +2645,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .twod12.chat .tline.grantrow .cc-used { color: #2b5a2f; font-weight: 700; font-size: 12px; white-space: nowrap; flex: 1 1 0; text-align: center; }
 /* v0.0.336 (Lucas: the Save card's Tier table "too white", "a very thick black outline" on the result): the card's own parchment, a thin outline */
 /* v0.0.336 (Lucas, Double Shot): the granted uses' bar, above the other bottom bars (it stays while the token is selected); its sword icon light */
-.twod12-linebar.twod12-grantbar { bottom: 140px; gap: 8px; padding: 6px 12px; }
 .twod12-grantbar .lb-grant img.cc-gico { width: 14px; height: 14px; border: 0; vertical-align: -2px; filter: brightness(0) invert(94%) sepia(6%) saturate(400%); }
 .twod12.chat .cc-critl { color: #1d5a9e; }
 /* v0.0.342 (Lucas: "the crit ladder broke"): in a narrow chat the Critical zone (30% of Tier 3) clipped its label: at least 30px */
@@ -2763,23 +2704,13 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 /* v0.0.349 (Lucas, playtest 4, Step 4): the roll window's quick buttons on one line (tighter), and the Versions at the bottom next to Roll */
 /* v0.0.350 (Lucas): the stamp's "Doubles ↑" line on gold (the "Doubles" tag over the outline is gone) */
 /* v0.0.350 (Lucas, playtest 4): the tooltip over a placed area */
-.twod12-zonetip { position: fixed; z-index: 1000; display: none; pointer-events: none; max-width: 280px; padding: 5px 9px; border-radius: 5px; background: rgba(27, 36, 51, .94); border: 1px solid #c9a24a; color: #f1e6c8; font: 12px/1.35 "Source Sans 3", sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
-.twod12-zonetip b { display: block; color: #ecdcae; font-size: 12.5px; margin-bottom: 2px; }
 /* v0.0.350 (Lucas, playtest 4): the granted uses' bar lower (just above the hotbar) and movable by its grip */
-.twod12-linebar.twod12-grantbar { bottom: 74px; }
 .twod12-grantbar .lb-grip { cursor: grab; color: #c9a24a; padding: 0 2px; }
 .twod12-grantbar .lb-grip:active { cursor: grabbing; }
 /* v0.0.351: the granted uses' Cancel (card and bar) */
 .twod12.chat .tline.grantrow.grantlist .cc-gbtn.gl-cancel { background: transparent; color: #8a2f22; border: 1px solid #c9a080; justify-content: center; font-size: 11.5px; min-height: 20px; }
 .twod12.chat .tline.grantrow.grantlist .gl-cancelled { color: #6b5a3a; }
 /* v0.0.352 (Lucas): the area tooltip's sides in their colors, the system's word colors in their light (dark background) variants */
-.twod12.twod12-zonetip { --c-body: #ef8a96; --c-mind: #aec4f0; --c-instinct: #7fd49a; --c-appeal: #e6bd5a; --c-wmod: #f4a259; --c-pmod: #b794f6; --c-smod: #cfd8e3;
-  --c-bane: #ff6a4d; --c-boon: #4cc3ff; --c-rally: #3fd8c4; --c-ap: #9aa7ff; --c-mv: #b9dc6a;
-  --g-roll: #5fd3c8; --g-requires: #7db1f5; --g-kind: #f29272; --g-damage: #e8c25a; --g-keywords: #aeb0b5; }
-.twod12-zonetip .zt-who { font-weight: 700; }
-.twod12-zonetip .zt-who.enemies { color: #ff6a4d; }
-.twod12-zonetip .zt-who.allies { color: #4cc3ff; }
-.twod12-zonetip .zt-who.everyone { color: #e6bd5a; }
 /* v0.0.352 (Lucas, playtest 4, Step 6): a chip's icon is its "use" half, its name the "open" half */
 a.twod12-inline > i:first-child:not(.areaic), a.twod12-inline > img:first-child, a.twod12-inline > svg:first-child { padding-right: 5px; margin-right: 3px; border-right: 1px solid rgba(0, 0, 0, .28); }
 /* v0.0.353 (Lucas: "align all icons, they look a bit off"): the chip is a row: the icon and the name centered on one line, the icon a fixed width */
@@ -4088,33 +4019,14 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 
 /* ==== v0.0.461 (the map notes' redesign, foundry/mockups/mapnotes; Lucas's answers 2026-11-20): every Situational ask ends the same way: the
    main button filled, the way out quiet and last, one line naming the keys; the count of squares big; a warning in the Bane's ink ==== */
-.twod12-linebar .lb-keys { flex: 1 1 100%; display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.4; color: var(--hud-mute, #b3a68e); white-space: normal; }
-.twod12-linebar .lb-keys kbd { display: inline-block; padding: 0 4px; margin-right: 3px; border: 1px solid var(--hud-hair, #4a4132); border-radius: 2px; font: 600 10.5px/1.5 "Source Sans 3", sans-serif; color: var(--hud-ink, #ece3cf); background: none; box-shadow: none; }
-.twod12-linebar .lb-count { flex: 1 1 100%; display: block; font-size: 13px; color: var(--hud-ink, #ece3cf); }
-.twod12-linebar .lb-count b { font-size: 17px; font-weight: 700; margin-right: 2px; }
-.twod12-linebar .lb-warn { color: var(--c-bane, #ff6a4d); }
-.twod12-linebar .lb-tag { margin-left: 4px; font-weight: 400; color: var(--hud-mute, #b3a68e); }
-.twod12-linebar .lb-cands { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 100%; }
-.twod12-linebar .lb-cands:empty { display: none; }
-.twod12-linebar .lb-cands .lb-opt.sq { all: unset; position: relative; box-sizing: border-box; width: 34px; height: 34px; flex: none; border: 1px solid var(--s-gold, #d2a75a); cursor: pointer; }
-.twod12-linebar .lb-cands .lb-opt.sq img { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; }
-.twod12-linebar .lb-cands .lb-opt.sq .lb-num { position: absolute; right: -1px; bottom: -1px; min-width: 13px; height: 13px; padding: 0 2px; box-sizing: border-box; background: var(--s-gold, #d2a75a); color: #1f1c18; font: 700 10px/13px "Source Sans 3", sans-serif; text-align: center; }
-.twod12-linebar.twod12-linebar button.fill{ background: var(--s-gold, #d2a75a) !important; border-color: var(--s-gold, #d2a75a) !important; color: var(--hud-bg, #1f1c18) !important; }
-.twod12-linebar .lb-give.fill { opacity: 1 !important; }
 
 
 
- .twod12-linebar.twod12-linebar.twod12-linebar button.fill { color: var(--hud-bg, #1f1c18) !important; }
 /* v0.0.463 (Lucas, checklist v0.0.462, armor-faith-source: "The linked actions are too big in the chat card"): a name linked in a short chat line
    (Armor of Faith, for using Shield of Faith) reads as text: bold, a dotted underline, no box */
 .twod12.chat.sysline a.content-link, .twod12.chat.sysline.sysline a.content-link { display: inline; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 700; color: inherit; text-decoration: underline dotted; text-underline-offset: 2px; line-height: inherit; white-space: normal; }
 .twod12.chat.sysline a.content-link > i { display: none; }
 /* v0.0.467 (Lucas, checklist v0.0.466): the area hover: every area under the mouse, each under its name, its lines in sections by who they affect */
-.twod12-zonetip .zt-zone + .zt-zone { margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, .22); }
-.twod12-zonetip .zt-sec { margin-top: 3px; }
-.twod12-zonetip .zt-sec .zt-who { display: block; font-weight: 700; }
-.twod12-zonetip .zt-sec .zt-l { padding-left: 8px; }
-.twod12-zonetip .zt-foot { margin-top: 3px; opacity: .8; font-size: 11.5px; }
 /* v0.0.471: the Encounter Log's damage table */
 .enclog .el-dmg { margin-top: 8px; border-top: 1px solid rgba(128, 128, 128, .35); padding-top: 4px; }
 .enclog .el-dmg summary { font-weight: 700; cursor: pointer; }
@@ -4191,8 +4103,6 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 
 /* v0.0.502 (Lucas on v0.0.501: the numbers of the effects next to the chat "are still difficult to read"): a large number, white on a dark disc
    with a gold ring, over the icon's lower right */
-#twod12-effects .fx-icon { overflow: visible; }
-#twod12-effects .fx-val { right: -6px; bottom: -6px; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 3px; background: #0b0b0d; border: 2px solid #e2bd52; color: #fff; font-size: 15px; font-weight: 800; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; z-index: 1; }
 
 /* v0.0.502 (Lucas on v0.0.501: "Vigor is above, Resolve is not"): the two boxes side by side were wider than the token, and the Token HUD's right
    column (drawn after the middle one) covered the Resolve box */
@@ -4306,28 +4216,13 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 
 /* outside the tab (the HUD's middle, the floating bar: not in the mockup) the bands fall back into the old row, and what the tab shows off is
    hidden there as before */
-.twod12-linebar:not(.in-side) > .lb-head { flex: none; display: inline-flex; align-items: baseline; gap: 4px; }
-.twod12-linebar:not(.in-side) > .lb-acts { display: contents; }
-.twod12-linebar:not(.in-side) .lb-sp { display: none; }
-.twod12-linebar:not(.in-side) > .lb-keys { order: 9; }
-.twod12-linebar:not(.in-side) > :is(.lb-text, .lb-stat):empty { display: none; }
-.twod12-linebar:not(.in-side) > .lb-opts:has(> .lb-cands) { display: contents; }
-.twod12-linebar.twod12-areabar:not(.in-side) .lb-ties.off { display: none; }
-.twod12-linebar.twod12-chargebar:not(.in-side) .lb-ties.off { visibility: hidden; }
-.twod12-linebar.twod12-chargebar:not(.in-side) .lb-cands:has(.on), .twod12-linebar.twod12-chargebar:not(.in-side) .lb-go[disabled], .twod12-linebar.twod12-freebar:not(.in-side) .lb-undo[disabled] { display: none; }
 /* ==== v0.0.530 (Lucas on v0.0.529, sf-forced, his picture: in the HUD's middle the Forced Movement's title stood above the box, the keys' line
    below it, and the buttons at the left): outside the tab (the HUD's middle, the floating bar) the frame keeps its bands inside its box: the rows
    close together, the buttons one row with the way out at its right end, the keys' line last; in the HUD's middle (a fixed height) the Forced
    Movement's small reminder of the rule is left to the Rules button, as in the tab, and anything taller than the box scrolls inside it. The
    Charge wraps too (its one row of v0.0.219 left its text no room beside the title v0.0.529 split off). ==== */
-.twod12-linebar:not(.in-side) { row-gap: 4px; }
-.twod12-linebar:not(.in-side) > :is(.lb-text, .lb-stat) { flex: 1 1 0; min-width: 240px; }
-.twod12-linebar:not(.in-side) > .lb-acts { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.twod12-linebar:not(.in-side) > .lb-acts > .lb-sp { display: block; flex: 1 1 0; min-width: 0; }
-.twod12-linebar:not(.in-side) > .lb-keys { order: 9; flex: 1 1 100%; margin-top: 0; }
 
 
-.twod12-linebar.twod12-chargebar:not(.in-side) { flex-wrap: wrap; }
 /* v0.0.530 (Lucas on v0.0.529, ox-shakeoff, his picture: "the Shakeoff message is weirdly formated"): a system card's lead is one flowing line of
    text; as a flex row (v0.0.204, for the swap card's pair of names) a bold name and the words after it were separate pieces, a long name took a
    line of its own and the words came apart with gaps. Only the swap card keeps its row. */

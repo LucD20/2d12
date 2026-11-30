@@ -58,10 +58,10 @@ const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
 const sysCss = noComments(src("styles/system.css"));
 const thmCss = noComments(src("styles/theme.css"));
 const sheetCss = src("styles/actor-sheets.css");
-const retiredRe = /\.chat\.cc\b|\.chat\.rx2\b|\.rolldlg\b|\.acard\.d2\b|\.twod12-hud\b|#twod12-carousel\b|#twod12-apfloat\b|\.twod12-dock\b|#twod12-dock\b|\.twod12\.chat\.turnend\b|\.twod12-hphud\b|\.twod12-statuspal\b|\.twod12-toolbox\b/;
+const retiredRe = /\.chat\.cc\b|\.chat\.rx2\b|\.rolldlg\b|\.acard\.d2\b|\.twod12-hud\b|#twod12-carousel\b|#twod12-apfloat\b|\.twod12-dock\b|#twod12-dock\b|\.twod12\.chat\.turnend\b|\.twod12-hphud\b|\.twod12-statuspal\b|\.twod12-toolbox\b|#twod12-effects\b|\.twod12-zonetip\b|\.twod12-timebar\b|#twod12-lightlevel\b|#twod12-lightpop\b|#twod12-targeting\b|#twod12-movebar\b|#twod12-movetag\b|\.twod12-linebar\b/;
 console.log(
   "actor-sheets.css !important-free:",
   !sheetCss.includes("!important"),
-  "| system.css & theme.css free of retired Phase 2-5b rules:",
+  "| system.css & theme.css free of retired Phase 2-6 rules:",
   !retiredRe.test(sysCss) && !retiredRe.test(thmCss)
 );
