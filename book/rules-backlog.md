@@ -13,6 +13,11 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(2026-11-29, Lucas: "Remove it everywhere. And for foundry, remember, options always need to be able to be replicated, no hardcodes"; the book: Chapter 7's Self gone, Chapter 1 "A card with no Target affects only you", every card; Foundry v0.0.582: an Action on its user is its Distance field Self with no Targets and no Area, a movement button `|who:self`)** **The Self trait (B2-050), asked again:** Lucas: "I think we can remove the trait. You sure nothing reads it? If yes, remove." **Not removed: something reads it.** Chapter 7: "An [Area] Action with Self is centered on you: you are the target of its Emanation" (Word of Radiance, Reckoning); Foundry: a movement button of a Self Action moves its user, not its target (`move.mjs moverToken`), and the area is placed on the user (`actions.mjs`). On the nine Basic Actions (Advance, Crawl, Evade, Lean, Regrip, Release, Stand, Steel Yourself, Sneak) it changes nothing a card doesn't already say. The choices: remove it from the Basic Actions only; remove it everywhere and write "centered on you" on the two Area cards (their Distance) and give Foundry another way to know who moves; or keep it and add it to Break Free and Tumble.
 - [x] **B3-033 and B3-065** (an NPC's items, which weapon its [Weapon] Actions need): held for much later, with an NPC losing its weapon (Lucas: "Yes").
 
+## FOR LATER (Lucas, 2026-11-30, playtest 14: "Ideas not related to the playtest, for the bestiary and class review (after the bestiary) pass")
+
+- [ ] **Harrying Shot: add Piercing as a second damage type** ("being multiple subtypes is interesting"). For the class pass. First check whether the book says how Resist and Weak apply to one damage line with two types; if it doesn't, that rule is written before the card.
+- [ ] **An Incorporeal Tag** (his full wording: `playtest-14.md` section 9; Claude's notes: `bestiary-design.md`, "Playtest 14 against the decisions"). For the Bestiary pass.
+
 ## FOR LATER (Lucas, 2026-11-28, playtest 13)
 
 - [ ] **Diagrams for flanking creatures of different sizes** (Chapter 3 or 5, Flanking: a Large and a Medium creature flanking, a Large creature flanked).

@@ -6,6 +6,13 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
 
 
+## PLAYTEST 14 (2026-11-30; open; Lucas: "Dont apply anything"; the review: `book/playtest-14.md`, section 8)
+
+- [ ] **The diagonals' count doesn't carry across the turn, except in Foundry's own ruler** (screenshot `book/playtest-14/1-diagonals.png`: two moves of one turn, the second counted from the start). The book (Chapter 3): "the count continues through your whole turn, across every Action that moves you". `move.mjs` keeps `diagPar` per drag since v0.0.532; find what resets it between Actions.
+- [ ] **The Undo of a movement that triggered a Reaction is gone.** Claude's reading: the old chat card drew "back to which square" (`moment.mjs backBtn`, `moveBack`); the UI overhaul's Reaction stack (`stackpanel.mjs`, v0.0.543 on `pack-ui-overhaul`) declares a `moveBack` handler but draws no button. Most likely lost in the merge (v0.0.582).
+- [ ] **The Reaction stack sits inside the HUD's area:** move it up (the UI overhaul's surface).
+- [ ] **Bloodied and Strained show the old text** ("No effect by itself: the Escalation hooks and some cards read it": `actor-sheets.mjs` lines 409 and 410; the comments in `states.mjs` and `effects.mjs derivedMods` say the same). The book (Chapter 4): Bloodied, Steadiness −1 and any creature can pass through your space; Strained, Speed −2 (minimum 1).
+
 ## PLAYTEST 13 (2026-11-28; open; the review: `book/playtest-13.md`, section 3)
 
 - [x] **(v0.0.543: a Reaction about its owner clears the targets)** **Dying Flare fired aimed at the wisp** (Lucas: "it glitched, targeting the Wisp").

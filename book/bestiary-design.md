@@ -728,3 +728,39 @@ The rank table's "damage a turn at the table" column follows (about 7 / 8½ / 17
 ## A different encounter (2026-11-30; Lucas: "Yes" to building it; the setup: `playtest-14.md`)
 
 **Why:** the same line-up was played six times (playtests 8 to 13); playtest 13 hit the aim, but one fight can't say whether CV 100 a PC prices every mix of ranks the same. **Built for playtest 14 (Claude's choices, for Lucas to change):** CV 400 as **three Orc Warriors and two Grave Wisps** (no Elite), five bodies as before; a 20 × 14 map with a stream (Difficult Terrain) crossed by a 3-square ford, two walls and a thicket; the enemies start 8 to 10 squares away, the wisps on the north flank. **Claude's estimate:** about 3.5 rounds and about 2 to 2.3 Rally Points a PC (the edge of Hard) against playtest 13's 1.7: three Standards and two Grunts deal about 68 a round at their defaults where the old line-up dealt about 56. **The question it asks:** at the same CV, does a fight without the Elite cost the same? If it costs clearly more, the Elite is cheap for its 200 (or the Standard dear for its 100), and that feeds the budget's decisions (section 6, C; MASTER-PLAN 2.3). **Next, suggested:** the Elite with fodder (the Ogre Chieftain, two Grave Wisps, three Goblin Sneaks, CV 390).
+
+**Played (playtest 14, 2026-11-30; `playtest-14.md`, sections 6 to 10):** about 3.25 rounds and **4.1 Rally Points a PC (Deadly)**, 1 Down, against Claude's estimate of 2 to 2.3. The dice were ordinary. The estimate was wrong: see the next section.
+
+## Playtest 14 against the decisions (2026-11-30; one fight; nothing decided, nothing changed)
+
+**Lucas: "3 Standards plus 2 Grunts is Deadly by itself no?"** **Claude's answer: close to it.** On average dice and sound play it lands around 3 Rally Points a PC (the Hard / Deadly line), not Normal.
+
+**The count [Claude's arithmetic; the party removes 68 a round and kills in the best order; average dice; the ranks' "damage a turn at the table": Minion about 7, Grunt 8½, Standard and Elite 17]:** a fight's enemy damage is about the sum of each enemy's damage a round × the rounds it lives, so it grows with **(the enemies' damage a round) × (their Health)**.
+
+| Line-up (CV 400) | Damage a round | Health | Raw enemy damage | Rally Points a PC |
+|---|---:|---:|---:|---:|
+| Playtests 8 to 13 (Elite, Standard, Grunt, 2 Minions; Crack the Ground once) | about 56 | about 189 | about 94 | about 2.0 |
+| Playtest 14 (3 Standards, 2 Grunts) | 68 | 198 | about 120 | about 2.5 |
+| 4 Standards (decision 3: "one Standard a PC") | 68 | 200 | about 125 | about 2.6 |
+
+**Each Reaction that fires adds about 5 to 10** (playtest 14's line-up has five: 3 Blood for Blood, 2 Dying Flares), which brings it to about 3. In play, the 4 flanking Boons, the orcs' stacked effects (Hindered, Prone, Vulnerable 1) on one PC, 0 damage prevented and a round 1 spent closing in took it to 4.1.
+
+**What it shows:**
+- **CV prices a creature's Health share, not its damage × the time it lives.** The Elite deals one Standard's damage a turn for 200 CV, and Minions die before they act. So the line-up of playtests 8 to 13 cost about a fifth less than the book's own normal fight.
+- **The retune (×2.36 after playtests 8 to 10, then Health ×1.1 and damage ×0.9 after playtest 12) was tuned on that cheaper line-up.** Its six fights also rolled low for the enemies (playtest 13: 10½ a turn against 17).
+- **So the book's normal fight, one Standard a PC, is Hard near Deadly on average dice today.** One fight; the count above reproduces playtest 13's "about 2 on average dice", which is why Claude trusts it as an anchor.
+
+**The question for Lucas (OPEN, one decision; not proposed in detail yet):** which line-up is the normal fight's measure, and what moves.
+- **(a) The Standard's damage** comes down to about ×0.75 to ×0.8. That brings 4 Standards to about 2.0 before Reactions, and makes the old line-up Easy to Normal.
+- **(b) CV:** price the damage × staying power. The Elite becomes cheaper (or does more), a Standard dearer; the normal fight becomes about 3 Standards a party of four.
+- **(c) The Reactions** (Blood for Blood, Dying Flare) are counted in the price of their creature.
+- **(d) Keep it,** and call 3 Standards and 2 Grunts a hard fight's CV once the budget's bands are set (MASTER-PLAN 2.3).
+
+The suggested next playtest (the Elite with fodder, `playtest-14.md` section 5) would show the other end: the count gives it about 2.
+
+**Lucas's Incorporeal Tag (2026-11-30; an idea for the Bestiary pass, not decided; his words: `playtest-14.md` section 9).** Claude's notes for when it comes up:
+- **Inside a wall:** does Line of Effect pass between it and the creatures outside? Walls block it both ways today, so the Tag must say whether it can attack from a wall and be attacked there. Sensing alone doesn't answer that.
+- **Forced Movement reduced to 0, plus immune to Grabbed and non-[Magic] Immobilized,** removes most of a party's control: Drawing Light's Pull, Shove and Grab do nothing against it. His fallback (Favored on Break Free and Shake Off) is the lighter start.
+- **Prone:** Trip isn't Forced Movement. The Tag should say whether it can be knocked Prone.
+- **Ending its turn in a wall** uses the Escalation Die (dE), so it is small in round 1. Say whether that is the point.
+- **"Moves through walls"** needs its own sentence beside Chapter 3's solid corners and Size.
