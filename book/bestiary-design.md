@@ -883,7 +883,7 @@ Read the band straight off the score: **Easy up to 25, Normal up to 45 (aim 37),
 
 **Verdict [Claude's]: the first draft stays as it is.** The one upgrade the evidence supports everywhere is none: what improves the fit in the model is either contradicted by the real fights (the Elite) or too small against the dice (the first-strike term) or not yet measured (the Minion). Next data that would change it: more fights with Minions and with an Elite.
 
-### The budget, decision 2: an area's price (2026-12-01; PROPOSED, waiting on Lucas)
+### The budget, decision 2: an area's price (2026-12-01; DECIDED, Lucas: "Good, continue"; the book: Chapter 14 "Its other Actions")
 
 **The question (from playtest 20):** War Howl dealt 43 of the orcs' 99; does an Area Action that hits several PCs need its own price, beyond a Standard's "about 17 a turn"?
 

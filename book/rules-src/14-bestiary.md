@@ -194,6 +194,8 @@ One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] A
 
 **An NPC's other Actions** are every one that is not a Basic attack. One can have any AP cost and any Frequency: **what limits it is its power**, balanced against the creature's other Actions.
 
+**An Area Action is priced as hitting two creatures** (its rank's reference for "each of up to two"). One that will usually catch three or more, such as a wide area placed on a crowd, deals about two-thirds of that to each.
+
 ### NPC Reactions
 
 **No NPC has a Reaction by default:** a Reaction is designed for each creature, **written like any Action, with its Frequency** (At-will, Turn, Round or Encounter; see [[Reactions]]). An NPC pays for one as a PC does, with the AP it regained at the end of its last turn (see [[Action Points]]): what it spends reacting, it doesn't have on its next turn.

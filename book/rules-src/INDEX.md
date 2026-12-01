@@ -16,7 +16,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-species.md | Species | species |  | 0.9 | 34 |
 | 12-paladin.md | Paladin | paladin |  | 3.6 | 94 |
 | 13-archer.md | Archer | archer |  | 3.9 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 21.9 | 253 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 22.1 | 255 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 
 ## 01-roll.md: Chapter 1: The Roll
@@ -309,15 +309,15 @@ Open (to be decided) boxes: 19: "Levels 1 to 3 are written. Level 4 (the Apex an
 - 180:   ### Basic attacks
 - 186:   ### Losing its weapon
 - 193:   ### Its other Actions
-- 197:   ### NPC Reactions
-- 204:   ### Tags in a card
-- 208: ## The playtest creatures (Stage 0, level 1)
-- 212:   ### Goblin Sneak
-- 221:   ### Grave Wisp
-- 233:   ### Orc Warrior
-- 243:   ### Ogre Chieftain
+- 199:   ### NPC Reactions
+- 206:   ### Tags in a card
+- 210: ## The playtest creatures (Stage 0, level 1)
+- 214:   ### Goblin Sneak
+- 223:   ### Grave Wisp
+- 235:   ### Orc Warrior
+- 245:   ### Ogre Chieftain
 
-Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 147: "Not rebuilt yet: the ratings (Terrible, Low, Medium, High, Extreme) an"; 188: "Disarming and breaking weapons are not written yet."; 201: "Pricing an NPC's Actions is not rebuilt yet: the old points engine, th"
+Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 147: "Not rebuilt yet: the ratings (Terrible, Low, Medium, High, Extreme) an"; 188: "Disarming and breaking weapons are not written yet."; 203: "Pricing an NPC's Actions is not rebuilt yet: the old points engine, th"
 
 ## 15-gear.md: Gear
 
