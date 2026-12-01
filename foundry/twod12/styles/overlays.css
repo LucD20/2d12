@@ -429,6 +429,7 @@
   border-color: var(--ui-rule-gold);
 }
 .twod12-linebar button.on,
+.twod12-linebar button.fill,
 .twod12-linebar button.lb-go {
   background: var(--ui-btn-primary-bg);
   color: var(--ui-btn-primary-ink);
@@ -492,3 +493,26 @@
   cursor: pointer;
 }
 #twod12-movetag button:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+/* v0.0.592 (the Situational tab's build, step 3; R7, R8): the same in the floating bar (no HUD on screen): creatures as a list of their pictures
+   (two columns; four when no name is shown), the chosen one in a gold frame; a creature's or an Action's name as text with a faint dashed underline */
+.twod12-linebar .lb-opts.lb-cl { display: inline-grid; grid-template-columns: repeat(2, minmax(120px, 180px)); gap: 0 8px; }
+.twod12-linebar .lb-opts.lb-cl.nonames { grid-template-columns: repeat(4, minmax(44px, 60px)); }
+.twod12-linebar button.lb-cr { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 5px; height: 22px; min-width: 0; padding: 0 2px 0 1px; border-bottom: 1px solid var(--ui-hairline); overflow: hidden; font: 600 12px/15px var(--ui-font-body); color: var(--ui-ink); white-space: nowrap; cursor: pointer; }
+.twod12-linebar button.lb-cr.two { height: 28px; }
+.twod12-linebar button.lb-cr img { width: 20px; height: 20px; flex: none; object-fit: cover; box-sizing: border-box; border: 1px solid var(--ui-btn-secondary-border); }
+.twod12-linebar button.lb-cr .n { flex: none; font-weight: 700; color: var(--ui-gold); }
+.twod12-linebar button.lb-cr .tx { display: flex; flex-direction: column; min-width: 0; }
+.twod12-linebar button.lb-cr .nm { overflow: hidden; text-overflow: ellipsis; }
+.twod12-linebar button.lb-cr .why { font: 400 10.5px/12px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-linebar button.lb-cr:hover,
+.twod12-linebar button.lb-cr.hover,
+.twod12-linebar button.lb-cr:focus-visible { outline: 2px solid var(--ui-btn-primary-bg); outline-offset: -2px; background: var(--ui-hover); }
+.twod12-linebar button.lb-cr.on { border-bottom-color: var(--ui-rule-gold); }
+.twod12-linebar button.lb-cr.on img { outline: 2px solid var(--ui-rule-gold); border-color: var(--ui-rule-gold); }
+.twod12-linebar button.lb-cr.on .nm { color: var(--ui-gold); }
+.twod12-linebar button.lb-cr:disabled { cursor: default; outline: 0; background: transparent; }
+.twod12-linebar button.lb-cr:disabled :is(img, .n) { opacity: .45; }
+.twod12-linebar button.lb-cr:disabled .nm { color: var(--ui-faint); }
+.twod12-linebar button.lk { all: unset; cursor: pointer; text-decoration-line: underline; text-decoration-style: dashed; text-decoration-color: var(--ui-faint); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.twod12-linebar button.lk:hover { text-decoration-color: var(--ui-gold); }
+.twod12-linebar button.lk:focus-visible { outline: 1px solid var(--ui-rule-gold); outline-offset: 1px; }

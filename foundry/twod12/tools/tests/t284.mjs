@@ -30,5 +30,5 @@ console.log("--- D4");
 console.log("the top line:", strip(AR.artHeadHtml("Commandment", "round", "Paladin Art")), "| the click opens it (no pick window):", src("module/actions.mjs").includes("await openArtCard(actor, item,") && !src("module/actions.mjs").includes('sub: "choose a Mode"'));
 console.log("a Use button with too few AP stays, struck, and is clicked:", src("module/actioncard.mjs").includes('class="ap-vbtn st-use${b.off ? " no" : ""}" data-action="useVersion"'), "| no reason written:", !src("module/actioncard.mjs").includes('b.off && b.why ? `<span class="st-why">'));
 console.log("--- D5");
-console.log(PB.pickBarHtml({ options: [{ id: "a", label: "Goblin Sneak 2", img: "g.png", num: "2" }] }).match(/<button[^>]*sq[\s\S]*?<\/button>/)[0]);
+console.log(PB.pickBarHtml({ options: [{ id: "a", label: "Goblin Sneak 2", img: "g.png", num: "2" }] }).match(/<button[^>]*lb-cr[\s\S]*?<\/button>/)[0]);   // v0.0.592 (R7): a row of the list
 console.log("the squad's question:", src("module/combat.mjs").includes('cls: "squadpick"') && src("module/combat.mjs").includes("Which one goes now?"));

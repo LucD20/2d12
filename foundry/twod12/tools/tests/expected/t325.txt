@@ -18,7 +18,7 @@ setTies, a tie: {"off":false,"disabled":[false,false],"on":[true,false]}
 {"placed":true,"far":true,"dist":12,"within":10} -> {"stat":"Too far (12 sq., max 10).","cls":"two lb-warn"}
 {} -> {"goOff":true,"goLabel":"Charge","goFill":false,"giveFill":true}
 {"target":true} -> {"goOff":false,"goLabel":"Charge","goFill":true,"giveFill":false}
-{"target":true,"blocked":true} -> {"goOff":false,"goLabel":"Charge anyway","goFill":false,"giveFill":true}
+{"target":true,"blocked":true} -> {"goOff":false,"goLabel":"Charge","goFill":false,"giveFill":true}
 {"target":true,"short":true} -> {"goOff":true,"goLabel":"Charge","goFill":false,"giveFill":false}
 --- 5. the pick bar in the frame
 bands: icon > lb-head > lb-text > lb-side > lb-acts | the moved one in its place, off: true | Done at the left: true

@@ -1,0 +1,59 @@
+--- (1) a row of the list (R7 / P1 C)
+<button type="button" class="lb-opt lb-cr" data-id="t1" aria-label="Orc Warrior" data-tooltip="Orc Warrior"><img src="o.png" alt=""><b class="n">1</b><span class="tx"><span class="nm">Orc Warrior</span></span></button>
+hidden name: <button type="button" class="lb-opt lb-cr" data-id="t2" aria-label="Creature 4"><img src="g.png" alt=""><b class="n">4</b></button>
+its name nowhere when hidden: true
+a reason, chosen, off: <button type="button" class="lb-opt lb-cr two on" data-id="t3" aria-label="Goblin Sneak 3" aria-pressed="true" data-tooltip="Goblin Sneak 3" disabled><img src="s.png" alt=""><b class="n">3</b><span class="tx"><span class="nm">Goblin Sneak 3</span><span class="why">Too close</span></span></button>
+hidden with a reason keeps the reason: |2|Too far|
+--- (2) the pick bar: pictures make the list; all names hidden: four columns (P22)
+the list's band: true | two rows: 2 | Cancel last: true
+no names: true
+words stay words: true
+--- (3) a pick of tokens becomes pictures; a word among them keeps words (Ricochet's No ricochet)
+as a player: Orc Warrior: o.png, name hidden | Kaela: k.png, name shown | Goblin: g.png, name shown
+as the GM: Orc Warrior shown | Kaela shown | Goblin shown
+mixed unchanged: true | pics: false unchanged: true
+--- (4) the name's visibility (Foundry's token name display)
+NONE: player not owner false, owner false, GM true
+CONTROL: player not owner false, owner true, GM true
+OWNER_HOVER: player not owner false, owner true, GM true
+HOVER: player not owner true, owner true, GM true
+OWNER: player not owner false, owner true, GM true
+ALWAYS: player not owner true, owner true, GM true
+--- (5) R8: names that ping, Actions that open their card
+<button type="button" class="lk" data-ping="Scene.s.Token.o" aria-label="Show Orc Warrior on the map">Orc Warrior</button>
+<button type="button" class="lk" data-card="Actor.a.Item.j" aria-label="Open Judge's card">Judge</button>
+no uuid: plain text: true
+[ping] moves next to <b>Orc Warrior</b>
+not inside a tag: <span title="Orc Warrior">x</span> [ping]
+no tooltip on a link: true
+--- (6) the Charge (G7): its reasons, its words, the tie button
+{"need":1,"min":3,"max":7} -> "Too close"
+{"need":9,"min":3,"max":7} -> "Too far"
+{"need":4,"min":3,"max":7,"line":false} -> "No straight line"
+{"need":4,"min":3,"max":7} -> ""
+before a target: {"tag":"3 to 7 sq., then 1A","text":"Which enemy?"} | none can be: {"tag":"3 to 7 sq., then 1A","text":"No enemy can be Charged."}
+picked: {"tag":"3 to 7 sq., then 1A","text":"Run straight at it (3 to 7 squares), then a Basic Attack (1A)."}
+blocked, out of Reach: {"tag":"Blocked","text":"You stop after 4 squares, out of Reach: the Charge is disrupted (its AP stay spent)."}
+blocked, in Reach: {"tag":"Blocked","text":"You stop after 4 squares, Orc Warrior in Reach."}
+too far: {"tag":"Too far","text":"You stop after 4 squares, out of Reach: the Charge is disrupted (its AP stay spent)."}
+too close: {"tag":"Too close","text":"A Charge moves at least 3 squares."}
+an end chosen out of Reach: {"tag":"3 to 7 sq., then 1A","text":"You stop after 4 squares, out of Reach: the Charge is disrupted (its AP stay spent)."}
+tie: <button type="button" class="lb-tie" data-side="left">Tie: Left</button> <button type="button" class="lb-tie" data-side="right">Tie: Right</button> <button type="button" class="lb-tie" data-side="left" disabled>Tie: Left</button>
+labels: Tie: Left / Tie: Right
+blocked: the button still reads Charge: Charge
+--- (7) L2 B: the end squares
+ends from 3, last 5: 3,4,5 | last beyond the line: 3,4,5,6
+a click on square 4: 4 | on square 1 (under the minimum): -1 | off the line: -1
+a large creature (2 x 2), a click inside its space at square 5: 5
+--- (8) the code
+the Charge: every enemy a row: true | its title links its card: true | an end square clicked: true | no Charge anyway: true
+the squad in the middle: true | the middle slot: true | it stays there: true
+the links' listener: true | the map hover outlines a row: true
+hud.css .lb-opts.lb-cl {: true
+hud.css .lb-opts.lb-cl.nonames: true
+hud.css button.lb-cr.on img: true
+hud.css button.lb-cr.hover: true
+hud.css button.lb-cr:disabled: true
+hud.css .twod12-linebar.ask-mid .lb-acts { margin-top: auto;: true
+hud.css text-decoration-style: dashed;: true
+the floating bar too: true

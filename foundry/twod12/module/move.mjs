@@ -27,7 +27,9 @@ import { allEffects } from "./passives.mjs";
 import { moveLimitBreaks } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
-import { askHtml, tiesHtml, setTies, chargeButtons, splitLead, offMap, freeMoveText, forcedDir, forcedLine, forcedStat } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
+import { askHtml, chargeButtons, offMap, freeMoveText, forcedDir, forcedLine, forcedStat, chargeWords, chargeReason, chargeEnds, chargeEndAt, tieFlipHtml, setTieFlip } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
+import { pingLink, cardLink, tokenNameShown } from "./sitnames.mjs";   // v0.0.592 (R8, R7)
+import { creatureRowHtml } from "./pickbar.mjs";   // v0.0.592 (R7): the Charge's enemies as the pick's rows
 /** The Movement limits of a creature that work now, each with its origin's token: [{ dir, name, token }] (Frightened: can't move closer to its source). */
 // v0.0.361 (PACK PERF, D34): a drag measures many steps in a row, each asking for the mover's limits (8 of its 8.4 µs a step went to allEffects):
 // they are read once and kept 200 ms. The source's token is kept, not its square, so a source that moves is still measured where it stands.
@@ -626,6 +628,13 @@ async function looseMove(token, n, kind, cfg) {
 export function clearLooseMove() { clearRange(); looseId = null; }
 
 /** v0.0.591 (the Situational tab, R1 / P29 A): the name of the Action a movement comes from (its chat card's Action), "" when none is known. */
+/** v0.0.592 (R8): the uuid of the Action a card's button belongs to (its name opens its card); "" when unknown. */
+function actionUuidOf(ctx, actor = null) {
+  if (ctx?.item?.uuid) return String(ctx.item.uuid);
+  const f = ctx?.message?.getFlag?.(F, "action");
+  if (!f?.itemId) return "";
+  try { const a = (f.actorUuid ? fromUuidSync(f.actorUuid) : null) ?? actor; return String((a?.actor ?? a)?.items?.get?.(f.itemId)?.uuid ?? ""); } catch (e) { return ""; }
+}
 function actionNameOf(ctx, actor = null) {
   const f = ctx?.message?.getFlag?.(F, "action");
   if (ctx?.item?.name) return String(ctx.item.name);
@@ -1592,14 +1601,17 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
   try {
   // v0.0.529 (the sit-fixed mockup, rule A): a creature already moved keeps its square in the row, shown off (it left the row and the others slid
   // left, under the mouse); the bar asks again until every one is moved or Done
-  const all = [...list], movedIds = new Set(), actName = actionNameOf(ctx);
+  const all = [...list], movedIds = new Set(), actName = actionNameOf(ctx), actUuid = actionUuidOf(ctx);
   while (all.some(t => !movedIds.has(t.id))) {
     // v0.0.461 (the map notes, g): one end button ("Done: the rest stay"; Done and Stop did the same); how many are moved
     // v0.0.591 (the Situational tab, R1 / P29 A, R6): the Action's name the title, "Push 3" its tag, the direction the sentence; no "click a creature
     // (here or its token) to move it", and no "1 of 3 moved" line (a moved creature is drawn off)
+    // v0.0.592 (the Situational tab, step 3; R7, R8): the Action's name opens its card, the origin's name pings its token; each creature a row of
+    // the list, its own distance (or "Moved") under its name
+    const oName = pingLink(origin.name, origin.document?.uuid ?? origin.id);
     const pick = await pickBar({ icon: "fa-hand", done: "Done: the rest stay", cancel: false,
-      text: actName ? `<b>${esc(actName)}</b> <span class="lb-tag">${forcedStat(mode, N).replace(/ squares?$/, "")}</span>${forcedDir(mode, esc(origin.name))}` : `<b>${forcedStat(mode, N).replace(/ squares?$/, "")}</b>: ${forcedDir(mode, esc(origin.name))}`,
-      options: all.map((t, n) => { const d = distanceFor(cfg, ctx, t, N); return { id: String(n), label: d === N ? t.name : `${t.name} (${label} ${d})`, token: t, img: t.document?.texture?.src || t.actor?.img || "", off: movedIds.has(t.id) }; }) });   // v0.0.397: a square with its picture   // v0.0.248: its token on the map can be clicked too; v0.0.249: its own distance by Tier
+      text: actName ? `<b>${cardLink(actName, actUuid)}</b> <span class="lb-tag">${forcedStat(mode, N).replace(/ squares?$/, "")}</span>${forcedDir(mode, oName)}` : `<b>${forcedStat(mode, N).replace(/ squares?$/, "")}</b>: ${forcedDir(mode, oName)}`,
+      options: all.map((t, n) => { const d = distanceFor(cfg, ctx, t, N); return { id: String(n), label: t.name, why: movedIds.has(t.id) ? "Moved" : d === N ? "" : `${label} ${d}`, token: t, img: t.document?.texture?.src || t.actor?.img || "", off: movedIds.has(t.id) }; }) });   // v0.0.397: a square with its picture   // v0.0.248: its token on the map can be clicked too; v0.0.249: its own distance by Tier
     if (pick == null || pick === "done") break;
     const t = all[Number(pick)];
     if (!t || movedIds.has(t.id)) break;
@@ -2555,17 +2567,17 @@ export function openChargePicker(c, token) {
   const RW = num(ch.stopRange) > Math.max(1, num(c.actor?.system?.reach) || 1) ? "Range" : "Reach";   // the word its texts use
   // v0.0.219 (Lucas): the limit is outlined (every square within its maximum, counted from your space), so nobody has to guess how far it goes.
   const limit = emanationCells(tokenCells(doc), Math.max(0, Math.floor(num(ch.max))));
-  let side = "left", cur = null;
+  let side = "left", cur = null, info = null, endAt = -1;
   const bar = document.createElement("div");
   bar.className = "twod12-linebar twod12-chargebar";
-  // v0.0.461 (the map notes' redesign, e): before a target the bar lists the enemies it can Charge as pictures (as the map marks them); with one,
-  // the two real choices; a last line names the keys. Give up says what it gives back.
   const back = Math.max(0, num(ch.refund));
-  // v0.0.529 (the sit-fixed mockup, rule A): the frame: the title and its tag, three lines of text, the pictures of the enemies it can Charge (kept
-  // after one is picked, that one marked) with the Ties at the right end of their row (off with no tie), then Charge (off with no target or too
-  // close; Charge / Charge anyway one slot) and Give up at the right end. The keys' line is left out in the Situational tab (no room: system.css).
-  bar.innerHTML = askHtml({ icon: "fa-person-running-fast", head: "Target the enemy to Charge", text: "", lines: 3, opts: `<span class="lb-cands"></span><span class="lb-sp"></span>${tiesHtml(false)}`, optsCls: "lb-chg", keys: "",
-    left: '<button type="button" class="lb-go lb-w-go" disabled>Charge</button>', give: `<button type="button" class="lb-give">Give up${back ? ` \u00b7 ${back} AP back` : ""}</button>` });
+  // v0.0.592 (the Situational tab's build, step 5; decisions.md G7, foundry/mockups/sit-review final.html): the frame: the title "Charge" (its name
+  // opens its card, R8) with its range as the tag ("3 to 7 sq., then 1A"), the sentence ("Which enemy?", then the card's), every enemy a row of the
+  // list (R7) with the reason under each one that can't be Charged (P11 B), the chosen one in a gold frame (P5 A); then Charge, the Ties as one
+  // button that flips ("Tie: Left", P12 C; Tab does the same) and Give up at the right end. Where it ends: its end squares are clicked on the map (L2 B).
+  bar.innerHTML = askHtml({ icon: "fa-person-running-fast", head: "Charge", text: "", lines: 3, opts: "", optsCls: "lb-cl lb-chg", keys: "",
+  // v0.0.592 (G7): not .lb-go (always filled): Charge is filled only when it is the thing to click (chargeButtons), outlined when blocked
+    left: `<button type="button" class="lb-w-go" disabled>Charge</button>${tieFlipHtml(false)}`, give: `<button type="button" class="lb-give">Give up${back ? ` · ${back} AP back` : ""}</button>` });
   // v0.0.453 (Lucas, playtest 6: "Charge should show in the situational section of the hud"): it asks there, as End movement and a Setup do
   let hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null;
   const inSide = !!slot?.classList?.contains("hb-ask");
@@ -2584,79 +2596,91 @@ export function openChargePicker(c, token) {
   };
   let dockHook = null;
   try { dockHook = Hooks.on("controlToken", () => setTimeout(() => placeBar(0), 150)); } catch (e) { dockHook = null; }
-  // v0.0.461 (e, choices 3A and 4A): a Charge always picks an enemy first (the book's Charge); v0.0.514: only the Charge button or Enter confirms
-  const text = () => {
-    // v0.0.591 (the Situational tab, R6): no "(on the map, or pick it here)", no "Another enemy: click it.", and the blocked line's reason ("An ally's
-    // space is Difficult Terrain.") left to the map (its red mark), as the Charge's own pass (step 5) draws it
-    if (!target) return `<b>Target the enemy to Charge</b> You run straight at it (at least ${ch.min}, up to ${ch.max} squares), then make a Basic Attack (1A).${cands.filter(x => !x.ok).length ? ` <span class="lb-tag">${cands.filter(x => !x.ok).map(x => `${esc(x.t.name)}: ${esc(x.why)}`).join(" \u00b7 ")}</span>` : ""}`;
-    const r = cur?.path; if (!r) return "";
-    const who = cur.inReach.some(t => t.id === target.id);
-    if (cur.tooFar) return `<b>Charge \u2192 ${esc(target.name)}</b> <span class="lb-tag">too far</span> A Charge goes up to ${ch.max} squares: you stop after ${cur.stopSq}, out of ${RW}, and the Charge is disrupted.`;
-    if (r.bad < 0 && r.sq + 1e-6 < ch.min) return `<b>Charge \u2192 ${esc(target.name)}</b> <span class="lb-tag">too close</span> A Charge moves at least ${ch.min} squares (in ${RW} after ${r.sq}). Pick another enemy, or give up.`;
-    if (r.bad >= 0) return `<b>Charge \u2192 ${esc(target.name)}</b> <span class="lb-tag">blocked</span> You stop after ${cur.stopSq} squares${who ? `, ${esc(target.name)} in ${RW}` : `, out of ${RW}: the Charge is disrupted (its AP stay spent)`}.`;
-    return `<b>Charge \u2192 ${esc(target.name)}</b> <span class="lb-tag">${r.sq} squares</span> In ${RW} at the end. Then: Basic Attack (1A).`;
-  };
+  // the title: the Charge's own card (R8)
+  let cardUuid = "", cardName = "Charge";
+  try { if (ch.actorUuid && ch.itemId) { const it = fromUuidSync(`${ch.actorUuid}.Item.${ch.itemId}`); if (it) { cardUuid = it.uuid; cardName = it.name || cardName; } } } catch (e) { cardUuid = ""; }
   // v0.0.224 (Lucas, playtest 3): with a target, the line goes toward it (to the square of its space nearest to you) and stops on the first
-  // square from which it is within Reach; the mouse only confirms. A blocked line stops earlier (a second click confirms it).
+  // square from which it is within Reach. v0.0.592 (L2 B): an end square clicked on the map ends it there instead.
   let target = ch.targetId ? canvas.tokens?.get?.(ch.targetId) : null;   // v0.0.453 (playtest 6): a click on another creature changes it
   // v0.0.453 (Lucas, playtest 6: "Charge is allowing to end movement on an ally's space"): no movement ends in another creature's space, so the
   // Charge stops on the last free square before it (its path is cut there)
-  const footOf = cell => { const out = []; for (let di = 0; di < Math.max(1, Math.round(doc.height)); di++) for (let dj = 0; dj < Math.max(1, Math.round(doc.width)); dj++) out.push(`${cell.i + di},${cell.j + dj}`); return out; };
+  const W = Math.max(1, Math.round(doc.width ?? 1)), H = Math.max(1, Math.round(doc.height ?? 1));
+  const footOf = cell => { const out = []; for (let di = 0; di < H; di++) for (let dj = 0; dj < W; dj++) out.push(`${cell.i + di},${cell.j + dj}`); return out; };
   const taken = () => { const set = new Set(); for (const t of canvas.tokens?.placeables ?? []) { if (t.id === doc.id || t.document?.hidden) continue; for (const x of tokenCells(t)) set.add(`${x.i},${x.j}`); } return set; };
-  const freeBack = (cells, idx) => { const occ = taken(); let n = idx; while (n > 0 && footOf(cells[n]).some(k => occ.has(k))) n--; return n; };
+  const freeBack = (cells, idx, occ = taken()) => { let n = idx; while (n > 0 && footOf(cells[n]).some(k => occ.has(k))) n--; return n; };
   const tl0 = cell => canvas.grid.getTopLeftPoint({ i: cell.i, j: cell.j });
   const virtAt = cell => { const t = tl0(cell); return { id: doc.id, document: { id: doc.id, x: t.x, y: t.y, width: doc.width, height: doc.height, elevation: doc.elevation, disposition: doc.disposition } }; };
-  const computeTarget = () => {
-    const tc = tokenCells(target).reduce((best, x) => { const d = Math.max(Math.abs(x.i - a.i), Math.abs(x.j - a.j)); return !best || d < best.d ? { ...x, d } : best; }, null);
-    const full = chargePath(doc, a, { i: tc.i, j: tc.j }, side);
+  // the line toward a creature on one tie side: the default end (where it is in Range, or where it is blocked / runs out), and every square it may end on
+  const computeFor = (tgt, sd) => {
+    const tc = tokenCells(tgt).reduce((best, x) => { const d = Math.max(Math.abs(x.i - a.i), Math.abs(x.j - a.j)); return !best || d < best.d ? { ...x, d } : best; }, null);
+    const full = chargePath(doc, a, { i: tc.i, j: tc.j }, sd);
+    const sqs = full.cells.map(c => measureSquares(tl0(a), tl0(c)));
     let reachAt = -1;
-    for (let n = 1; n < full.cells.length; n++) { if (tokenDistance(virtAt(full.cells[n]), target) <= reach) { reachAt = n; break; } }
+    for (let n = 1; n < full.cells.length; n++) { if (tokenDistance(virtAt(full.cells[n]), tgt) <= reach) { reachAt = n; break; } }
     const blockedFirst = full.bad >= 0 && (reachAt < 0 || full.bad <= reachAt);
     let end = blockedFirst ? full.bad : (reachAt >= 0 ? reachAt : full.cells.length - 1), tooFar = false;
     // Beyond its maximum (Speed): it goes as far as it can and the target is not in Reach (disrupted).
     const lim = blockedFirst ? end - 1 : end;
-    if (measureSquares(tl0(a), tl0(full.cells[lim])) > ch.max + 1e-6) { let n = lim; while (n > 0 && measureSquares(tl0(a), tl0(full.cells[n])) > ch.max + 1e-6) n--; end = n; tooFar = true; }
-    const blocked = blockedFirst && !tooFar;
-    if (!blocked) { const n = freeBack(full.cells, end); if (n !== end) { end = n; } }
+    if (sqs[lim] > ch.max + 1e-6) { let n = lim; while (n > 0 && sqs[n] > ch.max + 1e-6) n--; end = n; tooFar = true; }
+    const blocked = blockedFirst && !tooFar, occ = taken();
+    if (!blocked) end = freeBack(full.cells, end, occ);
+    // L2 B: the squares it may end on: legal (before a block, within its maximum, not in a creature's space), from the minimum on
+    let last = full.bad >= 0 ? full.bad - 1 : full.cells.length - 1;
+    while (last > 0 && sqs[last] > ch.max + 1e-6) last--;
+    const ends = chargeEnds(sqs, ch.min, last).filter(n => !footOf(full.cells[n]).some(k => occ.has(k)));
     const cells = full.cells.slice(0, end + 1);
-    const stop = blocked ? cells[end - 1] : cells[end], stopTl = tl0(stop), stopSq = measureSquares(tl0(a), stopTl);
+    const stop = blocked ? cells[end - 1] : cells[end], stopSq = measureSquares(tl0(a), tl0(stop));
     const path = { cells, ties: full.ties, bad: blocked ? end : -1, problem: blocked ? full.problem : "", sq: stopSq, tl: tl0 };
-    return { key: `T|${side}|${target.id}`, path, stop, stopTl, stopSq, inReach: creaturesInReach(virtAt(stop), reach), target: true, reachAt, tooFar };
+    return { full, sqs, ends, def: { key: `T|${sd}|${tgt.id}`, path, stop, stopTl: tl0(stop), stopSq, inReach: creaturesInReach(virtAt(stop), reach), target: true, reachAt, tooFar } };
+  };
+  // L2 B: the Charge ending on square n of its line (an end chosen on the map)
+  const endWith = (inf, n) => {
+    const cells = inf.full.cells.slice(0, n + 1), stop = cells[n], stopSq = inf.sqs[n];
+    return { key: `E|${side}|${target.id}|${n}`, path: { cells, ties: inf.full.ties, bad: -1, problem: "", sq: stopSq, tl: tl0 }, stop, stopTl: tl0(stop), stopSq, inReach: creaturesInReach(virtAt(stop), reach), target: true, reachAt: -1, tooFar: false, chosen: n };
   };
   // v0.0.461 (choice 3A): no destination square any more (compute(p) went): a Charge always has a target
-  // v0.0.461 (e): the enemies it can Charge (in Reach after at least min and at most max squares) and the others, with their reason
+  const computeTarget = () => { info = computeFor(target, side); return endAt >= 0 && info.ends.includes(endAt) ? endWith(info, endAt) : info.def; };
+  // v0.0.461 (e): the enemies it can Charge and the others, with their reason. v0.0.592 (P11 B): "Too close", "Too far", or "No straight line" (on
+  // both tie sides a wall or a creature stops it before its minimum); the ones it can Charge first, numbered as the map marks them
   const me = doc.object ?? token;
-  const cands = (canvas.tokens?.placeables ?? []).filter(t => t.id !== doc.id && t.actor && !t.document?.hidden && t.visible !== false && Number(t.document?.disposition) !== Number(doc.disposition)).map((t, n) => {
+  const lineOk = t => ["left", "right"].some(sd => { try { const d = computeFor(t, sd).def; return d.stopSq + 1e-6 >= ch.min; } catch (e) { return true; } });
+  const cands = (canvas.tokens?.placeables ?? []).filter(t => t.id !== doc.id && t.actor && !t.document?.hidden && t.visible !== false && Number(t.document?.disposition) !== Number(doc.disposition)).map(t => {
     let d = 0; try { d = Math.round(tokenDistance(me, t)); } catch (e) { d = 0; }
     const need = Math.max(0, d - reach);
-    return { t, n: n + 1, ok: need >= ch.min && need <= ch.max, why: need < ch.min ? `too close (needs ${ch.min})` : need > ch.max ? `too far (${need})` : "" };
-  });
-  cands.filter(x => x.ok).forEach((x, k) => { x.n = k + 1; });
+    const near = chargeReason({ need, min: ch.min, max: ch.max });
+    const why = near || chargeReason({ need, min: ch.min, max: ch.max, line: lineOk(t) });
+    return { t, n: 0, ok: !why, why };
+  }).sort((x, y) => Number(y.ok) - Number(x.ok));
+  cands.forEach((x, k) => { x.n = k + 1; });
   const marks = new PIXI.Container(); marks.eventMode = "none"; MK.addOnTop(marks);
   const gsz = () => canvas.grid?.size ?? 100;
   const boxOf = t => { const cs = tokenCells(t), gs = gsz(), i0 = Math.min(...cs.map(c => c.i)), j0 = Math.min(...cs.map(c => c.j)), i1 = Math.max(...cs.map(c => c.i)), j1 = Math.max(...cs.map(c => c.j)); const w = (j1 - j0 + 1) * gs, h = (i1 - i0 + 1) * gs; return { x: j0 * gs, y: i0 * gs, w, h, c: { x: j0 * gs + w / 2, y: i0 * gs + h / 2 } }; };
-  const pickEl = bar.querySelector(".lb-cands");
-  // v0.0.529 (rule A): the pictures stay after a target is picked; the one picked is marked (on)
+  const pickEl = bar.querySelector(".lb-opts");
+  // v0.0.592 (R7, P5 A): every enemy a row (its picture, number, the name where this user may see it), the reason under the ones it can't Charge,
+  // the chosen one in a gold frame; the token under the mouse on the map outlines its row (P6 A)
+  let hoverId = "";
   const drawCands = () => {
-    pickEl.innerHTML = cands.filter(x => x.ok).map(x => `<button type="button" class="lb-opt sq${target?.id === x.t.id ? " on" : ""}" data-cand="${esc(x.t.id)}" aria-label="${esc(x.t.name)}"${target?.id === x.t.id ? ' aria-pressed="true"' : ""}><img src="${esc(x.t.document?.texture?.src ?? "")}" alt=""><b class="lb-num">${x.n}</b></button>`).join("");
+    pickEl.innerHTML = cands.map(x => creatureRowHtml({ id: x.t.id, label: x.t.name, img: x.t.document?.texture?.src || x.t.actor?.img || "", num: String(x.n), hideName: !tokenNameShown(x.t), why: x.ok ? "" : x.why, on: target?.id === x.t.id, off: !x.ok, cls: hoverId === x.t.id ? "hover" : "" })).join("");
   };
-  pickEl.addEventListener("click", async ev => { const b = ev.target.closest("[data-cand]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const t = canvas.tokens?.get?.(b.dataset.cand); if (t) await setTarget(t); });
+  pickEl.addEventListener("click", async ev => { const b = ev.target.closest(".lb-opt[data-id]"); if (!b || b.disabled) return; ev.preventDefault(); ev.stopPropagation(); const t = canvas.tokens?.get?.(b.dataset.id); if (t && t.id !== target?.id) await setTarget(t); });
+  const hoverHook = Hooks.on("hoverToken", (tok, on) => { const id = on && cands.some(x => x.t.id === tok?.id) ? tok.id : ""; if (id === hoverId && on) return; if (!on && tok?.id !== hoverId) return; hoverId = id; pickEl.querySelectorAll(".lb-opt").forEach(b => b.classList.toggle("hover", !!id && b.dataset.id === id)); });
   const draw = () => {
     gfx.clear();
     for (const ch2 of marks.removeChildren()) ch2.destroy?.({ children: true });
     const gs = gsz(), fs = Math.max(13, Math.round(gs * 0.18));
     // the limit: a faint pale edge (gold is for a choice)
     outlineCells(gfx, limit, { color: MK.INK, width: 2, alpha: 0.7 });   // v0.0.466 (Lucas: "very very faint"): stronger
-    // v0.0.529 (rule A): the lead on the title line, the rest the text
-    const parts = splitLead(text()), hd = bar.querySelector(".lb-head");
-    if (hd) hd.innerHTML = `<b>${parts.head}</b>${parts.tag ? ` <span class="lb-tag">${parts.tag}</span>` : ""}`;
-    bar.querySelector(".lb-text").innerHTML = parts.text;   // v0.0.421 (the audit): no title (the tooltip review)
+    const r = cur?.path ?? null, blocked = !!r && (r.bad >= 0 || cur.tooFar), short = !!r && r.bad < 0 && !cur.tooFar && r.sq + 1e-6 < ch.min;
+    // v0.0.592 (G7): the title and its tag, the sentence (sitframe.mjs chargeWords); the target's name pings its token (R8)
+    const words = chargeWords({ none: !cands.some(x => x.ok), target: !!(target && cur), min: ch.min, max: ch.max, rw: RW, blocked: !!r && r.bad >= 0, tooFar: !!cur?.tooFar, short, inReach: !!cur && cur.inReach.some(t => t.id === target?.id), stopSq: cur?.stopSq ?? 0, name: target ? pingLink(target.name, target.document?.uuid ?? target.id) : "" });
+    const hd = bar.querySelector(".lb-head");
+    if (hd) hd.innerHTML = `<b>${cardLink(cardName, cardUuid)}</b> <span class="lb-tag">${esc(words.tag)}</span>`;
+    bar.querySelector(".lb-text").innerHTML = words.text;
     drawCands();
     const keys = bar.querySelector(".lb-keys");
-    // v0.0.219 (Lucas): the bar keeps one size; the Ties buttons keep their place so Give up never moves (v0.0.529: off with no tie, rule A)
-    const tie = !!cur?.path?.ties;
-    setTies(bar.querySelector(".lb-ties"), tie, side);
-    const go = bar.querySelector(".lb-go"), give = bar.querySelector(".lb-give");
+    // v0.0.219 (Lucas): the bar keeps one size; the tie button keeps its place so Give up never moves (off with no tie, rule A)
+    setTieFlip(bar.querySelector(".lb-tie"), !!r?.ties, side);
+    const go = bar.querySelector(".lb-w-go"), give = bar.querySelector(".lb-give");
     const setGo = st => { const b = chargeButtons(st); go.disabled = b.goOff; go.textContent = b.goLabel; go.classList.toggle("fill", b.goFill); give.classList.toggle("fill", b.giveFill); };
     if (!target) {
       for (const x of cands) {
@@ -2671,9 +2695,10 @@ export function openChargePicker(c, token) {
     const tb = boxOf(target);
     MK.attentionRing(marks, tb.c, Math.max(tb.w, tb.h) * 0.62, { hot: true });
     if (!cur) return;
-    const r = cur.path, blocked = r.bad >= 0 || cur.tooFar, short = r.bad < 0 && !cur.tooFar && r.sq + 1e-6 < ch.min;
-    const ctr = c => { const t = r.tl(c); return { x: t.x + (Math.max(1, Math.round(doc.width)) * gs) / 2, y: t.y + (Math.max(1, Math.round(doc.height)) * gs) / 2 }; };
+    const ctr = c => { const t = r.tl(c); return { x: t.x + (W * gs) / 2, y: t.y + (H * gs) / 2 }; };
     const legal = r.bad >= 0 ? r.cells.slice(0, r.bad) : r.cells, illegal = r.bad >= 0 ? r.cells.slice(r.bad) : [];
+    // L2 B: the squares it may end on, a thin gold outline each (the one chosen is the gold frame below); a click on one ends the Charge there
+    for (const n of info?.ends ?? []) { if (n === cur.chosen || info.full.cells[n] === cur.stop) continue; const t = r.tl(info.full.cells[n]); gfx.lineStyle(1.5, MK.GOLD, 0.6); gfx.drawRect(t.x + 6, t.y + 6, W * gs - 12, H * gs - 12); }
     // the straight line in pale ink, a dot a square; past the stop, faint red; a red cross where it is blocked
     gfx.lineStyle(5, MK.INK, short ? 0.45 : 1);
     legal.forEach((c, k) => { const p = ctr(c); if (k) gfx.lineTo(p.x, p.y); else gfx.moveTo(p.x, p.y); });
@@ -2683,25 +2708,47 @@ export function openChargePicker(c, token) {
       const x0 = ctr(illegal[0]), k = gs * 0.18; gfx.lineStyle(4, MK.RED, 1).moveTo(x0.x - k, x0.y - k).lineTo(x0.x + k, x0.y + k).moveTo(x0.x + k, x0.y - k).lineTo(x0.x - k, x0.y + k);
     }
     // the faint portrait where it stops
-    try { const src = doc.texture?.src; if (src && cur.stop && !short) { const sp = PIXI.Sprite.from(src), t = r.tl(cur.stop); sp.alpha = 0.35; sp.width = Math.max(1, Math.round(doc.width)) * gs; sp.height = Math.max(1, Math.round(doc.height)) * gs; sp.position.set(t.x, t.y); marks.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
-    if (cur.stop && !short) { const t = r.tl(cur.stop); gfx.lineStyle(3, MK.GOLD, 1); gfx.drawRect(t.x + 2, t.y + 2, Math.max(1, Math.round(doc.width)) * gs - 4, Math.max(1, Math.round(doc.height)) * gs - 4); }   // v0.0.466: where it stops, outlined in gold
+    try { const src = doc.texture?.src; if (src && cur.stop && !short) { const sp = PIXI.Sprite.from(src), t = r.tl(cur.stop); sp.alpha = 0.35; sp.width = W * gs; sp.height = H * gs; sp.position.set(t.x, t.y); marks.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
+    if (cur.stop && !short) { const t = r.tl(cur.stop); gfx.lineStyle(3, MK.GOLD, 1); gfx.drawRect(t.x + 2, t.y + 2, W * gs - 4, H * gs - 4); }   // v0.0.466: where it stops, outlined in gold
     if (cur.stop) {
       const p = ctr(cur.stop), who = cur.inReach.some(t => t.id === target.id);
-      const lines = short ? ["Too close", `a Charge moves at least ${ch.min}`] : blocked ? [`Stops after ${cur.stopSq}`, who ? `${target.name} in ${RW}` : `${target.name} not in ${RW}: disrupted`] : [`${r.sq} squares \u00b7 in ${RW}`, `then Basic Attack (1A) on ${target.name}`];
-      const pl = MK.plate(lines, { fs, warn: blocked || short }); pl.position.set(p.x, p.y - (Math.max(1, Math.round(doc.height)) * gs) / 2 - 4); marks.addChild(pl);
+      const lines = short ? ["Too close", `a Charge moves at least ${ch.min}`] : (blocked || !who) ? [`Stops after ${cur.stopSq}`, who ? `${target.name} in ${RW}` : `${target.name} not in ${RW}: disrupted`] : [`${r.sq} squares · in ${RW}`, `then Basic Attack (1A) on ${target.name}`];
+      const pl = MK.plate(lines, { fs, warn: blocked || short || !who }); pl.position.set(p.x, p.y - (H * gs) / 2 - 4); marks.addChild(pl);
     }
-    setGo({ target: true, short, blocked });   // v0.0.529: off when too close (it was hidden), Charge / Charge anyway one slot
-    keys.innerHTML = short ? "<kbd>Esc</kbd> Give up \u00b7 another enemy: click it" : `<kbd>Enter</kbd> ${blocked ? "Charge anyway" : "Charge"} \u00b7 <kbd>Esc</kbd> Give up`;
+    setGo({ target: true, short, blocked: blocked || !cur.inReach.some(t => t.id === target.id) });   // v0.0.592: one word, "Charge", in every state
+    keys.innerHTML = short ? "<kbd>Esc</kbd> Give up" : "<kbd>Enter</kbd> Charge · <kbd>Tab</kbd> Tie · <kbd>Esc</kbd> Give up";
   };
-  const setTarget = async t => { target = t; try { await c.setFlag(F, "charge", { ...ch, targetId: t.id }); ch.targetId = t.id; } catch (e) { /* the flag is only a record */ } cur = computeTarget(); draw(); };
-  const flip = () => { side = side === "left" ? "right" : "left"; if (target) cur = computeTarget(); draw(); };
-  bar.querySelectorAll(".lb-ties button").forEach(b => b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (b.dataset.side !== side) flip(); }));   // v0.0.529: the Ties pair (sitframe.mjs tiesHtml)
+  const setTarget = async t => {
+    target = t; endAt = -1;
+    // a line its own side can't run (stopped before the minimum) and the other side can: that side first
+    try { const l = computeFor(t, side).def, o = side === "left" ? "right" : "left"; if (l.stopSq + 1e-6 < ch.min && computeFor(t, o).def.stopSq + 1e-6 >= ch.min) side = o; } catch (e) { /* keep the side */ }
+    try { await c.setFlag(F, "charge", { ...ch, targetId: t.id }); ch.targetId = t.id; } catch (e) { /* the flag is only a record */ }
+    cur = computeTarget(); draw();
+  };
+  const flip = () => { side = side === "left" ? "right" : "left"; endAt = -1; if (target) cur = computeTarget(); draw(); };
+  bar.querySelector(".lb-tie").addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (cur?.path?.ties) flip(); });   // v0.0.592 (P12 C): one button that flips
   bar.querySelector(".lb-give").addEventListener("click", ev => { ev.preventDefault(); close(true); });
   // v0.0.343 (Lucas, playtest 4): "Charge!" next to Give up: the line shown (toward the target, or the last square pointed at) goes, as a confirmed click
-  bar.querySelector(".lb-go").addEventListener("click", async ev => { ev.preventDefault(); ev.stopPropagation(); await confirm(); });   // v0.0.461: Charge (or Charge anyway)
-  // the target you set is the Charge's enemy (a creature it can Charge; you and your allies are left alone)
-  const onTarget = (user, tok, on) => { if (user !== game.user || !on || !tok || tok.id === doc.id) return; if (tok.id !== target?.id && (target || cands.some(x => x.ok && x.t.id === tok.id))) setTarget(tok); };
+  bar.querySelector(".lb-w-go").addEventListener("click", async ev => { ev.preventDefault(); ev.stopPropagation(); await confirm(); });
+  // the target you set is the Charge's enemy (one it can Charge; you and your allies are left alone)
+  const onTarget = (user, tok, on) => { if (user !== game.user || !on || !tok || tok.id === doc.id) return; if (tok.id !== target?.id && cands.some(x => x.ok && x.t.id === tok.id)) setTarget(tok); };
   const targetHook = Hooks.on("targetToken", onTarget);
+  // v0.0.592 (L2 B): an end square clicked on the map ends the Charge there (the gold frame moves to it); clicked again, the Charge goes. The
+  // creature stays selected (Foundry's click on an empty square releases it: it is controlled again at once)
+  const held = (canvas.tokens?.controlled ?? []).map(t => t.id);
+  const reselect = () => { try { for (const id of held) { const t = canvas.tokens?.get?.(id); if (t && !t.destroyed && !t.controlled) t.control?.({ releaseOthers: false }); } } catch (e) { /* gone */ } };
+  const down = ev => {
+    if (ev.button !== 0 || !target || !info || offMap(ev, canvas.app?.view)) return;
+    const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage);
+    const n = chargeEndAt(info.full.cells, info.ends, cellAt(p), W, H);
+    if (n < 0) return;
+    setTimeout(reselect, 0); setTimeout(reselect, 250);
+    if (cur?.chosen === n || (cur && info.full.cells[n] === cur.stop && endAt < 0)) { confirm(); return; }
+    endAt = n; cur = computeTarget(); draw();
+  };
+  const move_ = ev => { if (!info || !target || offMap(ev, canvas.app?.view)) return; const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage); try { canvas.app.view.style.cursor = chargeEndAt(info.full.cells, info.ends, cellAt(p), W, H) >= 0 ? "pointer" : ""; } catch (e) { /* gone */ } };
+  canvas.stage.on("pointerdown", down);
+  canvas.stage.on("pointermove", move_);
   const confirm = async () => {
     if (!target || !cur) return;
     const r = cur.path;
@@ -2717,6 +2764,8 @@ export function openChargePicker(c, token) {
   };
   const close = giveUp => {
     try { Hooks.off("targetToken", targetHook); } catch (e) { /* gone */ }
+    try { Hooks.off("hoverToken", hoverHook); } catch (e) { /* gone */ }
+    try { canvas.stage.off("pointerdown", down); canvas.stage.off("pointermove", move_); } catch (e) { /* gone */ }
     window.removeEventListener("keydown", key_, true);
     try { gfx.destroy(); marks.destroy({ children: true }); } catch (e) { /* gone */ }
     try { canvas.app.view.style.cursor = ""; } catch (e) { /* gone */ }
@@ -2729,6 +2778,7 @@ export function openChargePicker(c, token) {
   window.addEventListener("keydown", key_, true);
   chargePick = { c, close, bar };
   // v0.0.516: a creature you already target, that it can Charge, is its enemy at once
+  if (target && !cands.some(x => x.ok && x.t.id === target.id)) target = null;   // v0.0.592: never one it can't Charge
   if (!target) { const tg = [...(game.user?.targets ?? [])].filter(t => t.id !== doc.id && cands.some(x => x.ok && x.t.id === t.id)); if (tg.length === 1) { target = tg[0]; c.setFlag(F, "charge", { ...ch, targetId: target.id }).catch(() => {}); } }
   if (target) { cur = computeTarget(); }
   draw();

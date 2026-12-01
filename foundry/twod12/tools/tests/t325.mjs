@@ -52,7 +52,7 @@ const tpl = src("module/template.mjs"), mv = src("module/move.mjs"), st = src("m
 console.log("the area's Ties:", !tpl.includes("b.hidden = !tie") && tpl.includes('setTies(bar.querySelector(".lb-ties"), tie, side)'));
 console.log("Undo move:", !mv.includes('ub.style.display = canUndoMove') && mv.includes("ub.disabled = !canUndoMove(c.tokenId)") && mv.includes('class="lb-go lb-undo" disabled'));
 console.log("Take back a step:", mv.includes('class="lb-go lb-back" disabled') && mv.includes("fbar?.canBack?.(path.length > 1)"));
-console.log("the Charge:", !mv.includes("go.hidden = ") && !mv.includes('sb.style.visibility') && mv.includes("pickEl.innerHTML = cands.filter(x => x.ok)") && mv.includes('target?.id === x.t.id ? " on" : ""'));
+console.log("the Charge:", !mv.includes("go.hidden = ") && !mv.includes('sb.style.visibility') && mv.includes("pickEl.innerHTML = cands.map(x => creatureRowHtml(") && mv.includes("on: target?.id === x.t.id")   /* v0.0.592 (R7, P5 A): every enemy a row, the chosen one on */);
 console.log("the Push of several keeps the moved ones:", mv.includes("off: movedIds.has(t.id)") && !mv.includes("list = list.filter(x => x.id !== t.id)"));
 console.log("every bar in the frame:", ["module/template.mjs", "module/move.mjs", "module/setup.mjs", "module/pickbar.mjs"].map(f => `${f.slice(7)} ${(src(f).match(/askHtml\(\{/g) ?? []).length}`).join(", "), "| the Setup's squares their own line:", st.includes('stat: sq ? leftHtml() : null, statCls: "cnt"'));
 const css = src("styles/system.css"), blk = css.slice(css.indexOf("/* ==== v0.0.529"));

@@ -1002,6 +1002,80 @@
 /* R9 / P26 A: "You (...)" in ink like any option (it was green in the dark theme only); the squad's number on a token surface, not a fixed dark */
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-opt.you { background: var(--ui-btn-secondary-bg); border-color: var(--ui-btn-secondary-border); color: var(--ui-ink); }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opt.sq .lb-num { background: var(--ui-panel); border-color: var(--ui-gold); color: var(--ui-ink); }
+/* v0.0.592 (the Situational tab's build, step 3; decisions.md R7 / P1 C, P22, P6 A, P5 A; final.html G5 to G7): creatures as their token's picture, a
+   two-column list (pickbar.mjs creatureRowHtml): the picture 20 px, its number, the name where this user may see it; the row is the button; the token
+   under the mouse on the map outlines its row; the chosen one in a gold frame; one that can't be picked faint, its reason readable */
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts.lb-cl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts.lb-cl.nonames { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr {
+  height: 22px;
+  min-height: 22px;
+  width: auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 2px 0 1px;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ui-hairline);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ui-ink);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  overflow: hidden;
+  font: 600 12px/15px var(--ui-font-body);
+  text-align: left;
+  white-space: nowrap;
+}
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr.two { height: 28px; min-height: 28px; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr img { width: 20px; height: 20px; flex: none; display: block; object-fit: cover; box-sizing: border-box; border: 1px solid var(--ui-btn-secondary-border); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr .n { flex: none; min-width: 7px; font: 700 12px/15px var(--ui-font-body); color: var(--ui-gold); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr .tx { display: flex; flex-direction: column; min-width: 0; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr .why { font: 400 10.5px/12px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:hover,
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:focus-visible,
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr.hover { outline: 2px solid var(--ui-btn-primary-bg); outline-offset: -2px; background: var(--ui-hover); color: var(--ui-ink); font-weight: 600; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr.on { border-bottom-color: var(--ui-rule-gold); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr.on img { outline: 2px solid var(--ui-rule-gold); outline-offset: 0; border-color: var(--ui-rule-gold); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr.on .nm { color: var(--ui-gold); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:disabled,
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:disabled:hover { background: transparent; border-color: var(--ui-hairline); outline: 0; color: var(--ui-ink); cursor: default; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:disabled :is(img, .n) { opacity: .45; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:disabled .nm { color: var(--ui-faint); }
+/* v0.0.592 (step 4; G6 / P16 A): the squad's question in the HUD's middle panel: the panel's height, its buttons on its bottom edge (Cancel in
+   one place whatever the squad's size), nine Minions or more scrolling inside the list */
+.twod12-hud .hud-ask .twod12-linebar.ask-mid { flex: 1 1 auto !important; flex-wrap: nowrap !important; min-height: 0; max-height: 100%; }
+.twod12-hud .hud-ask .twod12-linebar.ask-mid .lb-opts.lb-cl { flex: 0 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--ui-border) transparent; }
+.twod12-hud .hud-ask .twod12-linebar.ask-mid .lb-acts { margin-top: auto; padding-top: 3px; }
+/* v0.0.592 (R8): a creature's name (pings its token) or an Action's name (opens its card): text with a faint dashed underline, never a button's look */
+.twod12-hud button.lk,
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lk,
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lk:hover {
+  display: inline;
+  height: auto;
+  min-height: 0;
+  width: auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  white-space: inherit;
+  cursor: pointer;
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--ui-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.twod12-hud button.lk:hover { text-decoration-color: var(--ui-gold); }
+.twod12-hud button.lk:focus-visible { outline: 1px solid var(--ui-rule-gold); outline-offset: 1px; }
 
 .twod12-hud .h3-sit-urg { display: flex; flex-direction: column; gap: 4px; }
 .twod12-hud .h3-sit-urg:empty { display: none; }

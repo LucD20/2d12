@@ -1,6 +1,7 @@
 // Rally Points: each point heals ceil(Health Pool / 3) (v0.0.583; it was / 4). @Rally[N] buttons and Actions with "Use Rally Points" spend them.
 import { rallyBonusFor } from "./automation.mjs";
 import { sysLine } from "./sysmsg.mjs";
+import { cardLink } from "./sitnames.mjs";   // v0.0.592 (R8): the Action's name opens its card
 const warn = m => ui.notifications.warn(m);
 
 import { planHealing, symmetricHealing, healWindowFull, thresholdsOf, healLinesHtml, answererFor } from "./healwin.mjs";
@@ -92,8 +93,8 @@ export async function handleRally(cfg, ctx = {}) {
       const { pickBar } = await import("./pickbar.mjs");
       const pick = await pickBar({
         icon: "fa-heart-pulse",
-        text: `<b>${shortName(srcItem) || "Rally"}</b>: Who uses a Rally Point?`,
-        options: cands.map((c, i) => ({ id: String(i), label: c.actor === source ? `You (${shortName(c.actor)})` : shortName(c.actor), cls: c.actor === source ? "you" : "", token: c.tok ?? undefined }))
+        text: `<b>${cardLink(shortName(srcItem) || "Rally", srcItem?.uuid ?? "")}</b>: Who uses a Rally Point?`, pics: true,   // v0.0.592 (R8, R7)
+        options: cands.map((c, i) => ({ id: String(i), label: c.actor === source ? `You (${shortName(c.actor)})` : shortName(c.actor), cls: c.actor === source ? "you" : "", token: c.tok ?? undefined, pic: c.actor?.img }))
       });
       if (pick == null || pick === "done") return false;
       const chosen = cands[Number(pick)]?.actor;
@@ -113,8 +114,8 @@ export async function handleRally(cfg, ctx = {}) {
     const { pickBar } = await import("./pickbar.mjs");
     const pick = await pickBar({
       icon: "fa-heart-pulse",
-      text: `<b>${shortName(srcItem) || "Rally"}</b>: Who uses a Rally Point?`,
-      options: actors.map((a, i) => ({ id: String(i), label: shortName(a), token: a.getActiveTokens?.(true, true)?.[0] ?? undefined }))
+      text: `<b>${cardLink(shortName(srcItem) || "Rally", srcItem?.uuid ?? "")}</b>: Who uses a Rally Point?`, pics: true,   // v0.0.592 (R8, R7)
+      options: actors.map((a, i) => ({ id: String(i), label: shortName(a), token: a.getActiveTokens?.(true, true)?.[0] ?? undefined, pic: a.img }))
     });
     if (pick == null || pick === "done") return false;
     actor = actors[Number(pick)];

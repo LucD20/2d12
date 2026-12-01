@@ -6,6 +6,7 @@
 //   on every turn (the carousel's out-of-turn diamonds of v0.0.201 are gone); a filled mark is one still there. AP above the maximum (an effect that grants AP) and a second Reaction Point add marks of the same kind.
 import { placedHtml } from "./marks.mjs";   // v0.0.532: the Marks entry (the marks a creature placed; not the AP marks below)
 import { esc } from "./util.mjs";
+import { pingLink, cardLink, linkFirst } from "./sitnames.mjs";   // v0.0.592 (the Situational tab, R8): names that ping or open a card
 
 export const HUD_TABS_PC = [["act", "Actions"], ["rx", "Reactions"], ["basic", "Basic"]];
 export const HUD_TABS_NPC = [["act", "Attacks"], ["rx", "Reactions"], ["basic", "Basic"]];
@@ -147,13 +148,13 @@ export function basicTabHtml(groups = []) {
   };
   return groups.length ? `<div class="h3-basic">${groups.map(g => `<div class="h3-bg"><div class="h3-bh">${esc(g.label)}</div>${g.lines.map(row).join("")}</div>`).join("")}</div>` : '<div class="hb-cols"><span class="hb-none">Nothing here.</span></div>';
 }
-/** One thing waiting in the Situational section. it = { lead, tag, text (html), btns: [{ label, q (the quiet "no"), hud, data, off, why }] } */
+/** One thing waiting in the Situational section. it = { lead, leadHtml (v0.0.592: the lead already HTML, a name link), tag, text (html), btns: [{ label, q (the quiet "no"), hud, data, off, why }] } */
 export function sitItemHtml(it) {
   const btn = b => `<button type="button" class="hb-btn${b.q ? " q" : ""}"${b.hud ? ` data-hud="${esc(b.hud)}"` : ""}${Object.entries(b.data ?? {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}${b.off ? ` disabled aria-label="${esc(`${b.label}: ${b.why ?? ""}`)}"` : ""}>${esc(b.label)}</button>`;
   // v0.0.529 (the sit-fixed mockup, rule A): one row of buttons, the main ones from the left, the quiet one (Pass, Cancel) last at its right end
   const bs = it.btns ?? [], main = bs.filter(b => !b.q), quiet = bs.filter(b => b.q);
   const row = bs.length ? `<div class="bs">${main.map(btn).join("")}${quiet.length ? `<span class="h3-sp"></span>${quiet.map(btn).join("")}` : ""}</div>` : "";
-  return `<div class="h3-si${it.pulse ? " pulse" : ""}"><div class="h"><b>${esc(it.lead)}</b>${it.tag ? `<span class="tg">${esc(it.tag)}</span>` : ""}</div>${it.text ? `<div class="t">${it.text}</div>` : ""}${row}</div>`;
+  return `<div class="h3-si${it.pulse ? " pulse" : ""}"><div class="h"><b>${it.leadHtml ?? esc(it.lead)}</b>${it.tag ? `<span class="tg">${esc(it.tag)}</span>` : ""}</div>${it.text ? `<div class="t">${it.text}</div>` : ""}${row}</div>`;
 }
 /** v0.0.517 (Lucas: the mockup foundry/mockups/hide-hud, layout A): the Hiding entry: each creature's mark, its name, its state as the button
  *  (a click flips Hidden and Unsensed), a remove; then Add against the creatures targeted and not listed. h = hide.mjs hidingModel. */
@@ -194,10 +195,11 @@ export function targetGlanceHtml(t) {
  */
 export function rightHtml(s = {}) {
   const rxs = (s.rxs ?? (s.rx ? [s.rx] : [])).filter(Boolean);
-  const rxHtml = rxs.map(r => sitItemHtml({ lead: r.name, tag: "Reaction", text: esc(r.lead), btns: [{ label: `Use \u00b7 ${r.cost}`, hud: "rx", data: { msg: r.msg, row: n0(r.row), k: "rxUse" } }, { label: "Pass", q: true, hud: "rx", data: { msg: r.msg, row: n0(r.row), k: "rxPass" } }] })).join("");
+  // v0.0.592 (R8): the Reaction's name opens its card, the triggering creature's name in the sentence pings its token
+  const rxHtml = rxs.map(r => sitItemHtml({ lead: r.name, leadHtml: cardLink(r.name, r.itemUuid), tag: "Reaction", text: r.srcName ? linkFirst(esc(r.lead), r.srcName, pingLink(r.srcName, r.src)) : esc(r.lead), btns: [{ label: `Use \u00b7 ${r.cost}`, hud: "rx", data: { msg: r.msg, row: n0(r.row), k: "rxUse" } }, { label: "Pass", q: true, hud: "rx", data: { msg: r.msg, row: n0(r.row), k: "rxPass" } }] })).join("");
   const otherRxs = (s.otherRx ?? []).filter(Boolean);
   const chargeHtml = s.charge ? sitItemHtml(s.charge) : "";   // v0.0.514: the Charge's Basic Attack (1A), urgent (it pulses)
-  const otherRxHtml = otherRxs.map(r => `<div class="h3-rxjump"><span class="rj-txt"><b>${esc(r.who)}</b> \u00b7 ${esc(r.name)} (${esc(r.cost)})</span><button type="button" class="hb-btn" data-hud="pickactor" data-actor="${esc(r.actorUuid)}">Select</button></div>`).join("");
+  const otherRxHtml = otherRxs.map(r => `<div class="h3-rxjump"><span class="rj-txt"><b>${pingLink(r.who, r.actorUuid)}</b> \u00b7 ${cardLink(r.name, r.itemUuid)} (${esc(r.cost)})</span><button type="button" class="hb-btn" data-hud="pickactor" data-actor="${esc(r.actorUuid)}">Select</button></div>`).join("");
   const avail = [];
   if ((s.grants ?? []).length) {
     const cancels = s.cancels ?? [], mine = new Set(cancels.map(x => x.effect));

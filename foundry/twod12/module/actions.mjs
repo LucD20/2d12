@@ -1645,7 +1645,8 @@ export async function useAction(actor, item, opts = {}) {
     try {
       const { pickBar } = await import("./pickbar.mjs"), mine = new Set(actor.getActiveTokens?.().map(t => t.id) ?? []);
       const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && !mine.has(t.id) && t.visible !== false && !t.document?.hidden);
-      const id = toks.length ? await pickBar({ icon: "fa-crosshairs", text: `<b>${esc(item.name)}</b>: Which creature?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })), cancel: "Cancel" }) : null;   // v0.0.591 (the Situational tab, R6, R11 / P2: Lucas, "Judge: Change from later to Cancel"): no "Click its token."
+      const { cardLink } = await import("./sitnames.mjs");   // v0.0.592 (R8): the Action's name opens its card; R7: the creatures as pictures (pickbar.mjs)
+      const id = toks.length ? await pickBar({ icon: "fa-crosshairs", text: `<b>${cardLink(item.name, item.uuid)}</b>: Which creature?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })), cancel: "Cancel" }) : null;   // v0.0.591 (the Situational tab, R6, R11 / P2: Lucas, "Judge: Change from later to Cancel"): no "Click its token."
       const tok = id && id !== "done" ? toks.find(t => t.id === id) : null;
       const { postFollow } = await import("./followup.mjs");
       if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); if (cmsg) await postFollow(cmsg, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); }
@@ -1757,7 +1758,8 @@ export async function useAction(actor, item, opts = {}) {
         if (r0?.tier >= 3) who = allies;
         else if (r0?.tier === 2 && allies.length) {
           const { pickBar } = await import("./pickbar.mjs");
-          const id = allies.length === 1 ? allies[0].id : await pickBar({ icon: "fa-eye", text: `<b>Point Out</b>: Which ally perceives <b>${esc(r0.name)}</b> better?`, options: allies.map(t => ({ id: t.id, label: t.name, token: t })), cancel: false });   // v0.0.591 (R6, R11 / P7 C): no how-to; no way-out button (Escape skips it)   // v0.0.516 (Lucas: "allow clicking on the token, blinking")
+          const { cardLink, pingLink } = await import("./sitnames.mjs");   // v0.0.592 (R8): the Action opens its card, the hider's name pings it
+          const id = allies.length === 1 ? allies[0].id : await pickBar({ icon: "fa-eye", text: `<b>${cardLink(item.name, item.uuid)}</b>: Which ally perceives <b>${pingLink(r0.name, r0.uuid)}</b> better?`, options: allies.map(t => ({ id: t.id, label: t.name, token: t })), cancel: false });   // v0.0.591 (R6, R11 / P7 C): no how-to; no way-out button (Escape skips it)   // v0.0.516 (Lucas: "allow clicking on the token, blinking")
           who = allies.filter(t => t.id === id);
         }
         if (r0 && who.length) await H.pointOut(r0.uuid, who, selfToken, `${actor.name}'s Point Out`);   // v0.0.525 (B2-030): any Unsensed, never better than you perceive it
@@ -2108,8 +2110,9 @@ export async function rollDamage(message, { again = false } = {}) {
             // v0.0.465 (Lucas, checklist v0.0.464: "allow selecting on the map"): the map bar (its token or its picture), in the HUD
             const { pickBar } = await import("./pickbar.mjs");
             const tokOf = u => { try { const d = fromUuidSync(u); return d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { return null; } };
-            const pick = await pickBar({ icon: "fa-burst", cancel: false, text: `<b>Empowered</b>: ${esc(item.name)} damages several creatures. Which one takes the 1d6! (Chapter 8)?`,
-              options: can.map(i => { const t = tokOf(rows[i].uuid); return { id: String(i), label: `${rows[i].name} (Tier ${rows[i].tier})`, token: t ?? undefined, img: t?.document?.texture?.src || "" }; }) });
+            const { cardLink } = await import("./sitnames.mjs");   // v0.0.592 (R8, R7): the Action opens its card; each creature a row, its Tier under it
+            const pick = await pickBar({ icon: "fa-burst", cancel: false, text: `<b>Empowered</b>: ${cardLink(item.name, item.uuid)} damages several creatures. Which one takes the 1d6! (Chapter 8)?`,
+              options: can.map(i => { const t = tokOf(rows[i].uuid); return { id: String(i), label: rows[i].name, why: `Tier ${rows[i].tier}`, token: t ?? undefined, img: t?.document?.texture?.src || "" }; }) });
             if (pick !== null && pick !== undefined && can.includes(Number(pick))) k = Number(pick);
           } catch (e) { console.warn("twod12 | Empowered pick", e); }
         }

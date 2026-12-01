@@ -3,20 +3,39 @@
 import { esc } from "./util.mjs";
 import * as MAPMARK from "./mapmark.mjs";   // v0.0.461 (the map notes' redesign)
 import { askHtml, splitLead, offMap } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
+import { tokenNameShown } from "./sitnames.mjs";   // v0.0.592 (R7, P22)
 
 /** v0.0.441 (the HUD mockup, R5): a question that already has a "no" answer (Judge's "Not now") shows no third button "Cancel" (Escape still cancels). */
 export const hasNo = o => (o.options ?? []).some(x => /^no$/i.test(String(x.id ?? "")) || /^(no|not now)$/i.test(String(x.label ?? "").trim()));
-/** Pure: the bar's HTML. o: { icon, text, options: [{ id, label, tip, cls, mapOnly }], done (the label of the Done button, or "" for none), cancel (label,
- *  default "Cancel"; false or "" for none), grid (the options two a row, equal cells, the way out the last cell: Move back) }. */
+/**
+ * v0.0.592 (the Situational tab's build, step 3; decisions.md R7 / P1 C, P22, P5 A): one row of a pick of creatures: the token's picture (20 px), its
+ * number, and its name only where this user may see that token's name (x.hideName: picture and number alone); a reason under the name (x.why: "Too
+ * far", "Moved", "Pushed 2"); the chosen one (x.on) in a gold frame. The row is the button. Pure. x = { id, label, img, num, hideName, why, on, off, cls }.
+ */
+export function creatureRowHtml(x, n = 0) {
+  const num = String(x.num ?? "") || String(n + 1), name = x.hideName ? "" : String(x.label ?? "");
+  const why = x.why ? `<span class="why">${esc(x.why)}</span>` : "";
+  // the name on a hover stays only where the name is shown (t264's list: a long name cut by its ellipsis); never for a hidden one
+  return `<button type="button" class="lb-opt lb-cr${x.why ? " two" : ""}${x.on ? " on" : ""}${x.cls ? ` ${esc(x.cls)}` : ""}" data-id="${esc(x.id)}" aria-label="${esc(name || `Creature ${num}`)}"${x.on ? ' aria-pressed="true"' : ""}${name ? ` data-tooltip="${esc(name)}"` : ""}${x.off ? " disabled" : ""}>`
+    + `<img src="${esc(x.img)}" alt=""><b class="n">${esc(num)}</b>${name || why ? `<span class="tx">${name ? `<span class="nm">${esc(name)}</span>` : ""}${why}</span>` : ""}</button>`;
+}
+/** The list of creature rows (the frame's options band, its class): two columns; four when no name is shown (P22). Pure. */
+export function creatureList(rows) {
+  const vis = (rows ?? []).filter(x => !x.mapOnly);
+  return { html: vis.map(creatureRowHtml).join(""), cls: `lb-cl${vis.length && vis.every(x => x.hideName && !x.why) ? " nonames" : ""}` };
+}
+
+/** Pure: the bar's HTML. o: { icon, text, options: [{ id, label, tip, cls, mapOnly, img (a creature: its row, R7), num, hideName, why }], done (the label
+ *  of the Done button, or "" for none), cancel (label, default "Cancel"; false or "" for none), grid (the options two a row, equal cells, the way out
+ *  the last cell: Move back) }. */
 export function pickBarHtml(o) {
-  // v0.0.397 (Lucas: "token images only, side by side in squares, like Draw Steel; hover over shows the name"): an option with a picture is a square
   // v0.0.476 (Lucas, checklist v0.0.475: the Ice Pillar's bar showed "Here" eight times): an option with mapOnly is picked on the map only (no button)
-  const opts = (o.options ?? []).filter(x => !x.mapOnly).map(x => (x.img
-    // v0.0.454 (Lucas, playtest 6, D5 "Proposed A"): its token's number in a corner, the name on a hover (asked by Lucas: t264's list)
-    // v0.0.529 (the sit-fixed mockup, rule A): an option that is off (a creature already moved in a Push of several) keeps its place, shown off
-    ? `<button type="button" class="lb-opt sq${x.cls ? ` ${esc(x.cls)}` : ""}" data-id="${esc(x.id)}" aria-label="${esc(x.label)}" data-tooltip="${esc(x.label)}"${x.off ? " disabled" : ""}><img src="${esc(x.img)}" alt="">${x.num ? `<b class="lb-num">${esc(x.num)}</b>` : ""}</button>`
-    : `<button type="button" class="lb-opt${x.cls ? ` ${esc(x.cls)}` : ""}" data-id="${esc(x.id)}"${x.tip && x.off ? ` data-tooltip="${esc(x.tip)}"` : ""}${x.off ? " disabled" : ""}>${esc(x.label)}</button>`)).join("");
-  // v0.0.529 (rule A): the frame: the lead (the text's first <b>) on the title line, the rest the text, the options a row of their own, then Done at
+  const vis = (o.options ?? []).filter(x => !x.mapOnly);
+  // v0.0.592 (R7 / P1 C): creatures (options with a picture) are the two-column list of rows (v0.0.397's squares and v0.0.454's hover names went)
+  const pics = vis.length && vis.every(x => x.img);
+  const list = pics ? creatureList(vis) : null;
+  const opts = list ? list.html : vis.map(x => `<button type="button" class="lb-opt${x.cls ? ` ${esc(x.cls)}` : ""}" data-id="${esc(x.id)}"${x.tip && x.off ? ` data-tooltip="${esc(x.tip)}"` : ""}${x.off ? " disabled" : ""}>${esc(x.label)}</button>`).join("");
+  // v0.0.529 (the sit-fixed mockup, rule A): the frame: the lead (the text's first <b>) on the title line, the rest the text, the options a row of their own, then Done at
   // the left of the last row and Cancel at its right end (a bar with no Cancel keeps the row)
   const { head, tag, text } = splitLead(o.text ?? "");
   // v0.0.591 (the Situational tab, R11 / P7 C): the way out is never an empty button: cancel "" (as false) means none; a caller names it only where
@@ -24,9 +43,22 @@ export function pickBarHtml(o) {
   const give = hasNo(o) || o.cancel === false || o.cancel === "" ? "" : `<button type="button" class="lb-give" data-id="__cancel">${esc(o.cancel ?? "Cancel")}</button>`;
   // v0.0.591 (G5, Move back, Lucas's batch 3: "The buttons can use some formating"): a grid of equal buttons, two a row, the way out its last cell
   if (o.grid && opts) return askHtml({ icon: esc(o.icon ?? "fa-hand-pointer"), head, tag, text, lines: 3, opts: opts + give, optsCls: "lb-grid2", acts: false });
-  return askHtml({ icon: esc(o.icon ?? "fa-hand-pointer"), head, tag, text, lines: 3, opts: opts || null,
+  return askHtml({ icon: esc(o.icon ?? "fa-hand-pointer"), head, tag, text, lines: 3, opts: opts || null, optsCls: list?.cls ?? "",
     left: o.done ? `<button type="button" class="lb-go" data-id="__done"><i class="fa-solid fa-check"></i> ${esc(o.done)}</button>` : "",
     give });
+}
+
+/**
+ * v0.0.592 (R7, P22): a pick's creatures as pictures: when every option shown has a token (Judge, Point Out, Tend, a condition's origin...), each
+ * gets its token's picture and the name only where this user may see it; a pick with a word among them (Ricochet's "No ricochet") stays words.
+ * An option that already has a picture (the squad, the Push of several, Empowered) only gets its name's visibility. Foundry (the tokens).
+ */
+export function withPictures(o, shown = tok => true) {
+  const vis = (o.options ?? []).filter(x => !x.mapOnly);
+  if (!vis.length || o.pics === false || !vis.every(x => x.img || x.token || x.pic)) return o;
+  return { ...o, options: (o.options ?? []).map(x => (x.mapOnly ? x : { ...x,
+    img: x.img || x.token?.document?.texture?.src || x.token?.texture?.src || x.pic || x.token?.actor?.img || "icons/svg/mystery-man.svg",
+    hideName: x.hideName ?? (x.token ? !shown(x.token) : false) })) };
 }
 
 /**
@@ -35,6 +67,7 @@ export function pickBarHtml(o) {
  * v0.0.248 (Lucas): an option with a `token` can be picked by clicking that token on the map too; the candidates are outlined in gold meanwhile.
  */
 export async function pickBar(o) {
+  o = withPictures(o, t => tokenNameShown(t));   // v0.0.592 (R7): creatures as their pictures
   if (typeof document === "undefined") return o.options?.find?.(x => !x.off)?.id ?? (o.done ? "done" : null);   // no DOM (the tests): the first option (v0.0.529: not one shown off)
   let back = async () => {};
   if (o.aside !== false) { try { back = await (await import("./template.mjs")).stepAside(); } catch (e) { /* nothing to minimize */ } }
@@ -78,7 +111,11 @@ export async function pickBar(o) {
     // v0.0.376 (PACK STYLE-2, the brief's 5c): with the HUD on screen the question is asked in its middle (it keeps its frame), else at the bottom
     let hud = null;
     try { hud = globalThis.__twod12Hud ?? null; } catch (e) { hud = null; }
-    let slot = hud?.hudAskSlot?.() ?? null;
+    // v0.0.592 (the Situational tab, step 4; G6 / P16 A): o.mid (the squad's "Which one goes now?", about no creature selected) always asks in the
+    // HUD's middle panel, whatever creature is selected; its buttons on the panel's bottom edge (hud.css .ask-mid)
+    const slotOf = h => (o.mid ? h?.hudMidSlot?.() : h?.hudAskSlot?.()) ?? null;
+    if (o.mid) bar.classList.add("ask-mid");
+    let slot = slotOf(hud);
     // v0.0.397 (Lucas: "This should also be in the same area as the granted action"): in the HUD's side panel when a creature's bar is shown
     let side = !!slot?.classList?.contains("hb-ask");
     if (slot) { bar.classList.add("in-hud"); bar.classList.toggle("in-side", side); slot.append(bar); hud.hudAsking(true, side); } else document.body.append(bar);
@@ -89,10 +126,10 @@ export async function pickBar(o) {
     // following the selection while it is open: a creature's HUD, its Situational tab; none, the HUD's middle (or the bottom with no HUD)
     let dockHook = null;
     const place = (n = 0) => {
-      const h = globalThis.__twod12Hud ?? null, sl = h?.hudAskSlot?.() ?? null, sideNow = !!sl?.classList?.contains("hb-ask");
+      const h = globalThis.__twod12Hud ?? null, sl = slotOf(h), sideNow = !!sl?.classList?.contains("hb-ask");
       if (sl && sl.contains(bar)) return;
       if (!sl) { if (n < 6) return setTimeout(() => place(n + 1), 250); if (!bar.isConnected) { bar.classList.remove("in-hud", "in-side"); document.body.append(bar); } return; }
-      if (!sideNow && n < 6) return setTimeout(() => place(n + 1), 250);   // the HUD may still be drawing a creature's bar
+      if (!sideNow && !o.mid && n < 6) return setTimeout(() => place(n + 1), 250);   // the HUD may still be drawing a creature's bar
       if (slot && hud && slot !== sl) { try { hud.hudAsking(false); } catch (e) { /* gone */ } }
       hud = h; slot = sl; side = sideNow;
       bar.classList.add("in-hud"); bar.classList.toggle("in-side", sideNow); sl.append(bar); h.hudAsking(true, sideNow);
@@ -125,6 +162,17 @@ export async function pickBar(o) {
       bar.querySelectorAll(".lb-opt").forEach(b => b.classList.toggle("hover", !!hovered && b.dataset.id === hovered.id));
     };
     const hover = x => { if (x === hovered) return; hovered = x; draw(); if (gfx) canvas.app.view.style.cursor = x ? "pointer" : ""; };
+    // v0.0.592 (R7 / P6 A): the token under the mouse on the map outlines its row: the map's own hover (a picker that leaves the tokens
+    // clickable, or a token's hover outside the squares read below); the rows are outlined by draw() and, without a canvas pick, here
+    let hoverHook = null;
+    try {
+      hoverHook = Hooks.on("hoverToken", (tok, on) => {
+        const x = (o.options ?? []).find(y => y.token && (y.token.id ?? y.token.document?.id) === tok?.id && !y.off);
+        if (!x) return;
+        if (T) hover(on ? x : null);
+        else bar.querySelectorAll(".lb-opt").forEach(b => b.classList.toggle("hover", !!on && b.dataset.id === x.id));
+      });
+    } catch (e) { hoverHook = null; }
     if (T) {
       gfx = new PIXI.Graphics();
       MAPMARK.addOnTop(gfx);
@@ -142,6 +190,7 @@ export async function pickBar(o) {
     const finish = v => {
       bar.remove(); window.removeEventListener("keydown", key, true);
       if (dockHook !== null) { try { Hooks.off("controlToken", dockHook); } catch (e) { /* gone */ } }
+      if (hoverHook !== null) { try { Hooks.off("hoverToken", hoverHook); } catch (e) { /* gone */ } }
       if (slot) hud.hudAsking(false);
       if (gfx) canvas.app.view.style.cursor = "";
       if (move) canvas.stage.off("pointermove", move);

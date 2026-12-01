@@ -58,10 +58,64 @@ export function areaStat({ placed = false, far = false, dist = 0, within = 0, co
   return { stat: `${count}${cut ? " · cut by wall" : ""}`, cls: "two" };
 }
 
-/** The Charge's buttons by its state (rule A 4): Charge off with no target or too close, its two wordings in one slot; the way out filled while it is the only choice. */
+/** The Charge's buttons by its state (rule A 4): Charge off with no target or too close; the way out filled while it is the only choice.
+ *  v0.0.592 (G7): one word in every state, "Charge" (not "Charge anyway" when blocked: the title's tag and the sentence say it), so nothing moves. */
 export function chargeButtons({ target = false, short = false, blocked = false } = {}) {
   if (!target) return { goOff: true, goLabel: "Charge", goFill: false, giveFill: true };
-  return { goOff: short, goLabel: blocked ? "Charge anyway" : "Charge", goFill: !blocked && !short, giveFill: blocked };
+  return { goOff: short, goLabel: "Charge", goFill: !blocked && !short, giveFill: blocked };
+}
+
+/* ---------------------------------------------------------------- v0.0.592 (the Situational tab's build, step 5: the Charge; decisions.md G7)
+   Pure. */
+
+/** P12 C: the Ties as one button that flips; its word names the side ("Tie: Left"); off (an outline, in its place) while the line has no tie. Tab
+ *  does the same. The Line's Ties (step 6) share it. */
+export const tieLabel = side => `Tie: ${side === "right" ? "Right" : "Left"}`;
+export const tieFlipHtml = (tie, side = "left") => `<button type="button" class="lb-tie" data-side="${side === "right" ? "right" : "left"}"${tie ? "" : " disabled"}>${tieLabel(side)}</button>`;
+/** Sets an existing tie button to the state tieFlipHtml would draw. */
+export function setTieFlip(el, tie, side = "left") {
+  if (!el) return;
+  el.disabled = !tie; el.dataset.side = side === "right" ? "right" : "left"; el.textContent = tieLabel(side);
+}
+
+/** P11 B: why an enemy can't be Charged (its reason under its picture), "" when it can. need: the squares to move before it is in Range; line:
+ *  a straight line reaches it (on either tie side) moving at least the minimum. */
+export function chargeReason({ need = 0, min = 3, max = 6, line = true } = {}) {
+  if (need < min) return "Too close";
+  if (need > max) return "Too far";
+  return line ? "" : "No straight line";
+}
+
+/**
+ * The Charge's title tag and sentence (G7). Before a target: "Which enemy?", its range the tag ("3 to 7 sq., then 1A"); picked and fine: the card's
+ * sentence; blocked: "Blocked" and where it stops; too far, too close, or an end chosen out of Range: what happens. name: the target's name (HTML).
+ * s = { none (no enemy can be Charged: "No enemy can be Charged."), target, min, max, rw ("Reach" | "Range"), blocked, tooFar, short, inReach, stopSq, name }.
+ */
+export function chargeWords({ none = false, target = false, min = 3, max = 6, rw = "Reach", blocked = false, tooFar = false, short = false, inReach = true, stopSq = 0, name = "" } = {}) {
+  const range = `${min} to ${max} sq., then 1A`, sq = `${stopSq} square${stopSq === 1 ? "" : "s"}`;
+  if (!target) return { tag: range, text: none ? "No enemy can be Charged." : "Which enemy?" };
+  if (short) return { tag: "Too close", text: `A Charge moves at least ${min} squares.` };
+  if (blocked) return { tag: "Blocked", text: inReach ? `You stop after ${sq}, ${name} in ${rw}.` : `You stop after ${sq}, out of ${rw}: the Charge is disrupted (its AP stay spent).` };
+  if (tooFar) return { tag: "Too far", text: `You stop after ${sq}, out of ${rw}: the Charge is disrupted (its AP stay spent).` };
+  if (!inReach) return { tag: range, text: `You stop after ${sq}, out of ${rw}: the Charge is disrupted (its AP stay spent).` };
+  return { tag: range, text: `Run straight at it (${min} to ${max} squares), then a Basic Attack (1A).` };
+}
+
+/** L2 B: the squares of the Charge's line it may end on, clicked on the map: every legal one from the minimum on (indices into the line; sqs[n]:
+ *  the squares moved to reach square n; last: the last legal index). */
+export function chargeEnds(sqs, min, last) {
+  const out = [];
+  for (let n = 1; n <= Math.min(last, (sqs?.length ?? 0) - 1); n++) if (Number(sqs[n]) + 1e-6 >= min) out.push(n);
+  return out;
+}
+/** L2 B: the end a click picks: the end whose space holds the clicked square (its top-left square first, else the farthest whose space holds it);
+ *  -1 for none. cells: the line's top-left squares; ends: chargeEnds; w, h: the creature's size in squares. */
+export function chargeEndAt(cells, ends, click, w = 1, h = 1) {
+  if (!click) return -1;
+  const exact = ends.find(n => cells[n]?.i === click.i && cells[n]?.j === click.j);
+  if (exact !== undefined) return exact;
+  const holds = ends.filter(n => { const c = cells[n]; return c && click.i >= c.i && click.i < c.i + h && click.j >= c.j && click.j < c.j + w; });
+  return holds.length ? holds[holds.length - 1] : -1;
 }
 
 /**

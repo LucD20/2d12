@@ -53,7 +53,7 @@ const stow = PB.pickBarHtml({ text: "<b>Darting Blade</b>: Stow Dagger (drawn wi
 console.log('cancel "" draws no button:', !stow.includes("__cancel") && !/<button[^>]*>\s*<\/button>/.test(stow), "| cancel false neither:", !PB.pickBarHtml({ options: [{ id: "a", label: "A" }], cancel: false }).includes("__cancel"), "| default Cancel:", PB.pickBarHtml({ options: [{ id: "a", label: "A" }] }).includes(">Cancel</button>"));
 const callers = fs.readdirSync(ROOT + "module").filter(f => f.endsWith(".mjs")).filter(f => /pickBar\(\{[^\n]*cancel: ""/.test(src("module/" + f)));
 console.log('no pickBar call passes cancel: "" any more:', callers.length ? callers.join(", ") : "none");
-console.log("Judge's way out is Cancel (not Later):", src("module/actions.mjs").includes('text: `<b>${esc(item.name)}</b>: Which creature?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })), cancel: "Cancel" })'));
+console.log("Judge's way out is Cancel (not Later):", src("module/actions.mjs").includes('text: `<b>${cardLink(item.name, item.uuid)}</b>: Which creature?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })), cancel: "Cancel" })'));
 const mb = PB.pickBarHtml({ grid: true, text: '<b>Orc Warrior</b> <span class="lb-tag">Move back</span>Back to where a Reaction could come:', options: [{ id: "i3", label: "Rebuke · 3 sq." }, { id: "i1", label: "Snap Shot · 1 sq." }, { id: "start", label: "Where it started" }] });
 console.log("Move back, a 2 x 2 grid:", bands(mb).join(" > "), "| its cells:", [...mb.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map(m => m[1]).join(" / "), "| the title and tag:", mb.includes('<b>Orc Warrior</b> <span class="lb-tag">Move back</span>'));
 const M = await import(ROOTURL + "module/moment.mjs").catch(e => ({ err: e }));

@@ -463,7 +463,7 @@ async function prerollTiers(cfg, targets = []) {
         const { pickBar } = await import("./pickbar.mjs");
         const tokOf = u => { try { const d = fromUuidSync(u); return d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { return null; } };
         const pick = await pickBar({ icon: "fa-burst", cancel: false, text: `<b>Empowered</b>: ${esc(empUser?.name ?? "")}'s ${esc(cfg.source || "Action")} damages several creatures. Which one takes the 1d6! (Chapter 8)? Choose before their Saves.`,
-          options: list.map((t, i) => { const tk = tokOf(t.uuid); return { id: String(i), label: t.name ?? tk?.name ?? "?", token: tk ?? undefined, img: tk?.document?.texture?.src || "" }; }) });
+          options: list.map((t, i) => { const tk = tokOf(t.uuid); return { id: String(i), label: t.name ?? tk?.name ?? "?", token: tk ?? undefined, img: tk?.document?.texture?.src || "" }; }) });   // v0.0.592 (R7): rows of pictures (pickbar.mjs)
         if (pick !== null && pick !== undefined && list[Number(pick)]) pickUuid = list[Number(pick)].uuid;
       } catch (e) { console.warn("twod12 | Empowered pick", e); }
     }

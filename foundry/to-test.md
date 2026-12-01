@@ -45,6 +45,18 @@ Expect: Undo and Back a step are outlines in faint ink with no fill, in their us
 Do: Durgan Charges an Orc Warrior until the "Charge · Basic Attack (1A)" entry shows in his Situational tab; then Kaela uses Slip Away (as a Reaction) so "Granted by Slip Away" shows.
 Expect: Both entries pulse with a soft bronze glow (the Charge's in the purple urgent colors). With the OS's "reduce motion" on, they don't move. Tags ("Strike", "Reaction") are muted words at the right, not spaced capitals.
 
+### sit-pictures · v0.0.592 · Creatures as pictures in a pick
+Do: Durgan uses Judge with no target, with two Goblin Sneaks, an Orc Warrior and the Ogre Chieftain on the map; move the mouse over their tokens on the map. Then, as a player, do the same after setting the Ogre Chieftain's token to show its name to no one (Token config, Display Name: None). Then Aveline uses Tend with no target next to Durgan and Sylwen.
+Expect: "Which creature?" lists the creatures in two columns, each row the token's picture (20 px), its number (the same as on the map) and its name; the token under the mouse on the map outlines its row; a click on a row picks it; Cancel at the right. As the player, the Ogre Chieftain's row shows only its picture and number (no name, no name on a hover). Tend: the same list ("You (Aveline)" among them).
+
+### sit-names · v0.0.592 · Names that ping, Actions that open their card
+Do: In the Judge question above, click the word "Judge" in its title. Then move a Goblin Sneak next to Durgan so his Rebuke waits in his Situational tab; click "Rebuke" and the Goblin Sneak's name in the sentence. Use Tab to reach them with the keyboard.
+Expect: The names are plain text with a faint dashed underline (no button look, no hover text). "Judge" and "Rebuke" open their cards; the Goblin Sneak's name pings its token on the map. Tab reaches each one, Enter does the same.
+
+### sit-squad · v0.0.592 · The squad's question in the HUD's middle panel
+Do: As the GM, with Kaela selected, end her turn when the next turn is a squad of four or more Goblin Sneaks (Minions). Then try a squad of nine or more.
+Expect: "Which one goes now?" opens in the HUD's middle panel (beside Kaela's bar), never in her Situational tab, as a two-column list of the Minions' pictures with their numbers and names; Cancel on the panel's bottom edge, in the same place with 4 or 8 Minions; with nine or more the list scrolls inside the panel. Kaela can be unselected while it is up.
+
 ### hud-order · v0.0.588 · The HUD's Action order
 Do: Select Aveline. Look at her Actions tab and Basic tab; drag Smite onto another Action; reload Foundry; then right-click the Actions tab.
 Expect: By default the Actions tab is by AP (Judge, 0 AP, first; then 1 AP, and so on; the same cost by name) and the Basic tab by name. The drag moves Smite there and it stays after the reload (only for you). The right-click puts the default order back.
@@ -90,6 +102,14 @@ Expect: Bloodied: Steadiness −1 and his space open to passing creatures; Strai
 ## Conditions and their Tiers
 
 ## Movement
+
+### sit-charge · v0.0.592 · The Charge's question
+Do: Durgan uses Charge with no target, with an Orc Warrior 5 squares away, a Goblin Sneak next to him and the Ogre Chieftain 12 squares away (and one enemy behind a wall). Target the Orc Warrior (or click its row); if its line has a tie, click "Tie: Left" and press Tab. Then put an ally in the line and target again.
+Expect: Title "Charge" (its card opens on a click) with "3 to 7 sq., then 1A" at the right; "Which enemy?"; every enemy a row: the ones he can't Charge faint, with "Too close", "Too far" or "No straight line" under them. Charge and the tie button outlined, Give up filled. Picked: the Orc Warrior's picture in a gold frame, "Run straight at it (3 to 7 squares), then a Basic Attack (1A).", Charge filled; the tie button reads "Tie: Left" and flips to "Tie: Right" (Tab too). Blocked: the tag "Blocked", "You stop after N squares...", Give up filled and Charge outlined but still "Charge" (no "Charge anyway"). No button moves.
+
+### charge-end · v0.0.592 · Where the Charge ends, clicked on the map
+Do: Durgan Charges an Orc Warrior 6 squares away. Look at the line, click a thin gold square on it 4 squares from him, then click it again. Repeat, but click a square under 3 squares, then press Charge without clicking.
+Expect: The squares he may end on (from 3 squares on, before any block) have a thin gold outline; a click moves the gold frame and the faint portrait there (the map's plate says whether the Orc Warrior is in Reach); a second click on it makes the Charge, ending there (out of Reach: disrupted). A square under the minimum does nothing. Without a click, Charge ends on the first square in Reach, as before. Durgan stays selected.
 
 ### sit-evade-words · v0.0.591 · An Evade's words in the HUD
 Do: Kaela uses Evade (2 AP); read the question, move 1 square, then click Advance. Then she uses Advance.

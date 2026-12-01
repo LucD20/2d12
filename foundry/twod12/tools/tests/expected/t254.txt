@@ -15,7 +15,7 @@ the bar: Guard, Rally with Steel Yourself, AP, Escalation: true | an Attribute r
 a waiting Reaction: the tab pulses, Use and Pass: true
 folded: one line (the name, Vigor, Guard, AP, Escalation, the conditions): true
 --- the wiring
-waiting rows this user answers: [{"row":0,"actorUuid":"A","itemId":"x","name":"Shield of Faith","cost":"1R","lead":"Cleaver on Durgan"}]
+waiting rows this user answers: [{"row":0,"actorUuid":"A","itemId":"x","itemUuid":"A.Item.x","src":"","name":"Shield of Faith","cost":"1R","lead":"Cleaver on Durgan"}]
 the settings: true | the chime made by the browser at Foundry's interface volume: true | the name on the map, only for the one who answers: true | resources by right-click: true
 the carousel: the HUD's marks, no health tag (v0.0.453), Momentum, plain words: false | the styles in rem: false | the bar 150 px, folded 40: false
 --- v0.0.392 (Lucas, testing v0.0.391)

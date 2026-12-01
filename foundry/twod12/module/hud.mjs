@@ -7,6 +7,7 @@ import { plainIcon, valueOf } from "./condnum.mjs";   // v0.0.501
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
 import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL } from "./hudview.mjs";
 import { techniqueState } from "./mastery.mjs";   // v0.0.418 (D6)
+import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { UI_HEX } from "./config.mjs";
 
 const F = "twod12";
@@ -230,7 +231,9 @@ async function barModel(actor, token = null) {
   const basic = hudSorted(list.filter(a => inBasicTab(a) && !a.reaction).map(lineOf), "basic", saved.basic);
   // the rx alert: all waiting Reactions this user answers (selected creature + jump strip for others)
   const allRx = setting("rxHud", true) ? (st.rxs.size ? [...st.rxs.values()].flat() : (st.rx ? [st.rx] : [])) : [];
-  const myRxs = allRx.filter(x => x.actorUuid === actor.uuid);
+  // v0.0.592 (R8): the triggering creature's name, linked in the sentence
+  const srcName = u => { try { const d = u ? fromUuidSync(u) : null; return d?.name ?? d?.actor?.name ?? ""; } catch (e) { return ""; } };
+  const myRxs = allRx.filter(x => x.actorUuid === actor.uuid).map(x => ({ ...x, srcName: srcName(x.src) }));
   const otherRx = allRx.filter(x => x.actorUuid !== actor.uuid).map(x => {
     let who = "";
     try { const d = fromUuidSync(x.actorUuid); who = d?.name ?? d?.actor?.name ?? ""; } catch (e) { /* gone */ }
@@ -320,7 +323,9 @@ async function barModel(actor, token = null) {
   try {
     const cu = cb?.c?.getFlag?.(F, "chargeUse"), cmsg = cu?.messageId ? game.messages?.get?.(cu.messageId) : null;
     // v0.0.514 (Lucas on v0.0.513: "Charge from it needs to have the blinking as well and a cancel button"): an urgent entry (it pulses, as a Reaction does)
-    if (cmsg) chargeSit = { pulse: true, lead: "Charge", tag: "Strike", text: "", btns: [{ label: "Basic Attack (1A)", hud: "chargeuse", data: { msg: cmsg.id } }, { label: "Cancel", q: true, hud: "chargecancel", data: { msg: cmsg.id } }] };
+    // v0.0.592 (R8): its name opens its card
+    const fa = cmsg?.getFlag?.(F, "action"), cu2 = fa?.actorUuid && fa?.itemId ? `${fa.actorUuid}.Item.${fa.itemId}` : "";
+    if (cmsg) chargeSit = { pulse: true, lead: "Charge", leadHtml: cardLink("Charge", cu2), tag: "Strike", text: "", btns: [{ label: "Basic Attack (1A)", hud: "chargeuse", data: { msg: cmsg.id } }, { label: "Cancel", q: true, hud: "chargecancel", data: { msg: cmsg.id } }] };
   } catch (e) { /* no Charge waiting */ }
   let tiles = null;
   try { if (!npc && actor.itemTypes.weapon?.length) { const { handTiles } = await import("./pcsheet.mjs"); tiles = handTiles(actor.itemTypes.weapon, !!cb); } } catch (e) { tiles = null; }
@@ -580,7 +585,8 @@ async function drawHud() {
   const m = await barModel(cur.actor, cur.token);
   // v0.0.441: every question waiting (a Setup's movement and a pick bar can both be up); v0.0.474 (Lucas, checklist v0.0.473: "the situational tab
   // is empty"): one waiting in the HUD's middle (asked with no creature selected) comes along too, into this creature's Situational tab
-  const fromMiddle = [...(root.querySelectorAll(".hud-ask > .twod12-linebar") ?? [])];
+  // v0.0.592 (G6 / P16 A): the squad's question (.ask-mid) stays in the middle, whatever creature is selected
+  const fromMiddle = [...(root.querySelectorAll(".hud-ask > .twod12-linebar:not(.ask-mid)") ?? [])];
   const waiting = [...main.querySelectorAll(".hb-ask > .twod12-linebar"), ...fromMiddle];
   shape("is-bar", ...(m.npc ? ["is-npc"] : []), ...(m.folded ? ["is-folded"] : []));
   setMain(main, tokenBarHtml(m));
@@ -860,12 +866,18 @@ export function hudAskSlot() {
   // v0.0.397 (Lucas: "in the same area as the granted action"): a creature's bar asks in its side panel; the party strip in the middle
   return root.querySelector(".hb-bar-wrap:not(.folded) .hb-ask") ?? root.querySelector(".hud-ask");
 }
+/** v0.0.592 (the Situational tab, step 4; G6 / P16 A): the HUD's middle panel, for a question about no creature selected (the squad's); null with no HUD. */
+export function hudMidSlot() {
+  if (!root?.isConnected || root.hidden || !root.getBoundingClientRect().width) return null;
+  return root.querySelector(".hud-ask");
+}
 export const hudAsking = (on, side = false) => {
   if (!root?.isConnected) return;
   const inSide = !!root.querySelector(".hb-ask > .twod12-linebar");
   const inMid = !!root.querySelector(".hud-ask > .twod12-linebar");
+  const pinned = !!root.querySelector(".hud-ask > .twod12-linebar.ask-mid");   // v0.0.592: the squad's, beside a creature's bar
   const sideOn = inSide || (!!on && !!side && !inMid);
-  const midOn = inMid && !sideOn;
+  const midOn = (inMid && !sideOn) || pinned;
   root.classList.toggle("asking", midOn);
   root.classList.toggle("asking-side", sideOn);
   syncSide();
@@ -908,7 +920,8 @@ function syncSide() {
 /** Pure: the waiting rows of a Reactions message this user answers: [{ row, actorUuid, itemId, name, cost, lead }]. */
 export function waitingFor(stx, userId, isGM = false) {
   if (!stx || stx.done) return [];
-  return (stx.rows ?? []).filter(r => r.state === "wait" && (r.answerer === userId || (isGM && !r.answerer))).map(r => ({ row: r.i, actorUuid: r.actorUuid, itemId: r.itemId, name: r.itemName, cost: `${Number(r.ap) || 0}R`, lead: String(stx.lead ?? "").replace(/<[^>]+>/g, "") }));
+  // v0.0.592 (R8): itemUuid (its name opens its card) and src (the triggering creature, whose name in the sentence pings its token)
+  return (stx.rows ?? []).filter(r => r.state === "wait" && (r.answerer === userId || (isGM && !r.answerer))).map(r => ({ row: r.i, actorUuid: r.actorUuid, itemId: r.itemId, itemUuid: r.actorUuid && r.itemId ? `${r.actorUuid}.Item.${r.itemId}` : "", src: r.sourceUuid ?? "", name: r.itemName, cost: `${Number(r.ap) || 0}R`, lead: String(stx.lead ?? "").replace(/<[^>]+>/g, "") }));
 }
 /** A soft two-note chime, made by the browser (no sound file), at Foundry's interface volume. */
 export function chime() {
@@ -948,6 +961,7 @@ function onRxMessage(msg) {
 
 export function registerHud() {
   Hooks.once("ready", () => renderHud());
+  installNameLinks();   // v0.0.592 (R8): a creature's name pings its token, an Action's name opens its card
   Hooks.on("createChatMessage", onRxMessage); Hooks.on("updateChatMessage", onRxMessage);
   Hooks.on("deleteChatMessage", msg => { if (st.rxs.delete(msg.id) || st.rx?.msg === msg.id) { syncRxHead(); renderHud(); } });
   for (const h of ["controlToken", "canvasReady", "updateCombat", "combatTurn", "combatRound", "deleteCombat", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) Hooks.on(h, () => renderHud());

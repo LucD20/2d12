@@ -13,5 +13,5 @@ symbols: ad, wd, speed, reach, size, steady, guard, immune, resist, weak | none 
 the top line: Commandment Paladin Art · Once per round Choose a Mode | the click opens it (no pick window): true
 a Use button with too few AP stays, struck, and is clicked: true | no reason written: true
 --- D5
-<button type="button" class="lb-opt sq" data-id="a" aria-label="Goblin Sneak 2" data-tooltip="Goblin Sneak 2"><img src="g.png" alt=""><b class="lb-num">2</b></button>
+<button type="button" class="lb-opt lb-cr" data-id="a" aria-label="Goblin Sneak 2" data-tooltip="Goblin Sneak 2"><img src="g.png" alt=""><b class="n">2</b><span class="tx"><span class="nm">Goblin Sneak 2</span></span></button>
 the squad's question: true
