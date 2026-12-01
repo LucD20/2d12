@@ -923,6 +923,19 @@ One Defense or one Modifier alone is about half a step. **The CV = the rank's CV
 
 **The presets (Lucas, 2026-12-01: "they work"; DECIDED; the book: Chapter 14 "Ratings" and "Roles", the Glossary):** Striker (damage High, Health Low), Soldier (Health High, Defenses High, damage Low), Skirmisher (Defenses High, Health Low; Speed +2, unpriced), Artillery (damage High, Health Low, Defenses Low), Controller (Modifiers High, damage Low), Leader (all Moderate; its Actions carry its worth); a Standard's CV 100, 105, 95, 95, 95, 100. Every role stays within about 5% of its rank. The four playtest creatures map as Orc Warrior Soldier, Grave Wisp Skirmisher, Goblin Sneak Skirmisher (a Minion), Ogre Chieftain Striker; their numbers stay their own until they are restated against the table. **Left:** Speed's price (to measure); Foundry's NPC Builder on the table (MASTER-PLAN 2.6).
 
+**The four playtest creatures measured against the table (Lucas, 2026-12-01: "measure the current npcs, dont change anything"; nothing changed):**
+
+| Creature | Health | Defenses | Modifiers | Damage lines | Ratings it reads as | CV by the table | Its CV now |
+|---|---|---|---|---|---|---:|---:|
+| Orc Warrior (Standard) | 50 (31 / 19): Moderate | 13 / 13: Moderate | +2 / +2 | Basic attacks the rank's; War Howl a little under the "each of two" reference | all Moderate | 100 | 100 |
+| Grave Wisp (Grunt) | 24 (9 / 15): Moderate | 12 / 14: a point moved, Moderate | +2 / +2 | Basic attacks the rank's; Pass Through exactly the Grunt's "each of two" reference | all Moderate | 50 | 50 |
+| Goblin Sneak (Minion) | 3 ticks | 13 / 12: Ward Defense one Low (half a step) | +2 / +2 | Basic attacks the rank's; Knife in the Back at the *Grunt's* Round Action reference | Defenses half a step Low | 30 (29) | 30 |
+| Ogre Chieftain (Elite) | 99 (61 / 38): Moderate | 14 / 12: a point moved, Moderate | +2 / +2 | Basic attacks the rank's; Great Sweep exactly the Standard's "each of two"; Crack the Ground its Encounter Action | all Moderate | 200 | 200 |
+
+- **None of the four follows a role's preset:** all are the rank's default numbers, and their roles live only in their jobs (Claude's mapping: the orc a Soldier by job, the wisp and the goblin Skirmishers, the ogre a Striker). Restating one as its role would change its numbers: not done.
+- **What the table doesn't price (for the Actions' pricing, next):** the orc's Blood for Blood and Cornered; the wisp's Dying Flare, Drifting, and its Resistance, Weakness and Immunity (Holy 3 against two Paladins); the goblin's Goblin Shriek and Knife in the Back (a Grunt-sized Round Action on a Minion); the ogre's Backhand, Hurled Goblin, and the riders on its Basic attacks (Grabbed, Staggered).
+- **At the table:** the orc about 15 a turn (14 in playtest 16, 16½ in 20) against its 17: Moderate. **The wisp under its 8½** (about 7 in playtest 14, 2½ in 20): Slipping Touch does nothing on a Tier 1 and the Paladins' Holy hits its Weakness. The goblin about 8 an act with 3 ticks (playtest 19) against its 7. The ogre swings with its dice (31 a turn in playtest 15, low in 18 and 19).
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"
