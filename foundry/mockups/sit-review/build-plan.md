@@ -5,7 +5,7 @@ it." This is that organization: every decision of `decisions.md` (and Lucas's ba
 steps, each a Foundry version with its tests and its checklist entries. The design is `final.html` + `final.css`: build to match it.
 Where it says a line number, it is from `inventory.md` (the code as of v0.0.590): check it again before editing.
 
-**One question before step 6** (the rest can start now): see "Open" at the end.
+**The question before step 6 is answered** (the end of this file): "You too" only on an Emanation around a creature.
 
 ## The rules every step keeps
 
@@ -81,7 +81,7 @@ middle slot), `hud.mjs hudAskSlot` 856. (Its selection fix of v0.0.588, `hold: f
 ## Step 6 (v0.0.593): areas without the apply window (G4 / P20, P12 C)
 
 - The placement bar: the title (the Action, "Line 3", "3 Burst within 15 sq."), the count or "Too far", the Ties as one flipping button (a
-  Line), a **"You too" toggle** (off by default; **Tab** turns it on while placing), the main button (Place; Apply for an Emanation) and Cancel.
+  Line), a **"You too" toggle on an Emanation around a creature only** (Lucas: a Burst keeps the book's rule; off by default; **Tab** turns it on while placing), the main button (Place; Apply for an Emanation) and Cancel.
 - **The area-apply window goes** (`template.mjs` 393-399, "Apply, not X / Apply, X too"): the toggle decides it while placing.
 - **An Emanation around its user** (War Howl, Word of Radiance, Consecrated Ground, Reckoning, Dying Flare), which isn't placed today, gets
   the same bar to confirm it: Apply, "You too", Cancel.
@@ -120,7 +120,9 @@ the path" (PLAYTEST 12). Where: `forcedBar`, `move.mjs` push paths (`pathTo`, `s
 The mockup's `final.html` stays as the reference; the backlog's "The Situational tab, one mockup pass" item is ticked with each version; the
 "X Turn" tracker's mockup pass comes next (PLAYTEST 19).
 
-## Open (for Lucas, before step 6)
+## Answered (Lucas, 2026-12-01: "Correct, start."): the toggle only on an Emanation around a creature; a Burst keeps the book's rule
+
+(The question as it was asked:)
 
 **"You too" on a Burst.** The book (Chapter 3, Areas) already lets the origin decide for an **Emanation around a creature** ("If its target is
 a creature, the origin decides whether that creature is affected too"), so the toggle, off by default, is the rule there. **A Burst** "affects
