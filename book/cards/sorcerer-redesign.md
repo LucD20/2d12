@@ -27,8 +27,9 @@
 | S1 | The class is the Sorcerer; its fantasy is **magic in the blood** | "I am thinking sorcerer"; "magic in the blood for sure" | 2026-12-01 |
 | S2 | **The blood is a lineage, not a fuel (A).** It is where the magic comes from: the bloodline marks the body and shapes the magic (a Rule-bender, never a number, and something that happens when a spell of the blood lands). Health is spent only through Overreach, as for any caster; Blood stays the separate living-fuel class (magic-design 1, 11). Rejected: B, the body as a second purse (Resolve damage in place of Surge); C, the Sorcerer as the Blood class. Research: `research/sorcerer-bloodline.md`. | "A" | 2026-12-01 |
 | S3 | **The numbers:** Attributes Appeal or Mind +1, Body or Instinct +1; Health high 24, low 12; Rally 5; Speed Modifier +0; Modifiers +2 and +1 in the player's order; Armor Training Light; it opens one Path and one School at rank 1 (decision 21). The playtest build (Kaela, Human): Power +2 / Arms +1, Fire + Evocation; Health 41 as before, so the party stays at 182. | "Proposed" | 2026-12-01 |
+| S4 | **A bloodline is a Path (A).** You are born of one Path (Fire-blooded, Astral-blooded...); your blood opens that Path, and the class's Features read "a spell of your blood" (a spell with your Path's trait). Eight bloodlines, one a Path, with no second list of names; each Path's mark on the body and its blood moment are written once (the playtest needs Fire's). A creature can be a blood's story with no rule of its own. Rejected: B, creature lineages (a second taxonomy, criticized as arbitrary in Pathfinder 2e, overlapping the species); C, no bloodline choice. | "A" | 2026-12-01 |
 
 ## 3. Open
 
-- The mechanic (S4, asked): what a bloodline is.
+- How a Sorcerer gets its spells (S5, asked), after Lucas's question "have we decided how spells are picked?" (Dominions' rule: the manual, pp. 72-73).
 - The research on the brief: `book/research/sorcerer-bloodline.md` (done, 2026-12-01).
