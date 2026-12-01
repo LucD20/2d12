@@ -53,7 +53,7 @@ A School doesn't say whether a spell is a Strike or a Save. [8]
 - A Magic Talent or a class **opens** one Path and one School together, each at level 1, with two spells of your choice. A later Talent opens one more Path or School, with one spell. [27]
 - **Mastery.** When your side wins an encounter that was normal or harder, you gain **1 Mastery in a single thing you used in it: a weapon, a Path or a School**, chosen at its end. [75]
 - Rank 2 at 10 Mastery, 3 at 20, 4 at 30, 5 at 45, 6 at 60. **6 is the cap.** [27, 105]
-- At each new level you choose one spell you meet the minimums for. Spells can be swapped on a Rest. [19, 27]
+- At each new level you choose one spell you meet the minimums for. Spells can be swapped on a Rest in Stage 0 only. [19, 27, 132]
 - **A level is never a number on a roll or a DC.** It unlocks spells and Overcast steps. Dice grow with the Stage, as everything does. [18]
 - Talents grant more spells and change spells by their traits. They never give levels. [17, 19]
 
