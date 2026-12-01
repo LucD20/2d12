@@ -147,7 +147,7 @@ for the book).
 |---|---|---|
 | Hamstringing Axe | Gold | |
 | Barbed Javelin | Gold | (the Setup's draw is text: an NPC's items are flavor) |
-| War Howl | Gold | |
+| Cleaving Arc | Silver | its Requirement (the second target adjacent to the first) by hand |
 | Blood for Blood | Gold | (v0.0.519: offered by itself, the moment selfDamage with Vigor and Bloodied; its Basic attack button takes the one that reaches) |
 | Cornered | Gold | (v0.0.519: the hook stateBoon) |
 

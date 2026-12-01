@@ -952,7 +952,7 @@ One Defense or one Modifier alone is about half a step. **The CV = the rank's CV
 
 **Playtest 22 (2026-12-01; `playtest-22.md`): the three Orc Warriors again, played to their cards. 51% (Hard), 2 rounds, 0 Downs.** With playtest 21 (19%), the two runs average 35% against the score's 38: **the score holds on this line-up.** War Howl was 69 of the orcs' 92 and caught 2.5 PCs on average (the area rule prices two). **WATCH: the PCs' Mind Saves** were Tier 1 8 times in 10 (13 in 16 with playtest 20) against about 4 in 10 expected: if it stays there, War Howl is worth more than its card.
 
-### The Orc Warrior's War Howl, replaced (2026-12-01; Claude's draft for Lucas, NOT applied)
+### The Orc Warrior's War Howl, replaced (2026-12-01; DECIDED, Lucas: "Yes, it is good"; the book and Foundry v0.0.603)
 
 **Lucas:** "area of effect cards should be more for encounter frequency or 3ap cards, something rarer or harder to use. OW war howl should likely be a 2 creature attack, more axe themed ability." (The rule is in Chapter 14; War Howl breaks it until replaced.)
 

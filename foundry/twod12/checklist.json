@@ -152,6 +152,14 @@
    "name": "Chat cards",
    "items": [
     {
+     "id": "cleaving-arc",
+     "v": "v0.0.603",
+     "title": "The Orc Warrior's Cleaving Arc",
+     "do": "In a new world, give an Orc Warrior a turn next to Aveline and Durgan standing side by side, and use Cleaving Arc on both.",
+     "expect": "The orc has Cleaving Arc, not War Howl; two rolls, each with its damage ([V] 5 + 1d12 Sl, or 11 + 1d12 and Hindered on a Tier 3).",
+     "rev": 1
+    },
+    {
      "id": "save-steady",
      "v": "v0.0.602",
      "title": "A Save card on several creatures keeps its buttons in place",

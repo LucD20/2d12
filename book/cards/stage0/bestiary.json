@@ -91,48 +91,45 @@
    }
   },
   {
-   "name": "War Howl",
+   "name": "Cleaving Arc",
    "category": "Other Action",
    "npc": "Orc Warrior",
    "book": false,
    "ruler": false,
-   "flavor": "The orc throws its head back and howls, and the sound gets into your bones.",
+   "flavor": "The axe goes through the first and doesn't stop.",
    "frequency": "Round",
    "cost": "2 AP",
    "traits": [
-    "power",
-    "save",
-    "area",
-    "fear"
+    "arms",
+    "weapon",
+    "melee",
+    "strike"
    ],
-   "area": "2 Emanation",
-   "target": "All enemies in the Area",
+   "distance": "Reach (1)",
+   "target": "Up to two creatures",
    "body": [
     {
-     "label": "Save",
-     "text": "Mind"
+     "label": "Requirement",
+     "text": "The second target is adjacent to the first."
     },
     {
-     "label": "Tier 1",
-     "text": "[R] 4 + 1d12! Ps; Vulnerable 1 (EoT)."
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
     },
     {
      "label": "Tier 2",
-     "text": "[R] 3 + 1d10! Ps."
+     "text": "[V] 5 + 1d12 Sl."
     },
     {
      "label": "Tier 3",
-     "text": "No effect."
+     "text": "[V] 11 + 1d12 Sl; Hindered (EoT)."
     }
    ],
    "foundry": {
-    "img": "icons/svg/sound.svg",
-    "areaCfg": {
-     "targets": "enemies",
-     "center": true
-    },
-    "automation": "gold",
-    "automationNote": "the 2 Emanation around the orc, each enemy's Mind Save against its Power DC and its damage; Vulnerable 1 (EoT) on a Tier 1."
+    "img": "icons/svg/sword.svg",
+    "npcWeapon": "War Axe",
+    "automation": "silver",
+    "automationNote": "up to two targets, each its own roll and damage; Hindered (EoT) when a Tier 3 lands. Its Requirement (the second target adjacent to the first) is checked by hand."
    }
   },
   {

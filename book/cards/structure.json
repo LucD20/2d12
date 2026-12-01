@@ -617,6 +617,43 @@
   "after": [],
   "passive": false
  },
+ "Cleaving Arc": {
+  "name": "Cleaving Arc",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "The axe goes through the first and doesn't stop.",
+  "distance": "Reach (1)",
+  "area": null,
+  "target": "Up to two creatures",
+  "traits": [
+   "arms",
+   "weapon",
+   "melee",
+   "strike"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Requirement",
+    "text": "The second target is adjacent to the first."
+   },
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 5 + 1d12 Sl."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 11 + 1d12 Sl; Hindered (EoT)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Club": {
   "name": "Club",
   "escalation": null,
@@ -4927,43 +4964,6 @@
    {
     "label": "Effect",
     "text": "You Evade 2."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "War Howl": {
-  "name": "War Howl",
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "The orc throws its head back and howls, and the sound gets into your bones.",
-  "distance": null,
-  "area": "2 Emanation",
-  "target": "All enemies in the Area",
-  "traits": [
-   "power",
-   "save",
-   "area",
-   "fear"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Save",
-    "text": "Mind"
-   },
-   {
-    "label": "Tier 1",
-    "text": "[R] 4 + 1d12! Ps; Vulnerable 1 (EoT)."
-   },
-   {
-    "label": "Tier 2",
-    "text": "[R] 3 + 1d10! Ps."
-   },
-   {
-    "label": "Tier 3",
-    "text": "No effect."
    }
   ],
   "blocks": [],

@@ -41,6 +41,6 @@ Goblin Sneak (minion, speed 6): Shiv atwill, Jeer atwill, Knife in the Back roun
 Grave Wisp (grunt, speed 6): Slipping Touch atwill, Guttering Glance atwill, Pass Through round, Dying Flare encounter reaction
 Ice Pillar (minion, speed 0): 
 Ogre Chieftain (elite, speed 5): Crushing Grip atwill, Roar atwill, Great Sweep round, Hurled Goblin round, Crack the Ground encounter, Backhand turn reaction
-Orc Warrior (standard, speed 5): Hamstringing Axe atwill, Barbed Javelin atwill, War Howl round, Blood for Blood round reaction
+Orc Warrior (standard, speed 5): Hamstringing Axe atwill, Barbed Javelin atwill, Cleaving Arc round, Blood for Blood round reaction
 keys unique in each pack (embedded Items too): yes
 NPC Speed as a rating: Goblin Sneak 6, Grave Wisp 6, Ice Pillar custom, Ogre Chieftain 5, Orc Warrior 5

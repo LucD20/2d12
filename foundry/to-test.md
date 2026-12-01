@@ -95,6 +95,10 @@ Do: Give Kaela a Crossbow from the compendium (in both hands), target the Orc Wa
 Expect: Before the roll, Tiers 2 and 3 show "+1d4 Reload Shot" (the Crossbow's die) and the averages grow; Tier 1 (no die) shows none. The roll is Favored, with no Empowered. The chat breakdown shows the Crossbow's dice together in one block (2d4!), not a separate untyped die.
 ## Chat cards
 
+### cleaving-arc · v0.0.603 · The Orc Warrior's Cleaving Arc
+Do: In a new world, give an Orc Warrior a turn next to Aveline and Durgan standing side by side, and use Cleaving Arc on both.
+Expect: The orc has Cleaving Arc, not War Howl; two rolls, each with its damage ([V] 5 + 1d12 Sl, or 11 + 1d12 and Hindered on a Tier 3).
+
 ### save-steady · v0.0.602 · A Save card on several creatures keeps its buttons in place
 Do: In a combat, put Aveline and Durgan within 2 squares of an Orc Warrior and use its War Howl on both (as the GM). Click Roll all, then Damage, then Apply all, watching the button at the card's top and the chat log.
 Expect: Through Roll all and Damage the card keeps its height and its button stays in the same place (Roll all, then Damage, then Apply all, at the top): its Tier lines T1, T2, T3 stay where they are (a rolled Tier's line shows its damage, a Tier nobody got is dimmed) and each creature keeps its row in the order targeted (its Roll button becomes its Tier and total, then its Apply). Clicking a total still opens its roll, the damage opens its dice. After Apply all the card folds as before.
