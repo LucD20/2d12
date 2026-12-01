@@ -38,10 +38,12 @@
 | S12 | **"Fire answers fire" (Claude's Reaction theme 3: you or an ally within 6 would take Fire damage or gain Lingering; you take it into your blood, or turn it back on its source) is an Art, not a Hallmark Reaction:** it is rare-ish to trigger. Noted: a Reaction can cost 2R. **Asked back by Lucas:** whether a caster needs a Hallmark Reaction at all, or picks Reaction spells (S13). | "S12 - 3 I think fits best as an Art, because it is rare-ish to trigger. And reactions can have 2AP costs." | 2026-12-01 |
 | S13 | **No Hallmark Reaction (A):** Reaction spells are in the grid and taken with any spell pick (magic-design 136). With it, Overcast takes one stretch for each spare rank (134) and Fork leaves the shared ladders (135). The Sorcerer at level 1: Fireblood and Stoke, the mark, a Hallmark Action (Heartfire or Blood Bloom), four spells (S5). | "3. A." | 2026-12-01 |
 | S14 | **The kit writes only what the playtest Sorcerer uses: two grid spells, roles 1 and 5** (an At-will spell; a lasting blaze). Lucas: "This is just for playtesting, we don't need to build the full kit yet. We did two on the other classes because we needed 4 somewhat different PCs." Not written now: the Reaction spell, the printed Surge cost, the Overreach line, the Encounter burst. **Assumptions:** the playtest Sorcerer knows the two grid spells (S5's four picks wait for a longer list); her Hallmark is **Heartfire** (the ceiling test; Burning Ground is already an area); the grid's At-will bolt takes the name Fire Bolt, freed by S11. | "Let's do 1 and 5" | 2026-12-01 |
+| S15 | **Fire Bolt is the Fire Sorcerer's own Power Basic attack** (a class card of the Fire blood, [Sorcerer, Innate], no [Mod], the Power Basic attacks' shape), not a grid spell (Lucas: "the Firebolt is to the Fire Sorcerer specifically"). It replaces S14's "the grid's At-will bolt takes the name Fire Bolt": the kit's grid spell is Burning Ground alone. | "the Firebolt is to the Fire Sorcerer specifically" | 2026-12-01 |
+| S16 | **A new core trait, [Basic] (A): an everyday Action, a marker with no rule of its own.** Chapter 6's Basic Actions are the [Basic] Actions every creature has; a class's Power Basic attack is a [Basic, Power, Strike] card it gives you (Drawing Light, Harrying Shot, Fire Bolt); an NPC's Basic attacks are its [Basic, Strike] Actions; a rule that calls for a Basic attack means a [Basic, Strike] Action (a Charge's end: a [Basic, Melee, Strike] one). A class, a species, a Talent or a creature can grant new [Basic] Actions. Lucas's idea ("just one trait [...] that applies to anything, and this opens the ability to create new 'basic' actions"). `rules-backlog.md`, "THE [BASIC] TRAIT". | "A, [Basic]" | 2026-12-01 |
 
 ## 3. Open
 
-- Fire Bolt as the Sorcerer's Power Basic attack (S15, asked); Stoke on an Action with no Tiers (assumed).
+- The whole level 1 Sorcerer, then the book step (S17, asked). Stoke on an Action with no Tiers (assumed).
 - **For the Arts, when they return:** "Fire answers fire" (S12).
 - **For the Arts, when they return:** the Fire blood's light (S7's candidate 3).
 - The research on the brief: `book/research/sorcerer-bloodline.md` (done, 2026-12-01).
@@ -103,7 +105,7 @@ Allies in the Area take it too (Chapter 3); the Sorcerer is Immune (S7) [not pri
 
 > **Fire Bolt** · Fire 1 • Evocation 1 · At-will · 1 AP
 > *A dart of flame leaps from you at your foe.*
-> Power · Ranged · Strike · Spell · Innate · Fire · Evocation · Sorcerer · Focus
+> Power · Ranged · Strike · Basic · Spell · Innate · Fire · Evocation · Sorcerer · Focus
 > Distance: 6 sq. | Target: One creature
 > **Attack:** Power vs. Armor Defense
 > **Tier 1:** [V] 1d4! Fi.
@@ -140,3 +142,18 @@ Its own stretch (Difficult Terrain): [not priced]
 ```
 
 **What the audit changed** (its 9 findings; Claude checked each): Fire Bolt proposed as the Power Basic attack (its [Mod] question goes with it: a Power Basic attack has none); Burning Ground's [Ranged] dropped (with no roll and no Save it does nothing: decision 108); its Effect written as Hazardous Terrain "for every creature" without the sentence that repeated Chapter 3 (a creature in the area when it appears already counts as entering); its die 1d6! → 1d8! after a lower count of creatures (1.0 to 1.15, not 1.2) and of those who stay (a third, not half); the Special's turn-cycle clause; the repeat note (any At-will Strike, Chapter 7); the stretch's distance; the Difficult Terrain stretch marked [not priced]. **For the book step:** Stoke on an Action with no Tiers (Burning Ground): assumed "one creature its damage hits when you use it takes the dice" (Lucas's S6 to confirm).
+
+## 5. The level 1 Sorcerer on one page (the playtest build: Kaela, Human, Fire-blooded; 2026-12-01)
+
+**Numbers (S3):** Appeal or Mind +1, Body or Instinct +1 (and the Human's two); Health high 24, low 12 (Kaela: Vigor 27 / Resolve 14 = 41); Rally 5; Speed Modifier +0; Power +2 / Arms +1 (Ward Defense 13); Armor Training Light (Light Armor); opens Fire (the blood) and Evocation, rank 1 each; a Dagger.
+
+| Card | What it is | Its worth [the ranged seat: 1 damage ≈ 4.5 points; a 1 AP Action 25, a 2 AP Round Action 50] |
+|---|---|---|
+| **Fireblood** (Feature, S6) | a stack a turn from a [Fire, Spell] Action of 2 AP or more, at most 3 | with Stoke, about +1 to +2 damage a turn over a fight: about +5 to +9 points [Claude's arithmetic] |
+| **Stoke** (Action, 1 AP, S6) | releases the stacks: [V] +XdE Fi on one target | in Fireblood's worth |
+| **Your fire can't burn you** (Feature, S7) | Immune to the damage and Lingering of your own [Fire, Spell] Actions and their areas | a Rule-bender: 0 of the budget (charter 3) |
+| **Heartfire** (Hallmark Action, S11; or **Blood Bloom**) | Round, 2 AP, 6 sq., one creature: [V] 1d6! / 2d8! / 3d8! + [Mod] Fi | 11.7 damage: 52 of 50 |
+| **Fire Bolt** ([Basic] Power Strike, S15) | At-will, 1 AP, 6 sq.: [V] 1d4! / 1d8! / 2d6! Fi | 5.2 damage: 23 of 25; Doomed as a repeat: 4.1 (18) |
+| **Burning Ground** (grid spell, S14) | Round, 2 AP: a 1 Burst burning for 2 rounds, [V] 1d8! Fi | about 9 damage over its life: about 40 of 50, plus the ground it denies [judgment] |
+
+**A turn:** Heartfire, Fire Bolt, Fire Bolt (Doomed) = 11.7 + 5.2 + 4.1 = **21.0 damage on paper** (52 + 23 + 18 = **93 points**), with Fireblood about **22.5 damage, about 100 points** [Claude's arithmetic; the plain PC is 100, the pregens' paper turn 22.6: `bestiary-design.md`]. Or Heartfire, Stoke, Fire Bolt when the stacks are ripe. **What it doesn't have, on purpose:** a Hallmark Reaction (136); Overcast (rank 1 everywhere: 134); a Help.
