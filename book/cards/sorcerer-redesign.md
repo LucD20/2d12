@@ -29,4 +29,4 @@
 ## 3. Open
 
 - What "in the blood" means mechanically: **a lineage** (an innate gift, a heritage that marks the body) or **a fuel** (the body pays for the magic). The record already keeps Blood apart, as the living-fuel class (decisions 1 and 11), and Health is not the main cost of spells (decision 1).
-- The research on the brief: `book/research/sorcerer-bloodline.md` (running).
+- The research on the brief: `book/research/sorcerer-bloodline.md` (done, 2026-12-01).
