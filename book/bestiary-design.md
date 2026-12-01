@@ -921,6 +921,8 @@ Read the band straight off the score: **Easy up to 25, Normal up to 45 (aim 37),
 
 One Defense or one Modifier alone is about half a step. **The CV = the rank's CV × each step's price, rounded to 5.** Speed is a role's job, not priced (to measure).
 
+**The presets (Lucas, 2026-12-01: "they work"; DECIDED; the book: Chapter 14 "Ratings" and "Roles", the Glossary):** Striker (damage High, Health Low), Soldier (Health High, Defenses High, damage Low), Skirmisher (Defenses High, Health Low; Speed +2, unpriced), Artillery (damage High, Health Low, Defenses Low), Controller (Modifiers High, damage Low), Leader (all Moderate; its Actions carry its worth); a Standard's CV 100, 105, 95, 95, 95, 100. Every role stays within about 5% of its rank. The four playtest creatures map as Orc Warrior Soldier, Grave Wisp Skirmisher, Goblin Sneak Skirmisher (a Minion), Ogre Chieftain Striker; their numbers stay their own until they are restated against the table. **Left:** Speed's price (to measure); Foundry's NPC Builder on the table (MASTER-PLAN 2.6).
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"

@@ -144,8 +144,41 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 - **Its Modifiers** are for its rolls and its DCs only: its damage is written whole on its cards, with nothing added.
 - **Its level says which PCs it is built for.** A higher level gives a creature options (more Actions, riders, Features), never a number on a roll, a Defense or a DC. The creatures in this chapter are level 1 ([[Stages|Stage]] 0).
 
+### Ratings
+
+A creature can move off its rank's default with **ratings**: each of its Health, its damage, its Defenses and its Modifiers is **Low, Moderate or High**. Moderate is the rank's default.
+
+| Rating | Health | Damage | Both Defenses | Both Modifiers |
+|---|---|---|---|---|
+| Low | ×0.8 | ×0.8 | −1 | −1 |
+| Moderate | the rank's | the rank's | the rank's | the rank's |
+| High | ×1.25 | ×1.25 | +1 | +1 |
+| **Its CV, for each step from Moderate** | **×1.12 up, ÷1.12 down** | **×1.12 up, ÷1.12 down** | **×1.045 up, ÷1.045 down** | **×1.065 up, ÷1.065 down** |
+
+- **Its CV follows its ratings:** the rank's CV multiplied by each step's price, rounded to 5. A creature with Health High and damage Low keeps its rank's CV: what it gains in staying power it loses in harm.
+- **One Defense or one Modifier moved alone** (a point on its Armor Defense only) is half a step.
+- **Damage ×** multiplies every damage line on its cards, its riders' damage included; round to whole numbers.
+- **A Minion** has ticks, not Health: it takes the damage, Defense and Modifier ratings only.
+
+### Roles
+
+A **role** is a ready set of ratings and a job: what the creature's Actions do in the fight. A creature has one role, or none (every rating Moderate).
+
+| Role | Ratings | Its job | CV: Standard / Elite / Grunt |
+|---|---|---|---|
+| **Striker** | Damage High, Health Low | Hits hardest and drops fast | 100 / 200 / 50 |
+| **Soldier** | Health High, Defenses High, damage Low | Holds its ground and punishes an enemy that moves | 105 / 210 / 50 |
+| **Skirmisher** | Defenses High, Health Low; Speed +2 | Moves in, strikes, gets out | 95 / 185 / 45 |
+| **Artillery** | Damage High, Health Low, Defenses Low | Attacks from range; has an Area | 95 / 190 / 50 |
+| **Controller** | Modifiers High, damage Low | Sets conditions that land | 95 / 190 / 50 |
+| **Leader** | All Moderate | Helps its allies (its Actions carry its worth) | 100 / 200 / 50 |
+
+- **The job is written into its Actions,** not its numbers: a Soldier's Reaction punishes a moving enemy; an Artillery's Round Action is ranged or an Area. A role without its job is only numbers.
+- **Mix roles in a fight:** enemies of one role make a flat fight.
+- A Skirmisher's Speed is part of its job and isn't priced.
+
 > [!tbd]
-> Not rebuilt yet: the ratings (Terrible, Low, Medium, High, Extreme) and their tables, the roles (ready sets of numbers and a way to play a creature), and the numbers of Stages 1, 2 and 3.
+> Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets a price.
 
 ### Speed, Size and Steadiness
 
