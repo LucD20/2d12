@@ -298,7 +298,7 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 
 ### Orc Warrior
 
-**Orc Warrior** (Standard, CV 100, level 1). Health 50 (Vigor 31, Resolve 19). Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. A war axe in one hand, the other free, javelins on its back.
+**Orc Warrior** (Standard, CV 100, level 1). Health 50 (Vigor 31, Resolve 19). Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. A war axe in one hand, the other free, javelins on its back (it doesn't run out in a fight).
 
 - **Hamstringing Axe** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The orc cuts low, at the leg that would carry you away.* Tier 2: [V] 1 + 1d10! Sl. Tier 3: [V] 7 + 1d12! Sl; Hindered (EoT). Critical: [V] 1d10! Sl.
 - **Barbed Javelin** (Basic attack; At-will, 1 AP; [Arms, Weapon, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *The orc throws a short spear that stays in the wound.* Setup: the orc draws a javelin. Tier 2: [V] 1 + 1d10! Pi. Tier 3: [V] 1 + 1d10! Pi; Lingering 1d10 Pi (Bo/In). Critical: [V] 1d10! Pi.
