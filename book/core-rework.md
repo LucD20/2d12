@@ -103,7 +103,7 @@ What came out of playtest 7 and the core review (seven reviewers; three rounds o
 |---|---|---|---|
 | H1 | **The Paladin's fixed Weapon +1 / Power +2 "defeats the purpose of the system"**: a remedy | Built (batch 3, v0.0.480) | Claude: he chooses his Modifier order like any class; Smite (already) and Binding Light roll Signature. Reverses the redesign's 2026-11-14 decision. |
 | H2 | **Binding Light gets [Signature]** | Built (batch 1, v0.0.477) | |
-| H3 | **Arts are hard to remember; prompts for every trigger; fewer Modes; an option budget per level** (Root 5) | Changed: the Arts removed (v0.0.507); prompts, Modes and the budget Later | Foundry prompts first; Modes and budget at the class passes. |
+| H3 | **Arts are hard to remember; prompts for every trigger; fewer Modes; an option budget per level** (Root 5) | Changed: the Arts removed (v0.0.507); prompts, Modes and the budget Later | Foundry prompts first; Modes and budget at the class passes. **Lucas, 2026-12-01: Arts will likely return as one simple, niche Action each, more of them as you level (`rules-backlog.md`, "ARTS WILL LIKELY RETURN").** |
 | H4 | **A Talent can be just an Action** (Rime Strike as the Talent; Oath of Burden with Bear the Blow inline) | Built (`talents-playtest.md`) | |
 | H5 | Quick Shots' Critical AP is not dead (movement, help) | Done (no change) | |
 | H6 | Ranged damage stays low for now; watch the Field Bane on a target Engaged with another creature | Watch (playtest 8) | |
