@@ -104,6 +104,7 @@ export function parseInline(kind, inner) {
     for (const s of segs.slice(1)) {
       const m = s.trim().toLowerCase().match(/^(?:(?:rounds?|duration)\s*:\s*)?(eot|\d+)$/);
       if (m) { if (m[1] === "eot") cfg.dur = "eot"; else { cfg.dur = "rounds"; cfg.rounds = Number(m[1]); } }
+      else if (/^(?:(?:rounds?|duration)\s*:\s*)?fading$/i.test(s.trim())) cfg.dur = "fading";   // v0.0.601 (Chapter 2, Fading): its value counts down on the rounds clock
       else if (/^label\s*:/i.test(s)) cfg.label = s.replace(/^label\s*:\s*/i, "");
       else if (/^crit\s*:/i.test(s)) cfg.crit = yes(s.replace(/^crit\s*:\s*/i, ""));   // v0.0.249: only the targets that rolled a Critical
       else if (/^tier\s*:/i.test(s)) cfg.tier = Math.max(0, Number(s.replace(/^tier\s*:\s*/i, "")) || 0);   // v0.0.267: only the targets that rolled that Tier or more
@@ -359,7 +360,7 @@ export function registerInline() {
       }
       if (kind === "Condition") {
         const nm = cfg.cond.charAt(0).toUpperCase() + cfg.cond.slice(1);
-        const dur = cfg.dur === "eot" ? " (EoT)" : (cfg.dur === "rounds" ? ` (${cfg.rounds} round${cfg.rounds === 1 ? "" : "s"})` : "");
+        const dur = cfg.dur === "eot" ? " (EoT)" : cfg.dur === "fading" ? " (Fading)" : (cfg.dur === "rounds" ? ` (${cfg.rounds} round${cfg.rounds === 1 ? "" : "s"})` : "");
         const el = inlineEl("Condition", cfg, cfg.label ?? match[3] ?? `${nm}${cfg.value ? ` ${cfg.value}` : ""}${cfg.quiet ? "" : dur}`, "fa-triangle-exclamation");
         if (cfg.quiet && dur) el.dataset.rule = `${nm}${dur}`;
         return el;
@@ -1142,7 +1143,7 @@ async function handleCondition(cfg, ctx = {}) {
       src = await fromUuid(u);
     }
   }
-  const dur = cfg.dur === "eot" ? { type: "eot" } : (cfg.dur === "rounds" ? { type: "rounds", rounds: cfg.rounds } : null);
+  const dur = cfg.dur === "eot" ? { type: "eot" } : cfg.dur === "fading" ? { type: "fading", rounds: cfg.value ?? 1 } : (cfg.dur === "rounds" ? { type: "rounds", rounds: cfg.rounds } : null);
   const extra = { ...(cfg.bleed ? { bleed: cfg.bleed } : {}), ...(cfg.threaten ? { endWhenUnthreatened: true } : {}) };
   const found = await applyCondition(cfg.cond, actors, dur, { ...originInfo(src?.uuid ?? ""), ...(Number.isFinite(ctx.attrVal) ? { mod: ctx.attrVal } : Number.isFinite(f?.attrVal ?? f?.originMod) ? { mod: f.attrVal ?? f.originMod } : {}) }, cfg.value ?? null, extra);
   ui.notifications.info(`${cfg.cond.charAt(0).toUpperCase() + cfg.cond.slice(1)}${cfg.value ? ` ${cfg.value}` : ""} applied to ${actors.map(a => a.name).join(", ")}${found ? "" : " (as a status: there is no Effect item with that name)"}.`);

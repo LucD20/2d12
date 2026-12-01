@@ -125,7 +125,8 @@ export function convertEffects(text) {
   // v0.0.227: only a condition that ends its clause ("Prone.", "Hindered (EoT);") is a button: "a Prone creature" and "no longer Prone" are words.
   s = s.replace(/(?<!\b(?:no longer|not|a|an|the|any|every|while|being)\s)\b(Hindered|Immobilized|Prone)\b(?:\s*\((EoT|\d+\s*rounds?)\))?(?=\s*(?:[.;,()]|$))/g, (m, c, d) => `@Condition[${c.toLowerCase()}${d ? (/eot/i.test(d) ? "|eot" : `|rounds:${parseInt(d, 10)}`) : ""}]`);
   // v0.0.250 (cards 3, Hallowed Dawn): a condition with a value ("Enfeebled 1", "Vulnerable 2 (1 round)") is a button that applies it with that value
-  s = s.replace(/(?<!\b(?:no longer|not|a|an|the|any|every|while|being)\s)\b(Enfeebled|Empowered|Vulnerable)\s+(\d+)\b(?:\s*\((EoT|\d+\s*rounds?)\))?(?=\s*(?:[.;,()]|and\b|$))/g, (m, c, v, d) => `@Condition[${c.toLowerCase()}|value:${v}${d ? (/eot/i.test(d) ? "|eot" : `|rounds:${parseInt(d, 10)}`) : ""}]`);
+  // v0.0.601 (Chapter 2, Fading, a trial): "Vulnerable 2 (Fading)" counts down on the rounds clock, its value -1 at each count
+  s = s.replace(/(?<!\b(?:no longer|not|a|an|the|any|every|while|being)\s)\b(Enfeebled|Empowered|Vulnerable)\s+(\d+)\b(?:\s*\((EoT|Fading|\d+\s*rounds?)\))?(?=\s*(?:[.;,()]|and\b|$))/g, (m, c, v, d) => `@Condition[${c.toLowerCase()}|value:${v}${d ? (/eot/i.test(d) ? "|eot" : /fading/i.test(d) ? "|fading" : `|rounds:${parseInt(d, 10)}`) : ""}]`);
   // v0.0.314 (pack AU, the conditions as items): the conditions pass's conditions are buttons too. "Frightened of you for 1 round",
   // "Frightened of the Grave Wisp (EoT)", "Taunted by you (EoT)": the source is the card's user (the effect's origin). v0.0.315 (Lucas): only the
   // condition's name is the button ("Frightened" of you for 1 round; "Dazed 1"; "Bleed" [R] 1d6 Ho (Mi/Ap)): the rest stays text.

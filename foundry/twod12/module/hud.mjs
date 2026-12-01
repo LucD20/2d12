@@ -363,10 +363,12 @@ async function barModel(actor, token = null) {
     let dist = "";
     try {
       const selfTok = token ?? actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
+      // v0.0.601 (playtest 21, Lucas: "shows the squares between you and the enemy, not the distance"; book, Chapter 3): the squares from one
+      // creature to the other, not the one they stand on (adjacent is 1, even diagonally; every second diagonal 2; sizes and height counted),
+      // the same count as the Range bands and the Reach (move.mjs squaresBetween); it was the gap between the tokens' corners
       if (selfTok && tt && globalThis.canvas?.grid) {
-        const gs = canvas.grid.size || 100;
-        const dx = Math.abs(Math.round((tt.x - selfTok.x) / gs)), dy = Math.abs(Math.round((tt.y - selfTok.y) / gs));
-        dist = `${Math.max(dx, dy)} sq`;
+        const { squaresBetween } = await import("./move.mjs"), n = squaresBetween(selfTok, tt);
+        dist = Number.isFinite(n) ? `${n} sq` : "";
       }
     } catch (e) { dist = ""; }
     const tCls = ta.itemTypes?.class?.[0], tSp = ta.itemTypes?.species?.[0];

@@ -23,6 +23,7 @@ export const turnKey = combat => `${combat?.round ?? 0}:${combat?.turn ?? 0}`;
 export function roundsLeft(fl) {
   const d = fl?.duration;
   if (d?.type === "eot") return "EoT";
+  if (d?.type === "fading") return "Fading";   // v0.0.601
   if (d?.type === "rounds") { const r = num(fl.remaining ?? d.rounds); return r > 0 ? `${r} rd` : ""; }
   return "";
 }
@@ -112,7 +113,8 @@ export function dockModel({ who = "", round = 0, lines = [], reacts = [], live =
     regained: regain ? { n: num(regain.a), sl: num(regain.sl) } : null };
 }
 
-const tickBadge = t => (t.step === "end" ? `<span class="tt-bd end">${t.done ? "ended" : "ends"}</span>` : `<span class="tt-bd">${t.done ? `${t.rem} rd left` : `${t.rem + 1} → ${t.rem} rd`}</span>`);
+// v0.0.601 (Chapter 2, Fading): a Fading condition's count lowers its value: "Fading 2 → 1", "now 1"
+const tickBadge = t => (t.step === "end" ? `<span class="tt-bd end">${t.done ? "ended" : "ends"}</span>` : t.fading ? `<span class="tt-bd">${t.done ? `now ${t.rem}` : `Fading ${t.rem + 1} → ${t.rem}`}</span>` : `<span class="tt-bd">${t.done ? `${t.rem} rd left` : `${t.rem + 1} → ${t.rem} rd`}</span>`);
 const shield = '<i class="fa-solid fa-shield-halved"></i>';
 const possessive = n => `${n}'s`;
 
@@ -156,7 +158,7 @@ export function endCardHtml(m) {
 export function ticksAt(combat, c) {
   if (!combat || !c) return [];
   try {
-    return pendingSteps(combat, c, { round: combat.round, turn: combat.turn, combatantId: c.id }).map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem }));
+    return pendingSteps(combat, c, { round: combat.round, turn: combat.turn, combatantId: c.id }).map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) }));
   } catch (e) { return []; }
 }
 let stepper = null;   // effects.mjs pendingSteps, set by registerTurnDock (no import cycle)

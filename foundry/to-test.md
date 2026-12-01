@@ -28,6 +28,10 @@ Expect: Everything looks as it did on v0.0.586: no unstyled element, no default 
 
 ## The HUD
 
+### hud-range · v0.0.601 · The target's range in the HUD is the distance
+Do: Select Sylwen and target an Orc Warrior standing next to her, then one diagonally next to her, then one with one empty square between them, then a Large creature (the Ogre Chieftain) next to her on its far side.
+Expect: The target card in the HUD reads "1 sq", "1 sq", "2 sq", and "1 sq" for the adjacent Large creature: the distance Chapter 3 counts (adjacent is 1), the same as a weapon's Range band.
+
 ### sit-nohover · v0.0.597 · No hover name on a creature's picture
 Do: Make Durgan Judge (the Judge question lists the creatures as pictures in his Situational tab); hover each picture.
 Expect: No hover text appears ("Durgan" or any other name); the name is still written in the row.
@@ -117,7 +121,19 @@ Expect: No "Doomed: the two lowest ..." line; each target's "AD 13 · 1 Boon · 
 
 ## Conditions and their Tiers
 
+### demoralize-fading · v0.0.601 · Demoralize: Vulnerable 1 for 1 round, Vulnerable 2 Fading
+Do: Make a new world and start a combat with Aveline, Kaela and two Orc Warriors, Aveline first. In round 1, Aveline uses Demoralize on Orc Warrior 1 and Kaela on Orc Warrior 2 (until one reaches Tier 2 and one Tier 3: a Boon or a Bane in the roll dialog helps), then watch both orcs through rounds 2 and 3. Then Aveline tries Demoralize on the same orc again.
+Expect: Tier 2: the card's button reads "Vulnerable 1 (1 round)"; the orc has Vulnerable 1 until the end of its Demoralizer's turn in round 2. Tier 3: the button reads "Vulnerable 2 (Fading)"; the orc has Vulnerable 2 with "Fading" beside it (on its sheet, the HUD's chips, the target card), at the end of its Demoralizer's turn in round 2 it becomes Vulnerable 1 (the token's number too; the X Turn tracker's "At the end of this turn" reads "Fading 2 → 1", the End of Turn line "now 1"), and at the end of that turn in round 3 it ends. The second Demoralize warns that the orc is already immune to Aveline's Demoralize this encounter.
+
+### fading-stack · v0.0.601 · The higher value stays, with its own duration
+Do: With the Orc Warrior at Vulnerable 2 (Fading) from Aveline's Demoralize, have Kaela give it Vulnerable 1 (any card that writes "Vulnerable 1 (1 round)" or "(EoT)", or Demoralize from Kaela on Tier 2). Then, once it is down to Vulnerable 1 (Fading), do it again.
+Expect: The first time nothing changes (Vulnerable 2, Fading). The second time the new Vulnerable 1 replaces it with its own duration (1 round or EoT, no longer Fading).
+
 ## Movement
+
+### log-whole · v0.0.601 · The Encounter Log writes whole squares, and the last turn's AP
+Do: In a combat, move an Orc Warrior with an Advance (a drag through a diagonal or two, and one through Difficult Terrain), then end the encounter in Sylwen's turn (End Combat, choose how it ended), and copy the Encounter Log's report.
+Expect: The Orc Warrior's line reads "Advance N" with N a whole number (no "5.2"). Sylwen's last line ends with its "[AP n/4]" tag.
 
 ### dt-pieces · v0.0.599 · Difficult Terrain counted on every piece of an Advance
 Do: On a map with a Difficult Terrain region (a ford), on the Grave Wisp's turn (Speed 6): drag it 5 squares to the ford's edge and drop it, then drag it on through the ford's 2 squares and 2 more. Then, on an Orc Warrior's turn, Advance from its button to the ford, then drag it through the ford with a second Advance.

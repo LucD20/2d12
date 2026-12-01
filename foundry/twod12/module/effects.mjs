@@ -16,7 +16,26 @@ import { diceAvg } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the high
 const SOCKET = "system.twod12";
 const F = "twod12";
 
-export const durationText = d => (d?.type === "eot" ? "EoT" : (d?.type === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
+export const durationText = d => (d?.type === "eot" ? "EoT" : d?.type === "fading" ? "Fading" : (d?.type === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
+
+/**
+ * v0.0.601 (book, Chapter 2, Fading, a trial): a condition with a value applied again. Pure. now: the new one { type, value, rounds }; olds: the
+ * same condition on the creature [{ type, value, remaining, keeps }] (keeps: the same source, sameSourceKeeps). When the new one or one it has is
+ * Fading, the higher value stays with its own duration (a tie: the new one, its duration fresh): { skip: true } leaves the creature's one, else the
+ * new one replaces it as it is. Otherwise the old rule (Chapter 8): the higher value and the longer duration, each kept on its own.
+ * Returns { skip, value, rounds }.
+ */
+export function stackValued(now, olds = []) {
+  const same = (olds ?? []).filter(o => o.keeps !== false);
+  let value = Math.max(1, Math.trunc(Number(now?.value)) || 1), rounds = Math.max(1, Number(now?.rounds) || 1);
+  if (now?.type === "fading" || same.some(o => o.type === "fading")) {
+    const best = Math.max(0, ...same.map(o => Number(o.value) || 0));
+    return best > value ? { skip: true, value: best, rounds: 0 } : { skip: false, value, rounds: now?.type === "fading" ? value : rounds };
+  }
+  if (now?.type === "rounds") for (const o of same) if (o.type === "rounds") rounds = Math.max(rounds, Number(o.remaining) || 0);
+  for (const o of same) value = Math.max(value, Number(o.value) || 0);
+  return { skip: false, value, rounds };
+}
 
 /** Who applied the effect and when (used for Rounds expiry). */
 export function originInfo(actorUuid) {
@@ -335,14 +354,19 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (newBleed) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
   const old = olds.map(e => e.id);
   const d = over?.duration ? { type: over.duration.type, rounds: over.duration.rounds ?? 1 } : { type: s.duration.type, rounds: s.duration.rounds };
+  if (d.type === "fading" && !s.valued) Object.assign(d, { type: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
   // The same effect again doesn't stack: it keeps the longer duration (the value is the same: it is the same effect).
   // v0.0.424 (Lucas, Chapter 8): a condition with a source (Frightened of, Taunted by, Grabbed by) comes from one source at a time: from a
   // different source the new one replaces the old one with its own duration; only the same source again keeps the longer duration.
   const keeps = e => sameSourceKeeps(s, e, origin?.actorUuid);
-  if (d.type === "rounds") for (const e of olds) if (keeps(e) && e.getFlag(F, "duration")?.type === "rounds") d.rounds = Math.max(d.rounds, Number(e.getFlag(F, "remaining")) || 0);
-  // A condition with a value: the same condition again doesn't stack, it keeps the higher value.
+  // A condition with a value: the same condition again doesn't stack, it keeps the higher value (v0.0.601: with Fading, the higher value with its
+  // own duration: stackValued).
   let value = s.valued ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : undefined;
-  if (s.valued) for (const e of olds) if (keeps(e)) value = Math.max(value, Number(e.getFlag(F, "value")) || 0);
+  if (s.valued) {
+    const st = stackValued({ type: d.type, value, rounds: d.rounds }, olds.map(e => ({ type: e.getFlag(F, "duration")?.type ?? "", value: e.getFlag(F, "value"), remaining: e.getFlag(F, "remaining"), keeps: keeps(e) })));
+    if (st.skip) return;
+    value = st.value; if (d.type === "rounds" || d.type === "fading") d.rounds = st.rounds;
+  } else if (d.type === "rounds") for (const e of olds) if (keeps(e) && e.getFlag(F, "duration")?.type === "rounds") d.rounds = Math.max(d.rounds, Number(e.getFlag(F, "remaining")) || 0);
   // v0.0.426 (the audit; book, Chapter 8, Lingering: "If you would gain Lingering again, keep the one with the higher average"): a weaker or equal new
   // Lingering leaves the one the creature has (v0.0.521: the one of the same subtype)
   if (olds.length && newBleed) {
@@ -480,7 +504,7 @@ async function restoreLight(effect) {
  * EoT: ends at the end of the slot the creature was in when it was applied (no slot: the creature's own turn). Rounds: counts down at the end of
  * the slot in which it was applied (older effects: the origin's), skipping that first turn. Returns "end", "tick" or null.
  */
-const DUR_KEYS = ["duration", "remaining", "slotInit", "originSlot", "originCombatantId", "anchorSlot", "anchorCombatantId", "appliedRound", "appliedTurn", "lastTick"];
+const DUR_KEYS = ["duration", "remaining", "value", "slotInit", "originSlot", "originCombatantId", "anchorSlot", "anchorCombatantId", "appliedRound", "appliedTurn", "lastTick"];
 export function durationStep(flags, ended, prior, me) {
   const dur = flags?.duration;
   if (!dur?.type || !ended) return null;
@@ -496,15 +520,24 @@ export function durationStep(flags, ended, prior, me) {
     }
     return mine ? "end" : null;
   }
-  if (dur.type !== "rounds") return null;
+  // v0.0.601 (Chapter 2, Fading): a Fading condition counts down on the same clock, its value as its rounds left
+  if (dur.type !== "rounds" && dur.type !== "fading") return null;
   const oslot = has(flags.anchorSlot) ? flags.anchorSlot : flags.originSlot;
   // v0.0.433: a slot several creatures share counts down once, at the end of its last creature's turn ("after the last of them")
   const mine = has(oslot) ? ended.initiative !== null && Number(ended.initiative) === Number(oslot) && ended.lastOfSlot !== false : (flags.anchorCombatantId || flags.originCombatantId || "") === ended.id;
   if (!mine) return null;
   if (flags.appliedRound === prior?.round && (flags.appliedTurn === prior?.turn || ended.shared)) return null;   // the slot it was applied in (a shared one: the whole slot, v0.0.433)
   if (flags.lastTick === prior?.round) return null;
-  const rem = (flags.remaining ?? dur.rounds) - 1;
+  const rem = (dur.type === "fading" ? Number(flags.value ?? flags.remaining ?? dur.rounds) : (flags.remaining ?? dur.rounds)) - 1;
   return rem <= 0 ? "end" : "tick";
+}
+/** v0.0.601: the rounds (Fading: the value) an effect has left after this count. Pure. */
+export const leftAfterTick = fl => (fl?.duration?.type === "fading" ? Number(fl.value ?? fl.remaining ?? fl.duration.rounds) : Number(fl?.remaining ?? fl?.duration?.rounds)) - 1;
+/** v0.0.601: the write of one count: Fading lowers the value too, and the name with it ("Vulnerable 2" becomes "Vulnerable 1"). Pure. */
+export function tickUpdate(fl, rem, round, baseName = "") {
+  const u = { [`flags.${F}.remaining`]: rem, [`flags.${F}.lastTick`]: round };
+  if (fl?.duration?.type === "fading") { u[`flags.${F}.value`] = rem; if (baseName) u.name = `${baseName} ${rem}`; }
+  return u;
 }
 
 export function registerEffectHooks() {
@@ -550,13 +583,14 @@ export function registerEffectHooks() {
       try {
         if (x.step === "end") await x.doc.delete();
         // v0.0.361 (PACK PERF, D31): one write with both flags (it was two, each firing every effect hook and a sheet redraw)
+        else if (x.fading) await x.doc.update(tickUpdate({ duration: { type: "fading" } }, x.rem, prior.round, baseNameOf(x.doc)));   // v0.0.601: its value too
         else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: prior.round });
         done.push(x);
       } catch (err) { console.warn(`twod12 | the duration of ${x.doc?.name} on ${x.on}`, err); }
     }
     // v0.0.362 (Lucas: the Turn Breakdown): one line "End of X's Turn" in the chat, unfolding into that turn's breakdown with what ticked and ended
     // v0.0.595 (playtest 19): after the regain of the AP (combat.mjs endOfTurn), which keeps the turn's log for this line (it wiped it before)
-    try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem })), prior); } } catch (err) { console.warn("twod12 | End of turn", err); }
+    try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), prior); } } catch (err) { console.warn("twod12 | End of turn", err); }
   });
 }
 
@@ -586,7 +620,7 @@ export function pendingSteps(combat, ended, prior) {
         const fl = Object.fromEntries(DUR_KEYS.map(k => [k, e.getFlag(F, k)]));
         let cid = ""; try { cid = combatantOf(actor, combat)?.id ?? ""; } catch (err) { /* no combatant */ }
         const step = durationStep(fl, endInfo, prior, { uuid: actor.uuid ?? "", tokenId: actor.isToken ? actor.token?.id ?? "" : "", combatantId: cid, ref: actor });
-        if (step) out.push({ doc: e, name: e.name, on: short(actor.name), step, rem: step === "tick" ? (e.getFlag(F, "remaining") ?? e.getFlag(F, "duration")?.rounds) - 1 : 0 });
+        if (step) out.push({ doc: e, name: e.name, on: short(actor.name), step, rem: step === "tick" ? leftAfterTick(fl) : 0, ...(fl.duration?.type === "fading" ? { fading: true } : {}) });
       } catch (err) { console.warn(`twod12 | the duration of ${e?.name} on ${actor?.name}`, err); }
     }
   }

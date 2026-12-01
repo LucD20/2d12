@@ -186,10 +186,10 @@ export function endableEffects(actor, which = "any") {
   const out = [];
   for (const e of actor?.effects ?? []) {
     const d = e.getFlag?.("twod12", "duration"), rem = Number(e.getFlag?.("twod12", "remaining"));
-    const timed = d?.type === "eot" || d?.type === "rounds";
+    const timed = d?.type === "eot" || d?.type === "rounds" || d?.type === "fading";   // v0.0.601: Fading, its value the rounds left
     if (!timed) continue;
-    if (which === "eot1" && !(d.type === "eot" || (d.type === "rounds" && (Number.isFinite(rem) ? rem : d.rounds) <= 1))) continue;
-    out.push({ id: e.id, name: e.name, dur: d.type === "eot" ? "EoT" : `${Number.isFinite(rem) ? rem : d.rounds} round${(Number.isFinite(rem) ? rem : d.rounds) === 1 ? "" : "s"}` });
+    if (which === "eot1" && !(d.type === "eot" || (d.type === "rounds" && (Number.isFinite(rem) ? rem : d.rounds) <= 1) || (d.type === "fading" && (Number(e.getFlag?.("twod12", "value")) || 1) <= 1))) continue;
+    out.push({ id: e.id, name: e.name, dur: d.type === "eot" ? "EoT" : d.type === "fading" ? "Fading" : `${Number.isFinite(rem) ? rem : d.rounds} round${(Number.isFinite(rem) ? rem : d.rounds) === 1 ? "" : "s"}` });
   }
   return out;
 }

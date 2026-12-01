@@ -1,0 +1,33 @@
+--- 1. Fading counts down on the rounds clock (Chapter 2)
+Vulnerable 2 (Fading): the end of Kaela's turn it was applied in: null | the orc's turn: null
+the end of Kaela's turn, round 3: tick | left: 1 | the write: {"flags.twod12.remaining":1,"flags.twod12.lastTick":3,"flags.twod12.value":1,"name":"Vulnerable 1"}
+the same round again: null | round 4, Kaela's turn: end
+its value is the clock (raised by hand to 3): tick 2
+a 2-round Vulnerable 1 keeps its value: {"flags.twod12.remaining":1,"flags.twod12.lastTick":3}
+its words: durationText: Fading | the X Turn tracker's badge: Fading
+At the end of this turn: true | Fading 2 → 1: true | a round's tick unchanged: true
+When the turn ended: now 1: true
+the sheet's and the HUD's chip: Fading
+--- 2. The same condition again: the higher value stays, with its own duration
+Vulnerable 2 (Fading) on a Vulnerable 1 (1 round): {"skip":false,"value":2,"rounds":2}
+Vulnerable 1 (1 round) on a Vulnerable 2 (Fading): kept: {"skip":true,"value":2,"rounds":0}
+Vulnerable 1 (1 round) on a Fading at 1: the new one, its duration fresh: {"skip":false,"value":1,"rounds":1}
+Vulnerable 2 (Fading) again on a Fading at 1: {"skip":false,"value":2,"rounds":2}
+without Fading, the old rule (the higher value and the longer duration): {"skip":false,"value":2,"rounds":3}
+from another source (Daunted's kind): not the same one: {"skip":false,"value":1,"rounds":1}
+createEffect uses it: true | leaves the creature's one: true | Fading without a value is 1 round: true
+--- 3. The card text and the button
+@Condition[vulnerable|value:2|fading]. | @Condition[vulnerable|value:1|rounds:1]. | @Condition[vulnerable|value:1|eot].
+@Condition[vulnerable|value:2|fading]: vulnerable 2 fading | rounds:fading too: fading
+the button reads (Fading): true | applies { type: fading, rounds: its value }: true
+--- 4. Demoralize
+Tier 1: No effect. | Tier 2: @Condition[vulnerable|value:1|rounds:1] | Tier 3: @Condition[vulnerable|value:2|fading] | automation: gold
+the book's card: ["No effect.","Vulnerable 1 (1 round).","Vulnerable 2 (Fading)."] | once per target (Special): After you use Demoralize on a creature, whatever the Tier, you can't use it on that creature again this encounter.
+the immunity kept: warned: true | marked: true
+--- 5. The token HUD's range to the target (Chapter 3: adjacent is 1, even diagonally)
+adjacent: 1 | diagonal: 1 | two away: 2 | two diagonals: 3 | a Large orc to the left, adjacent: 1
+the HUD reads it: true | the corners' gap gone: true
+--- 6. The Encounter Log: whole squares, and the last turn's AP line
+5.2: 5 | 4.6: 5 | 0.4: 1 | 0: 0
+the second archive keeps the first one's open turn: 2 true | not twice: 1 | none earlier: 1
+the archive uses it: true | logMove writes whole squares: true

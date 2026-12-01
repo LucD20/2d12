@@ -62,7 +62,7 @@ export function creatureDamageLines(a) {
     if (item) { sources.push({ name: item.name, type: item.type === "talent" ? "talent" : "feature", uuid: item.uuid ?? "", lines }); continue; }
     if (String(e.id ?? "").startsWith("passive-")) { sources.push({ name: e.name, type: "feature", uuid: "", lines }); continue; }
     const d = e.getFlag?.(F, "duration") ?? {}, left = Number(e.getFlag?.(F, "remaining") ?? d.rounds) || 0;
-    sources.push({ name: e.name, type: "effect", uuid: e.uuid ?? "", temporary: true, remaining: d.type === "rounds" && left > 0 ? left : d.type === "eot" ? "eot" : null, lines });
+    sources.push({ name: e.name, type: "effect", uuid: e.uuid ?? "", temporary: true, remaining: d.type === "rounds" && left > 0 ? left : d.type === "fading" ? (Number(e.getFlag?.(F, "value")) || left || null) : d.type === "eot" ? "eot" : null, lines });
   }
   return damageLinesFrom(sources, names);
 }

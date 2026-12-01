@@ -105,7 +105,7 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
       const vs = tg.length ? ` vs ${tg.join(", ")}${d.save ? ` (${d.save} Save)` : ""}` : "";
       return `${an(d.name)}${d.multiAp ? ` ${d.ap}${d.react ? "R" : "A"}` : ""}${vs}`;
     }
-    case "move": return `${d.mode} ${d.n}`;
+    case "move": return `${d.mode} ${wholeSquares(d.n)}`;
     case "push": return `${nm(d.target)} ${d.mode} ${d.n}${d.note ? ` (${d.note})` : ""}`;
     case "dmg": {
       const tgt = d.target ? nm(d.target) : nm(e.who);
@@ -152,10 +152,10 @@ export function turnText(turn, nm, an, { details = false } = {}) {
     let txt = lineText(e, nm, an);
     if (!mine) txt = `${nm(e.who)} ${txt}`;
     const last = parts[parts.length - 1];
-    if (e.k === "move" && last && last.k === "move" && last.mode === e.d.mode && last.mine === mine && !e.txt && (last.setup ?? "") === (e.d.setup ?? "")) { last.n += e.d.n; last.txt = `${mine ? "" : `${nm(e.who)} `}${e.d.mode} ${last.n}`; continue; }
+    if (e.k === "move" && last && last.k === "move" && last.mode === e.d.mode && last.mine === mine && !e.txt && (last.setup ?? "") === (e.d.setup ?? "")) { last.n += wholeSquares(e.d.n); last.txt = `${mine ? "" : `${nm(e.who)} `}${e.d.mode} ${last.n}`; continue; }
     if (e.k === "move" && e.d.mode === "Charge" && last?.k === "act" && last.name === "Charge" && last.mine === mine) { last.txt = `${last.txt.replace(/Charge( 2A)?$/, "Charge")} ${e.d.n}`; last.k = "charge"; continue; }
     if (e.k === "act" && last?.k === "move" && last.setup && last.setup === e.d?.name && last.mine === mine) { parts.pop(); txt = `${txt} (Setup: ${last.mode} ${last.n})`; }
-    const part = { k: e.k, mode: e.d?.mode, n: e.d?.n ?? 0, name: e.d?.name, mine, txt, free: !!e.d?.free, setup: e.d?.setup ?? "" };
+    const part = { k: e.k, mode: e.d?.mode, n: e.k === "move" ? wholeSquares(e.d?.n) : (e.d?.n ?? 0), name: e.d?.name, mine, txt, free: !!e.d?.free, setup: e.d?.setup ?? "" };
     if (part.free && last) { last.txt += `, ${txt}`; continue; }
     parts.push(part);
   }
@@ -525,7 +525,10 @@ export function logAction(actor, item, { ap = 0, targets = [], save = "", free =
   if (cardLines?.length) payload.cardLines = cardLines;
   logLine("act", refOf(actor), payload, id || null);
 }
-export const logMove = (actor, mode, n, setup = "") => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: Math.round(n * 100) / 100, ...(setup ? { setup } : {}) }, id); return id; };
+// v0.0.601 (playtest 21: "Advance 5.2"): a movement is logged in whole squares (wholeSquares)
+export const logMove = (actor, mode, n, setup = "") => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: wholeSquares(n), ...(setup ? { setup } : {}) }, id); return id; };
+/** v0.0.601: a distance the log writes, in whole squares (a piece measured with a fraction is still at least 1 square). Pure. */
+export const wholeSquares = n => (Number(n) > 0 ? Math.max(1, Math.round(Number(n))) : 0);
 export const logPush = (origin, target, mode, n, note = "") => logLine("push", refOf(origin), { target: refOf(target), mode, n, note });
 export const voidTurn = (combat, r, t, why) => send({ type: "voidTurn", r, t, why }, combat);
 export const voidLastAction = (actor, name, why) => { const c = game.combat; if (c?.started) send({ type: "voidLast", r: c.round, t: c.turn, who: refOf(actor).id, name, why }, c); };
@@ -664,6 +667,16 @@ export function closeOpenTurn(log, open) {
   if (list.some(e => e.k === "turn" && e.r === open.r && e.own?.id === open.own.id)) return list;
   return [...list, { id: `open-${open.r}-${open.own.id}`, r: open.r, t: open.t ?? 0, own: open.own, k: "turn", who: open.own, d: { apSpent: Number(open.apSpent) || 0, apMax: Number(open.apMax) || 0, apKept: Number(open.apKept) || 0, open: true } }];
 }
+/**
+ * Pure (v0.0.601, playtest 21: Sylwen's last turn had no "[AP 4/4]"): the encounter is archived twice, when it ends (askEncounterEnd, the
+ * combat still running: its open turn's AP read) and when the combat is deleted, when there may be no current turn left to read; the second
+ * archive kept only what it could read, and lost the first one's open turn. The open turns the earlier archive wrote are kept.
+ */
+export function keepOpenTurns(log, earlier) {
+  const list = log ?? [];
+  const add = (earlier ?? []).filter(e => e?.k === "turn" && e.d?.open && !list.some(x => x.k === "turn" && x.r === e.r && x.own?.id === e.own?.id));
+  return add.length ? [...list, ...add] : list;
+}
 /** The combat's current turn, for closeOpenTurn (null when none). */
 async function openTurnOf(combat) {
   const c = combat?.combatant;
@@ -688,7 +701,7 @@ export function archiveCombat(combat, outcome = "") {
   };
   const task = archiveChain.then(async () => {
     const existing = archivedEncounters().find(x => x.id === id);
-    const entry = { ...baseEntry, log: closeOpenTurn(log0, await openP), outcome: outcome || existing?.outcome || "" };
+    const entry = { ...baseEntry, log: keepOpenTurns(closeOpenTurn(log0, await openP), existing?.log), outcome: outcome || existing?.outcome || "" };
     const next = [entry, ...archivedEncounters().filter(x => x.id !== id)].slice(0, MAX_ARCHIVE);
     try { await game.settings.set(F, ARCHIVE, next); } catch (e) { console.warn("twod12 | archive encounter", e); }
     return entry;
@@ -769,7 +782,7 @@ export function registerEncLogHooks() {
     try {
       const actor = effect.parent;
       if (userId !== game.user.id || !game.combat?.started || actor?.documentName !== "Actor" || effect.getFlag?.(F, "rider") || options?.twod12Reset) return;
-      const dur = effect.getFlag?.(F, "duration")?.type === "eot" ? " (EoT)" : "";
+      const dt = effect.getFlag?.(F, "duration")?.type, dur = dt === "eot" ? " (EoT)" : dt === "fading" ? " (Fading)" : "";   // v0.0.601: Fading
       // v0.0.582 (playtest 8's report: "Aveline: Crack the Ground" read as a state of hers): an effect a Zone gives is written as being in that Zone
       logLine("cond", refOf(actor), { name: `${cleanEffectName(effect.name)}${dur}`, ...(effect.getFlag?.(F, "zoneFrom") ? { zone: true } : {}) });
     } catch (e) { console.warn("twod12 | encounter log (effect)", e); }
