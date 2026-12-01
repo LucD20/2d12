@@ -938,6 +938,10 @@ One Defense or one Modifier alone is about half a step. **The CV = the rank's CV
 
 **The presets dropped (Lucas, 2026-12-01: "should we remove presets? having a role name is good to help people know what is what, but does it help gm build npcs?", then "Yes" to Claude's proposal).** None of the four playtest creatures used a preset; each got its role through its Actions. Presets invite the colorless trap (numbers with no job), fight a creature whose idea needs Moderate numbers, and duplicate the ratings. **DECIDED:** a role is a name and a job (a label, not numbers); each role keeps a one-line hint ("Often: damage High, Health Low"); a creature's CV always comes from its own ratings. Chapter 14 "Roles" and the Glossary rewritten.
 
+### Pricing what a creature adds (2026-12-01; DECIDED, Lucas: "A is fine"; the book: Chapter 14 "Pricing what a creature adds")
+
+**The method:** an extra is priced by what it adds to a fight. Damage X: CV × √(1 + X ÷ its damage in a fight) (Minion 7, Grunt 21, Standard 42, Elite 85); Health Y: CV × √(1 + Y ÷ its Health), a Weakness dividing the same way. **A: one Reaction and one Feature at the rank's size come free** (the ranks' "damage a turn at the table" was measured with them firing; all four playtest creatures have exactly one Reaction). **Open, not decided:** the condition riders' values (Vulnerable, Grabbed, Staggered, Hindered...); the Grave Wisp's Resistance / Weakness / Immunity; whether the Goblin Sneak is restated at CV 40 for Knife in the Back (the method gives 39), left at 30 until Lucas says (he asked for no change to the creatures).
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"
