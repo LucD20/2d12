@@ -23,9 +23,9 @@ console.log("the regain is the end of the turn's (combatTurnChange: the prior co
   cb.includes("regained = await regainAtTurnEnd(combat, ended, prior)") && cb.includes('if (!key || c.getFlag(F, "apRegained") === key) return false;') && cb.includes('if (c.getFlag(F, "frozen")) return false;'));
 console.log("a card's Slowed ends once it has cost its AP (the Down rider's stays):", cb.includes('e.statuses?.has?.("slowed") && e.getFlag?.(F, "rider") !== "down"'),
   "| the rest of a Dazed is taken from the regain:", /await setAP\(c, apPerTurn\(c\), "end of turn"[\s\S]{0,400}dazeAtTurnStart\(c\)/.test(cb));
-console.log("the turn's start: only Quickened's AP, the Divine-only AP lost:", cb.includes('await setAP(c, have + q, "start of turn", { rap: { b: getRAP(c), a: 0 }, patch: { ...fresh, [`flags.${F}.rap`]: 0 } });'),
+console.log("the turn's start: only Quickened's AP, the Divine-only AP lost:", cb.includes('await setAP(c, have + q, "start of turn", { rap: { b: getRAP(c), a: 0 }, patch: { ...fresh, [`flags.${F}.rap`]: 0 }, extra: { q, full: baseAP(c.actor) } });'),
   "| no Guard from unspent AP:", cb.includes("  const guard = 0;") && !cb.includes("unusedApGuard(hadTurn, apLeft"));
-console.log("the end-of-turn line reads 'AP regained':", cb.includes('/^end of turn/i.test(why) ? "AP regained"'));
+console.log("the end-of-turn line reads 'AP regained':", cb.includes('const name = regain ? "AP regained"') && cb.includes("const regain = /^end of turn/i.test(why)"));
 
 console.log("--- (2) the repeated At-will [Strike] (Chapter 7, Strike)");
 console.log("1st / 2nd / 3rd At-will Strike:", [0, 1, 2].map(n => JSON.stringify(R.atWillRepeat(n, true))).join(" "), "| another At-will Action's 2nd:", JSON.stringify(R.atWillRepeat(1, false)));

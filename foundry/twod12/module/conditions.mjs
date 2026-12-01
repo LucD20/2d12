@@ -53,7 +53,7 @@ async function dazeOnApply(effect) {
     return effect.delete();
   }
   const { now, rest } = dazeSplit(C.getAP(c), v);
-  if (now) await C.setAP(c, C.getAP(c) - now, `${effect.name}`, { kind: "react" });
+  if (now) await C.setAP(c, C.getAP(c) - now, `${effect.name}`, { kind: "lose" });   // v0.0.595: AP lost, not a Reaction (the X Turn tracker)
   await ChatMessage.create({ content: sysLine("fa-star-half-stroke", `<b>${name}</b> is ${esc(effect.name)}: loses <b>${now} AP</b> now${rest ? `, and ${rest} from the AP it regains at the end of its turn` : ""}.`) });
   if (rest) await effect.setFlag(F, "dazeRest", rest);
   else await effect.delete();
@@ -66,7 +66,7 @@ export async function dazeAtTurnStart(c) {
   const C = await import("./combat.mjs");
   for (const e of fxList(actor).filter(x => Number(x.getFlag?.(F, "dazeRest")) > 0)) {
     const rest = Number(e.getFlag(F, "dazeRest")), have = C.getAP(c), take = Math.min(have, rest);
-    if (take) await C.setAP(c, have - take, `${e.name}`, { kind: "react" });
+    if (take) await C.setAP(c, have - take, `${e.name}`, { kind: "lose", extra: { rg: true } });   // v0.0.595: taken from the AP just regained
     await ChatMessage.create({ content: sysLine("fa-star-half-stroke", `<b>${esc(c.name)}</b>: ${esc(e.name)} takes <b>${take} AP</b> of the AP it just regained, then ends.`) });
     await e.delete();
   }

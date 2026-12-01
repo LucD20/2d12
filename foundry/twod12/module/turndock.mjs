@@ -4,11 +4,17 @@
 // included). Folded by default; each client unfolds it (a client setting); the "Turn" button that replaces Export Chat Log shows or hides it
 // (Export Chat Log moves to the Journal tab). The AP tickers, the unused AP line and the duration lines are no longer chat messages: one line
 // "End of X's Turn" is posted when a turn ends (it unfolds into that turn's breakdown). Past turns: the Encounter Log.
+// v0.0.595 (Lucas, playtest 19: "It should be a 'X Turn' tracker now"; mockup foundry/mockups/turn-tracker, design C corrected, T1 to T7): the dock
+// is "Kaela's Turn": the first line says what the turn started with and why (the AP regained at the end of the last turn, less what she paid
+// since), Quickened is a line of its own, every Action and Reaction of the turn with what it cost and the turn's pips after it (always the
+// turn's full AP: 4, a Minion 3, one more per Quickened; an AP gone before the turn or spent in it is faded, the one spent on that line ringed),
+// other creatures' Reactions in their place, muted. The End of Turn line folds to "3 of 4 AP spent · 1 lost" and ends "Regained 4 AP for the
+// next turn". Gone: "Turn start +0", the Reaction Point's diamond, the unused AP's Guard rows and the "apMax" flag.
 import { esc, perFrame } from "./util.mjs";
-import { ICON, pipsHtml } from "./ticker.mjs";
+import { ICON } from "./ticker.mjs";
+import { TWOD12 } from "./config.mjs";
 const F = "twod12";
 const num = v => Number(v) || 0;
-export const UNSPENT_AP_LINK = "Unspent AP";   // the book's heading (Chapter 2), opened like the cards' book links
 
 /** Pure: the turn's key, as the Turn Log lines carry it ("round:turn"). */
 export const turnKey = combat => `${combat?.round ?? 0}:${combat?.turn ?? 0}`;
@@ -21,74 +27,127 @@ export function roundsLeft(fl) {
   return "";
 }
 
-/**
- * Pure: the rows of "On <creature>": every Effect it has (given this turn too), then its Guard.
- * effects: [{ name, flags (the twod12 flags), disabled }]; system: { guard, apGuard }.
- */
+/** Pure: the rows of "On <creature>": every Effect it has (given this turn too), then its Guard. effects: [{ name, flags, disabled }]; system: { guard }. */
 export function onRows(effects, system = {}) {
   const rows = (effects ?? []).filter(e => !e.disabled).map(e => ({ name: String(e.name ?? ""), badge: roundsLeft(e.flags) }));
-  if (num(system.apGuard) > 0) rows.push({ name: `Guard ${num(system.apGuard)}`, why: "unused AP", badge: "1 rd", guard: true });
   if (num(system.guard) > 0) rows.push({ name: `Guard ${num(system.guard)}`, badge: "", guard: true });
   return rows;
 }
 
+/** Pure: what a line cost: its AP, plus what the AP only for [Divine] Reactions paid (Tireless Vigil). */
+const costOf = l => num(l?.s) + Math.max(0, num(l?.rb) - num(l?.ra));
+const GAIN = new Set(["start", "regain"]);
+
 /**
- * Pure: the dock's model. lines: the current creature's Turn Log; reacts: other creatures' Reaction lines in this turn ([{ who, line }]);
- * live: a movement under way { sq } (squares moved so far) or null; ticks: [{ name, on, step: "tick" | "end", rem }];
- * on: onRows(); apGuard: the Guard of its unused AP.
+ * Pure: a turn's Turn Log cut in its parts: the regain that began it (the end of the last turn, or the encounter's start), what was paid
+ * between the turns (pre), the turn's start (start: its Quickened) and the turn's own lines (turn).
  */
-export function dockModel({ who = "", round = 0, lines = [], reacts = [], live = null, ticks = [], on = [], apGuard = 0, ap = null, rap = null, max = 4, rapMax = 1 }) {
+export function turnParts(lines) {
+  const all = [...(lines ?? [])];
+  const regain = all[0]?.k === "regain" ? all[0] : null;
+  const rest = regain ? all.slice(1) : all;
+  let si = -1; for (let i = rest.length - 1; i >= 0; i--) if (rest[i]?.k === "start") { si = i; break; }
+  if (si < 0) return { regain, pre: rest.filter(l => !GAIN.has(l.k)), start: null, turn: [] };
+  return { regain, pre: rest.slice(0, si).filter(l => !GAIN.has(l.k)), start: rest[si], turn: rest.slice(si + 1).filter(l => !GAIN.has(l.k)) };
+}
+
+/** Pure: the first line's reason ("4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn"). who: the creature's name. */
+export function startReason({ regain, pre }, who = "") {
+  const out = [];
+  if (regain?.enc) out.push(`${num(regain.a)} at the start of the encounter`);
+  else if (regain) out.push(`${num(regain.a)} regained at the end of ${regain.rd ? `round ${regain.rd}` : "its last turn"}${num(regain.sl) ? ` (Slowed ${num(regain.sl)})` : ""}`);
+  for (const l of pre ?? []) {
+    const where = l.tn && l.tn !== who ? ` in ${l.tn}'s turn` : "";
+    if (l.k === "lose") out.push(l.rg ? `${l.n} took ${costOf(l)} of them` : `${l.n} took ${costOf(l)} AP${where}`);
+    else if (l.k === "react") out.push(`${l.n} (${costOf(l)}R)${where}`);
+    else if (l.k === "move" && !costOf(l)) continue;
+    else out.push(`${l.n} (${costOf(l)} AP)${where}`);
+  }
+  return out.join("; ");
+}
+
+/** Pure: the AP of a pip row: n pips, the first `on` filled, the next `sp` ringed (spent on that line), the rest faded. */
+export function pipRow(n, on, sp = 0) {
+  const out = [];
+  for (let i = 0; i < Math.max(0, num(n)); i++) out.push(i < num(on) ? '<i class="on"></i>' : (i < num(on) + num(sp) ? '<i class="sp"></i>' : "<i></i>"));
+  return `<span class="tt-pips">${out.join("")}</span>`;
+}
+
+/** Pure: the End of Turn line's lines: the turn's log the regain kept (endLog, when it names this turn: apTurn), else the Turn Log as it is. */
+export function endLines(endLog, apTurn, turnLog, ap) {
+  if (endLog?.key && endLog.key === apTurn) return { lines: endLog.lines ?? [], regain: endLog.regain ?? null, ap: endLog.regain ? num(endLog.regain.b) : num(ap) };
+  return { lines: turnLog ?? [], regain: null, ap: num(ap) };
+}
+
+/**
+ * Pure: the tracker's model. lines: the creature's Turn Log (turnParts); reacts: other creatures' lines in this turn ([{ who, line }]);
+ * live: a movement under way { sq, of } or null; ticks: [{ name, on, step: "tick" | "end", rem }]; on: onRows(); ap: its AP now;
+ * base: the AP a turn regains at most (4, a Minion 3); regain: for an ended turn, the regain that closed it (its "Regained N AP" line).
+ */
+export function dockModel({ who = "", round = 0, lines = [], reacts = [], live = null, ticks = [], on = [], ap = null, base = TWOD12.apPerTurn, regain = null }) {
+  const parts = turnParts(lines);
+  const { start } = parts;
+  const q = start ? (start.q !== undefined ? num(start.q) : Math.max(0, num(start.a) - num(start.b))) : 0;
+  const started = start ? num(start.b) : (parts.pre.at(-1)?.a ?? parts.regain?.a ?? num(ap));
+  const full0 = num(start?.full ?? parts.regain?.full) || num(base) || TWOD12.apPerTurn;
   const rows = [];
-  for (const l of lines ?? []) {
-    rows.push({ kind: l.k, name: l.n + (l.k === "move" && (l.sq ?? null) !== null ? ` ${l.sq}` : ""), live: !!l.live, line: l, sq: l.sq });
-    if (l.k === "start" && num(apGuard) > 0) rows.push({ kind: "guard", name: `Guard ${num(apGuard)}`, why: "unused AP", badge: "1 rd" });
+  for (const l of parts.turn) {
+    const moving = l.k === "move" && l.live;
+    let name = String(l.n ?? "");
+    if (l.k === "move" && moving && live) name += ` ${Math.round(num(live.sq) * 100) / 100}${num(live.of) ? ` of ${num(live.of)}` : ""} sq`;
+    else if (l.k === "move" && (l.sq ?? null) !== null) name += ` ${l.sq} sq`;
+    rows.push({ kind: l.k, name, cost: costOf(l), react: l.k === "react", live: moving, on: num(l.a), sp: num(l.s), t: l.t });
   }
-  if (live) { const r = [...rows].reverse().find(x => x.live); if (r) r.name = `${r.line.n} ${Math.round(num(live.sq) * 100) / 100}`; }
-  for (const { who: w, line } of reacts ?? []) rows.push({ kind: "react", name: `${w}: ${line.n}`, line, other: true });
-  return { who, round, rows, ticks: ticks ?? [], on: on ?? [], ap, rap, max, rapMax };
+  // T4: other creatures' Reactions in their place among the turn's lines (by when they happened), muted, costing her nothing
+  for (const { who: w, line } of reacts ?? []) {
+    const row = { kind: "react", name: `${w}: ${line.n}`, cost: costOf(line), other: true, t: line.t };
+    const at = line.t === undefined ? -1 : rows.findIndex(r => r.t !== undefined && r.t > line.t);
+    if (at < 0) rows.push(row); else rows.splice(at, 0, row);
+  }
+  const high = Math.max(0, ...rows.filter(r => !r.other).map(r => r.on + r.sp));
+  const full = Math.max(full0 + q, started + q, high, num(ap));
+  const spent = rows.filter(r => !r.other).reduce((n, r) => n + r.cost, 0);
+  return { who, round, full, ap: ap === null || ap === undefined ? null : num(ap), started, q, gained: start ? Math.max(0, num(start.a) - num(start.b)) : 0,
+    why: startReason(parts, who), rows, ticks: ticks ?? [], on: on ?? [], spent, lost: num(ap),
+    regained: regain ? { n: num(regain.a), sl: num(regain.sl) } : null };
 }
 
-const badge = (txt, cls = "rd") => (txt ? `<span class="td-badge ${cls}">${esc(txt)}</span>` : "");
-const unspent = () => `<a class="td-link" data-twod12-book="${UNSPENT_AP_LINK}">unused AP</a>`;
-/** Pure: the header's pips (AP left, then the Reaction Point). */
-export function headPips(ap, rap, max, rapMax = 1) {
-  if (ap === null || ap === undefined) return "";
-  const m = Math.max(1, num(max), num(ap));
-  const out = []; for (let i = 0; i < m; i++) out.push(`<i class="${i < num(ap) ? "on" : ""}"></i>`);
-  if (rap !== null && rap !== undefined && Math.max(num(rapMax), num(rap)) > 0) {   // v0.0.535: no Reaction Point: a diamond only for Tireless Vigil's AP
-    const rm = Math.max(1, num(rapMax), num(rap));
-    out.push(`<b class="hsep"></b><i class="r${num(rap) >= 1 ? " on" : ""}"></i>`);   // v0.0.394: a hairline, as the HUD
-    for (let i = 1; i < rm; i++) out.push(`<i class="r${i < num(rap) ? " on" : ""}"></i>`);
-  }
-  return `<span class="td-pips">${out.join("")}</span>`;
-}
-const tickBadge = t => (t.step === "end" ? badge(t.done ? "ended" : "ends", "end") : badge(t.done ? `${t.rem} rd left` : `${t.rem + 1} → ${t.rem}`, "tick"));
+const tickBadge = t => (t.step === "end" ? `<span class="tt-bd end">${t.done ? "ended" : "ends"}</span>` : `<span class="tt-bd">${t.done ? `${t.rem} rd left` : `${t.rem + 1} → ${t.rem} rd`}</span>`);
+const shield = '<i class="fa-solid fa-shield-halved"></i>';
+const possessive = n => `${n}'s`;
 
-/** Pure: the body (the timeline, the end of the turn, the creature's Effects). done: the turn has ended (the ticks happened). */
+/** Pure: the body (the turn's lines, the end of the turn, the creature's Effects; after an ended turn, the AP regained). done: the turn has ended. */
 export function bodyHtml(m, { done = false } = {}) {
-  const row = r0 => {
-    const r = done && r0.live ? { ...r0, live: false } : r0;   // an ended turn shows no movement "still going"
-    if (r.kind === "guard") return `<div class="td-r"><span class="td-ic guard"><i class="fa-solid fa-shield-halved"></i></span><span class="td-nm"><b class="td-g">${esc(r.name)}</b> (${unspent()})</span>${badge(r.badge)}</div>`;
-    const cls = r.kind === "move" ? "mv" : (r.kind === "react" ? "rx" : "ap");
-    const cost = r.kind === "start" ? `<span class="td-c ap">${esc(r.line.c)}</span>` : pipsHtml(r.line, true);
-    return `<div class="td-r${r.live ? " now" : ""}"><span class="td-ic ${cls}">${ICON[r.kind] ?? ICON.act}</span><span class="td-nm">${esc(r.name)}${r.kind === "move" && (r.sq !== undefined || r0.live) ? " sq" : ""}${r.live ? '<span class="td-live" aria-label="Still moving"></span>' : ""}</span>${cost}</div>`;
+  const first = `<div class="tt-r tt-first"><span class="tt-ic ap">${ICON.start}</span><span class="tt-nm">Started with ${m.started} AP${m.why ? `<small>${esc(m.why)}</small>` : ""}</span>${pipRow(m.full, m.started)}</div>`;
+  const quick = m.q ? `<div class="tt-r"><span class="tt-ic ap">${ICON.start}</span><span class="tt-nm">Quickened ${m.q}, +${m.gained}</span>${pipRow(m.full, m.started + m.gained)}</div>` : "";
+  const row = r => {
+    if (r.other) return `<div class="tt-r tt-oth"><span class="tt-ic rx">${ICON.react}</span><span class="tt-nm">${esc(r.name)} <span class="tt-on">(its ${r.cost}R)</span></span><span></span></div>`;
+    const live = r.live && !done;
+    const cls = r.kind === "move" ? "mv" : (r.react ? "rx" : "ap");
+    const cost = r.cost || r.kind !== "move" ? ` <span class="tt-cst">−${r.cost}${r.react ? "R" : ""}</span>` : "";
+    return `<div class="tt-r${live ? " now" : ""}"><span class="tt-ic ${cls}">${ICON[r.kind] ?? ICON.act}</span><span class="tt-nm">${esc(r.name)}${cost}${live ? '<span class="tt-live" aria-label="Still moving"></span>' : ""}</span>${pipRow(m.full, r.on, r.sp)}</div>`;
   };
-  const tl = m.rows.length ? m.rows.map(row).join("") : `<div class="td-r td-none">Nothing yet.</div>`;
-  const ticks = m.ticks.length ? `<div class="td-sep">${done ? "When the turn ended" : "At the end of this turn"}</div>${m.ticks.map(t => `<div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">${esc(t.name)}${t.on ? ` <span class="td-on">on ${esc(t.on)}</span>` : ""}</span>${tickBadge({ ...t, done })}</div>`).join("")}` : "";
-  const on = `<div class="td-sep">On ${esc(m.who)}</div>${m.on.length ? m.on.map(r => `<div class="td-r"><span class="td-ic${r.guard ? " guard" : ""}">${r.guard ? '<i class="fa-solid fa-shield-halved"></i>' : "●"}</span><span class="td-nm">${r.guard ? `<b class="td-g">${esc(r.name)}</b>${r.why ? ` (${unspent()})` : ""}` : esc(r.name)}</span>${badge(r.badge)}</div>`).join("") : `<div class="td-r td-none">No Effects.</div>`}`;
-  return `<div class="td-tl">${tl}${ticks}${on}</div>`;
+  const led = `<div class="tt-led">${first}${quick}${m.rows.map(row).join("")}</div>`;
+  const ticks = m.ticks.length ? `<div class="tt-sec">${done ? "When the turn ended" : "At the end of this turn"}</div>${m.ticks.map(t => `<div class="tt-r"><span class="tt-ic">⏳</span><span class="tt-nm">${esc(t.name)}${t.on ? ` <span class="tt-on">on ${esc(t.on)}</span>` : ""}</span>${tickBadge({ ...t, done })}</div>`).join("")}` : "";
+  const on = `<div class="tt-sec">On ${esc(m.who)}</div>${m.on.length ? m.on.map(r => `<div class="tt-r"><span class="tt-ic${r.guard ? " gd" : ""}">${r.guard ? shield : "●"}</span><span class="tt-nm${r.guard ? " gd" : ""}">${esc(r.name)}</span><span class="tt-bd">${esc(r.badge ?? "")}</span></div>`).join("") : '<div class="tt-r tt-none">No Effects.</div>'}`;
+  const after = done && m.regained ? `<div class="tt-sec">After the turn</div><div class="tt-r"><span class="tt-ic ap">${ICON.start}</span><span class="tt-nm tt-wrap">Regained <b class="tt-apn">${m.regained.n} AP</b> for the next turn${m.regained.sl ? ` <span class="tt-on">(Slowed ${m.regained.sl})</span>` : ""}</span><span></span></div>` : "";
+  return `${led}${ticks}${on}${after}`;
 }
 
 /** Pure: the dock. open: unfolded on this client. */
 export function dockHtml(m, open = false) {
-  return `<div class="twod12 twod12-dock${open ? " open" : ""}"><div class="td-hd" data-twod12-dock="fold"><span class="td-ttl">Turn</span><span class="td-who">${esc(m.who)}</span><span class="td-rd">Round ${esc(String(m.round))}</span><span class="td-sp">${headPips(m.ap, m.rap, m.max, m.rapMax)}<span class="td-chev">▲</span></span></div><div class="td-body">${bodyHtml(m)}</div></div>`;
+  const ap = m.ap ?? 0;
+  return `<div class="twod12 twod12-dock tt${open ? " open" : ""}"><div class="tt-hd" data-twod12-dock="fold"><span class="tt-ttl">${esc(possessive(m.who))} Turn</span><span class="tt-rd">Round ${esc(String(m.round))}</span><span class="tt-sp">${pipRow(m.full, ap)}<span class="tt-sum"><b class="tt-apn">${ap}</b>/${m.full}</span><span class="tt-chev">▲</span></span></div><div class="tt-body">${bodyHtml(m)}</div></div>`;
 }
 
-/** Pure: the chat line posted when a turn ends: one line that unfolds into the turn's breakdown. */
+/** Pure: the folded End of Turn line's words (T5): "3 of 4 AP spent · 1 lost". */
+export function endSummary(m) {
+  return `${m.spent} of ${m.started + m.gained} AP spent${m.lost ? ` · <span class="tt-lost">${m.lost} lost</span>` : ""}`;
+}
+
+/** Pure: the chat line posted when a turn ends: one line that unfolds into the turn. */
 export function endCardHtml(m) {
-  const ended = m.ticks.filter(t => t.step === "end").length, ticked = m.ticks.length - ended;
-  const tail = [ticked ? `${ticked} ticked` : "", ended ? `${ended} ended` : ""].filter(Boolean).join(" · ");
-  return `<details class="twod12 chat turnend"><summary><span class="td-ttl">End of ${esc(m.who)}'s Turn</span>${tail ? `<span class="td-rd">${esc(tail)}</span>` : ""}<span class="td-sp">${headPips(m.ap, m.rap, m.max, m.rapMax)}<span class="td-chev">▶</span></span></summary>${bodyHtml(m, { done: true })}</details>`;
+  return `<details class="twod12 chat turnend tt"><summary class="tt-hd"><span class="tt-ttl">End of ${esc(possessive(m.who))} Turn</span><span class="tt-sp"><span class="tt-sum">${endSummary(m)}</span><span class="tt-chev">▶</span></span></summary><div class="tt-body">${bodyHtml(m, { done: true })}</div></details>`;
 }
 
 /* ------------------------------------------------------------------ reading the world */
@@ -104,24 +163,22 @@ let stepper = null;   // effects.mjs pendingSteps, set by registerTurnDock (no i
 const pendingSteps = (...a) => (stepper ? stepper(...a) : []);
 
 /** The model for a combatant's turn, read from the world. ticks: given (the end card passes what happened), else what will happen. */
-export function modelFor(combat, c, { ticks = null, key = null, round = null } = {}) {   // key / round: an ended turn's (the end card)
+export function modelFor(combat, c, { ticks = null, key = null, round = null, ended = false } = {}) {   // key / round: an ended turn's (the end card)
   const a = c?.actor;
   key ??= turnKey(combat);
-  const lines = c?.getFlag?.(F, "turnLog") ?? [];
+  // v0.0.595: an ended turn reads the log its regain kept (endLog), else the Turn Log as it is (no regain: a swap)
+  const end = ended ? endLines(c?.getFlag?.(F, "endLog"), c?.getFlag?.(F, "apTurn"), c?.getFlag?.(F, "turnLog"), c?.getFlag?.(F, "ap")) : null;
+  const lines = end ? end.lines : (c?.getFlag?.(F, "turnLog") ?? []);
   const reacts = [];
   for (const o of combat?.combatants ?? []) {
     if (o.id === c?.id || (o.hidden && !game.user?.isGM)) continue;
     for (const l of o.getFlag?.(F, "turnLog") ?? []) if (l.k === "react" && l.at === key) reacts.push({ who: firstName(o.name), line: l });
   }
   let live = null;
-  if (lines.some(l => l.live)) { const L = lines.findLast(l => l.live); const left = num(c.getFlag(F, "freeMove")) + num(c.getFlag(F, "evadeMove")) + num(c.getFlag(F, "moveLeft")); live = { sq: Math.max(0, num(L.g) - left) }; }
+  if (!end && lines.some(l => l.live)) { const L = lines.findLast(l => l.live); const left = num(c.getFlag(F, "freeMove")) + num(c.getFlag(F, "evadeMove")) + num(c.getFlag(F, "moveLeft")); live = { sq: Math.max(0, num(L.g) - left), of: num(L.g) }; }
   const fx = [...(a?.effects ?? [])].map(e => ({ name: e.name, disabled: e.disabled, flags: e.flags?.[F] ?? {} }));
-  const role = String(a?.system?.role ?? "");
-  const baseMax = role === "minion" ? 2 : role === "boss" ? 6 : 4;
-  const maxAp = Math.max(1, num(c?.getFlag?.(F, "apMax")) || baseMax, num(c?.getFlag?.(F, "ap")));
-  const rapMax = Math.max(num(c?.getFlag?.(F, "rapMax")), num(c?.getFlag?.(F, "rap")));   // v0.0.535: no Reaction Point by default
-  return dockModel({ who: firstName(c?.name ?? ""), round: round ?? combat?.round ?? 0, lines, reacts, live, ticks: ticks ?? ticksAt(combat, c), on: onRows(fx, a?.system ?? {}), apGuard: a?.system?.apGuard ?? 0,
-    ap: c?.getFlag?.(F, "ap") ?? null, rap: c?.getFlag?.(F, "rap") ?? null, max: maxAp, rapMax });
+  return dockModel({ who: firstName(c?.name ?? ""), round: round ?? combat?.round ?? 0, lines, reacts, live, ticks: ticks ?? ticksAt(combat, c), on: onRows(fx, a?.system ?? {}),
+    ap: end ? end.ap : (c?.getFlag?.(F, "ap") ?? null), base: num(a?.system?.apPerTurn) || TWOD12.apPerTurn, regain: end?.regain ?? null });
 }
 const firstName = n => String(n ?? "").replace(/\s*\(.*\)\s*$/, "");
 
@@ -241,11 +298,9 @@ export function registerTurnDock({ pendingSteps: ps } = {}) {
   if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") new MutationObserver(muts => { if (muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-action="export"]') || n.querySelector?.('[data-action="export"]'))))) turnButtonsSoon(); }).observe(document.body, { childList: true, subtree: true });
   for (const h of ["createCombat", "deleteCombat", "updateCombat", "combatStart", "combatTurnChange", "createCombatant", "updateCombatant", "deleteCombatant",
     "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "updateRegion", "deleteRegion", "canvasReady"]) Hooks.on(h, drawSoon);
-  Hooks.on("updateActor", (a, ch) => { if (ch?.system && ("guard" in ch.system || "apGuard" in ch.system)) drawSoon(); });
+  Hooks.on("updateActor", (a, ch) => { if (ch?.system && "guard" in ch.system) drawSoon(); });
   // the fold, per client
   if (typeof document !== "undefined") document.addEventListener("click", async ev => {
-    const link = ev.target?.closest?.(".twod12-dock .td-link, .twod12.chat.turnend .td-link");
-    if (link) { ev.preventDefault(); ev.stopPropagation(); const { openBook } = await import("./inline.mjs"); return openBook({ ref: link.dataset.twod12Book, doc: "Chapter 2" }); }
     const hd = ev.target?.closest?.('[data-twod12-dock="fold"]');
     if (!hd) return;
     await game.settings.set(F, "turnDockOpen", !opened());
@@ -256,7 +311,7 @@ export function registerTurnDock({ pendingSteps: ps } = {}) {
 /** GM, when a turn ends: the "End of X's Turn" line (what ticked and ended is passed by the durations hook, after it applied them). */
 export async function postTurnEnd(combat, c, ticks, prior = null) {
   if (!c || !combat || typeof globalThis.ChatMessage === "undefined") return;
-  const m = modelFor(combat, c, { ticks, key: prior ? `${prior.round}:${prior.turn}` : null, round: prior?.round ?? null });
-  if (!m.rows.length && !ticks.length) return;
+  // v0.0.595: the log its regain kept (endLog), so the turn's Actions are on the line (playtest 19: the regain wiped them)
+  const m = modelFor(combat, c, { ticks, key: prior ? `${prior.round}:${prior.turn}` : null, round: prior?.round ?? null, ended: true });
   await ChatMessage.create({ content: endCardHtml(m), flags: { [F]: { turnEnd: { combatantId: c.id, round: combat.round } } } });
 }

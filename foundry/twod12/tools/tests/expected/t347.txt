@@ -1,0 +1,14 @@
+--- the Turn Log before the turn ends
+regain AP regained | react Overwatch | start Turn start | act Mark Quarry | act Hunter's Volley
+--- the turn changes: the regain (combat.mjs) and the End of Turn line (effects.mjs) start together
+the Turn Log now (the next turn's): regain AP regained +4 | AP: 4
+kept for the End line: 2:k AP regained, Overwatch, Turn start, Mark Quarry, Hunter's Volley | the regain's line: AP regained 0 lost
+the End of Turn line keeps the turn's Actions: true | its line: End of Kaela's Turn 3 of 3 AP spent ▶
+unfolded: ◆ Started with 3 AP | 4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn ✦ Mark Quarry −1 ✦ Hunter's Volley −2 On Kaela No Effects. After the turn ◆ Regained 4 AP for the next turn
+--- the other order: the End line before the regain (nothing to wait for), then the regain
+the Actions on the line: true | its line: End of Kaela's Turn 3 of 3 AP spent ▶
+--- what the bug did: the regain's line alone starts the next turn's log
+nextLog with a regain: AP regained | endLogOf: {"key":"2:k","lines":[{"n":"A"}],"regain":null}
+no write failed: true
+--- the wiring
+the hook registers the end before it awaits: true | the regain keeps the log in the same write: true | the durations hook waits: true

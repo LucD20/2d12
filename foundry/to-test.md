@@ -77,6 +77,18 @@ Expect: The Charge's Line bar opens at once (no need to click the card's button)
 
 ## Starting a combat
 
+### turn-tracker · v0.0.595 · The Turn dock is "Kaela's Turn"
+Do: Make a new world and start a combat with Kaela and an Orc Warrior. In the Orc Warrior's turn, have Kaela use Overwatch. In Kaela's turn, open the dock above the chat input (its header), use Mark Quarry, then Advance (watch the dock while she moves), and have the Orc Warrior react if it can.
+Expect: The header reads "Kaela's Turn", the round, 4 pips and "3/4" at her turn's start (the 4th pip faded). The first line reads "Started with 3 AP" and under it "4 at the start of the encounter; Overwatch (1R) in Orc Warrior's turn" (from round 2 on: "4 regained at the end of round 1"). Mark Quarry reads "−1" with its pips (one ringed); the Advance counts up "N of 6 sq" with a green dot while she moves; the Orc Warrior's Reaction sits where it happened, muted, "(its 1R)", with no pips. No "Turn start +0", no diamond after the pips, no "Guard (unused AP)" row. Heads in plain sentence case, the rounds as plain text. Dark and light both read.
+
+### turn-end-line · v0.0.595 · The End of Turn line keeps the turn
+Do: End Kaela's turn above (after her Actions); then put Slowed 1 on Durgan, have him use one 1 AP Action in his turn and end it with AP left.
+Expect: "End of Kaela's Turn" folded reads "3 of 3 AP spent" (the AP she started with); opened, it lists every Action of her turn (not only "AP regained"), what ticked, her Effects, and ends "Regained 4 AP for the next turn". Durgan's reads "1 of 4 AP spent · 3 lost" (the lost in red) and ends "Regained 3 AP for the next turn (Slowed 1)"; his next turn's first line says "3 regained at the end of round N (Slowed 1)".
+
+### turn-tracker-quick · v0.0.595 · Quickened in the tracker
+Do: Give Sylwen Quickened 1 before her turn, then start her turn and open the dock.
+Expect: 5 pips while Quickened gives its AP; a line of its own "Quickened 1, +1" under "Started with 4 AP"; the folded End of Turn line counts "of 5 AP spent".
+
 ### squad-unselect · v0.0.588 · Picking a Minion after a PC's turn
 Do: With Kaela selected, End Turn into the Goblin Sneaks' squad.
 Expect: The "Which one goes now?" bar shows, and clicking empty map unselects Kaela; clicking a goblin's token selects it.

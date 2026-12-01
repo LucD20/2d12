@@ -7,7 +7,7 @@
 import { esc } from "./util.mjs";
 const F = "twod12";
 
-export const ICON = { start: "◆", move: "➤", act: "✦", react: "↺" };   // ◆ ➤ ✦ ↺
+export const ICON = { start: "◆", regain: "◆", quick: "◆", move: "➤", act: "✦", react: "↺" };   // ◆ ➤ ✦ ↺
 
 /** Pure: a log line. kind start | move | act | react; before / after: the AP around it; max: how many pips. */
 export function makeLine(kind, name, before, after, max, rap = null) {
@@ -17,8 +17,10 @@ export function makeLine(kind, name, before, after, max, rap = null) {
   // v0.0.243 (pack R): the Reaction Point on the line (rb / ra: before and after); a Reaction's cost counts what the Reaction Point paid too.
   const rb = rap ? Math.max(0, Math.round(Number(rap.b) || 0)) : undefined, ra = rap ? Math.max(0, Math.round(Number(rap.a) || 0)) : undefined;
   const rSpent = rap ? Math.max(0, rb - ra) : 0;
-  const cost = kind === "start" ? `+${Math.max(0, a - b)}${rap && ra > rb ? " +R" : ""}` : (kind === "react" ? `−${spent + rSpent}R` : `−${spent} AP`);
-  return { k: kind, n: String(name ?? ""), c: cost, b, a, s: kind === "start" ? 0 : spent, m, ...(rap ? { rb, ra } : {}) };
+  // v0.0.595: "regain" (the AP regained at the end of a turn: b the AP lost, a the AP regained) begins the next turn's log
+  const gain = kind === "start" || kind === "regain";
+  const cost = kind === "regain" ? `+${a}` : gain ? `+${Math.max(0, a - b)}${rap && ra > rb ? " +R" : ""}` : (kind === "react" ? `−${spent + rSpent}R` : `−${spent} AP`);
+  return { k: kind, n: String(name ?? ""), c: cost, b, a, s: gain ? 0 : spent, m, ...(rap ? { rb, ra } : {}) };
 }
 
 /** Pure: the pips of a line: filled = AP left after it, a red ring = spent on this line, grey = spent before it (or not there); then the Reaction Point as a diamond. */
@@ -39,11 +41,22 @@ export function tickerHtml(who, lines) {
   return `<div class="twod12 chat ticker"><details class="tk ${kindCls}"><summary><span class="tk-ico">${ICON[last.k] ?? ICON.act}</span><span class="tk-who">${esc(who)}</span><span class="tk-act">${esc(last.n)}</span><span class="tk-cost">${esc(last.c)}</span><span class="tk-sp">${pipsHtml(last)}<span class="tk-chev">&#9654;</span></span></summary><div class="tl">${log}</div></details></div>`;
 }
 
-/** Pure: the log after an event: a turn start begins a new one; anything else is added. */
-export const nextLog = (log, line) => (line.k === "start" ? [line] : [...(log ?? []), line]);
+/**
+ * Pure: the log after an event. v0.0.595 (the X Turn tracker, Lucas's T2): the AP regained at the end of a turn begin the next turn's log (what
+ * the creature pays between its turns stays in it, so its next turn says why it starts with fewer); anything else, the turn's start included, is added.
+ */
+export const nextLog = (log, line) => (line.k === "regain" ? [line] : [...(log ?? []), line]);
 
-/** v0.0.362: the turn a line happened in ("round:turn"), so the Turn Breakdown shows another creature's Reaction in the turn it was used. */
-export const stamp = line => { const c = globalThis.game?.combat; return c ? { ...line, at: `${c.round ?? 0}:${c.turn ?? 0}` } : line; };
+/**
+ * v0.0.362: the turn a line happened in ("round:turn"), so the Turn Breakdown shows another creature's Reaction in the turn it was used.
+ * v0.0.595: and when (t, to put every creature's lines of a turn in order) and in whose turn (tn, the first line's "in Orc Warrior's turn").
+ */
+export const stamp = line => {
+  const c = globalThis.game?.combat;
+  if (!c) return line;
+  const tn = String(c.combatant?.name ?? "").replace(/\s*\(.*\)\s*$/, "");
+  return { ...line, at: `${c.round ?? 0}:${c.turn ?? 0}`, t: line.t ?? Date.now(), ...(tn ? { tn } : {}) };
+};
 
 /**
  * Add an event to a combatant's Turn Log. v0.0.362 (Lucas: "it should all go into the Turn Breakdown"): the Turn Breakdown dock at the bottom

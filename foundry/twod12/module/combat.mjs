@@ -97,7 +97,9 @@ export function pickAmbiguous(list, currentId, controlledTokenIds = []) {
 
 
 /** Set a combatant's AP and say so in the chat. */
-export async function setAP(c, value, why = "", { quiet = false, reaction = false, kind: as = "", rap = null, patch = null } = {}) {   // patch (v0.0.361): more of the combatant's changes, written with the AP in one update
+export async function setAP(c, value, why = "", { quiet = false, reaction = false, kind: as = "", rap = null, patch = null, extra = null, archive = null } = {}) {   // patch (v0.0.361): more of the combatant's changes, written with the AP in one update
+  // extra (v0.0.595): more fields on the Turn Log line (the regain's Slowed and round, the turn start's Quickened); archive: the ended turn's key,
+  // its Turn Log kept as flags.twod12.endLog (with the regain's line) for the End of Turn line, written in the same update
   // Nobody holds more than their most AP (4, or more while Quickened); the GM's own edits in the tracker are not limited.
   const want = Math.max(0, Math.round(Number(value) || 0));
   const from = getAP(c), to = why === "edited" ? want : Math.min(want, Math.max(apMax(c), from));
@@ -105,21 +107,29 @@ export async function setAP(c, value, why = "", { quiet = false, reaction = fals
   const rapLine = rap ?? { b: getRAP(c), a: getRAP(c) };   // the Reaction Point on the line's pips (v0.0.243)
   // v0.0.200 (Lucas, design M1 + L3): a ticker with the Turn Log instead of "AP 5 → 4 (…)". A movement posts its own line when it ends
   // (move.mjs); an edit in the tracker or the strip posts nothing.
-  const start = /^(start of turn|swapped in|end of turn)/i.test(why);
+  // v0.0.595 (the X Turn tracker): the AP regained at the end of a turn are a "regain" line (it begins the next turn's log); the turn's start is added to it
+  const regain = /^end of turn/i.test(why), start = regain || /^(start of turn|swapped in)/i.test(why);
   const off = !start && game.combat?.combatant?.id !== c.id;   // spent in someone else's turn: a Reaction
-  const kind = as || (start ? "start" : (reaction || off ? "react" : "act"));
-  const name = /^end of turn/i.test(why) ? "AP regained" : start ? "Turn start" : String(why).replace(/^swap with /i, "Swap with ");
-  const line = quiet || why === "edited" ? null : makeLine(kind, name, from, to, Math.max(apMax(c), from, to), rapLine);
+  const kind = as || (regain ? "regain" : start ? "start" : (reaction || off ? "react" : "act"));
+  const name = regain ? "AP regained" : start ? "Turn start" : String(why).replace(/^swap with /i, "Swap with ");
+  const made = quiet || why === "edited" ? null : makeLine(kind, name, from, to, Math.max(apMax(c), from, to), rapLine);
+  const line = made && extra ? { ...made, ...extra } : made;
   // v0.0.361 (PACK PERF, D27): a turn start writes its fresh flags, the AP and the Turn Log in one update (it was three writes, each redrawing the sheets)
   if (patch) {
-    const lines = line ? nextLog(c.getFlag?.(F, "turnLog") ?? [], stamp(line)) : null;
-    await c.update({ ...patch, [`flags.${F}.ap`]: to, ...(lines ? { [`flags.${F}.turnLog`]: lines } : {}) });
+    const old = c.getFlag?.(F, "turnLog") ?? [], stamped = line ? stamp(line) : null;
+    const lines = stamped ? nextLog(old, stamped) : null;
+    // v0.0.595 (playtest 19's bug: the regain wiped the Turn Log before the End of Turn line read it): the ended turn's log is kept first
+    const kept = archive ? { [`flags.${F}.endLog`]: endLogOf(archive, old, stamped) } : {};
+    await c.update({ ...patch, ...kept, [`flags.${F}.ap`]: to, ...(lines ? { [`flags.${F}.turnLog`]: lines } : {}) });
     if (line) await logEvent(c, line, { lines });
     return;
   }
   await c.setFlag(F, "ap", to);
   if (line) await logEvent(c, line);
 }
+
+/** v0.0.595. Pure: what the regain keeps of the turn that ended (flags.twod12.endLog): its key (apTurn), its Turn Log, the regain's own line. */
+export const endLogOf = (key, lines, regain = null) => ({ key: String(key ?? ""), lines: [...(lines ?? [])], regain: regain ?? null });
 
 /** The Reaction Point: set it (1 at the start of the turn, 0 when spent) without a line of its own. */
 export const setRAP = (c, n) => c.setFlag(F, "rap", Math.max(0, Math.min(rapMaxOf(c), Math.trunc(Number(n)) || 0)));
@@ -363,7 +373,9 @@ export class TwoD12Combat extends Combat {
 /** v0.0.535 (book, Chapter 2, Action Points): every creature starts an encounter with 4 AP (a Minion 3), so it can react before its first turn. GM only. */
 export async function encounterAP(combat) {
   if (!game.user.isActiveGM) return;
-  for (const c of combat?.combatants ?? []) await c.update({ [`flags.${F}.ap`]: baseAP(c.actor), [`flags.${F}.rap`]: 0, ...unset(`flags.${F}.apRegained`) });
+  // v0.0.595 (the X Turn tracker): its Turn Log begins with them ("Started with 4 AP: 4 at the start of the encounter")
+  for (const c of combat?.combatants ?? []) await c.update({ [`flags.${F}.ap`]: baseAP(c.actor), [`flags.${F}.rap`]: 0, ...unset(`flags.${F}.apRegained`), ...unset(`flags.${F}.endLog`),
+    [`flags.${F}.turnLog`]: [{ ...makeLine("regain", "Encounter start", 0, baseAP(c.actor), baseAP(c.actor)), enc: true, full: baseAP(c.actor), t: Date.now() }] });
 }
 /**
  * v0.0.535 (the action economy, Lucas 2026-11-27; book, Chapter 2): at the end of a creature's turn it regains its AP: the ones left are lost and it
@@ -377,7 +389,9 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   const key = c.getFlag(F, "apTurn");
   if (!key || c.getFlag(F, "apRegained") === key) return false;
   const slowed = slowedOf(c.actor);
-  await setAP(c, apPerTurn(c), "end of turn", { rap: { b: getRAP(c), a: rapAtRegain(c) }, patch: { [`flags.${F}.apRegained`]: key, [`flags.${F}.rap`]: rapAtRegain(c) } });
+  // v0.0.595: the line says the Slowed and the round of the turn that ended (the next turn's "4 regained at the end of round 1"); the turn's log is kept
+  await setAP(c, apPerTurn(c), "end of turn", { rap: { b: getRAP(c), a: rapAtRegain(c) }, patch: { [`flags.${F}.apRegained`]: key, [`flags.${F}.rap`]: rapAtRegain(c) },
+    extra: { rd: parseInt(String(key), 10) || prior?.round || combat.round, ...(slowed ? { sl: slowed } : {}), full: baseAP(c.actor) }, archive: key });
   try { const { dazeAtTurnStart } = await import("./conditions.mjs"); await dazeAtTurnStart(c); } catch (e) { console.warn("twod12 | Dazed", e); }   // the rest of a Dazed
   const a = c.actor;
   if (slowed && a?.isOwner) {
@@ -422,6 +436,36 @@ async function regainMissed(combat, ended, prior) {
   }
 }
 
+/* ---- the end of a turn: the creature whose turn ended regains its AP (v0.0.535) ---- */
+// v0.0.595 (playtest 19: "AP regained +4" wiped the turn's Actions from the End of Turn line): both turn-change hooks ran at once. The durations
+// hook (effects.mjs) now waits for this (turnEndSettled) before it posts the End of Turn line, and the regain keeps the turn's log (endLog).
+const TURN_ENDS = new Map();   // combat id -> the end of its last turn (a promise, settled once the regain is written)
+/** The end of the combat's last turn, once its regain is written (resolved at once when none is under way). */
+export const turnEndSettled = combat => TURN_ENDS.get(combat?.id ?? "") ?? Promise.resolve();
+/** The turn that ended regains its AP (its end), and so does every creature whose turn ended without its regain. GM only. The promise is
+ *  registered at once (before anything is awaited), so the durations hook, run by the same turn change, finds it. */
+export function endOfTurn(combat, prior) {
+  const done = regainEnded(combat, prior);
+  TURN_ENDS.set(combat?.id ?? "", done.catch(() => {}));
+  return done;
+}
+async function regainEnded(combat, prior) {
+  // v0.0.582 (playtest 13, the late regain): the creature whose turn ended is found by its combatant, its token or its place in the turns (as the
+  // durations hook does), and every other creature whose turn started and ended without its regain regains now (regainMissed)
+  let ended = endedCombatant(combat, prior);
+  // v0.0.584 (Lucas's report on v0.0.582: the safety net caught the Orc Warrior, Goblin Sneak and Durgan, each with "found" the creature whose
+  // turn begins): Foundry's prior state can already show the new turn. Then the creature whose turn ended is the one turn still open (endedFromOpen).
+  if (ended && ended.id === combat.combatant?.id) {
+    const openId = endedFromOpen([...(combat.combatants ?? [])].map(c => ({ id: c.id, apTurn: c.getFlag(F, "apTurn"), apRegained: c.getFlag(F, "apRegained"), frozen: !!c.getFlag(F, "frozen") })), combat.combatant?.id);
+    if (openId) ended = combat.combatants.get(openId) ?? ended;
+  }
+  let regained = false;
+  try { regained = await regainAtTurnEnd(combat, ended, prior); } catch (e) { console.warn("twod12 | AP at the end of the turn", e); }
+  // v0.0.535 (book, Chapter 2, Ends Its Turn): after everything at the end of that turn, its "ends its turn" Triggers (Slip Away, Backhand); nothing waits on them
+  if (regained && ended?.actor) import("./moment.mjs").then(M => M.endTurnMoment(ended.actor)).catch(e => console.warn("twod12 | ends its turn", e));
+  await regainMissed(combat, ended, prior);
+}
+
 /** Start the turn of the creature whose turn it is (once per turn). GM only. */
 async function startTurn(combat) {
   if (!game.user.isActiveGM) return;
@@ -446,7 +490,7 @@ async function startTurn(combat) {
       try { if (await regainAtTurnEnd(combat, c)) console.warn(`twod12 | ${c.name}: the AP of the end of its last turn were regained late (at its turn's start)`); } catch (e) { console.warn("twod12 | the late regain", e); }
     }
     const q = quickenedOf(c.actor), have = c.getFlag(F, "ap") === undefined ? baseAP(c.actor) : getAP(c);   // v0.0.541: a creature with no AP yet has its encounter's 4
-    await setAP(c, have + q, "start of turn", { rap: { b: getRAP(c), a: 0 }, patch: { ...fresh, [`flags.${F}.rap`]: 0 } });
+    await setAP(c, have + q, "start of turn", { rap: { b: getRAP(c), a: 0 }, patch: { ...fresh, [`flags.${F}.rap`]: 0 }, extra: { q, full: baseAP(c.actor) } });
     if ((Number(c.actor?.system?.apGuard) || 0) > 0) await setUnusedApGuard(c, hadTurn, apLeft);   // an old Guard from unspent AP is cleared
     await climbUp(c);
     // v0.0.187: the Effects its Features give at the start of each turn (Killer's Focus, Radiant Zeal); not when it carries on after a swap.
@@ -568,7 +612,7 @@ export async function performSwap(combat, aId, bId, userId = null) {
   const bHad = !!B.getFlag(F, "apTurn"), bLeft = B.getFlag(F, "ap") === undefined ? baseAP(B.actor) : getAP(B);   // v0.0.535: its AP (4 at the start of the encounter)   // v0.0.274: B's unused AP from its last turn
   await B.update({ [`flags.${F}.apTurn`]: `${combat.round}:${B.id}`, [`flags.${F}.acted`]: false, [`flags.${F}.diagPar`]: 0, [`flags.${F}.frozen`]: false, [`flags.${F}.moveLeft`]: 0, [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.ignoreTerrain`), [`flags.${F}.rap`]: 0 });
   // v0.0.535 (the action economy): B starts its turn with the AP it regained at the end of its last one (and its Quickened's)
-  await setAP(B, bLeft + quickenedOf(B.actor), "swapped in: start of turn", { rap: { b: getRAP(B), a: 0 } });
+  await setAP(B, bLeft + quickenedOf(B.actor), "swapped in: start of turn", { rap: { b: getRAP(B), a: 0 }, extra: { q: quickenedOf(B.actor), full: baseAP(B.actor) } });
   if (bHad && (Number(B.actor?.system?.apGuard) || 0) > 0) await setUnusedApGuard(B, bHad, bLeft);
   await climbUp(B);
   // v0.0.203: the system card (sysmsg.mjs); the slot is where A acts now (B's old place), counted from 1.
@@ -610,21 +654,8 @@ export function registerCombatHooks() {
   });
   Hooks.on("combatStart", async combat => { await startTurn(combat); });   // v0.0.541: the AP are given in startCombat, before this
   Hooks.on("combatTurnChange", async (combat, prior) => {
-    // v0.0.535 (the action economy, Lucas 2026-11-27): the turn that ended regains its AP (its end), then the next one starts
-    // v0.0.582 (playtest 13, the late regain): the creature whose turn ended is found by its combatant, its token or its place in the turns (as the
-    // durations hook does), and every other creature whose turn started and ended without its regain regains now (regainMissed)
-    let ended = endedCombatant(combat, prior);
-    // v0.0.584 (Lucas's report on v0.0.582: the safety net caught the Orc Warrior, Goblin Sneak and Durgan, each with "found" the creature whose
-    // turn begins): Foundry's prior state can already show the new turn. Then the creature whose turn ended is the one turn still open (endedFromOpen).
-    if (ended && ended.id === combat.combatant?.id) {
-      const openId = endedFromOpen([...(combat.combatants ?? [])].map(c => ({ id: c.id, apTurn: c.getFlag(F, "apTurn"), apRegained: c.getFlag(F, "apRegained"), frozen: !!c.getFlag(F, "frozen") })), combat.combatant?.id);
-      if (openId) ended = combat.combatants.get(openId) ?? ended;
-    }
-    let regained = false;
-    try { regained = await regainAtTurnEnd(combat, ended, prior); } catch (e) { console.warn("twod12 | AP at the end of the turn", e); }
-    // v0.0.535 (book, Chapter 2, Ends Its Turn): after everything at the end of that turn, its "ends its turn" Triggers (Slip Away, Backhand); nothing waits on them
-    if (regained && ended?.actor) import("./moment.mjs").then(M => M.endTurnMoment(ended.actor)).catch(e => console.warn("twod12 | ends its turn", e));
-    await regainMissed(combat, ended, prior);
+    // v0.0.595 (playtest 19): the durations hook waits for this turn's end (turnEndSettled) before it posts the End of Turn line
+    await endOfTurn(combat, prior);
     await startTurn(combat);
   });
   // a creature added once the encounter has started has its AP at once (Chapter 2: every creature starts an encounter with 4 AP)

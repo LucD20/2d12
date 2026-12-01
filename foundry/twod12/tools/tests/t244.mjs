@@ -53,7 +53,7 @@ const cmb = { id: "c1", name: "Owen", isOwner: true, actor, getFlag: (s, k) => f
   update: async d => { writes.push(`update ${Object.keys(d).map(k => k.replace("flags.twod12.", "")).sort().join("+")}`); for (const [k, x] of Object.entries(d)) fl[k.replace("flags.twod12.", "")] = x; } };
 game.combat = { combatant: cmb };
 await C.setAP(cmb, 4, "start of turn", { rap: { b: 0, a: 1 }, patch: { "flags.twod12.acted": false, "flags.twod12.rap": 1 } });
-console.log("writes:", writes.join(" ; "), "| the Turn Log starts again:", fl.turnLog.length, fl.turnLog[0].k, "| no ticker message (v0.0.362: the Turn Breakdown dock):", posted.length === 0);
+console.log("writes:", writes.join(" ; "), "| v0.0.595: the turn's start is added to the log (the regain began it):", fl.turnLog.length, fl.turnLog[0].k, "| no ticker message (v0.0.362: the Turn Breakdown dock):", posted.length === 0);
 writes.length = 0; await C.setAP(cmb, 3, "Weapon Attack");
 console.log("an Action's AP (no patch): as before:", writes.join(" ; "));
 console.log("the snapshot is not a Combat flag:", !src("module/combat.mjs").includes('setFlag(F, "snapshot"'), "| Reset Turn reads it from memory:", src("module/combat.mjs").includes("const snap = turnSnapshot(combat);"), "| asked in the pick window:", src("module/combat.mjs").includes('(await import("./pickwindow.mjs")).pickConfirm'));

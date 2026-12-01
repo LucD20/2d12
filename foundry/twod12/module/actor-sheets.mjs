@@ -1730,7 +1730,7 @@ export class NpcSheet extends CharacterSheet {
 export function registerSheetHooks() {
   // v0.0.361 (PACK PERF, D27): one redraw per sheet for a burst of changes (a turn start wrote 6 to 8 of them), and none for a log line
   const redraw = c => { const sh = c?.actor?.sheet; if (sh?.rendered) renderSoon(sh); };
-  const onlyTurnLog = ch => Object.keys(ch ?? {}).every(k => k === "_id" || k === "_stats" || k === "flags") && Object.keys(ch?.flags?.twod12 ?? {}).every(k => k === "turnLog");   // the sheet doesn't show it
+  const onlyTurnLog = ch => Object.keys(ch ?? {}).every(k => k === "_id" || k === "_stats" || k === "flags") && Object.keys(ch?.flags?.twod12 ?? {}).every(k => k === "turnLog" || k === "endLog");   // the sheet doesn't show it (v0.0.595: nor the ended turn's log)
   Hooks.on("updateCombatant", (c, ch) => { if (onlyTurnLog(ch)) return; if (foundry.utils.hasProperty(ch ?? {}, "flags.twod12") || "initiative" in (ch ?? {})) redraw(c); });   // v0.0.289: AP, the Reaction Point, the Initiative
   // v0.0.289 (PACK SHEET): the strip, the Granted and Escalation 3 sections and the header follow the round and the turn
   Hooks.on("updateCombat", (combat, ch) => { if (logOnlyChange(ch)) return; if (["round", "turn", "started", "active"].some(k => k in (ch ?? {})) || foundry.utils.hasProperty(ch ?? {}, "flags.twod12")) combat.combatants.forEach(redraw); });
