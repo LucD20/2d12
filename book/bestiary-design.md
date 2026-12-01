@@ -948,6 +948,8 @@ One Defense or one Modifier alone is about half a step. **The CV = the rank's CV
 
 **The Goblin Sneak's CV (Lucas, 2026-12-01: "Third, but keep watch on future playtests, see if this margin changes or not"; DECIDED).** It stays at 30 with Knife in the Back as written (the method says 39; playtest 19, the one fight with 3-tick goblins, sat on 30). **WATCH:** in each playtest with goblins, note their damage in the fight (playtest 19: 25 for three) and whether Knife in the Back fired; if the goblins keep dealing about a third more than a Minion's 7 an act, restate them at 40.
 
+**Playtest 21 (2026-12-01; `playtest-21.md`): three Orc Warriors, the first Normal fight by the score (38). 19% taken (Easy), about 2.1 rounds, 0 Downs.** The orcs rolled 9 a turn against 17, never used War Howl, passed their Blood for Blood, and lost one in round 1 to a lone Charge: 4 enemy turns instead of about 7. About 1½ spreads below the average: one fight, not evidence against the score. **Next:** the same line-up again with the orcs played to their cards. **Found:** a creature's play moves its fight as much as its dice; a "how it fights" line on each stat block (for later).
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"

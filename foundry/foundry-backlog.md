@@ -6,6 +6,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
 
 
+## PLAYTEST 21 (2026-12-01; NOT BUILT; the review: `book/playtest-21.md`)
+- [ ] **The token HUD's range to the target counts the squares between, not the distance** (Lucas). Chapter 3: count the squares to the other creature, not the one it stands on; adjacent is 1.
+- [ ] **The Encounter Log wrote "Advance 5.2"** (Orc Warrior 2, round 2): a distance with a decimal. And Sylwen's round 3 line (the fight's last turn) has no "[AP 4/4]" (check it on v0.0.597 or later: `closeOpenTurn`).
+
 ## THE ENCOUNTER SCORE (the book, 2026-12-01; built in v0.0.600)
 - [x] **(v0.0.600: `roundrules.mjs encounterScore` / `scoreBand`; the Combat tab's header shows the GM "Encounter Score 61 · Deadly" (`combat.mjs encounterScoreOf`: enemies = NPC combatants not Friendly, at their stored CV; PCs = character combatants owned by a player or Friendly); t350, checklist `enc-score`; unverified in Foundry)** **The combat tracker shows the Encounter Score and its band** once enemies are in the combat (Chapter 14, "The Encounter Score": (T² + Q) ÷ (2 × N²) × 100, CV in hundreds, past one Minion a PC each further Minion 0.15, N the PCs in the combat; Easy 25, Normal 45, Hard 55, Deadly above, 75 the most). A pure function in `roundrules.mjs` first (the ruler may read it).
 - [x] **(v0.0.600: it names the Encounter Score, the ranks' CV and "Three Standards against four PCs are the normal fight (37; ...)"; its Stage sentence kept; t148, t350)** **The NPC Builder's CV tooltip** (`npcbuilder.mjs cvTip`, v0.0.599: "A normal fight is CV 75 a PC ...") points to the score instead.
