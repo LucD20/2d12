@@ -243,8 +243,25 @@ One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] A
 > [!example]
 > A Minion (about 7 damage in a fight) is given a Round Action the size of a Grunt's: its one act deals about 12 instead of 7. X = 5: its CV is 30 × √(1 + 5 ÷ 7) = 39, rounded to 40.
 
+**A condition rider** is priced as damage: its worth below, times the chance it lands (a rider on a Tier 3 lands about one time in five). Two conversions set the table: an AP a PC loses is worth about 3 damage, and a Boon on an enemy's attack about 1.
+
+| Condition | Worth (damage) |
+|---|---:|
+| Vulnerable 1 (EoT) | 3 |
+| Hindered (EoT) | 1½ |
+| Grabbed | 6 |
+| Prone | 4 |
+| Immobilized | 2½ |
+| Staggered (EoT) | 1 |
+| Half-Blinded (EoT) | 1 |
+| Taunted (1 round) | 1 |
+| Lingering 1d10 | 9 |
+| Dazed or Slowed (each point) | 3 |
+
+**These numbers are a margin, not a target.** A creature is never built to them exactly: they tell the GM whether something it adds is small (a rider that rarely lands) or worth a price (a second Reaction, a Lingering on every hit). Most riders on a Tier 3 move a creature's CV by less than the rounding.
+
 > [!tbd]
-> Not written yet: what a condition rider is worth in damage (Vulnerable, Grabbed, Staggered...). The old points engine, the price of a Frequency and the best-turn check are out.
+> The old points engine, the price of a Frequency and the best-turn check are out.
 
 ### Tags in a card
 

@@ -16,7 +16,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-species.md | Species | species |  | 0.9 | 34 |
 | 12-paladin.md | Paladin | paladin |  | 3.6 | 94 |
 | 13-archer.md | Archer | archer |  | 3.9 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 25.2 | 298 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 25.9 | 315 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 
 ## 01-roll.md: Chapter 1: The Roll
@@ -313,14 +313,14 @@ Open (to be decided) boxes: 19: "Levels 1 to 3 are written. Level 4 (the Apex an
 - 225:   ### Its other Actions
 - 231:   ### NPC Reactions
 - 235:   ### Pricing what a creature adds
-- 249:   ### Tags in a card
-- 253: ## The playtest creatures (Stage 0, level 1)
-- 257:   ### Goblin Sneak
-- 266:   ### Grave Wisp
-- 278:   ### Orc Warrior
-- 288:   ### Ogre Chieftain
+- 266:   ### Tags in a card
+- 270: ## The playtest creatures (Stage 0, level 1)
+- 274:   ### Goblin Sneak
+- 283:   ### Grave Wisp
+- 295:   ### Orc Warrior
+- 305:   ### Ogre Chieftain
 
-Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 179: "Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets "; 220: "Disarming and breaking weapons are not written yet."; 246: "Not written yet: what a condition rider is worth in damage (Vulnerable"
+Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 179: "Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets "; 220: "Disarming and breaking weapons are not written yet."; 263: "The old points engine, the price of a Frequency and the best-turn chec"
 
 ## 15-gear.md: Gear
 
