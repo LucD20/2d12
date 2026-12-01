@@ -587,8 +587,8 @@ export async function useAction(actor, item, opts = {}) {
   // A Weapon Action needs its weapon before anything else happens (no area to place first, then refused). The same checks run again below.
   if (it.traits?.has?.("weapon") && !item.getFlag("twod12", "weaponId")) {
     const need = ["melee", "ranged"].find(p => it.traits.has(p));
-    const ws = weaponsFor(actor, item).filter(w => (!need || hasProp(w, need) || (need === "ranged" && hasProp(w, "thrown"))) && (!it.traits.has("shot") || hasProp(w, "projectile")));
-    if (need && !ws.length) return ui.notifications.warn(it.traits.has("shot") ? `${item.name} is a Shot: it needs a wielded Projectile weapon (a bow or a crossbow).` : `${item.name} needs a wielded ${need === "melee" ? "Melee" : "Ranged"} weapon.`);
+    const ws = weaponsFor(actor, item).filter(w => (!need || hasProp(w, need) || (need === "ranged" && hasProp(w, "thrown"))) && (!it.traits.has("projectile") || hasProp(w, "projectile")));
+    if (need && !ws.length) return ui.notifications.warn(it.traits.has("projectile") ? `${item.name} is a Shot: it needs a wielded Projectile weapon (a bow or a crossbow).` : `${item.name} needs a wielded ${need === "melee" ? "Melee" : "Ranged"} weapon.`);
   }
   // v0.0.520 (the cleanup audit, B2-020; book, Gear, Fists): the Basic Attack is never made with the Fists: no weapon in hand, the Fists Basic Action
   if (item.getFlag?.("twod12", "basic") === "basicWeaponAttack" && !item.getFlag("twod12", "weaponId") && !weaponsFor(actor, item).length) return ui.notifications.warn(`${actor.name} holds no weapon: the Basic Attack isn't made with the Fists (use the Fists Basic Action).`);
@@ -713,7 +713,7 @@ export async function useAction(actor, item, opts = {}) {
     // "within your weapon's maximum range": the range of the weapon it will be used with (v0.0.159).
     let within = Number(areaSet.within ?? it.areaCfg?.within) || 0;
     if (areaSet.withinRange) {
-      const w = weaponsFor(actor, item).find(x => hasProp(x, "ranged") && (!it.traits.has("shot") || hasProp(x, "projectile"))) ?? weaponsFor(actor, item)[0];
+      const w = weaponsFor(actor, item).find(x => hasProp(x, "ranged") && (!it.traits.has("projectile") || hasProp(x, "projectile"))) ?? weaponsFor(actor, item)[0];
       const nums = String(weaponRanges(w, s.reach ?? 1).ranged || "").split("/").map(Number).filter(n => n > 0);
       within = (areaSet.withinRange === "normal" ? nums[0] : areaSet.withinRange === "far" ? nums[1] ?? nums.at(-1) : nums.at(-1)) || within;
     }
@@ -783,13 +783,13 @@ export async function useAction(actor, item, opts = {}) {
   const candidates = needsOk.length ? needsOk : fitting;
   if (needProp && !linkedW && !candidates.length) return ui.notifications.warn(`${item.name} needs a wielded ${needProp === "melee" ? "Melee" : "Ranged"} weapon.`);
   // A Shot Action needs a Projectile weapon (a bow, a crossbow).
-  if (it.traits.has("shot") && it.traits.has("weapon")) { const shooters = candidates.filter(w => hasProp(w, "projectile")); if (!linkedW && !shooters.length) return ui.notifications.warn(`${item.name} is a Shot: it needs a wielded Projectile weapon (a bow or a crossbow).`); candidates.splice(0, candidates.length, ...shooters); }
+  if (it.traits.has("projectile") && it.traits.has("weapon")) { const shooters = candidates.filter(w => hasProp(w, "projectile")); if (!linkedW && !shooters.length) return ui.notifications.warn(`${item.name} is a Shot: it needs a wielded Projectile weapon (a bow or a crossbow).`); candidates.splice(0, candidates.length, ...shooters); }
   // v0.0.208 (D2): a Gun Action needs a Firearm (a pistol, a musket); a Firearm is not a Projectile weapon.
-  if (it.traits.has("gun") && it.traits.has("weapon")) { const guns = candidates.filter(w => hasProp(w, "firearm")); if (!linkedW && !guns.length) return ui.notifications.warn(`${item.name} is a Gun Action: it needs a wielded Firearm (a pistol or a musket).`); candidates.splice(0, candidates.length, ...guns); }
+  if (it.traits.has("firearm") && it.traits.has("weapon")) { const guns = candidates.filter(w => hasProp(w, "firearm")); if (!linkedW && !guns.length) return ui.notifications.warn(`${item.name} is a Gun Action: it needs a wielded Firearm (a pistol or a musket).`); candidates.splice(0, candidates.length, ...guns); }
   // v0.0.426 (the audit: from the HUD, with a Dagger and a bow held, the dialog's hands' Banes and range were the Dagger's, then the roll used the
   // bow): the weapon is settled before the dialog: a Shot only from a Projectile weapon, a Gun Action from a Firearm; asked first when several fit
   if (!linkedW && !opts.weaponId && it.traits.has("weapon")) {
-    const fit = it.traits.has("shot") ? candidates.filter(w => hasProp(w, "projectile")) : it.traits.has("gun") ? candidates.filter(w => hasProp(w, "firearm")) : candidates;
+    const fit = it.traits.has("projectile") ? candidates.filter(w => hasProp(w, "projectile")) : it.traits.has("firearm") ? candidates.filter(w => hasProp(w, "firearm")) : candidates;
     const held = heldFirst(fit).filter(w => w.system?.wielded);
     if (held.length === 1) opts.weaponId = held[0].id;
     // v0.0.444 (Lucas, group 2: "instead of click -> choose weapon -> roll, it becomes click -> roll"): no "Which weapon?" window; the dialog
@@ -802,7 +802,7 @@ export async function useAction(actor, item, opts = {}) {
   const wpnSquares = selfToken && targetToken && targetToken !== selfToken ? squaresBetween(selfToken, targetToken) : null;
   const isAreaAction = !!(String(it.area ?? "").trim() || Number(it.areaCfg?.size) > 0);   // an Area decides who is affected: no weapon Range check
   const wUse = it.traits.has("weapon") && previewWeapon ? weaponUse(previewWeapon, it.traits, s.reach ?? 1, wpnSquares) : null;
-  const useTraits = new Set([...it.traits, ...(wUse?.mode ? [wUse.mode] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "projectile") ? ["shot"] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "firearm") ? ["gun"] : [])]);   // v0.0.208: with a Firearm, a Gun Action   // a Weapon Action with a Projectile weapon is a Shot
+  const useTraits = new Set([...it.traits, ...(wUse?.mode ? [wUse.mode] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "projectile") ? ["projectile"] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "firearm") ? ["firearm"] : [])]);   // v0.0.208: with a Firearm weapon, a [Firearm] Action   // a Weapon Action with a Projectile weapon is a [Projectile] Action (v0.0.594: trait keys projectile, firearm; the same words as the weapon properties)
   // v0.0.188: a Weapon Action with a Two-handed weapon also matches "Two-handed weapon" in settings (Heavy Blows); not shown as a trait.
   // v0.0.320 (pack AU part 2): "Attack" in settings = an Action that rolls against another creature (the Elite ladder's 1 Boon on its first attack each round)
   // v0.0.410 (pack F2; book, Setup): with a Setup (its own, or Hallowed Stance's), the Distance and the targets are checked after it: out of range now is a note

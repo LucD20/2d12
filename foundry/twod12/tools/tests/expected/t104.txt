@@ -19,7 +19,7 @@ Exhausted keeps its name and picture: true | gets the bane: 1
 Lasts changed from 2 rounds to EoT: {"type":"eot","rounds":1}
 --- v0.0.115: an applied effect with no copy of its settings
 boonbane 1/0 E0 all=melee none=ranged predicate=flanking | damagestep | bonusdamage 1d6 M Ho t3 | grant Weapon Attack x2 0AP distinct=true | speed override floor(speed/2) | note Careful body
-ends: {"type":"rounds","rounds":3} magic true
+ends: {"type":"rounds","rounds":3} power true
 round trip: modifiers ["melee","flanking"] | grant left 1 | duration unchanged: true
 Exhausted with nothing stored: {"description":"","hover":"","isCondition":true,"valued":false,"selfApplied":false,"linked":"","conditions":[],"duration":{"type":"","rounds":1},"settings":[],"expireOn":[],"expireAll":false}
 an effect on an item keeps Foundry's window: true

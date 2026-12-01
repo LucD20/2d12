@@ -58,7 +58,7 @@ for (const a of npcs.filter(x => ["Grave Wisp"].includes(x.name) || /Goblin|Orc|
 
 console.log("--- rolls: a class value has no Attribute behind it");
 const ps = pc(1, { ...cls("Paladin"), modPriority: "weapon" });
-for (const tr of [["weapon", "strike"], ["magic"], ["signature", "weapon"], ["body", "strike"]]) {
+for (const tr of [["weapon", "strike"], ["power"], ["signature", "weapon"], ["body", "strike"]]) {
   const src = rollSource(ps, { traits: new Set(tr) });
   console.log(`[${tr.join(", ")}]: ${src.kind} ${sg(src.mod)} "${src.label}" attrKey "${src.attrKey}" | sees "body" (Body Rolls): ${rollTraits(new Set(tr), src).has("body")}`);
 }

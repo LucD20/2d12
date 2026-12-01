@@ -88,6 +88,10 @@ Do: Start a combat with the four pregens, two Grave Wisps and three Goblin Sneak
 Expect: Each copy's Turn Log and the Encounter Log show its own AP spent (no "[AP 0/3, kept 3]" after a turn of Actions). If a creature's AP can't be told apart, a warning says "select the token that acts" instead of a free Action. No "its turn ended without its regain" in the console; paste any that shows, with the version.
 ## The roll dialog
 
+### trait-keys · v0.0.594 · Power, Projectile and Firearm under their own keys
+Do: Make a new world (old worlds break on this version). Use Sylwen's Quick Shots, then unwield her Hunting Bow and keep only the Dagger, and use Quick Shots again; use Kaela's Strafe; use Aveline's Word of Radiance.
+Expect: Sylwen's Quick Shots takes the Hunting Bow (never the Dagger) and, with only the Dagger, warns that it needs a wielded Projectile weapon. Kaela's Strafe takes her Recurve Bow. Word of Radiance rolls the Power Modifier against Ward Defense. In the roll dialog's card the traits read Projectile and Power as before (they now come in alphabetical order: "Arms · Projectile · Ranged ..."). No console error.
+
 ### rd-colors · v0.0.588 · Damage types and the Critical row in the roll dialog
 Do: Open a Grave Wisp's Guttering Glance (Psychic) against Sylwen, in the dark scheme.
 Expect: "Ps" shows in Psychic's own color in the Tier rows (not gold); the Critical row's [R] and dice are as light as the Tier rows' (not dark red and blue).

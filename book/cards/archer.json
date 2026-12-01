@@ -15,7 +15,7 @@
       "type": "ignore",
       "ignoreRule": "engagedTarget",
       "all": [
-       "shot"
+       "projectile"
       ],
       "any": [],
       "none": []
@@ -69,7 +69,7 @@
    "level": 1,
    "flavor": "Two shots, so close together they sound like one.",
    "traits": [
-    "shot",
+    "projectile",
     "strike"
    ],
    "frequency": "Round",
@@ -113,7 +113,7 @@
    "flavor": "You keep moving, and the shot rides along with the motion.",
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -173,7 +173,7 @@
    "flavor": "Nothing moves in your sight without an arrow following it.",
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -212,7 +212,7 @@
    "flavor": "You see the blow coming before they do, and your bolt gets there first.",
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -251,7 +251,7 @@
    "flavor": "One shot, carefully placed. Everything after it is easier.",
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -290,7 +290,7 @@
     "area",
     "ranged",
     "save",
-    "shot",
+    "projectile",
     "weapon"
    ],
    "frequency": "Encounter",
@@ -326,7 +326,7 @@
    "traits": [
     "area",
     "ranged",
-    "shot",
+    "projectile",
     "weapon"
    ],
    "frequency": "Encounter",
@@ -365,7 +365,7 @@
    "flavor": "You pin their foot to the ground with an arrow.",
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -401,7 +401,7 @@
    "flavor": "Two arrows, one motion, two answers.",
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -468,7 +468,7 @@
    "flavor": "You put everything into one shot, and everything into the one after.",
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -505,7 +505,7 @@
     "area",
     "ranged",
     "save",
-    "shot",
+    "projectile",
     "weapon"
    ],
    "frequency": "Daily",
@@ -656,7 +656,7 @@
    "flavor": "One arrow, one name, and nothing left to argue.",
    "traits": [
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -695,7 +695,7 @@
    "traits": [
     "focus",
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -759,7 +759,7 @@
       "boons": 1,
       "banes": 0,
       "all": [
-       "shot",
+       "projectile",
        "strike"
       ],
       "any": [],
@@ -777,7 +777,7 @@
       "text": "",
       "fxUuid": "",
       "all": [
-       "shot",
+       "projectile",
        "strike"
       ],
       "any": [],

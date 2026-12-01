@@ -23,7 +23,7 @@ console.log("the Arts' Modes:", ["Footwork", "Trick Shots", "Spotter"].map(n => 
 console.log("the hooks:", ["Shifting Aim", "Lean and Loose", "Blade and Bow", "Clear Lines", "Opening Shot", "One More Arrow", "Fleet"].map(n => `${n} ${(doc(n, "feature").system.hooks ?? []).map(h => h.kind).join(",")}`).join(" | "), "| Thrill of the Kill:", JSON.stringify(doc("Thrill of the Kill", "feature").system.settings.map(x => [x.type, x.hookWhen])));
 console.log("Covering Fire's Zone:", JSON.stringify(doc("Covering Fire", "effect").system.zone.inside.ht.list), doc("Covering Fire", "effect").system.ends.time.rounds, "rounds | Spotter's effects:", ["Called-Out", "Find the Gap", "Keep Low"].every(n => doc(n, "effect")));
 console.log("no quarry in the compendium (but the old cards' folder):", !C.docs.some(d => /Quarry/.test(d.name) && !/old cards/.test(d.folder ?? "")), "| the pregens:", C.pcs.filter(p => /Archer/.test(p.name) && !/level 1/.test(p.name)).map(p => `${p.name.split(" ")[0]}: ${p.items.filter(i => ["action", "feature"].includes(i.type) && !i.flags?.twod12?.basic).map(i => i.name).join(", ")}`).join(" || "));
-console.log("Projectile and Firearm (the keys stay shot and gun):", (await import(ROOTURL + "module/config.mjs")).TWOD12.traits.shot, (await import(ROOTURL + "module/config.mjs")).TWOD12.traits.gun);
+console.log("Projectile and Firearm (the keys are projectile and firearm since v0.0.594):", (await import(ROOTURL + "module/config.mjs")).TWOD12.traits.projectile, (await import(ROOTURL + "module/config.mjs")).TWOD12.traits.firearm);
 
 console.log("--- the turn's Strike state (hooks.mjs)");
 const H = await import(ROOTURL + "module/hooks.mjs");

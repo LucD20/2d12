@@ -246,7 +246,7 @@ export async function pcModel(sheet, ctx) {
   ];
   const dcs = saveDCs({ weapon: s.weaponMod, power: s.powerMod, signature: s.signatureMod });
   const L = TWOD12.attributes;
-  const usesPower = a.itemTypes.action.some(i => ["magic", "power"].some(t => i.system?.traits?.has?.(t)));
+  const usesPower = a.itemTypes.action.some(i => i.system?.traits?.has?.("power"));
   // v0.0.305 (pack MOD): the Modifiers are class values (a PC) or the role's (an NPC); a class copy from before keeps the Attribute it reads.
   const vals = s.modSource === "class" || s.modSource === "role", whence = npc ? "its role" : "your class";
   const from = k => (vals ? (npc ? "Role" : "Class") : (L[k] ?? "—"));

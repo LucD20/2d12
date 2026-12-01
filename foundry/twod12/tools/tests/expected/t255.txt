@@ -10,7 +10,7 @@ Smite's Foundry tiers and dice rule: [R] 1d6! Ho / [V] 1[W] + [Mod] + [R] 1d6! H
 a Passive is a Feature's text: When you use a [Divine] Reaction (not Judge's 0R), you gain Guard equal to 1 + your Power Modifier. | its rung: 2
 --- an Art's Modes (split.mjs)
 the Modes: Kindle, Glare | a Split Action's modes are not Modes: 0
-Glare as used: divine,magic,save 5 One enemy you can see instinct 1 Glare | Kindle keeps the card's: self divine
+Glare as used: divine,power,save 5 One enemy you can see instinct 1 Glare | Kindle keeps the card's: self divine
 --- Smite's dice and Profane (judge.mjs)
 Smite dice by Escalation: 1d6! 2d6! 4d6! 4d6! | Profane: 3d8! | Tier 3 (1d6! -> 2d6!) at 4: 5d6! | with the Reaction AP: 6d8!
 Word of Radiance against a Profane creature: 3d8 | not: 3d6 | another die stays: 1d4

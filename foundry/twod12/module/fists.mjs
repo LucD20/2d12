@@ -47,8 +47,8 @@ export function weaponCandidates(actor, item) {
   const tr = item?.system?.traits, has = t => !!tr?.has?.(t);
   const need = has("weapon") ? ["melee", "ranged"].find(has) : null;
   let list = weaponsFor(actor, item).filter(w => !need || hasProp(w, need) || (need === "ranged" && hasProp(w, "thrown")));
-  if (has("shot") && has("weapon")) list = list.filter(w => hasProp(w, "projectile"));
-  if (has("gun") && has("weapon")) list = list.filter(w => hasProp(w, "firearm"));
+  if (has("projectile") && has("weapon")) list = list.filter(w => hasProp(w, "projectile"));
+  if (has("firearm") && has("weapon")) list = list.filter(w => hasProp(w, "firearm"));
   // v0.0.444 (Lucas, group 2): the card's own requirement counts (Darting Blade: a Light weapon)
   const needs = item?.system?.weaponNeeds;
   if (needs && has("weapon")) { const ok = list.filter(w => hasProp(w, needs)); if (ok.length) list = ok; }   // v0.0.453: none in hand: the others (the dialog warns)

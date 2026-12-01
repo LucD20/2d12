@@ -27,7 +27,7 @@ console.log("a Passive is a Feature's text:", by("Armor of Faith").text, "| its 
 
 console.log("--- an Art's Modes (split.mjs)");
 const S = await import(ROOTURL + "module/split.mjs");
-const art = { name: "Lantern of Faith", system: { traits: new Set(["divine"]), distance: "self", targets: "", vs: "", versions: [{ ap: 1, mode: "Kindle" }, { ap: 1, mode: "Glare", modeTraits: ["magic", "save"], modeDistance: "5", modeTargets: "One enemy you can see", modeVs: "instinct" }] } };
+const art = { name: "Lantern of Faith", system: { traits: new Set(["divine"]), distance: "self", targets: "", vs: "", versions: [{ ap: 1, mode: "Kindle" }, { ap: 1, mode: "Glare", modeTraits: ["power", "save"], modeDistance: "5", modeTargets: "One enemy you can see", modeVs: "instinct" }] } };
 console.log("the Modes:", S.artModes(art).join(", "), "| a Split Action's modes are not Modes:", S.artModes({ system: { versions: [{ mode: "weapon" }, { mode: "power" }] } }).length);
 const g = S.modeView(art, "Glare");
 console.log("Glare as used:", [...g.system.traits].join(","), g.system.distance, g.system.targets, g.system.vs, g.system.versions.length, g.splitMode, "| Kindle keeps the card's:", S.modeView(art, "Kindle").system.distance, [...S.modeView(art, "Kindle").system.traits].join(","));

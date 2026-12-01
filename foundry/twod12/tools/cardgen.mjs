@@ -20,12 +20,11 @@ export function foundryLinks(text) {
 }
 
 const FREQ = { "at-will": "atwill", turn: "turn", round: "round", encounter: "encounter", daily: "daily" };
-const TRAIT_KEY = { power: "magic", projectile: "shot", firearm: "gun" };   // v0.0.411 (pack F3): the book's Projectile and Firearm are Foundry's shot and gun keys (their labels say Projectile, Firearm)   // the book's word -> Foundry's key (config.mjs: the key stays "magic", the label is Power)
 const SUB = { Ac: "Ac", Bl: "Bl", Co: "Co", El: "El", Fi: "Fi", Fo: "Fo", Ho: "H", Pi: "Pi", Ps: "Ps", Sl: "S", Th: "Th", Un: "Un" };
 const ATTRS = ["body", "mind", "appeal", "instinct"];
 
 export const frequencyKey = f => { const k = FREQ[String(f ?? "").toLowerCase()]; if (k === undefined) throw new Error(`unknown Frequency "${f}"`); return k; };
-export const traitKeys = traits => [...new Set((traits ?? []).map(t => TRAIT_KEY[t] ?? t))].sort();
+export const traitKeys = traits => [...new Set(traits ?? [])].sort();   // v0.0.594: the book's trait words are Foundry's keys (power, projectile, firearm; no map)
 /** The book's Distance to the item's: Weapon -> weapon, Reach -> reach, "5 sq." -> "5", none -> "self" for a card with no Target, else "". */
 export function distanceKey(c) {
   const t = String(c.distance ?? "").trim();
@@ -226,7 +225,7 @@ export function talentSystem(c, resolve = s => s) {
   const t = c.talent ?? {};
   const sys = { category: "Talent", level: c.level ?? c.foundry?.level ?? 1, group: t.group ?? "combat" };
   if (t.theme) sys.theme = t.theme;
-  if (t.traits) sys.traits = t.traits.map(x => TRAIT_KEY[x] ?? x);
+  if (t.traits) sys.traits = [...t.traits];
   if (t.prereqs) sys.prereqs = t.prereqs;
   if (t.prereqMode) sys.prereqMode = t.prereqMode;
   const text = isAction(c) ? (t.description ?? "") : [boldHtml(foundryLinks(c.text ?? "")), c.foundry?.append ?? ""].filter(Boolean).join(" ");

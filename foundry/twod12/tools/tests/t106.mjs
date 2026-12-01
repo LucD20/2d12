@@ -15,18 +15,18 @@ const mkTarget = (sys, feats = [], fx = []) => ({ name: "Goblin", system: { attr
 const derive = (armor, ward = 0, training = "heavy") => { const a = TWOD12.armors[armor]; return { armor, armorValue: a.value, ward, wardValue: ward, armorUntrained: a.rank > 0 && a.rank > (TWOD12.armors[training]?.rank ?? 3) }; };
 const SRC = { weapon: { kind: "weapon" }, power: { kind: "power" }, sigW: { kind: "signature", from: "weapon" }, sigP: { kind: "signature", from: "power" }, attr: { kind: "attribute" } };
 console.log("--- which Defense an Action faces");
-for (const [name, it, src] of [["Smite", action(["strike", "weapon"]), SRC.weapon], ["Judgment", action(["magic"]), SRC.power], ["Signature (Weapon)", action(["signature"]), SRC.sigW], ["Signature (Power)", action(["signature"]), SRC.sigP], ["Fists", fists, SRC.weapon], ["Trip (Vs. Body)", action(["body", "strike"], { vs: "body" }), SRC.attr], ["Smite with a Vs. entry", action(["weapon"], { vs: "appeal" }), SRC.weapon], ["Interact", action(["handle"]), SRC.attr]])
+for (const [name, it, src] of [["Smite", action(["strike", "weapon"]), SRC.weapon], ["Judgment", action(["power"]), SRC.power], ["Signature (Weapon)", action(["signature"]), SRC.sigW], ["Signature (Power)", action(["signature"]), SRC.sigP], ["Fists", fists, SRC.weapon], ["Trip (Vs. Body)", action(["body", "strike"], { vs: "body" }), SRC.attr], ["Smite with a Vs. entry", action(["weapon"], { vs: "appeal" }), SRC.weapon], ["Interact", action(["handle"]), SRC.attr]])
   console.log(name.padEnd(24), JSON.stringify(D.defenseOf(it, src)));
 console.log("--- DCs against a Goblin in medium armor with Ward 1");
 const gob = mkTarget(derive("medium", 1));
-for (const [name, it, src] of [["Weapon", action(["weapon"]), SRC.weapon], ["Power", action(["magic"]), SRC.power], ["Vs. Body", action(["body"], { vs: "body" }), SRC.attr], ["Attribute, no Vs.", action(["handle"]), SRC.attr]]) { const r = D.computeDC(it, gob, "", src); console.log(name.padEnd(18), r.dc, "|", r.note || "(DC 13)"); }
+for (const [name, it, src] of [["Weapon", action(["weapon"]), SRC.weapon], ["Power", action(["power"]), SRC.power], ["Vs. Body", action(["body"], { vs: "body" }), SRC.attr], ["Attribute, no Vs.", action(["handle"]), SRC.attr]]) { const r = D.computeDC(it, gob, "", src); console.log(name.padEnd(18), r.dc, "|", r.note || "(DC 13)"); }
 console.log("armor table:", Object.values(TWOD12.armors).map(a => `${a.label} ${11 + a.value}`).join(", "), "| no target:", D.computeDC(action(["weapon"]), null, "", SRC.weapon).note);
 console.log("--- bonuses don't add up: the highest bonus and the highest penalty");
 const feat = (name, attr, bonus, tags = "") => ({ name, system: { defenses: [{ attr, bonus, tags }] } });
 const fx = (name, defenses) => ({ name, disabled: false, getFlag: (s, k) => (k === "defenses" ? defenses : undefined) });
 const pal = mkTarget(derive("heavy"), [feat("Bulwark", "armor", 1)], [fx("Shield of Faith", [{ kind: "all", bonus: 2 }]), fx("Aura of Protection", [{ kind: "all", bonus: 2 }]), fx("Sundered", [{ kind: "armor", bonus: -1 }]), fx("Cracked", [{ kind: "all", bonus: -2 }])]);
 console.log("Armor:", D.computeDC(action(["weapon"]), pal, "", SRC.weapon).note);
-console.log("Ward: ", D.computeDC(action(["magic"]), pal, "", SRC.power).note);
+console.log("Ward: ", D.computeDC(action(["power"]), pal, "", SRC.power).note);
 console.log("Vs. Body:", D.computeDC(action(["body"], { vs: "body" }), pal, "", SRC.attr).note);
 console.log("+1 Armor and +1 Defense:", D.defenseBonus(mkTarget({}, [feat("Plate trick", "armor", 1)], [fx("Blessing", [{ kind: "all", bonus: 1 }])]), "armor", S([])).total, "(not 2)");
 console.log("a Feature's tag still counts (+1 vs Push):", D.defenseBonus(mkTarget({}, [feat("Steady", "body", 1, "pushed")]), "body", S(["pushed"])).total, D.defenseBonus(mkTarget({}, [feat("Steady", "body", 1, "pushed")]), "body", S([])).total);

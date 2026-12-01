@@ -37,7 +37,7 @@ Grave Wisp: role grunt, leads with power
 Ogre Chieftain: role elite, leads with weapon
 --- rolls: a class value has no Attribute behind it
 [weapon, strike]: weapon +2 "Arms Modifier" attrKey "" | sees "body" (Body Rolls): false
-[magic]: power +1 "Power Modifier" attrKey "" | sees "body" (Body Rolls): false
+[power]: power +1 "Power Modifier" attrKey "" | sees "body" (Body Rolls): false
 [signature, weapon]: signature +2 "Signature Modifier" attrKey "" | sees "body" (Body Rolls): false
 [body, strike]: attribute +2 "Body Check" attrKey "body" | sees "body" (Body Rolls): true
 a class copy from before still reads its Attribute: Arms Modifier • Body | Body Rolls: true

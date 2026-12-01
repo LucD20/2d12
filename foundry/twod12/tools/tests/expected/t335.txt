@@ -7,7 +7,7 @@ Hurled Goblin: arms,ranged,strike
 Crushing Grip: arms,melee,strike
 Great Sweep: arms,melee,strike,weapon
 Smite: divine,paladin,signature,strike,unfailing,weapon
-Quick Shots: archer,arms,ranged,shot,strike,weapon
+Quick Shots: archer,arms,projectile,ranged,strike,weapon
 --- (2) the Charge and Snap Shot
 the Charge's Basic Attack counts toward the At-will count: false
 Snap Shot's Setup: You @Move[evade|distance:1]. | its Effect line gone: true

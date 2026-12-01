@@ -30,7 +30,7 @@ console.log("Trade Places' button:", G.convertEffects("You and the target swap s
 console.log("--- the card's pieces (actioncard.mjs)");
 const A = await import(ROOTURL + "module/actioncard.mjs");
 const it = (traits, extra = {}) => ({ traits: new Set(traits), versions: [{ ap: 2, noTiers: false }], ...extra });
-console.log("roll lines:", JSON.stringify(A.rollLine(it(["signature", "weapon", "strike"]), "AD")), JSON.stringify(A.rollLine(it(["magic", "save"]), "Appeal Save")), JSON.stringify(A.rollLine(it(["weapon"]), "WD")), JSON.stringify(A.rollLine({ traits: new Set(), versions: [{ noTiers: true }] }, "")));
+console.log("roll lines:", JSON.stringify(A.rollLine(it(["signature", "weapon", "strike"]), "AD")), JSON.stringify(A.rollLine(it(["power", "save"]), "Appeal Save")), JSON.stringify(A.rollLine(it(["weapon"]), "WD")), JSON.stringify(A.rollLine({ traits: new Set(), versions: [{ noTiers: true }] }, "")));
 console.log("Tier lines:", JSON.stringify(A.tierLines(["Prone.", "Prone.", "No effect."], true, true).map(x => x[0])), JSON.stringify(A.tierLines(["No effect.", "Dazed.", "Dazed."], false, true).map(x => x[0])), JSON.stringify(A.tierLines(["a", "b", "c"], false, false).map(x => x[0])), JSON.stringify(A.tierLines(["x", "x", "x"], false, false).map(x => x[0])));
 console.log("trait words:", A.traitWords(new Set(["divine", "strike", "weapon", "signature"])).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|"));
 const th = src("tools/build-theme.mjs");

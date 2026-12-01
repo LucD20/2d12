@@ -1,7 +1,7 @@
 // What an Action rolls and what its damage adds (the rules' Modifier Damage [Mod]):
 //   Weapon (or a check of "weapon"): the Arms Modifier, which is also added to the weapon's damage on Tiers 2 and 3.
 //   Signature: the Signature Modifier, nothing added (only a [Mod] written on the card).
-//   Power (trait key "magic"): the Power Modifier, nothing added.
+//   Power (trait key "power"): the Power Modifier, nothing added.
 //   Otherwise, an Attribute Action: the Attribute Modifier of its Body, Mind, Appeal or Instinct trait (or its check), nothing added.
 // [Mod] on a card is always the Modifier used on the roll (src.mod).
 import { TWOD12, checkAttr } from "./config.mjs";
@@ -24,8 +24,8 @@ function rollSourceOf(s, it, pref = "") {
   if (has("signature")) { const x = pick(s.signatureAttribute, s.signatureMod); return { kind: "signature", attrKey: x.attrKey, mod: x.mod, label: `Signature Modifier${x.tail}`, chip: "Signature Modifier", attrMode: "none", from: s.signatureFrom === "power" ? "power" : "weapon" }; }
   // v0.0.541 (Lucas, 2026-11-28; book, Chapter 7, Arms): the Arms trait rolls the Arms Modifier (the data keeps its key weaponMod); Weapon only needs a weapon
   // an Action written [Weapon] alone (an item made by hand, before the split) still rolls Arms: every card of the book writes [Arms, Weapon]
-  if (has("arms") || (has("weapon") && !has("magic"))) { const x = pick(s.weaponAttribute, s.weaponMod); return { kind: "weapon", attrKey: x.attrKey, mod: x.mod, label: `Arms Modifier${x.tail}`, chip: "Arms Modifier", attrMode: "t2" }; }
-  if (has("magic")) { const x = pick(pAttr, s.powerMod ?? s.magicMod); return { kind: "power", attrKey: x.attrKey, mod: x.mod, label: `Power Modifier${x.tail}`, chip: "Power Modifier", attrMode: "none" }; }
+  if (has("arms") || (has("weapon") && !has("power"))) { const x = pick(s.weaponAttribute, s.weaponMod); return { kind: "weapon", attrKey: x.attrKey, mod: x.mod, label: `Arms Modifier${x.tail}`, chip: "Arms Modifier", attrMode: "t2" }; }
+  if (has("power")) { const x = pick(pAttr, s.powerMod ?? s.magicMod); return { kind: "power", attrKey: x.attrKey, mod: x.mod, label: `Power Modifier${x.tail}`, chip: "Power Modifier", attrMode: "none" }; }
   // v0.0.520 (the cleanup audit, B2-010; book, Chapter 1, Check): an Action whose roll is a Check (Break Free's "Check" line, vs. the Action DC) is a
   // Check for every effect that names Checks, not an Attribute Action
   if (ca) return { kind: "attribute", attrKey: ca, mod: s?.attributes?.[ca] ?? 0, label: `${L(ca)} Check`, chip: L(ca), attrMode: "none", ...(it?.vs === "action" ? { check: true } : {}) };

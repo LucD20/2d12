@@ -10,7 +10,7 @@ const AC = await import(ROOTURL + "module/actioncard.mjs");   // v0.0.439 (CARD-
 const strip = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const oa = await AC.buildSoloCard({ type: "talent", name: "Opportunity Attack", system: { category: "Talent", level: 1, frequency: "", traits: T(), requirements: "", description: "<p>You punish those who move near you.</p>", actions: ["u:oa-act"], choiceOptions: [], modifiers: [{ spec: "category:Weapon Technique", when: "outOfTurn", critical: "You disrupt the triggering Action before it happens.", effects: "" }] } });
 console.log("OA:", strip(oa)); console.log("   the Feature card (no card color):", !oa.includes("--card-color"), "| its title:", oa.includes('class="ap-title"'));
-const lb = await AC.buildSoloCard({ type: "talent", name: "Lesser Blessing", system: { category: "Talent", level: 1, frequency: "", traits: T("divine", "magic"), requirements: "", description: "<p>Pick one blessing related to a god you follow.</p>", actions: [], choiceOptions: ["u:rime"], choiceLabel: "", choiceCount: 1, modifiers: [] } });
+const lb = await AC.buildSoloCard({ type: "talent", name: "Lesser Blessing", system: { category: "Talent", level: 1, frequency: "", traits: T("divine", "power"), requirements: "", description: "<p>Pick one blessing related to a god you follow.</p>", actions: [], choiceOptions: ["u:rime"], choiceLabel: "", choiceCount: 1, modifiers: [] } });
 console.log("Lesser Blessing:", strip(lb));
 const dc = await AC.buildSoloCard({ type: "talent", name: "Divine Connection", system: { category: "Paladin Feature", level: 1, description: "<p>Your bond with your god.</p>", actions: [], choiceOptions: [], talents: 2 } });
 console.log("Divine Connection:", strip(dc));

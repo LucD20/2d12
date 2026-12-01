@@ -13,7 +13,7 @@ first: Test Focus +1d6 Pi [B] (once)
 used this turn-cycle: none | next round, before its turn: none | at its turn: Test Focus +1d6 Pi [B] (once)
 --- v0.0.187: Killer's Focus and Radiant Zeal give an Effect at the start of each turn, used up by the Action
 the Features: Killer's Focus: turnstart Escalation 1 | Escalation Passive true ; Radiant Zeal: turnstart Escalation 1 | Escalation Passive true
-the Effects: Killer's Focus: ends after shot + strike + weapon, works at Escalation 2 ; Radiant Zeal: ends after strike, works at Escalation 1
+the Effects: Killer's Focus: ends after projectile + strike + weapon, works at Escalation 2 ; Radiant Zeal: ends after strike, works at Escalation 1
 its turn at Escalation 1: 1 Effect(s) [ "Killer's Focus" ]
 at Escalation 2: 1 | again next turn (replaced, not stacked): 1 [ "Killer's Focus" ] | from Escalation (ends with the encounter): true
 its bonus: Killer's Focus +1d6 Pi [B] | Escalation spent to 1: none 

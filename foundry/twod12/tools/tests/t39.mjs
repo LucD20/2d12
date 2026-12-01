@@ -9,7 +9,7 @@ const { ActionData } = await import(ROOTURL + "module/data.mjs");
 // 2. frequency default
 const { effectiveFrequency } = await import(ROOTURL + "module/config.mjs");
 const T = (...t) => new Set(t);
-console.log("freq: weapon default", JSON.stringify(effectiveFrequency({ frequency: "", traits: T("weapon") })), "| weapon + None", JSON.stringify(effectiveFrequency({ frequency: "none", traits: T("weapon") })), "| weapon + Encounter", effectiveFrequency({ frequency: "encounter", traits: T("weapon") }), "| non weapon default", JSON.stringify(effectiveFrequency({ frequency: "", traits: T("magic") })), "| round", effectiveFrequency({ frequency: "round", traits: T("magic") }));
+console.log("freq: weapon default", JSON.stringify(effectiveFrequency({ frequency: "", traits: T("weapon") })), "| weapon + None", JSON.stringify(effectiveFrequency({ frequency: "none", traits: T("weapon") })), "| weapon + Encounter", effectiveFrequency({ frequency: "encounter", traits: T("weapon") }), "| non weapon default", JSON.stringify(effectiveFrequency({ frequency: "", traits: T("power") })), "| round", effectiveFrequency({ frequency: "round", traits: T("power") }));
 // 3. tier effect in previews and the RAW line
 const pv = await import(ROOTURL + "module/preview.mjs");
 const I = o => ({ pool: "B", useW: false, wCount: 1, dice: "", useAt: false, subtype: "", ...o });
@@ -23,7 +23,7 @@ const flags = {}; const actor = { type: "character", getFlag: (s, k) => flags[k]
 const combat = { id: "c1", started: true, round: 1, turn: 0 }; game.combat = combat;
 const mk = (id, ...traits) => ({ id, type: "action", system: { frequency: "", traits: T(...traits) } });
 const us = await import(ROOTURL + "module/usage.mjs");
-const wa = mk("a", "strike", "weapon"), trip = mk("b", "strike", "handle"), smite = mk("c", "strike", "weapon", "divine"), heal = mk("d", "divine"), enc = { ...mk("e", "magic"), system: { frequency: "encounter", traits: T("magic") } };
+const wa = mk("a", "strike", "weapon"), trip = mk("b", "strike", "handle"), smite = mk("c", "strike", "weapon", "divine"), heal = mk("d", "divine"), enc = { ...mk("e", "power"), system: { frequency: "encounter", traits: T("power") } };
 console.log("before:", [wa, trip, heal].map(x => us.isFaded(actor, x).faded).join(","));
 await us.markUsed(actor, wa); console.log("after Weapon Attack (Round):", [wa, trip, smite].map(x => us.isFaded(actor, x).faded).join(","), "|", us.isFaded(actor, wa).why);
 await us.markUsed(actor, trip); await us.markUsed(actor, smite);

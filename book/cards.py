@@ -57,13 +57,11 @@ cap = lambda s: s[0].upper() + s[1:]
 ROLLS = ('weapon', 'power', 'signature', 'body', 'instinct', 'mind', 'appeal')   # the Roll traits that name what is rolled
 DEFENSE = {'AD': 'Armor Defense', 'WD': 'Ward Defense'}
 # The traits Shot and Gun were renamed Projectile and Firearm (Lucas, 2026-11-16): one name for the trait and the weapon property, as Melee and Ranged.
-# The old card files keep their keys until the Foundry pass; the book prints the new names, on the traits' line and inside [brackets] in a card's text.
-RENAMED = {'shot': 'projectile', 'gun': 'firearm'}
+# The card files' keys are projectile and firearm since Foundry v0.0.594; the old cards' text still says Shot / Gun inside [brackets]: the book prints the new names.
 import re as _re
 def _rename_text(t):
     return _re.sub(r'\[([^\[\]]*)\]', lambda m: '[' + _re.sub(r'\bShot\b', 'Projectile', _re.sub(r'\bGun\b', 'Firearm', m.group(1))) + ']' if not m.group(0).startswith('[[') else m.group(0), t) if isinstance(t, str) else t
 def _rename(s):
-    s['traits'] = [RENAMED.get(t, t) for t in s['traits']]
     for part in [s] + s['blocks']:
         for l in part.get('body', []): l['text'] = _rename_text(l['text'])
     for l in s['after']: l['text'] = _rename_text(l['text'])

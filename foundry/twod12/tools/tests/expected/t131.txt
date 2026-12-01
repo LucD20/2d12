@@ -2,11 +2,11 @@ Projectile is a weapon property: Projectile | Shot and Save are Action traits: P
 Archer: Health high 24 / low 12 (Stage 1 +0 / +0; Stage 2 +0 / +0; Stage 3 +0 / +0), Rally 5 + Stage, Speed +1, light armor | features: 
 cards: all 18 | features: true | Talents: true | Field Training gone: true
 old cards' folder: true | current cards in it: none
-  Double Shot: round | shot,strike | -
-  Rolling Shot: round | ranged,shot,strike,weapon | -
-  Marksman's Shot: encounter | ranged,shot,strike,weapon | AD
-  Pinning Shot: encounter | ranged,shot,strike,weapon | -
-  Lock & Loose: round | arms,ranged,shot,strike,weapon | AD
+  Double Shot: round | projectile,strike | -
+  Rolling Shot: round | projectile,ranged,strike,weapon | -
+  Marksman's Shot: encounter | projectile,ranged,strike,weapon | AD
+  Pinning Shot: encounter | projectile,ranged,strike,weapon | -
+  Lock & Loose: round | arms,projectile,ranged,strike,weapon | AD
   Double Shot -> 2AP: You make two [Ranged, Shot] Weapon Attacks (1A), each against a different creature. [1 effect] || 3AP: @Move[evade|distance:1], then as 2 AP. [1 effect]
   Rolling Shot -> 1AP: @Move[evade|distance:1], then make a [Ranged, Shot] Weapon Attack (1A). [1 effect] || 2AP: @Move[evade|distance:2], then make a [Ranged, Shot] Weapon Attack (1A) that deals an extra [V] 1d6 Pi. [1 effect] || 3AP: @Move[evade|distance:3], then make a [Ranged, Shot] Weapon Attack (1A) that deals an extra [V] 2d6 Pi. [1 effect]
   Marksman's Shot -> 2AP: 1[W]+1d8 Pi / 1[W]+2d6 Pi / 1[W]+3d6 Pi "@Condition[vulnerable|value:2|eot]"

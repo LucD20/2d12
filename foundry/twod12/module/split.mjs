@@ -2,7 +2,7 @@
 // mode's trait (Weapon or Power) and is an Action of that mode for every rule; only its traits and damage differ (the versions marked with that
 // mode); Frequency, target, trigger and Critical are shared. A version has a Mode (none, Weapon, Power): the Action's versions for the mode (and the
 // ones with no mode) are the ones it offers. A Power mode with Distance "Weapon" uses Reach.
-export const SPLIT_TRAIT = { weapon: "weapon", power: "magic" };
+export const SPLIT_TRAIT = { weapon: "weapon", power: "power" };
 export const SPLIT_LABEL = { weapon: "Weapon mode", power: "Power mode" };
 
 /** Which modes this Action has versions for (in the order Weapon, Power). */

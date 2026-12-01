@@ -10,10 +10,10 @@ const actionTraits = sortObj({
   divine: "Divine",
   fear: "Fear",
   focus: "Focus",
-  gun: "Firearm",   // v0.0.411 (pack F3; the book, 2026-11-16): the trait is called Firearm (the key stays gun)   // v0.0.208 (D2): needs a Firearm, as Shot needs a Projectile weapon
+  firearm: "Firearm",   // v0.0.594: the key is firearm (was gun); the same word as the weapon property, another namespace   // v0.0.208 (D2): needs a Firearm weapon
   handle: "Handle",
   instinct: "Instinct",
-  magic: "Power",   // the key stays "magic" (saved worlds and content use it); the trait is called Power since v0.0.117
+  power: "Power",   // v0.0.594: the key is power (was magic; the label since v0.0.117)
   magical: "Magical",   // v0.0.494 (Playtest 8 Pass 1): Keyword trait marking a magical Action/attack
   subtle: "Subtle",   // v0.0.513 (the Hide package): it doesn't end Hide
   melee: "Melee",
@@ -23,7 +23,7 @@ const actionTraits = sortObj({
   paladin: "Paladin",   // v0.0.522: the class trait of every Paladin Action
   ranged: "Ranged",
   save: "Save",
-  shot: "Projectile",   // v0.0.411 (pack F3; the book, 2026-11-16): the trait is called Projectile (the key stays shot)
+  projectile: "Projectile",   // v0.0.594: the key is projectile (was shot); the same word as the weapon property, another namespace
   signature: "Signature",
   split: "Split",
   strike: "Strike",
@@ -145,7 +145,7 @@ export const TWOD12 = {
     mind: "Rolls Mind.",
     appeal: "Rolls Appeal.",
     instinct: "Rolls Instinct.",
-    magic: "Power: rolls your Power Modifier. Its damage is the dice on the card: no Attribute is added, on any Tier. Needs no weapon.",
+    power: "Power: rolls your Power Modifier. Its damage is the dice on the card: no Attribute is added, on any Tier. Needs no weapon.",
     magical: "Marks a magical Action or attack for other rules and features.",
     subtle: "Doesn't draw attention: it doesn't end Hide. An Action without it ends Hide against every creature once it is resolved.",
     signature: "Rolls your Signature Modifier (the higher of Weapon and Power). On every Tier, Tier 1 included, your Signature Attribute is added to the first damage instance. Never needs a weapon.",
@@ -237,8 +237,8 @@ export const TWOD12 = {
   // Trait groups (v0.0.179, the book's GROUPS in book/build_rules.py): listed in this order, a trait with no group of its own is a Keyword.
   // Their colors are CSS variables (--g-roll...), light on parchment and dark on the dark sheets (system.css). Weapon properties have no group and no color.
   traitGroups: [
-    { key: "roll", label: "Roll", traits: ["appeal", "arms", "body", "instinct", "magic", "mind", "save", "signature", "split"] },
-    { key: "requires", label: "Requires", traits: ["gun", "handle", "melee", "ranged", "shot", "weapon"] },   // v0.0.541: Weapon only needs a weapon
+    { key: "roll", label: "Roll", traits: ["appeal", "arms", "body", "instinct", "mind", "power", "save", "signature", "split"] },
+    { key: "requires", label: "Requires", traits: ["firearm", "handle", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal"] },
     { key: "keywords", label: "Keywords", traits: ["archer", "divine", "focus", "fear", "magical", "paladin", "subtle", "unfailing"] }   // v0.0.522: archer, paladin (the class traits)
@@ -492,11 +492,11 @@ export const UI_HEX = {
 export const FREQ_COLORS = { atwill: "#3B6D11", turn: "#0F6E6E", round: "#185FA5", encounter: "#A32D2D", daily: "#5B3FA6", "": "#5F5E5A", none: "#5F5E5A" };
 export const cardColorFor = d => FREQ_COLORS[effectiveFrequency(d ?? {})] ?? FREQ_COLORS[""];
 
-const TRAIT_WORDS = { Strike: "strike", Nonlethal: "nonlethal", Divine: "divine", Focus: "focus", Handle: "handle", Magical: "magical", Subtle: "subtle", Power: "magic", Signature: "signature", Melee: "melee", Ranged: "ranged", Weapon: "weapon", Reload: "reload", "Two-handed": "twohanded" };
+const TRAIT_WORDS = { Strike: "strike", Nonlethal: "nonlethal", Divine: "divine", Focus: "focus", Handle: "handle", Magical: "magical", Subtle: "subtle", Power: "power", Signature: "signature", Melee: "melee", Ranged: "ranged", Weapon: "weapon", Reload: "reload", "Two-handed": "twohanded" };
 const DAMAGE_WORDS = { Acid: "Ac", Blunt: "Bl", Cold: "Co", Electricity: "El", Fire: "Fi", Force: "Fo", Holy: "Ho", Pierce: "Pi", Psychic: "Ps", Slash: "Sl", Thunder: "Th", Unholy: "Un" };
 const famColor = key => traitColor(key);
 // v0.0.192: every trait name (as the book writes them in brackets) → its key, for "[Ranged, Shot]".
-const TRAIT_KEY_OF = Object.fromEntries([...Object.entries(TWOD12.traits).map(([k, label]) => [String(label).toLowerCase(), k]), ["power", "magic"]]);
+const TRAIT_KEY_OF = Object.fromEntries([...Object.entries(TWOD12.traits).map(([k, label]) => [String(label).toLowerCase(), k])]);
 const TRAIT_KEYS = [...new Set(Object.values(TWOD12.traits).map(String))].sort((a, b) => b.length - a.length).map(l => l.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")).join("|");
 
 /* ------------------------------------------------------------------ text colors (v0.0.179: the book's CLASS_TOKEN, book/build_rules.py) */
@@ -730,15 +730,15 @@ export function vsText(d, { src = null, fists = false, rolls = null } = {}) {
   const rolled = rolls ?? (d?.versions ?? []).some(v => !v.noTiers);
   if (!d || !rolled) return "";
   const has = k => d.traits?.has?.(k) ?? false;
-  if (has("split") && !has("weapon") && !has("magic")) return "AD (Weapon mode) or WD (Power mode)";
+  if (has("split") && !has("weapon") && !has("power")) return "AD (Weapon mode) or WD (Power mode)";
   if (has("handle") && !has("strike")) return "DC 13";   // handling things (Reload, Interact): no Defense to roll against
   if (String(d.distance ?? "").toLowerCase() === "self" && !has("area")) return "DC 13";   // an Action on yourself that rolls (Rimebrand): no Defense either (Whirlwind's area rolls against each creature)
   if (has("signature") && has("weapon")) return "AD";   // v0.0.181: a [Signature, Weapon] Action is a Weapon Action (the book's Smite)
-  if (has("signature") && (has("power") || has("magic"))) return "WD";
+  if (has("signature") && has("power")) return "WD";
   if (src?.kind === "signature") return src.from === "power" ? "WD" : "AD";
   if (has("signature")) return "AD or WD";
   if (has("arms") || has("weapon") || fists || src?.kind === "weapon") return "AD";   // v0.0.541: an Arms Action (with a weapon or not)
-  if (has("magic") || src?.kind === "power") return "WD";
+  if (has("power") || src?.kind === "power") return "WD";
   return "DC 13";
 }
 

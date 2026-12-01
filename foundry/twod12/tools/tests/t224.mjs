@@ -19,7 +19,7 @@ console.log("--- 5.1 On matching Actions (the brief's examples)");
 console.log(say(D("act", { sees: true, bb: { on: true, banes: 1 } })));
 console.log(say(D("act", { vs: "marked", filter: { all: ["strike"] }, uses: "next", bb: { on: true, boons: 1 }, emp: { on: true, mode: "inc", emp: 1 } })));
 console.log(say(D("act", { filter: { all: ["strike"] }, uses: "round", dmg: { on: true, list: [{ dice: "1d6", pool: "B", sub: "Ho", tiers: [2, 3] }, { dice: "1d4", pool: "M", sub: "Ps", tiers: [3], fx: "F" }] } }), { names: { F: "Frightened" } }));
-console.log(say(D("act", { filter: { all: ["shot"] }, ign: { on: true, low: true, range: "one" } })));
+console.log(say(D("act", { filter: { all: ["projectile"] }, ign: { on: true, low: true, range: "one" } })));
 console.log(say(D("act", { filter: { all: ["body"] }, note: { on: true, title: "Brute Force", text: "x" } })));
 console.log(say(D("act", { dir: "against", vs: "notorigin", bb: { on: true, banes: 1 } })), "|", say(D("act", { bb: { on: true, boons: 5 } })), "|", say(D("act")));
 console.log("filter in the book's notation:", [{ all: ["melee", "strike"], not: ["divine"] }, { all: ["strike"], any: ["melee", "ranged"], not: ["fear"] }, {}].map(f => R.filterText(f) || "any Action").join(" | "));

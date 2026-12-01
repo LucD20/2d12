@@ -23,7 +23,7 @@ for (const [label, sys, items] of [["Standard default", { armorDef: 13, wardDef:
   console.log(label.padEnd(30), `AD ${m.armorDC}  WD ${m.wardDC}  armor item used: ${!!m.armorItemId}  untrained: ${m.armorUntrained}`);
 }
 console.log("--- the DC text in the roll (computeDC uses the actor's Defense and its parts)");
-const power = { name: "Judgment", system: { traits: S(["magic"]), vs: "", versions: [] }, getFlag: () => undefined };
+const power = { name: "Judgment", system: { traits: S(["power"]), vs: "", versions: [] }, getFlag: () => undefined };
 const weapon = { name: "Strike", system: { traits: S(["strike", "weapon"]), vs: "", versions: [] }, getFlag: () => undefined };
 const p = pc(2); deriveDefenses(p, "heavy");
 const n = { armorDef: 14, wardDef: 12, armor: "medium", attributes: {}, parent: { type: "npc", itemTypes: { armor: [] } } }; deriveDefenses(n, "heavy");

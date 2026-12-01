@@ -25,6 +25,8 @@ import { fight, day, roleCv, npcStrike, npcSeq, npcTurn } from "./sim/engine.mjs
 // Passive with one): the same line a class file would write, generated from the card. A class file's own line for the same name overrides it
 // (experiments, options; catalogue/paladin.txt keeps the old cards). `[PMod]` in a card's ruler string is the build's power-mod.
 const CARDS = await import(new URL("../cards/load.mjs", import.meta.url).href);
+// v0.0.594: the cards' trait key projectile (Foundry's, the book's) is still "shot" in the ruler's own build lines and passives, until its own pass
+const RULER_TRAIT = { projectile: "shot" };
 const RFREQ = { "at-will": "at-will", turn: "turn", round: "round", encounter: "encounter", daily: "daily" };
 const rulerVs = vs => { const t = String(vs ?? "").trim(); if (/^AD$/i.test(t)) return "vs ad"; if (/^WD$/i.test(t)) return "vs wd"; const m = t.match(/^(\w+) Save$/); return m ? `vs save ${m[1].toLowerCase()}` : ""; };
 /** A card's Area line as a ruler field: "shape emanation 2 dist 10 who all" (kind: emanation, burst, aura; dist: squares, "weapon" (its normal range), "max", or "self"; who: enemies, allies, all). "2 / 3 Burst": one value a Version. */
@@ -44,7 +46,7 @@ export function cardLines(cards = CARDS.loadCards(undefined, { setAside: true })
       const damage = tiers && tiers.some(CARDS.isDamage);
       if (!damage && !v.ruler) continue;   // nothing the ruler models (Advance, Interact...)
       const f = [`action ${c.name}${multi ? " " + v.ap : ""}`, `ap ${v.ap}`, RFREQ[String(c.frequency).toLowerCase()] ?? "none"];
-      if (c.traits?.length) f.push(`traits ${c.traits.join(" ")}`);
+      if (c.traits?.length) f.push(`traits ${c.traits.map(t => RULER_TRAIT[t] ?? t).join(" ")}`);
       if (CARDS.isReaction(c)) f.push("reaction");
       if (c.escalation) f.push(`escalation ${c.escalation}`);
       const vs = rulerVs(c.vs); if (vs) f.push(vs);

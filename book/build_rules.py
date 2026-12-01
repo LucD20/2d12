@@ -21,13 +21,12 @@ RATIO = {1: 0.898, 2: 1.078, 3: 1.203, 4: 1.469, 5: 1.594}
 # Trait groups (Lucas, 2026-10-23): Roll, Requires, Kind, Damage, Keywords. A card's traits are listed by group, in this order, alphabetical inside a group.
 # Weapon properties (Barehanded, Long, Reload, Two-handed...) are not traits and have no color.
 GROUPS = [("roll", "Roll", ["appeal", "arms", "body", "instinct", "mind", "power", "save", "signature", "split"]),   # 2026-11-28 (Lucas): Arms is the roll; Weapon only needs a weapon
-          ("requires", "Requires", ["gun", "handle", "melee", "ranged", "shot", "weapon"]),   # the keys Foundry still has (test t146 compares the two lists); the book prints gun as Firearm and shot as Projectile (cards.py RENAMED) until the Foundry pass renames the keys
+          ("requires", "Requires", ["firearm", "handle", "melee", "projectile", "ranged", "weapon"]),   # Foundry's keys since v0.0.594 (test t146 compares the two lists)
           ("kind", "Kind", ["area", "move", "strike"]),
           ("damage", "Damage", ["nonlethal"]),
           ("keywords", "Keywords", ["archer", "divine", "focus", "fear", "magical", "paladin", "subtle", "unfailing"])]   # archer, paladin: the class traits (Lucas, 2026-11-26)
 def group_of(k):
     if k.startswith('ht:'): return 'kind'
-    k = {'projectile': 'shot', 'firearm': 'gun'}.get(k, k)
     return next((g for g, _, ks in GROUPS if k in ks), 'keywords')
 RULES = {"strike", "weapon", "arms", "power", "signature", "split"}
 LABEL = {"twohanded": "Two-handed"}

@@ -10,7 +10,7 @@ globalThis.game = { settings: { get: () => true, register() {} }, user: { id: "u
 const { appliedUpdate } = await import(ROOTURL + "module/fxsync.mjs");
 const S = a => new Set(a), blank = { attrs: S(), all: S(), any: S(), none: S(), from: S(), tiers: S() };
 const mkFx = flags => ({ name: "Battle Fervor", flags: { twod12: flags }, getFlag: (s, k) => flags[k] });
-const sys = (settings, extra = {}) => ({ description: "", settings: settings.map(x => ({ ...blank, ...x })), expireOn: S(["magic"]), expireAll: false, duration: { type: "rounds", rounds: 2 }, conditions: [], ...extra });
+const sys = (settings, extra = {}) => ({ description: "", settings: settings.map(x => ({ ...blank, ...x })), expireOn: S(["power"]), expireAll: false, duration: { type: "rounds", rounds: 2 }, conditions: [], ...extra });
 const plainSrc = s => JSON.parse(JSON.stringify(s, (k, v) => v instanceof Set ? [...v] : v));
 console.log("--- a boon becomes 2, Speed is added");
 let fx = mkFx({ duration: { type: "rounds", rounds: 2 }, remaining: 1, grants: [], source: { conditions: [] } });
@@ -61,7 +61,7 @@ r = appliedUpdate(fx, s, plainSrc(s), "X", "i"); console.log("Lasts changed from
 console.log("--- v0.0.115: an applied effect with no copy of its settings");
 const { sourceFromFlags } = await import(ROOTURL + "module/fxsync.mjs");
 const old = { name: "Old Blessing", description: "", statuses: new Set(), flags: { twod12: {
-  duration: { type: "rounds", rounds: 3 }, expireOn: ["magic", "bogus"], expireAll: true,
+  duration: { type: "rounds", rounds: 3 }, expireOn: ["power", "bogus"], expireAll: true,
   modifiers: [{ boons: 1, banes: 0, empowered: 1, all: ["melee", "flanking"], any: [], none: ["ranged"], from: [], against: false }],
   bonuses: [{ dmg: "1d6", dmgPool: "M", dmgSub: "Ho", tiers: ["t3"], text: "Holy", all: ["weapon"], any: [], none: [] }],
   grants: [{ spec: "Weapon Attack", count: 2, left: 1, ap: 0, boons: 1, distinct: true, used: [] }],

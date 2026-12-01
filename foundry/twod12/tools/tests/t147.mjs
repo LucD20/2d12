@@ -14,7 +14,7 @@ const row = traits => {   // the compact row in words: chips (group) and | for a
 console.log("--- the chat card's tight chips");
 console.log("Smite (4 groups):    ", row(["arms", "weapon", "strike", "divine", "melee"]));   // v0.0.541: Arms is the roll, Weapon a requirement
 console.log("Relocate (4 traits): ", row(["strike", "handle", "body", "instinct"]));
-console.log("5 groups:            ", row(["nonlethal", "focus", "area", "ranged", "magic"]));
+console.log("5 groups:            ", row(["nonlethal", "focus", "area", "ranged", "power"]));
 console.log("one group:           ", row(["body"]), "| no traits:", JSON.stringify(cf.traitChevrons(new Set(), { compact: true })));
 const smite = cf.traitChevrons(new Set(["weapon", "strike", "divine"]), { compact: true });
 console.log("no group labels:", !smite.includes('class="tgl"'), "| no hover on a trait (v0.0.420, the tooltip review):", !smite.includes("data-tooltip"));

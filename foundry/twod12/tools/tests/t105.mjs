@@ -20,7 +20,7 @@ console.log("--- what an Action rolls (rollsource.mjs)");
 const { rollSource, rollTraits, attrFromTier } = await import(ROOTURL + "module/rollsource.mjs");
 const S = a => new Set(a);
 const sys = { attributes: { body: 2, mind: 1, appeal: 3, instinct: 0 }, weaponAttribute: "body", weaponMod: 2, powerAttribute: "appeal", powerMod: 3, signatureAttribute: "appeal", signatureMod: 3 };
-for (const [name, it] of [["Smite", { traits: S(["divine", "strike", "weapon"]) }], ["Judgment", { traits: S(["divine", "magic"]) }], ["a Signature Action", { traits: S(["signature", "strike"]) }], ["Trip", { traits: S(["body", "instinct", "strike"]) }], ["Interact", { traits: S(["handle"]) }]]) {
+for (const [name, it] of [["Smite", { traits: S(["divine", "strike", "weapon"]) }], ["Judgment", { traits: S(["divine", "power"]) }], ["a Signature Action", { traits: S(["signature", "strike"]) }], ["Trip", { traits: S(["body", "instinct", "strike"]) }], ["Interact", { traits: S(["handle"]) }]]) {
   const r = rollSource(sys, it);
   console.log(name.padEnd(20), "|", r.kind, r.attrKey, r.mod, "|", r.label, "| Attribute on the damage from Tier", attrFromTier(r), "| effects see:", [...rollTraits(it.traits, r)].filter(t => !it.traits.has(t)).join(", "));
 }
@@ -34,12 +34,12 @@ console.log("old isWeapon:", [1, 2, 3].map(t => tierAvg(inst, t, { attrVal: 3, i
 console.log("--- costs and the Turn Frequency");
 const C = await import(ROOTURL + "module/config.mjs");
 const strip = h => h.replace(/<[^>]+>/g, "");
-console.log("0 AP:", strip(C.apLabel([0])), "| 0R:", strip(C.apLabel([0], true)), "| 1/2R:", strip(C.apLabel([1, 2], true)), "| Turn:", C.TWOD12.frequencies.turn, C.FREQ_COLORS.turn, "| Power is the label of the magic key:", C.TWOD12.traits.magic, "| Signature:", C.TWOD12.traits.signature);
+console.log("0 AP:", strip(C.apLabel([0])), "| 0R:", strip(C.apLabel([0], true)), "| 1/2R:", strip(C.apLabel([1, 2], true)), "| Turn:", C.TWOD12.frequencies.turn, C.FREQ_COLORS.turn, "| Power is the label of the power key:", C.TWOD12.traits.power, "| Signature:", C.TWOD12.traits.signature);
 console.log("roll kinds:", JSON.stringify(C.TWOD12.rollKinds));
 globalThis.game = { combat: { started: true, id: "c1", round: 2, turn: 1 } };
 const U = await import(ROOTURL + "module/usage.mjs");
 const flags = {}; const actor = { type: "character", isOwner: true, getFlag: (s, k) => flags[k], setFlag: async (s, k, v) => { flags[k] = v; } };
-const rebuke = { id: "rb", type: "action", system: { frequency: "turn", traits: S(["divine", "magic"]) } };
+const rebuke = { id: "rb", type: "action", system: { frequency: "turn", traits: S(["divine", "power"]) } };
 console.log("before:", JSON.stringify(U.isFaded(actor, rebuke)));
 await U.markUsed(actor, rebuke); console.log("used on turn 1:", JSON.stringify(U.isFaded(actor, rebuke)));
 game.combat.turn = 2; console.log("the next creature's turn:", JSON.stringify(U.isFaded(actor, rebuke)));

@@ -20,12 +20,12 @@ const p = st => C.tierProbs(2, 13, 0, 0, st).map(x => (x * 100).toFixed(1) + "%"
 console.log("odds +2 vs 13 | normal", p(""), "| Favored", p("favored"), "| Doomed", p("doomed"));
 const sys = { attributes: { body: 3, mind: 1, appeal: 2, instinct: 0 }, weaponAttribute: "body", weaponMod: 3, powerAttribute: "appeal", powerMod: 2, signatureAttribute: "body", signatureMod: 3, signatureFrom: "weapon" };
 const it = t => ({ traits: new Set(t) });
-for (const [name, t] of [["Weapon", ["weapon"]], ["Power", ["magic"]], ["Signature", ["signature"]], ["Body Action", ["body"]], ["no roll", []]]) {
+for (const [name, t] of [["Weapon", ["weapon"]], ["Power", ["power"]], ["Signature", ["signature"]], ["Body Action", ["body"]], ["no roll", []]]) {
   const src = S.rollSource(sys, it(t));
   console.log(`${name.padEnd(11)} | ${src.kind ?? "-"} mod ${src.mod ?? "-"} | [Mod] added from Tier ${S.attrFromTier(src)} | Save DC ${S.saveDcOf(src, sys.attributes)}`);
 }
 const vs = (t, o = {}) => G.vsText({ traits: new Set(t), versions: [{ noTiers: false }], ...o.d }, o) || "(none)";
-console.log("Vs.:", ["weapon", "magic", "signature", "body", "split"].map(k => `${k} ${vs([k])}`).join(" | "), "| Fists", vs(["body"], { fists: true }), "| Trip", vs(["body", "instinct"], { d: { vs: "roll" } }), "| no roll", G.vsText({ traits: new Set(["weapon"]), versions: [{ noTiers: true }] }) || "(none)");
+console.log("Vs.:", ["weapon", "power", "signature", "body", "split"].map(k => `${k} ${vs([k])}`).join(" | "), "| Fists", vs(["body"], { fists: true }), "| Trip", vs(["body", "instinct"], { d: { vs: "roll" } }), "| no roll", G.vsText({ traits: new Set(["weapon"]), versions: [{ noTiers: true }] }) || "(none)");
 const content = fs.readFileSync(ROOT + "tools/content.mjs", "utf8");
 console.log("Rimebrand (v0.0.188, OT: a turn buff, no roll): [M] 1d4 Co on every Tier:", content.includes('coldSetting("1d4", ["t1", "t2", "t3"])'), "| Hindered on a Tier 3:", content.includes('coldSetting("", ["t3"], "Hindered (EoT)"'));
 console.log("species have no Ward value (v0.0.162):", /true, 3, 2, 5, 0, true\);/.test(content) && /false, 4, 1, 4, 1\);/.test(content) && /false, 1, 4, 6\);/.test(content) && !/reach: 1, ward/.test(content));

@@ -39,7 +39,7 @@ function creature(name, features = [], { escalation = 0, effects = [], owner = t
 }
 const AP = await import(ROOTURL + "module/appliedflags.mjs");
 const T = (...t) => new Set(t);
-const shot = T("ranged", "shot", "strike", "weapon");
+const shot = T("ranged", "projectile", "strike", "weapon");
 const show = list => list.map(b => `${b.effect} +${b.dmg}${b.sub ? " " + b.sub : ""} [${b.pool}]${b.once ? " (once)" : ""}`).join(", ") || "none";
 
 console.log("--- the cards carry settings (no code tests their names)");
@@ -50,7 +50,7 @@ const code = ["module/actions.mjs", "module/mark.mjs", "module/rally.mjs", "modu
 console.log("no hasFeature(name) left:", !/hasFeature\(/.test(code), "| paladin.mjs gone:", !fs.existsSync(ROOT + "module/paladin.mjs"), "| Mark Quarry marks by its box:", docs.find(d => d.name === "Mark Quarry").system.marksTarget === true);
 
 console.log("--- once per round (the engine; no compendium card uses it on its own bonus now)");
-const onceFx = { id: "fxonce", name: "Test Focus", disabled: false, statuses: new Set(), flags: {}, getFlag: (s, k) => ({ bonuses: [{ dmg: "1d6", dmgPool: "B", dmgSub: "Pi", tiers: [], all: ["shot"], any: [], none: [], oncePerRound: true }] })[k] };
+const onceFx = { id: "fxonce", name: "Test Focus", disabled: false, statuses: new Set(), flags: {}, getFlag: (s, k) => ({ bonuses: [{ dmg: "1d6", dmgPool: "B", dmgSub: "Pi", tiers: [], all: ["projectile"], any: [], none: [], oncePerRound: true }] })[k] };
 const arc = creature("Lana", [], { escalation: 2 }); arc.effects = [onceFx];
 game.combat = { started: true, round: 2, turn: 1, turns: [{ actor: {} }, { actor: arc }] };
 const kf = B.collectBonuses(arc, shot, 2)[0];
@@ -109,9 +109,9 @@ console.log("Font of Mercy, Escalation 1:", JSON.stringify(await AU.rallyBonusFo
 
 console.log("--- the editor's sentences");
 const S = x => FD.settingSentence({ all: new Set(), any: new Set(), none: new Set(), from: new Set(), tiers: new Set(), ...x });
-console.log(S({ type: "bonusdamage", dmg: "1d6", dmgPool: "B", dmgSub: "Pi", all: new Set(["shot", "strike"]), oncePerRound: true, vsMarked: true }));
+console.log(S({ type: "bonusdamage", dmg: "1d6", dmgPool: "B", dmgSub: "Pi", all: new Set(["projectile", "strike"]), oncePerRound: true, vsMarked: true }));
 console.log(S({ type: "boonbane", against: true, banes: 1, all: new Set(["strike"]), oncePerRound: true }));
-console.log(S({ type: "ignore", ignoreRule: "engagedTarget", all: new Set(["shot"]) }));
+console.log(S({ type: "ignore", ignoreRule: "engagedTarget", all: new Set(["projectile"]) }));
 console.log(S({ type: "rally", rallyBonus: "power + 2", rallyRange: 5 }));
 const sheet = src("templates/parts/settings.hbs"), ihbs = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs"));
 console.log("editor: once", sheet.includes('data-field="oncePerRound"'), "| marked", sheet.includes('data-field="vsMarked"'), "| ignore", sheet.includes('data-field="ignoreRule"'), "| rally", sheet.includes('data-field="rallyBonus"'), "| Action: Marks the target", ihbs.includes('tog("system.marksTarget"'));

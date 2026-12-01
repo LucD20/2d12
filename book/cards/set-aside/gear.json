@@ -309,7 +309,7 @@
    "traits": [
     "arms",
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -345,7 +345,7 @@
    "traits": [
     "arms",
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -380,7 +380,7 @@
    "traits": [
     "arms",
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -411,7 +411,7 @@
    "traits": [
     "arms",
     "ranged",
-    "shot",
+    "projectile",
     "strike",
     "weapon"
    ],
@@ -446,7 +446,7 @@
    "flavor": "Too close for a bow. Not too close for this.",
    "traits": [
     "arms",
-    "gun",
+    "firearm",
     "ranged",
     "strike",
     "weapon"
@@ -478,7 +478,7 @@
    "flavor": "The shot and the smoke, and they are on the ground.",
    "traits": [
     "arms",
-    "gun",
+    "firearm",
     "ranged",
     "strike",
     "weapon"

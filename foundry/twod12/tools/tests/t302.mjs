@@ -51,7 +51,7 @@ const actor = { type: "character", isOwner: true, getFlag: () => flag, setFlag: 
 combatant.actor = actor;
 const mkAct = (id, traits) => ({ id, type: "action", system: { frequency: "atwill", traits: new Set(traits) }, getFlag: () => null });
 const basicAtk = mkAct("ba", ["weapon", "strike"]);
-const drawLight = mkAct("dl", ["divine", "magical", "magic", "ranged", "strike"]);
+const drawLight = mkAct("dl", ["divine", "magical", "power", "ranged", "strike"]);
 const healAct = mkAct("heal", ["appeal", "handle", "mind"]);
 const breakFree = mkAct("bf", ["body", "instinct", "move"]);
 await U.markUsed(actor, basicAtk);

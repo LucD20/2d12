@@ -21,7 +21,7 @@ console.log("weapon card:", /Greatsword/.test(wc), /Slash/.test(wc), (wc.match(/
 const feat = { name: "Divine Power", type: "feature", system: { category: "Paladin Feature", level: 1, description: "<p>You gain Smite and Lay On Hands.</p>", traits: undefined } };
 const AC = await import(ROOTURL + "module/actioncard.mjs");   // v0.0.439: buildInfoCard retired: a Feature or a Talent is on the Feature card
 const ic = await AC.buildSoloCard(feat); console.log("feature card:", /Feature/.test(ic), /You gain Smite/.test(ic));
-const tal = { name: "Lesser Blessing", type: "talent", system: { category: "Talent", level: 1, frequency: "round", requirements: "Divine trait", traits: new Set(["divine", "magic"]), description: "<p>Pick one type of damage.</p>" } };
+const tal = { name: "Lesser Blessing", type: "talent", system: { category: "Talent", level: 1, frequency: "round", requirements: "Divine trait", traits: new Set(["divine", "power"]), description: "<p>Pick one type of damage.</p>" } };
 const tc = await AC.buildSoloCard(tal); console.log("talent card:", /Talent/.test(tc), /Requirement<\/b>/.test(tc) && /trait/.test(tc), /Pick one type of damage/.test(tc));
 await pv.sendItemToChat({ ...smite, type: "action" }); await pv.sendItemToChat({ ...weapon, type: "weapon" }); console.log("sent:", msgs.length, "messages");
 const eff = await import(ROOTURL + "module/effects.mjs");

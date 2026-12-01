@@ -96,7 +96,7 @@ export function defenseOf(item, src = null, rolledAttr = "") {
   if (src.kind === "signature") {
     const t = item.system.traits, has = k => t?.has?.(k) ?? (Array.isArray(t) && t.includes(k));
     if (has("weapon")) return { type: "armor" };
-    if (has("power") || has("magic")) return { type: "ward" };
+    if (has("power")) return { type: "ward" };
     return { type: src.from === "power" ? "ward" : "armor" };
   }
   return null;

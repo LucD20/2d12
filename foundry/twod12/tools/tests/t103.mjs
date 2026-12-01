@@ -11,7 +11,7 @@ const cases = [
   { type: "boonbane", boons: 1, banes: 0, all: S(["melee", "strike"]), none: S(["ranged"]) },
   { type: "boonbane", boons: 0, banes: 2, against: true, any: S(["body", "mind"]), byValue: true },
   { type: "damagestep", empowered: 2, all: S(["weapon"]) },
-  { type: "boonbane", boons: 1, banes: 1, from: S(["magic"]) },
+  { type: "boonbane", boons: 1, banes: 1, from: S(["power"]) },
   { type: "damagestep", empowered: 1, enfeebled: 2 },
   { type: "damagestep" },
   { type: "boonbane", boons: 0, banes: 0 },
@@ -28,7 +28,7 @@ const cases = [
 for (const c of cases) { const x = { ...blank, ...c }; console.log(x.type.padEnd(12), "|", plain(F.settingSentence(x)), "|", F.settingShort(x)); }
 console.log("escapes names:", F.settingSentence({ ...blank, type: "grant", grantAction: "<b>x</b>", grantCount: 1, grantAp: 0 }).includes("&lt;b&gt;"));
 console.log("--- the In short line");
-const fx = { settings: [{ ...blank, ...cases[0] }, { ...blank, ...cases[9] }], conditions: [{ name: "Empowered", value: 1, valued: true }, { name: "Prone", value: 1, valued: false }], linked: "", duration: { type: "rounds", rounds: 2 }, expireOn: S(["magic"]), expireAll: false };
+const fx = { settings: [{ ...blank, ...cases[0] }, { ...blank, ...cases[9] }], conditions: [{ name: "Empowered", value: 1, valued: true }, { name: "Prone", value: 1, valued: false }], linked: "", duration: { type: "rounds", rounds: 2 }, expireOn: S(["power"]), expireAll: false };
 console.log(F.effectSummary(fx));
 console.log(F.effectSummary({ settings: [], conditions: [], linked: "Hindered", duration: { type: "eot", rounds: 1 }, expireOn: S(["ranged", "strike"]), expireAll: true }));
 console.log(F.effectSummary({ settings: [], conditions: [], linked: "", duration: { type: "", rounds: 1 }, expireOn: S(), expireAll: false }));

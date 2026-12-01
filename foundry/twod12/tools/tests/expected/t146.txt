@@ -1,7 +1,7 @@
 --- the groups are the book's
-Roll: appeal arms body instinct mind power save signature split | Requires: gun handle melee ranged shot weapon | Kind: area move strike | Damage: nonlethal | Keywords: archer divine fear focus magical paladin subtle unfailing
+Roll: appeal arms body instinct mind power save signature split | Requires: firearm handle melee projectile ranged weapon | Kind: area move strike | Damage: nonlethal | Keywords: archer divine fear focus magical paladin subtle unfailing
 the same as the book's GROUPS: true
-a trait with no group is a Keyword: keywords | Move is Kind: kind | Shot: requires | Save: roll
+a trait with no group is a Keyword: keywords | Move is Kind: kind | Projectile: requires | Save: roll
 --- chips in the book's order
 Relocate: Body, Instinct, Handle, Strike
 <span class="tg tg-roll" style="--tg:var(--g-roll)"><span class="tgl">Roll</span><span class="tgc"><span class="tchip">Body</span><span class="tchip">Instinct</span></span></span><span class="tg tg-requires" style="--tg:var(--g-requires)"><span class="tgl">Requires</span><span class="tgc"><span class="tchip">Handle</span></span></span><span class="tg tg-kind" style="--tg:var(--g-kind)"><span class="tgl">Kind</span><span class="tgc"><span class="tchip">Strike</span></span></span>

@@ -18,7 +18,7 @@ const sys = { weaponMod: 2, powerMod: 1, signatureMod: 2, modSource: "class", at
 const src0 = traits => RS.rollSource ? RS.rollSource(sys, { traits: new Set(traits) }) : null;
 const show = t => { const r = src0(t); return r ? `${r.kind} ${r.mod} "${r.chip}"` : "(no rollSource export)"; };
 console.log("[Arms, Melee, Strike] (Crushing Grip):", show(["arms", "melee", "strike"]), "| [Weapon] alone (a hand-made item):", show(["weapon", "strike"]), "| [Weapon, Handle] Reload-like, no roll trait:", show(["weapon", "handle"]));
-console.log("Vs.: an Arms Action", vsText({ traits: new Set(["arms", "strike"]), versions: [{ noTiers: false }] }), "| a Power one", vsText({ traits: new Set(["magic", "strike"]), versions: [{ noTiers: false }] }));
+console.log("Vs.: an Arms Action", vsText({ traits: new Set(["arms", "strike"]), versions: [{ noTiers: false }] }), "| a Power one", vsText({ traits: new Set(["power", "strike"]), versions: [{ noTiers: false }] }));
 const docs = [...C.docs, ...C.actors.flatMap(a => a.items ?? [])];
 const card = n => docs.find(d => d.name === n && d.type === "action")?.system;
 for (const n of ["Basic Attack", "Hurled Goblin", "Crushing Grip", "Great Sweep", "Smite", "Quick Shots"]) { const s = card(n); console.log(`${n}:`, s ? [...s.traits].sort().join(",") : "missing"); }

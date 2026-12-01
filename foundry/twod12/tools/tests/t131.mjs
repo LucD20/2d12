@@ -8,7 +8,7 @@ const G = await import(ROOTURL + "module/config.mjs");
 const C = await import(ROOTURL + "tools/content.mjs");
 const ALLDOCS = [...C.allDocs, ...C.OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's
 const get = n => ALLDOCS.find(d => d.name === n && d.type !== "effect") ?? ALLDOCS.find(d => d.name === n);   // v0.0.189: Pinning Shot is also an Effect
-console.log("Projectile is a weapon property:", G.TWOD12.weaponTraits.projectile, "| Shot and Save are Action traits:", G.TWOD12.traits.shot, G.TWOD12.traits.save, "| Crossbow:", [...get("Crossbow").system.traits].sort().join(", "));
+console.log("Projectile is a weapon property:", G.TWOD12.weaponTraits.projectile, "| Shot and Save are Action traits:", G.TWOD12.traits.projectile, G.TWOD12.traits.save, "| Crossbow:", [...get("Crossbow").system.traits].sort().join(", "));
 const cls = get("Archer").system;
 console.log("Archer:", `Health high ${cls.healthHigh} / low ${cls.healthLow} (Stage 1 +${cls.stepHigh1} / +${cls.stepLow1}; Stage 2 +${cls.stepHigh2} / +${cls.stepLow2}; Stage 3 +${cls.stepHigh3} / +${cls.stepLow3}), Rally ${cls.rallyMod} + Stage, Speed +${cls.speedMod}, ${cls.armorTraining} armor`, "| features:", cls.features.map(f => ALLDOCS.find(d => d.type === "feature" && C.uuidOf("features", d.name) === f.uuid)?.name ?? "?").join(", "));
 // v0.0.181 (A1): the book's Archer: the A1 cards, the level list in today's structure, the old cards kept in a folder of their own.
@@ -33,5 +33,5 @@ archer.levels.forEach((l, i) => console.log(`Level ${i + 1}:`, l.sections.map(x 
 console.log("Repertoire:", archer.repertoire.map(nm).join(", "), "| Escalation:", archer.escPassives.map(nm).join(", "), "/", archer.escActives.map(nm).join(", "));
 const src = n => fs.readFileSync(ROOT + n, "utf8");
 const act = src("module/actions.mjs"), main = src("module/twod12.mjs"), tpl = src("templates/actor-sheet-pc.hbs"), m = src("module/mastery.mjs");
-console.log("Shot needs a Projectile weapon:", act.includes('is a Shot: it needs a wielded Projectile weapon'), "| a Weapon Action with one is a Shot:", act.includes('hasProp(previewWeapon, "projectile") ? ["shot"] : []'));
+console.log("Shot needs a Projectile weapon:", act.includes('is a Shot: it needs a wielded Projectile weapon'), "| a Weapon Action with one is a Shot:", act.includes('hasProp(previewWeapon, "projectile") ? ["projectile"] : []'));
 console.log("Mastery tab: no Techniques option (v0.0.213)", !tpl.includes("Only show usable Techniques in the Actions table"), "| Bow Mastery choice (Sharpshooter gives it)", tpl.includes('data-action="chooseStartMastery"') && m.includes("export async function chooseStartMastery") && m.includes('st.type !== "mastery"'), "| tab for every character", tpl.includes("{{#if showMastery}}<a class=\"tabbtn\""));
