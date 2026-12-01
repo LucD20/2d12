@@ -162,3 +162,19 @@ Its own stretch (Difficult Terrain): [not priced]
 | **Burning Ground** (grid spell, S14) | Round, 2 AP: a 1 Burst burning for 2 rounds, [V] 1d8! Fi | about 9 damage over its life: about 40 of 50, plus the ground it denies [judgment] |
 
 **A turn:** Heartfire, Fire Bolt, Fire Bolt (Doomed) = 11.7 + 5.2 + 4.1 = **21.0 damage on paper** (52 + 23 + 18 = **93 points**), with Fireblood about **22.5 damage, about 100 points** [Claude's arithmetic; the plain PC is 100, the pregens' paper turn 22.6: `bestiary-design.md`]. Or Heartfire, Stoke, Fire Bolt when the stacks are ripe. **What it doesn't have, on purpose:** a Hallmark Reaction (136); Overcast (rank 1 everywhere: 134); a Help.
+
+## 5. The quick review against the Paladin and the Archer (2026-12-01; Lucas: "compare to the overall performance of the paladin and archer [...] we have to make sure they aren't stronger than any other class")
+
+**The measure:** the paper turn on a Standard (Defense 13), level 1, Momentum 0, the whole 4 AP on offense, as `bestiary-design.md` counts the pregens (v0.0.507 cards): Aveline 31.2 (33.2 with Smite), Durgan 12.4 (17.4; his worth is Lay On Hands), Sylwen 22.7, Kaela the Archer 24.0; a plain PC 22.9. The Sorcerer's [Claude's count, 200,000 rolls a card]: Fire Bolt 5.2, a Doomed second Fire Bolt 4.1; Heartfire 8.1 / 11.7 / 15.3 / 18.9 at 0 to 3 stacks.
+
+| Turn plan (Heartfire build) | Rounds 1 / 2 / 3 / 4 | Average over 3 rounds | Over 4 |
+|---|---|---:|---:|
+| Heartfire + 2 Fire Bolts every turn (holding) | 17.4 / 21.0 / 24.6 / 28.2 | 21.0 | 22.8 |
+| The same, Stoke + Fire Bolt in the last round | 17.4 / 21.0 / 31.0 | 23.1 | 25.1 (released in round 4) |
+| Burning Ground in round 1, then holding | about 17 / 21.0 / 24.6 | 20.9 | |
+
+Blood Bloom's build comes out about the same (about 20 to 22 a turn on two creatures, one release a fight). **Findings:**
+1. **Not stronger than any class.** Its damage sits with the Archers' (21 to 25 a turn against 22.7 and 24.0), well under Aveline's, and it has less of what the martials add besides damage: no Reaction (136), Speed 5, no protection or healing; its only extra is Burning Ground's denied ground.
+2. **Versatility within the economy:** four options at level 1 (Heartfire, Fire Bolt, Stoke, Burning Ground) beside the Basic Actions, held by 4 AP, Round Frequencies, the 3 Strikes, and the At-will repeat. No plan is best every round (section 4's table).
+3. **Round 1 is weak: 17.4, about 75% of the Archers' 23.4,** against the standing note "a caster's round 1 at least 90% of a weapon user's" (magic-design, the 2026-10-29 entry). Proposed: **you start an encounter with 1 Fireblood stack:** round 1 becomes 21.0 (90%) and the 3-round average 24.6 (about 5% over the Archers' damage, paid for by the missing Reaction and Speed); with heat dice of 1d6! instead, 20.3 (87%) and 23.1.
+4. **Where casters could outgrow martials later (watch, not now):** Overcast and Surge grow with ranks while the martials' Surge uses wait for their next pass (68, 74); more spell picks and Talents widen a caster faster; magic outside a fight against Skills not yet written; Stoke's dE at high Momentum (the Archer's Steady Draw 2dE grows the same way).
