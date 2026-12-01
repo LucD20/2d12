@@ -41,7 +41,7 @@
 
 ## 3. Open
 
-- The kit's two grid spells: drafts below (S15, to audit, then to Lucas).
+- Fire Bolt as the Sorcerer's Power Basic attack (S15, asked); Stoke on an Action with no Tiers (assumed).
 - **For the Arts, when they return:** "Fire answers fire" (S12).
 - **For the Arts, when they return:** the Fire blood's light (S7's candidate 3).
 - The research on the brief: `book/research/sorcerer-bloodline.md` (done, 2026-12-01).
@@ -97,40 +97,46 @@ Allies in the Area take it too (Chapter 3); the Sorcerer is Immune (S7) [not pri
 - Stoke on an area: the target is chosen before the Saves (Empowered's timing, Chapter 8).
 - The Structure: a place for the minimums (assumed: the bar).
 
-### The kit's two grid spells (S15, first draft, 2026-12-01)
+### The kit's two spells (S15, second draft after the independent audit, 2026-12-01)
 
-Grid spells: any caster who meets Fire 1 and Evocation 1 can pick them; not [Innate], no [Sorcerer]. The same anchors and odds as the Hallmarks above (ranged seat: 1 damage ≈ 4.5 points; a 1 AP Action 25; a 2 AP Round Action 50).
+**What the audit found first (its finding 4):** every class gives a **Power Basic attack** (Chapter 5 and the Glossary: "Your class adds a line to [the Basic Attack] and gives you a Power Basic attack"; the Paladin's Drawing Light, the Archer's Harrying Shot), and S13's level 1 list named none for the Sorcerer. Fire Bolt plays that role. **Proposed (S15, asked): Fire Bolt is the Sorcerer's Power Basic attack,** written in the Power Basic attacks' shape (At-will, 1 AP, no [Mod]: Lucas, 2026-11-22, `cards/basic-attacks-redesign.md`; a Critical row; one small line), a class card ([Sorcerer, Innate]) of the Fire blood. Its damage comes out the same as the first draft's (about 5).
 
 > **Fire Bolt** · Fire 1 • Evocation 1 · At-will · 1 AP
-> *A dart of flame leaps from your fingertips at your foe.*
-> Power · Ranged · Strike · Spell · Fire · Evocation · Focus
+> *A dart of flame leaps from you at your foe.*
+> Power · Ranged · Strike · Spell · Innate · Fire · Evocation · Sorcerer · Focus
 > Distance: 6 sq. | Target: One creature
 > **Attack:** Power vs. Armor Defense
-> **Tier 1:** [V] [Mod] Fi.
-> **Tier 2:** [V] 1d6! + [Mod] Fi.
-> **Tier 3:** [V] 1d10! + [Mod] Fi.
-> **Overcast:** Carry. **+1 Surge:** a second creature within 2 squares of the target is also a target (the same roll).
+> **Tier 1:** [V] 1d4! Fi.
+> **Tier 2:** [V] 1d8! Fi.
+> **Tier 3:** [V] 2d6! Fi.
+> **Critical:** [V] 1d10! Fi.
+> **Bloodied:** On a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In).
+> **Overcast:** Carry. **+1 Surge:** another creature within 6 sq. of you and 2 squares of the target is also a target (the same roll).
 
 ```
-Tier 1 [V] 2 Fi × 27.8% ..... 0.6
-Tier 2 [V] 1d6! + 2 Fi (6) × 45.5% ..... 2.7
-Tier 3 [V] 1d10! + 2 Fi (8) × 26.7% ..... 2.1
-─── 5.4 expected damage: 24 points of 25 [SIM, ranged seat]; a repeat in the same turn is Doomed (At-will, Chapter 2)
-Its own stretch (+1 creature, magic-design 135): about +5.4 for 1 Surge and a spare Fire rank: not at level 1 [judgment]
-It builds no Fireblood stack (1 AP), on purpose: the cheap button and the stoked one stay different.
+Tier 1 [V] 1d4! (3) × 27.8% ..... 0.8
+Tier 2 [V] 1d8! (5) × 45.5% ..... 2.3
+Tier 3 [V] 2d6! (8) × 26.7% ..... 2.1
+─── 5.2 expected damage: 23 points of 25 [SIM, ranged seat]; the Bloodied line, about +1 on a Bloodied target [judgment]
+Repeats: after any At-will Strike this turn it is Doomed, and it counts toward the 3 Strikes (Chapter 7, Strike)
+Its own stretch (+1 creature, magic-design 135): about +5 for 1 Surge and a spare Fire rank; not at level 1 [judgment]
+Fireblood: it builds no stack (1 AP); **it is the cheapest way to spend Stoke** (Heartfire builds, Stoke, Fire Bolt spends: a full turn), which S6's price ("one 2 AP Fire spell a turn") doesn't count (audit 9) [judgment: about the same total, the stacks are never wasted]
 ```
 
 > **Burning Ground** · Fire 1 • Evocation 1 · Round · 2 AP
 > *You sweep your hand across the ground and the earth there catches fire.*
-> Power · Ranged · Area · Spell · Fire · Evocation · Focus
+> Power · Area · Spell · Fire · Evocation · Focus
 > Distance: 6 sq. | Area: 1 Burst
-> **Effect:** The Area burns for 2 rounds [HT: Entering, Turn]: [V] 1d6! Fi. A creature in it when it appears takes it at once.
-> **Special:** When you use Burning Ground again, your earlier one ends.
-> **Overcast:** Carry, Echo. **+1 Surge:** the Area is also Difficult Terrain while it burns.
+> **Effect:** For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 1d8! Fi.
+> **Special:** When you use Burning Ground again, your earlier one ends; a creature it already affected this turn-cycle isn't affected again.
+> **Overcast:** Carry, Echo. **+1 Surge:** the Area is also Difficult Terrain for every creature while it burns.
 
 ```
-On the turn it is cast: about 1.2 creatures in a 1 Burst × 4 = 4.8 [judgment: section 8 measures 1.6 for a 2 Burst]
-The two rounds after: half of them stay (Engaged, or held) × 4 × 2 rounds = 4.8 [judgment]
-─── about 9.6 damage: about 43 points of 50 [judgment], plus the ground it denies [not priced]
-Allies who enter or stand in it burn too (Chapter 3, [HT] affects every creature); the Sorcerer is Immune (S7)
+On the turn it appears: about 1.0 to 1.15 creatures in a 1 Burst (4 squares) × 5 = about 5.4 [judgment: section 8 measures 1.6 for a 12-square 2 Burst, 1.3 for an 8-square 1 Emanation]
+The two rounds after: about a third stay (Engaged, held, or with nowhere better) × 5 × 2 = about 3.6 [judgment]
+─── about 9 damage: about 40 points of 50 [judgment], plus the ground it denies [not priced]; a creature that stays takes at most 3 hits
+Allies who enter or stand in it burn too; the Sorcerer is Immune to its damage (S7) but not to the Difficult Terrain of its stretch (assumption)
+Its own stretch (Difficult Terrain): [not priced]
 ```
+
+**What the audit changed** (its 9 findings; Claude checked each): Fire Bolt proposed as the Power Basic attack (its [Mod] question goes with it: a Power Basic attack has none); Burning Ground's [Ranged] dropped (with no roll and no Save it does nothing: decision 108); its Effect written as Hazardous Terrain "for every creature" without the sentence that repeated Chapter 3 (a creature in the area when it appears already counts as entering); its die 1d6! → 1d8! after a lower count of creatures (1.0 to 1.15, not 1.2) and of those who stay (a third, not half); the Special's turn-cycle clause; the repeat note (any At-will Strike, Chapter 7); the stretch's distance; the Difficult Terrain stretch marked [not priced]. **For the book step:** Stoke on an Action with no Tiers (Burning Ground): assumed "one creature its damage hits when you use it takes the dice" (Lucas's S6 to confirm).
