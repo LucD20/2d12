@@ -883,6 +883,14 @@ Read the band straight off the score: **Easy up to 25, Normal up to 45 (aim 37),
 
 **Verdict [Claude's]: the first draft stays as it is.** The one upgrade the evidence supports everywhere is none: what improves the fit in the model is either contradicted by the real fights (the Elite) or too small against the dice (the first-strike term) or not yet measured (the Minion). Next data that would change it: more fights with Minions and with an Elite.
 
+### The budget, decision 2: an area's price (2026-12-01; PROPOSED, waiting on Lucas)
+
+**The question (from playtest 20):** War Howl dealt 43 of the orcs' 99; does an Area Action that hits several PCs need its own price, beyond a Standard's "about 17 a turn"?
+
+**What the logs say:** War Howl was used 8 times in playtests 14, 16 and 20 and caught **1.6 PCs on average** (1, 1, 2, 2, 1, 2, 1, 3). Its card (`cards/orc-warrior-redesign.md`) was priced for **two PCs in the Area**, and its numbers sit on Chapter 14's reference for a Standard's Round Action against "each of up to two". **The orcs' damage a turn stayed at the rank's:** 14 a turn in playtest 16, about 16½ in playtest 20 (with its three War Howls). An area is used in place of attacks, not on top of them. Claude's reading in `playtest-20.md` (point 3) was wrong and is corrected there.
+
+**Proposed: no new price, one sentence in Chapter 14** under "Its other Actions": *An Area Action is priced as hitting two creatures (the reference's "each of up to two"); one that will usually catch three or more (a wide area placed on a crowd) deals about two-thirds of that to each.* The Ogre Chieftain's Crack the Ground (a Line 3, its Encounter Action) is the Elite's own budget and stays.
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"

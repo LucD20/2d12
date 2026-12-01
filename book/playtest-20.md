@@ -38,11 +38,7 @@ playtest." The Foundry notes are in `foundry/foundry-backlog.md`, "PLAYTEST 20";
    quarter lower. Read with the old unit, 2.3 is at the Hard / Deadly line of Claude's proposed edges. **For Lucas (the bands' edges, which wait
    on playtests):** converted to the third, the proposed edges are about Easy up to ¾, Normal up to 1⅓, Hard up to 1⅔, Deadly above, with about
    2¼ as the ceiling; the Encounter Log would then call this fight Deadly, like playtest 16. Nothing changed until he decides.
-3. **War Howl was the orcs' biggest damage: 43 of their 99** (three uses: 9 + 9, 13, 6 + 6, all Resolve). It is an area against a Mind Save,
-   and the PCs fail it: of six Saves, five were Tier 1 (Durgan 6 and 12, Sylwen 8 and 7, Aveline 9). **For the Bestiary [Claude's reading]:** the
-   Standard's "about 17 a turn" counts one target; an area that hits two or three PCs is worth about twice that on the turn it is used, and the
-   count only came out right here because the wisps' shortfall cancelled it. Worth pricing when the Orc Warrior's Actions are reviewed, together
-   with the PCs' Mind Saves (the front line's Modifier there is low).
+3. **War Howl was the orcs' biggest damage: 43 of their 99** (three uses: 9 + 9, 13, 6 + 6, all Resolve), and the PCs fail its Mind Save (five Tier 1s in six). **Corrected the same day (the budget's area decision):** the orcs' damage a turn stayed at their rank's (99 in six turns and two Reactions, about 16½ against 17), because a War Howl is used in place of attacks, not on top of them; across playtests 14, 16 and 20 it caught 1.6 PCs on average, and its card was priced for two. It needs no price of its own (`bestiary-design.md`, "The budget, decision 2").
 4. **Aveline took 98% of her Health (49 of 50; 17 healed by Lay On Hands).** She was the focus from round 1: two Javelins and a Demoralize
    (Vulnerable 1), the Charge, the Lingering Javelin's 6 and then 10, three Slipping Touches, two War Howls. She was never Down because Durgan
    spent his round 2 on Lay On Hands. **That is the front line working, but with no margin:** a fourth orc (playtest 16's line-up) or a wisp
