@@ -33,25 +33,27 @@
 | S7 | **The Fire blood's mark (the Rule-bender): your own fire can't burn you.** You are Immune to the damage and Lingering of your own [Fire, Spell] Actions and to the areas they leave (Chapter 7: an Area hits every creature in it, its user included). **Its light is saved for the Arts** (the blood glows: Bright light 1; creatures you damage with Fire shed Dim light: Claude's candidate 3), since Lucas means to bring Arts back. Rejected: allies spared by your Fire areas (a Talent later: 5l), Resistance Fire (a number), immunity to every Lingering Fire (narrow), cold conditions (no rule names a cold source), ignoring Fire Resistance (a damage bonus reading the enemy), lighting small fires (every Fire caster's small magic, 119). | "I like 1, and 3 save it for when we do Arts again" | 2026-12-01 |
 | S8 | **The Hallmark Action and Reaction are bloodline spells (A):** [Sorcerer, Fire, Spell] cards that only a Fire-blooded Sorcerer gets, written per blood (Pathfinder 2e's bloodline focus spells); they feed Fireblood, Overcast and every Talent keyed on [Spell] or [Fire]; the [Sorcerer] trait keeps them the class's own (T10). The grid's spells (S5) are the shared part. Rejected: B, casting techniques (metamagic: kept for an Encounter Pick or an Escalation ability later); C, two more spell picks. | "A" | 2026-12-01 |
 | S9 | **The Fire Hallmark Actions' themes: one target, deep / several, shallow (pair 1).** Balanced to the overall power of a class, never to another class's cards or a pregen's seat (Lucas: "we are balancing around classes power, not classes specific things. If each class has an overall power of 100, thats our margin"). **For the wide one, War Howl's table record is the reference for how an area performs** (a 2 Emanation around its user that spared its allies: 1.6 PCs on average in playtests 14, 16 and 20, 2.5 in playtest 22, about 1.85 over its 11 uses), **and a Burst placed at range should do better** (Lucas). The current classes' totals are not to be computed now ("Dont run it no"). | "1 is good, remember we can look on War Howl [...] a burst at range would be even better" | 2026-12-01 |
+| S10 | **The [Innate] trait answers the School gate (S10's option A, named).** Draft: "[Innate]: you can use this spell without its Path and School ranks. It still counts as a spell of its Path and School, and a stretch on it still needs a spare rank." The Sorcerer's bloodline spells carry it, so a Fire Sorcerer that opened another School still casts its Hallmarks; the class's level list gates them instead of ranks. Reusable (a species, a creature, a Talent); it amends decision 5 for [Innate] cards (magic-design 133). | "Good" | 2026-12-01 |
+| S11 | **The Fire Hallmarks, settled for the playtest:** **Heartfire** (the bolt, **6 sq.**: "6sq is the normal for most systems (30 feet)") and **Blood Bloom** (the 2 Burst, **8 sq.**: Lucas gave 8 or 10; Claude's pick, assumption); **[Mod] on their damage** (a first for a Power card: "Fire Sorc is the damage dealing one, so might be fine"); the dice as drafted, three exploding dice kept (3d8!: at least one explodes 33%, 30 or more about 4%); **the Encounter Log tracks explosions** (`foundry/foundry-backlog.md`, "THE MAGIC KIT"). | "Ok"; "Proposed"; "Lets do 6 for heartfire and 8 or 10 for blood bloom"; "lets keep as is and apply explosion tracking to the log" | 2026-12-01 |
 
 ## 3. Open
 
-- The Fire blood's two Hallmark Actions: the drafts below (S10, to audit, then to Lucas).
+- The Fire blood's two Hallmark Reactions (S12, next).
 - **For the Arts, when they return:** the Fire blood's light (S7's candidate 3).
 - The research on the brief: `book/research/sorcerer-bloodline.md` (done, 2026-12-01).
 
 ## 4. Drafts (placeholders until Lucas decides; spell cards are never argued from as settled: magic-design 84)
 
-### The Fire Hallmark Actions (S10, second draft, 2026-12-01, after the independent audit)
+### The Fire Hallmark Actions (second draft after the independent audit; named and ranged in S11, 2026-12-01)
 
 **The anchors** (`ruler/pc-budget.md`, sections 6 and 8): an Action's damage points are its average damage on one creature over its seat's Weapon Attack, × 25; a 2 AP Round Action is **50**. The Sorcerer sits in the **ranged seat** (a Crossbow's 7 / 9 at +2 against 13: 5.6 expected damage = 25 points, so **1 damage ≈ 4.5 points**) [SIM]. The melee seat's rate (9.0 = 25, about 2.8 a damage) is shown beside it. **An area** (section 8, measured): a 2 Burst within 10 squares catches **1.6 creatures a use against 4 Standards, 2.1 against 6**, and at **25 points to each creature** (half the 2 AP price) the turn is worth the same as a 50-point Action on one creature (106 against 106 to 107) [SIM]. (The same table has a 2 Emanation around you at 1.7: a Burst at range catches about as many as War Howl's Emanation, not more; its gain is that it is placed where you choose.) **Fireblood is priced once, in the class's total, not on these cards** (audit 5). **Odds:** Power +2 against Defense 13: Tier 1 27.8%, Tier 2 45.5%, Tier 3 26.7%; a creature's Save against the Power DC 13, at +0 / +1 / +2: its Tier 1 41.7 / 34.7 / 27.8%, Tier 2 39.4 / 42.0 / 45.5%, Tier 3 19.0 / 23.3 / 26.7% (a creature's Attributes are its own: Chapter 14) [Claude's count, Doubles and explosions included]. **An exploding dN! averages (N + 2) ÷ 2** (its top face counts one less, then rerolls: Chapter 1): d4! 3, d6! 4, d8! 5, d10! 6 (the first draft's formula was wrong: audit 3).
 
 **The minimums sit on the bar,** before the Frequency, as a requirement (the earlier passes' place; the Structure has no slot yet: assumption). **No [Handle], no [Incanted]:** magic in the blood needs neither hands nor words (assumption; both cards keep [Focus]: decision 85).
 
-> **Fire Bolt** · Fire 1 • Evocation 1 · Round · 2 AP
+> **Heartfire** · Fire 1 • Evocation 1 · Round · 2 AP
 > *Fire rises through your veins and leaps from you at your foe, bursting against its chest.*
-> Power · Ranged · Strike · Spell · Fire · Evocation · Sorcerer · Focus
-> Distance: 10 sq. | Target: One creature
+> Power · Ranged · Strike · Spell · Innate · Fire · Evocation · Sorcerer · Focus
+> Distance: 6 sq. | Target: One creature
 > **Attack:** Power vs. Armor Defense
 > **Tier 1:** [V] 1d6! + [Mod] Fi.
 > **Tier 2:** [V] 2d8! + [Mod] Fi.
@@ -66,10 +68,10 @@ Tier 3 [V] 3d8! + 2 Fi (17) × 26.7% ..... 4.5
 Its Path stretch (+2 Surge, a spare Fire rank): not at level 1 [not priced]
 ```
 
-> **Flame Burst** · Fire 1 • Evocation 1 · Round · 2 AP
+> **Blood Bloom** · Fire 1 • Evocation 1 · Round · 2 AP
 > *You fix your eyes on a spot and the heat in your blood breaks out there in a roar of flame.*
-> Power · Save · Ranged · Area · Spell · Fire · Evocation · Sorcerer · Focus
-> Distance: 10 sq. | Area: 2 Burst | Target: All creatures in the Area
+> Power · Save · Ranged · Area · Spell · Innate · Fire · Evocation · Sorcerer · Focus
+> Distance: 8 sq. | Area: 2 Burst | Target: All creatures in the Area
 > **Save:** Instinct
 > **Tier 1:** [V] 2d4! + [Mod] Fi.
 > **Tier 2:** [V] 1d4! + [Mod] Fi.
@@ -86,7 +88,7 @@ Allies in the Area take it too (Chapter 3); the Sorcerer is Immune (S7) [not pri
 - Chapter 3: "An Action that has the Melee or Ranged trait itself needs a weapon used that way" still contradicts decision 108; limit it to Weapon Actions.
 - Chapter 1: on a Save Action, [Mod] is the Modifier its DC uses (no card writes it yet).
 - Chapter 1: the Save DC, per creature (decisions 88, 100): a Bane from one Prone target must not help every target's Save.
-- Chapter 7: the traits [Spell], [Fire], [Evocation] (the Path and the School), [Sorcerer] (a class trait).
+- Chapter 7: the traits [Spell], [Fire], [Evocation] (the Path and the School), [Innate] (S10), [Sorcerer] (a class trait).
 - A source-scoped Immunity for S7 ("Immunity to the damage and Lingering of your own [Fire, Spell] Actions"; the book's Immunity is by subtype).
 - Stoke on an area: the target is chosen before the Saves (Empowered's timing, Chapter 8).
 - The Structure: a place for the minimums (assumed: the bar).
