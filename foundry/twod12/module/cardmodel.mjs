@@ -126,11 +126,12 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   if (vms.length === 1 && vms[0].source?.effectFirst) { const k = vms[0].lines.findIndex(l => l.label === "Effect"); if (k >= 0) top.splice(effectAt, 0, ...vms[0].lines.splice(k, 1)); }
   const proseText = String(it.description ?? "");
   return {
-    name: item.name ?? "", frequency: effectiveFrequency(it), cost: [...new Set(versions.map(costOf))].join(" / "), reaction: !!it.reaction,
+    name: item.name ?? "", ranks: it.ranks ?? "", frequency: effectiveFrequency(it), cost: [...new Set(versions.map(costOf))].join(" / "), reaction: !!it.reaction,
     flavor: it.flavor ?? "", traits: [...(it.traits ?? [])], automation: it.automation ? { rank: it.automation, note: it.automationNote ?? "" } : null,
     grid: { distance: distanceShort(distanceText(it, weapon)).replace(/^—$/, ""), distTip: distanceNote(it, weapon), area: areaText(it), areaButton: areaButton(it), target: it.targets ?? "" },
     top, modes, versions: vms, allVersions: vms0, merged,
     special: it.special ? L("Special", it.special, "rich") : null,
+    after: (it.linesAfter ?? []).map(l => L(l.label || "Note", l.text, "rich")),   // v0.0.604: a spell's Overcast
     prose: !it.structure && !it.special && !(it.lines ?? []).length && proseText.replace(/<[^>]+>/g, "").trim() ? proseText : ""   // v0.0.429: a Basic Action's Specials are lines
   };
 }
@@ -154,5 +155,6 @@ export function modelLabels(m) {
   if (m.versions.length === 1) out.push(...m.versions[0].lines.map(l => l.label));
   else for (const v of m.versions) out.push(`# ${v.heading}`, ...(v.roll ? [v.roll.label] : []), ...v.lines.map(l => l.label));
   if (m.special) out.push(m.special.label);
+  out.push(...(m.after ?? []).map(l => l.label));   // v0.0.604
   return out;
 }

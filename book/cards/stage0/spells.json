@@ -50,7 +50,13 @@
      "label": "Overcast",
      "text": "Carry. **+1 Surge:** another creature within 6 sq. of you and 2 squares of the target is also a target (the same roll)."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/fire.svg",
+    "folder": "Spells",
+    "automation": "gold",
+    "automationNote": "Attack, damage by Tier, the Critical row and the Bloodied line's Lingering on a Bloodied target. By hand: its Overcast (not at rank 1)."
+   }
   },
   {
    "name": "Burning Ground",
@@ -83,7 +89,25 @@
      "label": "Overcast",
      "text": "Carry, Echo. **+1 Surge:** the Area is also Difficult Terrain for every creature while it burns."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/fire.svg",
+    "folder": "Spells",
+    "automation": "gold",
+    "areaCfg": {
+     "targets": "all",
+     "keep": true,
+     "rounds": 2
+    },
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Burning Ground}}"
+      ]
+     }
+    },
+    "automationNote": "the Zone (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn], [V] 1d8! Fi a hit, once a turn-cycle; placing it again ends your earlier one. By hand: its Overcast (not at rank 1)."
+   }
   }
  ]
 }

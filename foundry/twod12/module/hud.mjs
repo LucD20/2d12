@@ -258,6 +258,11 @@ async function barModel(actor, token = null) {
     { key: "weapon", word: "Arms", label: npc ? "Atk" : "Arm", value: sg(s.weaponMod ?? 0), tip: "Arms Modifier" }, { key: "power", word: "Power", label: "Pow", value: sg(s.powerMod ?? 0), tip: "Power Modifier" }, { gap: true },
     ...HUD_SAVES.map(([key, label, short]) => ({ word: label, label: short, value: sg(s.attributes?.[key] ?? 0), tip: `${label}: click a Check, Shift-click a Save`, hud: "attr", data: { key } }))
   ];
+  // v0.0.604 (the book, Chapter 10 and the Sorcerer, trials): in an encounter, a PC's Surge, and a bloodline's stacks (Fireblood) for a creature that has them
+  if (!npc && game.combat?.started) {
+    defs.push({ key: "surge", word: "Surge", label: "Srg", value: nn(s.surge ?? 0), tip: "Surge: what your spells spend in this encounter" });
+    try { const B = await import("./blood.mjs"), h = B.bloodHook(actor); if (h) defs.push({ key: "blood", word: h.hook.name || h.item?.name || "Stacks", label: "Bld", value: B.bloodStacks(actor), tip: `${h.hook.name || h.item?.name || "Stacks"}: stacks (at most ${Number(h.hook.max) || 3})` }); } catch (e) { console.warn("twod12 | HUD stacks", e); }
+  }
   const hands = actor.itemTypes.weapon?.length ? await handsOf(actor) : null;
   const conds = condsOf(actor, durationText);
   const cls = actor.itemTypes.class?.[0], sp = actor.itemTypes.species?.[0];

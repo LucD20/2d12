@@ -147,7 +147,7 @@ export const TWOD12 = {
     mind: "Rolls Mind.",
     appeal: "Rolls Appeal.",
     instinct: "Rolls Instinct.",
-    power: "Power: rolls your Power Modifier. Its damage is the dice on the card: no Attribute is added, on any Tier. Needs no weapon.",
+    power: "Power: rolls your Power Modifier. Its damage is what the card writes: your Modifier only where it writes [Mod] (on a Save Action, the Modifier its DC uses). Needs no weapon.",   // v0.0.604 (the Fire Sorcerer's Hallmarks write [Mod]; the book, Chapter 1)
     magical: "Marks a magical Action or attack for other rules and features.",
     subtle: "Doesn't draw attention: it doesn't end Hide. An Action without it ends Hide against every creature once it is resolved.",
     signature: "Rolls your Signature Modifier (the higher of Weapon and Power). On every Tier, Tier 1 included, your Signature Attribute is added to the first damage instance. Never needs a weapon.",

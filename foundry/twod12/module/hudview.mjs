@@ -278,7 +278,7 @@ function idHtml(m) {
   return `<div class="h3-id">`
     + `<div class="h3-top">${por}<div class="nm"><b>${esc(m.name)}</b><small>${esc(m.sub ?? "")}</small></div>${m.tag ? tagHtml(m.tag) : ""}</div>`
     + barsHtml(m.bars)
-    + `<div class="h3-stats"><div class="h3-sg defs">${defCell("ad")}${defCell("wd")}</div><i class="h3-sgap"></i><div class="h3-sg attrs">${(m.defs ?? []).filter(x => x.hud === "attr").map(attrBtn).join("")}</div></div>`
+    + `<div class="h3-stats"><div class="h3-sg defs">${defCell("ad")}${defCell("wd")}${defCell("surge")}${defCell("blood")}</div><i class="h3-sgap"></i><div class="h3-sg attrs">${(m.defs ?? []).filter(x => x.hud === "attr").map(attrBtn).join("")}</div></div>`
     + `<div class="h3-foot">${handsHtml}${condBtn}</div>`
     + `</div>`;
 }

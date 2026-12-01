@@ -18,7 +18,7 @@ const src = n => fs.readFileSync(ROOT + n, "utf8");
 const data = src("module/data.mjs"), isheet = src("templates/item-sheet.hbs"), content = src("tools/content.mjs");
 console.log("Action data has no check:", !/\n\s+check: choice\(TWOD12\.checks\)/.test(data), "| the editor has no 'Other roll':", !isheet.includes("Other roll"));
 // v0.0.188 (OT): Rain of Arrows and Covering Fire have no [HT] any more (the book's cards); Covering Fire keeps its area 3 rounds.
-console.log("OT: no [HT] on Rain of Arrows and Covering Fire:", !content.includes("[HT: Entering"), "| Covering Fire kept 3 rounds:", (() => { const a = cdoc("Covering Fire").system.areaCfg; return a.withinRange === "normal" && a.targets === "all" && a.keep === true && a.rounds === 3; })());
+console.log("OT: no [HT] on Rain of Arrows and Covering Fire:", !content.split("\n").filter(l => !l.includes("Burning Ground")).join("\n").includes("[HT: Entering"), "| Covering Fire kept 3 rounds:", (() => { const a = cdoc("Covering Fire").system.areaCfg; return a.withinRange === "normal" && a.targets === "all" && a.keep === true && a.rounds === 3; })());
 // pack R-core: Opportunity Attack is a Basic Action (the basic Reaction every creature has), no longer a Talent; its Critical disrupt is gone.
 const BA = (await import(ROOTURL + "module/basic-data.mjs")).BASIC_ACTIONS;
 const { OA, OA_IS_BASIC } = await import("./oa-card.mjs");   // v0.0.407: set aside (no longer a Basic Action)

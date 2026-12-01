@@ -90,7 +90,7 @@ export function dmgModel(s) {
  * Post a damage message. groups: [{ tier, crit, comps, fx, riders (HTML) }]; targets: [{ uuid, name, tier, crit, g (its group) }].
  * comps: [{ pool, sub, nl, total, formula, dice, kind, src, emp, label }]. The old flags (dmgCard / damage) stay for the modules that read them.
  */
-export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null }) {   // v0.0.315: note (a short line, no ↳ box: Bleed's Save), noNl (no Lethal tag)
+export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null, traits = [] }) {   // v0.0.604: traits, the source Action's (Unburnt: blood.mjs ownImmune)   // v0.0.315: note (a short line, no ↳ box: Bleed's Save), noNl (no Lethal tag)
   const rows = targets.map(t => {
     const g = Number.isInteger(t.g) ? t.g : Math.max(0, groups.findIndex(x => x.tier === t.tier));
     const p = rowPreview(groups[g]?.comps ?? [], actorOf(t.uuid));
@@ -99,7 +99,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
     return { uuid: t.uuid, name: t.name, tier: t.tier ?? groups[g]?.tier ?? 0, crit: !!t.crit, g, mods: p.mods, choice: p.choice, applied: null, pre };
   });
   const gs = groups.map((g, i) => ({ conds: g.conds ?? [], move: g.move ?? "", tier: g.tier ?? 0, crit: !!g.crit, comps: g.comps.map(c => ({ pool: c.pool || "B", sub: c.sub ?? "", nl: c.nl, total: Number(c.total) || 0, formula: c.formula ?? "", dice: c.dice ?? [], kind: c.kind ?? "", src: c.src ?? "", emp: c.emp ?? 0, label: c.label ?? "" })), fx: g.fx ?? [], riders: g.riders ?? [], rows: rows.map((r, k) => (r.g === i ? k : -1)).filter(k => k >= 0) }));
-  const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
+  const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
   const first = gs[0];
   // v0.0.388: into a card that draws its damage (an attack or Save card); an old card (no card model) still gets a damage message
   // v0.0.597 (fresh, a retarget's damage): the old rows go as with replace, the card's rolls stay (its attack roll among them)
@@ -197,7 +197,13 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
     const p = (await pickBar({ icon: "fa-heart", text: `<b>${esc(s.name)}</b>: the [C] damage goes to`, options: [{ id: "B", label: "Vigor" }, { id: "M", label: "Resolve" }] })) ?? "B";
     comps = comps.map(c => (c.pool === "C" ? { ...c, pool: p } : c));
   }
-  const dm = modsOf(actor), choice = CC.choiceOf(comps, dm, guardOf(actor), factor);
+  // v0.0.604 (the book, Sorcerer: Fire Bloodline, Unburnt): a creature immune to its own [Fire, Spell] damage (an "ownImmune" hook) takes none of it
+  let dm = modsOf(actor);
+  try {
+    const { ownImmune } = await import("./blood.mjs"), { activeHooks } = await import("./hooks.mjs");
+    if (ownImmune(activeHooks(actor, "ownImmune").map(h => h.hook), { self: !!s.originUuid && s.originUuid === actor.uuid, traits: s.traits ?? [] })) dm = { ...dm, immune: [...new Set([...(dm.immune ?? []), ...comps.map(c => c.sub)])] };
+  } catch (e) { console.warn("twod12 | own immunity", e); }
+  const choice = CC.choiceOf(comps, dm, guardOf(actor), factor);
   if (choice && !ask) return false;
   const choices = {};
   for (const x of CC.dmgModsFor(comps, dm).filter(x => x.split)) choices[x.sub] = await askOwner(actor, `<b>${esc(actor.name)}</b>: Resistance ${esc(CC.subName(x.sub))} reduces which part first?`, POOLS);
@@ -250,7 +256,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
     const srcTok = src?.documentName === "Token" ? src : src?.token ?? src?.getActiveTokens?.()[0]?.document ?? src?.prototypeToken ?? null;
     const tgtTok = actor?.token ?? actor?.getActiveTokens?.()[0]?.document ?? actor?.prototypeToken ?? null;
     const isAlly = !!src && ((src?.actor ?? src)?.uuid === actor.uuid || sameSideCheck(srcTok?.disposition, tgtTok?.disposition));
-    try { dmgLogId = (await (await import("./enclog.mjs")).logDamageCard({ origin: src, target: actor, v: took.B, r: took.M, raw: rawLog, reducedBy: redBy, reducedSource: protActor, reducedNote: redParts.join(", "), ally: isAlly, note: g.crit ? "Critical" : "", mods: report.mods ?? [], ...(minion ? { ticks: took.ticks, ticksFrom: Math.max(rawPre, a.B + a.M) } : {}) })) || ""; } catch (e) { console.warn("twod12 | encounter dmg log", e); }
+    try { dmgLogId = (await (await import("./enclog.mjs")).logDamageCard({ origin: src, target: actor, v: took.B, r: took.M, raw: rawLog, reducedBy: redBy, reducedSource: protActor, reducedNote: redParts.join(", "), ally: isAlly, note: g.crit ? "Critical" : "", mods: report.mods ?? [], ...(minion ? { ticks: took.ticks, ticksFrom: Math.max(rawPre, a.B + a.M) } : {}), ...(await import("./enclog.mjs")).explodedOf(g.comps), countDice: s.rows.findIndex(x => x.g === r.g) === i })) || "";   /* v0.0.604: its exploded dice */ } catch (e) { console.warn("twod12 | encounter dmg log", e); }
     if (netTot > 0) {
       try { await (await import("./damagelog.mjs")).logDamage({ originUuid: s.originUuid ?? "", originName: src?.name ?? s.name ?? "", targetName: r.name, targetUuid: r.uuid ?? "", amount: netTot }); } catch (e) { console.warn("twod12 | damage log", e); }
       try { (await import("./halfhint.mjs")).clearHalfHint(s.originUuid); } catch (e) { /* none */ }

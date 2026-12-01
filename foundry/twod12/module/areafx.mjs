@@ -109,7 +109,7 @@ async function htHit(area, tokenDoc, pattern) {
     const parts = parseParts(text);
     const { comps, rolls } = await rollParts(parts.damage, false);
     const { postCcDamage } = await import("./ccdamage.mjs");
-    await postCcDamage({ actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: [{ uuid: tokenDoc.uuid, name: tokenDoc.name, tier: 0, g: 0 }], rolls, originUuid: area.originUuid, noNl: true });
+    await postCcDamage({ actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: [{ uuid: tokenDoc.uuid, name: tokenDoc.name, tier: 0, g: 0 }], rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.srcTraits ?? [] });   // v0.0.604: the placing Action's traits (Unburnt)
   }
   if (ht.gives.on && ht.gives.fx) {   // the Effect it gives keeps its own Ends
     try { const { createEffect, originInfo } = await import("./effects.mjs"); const item = await fromUuid(ht.gives.fx); if (item?.type === "effect") await createEffect(actor, item, originInfo(area.originUuid)); } catch (e) { console.warn("twod12 | HT effect", e); }

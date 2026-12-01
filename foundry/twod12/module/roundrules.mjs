@@ -92,6 +92,15 @@ export const escalationStartAt = momentum => ESC_MIN + momentumOf(momentum);
 export const escalationDie = esc => Math.max(4, 2 * Math.min(ESC_LADDER_MAX, Math.max(ESC_MIN, Math.trunc(Number(esc)) || ESC_MIN)));
 /** Pure: a damage formula's dE ("2dE", "dE") as the creature's die ("2d6" at Escalation 3); everything else untouched. */
 export const withEscalationDie = (formula, esc) => String(formula ?? "").replace(/(\d*)dE\b/g, (m, n) => `${n || 1}d${escalationDie(esc)}`);
+/* ---- Surge (v0.0.604; the book, Chapter 10 Magic, a playtest trial) ---- */
+/** Pure: the Surge an encounter starts with: your Escalation then. */
+export const surgeStart = esc => Math.max(0, Math.trunc(Number(esc)) || 0);
+/** Pure: the start of a round after the first: +1 Surge, whatever the Escalation can still do; none while Unconscious. */
+export const surgeAfterRound = (surge, { unconscious = false } = {}) => Math.max(0, Math.trunc(Number(surge)) || 0) + (unconscious ? 0 : 1);
+/** Pure: another raise of the Escalation (a Critical, the class's hook, the GM's valve): +1 Surge for each level it really rose (none at 6). */
+export const surgeOnRaise = (surge, from, to) => Math.max(0, Math.trunc(Number(surge)) || 0) + Math.max(0, (Math.trunc(Number(to)) || 0) - (Math.trunc(Number(from)) || 0));
+/** Pure: Surge spent (a card's printed cost, an Overcast stretch): null when there isn't enough. */
+export const surgeSpend = (surge, cost) => { const n = Math.max(0, Math.trunc(Number(surge)) || 0), c = Math.max(0, Math.trunc(Number(cost)) || 0); return c > n ? null : n - c; };
 /** The level after a raise on the 1-to-6 ladder (a new round, a Critical, the class's hook, the GM's valve). */
 export const escalationRaisedTo = (now, by = 1, max = ESC_LADDER_MAX) => Math.max(0, Math.min(max, (Number(now) || 0) + (Number(by) || 0)));
 /**

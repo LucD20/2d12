@@ -7,7 +7,7 @@ globalThis.Hooks = { on() {} };
 globalThis.game = { user: { isActiveGM: true }, settings: { get: () => false, set: async () => {} } }; globalThis.ChatMessage = { create: async () => {}, getSpeaker: () => ({}) };
 const E = await import(ROOTURL + "module/escalation.mjs");
 const S = a => new Set(a);
-const pc = (name, esc, statuses = []) => { const a = { name, type: "character", system: { escalation: esc }, statuses: S(statuses), effects: [], update: async u => { a.system.escalation = u["system.escalation"]; }, deleteEmbeddedDocuments: async (t, ids) => { a.deleted = ids; } }; return a; };
+const pc = (name, esc, statuses = []) => { const a = { name, type: "character", system: { escalation: esc }, statuses: S(statuses), effects: [], update: async u => { for (const [k, v] of Object.entries(u)) if (k.startsWith("system.")) a.system[k.slice(7)] = v; }, deleteEmbeddedDocuments: async (t, ids) => { a.deleted = ids; } }; return a; };
 const npc = { name: "Goblin", type: "npc", system: {}, statuses: S([]), effects: [] };
 console.log("NPC:", E.escalationOf(npc), "| PC 2:", E.escalationOf(pc("A", 2)), "| capped:", E.escalationOf(pc("A", 7)));
 const kai = pc("Kai", 0), nari = pc("Nari", 3), lonny = pc("Lonny", 1, ["unconscious"]);

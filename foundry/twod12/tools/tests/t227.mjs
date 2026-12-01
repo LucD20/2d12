@@ -31,4 +31,4 @@ const picks = a => new Set(a.items.filter(i => ["action", "feature", "talent", "
 // v0.0.332: a level 4 and a level 1 version of each build: the pairs compared are the level 4 ones; the level 1 ones hold their level 1 picks only
 const L4 = C.pcs.filter(p => p.system.level === 4), L1 = C.pcs.filter(p => p.system.level === 1);
 console.log("level 1 versions:", L1.map(p => `${p.name}: ${p.items.filter(i => i.type === "talent").map(i => i.name).join(", ")}; Daily: ${p.items.some(i => i.flags?.twod12?.classSection?.endsWith("daily")) ? "yes" : "none"}; ${p.items.find(i => i.type === "weapon" && i.name !== "Fists")?.name}`).join(" | "));
-for (const [x, y] of [[0, 1], [2, 3]]) { const A = picks(L4[x]), B = picks(L4[y]); console.log(`${L4[x].token} and ${L4[y].token} share:`, [...A].filter(n => B.has(n)).join(", ") || "nothing"); }
+for (const [x, y] of [[0, 1], [2, 3]].filter(([x, y]) => L4[x] && L4[y])) { /* v0.0.604: Kaela is a level 1 Sorcerer now (no level 4 Archer pair) */ const A = picks(L4[x]), B = picks(L4[y]); console.log(`${L4[x].token} and ${L4[y].token} share:`, [...A].filter(n => B.has(n)).join(", ") || "nothing"); }

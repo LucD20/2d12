@@ -8,7 +8,9 @@
 // Momentum (v0.0.407; book, Chapter 2, Momentum): the party's number from 0 to 4, a world setting: +1 for each encounter overcome (the GM says so when
 //   the encounter ends), -1 when a PC goes Down, -1 at each Sleep (once a night, whoever sleeps), 0 on a retreat and after a Rest; the GM can set it.
 import { TWOD12 } from "./config.mjs";
-import { escalationStartAt, escalationRaisedTo, momentumAfter, momentumValue, MOMENTUM_MAX } from "./roundrules.mjs";
+import { escalationStartAt, escalationRaisedTo, momentumAfter, momentumValue, MOMENTUM_MAX, surgeStart, surgeAfterRound, surgeOnRaise } from "./roundrules.mjs";
+/** v0.0.604: does this creature have Surge (every PC: the book, Chapter 10)? */
+export const hasSurge = actor => actor?.type === "character";
 import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 const F = "twod12";
 export const ESC_MAX = TWOD12.escalation.max, ESC_MIN = TWOD12.escalation.min;
@@ -102,6 +104,7 @@ export async function gainForRound(combat) {
   for (const c of combat.combatants ?? []) {
     const a = c.actor;
     if (escalationOf(a) === null || a.statuses?.has?.("unconscious") || c.defeated) continue;
+    if (hasSurge(a)) await a.update({ "system.surge": surgeAfterRound(a.system?.surge) });   // v0.0.604: +1 Surge every round after the first, even at Escalation 6
     const now = escalationOf(a);
     if (now < ESC_MAX) {
       await a.update({ "system.escalation": now + 1 });
@@ -133,6 +136,7 @@ export async function raiseEscalation(actor, why = "gm", { combat = globalThis.g
   if (now >= ESC_MAX) return null;   // does nothing and isn't used up
   const to = raised(now, 1);
   const upd = { "system.escalation": to };
+  if (hasSurge(actor)) upd["system.surge"] = surgeOnRaise(actor.system?.surge, now, to);   // v0.0.604: a raise gives 1 Surge
   if (once && combat?.id) upd[`flags.${F}.escUsed.${why}`] = combat.id;
   await actor.update(upd);
   try { await Hooks.callAll?.("twod12.escalationChanged", actor); } catch (e) { console.warn("twod12 | the rung's effects", e); }   // v0.0.249: the rung's effects (twod12.mjs listens)
@@ -157,6 +161,7 @@ export async function resetAfterCombat(combat) {
     if (Object.keys(g).length) await a.update(g);
     if (escalationOf(a) === null) continue;
     if (escalationOf(a) !== ESC_MIN) await a.update({ "system.escalation": ESC_MIN });
+    if (hasSurge(a) && (Number(a.system?.surge) || 0) !== 0) await a.update({ "system.surge": 0 });   // v0.0.604: Surge is gone at the end
     if (a.getFlag?.(F, "escUsed")) await a.unsetFlag(F, "escUsed");
     const ids = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "fromEscalation")).map(e => e.id);
     if (ids.length) await a.deleteEmbeddedDocuments("ActiveEffect", ids);
@@ -175,6 +180,7 @@ export async function startAtOne(combat, { momentum = momentumNow() } = {}) {
     const to = a.type === "npc" ? ESC_MIN : lv;   // an Elite has no Momentum
     const upd = {};
     if (escalationOf(a) !== to) upd["system.escalation"] = to;
+    if (hasSurge(a)) upd["system.surge"] = surgeStart(to);   // v0.0.604 (the book, Chapter 10): you start with Surge equal to your Escalation
     if (a.getFlag?.(F, "escUsed")) Object.assign(upd, unset(`flags.${F}.escUsed`));
     if (Object.keys(upd).length) await a.update(upd);
     try { await Hooks.callAll?.("twod12.escalationChanged", a); } catch (e) { console.warn("twod12 | the rung's effects", e); }   // v0.0.249: Radiant Zeal at Escalation 1 from the start (twod12.mjs listens)
@@ -230,7 +236,7 @@ export async function escalationAll(delta = 1, actors = null) {
   for (const a of list) {
     if (escalationOf(a) === null) continue;
     if (delta > 0) await raiseEscalation(a, "gm", { label: "The GM's valve" });
-    else { const to = raised(escalationOf(a), delta); if (to !== escalationOf(a)) await a.update({ "system.escalation": Math.max(ESC_MIN, to) }); }
+    else { const from = escalationOf(a), to = raised(from, delta); if (to !== from) await a.update({ "system.escalation": Math.max(ESC_MIN, to), ...(hasSurge(a) && to > from ? { "system.surge": surgeOnRaise(a.system?.surge, from, to) } : {}) }); }   // v0.0.604: the valve's raise gives Surge
   }
 }
 

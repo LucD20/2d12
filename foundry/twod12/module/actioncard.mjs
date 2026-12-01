@@ -164,7 +164,8 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
     body += `<div class="st-b"><div class="st-bh"><span>${head}</span>${useBtn(v)}</div>${own ? `<div class="st-grid">${own}</div>` : ""}${vroll}${await versionLines(vm)}</div>`;
   }
   // the card's Special (a Structure card's), or an old card's prose (the description)
-  const special = M.special ? stLine(M.special.label, await fmt(M.special)) : (M.prose ? `<div class="st-prose">${await enrich(M.prose, item)}</div>` : "");
+  let special = M.special ? stLine(M.special.label, await fmt(M.special)) : (M.prose ? `<div class="st-prose">${await enrich(M.prose, item)}</div>` : "");
+  for (const l of M.after ?? []) special += stLine(l.label, await fmt(l));   // v0.0.604: the lines after the Tiers (a spell's Overcast)
   // Your roll (read-only), and the Use button of a one-Version card at its end
   let live = "";
   const oneBtn = M0.versions.length === 1 ? versions.map(useBtn).join("") : "";   // v0.0.520: Versions printed once (cardmodel.mjs merged) keep a Use button each
@@ -234,6 +235,6 @@ export async function buildSoloCard(item, { actor = null } = {}) {
   // v0.0.411 (the book's card head): the Frequency and the cost ("Encounter · 2 AP"); a Feature or Talent its kind
   const fqKey = item.type === "action" ? (s.reaction ? "reaction" : effectiveFrequency(s)) : "";
   const fq = item.type === "action" ? (TWOD12.frequencies[effectiveFrequency(s)] ?? "") : "";
-  const right = item.type === "action" ? [fq && !/^none$/i.test(fq) ? fq : "", costPill((s.versions ?? []).map(v => v.ap), !!s.reaction)].filter(Boolean).join(" \u00b7 ") : (KIND[item.type] ?? "");
+  const right = item.type === "action" ? [s.ranks ?? "", fq && !/^none$/i.test(fq) ? fq : "", costPill((s.versions ?? []).map(v => v.ap), !!s.reaction)].filter(Boolean).join(" \u00b7 ") : (KIND[item.type] ?? "");
   return card.replace(/^(\s*<div class="twod12 acard d2[^"]*"[^>]*>)/, `$1${soloTitle(item.name, right, fqKey)}`);
 }

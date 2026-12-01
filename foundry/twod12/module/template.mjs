@@ -463,7 +463,11 @@ export async function startTemplate(cfg, ctx = {}) {
       const actName = (() => { try { const f = ctx?.message?.getFlag?.("twod12", "action"); return fromUuidSync(f?.actorUuid)?.items?.get?.(f?.itemId)?.name ?? ""; } catch (e) { return ""; } })();
       flags.twod12.ht = { patterns: data.ht, text: data.httext ?? "", originUuid: origin?.actor?.uuid ?? "", name: actName || cfg.source || "", cells: placed.cells.map(key), hits: {}, appearHandled: !!cfg.htSave };   // a Save Action makes the creatures inside save itself
     }
-    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, time: { on: true, mode: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1) };   // v0.0.327: the rounds it was given
+    // v0.0.604: the placing Action's traits (Unburnt: its origin immune to its own [Fire, Spell] area) and its name (a recast ends the earlier one)
+    const srcItem = (() => { try { return actInfo?.uuid ? fromUuidSync(actInfo.uuid) : null; } catch (e) { return null; } })();
+    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, time: { on: true, mode: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), srcTraits: [...(srcItem?.system?.traits ?? [])], srcName: srcItem?.name ?? cfg.source ?? "" };
+    // v0.0.604 (Burning Ground's Special): a Zone whose Ends say "a recast ends the earlier one": the origin's earlier Zone of the same name goes
+    if (zone?.ends?.recast?.on && origin?.actor?.uuid) { try { const old = (canvas?.scene?.regions ?? []).filter(r => r.getFlag?.("twod12", "zone")?.originUuid === origin.actor.uuid && r.getFlag("twod12", "zone")?.name === zone.name).map(r => r.id); if (old.length) await canvas.scene.deleteEmbeddedDocuments("Region", old); } catch (e) { console.warn("twod12 | the earlier Zone", e); } }   // v0.0.327: the rounds it was given
     // The area starts when it is placed (reactions included); see registerEffectHooks for the countdown.
     if (timed) Object.assign(flags.twod12, {
       duration: { type: data.expire === "eot" ? "eot" : "rounds", rounds: data.rounds, expire: data.expire === "eot" ? "eot" : "" },

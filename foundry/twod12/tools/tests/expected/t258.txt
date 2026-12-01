@@ -27,4 +27,4 @@ links unwrapped: true true true
 Shifting Aim's Starting Mastery: [["projectile",5]]
 Aveline carries: Longsword, Fists
 Sylwen carries: Dagger, Hunting Bow, Fists
-Kaela carries: Dagger, Recurve Bow, Fists
+Kaela carries: Dagger, Fists

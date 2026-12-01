@@ -178,6 +178,7 @@ export function cardSystem(c, resolve = s => s) {
   if (aura) sys.area = c.area.trim();
   const vs = c.foundry?.vs !== undefined ? c.foundry.vs : vsKey(c.vs); if (vs) sys.vs = vs;   // v0.0.520: foundry.vs, when a button reads the book's Vs. (Shake Off: "")
   if (c.escalation) sys.escalation = c.escalation;
+  if (c.ranks) sys.ranks = c.ranks;   // v0.0.604: a spell's ranks (its bar)
   if (isReaction(c)) { sys.reaction = true; sys.reactionKind = c.interrupt ? "interrupt" : "trigger"; sys.trigger = stripLinks(c.interrupt ?? c.trigger); }
   if (c.requirements) sys.requirements = stripLinks(c.requirements);
   if (c.prerequisites) sys.prerequisites = stripLinks(c.prerequisites);
@@ -190,12 +191,12 @@ export function cardSystem(c, resolve = s => s) {
   sys.versions = versionsOf(c).map((v, i) => { const d = versionData(c, v, resolve); if (area && i > 0 && area.sizes[i] && area.sizes[i] !== area.sizes[0]) d.areaSize = area.sizes[i]; return d; });
   if (c.flavor) sys.flavor = c.flavor;
   // v0.0.411 (pack F2, the card's look): a Structure card's labeled lines and Special, for the card (its prose stays the description for the other surfaces)
-  if (c.structure) { sys.structure = true; if (c.lines?.length) sys.lines = c.lines.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); if (c.notes) sys.special = resolve(fxText(c.notes)); }
+  if (c.structure) { sys.structure = true; if (c.lines?.length) sys.lines = c.lines.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); if (c.notes) sys.special = resolve(fxText(c.notes)); if (c.linesAfter?.length) sys.linesAfter = c.linesAfter.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); }   // v0.0.604: linesAfter (Overcast)
   // v0.0.429 (CARD-ONE step 6): a Basic Action's rules and notes are its Special lines on the card, as the book draws them (Weapon Attack's above
   // the roll, Steel Yourself's at the end); its description keeps them for the other surfaces
   else if (c.category === "Basic Action") { if (c.rules) sys.lines = [{ label: "Special", text: resolve(fxText(c.rules)) }]; if (c.notes) sys.special = resolve(fxText(c.notes)); }
   if (c.foundry?.settings) sys.settings = JSON.parse(resolve(JSON.stringify(c.foundry.settings)));   // v0.0.360 (the audit's D17): an Action holds rules (Mark Quarry)
-  for (const k of ["weaponUse", "weaponNeeds", "automation", "automationNote", "marksTarget", "markKind", "basicAttack", "basicRating", "modifiers", "moment", "momentRange", "momentSelf", "momentTarget", "momentThreat", "momentSplit", "momentMarked", "momentPool", "momentState", "momentTag", "reqFlank", "engagedOk"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // the Bestiary's rebuild: momentPool, momentState, momentTag, reqFlank   // pack TALENTS-PT: momentSplit (Bear the Blow); v0.0.261: moment, momentRange (Divine Intervention); v0.0.272: momentSelf, momentTarget
+  for (const k of ["weaponUse", "weaponNeeds", "automation", "automationNote", "marksTarget", "markKind", "basicAttack", "basicRating", "modifiers", "moment", "momentRange", "momentSelf", "momentTarget", "momentThreat", "momentSplit", "momentMarked", "momentPool", "momentState", "momentTag", "reqFlank", "engagedOk", "bloodRelease"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // v0.0.604: bloodRelease (Stoke)   // the Bestiary's rebuild: momentPool, momentState, momentTag, reqFlank   // pack TALENTS-PT: momentSplit (Bear the Blow); v0.0.261: moment, momentRange (Divine Intervention); v0.0.272: momentSelf, momentTarget
   return sys;
 }
 

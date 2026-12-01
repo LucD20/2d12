@@ -25,6 +25,7 @@ import { chatChips } from "./chatchips.mjs";
 import { registerEscalationHooks, registerMomentumSetting, escalationAll } from "./escalation.mjs";
 import { registerExplodingDice } from "./explode.mjs";   // v0.0.407 (Stage 0 in Foundry): the book's exploding dice
 import { registerStateHooks } from "./states.mjs";
+import { registerBloodHooks } from "./blood.mjs";   // v0.0.604: a bloodline's stacks (the Sorcerer: Fire Bloodline)
 import { registerInitiativeSettings, registerInitiativeSocket } from "./initwindow.mjs";
 import { registerArmorHooks } from "./armor.mjs";
 import { registerFloatText } from "./floattext.mjs";
@@ -100,6 +101,7 @@ Hooks.once("init", () => {
   registerEscalationHooks();
   registerMomentumSetting();   // v0.0.243 (pack R)
   registerStateHooks();   // v0.0.243: Bloodied / Strained announced, the Escalation hooks
+  registerBloodHooks();   // v0.0.604: Stoke's release unused at the end of the turn loses 1 stack
   registerInitiativeSettings();   // v0.0.310: Initiative opens for the players; NPCs in the players' window
   import("./hooks.mjs").then(m => m.registerStrikeState()).catch(e => console.warn("twod12 | strike state", e));   // v0.0.411: Shifting Aim
   registerAuraHooks();

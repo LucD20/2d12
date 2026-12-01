@@ -213,7 +213,7 @@ sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6);
 // v0.0.185 (pack C2): the classes' levels as sections (module/classlevels.mjs), from the book's "by Level" tables; the class window reads them.
 // v0.0.409 (pack F2): the Paladin's Stage 0 Features (book/cards/stage0/paladin.json); Reckoning is an Action now (its Escalation 6 Action)
 // v0.0.411 (pack F3): the Archer's Stage 0 Features (book/cards/stage0/archer.json)
-const U = names => names.map(n => uuidOf(/^(Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
+const U = names => names.map(n => uuidOf(/^(Fireblood|Unburnt|Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
 const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "" });
 // OT (book 2026-10-30): the Repertoire and Escalation lists with their options.
 // Pack R-classes (book 2026-11-04): the Paladin rebuilt for pack R: a Hallmark Reaction (Shield of Faith or Bulwark of Faith), an Encounter Pick, one Escalation Passive per
@@ -264,6 +264,23 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
       sec("arc2tal", "Talent", "talent")] },
     { sections: [sec("arc3skill", "Skill Talent", "talent")] },
     { sections: [sec("arc4tal", "Stage Talent", "talent")] }   // level 4 (the Apex, Stage 1) is not written yet
+  ]
+});
+
+// v0.0.604 (magic's playtest kit; the book, Sorcerer: Fire Bloodline, 17-sorcerer.md, a trial): the first caster. Each blood is a class of its own;
+// the Fire Bloodline's level 1: Fireblood, Stoke and Unburnt; a Hallmark Action (Heartfire or Blood Bloom, [Innate] spells of the blood); no Hallmark
+// Reaction and no Power Basic attack (a caster class); its spells (the book: two whose ranks it meets and two more of Fire; only two are written yet).
+// The ranks (Fire 1 and a School) aren't tracked by Foundry yet: the spells written so far are Fire 1 • Evocation 1, and its Hallmarks are [Innate].
+add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
+  description: "<p>You didn't learn magic: you were born with it. A dragon's fire runs in your veins; every flame you cast leaves its heat in you, and you choose when to let it all out. Your own fire can't burn you. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "The heat in your blood is yours to spend.",
+  choiceA: ["appeal", "mind"], choiceB: ["body", "instinct"], healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
+  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "light", speedMod: 0, features: [],
+  repertoire: [], escPassives: [], escActives: [],
+  levels: [
+    { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),
+      sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]) }), sec("sor1spells", "Spells", "items", { pick: 2, items: U(["Fire Bolt", "Burning Ground"]) }),
+      sec("sor1skill", "Skill Talent", "talent")] },
+    { sections: [] }, { sections: [] }, { sections: [] }   // levels 2 to 4 are not written yet
   ]
 });
 
@@ -412,6 +429,11 @@ add("effects", "effect", "Fire Patch (test Zone)", "icons/svg/fire.svg", { descr
 add("actions", "action", "Fire Patch (test)", "icons/svg/fire.svg", { category: "Testing", level: 0, traits: ["area"], frequency: "atwill", targets: "The squares of the Area", flavor: "The ground catches, and it does not go out.",
   areaCfg: { size: 1, shape: "emanation", within: 5, targets: "all", center: false, keep: true, rounds: 3 },
   versions: [noRoll(1, "You set the ground on fire for 3 rounds. A creature that enters it takes [V] 1d6 Fire (once per turn-cycle).", [uuidOf("effects", "Fire Patch (test Zone)")])] }, "Testing");
+// v0.0.604 (the book, Chapter 10's first spells, a trial): Burning Ground's Zone, 2 rounds: Hazardous Terrain for every creature [HT: Entering, Turn],
+// [V] 1d8! Fi a hit (its origin too: Unburnt makes a Fire Sorcerer immune to it, blood.mjs ownImmune); placing it again ends the earlier one (Ends: recast)
+add("effects", "effect", "Burning Ground", "icons/svg/fire.svg", { description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 1d8! Fi, once a turn-cycle. When its origin places Burning Ground again, this one ends.</p>",
+  where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "1d8!", pool: "B", sub: "Fi" }] } }, show: true, outline: "#e8582a", fill: "#e8582a" },
+  ends: { time: { on: true, mode: "rounds", rounds: 2 }, recast: { on: true } } }, "Spells");
 add("actions", "action", "Sanctified Ground", "icons/svg/aura.svg", { category: PE, level: 1, traits: ["divine", "area"], frequency: "round", escalation: 2, targets: "All creatures in the Area", areaCfg: { size: 1, shape: "emanation", within: 5, targets: "all", center: false, keep: true, rounds: 2 }, versions: [noRoll(1, "You fill the Emanation with Holy light for 2 rounds. Enemies in it take 1 Bane on [Strike] Actions.")] }, "Paladin");
 
 add("effects", "effect", "Hunter's Focus", "icons/svg/eye.svg", { selfApplied: true, duration: dur(""), description: "<p>For the rest of the encounter, against your Marked Quarry: you gain 1 Boon and Empowered 1, and you take less damage from each of their Actions, reduced by your Signature Modifier (you choose which instance). The damage reduction is not automated.</p>", settings: [sBoon(1, P(), { vsMarked: true }), { type: "damagestep", empowered: 1, ...P(), vsMarked: true }] }, "Archer");
@@ -520,7 +542,7 @@ const pc = ({ name, token = "", img, species, chosen, cls, attrs, picks, level =
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): no Daily Pick in Stage 0 and the Talents set aside: the builds keep their other picks
   const kindAt = (L, id) => c.system.levels[L - 1]?.sections?.find(x => x.id === id)?.kind;
   const byLevel = Object.fromEntries(Object.entries(byLevel0).map(([L, m]) => [L, Object.fromEntries(Object.entries(m).filter(([id]) => kindAt(Number(L), id) && !(TWOD12.talentsSetAside && kindAt(Number(L), id) === "talent")))]));
-  const pickedAt = L => Object.fromEntries(Object.entries(byLevel[L] ?? {}).map(([id, n]) => [id, [uuidOf(PACK_OF[docOf(lv1Type(n), n).type], n)]]));
+  const pickedAt = L => Object.fromEntries(Object.entries(byLevel[L] ?? {}).map(([id, n]) => [id, [n].flat().map(x => uuidOf(PACK_OF[docOf(lv1Type(x), x).type], x))]));   // v0.0.604: a section of two picks (the Sorcerer's spells) takes a list
   const classPicks = Object.fromEntries(Array.from({ length: level }, (_, i) => [i + 1, pickedAt(i + 1)]));
   const items = [copyDoc(name, "species", species, {}, chosen ? { chosen } : {}),
     copyDoc(name, "class", cls, { classPicks, classAttrs: { 1: attrs } }, { chosenA: attrs[0], chosenB: attrs[1], chosenAttrs: attrs, chosenWeapon: "", chosenMagic: "", modPriority: lead })];
@@ -535,7 +557,7 @@ const pc = ({ name, token = "", img, species, chosen, cls, attrs, picks, level =
   for (let L = 1; L <= level; L++) {
     const secs = c.system.levels[L - 1]?.sections ?? [];
     for (const x of secs.filter(x => x.kind === "items" && x.mode === "granted")) for (const u of x.items) give(byUuid(u).name, x.id, x.kind, L);
-    for (const [id, n] of Object.entries(byLevel[L] ?? {})) { const sec = secs.find(x => x.id === id); if (!sec) throw new Error(`${cls} level ${L}: no section ${id}`); give(n, id, sec.kind, L); }
+    for (const [id, n] of Object.entries(byLevel[L] ?? {})) { const sec = secs.find(x => x.id === id); if (!sec) throw new Error(`${cls} level ${L}: no section ${id}`); for (const x of [n].flat()) give(x, id, sec.kind, L); }
   }
   for (const [type, n] of extras) items.push(copyDoc(name, type, n, {}));
   // pack TALENTS-PT (book/cards/talents-playtest.md): the playtest Talent, outside the class's slots (the sheet's "Extra" row: the Talents are set
@@ -578,10 +600,11 @@ pcBoth({ name: "Durgan (Dwarf Paladin, Lay On Hands)", token: "Durgan", img: ART
 pcBoth({ name: "Sylwen (Elf Archer, Quick Shots)", token: "Sylwen", img: ART("sylwen.webp"), species: "Elf", cls: "Archer", attrs: ["instinct", "mind"], level: 4, health: "vigor", start: "Shifting Aim",
   picks: { 1: { arc1hall: "Quick Shots", arc1react: "Snap Shot" },
     2: { arc2enc: "Volley" } }, extras: [["weapon", "Dagger"]], weapon: "Hunting Bow", armor: "Light Armor", talents: ["Take Aim"] });
-// the close Archer: Strafe, Slip Away, Covering Fire (v0.0.535: was Hit and Run, removed); the Recurve Bow and a Dagger (batch 5, v0.0.507: no Art, no Escalation Passive).
-pcBoth({ name: "Kaela (Human Archer, Strafe)", token: "Kaela", img: ART("kaela.webp"), species: "Human", chosen: ["body", "instinct"], cls: "Archer", attrs: ["instinct", "appeal"], level: 4, health: "vigor", start: "Shifting Aim",
-  picks: { 1: { arc1hall: "Strafe", arc1react: "Slip Away" },
-    2: { arc2enc: "Covering Fire" } }, extras: [["weapon", "Dagger"]], weapon: "Recurve Bow", armor: "Light Armor", talents: ["Ricochet"] });
+// v0.0.604 (magic's playtest kit, the Sorcerer's record S1 to S21: the caster replaces Kaela the Archer, "Kaela yeah"): Kaela as a Human Sorcerer of
+// the Fire Bloodline, level 1 only (the Sorcerer has only level 1): Power +2 / Arms +1, Heartfire, Fire Bolt and Burning Ground, a Dagger, Light Armor,
+// Health 41 (Vigor 27 / Resolve 14). The Archer's close build (Strafe, Slip Away, Covering Fire, Ricochet) left the pregens with her.
+pc({ name: "Kaela (Human Sorcerer, Fire Bloodline, level 1)", token: "Kaela", img: ART("kaela.webp"), species: "Human", chosen: ["body", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["appeal", "instinct"], level: 1, lead: "power", health: "vigor",
+  picks: { 1: { sor1hall: "Heartfire", sor1spells: ["Fire Bolt", "Burning Ground"] } }, weapon: "Dagger", armor: "Light Armor", talents: [] });
 
 const FOLDER_OF = { species: "Species", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;

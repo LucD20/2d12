@@ -9,7 +9,7 @@ Snap Shot and Slip Away: Snap Shot interrupt enemyAdjacent | Slip Away trigger e
 the Arts' Modes: Footwork: Sidestep/Weave/Hands Busy | Trick Shots: Pin/Startle/Knock Back | Spotter: Call Out/Find the Gap/Keep Low | Weave ignores terrain: true
 the hooks: Shifting Aim movedBoon | Lean and Loose apCost | Blade and Bow alternateBoon | Clear Lines clearLines | Opening Shot openingShot | One More Arrow moreW | Fleet evadeMore | Thrill of the Kill: [["eschook","damagedDown"]]
 Covering Fire's Zone: [{"dice":"2 + @origin.wpn","pool":"B","sub":"Pi"}] 2 rounds | Spotter's effects: true
-no quarry in the compendium (but the old cards' folder): true | the pregens: Sylwen: Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Snap Shot, Thrill of the Kill, Volley, Take Aim, Wounding Shot || Kaela: Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Strafe, Slip Away, Thrill of the Kill, Covering Fire, Ricochet, Circling Shot
+no quarry in the compendium (but the old cards' folder): true | the pregens: Sylwen: Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Snap Shot, Thrill of the Kill, Volley, Take Aim, Wounding Shot
 Projectile and Firearm (the keys are projectile and firearm since v0.0.594): Projectile Firearm
 --- the turn's Strike state (hooks.mjs)
 a fresh turn: {"key":"k","moved":false,"left":false,"last":"","altUsed":false,"moreW":false} | another turn's state is fresh: true

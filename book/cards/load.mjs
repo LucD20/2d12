@@ -68,11 +68,11 @@ export const FOUNDRY_OVERLAY = { "set-aside/gear.json": { file: "gear.json", dro
   // (the Goblin Sneak's, the Grave Wisp's and the Ogre Chieftain's old cards too, 2026-11-25: the Foundry pass of the four playtest creatures)
   "bestiary.json": { file: "bestiary.json", drop: ["Cleaver", "Brutal Swing", "Avenge Kin", "Rusty Knife", "Dirty Trick", "Chilling Touch", "Dread Whisper", "Club", "Overhead Smash", "Ground Slam", "Rally the Tribe"] } };
 /** The Structure files Foundry reads in the place of the old file's cards (the whole old file leaves Foundry). */
-export const FOUNDRY_STRUCTURE = { "paladin.json": "paladin.json", "archer.json": "archer.json" };   // v0.0.411 (pack F3): the Archer too
+export const FOUNDRY_STRUCTURE = { "paladin.json": "paladin.json", "archer.json": "archer.json", "sorcerer.json": "sorcerer.json", "spells.json": "spells.json" };   // v0.0.604: the Sorcerer (Fire Bloodline) and the first spells (new files: no old file to replace)   // v0.0.411 (pack F3): the Archer too
 const costAp = cost => { const m = String(cost ?? "").match(/(\d+)/); return m ? Number(m[1]) : 0; };
 /** The lines of a body ([{ label, text }]) sorted into the old card's fields (pure). */
 export function readBody(lines = []) {
-  const o = { tiers: [null, null, null], or: null, effects: [], notes: [], rules: [], text: [], seq: [] };   // seq: the Effect and Special lines in their order
+  const o = { tiers: [null, null, null], or: null, effects: [], notes: [], rules: [], text: [], seq: [], after: [] };   // after (v0.0.604): a labeled line written after the roll (a spell's Overcast)   // seq: the Effect and Special lines in their order
   // v0.0.419 (card-structure.md, A1): a Special written above the Attack or Save line says how the roll is made: it stays above it (a labeled line)
   const rollAt = lines.findIndex(x => ["Attack", "Save"].includes(String(x?.label ?? "").trim()));
   // v0.0.429 (CARD-ONE step 6): an Effect written above the roll stays above it (Rebuke, Reckoning, Hit and Run)
@@ -97,6 +97,7 @@ export function readBody(lines = []) {
     else if (l === "Prerequisite") o.prerequisites = t;
     else if (l === "Passive") o.text.push(t);
     else if (l === "Special") { o.notes.push(t); o.seq.push(`Special: ${t}`); }
+    else if (l === "Overcast") o.after.push({ label: l, text: t });   // v0.0.604: a spell's Overcast line: the card draws it after the Tiers and the Special
     else { o.rules.push(l ? `**${l}:** ${t}` : t); (o.lines ??= []).push({ label: l, text: t }); }   // v0.0.411: the labeled line itself too (the card draws it)
   }
   return o;
@@ -117,11 +118,12 @@ const tierCells = b => {
 export function fromStructure(c) {
   const top = readBody(c.body), passive = String(c.cost ?? "").trim() === "Passive";
   const out = { name: c.name, category: c.category, level: c.level, flavor: c.flavor, traits: c.traits ?? [], structure: 2, _file: c._file };
-  for (const k of ["frequency", "escalation", "distance", "area", "target", "foundry", "ruler", "book", "weapon", "mastery", "talent", "npc"]) if (c[k] !== undefined) out[k] = c[k];   // v0.0.412: a Technique's weapon
+  for (const k of ["frequency", "escalation", "ranks", "distance", "area", "target", "foundry", "ruler", "book", "weapon", "mastery", "talent", "npc"]) if (c[k] !== undefined) out[k] = c[k];   // v0.0.412: a Technique's weapon
   for (const k of ["vs", "interrupt", "trigger", "setup", "requirements", "prerequisites", "bloodied", "strained", "bloodiedBefore", "strainedBefore"]) if (top[k] !== undefined) out[k] = top[k];
   if (top.rules.length) out.rules = top.rules.join(" ");
   if (top.lines?.length) out.lines = top.lines;   // v0.0.411: the card's own labeled lines before the roll (Judged, Smite dice)
   if (top.notes.length) out.notes = top.notes.join(" ");
+  if (top.after.length) out.linesAfter = top.after;   // v0.0.604
   if (passive) { out.text = [...top.text, ...top.effects].join(" "); return out; }
   const version = (b, ap, extra = {}) => {
     const v = { ap, ...extra };

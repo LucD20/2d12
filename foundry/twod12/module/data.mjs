@@ -38,6 +38,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       reduceNext: int(0, 0), reduceFrom: new StringField({ initial: "", blank: true }),   // v0.0.454 (D2): what gave the reduction (Shield of Faith), for the breakdown
         // v0.0.254 (cards 4, Shield of Faith): the next damage this creature takes is reduced by this much, then it is 0
       apGuard: int(0, 0),   // v0.0.243 (pack R): the Guard of the AP kept at the end of the turn (2 / 3 / 4 each by Stage): taken first, 0 when the AP are regained
+      surge: int(0, 0),   // v0.0.604 (the book, Chapter 10, a trial): what spells spend: the Escalation at the start, +1 a round after the first, +1 a raise; 0 at the end (escalation.mjs)
       escalation: int(1, 0),   // v0.0.243 (pack R): a level, never spent (1 to 6 since v0.0.407): 1 + the party's Momentum at the start of an encounter, +1 a round, +1 on a Critical and on the class hook once an encounter (escalation.mjs)
       // v0.0.243 (pack R; book, Health Pool): the class's high Health value goes to Vigor or to Resolve (the player's choice, Vigor by default); a species that lets
       // the player choose the side of its bigger bonus (Human +3 / +2) puts it with the high value unless speciesHigh says a side.
@@ -533,9 +534,12 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       stateLines: new SchemaField({ bloodied: str(), strained: str(), bloodiedBefore: str(), strainedBefore: str() }),
       frequency: choice(TWOD12.frequencies),
       escalation: int(0, 0),   // the Escalation it costs on top of its AP (an Escalation Action); 0: none
+      ranks: str(),   // v0.0.604 (the book, Chapter 10, a trial): a spell's minimum ranks, printed on its bar ("Fire 1 • Evocation 1")
+      bloodRelease: bool(),   // v0.0.604 (the Sorcerer's Stoke): using it readies the release of its user's bloodline stacks into its next matching Action (blood.mjs)
       // v0.0.411 (pack F2, the card's look): a Structure card (book/cards/stage0): its own labeled lines before the roll (Judged, Smite dice) and its
       // Special after it; the card draws them under their labels (an old card's prose stays the description)
       structure: bool(), lines: new ArrayField(new SchemaField({ label: str(), text: str() })), special: str(),
+      linesAfter: new ArrayField(new SchemaField({ label: str(), text: str() })),   // v0.0.604: its labeled lines after the Tiers and the Special (a spell's Overcast)
       // pack TALENTS-PT: momentSplit "half":
       // used for its moment, the held damage is split with its user, half (rounded up, each damage type on its own) to the user (share.mjs)
       momentSplit: choice({ "": "None", half: "Half to you (rounded up)", halve: "The creature takes half (rounded up)" }, ""),   // v0.0.535 (Shield of Faith): halve

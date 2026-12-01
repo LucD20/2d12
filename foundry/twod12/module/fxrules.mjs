@@ -197,13 +197,14 @@ export function normRule(r) {
 }
 /** Ends with every field. */
 export function normEnds(e = {}) {
-  const x = deepMerge({ time: { on: false, mode: "rounds", rounds: 1 }, save: { on: false, attr: "body", dc: "13", dcValue: 15, when: "eot", t2: "eot" }, down: { on: false }, action: { on: false, filter: { all: [], any: [], not: [] } }, someone: { on: false, who: "origin", ap: 1 } }, e);   // someone: a Zone's "Someone uses an Action" (v0.0.327)
+  const x = deepMerge({ time: { on: false, mode: "rounds", rounds: 1 }, save: { on: false, attr: "body", dc: "13", dcValue: 15, when: "eot", t2: "eot" }, down: { on: false }, action: { on: false, filter: { all: [], any: [], not: [] } }, someone: { on: false, who: "origin", ap: 1 }, recast: { on: false } }, e);   // someone: a Zone's "Someone uses an Action" (v0.0.327); recast: its origin placing it again ends the earlier one (v0.0.604, Burning Ground)
   x.time.mode = ["eot", "rounds", "fading", "encounter"].includes(x.time.mode) ? x.time.mode : "rounds"; x.time.rounds = clamp(x.time.rounds, 1, 99);
   x.save.attr = ["body", "mind", "appeal", "instinct", "bodyinstinct", "mindappeal"].includes(x.save.attr) ? x.save.attr : "body";
   x.save.dc = ["13", "origin", "set"].includes(String(x.save.dc)) ? String(x.save.dc) : "13"; x.save.dcValue = clamp(x.save.dcValue, 1, 40);
   x.save.when = x.save.when === "interact" ? "interact" : "eot"; x.save.t2 = ["none", "eot", "ends"].includes(x.save.t2) ? x.save.t2 : "eot";
   x.action.filter = normFilter(x.action.filter);
   x.someone = { on: !!x.someone.on, who: x.someone.who === "reach" ? "reach" : "origin", ap: clamp(x.someone.ap, 0, 3) };
+  x.recast = { on: !!x.recast?.on };
   return x;
 }
 
@@ -720,6 +721,7 @@ export function zoneEndsSentence(eIn, ctx = {}) {
   if (e.time.on) x.push(e.time.mode === "encounter" ? "until EoE" : plural(e.time.rounds, "round"));   // a Zone's Fading is Rounds (no value)
   if (e.down.on) x.push(`until ${o} goes Down`);
   if (e.someone.on) x.push(`until ${o}${e.someone.who === "reach" ? " (or a creature within Reach of it)" : ""} ends it with an Action (${e.someone.ap} AP)`);
+  if (e.recast.on) x.push(`until ${o} places it again`);   // v0.0.604
   return x.length ? `Lasts ${x.join(", or ")}.` : "Lasts until removed.";
 }
 /** The squares of the preview (Set here): a grid of N x N around the center; Emanation N = (2N+1)² around a square; Burst N = squares whose center is within
