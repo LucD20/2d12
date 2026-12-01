@@ -62,8 +62,8 @@ const Rs = [];   // the sections
 
 // ================= G1 Free movement =================
 {
-  const EV = "Evade up to 3 squares: no reactions; not into or through Difficult Terrain.";
-  const ev = (left, { advOff = false, undoOff = true, swapped = false } = {}) => Cq(Q({ kind: "setupbar", head: lk("Evade"), text: swapped ? "Advance now (triggers reactions)." : EV,
+  const EV = "Evade up to 3 squares.";   // batch 3, G1.7: the rule clause gone (applied to every Evade)
+  const ev = (left, { advOff = false, undoOff = true, swapped = false } = {}) => Cq(Q({ kind: "setupbar", head: lk("Evade"), text: swapped ? "Advance up to 3 squares." : EV,
     stat: `${left} square${left === 1 ? "" : "s"} left`,
     acts: B(swapped ? "Evade" : "Advance", { off: advOff, icon: swapped ? "fa-wind" : "fa-person-running" }) + B("Undo", { off: undoOff, icon: "fa-rotate-left" }) + SP + B("End move", { fill: true }) }));
   const adv = (nm, text, left, undoOff, note = "") => Cq(Q({ kind: "setupbar", head: lk(nm), text, note, stat: `${left} square${left === 1 ? "" : "s"} left`,
@@ -77,9 +77,9 @@ const Rs = [];   // the sections
       { html: ev(3), cap: "<b>3. After Undo</b>, back on its starting square: the swap is on again, Undo off. (Same picture as 1, on purpose.)" },
       { html: ev(3, { swapped: true }), cap: "<b>4. Swapped to an Advance.</b> The same button now reads Evade and turns it back (the swap goes both ways)." },
       { html: adv("Advance", "Advance up to 6 squares.", 4, false), cap: "<b>5. A plain Advance</b> after a move: no swap, so Undo is the first button." },
-      { html: adv("Crawl", "Advance up to 1 square.", 1, true, "Your Crawl ignores Difficult Terrain."), cap: "<b>6. Crawl:</b> its card's Special as a muted second line (P24 B)." },
+      { html: adv("Crawl", "Crawl 1 square.", 1, true, "Your Crawl ignores Difficult Terrain."), cap: "<b>6. Crawl:</b> \"Crawl 1 square\", not an Advance (Lucas, batch 3); its card's Special as a muted second line (P24 B)." },
       { html: adv("Tumble", "Advance up to 3 squares.", 3, true, "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way costs 1 square. Before you move, make an Appeal or Instinct Check against the same Attribute's DC of the creatures whose spaces your path crosses..."), cap: "<b>7. Tumble:</b> the Special is a paragraph; cut at two lines. <b>See the note below.</b>" },
-      { html: Cq(Q({ kind: "setupbar", head: lk("Circling Shot"), tag: "Tier 3", text: "Evade up to 1 square: no reactions; not into or through Difficult Terrain; ending no farther from " + lk("Orc Warrior") + " (3 sq.).", stat: "1 square left",
+      { html: Cq(Q({ kind: "setupbar", head: lk("Circling Shot"), tag: "Tier 3", text: "Evade up to 1 square, ending no farther from " + lk("Orc Warrior") + " (3 sq.).", stat: "1 square left",
         acts: B("Advance", { icon: "fa-person-running" }) + B("Undo", { off: true, icon: "fa-rotate-left" }) + SP + B("End move", { fill: true }) })), cap: "<b>8. A card's Evade</b> (Circling Shot Tier 3): the title is the Action's name (P29 A), the three-line sentence still fits." }
     ],
     ["R1 / P2 A, P29 A: the title line, the Action's name (\"Evade\", \"Circling Shot\"), not the creature's.",
@@ -109,7 +109,11 @@ const Rs = [];   // the sections
 
 // ================= G3 Forced Movement =================
 {
-  const fm = (who, verb, n, text, stat, steps, backOn, path) => Cq(Q({ kind: "setupbar", head: `${lk(who)} <span class="pl">is ${verb} up to ${n} square${n === 1 ? "" : "s"}</span>`, text, stat,
+  // batch 3 (Lucas, G3): the direction ("Away from ...", "Within the area.", "Toward ...") on the count's line when both fit one line (about 44 characters at 12 px), else as before
+  const plain = h => String(h).replace(/<[^>]+>/g, "");
+  const oneLine = (text, stat) => plain(text).length + plain(stat).length + 3 <= 44;
+  const fm = (who, verb, n, text, stat, steps, backOn, path) => Cq(Q({ kind: "setupbar", head: `${lk(who)} <span class="pl">is ${verb} up to ${n} square${n === 1 ? "" : "s"}</span>`,
+    text: oneLine(text, stat) ? "" : text, stat: oneLine(text, stat) ? [stat, String(text).replace(/\.$/, "")].filter(x => plain(x).trim()).join(" \u00b7 ") : stat,
     acts: B("Rules", { fill: true, icon: "fa-book-open" }) + (path ? B(`Path: ${path}`) : "") + (steps ? B("Back a step", { fill: !!backOn, off: !backOn, icon: "fa-rotate-left" }) : "") + SP + B("Don't move it") }));
   Rs.push(section("G3", "G3 · Forced Movement (\"Don't move it\")",
     "Shove, Haul, Relocate and every card that Pushes, Pulls, Slides or Repositions one creature. Drawn: Backhand's Push with the mouse on a square (both paths), Bulwark of Faith's Slide before a step, Relocate's Reposition after a step, and a Pull.",
@@ -164,7 +168,7 @@ const Rs = [];   // the sections
       { html: judge(false), cap: "<b>Judge, four enemies:</b> the two-column list, picture, number, name. The mouse is on Goblin Sneak 1's token: its row is outlined (P6 A). Later is now Cancel." },
       { html: judge(true), cap: "<b>Judge when this user may not see the NPCs' names</b> (the GM hides them): <b>picture and number only</b>, the same rows (P22)." },
       { html: Cq(Q({ head: lk("Darting Blade"), text: "Stow Dagger (drawn with Setup)?", opts: words([B("Stow Dagger"), B("Keep in hand")]) })), cap: "<b>Darting Blade's stow:</b> words. No way out: \"Keep in hand\" is the no (P7 C; today an empty button)." },
-      { html: Cq(Q({ head: lk("Orc Warrior"), tag: "Move back", text: "Back to where a Reaction could come:", opts: words([B("Before Rebuke (3 sq.)"), B("Before Snap Shot (1 sq.)"), B("Where it started")]), acts: SP + B("Cancel") })), cap: "<b>Move back:</b> words; \"(click it here or on the map)\" gone. The sentence is shortened to fit (see the note)." },
+      { html: Cq(Q({ head: lk("Orc Warrior"), tag: "Move back", text: "Back to where a Reaction could come:", opts: `<span class="lb-side lb-opts wd grid2">${[B("Rebuke · 3 sq."), B("Snap Shot · 1 sq."), B("Where it started"), B("Cancel")].join("")}</span>` })), cap: "<b>Move back:</b> the options as a 2 x 2 grid of equal buttons, Cancel the last (bottom right, where the way out always is); \"Before\" dropped (the sentence says it). Batch 3: \"The buttons can use some formatting\"." },
       { html: Cq(Q({ head: lk("Tend"), text: "Who uses a Rally Point?", opts: list([cr("Durgan", 1), cr("Lana", 2), cr("You (Kaela)", 3, { pic: "Kaela" })]), acts: SP + B("Cancel") })), cap: "<b>Tend:</b> pictures; \"You (Kaela)\" in ink, not green (P26); \"(click here or the token)\" gone." }
     ],
     ["R7 / P1 C, P22: creatures as their token's picture in a two-column list; the name only where this user may see it; the row is the button.",

@@ -123,3 +123,14 @@ is drawn; the problems that touch them are the cross-cutting ones, linked in eac
 - P17 - B, but we can make the glow like P18, since granted actions are used immediately. I dont think any grants actions that arent used right away.
 
 Then: "Now review all of them together, then build how they would like unless you have questions. Some are overlapping since they were answer later, you should carefully see the ones who actually overlap." The consolidated result: `decisions.md`.
+
+## Lucas's answers (2026-12-01), batch 3: on the combined mockup (`final.html`), verbatim
+
+1. Ok. (G4: an Emanation around the user gets the placement bar: Apply, "You too", Cancel.)
+2. Ok. (G1: Tumble and Sneak's muted line from the card's Special.)
+
+- G1.4 - Remove '(triggers reactions)'
+- G1.6 - We need to reward Crawl to jsut be 1 sq movement, not an actual Advance.
+- G1.7 - Remove ': no reactions; not into or through Difficult Terrain'.
+- G3 - I think we can put the "away from.."/'Within the area.'/'Toward Durgan.' in the same line as the pushed if they fit in a single line, otherwise keep as is.
+- G5.Move back - The buttons can use some formating, it doesnt look too good.

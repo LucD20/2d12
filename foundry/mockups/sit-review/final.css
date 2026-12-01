@@ -120,3 +120,7 @@
 .mk.wide { width: 660px; }
 .mk.wide .twod12-hud { width: 1286px !important; }
 body.pg .row .mk.wide { width: 660px; }
+
+/* batch 3 (Lucas: Move back's buttons "can use some formating"): equal cells, two a row, labels left */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar span.lb-side.lb-opts.wd.grid2 { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar span.lb-side.lb-opts.wd.grid2 > button { width: 100%; justify-content: flex-start; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
