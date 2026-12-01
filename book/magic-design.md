@@ -354,7 +354,7 @@ Claude's pick: C, 1d6!, once a casting.
 
 ## 5g. The basics on one page (REWRITTEN 2026-11-18 after decision 72, touched up to decision 85 on 2026-11-19; the wording is Claude's draft, not rules text; the page as it stood at decision 30 is in the file's history)
 
-**A spell** is a Power Action with the traits **[Spell]**, one **Path** and one **School**, and it writes a minimum level in each ("Fire 2 • Evocation 1"). A rare spell writes two Paths (63). You can cast it if you have chosen it and meet every minimum. Power Actions add no Modifier to damage (Chapter 1). A [Spell] counts as [Ranged] while you are Engaged, unless it is [Melee] (46).
+**A spell** is a Power Action with the traits **[Spell]**, one **Path** and one **School**, and it writes a minimum level in each ("Fire 2 • Evocation 1"). A rare spell writes two Paths (63). You can cast it if you have chosen it and meet every minimum. A Power Action adds a Modifier to its damage only where its card writes [Mod] (Chapter 1, as it now reads; corrected 2026-12-01). A spell takes the ranged rules only if it prints [Ranged] (108, which replaced 46).
 
 **The eight Paths**, each with its usual damage subtype and its usual condition (a writer's guide since Merge was cut: 91): Fire (Fire; Lingering), Air (Electricity, Thunder; Pushed), Water (Cold; Hindered), Earth (Blunt, Slash, Pierce; Prone), Astral (Force, Psychic; Dazed 1), Death (Unholy; Frightened), Nature (Poison, Pierce; Immobilized), Glamour (false damage; Pressed 1) (95). A spell may use another subtype or another Path's condition when its fiction calls for it (64). Blood and the Divine are outside the grid.
 

@@ -14,7 +14,7 @@
 
 - A **spell** is a Power Action with the trait **[Spell]**, one **Path** and one **School**. It writes a minimum level in each: "Fire 2 • Evocation 1". You can cast it if you have chosen it and meet every minimum. [5, 16]
 - A rare spell is written with **two Paths** ("Fire 2 • Earth 1 • Evocation 1"). You need all three minimums. It counts as a spell of both Paths. Never three. [63; "never three" A]
-- A Power Action adds no Modifier to its damage (Chapter 1).
+- A Power Action adds a Modifier to its damage only where its card writes [Mod] (Chapter 1, as it now reads; corrected 2026-12-01).
 - **The Paladin's Divine cards are not magic.** Nothing keyed on [Spell], a Path or a School reads them. Magic and the Divine still meet like any two effects: neither is immune to the other. [12, 94]
 - **Blood** is a class apart, fuelled by the living. [1, 11; not designed]
 

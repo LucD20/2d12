@@ -42,46 +42,51 @@
 
 ## 4. Drafts (placeholders until Lucas decides; spell cards are never argued from as settled: magic-design 84)
 
-### The Fire Hallmark Actions (S10, first draft, 2026-12-01)
+### The Fire Hallmark Actions (S10, second draft, 2026-12-01, after the independent audit)
 
-**The anchors** (`paladin-analyses.md`): a Weapon Attack 25 points, a Round AP 25, so a 2 AP Round Action **50**; 1 expected point of damage on one creature about **3.4 points** [SIM]. Fire is the ceiling with a margin (129): its 2 AP Hallmark is set at about the melee seat's two Weapon Attacks (14.7 expected damage, `ruler/pc-budget.md`), a little under, since Fireblood adds about +1 to +2 a turn on top (S6). **The odds:** Power +2 against Defense 13: Tier 1 27.8%, Tier 2 45.5%, Tier 3 26.7% [Claude's count, Doubles and explosions included]; a Standard's Save of +1 against the Power DC 13: its Tier 1 34.7%, Tier 2 42.0%, Tier 3 23.3%. An exploding dN! averages (N + 1) ÷ 2 × N ÷ (N − 1).
+**The anchors** (`ruler/pc-budget.md`, sections 6 and 8): an Action's damage points are its average damage on one creature over its seat's Weapon Attack, × 25; a 2 AP Round Action is **50**. The Sorcerer sits in the **ranged seat** (a Crossbow's 7 / 9 at +2 against 13: 5.6 expected damage = 25 points, so **1 damage ≈ 4.5 points**) [SIM]. The melee seat's rate (9.0 = 25, about 2.8 a damage) is shown beside it. **An area** (section 8, measured): a 2 Burst within 10 squares catches **1.6 creatures a use against 4 Standards, 2.1 against 6**, and at **25 points to each creature** (half the 2 AP price) the turn is worth the same as a 50-point Action on one creature (106 against 106 to 107) [SIM]. (The same table has a 2 Emanation around you at 1.7: a Burst at range catches about as many as War Howl's Emanation, not more; its gain is that it is placed where you choose.) **Fireblood is priced once, in the class's total, not on these cards** (audit 5). **Odds:** Power +2 against Defense 13: Tier 1 27.8%, Tier 2 45.5%, Tier 3 26.7%; a creature's Save against the Power DC 13, at +0 / +1 / +2: its Tier 1 41.7 / 34.7 / 27.8%, Tier 2 39.4 / 42.0 / 45.5%, Tier 3 19.0 / 23.3 / 26.7% (a creature's Attributes are its own: Chapter 14) [Claude's count, Doubles and explosions included]. **An exploding dN! averages (N + 2) ÷ 2** (its top face counts one less, then rerolls: Chapter 1): d4! 3, d6! 4, d8! 5, d10! 6 (the first draft's formula was wrong: audit 3).
 
-> **Fire Bolt** · Round · 2 AP
-> *You open your hand toward your foe and a bolt of fire leaps from it, bursting against its chest.*
+**The minimums sit on the bar,** before the Frequency, as a requirement (the earlier passes' place; the Structure has no slot yet: assumption). **No [Handle], no [Incanted]:** magic in the blood needs neither hands nor words (assumption; both cards keep [Focus]: decision 85).
+
+> **Fire Bolt** · Fire 1 • Evocation 1 · Round · 2 AP
+> *Fire rises through your veins and leaps from you at your foe, bursting against its chest.*
 > Power · Ranged · Strike · Spell · Fire · Evocation · Sorcerer · Focus
-> Fire 1 • Evocation 1
 > Distance: 10 sq. | Target: One creature
 > **Attack:** Power vs. Armor Defense
 > **Tier 1:** [V] 1d6! + [Mod] Fi.
-> **Tier 2:** [V] 2d10! + [Mod] Fi.
-> **Tier 3:** [V] 3d10! + [Mod] Fi.
-> **Overcast:** Carry.
+> **Tier 2:** [V] 2d8! + [Mod] Fi.
+> **Tier 3:** [V] 3d8! + [Mod] Fi.
+> **Overcast:** Carry. **+2 Surge:** on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In).
 
 ```
-Tier 1 [V] 1d6! + 2 Fi (6.2) × 27.8% ......... 1.7
-Tier 2 [V] 2d10! + 2 Fi (14.2) × 45.5% ....... 6.5
-Tier 3 [V] 3d10! + 2 Fi (20.3) × 26.7% ....... 5.4
-─── 13.6 expected damage × 3.4 = 46 points [SIM] of 50 (under by 4; Fireblood's +1 to +2 a turn, about +5, fills it)
+Tier 1 [V] 1d6! + 2 Fi (6) × 27.8% ...... 1.7
+Tier 2 [V] 2d8! + 2 Fi (12) × 45.5% ..... 5.5
+Tier 3 [V] 3d8! + 2 Fi (17) × 26.7% ..... 4.5
+─── 11.7 expected damage: 52 points of 50 in the ranged seat (33 at the melee rate) [SIM]: the ceiling, a little over
+Its Path stretch (+2 Surge, a spare Fire rank): not at level 1 [not priced]
 ```
 
-> **Flame Burst** · Round · 2 AP
-> *You point, and the air at that spot erupts in a roar of fire.*
+> **Flame Burst** · Fire 1 • Evocation 1 · Round · 2 AP
+> *You fix your eyes on a spot and the heat in your blood breaks out there in a roar of flame.*
 > Power · Save · Ranged · Area · Spell · Fire · Evocation · Sorcerer · Focus
-> Fire 1 • Evocation 1
 > Distance: 10 sq. | Area: 2 Burst | Target: All creatures in the Area
 > **Save:** Instinct
-> **Tier 1:** [V] 2d6! + [Mod] Fi.
-> **Tier 2:** [V] 1d6! + [Mod] Fi.
+> **Tier 1:** [V] 2d4! + [Mod] Fi.
+> **Tier 2:** [V] 1d4! + [Mod] Fi.
 > **Tier 3:** [V] [Mod] Fi.
-> **Overcast:** Carry.
+> **Overcast:** Carry. **+2 Surge:** each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In).
 
 ```
-On each creature: Tier 1 10.4 × 34.7% + Tier 2 6.2 × 42.0% + Tier 3 2 × 23.3% = 6.7 expected damage
-Priced as two creatures (Chapter 14, an Area) .......... 13.4 → 45 points [Lucas's rule; SIM rate]
-At War Howl's 1.85 creatures ........................... 12.4 → 42 points [table: 11 uses, 1.6 in playtests 14, 16, 20 and 2.5 in playtest 22]
-An ally caught in it (Chapter 7: an Area hits every creature in it) .... a cost [not priced]; the Sorcerer itself is Immune (S7)
-─── about 42 to 45 points of 50 (under by 5 to 8); Fireblood's stack fills it on one creature
+On each creature: Tier 1 8 / Tier 2 5 / Tier 3 2 → 5.0 to 5.7 expected damage (its Save +2 to +0)
+─── 23 to 25 points to each creature, of 25 [SIM, section 8]: at 1.6 to 2.1 creatures a use, as much as a 50-point Action on one
+Allies in the Area take it too (Chapter 3); the Sorcerer is Immune (S7) [not priced: a cost]
 ```
-**Why a 2 Burst:** War Howl was a 2 Emanation (21 squares) around the orc that spared its allies; a 2 Burst is 12 squares placed anywhere within 10, but it hits allies too. A 1 Burst (4 squares) would catch about one creature and be a worse Fire Bolt.
-```
-```
+
+**What the audit changed** (its 17 findings; Claude checked each): the anchors (3.4 was not points a damage: now section 6's method, ranged seat); the area priced from section 8's measured row, not the NPC rule; the exploding-die average; the Save shown as a range; Fireblood out of the cards' prices; Fire Bolt cut from 2d10! / 3d10! to 2d8! / 3d8!, Flame Burst from 2d6! / 1d6! to 2d4! / 1d4!; a Path stretch on each (decision 26); the minimums on the bar; no hands in the Flavor. **For the book step (the kit's rules, marked as a trial):**
+- Chapter 3: "An Action that has the Melee or Ranged trait itself needs a weapon used that way" still contradicts decision 108; limit it to Weapon Actions.
+- Chapter 1: on a Save Action, [Mod] is the Modifier its DC uses (no card writes it yet).
+- Chapter 1: the Save DC, per creature (decisions 88, 100): a Bane from one Prone target must not help every target's Save.
+- Chapter 7: the traits [Spell], [Fire], [Evocation] (the Path and the School), [Sorcerer] (a class trait).
+- A source-scoped Immunity for S7 ("Immunity to the damage and Lingering of your own [Fire, Spell] Actions"; the book's Immunity is by subtype).
+- Stoke on an area: the target is chosen before the Saves (Empowered's timing, Chapter 8).
+- The Structure: a place for the minimums (assumed: the bar).
