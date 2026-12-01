@@ -25,14 +25,6 @@
      "rev": 1
     },
     {
-     "id": "sit-nohover",
-     "v": "v0.0.597",
-     "title": "No hover name on a creature's picture",
-     "do": "Make Durgan Judge (the Judge question lists the creatures as pictures in his Situational tab); hover each picture.",
-     "expect": "No hover text appears (\"Durgan\" or any other name); the name is still written in the row.",
-     "rev": 1
-    },
-    {
      "id": "sit-lingering",
      "v": "v0.0.597",
      "title": "Lingering in the Situational tab",
@@ -168,22 +160,6 @@
      "rev": 1
     },
     {
-     "id": "foot-rule",
-     "v": "v0.0.597",
-     "title": "One rule above a card's foot",
-     "do": "Sylwen uses Harrying Shot on a Bloodied Orc Warrior (its Bloodied line shows); look at the card before clicking Damage.",
-     "expect": "One thin rule between the Bloodied line and the footer (target name, Damage), not two in a row.",
-     "rev": 1
-    },
-    {
-     "id": "ladder-gap",
-     "v": "v0.0.597",
-     "title": "The Tier ladder under its Tier line",
-     "do": "Kaela makes a Basic Attack on a Grave Wisp.",
-     "expect": "The ladder bar sits just under the \"Tier 2 · 16 · vs AD 13\" line (a few pixels), not about a line's height below it. The word in the Tier pill is centered in it, up and down.",
-     "rev": 1
-    },
-    {
      "id": "lingering-title",
      "v": "v0.0.597",
      "title": "The Lingering damage card's title",
@@ -242,14 +218,6 @@
      "rev": 1
     },
     {
-     "id": "charge-end",
-     "v": "v0.0.592",
-     "title": "Where the Charge ends, clicked on the map",
-     "do": "Durgan Charges an Orc Warrior 6 squares away. Look at the line, click a thin gold square on it 4 squares from him, then click it again. Repeat, but click a square under 3 squares, then press Charge without clicking.",
-     "expect": "The squares he may end on (from 3 squares on, before any block) have a thin gold outline; a click moves the gold frame and the faint portrait there (the map's plate says whether the Orc Warrior is in Reach); a second click on it makes the Charge, ending there (out of Reach: disrupted). A square under the minimum does nothing. Without a click, Charge ends on the first square in Reach, as before. Durgan stays selected.",
-     "rev": 1
-    },
-    {
      "id": "sit-crawl",
      "v": "v0.0.591",
      "title": "Crawl, Tumble and Sneak in the HUD",
@@ -264,38 +232,6 @@
      "do": "In a combat, Kaela uses Evade (2 AP). Click Advance, then Evade. Move her 1 square; then Undo (the button or Ctrl+Z).",
      "expect": "End move filled, Advance and Undo outlined. Advance turns the movement into an Advance (the button now reads Evade, the sentence \"Advance up to N squares.\"); Evade turns it back. After the 1-square move the swap button is off (an outline in faint ink, in its place); after the Undo brings her back to her starting square it is on again. Nothing moves.",
      "rev": 1
-    },
-    {
-     "id": "sit-path",
-     "v": "v0.0.593",
-     "title": "The Push's path flips",
-     "do": "The Ogre Chieftain uses Backhand on Kaela (or Durgan Shoves an Orc Warrior); aim at a square 2 back and 1 to the side (a knight's move away), then click \"Path: straight\" and press Tab. Aim straight back.",
-     "expect": "A Push or a Pull shows a Path button after Rules. On the knight's-move square it reads \"Path: straight\" (the line goes straight back, then diagonally); a click or Tab flips it to \"Path: diagonal\" (diagonal first) and the map's line and landing redraw. Straight back (one line only) the button is off, in its place. A Slide or a Reposition has no Path button.",
-     "rev": 1
-    },
-    {
-     "id": "evade-ally",
-     "v": "v0.0.589",
-     "title": "An Evade through an ally's space costs nothing more",
-     "do": "Sylwen stands next to Kaela; Sylwen uses the Evade Action (Evade 2) and drags across Kaela's square to the square beyond.",
-     "expect": "Foundry's ruler says 2, the Evade's area includes the square beyond Kaela, the move is allowed, and no Advance starts after it. Ending on Kaela's square is still refused.",
-     "rev": 1
-    },
-    {
-     "id": "waypoint-creature",
-     "v": "v0.0.588",
-     "title": "A ruler waypoint on a creature's square",
-     "do": "Kaela drags with Foundry's ruler, placing a waypoint on Aveline's square, and ends 2 squares past her.",
-     "expect": "The movement is allowed (only its last square can't be in a creature's space). Ending on Aveline's square is still refused.",
-     "rev": 1
-    },
-    {
-     "id": "diag-area",
-     "v": "v0.0.588",
-     "title": "The diagonal count in a granted movement's area",
-     "do": "Kaela Advances 1 square diagonally, then uses Quick Shots (its Evade 2 starts by itself).",
-     "expect": "The Evade's area counts her next diagonal as the second of the turn (2 squares): one diagonal step reaches, two don't.",
-     "rev": 1
     }
    ]
   },
@@ -303,27 +239,11 @@
    "name": "Reactions and Judge",
    "items": [
     {
-     "id": "rx-combat",
-     "v": "v0.0.588",
-     "title": "Only creatures in the combat react",
-     "do": "Place a second Grave Wisp outside the combat (not in the tracker) next to Durgan, start a combat without it, and move Aveline past both wisps. Then end the combat and move Aveline past an Orc Warrior.",
-     "expect": "Only the wisp in the combat is offered a Reaction. With no combat, nobody is.",
-     "rev": 1
-    },
-    {
      "id": "triggered-bg",
      "v": "v0.0.597",
      "title": "The \"Triggered:\" line on a card",
      "do": "With Foundry's Interface scheme on Dark, have Durgan hit an Orc Warrior so that its Blood for Blood triggers and resolves. Then switch the Interface scheme to Light.",
      "expect": "The \"↳ Triggered: Orc Warrior · Blood for Blood\" block under the card is dark like the card (no white background) under the dark Interface, and light under the light one.",
-     "rev": 1
-    },
-    {
-     "id": "stack-title",
-     "v": "v0.0.597",
-     "title": "The Reaction window's title whole",
-     "do": "Same as above: while the Orc Warrior's Blood for Blood waits in the Reaction window, read its row.",
-     "expect": "\"Orc Warrior · Blood for Blood\" is written whole, on two lines if it needs them, its \"TOP · #2\" tag and \"−1 AP next\" on its first line; nothing cut at either end.",
      "rev": 1
     },
     {
@@ -348,22 +268,6 @@
    "name": "Areas, light and Cover",
    "items": [
     {
-     "id": "sit-area",
-     "v": "v0.0.593",
-     "title": "Placing an area: one bar, no apply window",
-     "do": "The Ogre Chieftain uses Crack the Ground (Line 3): aim it where its line has a tie, click \"Tie: Left\", press Tab, then click Place. Then Kaela uses Volley (a Burst): move the mouse past its range, then back, and place it by a click on the map.",
-     "expect": "Title the Action's name (\"Crack the Ground\", its card opens on a click), \"Line 3\" or \"3 Burst within 15 sq.\" at the right; the count (\"2 enemies, 1 ally\") or \"Too far: 17 sq. (max 15).\" in red on the sentence's line. The Line's tie is one button (\"Tie: Left\" / \"Tie: Right\"; Tab too). Place is off before aiming and while too far, filled otherwise; it places where the mouse last was. A Burst has no \"You too\" (everyone in it is affected). After placing, no window asks anything more.",
-     "rev": 1
-    },
-    {
-     "id": "sit-youtoo",
-     "v": "v0.0.593",
-     "title": "An Emanation around its user: \"You too\"",
-     "do": "The Orc Warrior (or Aveline with Word of Radiance) uses War Howl with allies of his around him. Read the bar, press Tab, press Tab again, then Apply. Repeat with \"You too\" on and Apply.",
-     "expect": "The area shown on the map and a bar in the Situational tab: title \"War Howl\", \"2 Emanation\" at the right, \"Targets: ...\" (names that ping), \"No Line of Effect: ...\" under it when a creature is out of it, then \"You too\" (off by default), Apply (filled) and Cancel. Tab or a click toggles \"You too\" (a gold box) and adds or removes him in the targets. Applied off: he isn't targeted; on: he is. No \"Apply, not X / Apply, X too\" window. Cancel (or Esc) applies nothing.",
-     "rev": 1
-    },
-    {
      "id": "area-engaged",
      "v": "v0.0.584",
      "title": "An Area Action takes no Bane for a target Engaged with another",
@@ -383,14 +287,6 @@
      "do": "In a combat, as the GM, target a Grave Wisp itself and use its Pass Through (so it rolls against its own token). Later, end the fight during Durgan's turn (the last enemy falls in it), then copy the Encounter Log's report.",
      "expect": "The line reads \"Pass Through\" with no \"vs GW...\" of its own. Durgan's last turn line has its \"[AP s/4]\" tag; no turn of the fight lacks one.",
      "rev": 1
-    },
-    {
-     "id": "bp-log",
-     "v": "v0.0.597",
-     "title": "A Minion's sheet draws its ticks",
-     "do": "Open a Goblin Sneak's sheet; click its ticks once (−1), then right-click (+1).",
-     "expect": "Its header line reads \"Ticks 3 / 3\". The ticks are three separate boxes (no single bar), the ones left filled in red, the lost one empty; the click and right-click still work on them. Dark and light both read.",
-     "rev": 2
     }
    ]
   }

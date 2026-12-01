@@ -6,6 +6,11 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
 
 
+## PLAYTEST 22 (2026-12-01, on v0.0.600; NOT BUILT: Lucas, "Dont make anything yet"; the review: `book/playtest-22.md`)
+- [ ] **War Howl's chat card jumps:** three clicks; after "Roll all" the card shrinks and the Damage button moves down, then up again after Damage. Keep the buttons at the top, where they start.
+- [ ] **Console: "twod12 | stow after Evade Error: The Actor zH3W5YFjKMzGeIki does not exist in actors"** (`move.mjs promptStowAfter`, `fromUuid`): guard a stow prompt whose actor is gone (a token's synthetic actor or a deleted one).
+- [ ] **Fading as a duration choice on an Effect item** (Lucas: "make the effect item works as a picked duration"); v0.0.601 sets it only from card text and `@Condition`.
+
 ## FADING (the book, 2026-12-01; a TRIAL rule; built in v0.0.601)
 - [x] **(v0.0.601: `effects.mjs` duration type "fading" on the rounds clock, its value the rounds left, −1 and renamed at each count (`durationStep`, `tickUpdate`), the higher value with its own duration (`stackValued`); "(Fading)" in the card text makes `@Condition[x|value:N|fading]` (`gen.mjs`, `inline.mjs`); "Fading" on the chips, the X Turn tracker ("Fading 2 → 1"), the log; Demoralize regenerated (Tier 2 Vulnerable 1 (1 round), Tier 3 Vulnerable 2 (Fading)), immunity kept; t351, checklist `demoralize-fading`, `fading-stack`; unverified in Foundry)** **The Fading duration** (Chapter 2 "Fading"): a condition with a value counts down like an effect of that many rounds (the "Rounds" clock: the end of the slot it was applied in, from that slot's next turn), its value −1 at each count, ending at 0; the same condition twice: the higher value stays. **Demoralize:** Tier 2 Vulnerable 1 (1 round), Tier 3 Vulnerable 2 (Fading) (`book/cards/basic-actions.json`, then `tools/gen-basic.mjs`).
 

@@ -32,10 +32,6 @@ Expect: Everything looks as it did on v0.0.586: no unstyled element, no default 
 Do: Select Sylwen and target an Orc Warrior standing next to her, then one diagonally next to her, then one with one empty square between them, then a Large creature (the Ogre Chieftain) next to her on its far side.
 Expect: The target card in the HUD reads "1 sq", "1 sq", "2 sq", and "1 sq" for the adjacent Large creature: the distance Chapter 3 counts (adjacent is 1), the same as a weapon's Range band.
 
-### sit-nohover · v0.0.597 · No hover name on a creature's picture
-Do: Make Durgan Judge (the Judge question lists the creatures as pictures in his Situational tab); hover each picture.
-Expect: No hover text appears ("Durgan" or any other name); the name is still written in the row.
-
 ### sit-lingering · v0.0.597 · Lingering in the Situational tab
 Do: Give Durgan a Lingering (the Orc Warrior's Barbed Javelin at Tier 3), select him, open his Situational tab; then give him a second Lingering of another subtype.
 Expect: A line "Lingering" with the Lingering in the book's notation ("[V] 1d10 Pi (Bo/In)") and a "Shake Off · 1 AP" button, like Prone's line; the button uses Shake Off (its Save ends it on a Tier 3). With two: "Lingering ×2", both listed, and Shake Off asks which one.
@@ -103,14 +99,6 @@ Expect: Before the roll, Tiers 2 and 3 show "+1d4 Reload Shot" (the Crossbow's d
 Do: The Orc Warrior throws its Barbed Javelin at Sylwen and rolls the damage. Before applying it, target only Aveline (untarget Sylwen) and click the card's target button.
 Expect: The card names Aveline alone: its Tier against her Defense, the damage rolled again, one row "Aveline" with Apply and its own target button, and no stray "Aveline" line at the bottom. The Encounter Log's line reads "Barbed Javelin vs AV..." (Aveline, not Sylwen).
 
-### foot-rule · v0.0.597 · One rule above a card's foot
-Do: Sylwen uses Harrying Shot on a Bloodied Orc Warrior (its Bloodied line shows); look at the card before clicking Damage.
-Expect: One thin rule between the Bloodied line and the footer (target name, Damage), not two in a row.
-
-### ladder-gap · v0.0.597 · The Tier ladder under its Tier line
-Do: Kaela makes a Basic Attack on a Grave Wisp.
-Expect: The ladder bar sits just under the "Tier 2 · 16 · vs AD 13" line (a few pixels), not about a line's height below it. The word in the Tier pill is centered in it, up and down.
-
 ### lingering-title · v0.0.597 · The Lingering damage card's title
 Do: Have the Orc Warrior's Barbed Javelin hit Durgan at Tier 3 (Lingering), then end Durgan's turn.
 Expect: The Lingering damage card's title ("Lingering [V] 1d10 Pi (Bo/In)") is smaller, like a long Action name on the other cards, on two lines if needed, never cut; the damage stays at its right.
@@ -139,10 +127,6 @@ Expect: The Orc Warrior's line reads "Advance N" with N a whole number (no "5.2"
 Do: On a map with a Difficult Terrain region (a ford), on the Grave Wisp's turn (Speed 6): drag it 5 squares to the ford's edge and drop it, then drag it on through the ford's 2 squares and 2 more. Then, on an Orc Warrior's turn, Advance from its button to the ford, then drag it through the ford with a second Advance.
 Expect: The wisp's second piece costs 6 like the ruler's "(+6)": it pays a second Advance and the Situational tab says 1 square left (it said 2 or 3), and the area drawn after each drop has the ford's squares at 1 more. The Orc's second Advance counts the ford the same; an Evade into the ford is refused.
 
-### charge-end · v0.0.592 · Where the Charge ends, clicked on the map
-Do: Durgan Charges an Orc Warrior 6 squares away. Look at the line, click a thin gold square on it 4 squares from him, then click it again. Repeat, but click a square under 3 squares, then press Charge without clicking.
-Expect: The squares he may end on (from 3 squares on, before any block) have a thin gold outline; a click moves the gold frame and the faint portrait there (the map's plate says whether the Orc Warrior is in Reach); a second click on it makes the Charge, ending there (out of Reach: disrupted). A square under the minimum does nothing. Without a click, Charge ends on the first square in Reach, as before. Durgan stays selected.
-
 ### sit-crawl · v0.0.591 · Crawl, Tumble and Sneak in the HUD
 Do: Make Durgan Prone and click Crawl 1 in his Situational tab; then (standing) Kaela uses Tumble.
 Expect: Durgan's question: title "Crawl", "Crawl 1 square.", a muted second line "Your Crawl ignores Difficult Terrain.". Kaela's: title "Tumble", "Advance up to N squares.", its Special cut at two muted lines.
@@ -151,38 +135,12 @@ Expect: Durgan's question: title "Crawl", "Crawl 1 square.", a muted second line
 Do: In a combat, Kaela uses Evade (2 AP). Click Advance, then Evade. Move her 1 square; then Undo (the button or Ctrl+Z).
 Expect: End move filled, Advance and Undo outlined. Advance turns the movement into an Advance (the button now reads Evade, the sentence "Advance up to N squares."); Evade turns it back. After the 1-square move the swap button is off (an outline in faint ink, in its place); after the Undo brings her back to her starting square it is on again. Nothing moves.
 
-### sit-path · v0.0.593 · The Push's path flips
-Do: The Ogre Chieftain uses Backhand on Kaela (or Durgan Shoves an Orc Warrior); aim at a square 2 back and 1 to the side (a knight's move away), then click "Path: straight" and press Tab. Aim straight back.
-Expect: A Push or a Pull shows a Path button after Rules. On the knight's-move square it reads "Path: straight" (the line goes straight back, then diagonally); a click or Tab flips it to "Path: diagonal" (diagonal first) and the map's line and landing redraw. Straight back (one line only) the button is off, in its place. A Slide or a Reposition has no Path button.
-
-### evade-ally · v0.0.589 · An Evade through an ally's space costs nothing more
-Do: Sylwen stands next to Kaela; Sylwen uses the Evade Action (Evade 2) and drags across Kaela's square to the square beyond.
-Expect: Foundry's ruler says 2, the Evade's area includes the square beyond Kaela, the move is allowed, and no Advance starts after it. Ending on Kaela's square is still refused.
-
-
-### waypoint-creature · v0.0.588 · A ruler waypoint on a creature's square
-Do: Kaela drags with Foundry's ruler, placing a waypoint on Aveline's square, and ends 2 squares past her.
-Expect: The movement is allowed (only its last square can't be in a creature's space). Ending on Aveline's square is still refused.
-
-### diag-area · v0.0.588 · The diagonal count in a granted movement's area
-Do: Kaela Advances 1 square diagonally, then uses Quick Shots (its Evade 2 starts by itself).
-Expect: The Evade's area counts her next diagonal as the second of the turn (2 squares): one diagonal step reaches, two don't.
-
-
 ## Reactions and Judge
-
-### rx-combat · v0.0.588 · Only creatures in the combat react
-Do: Place a second Grave Wisp outside the combat (not in the tracker) next to Durgan, start a combat without it, and move Aveline past both wisps. Then end the combat and move Aveline past an Orc Warrior.
-Expect: Only the wisp in the combat is offered a Reaction. With no combat, nobody is.
 
 ### triggered-bg · v0.0.597 · The "Triggered:" line on a card
 Rev: 1
 Do: With Foundry's Interface scheme on Dark, have Durgan hit an Orc Warrior so that its Blood for Blood triggers and resolves. Then switch the Interface scheme to Light.
 Expect: The "↳ Triggered: Orc Warrior · Blood for Blood" block under the card is dark like the card (no white background) under the dark Interface, and light under the light one.
-
-### stack-title · v0.0.597 · The Reaction window's title whole
-Do: Same as above: while the Orc Warrior's Blood for Blood waits in the Reaction window, read its row.
-Expect: "Orc Warrior · Blood for Blood" is written whole, on two lines if it needs them, its "TOP · #2" tag and "−1 AP next" on its first line; nothing cut at either end.
 
 ### stack-drag · v0.0.597 · The Reaction window can be moved
 Do: While a Reaction waits for Aveline (an Orc Warrior moving past her), drag the Reaction window by its title bar to the left of the screen. Let the moment resolve, then trigger another (move the Orc Warrior again). Then double-click the window's title bar.
@@ -194,14 +152,6 @@ Expect: The "R?" on Aveline's portrait goes at once, without anything else happe
 
 
 ## Areas, light and Cover
-
-### sit-area · v0.0.593 · Placing an area: one bar, no apply window
-Do: The Ogre Chieftain uses Crack the Ground (Line 3): aim it where its line has a tie, click "Tie: Left", press Tab, then click Place. Then Kaela uses Volley (a Burst): move the mouse past its range, then back, and place it by a click on the map.
-Expect: Title the Action's name ("Crack the Ground", its card opens on a click), "Line 3" or "3 Burst within 15 sq." at the right; the count ("2 enemies, 1 ally") or "Too far: 17 sq. (max 15)." in red on the sentence's line. The Line's tie is one button ("Tie: Left" / "Tie: Right"; Tab too). Place is off before aiming and while too far, filled otherwise; it places where the mouse last was. A Burst has no "You too" (everyone in it is affected). After placing, no window asks anything more.
-
-### sit-youtoo · v0.0.593 · An Emanation around its user: "You too"
-Do: The Orc Warrior (or Aveline with Word of Radiance) uses War Howl with allies of his around him. Read the bar, press Tab, press Tab again, then Apply. Repeat with "You too" on and Apply.
-Expect: The area shown on the map and a bar in the Situational tab: title "War Howl", "2 Emanation" at the right, "Targets: ..." (names that ping), "No Line of Effect: ..." under it when a creature is out of it, then "You too" (off by default), Apply (filled) and Cancel. Tab or a click toggles "You too" (a gold box) and adds or removes him in the targets. Applied off: he isn't targeted; on: he is. No "Apply, not X / Apply, X too" window. Cancel (or Esc) applies nothing.
 
 ### area-engaged · v0.0.584 · An Area Action takes no Bane for a target Engaged with another
 Do: Durgan stands next to an Orc Warrior. Kaela (level 2 Volley, or any Action with an Area) aims at a patch covering the orc; then Kaela uses a Basic Attack on the same orc.
@@ -215,8 +165,4 @@ Expect: Volley's roll dialog shows no "Engaged with Durgan (1 Field Bane)" row f
 Do: In a combat, as the GM, target a Grave Wisp itself and use its Pass Through (so it rolls against its own token). Later, end the fight during Durgan's turn (the last enemy falls in it), then copy the Encounter Log's report.
 Expect: The line reads "Pass Through" with no "vs GW..." of its own. Durgan's last turn line has its "[AP s/4]" tag; no turn of the fight lacks one.
 
-### bp-log · v0.0.597 · A Minion's sheet draws its ticks
-Rev: 2
-Do: Open a Goblin Sneak's sheet; click its ticks once (−1), then right-click (+1).
-Expect: Its header line reads "Ticks 3 / 3". The ticks are three separate boxes (no single bar), the ones left filled in red, the lost one empty; the click and right-click still work on them. Dark and light both read.
 ## Windows
