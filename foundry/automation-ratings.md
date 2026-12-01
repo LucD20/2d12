@@ -109,6 +109,17 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Bear the Blow | Gold | (a damage with no damage types, an old card's Apply, is split after the ally's Resistance) |
 | Ricochet (Talent and Action) | Gold | (the Setup's "a new square each step" is the player's drag) |
 
+## The Sorcerer: Fire Bloodline and the first spells (v0.0.604, a playtest trial; `book/cards/stage0/sorcerer.json`, `spells.json`)
+| Card | Rating | What is by hand |
+|---|---|---|
+| Fireblood (Feature) | Gold | |
+| Stoke | Silver | its dice on a Save spell (Blood Bloom) or one with no Tiers (Burning Ground): add them to one creature by hand (the chat line gives the number) |
+| Unburnt (Feature) | Gold | |
+| Heartfire | Gold | its Overcast (not usable at rank 1) |
+| Blood Bloom | Silver | Stoke's dice on it; its Overcast (not usable at rank 1) |
+| Fire Bolt | Gold | its Overcast (not usable at rank 1) |
+| Burning Ground | Gold | its Overcast (not usable at rank 1) |
+
 ## Totals
 | | Gold | Silver | Bronze |
 |---|---|---|---|
@@ -117,7 +128,8 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Paladin (19) | 12 | 6 | 1 |
 | Archer (18; v0.0.535: Hit and Run removed, Snap Shot Silver; v0.0.537: Slip Away Gold) | 11 | 6 | 1 |
 | Playtest Talents (7) | 6 | 1 | 0 |
-| **All (68)** | **44** | **20** | **4** |
+| Sorcerer: Fire Bloodline and the first spells (7; v0.0.604) | 5 | 2 | 0 |
+| **All (75)** | **49** | **22** | **4** |
 
 **The Bronze ones, the first to raise:** Opening Shot (the ally's 1R Weapon Attack as a
 button on the line), Weight of Judgment (a Speed −2 effect on the Judged creature), Interact (the draw / stow / swap as its choices), Hide (waits

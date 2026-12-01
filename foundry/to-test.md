@@ -14,19 +14,28 @@ differ):
 - Only what the automated tests can't see: how it looks, how it feels, Foundry itself. v0.0.387 to v0.0.406 are not here: Lucas tested them at
   the merge ("All works except momentum").
 - **Each test's Do names the creature to test it with** (Lucas, 2026-11-18: "When asking for an action on the checklist, write which PC has it").
-- The names: the compendium's PCs Aveline (Paladin, Smite), Durgan (Paladin, Lay On Hands), Sylwen (Archer, Quick Shots), Kaela (Archer,
-  Strafe); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain.
+- The names: the compendium's PCs Aveline (Paladin, Smite), Durgan (Paladin, Lay On Hands), Sylwen (Archer, Quick Shots), Kaela (Sorcerer, Fire Bloodline, since v0.0.604;
+  she was the Strafe Archer); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain.
 
 ## Characters and sheets
 
+### sorc-sheet · v0.0.604 · Kaela the Fire Sorcerer
+Do: Make a new world (this version changes the compendium's PCs). Open Kaela's sheet (Kaela (Human Sorcerer, Fire Bloodline, level 1)) and her class window; open the cards of Fireblood, Stoke, Unburnt, Heartfire, Fire Bolt and Burning Ground (right-click: Card).
+Expect: Health 41 (Vigor 27, Resolve 14), Speed 5, Arms +1, Power +2, Armor Defense 12, Ward Defense 13, Light Armor, a Dagger. The class window shows level 1: Features (Fireblood, Stoke, Unburnt), Hallmark Action (Heartfire chosen, Blood Bloom), Spells (Fire Bolt and Burning Ground). Heartfire's, Fire Bolt's and Burning Ground's card bar reads "Fire 1 • Evocation 1 · Round · 2 AP" (Fire Bolt: At-will · 1 AP); Heartfire shows its "Heat dice" line above the roll; every spell's "Overcast" line comes last, after the Tiers (and Burning Ground's Special).
+
 ### ui-cleanup · v0.0.587 · The UI branch's cleanup, merged
-Do: Make a new world. Open Aveline's sheet (the Effects tab's dots, the Recovery tab: Sleep and Rest only), an Orc Warrior's sheet, Kaela's roll dialog for Strafe, a Save from War Howl (the Check window), a swap of Initiative (a system card), the Initiative card at a combat's start, and an archived Encounter Log's window ("Copy log"). Do it in the dark and the light scheme.
+Rev: 1
+Do: Make a new world. Open Aveline's sheet (the Effects tab's dots, the Recovery tab: Sleep and Rest only), an Orc Warrior's sheet, Sylwen's roll dialog for Quick Shots, a Save from War Howl (the Check window), a swap of Initiative (a system card), the Initiative card at a combat's start, and an archived Encounter Log's window ("Copy log"). Do it in the dark and the light scheme.
 Expect: Everything looks as it did on v0.0.586: no unstyled element, no default Foundry button. The Initiative card's title sits left in its band (it was centered; the cleanup's one look for system cards). The archived log's "Copy log" button is a full-width outlined gold button.
 
 
 ## Hiding
 
 ## The HUD
+
+### surge-hud · v0.0.604 · Surge and Fireblood in the HUD
+Do: Start a combat with Kaela (Momentum 0) and an Orc Warrior; select Kaela. Advance to round 2 and round 3.
+Expect: In the encounter, Kaela's HUD shows two cells beside AD and WD: "Surge" (1 at the start, 2 in round 2, 3 in round 3) and "Fireblood" (1 at the start). Aveline's HUD shows Surge too (every PC has it), no Fireblood. Out of a combat neither shows. After the combat ends, Surge is 0.
 
 ### hud-range · v0.0.601 · The target's range in the HUD is the distance
 Do: Select Sylwen and target an Orc Warrior standing next to her, then one diagonally next to her, then one with one empty square between them, then a Large creature (the Ogre Chieftain) next to her on its far side.
@@ -50,13 +59,15 @@ Expect: "Which one goes now?" opens in the HUD's middle panel (beside Kaela's ba
 Do: As the GM, open the Combat tab and add to a combat the four PCs (Aveline, Durgan, Sylwen, Kaela), three Orc Warriors and two Grave Wisps (their tokens Hostile). Then remove the two Grave Wisps from the combat. Log in as a player (or look from a player's client) once.
 Expect: The tracker's header shows one line, "Encounter Score 61 · Deadly", the word Deadly in red; without the wisps it reads "Encounter Score 38 · Normal", Normal in gold, at once. No line for a player, none with no PCs or no enemies in the combat. Dark and light both read. Hovering an Orc Warrior's CV on its sheet (the NPC Builder) names the Encounter Score and "Three Standards against four PCs are the normal fight".
 
-### turn-tracker · v0.0.595 · The Turn dock is "Kaela's Turn"
-Do: Make a new world and start a combat with Kaela and an Orc Warrior. In the Orc Warrior's turn, have Kaela use Overwatch. In Kaela's turn, open the dock above the chat input (its header), use Mark Quarry, then Advance (watch the dock while she moves), and have the Orc Warrior react if it can.
-Expect: The header reads "Kaela's Turn", the round, 4 pips and "3/4" at her turn's start (the 4th pip faded). The first line reads "Started with 3 AP" and under it "4 at the start of the encounter; Overwatch (1R) in Orc Warrior's turn" (from round 2 on: "4 regained at the end of round 1"). Mark Quarry reads "−1" with its pips (one ringed); the Advance counts up "N of 6 sq" with a green dot while she moves; the Orc Warrior's Reaction sits where it happened, muted, "(its 1R)", with no pips. No "Turn start +0", no diamond after the pips, no "Guard (unused AP)" row. Heads in plain sentence case, the rounds as plain text. Dark and light both read.
+### turn-tracker · v0.0.595 · The Turn dock is "Sylwen's Turn"
+Rev: 1
+Do: Make a new world and start a combat with Sylwen and an Orc Warrior. In the Orc Warrior's turn, have Sylwen use Overwatch. In Sylwen's turn, open the dock above the chat input (its header), use Mark Quarry, then Advance (watch the dock while she moves), and have the Orc Warrior react if it can.
+Expect: The header reads "Sylwen's Turn", the round, 4 pips and "3/4" at her turn's start (the 4th pip faded). The first line reads "Started with 3 AP" and under it "4 at the start of the encounter; Overwatch (1R) in Orc Warrior's turn" (from round 2 on: "4 regained at the end of round 1"). Mark Quarry reads "−1" with its pips (one ringed); the Advance counts up "N of 6 sq" with a green dot while she moves; the Orc Warrior's Reaction sits where it happened, muted, "(its 1R)", with no pips. No "Turn start +0", no diamond after the pips, no "Guard (unused AP)" row. Heads in plain sentence case, the rounds as plain text. Dark and light both read.
 
 ### turn-tracker-float · v0.0.597 · The X Turn tracker during the turn, with the chat closed
-Do: Start a combat with Kaela and an Orc Warrior. Collapse the sidebar (or open another tab than the chat). In Kaela's turn, use Mark Quarry, then Advance. Then open the chat tab again.
-Expect: "Kaela's Turn" stays on screen during the turn, at the right just above the HUD (beside the sidebar's edge), and updates after each Action and while she moves; its header opens and folds it. With the chat open it sits above the chat's input as before. If it doesn't show, paste the console's `game.twod12.dockInfo()`.
+Rev: 1
+Do: Start a combat with Sylwen and an Orc Warrior. Collapse the sidebar (or open another tab than the chat). In Sylwen's turn, use Mark Quarry, then Advance. Then open the chat tab again.
+Expect: "Sylwen's Turn" stays on screen during the turn, at the right just above the HUD (beside the sidebar's edge), and updates after each Action and while she moves; its header opens and folds it. With the chat open it sits above the chat's input as before. If it doesn't show, paste the console's `game.twod12.dockInfo()`.
 
 ### turn-tracker-quick · v0.0.595 · Quickened in the tracker
 Do: Give Sylwen Quickened 1 before her turn, then start her turn and open the dock.
@@ -78,22 +89,32 @@ Do: Open Aveline's roll dialog for Smite (one target), then shrink the window as
 Expect: Boon, Bane, Favored, Doomed, +1, −1 and Empowered each as wide as its word, none cut ("Empowered" whole); "+N off" at the row's right end. Narrow, the buttons go to a second line instead of being cut.
 
 ### trait-keys · v0.0.594 · Power, Projectile and Firearm under their own keys
-Do: Make a new world (old worlds break on this version). Use Sylwen's Quick Shots, then unwield her Hunting Bow and keep only the Dagger, and use Quick Shots again; use Kaela's Strafe; use Aveline's Word of Radiance.
-Expect: Sylwen's Quick Shots takes the Hunting Bow (never the Dagger) and, with only the Dagger, warns that it needs a wielded Projectile weapon. Kaela's Strafe takes her Recurve Bow. Word of Radiance rolls the Power Modifier against Ward Defense. In the roll dialog's card the traits read Projectile and Power as before (they now come in alphabetical order: "Arms · Projectile · Ranged ..."). No console error.
+Rev: 1
+Do: Make a new world (old worlds break on this version). Use Sylwen's Quick Shots, then unwield her Hunting Bow and keep only the Dagger, and use Quick Shots again; use Aveline's Word of Radiance.
+Expect: Sylwen's Quick Shots takes the Hunting Bow (never the Dagger) and, with only the Dagger, warns that it needs a wielded Projectile weapon. Word of Radiance rolls the Power Modifier against Ward Defense. In the roll dialog's card the traits read Projectile and Power as before (they now come in alphabetical order: "Arms · Projectile · Ranged ..."). No console error.
 
 ### log-band · v0.0.598 · The band is the share of Health taken
 Do: Run a short fight (Kaela against an Orc Warrior), let the orc deal Kaela about half her Health, end it and open the Encounter Log.
 Expect: Its legend reads "Band by the share of the party's Health taken: Easy up to 25% · Normal up to 45% · Hard up to 55% · Deadly above 55%"; the party line names the band by that % (about 50% reads Hard), with the Rally Points a PC beside it.
 
 ### trait-words · v0.0.596 · Projectile and Firearm in the text
-Do: In a new world, use Kaela's Overwatch and read the Effect it gives her ("Overwatch (Weapon Attack)"); then unwield Sylwen's Hunting Bow, keep only the Dagger, and use Quick Shots.
+Rev: 1
+Do: In a new world, use Sylwen's Overwatch and read the Effect it gives her ("Overwatch (Weapon Attack)"); then unwield Sylwen's Hunting Bow, keep only the Dagger, and use Quick Shots.
 Expect: The Effect's text says "[Ranged, Projectile] Weapon Attack" (never Shot); the warning reads "Quick Shots is a Projectile Action: it needs a wielded Projectile weapon (a bow or a crossbow)."
 
 ### ans-reload · v0.0.588 · A Reload Shot adds 1[D]
-Rev: 1
-Do: Give Kaela a Crossbow from the compendium (in both hands), target the Orc Warrior, open her Basic Attack and turn on the Reload shot chip; look at the Tier rows, then roll until a Tier 2 or 3.
+Rev: 2
+Do: Give Sylwen a Crossbow from the compendium (in both hands), target the Orc Warrior, open her Basic Attack and turn on the Reload shot chip; look at the Tier rows, then roll until a Tier 2 or 3.
 Expect: Before the roll, Tiers 2 and 3 show "+1d4 Reload Shot" (the Crossbow's die) and the averages grow; Tier 1 (no die) shows none. The roll is Favored, with no Empowered. The chat breakdown shows the Crossbow's dice together in one block (2d4!), not a separate untyped die.
 ## Chat cards
+
+### stoke-release · v0.0.604 · Stoke releases the heat, or loses a stack
+Do: In a combat, with Kaela at 2 or 3 Fireblood stacks, use Stoke, then Heartfire on the Orc Warrior, and roll its damage. Next turn (1 stack, from the start of a later encounter or after a Heartfire), use Stoke and end the turn without casting a Fire spell. Also use Stoke with no stack (Kaela Down and back up, or at 0).
+Expect: Stoke spends 1 AP and posts "Stoke: the next [Fire] [Spell] Action of Kaela this turn deals NdE more". Heartfire's damage adds "Stoke (NdE)" of d4s at Escalation 1–2 (d6 at 3, d8 at 4), whatever its Tier, and no heat dice; Fireblood is 0 afterwards and Heartfire gives no stack that turn. Ending the turn after an unused Stoke posts "the release went unused; Kaela loses 1 stack". With no stack, Stoke warns that there is no stack to release.
+
+### heartfire-heat · v0.0.604 · Fireblood's stacks and Heartfire's heat dice
+Do: In a combat, Kaela (1 Fireblood stack at the start) uses Heartfire on the Orc Warrior and rolls its damage on a Tier 2 or 3; then Fire Bolt on it in the same turn. In her next turn, Heartfire again.
+Expect: The first Heartfire's damage has a "Heat dice" line of 1d8! (1 stack held), and the chat then says "Fireblood: Kaela has 2 stacks (after Heartfire)"; Fire Bolt (1 AP) gives no stack. The next turn's Heartfire rolls 2d8! of heat dice on a Tier 2 or 3 (none on a Tier 1) and Fireblood goes to 3; never above 3.
 
 ### cleaving-arc · v0.0.603 · The Orc Warrior's Cleaving Arc
 Do: In a new world, give an Orc Warrior a turn next to Aveline and Durgan standing side by side, and use Cleaving Arc on both.
@@ -112,7 +133,8 @@ Do: Have the Orc Warrior's Barbed Javelin hit Durgan at Tier 3 (Lingering), then
 Expect: The Lingering damage card's title ("Lingering [V] 1d10 Pi (Bo/In)") is smaller, like a long Action name on the other cards, on two lines if needed, never cut; the damage stays at its right.
 
 ### multi-card · v0.0.588 · A card of several targets
-Do: Kaela Strafes three goblins (one Engaged with Durgan, for its Bane), rolls, then the damage. Before Apply all, target two other creatures and click the card's target button.
+Rev: 1
+Do: Give Sylwen Strafe (the compendium's Actions, Archer) and have her Strafe three goblins (one Engaged with Durgan, for its Bane), rolls, then the damage. Before Apply all, target two other creatures and click the card's target button.
 Expect: No "Doomed: the two lowest ..." line; each target's "AD 13 · 1 Boon · Doomed" has its words in color. One Apply all for the card, none for each Tier. The shared dice are larger. The target button is there after the damage: the card's rows and damage are rebuilt for the new targets (the damage is rolled again).
 
 ## Conditions and their Tiers
@@ -169,13 +191,22 @@ Expect: The "R?" on Aveline's portrait goes at once, without anything else happe
 
 ## Areas, light and Cover
 
+### burning-ground · v0.0.604 · Burning Ground, its recast and Unburnt
+Do: In a combat, Kaela casts Burning Ground (a 1 Burst within 6) under the Orc Warrior and a square of her own; next round, cast it again elsewhere. Have Durgan walk into the first one before the recast. Also have Aveline cast it (drag it from the compendium's Spells) on herself.
+Expect: A Zone of 4 squares, 2 rounds, Hazardous Terrain for every creature: the orc (and Durgan when he enters) takes [V] 1d8! Fi, once a turn-cycle; Kaela's damage card shows 0 for her (Immune to her own Fire spell: Unburnt). Casting it again ends the first Zone at once. Aveline's own Burning Ground burns her (she has no Unburnt). Fireblood gains a stack after Kaela's casting (2 AP).
+
 ### area-engaged · v0.0.584 · An Area Action takes no Bane for a target Engaged with another
-Do: Durgan stands next to an Orc Warrior. Kaela (level 2 Volley, or any Action with an Area) aims at a patch covering the orc; then Kaela uses a Basic Attack on the same orc.
+Rev: 1
+Do: Durgan stands next to an Orc Warrior. Kaela (Burning Ground, or any Action with an Area that rolls) aims at a patch covering the orc; then Kaela uses a Basic Attack on the same orc.
 Expect: Volley's roll dialog shows no "Engaged with Durgan (1 Field Bane)" row for the orc. The Basic Attack still shows it.
 
 ## Ending an encounter and resting
 
 ## The Encounter Log
+
+### log-explode · v0.0.604 · Exploding dice in the Encounter Log
+Do: Run a short fight in which Kaela's Heartfire rolls several d8! (roll until one shows an 8, a "!" on the damage card); apply its damage. Open the Encounter Log, then Copy the analysis report.
+Expect: The damage line reads "Orc Warrior takes N Vigor (1 exploded)" (the number of explosions); a line with none adds nothing. The report has a line "**Exploding dice:** Kaela X of Y · ..." (each roll counted once, even on several targets).
 
 ### log-self-ap · v0.0.597 · No self-target, every turn's AP
 Do: In a combat, as the GM, target a Grave Wisp itself and use its Pass Through (so it rolls against its own token). Later, end the fight during Durgan's turn (the last enemy falls in it), then copy the Encounter Log's report.

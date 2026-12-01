@@ -50,7 +50,8 @@
 
 ## 3. Open
 
-- The whole level 1 Sorcerer, then the book step (S17, asked). Stoke on an Action with no Tiers (assumed).
+- **Built:** the book (S21, a trial) and **Foundry v0.0.604** (`foundry/foundry-backlog.md`, "THE MAGIC KIT": the class, its cards, Surge, Kaela as a level 1 Fire Sorcerer with Heartfire, Fire Bolt and Burning Ground). **Next: Lucas's checklist on v0.0.604, then the playtest.**
+- Left in Foundry: ranks on the sheet (no Mastery for magic yet), Overcast, Stoke's dice on a Save spell or one with no Tiers (by hand). Assumed: Stoke on an Action with no Tiers puts its dice on one creature its damage hits when used.
 - **For the Arts, when they return:** "Fire answers fire" (S12).
 - **For the Arts, when they return:** the Fire blood's light (S7's candidate 3).
 - The research on the brief: `book/research/sorcerer-bloodline.md` (done, 2026-12-01).
