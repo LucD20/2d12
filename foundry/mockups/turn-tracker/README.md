@@ -43,3 +43,17 @@ All three: the title is "Kaela's Turn"; the first line says what the turn starte
 
 - **Bug 3 above** (the regain wiping the Turn Log before the End of Turn line reads it): whatever design is picked, the End of Turn line needs the turn's lines kept when AP are regained. Worth fixing even before the redesign.
 - B's bar at 4 segments in the real sidebar width (the mockup's column is 302 px), and with a long card name.
+
+## Lucas's answers (2026-12-01)
+
+"T1: I like C but always show 4 pips, even they started with 3, with the 4th faded like it used it you know?
+T2: A
+T3: B
+T4: A
+T5: A
+T6: A
+T7: A"
+
+Read as: **T1 C, corrected pips, always the full turn's 4** (the AP a turn regains at most); an AP gone before the turn started (a Reaction
+paid between turns, Slowed) is drawn as a faded pip, the same as one used in the turn. Claude's readings, to revert if wrong: Quickened's
+extra AP is a 5th pip while it lasts; T5's folded line stays the words ("3 of 4 AP spent · 1 lost"), the pips are drawn in the open line.
