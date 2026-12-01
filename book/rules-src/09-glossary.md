@@ -171,7 +171,7 @@
 | [[Health Pool\|**Resolve, Vigor**]] | The two thresholds of your Health Pool: your class's high and low Health values (you choose which is which), your species' bonuses, and the Stage steps. |
 | [[Rest\|**Rest**]] | A day in a safe place. It includes a Sleep. |
 | [[Riders\|**Rider**]] | What follows the damage on a Tier line ("; Prone"): it happens on that Tier whatever damage is dealt (a Resistance, an Immunity, a reduction or Guard don't stop it). |
-| [[Roles\|**Role**]] | An NPC's ready set of ratings and its job in a fight: Striker, Soldier, Skirmisher, Artillery, Controller, Leader. |
+| [[Roles\|**Role**]] | An NPC's job in a fight, written into its Actions: Striker, Soldier, Skirmisher, Artillery, Controller, Leader. A label, not numbers. |
 | [[Rolls\|**Roll**]] | Anything you roll: a Check, a Save, a Weapon, Power or Signature roll, or an Attribute Action. |
 | [[Rounds\|**Round**]] | One full cycle of turns. |
 | [[Round\|**Round**]] | A Frequency: once per turn-cycle, not once per round number. |

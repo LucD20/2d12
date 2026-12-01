@@ -162,23 +162,22 @@ A creature can move off its rank's default with **ratings**: each of its Health,
 
 ### Roles
 
-A **role** is a ready set of ratings and a job: what the creature's Actions do in the fight. A creature has one role, or none (every rating Moderate).
+A **role** names a creature's job in a fight: what its Actions do. It is a label for the GM and the players, not a set of numbers: a creature's numbers come from its rank and its [[Ratings|ratings]], and its CV from those. A creature has one role, or none.
 
-| Role | Ratings | Its job | CV: Standard / Elite / Grunt |
-|---|---|---|---|
-| **Striker** | Damage High, Health Low | Hits hardest and drops fast | 100 / 200 / 50 |
-| **Soldier** | Health High, Defenses High, damage Low | Holds its ground and punishes an enemy that moves | 105 / 210 / 50 |
-| **Skirmisher** | Defenses High, Health Low; Speed +2 | Moves in, strikes, gets out | 95 / 185 / 45 |
-| **Artillery** | Damage High, Health Low, Defenses Low | Attacks from range; has an Area | 95 / 190 / 50 |
-| **Controller** | Modifiers High, damage Low | Sets conditions that land | 95 / 190 / 50 |
-| **Leader** | All Moderate | Helps its allies (its Actions carry its worth) | 100 / 200 / 50 |
+| Role | Its job | Often (a hint, not a rule) |
+|---|---|---|
+| **Striker** | Hits hardest and drops fast | Damage High, Health Low |
+| **Soldier** | Holds its ground and punishes an enemy that moves | Health High, Defenses High, damage Low |
+| **Skirmisher** | Moves in, strikes, gets out | Defenses High, Health Low, more Speed |
+| **Artillery** | Attacks from range; has an Area | Damage High, Health Low, Defenses Low |
+| **Controller** | Sets conditions that land | Modifiers High, damage Low |
+| **Leader** | Helps its allies | All Moderate; its Actions carry its worth |
 
-- **The job is written into its Actions,** not its numbers: a Soldier's Reaction punishes a moving enemy; an Artillery's Round Action is ranged or an Area. A role without its job is only numbers.
+- **Write the job into its Actions:** a Soldier's Reaction punishes a moving enemy; an Artillery's Round Action is ranged or an Area. A role without its job is only a name.
 - **Mix roles in a fight:** enemies of one role make a flat fight.
-- A Skirmisher's Speed is part of its job and isn't priced.
 
 > [!tbd]
-> Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets a price.
+> Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets a rating and a price.
 
 ### Speed, Size and Steadiness
 
