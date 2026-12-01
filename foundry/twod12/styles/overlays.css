@@ -516,3 +516,6 @@
 .twod12-linebar button.lk { all: unset; cursor: pointer; text-decoration-line: underline; text-decoration-style: dashed; text-decoration-color: var(--ui-faint); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .twod12-linebar button.lk:hover { text-decoration-color: var(--ui-gold); }
 .twod12-linebar button.lk:focus-visible { outline: 1px solid var(--ui-rule-gold); outline-offset: 1px; }
+/* v0.0.593 (G4): the area bar's "You too" toggle (the floating bar, no HUD): a small box, filled in gold when on */
+.twod12-linebar button.lb-you .lb-box { width: 10px; height: 10px; box-sizing: border-box; border: 1px solid var(--ui-mute); display: inline-block; margin-right: 4px; vertical-align: -1px; }
+.twod12-linebar button.lb-you.on .lb-box { background: var(--ui-gold); border-color: var(--ui-gold); }

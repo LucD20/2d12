@@ -1,0 +1,54 @@
+--- (1) G4: the area bar's model
+tags: Line 3 | 3 Burst within 15 sq. | 2 Emanation | 1 Emanation within 5 sq.
+a Line, nothing aimed: {"head":"Crack the Ground","tag":"Line 3","text":"","warn":false,"note":"","tie":"off left","you":"-","main":"Place (off)"}
+a Line with a tie: {"head":"Crack the Ground","tag":"Line 3","text":"2 enemies","warn":false,"note":"","tie":"on right","you":"-","main":"Place"}
+a Burst too far: {"head":"Volley","tag":"3 Burst within 15 sq.","text":"Too far: 17 sq. (max 15).","warn":true,"note":"","tie":"-","you":"-","main":"Place (off)"}
+a Burst placed, cut: {"head":"Volley","tag":"3 Burst within 15 sq.","text":"2 enemies, 1 ally · cut by a wall","warn":false,"note":"","tie":"-","you":"-","main":"Place"}
+no Action: the shape is the title: {"head":"2 Burst","tag":"","text":"","warn":false,"note":"","tie":"-","you":"-","main":"Place (off)"}
+an Emanation placed on a square: {"head":"Ward","tag":"2 Emanation","text":"4 squares","warn":false,"note":"","tie":"-","you":"You too off","main":"Place"}
+an Emanation placed on another creature: {"head":"Ward","tag":"2 Emanation","text":"1 ally","warn":false,"note":"","tie":"-","you":"Target too unticked","main":"Place"}
+War Howl, around its user, off: {"head":"War Howl","tag":"2 Emanation","text":"Targets: Kaela, Durgan, Lana.","warn":false,"note":"No Line of Effect: Tomas.","tie":"-","you":"You too unticked","main":"Apply"}
+War Howl, You too on: {"head":"War Howl","tag":"2 Emanation","text":"Targets: Kaela, Durgan, Lana, Orc Warrior.","warn":false,"note":"","tie":"-","you":"You too on","main":"Apply"}
+a ring (the user not in it): no toggle: {"head":"Dying Flare","tag":"1 Emanation","text":"No creature in the area.","warn":false,"note":"","tie":"-","you":"-","main":"Apply"}
+its bands: |War Howl| |2 Emanation|Targets: Kaela.|You too|Apply|Cancel| | the toggle pressed: true | Apply filled: true | Cancel last: true
+a Line's tie button, no toggle: true
+a Burst: no toggle (the book's rule): true
+Too far a warning: true
+the toggle off in its place: <button type="button" class="lb-you" aria-pressed="false" disabled><i class="lb-box" aria-hidden="true"></i>You too</button>
+--- (2) G1: the Evade's swap
+{"mode":"evade","left":3,"total":3} -> {"label":"Advance","icon":"fa-person-running","on":true}
+{"mode":"evade","left":2,"total":3} -> {"label":"Advance","icon":"fa-person-running","on":false}
+{"mode":"advance","left":3,"total":3} -> {"label":"Evade","icon":"fa-wind","on":true}
+{"mode":"advance","left":1,"total":3} -> {"label":"Evade","icon":"fa-wind","on":false}
+{"mode":"evade","left":0,"total":0} -> {"label":"Advance","icon":"fa-person-running","on":false}
+--- (3) G3: the Push's path (straight / diagonal: the tie side of the straight line)
+2,1: tie true | straight first: 0,0 1,0 2,1 | diagonal first: 0,0 1,1 2,1
+1,2: tie true | straight first: 0,0 0,1 1,2 | diagonal first: 0,0 1,1 1,2
+-2,1: tie true | straight first: 0,0 -1,0 -2,1 | diagonal first: 0,0 -1,1 -2,1
+4,2: tie true | straight first: 0,0 1,0 2,1 3,1 4,2 | diagonal first: 0,0 1,1 2,1 3,2 4,2
+3,1: tie false | straight first: 0,0 1,0 2,1 3,1 | diagonal first: 0,0 1,0 2,1 3,1
+2,2: tie false | straight first: 0,0 1,1 2,2 | diagonal first: 0,0 1,1 2,2
+3,0: tie false | straight first: 0,0 1,0 2,0 3,0 | diagonal first: 0,0 1,0 2,0 3,0
+both lines valid: a choice: true 0,0 1,0 2,1 | 0,0 1,1 2,1
+one line valid: no choice: false 0,0 1,0 2,1 | pathTo the same: 0,0 1,0 2,1
+the button: <button type="button" class="lb-path" data-pref="diagonal">Path: diagonal</button> | <button type="button" class="lb-path" data-pref="straight" disabled>Path: straight</button>
+on the Push and the Pull, Tab flips it: true
+--- (4) G9: the urgent band, one sentence a moment, one question at a time
+groups: Orc Warrior's Strike would damage Lana: Shield of Faith, Bulwark of Faith | Orc Warrior moves: Rebuke
+the sentence once: true | Reactions: true | a line each: 2
+the order: urgent, then the question, then the rest: true
+the moment's creature pings, the Reactions open their cards: true
+|Orc Warrior|'s Strike would damage Lana|Reactions|Shield of Faith|Use · 1R|Pass|Bulwark of Faith|Use · 1R|Pass|
+shown: -1 0 1 0
+Next: <b><button type="button" class="lk" data-card="j">Judge</button></b>, which creature?
+Next: <b>Strafe</b>, you Advance. (+1) | Next: <b>Evade</b>
+the CSS: one shown, the rest wait; the urgent band out of the scroll: true
+--- (5) G11 to G14
+Granted: |Interact|0 AP|Use| | reads Use: true | its aria-label keeps the cost: true
+two Versions keep their stamps: |Shot|1/2|1|2 AP|
+Prone: Stand · 1 AP (filled), Crawl 1 · 1 AP (outlined), Crawl 3 · 2 AP (outlined), Break Free · 1 AP (filled) | in order, no spacer: true
+the Crawls outlined in hud.mjs: true
+Marks: |Marks|by you · 1|Orc Warrior|Judged|✕| | the word plain text: true
+Hiding: 22 px rows, the state 72 px, Add's two 84 px: true
+the Evade's bar: End move filled, the swap and Undo outlined: true
+the apply window gone: true

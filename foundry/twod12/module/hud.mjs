@@ -8,6 +8,7 @@ import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
 import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL } from "./hudview.mjs";
 import { techniqueState } from "./mastery.mjs";   // v0.0.418 (D6)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
+import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
 import { UI_HEX } from "./config.mjs";
 
 const F = "twod12";
@@ -276,7 +277,7 @@ async function barModel(actor, token = null) {
     for (const k of keys) {
       const a = pickBasic(k); if (!a) continue;
       const it = actor.items.get(a.id)?.system ?? {};
-      a.versions.forEach((v, i) => { const sq = /distance:(\d+)/.exec(it.versions?.[i]?.effects ?? "")?.[1]; btns.push({ label: `${a.name}${k === "crawl" && sq ? ` ${sq}` : ""} \u00b7 ${v.label}`, hud: "use", data: { item: a.id, ap: v.ap }, off: v.off && !v.used ? true : v.used, why: v.why }); });
+      a.versions.forEach((v, i) => { const sq = /distance:(\d+)/.exec(it.versions?.[i]?.effects ?? "")?.[1]; btns.push({ label: `${a.name}${k === "crawl" && sq ? ` ${sq}` : ""} \u00b7 ${v.label}`, hud: "use", data: { item: a.id, ap: v.ap }, off: v.off && !v.used ? true : v.used, why: v.why, ol: k === "crawl" }); });   // v0.0.593 (G12 / P15 A): Stand and Break Free filled, the Crawls outlined
     }
     return btns;
   };
@@ -880,8 +881,24 @@ export const hudAsking = (on, side = false) => {
   const midOn = (inMid && !sideOn) || pinned;
   root.classList.toggle("asking", midOn);
   root.classList.toggle("asking-side", sideOn);
+  for (const sl of root.querySelectorAll(".hb-ask, .hud-ask")) syncNext(sl);
   syncSide();
 };
+/**
+ * v0.0.593 (the Situational tab, G9 / P27 B): one question at a time: in a slot holding several, one is shown (the first, unless it is a free
+ * movement's End move bar, which waits behind anything else asked: sitframe.mjs shownAsk) and the next one is a line "Next: ..." under it.
+ */
+function syncNext(slot) {
+  slot.querySelectorAll(":scope > .lb-next").forEach(e => e.remove());
+  const bars = [...slot.querySelectorAll(":scope > .twod12-linebar:not(.ask-mid)")];
+  const k = shownAsk(bars.map(b => ({ free: b.classList.contains("twod12-freebar") })));
+  bars.forEach((b, i) => b.classList.toggle("ask-wait", i !== k));
+  if (bars.length < 2) return;
+  const nx = bars.find((b, i) => i !== k), line = document.createElement("span");
+  line.className = "lb-next";
+  line.innerHTML = nextLineHtml(nx.querySelector(".lb-head > b")?.innerHTML ?? "", nx.querySelector(".lb-text")?.textContent ?? "", bars.length - 2);
+  bars[k].after(line);
+}
 /**
  * v0.0.446 (Lucas: "only show the 'Situational' tab when there is something happening. When it happens, change tabs to the situational
  * automatically"): the right column's tab. Urgent items (a Reaction, a question or movement in .hb-ask) always switch the tab when a new one
@@ -890,7 +907,8 @@ export const hudAsking = (on, side = false) => {
 function syncSide() {
   const side = root?.querySelector(".hud-main .h3-side");
   if (!side) return;
-  const urgEls = [...side.querySelectorAll(".h3-sit-urg > .h3-si, .hb-ask > *")];
+  // v0.0.593 (G9): a moment's block counts each of its Reactions; a question waiting behind the one shown counts too
+  const urgEls = [...side.querySelectorAll(".h3-sit-urg > .h3-si:not(.rxg), .h3-sit-urg .rxl, .hb-ask > .twod12-linebar")];
   const jumpEls = [...side.querySelectorAll(".h3-sit-urg > .h3-rxjump")];
   const availEls = [...side.querySelectorAll(".h3-sit-avail > .h3-si, .h3-sit-avail > .hb-gr")];
   const allUrg = [...urgEls, ...jumpEls];

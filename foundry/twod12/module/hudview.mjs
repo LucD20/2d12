@@ -148,9 +148,10 @@ export function basicTabHtml(groups = []) {
   };
   return groups.length ? `<div class="h3-basic">${groups.map(g => `<div class="h3-bg"><div class="h3-bh">${esc(g.label)}</div>${g.lines.map(row).join("")}</div>`).join("")}</div>` : '<div class="hb-cols"><span class="hb-none">Nothing here.</span></div>';
 }
-/** One thing waiting in the Situational section. it = { lead, leadHtml (v0.0.592: the lead already HTML, a name link), tag, text (html), btns: [{ label, q (the quiet "no"), hud, data, off, why }] } */
+/** One thing waiting in the Situational section. it = { lead, leadHtml (v0.0.592: the lead already HTML, a name link), tag, text (html), btns: [{ label, q (the quiet "no"), ol (v0.0.593: outlined in
+ *  its place, not moved to the end: the Prone row's Crawls), hud, data, off, why }] } */
 export function sitItemHtml(it) {
-  const btn = b => `<button type="button" class="hb-btn${b.q ? " q" : ""}"${b.hud ? ` data-hud="${esc(b.hud)}"` : ""}${Object.entries(b.data ?? {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}${b.off ? ` disabled aria-label="${esc(`${b.label}: ${b.why ?? ""}`)}"` : ""}>${esc(b.label)}</button>`;
+  const btn = b => `<button type="button" class="hb-btn${b.q || b.ol ? " q" : ""}"${b.hud ? ` data-hud="${esc(b.hud)}"` : ""}${Object.entries(b.data ?? {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}${b.off ? ` disabled aria-label="${esc(`${b.label}: ${b.why ?? ""}`)}"` : ""}>${esc(b.label)}</button>`;
   // v0.0.529 (the sit-fixed mockup, rule A): one row of buttons, the main ones from the left, the quiet one (Pass, Cancel) last at its right end
   const bs = it.btns ?? [], main = bs.filter(b => !b.q), quiet = bs.filter(b => b.q);
   const row = bs.length ? `<div class="bs">${main.map(btn).join("")}${quiet.length ? `<span class="h3-sp"></span>${quiet.map(btn).join("")}` : ""}</div>` : "";
@@ -193,10 +194,36 @@ export function targetGlanceHtml(t) {
  * Phase 5 Right Pane: Situational (Urgent prompts pinned above expandable trackers) + Current Target Glance.
  * Tabs show ONLY for whichever pane(s) have content; when both are empty the tab bar hides completely (zero layout shift).
  */
+/** v0.0.593 (the Situational tab, G9 / P23 A). Pure: the waiting Reactions grouped by their moment (the same message and sentence), in order:
+ *  [{ lead, srcName, src, rows: [r] }]: one sentence for the moment, a line per Reaction under it. */
+export function rxGroups(rxs = []) {
+  const out = [];
+  for (const r of rxs ?? []) {
+    if (!r) continue;
+    const g = out.find(x => x.msg === (r.msg ?? "") && x.lead === String(r.lead ?? ""));
+    if (g) g.rows.push(r); else out.push({ msg: r.msg ?? "", lead: String(r.lead ?? ""), srcName: r.srcName ?? "", src: r.src ?? "", rows: [r] });
+  }
+  return out;
+}
+/** G9: a moment's block: its sentence (the triggering creature's name pings it, R8), "Reaction(s)" at the right, then each Reaction's line (its
+ *  name opens its card; Use and Pass). */
+export function rxGroupHtml(g) {
+  const lead = g.srcName ? linkFirst(esc(g.lead), g.srcName, pingLink(g.srcName, g.src)) : esc(g.lead);
+  const line = r => `<div class="rxl"><b>${cardLink(r.name, r.itemUuid)}</b><button type="button" class="hb-btn" data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}" data-k="rxUse">Use \u00b7 ${esc(r.cost)}</button><button type="button" class="hb-btn q" data-hud="rx" data-msg="${esc(r.msg)}" data-row="${n0(r.row)}" data-k="rxPass">Pass</button></div>`;
+  return `<div class="h3-si rxg"><div class="h"><span class="mo">${lead}</span><span class="tg">Reaction${g.rows.length > 1 ? "s" : ""}</span></div>${g.rows.map(line).join("")}</div>`;
+}
+/** G11 (P17 B): a granted use's line: its name, its cost a muted word after it, the stamp reading "Use" (22 px; v0.0.591's pulse on its block). */
+export function grantLineHtml(l) {
+  const st = l.stamps ?? [];
+  if (st.length !== 1 || l.pass) return lineHtml(l);
+  return lineHtml(l).replace(/<span class="h3-ap">[^<]*<\/span>/, `<span class="free">${esc(st[0].label)}</span>`).replace(/(<button type="button" class="hb-st[^>]*>)[^<]*(<\/button>)/, "$1Use$2");
+}
+
 export function rightHtml(s = {}) {
   const rxs = (s.rxs ?? (s.rx ? [s.rx] : [])).filter(Boolean);
   // v0.0.592 (R8): the Reaction's name opens its card, the triggering creature's name in the sentence pings its token
-  const rxHtml = rxs.map(r => sitItemHtml({ lead: r.name, leadHtml: cardLink(r.name, r.itemUuid), tag: "Reaction", text: r.srcName ? linkFirst(esc(r.lead), r.srcName, pingLink(r.srcName, r.src)) : esc(r.lead), btns: [{ label: `Use \u00b7 ${r.cost}`, hud: "rx", data: { msg: r.msg, row: n0(r.row), k: "rxUse" } }, { label: "Pass", q: true, hud: "rx", data: { msg: r.msg, row: n0(r.row), k: "rxPass" } }] })).join("");
+  // v0.0.593 (G9 / P23 A): one sentence for the moment, a line per Reaction under it
+  const rxHtml = rxGroups(rxs).map(rxGroupHtml).join("");
   const otherRxs = (s.otherRx ?? []).filter(Boolean);
   const chargeHtml = s.charge ? sitItemHtml(s.charge) : "";   // v0.0.514: the Charge's Basic Attack (1A), urgent (it pulses)
   const otherRxHtml = otherRxs.map(r => `<div class="h3-rxjump"><span class="rj-txt"><b>${pingLink(r.who, r.actorUuid)}</b> \u00b7 ${cardLink(r.name, r.itemUuid)} (${esc(r.cost)})</span><button type="button" class="hb-btn" data-hud="pickactor" data-actor="${esc(r.actorUuid)}">Select</button></div>`).join("");
@@ -204,7 +231,7 @@ export function rightHtml(s = {}) {
   if ((s.grants ?? []).length) {
     const cancels = s.cancels ?? [], mine = new Set(cancels.map(x => x.effect));
     // v0.0.591 (the Situational tab, G11 / P17 B and Lucas's note: "granted actions are used immediately"): a source's block glows as the Charge's 1A pulses
-    const group = (head, lines, x) => `<div class="hb-gr glow${lines.every(l => l.wait) ? " wait" : ""}"><div class="hb-grh"><span class="src">${head}</span>${x ? `<button type="button" class="hb-btn q" data-hud="grantcancel" data-effect="${esc(x.effect)}">Cancel</button>` : ""}</div>${lines.map(lineHtml).join("")}</div>`;
+    const group = (head, lines, x) => `<div class="hb-gr glow${lines.every(l => l.wait) ? " wait" : ""}"><div class="hb-grh"><span class="src">${head}</span>${x ? `<button type="button" class="hb-btn q" data-hud="grantcancel" data-effect="${esc(x.effect)}">Cancel</button>` : ""}</div>${lines.map(grantLineHtml).join("")}</div>`;
     for (const x of cancels) { const lines = s.grants.filter(l => l.grant?.effect === x.effect); if (lines.length) avail.push(group(`Granted by ${esc(x.source)}`, lines, x)); }
     const rest = s.grants.filter(l => !mine.has(l.grant?.effect));
     if (rest.length) avail.push(group("Granted", rest, null));
@@ -226,7 +253,8 @@ export function rightHtml(s = {}) {
   const tabs = `<div class="h3-rtabs" role="tablist">${tab("sit", sitLbl)}${tab("tgt", tgtLbl)}</div>`;
   const availHtml = avail.length ? `<div class="h3-sit-avail">${avail.join("")}</div>` : "";
   return `<div class="h3-side${hasSit ? " has-sit" : ""}${hasTgt ? " has-tgt" : ""}${hasAny ? " has-any" : ""}${urg ? " has-urg" : ""}" data-rtab="${view}">${tabs}`
-    + `<div class="h3-pane h3-p-sit"><div class="h3-sit${hasSit ? " on" : ""}${urg ? " urg" : ""}"><div class="hb-ask"></div><div class="h3-sit-urg">${rxHtml}${chargeHtml}${otherRxHtml}</div>${availHtml}</div></div>`
+    // v0.0.593 (G9 / P9 A): the Reactions fixed at the pane's top, above the question; the question and the rest scroll under them
+    + `<div class="h3-pane h3-p-sit"><div class="h3-sit${hasSit ? " on" : ""}${urg ? " urg" : ""}"><div class="h3-sit-urg">${rxHtml}${chargeHtml}${otherRxHtml}</div><div class="h3-sit-scr"><div class="hb-ask"></div>${availHtml}</div></div></div>`
     + `<div class="h3-pane h3-p-tgt">${targetGlanceHtml(s.target)}</div>`
     + `<div class="h3-pane h3-p-empty"><span class="h3-empty-msg">No target or active situational effects</span></div>`
     + `</div>`;

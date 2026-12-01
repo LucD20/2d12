@@ -5,7 +5,7 @@ four: overflow button + popover: true | ▼ Prone H ▼ Hindered EoT +2 ▾ | no
 Attack Weapon Attack 1 AP Charge 2 AP Movement Stand 1 AP | groups: 2 | Charge dim in its place: true | its stamp struck, still clicked (v0.0.453): true | a Strike's strip: true
 --- D3: the right column
 empty: Situational Target No target or active situational effects | the ask slot is in the Situational section: true | the macro bar's slot last: false
-a Reaction: Situational 1 Target Snap Shot Reaction The Goblin Sneak would enter a square adjacent to you. Use · 1R Pass No target or active situational effects | Use and Pass answer it: true | lit: true
+a Reaction: Situational 1 Target The Goblin Sneak would enter a square adjacent to you. Reaction Snap Shot Use · 1R Pass No target or active situational effects | Use and Pass answer it: true | lit: true
 Prone: Situational 1 Target Prone Your only Move Actions: Stand, Crawl, Break Free. Stand · 1 AP Crawl 3 · 2 AP No target or active situational effects | Stand uses it: true | Crawl 3 off: true
 --- the right column's tabs
 nothing waiting: the Hands and the macro bar shown, no tabs: false | something waiting: Situational shown: false | the Hands tab chosen while something waits: false

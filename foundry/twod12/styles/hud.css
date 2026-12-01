@@ -132,7 +132,8 @@
 
 /* Slim muted scrollbars (override Foundry's reddish global scrollbar, zero horizontal scroll) */
 .twod12-hud .hb-deck-body,
-.twod12-hud .h3-sit,
+.twod12-hud .h3-sit-scr,
+.twod12-hud .h3-sit-urg,
 .twod12-hud .hud-ask {
   overflow-y: auto;
   overflow-x: hidden;
@@ -140,19 +141,24 @@
   scrollbar-color: var(--ui-border) transparent !important;
 }
 .twod12-hud .hb-deck-body::-webkit-scrollbar,
-.twod12-hud .h3-sit::-webkit-scrollbar,
+.twod12-hud .h3-sit-scr::-webkit-scrollbar,
+.twod12-hud .h3-sit-urg::-webkit-scrollbar,
 .twod12-hud .hud-ask::-webkit-scrollbar { width: 4px; height: 4px; }
 .twod12-hud .hb-deck-body::-webkit-scrollbar-button,
-.twod12-hud .h3-sit::-webkit-scrollbar-button,
+.twod12-hud .h3-sit-scr::-webkit-scrollbar-button,
+.twod12-hud .h3-sit-urg::-webkit-scrollbar-button,
 .twod12-hud .hud-ask::-webkit-scrollbar-button { display: none; }
 .twod12-hud .hb-deck-body::-webkit-scrollbar-track,
-.twod12-hud .h3-sit::-webkit-scrollbar-track,
+.twod12-hud .h3-sit-scr::-webkit-scrollbar-track,
+.twod12-hud .h3-sit-urg::-webkit-scrollbar-track,
 .twod12-hud .hud-ask::-webkit-scrollbar-track { background: transparent; }
 .twod12-hud .hb-deck-body::-webkit-scrollbar-thumb,
-.twod12-hud .h3-sit::-webkit-scrollbar-thumb,
+.twod12-hud .h3-sit-scr::-webkit-scrollbar-thumb,
+.twod12-hud .h3-sit-urg::-webkit-scrollbar-thumb,
 .twod12-hud .hud-ask::-webkit-scrollbar-thumb { background: var(--ui-border); border-radius: 2px; }
 .twod12-hud .hb-deck-body::-webkit-scrollbar-thumb:hover,
-.twod12-hud .h3-sit::-webkit-scrollbar-thumb:hover,
+.twod12-hud .h3-sit-scr::-webkit-scrollbar-thumb:hover,
+.twod12-hud .h3-sit-urg::-webkit-scrollbar-thumb:hover,
 .twod12-hud .hud-ask::-webkit-scrollbar-thumb:hover { background: var(--ui-rule-gold); }
 
 /* ---- 1. LEFT IDENTITY COLUMN ---- */
@@ -836,8 +842,27 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-right: 3px;
+  overflow: hidden;   /* v0.0.593 (G9 / P9 A): the pane no longer scrolls as one: the Reactions stay at its top, the rest scrolls under them */
 }
+/* v0.0.593 (G9 / P9 A): the urgent band (Reactions, the Charge's 1A, another creature's Reaction) at the pane's top, out of the scroll; the
+   question and the rest in the band under it, which scrolls (the urgent band scrolls only when it alone overflows the pane) */
+.twod12-hud .h3-sit-urg { flex: 0 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 3px; }
+.twod12-hud .h3-sit-scr { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 4px; padding-right: 3px; }
+.twod12-hud .h3-sit-scr:empty { display: none; }
+/* v0.0.593 (G9 / P27 B): one question at a time; a second waits as one line "Next: ..." under the first (hud.mjs syncNext) */
+.twod12-hud :is(.hb-ask, .hud-ask) > .twod12-linebar.ask-wait { display: none !important; }
+.twod12-hud :is(.hb-ask, .hud-ask) > .lb-next {
+  display: block;
+  margin-top: 5px;
+  padding-top: 3px;
+  border-top: 1px solid var(--ui-hairline);
+  font: 400 10.5px/13px var(--ui-font-body);
+  color: var(--ui-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twod12-hud :is(.hb-ask, .hud-ask) > .lb-next b { font-weight: 700; color: var(--ui-ink); }
 .twod12-hud .hb-ask:empty { display: none; }
 .twod12-hud .hb-ask {
   padding: 5px 7px;
@@ -1078,6 +1103,14 @@
 .twod12-hud button.lk:focus-visible { outline: 1px solid var(--ui-rule-gold); outline-offset: 1px; }
 
 .twod12-hud .h3-sit-urg { display: flex; flex-direction: column; gap: 4px; }
+/* v0.0.593 (G9 / P23 A): one sentence for the moment, a line per Reaction under it (its name, Use, Pass) */
+.twod12-hud .h3-si.rxg .h .mo { min-width: 0; font: 400 12px/15px var(--ui-font-body); color: var(--ui-ink); }
+.twod12-hud .h3-si.rxg .rxl { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.twod12-hud .h3-si.rxg .rxl > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 12px/15px var(--ui-font-body); color: var(--ui-ink); }
+/* v0.0.593 (G4): the area bar's "You too" toggle: a small box, filled in gold when on (aria-pressed) */
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-you .lb-box { width: 10px; height: 10px; box-sizing: border-box; border: 1px solid var(--ui-mute); display: inline-block; flex: none; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-you.on .lb-box { background: var(--ui-gold); border-color: var(--ui-gold); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-you:disabled .lb-box { border-color: var(--ui-faint); }
 .twod12-hud .h3-sit-urg:empty { display: none; }
 .twod12-hud .h3-sit-avail { display: flex; flex-direction: column; gap: 3px; }
 
@@ -1224,6 +1257,16 @@
 }
 .twod12-hud .h3-hd-r .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ui-ink); font-weight: 600; }
 .twod12-hud .h3-hd-r .h3-hd-st { flex: none; }
+/* v0.0.593 (G13 / P14 A and Lucas's note): 22 px targets, rows at 12 px; Unsensed and Hidden the same width (the state button and Add's two) */
+.twod12-hud .h3-si.h3-hd { padding: 3px 6px; gap: 2px; }
+.twod12-hud .h3-si button.h3-hd-fold { min-height: 22px; font-size: 12px; }
+.twod12-hud .h3-hd-fold .tg { font: 400 10.5px/15px var(--ui-font-body); }
+.twod12-hud .h3-hd-r { min-height: 22px; font-size: 12px; padding: 0; }
+.twod12-hud .h3-hd-r .h3-hd-st { width: 72px; padding: 0 4px; }
+.twod12-hud .h3-hd-add .t { font-size: 12px; color: var(--ui-ink); }
+.twod12-hud .h3-hd-add .bs .hb-btn { width: 84px; gap: 3px; }
+/* v0.0.593 (G14 / P15 A): a mark's condition word as plain text, muted, not a button-looking label */
+.twod12-hud .h3-hd-r .h3-mk-what { flex: none; padding: 0 2px; font: 400 10.5px/15px var(--ui-font-body); color: var(--ui-mute); cursor: default; }
 .twod12-hud .h3-hd-x {
   border: 0;
   background: transparent;
@@ -1278,7 +1321,9 @@
   min-height: 22px;
   min-width: 0;
 }
-.twod12-hud .hb-gr .hb-ln > b { font-size: 12px; }
+.twod12-hud .hb-gr .hb-ln > b { font-size: 12px; flex: 0 1 auto; min-width: 0; }
+/* v0.0.593 (G11 / P17 B): the cost a muted word after the name; the stamp reads "Use" */
+.twod12-hud .hb-gr .hb-ln > .free { flex: 1; min-width: 0; font: 400 10.5px/15px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
 /* v0.0.591 (R3 / P14 A): the use's stamp a 22 px target, 12 px semibold */
 .twod12-hud .hb-gr .hb-st {
   height: 22px;

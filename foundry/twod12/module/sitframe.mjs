@@ -173,3 +173,101 @@ export function forcedLine(mode, dirHtml, N) {
   const dir = String(dirHtml ?? ""), one = !!dir && plainLen(dir) + plainLen(forcedStat(mode, N)) + 3 <= SIT_LINE, d = dir.replace(/\.$/, "");
   return { one, text: one ? "" : dir, stat: n => (one ? [forcedStat(mode, n), d].filter(Boolean).join(" \u00b7 ") : forcedStat(mode, n)) };
 }
+
+/* ---------------------------------------------------------------- v0.0.593 (the Situational tab's build, steps 6 to 10; decisions.md G4, G1, G3,
+   G9 to G14; Lucas, 2026-12-01: "You too" only on an Emanation around a creature, a Burst keeps the book's rule). Pure. */
+
+/** G4: an area's shape as its title tag: "Line 3", "3 Burst within 15 sq.", "2 Emanation". */
+export function areaTag(shape, n, within = 0) {
+  const k = Math.max(1, Number(n) || 1), w = Number(within) || 0;
+  if (shape === "line") return `Line ${k}`;
+  return `${k} ${shape === "burst" ? "Burst" : "Emanation"}${w ? ` within ${w} sq.` : ""}`;
+}
+
+/**
+ * G4 (P20, P12 C): the area's bar, while it is placed (or, around its user, confirmed). No apply window any more: everything is asked here.
+ * a = { shape ("line" | "burst" | "emanation"), n, within, act (the Action's name, HTML; else the shape is the title), confirm (an Emanation around
+ * its user, shown and confirmed: Apply), placed (the mouse is on a spot), far, dist, count (the count's words), cut, tie, side, around (the
+ * Emanation is around a creature: the "You too" toggle), self (that creature is the one using the Action: "You too", else "Target too"), you (the
+ * toggle's state), targets (confirm: the names, HTML, "" for none), noLoE (confirm: the names out of Line of Effect, HTML) }.
+ * Returns { head, tag, text, warn, note, tie: { show, on, side }, you: { show, on, off, label }, main: { label, off } }.
+ * Book, Chapter 3, Emanation: "If its target is a creature, the origin decides whether that creature is affected too" (the toggle); a Burst affects
+ * every creature in it and a Line never holds its user: no toggle for them.
+ */
+export function areaBarModel(a = {}) {
+  const line = a.shape === "line", emanation = a.shape === "emanation";
+  const tagW = areaTag(a.shape, a.n, line || a.confirm ? 0 : a.within);
+  const head = a.act ? a.act : tagW, tag = a.act ? tagW : "";
+  let text = "", warn = false, note = "";
+  if (a.confirm) {
+    text = a.targets ? `Targets: ${a.targets}.` : "No creature in the area.";
+    note = a.noLoE ? `No Line of Effect: ${a.noLoE}.` : "";
+  } else if (a.placed && a.far) { text = `Too far: ${Number(a.dist) || 0} sq. (max ${Number(a.within) || 0}).`; warn = true; }
+  else if (a.placed) text = `${a.count ?? ""}${a.cut ? " · cut by a wall" : ""}`;
+  const youShow = emanation && (!!a.confirm ? !!a.around : true);
+  return {
+    head, tag, text, warn, note,
+    tie: { show: line, on: line && !!a.tie, side: a.side === "right" ? "right" : "left" },
+    you: { show: youShow, on: youShow && !!a.you && !!a.around, off: youShow && !a.around, label: a.self === false ? "Target too" : "You too" },
+    main: { label: a.confirm ? "Apply" : "Place", off: !a.confirm && (!a.placed || !!a.far) }
+  };
+}
+/** G4: the "You too" toggle: a small box, filled when on (aria-pressed); off (an outline, in its place) while the area is around no creature. */
+export const youTooHtml = (on, label = "You too", off = false) => `<button type="button" class="lb-you${on ? " on" : ""}" aria-pressed="${on ? "true" : "false"}"${off ? " disabled" : ""}><i class="lb-box" aria-hidden="true"></i>${esc_(label)}</button>`;
+/** Sets an existing toggle to the state youTooHtml would draw. */
+export function setYouToo(el, on, label = "You too", off = false) {
+  if (!el) return;
+  el.disabled = !!off; el.classList.toggle("on", !!on); el.setAttribute("aria-pressed", on ? "true" : "false");
+  el.innerHTML = `<i class="lb-box" aria-hidden="true"></i>${esc_(label)}`;
+}
+const esc_ = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/** G4: the area bar's HTML from areaBarModel: the title, the sentence (the count, Too far, or the targets), the note, then the Ties (a Line),
+ *  "You too" (an Emanation), the main button (Place, Apply) and Cancel. */
+export function areaBarHtml(m, icon = "fa-burst") {
+  const left = (m.tie.show ? tieFlipHtml(m.tie.on, m.tie.side) : "") + (m.you.show ? youTooHtml(m.you.on, m.you.label, m.you.off) : "")
+    + `<button type="button" class="lb-main fill"${m.main.off ? " disabled" : ""}>${m.main.label}</button>`;
+  return askHtml({ icon, head: m.head, tag: m.tag, text: m.warn ? `<span class="lb-warn">${m.text}</span>` : m.text, note: m.note, lines: 2,
+    left, give: '<button type="button" class="lb-give">Cancel</button>' });
+}
+/** Sets an existing area bar to a new model (only what changes: the sentence, the note, the toggles, the main button; nothing moves). */
+export function setAreaBar(bar, m) {
+  if (!bar) return;
+  const tx = bar.querySelector(".lb-text");
+  if (tx) tx.innerHTML = m.warn ? `<span class="lb-warn">${m.text}</span>` : m.text;
+  const nt = bar.querySelector(".lb-note");
+  if (nt) nt.innerHTML = m.note;
+  if (m.tie.show) setTieFlip(bar.querySelector(".lb-tie"), m.tie.on, m.tie.side);
+  if (m.you.show) setYouToo(bar.querySelector(".lb-you"), m.you.on, m.you.label, m.you.off);
+  const mb = bar.querySelector(".lb-main");
+  if (mb) { mb.disabled = !!m.main.off; mb.textContent = m.main.label; }
+}
+
+/** G1 (P25 A and Lucas's notes): the Evade's swap, one button that goes both ways (Evade -> Advance -> Evade): its word names what it turns the
+ *  movement into; on only while no square of the movement is spent (left >= total: before a move, or after an Undo brings it back). */
+export function swapState({ mode = "evade", left = 0, total = 0 } = {}) {
+  const adv = mode === "advance";
+  return { label: adv ? "Evade" : "Advance", icon: adv ? "fa-wind" : "fa-person-running", on: Number(left) >= Number(total) && Number(total) > 0 };
+}
+
+/** G3 (L3 B): the Push's path, one button that flips (straight / diagonal: which way the straight line takes its tie); off while the hovered
+ *  square has no tie (one straight line). Tab does the same. */
+export const pathLabel = pref => `Path: ${pref === "diagonal" ? "diagonal" : "straight"}`;
+export const pathFlipHtml = (tie, pref = "straight") => `<button type="button" class="lb-path" data-pref="${pref === "diagonal" ? "diagonal" : "straight"}"${tie ? "" : " disabled"}>${pathLabel(pref)}</button>`;
+export function setPathFlip(el, tie, pref = "straight") {
+  if (!el) return;
+  el.disabled = !tie; el.dataset.pref = pref === "diagonal" ? "diagonal" : "straight"; el.textContent = pathLabel(pref);
+}
+
+/** G9 (P27 B): one question at a time. kinds: the waiting bars in order ({ free: a free movement's End move bar, which can stay open while
+ *  something else is asked }). The one shown: the first that is not a free movement's, else the first; -1 for none. */
+export function shownAsk(kinds = []) {
+  if (!kinds.length) return -1;
+  const k = kinds.findIndex(x => !x?.free);
+  return k < 0 ? 0 : k;
+}
+/** G9 (P27 B): the line of the next question waiting: "Next: <b>Judge</b>, which creature?" (a question word lowercased after the comma);
+ *  more: how many others wait after it. head: HTML; text: plain. */
+export function nextLineHtml(head, text = "", more = 0) {
+  const t = String(text ?? "").trim().replace(/^(Which|Who|What|Where|How|You)\b/, w => w.toLowerCase());
+  return `Next: <b>${head}</b>${t ? `, ${esc_(t)}` : ""}${more > 0 ? ` (+${more})` : ""}`;
+}

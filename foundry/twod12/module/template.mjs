@@ -12,7 +12,8 @@ import { lineFromSpace, cutLine, inLineHeight } from "./linearea.mjs";
 import { solidTile } from "./corners.mjs";
 import { shapesForCells } from "./regionshape.mjs";
 import * as MK from "./mapmark.mjs";
-import { askHtml, tiesHtml, setTies, areaStat, offMap } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
+import { offMap, areaBarModel, areaBarHtml, setAreaBar } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A); v0.0.593 (G4): the area bar
+import { pingLink, cardLink } from "./sitnames.mjs";   // v0.0.593 (R8): the names in the area bar
 
 /** The center of a token's whole space. */
 const spaceCenter = tk => { const s = canvas.grid.size, d = tk.document, h = homePos(d); return { x: h.x + (d.width ?? 1) * s / 2, y: h.y + (d.height ?? 1) * s / 2 }; };
@@ -204,7 +205,7 @@ export async function stepAside() {
   return async () => { for (const a of done) { try { await a.maximize?.(); } catch (e) { /* closed meanwhile */ } } };
 }
 
-function place(shape, n, { within = 0, user = null } = {}) {
+function place(shape, n, { within = 0, user = null, act = "", you: you0 = false } = {}) {
   return new Promise(resolve => {
     const gfx = new PIXI.Graphics();
     MK.addOnTop(gfx, 8500);
@@ -213,53 +214,51 @@ function place(shape, n, { within = 0, user = null } = {}) {
     MK.addOnTop(marks, 9000);
     const prevInteractive = canvas.tokens.interactiveChildren;
     canvas.tokens.interactiveChildren = false;
-    let current = null, side = "left", lastPos = null;
-    const isLine = shape === "line", shapeName = isLine ? `Line ${n}` : `${n} ${shape === "burst" ? "Burst" : "Emanation"}`;
+    let current = null, side = "left", lastPos = null, you = !!you0;
+    const isLine = shape === "line", isEm = shape === "emanation";
     const bar = document.createElement("div");
     bar.className = "twod12-linebar twod12-areabar";
-    // v0.0.529 (the sit-fixed mockup, rule A: Lucas, 2026-11-27): the frame: the title and its "within", one line of text, the count (two lines of
-    // its own), the keys, then the buttons: a Line's Ties at the left (off with no tie, never hidden), Cancel at the right end
-    bar.innerHTML = askHtml({ icon: isLine ? "fa-arrow-right-long" : "fa-burst", head: `Place ${shapeName}`, tag: within ? `within ${within} sq.` : "", text: "", lines: 1, stat: "", statCls: "two",
-      keys: `${isLine ? "<kbd>Tab</kbd> Flip ties \u00b7 " : ""}<kbd>Esc</kbd> Cancel`, left: isLine ? tiesHtml(false) : "", give: '<button type="button" class="lb-give">Cancel</button>' });
+    // v0.0.593 (the Situational tab's build, step 6; decisions.md G4 / P20, P12 C; sitframe.mjs areaBarModel): the title (the Action, its shape at the
+    // right), the count or Too far on the sentence's line, a Line's Ties as one button that flips, an Emanation's "You too" toggle (around a
+    // creature: the book's "the origin decides whether that creature is affected too"; off by default), Place (a click on the map still places it)
+    // and Cancel. No apply window after it.
+    const model = (hits = null, far = false) => {
+      const od = user?.document?.disposition ?? 1, aff = hits?.affected ?? [];
+      const en = aff.filter(t => t.document?.disposition !== 0 && t.document?.disposition !== od).length, al = aff.filter(t => t.document?.disposition === od).length;
+      const parts = [en ? `${en} enem${en === 1 ? "y" : "ies"}` : "", al ? `${al} all${al === 1 ? "y" : "ies"}` : "", hits?.blocked?.length ? `${hits.blocked.length} blocked (No LoE)` : ""].filter(Boolean);
+      const count = current ? (parts.length ? parts.join(", ") : `${current.cells.length} square${current.cells.length === 1 ? "" : "s"}`) : "";
+      const around = isEm && !!current?.origin;
+      return areaBarModel({ shape, n, within, act, placed: !!current, far, dist: current ? placementDistance(user, current) : 0, count, cut: !!current?.cut,
+        tie: isLine && !!current?.hasTie, side, around, self: !around || current.origin.id === user?.id, you });
+    };
+    bar.innerHTML = areaBarHtml(model(), isLine ? "fa-arrow-right-long" : "fa-burst");
     const hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null, inSide = !!slot?.classList?.contains("hb-ask");
     if (slot) { bar.classList.add("in-hud"); bar.classList.toggle("in-side", inSide); slot.append(bar); hud.hudAsking(true, inSide); } else document.body.append(bar);
-    bar.querySelectorAll(".lb-ties button").forEach(b => b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (b.dataset.side !== side) flip(); }));   // v0.0.529: the Ties pair (sitframe.mjs tiesHtml)
-    bar.querySelector(".lb-give").addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); done(null); });
     const flip = () => { side = side === "left" ? "right" : "left"; if (lastPos) current = compute(shape, n, lastPos, { user, side }); draw(); };
+    const toggleYou = () => { if (!isEm || !current?.origin) return; you = !you; draw(); };
+    const stop = ev => { ev.preventDefault(); ev.stopPropagation(); };
+    bar.querySelector(".lb-tie")?.addEventListener("click", ev => { stop(ev); if (current?.hasTie) flip(); });
+    bar.querySelector(".lb-you")?.addEventListener("click", ev => { stop(ev); toggleYou(); });
+    bar.querySelector(".lb-give").addEventListener("click", ev => { stop(ev); done(null); });
     // "Within N sq.": the Point of Origin can be at most that far from the creature using the Action (a spot that is too far is shown in red).
     const tooFar = c => !!(within && user && c && placementDistance(user, c) > within);
+    bar.querySelector(".lb-main").addEventListener("click", ev => { stop(ev); if (current && !tooFar(current) && (!isLine || current.cells?.length)) done(current); });   // the spot last aimed at
     const limit = within && user ? emanationCells(tokenCells(user), within) : [];   // v0.0.249 (Lucas): the reach of the placement, outlined in gold like a Charge's
     const previewHits = () => {
       if (!current?.cells?.length) return { affected: [], blocked: [] };
       const gm = !!game.user?.isGM;
-      const cand = tokensIn(current.cells).filter(t => !outOfFight(t) && (gm || (!t.document?.hidden && t.visible !== false)) && (!isLine || t.id !== user?.id));
+      // v0.0.593 (G4): around a creature, that creature counts only with "You too" on
+      const cand = tokensIn(current.cells).filter(t => !outOfFight(t) && (gm || (!t.document?.hidden && t.visible !== false)) && (!isLine || t.id !== user?.id) && (!isEm || you || t.id !== current.origin?.id));
       if (!cand.length) return { affected: [], blocked: [] };
       const placed = { ...current, noCover: [user?.id, ...cand.map(t => t.id)].filter(Boolean) };
       return areaReach(placed, cand);
-    };
-    const showBar = (far, hits) => {
-      // v0.0.529 (rule A): only the text and the count change; the Ties keep their place, off with no tie
-      const tie = isLine && !!current?.hasTie;
-      if (isLine) setTies(bar.querySelector(".lb-ties"), tie, side);
-      const tx = bar.querySelector(".lb-text"), stEl = bar.querySelector(".lb-stat");
-      const setStat = o => { const r = areaStat(o); if (stEl) { stEl.textContent = r.stat; stEl.className = `lb-stat ${r.cls}`; } };
-      // v0.0.591 (the Situational tab, R6): no "Click on the map to place." / "Click to place." (the text line keeps its place, empty)
-      if (!current) { tx.textContent = ""; setStat({ placed: false }); return; }
-      if (far) { tx.textContent = ""; setStat({ placed: true, far: true, dist: placementDistance(user, current), within }); return; }
-      const od = user?.document?.disposition ?? 1;
-      const en = hits.affected.filter(t => t.document?.disposition !== 0 && t.document?.disposition !== od).length;
-      const al = hits.affected.filter(t => t.document?.disposition === od).length;
-      const parts = [en ? `${en} enem${en === 1 ? "y" : "ies"}` : "", al ? `${al} all${al === 1 ? "y" : "ies"}` : "", hits.blocked.length ? `${hits.blocked.length} blocked (No LoE)` : ""].filter(Boolean);
-      const count = parts.length ? parts.join(", ") : `${current.cells.length} square${current.cells.length === 1 ? "" : "s"}`;
-      tx.textContent = "";
-      setStat({ placed: true, count, cut: !!current.cut });
     };
     const draw = () => {
       gfx.clear();
       for (const k of marks.removeChildren()) k.destroy?.({ children: true });
       if (limit.length) outlineCells(gfx, limit, { color: MK.GOLD, width: 2 });
       const far = tooFar(current), hits = current && !far ? previewHits() : { affected: [], blocked: [] };
-      showBar(far, hits);
+      setAreaBar(bar, model(hits, far));   // v0.0.593: only the sentence, the toggles and Place change; nothing moves
       try { canvas.app.view.style.cursor = far ? "not-allowed" : "crosshair"; } catch (e) { /* no view */ }
       if (!current) return;
       fillCells(gfx, current.cells, far ? MK.RED : COLOR, far ? 0.35 : 0.45);
@@ -288,7 +287,7 @@ function place(shape, n, { within = 0, user = null } = {}) {
       window.removeEventListener("keydown", key_, true);
       canvas.tokens.interactiveChildren = prevInteractive;
       gfx.destroy(); marks.destroy({ children: true });
-      resolve(result);
+      resolve(result ? { ...result, ...(isEm && result.origin ? { you } : {}) } : null);
     };
     const down = ev => {
       // v0.0.403 (Lucas: "Right click is still canceling area placement, it shouldn't, since we need to move the screen"): a right-drag pans the
@@ -299,14 +298,53 @@ function place(shape, n, { within = 0, user = null } = {}) {
       if (tooFar(current)) { ui.notifications.warn(`Too far: the Point of Origin is ${placementDistance(user, current)} squares away, and the Action says within ${within}.`); draw(); return; }
       done(current);
     };
+    // v0.0.593 (G4): Tab flips a Line's Ties, toggles "You too" on an Emanation around a creature (a Line never holds its user: one job each time)
     const key_ = ev => {
       if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); done(null); }
-      if (isLine && ev.key === "Tab") { ev.preventDefault(); ev.stopImmediatePropagation(); if (current?.hasTie) flip(); }   // before Foundry's own Tab
+      if ((isLine || isEm) && ev.key === "Tab") { ev.preventDefault(); ev.stopImmediatePropagation(); if (isLine) { if (current?.hasTie) flip(); } else toggleYou(); }   // before Foundry's own Tab
     };
     canvas.stage.on("pointermove", move);
     canvas.stage.on("pointerdown", down);
     window.addEventListener("keydown", key_, true);
     draw();
+  });
+}
+
+/**
+ * v0.0.593 (the Situational tab's build, step 6; G4 / P20): an Emanation around its user (War Howl, Word of Radiance, Consecrated Ground, Reckoning,
+ * Dying Flare) is shown on the map and confirmed in the same bar as a placed area, in place of the old apply window ("Apply, not X / Apply, X too"):
+ * the targets, the creatures out of Line of Effect, the "You too" toggle (Tab), Apply (Enter) and Cancel (Esc). Resolves { you } or null.
+ * o = { act (HTML), n, names (the targets but the user, HTML each), user (its name, HTML), around (the user can be affected: in the area and of
+ * the Action's targets), you (the toggle's default), noLoE (HTML) }.
+ */
+function confirmArea(o) {
+  if (typeof document === "undefined") return Promise.resolve({ you: !!o.you && !!o.around });   // no DOM (the tests): the default
+  return new Promise(resolve => {
+    let you = !!o.you && !!o.around;
+    const model = () => areaBarModel({ shape: "emanation", n: o.n, act: o.act, confirm: true, around: !!o.around, self: true, you,
+      targets: [...o.names, ...(you ? [o.user] : [])].join(", "), noLoE: o.noLoE });
+    const bar = document.createElement("div");
+    bar.className = "twod12-linebar twod12-areabar";
+    bar.innerHTML = areaBarHtml(model(), "fa-vector-square");
+    const hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null, inSide = !!slot?.classList?.contains("hb-ask");
+    if (slot) { bar.classList.add("in-hud"); bar.classList.toggle("in-side", inSide); slot.append(bar); hud.hudAsking(true, inSide); } else document.body.append(bar);
+    const toggle = () => { if (!o.around) return; you = !you; setAreaBar(bar, model()); };
+    const done = r => {
+      bar.remove(); window.removeEventListener("keydown", key_, true);
+      try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ }
+      resolve(r);
+    };
+    const stop = ev => { ev.preventDefault(); ev.stopPropagation(); };
+    bar.querySelector(".lb-you")?.addEventListener("click", ev => { stop(ev); toggle(); });
+    bar.querySelector(".lb-main").addEventListener("click", ev => { stop(ev); done({ you }); });
+    bar.querySelector(".lb-give").addEventListener("click", ev => { stop(ev); done(null); });
+    const key_ = ev => {
+      if (/input|textarea|select/i.test(ev.target?.tagName ?? "")) return;
+      if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); done(null); }
+      else if (ev.key === "Enter") { ev.preventDefault(); ev.stopImmediatePropagation(); done({ you }); }
+      else if (ev.key === "Tab") { ev.preventDefault(); ev.stopImmediatePropagation(); toggle(); }
+    };
+    window.addEventListener("keydown", key_, true);
   });
 }
 
@@ -323,6 +361,9 @@ export async function startTemplate(cfg, ctx = {}) {
   const user = cardToken(ctx) ?? canvas.tokens.controlled[0] ?? game.user.character?.getActiveTokens()[0] ?? null;
   // at:self: an Emanation centered on the user (a Self Action), no placing needed.
   let placed, preview = null;
+  // v0.0.593 (G4): the Action's name, the area bar's title (its card opens from it): the caller's (an Action placing before its roll), else its card's
+  const actInfo = (() => { try { const f = ctx?.message?.getFlag?.("twod12", "action"), it = f ? fromUuidSync(f.actorUuid)?.items?.get?.(f.itemId) : null; return { name: ctx?.act ?? it?.name ?? cfg.source ?? "", uuid: ctx?.actUuid ?? it?.uuid ?? "" }; } catch (e) { return { name: ctx?.act ?? cfg.source ?? "", uuid: ctx?.actUuid ?? "" }; } })();
+  const actHtml = actInfo.name ? cardLink(actInfo.name, actInfo.uuid) : "";
   const dropPreview = () => { try { preview?.destroy(); } catch (e) { /* gone */ } preview = null; };
   let back0 = async () => {};
   if (cfg.at === "self") {
@@ -341,9 +382,11 @@ export async function startTemplate(cfg, ctx = {}) {
   } else {
     const back = await stepAside();   // the sheets and dialogs get out of the way of the map, and come back after
     if (shape === "line" && !user) { await back(); return ui.notifications.warn("Select your token first: a Line starts from your square."); }
-    try { placed = await place(shape, n, { within: shape === "line" ? 0 : Number(cfg.within) || 0, user }); } finally { await back(); }
+    try { placed = await place(shape, n, { within: shape === "line" ? 0 : Number(cfg.within) || 0, user, act: actHtml, you: !!cfg.self }); } finally { await back(); }
   }
   if (!placed) return;
+  // v0.0.593 (G4): an Emanation placed around a creature: the bar's toggle decided whether that creature is affected (the Action's setting its default)
+  if (typeof placed.you === "boolean") cfg = { ...cfg, self: placed.you };
   // The target of an Emanation: the creature it is placed around (null for a square or a Burst).
   const center = placed.origin ?? null;
   const escT = x => String(x ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
@@ -389,18 +432,16 @@ export async function startTemplate(cfg, ctx = {}) {
   const noLoE = reach.blocked.map(t => t.name);
   if (ctx?.outcome) { ctx.outcome.cover = reach.cover; ctx.outcome.blocked = noLoE; ctx.outcome.point = placed.point ?? null; }
   if (preview) {
-    const actName = (() => { try { const f = ctx?.message?.getFlag?.("twod12", "action"); return fromUuidSync(f?.actorUuid)?.items?.get?.(f?.itemId)?.name ?? ""; } catch (e) { return ""; } })();
-    const names = tokens.filter(t => t.id !== centerTok?.id).map(t => escT(t.name)).join(", ") || "nobody";
-    // v0.0.215 (Lucas, playtest 2: Ground Slam): an Emanation around its user is only shown; this window asks whether the user is affected too, and confirms.
-    // v0.0.251 (Lucas): the question is a bar at the bottom, in the system's style; "you too" follows the Action's Area setting (the item sheet: "Affect the creature it is around") and is a click away
-    const { pickBar } = await import("./pickbar.mjs");
-    const withMe = { id: "me", label: `Apply, ${escT(centerTok?.name ?? "you")} too` }, withoutMe = { id: "others", label: centerTok ? `Apply, not ${escT(centerTok.name)}` : "Apply" };
-    const res = await pickBar({ icon: "fa-vector-square", aside: false, text: `<b>${escT(actName || cfg.source || cfg.name || "The area")}</b>: apply the area shown on the map? Targets: <b>${names}</b>.${noLoE.length ? ` No Line of Effect: ${noLoE.map(escT).join(", ")}.` : ""}`,
-      options: centerTok ? (data.self ? [withMe, withoutMe] : [withoutMe, withMe]) : [withoutMe] });
+    // v0.0.215 (Lucas, playtest 2: Ground Slam): an Emanation around its user is only shown, then confirmed. v0.0.593 (the Situational tab, step 6;
+    // G4 / P20): no apply window ("Apply, not X / Apply, X too"): the area bar confirms it, its "You too" toggle (off unless the Action's Area
+    // setting "Affect the creature it is around" says so; Tab) decides whether the user is affected (book, Chapter 3, Emanation)
+    const link = t => pingLink(t.name, t.document?.uuid ?? t.id);
+    const res = await confirmArea({ act: actHtml || escT(cfg.name || "The area"), n, names: tokens.filter(t => t.id !== centerTok?.id).map(link), user: centerTok ? link(centerTok) : "",
+      around: !!centerTok, you: !!data.self, noLoE: reach.blocked.map(link).join(", ") });
     dropPreview();
     await back0();
     if (res == null) return;
-    if (centerTok) tokens = res === "me" ? [...new Set([...tokens, centerTok])] : tokens.filter(t => t.id !== centerTok.id);
+    if (centerTok) tokens = res.you ? [...new Set([...tokens, centerTok])] : tokens.filter(t => t.id !== centerTok.id);
   }
   // Restart the targeting: release every current target, then target the tokens in the area (unless cfg.auto places a fixed self-zone silently).
   if (!cfg.auto) {

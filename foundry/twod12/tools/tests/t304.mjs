@@ -171,6 +171,6 @@ const tw = src("module/twod12.mjs"), mv = src("module/move.mjs");
 console.log("wired: Ctrl+Z keybinding & Situational Undo button & preMoveToken undo guard:",
   tw.includes('game.keybindings.register("twod12", "undoMovement"')
   && tw.includes('key: "KeyZ", modifiers: ["Control"]')
-  && mv.includes('class="lb-go lb-undo"')
+  && mv.includes('class="lb-undo"')
   && mv.includes('if (movement?.method === "undo")')
   && mv.includes("export function dragRangeSquares("));

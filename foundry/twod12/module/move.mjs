@@ -27,7 +27,7 @@ import { allEffects } from "./passives.mjs";
 import { moveLimitBreaks } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
-import { askHtml, chargeButtons, offMap, freeMoveText, forcedDir, forcedLine, forcedStat, chargeWords, chargeReason, chargeEnds, chargeEndAt, tieFlipHtml, setTieFlip } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
+import { askHtml, chargeButtons, offMap, freeMoveText, forcedDir, forcedLine, forcedStat, chargeWords, chargeReason, chargeEnds, chargeEndAt, tieFlipHtml, setTieFlip, pathFlipHtml, setPathFlip, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 import { pingLink, cardLink, tokenNameShown } from "./sitnames.mjs";   // v0.0.592 (R8, R7)
 import { creatureRowHtml } from "./pickbar.mjs";   // v0.0.592 (R7): the Charge's enemies as the pick's rows
 /** The Movement limits of a creature that work now, each with its origin's token: [{ dir, name, token }] (Frightened: can't move closer to its source). */
@@ -213,18 +213,35 @@ export function lineShifts(node) {
   return Array.from({ length: n + 1 }, (_, k) => ({ di: Math.round((node.di * k) / n) || 0, dj: Math.round((node.dj * k) / n) || 0 }));   // a node whose steps are not its straight length
 }
 
-/** The straight line to the square when it is a valid push path, otherwise the first shortest path found. */
-export function pathTo(map, key) {
+/**
+ * v0.0.593 (the Situational tab, G3 / L3 B; PLAYTEST 12, "Push: Tab to change the path"). Pure: the two straight lines to a shift (its two tie
+ * sides), the one the origin prefers first: "straight" (the first step straight, then the diagonal: "straight back, then diagonally") or
+ * "diagonal" (the first step diagonal). tie: the two lines differ (else one line, nothing to flip).
+ */
+export function pathLines(di, dj, pref = "straight") {
+  const a = sideShifts(di, dj, "left"), b = sideShifts(di, dj, "right");
+  const same = a.length === b.length && a.every((s, k) => s.di === b[k].di && s.dj === b[k].dj);
+  if (same) return { tie: false, lines: [a] };
+  const firstStraight = l => { const s = l[1]; return !s || s.di === 0 || s.dj === 0; };
+  const straight = firstStraight(a) ? a : b, diagonal = straight === a ? b : a;
+  return { tie: true, lines: pref === "diagonal" ? [diagonal, straight] : [straight, diagonal] };
+}
+
+/** The straight line to the square when it is a valid push path, otherwise the first shortest path found. pref (v0.0.593): the tie side the origin
+ *  chose (pathLines: "straight" or "diagonal"). */
+export function pathTo(map, key, pref = "straight") { return pathChoice(map, key, pref).path; }
+/** v0.0.593: pathTo's path and whether the origin has a choice there (tie: both straight lines are valid push paths: the Path button is on). */
+export function pathChoice(map, key, pref = "straight") {
   const node = map.get(key);
-  if (!node) return [];
+  if (!node) return { path: [], tie: false };
   const n = node.steps;
-  // v0.0.214 (book: Straight Line): the straight line's squares, one tie side for the whole movement (the origin chooses: left, else right).
+  // v0.0.214 (book: Straight Line): the straight line's squares, one tie side for the whole movement (the origin chooses; v0.0.593: the Path button)
   const okLine = line => line.length === n + 1 && line.every((s, k) => map.has(shiftKey(s)) && (k === 0 || (map.dist ? map.dist(s) > map.dist(line[k - 1]) : true)));
-  const line = [sideShifts(node.di, node.dj, "left"), sideShifts(node.di, node.dj, "right")].find(okLine);
-  if (line) return line.map(s => map.get(shiftKey(s)));
+  const pl = pathLines(node.di, node.dj, pref), ok = pl.lines.filter(okLine);
+  if (ok.length) return { path: ok[0].map(s => map.get(shiftKey(s))), tie: pl.tie && ok.length === 2 };
   const path = [];
   for (let k = key; k; k = map.get(k)?.parent) path.unshift(map.get(k));
-  return path;
+  return { path, tie: false };
 }
 
 /**
@@ -775,15 +792,19 @@ function freeMoveBar(c, kind, text) {
   // Tumble's or a Sneak's Special a muted second line
   bar.innerHTML = askHtml({ icon: kind === "evade" ? "fa-wind" : "fa-person-running", head: esc(barOpts.title || c.name), text: esc(text), note: barOpts.note ? esc(barOpts.note) : "", lines: 2, stat: "", statCls: "cnt lb-count",
     keys: "<kbd>Ctrl+Z</kbd> Undo \u00b7 <kbd>Esc</kbd> End movement",
-    left: `${kind === "evade" ? '<button type="button" class="lb-go lb-adv"><i class="fa-solid fa-person-running"></i> Advance</button>' : ""}<button type="button" class="lb-go lb-undo" disabled><i class="fa-solid fa-rotate-left"></i> Undo</button>`,
-    give: '<button type="button" class="lb-give lb-end">End move</button>' });
+    // v0.0.593 (G1 / P25 A and Lucas's notes): End move filled, the swap and Undo outlined; the swap goes both ways and is off once the creature
+    // has moved (on again after an Undo brings the movement back to its start: sitframe.mjs swapState)
+    left: `${kind === "evade" ? '<button type="button" class="lb-adv"><i class="fa-solid fa-person-running"></i> Advance</button>' : ""}<button type="button" class="lb-undo" disabled><i class="fa-solid fa-rotate-left"></i> Undo</button>`,
+    give: '<button type="button" class="lb-give lb-end fill">End move</button>' });
   // v0.0.441 (D7): End movement asks in the HUD's Situational section too (the floating bar only with no HUD)
   const hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null, side = !!slot?.classList?.contains("hb-ask");
   if (slot) { bar.classList.add("in-hud", "in-side"); slot.append(bar); hud.hudAsking(true, side); } else document.body.append(bar);
   // v0.0.461 (the map notes' redesign, b / c / h): the squares left, big, kept up to date; Escape ends the movement (it did nothing)
   const leftOf = cb => num(cb?.getFlag(F, "freeMove")) + num(cb?.getFlag(F, "evadeMove")) + (barOpts.drag ? num(cb?.getFlag(F, "moveLeft")) : 0);
+  const total = leftOf(game.combat?.combatants.get(c.id));   // v0.0.593: the movement's squares when it was granted (the swap's rule)
+  const refreshSwap = left => { const b = bar.querySelector(".lb-adv"); if (!b) return; const sw = swapState({ mode: bar.dataset.mode || "evade", left, total }); b.disabled = !sw.on; b.innerHTML = `<i class="fa-solid ${sw.icon}"></i> ${sw.label}`; };
   const refreshUndo = () => { const ub = bar.querySelector(".lb-undo"); if (ub) ub.disabled = !canUndoMove(c.tokenId); };   // v0.0.529: off, in its place
-  const count = () => { const cb = game.combat?.combatants.get(c.id), left = leftOf(cb), el = bar.querySelector(".lb-count"); if (el) el.innerHTML = `<b>${left}</b> square${left === 1 ? "" : "s"} left`; refreshUndo(); };
+  const count = () => { const cb = game.combat?.combatants.get(c.id), left = leftOf(cb), el = bar.querySelector(".lb-count"); if (el) el.innerHTML = `<b>${left}</b> square${left === 1 ? "" : "s"} left`; refreshUndo(); refreshSwap(left); };
   count();
   const turn = `${game.combat?.round}:${game.combat?.turn}`;
   const close = () => { bar.remove(); try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ } if (freeBar === bar) freeBar = null; Hooks.off("updateCombatant", watch); Hooks.off("updateCombat", watchTurn); window.removeEventListener("keydown", esc_, true); };
@@ -797,21 +818,20 @@ function freeMoveBar(c, kind, text) {
   bar.querySelector(".lb-undo")?.addEventListener("click", ev => { ev.preventDefault(); undoLastMove(c.tokenId).catch?.(e => console.warn("twod12 | undo move", e)); });
   // v0.0.226 (Lucas): after Advance instead, Evade instead turns it back (only for a movement that was an Evade).
   const swap = toAdvance => {
-    const b = bar.querySelector(".lb-adv"), t = bar.querySelector(".lb-text");
+    const t = bar.querySelector(".lb-text");
     if (toAdvance) {
       bar.dataset.evadeN = String(num(game.combat?.combatants.get(c.id)?.getFlag(F, "evadeMove")));
       (barOpts.onSwap ? barOpts.onSwap(true) : evadeAsAdvance(c.id)).catch?.(() => {});
-      if (b) b.innerHTML = '<i class="fa-solid fa-wind"></i> Evade';
       if (t) t.innerHTML = esc(freeMoveText({ kind: "walk", n: num(bar.dataset.evadeN) }));   // v0.0.591 (Lucas, batch 3: no "triggers reactions")
     } else {
       const n = num(bar.dataset.evadeN);
       (barOpts.onSwap ? barOpts.onSwap(false, n) : advanceAsEvade(c.id, n)).catch?.(() => {});
-      if (b) b.innerHTML = '<i class="fa-solid fa-person-running"></i> Advance';
       if (t) t.innerHTML = esc(text);
     }
     bar.dataset.mode = toAdvance ? "advance" : "evade";
+    refreshSwap(leftOf(game.combat?.combatants.get(c.id)));   // its word now names the way back (v0.0.593)
   };
-  bar.querySelector(".lb-adv")?.addEventListener("click", ev => { ev.preventDefault(); swap(bar.dataset.mode !== "advance"); });
+  bar.querySelector(".lb-adv")?.addEventListener("click", ev => { ev.preventDefault(); if (ev.currentTarget.disabled) return; swap(bar.dataset.mode !== "advance"); });
   bar._closeFreeBar = close;
   bar._refreshUndo = refreshUndo;
   freeBar = bar;
@@ -1071,6 +1091,7 @@ function forcedBar(mode, target, origin, N, onEnd) {
     stat: line.stat(0), statCls: "res lb-now",
     keys: `${steps ? "<kbd>Enter</kbd> Move \u00b7 <kbd>Backspace</kbd> Back a step \u00b7 " : ""}<kbd>Esc</kbd> Don't move it`,   // v0.0.461 (the map notes, f / h)
     left: '<button type="button" class="lb-go lb-book"><i class="fa-solid fa-book-open"></i> Rules</button>'
+      + (mode === "push" || mode === "pull" ? pathFlipHtml(false) : "")   // v0.0.593 (G3 / L3 B): the path, one button that flips (Tab too)
       + (steps ? '<button type="button" class="lb-go lb-back" disabled><i class="fa-solid fa-rotate-left"></i> Back a step</button>' : ""),
     give: '<button type="button" class="lb-give lb-end">Don\'t move it</button>' });
   // v0.0.404 (Lucas: "Put this in the HUD area as well, that area will become the area for stuff like this"): in the HUD's side panel when a
@@ -1083,7 +1104,8 @@ function forcedBar(mode, target, origin, N, onEnd) {
   bar.querySelector(".lb-end").addEventListener("click", ev => { ev.preventDefault(); onEnd?.(); });
   const now = bar.querySelector(".lb-now");
   // set(n): the status for n squares (0: none yet); warn(text): why a square can't be taken, in the warning color, on the same line
-  return { set: n => { if (!now) return; now.innerHTML = line.stat(n); now.classList.remove("lb-warn"); }, warn: t => { if (!now) return; now.textContent = t ?? ""; now.classList.add("lb-warn"); }, canBack: on => { const b = bar.querySelector(".lb-back"); if (b) b.disabled = !on; }, close: () => { bar.remove(); try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ } }, onBack: f => bar.querySelector(".lb-back")?.addEventListener("click", ev => { ev.preventDefault(); f(); }) };
+  return { set: n => { if (!now) return; now.innerHTML = line.stat(n); now.classList.remove("lb-warn"); }, warn: t => { if (!now) return; now.textContent = t ?? ""; now.classList.add("lb-warn"); }, canBack: on => { const b = bar.querySelector(".lb-back"); if (b) b.disabled = !on; }, close: () => { bar.remove(); try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ } }, onBack: f => bar.querySelector(".lb-back")?.addEventListener("click", ev => { ev.preventDefault(); f(); }),
+    setPath: (tie, pref) => setPathFlip(bar.querySelector(".lb-path"), tie, pref), onPath: f => bar.querySelector(".lb-path")?.addEventListener("click", ev => { ev.preventDefault(); f(); }) };
 }
 
 /**
@@ -1207,10 +1229,16 @@ function choosePush(origin, target, N, mode = "push") {
     const hover = ev => {
       if (offMap(ev, canvas.app?.view)) return;   // v0.0.530: not while the mouse is on the HUD
       const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage);
-      const o = canvas.grid.getOffset(p);
+      aimAt(canvas.grid.getOffset(p));
+    };
+    // v0.0.593 (G3 / L3 B): the square aimed at (kept, so the Path button and Tab redraw it with the other tie side)
+    let pref = "straight", lastO = null, tieNow = false;
+    const aimAt = o => {
+      lastO = o;
       const node = pushNodeForCell(map, cells, o) ?? (pull ? pullIntoOrigin(cells, oCells, { i: o.i, j: o.j }, N) : null);
-      if (!node || !node.steps) { current = null; fbar.set(0); try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ } return draw(); }
-      const path = repo || node.intoOrigin ? lineShifts(node) : pathTo(map, shiftKey(node));
+      if (!node || !node.steps) { current = null; tieNow = false; fbar.set(0); fbar.setPath?.(false, pref); try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ } return draw(); }
+      const ch = repo || node.intoOrigin ? { path: lineShifts(node), tie: false } : pathChoice(map, shiftKey(node), pref), path = ch.path;
+      tieNow = ch.tie; fbar.setPath?.(ch.tie, pref);   // v0.0.593 (G3 / L3 B): the Path button on where the square has two straight lines
       const r0 = analyzePath(path, path.length - 1, { wallBetween: wallsOn, creatureAt, cornerAt, passAt });
       const result = pushCollisionResult(r0, path, N, { wallBetween: wallsOn, creatureAt, cornerAt, passAt }, repo);
       current = { path, result };
@@ -1220,7 +1248,7 @@ function choosePush(origin, target, N, mode = "push") {
     };
     const done = v => {
       canvas.stage.off("pointermove", hover); canvas.stage.off("pointerdown", down);
-      window.removeEventListener("keydown", esc_);
+      window.removeEventListener("keydown", esc_, true);
       canvas.tokens.interactiveChildren = prevInteractive;
       try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ }
       gfx.destroy(); plates.destroy({ children: true }); fbar.close();
@@ -1231,9 +1259,15 @@ function choosePush(origin, target, N, mode = "push") {
       hover(ev);
       if (current) done(current);
     };
-    const esc_ = ev => { if (ev.key === "Escape") done({ ended: true }); };   // v0.0.461 (choice 5A): Escape is "Don't move it": it moves 0, and the line says so
+    // v0.0.593 (G3 / L3 B): the path flips (the Path button or Tab, before Foundry's own Tab), the hovered square drawn again
+    const flipPath = () => { if (!tieNow) return; pref = pref === "straight" ? "diagonal" : "straight"; if (lastO) aimAt(lastO); };
+    fbar.onPath?.(flipPath);
+    const esc_ = ev => {
+      if (ev.key === "Escape") done({ ended: true });   // v0.0.461 (choice 5A): Escape is "Don't move it": it moves 0, and the line says so
+      if (ev.key === "Tab" && !repo) { ev.preventDefault(); ev.stopImmediatePropagation(); flipPath(); }
+    };
     canvas.stage.on("pointermove", hover); canvas.stage.on("pointerdown", down);
-    window.addEventListener("keydown", esc_);
+    window.addEventListener("keydown", esc_, true);
     // v0.0.335: the bottom bar says it (no notification)
     draw();
   });

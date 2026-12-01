@@ -35,7 +35,8 @@ Expect: Everything looks as it did on v0.0.586: no unstyled element, no default 
 
 ### sit-frame · v0.0.591 · The Situational tab's questions: a title, larger words, buttons that stay put
 Do: In a combat, with Kaela selected, use Evade (2 AP); then place Ogre Chieftain's Crack the Ground (Line 3) and move the mouse on and off the map; then use Durgan's Judge with no target. Do it in the dark and the light scheme.
-Expect: Each question has a title line in bold ("Evade", "Place Line 3", "Judge"), its sentence and buttons at 12 px, every button 22 px tall. The Line's Cancel doesn't move when the mouse enters or leaves the map (the count's line is kept while empty). The button row is always the last row. The word "Situational" is in the serif font, small caps.
+Expect: Each question has a title line in bold ("Evade", "Crack the Ground" with "Line 3" at the right, "Judge"), its sentence and buttons at 12 px, every button 22 px tall. The Line's Cancel doesn't move when the mouse enters or leaves the map (the count's line is kept while empty). The button row is always the last row. The word "Situational" is in the serif font, small caps.
+Rev: 1
 
 ### sit-off · v0.0.591 · An off button looks off
 Do: Kaela uses Evade (2 AP); look at Undo before she moves. Then an Orc Warrior uses Relocate on a Goblin Sneak (Reposition): look at "Back a step" before a square is clicked.
@@ -52,6 +53,14 @@ Expect: "Which creature?" lists the creatures in two columns, each row the token
 ### sit-names · v0.0.592 · Names that ping, Actions that open their card
 Do: In the Judge question above, click the word "Judge" in its title. Then move a Goblin Sneak next to Durgan so his Rebuke waits in his Situational tab; click "Rebuke" and the Goblin Sneak's name in the sentence. Use Tab to reach them with the keyboard.
 Expect: The names are plain text with a faint dashed underline (no button look, no hover text). "Judge" and "Rebuke" open their cards; the Goblin Sneak's name pings its token on the map. Tab reaches each one, Enter does the same.
+
+### sit-urgent · v0.0.593 · Reactions at the pane's top, one sentence a moment, one question at a time
+Do: Durgan uses Judge with no target (its question waits); then the Orc Warrior Strikes an ally next to Aveline, so she has two Reactions on that moment (Shield of Faith and Bulwark of Faith). Separately, Kaela uses Strafe (its movement asks) and, before moving, a second question comes (Durgan's Judge, asked from his HUD while she is selected, or a Push she must answer).
+Expect: The Reactions are fixed at the pane's top above the question: one sentence ("Orc Warrior's Strike would damage Lana", the name pings it) with "Reactions" at the right, then one line per Reaction (its name opens its card; Use and Pass). The question scrolls under them; Use and Pass never scroll away. With two questions, only the first shows, the other as one muted line "Next: Judge, which creature?" under it; when the first closes, the next takes its place. A free movement's End move bar waits behind any other question.
+
+### sit-rest · v0.0.593 · Granted, Prone, Marks and Hiding
+Do: Kaela gets a granted use (Slip Away's Interact or Quick Shots); Durgan Prone and Grabbed; Durgan Judges the Goblin Sneak (Marks); Sylwen Hides from two creatures and targets a third.
+Expect: Granted: "Interact 0 AP" with a 22 px stamp reading "Use" at the right (its block pulses). Prone: Stand and Break Free filled, the two Crawls outlined, in that order. Marks: "Judged" as plain muted text beside the name, not a button. Hiding: every row and the title 22 px tall; Unsensed and Hidden the same width in the rows and in Add.
 
 ### sit-squad · v0.0.592 · The squad's question in the HUD's middle panel
 Do: As the GM, with Kaela selected, end her turn when the next turn is a squad of four or more Goblin Sneaks (Minions). Then try a squad of nine or more.
@@ -112,8 +121,9 @@ Do: Durgan Charges an Orc Warrior 6 squares away. Look at the line, click a thin
 Expect: The squares he may end on (from 3 squares on, before any block) have a thin gold outline; a click moves the gold frame and the faint portrait there (the map's plate says whether the Orc Warrior is in Reach); a second click on it makes the Charge, ending there (out of Reach: disrupted). A square under the minimum does nothing. Without a click, Charge ends on the first square in Reach, as before. Durgan stays selected.
 
 ### sit-evade-words · v0.0.591 · An Evade's words in the HUD
-Do: Kaela uses Evade (2 AP); read the question, move 1 square, then click Advance. Then she uses Advance.
+Do: Kaela uses Evade (2 AP); read the question, click Advance before moving. Then she uses Advance.
 Expect: Title "Evade"; "Evade up to N squares." (no rule clause, no "Drag your token"); after Advance: "Advance up to N squares." (no "triggers reactions"). Her Advance: title "Advance", "Advance up to N squares.".
+Rev: 1
 
 ### sit-crawl · v0.0.591 · Crawl, Tumble and Sneak in the HUD
 Do: Make Durgan Prone and click Crawl 1 in his Situational tab; then (standing) Kaela uses Tumble.
@@ -122,6 +132,14 @@ Expect: Durgan's question: title "Crawl", "Crawl 1 square.", a muted second line
 ### sit-push · v0.0.591 · A Push's status line
 Do: The Ogre Chieftain uses Backhand on Kaela (or Durgan Shoves an Orc Warrior); move the mouse over the squares, and over a wall.
 Expect: Title "Kaela is Pushed up to 2 squares"; no small print. The gold line reads "Away from Ogre Chieftain" and, on a square, "Push 2 squares · Away from Ogre Chieftain"; never the Collision's damage (the map's plate shows it). The buttons don't move.
+
+### sit-swap · v0.0.593 · The Evade's swap goes both ways, and locks once she has moved
+Do: In a combat, Kaela uses Evade (2 AP). Click Advance, then Evade. Move her 1 square; then Undo (the button or Ctrl+Z).
+Expect: End move filled, Advance and Undo outlined. Advance turns the movement into an Advance (the button now reads Evade, the sentence "Advance up to N squares."); Evade turns it back. After the 1-square move the swap button is off (an outline in faint ink, in its place); after the Undo brings her back to her starting square it is on again. Nothing moves.
+
+### sit-path · v0.0.593 · The Push's path flips
+Do: The Ogre Chieftain uses Backhand on Kaela (or Durgan Shoves an Orc Warrior); aim at a square 2 back and 1 to the side (a knight's move away), then click "Path: straight" and press Tab. Aim straight back.
+Expect: A Push or a Pull shows a Path button after Rules. On the knight's-move square it reads "Path: straight" (the line goes straight back, then diagonally); a click or Tab flips it to "Path: diagonal" (diagonal first) and the map's line and landing redraw. Straight back (one line only) the button is off, in its place. A Slide or a Reposition has no Path button.
 
 ### sit-moveback · v0.0.591 · Move back's buttons
 Do: Move a Goblin Sneak past Durgan so Rebuke is offered, then use Move back on the Reaction card when two squares can be chosen.
@@ -161,6 +179,14 @@ Expect: The "Triggered: Aveline · Rebuke" block under the card has a solid back
 
 
 ## Areas, light and Cover
+
+### sit-area · v0.0.593 · Placing an area: one bar, no apply window
+Do: The Ogre Chieftain uses Crack the Ground (Line 3): aim it where its line has a tie, click "Tie: Left", press Tab, then click Place. Then Kaela uses Volley (a Burst): move the mouse past its range, then back, and place it by a click on the map.
+Expect: Title the Action's name ("Crack the Ground", its card opens on a click), "Line 3" or "3 Burst within 15 sq." at the right; the count ("2 enemies, 1 ally") or "Too far: 17 sq. (max 15)." in red on the sentence's line. The Line's tie is one button ("Tie: Left" / "Tie: Right"; Tab too). Place is off before aiming and while too far, filled otherwise; it places where the mouse last was. A Burst has no "You too" (everyone in it is affected). After placing, no window asks anything more.
+
+### sit-youtoo · v0.0.593 · An Emanation around its user: "You too"
+Do: The Orc Warrior (or Aveline with Word of Radiance) uses War Howl with allies of his around him. Read the bar, press Tab, press Tab again, then Apply. Repeat with "You too" on and Apply.
+Expect: The area shown on the map and a bar in the Situational tab: title "War Howl", "2 Emanation" at the right, "Targets: ..." (names that ping), "No Line of Effect: ..." under it when a creature is out of it, then "You too" (off by default), Apply (filled) and Cancel. Tab or a click toggles "You too" (a gold box) and adds or removes him in the targets. Applied off: he isn't targeted; on: he is. No "Apply, not X / Apply, X too" window. Cancel (or Esc) applies nothing.
 
 ### area-engaged · v0.0.584 · An Area Action takes no Bane for a target Engaged with another
 Do: Durgan stands next to an Orc Warrior. Kaela (level 2 Volley, or any Action with an Area) aims at a patch covering the orc; then Kaela uses a Basic Attack on the same orc.
