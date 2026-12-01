@@ -946,6 +946,8 @@ One Defense or one Modifier alone is about half a step. **The CV = the rank's CV
 
 **Resistances, Weaknesses and Immunities (Lucas, 2026-12-01: "Add B but mention C for GMs who want to include them and be more specific"; DECIDED; the book: Chapter 14 "Pricing what a creature adds").** They stay out of the CV (their worth is the party's matchup: the Grave Wisp is about 46 against two Paladins, 50 against a party with no Holy); the GM counts an Immunity to the party's main type by eye. **Optional closer count** for GMs who want it: N × (Health ÷ 7) × the share of the party's hits of that type, in Health; an Immunity as a Resistance of 7.
 
+**The Goblin Sneak's CV (Lucas, 2026-12-01: "Third, but keep watch on future playtests, see if this margin changes or not"; DECIDED).** It stays at 30 with Knife in the Back as written (the method says 39; playtest 19, the one fight with 3-tick goblins, sat on 30). **WATCH:** in each playtest with goblins, note their damage in the fight (playtest 19: 25 for three) and whether Knife in the Back fired; if the goblins keep dealing about a third more than a Minion's 7 an act, restate them at 40.
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"
