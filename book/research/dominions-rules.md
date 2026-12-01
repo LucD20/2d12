@@ -218,3 +218,12 @@ Dominions rolls **2d6, open-ended**: a 6 counts as 5 and is rolled again and add
 - illwiki.com [read, raw pages]: /magic /communion /fatigue /encumbrance /empowerment /gems /precision /drn /scales /stun /false-damage /luck /twist-fate /true-sight /curse /regeneration /awe /ethereal /horror-mark /fear /morale /innate-spellcaster /elemental-resistance /natural-protection /sacred /mindless /magic-being /undead /inanimate /spell-table-notation.
 - Dominions 6 manual [read]: the Magic chapter (printed pages 73 to 82), special damage and clouds (66 to 68), the spell-table key: https://www.illwinter.com/dom6/dom6manual.pdf
 - First pass, through a summarizing reader: /magic-resistance /afflictions /blood-magic (in `dominions-magic.md`).
+
+## Addendum (2026-12-01): how a mage gets its spells
+
+Read in the Dominions 6 manual (revision 2), pages 72 to 73, for the Sorcerer's record (`cards/sorcerer-redesign.md`, S5), after Lucas asked "have we decided how spells are picked?".
+- **Nobody picks spells.** "A fire mage can eventually learn all of the Fire spells in all the schools of magic for which he has the requisite magical ability, once his nation has researched them." To cast, (a) the nation has researched the school to the spell's level, (b) the mage has the path level(s), (c) the mage carries the gems or blood slaves the spell needs.
+- **The two gates belong to different owners:** the Path level is the mage's own, fixed at recruitment and "doesn't change easily" (Empowerment with gems, items only if the path is already 1+). The School research is the nation's, shared by every mage, and grows over the campaign.
+- **A higher school level doesn't mean a higher path:** "Will o' the Wisp is a level 5 Conjuration spell, but only requires Fire-1".
+- **The choice is made in the battle, not at preparation:** a commander's script holds up to five orders, one a round; after it, the AI casts what it judges best (`dominions-mechanics.md` J3).
+- **National spells** (manual's appendix) exist that only one nation can cast.
