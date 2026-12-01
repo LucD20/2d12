@@ -70,7 +70,7 @@
 | [[Empowered\|**Empowered**]] | The first time you deal damage on each of your turns, add 1d6! to it. No value. |
 | [[Encounters\|**Encounter**]] | A fight or similar scene, from Initiative until the GM ends it. |
 | [[Encounter\|**Encounter**]] | A Frequency: once during a whole encounter. |
-| [[The Encounter Score\|**Encounter Score**]] | How hard a fight is: (T² + Q) ÷ (2 × N²) × 100, with the enemies' CV in hundreds (T their sum, Q the sum of their squares) and N the PCs. Easy up to 25, Normal up to 45 (about 37 the normal fight), Hard up to 55, Deadly above (about 75 the most). |
+| [[The Encounter Score\|**Encounter Score**]] | How hard a fight is: (T² + Q) ÷ (2 × N²) × 100, with the enemies' CV in hundreds (T their sum, Q the sum of their squares; past one Minion a PC, each further Minion counts 0.15) and N the PCs. Easy up to 25, Normal up to 45 (about 37 the normal fight), Hard up to 55, Deadly above (about 75 the most). |
 | [[Ends Its Turn\|**Ends its turn**]] | A moment after everything at the end of that creature's turn (its Lingering, its EoT effects ending, its AP regained), before the next turn starts. |
 | [[Engaged\|**Engaged**]] | You are adjacent to an enemy and both of you can be Engaged, whatever you perceive. Other rules use it. |
 | [[End of Encounter\|**EoE**]] | Until the encounter ends. |

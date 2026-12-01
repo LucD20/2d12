@@ -891,6 +891,10 @@ Read the band straight off the score: **Easy up to 25, Normal up to 45 (aim 37),
 
 **Proposed: no new price, one sentence in Chapter 14** under "Its other Actions": *An Area Action is priced as hitting two creatures (the reference's "each of up to two"); one that will usually catch three or more (a wide area placed on a crowd) deals about two-thirds of that to each.* The Ogre Chieftain's Crack the Ground (a Line 3, its Encounter Action) is the Elite's own budget and stays.
 
+### The budget, decision 3: the Minion cap (2026-12-01; DECIDED, Lucas: "B"; the book: Chapter 14 "The Encounter Score")
+
+**The test (the dice model, `ruler/encounter-score/`):** up to about one Minion a PC the score holds (3 Standards and 4 Minions: the score 54, the model 52); past it, it overprices each further Minion (3 Standards and 6: 68 against 62, 54 with Strikes that sweep; 12 Minions alone: 36 against 24, 11 with sweeps): more of them die before they act. **Options:** A, a cap of one Minion a PC; **B, no cap, each Minion past one a PC counts 0.15**; C, a note only. **Lucas: B.** With it, 3 Standards and 6 Minions score 61 (the model 62), 8 Minions alone about 10 (the model 9.5), 12 about 16 (the model 24, 11 with sweeps). **The Boss's cap waits with the Boss** (parked, MASTER-PLAN 2.2).
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"

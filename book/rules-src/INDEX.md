@@ -12,11 +12,11 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 64 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 5.6 | 99 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 35.3 | 238 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 35.4 | 238 |
 | 11-species.md | Species | species |  | 0.9 | 34 |
 | 12-paladin.md | Paladin | paladin |  | 3.6 | 94 |
 | 13-archer.md | Archer | archer |  | 3.9 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 22.1 | 255 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 22.3 | 255 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 
 ## 01-roll.md: Chapter 1: The Roll

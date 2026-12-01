@@ -9,7 +9,7 @@ Each enemy has a **Combat Value (CV)** by its rank: Minion 30, Grunt 50, Standar
 
 ### The Encounter Score
 
-Write each enemy's CV in hundreds (a Standard 1, an Elite 2, a Grunt ½, a Minion 0.3). Then:
+Write each enemy's CV in hundreds (a Standard 1, an Elite 2, a Grunt ½, a Minion 0.3). **Past one Minion a PC, each further Minion counts 0.15:** more of them die before they act. Then:
 
 - **T:** add them up.
 - **Q:** square each one, and add the squares up.
@@ -49,7 +49,7 @@ The score is about the share of the party's Health the fight takes, on average d
 - **Why it isn't the CV added up:** every enemy more hits the party *and* keeps the others alive longer, so a fight's cost grows with the square of its enemies. One more Standard turns a normal fight into a Deadly one; a Grunt more makes it Hard.
 - **One big enemy counts more than its CV split in two** (Q): its Health can't be worn down a piece at a time. An Elite and a Standard score 44, three Standards 37, for the same CV.
 - **The party's size is in N:** four Standards are Deadly against four PCs (62) and Normal against five (40).
-- **Minions alone:** eight against four PCs score 20, an easy fight. A [[Strike]] against several targets sweeps Minions, so a fight of many Minions alone is easier than its score.
+- **Minions:** the first one a PC counts 0.3 and the rest 0.15 each, so a horde costs what it does at the table: eight Minions alone against four PCs score about 10, twelve about 16. A [[Strike]] against several targets sweeps Minions, so a party built for it finds them easier still.
 - **What the score doesn't see:** the dice (the same fight can take a third of the party's Health one night and all of it the next), Reactions, terrain, focus fire, and enemy Actions that hit several PCs at once. Treat it as the average fight, and the bands as wide.
 
 > [!tbd]
