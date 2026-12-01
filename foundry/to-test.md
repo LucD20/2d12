@@ -77,6 +77,10 @@ Expect: Boon, Bane, Favored, Doomed, +1, −1 and Empowered each as wide as its 
 Do: Make a new world (old worlds break on this version). Use Sylwen's Quick Shots, then unwield her Hunting Bow and keep only the Dagger, and use Quick Shots again; use Kaela's Strafe; use Aveline's Word of Radiance.
 Expect: Sylwen's Quick Shots takes the Hunting Bow (never the Dagger) and, with only the Dagger, warns that it needs a wielded Projectile weapon. Kaela's Strafe takes her Recurve Bow. Word of Radiance rolls the Power Modifier against Ward Defense. In the roll dialog's card the traits read Projectile and Power as before (they now come in alphabetical order: "Arms · Projectile · Ranged ..."). No console error.
 
+### log-band · v0.0.598 · The band is the share of Health taken
+Do: Run a short fight (Kaela against an Orc Warrior), let the orc deal Kaela about half her Health, end it and open the Encounter Log.
+Expect: Its legend reads "Band by the share of the party's Health taken: Easy up to 25% · Normal up to 45% · Hard up to 55% · Deadly above 55%"; the party line names the band by that % (about 50% reads Hard), with the Rally Points a PC beside it.
+
 ### trait-words · v0.0.596 · Projectile and Firearm in the text
 Do: In a new world, use Kaela's Overwatch and read the Effect it gives her ("Overwatch (Weapon Attack)"); then unwield Sylwen's Hunting Bow, keep only the Dagger, and use Quick Shots.
 Expect: The Effect's text says "[Ranged, Projectile] Weapon Attack" (never Shot); the warning reads "Quick Shots is a Projectile Action: it needs a wielded Projectile weapon (a bow or a crossbow)."

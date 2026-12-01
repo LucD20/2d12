@@ -115,6 +115,14 @@
      "rev": 1
     },
     {
+     "id": "log-band",
+     "v": "v0.0.598",
+     "title": "The band is the share of Health taken",
+     "do": "Run a short fight (Kaela against an Orc Warrior), let the orc deal Kaela about half her Health, end it and open the Encounter Log.",
+     "expect": "Its legend reads \"Band by the share of the party's Health taken: Easy up to 25% · Normal up to 45% · Hard up to 55% · Deadly above 55%\"; the party line names the band by that % (about 50% reads Hard), with the Rally Points a PC beside it.",
+     "rev": 1
+    },
+    {
      "id": "trait-words",
      "v": "v0.0.596",
      "title": "Projectile and Firearm in the text",

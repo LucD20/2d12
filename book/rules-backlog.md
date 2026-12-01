@@ -4,6 +4,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## LUCAS'S ANSWERS ON THE OPEN SMALL QUESTIONS (2026-11-29; the book and Foundry v0.0.582)
 
+- [x] **(bestiary-design.md "The bands, as a share of Health"; Foundry v0.0.598; a designer's measure, not in the book)** **THE BANDS AS A SHARE OF HEALTH (Lucas, 2026-12-01: "A").** A fight's band is the share of the party's Health Pool it took: Easy up to 25%, Normal up to 45%, Hard up to 55%, Deadly above 55% (about 75% the ceiling). The Rally Points a PC stay the day's cost, for the budget.
 - [x] **(the book, Chapter 15 and the Glossary; Foundry v0.0.582)** **A Reload Shot adds 1[D], not Empowered's 1d6!** (B3-011, Lucas: "Yes"): the Strike is Favored and its damage adds 1[D], the weapon's die on that Tier once more (a Tier with no die adds nothing); it has nothing to do with Empowered.
 - [x] **(the book, Chapter 15 and the Glossary; Foundry v0.0.582)** **A thrown weapon leaves your hand and lands in the target's space** (B3-015, Lucas: "Leave it, dropping on the square of the target"; it replaces the 2026-11-19 decision "a thrown weapon stays in your hand for the rules"): whatever the Tier; for a target larger than 1 square, in a square of its space the thrower chooses; Interact picks it up (grab an object within Reach).
 - [x] **(the book, Chapter 4 and the Glossary; Foundry v0.0.582)** **Magic decisions 55 and 56 written** (Lucas: "Yes"): completing a Sleep removes all Nonlethal damage; the Breather is deleted (Recovery is a Sleep and a Rest).

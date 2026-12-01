@@ -795,6 +795,23 @@ The suggested next playtest (the Elite with fodder, `playtest-14.md` section 5) 
 
 **Playtest 20 (2026-12-01; `playtest-20.md`): playtest 14's line-up (3 Standards, 2 Grunts) at the ford. About 2.9 rounds, 1.8 Rally Points a PC in the new unit (about 2.3 in the old), 0 Downs** (Aveline down to 1 Health before Lay On Hands). **The count held on the orcs** (99 dealt against about 102 for their six turns); **the Grave Wisps dealt 12 of about 42**, which is the whole gap. **War Howl was 43 of the orcs' 99** (an area against Mind Saves the PCs fail: five Tier 1s in six); the Standard's "about 17 a turn" counts one target, so an area on two or three PCs needs its own price when the Orc Warrior's Actions are reviewed. **The Encounter Log's band label still uses the old edges in the new unit** (it called this "Normal"); Claude's proposed edges converted to the third: Easy up to ¾, Normal up to 1⅓, Hard up to 1⅔, Deadly above, about 2¼ the ceiling (for Lucas, with the playtests).
 
+### The bands, as a share of Health (Lucas, 2026-12-01: "A"; Foundry v0.0.598)
+
+**The question:** after the Rally Point became a third, the bands' edges (set in the old unit, a quarter) read every fight about a quarter easier; playtest 20 was labelled "Normal" though it is the fight Lucas called Deadly in playtest 16. Claude asked what a band measures: **A, how dangerous the fight is** (the share of the party's Health it takes), or **B, what it costs the day** (Rally Points a PC, the edges kept as numbers, so every fight one band easier).
+
+**DECIDED (A):** a band names the fight's danger and is written **as a share of the party's Health Pool taken** (all the damage that reached the PCs' Health, healed or not, over the Health Pools added together), so a change to the Rally Point never moves it again. **Easy up to 25%; Normal up to 45% (aim about 37%); Hard up to 55%; Deadly above 55%, with about 75% the most a fight is built for.** (Claude's proposal of 2026-11-30 in the quarter, converted: 1 RP = 25%.) **The cost in Rally Points a PC stays a separate number: the day's cost, for the budget** (how many fights a day).
+
+| Fight | Health taken | Band |
+|---|---:|---|
+| Playtest 17 (goblins, wisps, one orc) | 22% | Easy |
+| Playtest 18 (the Elite with fodder) | 37% | Normal |
+| Playtest 19 (the same, 3-tick Minions) | 53% | Hard |
+| Playtest 20 (3 Standards, 2 Grunts) | 61% | Deadly |
+| Playtest 16 (4 Standards) | 65% | Deadly, near the ceiling |
+| Playtest 15 (the Elite with fodder, high ogre dice) | 95% | above the ceiling (1 Down) |
+
+**What follows [Claude's reading]:** the book's normal fight (one Standard a PC) is Deadly; a Normal fight is about 37% of the party's Health, a little over half of playtest 16's. That is the budget's job (MASTER-PLAN 2.3): the CV of each band, with the two prices playtests 17 and 20 showed (a Minion against Strafe; an area like War Howl on two or three PCs).
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"

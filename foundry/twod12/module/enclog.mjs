@@ -178,16 +178,15 @@ export function exportText(log, { abbr = {}, short = true, details = false, full
 }
 
 /* ------------------------------------------------------------------ pure: v0.0.488 analytics (Health Pressure %, Offense, Matrix, Section R) */
-/** v0.0.524: a fight's difficulty by its cost in Rally Points a PC (book/bestiary-design.md, "The designers' measure of a fight":
- *  Easy up to 1¼, Normal above 1¼ up to 2, Hard above 2 up to 3, Deadly above 3). The cost: all the damage that reached the
- *  PCs' Health, healed or not, divided by what one Rally Point of each PC removes (ceil(Health Pool / 3) each, v0.0.583), added together. */
-export const DIFFICULTY_LEGEND = "Difficulty by cost in Rally Points a PC: Easy up to 1¼ · Normal up to 2 · Hard up to 3 · Deadly above 3";
-export function fightDifficulty(cost) {
-  const c = Number(cost) || 0, txt = `${c.toFixed(1)} RP a PC`;
-  if (c <= 1.25) return { label: "Easy", cost: c, text: `${txt} · Easy`, cls: "good" };
-  if (c <= 2) return { label: "Normal", cost: c, text: `${txt} · Normal`, cls: "gold" };
-  if (c <= 3) return { label: "Hard", cost: c, text: `${txt} · Hard`, cls: "warn" };
-  return { label: "Deadly", cost: c, text: `${txt} · Deadly`, cls: "bad" };
+/** v0.0.598 (Lucas, 2026-12-01: "A"; book/bestiary-design.md, "The bands, as a share of Health"): a fight's band is the share of the
+ *  party's Health Pool it took (all the damage that reached the PCs' Health, healed or not, over the PCs' Health Pools added together):
+ *  Easy up to 25%, Normal up to 45%, Hard up to 55%, Deadly above 55% (about 75% the most a fight is built for). The cost in Rally Points
+ *  a PC (ceil(Health Pool / 3) each, v0.0.583) is still shown: it is the day's cost, for the budget, not the band. */
+export const DIFFICULTY_LEGEND = "Band by the share of the party's Health taken: Easy up to 25% · Normal up to 45% · Hard up to 55% · Deadly above 55%";
+export function fightDifficulty(takenPct, rpCost = 0) {
+  const p = Number(takenPct) || 0, c = Number(rpCost) || 0, txt = `${c.toFixed(1)} RP a PC`;
+  const band = p <= 25 ? ["Easy", "good"] : p <= 45 ? ["Normal", "gold"] : p <= 55 ? ["Hard", "warn"] : ["Deadly", "bad"];
+  return { label: band[0], cost: c, pct: p, text: `${txt} · ${band[0]}`, cls: band[1] };
 }
 
 /** Pure: compute full encounter telemetry from log entries and unified creature metadata. */
@@ -356,7 +355,7 @@ export function computeEncounterStats(log, creatures = []) {
     };
   };
   const party = sumGroup(pcs), enemies = sumGroup(npcs);
-  return { rounds, rows, pcs, npcs, party, enemies, difficulty: fightDifficulty(party.rpCost), sectionR };
+  return { rounds, rows, pcs, npcs, party, enemies, difficulty: fightDifficulty(party.takenPct, party.rpCost), sectionR };
 }
 
 /** Pure: Markdown Analysis Bundle (default Copy for Analysis). */

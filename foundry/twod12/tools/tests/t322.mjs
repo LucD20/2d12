@@ -1,4 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t322.mjs)
+// v0.0.598 (Lucas, 2026-12-01: "A"): the band is the share of the party's Health taken (Easy 25%, Normal 45%, Hard 55%, Deadly above); the Rally Point cost stays shown.
 // v0.0.524 (Lucas, 2026-11-26: "Band: this shouldn't be in the book [...] It is a designers thing only. But for our notes, it should be 3 for deadly."):
 // the Encounter Log names a fight by its cost in Rally Points a PC (book/bestiary-design.md, "The designers' measure of a fight"):
 // all the damage that reached the PCs' Health, divided by what one Rally Point of each PC removes (ceil(Health Pool / 4) each, added).
@@ -15,7 +16,7 @@ globalThis.game ??= { system: { version: "0.0.524" }, user: { id: "gm", isGM: tr
 const EL = await import(ROOTURL + "module/enclog.mjs");
 
 // 1. The edges
-const edges = [0, 1, 1.25, 1.26, 2, 2.01, 3, 3.01, 4.5].map(c => `${c}: ${EL.fightDifficulty(c).text} (${EL.fightDifficulty(c).cls})`);
+const edges = [0, 25, 25.1, 45, 45.1, 55, 55.1, 75, 95].map(p => `${p}%: ${EL.fightDifficulty(p, 1.8).text} (${EL.fightDifficulty(p, 1.8).cls})`);
 console.log("1. edges:", edges.join(" | "));
 
 // 2. Playtest 8's party (Health 35, 35, 29, 29: one Rally Point each removes 9 + 9 + 8 + 8 = 34), 45 to Health in all
