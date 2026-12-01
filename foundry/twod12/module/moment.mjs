@@ -847,7 +847,9 @@ async function moveBack(msg, st, toStart = false) {
     let T = null; try { T = await import("./template.mjs"); } catch (e) { T = null; }
     const cellsAt = c => { if (!T?.cellAt || !Number.isFinite(c.x)) return null; const tl = T.cellAt({ x: c.x + 2, y: c.y + 2 }), out = []; for (let a = 0; a < Math.max(1, Math.round(doc.height || 1)); a++) for (let k = 0; k < Math.max(1, Math.round(doc.width || 1)); k++) out.push({ i: tl.i + a, j: tl.j + k }); return out; };
     const { pickBar } = await import("./pickbar.mjs");
-    const id = await pickBar({ icon: "fa-rotate-left", text: `<b>${esc(b.name)}</b>: back to which square? Where the Reaction could come (click it here or on the map).`, options: choices.map(c => ({ id: c.id, label: c.label, tip: c.tip, cells: cellsAt(c) ?? undefined })) });
+    // v0.0.591 (the Situational tab, G5 Move back, Lucas's batch 3): the creature the title, "Move back" its tag, one sentence; the options a 2 x 2
+    // grid of equal buttons, Cancel its last cell
+    const id = await pickBar({ icon: "fa-rotate-left", grid: true, text: `<b>${esc(b.name)}</b> <span class="lb-tag">Move back</span>Back to where a Reaction could come:`, options: choices.map(c => ({ id: c.id, label: c.label, tip: c.tip, cells: cellsAt(c) ?? undefined })) });
     if (!id) return;
     pick = choices.find(c => c.id === id) ?? null;
   }
@@ -1178,8 +1180,14 @@ export function backSquareIndex(path, rows, dist, nearer = () => true) {
 }
 /** v0.0.280 (Lucas: pick the square in the bottom bar): pure: every square of the path where one of the Reactions could come (path indices, last first). */
 export function backSquareIndices(path, rows, dist, nearer = () => true) {
-  const out = new Set();
+  return [...backSquareBy(path, rows, dist, nearer).keys()].sort((a, b) => b - a);
+}
+/** v0.0.591 (the Situational tab, G5 Move back, Lucas's batch 3): the same squares, each with the names of the Reactions that could come there
+ *  (a row's name), as a Map: index -> [names]. Pure. */
+export function backSquareBy(path, rows, dist, nearer = () => true) {
+  const by = new Map(), add = (i, r) => { if (!by.has(i)) by.set(i, []); const nm = String(r.name ?? ""); if (nm && !by.get(i).includes(nm)) by.get(i).push(nm); };
   for (const r of rows) {
+    const out = { add: i => add(i, r) };
     const range = Number(r.range) || Infinity, min = Number(r.min) || 0;   // v0.0.303: min, a threat that doesn't reach adjacent squares (a Long weapon)
     if (r.moment === "enemyMoves") for (let i = 0; i < path.length - 1; i++) { const d = dist(r, path[i]); if (d <= range && d >= min) out.add(i); }
     if (r.moment === "enemyCloser") for (let i = 1; i < path.length; i++) { if (dist(r, path[i]) <= range && nearer(r, path[i])) out.add(i); }
@@ -1188,12 +1196,13 @@ export function backSquareIndices(path, rows, dist, nearer = () => true) {
     if (r.moment === "enemyAdjacent") { const i = path.findIndex((p, k) => k > 0 && dist(r, p) <= 1); if (i > 0) out.add(i - 1); }
     if (r.moment === "enemyAway") for (let i = 1; i < path.length; i++) { const d0 = dist(r, path[i - 1]); if (d0 <= range && dist(r, path[i]) > d0) out.add(i - 1); }
   }
-  return [...out].sort((a, b) => b - a);
+  return by;
 }
 /** v0.0.280: pure: the bottom bar's choices for Move back: each possible square (the last one first), then where the movement started. */
 export function backChoices(back) {
   const total = Math.max(1, Number(back?.total) || 1), list = (back?.squaresAt ?? []).filter(s => s.idx > 0 && s.idx < total + 1);
-  const opts = list.map(s => ({ id: `i${s.idx}`, idx: s.idx, x: s.x, y: s.y, steps: total - s.idx, label: `${total - s.idx} sq. back`, tip: `Back to this square (the Reaction comes here): ${total - s.idx} sq. refunded` }));
+  // v0.0.591 (the Situational tab, G5 Move back, batch 3): a square is named by the Reaction that could come there ("Rebuke · 3 sq.")
+  const opts = list.map(s => ({ id: `i${s.idx}`, idx: s.idx, x: s.x, y: s.y, steps: total - s.idx, label: s.by ? `${s.by} \u00b7 ${total - s.idx} sq.` : `${total - s.idx} sq. back`, tip: `Back to this square (the Reaction comes here): ${total - s.idx} sq. refunded` }));
   opts.push({ id: "start", idx: 0, x: back?.start?.x, y: back?.start?.y, steps: total, label: "Where it started", tip: `Back to where this movement started: all ${total} sq. refunded` });
   return opts;
 }
@@ -1255,12 +1264,13 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     // v0.0.273 (Lucas): Move back: to where this movement started, with the movement it had then (the squares since are refunded)
     // v0.0.279 (Lucas): to the last square where a Reaction offered could come (Shift+click: where this movement started), its share refunded
     const nearer = (r, sq) => { const i = sqs.indexOf(sq), prev = i > 0 ? sqs[i - 1] : fromAt; return sideToks(r.token.document.disposition).some(s => tokenDistance(sq, s) < tokenDistance(prev, s)); };   // v0.0.520 (B1-038): nearer than the square it came from
-    const idxs = stand || sqs.length < 2 ? [] : backSquareIndices(sqs, open.map(r => { const t = r.item.system.momentThreat ? threatProfile(r.actor) : null; return { moment: r.moment, range: t ? t.max : (Number(r.item.system.momentRange) || 0), min: t ? t.min : 0, token: r.token }; }), (r, sq) => tokenDistance(r.token, sq), nearer);
+    const byIdx = stand || sqs.length < 2 ? new Map() : backSquareBy(sqs, open.map(r => { const t = r.item.system.momentThreat ? threatProfile(r.actor) : null; return { moment: r.moment, range: t ? t.max : (Number(r.item.system.momentRange) || 0), min: t ? t.min : 0, token: r.token, name: r.item?.name ?? "" }; }), (r, sq) => tokenDistance(r.token, sq), nearer);
+    const idxs = [...byIdx.keys()].sort((a, b) => b - a);
     const idx = idxs[0] ?? 0;
     const at = sqs[idx] ?? fromAt, steps = Math.max(0, sqs.length - 1 - idx), total = Math.max(1, sqs.length - 1);
     // the Bestiary's rebuild: a movement whose Reactions all leave the mover where it is (enemyEnters: Backhand) has no Move back
     const noBack = open.length > 0 && open.every(r => MOMENTS[r.moment]?.noBack);
-    const back = !stand && origin && !noBack ? { tokenUuid: doc.uuid, x: at.x, y: at.y, start: { x: fromAt.x, y: fromAt.y }, steps, total, combatantId: before?.combatantId ?? "", flags: before?.flags ?? null, movementId: before?.movementId ?? "", histLen: Number(before?.histLen) || 0, squares: idx ? steps : tokenDistance(fromAt, toAt), squaresAt: idxs.slice(0, 12).map(i => ({ idx: i, x: sqs[i].x, y: sqs[i].y })), name: cleanName(doc.name ?? actor.name), used: false } : null;
+    const back = !stand && origin && !noBack ? { tokenUuid: doc.uuid, x: at.x, y: at.y, start: { x: fromAt.x, y: fromAt.y }, steps, total, combatantId: before?.combatantId ?? "", flags: before?.flags ?? null, movementId: before?.movementId ?? "", histLen: Number(before?.histLen) || 0, squares: idx ? steps : tokenDistance(fromAt, toAt), squaresAt: idxs.slice(0, 12).map(i => ({ idx: i, x: sqs[i].x, y: sqs[i].y, by: (byIdx.get(i) ?? []).join(", ") })), name: cleanName(doc.name ?? actor.name), used: false } : null;
     // v0.0.275: the base slab ("Moves N sq.", Move back on it) and the path for the map overlay (the squares, the ghost where it started)
     const gs = globalThis.canvas?.grid?.size ?? 100, face = faceOf({ actor, token: doc.object ?? tokenOf(actor) }) ?? {};
     const base = stand ? { kind: "stand", face } : { kind: "move", face: { ...face, uuid: doc.uuid }, squares: tokenDistance(fromAt, toAt), path: pathSquares(waypoints?.length ? waypoints : [fromAt, toAt], gs, doc.width || 1, doc.height || 1), start: { x: fromAt.x, y: fromAt.y, w: doc.width || 1, h: doc.height || 1 } };

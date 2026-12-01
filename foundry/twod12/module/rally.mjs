@@ -92,7 +92,7 @@ export async function handleRally(cfg, ctx = {}) {
       const { pickBar } = await import("./pickbar.mjs");
       const pick = await pickBar({
         icon: "fa-heart-pulse",
-        text: `<b>${shortName(srcItem) || "Rally"}</b>: Who uses a Rally Point? (click here or the token)`,
+        text: `<b>${shortName(srcItem) || "Rally"}</b>: Who uses a Rally Point?`,
         options: cands.map((c, i) => ({ id: String(i), label: c.actor === source ? `You (${shortName(c.actor)})` : shortName(c.actor), cls: c.actor === source ? "you" : "", token: c.tok ?? undefined }))
       });
       if (pick == null || pick === "done") return false;

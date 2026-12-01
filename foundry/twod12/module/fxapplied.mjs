@@ -61,7 +61,7 @@ export class AppliedEffectSheet extends TwoD12ItemSheet {
       const mine = new Set((this.fx.parent?.getActiveTokens?.() ?? []).map(t => t.id));
       const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && !mine.has(t.id));
       if (!toks.length) return ui.notifications.warn("No other token on the map.");
-      const id = await pickBar({ icon: "fa-crosshairs", text: `<b>${foundry.utils.escapeHTML?.(this.fx.name) ?? this.fx.name}</b>: its new origin? Click its token.`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })) });
+      const id = await pickBar({ icon: "fa-crosshairs", text: `<b>${foundry.utils.escapeHTML?.(this.fx.name) ?? this.fx.name}</b>: Its new origin?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })) });
       const t = toks.find(x => x.id === id);
       if (!t) return;
       await this.fx.update({ origin: t.actor.uuid, name: `${String(this.fx.name).replace(/\s*\([^)]*\)\s*$/, "")} (${t.name})` });   // v0.0.317: "Frightened (Ogre)"

@@ -62,7 +62,7 @@ console.log("moveMoment checks isInertMover & dragSlabs guards kindRank:",
 
 // 4. move.mjs: moveBanner mounts freeMoveBar for End movement in Situational tab
 const mv = src("module/move.mjs");
-console.log("moveBanner mounts freeMoveBar:", mv.includes("closeSit = freeMoveBar(c, kind, what, { drag, onEnd: () => finish(true)") && mv.includes("try { closeSit?.(); }"));
+console.log("moveBanner mounts freeMoveBar:", mv.includes("closeSit = freeMoveBar(c, kind, what, { title: name, note, drag, onEnd: () => finish(true)") && mv.includes("try { closeSit?.(); }"));
 
 // 5. CSS: calculated inline button size & centered .tp-tgt crosshair
 const css = src("styles/system.css"), ch = src("styles/chrome.css");

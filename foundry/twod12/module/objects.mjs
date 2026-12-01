@@ -43,7 +43,7 @@ export async function handlePlace(cfg, ctx = {}) {
   const cells = (cfg.adjacent ? ringCells(T.tokenCells(target)) : []).filter(c => !occupied.has(`${c.i},${c.j}`) && !wallBlocks(from, T.cellCenter(c.i, c.j)));
   if (!cells.length) return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-cube", `<b>${esc(src.name)}</b>: no empty square next to <b>${esc(target?.name)}</b> in ${esc(user.name)}'s Line of Effect.`, "fxm") });
   const { pickBar } = await import("./pickbar.mjs");
-  const id = await pickBar({ icon: "fa-cube", text: `<b>${esc(src.name)}</b>: click its square (next to ${esc(target?.name ?? "the target")}).`, options: cells.map(c => ({ id: `${c.i},${c.j}`, label: "Here", cells: [c], mapOnly: true })), cancel: "Cancel" });   // v0.0.476: the squares are clicked on the map, one Cancel button
+  const id = await pickBar({ icon: "fa-cube", text: `<b>${esc(src.name)}</b>: A square next to ${esc(target?.name ?? "the target")}.`, options: cells.map(c => ({ id: `${c.i},${c.j}`, label: "Here", cells: [c], mapOnly: true })), cancel: "Cancel" });   // v0.0.476: the squares are clicked on the map, one Cancel button
   if (!id || id === "no" || id === "done") return;
   const [i, j] = id.split(",").map(Number), tl = canvas.grid.getTopLeftPoint({ i, j });
   const data = { type: "placeObject", uuid: cfg.uuid, sceneId: canvas.scene.id, x: tl.x, y: tl.y, by: user.uuid, byName: user.name, one: !!cfg.one, eoe: !!cfg.eoe, dc: cfg.defense === "action" ? actionDcOf(ctx.attrVal) : null };

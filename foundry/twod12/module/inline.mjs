@@ -462,7 +462,7 @@ async function prerollTiers(cfg, targets = []) {
       try {
         const { pickBar } = await import("./pickbar.mjs");
         const tokOf = u => { try { const d = fromUuidSync(u); return d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { return null; } };
-        const pick = await pickBar({ icon: "fa-burst", cancel: false, text: `<b>Empowered</b>: ${esc(empUser?.name ?? "")}'s ${esc(cfg.source || "Action")} damages several creatures. Which one takes the 1d6! (Chapter 8)? Choose before their Saves: click its token or its picture.`,
+        const pick = await pickBar({ icon: "fa-burst", cancel: false, text: `<b>Empowered</b>: ${esc(empUser?.name ?? "")}'s ${esc(cfg.source || "Action")} damages several creatures. Which one takes the 1d6! (Chapter 8)? Choose before their Saves.`,
           options: list.map((t, i) => { const tk = tokOf(t.uuid); return { id: String(i), label: t.name ?? tk?.name ?? "?", token: tk ?? undefined, img: tk?.document?.texture?.src || "" }; }) });
         if (pick !== null && pick !== undefined && list[Number(pick)]) pickUuid = list[Number(pick)].uuid;
       } catch (e) { console.warn("twod12 | Empowered pick", e); }
@@ -661,7 +661,7 @@ async function allyRecipients(cfg, ctx, what = "the effect") {
   if (cands.length <= 1) return { origin, who: cands };
   // v0.0.247 (Lucas): the question is a bar at the bottom (pickbar.mjs), not a Foundry window
   const { pickBar } = await import("./pickbar.mjs");
-  const pick = await pickBar({ icon: "fa-shield-heart", text: `Who gains <b>${esc(what)}</b>? ${cfg.area > 0 ? `You, or an ally within ${cfg.area} of the target` : "You, or one ally"} (click here or the token).`,
+  const pick = await pickBar({ icon: "fa-shield-heart", text: `Who gains <b>${esc(what)}</b>? ${cfg.area > 0 ? `You, or an ally within ${cfg.area} of the target` : "You, or one ally"}.`,
     options: cands.map((a, n) => ({ id: String(n), label: a === origin ? `You (${a.name})` : a.name, cls: a === origin ? "you" : "", token: tokenOfActor(a) })) });   // v0.0.248: the token on the map can be clicked too
   if (pick == null || pick === "done") return { origin, who: [], cancelled: true };
   return { origin, who: [cands[Number(pick)]] };

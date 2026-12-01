@@ -27,7 +27,7 @@ import { allEffects } from "./passives.mjs";
 import { moveLimitBreaks } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
-import { askHtml, tiesHtml, setTies, chargeButtons, splitLead, offMap } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
+import { askHtml, tiesHtml, setTies, chargeButtons, splitLead, offMap, freeMoveText, forcedDir, forcedLine, forcedStat } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 /** The Movement limits of a creature that work now, each with its origin's token: [{ dir, name, token }] (Frightened: can't move closer to its source). */
 // v0.0.361 (PACK PERF, D34): a drag measures many steps in a row, each asking for the mover's limits (8 of its 8.4 µs a step went to allEffects):
 // they are read once and kept 200 ms. The source's token is kept, not its square, so a source that moves is still measured where it stands.
@@ -625,6 +625,17 @@ async function looseMove(token, n, kind, cfg) {
 /** Take the movement area off the canvas. */
 export function clearLooseMove() { clearRange(); looseId = null; }
 
+/** v0.0.591 (the Situational tab, R1 / P29 A): the name of the Action a movement comes from (its chat card's Action), "" when none is known. */
+function actionNameOf(ctx, actor = null) {
+  const f = ctx?.message?.getFlag?.(F, "action");
+  if (ctx?.item?.name) return String(ctx.item.name);
+  if (!f?.itemId) return "";
+  try {
+    const a = (f.actorUuid ? fromUuidSync(f.actorUuid) : null) ?? actor;
+    return String((a?.actor ?? a)?.items?.get?.(f.itemId)?.name ?? "");
+  } catch (e) { return ""; }
+}
+
 /** Offer to stow the weapon drawn by the Action's Setup once its Evade finishes (or End movement is clicked). */
 async function promptStowAfter(c) {
   const stow = c?.getFlag?.(F, "stowAfter");
@@ -633,7 +644,8 @@ async function promptStowAfter(c) {
   const w = c.actor.items?.get?.(stow.weaponId);
   if (!w || !w.system?.wielded) return;
   const { pickBar } = await import("./pickbar.mjs");
-  const pick = await pickBar({ icon: "fa-hand", text: `Stow <b>${esc(w.name)}</b> (drawn with Setup)?`, options: [{ id: "stow", label: `Stow ${w.name}` }, { id: "keep", label: "Keep in hand" }], cancel: "" });
+  // v0.0.591 (the Situational tab, R1 / P29 A, R11 / P7 C): the Action's name the title; no way-out button ("Keep in hand" is the no)
+  const pick = await pickBar({ icon: "fa-hand", text: `${stow.source ? `<b>${esc(stow.source)}</b>: ` : ""}Stow ${esc(w.name)} (drawn with Setup)?`, options: [{ id: "stow", label: `Stow ${w.name}` }, { id: "keep", label: "Keep in hand" }], cancel: false });
   if (pick !== "stow") return;
   const { weaponMove } = await import("./loadout.mjs");
   await w.update(weaponMove("worn"));
@@ -655,7 +667,7 @@ async function chargeStopRange(actor) {
     let pick = list[0];
     if (chargeNeedsPick(list)) {
       const { pickBar } = await import("./pickbar.mjs");
-      const id = await pickBar({ icon: "fa-person-running-fast", text: `<b>Charge: which Melee weapon do you attack with?</b> The Charge stops where the target is within its Range, and its Basic Attack (1A) is made with it.`, options: list.map(x => ({ id: x.key, label: `${x.label} (Range ${x.normal})` })) });
+      const id = await pickBar({ icon: "fa-person-running-fast", text: `<b>Charge</b>: Which Melee weapon do you attack with? The Charge stops where the target is within its Range, and its Basic Attack (1A) is made with it.`, options: list.map(x => ({ id: x.key, label: `${x.label} (Range ${x.normal})` })) });
       pick = list.find(x => x.key === id) ?? list[0];
     }
     return { ...pick, use: chargeUseWeapon(list, pick) };
@@ -689,8 +701,10 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   if (cfg.passEnemies) await c.setFlag(F, "passEnemies", true);   // batch 4: Tumble
   if (cfg.sneak) await c.setFlag(F, "sneaking", true);   // v0.0.513 (Sneak): Hide holds during this movement (hide.mjs reviewHide); cleared at the turn's end
   const fAct = ctx?.message?.getFlag?.(F, "action");
-  if (cfg.stow && fAct?.drawnWeaponId) await c.setFlag(F, "stowAfter", { weaponId: fAct.drawnWeaponId });
-  let nfNote = "";
+  // v0.0.591 (the Situational tab, R1 / P29 A): the Action's name, the free movement's title (and the stow question's)
+  const actName = actionNameOf(ctx, actor);
+  if (cfg.stow && fAct?.drawnWeaponId) await c.setFlag(F, "stowAfter", { weaponId: fAct.drawnWeaponId, source: actName });
+  let noFar = null, lineTo = "";
   if (cfg.noFarther === "target" && token) {
     const tRef = (ctx?.targets ?? fAct?.targets ?? [])[0];
     let tgtTok = null;
@@ -699,7 +713,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     if (tgtTok) {
       const maxDist = Math.round(tokenDistance(token, tgtTok));
       await c.setFlag(F, "noFarther", { targetId: tgtTok.id, targetName: tgtTok.name, maxDist });
-      nfNote = `; ending no farther from ${tgtTok.name} (${maxDist} sq.)`;
+      noFar = { name: tgtTok.name, dist: maxDist };
     }
   }
   // v0.0.588 (Lay On Hands): @Move[...|line:target]: the movement goes in a straight line from where it starts toward its target
@@ -708,7 +722,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     let tgtTok = null;
     try { const d = tRef?.uuid ? fromUuidSync(tRef.uuid) : null; tgtTok = d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { tgtTok = null; }
     tgtTok ??= [...(game.user.targets ?? [])].find(t => t.id !== token.id) ?? null;
-    if (tgtTok) { await c.setFlag(F, "lineTo", { targetId: tgtTok.id, targetName: tgtTok.name, x: token.document.x, y: token.document.y }); nfNote += `; in a straight line toward ${tgtTok.name}`; }
+    if (tgtTok) { await c.setFlag(F, "lineTo", { targetId: tgtTok.id, targetName: tgtTok.name, x: token.document.x, y: token.document.y }); lineTo = tgtTok.name; }
   }
   if (kind === "charge") {
     // v0.0.219 (Lucas): giving up a Charge before it moves refunds the AP its Action cost (from its card).
@@ -723,17 +737,16 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   const sq = `${n} square${n === 1 ? "" : "s"}`;
   if (cfg.quiet && kind !== "charge") { showRange(c, n, null, diagParOf(c)); return true; }   // v0.0.224: a Setup's movement (its bar says it), no chat line
   // v0.0.195 (Lucas): from a movement-only Action, the banner instead of a chat line; one short line is posted when the movement ends.
-  if (cfg.banner && kind !== "charge") { showRange(c, n, null, diagParOf(c)); moveBanner(c, kind, n, cfg.banner, { ap: cfg.bannerAp ?? 0 }); return true; }
+  if (cfg.banner && kind !== "charge") { showRange(c, n, null, diagParOf(c)); moveBanner(c, kind, n, cfg.banner, { ap: cfg.bannerAp ?? 0, note: cfg.bannerNote ?? "", crawl: kind === "walk" && cfg.ignoreTerrain === "dt" }); return true; }
   if (kind === "charge") {
     // v0.0.218 (Lucas): aimed like a Line (the Charge picker), not dragged. v0.0.219: no chat line (the picker's bar says it all).
     if (!openChargePicker(c, token)) { await post(`<b>${esc(c.name)}</b> can Charge: in a straight line, at least ${cfg.min || 3} and up to ${sq}. ${endBtn(c)}`); showRange(c, n, null, diagParOf(c)); }
     return true;
   }
   // v0.0.225 (Lucas: "End movement" and "Advance instead" were still chat buttons): a bottom bar, as a Setup's movement (Cut Through).
-  const what = kind === "evade"
-    ? `Evade up to ${sq}: no reactions; ${cfg.ignoreTerrain === "dt" ? "ignoring Difficult Terrain" : cfg.ignoreTerrain ? "through any creature's space (not ending in one), ignoring Difficult Terrain" : "not into or through Difficult Terrain"}${nfNote}. Drag your token.`
-    : `Advance up to ${sq} without spending AP${nfNote}. Drag your token.`;
-  freeMoveBar(c, kind, what);
+  // v0.0.591 (the Situational tab, G1, Lucas's batch 3): the sentence without its rule clause or "Drag your token."; the title, the Action's name
+  const what = freeMoveText({ kind, n, free: true, noFarther: noFar, lineTo, crawl: kind === "walk" && cfg.ignoreTerrain === "dt" });
+  freeMoveBar(c, kind, what, { title: actName || c.name });
   showRange(c, n, null, diagParOf(c));
   return true;   // granted: the area is on the map
 }
@@ -749,7 +762,9 @@ function freeMoveBar(c, kind, text) {
   bar.className = "twod12-linebar twod12-setupbar twod12-freebar";
   // v0.0.529 (the sit-fixed mockup, rule A): the frame: the name, the sentence, the squares left (a line of its own), the keys, then Advance instead
   // (its two wordings one slot), Undo move (off before a move, never hidden) and End movement at the right end
-  bar.innerHTML = askHtml({ icon: kind === "evade" ? "fa-wind" : "fa-person-running", head: esc(c.name), text: esc(text), lines: 2, stat: "", statCls: "cnt lb-count",
+  // v0.0.591 (the Situational tab, R1 / P29 A, G1 / P24 B): the title is the Action's name (the creature's when there is none); a Crawl's, a
+  // Tumble's or a Sneak's Special a muted second line
+  bar.innerHTML = askHtml({ icon: kind === "evade" ? "fa-wind" : "fa-person-running", head: esc(barOpts.title || c.name), text: esc(text), note: barOpts.note ? esc(barOpts.note) : "", lines: 2, stat: "", statCls: "cnt lb-count",
     keys: "<kbd>Ctrl+Z</kbd> Undo \u00b7 <kbd>Esc</kbd> End movement",
     left: `${kind === "evade" ? '<button type="button" class="lb-go lb-adv"><i class="fa-solid fa-person-running"></i> Advance</button>' : ""}<button type="button" class="lb-go lb-undo" disabled><i class="fa-solid fa-rotate-left"></i> Undo</button>`,
     give: '<button type="button" class="lb-give lb-end">End move</button>' });
@@ -778,7 +793,7 @@ function freeMoveBar(c, kind, text) {
       bar.dataset.evadeN = String(num(game.combat?.combatants.get(c.id)?.getFlag(F, "evadeMove")));
       (barOpts.onSwap ? barOpts.onSwap(true) : evadeAsAdvance(c.id)).catch?.(() => {});
       if (b) b.innerHTML = '<i class="fa-solid fa-wind"></i> Evade';
-      if (t) t.innerHTML = "Advance now (triggers reactions). Drag your token.";
+      if (t) t.innerHTML = esc(freeMoveText({ kind: "walk", n: num(bar.dataset.evadeN) }));   // v0.0.591 (Lucas, batch 3: no "triggers reactions")
     } else {
       const n = num(bar.dataset.evadeN);
       (barOpts.onSwap ? barOpts.onSwap(false, n) : advanceAsEvade(c.id, n)).catch?.(() => {});
@@ -834,7 +849,7 @@ export const moveLine = (who, mode, name, ap, granted, moved = null) => {
  * ONE chat line: "Kai uses Advance (1 AP: up to 7 squares)", changed to "Kai Advanced 4 of 7 squares (1 AP)" when it ends (used up, End,
  * or the turn changes). This keeps that line and the end of the movement, on the client of whoever moved.
  */
-export function moveBanner(c, kind, granted, name, { drag = false, ap = 0, skipLive = false } = {}) {
+export function moveBanner(c, kind, granted, name, { drag = false, ap = 0, skipLive = false, note = "", crawl = false } = {}) {
   moveBar?.finish(false);
   // drag: started by moving the token (an Advance paid by the drag): the Speed left of that Advance (moveLeft) counts too.
   const left = () => num(c.getFlag(F, "freeMove")) + num(c.getFlag(F, "evadeMove")) + (drag ? num(c.getFlag(F, "moveLeft")) : 0);
@@ -871,16 +886,15 @@ export function moveBanner(c, kind, granted, name, { drag = false, ap = 0, skipL
     c, finish, cancel, writeLine, logged: () => logged,
     toAdvance: () => { name = name === "Evade" ? "Advance" : name; },
     add: (n, moreAp = 0) => { granted += n; ap += moreAp; after = getAP(c); },
-    info: () => ({ kind, granted, name, drag, ap, after }),
+    info: () => ({ kind, granted, name, drag, ap, after, note, crawl }),
     restore: st => { if (!st) return; granted = st.granted; ap = st.ap; name = st.name; after = st.after; }
   };
   // v0.0.495 (Lucas): Basic Actions Advance / Evade / Crawl also surface "End movement" (and "Advance instead") in the HUD Situational tab
+  // v0.0.591 (the Situational tab, G1, Lucas's batch 3): "Evade up to 3 squares." (no rule clause), "Crawl 1 square." (not an Advance), the
+  // Action's name the title, its Special (Crawl, Tumble, Sneak) a muted second line; no "Drag your token."
   if (left() > 0) {
-    const sq = `${granted} square${granted === 1 ? "" : "s"}`;
-    const what = kind === "evade"
-      ? `${name} up to ${sq}: no reactions; not into or through Difficult Terrain. Drag your token.`
-      : `${name} up to ${sq}. Drag your token.`;
-    closeSit = freeMoveBar(c, kind, what, { drag, onEnd: () => finish(true), onSwap: (toAdv, n) => (toAdv ? evadeToAdvance(c.id) : advanceAsEvade(c.id, n)) }) ?? null;
+    const what = freeMoveText({ kind, n: granted, crawl });
+    closeSit = freeMoveBar(c, kind, what, { title: name, note, drag, onEnd: () => finish(true), onSwap: (toAdv, n) => (toAdv ? evadeToAdvance(c.id) : advanceAsEvade(c.id, n)) }) ?? null;
   }
   on("updateCombatant", cb => { if (cb.id !== c.id || moveBar?.c !== c) return; if (left() <= 0) finish(false); });
   // v0.0.362: the movement shows in the Turn Breakdown as soon as it starts (live: the dock counts its squares)
@@ -1028,25 +1042,27 @@ const MOVE_LABEL = { push: "Pushed", pull: "Pulled", slid: "Slid", reposition: "
  * pointer moves), the book's rule, and End forced movement (it moves 0: a Forced Movement's value is a maximum). Returns { set(text), close() }.
  */
 function forcedBar(mode, target, origin, N, onEnd) {
-  if (typeof document === "undefined") return { set() {}, close() {} };
+  if (typeof document === "undefined") return { set() {}, warn() {}, close() {} };
   document.querySelector(".twod12-forcedbar")?.remove();
   const label = mode === "reposition" ? "Repositioned" : MOVE_LABEL[mode];
   // v0.0.530 (Lucas on v0.0.529, sf-forced, his picture: the text began "in any direction: ..." under its title): the title says who moves and how
   // far, the text is a sentence of its own (capitalized), never the rest of the title's sentence
-  const how = { push: `Away from <b>${esc(origin.name)}</b>: click the square where it ends`, pull: `Toward <b>${esc(origin.name)}</b>: click the square where it ends (its own square: a Collision)`,
-    slid: "In any direction: click the squares of its path one by one, then the last one again (Enter)", reposition: "Within the area: click its new square" }[mode] ?? "";
+  // v0.0.591 (the Situational tab, G3 / P10 A and Lucas's batch 3): no small print and no how-to: the direction alone ("Away from X.", "Toward X.",
+  // "In any direction.", "Within the area."), on the count's line when both fit one line (sitframe.mjs forcedLine), else the text; the status is
+  // the count only ("Push 3 squares"), never the Collision's damage (the map's plate shows it)
+  const line = forcedLine(mode, forcedDir(mode, esc(origin.name)), N);
   const bar = document.createElement("div");
   bar.className = "twod12-linebar twod12-setupbar twod12-forcedbar";
-  // v0.0.529 (the sit-fixed mockup, rule A): the title "X is Pushed up to N squares", the text the rest (the rule's small reminder is left out in the
-  // Situational tab: system.css; the Rules button opens it), the result under the mouse two lines of its own, the keys, then Rules and Take back
-  // a step (off until a step was clicked) at the left, Don't move it at the right end
+  // v0.0.529 (the sit-fixed mockup, rule A): the title "X is Pushed up to N squares", the text the rest (the Rules button opens the book), the
+  // status a line of its own, the keys, then Rules and Back a step (off until a step was clicked) at the left, Don't move it at the right end
+  // (v0.0.591: "Take back a step" is "Back a step": at 12 px the three buttons fit one row)
   const steps = mode === "slid" || mode === "reposition";
   bar.innerHTML = askHtml({ icon: mode === "pull" ? "fa-hand-back-fist" : "fa-hand", head: `${esc(target.name)} <span class="lb-pl">is ${label} up to ${N} square${N === 1 ? "" : "s"}</span>`,
-    text: `${how}. <small>Forced Movement ignores Difficult Terrain and triggers no Reactions; a wall or a creature in the way stops it (a Collision).</small>`, lines: 2,
-    stat: "", statCls: "res lb-now",
-    keys: `${steps ? "<kbd>Enter</kbd> Move \u00b7 <kbd>Backspace</kbd> Take back \u00b7 " : ""}<kbd>Esc</kbd> Don't move it`,   // v0.0.461 (the map notes, f / h)
+    text: line.text, lines: 2,
+    stat: line.stat(0), statCls: "res lb-now",
+    keys: `${steps ? "<kbd>Enter</kbd> Move \u00b7 <kbd>Backspace</kbd> Back a step \u00b7 " : ""}<kbd>Esc</kbd> Don't move it`,   // v0.0.461 (the map notes, f / h)
     left: '<button type="button" class="lb-go lb-book"><i class="fa-solid fa-book-open"></i> Rules</button>'
-      + (steps ? '<button type="button" class="lb-go lb-back" disabled><i class="fa-solid fa-rotate-left"></i> Take back a step</button>' : ""),
+      + (steps ? '<button type="button" class="lb-go lb-back" disabled><i class="fa-solid fa-rotate-left"></i> Back a step</button>' : ""),
     give: '<button type="button" class="lb-give lb-end">Don\'t move it</button>' });
   // v0.0.404 (Lucas: "Put this in the HUD area as well, that area will become the area for stuff like this"): in the HUD's side panel when a
   // creature's bar is shown (else its middle), as the pick bar; at the bottom with no HUD
@@ -1057,7 +1073,8 @@ function forcedBar(mode, target, origin, N, onEnd) {
   bar.querySelector(".lb-book").addEventListener("click", ev => { ev.preventDefault(); import("./inline.mjs").then(m => m.openBook({ ref: mode === "pull" ? "Pulled" : mode === "slid" ? "Slid" : mode === "push" ? "Pushed" : "Forced Movement", doc: "Chapter 3, Forced Movement" })).catch(() => {}); });
   bar.querySelector(".lb-end").addEventListener("click", ev => { ev.preventDefault(); onEnd?.(); });
   const now = bar.querySelector(".lb-now");
-  return { set: t => { if (now) now.innerHTML = t ? `<b class="lb-res">${esc(t)}</b>` : ""; }, canBack: on => { const b = bar.querySelector(".lb-back"); if (b) b.disabled = !on; }, close: () => { bar.remove(); try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ } }, onBack: f => bar.querySelector(".lb-back")?.addEventListener("click", ev => { ev.preventDefault(); f(); }) };
+  // set(n): the status for n squares (0: none yet); warn(text): why a square can't be taken, in the warning color, on the same line
+  return { set: n => { if (!now) return; now.innerHTML = line.stat(n); now.classList.remove("lb-warn"); }, warn: t => { if (!now) return; now.textContent = t ?? ""; now.classList.add("lb-warn"); }, canBack: on => { const b = bar.querySelector(".lb-back"); if (b) b.disabled = !on; }, close: () => { bar.remove(); try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ } }, onBack: f => bar.querySelector(".lb-back")?.addEventListener("click", ev => { ev.preventDefault(); f(); }) };
 }
 
 /**
@@ -1176,26 +1193,19 @@ function choosePush(origin, target, N, mode = "push") {
         gfxLine(gfx, [{ x: e.x - r, y: e.y + r }, { x: e.x + r, y: e.y - r }], 0xdd3333, 6);
       }
     };
-    const text = r => {
-      if (repo) return r.block ? `${r.block.type === "wall" ? (r.block.corner ? "A solid corner" : "A wall") : r.block.token.name} is in the way: stops after ${r.done} square${r.done === 1 ? "" : "s"}` : `Reposition ${r.done} square${r.done === 1 ? "" : "s"}`;
-      const steps = `${r.done} of ${r.done + r.unused} squares aimed (maximum ${N})`;
-      if (!r.block) return `${MOVE_LABEL[mode]} ${r.done} (${steps})${r.passEnd ? ": it can't end in a Prone or Unconscious creature's space, so it stops before it, with no Collision" : ""}`;
-      const d = r.damage;
-      return r.block.type === "wall"
-        ? `${r.block.corner ? "Solid corner" : "Wall"}: ${r.unused} unused, ${d.self} Vigor damage (${steps})`
-        : `${r.block.token.name}${r.block.corner ? " (between two creatures)" : ""}: ${r.unused} unused, ${d.self} Vigor to each (${steps})`;   // v0.0.461: Vigor (Body was the pool's old name)
-    };
+    // v0.0.591 (the Situational tab, G3 / P10 A): the HUD's status is the count only (fbar.set); the wall, the creature in the way and the
+    // Collision's damage are on the map's plate
     const hover = ev => {
       if (offMap(ev, canvas.app?.view)) return;   // v0.0.530: not while the mouse is on the HUD
       const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage);
       const o = canvas.grid.getOffset(p);
       const node = pushNodeForCell(map, cells, o) ?? (pull ? pullIntoOrigin(cells, oCells, { i: o.i, j: o.j }, N) : null);
-      if (!node || !node.steps) { current = null; fbar.set(""); try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ } return draw(); }
+      if (!node || !node.steps) { current = null; fbar.set(0); try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ } return draw(); }
       const path = repo || node.intoOrigin ? lineShifts(node) : pathTo(map, shiftKey(node));
       const r0 = analyzePath(path, path.length - 1, { wallBetween: wallsOn, creatureAt, cornerAt, passAt });
       const result = pushCollisionResult(r0, path, N, { wallBetween: wallsOn, creatureAt, cornerAt, passAt }, repo);
       current = { path, result };
-      fbar.set(text(result));   // v0.0.461: no pointer tip (the plate and the HUD say it)
+      fbar.set(result.done);   // v0.0.461: no pointer tip (the plate and the HUD say it); v0.0.591 (G3): the count only
       try { canvas.app.view.style.cursor = "pointer"; } catch (e) { /* no view */ }
       draw();
     };
@@ -1274,13 +1284,8 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false } = 
     const prevInteractive = canvas.tokens.interactiveChildren;
     canvas.tokens.interactiveChildren = false;
     const pt = sh => { const ps = foot(sh).map(c => cellCenter(c.i, c.j)); return { x: ps.reduce((a, p) => a + p.x, 0) / ps.length, y: ps.reduce((a, p) => a + p.y, 0) / ps.length }; };
-    const text = r => {
-      const steps = `${path.length - 1} of ${N}`;
-      if (!r.block) return `${MOVE_LABEL[mode]} ${r.done} (path ${steps}). Click the last square again or press Enter to move.`;
-      if (r.block.type === "loe") return `${origin.name} loses Line of Effect: it stops after ${r.done} (no damage).`;
-      const what = r.block.type === "wall" ? (r.block.corner ? "A solid corner" : "A wall") : r.block.token.name;
-      return repo ? `${what} is in the way: it stops after ${r.done} (no damage).` : `${what}: Collision after ${r.done}, ${r.unused} unused, ${r.damage.self} Vigor${r.block.type === "creature" ? " to each" : ""}.`;
-    };
+    // v0.0.591 (the Situational tab, G3 / P10 A and R6): the HUD's status is the count only (fbar.set; no "Click the last square again, or press
+    // Enter"); what stops it and the Collision's damage are on the map's plate
     const shortPlate = (r, stepsCount) => {
       if (!r.block) return `${repo ? "Reposition" : MOVE_LABEL[mode]} ${r.done}${stepsCount > 0 ? " · Click again / Enter" : ""}`;
       if (r.block.type === "loe") return `Stops after ${r.done}: no Line of Effect`;
@@ -1361,12 +1366,12 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false } = 
       return r;
     };
     const posOf = ev => { const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage); const o = canvas.grid.getOffset(p); return { di: o.i - tl.i, dj: o.j - tl.j }; };
-    const showTip = (ev, msg) => { fbar?.set(msg); };   // v0.0.461 (choice 8A): no pointer tip: the HUD's readout says it
+    const showTip = (ev, r, bad = "") => { if (bad) fbar?.warn(`Not here: ${bad}.`); else fbar?.set(r?.done ?? 0); };   // v0.0.461 (choice 8A): no pointer tip: the HUD's readout says it
     const move = ev => {
       if (offMap(ev, canvas.app?.view)) return;   // v0.0.530 (sf-forced): the result under the mouse stays while it is on the HUD's buttons
       hover = posOf(ev); const r = draw(); const last = path[path.length - 1], sameLast = hover.di === last.di && hover.dj === last.dj && path.length > 1, bad = sameLast ? "" : why(hover);
       try { canvas.app.view.style.cursor = bad ? "not-allowed" : "pointer"; } catch (e) { /* no view */ }
-      showTip(ev, sameLast ? text(r) : (bad ? `Not here: ${bad}.` : text(analyze([...path, hover]))));
+      showTip(ev, sameLast ? r : (bad ? null : analyze([...path, hover])), bad);
     };
     const fbar = forcedBar(mode, target, origin, N, () => finish({ ended: true }));   // v0.0.335: the bottom bar
     const finish = v => {
@@ -1378,13 +1383,13 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false } = 
       resolve(v);
     };
     const confirm = () => (path.length > 1 ? finish({ path: [...path], result: analyze(path) }) : finish({ ended: true }));
-    const takeBack = () => { if (path.length > 1) { path.pop(); draw(); fbar?.set(text(analyze(path))); } fbar?.canBack?.(path.length > 1); };   // v0.0.529: Take back a step off with no step   // v0.0.461 (choice 6A): Backspace and the button
+    const takeBack = () => { if (path.length > 1) { path.pop(); draw(); fbar?.set(analyze(path).done); } fbar?.canBack?.(path.length > 1); };   // v0.0.529: Take back a step off with no step   // v0.0.461 (choice 6A): Backspace and the button
     const down = ev => {
       if (ev.button !== 0) return;   // v0.0.461 (choice 6A): a right-click is Foundry's (it pans the map); Backspace takes a square back
       const sh = posOf(ev), last = path[path.length - 1];
       if (sh.di === last.di && sh.dj === last.dj) return confirm();
       const bad = why(sh);
-      if (bad) return fbar?.set(`Not here: ${bad}.`);   // v0.0.461: in the HUD, not a notification
+      if (bad) return fbar?.warn(`Not here: ${bad}.`);   // v0.0.461: in the HUD, not a notification
       path.push(sh); fbar?.canBack?.(path.length > 1); move(ev);
     };
     const keys = ev => { if (/input|textarea|select/i.test(ev.target?.tagName ?? "")) return; if (ev.key === "Escape") finish({ ended: true }); else if (ev.key === "Enter") confirm(); else if (ev.key === "Backspace") { ev.preventDefault(); takeBack(); } };   // v0.0.461: Escape is "Don't move it" (5A)
@@ -1579,7 +1584,7 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
   const me = tokenOf(contextActor(ctx));
   list = pushCandidates(list, origin.id, me?.id, !!cfg.self);   // v0.0.248 (Lucas): never yourself, unless self:yes; v0.0.533: a dead or Down one stays
   if (!list.length) return warn(`${label} ${N}: no creature ${cfg.area > 0 ? `within ${cfg.area} of the target` : "among the targets"} to move.`);
-  const moved = [], by = cfg.from === "target" || cfg.from === "area" ? tokenOf(contextActor(ctx)) : null;
+  const by = cfg.from === "target" || cfg.from === "area" ? tokenOf(contextActor(ctx)) : null;
   const { pickBar } = await import("./pickbar.mjs");   // v0.0.247 (Lucas): the list is a bar at the bottom, in the Line bar's look, not a Foundry window
   // v0.0.402 (Lucas: "Not even after the last push"): the tokens selected when the push started are selected again when it ends
   const heldIds = (canvas.tokens?.controlled ?? []).map(t => t.id);
@@ -1587,17 +1592,18 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
   try {
   // v0.0.529 (the sit-fixed mockup, rule A): a creature already moved keeps its square in the row, shown off (it left the row and the others slid
   // left, under the mouse); the bar asks again until every one is moved or Done
-  const all = [...list], movedIds = new Set();
+  const all = [...list], movedIds = new Set(), actName = actionNameOf(ctx);
   while (all.some(t => !movedIds.has(t.id))) {
     // v0.0.461 (the map notes, g): one end button ("Done: the rest stay"; Done and Stop did the same); how many are moved
+    // v0.0.591 (the Situational tab, R1 / P29 A, R6): the Action's name the title, "Push 3" its tag, the direction the sentence; no "click a creature
+    // (here or its token) to move it", and no "1 of 3 moved" line (a moved creature is drawn off)
     const pick = await pickBar({ icon: "fa-hand", done: "Done: the rest stay", cancel: false,
-      text: `<b>${label} ${N}</b>${by ? ` away from <b>${esc(origin.name)}</b>` : ""}: click a creature (here or its token) to move it.${moved.length ? ` <small>${moved.length} of ${all.length} moved: ${moved.map(esc).join(", ")}.</small>` : ""}`,
+      text: actName ? `<b>${esc(actName)}</b> <span class="lb-tag">${forcedStat(mode, N).replace(/ squares?$/, "")}</span>${forcedDir(mode, esc(origin.name))}` : `<b>${forcedStat(mode, N).replace(/ squares?$/, "")}</b>: ${forcedDir(mode, esc(origin.name))}`,
       options: all.map((t, n) => { const d = distanceFor(cfg, ctx, t, N); return { id: String(n), label: d === N ? t.name : `${t.name} (${label} ${d})`, token: t, img: t.document?.texture?.src || t.actor?.img || "", off: movedIds.has(t.id) }; }) });   // v0.0.397: a square with its picture   // v0.0.248: its token on the map can be clicked too; v0.0.249: its own distance by Tier
     if (pick == null || pick === "done") break;
     const t = all[Number(pick)];
     if (!t || movedIds.has(t.id)) break;
     await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
-    moved.push(t.name);
     movedIds.add(t.id);
     giveBack();
   }
@@ -2089,7 +2095,7 @@ export async function undoLastMove(target = null, { alreadyMoved = false } = {})
         if (moveBar?.c?.id === c.id) moveBar.restore(entry.bannerBefore);
         else {
           const bLeft = f.evadeMove + f.freeMove + (entry.bannerBefore.drag ? f.moveLeft : 0);
-          if (bLeft > 0) moveBanner(c, entry.bannerBefore.kind, entry.bannerBefore.granted, entry.bannerBefore.name, { drag: entry.bannerBefore.drag, ap: entry.bannerBefore.ap, skipLive: true });
+          if (bLeft > 0) moveBanner(c, entry.bannerBefore.kind, entry.bannerBefore.granted, entry.bannerBefore.name, { drag: entry.bannerBefore.drag, ap: entry.bannerBefore.ap, skipLive: true, note: entry.bannerBefore.note ?? "", crawl: !!entry.bannerBefore.crawl });
         }
       }
       const rem = f.evadeMove + f.freeMove + f.moveLeft;
@@ -2580,13 +2586,15 @@ export function openChargePicker(c, token) {
   try { dockHook = Hooks.on("controlToken", () => setTimeout(() => placeBar(0), 150)); } catch (e) { dockHook = null; }
   // v0.0.461 (e, choices 3A and 4A): a Charge always picks an enemy first (the book's Charge); v0.0.514: only the Charge button or Enter confirms
   const text = () => {
-    if (!target) return `<b>Target the enemy to Charge</b> (on the map, or pick it here). You run straight at it (at least ${ch.min}, up to ${ch.max} squares), then make a Basic Attack (1A).${cands.filter(x => !x.ok).length ? ` <span class="lb-tag">${cands.filter(x => !x.ok).map(x => `${esc(x.t.name)}: ${esc(x.why)}`).join(" \u00b7 ")}</span>` : ""}`;
+    // v0.0.591 (the Situational tab, R6): no "(on the map, or pick it here)", no "Another enemy: click it.", and the blocked line's reason ("An ally's
+    // space is Difficult Terrain.") left to the map (its red mark), as the Charge's own pass (step 5) draws it
+    if (!target) return `<b>Target the enemy to Charge</b> You run straight at it (at least ${ch.min}, up to ${ch.max} squares), then make a Basic Attack (1A).${cands.filter(x => !x.ok).length ? ` <span class="lb-tag">${cands.filter(x => !x.ok).map(x => `${esc(x.t.name)}: ${esc(x.why)}`).join(" \u00b7 ")}</span>` : ""}`;
     const r = cur?.path; if (!r) return "";
     const who = cur.inReach.some(t => t.id === target.id);
     if (cur.tooFar) return `<b>Charge \u2192 ${esc(target.name)}</b> <span class="lb-tag">too far</span> A Charge goes up to ${ch.max} squares: you stop after ${cur.stopSq}, out of ${RW}, and the Charge is disrupted.`;
     if (r.bad < 0 && r.sq + 1e-6 < ch.min) return `<b>Charge \u2192 ${esc(target.name)}</b> <span class="lb-tag">too close</span> A Charge moves at least ${ch.min} squares (in ${RW} after ${r.sq}). Pick another enemy, or give up.`;
-    if (r.bad >= 0) return `<b>Charge \u2192 ${esc(target.name)}</b> <span class="lb-tag">blocked</span> <span class="lb-warn">${esc(r.problem[0].toUpperCase() + r.problem.slice(1))}.</span> You stop after ${cur.stopSq} squares${who ? `, ${esc(target.name)} in ${RW}` : `, out of ${RW}: the Charge is disrupted (its AP stay spent)`}.`;
-    return `<b>Charge \u2192 ${esc(target.name)}</b> <span class="lb-tag">${r.sq} squares</span> In ${RW} at the end. Then: Basic Attack (1A). Another enemy: click it.`;
+    if (r.bad >= 0) return `<b>Charge \u2192 ${esc(target.name)}</b> <span class="lb-tag">blocked</span> You stop after ${cur.stopSq} squares${who ? `, ${esc(target.name)} in ${RW}` : `, out of ${RW}: the Charge is disrupted (its AP stay spent)`}.`;
+    return `<b>Charge \u2192 ${esc(target.name)}</b> <span class="lb-tag">${r.sq} squares</span> In ${RW} at the end. Then: Basic Attack (1A).`;
   };
   // v0.0.224 (Lucas, playtest 3): with a target, the line goes toward it (to the square of its space nearest to you) and stops on the first
   // square from which it is within Reach; the mouse only confirms. A blocked line stops earlier (a second click confirms it).

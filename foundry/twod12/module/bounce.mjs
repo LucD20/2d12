@@ -26,7 +26,7 @@ export async function handleBounce(cfg, ctx = {}) {
     const list = bounceCandidates(tok, canvas.tokens?.placeables ?? [], { range, userId: me?.id ?? "", dist: tokenDistance, loe: (a, b) => !coverBetween(a, b)?.noLoE });
     if (!list.length) { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-share", `<b>${esc(source)}</b>: no creature within ${range} squares of <b>${esc(tok.name)}</b> that it has Line of Effect to: no ricochet.`, "fxm") }); continue; }
     const { pickBar } = await import("./pickbar.mjs");
-    const id = await pickBar({ icon: "fa-share", text: `<b>${esc(source)}</b>: the arrow bounces off <b>${esc(tok.name)}</b>. Click the creature it hits (half of the damage).`, options: [...list.map(x => ({ id: x.id, label: x.name, token: x })), { id: "no", label: "No ricochet" }], cancel: "" });
+    const id = await pickBar({ icon: "fa-share", text: `<b>${esc(source)}</b>: The arrow bounces off <b>${esc(tok.name)}</b>. Which creature does it hit (half of the damage)?`, options: [...list.map(x => ({ id: x.id, label: x.name, token: x })), { id: "no", label: "No ricochet" }], cancel: false });   // v0.0.591 (the Situational tab, R6, R11 / P7 C): no how-to; "No ricochet" is the no
     const hit = list.find(x => x.id === id);
     if (!hit) continue;
     const { postCcDamage } = await import("./ccdamage.mjs");

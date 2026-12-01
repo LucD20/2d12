@@ -1,0 +1,61 @@
+--- (1) askHtml's fixed bands (step 1, R1 / R5)
+every band, in order: icon > lb-head > lb-text > lb-note > lb-stat > lb-side > lb-keys > lb-acts
+the title line, its tag inside: true
+the button row is the last band: true
+an empty sentence and an empty status keep their band (their line is reserved in the tab): lb-text > lb-stat > lb-acts | no note band when there is none: true
+a question with no status has no status band: lb-text > lb-acts
+acts: false (Move back's grid) leaves no button row: lb-text > lb-side
+--- (2) a capital first letter (R6 / P7)
+{"head":"Judge","tag":"","text":"Which creature?"}
+{"head":"Kaela","tag":"","text":"The [C] damage goes to"}
+{"head":"Goblin Sneak","tag":"4 of the squad left","text":"<span class=\"lb-q\">Which one goes now?</span>"}
+{"head":"","tag":"","text":"Who gains <b>Guard</b>?"}
+{"head":"Charge","tag":"","text":"Which Melee weapon?"}
+--- (3) a free movement's sentence (G1, Lucas's batch 3)
+Evade up to 3 squares. | Advance up to 6 squares. | Crawl 1 square. | Crawl 3 squares. | Evade up to 1 square, ending no farther from Orc Warrior (3 sq.). | Advance up to 4 squares without spending AP. | Advance up to 5 squares without spending AP, in a straight line toward Durgan.
+no rule clause, no "Drag your token", no "triggers reactions" in move.mjs: true
+the title is the Action's name: true
+a card's Special, the muted second line (P24 B): crawl: "Your Crawl ignores Difficult Terrain." | tumble: "You can move through enemies' spaces (never endi" | sneak: "This movement doesn't trigger Reactions from cre" | advance: "" | safeMovement: ""
+its inline tags read as words: Make an Appeal Check or an Instinct Check.
+--- (4) the Forced Movement's status line (G3 / P10 A) and its one-line rule (batch 3)
+push: Push 3 squares / Push 1 square / "" | pull: Pull 3 squares / Pull 1 square / "" | slid: Slide 3 squares / Slide 1 square / "" | reposition: Reposition 3 squares / Reposition 1 square / ""
+Away from Ogre Chieftain. | Toward Ogre Chieftain. | In any direction. | Within the area.
+push 2: one line true | text "" | before a square "Away from Ogre Chieftain" | on a square "Push 1 square · Away from Ogre Chieftain"
+pull 2: one line true | text "" | before a square "Toward Durgan" | on a square "Pull 1 square · Toward Durgan"
+slid 1: one line true | text "" | before a square "In any direction" | on a square "Slide 1 square · In any direction"
+reposition 5: one line true | text "" | before a square "Within the area" | on a square "Reposition 4 squares · Within the area"
+push 5: one line false | text "Away from the Ogre Chieftain of the Broken Teeth." | before a square "" | on a square "Push 4 squares"
+forcedBar: no small print, no how-to, no result text: true | Back a step: true
+the Collision's damage never in the HUD's status: true | set(n) and warn(): true
+--- (5) the way out (R11 / P7 C, G5)
+cancel "" draws no button: true | cancel false neither: true | default Cancel: true
+no pickBar call passes cancel: "" any more: none
+Judge's way out is Cancel (not Later): true
+Move back, a 2 x 2 grid: icon > lb-head > lb-text > lb-side | its cells: Rebuke · 3 sq. / Snap Shot · 1 sq. / Where it started / Cancel | the title and tag: true
+its labels name the Reaction: Rebuke · 3 sq. / 1 sq. back / Where it started
+backSquareBy (names by square): [[0,["Rebuke"]],[1,["Rebuke"]],[2,["Snap Shot"]]] | backSquareIndices unchanged: [2,1,0]
+--- (6) the other trims (R6)
+"Drag your token": gone
+"Click its token": gone
+"click here or the token": gone
+"here or its token": gone
+"Move your token, then Continue.": gone
+"Click the last square again": gone
+"Another enemy: click it": gone
+"click its new square": gone
+"click the square where it ends": gone
+"on the map, or pick it here": gone
+"its token or its picture": gone
+"Click to place.": gone
+"Click on the map to place.": gone
+--- (7) the stylesheet (step 1)
+the title shown (only the icon and the keys hidden): true
+the sentence and the status keep their line: true true
+one button, 22 px, 12 px semibold: true true
+off = outline, faint ink, no fill: true true
+22 x 22 hit areas (the remove mark, the use's stamp): true true
+tags at the right in normal case: true true
+the pulse back (the Charge's 1A, Granted) and still under reduced motion: true
+the tab's word in Source Serif 4: true
+Granted's blocks glow: true
+colors from tokens (the green You, the dark badge, the result's own color): true

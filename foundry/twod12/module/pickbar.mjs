@@ -6,7 +6,8 @@ import { askHtml, splitLead, offMap } from "./sitframe.mjs";   // v0.0.529 (the 
 
 /** v0.0.441 (the HUD mockup, R5): a question that already has a "no" answer (Judge's "Not now") shows no third button "Cancel" (Escape still cancels). */
 export const hasNo = o => (o.options ?? []).some(x => /^no$/i.test(String(x.id ?? "")) || /^(no|not now)$/i.test(String(x.label ?? "").trim()));
-/** Pure: the bar's HTML. o: { icon, text, options: [{ id, label, tip, cls, mapOnly }], done (the label of the Done button, or "" for none), cancel (label, default "Cancel") }. */
+/** Pure: the bar's HTML. o: { icon, text, options: [{ id, label, tip, cls, mapOnly }], done (the label of the Done button, or "" for none), cancel (label,
+ *  default "Cancel"; false or "" for none), grid (the options two a row, equal cells, the way out the last cell: Move back) }. */
 export function pickBarHtml(o) {
   // v0.0.397 (Lucas: "token images only, side by side in squares, like Draw Steel; hover over shows the name"): an option with a picture is a square
   // v0.0.476 (Lucas, checklist v0.0.475: the Ice Pillar's bar showed "Here" eight times): an option with mapOnly is picked on the map only (no button)
@@ -18,9 +19,14 @@ export function pickBarHtml(o) {
   // v0.0.529 (rule A): the frame: the lead (the text's first <b>) on the title line, the rest the text, the options a row of their own, then Done at
   // the left of the last row and Cancel at its right end (a bar with no Cancel keeps the row)
   const { head, tag, text } = splitLead(o.text ?? "");
+  // v0.0.591 (the Situational tab, R11 / P7 C): the way out is never an empty button: cancel "" (as false) means none; a caller names it only where
+  // leaving is a real choice
+  const give = hasNo(o) || o.cancel === false || o.cancel === "" ? "" : `<button type="button" class="lb-give" data-id="__cancel">${esc(o.cancel ?? "Cancel")}</button>`;
+  // v0.0.591 (G5, Move back, Lucas's batch 3: "The buttons can use some formating"): a grid of equal buttons, two a row, the way out its last cell
+  if (o.grid && opts) return askHtml({ icon: esc(o.icon ?? "fa-hand-pointer"), head, tag, text, lines: 3, opts: opts + give, optsCls: "lb-grid2", acts: false });
   return askHtml({ icon: esc(o.icon ?? "fa-hand-pointer"), head, tag, text, lines: 3, opts: opts || null,
     left: o.done ? `<button type="button" class="lb-go" data-id="__done"><i class="fa-solid fa-check"></i> ${esc(o.done)}</button>` : "",
-    give: hasNo(o) || o.cancel === false ? "" : `<button type="button" class="lb-give" data-id="__cancel">${esc(o.cancel ?? "Cancel")}</button>` });
+    give });
 }
 
 /**

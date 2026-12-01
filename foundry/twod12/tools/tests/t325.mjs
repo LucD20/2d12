@@ -40,7 +40,7 @@ const r = HV.rightHtml({ rxs: [{ name: "Opportunity Attack", cost: "1R", lead: "
   cancels: [{ effect: "e1", source: "Judge" }, { effect: "e2", source: "Battle Cry" }], prone: { lead: "Prone", tag: "Move", btns: [{ label: "Stand · 1 AP" }, { label: "Crawl 2 · 1 AP" }] } });
 console.log("the ask slot is the tab's first thing:", /<div class="h3-sit on urg"><div class="hb-ask"><\/div><div class="h3-sit-urg">/.test(r));
 console.log("the Reaction: Use, then Pass after the spacer:", r.includes('data-k="rxUse">Use · 1R</button><span class="h3-sp"></span><button type="button" class="hb-btn q" data-hud="rx" data-msg="m1" data-row="0" data-k="rxPass">Pass</button>'));
-console.log("Granted, one line a source:", (r.match(/class="hb-gr"/g) ?? []).length, [...r.matchAll(/<span class="src">([^<]*)<\/span><button[^>]*data-effect="([^"]*)">Cancel/g)].map(m => `${m[1]} -> ${m[2]}`).join(" | "));
+console.log("Granted, one line a source:", (r.match(/class="hb-gr[ "]/g) ?? []).length, [...r.matchAll(/<span class="src">([^<]*)<\/span><button[^>]*data-effect="([^"]*)">Cancel/g)].map(m => `${m[1]} -> ${m[2]}`).join(" | "));
 const cb = HV.sitItemHtml({ lead: "Charge", tag: "Strike", btns: [{ label: "Cancel", q: true, hud: "chargecancel" }, { label: "Basic Attack (1A)", hud: "chargeuse" }] });
 console.log("the Charge's Basic Attack: Cancel at the right end:", /Basic Attack \(1A\)<\/button><span class="h3-sp"><\/span><button[^>]*>Cancel<\/button><\/div><\/div>$/.test(cb), "| Prone has no spacer:", !/Prone[\s\S]*h3-sp/.test(r.slice(r.indexOf(">Prone<"))));
 const hd = (rows, add) => HV.hidingHtml({ rows, add });

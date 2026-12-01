@@ -157,7 +157,7 @@ export function registerCcSocket() {
   game.socket.on(SOCKET, async d => {
     if (d?.type === "ccAsk" && d.userId === game.user.id) {
       const { pickBar } = await import("./pickbar.mjs");
-      const id = await pickBar({ icon: "fa-shield-halved", text: d.text, options: d.options, cancel: "" });
+      const id = await pickBar({ icon: "fa-shield-halved", text: d.text, options: d.options, cancel: false });   // v0.0.591 (R11 / P7 C): no way-out button (one of the options is the answer)
       game.socket.emit(SOCKET, { type: "ccAnswer", reqId: d.reqId, id: id ?? d.options?.[0]?.id ?? "" });
     }
     if (d?.type === "ccAnswer" && waiting.has(d.reqId)) { waiting.get(d.reqId)(d.id); waiting.delete(d.reqId); }
@@ -279,7 +279,8 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
       if (alt === "slid" && cfg) {
         const origWord = cfg.kind === "pushed" ? "Push" : "Pull", why = bl ? "Bloodied" : "Strained";
         const { pickBar } = await import("./pickbar.mjs");
-        const pick = await pickBar({ icon: "fa-route", text: `<b>${esc(r.name)}</b> is ${why} (<b>${esc(s.name)}</b>): Slide ${dist} instead of ${origWord.toLowerCase()}ing?`, options: [{ id: "slid", label: `Slide ${dist}` }, { id: cfg.kind, label: `${origWord} ${dist}` }] });
+        // v0.0.591 (the Situational tab, R1): the Action's name the title, the sentence a whole one
+        const pick = await pickBar({ icon: "fa-route", text: `<b>${esc(s.name)}</b>: ${esc(r.name)} is ${why}. Slide ${dist} instead of ${origWord.toLowerCase()}ing?`, options: [{ id: "slid", label: `Slide ${dist}` }, { id: cfg.kind, label: `${origWord} ${dist}` }] });
         if (!pick) moveText = "";
         else if (pick === "slid") moveText = moveText.replace(new RegExp(`@Move\\[${cfg.kind}\\b`), "@Move[slid");
       }

@@ -776,6 +776,8 @@
   position: relative;
 }
 .twod12-hud .h3-side.has-sit .h3-rt-sit { display: inline-flex; }
+/* v0.0.591 (R12 / P19 A): the tab's word in Source Serif 4, small caps kept (the HUD's rule for every button gave it Source Sans 3) */
+.twod12-hud .h3-rtabs .h3-rt { font-family: var(--ui-font-display); }
 .twod12-hud .h3-side.has-tgt .h3-rt-tgt { display: inline-flex; }
 .twod12-hud .h3-rt:hover { color: var(--ui-ink); background: var(--ui-hover); }
 .twod12-hud .h3-rt[aria-selected="true"] { color: var(--ui-gold); }
@@ -844,6 +846,9 @@
   border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
   flex: none;
 }
+/* v0.0.591 (the Situational tab's build, step 1: foundry/mockups/sit-review, final.html; decisions.md R1-R5, R9): the frame of every question.
+   One order of bands (sitframe.mjs askHtml): the title line, the sentence (its line kept while empty), the card's note, the status (its line
+   kept while empty), the options, then the button row, always last. 12 px for what is read first, 10.5 px for second lines; one button, 22 px. */
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar {
   position: static !important;
   inset: auto !important;
@@ -860,42 +865,112 @@
   align-items: stretch !important;
   text-align: left !important;
   gap: 3px !important;
-  font-size: 11px !important;
-  line-height: 1.25 !important;
+  font-size: 12px !important;
+  line-height: 15px !important;
 }
+/* R10 / P21 B: the icon and the keys' line stay hidden */
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-ic,
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-head,
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-keys { display: none !important; }
-.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-text {
+/* R1 / P2 A: the title line, one line, 12 px bold, an ellipsis; R9 / P30 C: its tag at the right, normal case */
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  font: 700 12px/15px var(--ui-font-body);
   color: var(--ui-ink);
-  font-size: 10.5px;
-  line-height: 1.25;
+  white-space: nowrap;
+}
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-head > b {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-head > b .lb-pl { font-weight: 400; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-head .lb-tag {
+  margin-left: auto;
+  flex: none;
+  font: 400 10.5px/15px var(--ui-font-body);
+  color: var(--ui-mute);
+  text-transform: none;
+  letter-spacing: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+/* R2 / P3 B: the sentence 12 px; R5 / P8 A: it keeps its line while empty (the Charge's old two-line clamp is gone too) */
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-text {
+  display: block;
+  flex: none;
+  height: auto;
+  max-height: none;
+  min-height: 15px;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  font: 400 12px/15px var(--ui-font-body);
+  color: var(--ui-ink);
   white-space: normal;
   text-align: left;
 }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-text :is(.lb-warn, .warn) { color: var(--ui-bane); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-text .lb-tag { font-weight: 400; color: var(--ui-mute); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-text small { display: block; opacity: 1; font: 400 10.5px/13px var(--ui-font-body); color: var(--ui-mute); }
+/* R2: a second line 10.5 px (G1 / P24 B: the card's Special, muted, two lines at most) */
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 400 10.5px/13px var(--ui-font-body);
+  color: var(--ui-mute);
+}
+/* R5: the status keeps its one line while empty; R9 / P26 A: its colors from tokens (the old result's own color went) */
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-stat {
-  font-size: 11px;
-  font-weight: 700;
+  display: block;
+  min-height: 15px;
+  max-height: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 700 12px/15px var(--ui-font-body);
   color: var(--ui-gold);
-  line-height: 1.2;
   text-align: left;
 }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-stat.lb-warn { color: var(--ui-bane); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-stat .lb-res { color: inherit; }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts { display: flex; flex-wrap: wrap; gap: 4px; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-side { font-size: 12px; }
+/* G5, Move back (batch 3): its options a grid of equal buttons, two a row, labels at the left, Cancel the last cell */
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts.lb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts.lb-grid2 > button {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* R5: the button row is the last row */
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-acts {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
   width: 100%;
   margin-top: 2px;
 }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-sp { flex: 1; min-width: 0; }
+/* R3 / P13 A: one button, 22 px tall, 12 px semibold, 7 px at the sides */
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button {
-  height: 21px;
-  min-height: 0;
-  padding: 0 6px;
-  font: 700 10px/19px var(--ui-font-body);
+  height: 22px;
+  min-height: 22px;
+  box-sizing: border-box;
+  padding: 0 7px;
+  font: 600 12px/20px var(--ui-font-body);
   border-radius: var(--ui-radius-sm);
   border: 1px solid var(--ui-btn-secondary-border);
   background: var(--ui-btn-secondary-bg);
@@ -904,7 +979,8 @@
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
+  flex: none;
 }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-go,
@@ -915,6 +991,17 @@
 }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-go:hover,
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.fill:hover { background: var(--ui-btn-primary-hover); }
+/* R4 / P4 A: an off button: an outline in faint ink, no fill; it keeps its place */
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button:disabled,
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button:disabled:hover {
+  background: transparent;
+  border-color: var(--ui-border);
+  color: var(--ui-faint);
+  cursor: default;
+}
+/* R9 / P26 A: "You (...)" in ink like any option (it was green in the dark theme only); the squad's number on a token surface, not a fixed dark */
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-opt.you { background: var(--ui-btn-secondary-bg); border-color: var(--ui-btn-secondary-border); color: var(--ui-ink); }
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opt.sq .lb-num { background: var(--ui-panel); border-color: var(--ui-gold); color: var(--ui-ink); }
 
 .twod12-hud .h3-sit-urg { display: flex; flex-direction: column; gap: 4px; }
 .twod12-hud .h3-sit-urg:empty { display: none; }
@@ -933,25 +1020,28 @@
   border-left-color: var(--ui-btn-rx-border);
   background: var(--ui-rx-bg);
 }
+/* v0.0.591 (G8 / P18 C): the Charge's Basic Attack (1A) in the urgent colors, with the bronze pulse back (still under reduced motion) */
 .twod12-hud .h3-si.pulse {
-  border-left-color: var(--ui-rule-gold);
-  background: var(--ui-warn-bg);
+  border-left-color: var(--ui-btn-rx-border);
+  background: var(--ui-rx-bg);
+  animation: twod12-sit-pulse 1.6s ease-in-out infinite;
 }
 .twod12-hud .h3-si .h {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ui-ink);
 }
-.twod12-hud .h3-si .h b { font-weight: 700; color: var(--ui-ink); }
+.twod12-hud .h3-si .h b { font-size: 12px; font-weight: 700; color: var(--ui-ink); }
+/* v0.0.591 (R9 / P30 C): the tag at the right, normal case, muted */
 .twod12-hud .h3-si .tg {
-  font-size: 9.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ui-gold);
+  flex: none;
+  font: 400 10.5px/15px var(--ui-font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ui-mute);
 }
 .twod12-hud .h3-si .t {
   font-size: 10.5px;
@@ -988,6 +1078,27 @@
   border-color: var(--ui-btn-rx-border);
 }
 .twod12-hud .h3-sit-urg .hb-btn:not(.q):hover { background: var(--ui-btn-rx-hover); }
+/* v0.0.591 (R3 / P13 A): every button of the Situational tab 22 px tall, 12 px semibold, 7 px at the sides; R4 / P4 A: off = an outline in faint
+   ink, no fill, in its place */
+.twod12-hud .h3-sit .hb-btn {
+  height: 22px;
+  min-height: 22px;
+  box-sizing: border-box;
+  padding: 0 7px;
+  font: 600 12px/20px var(--ui-font-body);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.twod12-hud .h3-sit .hb-btn:disabled,
+.twod12-hud .h3-sit .hb-btn:disabled:hover {
+  opacity: 1;
+  background: transparent;
+  border-color: var(--ui-border);
+  color: var(--ui-faint);
+  cursor: default;
+}
 
 .twod12-hud .h3-rxjump {
   display: flex;
@@ -997,7 +1108,7 @@
   padding: 3px 6px;
   border-left: 3px solid var(--ui-btn-rx-border);
   background: var(--ui-rx-bg);
-  font-size: 10.5px;
+  font-size: 12px;   /* v0.0.591 (R2 / P3 B) */
 }
 .twod12-hud .h3-rxjump .rj-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -1044,7 +1155,15 @@
   background: transparent;
   color: var(--ui-faint);
   cursor: pointer;
-  padding: 0 3px;
+  /* v0.0.591 (P14 A): a 22 x 22 px hit area, the glyph unchanged */
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  margin: 0 -3px 0 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 11px;
   flex: none;
 }
@@ -1073,7 +1192,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
   color: var(--ui-gold);
   min-width: 0;
@@ -1082,10 +1201,21 @@
 .twod12-hud .hb-gr .hb-ln {
   border-left: 0;
   padding: 1px 0;
-  min-height: 20px;
+  min-height: 22px;
   min-width: 0;
 }
-.twod12-hud .hb-gr .hb-ln > b { font-size: 11px; }
+.twod12-hud .hb-gr .hb-ln > b { font-size: 12px; }
+/* v0.0.591 (R3 / P14 A): the use's stamp a 22 px target, 12 px semibold */
+.twod12-hud .hb-gr .hb-st {
+  height: 22px;
+  min-width: 44px;
+  box-sizing: border-box;
+  padding: 0 9px;
+  font: 600 12px/22px var(--ui-font-body);
+  text-align: center;
+}
+/* v0.0.591 (G11 / P17 B, Lucas: "the glow like P18, since granted actions are used immediately"): the same pulse; its gold bar kept */
+.twod12-hud .hb-gr.glow { animation: twod12-sit-pulse 1.6s ease-in-out infinite; }
 .twod12-hud .hb-gr .hb-ln > .h3-ap,
 .twod12-hud .hb-gr .hb-ln > .h3-esc { display: none; }
 .twod12-hud .hb-gr .hb-ln:not(.pass) > .hb-sts {
@@ -1095,6 +1225,16 @@
   background: transparent;
   padding-left: 0;
   flex: none;
+}
+
+/* v0.0.591 (G8, G11): the bronze pulse (an inset gold line and a soft glow); none under reduced motion */
+@keyframes twod12-sit-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px transparent; }
+  50% { box-shadow: inset 0 0 0 1px var(--ui-rule-gold), 0 0 7px color-mix(in srgb, var(--ui-rule-gold) 60%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twod12-hud .h3-si.pulse,
+  .twod12-hud .hb-gr.glow { animation: none; }
 }
 
 /* Target Glance Card */

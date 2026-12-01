@@ -49,7 +49,8 @@ for (const f of ["module/template.mjs", "module/move.mjs", "module/pickbar.mjs"]
 
 console.log("--- 4. sf-forced: a sentence of its own; the bands in the box outside the tab");
 const mv = src("module/move.mjs");
-console.log("the texts start with a capital:", ['slid: "In any direction', 'reposition: "Within the area', "push: `Away from", "pull: `Toward"].map(x => mv.includes(x)).join(" "));
+// v0.0.591: the direction's sentences moved to sitframe.mjs forcedDir (the how-to clauses gone)
+console.log("the texts start with a capital:", ['slid: "In any direction', 'reposition: "Within the area', "push: `Away from", "pull: `Toward"].map(x => src("module/sitframe.mjs").includes(x)).join(" "));
 const css = src("styles/system.css"), blk = css.slice(css.indexOf("/* ==== v0.0.530"));
 for (const r of [".twod12-linebar:not(.in-side) > .lb-acts { display: flex;", ".twod12-linebar:not(.in-side) > .lb-acts > .lb-sp { display: block;", ".twod12-hud .hud-ask > .twod12-linebar.in-hud:not(.in-side) { max-height: 100%;", ".twod12-hud .hud-ask > .twod12-linebar.twod12-forcedbar.in-hud:not(.in-side) > .lb-text small { display: none; }", ".twod12-linebar.twod12-chargebar:not(.in-side) { flex-wrap: wrap; }"]) console.log(blk.includes(r), r);
 

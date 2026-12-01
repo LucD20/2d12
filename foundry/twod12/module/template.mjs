@@ -243,14 +243,15 @@ function place(shape, n, { within = 0, user = null } = {}) {
       if (isLine) setTies(bar.querySelector(".lb-ties"), tie, side);
       const tx = bar.querySelector(".lb-text"), stEl = bar.querySelector(".lb-stat");
       const setStat = o => { const r = areaStat(o); if (stEl) { stEl.textContent = r.stat; stEl.className = `lb-stat ${r.cls}`; } };
-      if (!current) { tx.textContent = "Click on the map to place."; setStat({ placed: false }); return; }
+      // v0.0.591 (the Situational tab, R6): no "Click on the map to place." / "Click to place." (the text line keeps its place, empty)
+      if (!current) { tx.textContent = ""; setStat({ placed: false }); return; }
       if (far) { tx.textContent = ""; setStat({ placed: true, far: true, dist: placementDistance(user, current), within }); return; }
       const od = user?.document?.disposition ?? 1;
       const en = hits.affected.filter(t => t.document?.disposition !== 0 && t.document?.disposition !== od).length;
       const al = hits.affected.filter(t => t.document?.disposition === od).length;
       const parts = [en ? `${en} enem${en === 1 ? "y" : "ies"}` : "", al ? `${al} all${al === 1 ? "y" : "ies"}` : "", hits.blocked.length ? `${hits.blocked.length} blocked (No LoE)` : ""].filter(Boolean);
       const count = parts.length ? parts.join(", ") : `${current.cells.length} square${current.cells.length === 1 ? "" : "s"}`;
-      tx.textContent = "Click to place.";
+      tx.textContent = "";
       setStat({ placed: true, count, cut: !!current.cut });
     };
     const draw = () => {

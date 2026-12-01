@@ -387,7 +387,7 @@ export function wireFxTab(sheet, root) {
     const { pickBar } = await import("./pickbar.mjs");
     const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor);
     if (!toks.length) return ui.notifications.warn("No token on the map.");
-    const id = await pickBar({ icon: "fa-crosshairs", text: "The origin? Click its token.", options: toks.map(t => ({ id: t.id, label: t.name, token: t })) });
+    const id = await pickBar({ icon: "fa-crosshairs", text: "The origin?", options: toks.map(t => ({ id: t.id, label: t.name, token: t })) });
     const t = toks.find(x => x.id === id);
     if (!t) return;
     if (!path) return sheet.changeOrigin?.(t);

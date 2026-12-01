@@ -33,6 +33,18 @@ Expect: Everything looks as it did on v0.0.586: no unstyled element, no default 
 
 ## The HUD
 
+### sit-frame · v0.0.591 · The Situational tab's questions: a title, larger words, buttons that stay put
+Do: In a combat, with Kaela selected, use Evade (2 AP); then place Ogre Chieftain's Crack the Ground (Line 3) and move the mouse on and off the map; then use Durgan's Judge with no target. Do it in the dark and the light scheme.
+Expect: Each question has a title line in bold ("Evade", "Place Line 3", "Judge"), its sentence and buttons at 12 px, every button 22 px tall. The Line's Cancel doesn't move when the mouse enters or leaves the map (the count's line is kept while empty). The button row is always the last row. The word "Situational" is in the serif font, small caps.
+
+### sit-off · v0.0.591 · An off button looks off
+Do: Kaela uses Evade (2 AP); look at Undo before she moves. Then an Orc Warrior uses Relocate on a Goblin Sneak (Reposition): look at "Back a step" before a square is clicked.
+Expect: Undo and Back a step are outlines in faint ink with no fill, in their usual place; after a move or a step they are filled and can be clicked.
+
+### sit-pulse · v0.0.591 · The Charge's Basic Attack and a Granted use glow
+Do: Durgan Charges an Orc Warrior until the "Charge · Basic Attack (1A)" entry shows in his Situational tab; then Kaela uses Slip Away (as a Reaction) so "Granted by Slip Away" shows.
+Expect: Both entries pulse with a soft bronze glow (the Charge's in the purple urgent colors). With the OS's "reduce motion" on, they don't move. Tags ("Strike", "Reaction") are muted words at the right, not spaced capitals.
+
 ### hud-order · v0.0.588 · The HUD's Action order
 Do: Select Aveline. Look at her Actions tab and Basic tab; drag Smite onto another Action; reload Foundry; then right-click the Actions tab.
 Expect: By default the Actions tab is by AP (Judge, 0 AP, first; then 1 AP, and so on; the same cost by name) and the Basic tab by name. The drag moves Smite there and it stays after the reload (only for you). The right-click puts the default order back.
@@ -78,6 +90,22 @@ Expect: Bloodied: Steadiness −1 and his space open to passing creatures; Strai
 ## Conditions and their Tiers
 
 ## Movement
+
+### sit-evade-words · v0.0.591 · An Evade's words in the HUD
+Do: Kaela uses Evade (2 AP); read the question, move 1 square, then click Advance. Then she uses Advance.
+Expect: Title "Evade"; "Evade up to N squares." (no rule clause, no "Drag your token"); after Advance: "Advance up to N squares." (no "triggers reactions"). Her Advance: title "Advance", "Advance up to N squares.".
+
+### sit-crawl · v0.0.591 · Crawl, Tumble and Sneak in the HUD
+Do: Make Durgan Prone and click Crawl 1 in his Situational tab; then (standing) Kaela uses Tumble.
+Expect: Durgan's question: title "Crawl", "Crawl 1 square.", a muted second line "Your Crawl ignores Difficult Terrain.". Kaela's: title "Tumble", "Advance up to N squares.", its Special cut at two muted lines.
+
+### sit-push · v0.0.591 · A Push's status line
+Do: The Ogre Chieftain uses Backhand on Kaela (or Durgan Shoves an Orc Warrior); move the mouse over the squares, and over a wall.
+Expect: Title "Kaela is Pushed up to 2 squares"; no small print. The gold line reads "Away from Ogre Chieftain" and, on a square, "Push 2 squares · Away from Ogre Chieftain"; never the Collision's damage (the map's plate shows it). The buttons don't move.
+
+### sit-moveback · v0.0.591 · Move back's buttons
+Do: Move a Goblin Sneak past Durgan so Rebuke is offered, then use Move back on the Reaction card when two squares can be chosen.
+Expect: Title "Goblin Sneak", "Move back" at the right; "Back to where a Reaction could come:"; the choices in a 2 x 2 grid of equal buttons ("Rebuke · N sq.", "Where it started"), Cancel the last cell.
 
 ### evade-ally · v0.0.589 · An Evade through an ally's space costs nothing more
 Do: Sylwen stands next to Kaela; Sylwen uses the Evade Action (Evade 2) and drags across Kaela's square to the square beyond.

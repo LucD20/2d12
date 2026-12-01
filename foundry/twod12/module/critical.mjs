@@ -78,7 +78,7 @@ export async function askCritical({ actor, item, comps = [], rowText = "" }) {
   let id = options[0].id;
   try {
     const { pickBar } = await import("./pickbar.mjs");
-    id = await pickBar({ icon: "fa-star", text: `<b>${esc(item?.name ?? "Critical")}</b>: a Critical! ${typed ? `Its ${esc(die)}: choose the damage type, or don't apply it.` : `Apply its Critical row? <i>${esc(plain)}</i>`} (${esc(actor?.name ?? "")})`, options, cancel: "" });
+    id = await pickBar({ icon: "fa-star", text: `<b>${esc(item?.name ?? "Critical")}</b>: a Critical! ${typed ? `Its ${esc(die)}: choose the damage type, or don't apply it.` : `Apply its Critical row? <i>${esc(plain)}</i>`} (${esc(actor?.name ?? "")})`, options, cancel: false });   // v0.0.591 (R11 / P7 C): "Don't apply" is the no
   } catch (e) { console.warn("twod12 | the Critical's question", e); }
   if (!id || id === "no") return { apply: false };
   if (id === "row") return { apply: true, row: true };

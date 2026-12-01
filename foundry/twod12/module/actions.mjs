@@ -1456,7 +1456,9 @@ export async function useAction(actor, item, opts = {}) {
   if (mvInner && game.combat?.started && canvas?.ready) {
     const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
     const cfg = parseInline("Move", mvInner);
-    bannerMove = (await handleMove({ ...cfg, who: "self", banner: item.name, bannerAp: apCost }, { actor, token: selfToken })) === true;
+    // v0.0.591 (the Situational tab, G1 / P24 B): a movement card's Special (Crawl, Tumble, Sneak) is the HUD's muted second line
+    const { specialNote } = await import("./sitframe.mjs");
+    bannerMove = (await handleMove({ ...cfg, who: "self", banner: item.name, bannerAp: apCost, bannerNote: specialNote(item.system) }, { actor, token: selfToken })) === true;
   }
   // v0.0.292: the roll dialog's roll mode, for this roll only (the chat's own mode stays as it is)
   const rdMode = (() => { const d = {}, m = data.rollMode, CM = ChatMessage.implementation ?? ChatMessage; if (m) try { if (typeof CM.applyRollMode === "function") CM.applyRollMode(d, m); else d.rollMode = m; } catch (e) { console.warn("twod12 | roll mode", e); } return d; })();
@@ -1643,7 +1645,7 @@ export async function useAction(actor, item, opts = {}) {
     try {
       const { pickBar } = await import("./pickbar.mjs"), mine = new Set(actor.getActiveTokens?.().map(t => t.id) ?? []);
       const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && !mine.has(t.id) && t.visible !== false && !t.document?.hidden);
-      const id = toks.length ? await pickBar({ icon: "fa-crosshairs", text: `<b>${esc(item.name)}</b>: which creature? Click its token.`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })), cancel: "Later" }) : null;
+      const id = toks.length ? await pickBar({ icon: "fa-crosshairs", text: `<b>${esc(item.name)}</b>: Which creature?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })), cancel: "Cancel" }) : null;   // v0.0.591 (the Situational tab, R6, R11 / P2: Lucas, "Judge: Change from later to Cancel"): no "Click its token."
       const tok = id && id !== "done" ? toks.find(t => t.id === id) : null;
       const { postFollow } = await import("./followup.mjs");
       if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); if (cmsg) await postFollow(cmsg, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); }
@@ -1755,7 +1757,7 @@ export async function useAction(actor, item, opts = {}) {
         if (r0?.tier >= 3) who = allies;
         else if (r0?.tier === 2 && allies.length) {
           const { pickBar } = await import("./pickbar.mjs");
-          const id = allies.length === 1 ? allies[0].id : await pickBar({ icon: "fa-eye", text: `<b>Point Out</b>: which ally perceives <b>${esc(r0.name)}</b> better? (click here or the token)`, options: allies.map(t => ({ id: t.id, label: t.name, token: t })), cancel: "" });   // v0.0.516 (Lucas: "allow clicking on the token, blinking")
+          const id = allies.length === 1 ? allies[0].id : await pickBar({ icon: "fa-eye", text: `<b>Point Out</b>: Which ally perceives <b>${esc(r0.name)}</b> better?`, options: allies.map(t => ({ id: t.id, label: t.name, token: t })), cancel: false });   // v0.0.591 (R6, R11 / P7 C): no how-to; no way-out button (Escape skips it)   // v0.0.516 (Lucas: "allow clicking on the token, blinking")
           who = allies.filter(t => t.id === id);
         }
         if (r0 && who.length) await H.pointOut(r0.uuid, who, selfToken, `${actor.name}'s Point Out`);   // v0.0.525 (B2-030): any Unsensed, never better than you perceive it
@@ -2106,7 +2108,7 @@ export async function rollDamage(message, { again = false } = {}) {
             // v0.0.465 (Lucas, checklist v0.0.464: "allow selecting on the map"): the map bar (its token or its picture), in the HUD
             const { pickBar } = await import("./pickbar.mjs");
             const tokOf = u => { try { const d = fromUuidSync(u); return d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { return null; } };
-            const pick = await pickBar({ icon: "fa-burst", cancel: false, text: `<b>Empowered</b>: ${esc(item.name)} damages several creatures. Which one takes the 1d6! (Chapter 8)? Click its token or its picture.`,
+            const pick = await pickBar({ icon: "fa-burst", cancel: false, text: `<b>Empowered</b>: ${esc(item.name)} damages several creatures. Which one takes the 1d6! (Chapter 8)?`,
               options: can.map(i => { const t = tokOf(rows[i].uuid); return { id: String(i), label: `${rows[i].name} (Tier ${rows[i].tier})`, token: t ?? undefined, img: t?.document?.texture?.src || "" }; }) });
             if (pick !== null && pick !== undefined && can.includes(Number(pick))) k = Number(pick);
           } catch (e) { console.warn("twod12 | Empowered pick", e); }
