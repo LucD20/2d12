@@ -1,6 +1,7 @@
 import { logEvent, makeLine, nextLog, stamp } from "./ticker.mjs";
 import { swapCardHtml, thawLineHtml, sysLine } from "./sysmsg.mjs";
 import { unusedApGuard, turnAP, regainAP } from "./roundrules.mjs";
+import { encounterScore } from "./roundrules.mjs";   // v0.0.600: the Encounter Score (Ch. 14)
 import { momentumNow, setMomentum } from "./escalation.mjs";
 import { sideDisp, lastOrder } from "./initmodel.mjs";   // v0.0.310: the Initiative windows (initwindow.mjs, loaded when used)
 import { groupColor } from "./config.mjs";
@@ -640,6 +641,26 @@ export async function requestSwap(combat, a) {
   game.socket.emit("system.twod12", { type: "swapInit", combatId: combat.id, aId: a.id, bId: id, userId: game.user.id });
 }
 
+/**
+ * v0.0.600 (Ch. 14, the Encounter Score): the score of the fight in this combat (roundrules.mjs encounterScore), or null. An enemy is an NPC
+ * combatant whose token isn't Friendly (a Minion of a squad is its own combatant, so each counts), at its stored CV (its rank's when there is
+ * none); a PC is a character combatant owned by a player or on the Friendly side. Every enemy counts, defeated or not: the fight as it was built.
+ */
+export function encounterScoreOf(combat) {
+  const FRIENDLY = globalThis.CONST?.TOKEN_DISPOSITIONS?.FRIENDLY ?? 1, cvs = [];
+  let pcs = 0;
+  for (const c of combat?.combatants ?? []) {
+    const a = c.actor;
+    if (!a) continue;
+    const disp = c.token?.disposition ?? a.prototypeToken?.disposition ?? (a.type === "character" ? FRIENDLY : -1);
+    if (a.type === "character") { if (a.hasPlayerOwner || disp === FRIENDLY) pcs++; continue; }
+    if (a.type !== "npc" || disp === FRIENDLY) continue;
+    const s = a.system ?? {}, rank = TWOD12.npcRoles[s.role] ? s.role : "standard";
+    cvs.push({ cv: Number(s.cv) > 0 ? Number(s.cv) : TWOD12.npcRoles[rank].cv[0], minion: rank === "minion" });
+  }
+  return encounterScore(cvs, pcs);
+}
+
 export function registerCombatHooks() {
   game.socket.on("system.twod12", async data => {
     if (data?.type === "nextTurn" && game.user.isActiveGM) {
@@ -709,7 +730,20 @@ export function registerCombatHooks() {
         (el.querySelector("header") ?? el).append(mo);
       }
     }
+    // v0.0.600 (Ch. 14): the GM's one line, "Encounter Score 61 · Deadly", while the combat has PCs and enemies; Foundry renders the tracker
+    // again when a combatant is added, removed or changed (a token's side, an NPC's rank, level or ratings, which move its CV: the two hooks below)
+    el.querySelector(".twod12-escore")?.remove();
+    const es = game.user.isGM ? encounterScoreOf(combat) : null;
+    if (es) {
+      const line = document.createElement("div");
+      line.className = "twod12-escore";
+      line.innerHTML = `Encounter Score <b>${es.score}</b> · <span class="es-band is-${es.cls}">${es.band}</span>`;
+      (el.querySelector("header") ?? el).append(line);
+    }
   });
+  const inCombat = id => !!game.combat?.combatants?.some(c => c.tokenId === id || c.actorId === id);
+  Hooks.on("updateToken", (doc, ch) => { if (game.user.isGM && "disposition" in (ch ?? {}) && inCombat(doc.id)) ui.combat?.render(); });
+  Hooks.on("updateActor", (a, ch) => { if (game.user.isGM && ch?.system && ["role", "level", "ratings"].some(k => k in ch.system) && inCombat(a.id)) ui.combat?.render(); });
 }
 
 

@@ -26,7 +26,7 @@ minion    its Stage 30 | one Stage below 20 | two below 15 | above the party 30
 grunt     its Stage 50 | one Stage below 40 | two below 30 | above the party 50
 standard  its Stage 100 | one Stage below 80 | two below 65 | above the party 100
 elite     its Stage 200 | one Stage below 160 | two below 130 | above the party 200
-tooltip: Combat Value: what it counts for in an encounter. A normal fight is CV 75 a PC (up to 60 easy, up to 80 normal, up to 90 hard, deadly above, about 105 at most). Against a party of its Stage: 100; one Stage above it: 80; two Stages above it: 65
+tooltip: Combat Value: what it counts for in an encounter's Encounter Score (Chapter 14; the combat tracker shows it): a Standard 100, an Elite 200, a Grunt 50, a Minion 30. Three Standards against four PCs are the normal fight (38; Easy up to 25, Normal up to 45, Hard up to 55, Deadly above, about 75 at most). Against a party of its Stage: 100; one Stage above it: 80; two Stages above it: 65
 sheet: CV tooltips from the role: 0 | the Stage under the Level: false
 --- PCs (pack R): the Health line by Stage (the book: a Human Paladin, high on Vigor: 23 / 12 = 35; Stage 2: 35 / 18 = 53); the Modifiers +1 at Stage 3 only
 level  1: BDT 23 MDT 12 Pool 35 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 0

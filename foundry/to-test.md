@@ -46,6 +46,10 @@ Expect: "Which one goes now?" opens in the HUD's middle panel (beside Kaela's ba
 
 ## Starting a combat
 
+### enc-score · v0.0.600 · The Encounter Score in the combat tracker
+Do: As the GM, open the Combat tab and add to a combat the four PCs (Aveline, Durgan, Sylwen, Kaela), three Orc Warriors and two Grave Wisps (their tokens Hostile). Then remove the two Grave Wisps from the combat. Log in as a player (or look from a player's client) once.
+Expect: The tracker's header shows one line, "Encounter Score 61 · Deadly", the word Deadly in red; without the wisps it reads "Encounter Score 38 · Normal", Normal in gold, at once. No line for a player, none with no PCs or no enemies in the combat. Dark and light both read. Hovering an Orc Warrior's CV on its sheet (the NPC Builder) names the Encounter Score and "Three Standards against four PCs are the normal fight".
+
 ### turn-tracker · v0.0.595 · The Turn dock is "Kaela's Turn"
 Do: Make a new world and start a combat with Kaela and an Orc Warrior. In the Orc Warrior's turn, have Kaela use Overwatch. In Kaela's turn, open the dock above the chat input (its header), use Mark Quarry, then Advance (watch the dock while she moves), and have the Orc Warrior react if it can.
 Expect: The header reads "Kaela's Turn", the round, 4 pips and "3/4" at her turn's start (the 4th pip faded). The first line reads "Started with 3 AP" and under it "4 at the start of the encounter; Overwatch (1R) in Orc Warrior's turn" (from round 2 on: "4 regained at the end of round 1"). Mark Quarry reads "−1" with its pips (one ringed); the Advance counts up "N of 6 sq" with a green dot while she moves; the Orc Warrior's Reaction sits where it happened, muted, "(its 1R)", with no pips. No "Turn start +0", no diamond after the pips, no "Guard (unused AP)" row. Heads in plain sentence case, the rounds as plain text. Dark and light both read.

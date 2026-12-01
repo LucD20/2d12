@@ -47,6 +47,36 @@ export const escalationStart = momentum => (momentum ? ESC_MOMENTUM_R : ESC_MIN)
 export const escalationRaised = (now, by = 1) => Math.max(0, Math.min(ESC_MAX_R, (Number(now) || 0) + (Number(by) || 0)));
 /** Pack R's Momentum: after an encounter harder than easy (more than CV 75 a PC) the next one started with it. */
 export const givesMomentum = cvPerPc => (Number(cvPerPc) || 0) > 75;
+
+/* ---- The Encounter Score (Ch. 14, Building an encounter, The Encounter Score; v0.0.600) ---- */
+/** The bands (Ch. 14): Easy up to 25, Normal up to 45 (about 37 the normal fight), Hard up to 55, Deadly above (about 75 the most a fight is
+ *  built for). { label, cls } (cls: the Encounter Log's difficulty classes, good / gold / warn / bad). The Encounter Log's share-of-Health band
+ *  (enclog.mjs fightDifficulty) reads the same edges. */
+export const ENCOUNTER_BANDS = [[25, "Easy", "good"], [45, "Normal", "gold"], [55, "Hard", "warn"], [Infinity, "Deadly", "bad"]];
+export function scoreBand(score) {
+  const s = Number(score) || 0, b = ENCOUNTER_BANDS.find(([top]) => s <= top);
+  return { label: b[1], cls: b[2] };
+}
+/** The book's rounding (its table: 3 Standards 37 for 37.5, 4 Standards 62 for 62.5): to the nearest whole number, a half down. */
+const roundScore = x => Math.round(Math.round(x * 1e9) / 1e9);   // plain rounding (Chapter 14's table: 37.5 -> 38)
+/**
+ * The Encounter Score (Ch. 14): each enemy's CV in hundreds (Standard 1, Elite 2, Grunt 0.5, Minion 0.3); past one Minion a PC, each further
+ * Minion counts half its CV (0.15 for a Minion of CV 30: more of them die before they act). T = their sum, Q = the sum of their squares, N = the PCs:
+ * Score = (T² + Q) ÷ (2 × N²) × 100. cvs: each enemy's CV as the system stores it (30 / 50 / 100 / 200), or { cv, minion } (a bare number of 30 is
+ * a Minion); the Minions counted whole are the ones of the highest CV. Returns { score (whole, rounded), raw, band, cls, T, Q, n (the
+ * PCs), enemies }, or null with no PCs or no enemies.
+ */
+export function encounterScore(cvs, nPcs) {
+  const n = Math.max(0, Math.trunc(Number(nPcs)) || 0);
+  const list = (cvs ?? []).map(x => (x && typeof x === "object" ? { cv: Number(x.cv) || 0, minion: x.minion ?? Number(x.cv) === 30 } : { cv: Number(x) || 0, minion: Number(x) === 30 }))
+    .filter(x => x.cv > 0);
+  if (!n || !list.length) return null;
+  const units = list.filter(x => !x.minion).map(x => x.cv / 100);
+  list.filter(x => x.minion).sort((a, b) => b.cv - a.cv).forEach((x, i) => units.push((i < n ? 1 : 0.5) * x.cv / 100));
+  const T = units.reduce((s, u) => s + u, 0), Q = units.reduce((s, u) => s + u * u, 0), raw = (T * T + Q) / (2 * n * n) * 100;
+  const score = roundScore(raw), band = scoreBand(score);
+  return { score, raw, band: band.label, cls: band.cls, T, Q, n, enemies: list.length };
+}
 // The Elite Escalation ladder (ELITE_RUNGS, ELITE_RUNGS_LADDER, eliteFirstAttackBoons, eliteRoundSpecials, eliteEncounterBack): removed by the cleanup
 // audit (2026-11-26, Lucas: "Remove the Default ladder"); the SIM keeps its frozen copy (book/ruler/sim/tables.mjs).
 

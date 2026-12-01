@@ -54,6 +54,14 @@
    "name": "Starting a combat",
    "items": [
     {
+     "id": "enc-score",
+     "v": "v0.0.600",
+     "title": "The Encounter Score in the combat tracker",
+     "do": "As the GM, open the Combat tab and add to a combat the four PCs (Aveline, Durgan, Sylwen, Kaela), three Orc Warriors and two Grave Wisps (their tokens Hostile). Then remove the two Grave Wisps from the combat. Log in as a player (or look from a player's client) once.",
+     "expect": "The tracker's header shows one line, \"Encounter Score 61 · Deadly\", the word Deadly in red; without the wisps it reads \"Encounter Score 38 · Normal\", Normal in gold, at once. No line for a player, none with no PCs or no enemies in the combat. Dark and light both read. Hovering an Orc Warrior's CV on its sheet (the NPC Builder) names the Encounter Score and \"Three Standards against four PCs are the normal fight\".",
+     "rev": 1
+    },
+    {
      "id": "turn-tracker",
      "v": "v0.0.595",
      "title": "The Turn dock is \"Kaela's Turn\"",

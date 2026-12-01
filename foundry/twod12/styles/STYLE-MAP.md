@@ -19,7 +19,7 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 | 7 | `styles/items-dialogs.css` | **Sole owner** of Roll Dialogs (`.twod12.rolldlg`), Unified Option A Action Cards (`.twod12.acard.d2.st`), Check/Save Windows (`.application.ckwin`), Pick/Class/Species Windows (`.application.pickwin`, `.classwin`), Item Sheets, and Utility Windows | 100% `var(--ui-*)`; zero hexes. |
 | 8 | `styles/actor-sheets.css` | **Sole owner** of PC & NPC Actor Sheets (`.twod12.sheet.pcs.ps2`) | **Zero `!important`** (not even the literal word inside comments — guarded by `t337.mjs`). Zero hexes. |
 | 9 | `styles/hud.css` | **Sole owner** of the 4-Zone Bottom Token HUD & Party Strip (`.twod12-hud`) and docked Macro Hotbar (`.h3-hot`, `.hud-hot`) | 100% `var(--ui-*)`; zero hexes. |
-| 10 | `styles/chrome.css` | **Sole owner** of Top Combat Strip (`#twod12-carousel`), GM AP Float (`#twod12-apfloat`), Turn Dock (`#twod12-dock`, `.twod12.chat.turnend`), Right-Click Token HUD (`#token-hud .twod12-hphud`, `.twod12-statuspal`, `button.control-icon`), and 2d12 Tools Drawer (`.twod12-toolbox`) | 100% `var(--ui-*)`; zero hexes. |
+| 10 | `styles/chrome.css` | **Sole owner** of Top Combat Strip (`#twod12-carousel`), GM AP Float (`#twod12-apfloat`), Turn Dock (`#twod12-dock`, `.twod12.chat.turnend`), Right-Click Token HUD (`#token-hud .twod12-hphud`, `.twod12-statuspal`, `button.control-icon`), 2d12 Tools Drawer (`.twod12-toolbox`), and the Encounter Score line in Foundry's combat tracker (`.twod12-escore`) | 100% `var(--ui-*)`; zero hexes. |
 | 11 | `styles/overlays.css` | **Sole owner** of Active Effects Tray (`#twod12-effects`), Zone Hover Tooltip (`.twod12-zonetip`), World Time Bar (`.twod12-timebar`), Light Indicator/Popover (`#twod12-lightlevel`, `#twod12-lightpop`), and Map Prompt Bars (`.twod12-linebar`, `#twod12-targeting`, `#twod12-movebar`, `#twod12-movetag`) | 100% `var(--ui-*)`; zero hexes. |
 
 ---
@@ -41,7 +41,7 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 | **System Chat Cards & One-Liners (`sysCard`, `sysLine`)** | `module/sysmsg.mjs`, `module/initcard.mjs`, `module/rest.mjs`, `module/mark.mjs` | `styles/cards-chat.css` (`.sysmsg`, `.sysline`) |
 | **Active Reaction Stack & Resolved Reaction Cards** | `module/stackpanel.mjs`, `module/moment.mjs`, `module/startstack.mjs` | `styles/stack.css` (`#twod12-stack`, `.twod12.chat.rx2`) |
 | **Bottom Token HUD & Party Strip** | `module/hud.mjs`, `module/hudview.mjs`, `module/marks.mjs`, `module/hide.mjs` | `styles/hud.css` (`.twod12-hud`) |
-| **Top Combat Strip, Turn Dock, Status Palette & Tools Drawer** | `module/carousel.mjs`, `module/turndock.mjs`, `module/hudhp.mjs`, `module/statuspal.mjs`, `module/toolbox.mjs` | `styles/chrome.css` |
+| **Top Combat Strip, Turn Dock, Status Palette, Tools Drawer & the combat tracker's Encounter Score** | `module/carousel.mjs`, `module/turndock.mjs`, `module/hudhp.mjs`, `module/statuspal.mjs`, `module/toolbox.mjs`, `module/combat.mjs` (`renderCombatTracker`) | `styles/chrome.css` |
 | **HTML Map Overlays (Effects Tray, Zone Tip, Time Bar, Light, Linebars)** | `module/effects.mjs`, `module/zonetip.mjs`, `module/clock.mjs`, `module/lightlabel.mjs`, `module/pickbar.mjs`, `module/setup.mjs`, `module/linearea.mjs` | `styles/overlays.css` |
 | **PIXI Map Overlays (Reaction Arrows/Pins, Alt Conditions, Zone Placement)** | `module/rxoverlay.mjs`, `module/condline.mjs`, `module/mapmark.mjs`, `module/template.mjs`, `module/healthbar.mjs` | `module/config.mjs` (`UI_HEX`) + `module/mapmark.mjs` |
 

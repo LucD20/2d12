@@ -4,6 +4,7 @@
 // healing & Rally Points, Bloodied/Strained/Down thresholds, Reactions offered vs used/passed (including on Collision), and turn AP kept.
 // Survives End Combat via automatic GM archiving (last 5 encounters) and a one-click Copy button on "The encounter ends".
 import { unset } from "./util.mjs";
+import { scoreBand } from "./roundrules.mjs";   // v0.0.600: the bands' edges, one copy (Ch. 14, the Encounter Score)
 const F = "twod12", SOCKET = "system.twod12", FLAG = "enclog", LINES = "encl", ABBR = "enclogAbbr", SNAP = "encSnap", ARCHIVE = "encArchive";
 const MAX_ARCHIVE = 5;
 
@@ -185,8 +186,8 @@ export function exportText(log, { abbr = {}, short = true, details = false, full
 export const DIFFICULTY_LEGEND = "Band by the share of the party's Health taken: Easy up to 25% · Normal up to 45% · Hard up to 55% · Deadly above 55%";
 export function fightDifficulty(takenPct, rpCost = 0) {
   const p = Number(takenPct) || 0, c = Number(rpCost) || 0, txt = `${c.toFixed(1)} RP a PC`;
-  const band = p <= 25 ? ["Easy", "good"] : p <= 45 ? ["Normal", "gold"] : p <= 55 ? ["Hard", "warn"] : ["Deadly", "bad"];
-  return { label: band[0], cost: c, pct: p, text: `${txt} · ${band[0]}`, cls: band[1] };
+  const band = scoreBand(p);
+  return { label: band.label, cost: c, pct: p, text: `${txt} · ${band.label}`, cls: band.cls };
 }
 
 /** Pure: compute full encounter telemetry from log entries and unified creature metadata. */

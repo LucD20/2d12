@@ -5,6 +5,7 @@
      2. Turn Dock (#twod12-dock, .twod12-dock) & End-of-Turn Chat Card (.twod12.chat.turnend)
      3. Right-Click Token HUD (#token-hud .twod12-hphud & .twod12-statuspal)
      4. 2d12 Tools Drawer (.twod12-toolbox)
+     5. The Encounter Score line in Foundry's combat tracker (.twod12-escore, v0.0.600)
    100% --ui-* semantic tokens, zero hardcoded hexes, Dark & Light via tokens.css.
    ============================================================================ */
 
@@ -984,3 +985,23 @@
   color: var(--ui-btn-ink-light);
 }
 .twod12-toolbox .tbx-go { flex: none; color: var(--ui-faint); font-size: 10.5px; }
+
+/* ============================================================================
+   5. THE ENCOUNTER SCORE (.twod12-escore; v0.0.600, Ch. 14): the GM's one line in
+   the combat tracker's header, "Encounter Score 61 · Deadly". Plain text; the band
+   word alone in color (a meaning: the Encounter Log's difficulty colors).
+   ============================================================================ */
+.twod12-escore {
+  flex: 0 0 100%;
+  width: 100%;
+  margin: 2px 0;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+}
+.twod12-escore b { font-weight: 700; }
+.twod12-escore .es-band { font-weight: 700; }
+.twod12-escore .es-band.is-good { color: var(--ui-ok-ink); }
+.twod12-escore .es-band.is-gold { color: var(--ui-gold); }
+.twod12-escore .es-band.is-warn { color: var(--ui-warn-ink); }
+.twod12-escore .es-band.is-bad { color: var(--ui-bane); }
