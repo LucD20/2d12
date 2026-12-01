@@ -328,6 +328,15 @@ An effect that lasts a number of rounds counts down by 1 at the end of the initi
 > [!example]
 > On the first round of combat, Victor (the first creature in the turn order) causes an effect on Wes that lasts 2 rounds. The effect ends at the end of Victor's turn on the third round.
 
+### Fading
+
+> [!tbd]
+> A trial rule (Lucas, 2026-12-01), for the next playtests.
+
+A condition with a value can last **Fading**: it counts down like an effect that lasts as many rounds as its value (see [[Rounds]]), and **its value goes down by 1 at each count.** At 0, the condition ends. Vulnerable 2 (Fading) gives 2 Boons for a round, then 1 for a round.
+
+If a creature gets a condition it already has, the higher value stays, with its own duration.
+
 ### End of Turn
 
 When an effect lasts until the end of the turn of the affected creature, it is marked **EoT**.

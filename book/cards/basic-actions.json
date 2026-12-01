@@ -428,7 +428,7 @@
     {
       "name": "Demoralize",
       "category": "Basic Action",
-      "_note": "2026-11-24 (Lucas, Playtest 8 Pass 1): T2 Vulnerable 1 (EoT), T3 Vulnerable 1 (1 round), target immune to your Demoralize (EoE).",
+      "_note": "2026-11-24 (Lucas, Playtest 8 Pass 1): T2 Vulnerable 1 (EoT), T3 Vulnerable 1 (1 round), target immune to your Demoralize (EoE). 2026-12-01 (Lucas, after playtest 21, a trial with the Fading rule): Tier 2 Vulnerable 1 (1 round), Tier 3 Vulnerable 2 (Fading).",
       "flavor": "You fix them with a look and a promise, and their guard slips.",
       "traits": [
         "appeal"
@@ -442,8 +442,8 @@
           "ap": 1,
           "tiers": [
             "No effect.",
-            "Vulnerable 1 (EoT).",
-            "Vulnerable 1 (1 round)."
+            "Vulnerable 1 (1 round).",
+            "Vulnerable 2 (Fading)."
           ]
         }
       ],
@@ -451,7 +451,7 @@
       "foundry": {
         "basic": "demoralize",
         "automation": "gold",
-        "automationNote": "Vulnerable 1 (EoT on Tier 2, 1 round on Tier 3); warns in the roll dialog if you target a creature already immune to your Demoralize this encounter.",
+        "automationNote": "Vulnerable 1 for 1 round on Tier 2, Vulnerable 2 (Fading) on Tier 3; warns in the roll dialog if you target a creature already immune to your Demoralize this encounter.",
         "img": "icons/svg/terror.svg"
       }
     },

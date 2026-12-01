@@ -1165,11 +1165,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "Vulnerable 1 (EoT)."
+    "text": "Vulnerable 1 (1 round)."
    },
    {
     "label": "Tier 3",
-    "text": "Vulnerable 1 (1 round)."
+    "text": "Vulnerable 2 (Fading)."
    },
    {
     "label": "Special",

@@ -81,6 +81,7 @@
 | [[Evade\|**Evade**]] | Movement that doesn't trigger reactions, in one piece; not into Difficult Terrain; an ally's space costs it nothing. |
 | [[Exhausted\|**Exhausted**]] | A condition with a value: less Speed, Banes on all Rolls, a lower Resolve. |
 | [[Exploding Dice\|**Exploding**]] | A die that shows its highest face and is rolled again: a d12 of a Roll counts the 12 as 11; a damage die written with ! (1d6!) counts its highest face as one less; every weapon's die is one. |
+| [[Fading\|**Fading**]] | A duration for a condition with a value: it counts down like an effect of that many rounds, its value going down by 1 at each count; at 0 it ends (a trial rule). |
 | [[Favored and Doomed Rolls\|**Favored**]] | A roll of 3d12, keeping the two highest; any pair among the three is Doubles, three of a kind a Critical; Boons and Banes still add to it. Only an effect makes a roll Favored. |
 | [[Divine, Fear, Focus and Magical\|**Fear**]] | A trait with no rules of its own: other rules and features refer to it. |
 | [[Named Boons and Banes\|**Field**]] | A named Boon or Bane from position and sight: Cover, Flanking, Prone, Obscured, Long, shooting into a melee. Up to 2. |

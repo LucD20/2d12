@@ -6,6 +6,9 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
 
 
+## FADING (the book, 2026-12-01; a TRIAL rule; NOT BUILT)
+- [ ] **The Fading duration** (Chapter 2 "Fading"): a condition with a value counts down like an effect of that many rounds (the "Rounds" clock: the end of the slot it was applied in, from that slot's next turn), its value −1 at each count, ending at 0; the same condition twice: the higher value stays. **Demoralize:** Tier 2 Vulnerable 1 (1 round), Tier 3 Vulnerable 2 (Fading) (`book/cards/basic-actions.json`, then `tools/gen-basic.mjs`).
+
 ## PLAYTEST 21 (2026-12-01; NOT BUILT; the review: `book/playtest-21.md`)
 - [ ] **The token HUD's range to the target counts the squares between, not the distance** (Lucas). Chapter 3: count the squares to the other creature, not the one it stands on; adjacent is 1.
 - [ ] **The Encounter Log wrote "Advance 5.2"** (Orc Warrior 2, round 2): a distance with a decimal. And Sylwen's round 3 line (the fight's last turn) has no "[AP 4/4]" (check it on v0.0.597 or later: `closeOpenTurn`).
