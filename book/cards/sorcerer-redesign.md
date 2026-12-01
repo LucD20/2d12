@@ -1,0 +1,32 @@
+# The Sorcerer: the class record
+
+> **Status (2026-12-01): OPEN. The record of the Sorcerer, the first caster class, made for magic's playtest kit (MASTER-PLAN 4.2, level 1). Nothing here is in the book.**
+
+**Why it exists.** The kit asked for one test caster that replaces a playtest PC. Lucas: "that isn't how we build classes [...] the class will decide the magic special abilities. We need to decide the actual class first. I am thinking sorcerer" (magic-design decision 131). It is worked the way the Paladin and the Archer were (`book/class-charter.md`, "Rules learned in the two redesigns"):
+- his brief first;
+- research on the brief;
+- one decision at a time, in this order: the numbers, the mechanic, the Features, the Hallmark Actions and Reactions, the Escalation hook, the Encounter Picks.
+
+**Two sets of rules apply:**
+- **Its class cards** follow the charter.
+- **Its spells** follow magic's own limits (magic-design 5m; decision 47). The spell cards are placeholders (decision 84).
+
+**Already fixed for it:**
+- **Spells belong to the grid; a caster class owns how you cast** and starts with a Path and a School open (decision 21).
+- **The playtest build:** Fire + Evocation (129), in Kaela's seat (130), balanced against the Bestiary's Standard with a margin, never against the playtest creatures (129).
+- **The level 1 shape** (Chapter 5, after batch 5): its Features, a Hallmark Action and a Hallmark Reaction (a choice of two each), a Skill Talent (empty); level 2: the Escalation hook, an Encounter Pick, a Talent (empty).
+
+## 1. Lucas's brief, in his words
+
+- **"Magic in the blood for sure"** (2026-12-01). He picked it over three other readings Claude offered: the one who bends spells (metamagic), the one who gathers power (Surge as its rhythm), raw and unstable (wild magic).
+
+## 2. Decisions
+
+| # | Decided | Lucas's words | Date |
+|---|---|---|---|
+| S1 | The class is the Sorcerer; its fantasy is **magic in the blood** | "I am thinking sorcerer"; "magic in the blood for sure" | 2026-12-01 |
+
+## 3. Open
+
+- What "in the blood" means mechanically: **a lineage** (an innate gift, a heritage that marks the body) or **a fuel** (the body pays for the magic). The record already keeps Blood apart, as the living-fuel class (decisions 1 and 11), and Health is not the main cost of spells (decision 1).
+- The research on the brief: `book/research/sorcerer-bloodline.md` (running).

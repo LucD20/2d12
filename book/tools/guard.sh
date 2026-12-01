@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."            # book/
 shopt -s nullglob
 FILES=(
   magic-design.md magic-rules-draft.md magic-out-of-combat.md decided.md talents-design.md roleplay-skills.md
-  cards/magic-*.md cards/talents-*.md
+  cards/magic-*.md cards/talents-*.md cards/sorcerer-*.md
   research/dominions-*.md research/ars-magica.md research/magic-schools.md research/caster-class-shape.md
   research/charm-confusion-summons.md research/progression-feel.md research/cones.md research/resources-and-recovery.md
   research/revival.md research/crucible.md research/out-of-combat-magic.md research/magic-vs-skills.md
