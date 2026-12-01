@@ -19,7 +19,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **A Minion's sheet still shows one bar** (checklist `bp-log` FAIL, Lucas: "It still looks like a single bar"): the label reads Ticks since v0.0.588; the ticks should be drawn as separate ticks.
 - [ ] **Two horizontal lines in a row** on Harrying Shot's card before Damage is clicked.
 - [ ] **The roll dialog's toggles (Boon, Bane, Favored, Empowered...) are too wide:** "Empowered" is cut.
-- [ ] **The Encounter Log's oddities** (`playtest-20.md` section 3): Grave Wisp 2 logged four Advances in round 1 and four plus Pass Through in round 2 on 3 AP (one Advance logged in pieces, or AP unspent again: PLAYTEST 19's first item); "Pass Through vs GW2" names the wisp as its own target; Durgan's round 3 line has no "[AP 4/4]" (the Judges moved by Grave Wisp 2's death are written before his turn starts).
+- [ ] **The Encounter Log's oddities** (`playtest-20.md` section 3): (Grave Wisp 2's extra Advances: Lucas, "was mine, because of miss click": not a bug); "Pass Through vs GW2" names the wisp as its own target; Durgan's round 3 line has no "[AP 4/4]" (the Judges moved by Grave Wisp 2's death are written before his turn starts).
 
 **Improvements**
 - [ ] **The Tier ladder** (`1-ladder.png`): remove about 90% of the space between the Tier line and the ladder bar; check the Tier pill's text is centered.
@@ -27,7 +27,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **No hover text on a token picture in the Situational tab** (`5-tooltip.png`: "Durgan"; the tooltip rule, t264).
 - [ ] **Lingering in the Situational tab, like Prone** (its Shake Off as a button).
 
-**Not a bug:** the Charge's Basic attack doesn't make a following Strike Doomed (Chapter 2: an Action made as part of a card isn't a use of it).
+**Not a bug:** the Charge's Basic attack doesn't make a following Strike Doomed (Chapter 2: an Action made as part of a card isn't a use of it; Lucas's decision of 2026-11-28, built in v0.0.541: rules-backlog "Charge and the repeat").
 
 ## PLAYTEST 19 (2026-11-30; NOT BUILT: Lucas, "Don't apply any changes, add to the log alongside the other bug/improvements, we will run them after the review of Playtest"; the review: `book/playtest-19.md`; screenshots in `book/playtest-19/`)
 
