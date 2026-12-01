@@ -239,6 +239,8 @@ One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] A
 - **Something that deals damage** (a second Reaction, a rider's damage, a Round Action bigger than its rank's reference): X more damage in a fight multiplies its CV by √(1 + X ÷ its damage in a fight). A creature's damage in a fight is about: a Minion 7, a Grunt 21, a Standard 42, an Elite 85.
 - **Something that keeps it standing** (a Resistance, a Feature that heals it): Y more Health it is worth multiplies its CV by √(1 + Y ÷ its Health). One that costs it Health (a Weakness) divides it the same way.
 - Round the CV to 5.
+- **Resistances, Weaknesses and Immunities don't change the CV:** what they are worth depends on the party (a Weakness to Holy matters against Paladins, not against a party with none). A creature immune to the party's main damage type makes the fight harder than its score: the GM counts it by eye.
+- **For a closer count (optional):** a Resistance or Weakness N is worth about N × (its Health ÷ 7) × the share of the party's hits of that type, in Health; an Immunity counts as a Resistance of 7. A Grave Wisp (Health 24, Weakness Holy 3) against a party whose hits are a third Holy loses about 3½ Health: CV 50 × √(20½ ÷ 24), about 45.
 
 > [!example]
 > A Minion (about 7 damage in a fight) is given a Round Action the size of a Grunt's: its one act deals about 12 instead of 7. X = 5: its CV is 30 × √(1 + 5 ÷ 7) = 39, rounded to 40.
