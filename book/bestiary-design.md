@@ -832,7 +832,7 @@ The suggested next playtest (the Elite with fodder, `playtest-14.md` section 5) 
 
 **Decision 2, the Minion's CV (Lucas: "Minion, even with 3 ticks, are not worth 30?"). Claude's answer: with 3 ticks, about 30, yes; the 10 to 15 was the 2-tick Minion.** A creature's CV goes with the square root of (its damage a round × the party's damage it soaks), the same square law: a Standard (17 × 50) is 100, so a Grunt (8½ × 24) comes out at 49, its 50. A 3-tick Minion soaks about one and a half PC attacks (Tier 1 one tick, Tier 2 two, Tier 3 three; a three-target Strafe at Tier 1 no longer kills it), about 7 of the party's damage, and deals about 7 a turn when it acts: about 25 by the formula, and in playtest 19 (the only fight with 3 ticks) the three goblins dealt 25 and ate about 9 of the party's AP, about 15 raw damage each by the count, which is CV 30's worth. **Proposed: keep 30, and check it in the next fights with Minions.** (The formula gives the Elite about 160, but the three fights with the Ogre Chieftain landed on the curve at 200: kept.)
 
-### The budget as a calculation (2026-12-01; PROPOSED by Claude, waiting on Lucas)
+### The budget as a calculation (2026-12-01; DECIDED, Lucas: "Yes" after the test below; the book: Chapter 14 "The Encounter Score")
 
 **Lucas:** "Many games do miss the 'adding more enemies isnt the same price as their CV, because of AP', Nimble as well has this and even a table in the discord to help out with that. Do you think we can add some kind of calculation, even if its complex [...] to calculate rank, number of enemies of that rank, and then come up with the budget?"
 

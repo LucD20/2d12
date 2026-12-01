@@ -5,27 +5,62 @@ An NPC is built from its **rank**'s defaults: how much it counts for in a fight.
 
 ## Building an encounter
 
-Add up the **Combat Value (CV)** of the enemies: Minion 30, Grunt 50, Standard 100, Elite 200 (see [[The ranks]]), and divide it by the number of PCs.
+Each enemy has a **Combat Value (CV)** by its rank: Minion 30, Grunt 50, Standard 100, Elite 200 (see [[The ranks]]). A fight's difficulty is its **Encounter Score**, worked out from the enemies' CV and the number of PCs.
 
-| CV a PC | The fight |
+### The Encounter Score
+
+Write each enemy's CV in hundreds (a Standard 1, an Elite 2, a Grunt ½, a Minion 0.3). Then:
+
+- **T:** add them up.
+- **Q:** square each one, and add the squares up.
+- **N:** the number of PCs.
+
+> **Encounter Score = (T² + Q) ÷ (2 × N²) × 100**
+
+| Score | The fight |
 |---|---|
-| Up to 60 | **Easy:** the party wins and keeps most of its Health. |
-| Up to 80 | **Normal:** the party wins and spends about a Rally Point each. **CV 75 a PC is the normal fight.** |
-| Up to 90 | **Hard:** about half the party's Health; a PC may go Down. |
-| Above 90 | **Deadly:** more than half the party's Health; PCs go Down and the party can lose. About 105 a PC is the most a fight should be built for. |
+| Up to 25 | **Easy:** the party wins and keeps most of its Health. |
+| Up to 45 | **Normal:** the party wins and spends about a Rally Point each. **About 37 is the normal fight.** |
+| Up to 55 | **Hard:** about half the party's Health; a PC may go Down. |
+| Above 55 | **Deadly:** more than half the party's Health; PCs go Down and the party can lose. About 75 is the most a fight should be built for. |
 
-- **The steps are narrow at the top on purpose:** a fight's cost grows faster than its CV (more enemies hit harder *and* last longer), so near 100 a PC, 10 CV a PC is a big step.
-- A Minion's CV of 30 is for Minions mixed with other enemies; about three of them count for one PC. A fight of Minions alone is not a straight line: the last ones standing act the most, so eight against four PCs are less than an easy fight and sixteen a hard one.
+The score is about the share of the party's Health the fight takes, on average dice.
+
+> [!example]
+> Three Orc Warriors and two Grave Wisps against four PCs: T = 1 + 1 + 1 + ½ + ½ = 4; Q = 1 + 1 + 1 + ¼ + ¼ = 3½; the score is (16 + 3½) ÷ 32 × 100 = 61, a Deadly fight. Without the two wisps: T = 3, Q = 3, (9 + 3) ÷ 32 × 100 = 37, the normal fight.
+
+**Common line-ups against four PCs:**
+
+| Enemies | Score | |
+|---|---:|---|
+| 2 Standards | 19 | Easy |
+| 2 Standards and a Grunt | 27 | Normal |
+| A Standard, 2 Grunts and 3 Minions | 32 | Normal |
+| 2 Standards and 2 Grunts | 36 | Normal |
+| **3 Standards** | **37** | **Normal** |
+| An Elite and 2 Grunts | 42 | Normal |
+| An Elite and a Standard | 44 | Normal |
+| 3 Standards and a Grunt | 48 | Hard |
+| 3 Standards and 2 Grunts | 61 | Deadly |
+| 4 Standards | 62 | Deadly |
+| An Elite, 2 Grunts and 3 Minions | 62 | Deadly |
+| 2 Elites | 75 | Deadly, the most |
+
+- **Why it isn't the CV added up:** every enemy more hits the party *and* keeps the others alive longer, so a fight's cost grows with the square of its enemies. One more Standard turns a normal fight into a Deadly one; a Grunt more makes it Hard.
+- **One big enemy counts more than its CV split in two** (Q): its Health can't be worn down a piece at a time. An Elite and a Standard score 44, three Standards 37, for the same CV.
+- **The party's size is in N:** four Standards are Deadly against four PCs (62) and Normal against five (40).
+- **Minions alone:** eight against four PCs score 20, an easy fight. A [[Strike]] against several targets sweeps Minions, so a fight of many Minions alone is easier than its score.
+- **What the score doesn't see:** the dice (the same fight can take a third of the party's Health one night and all of it the next), Reactions, terrain, focus fire, and enemy Actions that hit several PCs at once. Treat it as the average fight, and the bands as wide.
 
 > [!tbd]
-> Not rebuilt yet: the caps (Minions a PC, a Boss); the party's size; what an NPC of an earlier Stage counts for.
+> Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an earlier Stage counts for.
 
 > [!tbd]
 > How many fights a day between Rests holds: the old guide is two easy, two normal and one hard fight; to confirm at the table.
 
 ### The normal fight
 
-**A normal fight is CV 75 a PC: three Standards against four PCs, a fight the party wins.** It is not an even match.
+**A normal fight scores about 37: three Standards against four PCs, a fight the party wins.** It is not an even match.
 
 - **It lasts 3 to 4 rounds.**
 - **It is built for a fresh party at Momentum 0:** full Health, Rally Points in hand. **Momentum doesn't change the budget:** it is the party's reward.
@@ -82,7 +117,7 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 
 ### Standards
 
-**A Standard is the unit: CV 100, one PC's worth.** A normal fight has three for every four PCs.
+**A Standard is the unit: CV 100, one PC's worth.** A normal fight has three for every four PCs (see [[The Encounter Score]]).
 
 - **Its Basic attack:** [V] 1 + 1d10! on a Tier 2, [V] 7 + 1d12! on a Tier 3.
 - **For reference:** a 2 AP Round Action of its own deals about 15 / 23½ to one creature, or 11 / 17 to each of up to two.

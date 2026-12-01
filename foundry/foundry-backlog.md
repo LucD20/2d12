@@ -6,6 +6,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
 
 
+## THE ENCOUNTER SCORE (the book, 2026-12-01; NOT BUILT)
+- [ ] **The combat tracker shows the Encounter Score and its band** once enemies are in the combat (Chapter 14, "The Encounter Score": (T² + Q) ÷ (2 × N²) × 100, CV in hundreds, N the PCs in the combat; Easy 25, Normal 45, Hard 55, Deadly above, 75 the most). A pure function in `roundrules.mjs` first (the ruler may read it).
+- [ ] **The NPC Builder's CV tooltip** (`npcbuilder.mjs cvTip`, v0.0.599: "A normal fight is CV 75 a PC ...") points to the score instead.
+
 ## PLAYTEST 20 (2026-12-01, on v0.0.595; built in v0.0.597 (Lucas: "Run the bug fixing pass"); was NOT BUILT: Lucas, "Dont apply anything, organize the bugs and improvements"; the review: `book/playtest-20.md`; screenshots in `book/playtest-20/`)
 
 **Bugs**

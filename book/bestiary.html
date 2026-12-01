@@ -319,41 +319,128 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <main><div class="docnav"><a href="core-rules.html">Core Rules</a><a href="species.html">Species</a><a href="gear.html">Gear</a><a href="paladin.html">Paladin</a><a href="archer.html">Archer</a><a href="bestiary.html" class=cur>Bestiary</a></div><div class="titleblock"><h1 class="doctitle">Bestiary</h1><p class="draft">Draft</p></div><section class="chapter"><details open><summary><h1 id="bestiary-building-npcs">Bestiary: Building NPCs</h1></summary><div class="cbody">
 <p>An NPC is built from its <strong>rank</strong>'s defaults: how much it counts for in a fight. <strong>An NPC's items are flavor and loot:</strong> its Health, Defenses and damage never come from its weapons or armor. <strong>An NPC's Actions are its own:</strong> written for it, never copies of a PC's cards.</p>
 <h2 id="building-an-encounter">Building an encounter</h2>
-<p>Add up the <strong>Combat Value (CV)</strong> of the enemies: Minion 30, Grunt 50, Standard 100, Elite 200 (see <a class="xref" href="#the-ranks">The ranks</a>), and divide it by the number of PCs.</p>
+<p>Each enemy has a <strong>Combat Value (CV)</strong> by its rank: Minion 30, Grunt 50, Standard 100, Elite 200 (see <a class="xref" href="#the-ranks">The ranks</a>). A fight's difficulty is its <strong>Encounter Score</strong>, worked out from the enemies' CV and the number of PCs.</p>
+<h3 id="the-encounter-score">The Encounter Score</h3>
+<p>Write each enemy's CV in hundreds (a Standard 1, an Elite 2, a Grunt ½, a Minion 0.3). Then:</p>
+<ul>
+<li><strong>T:</strong> add them up.</li>
+<li><strong>Q:</strong> square each one, and add the squares up.</li>
+<li><strong>N:</strong> the number of PCs.</li>
+</ul>
+<blockquote>
+<p><strong>Encounter Score = (T² + Q) ÷ (2 × N²) × 100</strong></p>
+</blockquote>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th>CV a PC</th>
+<th>Score</th>
 <th>The fight</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Up to 60</td>
+<td>Up to 25</td>
 <td><strong>Easy:</strong> the party wins and keeps most of its Health.</td>
 </tr>
 <tr>
-<td>Up to 80</td>
-<td><strong>Normal:</strong> the party wins and spends about a <span class="kw-rally">Rally Point</span> each. <strong>CV 75 a PC is the normal fight.</strong></td>
+<td>Up to 45</td>
+<td><strong>Normal:</strong> the party wins and spends about a <span class="kw-rally">Rally Point</span> each. <strong>About 37 is the normal fight.</strong></td>
 </tr>
 <tr>
-<td>Up to 90</td>
+<td>Up to 55</td>
 <td><strong>Hard:</strong> about half the party's Health; a PC may go <span class="kw-neg">Down</span>.</td>
 </tr>
 <tr>
-<td>Above 90</td>
-<td><strong>Deadly:</strong> more than half the party's Health; PCs go <span class="kw-neg">Down</span> and the party can lose. About 105 a PC is the most a fight should be built for.</td>
+<td>Above 55</td>
+<td><strong>Deadly:</strong> more than half the party's Health; PCs go <span class="kw-neg">Down</span> and the party can lose. About 75 is the most a fight should be built for.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The score is about the share of the party's Health the fight takes, on average dice.</p>
+<div class="callout example"><div class="ctitle">Example</div><p>Three Orc Warriors and two Grave Wisps against four PCs: T = 1 + 1 + 1 + ½ + ½ = 4; Q = 1 + 1 + 1 + ¼ + ¼ = 3½; the score is (16 + 3½) ÷ 32 × 100 = 61, a Deadly fight. Without the two wisps: T = 3, Q = 3, (9 + 3) ÷ 32 × 100 = 37, the normal fight.</p></div>
+<p><strong>Common line-ups against four PCs:</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Enemies</th>
+<th style="text-align: right;">Score</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 Standards</td>
+<td style="text-align: right;">19</td>
+<td>Easy</td>
+</tr>
+<tr>
+<td>2 Standards and a Grunt</td>
+<td style="text-align: right;">27</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td>A Standard, 2 Grunts and 3 Minions</td>
+<td style="text-align: right;">32</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td>2 Standards and 2 Grunts</td>
+<td style="text-align: right;">36</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td><strong>3 Standards</strong></td>
+<td style="text-align: right;"><strong>37</strong></td>
+<td><strong>Normal</strong></td>
+</tr>
+<tr>
+<td>An Elite and 2 Grunts</td>
+<td style="text-align: right;">42</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td>An Elite and a Standard</td>
+<td style="text-align: right;">44</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td>3 Standards and a Grunt</td>
+<td style="text-align: right;">48</td>
+<td>Hard</td>
+</tr>
+<tr>
+<td>3 Standards and 2 Grunts</td>
+<td style="text-align: right;">61</td>
+<td>Deadly</td>
+</tr>
+<tr>
+<td>4 Standards</td>
+<td style="text-align: right;">62</td>
+<td>Deadly</td>
+</tr>
+<tr>
+<td>An Elite, 2 Grunts and 3 Minions</td>
+<td style="text-align: right;">62</td>
+<td>Deadly</td>
+</tr>
+<tr>
+<td>2 Elites</td>
+<td style="text-align: right;">75</td>
+<td>Deadly, the most</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li><strong>The steps are narrow at the top on purpose:</strong> a fight's cost grows faster than its CV (more enemies hit harder <em>and</em> last longer), so near 100 a PC, 10 CV a PC is a big step.</li>
-<li>A Minion's CV of 30 is for Minions mixed with other enemies; about three of them count for one PC. A fight of Minions alone is not a straight line: the last ones standing act the most, so eight against four PCs are less than an easy fight and sixteen a hard one.</li>
+<li><strong>Why it isn't the CV added up:</strong> every enemy more hits the party <em>and</em> keeps the others alive longer, so a fight's cost grows with the square of its enemies. One more Standard turns a normal fight into a Deadly one; a Grunt more makes it Hard.</li>
+<li><strong>One big enemy counts more than its CV split in two</strong> (Q): its Health can't be worn down a piece at a time. An Elite and a Standard score 44, three Standards 37, for the same CV.</li>
+<li><strong>The party's size is in N:</strong> four Standards are Deadly against four PCs (62) and Normal against five (40).</li>
+<li><strong>Minions alone:</strong> eight against four PCs score 20, an easy fight. A <a class="xref" href="core-rules.html#strike">Strike</a> against several targets sweeps Minions, so a fight of many Minions alone is easier than its score.</li>
+<li><strong>What the score doesn't see:</strong> the dice (the same fight can take a third of the party's Health one night and all of it the next), Reactions, terrain, focus fire, and enemy Actions that hit several PCs at once. Treat it as the average fight, and the bands as wide.</li>
 </ul>
-<div class="callout tbd"><div class="ctitle">To be decided</div><p>Not rebuilt yet: the caps (Minions a PC, a Boss); the party's size; what an NPC of an earlier Stage counts for.</p></div>
+<div class="callout tbd"><div class="ctitle">To be decided</div><p>Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an earlier Stage counts for.</p></div>
 <div class="callout tbd"><div class="ctitle">To be decided</div><p>How many fights a day between Rests holds: the old guide is two easy, two normal and one hard fight; to confirm at the table.</p></div>
 <h3 id="the-normal-fight">The normal fight</h3>
-<p><strong>A normal fight is CV 75 a PC: three Standards against four PCs, a fight the party wins.</strong> It is not an even match.</p>
+<p><strong>A normal fight scores about 37: three Standards against four PCs, a fight the party wins.</strong> It is not an even match.</p>
 <ul>
 <li><strong>It lasts 3 to 4 rounds.</strong></li>
 <li><strong>It is built for a fresh party at Momentum 0:</strong> full Health, <span class="kw-rally">Rally Points</span> in hand. <strong>Momentum doesn't change the budget:</strong> it is the party's reward.</li>
@@ -436,7 +523,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h3 id="minor-enemies">Minor enemies</h3>
 <p><strong>Minor enemies</strong> are the Minion and Grunt ranks. Both have <strong><span class="kw-ap">3 AP</span></strong> a turn. A Forced Movement into a <a class="xref" href="core-rules.html#deadly-hazards">Deadly Hazard</a> kills a Minor enemy.</p>
 <h3 id="standards">Standards</h3>
-<p><strong>A Standard is the unit: CV 100, one PC's worth.</strong> A normal fight has three for every four PCs.</p>
+<p><strong>A Standard is the unit: CV 100, one PC's worth.</strong> A normal fight has three for every four PCs (see <a class="xref" href="#the-encounter-score">The Encounter Score</a>).</p>
 <ul>
 <li><strong>Its Basic attack:</strong> <span class="pool-b">[V] 1 + 1d10!</span> on a Tier 2, <span class="pool-b">[V] 7 + 1d12!</span> on a Tier 3.</li>
 <li><strong>For reference:</strong> a <span class="kw-ap">2 AP</span> Round Action of its own deals about 15 / 23½ to one creature, or 11 / 17 to each of up to two.</li>
@@ -535,7 +622,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Crack the Ground</strong> (its Encounter Action; Encounter, <span class="kw-ap">2 AP</span>; [<span class="trhl" style="--tc:var(--g-roll)">Arms</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>, <span class="trhl" style="--tc:var(--g-roll)">Save</span>, Area]; Area: Line 3; all creatures in the Area; <span class="at-instinct">Instinct</span> Save against its Arms DC, 13). <em>It brings the club down two-handed, and the floor gives.</em> Tier 1: <span class="pool-b">[V] 17 + 2d12</span> <span class="dcode" style="--dc:#5a4a36;--dcd:#b9a58c">Bl</span>. Tier 2: <span class="pool-b">[V] 9 + 1d12</span> <span class="dcode" style="--dc:#5a4a36;--dcd:#b9a58c">Bl</span>. Tier 3: no effect. Effect: the squares of the Line are Difficult Terrain for every creature (EoE).</li>
 <li><strong>Backhand</strong> (Reaction; Turn, <span class="kw-ap">1R</span>; the triggering creature). <em>You stood in its reach as if it weren't looking.</em> Trigger: an enemy ends its turn adjacent to the ogre. Effect: the target takes <span class="pool-b">[V] 1d6</span> <span class="dcode" style="--dc:#5a4a36;--dcd:#b9a58c">Bl</span> and is <span class="kw-mv">Pushed 2</span>.</li>
 </ul></div></details></section>
-<section class="chapter"><details open><summary><h1 id="open-items">Appendix: Open Items</h1></summary><div class="cbody"><p>Rules that are not decided or not written yet. They are collected from the "To be decided" boxes in the chapters.</p><ol class="openitems"><li><a href="#building-an-encounter">Building an encounter</a>: Not rebuilt yet: the caps (Minions a PC, a Boss); the party's size; what an NPC of an earlier Stage counts for.</li><li><a href="#building-an-encounter">Building an encounter</a>: How many fights a day between Rests holds: the old guide is two easy, two normal and one hard fight; to confirm at the table.</li><li><a href="#the-boss">The Boss</a>: The Boss (a rank for a fight against a single creature, or one with one or two others) is not rebuilt yet: its turns, its Health and the rule that keeps a class from shutting it down come after the playtest of the four ranks above.</li><li><a href="#an-npcs-numbers">An NPC's numbers</a>: Not rebuilt yet: the ratings (Terrible, Low, Medium, High, Extreme) and their tables, the roles (ready sets of numbers and a way to play a creature), and the numbers of Stages 1, 2 and 3.</li><li><a href="#losing-its-weapon">Losing its weapon</a>: Disarming and breaking weapons are not written yet.</li><li><a href="#npc-reactions">NPC Reactions</a>: Pricing an NPC's Actions is not rebuilt yet: the old points engine, the price of riders, the price of a Frequency and the best-turn check are out. Until a simpler pricing is written (ready numbers for each rank and AP cost), an Action is checked against its rank's reference numbers and its damage a turn.</li></ol></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
+<section class="chapter"><details open><summary><h1 id="open-items">Appendix: Open Items</h1></summary><div class="cbody"><p>Rules that are not decided or not written yet. They are collected from the "To be decided" boxes in the chapters.</p><ol class="openitems"><li><a href="#the-encounter-score">The Encounter Score</a>: Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an earlier Stage counts for.</li><li><a href="#the-encounter-score">The Encounter Score</a>: How many fights a day between Rests holds: the old guide is two easy, two normal and one hard fight; to confirm at the table.</li><li><a href="#the-boss">The Boss</a>: The Boss (a rank for a fight against a single creature, or one with one or two others) is not rebuilt yet: its turns, its Health and the rule that keeps a class from shutting it down come after the playtest of the four ranks above.</li><li><a href="#an-npcs-numbers">An NPC's numbers</a>: Not rebuilt yet: the ratings (Terrible, Low, Medium, High, Extreme) and their tables, the roles (ready sets of numbers and a way to play a creature), and the numbers of Stages 1, 2 and 3.</li><li><a href="#losing-its-weapon">Losing its weapon</a>: Disarming and breaking weapons are not written yet.</li><li><a href="#npc-reactions">NPC Reactions</a>: Pricing an NPC's Actions is not rebuilt yet: the old points engine, the price of riders, the price of a Frequency and the best-turn check are out. Until a simpler pricing is written (ready numbers for each rank and AP cost), an Action is checked against its rank's reference numbers and its damage a turn.</li></ol></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
 function openUp(el){let d=el&&el.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details');}}
 // v0.0.427 (Lucas: "the links in the book are broken"): shown inside another page's frame (the Claude app, a published page), a "#..." link
 // resolved against that page and reloaded the frame instead of scrolling. A link to a place in this document (written "#id", or with this
