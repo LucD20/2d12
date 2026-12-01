@@ -4,14 +4,6 @@
    "name": "Characters and sheets",
    "items": [
     {
-     "id": "talent-groups",
-     "v": "v0.0.590",
-     "title": "Skill is the one Talent group",
-     "do": "Open Aveline's class window at a level with a Talent slot, and her sheet's Talents.",
-     "expect": "The category filter offers \"All categories\" and \"Skill\" only; her playtest Talent shows under \"Other\".",
-     "rev": 1
-    },
-    {
      "id": "ui-cleanup",
      "v": "v0.0.587",
      "title": "The UI branch's cleanup, merged",
@@ -25,38 +17,6 @@
    "name": "The HUD",
    "items": [
     {
-     "id": "sit-frame",
-     "v": "v0.0.591",
-     "title": "The Situational tab's questions: a title, larger words, buttons that stay put",
-     "do": "In a combat, with Kaela selected, use Evade (2 AP); then place Ogre Chieftain's Crack the Ground (Line 3) and move the mouse on and off the map; then use Durgan's Judge with no target. Do it in the dark and the light scheme.",
-     "expect": "Each question has a title line in bold (\"Evade\", \"Crack the Ground\" with \"Line 3\" at the right, \"Judge\"), its sentence and buttons at 12 px, every button 22 px tall. The Line's Cancel doesn't move when the mouse enters or leaves the map (the count's line is kept while empty). The button row is always the last row. The word \"Situational\" is in the serif font, small caps.",
-     "rev": 1
-    },
-    {
-     "id": "sit-off",
-     "v": "v0.0.591",
-     "title": "An off button looks off",
-     "do": "Kaela uses Evade (2 AP); look at Undo before she moves. Then an Orc Warrior uses Relocate on a Goblin Sneak (Reposition): look at \"Back a step\" before a square is clicked.",
-     "expect": "Undo and Back a step are outlines in faint ink with no fill, in their usual place; after a move or a step they are filled and can be clicked.",
-     "rev": 1
-    },
-    {
-     "id": "sit-pulse",
-     "v": "v0.0.591",
-     "title": "The Charge's Basic Attack and a Granted use glow",
-     "do": "Durgan Charges an Orc Warrior until the \"Charge · Basic Attack (1A)\" entry shows in his Situational tab; then Kaela uses Slip Away (as a Reaction) so \"Granted by Slip Away\" shows.",
-     "expect": "Both entries pulse with a soft bronze glow (the Charge's in the purple urgent colors). With the OS's \"reduce motion\" on, they don't move. Tags (\"Strike\", \"Reaction\") are muted words at the right, not spaced capitals.",
-     "rev": 1
-    },
-    {
-     "id": "sit-pictures",
-     "v": "v0.0.592",
-     "title": "Creatures as pictures in a pick",
-     "do": "Durgan uses Judge with no target, with two Goblin Sneaks, an Orc Warrior and the Ogre Chieftain on the map; move the mouse over their tokens on the map. Then, as a player, do the same after setting the Ogre Chieftain's token to show its name to no one (Token config, Display Name: None). Then Aveline uses Tend with no target next to Durgan and Sylwen.",
-     "expect": "\"Which creature?\" lists the creatures in two columns, each row the token's picture (20 px), its number (the same as on the map) and its name; the token under the mouse on the map outlines its row; a click on a row picks it; Cancel at the right. As the player, the Ogre Chieftain's row shows only its picture and number (no name, no name on a hover). Tend: the same list (\"You (Aveline)\" among them).",
-     "rev": 1
-    },
-    {
      "id": "sit-names",
      "v": "v0.0.592",
      "title": "Names that ping, Actions that open their card",
@@ -65,43 +25,11 @@
      "rev": 1
     },
     {
-     "id": "sit-urgent",
-     "v": "v0.0.593",
-     "title": "Reactions at the pane's top, one sentence a moment, one question at a time",
-     "do": "Durgan uses Judge with no target (its question waits); then the Orc Warrior Strikes an ally next to Aveline, so she has two Reactions on that moment (Shield of Faith and Bulwark of Faith). Separately, Kaela uses Strafe (its movement asks) and, before moving, a second question comes (Durgan's Judge, asked from his HUD while she is selected, or a Push she must answer).",
-     "expect": "The Reactions are fixed at the pane's top above the question: one sentence (\"Orc Warrior's Strike would damage Lana\", the name pings it) with \"Reactions\" at the right, then one line per Reaction (its name opens its card; Use and Pass). The question scrolls under them; Use and Pass never scroll away. With two questions, only the first shows, the other as one muted line \"Next: Judge, which creature?\" under it; when the first closes, the next takes its place. A free movement's End move bar waits behind any other question.",
-     "rev": 1
-    },
-    {
-     "id": "sit-rest",
-     "v": "v0.0.593",
-     "title": "Granted, Prone, Marks and Hiding",
-     "do": "Kaela gets a granted use (Slip Away's Interact or Quick Shots); Durgan Prone and Grabbed; Durgan Judges the Goblin Sneak (Marks); Sylwen Hides from two creatures and targets a third.",
-     "expect": "Granted: \"Interact 0 AP\" with a 22 px stamp reading \"Use\" at the right (its block pulses). Prone: Stand and Break Free filled, the two Crawls outlined, in that order. Marks: \"Judged\" as plain muted text beside the name, not a button. Hiding: every row and the title 22 px tall; Unsensed and Hidden the same width in the rows and in Add.",
-     "rev": 1
-    },
-    {
      "id": "sit-squad",
      "v": "v0.0.592",
      "title": "The squad's question in the HUD's middle panel",
      "do": "As the GM, with Kaela selected, end her turn when the next turn is a squad of four or more Goblin Sneaks (Minions). Then try a squad of nine or more.",
      "expect": "\"Which one goes now?\" opens in the HUD's middle panel (beside Kaela's bar), never in her Situational tab, as a two-column list of the Minions' pictures with their numbers and names; Cancel on the panel's bottom edge, in the same place with 4 or 8 Minions; with nine or more the list scrolls inside the panel. Kaela can be unselected while it is up.",
-     "rev": 1
-    },
-    {
-     "id": "hud-order",
-     "v": "v0.0.588",
-     "title": "The HUD's Action order",
-     "do": "Select Aveline. Look at her Actions tab and Basic tab; drag Smite onto another Action; reload Foundry; then right-click the Actions tab.",
-     "expect": "By default the Actions tab is by AP (Judge, 0 AP, first; then 1 AP, and so on; the same cost by name) and the Basic tab by name. The drag moves Smite there and it stays after the reload (only for you). The right-click puts the default order back.",
-     "rev": 1
-    },
-    {
-     "id": "charge-auto",
-     "v": "v0.0.588",
-     "title": "Charge starts its movement",
-     "do": "Durgan targets an Orc Warrior 5 squares away and uses Charge from the HUD.",
-     "expect": "The Charge's Line bar opens at once (no need to click the card's button).",
      "rev": 1
     }
    ]
@@ -115,14 +43,6 @@
      "title": "The Turn dock is \"Kaela's Turn\"",
      "do": "Make a new world and start a combat with Kaela and an Orc Warrior. In the Orc Warrior's turn, have Kaela use Overwatch. In Kaela's turn, open the dock above the chat input (its header), use Mark Quarry, then Advance (watch the dock while she moves), and have the Orc Warrior react if it can.",
      "expect": "The header reads \"Kaela's Turn\", the round, 4 pips and \"3/4\" at her turn's start (the 4th pip faded). The first line reads \"Started with 3 AP\" and under it \"4 at the start of the encounter; Overwatch (1R) in Orc Warrior's turn\" (from round 2 on: \"4 regained at the end of round 1\"). Mark Quarry reads \"−1\" with its pips (one ringed); the Advance counts up \"N of 6 sq\" with a green dot while she moves; the Orc Warrior's Reaction sits where it happened, muted, \"(its 1R)\", with no pips. No \"Turn start +0\", no diamond after the pips, no \"Guard (unused AP)\" row. Heads in plain sentence case, the rounds as plain text. Dark and light both read.",
-     "rev": 1
-    },
-    {
-     "id": "turn-end-line",
-     "v": "v0.0.595",
-     "title": "The End of Turn line keeps the turn",
-     "do": "End Kaela's turn above (after her Actions); then put Slowed 1 on Durgan, have him use one 1 AP Action in his turn and end it with AP left.",
-     "expect": "\"End of Kaela's Turn\" folded reads \"3 of 3 AP spent\" (the AP she started with); opened, it lists every Action of her turn (not only \"AP regained\"), what ticked, her Effects, and ends \"Regained 4 AP for the next turn\". Durgan's reads \"1 of 4 AP spent · 3 lost\" (the lost in red) and ends \"Regained 3 AP for the next turn (Slowed 1)\"; his next turn's first line says \"3 regained at the end of round N (Slowed 1)\".",
      "rev": 1
     },
     {
@@ -171,14 +91,6 @@
      "rev": 1
     },
     {
-     "id": "rd-colors",
-     "v": "v0.0.588",
-     "title": "Damage types and the Critical row in the roll dialog",
-     "do": "Open a Grave Wisp's Guttering Glance (Psychic) against Sylwen, in the dark scheme.",
-     "expect": "\"Ps\" shows in Psychic's own color in the Tier rows (not gold); the Critical row's [R] and dice are as light as the Tier rows' (not dark red and blue).",
-     "rev": 1
-    },
-    {
      "id": "ans-reload",
      "v": "v0.0.588",
      "title": "A Reload Shot adds 1[D]",
@@ -198,28 +110,12 @@
      "do": "Kaela Strafes three goblins (one Engaged with Durgan, for its Bane), rolls, then the damage. Before Apply all, target two other creatures and click the card's target button.",
      "expect": "No \"Doomed: the two lowest ...\" line; each target's \"AD 13 · 1 Boon · Doomed\" has its words in color. One Apply all for the card, none for each Tier. The shared dice are larger. The target button is there after the damage: the card's rows and damage are rebuilt for the new targets (the damage is rolled again).",
      "rev": 1
-    },
-    {
-     "id": "states-text",
-     "v": "v0.0.588",
-     "title": "Bloodied and Strained say what they do",
-     "do": "Make Durgan Bloodied and Strained; open his sheet's Effects tab.",
-     "expect": "Bloodied: Steadiness −1 and his space open to passing creatures; Strained: Speed −2 (minimum 1). No \"No effect by itself\".",
-     "rev": 1
     }
    ]
   },
   {
    "name": "Movement",
    "items": [
-    {
-     "id": "sit-charge",
-     "v": "v0.0.592",
-     "title": "The Charge's question",
-     "do": "Durgan uses Charge with no target, with an Orc Warrior 5 squares away, a Goblin Sneak next to him and the Ogre Chieftain 12 squares away (and one enemy behind a wall). Target the Orc Warrior (or click its row); if its line has a tie, click \"Tie: Left\" and press Tab. Then put an ally in the line and target again.",
-     "expect": "Title \"Charge\" (its card opens on a click) with \"3 to 7 sq., then 1A\" at the right; \"Which enemy?\"; every enemy a row: the ones he can't Charge faint, with \"Too close\", \"Too far\" or \"No straight line\" under them. Charge and the tie button outlined, Give up filled. Picked: the Orc Warrior's picture in a gold frame, \"Run straight at it (3 to 7 squares), then a Basic Attack (1A).\", Charge filled; the tie button reads \"Tie: Left\" and flips to \"Tie: Right\" (Tab too). Blocked: the tag \"Blocked\", \"You stop after N squares...\", Give up filled and Charge outlined but still \"Charge\" (no \"Charge anyway\"). No button moves.",
-     "rev": 1
-    },
     {
      "id": "charge-end",
      "v": "v0.0.592",
@@ -229,27 +125,11 @@
      "rev": 1
     },
     {
-     "id": "sit-evade-words",
-     "v": "v0.0.591",
-     "title": "An Evade's words in the HUD",
-     "do": "Kaela uses Evade (2 AP); read the question, click Advance before moving. Then she uses Advance.",
-     "expect": "Title \"Evade\"; \"Evade up to N squares.\" (no rule clause, no \"Drag your token\"); after Advance: \"Advance up to N squares.\" (no \"triggers reactions\"). Her Advance: title \"Advance\", \"Advance up to N squares.\".",
-     "rev": 1
-    },
-    {
      "id": "sit-crawl",
      "v": "v0.0.591",
      "title": "Crawl, Tumble and Sneak in the HUD",
      "do": "Make Durgan Prone and click Crawl 1 in his Situational tab; then (standing) Kaela uses Tumble.",
      "expect": "Durgan's question: title \"Crawl\", \"Crawl 1 square.\", a muted second line \"Your Crawl ignores Difficult Terrain.\". Kaela's: title \"Tumble\", \"Advance up to N squares.\", its Special cut at two muted lines.",
-     "rev": 1
-    },
-    {
-     "id": "sit-push",
-     "v": "v0.0.591",
-     "title": "A Push's status line",
-     "do": "The Ogre Chieftain uses Backhand on Kaela (or Durgan Shoves an Orc Warrior); move the mouse over the squares, and over a wall.",
-     "expect": "Title \"Kaela is Pushed up to 2 squares\"; no small print. The gold line reads \"Away from Ogre Chieftain\" and, on a square, \"Push 2 squares · Away from Ogre Chieftain\"; never the Collision's damage (the map's plate shows it). The buttons don't move.",
      "rev": 1
     },
     {
@@ -269,27 +149,11 @@
      "rev": 1
     },
     {
-     "id": "sit-moveback",
-     "v": "v0.0.591",
-     "title": "Move back's buttons",
-     "do": "Move a Goblin Sneak past Durgan so Rebuke is offered, then use Move back on the Reaction card when two squares can be chosen.",
-     "expect": "Title \"Goblin Sneak\", \"Move back\" at the right; \"Back to where a Reaction could come:\"; the choices in a 2 x 2 grid of equal buttons (\"Rebuke · N sq.\", \"Where it started\"), Cancel the last cell.",
-     "rev": 1
-    },
-    {
      "id": "evade-ally",
      "v": "v0.0.589",
      "title": "An Evade through an ally's space costs nothing more",
      "do": "Sylwen stands next to Kaela; Sylwen uses the Evade Action (Evade 2) and drags across Kaela's square to the square beyond.",
      "expect": "Foundry's ruler says 2, the Evade's area includes the square beyond Kaela, the move is allowed, and no Advance starts after it. Ending on Kaela's square is still refused.",
-     "rev": 1
-    },
-    {
-     "id": "lay-line",
-     "v": "v0.0.588",
-     "title": "Lay On Hands moves in a straight line toward its target",
-     "do": "Durgan targets Aveline 4 squares away on a diagonal-and-straight path, uses Lay On Hands and drags his Setup's Advance off the line, then along it.",
-     "expect": "Off the straight line toward Aveline: refused (\"that square is off the line\"). Along it: allowed, at most 5 squares, never into her square.",
      "rev": 1
     },
     {
@@ -319,14 +183,6 @@
      "title": "Only creatures in the combat react",
      "do": "Place a second Grave Wisp outside the combat (not in the tracker) next to Durgan, start a combat without it, and move Aveline past both wisps. Then end the combat and move Aveline past an Orc Warrior.",
      "expect": "Only the wisp in the combat is offered a Reaction. With no combat, nobody is.",
-     "rev": 1
-    },
-    {
-     "id": "rx-back",
-     "v": "v0.0.588",
-     "title": "Move back from the Reaction stack; its place",
-     "do": "Move a Grave Wisp next to Aveline so her Rebuke triggers.",
-     "expect": "The stack sits above the HUD (not over it). Its triggering row has a Back button: it moves the wisp back (Shift: to where it started), the squares refunded.",
      "rev": 1
     },
     {
@@ -371,14 +227,6 @@
   {
    "name": "The Encounter Log",
    "items": [
-    {
-     "id": "minion-three",
-     "v": "v0.0.585",
-     "title": "A Minion has 3 ticks",
-     "do": "Make a new world (or update the Goblin Sneak from the compendium). Place a Goblin Sneak. Kaela: Strafe it and two other enemies, getting a Tier 2 on the goblin; then a Basic Attack on it.",
-     "expect": "The goblin's sheet, HUD and token bar show 3 ticks. The Tier 2 removes 2: the goblin has 1 tick left and counts as Bloodied. Any damaging hit then puts it Down. The Encounter Log reads \"2 ticks (of N damage)\", then \"1 tick\".",
-     "rev": 1
-    },
     {
      "id": "bp-log",
      "v": "v0.0.588",

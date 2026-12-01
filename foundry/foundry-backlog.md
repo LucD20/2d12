@@ -6,6 +6,29 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
 
 
+## PLAYTEST 20 (2026-12-01, on v0.0.595; NOT BUILT: Lucas, "Dont apply anything, organize the bugs and improvements"; the review: `book/playtest-20.md`; screenshots in `book/playtest-20/`)
+
+**Bugs**
+- [ ] **Re-targeting a chat card adds a target instead of replacing it** (`3-retarget.png`: Barbed Javelin made at an orc, then Aveline targeted and the re-target button used): the new card lists both creatures, has no re-target button of its own, and a stray "Aveline" line sits at its bottom. The Encounter Log keeps the first target ("Barbed Javelin vs OW1 ... Aveline takes 6 Vigor"). v0.0.588's re-target after damage (`actions.mjs`, clears model.dmg, then rollDamage) is the place to look.
+- [ ] **The X Turn tracker shows only at the end of the turn** (v0.0.595): it should be on screen during the turn, to follow it while playing.
+- [ ] **Difficult Terrain isn't counted on a second Advance in the same turn** (`2-difficult-terrain.png`): an Orc Warrior Advanced twice (10 squares); the first leg read "9 sq (+4)", the second through the ford "5 sq" with nothing added, and it was allowed. Same family as PLAYTEST 14's diagonals not counted across the turn.
+- [ ] **After Pass on a Reaction, the R on the combat strip stays** (visual only).
+- [ ] **Dark mode:** the "↳ Triggered: Orc Warrior · Blood for Blood" line has a white background (`4-triggered.png`; checklist `triggered-bg` still open), and the PC sheets are light. Check first Foundry's two color schemes (Applications / Interface): the sheets follow Applications.
+- [ ] **The Reaction window cuts its title** (`4-triggered.png`: ": Warrior · Blood for Bl...").
+- [ ] **The Lingering damage card's title is too big and cut off.**
+- [ ] **A Minion's sheet still shows one bar** (checklist `bp-log` FAIL, Lucas: "It still looks like a single bar"): the label reads Ticks since v0.0.588; the ticks should be drawn as separate ticks.
+- [ ] **Two horizontal lines in a row** on Harrying Shot's card before Damage is clicked.
+- [ ] **The roll dialog's toggles (Boon, Bane, Favored, Empowered...) are too wide:** "Empowered" is cut.
+- [ ] **The Encounter Log's oddities** (`playtest-20.md` section 3): Grave Wisp 2 logged four Advances in round 1 and four plus Pass Through in round 2 on 3 AP (one Advance logged in pieces, or AP unspent again: PLAYTEST 19's first item); "Pass Through vs GW2" names the wisp as its own target; Durgan's round 3 line has no "[AP 4/4]" (the Judges moved by Grave Wisp 2's death are written before his turn starts).
+
+**Improvements**
+- [ ] **The Tier ladder** (`1-ladder.png`): remove about 90% of the space between the Tier line and the ladder bar; check the Tier pill's text is centered.
+- [ ] **The Reaction window can be dragged** to another place.
+- [ ] **No hover text on a token picture in the Situational tab** (`5-tooltip.png`: "Durgan"; the tooltip rule, t264).
+- [ ] **Lingering in the Situational tab, like Prone** (its Shake Off as a button).
+
+**Not a bug:** the Charge's Basic attack doesn't make a following Strike Doomed (Chapter 2: an Action made as part of a card isn't a use of it).
+
 ## PLAYTEST 19 (2026-11-30; NOT BUILT: Lucas, "Don't apply any changes, add to the log alongside the other bug/improvements, we will run them after the review of Playtest"; the review: `book/playtest-19.md`; screenshots in `book/playtest-19/`)
 
 **Bugs**
