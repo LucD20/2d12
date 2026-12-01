@@ -54,12 +54,12 @@ playtest." The Foundry notes are in `foundry/foundry-backlog.md`, "PLAYTEST 20";
 7. **The Charge and the repeated Strike (Lucas: "Charge is no longer applying repeated Strike penalty; intended?"): yes, it is the rule.**
    Chapter 2: "A card lets you make a Basic Attack (1A) as part of it. If you then use Basic Attack as its own Action in the same turn, that is
    your first use: it isn't Doomed." Orc Warrior 3's Charge made its Basic attack as part of the Charge; its next Hamstringing Axe was the first
-   use of that Action, so not Doomed. Lucas played it right.
+   use of that Action, so not Doomed. Lucas played it right. **This was decided on 2026-11-28** (rules-backlog "Charge and the repeat": the Charge's "That Basic Attack counts toward At-will Banes" removed, Lucas: "Good, remove it"; v0.0.541); before it, the Charge's attack did count. **Asked again (2026-12-01), Claude's advice: keep it.** A Charge (2 AP) is an Advance and a Basic Attack (2 AP) with a straight line required. With 4 AP: Charge and two Basic Attacks make three attacks, one Doomed; Advance and three Basic Attacks make three attacks, two Doomed. If the Charge's attack counted, the Charge would be an Advance and a Basic Attack with a restriction and nothing gained; not counting it is what the straight line buys (one attack outside the Doomed count).
 
 ## 3. The encounter log's own oddities (for Foundry; listed in the backlog)
 
 - **The re-targeted Javelin is logged against its first target:** "Barbed Javelin vs OW1 T3 ... Aveline takes 6 Vigor" (the re-target bug, below).
-- **Grave Wisp 2 has more Advances than its 3 AP:** round 1 "Advance 6; Advance 4; Advance 2; Advance 1"; round 2 three Advances, Pass Through
+- **(Lucas: "was mine, because of miss click": not a bug.)** **Grave Wisp 2 has more Advances than its 3 AP:** round 1 "Advance 6; Advance 4; Advance 2; Advance 1"; round 2 three Advances, Pass Through
   and another Advance. Either one Advance is logged in pieces (cut by a Reaction's prompt or an Undo) or AP went unspent again (playtest 19's
   first item). Its AP line reads "[AP 3/3]", which doesn't say which.
 - **"Pass Through vs GW2":** the wisp is named as its own target (Pass Through's targets are picked by hand: whatever was targeted then).
