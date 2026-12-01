@@ -1,0 +1,675 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,200..900;1,200..900&family=Source+Serif+4:wght@200..900&display=swap">
+<style>:root { --twod12-radius: 1px; }
+.twod12.chat { --card-color: #9c9c9c; --card-grad: rgba(156,156,156,.30); --card-head: rgba(156,156,156,.50); }
+.twod12, .application.twod12-styled { --font-primary: "Source Sans 3", "Signika", sans-serif; }
+.twod12.chat { --table-row-color-odd: transparent; --table-row-color-even: transparent; --table-row-color-highlight: transparent; --table-header-bg-color: transparent; --table-header-text-color: inherit; --table-background: transparent; }
+:root {
+  --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55;
+  --c-body: #7a1626; --c-mind: #17327a; --c-instinct: #14532d; --c-appeal: #6b4e00; --c-wmod: #9a4a00; --c-pmod: #5b3a9e; --c-smod: #455566;
+  --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; }
+.twod12.acard, .application.twod12.twod12-actor .acard, .application.twod12.twod12-actor .twod12.chat, .twod12.acard .twod12, .application.twod12.twod12-actor .acard .twod12, .application.twod12.twod12-actor .twod12.chat .twod12, .application.twod12.twod12-actor .nb, .twod12.chat, .twod12.chat .twod12, .twod12.ckwin, .twod12.ckwin .twod12 {
+  --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55;
+  --c-body: #7a1626; --c-mind: #17327a; --c-instinct: #14532d; --c-appeal: #6b4e00; --c-wmod: #9a4a00; --c-pmod: #5b3a9e; --c-smod: #455566;
+  --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; }
+:root { --tw-strike: #c25a28; }
+.theme-dark, :root { --ps-strike: #c0675c; }
+.theme-light { --ps-strike: #a8433a; }
+.twod12 { font-variant-numeric: lining-nums tabular-nums; }
+:root, .theme-dark { --s-pg: #1f1c18; --s-pg-2: #28241d; --s-band: #332c22; --s-rule: #7a683f; --s-hair: #4a4132; --s-ink: #ece3cf; --s-mute: #b3a68e; --s-faint: #8a7f6b; --s-gold: #d2a75a; --s-stamp: #eadfc8; --s-stamp-ink: #221d16; --s-stamp-hover: #fff8e8; --s-t-1: #f3a79e; --s-t-1bg: #3a201d; --s-t-2: #e0d65a; --s-t-2bg: #35321a; --s-t-2n: #bdb230; --s-t-3: #8fd69b; --s-t-3bg: #1d3a25; --s-crit: #8db8f0; --s-critbg: #17263a; --s-vig: #d0564f; --s-res: #aec4f0; --s-boon: #8db8f0; --s-bane: #f3a79e; --s-good: #8fd69b; --s-bad: #ff9c92; --s-fq-atwill: #6aa82e; --s-fq-round: #4a90de; --s-fq-encounter: #d65a5a; --s-fq-turn: #25a3a3; --s-fq-daily: #9279e0; --s-rk-minion: #4d545c; --s-rk-grunt: #4b5a26; --s-rk-standard: #6e2318; --s-rk-elite: #4f2c69; --s-ta-1: #a8471a; --s-ta-2: #0e6e52; --s-ta-3: #2366a3; --s-ta-c: #d9a62e; --s-ta-cr: #f0c35a; --s-ta-ci: #1f1c18; --s-ta-1t: #f2a17c; --s-ta-2t: #6fd3b0; --s-ta-3t: #8cc1f0; --s-ta-ct: #f0c35a; --s-ta-1p: color-mix(in srgb, #a8471a 22%, #28241d); --s-ta-2p: color-mix(in srgb, #0e6e52 22%, #28241d); --s-ta-3p: color-mix(in srgb, #2366a3 22%, #28241d); --s-ta-cp: color-mix(in srgb, #d9a62e 22%, #28241d); }
+.theme-light { --s-pg: #f4ede0; --s-pg-2: #eae0c8; --s-band: #dfd2b6; --s-rule: #8a6d3b; --s-hair: #cdb88a; --s-ink: #2a241d; --s-mute: #5d5446; --s-faint: #8f8774; --s-gold: #7a5418; --s-stamp: #3b3128; --s-stamp-ink: #f4ede0; --s-stamp-hover: #2a231c; --s-t-1: #a8261c; --s-t-1bg: #fbefed; --s-t-2: #6f6800; --s-t-2bg: #f7f3cf; --s-t-2n: #bdb230; --s-t-3: #2b5a2f; --s-t-3bg: #e8f1e3; --s-crit: #1d5a9e; --s-critbg: #e6eef8; --s-vig: #9b2c2c; --s-res: #2c4a9b; --s-boon: #1d4f8f; --s-bane: #a8261c; --s-good: #234d27; --s-bad: #8a1c13; --s-fq-atwill: #3B6D11; --s-fq-round: #185FA5; --s-fq-encounter: #A32D2D; --s-fq-turn: #0F6E6E; --s-fq-daily: #5B3FA6; --s-rk-minion: #4d545c; --s-rk-grunt: #4b5a26; --s-rk-standard: #6e2318; --s-rk-elite: #4f2c69; --s-ta-1: #b34a12; --s-ta-2: #0f7a5a; --s-ta-3: #0a64a8; --s-ta-c: #d9a62e; --s-ta-cr: #8a6414; --s-ta-ci: #1f1c18; --s-ta-1t: #b34a12; --s-ta-2t: #0f7a5a; --s-ta-3t: #0a64a8; --s-ta-ct: #8a6414; --s-ta-1p: color-mix(in srgb, #b34a12 18%, #f4ede0); --s-ta-2p: color-mix(in srgb, #0f7a5a 18%, #f4ede0); --s-ta-3p: color-mix(in srgb, #0a64a8 18%, #f4ede0); --s-ta-cp: color-mix(in srgb, #d9a62e 25%, #f4ede0); }
+@scope (.theme-dark) to (.themed) {
+:scope .twod12 .td-tl .td-ic.ap, :is(.twod12):scope .td-tl .td-ic.ap, :scope .twod12 .td-tl .td-c.ap, :is(.twod12):scope .td-tl .td-c.ap { color: #9aa7ff; }
+:scope .twod12 .td-tl .td-ic.mv, :is(.twod12):scope .td-tl .td-ic.mv { color: #b9dc6a; }
+:scope .twod12 .td-tl .td-ic.rx, :is(.twod12):scope .td-tl .td-ic.rx { color: #e6bd5a; }
+:scope .twod12 .td-tl .td-ic.guard, :is(.twod12):scope .td-tl .td-ic.guard, :scope .twod12 .td-tl .td-g, :is(.twod12):scope .td-tl .td-g { color: #7fb4ee; }
+:scope .twod12 .td-tl .tk-pips i.on, :is(.twod12):scope .td-tl .tk-pips i.on { background: #9aa7ff; }
+:scope .twod12 .td-badge.tick, :is(.twod12):scope .td-badge.tick { background: #232a4a; color: #9aa7ff; }
+}
+.theme-dark { --g-roll: #5fd3c8; --g-requires: #7db1f5; --g-kind: #f29272; --g-damage: #e8c25a; --g-keywords: #aeb0b5; --c-bane: #ff8f7a; --c-boon: #4cc3ff; --c-rally: #3fd8c4; --c-ap: #9aa7ff; --c-mv: #b9dc6a; }
+.theme-dark { --tw-strike: #ec8a55; }
+.theme-light { --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55; --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; --tw-strike: #c25a28; }
+:root,
+.theme-dark {
+  
+  --ui-bg: #16110e;
+  --ui-panel: #1f1813;
+  --ui-panel-2: #282019;
+  --ui-band: #32271e;
+  --ui-hover: rgba(239, 230, 213, 0.06);
+  --ui-border: #56432c;
+  --ui-hairline: rgba(168, 133, 64, 0.28);
+  --ui-rule-gold: #a88540;
+  --ui-rule-inner: rgba(168, 133, 64, 0.24);
+
+  
+  --ui-ink: #efe6d5;
+  --ui-mute: #b8a589;
+  --ui-faint: #87755d;
+  --ui-gold: #d1ad62;
+  --ui-chev: #f5ecd8;
+  --ui-ok-ink: #8fd1a8;
+  --ui-warn-border: #b87a38;
+  --ui-warn-bg: rgba(184, 122, 56, 0.12);
+  --ui-warn-ink: #e8c391;
+
+  
+  --ui-btn-primary-bg: #7d5b1f;
+  --ui-btn-primary-hover: #916a24;
+  --ui-btn-primary-ink: #f5ecd8;
+  --ui-btn-secondary-bg: #32271e;
+  --ui-btn-secondary-hover: #3f3126;
+  --ui-btn-secondary-border: #665036;
+  --ui-btn-rx-bg: #523466;
+  --ui-btn-rx-hover: #63407a;
+  --ui-btn-rx-border: #6e4a87;
+  --ui-btn-ok-bg: #316949;
+  --ui-btn-ok-hover: #3d7d58;
+  --ui-btn-danger-bg: #8c332d;
+  --ui-btn-danger-hover: #a13c35;
+  --ui-btn-ink-light: #f5ecd8;
+
+  
+  --ui-ap: #3b6396;
+  --ui-ap-ink: #9ebee8;
+  --ui-pip-empty-bg: #130e0b;
+  --ui-pip-empty-border: #8a7558;
+  --ui-strike-bg: #b55447;
+  --ui-strike-border: #d17062;
+
+  --ui-guard-bg: #26394f;
+  --ui-guard-border: #4a6e96;
+  --ui-guard-ink: #c2dbf5;
+
+  --ui-vig: #9e423c;
+  --ui-vig-ink: #e0968f;
+  --ui-res: #5976a8;
+  --ui-res-ink: #b2c8ed;
+
+  --ui-boon: #9ebee8;
+  --ui-bane: #e0968f;
+
+  
+  --ui-t1-bg: #9a5d1c;
+  --ui-t1-tint: rgba(154, 93, 28, 0.24);
+  --ui-t1-ink: #f5ecd8;
+
+  --ui-t2-bg: #21634a;
+  --ui-t2-tint: rgba(33, 99, 74, 0.24);
+  --ui-t2-ink: #f5ecd8;
+
+  --ui-t3-bg: #275585;
+  --ui-t3-tint: rgba(39, 85, 133, 0.26);
+  --ui-t3-ink: #f5ecd8;
+
+  --ui-crit-bg: #85611a;
+  --ui-crit-border: #c9a14a;
+  --ui-crit-tint: rgba(133, 97, 26, 0.24);
+  --ui-crit-ink: #f5ecd8;
+
+  
+  --ui-fq-atwill: #4f7d32;
+  --ui-fq-round: #356496;
+  --ui-fq-turn: #247878;
+  --ui-fq-encounter: #943b36;
+  --ui-fq-daily: #5b4387;
+
+  
+  --ui-rk-minion: #4d545c;
+  --ui-rk-grunt: #4b5a26;
+  --ui-rk-standard: #75271b;
+  --ui-rk-elite: #523466;
+
+  
+  --ui-rx-bg: rgba(82, 52, 102, 0.22);
+
+  
+  --ui-font-display: "Source Serif 4", Georgia, "Palatino Linotype", serif;
+  --ui-font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-radius-sm: 2px;
+  --ui-radius-md: 3px;
+  --ui-radius-lg: 4px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+
+  
+  --s-pg: var(--ui-panel);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-boon: var(--ui-boon);
+  --s-bane: var(--ui-bane);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+  --s-rk-minion: var(--ui-rk-minion);
+  --s-rk-grunt: var(--ui-rk-grunt);
+  --s-rk-standard: var(--ui-rk-standard);
+  --s-rk-elite: var(--ui-rk-elite);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint);
+}
+.theme-light {
+  
+  --ui-bg: #e8ddc6;
+  --ui-panel: #f4ebd8;
+  --ui-panel-2: #e7d9ba;
+  --ui-band: #dacaa1;
+  --ui-hover: rgba(36, 25, 15, 0.06);
+  --ui-border: #9c814c;
+  --ui-hairline: rgba(125, 91, 31, 0.28);
+  --ui-rule-gold: #78571e;
+  --ui-rule-inner: rgba(120, 87, 30, 0.24);
+
+  
+  --ui-ink: #24190f;
+  --ui-mute: #594631;
+  --ui-faint: #826d52;
+  --ui-gold: #735016;
+  --ui-chev: #24190f;
+  --ui-ok-ink: #1e5e44;
+  --ui-warn-border: #9e5c14;
+  --ui-warn-bg: rgba(158, 92, 20, 0.12);
+  --ui-warn-ink: #6e3c09;
+
+  
+  --ui-btn-primary-bg: #7d5b1f;
+  --ui-btn-primary-hover: #916a24;
+  --ui-btn-primary-ink: #f7f0e0;
+  --ui-btn-secondary-bg: #e7d9ba;
+  --ui-btn-secondary-hover: #dacaa1;
+  --ui-btn-secondary-border: #8c703c;
+  --ui-btn-rx-bg: #4d2f61;
+  --ui-btn-rx-hover: #3f2552;
+  --ui-btn-rx-border: #66427d;
+  --ui-btn-ok-bg: #26593b;
+  --ui-btn-ok-hover: #1d472e;
+  --ui-btn-danger-bg: #852b25;
+  --ui-btn-danger-hover: #6e221d;
+  --ui-btn-ink-light: #f4ebd8;
+
+  
+  --ui-ap: #2b5080;
+  --ui-ap-ink: #244775;
+  --ui-pip-empty-bg: #d9c9a8;
+  --ui-pip-empty-border: #785f3a;
+  --ui-strike-bg: #94332a;
+  --ui-strike-border: #a83c32;
+
+  --ui-guard-bg: #d3e1ef;
+  --ui-guard-border: #54779c;
+  --ui-guard-ink: #1b3b5e;
+
+  --ui-vig: #8a322c;
+  --ui-vig-ink: #7d2923;
+  --ui-res: #355285;
+  --ui-res-ink: #2a4473;
+
+  --ui-boon: #244775;
+  --ui-bane: #852b25;
+
+  
+  --ui-t1-bg: #9e5c14;
+  --ui-t1-tint: rgba(158, 92, 20, 0.16);
+  --ui-t1-ink: #f7f0e0;
+
+  --ui-t2-bg: #1e5e44;
+  --ui-t2-tint: rgba(30, 94, 68, 0.16);
+  --ui-t2-ink: #f7f0e0;
+
+  --ui-t3-bg: #214e7d;
+  --ui-t3-tint: rgba(33, 78, 125, 0.16);
+  --ui-t3-ink: #f7f0e0;
+
+  --ui-crit-bg: #8a6214;
+  --ui-crit-border: #b88a28;
+  --ui-crit-tint: rgba(138, 98, 20, 0.18);
+  --ui-crit-ink: #f7f0e0;
+
+  
+  --ui-fq-atwill: #3f6626;
+  --ui-fq-round: #265280;
+  --ui-fq-turn: #1b6363;
+  --ui-fq-encounter: #852e29;
+  --ui-fq-daily: #563e8a;
+
+  --ui-rx-bg: rgba(77, 47, 97, 0.11);
+
+  
+  --s-pg: var(--ui-panel);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-boon: var(--ui-boon);
+  --s-bane: var(--ui-bane);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint);
+}
+.twod12-dockwrap { flex: none; margin: 4px 6px 6px; }
+.twod12-dock,
+.twod12.chat.turnend {
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  overflow: hidden;
+  font-family: var(--ui-font-body);
+  font-size: 12.5px;
+  line-height: 1.3;
+  box-shadow: none;
+}
+.twod12-dock {
+  background: color-mix(in srgb, var(--ui-panel) 90%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 2px solid var(--ui-rule-gold);
+  box-shadow: 0 -2px 10px color-mix(in srgb, var(--ui-bg) 55%, transparent);
+}
+.twod12.chat.turnend {
+  border-left: 3px solid var(--ui-rule-gold);
+}
+.twod12-dock .td-hd,
+.twod12.chat.turnend > summary {
+  background: var(--ui-band);
+  color: var(--ui-ink);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  padding: 3px 8px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  white-space: nowrap;
+  border: 0;
+  box-shadow: none;
+}
+.twod12.chat.turnend > summary::-webkit-details-marker { display: none; }
+.twod12.chat.turnend[open] > summary,
+.twod12-dock.open .td-hd {
+  border-bottom: 1px solid var(--ui-hairline);
+}
+.twod12-dock .td-ttl,
+.twod12.chat.turnend .td-ttl {
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 12.5px;
+  color: var(--ui-gold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twod12.chat.turnend .td-ttl { flex: none; color: var(--ui-ink); }
+.twod12-dock .td-who {
+  font-weight: 700;
+  color: var(--ui-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.twod12-dock .td-rd,
+.twod12.chat.turnend .td-rd {
+  color: var(--ui-mute);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.twod12-dock .td-sp,
+.twod12.chat.turnend .td-sp {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+.twod12-dock .td-chev {
+  font-size: 9px;
+  color: var(--ui-mute);
+  transition: transform 0.15s;
+  display: inline-block;
+}
+.twod12-dock.open .td-chev { transform: rotate(180deg); }
+.twod12.chat.turnend .td-chev {
+  font-size: 8px;
+  color: var(--ui-mute);
+  transition: transform 0.15s;
+  display: inline-block;
+}
+.twod12.chat.turnend[open] .td-chev { transform: rotate(90deg); }
+.twod12-dock .td-body {
+  display: none;
+  max-height: 40vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border) transparent;
+}
+.twod12-dock.open .td-body { display: block; }
+:is(.twod12-dock, .twod12.chat.turnend) :is(.td-pips, .tk-pips) {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  flex: none;
+  padding: 0 2px;
+}
+:is(.twod12-dock, .twod12.chat.turnend) :is(.td-pips, .tk-pips) i {
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--ui-pip-empty-border);
+  background: var(--ui-pip-empty-bg);
+  box-shadow: none;
+  box-sizing: border-box;
+  margin: 0;
+  display: inline-block;
+}
+:is(.twod12-dock, .twod12.chat.turnend) :is(.td-pips, .tk-pips) i.on {
+  background: var(--ui-ap);
+  border-color: var(--ui-ap-ink);
+}
+:is(.twod12-dock, .twod12.chat.turnend) .tk-pips i.spent {
+  border-color: var(--ui-bane);
+  background: transparent;
+}
+:is(.twod12-dock, .twod12.chat.turnend) :is(.td-pips i.r, .tk-pips i.rap) {
+  transform: rotate(45deg);
+  width: 7px;
+  height: 7px;
+  margin: 0 1px;
+  border-color: var(--ui-rule-gold);
+}
+:is(.twod12-dock, .twod12.chat.turnend) :is(.td-pips, .tk-pips) .hsep {
+  display: inline-block;
+  width: 1px;
+  height: 11px;
+  background: var(--ui-hairline);
+  margin: 0 2px;
+  border: 0;
+}
+.twod12 .td-tl { padding: 4px 0; }
+.twod12 .td-tl .td-r {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+}
+.twod12 .td-tl .td-r.now { background: var(--ui-warn-bg); }
+.twod12 .td-tl .td-none { display: block; color: var(--ui-faint); font-style: italic; }
+.twod12 .td-tl .td-ic { text-align: center; font-size: 11px; color: var(--ui-mute); }
+.twod12 .td-tl .td-ic.ap { color: var(--ui-ap-ink); }
+.twod12 .td-tl .td-ic.mv { color: var(--ui-ok-ink); }
+.twod12 .td-tl .td-ic.rx { color: var(--ui-btn-rx-border); }
+.twod12 .td-tl .td-ic.guard { color: var(--ui-guard-ink); }
+.twod12 .td-tl .td-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12 .td-tl .td-on { color: var(--ui-mute); }
+.twod12 .td-tl .td-c.ap { color: var(--ui-ap-ink); font-weight: 700; font-size: 11px; }
+.twod12 .td-tl .td-g { color: var(--ui-guard-ink); }
+.twod12 .td-tl .td-sep {
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ui-mute);
+  font-weight: 700;
+  padding: 5px 8px 2px;
+  border-top: 1px solid var(--ui-hairline);
+  margin-top: 3px;
+}
+.twod12 .td-tl .td-live {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ui-ok-ink);
+  margin-left: 5px;
+  animation: twod12-tdpulse 1.2s infinite;
+}
+.twod12 .td-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-hairline);
+  background: var(--ui-bg);
+  color: var(--ui-mute);
+  padding: 0 5px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.twod12 .td-badge.end {
+  color: var(--ui-bane);
+  border-color: color-mix(in srgb, var(--ui-bane) 45%, transparent);
+}
+.twod12 .td-badge.tick { color: var(--ui-gold); }
+body.pg { margin: 0; background: var(--ui-bg); color: var(--ui-ink); font-family: var(--ui-font-body); font-size: 14px; line-height: 1.45; }
+.pg .pgh, .pg section, .pg .pgf { max-width: 1340px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+.pg .pgh { padding-top: 20px; position: relative; }
+.pg h1 { font-family: var(--ui-font-display); font-weight: 600; font-size: 28px; margin: 0 0 4px; }
+.pg h2 { font-family: var(--ui-font-body); font-weight: 700; font-size: 19px; margin: 34px 0 4px; padding-top: 12px; border-top: 1px solid var(--ui-hairline); }
+.pg .lead { color: var(--ui-mute); max-width: 920px; margin: 0 0 10px; }
+.pg .lead b { color: var(--ui-ink); }
+.pg code { font-size: 12.5px; color: var(--ui-gold); }
+.pg .ctl { position: absolute; top: 22px; right: 16px; display: flex; }
+.pg .ctl button { font: inherit; font-size: 13px; background: var(--ui-panel); color: var(--ui-mute); border: 1px solid var(--ui-border); padding: 3px 12px; cursor: pointer; border-radius: 0; }
+.pg .ctl button + button { border-left: 0; }
+.pg .ctl button.on { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); }
+.pg .toc { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13.5px; margin-top: 6px; }
+.pg .toc a { color: var(--ui-gold); text-decoration: none; }
+.pg .toc a:hover { text-decoration: underline; }
+.pg .wrong { max-width: 920px; padding-left: 22px; margin: 6px 0 0; }
+.pg .wrong li { margin: 0 0 6px; }
+.pg .pgf { color: var(--ui-faint); font-size: 12.5px; padding-top: 30px; padding-bottom: 40px; }
+.pg .figs { display: flex; flex-wrap: wrap; gap: 22px 20px; align-items: flex-start; margin-top: 12px; }
+.pg .fig { margin: 0; width: 302px; max-width: 100%; }
+.pg .fig figcaption { font-size: 12.5px; color: var(--ui-mute); margin: 0 0 5px; min-height: 18px; }
+.pg .fig .col { background: var(--ui-bg); border: 1px solid var(--ui-border); padding: 6px 0 0; }
+.pg .dockfig .col { padding-top: 26px; background: repeating-linear-gradient(180deg, transparent 0 22px, var(--ui-hover) 22px 23px); }
+.pg .ttwrap { margin: 4px 6px 6px; }
+.pg .inp { margin: 0 6px 6px; height: 38px; border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-faint); font-size: 12px; padding: 4px 7px; box-sizing: border-box; }
+.pg .log { list-style: none; margin: 0; padding: 0 6px 6px; display: flex; flex-direction: column; gap: 6px; }
+.pg .log .cm { margin: 0; padding: 0; border: 0; background: none; }
+.pg .log .cm .message-content { padding: 0; }
+.pg .log .cm.fade { background: var(--ui-panel); border: 1px solid var(--ui-border); padding: 4px 8px; opacity: 0.6; font-size: 12.5px; }
+.pg .log .cmh { font-weight: 700; }
+.pg .log .cmt { color: var(--ui-mute); }
+.pg .fa-solid.fa-shield-halved { display: inline-block; width: 0.85em; height: 0.95em; background: currentColor; vertical-align: -1px;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M5 0 10 2v4c0 3-2.2 5.2-5 6C2.2 11.2 0 9 0 6V2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M5 0 10 2v4c0 3-2.2 5.2-5 6C2.2 11.2 0 9 0 6V2z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.twod12.tt { background: var(--ui-panel); color: var(--ui-ink); border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm);
+  font-family: var(--ui-font-body); font-size: 12.5px; line-height: 1.3; overflow: hidden; }
+.twod12.tt.tt-end { border-top-width: 1px; border-left: 3px solid var(--ui-rule-gold); }
+.twod12.tt .tt-hd { display: flex; align-items: center; gap: 7px; min-height: 26px; padding: 3px 8px; background: var(--ui-band); white-space: nowrap; cursor: pointer; }
+.twod12.tt.open .tt-hd { border-bottom: 1px solid var(--ui-hairline); }
+.twod12.tt .tt-ttl { font-weight: 700; font-size: 13px; color: var(--ui-ink); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.twod12.tt .tt-rd { color: var(--ui-mute); font-size: 11.5px; flex: none; }
+.twod12.tt .tt-sp { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; flex: none; }
+.twod12.tt .tt-sum { color: var(--ui-mute); font-size: 12px; }
+.twod12.tt .tt-apn { color: var(--ui-ap-ink); font-weight: 700; }
+.twod12.tt .tt-lost { color: var(--ui-bane); }
+.twod12.tt .tt-chev { font-size: 9px; color: var(--ui-mute); display: inline-block; }
+.twod12.tt.open .tt-chev { transform: rotate(180deg); }
+.twod12.tt.tt-end.open .tt-chev { transform: rotate(90deg); }
+.twod12.tt .tt-body { padding: 3px 0 4px; }
+.twod12.tt .tt-r { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 6px; padding: 2px 8px; }
+.twod12.tt .tt-r.now { background: var(--ui-warn-bg); }
+.twod12.tt .tt-ic { text-align: center; font-size: 11px; color: var(--ui-mute); }
+.twod12.tt .tt-ic.ap { color: var(--ui-ap-ink); }
+.twod12.tt .tt-ic.mv { color: var(--ui-ok-ink); }
+.twod12.tt .tt-ic.rx { color: var(--ui-btn-rx-border); }
+.twod12.tt .tt-ic.gd, .twod12.tt .tt-nm.gd { color: var(--ui-guard-ink); }
+.twod12.tt .tt-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12.tt .tt-nm small { display: block; white-space: normal; color: var(--ui-mute); font-size: 11.5px; line-height: 1.3; }
+.twod12.tt .tt-first { align-items: start; }
+.twod12.tt .tt-first .tt-ic { padding-top: 1px; }
+.twod12.tt .tt-on { color: var(--ui-mute); }
+.twod12.tt .tt-oth { color: var(--ui-mute); }
+.twod12.tt .tt-bd { font-size: 11.5px; color: var(--ui-mute); white-space: nowrap; }
+.twod12.tt .tt-bd.end { color: var(--ui-bane); }
+.twod12.tt .tt-sec { color: var(--ui-mute); font-size: 11.5px; font-weight: 600; padding: 6px 8px 1px; border-top: 1px solid var(--ui-hairline); margin-top: 4px; }
+.twod12.tt .tt-led + .tt-sec, .twod12.tt .tt-note + .tt-sec { margin-top: 3px; }
+.twod12.tt .tt-live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ui-ok-ink); margin-left: 5px; vertical-align: 1px; animation: tt-pulse 1.2s infinite; }
+.twod12.tt.tA .tt-led .tt-r { grid-template-columns: 16px 1fr 30px 28px; }
+.twod12.tt.tA .tt-c { text-align: right; color: var(--ui-ap-ink); font-variant-numeric: tabular-nums; }
+.twod12.tt.tA .tt-lf { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.twod12.tt.tA .tt-colh { padding-top: 1px; padding-bottom: 0; }
+.twod12.tt.tA .tt-colh span { color: var(--ui-faint); font-size: 11px; font-weight: 400; }
+.twod12.tt.tA .tt-led .tt-r:last-child .tt-lf { color: var(--ui-ap-ink); }
+.twod12.tt .tt-bar { display: grid; gap: 2px; padding: 5px 8px 6px; background: var(--ui-band); }
+.twod12.tt.open .tt-bar { border-bottom: 1px solid var(--ui-hairline); }
+.twod12.tt.tB .tt-hd { padding-bottom: 0; min-height: 22px; }
+.twod12.tt.tB.open .tt-hd { border-bottom: 0; }
+.twod12.tt .tt-seg { display: flex; align-items: center; justify-content: center; text-align: center; min-width: 0; min-height: 22px; padding: 1px 3px; box-sizing: border-box;
+  font-size: 11px; line-height: 1.1; border: 1px solid var(--ui-border); border-bottom: 2px solid var(--ui-ap-ink); background: var(--ui-panel); color: var(--ui-ink); overflow: hidden; }
+.twod12.tt .tt-seg > span { overflow: hidden; overflow-wrap: anywhere; min-width: 0; max-height: 2.2em; }
+.twod12.tt .tt-seg.mv { border-bottom-color: var(--ui-ok-ink); }
+.twod12.tt .tt-seg.rx { border-bottom-color: var(--ui-btn-rx-border); }
+.twod12.tt .tt-seg.mv.live { border-color: var(--ui-ok-ink); background: var(--ui-warn-bg); }
+.twod12.tt .tt-seg.pre { color: var(--ui-mute); border-bottom: 1px dashed var(--ui-border); background: repeating-linear-gradient(135deg, transparent 0 4px, var(--ui-hairline) 4px 5px); border-style: dashed; }
+.twod12.tt .tt-seg.left { background: var(--ui-ap); border-color: var(--ui-ap-ink); border-bottom-width: 1px; }
+.twod12.tt .tt-seg.lost { color: var(--ui-bane); border-style: dashed; border-color: var(--ui-bane); background: transparent; border-bottom-width: 1px; }
+.twod12.tt .tt-bar.sm { width: 92px; padding: 0; gap: 2px; background: none; }
+.twod12.tt .tt-bar.sm .tt-seg { min-height: 0; height: 8px; padding: 0; border-bottom-width: 1px; }
+.twod12.tt.tt-end .tt-hd .tt-bar.sm { display: grid; }
+.twod12.tt .tt-note { padding: 3px 8px 2px; color: var(--ui-mute); font-size: 11.5px; white-space: normal; }
+.twod12.tt .tt-pips { display: inline-flex; gap: 5px; align-items: center; padding: 0 2px; }
+.twod12.tt .tt-pips i { width: 7px; height: 7px; transform: rotate(45deg); box-sizing: border-box; border: 1.5px solid var(--ui-pip-empty-border); background: var(--ui-pip-empty-bg); display: inline-block; }
+.twod12.tt .tt-pips i.on { background: var(--ui-ap); border-color: var(--ui-ap-ink); }
+.twod12.tt .tt-pips i.sp { border-color: var(--ui-ap-ink); background: transparent; }
+.twod12.tt.tC .tt-cst { color: var(--ui-ap-ink); font-size: 11.5px; margin-left: 3px; }
+@keyframes twod12-tdpulse { 50% { opacity: 0.25; } }
+@keyframes tt-pulse { 50% { opacity: 0.25; } }</style>
+</head><body class="theme-dark pg">
+<header class="pgh"><h1>Turn Tracker</h1><p class="lead">The Turn dock as an "X's Turn" tracker (playtest 19). Today, what is wrong with it, then three designs drawn in the same states. Fixed at the bottom of the chat as today; the End of Turn line is the chat message posted when a turn ends. The decisions: <code>README.md</code>.</p>
+<div class="ctl" role="group" aria-label="Theme"><button type="button" data-theme="dark" class="on">Dark</button><button type="button" data-theme="light">Light</button></div>
+<nav class="toc"><a href="#today">Today</a><a href="#wrong">What is wrong</a><a href="#dA">A. The count</a><a href="#dB">B. The AP bar</a><a href="#dC">C. The pips, corrected</a></nav></header>
+
+<section id="today"><h2>Today (v0.0.588), exact</h2>
+<p class="lead">Drawn by the system's own functions (<code>turndock.mjs</code> <code>dockHtml</code> / <code>endCardHtml</code>, <code>ticker.mjs</code> <code>makeLine</code>), fed the lines <code>combat.mjs</code> <code>setAP</code> and <code>move.mjs</code> write, with the system's stylesheets. Only the chat column around them is a stand-in. Kaela, round 2: she regained 4 AP at the end of round 1, used Overwatch (1R) in Orc Warrior's turn, so her turn starts with 3. She uses Mark Quarry (1 AP), Advances 4 squares (Orc Warrior reacts with Rebuke), then uses Overwatch (1R) when Goblin Sneak 1 slips away. 0 AP left.</p>
+<div class="figs">
+<figure class="fig dockfig"><figcaption>Folded, at her turn's start</figcaption><div class="col"><div class="ttwrap"><div class="twod12-dockwrap"><div class="twod12 twod12-dock"><div class="td-hd" data-twod12-dock="fold"><span class="td-ttl">Turn</span><span class="td-who">Kaela</span><span class="td-rd">Round 2</span><span class="td-sp"><span class="td-pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span class="td-chev">▲</span></span></div><div class="td-body"><div class="td-tl"><div class="td-r"><span class="td-ic ap">◆</span><span class="td-nm">Turn start</span><span class="td-c ap">+0</span></div><div class="td-sep">At the end of this turn</div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Frightened <span class="td-on">on Kaela</span></span><span class="td-badge tick">2 → 1</span></div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Hindered <span class="td-on">on Goblin Sneak 1</span></span><span class="td-badge end">ends</span></div><div class="td-sep">On Kaela</div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Frightened</span><span class="td-badge rd">2 rd</span></div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Hunter's Focus</span></div><div class="td-r"><span class="td-ic guard"><i class="fa-solid fa-shield-halved"></i></span><span class="td-nm"><b class="td-g">Guard 3</b></span></div></div></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Unfolded, at her turn's start</figcaption><div class="col"><div class="ttwrap"><div class="twod12-dockwrap"><div class="twod12 twod12-dock open"><div class="td-hd" data-twod12-dock="fold"><span class="td-ttl">Turn</span><span class="td-who">Kaela</span><span class="td-rd">Round 2</span><span class="td-sp"><span class="td-pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span class="td-chev">▲</span></span></div><div class="td-body"><div class="td-tl"><div class="td-r"><span class="td-ic ap">◆</span><span class="td-nm">Turn start</span><span class="td-c ap">+0</span></div><div class="td-sep">At the end of this turn</div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Frightened <span class="td-on">on Kaela</span></span><span class="td-badge tick">2 → 1</span></div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Hindered <span class="td-on">on Goblin Sneak 1</span></span><span class="td-badge end">ends</span></div><div class="td-sep">On Kaela</div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Frightened</span><span class="td-badge rd">2 rd</span></div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Hunter's Focus</span></div><div class="td-r"><span class="td-ic guard"><i class="fa-solid fa-shield-halved"></i></span><span class="td-nm"><b class="td-g">Guard 3</b></span></div></div></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Unfolded, Advance under way</figcaption><div class="col"><div class="ttwrap"><div class="twod12-dockwrap"><div class="twod12 twod12-dock open"><div class="td-hd" data-twod12-dock="fold"><span class="td-ttl">Turn</span><span class="td-who">Kaela</span><span class="td-rd">Round 2</span><span class="td-sp"><span class="td-pips"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span><span class="td-chev">▲</span></span></div><div class="td-body"><div class="td-tl"><div class="td-r"><span class="td-ic ap">◆</span><span class="td-nm">Turn start</span><span class="td-c ap">+0</span></div><div class="td-r"><span class="td-ic ap">✦</span><span class="td-nm">Mark Quarry</span><span class="tk-pips sm"><i class="on"></i><i class="on"></i><i class="spent"></i><i></i><span class="hsep"></span><i class="rap"></i></span></div><div class="td-r now"><span class="td-ic mv">➤</span><span class="td-nm">Advance 2.5 sq<span class="td-live" aria-label="Still moving"></span></span><span class="tk-pips sm"><i class="on"></i><i class="spent"></i><i></i><i></i></span></div><div class="td-r"><span class="td-ic rx">↺</span><span class="td-nm">Orc Warrior: Rebuke</span><span class="tk-pips sm"><i class="on"></i><i class="on"></i><i class="spent"></i><i></i><span class="hsep"></span><i class="rap"></i></span></div><div class="td-sep">At the end of this turn</div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Frightened <span class="td-on">on Kaela</span></span><span class="td-badge tick">2 → 1</span></div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Hindered <span class="td-on">on Goblin Sneak 1</span></span><span class="td-badge end">ends</span></div><div class="td-sep">On Kaela</div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Frightened</span><span class="td-badge rd">2 rd</span></div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Hunter's Focus</span></div><div class="td-r"><span class="td-ic guard"><i class="fa-solid fa-shield-halved"></i></span><span class="td-nm"><b class="td-g">Guard 3</b></span></div></div></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Unfolded, after Overwatch on her turn</figcaption><div class="col"><div class="ttwrap"><div class="twod12-dockwrap"><div class="twod12 twod12-dock open"><div class="td-hd" data-twod12-dock="fold"><span class="td-ttl">Turn</span><span class="td-who">Kaela</span><span class="td-rd">Round 2</span><span class="td-sp"><span class="td-pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span class="td-chev">▲</span></span></div><div class="td-body"><div class="td-tl"><div class="td-r"><span class="td-ic ap">◆</span><span class="td-nm">Turn start</span><span class="td-c ap">+0</span></div><div class="td-r"><span class="td-ic ap">✦</span><span class="td-nm">Mark Quarry</span><span class="tk-pips sm"><i class="on"></i><i class="on"></i><i class="spent"></i><i></i><span class="hsep"></span><i class="rap"></i></span></div><div class="td-r"><span class="td-ic mv">➤</span><span class="td-nm">Advance 4 sq</span><span class="tk-pips sm"><i class="on"></i><i class="spent"></i><i></i><i></i></span></div><div class="td-r"><span class="td-ic rx">↺</span><span class="td-nm">Overwatch</span><span class="tk-pips sm"><i class="spent"></i><i></i><i></i><i></i><span class="hsep"></span><i class="rap"></i></span></div><div class="td-r"><span class="td-ic rx">↺</span><span class="td-nm">Orc Warrior: Rebuke</span><span class="tk-pips sm"><i class="on"></i><i class="on"></i><i class="spent"></i><i></i><span class="hsep"></span><i class="rap"></i></span></div><div class="td-r"><span class="td-ic rx">↺</span><span class="td-nm">Goblin Sneak 1: Slip Away</span><span class="tk-pips sm"><i class="on"></i><i class="on"></i><i class="on"></i><span class="hsep"></span><i class="rap"></i></span></div><div class="td-sep">At the end of this turn</div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Frightened <span class="td-on">on Kaela</span></span><span class="td-badge tick">2 → 1</span></div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Hindered <span class="td-on">on Goblin Sneak 1</span></span><span class="td-badge end">ends</span></div><div class="td-sep">On Kaela</div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Frightened</span><span class="td-badge rd">2 rd</span></div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Hunter's Focus</span></div><div class="td-r"><span class="td-ic guard"><i class="fa-solid fa-shield-halved"></i></span><span class="td-nm"><b class="td-g">Guard 3</b></span></div></div></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig msgfig"><figcaption>End of Turn line, folded (likely)</figcaption><div class="col"><ol class="log"><li class="cm fade"><div class="cmh">Orc Warrior</div><div class="cmt">Rebuke → Kaela: Tier 1, 4 Vigor damage.</div></li><li class="chat-message message flexcol cm"><div class="message-content"><details class="twod12 chat turnend"><summary><span class="td-ttl">End of Kaela's Turn</span><span class="td-rd">1 ticked · 1 ended</span><span class="td-sp"><span class="td-pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="td-chev">▶</span></span></summary><div class="td-tl"><div class="td-r"><span class="td-ic ap">◆</span><span class="td-nm">AP regained</span><span class="td-c ap">+4</span></div><div class="td-sep">When the turn ended</div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Frightened <span class="td-on">on Kaela</span></span><span class="td-badge tick">1 rd left</span></div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Hindered <span class="td-on">on Goblin Sneak 1</span></span><span class="td-badge end">ended</span></div><div class="td-sep">On Kaela</div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Frightened</span><span class="td-badge rd">2 rd</span></div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Hunter's Focus</span></div><div class="td-r"><span class="td-ic guard"><i class="fa-solid fa-shield-halved"></i></span><span class="td-nm"><b class="td-g">Guard 3</b></span></div></div></details></div></li></ol></div></figure>
+<figure class="fig msgfig"><figcaption>End of Turn line, opened (likely: the regain wrote first)</figcaption><div class="col"><ol class="log"><li class="chat-message message flexcol cm"><div class="message-content"><details open class="twod12 chat turnend"><summary><span class="td-ttl">End of Kaela's Turn</span><span class="td-rd">1 ticked · 1 ended</span><span class="td-sp"><span class="td-pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="td-chev">▶</span></span></summary><div class="td-tl"><div class="td-r"><span class="td-ic ap">◆</span><span class="td-nm">AP regained</span><span class="td-c ap">+4</span></div><div class="td-sep">When the turn ended</div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Frightened <span class="td-on">on Kaela</span></span><span class="td-badge tick">1 rd left</span></div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Hindered <span class="td-on">on Goblin Sneak 1</span></span><span class="td-badge end">ended</span></div><div class="td-sep">On Kaela</div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Frightened</span><span class="td-badge rd">2 rd</span></div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Hunter's Focus</span></div><div class="td-r"><span class="td-ic guard"><i class="fa-solid fa-shield-halved"></i></span><span class="td-nm"><b class="td-g">Guard 3</b></span></div></div></details></div></li></ol></div></figure>
+<figure class="fig msgfig"><figcaption>End of Turn line, opened (if it read the turn first)</figcaption><div class="col"><ol class="log"><li class="chat-message message flexcol cm"><div class="message-content"><details open class="twod12 chat turnend"><summary><span class="td-ttl">End of Kaela's Turn</span><span class="td-rd">1 ticked · 1 ended</span><span class="td-sp"><span class="td-pips"><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><span class="td-chev">▶</span></span></summary><div class="td-tl"><div class="td-r"><span class="td-ic ap">◆</span><span class="td-nm">Turn start</span><span class="td-c ap">+0</span></div><div class="td-r"><span class="td-ic ap">✦</span><span class="td-nm">Mark Quarry</span><span class="tk-pips sm"><i class="on"></i><i class="on"></i><i class="spent"></i><i></i><span class="hsep"></span><i class="rap"></i></span></div><div class="td-r"><span class="td-ic mv">➤</span><span class="td-nm">Advance 4 sq</span><span class="tk-pips sm"><i class="on"></i><i class="spent"></i><i></i><i></i></span></div><div class="td-r"><span class="td-ic rx">↺</span><span class="td-nm">Overwatch</span><span class="tk-pips sm"><i class="spent"></i><i></i><i></i><i></i><span class="hsep"></span><i class="rap"></i></span></div><div class="td-r"><span class="td-ic rx">↺</span><span class="td-nm">Orc Warrior: Rebuke</span><span class="tk-pips sm"><i class="on"></i><i class="on"></i><i class="spent"></i><i></i><span class="hsep"></span><i class="rap"></i></span></div><div class="td-r"><span class="td-ic rx">↺</span><span class="td-nm">Goblin Sneak 1: Slip Away</span><span class="tk-pips sm"><i class="on"></i><i class="on"></i><i class="on"></i><span class="hsep"></span><i class="rap"></i></span></div><div class="td-sep">When the turn ended</div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Frightened <span class="td-on">on Kaela</span></span><span class="td-badge tick">1 rd left</span></div><div class="td-r"><span class="td-ic">⏳</span><span class="td-nm">Hindered <span class="td-on">on Goblin Sneak 1</span></span><span class="td-badge end">ended</span></div><div class="td-sep">On Kaela</div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Frightened</span><span class="td-badge rd">2 rd</span></div><div class="td-r"><span class="td-ic">●</span><span class="td-nm">Hunter's Focus</span></div><div class="td-r"><span class="td-ic guard"><i class="fa-solid fa-shield-halved"></i></span><span class="td-nm"><b class="td-g">Guard 3</b></span></div></div></details></div></li></ol></div></figure>
+<figure class="fig msgfig"><figcaption>Durgan's End of Turn line (1 AP left, regained to 4)</figcaption><div class="col"><ol class="log"><li class="chat-message message flexcol cm"><div class="message-content"><details open class="twod12 chat turnend"><summary><span class="td-ttl">End of Durgan's Turn</span><span class="td-sp"><span class="td-pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="td-chev">▶</span></span></summary><div class="td-tl"><div class="td-r"><span class="td-ic ap">◆</span><span class="td-nm">AP regained</span><span class="td-c ap">+3</span></div><div class="td-sep">On Durgan</div><div class="td-r td-none">No Effects.</div></div></details></div></li></ol></div></figure>
+</div></section>
+
+<section id="wrong"><h2>What today shows that is wrong now</h2>
+<ol class="wrong">
+<li><b>The pips read as AP kept.</b> The header and every row draw 4 pips (the old "most AP"), filled for the AP left. On the End of Turn line the header pips are the AP <i>after</i> the regain (4 filled), so a turn that spent everything reads "4 kept". Since v0.0.535 nothing is kept: the AP left are lost.</li>
+<li><b>"Turn start +0" (or "+1" while Quickened)</b> opens every turn: the old regain at the turn's start, now always +0. The AP are regained at the <i>end</i> of a turn.</li>
+<li><b>"AP regained +4" is logged as a turn start</b> (◆, AP blue) and, like every start line, it <b>wipes the Turn Log</b>. Both <code>regainAtTurnEnd</code> and <code>postTurnEnd</code> run on <code>combatTurnChange</code>; the regain's update is sent first, so the End of Turn line most likely shows only "AP regained +4" and loses the turn's Actions (from the code; not seen in Foundry).</li>
+<li><b>Why a turn starts with 3 is lost.</b> The Reaction Kaela paid in Orc Warrior's turn goes into her log after the regain, then her "Turn start" line wipes it. The dock shows 3 pips of 4 with no reason.</li>
+<li><b>The Reaction Point diamond</b> is still drawn after every row's pips (setAP always passes a Reaction Point line); there is no Reaction Point since v0.0.535.</li>
+<li><b>Other creatures' Reactions</b> show <i>their</i> AP pips inside Kaela's turn, and they are listed after all her rows, not where they happened.</li>
+<li><b>Dead but still wired:</b> the "Guard N (unused AP)" rows (<code>apGuard</code>, always 0 since v0.0.535) and the "unused AP" book link; the pip count reads a flag no code writes (<code>apMax</code>) and falls back to 2 for a Minion (3 now) and 6 for a Boss.</li>
+<li><b>Style (STYLE-3):</b> "Turn" and the section heads are small-capital serif micro-labels; the badges are boxes inside the box.</li>
+</ol></section>
+
+<section id="dA" class="design"><h2>A. The count</h2>
+<p class="lead"><b>Does:</b> numbers only. The folded line says <i>1 of 3 AP left</i>; unfolded, every line has what it cost and what is left after it, starting from the AP the turn began with and why. The End of Turn line says how many were spent and lost, and ends with the AP regained for the next turn. <b>Costs:</b> no pips anywhere (the HUD keeps its own); two narrow number columns in a 290 px dock.</p>
+<div class="figs">
+<figure class="fig dockfig"><figcaption>Turn start, 3 AP (folded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tA"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">3</b> of 3 AP left</span><span class="tt-chev">▲</span></span></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Turn start, 3 AP (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tA open"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">3</b> of 3 AP left</span><span class="tt-chev">▲</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-colh"><span></span><span></span><span class="tt-c">AP</span><span class="tt-lf">left</span></div><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 3 AP<small>4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn</small></span><span class="tt-c"></span><span class="tt-lf">3</span></div></div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">2 → 1 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Durgan's turn start, 4 AP (folded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tA"><div class="tt-hd"><span class="tt-ttl">Durgan's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">4</b> of 4 AP left</span><span class="tt-chev">▲</span></span></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>A turn begun with 0 AP (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tA open"><div class="tt-hd"><span class="tt-ttl">Goblin Sneak 2's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">0 AP</b>, no Action</span><span class="tt-chev">▲</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-colh"><span></span><span></span><span class="tt-c">AP</span><span class="tt-lf">left</span></div><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 0 AP<small>Dazed 3 in Durgan's turn took the 3 AP it had regained (a Minion); then Dazed ended.</small></span><span class="tt-c"></span><span class="tt-lf">0</span></div></div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Goblin Sneak 2</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Goblin Sneak 2</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">1 rd</span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>After Mark Quarry (folded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tA"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">2</b> of 3 AP left</span><span class="tt-chev">▲</span></span></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Advance under way (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tA open"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">1</b> of 3 AP left</span><span class="tt-chev">▲</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-colh"><span></span><span></span><span class="tt-c">AP</span><span class="tt-lf">left</span></div><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 3 AP<small>4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn</small></span><span class="tt-c"></span><span class="tt-lf">3</span></div><div class="tt-r"><span class="tt-ic ap">✦</span><span class="tt-nm">Mark Quarry</span><span class="tt-c">−1</span><span class="tt-lf">2</span></div><div class="tt-r now"><span class="tt-ic mv">➤</span><span class="tt-nm">Advance 2.5 of 6 sq<span class="tt-live" aria-label="Still moving"></span></span><span class="tt-c">−1</span><span class="tt-lf">1</span></div><div class="tt-r tt-oth"><span class="tt-ic rx">↺</span><span class="tt-nm">Orc Warrior: Rebuke <span class="tt-on">(its 1R)</span></span><span class="tt-c"></span><span class="tt-lf"></span></div></div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">2 → 1 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>After Overwatch, a Reaction on her turn (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tA open"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">0</b> of 3 AP left</span><span class="tt-chev">▲</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-colh"><span></span><span></span><span class="tt-c">AP</span><span class="tt-lf">left</span></div><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 3 AP<small>4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn</small></span><span class="tt-c"></span><span class="tt-lf">3</span></div><div class="tt-r"><span class="tt-ic ap">✦</span><span class="tt-nm">Mark Quarry</span><span class="tt-c">−1</span><span class="tt-lf">2</span></div><div class="tt-r"><span class="tt-ic mv">➤</span><span class="tt-nm">Advance 4 sq</span><span class="tt-c">−1</span><span class="tt-lf">1</span></div><div class="tt-r tt-oth"><span class="tt-ic rx">↺</span><span class="tt-nm">Orc Warrior: Rebuke <span class="tt-on">(its 1R)</span></span><span class="tt-c"></span><span class="tt-lf"></span></div><div class="tt-r tt-oth"><span class="tt-ic rx">↺</span><span class="tt-nm">Goblin Sneak 1: Slip Away <span class="tt-on">(its 0R)</span></span><span class="tt-c"></span><span class="tt-lf"></span></div><div class="tt-r"><span class="tt-ic rx">↺</span><span class="tt-nm">Overwatch</span><span class="tt-c">−1R</span><span class="tt-lf">0</span></div></div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">2 → 1 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig msgfig"><figcaption>End of Kaela's Turn, folded</figcaption><div class="col"><ol class="log"><li class="cm fade"><div class="cmh">Orc Warrior</div><div class="cmt">Rebuke → Kaela: Tier 1, 4 Vigor damage.</div></li><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tA"><div class="tt-hd"><span class="tt-ttl">End of Kaela's Turn</span><span class="tt-sp"><span class="tt-sum">3 of 3 AP spent</span><span class="tt-chev">▶</span></span></div></div></div></li></ol></div></figure>
+<figure class="fig msgfig"><figcaption>End of Kaela's Turn, opened</figcaption><div class="col"><ol class="log"><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tA open"><div class="tt-hd"><span class="tt-ttl">End of Kaela's Turn</span><span class="tt-sp"><span class="tt-sum">3 of 3 AP spent</span><span class="tt-chev">▶</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-colh"><span></span><span></span><span class="tt-c">AP</span><span class="tt-lf">left</span></div><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 3 AP<small>4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn</small></span><span class="tt-c"></span><span class="tt-lf">3</span></div><div class="tt-r"><span class="tt-ic ap">✦</span><span class="tt-nm">Mark Quarry</span><span class="tt-c">−1</span><span class="tt-lf">2</span></div><div class="tt-r"><span class="tt-ic mv">➤</span><span class="tt-nm">Advance 4 sq</span><span class="tt-c">−1</span><span class="tt-lf">1</span></div><div class="tt-r tt-oth"><span class="tt-ic rx">↺</span><span class="tt-nm">Orc Warrior: Rebuke <span class="tt-on">(its 1R)</span></span><span class="tt-c"></span><span class="tt-lf"></span></div><div class="tt-r tt-oth"><span class="tt-ic rx">↺</span><span class="tt-nm">Goblin Sneak 1: Slip Away <span class="tt-on">(its 0R)</span></span><span class="tt-c"></span><span class="tt-lf"></span></div><div class="tt-r"><span class="tt-ic rx">↺</span><span class="tt-nm">Overwatch</span><span class="tt-c">−1R</span><span class="tt-lf">0</span></div></div><div class="tt-sec">When the turn ended</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">1 rd left</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ended</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div><div class="tt-sec">After the turn</div><div class="tt-r tt-x"><span class="tt-ic ap">◆</span><span class="tt-nm">Regained <b class="tt-apn">4 AP</b> for the next turn</span><span></span></div></div></div></div></li></ol></div></figure>
+<figure class="fig msgfig"><figcaption>End of Durgan's Turn, 1 AP lost, Slowed 1 (folded, then opened)</figcaption><div class="col"><ol class="log"><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tA"><div class="tt-hd"><span class="tt-ttl">End of Durgan's Turn</span><span class="tt-sp"><span class="tt-sum">3 of 4 AP spent · <span class="tt-lost">1 lost</span></span><span class="tt-chev">▶</span></span></div></div></div></li><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tA open"><div class="tt-hd"><span class="tt-ttl">End of Durgan's Turn</span><span class="tt-sp"><span class="tt-sum">3 of 4 AP spent · <span class="tt-lost">1 lost</span></span><span class="tt-chev">▶</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-colh"><span></span><span></span><span class="tt-c">AP</span><span class="tt-lf">left</span></div><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 4 AP<small>4 regained at the end of round 1</small></span><span class="tt-c"></span><span class="tt-lf">4</span></div><div class="tt-r"><span class="tt-ic ap">✦</span><span class="tt-nm">Judge</span><span class="tt-c">−1</span><span class="tt-lf">3</span></div><div class="tt-r"><span class="tt-ic ap">✦</span><span class="tt-nm">Smite</span><span class="tt-c">−2</span><span class="tt-lf">1</span></div></div><div class="tt-sec">After the turn</div><div class="tt-r tt-x"><span class="tt-ic ap">◆</span><span class="tt-nm">Regained <b class="tt-apn">3 AP</b> for the next turn <span class="tt-on">(Slowed 1)</span></span><span></span></div></div></div></div></li></ol></div></figure>
+</div></section>
+
+<section id="dB" class="design"><h2>B. The AP bar</h2>
+<p class="lead"><b>Does:</b> the 4 AP regained at the end of the last turn as one bar under the title, folded or not. Each spent AP carries the name of what spent it, in order; the ones paid before the turn are hatched (here Overwatch in Orc Warrior's turn), the ones left are AP blue. On the End of Turn line, the ones left say <i>lost</i>. <b>Costs:</b> a name wraps to two lines in a narrow segment (4 AP fits; 6 while Quickened is tight, and a long name is cut); the folded dock is two lines tall; an Action's exact cost is read from the segments, not written.</p>
+<div class="figs">
+<figure class="fig dockfig"><figcaption>Turn start, 3 AP (folded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tB"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">3</b> left</span><span class="tt-chev">▲</span></span></div><div class="tt-bar" style="grid-template-columns:repeat(4,1fr)"><span class="tt-seg pre" style="grid-column:span 1"><span>Overwatch</span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Turn start, 3 AP (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tB open"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">3</b> left</span><span class="tt-chev">▲</span></span></div><div class="tt-bar" style="grid-template-columns:repeat(4,1fr)"><span class="tt-seg pre" style="grid-column:span 1"><span>Overwatch</span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span></div><div class="tt-body"><div class="tt-note">Started with <b class="tt-apn">3 AP</b>: Overwatch (1R) was paid in Orc Warrior's turn.</div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">2 → 1 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Durgan's turn start, 4 AP (folded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tB"><div class="tt-hd"><span class="tt-ttl">Durgan's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">4</b> left</span><span class="tt-chev">▲</span></span></div><div class="tt-bar" style="grid-template-columns:repeat(4,1fr)"><span class="tt-seg left" style="grid-column:span 1"><span></span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>A turn begun with 0 AP (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tB open"><div class="tt-hd"><span class="tt-ttl">Goblin Sneak 2's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">0 AP</b></span><span class="tt-chev">▲</span></span></div><div class="tt-bar" style="grid-template-columns:repeat(3,1fr)"></div><div class="tt-body"><div class="tt-note">Dazed 3 in Durgan's turn took the 3 AP it had regained (a Minion); then Dazed ended.</div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Goblin Sneak 2</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Goblin Sneak 2</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">1 rd</span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>After Mark Quarry (folded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tB"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">2</b> left</span><span class="tt-chev">▲</span></span></div><div class="tt-bar" style="grid-template-columns:repeat(4,1fr)"><span class="tt-seg pre" style="grid-column:span 1"><span>Overwatch</span></span><span class="tt-seg sp" style="grid-column:span 1"><span>Mark Quarry</span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Advance under way (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tB open"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">1</b> left</span><span class="tt-chev">▲</span></span></div><div class="tt-bar" style="grid-template-columns:repeat(4,1fr)"><span class="tt-seg pre" style="grid-column:span 1"><span>Overwatch</span></span><span class="tt-seg sp" style="grid-column:span 1"><span>Mark Quarry</span></span><span class="tt-seg mv live" style="grid-column:span 1"><span>Advance 2.5/6 sq</span></span><span class="tt-seg left" style="grid-column:span 1"><span></span></span></div><div class="tt-body"><div class="tt-note">Started with <b class="tt-apn">3 AP</b>: Overwatch (1R) was paid in Orc Warrior's turn.</div><div class="tt-sec">Other creatures' Reactions</div><div class="tt-r tt-x"><span class="tt-ic rx">↺</span><span class="tt-nm">Orc Warrior: Rebuke</span><span class="tt-bd">1R</span></div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">2 → 1 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>After Overwatch, a Reaction on her turn (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tB open"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">0</b> left</span><span class="tt-chev">▲</span></span></div><div class="tt-bar" style="grid-template-columns:repeat(4,1fr)"><span class="tt-seg pre" style="grid-column:span 1"><span>Overwatch</span></span><span class="tt-seg sp" style="grid-column:span 1"><span>Mark Quarry</span></span><span class="tt-seg mv" style="grid-column:span 1"><span>Advance 4 sq</span></span><span class="tt-seg rx" style="grid-column:span 1"><span>Overwatch</span></span></div><div class="tt-body"><div class="tt-note">Started with <b class="tt-apn">3 AP</b>: Overwatch (1R) was paid in Orc Warrior's turn.</div><div class="tt-sec">Other creatures' Reactions</div><div class="tt-r tt-x"><span class="tt-ic rx">↺</span><span class="tt-nm">Orc Warrior: Rebuke</span><span class="tt-bd">1R</span></div><div class="tt-r tt-x"><span class="tt-ic rx">↺</span><span class="tt-nm">Goblin Sneak 1: Slip Away</span><span class="tt-bd">0R</span></div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">2 → 1 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig msgfig"><figcaption>End of Kaela's Turn, folded</figcaption><div class="col"><ol class="log"><li class="cm fade"><div class="cmh">Orc Warrior</div><div class="cmt">Rebuke → Kaela: Tier 1, 4 Vigor damage.</div></li><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tB"><div class="tt-hd"><span class="tt-ttl">End of Kaela's Turn</span><span class="tt-sp"><div class="tt-bar sm" style="grid-template-columns:repeat(4,1fr)"><span class="tt-seg pre" style="grid-column:span 1"></span><span class="tt-seg sp" style="grid-column:span 1"></span><span class="tt-seg mv" style="grid-column:span 1"></span><span class="tt-seg rx" style="grid-column:span 1"></span></div><span class="tt-chev">▶</span></span></div></div></div></li></ol></div></figure>
+<figure class="fig msgfig"><figcaption>End of Kaela's Turn, opened</figcaption><div class="col"><ol class="log"><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tB open"><div class="tt-hd"><span class="tt-ttl">End of Kaela's Turn</span><span class="tt-sp"><span class="tt-chev">▶</span></span></div><div class="tt-bar" style="grid-template-columns:repeat(4,1fr)"><span class="tt-seg pre" style="grid-column:span 1"><span>Overwatch</span></span><span class="tt-seg sp" style="grid-column:span 1"><span>Mark Quarry</span></span><span class="tt-seg mv" style="grid-column:span 1"><span>Advance 4 sq</span></span><span class="tt-seg rx" style="grid-column:span 1"><span>Overwatch</span></span></div><div class="tt-body"><div class="tt-note">Started with <b class="tt-apn">3 AP</b>: Overwatch (1R) was paid in Orc Warrior's turn.</div><div class="tt-sec">Other creatures' Reactions</div><div class="tt-r tt-x"><span class="tt-ic rx">↺</span><span class="tt-nm">Orc Warrior: Rebuke</span><span class="tt-bd">1R</span></div><div class="tt-r tt-x"><span class="tt-ic rx">↺</span><span class="tt-nm">Goblin Sneak 1: Slip Away</span><span class="tt-bd">0R</span></div><div class="tt-sec">When the turn ended</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">1 rd left</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ended</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div><div class="tt-sec">After the turn</div><div class="tt-r tt-x"><span class="tt-ic ap">◆</span><span class="tt-nm">Regained <b class="tt-apn">4 AP</b> for the next turn</span><span></span></div></div></div></div></li></ol></div></figure>
+<figure class="fig msgfig"><figcaption>End of Durgan's Turn, 1 AP lost, Slowed 1 (folded, then opened)</figcaption><div class="col"><ol class="log"><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tB"><div class="tt-hd"><span class="tt-ttl">End of Durgan's Turn</span><span class="tt-sp"><div class="tt-bar sm" style="grid-template-columns:repeat(4,1fr)"><span class="tt-seg sp" style="grid-column:span 1"></span><span class="tt-seg sp" style="grid-column:span 2"></span><span class="tt-seg lost" style="grid-column:span 1"></span></div><span class="tt-sum"><span class="tt-lost">1 lost</span></span><span class="tt-chev">▶</span></span></div></div></div></li><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tB open"><div class="tt-hd"><span class="tt-ttl">End of Durgan's Turn</span><span class="tt-sp"><span class="tt-sum"><span class="tt-lost">1 lost</span></span><span class="tt-chev">▶</span></span></div><div class="tt-bar" style="grid-template-columns:repeat(4,1fr)"><span class="tt-seg sp" style="grid-column:span 1"><span>Judge</span></span><span class="tt-seg sp" style="grid-column:span 2"><span>Smite</span></span><span class="tt-seg lost" style="grid-column:span 1"><span>lost</span></span></div><div class="tt-body"><div class="tt-note">Started with <b class="tt-apn">4 AP</b>.</div><div class="tt-sec">After the turn</div><div class="tt-r tt-x"><span class="tt-ic ap">◆</span><span class="tt-nm">Regained <b class="tt-apn">3 AP</b> for the next turn <span class="tt-on">(Slowed 1)</span></span><span></span></div></div></div></div></li></ol></div></figure>
+</div></section>
+
+<section id="dC" class="design"><h2>C. The pips, corrected</h2>
+<p class="lead"><b>Does:</b> today's layout with what is wrong removed: the pips count this turn's AP only (3 pips for a turn begun with 3), a spent pip is ringed on the line that spent it, no Reaction Point, no "+0"; the first line says what the turn started with and why; other creatures' Reactions sit where they happened, without pips. <b>Costs:</b> the least code; pips are still a count to read rather than a number, which is how today's were misread.</p>
+<div class="figs">
+<figure class="fig dockfig"><figcaption>Turn start, 3 AP (folded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tC"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="tt-sum"><b class="tt-apn">3</b>/3</span><span class="tt-chev">▲</span></span></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Turn start, 3 AP (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tC open"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="tt-sum"><b class="tt-apn">3</b>/3</span><span class="tt-chev">▲</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 3 AP<small>4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn</small></span><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="on"></i></span></div></div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">2 → 1 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Durgan's turn start, 4 AP (folded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tC"><div class="tt-hd"><span class="tt-ttl">Durgan's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="tt-sum"><b class="tt-apn">4</b>/4</span><span class="tt-chev">▲</span></span></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>A turn begun with 0 AP (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tC open"><div class="tt-hd"><span class="tt-ttl">Goblin Sneak 2's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-sum"><b class="tt-apn">0 AP</b></span><span class="tt-chev">▲</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 0 AP<small>Dazed 3 in Durgan's turn took the 3 AP it had regained (a Minion); then Dazed ended.</small></span><span></span></div></div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Goblin Sneak 2</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Goblin Sneak 2</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">1 rd</span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>After Mark Quarry (folded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tC"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-pips"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="tt-sum"><b class="tt-apn">2</b>/3</span><span class="tt-chev">▲</span></span></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>Advance under way (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tC open"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-pips"><i class="on"></i><i class=""></i><i class=""></i></span><span class="tt-sum"><b class="tt-apn">1</b>/3</span><span class="tt-chev">▲</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 3 AP<small>4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn</small></span><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="on"></i></span></div><div class="tt-r"><span class="tt-ic ap">✦</span><span class="tt-nm">Mark Quarry <span class="tt-cst">−1</span></span><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="sp"></i></span></div><div class="tt-r now"><span class="tt-ic mv">➤</span><span class="tt-nm">Advance 2.5 of 6 sq <span class="tt-cst">−1</span><span class="tt-live" aria-label="Still moving"></span></span><span class="tt-pips"><i class="on"></i><i class="sp"></i><i class=""></i></span></div><div class="tt-r tt-oth"><span class="tt-ic rx">↺</span><span class="tt-nm">Orc Warrior: Rebuke <span class="tt-on">(its 1R)</span></span><span></span></div></div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">2 → 1 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig dockfig"><figcaption>After Overwatch, a Reaction on her turn (unfolded)</figcaption><div class="col"><div class="ttwrap"><div class="twod12 tt tC open"><div class="tt-hd"><span class="tt-ttl">Kaela's Turn</span><span class="tt-rd">Round 2</span><span class="tt-sp"><span class="tt-pips"><i class=""></i><i class=""></i><i class=""></i></span><span class="tt-sum"><b class="tt-apn">0</b>/3</span><span class="tt-chev">▲</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 3 AP<small>4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn</small></span><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="on"></i></span></div><div class="tt-r"><span class="tt-ic ap">✦</span><span class="tt-nm">Mark Quarry <span class="tt-cst">−1</span></span><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="sp"></i></span></div><div class="tt-r"><span class="tt-ic mv">➤</span><span class="tt-nm">Advance 4 sq <span class="tt-cst">−1</span></span><span class="tt-pips"><i class="on"></i><i class="sp"></i><i class=""></i></span></div><div class="tt-r tt-oth"><span class="tt-ic rx">↺</span><span class="tt-nm">Orc Warrior: Rebuke <span class="tt-on">(its 1R)</span></span><span></span></div><div class="tt-r tt-oth"><span class="tt-ic rx">↺</span><span class="tt-nm">Goblin Sneak 1: Slip Away <span class="tt-on">(its 0R)</span></span><span></span></div><div class="tt-r"><span class="tt-ic rx">↺</span><span class="tt-nm">Overwatch <span class="tt-cst">−1R</span></span><span class="tt-pips"><i class="sp"></i><i class=""></i><i class=""></i></span></div></div><div class="tt-sec">At the end of this turn</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">2 → 1 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ends</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div></div></div></div><div class="inp">Chat input</div></div></figure>
+<figure class="fig msgfig"><figcaption>End of Kaela's Turn, folded</figcaption><div class="col"><ol class="log"><li class="cm fade"><div class="cmh">Orc Warrior</div><div class="cmt">Rebuke → Kaela: Tier 1, 4 Vigor damage.</div></li><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tC"><div class="tt-hd"><span class="tt-ttl">End of Kaela's Turn</span><span class="tt-sp"><span class="tt-pips"><i class="sp"></i><i class="sp"></i><i class="sp"></i></span><span class="tt-chev">▶</span></span></div></div></div></li></ol></div></figure>
+<figure class="fig msgfig"><figcaption>End of Kaela's Turn, opened</figcaption><div class="col"><ol class="log"><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tC open"><div class="tt-hd"><span class="tt-ttl">End of Kaela's Turn</span><span class="tt-sp"><span class="tt-pips"><i class="sp"></i><i class="sp"></i><i class="sp"></i></span><span class="tt-chev">▶</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 3 AP<small>4 regained at the end of round 1; Overwatch (1R) in Orc Warrior's turn</small></span><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="on"></i></span></div><div class="tt-r"><span class="tt-ic ap">✦</span><span class="tt-nm">Mark Quarry <span class="tt-cst">−1</span></span><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="sp"></i></span></div><div class="tt-r"><span class="tt-ic mv">➤</span><span class="tt-nm">Advance 4 sq <span class="tt-cst">−1</span></span><span class="tt-pips"><i class="on"></i><i class="sp"></i><i class=""></i></span></div><div class="tt-r tt-oth"><span class="tt-ic rx">↺</span><span class="tt-nm">Orc Warrior: Rebuke <span class="tt-on">(its 1R)</span></span><span></span></div><div class="tt-r tt-oth"><span class="tt-ic rx">↺</span><span class="tt-nm">Goblin Sneak 1: Slip Away <span class="tt-on">(its 0R)</span></span><span></span></div><div class="tt-r"><span class="tt-ic rx">↺</span><span class="tt-nm">Overwatch <span class="tt-cst">−1R</span></span><span class="tt-pips"><i class="sp"></i><i class=""></i><i class=""></i></span></div></div><div class="tt-sec">When the turn ended</div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Frightened <span class="tt-on">on Kaela</span></span><span class="tt-bd">1 rd left</span></div><div class="tt-r tt-x"><span class="tt-ic">⏳</span><span class="tt-nm">Hindered <span class="tt-on">on Goblin Sneak 1</span></span><span class="tt-bd end">ended</span></div><div class="tt-sec">On Kaela</div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Frightened</span><span class="tt-bd">2 rd</span></div><div class="tt-r tt-x"><span class="tt-ic">●</span><span class="tt-nm">Hunter's Focus</span><span></span></div><div class="tt-r tt-x"><span class="tt-ic gd"><i class="fa-solid fa-shield-halved"></i></span><span class="tt-nm gd">Guard 3</span><span></span></div><div class="tt-sec">After the turn</div><div class="tt-r tt-x"><span class="tt-ic ap">◆</span><span class="tt-nm">Regained <b class="tt-apn">4 AP</b> for the next turn</span><span></span></div></div></div></div></li></ol></div></figure>
+<figure class="fig msgfig"><figcaption>End of Durgan's Turn, 1 AP lost, Slowed 1 (folded, then opened)</figcaption><div class="col"><ol class="log"><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tC"><div class="tt-hd"><span class="tt-ttl">End of Durgan's Turn</span><span class="tt-sp"><span class="tt-pips"><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class=""></i></span><span class="tt-sum"><span class="tt-lost">1 lost</span></span><span class="tt-chev">▶</span></span></div></div></div></li><li class="cm"><div class="message-content"><div class="twod12 tt tt-end tC open"><div class="tt-hd"><span class="tt-ttl">End of Durgan's Turn</span><span class="tt-sp"><span class="tt-pips"><i class="sp"></i><i class="sp"></i><i class="sp"></i><i class=""></i></span><span class="tt-sum"><span class="tt-lost">1 lost</span></span><span class="tt-chev">▶</span></span></div><div class="tt-body"><div class="tt-led"><div class="tt-r tt-first"><span class="tt-ic ap">◆</span><span class="tt-nm">Started with 4 AP<small>4 regained at the end of round 1</small></span><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div><div class="tt-r"><span class="tt-ic ap">✦</span><span class="tt-nm">Judge <span class="tt-cst">−1</span></span><span class="tt-pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="sp"></i></span></div><div class="tt-r"><span class="tt-ic ap">✦</span><span class="tt-nm">Smite <span class="tt-cst">−2</span></span><span class="tt-pips"><i class="on"></i><i class="sp"></i><i class="sp"></i><i class=""></i></span></div></div><div class="tt-sec">After the turn</div><div class="tt-r tt-x"><span class="tt-ic ap">◆</span><span class="tt-nm">Regained <b class="tt-apn">3 AP</b> for the next turn <span class="tt-on">(Slowed 1)</span></span><span></span></div></div></div></div></li></ol></div></figure>
+</div></section>
+<footer class="pgf">Built by <code>node build.mjs</code> (foundry/mockups/turn-tracker) from the system's functions and stylesheets plus <code>tracker.css</code>. Icons of Font Awesome are drawn as a plain shape here.</footer><script>
+for (const b of document.querySelectorAll(".ctl button")) b.addEventListener("click", () => {
+  document.body.classList.toggle("theme-dark", b.dataset.theme === "dark"); document.body.classList.toggle("theme-light", b.dataset.theme === "light");
+  for (const o of document.querySelectorAll(".ctl button")) o.classList.toggle("on", o === b);
+});
+if (new URLSearchParams(location.search).get("theme") === "light") document.querySelector('[data-theme="light"]').click();
+for (const s of document.querySelectorAll("summary")) s.addEventListener("click", e => e.preventDefault());
+for (const h of document.querySelectorAll(".tt-hd, .td-hd")) h.addEventListener("click", e => e.preventDefault());
+</script></body></html>
