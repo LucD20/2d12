@@ -1,0 +1,122 @@
+/* The second round: the chosen design (decisions.md), all decisions applied together.
+   final.mjs rewrites ".fin rest {…}" to ".mk.fin .twod12-hud rest {… !important}" (it must beat the system's own !important rules).
+   Every color is a token of styles/tokens.css. The numbers in the comments are decisions.md's rules (R1-R12) and the README's problems. */
+
+/* ---------- R12 / P19 A: the tab's word in Source Serif 4 ---------- */
+.fin .h3-rt { font-family: var(--ui-font-display); }
+
+/* ---------- the question's frame (the box as today, R9 / P28) ---------- */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar { gap: 3px; font-size: 12px; line-height: 15px; }
+/* R1 / P2 A: the title line back, one line, 12 px bold, an ellipsis; the tag at the right in normal case (R9 / P30 C) */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; max-width: 100%; font: 700 12px/15px var(--ui-font-body); color: var(--ui-ink); white-space: nowrap; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-head > b { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-head > b .pl { font-weight: 400; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-head .lb-tag { margin-left: auto; flex: none; font: 400 10.5px/15px var(--ui-font-body); color: var(--ui-mute); text-transform: none; letter-spacing: 0; background: none; border: 0; padding: 0; }
+/* R2 / P3 B: 12 px for the sentence; R5 / P8 A: the sentence and the status keep their line while empty */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-text { display: block; height: auto; max-height: none; -webkit-line-clamp: unset; overflow: visible; min-height: 15px; font: 400 12px/15px var(--ui-font-body); color: var(--ui-ink); flex: none; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-text.warn { color: var(--ui-bane); }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-stat { display: block; min-height: 15px; max-height: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 12px/15px var(--ui-font-body); color: var(--ui-gold); }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-stat.lb-warn { color: var(--ui-bane); }
+/* R2: 10.5 px for a second line (P24 B: the card's Special, muted; two lines at most) */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 400 10.5px/13px var(--ui-font-body); color: var(--ui-mute); }
+/* R10 / P27 B: a second question waits as one line */
+.fin :is(.hb-ask, .hud-ask) .lb-next { display: block; border-top: 1px solid var(--ui-hairline); margin-top: 5px; padding-top: 3px; font: 400 10.5px/13px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fin :is(.hb-ask, .hud-ask) .lb-next b { color: var(--ui-ink); font-weight: 700; }
+
+/* ---------- R3 / P13 A: one button, 22 px, 12 px semibold; R4 / P4 A: off = outline, faint ink, no fill ---------- */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-acts { flex-wrap: nowrap; margin-top: 2px; gap: 4px; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts.wd { display: flex; flex-wrap: wrap; gap: 4px; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.b { height: 22px; min-height: 22px; box-sizing: border-box; padding: 0 7px; font: 600 12px/20px var(--ui-font-body); border-radius: var(--ui-radius-sm); border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex: none; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.b.fill { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: transparent; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.b:disabled { background: transparent; border-color: var(--ui-border); color: var(--ui-faint); cursor: default; }
+/* the "You too" toggle (G4): a small box, filled when on */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.b.tog .box { width: 10px; height: 10px; box-sizing: border-box; border: 1px solid var(--ui-mute); display: inline-block; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.b.tog.on .box { background: var(--ui-gold); border-color: var(--ui-gold); }
+
+/* ---------- R7 / P1 C: creatures as their token's picture, a two-column list; the row is the button ---------- */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts.cl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr { height: 22px; min-height: 22px; box-sizing: border-box; width: auto; min-width: 0; padding: 0 2px 0 1px; margin: 0; border: 0; border-bottom: 1px solid var(--ui-hairline); border-radius: 0; background: transparent; color: var(--ui-ink); display: flex; align-items: center; justify-content: flex-start; gap: 5px; overflow: hidden; font: 600 12px/15px var(--ui-font-body); text-align: left; white-space: nowrap; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr img { width: 20px; height: 20px; flex: none; display: block; object-fit: cover; box-sizing: border-box; border: 1px solid var(--ui-btn-secondary-border); }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr .n { flex: none; font: 700 12px/15px var(--ui-font-body); color: var(--ui-gold); min-width: 7px; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr .tx { display: flex; flex-direction: column; min-width: 0; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr .why { font: 400 10.5px/12px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr.two { height: 28px; min-height: 28px; }
+/* R7 / P6 A: the token hovered on the map outlines its row */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr.hov { outline: 2px solid var(--ui-btn-primary-bg); outline-offset: -2px; background: var(--ui-hover); }
+/* R7 / P5 A: the chosen one in a gold frame */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr.on img { outline: 2px solid var(--ui-rule-gold); outline-offset: 0; border-color: var(--ui-rule-gold); }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr.on { border-bottom-color: var(--ui-rule-gold); }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr.on .nm { color: var(--ui-gold); }
+/* a creature that can't be picked (moved already, can't be Charged): the picture and name faint, the reason readable */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr:disabled { cursor: default; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr:disabled img,
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr:disabled .n { opacity: .45; }
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar button.cr:disabled .nm { color: var(--ui-faint); }
+/* names only: the list without names (R7, P22: a token whose name this user may not see) */
+.fin :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts.cl.nonames { grid-template-columns: repeat(4, 1fr); }
+
+/* ---------- R8: a creature's or an Action's name can be clicked: text with a faint dashed underline ---------- */
+.fin .lk { text-decoration-line: underline; text-decoration-style: dashed; text-decoration-color: var(--ui-faint); text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+
+/* ---------- R10 / P9 A: Reactions fixed at the pane's top; the rest scrolls under them ---------- */
+.fin .h3-sit.pin { overflow: hidden; padding-right: 0; }
+.fin .h3-sit.pin .scr { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 3px; scrollbar-width: thin; scrollbar-color: var(--ui-border) transparent; }
+.fin .h3-sit.pin .h3-sit-urg { flex: none; padding-right: 3px; }
+
+/* ---------- the list's entries (boxes as today, R9 / P28) ---------- */
+.fin .h3-si .h { font-size: 12px; align-items: baseline; }
+.fin .h3-si .h b { font-size: 12px; }
+/* R9 / P30 C: the tag at the right, normal case, muted */
+.fin .h3-si .tg { font: 400 10.5px/15px var(--ui-font-body); text-transform: none; letter-spacing: 0; color: var(--ui-mute); flex: none; }
+.fin .h3-si .t { font-size: 10.5px; }
+.fin .h3-si .bs { gap: 4px; }
+/* R3: one button */
+.fin .hb-btn { height: 22px; min-height: 22px; box-sizing: border-box; padding: 0 8px; font: 600 12px/20px var(--ui-font-body); display: inline-flex; align-items: center; justify-content: center; }
+.fin .hb-btn.q { background: var(--ui-btn-secondary-bg); color: var(--ui-ink); border-color: var(--ui-btn-secondary-border); }
+.fin .hb-btn:disabled { opacity: 1; background: transparent; border-color: var(--ui-border); color: var(--ui-faint); cursor: default; }
+/* P23 A: one sentence for the moment, a line per Reaction */
+.fin .h3-si.rxg .h .mo { font: 400 12px/15px var(--ui-font-body); color: var(--ui-ink); min-width: 0; }
+.fin .h3-si.rxg .rxl { display: flex; align-items: center; gap: 4px; }
+.fin .h3-si.rxg .rxl b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 12px/15px var(--ui-font-body); color: var(--ui-ink); }
+.fin .h3-rxjump { font-size: 12px; padding: 3px 6px; }
+.fin .h3-rxjump .rj-txt b { font-weight: 700; }
+
+/* ---------- G8 / P18 C: the pulse back, on the urgent colors; G11 / P17 B + note: the same glow ---------- */
+.fin .h3-si.pulse { border-left-color: var(--ui-btn-rx-border); background: var(--ui-rx-bg); animation: finpulse 1.6s ease-in-out infinite; }
+.fin .hb-gr.glow { animation: finpulse 1.6s ease-in-out infinite; }
+.fin.half .h3-si.pulse, .fin.half .hb-gr.glow { animation: none; box-shadow: inset 0 0 0 1px var(--ui-rule-gold), 0 0 7px color-mix(in srgb, var(--ui-rule-gold) 60%, transparent); }
+.fin.still .h3-si.pulse, .fin.still .hb-gr.glow { animation: none; }
+
+/* ---------- G11 / P17 B: the stamp 22 px, "Use"; the cost a muted word after the name ---------- */
+.fin .hb-gr { border-left-width: 3px; gap: 3px; }
+.fin .hb-grh { font: 700 10.5px/15px var(--ui-font-body); }
+.fin .hb-gr .hb-ln { min-height: 22px; }
+.fin .hb-gr .hb-ln > b { font: 600 12px/15px var(--ui-font-body); flex: 0 1 auto; }
+.fin .hb-gr .hb-ln .free { flex: 1; font: 400 10.5px/15px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
+.fin .hb-gr .hb-st { height: 22px; min-width: 44px; box-sizing: border-box; padding: 0 9px; font: 600 12px/22px var(--ui-font-body); text-align: center; }
+
+/* ---------- G13 / P14 A + note: 22 px hit areas, Unsensed and Hidden the same width; G14 / P15 A: the word as plain text ---------- */
+.fin .h3-si.h3-hd { padding: 3px 6px; gap: 2px; }
+.fin .h3-hd-fold { min-height: 22px; font-size: 12px; }
+.fin .h3-hd-fold .tg { font: 400 10.5px/15px var(--ui-font-body); }
+.fin .h3-hd-r { min-height: 22px; font-size: 12px; padding: 0; }
+.fin .h3-hd-r .nm { font-weight: 600; }
+.fin .h3-hd-st { width: 72px; padding: 0 4px; }
+.fin .h3-hd-add .bs .hb-btn { width: 84px; gap: 3px; }
+.fin .h3-hd-add .t { font-size: 12px; color: var(--ui-ink); }
+.fin .h3-hd-x { width: 22px; height: 22px; padding: 0; margin: 0 -3px 0 0; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+.fin .h3-mk-what { height: auto; min-height: 0; width: auto; border: 0; background: none; padding: 0 2px; font: 400 10.5px/15px var(--ui-font-body); color: var(--ui-mute); cursor: default; }
+
+/* ---------- G6 / P16 A: the HUD's middle panel (hud.css .hud-ask, 280 px), shown beside the bar ---------- */
+.fin .hud-ask .twod12-linebar { gap: 3px; flex: 1 1 auto; min-height: 0; }
+/* R5: the panel has a fixed height, so its buttons sit on its bottom edge: Cancel in one place whatever the squad's size */
+.fin .hud-ask .twod12-linebar .lb-acts { margin-top: auto; }
+
+/* ==RAW== */
+@keyframes finpulse { 0%, 100% { box-shadow: inset 0 0 0 1px transparent; } 50% { box-shadow: inset 0 0 0 1px var(--ui-rule-gold), 0 0 7px color-mix(in srgb, var(--ui-rule-gold) 60%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .mk.fin .twod12-hud .h3-si.pulse, .mk.fin .twod12-hud .hb-gr.glow { animation: none !important; } }
+/* the mockup's frame for the middle panel: the bar's right column, the macro column, then the panel */
+.mk.wide { width: 660px; }
+.mk.wide .twod12-hud { width: 1286px !important; }
+body.pg .row .mk.wide { width: 660px; }
