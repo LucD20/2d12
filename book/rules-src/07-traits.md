@@ -3,9 +3,9 @@
 
 An Action's traits are the words under its Flavor. Each trait below has a rule of its own, or is a word other rules and features refer to.
 
-### Archer and Paladin
+### Archer, Paladin and Sorcerer
 
-These are class traits. An Action with the Paladin trait is a **Paladin Action**: one the Paladin class gives you. An Action with the Archer trait is an **Archer Action**: one the Archer class gives you. A class trait has no rules of its own: other rules, Features and Talents refer to it.
+These are class traits. An Action with the Paladin trait is a **Paladin Action**: one the Paladin class gives you. An Action with the Archer trait is an **Archer Action**: one the Archer class gives you. An Action with the Sorcerer trait is a **Sorcerer Action**: one the Sorcerer class gives you. A class trait has no rules of its own: other rules, Features and Talents refer to it.
 
 ### Area
 
@@ -68,6 +68,10 @@ A Save Action: its targets roll a Save instead of you rolling against their Defe
 ### Signature
 
 These Actions roll your **Signature Modifier**: the higher of your Arms Modifier and your Power Modifier, even when they also have the Arms or Power trait. They keep their other traits: a [Signature, Weapon] Action still needs a weapon and gets every effect on [Weapon] Actions (see [[Rolls]]). Signature is used for a class's own Actions, such as the Paladin's Smite.
+
+### Spell, Paths and Schools
+
+An Action with the **Spell** trait is a spell (see [[Spells]]). It also has one **Path** trait (Fire, Air, Water, Earth, Astral, Death, Nature or Glamour) and one **School** trait (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy). The Fire trait is the Path, not the damage: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Innate** spells can be used without their ranks (see [[Innate]]).
 
 ### Strike
 

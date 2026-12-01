@@ -1,6 +1,7 @@
 {
  "Advance": {
   "name": "Advance",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You press forward, one deliberate step at a time.",
@@ -23,6 +24,7 @@
  },
  "Aid": {
   "name": "Aid",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You call the opening, and a friend takes it.",
@@ -51,6 +53,7 @@
  },
  "Armor of Faith": {
   "name": "Armor of Faith",
+  "ranks": null,
   "escalation": 2,
   "frequency": null,
   "flavor": "Each time you answer for an ally, your god's light settles on you like mail.",
@@ -71,6 +74,7 @@
  },
  "Avenge Kin": {
   "name": "Avenge Kin",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "Touch its kin, and the orc answers.",
@@ -115,6 +119,7 @@
  },
  "Backhand": {
   "name": "Backhand",
+  "ranks": null,
   "escalation": null,
   "frequency": "Turn",
   "flavor": "You stood in its reach as if it weren't looking.",
@@ -139,6 +144,7 @@
  },
  "Barbed Javelin": {
   "name": "Barbed Javelin",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "The orc throws a short spear that stays in the wound.",
@@ -180,6 +186,7 @@
  },
  "Basic Attack": {
   "name": "Basic Attack",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You strike with the weapon in your hands.",
@@ -220,6 +227,7 @@
  },
  "Beacon": {
   "name": "Beacon",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "You plant your feet, and light rims the shoulders of everyone near you.",
@@ -247,6 +255,7 @@
  },
  "Bear the Blow": {
   "name": "Bear the Blow",
+  "ranks": null,
   "escalation": null,
   "frequency": "Turn",
   "flavor": "You take the blow on the shoulder they would have taken it on.",
@@ -275,6 +284,7 @@
  },
  "Binding Light": {
   "name": "Binding Light",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "Your blow lands wreathed in light that roots your foe where it stands.",
@@ -313,6 +323,7 @@
  },
  "Blade and Bow": {
   "name": "Blade and Bow",
+  "ranks": null,
   "escalation": 2,
   "frequency": null,
   "flavor": "Arrow, knife, arrow: each sets up the next.",
@@ -331,8 +342,57 @@
   "after": [],
   "passive": true
  },
+ "Blood Bloom": {
+  "name": "Blood Bloom",
+  "ranks": "Fire 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You fix your eyes on a spot and the heat in your blood breaks out there in a roar of flame.",
+  "distance": "8 sq.",
+  "area": "2 Burst",
+  "target": "All creatures in the Area",
+  "traits": [
+   "power",
+   "save",
+   "ranged",
+   "area",
+   "evocation",
+   "fire",
+   "focus",
+   "innate",
+   "sorcerer",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Instinct"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 2d4! + [Mod] Fi."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d4! + [Mod] Fi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] [Mod] Fi."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+2 Surge:** each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Blood for Blood": {
   "name": "Blood for Blood",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "The wound only makes it angrier.",
@@ -361,6 +421,7 @@
  },
  "Break Free": {
   "name": "Break Free",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You tear loose from whatever holds you.",
@@ -397,6 +458,7 @@
  },
  "Brutal Swing": {
   "name": "Brutal Swing",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "The orc puts its whole weight behind one wild arc.",
@@ -433,6 +495,7 @@
  },
  "Bulwark of Faith": {
   "name": "Bulwark of Faith",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "You step into the blow meant for them, and your god holds the line with you.",
@@ -459,8 +522,45 @@
   "after": [],
   "passive": false
  },
+ "Burning Ground": {
+  "name": "Burning Ground",
+  "ranks": "Fire 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You sweep your hand across the ground and the earth there catches fire.",
+  "distance": "6 sq.",
+  "area": "1 Burst",
+  "target": null,
+  "traits": [
+   "power",
+   "area",
+   "evocation",
+   "fire",
+   "focus",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 1d8! Fi."
+   },
+   {
+    "label": "Special",
+    "text": "When you use Burning Ground again, your earlier one ends; a creature it already affected this turn-cycle isn't affected again."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo. **+1 Surge:** the Area is also Difficult Terrain for every creature while it burns."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Charge": {
   "name": "Charge",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You close the distance in one straight, reckless line.",
@@ -488,6 +588,7 @@
  },
  "Chilling Touch": {
   "name": "Chilling Touch",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "Fingers of fog, and the cold goes straight to the heart.",
@@ -525,6 +626,7 @@
  },
  "Circling Shot": {
   "name": "Circling Shot",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You circle your foe as you draw, and loose from the side it has left open.",
@@ -563,6 +665,7 @@
  },
  "Clear Lines": {
   "name": "Clear Lines",
+  "ranks": null,
   "escalation": 4,
   "frequency": null,
   "flavor": "Your friends have learned where not to stand, and you have learned to shoot past their ears.",
@@ -583,6 +686,7 @@
  },
  "Cleaver": {
   "name": "Cleaver",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "A butcher's blade, swung by someone who enjoys it.",
@@ -619,6 +723,7 @@
  },
  "Cleaving Arc": {
   "name": "Cleaving Arc",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "The axe goes through the first and doesn't stop.",
@@ -656,6 +761,7 @@
  },
  "Club": {
   "name": "Club",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "A tree trunk with a handle.",
@@ -692,6 +798,7 @@
  },
  "Cold Domain": {
   "name": "Cold Domain",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "Your god's blessing rests on your weapon as frost.",
@@ -712,6 +819,7 @@
  },
  "Commandment": {
   "name": "Commandment",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You speak with your god's authority: you call a foe to face you, steady the hearts around you, or order a foe to its knees.",
@@ -783,6 +891,7 @@
  },
  "Consecrated Ground": {
   "name": "Consecrated Ground",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "You drive your weapon into the earth and the ground around it shines: your foes wade through it, and your allies stand firmer on it.",
@@ -807,6 +916,7 @@
  },
  "Cornered": {
   "name": "Cornered",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "Hurt, it stops fencing and starts throwing its weight around.",
@@ -827,6 +937,7 @@
  },
  "Covering Fire": {
   "name": "Covering Fire",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "You keep the arrows coming down on one stretch of ground, and nobody crosses it without paying.",
@@ -854,6 +965,7 @@
  },
  "Covering Shot": {
   "name": "Covering Shot",
+  "ranks": null,
   "escalation": null,
   "frequency": "Turn",
   "flavor": "You see the blow coming before they do, and your bolt gets there first.",
@@ -883,6 +995,7 @@
  },
  "Crack the Ground": {
   "name": "Crack the Ground",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "It brings the club down two-handed, and the floor gives.",
@@ -924,6 +1037,7 @@
  },
  "Crawl": {
   "name": "Crawl",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You drag yourself along the ground.",
@@ -969,6 +1083,7 @@
  },
  "Crushing Grip": {
   "name": "Crushing Grip",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "A hand closes round you like a door shutting.",
@@ -1009,6 +1124,7 @@
  },
  "Cudgel": {
   "name": "Cudgel",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "A heavy stick and no reason to hold back.",
@@ -1045,6 +1161,7 @@
  },
  "Darting Blade": {
   "name": "Darting Blade",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You shift the bow to one hand, open a foe with the knife, and are gone before it turns.",
@@ -1095,6 +1212,7 @@
  },
  "Deadeye": {
   "name": "Deadeye",
+  "ranks": null,
   "escalation": null,
   "frequency": "Daily",
   "flavor": "You put everything into one shot, and everything into the one after.",
@@ -1140,6 +1258,7 @@
  },
  "Deathmark": {
   "name": "Deathmark",
+  "ranks": null,
   "escalation": 3,
   "frequency": "Encounter",
   "flavor": "One arrow, one name, and nothing left to argue.",
@@ -1181,6 +1300,7 @@
  },
  "Demoralize": {
   "name": "Demoralize",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You fix them with a look and a promise, and their guard slips.",
@@ -1219,6 +1339,7 @@
  },
  "Dirty Trick": {
   "name": "Dirty Trick",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "Sand in the eyes, a heel on the toes, and the goblin is gone.",
@@ -1255,6 +1376,7 @@
  },
  "Divine Intervention": {
   "name": "Divine Intervention",
+  "ranks": null,
   "escalation": null,
   "frequency": "Daily",
   "flavor": "You reach out, and your god answers before you finish the prayer.",
@@ -1281,6 +1403,7 @@
  },
  "Divine Power": {
   "name": "Divine Power",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "Your god's strength flows through your weapon and your hands.",
@@ -1301,6 +1424,7 @@
  },
  "Divine Surge": {
   "name": "Divine Surge",
+  "ranks": null,
   "escalation": 1,
   "frequency": null,
   "flavor": "You name the foe in your god's sight, and every blade that finds it burns.",
@@ -1321,6 +1445,7 @@
  },
  "Double Shot": {
   "name": "Double Shot",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "Two shots, so close together they sound like one.",
@@ -1358,6 +1483,7 @@
  },
  "Drawing Light": {
   "name": "Drawing Light",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "A cord of light catches them and hauls them toward you.",
@@ -1409,6 +1535,7 @@
  },
  "Dread Whisper": {
   "name": "Dread Whisper",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "It knows your name, and it says what you fear most.",
@@ -1446,6 +1573,7 @@
  },
  "Drifting": {
   "name": "Drifting",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "Nothing in its way is quite solid to it.",
@@ -1466,6 +1594,7 @@
  },
  "Dying Flare": {
   "name": "Dying Flare",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "It goes out the way a lamp does when it is dropped.",
@@ -1506,6 +1635,7 @@
  },
  "Evade": {
   "name": "Evade",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You slip through the fray without giving anyone an opening.",
@@ -1540,6 +1670,7 @@
  },
  "Feint": {
   "name": "Feint",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You show one blow and land another.",
@@ -1579,6 +1710,7 @@
  },
  "Final Verdict": {
   "name": "Final Verdict",
+  "ranks": null,
   "escalation": 3,
   "frequency": "Encounter",
   "flavor": "You name every sin within reach, and the light answers all at once.",
@@ -1622,6 +1754,7 @@
  },
  "Finisher": {
   "name": "Finisher",
+  "ranks": null,
   "escalation": 3,
   "frequency": null,
   "flavor": "A wounded thing runs in a straight line.",
@@ -1640,8 +1773,83 @@
   "after": [],
   "passive": true
  },
+ "Fire Bolt": {
+  "name": "Fire Bolt",
+  "ranks": "Fire 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "A dart of flame leaps from you at your foe.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "ranged",
+   "strike",
+   "evocation",
+   "fire",
+   "focus",
+   "spell"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Power vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 1d4! Fi."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d8! Fi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 2d6! Fi."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d10! Fi."
+   },
+   {
+    "label": "Bloodied",
+    "text": "On a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In)."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** another creature within 6 sq. of you and 2 squares of the target is also a target (the same roll)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Fireblood": {
+  "name": "Fireblood",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Every flame you cast leaves its heat in your veins, and the heat builds until you let it out.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "You start an encounter with 1 **Fireblood stack**. Once a turn, when you use a [Fire, Spell] Action that costs 2 AP or more, you gain 1 Fireblood stack after it resolves, unless [[Stoke]] released stacks into it. You hold at most 3. Your stacks end when the encounter ends and when you go Down."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Fists": {
   "name": "Fists",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "When there is nothing else in your hands, there are always your hands.",
@@ -1686,6 +1894,7 @@
  },
  "Fleet": {
   "name": "Fleet",
+  "ranks": null,
   "escalation": 6,
   "frequency": null,
   "flavor": "Nothing on this field is as fast as you are now.",
@@ -1706,6 +1915,7 @@
  },
  "Font of Mercy": {
   "name": "Font of Mercy",
+  "ranks": null,
   "escalation": 1,
   "frequency": null,
   "flavor": "Where you kneel, wounds remember how to close.",
@@ -1726,6 +1936,7 @@
  },
  "Footwork": {
   "name": "Footwork",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You are never where you were a breath ago: a long sidestep, a run through the press, or a step with your hands already busy.",
@@ -1792,6 +2003,7 @@
  },
  "Goblin Shriek": {
   "name": "Goblin Shriek",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "One of them drops, and the rest remember how much they hate you.",
@@ -1816,6 +2028,7 @@
  },
  "Great Sweep": {
   "name": "Great Sweep",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "The club goes round at chest height.",
@@ -1849,6 +2062,7 @@
  },
  "Ground Slam": {
   "name": "Ground Slam",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "The ogre brings both fists down, and the ground jumps.",
@@ -1885,6 +2099,7 @@
  },
  "Guttering Glance": {
   "name": "Guttering Glance",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "The light goes out behind your eyes.",
@@ -1921,6 +2136,7 @@
  },
  "Hallowed Dawn": {
   "name": "Hallowed Dawn",
+  "ranks": null,
   "escalation": 3,
   "frequency": "Encounter",
   "flavor": "Dawn breaks where you stand, and it chooses sides.",
@@ -1944,6 +2160,7 @@
  },
  "Hallowed Stance": {
   "name": "Hallowed Stance",
+  "ranks": null,
   "escalation": 6,
   "frequency": null,
   "flavor": "Your god's light carries you: wherever you are needed, you are already there.",
@@ -1964,6 +2181,7 @@
  },
  "Hamstringing Axe": {
   "name": "Hamstringing Axe",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "The orc cuts low, at the leg that would carry you away.",
@@ -2001,6 +2219,7 @@
  },
  "Harrying Shot": {
   "name": "Harrying Shot",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You loose a shot meant to rattle, close enough that they flinch.",
@@ -2046,6 +2265,7 @@
  },
  "Harrying Shots": {
   "name": "Harrying Shots",
+  "ranks": null,
   "escalation": 1,
   "frequency": null,
   "flavor": "Every arrow says the same thing: not yet.",
@@ -2066,6 +2286,7 @@
  },
  "Haul": {
   "name": "Haul",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You snag them and drag them in.",
@@ -2148,8 +2369,60 @@
   ],
   "passive": false
  },
+ "Heartfire": {
+  "name": "Heartfire",
+  "ranks": "Fire 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "The heat you have been holding rises through your veins and leaps from you at your foe, bursting against its chest.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "ranged",
+   "strike",
+   "evocation",
+   "fire",
+   "focus",
+   "innate",
+   "sorcerer",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Heat dice",
+    "text": "1d8! for each Fireblood stack you have; stacks that Stoke releases into this casting don't count. You keep your stacks."
+   },
+   {
+    "label": "Attack",
+    "text": "Power vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 1d6! + [Mod] Fi."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d8! + [Mod] + your heat dice Fi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 2d8! + [Mod] + your heat dice Fi."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+2 Surge:** on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Hide": {
   "name": "Hide",
+  "ranks": null,
   "escalation": null,
   "frequency": "Turn",
   "flavor": "You drop out of sight, still your breath, and let the shadows take you.",
@@ -2189,6 +2462,7 @@
  },
  "Hold the Line": {
   "name": "Hold the Line",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You plant yourself where the fight is worst: you crowd the ground at your feet, trade places with an ally, or carry one clear.",
@@ -2243,6 +2517,7 @@
  },
  "Holy Wrath": {
   "name": "Holy Wrath",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "For one blow, your god stops holding back.",
@@ -2302,6 +2577,7 @@
  },
  "Hunter's Edge": {
   "name": "Hunter's Edge",
+  "ranks": null,
   "escalation": 2,
   "frequency": null,
   "flavor": "You know where it will be before it does.",
@@ -2322,6 +2598,7 @@
  },
  "Hunter's Focus": {
   "name": "Hunter's Focus",
+  "ranks": null,
   "escalation": null,
   "frequency": "Daily",
   "flavor": "You and the quarry, and nothing else in the world.",
@@ -2344,6 +2621,7 @@
  },
  "Hurled Goblin": {
   "name": "Hurled Goblin",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "The goblin has time to look surprised.",
@@ -2384,6 +2662,7 @@
  },
  "Interact": {
   "name": "Interact",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You pull the lever, open the door, grab what you need.",
@@ -2410,6 +2689,7 @@
  },
  "Jeer": {
   "name": "Jeer",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "It says something about your mother, in Goblin, and somehow you understand.",
@@ -2446,6 +2726,7 @@
  },
  "Judge": {
   "name": "Judge",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You pronounce a foe guilty before your god, and holy light marks it for your blows.",
@@ -2492,6 +2773,7 @@
  },
  "Killer's Focus": {
   "name": "Killer's Focus",
+  "ranks": null,
   "escalation": 1,
   "frequency": null,
   "flavor": "First blood is the only blood that matters.",
@@ -2512,6 +2794,7 @@
  },
  "Kindled Wrath": {
   "name": "Kindled Wrath",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "An ally's blood on the ground, and your god's anger is yours.",
@@ -2532,6 +2815,7 @@
  },
  "Knife in the Back": {
   "name": "Knife in the Back",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You were looking at the other one.",
@@ -2569,6 +2853,7 @@
  },
  "Lantern of Faith": {
   "name": "Lantern of Faith",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You call your god's light: around you, onto a foe, or into a foe's eyes.",
@@ -2640,6 +2925,7 @@
  },
  "Lay On Hands": {
   "name": "Lay On Hands",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You stride to an ally's side and lay a hand on them, and a skin of pale light settles over them.",
@@ -2689,6 +2975,7 @@
  },
  "Lean": {
   "name": "Lean",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You lean out from cover, just enough to see.",
@@ -2711,6 +2998,7 @@
  },
  "Lean and Loose": {
   "name": "Lean and Loose",
+  "ranks": null,
   "escalation": 2,
   "frequency": null,
   "flavor": "A wall is a quiver's best friend: you are out, the arrow is gone, and you are back.",
@@ -2731,6 +3019,7 @@
  },
  "Low Blow": {
   "name": "Low Blow",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "No rules in a back alley.",
@@ -2767,6 +3056,7 @@
  },
  "Mark Quarry": {
   "name": "Mark Quarry",
+  "ranks": null,
   "escalation": null,
   "frequency": "Turn",
   "flavor": "One name, one face, and the rest of the field goes quiet.",
@@ -2808,6 +3098,7 @@
  },
  "Marked Quarry": {
   "name": "Marked Quarry",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "You pick the one, and the world narrows.",
@@ -2828,6 +3119,7 @@
  },
  "Marksman's Shot": {
   "name": "Marksman's Shot",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "One shot, carefully placed. Everything after it is easier.",
@@ -2869,6 +3161,7 @@
  },
  "Mending Light": {
   "name": "Mending Light",
+  "ranks": null,
   "escalation": 2,
   "frequency": null,
   "flavor": "Light gathers where you stand, and the hurt are drawn to it.",
@@ -2889,6 +3182,7 @@
  },
  "Miraculous Recovery": {
   "name": "Miraculous Recovery",
+  "ranks": null,
   "escalation": null,
   "frequency": "Daily",
   "flavor": "You lay both hands on the wound and call in a debt owed to your god.",
@@ -2926,6 +3220,7 @@
  },
  "Oath of Burden": {
   "name": "Oath of Burden",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You set your shoulder beside theirs: whatever comes for them comes through you.",
@@ -2948,6 +3243,7 @@
  },
  "One More Arrow": {
   "name": "One More Arrow",
+  "ranks": null,
   "escalation": 6,
   "frequency": null,
   "flavor": "By now your hands move faster than you can think: there is always one more arrow in the air.",
@@ -2968,6 +3264,7 @@
  },
  "Open Season": {
   "name": "Open Season",
+  "ranks": null,
   "escalation": 3,
   "frequency": "Encounter",
   "flavor": "You call it, and every arrow in the party finds the mark.",
@@ -2994,6 +3291,7 @@
  },
  "Opening Shot": {
   "name": "Opening Shot",
+  "ranks": null,
   "escalation": 4,
   "frequency": null,
   "flavor": "Your arrow staggers the foe, and your ally's blade is already coming.",
@@ -3014,6 +3312,7 @@
  },
  "Overhead Smash": {
   "name": "Overhead Smash",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "Both hands on the club, and the floor cracks under it.",
@@ -3054,6 +3353,7 @@
  },
  "Overwatch": {
   "name": "Overwatch",
+  "ranks": null,
   "escalation": null,
   "frequency": "Turn",
   "flavor": "Nothing moves in your sight without an arrow following it.",
@@ -3083,6 +3383,7 @@
  },
  "Pass Through": {
   "name": "Pass Through",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "It drifts straight through you, and the cold stays.",
@@ -3119,6 +3420,7 @@
  },
  "Pinning Shot": {
   "name": "Pinning Shot",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "You pin their foot to the ground with an arrow.",
@@ -3144,6 +3446,7 @@
  },
  "Point Out": {
   "name": "Point Out",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "A sharp shout and a pointed glance, and now everyone knows where they are.",
@@ -3183,6 +3486,7 @@
  },
  "Quick Shots": {
   "name": "Quick Shots",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You loose arrow after arrow into one foe before the first has landed.",
@@ -3226,6 +3530,7 @@
  },
  "Radiant Zeal": {
   "name": "Radiant Zeal",
+  "ranks": null,
   "escalation": 1,
   "frequency": null,
   "flavor": "The longer the fight, the brighter you burn.",
@@ -3246,6 +3551,7 @@
  },
  "Rain of Arrows": {
   "name": "Rain of Arrows",
+  "ranks": null,
   "escalation": null,
   "frequency": "Daily",
   "flavor": "Arrows fall from nothing, again and again, until the ground is gone.",
@@ -3284,6 +3590,7 @@
  },
  "Rally the Tribe": {
   "name": "Rally the Tribe",
+  "ranks": null,
   "escalation": 4,
   "frequency": "Round",
   "flavor": "One bellow, and the whole tribe fights harder.",
@@ -3304,6 +3611,7 @@
  },
  "Rebuke": {
   "name": "Rebuke",
+  "ranks": null,
   "escalation": null,
   "frequency": "Turn",
   "flavor": "You raise a hand and a flash of holy light sears the foe that moves against you; its next blow comes slower through the glare.",
@@ -3332,6 +3640,7 @@
  },
  "Reckoning": {
   "name": "Reckoning",
+  "ranks": null,
   "escalation": 6,
   "frequency": "Encounter",
   "flavor": "You stride among your foes, and your god's light breaks from you and throws them back.",
@@ -3369,6 +3678,7 @@
  },
  "Regrip": {
   "name": "Regrip",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You shift your hands on the grip, and the weapon sits where you want it.",
@@ -3389,6 +3699,7 @@
  },
  "Release": {
   "name": "Release",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You let it go.",
@@ -3409,6 +3720,7 @@
  },
  "Reload": {
   "name": "Reload",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You work the mechanism and seat a fresh bolt.",
@@ -3448,6 +3760,7 @@
  },
  "Relocate": {
   "name": "Relocate",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You take them by the arm and put them where you want them.",
@@ -3528,6 +3841,7 @@
  },
  "Ricochet": {
   "name": "Ricochet",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You dart wide for the angle, and the arrow skips off one shield into the throat behind it.",
@@ -3574,6 +3888,7 @@
  },
  "Rime Strike": {
   "name": "Rime Strike",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "Frost runs down the edge, and the cold bites before the steel does; where it lands, the ice rises.",
@@ -3650,6 +3965,7 @@
  },
  "Roar": {
   "name": "Roar",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "It turns its whole face toward you and bellows.",
@@ -3687,6 +4003,7 @@
  },
  "Rolling Shot": {
   "name": "Rolling Shot",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You keep moving, and the shot rides along with the motion.",
@@ -3735,6 +4052,7 @@
  },
  "Roving Judgment": {
   "name": "Roving Judgment",
+  "ranks": null,
   "escalation": 2,
   "frequency": null,
   "flavor": "Your eye passes from one guilty foe to the next, and your god's attention follows it.",
@@ -3755,6 +4073,7 @@
  },
  "Rusty Knife": {
   "name": "Rusty Knife",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "A notched blade, quick and dirty.",
@@ -3791,6 +4110,7 @@
  },
  "Searing Blows": {
   "name": "Searing Blows",
+  "ranks": null,
   "escalation": 2,
   "frequency": null,
   "flavor": "Every blow you land leaves a little of the light behind.",
@@ -3811,6 +4131,7 @@
  },
  "Seek": {
   "name": "Seek",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You stop, listen, and scan the room for the slightest shift.",
@@ -3851,6 +4172,7 @@
  },
  "Seizing Cut": {
   "name": "Seizing Cut",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You catch your foe's arm with your empty hand, cut, and turn it to where you want it standing.",
@@ -3892,6 +4214,7 @@
  },
  "Shake Off": {
   "name": "Shake Off",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You beat out the flames, press on the wound, scrape off what burns.",
@@ -3926,6 +4249,7 @@
  },
  "Shared Burden": {
   "name": "Shared Burden",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "You swear to carry what falls on them.",
@@ -3946,6 +4270,7 @@
  },
  "Sharpshooter": {
   "name": "Sharpshooter",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "You were made for the shot no one else would take.",
@@ -3966,6 +4291,7 @@
  },
  "Shield of Faith": {
   "name": "Shield of Faith",
+  "ranks": null,
   "escalation": null,
   "frequency": "Turn",
   "flavor": "You raise a hand, and a pane of light takes half the blow your judged foe aims at a friend, and pulls its eye to you.",
@@ -3994,6 +4320,7 @@
  },
  "Shifting Aim": {
   "name": "Shifting Aim",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "You never loose twice from the same spot: a step to the side, and the line is clean again.",
@@ -4014,6 +4341,7 @@
  },
  "Shiv": {
   "name": "Shiv",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "A short, ugly blade, and it knows where the armor ends.",
@@ -4051,6 +4379,7 @@
  },
  "Shove": {
   "name": "Shove",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You put your weight behind it and drive them back.",
@@ -4121,6 +4450,7 @@
  },
  "Slip Away": {
   "name": "Slip Away",
+  "ranks": null,
   "escalation": null,
   "frequency": "Turn",
   "flavor": "Your foe's turn ends with it standing over you, and by the time it looks down you are gone, a different weapon in your hand.",
@@ -4147,6 +4477,7 @@
  },
  "Slipping Touch": {
   "name": "Slipping Touch",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "It reaches for you and is already somewhere else.",
@@ -4187,6 +4518,7 @@
  },
  "Smite": {
   "name": "Smite",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "Holy light gathers on your weapon as the fight wears on, and you bring all of it down in one blow.",
@@ -4234,6 +4566,7 @@
  },
  "Snap Shot": {
   "name": "Snap Shot",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "A foe lunges for you; you give it one step of ground and an arrow for the trouble.",
@@ -4281,6 +4614,7 @@
  },
  "Sneak": {
   "name": "Sneak",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You slip from shadow to shadow, careful where every foot falls.",
@@ -4312,6 +4646,7 @@
  },
  "Spotter": {
   "name": "Spotter",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You read the field the way others read a page: where a foe hides, where the gap in its cover is, where you yourself are hardest to hit.",
@@ -4378,6 +4713,7 @@
  },
  "Staggering Shot": {
   "name": "Staggering Shot",
+  "ranks": null,
   "escalation": 3,
   "frequency": null,
   "flavor": "The bolt knocks the wind out of them.",
@@ -4398,6 +4734,7 @@
  },
  "Stand": {
   "name": "Stand",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You get your feet back under you.",
@@ -4420,6 +4757,7 @@
  },
  "Steady Draw": {
   "name": "Steady Draw",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "A rattled foe holds still for a heartbeat, and when the arrow finds its mark you let the next fly before it can move.",
@@ -4440,6 +4778,7 @@
  },
  "Steel Yourself": {
   "name": "Steel Yourself",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You grit your teeth and find a little more to give.",
@@ -4477,8 +4816,36 @@
   ],
   "passive": false
  },
+ "Stoke": {
+  "name": "Stoke",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Turn",
+  "flavor": "You draw a slow breath and the heat in your blood rushes to your hands.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "sorcerer"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Requirement",
+    "text": "You have at least 1 Fireblood stack."
+   },
+   {
+    "label": "Effect",
+    "text": "The next [Fire, Spell] Action you use this turn deals [V] 1dE Fi more for each Fireblood stack you have, to one of its targets of your choice (chosen before any roll or Save), on every Tier that deals damage; an Action with no Tiers deals it to one creature its damage hits when you use it. Then you lose all your stacks. If you use no [Fire, Spell] Action by the end of this turn, you lose 1 stack instead."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Strafe": {
   "name": "Strafe",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You run to a better angle and put an arrow into each of up to three foes.",
@@ -4522,6 +4889,7 @@
  },
  "Sure Step": {
   "name": "Sure Step",
+  "ranks": null,
   "escalation": 2,
   "frequency": null,
   "flavor": "Loose, step, and let them wonder where the next one comes from.",
@@ -4542,6 +4910,7 @@
  },
  "Sworn Blade": {
   "name": "Sworn Blade",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "Each blow you swear by turns a shaken foe where you want it.",
@@ -4562,6 +4931,7 @@
  },
  "Take Aim": {
   "name": "Take Aim",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You plant your feet, slow your breath, and let the world narrow to the arrowhead.",
@@ -4586,6 +4956,7 @@
  },
  "Tend": {
   "name": "Tend",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You press, bind and talk them back to their feet.",
@@ -4622,6 +4993,7 @@
  },
  "Thrill of the Kill": {
   "name": "Thrill of the Kill",
+  "ranks": null,
   "escalation": null,
   "frequency": null,
   "flavor": "One of yours drops, and your blood is up.",
@@ -4642,6 +5014,7 @@
  },
  "Thwart Cut": {
   "name": "Thwart Cut",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You cut across your foe's blade and stay on it, and every blow it tries has to come through your steel.",
@@ -4683,6 +5056,7 @@
  },
  "Tireless Vigil": {
   "name": "Tireless Vigil",
+  "ranks": null,
   "escalation": 4,
   "frequency": null,
   "flavor": "The longer the fight lasts, the less escapes you: your guard is on two allies at once.",
@@ -4703,6 +5077,7 @@
  },
  "Trick Shots": {
   "name": "Trick Shots",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You put the arrow where it will do something other than wound: through a cloak, past an ear, square on a shield.",
@@ -4761,6 +5136,7 @@
  },
  "Trip": {
   "name": "Trip",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "A hooked foot, a twist, and they hit the ground.",
@@ -4832,6 +5208,7 @@
  },
  "Tumble": {
   "name": "Tumble",
+  "ranks": null,
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You duck, roll and slip past them.",
@@ -4879,6 +5256,7 @@
  },
  "Twin Shot": {
   "name": "Twin Shot",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "Two arrows, one motion, two answers.",
@@ -4902,8 +5280,30 @@
   "after": [],
   "passive": false
  },
+ "Unburnt": {
+  "name": "Unburnt",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Your skin runs warm as a hearthstone, and your own flames part around you like water.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "You have Immunity to the damage and the Lingering of your own [Fire, Spell] Actions, and to the Hazardous Terrain they make."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Vanish": {
   "name": "Vanish",
+  "ranks": null,
   "escalation": 1,
   "frequency": null,
   "flavor": "They reach for you, and you are already somewhere else.",
@@ -4924,6 +5324,7 @@
  },
  "Volley": {
   "name": "Volley",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "You send a flight of arrows high, and they come down on everything standing in one patch of ground.",
@@ -4972,6 +5373,7 @@
  },
  "Weight of Judgment": {
   "name": "Weight of Judgment",
+  "ranks": null,
   "escalation": 4,
   "frequency": null,
   "flavor": "Your judgment hangs on your foe like a chain, and its steps drag.",
@@ -4992,6 +5394,7 @@
  },
  "Word of Radiance": {
   "name": "Word of Radiance",
+  "ranks": null,
   "escalation": null,
   "frequency": "Encounter",
   "flavor": "You speak a single word of your god, and light bursts from you: your foes burn in it and stagger back.",
@@ -5034,6 +5437,7 @@
  },
  "Wounding Shot": {
   "name": "Wounding Shot",
+  "ranks": null,
   "escalation": null,
   "frequency": "Round",
   "flavor": "You hold your ground until your foe shows its flank, and put a broad-headed arrow where the wound will not close.",

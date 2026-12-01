@@ -26,7 +26,7 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 ## 4. Then, in this order unless Lucas says otherwise
 
 1. **Talents**, restarted for the four playtest PCs (`book/talents-design.md`, T15).
-2. **Magic's playtest kit**: one test caster, a few spells (`book/magic-design.md`).
+2. **Magic's playtest kit**: **level 1 designed and in the book as a trial (2026-12-01):** the Sorcerer: Fire Bloodline and its first spells (`book/cards/sorcerer-redesign.md`). **Next: its Foundry version** (`foundry/foundry-backlog.md`, "THE MAGIC KIT"), then the playtest; the rest of magic (ranks, Overcast, armor, Overreach, held magic, summons) after it.
 3. **The weapon line**: the next weapon group, the bows' way (a record, a reading page, one decision at a time).
 4. **Skills** (D3; `book/roleplay-skills.md`), then items and economy (`book/items-economy.md`).
 5. Progression past Stage 0 (Stage 1 and the Apex at level 4).

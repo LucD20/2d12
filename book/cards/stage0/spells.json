@@ -1,0 +1,89 @@
+{
+ "_about": "The grid's spells in the card Structure: any caster who meets their ranks can choose them (book/magic-design.md; book/cards/sorcerer-redesign.md, S14 to S18). A PLAYTEST TRIAL: the first two, Fire 1 • Evocation 1, for the Fire Sorcerer's playtest. Every earlier spell card (cards/magic-*-pass.md) is a placeholder. THE BOOK reads these (rules-src/10-magic.md); Foundry doesn't yet.",
+ "structure": 2,
+ "cards": [
+  {
+   "name": "Fire Bolt",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Fire 1 • Evocation 1",
+   "flavor": "A dart of flame leaps from you at your foe.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "strike",
+    "evocation",
+    "fire",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4! Fi."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d8! Fi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 2d6! Fi."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d10! Fi."
+    },
+    {
+     "label": "Bloodied",
+     "text": "On a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In)."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry. **+1 Surge:** another creature within 6 sq. of you and 2 squares of the target is also a target (the same roll)."
+    }
+   ]
+  },
+  {
+   "name": "Burning Ground",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Fire 1 • Evocation 1",
+   "flavor": "You sweep your hand across the ground and the earth there catches fire.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "area",
+    "evocation",
+    "fire",
+    "focus",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "area": "1 Burst",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 1d8! Fi."
+    },
+    {
+     "label": "Special",
+     "text": "When you use Burning Ground again, your earlier one ends; a creature it already affected this turn-cycle isn't affected again."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry, Echo. **+1 Surge:** the Area is also Difficult Terrain for every creature while it burns."
+    }
+   ]
+  }
+ ]
+}

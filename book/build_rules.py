@@ -13,7 +13,7 @@ if '--where' in sys.argv:   # python3 build_rules.py --where Engaged [Cover ...]
     RT.where(SRC, sys.argv[sys.argv.index('--where') + 1:]); sys.exit()
 OUT = next((a for a in sys.argv[1:] if not a.startswith('--')), 'core-rules.html')   # where Core Rules goes; the other documents are written beside it
 OUTDIR = os.path.dirname(OUT) or '.'
-DOCS = [('core', os.path.basename(OUT), 'Core Rules'), ('species', 'species.html', 'Species'), ('gear', 'gear.html', 'Gear'), ('paladin', 'paladin.html', 'Paladin'), ('archer', 'archer.html', 'Archer'), ('bestiary', 'bestiary.html', 'Bestiary')]
+DOCS = [('core', os.path.basename(OUT), 'Core Rules'), ('species', 'species.html', 'Species'), ('gear', 'gear.html', 'Gear'), ('paladin', 'paladin.html', 'Paladin'), ('archer', 'archer.html', 'Archer'), ('sorcerer', 'sorcerer.html', 'Sorcerer'), ('bestiary', 'bestiary.html', 'Bestiary')]   # sorcerer: the Fire Bloodline, a playtest trial (2026-12-01)
 DOC_FILE = {k: f for k, f, _ in DOCS}
 RATIO = {1: 0.898, 2: 1.078, 3: 1.203, 4: 1.469, 5: 1.594}
 
@@ -24,7 +24,7 @@ GROUPS = [("roll", "Roll", ["appeal", "arms", "body", "instinct", "mind", "power
           ("requires", "Requires", ["firearm", "handle", "melee", "projectile", "ranged", "weapon"]),   # Foundry's keys since v0.0.594 (test t146 compares the two lists)
           ("kind", "Kind", ["area", "move", "strike"]),
           ("damage", "Damage", ["nonlethal"]),
-          ("keywords", "Keywords", ["archer", "divine", "focus", "fear", "magical", "paladin", "subtle", "unfailing"])]   # archer, paladin: the class traits (Lucas, 2026-11-26)
+          ("keywords", "Keywords", ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "sorcerer", "spell", "subtle", "unfailing"])]   # archer, paladin, sorcerer: the class traits (Lucas, 2026-11-26); spell, innate, a Path (fire) and a School (evocation): magic's trial (2026-12-01)
 def group_of(k):
     if k.startswith('ht:'): return 'kind'
     return next((g for g, _, ks in GROUPS if k in ks), 'keywords')
@@ -167,7 +167,7 @@ def card(s, marks=None, anchor=True):
                 + grid(b) + ''.join(line(l) for l in b.get('body', [])) + '</div>')
     f = (s.get('frequency') or '').lower()
     col, txt = next((c for key, c in FREQ_COL.items() if f.startswith(key)), GREY_COL)
-    meta = ' &middot; '.join(e(str(x)) for x in (s.get('escalation') and f'Escalation {s["escalation"]}', s.get('frequency'), s.get('cost')) if x)
+    meta = ' &middot; '.join(e(str(x)) for x in (s.get('ranks'), s.get('escalation') and f'Escalation {s["escalation"]}', s.get('frequency'), s.get('cost')) if x)   # ranks: a spell's minimum ranks (2026-12-01)
     body = ((f'<div class="flavor">{inline(s["flavor"])}{mk("flavor")}</div>' if s.get('flavor') else '')
             + (f'<div class="traits">{traits_html(s["traits"])}{mk("traits")}</div>' if s.get('traits') else '')
             + grid(s, True) + ''.join(line(l) for l in s.get('body', [])) + ''.join(block(b) for b in s.get('blocks', []))

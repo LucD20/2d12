@@ -280,7 +280,7 @@ Every weapon has a **Range**, melee weapons included. An Action whose distance i
 
 ### Weapon Actions and Your Weapon
 
-A Weapon Action takes its distance and its Melee or Ranged nature from the weapon you use for it, and from how you use it. With a Ranged weapon, or a weapon with the Thrown property when thrown, it uses the weapon's ranged Range and counts as a Ranged Action (Prone's Bane applies to it). With a Melee weapon used in hand, it uses the weapon's melee Range and counts as a Melee Action (Prone's Boon applies). An Action that has the Melee or Ranged trait itself needs a weapon used that way. While you have a free hand, you can use your [[Fists (the weapon)|Fists]] as your weapon.
+A Weapon Action takes its distance and its Melee or Ranged nature from the weapon you use for it, and from how you use it. With a Ranged weapon, or a weapon with the Thrown property when thrown, it uses the weapon's ranged Range and counts as a Ranged Action (Prone's Bane applies to it). With a Melee weapon used in hand, it uses the weapon's melee Range and counts as a Melee Action (Prone's Boon applies). A Weapon Action that has the Melee or Ranged trait itself needs a weapon used that way; an Action with no Weapon trait needs none (a spell: see [[Spells and Range]]). While you have a free hand, you can use your [[Fists (the weapon)|Fists]] as your weapon.
 
 ## Engaged
 

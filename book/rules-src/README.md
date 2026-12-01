@@ -1,16 +1,17 @@
 # How the rules are written (rules-src)
 
-The rules are built from the numbered chapter files in this folder into **six documents**: Core Rules (`core-rules.html`), Species (`species.html`), Gear (`gear.html`), Paladin (`paladin.html`), Archer (`archer.html`) and Bestiary (`bestiary.html`). Only files named `NN-name.md` are chapters: `INDEX.md` (generated) and this file are not. **Set aside (2026-11-12, Stage 0):** the Talents document is `set-aside/16-talents.md`, kept and not built, and its cards and Opportunity Attack are listed in `book/cards/set-aside.txt` (kept in the card files, placed in no chapter; the build checks the list). To bring the document back: move the file here again and add `('talents', 'talents.html', 'Talents')` to `DOCS` in build_rules.py.
+The rules are built from the numbered chapter files in this folder into **seven documents**: Core Rules (`core-rules.html`), Species (`species.html`), Gear (`gear.html`), Paladin (`paladin.html`), Archer (`archer.html`), Sorcerer (`sorcerer.html`, the Fire Bloodline, a playtest trial since 2026-12-01) and Bestiary (`bestiary.html`). Only files named `NN-name.md` are chapters: `INDEX.md` (generated) and this file are not. **Set aside (2026-11-12, Stage 0):** the Talents document is `set-aside/16-talents.md`, kept and not built, and its cards and Opportunity Attack are listed in `book/cards/set-aside.txt` (kept in the card files, placed in no chapter; the build checks the list). To bring the document back: move the file here again and add `('talents', 'talents.html', 'Talents')` to `DOCS` in build_rules.py.
 
 ## The documents
 A chapter file says which document it belongs to on its **first line**: `<!-- doc: species -->` (no tag means Core Rules).
 
 | Files | Document |
 |---|---|
-| `01-roll.md` to `09-glossary.md` | **Core Rules** (Chapters 1 to 9; the shared glossary is here) |
+| `01-roll.md` to `09-glossary.md`, `10-magic.md` | **Core Rules** (Chapters 1 to 10; the shared glossary is in Chapter 9; Chapter 10, Magic, is a playtest trial, 2026-12-01) |
 | `11-species.md` | **Species** |
 | `12-paladin.md` | **Paladin** |
 | `13-archer.md` | **Archer** |
+| `17-sorcerer.md` | **Sorcerer** ("Sorcerer: Fire Bloodline"; each blood is its own document: `cards/sorcerer-redesign.md` S19) |
 | `14-bestiary.md` | **Bestiary** |
 | `15-gear.md` | **Gear** (weapons, properties, Mastery, armor) |
 | `set-aside/16-talents.md` | **Talents** (set aside, not built) |
@@ -37,7 +38,7 @@ A chapter file says which document it belongs to on its **first line**: `<!-- do
 ## Build and look things up
 Run from the folder that holds `rules-src/` (it also needs `build_rules.py`, `rules_tools.py`, `rules.css`, `rules-assets/` and `diagrams/`).
 
-- `python3 build_rules.py` builds the six documents, rewrites `INDEX.md` and prints the checks. `python3 build_rules.py /tmp/test/core-rules.html` builds them in another folder (Core at that path, the others beside it).
+- `python3 build_rules.py` builds the seven documents, rewrites `INDEX.md` and prints the checks. `python3 build_rules.py /tmp/test/core-rules.html` builds them in another folder (Core at that path, the others beside it).
 - `python3 build_rules.py --where Engaged` lists every mention of a term (several terms may be given): its heading, where it is defined in bold, its glossary entry, and each line that uses it with the section it is in. **Run it before changing a rule**, to see every place that must change.
 - `INDEX.md` lists each chapter's sections with line numbers, its Action cards, its open (to be decided) boxes and the glossary entries. Use it to jump to a place without reading the file.
 - The checks never stop the build. They warn about: broken `[[links]]`, headings with the same title in different files, links that land on a repeated title, glossary entries no chapter mentions, rule headings without a glossary entry (many are fine), unknown callout kinds, Action cards with the same name or without a Frequency, and placeholders left in the built book.

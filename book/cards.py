@@ -98,7 +98,7 @@ def structure(c):
     """The card in the Structure (card-structure.md, "THE STRUCTURE, WHOLE"): name, escalation, frequency, cost, flavor, traits, distance, area,
     target, body ([{label, text}], in play order), blocks ([{heading, traits, distance, target, body}]). A Structure card is returned as it is
     written; an old card is adapted: its words don't change, only where they sit and the label above them."""
-    s = {k: c.get(k) for k in ('name', 'escalation', 'frequency', 'flavor', 'distance', 'area', 'target')}
+    s = {k: c.get(k) for k in ('name', 'ranks', 'escalation', 'frequency', 'flavor', 'distance', 'area', 'target')}   # ranks: a spell's minimum ranks (2026-12-01, the Sorcerer), on the bar
     s.update(traits=c.get('traits', []), cost=cost_text(c), body=[], blocks=[], after=[])
     s['passive'] = s['cost'] == 'Passive'
     if c.get('structure') == 2:
@@ -146,7 +146,7 @@ def structure(c):
 def lines(c):
     """The card as plain lines ("Label: text"), for the search of a term (rules_tools.where)."""
     s = structure(c)
-    out = [s['name'], ' \u00b7 '.join(str(x) for x in (s['escalation'] and 'Escalation %s' % s['escalation'], s['frequency'], s['cost']) if x), s['flavor'] or '',
+    out = [s['name'], ' \u00b7 '.join(str(x) for x in (s.get('ranks'), s['escalation'] and 'Escalation %s' % s['escalation'], s['frequency'], s['cost']) if x), s['flavor'] or '',
            ' \u00b7 '.join(cap(t) for t in s['traits'])]
     def part(d):
         o = ['%s: %s' % (k.capitalize(), d[k]) for k in ('distance', 'area', 'target') if d.get(k)]

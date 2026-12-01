@@ -1,0 +1,147 @@
+{
+ "_about": "The Sorcerer: Fire Bloodline's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-12-01 (book/cards/sorcerer-redesign.md, S1 to S20). A PLAYTEST TRIAL (magic's playtest kit, MASTER-PLAN 4.2). THE BOOK reads these (rules-src/17-sorcerer.md); Foundry doesn't yet (its version comes after the book). 'ranks' is the spell's minimum ranks, printed on the bar.",
+ "structure": 2,
+ "cards": [
+  {
+   "name": "Fireblood",
+   "category": "Sorcerer Feature",
+   "level": 1,
+   "flavor": "Every flame you cast leaves its heat in your veins, and the heat builds until you let it out.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "You start an encounter with 1 **Fireblood stack**. Once a turn, when you use a [Fire, Spell] Action that costs 2 AP or more, you gain 1 Fireblood stack after it resolves, unless [[Stoke]] released stacks into it. You hold at most 3. Your stacks end when the encounter ends and when you go Down."
+    }
+   ]
+  },
+  {
+   "name": "Stoke",
+   "category": "Sorcerer Feature",
+   "level": 1,
+   "flavor": "You draw a slow breath and the heat in your blood rushes to your hands.",
+   "frequency": "Turn",
+   "cost": "1 AP",
+   "traits": [
+    "sorcerer"
+   ],
+   "body": [
+    {
+     "label": "Requirement",
+     "text": "You have at least 1 Fireblood stack."
+    },
+    {
+     "label": "Effect",
+     "text": "The next [Fire, Spell] Action you use this turn deals [V] 1dE Fi more for each Fireblood stack you have, to one of its targets of your choice (chosen before any roll or Save), on every Tier that deals damage; an Action with no Tiers deals it to one creature its damage hits when you use it. Then you lose all your stacks. If you use no [Fire, Spell] Action by the end of this turn, you lose 1 stack instead."
+    }
+   ]
+  },
+  {
+   "name": "Unburnt",
+   "category": "Sorcerer Feature",
+   "level": 1,
+   "flavor": "Your skin runs warm as a hearthstone, and your own flames part around you like water.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "You have Immunity to the damage and the Lingering of your own [Fire, Spell] Actions, and to the Hazardous Terrain they make."
+    }
+   ]
+  },
+  {
+   "name": "Heartfire",
+   "category": "Sorcerer Hallmark Action",
+   "level": 1,
+   "ranks": "Fire 1 • Evocation 1",
+   "flavor": "The heat you have been holding rises through your veins and leaps from you at your foe, bursting against its chest.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "strike",
+    "evocation",
+    "fire",
+    "focus",
+    "innate",
+    "sorcerer",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Heat dice",
+     "text": "1d8! for each Fireblood stack you have; stacks that Stoke releases into this casting don't count. You keep your stacks."
+    },
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d6! + [Mod] Fi."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d8! + [Mod] + your heat dice Fi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 2d8! + [Mod] + your heat dice Fi."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry. **+2 Surge:** on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In)."
+    }
+   ]
+  },
+  {
+   "name": "Blood Bloom",
+   "category": "Sorcerer Hallmark Action",
+   "level": 1,
+   "ranks": "Fire 1 • Evocation 1",
+   "flavor": "You fix your eyes on a spot and the heat in your blood breaks out there in a roar of flame.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "save",
+    "ranged",
+    "area",
+    "evocation",
+    "fire",
+    "focus",
+    "innate",
+    "sorcerer",
+    "spell"
+   ],
+   "distance": "8 sq.",
+   "area": "2 Burst",
+   "target": "All creatures in the Area",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Instinct"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 2d4! + [Mod] Fi."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d4! + [Mod] Fi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] [Mod] Fi."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry. **+2 Surge:** each creature with a Tier 1 also gains Lingering [V] 1d4 Fi (Bo/In)."
+    }
+   ]
+  }
+ ]
+}

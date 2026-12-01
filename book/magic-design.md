@@ -597,7 +597,7 @@ Corrected: decision 70's "Surge is never above Escalation"; 5g's header and its 
 
 ## 6. Where the brainstorm stopped (2026-11-19) and how to resume
 
-**Lucas, 2026-11-19:** "None yet. Let's save it, I will finish the current playtest, then we go back to it." The brainstorm is paused after decision 99. **Nothing of magic is in rules-src or Foundry, except one sentence of Chapter 7** ([Melee] no longer asks for a weapon: decision 77).
+**Since 2026-12-01 (the playtest kit, decisions 129 to 136):** Chapter 10 Magic and the Sorcerer: Fire Bloodline are in the book **as a trial** (only what the first caster uses; `rules-backlog.md`, the top entry); Foundry follows. **Lucas, 2026-11-19:** "None yet. Let's save it, I will finish the current playtest, then we go back to it." The brainstorm is paused after decision 99. Until 2026-12-01 nothing of magic was in rules-src or Foundry, except one sentence of Chapter 7 ([Melee] no longer asks for a weapon: decision 77).
 
 ### To resume: read in this order
 

@@ -120,6 +120,7 @@
 | 2026-11-20 | 1, 8, 9 | **The Action DC:** 11 + the Modifier the Action used; 13 with no Action behind it; it replaced the Immobilized DC | **v0.0.475:** the code too (`heldDc`, the flag `actionDc`) |
 | 2026-11-20 | 2, 8, 9, 14 | **EoE**, the end of the encounter | **v0.0.475** |
 | 2026-11-20 | 1 | **Halving and splitting damage:** each subtype on its own; a split never makes more damage | **v0.0.475:** `share.mjs` (Bear the Blow, Ricochet) |
+| 2026-12-01 | 10 (new), Sorcerer (new), 1, 3, 5, 7, 9 | **Magic's playtest kit, a trial:** spells, ranks, [Innate], Surge, Overcast in short, the first spells; the Sorcerer: Fire Bloodline (`rules-backlog.md`, the top entry) | **not yet:** foundry-backlog "THE MAGIC KIT" |
 | 2026-11-20 | 3 | **A movement you must make:** the whole distance, a new square each step, unless "freely" | **v0.0.475:** `@Move[...|must:yes]` (Ricochet's Setup warns) |
 
 The whole list for the Foundry pack: `foundry/foundry-backlog.md`, "BOOK CHANGES FROM THE MAGIC AND TALENTS BRANCH" (**built in v0.0.475, pack TALENTS-PT**, with the four playtest Talents: their cards are `cards/stage0/talents-pt.json`; what is left: foundry-backlog "v0.0.475 (pack TALENTS-PT): LEFT").

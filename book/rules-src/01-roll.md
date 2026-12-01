@@ -160,7 +160,7 @@ The damage of an Action is what its card says: it adds a Modifier or a weapon's 
 
 ### Modifier Damage [Mod]
 
-When an Action deals damage equal to your Modifier, it is written **[Mod]**. The Modifier is always the one you used to roll for that Action. You never add a Modifier to the same damage twice.
+When an Action deals damage equal to your Modifier, it is written **[Mod]**. The Modifier is always the one you used to roll for that Action; on a [[Save Actions|Save Action]], which you don't roll, it is the one its DC uses (your Power Modifier for a [Power, Save] Action). You never add a Modifier to the same damage twice.
 
 When a Weapon Action adds your Modifier to its damage, the Modifier joins the **weapon's damage** and keeps its pool and subtype: if the weapon deals Resolve damage, so does the Modifier. A Tier of a Weapon Action that writes no [W] deals its damage as the weapon's damage too, with the weapon's pool and subtype.
 

@@ -1,5 +1,5 @@
 --- the groups are the book's
-Roll: appeal arms body instinct mind power save signature split | Requires: firearm handle melee projectile ranged weapon | Kind: area move strike | Damage: nonlethal | Keywords: archer divine fear focus magical paladin subtle unfailing
+Roll: appeal arms body instinct mind power save signature split | Requires: firearm handle melee projectile ranged weapon | Kind: area move strike | Damage: nonlethal | Keywords: archer divine evocation fear fire focus innate magical paladin sorcerer spell subtle unfailing
 the same as the book's GROUPS: true
 a trait with no group is a Keyword: keywords | Move is Kind: kind | Projectile: requires | Save: roll
 --- chips in the book's order

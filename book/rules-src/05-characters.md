@@ -20,7 +20,7 @@ Your class gives you Attribute increases, a **high** and a **low Health value** 
 
 When you pick your class, you choose its Attribute increases when they say "or", and the order of its Modifiers. The Attribute choices can't be changed later; the rest can, for a while (see [[Swapping on a Rest]]).
 
-Each class is written in its own document: [[Paladin]] and [[Archer]].
+Each class is written in its own document: [[Paladin]], [[Archer]] and, as a playtest trial, the [[Sorcerer]] (its Fire Bloodline).
 
 ### Hallmarks and Picks
 
@@ -31,6 +31,8 @@ Over its first levels, every class gives you the same kinds of things:
 - An **Encounter Pick**.
 - The **Apex**, at level 4 (see [[Escalation Abilities]]).
 - Its **Features**.
+
+**A caster class** (the [[Sorcerer]]) gives no Hallmark Reaction: its Reactions are spells. It also gives no Power Basic attack (see [[Basic Attack]]).
 
 A **Pick** is one choice from the Actions a class offers beyond the ones it gives you at level 1 (the Hallmark Action and the Hallmark Reaction among them): the level list says how many Picks you take at each level and of which kind (an Encounter Pick is one of its Encounter Actions). Two classes' Picks don't need to match: each offers what fits it.
 
