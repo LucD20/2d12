@@ -226,6 +226,8 @@ One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] A
 
 **An NPC's other Actions** are every one that is not a Basic attack. One can have any AP cost and any Frequency: **what limits it is its power**, balanced against the creature's other Actions.
 
+**An NPC's Area Action is rare:** an Encounter Action, or one that costs 3 AP. A Round Action of 2 AP hits one creature, or up to two.
+
 **An Area Action is priced as hitting two creatures** (its rank's reference for "each of up to two"). One that will usually catch three or more, such as a wide area placed on a crowd, deals about two-thirds of that to each.
 
 ### NPC Reactions

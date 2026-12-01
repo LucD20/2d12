@@ -5,7 +5,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 27.8 | 320 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 36.9 | 384 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 37.5 | 386 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 49.5 | 515 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 12.6 | 221 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 7.2 | 105 |
@@ -16,7 +16,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-species.md | Species | species |  | 0.9 | 34 |
 | 12-paladin.md | Paladin | paladin |  | 3.6 | 94 |
 | 13-archer.md | Archer | archer |  | 3.9 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 26.6 | 317 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 26.7 | 319 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 
 ## 01-roll.md: Chapter 1: The Roll
@@ -61,45 +61,45 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 59:   ### A Turn With 0 AP
 - 63:   ### Losing and Gaining Action Points
 - 70: ## Reactions
-- 92:   ### What a Reaction Responds To
-- 98:   ### A Reaction's Target
-- 117:   ### Disrupting Actions
-- 127:   ### Entering a Square
-- 138:   ### Moving Closer
-- 142:   ### Moving Away
-- 155:   ### Moving Within N Squares
-- 163:   ### Ends Its Turn
-- 167: ## Actions
-- 173:   ### Setup
-- 183:   ### Targets
-- 187:   ### Willing and Unwilling
-- 191:   ### Requirements
-- 195:   ### 0 AP Actions
-- 199:   ### Linked Actions
-- 215:   ### Targets of Effects
-- 223:   ### Effect Timing
-- 231:   ### Buffs
-- 239:     #### Stacking
-- 259:   ### Frequency
-- 265:     #### At-will
-- 273:     #### Turn
-- 277:     #### Round
-- 281:     #### Encounter
-- 285:     #### Daily
-- 289: ## Versus
-- 293:   ### Defenses
-- 308: ## Rounds and Durations
-- 312:   ### Until
-- 316:   ### Your Next Action
-- 322:   ### Rounds
-- 331:   ### Fading
-- 340:   ### End of Turn
-- 346:   ### End of Encounter
-- 350: ## Escalation
-- 366:     #### Escalation Die
-- 370:   ### Momentum
+- 94:   ### What a Reaction Responds To
+- 100:   ### A Reaction's Target
+- 119:   ### Disrupting Actions
+- 129:   ### Entering a Square
+- 140:   ### Moving Closer
+- 144:   ### Moving Away
+- 157:   ### Moving Within N Squares
+- 165:   ### Ends Its Turn
+- 169: ## Actions
+- 175:   ### Setup
+- 185:   ### Targets
+- 189:   ### Willing and Unwilling
+- 193:   ### Requirements
+- 197:   ### 0 AP Actions
+- 201:   ### Linked Actions
+- 217:   ### Targets of Effects
+- 225:   ### Effect Timing
+- 233:   ### Buffs
+- 241:     #### Stacking
+- 261:   ### Frequency
+- 267:     #### At-will
+- 275:     #### Turn
+- 279:     #### Round
+- 283:     #### Encounter
+- 287:     #### Daily
+- 291: ## Versus
+- 295:   ### Defenses
+- 310: ## Rounds and Durations
+- 314:   ### Until
+- 318:   ### Your Next Action
+- 324:   ### Rounds
+- 333:   ### Fading
+- 342:   ### End of Turn
+- 348:   ### End of Encounter
+- 352: ## Escalation
+- 368:     #### Escalation Die
+- 372:   ### Momentum
 
-Open (to be decided) boxes: 333: "A trial rule (Lucas, 2026-12-01), for the next playtests."
+Open (to be decided) boxes: 335: "A trial rule (Lucas, 2026-12-01), for the next playtests."
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 
@@ -314,16 +314,16 @@ Open (to be decided) boxes: 19: "Levels 1 to 3 are written. Level 4 (the Apex an
 - 212:   ### Basic attacks
 - 218:   ### Losing its weapon
 - 225:   ### Its other Actions
-- 231:   ### NPC Reactions
-- 235:   ### Pricing what a creature adds
-- 268:   ### Tags in a card
-- 272: ## The playtest creatures (Stage 0, level 1)
-- 276:   ### Goblin Sneak
-- 285:   ### Grave Wisp
-- 297:   ### Orc Warrior
-- 307:   ### Ogre Chieftain
+- 233:   ### NPC Reactions
+- 237:   ### Pricing what a creature adds
+- 270:   ### Tags in a card
+- 274: ## The playtest creatures (Stage 0, level 1)
+- 278:   ### Goblin Sneak
+- 287:   ### Grave Wisp
+- 299:   ### Orc Warrior
+- 309:   ### Ogre Chieftain
 
-Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 179: "Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets "; 220: "Disarming and breaking weapons are not written yet."; 265: "The old points engine, the price of a Frequency and the best-turn chec"
+Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 179: "Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets "; 220: "Disarming and breaking weapons are not written yet."; 267: "The old points engine, the price of a Frequency and the best-turn chec"
 
 ## 15-gear.md: Gear
 
