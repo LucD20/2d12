@@ -26,8 +26,9 @@
 |---|---|---|---|
 | S1 | The class is the Sorcerer; its fantasy is **magic in the blood** | "I am thinking sorcerer"; "magic in the blood for sure" | 2026-12-01 |
 | S2 | **The blood is a lineage, not a fuel (A).** It is where the magic comes from: the bloodline marks the body and shapes the magic (a Rule-bender, never a number, and something that happens when a spell of the blood lands). Health is spent only through Overreach, as for any caster; Blood stays the separate living-fuel class (magic-design 1, 11). Rejected: B, the body as a second purse (Resolve damage in place of Surge); C, the Sorcerer as the Blood class. Research: `research/sorcerer-bloodline.md`. | "A" | 2026-12-01 |
+| S3 | **The numbers:** Attributes Appeal or Mind +1, Body or Instinct +1; Health high 24, low 12; Rally 5; Speed Modifier +0; Modifiers +2 and +1 in the player's order; Armor Training Light; it opens one Path and one School at rank 1 (decision 21). The playtest build (Kaela, Human): Power +2 / Arms +1, Fire + Evocation; Health 41 as before, so the party stays at 182. | "Proposed" | 2026-12-01 |
 
 ## 3. Open
 
-- The numbers (S3, asked): Attributes, Health values, Rally, Speed Modifier, Modifiers, Armor Training.
+- The mechanic (S4, asked): what a bloodline is.
 - The research on the brief: `book/research/sorcerer-bloodline.md` (done, 2026-12-01).
