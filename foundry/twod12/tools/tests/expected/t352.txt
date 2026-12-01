@@ -1,0 +1,28 @@
+--- 1. War Howl on Aveline and Durgan: one layout through the three clicks
+waiting: head [Roll all] | lines T1 T2 T3 | rows &ndash; Aveline Roll | &ndash; Durgan Roll | head, lines, rows in that order: true
+Roll all: head [Damage] | lines T1 T2 T3 (dim) | rows T1 Aveline 10 | T2 Durgan 15 | head, lines, rows in that order: true
+Damage: head [Apply all] | lines T1 T2 T3 (dim) | rows T1 Aveline 10 Apply | T2 Durgan 15 Apply | head, lines, rows in that order: true
+one Apply: head [(empty)] | lines T1 T2 T3 (dim) | rows ✓ T1 Aveline 10 Undo | T2 Durgan 15 Apply | head, lines, rows in that order: true
+Damage: each Tier's rolled damage in its own line (the dice behind it): true | the rider after it: true | no Tier groups (no reordering): true
+each rolled total still opens its roll: true
+all applied: the card folds as before: true
+one rolled, Durgan's owner: his Roll on his row, in place: T1 Aveline 10 | &ndash; Durgan Roll
+the CSS keeps the heights (a waiting row as tall as a damage row; the head keeps its height without a button): true
+--- 2. the stow prompt's actor (move.mjs stowActorOf)
+a linked token, its actor in the world: Sylwen
+a linked token, its actor deleted: null
+an unlinked token on its scene: its own actor: Orc Warrior (token)
+an unlinked token gone from its scene: null
+no token, no actor: null | nothing: null
+the prompt reads it and skips a gone document quietly: true
+--- 3. Fading picked on an Effect item
+a duration type of the Effect's data: Fading
+Ends keeps it: fading | the summary: Fading | the sentence: Lasts Fading (its value falls by 1 each round, ending at 0). | compiled: {"type":"fading","rounds":3}
+a Zone's Ends reads it as Rounds: Lasts 3 rounds.
+the Lasts choice (EoT, Rounds, Fading, EoE): eot, rounds, fading (on), encounter | no Rounds stepper with Fading: true
+its help, valued: Fading (Chapter 2): its value is the rounds left; it counts down like Rounds, the value −1 at each count, and ends at 0. | without a value: Fading (Chapter 2) needs a value to fade: without one (Advanced: It has a value), it lasts 1 round.
+the Details line: lasts Fading (its value falls by 1 each round) | lasts 1 round
+an applied Effect edited to Fading (value 3): its duration and rounds left: {"type":"fading","rounds":1} 3
+without a value: 1 round: {"type":"rounds","rounds":1}
+createEffect: a picked Fading without a value is 1 round (v0.0.601): true
+its countdown: the value the rounds left, -1 at each count: true

@@ -15,5 +15,5 @@ each rolled total opens its roll: true | the Roll button on the third row: true 
 the Tiers rolled as the attack card's groups: 
 the quiet lines under them while one still has to roll: false | all rolled: only the Tiers rolled: true
 --- no new look
-the card's classes: 79 | not the attack card's or the Save card's before: cc-crow, cc-crows, cc-dot, cc-line, cc-m-gold, cc-m-t1, cc-m-t2, cc-rb-lead, cc-sh-dc, cc-sh-l, cc-sh-r, cc-stier, cc-stiers, cc-stxt, cc-svbtn, cc-svgrp, cc-svrow, cc-trigger | without CSS and not the attack card's: cc-crow, cc-crows, cc-dot, cc-line, cc-m-gold, cc-m-t1, cc-m-t2, cc-none, cc-rb-lead, cc-save, cc-savehead, cc-sh-dc, cc-sh-l, cc-sh-r, cc-stier, cc-stiers, cc-stxt, cc-svbtn, cc-svgrp, cc-svrow
+the card's classes: 75 | not the attack card's or the Save card's before: cc-crow, cc-crows, cc-dot, cc-line, cc-m-gold, cc-m-t1, cc-m-t2, cc-rb-lead, cc-sh-dc, cc-sh-l, cc-sh-r, cc-stier, cc-stiers, cc-stierw, cc-stxt, cc-svbtn, cc-svlines, cc-svrow, cc-svrows, cc-trigger | without CSS and not the attack card's: cc-crow, cc-crows, cc-dot, cc-line, cc-m-gold, cc-m-t1, cc-m-t2, cc-none, cc-rb-lead, cc-save, cc-savehead, cc-sh-dc, cc-sh-l, cc-sh-r, cc-stier, cc-stiers, cc-stierw, cc-stxt, cc-svbtn, cc-svlines, cc-svrow, cc-svrows
 the old Tier band is gone from the Save card: true

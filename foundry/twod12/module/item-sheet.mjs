@@ -338,7 +338,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       selfChoices: { target: "the target", user: "the user" },
       selfVal: s.selfApplied ? "user" : "target",
       whoChoices: { false: "by this creature", true: "against this creature" },
-      durationWords: { "": "until removed", eot: "until the end of its turn (EoT)", rounds: "for" },
+      durationWords: { "": "until removed", eot: "until the end of its turn (EoT)", rounds: "for", fading: "Fading (its value the rounds left)" },
       isRounds: s.duration.type === "rounds",
       roundsWord: s.duration.rounds === 1 ? "round" : "rounds",
       expireAllChoices: { any: "any", all: "all" },

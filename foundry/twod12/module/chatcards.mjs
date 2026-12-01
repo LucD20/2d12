@@ -490,29 +490,29 @@ export function saveCardHtml(m, view = FULL_VIEW) {
     // Single target rolled: Option B Result Strip + breakdown + outcome (and inline damage if rolled)
     const din = m.dmg ? damageInHtml(m.dmg, view) : null;
     body = `<div class="cc-body">${resultStripHtml(r, { save: true, id: "s0" })}${breakdownHtml(r, { save: true, id: "s0", lead: r.name ? `${r.name} rolls` : "" })}${din?.compact ? din.main : ""}<div class="cc-outcome">${din?.compact ? outcomeHtml({ ...(m.tiers?.[r.tier] ?? {}), parts: [] }) : out(r.tier)}</div></div>${din?.compact ? dmgFootHtml(din, view) : (m.dmg ? dmgAsPart(m.dmg, view) : "")}`;
-  } else if (!one && anyRolled) {
-    // Multi-target: In-place Tier merge in Tier 1 -> Tier 3 order (0px jump on Damage -> Apply)
-    const tiers = [1, 2, 3].filter(t => rolled.some(c => c.result.tier === t));
-    const tgroups = tiers.map(t => {
-      const who = cs.map((c, i) => ({ c, i })).filter(x => x.c.result?.tier === t);
-      const gi = d ? d.groups.findIndex(g => g.tier === t) : -1, g = gi >= 0 ? d.groups[gi] : null;
-      const dline = g ? d.poolBtnOf(gi) : `<span class="cc-stxt">${inline(t)}</span>`;
-      const dbreak = g ? d.poolBreakOf(gi) : "";
-      const riders = g ? (m.tiers?.[t]?.riders ?? []).filter(Boolean).map(riderHtml).join("") : "";
-      const crows = who.map(({ c, i }) => {
-        const nameBtn = `<button type="button" class="cc-cnbtn cc-svbtn" data-cc-toggle="s${i}" aria-expanded="false"><span class="cc-cname">${esc(c.name)}</span><span class="cc-svtot">${c.result.total}</span></button>`;
-        const di = d ? d.rows.findIndex(x => (x.uuid && x.uuid === c.uuid) || (!x.uuid && x.name === c.name)) : -1;
-        const row = di >= 0 ? d.rowHtml(di, nameBtn) : `<div class="cc-trow cc-svrow">${nameBtn}</div>`;
-        return row + breakdownHtml(c.result, { save: true, id: `s${i}` });
-      }).join("");
-      return `<div class="cc-tg2 t${t}"><div class="cc-tg2h">${tierPill(t, false, true)}<span class="cc-tg2d">${dline}</span></div>${dbreak}${riders}<div class="cc-trows">${crows}</div></div>`;
-    }).join("");
-    const pendingRows = unrolled.length ? `<div class="cc-crows">${cs.map((c, i) => c.result ? "" : `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(c.name)}</span><span class="cc-cdef">${view.owns(c.uuid) ? rollBtn(i) : '<span class="cc-muted">Waiting…</span>'}</span></div>`).join("")}</div>` : "";
-    body = `<div class="cc-groups2 cc-svgrp">${tgroups}</div>${pendingRows}${d?.note ?? ""}`;
   } else if (!one) {
-    // Multi-target waiting: Tiers preview ABOVE target roll rows
-    const crows = cs.map((c, i) => `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(c.name)}</span><span class="cc-cdef">${view.owns(c.uuid) ? rollBtn(i) : '<span class="cc-muted">Waiting…</span>'}</span></div>`).join("");
-    body = `${quiet}<div class="cc-crows">${crows}</div>`;
+    // v0.0.602 (playtest 22: War Howl's card jumped: "after Roll all the card shrinks and the Damage button moves down, then up again after
+    // Damage"): several creatures keep one layout from the first click to the last: the card's Tier lines stay where they are (a Tier's line
+    // takes its rolled damage in place of its formula, a Tier nobody got is dimmed), and each creature keeps its row in the order it was
+    // targeted (its Roll button, then its Tier and total, then its damage's Apply): reserved lines, nothing reordered, the buttons in place.
+    const tiersIn = l => { const n = [...String(l).matchAll(/[123]/g)].map(x => Number(x[0])); return n.length ? [...new Set(n)] : [tierOfLabel(l)]; };
+    const hit = new Set(rolled.map(c => c.result.tier));
+    const lines = labels.map(l => {
+      const ts = tiersIn(l), t = tierOfLabel(l);
+      const gis = d ? ts.map(x => d.groups.findIndex(g => g.tier === x)).filter(i => i >= 0) : [];
+      const riders = words(m.tiers?.[t]?.riders ?? []);
+      const txt = gis.length ? `${gis.map(gi => d.poolBtnOf(gi)).join('<span class="cc-dot" aria-hidden="true"> / </span>')}${riders ? `; ${riders}` : ""}` : inline(t);
+      const off = anyRolled && !ts.some(x => hit.has(x)) ? " off" : "";
+      return `<div class="cc-stierw"><div class="cc-stier t${t}${off}">${tierPill(t)}<span class="cc-stxt">${txt}</span></div>${gis.map(gi => d.poolBreakOf(gi)).join("")}</div>`;
+    }).join("");
+    const crows = cs.map((c, i) => {
+      if (!c.result) return `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(c.name)}</span><span class="cc-cdef">${view.owns(c.uuid) ? rollBtn(i) : '<span class="cc-muted">Waiting…</span>'}</span></div>`;
+      const nameBtn = `<button type="button" class="cc-cnbtn cc-svbtn" data-cc-toggle="s${i}" aria-expanded="false">${tierPill(c.result.tier)}<span class="cc-cname">${esc(c.name)}</span><span class="cc-svtot">${c.result.total}</span></button>`;
+      const di = d ? d.rows.findIndex(x => (x.uuid && x.uuid === c.uuid) || (!x.uuid && x.name === c.name)) : -1;
+      const row = di >= 0 ? d.rowHtml(di, nameBtn) : `<div class="cc-crow cc-svrow">${nameBtn}</div>`;
+      return row + breakdownHtml(c.result, { save: true, id: `s${i}` });
+    }).join("");
+    body = `<div class="cc-stiers cc-svlines">${lines}</div><div class="cc-crows cc-svrows">${crows}</div>${d?.note ?? ""}`;
   } else {
     // Single target waiting (or no target)
     const waitRow = !cs.length ? '<div class="cc-muted cc-wait">No target yet: select tokens and click Retarget.</div>'

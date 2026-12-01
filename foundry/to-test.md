@@ -95,6 +95,10 @@ Do: Give Kaela a Crossbow from the compendium (in both hands), target the Orc Wa
 Expect: Before the roll, Tiers 2 and 3 show "+1d4 Reload Shot" (the Crossbow's die) and the averages grow; Tier 1 (no die) shows none. The roll is Favored, with no Empowered. The chat breakdown shows the Crossbow's dice together in one block (2d4!), not a separate untyped die.
 ## Chat cards
 
+### save-steady · v0.0.602 · A Save card on several creatures keeps its buttons in place
+Do: In a combat, put Aveline and Durgan within 2 squares of an Orc Warrior and use its War Howl on both (as the GM). Click Roll all, then Damage, then Apply all, watching the button at the card's top and the chat log.
+Expect: Through Roll all and Damage the card keeps its height and its button stays in the same place (Roll all, then Damage, then Apply all, at the top): its Tier lines T1, T2, T3 stay where they are (a rolled Tier's line shows its damage, a Tier nobody got is dimmed) and each creature keeps its row in the order targeted (its Roll button becomes its Tier and total, then its Apply). Clicking a total still opens its roll, the damage opens its dice. After Apply all the card folds as before.
+
 ### retarget-replace · v0.0.597 · Retargeting after the damage replaces the target
 Do: The Orc Warrior throws its Barbed Javelin at Sylwen and rolls the damage. Before applying it, target only Aveline (untarget Sylwen) and click the card's target button.
 Expect: The card names Aveline alone: its Tier against her Defense, the damage rolled again, one row "Aveline" with Apply and its own target button, and no stray "Aveline" line at the bottom. The Encounter Log's line reads "Barbed Javelin vs AV..." (Aveline, not Sylwen).
@@ -117,7 +121,15 @@ Expect: Tier 2: the card's button reads "Vulnerable 1 (1 round)"; the orc has Vu
 Do: With the Orc Warrior at Vulnerable 2 (Fading) from Aveline's Demoralize, have Kaela give it Vulnerable 1 (any card that writes "Vulnerable 1 (1 round)" or "(EoT)", or Demoralize from Kaela on Tier 2). Then, once it is down to Vulnerable 1 (Fading), do it again.
 Expect: The first time nothing changes (Vulnerable 2, Fading). The second time the new Vulnerable 1 replaces it with its own duration (1 round or EoT, no longer Fading).
 
+### effect-fading · v0.0.602 · Fading picked on an Effect item
+Do: Duplicate the Vulnerable condition into the world (or make an Effect, Advanced: A condition, It has a value), open its Details tab, Ends, tick Time and pick Lasts: Fading. In a combat, on Aveline's turn, drop it on an Orc Warrior and set its Value to 2 in the applied effect's window; watch it through two rounds. Then do it again with an Effect that has no value.
+Expect: The Lasts row reads EoT, Rounds, Fading, EoE; with Fading there is no Rounds stepper and a help line says its value is the rounds left. The orc's effect reads "... 2" with Fading beside it, at the end of Aveline's turn in the next round it becomes 1 (the X Turn tracker "Fading 2 → 1"), then it ends a round later. Without a value it lasts 1 round.
+
 ## Movement
+
+### evade-stow-gone · v0.0.602 · The stow question after an Evade, with the creature gone
+Do: In a combat, Sylwen with no weapon drawn uses Darting Blade (its Setup draws one) and Evades; answer the stow question. Then drag a second Sylwen token onto the map (unlinked: in its Prototype Token, untick Link Actor Data), use Darting Blade with it, delete that token while it still has squares of the Evade left, and click the strip's End.
+Expect: The first time: "Darting Blade: Stow ... (drawn with Setup)?", and Stow puts the weapon away with one chat line. The second time: no stow question and no console error ("twod12 | stow after Evade ... does not exist in actors").
 
 ### log-whole · v0.0.601 · The Encounter Log writes whole squares, and the last turn's AP
 Do: In a combat, move an Orc Warrior with an Advance (a drag through a diagonal or two, and one through Difficult Terrain), then end the encounter in Sylwen's turn (End Combat, choose how it ended), and copy the Encounter Log's report.

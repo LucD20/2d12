@@ -698,11 +698,34 @@ function actionNameOf(ctx, actor = null) {
 }
 
 /** Offer to stow the weapon drawn by the Action's Setup once its Evade finishes (or End movement is clicked). */
+/**
+ * v0.0.602 (playtest 22: "stow after Evade Error: The Actor ... does not exist in actors"): the actor a stow prompt is for, or null when it is gone.
+ * An unlinked token's own (synthetic) actor first, while the token is still on its scene; else the world actor, only while game.actors still has it.
+ */
+export function stowActorOf(c, actors = globalThis.game?.actors) {
+  const tok = c?.token ?? null;
+  if (tok && !tok.actorLink) {
+    const scene = tok.parent ?? null;
+    const onScene = !scene?.tokens?.has || scene.tokens.has(tok.id);
+    return onScene ? (tok.actor ?? null) : null;
+  }
+  const id = tok?.actorId ?? c?.actorId ?? c?.actor?.id ?? null;
+  if (!id) return null;
+  if (actors?.has) return actors.has(id) ? (actors.get(id) ?? null) : null;
+  return c?.actor ?? null;
+}
+const goneDoc = e => /does not exist/i.test(String(e?.message ?? e));
 async function promptStowAfter(c) {
   const stow = c?.getFlag?.(F, "stowAfter");
-  if (!stow?.weaponId || !c?.actor) return;
+  if (!stow?.weaponId) return;
   try { await c.unsetFlag(F, "stowAfter"); } catch (e) { /* already gone */ }
-  const w = c.actor.items?.get?.(stow.weaponId);
+  let actor = null;
+  try { actor = stowActorOf(c); } catch (e) { actor = null; }
+  if (!actor) return;   // the token or the actor is gone: nothing to stow, quietly
+  try { await stowPrompt(actor, stow); } catch (e) { if (!goneDoc(e)) throw e; }
+}
+async function stowPrompt(actor, stow) {
+  const w = actor.items?.get?.(stow.weaponId);
   if (!w || !w.system?.wielded) return;
   const { pickBar } = await import("./pickbar.mjs");
   // v0.0.591 (the Situational tab, R1 / P29 A, R11 / P7 C): the Action's name the title; no way-out button ("Keep in hand" is the no)
@@ -710,7 +733,7 @@ async function promptStowAfter(c) {
   if (pick !== "stow") return;
   const { weaponMove } = await import("./loadout.mjs");
   await w.update(weaponMove("worn"));
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: c.actor }), content: sysLine("fa-hand", `<b>${esc(c.actor.name)}</b> stows ${esc(w.name)}.`) });
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand", `<b>${esc(actor.name)}</b> stows ${esc(w.name)}.`) });
 }
 
 /**

@@ -26,12 +26,13 @@ export function appliedUpdate(fx, system, source, name, img) {
   if (isExhaustedFx(fx)) { /* "Exhausted N": the name follows its value (sleep.mjs) */ }
   else if (isValued(fx)) { update.name = `${name} ${Number(fx.getFlag(F, "value")) || 1}`; update[`flags.${F}.baseName`] = name; }
   else update.name = name;
-  const d = system.duration, od = old.duration ?? {};
+  // v0.0.602: a picked Fading without a value is 1 round (as createEffect makes it)
+  const d = system.duration?.type === "fading" && !system.valued ? { type: "rounds", rounds: 1 } : system.duration, od = old.duration ?? {};
   // v0.0.601: a Fading condition (its duration given by the card, not its Effect) keeps it while the editor's duration is the Effect's own
   const sd = old.source?.duration ?? null, keepFading = od.type === "fading" && (!sd || (d.type === sd.type && d.rounds === sd.rounds));
   if (!keepFading && (d.type !== od.type || (d.type === "rounds" && d.rounds !== od.rounds))) {   // a new duration starts again
     update[`flags.${F}.duration`] = { type: d.type, rounds: d.rounds };
-    update[`flags.${F}.remaining`] = d.rounds;
+    update[`flags.${F}.remaining`] = d.type === "fading" ? (Number(fx.getFlag?.(F, "value")) || 1) : d.rounds;   // v0.0.602: Fading's rounds left are its value
   }
   const oldC = old.source?.conditions ?? [], newC = source.conditions ?? [];
   return {

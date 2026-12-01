@@ -189,6 +189,7 @@ export function endsShort(s) {
   const bits = [];
   if (s.duration?.type === "eot") bits.push("lasts until the end of its turn");
   else if (s.duration?.type === "rounds") bits.push(`lasts ${plural(s.duration.rounds || 1, "round")}`);
+  else if (s.duration?.type === "fading") bits.push(s.valued ? "lasts Fading (its value falls by 1 each round)" : "lasts 1 round");   // v0.0.602
   const ex = keys(s.expireOn).map(traitName);
   if (ex.length) bits.push(`ends early after ${s.expireAll ? "an action that is " + wordList(ex, "and") : "a " + wordList(ex, "or") + " action"}`);
   return bits.join(" · ");

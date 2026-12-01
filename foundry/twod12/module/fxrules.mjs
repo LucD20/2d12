@@ -198,7 +198,7 @@ export function normRule(r) {
 /** Ends with every field. */
 export function normEnds(e = {}) {
   const x = deepMerge({ time: { on: false, mode: "rounds", rounds: 1 }, save: { on: false, attr: "body", dc: "13", dcValue: 15, when: "eot", t2: "eot" }, down: { on: false }, action: { on: false, filter: { all: [], any: [], not: [] } }, someone: { on: false, who: "origin", ap: 1 } }, e);   // someone: a Zone's "Someone uses an Action" (v0.0.327)
-  x.time.mode = ["eot", "rounds", "encounter"].includes(x.time.mode) ? x.time.mode : "rounds"; x.time.rounds = clamp(x.time.rounds, 1, 99);
+  x.time.mode = ["eot", "rounds", "fading", "encounter"].includes(x.time.mode) ? x.time.mode : "rounds"; x.time.rounds = clamp(x.time.rounds, 1, 99);
   x.save.attr = ["body", "mind", "appeal", "instinct", "bodyinstinct", "mindappeal"].includes(x.save.attr) ? x.save.attr : "body";
   x.save.dc = ["13", "origin", "set"].includes(String(x.save.dc)) ? String(x.save.dc) : "13"; x.save.dcValue = clamp(x.save.dcValue, 1, 40);
   x.save.when = x.save.when === "interact" ? "interact" : "eot"; x.save.t2 = ["none", "eot", "ends"].includes(x.save.t2) ? x.save.t2 : "eot";
@@ -579,7 +579,7 @@ export function endsSummaries(eIn, ctx = {}) {
   const e = normEnds(eIn);
   const dc = e.save.dc === "13" ? "DC 13" : e.save.dc === "origin" ? "the origin's DC" : `DC ${e.save.dcValue}`;
   return {
-    time: e.time.on ? (e.time.mode === "eot" ? "EoT" : e.time.mode === "encounter" ? "EoE" : plural(e.time.rounds, "round")) : "off",   // v0.0.476 (Lucas: "EoE", never spelled out beside it)
+    time: e.time.on ? (e.time.mode === "eot" ? "EoT" : e.time.mode === "encounter" ? "EoE" : e.time.mode === "fading" ? "Fading" : plural(e.time.rounds, "round")) : "off",   // v0.0.602: Fading   // v0.0.476 (Lucas: "EoE", never spelled out beside it)
     save: e.save.on ? `${SAVE_ATTR[e.save.attr]}, ${dc}, ${e.save.when === "eot" ? "end of turn" : "Interact"}` : "off",
     down: e.down.on ? ORIGIN(ctx) : "off",
     action: e.action.on ? actionOne(e.action.filter) : "off"
@@ -588,7 +588,7 @@ export function endsSummaries(eIn, ctx = {}) {
 /** "Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down." Nothing ticked: "Lasts until removed." */
 export function endsSentence(eIn, ctx = {}) {
   const e = normEnds(eIn), x = [];
-  if (e.time.on) x.push(e.time.mode === "eot" ? "until the end of their turn" : e.time.mode === "encounter" ? "until EoE" : plural(e.time.rounds, "round"));
+  if (e.time.on) x.push(e.time.mode === "eot" ? "until the end of their turn" : e.time.mode === "encounter" ? "until EoE" : e.time.mode === "fading" ? "Fading (its value falls by 1 each round, ending at 0)" : plural(e.time.rounds, "round"));
   if (e.save.on) {
     const dc = e.save.dc === "13" ? "DC 13" : e.save.dc === "origin" ? "the origin's DC" : `DC ${e.save.dcValue}`;
     const save = e.save.attr.length > 8 ? `a Save with the better of ${SAVE_ATTR[e.save.attr]}` : `${an(SAVE_ATTR[e.save.attr])} ${SAVE_ATTR[e.save.attr]} Save`;
@@ -717,7 +717,7 @@ export function zoneSentence(zIn, ctx = {}) {
 /** A Zone's Ends: Time (Rounds or This encounter, no EoT), Origin goes Down, Someone uses an Action ({ on, who: "origin" | "reach", ap }); no Save, no bearer's Action. */
 export function zoneEndsSentence(eIn, ctx = {}) {
   const e = normEnds(eIn), x = [], o = ORIGIN(ctx);
-  if (e.time.on) x.push(e.time.mode === "encounter" ? "until EoE" : plural(e.time.rounds, "round"));
+  if (e.time.on) x.push(e.time.mode === "encounter" ? "until EoE" : plural(e.time.rounds, "round"));   // a Zone's Fading is Rounds (no value)
   if (e.down.on) x.push(`until ${o} goes Down`);
   if (e.someone.on) x.push(`until ${o}${e.someone.who === "reach" ? " (or a creature within Reach of it)" : ""} ends it with an Action (${e.someone.ap} AP)`);
   return x.length ? `Lasts ${x.join(", or ")}.` : "Lasts until removed.";
