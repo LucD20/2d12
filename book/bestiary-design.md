@@ -952,6 +952,17 @@ One Defense or one Modifier alone is about half a step. **The CV = the rank's CV
 
 **Playtest 22 (2026-12-01; `playtest-22.md`): the three Orc Warriors again, played to their cards. 51% (Hard), 2 rounds, 0 Downs.** With playtest 21 (19%), the two runs average 35% against the score's 38: **the score holds on this line-up.** War Howl was 69 of the orcs' 92 and caught 2.5 PCs on average (the area rule prices two). **WATCH: the PCs' Mind Saves** were Tier 1 8 times in 10 (13 in 16 with playtest 20) against about 4 in 10 expected: if it stays there, War Howl is worth more than its card.
 
+### The Orc Warrior's War Howl, replaced (2026-12-01; Claude's draft for Lucas, NOT applied)
+
+**Lucas:** "area of effect cards should be more for encounter frequency or 3ap cards, something rarer or harder to use. OW war howl should likely be a 2 creature attack, more axe themed ability." (The rule is in Chapter 14; War Howl breaks it until replaced.)
+
+**Draft: Cleaving Arc** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (1); up to two creatures; Arms vs. Armor Defense). *The axe goes through the first and doesn't stop.* Requirement: the second target is adjacent to the first. Tier 2: [V] 5 + 1d12 Sl. Tier 3: [V] 11 + 1d12 Sl; Hindered (EoT).
+
+- **Price:** Tier 2 / 3 are the Standard's reference for "each of up to two" (11½ / 17½ a target) [the book's reference]; Hindered on a Tier 3: 1½ × about 1 in 5, about 0.3 a target [Chapter 14's margin]. Inside the rank.
+- **Its job:** the Soldier's (holds the line, punishes clumped PCs); the Requirement makes the PCs' spacing a decision; Hindered echoes Hamstringing Axe.
+- **What it changes:** the orc loses its only Resolve damage (War Howl was 75% of its damage in playtest 22 and Resolve all of it) and its Power roll and [Fear]. Orcs become all-Vigor: PCs get Bloodied, rarely Strained. Its Power Modifier stays for its DCs.
+- **Siblings:** the Ogre's Great Sweep is the same numbers at Reach 2 with no Requirement and no rider; Cleaving Arc is the orc's smaller, conditional version.
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"
