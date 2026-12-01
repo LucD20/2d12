@@ -812,6 +812,26 @@ The suggested next playtest (the Elite with fodder, `playtest-14.md` section 5) 
 
 **What follows [Claude's reading]:** the book's normal fight (one Standard a PC) is Deadly; a Normal fight is about 37% of the party's Health, a little over half of playtest 16's. That is the budget's job (MASTER-PLAN 2.3): the CV of each band, with the two prices playtests 17 and 20 showed (a Minion against Strafe; an area like War Howl on two or three PCs).
 
+### The budget, decision 1: the CV of each band (2026-12-01; PROPOSED, waiting on Lucas)
+
+**The finding it starts from:** with the bands as a share of Health, the book's normal fight (CV 100 a PC, one Standard a PC) takes about 63% (playtests 16 and 20): **Deadly.** So the budget's first number is what CV a Normal fight (aim about 37%) is.
+
+**The curve [Claude's arithmetic, the count]:** a fight's enemy damage grows with (the enemies' damage a round) × (the rounds they live), and both grow with CV, so **the share of Health taken grows with the square of the CV**: about 63% × (CV a PC ÷ 100)². Checked against the fights on today's numbers:
+
+| Fight | CV | Taken | The curve |
+|---|---:|---:|---:|
+| Playtest 16 (4 Standards) | 400 | 65% | 63% |
+| Playtest 20 (3 Standards, 2 Grunts) | 400 | 61% | 63% |
+| Playtests 15, 18, 19 (Elite, 2 Grunts, 3 Minions; the mean) | 390 | 62% | 60% |
+| Playtest 17 (Standard, 2 Grunts, 3 Minions) | 290 | 22% | 33% (the Minions, swept by Strafe: decision 2) |
+| Playtest 13 (Elite, Standard, Grunt, 2 Minions) | 410 | 43% | 66% (the enemies rolled 10½ a turn against 17) |
+
+**Proposed (decision 1):** the unit stays (a Standard is CV 100); the bands move. **Easy up to CV 60 a PC (about 23%); Normal up to 80 (about 40%; its aim CV 75, three Standards against four PCs, about 35%); Hard up to 90 (about 51%); Deadly above 90, up to about 105 (about 69%), the most a fight is built for.** The bands are narrow at the top because the curve is steep: 10 CV a PC near 100 is about 12% of the party's Health. Chapter 14's "CV 100 a PC is a normal fight" would become CV 75.
+
+**The other way (not recommended):** keep "CV 100 a PC is normal" and raise every rank's CV by a third (a Standard 133). The same fights in other numbers; it breaks "a Standard is one PC".
+
+**Next, decision 2:** the Minion's CV (Strafe sweeps them; the count says about 10 to 15).
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"
