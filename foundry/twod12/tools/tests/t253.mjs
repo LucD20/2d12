@@ -75,8 +75,8 @@ console.log("the Tier's dice line not repeated under the rolled damage:", !withO
 const TH = await import(ROOTURL + "module/theme.mjs");
 const cls = (...c) => ({ set: new Set(c), contains(x) { return this.set.has(x); }, add(...a) { a.forEach(x => this.set.add(x)); }, toggle(x, on) { if (on) this.set.add(x); else this.set.delete(x); } });
 console.log("the Interface's theme: body dark", TH.interfaceTheme({ classList: cls("theme-dark") }), "| body light", TH.interfaceTheme({ classList: cls("theme-light") }), "| none: the browser's", TH.interfaceTheme({ classList: cls() }, () => true), TH.interfaceTheme({ classList: cls() }, () => false));
-const card = { classList: cls("twod12", "chat", "cc"), matches: s => s === ".twod12.chat", closest: s => (s === ".chat-message" ? {} : null) };
+const card = { classList: cls("twod12", "chat", "cc"), matches: s => s.split(",").map(x => x.trim()).includes(".twod12.chat"), closest: s => (s === ".chat-message" ? {} : null) };   // v0.0.597: the selector also names the Reaction chain
 TH.themeChatCards(card, "dark");
-const pop = { classList: cls("twod12", "chat", "cc"), matches: s => s === ".twod12.chat", closest: s => ({}) };
+const pop = { classList: cls("twod12", "chat", "cc"), matches: s => s.split(",").map(x => x.trim()).includes(".twod12.chat"), closest: s => ({}) };
 TH.themeChatCards(pop, "dark");
 console.log("a chat card takes it:", [...card.classList.set].sort().join(" "), "| a popped-out one stays as Foundry draws it:", [...pop.classList.set].sort().join(" "), "| hooked:", src("module/theme.mjs").includes('Hooks.on("renderChatMessageHTML", (_msg, html) => themeChatCards('));

@@ -15,8 +15,9 @@ export const hasNo = o => (o.options ?? []).some(x => /^no$/i.test(String(x.id ?
 export function creatureRowHtml(x, n = 0) {
   const num = String(x.num ?? "") || String(n + 1), name = x.hideName ? "" : String(x.label ?? "");
   const why = x.why ? `<span class="why">${esc(x.why)}</span>` : "";
-  // the name on a hover stays only where the name is shown (t264's list: a long name cut by its ellipsis); never for a hidden one
-  return `<button type="button" class="lb-opt lb-cr${x.why ? " two" : ""}${x.on ? " on" : ""}${x.cls ? ` ${esc(x.cls)}` : ""}" data-id="${esc(x.id)}" aria-label="${esc(name || `Creature ${num}`)}"${x.on ? ' aria-pressed="true"' : ""}${name ? ` data-tooltip="${esc(name)}"` : ""}${x.off ? " disabled" : ""}>`
+  // v0.0.597 (playtest 20, 5-tooltip.png: "Durgan" on a hover; the tooltip rule, t264): no hover name (v0.0.592 kept one where the name is shown);
+  // its aria-label names it
+  return `<button type="button" class="lb-opt lb-cr${x.why ? " two" : ""}${x.on ? " on" : ""}${x.cls ? ` ${esc(x.cls)}` : ""}" data-id="${esc(x.id)}" aria-label="${esc(name || `Creature ${num}`)}"${x.on ? ' aria-pressed="true"' : ""}${x.off ? " disabled" : ""}>`
     + `<img src="${esc(x.img)}" alt=""><b class="n">${esc(num)}</b>${name || why ? `<span class="tx">${name ? `<span class="nm">${esc(name)}</span>` : ""}${why}</span>` : ""}</button>`;
 }
 /** The list of creature rows (the frame's options band, its class): two columns; four when no name is shown (P22). Pure. */

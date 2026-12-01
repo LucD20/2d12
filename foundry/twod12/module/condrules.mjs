@@ -58,6 +58,8 @@ export function bleedText(b) {
   const dc = Number(b?.dc) && Number(b.dc) !== 13 ? `; DC ${b.dc}` : "";
   return `Lingering [${pool === "M" ? "R" : "V"}] ${b?.dmg ?? ""}${b?.sub ? ` ${b.sub}` : ""} (${attrs}${dc})`;
 }
+/** Pure (v0.0.597): a Lingering without its word, for a line already titled Lingering (the HUD's Situational tab): "[V] 1d6 Ho (Bo/In)". */
+export const lingeringTag = b => bleedText(b).replace(/^Lingering\s+/, "");
 /** The Bleed of an applied effect: the card's own values (the flag "bleed", from @Condition[bleed|dmg:...]) over the condition's setting. */
 export function bleedOf(e) {
   const base = (flagOf(e, "bleeds") ?? [])[0] ?? null, over = flagOf(e, "bleed") ?? null;

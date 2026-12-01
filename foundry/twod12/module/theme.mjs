@@ -49,14 +49,30 @@ export function interfaceTheme(body = globalThis.document?.body, prefersLight = 
   if (c?.contains("theme-dark")) return "dark";
   return prefersLight() ? "light" : "dark";
 }
+// v0.0.597 (playtest 20, 4-triggered.png: a white "Triggered" line in dark mode): the Reaction chain is written after a card, outside it
+// (moment.mjs attachReactionChain), so it carries the Interface's theme itself, as the cards do
+const CHAT_THEMED = ".twod12.chat, .twod12-rx-chain";
 export function themeChatCards(root, theme = interfaceTheme()) {
-  const cards = root?.matches?.(".twod12.chat") ? [root] : [...(root?.querySelectorAll?.(".twod12.chat") ?? [])];
+  const cards = root?.matches?.(CHAT_THEMED) ? [root] : [...(root?.querySelectorAll?.(CHAT_THEMED) ?? [])];
   for (const el of cards) {
     if (!el.closest?.(".chat-message") || el.closest?.('.chat-popout, [id^="chat-popout"]')) continue;
     el.classList.add("themed");
     el.classList.toggle("theme-dark", theme === "dark");
     el.classList.toggle("theme-light", theme === "light");
   }
+}
+/**
+ * v0.0.597 (playtest 20: "the PC sheets are light" with the interface dark): what decides each surface's scheme, for the console
+ * (game.twod12.themeInfo()): Foundry's two settings, the browser's, <body>'s class (the chat, the HUD, the strip, the stack) and each open sheet's
+ * (the sheets and windows follow the Applications setting, or a sheet's own theme).
+ */
+export function themeInfo() {
+  let cs = {}; try { cs = game.settings.get("core", "uiConfig")?.colorScheme ?? {}; } catch (e) { cs = {}; }
+  const scheme = el => (el?.classList?.contains("theme-dark") ? "dark" : el?.classList?.contains("theme-light") ? "light" : "none (inherits)");
+  const sheets = [...(globalThis.foundry?.applications?.instances?.values?.() ?? [])].filter(a => a?.element?.classList?.contains?.("twod12-actor")).map(a => `${a.title}: ${scheme(a.element)}`);
+  const info = { applicationsSetting: cs.applications || "default (the browser's)", interfaceSetting: cs.interface || "default (the browser's)", browserPrefers: globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light", body: scheme(globalThis.document?.body), interfaceUsed: interfaceTheme(), sheets };
+  console.log("twod12 | themes:", info);
+  return info;
 }
 /** Phase 2.5: sync Foundry's Interface theme onto body-mounted HUD/Stack/Carousel/Toolbox portals. */
 export function themePortals(root = globalThis.document, theme = interfaceTheme()) {

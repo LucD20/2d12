@@ -215,6 +215,26 @@
   border-radius: 1px;
 }
 
+/* v0.0.597 (checklist bp-log FAIL: a Minion's sheet "still looks like a single bar"): its ticks drawn as separate boxes, the ones left filled */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge .ps2-track.tk {
+  gap: 4px;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge .ps2-track.tk::before {
+  display: none;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge .ps2-track.tk i.tc {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 9px;
+  background: var(--ui-pip-empty-bg);
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gauge .ps2-track.tk i.tc.on {
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px var(--c);
+}
+
 /* Rally Pips */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-rpips i {
   border-color: var(--ui-rule-gold);

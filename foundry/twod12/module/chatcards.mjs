@@ -282,11 +282,13 @@ export function resultStripHtml(r, { hide = false, id = "r0", save = false } = {
   return `<div class="cc-res"><button type="button" class="cc-res-hd" data-cc-toggle="${esc(id)}" aria-expanded="false">${pill}<b class="cc-res-tot">${esc(r.total)}</b>${vs}${tag}${chevSvg}</button>${ladderHtml(save ? { ...r, crit: false, dcLabel: "DC" } : r, { hide, id })}</div>`;
 }
 
+/** Pure: a card title's size by its length (the head's rule; v0.0.597: the damage card's too, so a long Lingering title wraps, smaller, never cut). */
+export const nameCls = name => { const n = String(name ?? "").length; return n >= 20 ? " xlong" : n >= 14 ? " long" : ""; };
 export function headHtml(m, { cardBtn = true } = {}) {
   const fqKey = isRxCost(m) ? "reaction" : (m.freq || "");
   const chip = [FREQ[m.freq] ?? "", m.cost].filter(Boolean).join(" · ");
   const fqDot = fqKey && fqKey !== "none" ? `<i class="cc-fq fq-${esc(fqKey)}" aria-hidden="true"></i>` : "";
-  const nlen = String(m.name ?? "").length, ncls = nlen >= 20 ? " xlong" : nlen >= 14 ? " long" : "";
+  const ncls = nameCls(m.name);
   const title = cardBtn
     ? `<button type="button" class="cc-name${ncls}" data-twod12="ccCard">${esc(m.name)}${m.auto ?? ""}</button>`
     : `<b class="cc-name${ncls}">${esc(m.name)}${m.auto ?? ""}</b>`;
@@ -871,11 +873,11 @@ export function damageCardHtml(m, view = FULL_VIEW) {
       const t = (top.comps ?? []).filter(c => (c.pool || "B") === p).reduce((a, c) => a + (Number(c.total) || 0), 0);
       return t ? `<span class="cc-sp">${poolIc(p)} <b>${t}</b></span>` : "";
     }).filter(Boolean).join(" ") || `<b>${sum(top.comps)}</b>`;
-    const headRow = `<div class="cc-dstrip-hd"><b class="cc-name">${esc(m.name)}</b><button type="button" class="cc-dstrip-dmg" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${poolSummary}${chevSvg}</button></div><div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
+    const headRow = `<div class="cc-dstrip-hd"><b class="cc-name${nameCls(m.name)}">${esc(m.name)}</b><button type="button" class="cc-dstrip-dmg" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${poolSummary}${chevSvg}</button></div><div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
     const tgtRows = rows.length ? `<div class="cc-trows">${rows.map((_, i) => rowHtml(i)).join("")}</div>` : noTgt;
     return `<div class="cc-card cc-dmg cc-m-dmg">${headRow}${tgtRows}${note}${all}${des}${pf}</div>`;
   }
-  return `<div class="cc-card cc-dmg cc-m-dmg"><div class="cc-dhead"><b class="cc-name">${esc(m.name)}</b></div>${body}${note}${all}${noTgt}${des}${pf}</div>`;
+  return `<div class="cc-card cc-dmg cc-m-dmg"><div class="cc-dhead"><b class="cc-name${nameCls(m.name)}">${esc(m.name)}</b></div>${body}${note}${all}${noTgt}${des}${pf}</div>`;
 }
 /** The Save card's damage: always a part under its rows (its rows already name each creature). */
 export function dmgAsPart(d, view = FULL_VIEW) {

@@ -90,7 +90,7 @@ export function dmgModel(s) {
  * Post a damage message. groups: [{ tier, crit, comps, fx, riders (HTML) }]; targets: [{ uuid, name, tier, crit, g (its group) }].
  * comps: [{ pool, sub, nl, total, formula, dice, kind, src, emp, label }]. The old flags (dmgCard / damage) stay for the modules that read them.
  */
-export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, lines = null }) {   // v0.0.315: note (a short line, no ↳ box: Bleed's Save), noNl (no Lethal tag)
+export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null }) {   // v0.0.315: note (a short line, no ↳ box: Bleed's Save), noNl (no Lethal tag)
   const rows = targets.map(t => {
     const g = Number.isInteger(t.g) ? t.g : Math.max(0, groups.findIndex(x => x.tier === t.tier));
     const p = rowPreview(groups[g]?.comps ?? [], actorOf(t.uuid));
@@ -102,7 +102,8 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
   const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
   const first = gs[0];
   // v0.0.388: into a card that draws its damage (an attack or Save card); an old card (no card model) still gets a damage message
-  if (into && ["attack", "save"].includes(into.getFlag?.(F, "cc")?.kind) && typeof into.update === "function") return writeInto(into, state, rolls, { replace });
+  // v0.0.597 (fresh, a retarget's damage): the old rows go as with replace, the card's rolls stay (its attack roll among them)
+  if (into && ["attack", "save"].includes(into.getFlag?.(F, "cc")?.kind) && typeof into.update === "function") return writeInto(into, state, rolls, { replace: replace || fresh, keepRolls: fresh && !replace });
   return ChatMessage.create({
     speaker: ChatMessage.getSpeaker(actor ? { actor } : {}), rolls, content: CC.cardContent(dmgModel(state)),
     flags: { [F]: { ccDmg: state, cc: dmgModel(state), damage: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl })),
@@ -128,13 +129,13 @@ export function mergeDamage(old, add) {
   });
   return s;
 }
-async function writeInto(msg, state, rolls = [], { replace = false } = {}) {
+async function writeInto(msg, state, rolls = [], { replace = false, keepRolls = false } = {}) {
   const prev = replace ? null : msg.getFlag(F, "ccDmg"), old = Array.isArray(prev?.rows) && Array.isArray(prev?.groups) ? prev : null;
   const s = mergeDamage(old, { ...state, srcId: msg.id });
   try { if (game.dice3d && rolls.length) await Promise.all(rolls.map(r => game.dice3d.showForRoll(r, game.user, true))); } catch (e) { console.warn("twod12 | Dice So Nice", e); }
   const cc = msg.getFlag(F, "cc"), next = { ...cc, dmg: dmgModel(s) }, first = s.groups[0];
   const keep = (msg.rolls ?? []).map(r => JSON.stringify(r.toJSON ? r.toJSON() : r)), added = rolls.map(r => JSON.stringify(r.toJSON ? r.toJSON() : r));
-  await msg.update({ content: CC.replaceCard(msg.content, cc, next), rolls: replace ? added : [...keep, ...added], [`flags.${F}.ccDmg`]: s, [`flags.${F}.cc`]: next,
+  await msg.update({ content: CC.replaceCard(msg.content, cc, next), rolls: replace && !keepRolls ? added : [...keep, ...added], [`flags.${F}.ccDmg`]: s, [`flags.${F}.cc`]: next,
     [`flags.${F}.damage`]: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl })) });
   return msg;
 }

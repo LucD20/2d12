@@ -130,7 +130,9 @@ export function turnsOf(log, { all = false } = {}) {
   const map = new Map();
   for (const e of log) {
     if (e.off && !all) continue;
-    const key = `${e.r}:${e.t}`;
+    // v0.0.597 (playtest 20: Durgan's round 3 line had no "[AP 4/4]"): a turn is its round and its creature, not the tracker's index, which moves
+    // when the order changes during the round (a creature removed, a swap): the lines written before a change and the turn's end stay one turn
+    const key = e.own?.id ? `${e.r}:${e.own.id}` : `${e.r}:#${e.t}`;
     if (!map.has(key)) map.set(key, { r: e.r, t: e.t, own: e.own, items: [] });
     map.get(key).items.push(e);
   }
@@ -465,7 +467,9 @@ let seq = 0;
 export function logUpdate(log, op, hadArray = false, now = Date.now()) {
   const P = `flags.${F}.${LINES}`, upd = {};
   if (hadArray) { log.forEach((e, k) => { upd[`${P}.${e.id}`] = { ...e, s: e.s ?? k }; }); Object.assign(upd, unset(`flags.${F}.${FLAG}`)); }
-  const patch = (e, ch) => { if (upd[`${P}.${e.id}`]) Object.assign(upd[`${P}.${e.id}`], ch); else for (const [k, v] of Object.entries(ch)) upd[`${P}.${e.id}.${k}`] = v; };
+  // v0.0.597: a key may be a path ("d.tg": a retarget's new targets)
+  const setIn = (o, k, v) => { const ks = String(k).split("."), last = ks.pop(); let x = o; for (const p of ks) { x[p] = x[p] && typeof x[p] === "object" ? { ...x[p] } : {}; x = x[p]; } x[last] = v; };
+  const patch = (e, ch) => { if (upd[`${P}.${e.id}`]) { for (const [k, v] of Object.entries(ch)) setIn(upd[`${P}.${e.id}`], k, v); } else for (const [k, v] of Object.entries(ch)) upd[`${P}.${e.id}.${k}`] = v; };
   if (op.type === "add") { seq = Math.max(seq + 1, now); upd[`${P}.${op.entry.id}`] = { ...op.entry, s: seq }; }
   else if (op.type === "patch") { const e = log.find(x => x.id === op.id); if (e) patch(e, op.changes); }
   else if (op.type === "voidTurn") for (const e of log) { if (e.r === op.r && e.t === op.t && !e.off) patch(e, { off: true, why: op.why ?? "" }); }
@@ -504,17 +508,22 @@ export function logLine(k, who, d = {}, id = null) {
   return send({ type: "add", entry }, combat);
 }
 
-/** An Action was used: name, AP, targets with tier/crit, Save, free, Reaction, plus optional roll math & triggered card lines. */
-export function logAction(actor, item, { ap = 0, targets = [], save = "", free = false, roll = null, cardLines = null } = {}) {
+/** Pure: one target of an Action as the log writes it (v0.0.597: shared with a retarget's patch). */
+export const tgEntry = t => ({ id: idOf(t.uuid) || t.id || "", name: cleanCreatureName(t.name), tier: t.tier ?? null, ...(t.crit ? { crit: true } : {}), ...(t.flank ? { flank: t.flank } : {}), ...(t.flankCancel ? { flankCancel: true } : {}) });
+/** Pure (v0.0.597, playtest 20: "Pass Through vs GW2"): the targets without the user itself (its token's or actor's uuid). */
+export const withoutSelf = (targets, selfUuids = []) => { const own = new Set((selfUuids ?? []).filter(Boolean)); return (targets ?? []).filter(t => !own.has(t?.uuid)); };
+/** An Action was used: name, AP, targets with tier/crit, Save, free, Reaction, plus optional roll math & triggered card lines. id: the line's own
+ *  (v0.0.597: kept on the Action's card, so a retarget can rename its targets). */
+export function logAction(actor, item, { ap = 0, targets = [], save = "", free = false, roll = null, cardLines = null, id = null } = {}) {
   const multiAp = new Set((item?.system?.versions ?? []).map(v => v.ap)).size > 1;
   const payload = {
     name: item?.name ?? "?", ap, multiAp,
-    tg: targets.map(t => ({ id: idOf(t.uuid) || t.id || "", name: cleanCreatureName(t.name), tier: t.tier ?? null, ...(t.crit ? { crit: true } : {}), ...(t.flank ? { flank: t.flank } : {}), ...(t.flankCancel ? { flankCancel: true } : {}) })),
+    tg: targets.map(tgEntry),
     save, free, react: !!item?.system?.reaction
   };
   if (roll) payload.roll = roll;
   if (cardLines?.length) payload.cardLines = cardLines;
-  logLine("act", refOf(actor), payload);
+  logLine("act", refOf(actor), payload, id || null);
 }
 export const logMove = (actor, mode, n, setup = "") => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: Math.round(n * 100) / 100, ...(setup ? { setup } : {}) }, id); return id; };
 export const logPush = (origin, target, mode, n, note = "") => logLine("push", refOf(origin), { target: refOf(target), mode, n, note });
@@ -645,10 +654,29 @@ let archiveChain = Promise.resolve();
 export function archivedEncounters() {
   try { const a = game.settings.get(F, ARCHIVE); return Array.isArray(a) ? a : []; } catch (e) { return []; }
 }
+/**
+ * Pure (v0.0.597, playtest 20: the fight ended in Durgan's turn, whose line had no "[AP 4/4]"): the turn still running when the log is read (the
+ * encounter ended in it, or a report copied during it) gets its AP line, read now, unless it has one. open = { r, t, own, apSpent, apMax, apKept }.
+ */
+export function closeOpenTurn(log, open) {
+  const list = log ?? [];
+  if (!open?.own?.id || !(Number(open.r) >= 1)) return list;
+  if (list.some(e => e.k === "turn" && e.r === open.r && e.own?.id === open.own.id)) return list;
+  return [...list, { id: `open-${open.r}-${open.own.id}`, r: open.r, t: open.t ?? 0, own: open.own, k: "turn", who: open.own, d: { apSpent: Number(open.apSpent) || 0, apMax: Number(open.apMax) || 0, apKept: Number(open.apKept) || 0, open: true } }];
+}
+/** The combat's current turn, for closeOpenTurn (null when none). */
+async function openTurnOf(combat) {
+  const c = combat?.combatant;
+  if (!combat?.started || !c) return null;
+  try {
+    const CB = await import("./combat.mjs"), max = CB.apPerTurn(c), left = CB.getAP(c);
+    return { r: combat.round, t: combat.turn, own: { id: c.tokenId ?? c.actorId ?? "", name: cleanCreatureName(c.token?.name ?? c.name) }, apSpent: Math.max(0, max - left), apMax: max, apKept: left };
+  } catch (e) { return null; }
+}
 export function archiveCombat(combat, outcome = "") {
   if (!game.user?.isActiveGM || !combat?.started) return Promise.resolve(null);
-  const log = logOf(combat);
-  if (!log.length) return Promise.resolve(null);
+  const log0 = logOf(combat), openP = openTurnOf(combat);
+  if (!log0.length) return Promise.resolve(null);
   const creatures = unifiedCreatures(combat);
   const foes = creatures.filter(c => c.side !== "pc").map(c => c.name);
   const uniqFoes = foeTitle(foes);   // v0.0.532 (playtest 11: the title left out the Ogre Chieftain): every kind, not the first three
@@ -656,11 +684,11 @@ export function archiveCombat(combat, outcome = "") {
   const baseEntry = {
     id, savedAt: Date.now(),
     label: uniqFoes ? `vs ${uniqFoes}` : `Combat (${combat.round ?? 1} rd)`,
-    outcome, rounds: Math.max(1, Number(combat.round) || 1), creatures, log
+    outcome, rounds: Math.max(1, Number(combat.round) || 1), creatures, log: log0
   };
   const task = archiveChain.then(async () => {
     const existing = archivedEncounters().find(x => x.id === id);
-    const entry = { ...baseEntry, outcome: outcome || existing?.outcome || "" };
+    const entry = { ...baseEntry, log: closeOpenTurn(log0, await openP), outcome: outcome || existing?.outcome || "" };
     const next = [entry, ...archivedEncounters().filter(x => x.id !== id)].slice(0, MAX_ARCHIVE);
     try { await game.settings.set(F, ARCHIVE, next); } catch (e) { console.warn("twod12 | archive encounter", e); }
     return entry;
@@ -683,7 +711,7 @@ export function updateArchiveOutcome(combatId, outcome) {
 }
 export async function copyEncounterReport(combatOrArchive, { fmt = "analysis" } = {}) {
   const isArch = combatOrArchive && Array.isArray(combatOrArchive.log);
-  const log = isArch ? combatOrArchive.log : logOf(combatOrArchive);
+  const log = isArch ? combatOrArchive.log : closeOpenTurn(logOf(combatOrArchive), await openTurnOf(combatOrArchive));   // v0.0.597: the running turn's AP
   const creatures = isArch ? (combatOrArchive.creatures ?? []) : unifiedCreatures(combatOrArchive);
   const title = isArch ? combatOrArchive.label : "Active Combat";
   const outcome = isArch ? (combatOrArchive.outcome ?? "") : "";

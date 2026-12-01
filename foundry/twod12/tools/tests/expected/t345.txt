@@ -1,8 +1,8 @@
 --- (1) a row of the list (R7 / P1 C)
-<button type="button" class="lb-opt lb-cr" data-id="t1" aria-label="Orc Warrior" data-tooltip="Orc Warrior"><img src="o.png" alt=""><b class="n">1</b><span class="tx"><span class="nm">Orc Warrior</span></span></button>
+<button type="button" class="lb-opt lb-cr" data-id="t1" aria-label="Orc Warrior"><img src="o.png" alt=""><b class="n">1</b><span class="tx"><span class="nm">Orc Warrior</span></span></button>
 hidden name: <button type="button" class="lb-opt lb-cr" data-id="t2" aria-label="Creature 4"><img src="g.png" alt=""><b class="n">4</b></button>
 its name nowhere when hidden: true
-a reason, chosen, off: <button type="button" class="lb-opt lb-cr two on" data-id="t3" aria-label="Goblin Sneak 3" aria-pressed="true" data-tooltip="Goblin Sneak 3" disabled><img src="s.png" alt=""><b class="n">3</b><span class="tx"><span class="nm">Goblin Sneak 3</span><span class="why">Too close</span></span></button>
+a reason, chosen, off: <button type="button" class="lb-opt lb-cr two on" data-id="t3" aria-label="Goblin Sneak 3" aria-pressed="true" disabled><img src="s.png" alt=""><b class="n">3</b><span class="tx"><span class="nm">Goblin Sneak 3</span><span class="why">Too close</span></span></button>
 hidden with a reason keeps the reason: |2|Too far|
 --- (2) the pick bar: pictures make the list; all names hidden: four columns (P22)
 the list's band: true | two rows: 2 | Cancel last: true

@@ -306,16 +306,18 @@
 .twod12-type .twod12.rolldlg .rd-quick,
 .twod12-type .twod12.rolldlg .rd-quick.tight {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;   /* v0.0.597: on a narrow window the buttons go to a second line rather than being cut */
   align-items: center;
   gap: 4px;
   margin: 0;
   width: 100%;
   overflow: visible;
 }
+/* v0.0.597 (playtest 20: "too wide", "Empowered" cut): each button as wide as its word (they were all one width, the longest word cut) */
 .twod12-type .twod12.rolldlg .rd-quick.tight .rd-qb {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 0 0 auto;
+  min-width: max-content;
+  width: auto;
   min-height: 24px;
   height: auto;
   display: inline-flex;
@@ -323,7 +325,7 @@
   justify-content: center;
   gap: 4px;
   white-space: nowrap;
-  padding: 3px 5px;
+  padding: 3px 7px;
   background: var(--ui-panel);
   color: var(--ui-ink);
   border: 1px solid var(--ui-border);
@@ -336,7 +338,8 @@
   cursor: pointer;
 }
 .twod12-type .twod12.rolldlg .rd-quick.tight .rd-qb.rd-qb-num {
-  flex: 0 0 36px;
+  flex: 0 0 32px;
+  min-width: 32px;
   padding: 3px 0;
 }
 .twod12-type .twod12.rolldlg .rd-quick.tight .rd-qb:hover:not(:disabled) {
@@ -366,6 +369,7 @@
 /* Single-Line +N off Toggle & Drawer */
 .twod12-type .twod12.rolldlg .rd-offtog {
   flex: 0 0 auto;
+  margin-left: auto;   /* v0.0.597: at the row's right end, the buttons no longer stretched to reach it */
   border: 0;
   background: transparent;
   color: var(--ui-mute);

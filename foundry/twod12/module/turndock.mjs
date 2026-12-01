@@ -204,15 +204,42 @@ function padLog(px) {
   if (padded && padded !== log) { padded.style.paddingBottom = ""; padded = null; }
   if (log) { log.style.paddingBottom = `${px}px`; padded = log; }
 }
+/**
+ * Pure (v0.0.597, playtest 20: "The X Turn tracker shows only at the end of the turn"): where the dock floats when the chat's input isn't on
+ * screen (the sidebar collapsed or on another tab): at the right, beside the sidebar's edge, just above the HUD (or the screen's bottom).
+ * W, H: the window; hudTop: the HUD's top (null: none); rightEdge: the sidebar's left edge (W: none).
+ */
+export function floatBox({ W, H, hudTop = null, rightEdge = null, width = 270 }) {
+  const edge = Number.isFinite(rightEdge) && rightEdge > W * 0.5 ? rightEdge : W;
+  const w = Math.max(180, Math.min(width, W - 16));
+  const left = Math.max(8, Math.round(edge - 8 - w));
+  const bottom = Math.max(8, Math.round(H - (Number.isFinite(hudTop) && hudTop > H * 0.4 ? hudTop : H) + 8));
+  return { left, width: w, bottom };
+}
+function floatDock(dock) {
+  const W = window.innerWidth, H = window.innerHeight, vr = el => { const r = el?.getBoundingClientRect?.(); return r && r.width > 0 && r.height > 0 ? r : null; };
+  const hud = [...document.querySelectorAll(".twod12-hud")].map(vr).filter(Boolean).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
+  const side = [document.getElementById("sidebar"), document.getElementById("sidebar-tabs")].map(vr).filter(r => r && r.left > W * 0.5).map(r => r.left);
+  const b = floatBox({ W, H, hudTop: hud ? hud.top : null, rightEdge: side.length ? Math.min(...side) : null });
+  dock.style.display = "";
+  dock.style.left = `${b.left}px`;
+  dock.style.width = `${b.width}px`;
+  dock.style.bottom = `${b.bottom}px`;
+  dock.classList.add("floating");
+  padLog(0);
+}
 export function placeDock() {
   if (typeof document === "undefined") return;
   const dock = document.getElementById("twod12-dock");
   if (!dock) return;
-  // v0.0.371 (Lucas: "while the chat is collapsed, the dock appears at the top"): no dock while the sidebar is collapsed, nor when the
-  // chat's input is measured somewhere absurd (an animation, a hidden floating input): it waits for the chat to open again
+  if (dock.hidden) { dock.style.display = "none"; padLog(0); return; }
+  // v0.0.371 (Lucas: "while the chat is collapsed, the dock appears at the top"): not on the chat's input while the sidebar is collapsed, nor
+  // when the input is measured somewhere absurd (an animation, a hidden floating input). v0.0.597 (playtest 20: Lucas plays with the chat
+  // closed and saw the tracker only as the End of Turn line): then it floats at the right, above the HUD, so the turn can be followed
   const collapsed = globalThis.ui?.sidebar?.expanded === false || !!document.querySelector("#sidebar.collapsed");
-  const form = dock.hidden || collapsed ? null : chatInput();
-  if (!form || form.getBoundingClientRect().top < window.innerHeight / 3) { dock.style.display = "none"; padLog(0); return; }
+  const form = collapsed ? null : chatInput();
+  if (!form || form.getBoundingClientRect().top < window.innerHeight / 3) { floatDock(dock); return; }
+  dock.classList.remove("floating");
   dock.style.display = "";
   const r = form.getBoundingClientRect();
   dock.style.left = `${Math.round(r.left)}px`;
@@ -238,7 +265,9 @@ export function renderDock() {
 export function dockInfo() {
   const form = chatInput(), exp = document.querySelector('[data-action="export"]'), btn = document.querySelector(".twod12-turnbtn");
   const where = el => (el ? `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}.${[...el.classList].join(".")} in ${el.closest("#sidebar") ? "the sidebar" : (el.closest("#chat-notifications") ? "#chat-notifications" : el.parentElement?.id || el.parentElement?.className || "?")}` : "none");
-  const info = { input: where(form), exportButton: where(exp), turnButton: where(btn), turnButtonParent: where(btn?.parentElement), dock: document.getElementById("twod12-dock")?.style.cssText ?? "none" };
+  const d = document.getElementById("twod12-dock");   // v0.0.597: whether it is drawn at all (the setting, the combat, an empty dock) and where
+  const info = { input: where(form), exportButton: where(exp), turnButton: where(btn), turnButtonParent: where(btn?.parentElement), dock: d?.style.cssText ?? "none",
+    shownSetting: shown(), hidden: !!d?.hidden, floating: !!d?.classList?.contains("floating"), drawn: (d?.innerHTML?.length ?? 0) > 0, combatStarted: !!game.combat?.started };
   console.log("twod12 | Turn Breakdown:", info);
   return info;
 }
@@ -292,7 +321,7 @@ export function registerTurnDock({ pendingSteps: ps } = {}) {
   // registered at ready (twod12.mjs): the chat and the Journal tab are already drawn
   if (typeof document !== "undefined") { try { ensureTurnButtons(); const j = document.querySelector("#journal"); if (j) journalExport(j); } catch (e) { /* drawn on their next render */ } drawSoon(); }
   // v0.0.363: the dock follows the chat input (the sidebar opened, closed or on another tab, the window resized)
-  for (const h of ["collapseSidebar", "changeSidebarTab", "renderSidebar", "renderChatLog"]) Hooks.on(h, () => { placeSoon(); setTimeout(placeDock, 450); });
+  for (const h of ["collapseSidebar", "changeSidebarTab", "renderSidebar", "renderChatLog", "controlToken"]) Hooks.on(h, () => { placeSoon(); setTimeout(placeDock, 450); });   // v0.0.597: controlToken (the HUD under a floating dock shows or hides)
   if (typeof window !== "undefined") window.addEventListener("resize", placeSoon);
   // v0.0.364: Foundry redraws the chat's buttons on its own (a part of the chat, the input moving to the floating area): watch for them
   if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") new MutationObserver(muts => { if (muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('[data-action="export"]') || n.querySelector?.('[data-action="export"]'))))) turnButtonsSoon(); }).observe(document.body, { childList: true, subtree: true });

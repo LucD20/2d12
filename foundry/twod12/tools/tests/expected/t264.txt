@@ -1,4 +1,4 @@
-hover texts left: 32
+hover texts left: 31
   module/actioncard.mjs: data-tooltip="${esc(b.why)}"` : ""}><button type="button" class="ap-vb
   module/actions.mjs: data-tooltip="${esc(m.why ?? "")}"><i class="fa-solid ${esc(m.icon ?? 
   module/actions.mjs: data-tooltip="${esc(n.why ?? "")}"><i class="fa-solid ${esc(n.icon ?? 
@@ -18,7 +18,6 @@ hover texts left: 32
   module/hudview.mjs: title="${esc(s.why || "")}">${esc(shortLabel(l, s))}</button>`
   module/initview.mjs: data-tooltip="From an effect: ${esc(by)}"` : ""}>${label}</button>`; 
   module/moment.mjs: data-tooltip="${b.back.start && b.back.steps < b.back.total ? `Move ${
-  module/pickbar.mjs: data-tooltip="${esc(name)}"` : ""}${x.off ? " disabled" : ""}>`
   module/pickbar.mjs: data-tooltip="${esc(x.tip)}"` : ""}${x.off ? " disabled" : ""}>${esc(x
   module/pickwindow.mjs: data-tooltip="${esc(o.tip)}"` : ""}${o.style ? ` style="${esc(o.style)
   module/rolldlg.mjs: data-tooltip="${esc(tip)}"` : ""}>${pip(c)}<span class="rd-clabel">${e
@@ -26,7 +25,7 @@ hover texts left: 32
   module/rolldlg.mjs: data-tooltip="${esc(n.why)}"` : ""}>${esc(n.text)}</span>`;
   templates/actor-sheet-pc.hbs: data-tooltip="Unloaded: Reload first (1 AP)" aria-label="{{name}}: unl
   templates/actor-sheet-pc.hbs: data-tooltip="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}} (click
-  templates/actor-sheet-pc.hbs: data-tooltip="{{tip}}"><i class="l" style="width:{{seg.lethal}}%"></i>
+  templates/actor-sheet-pc.hbs: data-tooltip="{{tip}}">{{#if ticks}}{{#each cells}}<i class="tc{{#if o
   templates/actor-sheet-pc.hbs: data-tooltip="{{keepOff}}"{{/if}}>Keep fighting</button>
   templates/actor-sheet-pc.hbs: data-tooltip="{{collapseOff}}"{{/if}}>{{collapseWord}}</button>
   templates/actor-sheet-pc.hbs: data-tooltip="{{offWhy}} (click to use it anyway)"{{else}}{{#if weapon

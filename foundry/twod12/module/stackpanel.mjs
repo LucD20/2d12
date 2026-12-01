@@ -163,7 +163,54 @@ function ensureHost() {
   return host;
 }
 
+/* ------------------------------------------------------------------ v0.0.597 (playtest 20): the window can be dragged, per client */
+/** Pure: a dragged place kept on screen: the panel's top-left so that its title bar stays reachable (8 px from each edge). */
+export function clampStackPos({ left, top, w = 340, h = 120, W = 1920, H = 1080 } = {}) {
+  const ww = Math.max(0, Number(w) || 0), hh = Math.max(0, Number(h) || 0);
+  const x = Math.min(Math.max(8, Number(left) || 0), Math.max(8, W - ww - 8));
+  const y = Math.min(Math.max(8, Number(top) || 0), Math.max(8, H - Math.min(hh, 40) - 8));
+  return { left: Math.round(x), top: Math.round(y) };
+}
+const savedPos = () => { try { const p = globalThis.game?.settings?.get?.("twod12", "stackPos"); return p && Number.isFinite(p.left) && Number.isFinite(p.top) ? p : null; } catch (e) { return null; } };
+const savePos = async p => { try { await globalThis.game?.settings?.set?.("twod12", "stackPos", p ?? {}); } catch (e) { /* not registered */ } };
+/** The saved place (none: the default, at the right above the HUD, from the stylesheet). */
+function placeHost(host) {
+  const p = savedPos();
+  if (!p) { host.classList.remove("moved"); host.style.left = ""; host.style.top = ""; return; }
+  const r = host.getBoundingClientRect();
+  const c = clampStackPos({ left: p.left, top: p.top, w: r.width || 340, h: r.height || 120, W: window.innerWidth, H: window.innerHeight });
+  host.classList.add("moved");
+  host.style.left = `${c.left}px`;
+  host.style.top = `${c.top}px`;
+}
+function bindDrag(host) {
+  const head = host.querySelector(".st-head");
+  if (!head) return;
+  head.addEventListener("dblclick", async ev => { ev.preventDefault(); await savePos(null); placeHost(host); });
+  head.addEventListener("pointerdown", ev => {
+    if (ev.button !== 0) return;
+    const r = host.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top;
+    let moved = false;
+    const move = e => {
+      const c = clampStackPos({ left: e.clientX - dx, top: e.clientY - dy, w: r.width, h: r.height, W: window.innerWidth, H: window.innerHeight });
+      if (!moved && Math.hypot(e.clientX - ev.clientX, e.clientY - ev.clientY) < 3) return;
+      moved = true;
+      host.classList.add("moved");
+      host.style.left = `${c.left}px`;
+      host.style.top = `${c.top}px`;
+    };
+    const up = async () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      if (moved) await savePos({ left: parseFloat(host.style.left) || 0, top: parseFloat(host.style.top) || 0 });
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  });
+}
+
 function bindPanel(host) {
+  bindDrag(host);
   host.querySelectorAll("[data-st-act]").forEach(btn => {
     btn.addEventListener("click", async ev => {
       ev.preventDefault();
@@ -197,7 +244,7 @@ export function renderStackPanel() {
   });
   host.innerHTML = html;
   host.hidden = !html;
-  if (html) bindPanel(host);
+  if (html) { bindPanel(host); placeHost(host); }
 }
 
 /** Syncs a moment state into (or out of) the live Stack Panel. */
@@ -217,6 +264,8 @@ export function dropStackMoment(id) {
 export function registerStackPanel(h) {
   handlers = h;
   if (typeof Hooks === "undefined") return;
+  // v0.0.597: where this client dragged the window ({}: the default place; a double-click on its title bar goes back to it)
+  try { if (!globalThis.game?.settings?.settings?.has?.("twod12.stackPos")) game.settings.register("twod12", "stackPos", { scope: "client", config: false, type: Object, default: {} }); } catch (e) { console.warn("twod12 | stack position", e); }
   Hooks.on("canvasReady", () => {
     active.clear();
     for (const m of globalThis.game?.messages?.contents?.slice(-30) ?? []) {

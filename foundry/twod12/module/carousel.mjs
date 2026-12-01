@@ -361,7 +361,9 @@ export function registerCarousel() {
     if (a && game.combat?.combatants?.some?.(c => c.actor === a)) poke();
   });
   Hooks.on("updateToken", doc => { if (game.combat?.combatants?.some?.(c => c.tokenId === doc.id)) poke(); });
-  for (const h of ["createChatMessage", "updateChatMessage"]) Hooks.on(h, msg => { if (msg?.getFlag?.(F, "rx") && game.combat) poke(); });
+  // v0.0.597 (playtest 20: "After Pass, the R on the combat strip stays"): a moment where every Reaction was passed deletes its message
+  // (moment.mjs, v0.0.392) without updating it, so the strip is drawn again on the deletion too
+  for (const h of ["createChatMessage", "updateChatMessage", "deleteChatMessage"]) Hooks.on(h, msg => { if (msg?.getFlag?.(F, "rx") && game.combat) poke(); });
   Hooks.on("targetToken", (user, token, targeted) => {
     if (user !== game.user) return;
     const plate = document.querySelector(`#twod12-carousel .tp[data-token-id="${CSS.escape(token.id)}"]`);

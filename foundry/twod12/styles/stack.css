@@ -82,16 +82,17 @@
 
 #twod12-stack .st-slab-h {
   display: flex;
-  align-items: center;
+  align-items: flex-start;   /* v0.0.597: a title on two lines keeps its rank and cost on its first line */
   justify-content: space-between;
   gap: 6px;
 }
 
 #twod12-stack .st-slab-l {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 #twod12-stack .st-grip {
@@ -117,28 +118,45 @@
   color: var(--ui-btn-ink-light);
 }
 
+/* v0.0.597 (playtest 20, 4-triggered.png: ": Warrior · Blood for Bl..."): the title whole, on two lines when it needs them. Foundry draws a
+   button as a centered flex box of a fixed height, so a long title was cut at both ends: here it is a block of text that wraps */
 #twod12-stack .st-name {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  line-height: 1.25;
   background: none;
   border: 0;
   padding: 0;
+  margin: 0;
   color: var(--ui-ink);
   font-size: 13px;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 #twod12-stack .st-name:hover {
   color: var(--ui-gold);
 }
 
 #twod12-stack .st-meta {
+  flex: none;
+  padding-top: 2px;
   font-size: 11px;
   color: var(--ui-mute);
   white-space: nowrap;
 }
+#twod12-stack .st-rank,
+#twod12-stack .st-grip { flex: none; margin-top: 1px; }
+
+/* v0.0.597 (playtest 20: "The Reaction window can be dragged"): its title bar is the handle; a double-click puts it back in its place */
+#twod12-stack .st-head { cursor: move; user-select: none; touch-action: none; }
+#twod12-stack.twod12-stack-host.moved { right: auto; bottom: auto; max-width: none; }
 
 #twod12-stack .st-sub {
   font-size: 12px;

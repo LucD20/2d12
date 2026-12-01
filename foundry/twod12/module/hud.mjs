@@ -291,6 +291,16 @@ async function barModel(actor, token = null) {
     const btns = basicBtns(["breakFree"]);
     if (btns.length) extras.push({ lead: statuses.has?.("grabbed") ? "Grabbed" : "Immobilized", tag: "Move", text: "", btns });
   }
+  // v0.0.597 (playtest 20: "Lingering in the Situational tab, like Prone"; book, Chapter 8, Lingering; Chapter 6, Shake Off): each Lingering it has,
+  // in the book's notation, and Shake Off's button (its Save then ends one Lingering, picked when it has several: inline.mjs handleShakeOff)
+  try {
+    const { bleedOf, lingeringTag } = await import("./condrules.mjs"), { esc } = await import("./util.mjs");
+    const lings = [...(actor.effects ?? [])].filter(e => !e.disabled).map(e => bleedOf(e)).filter(Boolean);
+    if (lings.length) {
+      const btns = basicBtns(["shakeOff"]);
+      extras.push({ lead: lings.length > 1 ? `Lingering ×${lings.length}` : "Lingering", tag: "Condition", text: esc(lings.map(lingeringTag).join(" · ")), btns });
+    }
+  } catch (e) { console.warn("twod12 | Lingering in the HUD", e); }
   try {
     if (actor.itemTypes.weapon?.length) {
       const { weaponWhere } = await import("./loadout.mjs");

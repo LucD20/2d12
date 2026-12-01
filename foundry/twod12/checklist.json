@@ -17,6 +17,22 @@
    "name": "The HUD",
    "items": [
     {
+     "id": "sit-nohover",
+     "v": "v0.0.597",
+     "title": "No hover name on a creature's picture",
+     "do": "Make Durgan Judge (the Judge question lists the creatures as pictures in his Situational tab); hover each picture.",
+     "expect": "No hover text appears (\"Durgan\" or any other name); the name is still written in the row.",
+     "rev": 1
+    },
+    {
+     "id": "sit-lingering",
+     "v": "v0.0.597",
+     "title": "Lingering in the Situational tab",
+     "do": "Give Durgan a Lingering (the Orc Warrior's Barbed Javelin at Tier 3), select him, open his Situational tab; then give him a second Lingering of another subtype.",
+     "expect": "A line \"Lingering\" with the Lingering in the book's notation (\"[V] 1d10 Pi (Bo/In)\") and a \"Shake Off · 1 AP\" button, like Prone's line; the button uses Shake Off (its Save ends it on a Tier 3). With two: \"Lingering ×2\", both listed, and Shake Off asks which one.",
+     "rev": 1
+    },
+    {
      "id": "sit-names",
      "v": "v0.0.592",
      "title": "Names that ping, Actions that open their card",
@@ -43,6 +59,14 @@
      "title": "The Turn dock is \"Kaela's Turn\"",
      "do": "Make a new world and start a combat with Kaela and an Orc Warrior. In the Orc Warrior's turn, have Kaela use Overwatch. In Kaela's turn, open the dock above the chat input (its header), use Mark Quarry, then Advance (watch the dock while she moves), and have the Orc Warrior react if it can.",
      "expect": "The header reads \"Kaela's Turn\", the round, 4 pips and \"3/4\" at her turn's start (the 4th pip faded). The first line reads \"Started with 3 AP\" and under it \"4 at the start of the encounter; Overwatch (1R) in Orc Warrior's turn\" (from round 2 on: \"4 regained at the end of round 1\"). Mark Quarry reads \"−1\" with its pips (one ringed); the Advance counts up \"N of 6 sq\" with a green dot while she moves; the Orc Warrior's Reaction sits where it happened, muted, \"(its 1R)\", with no pips. No \"Turn start +0\", no diamond after the pips, no \"Guard (unused AP)\" row. Heads in plain sentence case, the rounds as plain text. Dark and light both read.",
+     "rev": 1
+    },
+    {
+     "id": "turn-tracker-float",
+     "v": "v0.0.597",
+     "title": "The X Turn tracker during the turn, with the chat closed",
+     "do": "Start a combat with Kaela and an Orc Warrior. Collapse the sidebar (or open another tab than the chat). In Kaela's turn, use Mark Quarry, then Advance. Then open the chat tab again.",
+     "expect": "\"Kaela's Turn\" stays on screen during the turn, at the right just above the HUD (beside the sidebar's edge), and updates after each Action and while she moves; its header opens and folds it. With the chat open it sits above the chat's input as before. If it doesn't show, paste the console's `game.twod12.dockInfo()`.",
      "rev": 1
     },
     {
@@ -75,6 +99,14 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "rd-toggles",
+     "v": "v0.0.597",
+     "title": "The roll dialog's toggles fit their words",
+     "do": "Open Aveline's roll dialog for Smite (one target), then shrink the window as narrow as it goes.",
+     "expect": "Boon, Bane, Favored, Doomed, +1, −1 and Empowered each as wide as its word, none cut (\"Empowered\" whole); \"+N off\" at the row's right end. Narrow, the buttons go to a second line instead of being cut.",
+     "rev": 1
+    },
+    {
      "id": "trait-keys",
      "v": "v0.0.594",
      "title": "Power, Projectile and Firearm under their own keys",
@@ -103,6 +135,38 @@
   {
    "name": "Chat cards",
    "items": [
+    {
+     "id": "retarget-replace",
+     "v": "v0.0.597",
+     "title": "Retargeting after the damage replaces the target",
+     "do": "The Orc Warrior throws its Barbed Javelin at Sylwen and rolls the damage. Before applying it, target only Aveline (untarget Sylwen) and click the card's target button.",
+     "expect": "The card names Aveline alone: its Tier against her Defense, the damage rolled again, one row \"Aveline\" with Apply and its own target button, and no stray \"Aveline\" line at the bottom. The Encounter Log's line reads \"Barbed Javelin vs AV...\" (Aveline, not Sylwen).",
+     "rev": 1
+    },
+    {
+     "id": "foot-rule",
+     "v": "v0.0.597",
+     "title": "One rule above a card's foot",
+     "do": "Sylwen uses Harrying Shot on a Bloodied Orc Warrior (its Bloodied line shows); look at the card before clicking Damage.",
+     "expect": "One thin rule between the Bloodied line and the footer (target name, Damage), not two in a row.",
+     "rev": 1
+    },
+    {
+     "id": "ladder-gap",
+     "v": "v0.0.597",
+     "title": "The Tier ladder under its Tier line",
+     "do": "Kaela makes a Basic Attack on a Grave Wisp.",
+     "expect": "The ladder bar sits just under the \"Tier 2 · 16 · vs AD 13\" line (a few pixels), not about a line's height below it. The word in the Tier pill is centered in it, up and down.",
+     "rev": 1
+    },
+    {
+     "id": "lingering-title",
+     "v": "v0.0.597",
+     "title": "The Lingering damage card's title",
+     "do": "Have the Orc Warrior's Barbed Javelin hit Durgan at Tier 3 (Lingering), then end Durgan's turn.",
+     "expect": "The Lingering damage card's title (\"Lingering [V] 1d10 Pi (Bo/In)\") is smaller, like a long Action name on the other cards, on two lines if needed, never cut; the damage stays at its right.",
+     "rev": 1
+    },
     {
      "id": "multi-card",
      "v": "v0.0.588",
@@ -187,10 +251,34 @@
     },
     {
      "id": "triggered-bg",
-     "v": "v0.0.588",
+     "v": "v0.0.597",
      "title": "The \"Triggered:\" line on a card",
-     "do": "Let Aveline's Rebuke resolve on an Orc Warrior's movement.",
-     "expect": "The \"Triggered: Aveline · Rebuke\" block under the card has a solid background, in both schemes.",
+     "do": "With Foundry's Interface scheme on Dark, have Durgan hit an Orc Warrior so that its Blood for Blood triggers and resolves. Then switch the Interface scheme to Light.",
+     "expect": "The \"↳ Triggered: Orc Warrior · Blood for Blood\" block under the card is dark like the card (no white background) under the dark Interface, and light under the light one.",
+     "rev": 1
+    },
+    {
+     "id": "stack-title",
+     "v": "v0.0.597",
+     "title": "The Reaction window's title whole",
+     "do": "Same as above: while the Orc Warrior's Blood for Blood waits in the Reaction window, read its row.",
+     "expect": "\"Orc Warrior · Blood for Blood\" is written whole, on two lines if it needs them, its \"TOP · #2\" tag and \"−1 AP next\" on its first line; nothing cut at either end.",
+     "rev": 1
+    },
+    {
+     "id": "stack-drag",
+     "v": "v0.0.597",
+     "title": "The Reaction window can be moved",
+     "do": "While a Reaction waits for Aveline (an Orc Warrior moving past her), drag the Reaction window by its title bar to the left of the screen. Let the moment resolve, then trigger another (move the Orc Warrior again). Then double-click the window's title bar.",
+     "expect": "The window follows the drag and stays where it was dropped, also for the next moment and after a reload (it is per client: the players' windows don't move). It can't be dragged off the screen. The double-click puts it back in its usual place, at the right above the HUD.",
+     "rev": 1
+    },
+    {
+     "id": "rx-pass-strip",
+     "v": "v0.0.597",
+     "title": "Pass clears the R? on the combat strip",
+     "do": "Move an Orc Warrior past Aveline so her Rebuke is offered (the strip shows \"R?\" on her portrait), then Pass.",
+     "expect": "The \"R?\" on Aveline's portrait goes at once, without anything else happening.",
      "rev": 1
     }
    ]
@@ -228,12 +316,20 @@
    "name": "The Encounter Log",
    "items": [
     {
-     "id": "bp-log",
-     "v": "v0.0.588",
-     "title": "A Minion's sheet reads Ticks",
-     "do": "Open a Goblin Sneak's sheet.",
-     "expect": "Its header line reads \"Ticks 3 / 3\" (it read \"Health 3 / 3\"), above its Ticks bar.",
+     "id": "log-self-ap",
+     "v": "v0.0.597",
+     "title": "No self-target, every turn's AP",
+     "do": "In a combat, as the GM, target a Grave Wisp itself and use its Pass Through (so it rolls against its own token). Later, end the fight during Durgan's turn (the last enemy falls in it), then copy the Encounter Log's report.",
+     "expect": "The line reads \"Pass Through\" with no \"vs GW...\" of its own. Durgan's last turn line has its \"[AP s/4]\" tag; no turn of the fight lacks one.",
      "rev": 1
+    },
+    {
+     "id": "bp-log",
+     "v": "v0.0.597",
+     "title": "A Minion's sheet draws its ticks",
+     "do": "Open a Goblin Sneak's sheet; click its ticks once (−1), then right-click (+1).",
+     "expect": "Its header line reads \"Ticks 3 / 3\". The ticks are three separate boxes (no single bar), the ones left filled in red, the lost one empty; the click and right-click still work on them. Dark and light both read.",
+     "rev": 2
     }
    ]
   }

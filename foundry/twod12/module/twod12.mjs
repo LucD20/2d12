@@ -167,6 +167,7 @@ Hooks.once("init", () => {
   CONFIG.Combat.documentClass = TwoD12Combat;
   game.twod12 = {
     dockInfo: () => import("./turndock.mjs").then(m => m.dockInfo()),   // v0.0.363: where the Turn Breakdown and its button went
+    themeInfo: () => import("./theme.mjs").then(m => m.themeInfo()),   // v0.0.597: which color scheme each surface follows
     catalog,
     addHearing,
     syncVision,

@@ -1,0 +1,30 @@
+--- 1. a retarget after the damage replaces the targets (3-retarget.png)
+a Save card's later damage (no option): merged, as before: Orc Warrior, Aveline
+a retarget's (fresh): only the new target: Aveline | the attack roll kept: true | one row, so the compact card: its target button on the row: true | no stray name line: true
+the GM's Roll again (replace): the rolls start over: true
+wired: the retarget rolls fresh and drops the old damage: true | both damage paths pass it: true | the log's line renamed: true
+--- 11. the Encounter Log
+the user isn't its own target: ["Durgan"] | an area keeps it (no self ids): 1 | a target entry: {"id":"ow1","name":"Orc Warrior","tier":3,"crit":true}
+a patch by a path (the flag form): ["flags.twod12.encl.a.d.tg"] | (the old array form): {"name":"Judge","ap":0,"tg":[{"id":"av"}]}
+one turn for one creature in a round: 1 | its line has the AP: - Durgan [AP 4/4]: Judge vs Grave Wisp 1; Smite vs Grave Wisp 1 T2.
+the turn still running gets its AP: - Sylwen [AP 2/4, kept 2]: Volley. | once: true | none before round 1: true
+--- 2. the X Turn tracker floats when the chat's input isn't on screen
+above the HUD, beside the sidebar's tabs: {"left":1602,"width":270,"bottom":188} | no HUD, no sidebar: {"left":1002,"width":270,"bottom":8} | a narrow window: {"left":22,"width":270,"bottom":108}
+placeDock floats it instead of hiding it: true | dockInfo says whether it is drawn: true
+--- 4. the R? on the combat strip goes when the passed moment's message is deleted
+true
+--- 5. the Triggered line takes the Interface's theme
+the chain under a card: theme-dark themed twod12-rx-chain | the console's report: true
+--- 6 and I2. the Reaction window: its title whole, dragged per client
+the title wraps: true | the handle: true
+kept on screen: {"left":8,"top":672} {"left":400,"top":200} | a client setting, a double-click back: true
+--- 7. a long damage card title (a Lingering's) wraps smaller, never cut
+ xlong  | on the card: true | the HUD's tag: [R] 1d6 Ho (Mi/Ap; DC 15)
+--- 8. a Minion's ticks are boxes
+["on","on","off"] ["off"] | the sheet draws them: true | their style: true
+--- 9, I1, 10. the doubled rule, the ladder's gap, the roll dialog's buttons
+the rule above the foot loses to the foot's: true | the ladder no taller than its bar: true | the pill's word centered: true | each toggle its word's width: true
+--- I3. no hover name on a creature's picture
+true
+--- I4. Lingering in the Situational tab, Shake Off its button
+true
