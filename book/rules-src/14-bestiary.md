@@ -5,19 +5,27 @@ An NPC is built from its **rank**'s defaults: how much it counts for in a fight.
 
 ## Building an encounter
 
-Add up the **Combat Value (CV)** of the enemies: Minion 30, Grunt 50, Standard 100, Elite 200 (see [[The ranks]]). **CV 100 a PC is a normal fight.**
+Add up the **Combat Value (CV)** of the enemies: Minion 30, Grunt 50, Standard 100, Elite 200 (see [[The ranks]]), and divide it by the number of PCs.
 
+| CV a PC | The fight |
+|---|---|
+| Up to 60 | **Easy:** the party wins and keeps most of its Health. |
+| Up to 80 | **Normal:** the party wins and spends about a Rally Point each. **CV 75 a PC is the normal fight.** |
+| Up to 90 | **Hard:** about half the party's Health; a PC may go Down. |
+| Above 90 | **Deadly:** more than half the party's Health; PCs go Down and the party can lose. About 105 a PC is the most a fight should be built for. |
+
+- **The steps are narrow at the top on purpose:** a fight's cost grows faster than its CV (more enemies hit harder *and* last longer), so near 100 a PC, 10 CV a PC is a big step.
 - A Minion's CV of 30 is for Minions mixed with other enemies; about three of them count for one PC. A fight of Minions alone is not a straight line: the last ones standing act the most, so eight against four PCs are less than an easy fight and sixteen a hard one.
 
 > [!tbd]
-> Not rebuilt yet: the CV of an easy, a hard and a deadly fight; the caps (Minions a PC, a Boss); the party's size; what an NPC of an earlier Stage counts for. Until then, the GM reads how hard a fight is from its CV against CV 100 a PC.
+> Not rebuilt yet: the caps (Minions a PC, a Boss); the party's size; what an NPC of an earlier Stage counts for.
 
 > [!tbd]
 > How many fights a day between Rests holds: the old guide is two easy, two normal and one hard fight; to confirm at the table.
 
 ### The normal fight
 
-**A normal fight is CV 100 a PC: one Standard a PC, a fight the party wins.** It is not an even match.
+**A normal fight is CV 75 a PC: three Standards against four PCs, a fight the party wins.** It is not an even match.
 
 - **It lasts 3 to 4 rounds.**
 - **It is built for a fresh party at Momentum 0:** full Health, Rally Points in hand. **Momentum doesn't change the budget:** it is the party's reward.
@@ -74,7 +82,7 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 
 ### Standards
 
-**A Standard is the unit: CV 100, one for each PC in a normal fight.**
+**A Standard is the unit: CV 100, one PC's worth.** A normal fight has three for every four PCs.
 
 - **Its Basic attack:** [V] 1 + 1d10! on a Tier 2, [V] 7 + 1d12! on a Tier 3.
 - **For reference:** a 2 AP Round Action of its own deals about 15 / 23½ to one creature, or 11 / 17 to each of up to two.

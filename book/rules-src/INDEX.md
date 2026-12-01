@@ -12,11 +12,11 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 64 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 5.6 | 99 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 34.9 | 237 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 35.0 | 237 |
 | 11-species.md | Species | species |  | 0.9 | 34 |
 | 12-paladin.md | Paladin | paladin |  | 3.6 | 94 |
 | 13-archer.md | Archer | archer |  | 3.9 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 19.6 | 210 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 20.1 | 218 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 
 ## 01-roll.md: Chapter 1: The Roll
@@ -290,33 +290,33 @@ Open (to be decided) boxes: 19: "Levels 1 to 3 are written. Level 4 (the Apex an
 ## 14-bestiary.md: Bestiary: Building NPCs
 
 - 6: ## Building an encounter
-- 18:   ### The normal fight
-- 26: ## The ranks
-- 40:   ### Minions
-- 44:   ### Ticks
-- 61:   ### Squads
-- 65:   ### Grunts
-- 71:   ### Minor enemies
-- 75:   ### Standards
-- 84:   ### Elites
-- 90:   ### The Boss
-- 95: ## An NPC's numbers
-- 107:   ### Speed, Size and Steadiness
-- 111:   ### NPCs and Health
-- 115: ## An NPC's Actions
-- 123:   ### What an Action attacks, rolls and damages
-- 137:   ### Basic attacks
-- 143:   ### Losing its weapon
-- 150:   ### Its other Actions
-- 154:   ### NPC Reactions
-- 161:   ### Tags in a card
-- 165: ## The playtest creatures (Stage 0, level 1)
-- 169:   ### Goblin Sneak
-- 178:   ### Grave Wisp
-- 190:   ### Orc Warrior
-- 200:   ### Ogre Chieftain
+- 26:   ### The normal fight
+- 34: ## The ranks
+- 48:   ### Minions
+- 52:   ### Ticks
+- 69:   ### Squads
+- 73:   ### Grunts
+- 79:   ### Minor enemies
+- 83:   ### Standards
+- 92:   ### Elites
+- 98:   ### The Boss
+- 103: ## An NPC's numbers
+- 115:   ### Speed, Size and Steadiness
+- 119:   ### NPCs and Health
+- 123: ## An NPC's Actions
+- 131:   ### What an Action attacks, rolls and damages
+- 145:   ### Basic attacks
+- 151:   ### Losing its weapon
+- 158:   ### Its other Actions
+- 162:   ### NPC Reactions
+- 169:   ### Tags in a card
+- 173: ## The playtest creatures (Stage 0, level 1)
+- 177:   ### Goblin Sneak
+- 186:   ### Grave Wisp
+- 198:   ### Orc Warrior
+- 208:   ### Ogre Chieftain
 
-Open (to be decided) boxes: 12: "Not rebuilt yet: the CV of an easy, a hard and a deadly fight; the cap"; 15: "How many fights a day between Rests holds: the old guide is two easy, "; 92: "The Boss (a rank for a fight against a single creature, or one with on"; 104: "Not rebuilt yet: the ratings (Terrible, Low, Medium, High, Extreme) an"; 145: "Disarming and breaking weapons are not written yet."; 158: "Pricing an NPC's Actions is not rebuilt yet: the old points engine, th"
+Open (to be decided) boxes: 20: "Not rebuilt yet: the caps (Minions a PC, a Boss); the party's size; wh"; 23: "How many fights a day between Rests holds: the old guide is two easy, "; 100: "The Boss (a rank for a fight against a single creature, or one with on"; 112: "Not rebuilt yet: the ratings (Terrible, Low, Medium, High, Extreme) an"; 153: "Disarming and breaking weapons are not written yet."; 166: "Pricing an NPC's Actions is not rebuilt yet: the old points engine, th"
 
 ## 15-gear.md: Gear
 

@@ -812,7 +812,7 @@ The suggested next playtest (the Elite with fodder, `playtest-14.md` section 5) 
 
 **What follows [Claude's reading]:** the book's normal fight (one Standard a PC) is Deadly; a Normal fight is about 37% of the party's Health, a little over half of playtest 16's. That is the budget's job (MASTER-PLAN 2.3): the CV of each band, with the two prices playtests 17 and 20 showed (a Minion against Strafe; an area like War Howl on two or three PCs).
 
-### The budget, decision 1: the CV of each band (2026-12-01; PROPOSED, waiting on Lucas)
+### The budget, decision 1: the CV of each band (2026-12-01; DECIDED, Lucas: "Lets go with the proposal"; the book: Chapter 14 "Building an encounter")
 
 **The finding it starts from:** with the bands as a share of Health, the book's normal fight (CV 100 a PC, one Standard a PC) takes about 63% (playtests 16 and 20): **Deadly.** So the budget's first number is what CV a Normal fight (aim about 37%) is.
 
@@ -830,7 +830,7 @@ The suggested next playtest (the Elite with fodder, `playtest-14.md` section 5) 
 
 **The other way (not recommended):** keep "CV 100 a PC is normal" and raise every rank's CV by a third (a Standard 133). The same fights in other numbers; it breaks "a Standard is one PC".
 
-**Next, decision 2:** the Minion's CV (Strafe sweeps them; the count says about 10 to 15).
+**Decision 2, the Minion's CV (Lucas: "Minion, even with 3 ticks, are not worth 30?"). Claude's answer: with 3 ticks, about 30, yes; the 10 to 15 was the 2-tick Minion.** A creature's CV goes with the square root of (its damage a round × the party's damage it soaks), the same square law: a Standard (17 × 50) is 100, so a Grunt (8½ × 24) comes out at 49, its 50. A 3-tick Minion soaks about one and a half PC attacks (Tier 1 one tick, Tier 2 two, Tier 3 three; a three-target Strafe at Tier 1 no longer kills it), about 7 of the party's damage, and deals about 7 a turn when it acts: about 25 by the formula, and in playtest 19 (the only fight with 3 ticks) the three goblins dealt 25 and ate about 9 of the party's AP, about 15 raw damage each by the count, which is CV 30's worth. **Proposed: keep 30, and check it in the next fights with Minions.** (The formula gives the Elite about 160, but the three fights with the Ogre Chieftain landed on the curve at 200: kept.)
 
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
