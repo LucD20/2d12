@@ -895,7 +895,7 @@ Read the band straight off the score: **Easy up to 25, Normal up to 45 (aim 37),
 
 **The test (the dice model, `ruler/encounter-score/`):** up to about one Minion a PC the score holds (3 Standards and 4 Minions: the score 54, the model 52); past it, it overprices each further Minion (3 Standards and 6: 68 against 62, 54 with Strikes that sweep; 12 Minions alone: 36 against 24, 11 with sweeps): more of them die before they act. **Options:** A, a cap of one Minion a PC; **B, no cap, each Minion past one a PC counts 0.15**; C, a note only. **Lucas: B.** With it, 3 Standards and 6 Minions score 74 (the model 75 on the score's scale), 8 Minions alone 12 (the model 12), 12 Minions 20 (the model 29, 13 with sweeps). *(Corrected the same day: Claude first quoted these on the model's scale, ×0.82, and the book's bullet said "about 10" and "about 16"; caught by the v0.0.600 build. The table above is on the model's scale too, which is why its score column reads lower than Chapter 14.)* **The Boss's cap waits with the Boss** (parked, MASTER-PLAN 2.2).
 
-### Decision 18, the roles (2026-12-01; PROPOSED, waiting on Lucas)
+### Decision 18, the roles (2026-12-01; DECIDED: D, below)
 
 **What stands:** roles are "ready sets of ratings to start from and a way to play the creature, with no rules of their own" (Striker, Soldier, Skirmisher, Artillery, Controller, Leader); G8 put them after the Default Standard; Chapter 14 says they are not rebuilt. **The research (`research/monster-building.md`):** 4e's first role numbers (set by symmetry) were undone in 2010; Bilsland: roles are enforced by effects that work even on a miss, kept mild; Draw Steel: roles are a flat Stamina offset and +0 or +1 damage, "descriptive", and one role alone makes "dull, grindy combat"; 13th Age: one stat line for every role, roles are labels for building a team; Pathfinder 2e's road maps (roles as ready ratings) are called colorless.
 
@@ -907,6 +907,19 @@ Read the band straight off the score: **Easy up to 25, Normal up to 45 (aim 37),
 - **C. Ready offsets for each role** (Draw Steel, 4e after 2010): a table of Health, damage, Defense and Speed shifts by role. More to read, and every row must be priced to keep its CV.
 
 **Claude's reading:** B gives the variety players notice (a creature that drops fast and hits hard) without a table, and the score stays true. The ratings (Terrible to Extreme) are the next question; with A or B they aren't needed for roles.
+
+**Lucas: "But isnt it easier to create a table of average per attribute/hp/modifiers/dmg, and assign them to the roles? Like how pf2e does it?"** Claude: yes, if the CV is computed from the columns picked, not fixed by rank (Pathfinder 2e doesn't price its road maps: an Extreme-damage, Low-AC monster costs the same XP). **Option D: a ratings table of three columns, roles as presets of it plus their job, the CV computed. DECIDED (Lucas, 2026-12-01: "D").** The ratings come back, as three columns.
+
+**The table and its prices [Claude's arithmetic: 2d12 + Modifier against DC 13, Tier 2 from the DC, Tier 3 from DC + 7; a PC's Strike 2.5 / 7 / 12 by Tier; the CV goes with √(damage × Health)]:**
+
+| Rating | Health | Damage | Both Defenses | Both Modifiers |
+|---|---|---|---|---|
+| Low | ×0.8 | ×0.8 | −1 (the party deals ×1.085: Health worth ×0.92) | −1 (its damage ×0.87) |
+| Moderate (the rank's default) | ×1 | ×1 | +0 | +0 |
+| High | ×1.25 | ×1.25 | +1 (×0.915: Health worth ×1.09) | +1 (×1.13) |
+| **A step's price on the CV** | **×1.12** | **×1.12** | **×1.045** | **×1.065** |
+
+One Defense or one Modifier alone is about half a step. **The CV = the rank's CV × each step's price, rounded to 5.** Speed is a role's job, not priced (to measure).
 
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
