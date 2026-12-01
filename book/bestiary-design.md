@@ -858,6 +858,31 @@ Read the band straight off the score: **Easy up to 25, Normal up to 45 (aim 37),
 
 **Proposed:** Chapter 14 gives the formula, a worked example, and a short table of common line-ups for four PCs (for the table without a calculator); Foundry shows the score and the band when enemies are in the combat (a later version). Decision 1's CV-a-PC table stays as the quick read for four PCs.
 
+### The score's test (2026-12-01; Lucas: "run a few tests, calculate vs the playtests [...] check the possibility of upgrades to the math. Then compare the final version with the first draft")
+
+**The scripts:** `ruler/encounter-score/` (the SIM can't run today's creatures: it keeps the old frozen Bestiary). Two benches: **the eight playtests on today's numbers** (13 to 20), and **a rank-level dice model** (today's ranks, the best kill order, Down PCs stop acting, zipper turns) run on 23 line-ups × 3 to 6 PCs, 1,500 fights each.
+
+**1. Against the playtests:** the first draft is centred (eight fights: 64% taken on average, the score says 59%) but each fight misses by about 19 points. **That is the dice, not the formula:** the same line-up took 45%, 57% and 100% (playtests 18, 19, 15), and 61% and 109% (20 and 14). No formula can predict one fight better than the dice allow; eight fights can't tell the versions apart (every version below misses by 19 a fight and 12 to 13 a line-up's mean).
+
+**2. Against the dice model (the shape):** the square holds. CV added up (the linear way) misses by 7.8 points on average and up to 38; **the first draft by 4.5, up to 19.** In the model a fight lands in its own band about half the time and within one band about two-thirds of the time (4 Standards: 47% and 68%): a band is the average, never a promise.
+
+**3. The upgrades tried:**
+
+| Version | Dice model: mean miss (max) | Playtests: a fight / a line-up's mean |
+|---|---:|---:|
+| **A. The first draft** (Standard 1, Elite 2, Grunt ½, Minion 0.3) | 4.5 (19) | 19.4 / 12.2 |
+| B. A + a first-strike term (+ ¼ × T ÷ N: every enemy acts once before it can be killed) | 3.7 (18) | 19.7 / 12.5 |
+| C. B + the weights the model fits (Elite 1.7, Grunt 0.45, Minion 0.2) | **1.8 (9)** | 18.9 / 13.1 |
+| D. B + Grunt 0.45, Minion 0.2, the Elite kept at 2 | 2.9 (14) | 19.1 / 12.4 |
+
+- **The first-strike term** fixes small fights against big parties (the model's 4 Grunts against 6 PCs: 9 taken, the draft says 6). About 1 point of the 4.5; it adds a third piece to the formula. **Not worth it.**
+- **The Elite at 1.7** is most of C's gain, but **the playtests say 2:** the three Elite fights (playtests 15, 18, 19: 67% on average) cost as much as the Standards' line-ups, as the draft says. The model's Elite is the bare rank (a Standard with 99 Health and one extra turn); the Ogre Chieftain's Backhand and real kit are what make it 2. **Keep 2.**
+- **The Minion at 0.2:** the model says so even without Strafe; playtest 19, the only fight with 3-tick Minions, sat on the draft's 0.3. **Keep 0.3 and watch** (the next fights with Minions).
+- **Death spiral** (Down PCs stop acting, so a deadly fight runs longer than its square): tried as a multiplier; the model found no gain.
+- **The absolute level:** the playtests run about 8% above the draft on average (within their noise). Not changed.
+
+**Verdict [Claude's]: the first draft stays as it is.** The one upgrade the evidence supports everywhere is none: what improves the fit in the model is either contradicted by the real fights (the Elite) or too small against the dice (the first-strike term) or not yet measured (the Minion). Next data that would change it: more fights with Minions and with an Elite.
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"
