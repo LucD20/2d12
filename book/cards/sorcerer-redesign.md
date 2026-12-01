@@ -40,6 +40,7 @@
 | S14 | **The kit writes only what the playtest Sorcerer uses: two grid spells, roles 1 and 5** (an At-will spell; a lasting blaze). Lucas: "This is just for playtesting, we don't need to build the full kit yet. We did two on the other classes because we needed 4 somewhat different PCs." Not written now: the Reaction spell, the printed Surge cost, the Overreach line, the Encounter burst. **Assumptions:** the playtest Sorcerer knows the two grid spells (S5's four picks wait for a longer list); her Hallmark is **Heartfire** (the ceiling test; Burning Ground is already an area); the grid's At-will bolt takes the name Fire Bolt, freed by S11. | "Let's do 1 and 5" | 2026-12-01 |
 | S15 | **The Sorcerer has no Power Basic attack:** its bloodline (the Hallmark) and its spell picks take that place (Lucas: "Sorcerer dont have a basic attack because it already has the bloodline + spell pick"). **Fire Bolt stays a grid At-will spell** (S14's role 1): not [Innate], not [Sorcerer], not [Basic]; written in the second draft's dice ([V] 1d4! / 1d8! / 2d6! Fi, no [Mod], a Critical row, the Bloodied line; assumption: the same damage as with [Mod], and it keeps [Mod] to the Fire Sorcerer's Hallmarks, S11). | "Sorcerer dont have a basic attack because it already has the bloodline + spell pick" | 2026-12-01 |
 | S16 | **A [Basic] trait, for the whole game (A).** A marker trait with no rule of its own: Chapter 6's Basic Actions are the [Basic] Actions every creature has; a class's "Power Basic attack" is a [Basic, Power, Strike] card (Drawing Light, Harrying Shot); an NPC's Basic attacks are its [Basic, Strike] Actions; a rule that calls for a Basic attack means a [Basic, Strike] Action (a Charge's end: [Basic, Melee, Strike]; threatening keeps its melee one). A class, a species, a Talent or a creature can grant new [Basic] Actions. A core change: `rules-backlog.md`, "THE [BASIC] TRAIT". | "A, [Basic]." | 2026-12-01 |
+| S17 | **Heartfire reads the Fireblood stacks you hold, without spending them (A):** each stack adds 1d8! on Tiers 2 and 3 (0 stacks 8.1 expected, 1 11.7, 2 15.3, 3 18.9; three rounds unstoked average the old 11.7). Holding the heat or Stoking it becomes a choice every turn. A Stoked casting doesn't also read the stacks it releases. Why: Fire Bolt and Heartfire differed only in size (Lucas: "Isnt fire bolt and heartfire too similar?"). Rejected: B, Heartfire builds 2 stacks; C, the close spell; D, change Fire Bolt instead. | "A" | 2026-12-01 |
 | S15 | **Fire Bolt is the Fire Sorcerer's own Power Basic attack** (a class card of the Fire blood, [Sorcerer, Innate], no [Mod], the Power Basic attacks' shape), not a grid spell (Lucas: "the Firebolt is to the Fire Sorcerer specifically"). It replaces S14's "the grid's At-will bolt takes the name Fire Bolt": the kit's grid spell is Burning Ground alone. | "the Firebolt is to the Fire Sorcerer specifically" | 2026-12-01 |
 | S16 | **A new core trait, [Basic] (A): an everyday Action, a marker with no rule of its own.** Chapter 6's Basic Actions are the [Basic] Actions every creature has; a class's Power Basic attack is a [Basic, Power, Strike] card it gives you (Drawing Light, Harrying Shot, Fire Bolt); an NPC's Basic attacks are its [Basic, Strike] Actions; a rule that calls for a Basic attack means a [Basic, Strike] Action (a Charge's end: a [Basic, Melee, Strike] one). A class, a species, a Talent or a creature can grant new [Basic] Actions. Lucas's idea ("just one trait [...] that applies to anything, and this opens the ability to create new 'basic' actions"). `rules-backlog.md`, "THE [BASIC] TRAIT". | "A, [Basic]" | 2026-12-01 |
 
@@ -59,20 +60,20 @@
 **The minimums sit on the bar,** before the Frequency, as a requirement (the earlier passes' place; the Structure has no slot yet: assumption). **No [Handle], no [Incanted]:** magic in the blood needs neither hands nor words (assumption; both cards keep [Focus]: decision 85).
 
 > **Heartfire** · Fire 1 • Evocation 1 · Round · 2 AP
-> *Fire rises through your veins and leaps from you at your foe, bursting against its chest.*
+> *The heat you have been holding rises through your veins and leaps from you at your foe, bursting against its chest.*
 > Power · Ranged · Strike · Spell · Innate · Fire · Evocation · Sorcerer · Focus
 > Distance: 6 sq. | Target: One creature
+> **Heat dice:** 1d8! for each Fireblood stack you hold; stacks that Stoke releases into this casting don't count. You keep the stacks.
 > **Attack:** Power vs. Armor Defense
 > **Tier 1:** [V] 1d6! + [Mod] Fi.
-> **Tier 2:** [V] 2d8! + [Mod] Fi.
-> **Tier 3:** [V] 3d8! + [Mod] Fi.
+> **Tier 2:** [V] 1d8! + [Mod] + your heat dice Fi.
+> **Tier 3:** [V] 2d8! + [Mod] + your heat dice Fi.
 > **Overcast:** Carry. **+2 Surge:** on a Tier 3, the target also gains Lingering [V] 1d4 Fi (Bo/In).
 
 ```
-Tier 1 [V] 1d6! + 2 Fi (6) × 27.8% ...... 1.7
-Tier 2 [V] 2d8! + 2 Fi (12) × 45.5% ..... 5.5
-Tier 3 [V] 3d8! + 2 Fi (17) × 26.7% ..... 4.5
-─── 11.7 expected damage: 52 points of 50 in the ranged seat (33 at the melee rate) [SIM]: the ceiling, a little over
+S17 (heat dice): Tier 1 6 / Tier 2 7 + 5 a stack / Tier 3 12 + 5 a stack
+Stacks held 0 / 1 / 2 / 3 → 8.1 / 11.7 / 15.3 / 18.9 expected damage → 36 / 53 / 69 / 85 points [SIM rate, ranged seat]
+─── over three rounds without Stoke (0, 1, 2 stacks): 11.7 on average, 52 points of 50: the ceiling, a little over; Stoke trades the growth for one release
 Its Path stretch (+2 Surge, a spare Fire rank): not at level 1 [not priced]
 ```
 
