@@ -36,10 +36,11 @@
 | S10 | **The [Innate] trait answers the School gate (S10's option A, named).** Draft: "[Innate]: you can use this spell without its Path and School ranks. It still counts as a spell of its Path and School, and a stretch on it still needs a spare rank." The Sorcerer's bloodline spells carry it, so a Fire Sorcerer that opened another School still casts its Hallmarks; the class's level list gates them instead of ranks. Reusable (a species, a creature, a Talent); it amends decision 5 for [Innate] cards (magic-design 133). | "Good" | 2026-12-01 |
 | S11 | **The Fire Hallmarks, settled for the playtest:** **Heartfire** (the bolt, **6 sq.**: "6sq is the normal for most systems (30 feet)") and **Blood Bloom** (the 2 Burst, **8 sq.**: Lucas gave 8 or 10; Claude's pick, assumption); **[Mod] on their damage** (a first for a Power card: "Fire Sorc is the damage dealing one, so might be fine"); the dice as drafted, three exploding dice kept (3d8!: at least one explodes 33%, 30 or more about 4%); **the Encounter Log tracks explosions** (`foundry/foundry-backlog.md`, "THE MAGIC KIT"). | "Ok"; "Proposed"; "Lets do 6 for heartfire and 8 or 10 for blood bloom"; "lets keep as is and apply explosion tracking to the log" | 2026-12-01 |
 | S12 | **"Fire answers fire" (Claude's Reaction theme 3: you or an ally within 6 would take Fire damage or gain Lingering; you take it into your blood, or turn it back on its source) is an Art, not a Hallmark Reaction:** it is rare-ish to trigger. Noted: a Reaction can cost 2R. **Asked back by Lucas:** whether a caster needs a Hallmark Reaction at all, or picks Reaction spells (S13). | "S12 - 3 I think fits best as an Art, because it is rare-ish to trigger. And reactions can have 2AP costs." | 2026-12-01 |
+| S13 | **No Hallmark Reaction (A):** Reaction spells are in the grid and taken with any spell pick (magic-design 136). With it, Overcast takes one stretch for each spare rank (134) and Fork leaves the shared ladders (135). The Sorcerer at level 1: Fireblood and Stoke, the mark, a Hallmark Action (Heartfire or Blood Bloom), four spells (S5). | "3. A." | 2026-12-01 |
 
 ## 3. Open
 
-- Does a caster get a Hallmark Reaction, or pick Reaction spells (S13, asked)?
+- The kit's grid spells: Fire 1 • Evocation 1 cards for the four picks (S14, asked).
 - **For the Arts, when they return:** "Fire answers fire" (S12).
 - **For the Arts, when they return:** the Fire blood's light (S7's candidate 3).
 - The research on the brief: `book/research/sorcerer-bloodline.md` (done, 2026-12-01).

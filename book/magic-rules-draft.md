@@ -118,11 +118,11 @@ A spell takes the ranged rules only if its card prints **[Ranged]**: Doomed whil
 ## 5. Overcast: stretching a spell
 
 - Overcast is its own line on a card. Each thing you buy on it is a **stretch**. [26, 110]
-- A stretch needs **one spare rank** in its axis, and Surge. [26, 67]
-- **Spare School rank** buys stretches on the three shared ladders, 1 Surge each; the card lists which it may use: **Carry** (+2 squares to its Distance), **Fork** (+1 creature), **Echo** (+1 round). [43, 111]
+- **Each stretch needs its own spare rank** in its axis (two stretches on a rank 1 spell need rank 3), and Surge. [26, 67, 134]
+- **Spare School rank** buys stretches on the two shared ladders, 1 Surge each; the card lists which it may use: **Carry** (+2 squares to its Distance), **Echo** (+1 round). **No shared Fork:** "+1 creature" is only a spell's own stretch, priced on its card. [43, 111, 135]
 - **Spare Path rank** buys the spell's own stretches, each written on the card with its price ("+2 Surge: the flames stay on the ground"). [26, 104]
 - The Surge you spend on Overcast in one casting is at most **Escalation minus 1**; outside an encounter, the Surge you hold is the only limit. A spell's printed Surge cost doesn't count against that. [70, 71, 104]
-- **An [Area] spell has no Fork.** A bigger area is the next spell of the line. A Talent may open area growth later. [43, 61]
+- **An [Area] spell doesn't grow:** a bigger area is the next spell of the line. A Talent may open area growth later. [43, 61]
 - **Merge is cut.** Two Paths meet only in spells written with two Paths. [91]
 
 ---

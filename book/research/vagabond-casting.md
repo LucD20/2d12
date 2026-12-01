@@ -8,6 +8,8 @@
 
 **Other games' rules and opinions, never 2d12's. Nothing here is decided.**
 
+**Lucas, on reading it (2026-12-01):** "I expected little from it, vagabond's spellcasting is broken, too strong, but I like the idea of it, but I dont know if there is space in 2d12 for it." Its use so far: the case for decision 135 (Fork priced card by card).
+
 ---
 
 ## 1. How it works
