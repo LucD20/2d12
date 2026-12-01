@@ -895,6 +895,19 @@ Read the band straight off the score: **Easy up to 25, Normal up to 45 (aim 37),
 
 **The test (the dice model, `ruler/encounter-score/`):** up to about one Minion a PC the score holds (3 Standards and 4 Minions: the score 54, the model 52); past it, it overprices each further Minion (3 Standards and 6: 68 against 62, 54 with Strikes that sweep; 12 Minions alone: 36 against 24, 11 with sweeps): more of them die before they act. **Options:** A, a cap of one Minion a PC; **B, no cap, each Minion past one a PC counts 0.15**; C, a note only. **Lucas: B.** With it, 3 Standards and 6 Minions score 74 (the model 75 on the score's scale), 8 Minions alone 12 (the model 12), 12 Minions 20 (the model 29, 13 with sweeps). *(Corrected the same day: Claude first quoted these on the model's scale, ×0.82, and the book's bullet said "about 10" and "about 16"; caught by the v0.0.600 build. The table above is on the model's scale too, which is why its score column reads lower than Chapter 14.)* **The Boss's cap waits with the Boss** (parked, MASTER-PLAN 2.2).
 
+### Decision 18, the roles (2026-12-01; PROPOSED, waiting on Lucas)
+
+**What stands:** roles are "ready sets of ratings to start from and a way to play the creature, with no rules of their own" (Striker, Soldier, Skirmisher, Artillery, Controller, Leader); G8 put them after the Default Standard; Chapter 14 says they are not rebuilt. **The research (`research/monster-building.md`):** 4e's first role numbers (set by symmetry) were undone in 2010; Bilsland: roles are enforced by effects that work even on a miss, kept mild; Draw Steel: roles are a flat Stamina offset and +0 or +1 damage, "descriptive", and one role alone makes "dull, grindy combat"; 13th Age: one stat line for every role, roles are labels for building a team; Pathfinder 2e's road maps (roles as ready ratings) are called colorless.
+
+**What the budget adds:** the Encounter Score prices a creature by √(damage × Health). **So any role number that changes damage × Health changes the creature's CV;** one that keeps the product keeps it.
+
+**The options:**
+- **A. Roles are jobs, not numbers:** every creature of a rank has the rank's numbers; its role says what its Actions do (a Soldier holds and punishes moving, Artillery attacks from range and has an area, a Controller sets conditions, a Skirmisher moves and hits, a Leader helps its allies, a Brute hits hardest). The score needs nothing.
+- **B. A + one trade, the same for every role (Claude's pick):** a creature may move its numbers along the score's line: **damage ×1.25 and Health ×0.8** (a glass cannon: Brute, Artillery) **or damage ×0.8 and Health ×1.25** (a wall: Soldier). Its CV stays. Defenses and Modifiers never move (decision 12). One rule, no table.
+- **C. Ready offsets for each role** (Draw Steel, 4e after 2010): a table of Health, damage, Defense and Speed shifts by role. More to read, and every row must be priced to keep its CV.
+
+**Claude's reading:** B gives the variety players notice (a creature that drops fast and hits hard) without a table, and the score stays true. The ratings (Terrible to Extreme) are the next question; with A or B they aren't needed for roles.
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"
