@@ -832,6 +832,32 @@ The suggested next playtest (the Elite with fodder, `playtest-14.md` section 5) 
 
 **Decision 2, the Minion's CV (Lucas: "Minion, even with 3 ticks, are not worth 30?"). Claude's answer: with 3 ticks, about 30, yes; the 10 to 15 was the 2-tick Minion.** A creature's CV goes with the square root of (its damage a round × the party's damage it soaks), the same square law: a Standard (17 × 50) is 100, so a Grunt (8½ × 24) comes out at 49, its 50. A 3-tick Minion soaks about one and a half PC attacks (Tier 1 one tick, Tier 2 two, Tier 3 three; a three-target Strafe at Tier 1 no longer kills it), about 7 of the party's damage, and deals about 7 a turn when it acts: about 25 by the formula, and in playtest 19 (the only fight with 3 ticks) the three goblins dealt 25 and ate about 9 of the party's AP, about 15 raw damage each by the count, which is CV 30's worth. **Proposed: keep 30, and check it in the next fights with Minions.** (The formula gives the Elite about 160, but the three fights with the Ogre Chieftain landed on the curve at 200: kept.)
 
+### The budget as a calculation (2026-12-01; PROPOSED by Claude, waiting on Lucas)
+
+**Lucas:** "Many games do miss the 'adding more enemies isnt the same price as their CV, because of AP', Nimble as well has this and even a table in the discord to help out with that. Do you think we can add some kind of calculation, even if its complex [...] to calculate rank, number of enemies of that rank, and then come up with the budget?"
+
+**The derivation [Claude's arithmetic, the count]:** the party kills the enemies one after another; each enemy deals its damage a round for as long as it and the ones killed before it take to remove. For n identical enemies that is n(n+1)/2 × (damage × Health) ÷ the party's damage, so the cost has a square part (each enemy keeps the others alive) and a linear part (each enemy acts before it dies). A creature's CV goes with √(damage × Health) (a Grunt comes out at 49), so with every CV written in Standards (Standard 1, Elite 2, Grunt ½, Minion 0.3), **the share of the party's Health a fight takes on average dice is about**
+
+> **Score = (T² + Q) ÷ (2 × N²)**, where T is the enemies' CV added up, Q is each enemy's CV squared and added up, N the number of PCs; × 100 gives the percent.
+
+Read the band straight off the score: **Easy up to 25, Normal up to 45 (aim 37), Hard up to 55, Deadly above, about 75 the most.**
+
+**Checked against the fights on today's numbers (four PCs):**
+
+| Fight | Score | Taken |
+|---|---:|---:|
+| Playtest 16 (4 Standards) | 62 | 65% |
+| Playtest 20 (3 Standards, 2 Grunts) | 61 | 61% |
+| Playtests 15, 18, 19 (Elite, 2 Grunts, 3 Minions; the mean) | 62 | 62% |
+| Playtest 17 (Standard, 2 Grunts, 3 two-tick Minions) | 32 | 22% (Strafe swept the 2-tick Minions) |
+| Playtest 13 (Elite, Standard, Grunt, 2 Minions) | 70 | 43% (the enemies rolled 10½ a turn against 17) |
+
+**What it sees that a CV total doesn't:** the number of enemies (T²), one big creature (Q: an Elite counts more than two Standards, since its Health can't be killed piece by piece: Elite and Standard 44, three Standards 38, the same CV 300), and the party's size (N²: four Standards against five PCs is 40, Normal). Eight Minions alone score 20 (Easy), as Chapter 14 says; sixteen score 76 (the book says Hard: the formula doesn't see that a multi-target Strike hits several Minions).
+
+**What it doesn't see (said in the rule, P8):** dice, Reactions, terrain, focus fire, a Minion swept by a Strike against several targets, an area like War Howl on two or three PCs (that is the creature's own price, the next decision).
+
+**Proposed:** Chapter 14 gives the formula, a worked example, and a short table of common line-ups for four PCs (for the table without a calculator); Foundry shows the score and the band when enemies are in the combat (a later version). Decision 1's CV-a-PC table stays as the quick read for four PCs.
+
 ### What a Minion is for (Lucas, 2026-11-30; a question, nothing decided)
 
 **His words:** "So their cost is mainly redirecting Actions towards them? I do tend to attack them first as they are easy to die and cause flanking and such, so they eat the early APs. Eating AP is a very good thing in most systems, specially Pathfinder 2e [...] I think this has been the minions job so far, by redirecting damage to them, they 'prevent' others from taking. Am I correct? Is this taken into account?"
