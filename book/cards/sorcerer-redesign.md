@@ -25,8 +25,9 @@
 | # | Decided | Lucas's words | Date |
 |---|---|---|---|
 | S1 | The class is the Sorcerer; its fantasy is **magic in the blood** | "I am thinking sorcerer"; "magic in the blood for sure" | 2026-12-01 |
+| S2 | **The blood is a lineage, not a fuel (A).** It is where the magic comes from: the bloodline marks the body and shapes the magic (a Rule-bender, never a number, and something that happens when a spell of the blood lands). Health is spent only through Overreach, as for any caster; Blood stays the separate living-fuel class (magic-design 1, 11). Rejected: B, the body as a second purse (Resolve damage in place of Surge); C, the Sorcerer as the Blood class. Research: `research/sorcerer-bloodline.md`. | "A" | 2026-12-01 |
 
 ## 3. Open
 
-- What "in the blood" means mechanically: **a lineage** (an innate gift, a heritage that marks the body) or **a fuel** (the body pays for the magic). The record already keeps Blood apart, as the living-fuel class (decisions 1 and 11), and Health is not the main cost of spells (decision 1).
+- The numbers (S3, asked): Attributes, Health values, Rally, Speed Modifier, Modifiers, Armor Training.
 - The research on the brief: `book/research/sorcerer-bloodline.md` (done, 2026-12-01).
