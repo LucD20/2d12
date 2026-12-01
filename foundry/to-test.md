@@ -104,6 +104,10 @@ Expect: Each copy's Turn Log and the Encounter Log show its own AP spent (no "[A
 Do: Make a new world (old worlds break on this version). Use Sylwen's Quick Shots, then unwield her Hunting Bow and keep only the Dagger, and use Quick Shots again; use Kaela's Strafe; use Aveline's Word of Radiance.
 Expect: Sylwen's Quick Shots takes the Hunting Bow (never the Dagger) and, with only the Dagger, warns that it needs a wielded Projectile weapon. Kaela's Strafe takes her Recurve Bow. Word of Radiance rolls the Power Modifier against Ward Defense. In the roll dialog's card the traits read Projectile and Power as before (they now come in alphabetical order: "Arms · Projectile · Ranged ..."). No console error.
 
+### trait-words · v0.0.596 · Projectile and Firearm in the text
+Do: In a new world, use Kaela's Overwatch and read the Effect it gives her ("Overwatch (Weapon Attack)"); then unwield Sylwen's Hunting Bow, keep only the Dagger, and use Quick Shots.
+Expect: The Effect's text says "[Ranged, Projectile] Weapon Attack" (never Shot); the warning reads "Quick Shots is a Projectile Action: it needs a wielded Projectile weapon (a bow or a crossbow)."
+
 ### rd-colors · v0.0.588 · Damage types and the Critical row in the roll dialog
 Do: Open a Grave Wisp's Guttering Glance (Psychic) against Sylwen, in the dark scheme.
 Expect: "Ps" shows in Psychic's own color in the Tier rows (not gold); the Critical row's [R] and dice are as light as the Tier rows' (not dark red and blue).

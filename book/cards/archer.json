@@ -6,7 +6,7 @@
    "category": "Archer Feature",
    "level": 1,
    "flavor": "You were made for the shot no one else would take.",
-   "text": "Choose your Hallmark Action: **Double Shot** or **Rolling Shot**. Choose one [[Projectile]] weapon, such as a bow or a crossbow: you start with **3 Mastery** with it. Your [Shot] Actions don't take the Bane for targeting a creature Engaged with a creature other than you.",
+   "text": "Choose your Hallmark Action: **Double Shot** or **Rolling Shot**. Choose one [[Projectile]] weapon, such as a bow or a crossbow: you start with **3 Mastery** with it. Your [Projectile] Actions don't take the Bane for targeting a creature Engaged with a creature other than you.",
    "foundry": {
     "img": "icons/svg/target.svg",
     "automation": "silver",
@@ -38,7 +38,7 @@
    "book": false,
    "_note": "v0.0.360: no longer a Foundry item (foundry: false) and not in the book (book: false): the Mark Quarry Action holds these rules. The card stays only for the ruler, which prices the mark as a passive by this name (catalogue/archer*.txt, rework.mjs).",
    "flavor": "You pick the one, and the world narrows.",
-   "text": "At the start of each encounter, choose one enemy as your **Marked Quarry**. You gain 1 Boon on [Shot, Strike] Actions against them, and those Actions deal [V] [Mod] extra damage (the same subtype as your weapon) on a Tier 1. You can only have one Marked Quarry at a time.",
+   "text": "At the start of each encounter, choose one enemy as your **Marked Quarry**. You gain 1 Boon on [Projectile, Strike] Actions against them, and those Actions deal [V] [Mod] extra damage (the same subtype as your weapon) on a Tier 1. You can only have one Marked Quarry at a time.",
    "foundry": false,
    "ruler": {
     "passive": "boon 1 shot strike quarry"
@@ -77,7 +77,7 @@
    "versions": [
     {
      "ap": 2,
-     "effects": "You make two [Ranged, Shot] Weapon Attacks (1A), each against a different creature.",
+     "effects": "You make two [Ranged, Projectile] Weapon Attacks (1A), each against a different creature.",
      "foundry": {
       "fx": {
        "all": [
@@ -123,7 +123,7 @@
    "versions": [
     {
      "ap": 1,
-     "effects": "Evade 1, then make a [Ranged, Shot] Weapon Attack (1A).",
+     "effects": "Evade 1, then make a [Ranged, Projectile] Weapon Attack (1A).",
      "foundry": {
       "fx": {
        "all": [
@@ -135,7 +135,7 @@
     },
     {
      "ap": 2,
-     "effects": "Evade 2, then make a [Ranged, Shot] Weapon Attack (1A) that deals an extra [V] 1d6 Pi.",
+     "effects": "Evade 2, then make a [Ranged, Projectile] Weapon Attack (1A) that deals an extra [V] 1d6 Pi.",
      "foundry": {
       "fx": {
        "all": [
@@ -147,7 +147,7 @@
     },
     {
      "ap": 3,
-     "effects": "Evade 3, then make a [Ranged, Shot] Weapon Attack (1A) that deals an extra [V] 2d6 Pi.",
+     "effects": "Evade 3, then make a [Ranged, Projectile] Weapon Attack (1A) that deals an extra [V] 2d6 Pi.",
      "foundry": {
       "fx": {
        "all": [
@@ -184,7 +184,7 @@
    "versions": [
     {
      "ap": 1,
-     "effects": "Make a [Ranged, Shot] Weapon Attack (1A) against the triggering creature. On a Tier 2 or 3, it is Hindered (EoT); on a Critical, it is also Pushed 2.",
+     "effects": "Make a [Ranged, Projectile] Weapon Attack (1A) against the triggering creature. On a Tier 2 or 3, it is Hindered (EoT); on a Critical, it is also Pushed 2.",
      "foundry": {
       "fx": {
        "all": [
@@ -221,7 +221,7 @@
    "versions": [
     {
      "ap": 1,
-     "effects": "Make a [Ranged, Shot] Weapon Attack (1A) with 1 Boon against the attacker. On a Tier 3, the ally takes half of the triggering damage.",
+     "effects": "Make a [Ranged, Projectile] Weapon Attack (1A) with 1 Boon against the attacker. On a Tier 3, the ally takes half of the triggering damage.",
      "foundry": {
       "fx": {
        "all": [
@@ -411,7 +411,7 @@
    "versions": [
     {
      "ap": 1,
-     "effects": "Make one [Ranged, Shot] Weapon Attack (1A) and compare its result to two different creatures no more than 5 squares apart. It deals an extra [V] 1d6 Pi to each of them.",
+     "effects": "Make one [Ranged, Projectile] Weapon Attack (1A) and compare its result to two different creatures no more than 5 squares apart. It deals an extra [V] 1d6 Pi to each of them.",
      "foundry": {
       "fx": {
        "all": [
@@ -537,7 +537,7 @@
    "name": "Killer's Focus",
    "category": "Archer Escalation (Passive)",
    "flavor": "First blood is the only blood that matters.",
-   "text": "While your Escalation is 1 or more, your first [Shot, Strike, Weapon] Action each round that deals damage deals an extra [V] 1d6 Pi.",
+   "text": "While your Escalation is 1 or more, your first [Projectile, Strike, Weapon] Action each round that deals damage deals an extra [V] 1d6 Pi.",
    "foundry": {
     "img": "icons/svg/target.svg",
     "level": 1,
@@ -561,7 +561,7 @@
    "name": "Harrying Shots",
    "category": "Archer Escalation (Passive)",
    "flavor": "Every arrow says the same thing: not yet.",
-   "text": "While your Escalation is 1 or more, the first time each round you deal damage to your Marked Quarry with a [Shot] Action, they take 1 Bane on [Strike] Actions (EoT).",
+   "text": "While your Escalation is 1 or more, the first time each round you deal damage to your Marked Quarry with a [Projectile] Action, they take 1 Bane on [Strike] Actions (EoT).",
    "foundry": {
     "img": "icons/svg/target.svg",
     "level": 1,
@@ -593,7 +593,7 @@
    "escalation": 2,
    "_note": "Pack R-classes: new, the Escalation 2 wrath pick (rung budget 0.6-0.8 AP a turn): ignoring Cover is about 1.5 DE a turn for an Archer (positions: its shots carry 1.6 Banes from the map, Cover on half of them), the 1d4 about 2 (a flat +2 on every Shot against the Quarry measured 1.1 AP on a four-shot turn: rclasses.md section 6).",
    "flavor": "You know where it will be before it does.",
-   "text": "While your Escalation is 2 or more, your [Shot] Actions against your Marked Quarry ignore Cover, and the first one each round that deals damage deals an extra [V] 1d4 Pi.",
+   "text": "While your Escalation is 2 or more, your [Projectile] Actions against your Marked Quarry ignore Cover, and the first one each round that deals damage deals an extra [V] 1d4 Pi.",
    "foundry": {
     "img": "icons/svg/target.svg",
     "level": 1,
@@ -610,7 +610,7 @@
    "escalation": 2,
    "_note": "Pack R-classes: new, the Escalation 2 mobility pick (a free step each round: the Archer starts about half its turns Engaged, and stepping away costs it 1 AP: positions, book/ruler/README.md).",
    "flavor": "Loose, step, and let them wonder where the next one comes from.",
-   "text": "While your Escalation is 2 or more, once a round, when you deal damage to your Marked Quarry with a [Shot] Action, you can Evade 1.",
+   "text": "While your Escalation is 2 or more, once a round, when you deal damage to your Marked Quarry with a [Projectile] Action, you can Evade 1.",
    "foundry": {
     "img": "icons/svg/wing.svg",
     "level": 1,
@@ -624,7 +624,7 @@
    "escalation": 3,
    "_note": "Pack R-classes: new, the Escalation 3 wrath pick (rung budget 0.8-1 AP a turn on the turns at Escalation 3: 1d8 on the first landing Shot is about 4.5 DE, 0.8 AP; 2d6 was 1.2: rclasses.md section 6; Reckoning's twin); it pays the Bloodied / Strained hooks.",
    "flavor": "A wounded thing runs in a straight line.",
-   "text": "While your Escalation is 3 or more, the first [Shot] Action you make each round that deals damage to a Bloodied or Strained creature deals an extra [V] 1d8 Pi.",
+   "text": "While your Escalation is 3 or more, the first [Projectile] Action you make each round that deals damage to a Bloodied or Strained creature deals an extra [V] 1d8 Pi.",
    "foundry": {
     "img": "icons/svg/target.svg",
     "level": 1,
@@ -641,7 +641,7 @@
    "escalation": 3,
    "_note": "Pack R-classes, part 4 (Lucas, 2026-11-04): was Pinned Down (Immobilized (EoT) each round: 7.3 DE at the refreshed prices, 1.26 AP, over the rung's 0.8-1); Dazed 1 (2.4) and Hindered (EoT) (1.5): about 0.67 AP.",
    "flavor": "The bolt knocks the wind out of them.",
-   "text": "While your Escalation is 3 or more, the first time each round you deal damage to your Marked Quarry with a [Shot] Action, they are Dazed 1 and Hindered (EoT).",
+   "text": "While your Escalation is 3 or more, the first time each round you deal damage to your Marked Quarry with a [Projectile] Action, they are Dazed 1 and Hindered (EoT).",
    "foundry": {
     "img": "icons/svg/net.svg",
     "level": 1,
@@ -673,7 +673,7 @@
       "[V] 1[W] + [Mod] + 2d8 Pi",
       "[V] 1[W] + [Mod] + 3d8 Pi"
      ],
-     "effects": "Against your [[Marked Quarry]], this Action has 1 Boon. If the target goes Down, you can choose a new Marked Quarry (0R) and make a [Ranged, Shot] Weapon Attack (1A) against them.",
+     "effects": "Against your [[Marked Quarry]], this Action has 1 Boon. If the target goes Down, you can choose a new Marked Quarry (0R) and make a [Ranged, Projectile] Weapon Attack (1A) against them.",
      "foundry": {
       "after": "@Effect[{{fx:Deathmark (Weapon Attack)}}|who:targets|down:yes]"
      }
@@ -705,7 +705,7 @@
    "versions": [
     {
      "ap": 2,
-     "effects": "Make a [Ranged, Shot] Weapon Attack (1A) against your [[Marked Quarry]]. For 1 round, they are Vulnerable 2, and [Strike] Actions your allies make against them deal an extra [V] 1d6 Pi.",
+     "effects": "Make a [Ranged, Projectile] Weapon Attack (1A) against your [[Marked Quarry]]. For 1 round, they are Vulnerable 2, and [Strike] Actions your allies make against them deal an extra [V] 1d6 Pi.",
      "ruler": "does Weapon Attack | always: vulnerable 2 round",
      "foundry": {
       "fx": {
@@ -737,7 +737,7 @@
    ],
    "frequency": "Turn",
    "target": "One creature",
-   "rules": "At the start of each encounter, choose one enemy as your Marked Quarry with this Action. You gain 1 Boon on [Shot, Strike] Actions against them, and those Actions deal [V] [Mod] extra damage (the same subtype as your weapon) on a Tier 1. You can only have one Marked Quarry at a time.",
+   "rules": "At the start of each encounter, choose one enemy as your Marked Quarry with this Action. You gain 1 Boon on [Projectile, Strike] Actions against them, and those Actions deal [V] [Mod] extra damage (the same subtype as your weapon) on a Tier 1. You can only have one Marked Quarry at a time.",
    "versions": [
     {
      "ap": 0,

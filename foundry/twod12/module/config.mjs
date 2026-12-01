@@ -495,7 +495,7 @@ export const cardColorFor = d => FREQ_COLORS[effectiveFrequency(d ?? {})] ?? FRE
 const TRAIT_WORDS = { Strike: "strike", Nonlethal: "nonlethal", Divine: "divine", Focus: "focus", Handle: "handle", Magical: "magical", Subtle: "subtle", Power: "power", Signature: "signature", Melee: "melee", Ranged: "ranged", Weapon: "weapon", Reload: "reload", "Two-handed": "twohanded" };
 const DAMAGE_WORDS = { Acid: "Ac", Blunt: "Bl", Cold: "Co", Electricity: "El", Fire: "Fi", Force: "Fo", Holy: "Ho", Pierce: "Pi", Psychic: "Ps", Slash: "Sl", Thunder: "Th", Unholy: "Un" };
 const famColor = key => traitColor(key);
-// v0.0.192: every trait name (as the book writes them in brackets) → its key, for "[Ranged, Shot]".
+// v0.0.192: every trait name (as the book writes them in brackets) → its key, for "[Ranged, Projectile]".
 const TRAIT_KEY_OF = Object.fromEntries([...Object.entries(TWOD12.traits).map(([k, label]) => [String(label).toLowerCase(), k])]);
 const TRAIT_KEYS = [...new Set(Object.values(TWOD12.traits).map(String))].sort((a, b) => b.length - a.length).map(l => l.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")).join("|");
 
@@ -507,7 +507,7 @@ const TOKEN_RE = new RegExp([
   // v0.0.451 (Lucas, g3-res: "the '!' and 'Ho' arent colored"): a damage code after a die, a number or a ] in its type's color, as the book does
   String.raw`(?<dcode>(?<=[\d\]!]\s)(?:Ac|Bl|Co|El|Fi|Fo|Ho|Pi|Ps|Sl|Th|Un)\b)`,
   String.raw`(?<ht>\[HT(?::[^\]]*)?\])`,                                      // "[HT: Entering, Turn]"
-  // v0.0.192: a bracketed list of traits, "[Ranged, Shot]" or "[Strike]", colored as one group (each trait in its group's color).
+  // v0.0.192: a bracketed list of traits, "[Ranged, Projectile]" or "[Strike]", colored as one group (each trait in its group's color).
   String.raw`(?<tgrp>\[(?:${TRAIT_KEYS})(?:,\s*(?:${TRAIT_KEYS}))*\])`,
   String.raw`(?<mod>\b(?:Weapon|Power|Signature)\s(?:Modifier|Attribute)s?\b)`,
   String.raw`\((?<apa>\d(?:/\d)*A)\)|(?<ap>\b\d(?:\s*/\s*\d)*\s?AP\b)|(?<rx>\b\d(?:/\d)*R\b)`,

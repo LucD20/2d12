@@ -41,7 +41,7 @@ export function weaponsFor(actor, item) {
 }
 /**
  * v0.0.208: the weapons a Weapon Action can use with its traits: a [Melee] or [Ranged] Action needs that property (a Thrown weapon can be
- * thrown for [Ranged]), a [Shot] needs a Projectile weapon. The same filter as useAction (actions.mjs), for the sheet's hand buttons.
+ * thrown for [Ranged]), a [Projectile] needs a Projectile weapon. The same filter as useAction (actions.mjs), for the sheet's hand buttons.
  */
 export function weaponCandidates(actor, item) {
   const tr = item?.system?.traits, has = t => !!tr?.has?.(t);

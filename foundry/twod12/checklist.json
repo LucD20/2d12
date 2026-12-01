@@ -163,6 +163,14 @@
      "rev": 1
     },
     {
+     "id": "trait-words",
+     "v": "v0.0.596",
+     "title": "Projectile and Firearm in the text",
+     "do": "In a new world, use Kaela's Overwatch and read the Effect it gives her (\"Overwatch (Weapon Attack)\"); then unwield Sylwen's Hunting Bow, keep only the Dagger, and use Quick Shots.",
+     "expect": "The Effect's text says \"[Ranged, Projectile] Weapon Attack\" (never Shot); the warning reads \"Quick Shots is a Projectile Action: it needs a wielded Projectile weapon (a bow or a crossbow).\"",
+     "rev": 1
+    },
+    {
      "id": "rd-colors",
      "v": "v0.0.588",
      "title": "Damage types and the Critical row in the roll dialog",

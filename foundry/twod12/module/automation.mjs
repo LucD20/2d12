@@ -143,7 +143,7 @@ export async function rallyBonusFor(actor) {
 /**
  * The start of a creature's turn (the active GM): each "Effect each turn" setting of its Features, Talents and effects that works now
  * (its Escalation minimum met) gives it that Effect again, replacing the old copy (Killer's Focus: a Bonus Damage used up by the next
- * [Shot, Strike, Weapon] Action). It ends with the encounter. The player can remove or switch it off like any applied effect.
+ * [Projectile, Strike, Weapon] Action). It ends with the encounter. The player can remove or switch it off like any applied effect.
  */
 // v0.0.373 (STYLE-2, Lucas saw Aveline with two Radiant Zeal effects): the turn's start and the Escalation reaching a rung can give the same
 // Effect at the same moment; each read "none yet" and both created one. They now run one after the other for a creature, so the second sees
