@@ -245,7 +245,7 @@ export const TWOD12 = {
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.
   //   attr: the Medium Attribute; hb: the Health Base; defense: the Medium Defense; cv: the Combat Value at the party's Stage, one Stage below, two Stages below
-  //   (a normal fight is CV 100 a PC); deals / takes: the book's targets (a whole turn with its Specials against AD 13, before the party's Guard and blocks; the PC turns it lasts).
+  //   (a normal fight is CV 75 a PC); deals / takes: the book's targets (a whole turn with its Specials against AD 13, before the party's Guard and blocks; the PC turns it lasts).
   //   hm and basic: the Health Multiplier and the Basic attack averages (Tier 2 / Tier 3, [Mod] included) by Stage (1, 2, 3), one per rating
   //   (Terrible, Low, Medium, High, Extreme; a Minion has no Extreme). Exactly the book's tables: nothing is computed from them.
   npcRoles: {

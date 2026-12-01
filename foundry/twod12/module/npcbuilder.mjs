@@ -7,8 +7,8 @@ export { diceFor };
 
 /** "Stage 2 (levels 5-7)". */
 export const stageLabel = n => { const st = TWOD12.stages.find(x => x.n === Number(n)) ?? TWOD12.stages[0]; return `Stage ${st.n} (levels ${st.from}-${st.to})`; };
-/** The CV tooltip (v0.0.181): a normal fight is CV 100 a PC; an NPC of an earlier Stage than the party counts for less. */
-export const cvTip = role => `Combat Value: what it counts for in an encounter. A normal fight is CV 100 a PC (75 easy, 125 hard, 150 deadly). `
+/** The CV tooltip (v0.0.181; v0.0.599, Lucas's encounter bands, 2026-12-01): a normal fight is CV 75 a PC; an NPC of an earlier Stage than the party counts for less. */
+export const cvTip = role => `Combat Value: what it counts for in an encounter. A normal fight is CV 75 a PC (up to 60 easy, up to 80 normal, up to 90 hard, deadly above, about 105 at most). `
   + `Against a party of its Stage: ${role.cv[0]}; one Stage above it: ${role.cv[1]}; two Stages above it: ${role.cv[2]}`;
 
 /** What a rating switch writes: the rating, and when it becomes Custom, the number it showed (so nothing jumps). */

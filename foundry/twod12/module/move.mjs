@@ -452,6 +452,39 @@ export function hardStepCost(step, cost, hard, unit = 1) {
   const u = Number(unit) > 0 ? Number(unit) : 1;
   return Number.isFinite(step) && step > 0 ? Math.max(cost, step + u) : (Number(cost) || 0) + u;
 }
+/**
+ * v0.0.599 (pure; Lucas, playtest 20, the Grave Wisp through the ford: the ruler read 11 (+6), the Advance counted 4): the part of a Foundry
+ * movement THIS update moves. Foundry's movement.passed is that part (origin to destination); movement.pending is what is still to come after the
+ * destination (a movement Foundry splits; nothing for a plain drag), so its cost was 0 and the hook fell back to a measure without Foundry's
+ * terrain. Returns { via (the passed waypoints), distance, cost } in the grid's units; nothing passed: the hook measures the path itself.
+ */
+export function movedLeg(movement) {
+  const p = movement?.passed;
+  let via = (p?.waypoints ?? []).filter(w => w && Number.isFinite(w.x) && Number.isFinite(w.y)).map(w => ({ x: w.x, y: w.y }));
+  const o = movement?.origin, at = o ? via.findLastIndex(w => Math.round(w.x) === Math.round(o.x) && Math.round(w.y) === Math.round(o.y)) : -1;
+  if (at >= 0) via = via.slice(at + 1);   // only the points after this update's origin
+  return { via, distance: num(p?.distance), cost: num(p?.cost) };
+}
+/**
+ * v0.0.599 (pure; book, Chapter 3): the squares one piece of movement costs before the turn's diagonal count (diagonalStep) and the creatures'
+ * corners: its length (this system's own measure, every second diagonal 2, counted from the piece's start) plus its Difficult Terrain, the
+ * higher of this system's own price (hardStep: Darkness, an ally's space, a Zone, a Movement limit, a Difficult Terrain region) and Foundry's
+ * (its regions), never both. ignoring (Crawl, Cut Through): no terrain. Returns { squares, terrain } in squares.
+ */
+export function legSquares({ ownDist = 0, ownCost = 0, foundryDist = 0, foundryCost = 0, unit = 1, ignoring = false } = {}) {
+  const u = Number(unit) > 0 ? Number(unit) : 1, base = num(ownDist) || num(foundryDist);
+  const terrain = ignoring ? 0 : Math.max(0, num(ownCost) - num(ownDist), num(foundryCost) - num(foundryDist));
+  return { squares: Math.round(((base + terrain) / u) * 100) / 100, terrain: Math.round((terrain / u) * 100) / 100 };
+}
+/** v0.0.599: this system's measure of a piece of movement (top-left points): { distance, cost } in the grid's units, every step priced by hardStep. */
+function ownLeg(doc, pts) {
+  try {
+    const r = canvas.grid.measurePath(pts.map(p => ({ x: p.x, y: p.y })), { cost: (from, to, distance) => hardStep(doc, to, distance, distance, from) });
+    return { distance: num(r?.distance), cost: num(r?.cost) };
+  } catch (e) { return { distance: 0, cost: 0 }; }
+}
+/** v0.0.599: the Foundry regions that are Difficult Terrain (the movement area reads the same ones, showRange). */
+const dtRegions = () => { try { return (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { return []; } };
 const bigMode = new Map();   // v0.0.468: a token id -> how Foundry gives a big token's steps ("tl" or "center"), read from a drag's first step
 function hardStep(doc, to, step, cost, from = null) {
   try {
@@ -485,6 +518,8 @@ function hardStep(doc, to, step, cost, from = null) {
     // v0.0.345 (book, Frightened): a step that brings it closer to the source of a "Difficult Terrain" Movement limit is Difficult Terrain
     if (!hard && from) hard = moveLimitsOf(doc).some(l => l.how === "difficult" && moveLimitBreaks(l.dir, limitSquares(fromTl, l.token), limitSquares(at, l.token)));
     if (!hard) hard = areaDifficult(doc, cells);   // v0.0.327 (PACK ZONE): a Zone's or an Aura's Difficult Terrain, for the creatures its row reaches only
+    // v0.0.599: a Difficult Terrain region (the ford), as the movement area counts it; where Foundry's own cost already priced it, its price is kept (no stacking)
+    if (!hard) { const regs = dtRegions(); if (regs.length) hard = cells.some(m => { const p = canvas.grid.getCenterPoint(m); return regs.some(r => regionHasPoint(r.document, p, doc.elevation ?? 0)); }); }
     return hardStepCost(step, cost, hard, globalThis.canvas?.grid?.distance || globalThis.canvas?.scene?.grid?.distance || 1);   // 1 square in the grid's units
   } catch (e) { return cost; }
 }
@@ -2266,9 +2301,14 @@ export function registerMovement() {
       const passing = cutThrough || !!c.getFlag(F, "passEnemies");   // batch 4: Tumble passes enemies' spaces (its Check by hand)
       const to = movement?.destination ?? { x: doc.x, y: doc.y };
       const origin = leanOf(doc) ? homePos(doc) : (movement?.origin ?? { x: doc.x, y: doc.y });   // a Leaning token is nudged: it moves from its own square
-      let squares = num(movement?.pending?.cost) || num(movement?.pending?.distance);
-      if (ignoring && num(movement?.pending?.distance)) squares = num(movement.pending.distance);
-      squares = squares ? squares / gridUnit() : measureSquares(origin, to);
+      // v0.0.599 (Lucas, playtest 20: the Grave Wisp's second piece through the ford, the ruler 11 (+6), the Advance "2 squares left"): this
+      // update's piece is movement.passed; movement.pending (read until now) is what comes after it, 0 for a plain drag, so the price fell back to
+      // a measure without the ford. Priced here, the same for every piece and every Advance of the turn: its length, plus its Difficult Terrain
+      // (this system's step cost, the regions included, or Foundry's, the higher), then the turn's diagonal count below
+      const leg = movedLeg(movement), path = [origin, ...leg.via, to];
+      const own = ownLeg(doc, path);
+      const priced = legSquares({ ownDist: own.distance, ownCost: own.cost, foundryDist: leg.distance, foundryCost: leg.cost, unit: gridUnit(), ignoring });
+      let squares = priced.squares || measureSquares(origin, to);
       if (squares <= 0) return;
       // v0.0.323 (PACK EFFECT-SHEET): a Movement limit refuses a willing move that ends nearer to (or farther from) its origin (Forced Movement is not willing)
       for (const l of readMoveLimits(doc)) {   // v0.0.361: read fresh (the cache is for the drag's measuring)
@@ -2293,7 +2333,7 @@ export function registerMovement() {
         if (tgt && !onLineToward({ x: lt.x, y: lt.y }, { x: tgt.document.x, y: tgt.document.y }, to)) { warn(`${doc.name} moves in a straight line toward ${lt.targetName}: that square is off the line.`); return false; }
       }
       // Creatures in the way: no move ends inside another creature's space, and an unwilling creature's squares are Difficult Terrain.
-      const way = creaturesOnPath(doc, [origin, ...(movement?.pending?.waypoints ?? []), to], { ignoring: cutThrough });
+      const way = creaturesOnPath(doc, path, { ignoring: cutThrough });
       // v0.0.588 (playtest 19: a ruler waypoint on a creature's square was refused as "ending your movement" there): only the drag's last point is its
       // end. Foundry's pending waypoints may be the path still to come: when the last of them isn't this update's destination, it is the end.
       const pendW = movement?.pending?.waypoints ?? [], lastW = pendW.at(-1);
@@ -2311,7 +2351,6 @@ export function registerMovement() {
       if (!passing && way.cornerBlock) { warn(`You can't slip diagonally between ${way.cornerBy.join(" and ")}: two enemies corner to corner block it. Tumble to pass, or go around.`); try { logBlocked(doc, `the diagonal between ${way.cornerBy.join(" and ")}`, blockMode()); } catch (e) { /* no log */ } return false; }
       // Evade can't enter or pass through Difficult Terrain (the path costs more than its length, or crosses Darkness); batch 4: an ally's space is the one
       // Difficult Terrain it can cross (v0.0.533: at 1 more a step, as any Difficult Terrain)
-      const dist = num(movement?.pending?.distance), cost = num(movement?.pending?.cost);
       const evading = num(c.getFlag(F, "evadeMove")) > 0;
       // v0.0.582 (book, Chapter 3: an ally's space is the one Difficult Terrain an Evade can cross): a Bloodied or Unconscious enemy's space is refused
       if (evading && !ignoring && !passing && way.unwillingDt?.length) {
@@ -2319,7 +2358,7 @@ export function registerMovement() {
         try { logBlocked(doc, way.unwillingDt.join(", "), "Evade"); } catch (e) { /* no log */ }
         return false;
       }
-      if (evading && !ignoring && ((dist > 0 && cost - (way.allyExtra ?? 0) > dist + 1e-6) || way.dark)) {
+      if (evading && !ignoring && (priced.terrain > 1e-6 || way.dark)) {   // v0.0.599: the piece's own terrain (an ally's space costs an Evade nothing there)
         warn(`Evade can't enter or pass through Difficult Terrain${way.dark ? " (Darkness: it can't see in it)" : ""}${way.cornerDT ? " (a diagonal between two creatures)" : ""}. Choose another path, or use End movement to give up the Evade.`);
         return false;
       }
@@ -2333,27 +2372,16 @@ export function registerMovement() {
       // (Foundry measures each drag from 0). It can't go beyond the Evade's squares. v0.0.532 (Lucas, playtest 11: "after moving diagonaly and
       // dropping the token, I dont think it was counting the first square as second diagonal even though it should be"; book, Chapter 3: the count
       // continues through your whole turn): every drag of the creature's own movement carries the count (diagPar), an Advance's too
-      const p = num(c.getFlag(F, "diagPar")) % 2, step = diagonalStep(p, diagonalsOn([origin, ...(movement?.pending?.waypoints ?? []), to]));
+      const p = num(c.getFlag(F, "diagPar")) % 2, step = diagonalStep(p, diagonalsOn(path));
       squares += step.extra;
       const par = step.par;
       if (evading) {
         const left = num(c.getFlag(F, "evadeMove"));
         if (squares > left + 1e-6) { warn(`Evade has ${left} square${left === 1 ? "" : "s"} left${step.extra ? " (this diagonal is the second one: it costs 2)" : ""}. Choose a shorter path, or use End movement.`); return false; }
       }
-      // v0.0.541 (Lucas, playtest 12: "Advance calculation isnt taking into account difficult terrain": the ruler said 11 (+6), the Advance charged 5):
-      // when Foundry's pending cost holds no terrain (cost not above the distance), the path is priced here with the same step cost as the ruler
-      // (hardStep: Darkness it can't see in, an ally's or a Bloodied creature's square, a Zone's, a Movement limit), once, before the Advance pays
-      let ownCounted = false;
-      if (!ch && !ignoring && !(cost > dist + 1e-6)) {
-        try {
-          const pts = [origin, ...(movement?.pending?.waypoints ?? []), to].map(p => ({ x: p.x, y: p.y }));
-          const r = canvas.grid.measurePath(pts, { cost: (from, to2, distance) => hardStep(doc, to2, distance, distance, from) });
-          const own = num(r?.cost) / gridUnit(), base = num(r?.distance) / gridUnit();
-          if (own > base + 1e-6) { squares += own - base; ownCounted = true; }
-        } catch (e) { /* Foundry's measure without a cost: as before */ }
-      }
-      // An Advance through an unwilling creature's squares pays for Difficult Terrain (unless Foundry already counted it).
-      if (!ch && !evading && !ignoring) squares += extraCost(way, ownCounted || cost > dist + 1e-6);
+      // v0.0.541 priced the path with the ruler's step cost when Foundry's cost held no terrain; v0.0.599 does it for every piece (legSquares above)
+      // An Advance through an unwilling creature's squares pays for Difficult Terrain (unless the piece's price already counted it).
+      if (!ch && !evading && !ignoring) squares += extraCost(way, priced.terrain > 1e-6);
       // v0.0.533: an Evade through an ally's space pays its 1 more a step too when Foundry's measure didn't count it (it paid nothing then)
       // v0.0.589 (Lucas: an Evade ignores an ally's space; book, Chapter 3): nothing added for it (v0.0.533 added 1 a step)   // v0.0.468: a Large token's too, through Foundry's cost (hardStep reads how its steps come)
       // v0.0.418 (G6): off its turn a creature moves only the squares a Reaction gave it (no AP spent for more)
@@ -2375,7 +2403,8 @@ export function registerMovement() {
       const histLen = Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0;
       setTimeout(() => {
         if (seen(k) || undoingTokens.has(doc.id)) return;
-        const squares = measureSquares(from, to);
+        const own = ownLeg(doc, [from, to]);   // v0.0.599: its Difficult Terrain too
+        const squares = legSquares({ ownDist: own.distance, ownCost: own.cost, unit: gridUnit(), ignoring: ignoresTerrain(doc) }).squares || measureSquares(from, to);
         if (squares <= 0) return;
         mark(k);
         const undoCtx = { doc, from: { x: from.x, y: from.y, elevation: doc.elevation ?? 0 }, to: { x: to.x, y: to.y, elevation: changes.elevation ?? doc.elevation ?? 0 }, histLen };

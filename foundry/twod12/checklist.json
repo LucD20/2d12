@@ -189,6 +189,14 @@
    "name": "Movement",
    "items": [
     {
+     "id": "dt-pieces",
+     "v": "v0.0.599",
+     "title": "Difficult Terrain counted on every piece of an Advance",
+     "do": "On a map with a Difficult Terrain region (a ford), on the Grave Wisp's turn (Speed 6): drag it 5 squares to the ford's edge and drop it, then drag it on through the ford's 2 squares and 2 more. Then, on an Orc Warrior's turn, Advance from its button to the ford, then drag it through the ford with a second Advance.",
+     "expect": "The wisp's second piece costs 6 like the ruler's \"(+6)\": it pays a second Advance and the Situational tab says 1 square left (it said 2 or 3), and the area drawn after each drop has the ford's squares at 1 more. The Orc's second Advance counts the ford the same; an Evade into the ford is refused.",
+     "rev": 1
+    },
+    {
      "id": "charge-end",
      "v": "v0.0.592",
      "title": "Where the Charge ends, clicked on the map",

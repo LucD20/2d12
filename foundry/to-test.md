@@ -115,6 +115,10 @@ Expect: No "Doomed: the two lowest ..." line; each target's "AD 13 · 1 Boon · 
 
 ## Movement
 
+### dt-pieces · v0.0.599 · Difficult Terrain counted on every piece of an Advance
+Do: On a map with a Difficult Terrain region (a ford), on the Grave Wisp's turn (Speed 6): drag it 5 squares to the ford's edge and drop it, then drag it on through the ford's 2 squares and 2 more. Then, on an Orc Warrior's turn, Advance from its button to the ford, then drag it through the ford with a second Advance.
+Expect: The wisp's second piece costs 6 like the ruler's "(+6)": it pays a second Advance and the Situational tab says 1 square left (it said 2 or 3), and the area drawn after each drop has the ford's squares at 1 more. The Orc's second Advance counts the ford the same; an Evade into the ford is refused.
+
 ### charge-end · v0.0.592 · Where the Charge ends, clicked on the map
 Do: Durgan Charges an Orc Warrior 6 squares away. Look at the line, click a thin gold square on it 4 squares from him, then click it again. Repeat, but click a square under 3 squares, then press Charge without clicking.
 Expect: The squares he may end on (from 3 squares on, before any block) have a thin gold outline; a click moves the gold frame and the faint portrait there (the map's plate says whether the Orc Warrior is in Reach); a second click on it makes the Charge, ending there (out of Reach: disrupted). A square under the minimum does nothing. Without a click, Charge ends on the first square in Reach, as before. Durgan stays selected.

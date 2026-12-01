@@ -1,0 +1,16 @@
+--- the pure parts
+movedLeg reads passed, not pending: {"via":[{"x":400,"y":0}],"distance":4,"cost":6}
+movedLeg keeps only the points after this update's origin: [{"x":400,"y":0}]
+legSquares, 4 squares with 2 of ford, Foundry priced it: {"squares":6,"terrain":2} | Foundry didn't: {"squares":6,"terrain":2} | only Foundry did: {"squares":6,"terrain":2}
+legSquares on a 5-foot grid: {"squares":6,"terrain":2} | a Crawl ignores it: {"squares":4,"terrain":0}
+--- the wisp's two pieces, dragged (each pays its Advance); Foundry's cost holds the ford (6)
+5 squares to the ford's edge (one diagonal): AP 2, free 0, Speed left 1 (the book: 5, AP 2, 1 left)
+4 squares through the ford's 2 (6): AP 1, free 0, Speed left 1 (the book: 6; 1 + a second Advance of 6 -> AP 1, 1 left; it was 4: 3 left)
+--- the wisp's two pieces, dragged (each pays its Advance); Foundry's cost without the ford (4)
+5 squares to the ford's edge (one diagonal): AP 2, free 0, Speed left 1 (the book: 5, AP 2, 1 left)
+4 squares through the ford's 2 (6): AP 1, free 0, Speed left 1 (the book: 6; 1 + a second Advance of 6 -> AP 1, 1 left; it was 4: 3 left)
+--- an Advance from its button (6 free squares), then on through the ford
+5 squares: AP 3, free 1, Speed left 0 (1 free square left)
+through the ford (6): AP 2, free 0, Speed left 1 (1 free + a second Advance: AP 2, 1 left)
+--- an Evade can't enter the ford (a region)
+Evade 4 squares through it: AP 3, free 0, Speed left 0 then REFUSED (Evade can't enter or pass through Difficult Terrain. Choose another path, or use End movement to give up the Evade.)

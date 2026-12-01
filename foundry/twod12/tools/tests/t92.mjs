@@ -24,7 +24,8 @@ const me = mk("t1", "Kai", 0, 0, 1, kai); kai.token = { object: me }; kai.getAct
 const orc = mk("t2", "Orc", 1, 0, -1, { name: "Orc", system: {}, statuses: new Set() });
 const M = await import(ROOTURL + "module/move.mjs");
 M.registerMovement();
-const move = (to, pending = { distance: 2, cost: 2 }) => ({ origin: { x: 0, y: 0 }, destination: { x: to * GS, y: 0 }, pending: { waypoints: [], ...pending } });
+// v0.0.599: the piece this update moves is Foundry's movement.passed (pending is what comes after it: nothing here)
+const move = (to, pending = { distance: 2, cost: 2 }) => ({ origin: { x: 0, y: 0 }, destination: { x: to * GS, y: 0 }, passed: { waypoints: [{ x: to * GS, y: 0 }], ...pending }, pending: { waypoints: [], distance: 0, cost: 0 } });
 const go = async (label, to, { ignore = false, evade = 2, ap = 5, pending, dark = false } = {}) => {
   for (const k of Object.keys(flags)) delete flags[k];
   Object.assign(flags, { ap, evadeMove: evade, freeMove: 0, moveLeft: 0 }); if (ignore) flags.ignoreTerrain = true;
