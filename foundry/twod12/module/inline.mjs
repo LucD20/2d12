@@ -1440,7 +1440,7 @@ export async function saveRollAll(msg) {
     const doomed = unconsciousDoom(actor, key, "Save");
     const extraMods = saveExtraMods(cfg, row);
     const fxList = modifierList(actor, traits, [], fromSet);
-    const fxm = resolveModifiers(actor, fxList.filter(x => x.applies).map(x => x.id), extraMods);
+    const fxm = resolveModifiers(actor, [...fxList, ...extraMods].filter(x => x.match).map(x => x.id), extraMods);
     const isDoom = !!(doomed || fxm.doomed);
     const stSrc = stateSources(fxm.favored ? (fxm.favBy ?? []) : [], isDoom ? [...(fxm.doomBy ?? []), ...(doomed ? [doomStatus(actor) || "Unconscious"] : [])] : []);
     const chk = await performCheck({ mod, boons: fxm.boons, banes: fxm.banes, dc: cfg.dc, adj: Number(cfg.adj) || 0, adjLabel: "", favored: !!fxm.favored, doomed: isDoom, sources: [...fxm.sources, ...stSrc], manualBoons: 0, manualBanes: 0 });

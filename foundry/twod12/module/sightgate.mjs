@@ -9,7 +9,8 @@ export function canSeeByRules(observer, target) {
   if (!observer?.actor || !target?.actor || observer === target || (observer.id && observer.id === target.id)) return true;
   // v0.0.316 (Lucas: Blinded hid the Hearing ripple too): Blinded is the system's own status, not Foundry's blind one; it only stops these
   // sight modes here, so the Hearing mode (senses.mjs) still shows what the creature hears
-  if (observer.actor.statuses?.has?.("blinded")) return false;
+  const st = observer.actor.statuses, blindId = globalThis.CONFIG?.specialStatusEffects?.BLIND;
+  if (st?.has?.("blinded") || st?.has?.("unconscious") || (blindId && st?.has?.(blindId))) return false;
   return seenLight(tokenLight(target), observer.actor.system?.senses ?? {}) !== "dark";
 }
 

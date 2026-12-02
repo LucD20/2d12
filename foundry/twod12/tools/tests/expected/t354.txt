@@ -1,0 +1,15 @@
+--- 1. saveRollAll resolves fxList + extraMods via x.match
+no x.applies: true | uses [...fxList, ...extraMods].filter(x => x.match): true
+saveRollAll combined banes (Sickened 2 + Vulnerable 2): 4 | sources: Sickened 2, Vulnerable 2
+--- 2. Disabled Empowered and disabled Vulnerable ignored
+Empowered disabled/active: 0 1
+Active Vulnerable 1 NOT blocked by disabled Vulnerable 3: Vulnerable 1 (T):1B
+--- 3. useOnceModifiers marks both oncePerRound and spend in one pass
+fxOnce recorded: true | spend deleted effect: true
+--- 4. pushPicker checks Immobilized & hide.mjs gates on isActiveGM & HUD opens AppliedEffectSheet
+pushPicker calls checkImmobilizedPush: true
+registerHide gates on isActiveGM: true
+HUD effect click calls openEffectSheet: true
+--- 5. sightgate blocks unconscious & BLIND; sheet-common shows EoE
+canSeeByRules blinded/unconscious/BLIND: false false false
+durationText EoE/Fading: EoE | Fading

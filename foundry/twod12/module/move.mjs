@@ -1616,6 +1616,22 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   try { logPush(origin, target, mode === "reposition" ? "Repositioned" : label, result.done, result.block ? (result.block.type === "wall" ? "hits a wall" : result.block.type === "loe" ? "stops" : `hits ${result.block.token?.name ?? "a creature"}`) : ""); } catch (e) { /* no log */ }
 }
 
+/** Immobilized (v0.0.174): checked before Steadiness in both pushFlow and pushPicker. Returns true if `t` may be moved. */
+async function checkImmobilizedPush(origin, t, mode, f, state) {
+  if (!t?.actor?.statuses?.has?.("immobilized")) return true;
+  const dc = heldDc(t.actor), save = !!f?.traits?.includes?.("save");
+  if (save && state.saveTotal === null) {
+    const roll = await new Roll(`2d12 + ${num(f.attrVal)}`).evaluate();
+    await roll.toMessage({ flavor: `${esc(origin.name)}: ${MOVE_LABEL[mode]} against an Immobilized creature (the Save Action's Modifier)` });
+    state.saveTotal = roll.total;
+  }
+  const res = f?.results?.find?.(r => r.uuid === (t.document?.uuid ?? t.uuid));
+  const out = heldMoveOutcome({ rolls: !!f && (Number.isFinite(f.total) || Number.isFinite(res?.total)), total: res?.total ?? f?.total, save, saveTotal: state.saveTotal, dc });
+  if (!out.moved) { await post(`<b>${esc(t.name)}</b> is Immobilized and isn't moved: ${out.why}.`); return false; }
+  await post(`<b>${esc(t.name)}</b> is Immobilized, but ${out.why}: it can be moved.`);
+  return true;
+}
+
 async function pushFlow(cfg, ctx, mode = "push") {
   if (!canvas.ready || !canvas.grid?.isSquare) return warn(`${MOVE_LABEL[mode]} needs a scene with a square grid.`);
   const actor0 = contextActor(ctx);
@@ -1635,20 +1651,9 @@ async function pushFlow(cfg, ctx, mode = "push") {
   // Immobilized (v0.0.174): checked before Steadiness. The card says whether the Action rolled (its result, per target) or is a Save Action
   // (then the origin rolls 2d12 + its Modifier once, for every Immobilized creature it would move).
   const f = ctx?.message?.getFlag?.(F, "action") ?? null;
-  let saveTotal = null;
+  const immState = { saveTotal: null };
   for (const t of targets) {
-    if (t.actor?.statuses?.has?.("immobilized")) {
-      const dc = heldDc(t.actor), save = !!f?.traits?.includes?.("save");
-      if (save && saveTotal === null) {
-        const roll = await new Roll(`2d12 + ${num(f.attrVal)}`).evaluate();
-        await roll.toMessage({ flavor: `${esc(origin.name)}: ${MOVE_LABEL[mode]} against an Immobilized creature (the Save Action's Modifier)` });
-        saveTotal = roll.total;
-      }
-      const res = f?.results?.find?.(r => r.uuid === (t.document?.uuid ?? t.uuid));
-      const out = heldMoveOutcome({ rolls: !!f && (Number.isFinite(f.total) || Number.isFinite(res?.total)), total: res?.total ?? f?.total, save, saveTotal, dc });
-      if (!out.moved) { await post(`<b>${esc(t.name)}</b> is Immobilized and isn't moved: ${out.why}.`); continue; }
-      await post(`<b>${esc(t.name)}</b> is Immobilized, but ${out.why}: it can be moved.`);
-    }
+    if (!(await checkImmobilizedPush(origin, t, mode, f, immState))) continue;
     await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
   }
 }
@@ -1690,6 +1695,8 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
   // v0.0.402 (Lucas: "Not even after the last push"): the tokens selected when the push started are selected again when it ends
   const heldIds = (canvas.tokens?.controlled ?? []).map(t => t.id);
   const giveBack = () => { for (const id of heldIds) { const t = canvas.tokens?.get?.(id); if (t && !t.destroyed && !t.controlled) t.control?.({ releaseOthers: false }); } };
+  const f = ctx?.message?.getFlag?.(F, "action") ?? null;
+  const immState = { saveTotal: null };
   try {
   // v0.0.529 (the sit-fixed mockup, rule A): a creature already moved keeps its square in the row, shown off (it left the row and the others slid
   // left, under the mouse); the bar asks again until every one is moved or Done
@@ -1707,7 +1714,9 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
     if (pick == null || pick === "done") break;
     const t = all[Number(pick)];
     if (!t || movedIds.has(t.id)) break;
-    await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
+    if (await checkImmobilizedPush(origin, t, mode, f, immState)) {
+      await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
+    }
     movedIds.add(t.id);
     giveBack();
   }

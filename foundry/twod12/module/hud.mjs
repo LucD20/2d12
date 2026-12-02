@@ -821,7 +821,7 @@ async function onClick(ev) {
   if (kind === "cat") { const c = b.dataset.cat; if (actor.type !== "npc") { st.open = st.open === c ? "" : c; root.querySelectorAll(".cat").forEach(x => { x.classList.toggle("on", x.dataset.cat === st.open); x.setAttribute("aria-pressed", String(x.dataset.cat === st.open)); }); } return st.open || actor.type === "npc" ? openPanel(c) : closePop(); }
   if (kind === "attr") { const { CharacterSheet } = await import("./actor-sheets.mjs"); return CharacterSheet.rollAttr.call({ actor }, { shiftKey: ev.shiftKey || b.dataset.save === "1" }, { dataset: { key: b.dataset.key } }); }
   if (kind === "open" && item) return item.sheet.render(true);
-  if (kind === "effect") return actor.effects.get(b.dataset.effect)?.sheet?.render(true);
+  if (kind === "effect") { const fx = actor.effects.get(b.dataset.effect); if (fx) { const { openEffectSheet } = await import("./fxopen.mjs"); return openEffectSheet(fx); } return; }
   if (kind === "sheet") { const sh = actor.sheet; sh._activeTab = b.dataset.tab; return sh.render(true); }
   if (kind === "rest") {
     const { completeRest } = await import("./rest.mjs"), { completeSleep } = await import("./sleep.mjs");   // v0.0.582: no Breather

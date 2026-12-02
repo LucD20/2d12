@@ -1,0 +1,38 @@
+=== 1. CONDITIONS PARITY ===
+Vulnerable 2+1 vs attack: 2B/0N [Vulnerable 2 (TargetVul)]
+Vulnerable 2 save extra: Vulnerable 2:2N
+Pressed 2 strike: 0B/2N [Pressed 2] | check: 0B/0N []
+Sickened 2 body save: 0B/2N [Sickened 2] | mind save: 0B/0N []
+Daunted seen: 0B/1N [Daunted] | needsOrigin: true
+Daunted unseen: 0B/0N []
+Taunted vs other: 0B/1N [Taunted] | vs origin: 0B/0N [] | vs both: 0B/0N []
+Prone melee against: 1B/0N [Prone (TargetProne)] | ranged against: 0B/1N [Prone (TargetProne)]
+Empowered damageSteps: 1
+Hindered speed(5): 2 | Immobilized speed(5): 0
+Immobilized push unrolled/below/beat: false false true
+Quickened 2 apMax/regain: 6 4
+Slowed 2 apMax/regain: 2 2
+Dazed 2 split(4)/(1): {"now":2,"rest":0} {"now":1,"rest":1}
+Staggered reactionsOff: true
+Imperiled doom/slowed: Imperiled 1
+Exhausted 2 mods/speed(5): 0B/2N [Exhausted 2] | 3
+Lingering: 1d10 Pi B 13 | halve(7,2): 5,0
+Blinded perceive: unsensed | Half-Blinded perceive: obscured
+=== 2. ACTIVE EFFECTS & ZONES PARITY ===
+Take Aim ranged strike: 1B/0N [Take Aim] | ignoreRange: 1
+Slip Away grant: [{"spec":"Interact","ap":0,"wait":true}]
+Zone Consecrated Ground where: map ends: Lasts 3 rounds. inside: diff,guard
+Zone Covering Fire where: map ends: Lasts 2 rounds. inside: ht,diff
+Zone Crack the Ground where: map ends: Lasts until EoE. inside: diff
+=== 3. ACTIVE FEATURES & JUDGE PARITY ===
+Sworn Blade basicLine: {"strained":"You can @Move[slid|distance:1]{Slide the target 1}."}
+Steady Draw extraD(T3 preStrained): 1 | 2dE(T2,esc1): 2d4
+Shifting Aim moved: 1B(field:true)
+Cornered bloodied/healthy: 1 0
+Drifting hook: drift
+Escalation hooks pal/arc: allyState | damagedDown
+Judge messages enc/markDown: 1 rx:true
+=== 4. STACKING & DURATION CLOCKS ===
+stackValued normal: {"skip":false,"value":2,"rounds":3}
+stackValued fading higher/lower: {"skip":true,"value":3,"rounds":0} {"skip":false,"value":3,"rounds":3}
+fading durationStep: tick | rem: 1 | tickUpdate: {"flags.twod12.remaining":1,"flags.twod12.lastTick":2,"flags.twod12.value":1,"name":"Vulnerable 1"}

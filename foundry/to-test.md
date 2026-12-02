@@ -26,7 +26,15 @@ Expect: Everything looks as it did on v0.0.586: no unstyled element, no default 
 
 ## Hiding
 
+### hide-no-dup · v0.0.604 · Hide review posts once when player and GM are connected
+Do: With both a GM client and a player client connected, have Sylwen use Hide behind cover from an Orc Warrior, then move the Orc Warrior into clear view of Sylwen.
+Expect: Sylwen's Hide ends once with a single chat line (no duplicate Hide-ended messages).
+
 ## The HUD
+
+### hud-fx-open · v0.0.604 · Clicking an effect pill in the HUD opens the Details window
+Do: Give Aveline Vulnerable 2 and click its pill in her Bottom HUD (or its popover).
+Expect: The system's Applied Effect Details window opens (with the value/duration bar and Details tab), not Foundry's raw ActiveEffect configuration window.
 
 ### hud-range · v0.0.601 · The target's range in the HUD is the distance
 Do: Select Sylwen and target an Orc Warrior standing next to her, then one diagonally next to her, then one with one empty square between them, then a Large creature (the Ogre Chieftain) next to her on its far side.
@@ -95,6 +103,10 @@ Do: Give Kaela a Crossbow from the compendium (in both hands), target the Orc Wa
 Expect: Before the roll, Tiers 2 and 3 show "+1d4 Reload Shot" (the Crossbow's die) and the averages grow; Tier 1 (no die) shows none. The roll is Favored, with no Empowered. The chat breakdown shows the Crossbow's dice together in one block (2d4!), not a separate untyped die.
 ## Chat cards
 
+### save-rollall-mods · v0.0.604 · Roll all on a Save card applies Vulnerable and effect modifiers
+Do: Give one of two Orc Warriors Vulnerable 2 (and Sickened 1 if testing a Body/Instinct Save), then have Aveline use Word of Radiance on both Orc Warriors and click Roll all.
+Expect: Opening the Vulnerable Orc Warrior's roll breakdown shows its Vulnerable 2 Banes (and any matching effect modifiers) actually rolled, matching what clicking its individual Roll button does.
+
 ### cleaving-arc · v0.0.603 · The Orc Warrior's Cleaving Arc
 Do: In a new world, give an Orc Warrior a turn next to Aveline and Durgan standing side by side, and use Cleaving Arc on both.
 Expect: The orc has Cleaving Arc, not War Howl; two rolls, each with its damage ([V] 5 + 1d12 Sl, or 11 + 1d12 and Hindered on a Tier 3).
@@ -130,6 +142,10 @@ Do: Duplicate the Vulnerable condition into the world (or make an Effect, Advanc
 Expect: The Lasts row reads EoT, Rounds, Fading, EoE; with Fading there is no Rounds stepper and a help line says its value is the rounds left. The orc's effect reads "... 2" with Fading beside it, at the end of Aveline's turn in the next round it becomes 1 (the X Turn tracker "Fading 2 → 1"), then it ends a round later. Without a value it lasts 1 round.
 
 ## Movement
+
+### pushpicker-immob · v0.0.604 · Pick-list Push (Word of Radiance) checks Immobilized Action DC
+Do: Have Durgan Immobilize an Orc Warrior with Binding Light, then have Aveline cast Word of Radiance on that Orc Warrior and pick it in the Push bar.
+Expect: Word of Radiance checks the Immobilized Action DC (rolling 2d12 + Modifier for the Save Action) before moving the Orc Warrior, refusing movement if the roll fails and posting the result to chat.
 
 ### evade-stow-gone · v0.0.602 · The stow question after an Evade, with the creature gone
 Do: In a combat, Sylwen with no weapon drawn uses Darting Blade (its Setup draws one) and Evades; answer the stow question. Then drag a second Sylwen token onto the map (unlinked: in its Prototype Token, untick Link Actor Data), use Darting Blade with it, delete that token while it still has squares of the Evade left, and click the strip's End.

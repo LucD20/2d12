@@ -14,8 +14,29 @@
    ]
   },
   {
+   "name": "Hiding",
+   "items": [
+    {
+     "id": "hide-no-dup",
+     "v": "v0.0.604",
+     "title": "Hide review posts once when player and GM are connected",
+     "do": "With both a GM client and a player client connected, have Sylwen use Hide behind cover from an Orc Warrior, then move the Orc Warrior into clear view of Sylwen.",
+     "expect": "Sylwen's Hide ends once with a single chat line (no duplicate Hide-ended messages).",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "The HUD",
    "items": [
+    {
+     "id": "hud-fx-open",
+     "v": "v0.0.604",
+     "title": "Clicking an effect pill in the HUD opens the Details window",
+     "do": "Give Aveline Vulnerable 2 and click its pill in her Bottom HUD (or its popover).",
+     "expect": "The system's Applied Effect Details window opens (with the value/duration bar and Details tab), not Foundry's raw ActiveEffect configuration window.",
+     "rev": 1
+    },
     {
      "id": "hud-range",
      "v": "v0.0.601",
@@ -152,6 +173,14 @@
    "name": "Chat cards",
    "items": [
     {
+     "id": "save-rollall-mods",
+     "v": "v0.0.604",
+     "title": "Roll all on a Save card applies Vulnerable and effect modifiers",
+     "do": "Give one of two Orc Warriors Vulnerable 2 (and Sickened 1 if testing a Body/Instinct Save), then have Aveline use Word of Radiance on both Orc Warriors and click Roll all.",
+     "expect": "Opening the Vulnerable Orc Warrior's roll breakdown shows its Vulnerable 2 Banes (and any matching effect modifiers) actually rolled, matching what clicking its individual Roll button does.",
+     "rev": 1
+    },
+    {
      "id": "cleaving-arc",
      "v": "v0.0.603",
      "title": "The Orc Warrior's Cleaving Arc",
@@ -225,6 +254,14 @@
   {
    "name": "Movement",
    "items": [
+    {
+     "id": "pushpicker-immob",
+     "v": "v0.0.604",
+     "title": "Pick-list Push (Word of Radiance) checks Immobilized Action DC",
+     "do": "Have Durgan Immobilize an Orc Warrior with Binding Light, then have Aveline cast Word of Radiance on that Orc Warrior and pick it in the Push bar.",
+     "expect": "Word of Radiance checks the Immobilized Action DC (rolling 2d12 + Modifier for the Save Action) before moving the Orc Warrior, refusing movement if the roll fails and posting the result to chat.",
+     "rev": 1
+    },
     {
      "id": "evade-stow-gone",
      "v": "v0.0.602",

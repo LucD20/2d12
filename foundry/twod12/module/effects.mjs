@@ -88,7 +88,7 @@ export function damageSteps(actor, traits, target = null) {
     if (emp > 0 || inc && emp) out.empowered.push({ name: shortName(e.name), n: 1, inc: false, ...sp });
     void enf;
   }
-  for (const e of actor?.effects ?? []) if (e.statuses?.has?.("empowered")) out.empowered.push({ name: baseNameOf(e), n: 1 });   // the condition Empowered (no value)
+  for (const e of actor?.effects ?? []) if (!e.disabled && !effectOff(actor, e) && e.statuses?.has?.("empowered")) out.empowered.push({ name: baseNameOf(e), n: 1 });   // the condition Empowered (no value)
   return out;
 }
 
@@ -230,8 +230,8 @@ export function modifierList(actor, traits, targetActors = [], from = null) {
   }
   // Effects on the target that change rolls made against it (Prone: Melee Actions against you gain 1 boon).
   for (const t of targetActors) {
-    // Vulnerable N: only the highest value applies (and a second one with the same value counts once).
-    const vul = Math.max(0, ...[...(t?.effects ?? [])].map(vulnerableOf));
+    // Vulnerable N: only the highest active value applies (and a second one with the same value counts once).
+    const vul = Math.max(0, ...[...(t?.effects ?? [])].filter(e => !e.disabled && !effectOff(t, e)).map(vulnerableOf));
     let vulSeen = false;
     for (const e of allEffects(t)) {
       if (effectOff(t, e)) continue;
@@ -253,16 +253,15 @@ export function modifierList(actor, traits, targetActors = [], from = null) {
 export async function useOnceModifiers(actor, traits, targetActors = [], from = null, selected = []) {
   const ids = new Set((Array.isArray(selected) ? selected : [selected]).filter(Boolean).map(String));
   const byActor = new Map([actor, ...targetActors].filter(Boolean).map(a => [a.uuid, a]));
-  const keys = new Map();
-  for (const m of modifierList(actor, traits, targetActors, from)) if (m.once && ids.has(String(m.id))) {
-    if (!keys.has(m.onceActor)) keys.set(m.onceActor, []);
-    keys.get(m.onceActor).push(m.once);
+  const keys = new Map(), spends = new Map();
+  // Collect both once-per-round and Next-one-only spend keys in a single pass before mutating either.
+  for (const m of modifierList(actor, traits, targetActors, from)) {
+    if (!ids.has(String(m.id))) continue;
+    if (m.once) { if (!keys.has(m.onceActor)) keys.set(m.onceActor, []); keys.get(m.onceActor).push(m.once); }
+    if (m.spend) { if (!spends.has(m.spendActor)) spends.set(m.spendActor, []); spends.get(m.spendActor).push(m.spend); }
   }
   const { markOnce, markSpent } = await import("./automation.mjs");
   for (const [uuid, list] of keys) { const a = byActor.get(uuid); if (a) await markOnce(a, list); }
-  // v0.0.323 (PACK EFFECT-SHEET): the "Next one only" Boons and Banes that were in the roll are spent
-  const spends = new Map();
-  for (const m of modifierList(actor, traits, targetActors, from)) if (m.spend && ids.has(String(m.id))) { if (!spends.has(m.spendActor)) spends.set(m.spendActor, []); spends.get(m.spendActor).push(m.spend); }
   for (const [uuid, list] of spends) { const a = byActor.get(uuid); if (a) await markSpent(a, list); }
 }
 
