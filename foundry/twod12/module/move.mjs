@@ -784,6 +784,8 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   const fAct = ctx?.message?.getFlag?.(F, "action");
   // v0.0.591 (the Situational tab, R1 / P29 A): the Action's name, the free movement's title (and the stow question's)
   const actName = actionNameOf(ctx, actor);
+  // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone
+  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor) }); } catch (e) { console.warn("twod12 | Trail", e); } }
   if (cfg.stow && fAct?.drawnWeaponId) await c.setFlag(F, "stowAfter", { weaponId: fAct.drawnWeaponId, source: actName });
   let noFar = null, lineTo = "";
   if (cfg.noFarther === "target" && token) {
@@ -1001,6 +1003,7 @@ export async function endMoveFor(combatantId) {
   if (c.getFlag(F, "charge")) return endMovement(combatantId);
   if (!c.isOwner) return warn("Only the owner can end this movement.");
   const hadStow = !!c.getFlag(F, "stowAfter");
+  if (c.getFlag(F, "trail")) await (await import("./trail.mjs")).finishTrail(c);   // v0.0.613: the Trail ends with its movement
   await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, [`flags.${F}.moveLeft`]: 0, ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`), ...unset(`flags.${F}.lineTo`) });
   clearRange();
   if (hadStow) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
@@ -1032,6 +1035,7 @@ export async function endMovement(combatantId) {
   if (!c) return warn("That combatant is no longer in the combat.");
   if (!c.isOwner) return warn("Only the owner can end this movement.");
   const charging = c.getFlag(F, "charge"), hadStow = !!c.getFlag(F, "stowAfter");
+  if (c.getFlag(F, "trail")) await (await import("./trail.mjs")).finishTrail(c);   // v0.0.613: the Trail ends with its movement
   await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.charge`), ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`), ...unset(`flags.${F}.lineTo`) });
   clearRange();
   if (hadStow) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
@@ -2286,6 +2290,8 @@ export function registerMovement() {
   // Foundry V13+/V14: token drags come through moveToken with movement.destination before doc.x/y settle; hook both moveToken and updateToken
   Hooks.on("moveToken", (doc, movement, operation) => {
     if (operation?.twod12Lean) return;
+    // v0.0.613 (Trail): an undone movement takes its steps off an open Trail
+    if ((movement?.method === "undo" || operation?.twod12Undo) && movement?.destination) import("./trail.mjs").then(m => m.trailUndo(doc, movement.destination)).catch(e => console.warn("twod12 | Trail undo", e));
     if (movement?.id && movement?.method !== "undo") {
       const top = peekMoveUndo(doc.id);
       if (top && !top.movementId) top.movementId = String(movement.id);
@@ -2420,7 +2426,13 @@ export function registerMovement() {
       if (game.combat?.combatant?.id !== c.id && squares > offTurnFree(c) + 1e-6) { warn(`${c.name} has ${offTurnFree(c)} free square${offTurnFree(c) === 1 ? "" : "s"} left (it isn't its turn). Choose a shorter path, or use End movement.`); return false; }
       mark(keyOf(doc, to.x, to.y));
       const undoCtx = { doc, from: { x: origin.x, y: origin.y, elevation: doc.elevation ?? 0 }, to: { x: to.x, y: to.y, elevation: to.elevation ?? doc.elevation ?? 0 }, histLen: Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0, movementId: movement?.id ?? "" };
-      chargeMovement(c, squares, to, { par, undoCtx }).catch(e => console.error("twod12 | could not charge movement", e));
+      // v0.0.613 (Trail): the piece's path goes on an open Trail; once its free squares are used up, the Trail is placed
+      const trailOn = !!c.getFlag(F, "trail") && num(c.getFlag(F, "freeMove")) > 0;
+      (async () => {
+        if (trailOn) await (await import("./trail.mjs")).trailPiece(c, path);
+        await chargeMovement(c, squares, to, { par, undoCtx });
+        if (trailOn) await (await import("./trail.mjs")).trailAfterPiece(c);
+      })().catch(e => console.error("twod12 | could not charge movement", e));
     } catch (e) { console.error("twod12 | movement tracking failed", e); }
   });
   // Fallback when preMoveToken does not report the move: the plain update of the position.

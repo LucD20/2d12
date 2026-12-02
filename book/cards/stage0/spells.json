@@ -164,7 +164,15 @@
     "img": "icons/svg/fire.svg",
     "folder": "Spells",
     "automation": "silver",
-    "automationNote": "the Advance (its movement button), then the Trail placed from the squares you left (a Zone of 2 rounds, Hazardous Terrain [HT: Entering, Turn] [V] 2 Fi, one area), and Cinder Mantle on you (its own Guard 2 + Power and Fire Resistance 2 + Power, 1 round; it ends when its Guard reaches 0 or a higher Guard is applied). By hand: its Overcast (not at rank 1)."
+    "automationNote": "the Advance starts on use (its movement bar; the card's Advance button too), then the Trail is placed from the squares you left once it ends (its free squares used up, End movement, or the turn's end; Move back takes squares off): a Zone of 2 rounds, Hazardous Terrain [HT: Entering, Turn] [V] 2 Fi, one area; Unburnt keeps you immune. Cinder Mantle on you: its own Guard 2 + Power and Fire Resistance 2 + Power, 1 round; it ends when its Guard reaches 0 or a higher Guard is applied. By hand: its Overcast (not at rank 1).",
+    "version": {
+     "text": "You @Move[advance|distance:speed|trail:{{fx:Cinder Stride (Trail)}}]{Advance}; your Trail (the squares you leave) is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi, placed when the Advance ends. You gain Cinder Mantle (1 round): its own Guard (2 + your Power Modifier), and Fire Resistance 2 + your Power Modifier while that Guard lasts; it ends when that Guard is gone or when you gain a higher Guard.",
+     "fx": {
+      "all": [
+       "{{fx:Cinder Mantle}}"
+      ]
+     }
+    }
    }
   }
  ]

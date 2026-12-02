@@ -205,6 +205,7 @@ export function parseInline(kind, inner) {
     else if (key === "still") cfg.still = yes(val);   // pack TALENTS-PT: this movement doesn't count as leaving your square (Ricochet's Setup)
     else if (key === "stow") cfg.stow = val.toLowerCase();   // Darting Blade: prompt to stow the Setup-drawn weapon after Evade
     else if (key === "nofarther") cfg.noFarther = val.toLowerCase();   // Circling Shot: Evade must end no farther from the target
+    else if (key === "trail") cfg.trail = val;   // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|distance:speed|trail:<Effect uuid>]: its Trail becomes that Effect's Zone (trail.mjs)
     else if (key === "line") cfg.line = val.toLowerCase();   // v0.0.588 (Lay On Hands): @Move[advance|distance:5|line:target]: in a straight line toward the target
     else if (key === "near") cfg.near = Math.max(0, Number(val) || 0);   // v0.0.254: the candidates within N squares of you (a Reaction's "an ally within 5 squares")
   }

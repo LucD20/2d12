@@ -39,6 +39,7 @@ export async function placeZoneItem(item) {
   if (!game.user.isGM) return ui.notifications.warn("Only the GM places a Zone by hand. A player places it with the Action that applies it (its Place Area button).");
   const { normZone: nz, normEnds: ne, refValues, evalFormula } = await import("./fxrules.mjs");
   const s = item.system, z = nz(s.zone), ends = ne(s.ends);
+  if (z.shape === "trail") return ui.notifications.info(`${item.name} is a Trail: it is placed by the movement that leaves it (its Action's Advance), not by hand.`);   // v0.0.613
   let shape = z.shape, size = 0, rounds = ends.time.on && ends.time.mode === "rounds" ? ends.time.rounds : 0, within = 0;
   const act = z.src === "action" ? await actionPlacing(item.getFlag?.("twod12", "effectUuid") || item._stats?.compendiumSource || item.uuid) : null;
   const ac = act?.doc?.system?.areaCfg;

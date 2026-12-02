@@ -1204,15 +1204,16 @@ export const entered = (before, now) => [...now].filter(k => !before.has(k));
 export const zoneDefault = () => ({ src: "action", shape: "emanation", size: "2", inside: insideDefault({ carry: { on: true, who: "enemies" } }), show: true, outline: "", fill: "" });
 export function normZone(z0) {
   const z = deepMerge(zoneDefault(), z0 ?? {});
-  z.src = z.src === "here" ? "here" : "action"; z.shape = ["emanation", "burst", "line"].includes(z.shape) ? z.shape : "emanation"; z.size = String(z.size ?? "2") || "2";
+  z.src = z.src === "here" ? "here" : "action"; z.shape = ["emanation", "burst", "line", "trail"].includes(z.shape) ? z.shape : "emanation"; z.size = String(z.size ?? "2") || "2";
   z.inside = normInside(z0?.inside ?? z.inside); z.show = z.show !== false;
   return z;
 }
-const SHAPE = { emanation: "Emanation", burst: "Burst", line: "Line" };
+const SHAPE = { emanation: "Emanation", burst: "Burst", line: "Line", trail: "Trail" };   // v0.0.613 (book, Chapter 3, Trail; Sorcerer S32): a Trail
 /** "2 Emanation", "2 / 3 Emanation" (the card's), "Line 4", "(equal to the origin's Power Modifier) Burst". action: { area } when "From the Action". */
 export function zoneAreaText(zIn, action = null) {
   const z = normZone(zIn);
   if (z.src === "action" && action?.area) return action.area;
+  if (z.shape === "trail") return "The Trail (the squares its origin left during its movement)";   // v0.0.613: its size is the movement's length
   const n = isNum(z.size) ? z.size.trim() : `(equal to ${formulaWords(z.size)})`;
   return z.shape === "line" ? `Line ${n}` : `${n} ${SHAPE[z.shape]}`;
 }
@@ -1238,6 +1239,7 @@ export function previewCells(shape, size, k = 5) {
     let on = false;
     if (shape === "burst") { const dx = x + 0.5 - k, dy = y + 0.5 - k; on = Math.hypot(dx, dy) <= n + 1e-9; }
     else if (shape === "line") on = y === k && x > k && x <= k + n;
+    else if (shape === "trail") on = (y === k && x >= k - 2 && x <= k) || (y === k - 1 && x > k && x <= k + 2);   // v0.0.613: a Trail, drawn as a walk
     else on = Math.max(Math.abs(x - k), Math.abs(y - k)) <= n;
     if (on) cells.add(`${x},${y}`);
   }
