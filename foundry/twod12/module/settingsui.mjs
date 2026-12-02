@@ -165,6 +165,13 @@ function keyOfRow(row) {
   return "";
 }
 
+/** v0.0.613: a row of one of this system's settings or menus (another package's row, "core.x", is not). */
+function isOwnRow(row) {
+  const id = row.dataset?.settingId ?? row.querySelector("[data-setting-id]")?.dataset?.settingId ?? "";
+  if (id) return String(id).startsWith(`${F}.`);
+  return !!row.querySelector(`[name^='${F}.'], button[data-key^='${F}.'], label[for*='${F}.']`);
+}
+
 /** Determine scope ("world" | "client") of a registered `twod12` setting or menu. */
 function scopeOfKey(key) {
   try {
@@ -203,11 +210,24 @@ function decorateRow(row, info) {
 }
 
 /** Transform Foundry's native `twod12` SettingsConfig section into collapsible accordions + filter bar. */
+/**
+ * v0.0.613 (playtest 24, settings-org-auto: "the settings tab is still the old one" on V14): V13+ (ApplicationV2's SettingsConfig, a
+ * CategoryBrowser) files the system's settings under the category "system" (not "twod12"), and its rows may sit in a fieldset inside the tab:
+ * the old selector found no section and nothing happened. The section is now the one that holds the rows whose key is a twod12 setting,
+ * whatever its id, and the rows are found at any depth; the accordions go where the first row was. Pure on a DOM element.
+ */
+export function findSettingsRows(root) {
+  if (!root?.querySelectorAll) return { section: null, rows: [] };
+  const own = [...root.querySelectorAll(".form-group")].filter(r => !r.closest(".t12-set-groups") && isOwnRow(r));
+  if (!own.length) return { section: null, rows: [] };
+  const section = own[0].closest('section, .tab, [data-tab], [data-category]') ?? own[0].parentElement;
+  const host = own[0].parentElement;
+  return { section, host, rows: own.filter(r => r.parentElement === host) };
+}
 function organizeSettingsSection(root) {
   if (!root) return;
-  const section = root.querySelector('section[data-tab="twod12"], section[data-category="twod12"], [data-category="twod12"].tab, .tab[data-tab="twod12"]');
-  if (!section || section.dataset.t12Organized === "1") return;
-  const rows = [...section.querySelectorAll(":scope > .form-group")];
+  const { section, host, rows } = findSettingsRows(root);
+  if (!section || !host || section.dataset.t12Organized === "1") return;
   if (!rows.length) return;
   section.dataset.t12Organized = "1";
   section.classList.add("t12-set-root");
@@ -287,10 +307,10 @@ function organizeSettingsSection(root) {
   emptyEl.textContent = "No 2d12 settings match your filter.";
   emptyEl.hidden = true;
 
-  // Preserve any section heading (h2/h3) if Foundry placed one at the top
-  const heading = section.querySelector(":scope > h2, :scope > h3, :scope > .category-header");
+  // Preserve any section heading (h2/h3, a fieldset's legend) if Foundry placed one at the top
+  const heading = host.querySelector(":scope > h2, :scope > h3, :scope > .category-header, :scope > legend");
   if (heading) heading.after(toolbar, listWrap, emptyEl);
-  else section.prepend(toolbar, listWrap, emptyEl);
+  else host.prepend(toolbar, listWrap, emptyEl);
 
   const filterState = { query: "", scope: "all", reloadOnly: false };
   const applyFilter = () => {
@@ -346,6 +366,15 @@ export function registerSettingsUi() {
     Hooks.on("renderSettingsConfig", (_app, html) => {
       const root = html instanceof HTMLElement ? html : html?.[0];
       organizeSettingsSection(root);
+    });
+    // v0.0.613 (settings-org-auto): V14's settings window, whatever its class is called, is caught by its id too (the organizer runs once a section)
+    Hooks.on("renderApplicationV2", (app, html) => {
+      try {
+        if (app?.id !== "settings-config" && app?.constructor?.name !== "SettingsConfig") return;
+        const root = html instanceof HTMLElement ? html : html?.[0] ?? app?.element;
+        organizeSettingsSection(root);
+        if (!root?.querySelector?.(".t12-set-root")) console.warn("[twod12 settings] the 2d12 settings were not found in the settings window", { app: app?.constructor?.name, id: app?.id, tabs: [...(root?.querySelectorAll?.("[data-tab]") ?? [])].map(t => t.dataset.tab).slice(0, 12), twod12Inputs: root?.querySelectorAll?.("[name^='twod12.']").length ?? 0 });
+      } catch (e) { console.warn("twod12 | settings window", e); }
     });
   }
 }
