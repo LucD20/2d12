@@ -1,6 +1,6 @@
-explodedOf (3d8! with two explosions, 1d6, a Modifier): {"dice":4,"exploded":2} | none: {"dice":0,"exploded":0}
+explodedOf (3d8! with two explosions, 1d6, a Modifier): {"dice":4,"exploded":2,"exDmg":3,"exFaces":{"d8":{"dice":3,"exploded":2,"exDmg":3},"d6":{"dice":1,"exploded":0,"exDmg":0}}} | none: {"dice":0,"exploded":0,"exDmg":0,"exFaces":{}}
 a line: Orc takes 14 Vigor (2 exploded) | none: Orc takes 5 Vigor
-the report: **Exploding dice:** Kaela 2 of 4 · Orc 0 of 1
+the report: **Exploding dice:** 2/5 (40%) — Kaela 2/4 · Orc 0/1
 Apply logs them, once a roll: true
 Heartfire: ranks "Fire 1 • Evocation 1" | labels Heat dice | Attack | Tier 1 | Tier 2 | Tier 3 | Overcast | the bar says the ranks: true | Overcast drawn: true
 Fire Bolt: ranks "Fire 1 • Evocation 1" | labels Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Bloodied | Overcast | the bar says the ranks: true | Overcast drawn: true

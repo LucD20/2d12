@@ -130,9 +130,31 @@ export async function refreshZones() {
   finally { running = false; if (again) { again = false; scheduleZoneRefresh(); } }
 }
 export function scheduleZoneRefresh() { clearTimeout(timer); timer = setTimeout(refreshZones, 250); }
+async function syncZoneVisuals() {
+  if (!globalThis.canvas?.ready) return;
+  try {
+    const { syncAreaVisual, dropAreaVisual } = await import("./areavisuals.mjs");
+    const { zoneRows } = await import("./fxrules.mjs");
+    const liveKeys = new Set();
+    for (const r of canvas.scene?.regions ?? []) {
+      const z = r.getFlag?.("twod12", "zone");
+      if (!z?.cells?.length) continue;
+      const k = `zone:${r.id}`;
+      liveKeys.add(k);
+      syncAreaVisual(k, { cells: z.cells, traits: z.traits ?? [], subtypes: z.subtypes ?? [], rows: zoneRows(z), name: z.name ?? r.name ?? "", preset: z.preset ?? "" });
+    }
+    for (const r of canvas.scene?.regions ?? []) {
+      const k = `zone:${r.id}`;
+      if (!liveKeys.has(k)) dropAreaVisual(k);
+    }
+  } catch (e) { /* no canvas */ }
+}
+
 export function registerZoneHooks() {
   const sched = () => scheduleZoneRefresh();
   for (const h of ["canvasReady", "createToken", "deleteToken", "createRegion", "deleteRegion", "updateRegion"]) Hooks.on(h, sched);
+  for (const h of ["canvasReady", "createRegion", "updateRegion"]) Hooks.on(h, () => { syncZoneVisuals(); });
+  Hooks.on("deleteRegion", r => { import("./areavisuals.mjs").then(m => m.dropAreaVisual(`zone:${r?.id}`)).catch(() => {}); });
   // v0.0.361 (PACK PERF, D40): only a change that can move a creature in or out of a Zone (it was any token update, a light or a bar included)
   Hooks.on("updateToken", (doc, ch) => { if (["x", "y", "width", "height", "hidden", "disposition", "elevation", "actorId", "actorLink"].some(k => k in (ch ?? {}))) sched(); });
   // Foundry V13+: a movement says where it ends; the document can still be on its way when the hook fires (the hazards read it the same way)

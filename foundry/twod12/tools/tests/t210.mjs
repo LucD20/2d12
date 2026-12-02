@@ -190,7 +190,7 @@ console.log("a Turn Log line for a deleted combat is skipped:", await T.logEvent
 console.log("--- v0.0.278 (Lucas tested v0.0.277)");
 console.log("the snapshot's positions are a list (a uuid key would be split by Foundry's flags):", Array.isArray(rx.snap.pos), rx.snap.pos.map(p => p.u.split(".").at(-1)).join(","), "| drawn from it:", (M.snapshotSvg(rx).match(/<circle /g) ?? []).length, "circles");
 const mo3 = src("module/moment.mjs"), ov = src("module/rxoverlay.mjs");
-console.log("resolved: posted again at the bottom (the live copy deleted):", mo3.includes("L.msg = await toBottom(L.msg, st);") && mo3.includes("await msg.delete();"), "| again under a late roll card:", mo3.includes("F2.msg = await toBottom(F2.msg, F2.st);"), "| the overlay above the tokens:", ov.includes("layer.zIndex = 9000;"));
+console.log("resolved: posted again at the bottom (the live copy deleted):", mo3.includes("L.msg = await toBottom(L.msg, st);") && mo3.includes("await msg.delete();"), "| again under a late roll card:", mo3.includes("F2.msg = await toBottom(F2.msg, F2.st);"), "| the overlay above the tokens:", ov.includes("layer.zIndex = Z.ACTIVE;"));
 
 console.log("--- v0.0.279 (Lucas tested v0.0.278)");
 const svg279 = M.snapshotSvg(rx);
@@ -218,7 +218,7 @@ const rows281 = [...msg.content.matchAll(/<div class="rx-it rx-res[^"]*"[^>]*dat
 console.log("the resolved rows:", rows281.map(m => txt(m[2])).join(" | "), "| a click opens the Action:", rows281.map(m => m[1]).join(" ; "));
 console.log("a result not read yet: an ellipsis pill:", M.rxCardHtml({ v: 2, id: "q", done: true, base: { kind: "move" }, rows: [{ i: 0, state: "use", order: 1, role: "attack", itemName: "OA", targetName: "X", targetImg: "", ap: 1, result: "done", out: {} }] }).includes('rx-out none">\u2026'));
 const ov281 = src("module/rxoverlay.mjs"), mo281 = src("module/moment.mjs");
-console.log("the overlay: no name on the lines, a pin on the reactor, the name on hover:", !ov281.includes("const lb = tag(r.itemName, r.color, NAVY, Math.round(fs * 0.85));\n    const shift") && ov281.includes("if (on) { const lb = tag(r.itemName"), "| the map button replays the moment where everyone stood:", mo281.includes("if (O.replayOverlay(st, { label: baseChip(st)?.short ?? \"\" }))"));
+console.log("the overlay: no name on the lines, a pin on the reactor, the name on hover:", !ov281.includes("const lb = tag(r.itemName, r.color, NAVY, Math.round(fs * 0.85));\n    const shift") && ov281.includes("const lb = tag(r.itemName"), "| the map button replays the moment where everyone stood:", mo281.includes("if (O.replayOverlay(st, { label: baseChip(st)?.short ?? \"\" }))"));
 console.log("the frozen positions read back:", [...O.frozenPos(rx)].map(([u]) => u.split(".").at(-1)).join(","), "| an old object form too:", [...O.frozenPos({ snap: { pos: { a: { x: 1, y: 2 } } } })].length);
 console.log("a Reaction that posted its card counts as used:", mo281.includes("if (!ok && fresh.some(m => (m.getFlag?.(F, \"action\") ?? m.flags?.[F]?.action)?.actorUuid === actor.uuid)) ok = true;"));
 

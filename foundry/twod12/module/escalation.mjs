@@ -70,12 +70,12 @@ export async function momentumEvent(ev, why = "") {
 export function momentumRequest(ev, why = "") { try { game.socket.emit("system.twod12", { type: "momentum", ev, why, userId: game.user.id }); } catch (e) { /* no socket */ } }
 export function registerMomentumSetting() {
   // v0.0.407 (Stage 0 in Foundry): a number from 0 to 4 (it was an on / off switch: an old true reads 1)
-  game.settings.register(F, "momentum", { name: "Momentum", hint: "The party's Momentum, 0 to 4 (book, Chapter 2): every PC starts an encounter at Escalation 1 + Momentum. +1 for each encounter overcome, -1 when a PC goes Down and at each Sleep, 0 on a retreat and after a Rest. The combat strip and the HUD show it; the GM can change it there (left-click +1, right-click -1).",
+  game.settings.register(F, "momentum", { name: "Party Momentum (0–4)", hint: "PCs start encounters at Escalation 1 + Momentum. Updated automatically on victories, Downs, Sleeps, Retreats, and Rests.",
     scope: "world", config: true, type: Number, range: { min: 0, max: MOMENTUM_MAX, step: 1 }, default: 0,
     // v0.0.405 (Lucas: "Momentum isn't showing in the combat strip"): the strip and the HUD redraw when it changes
     onChange: () => { import("./carousel.mjs").then(m => m.renderCarousel?.()).catch(() => null); import("./hud.mjs").then(m => m.renderHud?.()).catch(() => null); } });
   // v0.0.407 (book, Chapter 5, Swapping on a Rest, optional rule): on a Rest a PC may also change its class's Attribute choices and which Health value is Vigor
-  game.settings.register(F, "restSwapAttributes", { name: "Swapping on a Rest: Attributes too (optional rule)", hint: "On a Rest a character may also change its class's Attribute choices and which of its two Health values is Vigor (book, Chapter 5).", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register(F, "restSwapAttributes", { name: "Allow Attribute swaps on a Rest (optional rule)", hint: "Lets characters also change class Attribute choices and which Health pool is Vigor during a Rest (Chapter 5).", scope: "world", config: true, type: Boolean, default: false });
   // the last Sleep that took Momentum (world time, seconds): the party's other Sleeps that night take none
   game.settings.register(F, "momentumSleepAt", { scope: "world", config: false, type: Number, default: -1e12 });
 }

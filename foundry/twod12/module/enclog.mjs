@@ -110,7 +110,10 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
     case "dmg": {
       const tgt = d.target ? nm(d.target) : nm(e.who);
       const red = d.reducedBy ? ` (raw ${d.raw ?? (Number(d.n) + Number(d.reducedBy))}${d.reducedNote ? `, ${cleanEffectName(d.reducedNote)}` : `, −${d.reducedBy}`})` : "";
-      return `${tgt} takes ${d.text}${red}${d.ally ? " (ally)" : ""}${Number(d.ex) > 0 ? ` (${Number(d.ex)} exploded)` : ""}`;
+      const exNote = Number(d.ex) > 0
+        ? (Number(d.exDmg) > 0 ? ` (+${Number(d.exDmg)} from ${Number(d.ex)} exploded)` : ` (${Number(d.ex)} exploded)`)
+        : "";
+      return `${tgt} takes ${d.text}${red}${d.ally ? " (ally)" : ""}${exNote}`;
     }
     case "heal": return `${nm(d.target ?? e.who)} heals ${d.n}${d.rp ? ` (${d.rp} RP)` : ""}`;
     case "cond": return d.zone ? `${nm(e.who)} is in ${cleanEffectName(d.name)} (a Zone)` : `${nm(e.who)}: ${cleanEffectName(d.name)}`;
@@ -376,10 +379,27 @@ export function exportAnalysis(log, creatures = [], { title = "Encounter", outco
   if (st.pcs.length) lines.push(`| **Party Total** | **${st.party.raw}** | **${st.party.red}** | **${st.party.sa}** | **${st.party.adj}** | **${st.party.net} (${st.party.nv}/${st.party.nr})** | **${st.party.maxHp}** | **${st.party.heal} (${st.party.rp})** | **${st.party.currentHp}** | **${Math.round(st.party.takenPct)}%** | **${Math.round(st.party.attemptedPct)}%** |`);
   for (const c of st.npcs) lines.push(hRow(c));
 
-  // v0.0.604: the exploding dice of each creature's damage (each roll counted once)
-  { const by = new Map();
-    for (const e of (log ?? []).filter(x => x.k === "dmg" && !x.off && Number(x.d?.diceN) > 0)) { const k = e.d.origin?.id ?? "?", o = by.get(k) ?? { ref: e.d.origin, dice: 0, ex: 0 }; o.dice += Number(e.d.diceN) || 0; o.ex += Number(e.d.exN) || 0; by.set(k, o); }
-    if (by.size) lines.push("", `**Exploding dice:** ${[...by.values()].map(o => `${nm(o.ref)} ${o.ex} of ${o.dice}`).join(" · ")}`); }
+  {
+    const by = new Map();
+    let totDice = 0, totEx = 0, totExDmg = 0;
+    for (const e of (log ?? []).filter(x => x.k === "dmg" && !x.off && Number(x.d?.diceN) > 0)) {
+      const k = e.d.origin?.id ?? "?";
+      const o = by.get(k) ?? { ref: e.d.origin, dice: 0, ex: 0, exDmg: 0 };
+      const dn = Number(e.d.diceN) || 0, en = Number(e.d.exN) || 0, ed = Number(e.d.exDmgN) || 0;
+      o.dice += dn; o.ex += en; o.exDmg += ed;
+      totDice += dn; totEx += en; totExDmg += ed;
+      by.set(k, o);
+    }
+    if (by.size) {
+      const totRaw = st.party.raw + st.enemies.raw;
+      const pctEx = totDice > 0 ? Math.round((totEx / totDice) * 1000) / 10 : 0;
+      const dmgPct = totRaw > 0 && totExDmg > 0 ? ` (${Math.round((totExDmg / totRaw) * 1000) / 10}% of raw dmg)` : "";
+      const bonusPart = totExDmg > 0 ? ` · **+${totExDmg} bonus dmg**${dmgPct}` : "";
+      const whoPart = [...by.values()].map(o => `${nm(o.ref)} ${o.ex}/${o.dice}${o.exDmg > 0 ? ` (+${o.exDmg})` : ""}`).join(" · ");
+      lines.push("", `**Exploding dice:** ${totEx}/${totDice} (${pctEx}%)${bonusPart} — ${whoPart}`);
+    }
+  }
+
   lines.push("", "## Offense, Mitigation & Rolls");
   lines.push("| Creature | Dealt ([V]/[R]) | /Rd | Allies | Prevented | Heal Given | T1/T2/T3/Crit | Rx Used/Off | AP Kept | States |");
   lines.push("|---|---:|---:|---:|---:|---:|:---:|:---:|---:|---|");
@@ -548,15 +568,42 @@ export function noteCardDamageApplied(actorUuid) {
   if (actorUuid) recentCardDmg.set(actorUuid, Date.now());
 }
 
-/** v0.0.488: rich card-damage entry (raw, net Vigor/Resolve, reducedBy, protector source, ally flag, collision). Returns the entry id for Undo voiding. */
-/** Pure (v0.0.604, Lucas: "on damage, does the encounter report keep track of explosions?"): the dice of a damage's components and how many exploded
- *  (each explosion counted once; a die that exploded twice counts 2). comps: [{ dice: [{ faces, results, ex: [bool] }] }]. */
+/**
+ * Pure: count base dice rolled, total explosions, exact net bonus damage added by explosions (exDmg),
+ * and per-die-size breakdown (exFaces) across damage components.
+ * Under 2d12's xs rule, an exploded die at index i loses 1 from its max face and spawns results[i + 1],
+ * so each explosion contributes exact net bonus damage = max(0, results[i + 1] - 1).
+ */
 export function explodedOf(comps = []) {
-  let ex = 0, all = 0;
-  for (const c of comps ?? []) for (const d of c?.dice ?? []) { const n = (d.ex ?? []).filter(Boolean).length; ex += n; all += Math.max(0, (d.results ?? []).length - n); }
-  return { dice: all, exploded: ex };
+  let exploded = 0, dice = 0, exDmg = 0;
+  const exFaces = {};
+  for (const c of comps ?? []) {
+    for (const d of c?.dice ?? []) {
+      const res = d?.results ?? [], ex = d?.ex ?? [];
+      const nEx = ex.filter(Boolean).length;
+      const baseDice = Math.max(0, res.length - nEx);
+      let dBonus = 0;
+      for (let i = 0; i < ex.length; i++) {
+        if (ex[i] && i + 1 < res.length) dBonus += Math.max(0, (Number(res[i + 1]) || 0) - 1);
+      }
+      exploded += nEx;
+      dice += baseDice;
+      exDmg += dBonus;
+      const faces = Number(d?.faces) || 0;
+      if (faces > 0 && baseDice > 0) {
+        const key = `d${faces}`;
+        const cur = exFaces[key] ?? (exFaces[key] = { dice: 0, exploded: 0, exDmg: 0 });
+        cur.dice += baseDice;
+        cur.exploded += nEx;
+        cur.exDmg += dBonus;
+      }
+    }
+  }
+  return { dice, exploded, exDmg, exFaces };
 }
-export async function logDamageCard({ origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", mods = [], ticks = null, ticksFrom = null, exploded = 0, dice = 0, countDice = false } = {}) {   // v0.0.604: exploded, dice (countDice: this line counts them, once a roll)
+
+/** v0.0.488: rich card-damage entry (raw, net Vigor/Resolve, reducedBy, protector source, ally flag, collision, explosions). Returns the entry id for Undo voiding. */
+export async function logDamageCard({ origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", mods = [], ticks = null, ticksFrom = null, exploded = 0, dice = 0, exDmg = 0, exFaces = null, countDice = false } = {}) {
   const n = (Number(v) || 0) + (Number(r) || 0);
   if (n <= 0 && !(Number(raw) > 0)) return "";
   const tgtRef = refOf(target);
@@ -585,8 +632,9 @@ export async function logDamageCard({ origin = null, target = null, v = 0, r = 0
     ...(collision ? { collision: true } : {}),
     ...(note ? { note } : {}),
     ...(Number.isFinite(ticks) ? { ticks } : {}),
-    ...(Number(exploded) > 0 ? { ex: Number(exploded) } : {}),   // v0.0.604: the line notes its exploded dice
-    ...(countDice && Number(dice) > 0 ? { diceN: Number(dice), exN: Number(exploded) || 0 } : {}),   // and the roll's count, once (the report's summary)
+    ...(Number(exploded) > 0 ? { ex: Number(exploded) } : {}),
+    ...(Number(exDmg) > 0 ? { exDmg: Number(exDmg) } : {}),
+    ...(countDice && Number(dice) > 0 ? { diceN: Number(dice), exN: Number(exploded) || 0, exDmgN: Number(exDmg) || 0, ...(exFaces && Object.keys(exFaces).length ? { exFaces } : {}) } : {}),
     // v0.0.511 (the Bestiary: "the Encounter Log keeps apart what their class cards took"): what cards removed (another creature's reduction or Judge, Guard a card
     // gave) apart from what the target did itself (the unspent AP's Guard) and Resist
     ...(cardShare(mods) ? { cards: cardShare(mods) } : {})

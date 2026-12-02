@@ -1,0 +1,11 @@
+--- 1. rxoverlay + moment unified palette, stack pins, urgency & arc bends
+unified PALETTE: true #e8b85a,#5ec4c0,#b48ce0,#7fc97f
+stackPinNumbers (#1=base, top=#3): [[1,3],[0,2]]
+urgency while Interrupt waits: interrupt true trigger false | promoted after Interrupt passed: true
+arcBend separates edges: 42 -42 42
+--- 2. mid-move Move Back resume
+planMoveResume: 2 spent, 3 remaining, dest 400,200 | whole back returns null: null
+--- 3. Direction 3 trigger chat card (.cc-fade + settled)
+open card has .cc-card + .cc-fade: true | rx card has .cc-m-rx + .is-rx: true | settled used: true | settled skipped: true
+--- 4. Minion segmented ticks & dead code cleanup
+3-tick Minion boxes: 3 filled: true,true,false | drawTickPips removed: true | squarePerimeter in mapmark: true

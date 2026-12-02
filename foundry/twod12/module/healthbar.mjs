@@ -233,36 +233,50 @@ function draw(token, number, bar) {
   }
 
   // Subtle dark shadow + colored state frame around main bar
-  rect(bar, -2, barY - 2, w + 4, h + 4, 0x000000, 0.55 * barAlpha);
-  rect(bar, -1, barY - 1, w + 2, h + 2, frameColor, 0.95 * barAlpha);
-  rect(bar, 0, barY, w, h, COLORS.track, barAlpha);
+  if (p.ticks) {
+    const segs = planMinionTicks(p.ticks.max, p.ticks.left, w);
+    for (const seg of segs) {
+      rect(bar, seg.x - 1, barY - 1, seg.w + 2, h + 2, 0x000000, 0.55 * barAlpha);
+      rect(bar, seg.x, barY, seg.w, h, seg.filled && !p.dead ? COLORS.vigor : COLORS.track, barAlpha);
+      roundRectStroke(bar, seg.x, barY, seg.w, h, 1, 1.2, frameColor, 0.95 * barAlpha);
+    }
+  } else {
+    rect(bar, -2, barY - 2, w + 4, h + 4, 0x000000, 0.55 * barAlpha);
+    rect(bar, -1, barY - 1, w + 2, h + 2, frameColor, 0.95 * barAlpha);
+    rect(bar, 0, barY, w, h, COLORS.track, barAlpha);
 
-  if (!p.dead) {
-    // Remaining solid flat Vigor (left) & Resolve (right)
-    if (p.vFillW > 0) rect(bar, 0, barY, p.vFillW, h, COLORS.vigor, 1);
-    if (p.rFillW > 0) rect(bar, p.rFillX, barY, p.rFillW, h, COLORS.resolve, 1);
+    if (!p.dead) {
+      // Remaining solid flat Vigor (left) & Resolve (right)
+      if (p.vFillW > 0) rect(bar, 0, barY, p.vFillW, h, COLORS.vigor, 1);
+      if (p.rFillW > 0) rect(bar, p.rFillX, barY, p.rFillW, h, COLORS.resolve, 1);
 
-    // Type-colored Nonlethal diagonal hatches beside remaining fill
-    if (p.vNlW > 0) drawHatch(bar, p.vNlX, barY, p.vNlW, h, COLORS.nbodyBg, COLORS.nbodyStripe, { step: 6, sw: 2.6, dir: -1 });
-    if (p.rNlW > 0) drawHatch(bar, p.rNlStart, barY, p.rNlW, h, COLORS.nmindBg, COLORS.nmindStripe, { step: 6, sw: 2.6, dir: -1 });
+      // Type-colored Nonlethal diagonal hatches beside remaining fill
+      if (p.vNlW > 0) drawHatch(bar, p.vNlX, barY, p.vNlW, h, COLORS.nbodyBg, COLORS.nbodyStripe, { step: 6, sw: 2.6, dir: -1 });
+      if (p.rNlW > 0) drawHatch(bar, p.rNlStart, barY, p.rNlW, h, COLORS.nmindBg, COLORS.nmindStripe, { step: 6, sw: 2.6, dir: -1 });
 
-    // Directional overflow spill hatches past the V/R brass pin
-    if (p.vSpillW > 0) drawHatch(bar, p.vSpillStart, barY, p.vSpillW, h, COLORS.spillVBg, COLORS.spillVStripe, { step: 6, sw: 2.5, dir: 1, stripeAlpha: 0.68 });
-    if (p.rSpillW > 0) drawHatch(bar, p.rSpillStart, barY, p.rSpillW, h, COLORS.spillRBg, COLORS.spillRStripe, { step: 6, sw: 2.5, dir: -1, stripeAlpha: 0.68 });
-  }
+      // Directional overflow spill hatches past the V/R brass pin
+      if (p.vSpillW > 0) drawHatch(bar, p.vSpillStart, barY, p.vSpillW, h, COLORS.spillVBg, COLORS.spillVStripe, { step: 6, sw: 2.5, dir: 1, stripeAlpha: 0.68 });
+      if (p.rSpillW > 0) drawHatch(bar, p.rSpillStart, barY, p.rSpillW, h, COLORS.spillRBg, COLORS.spillRStripe, { step: 6, sw: 2.5, dir: -1, stripeAlpha: 0.68 });
+    }
 
-  // the Bestiary's rebuild: a Minion's ticks, a dark divider between each
-  if (p.ticks && p.ticks.max > 1) for (let k = 1; k < p.ticks.max; k++) rect(bar, (w * k) / p.ticks.max - 1, barY, 2, h, COLORS.track, 1);
-
-  // Forged Brass Pin V/R threshold divider (extends ±ext above & below main bar, clear of Guard crown)
-  if (p.bdt > 0 && p.mdt > 0) {
-    const pinW = Math.max(3.5, Math.min(5, w * 0.036));
-    const px0 = p.vZone - pinW / 2;
-    roundRectFill(bar, px0 - 1, barY - ext - 1, pinW + 2, h + (ext + 1) * 2, 1.5, COLORS.pinEdge, 0.95 * barAlpha);
-    roundRectFill(bar, px0, barY - ext, pinW, h + ext * 2, 1, COLORS.pin, barAlpha);
+    // Forged Brass Pin V/R threshold divider (extends ±ext above & below main bar, clear of Guard crown)
+    if (p.bdt > 0 && p.mdt > 0) {
+      const pinW = Math.max(3.5, Math.min(5, w * 0.036));
+      const px0 = p.vZone - pinW / 2;
+      roundRectFill(bar, px0 - 1, barY - ext - 1, pinW + 2, h + (ext + 1) * 2, 1.5, COLORS.pinEdge, 0.95 * barAlpha);
+      roundRectFill(bar, px0, barY - ext, pinW, h + ext * 2, 1, COLORS.pin, barAlpha);
+    }
   }
 
   bar.position.set(0, number === 0 ? token.h - total : 0);
+}
+
+/** Pure: segmented tick boxes across width `w` for a Minion's canvas HP bar. */
+export function planMinionTicks(max, left, w = 100, gap = 3) {
+  const n = Math.max(1, Math.trunc(Number(max) || 1));
+  const cur = Math.max(0, Math.min(n, Math.trunc(Number(left) || 0)));
+  const segW = Math.max(2, (w - gap * (n - 1)) / n);
+  return Array.from({ length: n }, (_, k) => ({ x: k * (segW + gap), w: segW, filled: k < cur }));
 }
 
 /* ------------------------------------------------------------------ Token State Overlays (Rim Vignette + Micro-Ribbon + Faded Dead) */
@@ -298,9 +312,6 @@ function drawStateOverlay(token) {
   const p = planHealthBar(actor.system, actor.statuses, w);
 
   applyDeadFilter(token, p.dead);
-  // the Bestiary's rebuild (2026-11-25; book, Bestiary: "Minions are announced"): a Minion's ticks as pips at the top of its token, drawn on
-  // every client (the bar may be hidden from players; the overlay is not)
-  if (p.ticks && !p.dead) drawTickPips(token, w, h, p.ticks);
   if (!p.overlay) return;
 
   const box = new PIXI.Container();
@@ -359,23 +370,6 @@ function drawStateOverlay(token) {
     .filter(i => i >= 0);
   if (anchorIndices.length) token.addChildAt(box, Math.min(...anchorIndices));
   else token.addChild(box);
-}
-
-/** A Minion's ticks: one pip each, filled while it has it (the Vigor red), at the top of the token. */
-function drawTickPips(token, w, h, t) {
-  const box = new PIXI.Container();
-  box.name = "twod12-state-overlay";
-  box.eventMode = "none";
-  const g = new PIXI.Graphics(), r = Math.max(3, Math.min(8, w * 0.06)), gap = r * 0.9, n = Math.max(1, t.max);
-  const total = n * 2 * r + (n - 1) * gap, x0 = (w - total) / 2 + r, y = r + 2;
-  for (let k = 0; k < n; k++) {
-    const cx = x0 + k * (2 * r + gap);
-    circleFill(g, cx, y, r + 1.2, 0x16110c, 0.95);
-    if (k < t.left) circleFill(g, cx, y, r, COLORS.vigor, 1);
-    else circleStroke(g, cx, y, r - 0.6, 1.2, COLORS.frameNormal, 0.95);
-  }
-  box.addChild(g);
-  token.addChild(box);
 }
 
 function refreshActorTokens(actor) {

@@ -42,7 +42,7 @@ let enforce = () => true;
 /** The world setting (registered at init). */
 export function registerHandSetting() {
   game.settings.register("twod12", "enforceHands", {
-    name: "Enforce hand requirement", hint: "Actions that need a free hand (Handle, Reload...) can't be used with both hands full: the sheet offers to use Release first. Off: a warning only, and the Action is used anyway.",
+    name: "Enforce free-hand requirement", hint: "Blocks Actions requiring a free hand (Handle, Reload) when both hands are full and offers Release first. Off: shows a warning only.",
     scope: "world", config: true, type: Boolean, default: true
   });
   enforce = () => { try { return game.settings.get("twod12", "enforceHands") !== false; } catch (e) { return true; } };

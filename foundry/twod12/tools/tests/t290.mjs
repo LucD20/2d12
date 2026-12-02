@@ -16,7 +16,7 @@ const h = PB.pickBarHtml({ text: "Pushed 1", options: [{ id: "0", label: "Goblin
 console.log("Done: the rest stay:", h.includes("Done: the rest stay"), "| no Cancel:", !h.includes('data-id="__cancel"'));
 const mv = src("module/move.mjs"), rx = src("module/rxoverlay.mjs"), pb = src("module/pickbar.mjs");
 console.log("--- the code");
-console.log("Reaction ring:", rx.includes("attentionRing(labels, centerOf(me)"), "| its plate:", rx.includes('"Use or Pass in the HUD"'), "| picks:", pb.includes("M.attentionRing(marks, c,"),
+console.log("Reaction ring:", rx.includes("attentionRing(labels, centerOf(me)"), "| its plate:", rx.includes('"Answer in Stack / HUD"'), "| picks:", pb.includes("M.attentionRing(marks, c,"),
   "| Charge: enemies first:", mv.includes("Which enemy?") /* v0.0.592: sitframe chargeWords */ || mv.includes("chargeWords({ target: !!(target && cur)"), "| confirm only by the button, Enter or the target:", mv.includes("const confirm = async () =>") && !mv.includes("if (!cur) return ui.notifications.info(\"Point at the destination"),
   "| Evade dashed:", mv.includes("if (evading) MK.dashLine(rangeGfx"), "| no pointer tip:", !mv.includes('tip.style.display = "block"'), "| Escape = Don't move it:", mv.includes('if (ev.key === "Escape") done({ ended: true });   // v0.0.461 (choice 5A)'),
   "| Backspace:", mv.includes('ev.key === "Backspace"'), "| Vigor collisions:", !/\$\{d\.self\} Body/.test(mv), "| Escape in a free move:", mv.includes("window.addEventListener(\"keydown\", esc_, true);"),

@@ -255,18 +255,90 @@ export function messageHtml(actor, m, { mark = "", withActor = false } = {}) {  
   const btn = m.action ? ` @Use[${clean(m.action)}|ap:${m.ap}|source:${clean(m.source)}${m.reaction ? "|asreaction:yes" : ""}${withActor && actor?.uuid ? `|actor:${actor.uuid}` : ""}|label:${clean(m.action)} (${m.ap}${m.reaction ? "R" : " AP"})]` : "";
   return `<b>${escHtml(actor?.name)}</b>: ${text}${btn}`;
 }
-/** Post a creature's messages for this moment (the active GM calls it): the system line (sysmsg.mjs), whispered to its owners unless "everyone". */
+
+/** Pure: human-readable trigger line for a Direction 3 trigger chat card. */
+export function triggerWhenLabel(when, { mark = "" } = {}) {
+  if (when === "encounter") return "Start of encounter";
+  if (when === "markDown") return mark ? `${mark} went Down` : "Marked creature went Down";
+  if (when === "turn") return "Start of turn";
+  return "Triggered";
+}
+
+/**
+ * Pure: Direction 3 Editorial Book trigger chat card (.twod12.chat.cc .cc-card) showing the Action's real description clamped to 3 lines
+ * with .cc-fade, flat primary CTA + Skip, and in-place 1-line settled state once used or skipped.
+ */
+export function triggerCardHtml({ actorName = "", title = "", cost = "", isRx = false, triggerLine = "", descHtml = "", useHtml = "", status = "open", settledText = "" } = {}) {
+  if (status === "used" || status === "skipped") {
+    const body = status === "used"
+      ? `<span class="cc-ts-ok" aria-hidden="true">&#10003;</span><span><b>${escHtml(actorName)}</b>: ${settledText || escHtml(title)}</span>`
+      : `<span><b>${escHtml(actorName)}</b> &middot; ${escHtml(title)} skipped</span>`;
+    return `<div class="twod12 chat cc cc-trigger-settled ${status === "skipped" ? "skipped" : "used"}">${body}</div>`;
+  }
+  const margin = isRx ? "cc-m-rx" : "cc-m-gold";
+  const costChip = cost ? `<span class="cc-cost${isRx ? " is-rx" : ""}">${escHtml(cost)}</span>` : "";
+  const body = descHtml
+    ? `<div class="cc-effect"><div class="cc-fade" data-trig-fade="1"><div class="cc-fade-in">${descHtml}</div><span class="cc-fade-more">More</span></div></div>`
+    : "";
+  const foot = useHtml
+    ? `<div class="cc-trigger-actions">${useHtml}<button type="button" class="ui-btn ui-btn-outline cc-trig-skip" data-trig-act="skip">Skip</button></div>`
+    : `<div class="cc-trigger-actions"><button type="button" class="ui-btn ui-btn-outline cc-trig-skip" data-trig-act="skip">Dismiss</button></div>`;
+  return `<div class="twod12 chat cc cc-trigger-card"><div class="cc-card ${margin}"><div class="cc-head"><span class="cc-name">${escHtml(title)}</span>${costChip}</div>${triggerLine ? `<div class="cc-trigger plain"><b>${escHtml(triggerLine)}</b></div>` : ""}${body}${foot}</div></div>`;
+}
+
+/** Pulls the real Action description from an actor's Action item for a trigger card, falling back to the reminder text. */
+function actionDescFor(actor, m, opts = {}) {
+  const actName = String(m?.action ?? "").trim().toLowerCase();
+  const item = actName ? (actor?.items ?? []).find(i => i.type === "action" && String(i.name ?? "").trim().toLowerCase() === actName) : null;
+  const raw = String(item?.system?.effect || item?.system?.description || item?.system?.summary || "").trim();
+  if (raw) return raw;
+  return escHtml(m?.text ?? "").replace(/\{name\}/g, `<b>${escHtml(actor?.name)}</b>`).replace(/\{mark\}/g, `<b>${escHtml(opts.mark || "?")}</b>`);
+}
+
+/** Post a creature's messages for this moment (the active GM calls it): Direction 3 Editorial trigger card, whispered to its owners unless "everyone". */
 export async function postMessages(actor, when, opts = {}) {
   const list = actor ? messagesFor(actor, when) : [];
   if (!list.length) return 0;
-  const { sysLine } = await import("./sysmsg.mjs");
   const TE = foundry.applications?.ux?.TextEditor?.implementation;
+  const clean = s => String(s).replace(/[[\]|]/g, " ").trim();
   for (const m of list) {
-    const raw = messageHtml(actor, m, opts);
-    const html = TE?.enrichHTML ? await TE.enrichHTML(raw) : raw;
+    const isRx = !!m.reaction;
+    const cost = m.action ? `${Number(m.ap) || 0}${isRx ? "R" : " AP"}` : "";
+    const rawUse = m.action ? `@Use[${clean(m.action)}|ap:${m.ap}|source:${clean(m.source)}${isRx ? "|asreaction:yes" : ""}|actor:${actor.uuid}|label:${clean(m.action)} (${cost})]` : "";
+    const useHtml = rawUse && TE?.enrichHTML ? await TE.enrichHTML(rawUse) : rawUse;
+    const rawDesc = actionDescFor(actor, m, opts);
+    const descHtml = rawDesc && TE?.enrichHTML ? await TE.enrichHTML(rawDesc) : rawDesc;
+    const title = m.action || m.source || "Triggered";
+    const triggerLine = triggerWhenLabel(when, opts);
+    const meta = { actorUuid: actor.uuid, actorName: actor.name, title, cost, isRx, triggerLine, when, mark: opts.mark ?? "", status: "open" };
+    const content = triggerCardHtml({ actorName: actor.name, title, cost, isRx, triggerLine, descHtml, useHtml, status: "open" });
     const whisper = m.to === "all" ? [] : game.users.filter(u => actor.testUserPermission?.(u, "OWNER")).map(u => u.id);
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), whisper, content: sysLine("fa-comment-dots", html, "cardmsg"), flags: { [F]: { action: { actorUuid: actor.uuid } } } });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), whisper, content, flags: { [F]: { action: { actorUuid: actor.uuid }, triggerCard: meta } } });
   }
   return list.length;
+}
+
+/** Chat hook: binds .cc-fade expand, Skip settle, and Use settle on Direction 3 trigger chat cards. */
+export function bindTriggerCard(msg, html) {
+  const meta = msg?.getFlag?.(F, "triggerCard");
+  if (!meta || meta.status !== "open") return;
+  const el = html instanceof HTMLElement ? html : html?.[0];
+  if (!el?.querySelector) return;
+  el.querySelectorAll("[data-trig-fade]").forEach(f => {
+    f.addEventListener("click", () => f.classList.toggle("open"));
+  });
+  const settle = async (status, settledText = "") => {
+    const next = { ...meta, status };
+    const content = triggerCardHtml({ ...next, settledText });
+    try { await msg.update({ content, [`flags.${F}.triggerCard`]: next }); } catch (e) { /* non-owner */ }
+    try { (await import("./mark.mjs")).clearMarkNudge?.(meta.actorUuid); } catch (e) { /* no canvas */ }
+  };
+  el.querySelector('[data-trig-act="skip"]')?.addEventListener("click", ev => {
+    ev.preventDefault();
+    settle("skipped");
+  });
+  el.querySelector(".cc-trigger-actions a.twod12-use, .cc-trigger-actions button.twod12-use")?.addEventListener("click", () => {
+    setTimeout(() => settle("used", `${escHtml(meta.title)} (${escHtml(meta.cost || "0 AP")})`), 150);
+  });
 }
 

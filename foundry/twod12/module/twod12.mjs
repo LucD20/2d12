@@ -29,6 +29,8 @@ import { registerBloodHooks } from "./blood.mjs";   // v0.0.604: a bloodline's s
 import { registerInitiativeSettings, registerInitiativeSocket } from "./initwindow.mjs";
 import { registerArmorHooks } from "./armor.mjs";
 import { registerFloatText } from "./floattext.mjs";
+import { registerImpactFx } from "./impactfx.mjs";
+import { registerAreaVisuals } from "./areavisuals.mjs";
 import { registerEffectEditor } from "./fxeditor.mjs";
 import { registerAppliedEditor } from "./fxapplied.mjs";
 import { registerClock, moveClock } from "./clock.mjs";
@@ -74,15 +76,17 @@ import { registerDragCopy } from "./drag.mjs";
 import { registerTheme } from "./theme.mjs";
 import { frameMessage } from "./chatframe.mjs";
 import * as HUD from "./hud.mjs";
+import { registerSettingsUi } from "./settingsui.mjs";
 
 Hooks.once("init", () => {
   try { registerExplodingDice(); } catch (e) { console.warn("twod12 | exploding dice", e); }   // v0.0.407: a die written with ! (explode.mjs)
   try { registerTheme(); } catch (e) { console.warn("twod12 | theme", e); }
+  try { registerSettingsUi(); } catch (e) { console.warn("twod12 | settings UI", e); }
   try { HUD.registerHudSettings(); HUD.registerHud(); globalThis.__twod12Hud = HUD; } catch (e) { console.warn("twod12 | HUD", e); }   // v0.0.376 (STYLE-2): the HUD   // v0.0.369 (STYLE-1): dark (the default) or light, on <html>
   registerReactionSettings();   // v0.0.272 (pack RX): the Reactions message's auto-skip timer
   // v0.0.202 (Lucas): tooltips wait a little longer before they show (Foundry's own wait is 0.5 s); a client setting.
   const tipDelay = v => { const TM = foundry.helpers?.interaction?.TooltipManager ?? globalThis.TooltipManager; if (TM) TM.TOOLTIP_ACTIVATION_MS = Math.max(0, Number(v) || 0); };
-  game.settings.register("twod12", "tooltipDelay", { name: "Tooltip delay (ms)", hint: "How long the pointer rests on something before its tooltip shows. Foundry's own is 500.", scope: "client", config: true, type: Number, default: 900, range: { min: 0, max: 3000, step: 100 }, onChange: tipDelay });
+  game.settings.register("twod12", "tooltipDelay", { name: "Tooltip hover delay (ms)", hint: "Milliseconds to hover before tooltips appear (Foundry default is 500 ms).", scope: "client", config: true, type: Number, default: 900, range: { min: 0, max: 3000, step: 100 }, onChange: tipDelay });
   tipDelay(game.settings.get("twod12", "tooltipDelay"));
   registerSenses();
   import("./hide.mjs").then(m => m.registerHide()).catch(e => console.warn("twod12 | Hide", e));   // v0.0.513: the Hide package
@@ -127,8 +131,10 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "sheetHelp", { name: "Action and Talent sheets: show help", hint: "The grey explanations on the Details tab of Action and Talent sheets. Also switched with the Show help box on the tab.", scope: "client", config: false, type: Boolean, default: true });
   game.settings.register("twod12", "effectHelp", { name: "Effect sheet: show help", hint: "Short explanations under each line of an Effect's Details tab. Also switched with the Show help box on the tab.", scope: "client", config: false, type: Boolean, default: false });
   registerHandSetting();
-  game.settings.register("twod12", "auraOutlines", { name: "Show Aura outlines in combat", hint: "While a combat is running, the limits of every Aura on the scene are drawn. Hovering a token always shows its Aura (outline and squares).", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register("twod12", "auraOutlines", { name: "Show Aura outlines in combat", hint: "Keeps all active Aura perimeters visible during combat. Hovering a token always shows its Aura.", scope: "client", config: true, type: Boolean, default: true });
   registerFloatText();
+  registerImpactFx();
+  registerAreaVisuals();
   wrapConditions(CONFIG.Actor.documentClass?.prototype);   // after registerSleep: it wraps the Exhausted rule
   CONFIG.time.roundTime = 10;   // 1 round is 10 seconds of world time
   registerLight();
@@ -201,30 +207,30 @@ Hooks.once("init", () => {
       }
     });
   game.settings.register("twod12", "moveOutsideCombat", {
-    name: "Movement buttons outside combat",
-    hint: "Lets the Advance, Evade and Charge buttons on cards show the area a token can reach when there is no combat. The movement is not tracked or charged.",
+    name: "Movement reach previews outside combat",
+    hint: "Allows Advance, Evade, and Charge buttons on cards to preview reachable squares outside combat (not tracked or charged).",
     scope: "world",
     config: true,
     type: Boolean,
     default: false
   });
   game.settings.register("twod12", "ownMoveCorners", {
-    name: "Solid corners for your own movement",
-    hint: "Refuses an Advance, Evade or Charge that cuts a solid corner (a wall touching the corner point, or a Tile marked Solid). Foundry already refuses those diagonals; turn this on if you use Unrestricted movement. Forced Movement and Reposition always check corners.",
+    name: "Block diagonal corner-cutting on own movement",
+    hint: "Prevents Advance, Evade, or Charge from cutting across solid wall or Solid Tile corners (useful with Unrestricted movement). Forced Movement always checks corners.",
     scope: "world",
     config: true,
     type: Boolean,
     default: false
   });
-  game.settings.register("twod12", "regionSnapCorners", { name: "Regions snap to whole squares", hint: "A Region drawn by hand is put on whole squares when it is created: a circle becomes the 2d12 area of its size (an Emanation on a square, a Burst on a corner; draw 2 for a 2 Emanation), a rectangle or a polygon snaps its corners to the grid.", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register("twod12", "regionSnapCorners", { name: "Snap hand-drawn Regions to grid", hint: "Snaps new Regions to whole squares: circles convert to 2d12 Emanations/Bursts; rectangles and polygons snap corners to the grid.", scope: "world", config: true, type: Boolean, default: true });
   game.settings.register("twod12", "showOdds", { scope: "client", config: false, type: Boolean, default: false });   // v0.0.283: replaced by Designer mode (kept so old worlds read it)
   // v0.0.283 (pack chat-cards, brief section 5): the chat message settings of the new cards
-  game.settings.register("twod12", "designerMode", { name: "Designer mode", hint: "For designing and testing: cards show the odds of each Tier, the Ruler line and the automation mark (Mithril), and damage messages the average and the chance of that total. Off: none of these appear in the chat.", scope: "client", config: true, type: Boolean, default: false });
-  game.settings.register("twod12", "hideEnemyDefenses", { name: "Hide enemy Defenses from players", hint: "Players see the Tier of their rolls but not the Defense numbers: the ladder reads Tier 1 / Tier 2 / Tier 3, the arrow sits in the middle of its Tier, no Critical threshold. The GM always sees everything.", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register("twod12", "designerMode", { name: "Designer mode (odds & math)", hint: "Shows Tier probabilities, Ruler math, Mithril automation marks, and damage averages on chat cards.", scope: "client", config: true, type: Boolean, default: false });
+  game.settings.register("twod12", "hideEnemyDefenses", { name: "Hide enemy Defenses from players", hint: "Players see roll Tiers without exact Defense values or Critical thresholds. The GM always sees full numbers.", scope: "world", config: true, type: Boolean, default: false });
   // v0.0.293 (Lucas): the roll dialog's average damage and chance of each Tier, under each Tier
-  game.settings.register("twod12", "rollDialogStats", { name: "Roll dialog: averages and chances", hint: "Under each Tier of the roll dialog: the average damage (with every bonus and penalty that is on) and each target's chance of that Tier. Everyone, the GM only, or no one. With \"Hide enemy Defenses\" on, players see the averages but not the chances.", scope: "world", config: true, type: String, choices: { all: "Everyone", gm: "GM only", none: "Hidden" }, default: "all" });
-  game.settings.register("twod12", "hideTargetDetails", { name: "Hide target details from players", hint: "On damage messages, players see only each target's name and whether it was applied (no Weak, Resist, Immune, Guard or what it took). Bloodied and Strained stay visible: they are public.", scope: "world", config: true, type: Boolean, default: false });
-  game.settings.register("twod12", "highlightTraits", { name: "Highlight traits and damage types in rules text", hint: "The book's text colors on cards (Attributes, Modifiers, Banes and Boons, Rally Points, costs, movement, damage), a light background behind trait names (Strike, Divine...) and colored damage types (Cold, Holy...).", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register("twod12", "rollDialogStats", { name: "Roll dialog averages & Tier odds", hint: "Who sees expected damage and Tier probabilities in the roll dialog. When Enemy Defenses are hidden, players see averages only.", scope: "world", config: true, type: String, choices: { all: "Everyone", gm: "GM only", none: "Hidden" }, default: "all" });
+  game.settings.register("twod12", "hideTargetDetails", { name: "Hide target damage details from players", hint: "Damage cards show only target names and applied state to players (hiding Weak, Resist, Immune, Guard, and damage taken). Bloodied and Strained stay public.", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register("twod12", "highlightTraits", { name: "Highlight traits & damage types", hint: "Colors Attributes, Modifiers, Banes/Boons, trait chips, and damage subtypes in card rules text.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register("twod12", "skipDefeatedDefaulted", { scope: "world", config: false, type: Boolean, default: false });
   CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData };
   CONFIG.Item.dataModels = { species: SpeciesData, class: ClassData, feature: FeatureData, action: ActionData, weapon: WeaponData, armor: ArmorData, gear: GearData, effect: EffectData, talent: TalentData };
@@ -271,11 +277,11 @@ Hooks.once("init", () => {
   }
   registerHazardBehavior();
   registerInline();
-  game.settings.register("twod12", "tagList", { name: "Tags", hint: "The tags a creature can have, separated by commas. Abilities can refer to them (\"if the target has the Unholy tag\").", scope: "world", config: true, type: String, default: TWOD12.defaultTags.join(", ") });
+  game.settings.register("twod12", "tagList", { name: "Creature tags list", hint: "Comma-separated tags available on creatures for ability targeting (e.g. \"if target has Unholy\").", scope: "world", config: true, type: String, default: TWOD12.defaultTags.join(", ") });
   game.settings.register("twod12", "defaultSceneMade", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: a new world gets one plain scene, once
   game.settings.register("twod12", "quickInsertOffered", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: Quick Insert switched on once per world
   game.settings.register("twod12", "diagonalsApplied", { scope: "world", config: false, type: Boolean, default: false });
-  game.settings.register("twod12", "unlockPacks", { name: "Unlock the system compendiums", hint: "Keep the 2d12 compendiums unlocked, so their items can be opened and edited without unlocking them first (only the GM and Assistants can edit; a system update rebuilds them, so edits there are lost).", scope: "world", config: true, type: Boolean, default: true, onChange: () => import("./basic.mjs").then(m => m.unlockSystemPacks()) });   // v0.0.191
+  game.settings.register("twod12", "unlockPacks", { name: "Keep system compendiums unlocked", hint: "Allows GM/Assistants to inspect and edit system packs without unlocking first (note: system updates rebuild packs).", scope: "world", config: true, type: Boolean, default: true, onChange: () => import("./basic.mjs").then(m => m.unlockSystemPacks()) });   // v0.0.191
   game.settings.register("twod12", "tokenDefaultsV215", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.215: core token rotation off, once
 
   // Initiative is an Attribute Check rolled by TwoD12Combat#rollInitiative; this formula is only a fallback.
@@ -368,6 +374,7 @@ Hooks.on("getChatLogEntryContext", (_app, items) => { try { items.push(rollAgain
 // v0.0.249 (Lucas): a rung Passive's effect comes as soon as the Escalation reaches its rung (the encounter's start, a Critical, the hook, the GM's valve)
 Hooks.on("twod12.escalationChanged", async actor => { if (!game.user.isActiveGM) return; try { const { applyReachedEffects } = await import("./automation.mjs"); await applyReachedEffects(actor); } catch (e) { console.warn("twod12 | the rung's effects", e); } });
 Hooks.on("renderChatMessageHTML", (msg, html) => { import("./startstack.mjs").then(m => m.bindStartStack(msg, html)).catch(() => {}); });   // v0.0.345: the start-of-the-encounter stack
+Hooks.on("renderChatMessageHTML", (msg, html) => { import("./automation.mjs").then(m => m.bindTriggerCard(msg, html)).catch(() => {}); });   // v0.0.604: Direction 3 trigger chat cards
 Hooks.on("renderChatMessageHTML", (msg, html) => { try { renderFollow(msg, html); renderDamageUsed(msg, html); addHealButton(msg, html); } catch (e) { console.warn("twod12 | follow-ups", e); } });   // v0.0.347: follow-ups inside their card; the Damage button used
 Hooks.on("renderChatMessageHTML", bindInitCard);   // v0.0.206: the Initiative card's rows open on click
 Hooks.on("renderChatMessageHTML", chatChips);   // v0.0.180: no line between trait groups at the start or end of a wrapped row

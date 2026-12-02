@@ -103,12 +103,18 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
   const first = gs[0];
   // v0.0.388: into a card that draws its damage (an attack or Save card); an old card (no card model) still gets a damage message
   // v0.0.597 (fresh, a retarget's damage): the old rows go as with replace, the card's rolls stay (its attack roll among them)
-  if (into && ["attack", "save"].includes(into.getFlag?.(F, "cc")?.kind) && typeof into.update === "function") return writeInto(into, state, rolls, { replace: replace || fresh, keepRolls: fresh && !replace });
-  return ChatMessage.create({
-    speaker: ChatMessage.getSpeaker(actor ? { actor } : {}), rolls, content: CC.cardContent(dmgModel(state)),
-    flags: { [F]: { ccDmg: state, cc: dmgModel(state), damage: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl })),
-      dmgCard: { comps: first?.comps ?? [], targets: targets.map(t => ({ uuid: t.uuid, name: t.name, tier: t.tier, crit: !!t.crit })), name: title, fx: first?.fx ?? [], originUuid, originMod, after, areaPoint, strike: !!strike } } }
-  });
+  let msg = null;
+  if (into && ["attack", "save"].includes(into.getFlag?.(F, "cc")?.kind) && typeof into.update === "function") {
+    msg = await writeInto(into, state, rolls, { replace: replace || fresh, keepRolls: fresh && !replace });
+  } else {
+    msg = await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker(actor ? { actor } : {}), rolls, content: CC.cardContent(dmgModel(state)),
+      flags: { [F]: { ccDmg: state, cc: dmgModel(state), damage: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl })),
+        dmgCard: { comps: first?.comps ?? [], targets: targets.map(t => ({ uuid: t.uuid, name: t.name, tier: t.tier, crit: !!t.crit })), name: title, fx: first?.fx ?? [], originUuid, originMod, after, areaPoint, strike: !!strike } } }
+    });
+  }
+  if (msg && autoApplyEnabled()) await autoApplyDamageCard(msg);
+  return msg;
 }
 
 /**
@@ -256,7 +262,8 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
     const srcTok = src?.documentName === "Token" ? src : src?.token ?? src?.getActiveTokens?.()[0]?.document ?? src?.prototypeToken ?? null;
     const tgtTok = actor?.token ?? actor?.getActiveTokens?.()[0]?.document ?? actor?.prototypeToken ?? null;
     const isAlly = !!src && ((src?.actor ?? src)?.uuid === actor.uuid || sameSideCheck(srcTok?.disposition, tgtTok?.disposition));
-    try { dmgLogId = (await (await import("./enclog.mjs")).logDamageCard({ origin: src, target: actor, v: took.B, r: took.M, raw: rawLog, reducedBy: redBy, reducedSource: protActor, reducedNote: redParts.join(", "), ally: isAlly, note: g.crit ? "Critical" : "", mods: report.mods ?? [], ...(minion ? { ticks: took.ticks, ticksFrom: Math.max(rawPre, a.B + a.M) } : {}), ...(await import("./enclog.mjs")).explodedOf(g.comps), countDice: s.rows.findIndex(x => x.g === r.g) === i })) || "";   /* v0.0.604: its exploded dice */ } catch (e) { console.warn("twod12 | encounter dmg log", e); }
+    const enclog = await import("./enclog.mjs");
+    try { dmgLogId = (await enclog.logDamageCard({ origin: src, target: actor, v: took.B, r: took.M, raw: rawLog, reducedBy: redBy, reducedSource: protActor, reducedNote: redParts.join(", "), ally: isAlly, note: g.crit ? "Critical" : "", mods: report.mods ?? [], ...(minion ? { ticks: took.ticks, ticksFrom: Math.max(rawPre, a.B + a.M) } : {}), ...enclog.explodedOf(g.comps), countDice: s.rows.findIndex(x => x.g === r.g) === i })) || ""; } catch (e) { console.warn("twod12 | encounter dmg log", e); }
     if (netTot > 0) {
       try { await (await import("./damagelog.mjs")).logDamage({ originUuid: s.originUuid ?? "", originName: src?.name ?? s.name ?? "", targetName: r.name, targetUuid: r.uuid ?? "", amount: netTot }); } catch (e) { console.warn("twod12 | damage log", e); }
       try { (await import("./halfhint.mjs")).clearHalfHint(s.originUuid); } catch (e) { /* none */ }
@@ -334,6 +341,44 @@ async function lockSource(s) {
   if (src && !src.getFlag(F, "ccApplied")) { try { await src.setFlag(F, "ccApplied", true); } catch (e) { /* not the author */ } }
 }
 const busy = new Set();
+
+function autoApplyEnabled() {
+  try { return game.settings.get(F, "autoApplyDamage") === true; } catch (e) { return false; }
+}
+
+/** Row indices eligible for automatic damage application (unapplied, no Resist/Guard split choice, no [C] pool choice). */
+export function autoApplyRows(s) {
+  if (!s?.rows?.length) return [];
+  return CC.applyAllRows(s.rows).filter(k => {
+    const r = s.rows[k], g = s.groups?.[r?.g];
+    if (!g) return false;
+    return !(g.comps ?? []).some(c => c.pool === "C");
+  });
+}
+
+async function autoApplyDamageCard(msg) {
+  if (!msg?.id || busy.has(msg.id)) return;
+  const s0 = msg.getFlag?.(F, "ccDmg");
+  if (!s0?.rows?.length) return;
+  if (!msg.isAuthor && !game.user?.isGM) return;
+  const eligible = autoApplyRows(s0);
+  if (!eligible.length) return;
+  busy.add(msg.id);
+  try {
+    const s = foundry.utils.deepClone(s0), done = [];
+    for (const k of eligible) if (await applyRow(s, k, 1, { ask: false })) done.push(k);
+    if (!done.length) return;
+    await save(msg, s);
+    await lockSource(s);
+    await runChain(s, done, msg);
+    await save(msg, s);
+  } catch (e) {
+    console.warn("twod12 | autoApplyDamage", e);
+  } finally {
+    busy.delete(msg.id);
+  }
+}
+
 export async function ccDamageClick(kind, button, msg) {
   if (busy.has(msg.id)) return ui.notifications.info("This damage is being applied (or waits for a Reactions message or a choice).");
   const s0 = msg.getFlag(F, "ccDmg");

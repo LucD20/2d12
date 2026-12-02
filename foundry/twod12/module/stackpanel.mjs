@@ -20,11 +20,45 @@ export function formatHeldDamage(text) {
     .replace(/(\[R\]|\bResolve\b)/g, '<span class="st-res">$1</span>');
 }
 
+const kindRank = r => (r?.kind === "interrupt" ? 0 : 1);
+
+/** Pure: verifies a proposed LIFO slab order never places a Trigger ahead of an Interrupt. */
+export function validStackOrder(rows = [], ids = []) {
+  if (!Array.isArray(ids) || !ids.length) return false;
+  let seenTrigger = false;
+  for (const id of ids) {
+    const r = rows.find(x => x.i === id);
+    if (!r) return false;
+    if (kindRank(r) === 1) seenTrigger = true;
+    else if (seenTrigger) return false;
+  }
+  return true;
+}
+
+/** Pure: formats milliseconds remaining as M:SS. */
+export const stackClockText = ms => {
+  const s = Math.max(0, Math.ceil((Number(ms) || 0) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/** Pure: renders the auto-skip countdown pill (clickable Pause/Resume for GM or row answerers, read-only for observers). */
+export function stackClockHtml(st, { mayPause = false, now = Date.now() } = {}) {
+  if (!st?.deadline && !st?.paused) return "";
+  const left = st.paused ? (st.left ?? 0) : (st.deadline || 0) - now;
+  const ico = st.paused ? '<i class="fa-solid fa-pause" aria-hidden="true"></i>' : '<i class="fa-regular fa-clock" aria-hidden="true"></i>';
+  const dl = st.paused ? "" : ` data-deadline="${Number(st.deadline)}"`;
+  const inner = `${ico}<span class="rx-left">${stackClockText(left)}</span>`;
+  if (mayPause) {
+    return `<button type="button" class="st-tm${st.paused ? " paused" : ""}" data-st-act="pause" data-st-id="${esc(st.id)}"${dl} aria-label="${st.paused ? "Paused: click to resume" : "Auto-skip: click to pause"}">${inner}</button>`;
+  }
+  return `<span class="st-tm${st.paused ? " paused" : ""}"${dl}>${inner}</span>`;
+}
+
 /** Pure: orders active/waiting rows in LIFO display order (top resolves first). */
 export function lifoSlabs(rows = []) {
   const used = rows
     .filter(r => r.state === "use")
-    .sort((a, b) => (a.kind === "interrupt" ? 0 : 1) - (b.kind === "interrupt" ? 0 : 1) || (b.order || 0) - (a.order || 0) || a.i - b.i);
+    .sort((a, b) => kindRank(a) - kindRank(b) || (b.order || 0) - (a.order || 0) || a.i - b.i);
   const waiting = rows.filter(r => r.state === "wait");
   return [...waiting, ...used];
 }
@@ -37,8 +71,10 @@ function baseSummary(st) {
   const tgt = b.target?.name ? ` &rarr; ${esc(b.target.name)}` : "";
   const title = who ? `${who} &middot; ${lbl}` : lbl;
   let sub = "";
-  if (b.kind === "move") sub = `Moves ${Number(b.squares) || 0} sq.${tgt}`;
-  else if (b.kind === "stand") sub = "Stands up";
+  if (b.kind === "move") {
+    const res = b.back?.resume;
+    sub = res?.steps ? `Paused &middot; Resumes ${Number(res.steps)} sq.${tgt}` : `Moves ${Number(b.squares) || 0} sq.${tgt}`;
+  } else if (b.kind === "stand") sub = "Stands up";
   else if (st.hold && b.held) sub = `${formatHeldDamage(`${b.held} [V]`)} held${tgt}`;
   else if (b.dealt) sub = `${formatHeldDamage(`${b.dealt} [V]`)} dealt${tgt}`;
   else sub = tgt ? tgt.replace(/^\s*&rarr;\s*/, "Target: ") : "";
@@ -47,9 +83,9 @@ function baseSummary(st) {
 
 /**
  * Pure: renders the live LIFO Stack Panel HTML for all active moments.
- * opts: { userId, isGM }
+ * opts: { userId, isGM, now }
  */
-export function stackPanelHtml(moments = [], { userId = "", isGM = false } = {}) {
+export function stackPanelHtml(moments = [], { userId = "", isGM = false, now = Date.now() } = {}) {
   const live = moments.filter(m => m?.st && !m.st.done);
   if (!live.length) return "";
   const totalWaiting = live.reduce((n, m) => n + (m.st.rows ?? []).filter(r => r.state === "wait" || r.state === "use").length, 0);
@@ -58,6 +94,8 @@ export function stackPanelHtml(moments = [], { userId = "", isGM = false } = {})
     const slabs = lifoSlabs(st.rows ?? []);
     const usedCount = (st.rows ?? []).filter(r => r.state === "use").length;
     const allDoneAns = (st.rows ?? []).every(r => r.state !== "wait");
+    const mayPause = isGM || (!!userId && (st.rows ?? []).some(r => r.answerer === userId));
+    const clock = stackClockHtml(st, { mayPause, now });
     const base = baseSummary(st);
 
     const slabHtml = slabs.map((r, idx) => {
@@ -68,10 +106,12 @@ export function stackPanelHtml(moments = [], { userId = "", isGM = false } = {})
       const isRun = r.result === "run";
       const kindLbl = r.kind === "interrupt" ? "Interrupt" : "Trigger";
       const apNote = r.ap ? `-${r.ap} AP next` : "0 AP";
-      const grip = isGM && r.state === "use" && usedCount > 1
-        ? `<span class="st-grip" draggable="true" data-stack-drag="${r.i}" aria-label="Drag to reorder">&#8942;&#8942;</span>`
+      const canDrag = isGM && r.state === "use" && usedCount > 1 && !st.resolving;
+      const grip = canDrag
+        ? `<span class="st-grip" data-stack-drag="${r.i}" aria-label="Drag to reorder">&#8942;&#8942;</span>`
         : "";
       const tag = `<span class="st-rank${isTop ? " top" : ""}">${isTop ? `TOP &middot; #${topNum}` : `#${topNum}`}</span>`;
+      const stripe = !isWait && r.color ? ` style="border-left-color:${esc(r.color)}"` : "";
       let controls = "";
       if (isRun) {
         controls = '<div class="st-status">Resolving&hellip;</div>';
@@ -82,7 +122,7 @@ export function stackPanelHtml(moments = [], { userId = "", isGM = false } = {})
       } else {
         controls = `<div class="st-status queued">Queued &middot; ${kindLbl}</div>`;
       }
-      return `<div class="st-slab ${isWait ? "wait" : "used"}${isRun ? " run" : ""}" data-st-id="${esc(st.id)}" data-st-row="${r.i}" data-rx-hover="${r.i}" data-actor="${esc(r.actorUuid ?? "")}">
+      return `<div class="st-slab ${isWait ? "wait" : "used"}${isRun ? " run" : ""}"${stripe}${canDrag ? ' draggable="true" data-st-drag="1"' : ""} data-st-id="${esc(st.id)}" data-st-row="${r.i}" data-rx-hover="${r.i}" data-actor="${esc(r.actorUuid ?? "")}">
         <div class="st-slab-h">
           <div class="st-slab-l">${grip}${tag}<button type="button" class="st-name ui-sc" data-st-act="open" data-st-id="${esc(st.id)}" data-st-row="${r.i}">${esc(r.name)} &middot; ${esc(r.itemName)}</button></div>
           <span class="st-meta">${esc(apNote)}</span>
@@ -101,6 +141,7 @@ export function stackPanelHtml(moments = [], { userId = "", isGM = false } = {})
       : "";
 
     return `<div class="st-moment" data-st-id="${esc(st.id)}" data-msg-id="${esc(msgId ?? "")}">
+      ${clock ? `<div class="st-moment-bar"><span class="st-muted">Auto-skip timer</span>${clock}</div>` : ""}
       ${slabHtml}
       <div class="st-base" data-st-id="${esc(st.id)}" data-rx-hover="base">
         <div class="st-base-l">
@@ -209,8 +250,71 @@ function bindDrag(host) {
   });
 }
 
+function bindReorder(host) {
+  if (!handlers) return;
+  for (const box of host.querySelectorAll(".st-moment[data-st-id]")) {
+    const id = box.dataset.stId, entry = active.get(id), st = entry?.st;
+    if (!st || st.resolving) continue;
+    const usedSlabs = () => [...box.querySelectorAll('.st-slab.used[data-st-drag="1"]')];
+    if (usedSlabs().length < 2) continue;
+    const allSlabs = () => [...box.querySelectorAll(".st-slab[data-st-row]")];
+    const usedIds = () => usedSlabs().map(s => Number(s.dataset.stRow));
+    const rowOf = s => st.rows?.find?.(r => r.i === Number(s?.dataset?.stRow)) ?? null;
+    const renumber = () => {
+      const list = allSlabs();
+      list.forEach((s, idx) => {
+        const topNum = list.length - idx + 1, isTop = idx === 0;
+        const tag = s.querySelector(".st-rank");
+        if (tag) {
+          tag.classList.toggle("top", isTop);
+          tag.innerHTML = isTop ? `TOP &middot; #${topNum}` : `#${topNum}`;
+        }
+      });
+    };
+    let dragged = null, start = "", snapshot = [];
+    for (const s of usedSlabs()) {
+      s.addEventListener("dragstart", e => {
+        e.stopPropagation();
+        dragged = s;
+        snapshot = usedSlabs();
+        start = usedIds().join(",");
+        s.classList.add("st-drag");
+        try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "twod12-stack"); } catch (x) { /* */ }
+      });
+      s.addEventListener("dragend", e => {
+        e.stopPropagation();
+        s.classList.remove("st-drag");
+        const now = usedIds();
+        dragged = null;
+        try { O.previewOrder(st.id, null); } catch (x) { /* no canvas */ }
+        if (!validStackOrder(st.rows, now)) {
+          const base = box.querySelector(".st-base");
+          for (const node of snapshot) box.insertBefore(node, base ?? null);
+          renumber();
+          return;
+        }
+        if (now.join(",") !== start) handlers.answer?.(st, "order", -1, { ids: now });
+      });
+    }
+    box.addEventListener("dragover", e => {
+      if (!dragged) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const over = e.target.closest?.('.st-slab.used[data-st-drag="1"]');
+      if (!over || over === dragged) return;
+      if (kindRank(rowOf(dragged)) !== kindRank(rowOf(over))) return;
+      const r = over.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+      box.insertBefore(dragged, after ? over.nextSibling : over);
+      renumber();
+      try { O.previewOrder(st.id, usedIds()); } catch (x) { /* no canvas */ }
+    });
+    box.addEventListener("drop", e => { if (dragged) { e.preventDefault(); e.stopPropagation(); } });
+  }
+}
+
 function bindPanel(host) {
   bindDrag(host);
+  bindReorder(host);
   host.querySelectorAll("[data-st-act]").forEach(btn => {
     btn.addEventListener("click", async ev => {
       ev.preventDefault();

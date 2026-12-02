@@ -1,6 +1,30 @@
-# The ruler (for the class and Bestiary numbers)
+# The 2d12 Ruler
 
-## The PC budget (2026-11-13)
+## Live Deterministic Ruler (`core/` + `cli.mjs`, 2026-12-01)
+
+Fast, exact math on today's finalized rules (4 AP end-of-turn, Doomed At-will Strike repeats, exploding dice `dN!`, Escalation 1–6 `dE`, 1/3 Rally, 3-tick Minions, Chapter 14 3-rating Bestiary & computed CV, Encounter Score). Imports Foundry's own [`calc.mjs`](../../foundry/twod12/module/calc.mjs) and [`roundrules.mjs`](../../foundry/twod12/module/roundrules.mjs) directly so formulas never drift.
+
+- **`core/dice.mjs`** — exact 2d12 Tier/Crit odds, closed-form exploding-die EV (`E[dN!] = (N+2)/2`, `+0.5/die`), `dE` Escalation 1–6, and repeat Strike decay.
+- **`core/bestiary.mjs`** — Chapter 14 3-rating (`Low / Moderate / High`) NPC stats, computed CV (`×1.12 / ×1.045 / ×1.065`), extra-ability `√(1 + X/D)` pricing, condition-rider margins, and Encounter Score.
+- **`core/cards.mjs`** — evaluates all live Stage 0 Action & Spell cards directly from `book/cards/` (zero hardcoded card names).
+- **`core/playtest.mjs`** — analyzes Foundry Encounter Log JSON or `Copy for Analysis` Markdown reports (Encounter Score vs. actual Health %, exploding-die bonus damage & threshold swings, anomaly flags, multi-playtest rollups).
+- **Commands:**
+  - `node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 3] [--esc 1]`
+  - `node book/ruler/cli.mjs npc --rank standard --hp high --dmg moderate`
+  - `node book/ruler/cli.mjs encounter --pcs 4 100 100 100`
+  - `node book/ruler/cli.mjs analyze <log1.json|report1.md> [log2 ...] [--cvs 100,100,100] [--pcs 4]`
+  - `node book/ruler/cli.mjs report` (regenerates `book/ruler/current-report.md`)
+  - `node book/ruler/test.mjs` (fast self-test)
+
+### Folder Layout & Archived Legacy
+- **Kept in place for Foundry tests & frozen SIM:** `spec.mjs` (`t177`, `t178`), `map.mjs` + `maps/` (`t246`, `t247`), `bestiary-today.mjs` + `sim/` (`t246`), `fights.txt`, `rework/`, `classes/`, `catalogue/`, `encounter-score/`.
+- **Archived to `archive/ruler-old/legacy-2026-11/`:** 42 superseded pre-Pack-R / Pack-R scripts, `worth.json`, and 18 stale `.md` reports (verified 0 runtime/test callers).
+
+---
+
+## Historical Notes (Frozen SIM & Pack R)
+
+### The PC budget (2026-11-13)
 
 `sim/pcbudget.mjs` writes `pc-budget.md`: what a PC's Actions, the riders it puts on enemies, its Reactions and its helps are worth, in points of a plain PC's turn (three Weapon Attacks = 100; 0 = a PC that deals no damage; the scale is the party's cost). The guide for the card sessions is `book/cards/README.md`, "The PC budget". `prices.md`, `rclasses.md` and `worth.json` are older (before pack R's 4 AP or pinned to `RULES_R`): not for new cards.
 

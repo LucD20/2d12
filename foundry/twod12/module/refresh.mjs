@@ -102,7 +102,7 @@ class RefreshMenu extends foundry.applications.api.ApplicationV2 {
 
 export function registerRefresh() {
   game.settings.register(F, "refreshAskedFor", { scope: "world", config: false, type: String, default: "" });
-  game.settings.registerMenu(F, "refreshMenu", { name: "Update from the compendium", label: "Update sheets", hint: "Bring every sheet's cards up to the system compendium's versions (asked after each system update).", icon: "fa-solid fa-rotate", type: RefreshMenu, restricted: true });
+  game.settings.registerMenu(F, "refreshMenu", { name: "Update sheets from compendium", label: "Update Sheets", hint: "Syncs actor cards with the latest system compendium versions (also prompted after system updates).", icon: "fa-solid fa-rotate", type: RefreshMenu, restricted: true });
   // After a system update: asked once per version, by the active GM.
   Hooks.once("ready", async () => {
     if (!game.user.isActiveGM) return;

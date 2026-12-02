@@ -1,0 +1,17 @@
+--- 1. validStackOrder enforces Interrupt-before-Trigger
+int-int-trig: true
+swapped ints: true
+trig before int rejected: false
+unknown id rejected: false
+--- 2. stackClockHtml (active, paused, read-only, off)
+off: 
+active clickable: true
+active observer read-only: true
+paused clickable: true
+--- 3. stackPanelHtml renders draggable slabs & timer bar
+GM has draggable slabs & clickable timer: true
+non-answerer player has no drag & read-only timer: true
+--- 4. moment.mjs wiring & dead reprint cleanup
+forwards extra in registerStackPanel: true
+ticker includes .st-tm[data-deadline]: true
+zero dead reprint code: true

@@ -11,6 +11,7 @@ export const FONT = "Source Sans 3, Signika, sans-serif";
 
 const RIPPLE_MS = 2400;
 const ripples = new Set();
+const rippleOrigins = new Map();
 let tickerOn = false;
 
 /** Pure: does the map animate? Off with the browser's reduced motion or the client setting "mapMotion" (Configure Settings). */
@@ -46,21 +47,82 @@ function stopTicker() { if (!tickerOn) return; try { globalThis.canvas?.app?.tic
 /**
  * The attention mark around a token: the steady ring and the slow ripple (B). parent: a PIXI container; c: the center; r: the ring's radius
  * (about 0.62 of the token's width). Returns { ring, ripple }; destroying the parent stops the ripple.
+ * pulse: false draws a calm static ring (e.g. routine Trigger while an urgent Interrupt is waiting); key preserves ripple phase across redraws/pans.
  */
-export function attentionRing(parent, c, r, { color = GOLD, width = 4, hot = false } = {}) {   // v0.0.466 (Lucas: "very very faint"): 4 px (was 3)
+export function attentionRing(parent, c, r, { color = GOLD, width = 4, hot = false, pulse = true, alpha = 1, key = null } = {}) {   // v0.0.466: 4 px; v0.0.604: pulse + pan-safe key
   const P = globalThis.PIXI;
   if (!P || !parent) return null;
   const ring = new P.Graphics();
-  ring.lineStyle(hot ? width + 2 : width, hot ? GOLD_HI : color, 1).drawCircle(c.x, c.y, r);
+  ring.lineStyle(hot ? width + 2 : width, hot ? GOLD_HI : color, alpha).drawCircle(c.x, c.y, r);
   parent.addChild(ring);
   let ripple = null;
-  if (motionOn()) {
+  if (pulse && motionOn()) {
     ripple = new P.Graphics();
     parent.addChildAt(ripple, Math.max(0, parent.children.indexOf(ring)));
-    ripples.add({ g: ripple, x: c.x, y: c.y, r, color, t0: Date.now() - Math.random() * 400 });
+    let t0 = key ? rippleOrigins.get(key) : null;
+    if (!Number.isFinite(t0)) {
+      t0 = Date.now() - Math.random() * 400;
+      if (key) {
+        if (rippleOrigins.size > 64) rippleOrigins.clear();
+        rippleOrigins.set(key, t0);
+      }
+    }
+    ripples.add({ g: ripple, x: c.x, y: c.y, r, color: hot ? GOLD_HI : color, t0 });
     startTicker();
   }
   return { ring, ripple };
+}
+
+/** Crisp gold corners framing any token or square footprint (w x h, including 2x2 Large tokens), with an optional corner number pin. */
+export function goldCorners(parent, x, y, w, h, { num = null, color = GOLD, fillAlpha = 0.09, fs = 13 } = {}) {
+  const P = globalThis.PIXI;
+  if (!P || !parent) return null;
+  const box = new P.Container();
+  const g = new P.Graphics();
+  const pad = 3, x0 = x + pad, y0 = y + pad, rw = Math.max(8, w - pad * 2), rh = Math.max(8, h - pad * 2);
+  const c = Math.max(10, Math.min(22, Math.min(rw, rh) * 0.22));
+  if (fillAlpha > 0) g.beginFill(color, fillAlpha).drawRect(x0, y0, rw, rh).endFill();
+  g.lineStyle(5, PLATE_BG, 0.7);
+  for (const [ax, ay, bx, by, cx, cy] of [
+    [x0, y0 + c, x0, y0, x0 + c, y0],
+    [x0 + rw - c, y0, x0 + rw, y0, x0 + rw, y0 + c],
+    [x0 + rw, y0 + rh - c, x0 + rw, y0 + rh, x0 + rw - c, y0 + rh],
+    [x0 + c, y0 + rh, x0, y0 + rh, x0, y0 + rh - c]
+  ]) g.moveTo(ax, ay).lineTo(bx, by).lineTo(cx, cy);
+  g.lineStyle(3, color, 1);
+  for (const [ax, ay, bx, by, cx, cy] of [
+    [x0, y0 + c, x0, y0, x0 + c, y0],
+    [x0 + rw - c, y0, x0 + rw, y0, x0 + rw, y0 + c],
+    [x0 + rw, y0 + rh - c, x0 + rw, y0 + rh, x0 + rw - c, y0 + rh],
+    [x0 + c, y0 + rh, x0, y0 + rh, x0, y0 + rh - c]
+  ]) g.moveTo(ax, ay).lineTo(bx, by).lineTo(cx, cy);
+  box.addChild(g);
+  if (num !== null && num !== undefined && num !== "") {
+    const p = numberPin(num, { fs, color });
+    p.position.set(x0 + rw - 4, y0 + 4);
+    box.addChild(p);
+  }
+  parent.addChild(box);
+  return box;
+}
+
+/** Strictly square-grid perimeter box (for Reach 2+, square Emanations, etc.) with optional dark casing halo and dashed edge. */
+export function squarePerimeter(g, { x, y, w, h }, { color = GOLD, halo = true, dashed = true, fillAlpha = 0.08, width = 2.5, alpha = 0.9 } = {}) {
+  if (!g || w <= 0 || h <= 0) return g;
+  if (fillAlpha > 0) g.lineStyle(0).beginFill(color, fillAlpha).drawRect(x, y, w, h).endFill();
+  const edges = [
+    [{ x, y }, { x: x + w, y }],
+    [{ x: x + w, y }, { x: x + w, y: y + h }],
+    [{ x: x + w, y: y + h }, { x, y: y + h }],
+    [{ x, y: y + h }, { x, y }]
+  ];
+  const stroke = (sw, col, al) => {
+    if (dashed) for (const [a, b] of edges) dashLine(g, a, b, { dash: 9, gap: 6, color: col, alpha: al, width: sw });
+    else g.lineStyle(sw, col, al).drawRect(x, y, w, h);
+  };
+  if (halo) stroke(width + 3, PLATE_BG, 0.72 * alpha);
+  stroke(width, color, alpha);
+  return g;
 }
 
 /** A flat dark plate with one or two lines (the first bold); anchored at its bottom center (pos is where its arrow points). */

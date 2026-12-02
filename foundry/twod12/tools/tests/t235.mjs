@@ -30,7 +30,7 @@ console.log("new tokens:", main.includes("doc.updateSource({ displayBars: global
 const S = await import(ROOTURL + "module/startstack.mjs");
 let st = S.newStack([{ actorUuid: "A.s", name: "Sylwen", img: "", disp: 1, source: "Marked Quarry", action: "Mark Quarry", ap: 0, itemId: "i1", text: "choose a creature to mark" }, { actorUuid: "A.k", name: "Kaela", img: "", disp: 1, source: "Marked Quarry", action: "Mark Quarry", ap: 0, itemId: "i2", text: "choose" }]);
 const h = S.stackHtml(st);
-console.log("the Reactions card's look:", h.includes('class="twod12 chat rx2 startstack"') && h.includes('<div class="rx-hd"><span class="rx-ttl">Start of the Encounter</span></div>'), "| a grip, the Action, the Card:", h.includes('class="rx-grip ss-gm"') && h.includes('data-ss="use" data-i="0"') && h.includes('data-ss="card" data-i="0"'), "| no message text on the card:", !h.includes(">choose a creature"));
+console.log("the Reactions card's look:", h.includes('class="twod12 chat cc startstack"') && h.includes('<span class="cc-name">Start of the Encounter</span>'), "| a grip, the Action, the Card:", h.includes('class="ss-grip ss-gm"') && h.includes('data-ss="use" data-i="0"') && h.includes('data-ss="card" data-i="0"'), "| no message text on the card:", !h.includes(">choose a creature"));
 console.log("a drag order:", S.setOrder(st, [1, 0]).order.join(","), "| a wrong one is ignored:", S.setOrder(st, [1, 1]).order.join(","), "| none once resolving:", S.setOrder(S.startResolve(st), [1, 0]).order.join(","));
 
 // 5. The pool line

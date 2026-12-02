@@ -1,0 +1,9 @@
+--- 1. Version parity on current repo
+version parity ok: true | errors: 0
+--- 2. lintCards catches bad frequency, unknown trait, unclosed link, unknown @Condition
+bad card ok: false | errors: 2 | warnings: 2
+good card ok: true | errors: 0 | warnings: 0
+--- 3. Settings UI coverage (100% of visible settings mapped)
+all visible settings mapped: true | unmapped: []
+--- 4. Orphan font audit detects retired lilita-one.woff2
+lilita-one flagged as orphan: true

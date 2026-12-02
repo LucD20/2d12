@@ -39,7 +39,7 @@ console.log("the HUD's ticks box: -1", JSON.stringify(HP.hudTickChange("-1", {},
 console.log("its HTML:", HP.hudHpHtml({ isMinion: true, ticksLeft: 1, ticksMax: 2 }).includes('data-twod12-pool="ticks" value="1"'));
 const HB = await import(ROOTURL + "module/healthbar.mjs");
 const pb = HB.planHealthBar({ isMinion: true, bdt: 2, mdt: 0, pool: 2, damage: { bodyLethal: 0, mindLethal: 1 }, bloodied: false, strained: true }, new Set(), 100);
-console.log("the token bar: ticks", JSON.stringify(pb.ticks), "| Strained by its Resolve tick:", pb.strained, pb.bloodied, "| the pips drawn for everyone:", src("module/healthbar.mjs").includes("if (p.ticks && !p.dead) drawTickPips(token, w, h, p.ticks);"));
+console.log("the token bar: ticks", JSON.stringify(pb.ticks), "| Strained by its Resolve tick:", pb.strained, pb.bloodied, "| the pips drawn for everyone:", HB.planMinionTicks(3, 2, 100).filter(x => x.filled).length === 2 && !src("module/healthbar.mjs").includes("drawTickPips"));
 const HV = await import(ROOTURL + "module/hudview.mjs");
 console.log("the HUD's bar:", HV.barHtml({ name: "Ticks", cls: "t", left: 1, max: 2, ticks: true }).includes("1/2 ticks"));
 const SM = await import(ROOTURL + "module/sheetmodel.mjs");

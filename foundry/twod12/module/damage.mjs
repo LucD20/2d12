@@ -138,6 +138,7 @@ export async function noteHurtBy(actor, by) {
 }
 export function registerSocket() {
   game.socket.on(SOCKET, async data => {
+    if (data?.type === "impactFx") return (await import("./impactfx.mjs")).onImpactSocket(data);
     // v0.0.250 (cards 3): prompts addressed to one user (the creature's answerer): the Heal window and the "end one effect" window
     if (data?.userId && data.userId === game.user.id) {
       if (String(data.type).startsWith("rx")) return (await import("./moment.mjs")).onSocket(data);

@@ -1005,3 +1005,163 @@
 .twod12-escore .es-band.is-gold { color: var(--ui-gold); }
 .twod12-escore .es-band.is-warn { color: var(--ui-warn-ink); }
 .twod12-escore .es-band.is-bad { color: var(--ui-bane); }
+
+/* ============================================================================
+   6. SYSTEM SETTINGS ACCORDIONS (.t12-set-*; Option A): collapsible category
+   sections, live search + scope/reload filters, and inline World/Client +
+   Instant/Reload badges inside Foundry's SettingsConfig 2d12 tab.
+   ============================================================================ */
+.t12-set-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-panel);
+}
+.t12-set-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.t12-set-search {
+  flex: 1 1 180px;
+  min-width: 160px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+}
+.t12-set-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.t12-set-pill {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--ui-btn-secondary-border);
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-mute);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.t12-set-pill.on {
+  background: var(--ui-btn-primary-bg);
+  border-color: transparent;
+  color: var(--ui-btn-ink-light);
+}
+.t12-set-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--ui-mute);
+}
+.t12-set-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.t12-set-sec {
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-bg);
+  overflow: hidden;
+}
+.t12-set-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--ui-panel);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.t12-set-sum::-webkit-details-marker { display: none; }
+.t12-set-sum-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.t12-set-chev {
+  font-size: 10px;
+  color: var(--ui-mute);
+  transition: transform 0.14s ease;
+}
+.t12-set-sec[open] .t12-set-chev { transform: rotate(90deg); }
+.t12-set-ico {
+  font-size: 12px;
+  color: var(--ui-gold);
+}
+.t12-set-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.t12-set-count {
+  font-size: 11.5px;
+  color: var(--ui-mute);
+}
+.t12-set-desc {
+  font-size: 11.5px;
+  color: var(--ui-mute);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.t12-set-body {
+  padding: 4px 10px 6px;
+  border-top: 1px solid var(--ui-border);
+}
+.t12-set-body > .form-group.t12-set-row {
+  margin: 0;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--ui-border);
+}
+.t12-set-body > .form-group.t12-set-row:last-child { border-bottom: 0; }
+.t12-sb-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.t12-sb {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 999px;
+  border: 1px solid var(--ui-border);
+  white-space: nowrap;
+}
+.t12-sb-instant { color: var(--ui-ok-ink); border-color: var(--ui-ok-ink); }
+.t12-sb-next { color: var(--ui-gold); border-color: var(--ui-gold); }
+.t12-sb-reload { color: var(--ui-warn-ink); border-color: var(--ui-warn-ink); }
+.t12-sb-world { color: var(--ui-ink); background: var(--ui-panel); }
+.t12-sb-client { color: var(--ui-mute); background: transparent; }
+.t12-set-empty {
+  padding: 16px 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ui-mute);
+}

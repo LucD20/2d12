@@ -3,6 +3,7 @@
 // (automation.mjs). The mark ends when an encounter starts and when the marked creature dies or goes Down. What the marker is told then is
 // not code: the "Chat message" settings of its items (Marked Quarry: "At the start of an encounter", "When the creature it marked goes Down").
 import { postMessages } from "./automation.mjs";
+import * as MK from "./mapmark.mjs";
 const F = "twod12";
 export const quarryOf = actor => actor?.getFlag?.(F, "quarry") ?? null;
 /**
@@ -26,6 +27,7 @@ export async function setQuarry(actor, token, kind = "") {
   }
   if (!token) { if (quarryOf(actor)) await actor.unsetFlag(F, "quarry"); return; }
   await actor.setFlag(F, "quarry", { uuid: uuidOfToken(token), name: token.name, kind: String(kind ?? "") });   // v0.0.409: kind "judge" (Judge: the creature is Judged)
+  clearMarkNudge(actor?.uuid);
   // v0.0.343 (Lucas, playtest 4): no "X marks Y" line: the Action's card says it, and the mark shows on the map (its icon on the token)
 }
 
@@ -182,10 +184,73 @@ function drawQuarryMark(token, marks = quarryMarks()) {
 }
 const redrawQuarryMarks = () => { marksCache = null; if (!canvas?.ready) return; const m = quarryMarks(); for (const t of canvas.tokens?.placeables ?? []) drawQuarryMark(t, m); };
 
+/* ------------------------------------------------------------------ v0.0.604: Canvas nudge for Start-of-Combat & On-Death mark triggers */
+const markNudges = new Map();   // actorUuid -> { title, subtitle, fromTokenUuid }
+let nudgeLayer = null;
+
+function drawMarkNudges() {
+  if (!globalThis.canvas?.ready || !globalThis.PIXI) return;
+  if (!nudgeLayer || nudgeLayer.destroyed) {
+    nudgeLayer = new PIXI.Container();
+    nudgeLayer.name = "twod12-mark-nudges";
+    nudgeLayer.eventMode = "none";
+    MK.addOnTop(nudgeLayer, MK.Z.ACTIVE);
+  }
+  for (const c of nudgeLayer.removeChildren()) c.destroy?.({ children: true });
+  MK.clearPlateSpots("marknudge");
+  if (!markNudges.size) return;
+  const gs = canvas.grid?.size ?? 100, fs = Math.max(12, Math.round(gs * 0.18));
+  const g = new PIXI.Graphics(), labels = new PIXI.Container();
+  nudgeLayer.addChild(g, labels);
+  const tokOf = u => {
+    if (!u) return null;
+    try {
+      const d = fromUuidSync(u);
+      const t = d?.object ?? (d?.documentName === "Actor" ? d.getActiveTokens?.()[0] : null);
+      return t && !t.destroyed && t.document?.parent === canvas.scene ? t : null;
+    } catch (e) { return null; }
+  };
+  for (const [uuid, n] of markNudges.entries()) {
+    const me = tokOf(uuid);
+    if (!me) continue;
+    if (!game.user?.isGM && !me.actor?.isOwner) continue;
+    const c = me.center ?? { x: me.x + me.w / 2, y: me.y + me.h / 2 };
+    MK.attentionRing(labels, c, Math.max(me.w, me.h) * 0.6, { color: MK.GOLD, width: 4, pulse: true, key: `mark:${uuid}` });
+    const pl = MK.plate([n.title, n.subtitle], { fs });
+    const pw = Math.max(60, pl.width || 90), ph = Math.max(20, pl.height || 30);
+    const spot = MK.claimPlateSpot("marknudge", c.x, me.y - 6 - ph / 2, pw, ph, { prefer: "up" });
+    pl.position.set(spot.x, spot.y + ph / 2);
+    labels.addChild(pl);
+    const from = tokOf(n.fromTokenUuid);
+    if (from && from !== me) {
+      const fc = from.center ?? { x: from.x + from.w / 2, y: from.y + from.h / 2 };
+      MK.dashLine(g, fc, c, { dash: 9, gap: 6, color: MK.PLATE_BG, alpha: 0.72, width: 5 });
+      MK.dashLine(g, fc, c, { dash: 9, gap: 6, color: MK.GOLD, alpha: 0.9, width: 2.5 });
+    }
+  }
+}
+
+export function showMarkNudge(actorUuid, { title = "Judge (0 AP)?", subtitle = "", fromTokenUuid = "" } = {}) {
+  if (!actorUuid) return;
+  markNudges.set(actorUuid, { title, subtitle, fromTokenUuid });
+  drawMarkNudges();
+}
+export function clearMarkNudge(actorUuid) {
+  if (!actorUuid || !markNudges.delete(actorUuid)) return;
+  drawMarkNudges();
+}
+export function clearAllMarkNudges() {
+  if (!markNudges.size) return;
+  markNudges.clear();
+  drawMarkNudges();
+}
+
 export function registerMarkHooks() {
   // v0.0.162: a marked creature shows a crosshair on its token (for the marker's owners and the GM).
-  Hooks.on("refreshToken", token => drawQuarryMark(token));
-  Hooks.on("canvasReady", redrawQuarryMarks);
+  Hooks.on("refreshToken", token => { drawQuarryMark(token); if (markNudges.size) drawMarkNudges(); });
+  Hooks.on("canvasReady", () => { nudgeLayer = null; redrawQuarryMarks(); drawMarkNudges(); });
+  Hooks.on("canvasTearDown", () => { nudgeLayer = null; MK.clearPlateSpots("marknudge"); });
+  Hooks.on("canvasPan", () => { if (markNudges.size) drawMarkNudges(); });
   // D35: what the cached marks depend on (a marker's token image or ownership, an unlinked marker's token, a world actor)
   for (const h of ["createToken", "deleteToken", "createActor", "deleteActor"]) Hooks.on(h, forgetQuarryMarks);
   Hooks.on("updateToken", (doc, ch) => { if (ch && ("texture" in ch || "actorLink" in ch || "actorId" in ch || "delta" in ch)) forgetQuarryMarks(); });
@@ -203,6 +268,7 @@ export function registerMarkHooks() {
       if (!q || !uuids.has(q.uuid)) continue;
       await marker.unsetFlag(F, "quarry");
       await postMessages(marker, "markDown", { mark: q.name });
+      showMarkNudge(marker.uuid, { title: q.kind === "judge" ? "Mark fell · Judge (0R)?" : "Mark fell · Re-Mark?", subtitle: `${q.name} went Down`, fromTokenUuid: q.uuid });
       // v0.0.243 (pack R): the class hook "the creature it marked goes Down" (Thrill of the Kill): once an encounter, +1 Escalation.
       try {
         const { escHooksOf } = await import("./states.mjs"), { raiseEscalation } = await import("./escalation.mjs");
@@ -234,6 +300,7 @@ export function registerMarkHooks() {
   // v0.0.224 (Lucas: the mark stayed after the combat): the combat ends (deleted): every mark of its creatures ends.
   Hooks.on("deleteCombat", async combat => {
     if (!game.user.isActiveGM) return;
+    clearAllMarkNudges();
     for (const c of combat.combatants) { const a = c.actor; if (a && quarryOf(a)) await a.unsetFlag(F, "quarry"); if (a?.getFlag?.(F, "marks")) await a.unsetFlag(F, "marks"); }   // pack TALENTS-PT: the Bound Ally (EoE)
     try { await (await import("./objects.mjs")).endEncounterObjects(combat); } catch (e) { console.warn("twod12 | placed objects", e); }   // pack TALENTS-PT: the Ice Pillar (EoE)
     try { await (await import("./automation.mjs")).endEncounterEffects(combat); } catch (e) { console.warn("twod12 | encounter effects", e); }   // v0.0.323: "This encounter"
@@ -243,6 +310,7 @@ export function registerMarkHooks() {
   // startstack.mjs; they were one message each).
   Hooks.on("combatStart", async combat => {
     if (!game.user.isActiveGM) return;
+    clearAllMarkNudges();
     for (const c of combat.combatants) {
       const a = c.actor;
       if (!a) continue;

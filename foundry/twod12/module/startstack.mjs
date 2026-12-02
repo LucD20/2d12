@@ -44,28 +44,36 @@ export function nextRow(st, skip = false) {
 }
 export const resolved = st => st.cur === -2;
 
-/** The card's HTML (the same for everyone; the GM's controls are removed for players when it is drawn). */
+/** The card's HTML (Direction 3 Editorial .cc-card; the GM's controls are removed for players when drawn). */
 export function stackHtml(st) {
   const by = new Map(st.rows.map(r => [r.i, r])), before = st.cur === -1;
   const slabs = st.order.map((i, n) => {
     const r = by.get(i);
-    const mark = r.state === "done" ? `<span class="rx-ok" aria-label="Done">${fa("fa-solid fa-check")}</span>` : r.state === "skip" ? `<span class="ss-skipped" aria-label="Skipped">${fa("fa-solid fa-forward")}</span>` : "";
-    const use = r.action ? `<button type="button" class="rx-ch ss-use" data-ss="use" data-i="${i}">${esc(r.action)}${r.ap !== undefined && r.ap !== "" ? ` <span class="ss-ap">${esc(r.ap)} AP</span>` : ""}</button>` : `<span class="rx-tg">${esc(r.source)}</span>`;
-    const card = r.itemId ? `<button type="button" class="rx-ib ss-card" data-ss="card" data-i="${i}" aria-label="See the card">${fa("fa-regular fa-id-card")}</button>` : "";
-    const gm = r.state === "now" ? `<span class="ss-gmb ss-gm"><button type="button" class="rx-ib rx-use" data-ss="done" aria-label="Done">${fa("fa-solid fa-check")}</button><button type="button" class="rx-ib rx-pass" data-ss="skip" aria-label="Skip">${fa("fa-solid fa-forward")}</button></span>` : "";
-    return `<div class="rx-it ss-it ${r.state}${n === 0 ? " top" : ""}" data-i="${i}">${before ? `<span class="rx-grip ss-gm" aria-label="Drag to change the order">${fa("fa-solid fa-grip-vertical")}</span>` : ""}<span class="rx-num">${n + 1}</span>${face(r)}<b class="ss-nm">${esc(r.name)}</b>${mark}<span class="ss-btns">${use}${card}${gm}</span></div>`;
+    const mark = r.state === "done" ? `<span class="cc-ts-ok" aria-label="Done">${fa("fa-solid fa-check")}</span>` : r.state === "skip" ? `<span class="ss-skipped" aria-label="Skipped">${fa("fa-solid fa-forward")}</span>` : "";
+    const costChip = r.ap !== undefined && r.ap !== "" ? `<span class="ss-ap">${esc(r.ap)} AP</span>` : "";
+    const use = r.action ? `<button type="button" class="ui-btn ui-btn-primary ss-use" data-ss="use" data-i="${i}">${esc(r.action)}${costChip ? ` ${costChip}` : ""}</button>` : `<span class="ss-src">${esc(r.source)}</span>`;
+    const card = r.itemId ? `<button type="button" class="ui-btn ui-btn-outline ss-card" data-ss="card" data-i="${i}" aria-label="See the card">${fa("fa-regular fa-id-card")}</button>` : "";
+    const gm = r.state === "now" ? `<span class="ss-gmb ss-gm"><button type="button" class="ui-btn ui-btn-ok ss-act" data-ss="done" aria-label="Done">${fa("fa-solid fa-check")}</button><button type="button" class="ui-btn ui-btn-outline ss-act" data-ss="skip" aria-label="Skip">${fa("fa-solid fa-forward")}</button></span>` : "";
+    const desc = r.desc && r.state !== "done" && r.state !== "skip"
+      ? `<div class="cc-effect ss-desc"><div class="cc-fade" data-ss-fade="1"><div class="cc-fade-in">${esc(r.desc)}</div><span class="cc-fade-more">More</span></div></div>`
+      : "";
+    return `<div class="ss-it ${r.state}${n === 0 ? " top" : ""}" data-i="${i}"><div class="ss-row">${before ? `<span class="ss-grip ss-gm" aria-label="Drag to change the order">${fa("fa-solid fa-grip-vertical")}</span>` : ""}<span class="ss-num">${n + 1}</span>${face(r)}<b class="ss-nm">${esc(r.name)}</b>${mark}<span class="ss-btns">${use}${card}${gm}</span></div>${desc}</div>`;
   }).join("");
-  const foot = before ? `<div class="rx-ft ss-gm"><button type="button" class="rx-btn rx-pri" data-ss="resolve">${fa("fa-solid fa-play")} Resolve</button></div>`
+  const sub = before ? "in turn order, top first" : resolved(st) ? "resolved" : "resolving, top first";
+  const foot = before ? `<div class="ss-ft ss-gm"><button type="button" class="ui-btn ui-btn-primary ss-res" data-ss="resolve">${fa("fa-solid fa-play")} Resolve</button></div>`
     : resolved(st) ? `<div class="ss-end">${fa("fa-solid fa-flag-checkered")} ${st.first ? `<b>${esc(st.first)}</b>'s turn begins.` : "The first turn begins."}</div>`
-      : `<div class="rx-ft rx-busy">${fa("fa-solid fa-spinner fa-spin")} Resolving: the top row is used by its creature.</div>`;   // v0.0.347
-  return `<div class="twod12 chat rx2 startstack"><div class="rx-hd"><span class="rx-ttl">Start of the Encounter</span></div><div class="rx-sec">Stack<span class="rx-sub">· ${before ? "in turn order, top first" : resolved(st) ? "resolved" : "resolving, top first"}</span></div><div class="rx-stk">${slabs}</div>${foot}</div>`;
+      : `<div class="ss-ft ss-busy">${fa("fa-solid fa-spinner fa-spin")} Resolving: the top row is used by its creature.</div>`;
+  return `<div class="twod12 chat cc startstack"><div class="cc-card cc-m-gold"><div class="cc-head"><span class="cc-name">Start of the Encounter</span><span class="ss-sub">${sub}</span></div><div class="ss-stk">${slabs}</div>${foot}</div></div>`;
 }
 
 /* ---------------------------------------------------------------- Foundry */
 
+const itemDesc = item => String(item?.system?.effect || item?.system?.description || item?.system?.summary || "").trim();
+
 /** The combat starts: the "At the start of an encounter" messages of every combatant, in the turn order, as one stack card (none: no card). */
 export async function postStartStack(combat) {
   const { messagesFor } = await import("./automation.mjs");
+  const { showMarkNudge } = await import("./mark.mjs");
   const rows = [], seen = new Set();
   for (const c of combat.turns ?? [...combat.combatants]) {
     const a = c.actor;
@@ -74,24 +82,34 @@ export async function postStartStack(combat) {
     for (const m of messagesFor(a, "encounter")) {
       const item = m.action ? a.items?.find?.(i => i.type === "action" && i.name.toLowerCase() === String(m.action).trim().toLowerCase()) : null;
       const text = String(m.text ?? "").replace(/\{name\}/g, a.name).replace(/\{mark\}/g, "?");
-      rows.push({ actorUuid: a.uuid, name: String(c.name ?? a.name).replace(/\s*\([^()]*\)\s*$/, "").trim() || a.name,   // the short name ("Sylwen", not "Sylwen (Elf Archer, ...)")
-         img: c.token?.texture?.src ?? c.img ?? a.img ?? "", disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1),
-        source: m.source ?? "", action: m.action ?? "", ap: m.action ? Number(m.ap) || 0 : "", itemId: item?.id ?? "", text });
+      rows.push({ actorUuid: a.uuid, name: String(c.name ?? a.name).replace(/\s*\([^()]*\)\s*$/, "").trim() || a.name,
+        img: c.token?.texture?.src ?? c.img ?? a.img ?? "", disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1),
+        source: m.source ?? "", action: m.action ?? "", ap: m.action ? Number(m.ap) || 0 : "", itemId: item?.id ?? "", text, desc: itemDesc(item) });
     }
     // v0.0.453 (playtest 6: both Paladins forgot to Judge when the encounter started): Judge's 0 AP use (at the start of an encounter) is a row too
     for (const j of (a.items ?? []).filter(i => i.type === "action" && i.system?.markKind === "judge")) {
       // v0.0.462 (Lucas, checklist v0.0.459: "each Judge is triggering twice"): not when the creature's own start-of-encounter messages already have it
       if (rows.some(r => r.actorUuid === a.uuid && String(r.action).trim().toLowerCase() === j.name.toLowerCase())) continue;
       rows.push({ actorUuid: a.uuid, name: String(c.name ?? a.name).replace(/\s*\([^()]*\)\s*$/, "").trim() || a.name, img: c.token?.texture?.src ?? c.img ?? a.img ?? "",
-        disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1), source: j.name, action: j.name, ap: 0, itemId: j.id, text: `${a.name} can ${j.name} a creature (0 AP, at the start of the encounter).` });
+        disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1), source: j.name, action: j.name, ap: 0, itemId: j.id, text: `${a.name} can ${j.name} a creature (0 AP, at the start of the encounter).`, desc: itemDesc(j) });
     }
   }
   if (!rows.length) return null;
+  for (const r of rows) {
+    try { showMarkNudge(r.actorUuid, { title: `${r.action || r.source} (${Number(r.ap) || 0} AP)?`, subtitle: "Start of combat" }); } catch (e) { /* no canvas */ }
+  }
   const st = { ...newStack(rows), first: combat.combatant?.name ?? "" };
   return ChatMessage.create({ content: stackHtml(st), flags: { [F]: { startStack: st } } });
 }
 
-const save = async (msg, st) => { if (resolved(st)) st = { ...st, first: game.combat?.combatant?.name ?? st.first }; await msg.update({ content: stackHtml(st), [`flags.${F}.startStack`]: st }); return st; };
+const save = async (msg, st) => {
+  if (resolved(st)) {
+    st = { ...st, first: game.combat?.combatant?.name ?? st.first };
+    try { const { clearMarkNudge } = await import("./mark.mjs"); for (const r of st.rows) clearMarkNudge(r.actorUuid); } catch (e) { /* no canvas */ }
+  }
+  await msg.update({ content: stackHtml(st), [`flags.${F}.startStack`]: st });
+  return st;
+};
 let running = null;   // { msgId, finish(ok) }: the row now (the GM's Done / Skip end it when nobody answers)
 
 async function gmAct(msg, what, data = {}) {
@@ -165,6 +183,7 @@ export function bindStartStack(msg, html) {
   const st = msg?.getFlag?.(F, "startStack");
   if (!el || !st) return;
   if (!game.user.isGM) el.querySelectorAll(".ss-gm").forEach(b => b.remove());
+  el.querySelectorAll("[data-ss-fade]").forEach(f => f.addEventListener("click", () => f.classList.toggle("open")));
   el.querySelectorAll("[data-ss]").forEach(b => b.addEventListener("click", ev => {
     ev.preventDefault(); ev.stopPropagation();
     const k = b.dataset.ss;
@@ -175,15 +194,15 @@ export function bindStartStack(msg, html) {
 
 /** The GM drags the rows (by the grip or the row) to change the order; the new order is saved on drop. */
 function dragRows(msg, el) {
-  const box = el.querySelector(".rx-stk");
+  const box = el.querySelector(".ss-stk");
   if (!box) return;
   const rows = () => [...box.querySelectorAll(".ss-it")], ids = () => rows().map(s => Number(s.dataset.i));
-  const renumber = () => rows().forEach((s, k) => { const n = s.querySelector(".rx-num"); if (n) n.textContent = String(k + 1); s.classList.toggle("top", k === 0); });
+  const renumber = () => rows().forEach((s, k) => { const n = s.querySelector(".ss-num"); if (n) n.textContent = String(k + 1); s.classList.toggle("top", k === 0); });
   let dragged = null, start = "";
   for (const s of rows()) {
     s.draggable = true;
-    s.addEventListener("dragstart", e => { e.stopPropagation(); dragged = s; start = ids().join(","); s.classList.add("rx-drag"); try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "twod12-ss"); } catch (x) { /* */ } });
-    s.addEventListener("dragend", e => { e.stopPropagation(); s.classList.remove("rx-drag"); dragged = null; const now = ids(); if (now.join(",") !== start) gmAct(msg, "order", { ids: now }).catch(() => {}); });
+    s.addEventListener("dragstart", e => { e.stopPropagation(); dragged = s; start = ids().join(","); s.classList.add("ss-drag"); try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "twod12-ss"); } catch (x) { /* */ } });
+    s.addEventListener("dragend", e => { e.stopPropagation(); s.classList.remove("ss-drag"); dragged = null; const now = ids(); if (now.join(",") !== start) gmAct(msg, "order", { ids: now }).catch(() => {}); });
   }
   box.addEventListener("dragover", e => {
     if (!dragged) return;

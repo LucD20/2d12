@@ -1602,11 +1602,14 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   else if (result.block && mode === "reposition") lines.push(`It stops short: ${result.block.type === "wall" ? (result.block.corner ? "a solid corner" : "a wall") : `<b>${esc(result.block.token.name)}</b>`} is in the way.`);
   else if (result.block) {
     const d = result.damage;
+    const dx = (f.dj || (target.x - (origin?.x ?? target.x))) || 1, dy = f.di || (target.y - (origin?.y ?? target.y)) || 0;
     if (result.block.type === "wall") {
+      try { (await import("./impactfx.mjs")).emitImpact({ kind: "wall", tokenId: target.id, dx, dy }); } catch (e) { /* no canvas */ }
       lines.push(`It hits ${result.block.corner ? "a solid corner" : "a wall"} with ${result.unused} unused: <b>${d.self} Vigor</b> damage.`);
       if (target.actor && d.self) await collisionDamage(target.actor, d.self, origin);
     } else {
       const o = result.block.token;
+      try { (await import("./impactfx.mjs")).emitImpact({ kind: "creature", tokenId: target.id, otherId: o?.id ?? "", dx, dy }); } catch (e) { /* no canvas */ }
       lines.push(`It hits <b>${esc(o.name)}</b>${result.block.corner ? " (it can't pass diagonally between two creatures)" : ""} with ${result.unused} unused: both take <b>${d.self} Vigor</b> damage.`);
       if (target.actor && d.self) await collisionDamage(target.actor, d.self, origin);
       if (o.actor && d.other) await collisionDamage(o.actor, d.other, origin);

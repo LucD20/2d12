@@ -120,7 +120,7 @@ export const timeLeft = (st, now = Date.now()) => (st.paused ? st.left ?? 0 : (s
 // The live card: a navy header (the clock; the GM's Skip all others), "Can react" (one row per creature, a "pick one" group when a creature has
 // several Reactions to this Action), and the Stack (the triggering Action as the dark base slab, every Use a slab on top in its map color).
 // Resolved, the same message becomes one line (faces in resolve order, a result chip) that unfolds into a map snapshot above the frozen stack.
-export const PALETTE = ["#f0b54a", "#5fc4c0", "#b48ce0", "#7fc97f"];
+export const PALETTE = O.PALETTE;
 /** Pure: the color of the n-th Reaction used (in the order they were used). */
 export const colorFor = n => PALETTE[((n % PALETTE.length) + PALETTE.length) % PALETTE.length];
 /** Pure: two letters for a face with no image ("Bandit Thug" BT, "Nari" NA). */
@@ -457,11 +457,11 @@ export const timerMinutes = () => {
   try { if (!game.settings.get(F, "reactionTimerOn")) return 0; return Math.max(1, Number(game.settings.get(F, "reactionTimer")) || 1); } catch (e) { return 1; }
 };
 export function registerReactionSettings() {
-  game.settings.register(F, "reactionTimerOn", { name: "Reactions: auto-skip timer", hint: "Off by default (v0.0.282, Lucas): the Reactions message waits until every row is answered or the GM skips. On: the rows nobody answered are skipped when its timer runs out (counted down on the message).", scope: "world", config: true, type: Boolean, default: false });
-  game.settings.register(F, "reactionTimer", { name: "Reactions: auto-skip after (minutes)", hint: "How long a Reactions message waits for its answers before it skips the rows still waiting (anyone in it can pause the countdown by clicking the clock).", scope: "world", config: true, type: Number, default: 1, range: { min: 1, max: 60, step: 1 } });
+  game.settings.register(F, "reactionTimerOn", { name: "Auto-skip unanswered Reactions", hint: "When enabled, unanswered Reaction rows are automatically skipped when the countdown expires. Off: waits until answered or GM skips.", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register(F, "reactionTimer", { name: "Auto-skip delay (minutes)", hint: "Minutes before unanswered Reactions are skipped when the timer is enabled (anyone can pause the clock on the card).", scope: "world", config: true, type: Number, default: 1, range: { min: 1, max: 60, step: 1 } });
   // v0.0.347 (Lucas, playtest 4): the "No Reactions" line: on or off, and how long it stays (0: it stays)
-  game.settings.register(F, "rxNobodyLine", { name: "Reactions: \"No Reactions\" line", hint: "When a moment could have been answered by a Reaction that can't be used now (no AP, spent), a short line says so, for everyone.", scope: "world", config: true, type: Boolean, default: true });
-  game.settings.register(F, "rxNobodySeconds", { name: "Reactions: \"No Reactions\" line disappears after (seconds)", hint: "0: it stays in the chat.", scope: "world", config: true, type: Number, default: 5 });
+  game.settings.register(F, "rxNobodyLine", { name: "Show \"No Reactions\" notice in chat", hint: "Posts a brief notice when a trigger had eligible Reactions that couldn't be used (out of AP or already spent).", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(F, "rxNobodySeconds", { name: "\"No Reactions\" notice duration (seconds)", hint: "Seconds before the \"No Reactions\" chat line disappears. Set to 0 to keep it permanently in chat.", scope: "world", config: true, type: Number, default: 5 });
   try { O.registerOverlaySetting(); } catch (e) { console.warn("twod12 | Reaction overlay", e); }   // v0.0.275: "Reaction map overlay" (client)
 }
 
@@ -636,6 +636,7 @@ async function resolveStack(L) {
   // what a Reaction set on another creature (a Guard, a reduction) comes back through the GM: a moment for it to arrive before the damage lands
   if (used.some(u => u.ok)) await new Promise(r => setTimeout(r, 500));
   L.resolve({ id: st.id, used, never: !!st.base?.never });
+  if (st.base?.back?.resume) offerMoveResume(st);
 }
 /**
  * v0.0.275: the held damage landed (damage.mjs): its result goes into the resolved message(s): the final damage, what the Reactions'
@@ -787,8 +788,7 @@ export async function runHere(data) {
 /** The socket (damage.mjs routes the rx messages here). */
 export async function onSocket(data) {
   if (data.type === "rxAnswer") return hostAnswer(data.id, data.row, data.choice, data.from, { ids: data.ids });
-  if (data.type === "rxBackMark") return markBack(data.msgId);
-  if (data.type === "rxReprint") return reprintCard(data.msgId);   // v0.0.347: a player's chain: the GM reprints the card
+  if (data.type === "rxBackMark") return markBack(data.msgId, data.resume ?? null);
   if (data.type === "rxRun") { let res = { ok: false }; try { res = await runHere(data.data); } catch (e) { console.warn("twod12 | Reaction", e); } game.socket.emit(SOCKET, { type: "rxRunDone", userId: data.from, reqId: data.reqId, ok: res.ok, half: res.half, tier: res.tier ?? 0, crit: !!res.crit }); return; }
   if (data.type === "rxRunDone") { const r = pendingRuns.get(data.reqId); if (r) { pendingRuns.delete(data.reqId); r({ ok: !!data.ok, half: data.half ?? null, tier: Number(data.tier) || 0, crit: !!data.crit }); } }
 }
@@ -881,18 +881,59 @@ async function moveBack(msg, st, toStart = false) {
     const flags = whole && (Number(now.ap) || 0) < (Number(b.flags.ap) || 0) ? b.flags : backRefund(b.flags, now, whole ? (b.total || steps) : steps);
     try { await c.update(Object.fromEntries(Object.entries(flags).map(([k, v]) => [`flags.${F}.${k}`, v]))); } catch (e) { console.warn("twod12 | movement refund", e); }
   }
-  if (msg?.id) await markBack(msg.id);
+  const resume = !whole && steps > 0 ? planMoveResume(st.base?.path ?? [], to, steps) : null;
+  if (msg?.id) await markBack(msg.id, resume ? { ...resume, tokenUuid: b.tokenUuid, combatantId: b.combatantId, name: b.name } : null);
+}
+/** Pure: splits a movement path at the square returned to by Move Back so the remaining planned path stays visible and resumable after the Stack resolves. */
+export function planMoveResume(path = [], to = null, steps = 0) {
+  const n = Math.max(0, Math.round(Number(steps) || 0));
+  if (!Array.isArray(path) || path.length < 2 || !to || n <= 0) return null;
+  let k = path.findIndex(sq => Math.hypot((Number(sq?.x) || 0) - (Number(to.x) || 0), (Number(sq?.y) || 0) - (Number(to.y) || 0)) <= 4);
+  if (k < 0) k = Math.max(0, path.length - 1 - n);
+  const remainingPath = path.slice(k);
+  if (remainingPath.length < 2) return null;
+  return { spentPath: path.slice(0, k + 1), remainingPath, steps: n, dest: remainingPath[remainingPath.length - 1] };
+}
+/** After a movement Reaction Stack resolves, if the mover stepped back partway and can still move, offer Continue (N sq) or Change movement. */
+async function offerMoveResume(st) {
+  const res = st?.base?.back?.resume;
+  if (!res?.dest || !res.steps) return;
+  let doc = null; try { doc = await fromUuid(res.tokenUuid); } catch (e) { doc = null; }
+  if (!doc?.isOwner) return;
+  const a = doc.actor;
+  if (a?.statuses?.has?.("dead") || a?.statuses?.has?.("immobilized") || a?.statuses?.has?.("grabbed") || a?.system?.down) return;
+  try {
+    const { pickBar } = await import("./pickbar.mjs");
+    const choice = await pickBar({
+      icon: "fa-shoe-prints",
+      text: `<b>${esc(res.name || doc.name)}</b> <span class="lb-tag">${res.steps} sq left</span>Reaction resolved — finish your planned movement or change course?`,
+      options: [
+        { id: "continue", label: `Continue (${res.steps} sq)` },
+        { id: "change", label: "Change movement" }
+      ]
+    });
+    if (choice === "continue") {
+      await doc.update({ x: res.dest.x, y: res.dest.y }, { animate: true });
+    }
+  } catch (e) { console.warn("twod12 | offerMoveResume", e); }
 }
 /** The message of that moment says the mover went back: its author writes it; through the socket otherwise (v0.0.275: one message, edited in place). */
-async function markBack(msgId) {
+async function markBack(msgId, resume = null) {
   const m = game.messages?.get?.(msgId), st = m?.getFlag?.(F, "rx");
   const b = st?.base?.back ?? st?.back;
   if (!b || b.used) return;
-  const mark = s => { if (s.base?.back) s.base.back = { ...s.base.back, used: true }; if (s.back) s.back = { ...s.back, used: true }; return s; };
+  const mark = s => {
+    const patch = resume ? { used: true, resume } : { used: true };
+    if (s.base?.back) s.base.back = { ...s.base.back, ...patch };
+    if (s.back) s.back = { ...s.back, ...patch };
+    return s;
+  };
   const L = live.get(st.id) ?? finished.get(st.id);
   if (L) mark(L.st);
-  if (m.isAuthor || (game.user.isGM && !m.author?.active)) { const nst = L?.st ?? mark(foundry.utils.deepClone(st)); try { await m.update({ content: rxCardHtml(nst), [`flags.${F}.rx`]: nst }); } catch (e) { /* not ours */ } }
-  else if (m.author?.id) game.socket.emit(SOCKET, { type: "rxBackMark", userId: m.author.id, msgId: m.id });
+  const nst = L?.st ?? mark(foundry.utils.deepClone(st));
+  try { O.syncOverlay(nst); syncStackPanel(nst, m.id); } catch (e) { /* no canvas/DOM */ }
+  if (m.isAuthor || (game.user.isGM && !m.author?.active)) { try { await m.update({ content: rxCardHtml(nst), [`flags.${F}.rx`]: nst }); } catch (e) { /* not ours */ } }
+  else if (m.author?.id) game.socket.emit(SOCKET, { type: "rxBackMark", userId: m.author.id, msgId: m.id, resume });
 }
 /** Pure: may this user answer this row from the card (its owner; the GM for a creature whose player has left). */
 // v0.0.277 (Lucas: "the GM should not get deciding…, the GM should be able to pick"): the GM answers every row (as v0.0.274)
@@ -994,7 +1035,7 @@ let ticking = null;
 function ticker() {
   if (ticking || typeof document === "undefined") return;
   ticking = setInterval(() => {
-    const els = document.querySelectorAll(".rx-tm[data-deadline], .rx-timer[data-deadline]");
+    const els = document.querySelectorAll(".rx-tm[data-deadline], .rx-timer[data-deadline], .st-tm[data-deadline]");
     if (!els.length) { clearInterval(ticking); ticking = null; return; }
     els.forEach(e => { const s = e.querySelector(".rx-left"); if (s) s.textContent = clockText(Number(e.dataset.deadline) - Date.now()); });
   }, 1000);
@@ -1056,49 +1097,6 @@ export async function downMoment(actor, a, from) {
 /** The damage landed: the Triggers of the damage moments (they hold nothing). */
 /** v0.0.347: the id of the latest of the last few messages that matches (the card a Trigger answers), or "". */
 function lastCardId(test) { const list = game.messages?.contents ?? []; for (let k = list.length - 1; k >= Math.max(0, list.length - 8); k--) { try { if (test(list[k])) return list[k].id; } catch (e) { /* next */ } } return ""; }
-/**
- * v0.0.347 (Lucas, playtest 4: "repost the Action card that was interrupted by a Reaction (Brutal Swing after Rebuke), unless interrupted";
- * "reprint the card that dealt the damage on a 'damage dealt' ability like Covering Shot, so it's easy to see what happens after the Reaction"):
- * after a Trigger's chain (a Strike made against an ally, damage dealt), its card moves under the Reactions' cards (a copy, the old one removed;
- * by the GM). Not when the Strike never lands (its creature dropped first).
- */
-export async function reprintCard(msgId) {
-  const m = msgId ? game.messages?.get(msgId) : null;
-  if (!m || game.messages.contents.at(-1)?.id === m.id) return;
-  if (!game.user.isGM) { game.socket.emit(SOCKET, { type: "rxReprint", userId: game.users.find(u => u.isGM && u.active)?.id, msgId }); return; }
-  const data = m.toObject(); delete data._id; data.timestamp = Date.now();
-  const n = await ChatMessage.create(data);
-  if (n) await m.delete();
-}
-/** v0.0.348: the reprints waiting for a Reaction's damage: { msgId, reactors: Set(actor uuids), at }. */
-const waitingReprints = [];
-/** Pure: does this Action deal damage (a Tier with a damage instance)? */
-export const dealsDamage = item => (item?.system?.versions ?? []).some(v => ["t1", "t2", "t3"].some(t => (v?.[t] ?? []).length));
-/** Reprint now when no used Reaction deals damage; else when their damage has been applied (or at the end of the turn, at the latest). */
-export async function reprintAfter(msgId, usedRows) {
-  const reactors = new Set();
-  for (const r of usedRows ?? []) { const a = actorOf(docSync(r.actorUuid)); if (dealsDamage(a?.items?.get?.(r.itemId))) reactors.add(a.uuid); }
-  if (!reactors.size) return reprintCard(msgId);
-  waitingReprints.push({ msgId, reactors, at: Date.now() });
-}
-/** A damage card was updated: when all its rows are applied and its origin is a Reaction waiting, the triggering card is reprinted. */
-function reprintOnApplied(msg) {
-  if (!waitingReprints.length) return;
-  const s = msg?.getFlag?.(F, "ccDmg");
-  if (!s?.rows?.length || !s.rows.every(r => r.applied)) return;
-  const origin = actorOf(docSync(s.originUuid ?? ""))?.uuid ?? s.originUuid;
-  for (let k = waitingReprints.length - 1; k >= 0; k--) {
-    const w = waitingReprints[k];
-    if (!w.reactors.has(origin)) continue;
-    w.reactors.delete(origin);
-    if (!w.reactors.size) { waitingReprints.splice(k, 1); setTimeout(() => reprintCard(w.msgId).catch(e => console.warn("twod12 | reprint", e)), 900); }   // after its "After the damage" chain
-  }
-}
-function flushReprints() { while (waitingReprints.length) { const w = waitingReprints.shift(); reprintCard(w.msgId).catch(() => {}); } }
-export function registerReprintHooks() {
-  Hooks.on("updateChatMessage", msg => { try { reprintOnApplied(msg); } catch (e) { console.warn("twod12 | reprint", e); } });
-  Hooks.on("combatTurnChange", () => { if (waitingReprints.length) flushReprints(); });   // the turn ended without the damage: reprinted anyway
-}
 /** UI Overhaul Phase 2 (Option A): appends/updates a resolved Reaction chain block in-place on the triggering Chat card (zero repost churn). */
 export async function attachReactionChain(msgId, st) {
   const m = msgId ? game.messages?.get?.(msgId) : null;
@@ -1284,9 +1282,8 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
 const moving = new Map();   // token id -> { forced, evading }, on the client that moves it
 export function registerMomentHooks() {
   try { O.registerOverlayHooks(); } catch (e) { console.warn("twod12 | Reaction overlay", e); }   // v0.0.275: the map overlay
-  try { registerStackPanel({ answer: (st, choice, row) => send(st, choice, row), openItem: openRowItem, moveBack: (msgId, st, toStart) => moveBack(game.messages?.get?.(msgId) ?? null, st, toStart) }); /* v0.0.588: Move back on the stack */ } catch (e) { console.warn("twod12 | Stack panel", e); }   // UI Overhaul Phase 2: Option A LIFO Stack Panel
+  try { registerStackPanel({ answer: (st, choice, row, extra) => send(st, choice, row, extra), openItem: openRowItem, moveBack: (msgId, st, toStart) => moveBack(game.messages?.get?.(msgId) ?? null, st, toStart) }); /* v0.0.588: Move back on the stack */ } catch (e) { console.warn("twod12 | Stack panel", e); }   // UI Overhaul Phase 2: Option A LIFO Stack Panel
   registerLateResults();   // v0.0.276: an attack rolled after its slab resolved (Opportunity Attack's Weapon Attack) still gets its chip
-  registerReprintHooks();   // v0.0.348: the triggering card reprinted once the Reaction's damage is applied
   Hooks.on("preMoveToken", (doc, movement, operation) => {
     try {
       if (operation?.twod12Lean || movement?.method === "undo") return;

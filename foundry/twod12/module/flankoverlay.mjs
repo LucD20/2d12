@@ -90,7 +90,29 @@ function draw() {
   for (const row of pic.flanked) {
     if (!visible(row.target) || seen.has(row.target.id)) continue;
     const live = row.flankers.filter(f => f.boons > 0 && visible(f.token));
-    if (!live.length) continue;
+    if (!live.length) {
+      // v0.0.604 (playtest 18): show a quiet reason when flankers are positioned across a target but all Boons are cancelled by an enemy's Reach
+      const blocked = row.flankers.filter(f => visible(f.token) && (f.cancels?.length ?? 0) > 0);
+      if (!blocked.length) continue;
+      seen.add(row.target.id);
+      const gs = canvas.grid?.size ?? 100;
+      const cancellers = new Map();
+      for (const f of blocked) {
+        const e = ends(f.token, row.target);
+        g.lineStyle(5, MK.PLATE_BG, 0.55); dashed(g, e.x1, e.y1, e.x2, e.y2);
+        g.lineStyle(2.2, MK.RED, 0.8); dashed(g, e.x1, e.y1, e.x2, e.y2);
+        for (const c of f.cancels) if (visible(c)) cancellers.set(c.id, c);
+      }
+      for (const c of cancellers.values()) {
+        const reach = Math.max(1, Number(c.actor?.system?.reach) || 1) * gs;
+        MK.squarePerimeter(g, { x: c.x - reach, y: c.y - reach, w: (c.w ?? gs) + reach * 2, h: (c.h ?? gs) + reach * 2 }, { color: MK.RED, halo: true, dashed: true, fillAlpha: 0.06, width: 2, alpha: 0.82 });
+      }
+      const names = [...cancellers.values()].map(c => firstName(c.name)).join(", ");
+      const cc = centerOf(row.target), rr = (row.target.w ?? gs) * 0.58;
+      const bl = label(`Blocked: ${names}`, "#ece3cf", fsz(0.15), MK.PLATE_BG, MK.RED, true);
+      bl.anchor.set(0.5); put(bl, cc.x, cc.y - rr - 6);
+      continue;
+    }
     seen.add(row.target.id);
     ring(g, row.target, FLANKED, 6);   // the flanked creature gold, each flanker in its side's color, a canceller dashed orange
     for (const f of live) ring(g, f.token, SIDE[String(f.token.document?.disposition ?? 0)] ?? SIDE[0], 4);

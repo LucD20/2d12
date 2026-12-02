@@ -1,0 +1,23 @@
+--- 1. Categories & classification
+group count: 6
+autoApplyDamage: { key: 'autoApplyDamage', cat: 'combat', order: 0, reload: 'instant' }
+hudHotbar: { key: 'hudHotbar', cat: 'hud', order: 2, reload: 'reload' }
+hideEnemyDefenses: {
+  key: 'hideEnemyDefenses',
+  cat: 'visibility',
+  order: 0,
+  reload: 'next'
+}
+group_hostile: { key: 'group_hostile', cat: 'hud', order: 8, reload: 'instant' }
+unknownFutureKey: { key: 'unknownFutureKey', cat: 'world', order: 99, reload: 'instant' }
+--- 2. Filter predicate
+all: [ 'autoApplyDamage', 'hudHotbar', 'hideEnemyDefenses' ]
+world only: [ 'autoApplyDamage', 'hideEnemyDefenses' ]
+reload only: [ 'hudHotbar' ]
+search damage: [ 'autoApplyDamage' ]
+--- 3. registerSettingsUi registers autoApplyDamage off by default
+autoApplyDamage registered: { scope: 'world', config: true, default: false }
+--- 4. autoApplyRows skips applied, choice, and [C] pool rows
+eligible rows: [ 0, 4 ]
+--- 5. hudHotbar requiresReload flag in hud.mjs
+hudHotbar has requiresReload: true
