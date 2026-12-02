@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I9: cards with several Versions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* The system's own tokens (foundry/twod12/styles/tokens.css), copied: only the ones this page uses. */
+.theme-dark{--ui-bg:#16110e;--ui-panel:#1f1813;--ui-panel-2:#282019;--ui-band:#32271e;--ui-hover:rgba(239,230,213,.06);--ui-border:#56432c;--ui-hairline:rgba(168,133,64,.28);--ui-rule-gold:#a88540;
+--ui-ink:#efe6d5;--ui-mute:#b8a589;--ui-faint:#87755d;--ui-gold:#d1ad62;--ui-btn-primary-bg:#7d5b1f;--ui-btn-primary-hover:#916a24;--ui-btn-primary-ink:#f5ecd8;--ui-btn-secondary-border:#665036;
+--ui-ap-ink:#9ebee8;--ui-guard-ink:#c2dbf5;--ui-vig-ink:#e0968f;--ui-res-ink:#b2c8ed;--ui-bane:#e0968f;
+--ui-t1-bg:#9a5d1c;--ui-t1-tint:rgba(154,93,28,.24);--ui-t2-bg:#21634a;--ui-t2-tint:rgba(33,99,74,.24);--ui-t3-bg:#275585;--ui-t3-tint:rgba(39,85,133,.26);--ui-t-ink:#f5ecd8;
+--ui-fq-round:#356496;--ui-fq-encounter:#943b36;--page:#0f0c0a}
+.theme-light{--ui-bg:#e8ddc6;--ui-panel:#f4ebd8;--ui-panel-2:#e7d9ba;--ui-band:#dacaa1;--ui-hover:rgba(36,25,15,.06);--ui-border:#9c814c;--ui-hairline:rgba(125,91,31,.28);--ui-rule-gold:#78571e;
+--ui-ink:#24190f;--ui-mute:#594631;--ui-faint:#826d52;--ui-gold:#735016;--ui-btn-primary-bg:#7d5b1f;--ui-btn-primary-hover:#916a24;--ui-btn-primary-ink:#f7f0e0;--ui-btn-secondary-border:#8c703c;
+--ui-ap-ink:#244775;--ui-guard-ink:#1b3b5e;--ui-vig-ink:#7d2923;--ui-res-ink:#2a4473;--ui-bane:#852b25;
+--ui-t1-bg:#9e5c14;--ui-t1-tint:rgba(158,92,20,.16);--ui-t2-bg:#1e5e44;--ui-t2-tint:rgba(30,94,68,.16);--ui-t3-bg:#214e7d;--ui-t3-tint:rgba(33,78,125,.16);--ui-t-ink:#f7f0e0;
+--ui-fq-round:#265280;--ui-fq-encounter:#852e29;--page:#d9cdb3}
+:root{--serif:"Source Serif 4",Georgia,serif;--sans:"Source Sans 3",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ui-ink);font:400 14px/1.5 var(--sans);font-variant-numeric:lining-nums tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 20px 70px}
+h1{font:700 26px/1.2 var(--serif);margin:0 0 4px}
+h2{font:700 20px/1.2 var(--serif);margin:44px 0 2px;padding-top:14px;border-top:2px solid var(--ui-rule-gold)}
+h3{font:700 14px/1.3 var(--sans);margin:22px 0 2px;color:var(--ui-gold)}
+p{margin:4px 0 8px;max-width:86ch}
+.sub{color:var(--ui-mute)}
+.note{font-size:12.5px;color:var(--ui-mute);max-width:86ch;margin:4px 0}
+.note b{color:var(--ui-ink)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.sw{flex:none;font:600 12.5px var(--sans);background:transparent;color:var(--ui-ink);border:1px solid var(--ui-border);border-radius:2px;padding:4px 10px;cursor:pointer}
+.sw:hover{background:var(--ui-hover)}
+.row{display:flex;flex-wrap:wrap;gap:18px 22px;align-items:flex-start;margin-top:8px}
+figure{margin:0}
+figcaption{font-size:12px;color:var(--ui-mute);margin-top:5px;max-width:360px}
+figcaption b{color:var(--ui-ink);font-weight:600}
+.pick{font:600 11.5px var(--sans);color:var(--ui-gold);border:1px solid var(--ui-rule-gold);padding:0 6px;border-radius:2px;margin-left:8px;vertical-align:3px}
+table.cmp{border-collapse:collapse;font-size:13px;margin-top:8px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--ui-hairline);padding:5px 14px 5px 0;text-align:left;vertical-align:top}
+table.cmp th{font-weight:700;color:var(--ui-mute)}
+.dg{color:var(--ui-gold);font-weight:700}
+
+/* ---- The Action card (items-dialogs.css, section 6: .twod12.acard.d2.st), the same rules ---- */
+.st{width:352px;background:var(--ui-panel);color:var(--ui-ink);font:400 12.5px/1.35 var(--sans);border-top:2px solid var(--ui-rule-gold);border-bottom:2px solid var(--ui-rule-gold);padding:7px 10px 8px}
+.ap-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+.ap-title>b{font:700 15px/1.15 var(--serif);font-variant:small-caps;letter-spacing:.025em}
+.ap-tcost{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--ui-mute);white-space:nowrap}
+.fq{display:inline-block;width:6.5px;height:6.5px;border-radius:1px;transform:rotate(45deg);flex:none}
+.fq.round{background:var(--ui-fq-round)}.fq.encounter{background:var(--ui-fq-encounter)}
+.st-flavor{font:italic 400 12px/1.32 var(--serif);color:var(--ui-mute);margin:0 0 3px}
+.st-traits{display:flex;flex-wrap:wrap;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--ui-faint);padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--ui-rule-gold)}
+.st-traits i{font-style:normal;margin:0 .35em;font-weight:400}
+.st-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:12px;line-height:1.32;margin-bottom:3px}
+.st-grid b,.st-l>b{color:var(--ui-gold);font-weight:700}
+.st-l{margin:2px 0;font-size:12px;line-height:1.35}
+.st-l>b::after{content:": "}
+.st-tiers{margin:4px 0;border-top:1px solid var(--ui-hairline);border-bottom:1px solid var(--ui-hairline)}
+.st-tier{display:grid;grid-template-columns:5.1rem minmax(0,1fr);align-items:center;gap:.5rem;margin:0;padding:3px 6px 3px 8px;border-left:3px solid transparent}
+.st-tier+.st-tier{border-top:1px solid var(--ui-hairline)}
+.st-tier>b{font:700 12px/1.2 var(--serif);font-variant:small-caps;letter-spacing:.03em;color:var(--ui-ink)}
+.st-tier>b::after{content:none}
+.st-tier.t1{border-left-color:var(--ui-t1-bg)}.st-tier.t2{border-left-color:var(--ui-t2-bg)}.st-tier.t3{border-left-color:var(--ui-t3-bg)}
+.st-b{margin-top:7px;padding-top:5px;border-top:1px solid var(--ui-rule-gold)}
+.st-bh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:3px}
+.st-bh>span:first-child{font:700 13px var(--serif);font-variant:small-caps;letter-spacing:.04em;color:var(--ui-gold)}
+.st-bh .own{font-size:12px}.st-bh .own b{color:var(--ui-gold)}
+.st-end{margin-top:7px;padding-top:4px;border-top:1px solid var(--ui-hairline)}
+.vig{color:var(--ui-vig-ink);font-weight:600}.res{color:var(--ui-res-ink);font-weight:600}.ap{color:var(--ui-ap-ink);font-weight:600}.guard{color:var(--ui-guard-ink);font-weight:600}
+u.add{text-decoration:underline;text-decoration-color:var(--ui-ap-ink);text-decoration-thickness:1.5px;text-underline-offset:2.5px}
+sup.dv{color:var(--ui-faint);font-size:9px;margin-left:1px}
+.stamp,.st-use{background:var(--ui-btn-primary-bg);color:var(--ui-btn-primary-ink);border:1px solid transparent;border-radius:2px;padding:1px 8px;font:700 11.5px var(--sans);cursor:pointer}
+.stamp:hover{background:var(--ui-btn-primary-hover)}
+.stamp.no{background:transparent;color:var(--ui-faint);border:1px dashed var(--ui-border);text-decoration:line-through;cursor:default}
+.ghost{background:transparent;color:var(--ui-ink);border:1px solid var(--ui-btn-secondary-border);border-radius:2px;padding:1px 8px;font:700 11.5px var(--sans);cursor:pointer}
+.ghost:hover{background:var(--ui-hover)}
+
+/* ---- The cost in the bar ---- */
+.bars{display:grid;grid-template-columns:300px 352px;gap:6px 22px;align-items:center;margin-top:8px}
+.bars .st{padding:6px 10px;border-bottom-width:1px}
+.bars .k{font-weight:700}
+
+/* ---- The chat card (cards-chat.css, .cc), drawn short ---- */
+.cc{width:300px;background:var(--ui-panel);border:1px solid var(--ui-border);border-radius:3px;padding:8px 10px;font:400 12.5px/1.38 var(--sans)}
+.cc+.cc{margin-top:8px}
+.cc-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cc-name{font-weight:700;font-size:14px}
+.cc-cost{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ui-mute);white-space:nowrap}
+.cc-meta{font-size:11.5px;color:var(--ui-mute)}
+.cc-ver{font-size:12px;margin-top:3px;padding:3px 0 3px 8px;border-left:2px solid var(--ui-ap-ink)}
+.cc-body{display:flex;gap:9px;margin-top:7px;align-items:stretch}
+.cc-stamp{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--ui-t2-bg);color:var(--ui-t-ink);border-radius:2px;line-height:1.05;padding:4px 0}
+.cc-stamp small{font-size:9.5px;font-weight:600}.cc-stamp b{font-size:20px}
+.cc-main{flex:1;min-width:0}
+.cc-bar{display:flex;height:17px;margin-top:13px;position:relative;font-size:10px;font-weight:600}
+.cc-bar span{display:flex;align-items:center;justify-content:center}
+.cc-bar .s1{flex:11;background:var(--ui-t1-tint)}.cc-bar .s2{flex:7;background:var(--ui-t2-bg);color:var(--ui-t-ink)}.cc-bar .s3{flex:5;background:var(--ui-t3-tint)}
+.cc-bar em{position:absolute;left:54%;top:-14px;font:700 11px var(--sans);transform:translateX(-50%)}
+.cc-bar em::after{content:"";position:absolute;left:50%;top:13px;border:3px solid transparent;border-top-color:var(--ui-ink);transform:translateX(-50%)}
+.cc-out{margin-top:6px;font-size:12px}
+.cc-out div{margin:2px 0}
+.cc-out b{color:var(--ui-gold)}
+.cc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;padding-top:6px;border-top:1px solid var(--ui-hairline);font-size:12px}
+.cc-foot .bt{display:flex;gap:5px}
+
+/* ---- The HUD (hud.css: .hb-ln, .hb-st, .h3-ap), a category's panel ---- */
+.hud{width:236px;background:var(--ui-panel);border:1px solid var(--ui-border);padding:5px 6px 6px;font:400 12px var(--sans)}
+.hud.wide{width:496px}
+.hud-t{font-size:11px;font-weight:600;color:var(--ui-faint);margin:0 0 3px 2px}
+.hb-ln{position:relative;border-left:2px solid var(--fqc);padding:2px 5px 2px 6px;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:23px;cursor:pointer}
+.hb-ln.on{background:var(--ui-hover)}
+.hb-ln>b{font-size:12px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h3-ap{font-size:10px;font-weight:700;color:var(--ui-faint)}
+.hb-sts{display:inline-flex;gap:3px}
+.hb-st{border:0;background:var(--ui-btn-primary-bg);color:var(--ui-btn-primary-ink);border-radius:2px;padding:1px 5px;font:700 10px var(--sans);cursor:pointer}
+.hb-st.no{background:var(--ui-panel-2);color:var(--ui-faint);border:1px dashed var(--ui-border);text-decoration:line-through;cursor:default}
+.hb-sts.joined{gap:0}.hb-sts.joined .hb-st{border-radius:0;min-width:17px;text-align:center}
+.hb-sts.joined .hb-st+.hb-st{border-left:1px solid var(--ui-panel)}
+.hb-sts.joined .hb-st.no+.hb-st.no,.hb-sts.joined .hb-st.no{border:1px dashed var(--ui-border)}
+.ask{margin-top:6px;border:1px solid var(--ui-rule-gold);box-shadow:0 0 0 1px var(--ui-hairline),0 0 9px rgba(209,173,98,.22);background:var(--ui-panel-2);padding:6px 8px}
+.ask-q{font-weight:700;font-size:12.5px;margin-bottom:5px}
+.ask-r{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;align-items:start;font-size:12px;line-height:1.35}
+.ask-r .why{color:var(--ui-bane);font-size:11.5px}
+.ask-r .off{color:var(--ui-faint)}
+.ask-c{margin-top:6px;text-align:right}
+
+/* ---- The roll dialog (items-dialogs.css: .rolldlg, .rd-card, .rd-vers, .rd-bar) ---- */
+.rd{width:400px;background:var(--ui-panel);border:1px solid var(--ui-border);border-radius:3px;font:400 12.5px/1.38 var(--sans)}
+.rd-wh{background:var(--ui-band);padding:4px 12px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;color:var(--ui-mute)}
+.rd-body{padding:10px 12px 8px}
+.rd-card{border-bottom:1px solid var(--ui-border);padding-bottom:7px}
+.rd-card .st-l{font-size:12.5px}
+.rdc-head{display:flex;align-items:baseline;gap:0 10px;margin-bottom:3px}
+.rdc-head>b{font:700 15px/1.15 var(--serif);font-variant:small-caps;letter-spacing:.025em;flex:1}
+.rd-vers{display:inline-flex;gap:3px}
+.rd-vers button,.rd-vrow button{background:var(--ui-panel);color:var(--ui-ink);border:1px solid var(--ui-btn-secondary-border);border-radius:2px;padding:2px 8px;font:700 11.5px var(--sans);cursor:pointer}
+.rd-vers button[aria-pressed=true],.rd-vrow[aria-checked=true] button{background:var(--ui-btn-primary-bg);color:var(--ui-btn-primary-ink);border-color:var(--ui-rule-gold)}
+.rd-vlist{margin:5px 0 4px;border-top:1px solid var(--ui-hairline)}
+.rd-vrow{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;padding:5px 2px;border-bottom:1px solid var(--ui-hairline);cursor:pointer;font-size:12px;line-height:1.35}
+.rd-vrow:hover{background:var(--ui-hover)}
+.rd-vrow .base{color:var(--ui-mute)}
+.rd-cl{display:flex;align-items:center;gap:8px;margin-top:8px}
+.rd-cimg{width:26px;height:26px;border:1px solid var(--ui-border);border-radius:50%;background:var(--ui-panel-2);flex:none}
+.rd-cl span:last-child{margin-left:auto;color:var(--ui-mute);font-size:12px}
+.rd-bar{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ui-border);padding:7px 12px}
+.rd-go{height:27px;padding:0 15px;background:var(--ui-btn-primary-bg);color:var(--ui-btn-primary-ink);border:0;border-radius:2px;font:700 12.5px var(--sans);letter-spacing:.02em;cursor:pointer}
+.rd-go:hover{background:var(--ui-btn-primary-hover)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="theme-dark">
+<div class="wrap">
+<div class="top">
+  <div>
+    <h1>I9: a card with several Versions, on every surface</h1>
+    <p class="sub">Playtest 24. Class charter rule 10 lets a card have any number of Versions at different AP. Three ways to show them: the card, the chat card, the HUD, the roll dialog. Static mockup; nothing is built. The roll dialogs and the HUD's question are live: click a Version.</p>
+  </div>
+  <button class="sw" id="sw" type="button">Light</button>
+</div>
+<p class="note"><b>The cards' words</b> are the records': Smite (paladin-redesign.md, decision 3b), Burning Ground (sorcerer-redesign.md, S23 to S26), Lay On Hands (stage0/paladin.json). Where a record has only one of the two writings, the other is worked out from it and marked <sup class="dv">†</sup>: those words are not Lucas's. Glossary underlines and the automation mark are left off. <u class="add">Underlined in the AP's color</u>: what the costlier Version added (used only where an option says so).</p>
+
+<h2>The cost in the card's bar</h2>
+<p class="note">The Structure says "1 or 2 AP" (decided 2026-11-16) and the book's files write it so. Foundry's card model joins the costs with a slash today ("2 / 3 AP"), and the HUD's small hint writes "2/3".</p>
+<div class="bars" id="bars"></div>
+<p class="note"><b>Proposed:</b> the words ("2 or 3 AP", "1, 2 or 3 AP") on every card and in the chat's Card view; the slash only in the HUD's hint, where there is no room. A dash reads as "anything between" and fails for a card with 1 and 3 AP.</p>
+
+<div id="opts"></div>
+
+<h2>Side by side</h2>
+<table class="cmp" id="cmp"></table>
+<p class="note">Heights are measured on this page, at the sheet's card width (352 px).</p>
+</div>
+
+<script>
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// the game words that carry a color: the pools, AP, Guard. {{...}} = what the costlier Version added (shown only when mark is on).
+const hl = (s, mark) => esc(s)
+  .replace(/\{\{(.+?)\}\}/g, mark ? '<u class="add">$1</u>' : "$1")
+  .replace(/\[V\]/g, '<span class="vig">[V]</span>').replace(/\[R\]/g, '<span class="res">[R]</span>')
+  .replace(/\b(\d+ AP)\b/g, '<span class="ap">$1</span>').replace(/\bGuard\b/g, '<span class="guard">Guard</span>')
+  .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const DV = '<sup class="dv">†</sup>';
+
+const CARDS = {
+  smite: {
+    name: "Smite", fq: "encounter", fqWord: "Encounter", user: "Aveline",
+    flavor: "Holy light gathers on your weapon as the fight wears on, and you bring all of it down in one blow.",
+    traits: ["Signature", "Weapon", "Strike", "Divine", "Unfailing", "Paladin"],
+    grid: [["Distance", "Weapon"], ["Target", "One creature"]],
+    top: [{ l: "Smite dice", t: "[R] 1d6! Ho for each Escalation you have, up to 4 dice. Against a Profane creature they are 1d8!s." }, { l: "Attack", t: "Signature vs. Armor Defense" }],
+    versions: [
+      { ap: 2, full: [{ l: "Tier 1", n: 1, t: "Your Smite dice." }, { l: "Tier 2", n: 2, t: "[V] 1[W] + [Mod] + your Smite dice." }, { l: "Tier 3", n: 3, t: "[V] 1[W] + [Mod] + your Smite dice + 1 more Smite die." }] },
+      { ap: 3, base: 2,
+        full: [{ l: "Tier 1", n: 1, d: 1, t: "Your Smite dice{{ + 1 more Smite die}}." }, { l: "Tier 2", n: 2, d: 1, t: "[V] 1[W] + [Mod] + your Smite dice{{ + 1 more Smite die}}." }, { l: "Tier 3", n: 3, d: 1, t: "[V] 1[W] + [Mod] + your Smite dice + {{2 more Smite dice}}." },
+          { l: "Afterglow", t: "{{The target sheds Bright light 2 and is Vulnerable 1 (1 round).}}" }, { l: "Special", d: 1, t: "{{The more Smite dice are on top of the 4.}}" }],
+        adds: [{ l: "", t: "As the 2 AP Version, with 1 more Smite die on every Tier (on top of the 4)." }, { l: "Afterglow", t: "The target sheds Bright light 2 and is Vulnerable 1 (1 round)." }] }
+    ], after: []
+  },
+  burning: {
+    name: "Burning Ground", fq: "round", fqWord: "Round", ranks: "Fire 1 • Evocation 1", user: "Kaela",
+    flavor: "You sweep your hand across the ground and the earth there catches fire.",
+    traits: ["Power", "Area", "Spell", "Fire", "Evocation", "Focus"],
+    grid: [["Distance", "6 sq."]],
+    top: [],
+    versions: [
+      { ap: 2, own: ["Area", "1 Burst"], full: [{ l: "Effect", t: "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi." }] },
+      { ap: 3, base: 2, own: ["Area", "2 Burst"],
+        full: [{ l: "Effect", d: 1, t: "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi. {{The Area is also Difficult Terrain for every creature while it burns.}}" }],
+        adds: [{ l: "", t: "As the 2 AP Version, and the Area is also Difficult Terrain for every creature while it burns." }] }
+    ],
+    after: [{ l: "Special", t: "When you use Burning Ground again, your earlier one ends; a creature it already affected this turn-cycle isn't affected again." },
+      { l: "Overcast", t: "Carry, Echo, Safe. **+1 Surge:** a creature the fire affects also gains Lingering [V] 1d4 Fi (Bo/In)." }]
+  },
+  loh: {
+    name: "Lay On Hands", fq: "round", fqWord: "Round", user: "Durgan",
+    flavor: "You stride to an ally's side and lay a hand on them, and a skin of pale light settles over them.",
+    traits: ["Divine", "Focus", "Paladin"],
+    grid: [["Distance", "Reach"], ["Target", "One willing ally"]],
+    top: [{ l: "Setup", t: "You Advance 5 squares in a straight line toward the target." }],
+    versions: [
+      { ap: 1, full: [{ l: "Effect", t: "The target gains Guard equal to 4 + your Power Modifier." }] },
+      { ap: 2, base: 1, full: [{ l: "Effect", t: "The target gains Guard equal to 4 + your Power Modifier{{ and can use 1 Rally Point}}." }],
+        adds: [{ l: "", d: 1, t: "As the 1 AP Version, and the target can use 1 Rally Point." }] }
+    ], after: []
+  }
+};
+const costWords = (c, sep = "or") => { const a = c.versions.map(v => v.ap); return sep === "or" ? (a.length > 2 ? a.slice(0, -1).join(", ") + " or " + a.at(-1) : a.join(" or ")) + " AP" : a.join(sep) + " AP"; };
+const barRight = (c, cost) => `<span class="ap-tcost">${c.ranks ? esc(c.ranks) + " · " : ""}<i class="fq ${c.fq}"></i>${c.fqWord} · ${cost}</span>`;
+const line = (x, mark) => x.n ? `<div class="st-l st-tier t${x.n}"><b>${x.l}</b><span>${hl(x.t, mark)}${x.d ? DV : ""}</span></div>` : `<div class="st-l">${x.l ? `<b>${x.l}</b>` : ""}<span>${hl(x.t, mark)}${x.d ? DV : ""}</span></div>`;
+const lines = (ls, mark) => { let out = "", buf = ""; for (const x of ls) { if (x.n) buf += line(x, mark); else { if (buf) { out += `<div class="st-tiers">${buf}</div>`; buf = ""; } out += line(x, mark); } } return out + (buf ? `<div class="st-tiers">${buf}</div>` : ""); };
+// how: "full" (every Version in full), "adds" (a costlier Version writes what it adds), or a function(card) that says which
+function card(key, how, id = "") {
+  const c = CARDS[key], h = typeof how === "function" ? how(c) : how;
+  const blocks = c.versions.map(v => `<div class="st-b"><div class="st-bh"><span>${v.ap} AP</span>${v.own ? `<span class="own"><b>${v.own[0]}:</b> ${v.own[1]}</span>` : ""}</div>${lines(h === "adds" && v.adds ? v.adds : v.full, false)}</div>`).join("");
+  return `<div class="st"${id ? ` id="${id}"` : ""}><div class="ap-title"><b>${c.name}</b>${barRight(c, costWords(c))}</div><div class="st-flavor">${c.flavor}</div>
+    <div class="st-traits">${c.traits.join("<i>·</i>")}</div><div class="st-grid">${c.grid.map(g => `<span><b>${g[0]}:</b> ${g[1]}</span>`).join("")}</div>
+    ${lines(c.top)}${blocks}${c.after.length ? `<div class="st-end">${lines(c.after)}</div>` : ""}</div>`;
+}
+
+/* ---------- the chat ---------- */
+const smiteChat = o => { const c = CARDS.smite, v = c.versions[1];
+  const ver = o === "B" ? `<div class="cc-ver"><b class="ap">3 AP</b> ${hl(v.adds[0].t)}</div>` : "";
+  const out = o === "C" ? `<div><b>Tier 2:</b> ${hl(v.full[1].t, true)}</div><div><b>Afterglow:</b> ${hl(v.full[3].t, true)}</div>` : `<div><b>Afterglow:</b> ${hl(v.adds[1].t)}</div>`;
+  return `<div class="cc"><div class="cc-head"><span class="cc-name">Smite</span><span class="cc-cost"><i class="fq encounter"></i>Encounter · <span class="ap">3 AP</span></span></div>
+  <div class="cc-meta">One creature ✦ Weapon</div>${ver}
+  <div class="cc-body"><div class="cc-stamp"><small>Tier</small><b>2</b><small>vs AD 13</small></div><div class="cc-main"><div class="cc-bar"><em>15</em><span class="s1">≤12</span><span class="s2">13–19</span><span class="s3">20+</span></div><div class="cc-out">${out}</div></div></div>
+  <div class="cc-foot"><span>→ <b>Orc Warrior</b></span><span class="bt"><button class="ghost" type="button">Apply</button><button class="stamp" type="button">Damage</button></span></div></div>`; };
+const lohChat = o => { const v = CARDS.loh.versions[1];
+  const body = o === "B" ? `<div class="cc-ver"><b class="ap">2 AP</b> ${hl(v.adds[0].t)}${DV}</div>` : `<div class="cc-out"><div><b>Effect:</b> ${hl(v.full[0].t, o === "C")}</div></div>`;
+  return `<div class="cc"><div class="cc-head"><span class="cc-name">Lay On Hands</span><span class="cc-cost"><i class="fq round"></i>Round · <span class="ap">2 AP</span></span></div>
+  <div class="cc-meta">One willing ally ✦ Reach</div>${body}
+  <div class="cc-foot"><span>→ <b>Aveline</b></span><span class="bt"><button class="ghost" type="button">Guard 6</button><button class="ghost" type="button">Rally Point</button></span></div></div>`; };
+
+/* ---------- the HUD ---------- */
+const FQC = { encounter: "var(--ui-fq-encounter)", round: "var(--ui-fq-round)" };
+const hudLine = (key, o, { on = false, left = 4 } = {}) => { const c = CARDS[key], aps = c.versions.map(v => v.ap);
+  const st = (ap, lab) => `<button type="button" class="hb-st${ap > left ? " no" : ""}"${ap > left ? ` title="Not enough AP (${ap - left} short)"` : ""} aria-label="Use ${c.name}, ${ap} AP">${lab}</button>`;
+  const right = o === "C" ? `<span class="hb-sts joined">${aps.map(a => st(a, a)).join("")}</span>` : o === "A" && on ? `<span class="hb-sts">${aps.map(a => st(a, a + " AP")).join("")}</span>` : `<span class="h3-ap">${aps.join("/")}</span>`;
+  return `<div class="hb-ln${on ? " on" : ""}" style="--fqc:${FQC[c.fq]}"><b>${c.name}</b>${right}</div>`; };
+const hudPanel = (o, left, on) => `<div class="hud"><div class="hud-t">Actions${left < 4 ? ` · ${left} AP left` : ""}</div>${["smite", "loh", "burning"].map(k => hudLine(k, o, { on: on && k === "smite", left })).join("")}</div>`;
+const hudAsk = left => { const c = CARDS.smite;
+  const rows = c.versions.map(v => { const off = v.ap > left; return `<button type="button" class="${off ? "stamp no" : "stamp"}"${off ? " disabled" : ""}>${v.ap} AP</button><span class="${off ? "off" : ""}">${v.adds ? hl(v.adds.map(x => (x.l ? x.l + ": " : "") + x.t).join(" ")) : "The card as written."}${off ? ` <span class="why">Not enough AP (${v.ap - left} short).</span>` : ""}</span>`; }).join("");
+  return `<div class="hud wide"><div class="hud-t">Actions${left < 4 ? ` · ${left} AP left` : ""}</div><div style="max-width:236px">${["smite", "loh", "burning"].map(k => hudLine(k, "B", { on: k === "smite", left })).join("")}</div>
+  <div class="ask"><div class="ask-q">Smite: which Version?</div><div class="ask-r">${rows}</div><div class="ask-c"><button type="button" class="ghost">Cancel</button></div></div></div>`; };
+
+/* ---------- the roll dialog (live) ---------- */
+function dialog(o, key = "smite") { const c = CARDS[key], id = `rd${o}${key}`;
+  const seg = `<span class="rd-vers" role="group" aria-label="Version">${c.versions.map((v, i) => `<button type="button" data-v="${i}" aria-pressed="${i === 1}">${v.ap} AP</button>`).join("")}</span>`;
+  const rows = `<div class="rd-vlist" role="radiogroup" aria-label="Version">${c.versions.map((v, i) => `<div class="rd-vrow" role="radio" data-v="${i}" aria-checked="${i === 1}"><button type="button" tabindex="-1">${v.ap} AP</button><span>${v.adds ? hl(v.adds.map(x => (x.l ? `**${x.l}:** ` : "") + x.t).join(" ")) + (v.adds.some(x => x.d) ? DV : "") : `<span class="base">The card as written below.</span>`}</span></div>`).join("")}</div>`;
+  const body = c.versions.map((v, i) => `<div data-b="${i}"${i === 1 ? "" : " hidden"}>${v.own ? `<div class="st-l"><b>${v.own[0]}</b><span>${v.own[1]}</span></div>` : ""}${lines(o === "B" ? c.versions[v.base ? c.versions.findIndex(x => x.ap === v.base) : i].full : v.full, o === "C")}</div>`).join("");
+  const rolls = key === "smite";
+  return `<div class="rd" id="${id}" data-aps="${c.versions.map(v => v.ap).join(",")}"><div class="rd-wh"><span>${c.name} · ${c.user}</span><span>✕</span></div><div class="rd-body"><div class="rd-card">
+    <div class="rdc-head"><b>${c.name}</b>${o === "B" ? barRight(c, costWords(c)) : seg}</div>${o === "B" ? rows : ""}
+    ${lines(c.top)}${body}</div>
+    ${rolls ? `<div class="rd-cl"><i class="rd-cimg"></i><b>Orc Warrior</b><span>Armor Defense 13</span></div>` : ""}</div>
+    <div class="rd-bar"><span>${rolls ? "<b>2d12 +2</b>" : `<span class="sub">No roll</span>`}</span><button type="button" class="rd-go">${rolls ? "Roll" : "Use"}${o === "A" ? "" : ` · <span data-cost>${c.versions[1].ap} AP</span>`}</button></div></div>`; }
+
+/* ---------- the page ---------- */
+const tiersOnce = c => (c.versions.some(v => v.full.some(x => x.n)) ? "adds" : "full");
+const OPTS = [
+  { k: "A", name: "Every Version in full", how: "full",
+    lead: "The Structure as decided on 2026-11-16 (part 3: one block a cost, written in full), and what Foundry draws today. Nothing new to build but the cards.",
+    a: "Each Version is a block under its cost, all its lines written. A value that changes with the cost (Burning Ground's Area) sits on the block's heading. Smite prints its Tiers twice; the reader finds the difference by comparing them.",
+    b: "The head's cost is the Version used (\"3 AP\"). Nothing else says it; Afterglow shows as any Effect.",
+    c: "As today: the line shows the costs as a hint (2/3); with the pointer on it, one stamp a Version. A Version you can't pay is struck and dashed (the reason on hover).",
+    d: "As today: one button a cost in the card's head; the card shows the chosen Version's lines in full." },
+  { k: "B", name: "What it adds", how: "adds",
+    lead: "The records' wording, everywhere: the cheapest Version is written in full, each costlier one says \"As the N AP Version, with…\" and then its own lines.",
+    a: "Short, and the difference is the text itself. The cost: to know the 3 AP Version's Tier 2 the reader adds it up in their head, and \"1 more Smite die on every Tier\" on top of Tier 3's own \"1 more Smite die\" has to be read twice.",
+    b: "Under the head, a line in the AP's color repeats the Version's sentence. The table sees what the extra AP bought; the Tier's result is still the base's words.",
+    c: "One click target a card: the line. With several Versions the HUD asks which (its question slot, as it does for every other choice), each Version with what it adds. One more click for every use.",
+    d: "The Versions are rows: the cost and what it adds. The card under them stays the base's." },
+  { k: "C", name: "The Tiers are never written twice; a chosen Version reads whole", how: tiersOnce, pick: true,
+    lead: "One rule for the card: a Version that has the same roll and Tiers as a cheaper one writes what it adds; a card with no Tiers writes each Version in full (it is one line). And one for the screen: wherever a Version has been chosen (the roll dialog, the chat), Foundry prints that Version resolved, with what the extra AP added underlined in the AP's color.",
+    a: "Smite writes what its 3 AP adds (B's card); Burning Ground and Lay On Hands write each Version in full (A's cards). The card stays short where it would repeat a Tier block, and whole where whole is cheap.",
+    b: "The head's cost is the Version used. The result is that Version's own Tier line, resolved, and its extra Effect; the underline marks what the third AP added. Nobody adds anything up.",
+    c: "The cost hint becomes the buttons: one small square a Version, always shown, no hover. One click uses a Version; a Version you can't pay is dashed. Right-click still opens the card.",
+    d: "One button a cost (as today). The card shows the chosen Version resolved, the added words underlined; the Roll button says the cost." }
+];
+document.getElementById("bars").innerHTML = [["2 or 3 AP", "or", "The Structure, the book's files. Proposed."], ["2 / 3 AP", " / ", "Foundry's card model today."], ["2–3 AP", "–", "A range: wrong for 1 and 3 AP."]]
+  .map(([lab, sep, why]) => `<div><span class="k">"${lab}"</span><div class="note" style="margin:0">${why}</div></div><div class="st"><div class="ap-title" style="margin:0"><b>Smite</b>${barRight(CARDS.smite, costWords(CARDS.smite, sep))}</div></div>`).join("");
+document.getElementById("opts").innerHTML = OPTS.map(o => `
+  <h2>Option ${o.k}: ${o.name}${o.pick ? '<span class="pick">Recommended</span>' : ""}</h2><p>${o.lead}</p>
+  <h3>(a) The card: the book, the item sheet, the sheet's open card</h3><p class="note">${o.a}</p>
+  <div class="row">${["smite", "burning", "loh"].map(k => `<figure>${card(k, o.how, `c${o.k}${k}`)}<figcaption id="h${o.k}${k}"></figcaption></figure>`).join("")}</div>
+  <h3>(b) The chat card after use</h3><p class="note">${o.b}</p>
+  <div class="row"><figure>${smiteChat(o.k)}<figcaption>Aveline used Smite's 3 AP Version; a Tier 2.</figcaption></figure><figure>${lohChat(o.k)}<figcaption>Durgan used Lay On Hands' 2 AP Version on Aveline (no roll).</figcaption></figure></div>
+  <h3>(c) The HUD</h3><p class="note">${o.c}</p>
+  <div class="row">${o.k === "B" ? `<figure>${hudAsk(4)}<figcaption>Aveline clicked Smite: the HUD asks.</figcaption></figure><figure>${hudAsk(2)}<figcaption>With 2 AP left.</figcaption></figure>`
+    : `<figure>${hudPanel(o.k, 4, o.k === "A")}<figcaption>${o.k === "A" ? "The pointer on Smite." : "At rest."}</figcaption></figure><figure>${hudPanel(o.k, 2, o.k === "A")}<figcaption>With 2 AP left${o.k === "A" ? ", the pointer on Smite" : ""}.</figcaption></figure>`}</div>
+  <p class="note">The three cards belong to three characters; they share a panel here only to show the three cases.</p>
+  <h3>(d) The roll dialog: choosing the Version</h3><p class="note">${o.d}</p>
+  <div class="row"><figure>${dialog(o.k)}<figcaption>Smite. Click a Version.</figcaption></figure><figure>${dialog(o.k, "burning")}<figcaption>Burning Ground (no roll): the Area changes with the Version.</figcaption></figure></div>`).join("");
+
+// live: a Version picked in a roll dialog
+document.querySelectorAll(".rd").forEach(rd => rd.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-v]"); if (!b) return; const i = b.dataset.v;
+  rd.querySelectorAll(".rd-vers button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === i));
+  rd.querySelectorAll(".rd-vrow").forEach(x => x.setAttribute("aria-checked", x.dataset.v === i));
+  rd.querySelectorAll("[data-b]").forEach(x => { x.hidden = x.dataset.b !== i; });
+  const c = rd.querySelector("[data-cost]"); if (c) c.textContent = `${rd.dataset.aps.split(",")[i]} AP`;
+}));
+// the measured heights, and the comparison
+function measure() {
+  const H = (o, k) => document.getElementById(`c${o}${k}`).offsetHeight;
+  for (const o of "ABC") for (const k of ["smite", "burning", "loh"]) document.getElementById(`h${o}${k}`).innerHTML = `<b>${H(o, k)} px</b> tall.`;
+  const R = [["", "A. In full", "B. What it adds", "C. Tiers once, resolved on use"],
+    ["Smite's card", H("A", "smite") + " px", H("B", "smite") + " px", H("C", "smite") + " px"],
+    ["Burning Ground's card", H("A", "burning") + " px", H("B", "burning") + " px", H("C", "burning") + " px"],
+    ["Lay On Hands' card", H("A", "loh") + " px", H("B", "loh") + " px", H("C", "loh") + " px"],
+    ["Reading a costlier Version's result", "Written", "Added up by the reader", "Written by Foundry (dialog, chat); on paper, added up for cards with Tiers"],
+    ["Seeing what the extra AP buys", "Compare two blocks", "It is the text", "It is the text (card), underlined (dialog, chat)"],
+    ["Clicks to use a Version from the HUD", "1 (after a hover)", "2", "1"],
+    ["A third Version (rule 10)", "A third full block", "One more short block", "One more short block (a full one on a card with no Tiers)"],
+    ["New to build", "Nothing (the bar's \"or\")", "The adds line in the model; the HUD's question; the dialog's rows", "The adds line in the model, with the resolved lines kept beside it; the underline; the HUD's squares"]];
+  document.getElementById("cmp").innerHTML = R.map((r, i) => `<tr>${r.map((c, j) => i === 0 || j === 0 ? `<th>${c}</th>` : `<td>${c}</td>`).join("")}</tr>`).join("");
+}
+(document.fonts?.ready ?? Promise.resolve()).then(measure); window.addEventListener("load", measure);
+document.getElementById("sw").addEventListener("click", ev => { const d = document.body.classList.toggle("theme-light"); document.body.classList.toggle("theme-dark", !d); ev.target.textContent = d ? "Dark" : "Light"; });
+</script>
+</body>
+</html>
