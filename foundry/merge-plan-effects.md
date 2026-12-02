@@ -42,7 +42,7 @@ Claude's reading of `EFFECTS-PROTOCOL.md` step 1 [unverified; the build pack aud
 | Decided card | Likely expressed by | Needs Lucas? |
 |---|---|---|
 | Burning Ground 3 AP (2 Burst, Difficult Terrain while it burns) | a Zone with `inside.ht` and `inside.diff` | No |
-| **Safe** (damage spares you and your allies; other effects stay) | `inside.ht` limited to enemies while `inside.diff` stays on everyone: check that `ht` takes a "who" | Maybe (if `ht` has no "who") |
+| **Safe** (damage spares you and your allies; other effects stay) | `inside.ht` takes `who` ("enemies") and `self` (checked 2026-12-02: `insideDefault` in the Effects line's `fxrules.mjs`), while `inside.diff` keeps "all" | No |
 | **Cinder Stride**'s trail (the squares you left, one area) | a Zone whose shape is a path: not among today's `shape`s | **Likely** (a new Zone shape) |
 | Cinder Stride's Fire Resistance "while that Guard lasts" | `value` → `resist`, ending when the Guard is gone: no `ends` option for "the Guard runs out" | **Likely** (a new `ends` option, or Lucas rewords it to "1 round") |
 | Smite's Afterglow (Bright light 2, Vulnerable 1 for 1 round) | `sense` → `light` + Vulnerable through `grant` | No |
