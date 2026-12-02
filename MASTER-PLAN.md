@@ -25,8 +25,8 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 
 ## 0. Before anything is built (2026-12-02)
 
-1. **The effects repack** (`pack-effects-unify-0` / `-1`) is working; Lucas: nothing goes into the book or Foundry meanwhile. Then **one merge** of its line with the released v0.0.604 to v0.0.606 (its tests t353 to t355 renumbered, its version past v0.0.606: HANDOFF).
-2. **Then one build pack:** playtest 24's bugs and the checklist's failures, its messages to remove, its seven decided mockups (`foundry/foundry-backlog.md`, "PLAYTEST 24"); the cards decided on 2026-12-02 (the Sorcerer S22 to S27, Smite, Binding Light, Quick Shots; class charter rule 10; the card Structure's part 3 as revised) into the book first, then Foundry; Safe and "enemy"; the Judge's start window; R1 and R2.
+1. **The effects repack** (`pack-effects-unify-0` to `-4`, released as v0.0.607 to v0.0.609) is finishing its safeguards; Lucas: nothing goes into the book or Foundry meanwhile. **Then one merge pack** with the released Sorcerer line (v0.0.604 to v0.0.606), as `foundry/merge-plan-effects.md` lays out: records combined, v0.0.610, the Sorcerer line's tests renumbered to t364 to t374, **the Sorcerer's Features ported from the retired `Feature.hooks` to `rules[]`** (EFFECTS-PROTOCOL step 2: Fireblood's gain and Unburnt's "own damage" go to Lucas first), a new world.
+2. **Then one build pack:** playtest 24's bugs and the checklist's failures, its messages to remove, its seven decided mockups (`foundry/foundry-backlog.md`, "PLAYTEST 24"); the cards decided on 2026-12-02 (the Sorcerer S22 to S27, Smite, Binding Light, Quick Shots; class charter rule 10; the card Structure's part 3 as revised) into the book first, then Foundry; Safe and "enemy"; Cinder Stride (S28 to S30); the Judge's start window; R1, R2 and R3. **Every card goes through EFFECTS-PROTOCOL step 1 first** (`merge-plan-effects.md` section 4: Safe, Cinder Stride's trail and its "while that Guard lasts" likely need Lucas).
 
 ## 4. Then, in this order unless Lucas says otherwise
 
