@@ -1008,7 +1008,8 @@ export async function useAction(actor, item, opts = {}) {
       setupNotices.push({ text: `${h.item.name}: +${Math.max(1, Number(h.rule.extraD) || 1)}[D] on a Tier ${Number(h.rule.extraDTier) || 3} (target is Strained)`, icon: "fa-bullseye", active: true, tone: "boon", why: "Against a target already Strained when you roll, your Basic Attack deals extra [D] on a Tier 3." });
     }
     if (h.rule.state === "strained" && h.rule.lineText && !h.rule.spendDice) {
-      setupNotices.push({ text: `${h.item.name}: Strained — you can Slide the target 1`, icon: "fa-arrows-left-right", active: aimedStrained, tone: "boon", why: "When your Basic Attack damages a Strained target, you can Slide it 1." });
+      const clean = String(h.rule.lineText).replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
+      setupNotices.push({ text: `${h.item.name}: Strained — ${clean || "extra effect"}`, icon: "fa-arrows-left-right", active: aimedStrained, tone: "boon", why: `When your Basic Attack damages a Strained target: ${clean || h.rule.lineText}.` });
     }
   }
   const extraNotices = [...setupNotices,
@@ -1950,24 +1951,24 @@ export function mergeBasicStateLines(base, hooks = []) {
 /** Pure (v0.0.510, Steady Draw): does a roll with these Tiers (one per target) pay for the 2dE? Any Tier 2 or 3. */
 export const steadyPays = (tiers = []) => (tiers ?? []).some(t => Number(t) >= 2);
 /** Pure (v0.0.510, Steady Draw): the n dE on a Tier 2 or 3 as a damage instance (the weapon's subtype; dE: roundrules.mjs escalationDie). */
-export function steadyDice(n, tier, escalation, source = "") {
+export function steadyDice(n, tier, escalation, source = "", pool = "B") {
   if (!(Number(n) > 0) || tier < 2) return [];
-  return [{ pool: "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${Number(n)}d${escalationDie(escalation)}`, useAt: false, subtype: "", source: source || `${Number(n)}dE` }];
+  return [{ pool: pool === "M" ? "M" : "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${Number(n)}d${escalationDie(escalation)}`, useAt: false, subtype: "", source: source || `${Number(n)}dE` }];
 }
 /** Pure (core rework batch 3, Steady Draw): extra [D] instances on Tier 3 when a target was already Strained before the roll. */
-export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained = []) {
+export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained = [], pool = "B") {
   if (!(hooks ?? []).length) return [];
   const pre = preStrained instanceof Set ? preStrained : new Set(preStrained ?? []);
   if (!(targets ?? []).some(t => pre.has(t?.uuid ?? t))) return [];
-  const out = [];
+  const p = pool === "M" ? "M" : "B", out = [];
   for (const h of hooks) {
     if (h?.rule) {
       const d = Number(h.rule.extraD) || 0, wantTier = Number(h.rule.extraDTier) || 3;
       if (d > 0 && h.rule.state === "strainedBefore" && tier === wantTier) {
-        out.push({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, d), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" });
+        out.push({ pool: p, useW: false, wCount: 1, useD: true, dCount: Math.max(1, d), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" });
       }
     } else if (Number(h?.hook?.strainedBeforeD) > 0 && tier === 3) {
-      out.push({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.hook.strainedBeforeD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" });
+      out.push({ pool: p, useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.hook.strainedBeforeD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" });
     }
   }
   return out;
@@ -2003,7 +2004,8 @@ export async function rollDamage(message, { again = false, fresh = false } = {})
   let empUsed = false, empLater = false;   // v0.0.426: with several targets the Empowered die is rolled once, after the Tiers, for one creature
   // One creature's damage: its tier, its bonuses, and only that creature as the target of the damage and its effects.
   const rollFor = async (tier, bonus, targets, who, crit = false) => {
-    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => spendDeCount(h.rule) > 0)?.item?.name ?? "")];
+    const wPool = weapon?.system?.damage?.[`t${tier}`]?.pool || "B";
+    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained, wPool), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => spendDeCount(h.rule) > 0)?.item?.name ?? "", wPool)];
     const insts = [...(version[`t${tier}`] ?? []), ...extraD, ...bonus.filter(b => b.dmg).map(b => ({ pool: b.pool, useW: false, wCount: 1, dice: b.dmg, useAt: false, subtype: b.sub === "W" ? (weapon?.system?.subtype ?? "") : b.sub, source: b.effect, srcUuid: b.srcUuid ?? "" }))];
     const riders = f.ridersOnDamage && version[`t${tier}`]?.some(i => i.useW || i.useD || i.dice || i.useAt) ? (version.fx?.[`t${tier}`] ?? []).filter(x => x.mode === "auto").map(x => ({ ...x, rider: true })) : [];
     const fx = [...[...(version.fx?.all ?? []), ...(version.fx?.[`t${tier}`] ?? []), ...bonus.filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]

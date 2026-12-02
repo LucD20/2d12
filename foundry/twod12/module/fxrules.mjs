@@ -812,8 +812,10 @@ export function sentence(rIn, ctx = {}) {
       else if (r.mode === "evadeMore") s = `Evade moves +${plural(r.squares, "square")}`;
       else if (r.mode === "apCost") s = `⟦a:${r.spec || basicLabel(r.targetBasic)}⟧${r.markKind ? ` (${r.markKind})` : ""} costs ${r.toAp} AP instead of ${r.fromAp} AP`;
       else if (r.mode === "basicLine") {
-        const bits = [r.lineText, r.extraD ? `+${r.extraD}[D] on T${r.extraDTier}` : "", r.spendAp ? `spend ${r.spendAp} AP (1/${r.spendPer}) for +${r.spendDice || "dice"}` : ""].filter(Boolean);
-        s = `Adds to ⟦a:${basicLabel(r.targetBasic)}⟧${r.state ? ` (${cap(r.state)})` : ""}: ${bits.join("; ") || "…"}`;
+        const stLab = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Before Bloodied", strainedBefore: "Before Strained" }[r.state] ?? cap(r.state);
+        const line = String(r.lineText ?? "").replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
+        const bits = [line, r.extraD ? `+${r.extraD}[D] on T${r.extraDTier}` : "", r.spendAp ? `spend ${r.spendAp} AP (1/${r.spendPer}) for +${r.spendDice || "dice"}` : ""].filter(Boolean);
+        s = `Adds to ⟦a:${basicLabel(r.targetBasic)}⟧${r.state ? ` (${stLab})` : ""}: ${bits.join("; ") || "…"}`;
       } else {
         const bits = [r.critical ? `Critical: ${r.critical}` : "", r.effects].filter(Boolean);
         s = `Modifies ⟦a:${r.spec || "matching Actions"}⟧${r.whenUse === "outOfTurn" ? " (out of turn)" : ""}: ${bits.join("; ") || "…"}`;
@@ -915,7 +917,7 @@ export function ruleLabel(rIn, ctx = {}) {
       else if (r.mode === "mastery") t = `Starting Mastery ${r.mval}`;
       else if (r.mode === "evadeMore") t = `Evade +${plural(r.squares, "square")}`;
       else if (r.mode === "apCost") t = `${r.spec || basicLabel(r.targetBasic)} (${r.toAp} AP)`;
-      else if (r.mode === "basicLine") t = `${basicLabel(r.targetBasic)}${r.state ? ` (${cap(r.state)})` : ""}`;
+      else if (r.mode === "basicLine") t = `${basicLabel(r.targetBasic)}${r.state ? ` (${({ bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Before Bloodied", strainedBefore: "Before Strained" })[r.state] ?? cap(r.state)})` : ""}`;
       else t = `Modify ${r.spec || "Action"}`;
       break;
     case "limit": {
