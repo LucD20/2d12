@@ -13,7 +13,7 @@ stub();
 const W = (name, traits) => ({ name, type: "weapon", system: { traits: new Set(traits), masteryGroup: "" } });
 globalThis.game = { settings: { get: () => true }, packs: new Map([["twod12.weapons", { getDocuments: async () => [W("Longbow", ["ranged", "projectile", "twohanded"]), W("Crossbow", ["ranged", "projectile", "reload"]), W("Javelin", ["thrown", "melee"])] }]]) };
 globalThis.ui = { notifications: { warn: m => shown.push(`warn: ${m}`) } };
-const M = await import(ROOTURL + "module/mastery.mjs"), FD = await import(ROOTURL + "module/fxdetails.mjs");
+const M = await import(ROOTURL + "module/mastery.mjs"), FX = await import(ROOTURL + "module/fxrules.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs");
 const F = "twod12";
 const full = x => ({ all: [], any: [], none: [], from: [], tiers: ["t1", "t2", "t3"], attrs: [], minEscalation: 0, ...x });
 const feat = (id, name, settings) => ({ id, name, type: "feature", system: { settings: settings.map(full) } });
@@ -24,10 +24,11 @@ function character(features, { type = "character", weapons = [] } = {}) {
     update: async u => { for (const [k, v] of Object.entries(u)) { const p = k.split("."); let o = a.flags; for (const x of p.slice(1, -1)) o = (o[x] ??= {}); o[p.at(-1)] = v; } } };
   return a;
 }
-const settingsOf = n => docs.find(d => d.name === n && (d.type === "feature" || d.system.settings?.length)).system.settings;
+const docOf = n => docs.find(d => d.name === n && (d.type === "feature" || d.system.settings?.length || d.system.rules?.length));
+const settingsOf = n => docOf(n).system.settings ?? [];
 
 console.log("--- the compendium");
-for (const n of ["Sharpshooter", "Bow Mastery"]) console.log(n.padEnd(13), JSON.stringify(settingsOf(n).filter(x => x.type === "mastery")));
+for (const n of ["Sharpshooter", "Bow Mastery"]) console.log(n.padEnd(13), JSON.stringify(RQ.itemRules(docOf(n).system).filter(r => r.kind === "modact" && r.mode === "mastery").map(r => ({ mprop: r.mprop, mval: r.mval }))));
 const lana = character([feat("sh", "Sharpshooter", settingsOf("Sharpshooter")), feat("mq", "Marked Quarry", settingsOf("Mark Quarry"))]);
 console.log("Lana (Sharpshooter):", JSON.stringify(M.startMasteryOf(lana)));
 console.log("an NPC with it: none (Mastery is for characters):", M.startMasteryOf(character([feat("sh", "Sharpshooter", settingsOf("Sharpshooter"))], { type: "npc" })).length, "| a character without one:", M.startMasteryOf(character([])).length);
@@ -55,4 +56,4 @@ await M.chooseStartMastery(character([feat("x", "Odd", [{ type: "mastery", mstTr
 console.log("an unknown item: nothing asked:", shown.length === before);
 
 console.log("--- the editor's sentences");
-for (const x of [full(settingsOf("Sharpshooter").find(x => x.type === "mastery")), full({ type: "mastery", mstTrait: "thrown", mstValue: 2 })]) console.log(FD.settingSentence(x), "|", FD.settingShort(x));
+for (const x of [full(settingsOf("Sharpshooter").find(x => x.type === "mastery")), full({ type: "mastery", mstTrait: "thrown", mstValue: 2 })]) console.log(RQ.itemRules({ settings: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));

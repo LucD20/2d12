@@ -61,10 +61,11 @@ export async function placeZoneItem(item) {
  */
 export function zoneFromItem(item) {
   const s = item?.system ?? {}, z = normZone(s.zone), names = {};
-  for (const r of [z.inside.carry, z.inside.carry2, z.inside.ht.gives]) if (r?.fx) { try { names[r.fx] = fromUuidSync(r.fx)?.name ?? r.fxName ?? ""; } catch (e) { names[r.fx] = r.fxName ?? ""; } }
+  const carries = z.inside.carries?.length ? z.inside.carries : [z.inside.carry, z.inside.carry2];
+  for (const r of [...carries, z.inside.ht.gives]) if (r?.fx) { try { names[r.fx] = fromUuidSync(r.fx)?.name ?? r.fxName ?? ""; } catch (e) { names[r.fx] = r.fxName ?? ""; } }
   return { name: String(item?.name ?? "Zone").replace(/\s*\(.*\)\s*$/, ""), shape: z.shape, size: z.size, ring: !!z.ring, rows: z.inside, ends: normEnds(s.ends), show: z.show, outline: z.outline, fill: z.fill, names, effectUuid: item?.uuid ?? "" };
 }
-/** The Zone a Version's effects describe (an Effect placed on the map; an older one's "zone" settings are read the same, settingsmigrate.mjs migrateZone), for the
+/** The Zone a Version's effects describe (an Effect placed on the map), for the
  *  area about to be placed: { zone, uuids } or null. Those effects are not applied to creatures: the area is them. */
 export async function zoneOf(versions) {
   const uuids = new Set(); let zone = null;
@@ -88,12 +89,9 @@ export function zonePlan(regions, tokens) {
   const want = new Map();
   for (const r of regions) for (const t of tokens) {
     if (!inZone(r.zone, t.cells)) continue;
-    const side = zoneSide(r.zone, t.disposition);
-    // v0.0.327 (PACK ZONE): the Carries row, its Who and "And the origin" (an older Zone's rules are read as rows)
-    // v0.0.351: and the second Carries row (Covering Fire: the allies' +1 Defense, which the single row had dropped)
     const rows = zoneRows(r.zone);
-    void side;
-    [rows.carry, rows.carry2].forEach((carry, n) => {
+    const carries = rows.carries?.length ? rows.carries : [rows.carry, rows.carry2];
+    carries.forEach((carry, n) => {
       if (!carry?.on || !carry.fx || !rowReaches(carry, { originDisposition: r.zone.originDisposition ?? 1, disposition: t.disposition, isOrigin: !!t.actorUuid && t.actorUuid === r.zone.originUuid })) return;
       if (!want.has(t.id)) want.set(t.id, new Map());
       want.get(t.id).set(`${r.id}|${n}`, { regionId: r.id, rule: { fxUuid: carry.fx }, zone: r.zone });

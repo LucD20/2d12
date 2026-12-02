@@ -1,0 +1,15 @@
+--- 1. Actor Sheet Effects tab (2-block layout, unified -/+, conditions.sort fix, EoE/Fading)
+strict 2-block Conditions/Effects layout (no Active Passives): true
+unified -/+ on all valued conditions: true
+conditions.sort runs after effects loop: true
+pcsheet rule-driven tone & effectWhat fallback: true
+durationText pills: EoE EoE | Fading Fading | EoT EoT
+--- 2. HUD rule-driven polarity & capability-driven Situational buttons
+rule-driven polarity (homebrew names): buff debuff buff debuff
+hud.mjs uses rulePolarity: true
+hud.mjs capability-driven Situational: true
+--- 3. AppliedEffect live-sync (sense.light & child grant condition values)
+appliedUpdate detects child value update (1 -> 3): [["Compendium.c.Item.vuln",3]] | lightChanged: true bright: 4 | preserves encounter: encounter
+appliedUpdate detects light removal: true light: null
+syncAppliedLight add: {"bright":2,"dim":4,"backupBright":0} | edit (backup kept): {"bright":5,"dim":8,"backupBright":0} | remove (restored): {"bright":0,"dim":0,"hasBackup":false}
+fxapplied.mjs wires syncAppliedLight & child setValued: true

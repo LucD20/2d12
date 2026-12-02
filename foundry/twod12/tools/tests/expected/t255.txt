@@ -34,7 +34,7 @@ the Guard row: {"on":true,"who":"allies","self":true,"formula":"@origin.pow"} | 
 an Art asks its Mode in the pick window: true
 Smite's dice at the roll, the chip and its Reaction AP: true
 Judge's mark kind, no reduction (v0.0.527), Profane in the triggers: true
-the hooks: Roving Judgment's cost, Hallowed Stance's Setup, Armor of Faith's Guard, Tireless Vigil's Reaction AP: true
+the canonical rules: Roving Judgment's cost, Armor of Faith's Guard (Hallowed Stance & Tireless Vigil retired in Batch 5): true
 Half-Blinded: the status and the Sight: true
 Consecrated Ground's Guard at the start of a turn: true | Shield of Faith's Taunted on the triggering creature: true
 Escalation abilities up to 6: true

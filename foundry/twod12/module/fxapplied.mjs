@@ -3,7 +3,7 @@
 // and every change is written back to the applied effect: its rolls, damage, Speed, uses, duration and the conditions it applies.
 // The Effect item it came from is never changed.
 import { TwoD12ItemSheet } from "./sheets.mjs";
-import { createRiders, isValued, setValued, baseNameOf } from "./effects.mjs";
+import { createRiders, isValued, setValued, baseNameOf, syncAppliedLight } from "./effects.mjs";
 import { appliedUpdate, sourceFromFlags } from "./fxsync.mjs";
 import { isExhaustedFx, setExhausted } from "./sleep.mjs";
 import { setEffectOpener } from "./fxopen.mjs";
@@ -14,13 +14,20 @@ const F = "twod12";
 const open = new Map();   // applied effect uuid -> its editor
 
 async function syncApplied(fx, tmp) {
-  const { update, added, removed, duration } = appliedUpdate(fx, tmp.system, tmp.toObject().system, tmp.name, tmp.img);
+  const { update, addedRules, removed, updated, light, lightChanged, duration } = appliedUpdate(fx, tmp.system, tmp.toObject().system, tmp.name, tmp.img);
   await fx.update(update);
   const actor = fx.parent;
   if (!actor) return;
+  if (lightChanged) await syncAppliedLight(actor, fx, light);
   const gone = actor.effects.filter(e => e.getFlag(F, "linkedTo") === fx.id && removed.some(r => r.uuid === e.getFlag(F, "effectUuid"))).map(e => e.id);
   if (gone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
-  if (added.length) await createRiders(actor, { uuid: "", system: { conditions: added } }, fx, { actorUuid: fx.origin ?? null }, duration);
+  for (const u of updated ?? []) {
+    const child = actor.effects.find(e => e.getFlag(F, "linkedTo") === fx.id && e.getFlag(F, "effectUuid") === u.uuid);
+    if (!child || !isValued(child)) continue;
+    const val = u.mode === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(u.value) || 1);
+    await setValued(child, val);
+  }
+  if (addedRules?.length) await createRiders(actor, { uuid: "" }, fx, { actorUuid: fx.origin ?? null }, duration, addedRules);
 }
 
 export class AppliedEffectSheet extends TwoD12ItemSheet {
@@ -33,7 +40,8 @@ export class AppliedEffectSheet extends TwoD12ItemSheet {
     const ctx = await super._prepareContext(options);
     const fx = this.fx, d = fx.getFlag(F, "duration") ?? {}, left = Number(fx.getFlag(F, "remaining")) || 0;
     const exh = isExhaustedFx(fx) && fx.parent?.type === "character";
-    ctx.applied = { actor: fx.parent?.name ?? "?", exhausted: exh, valued: exh || isValued(fx), value: exh ? Number(fx.parent.system.exhausted) || 0 : Number(fx.getFlag(F, "value")) || 1, isRounds: d.type === "rounds", left, leftWord: left === 1 ? "round" : "rounds" };
+    const gl = Math.max(0, Math.trunc(Number(fx.getFlag(F, "guardLeft")) || 0));
+    ctx.applied = { actor: fx.parent?.name ?? "?", exhausted: exh, valued: exh || isValued(fx), value: exh ? Number(fx.parent.system.exhausted) || 0 : Number(fx.getFlag(F, "value")) || 1, isGuard: gl > 0, guardLeft: gl, isRounds: d.type === "rounds", left, leftWord: left === 1 ? "round" : "rounds" };
     // v0.0.315 (Lucas: "all effects need to be editable / seen"): its origin, by name and token, and a button to change it (Frightened of whom...)
     ctx.applied.origin = originView(fx.origin);
     ctx.applied.needsOrigin = needsOrigin(this.document.system) || !!fx.origin;
@@ -72,6 +80,12 @@ export class AppliedEffectSheet extends TwoD12ItemSheet {
       if (isExhaustedFx(this.fx) && this.fx.parent?.type === "character") { await setExhausted(this.fx.parent, Math.max(0, Math.trunc(Number(ev.target.value)) || 0)); if (this.fx.parent?.effects.get(this.fx.id)) this.render(); return; }   // 0 removes it (and closes this)
       const v = Math.max(1, Math.trunc(Number(ev.target.value)) || 1);
       await setValued(this.fx, v); this.render();
+    });
+    this.element.querySelector("[data-apguard]")?.addEventListener("change", async ev => {
+      const v = Math.max(0, Math.trunc(Number(ev.target.value)) || 0);
+      if (v <= 0) { await this.fx.delete(); return; }
+      await this.fx.setFlag(F, "guardLeft", v);
+      this.render();
     });
     this.element.querySelector("[data-apleft]")?.addEventListener("change", async ev => {
       await this.fx.setFlag(F, "remaining", Math.max(0, Math.trunc(Number(ev.target.value)) || 0)); this.render();

@@ -54,7 +54,7 @@ console.log("weapons point to them:", ["Arming Sword", "Longsword", "Hunting Bow
 
 // Pressed, a free hand, a square not left
 const pr = doc("Pressed");
-console.log("Pressed:", pr ? `${pr.type} | valued ${!!pr.system.valued} | ${JSON.stringify(pr.system.settings)}` : "missing");
+console.log("Pressed:", pr ? `${pr.type} | valued ${!!pr.system.valued} | ${JSON.stringify((pr.system.rules ?? []).map(r => ({ kind: r.kind, banes: r.bb?.banes, all: r.filter?.all, byValue: r.bb?.byValue, name: r.bb?.name })))}` : "missing");
 console.log("a hand free:", HA.needsFreeHand({ system: { requirements: "You have at least one hand free" } }), HA.needsFreeHand({ system: { requirements: "A free hand" } }), HA.needsFreeHand({ system: { requirements: "A Light weapon" } }));
 console.log("square not left:", H.needsStayed("You haven't left your square this turn"), H.needsStayed("You moved this turn"), "| stateNow keeps it:", JSON.stringify(H.stateNow(null, "k")));
 
@@ -64,7 +64,7 @@ console.log("links unwrapped:", !out.includes("@Book[Pressed]"), !out.includes("
 
 // Shifting Aim's Starting Mastery, the pregens' bows
 const sa = doc("Shifting Aim");
-console.log("Shifting Aim's Starting Mastery:", JSON.stringify((sa?.system?.settings ?? []).filter(s => s.type === "mastery").map(s => [s.mstTrait, s.mstValue])));
+console.log("Shifting Aim's Starting Mastery:", JSON.stringify((sa?.system?.rules ?? []).filter(r => r.kind === "modact" && r.mode === "mastery").map(r => [r.mprop, r.mval])));
 for (const n of ["Aveline", "Sylwen", "Kaela"]) {
   const p = C.pcs.find(d => d.name.startsWith(n + " ("));
   console.log(n, "carries:", (p?.items ?? []).filter(i => i.type === "weapon").map(i => i.name).join(", "));

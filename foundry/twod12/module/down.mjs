@@ -183,7 +183,8 @@ export async function syncDownSlowed(actor) {
     if (Number(rider.getFlag(F, "value")) !== want || rider.name !== data.name || data.img) await rider.update(data);
     return;
   }
-  await actor.createEmbeddedDocuments("ActiveEffect", [{ name: data.name, img: "systems/twod12/icons/conditions/slowed.svg", statuses: ["slowed"], flags: { twod12: { value: want, rider: "down" } } }]);
+  const rules = [{ id: "down-slowed", kind: "ap", mode: "regain", amount: "-1", byValue: true, maxDelta: true, carryToRegain: false, endAfterSpend: false }];
+  await actor.createEmbeddedDocuments("ActiveEffect", [{ name: data.name, img: "systems/twod12/icons/conditions/slowed.svg", statuses: ["slowed"], flags: { twod12: { value: want, rider: "down", baseName: "Slowed", rules } } }]);
 }
 
 export function registerDownHooks() {

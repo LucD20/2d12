@@ -5,7 +5,7 @@ the starting list (nothing in the setting): Aberration, Beast, Celestial, Constr
 the world's list: {"unholy":"Unholy","holy":"Holy","big-dragon":"Big Dragon"}
 the setting is not registered: the starting list has 18 tags
 hasTag: true true false | no tags: false false | a plain list: true
-the data model: a set of tags: true | migrates text: true | conditions on an effect: true | a valued condition: true
+the data model: a set of tags: true | migrates text: true | canonical rules on an effect: true | a valued condition: true
 the NPC sheet: a multi-select of the tags: false
 --- who moves when a movement button on a card is clicked
 Evade, the Action targets an enemy (the case that was refused)     -> Kai

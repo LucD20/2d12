@@ -176,9 +176,10 @@ export async function raiseEscalation(actor, why = "gm", { combat = globalThis.g
   return to;
 }
 
-/** The encounter ended: Escalation back to 1, the effects it created end, the Guards end (v0.0.181; the AP Guard too, v0.0.243). */
+/** The encounter ended: Escalation back to 1, and every combat-timed effect (EoT, rounds, Fading, EoE), Guard, and Lingering ends (unless keepAfterCombat is set). */
 export async function resetAfterCombat(combat) {
   if (!game.user.isActiveGM) return;
+  const { endsWithEncounter } = await import("./rulequery.mjs");
   for (const c of combat?.combatants ?? []) {
     const a = c.actor;
     if (!a) continue;
@@ -186,12 +187,12 @@ export async function resetAfterCombat(combat) {
     if (a.system?.guard > 0) g["system.guard"] = 0;
     if (a.system?.apGuard > 0) g["system.apGuard"] = 0;
     if (Object.keys(g).length) await a.update(g);
+    const ids = [...(a.effects ?? [])].filter(endsWithEncounter).map(e => e.id);
+    if (ids.length) await a.deleteEmbeddedDocuments("ActiveEffect", ids);
     if (escalationOf(a) === null) continue;
     if (escalationOf(a) !== ESC_MIN) await a.update({ "system.escalation": ESC_MIN });
     if (hasSurge(a) && ((Number(a.system?.surge) || 0) !== 0 || a.getFlag?.(F, "surgeLog"))) await a.update({ "system.surge": 0, ...unset(`flags.${F}.surgeLog`) });   // v0.0.604: Surge is gone at the end
     if (a.getFlag?.(F, "escUsed")) await a.unsetFlag(F, "escUsed");
-    const ids = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "fromEscalation")).map(e => e.id);
-    if (ids.length) await a.deleteEmbeddedDocuments("ActiveEffect", ids);
   }
 }
 

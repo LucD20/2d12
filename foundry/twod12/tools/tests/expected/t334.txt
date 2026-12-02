@@ -30,4 +30,4 @@ Dying Flare: encounter trigger selfDowned  | 0R | The wisp's damage reaches its 
 Goblin Shriek: encounter trigger allyDown 6 on:source | 1R | A Goblin ally goes Down.
 Rebuke's chain: @Damage[1d6![mind,holy]] @Boon[-1|bb:pressure|traits:strike] | Shield of Faith's: @Condition[taunted|rounds:1|to:trigger]
 Hit and Run is gone from the compendium and the pregens: true | Shriek and Scatter renamed: true
-Smite's and Steady Draw's chips cost 1 AP: true
+Smite's and Steady Draw's chips cost AP: true

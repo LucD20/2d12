@@ -21,7 +21,7 @@ console.log("the most AP with Quickened 1 and Slowed 1 (turnAP):", R.turnAP(4, {
 const cb = src("module/combat.mjs");
 console.log("the regain is the end of the turn's (combatTurnChange: the prior combatant), once a turn (apRegained), never for one that swapped away:",
   cb.includes("regained = await regainAtTurnEnd(combat, ended, prior)") && cb.includes('if (!key || c.getFlag(F, "apRegained") === key) return false;') && cb.includes('if (c.getFlag(F, "frozen")) return false;'));
-console.log("a card's Slowed ends once it has cost its AP (the Down rider's stays):", cb.includes('e.statuses?.has?.("slowed") && e.getFlag?.(F, "rider") !== "down"'),
+console.log("a card's Slowed ends once it has cost its AP (the Down rider's stays):", cb.includes('e.getFlag?.(F, "rider") !== "down" && (effectRules(e).some(r => r.kind === "ap" && r.mode === "regain" && r.endAfterSpend)'),
   "| the rest of a Dazed is taken from the regain:", /await setAP\(c, apPerTurn\(c\), "end of turn"[\s\S]{0,400}dazeAtTurnStart\(c\)/.test(cb));
 console.log("the turn's start: only Quickened's AP, the Divine-only AP lost:", cb.includes('await setAP(c, have + q, "start of turn", { rap: { b: getRAP(c), a: 0 }, patch: { ...fresh, [`flags.${F}.rap`]: 0 }, extra: { q, full: baseAP(c.actor) } });'),
   "| no Guard from unspent AP:", cb.includes("  const guard = 0;") && !cb.includes("unusedApGuard(hadTurn, apLeft"));
@@ -56,4 +56,4 @@ const show = n => { const s = card(n)?.system; return s ? `${n}: ${s.frequency} 
 for (const n of ["Shield of Faith", "Rebuke", "Snap Shot", "Slip Away", "Backhand", "Blood for Blood", "Dying Flare", "Goblin Shriek"]) console.log(show(n));
 console.log("Rebuke's chain:", card("Rebuke").system.versions[0].after, "| Shield of Faith's:", card("Shield of Faith").system.versions[0].after);
 console.log("Hit and Run is gone from the compendium and the pregens:", !all.some(x => x.name === "Hit and Run"), "| Shriek and Scatter renamed:", !all.some(x => x.name === "Shriek and Scatter"));
-console.log("Smite's and Steady Draw's chips cost 1 AP:", src("module/rollinput.mjs").includes('label: "1 AP: 1 more Smite die"') && src("module/rollinput.mjs").includes("label: `1 AP: ${n}dE more on a Tier 2 or 3`"));
+console.log("Smite's and Steady Draw's chips cost AP:", src("module/rollinput.mjs").includes('label: "1 AP: 1 more Smite die"') && src("module/rollinput.mjs").includes("label: `${cost} AP: ${n}dE more on a Tier 2 or 3`"));

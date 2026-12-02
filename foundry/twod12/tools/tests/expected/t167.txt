@@ -1,6 +1,6 @@
 --- the compendium
-Sharpshooter  [{"type":"mastery","mstTrait":"projectile","mstValue":3}]
-Bow Mastery   [{"type":"mastery","mstTrait":"projectile","mstValue":3}]
+Sharpshooter  [{"mprop":"projectile","mval":3}]
+Bow Mastery   [{"mprop":"projectile","mval":3}]
 Lana (Sharpshooter): [{"itemId":"sh","from":"Sharpshooter","trait":"projectile","traitName":"Projectile","value":3,"chosen":""}]
 an NPC with it: none (Mastery is for characters): 0 | a character without one: 0
 --- choosing the weapon
@@ -13,5 +13,5 @@ only Thrown weapons offered: Choose your Thrown weapon: you start with 2 Mastery
 closing the window changes nothing: ["","Javelin"]
 an unknown item: nothing asked: true
 --- the editor's sentences
-Choose one <b>Projectile</b> weapon: it starts at <b>3</b> Mastery. | Projectile weapon at 3 Mastery
-Choose one <b>Thrown</b> weapon: it starts at <b>2</b> Mastery. | Thrown weapon at 2 Mastery
+Choose one weapon with the property Projectile: it starts at 3 Mastery.
+Choose one weapon with the property Thrown: it starts at 2 Mastery.

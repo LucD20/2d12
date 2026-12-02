@@ -11,7 +11,7 @@ import { distanceShort } from "./sheetmodel.mjs";
 import { rollSource } from "./rollsource.mjs";
 import { tierLabel } from "./cardview.mjs";
 import { tierOfLabel } from "./util.mjs";
-import { activeHooks } from "./hooks.mjs";
+import { basicLineRules } from "./hooks.mjs";
 
 export const MODE_NAME = { weapon: "Weapon mode", power: "Power mode" };
 const ROLL_WORDS = ["signature", "arms", "power", "body", "mind", "appeal", "instinct"];   // v0.0.541: Arms is the roll (Weapon only needs a weapon)
@@ -81,17 +81,19 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   if (it.setup) top.push(L("Setup", it.setup, "rich"));
   const effectAt = top.length;   // v0.0.429: where an Effect written above the roll goes (before the card's own lines and the roll)
   for (const l of it.lines ?? []) top.push(L(l.label || "Note", l.text, "rich"));
-  // the core rework batch 2 & 3 (book, Chapter 2, Effect Timing): a Bloodied / Strained line written above the roll (plus class basicLine hooks on Basic Attack)
+  // the core rework batch 2 & 3 (book, Chapter 2, Effect Timing): a Bloodied / Strained line written above the roll (plus class basicLine rules on Basic Attack)
   const SL = { ...(it.stateLines ?? {}) };
-  if (actor && (item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic) === "basicWeaponAttack") {
-    for (const h of activeHooks(actor, "basicLine")) {
-      for (const k of ["bloodied", "strained", "bloodiedBefore", "strainedBefore"]) if (h.hook[k]) SL[k] = SL[k] ? `${SL[k]} ${h.hook[k]}` : h.hook[k];
-      if (Number(h.hook.strainedBeforeD) > 0) { const txt = `On a Tier 3, this Action deals ${Math.max(1, Number(h.hook.strainedBeforeD) || 1)}[D] more.`; SL.strainedBefore = SL.strainedBefore ? `${SL.strainedBefore} ${txt}` : txt; }   // v0.0.520: the book's words (Steady Draw)
+  const bLines = actor && (item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic) === "basicWeaponAttack" ? basicLineRules(actor) : [];
+  for (const { rule: r } of bLines) {
+    if (r.state && r.lineText && !r.spendDice) SL[r.state] = SL[r.state] ? `${SL[r.state]} ${r.lineText}` : r.lineText;
+    if (Number(r.extraD) > 0 && (r.state === "strainedBefore" || r.state === "bloodiedBefore")) {
+      const txt = `On a Tier ${Number(r.extraDTier) || 3}, this Action deals ${Math.max(1, Number(r.extraD) || 1)}[D] more.`;
+      SL[r.state] = SL[r.state] ? `${SL[r.state]} ${txt}` : txt;
     }
   }
   for (const [k, label] of [["bloodiedBefore", "Bloodied"], ["strainedBefore", "Strained"]]) if (String(SL[k] ?? "").trim()) top.push(L(label, SL[k], "rich"));
-  // v0.0.509 (Steady Draw, Lucas 2026-11-25): a class line written as a Special on Basic Attack (its once-an-encounter 2dE button)
-  if (actor && (item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic) === "basicWeaponAttack") for (const h of activeHooks(actor, "basicLine")) if (String(h.hook.specialLine ?? "").trim()) top.push(L("Special", h.hook.specialLine, "rich"));
+  // v0.0.509 (Steady Draw): a class line written as a Special on Basic Attack (its once-an-encounter 2dE button)
+  for (const { rule: r } of bLines) if (r.spendDice && String(r.lineText ?? "").trim()) top.push(L("Special", r.lineText, "rich"));
   if (rl && !modes) top.push(L(rl.label, rl.text, "esc"));
   // v0.0.525 (B2-015, Shake Off): a Version whose roll a button makes writes the book's roll line, the button at its end (rich: it is enriched)
   else if (!rl && !modes) { const bc = versions.find(v => String(v.chipRoll ?? "").trim() && (v.chipTiers ?? []).length === 3); if (bc) top.push(L("Save", bc.chipRoll, "rich")); }

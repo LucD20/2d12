@@ -1,10 +1,11 @@
 // Effects that add to the next matching action: Bonus Damage settings and "expires after an action with trait X is used".
 
 import { hoverOf } from "./util.mjs";
-import { effectOff, seesOrigin, isSpent } from "./escalation.mjs";
-import { allEffects } from "./passives.mjs";
 import { onceKey, onceBlocked, isMarked } from "./automation.mjs";
-const F = "twod12";
+import { rulesOfKind, effectEnds, shortName, flagOf } from "./rulequery.mjs";
+
+const filterMatches = (f, traits) => (f?.all ?? []).every(t => traits.has(t)) && (!(f?.any?.length) || f.any.some(t => traits.has(t))) && !(f?.not ?? []).some(t => traits.has(t));
+const tierList = ts => (ts?.length ? ts : [1, 2, 3]).map(t => Number(String(t).replace(/^t/, ""))).filter(n => [1, 2, 3].includes(n));
 
 /**
  * Bonus Damage settings of the actor's effects and passives that match the action's traits and the tier rolled.
@@ -14,44 +15,49 @@ const F = "twod12";
  */
 export function collectBonuses(actor, traits, tier, opts = {}) {
   const out = [];
-  for (const e of allEffects(actor)) {
-    if (effectOff(actor, e)) continue;
-    (e.getFlag(F, "bonuses") ?? []).forEach((m, i) => {
-      if (m.against) return;   // v0.0.343: one for Rolls made against this creature (read from the target, below)
-      const pred = (m.all ?? []).every(t => traits.has(t)) && (!(m.any?.length) || m.any.some(t => traits.has(t))) && !(m.none ?? []).some(t => traits.has(t));
-      if (!pred) return;
-      const tiers = m.tiers?.length ? m.tiers : ["t1", "t2", "t3"];
-      if (!tiers.includes(`t${tier}`)) return;
-      if (m.vsMarked && !isMarked(actor, opts.target ?? null)) return;
-      const once = m.oncePerRound ? onceKey(e, "b", i) : "";
-      if (once && onceBlocked(actor, once)) return;
-      if ((m.seen && !seesOrigin(actor, e)) || isSpent(e, m)) return;   // v0.0.323 (PACK EFFECT-SHEET)
-      const dmg = modDamage(m.dmg || "", opts.mod);
-      if (dmg === null) return;
-      out.push({ ...(m.spend && m.ruleId ? { spend: `${e.id}|${m.ruleId}` } : {}), effectId: e.id, effect: String(e.name ?? "").replace(/^\s*Effect:\s*/i, ""), dmg, pool: m.dmgPool || "B", sub: m.dmgSub || "", text: m.text || "", fxUuid: m.fxUuid || "", hover: hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description")), srcUuid: e.srcUuid || e.getFlag(F, "effectUuid") || e.uuid || "", ...(once ? { once } : {}) });
-    });
+  for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act", { target: opts.target })) {
+    if (r.dir !== "by" || !r.dmg?.on) continue;
+    if (!filterMatches(r.filter, traits)) continue;
+    if (r.vs === "marked" && !isMarked(actor, opts.target ?? null)) continue;
+    const once = r.uses === "round" ? onceKey(e, "b", i) : "";
+    if (once && onceBlocked(actor, once)) continue;
+    for (const d of r.dmg.list ?? []) {
+      if (!tierList(d.tiers).includes(tier)) continue;
+      const dmg = modDamage(d.dice || "", opts.mod);
+      if (dmg === null) continue;
+      out.push({
+        ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}` } : {}),
+        effectId: e.id, effect: shortName(e.name), dmg, pool: d.pool || "B", sub: d.sub || "", text: d.text || "", fxUuid: d.fx || "",
+        hover: hoverOf(flagOf(e, "hover"), flagOf(e, "description")), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "",
+        ...(once ? { once } : {})
+      });
+    }
   }
   // v0.0.343 (Open Season): the target's effects that add damage to Rolls made against it ("[Strike] Actions your allies make against them deal an
   // extra [V] 1d6 Pi"); "anyone but the origin": not the creature that put it there
   const t = opts.target ?? null;
-  for (const e of t ? allEffects(t) : []) {
-    if (effectOff(t, e)) continue;
-    (e.getFlag(F, "bonuses") ?? []).forEach(m => {
-      if (!m.against || !againstOk(m, traits, tier, e.origin ?? "", actor?.uuid ?? "")) return;
-      if ((m.seen && !seesOrigin(t, e)) || isSpent(e, m)) return;
-      const dmg = modDamage(m.dmg || "", opts.mod);
-      if (dmg === null) return;
-      out.push({ effectId: e.id, effect: String(e.name ?? "").replace(/^\s*Effect:\s*/i, ""), dmg, pool: m.dmgPool || "B", sub: m.dmgSub || "", text: m.text || "", fxUuid: m.fxUuid || "", against: true, onActor: t.uuid });
-    });
+  for (const { rule: r, effect: e, origin } of t ? rulesOfKind(t, "act", { target: actor }) : []) {
+    if (r.dir !== "against" || !r.dmg?.on) continue;
+    if (!filterMatches(r.filter, traits)) continue;
+    if (r.vs === "notorigin" && origin && origin === (actor?.uuid ?? "")) continue;
+    if (r.vs === "origin" && origin !== (actor?.uuid ?? "")) continue;
+    for (const d of r.dmg.list ?? []) {
+      if (!tierList(d.tiers).includes(tier)) continue;
+      const dmg = modDamage(d.dice || "", opts.mod);
+      if (dmg === null) continue;
+      out.push({ effectId: e.id, effect: shortName(e.name), dmg, pool: d.pool || "B", sub: d.sub || "", text: d.text || "", fxUuid: d.fx || "", against: true, onActor: t.uuid });
+    }
   }
   return out;
 }
 /** Pure (v0.0.343): does a target's "against" Bonus Damage apply? traits: the Action's (a Set); origin: the effect's origin uuid; by: the attacker's. */
 export function againstOk(m, traits, tier, origin, by) {
-  if (!(m.all ?? []).every(x => traits.has(x)) || ((m.any?.length) && !m.any.some(x => traits.has(x))) || (m.none ?? []).some(x => traits.has(x))) return false;
-  if (!(m.tiers?.length ? m.tiers : ["t1", "t2", "t3"]).includes(`t${tier}`)) return false;
-  if (m.vsOrigin === "not" && origin && origin === by) return false;
-  if (m.vsOrigin === "only" && origin !== by) return false;
+  const all = m.filter?.all ?? m.all ?? [], any = m.filter?.any ?? m.any ?? [], not = m.filter?.not ?? m.none ?? [];
+  if (!all.every(x => traits.has(x)) || (any.length && !any.some(x => traits.has(x))) || not.some(x => traits.has(x))) return false;
+  if (!tierList(m.tiers).includes(tier)) return false;
+  const vs = m.vs ?? (m.vsOrigin === "not" ? "notorigin" : m.vsOrigin === "only" ? "origin" : "any");
+  if (vs === "notorigin" && origin && origin === by) return false;
+  if (vs === "origin" && origin !== by) return false;
   return true;
 }
 
@@ -63,21 +69,22 @@ export function againstOk(m, traits, tier, origin, by) {
 export function bonusesNotNow(actor, traits, { label = k => k, name = "this Action" } = {}) {
   const out = [];
   const tl = k => (k === "__twohanded" ? "Two-handed weapon" : label(k));
-  for (const e of allEffects(actor)) {
-    if (effectOff(actor, e)) continue;
-    (e.getFlag(F, "bonuses") ?? []).forEach((m, i) => {
-      if (m.against) return;   // v0.0.343
-      const miss = (m.all ?? []).filter(t => !traits.has(t)), anyMiss = m.any?.length && !m.any.some(t => traits.has(t)), bad = (m.none ?? []).filter(t => traits.has(t));
-      const base = { effect: String(e.name ?? "").replace(/^\s*Effect:\s*/i, ""), dmg: m.dmg || "", sub: m.dmgSub || "", pool: m.dmgPool || "B", tiers: (m.tiers?.length ? m.tiers : ["t1", "t2", "t3"]).map(t => Number(String(t).slice(1))), srcUuid: e.srcUuid || e.getFlag(F, "effectUuid") || e.uuid || "" };
+  for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act")) {
+    if (r.dir !== "by" || !r.dmg?.on) continue;
+    const f = r.filter ?? { all: [], any: [], not: [] };
+    const miss = (f.all ?? []).filter(t => !traits.has(t)), anyMiss = f.any?.length && !f.any.some(t => traits.has(t)), bad = (f.not ?? []).filter(t => traits.has(t));
+    const once = r.uses === "round" ? onceKey(e, "b", i) : "";
+    for (const d of r.dmg.list ?? []) {
+      const base = { effect: shortName(e.name), dmg: d.dice || "", sub: d.sub || "", pool: d.pool || "B", tiers: tierList(d.tiers), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "" };
       if (miss.length || anyMiss || bad.length) {
         const why = miss.includes("__twohanded") ? "it needs a Two-handed weapon"
           : miss.length ? `${name} is not ${miss.filter(t => !String(t).startsWith("__")).map(t => `a ${tl(t)}`).join(" or ") || "the right kind of Action"}`
-            : anyMiss ? `${name} is not ${m.any.map(t => `a ${tl(t)}`).join(" or ")}` : `${name} is a ${bad.map(tl).join(", ")}`;
-        return out.push({ ...base, why });
+            : anyMiss ? `${name} is not ${f.any.map(t => `a ${tl(t)}`).join(" or ")}` : `${name} is a ${bad.map(tl).join(", ")}`;
+        out.push({ ...base, why });
+        continue;
       }
-      const once = m.oncePerRound ? onceKey(e, "b", i) : "";
       if (once && onceBlocked(actor, once)) out.push({ ...base, used: true, why: "already used this round" });
-    });
+    }
   }
   return out;
 }
@@ -96,11 +103,14 @@ export function modDamage(dmg, mod) {
 /** Delete the effects that end when an action with one of these traits is used. */
 export async function expireOnUse(actor, traits, keep = new Set(), { rolled = false, targetUuids = null } = {}) {
   const gone = [...actor.effects].filter(e => !keep.has(e.id)).filter(e => {
-    const list = e.getFlag(F, "expireOn") ?? [];
-    if (!list.length) return false;
-    const tgt = e.getFlag(F, "expireTargetUuid");
-    if (tgt && (!targetUuids || !targetUuids.includes(tgt))) return false;
-    return (rolled && list.includes("__roll")) || (e.getFlag(F, "expireAll") ? list.every(t => traits.has(t)) : list.some(t => traits.has(t)));
+    const act = effectEnds(e).action;
+    if (!act?.on) return false;
+    const all = act.filter?.all ?? [], any = act.filter?.any ?? [], not = act.filter?.not ?? [];
+    if (!all.length && !any.length && !not.length) return false;
+    if (act.targetUuid && (!targetUuids || !targetUuids.includes(act.targetUuid))) return false;
+    if (rolled && (all.includes("__roll") || any.includes("__roll"))) return true;
+    const has = t => (t === "__roll" ? rolled : traits.has(t));
+    return all.every(has) && (!any.length || any.some(has)) && !not.some(t => traits.has(t));
   }).map(e => e.id);   // v0.0.458: "__roll", the next roll of any kind (an Action's roll, a Save, a Check: rolled)
   if (gone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
   return gone.length;

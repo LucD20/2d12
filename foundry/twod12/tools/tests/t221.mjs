@@ -11,12 +11,12 @@ globalThis.game = { settings: { get: () => false }, time: { worldTime: 0 }, user
 globalThis.fromUuidSync = () => null;
 const F = "twod12";
 const CC = await import(ROOTURL + "module/chatcards.mjs");
-const { appliedFlags } = await import(ROOTURL + "module/appliedflags.mjs");
+const { itemRules } = await import(ROOTURL + "module/rulequery.mjs");
 const CD = await import(ROOTURL + "module/ccdamage.mjs");
 const E = await import(ROOTURL + "module/effects.mjs");
 const P = await import(ROOTURL + "module/passives.mjs");
 const U = await import(ROOTURL + "module/usage.mjs");
-const FD = await import(ROOTURL + "module/fxdetails.mjs");
+const FX = await import(ROOTURL + "module/fxrules.mjs");
 const D = await import(ROOTURL + "module/damage.mjs");
 const { effectOff } = await import(ROOTURL + "module/escalation.mjs");
 
@@ -24,12 +24,14 @@ const blank = { attrs: [], all: [], any: [], none: [], from: [], tiers: [], pred
 const coll = list => Object.assign(list, { get: id => list.find(e => e.id === id) });
 const fx = (id, name, flags, extra = {}) => ({ id, name, disabled: false, statuses: new Set(), flags: { [F]: flags }, getFlag: (s, k) => (s === F ? flags[k] : undefined), ...extra });
 
-console.log("--- the setting: what it becomes on the creature (appliedFlags)");
+console.log("--- the setting: what it becomes as canonical rules (rulequery.mjs)");
 const rw = (rwKind, dmgSub, rwValue = 1) => ({ ...blank, type: "resist", rwKind, dmgSub, rwValue });
-const fl = appliedFlags({ settings: [rw("resist", "Fi", 3), rw("weak", "Ho", 2), rw("immune", "Co", 0), rw("resist", "", 5), rw("resist", "Ac", 0), { ...blank, type: "freqmore", fmWhich: "encounter" }], expireOn: new Set(), expireAll: false }, null);
-console.log("dmgMods", JSON.stringify(fl.dmgMods), "| freqMore", JSON.stringify(fl.freqMore), "(no subtype or a 0 Resist: nothing)");
+const rs = itemRules({ settings: [rw("resist", "Fi", 3), rw("weak", "Ho", 2), rw("immune", "Co", 0), rw("resist", "", 5), rw("resist", "Ac", 0), { ...blank, type: "freqmore", fmWhich: "encounter" }] });
+const dmgs = rs.filter(r => r.kind === "value" && r.stat === "resist" && r.rwSub && (r.rw === "immune" || Number(r.rwVal) > 0)).map(r => ({ kind: r.rw, sub: r.rwSub, n: r.rw === "immune" ? 0 : Number(r.rwVal) }));
+const freqs = rs.filter(r => r.kind === "value" && r.stat === "uses").map(r => r.freqWhich);
+console.log("dmgMods", JSON.stringify(dmgs), "| freqMore", JSON.stringify(freqs), "(no subtype or a 0 Resist: nothing)");
 for (const x of [rw("resist", "Fi", 3), rw("weak", "Ho", 2), rw("immune", "Co"), { ...blank, type: "freqmore", fmWhich: "round" }, { ...blank, type: "freqmore", fmWhich: "encounter" }])
-  console.log(FD.settingSentence(x).replace(/<[^>]+>/g, ""), "|", FD.settingShort?.(x) ?? "");
+  console.log(itemRules({ settings: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));
 
 console.log("--- merged with the creature's own line: the highest of each counts (Ch. 1, Stacking)");
 const base = CC.parseDmgMods("Resist 2 Fire, Weak 1 Holy");

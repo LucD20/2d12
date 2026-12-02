@@ -1,15 +1,13 @@
 // The Actions tab of the new sheet (v0.0.131), kept pure so the tests can check it:
 //   what changes an Action right now (green and red chips), whether its weapon is Unloaded, its cost / range / Frequency labels,
 //   and the groups (Cost, Source, Frequency, None) and orders (Custom, Usage, Name, Cost) of the table.
-import { allEffects, isBaseSource } from "./passives.mjs";
-import { effectOff } from "./escalation.mjs";
+import { isBaseSource } from "./passives.mjs";
 import { matches, derivedMods, shortName } from "./effects.mjs";
 import { rollSource, rollTraits } from "./rollsource.mjs";
 import { TWOD12, effectiveFrequency, handsUsed } from "./config.mjs";
+import { rulesOfKind, activeEntries, effectRules, effectValue, flagOf } from "./rulequery.mjs";
 const F = "twod12";
 
-const flagOf = (e, k) => e?.getFlag?.(F, k) ?? e?.flags?.[F]?.[k];
-const valueOf = e => Math.max(1, Math.trunc(Number(flagOf(e, "value"))) || 1);
 const tiersText = list => (list?.length && list.length < 3 ? ` (Tier ${list.map(t => String(t).replace("t", "")).join(", ")})` : "");
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
@@ -32,28 +30,37 @@ export function actionChanges(actor, item) {
   for (const m of derivedMods(actor)) if (matches(m, traits)) { if (m.banes) add(m.name, plural(m.banes, "Bane"), false); if (m.boons) add(m.name, plural(m.boons, "Boon"), true); }
   let emp = 0, enf = 0;
   const bonuses = { 1: [], 2: [], 3: [] };
-  for (const e of allEffects(actor)) {
-    if (effectOff(actor, e) || isBaseSource(e)) continue;
+  const empSeen = new Set();
+  for (const { rule: r, effect: e, isBase } of rulesOfKind(actor, "act")) {
+    if (isBase || r.dir !== "by") continue;
+    const pred = { all: r.filter?.all ?? [], any: r.filter?.any ?? [], none: r.filter?.not ?? [], attrs: r.attrs ?? [], from: r.from ?? [] };
+    if (!matches(pred, traits)) continue;
     const name = shortName(e.name);
-    const k = m => (m.byValue ? valueOf(e) : 1);
-    for (const m of flagOf(e, "modifiers") ?? []) {
-      if (m.against || !matches(m, traits)) continue;
-      if (m.boons) add(name, plural(m.boons * k(m), "Boon"), true);
-      if (m.banes) add(name, plural(m.banes * k(m), "Bane"), false);
-      const up = m.empowered === true ? 1 : Math.trunc(Number(m.empowered)) || 0, down = Math.trunc(Number(m.enfeebled)) || 0;
-      // v0.0.407 (book, Chapter 8): Empowered has no value; Enfeebled is gone (an old effect's counts for nothing)
-      if (up > 0) { emp = 1; add(name, `Empowered: +1d6! on the first damage of each of your turns`, true); }
-      void down;
+    if (r.bb?.on) {
+      const k = r.bb.byValue ? effectValue(e) : 1;
+      if (r.bb.boons) add(name, plural(r.bb.boons * k, "Boon"), true);
+      if (r.bb.banes) add(name, plural(r.bb.banes * k, "Bane"), false);
+      if (r.bb.favored) add(name, "Favored", true);
+      if (r.bb.doomed) add(name, "Doomed", false);
     }
-    for (const b of flagOf(e, "bonuses") ?? []) {
-      if (b.against || !matches(b, traits)) continue;   // v0.0.343: against = Rolls made against this creature
-      const tiers = b.tiers?.length ? b.tiers : ["t1", "t2", "t3"];
-      const dmg = [b.dmg ? `[${({ B: "V", M: "R" })[b.dmgPool || "B"] ?? b.dmgPool}] ${b.dmg}${b.dmgSub ? ` ${b.dmgSub}` : ""}` : "", b.text || ""].filter(Boolean).join("; ");
-      if (!dmg) continue;
-      for (const t of tiers) bonuses[Number(String(t).replace("t", ""))]?.push({ text: `+ ${dmg}`, source: name });
-      add(name, `+ ${dmg}${tiersText(tiers)}`, true);
+    if (r.emp?.on && (Number(r.emp.emp) || 0) > 0) {
+      emp = 1; empSeen.add(e.id);
+      add(name, "Empowered: +1d6! on the first damage of each of your turns", true);
     }
-    if (e.statuses?.has?.("empowered")) { emp = 1; add(name, "+1d6! on the first damage of each of your turns", true); }   // v0.0.407: the condition Empowered, no value
+    if (r.dmg?.on) {
+      for (const b of r.dmg.list ?? []) {
+        const tiers = b.tiers?.length ? b.tiers : [1, 2, 3];
+        const pool = b.pool || "B";
+        const dmg = [b.dice ? `[${({ B: "V", M: "R" })[pool] ?? pool}] ${b.dice}${b.sub ? ` ${b.sub}` : ""}` : "", b.text || ""].filter(Boolean).join("; ");
+        if (!dmg) continue;
+        for (const t of tiers) bonuses[Number(String(t).replace("t", ""))]?.push({ text: `+ ${dmg}`, source: name });
+        add(name, `+ ${dmg}${tiersText(tiers)}`, true);
+      }
+    }
+  }
+  for (const e of activeEntries(actor)) {
+    if (isBaseSource(e) || empSeen.has(e.id) || effectRules(e).length) continue;
+    if (e.statuses?.has?.("empowered")) { emp = 1; add(shortName(e.name), "+1d6! on the first damage of each of your turns", true); }
   }
   const chips = [...byName.values()].map(c => ({ text: c.text, cls: c.up >= c.down ? "up" : "down", why: c.parts.join("; ") }));
   return { chips, empowered: emp, enfeebled: enf, net: emp - enf, bonuses };

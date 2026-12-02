@@ -197,13 +197,22 @@
    "foundry": {
     "img": "icons/svg/hazard.svg",
     "automation": "gold",
-    "automationNote": "the roll dialog adds the Boon to the orc's Shove while it is Bloodied (a setting on the Feature: hooks, stateBoon).",
-    "hooks": [
+    "automationNote": "the roll dialog adds the Boon to the orc's Shove while it is Bloodied (editable in the Feature's Details tab).",
+    "rules": [
      {
-      "kind": "stateBoon",
-      "basic": "shove",
-      "state": "bloodied",
-      "boons": 1
+      "kind": "act",
+      "dir": "by",
+      "filter": {
+       "all": [],
+       "basic": "shove"
+      },
+      "bb": {
+       "on": true,
+       "boons": 1
+      },
+      "gate": {
+       "selfState": "bloodied"
+      }
      }
     ]
    }
@@ -397,13 +406,15 @@
    ],
    "foundry": {
     "img": "icons/svg/wing.svg",
-    "hooks": [
+    "rules": [
      {
-      "kind": "drift"
+      "kind": "limit",
+      "passCreatures": true,
+      "noCreatureDt": true
      }
     ],
     "automation": "gold",
-    "automationNote": "the movement checks let the wisp's own movement through every creature's space (never ending in one) with no Difficult Terrain from creatures (a setting on the Feature: hooks, drift)."
+    "automationNote": "the movement checks let the wisp's own movement through every creature's space (never ending in one) with no Difficult Terrain from creatures (a limit rule on the Feature)."
    }
   },
   {

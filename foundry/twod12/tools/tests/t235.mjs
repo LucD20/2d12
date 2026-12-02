@@ -11,14 +11,12 @@ globalThis.foundry = deep(); Object.assign(globalThis.foundry, { utils: { deepCl
 for (const n of ["Combat", "Combatant", "Actor", "Item", "ChatMessage", "TokenDocument", "Token", "Roll", "ActiveEffect", "Region", "JournalEntry", "Scene", "Application", "TextEditor"]) globalThis[n] ??= class { static create() {} };
 globalThis.Hooks = { on() {}, once() {} }; globalThis.CONFIG = { Canvas: {} }; globalThis.game = { settings: { get: () => false }, user: { isGM: true } };
 
-// 1. The settings' fields in the data model
-const data = src("module/data.mjs"), s0 = data.indexOf("type: choice(TWOD12.effectSettings"), block = data.slice(s0, data.indexOf("}));", s0));
+// 1. Pack 3 (v0.0.607): settingsField is retired from data.mjs; all compendium items use canonical rules[] validated by fxrules.mjs
+const data = src("module/data.mjs"), fxr = src("module/fxrules.mjs"), fxs = src("module/fxsheet.mjs");
 const { docs } = await import(ROOTURL + "tools/content.mjs");
-const keys = new Set();
-for (const d of docs) for (const st of d.system?.settings ?? []) for (const k of Object.keys(st)) keys.add(k);
-const missing = [...keys].filter(k => !new RegExp(`(^|[\\s,{])${k}:`).test(block));
-console.log("setting fields used by the compendium:", keys.size, "| missing from the data model:", missing.join(", ") || "none");
-console.log("moveHow's choices:", /moveHow: choice\(\{ cant: "Not allowed", difficult: "Difficult Terrain" \}, "cant"\)/.test(block), "| dmgSub takes W:", block.includes('dmgSub: choice({ ...TWOD12.subtypes, W: "The weapon\'s" })'));
+const legacySettingsCount = docs.filter(d => (d.system?.settings ?? []).length > 0).length;
+console.log("compendium items still using legacy settings:", legacySettingsCount, "| settingsField gone from data.mjs:", !data.includes("const settingsField = () =>"));
+console.log("limit move choices:", fxs.includes('["difficult", "Is Difficult Terrain"]') && fxs.includes('["cant", "Not allowed"]'), "| dmgSub takes W:", fxs.includes('["W", "The weapon\'s"]'));
 
 // 2. The world pass for the copies saved before: gone in v0.0.527 (F-033, Lucas: "I dont run any old world")
 const main = src("module/twod12.mjs");

@@ -17,16 +17,14 @@ import { evalExpr } from "./refs.mjs";
 import { stepCorners, solidCorner, creatureIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { coverFromPoint } from "./cover.mjs";
-import { hazardIn } from "./hazard.mjs";
+import { hazardIn } from "./areafx.mjs";
 import { steadinessOf } from "./defense.mjs";
 import { newMoveAction } from "./moveseq.mjs";   // v0.0.274
 import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
-import { effectOff, seesOrigin } from "./escalation.mjs";
-import { allEffects } from "./passives.mjs";
-
 import { moveLimitBreaks } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
+import { rulesOfKind, effectRules, effectEnds, hasCore } from "./rulequery.mjs";
 import { askHtml, chargeButtons, offMap, freeMoveText, forcedDir, forcedLine, forcedStat, chargeWords, chargeReason, chargeEnds, chargeEndAt, tieFlipHtml, setTieFlip, pathFlipHtml, setPathFlip, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 import { pingLink, cardLink, tokenNameShown } from "./sitnames.mjs";   // v0.0.592 (R8, R7)
 import { creatureRowHtml } from "./pickbar.mjs";   // v0.0.592 (R7): the Charge's enemies as the pick's rows
@@ -45,14 +43,11 @@ function readMoveLimits(doc) {
   const actor = doc?.actor, out = [];
   if (!actor) return out;
   const ignDaunted = ignoredBy(actor, "daunted", new Set()).length > 0;
-  for (const e of allEffects(actor)) {
-    if (effectOff(actor, e)) continue;
+  for (const { rule: r, effect: e, origin: o } of rulesOfKind(actor, "limit")) {
+    if (!r.moveDir) continue;
     if (ignDaunted && (e.statuses?.has?.("daunted") || /^daunted\b/i.test(String(e.name ?? "")))) continue;
-    for (const l of e.getFlag?.("twod12", "moveLimits") ?? []) {
-      if (l.seen && !seesOrigin(actor, e)) continue;
-      const o = e.origin ?? "", tok = (canvas?.tokens?.placeables ?? []).find(t => t.document?.uuid === o || (t.actor && t.actor.uuid === o));
-      if (tok && tok.document?.id !== doc.id) out.push({ dir: l.dir, how: l.how === "difficult" ? "difficult" : "cant", name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), token: tok });
-    }
+    const tok = (canvas?.tokens?.placeables ?? []).find(t => t.document?.uuid === o || (t.actor && t.actor.uuid === o));
+    if (tok && tok.document?.id !== doc.id) out.push({ dir: r.moveDir, how: r.moveHow === "difficult" ? "difficult" : "cant", name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), token: tok });
   }
   return out;
 }
@@ -282,7 +277,7 @@ export function analyzePath(path, N, { wallBetween, creatureAt, cornerAt = null,
  * or a Reposition (pure): "none", a dead one (passed through and ended in: Creatures in your way); "pass", a Prone or Unconscious one (passed
  * through, never ended in); "block", any other (a Collision; a Reposition stops). The origin of a Pulled aimed at its own square is always "block".
  */
-export const collisionWay = t => (deadTok(t) ? "none" : (downTok(t) || !!t?.actor?.statuses?.has?.("prone")) ? "pass" : "block");
+export const collisionWay = t => (deadTok(t) ? "none" : (downTok(t) || hasCore(t?.actor, "lowPosture") || !!t?.actor?.statuses?.has?.("prone")) ? "pass" : "block");
 /**
  * v0.0.533 (Lucas, 2026-11-27; book, Chapter 3, Forced Movement: "A creature the Action just killed is still moved"): the creatures a Forced
  * Movement can meet, with their way (collisionWay: "block", "pass" or "none"). The moved creature is never among them, whatever its state: a dead or
@@ -321,7 +316,7 @@ export function heldMoveOutcome({ rolls = false, total = null, save = false, sav
  */
 export function heldDc(actor) {
   const read = e => e.getFlag?.(F, "actionDc") ?? e.flags?.[F]?.actionDc ?? e.getFlag?.(F, "immobileDc") ?? e.flags?.[F]?.immobileDc;
-  const dcs = (actor?.effects ?? []).filter(e => e.statuses?.has?.("immobilized")).map(e => Number(read(e))).filter(Number.isFinite);
+  const dcs = (actor?.effects ?? []).filter(e => !e.disabled && (effectRules(e).some(r => r.kind === "core" && r.behavior === "forcedMoveLock") || e.statuses?.has?.("immobilized"))).map(e => Number(read(e))).filter(Number.isFinite);
   return dcs.length ? Math.max(...dcs) : TWOD12.baseDC;
 }
 /**
@@ -656,11 +651,13 @@ export const downTok = t => !deadTok(t) && !!t?.actor?.statuses?.has?.("unconsci
  * The Bestiary's rebuild (2026-11-25; the Grave Wisp's Drifting: "its own movement can pass through creatures' spaces (it can't end in one), and a
  * creature's space is never Difficult Terrain for it"): a Feature hook on the creature, { kind: "drift" } (a setting anyone can remove).
  */
-export const isDrifting = actor => { try { return [...(actor?.items ?? [])].some(i => (i.system?.hooks ?? []).some(h => h?.kind === "drift")); } catch (e) { return false; } };
+export const canPassCreatures = actor => { try { return rulesOfKind(actor, "limit").some(x => x.rule.passCreatures); } catch (e) { return false; } };
+export const ignoresCreatureDt = actor => { try { return rulesOfKind(actor, "limit").some(x => x.rule.noCreatureDt); } catch (e) { return false; } };
+export const isDrifting = actor => canPassCreatures(actor) || ignoresCreatureDt(actor);
 const unwillingTo = (t, doc) => (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0);   // v0.0.582: the same test wayKind makes
-export const wayKind = (t, doc) => creatureWay({ drifting: isDrifting(doc?.actor), unwilling: (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0), down: downTok(t), dead: deadTok(t), bloodied: !!t?.actor?.system?.bloodied });   // v0.0.535: a Bloodied creature's space
-/** An enemy that blocks (unwilling and not Down) in a square, for the diagonal between two of them (book: blocked); none for a drifting mover. */
-const blockerIn = (cell, doc) => { if (isDrifting(doc?.actor)) return null; const t = unwillingIn(cell, doc); return t && !downTok(t) && !deadTok(t) ? t : null; };
+export const wayKind = (t, doc) => creatureWay({ passCreatures: canPassCreatures(doc?.actor), noCreatureDt: ignoresCreatureDt(doc?.actor), unwilling: (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0), down: downTok(t), dead: deadTok(t), bloodied: !!t?.actor?.system?.bloodied });   // v0.0.535: a Bloodied creature's space
+/** An enemy that blocks (unwilling and not Down) in a square, for the diagonal between two of them (book: blocked); none for a mover that can pass creatures. */
+const blockerIn = (cell, doc) => { if (canPassCreatures(doc?.actor)) return null; const t = unwillingIn(cell, doc); return t && !downTok(t) && !deadTok(t) ? t : null; };
 
 /** The system setting that lets the movement buttons work when there is no combat. */
 export const movesOutsideCombat = () => { try { return !!game.settings.get(F, "moveOutsideCombat"); } catch (e) { return false; } };
@@ -765,11 +762,11 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   const inCombat = !!c && !!combat?.started;
   if (!inCombat && !movesOutsideCombat()) return refuse(`${token?.name ?? actor?.name ?? "That creature"} is not in a combat that has started, so its free movement can't be tracked. (The GM can allow it outside combat in the system settings.)`);
   if (!inCombat && !token) return refuse("Select a token to show where it can move.");
-  if (actor?.statuses?.has?.("immobilized")) return refuse(`${actor.name} is Immobilized and can't move.`);
-  if (kind === "evade" && actor?.statuses?.has?.("prone")) return refuse(`${actor.name} is Prone and can't Evade.`);
+  if (hasCore(actor, "forcedMoveLock") || rulesOfKind(actor, "limit").some(x => x.rule.blockDrag) || actor?.statuses?.has?.("immobilized")) return refuse(`${actor.name} is Immobilized and can't move.`);
+  if (kind === "evade" && (hasCore(actor, "lowPosture") || actor?.statuses?.has?.("prone"))) return refuse(`${actor.name} is Prone and can't Evade.`);
   // v0.0.411 (pack F3, Fleet: hooks.mjs evadeMore): each Evade of the creature moves it 1 more square (beyond its Speed: the ability says so)
   let fleet = 0;
-  if (kind === "evade") { try { const { activeHooks } = await import("./hooks.mjs"); fleet = activeHooks(actor, "evadeMore").reduce((t, h) => t + Math.max(0, Number(h.hook.n) || 1), 0); } catch (e) { fleet = 0; } }
+  if (kind === "evade") { try { const { evadeBonus } = await import("./hooks.mjs"); fleet = evadeBonus(actor); } catch (e) { fleet = 0; } }
   const n = moveDistance(cfg, actor) + (fleet && moveDistance(cfg, actor) > 0 ? fleet : 0);
   if (!n && moveDistance({ ...cfg, uncapped: true }, actor) > 0) return refuse(`${actor.name} has Speed 0 and can't move.`);   // the distance is fine, but the cap (your Speed) leaves nothing
   if (!n) return refuse(`Could not work out the distance "${cfg.distanceExpr}".`);
@@ -1619,6 +1616,22 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   try { logPush(origin, target, mode === "reposition" ? "Repositioned" : label, result.done, result.block ? (result.block.type === "wall" ? "hits a wall" : result.block.type === "loe" ? "stops" : `hits ${result.block.token?.name ?? "a creature"}`) : ""); } catch (e) { /* no log */ }
 }
 
+/** Immobilized (v0.0.174): checked before Steadiness in both pushFlow and pushPicker. Returns true if `t` may be moved. */
+async function checkImmobilizedPush(origin, t, mode, f, state) {
+  if (!hasCore(t?.actor, "forcedMoveLock") && !t?.actor?.statuses?.has?.("immobilized")) return true;
+  const dc = heldDc(t.actor), save = !!f?.traits?.includes?.("save");
+  if (save && state.saveTotal === null) {
+    const roll = await new Roll(`2d12 + ${num(f.attrVal)}`).evaluate();
+    await roll.toMessage({ flavor: `${esc(origin.name)}: ${MOVE_LABEL[mode]} against an Immobilized creature (the Save Action's Modifier)` });
+    state.saveTotal = roll.total;
+  }
+  const res = f?.results?.find?.(r => r.uuid === (t.document?.uuid ?? t.uuid));
+  const out = heldMoveOutcome({ rolls: !!f && (Number.isFinite(f.total) || Number.isFinite(res?.total)), total: res?.total ?? f?.total, save, saveTotal: state.saveTotal, dc });
+  if (!out.moved) { await post(`<b>${esc(t.name)}</b> is Immobilized and isn't moved: ${out.why}.`); return false; }
+  await post(`<b>${esc(t.name)}</b> is Immobilized, but ${out.why}: it can be moved.`);
+  return true;
+}
+
 async function pushFlow(cfg, ctx, mode = "push") {
   if (!canvas.ready || !canvas.grid?.isSquare) return warn(`${MOVE_LABEL[mode]} needs a scene with a square grid.`);
   const actor0 = contextActor(ctx);
@@ -1638,20 +1651,9 @@ async function pushFlow(cfg, ctx, mode = "push") {
   // Immobilized (v0.0.174): checked before Steadiness. The card says whether the Action rolled (its result, per target) or is a Save Action
   // (then the origin rolls 2d12 + its Modifier once, for every Immobilized creature it would move).
   const f = ctx?.message?.getFlag?.(F, "action") ?? null;
-  let saveTotal = null;
+  const immState = { saveTotal: null };
   for (const t of targets) {
-    if (t.actor?.statuses?.has?.("immobilized")) {
-      const dc = heldDc(t.actor), save = !!f?.traits?.includes?.("save");
-      if (save && saveTotal === null) {
-        const roll = await new Roll(`2d12 + ${num(f.attrVal)}`).evaluate();
-        await roll.toMessage({ flavor: `${esc(origin.name)}: ${MOVE_LABEL[mode]} against an Immobilized creature (the Save Action's Modifier)` });
-        saveTotal = roll.total;
-      }
-      const res = f?.results?.find?.(r => r.uuid === (t.document?.uuid ?? t.uuid));
-      const out = heldMoveOutcome({ rolls: !!f && (Number.isFinite(f.total) || Number.isFinite(res?.total)), total: res?.total ?? f?.total, save, saveTotal, dc });
-      if (!out.moved) { await post(`<b>${esc(t.name)}</b> is Immobilized and isn't moved: ${out.why}.`); continue; }
-      await post(`<b>${esc(t.name)}</b> is Immobilized, but ${out.why}: it can be moved.`);
-    }
+    if (!(await checkImmobilizedPush(origin, t, mode, f, immState))) continue;
     await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
   }
 }
@@ -1693,6 +1695,8 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
   // v0.0.402 (Lucas: "Not even after the last push"): the tokens selected when the push started are selected again when it ends
   const heldIds = (canvas.tokens?.controlled ?? []).map(t => t.id);
   const giveBack = () => { for (const id of heldIds) { const t = canvas.tokens?.get?.(id); if (t && !t.destroyed && !t.controlled) t.control?.({ releaseOthers: false }); } };
+  const f = ctx?.message?.getFlag?.(F, "action") ?? null;
+  const immState = { saveTotal: null };
   try {
   // v0.0.529 (the sit-fixed mockup, rule A): a creature already moved keeps its square in the row, shown off (it left the row and the others slid
   // left, under the mouse); the bar asks again until every one is moved or Done
@@ -1710,7 +1714,9 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
     if (pick == null || pick === "done") break;
     const t = all[Number(pick)];
     if (!t || movedIds.has(t.id)) break;
-    await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
+    if (await checkImmobilizedPush(origin, t, mode, f, immState)) {
+      await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
+    }
     movedIds.add(t.id);
     giveBack();
   }
@@ -2008,7 +2014,7 @@ async function checkUnthreatenedEffects(overrides = null, removedIds = null) {
     const a = t.actor;
     if (!a) continue;
     for (const e of [...(a.effects ?? [])]) {
-      if (e.disabled || !e.getFlag?.(F, "endWhenUnthreatened")) continue;
+      if (e.disabled || !effectEnds(e).unthreatened.on) continue;
       const origUuid = String(e.origin ?? "");
       if (!origUuid) continue;
       const ot = byActor.get(origUuid) ?? toks.find(x => x.document?.uuid === origUuid) ?? null;
@@ -2040,7 +2046,7 @@ const clearDragRange = () => { if (!dragRangeId) return; dragRangeId = ""; clear
 /** Pure (v0.0.496): how many squares a token can move on a drag right now (for the live drag movement-limit preview). */
 export function dragRangeSquares(c, combat = globalThis.game?.combat) {
   if (!c || !combat?.started) return { squares: 0, par: 0, kind: "walk" };
-  if (c.actor?.statuses?.has?.("immobilized")) return { squares: 0, par: 0, kind: "walk" };
+  if (hasCore(c.actor, "forcedMoveLock") || rulesOfKind(c.actor, "limit").some(x => x.rule.blockDrag) || c.actor?.statuses?.has?.("immobilized")) return { squares: 0, par: 0, kind: "walk" };
   const ev = num(c.getFlag?.(F, "evadeMove"));
   const par = num(c.getFlag?.(F, "diagPar")) % 2;   // v0.0.532: the diagonals' count of the turn, for every movement
   if (ev > 0) return { squares: ev, par, kind: "evade" };
@@ -2316,7 +2322,7 @@ export function registerMovement() {
       // the core rework I2 (Lucas, 2026-11-21: "some, not all"; playtest 7: the Immobilized Ogre Advanced): an Immobilized creature can't move by
       // itself, so its token isn't dragged during a combat, on its turn or not (v0.0.478: v0.0.477 checked only on its turn); Forced Movement and
       // the GM's Alt-drag still move it; Break Free first
-      if (game.combat?.started && doc.actor?.statuses?.has?.("immobilized") && game.combat.combatants.some(x => x.tokenId === doc.id)) {
+      if (game.combat?.started && (hasCore(doc.actor, "forcedMoveLock") || rulesOfKind(doc.actor, "limit").some(x => x.rule.blockDrag) || doc.actor?.statuses?.has?.("immobilized")) && game.combat.combatants.some(x => x.tokenId === doc.id)) {
         warn(`${doc.name} is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves it as Forced Movement.)`); return false;
       }
       const c = currentCombatantFor(doc);

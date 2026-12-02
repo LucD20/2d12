@@ -1,5 +1,5 @@
-setting fields used by the compendium: 35 | missing from the data model: none
-moveHow's choices: true | dmgSub takes W: true
+compendium items still using legacy settings: 0 | settingsField gone from data.mjs: true
+limit move choices: true | dmgSub takes W: true
 new tokens: true | the compendium's actors: true
 the Reactions card's look: true | a grip, the Action, the Card: true | no message text on the card: true
 a drag order: 1,0 | a wrong one is ignored: 0,1 | none once resolving: 0,1

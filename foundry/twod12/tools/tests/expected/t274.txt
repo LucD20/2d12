@@ -17,5 +17,5 @@ Judge used after its own turn: c:1:2 | still that round: true | round 2 before i
 Speed 6, Hindered and -2: (6 - 2) halved = 2 | Exhausted 2 and Hindered on 6: 2
 Armor of Faith: not Judge's 0R: true
 a Reload Shot (v0.0.582): 1[D] more, not Empowered: true
-Opening Shot: once per turn-cycle: true
+dead Opening Shot hook retired: true
 Trade Places: different Sizes refused: true

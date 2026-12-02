@@ -38,7 +38,7 @@ console.log("editSpecies reads it and saves nothing when locked:", src("module/s
 
 console.log("--- 3. Lingering by subtype");
 console.log("Pi and Fi:", CD.sameLingeringKind({ sub: "Pi" }, { sub: "Fi" }), "| Pi and Pi:", CD.sameLingeringKind({ sub: "Pi" }, { sub: "Pi" }), "| none and none:", CD.sameLingeringKind({ sub: "" }, {}), "| none and Pi:", CD.sameLingeringKind({}, { sub: "Pi" }));
-console.log("createEffect keeps another subtype's:", src("module/effects.mjs").includes("if (newBleed) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));"), "| each deals its own damage at the end of the turn:", src("module/conditions.mjs").includes("for (const [e, b] of list) {"), "| Shake Off picks one:", src("module/inline.mjs").includes("has ${list.length} Lingerings. Which one?"));
+console.log("createEffect keeps another subtype's:", src("module/effects.mjs").includes('if (newBleed && (lifecycle.stacking === "perSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));'), "| each deals its own damage at the end of the turn:", src("module/conditions.mjs").includes("for (const [e, b] of list) {"), "| Shake Off picks one:", src("module/inline.mjs").includes("has ${list.length} Lingerings. Which one?"));
 
 console.log("--- 4. no \"Special Actions\" for an NPC's other Actions");
 console.log("freqMore:", JSON.stringify(CFG.TWOD12.freqMore));

@@ -67,7 +67,7 @@ const tw = src("module/twod12.mjs");
 const stBlock = tw.slice(tw.indexOf("CONFIG.statusEffects = ["), tw.indexOf("].map(([id, img])"));
 console.log("SVG count:", svgs.length, "all valid SVGs:", validSvgs,
   "| frightened removed from statusEffects:", !stBlock.includes('"frightened"'),
-  "| called-out uses default eye:", stBlock.includes('["called-out", "icons/svg/eye.svg"]'),
+  "| called-out removed from statusEffects:", !stBlock.includes('"called-out"'),
   "| daunted registered:", stBlock.includes('["daunted", CI("daunted")]'),
   "| dead uses custom overlay (not giant skull):", tw.includes('overlay: false'));
 

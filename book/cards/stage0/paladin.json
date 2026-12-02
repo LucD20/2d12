@@ -52,23 +52,30 @@
     "marksTarget": true,
     "markKind": "judge",
     "automationNote": "the mark (the ring on the token), Profane for you (Smite's and Word of Radiance's d8s, your Profane rules), the reminders at the start of an encounter and when it goes Down (that one's button is the 0R, used as a Reaction: Staggered warns); the 0 AP use only at the start of an encounter: by hand.",
-    "settings": [
+    "rules": [
      {
-      "type": "message",
-      "msgWhen": "encounter",
-      "text": "choose a creature to Judge. Target it and use Judge:",
-      "msgAction": "Judge",
-      "msgAp": 0,
-      "msgTo": "owners"
+      "kind": "moment",
+      "trigger": "encStart",
+      "do": "message",
+      "msg": {
+       "to": "owners",
+       "text": "choose a creature to Judge. Target it and use Judge:",
+       "action": "Judge",
+       "ap": 0,
+       "asReaction": false
+      }
      },
      {
-      "type": "message",
-      "msgWhen": "markDown",
-      "text": "{mark}, the creature you Judged, went Down. Judge another (0R): target it and use Judge:",
-      "msgAction": "Judge",
-      "msgAp": 0,
-      "msgReaction": true,
-      "msgTo": "owners"
+      "kind": "moment",
+      "trigger": "markDown",
+      "do": "message",
+      "msg": {
+       "to": "owners",
+       "text": "{mark}, the creature you Judged, went Down. Judge another (0R): target it and use Judge:",
+       "action": "Judge",
+       "ap": 0,
+       "asReaction": true
+      }
      }
     ]
    }
@@ -148,10 +155,13 @@
     "img": "icons/svg/sword.svg",
     "folder": "Paladin",
     "automation": "gold",
-    "hooks": [
+    "rules": [
      {
-      "kind": "basicLine",
-      "strained": "You can @Move[slid|distance:1]{Slide the target 1}."
+      "kind": "modact",
+      "mode": "basicLine",
+      "targetBasic": "basicWeaponAttack",
+      "state": "strained",
+      "lineText": "You can @Move[slid|distance:1]{Slide the target 1}."
      }
     ],
     "automationNote": "on your Basic Attack, after its damage lands on a Strained target, the Slide 1 runs (you can decline it)."
@@ -614,13 +624,16 @@
     "img": "icons/svg/shield.svg",
     "automation": "gold",
     "automationNote": "the Guard (1 + Pow, the higher kept) each time you use a [Divine] Reaction, while your Escalation is 2 or more.",
-    "hooks": [
+    "rules": [
      {
-      "kind": "reactionGuard",
-      "traits": [
-       "divine"
-      ],
-      "formula": "1+pow"
+      "kind": "moment",
+      "trigger": "onReaction",
+      "do": "guard",
+      "formula": "1 + @origin.pow",
+      "dmgTag": "divine",
+      "gate": {
+       "minEsc": 2
+      }
      }
     ]
    }
@@ -642,12 +655,16 @@
     "img": "icons/svg/eye.svg",
     "automation": "gold",
     "automationNote": "Judge's 1 AP Version costs 0 AP while your Escalation is 2 or more.",
-    "hooks": [
+    "rules": [
      {
-      "kind": "apCost",
+      "kind": "modact",
+      "mode": "apCost",
       "markKind": "judge",
-      "ap": 1,
-      "cost": 0
+      "fromAp": 1,
+      "toAp": 0,
+      "gate": {
+       "minEsc": 2
+      }
      }
     ]
    }
@@ -667,11 +684,12 @@
    "foundry": {
     "img": "icons/svg/fire.svg",
     "automation": "gold",
-    "settings": [
+    "rules": [
      {
-      "type": "eschook",
-      "hookWhen": "allyState",
-      "hookRange": 0
+      "kind": "moment",
+      "trigger": "allyState",
+      "do": "escalation",
+      "range": 0
      }
     ]
    }
@@ -839,13 +857,7 @@
    "foundry": {
     "img": "icons/svg/eye.svg",
     "automation": "silver",
-    "automationNote": "the AP only for [Divine] Reactions, gained when you regain AP while your Escalation is 4 or more and lost when your turn starts (the diamond on the HUD); that it pays only for [Divine] Reactions: by hand.",
-    "hooks": [
-     {
-      "kind": "rapMore",
-      "n": 1
-     }
-    ]
+    "automationNote": "the AP only for [Divine] Reactions, gained when you regain AP while your Escalation is 4 or more and lost when your turn starts (the diamond on the HUD); that it pays only for [Divine] Reactions: by hand."
    }
   },
   {
@@ -912,16 +924,7 @@
    "foundry": {
     "img": "icons/svg/statue.svg",
     "automation": "silver",
-    "automationNote": "a [Divine] Action you use shows \"Setup: You Advance 3\" with its button while your Escalation is 6 or more; once on your turn: by hand.",
-    "hooks": [
-     {
-      "kind": "setupAdvance",
-      "traits": [
-       "divine"
-      ],
-      "n": 3
-     }
-    ]
+    "automationNote": "a [Divine] Action you use shows \"Setup: You Advance 3\" with its button while your Escalation is 6 or more; once on your turn: by hand."
    }
   }
  ]

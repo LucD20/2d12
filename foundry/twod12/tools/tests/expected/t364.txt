@@ -1,18 +1,26 @@
 --- Fireblood (the book: 1 at the start, +1 once a turn on a [Fire, Spell] Action of 2 AP or more, at most 3)
-start of an encounter: 1 | another combat's state starts again: 1 | outside a combat: 0
-Heartfire (2 AP) in round 1: heat 1 | gained true | now 2
+no Effect yet: 0 | the stacks rule: afterAction from Fireblood | a creature without the Feature: null
+start of an encounter: Fireblood 1 | value 1 | its origin is Kaela: true | ends: {"time":"encounter","originDown":true} | ends with the encounter: true
+Heartfire (2 AP) in round 1: heat 1 | gained true | now 2 (Fireblood 2)
 a second 2 AP Fire spell the same turn: gained false | now 2
-Fire Bolt (1 AP): gained false | a Weapon Strike: heat 0
-at most 3: 3
+Fire Bolt (1 AP): gained false | a Weapon Strike: heat 0 | now 2
+at most 3: 3 (Fireblood 3) | the HUD's row: {"name":"Fireblood","value":3,"max":3,"itemUuid":true}
+the chat said each gain: 2 | Kaela has Fireblood 2 (after Heartfire).
 --- Stoke (1 AP: the next [Fire, Spell] this turn takes 1dE a stack, the stacks go; unused: 1 lost)
-no stack, nothing to release: null
-Stoke then Heartfire: release 3 | heat 0 | gained (none on a release) false | left 0
-Stoke then a Weapon Strike (no release): release 0
-Stoke and no Fire spell by the end of the turn: lost 1 | left 2 | a turn with no Stoke loses nothing: 0
+no stacks rule, nothing happens: null
+Stoke readies it: {"stoked":"c1:6:0","name":"Stoke"} | Stoke: the next [Fire, Spell] Action of Kaela this turn deals 3dE more (3 Fireblood stacks). Unused by the end of the turn, 1 stack is lost.
+Stoke then a Weapon Strike (no release): release 0 | still 3
+Stoke then Heartfire: release 3 from Stoke | heat 0 | gained (none on a release) false | left 0 (none) | the release is spent: ""
+no stack, nothing to release: Kaela has no Fireblood stack to release.
+a 2 AP Fire spell later that turn (the gain wasn't spent by the release): gained true | now 1
+Stoke and no Fire spell by the end of the turn: now 1 | Fireblood: the release went unused; Kaela loses 1 stack (1 left).
+a turn with no Stoke loses nothing: true
+pure: release / heat {"release":3,"heat":0} {"release":0,"heat":3} {"release":0,"heat":0} | the lapse: {"lost":1,"left":2,"lapsed":true} {"lost":0,"left":3,"lapsed":false}
 the released dice (3 stacks at Escalation 3): [{"pool":"B","useW":false,"wCount":1,"useD":false,"dCount":1,"dice":"3d6","useAt":false,"subtype":"Fi","source":"Stoke"}] | at Escalation 1: 2d4
-Heartfire's heat dice: Tier 1 0 | Tier 2 2d8! Fi | none held 0
+Heartfire's heat dice: Tier 1 0 | Tier 2 2d8! Fi | none held 0 | the subtype is the Tier's own: Fi ""
 --- Unburnt (Immunity to your own [Fire, Spell] damage)
-own Fire spell: true | another's Fire spell: false | own weapon: false | no hook: false
+own Fire spell: Fi | another's Fire spell: none | own weapon: none | no damage in hand (the sheet's lines): none | without the Feature: 0
+her own Burning Ground on her (7 Fi): the row's mods [["immune",-7]] | an Orc's fire: []
 --- Surge (Chapter 10: your Escalation at the start, +1 each round after the first, +1 a raise, gone at the end)
 start at Escalation 1 / 5: 1 5 | a round: 3 | Unconscious: 2 | a Critical 3 -> 4: 3 | at 6 (no raise): 2 | spend 2 of 3: 1 | 4 of 3: null
 start (Momentum 0): Kai Escalation 1 Surge 1 | Nari Surge 1
@@ -21,7 +29,10 @@ the GM's raise: Kai Escalation 3 Surge 3
 the end: Kai Surge 0
 --- the class, its cards, Kaela
 class: Health 24 / 12 | Rally 5 | Speed 0 | armor light | level 1: Attribute increases, Features, Hallmark Action, Spells (2), Skill Talent
-Fireblood hooks: [{"kind":"bloodStacks","name":"Fireblood","traits":["fire","spell"],"minAp":2,"start":1,"max":3,"sub":"Fi"}] | Unburnt: [{"kind":"ownImmune","traits":["fire","spell"]}]
+Fireblood's rules: [{"kind":"moment","trigger":"encStart","do":"grantEffect"},{"kind":"moment","trigger":"afterAction","do":"grantEffect","filter":{"all":["fire","spell"],"any":[],"not":[]},"minAp":2,"oncePerTurn":true,"valMode":"increase","val":1,"valMax":3,"notOnRelease":true}] | no hooks left: true
+Fireblood says: At the start of each encounter: it gains Fireblood. After it uses a [Fire, Spell] Action that costs 2 AP or more (once a turn): it gains Fireblood, its value raised by 1 (at most 3), unless a release went into that Action.
+Unburnt's rule: [{"kind":"value","val":"1","stat":"resist","rw":"immune","rwSub":"Fi","own":{"on":true,"traits":["fire","spell"]}}] | says: Has Immune Fire, only against the damage of its own [Fire, Spell] Actions.
+the Fireblood Effect: valued true | rules 0 | folder Sorcerer | hover: Lasts until EoE, or until {origin} goes Down.
 Stoke: bloodRelease true turn 1 AP sorcerer
 Heartfire: Fire 1 • Evocation 1 | dice rule heat | Overcast after: [{"label":"Overcast","text":"Carry. +2 Surge: on a Tier 3, the target also gains @Condition[bleed|dmg:1d4|pool:V|sub:Fi|attrs:bo/in]{Lingering} [V] 1d4 Fi (Bo/In)."}] | lines: Heat dice
 Blood Bloom: Fire 1 • Evocation 1 area,evocation,fire,focus,innate,power,ranged,save,sorcerer,spell | Fire Bolt: Fire 1 • Evocation 1 atwill | Burning Ground: {"size":1,"shape":"burst","within":6,"targets":"all","center":false,"keep":true,"rounds":2}

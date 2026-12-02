@@ -15,6 +15,6 @@ table, group frequency, sort name: At-will: Opportunity Attack [1R | — | At-wi
 table, group none, sort cost: (one list): Lay On Hands [1/2 | — | —], Opportunity Attack [1R | — | At-will], Reaping Sweep [1AP | — | —], Smite [1/2/3 | — | Round]
 table, group cost, sort frequency: On your turn: Smite [1/2/3 | — | Round], Lay On Hands [1/2 | — | —], Reaping Sweep [1AP | — | —] || Reactions: Opportunity Attack [1R | — | At-will]
 Basic section: closed | Weapon Attack 1AP, Steel Yourself 2/3, Charge 2AP, Reload 1AP | choices: Cost/Source/Frequency/None · Custom (drag to reorder)/Usage/Name/Cost
-armor: Leather Armor 13 Ward +1 [Light · Quiet] carried -> [Dropped/*Carried*/Worn] | Chain Mail Armor 13 Ward +0 [Medium] worn -> [Dropped/Carried/*Worn*] | slot: Chain Mail
+armor: Leather Armor 13 Ward +1 [Light] carried -> [Dropped/*Carried*/Worn] | Chain Mail Armor 13 Ward +0 [Medium] worn -> [Dropped/Carried/*Worn*] | slot: Chain Mail
 gear: Gem x2 weight — cost 50 (Each: no weight, cost 25) | Torch x3 weight 1.5 cost 0.3 (Each: weight 0.5, cost 0.1) | Rope x1 weight 2 cost 1 (Each: weight 2, cost 1) "50 feet of hemp." | total weight 3.5
 Effects tab: conditions Prone | effects Double Shot [EoT], Hindered [until Move · 1 round] | passives Divine Vigil: Allies in the aura gain 1 boon on Will. (From the Feature · from Escalation 2) off now (Escalation 1)

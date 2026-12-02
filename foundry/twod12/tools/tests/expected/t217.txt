@@ -46,7 +46,7 @@ Saves: Cover gives Field Boons up to 2, High cover Favored: true
 Flanking (batch 4): a flat 1 with a partner opposite, the cancel: true
 Prone's are Field in the compendium: true
 @Boon[-1|traits:strike|bb:pressure]: "n":-1 "bb":"pressure"
-an Effect's setting keeps its name on the creature: pressure
+an Effect's rule keeps its name on the creature: pressure
 --- v0.0.302 (Lucas tested v0.0.301: "Flank is not showing up at all"): why there is no Flanking, and the Show flanking overlay's model
 Paladin and an Archer around the Goblin: 0 Boons | no other creature threatens Goblin (Archer: no Melee weapon in hand (Crossbow))
 a Fighter joins: 1 Boon, from Fighter

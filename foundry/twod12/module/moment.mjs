@@ -396,7 +396,17 @@ export async function collectReactions(ev) {
       if (T && def.tag) { const { hasTag } = await import("./config.mjs"); if (!(ev.subjects ?? []).some(sj => hasTag(sj?.actor, T))) continue; }
       if (def.adjacent && ev.adjacent && !ev.adjacent(tk)) continue;   // v0.0.411: entered a square adjacent to this creature   // v0.0.409: moved away from this creature
       // v0.0.339 (the review of the Mithril cards, section 2): a Reaction an effect with an Aura brings (Beacon's Step) reaches as far as that Aura
-      const auraOf = (() => { const e = item.getFlag?.("twod12", "inlineOf") ? actor.effects?.get?.(item.getFlag("twod12", "inlineOf")) : null; return Number((e?.getFlag?.("twod12", "auras") ?? [])[0]?.size) || 0; })();
+      const auraOf = await (async () => {
+        const e = item.getFlag?.("twod12", "inlineOf") ? actor.effects?.get?.(item.getFlag("twod12", "inlineOf")) : null;
+        if (!e) return 0;
+        const { effectRules } = await import("./rulequery.mjs");
+        const ar = effectRules(e).find(r => r.kind === "aura");
+        if (!ar) return 0;
+        const n = Number(ar.size);
+        if (Number.isFinite(n) && n > 0) return Math.trunc(n);
+        const { evalFormula, refValues } = await import("./fxrules.mjs");
+        return Math.max(0, Math.trunc(Number(evalFormula(String(ar.size || "0"), { origin: refValues(actor), target: refValues(actor) }).value) || 0));
+      })();
       const range = auraOf || Number(item.system.momentRange) || 0;
       // v0.0.303 (Lucas; book, Opportunity Attack): "a creature you threaten": within your threat (your melee weapon's Range, not the adjacent squares of a Long one)
       const thr = item.system.momentThreat ? threatProfile(actor) : null;

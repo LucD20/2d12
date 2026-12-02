@@ -27,7 +27,7 @@ import { rollCheck, rollTable, esc, sgn } from "./roll.mjs";
 import { useAction, askRoll, adjLabelOf } from "./actions.mjs";
 import { handleDrop } from "./grants.mjs";
 import { hasLevels, classTabSections, classTalentSlots } from "./classwindow.mjs";
-import { resolveModifiers } from "./effects.mjs";
+import { resolveModifiers, isValued, bumpValued } from "./effects.mjs";
 import { buildWeaponCard, sendItemToChat } from "./preview.mjs";
 import { openWeaponGenerator } from "./gen.mjs";
 import { openActionGenerator } from "./genaction.mjs";
@@ -45,7 +45,7 @@ import { addBasicActions, missingBasic } from "./basic.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { applyTab, durationText, dragData } from "./sheet-common.mjs";
 import { hoverOf, fxTipHtml, tipAttrs, renderSoon, logOnlyChange } from "./util.mjs";
-import { effectWhat } from "./fxdetails.mjs";   // v0.0.267
+import { effectWhat, itemRules } from "./rulequery.mjs";
 import { WEAPON_WHERE, ARMOR_WHERE, weaponWhere, armorWhere, weaponMove, armorMove, handsFor, tierBoxes, handSlots, whereButtons, freeHandFor, useButtons, handOf, HAND_LABEL, handButtonsFor, freeHandButtons, oneHandedTwoHander } from "./loadout.mjs";
 import { ensureHandsFor, releaseOptions, applyRelease, applyRegrip } from "./hands.mjs";
 import { passiveSources } from "./passives.mjs";
@@ -92,7 +92,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       setRally: CharacterSheet.setRally,   // v0.0.418 (E7)
       switchTab: CharacterSheet.switchTab, rollAttr: CharacterSheet.rollAttr, rollTable: CharacterSheet.rollTable,
       useAction: CharacterSheet.useAction, useWith: CharacterSheet.useWith, swapHands: CharacterSheet.swapHands, handBlocked: CharacterSheet.handBlocked, openItem: CharacterSheet.openItem, deleteItem: CharacterSheet.deleteItem,
-      openEffect: CharacterSheet.openEffect, deleteEffect: CharacterSheet.deleteEffect, dmgLineOpen: CharacterSheet.dmgLineOpen, dmgLineAdd: CharacterSheet.dmgLineAdd, exhaustedUp: CharacterSheet.exhaustedUp, exhaustedDown: CharacterSheet.exhaustedDown,
+      openEffect: CharacterSheet.openEffect, deleteEffect: CharacterSheet.deleteEffect, dmgLineOpen: CharacterSheet.dmgLineOpen, dmgLineAdd: CharacterSheet.dmgLineAdd, exhaustedUp: CharacterSheet.exhaustedUp, exhaustedDown: CharacterSheet.exhaustedDown, bumpConditionValue: CharacterSheet.bumpConditionValue,
       confirmDelete: CharacterSheet.confirmDelete,
       rollInitiative: CharacterSheet.rollInitiative, addBasic: CharacterSheet.addBasic, rest: CharacterSheet.rest, editSenses: CharacterSheet.editSenses,
       sendItem: CharacterSheet.sendItem, toggleGroup: CharacterSheet.toggleGroup, generateWeapon: CharacterSheet.generateWeapon, toggleLoaded: CharacterSheet.toggleLoaded,
@@ -166,11 +166,12 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const idx = id => { const k = order.indexOf(id); return k < 0 ? 9999 : k; };
     const short = t => (t.length > 80 ? `${t.slice(0, 78).trim()}\u2026` : t);
     const tipOf = it => hoverOf(it.system?.hover, it.system?.description);
-    const passive = it => (it.system?.settings ?? []).length > 0;
-    const minEsc = it => Math.max(0, ...(it.system?.settings ?? []).map(x => Number(x.minEscalation) || 0));
+    const rulesOf = it => itemRules(it.system, it.type);
+    const passive = it => rulesOf(it).length > 0;
+    const minEsc = it => Math.max(0, ...rulesOf(it).map(x => Number(x.gate?.minEsc ?? x.minEsc) || 0));
     const subRow = it => (it.type === "action" ? this._actionRow(it) : {
       id: it.id, name: it.name, costLabel: passive(it) ? "Passive" : (it.type === "talent" ? "Talent" : "Feature"), fq: KIND_LINE[it.type] ?? KIND_LINE.feature,
-      range: (it.system?.settings ?? []).filter(x => x.type === "aura").map(x => `Aura ${x.auraSize}`).join(", ") || "\u2014",
+      range: rulesOf(it).filter(x => x.kind === "aura").map(x => `Aura ${x.size}`).join(", ") || "\u2014",
       freqText: minEsc(it) ? `From Esc. ${minEsc(it)}` : "\u2014", open: !!this._open?.has(it.id), chips: []
     });
     // What an item gave: its own Actions, and what was chosen with it (with the Actions of a chosen Feature or Talent).
@@ -207,7 +208,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const escNow = Number(a.system.escalation) || 0;
     const escCards = [];
     const escCard = async it => {
-      const cost = Number(it.system?.escalation) || 0, min = Math.min(...(it.system?.settings ?? []).map(x => Number(x.minEscalation) || 0).filter(n => n > 0), 99);
+      const cost = Number(it.system?.escalation) || 0, min = Math.min(...rulesOf(it).map(x => Number(x.gate?.minEsc ?? x.minEsc) || 0).filter(n => n > 0), 99);
       const at = it.type === "action" ? cost : (min < 99 ? min : 0);
       const detail = it.type === "action" ? `needs Escalation ${cost}` : (at ? `works at Escalation ${at}+` : "always on");   // v0.0.289: nothing spends Escalation
       const c = await card(it, { kind: it.type === "action" ? "Active" : "Passive", detail, rows: it.type === "action" ? [it, ...kidsOf(it)] : undefined });
@@ -410,23 +411,28 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (s.bloodied) conditions.push({ name: "Bloodied", img: "icons/svg/blood.svg", dur: "from damage", tip: fxTipHtml({ name: "Bloodied", dur: "from damage", text: "Your Vigor damage is at or past your Vigor. Your Steadiness is lowered by 1, and any creature can pass through your space (it is Difficult Terrain for it, and it can't end its movement there).", controls: "It ends when the damage drops below the threshold." }) });
     if (s.strained) conditions.push({ name: "Strained", img: "icons/svg/daze.svg", dur: "from damage", tip: fxTipHtml({ name: "Strained", dur: "from damage", text: "Your Resolve damage is at or past your Resolve. Your Speed is lowered by 2 (to a minimum of 1).", controls: "It ends when the damage drops below the threshold." }) });
     // The Effects tab (v0.0.134): a status (a condition) is a chip; any other applied effect is a row with what it does and where it came from.
-    // v0.0.255: a linked condition sits right after the effect that brought it (its chain icon points at it)
-    for (const c of conditions) c.tipAttrs = tipAttrs(c.tip);   // v0.0.256: the card through data-tooltip-html (Foundry 13) and data-tooltip
-    conditions.sort((x, y) => (conditions.findIndex(c => c.id === (x.linkedTo || x.id)) - conditions.findIndex(c => c.id === (y.linkedTo || y.id))) || ((x.linkedTo ? 1 : 0) - (y.linkedTo ? 1 : 0)));
+    // Pack 4 (v0.0.608): sort after populating conditions so linkedTo children actually sit right after their parent, and expose valued for -/+ controls.
     const fxEffects = [];
     const fxText = e => hoverOf(e.getFlag?.("twod12", "hover"), e.getFlag?.("twod12", "description") ?? e.description);
     for (const e of a.effects) {
       if ((s.bloodied && e.statuses?.has("bloodied")) || (s.strained && e.statuses?.has("strained"))) continue;   // already listed, from damage
       if (e.statuses?.size) {
-        const counter = isExhaustedFx(e) && a.type === "character", by = e.origin && e.origin !== a.uuid ? (fromUuidSync(e.origin)?.name ?? "") : "";
+        const counter = isExhaustedFx(e) && a.type === "character", valued = counter || isValued(e), by = e.origin && e.origin !== a.uuid ? (fromUuidSync(e.origin)?.name ?? "") : "";
         const linkedTo = e.getFlag?.("twod12", "linkedTo") ?? "", parent = linkedTo ? a.effects.get(linkedTo) : null;   // v0.0.255 (Lucas): a condition another effect brought is shown chained to it
-        conditions.push({ id: e.id, name: e.name.replace(/\s*\(.*\)\s*$/, ""), img: e.img ?? "icons/svg/aura.svg", dur: durationText(e), counter, linkedTo, linkedName: parent?.name?.replace(/\s*\(.*\)\s*$/, "") ?? "",
-          tip: fxTipHtml({ name: e.name, dur: durationText(e) || "until removed", text: fxText(e), what: effectWhat(e), source: by ? `From ${by}` : "", controls: counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click the name: open · ×: remove" }) });
+        conditions.push({ id: e.id, name: e.name.replace(/\s*\(.*\)\s*$/, ""), img: e.img ?? "icons/svg/aura.svg", dur: durationText(e), counter, valued, linkedTo, linkedName: parent?.name?.replace(/\s*\(.*\)\s*$/, "") ?? "",
+          tip: fxTipHtml({ name: e.name, dur: durationText(e) || "until removed", text: fxText(e), what: effectWhat(e), source: by ? `From ${by}` : "", controls: valued ? "−/+: change value · Click the name: open · ×: remove" : "Click the name: open · ×: remove" }) });
         continue;
       }
       const by = e.origin && e.origin !== a.uuid ? (fromUuidSync(e.origin)?.name ?? "") : "";
       fxEffects.push({ id: e.id, name: e.name.replace(/\s*\(.*\)\s*$/, ""), img: e.img ?? "icons/svg/aura.svg", dur: durationText(e) || "until removed", text: fxText(e), source: by ? `From ${by}` : (e.origin && e.origin === a.uuid ? "From yourself" : ""), off: !!e.disabled });
     }
+    for (const c of conditions) c.tipAttrs = tipAttrs(c.tip);   // v0.0.256: the card through data-tooltip-html (Foundry 13) and data-tooltip
+    const condOrder = new Map(conditions.map((c, i) => [c.id || `_${i}`, i]));
+    conditions.sort((x, y) => {
+      const gx = condOrder.get(x.linkedTo || x.id) ?? condOrder.get(`_${conditions.indexOf(x)}`) ?? 9999;
+      const gy = condOrder.get(y.linkedTo || y.id) ?? condOrder.get(`_${conditions.indexOf(y)}`) ?? 9999;
+      return (gx - gy) || ((x.linkedTo ? 1 : 0) - (y.linkedTo ? 1 : 0));
+    });
     // Passives from Features and Talents: one row per Escalation step; off now when its Escalation isn't reached.
     const fxPassives = passiveSources(a).map(p => {
       const itemId = p.id.split("-")[1], item = a.items.get(itemId), min = Number(p.flags.twod12.minEscalation) || 0;
@@ -453,7 +459,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const training = TWOD12.armors[s.armorTraining]?.rank ?? 3;
     const armorRow = ar => {
       const cat = TWOD12.armors[ar.system.category] ?? { label: "", value: 0 }, bonus = Number(ar.system.bonus) || 0, where = armorWhere(ar);
-      return { id: ar.id, name: ar.name, where, dropped: where === "dropped", sub: [cat.label, ar.system.properties || ""].filter(Boolean).join(" \u00b7 "),
+      return { id: ar.id, name: ar.name, where, dropped: where === "dropped", sub: cat.label,
         boxes: [{ l: "Armor", v: TWOD12.defenseBase + (cat.value ?? 0) + bonus }, { l: "Ward", v: `+${Number(ar.system.ward) || 0}` }],
         seg: whereButtons("armor", where),
         untrained: isPc && where === "worn" && (cat.rank ?? 0) > training };
@@ -770,8 +776,13 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // v0.0.463 (Lucas: "If I save AP, it doesnt allow me to reduce Guard to 0"): the Guard shown is the creature's Guard plus the Guard of its kept
       // AP (system.apGuard); a right-click takes from its own Guard first, then from the kept AP's, so the number can reach 0
       const step = ev.ctrlKey || ev.metaKey ? 5 : 1, own = Number(this.actor.system.guard) || 0, kept = Number(this.actor.system.apGuard) || 0;
-      if (sign > 0) await this.actor.update({ "system.guard": own + step });
-      else { const fromOwn = Math.min(own, step), fromKept = Math.min(kept, step - fromOwn); await this.actor.update({ "system.guard": own - fromOwn, "system.apGuard": kept - fromKept }); }
+      const { grantGuardEffect, applyGuardDamage } = await import("./effects.mjs");
+      if (sign > 0) await grantGuardEffect(this.actor, own + step, { name: "Guard", forceReplace: true });
+      else {
+        const fromOwn = Math.min(own, step), fromKept = Math.min(kept, step - fromOwn);
+        const res = fromOwn > 0 ? await applyGuardDamage(this.actor, fromOwn) : { hadEffects: false, maxLeft: own };
+        await this.actor.update({ "system.guard": res.hadEffects ? res.maxLeft : (own - fromOwn), "system.apGuard": kept - fromKept });
+      }
     });
     const donut = this.element.querySelector(".np-donut");
     if (donut) {
@@ -1561,6 +1572,15 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** The + and - buttons on the Exhausted condition of the sheet. */
   static exhaustedUp() { if (this.actor.isOwner) bumpExhausted(this.actor, 1); }
   static exhaustedDown() { if (this.actor.isOwner) bumpExhausted(this.actor, -1); }
+  static async bumpConditionValue(event, target) {
+    if (!this.actor.isOwner) return;
+    const delta = Math.trunc(Number(target?.dataset?.delta)) || 0;
+    const id = target?.closest?.("[data-effect-id]")?.dataset?.effectId;
+    const e = id ? this.actor.effects.get(id) : null;
+    if (!e || !delta) return;
+    if (isExhaustedFx(e) && this.actor.type === "character") return bumpExhausted(this.actor, delta);
+    if (isValued(e)) return bumpValued(e, delta);
+  }
   static async deleteEffect(event, target) { await this.actor.effects.get(target.closest("[data-effect-id]")?.dataset.effectId)?.delete(); }
   /** A weapon with the Reload property: loaded or not (a Reload shot empties it; the Reload action fills it). */
   /** New Item: a Gear item on the creature, its sheet opened to fill in. */

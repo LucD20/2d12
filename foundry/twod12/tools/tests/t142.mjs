@@ -7,7 +7,7 @@ globalThis.Combat = class {}; globalThis.CONFIG = {}; globalThis.Hooks = { on() 
 globalThis.foundry = { abstract: { TypeDataModel: class { static migrateData(s) { return s; } } }, data: { fields: { SchemaField: F, NumberField: F, StringField: F, BooleanField: F, ArrayField: F, SetField: F, HTMLField: F } },
   applications: { api: { DialogV2: {}, ApplicationV2: class {}, HandlebarsApplicationMixin: c => c }, ux: { TextEditor: { implementation: { enrichHTML: async t => t } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), debounce: f => f } };
 const src = f => fs.readFileSync(ROOT + f, "utf8");
-const mv = await import(ROOTURL + "module/move.mjs"), df = await import(ROOTURL + "module/defense.mjs"), b = await import(ROOTURL + "module/basic.mjs"), hz = await import(ROOTURL + "module/hazard.mjs");
+const mv = await import(ROOTURL + "module/move.mjs"), df = await import(ROOTURL + "module/defense.mjs"), b = await import(ROOTURL + "module/basic.mjs"), hz = await import(ROOTURL + "module/areafx.mjs");
 
 console.log("--- the path tool: each square next to the previous one, within the value");
 const path = [{ di: 0, dj: 0 }, { di: -1, dj: -1 }];
@@ -38,7 +38,7 @@ console.log("a Defense setting can be of the kind Steadiness:", src("module/conf
 console.log("--- Relocate keeps the target within your Reach; Reposition avoids Hazardous Terrain");
 console.log("Relocate's buttons:", b.BASIC_ACTIONS.relocate.versions.map(v => [v.x1, v.x2, v.x3].filter(x => x.includes("@Move")).map(x => x.match(/\[(.*)\]/)[1]).join(" ")).join(" | "));
 console.log("the button option reach:yes:", src("module/inline.mjs").includes('else if (key === "reach") cfg.withinReach = yes(val);'), "| older Relocate copies are replaced:", src("module/basic.mjs").includes('!JSON.stringify(i.system.versions ?? []).includes("reach:yes")'));
-const region = (cells, on = true) => ({ getFlag: (s, k) => (k === "ht" ? { cells } : null), behaviors: on ? [] : [{ type: "hazard", disabled: true }] });
+const region = (cells, on = true) => ({ getFlag: (s, k) => (k === "zone" ? { cells, rows: { ht: { on } } } : null) });
 console.log("a square in Hazardous Terrain:", hz.hazardIn([{ i: 2, j: 3 }], { regions: [region(["2,3"])] }), "| outside it:", hz.hazardIn([{ i: 2, j: 4 }], { regions: [region(["2,3"])] }), "| a switched-off area:", hz.hazardIn([{ i: 2, j: 3 }], { regions: [region(["2,3"], false)] }));
 console.log("--- @Move[slid]");
 const gen = await import(ROOTURL + "module/gen.mjs");

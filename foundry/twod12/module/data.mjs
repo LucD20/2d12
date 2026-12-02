@@ -1,6 +1,5 @@
 import { TWOD12, migrateTags, npcHm, npcCv, stageOf, stageMod, rallyPointsOf } from "./config.mjs";
 import { evalExpr } from "./refs.mjs";
-import { migrateSettings, migrateRules, migrateZone } from "./settingsmigrate.mjs";
 import { classModifiers, classTrack } from "./modifiers.mjs";
 
 import { applySpeedMods } from "./speedmods.mjs";
@@ -12,13 +11,10 @@ const sint = (initial = 0) => new NumberField({ required: true, nullable: false,
 const str = (initial = "") => new StringField({ required: true, blank: true, initial });
 const choice = (choices, initial = "") => new StringField({ required: true, blank: true, initial, choices });
 const bool = (initial = false) => new BooleanField({ initial });
-/** "Modifies other Actions": which Actions (a name, "category:Weapon Technique" or "trait:strike"), when, and what they add. Talents and Actions that are Talents have it. */
-const modifiersField = () => new ArrayField(new SchemaField({ spec: str(), when: choice({ always: "Always", outOfTurn: "When used out of your turn" }, "always"), critical: str(), effects: str() }));
 const traitsField = choices => new SetField(new StringField({ required: true, blank: false, choices }));
-const traitSet = () => new SetField(new StringField({ required: true, blank: false, choices: TWOD12.traits }));
-/** The traits an effect setting looks for: the traits, and the roll kinds (Check, Save, Attribute Action). */
-const predSet = () => new SetField(new StringField({ required: true, blank: false, choices: { ...TWOD12.traits, ...TWOD12.rollKinds } }));
 const attrSet = () => new SetField(new StringField({ required: true, blank: false, choices: TWOD12.attributes }));
+/** Unified Details rules host fields: canonical rules[], stored flag, and auto-built hover text (v0.0.605, Pack 1). */
+const rulesFields = () => ({ rules: new ArrayField(new ObjectField()), rulesOn: bool(), autoHover: str() });
 
 export class CharacterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
@@ -369,7 +365,8 @@ export class SpeciesData extends foundry.abstract.TypeDataModel {
       // pickHealth: the player chooses which threshold gets the bigger bonus (Human +3 / +2): the bigger one is typed as the Vigor bonus.
       bodyMod: sint(), mindMod: sint(), pickHealth: bool(), speed: int(5), reach: int(1, 0), size: int(3, 1),
       steadiness: int(0, 0),   // v0.0.169: resistance to being moved (Dwarf 1, the others 0)
-      chosen: attrSet()
+      chosen: attrSet(),
+      ...rulesFields()
     };
   }
 }
@@ -430,21 +427,12 @@ export class FeatureData extends foundry.abstract.TypeDataModel {
       talents: int(0, 0),
       // v0.0.187: an Escalation Passive (the Features tab shows it in its Escalation section).
       escalationPassive: bool(),
-      // v0.0.409 (pack F2, the Paladin's passives): small hooks the system reads while the passive works (its rung reached: escblock.mjs passiveThreshold):
-      //   { kind: "reactionGuard", traits: ["divine"], formula: "1+pow" } (Armor of Faith); { kind: "apCost", markKind: "judge", ap: 1, cost: 0 } (Roving
-      //   Judgment); { kind: "rapMore", n: 1 } (Tireless Vigil); { kind: "setupAdvance", traits: ["divine"], n: 3 } (Hallowed Stance); { kind: "markSpeed", by: 2 }
-      hooks: new ArrayField(new ObjectField()),
       escalationRung: int(0, 0),   // v0.0.409 (pack F2): an Escalation ability's rung (2, 4 or 6; the card's Escalation), when no class section names it
       automation: choice(TWOD12.automationRanks, ""), automationNote: str(),   // v0.0.215: what is done by hand (the diamond tooltip)
-        // v0.0.189: Not implemented / Bronze / Silver / Gold
-      // Defense bonuses: +bonus to the DC of actions that roll "vs" this attribute (and carry all the listed tags, e.g. "pushed").
-      // A passive: settings that work by themselves while the creature has it (always, or while its Escalation is at least passiveEscalation).
-      settings: settingsField(), ...rulesFields(),   // v0.0.323 (PACK EFFECT-SHEET)
-      defenses: new ArrayField(new SchemaField({ attr: choice(TWOD12.defenseKinds, "body"), bonus: sint(1), tags: str() }))   // attr: what it raises (every Defense, Armor, Ward or one Vs. Attribute)
+      ...rulesFields()
     };
   }
   static migrateData(source) {
-    migrateSettings(source); migrateRules(source, "feature");   // v0.0.323
     if (source && source.escalationPassive === undefined && /escalation/i.test(String(source.category ?? ""))) source.escalationPassive = true;   // v0.0.187
     return super.migrateData(source);
   }
@@ -461,7 +449,6 @@ export class ActionData extends foundry.abstract.TypeDataModel {
   /** v0.0.186: Mark Quarry marked by its category before; now by its "Marks the target" box. */
   static migrateData(source) {
     if (source && source.marksTarget === undefined && source.category === "Marked Quarry") source.marksTarget = true;
-    migrateSettings(source); migrateRules(source, "action");   // v0.0.355 (PACK ACTION-SHEET): an Action holds rules, as a Feature does
     return super.migrateData(source);
   }
   /** An Action with an Area always has the Area trait (see the Area trait). */
@@ -527,7 +514,6 @@ export class ActionData extends foundry.abstract.TypeDataModel {
         ht: str()   // Hazardous Terrain patterns of the area it leaves ("entering+turn"; empty: none)
       }),
       prerequisites: str(),
-      modifiers: modifiersField(),
       vs: choice(TWOD12.vsChoices),
       // the core rework batch 2 (book, Chapter 2, Effect Timing): the card's Bloodied and Strained lines: after the Tiers (this Action's damage counts)
       // or above the roll ("Before": the target must already be so); their buttons run after the damage lands on a target in that state (ccdamage.mjs)
@@ -550,9 +536,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       weaponUse: choice(TWOD12.weaponUses, ""),
       weaponNeeds: choice(TWOD12.weaponNeeds, ""),   // v0.0.444: the property its weapon must have (Darting Blade: Light)   // v0.0.207: which weapon a Weapon Action uses (Pummel: only the Fists; Leg Sweep: a kick)
       automation: choice(TWOD12.automationRanks, ""), automationNote: str(),   // v0.0.215: what is done by hand (the diamond tooltip)
-        // v0.0.189   // v0.0.186: using it marks the targeted creature (Mark Quarry); settings "only against my marked target" read the mark
-      // v0.0.355 (PACK ACTION-SHEET, the audit's D17): what its owner has by itself while it has the Action (the rules list of an Effect, a Feature or a Talent)
-      settings: settingsField(), ...rulesFields(),
+      ...rulesFields(),
       versions: new ArrayField(
         new SchemaField({
           ap: int(1, 0),   // 0: a 0 AP Action (only on your turn), or a 0R Reaction
@@ -605,8 +589,8 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       actions: new ArrayField(str()),
       wielded: bool(),
       hand: str(),   // v0.0.208: the hand that holds it, "main" or "off" (empty: by order; a two-handed grip uses both)
-      dmgMods: str(""),   // v0.0.333 (PACK RWI): Immune / Resist / Weak it gives while wielded (a shield, a warded blade)
-      dropped: bool()   // v0.0.139: on the ground (not in hand, not worn); Worn = not wielded and not dropped
+      dropped: bool(),   // v0.0.139: on the ground (not in hand, not worn); Worn = not wielded and not dropped
+      ...rulesFields()
     };
   }
 }
@@ -618,10 +602,9 @@ export class ArmorData extends foundry.abstract.TypeDataModel {
       description: new HTMLField(),
       category: choice({ light: "Light", medium: "Medium", heavy: "Heavy" }, "light"),
       bonus: sint(0), ward: int(0, 0),
-      properties: str(),   // free text for now (Resist, Bulky, Noisy...: not automated yet)
       worn: bool(),
-      dmgMods: str(""),   // v0.0.333 (PACK RWI): Immune / Resist / Weak it gives while worn ("Resist 2 Fire, Immune Cold"; the actor field's format)
-      dropped: bool()   // v0.0.139: on the ground; not worn and not dropped = Carried
+      dropped: bool(),   // v0.0.139: on the ground; not worn and not dropped = Carried
+      ...rulesFields()
     };
   }
 }
@@ -630,7 +613,7 @@ export class ArmorData extends foundry.abstract.TypeDataModel {
 export class GearData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const num = () => new NumberField({ required: true, nullable: false, initial: 0, min: 0 });
-    return { description: new HTMLField(), quantity: int(1, 0), weight: num(), cost: num() };
+    return { description: new HTMLField(), quantity: int(1, 0), weight: num(), cost: num(), ...rulesFields() };
   }
 }
 
@@ -641,10 +624,7 @@ export class TalentData extends foundry.abstract.TypeDataModel {
       traits: traitsField(TWOD12.actionTraits), requirements: str(), actions: new ArrayField(str()),
       // A choice: when the item is granted, the player picks "choiceCount" of these (Actions, Features or Talents).
       choiceLabel: str(), choiceCount: int(1, 1), choiceOptions: new ArrayField(str()),
-      // Talents that modify other Actions: which Actions (a name, "category:Weapon Technique" or "trait:strike"), when, and what they add.
-      modifiers: modifiersField(),
-      // A passive, as on a Feature.
-      settings: settingsField(), ...rulesFields(),   // v0.0.323 (PACK EFFECT-SHEET)
+      ...rulesFields(),
       // v0.0.186 (pack C-a; book 16-talents.md): the Category (Combat, Mobility, Magic, Skill), the Prerequisites as data the Talent picker checks
       // (each a Talent by name, a Level, an Action with a trait, an Attribute at a value, or Other: free text, not checked; all of them, or any one),
       // and a theme tag (Unarmed, Great Weapon, Marksman, Divine) the picker can filter by. "requirements" stays as the old free text.
@@ -652,12 +632,10 @@ export class TalentData extends foundry.abstract.TypeDataModel {
       prereqs: new ArrayField(new SchemaField({ kind: choice(TWOD12.prereqKinds, "talent"), name: str(), value: int(0) })),
       prereqMode: choice({ all: "all of these", any: "any one of these" }, "all"),
       automation: choice(TWOD12.automationRanks, ""), automationNote: str(),   // v0.0.215: what is done by hand (the diamond tooltip)
-        // v0.0.189
       theme: str()
     };
   }
   static migrateData(source) {
-    migrateSettings(source); migrateRules(source, "talent");   // v0.0.323
     // v0.0.186: "Combat Talent" in the Category becomes the Category field.
     const m = /^\s*(combat|mobility|magic|skill)\s+talent\s*$/i.exec(String(source?.category ?? ""));
     if (m && source.group === undefined) { source.group = m[1].toLowerCase(); source.category = "Talent"; }
@@ -665,110 +643,18 @@ export class TalentData extends foundry.abstract.TypeDataModel {
   }
 }
 
-/** v0.0.323 (PACK EFFECT-SHEET): the rules list (the Details tab's source), whether it is stored (rulesOn), the hover card built from it. */
-const rulesFields = () => ({ rules: new ArrayField(new ObjectField()), rulesOn: bool(), autoHover: str() });
-/** The settings of an Effect (and of a Feature's or Talent's passive, v0.0.125): what it does. */
-const settingsField = () => new ArrayField(new SchemaField({
-        type: choice(TWOD12.effectSettings, "note"),
-        attrs: attrSet(), title: str(), text: str(),
-        bright: int(0), dim: int(0), color: str(),
-        // v0.0.247 (Lucas: Smite's light was far too bright): the light's intensity (Foundry's alpha, 0 to 1; 0.5 is Foundry's default) and animation
-        lightAlpha: new NumberField({ required: true, nullable: false, initial: 0.5, min: 0, max: 1 }), lightAnim: str(), lightSpeed: int(5, 0), lightIntensity: int(5, 0),
-        boons: int(0), banes: int(0), bbName: choice({ "": "", field: "Field", pressure: "Pressure", support: "Support" }, ""), empowered: int(0), enfeebled: int(0), byValue: bool(), predicate: str(), all: predSet(), any: predSet(), none: predSet(), from: traitSet(),
-        // Bonus Damage: an instance added to the damage of the next matching action, on the listed tiers (none = all).
-        dmg: str(), dmgPool: choice(TWOD12.pools, "B"), dmgSub: choice({ ...TWOD12.subtypes, W: "The weapon's" }), tiers: new SetField(new StringField({ choices: ["t1", "t2", "t3"] })), fxUuid: str(),
-        // Boons and banes that apply to rolls made AGAINST the creature with the effect (Prone).
-        against: bool(),
-        // Speed: "override" replaces it with the formula, "add" adds the formula to it.
-        speedMode: choice({ override: "Override", add: "Add" }, "add"), speedFormula: str(),
-        // Grant: lets the creature use an Action (a name, "category:Weapon Technique" or "trait:strike") a number of times, for this AP cost.
-        grantAction: str(), grantCount: int(1, 1), grantAp: int(0, 0), grantDistinct: bool(), grantWait: bool(), halfT3: bool(),   // v0.0.540 grantWait: a Reaction's granted use waits on the HUD (Slip Away's Interact), never used at once   // v0.0.261 (Covering Shot): on a Tier 3, the target's next damage is halved (the Half button lit); v0.0.263: halfOn says on which result (halfT3 is read as "t3")
-        // v0.0.264 (Lucas): "On [grantOn], [grantDo]": the target's next damage halved (Covering Shot), or a line (grantText) on the granted use's card for those results. halfOn: v0.0.263's field, read as grantOn.
-        grantOn: choice(TWOD12.grantOnChoices, ""), grantDo: choice(TWOD12.grantDoChoices, "half"), grantText: str(), halfOn: choice(TWOD12.grantOnChoices, ""),
-        grantOn2: choice(TWOD12.grantOnChoices, ""), grantDo2: choice(TWOD12.grantDoChoices, "text"), grantText2: str(),   // v0.0.266 (Lucas, Overwatch): a second "and on [a result], ..." line
-        coverLevels: new SetField(new StringField({ choices: ["low", "medium", "high"] })),   // v0.0.266 (Lucas, Aim): the cover levels the creature's matching Actions ignore
-        // v0.0.261 (Consecrated Ground): Zone: the placed area holds it; who is inside gains the Effect (fxUuid) while inside, or heals this at the start of each of their turns
-        zoneWho: choice({ allies: "Allies", enemies: "Enemies", all: "Everyone" }, "allies"), zoneHeal: str(),
-        inlineAction: str(),   // v0.0.249 (Lucas, inline Actions): the Action (a uuid or a name) the creature has while the effect lasts (Beacon's Step)
-        // Defense: +N (or -N) to every Defense, Armor, Ward or one Vs. Attribute. Bonuses don't add up: the highest bonus and the highest penalty count.
-        defKind: choice(TWOD12.defenseKinds, "all"), defValue: sint(1),
-        // A passive's own Escalation minimum (0: always); an Effect ignores it.
-        minEscalation: int(0, 0),
-        // Aura: an area around the creature that follows it; whoever is inside gains the Effect (fxUuid).
-        auraSize: int(1, 1), auraWho: choice({ allies: "Allies", enemies: "Enemies", all: "Everyone" }, "allies"), auraSelf: bool(),
-        auraOutline: str(), auraFill: str(),   // colors on the map ("#rrggbb"; empty: the default of who it affects)
-        // On damage: when the creature deals damage of this subtype to a creature with this Tag, that creature gains the Effect (fxUuid).
-        trigSub: choice(TWOD12.subtypes), trigTag: str(),
-        // v0.0.186 (pack C-a), general automation that replaces the code that tested a card's name:
-        //   oncePerRound: Boons and Banes or Bonus Damage only on the first matching Action of each turn-cycle (Killer's Focus, Radiant Zeal, Elusive);
-        //   vsMarked: only against the creature this one marked (Marked Quarry, Hunter's Focus);
-        //   ignore: a Bane rule this creature ignores on matching Actions (Long Draw, Steady Nerves, Sharpshooter);
-        //   rally: each Rally Point used by this creature (and its allies within rallyRange squares) heals rallyBonus more (Font of Mercy).
-        oncePerRound: bool(), vsMarked: bool(),
-        ignoreRule: choice(TWOD12.ignoreRules, "rangeBane"),
-        rallyBonus: str(), rallyRange: int(0, 0),
-        // v0.0.207 (editability sweep), more general automation:
-        //   message: a chat message (text; {name} the creature, {mark} its marked creature) at a moment (msgWhen), to msgTo, with a button that
-        //     uses the Action msgAction for msgAp AP (a free use: no Frequency); Marked Quarry's reminders;
-        //   weaponprop: this creature's Fists (or weapons) don't have the property wpProp (Brawler: Non-threatening);
-        //   mastery: choose one weapon with the trait mstTrait, it starts at mstValue Mastery (Sharpshooter, Bow Mastery).
-        msgWhen: choice(TWOD12.messageWhen, "encounter"), msgTo: choice(TWOD12.messageTo, "owners"), msgAction: str(), msgAp: int(0, 0),
-        msgReaction: bool(),   // v0.0.525 (B3-022, Judge's 0R): the button's use is a Reaction (Staggered stops it; its card says "0R")
-        wpWhich: choice(TWOD12.propWeapons, "fists"), wpProp: choice(TWOD12.removableProps, "nonthreatening"),
-        mstTrait: choice(TWOD12.weaponTraits, "projectile"), mstValue: int(3, 0),
-        // v0.0.243 (pack R): eschook: the class's Escalation hook: once an encounter, when hookWhen happens (an ally within hookRange squares becomes
-        //   Bloodied or goes Down; the creature it marked goes Down), the creature's Escalation rises by 1 (Kindled Wrath, Thrill of the Kill).
-        hookWhen: choice(TWOD12.escHookWhen, "allyState"), hookRange: int(5, 0),
-        // v0.0.314 (pack AU): Boons and Banes only against creatures other than the effect's origin (Taunted), or only against it;
-        //   bleed: damage at the end of each of the creature's turns (dmg, dmgPool, dmgSub; attrs: the Save's Attributes; bleedDc: its DC).
-        vsOrigin: choice(TWOD12.vsOriginChoices, ""), bleedDc: int(13, 0),
-        // v0.0.346 (v0.0.345's field was missing here, so Foundry dropped it): a Movement limit refuses ("cant") or is Difficult Terrain ("difficult", Frightened);
-        // dmgSub "W" (above): Bonus Damage of the weapon's subtype (Marked Quarry)
-        moveHow: choice({ cant: "Not allowed", difficult: "Difficult Terrain" }, "cant"),
-        // v0.0.320 (pack AU part 2): resist: Resist N / Weak N / Immune of a subtype (dmgSub) while it is on the creature (the highest of each counts);
-        //   freqmore: more uses of a Frequency (the Elite ladder: Round Specials twice a round, Encounter Specials a second time).
-        rwKind: choice(TWOD12.rwKinds, "resist"), rwValue: int(1, 0), fmWhich: choice(TWOD12.freqMore, "round"),
-        // v0.0.323 (PACK EFFECT-SHEET; fxrules.mjs compile): the rule it came from, "Next one only" (spend), its own "While they see the origin" (seen),
-        //   Empowered "Increase by" (empMode), a Defense or Speed bonus's kind and name (defMode, defName), an Aura's formula size and "Shown on the map",
-        //   On damage's pool (trigPool), "All range Banes" (rangeAll)
-        ruleId: str(), spend: bool(), seen: bool(), empMode: choice({ set: "Set to", inc: "Increase by" }, "set"), defMode: choice({ bonus: "A bonus", inc: "An increase", set: "Set to" }, "bonus"),
-        defName: str(), sizeFormula: str(), trigPool: str(), auraShow: bool(true), rangeAll: bool(),
-        areaRows: new ObjectField(),   // v0.0.327 (PACK ZONE): an Aura's rows (Carries, Heals, Hazard, Difficult Terrain), each with its Who
-        valFormula: str()   // v0.0.324: a Defense's or a Resist / Weak's amount as a formula (@origin.pow...), read when it counts
-      }));
-
 export class EffectData extends foundry.abstract.TypeDataModel {
-  static migrateData(source) { migrateSettings(source); migrateRules(source, "effect"); migrateZone(source); return super.migrateData(source); }
   static defineSchema() {
     return {
       description: new HTMLField(),
-      hover: str(),   // short text shown on the chip of this effect in a roll (empty: the start of the description)
+      hover: str(),   // short text shown on the chip of this effect in a roll (empty: autoHover / description)
       isCondition: bool(),
-      valued: bool(),   // a condition with a value (Empowered 2): the value is kept on the effect on the creature
+      valued: bool(),   // a condition with a value (Vulnerable 2): the value is kept on the effect on the creature
       selfApplied: bool(),
-      automation: choice(TWOD12.automationRanks, ""), automationNote: str(),   // v0.0.215: what is done by hand (the diamond tooltip)
-        // v0.0.189
-      minEscalation: int(0, 0),   // a passive that works only while its owner's Escalation is at least this (0: always)
-      // v0.0.314 (pack AU, the conditions as items): general rules a condition can have.
-      //   whileSeen: it works only while the creature sees its origin (Frightened); noReactions: the creature can't use Reactions (Staggered);
-      //   loseAp: when applied, the creature loses its value in AP (the rest from its next regain), then it ends (Dazed);
-      //   endsWithOrigin: it ends when its origin goes Down or Unconscious (Grabbed).
-      whileSeen: bool(), noReactions: bool(), loseAp: bool(), endsWithOrigin: bool(),
-      // v0.0.316 (Lucas): its origin is the creature that used the Action (a card's chip); off, or with no Action behind it, it asks (a token on the map)
-      originFromUser: bool(),
-      linked: str(),   // other conditions this one brings with it, by name ("Hindered"); they end when this one does
-      conditions: new ArrayField(new SchemaField({ uuid: str(), name: str(), value: int(1, 0), valued: bool(), mode: choice({ set: "The highest counts", increase: "Increase the value", halfLevel: "Half the creature's level, rounded up (Squeezing)" }, "set") })),   // conditions this effect applies, each with its value; they end when this one does
+      automation: choice(TWOD12.automationRanks, ""), automationNote: str(),
       duration: new SchemaField({ type: choice(TWOD12.durationTypes, ""), rounds: int(1, 1) }),
-      settings: settingsField(),
-      // v0.0.323 (PACK EFFECT-SHEET): the Details tab's rules and Ends (fxrules.mjs), the source of the settings and fields above once stored (rulesOn);
-      //   autoHover: the hover card built from them ({origin} filled in when applied); saveEnd: Ends' "A Save"
-      ...rulesFields(), ends: new ObjectField(), saveEnd: new ObjectField(),
-      // v0.0.327 (PACK ZONE): "Where it is": on a creature (its rules) or on the map (a Zone: its area, what it does inside, its colors; fxrules.mjs normZone)
-      where: choice({ creature: "On a creature", map: "On the map (a Zone)" }, "creature"), zone: new ObjectField(),
-      // The effect ends after an action with any of these traits is used.
-      expireOn: new SetField(new StringField({ required: true, blank: false })),   // traits, or "__name:smite" (an Action by name)
-      // When on, the effect ends only after an action that has ALL the listed traits (otherwise any one of them).
-      expireAll: bool()
+      ...rulesFields(), ends: new ObjectField(), lifecycle: new ObjectField(),
+      where: choice({ creature: "On a creature", map: "On the map (a Zone)" }, "creature"), zone: new ObjectField()
     };
   }
 }

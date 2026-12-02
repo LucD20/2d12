@@ -8,7 +8,7 @@ resolved: true | the card says it: true
 before: Resolve and arrows for the GM only: true | combat start posts it: true | @Use names its creature: true
 the rule: move closer difficult | Moving closer to the Ogre is Difficult Terrain. | label: Closer: Difficult Terrain
 compiled: closer difficult | the old one stays a refusal: cant
-the Daunted condition: {"type":"move","text":"closer","moveHow":"difficult"} | true
+the Daunted condition: {"moveDir":"closer","moveHow":"difficult","sees":true} | true
 the cost counts it: true | no refusal for it: true
 the line's label: Daunted of Ogre Chieftain: moving closer is Difficult Terrain | Daunted of Ogre Chieftain: not seen (no effect now)
 pool line: 9 Pi | two subtypes: 6 Sl + 4 Fi

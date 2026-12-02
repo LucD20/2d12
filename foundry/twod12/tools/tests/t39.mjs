@@ -34,5 +34,5 @@ await us.markUsed(actor, enc); combat.round = 5; console.log("Encounter action l
 // 5. effect item from an active effect
 const dr = await import(ROOTURL + "module/drag.mjs");
 const ae = { name: "Smite (3)", img: "i.svg", flags: { twod12: { modifiers: [{ boons: 1, banes: 0, all: ["strike"], any: [], none: [] }], notes: [{ attrs: ["body"], title: "T", text: "x" }], bonuses: [], description: "<p>d</p>" } } };
-const e1 = dr.effectItemData(ae); console.log("effect item (fallback):", e1.type, e1.system.settings.map(s => s.type).join(","));
-ae.flags.twod12.source = { description: "<p>src</p>", settings: [{ type: "light" }] }; console.log("effect item (source):", dr.effectItemData(ae).system.settings[0].type);
+const e1 = dr.effectItemData(ae); console.log("effect item (fallback):", e1.type, e1.system.rules.map(r => r.kind).join(","));
+ae.flags.twod12.source = { description: "<p>src</p>", settings: [{ type: "light" }] }; console.log("effect item (source):", dr.effectItemData(ae).system.rules[0].kind);

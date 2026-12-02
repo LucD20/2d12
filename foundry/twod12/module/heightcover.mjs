@@ -5,6 +5,7 @@
 // the status). Nothing is applied: boons and banes are put on the roll by hand. Nothing is stored: the blocks last while the window is open.
 // Units are squares; a creature is as tall as it is wide (Movement, Elevation); the starting heights are the tokens' elevations.
 import { COVER_LABELS, segmentHitsRect } from "./cover.mjs";
+import { hasCore } from "./rulequery.mjs";
 
 const INSET = 0.04, EPS = 0.001;
 const CORNER_KEYS = ["tl", "tr", "bl", "br"];
@@ -157,7 +158,7 @@ export class HeightCover extends ApplicationV2 {
     if (existing?.rendered) { existing.bringToFront?.(); return existing; }
     const st = { nameA: attacker.name, nameT: target.name, imgA: attacker.document.texture?.src ?? "", imgT: target.document.texture?.src ?? "",
       wA: attacker.document.width, wT: target.document.width, hA: (Number(attacker.document.elevation) || 0) / unit, hT: (Number(target.document.elevation) || 0) / unit,
-      dist: flatSquares(attacker, target, gs), blocks: {}, origin: "center", leaning: !!target.actor?.statuses?.has?.("leaning"), flipped: false };
+      dist: flatSquares(attacker, target, gs), blocks: {}, origin: "center", leaning: hasCore(target.actor, "cornerPeek") || !!target.actor?.statuses?.has?.("leaning"), flipped: false };
     const app = new HeightCover({ id, window: { title: `Cover height: ${attacker.name} \u2192 ${target.name}` } });
     app.st = st;
     app._paint = null;

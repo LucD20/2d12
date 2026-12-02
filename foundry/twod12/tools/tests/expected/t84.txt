@@ -37,7 +37,7 @@ Empowered 1 is there, a rider of 1: stays 1: Empowered 1 1 [empowered], Dreadful
 Empowered 1 is there, a rider of 3: raised to 3: Empowered 3 3 [empowered], Great Fervor
 a rider that doesn't exist, itself, or empty is harmless: Broken Link
 --- the Token HUD
-the HUD applies a valued condition at 1: apply Item.Empowered with {"value":1} | apply Item.Enfeebled with {"value":1} | own prone
+the HUD applies a valued condition at 1: apply Item.Empowered with {"value":1} | apply Item.Enfeebled with {"value":1}
 valued helpers: true false false
 click +1: 3 | right-click twice: 1 | at 1, right-click: deleted
 

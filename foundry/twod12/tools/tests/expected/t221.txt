@@ -1,10 +1,10 @@
---- the setting: what it becomes on the creature (appliedFlags)
+--- the setting: what it becomes as canonical rules (rulequery.mjs)
 dmgMods [{"kind":"resist","sub":"Fi","n":3},{"kind":"weak","sub":"Ho","n":2},{"kind":"immune","sub":"Co","n":0}] | freqMore ["encounter"] (no subtype or a 0 Resist: nothing)
-The creature has Resist 3 Fire. | Resistance Fire 3
-The creature has Weak 2 Holy. | Weakness Holy 2
-The creature has Immune Cold. | Immunity Cold
-While this works, its own Round Actions (not the Basic Actions) can be used twice per turn-cycle. | Own Round Actions twice per turn-cycle
-While this works, its own Encounter Actions can be used a second time. | Own Encounter Actions a second time
+Has Resist 3 Fire.
+Has Weak 2 Holy.
+Has Immune Cold.
+Its own Round Actions (not the Basic Actions) can be used twice per turn-cycle.
+Its own Encounter Actions can be used a second time.
 --- merged with the creature's own line: the highest of each counts (Ch. 1, Stacking)
 {"resist":{"Fi":5},"weak":{"Ho":1},"immune":["Ps"]}
 a lower one doesn't replace a higher one: {"resist":{"Fi":5},"weak":{},"immune":[]}

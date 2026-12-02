@@ -19,7 +19,7 @@ tagSetting = null; console.log("the setting is not registered: the starting list
 const orc = { system: { tags: new Set(["unholy", "humanoid"]) } };
 console.log("hasTag:", C.hasTag(orc, "Unholy"), C.hasTag(orc, " UNHOLY "), C.hasTag(orc, "Holy"), "| no tags:", C.hasTag({ system: {} }, "Unholy"), C.hasTag(null, "Unholy"), "| a plain list:", C.hasTag({ system: { tags: ["beast"] } }, "Beast"));
 const data = fs.readFileSync(ROOT + "module/data.mjs", "utf8");
-console.log("the data model: a set of tags:", data.includes("tags: new SetField(new StringField({ required: true, blank: false }))"), "| migrates text:", data.includes("source.tags = migrateTags(source.tags)"), "| conditions on an effect:", data.includes("conditions: new ArrayField(new SchemaField({ uuid: str(), name: str(), value: int(1, 0), valued: bool(), mode: choice("), "| a valued condition:", data.includes("valued: bool()"));
+console.log("the data model: a set of tags:", data.includes("tags: new SetField(new StringField({ required: true, blank: false }))"), "| migrates text:", data.includes("source.tags = migrateTags(source.tags)"), "| canonical rules on an effect:", data.includes("...rulesFields()"), "| a valued condition:", data.includes("valued: bool()"));
 const sheet = fs.readFileSync(ROOT + "templates/actor-sheet-pc.hbs", "utf8");
 console.log("the NPC sheet: a multi-select of the tags:", sheet.includes('{{#each npcTags.have}}<span class="tchip">') && sheet.includes('<select class="tagadd"'));
 // ---------------------------------------------------------------- who moves

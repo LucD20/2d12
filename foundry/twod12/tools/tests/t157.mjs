@@ -41,7 +41,7 @@ await a3.setFlag(F, "fxOnce", { [key]: [3, 1] });
 console.log("Vanish used this round:", X.passiveState(a3, elu, 1), "| next round after its turn:", (game.combat.round = 4, game.combat.turn = 1, X.passiveState(a3, elu, 1)));
 game.combat = null;
 console.log("--- Granted ticket badges");
-const fx = name => { const d = doc(name, "effect"); const fl = { bonuses: (d.system.settings ?? []).filter(x => x.type === "bonusdamage").map(x => ({ dmg: x.dmg, dmgPool: x.dmgPool, dmgSub: x.dmgSub, tiers: x.tiers ?? [], text: x.text ?? "" })) }; return { getFlag: (s, k) => fl[k] }; };
+const fx = name => { const d = doc(name, "effect"); const fl = { rules: d.system.rules ?? [] }; return { flags: { twod12: fl }, getFlag: (s, k) => fl[k] }; };
 for (const [n, g] of [["Pinning Shot", { distinct: false, boons: 0 }], ["Double Shot (2 Attacks)", { distinct: true, boons: 0 }], ["Twin Shot", { distinct: false, boons: 0 }]]) { const b = X.grantBadges(g, fx(n)); console.log(`${n}: ${JSON.stringify(b.short)} | ${JSON.stringify(b.long)}`); }
 const src = f => fs.readFileSync(ROOT + f, "utf8"), tpl = src("templates/actor-sheet-pc.hbs"), sh = src("module/actor-sheets.mjs");
 console.log("on both tabs:", (tpl.match(/\{\{> escblock\}\}/g) ?? []).length, "| Escalation Actions out of the list and the Favorites:", sh.includes('!i.getFlag("twod12", "basic") && !isEscAct(i)') && sh.includes('!(Number(i.system?.escalation) > 0)).map(actRow), esc,'), "| collapse remembered per sheet:", sh.includes('game.user.setFlag("twod12", "escOpen", all)'), "| narrow sheet rules:", src("styles/system.css").includes("@container (max-width: 440px)"));

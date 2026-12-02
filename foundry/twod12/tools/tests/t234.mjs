@@ -38,7 +38,8 @@ console.log("compiled:", back.text, back.moveHow, "| the old one stays a refusal
 const { docs: docs0 , OLD_CLASS_DOCS } = await import(ROOTURL + "tools/content.mjs");
 const docs = [...docs0, ...OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's
 const fr = docs.find(d => d.name === "Daunted");
-console.log("the Daunted condition:", JSON.stringify(fr.system.settings.find(x => x.type === "move")), "|", /closer to it is Difficult Terrain/.test(fr.system.description));
+const frMove = (fr.system.rules ?? []).find(r => r.kind === "limit" && r.moveDir);
+console.log("the Daunted condition:", JSON.stringify(frMove && { moveDir: frMove.moveDir, moveHow: frMove.moveHow, sees: frMove.sees }), "|", /closer to it is Difficult Terrain/.test(fr.system.description));
 const mv = src("module/move.mjs");
 console.log("the cost counts it:", mv.includes('moveLimitsOf(doc).some(l => l.how === "difficult" && moveLimitBreaks('), "| no refusal for it:", mv.includes('if (l.how === "difficult") continue;'));
 const FL = await import(ROOTURL + "module/fearline.mjs");

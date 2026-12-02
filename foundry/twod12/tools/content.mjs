@@ -10,6 +10,7 @@ globalThis.CONFIG = {};
 globalThis.game = { settings: { get: () => true } };
 const { parseTierFull, convertEffects, parseWeaponText, weaponSystemData } = await import("../module/gen.mjs");
 const { TWOD12 } = await import("../module/config.mjs");   // v0.0.407: talentsSetAside
+const { normRule, normEnds, normLifecycle } = await import("../module/fxrules.mjs");
 
 export const SYSTEM = "twod12";
 export const PACKS = {
@@ -44,116 +45,244 @@ const version = (ap, t1, t2, t3, effects = "", extra = {}) => {
 const noRoll = (ap, text, fxAll = []) => ({ ap, noTiers: true, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", effects: convertEffects(text), fx: { all: fxAll.map(u => ({ uuid: u, mode: "auto" })), t1: [], t2: [], t3: [] } });
 const tiered = (v, fx) => ({ ...v, fx: { all: [], t1: [], t2: [], t3: [], ...Object.fromEntries(Object.entries(fx).map(([k, list]) => [k, list.map(u => ({ uuid: u, mode: "auto" }))])) } });
 
-/* ------------------------------------------------------------------ Effects and Conditions */
-const speedSetting = (mode, formula) => ({ type: "speed", speedMode: mode, speedFormula: formula });
-const against = (boons, banes, any, bbName = "") => ({ type: "boonbane", against: true, boons, banes, bbName, all: [], any, none: [] });   // v0.0.301: bbName, the Boons' and Banes' name (Field...)
-// v0.0.186 (pack C-a): the general settings that replaced the code that tested card names (automation.mjs).
+/* ------------------------------------------------------------------ Effects and Conditions (Pack 2: canonical 10-kind rules + ends + lifecycle) */
+const R = (list = []) => list.map((r, i) => normRule({ id: `r${i + 1}`, ...r }));
+const E = (e = {}) => normEnds(e);
+const LC = (lc = {}) => normLifecycle(lc);
+const timeEnds = (mode = "", rounds = 1, extra = {}) => E({ ...(mode ? { time: { on: true, mode, rounds } } : {}), ...extra });
+const fxSys = (description, rules = [], { ends = {}, lifecycle = {}, ...extra } = {}) => {
+  const en = E(ends);
+  return { rulesOn: true, rules: R(rules), ends: en, lifecycle: LC(lifecycle), duration: { type: en.time.on ? en.time.mode : "", rounds: en.time.rounds }, description, ...extra };
+};
+const cond = (name, img, description, rules = [], extra = {}) => add("conditions", "effect", name, img, fxSys(description, rules, { isCondition: true, ...extra }), null);
+const rSpeed = (mode, val) => ({ kind: "value", stat: "speed", mode, val: String(val) });
+const rAgainst = (boons, banes, any = [], name = "", extra = {}) => ({ kind: "act", dir: "against", filter: { all: [], any, not: [] }, bb: { on: true, boons, banes, name, ...extra } });
+const rBy = (boons, banes, filter = {}, extra = {}) => ({ kind: "act", dir: "by", filter: { all: [], any: [], not: [], ...filter }, bb: { on: true, boons, banes, ...(extra.bb ?? {}) }, ...Object.fromEntries(Object.entries(extra).filter(([k]) => k !== "bb")) });
+const rDmg = (list, filter = {}, extra = {}) => ({ kind: "act", dir: extra.dir ?? "by", filter: { all: [], any: [], not: [], ...filter }, dmg: { on: true, list }, ...Object.fromEntries(Object.entries(extra).filter(([k]) => k !== "dir")) });
+const rLight = (bright, dim, extra = {}) => ({ kind: "sense", light: { on: true, bright, dim, color: "#ffd27a", alpha: 0.2, anim: "sunburst", aspeed: 2, aint: 3, ...extra } });
+const rGrantUse = (itemName, uses = 1, extra = {}) => ({ kind: "grant", itemType: "action", itemName, when: "lasts", amode: "uses", uses, ap: 0, ...extra });
+// Keep P/sBoon/sBonus/sIgnore/sMessage/sMastery helpers for legacy Feature entries until Pack 3 converts cards
 const P = (all = [], any = [], none = []) => ({ all, any, none });
 const sBoon = (boons, pred, extra = {}) => ({ type: "boonbane", boons, banes: 0, ...pred, ...extra });
 const sBonus = (dmg, pool, sub, pred, extra = {}) => ({ type: "bonusdamage", dmg, dmgPool: pool, dmgSub: sub, tiers: ["t1", "t2", "t3"], text: "", fxUuid: "", ...pred, ...extra });
 const sIgnore = (rule, pred, extra = {}) => ({ type: "ignore", ignoreRule: rule, ...pred, ...extra });
-// v0.0.207 (editability sweep): a chat message at a moment with an Action to offer (Marked Quarry), a Starting Mastery (Sharpshooter, Bow Mastery).
 const sMessage = (when, text, action = "", ap = 0, to = "owners") => ({ type: "message", msgWhen: when, text, msgAction: action, msgAp: ap, msgTo: to });
 const sMastery = (trait, value) => ({ type: "mastery", mstTrait: trait, mstValue: value });
-const cond = (name, img, description, settings, extra = {}) => add("conditions", "effect", name, img, { isCondition: true, duration: { type: "", rounds: 1 }, description, settings, ...extra }, null);
 const CI = id => `systems/twod12/icons/conditions/${id}.svg`;
-// v0.0.407 (Stage 0 in Foundry; book, Chapter 8; Lucas, 2026-11-13): Empowered has no value; Enfeebled is gone (Divine Power and Hallowed Dawn use a Bane on [Strike] Actions)
-cond("Empowered", CI("empowered"), "<p>The first time you deal damage on each of your turns, add 1d6! damage of the Action's pool and type (it explodes).</p>", []);
-cond("Hindered", CI("hindered"), "<p>Your Speed is halved, rounded down.</p>", [speedSetting("override", "floor(speed/2)")]);
-cond("Immobilized", CI("immobilized"), "<p>You can't use Move Actions or Evade. Unless otherwise specified, you can remove Immobilized by spending 1 AP [Move] and meeting the Action DC of the Action that Immobilized you (11 + the Modifier it used) with a Body or Instinct Check: the one Move Action you can use while Immobilized (the Break Free Basic Action).</p>", [speedSetting("override", "0")]);
-cond("Leaning", CI("leaning"), "<p>You calculate cover from one of your corners instead of the center, and your own cover is reduced by 1 level (Total → High → Medium → Low → none: leaning out of Total cover, you can be targeted). Click a corner of your square on the map to lean toward it: your token peeks out a little past it, unless a wall is in the way. It ends at the end of your turn, or when you stop Leaning (at any time on your turn, at no cost).</p>", []);
-cond("Prone", CI("prone"), "<p>Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane. You can't Evade. The only [Move] Actions you can use are Crawl and Stand.</p>", [against(1, 0, ["melee"], "field"), against(0, 1, ["ranged"], "field")]);
+// v0.0.407 (Stage 0 in Foundry; book, Chapter 8): Empowered has no value; Enfeebled is gone
+cond("Empowered", CI("empowered"), "<p>The first time you deal damage on each of your turns, add 1d6! damage of the Action's pool and type (it explodes).</p>", [
+  { kind: "act", dir: "by", emp: { on: true, mode: "set", emp: 1, enf: 0 } }
+]);
+cond("Hindered", CI("hindered"), "<p>Your Speed is halved, rounded down.</p>", [rSpeed("set", "floor(speed/2)")]);
+cond("Immobilized", CI("immobilized"), "<p>You can't use Move Actions or Evade. Unless otherwise specified, you can remove Immobilized by spending 1 AP [Move] and meeting the Action DC of the Action that Immobilized you (11 + the Modifier it used) with a Body or Instinct Check: the one Move Action you can use while Immobilized (the Break Free Basic Action).</p>", [
+  rSpeed("set", "0"),
+  { kind: "limit", blockDrag: true, blockActions: { on: true, traits: ["move"], basic: ["safeMovement"], exceptBasic: ["breakFree"] } },
+  { kind: "core", behavior: "forcedMoveLock" }
+]);
+cond("Leaning", CI("leaning"), "<p>You calculate cover from one of your corners instead of the center, and your own cover is reduced by 1 level (Total → High → Medium → Low → none: leaning out of Total cover, you can be targeted). Click a corner of your square on the map to lean toward it: your token peeks out a little past it, unless a wall is in the way. It ends at the end of your turn, or when you stop Leaning (at any time on your turn, at no cost).</p>", [
+  { kind: "core", behavior: "cornerPeek" }
+], { ends: { leave: { on: true } } });
+cond("Prone", CI("prone"), "<p>Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane. You can't Evade. The only [Move] Actions you can use are Crawl and Stand.</p>", [
+  rAgainst(1, 0, ["melee"], "field"),
+  rAgainst(0, 1, ["ranged"], "field"),
+  { kind: "limit", blockActions: { on: true, traits: ["move"], basic: ["safeMovement"], exceptBasic: ["crawl", "stand", "breakFree"] } },
+  { kind: "core", behavior: "lowPosture" }
+]);
 
-add("effects", "effect", "Hindered (until Move)", CI("hindered"), { duration: { type: "rounds", rounds: 1 }, expireOn: ["move"], description: "<p>For 1 round, the creature is Hindered until they use a Move Action. The effect lasts through that Move Action and ends once it is resolved.</p>", settings: [speedSetting("override", "floor(speed/2)")] }, "Conditions");
-const coldSetting = (dmg, tiers, text = "", fxUuid = "") => ({ type: "bonusdamage", dmg, dmgPool: "M", dmgSub: "Co", tiers, text, fxUuid, all: ["weapon"], any: [], none: [] });
+add("effects", "effect", "Hindered (until Move)", CI("hindered"), fxSys(
+  "<p>For 1 round, the creature is Hindered until they use a Move Action. The effect lasts through that Move Action and ends once it is resolved.</p>",
+  [rSpeed("set", "floor(speed/2)")],
+  { ends: timeEnds("rounds", 1, { action: { on: true, filter: { all: ["move"] } } }) }
+), "Conditions");
 // OT (book 2026-10-30): Rimebrand is a turn buff with no roll.
-add("effects", "effect", "Rimebrand", "icons/svg/frozen.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, description: "<p>Until the end of your turn, your [Weapon] Actions deal an extra [R] 1d4 Co, and the first one that deals damage on a Tier 3 makes the target Hindered (EoT).</p>", settings: [coldSetting("1d4", ["t1", "t2", "t3"]), coldSetting("", ["t3"], "Hindered (EoT)", uuidOf("conditions", "Hindered"))] }, "Lesser Blessing");
+add("effects", "effect", "Rimebrand", "icons/svg/frozen.svg", fxSys(
+  "<p>Until the end of your turn, your [Weapon] Actions deal an extra [R] 1d4 Co, and the first one that deals damage on a Tier 3 makes the target Hindered (EoT).</p>",
+  [rDmg([
+    { dice: "1d4", pool: "M", sub: "Co", tiers: [1, 2, 3] },
+    { dice: "", pool: "M", sub: "Co", tiers: [3], text: "Hindered (EoT)", fx: uuidOf("conditions", "Hindered") }
+  ], { all: ["weapon"] })],
+  { selfApplied: true, ends: timeEnds("eot", 1) }
+), "Lesser Blessing");
 
-const aimSetting = (n, all = ["ranged", "strike", "weapon"]) => ({ type: "boonbane", boons: n, banes: 0, all, any: [], none: [] });
-for (const n of [1, 2]) add("effects", "effect", `Precise Aim (${n} Boon${n === 1 ? "" : "s"})`, "icons/svg/target.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, expireOn: ["ranged", "projectile", "strike", "weapon"], expireAll: true, description: `<p>${n} Boon${n === 1 ? "" : "s"} on your next [Ranged, Projectile, Strike, Weapon] Action.</p>`, settings: [aimSetting(n, ["ranged", "projectile", "strike", "weapon"])] }, "Sharpshooter");
+for (const n of [1, 2]) add("effects", "effect", `Precise Aim (${n} Boon${n === 1 ? "" : "s"})`, "icons/svg/target.svg", fxSys(
+  `<p>${n} Boon${n === 1 ? "" : "s"} on your next [Ranged, Projectile, Strike, Weapon] Action.</p>`,
+  [rBy(n, 0, { all: ["ranged", "projectile", "strike", "weapon"] })],
+  { selfApplied: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["ranged", "projectile", "strike", "weapon"] } } }) }
+), "Sharpshooter");
 
 const bloodlustFrom = ["strike", "melee", "ranged", "weapon", "power", "divine", "focus", "handle", "move"];
-cond("Vulnerable", CI("vulnerable"), "<p>Actions against you gain as many Boons as the value of Vulnerable (Vulnerable 2: 2 Boons). Only the highest Vulnerable value applies.</p>", [{ ...against(1, 0, []), byValue: true }], { valued: true });
-cond("Slowed", CI("slowed"), "<p>Slowed always has a value. You regain that many fewer AP at the end of your turn (Slowed 2: you regain 2), and your most AP is lowered by the value too. You don't lose AP when you become Slowed, only the next time you regain AP. A card's Slowed with no other duration ends once it has cost you those AP. Desperate, Dying and Shattered make you Slowed 1 (or 1 more) while they last.</p>", [], { valued: true });
-cond("Quickened", CI("quickened"), "<p>Quickened always has a value. When your turn starts, you gain that many AP, and your most AP is higher by the value while you are Quickened. You don't gain AP when you become Quickened, only when your next turn starts. A card's Quickened with no other duration lasts that one turn. The extra AP you don't spend are lost with the others when you regain AP at the end of the turn.</p>", [], { valued: true });
-cond("Imperiled", CI("imperiled"), "<p>You barely avoided a Deadly Hazard (hanging from a ledge, at the lip of a lava pit...). All your Checks and Saves are Doomed, and you are Vulnerable 3. At the start of your turn you get back to safety, to a legal square next to the hazard, and stop being Imperiled; you are Slowed 1 for that turn. A creature can help you get to safety with the Interact Action (1 AP, Handle).</p>", [], { conditions: [{ uuid: uuidOf("conditions", "Vulnerable"), name: "Vulnerable", value: 3, valued: true }] });
-cond("Squeezing", CI("squeezing"), "<p>You stopped moving while squeezing through a space one rank smaller than you: you don't fit completely in the space you are in. All your Rolls are Doomed and you are Vulnerable equal to half your level (rounded up) until you move to a space where you fit completely. Each square you move while squeezing counts as Difficult Terrain. The GM applies this condition (it is not detected on the map).</p>", [], { conditions: [{ uuid: uuidOf("conditions", "Vulnerable"), name: "Vulnerable", value: 1, valued: true, mode: "halfLevel" }] });
-// v0.0.314 (pack AU; book, Chapter 8, the conditions pass): the eight conditions as items, each with general rules (data.mjs EffectData):
-// Daunted (Frightened until the core rework E1, 2026-11-21) works only while its creature sees the origin; Taunted's Bane counts only against creatures other than the origin; Sickened N's
-// Banes are on Body and Instinct Saves; Staggered blocks Reactions; Dazed N takes AP now; Grabbed brings Immobilized and ends when the holder
-// goes Down; Bleed is damage at the end of each turn (a card's own dice: @Condition[bleed|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap]); Blinded is
-// Foundry's blind status (no sight: twod12.mjs CONFIG.specialStatusEffects).
-const bb1 = (banes, extra = {}) => ({ type: "boonbane", boons: 0, banes, all: [], any: [], none: [], ...extra });
-cond("Daunted", CI("daunted"), "<p>Daunted is always <b>of</b> a source (the creature or object that applied it). While you see the source (Clear or Obscured to you), all your Rolls take 1 Bane, and every square that brings you closer to it is Difficult Terrain for you (Forced Movement ignores it). Out of your Sight (a wall, Darkness), the Bane and the Difficult Terrain stop until you see it again.</p>", [bb1(1), { type: "move", text: "closer", moveHow: "difficult" }], { whileSeen: true, originFromUser: true, endsWithOrigin: true, hover: "" });   // the core rework E2: ends when its source goes Down   // v0.0.323 (PACK EFFECT-SHEET): the Movement limit is a rule now; the hover card is built from the rules (its old text was the same words)
-// v0.0.412 (pack F3 part 2, Thwart Cut; book, Chapter 8): Pressed N, N Pressure Banes on its [Strike] rolls (the Pressure Banes cap at 2 together)
-cond("Pressed", CI("pressed"), "<p>Pressed always has a value, such as Pressed 1. Your [Strike] Actions take that many Pressure Banes (with your other Pressure Banes, at most 2).</p>", [bb1(1, { all: ["strike"], byValue: true, bbName: "pressure" })], { valued: true });
-// v0.0.409 (pack F2, Glare; book, Chapter 8): Half-Blinded, the system's status (senses.mjs perceive: Sight gives no better than Obscured)
-cond("Half-Blinded", CI("half-blinded"), "<p>Your Sight perceives no creature better than Obscured: a creature that would be Clear to you is Obscured (see Senses). Your other senses aren't affected.</p>", []);
-cond("Taunted", CI("taunted"), "<p>Taunted is always <b>by</b> a creature (the one that applied it). Your Actions against any creature other than it take 1 Bane. An Action whose targets include it takes no Bane from Taunted.</p>", [bb1(1, { vsOrigin: "not" })], { originFromUser: true, endsWithOrigin: true, hover: "1 Bane on your Actions against anyone but the creature that taunted you." });
-cond("Sickened", CI("sickened"), "<p>Sickened always has a value, such as Sickened 1. Your Body and Instinct Saves take that many Banes, and you can't eat, drink or swallow anything: no potions.</p>", [bb1(1, { all: ["__save"], attrs: ["body", "instinct"], byValue: true })], { valued: true });
-cond("Staggered", CI("staggered"), "<p>You can't use Reactions.</p>", [], { noReactions: true });
-cond("Dazed", CI("dazed"), "<p>Dazed always has a value, such as Dazed 1. When you become Dazed, you lose that many AP right away (on another creature's turn, from the AP you regained for your next turn). If you have fewer AP than the value, you lose the AP you have, and the rest is taken from the AP you regain at the end of your turn; then Dazed ends.</p>", [], { valued: true, loseAp: true });
-cond("Grabbed", CI("grabbed"), "<p>A creature within its Reach holds you (the one that applied it): you are Immobilized and Vulnerable 1 (a higher Vulnerable applies instead), and only the holder can Force Move or Reposition you. Grabbed ends when the holder lets go (no Action), leaves your Reach, goes Down or is Unconscious, or when you end Immobilized (1 AP [Move]: Break Free, a Body or Instinct Check against the Action DC of the Action that grabbed you). The holder can't use the hand or limb that holds you for anything else.</p>", [], { endsWithOrigin: true, originFromUser: true, linked: "Immobilized", conditions: [{ uuid: uuidOf("conditions", "Vulnerable"), name: "Vulnerable", value: 1, valued: true }] });   // v0.0.532 (Lucas, playtest 11; book, Chapter 8): Vulnerable 1 while held, ended with it
-cond("Blinded", CI("blinded"), "<p>You can't see: for your Sight, everything is Darkness. Creatures you only hear are Hidden to you, so your Actions against them are Doomed, and you can't target a creature you don't perceive. Any other Roll that needs sight is Doomed. Actions with the Area trait still affect the creatures in their area.</p>", []);
-// v0.0.414 (book, Chapter 8): Bleed is renamed Lingering (any damage type lingers); its key stays bleed (the status, the setting); Shake Off ends it
-cond("Lingering", CI("bleed"), "<p><b>Lingering X (Attributes)</b> is damage that keeps coming: at the end of each of your turns, you take X damage, rolled each time. It is Vigor damage when the Attributes are Bo/In and Resolve damage when they are Mi/Ap, unless the Lingering writes its pool. You can end it with the Shake Off Action (1 AP), on yourself or on a Lingering creature within your Reach: a Save with the better of the two Attributes against DC 13 (or the Lingering's DC). Tier 1: no effect. Tier 2: you take half the Lingering at the end of this turn, then it ends. Tier 3: it ends. Healing doesn't end a Lingering; the end of the encounter does.</p>", [{ type: "bleed", dmg: "1", dmgPool: "", dmgSub: "", attrs: ["body", "instinct"], bleedDc: 13 }], { hover: "Damage at the end of each of your turns; Shake Off (1 AP) and a Save end it." });
+cond("Vulnerable", CI("vulnerable"), "<p>Actions against you gain as many Boons as the value of Vulnerable (Vulnerable 2: 2 Boons). Only the highest Vulnerable value applies.</p>", [
+  rAgainst(1, 0, [], "", { byValue: true })
+], { valued: true });
+cond("Slowed", CI("slowed"), "<p>Slowed always has a value. You regain that many fewer AP at the end of your turn (Slowed 2: you regain 2), and your most AP is lowered by the value too. You don't lose AP when you become Slowed, only the next time you regain AP. A card's Slowed with no other duration ends once it has cost you those AP. Desperate, Dying and Shattered make you Slowed 1 (or 1 more) while they last.</p>", [
+  { kind: "ap", mode: "regain", amount: "-1", byValue: true, maxDelta: true, endAfterSpend: true }
+], { valued: true });
+cond("Quickened", CI("quickened"), "<p>Quickened always has a value. When your turn starts, you gain that many AP, and your most AP is higher by the value while you are Quickened. You don't gain AP when you become Quickened, only when your next turn starts. A card's Quickened with no other duration lasts that one turn. The extra AP you don't spend are lost with the others when you regain AP at the end of the turn.</p>", [
+  { kind: "ap", mode: "turnStart", amount: "1", byValue: true, maxDelta: true, endAfterSpend: true }
+], { valued: true });
+cond("Imperiled", CI("imperiled"), "<p>You barely avoided a Deadly Hazard (hanging from a ledge, at the lip of a lava pit...). All your Checks and Saves are Doomed, and you are Vulnerable 3. At the start of your turn you get back to safety, to a legal square next to the hazard, and stop being Imperiled; you are Slowed 1 for that turn. A creature can help you get to safety with the Interact Action (1 AP, Handle).</p>", [
+  { kind: "act", dir: "by", filter: { all: [], any: ["check", "save"], not: [] }, bb: { on: true, doomed: true } },
+  { kind: "grant", itemType: "effect", item: uuidOf("conditions", "Vulnerable"), itemName: "Vulnerable", valued: true, val: 3, valMode: "set", when: "lasts" },
+  { kind: "core", behavior: "hazardRescue" }
+]);
+cond("Squeezing", CI("squeezing"), "<p>You stopped moving while squeezing through a space one rank smaller than you: you don't fit completely in the space you are in. All your Rolls are Doomed and you are Vulnerable equal to half your level (rounded up) until you move to a space where you fit completely. Each square you move while squeezing counts as Difficult Terrain. The GM applies this condition (it is not detected on the map).</p>", [
+  { kind: "act", dir: "by", bb: { on: true, doomed: true } },
+  { kind: "limit", allTerrainDifficult: true },
+  { kind: "grant", itemType: "effect", item: uuidOf("conditions", "Vulnerable"), itemName: "Vulnerable", valued: true, val: 1, valMode: "halfLevel", when: "lasts" }
+]);
+// v0.0.314 (pack AU; book, Chapter 8, the conditions pass) -> Pack 2 canonical rules[] + ends:
+cond("Daunted", CI("daunted"), "<p>Daunted is always <b>of</b> a source (the creature or object that applied it). While you see the source (Clear or Obscured to you), all your Rolls take 1 Bane, and every square that brings you closer to it is Difficult Terrain for you (Forced Movement ignores it). Out of your Sight (a wall, Darkness), the Bane and the Difficult Terrain stop until you see it again.</p>", [
+  rBy(0, 1, {}, { gate: { sees: true } }),
+  { kind: "limit", gate: { sees: true }, moveDir: "closer", moveHow: "difficult" }
+], { originFromUser: true, ends: { originState: { on: true, states: ["down"] } }, hover: "" });
+cond("Pressed", CI("pressed"), "<p>Pressed always has a value, such as Pressed 1. Your [Strike] Actions take that many Pressure Banes (with your other Pressure Banes, at most 2).</p>", [
+  rBy(0, 1, { all: ["strike"] }, { bb: { byValue: true, name: "pressure" } })
+], { valued: true });
+cond("Half-Blinded", CI("half-blinded"), "<p>Your Sight perceives no creature better than Obscured: a creature that would be Clear to you is Obscured (see Senses). Your other senses aren't affected.</p>", [
+  { kind: "sense", sight: "obscured" }
+]);
+cond("Taunted", CI("taunted"), "<p>Taunted is always <b>by</b> a creature (the one that applied it). Your Actions against any creature other than it take 1 Bane. An Action whose targets include it takes no Bane from Taunted.</p>", [
+  rBy(0, 1, {}, { vs: "notorigin" })
+], { originFromUser: true, ends: { originState: { on: true, states: ["down"] } }, hover: "1 Bane on your Actions against anyone but the creature that taunted you." });
+cond("Sickened", CI("sickened"), "<p>Sickened always has a value, such as Sickened 1. Your Body and Instinct Saves take that many Banes, and you can't eat, drink or swallow anything: no potions.</p>", [
+  rBy(0, 1, { all: ["__save"] }, { attrs: ["body", "instinct"], bb: { byValue: true } }),
+  { kind: "limit", noConsumables: true }
+], { valued: true });
+cond("Staggered", CI("staggered"), "<p>You can't use Reactions.</p>", [
+  { kind: "limit", noReactions: "all" }
+]);
+cond("Dazed", CI("dazed"), "<p>Dazed always has a value, such as Dazed 1. When you become Dazed, you lose that many AP right away (on another creature's turn, from the AP you regained for your next turn). If you have fewer AP than the value, you lose the AP you have, and the rest is taken from the AP you regain at the end of your turn; then Dazed ends.</p>", [
+  { kind: "ap", mode: "loseNow", amount: "1", byValue: true, maxDelta: false, carryToRegain: true }
+], { valued: true });
+cond("Grabbed", CI("grabbed"), "<p>A creature within its Reach holds you (the one that applied it): you are Immobilized and Vulnerable 1 (a higher Vulnerable applies instead), and only the holder can Force Move or Reposition you. Grabbed ends when the holder lets go (no Action), leaves your Reach, goes Down or is Unconscious, or when you end Immobilized (1 AP [Move]: Break Free, a Body or Instinct Check against the Action DC of the Action that grabbed you). The holder can't use the hand or limb that holds you for anything else.</p>", [
+  { kind: "grant", itemType: "effect", item: uuidOf("conditions", "Immobilized"), itemName: "Immobilized", when: "lasts" },
+  { kind: "grant", itemType: "effect", item: uuidOf("conditions", "Vulnerable"), itemName: "Vulnerable", valued: true, val: 1, valMode: "set", when: "lasts" },
+  { kind: "core", behavior: "heldInReach" }
+], { originFromUser: true, ends: { originState: { on: true, states: ["down"] } } });
+cond("Blinded", CI("blinded"), "<p>You can't see: for your Sight, everything is Darkness. Creatures you only hear are Hidden to you, so your Actions against them are Doomed, and you can't target a creature you don't perceive. Any other Roll that needs sight is Doomed. Actions with the Area trait still affect the creatures in their area.</p>", [
+  { kind: "sense", sight: "none" }
+]);
+// v0.0.414 (book, Chapter 8): Bleed is renamed Lingering (any damage type lingers); its key stays bleed; Shake Off ends it
+cond("Lingering", CI("bleed"), "<p><b>Lingering X (Attributes)</b> is damage that keeps coming: at the end of each of your turns, you take X damage, rolled each time. It is Vigor damage when the Attributes are Bo/In and Resolve damage when they are Mi/Ap, unless the Lingering writes its pool. You can end it with the Shake Off Action (1 AP), on yourself or on a Lingering creature within your Reach: a Save with the better of the two Attributes against DC 13 (or the Lingering's DC). Tier 1: no effect. Tier 2: you take half the Lingering at the end of this turn, then it ends. Tier 3: it ends. Healing doesn't end a Lingering; the end of the encounter does.</p>", [
+  { kind: "moment", trigger: "turnEnd", do: "damage", dmg: "1", pool: "", sub: "" }
+], { ends: { save: { on: true, attr: "bodyinstinct", dc: "13", dcValue: 13, when: "shakeOff", t2: "halfEnd" } }, lifecycle: { stacking: "perSubtype" }, hover: "Damage at the end of each of your turns; Shake Off (1 AP) and a Save end it." });
 
-add("effects", "effect", "Bloodlust", "icons/svg/blood.svg", { selfApplied: true, duration: { type: "rounds", rounds: 1 }, description: "<p>For 1 round, your [Melee, Weapon] Actions are Empowered 1 and gain 2 Boons, and you take 1 Bane on Saves.</p>", settings: [
-  { type: "boonbane", boons: 2, banes: 0, all: ["melee", "weapon"], any: [], none: [] },
-  { type: "damagestep", empowered: 1, all: ["melee", "weapon"], any: [], none: [] },
-  { type: "boonbane", boons: 0, banes: 1, all: [], any: [], none: [], from: bloodlustFrom }
-] }, "Talents");
+add("effects", "effect", "Bloodlust", "icons/svg/blood.svg", fxSys(
+  "<p>For 1 round, your [Melee, Weapon] Actions are Empowered 1 and gain 2 Boons, and you take 1 Bane on Saves.</p>",
+  [
+    rBy(2, 0, { all: ["melee", "weapon"] }),
+    { kind: "act", dir: "by", filter: { all: ["melee", "weapon"] }, emp: { on: true, mode: "set", emp: 1, enf: 0 } },
+    rBy(0, 1, {}, { from: bloodlustFrom })
+  ],
+  { selfApplied: true, ends: timeEnds("rounds", 1) }
+), "Talents");
 
-const grant = boons => ({ type: "grant", grantAction: "Weapon Attack", grantCount: 2, grantAp: 0, grantDistinct: true, boons, banes: 0 });
-add("effects", "effect", "Double Shot (2 Attacks)", "icons/svg/combat.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, description: "<p>You can use Weapon Attack twice, each time against a different creature. These uses are free and don't count toward Weapon Attack's Frequency or the 3 Strikes of your turn.</p>", settings: [grant(0)] }, "Sharpshooter");
+add("effects", "effect", "Double Shot (2 Attacks)", "icons/svg/combat.svg", fxSys(
+  "<p>You can use Weapon Attack twice, each time against a different creature. These uses are free and don't count toward Weapon Attack's Frequency or the 3 Strikes of your turn.</p>",
+  [rGrantUse("Weapon Attack", 2, { distinct: true })],
+  { selfApplied: true, ends: timeEnds("eot", 1) }
+), "Sharpshooter");
 
 /* ------------------------------------------------------------------ Actions */
-// P1 (book 2026-10-29; v0.0.181): Smite and Lay On Hands are the Paladin's Hallmark Action (choose one).
-// v0.0.246 (cards 1, Lucas): Smite's light is an effect the Damage button puts on the target (the card's fx): the token sheds Bright light in an
-// N Emanation (Dim light for N more: the book's Light), for 1 round, with the Bane on Hide as a note (Hide isn't written: by hand). The old +1 Defense effect is gone (R-classes).
-// v0.0.250 (cards 3, Hallowed Dawn): the enemies shed Bright light in a 1 Emanation for 1 round
-add("effects", "effect", "Hallowed Dawn (1 Bane)", "icons/svg/degen.svg", { duration: { type: "rounds", rounds: 1 }, description: "<p>1 Bane on [Strike] Actions for 1 round (Hallowed Dawn).</p>", settings: [{ type: "boonbane", boons: 0, banes: 1, all: ["strike"], any: [], none: [] }] }, "Paladin");   // Lucas, 2026-11-13: in the place of Enfeebled 1
-add("effects", "effect", "Hallowed Dawn (Bright light 1)", "icons/svg/light.svg", { duration: { type: "rounds", rounds: 1 }, description: "<p>The creature sheds Bright light in a 1 Emanation (Dim light 1 more) for 1 round (Hallowed Dawn).</p>", settings: [{ type: "light", bright: 1, dim: 2, color: "#ffd27a", lightAlpha: 0.2, lightAnim: "sunburst", lightSpeed: 2, lightIntensity: 3 }] }, "Paladin");
-for (const n of [1, 2]) add("effects", "effect", `Smite (Bright light ${n})`, "icons/svg/light.svg", { duration: { type: "rounds", rounds: 1 }, description: `<p>The creature sheds Bright light in a ${n} Emanation (Dim light ${n} more) and takes 1 Bane when it tries to Hide, for 1 round (Smite).</p>`, settings: [{ type: "light", bright: n, dim: 2 * n, color: "#ffd27a", lightAlpha: 0.2, lightAnim: "sunburst", lightSpeed: 2, lightIntensity: 3 }, { type: "note", title: "Smite", text: "1 Bane when it tries to Hide (by hand: Hide isn't written yet)." }] }, "Paladin");
-add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", { selfApplied: true, duration: { type: "", rounds: 1 }, expireOn: ["strike"], description: "<p>Your next [Strike] Action deals an extra [R] 0/2d8/2d8 Ho (Tier 2 and 3).</p>", settings: [{ type: "bonusdamage", dmg: "2d8", dmgPool: "M", dmgSub: "Ho", tiers: ["t2", "t3"], all: ["strike"], any: [], none: [] }] }, "Paladin");
-// A1 (book 2026-10-29; v0.0.181): Double Shot and Rolling Shot are the Archer's Hallmark Action (choose one).
-// v0.0.261 (cards session 5, Lucas): Rolling Shot's attack is a granted use (the card's button, v0.0.260): the effect carries the grant, and at 2 / 3 AP the extra
-// damage that applies only to that granted [Ranged, Projectile] attack (the effect goes with the use). Covering Shot: the same, with its Boon and the Tier 3 half.
-// v0.0.537 (Lucas, checklist v0.0.535, rx-slipaway: "needs to grant the interact as a granted action, with the option to skip it"): Slip Away's
-// Interact (1A) to swap weapons: a granted use on the HUD (its Cancel skips it); it lasts 1 round at most
-add("effects", "effect", "Slip Away (Interact)", "icons/svg/wing.svg", { selfApplied: true, duration: { type: "rounds", rounds: 1 }, description: "<p>One Interact (1A), free, to swap the weapon you hold for another you carry (Slip Away). Skip it with the HUD's Cancel.</p>", settings: [{ type: "grant", grantAction: "Interact", grantCount: 1, grantAp: 0, grantDistinct: false, grantWait: true, boons: 0, banes: 0 }] }, "Archer");
-const grantOne = (boons = 0, extra = {}) => ({ type: "grant", grantAction: "Weapon Attack", grantCount: 1, grantAp: 0, grantDistinct: false, boons, banes: 0, ...extra });
-add("effects", "effect", "Rolling Shot (Weapon Attack)", "icons/svg/target.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, description: "<p>One [Ranged, Projectile] Weapon Attack (1A), free (Rolling Shot, 1 AP): the button on the card, or the sheet's ticket.</p>", settings: [grantOne()] }, "Archer");
-for (const [n, d] of [[2, "1d6"], [3, "2d6"]]) add("effects", "effect", `Rolling Shot (+${d} Pi)`, "icons/svg/target.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, expireOn: ["strike"], description: `<p>One [Ranged, Projectile] Weapon Attack (1A), free, that deals an extra [V] ${d} Pi (Rolling Shot, ${n} AP): the button on the card, or the sheet's ticket.</p>`, settings: [grantOne(), { type: "bonusdamage", dmg: d, dmgPool: "B", dmgSub: "Pi", tiers: ["t2", "t3"], all: ["ranged", "projectile", "strike"], any: [], none: [] }] }, "Archer");
-add("effects", "effect", "Covering Shot (Weapon Attack, 1 Boon)", "icons/svg/target.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, description: "<p>One [Ranged, Projectile] Weapon Attack (1A) with 1 Boon against the attacker (Covering Shot). On a Tier 3, the ally takes half of the triggering damage: the attacker's next damage card lights its Half button.</p>", settings: [grantOne(1, { grantOn: "t3", grantDo: "half" })] }, "Archer");
-// v0.0.265 (Lucas: "do 1 and 3"): the cards that still had a Use button get a granted use (README rule 29): Overwatch (the Hindered and the Push as the
-// Grant's line on the attack's Tier 2 and 3 rows), Deathmark (conditional: the damage card's Effects button, when the target goes Down), Open Season, Aim.
-add("effects", "effect", "Overwatch (Weapon Attack)", "icons/svg/target.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, description: "<p>One [Ranged, Projectile] Weapon Attack (1A) against the triggering creature (Overwatch): on a Tier 2 or 3 it is Hindered (EoT), on a Critical also Pushed 2 (the chips on the attack's rows).</p>",
-  settings: [grantOne(0, { grantOn: "t2", grantDo: "text", grantText: "The target is @Condition[hindered|rounds:eot]{Hindered (EoT)}.", grantOn2: "crit", grantDo2: "text", grantText2: "The target is also @Move[pushed|distance:2]{Pushed 2}." })] }, "Archer");
-add("effects", "effect", "Deathmark (Weapon Attack)", "icons/svg/target.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, description: "<p>The target of Deathmark went Down: choose a new Marked Quarry (0R) and make one [Ranged, Projectile] Weapon Attack (1A) against them, free (the sheet's ticket).</p>", settings: [grantOne()] }, "Archer");
-// v0.0.343 (Lucas, playtest 4: "the allies' extra [V] 1d6 Pi automated"): on the Quarry for 1 round, Open Season's chain puts it there; the allies'
-// [Strike] Actions against it (anyone but the Archer) add [V] 1d6 Pi (a rule "Rolls made against them: Extra damage", editable on the Effect)
-add("effects", "effect", "Open Season (the Quarry)", "icons/svg/target.svg", { duration: { type: "rounds", rounds: 1 }, description: "<p>For 1 round, [Strike] Actions the Archer's allies make against this creature deal an extra [V] 1d6 Pi (Open Season).</p>", settings: [{ type: "bonusdamage", dmg: "1d6", dmgPool: "B", dmgSub: "Pi", all: ["strike"], against: true, vsOrigin: "not", tiers: ["t1", "t2", "t3"] }] }, "Archer");
-add("effects", "effect", "Open Season (Weapon Attack)", "icons/svg/target.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, description: "<p>One [Ranged, Projectile] Weapon Attack (1A) against your Marked Quarry, free (Open Season): the button on the card, or the sheet's ticket.</p>", settings: [grantOne()] }, "Archer");
-add("effects", "effect", "Aim (Weapon Attack, 1 Boon)", "icons/svg/target.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, description: "<p>One [Ranged] Weapon Attack (1A) with 1 Boon, free (Aim); it ignores Low cover.</p>", settings: [grantOne(1), { type: "cover", coverLevels: ["low"], all: ["ranged"], any: [], none: [] }] }, "Talents");   // v0.0.266: Low cover ignored by [Ranged] Actions
-// v0.0.265: Covering Fire was a Zone of Banes (rule 30); v0.0.411 (pack F3; book, Covering Fire, 2026-11-16): for 2 rounds the Area is Difficult Terrain and
-// Hazardous Terrain for enemies (Entering, Turn, Movement): [V] 2 + the origin's Weapon Modifier, Pierce (the bows'; another subtype by hand)
-add("effects", "effect", "Covering Fire (1 Bane)", "icons/svg/target.svg", { description: "<p>1 Bane on [Strike] Actions while in the Covering Fire (the old card).</p>", settings: [{ type: "boonbane", boons: 0, banes: 1, all: ["strike"], any: [], none: [] }] }, "Archer");
-add("effects", "effect", "Covering Fire (+1 Defense)", "icons/svg/shield.svg", { description: "<p>+1 Defense while in the Covering Fire (the old card).</p>", settings: [{ type: "defense", defKind: "all", defValue: 1 }] }, "Archer");
-add("effects", "effect", "Covering Fire", "icons/svg/target.svg", { description: "<p>The covered ground (2 rounds): Difficult Terrain and Hazardous Terrain for enemies (Entering, Turn, Movement): [V] 2 + the origin's Weapon Modifier.</p>",
+add("effects", "effect", "Hallowed Dawn (1 Bane)", "icons/svg/degen.svg", fxSys(
+  "<p>1 Bane on [Strike] Actions for 1 round (Hallowed Dawn).</p>",
+  [rBy(0, 1, { all: ["strike"] })],
+  { ends: timeEnds("rounds", 1) }
+), "Paladin");
+add("effects", "effect", "Hallowed Dawn (Bright light 1)", "icons/svg/light.svg", fxSys(
+  "<p>The creature sheds Bright light in a 1 Emanation (Dim light 1 more) for 1 round (Hallowed Dawn).</p>",
+  [rLight(1, 1)],
+  { ends: timeEnds("rounds", 1) }
+), "Paladin");
+for (const n of [1, 2]) add("effects", "effect", `Smite (Bright light ${n})`, "icons/svg/light.svg", fxSys(
+  `<p>The creature sheds Bright light in a ${n} Emanation (Dim light ${n} more) and takes 1 Bane when it tries to Hide, for 1 round (Smite).</p>`,
+  [rLight(n, n), { kind: "act", dir: "by", note: { on: true, title: "Smite", text: "1 Bane when it tries to Hide (by hand: Hide isn't written yet)." } }],
+  { ends: timeEnds("rounds", 1) }
+), "Paladin");
+add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fxSys(
+  "<p>Your next [Strike] Action deals an extra [R] 0/2d8/2d8 Ho (Tier 2 and 3).</p>",
+  [rDmg([{ dice: "2d8", pool: "M", sub: "Ho", tiers: [2, 3] }], { all: ["strike"] })],
+  { selfApplied: true, ends: { action: { on: true, filter: { all: ["strike"] } } } }
+), "Paladin");
+add("effects", "effect", "Slip Away (Interact)", "icons/svg/wing.svg", fxSys(
+  "<p>One Interact (1A), free, to swap the weapon you hold for another you carry (Slip Away). Skip it with the HUD's Cancel.</p>",
+  [rGrantUse("Interact", 1, { wait: true })],
+  { selfApplied: true, ends: timeEnds("rounds", 1) }
+), "Archer");
+add("effects", "effect", "Rolling Shot (Weapon Attack)", "icons/svg/target.svg", fxSys(
+  "<p>One [Ranged, Projectile] Weapon Attack (1A), free (Rolling Shot, 1 AP): the button on the card, or the sheet's ticket.</p>",
+  [rGrantUse("Weapon Attack", 1)],
+  { selfApplied: true, ends: timeEnds("eot", 1) }
+), "Archer");
+for (const [n, d] of [[2, "1d6"], [3, "2d6"]]) add("effects", "effect", `Rolling Shot (+${d} Pi)`, "icons/svg/target.svg", fxSys(
+  `<p>One [Ranged, Projectile] Weapon Attack (1A), free, that deals an extra [V] ${d} Pi (Rolling Shot, ${n} AP): the button on the card, or the sheet's ticket.</p>`,
+  [rGrantUse("Weapon Attack", 1), rDmg([{ dice: d, pool: "B", sub: "Pi", tiers: [2, 3] }], { all: ["ranged", "projectile", "strike"] })],
+  { selfApplied: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["strike"] } } }) }
+), "Archer");
+add("effects", "effect", "Covering Shot (Weapon Attack, 1 Boon)", "icons/svg/target.svg", fxSys(
+  "<p>One [Ranged, Projectile] Weapon Attack (1A) with 1 Boon against the attacker (Covering Shot). On a Tier 3, the ally takes half of the triggering damage: the attacker's next damage card lights its Half button.</p>",
+  [rGrantUse("Weapon Attack", 1, { bbn: 1, bbk: "boons", riders: [{ tiers: [3], crit: false, does: "half", text: "" }] })],
+  { selfApplied: true, ends: timeEnds("eot", 1) }
+), "Archer");
+add("effects", "effect", "Overwatch (Weapon Attack)", "icons/svg/target.svg", fxSys(
+  "<p>One [Ranged, Projectile] Weapon Attack (1A) against the triggering creature (Overwatch): on a Tier 2 or 3 it is Hindered (EoT), on a Critical also Pushed 2 (the chips on the attack's rows).</p>",
+  [rGrantUse("Weapon Attack", 1, { riders: [
+    { tiers: [2, 3], crit: false, does: "text", text: "The target is @Condition[hindered|rounds:eot]{Hindered (EoT)}." },
+    { tiers: [], crit: true, does: "text", text: "The target is also @Move[pushed|distance:2]{Pushed 2}." }
+  ] })],
+  { selfApplied: true, ends: timeEnds("eot", 1) }
+), "Archer");
+add("effects", "effect", "Deathmark (Weapon Attack)", "icons/svg/target.svg", fxSys(
+  "<p>The target of Deathmark went Down: choose a new Marked Quarry (0R) and make one [Ranged, Projectile] Weapon Attack (1A) against them, free (the sheet's ticket).</p>",
+  [rGrantUse("Weapon Attack", 1)],
+  { selfApplied: true, ends: timeEnds("eot", 1) }
+), "Archer");
+add("effects", "effect", "Open Season (the Quarry)", "icons/svg/target.svg", fxSys(
+  "<p>For 1 round, [Strike] Actions the Archer's allies make against this creature deal an extra [V] 1d6 Pi (Open Season).</p>",
+  [rDmg([{ dice: "1d6", pool: "B", sub: "Pi", tiers: [1, 2, 3] }], { all: ["strike"] }, { dir: "against", vs: "notorigin" })],
+  { ends: timeEnds("rounds", 1) }
+), "Archer");
+add("effects", "effect", "Open Season (Weapon Attack)", "icons/svg/target.svg", fxSys(
+  "<p>One [Ranged, Projectile] Weapon Attack (1A) against your Marked Quarry, free (Open Season): the button on the card, or the sheet's ticket.</p>",
+  [rGrantUse("Weapon Attack", 1)],
+  { selfApplied: true, ends: timeEnds("eot", 1) }
+), "Archer");
+add("effects", "effect", "Aim (Weapon Attack, 1 Boon)", "icons/svg/target.svg", fxSys(
+  "<p>One [Ranged] Weapon Attack (1A) with 1 Boon, free (Aim); it ignores Low cover.</p>",
+  [rGrantUse("Weapon Attack", 1, { bbn: 1, bbk: "boons" }), { kind: "act", dir: "by", filter: { all: ["ranged"] }, ign: { on: true, low: true } }],
+  { selfApplied: true, ends: timeEnds("eot", 1) }
+), "Talents");
+add("effects", "effect", "Covering Fire (1 Bane)", "icons/svg/target.svg", fxSys(
+  "<p>1 Bane on [Strike] Actions while in the Covering Fire (the old card).</p>",
+  [rBy(0, 1, { all: ["strike"] })]
+), "Archer");
+add("effects", "effect", "Covering Fire (+1 Defense)", "icons/svg/shield.svg", fxSys(
+  "<p>+1 Defense while in the Covering Fire (the old card).</p>",
+  [{ kind: "value", stat: "defense", which: "all", val: "1", mode: "bonus" }]
+), "Archer");
+add("effects", "effect", "Covering Fire", "icons/svg/target.svg", { rulesOn: true, description: "<p>The covered ground (2 rounds): Difficult Terrain and Hazardous Terrain for enemies (Entering, Turn, Movement): [V] 2 + the origin's Weapon Modifier.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, diff: { on: true, who: "enemies" }, ht: { on: true, who: "enemies", entering: true, turn: true, movement: true, list: [{ dice: "2 + @origin.wpn", pool: "B", sub: "Pi" }] } }, show: true, outline: "#c0603a", fill: "#c0603a" },
-  ends: { time: { on: true, mode: "rounds", rounds: 2 } } }, "Archer");
-// v0.0.411 (pack F3): the effects of Spotter's Modes
-add("effects", "effect", "Called-Out", "icons/svg/eye.svg", { duration: { type: "rounds", rounds: 1 }, description: "<p>For 1 round, this creature's enemies perceive it one step better: Hidden as Obscured, Obscured as Clear (Spotter, Call Out).</p>", settings: [] }, "Archer");
-add("effects", "effect", "Find the Gap", "icons/svg/target.svg", { selfApplied: true, duration: { type: "eot", rounds: 1 }, expireOn: ["ranged", "strike"], expireAll: true, description: "<p>Your next [Ranged, Strike] Action this turn ignores the Banes of far and maximum range, and counts each target's Cover as one level lower, Total stays Total (Spotter, Find the Gap).</p>",
-  settings: [{ type: "ignore", ignoreRule: "rangeBane", rangeAll: true, all: ["ranged", "strike"], any: [], none: [] }, { type: "ignore", ignoreRule: "coverLower", all: ["ranged", "strike"], any: [], none: [] }] }, "Archer");
-add("effects", "effect", "Keep Low", "icons/svg/shield.svg", { selfApplied: true, duration: { type: "rounds", rounds: 1 }, description: "<p>For 1 round, against each creature you have Cover from, your Cover is one level higher, up to High (Spotter, Keep Low).</p>",
-  settings: [{ type: "ignore", ignoreRule: "coverHigher", all: [], any: [], none: [] }] }, "Archer");
-// the Bestiary's rebuild (2026-11-25): Rally the Tribe's Boon left with the old Ogre Chieftain's cards; Crack the Ground's broken floor (the Ogre
-// Chieftain's Encounter Action): the Line it leaves is Difficult Terrain for every creature, the ogre too, until the encounter ends
-add("effects", "effect", "Crack the Ground", "icons/svg/ice-aura.svg", { description: "<p>The cracked floor (Crack the Ground): Difficult Terrain for every creature until the encounter ends.</p>",
+  ends: timeEnds("rounds", 2), lifecycle: LC() }, "Archer");
+// Leftover Spotter effects (moved to DEPRECATED in Pack 2; kept in deprecatedDocs for machinery tests, authored with canonical rules)
+add("effects", "effect", "Called-Out", "icons/svg/eye.svg", fxSys(
+  "<p>For 1 round, this creature's enemies perceive it one step better: Hidden as Obscured, Obscured as Clear (Spotter, Call Out).</p>",
+  [{ kind: "sense", perceiveShift: -1, shiftWho: "enemies", shiftExcludeOrigin: true }],
+  { ends: timeEnds("rounds", 1) }
+), "Archer");
+add("effects", "effect", "Find the Gap", "icons/svg/target.svg", fxSys(
+  "<p>Your next [Ranged, Strike] Action this turn ignores the Banes of far and maximum range, and counts each target's Cover as one level lower, Total stays Total (Spotter, Find the Gap).</p>",
+  [{ kind: "act", dir: "by", filter: { all: ["ranged", "strike"] }, ign: { on: true, range: "all", coverLower: true } }],
+  { selfApplied: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["ranged", "strike"] } } }) }
+), "Archer");
+add("effects", "effect", "Keep Low", "icons/svg/shield.svg", fxSys(
+  "<p>For 1 round, against each creature you have Cover from, your Cover is one level higher, up to High (Spotter, Keep Low).</p>",
+  [{ kind: "act", dir: "by", ign: { on: true, coverHigher: true } }],
+  { selfApplied: true, ends: timeEnds("rounds", 1) }
+), "Archer");
+// the Bestiary's rebuild (2026-11-25): Crack the Ground's broken floor (the Ogre Chieftain's Encounter Action)
+add("effects", "effect", "Crack the Ground", "icons/svg/ice-aura.svg", { rulesOn: true, description: "<p>The cracked floor (Crack the Ground): Difficult Terrain for every creature until the encounter ends.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, diff: { on: true, who: "all", self: true } } }, show: true, outline: "#8a6a3a", fill: "#8a6a3a",
-  ends: { time: { on: true, mode: "encounter" } } }, "Bestiary");
+  ends: timeEnds("encounter", 1), lifecycle: LC() }, "Bestiary");
 const wa = "@Use[Weapon Attack|label:[Ranged, Projectile] Weapon Attack (1A)]";
 add("actions", "action", "Precise Aim", "icons/svg/eye.svg", {
   category: "Sharpshooter", level: 1, traits: ["focus"], frequency: "round", distance: "self",
@@ -171,7 +300,11 @@ add("features", "feature", "Divine Connection", "icons/svg/aura.svg", { category
 
 /* ------------------------------------------------------------------ Talents (book 16-talents.md; OT 2026-10-30): Category, Level, Prerequisites and Theme as data */
 // Combat
-add("effects", "effect", "Challenged", "icons/svg/combat.svg", { duration: { type: "eot", rounds: 1 }, description: "<p>Your [Strike] Actions against creatures other than the one who challenged you take 1 Bane (Challenge, EoT).</p>", settings: [{ type: "boonbane", boons: 0, banes: 1, all: ["strike"], any: [], none: [], vsOrigin: "not" }] }, "Talents");   // v0.0.314: only against others (vsOrigin)
+add("effects", "effect", "Challenged", "icons/svg/combat.svg", fxSys(
+  "<p>Your [Strike] Actions against creatures other than the one who challenged you take 1 Bane (Challenge, EoT).</p>",
+  [rBy(0, 1, { all: ["strike"] }, { vs: "notorigin" })],
+  { ends: timeEnds("eot", 1) }
+), "Talents");
 // Mobility
 // Magic
 // Class Talents
@@ -364,39 +497,66 @@ const vt = (ap, tiers, effects = "", extra = {}) => {
 const FX = (name, img, system) => add("effects", "effect", name, img, system, "Paladin");
 const nod = { all: [], any: [], none: [] };
 const dur = (type, rounds = 1) => ({ type, rounds });
-// v0.0.261 (cards session 5, Lucas): Consecrated Ground is a Zone: the placed area carries these settings; enemies inside carry the Bane while inside,
-// allies inside heal 1d4 at the start of each of their turns (the roll in the chat, then their Heal window). The zone effect itself is never applied to a creature.
-FX("Consecrated Ground (1 Bane)", "icons/svg/sun.svg", { description: "<p>1 Bane on [Weapon], [Power] and [Signature] Actions while in the Consecrated Ground.</p>", settings: [{ type: "boonbane", boons: 0, banes: 1, all: [], any: ["weapon", "power", "signature"], none: [] }] });
-// v0.0.409 (pack F2; book, Consecrated Ground, 2026-11-16): the Zone, 3 rounds: Difficult Terrain for enemies; you and your allies who start a turn in it
-// gain Guard equal to your Power Modifier (fxrules.mjs the "guard" row; areafx.mjs healAtTurnStart)
-FX("Consecrated Ground", "icons/svg/sun.svg", { description: "<p>The consecrated ground (3 rounds): Difficult Terrain for enemies; you and your allies who start a turn in it gain Guard equal to 2 + your Power Modifier.</p>",   // v0.0.536 (Lucas, the review: "2 + Pow")
+// v0.0.261 (cards session 5, Lucas): Consecrated Ground is a Zone
+FX("Consecrated Ground (1 Bane)", "icons/svg/sun.svg", fxSys(
+  "<p>1 Bane on [Weapon], [Power] and [Signature] Actions while in the Consecrated Ground.</p>",
+  [rBy(0, 1, { any: ["weapon", "power", "signature"] })]
+));
+FX("Consecrated Ground", "icons/svg/sun.svg", { rulesOn: true, description: "<p>The consecrated ground (3 rounds): Difficult Terrain for enemies; you and your allies who start a turn in it gain Guard equal to 2 + your Power Modifier.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, diff: { on: true, who: "enemies" }, guard: { on: true, who: "allies", self: true, formula: "@origin.pow + 2" } }, show: true, outline: "#d4a62a", fill: "#d4a62a" },
-  ends: { time: { on: true, mode: "rounds", rounds: 3 } } });
-// v0.0.409 (pack F2): the effects of the Paladin's Arts (Lantern of Faith: Kindle, Reveal; Hold the Line: Brace; Commandment: Courage)
-const lantern = n => ({ type: "light", bright: n, dim: 2 * n, color: "#ffd27a", lightAlpha: 0.2, lightAnim: "sunburst", lightSpeed: 2, lightIntensity: 3 });
-FX("Kindle (Bright light 3)", "icons/svg/light.svg", { selfApplied: true, duration: dur("encounter"), description: "<p>You shed Bright light 3 (Dim light 3 more), EoE (Lantern of Faith, Kindle).</p>", settings: [lantern(3)] });
-FX("Reveal (Bright light 1)", "icons/svg/light.svg", { duration: dur("rounds"), description: "<p>The creature sheds Bright light 1 (Dim light 1 more) for 1 round (Lantern of Faith, Reveal).</p>", settings: [lantern(1)] });
-FX("Brace", "icons/svg/statue.svg", { description: "<p>For 1 round, the squares in a 1 Emanation around where you stood are Difficult Terrain for enemies (Hold the Line, Brace). They stay where they are if you move.</p>",
+  ends: timeEnds("rounds", 3), lifecycle: LC() });
+FX("Kindle (Bright light 3)", "icons/svg/light.svg", fxSys(
+  "<p>You shed Bright light 3 (Dim light 3 more), EoE (Lantern of Faith, Kindle).</p>",
+  [rLight(3, 3)],
+  { selfApplied: true, ends: timeEnds("encounter", 1) }
+));
+FX("Reveal (Bright light 1)", "icons/svg/light.svg", fxSys(
+  "<p>The creature sheds Bright light 1 (Dim light 1 more) for 1 round (Lantern of Faith, Reveal).</p>",
+  [rLight(1, 1)],
+  { ends: timeEnds("rounds", 1) }
+));
+FX("Brace", "icons/svg/statue.svg", { rulesOn: true, description: "<p>For 1 round, the squares in a 1 Emanation around where you stood are Difficult Terrain for enemies (Hold the Line, Brace). They stay where they are if you move.</p>",
   where: "map", zone: { src: "here", shape: "emanation", size: "1", inside: { carry: { on: false }, diff: { on: true, who: "enemies" } }, show: true, outline: "#9aa3ad", fill: "#9aa3ad" },
-  ends: { time: { on: true, mode: "rounds", rounds: 1 } } });
-FX("Courage (ignore Daunted)", "icons/svg/aura.svg", { duration: dur(""), description: "<p>You ignore the Daunted condition while inside Courage's Aura.</p>", settings: [{ type: "ignore", ignoreRule: "daunted", all: [], any: [], none: [] }] });
-FX("Courage", "icons/svg/aura.svg", { selfApplied: true, duration: dur("rounds"), description: "<p>For 1 round, an Aura 3 around you: you and your allies in it ignore the Daunted condition (Commandment, Courage).</p>",
-  settings: [{ type: "aura", auraSize: 3, auraWho: "allies", auraSelf: true, auraOutline: "#d4a62a", auraFill: "#d4a62a", fxUuid: uuidOf("effects", "Courage (ignore Daunted)") }] });
+  ends: timeEnds("rounds", 1), lifecycle: LC() });
+FX("Courage (ignore Daunted)", "icons/svg/aura.svg", fxSys(
+  "<p>You ignore the Daunted condition while inside Courage's Aura.</p>",
+  [{ kind: "act", dir: "by", ign: { on: true, daunted: true } }]
+));
+FX("Courage", "icons/svg/aura.svg", fxSys(
+  "<p>For 1 round, an Aura 3 around you: you and your allies in it ignore the Daunted condition (Commandment, Courage).</p>",
+  [{ kind: "aura", size: "3", show: true, outline: "#d4a62a", fill: "#d4a62a", inside: { carry: { on: true, who: "allies", self: true, fx: uuidOf("effects", "Courage (ignore Daunted)") } } }],
+  { selfApplied: true, ends: timeEnds("rounds", 1) }
+));
 
 // Effects the Paladin's cards apply
-FX("Divine Power (1 Bane)", "icons/svg/degen.svg", { duration: dur("eot"), description: "<p>1 Bane on [Strike] Actions (EoT).</p>", settings: [{ type: "boonbane", boons: 0, banes: 1, all: ["strike"], any: [], none: [] }] });   // Lucas, 2026-11-13: Enfeebled left the game; Divine Power gives 1 Bane on its Strikes
-FX("Beacon (+1 Defense)", "icons/svg/shield.svg", { duration: dur(""), description: "<p>+1 Defense while you are inside the Beacon's Aura.</p>", settings: [{ type: "defense", defKind: "all", defValue: 1 }] });
-FX("Divine Vigil (Boon against Fear)", "icons/svg/aura.svg", { duration: dur(""), description: "<p>1 Boon on Saves against [Fear] Actions, while you are inside Divine Vigil's Aura.</p>", settings: [{ type: "boonbane", boons: 1, banes: 0, all: ["__save"], any: [], none: [], from: ["fear"] }] });
-// P1 (v0.0.181): Divine Surge marks an enemy (the ally's extra damage is a button on the mark); the Beacon (was Aura of Protection) lasts 3 rounds (v0.0.254).
-FX("Divine Surge", "icons/svg/sun.svg", { duration: dur("rounds"), description: "<p>For 1 round, the next time an ally deals damage to this creature, they deal an extra @Damage[1d8[mind,holy]]{[R] 1d8 Ho} (Divine Surge). Then remove this mark.</p>", settings: [] });
-// v0.0.409 (pack F2): the Beacon effect left with the old Beacon card (its Step was the card's inline Action)
+FX("Divine Power (1 Bane)", "icons/svg/degen.svg", fxSys(
+  "<p>1 Bane on [Strike] Actions (EoT).</p>",
+  [rBy(0, 1, { all: ["strike"] })],
+  { ends: timeEnds("eot", 1) }
+));
+FX("Beacon (+1 Defense)", "icons/svg/shield.svg", fxSys(
+  "<p>+1 Defense while you are inside the Beacon's Aura.</p>",
+  [{ kind: "value", stat: "defense", which: "all", val: "1", mode: "bonus" }]
+));
+FX("Divine Vigil (Boon against Fear)", "icons/svg/aura.svg", fxSys(
+  "<p>1 Boon on Saves against [Fear] Actions, while you are inside Divine Vigil's Aura.</p>",
+  [rBy(1, 0, { all: ["__save"] }, { from: ["fear"] })]
+));
+FX("Divine Surge", "icons/svg/sun.svg", fxSys(
+  "<p>For 1 round, the next time an ally deals damage to this creature, they deal an extra @Damage[1d8[mind,holy]]{[R] 1d8 Ho} (Divine Surge). Then remove this mark.</p>",
+  [],
+  { ends: timeEnds("rounds", 1) }
+));
 
 // Features: the Paladin's core features, the passives of the picks, and the choices
-// v0.0.187 (Lucas): the Escalation passives that add damage once a round give an Effect each turn, used up by the Action (switch it off in the roll dialog).
-FX("Radiant Zeal", "icons/svg/sun.svg", { selfApplied: true, duration: dur(""), minEscalation: 1, expireOn: ["strike"], description: "<p>Your next [Strike] Action that deals damage deals an extra [R] 1d6 Ho (Radiant Zeal, while your Escalation is 1 or more). Given again at the start of each of your turns.</p>", settings: [sBonus("1d6", "M", "Ho", P(["strike"]))] });
+FX("Radiant Zeal", "icons/svg/sun.svg", fxSys(
+  "<p>Your next [Strike] Action that deals damage deals an extra [R] 1d6 Ho (Radiant Zeal, while your Escalation is 1 or more). Given again at the start of each of your turns.</p>",
+  [rDmg([{ dice: "1d6", pool: "M", sub: "Ho", tiers: [1, 2, 3] }], { all: ["strike"] }, { gate: { minEsc: 1 } })],
+  { selfApplied: true, minEscalation: 1, ends: { action: { on: true, filter: { all: ["strike"] } } } }
+));
 add("features", "feature", "Aegis", "icons/svg/shield.svg", { category: "Paladin Feature", level: 1, description: "<p>At the start of each encounter, choose one ally. While you are within 3 squares of them, you and they gain 1 Boon on Saves. (Not automated: choose the ally and add the Boon by hand.)</p>" });
 add("features", "feature", "Mercy's Reward", "icons/svg/regen.svg", { category: "Paladin Feature", level: 1, description: "<p>When you heal an ally with Lay On Hands, your next Smite is Empowered 2. It is used up by that Smite. (Not automated.)</p>" });
-add("features", "feature", "Divine Vigil", "icons/svg/aura.svg", { category: "Paladin Escalation", level: 1, description: "<p>While your Escalation is 2 or more, you and your allies in an Aura 3 around you gain 1 Boon on Saves against [Fear] Actions.</p>", settings: [{ type: "aura", auraSize: 3, auraWho: "allies", auraSelf: true, auraOutline: "#d4a62a", auraFill: "#d4a62a", fxUuid: uuidOf("effects", "Divine Vigil (Boon against Fear)"), minEscalation: 2 }] });
+add("features", "feature", "Divine Vigil", "icons/svg/aura.svg", { category: "Paladin Escalation", level: 1, description: "<p>While your Escalation is 2 or more, you and your allies in an Aura 3 around you gain 1 Boon on Saves against [Fear] Actions.</p>", rulesOn: true, rules: [{ id: "r0", kind: "aura", size: "3", show: true, outline: "#d4a62a", fill: "#d4a62a", gate: { minEsc: 2 }, inside: { carry: { on: true, who: "allies", self: true, fx: uuidOf("effects", "Divine Vigil (Boon against Fear)") } } }] });
 add("features", "feature", "Avenger's Oath", "icons/svg/sword.svg", { category: "Paladin Escalation", level: 1, description: "<p>While your Escalation is 2 or more, when an ally within 5 squares becomes Bloodied, you gain 1 Boon on your next [Strike] Action. (Not automated.)</p>" });
 
 // Actions: the picks
@@ -422,42 +582,73 @@ const PE = "Paladin Escalation";
 add("actions", "action", "Call to Arms", "icons/svg/angel.svg", { category: PE, level: 1, traits: ["divine"], frequency: "round", escalation: 1, targets: "One Down ally", distance: "3", versions: [noRoll(0, "The ally can use 1 Rally Point.")] }, "Paladin");
 add("actions", "action", "Judgment", "icons/svg/sword.svg", { category: PE, level: 1, traits: ["divine", "power"], frequency: "round", escalation: 2, targets: "One enemy", distance: "reach", versions: [vt(1, [["", "No effect."], ["2d6MH", "Hindered (EoT)"], ["2d8MH", "Hindered (EoT)"]])] }, "Paladin");
 // v0.0.330 (Lucas: "create one yourself for testing purposes"): a test Action whose area deals damage, through a Zone (an Effect placed on the map).
-// Not a book card: the "Testing" folder. The Effect's Hazard [HT] deals [V] 1d6 Fire to everyone who enters, the origin too; it lasts 3 rounds.
-add("effects", "effect", "Fire Patch (test Zone)", "icons/svg/fire.svg", { description: "<p>Burning ground: a creature that enters it takes [V] 1d6 Fire (at most once per turn-cycle). Lasts 3 rounds. A test Zone.</p>",
+add("effects", "effect", "Fire Patch (test Zone)", "icons/svg/fire.svg", { rulesOn: true, description: "<p>Burning ground: a creature that enters it takes [V] 1d6 Fire (at most once per turn-cycle). Lasts 3 rounds. A test Zone.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: false, movement: false, list: [{ dice: "1d6", pool: "B", sub: "Fi" }] } }, show: true, outline: "#e8582a", fill: "#e8582a" },
-  ends: { time: { on: true, mode: "rounds", rounds: 3 } } }, "Testing");
+  ends: timeEnds("rounds", 3), lifecycle: LC() }, "Testing");
 add("actions", "action", "Fire Patch (test)", "icons/svg/fire.svg", { category: "Testing", level: 0, traits: ["area"], frequency: "atwill", targets: "The squares of the Area", flavor: "The ground catches, and it does not go out.",
   areaCfg: { size: 1, shape: "emanation", within: 5, targets: "all", center: false, keep: true, rounds: 3 },
   versions: [noRoll(1, "You set the ground on fire for 3 rounds. A creature that enters it takes [V] 1d6 Fire (once per turn-cycle).", [uuidOf("effects", "Fire Patch (test Zone)")])] }, "Testing");
 // v0.0.604 (the book, Chapter 10's first spells, a trial): Burning Ground's Zone, 2 rounds: Hazardous Terrain for every creature [HT: Entering, Turn],
-// [V] 1d8! Fi a hit (its origin too: Unburnt makes a Fire Sorcerer immune to it, blood.mjs ownImmune); placing it again ends the earlier one (Ends: recast)
-add("effects", "effect", "Burning Ground", "icons/svg/fire.svg", { description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 1d8! Fi, once a turn-cycle. When its origin places Burning Ground again, this one ends.</p>",
+// [V] 1d8! Fi a hit (its origin too: Unburnt, an Immunity limited to its own [Fire, Spell] Actions, makes a Fire Sorcerer immune to it: the Zone keeps
+// the placing Action's traits); placing it again ends the earlier one (Ends: recast). v0.0.612: canonical (rulesOn, its Ends and lifecycle as written).
+add("effects", "effect", "Burning Ground", "icons/svg/fire.svg", { rulesOn: true, description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 1d8! Fi, once a turn-cycle. When its origin places Burning Ground again, this one ends.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "1d8!", pool: "B", sub: "Fi" }] } }, show: true, outline: "#e8582a", fill: "#e8582a" },
-  ends: { time: { on: true, mode: "rounds", rounds: 2 }, recast: { on: true } } }, "Spells");
+  ends: E({ time: { on: true, mode: "rounds", rounds: 2 }, recast: { on: true } }), lifecycle: LC() }, "Spells");
+// v0.0.612 (Sorcerer S31, Lucas: "A for both"; the book, Sorcerer: Fire Bloodline): the Fireblood stacks are a valued Effect on the Sorcerer
+// ("Fireblood 2", on the token). The Feature gives it (1 at the start of an encounter; +1 after a [Fire, Spell] Action of 2 AP or more, once a turn,
+// at most 3: its two `moment` rules, book/cards/stage0/sorcerer.json); it ends with the encounter and when its origin, the Sorcerer, goes Down.
+// It has no rule of its own: Stoke and Heartfire's heat dice read its value (blood.mjs).
+add("effects", "effect", "Fireblood", "icons/svg/fire.svg", fxSys(
+  "<p>Your Fireblood stacks (at most 3). Stoke releases them into your next [Fire, Spell] Action this turn (1dE each); Heartfire adds 1d8! for each one you hold to its Tiers 2 and 3. They end when the encounter ends and when you go Down.</p>",
+  [], { valued: true, selfApplied: true, automation: "gold", ends: { time: { on: true, mode: "encounter" }, originState: { on: true, states: ["down"] } } }), "Sorcerer");
 add("actions", "action", "Sanctified Ground", "icons/svg/aura.svg", { category: PE, level: 1, traits: ["divine", "area"], frequency: "round", escalation: 2, targets: "All creatures in the Area", areaCfg: { size: 1, shape: "emanation", within: 5, targets: "all", center: false, keep: true, rounds: 2 }, versions: [noRoll(1, "You fill the Emanation with Holy light for 2 rounds. Enemies in it take 1 Bane on [Strike] Actions.")] }, "Paladin");
 
-add("effects", "effect", "Hunter's Focus", "icons/svg/eye.svg", { selfApplied: true, duration: dur(""), description: "<p>For the rest of the encounter, against your Marked Quarry: you gain 1 Boon and Empowered 1, and you take less damage from each of their Actions, reduced by your Signature Modifier (you choose which instance). The damage reduction is not automated.</p>", settings: [sBoon(1, P(), { vsMarked: true }), { type: "damagestep", empowered: 1, ...P(), vsMarked: true }] }, "Archer");
+add("effects", "effect", "Hunter's Focus", "icons/svg/eye.svg", fxSys(
+  "<p>For the rest of the encounter, against your Marked Quarry: you gain 1 Boon and Empowered 1, and you take less damage from each of their Actions, reduced by your Signature Modifier (you choose which instance). The damage reduction is not automated.</p>",
+  [rBy(1, 0, {}, { vs: "marked" }), { kind: "act", dir: "by", vs: "marked", emp: { on: true, mode: "set", emp: 1, enf: 0 } }],
+  { selfApplied: true }
+), "Archer");
 /* ------------------------------------------------------------------ The Archer (from the book's cards; Save Actions and Marked Quarry are automated in the next passes) */
 add("actions", "action", "Quick Draw", "icons/svg/target.svg", {"category": "Archer Feature", "level": 1, "traits": ["ranged", "projectile", "strike", "weapon"], "frequency": "turn", "targets": "The triggering creature", "distance": "weapon", "reaction": true, "reactionKind": "interrupt", "trigger": "An enemy within 5 squares moves closer to you.", versions: [noRoll(1, "Make a @Use[Weapon Attack|label:Weapon Attack (1A)] against the triggering creature.")] }, "Archer");
 add("actions", "action", "Wing Clip", "icons/svg/target.svg", {"category": "Archer Feature", "level": 1, "traits": ["ranged", "projectile", "strike", "weapon"], "frequency": "round", "targets": "One creature", "distance": "weapon", versions: [vt(1, [["1WB", ""], ["1WB, 1d4BPi", ""], ["1WB, 1d6BPi", "Hindered (EoT)"]], "")] }, "Archer");
 add("actions", "action", "True Shot", "icons/svg/target.svg", {"category": "Archer Feature", "level": 1, "traits": ["focus"], "frequency": "round", "distance": "self", versions: [noRoll(1, "Your next [Strike] Action ignores Cover.")] }, "Archer");
 add("actions", "action", "Suppressing Fire", "icons/svg/target.svg", {"category": "Archer Feature", "level": 1, "traits": ["ranged", "projectile", "weapon"], "frequency": "round", "targets": "One creature", "distance": "weapon", versions: [noRoll(1, "Until the end of your next turn, the target takes 1 Bane on [Ranged, Strike] and [Power, Ranged] Actions against creatures other than you.")] }, "Archer");
 add("actions", "action", "Steady Aim", "icons/svg/target.svg", {"category": "Archer Escalation", "level": 1, "traits": ["focus"], "frequency": "round", "distance": "self", "escalation": 1, versions: [noRoll(0, "Your next [Projectile, Strike] gains 1 Boon, and all of the weapon's ranges increase by 5.")] }, "Archer");
-add("effects", "effect", "Vanish (+1 Defense)", "icons/svg/invisible.svg", { selfApplied: true, duration: dur("rounds"), description: "<p>+1 Defense for 1 round (Vanish).</p>", settings: [{ type: "defense", defKind: "all", defValue: 1 }] }, "Archer");
-// v0.0.189 (Lucas): Pinning Shot and Twin Shot give their Weapon Attack as a granted use (the sheet's button turns blue), as Double Shot does.
-const grant1 = { type: "grant", grantAction: "Weapon Attack", grantCount: 1, grantAp: 0, grantDistinct: false, boons: 0, banes: 0 };
-add("effects", "effect", "Pinning Shot", "icons/svg/net.svg", { selfApplied: true, duration: dur("eot"), expireOn: ["strike"], description: "<p>Your next Weapon Attack this turn is free; on a Tier 2 or 3 the target is Immobilized (EoT) (Pinning Shot).</p>", settings: [grant1, sBonus("", "B", "", P(["strike"]), { tiers: ["t2", "t3"], text: "Immobilized (EoT)", fxUuid: uuidOf("conditions", "Immobilized") })] }, "Archer");
-add("effects", "effect", "Twin Shot", "icons/svg/target.svg", { selfApplied: true, duration: dur("eot"), expireOn: ["strike"], description: "<p>Your next Weapon Attack this turn is free: target two creatures no more than 5 squares apart; it deals an extra [V] 1d6 Pi to each of them (Twin Shot).</p>", settings: [grant1, sBonus("1d6", "B", "Pi", P(["ranged", "projectile", "strike"]))] }, "Archer");
+add("effects", "effect", "Vanish (+1 Defense)", "icons/svg/invisible.svg", fxSys(
+  "<p>+1 Defense for 1 round (Vanish).</p>",
+  [{ kind: "value", stat: "defense", which: "all", val: "1", mode: "bonus" }],
+  { selfApplied: true, ends: timeEnds("rounds", 1) }
+), "Archer");
+add("effects", "effect", "Pinning Shot", "icons/svg/net.svg", fxSys(
+  "<p>Your next Weapon Attack this turn is free; on a Tier 2 or 3 the target is Immobilized (EoT) (Pinning Shot).</p>",
+  [rGrantUse("Weapon Attack", 1), rDmg([{ dice: "", pool: "B", sub: "", tiers: [2, 3], text: "Immobilized (EoT)", fx: uuidOf("conditions", "Immobilized") }], { all: ["strike"] })],
+  { selfApplied: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["strike"] } } }) }
+), "Archer");
+add("effects", "effect", "Twin Shot", "icons/svg/target.svg", fxSys(
+  "<p>Your next Weapon Attack this turn is free: target two creatures no more than 5 squares apart; it deals an extra [V] 1d6 Pi to each of them (Twin Shot).</p>",
+  [rGrantUse("Weapon Attack", 1), rDmg([{ dice: "1d6", pool: "B", sub: "Pi", tiers: [1, 2, 3] }], { all: ["ranged", "projectile", "strike"] })],
+  { selfApplied: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["strike"] } } }) }
+), "Archer");
 add("actions", "action", "Perfect Shot", "icons/svg/target.svg", {"category": "Archer Escalation", "level": 1, "traits": ["focus"], "frequency": "round", "distance": "self", "escalation": 3, versions: [noRoll(0, "Your next [Projectile, Strike] is Favored and Empowered 2, and ignores Cover.")] }, "Archer");
-add("features", "feature", "Bow Mastery", "icons/svg/target.svg", { category: "Archer Feature", level: 1, description: "<p>Choose one Projectile weapon, such as a bow or a crossbow. You start with **3 Mastery** with it, so its Weapon Technique is unlocked (see Mastery).</p>", settings: [sMastery("projectile", 3)] }, "Archer");
+add("features", "feature", "Bow Mastery", "icons/svg/target.svg", { category: "Archer Feature", level: 1, description: "<p>Choose one Projectile weapon, such as a bow or a crossbow. You start with **3 Mastery** with it, so its Weapon Technique is unlocked (see Mastery).</p>", rulesOn: true, rules: [{ id: "r0", kind: "modact", mode: "mastery", mprop: "projectile", mval: 3 }] }, "Archer");
 add("features", "feature", "Patient Hunter", "icons/svg/target.svg", { category: "Archer Escalation", level: 1, description: "<p>While your Escalation is 2 or more, if you have not left your square since the start of your last turn, gain 1 Boon on [Projectile, Strike] Actions until you leave your square.</p>" }, "Archer");
-add("effects", "effect", "Harried", "icons/svg/downgrade.svg", { duration: dur("eot"), description: "<p>1 Bane on [Strike] Actions (Harrying Shots, EoT).</p>", settings: [{ type: "boonbane", boons: 0, banes: 1, ...P(["strike"]) }] }, "Archer");
-add("effects", "effect", "Killer's Focus", "icons/svg/target.svg", { selfApplied: true, duration: dur(""), minEscalation: 2, expireOn: ["projectile", "strike", "weapon"], expireAll: true, description: "<p>Your next [Projectile, Strike, Weapon] Action deals an extra [V] 1d6 Pi (Killer's Focus, while your Escalation is 2 or more). Given again at the start of each of your turns.</p>", settings: [sBonus("1d6", "B", "Pi", P(["projectile", "strike", "weapon"]))] }, "Archer");
+add("effects", "effect", "Harried", "icons/svg/downgrade.svg", fxSys(
+  "<p>1 Bane on [Strike] Actions (Harrying Shots, EoT).</p>",
+  [rBy(0, 1, { all: ["strike"] })],
+  { ends: timeEnds("eot", 1) }
+), "Archer");
+add("effects", "effect", "Killer's Focus", "icons/svg/target.svg", fxSys(
+  "<p>Your next [Projectile, Strike, Weapon] Action deals an extra [V] 1d6 Pi (Killer's Focus, while your Escalation is 2 or more). Given again at the start of each of your turns.</p>",
+  [rDmg([{ dice: "1d6", pool: "B", sub: "Pi", tiers: [1, 2, 3] }], { all: ["projectile", "strike", "weapon"] }, { gate: { minEsc: 2 } })],
+  { selfApplied: true, minEscalation: 2, ends: { action: { on: true, filter: { all: ["projectile", "strike", "weapon"] } } } }
+), "Archer");
 
-// pack TALENTS-PT (2026-11-20; book/cards/talents-playtest.md): Take Aim's effect: until EoT, 1 Boon and one range Bane less (the far range's) on your
-// [Ranged, Strike] Actions; it ends when you leave your square (expireOn "__leave": stillness.mjs)
-add("effects", "effect", "Take Aim", "icons/svg/target.svg", { selfApplied: true, duration: dur("eot"), expireOn: ["__leave"], description: "<p>Until the end of your turn (EoT), your [Ranged, Strike] Actions gain 1 Boon and take no Bane for the far range. It ends when you leave your square (Take Aim).</p>",
-  settings: [sBoon(1, P(["ranged", "strike"])), sIgnore("rangeBane", P(["ranged", "strike"]))] }, "Talents (playtest)");
+// pack TALENTS-PT (2026-11-20; book/cards/talents-playtest.md): Take Aim's effect
+add("effects", "effect", "Take Aim", "icons/svg/target.svg", fxSys(
+  "<p>Until the end of your turn (EoT), your [Ranged, Strike] Actions gain 1 Boon and take no Bane for the far range. It ends when you leave your square (Take Aim).</p>",
+  [rBy(1, 0, { all: ["ranged", "strike"] }), { kind: "act", dir: "by", filter: { all: ["ranged", "strike"] }, ign: { on: true, range: "one" } }],
+  { selfApplied: true, ends: timeEnds("eot", 1, { leave: { on: true } }) }
+), "Talents (playtest)");
 
 // pack TALENTS-PT (Rime Strike's Ice Pillar): a placed object, not a creature. Its settings are flags anyone can edit on the actor: object.solid (walls
 // around its square block movement and Line of Effect: pillar.mjs), object.breakAt (one Action's damage of at least this breaks it; less does nothing:
@@ -571,8 +762,8 @@ const pc = ({ name, token = "", img, species, chosen, cls, attrs, picks, level =
   if (armor) items.push(copyDoc(name, "armor", armor, {}, { worn: true }));
   // v0.0.331: the Mastery tab's entry for the weapon (mastery.mjs: flags twod12.mastery by kind), and a Starting Mastery already chosen (Sharpshooter: 3)
   const mkey = String(weapon).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  // v0.0.412: the Starting Mastery its Feature's setting gives (the Archer's Shifting Aim: 5 with one Projectile weapon)
-  const startValue = start ? (docOf("feature", start).system.settings ?? []).find(x => x.type === "mastery")?.mstValue ?? 0 : 0;
+  const startSys = start ? docOf("feature", start).system : null;
+  const startValue = startSys ? ((startSys.rules ?? []).find(r => r.kind === "modact" && r.mode === "mastery")?.mval ?? (startSys.settings ?? []).find(x => x.type === "mastery")?.mstValue ?? 0) : 0;
   const flags = { twod12: { mastery: { [mkey]: { name: weapon, value: startValue } }, ...(start ? { startMastery: { [idOf("Item", `${name}:feature:${start}`)]: weapon } } : {}) } };
   // the class's high Health value on Vigor or Resolve (the character's healthHigh; a Human's +3 goes with it: speciesHigh "")
   pcs.push({ name, token, img, system: { level, ...(health ? { healthHigh: health, speciesHigh: "" } : {}) }, items, flags });
@@ -623,12 +814,20 @@ for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.c
   // the Area line as the data model writes it (data.mjs: "2 / 3 Emanation", the Versions' own sizes)
   const areaOfCfg = sy => { const c = sy?.areaCfg; if (!c?.size) return String(sy?.area ?? ""); const sizes = [...new Set([...(sy.versions ?? [])].sort((a, b) => a.ap - b.ap).map(v => v.areaSize || c.size))], sz = sizes.length > 1 ? sizes.join(" / ") : c.size; return c.shape === "line" ? `Line ${sz}` : `${sz} ${c.shape === "burst" ? "Burst" : "Emanation"}`; };
   const withRules = d => {
-    if (!["effect", "feature", "talent"].includes(d.type) && !(d.type === "action" && d.system?.settings?.length)) return;   // v0.0.360: an Action that holds rules
+    if (!["effect", "feature", "talent"].includes(d.type) && !(d.type === "action" && (d.system?.settings?.length || d.system?.rules?.length))) return;   // v0.0.360: an Action that holds rules
     const sys = (d.system ??= {});
     const ends0 = sys.ends;
-    const m = FX.migrate(sys, d.type);
-    sys.rules = m.rules; sys.rulesOn = true;
-    if (d.type === "effect") sys.ends = m.ends;
+    if (sys.rulesOn) {
+      sys.rules = (sys.rules ?? []).map(FX.upgradeRule);
+      if (d.type === "effect") {
+        sys.ends = FX.normEnds(ends0 ?? {});
+        sys.lifecycle = FX.normLifecycle(sys.lifecycle ?? {});
+      }
+    } else {
+      const m = FX.migrate(sys, d.type);
+      sys.rules = m.rules.map(FX.upgradeRule); sys.rulesOn = true;
+      if (d.type === "effect") { sys.ends = m.ends; sys.lifecycle = FX.normLifecycle(sys.lifecycle ?? {}); }
+    }
     // v0.0.327 (PACK ZONE): an old Zone (Consecrated Ground) is the effect placed on the map
     // v0.0.330: an Effect written already on the map (Fire Patch): its Zone as written
     if (d.type === "effect" && sys.where === "map" && sys.zone) { sys.zone = FX.normZone(sys.zone); sys.ends = FX.normEnds(ends0); const act = docs.find(a => a.type === "action" && (a.system?.versions ?? []).some(v => Object.values(v.fx ?? {}).some(l => (l ?? []).some(x => x?.uuid === uuidOf(d.pack, d.name))))); sys.autoHover = `${FX.plainText(FX.zoneSentence(sys.zone, { originName: "{origin}", names, action: act ? { area: areaOfCfg(act.system) } : null }))} ${FX.zoneEndsSentence(sys.ends, { originName: "{origin}" })}`; return; }
@@ -637,12 +836,11 @@ for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.c
       // the Action that places it: its Area line and its rounds (the Version's own rounds still win when it is placed: 5 at 3 AP)
       const me = uuidOf(d.pack, d.name), act = docs.find(a => a.type === "action" && (a.system?.versions ?? []).some(v => Object.values(v.fx ?? {}).some(l => (l ?? []).some(x => x?.uuid === me))));
       const rounds = Number(act?.system?.areaCfg?.rounds) || 0;
-      if (rounds && !m.ends.time.on) m.ends = FX.normEnds({ ...m.ends, time: { on: true, mode: "rounds", rounds } });
-      sys.ends = m.ends;
-      sys.rules = z.rules; sys.where = "map"; sys.zone = z.zone; sys.autoHover = `${FX.plainText(FX.zoneSentence(z.zone, { originName: "{origin}", names, action: act ? { area: areaOfCfg(act.system) } : null }))} ${FX.zoneEndsSentence(m.ends, { originName: "{origin}" })}`;
+      if (rounds && !sys.ends.time.on) sys.ends = FX.normEnds({ ...sys.ends, time: { on: true, mode: "rounds", rounds } });
+      sys.rules = z.rules; sys.where = "map"; sys.zone = z.zone; sys.autoHover = `${FX.plainText(FX.zoneSentence(z.zone, { originName: "{origin}", names, action: act ? { area: areaOfCfg(act.system) } : null }))} ${FX.zoneEndsSentence(sys.ends, { originName: "{origin}" })}`;
       return;
     }
-    sys.autoHover = d.type === "effect" ? FX.hoverCardText(m.rules, m.ends, { originName: "{origin}", names, host: d.type }) : FX.hoverCardText(m.rules, {}, { originName: "its origin", names, host: d.type }).replace(/\s*Lasts until removed\.$/, "");
+    sys.autoHover = d.type === "effect" ? FX.hoverCardText(sys.rules, sys.ends, { originName: "{origin}", names, host: d.type }) : FX.hoverCardText(sys.rules, {}, { originName: "its origin", names, host: d.type }).replace(/\s*Lasts until removed\.$/, "");
   };
   for (const d of docs) withRules(d);
   for (const a of [...actors, ...pcs]) for (const it of a.items ?? []) withRules(it);
@@ -657,6 +855,7 @@ for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.c
 // import) and kept here as deprecatedDocs / deprecatedActors for the tests of the machinery they exercised.
 export const REMOVED_B5 = ["Lantern of Faith", "Hold the Line", "Commandment", "Footwork", "Trick Shots", "Spotter",
   "Kindle (Bright light 3)", "Reveal (Bright light 1)", "Brace", "Courage (ignore Daunted)", "Courage",
+  "Called-Out", "Find the Gap", "Keep Low",
   "Armor of Faith", "Roving Judgment", "Weight of Judgment", "Tireless Vigil", "Reckoning", "Hallowed Stance",
   "Lean and Loose", "Blade and Bow", "Clear Lines", "Opening Shot", "One More Arrow", "Fleet"];
 export const DEPRECATED = {

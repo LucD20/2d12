@@ -33,13 +33,13 @@ console.log("a Feature's tag still counts (+1 vs Push):", D.defenseBonus(mkTarge
 console.log("--- Armor Training");
 for (const [armor, training] of [["heavy", "light"], ["medium", "medium"], ["light", "light"], ["unarmored", "light"], ["heavy", "heavy"]]) { const t = mkTarget(derive(armor, 0, training)); const r = D.computeDC(action(["weapon"]), t, "", SRC.weapon); console.log(`${armor} with ${training} training:`, r.untrained ? "untrained (Actions against it Favored, its Rolls Doomed)" : "trained", "| Vs. Body is not affected:", !D.computeDC(action(["body"], { vs: "body" }), t, "", SRC.attr).untrained); }
 console.log("--- the Defense setting of an effect");
-const E = await import(ROOTURL + "module/effects.mjs");
+const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const blank = { attrs: S([]), all: S([]), any: S([]), none: S([]), from: S([]), tiers: S([]) };
 const sys = { description: "", settings: [{ ...blank, type: "defense", defKind: "all", defValue: 2 }, { ...blank, type: "defense", defKind: "ward", defValue: -1 }, { ...blank, type: "defense", defKind: "armor", defValue: 0 }], expireOn: S([]), expireAll: false };
-console.log("applied:", JSON.stringify(E.appliedFlags(sys, {}).defenses));
-const F = await import(ROOTURL + "module/fxdetails.mjs");
-console.log(sys.settings.slice(0, 2).map(x => F.settingSentence(x).replace(/<[^>]+>/g, "")).join(" | "), "| In short:", F.effectSummary(sys));
+console.log("applied:", JSON.stringify(RQ.itemRules(sys).filter(r => r.kind === "value" && r.stat === "defense" && Number(r.val) !== 0).map(r => ({ kind: r.which, bonus: Number(r.val) }))));
+const FX = await import(ROOTURL + "module/fxrules.mjs");
+console.log(RQ.itemRules(sys).slice(0, 2).map(r => FX.plainText(FX.sentence(r))).join(" | "));
 const { sourceFromFlags } = await import(ROOTURL + "module/fxsync.mjs");
-console.log("rebuilt from an applied effect:", JSON.stringify(sourceFromFlags({ flags: { twod12: { defenses: [{ kind: "armor", bonus: 1 }] } }, statuses: S([]), getFlag: () => undefined }).settings.map(x => [x.type, x.defKind, x.defValue])));
+console.log("rebuilt from an applied effect:", JSON.stringify(sourceFromFlags({ flags: { twod12: { defenses: [{ kind: "armor", bonus: 1 }] } }, statuses: S([]), getFlag: () => undefined }).rules.map(x => [x.stat, x.which, Number(x.val)])));
 const src = n => fs.readFileSync(ROOT + n, "utf8");
 console.log("--- data and sheets:", src("module/data.mjs").includes('"unarmored"), ward: int(0, 0)'), src("module/data.mjs").includes('armorTraining: choice(TWOD12.armorTrainings, "light")'), src("templates/actor-sheet-pc.hbs").includes('name="system.armor"'), src("templates/item-sheet.hbs").includes('name="system.armorTraining"') || src("module/item-sheet.mjs").includes('armorField: "system.armorTraining"'), "| compendium Paladin", JSON.parse(src("packs/_source/classes/paladin.class.json")).system.armorTraining, "Archer", JSON.parse(src("packs/_source/classes/archer.class.json")).system.armorTraining);

@@ -32,21 +32,28 @@ export async function setExhausted(actor, n) {
   } else if (fx) {
     const ch = {};
     if (fx.name !== `Exhausted ${n}`) ch.name = `Exhausted ${n}`;
+    if (Number(fx.getFlag?.(F, "value")) !== n) ch[`flags.${F}.value`] = n;
     if (fx.showIcon !== 2) ch.showIcon = 2;
     if (fx.img === "icons/svg/sleep.svg") ch.img = "systems/twod12/icons/conditions/exhausted.svg";
     if (Object.keys(ch).length) await fx.update(ch);
-  } else
+  } else {
+    const rules = [
+      { id: "exh-core", kind: "core", behavior: "exhaustedSleep" },
+      { id: "exh-spd", kind: "value", stat: "speed", val: "-1", byValue: true, min: 1, mode: "inc" },
+      { id: "exh-bb", kind: "act", dir: "by", bb: { on: true, boons: 0, banes: 1, byValue: true } }
+    ];
     await actor.createEmbeddedDocuments("ActiveEffect", [
       {
         name: `Exhausted ${n}`,
         img: "systems/twod12/icons/conditions/exhausted.svg",
         statuses: ["exhausted"],
         showIcon: 2,
-        flags: { [F]: { counter: "exhausted" } },
+        flags: { [F]: { counter: "exhausted", value: n, baseName: "Exhausted", rules } },
         description:
           "<p>Speed reduced by the value (minimum 1); the value as a penalty on all Rolls; Mind Damage Threshold reduced by 4 times the value. Each Sleep reduces it by 2.</p>"
       }
     ]);
+  }
   await checkExhaustSave(actor, true);
   return n;
 }

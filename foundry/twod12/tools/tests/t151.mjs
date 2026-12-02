@@ -13,7 +13,6 @@ const { allDocs: docs0, uuidOf , OLD_CLASS_DOCS } = await import(ROOTURL + "tool
 const docs = [...docs0, ...OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's
 globalThis.game = { settings: { get: () => true }, time: { worldTime: 0 }, user: { id: "u" }, combat: null, items: [], packs: new Map(), actors: [], socket: { emit: (n, d) => emitted.push(d) } };   // (content.mjs puts its own stand-in)
 const E = await import(ROOTURL + "module/effects.mjs"), B = await import(ROOTURL + "module/bonus.mjs"), AU = await import(ROOTURL + "module/automation.mjs");
-const FD = await import(ROOTURL + "module/fxdetails.mjs");
 const F = "twod12";
 // v0.0.409 (pack F2): pack R's Paladin Features (Font of Mercy, Radiant Zeal) left the compendium; their settings still test the machinery, built from
 // the old card file the ruler keeps (book/cards/paladin.json, cardgen featureSystem)
@@ -34,17 +33,20 @@ function creature(name, features = [], { escalation = 0, effects = [], owner = t
     getFlag: (s, k) => flags[k], setFlag: async (s, k, v) => { flags[k] = JSON.parse(JSON.stringify(v)); }, unsetFlag: async (s, k) => { delete flags[k]; },
     getActiveTokens: () => [{ document: { uuid: `Scene.s.Token.${name}` } }], type: "character"
   };
-  a.effects = effects.map(n => { const st = settingsOf(n); const { appliedFlags } = AP; const fl = appliedFlags({ settings: st, description: "", hover: "", expireOn: new Set(), expireAll: false }, null); return { id: `fx${++nid}`, name: n, disabled: false, statuses: new Set(), flags: { [F]: fl }, getFlag: (s, k) => fl[k] }; });
+  a.effects = effects.map(n => { const sys = card(n)?.system ?? {}; const fl = { rules: RQ.itemRules(sys, "effect"), ends: RQ.itemEnds(sys) }; return { id: `fx${++nid}`, name: n, disabled: false, statuses: new Set(), flags: { [F]: fl }, getFlag: (s, k) => fl[k] }; });
   return a;
 }
-const AP = await import(ROOTURL + "module/appliedflags.mjs");
+const RQ = await import(ROOTURL + "module/rulequery.mjs"), FX = await import(ROOTURL + "module/fxrules.mjs");
 const T = (...t) => new Set(t);
 const shot = T("ranged", "projectile", "strike", "weapon");
 const show = list => list.map(b => `${b.effect} +${b.dmg}${b.sub ? " " + b.sub : ""} [${b.pool}]${b.once ? " (once)" : ""}`).join(", ") || "none";
 
 console.log("--- the cards carry settings (no code tests their names)");
-for (const n of ["Font of Mercy", "Radiant Zeal", "Killer's Focus", "Long Draw", "Steady Nerves", "Sharpshooter", "Mark Quarry", "Hunter's Focus"])   // v0.0.360: Marked Quarry's rules are on the Mark Quarry Action
-  console.log((n === "Mark Quarry" ? "Marked Quarry" : n).padEnd(15), (card(n)?.system.settings ?? []).map(x => FD.settingShort({ all: new Set(x.all ?? []), any: new Set(x.any ?? []), none: new Set(x.none ?? []), from: new Set(), tiers: new Set(x.tiers ?? []), ...x, ...(x.all ? { all: new Set(x.all) } : {}) })).join(" | "));
+for (const n of ["Font of Mercy", "Radiant Zeal", "Killer's Focus", "Long Draw", "Steady Nerves", "Sharpshooter", "Mark Quarry", "Hunter's Focus"]) {   // v0.0.360: Marked Quarry's rules are on the Mark Quarry Action
+  const sys = card(n)?.system ?? {};
+  const text = RQ.itemRules(sys).map(r => FX.plainText(FX.sentence(r))).join(" | ");
+  console.log((n === "Mark Quarry" ? "Marked Quarry" : n).padEnd(15), text);
+}
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 const code = ["module/actions.mjs", "module/mark.mjs", "module/rally.mjs", "module/effects.mjs", "module/bonus.mjs"].map(src).join("\n");
 console.log("no hasFeature(name) left:", !/hasFeature\(/.test(code), "| paladin.mjs gone:", !fs.existsSync(ROOT + "module/paladin.mjs"), "| Mark Quarry marks by its box:", docs.find(d => d.name === "Mark Quarry").system.marksTarget === true);
@@ -69,7 +71,7 @@ const live = a => {   // applied effects that behave like Foundry's (created, re
   return a;
 };
 console.log("the Features:", ["Killer's Focus", "Radiant Zeal"].map(n => `${n}: ${(card(n)?.system.settings ?? []).map(x => `${x.type} Escalation ${x.minEscalation}`).join(", ")} | Escalation Passive ${card(n)?.system.escalationPassive}`).join(" ; "));
-console.log("the Effects:", ["Killer's Focus", "Radiant Zeal"].map(n => { const d = effectDoc(n).system; return `${n}: ends after ${d.expireOn.join(" + ")}, works at Escalation ${d.minEscalation}`; }).join(" ; "));
+console.log("the Effects:", ["Killer's Focus", "Radiant Zeal"].map(n => { const d = effectDoc(n).system; const exp = d.ends?.action?.filter?.all ?? d.expireOn ?? []; return `${n}: ends after ${exp.join(" + ")}, works at Escalation ${d.minEscalation ?? 0}`; }).join(" ; "));
 const kfa = live(creature("Lonny", ["Killer's Focus"], { escalation: 1 }));
 console.log("its turn at Escalation 1:", await AU.applyTurnStartEffects(kfa), "Effect(s)", kfa.effects.map(e => e.name));
 kfa.system.escalation = 2;
@@ -108,10 +110,10 @@ const fom = creature("Ivo", ["Font of Mercy"], { escalation: 1 });
 console.log("Font of Mercy, Escalation 1:", JSON.stringify(await AU.rallyBonusFor(fom)));
 
 console.log("--- the editor's sentences");
-const S = x => FD.settingSentence({ all: new Set(), any: new Set(), none: new Set(), from: new Set(), tiers: new Set(), ...x });
-console.log(S({ type: "bonusdamage", dmg: "1d6", dmgPool: "B", dmgSub: "Pi", all: new Set(["projectile", "strike"]), oncePerRound: true, vsMarked: true }));
-console.log(S({ type: "boonbane", against: true, banes: 1, all: new Set(["strike"]), oncePerRound: true }));
-console.log(S({ type: "ignore", ignoreRule: "engagedTarget", all: new Set(["projectile"]) }));
+const S = x => RQ.itemRules({ settings: [{ all: [], any: [], none: [], from: [], tiers: [], ...x }] }).map(r => FX.plainText(FX.sentence(r))).join(" ; ");
+console.log(S({ type: "bonusdamage", dmg: "1d6", dmgPool: "B", dmgSub: "Pi", all: ["projectile", "strike"], oncePerRound: true, vsMarked: true }));
+console.log(S({ type: "boonbane", against: true, banes: 1, all: ["strike"], oncePerRound: true }));
+console.log(S({ type: "ignore", ignoreRule: "engagedTarget", all: ["projectile"] }));
 console.log(S({ type: "rally", rallyBonus: "power + 2", rallyRange: 5 }));
-const sheet = src("templates/parts/settings.hbs"), ihbs = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs"));
-console.log("editor: once", sheet.includes('data-field="oncePerRound"'), "| marked", sheet.includes('data-field="vsMarked"'), "| ignore", sheet.includes('data-field="ignoreRule"'), "| rally", sheet.includes('data-field="rallyBonus"'), "| Action: Marks the target", ihbs.includes('tog("system.marksTarget"'));
+const fxs = src("module/fxsheet.mjs"), ihbs = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs"));
+console.log("editor: once", fxs.includes('["round", "First each round"]'), "| marked", fxs.includes('["marked", "the marked one"]'), "| ignore", fxs.includes('part("ign",'), "| rally", fxs.includes('["rally", "Rally Points"]'), "| Action: Marks the target", ihbs.includes('tog("system.marksTarget"'));

@@ -7,13 +7,10 @@ import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
 globalThis.foundry ??= {}; globalThis.foundry.applications ??= { api: { ApplicationV2: class {}, DialogV2: {} } };
 await import(ROOTURL + "tools/content.mjs");   // first: it sets up what the modules need outside Foundry
-const N = await import(ROOTURL + "module/condnum.mjs"), CW = await import(ROOTURL + "module/checkwindow.mjs"), MV = await import(ROOTURL + "module/move.mjs");
+const CW = await import(ROOTURL + "module/checkwindow.mjs"), MV = await import(ROOTURL + "module/move.mjs");
 
-console.log("--- the condition icons on the token: plain again (v0.0.503, Lucas: \"just leave without a number on it\")");
-const I = "systems/twod12/icons/conditions/";
-for (const img of [`${I}numbered/vulnerable-1.svg`, `${I}numbered/slowed-12.svg`, `${I}vulnerable.svg`, `${I}half-blinded.svg`, "icons/svg/eye.svg"]) console.log(img.replace(I, ""), "->", JSON.stringify(N.restoredImg({ img }).replace(I, "")));
-console.log("the HUD's pill and the panel draw the plain icon:", N.plainIcon(`${I}numbered/dazed-3.svg`).replace(I, ""), N.plainIcon(`${I}prone.svg`).replace(I, ""), "| values:", N.valueOf({ name: "Sickened 2 (EoT)" }), N.valueOf({ name: "Dazed", flags: { twod12: { value: 1 } } }));
-console.log("the numbered icons and their tool are gone:", !fs.existsSync(`${ROOT}icons/conditions/numbered`), !fs.existsSync(`${ROOT}tools/build-cond-numbers.mjs`), "| the restore wired:", src("module/twod12.mjs").includes("registerCondNumbers();"));
+console.log("--- the condition icons on the token: plain icons (condnum.mjs retired in Pack 3)");
+console.log("the numbered icons, their tool, and condnum.mjs are gone:", !fs.existsSync(`${ROOT}icons/conditions/numbered`), !fs.existsSync(`${ROOT}tools/build-cond-numbers.mjs`), !fs.existsSync(`${ROOT}module/condnum.mjs`), "| unwired:", !src("module/twod12.mjs").includes("registerCondNumbers"));
 
 console.log("--- v0.0.503: the status palette's rows are the buttons (click toggles or +1, right-click -1)");
 const sp = src("module/statuspal.mjs");
@@ -32,7 +29,7 @@ console.log("--- a Large token in a wall");
 const mv = src("module/move.mjs");
 console.log("inset corners tested (the Alt-drag):", mv.includes("squareProbes(c.i + di, c.j + dj, size)"), "| a willing drag isn't checked (v0.0.502):", !mv.includes("every position change of a larger token is checked here too"));
 console.log("--- v0.0.502: the panel beside the chat draws the plain icon and a large number");
-console.log(src("module/effects.mjs").includes("const img = plainIcon(e.img);"), /#twod12-effects \.fx-val\s*\{[^}]*right:\s*-6px;[^}]*bottom:\s*-6px;[^}]*min-width:\s*22px;/.test(src("styles/overlays.css")));
+console.log(src("module/effects.mjs").includes("const img = e.img;"), /#twod12-effects \.fx-val\s*\{[^}]*right:\s*-6px;[^}]*bottom:\s*-6px;[^}]*min-width:\s*22px;/.test(src("styles/overlays.css")));
 
 console.log("--- the cone of a larger creature being moved (book, Chapter 3)");
 const big = [{ i: 0, j: 0 }, { i: 0, j: 1 }, { i: 1, j: 0 }, { i: 1, j: 1 }];
@@ -49,8 +46,6 @@ console.log("--- v0.0.504: the HUD's boxes plain (Lucas: \"just two plain boxes,
 const H = await import(ROOTURL + "module/hudhp.mjs"), hh = H.hudHpHtml({ vigorLeft: 9, bdt: 14, resolveLeft: 4, mdt: 10 });
 const ch = src("styles/chrome.css");
 console.log("two inputs, no words:", (hh.match(/<input /g) ?? []).length, !/Vigor<|Resolve<|\/ 14/.test(hh.replace(/aria-label="[^"]*"/g, "")), "| within the token's width:", /#token-hud \.twod12-hpbar1 \.twod12-hphud\s*\{[^}]*flex:\s*1 1 auto;[^}]*width:\s*100%;/.test(ch), "| small (v0.0.505):", /flex:\s*none;\s*width:\s*3\.4em;\s*height:\s*24px;/.test(ch));
-console.log("--- v0.0.504: an old numbered icon is plain in memory before the tokens draw (no Invalid Asset)");
-console.log(src("module/condnum.mjs").includes("P.prepareDerivedData = wrapped;"), src("module/condnum.mjs").includes("restoredImg({ img: e._source?.img ?? e.img })"));
 console.log("--- v0.0.504: Alt shows every visible token's conditions (condline.mjs; Lucas: \"C is good\")");
 const CL = await import(ROOTURL + "module/condline.mjs");
 const fx = [{ name: "Vulnerable 1 (1 round)" }, { name: "Slowed", flags: { twod12: { value: 2 } } }, { name: "Prone" }, { name: "Gone", disabled: true }, { name: "Wound", flags: { twod12: { wound: true } } }, { name: "Aim", flags: { twod12: { grants: [{ spec: "Basic Attack" }] } } }, { name: "Prone" }];

@@ -9,6 +9,7 @@
 // creature that carries them (the same marks and conditions, read the other way: carriedOf), the same model with a direction ("by" / "on") and
 // the same removal (removeMark: a carried mark's key names the creature that holds it; a flag on a creature you don't own goes through the GM).
 // Pure helpers first (the tests load them).
+import { effectEnds } from "./rulequery.mjs";
 const F = "twod12";
 
 /** Pure: what a mark of this kind is called on its row ("Judged", "Bound Ally", "Marked"). */
@@ -34,7 +35,7 @@ export function placedModel({ marks = [], conds = [], folded = false, dir = "by"
  *  plain text, not a button-looking label. */
 export function placedHtml(m) {
   if (!m) return "";
-  const e = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const e = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const on = m.dir === "on";
   const row = r => `<div class="h3-hd-r h3-mk-r"><i class="fa-solid fa-${r.kind === "mark" ? "crosshairs" : "link"} hm" aria-hidden="true"></i><span class="nm">${e(r.name)}</span><span class="h3-mk-what">${e(r.what)}</span>`
     + `<button type="button" class="h3-hd-x" data-hud="markrm" data-mk="${e(r.key)}" aria-label="${e(on ? `Remove ${r.what} by ${r.name}` : `Remove ${r.what} from ${r.name}`)}">✕</button></div>`;
@@ -54,7 +55,7 @@ export function placedOf(actor) {
     if (!a || seen.has(a.uuid) || a.uuid === uuid) continue;
     seen.add(a.uuid);
     for (const fx of a.effects ?? []) {
-      if (fx.disabled || String(fx.origin ?? "") !== uuid || !fx.getFlag?.(F, "endsWithOrigin") || fx.getFlag?.(F, "linkedTo")) continue;
+      if (fx.disabled || String(fx.origin ?? "") !== uuid || !effectEnds(fx).originState.on || fx.getFlag?.(F, "linkedTo")) continue;
       conds.push({ actorUuid: a.uuid, effectId: fx.id, targetName: t.name, name: String(fx.name ?? "").replace(/\s*\(.*\)\s*$/, "") });
     }
   }
@@ -82,7 +83,7 @@ export function carriedOf(actor) {
   }
   for (const fx of actor?.effects ?? []) {
     const o = String(fx.origin ?? "");
-    if (fx.disabled || !o || o === uuid || !fx.getFlag?.(F, "endsWithOrigin") || fx.getFlag?.(F, "linkedTo")) continue;
+    if (fx.disabled || !o || o === uuid || !effectEnds(fx).originState.on || fx.getFlag?.(F, "linkedTo")) continue;
     conds.push({ actorUuid: uuid, effectId: fx.id, sourceName: nameOf(o), name: String(fx.name ?? "").replace(/\s*\(.*\)\s*$/, "") });
   }
   return { marks, conds };

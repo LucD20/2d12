@@ -18,21 +18,35 @@
     "img": "icons/svg/fire.svg",
     "folder": "Sorcerer",
     "automation": "gold",
-    "hooks": [
+    "rules": [
      {
-      "kind": "bloodStacks",
-      "name": "Fireblood",
-      "traits": [
-       "fire",
-       "spell"
-      ],
+      "kind": "moment",
+      "trigger": "encStart",
+      "do": "grantEffect",
+      "fx": "{{fx:Fireblood}}",
+      "fxName": "Fireblood"
+     },
+     {
+      "kind": "moment",
+      "trigger": "afterAction",
+      "do": "grantEffect",
+      "fx": "{{fx:Fireblood}}",
+      "fxName": "Fireblood",
+      "filter": {
+       "all": [
+        "fire",
+        "spell"
+       ]
+      },
       "minAp": 2,
-      "start": 1,
-      "max": 3,
-      "sub": "Fi"
+      "oncePerTurn": true,
+      "valMode": "increase",
+      "val": 1,
+      "valMax": 3,
+      "notOnRelease": true
      }
     ],
-    "automationNote": "the stacks are counted for you: 1 at the start of an encounter, +1 once a turn after a [Fire, Spell] Action of 2 AP or more (none on a casting Stoke released into), at most 3, 0 when you go Down; the HUD shows them in an encounter, and the chat says each gain."
+    "automationNote": "the stacks are an Effect on you, Fireblood N (on your token and in the HUD), counted for you: Fireblood 1 at the start of an encounter, +1 once a turn after a [Fire, Spell] Action of 2 AP or more (none on a casting Stoke released into), at most 3; it ends with the encounter and when you go Down, and the chat says each gain."
    }
   },
   {
@@ -60,7 +74,7 @@
     "folder": "Sorcerer",
     "automation": "silver",
     "bloodRelease": true,
-    "automationNote": "Use readies the release (1 AP, once a turn) and says so in the chat; your next [Fire, Spell] Action this turn adds 1dE Fi for each stack to its first target's damage on every Tier that deals damage, and the stacks go; unused by the end of your turn, 1 stack is lost (said in the chat). By hand: on a Save spell (Blood Bloom) or one with no Tiers (Burning Ground), add the dice to one creature yourself (the chat line gives the number)."
+    "automationNote": "Use readies the release (1 AP, once a turn) and says so in the chat; your next [Fire, Spell] Action this turn adds 1dE Fi for each stack to its first target's damage on every Tier that deals damage, and the Fireblood Effect ends; unused by the end of your turn, 1 stack is lost (said in the chat). By hand: on a Save spell (Blood Bloom) or one with no Tiers (Burning Ground), add the dice to one creature yourself (the chat line gives the number)."
    }
   },
   {
@@ -79,16 +93,22 @@
     "img": "icons/svg/fire-shield.svg",
     "folder": "Sorcerer",
     "automation": "gold",
-    "hooks": [
+    "rules": [
      {
-      "kind": "ownImmune",
-      "traits": [
-       "fire",
-       "spell"
-      ]
+      "kind": "value",
+      "stat": "resist",
+      "rw": "immune",
+      "rwSub": "Fi",
+      "own": {
+       "on": true,
+       "traits": [
+        "fire",
+        "spell"
+       ]
+      }
      }
     ],
-    "automationNote": "the damage of your own [Fire, Spell] Actions, on you, is 0 when it is applied (their areas' Hazardous Terrain too). Its Lingering riders aren't applied to you either when the damage is 0."
+    "automationNote": "an Immunity to Fire limited to your own [Fire, Spell] Actions: their Fire damage on you is 0 on the damage card (their areas' Hazardous Terrain and the Lingering they give too). Its Lingering riders aren't applied to you either when the damage is 0."
    }
   },
   {

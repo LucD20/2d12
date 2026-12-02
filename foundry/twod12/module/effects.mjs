@@ -1,20 +1,19 @@
 import { allEffects } from "./passives.mjs";
-import { plainIcon } from "./condnum.mjs";   // v0.0.502
-import { seesOrigin, isSpent } from "./escalation.mjs";
-import { appliedFlags } from "./appliedflags.mjs";
-import { effectOff } from "./escalation.mjs";
+import { seesOrigin, isSpent, effectOff } from "./escalation.mjs";
+import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
 import { fxTipHtml, hoverOf, perFrame } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
-import { effectWhat } from "./fxdetails.mjs";   // v0.0.267
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, isMarked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey } from "./calc.mjs";
-import { originOk, attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
+import { originOk, attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
+import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
+import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
+let appliedSeq = 0;
 
 export const durationText = d => (d?.type === "eot" ? "EoT" : d?.type === "fading" ? "Fading" : (d?.type === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
 
@@ -49,9 +48,10 @@ export function originInfo(actorUuid) {
 /** Notes of the actor's effects that apply to rolls with this attribute. */
 export function notesFor(actor, attrKey) {
   const out = [];
-  for (const e of allEffects(actor)) {
-    if (effectOff(actor, e)) continue;
-    for (const n of e.getFlag(F, "notes") ?? []) if (n.attrs?.includes(attrKey)) out.push({ name: e.name.replace(/^\s*Effect:\s*/i, ""), title: n.title || e.name.replace(/^\s*Effect:\s*/i, ""), text: n.text });
+  for (const { rule, effect } of rulesOfKind(actor, "act")) {
+    if (!rule.note?.on || !(rule.note.title || rule.note.text)) continue;
+    const attrs = [...new Set([...(rule.attrs ?? []), ...(rule.filter?.all ?? []), ...(rule.filter?.any ?? [])])];
+    if (attrs.includes(attrKey)) out.push({ name: shortName(effect.name), title: rule.note.title || shortName(effect.name), text: rule.note.text });
   }
   return out;
 }
@@ -59,36 +59,43 @@ export function notesFor(actor, attrKey) {
 /** Predicate: all listed traits present, at least one of "any" (if given), none of "none". */
 export const matches = (m, traits, from = null) => (m.all ?? []).every(t => traits.has(t))
   && (!(m.any?.length) || m.any.some(t => traits.has(t)))
-  && !(m.none ?? []).some(t => traits.has(t))
+  && !(m.none ?? m.not ?? []).some(t => traits.has(t))
   && (!(m.from?.length) || (!!from && m.from.some(t => from.has(t))))   // "from": traits of the Action that caused a Save
   && attrsOk(m, traits);   // v0.0.314 (pack AU): only rolls with one of its Attributes (Sickened: Body and Instinct Saves)
+
+const ruleMatches = (r, traits, from = null) => matches({ all: r.filter?.all ?? [], any: r.filter?.any ?? [], none: r.filter?.not ?? [], from: r.from ?? [], attrs: r.attrs ?? [] }, traits, from);
 
 // __action marks every Action and stays hidden; the roll kinds a player can pick (Check, Save, Attribute Action) are shown by name.
 const vis = list => (list ?? []).filter(t => !String(t).startsWith("__") || t in TWOD12.rollKinds);
 const tname = t => TWOD12.traits[t] ?? TWOD12.rollKinds[t] ?? t;
-const predText = m0 => { const m = { ...m0, all: vis(m0.all), any: vis(m0.any), none: vis(m0.none) }; return [
+const predText = m0 => { const m = { ...m0, all: vis(m0.all), any: vis(m0.any), none: vis(m0.none ?? m0.not) }; return [
   m.all?.length ? m.all.map(tname).join(" and ") : "",
   m.any?.length ? `any of ${m.any.map(tname).join(", ")}` : "",
   m.none?.length ? `not ${m.none.map(tname).join(", ")}` : "",
   m.from?.length ? `Saves against ${m.from.map(tname).join(" or ")} Actions` : "",
   m.attrs?.length ? `${m.attrs.map(a => TWOD12.attributes[a] ?? a).join(" or ")} rolls` : "",
-  m.vsOrigin === "not" ? "Actions against a creature other than its origin" : (m.vsOrigin === "only" ? "Actions against its origin" : "")
+  (m.vsOrigin === "not" || m.vs === "notorigin") ? "Actions against a creature other than its origin" : ((m.vsOrigin === "only" || m.vs === "origin") ? "Actions against its origin" : "")
 ].filter(Boolean).join("; ") || "Any roll"; };
 
-/** The Empowered and Enfeebled values that a creature's effects give to the damage of an Action with these traits: { empowered: [{ name, n }], enfeebled: [{ name, n }] } (Bloodlust: Empowered 1). */
+/** The Empowered values that a creature's effects give to the damage of an Action with these traits: { empowered: [{ name, n }], enfeebled: [] }. */
 export function damageSteps(actor, traits, target = null) {
   const out = { empowered: [], enfeebled: [] };
-  for (const e of allEffects(actor)) for (const m of (effectOff(actor, e) ? [] : e.getFlag(F, "modifiers") ?? [])) {
-    if (m.against || !matches(m, traits)) continue;
-    if (m.vsMarked && !isMarked(actor, target)) continue;   // v0.0.186: only against the creature it marked (Hunter's Focus)
-    if ((m.seen && !seesOrigin(actor, e)) || isSpent(e, m)) continue;   // v0.0.323: its own "While they see the origin"; "Next one only" already used
-    const emp = m.empowered === true ? 1 : Math.trunc(Number(m.empowered)) || 0, enf = Math.trunc(Number(m.enfeebled)) || 0;   // (older effects stored true for Empowered)
-    const inc = m.empMode === "inc", sp = m.spend && m.ruleId ? { spend: `${e.id}|${m.ruleId}` } : {};   // v0.0.323: "Increase by" adds to the value they have
-    // v0.0.407 (book, Chapter 8; Lucas, 2026-11-13): Empowered has no value (any value is "on") and Enfeebled is gone: an old effect's Enfeebled counts for nothing
-    if (emp > 0 || inc && emp) out.empowered.push({ name: shortName(e.name), n: 1, inc: false, ...sp });
-    void enf;
+  const empEffects = new Set();
+  for (const { rule, effect } of rulesOfKind(actor, "act", { target })) {
+    if (rule.dir !== "by" || !rule.emp?.on) continue;
+    if (!ruleMatches(rule, traits)) continue;
+    if (rule.vs === "marked" && !isMarked(actor, target)) continue;
+    if (rule.emp.emp > 0) {
+      const sp = rule.uses === "next" && rule.id ? { spend: `${effect.id}|${rule.id}` } : {};
+      out.empowered.push({ name: shortName(effect.name), n: 1, inc: false, ...sp });
+      empEffects.add(effect.id);
+    }
   }
-  for (const e of actor?.effects ?? []) if (e.statuses?.has?.("empowered")) out.empowered.push({ name: baseNameOf(e), n: 1 });   // the condition Empowered (no value)
+  for (const e of actor?.effects ?? []) {
+    if (!e.disabled && !effectOff(actor, e) && e.statuses?.has?.("empowered") && !empEffects.has(e.id) && effectRules(e).length === 0) {
+      out.empowered.push({ name: baseNameOf(e), n: 1 });
+    }
+  }
   return out;
 }
 
@@ -103,23 +110,21 @@ export async function applyBoonEffect(actor, cfg, origin) {
   const name = cfg.name || `${Math.abs(n)} ${nm}${n < 0 ? "Bane" : "Boon"}${Math.abs(n) === 1 ? "" : "s"} on the next ${what}`;
   const d = Number(cfg.rounds) > 0 ? { type: "rounds", rounds: Number(cfg.rounds) } : { type: "eot", rounds: 1 };
   const own = combatantOf(actor);
+  const expTraits = cfg.next === "roll" && !traits.length ? ["__roll"] : traits;
+  const rules = [normRule({ id: "boon", kind: "act", dir: "by", filter: { all: traits }, bb: { on: true, boons: n > 0 ? n : 0, banes: n < 0 ? -n : 0, name: bb } })];
+  const ends = normEnds({ time: { on: true, mode: d.type, rounds: d.rounds }, action: { on: expTraits.length > 0, filter: { all: expTraits } } });
   await actor.createEmbeddedDocuments("ActiveEffect", [{
     name, img: n < 0 ? "icons/svg/downgrade.svg" : "icons/svg/upgrade.svg", origin: origin?.actorUuid ?? null, showIcon: 2,
     flags: { [F]: {
       duration: d, remaining: d.rounds, slotInit: own?.initiative ?? null, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
-      description: "", notes: [], bonuses: [], grants: [],
-      modifiers: [{ against: false, boons: n > 0 ? n : 0, banes: n < 0 ? -n : 0, bb, empowered: 0, enfeebled: 0, all: traits, any: [], none: [], from: [] }],
-      // "the next ...": it is used up by the next roll with all those traits (with no traits it lasts its duration)
-      expireOn: cfg.next === "roll" && !traits.length ? ["__roll"] : traits, expireAll: true   // v0.0.458: "on its next roll": any roll spends it (bonus.mjs expireOnUse)
+      description: "", rules, ends, lifecycle: normLifecycle({}), spent: []
     } }
   }]);
 }
 
 /**
- * v0.0.498 (Pass 3): Feint Tier 2 / Tier 3 automation: grants Boons on the caster's next [Strike] Action against `targetActor` this turn
- * (expires on that Strike or at EoT). v0.0.527 (Lucas, 2026-11-26: "Likely make 2 Boons on Tier 3, not favored"): 1 Boon on a Tier 2, 2 Boons on a
- * Tier 3 (it was 2 Boons and Favored).
+ * v0.0.498 (Pass 3): Feint Tier 2 / Tier 3 automation: grants Boons on the caster's next [Strike] Action against `targetActor` this turn.
  */
 export async function applyFeintEffect(actor, targetActor, tier, origin = null) {
   if (!actor || !targetActor || tier < 2) return false;
@@ -128,6 +133,8 @@ export async function applyFeintEffect(actor, targetActor, tier, origin = null) 
   const own = combatantOf(actor);
   const o = origin ?? originInfo(actor.uuid);
   const name = `Feint (${targetActor.name})`;
+  const rules = [normRule({ id: "feint", kind: "act", dir: "by", filter: { all: ["strike"] }, vs: "target", targetUuid: targetActor.uuid, bb: { on: true, boons } })];
+  const ends = normEnds({ time: { on: true, mode: "eot", rounds: 1 }, action: { on: true, filter: { all: ["strike"] }, targetUuid: targetActor.uuid } });
   await actor.createEmbeddedDocuments("ActiveEffect", [{
     name, img: "icons/svg/daze.svg", origin: o?.actorUuid ?? actor.uuid, showIcon: 2,
     flags: { [F]: {
@@ -136,9 +143,7 @@ export async function applyFeintEffect(actor, targetActor, tier, origin = null) 
       anchorSlot: o?.anchorSlot ?? own?.initiative ?? null, anchorCombatantId: o?.anchorCombatantId ?? own?.id ?? "",
       appliedRound: o?.round ?? null, appliedTurn: o?.turn ?? null,
       description: `You gain ${boons === 1 ? "1 Boon" : `${boons} Boons`} on your next [Strike] Action against ${targetActor.name} this turn.`,
-      notes: [], bonuses: [], grants: [],
-      modifiers: [{ against: false, boons, banes: 0, bb: "", empowered: 0, enfeebled: 0, all: ["strike"], any: [], none: [], from: [], targetUuid: targetActor.uuid }],
-      expireOn: ["strike"], expireAll: true, expireTargetUuid: targetActor.uuid
+      rules, ends, lifecycle: normLifecycle({}), spent: []
     } }
   }]);
   return true;
@@ -155,6 +160,8 @@ export async function applyFeintNoReactions(targetActor, feinter, origin = null)
     return true;
   }
   const own = combatantOf(feinter);
+  const rules = [normRule({ id: "feint-norx", kind: "limit", noReactions: "vsOrigin", gate: { origin: feinter.uuid } })];
+  const ends = normEnds({ time: { on: true, mode: "eot", rounds: 1 } });
   await targetActor.createEmbeddedDocuments("ActiveEffect", [{
     name: `Feinted (no Reactions vs. ${feinter.name})`, img: "icons/svg/daze.svg", origin: feinter.uuid, showIcon: 2,
     flags: { [F]: {
@@ -163,86 +170,115 @@ export async function applyFeintNoReactions(targetActor, feinter, origin = null)
       anchorSlot: o?.anchorSlot ?? own?.initiative ?? null, anchorCombatantId: o?.anchorCombatantId ?? own?.id ?? "",
       appliedRound: o?.round ?? null, appliedTurn: o?.turn ?? null,
       description: `Can't use Reactions against ${feinter.name} until the end of ${feinter.name}'s turn.`,
-      notes: [], bonuses: [], grants: [], modifiers: [],
-      noReactionsVs: feinter.uuid
+      rules, ends, lifecycle: normLifecycle({}), spent: []
     } }
   }]);
   return true;
 }
 
-/** Every boon/bane modifier on the actor's effects, with whether it matches these traits. */
 /** Effects are often named "Effect: Name" in the world; cards and dialogs show just "Name". */
 export const shortName = n => String(n ?? "").replace(/^\s*Effect:\s*/i, "");
 
 /**
- * Banes from the creature's own state. v0.0.243 (pack R; book, Health States): Bloodied and Strained give no Banes any more (their effects since v0.0.535 are Steadiness, the open space and Speed, not Banes; they are also
- * hooks other cards use: "when an ally becomes Bloodied", "against a Strained target"); their Banes are gone.
+ * Banes from the creature's own state. Exhausted N emits Banes via its own canonical ActiveEffect rule when present;
+ * falls back to `system.exhausted` only if no Exhausted ActiveEffect with an `act` rule is present.
  */
 export function derivedMods(actor) {
   const out = [];
-  // A two-handed weapon held with one hand: 3 banes on [Strike, Weapon] Actions with that weapon (v0.0.212, Lucas: not the other hand's weapon or Fists).
   if ((actor?.itemTypes?.weapon ?? []).some(w => w.system.wielded && w.system.traits?.has?.("twohanded") && (w.system.hands ?? 1) < 2)) out.push({ id: "syn:onehand", name: "Two-handed weapon in one hand", boons: 0, banes: 3, all: ["strike", "weapon", "__twohanded"], any: [], none: [] });
-  // the core rework A5 (Lucas, 2026-11-21; book, Chapter 8, Exhausted): Exhausted N gives N Banes (no name) on all your Rolls (it was a penalty of N)
   const exh = Math.max(0, Math.trunc(Number(actor?.system?.exhausted ?? 0)) || 0);
-  if (exh) out.push({ id: "syn:exh", name: `Exhausted ${exh}`, boons: 0, banes: exh, all: [], any: [], none: [] });
+  const hasExhRule = exh > 0 && [...(actor?.effects ?? [])].some(e => !e.disabled && isExhaustedFx(e) && effectRules(e).some(r => r.kind === "act" && r.bb?.on));
+  if (exh && !hasExhRule) out.push({ id: "syn:exh", name: `Exhausted ${exh}`, boons: 0, banes: exh, all: [], any: [], none: [] });
   return out;
 }
 
-const onceText = m => (m.oncePerRound ? " (the first one each round)" : "");
-/**
- * v0.0.301 (PACK BB): the name of a modifier's Boons and Banes ("field", "pressure", "support" or ""): the setting's own; an applied Prone made before
- * v0.0.301 has none, and Prone's are Field (book, Ch. 8).
- */
-export const bbOf = (m, e) => bbKey(m?.bb) || (e?.statuses?.has?.("prone") || /^prone$/i.test(shortName(e?.getFlag?.(F, "baseName") ?? e?.name ?? "").trim()) ? "field" : "");
+const onceText = r => (r.uses === "round" || r.oncePerRound ? " (the first one each round)" : "");
+export const bbOf = (m, e) => bbKey(m?.bb?.name ?? m?.bb) || (e?.statuses?.has?.("prone") || /^prone$/i.test(shortName(flagOf(e, "baseName") ?? e?.name ?? "").trim()) ? "field" : "");
 const BBW = { field: "Field", pressure: "Pressure", support: "Support" };
 const bbText = (m, e) => { const k = bbOf(m, e); return k ? ` (${BBW[k]})` : ""; };
-/** How many times a modifier counts: one that is "by value" (a condition with a value) counts as many times as the value (Vulnerable 2: 2 boons). */
-const kOf = (m, e) => (m.byValue ? Math.max(1, Number(e.getFlag(F, "value")) || 1) : 1);
-/** The value of a Vulnerable effect: the condition with a value, or an older effect named "Vulnerable 2". 0 for anything else. */
+const kOf = (byValue, e) => (byValue ? effectValue(e) : 1);
 const vulnerableOf = e => {
-  if (/^Vulnerable\b/i.test(e.getFlag?.(F, "baseName") ?? "")) return Math.max(1, Number(e.getFlag(F, "value")) || 1);
+  if (/^Vulnerable\b/i.test(flagOf(e, "baseName") ?? "")) return effectValue(e);
   const m = String(e.name ?? "").match(/^Vulnerable\s+(\d+)/i);
   return m ? Number(m[1]) : 0;
+};
+const condNamesOf = e => {
+  const s = new Set([...(e?.statuses ?? [])].map(x => String(x).toLowerCase()));
+  const bn = shortName(flagOf(e, "baseName") ?? e?.name ?? "").trim().toLowerCase().replace(/\s+\d+\s*$/, "").replace(/\s*\(.*\)\s*$/, "");
+  if (bn) s.add(bn);
+  return s;
 };
 
 export function modifierList(actor, traits, targetActors = [], from = null) {
   const out = [];
   for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits, from), predicate: predText(m) });
-  const ignoreDaunted = ignoredBy(actor, "daunted", traits).length > 0;
-  for (const e of allEffects(actor)) {
-    if (effectOff(actor, e)) continue;
-    if (ignoreDaunted && (e.statuses?.has?.("daunted") || /^daunted\b/i.test(shortName(e.getFlag?.(F, "baseName") ?? e.name)))) continue;
-    (e.getFlag(F, "modifiers") ?? []).forEach((m, i) => {
-      if (m.against || !(m.boons || m.banes || m.favored || m.doomed)) return;
-      // v0.0.186: once per round (used: not offered) and only against the marked target (one chip for that target).
-      const once = m.oncePerRound ? onceKey(e, "m", i) : "";
-      if (once && onceBlocked(actor, once)) return;
-      if (m.vsOrigin && !originOk(m, e.origin ?? "", targetActors.map(t => t?.uuid))) return;   // v0.0.314 (pack AU): Taunted, against a creature other than its origin
-      if ((m.seen && !seesOrigin(actor, e)) || isSpent(e, m)) return;   // v0.0.323 (PACK EFFECT-SHEET): its own "While they see the origin"; "Next one only" used
-      const base = { name: shortName(e.name), boons: (Number(m.boons) || 0) * kOf(m, e), banes: (Number(m.banes) || 0) * kOf(m, e), ...(m.favored ? { favored: true } : {}), ...(m.doomed ? { doomed: true } : {}), bb: bbOf(m, e), match: matches(m, traits, from), predicate: predText(m) + onceText(m) + bbText(m, e), ...(once ? { once, onceActor: actor.uuid } : {}), ...(m.spend && m.ruleId ? { spend: `${e.id}|${m.ruleId}`, spendActor: actor.uuid } : {}) };
-      if (m.targetUuid) {
-        for (const t of targetActors) if (t?.uuid === m.targetUuid) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: base.name.includes(`(${t.name})`) ? base.name : `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` });
-        return;
-      }
-      if (!m.vsMarked) return out.push({ id: `${e.id}:${i}`, ...base });
-      for (const t of targetActors) if (isMarked(actor, t)) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: `${base.name} (${t.name})`, predicate: `Against your marked target, ${t.name}: ${base.predicate}` });
-    });
+  // Collect all conditions ignored for this roll via canonical `act.ign.ignoreCond`
+  const ignoredConds = new Set();
+  if (ignoredBy(actor, "daunted", traits).length > 0) ignoredConds.add("daunted");
+  for (const { rule } of rulesOfKind(actor, "act")) {
+    if (rule.dir === "by" && rule.ign?.on && rule.ign.ignoreCond?.length && ruleMatches(rule, traits)) {
+      for (const c of rule.ign.ignoreCond) ignoredConds.add(String(c).toLowerCase());
+    }
   }
-  // Effects on the target that change rolls made against it (Prone: Melee Actions against you gain 1 boon).
+  const target0 = targetActors?.[0] ?? null;
+  for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act", { target: target0 })) {
+    if (r.dir !== "by" || !r.bb?.on) continue;
+    if (r.gate?.turnMove || r.filter?.basic) continue;
+    if (!(r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) continue;
+    if (ignoredConds.size && [...condNamesOf(e)].some(c => ignoredConds.has(c))) continue;
+    const once = r.uses === "round" ? onceKey(e, "m", i) : "";
+    if (once && onceBlocked(actor, once)) continue;
+    if ((r.vs === "origin" || r.vs === "notorigin") && !originOk(r, e.origin ?? "", targetActors.map(t => t?.uuid))) continue;
+    const k = kOf(r.bb.byValue, e), predM = { all: r.filter.all, any: r.filter.any, none: r.filter.not, from: r.from, attrs: r.attrs, vs: r.vs };
+    const base = {
+      name: shortName(e.name),
+      boons: (Number(r.bb.boons) || 0) * k,
+      banes: (Number(r.bb.banes) || 0) * k,
+      ...(r.bb.favored ? { favored: true } : {}),
+      ...(r.bb.doomed ? { doomed: true } : {}),
+      bb: bbOf(r, e),
+      match: ruleMatches(r, traits, from),
+      predicate: predText(predM) + onceText(r) + bbText(r, e),
+      ...(once ? { once, onceActor: actor.uuid } : {}),
+      ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}`, spendActor: actor.uuid } : {})
+    };
+    if (r.vs === "target" && r.targetUuid) {
+      for (const t of targetActors) if (t?.uuid === r.targetUuid) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: base.name.includes(`(${t.name})`) ? base.name : `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` });
+      continue;
+    }
+    if (r.vs !== "marked") { out.push({ id: `${e.id}:${i}`, ...base }); continue; }
+    for (const t of targetActors) if (isMarked(actor, t)) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: `${base.name} (${t.name})`, predicate: `Against your marked target, ${t.name}: ${base.predicate}` });
+  }
+  // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
-    // Vulnerable N: only the highest value applies (and a second one with the same value counts once).
-    const vul = Math.max(0, ...[...(t?.effects ?? [])].map(vulnerableOf));
+    const vul = Math.max(0, ...[...(t?.effects ?? [])].filter(e => !e.disabled && !effectOff(t, e)).map(vulnerableOf));
     let vulSeen = false;
-    for (const e of allEffects(t)) {
-      if (effectOff(t, e)) continue;
+    const vulIds = new Set();
+    for (const { rule: r, effect: e, index: i } of rulesOfKind(t, "act", { target: actor })) {
+      if (r.dir !== "against" || !r.bb?.on) continue;
+      if (!(r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) continue;
       const vo = vulnerableOf(e);
-      if (vo) { if (vo < vul || vulSeen) continue; vulSeen = true; }
-      (e.getFlag(F, "modifiers") ?? []).forEach((m, i) => {
-        if (!m.against || !(m.boons || m.banes || m.favored || m.doomed)) return;
-        const once = m.oncePerRound ? onceKey(e, "m", i) : "";   // v0.0.186: the first matching Action against it each round (Elusive)
-        if (once && onceBlocked(t, once)) return;
-        if ((m.seen && !seesOrigin(t, e)) || isSpent(e, m)) return;   // v0.0.323
-        out.push({ ...(m.spend && m.ruleId ? { spend: `${e.id}|${m.ruleId}`, spendActor: t.uuid } : {}), id: `${t.uuid}|${e.id}:${i}`, name: `${shortName(e.name)} (${t.name})`, boons: (Number(m.boons) || 0) * kOf(m, e), banes: (Number(m.banes) || 0) * kOf(m, e), ...(m.favored ? { favored: true } : {}), ...(m.doomed ? { doomed: true } : {}), bb: bbOf(m, e), match: matches(m, traits), predicate: `Against ${t.name}: ${predText(m)}${onceText(m)}${bbText(m, e)}`, ...(once ? { once, onceActor: t.uuid } : {}) });
+      if (vo) {
+        if (vo < vul) continue;
+        if (vulSeen && !vulIds.has(e.id)) continue;
+        vulSeen = true; vulIds.add(e.id);
+      }
+      const once = r.uses === "round" ? onceKey(e, "m", i) : "";
+      if (once && onceBlocked(t, once)) continue;
+      if ((r.vs === "origin" || r.vs === "notorigin") && !originOk(r, e.origin ?? "", [actor?.uuid])) continue;
+      const k = kOf(r.bb.byValue, e), predM = { all: r.filter.all, any: r.filter.any, none: r.filter.not, from: r.from, attrs: r.attrs, vs: r.vs };
+      out.push({
+        ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}`, spendActor: t.uuid } : {}),
+        id: `${t.uuid}|${e.id}:${i}`,
+        name: `${shortName(e.name)} (${t.name})`,
+        boons: (Number(r.bb.boons) || 0) * k,
+        banes: (Number(r.bb.banes) || 0) * k,
+        ...(r.bb.favored ? { favored: true } : {}),
+        ...(r.bb.doomed ? { doomed: true } : {}),
+        bb: bbOf(r, e),
+        match: ruleMatches(r, traits),
+        predicate: `Against ${t.name}: ${predText(predM)}${onceText(r)}${bbText(r, e)}`,
+        ...(once ? { once, onceActor: t.uuid } : {})
       });
     }
   }
@@ -253,23 +289,20 @@ export function modifierList(actor, traits, targetActors = [], from = null) {
 export async function useOnceModifiers(actor, traits, targetActors = [], from = null, selected = []) {
   const ids = new Set((Array.isArray(selected) ? selected : [selected]).filter(Boolean).map(String));
   const byActor = new Map([actor, ...targetActors].filter(Boolean).map(a => [a.uuid, a]));
-  const keys = new Map();
-  for (const m of modifierList(actor, traits, targetActors, from)) if (m.once && ids.has(String(m.id))) {
-    if (!keys.has(m.onceActor)) keys.set(m.onceActor, []);
-    keys.get(m.onceActor).push(m.once);
+  const keys = new Map(), spends = new Map();
+  // Collect both once-per-round and Next-one-only spend keys in a single pass before mutating either.
+  for (const m of modifierList(actor, traits, targetActors, from)) {
+    if (!ids.has(String(m.id))) continue;
+    if (m.once) { if (!keys.has(m.onceActor)) keys.set(m.onceActor, []); keys.get(m.onceActor).push(m.once); }
+    if (m.spend) { if (!spends.has(m.spendActor)) spends.set(m.spendActor, []); spends.get(m.spendActor).push(m.spend); }
   }
   const { markOnce, markSpent } = await import("./automation.mjs");
   for (const [uuid, list] of keys) { const a = byActor.get(uuid); if (a) await markOnce(a, list); }
-  // v0.0.323 (PACK EFFECT-SHEET): the "Next one only" Boons and Banes that were in the roll are spent
-  const spends = new Map();
-  for (const m of modifierList(actor, traits, targetActors, from)) if (m.spend && ids.has(String(m.id))) { if (!spends.has(m.spendActor)) spends.set(m.spendActor, []); spends.get(m.spendActor).push(m.spend); }
   for (const [uuid, list] of spends) { const a = byActor.get(uuid); if (a) await markSpent(a, list); }
 }
 
-/** Sum of the chosen modifiers ("effectId:index" ids). */
+/** Sum of the chosen modifiers ("effectId:ruleIndex" ids). */
 export function resolveModifiers(actor, ids, extra = []) {
-  // v0.0.301 (PACK BB): each source keeps its name (Field, Pressure, Support); the totals have the limit of 2 per name (calc.mjs bbCount).
-  // A source can also make the roll Favored or Doomed (High cover: Doomed, and no Field Banes).
   const sources = [];
   let favored = false, doomed = false;
   const favBy = [], doomBy = [];
@@ -286,16 +319,14 @@ export function resolveModifiers(actor, ids, extra = []) {
     const [owner, rest] = id.includes("|") ? id.split("|") : [null, id];
     const [eid, idx] = rest.split(":");
     const holder = owner ? (typeof fromUuidSync === "function" ? fromUuidSync(owner) : null) : actor;
-    // v0.0.320 (two fixes): a Feature's or Talent's passive (id "passive-...") is not in the creature's effects: look among its passives too; and a
-    // modifier "only against the creature it marked" is the roller's own, with the target's uuid in front of its id: look in the roller's own too.
     const findIn = a => a?.effects?.get?.(eid) ?? (String(eid).startsWith("passive-") ? allEffects(a).find(x => x.id === eid) : null);
     const e = findIn(holder) ?? (owner ? findIn(actor) : null);
-    const m = e?.getFlag(F, "modifiers")?.[Number(idx)];
-    if (!m) continue;
-    const k = kOf(m, e);
-    sources.push({ name: shortName(e.name), boons: (Number(m.boons) || 0) * k, banes: (Number(m.banes) || 0) * k, bb: bbOf(m, e) });
-    if (m.favored) { favored = true; favBy.push(shortName(e.name)); }
-    if (m.doomed) { doomed = true; doomBy.push(shortName(e.name)); }
+    const r = effectRules(e)?.[Number(idx)];
+    if (!r || r.kind !== "act" || !r.bb?.on) continue;
+    const k = kOf(r.bb.byValue, e);
+    sources.push({ name: shortName(e.name), boons: (Number(r.bb.boons) || 0) * k, banes: (Number(r.bb.banes) || 0) * k, bb: bbOf(r, e) });
+    if (r.bb.favored) { favored = true; favBy.push(shortName(e.name)); }
+    if (r.bb.doomed) { doomed = true; doomBy.push(shortName(e.name)); }
   }
   const n = bbCount(sources);
   return { boons: n.boons, banes: n.banes, sources, groups: n.groups, favored, doomed, favBy, doomBy };
@@ -307,99 +338,223 @@ export const lightRadius = (n, half = 0.5) => (Number(n) > 0 ? Number(n) + half 
 async function applyLight(actor, light) {
   const dist = canvas.scene?.grid?.distance ?? 1;
   const backup = [];
+  const bright = Number(light.bright) || 0;
+  const dim = bright + (Number(light.dim) || 0);
+  const alpha = Number.isFinite(Number(light.alpha ?? light.lightAlpha)) ? Math.min(1, Math.max(0, Number(light.alpha ?? light.lightAlpha))) : 0.5;
+  const anim = light.anim ?? light.lightAnim ?? null;
+  const speed = Number(light.aspeed ?? light.lightSpeed) || 5;
+  const intensity = Number(light.aint ?? light.lightIntensity) || 5;
   for (const td of actor.getActiveTokens(false, true)) {
     backup.push({ uuid: td.uuid, bright: td.light.bright, dim: td.light.dim, color: td.light.color ?? null, alpha: td.light.alpha, animation: { type: td.light.animation?.type ?? null, speed: td.light.animation?.speed ?? 5, intensity: td.light.animation?.intensity ?? 5 } });
-    // v0.0.177: the token's light gets the book's size (N); lightradius.mjs adds half the token's width when the light is drawn (v0.0.176 wrote N + 0.5 here).
-    // v0.0.247: its intensity (alpha) and animation come from the setting too (Lucas: v0.0.246's light was far too bright).
-    const alpha = Number.isFinite(Number(light.lightAlpha)) ? Math.min(1, Math.max(0, Number(light.lightAlpha))) : 0.5;
-    await td.update({ "light.bright": light.bright * dist, "light.dim": light.dim * dist, "light.color": light.color || null, "light.alpha": alpha, "light.animation.type": light.lightAnim || null, "light.animation.speed": Number(light.lightSpeed) || 5, "light.animation.intensity": Number(light.lightIntensity) || 5 });
+    await td.update({ "light.bright": bright * dist, "light.dim": dim * dist, "light.color": light.color || null, "light.alpha": alpha, "light.animation.type": anim || null, "light.animation.speed": speed, "light.animation.intensity": intensity });
   }
   return backup;
 }
 
-export { appliedFlags };
-
-/** v0.0.323 (PACK EFFECT-SHEET): the hover text built from the rules says "{origin}": the applied effect names its origin there. */
-function withOriginHover(flags, originUuid) {
-  if (!String(flags?.hover ?? "").includes("{origin}")) return flags;
-  let who = ""; try { who = originUuid ? globalThis.fromUuidSync?.(originUuid)?.name ?? "" : ""; } catch (e) { who = ""; }
-  return { ...flags, hover: flags.hover.replace(/\{origin\}/g, who || "its origin") };
-}
-/** v0.0.317 (Lucas): an effect that needs an origin is named with it, "Frightened (Ogre)": the HUD's card, the sheet and the chips say of whom. */
+/** v0.0.317 (Lucas): an effect that needs an origin is named with it, "Daunted (Ogre)": the HUD's card, the sheet and the chips say of whom. */
 export function withOriginName(name, sys, originUuid, actor = null) {
   if (!needsOrigin(sys) || !originUuid || originUuid === actor?.uuid) return name;
   let who = ""; try { who = globalThis.fromUuidSync?.(originUuid)?.name ?? ""; } catch (e) { who = ""; }
   return who ? `${name} (${who})` : name;
 }
-/**
- * v0.0.315 (Lucas: "all effects need to be editable / seen"): a card's own Bleed (its dice, pool, type, Attributes, DC) goes INTO the applied effect's
- * Bleed setting (its copy of the settings and the flags the turn reads), so the effect's Details tab shows it and can change it.
- */
-export function withBleed(af, b) {
-  if (!b) return af;
-  const set = { ...(b.dmg ? { dmg: String(b.dmg) } : {}), ...(b.pool ? { dmgPool: b.pool } : {}), ...(b.sub ? { dmgSub: b.sub } : {}), ...(b.attrs?.length ? { attrs: [...b.attrs] } : {}), ...(Number(b.dc) ? { bleedDc: Number(b.dc) } : {}) };
-  const settings = (af.source?.settings ?? []).map(x => (x.type === "bleed" ? { ...x, ...set } : x));
-  const bleeds = (af.bleeds?.length ? af.bleeds : [{ dmg: "1", pool: "", sub: "", attrs: ["body", "instinct"], dc: 13 }]).map((x, i) => (i ? x : { ...x, ...(set.dmg ? { dmg: set.dmg } : {}), ...(set.dmgPool ? { pool: set.dmgPool } : {}), ...(set.dmgSub ? { sub: set.dmgSub } : {}), ...(set.attrs ? { attrs: set.attrs } : {}), ...(set.bleedDc ? { dc: set.bleedDc } : {}) }));
-  return { ...af, bleeds, ...(af.source ? { source: { ...af.source, settings } } : {}) };
+
+/** Apply `@Condition[bleed|...]` overrides directly onto canonical `rules[]` (`moment` damage) and `ends.save`. Pure. */
+export function applyBleedOverride(rules, ends, b) {
+  if (!b) return { rules, ends };
+  let patched = false;
+  const nextRules = rules.map(r => {
+    if (!patched && r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage") {
+      patched = true;
+      return normRule({ ...r, ...(b.dmg ? { dmg: String(b.dmg) } : {}), ...(b.pool !== undefined && b.pool !== "" ? { pool: b.pool } : {}), ...(b.sub !== undefined ? { sub: b.sub } : {}) });
+    }
+    return r;
+  });
+  if (!patched) nextRules.push(normRule({ id: "ling", kind: "moment", trigger: "turnEnd", do: "damage", dmg: String(b.dmg || "1"), pool: b.pool || "", sub: b.sub || "" }));
+  const nextEnds = normEnds({
+    ...ends,
+    save: {
+      ...ends.save, on: true, when: ends.save.when || "shakeOff", t2: ends.save.t2 || "halfEnd",
+      ...(b.attrs?.length ? { attr: attrsToSaveAttr(b.attrs) } : {}),
+      ...(Number(b.dc) ? { dc: Number(b.dc) === 13 ? "13" : "set", dcValue: Number(b.dc) } : {})
+    }
+  });
+  return { rules: nextRules, ends: nextEnds };
 }
+
 /** v0.0.424 (Lucas, Chapter 8): does the effect the creature has count as "the same one again" (its duration and value kept)? Always, but for a
  *  condition with a source given by a different creature: then the new one replaces it. Pure. */
 export const sameSourceKeeps = (sys, have, originUuid) => !needsOrigin(sys) || String(have?.origin ?? "") === String(originUuid ?? "");
 export async function createEffect(actor, item, origin, over = null, extra = {}) {
   const s = item.system;
+  let rules = itemRules(s, "effect");
+  let ends = itemEnds(s);
+  const lifecycle = normLifecycle(s.lifecycle);
+  if (over?.bleed) ({ rules, ends } = applyBleedOverride(rules, ends, over.bleed));
+  if (over?.endWhenUnthreatened) ends = normEnds({ ...ends, unthreatened: { on: true } });
+
   let olds = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid);
-  // v0.0.521 (the cleanup audit, B2-066, Lucas: "Different subtypes can run together"; book, Chapter 8, Several Lingerings): a Lingering is "the same
-  // one again" only for the same subtype (none and none): another subtype's Lingering is left as it is and runs beside it
-  const newBleed = hasBleed(s) ? bleedOf({ flags: { [F]: { bleeds: appliedFlags(s, {}).bleeds, bleed: over?.bleed ?? null } } }) : null;
-  if (newBleed) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
+  const isBleed = hasBleed(s) || !!over?.bleed;
+  const newBleed = isBleed ? bleedOf({ flags: { [F]: { rules, ends } } }) : null;
+  if (newBleed && (lifecycle.stacking === "perSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
+  if (lifecycle.stacking === "separate") olds = [];
   const old = olds.map(e => e.id);
-  const d = over?.duration ? { type: over.duration.type, rounds: over.duration.rounds ?? 1 } : { type: s.duration.type, rounds: s.duration.rounds };
+
+  const d = over?.duration ? { type: over.duration.type, rounds: over.duration.rounds ?? 1 }
+    : (ends.time.on ? { type: ends.time.mode, rounds: ends.time.rounds } : { type: "", rounds: 1 });
   if (d.type === "fading" && !s.valued) Object.assign(d, { type: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
-  // The same effect again doesn't stack: it keeps the longer duration (the value is the same: it is the same effect).
-  // v0.0.424 (Lucas, Chapter 8): a condition with a source (Frightened of, Taunted by, Grabbed by) comes from one source at a time: from a
-  // different source the new one replaces the old one with its own duration; only the same source again keeps the longer duration.
-  const keeps = e => sameSourceKeeps(s, e, origin?.actorUuid);
-  // A condition with a value: the same condition again doesn't stack, it keeps the higher value (v0.0.601: with Fading, the higher value with its
-  // own duration: stackValued).
+  const keeps = e => lifecycle.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
+
   let value = s.valued ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : undefined;
   if (s.valued) {
     const st = stackValued({ type: d.type, value, rounds: d.rounds }, olds.map(e => ({ type: e.getFlag(F, "duration")?.type ?? "", value: e.getFlag(F, "value"), remaining: e.getFlag(F, "remaining"), keeps: keeps(e) })));
     if (st.skip) return;
     value = st.value; if (d.type === "rounds" || d.type === "fading") d.rounds = st.rounds;
   } else if (d.type === "rounds") for (const e of olds) if (keeps(e) && e.getFlag(F, "duration")?.type === "rounds") d.rounds = Math.max(d.rounds, Number(e.getFlag(F, "remaining")) || 0);
-  // v0.0.426 (the audit; book, Chapter 8, Lingering: "If you would gain Lingering again, keep the one with the higher average"): a weaker or equal new
-  // Lingering leaves the one the creature has (v0.0.521: the one of the same subtype)
   if (olds.length && newBleed) {
     const avg = b => diceAvg(String(b?.dmg ?? "").replace(/!/g, ""));
     const now = Math.max(...olds.map(e => avg(bleedOf(e)) ?? -1)), next = avg(newBleed);
     if (next !== null && now >= next) return;
   }
+  ends = normEnds({ ...ends, time: d.type ? { on: true, mode: d.type, rounds: d.rounds } : { ...ends.time, on: false } });
   if (old.length) await actor.deleteEmbeddedDocuments("ActiveEffect", old);
-  const sid0 = shortName(item.name).trim().toLowerCase(), sid = Object.keys(COND_NAME).find(k => COND_NAME[k] === sid0) ?? sid0;   // v0.0.414: Lingering is the status bleed
-  const baseId = sid.replace(/\s*\(.*\)\s*$/, "");   // "Hindered (until Move)" is the Hindered status
+  if (lifecycle.exclusiveGroup && origin?.actorUuid) await enforceExclusivity(actor, origin.actorUuid, lifecycle, { excludeIds: new Set(old) });
+
+  const sid0 = shortName(item.name).trim().toLowerCase(), sid = Object.keys(COND_NAME).find(k => COND_NAME[k] === sid0) ?? sid0;
+  const baseId = sid.replace(/\s*\(.*\)\s*$/, "");
   const statuses = (CONFIG.statusEffects ?? []).some(e => e.id === sid) ? [sid] : ((CONFIG.statusEffects ?? []).some(e => e.id === baseId) ? [baseId] : []);
   const statusIcon = statuses.length ? (CONFIG.statusEffects ?? []).find(e => e.id === statuses[0])?.img : "";
   const effectImg = (statusIcon?.startsWith("systems/twod12/icons/conditions/") && (!item.img || String(item.img).startsWith("icons/svg/"))) ? statusIcon : item.img;
-  const light = s.settings.find(x => x.type === "light");
+  const light = rules.find(r => r.kind === "sense" && r.light?.on)?.light ?? null;
   const lightBackup = light ? await applyLight(actor, light) : null;
-  // The "slot" is the initiative count: EoT and Rounds end at the end of that count even if the creature swaps initiative later.
   const own = combatantOf(actor);
   const slotInit = own?.initiative ?? null;
+  const grants = grantsFromRules(rules);
+  const hover = resolveHoverText({ ...s, rules, ends }, origin?.actorUuid ?? "");
+  const isImmob = rules.some(r => r.kind === "core" && r.behavior === "forcedMoveLock") || statuses.includes("immobilized");
+  const guardRule = rules.find(r => r.kind === "value" && r.stat === "guard") ?? null;
+  let guardLeft;
+  if (guardRule) {
+    if (Number.isFinite(Number(over?.guardValue))) {
+      guardLeft = Math.max(0, Math.floor(Number(over.guardValue)));
+    } else {
+      let oActor = actor;
+      if (origin?.actorUuid) { try { const d = fromUuidSync?.(origin.actorUuid); oActor = d?.documentName === "Actor" ? d : (d?.actor ?? actor); } catch (e) { /* use actor */ } }
+      const rawF = String(guardRule.val ?? "0"), fCtx = { origin: refValues(oActor), target: refValues(actor) };
+      if (/d\d+/i.test(rawF)) {
+        const ev = evalFormula(rawF, fCtx, { dice: true });
+        if (ev.ok && String(ev.value).trim()) {
+          const { bookRoll } = await import("./explode.mjs");
+          const r = await bookRoll(String(ev.value)).evaluate();
+          guardLeft = Math.max(0, Math.floor(Number(r.total) || 0));
+        } else guardLeft = 0;
+      } else {
+        const ev = evalFormula(rawF, fCtx, { dice: false });
+        guardLeft = ev.ok ? Math.max(0, Math.floor(Number(ev.value) || 0)) : 0;
+      }
+    }
+  }
+  const sourceCopy = { rules, ends, lifecycle, description: s.description ?? "", hover: s.hover ?? "", autoHover: s.autoHover ?? "", valued: !!s.valued, isCondition: !!s.isCondition, selfApplied: !!s.selfApplied, where: s.where || "creature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
-    name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(bleedOf({ flags: { [F]: { bleeds: appliedFlags(s, {}).bleeds, bleed: over.bleed } } })) : withOriginName(item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
+    name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(newBleed) : withOriginName(item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
     flags: { [F]: {
       ...extra, effectUuid: item.uuid, duration: d, remaining: d.rounds, ...(value !== undefined ? { value, baseName: item.name } : {}),
+      ...(guardLeft !== undefined ? { guardLeft, guardMax: guardLeft } : {}),
       slotInit, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
-      ...withOriginHover(withBleed(appliedFlags(s, item.toObject().system), over?.bleed), origin?.actorUuid), lightBackup, fromEscalation: !!origin?.escalation,
-      ...(over?.endWhenUnthreatened ? { endWhenUnthreatened: true } : {}),
-      // Immobilized (v0.0.174): its DC, 11 + the Modifier its origin used (13 without an origin or a Modifier). Forced Movement and Reposition read it.
-      ...(statuses.includes("immobilized") ? { actionDc: origin?.actorUuid && Number.isFinite(origin?.mod) ? 11 + origin.mod : TWOD12.baseDC } : {})   // pack TALENTS-PT: the Action DC (was immobileDc)
+      rules, ends, lifecycle, ...(grants.length ? { grants } : {}), spent: [], hover, description: s.description ?? "", source: sourceCopy,
+      lightBackup, fromEscalation: !!origin?.escalation, appliedSeq: ++appliedSeq,
+      ...(origin?.traits?.length ? { srcTraits: [...origin.traits] } : {}),   // v0.0.612: the traits of the Action that gave it (ccdamage.mjs; a Lingering's own damage reads them)
+      ...(isImmob ? { actionDc: origin?.actorUuid && Number.isFinite(origin?.mod) ? 11 + origin.mod : TWOD12.baseDC } : {})
     } }
   }]))?.[0];
-  if (made) await createLinked(actor, item, made, origin, d);
-  if (made) await createRiders(actor, item, made, origin, d);
-  if (made) await createInlineActions(actor, item, made);
+  if (made) await createLinked(actor, item, made, origin, d, rules);
+  if (made) await createRiders(actor, item, made, origin, d, rules);
+  if (made) await createInlineActions(actor, item, made, rules);
+  if (made && guardLeft > 0) {
+    await expireHigherGuard(actor, guardLeft, { excludeId: made.id });
+    await syncActorGuard(actor);
+  }
+  return made;
+}
+
+/* ------------------------------------------------------------------ v0.0.610: per-source Guard Effects */
+/** Sync `actor.system.guard` to the highest remaining Guard across all active Guard Effects on `actor`. */
+export async function syncActorGuard(actor) {
+  if (!actor || !actor.isOwner) return 0;
+  const max = maxGuardOf(actor);
+  if ((Number(actor.system?.guard) || 0) !== max) await actor.update({ "system.guard": max });
+  return max;
+}
+
+/** Delete any active Effects on `actor` with `ends.higherGuard.on` whose remaining Guard is strictly lower than `gainedValue`. */
+export async function expireHigherGuard(actor, gainedValue, { excludeId = "" } = {}) {
+  if (!actor || !(Number(gainedValue) > 0)) return [];
+  const list = [...(actor.effects ?? [])].filter(e => !e.disabled).map(e => ({
+    id: e.id,
+    guardLeft: effectGuardLeft(e),
+    higherGuard: !!effectEnds(e).higherGuard?.on
+  }));
+  const gone = higherGuardEndedIds(list, gainedValue, excludeId);
+  if (gone.length && actor.isOwner) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
+  return gone;
+}
+
+/**
+ * Grant a per-source Guard Effect on `actor` (used by @Guard, Action Guard, Aura/Zone Guard, and manual sheet Guard +).
+ * Replaces an existing Guard Effect from the same source only if the new value is higher (or `forceReplace` is set).
+ * Always checks `expireHigherGuard` and syncs `actor.system.guard` to the highest active Guard Effect.
+ */
+export async function grantGuardEffect(actor, value, { name = "Guard", img = "icons/svg/shield.svg", originUuid = null, duration = { type: "encounter", rounds: 1 }, higherGuard = false, effectUuid = "", forceReplace = false } = {}) {
+  const val = Math.max(0, Math.floor(Number(value) || 0));
+  if (!actor || val <= 0) return null;
+  if (!actor.isOwner) {
+    game.socket?.emit(SOCKET, { type: "applyGuard", actorUuid: actor.uuid, value: val, name, img, originUuid, duration, higherGuard, effectUuid, forceReplace });
+    return null;
+  }
+  const srcKey = effectUuid || `guard:${String(name || "Guard").trim().toLowerCase()}`;
+  const olds = [...(actor.effects ?? [])].filter(e => !e.disabled && (e.getFlag?.(F, "guardSource") === srcKey || (effectUuid && e.getFlag?.(F, "effectUuid") === effectUuid)));
+  const bestOld = Math.max(0, ...olds.map(effectGuardLeft));
+  if (!forceReplace && olds.length && bestOld >= val) {
+    await expireHigherGuard(actor, val);
+    await syncActorGuard(actor);
+    return olds[0];
+  }
+  if (olds.length) await actor.deleteEmbeddedDocuments("ActiveEffect", olds.map(e => e.id));
+  const rules = [defaultRule("value", { stat: "guard", val: String(val) })];
+  const d = duration?.type ? { type: duration.type, rounds: duration.rounds ?? 1 } : { type: "encounter", rounds: 1 };
+  const ends = normEnds({ time: { on: true, mode: d.type, rounds: d.rounds }, higherGuard: { on: !!higherGuard } });
+  const hover = resolveHoverText({ rules, ends }, originUuid ?? "");
+  const sourceCopy = { rules, ends, lifecycle: normLifecycle({}), description: "", hover, autoHover: hover, valued: false, isCondition: false, selfApplied: false, where: "creature", zone: {}, automation: "gold", automationNote: "" };
+  const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: String(name || "Guard"), img, origin: originUuid ?? null, showIcon: 2, statuses: [],
+    flags: { [F]: {
+      guardSource: srcKey, guardLeft: val, guardMax: val,
+      ...(effectUuid ? { effectUuid } : {}),
+      duration: d, remaining: d.rounds,
+      rules, ends, lifecycle: normLifecycle({}), spent: [], hover, description: "", source: sourceCopy,
+      appliedSeq: ++appliedSeq
+    } }
+  }]))?.[0] ?? null;
+  await expireHigherGuard(actor, val, { excludeId: made?.id ?? "" });
+  await syncActorGuard(actor);
+  return made;
+}
+
+/**
+ * Reduce every active Guard Effect on `actor` by `taken` (all Guard damage, including `apGuard`'s share).
+ * Deletes any Guard Effect that reaches <= 0 and updates `flags.twod12.guardLeft` on survivors.
+ * Returns `{ hadEffects, maxLeft, deleted, updates }`.
+ */
+export async function applyGuardDamage(actor, taken) {
+  const dmg = Math.max(0, Math.floor(Number(taken) || 0));
+  const active = [...(actor?.effects ?? [])].filter(e => !e.disabled && effectGuardLeft(e) > 0);
+  if (!active.length) return { hadEffects: false, maxLeft: Math.max(0, (Number(actor?.system?.guard) || 0) - dmg), deleted: [], updates: [] };
+  const res = damageGuardEffects(active.map(e => ({ id: e.id, guardLeft: effectGuardLeft(e) })), dmg);
+  if (actor.isOwner) {
+    if (res.deleted.length) await actor.deleteEmbeddedDocuments("ActiveEffect", res.deleted);
+    if (res.updates.length) await actor.updateEmbeddedDocuments("ActiveEffect", res.updates.map(u => ({ _id: u.id, [`flags.${F}.guardLeft`]: u.guardLeft })));
+  }
+  return { hadEffects: true, ...res };
 }
 
 /** v0.0.249 (Lucas, inline Actions): an Action by uuid or by name: the creature's own, the world's, then the compendium's. */
@@ -419,9 +574,10 @@ export async function findAction(spec, actor = null) {
   }
   return null;
 }
-/** The effect's inline Actions go on the creature (flagged with the effect's id), and leave with it (registerEffectHooks). */
-async function createInlineActions(actor, item, effect) {
-  const specs = (item.system.settings ?? []).filter(x => x.type === "inline" && String(x.inlineAction ?? "").trim()).map(x => String(x.inlineAction).trim());
+/** The effect's inline Actions (`grant` rule with `itemType: "action"`, `when: "lasts"`, `amode: "has"`) go on the creature and leave with it. */
+async function createInlineActions(actor, item, effect, rulesIn = null) {
+  const rules = rulesIn ?? itemRules(item.system, "effect");
+  const specs = rules.filter(r => r.kind === "grant" && r.itemType === "action" && r.when === "lasts" && r.amode === "has").map(r => String(r.item || r.itemName || "").trim()).filter(Boolean);
   if (!specs.length) return;
   const data = [];
   for (const spec of specs) {
@@ -436,35 +592,37 @@ async function createInlineActions(actor, item, effect) {
   if (data.length) await actor.createEmbeddedDocuments("Item", data);
 }
 
-/** The conditions an Effect applies with it (its Conditions list, each with a value): they end with it. One the creature already has keeps the higher value. */
-export async function createRiders(actor, item, parent, origin, duration) {
-  for (const r of item.system.conditions ?? []) {
-    const cond = r.uuid ? await fromUuid(r.uuid).catch(() => null) : null;
+/** The rider effects (`grant` rules with `itemType: "effect"`, `when: "lasts"`, and an item UUID) end with the parent effect. */
+export async function createRiders(actor, item, parent, origin, duration, rulesIn = null) {
+  const rules = rulesIn ?? itemRules(item.system, "effect");
+  for (const r of rules) {
+    if (r.kind !== "grant" || r.itemType !== "effect" || r.when !== "lasts" || !r.item) continue;
+    const cond = await fromUuid(r.item).catch(() => null);
     if (!cond || cond.uuid === item.uuid) continue;
-    // halfLevel (Squeezing, v0.0.170): the value is half the creature's level, rounded up, when the condition is applied.
-    const value = r.valued ? (r.mode === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(r.value) || 1)) : undefined;
+    const value = r.valued ? (r.valMode === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(r.val) || 1)) : undefined;
     const have = actor.effects.find(x => x.getFlag(F, "effectUuid") === cond.uuid);
-    if (have && sameSourceKeeps(cond.system, have, origin?.actorUuid)) {   // v0.0.424: from a different source, createEffect replaces it
+    if (have && sameSourceKeeps(cond.system, have, origin?.actorUuid)) {
       const now = Number(have.getFlag(F, "value")) || 0;
-      if (value !== undefined && r.mode === "increase") await setValued(have, now + value);   // "increase your value by N": this one does stack
-      else if (value !== undefined && value > now) await setValued(have, value);                // the same condition again doesn't stack: the higher value
-      continue;                                                                                // already there: no second copy
+      if (value !== undefined && r.valMode === "increase") await setValued(have, now + value);
+      else if (value !== undefined && value > now) await setValued(have, value);
+      continue;
     }
     await createEffect(actor, cond, origin, { duration, ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });
   }
 }
 
-
-/** The conditions an Effect brings with it (its "Also applies" list): created with it, flagged with its id, and ended with it. */
-async function createLinked(actor, item, parent, origin, duration) {
-  const names = String(item.system.linked ?? "").split(",").map(x => x.trim()).filter(Boolean);
-  for (const name of names) {
-    const linked = await conditionItem(name);
+/** Name-linked conditions (`grant` rules with `itemType: "effect"`, `when: "lasts"`, no UUID, only `itemName`) end with the parent effect. */
+async function createLinked(actor, item, parent, origin, duration, rulesIn = null) {
+  const rules = rulesIn ?? itemRules(item.system, "effect");
+  for (const r of rules) {
+    if (r.kind !== "grant" || r.itemType !== "effect" || r.when !== "lasts" || r.item || !r.itemName) continue;
+    const linked = await conditionItem(r.itemName);
     if (!linked || linked.uuid === item.uuid) continue;
     const id = shortName(linked.name).trim().toLowerCase();
     const had = actor.effects.find(x => shortName(x.name).trim().toLowerCase() === id || x.statuses?.has?.(id));
-    if (had && sameSourceKeeps(linked.system, had, origin?.actorUuid)) continue;   // already has it from somewhere else: don't double it (v0.0.424: a condition with a source from a different creature is replaced)
-    await createEffect(actor, linked, origin, { duration }, { linkedTo: parent.id });
+    if (had && sameSourceKeeps(linked.system, had, origin?.actorUuid)) continue;
+    const value = r.valued ? (r.valMode === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(r.val) || 1)) : undefined;
+    await createEffect(actor, linked, origin, { duration, ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });
   }
 }
 
@@ -496,6 +654,27 @@ async function restoreLight(effect) {
       if (td) await td.update({ "light.bright": v.bright, "light.dim": v.dim, "light.color": v.color, ...(v.alpha !== undefined ? { "light.alpha": v.alpha } : {}), ...(v.animation ? { "light.animation.type": v.animation.type, "light.animation.speed": v.animation.speed, "light.animation.intensity": v.animation.intensity } : {}) });
     } catch (err) { console.warn("twod12 | could not restore token light", v.uuid, err); }
   }
+}
+/** Pack 4: live-sync token lighting when an applied effect's sense.light rule is added, edited, or removed. */
+export async function syncAppliedLight(actor, fx, light) {
+  if (!actor || !fx) return false;
+  const hadBackup = Array.isArray(fx.getFlag?.(F, "lightBackup"));
+  if (light?.on) {
+    const backup = await applyLight(actor, light);
+    if (!hadBackup && backup.length) {
+      forgetRestored(fx.id);
+      await fx.setFlag?.(F, "lightBackup", backup);
+    }
+    return true;
+  }
+  if (hadBackup) {
+    forgetRestored(fx.id);
+    await restoreLight(fx);
+    await fx.unsetFlag?.(F, "lightBackup");
+    forgetRestored(fx.id);
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -569,7 +748,15 @@ export function registerEffectHooks() {
   });
   // Restore on the client that removes the effect; the GM also restores as a fallback.
   Hooks.on("preDeleteActiveEffect", effect => { restoreLight(effect); });
-  Hooks.on("deleteActiveEffect", effect => { if (game.user.isActiveGM) restoreLight(effect); });
+  Hooks.on("deleteActiveEffect", effect => {
+    if (game.user.isActiveGM) restoreLight(effect);
+    if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) syncActorGuard(effect.parent).catch(() => {});
+  });
+  Hooks.on("updateActiveEffect", (effect, change) => {
+    if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (change?.disabled !== undefined || change?.flags?.[F]?.guardLeft !== undefined) && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) {
+      syncActorGuard(effect.parent).catch(() => {});
+    }
+  });
   // EoT ends with the affected creature's turn; Rounds count down at the end of the origin's turn.
   Hooks.on("combatTurnChange", async (combat, prior) => {
     if (!game.user.isActiveGM) return;
@@ -690,9 +877,7 @@ function renderPanel() {
       const el = document.createElement("div");
       el.className = `fx-icon${e.getFlag(F, "linkedTo") && shown.some(p => p.id === e.getFlag(F, "linkedTo")) ? " fx-linked" : ""}`;
       el.dataset.effectId = e.id;
-      // v0.0.502 (Lucas on v0.0.501: "on the effects next to the chat ... numbers there are still difficult to read"): the plain icon (not the
-      // token's numbered one, condnum.mjs) and a large number
-      const img = plainIcon(e.img);
+      const img = e.img;
       el.innerHTML = `<img src="${img}" alt="">${isExhaustedFx(e) && actor.type === "character" && actor.system.exhausted > 0 ? `<span class="fx-val">${actor.system.exhausted}</span>` : ""}`;
       if (isValued(e)) el.innerHTML = `<img src="${img}" alt=""><span class="fx-val">${Number(e.getFlag(F, "value")) || 1}</span>`;
       el.setAttribute("aria-label", e.name);   // v0.0.421 (the audit): a picture only: its name for screen readers (the hover card went in v0.0.420)
@@ -791,12 +976,17 @@ export function valuedHud(app, html) {
   return n;
 }
 
+/** Bare statuses that are NOT Condition items (health states, stealth markers, Exhausted). All other Conditions MUST apply a Condition item. */
+const BARE_STATUSES = new Set(["bloodied", "strained", "desperate", "dying", "shattered", "unconscious", "dead", "hidden", "obscured", "unsensed", "exhausted"]);
+
 export async function applyCondition(cond, actors, dur, origin, value = null, extra = {}) {   // extra (v0.0.314): { bleed } (a card's Bleed values), { endWhenUnthreatened }
   const id = String(cond).trim().toLowerCase();
   const item = await conditionItem(id);
   for (const actor of actors) {
     if (item) {
       await applyEffects([item.uuid], [actor.uuid], origin, dur || value || extra?.bleed || extra?.endWhenUnthreatened ? { ...(dur ? { duration: dur } : {}), ...(value ? { value } : {}), ...(extra?.bleed ? { bleed: extra.bleed } : {}), ...(extra?.endWhenUnthreatened ? { endWhenUnthreatened: true } : {}) } : null);   // v0.0.250: a value (Enfeebled 1)
+    } else if (!BARE_STATUSES.has(id)) {
+      ui.notifications?.warn?.(`No Condition item found for "${cond}" (world or Conditions compendium).`);
     } else if (actor.isOwner) {
       await actor.toggleStatusEffect(id, { active: true });
     } else {
@@ -808,9 +998,9 @@ export async function applyCondition(cond, actors, dur, origin, value = null, ex
 
 
 /**
- * Foundry's condition grid (the Token HUD) makes a bare status: an icon with none of the system's rules. For a condition that has an Effect in the
- * system's compendium (Prone, Hindered, Immobilized, Leaning, Imperiled...), switching it ON from the HUD applies that Effect instead, so Prone brings
- * its Hindered and its boons and Hindered halves the Speed, like the buttons on cards do. Switching OFF, and every other status, is Foundry's own.
+ * Foundry's condition grid (the Token HUD) makes a bare status: an icon with none of the system's rules. For every Condition, switching it ON from
+ * the HUD strictly applies its Condition item (world overrides compendium); only Health States, Stealth markers, and Exhausted fall through to bare
+ * Foundry statuses. Switching OFF is Foundry's own.
  */
 export function wrapConditions(proto, deps = {}) {
   const inner = proto?.toggleStatusEffect;
@@ -831,7 +1021,11 @@ export function wrapConditions(proto, deps = {}) {
     // switching off, or already on: Foundry's own; v0.0.530 (hq-lingering): twod12Add applies the Effect again (a second Lingering)
     if (!want || (has && !options?.twod12Add)) return inner.call(this, statusId, options);
     const item = await find(statusId);
-    if (!item) return inner.call(this, statusId, options);                 // no Effect with that name: just the status
+    if (!item) {
+      if (BARE_STATUSES.has(statusId)) return inner.call(this, statusId, options);
+      ui.notifications?.warn?.(`No Condition item found for "${statusId}" (world or Conditions compendium).`);
+      return false;
+    }
     if (item.system?.valued && options?.overlay) return false;             // a right-click on a condition it doesn't have: nothing to lower
     // v0.0.315 (Lucas): Frightened, Taunted, Grabbed ask their origin (a token on the map); Bleed asks its damage (a window). Cancel: nothing.
     const ask = deps.ask ?? (async (it, a) => (await import("./conditions.mjs")).askApply(it, a));

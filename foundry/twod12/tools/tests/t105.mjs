@@ -46,7 +46,7 @@ game.combat.turn = 2; console.log("the next creature's turn:", JSON.stringify(U.
 await U.markUsed(actor, rebuke); game.combat.round = 3; game.combat.turn = 2; console.log("a new round, same turn number:", JSON.stringify(U.isFaded(actor, rebuke)));
 console.log("--- the data and the sheets");
 const src = n => fs.readFileSync(ROOT + n, "utf8");
-console.log("a Version can cost 0:", src("module/data.mjs").includes("ap: int(1, 0)"), "| the class has modPriority:", src("module/data.mjs").includes("modPriority: choice("), "| effect settings accept roll kinds:", src("module/data.mjs").includes("all: predSet()"));
+console.log("a Version can cost 0:", src("module/data.mjs").includes("ap: int(1, 0)"), "| the class has modPriority:", src("module/data.mjs").includes("modPriority: choice("), "| canonical rule filters accept roll kinds:", src("module/fxsheet.mjs").includes('r.filter.all.includes("__save")'));
 console.log("class dialog (v0.0.415: gone; a class without levels asks for its levels):", src("module/grants.mjs").includes("has no levels yet: open the class and use Edit levels first"), "| no Weapon/Magic pick:", !src("module/grants.mjs").includes('"Magic Modifier", s.magicAttrs'), "| sheet shows Power and Signature:", src("module/actor-sheets.mjs").includes('modTile("Signature"'));
 { const pal = JSON.parse(src("packs/_source/classes/paladin.class.json")).system, arc = JSON.parse(src("packs/_source/classes/archer.class.json")).system;   // pack MOD (v0.0.305): class values, no Attribute lists
   console.log("compendium Paladin Modifiers:", pal.modHigh, pal.modLow, pal.modOrder, "| Archer:", arc.modHigh, arc.modLow, arc.modOrder); }

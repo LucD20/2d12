@@ -12,5 +12,5 @@ a kick                 | a sword and a free hand: Fists        | both hands full
 the Fists Basic Action | a sword and a free hand: Fists        | both hands full: none
 the old hidden flag alone does nothing now: Greatsword (the world update turns it into the field)
 --- the editor's sentences
-Its <b>Fists</b> don't have the property <b>Non-threatening</b>. | Fists not Non-threatening
-Its <b>weapons</b> don't have the property <b>Non-threatening</b>. | weapons not Non-threatening
+Its Fists don't have the property Non-threatening.
+Its weapons don't have the property Non-threatening.

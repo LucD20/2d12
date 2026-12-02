@@ -2,14 +2,12 @@
 // (the footprint of an Emanation around that creature) and moves with it. A creature inside gains the Aura's Effect as soon as it enters and
 // loses it when it leaves. The origin decides whether it is affected itself. The GM's client keeps the scene's Auras up to date.
 // An Aura is a setting of an Effect or of a passive (Feature or Talent): "Aura N around the creature: [who] inside gain [an Effect]".
-import { evalFormula, refValues } from "./fxrules.mjs";
+import { evalFormula, refValues, normInside } from "./fxrules.mjs";
 import { homePos } from "./lean.mjs";
-import { effectOff } from "./escalation.mjs";
 import { TWOD12 } from "./config.mjs";
 import { perFrame, logOnlyChange } from "./util.mjs";
-import { allEffects } from "./passives.mjs";
 import { tokenDistance } from "./light.mjs";
-import { createEffect, originInfo } from "./effects.mjs";
+import { rulesOfKind, flagOf } from "./rulequery.mjs";
 const F = "twod12";
 
 /** Pure: which creatures are inside which Auras. sources: [{ key, token, aura: { size, who, self } }]; dist(a, b): squares (adjacent: 1); side(t): the disposition. Returns Map(token id -> Map(key -> source)). */
@@ -33,18 +31,28 @@ export function auraPlan(sources, tokens, dist, side) {
   return want;
 }
 
-/** The Auras of the creatures in the scene: one for each Aura setting of each effect or passive that is on. */
-function sourcesOf(tokens) {
+/** The Auras of the creatures in the scene: one source per active carry row, or a draw-only source for Guard/Heal/HT/Diff Auras. */
+export function sourcesOf(tokens) {
   const out = [];
-  for (const t of tokens) for (const e of allEffects(t.actor)) {
-    if (effectOff(t.actor, e) || e.getFlag?.(F, "auraFrom")) continue;
-    (e.getFlag?.(F, "auras") ?? []).forEach((aura0, i) => {
-      // v0.0.323 (PACK EFFECT-SHEET): a formula size ("@origin.pow"): the effect's origin's values (else the creature's own), at least 1
-      let aura = aura0;
-      if (aura0.formula) { let o = null; try { o = e.origin ? fromUuidSync(e.origin) : null; } catch (err) { o = null; } const oa = o?.documentName === "Actor" ? o : o?.actor ?? t.actor;
-        aura = { ...aura0, size: Math.max(1, Math.trunc(Number(evalFormula(aura0.formula, { origin: refValues(oa), target: refValues(t.actor) }).value) || 1)) }; }
-      out.push({ key: `${t.actor.uuid}|${e.id}|${i}`, token: t, aura });
-    });
+  for (const t of tokens) {
+    for (const { rule: r, effect: e, index: i } of rulesOfKind(t.actor, "aura")) {
+      if (flagOf(e, "auraFrom")) continue;
+      let o = null; try { o = e.origin ? fromUuidSync(e.origin) : null; } catch (err) { o = null; }
+      const oa = o?.documentName === "Actor" ? o : o?.actor ?? t.actor;
+      const size = Math.max(1, Math.trunc(Number(evalFormula(String(r.size || "1"), { origin: refValues(oa), target: refValues(t.actor) }).value) || 1));
+      const rows = normInside(r.inside);
+      const carries = (rows.carries?.length ? rows.carries : [rows.carry, rows.carry2]).filter(c => c?.on && c.fx);
+      const base = { size, formula: String(r.size || "1"), show: r.show !== false, outline: r.outline || "", fill: r.fill || "", rows };
+      if (carries.length) {
+        carries.forEach((c, ci) => {
+          const key = ci === 0 ? `${t.actor.uuid}|${e.id}|${i}` : `${t.actor.uuid}|${e.id}|${i}|${ci}`;
+          out.push({ key, token: t, aura: { ...base, who: c.who || "allies", self: !!c.self, fxUuid: c.fx || "" } });
+        });
+      } else {
+        const who = rows.guard?.on ? rows.guard.who : rows.heal?.on ? rows.heal.who : rows.ht?.on ? rows.ht.who : rows.diff?.on ? rows.diff.who : "allies";
+        out.push({ key: `${t.actor.uuid}|${e.id}|${i}`, token: t, aura: { ...base, who: who || "allies", self: false, fxUuid: "" } });
+      }
+    }
   }
   return out;
 }
@@ -57,6 +65,7 @@ export async function refreshAuras() {
   if (running) { again = true; return; }
   running = true;
   try {
+    const { createEffect, originInfo } = await import("./effects.mjs");
     const tokens = (canvas.tokens?.placeables ?? []).filter(t => t.actor);
     const want = auraPlan(sourcesOf(tokens), tokens, tokenDistance, t => Number(t.document?.disposition ?? 0));
     const items = new Map();

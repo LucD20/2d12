@@ -4,7 +4,7 @@ import { setQuarry, markWords } from "./mark.mjs";
 import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
 import { ruledDice, isProfaneFor } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
-import { activeHooks, hasTraits, effectiveAp } from "./hooks.mjs";   // v0.0.409 (pack F2): the Paladin's passives
+import { basicLineRules, spendDeCount, reactionGuardRules, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation } from "./escalation.mjs";
 import { weaponUse, weaponRanges } from "./weaponrange.mjs";
@@ -19,7 +19,7 @@ import { flankingMod } from "./flanking.mjs";
 import { offerWake } from "./down.mjs";
 import { performCheck, performMultiCheck, multiCheckHtml, collapseNames, uniqueLabels, checkHtml, esc, sgn } from "./roll.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset } from "./util.mjs";   // v0.0.253: the effects' hover cards
-import { effectWhat } from "./fxdetails.mjs";   // v0.0.267: the hover card says what the effect does (its settings)
+import { effectWhat } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, doomStatus } from "./config.mjs";
 import { collectBonuses, expireOnUse } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList, applyFeintEffect, applyFeintNoReactions } from "./effects.mjs";
@@ -28,12 +28,13 @@ import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, grantMatches, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
 import { tierProbs, topStep, bbCount, bbResolve } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat } from "./roundrules.mjs";
-import { bloodOnUse, releaseDice, heatDice } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
+import { bloodOnUse, releaseDice, heatDice, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
 import { squaresBetween, rangeBand } from "./move.mjs";
 import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { reactionsOff } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
+import { hasCore, effectRules, rulesOfKind, shortName } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { setHalfHint, halfHits } from "./halfhint.mjs";   // v0.0.261 (Covering Shot): on a Tier 3, the target's next damage card lights its Half button
@@ -139,10 +140,15 @@ export function isOutOfTurn(actor) {
   return !!me && combat.combatant?.id !== me.id;
 }
 
-/** Talents that modify this Action right now (see "Modifies other Actions" on the Talent). */
+/** Rules (`modact: actionText`) that modify this Action right now (with legacy fallback for Talent.modifiers in unit tests). */
 export function talentModsFor(actor, item) {
   const out = isOutOfTurn(actor);
-  return [...(actor.itemTypes?.talent ?? []), ...(actor.itemTypes?.action ?? []).filter(isTalentAction)].flatMap(t => (t.system.modifiers ?? []).filter(m => m.spec && grantMatches(m.spec, item) && (m.when === "always" || out)).map(m => ({ ...m, talent: t.name })));
+  const fromRules = rulesOfKind(actor, "modact")
+    .filter(({ rule: r }) => r.mode === "actionText" && r.spec && grantMatches(r.spec, item) && (r.whenUse !== "outOfTurn" || out))
+    .map(({ rule: r, effect: e }) => ({ spec: r.spec, when: r.whenUse || "always", critical: r.critical || "", effects: r.effects || "", talent: e.name }));
+  const legacy = [...(actor?.itemTypes?.talent ?? []), ...(actor?.itemTypes?.action ?? []).filter(isTalentAction)]
+    .flatMap(t => (t.system?.modifiers ?? []).filter(m => m.spec && grantMatches(m.spec, item) && (m.when === "always" || out)).map(m => ({ ...m, talent: t.name })));
+  return [...fromRules, ...legacy];
 }
 
 /** v0.0.532 (playtest 11, Judge's card): pure: do the creatures targeted now differ from the ones the roll dialog opened on (by token id)? */
@@ -622,8 +628,9 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.393 (Lucas: "Actions are still asking for Targets, and can't use them without targets"): no refusal; the roll dialog shows the creatures
   // targeted (or "No target" with its DC and a Target button)
   // v0.0.224: Break Free is the one Move Action an Immobilized creature can use (and only then).
-  if ((basicKey === "breakFree" && !actor.statuses?.has?.("immobilized")) && refuse(`${actor.name} is not Immobilized.`)) return;
-  if (((it.traits.has("move") || basicKey === "safeMovement") && basicKey !== "breakFree" && actor.statuses?.has?.("immobilized")) && refuse(`${actor.name} is Immobilized and can't move: Break Free (1 AP) first.`)) return;
+  const isImmob = hasCore(actor, "forcedMoveLock") || !!actor.statuses?.has?.("immobilized");
+  if ((basicKey === "breakFree" && !isImmob) && refuse(`${actor.name} is not Immobilized.`)) return;
+  if (((it.traits.has("move") || basicKey === "safeMovement") && basicKey !== "breakFree" && isImmob) && refuse(`${actor.name} is Immobilized and can't move: Break Free (1 AP) first.`)) return;
   // v0.0.532 (Lucas, playtest 11: "Charge [...] should only be Melee"; book, Charge): its Basic Attack is made with a Melee weapon (an NPC: one of
   // its Melee Basic attacks); with none, it can't Charge (refused before its AP are paid)
   if (basicKey === "charge") {
@@ -633,10 +640,19 @@ export async function useAction(actor, item, opts = {}) {
     if (why && refuse(why)) return;
   }
   // Prone: you can't Evade, and the only Move Actions you can use are Crawl and Stand.
-  if (actor.statuses?.has?.("prone")) {
+  if (hasCore(actor, "lowPosture") || actor.statuses?.has?.("prone")) {
     if ((basicKey === "safeMovement") && refuse(`${actor.name} is Prone and can't Evade.`)) return;
     // playtest 7 (Prone + Break Free; book, Chapter 8, Prone since v0.0.431): Break Free is allowed too
     if ((it.traits.has("move") && !["crawl", "stand", "breakFree"].includes(basicKey)) && refuse(`${actor.name} is Prone: the only Move Actions it can use are Crawl, Stand and Break Free.`)) return;
+  }
+  // Canonical limit rules: blockActions (e.g. Prone/Immobilized custom action gates) & noConsumables (Sickened)
+  for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
+    if (r.noConsumables && it.traits.has("consumable") && refuse(`${actor.name} can't use Consumables (${shortName(fx.name)}).`)) return;
+    if (!r.blockActions?.on) continue;
+    const tr = r.blockActions.traits ?? [], bs = r.blockActions.basic ?? [], ex = r.blockActions.exceptBasic ?? [];
+    const hit = (tr.length && tr.some(t => it.traits.has(t))) || (bs.length && bs.includes(basicKey));
+    const allowed = ex.includes(basicKey) || ex.includes(item.name);
+    if (hit && !allowed && refuse(`${actor.name} can't use ${item.name} (${shortName(fx.name)}).`)) return;
   }
   if ((basicKey === "rally" && (s.atZero || actor.statuses?.has?.("unconscious"))) && refuse(`${actor.name} can't use Steel Yourself while Down or Unconscious.`)) return;
   if (basicKey === "interact") await offerWake(actor, [...game.user.targets]);   // v0.0.176: waking an Unconscious creature (not one that is Down)
@@ -651,23 +667,11 @@ export async function useAction(actor, item, opts = {}) {
       const st = await runSetup(actor, item, actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null);
       return { ok: st.ok, done: st.done, stance: false };
     }
-    if (!it.reaction && game.combat?.started && game.combat.combatant?.tokenId === (actor.token?.id ?? actor.getActiveTokens?.()[0]?.document?.id)) {   // on your own turn
-      // v0.0.428 (the audit; book, Hallowed Stance: a [Divine] Action you use gains "Setup: You Advance 3"): the Setup comes before the roll, as any
-      // Setup (move 0 and Continue to skip it), when the card has no movement Setup of its own (Lay On Hands keeps its "Or, instead" on the card)
-      const stance = activeHooks(actor, "setupAdvance").find(h => hasTraits(it.traits, h.hook.traits));
-      if (stance) {
-        const n = Math.max(1, Number(stance.hook.n) || 3), { runSetup } = await import("./setup.mjs");
-        const st = await runSetup(actor, { name: item.name, system: { setup: `You @Move[advance|distance:${n}]{Advance ${n}} (${stance.item.name}).` } }, actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null);
-        return { ok: st.ok, done: st.done, stance: st.done };
-      }
-    }
     return { ok: true, done: false, stance: false };
   };
   const dialogWillShow = opts.quickAp == null && !(opts.skipDialog && !opts.restart) && !opts.rollAfterPlace
     && (typeof globalThis.__twod12RollDialog === "function" || typeof foundry.applications?.api?.ApplicationV2?.prototype?.render === "function");
-  const hasSetupMove = String(it.setup ?? "").includes("@Move")
-    || (!it.reaction && !!game.combat?.started && game.combat.combatant?.tokenId === (actor.token?.id ?? actor.getActiveTokens?.()[0]?.document?.id)
-      && !!activeHooks(actor, "setupAdvance").find(h => hasTraits(it.traits, h.hook.traits)));
+  const hasSetupMove = String(it.setup ?? "").includes("@Move");
   const setupLater = !opts.noSetup && !opts.setupRan && dialogWillShow;
   if (!opts.noSetup && !opts.setupRan && !setupLater) {
     const st = await runSetups();
@@ -810,7 +814,7 @@ export async function useAction(actor, item, opts = {}) {
   const handMods = [];   // v0.0.412: the hands' Banes (before extraMods is made)
   // v0.0.426 (the audit: any Setup skipped the range check, even after its movement ran or with no movement at all: Darting Blade stabbed 8 squares
   // away): the Distance waits only for a Setup movement still to come (one not run before the dialog, or Hallowed Stance's Advance)
-  const withSetup = (String(it.setup ?? "").includes("@Move") && !setupDone) || (!stanceRan && !setupDone && !it.reaction && activeHooks(actor, "setupAdvance").some(h => hasTraits(useTraits, h.hook.traits))), setupNotices = [];
+  const withSetup = String(it.setup ?? "").includes("@Move") && !setupDone, setupNotices = [];
   // v0.0.412 (pack F3 part 2; book, Hands, Strung): the Banes of the hand the weapon is in (loadout.mjs handBanes)
   if (useTraits.has("strike") && it.traits.has("weapon") && previewWeapon) {
     try { const hb = handBanes(actor.itemTypes?.weapon ?? [], previewWeapon, isFists(previewWeapon)); if (hb.banes) handMods.push({ id: "syn:hand", name: hb.banes === 3 ? "Strung, the other hand full" : hb.banes === 2 ? "Off hand" : hb.why.startsWith("Fists") ? "Fists, off hand" : "Off hand (Light)", boons: 0, banes: hb.banes, match: true, predicate: hb.why }); } catch (e) { console.warn("twod12 | hands", e); }
@@ -819,9 +823,8 @@ export async function useAction(actor, item, opts = {}) {
   // A ranged weapon: the distance to the target decides the banes (far range 1, maximum range 2).
   let extraMods = [...handMods];
   const coverNotices = [];   // v0.0.267 (Lucas): a cover level the Action ignores is a notice (the small chip), not a chip to untick
-  // v0.0.186, the "Ignore a Bane" settings of the creature's effects and passives (Long Draw, Steady Nerves, Sharpshooter): the names of what ignores each rule.
-  // v0.0.411 (pack F3, Clear Lines): no Field Bane for a target Engaged with one of your allies (its name in the list that waives it)
-  const lessRange = ignoredBy(actor, "rangeBane", useTraits), noEngagedTarget = [...ignoredBy(actor, "engagedTarget", useTraits), ...(useTraits.has("ranged") ? activeHooks(actor, "clearLines").map(h => h.item.name) : [])];
+  // v0.0.186, the "Ignore a Bane" rules of the creature's effects and passives (Long Draw, Steady Nerves, Sharpshooter): the names of what ignores each rule.
+  const lessRange = ignoredBy(actor, "rangeBane", useTraits), noEngagedTarget = [...ignoredBy(actor, "engagedTarget", useTraits)];
   const rw = previewWeapon?.system;
   const usesReload = it.traits.has("weapon") && rw?.traits?.has?.("reload") && basicKey !== "reload";   // Reload itself is what loads it (v0.0.221)
   // v0.0.453 (Lucas, playtest 6: "dont prevent it. Shows a warning on the Roll dialog"; the warning audit, R3): a rule broken is a warning there
@@ -997,21 +1000,17 @@ export async function useAction(actor, item, opts = {}) {
   for (const v of versions) for (const tk of ["t1", "t2", "t3"]) for (const inst of v[tk] ?? []) { if ((inst.useW || inst.useD) && previewWeapon?.system?.subtype) dmgSubs.add(previewWeapon.system.subtype); if (inst.subtype) dmgSubs.add(inst.subtype); }
   for (const { b } of bonusSeen.values()) if (b.sub && b.sub !== "W") dmgSubs.add(b.sub);
   const bonusChips = [...bonusSeen.entries()].map(([key, { b, tiers }]) => ({ key, text: `${b.effect}: ${b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""}` : b.text}${tiers.length < 3 ? ` (Tier ${tiers.join(", ")})` : ""}`, why: `${b.hover || "This effect adds to the damage of this roll."} Untick it to leave it out (its effect isn't used up).` }));
-  // v0.0.440 (Lucas, checklist: "the roll dialog doesn't show where the die comes from"): One More Arrow's 1[W] more, when this Strike would take it
-  try {
-    const mw = useTraits.has("strike") && versions.some(v => [1, 2, 3].some(t => (v[`t${t}`] ?? []).some(i => i.useW))) ? activeHooks(actor, "moreW")[0] : null;
-    if (mw && await (await import("./hooks.mjs")).moreWReady(actor)) setupNotices.push({ text: `${mw.item?.name ?? "1[W] more"}: +${Math.max(1, Number(mw.hook.n) || 1)}[W] on a Tier that deals [W]`, icon: "fa-plus", active: true, tone: "boon", why: "Once on each of your turns, your first [Strike] that deals [W] deals 1[W] more (it is spent when this damage is rolled)." });
-  } catch (e) { console.warn("twod12 | One More Arrow note", e); }
   // core rework batch 3: class lines on Basic Attack (Sworn Blade, Steady Draw)
-  const basicLineHooks = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" ? activeHooks(actor, "basicLine") : [];
+  const basicLineHooks = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" ? basicLineRules(actor) : [];
   const aimedStrained = aimed.some(t => t.actor?.system?.strained);
-  const steadyPreview = aimedStrained ? basicLineHooks.filter(h => Number(h.hook?.strainedBeforeD) > 0).map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.hook.strainedBeforeD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
+  const steadyPreview = aimedStrained ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && h.rule.state === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
   for (const h of basicLineHooks) {
-    if (h.hook.strainedBeforeD && aimedStrained) {
-      setupNotices.push({ text: `${h.item.name}: +${Math.max(1, Number(h.hook.strainedBeforeD) || 1)}[D] on a Tier 3 (target is Strained)`, icon: "fa-bullseye", active: true, tone: "boon", why: "Against a target already Strained when you roll, your Basic Attack deals extra [D] on a Tier 3." });
+    if (Number(h.rule.extraD) > 0 && h.rule.state === "strainedBefore" && aimedStrained) {
+      setupNotices.push({ text: `${h.item.name}: +${Math.max(1, Number(h.rule.extraD) || 1)}[D] on a Tier ${Number(h.rule.extraDTier) || 3} (target is Strained)`, icon: "fa-bullseye", active: true, tone: "boon", why: "Against a target already Strained when you roll, your Basic Attack deals extra [D] on a Tier 3." });
     }
-    if (h.hook.strained) {
-      setupNotices.push({ text: `${h.item.name}: Strained — you can Slide the target 1`, icon: "fa-arrows-left-right", active: aimedStrained, tone: "boon", why: "When your Basic Attack damages a Strained target, you can Slide it 1." });
+    if (h.rule.state === "strained" && h.rule.lineText && !h.rule.spendDice) {
+      const clean = String(h.rule.lineText).replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
+      setupNotices.push({ text: `${h.item.name}: Strained — ${clean || "extra effect"}`, icon: "fa-arrows-left-right", active: aimedStrained, tone: "boon", why: `When your Basic Attack damages a Strained target: ${clean || h.rule.lineText}.` });
     }
   }
   const extraNotices = [...setupNotices,
@@ -1140,10 +1139,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.264 (Lucas): a Grant's "On [a result], the card says [line]" goes on the granted use's card rows (freeuse.mjs withGrantLine)
   if (opts.grant?.grant) version = withGrantLine(version, opts.grant.grant);
   if (basicKey === "crawl" && version.ap >= 2 && Number(s.moveSpeed ?? s.speed ?? 0) < 5) ui.notifications.warn(`${actor.name}'s Speed is under 5: Crawl moves 3 squares only with Speed 5 or higher (use the 1 AP version).`);
-  // v0.0.409 (pack F2, Roving Judgment: hooks.mjs apCost): an Action of a mark kind at this AP costs less while the passive works
-  // v0.0.411 (Lean and Loose): or a Basic Action by its key (Leaning)
-  const costHook = opts.free ? null : activeHooks(actor, "apCost").find(h => (h.hook.markKind || h.hook.basic) && (!h.hook.markKind || h.hook.markKind === it.markKind) && (!h.hook.basic || h.hook.basic === item.getFlag?.("twod12", "basic")) && Number(h.hook.ap) === Number(version.ap));
-  const apCost = opts.free ? (opts.ap ?? 0) : costHook ? effectiveAp(actor, item, version) : version.ap;   // v0.0.428: the shared rule
+  const apCost = opts.free ? (opts.ap ?? 0) : effectiveAp(actor, item, version);   // Pack 3: canonical modact apCost rule
   // An Escalation Action (the Apex): its Escalation is a requirement, checked before the AP is spent; nothing is spent (pack R, v0.0.243).
   const escCost = opts.free ? 0 : Math.max(0, Number(it.escalation) || 0);
   if (escCost) { const pay = canPayEscalation(actor, escCost); if (!pay.ok) return ui.notifications.warn(pay.why); }
@@ -1364,11 +1360,7 @@ export async function useAction(actor, item, opts = {}) {
   const color = cardColorFor(it);
   const trow = metaRowHtml({ escalation: it.escalation ?? 0, frequency: effectiveFrequency(it), targetText: it.targets, distance: distanceText(it, weapon), distanceTip: distanceNote(it, weapon), area: areaText(it), vs: vsText(it, { src, fists: item.getFlag?.("twod12", "basic") === "fists", rolls: !version.noTiers }), requirements: it.requirements, trigger: it.trigger, reactionKind: it.reactionKind, self: isSelf });
   const areaRow = areaButton(it) ? `<div class="trow arearow">${await enrich(areaButton(it), item)}</div>` : "";   // v0.0.249 (Lucas): on the chat card even once placed, to place it again and retarget
-  // v0.0.409 (pack F2, Hallowed Stance: hooks.mjs setupAdvance): once on your turn, an Action with the hook's traits gains "Setup: You Advance N" (once: by hand)
-  // v0.0.410 (book, Setup: Setups don't stack): with a Setup of its own, the card offers both and you choose one
-  const stance = !it.reaction ? activeHooks(actor, "setupAdvance").find(h => hasTraits(useTraits, h.hook.traits)) : null;
-  const stanceN = stance ? Math.max(1, Number(stance.hook.n) || 3) : 0, stanceText = stance ? `You @Move[advance|distance:${stanceN}]{Advance ${stanceN}} (${stance.item.name}: once on your turn).` : "";
-  const setupText = it.setup && stance ? `${it.setup} <i>Or, instead:</i> ${stanceText}` : (it.setup || stanceText);
+  const setupText = it.setup || "";
   const setupInner = setupText ? await enrich(setupFor(setupText, setupDone), item) : "";
   const setupRow = setupText ? `<div class="trow setuprow"><b>Setup:</b> ${setupInner}</div>` : "";
   // Pack CARD-ONE step 3: the card's lines of this Version (cardlines.mjs, from the card model), for the chat cards: in the card's order
@@ -1377,14 +1369,14 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.283 (pack chat-cards): an Action that rolls gets the new card (chatcards.mjs); the rest (no roll, Save Actions) keep the card below.
   let ccModel = null, ccRoll = null;
   if ((chk || mres) && !version.noTiers && !saveAct) {
-    const steadyCardExtra = preStrained.length ? basicLineHooks.filter(h => Number(h.hook?.strainedBeforeD) > 0).map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.hook.strainedBeforeD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
+    const steadyCardExtra = preStrained.length ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && h.rule.state === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
     const mk = await attackModelParts({ it, item, version, weapon: weapon ?? previewWeapon ?? null, cardCtx, fxn, fxNames, bonuses, mres, areaSize: areaSet?.distance, chip: src.chip, ruleCtx: version.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: smiteMore } : null, extraT3: steadyCardExtra });   // v0.0.440
     const stateOfUuid = u => { if (!u) return null; try { const d = fromUuidSync(u), a = d?.actor ?? d; return a?.system ? { preB: !!a.system.bloodied, preS: !!a.system.strained } : null; } catch (e) { return null; } };
     const rowOf = (c, name, uuid) => ({ ...ccRowOf(c, name, uuid, src.chip), ...(stateOfUuid(uuid) ?? {}) });
     const rowsM = mres ? mres.map(r => rowOf(r.chk, r.label ?? r.name, r.uuid)) : [rowOf(chk, targets[0]?.name ?? (isSelf ? actor.name : ""), targets[0]?.uuid ?? "")];
     if (mres) for (const r of mres) mk.outcomes[r.chk.tier] = mk.outcomeFor(r.chk.tier, r.bonuses ?? []);
     else if (tier) mk.outcomes[tier] = mk.outcomeFor(tier, bonuses);
-    const steadyApplied = rowsM.some(r => r.tier === 3 && preStrained.includes(r.uuid)) ? basicLineHooks.filter(h => Number(h.hook?.strainedBeforeD) > 0).map(h => ({ name: h.item.name, uuid: h.item.uuid ?? "" })) : [];
+    const steadyApplied = rowsM.some(r => r.tier === 3 && preStrained.includes(r.uuid)) ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && h.rule.state === "strainedBefore").map(h => ({ name: h.item.name, uuid: h.item.uuid ?? "" })) : [];
     ccModel = {
       v: 1, kind: "attack", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
       tline: { targets: it.targets ?? "", dist: mk.dist, area: mk.areaHtml, names: targets.map(t => t.name) },
@@ -1467,16 +1459,16 @@ export async function useAction(actor, item, opts = {}) {
   let steadyDE = 0;
   if (data.steadyDE === "on") {
     try {
-      const h = activeHooks(actor, "basicLine").find(x => Number(x.hook?.deMore) > 0), key = h?.item?.name ?? "deMore";
+      const h = basicLineRules(actor).find(x => spendDeCount(x.rule) > 0), key = h?.item?.name ?? "deMore";
       const tiers = mres ? mres.map(r => Number(r.chk?.tier) || 0) : [Number(chk?.tier) || 0];
-      if (h && steadyPays(tiers)) {
+      const n = h ? spendDeCount(h.rule) : 0, cost = Number(h?.rule?.spendAp) || 1;
+      if (h && n > 0 && steadyPays(tiers)) {
         const C = await import("./combat.mjs"), cb = game.combat?.started ? C.combatantOf(actor) : null;
-        // v0.0.535 (the action economy; book, Steady Draw): its Special costs 1 AP (the Reaction Point is gone)
-        if (cb && !(C.getAP(cb) > 0)) ui.notifications.warn(`${actor.name} has no AP left: no ${key} dice.`);
+        if (cb && !(C.getAP(cb) >= cost)) ui.notifications.warn(`${actor.name} has no AP left: no ${key} dice.`);
         else {
-          if (cb) await C.setAP(cb, C.getAP(cb) - 1, `${key}: ${Number(h.hook.deMore) || 2}dE more`);
+          if (cb) await C.setAP(cb, C.getAP(cb) - cost, `${key}: ${n}dE more`);
           if (game.combat?.started) await actor.setFlag("twod12", "onceUsed", { ...(actor.getFlag("twod12", "onceUsed") ?? {}), [key]: game.combat.id });
-          steadyDE = Number(h.hook.deMore) || 2;
+          steadyDE = n;
         }
       }
     } catch (e) { console.warn("twod12 | Steady Draw", e); }
@@ -1484,6 +1476,8 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.604 (the book, Sorcerer: Fire Bloodline): a bloodline's stacks: Stoke readies the release; a matching Action releases it, reads its heat, gains a stack
   let blood = null;
   try { blood = await bloodOnUse(actor, item, apCost); } catch (e) { console.warn("twod12 | blood stacks", e); }
+  // v0.0.612 (Sorcerer S31; fxrules.mjs, a `moment` rule's trigger "afterAction"): "after you use a [Fire, Spell] Action of 2 AP or more, once a turn"
+  try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, { released: Number(blood?.release) > 0 }); } catch (e) { console.warn("twod12 | after an Action", e); }
   const logId = foundry.utils?.randomID?.() ?? "";   // v0.0.597: the Encounter Log's line of this use (a retarget renames its targets)
   const cmsg = bannerMove ? null : await ChatMessage.create({
     ...rdMode,
@@ -1519,7 +1513,7 @@ export async function useAction(actor, item, opts = {}) {
           triggerUuid: opts.triggerUuid ?? "",   // v0.0.409: a Reaction's triggering creature (@Condition[...|to:trigger])
           smiteMore,   // v0.0.409 (Smite): the Reaction Point spent for 1 more Smite die
           steadyDE,   // v0.0.510 (Steady Draw): n dE on Tiers 2 and 3 (the Reaction Point spent)
-          blood,   // v0.0.604: { release (stacks released: 1dE each to the first target), heat (stacks held: Heartfire's heat dice), escalation, sub, name }
+          blood,   // v0.0.604: { release (stacks released: 1dE each to the first target), heat (stacks held: Heartfire's heat dice), escalation, name, source (the releasing Action's name) }
           attrVal: src.kind ? (Number(src.mod) || 0) : 0,   // [Mod]: the Modifier used on the roll (also Cleave's damage)
           isWeapon: modOnWeapon(src, useTraits),
           escalation: escCost > 0,   // the effects it applies end with the encounter (escalation.mjs)
@@ -1589,9 +1583,18 @@ export async function useAction(actor, item, opts = {}) {
         await ccSaveOnCard(cmsg, cfg, targets, { model, point, chain: useChain ? { chips: useChain, attrVal: src.kind ? (Number(src.mod) || 0) : null, source: item.name, done: targets.map(t => t.uuid) } : null });
       } else await postSaveFor(cfg, targets, { point, source: item.name });
       const region = areaOutcome?.region;
-      if (region?.getFlag?.("twod12", "ht")) {
-        const hits = Object.fromEntries(targets.map(t => [String(t.uuid).split(".").pop(), game.combat?.started ? [game.combat.round, game.combat.turn] : [0, 0]]));
-        await region.setFlag("twod12", "ht", { ...region.getFlag("twod12", "ht"), save: cfg, point, hits });
+      const rz = region?.getFlag?.("twod12", "zone");
+      if (rz?.rows?.ht?.on) {
+        await region.setFlag("twod12", "zone", { ...rz, rows: { ...rz.rows, ht: { ...rz.rows.ht, save: cfg, point } } });
+        if (game.combat?.started) {
+          const stamp = [game.combat.round, game.combat.turn];
+          for (const t of targets) {
+            try {
+              const td = await fromUuid(t.uuid), ta = td?.actor ?? td;
+              if (ta?.isOwner) await ta.setFlag("twod12", "areaHits", { ...(ta.getFlag("twod12", "areaHits") ?? {}), [`z|${region.id}`]: stamp });
+            } catch (e) { /* skip */ }
+          }
+        }
       }
     } catch (e) { console.warn("twod12 | Save Action", e); }
   }
@@ -1608,37 +1611,18 @@ export async function useAction(actor, item, opts = {}) {
   // An Action that marks (Mark Quarry; v0.0.186 the Action's "Marks the target" box): the targeted creature becomes the marked one (mark.mjs).
   // v0.0.411 (pack F3): the turn's Strike state (Shifting Aim, Blade and Bow: hooks.mjs)
   if (useTraits.has("strike")) { try { await (await import("./hooks.mjs")).noteStrike(actor, useTraits); } catch (e) { console.warn("twod12 | strike state", e); } }
-  // v0.0.409 (pack F2, Armor of Faith: hooks.mjs reactionGuard): a Reaction with the hook's traits gives its user Guard (N + Pow; the higher kept)
-  if (it.reaction && it.markKind !== "judge") {   // v0.0.431 (the book audit Q29): Judge's 0R is not a [Divine] Reaction for Armor of Faith
-    for (const h of activeHooks(actor, "reactionGuard").filter(x => hasTraits(useTraits, x.hook.traits))) {
+  // Canonical `moment` (`onReaction` + `guard`) rules (e.g. Armor of Faith): a matching Reaction grants its user Guard (higher kept)
+  if (it.reaction && it.markKind !== "judge") {
+    const { evalFormula, refValues } = await import("./fxrules.mjs");
+    for (const h of reactionGuardRules(actor, useTraits)) {
       try {
-        const f = String(h.hook.formula ?? "1+pow").replace(/\bpow\b/g, `(${Number(actor.system?.powerMod) || 0})`), r = await bookRoll(f).evaluate(), now = Number(actor.system?.guard) || 0, next = Math.max(now, r.total);
-        if (next !== now) await actor.update({ "system.guard": next });
-        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-heart", `<b>${srcLink(h.item.name, h.item.uuid)}</b> (${esc(actor.name)}'s Passive, for using ${srcLink(item.name, item.uuid)}): <b>${esc(actor.name)}</b> ${next > now ? `gains <b>Guard ${next}</b>` : `keeps Guard ${now} (the higher; the new Guard was ${r.total})`}.`, "fxm") });   // v0.0.453 (playtest 6): the Passive named as a link, and what it answered
-      } catch (e) { console.warn("twod12 | Armor of Faith", e); }
+        const vals = refValues(actor);
+        const ev = evalFormula(String(h.rule.formula ?? "1 + @origin.pow").replace(/\bpow\b/g, "@origin.pow"), { origin: vals, target: vals });
+        const tot = Math.max(0, Math.floor(Number(ev.value) || 0)), now = Number(actor.system?.guard) || 0, next = Math.max(now, tot);
+        if (tot > 0) { const { grantGuardEffect } = await import("./effects.mjs"); await grantGuardEffect(actor, tot, { name: h.item.name, originUuid: actor.uuid }); }
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-heart", `<b>${srcLink(h.item.name, h.item.uuid)}</b> (${esc(actor.name)}'s Passive, for using ${srcLink(item.name, item.uuid)}): <b>${esc(actor.name)}</b> ${next > now ? `gains <b>Guard ${next}</b>` : `keeps Guard ${now} (the higher; the new Guard was ${tot})`}.`, "fxm") });
+      } catch (e) { console.warn("twod12 | Reaction Guard", e); }
     }
-  }
-  // v0.0.411 (pack F3, Opening Shot: hooks.mjs openingShot): once a round, a Tier 3 with a [Ranged, Strike] Action: a line names the allies who
-  // threaten the creature (each can spend 1R to make a Weapon Attack (1A) against it: by hand)
-  const openHook = useTraits.has("ranged") && useTraits.has("strike") ? activeHooks(actor, "openingShot")[0] : null;
-  if (openHook) {
-    try {
-      const hits = (mres ? mres.filter(r => r.chk?.tier === 3).map(r => r.uuid) : (tier === 3 && targets[0] ? [targets[0].uuid] : []));
-      const { roundKey, usedThisCycle } = await import("./judge.mjs"), key = roundKey(game.combat);
-      if (hits.length && (!key || !usedThisCycle(game.combat, actor, actor.getFlag("twod12", "openingRound")))) {   // once a round = per turn-cycle (v0.0.431)
-        const { threatProfile } = await import("./flanking.mjs"), { tokenDistance } = await import("./light.mjs");
-        const me = selfToken, lines = [];
-        for (const u of hits) {
-          const d = await fromUuid(u), tt = d?.object ?? d?.getActiveTokens?.()[0]; if (!tt || !me) continue;
-          const allies = (canvas.tokens?.placeables ?? []).filter(t => t.actor && t.id !== me.id && Number(t.document.disposition) === Number(me.document.disposition) && (() => { const p = threatProfile(t.actor); return p.max > 0 && tokenDistance(t, tt) <= p.max && tokenDistance(t, tt) >= p.min; })());
-          if (allies.length) lines.push(`<b>${esc(tt.name)}</b>: ${allies.map(t => esc(t.name)).join(", ")}`);
-        }
-        if (lines.length) {
-          if (key && actor.isOwner) await actor.setFlag("twod12", "openingRound", key);
-          await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-crosshairs", `<b>${esc(openHook.item.name)}</b>: one ally who threatens the creature can spend 1R to make a Basic Attack (1A) against it. ${lines.join("; ")}.`, "fxm") });
-        }
-      }
-    } catch (e) { console.warn("twod12 | Opening Shot", e); }
   }
   if (it.marksTarget && game.user.targets.size) {
     try { await setQuarry(actor, [...game.user.targets][0], it.markKind ?? ""); } catch (e) { console.warn("twod12 | marking", e); }
@@ -1827,14 +1811,14 @@ export async function useAction(actor, item, opts = {}) {
     const bf = breakFreeCheck(actor), name = TWOD12.attributes[bf.attr];
     const r = chk ?? await rollCheck({ actor, label: `Break Free: ${name} Check`, mod: bf.mod, dc: bf.dc, chips: [`${name} ${sgn(bf.mod)}`] });
     if ((Number(r?.tier) || 0) >= 2) {
-      const held = [...actor.effects].filter(e => e.statuses?.has?.("immobilized")).map(e => e.id);
+      const held = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "forcedMoveLock") || e.statuses?.has?.("immobilized")).map(e => e.id);
       if (held.length) await actor.deleteEmbeddedDocuments("ActiveEffect", held);
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-link-slash", `<b>${esc(actor.name)}</b> breaks free: Tier ${r.tier}${r.doubles ? " (Doubles)" : ""} against the Action DC ${bf.dc}. No longer Immobilized (nor Grabbed).`, "fxm") });
     } else await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-link", `<b>${esc(actor.name)}</b> stays Immobilized: Tier 1 (${r?.total ?? "?"} against the Action DC ${bf.dc}).`, "fxm") });
   }
   // Stand: no longer Prone.
   if (item.getFlag?.("twod12", "basic") === "stand") {
-    const prone = [...actor.effects].filter(e => e.statuses?.has?.("prone")).map(e => e.id);
+    const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "lowPosture") || e.statuses?.has?.("prone")).map(e => e.id);
     if (prone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", prone);
   }
   if (data.reloadshot === "on") { const w = weapon ?? previewWeapon; if (w) await w.update({ "system.unloaded": true }); }
@@ -1862,8 +1846,9 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.513 (the Hide package; book, Chapter 3, Hiding): an Action that isn't [Subtle] ends Hide against every creature once it is resolved
   try { await (await import("./hide.mjs")).endHideAfterAction(actor, item); } catch (e) { console.warn("twod12 | Hide", e); }
   // v0.0.512 (playtest 7): a Reaction that only moves you (Slip Away: Evade 1, then Advance 2) runs its movements by itself, one after the other
+  const isLow = hasCore(actor, "lowPosture") || !!actor.statuses?.has?.("prone");
   const chain = autoMoveChain(version, !!it.reaction);
-  if (chain.length && selfToken && game.combat?.started && !actor.statuses?.has?.("prone")) {
+  if (chain.length && selfToken && game.combat?.started && !isLow) {
     try {
       const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs"), cb = (await import("./combat.mjs")).combatantOf(actor);
       if (cb && chain.length > 1) await cb.setFlag("twod12", "thenMove", chain.slice(1));
@@ -1874,7 +1859,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.588 (playtest 19: "Charge should trigger the charge button automatically"): an Action whose card moves by a Charge (@Move[charge...])
   // starts it at once, its Line bar on the map (the card's own setting, not its name)
   const autoCharge = String(version?.effects ?? "").match(/@Move\[(charge\b[^\]]*)\]/)?.[1];
-  if (autoCharge && !it.reaction && !bannerMove && selfToken && game.combat?.started && !actor.statuses?.has?.("prone")) {
+  if (autoCharge && !it.reaction && !bannerMove && selfToken && game.combat?.started && !isLow) {
     try {
       const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
       const mcfg = parseInline("Move", autoCharge); mcfg.who = "self";
@@ -1883,7 +1868,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.498 (Pass 3): Quick Shots / Darting Blade / Volley — start the Effects row's Evade automatically after rolling
   const autoEvade = autoEffectEvadeTag(version);
-  if (autoEvade && !saveAct && !bannerMove && selfToken && game.combat?.started && !actor.statuses?.has?.("prone")) {
+  if (autoEvade && !saveAct && !bannerMove && selfToken && game.combat?.started && !isLow) {
     try {
       const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
       const mcfg = parseInline("Move", autoEvade);
@@ -1955,12 +1940,17 @@ export async function applyAfter(msg, side = "", step = 0) {
 /** v0.0.411: a Tier's instances with n more [W] on its first [W] (One More Arrow).
  *  v0.0.440 (Lucas, checklist: "where is the die coming from?"): the n [W] are a part of their own, named after the card that gives them. */
 export const withMoreW = (insts, n, name = "1[W] more") => { const first = (insts ?? []).find(i => i.useW); return first ? [...insts, { ...first, wCount: n, useAt: false, dice: "", source: name }] : (insts ?? []); };
-/** Pure (core rework batch 3): merge a Basic Attack's own stateLines with active basicLine hooks (Sworn Blade: Strained Slide 1). */
+/** Pure (core rework batch 3): merge a Basic Attack's own stateLines with active basicLine rules (Sworn Blade: Strained Slide 1). */
 export function mergeBasicStateLines(base, hooks = []) {
   const out = base ? { ...base } : {};
   for (const h of hooks ?? []) {
-    for (const k of ["bloodied", "strained", "bloodiedBefore", "strainedBefore"]) {
-      if (h?.hook?.[k]) out[k] = out[k] ? `${out[k]} ${h.hook[k]}` : h.hook[k];
+    if (h?.rule) {
+      const r = h.rule;
+      if (r.state && r.lineText && !r.spendDice) out[r.state] = out[r.state] ? `${out[r.state]} ${r.lineText}` : r.lineText;
+    } else if (h?.hook) {
+      for (const k of ["bloodied", "strained", "bloodiedBefore", "strainedBefore"]) {
+        if (h.hook[k]) out[k] = out[k] ? `${out[k]} ${h.hook[k]}` : h.hook[k];
+      }
     }
   }
   return Object.values(out).some(v => String(v ?? "").trim()) ? out : null;
@@ -1968,16 +1958,27 @@ export function mergeBasicStateLines(base, hooks = []) {
 /** Pure (v0.0.510, Steady Draw): does a roll with these Tiers (one per target) pay for the 2dE? Any Tier 2 or 3. */
 export const steadyPays = (tiers = []) => (tiers ?? []).some(t => Number(t) >= 2);
 /** Pure (v0.0.510, Steady Draw): the n dE on a Tier 2 or 3 as a damage instance (the weapon's subtype; dE: roundrules.mjs escalationDie). */
-export function steadyDice(n, tier, escalation, source = "") {
+export function steadyDice(n, tier, escalation, source = "", pool = "B") {
   if (!(Number(n) > 0) || tier < 2) return [];
-  return [{ pool: "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${Number(n)}d${escalationDie(escalation)}`, useAt: false, subtype: "", source: source || `${Number(n)}dE` }];
+  return [{ pool: pool === "M" ? "M" : "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${Number(n)}d${escalationDie(escalation)}`, useAt: false, subtype: "", source: source || `${Number(n)}dE` }];
 }
 /** Pure (core rework batch 3, Steady Draw): extra [D] instances on Tier 3 when a target was already Strained before the roll. */
-export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained = []) {
-  if (tier !== 3 || !(hooks ?? []).length) return [];
+export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained = [], pool = "B") {
+  if (!(hooks ?? []).length) return [];
   const pre = preStrained instanceof Set ? preStrained : new Set(preStrained ?? []);
   if (!(targets ?? []).some(t => pre.has(t?.uuid ?? t))) return [];
-  return hooks.filter(h => Number(h?.hook?.strainedBeforeD) > 0).map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.hook.strainedBeforeD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" }));
+  const p = pool === "M" ? "M" : "B", out = [];
+  for (const h of hooks) {
+    if (h?.rule) {
+      const d = Number(h.rule.extraD) || 0, wantTier = Number(h.rule.extraDTier) || 3;
+      if (d > 0 && h.rule.state === "strainedBefore" && tier === wantTier) {
+        out.push({ pool: p, useW: false, wCount: 1, useD: true, dCount: Math.max(1, d), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" });
+      }
+    } else if (Number(h?.hook?.strainedBeforeD) > 0 && tier === 3) {
+      out.push({ pool: p, useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.hook.strainedBeforeD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" });
+    }
+  }
+  return out;
 }
 
 /** v0.0.582 (Lucas, 2026-11-29, B3-011; book, Chapter 15, Reload): a Reload Shot's damage adds 1[D], the weapon's die on that Tier once more (a Tier with no die adds nothing). Pure. */
@@ -2003,27 +2004,21 @@ export async function rollDamage(message, { again = false, fresh = false } = {})
   // v0.0.428 (the audit: the GM's "Roll the damage again" dropped the Empowered die): a re-roll keeps it when the first roll had it (not spent again)
   const hadEmp = again && (message.getFlag("twod12", "ccDmg")?.groups ?? []).some(g => (g.comps ?? []).some(c => c.kind === "E"));
   const empOn = hadEmp || (stepOf(f.empowered) > 0 && empoweredNow(actor));   // v0.0.407: Empowered's 1d6!, once a turn (explode.mjs)
-  // v0.0.411 (pack F3, One More Arrow: hooks.mjs moreW): once on each of its turns, a [Strike] that deals [W] deals 1[W] more
-  let moreW = 0, moreWName = "1[W] more";
-  // v0.0.426 (the audit: a Tier 1 Quick Shots, "[V] [Mod]", used it up): only a Tier that was rolled and deals [W] takes it
-  const rolledTiers = f.results?.length ? f.results.map(r => r.tier).filter(t => t >= 1) : [f.tier];
-  if (!again && (item.system.traits?.has?.("strike")) && rolledTiers.some(t => (version[`t${t}`] ?? []).some(i => i.useW))) {
-    const mw = activeHooks(actor, "moreW");
-    if (mw.length && await (await import("./hooks.mjs")).takeMoreW(actor)) { moreW = Math.max(1, Number(mw[0].hook.n) || 1); moreWName = mw[0].item?.name || "1[W] more"; }
-  }
   // core rework batch 3: class lines on Basic Attack (Sworn Blade: Strained Slide 1; Steady Draw: pre-roll Strained +1[D] on Tier 3)
-  const basicLines = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" ? activeHooks(actor, "basicLine") : [];
+  const basicLines = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" ? basicLineRules(actor) : [];
   const mergedStateLines = mergeBasicStateLines(item.system.stateLines, basicLines);
   const preStrained = new Set(f.preStrained ?? []);
   let empUsed = false, empLater = false;   // v0.0.426: with several targets the Empowered die is rolled once, after the Tiers, for one creature
   let releaseDone = !!again;   // v0.0.604 (Stoke): the released dice go to one creature (the first target), once; a re-roll doesn't spend them again
   // One creature's damage: its tier, its bonuses, and only that creature as the target of the damage and its effects.
   const rollFor = async (tier, bonus, targets, who, crit = false) => {
-    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => Number(h.hook?.deMore) > 0)?.item?.name ?? "")];
+    const wPool = weapon?.system?.damage?.[`t${tier}`]?.pool || "B";
+    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained, wPool), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => spendDeCount(h.rule) > 0)?.item?.name ?? "", wPool)];
     // v0.0.604 (the Sorcerer: Fire Bloodline): Heartfire's heat dice on Tiers 2 and 3; Stoke's released dice to the first target, on a Tier that deals damage
-    if (version.diceRule === "heat") extraD.push(...heatDice(Number(f.blood?.heat) || 0, tier, f.blood?.sub ?? "", "Heat dice"));
-    if (!releaseDone && Number(f.blood?.release) > 0 && (version[`t${tier}`] ?? []).length && (!f.targets?.[0]?.uuid || (targets ?? []).some(t => t.uuid === f.targets[0].uuid))) { extraD.push(...releaseDice(Number(f.blood.release), f.blood.escalation, f.blood.sub ?? "", `Stoke (${Number(f.blood.release)}dE)`)); releaseDone = true; }
-    const insts = [...(moreW ? withMoreW(version[`t${tier}`], moreW, moreWName) : version[`t${tier}`]), ...extraD, ...bonus.filter(b => b.dmg).map(b => ({ pool: b.pool, useW: false, wCount: 1, dice: b.dmg, useAt: false, subtype: b.sub === "W" ? (weapon?.system?.subtype ?? "") : b.sub, source: b.effect, srcUuid: b.srcUuid ?? "" }))];
+    const bloodSub = tierSubtype(version[`t${tier}`]);   // v0.0.612: the stacks' dice take the subtype of the Tier they are added to (a [Fire, Spell]'s Fi)
+    if (version.diceRule === "heat") extraD.push(...heatDice(Number(f.blood?.heat) || 0, tier, bloodSub, "Heat dice"));
+    if (!releaseDone && Number(f.blood?.release) > 0 && (version[`t${tier}`] ?? []).length && (!f.targets?.[0]?.uuid || (targets ?? []).some(t => t.uuid === f.targets[0].uuid))) { extraD.push(...releaseDice(Number(f.blood.release), f.blood.escalation, bloodSub, `${f.blood.source || "Release"} (${Number(f.blood.release)}dE)`)); releaseDone = true; }
+    const insts = [...(version[`t${tier}`] ?? []), ...extraD, ...bonus.filter(b => b.dmg).map(b => ({ pool: b.pool, useW: false, wCount: 1, dice: b.dmg, useAt: false, subtype: b.sub === "W" ? (weapon?.system?.subtype ?? "") : b.sub, source: b.effect, srcUuid: b.srcUuid ?? "" }))];
     const riders = f.ridersOnDamage && version[`t${tier}`]?.some(i => i.useW || i.useD || i.dice || i.useAt) ? (version.fx?.[`t${tier}`] ?? []).filter(x => x.mode === "auto").map(x => ({ ...x, rider: true })) : [];
     const fx = [...[...(version.fx?.all ?? []), ...(version.fx?.[`t${tier}`] ?? []), ...bonus.filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
       .filter(x => !f.fxOnUse || x.mode !== "auto"), ...riders];   // cards from v0.0.144 on applied their automatic effects when the Action was used (v0.0.283: riders wait for the damage)

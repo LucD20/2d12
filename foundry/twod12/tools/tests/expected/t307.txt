@@ -10,7 +10,7 @@
 two boxes, Vigor then Resolve: data-twod12-pool="body" data-twod12-pool="mind" | values: value="9" value="4" | no hover text: true
 --- the status palette's groups
 [{"key":"health","label":"Health","ids":["bloodied","dead"]},{"key":"movement","label":"Movement","ids":["prone"]},{"key":"senses","label":"Senses","ids":["blinded"]},{"key":"harmful","label":"Harmful","ids":["vulnerable"]},{"key":"helpful","label":"Helpful","ids":["empowered"]},{"key":"other","label":"Other","ids":["mystery"]}]
-every status in one group: 32 statuses, true | no group names a status that isn't one: true
+every status in one group: 31 statuses, true | no group names a status that isn't one: true
 the map's numbers: 1 2 0 3
 --- the Save dialog's Tier words
 "3d6[mind,holy]" -> [R] 3d6 Ho.

@@ -26,10 +26,10 @@ renders for every Action: true 147 | failures: none
 Word of Radiance: 1 Version tab: 1 | its Tier fields: 3 | "On a Tier 1 or 2": false | 2 steps: 1 | Fill: true | the chain isn't a text field: true
 Covering Fire: "On use": true | the area's size and rounds on the Version: true | Who set by the Zone: true
 every Tier's damage reads back from its text: true
-no Foundry default window, no Versions window: true true | "Modifies other Actions" only while an Action has some: true
+no Foundry default window, no Versions window: true true | legacy Modifies other Actions retired: true
 --- an Action holds rules (D17)
 the model: true | read as passives: true
-an Action with settings is a source, one without isn't: 1 Mark Quarry | its Boon: {"dmg":"[Mod]","dmgPool":"B","dmgSub":"W","tiers":["t1"],"text":"","fxUuid":"","all":["projectile","strike"],"any":[],"n
+an Action with settings is a source, one without isn't: 1 Mark Quarry | its act rule: {"dice":"[Mod]","pool":"B","sub":"W","tiers":[1],"fx":"","fxName":"","text":""}
 --- Stage 0 ready
 escalationMax in the config: 6 | the sheet reads it: true | a rule's Works too: true | no fixed clamp: true
 with 6, Works offers: 7 choices | a rule keeps Escalation 5: 5

@@ -21,7 +21,7 @@ Ends keeps it: fading | the summary: Fading | the sentence: Lasts Fading (its va
 a Zone's Ends reads it as Rounds: Lasts 3 rounds.
 the Lasts choice (EoT, Rounds, Fading, EoE): eot, rounds, fading (on), encounter | no Rounds stepper with Fading: true
 its help, valued: Fading (Chapter 2): its value is the rounds left; it counts down like Rounds, the value −1 at each count, and ends at 0. | without a value: Fading (Chapter 2) needs a value to fade: without one (Advanced: It has a value), it lasts 1 round.
-the Details line: lasts Fading (its value falls by 1 each round) | lasts 1 round
+the Details line: Fading | Lasts Fading (its value falls by 1 each round, ending at 0).
 an applied Effect edited to Fading (value 3): its duration and rounds left: {"type":"fading","rounds":1} 3
 without a value: 1 round: {"type":"rounds","rounds":1}
 createEffect: a picked Fading without a value is 1 round (v0.0.601): true

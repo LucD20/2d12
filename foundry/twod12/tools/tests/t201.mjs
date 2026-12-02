@@ -4,9 +4,9 @@
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 import fs from "node:fs";
 const src = f => fs.readFileSync(ROOT + f, "utf8");
-const st = src("templates/parts/settings.hbs"), sheet = src("module/item-sheet.mjs");
-console.log("the Zone block:", st.includes("{{#if isZone}}") && st.includes('data-field="zoneWho"') && st.includes('data-field="zoneHeal"') && /isZone[\s\S]*?fx-drop[\s\S]*?Drop the Effect they carry while inside/.test(st));
-console.log("the sheet gives it its fields:", fs.readFileSync(new URL("../../module/fxrules.mjs", import.meta.url), "utf8").includes('case "zone": add("zone"') && fs.readFileSync(new URL("../../module/fxdetails.mjs", import.meta.url), "utf8").includes('x.grantOn || x.halfOn || (x.halfT3 ? "t3" : "")'));
-console.log("the Grant's Tier 3 box:", st.includes('data-field="grantOn"') && st.includes('data-field="grantDo"') && st.includes('data-field="grantText"'));   // v0.0.264: "On [a result], [what happens]"
+const fxs = src("module/fxsheet.mjs"), fxr = src("module/fxrules.mjs");
+console.log("the Zone block:", fxs.includes("function zoneHtml(") && fxs.includes("insideHtml(") && fxs.includes("Drop the Effect they have while inside"));
+console.log("the canonical rules cover zone and grant:", fxr.includes("export function normZone(") && fxr.includes('x.grantOn || x.halfOn || (x.halfT3 ? "t3" : "")'));
+console.log("the Grant's Tier 3 box:", fxs.includes("riders.${i}.tiers") && fxs.includes("riders.${i}.crit"));
 console.log("the Version's Area rounds:", src("module/actionsheet.mjs").includes("areaRounds"));
-console.log("the setting is offered:", src("module/config.mjs").includes('zone: "Zone (the placed area)"'));
+console.log("the rule is offered:", fxr.includes('aura:   { title: "Aura"'));

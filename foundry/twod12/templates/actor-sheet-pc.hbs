@@ -165,14 +165,14 @@
               <b>{{#if id}}<a data-action="openEffect">{{name}}</a>{{else}}{{name}}{{/if}}</b>
               <span class="ps-etext">{{{text}}}</span>
               <span class="ps-epill">{{pill}}</span>
-              <span class="ps-ectl">{{#if counter}}<a data-action="exhaustedDown" aria-label="Exhausted −1">&minus;</a><a data-action="exhaustedUp" aria-label="Exhausted +1">+</a>{{/if}}{{#if id}}<a data-action="deleteEffect" aria-label="Remove {{name}}"><i class="fa-solid fa-xmark"></i></a>{{/if}}</span>
+              <span class="ps-ectl">{{#if valued}}<a data-action="bumpConditionValue" data-delta="-1" aria-label="{{name}} −1">&minus;</a><a data-action="bumpConditionValue" data-delta="1" aria-label="{{name}} +1">+</a>{{/if}}{{#if id}}<a data-action="deleteEffect" aria-label="Remove {{name}}"><i class="fa-solid fa-xmark"></i></a>{{/if}}</span>
             </div>
             {{else}}<div class="ps-erow none">No conditions.</div>{{/each}}
           </div>
           <div class="ps-block"><div class="ps-bh"><span class="ps-dot fx"></span><b>Effects</b></div>
             {{#each pc.effects.effects}}
             <div class="ps-erow{{#if off}} offfx{{/if}}" data-effect-id="{{id}}">
-              <span class="ps-eic good">{{#if img}}<img src="{{img}}" alt="">{{else}}+{{/if}}</span>
+              <span class="ps-eic {{tone}}">{{#if img}}<img src="{{img}}" alt="">{{else}}+{{/if}}</span>
               <b><a data-action="openEffect">{{name}}</a></b>
               <span class="ps-etext">{{{text}}}{{#if source}} <span class="ps-mut">{{source}}.</span>{{/if}}</span>
               <span class="ps-epill">{{pill}}</span>

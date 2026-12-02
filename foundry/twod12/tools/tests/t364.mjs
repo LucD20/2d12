@@ -1,43 +1,102 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t364.mjs)
 // v0.0.604 (magic's playtest kit; the book, Sorcerer: Fire Bloodline and Chapter 10, trials): Fireblood's stacks, Stoke's release and its lapse,
 // Heartfire's heat dice, Unburnt (blood.mjs); Surge (roundrules.mjs, escalation.mjs); the class, its cards and Kaela's pregen (content.mjs).
+// v0.0.612 (the merge with the Effects line; Sorcerer S31): the same scenes on the rules[] model: Fireblood is a valued Effect given by the Feature's
+// two `moment` rules (encStart; afterAction), Stoke and the heat dice read it, Unburnt is an Immunity limited to its bearer's own [Fire, Spell] Actions.
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
-globalThis.Hooks = { on() {}, callAll() {} }; globalThis.CONFIG = {}; globalThis.Combat = class {};
-globalThis.game = { settings: { get: () => false }, user: { isActiveGM: true, isGM: true }, combat: null };
-globalThis.ui = { notifications: { warn() {}, info() {} } };
-globalThis.ChatMessage = { create: async () => ({}), getSpeaker: () => ({}) };
+const turnHooks = [];
+globalThis.Hooks = { on(name, fn) { if (name === "combatTurnChange") turnHooks.push(fn); }, once() {}, callAll() {} }; globalThis.CONFIG = { statusEffects: [] }; globalThis.Combat = class {};
+globalThis.game = { settings: { get: () => false }, user: { id: "u", isActiveGM: true, isGM: true }, users: [], combat: null, items: [], packs: new Map(), actors: [], socket: { emit() {} } };
+const warns = [];
+globalThis.ui = { notifications: { warn: t => warns.push(t), info() {} } };
+const chat = [];
+globalThis.ChatMessage = { create: async d => { chat.push(String(d.content ?? "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()); return {}; }, getSpeaker: () => ({}) };
 const ROOTURL = new URL("../../", import.meta.url).href;
 const B = await import(ROOTURL + "module/blood.mjs");
 const R = await import(ROOTURL + "module/roundrules.mjs");
-const hook = { kind: "bloodStacks", name: "Fireblood", traits: ["fire", "spell"], minAp: 2, start: 1, max: 3, sub: "Fi" };
+const RQ = await import(ROOTURL + "module/rulequery.mjs");
+const AU = await import(ROOTURL + "module/automation.mjs");
+const CCD = await import(ROOTURL + "module/ccdamage.mjs");
+const C = await import(ROOTURL + "tools/content.mjs");
+const doc = (t, n) => C.docs.find(d => d.type === t && d.name === n);
+Object.assign(globalThis.game, { user: { id: "u", isActiveGM: true, isGM: true }, users: [], socket: { emit() {} }, settings: { get: () => false } });   // content.mjs sets its own game
 const FS = ["power", "ranged", "strike", "fire", "spell", "evocation"];
 
+// Kaela as the system sees her: her Features carry their rules; the compendium's Fireblood Effect answers their uuid
+const fbFeature = doc("feature", "Fireblood"), ubFeature = doc("feature", "Unburnt"), fbEffect = doc("effect", "Fireblood");
+const fbUuid = fbFeature.system.rules.find(r => r.trigger === "afterAction").fx;
+const fbItem = { uuid: fbUuid, name: fbEffect.name, img: fbEffect.img, type: "effect", system: fbEffect.system };
+globalThis.fromUuid = async u => (u === fbUuid ? fbItem : null);
+const mkActor = (name, feats) => {
+  const effs = []; let seq = 1; const flags = {};
+  const wrap = d => { const e = { ...d, id: `e${seq++}`, disabled: false, getFlag: (ns, k) => e.flags?.[ns]?.[k], update: async u => { for (const [k, v] of Object.entries(u)) { if (k === "name") e.name = v; else if (k.startsWith("flags.twod12.")) e.flags.twod12[k.slice(13)] = v; } }, delete: async () => { const i = effs.indexOf(e); if (i >= 0) effs.splice(i, 1); } }; return e; };
+  const items = feats.map((f, i) => ({ id: `f${i}`, uuid: `Actor.${name}.Item.f${i}`, name: f.name, type: "feature", system: f.system, getFlag: () => undefined }));
+  const a = { id: name, uuid: `Actor.${name}`, name, type: "character", isOwner: true, system: { escalation: 3, powerMod: 2, attributes: {} }, statuses: new Set(), items, itemTypes: { feature: items },
+    get effects() { return Object.assign(effs, { get: id => effs.find(x => x.id === id) }); },
+    getFlag: (ns, k) => flags[k], setFlag: async (ns, k, v) => { flags[k] = v; },
+    async createEmbeddedDocuments(type, docs) { const made = docs.map(d => wrap(JSON.parse(JSON.stringify(d)))); effs.push(...made); return made; },
+    async deleteEmbeddedDocuments(type, ids) { for (const id of ids) { const i = effs.findIndex(x => x.id === id); if (i >= 0) effs.splice(i, 1); } } };
+  return a;
+};
+const kaela = mkActor("Kaela", [fbFeature, ubFeature]);
+globalThis.fromUuidSync = u => (u === kaela.uuid ? kaela : null);
+const fight = { started: true, id: "c1", round: 1, turn: 0, combatant: null, combatants: Object.assign([{ id: "k", actor: kaela }], { get: id => (id === "k" ? { actor: kaela } : null) }) };
+globalThis.game.combat = fight;
+const spell = (name, ap, traits = FS, extra = {}) => ({ name, system: { traits: new Set(traits), ...extra }, getFlag: () => undefined });
+const use = async (item, ap) => { const blood = await B.bloodOnUse(kaela, item, ap, fight); const got = await AU.applyAfterActionMoments(kaela, item, ap, { released: Number(blood?.release) > 0, combat: fight }); return { release: blood?.release ?? 0, heat: blood?.heat ?? 0, gained: got.length > 0, source: blood?.source ?? "" }; };
+const stacks = () => B.bloodStacks(kaela), names = () => kaela.effects.map(e => e.name).join(", ") || "none";
+const turn = (round, t = 0) => { fight.round = round; fight.turn = t; };
+
 console.log("--- Fireblood (the book: 1 at the start, +1 once a turn on a [Fire, Spell] Action of 2 AP or more, at most 3)");
-let st = B.bloodState(null, "c1", 1);
-console.log("start of an encounter:", st.n, "| another combat's state starts again:", B.bloodState({ combat: "old", n: 3 }, "c1", 1).n, "| outside a combat:", B.bloodState({ combat: "c1", n: 2 }, "", 1).n);
-let u = B.bloodUse(st, { traits: FS, ap: 2, turnKey: "c1:1:0", hook });
-console.log("Heartfire (2 AP) in round 1: heat", u.heat, "| gained", u.gained, "| now", u.state.n);
-const again = B.bloodUse(u.state, { traits: FS, ap: 2, turnKey: "c1:1:0", hook });
-console.log("a second 2 AP Fire spell the same turn: gained", again.gained, "| now", again.state.n);
-console.log("Fire Bolt (1 AP): gained", B.bloodUse(u.state, { traits: FS, ap: 1, turnKey: "c1:2:0", hook }).gained, "| a Weapon Strike: heat", B.bloodUse(u.state, { traits: ["arms", "strike"], ap: 2, turnKey: "c1:2:0", hook }).heat);
-st = u.state; for (const k of ["c1:2:0", "c1:3:0", "c1:4:0"]) st = B.bloodUse(st, { traits: FS, ap: 2, turnKey: k, hook }).state;
-console.log("at most 3:", st.n);
+console.log("no Effect yet:", stacks(), "| the stacks rule:", B.stackRule(kaela)?.rule.trigger, "from", B.stackRule(kaela)?.effect.name, "| a creature without the Feature:", B.stackRule(mkActor("Durgan", [])));
+await AU.applyEncounterStartEffects(kaela);
+const fx0 = B.stackEffect(kaela);
+console.log("start of an encounter:", names(), "| value", stacks(), "| its origin is Kaela:", fx0.origin === kaela.uuid, "| ends:", JSON.stringify({ time: RQ.effectEnds(fx0).time.mode, originDown: RQ.effectEnds(fx0).originState.on && RQ.effectEnds(fx0).originState.states.includes("down") }), "| ends with the encounter:", RQ.endsWithEncounter(fx0));
+let u = await use(spell("Heartfire", 2), 2);
+console.log("Heartfire (2 AP) in round 1: heat", u.heat, "| gained", u.gained, "| now", stacks(), `(${names()})`);
+u = await use(spell("Blood Bloom", 2), 2);
+console.log("a second 2 AP Fire spell the same turn: gained", u.gained, "| now", stacks());
+turn(2);
+console.log("Fire Bolt (1 AP): gained", (await use(spell("Fire Bolt", 1), 1)).gained, "| a Weapon Strike: heat", (await use(spell("Dagger", 2, ["arms", "strike"]), 2)).heat, "| now", stacks());
+for (const r of [2, 3, 4, 5]) { turn(r); await use(spell("Heartfire", 2), 2); }
+console.log("at most 3:", stacks(), `(${names()})`, "| the HUD's row:", JSON.stringify({ ...B.stackResource(kaela), itemUuid: !!B.stackResource(kaela).itemUuid }));
+console.log("the chat said each gain:", chat.filter(t => /has Fireblood/.test(t)).length, "|", chat.find(t => /has Fireblood 2/.test(t)));
 
 console.log("--- Stoke (1 AP: the next [Fire, Spell] this turn takes 1dE a stack, the stacks go; unused: 1 lost)");
-console.log("no stack, nothing to release:", B.bloodStoke({ ...st, n: 0 }, "c1:5:0"));
-const sk = B.bloodStoke(st, "c1:5:0");
-const rel = B.bloodUse(sk, { traits: FS, ap: 2, turnKey: "c1:5:0", hook });
-console.log("Stoke then Heartfire: release", rel.release, "| heat", rel.heat, "| gained (none on a release)", rel.gained, "| left", rel.state.n);
-console.log("Stoke then a Weapon Strike (no release): release", B.bloodUse(sk, { traits: ["arms", "strike"], ap: 1, turnKey: "c1:5:0", hook }).release);
-const lapse = B.bloodTurnEnd(sk, "c1:5:0");
-console.log("Stoke and no Fire spell by the end of the turn: lost", lapse.lost, "| left", lapse.state.n, "| a turn with no Stoke loses nothing:", B.bloodTurnEnd(st, "c1:5:0").lost);
+const stoke = spell("Stoke", 1, ["sorcerer"], { bloodRelease: true });
+const durgan = mkActor("Durgan", []);
+console.log("no stacks rule, nothing happens:", await B.bloodOnUse(durgan, stoke, 1, fight));
+turn(6);
+await use(stoke, 1);
+console.log("Stoke readies it:", JSON.stringify(kaela.getFlag("twod12", "blood")), "|", chat.at(-1));
+u = await use(spell("Dagger", 1, ["arms", "strike"]), 1);
+console.log("Stoke then a Weapon Strike (no release): release", u.release, "| still", stacks());
+u = await use(spell("Heartfire", 2), 2);
+console.log("Stoke then Heartfire: release", u.release, "from", u.source, "| heat", u.heat, "| gained (none on a release)", u.gained, "| left", stacks(), `(${names()})`, "| the release is spent:", JSON.stringify(kaela.getFlag("twod12", "blood").stoked));
+warns.length = 0; await use(stoke, 1);
+console.log("no stack, nothing to release:", warns[0]);
+u = await use(spell("Blood Bloom", 2), 2);
+console.log("a 2 AP Fire spell later that turn (the gain wasn't spent by the release): gained", u.gained, "| now", stacks());
+turn(7); await use(spell("Heartfire", 2), 2);
+turn(8); await use(stoke, 1);
+globalThis.Hooks = { on(name, fn) { if (name === "combatTurnChange") turnHooks.push(fn); }, once() {}, callAll() {} };   // content.mjs sets its own
+B.registerBloodHooks();
+
+await turnHooks[0](fight, { combatantId: "k", round: 8, turn: 0 });
+console.log("Stoke and no Fire spell by the end of the turn: now", stacks(), "|", chat.at(-1));
+const before = stacks(); await turnHooks[0](fight, { combatantId: "k", round: 9, turn: 0 });
+console.log("a turn with no Stoke loses nothing:", stacks() === before);
+console.log("pure: release / heat", JSON.stringify(B.bloodUse(3, { stoked: "t", turnKey: "t", matches: true })), JSON.stringify(B.bloodUse(3, { stoked: "", turnKey: "t", matches: true })), JSON.stringify(B.bloodUse(3, { stoked: "t", turnKey: "t", matches: false })), "| the lapse:", JSON.stringify(B.bloodTurnEnd(3, "t", "t")), JSON.stringify(B.bloodTurnEnd(3, "", "t")));
 console.log("the released dice (3 stacks at Escalation 3):", JSON.stringify(B.releaseDice(3, 3, "Fi", "Stoke")), "| at Escalation 1:", B.releaseDice(2, 1)[0].dice);
-console.log("Heartfire's heat dice: Tier 1", B.heatDice(2, 1).length, "| Tier 2", B.heatDice(2, 2, "Fi")[0].dice, B.heatDice(2, 2, "Fi")[0].subtype, "| none held", B.heatDice(0, 3).length);
+console.log("Heartfire's heat dice: Tier 1", B.heatDice(2, 1).length, "| Tier 2", B.heatDice(2, 2, "Fi")[0].dice, B.heatDice(2, 2, "Fi")[0].subtype, "| none held", B.heatDice(0, 3).length, "| the subtype is the Tier's own:", B.tierSubtype(doc("action", "Heartfire").system.versions[0].t2), JSON.stringify(B.tierSubtype([])));
 
 console.log("--- Unburnt (Immunity to your own [Fire, Spell] damage)");
-const hk = [{ kind: "ownImmune", traits: ["fire", "spell"] }];
-console.log("own Fire spell:", B.ownImmune(hk, { self: true, traits: FS }), "| another's Fire spell:", B.ownImmune(hk, { self: false, traits: FS }), "| own weapon:", B.ownImmune(hk, { self: true, traits: ["arms", "weapon"] }), "| no hook:", B.ownImmune([], { self: true, traits: FS }));
+const imm = src => CCD.dmgModsOf(kaela, src).immune.join(",") || "none";
+console.log("own Fire spell:", imm({ originUuid: kaela.uuid, traits: FS }), "| another's Fire spell:", imm({ originUuid: "Actor.Orc", traits: FS }), "| own weapon:", imm({ originUuid: kaela.uuid, traits: ["arms", "weapon"] }), "| no damage in hand (the sheet's lines):", imm(null), "| without the Feature:", CCD.dmgModsOf(durgan, { originUuid: durgan.uuid, traits: FS }).immune.length);
+const comps = [{ pool: "B", sub: "Fi", total: 7 }];
+console.log("her own Burning Ground on her (7 Fi): the row's mods", JSON.stringify(CCD.rowPreview(comps, kaela, { originUuid: kaela.uuid, traits: ["area", "evocation", "fire", "focus", "spell"] }).mods.map(m => [m.kind, m.v])), "| an Orc's fire:", JSON.stringify(CCD.rowPreview(comps, kaela, { originUuid: "Actor.Orc", traits: ["fire"] }).mods));
 
+globalThis.game.combat = null;
 console.log("--- Surge (Chapter 10: your Escalation at the start, +1 each round after the first, +1 a raise, gone at the end)");
 console.log("start at Escalation 1 / 5:", R.surgeStart(1), R.surgeStart(5), "| a round:", R.surgeAfterRound(2), "| Unconscious:", R.surgeAfterRound(2, { unconscious: true }), "| a Critical 3 -> 4:", R.surgeOnRaise(2, 3, 4), "| at 6 (no raise):", R.surgeOnRaise(2, 6, 6), "| spend 2 of 3:", R.surgeSpend(3, 2), "| 4 of 3:", R.surgeSpend(3, 4));
 const E = await import(ROOTURL + "module/escalation.mjs");
@@ -55,18 +114,21 @@ await E.resetAfterCombat({ combatants: [{ actor: kai }] });
 console.log("the end: Kai Surge", kai.system.surge);
 
 console.log("--- the class, its cards, Kaela");
-const C = await import(ROOTURL + "tools/content.mjs");
-const doc = (t, n) => C.docs.find(d => d.type === t && d.name === n);
 const cls = doc("class", "Sorcerer: Fire Bloodline").system;
 console.log("class: Health", cls.healthHigh, "/", cls.healthLow, "| Rally", cls.rallyMod, "| Speed", cls.speedMod, "| armor", cls.armorTraining, "| level 1:", cls.levels[0].sections.map(s => `${s.title}${s.pick > 1 ? ` (${s.pick})` : ""}`).join(", "));
-console.log("Fireblood hooks:", JSON.stringify(doc("feature", "Fireblood").system.hooks), "| Unburnt:", JSON.stringify(doc("feature", "Unburnt").system.hooks));
+const FXR = await import(ROOTURL + "module/fxrules.mjs");
+const brief = r => Object.fromEntries(["kind", "trigger", "do", "filter", "minAp", "oncePerTurn", "valMode", "val", "valMax", "notOnRelease", "stat", "rw", "rwSub", "own"].filter(k => r[k] !== undefined).map(k => [k, r[k]]));
+console.log("Fireblood's rules:", JSON.stringify(fbFeature.system.rules.map(brief)), "| no hooks left:", fbFeature.system.hooks === undefined && ubFeature.system.hooks === undefined);
+console.log("Fireblood says:", FXR.plainText(FXR.hoverCardText(fbFeature.system.rules, {}, { host: "feature", names: { [fbUuid]: "Fireblood" } })).replace(/\s*Lasts until removed\.$/, ""));
+console.log("Unburnt's rule:", JSON.stringify(ubFeature.system.rules.map(brief)), "| says:", FXR.plainText(FXR.sentence(ubFeature.system.rules[0])));
+console.log("the Fireblood Effect: valued", fbEffect.system.valued, "| rules", fbEffect.system.rules.length, "| folder", fbEffect.folder ?? fbEffect._folder ?? "", "| hover:", fbEffect.system.autoHover);
 const act = n => doc("action", n).system;
 console.log("Stoke: bloodRelease", act("Stoke").bloodRelease, act("Stoke").frequency, act("Stoke").versions[0].ap, "AP", [...act("Stoke").traits].join(","));
 console.log("Heartfire:", act("Heartfire").ranks, "| dice rule", act("Heartfire").versions[0].diceRule, "| Overcast after:", JSON.stringify(act("Heartfire").linesAfter), "| lines:", act("Heartfire").lines.map(l => l.label).join(","));
 console.log("Blood Bloom:", act("Blood Bloom").ranks, [...act("Blood Bloom").traits].join(","), "| Fire Bolt:", act("Fire Bolt").ranks, act("Fire Bolt").frequency, "| Burning Ground:", JSON.stringify(act("Burning Ground").areaCfg));
 const bg = doc("effect", "Burning Ground").system;
 console.log("Burning Ground's Zone: ht", JSON.stringify(bg.zone.inside.ht.list), bg.zone.inside.ht.who, "| ends:", bg.ends.time.rounds, "rounds, recast", bg.ends.recast.on);
-const FX = await import(ROOTURL + "module/fxrules.mjs");
+const FX = FXR;
 console.log("its Ends sentence:", FX.zoneEndsSentence(bg.ends, { originName: "Kaela" }));
-const kaela = C.pcs.find(p => p.name.startsWith("Kaela"));
-console.log(kaela.name, "| level", kaela.system.level, "| items:", kaela.items.filter(i => ["feature", "action", "weapon", "armor", "class"].includes(i.type) && !i.flags?.twod12?.basic && i.name !== "Fists").map(i => i.name).join(", "));
+const pregen = C.pcs.find(p => p.name.startsWith("Kaela"));
+console.log(pregen.name, "| level", pregen.system.level, "| items:", pregen.items.filter(i => ["feature", "action", "weapon", "armor", "class"].includes(i.type) && !i.flags?.twod12?.basic && i.name !== "Fists").map(i => i.name).join(", "));

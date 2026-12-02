@@ -26,10 +26,10 @@ for (const p of C.pcs) {
 
 console.log("--- Take Aim");
 const ta = doc("effect", "Take Aim").system;
-console.log("self, EoT:", ta.selfApplied, ta.duration.type, "| ends on leaving the square:", JSON.stringify(ta.expireOn), "| settings:", ta.settings.map(s => `${s.type}${s.boons ? ` ${s.boons}` : ""}${s.ignoreRule ? ` ${s.ignoreRule}` : ""} [${s.all}]`).join("; "));
+console.log("self, EoT:", ta.selfApplied, ta.ends?.time?.mode ?? ta.duration?.type, "| ends on leaving the square:", !!ta.ends?.leave?.on, "| rules:", (ta.rules ?? []).map(r => `${r.kind}${r.bb?.on ? ` ${r.bb.boons}b` : ""}${r.ign?.on ? " ign" : ""} [${r.filter?.all ?? []}]`).join("; "));
 console.log("its Ends read:", R.endsSentence(ta.ends ?? R.migrate(ta, "effect").ends));
 console.log("the Requirement is the one Foundry checks (hooks.mjs needsStayed):", (await import(ROOTURL + "module/hooks.mjs")).needsStayed(doc("action", "Take Aim").system.requirements));
-console.log("leaving the square ends it (hooks.mjs), not a still movement:", src("module/hooks.mjs").includes('if (actor.getFlag(F, "stillMove")) return;') && src("module/hooks.mjs").includes('.includes("__leave")'));
+console.log("leaving the square ends it (hooks.mjs), not a still movement:", src("module/hooks.mjs").includes('if (actor.getFlag(F, "stillMove")) return;') && src("module/hooks.mjs").includes("effectEnds(e).leave.on"));
 
 console.log("--- Rime Strike");
 const rs = doc("action", "Rime Strike").system;
@@ -78,5 +78,5 @@ console.log("--- v0.0.476 (Lucas's checklist on v0.0.475)");
 const { pickBarHtml } = await import(ROOTURL + "module/pickbar.mjs");
 const pbh = pickBarHtml({ text: "Ice Pillar", options: [{ id: "1,1", label: "Here", cells: [{ i: 1, j: 1 }], mapOnly: true }, { id: "2,2", label: "Here", cells: [{ i: 2, j: 2 }], mapOnly: true }], cancel: "Cancel" });
 console.log("the squares are clicked on the map, no button each:", !pbh.includes(">Here<"), "| one Cancel:", (pbh.match(/lb-give/g) ?? []).length, "| Enter never picks a square:", src("module/pickbar.mjs").includes("o.options?.find?.(x => !x.mapOnly && !x.off)?.id")   /* v0.0.529: nor one shown off */);
-console.log("Break Free in the Situational tab when Immobilized or Grabbed:", src("module/hud.mjs").includes('if (!prone && (statuses.has?.("grabbed") || statuses.has?.("immobilized"))) {') && src("module/hud.mjs").includes('basicBtns(["breakFree"])'));
+console.log("Break Free in the Situational tab when Immobilized or Grabbed:", src("module/hud.mjs").includes('const isHeld = hasCore(actor, "heldInReach") || hasCore(actor, "forcedMoveLock") || statuses.has?.("grabbed") || statuses.has?.("immobilized");') && src("module/hud.mjs").includes('if (!prone && isHeld) {') && src("module/hud.mjs").includes('basicBtns(["breakFree"])'));
 console.log("the Ends' EoE:", JSON.stringify(R.endsSummaries({ time: { on: true, mode: "encounter" } }).time), "| the Ends buttons:", src("module/fxsheet.mjs").includes('["encounter", "EoE"]'));

@@ -16,15 +16,15 @@ Empowered: one die for one creature (attack, Save): true
 Shifting Aim's / Blade and Bow's Boons are rolled: true
 a retarget keeps the hands' Banes, the At-will Bane and the hooks: true
 the weapon settled before the dialog (a Shot from a bow): true
-One More Arrow only on a rolled [W] Tier: true
-Call Out helps the caller's allies, not the caller: true
+dead One More Arrow hook retired: true
+perceiveShift excludes origin when shiftExcludeOrigin is set: true
 Thrill of the Kill: the author noted before the damage, enemies only: true
 Volley's Burst within the weapon's range: normal
 --- the Paladin
 Rebuke measured on the squares the enemy left; Shield of Faith not against an ally's Strike: true
 Kindled Wrath: Bloodied or Down, the ally's name: true
 every Reposition held within Reach (move.mjs), Relocate's card writes nothing more: true
-Hallowed Stance's Setup line on a card without one; the range waits only for a Setup movement to come: true
+dead Hallowed Stance Setup hook retired; range waits for Setup movement: true
 --- the rest
 Mastery's +/- from the shown value: true
 a damage-free Save card's chain on a retarget; a Special inside a block refused: true

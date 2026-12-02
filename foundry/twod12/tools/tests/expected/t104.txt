@@ -1,5 +1,5 @@
 --- a boon becomes 2, Speed is added
-name: Battle Fervor | modifiers: [{"against":false,"boons":2,"bb":"","empowered":0,"enfeebled":0,"byValue":false,"all":["melee"],"any":[],"none":[],"from":[],"oncePerRound":false,"vsMarked":false,"attrs":[],"vsOrigin":"","ruleId":"","spend":false,"seen":false,"empMode":"set"}] | speed: [{"mode":"add","formula":"2"}]
+name: Battle Fervor | act rules: [{"boons":2,"all":["melee"]}] | speed: [{"mode":"inc","val":"2"}]
 same duration: the rounds left stay: true | source kept: true
 --- the duration changes: it starts again
 {"type":"rounds","rounds":3} remaining 3
@@ -18,8 +18,8 @@ the form's own fields go to the temporary item: true | Exhausted opens it: true 
 Exhausted keeps its name and picture: true | gets the bane: 1
 Lasts changed from 2 rounds to EoT: {"type":"eot","rounds":1}
 --- v0.0.115: an applied effect with no copy of its settings
-boonbane 1/0 E0 all=melee none=ranged predicate=flanking | damagestep | bonusdamage 1d6 M Ho t3 | grant Weapon Attack x2 0AP distinct=true | speed override floor(speed/2) | note Careful body
-ends: {"type":"rounds","rounds":3} power true
-round trip: modifiers ["melee","flanking"] | grant left 1 | duration unchanged: true
-Exhausted with nothing stored: {"description":"","hover":"","isCondition":true,"valued":false,"selfApplied":false,"linked":"","conditions":[],"duration":{"type":"","rounds":1},"settings":[],"expireOn":[],"expireAll":false}
+act 1/0 E1 all=melee not=ranged | act 1d6 M Ho 3 | act Careful body | value set floor(speed/2)
+ends: {"type":"rounds","rounds":3} {"on":true,"filter":{"all":["power"],"any":[],"not":[]}}
+round trip: rules ["melee"] | duration unchanged: true
+Exhausted with nothing stored: {"rules":[],"valued":false}
 an effect on an item keeps Foundry's window: true

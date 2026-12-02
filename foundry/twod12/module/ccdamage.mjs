@@ -7,59 +7,52 @@ import { stateLinesFor, moveAltFor, moveAddFor, isMoveAddLine } from "./statelin
 import * as CC from "./chatcards.mjs";
 import { esc } from "./util.mjs";
 import { damageOdds } from "./calc.mjs";
-import { allEffects } from "./passives.mjs";
+import { resistRulesFor } from "./rulequery.mjs";
 import { evalFormula, refValues } from "./fxrules.mjs";
-import { effectOff } from "./escalation.mjs";
 import { damageLinesFrom, damageLinesMods } from "./sheetmodel.mjs";
 import { TWOD12 } from "./config.mjs";
 const F = "twod12", SOCKET = "system.twod12";
 
 const actorOf = uuid => { try { const d = fromUuidSync(uuid); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
 const guardOf = a => (Number(a?.system?.guard) || 0) + (Number(a?.system?.apGuard) || 0) + (Number(a?.system?.reduceNext) || 0);
+function resistLineOf(a, r, e) {
+  if (r.rw === "immune") return { kind: "immune", sub: r.rwSub, n: 0 };
+  if (typeof r.rwVal === "number" || /^\s*\d+\s*$/.test(String(r.rwVal ?? ""))) return { kind: r.rw, sub: r.rwSub, n: Math.trunc(Number(r.rwVal)) || 0 };
+  let o = null; try { const d = e.origin ? fromUuidSync(e.origin) : null; o = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (err) { o = null; }
+  return { kind: r.rw, sub: r.rwSub, n: Math.trunc(Number(evalFormula(String(r.rwVal), { origin: refValues(o ?? a), target: refValues(a) }).value) || 0) };
+}
 /**
- * v0.0.320 (pack AU part 2): the creature's Resist / Weak / Immune: its own line (system.dmgMods, the Builder's chips) and the "Resist, Weak or Immune"
- * settings of its effects, Features and Talents that work now (an Escalation minimum, Only while it sees its origin); the highest of each counts.
+ * v0.0.320 (pack AU part 2): the creature's Resist / Weak / Immune: its own line (system.dmgMods, the Builder's chips) and canonical `value` (`resist`)
+ * rules across its active effects and item passives; the highest of each counts.
  */
-export function dmgModsOf(a) {
-  try { return damageLinesMods(creatureDamageLines(a)); } catch (e) { console.warn("twod12 | damage lines", e); }   // v0.0.333: one source for the sheet and the card
+export function dmgModsOf(a, src = null) {   // v0.0.612: src { originUuid, traits }: the damage in hand (a rule limited to the creature's own Actions: Unburnt)
+  try { return damageLinesMods(creatureDamageLines(a, src)); } catch (e) { console.warn("twod12 | damage lines", e); }   // v0.0.333: one source for the sheet and the card
   const extra = [];
-  for (const e of allEffects(a)) {
-    if (effectOff(a, e)) continue;
-    for (const m of e.getFlag?.(F, "dmgMods") ?? e.flags?.[F]?.dmgMods ?? []) {
-      if (!m.formula) { extra.push(m); continue; }   // v0.0.324: a formula ("@origin.pow"): the origin's values, else the creature's own
-      let o = null; try { const d = e.origin ? fromUuidSync(e.origin) : null; o = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (err) { o = null; }
-      extra.push({ ...m, n: Math.trunc(Number(evalFormula(m.formula, { origin: refValues(o ?? a), target: refValues(a) }).value) || 0) });
-    }
-  }
+  for (const { rule: r, effect: e } of resistRulesFor(a, src)) extra.push(resistLineOf(a, r, e));
   return CC.mergeDmgMods(CC.parseDmgMods(a?.system?.dmgMods ?? ""), extra);
 }
 const modsOf = dmgModsOf;
 
 /**
  * v0.0.333 (PACK RWI; book, Chapter 1, Resist, Weak and Immune): every Immune / Resist / Weak line of a creature with its source, the highest of
- * each kind and subtype kept (sheetmodel.mjs damageLinesFrom). The sources: its own line (system.dmgMods: an NPC's stat block, a GM's lasting line),
- * the armor it wears and the weapons it wields (their dmgMods), the "Resist, Weak or Immune" rule of its Features and Talents (lasting) and of the
- * effects on it (temporary, with their time left). An effect that doesn't work now (an Escalation minimum, Only while it sees its origin) is left out.
+ * each kind and subtype kept (sheetmodel.mjs damageLinesFrom).
  */
-export function creatureDamageLines(a) {
+export function creatureDamageLines(a, src = null) {
   const names = Object.fromEntries(Object.entries(TWOD12.subtypes ?? {}).filter(([k]) => k));
   const parsed = t => { const p = CC.parseDmgMods(t ?? ""); return [...Object.entries(p.resist).map(([sub, n]) => ({ kind: "resist", sub, n })), ...Object.entries(p.weak).map(([sub, n]) => ({ kind: "weak", sub, n })), ...p.immune.map(sub => ({ kind: "immune", sub }))]; };
   const sources = [];
   if (String(a?.system?.dmgMods ?? "").trim()) sources.push({ name: a.name, type: "actor", uuid: a.uuid ?? "", lines: parsed(a.system.dmgMods) });
   for (const it of [...(a?.itemTypes?.armor ?? []).filter(i => i.system?.worn), ...(a?.itemTypes?.weapon ?? []).filter(i => i.system?.wielded)])
     if (String(it.system?.dmgMods ?? "").trim()) sources.push({ name: it.name, type: "item", uuid: it.uuid ?? "", lines: parsed(it.system.dmgMods) });
-  for (const e of allEffects(a)) {
-    if (effectOff(a, e)) continue;
-    const list = e.getFlag?.(F, "dmgMods") ?? e.flags?.[F]?.dmgMods ?? [];
-    if (!list.length) continue;
-    let o = null;
-    const lines = list.map(m => {
-      if (!m.formula) return m;
-      if (o === null) { try { const d = e.origin ? fromUuidSync(e.origin) : null; o = d?.documentName === "Actor" ? d : d?.actor ?? false; } catch (err) { o = false; } }
-      return { ...m, n: Math.trunc(Number(evalFormula(m.formula, { origin: refValues(o || a), target: refValues(a) }).value) || 0) };
-    });
+  const byEffect = new Map();
+  for (const { rule: r, effect: e } of resistRulesFor(a, src)) {
+    if (!byEffect.has(e)) byEffect.set(e, []);
+    byEffect.get(e).push(resistLineOf(a, r, e));
+  }
+  for (const [e, lines] of byEffect) {
+    if (!lines.length) continue;
     const pid = /^passive-(.+)-\d+$/.exec(e.id ?? "")?.[1], item = pid ? a.items?.get?.(pid) : null;
-    if (item) { sources.push({ name: item.name, type: item.type === "talent" ? "talent" : "feature", uuid: item.uuid ?? "", lines }); continue; }
+    if (item) { const ty = ["weapon", "armor", "gear", "species"].includes(item.type) ? "item" : item.type === "talent" ? "talent" : "feature"; sources.push({ name: item.name, type: ty, uuid: item.uuid ?? "", lines }); continue; }
     if (String(e.id ?? "").startsWith("passive-")) { sources.push({ name: e.name, type: "feature", uuid: "", lines }); continue; }
     const d = e.getFlag?.(F, "duration") ?? {}, left = Number(e.getFlag?.(F, "remaining") ?? d.rounds) || 0;
     sources.push({ name: e.name, type: "effect", uuid: e.uuid ?? "", temporary: true, remaining: d.type === "rounds" && left > 0 ? left : d.type === "fading" ? (Number(e.getFlag?.(F, "value")) || left || null) : d.type === "eot" ? "eot" : null, lines });
@@ -68,8 +61,8 @@ export function creatureDamageLines(a) {
 }
 
 /** The preview of one row (what changes the damage for that creature) and its choice, from the creature as it is now. */
-export function rowPreview(comps, actor) {
-  const dm = modsOf(actor), mods = CC.dmgModsFor(comps, dm), a = CC.afterResist(comps, dm);
+export function rowPreview(comps, actor, src = null) {
+  const dm = modsOf(actor, src), mods = CC.dmgModsFor(comps, dm), a = CC.afterResist(comps, dm);
   // v0.0.454 (Lucas, playtest 6, D2: "2 Pi − 3 Guard = 0" read as Guard): a waiting reduction (Shield of Faith) is its own step, named, before the Guard
   const redAll = Math.max(0, Number(actor?.system?.reduceNext) || 0), red = Math.min(redAll, a.B + a.M);   // spent whole: its full value is shown
   if (redAll > 0) mods.push({ v: -redAll, label: String(actor?.system?.reduceFrom || "") || "Reduction", kind: "reduce" });
@@ -90,10 +83,10 @@ export function dmgModel(s) {
  * Post a damage message. groups: [{ tier, crit, comps, fx, riders (HTML) }]; targets: [{ uuid, name, tier, crit, g (its group) }].
  * comps: [{ pool, sub, nl, total, formula, dice, kind, src, emp, label }]. The old flags (dmgCard / damage) stay for the modules that read them.
  */
-export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null, traits = [] }) {   // v0.0.604: traits, the source Action's (Unburnt: blood.mjs ownImmune)   // v0.0.315: note (a short line, no ↳ box: Bleed's Save), noNl (no Lethal tag)
+export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null, traits = [] }) {   // v0.0.604: traits, the source Action's (Unburnt; v0.0.612: a `value` rule's `own`, rulequery.mjs resistRulesFor)   // v0.0.315: note (a short line, no ↳ box: Bleed's Save), noNl (no Lethal tag)
   const rows = targets.map(t => {
     const g = Number.isInteger(t.g) ? t.g : Math.max(0, groups.findIndex(x => x.tier === t.tier));
-    const p = rowPreview(groups[g]?.comps ?? [], actorOf(t.uuid));
+    const p = rowPreview(groups[g]?.comps ?? [], actorOf(t.uuid), { originUuid, traits });   // v0.0.612: the source and its Action's traits (Unburnt)
     // the core rework batch 2: the target's Bloodied / Strained before this Action's damage (a card's "Bloodied" line written above the roll reads it)
     const ta = actorOf(t.uuid), pre = { b: !!ta?.system?.bloodied, s: !!ta?.system?.strained };
     return { uuid: t.uuid, name: t.name, tier: t.tier ?? groups[g]?.tier ?? 0, crit: !!t.crit, g, mods: p.mods, choice: p.choice, applied: null, pre };
@@ -203,12 +196,9 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
     const p = (await pickBar({ icon: "fa-heart", text: `<b>${esc(s.name)}</b>: the [C] damage goes to`, options: [{ id: "B", label: "Vigor" }, { id: "M", label: "Resolve" }] })) ?? "B";
     comps = comps.map(c => (c.pool === "C" ? { ...c, pool: p } : c));
   }
-  // v0.0.604 (the book, Sorcerer: Fire Bloodline, Unburnt): a creature immune to its own [Fire, Spell] damage (an "ownImmune" hook) takes none of it
-  let dm = modsOf(actor);
-  try {
-    const { ownImmune } = await import("./blood.mjs"), { activeHooks } = await import("./hooks.mjs");
-    if (ownImmune(activeHooks(actor, "ownImmune").map(h => h.hook), { self: !!s.originUuid && s.originUuid === actor.uuid, traits: s.traits ?? [] })) dm = { ...dm, immune: [...new Set([...(dm.immune ?? []), ...comps.map(c => c.sub)])] };
-  } catch (e) { console.warn("twod12 | own immunity", e); }
+  // v0.0.612 (the book, Sorcerer: Fire Bloodline, Unburnt; S31): the damage's source and its Action's traits go with the question, so an Immunity
+  // limited to the creature's own [Fire, Spell] Actions (a `value` rule's `own`) counts for this damage only
+  const dm = modsOf(actor, { originUuid: s.originUuid ?? "", traits: s.traits ?? [] });
   const choice = CC.choiceOf(comps, dm, guardOf(actor), factor);
   if (choice && !ask) return false;
   const choices = {};
@@ -224,6 +214,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   const split = (n, p) => { const k = Math.round(n * nlShare(p)); return { l: n - k, n: k }; };
   const buckets = { B: split(a.B, "B"), M: split(a.M, "M") };
   const sys = actor.system, undo = { "system.damage.bodyLethal": sys.damage.bodyLethal, "system.damage.bodyNonlethal": sys.damage.bodyNonlethal, "system.damage.mindLethal": sys.damage.mindLethal, "system.damage.mindNonlethal": sys.damage.mindNonlethal, "system.guard": sys.guard ?? 0, "system.apGuard": sys.apGuard ?? 0, "system.reduceNext": sys.reduceNext ?? 0 };
+  const guardFx = r.applied?.guardFx ?? [...(actor.effects ?? [])].filter(e => !e.disabled && Number(e.getFlag?.(F, "guardLeft")) > 0).map(e => (typeof e.toObject === "function" ? e.toObject() : JSON.parse(JSON.stringify(e))));
   if (r.applied?.undo) Object.assign(undo, r.applied.undo);
   const report = {};   // v0.0.463: what the reductions and the Guard took (the breakdown after Apply)
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks by this row's Tier (a Save card's: its own Save, turned over; Tier 0:
@@ -238,7 +229,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   if (sys.isMinion) { const R = await import("./roundrules.mjs"), ms = R.minionState({ max: sys.ticksMax ?? sys.pool, lost: bd + md, by: took.ticks ? `${a.B > 0 ? "B" : ""}${a.M > 0 ? "M" : ""}` : sys.tickBy }); bl = ms.bloodied; st = ms.strained; }
   const landed = CC.riderLands(a.B + a.M);
   const firstTime = !r.applied?.ridersDone;
-  const origin = { ...(await import("./effects.mjs")).originInfo(s.originUuid), escalation: !!s.escalation, ...(Number.isFinite(s.originMod) ? { mod: s.originMod } : {}) };
+  const origin = { ...(await import("./effects.mjs")).originInfo(s.originUuid), escalation: !!s.escalation, ...(Number.isFinite(s.originMod) ? { mod: s.originMod } : {}), ...(s.traits?.length ? { traits: [...s.traits] } : {}) };   // v0.0.612: the source Action's traits stay on the effects it gives (a Lingering's own damage: Unburnt)
   const E = await import("./effects.mjs");
   const rawPre = comps.reduce((sum, c) => sum + Math.ceil((Number(c.total) || 0) * factor), 0);
   let dmgLogId = "";
@@ -303,7 +294,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
     }
   }
   const rwi = [...CC.dmgModsFor(comps, dm).map(x => ({ kind: x.kind, sub: x.sub, label: x.label, v: x.v })), ...(report.mods ?? [])];   // v0.0.484: keep sub so Resist/Weak/Immune show in the post-Apply breakdown ledger
-  r.applied = { took, mods: rwi, state: (down || (bl && st)) ? "down" : bl ? "bloodied" : st ? "strained" : "", post: { b: bl, s: st }, logId: dmgLogId, factor, undo, landed, ridersDone: true, chainDone: r.applied?.chainDone ?? false };
+  r.applied = { took, mods: rwi, state: (down || (bl && st)) ? "down" : bl ? "bloodied" : st ? "strained" : "", post: { b: bl, s: st }, logId: dmgLogId, factor, undo, ...(guardFx.length ? { guardFx } : {}), landed, ridersDone: true, chainDone: r.applied?.chainDone ?? false };
   return true;
 }
 /** The "After the damage" chain, once, for the rows just applied whose damage landed (s.lines on any landed Tier, gated by stateLinesFor; s.after on Tier 2+ or Saves). */
@@ -390,7 +381,7 @@ export async function ccDamageClick(kind, button, msg) {
     if (kind === "ccDmgTarget") {
       const toks = game.user.targets.size ? [...game.user.targets] : (canvas.tokens?.controlled ?? []);
       if (!toks.length) return ui.notifications.warn("Target or select a token first.");
-      s.rows = toks.map(t => { const p = rowPreview(s.groups[0]?.comps ?? [], t.actor); return { uuid: t.document.uuid, name: t.name, tier: s.groups[0]?.tier ?? 0, crit: !!s.groups[0]?.crit, g: 0, mods: p.mods, choice: p.choice, applied: null }; });
+      s.rows = toks.map(t => { const p = rowPreview(s.groups[0]?.comps ?? [], t.actor, { originUuid: s.originUuid ?? "", traits: s.traits ?? [] }); return { uuid: t.document.uuid, name: t.name, tier: s.groups[0]?.tier ?? 0, crit: !!s.groups[0]?.crit, g: 0, mods: p.mods, choice: p.choice, applied: null }; });
       s.groups.forEach((g, gi) => { g.rows = gi === 0 ? s.rows.map((r, k) => k) : []; });
       await save(msg, s);
     } else if (kind === "ccApply") { if (await applyRow(s, i, f)) { await save(msg, s); await lockSource(s); await runChain(s, [i], msg); await save(msg, s); } }
@@ -407,7 +398,19 @@ export async function ccDamageClick(kind, button, msg) {
       if (!r?.applied) return;
       const actor = actorOf(r.uuid);
       if (r.applied.logId) { try { await (await import("./enclog.mjs")).patchLine(r.applied.logId, { off: true, why: kind === "ccUndo" ? "undone" : "adjusted" }); } catch (e) { /* no log */ } }
-      if (actor) await (await import("./damage.mjs")).writeDamage(actor, r.applied.undo, { twod12Reset: true });
+      if (actor) {
+        await (await import("./damage.mjs")).writeDamage(actor, r.applied.undo, { twod12Reset: true });
+        if (r.applied.guardFx?.length && actor.isOwner) {
+          const toUpdate = [], toCreate = [];
+          for (const snap of r.applied.guardFx) {
+            const cur = snap._id ? actor.effects.get(snap._id) : null;
+            if (cur) toUpdate.push({ _id: cur.id, [`flags.${F}.guardLeft`]: snap.flags?.[F]?.guardLeft ?? 0 });
+            else { const copy = { ...snap }; delete copy._id; toCreate.push(copy); }
+          }
+          if (toUpdate.length) await actor.updateEmbeddedDocuments("ActiveEffect", toUpdate);
+          if (toCreate.length) await actor.createEmbeddedDocuments("ActiveEffect", toCreate);
+        }
+      }
       if (kind === "ccUndo") { r.applied = null; await save(msg, s); }
       else if (await applyRow(s, i, f, { rerun: true })) await save(msg, s);
     }

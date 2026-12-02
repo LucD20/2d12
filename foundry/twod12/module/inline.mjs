@@ -708,9 +708,9 @@ async function handleGuard(cfg, ctx) {
     const f = String(formula || "0").replace(/\bmod\b/g, `(${mod})`).replace(/\bpow\b/g, `(${Number(origin0?.system?.powerMod) || 0})`).replace(/\brally\b/g, `(${Number(a.system?.rallyHeal) || 0})`);
     const roll = await bookRoll(f).evaluate();
     const now = Number(a.system?.guard) || 0, next = gainGuard(now, roll.total);
-    if (next !== now) {
-      if (a.isOwner) await a.update({ "system.guard": next });
-      else game.socket.emit("system.twod12", { type: "applyGuard", actorUuid: a.uuid, value: next });
+    if (roll.total > 0) {
+      const { grantGuardEffect } = await import("./effects.mjs");
+      await grantGuardEffect(a, roll.total, { name: ctx.source || act?.name || "Guard", originUuid: origin?.uuid ?? null });
     }
     // v0.0.246: a system line (the standing rule for chat messages)
     // v0.0.347 (Step 3): into the card whose button or chain gave it (followup.mjs), else its own line as before
@@ -1440,7 +1440,7 @@ export async function saveRollAll(msg) {
     const doomed = unconsciousDoom(actor, key, "Save");
     const extraMods = saveExtraMods(cfg, row);
     const fxList = modifierList(actor, traits, [], fromSet);
-    const fxm = resolveModifiers(actor, fxList.filter(x => x.applies).map(x => x.id), extraMods);
+    const fxm = resolveModifiers(actor, [...fxList, ...extraMods].filter(x => x.match).map(x => x.id), extraMods);
     const isDoom = !!(doomed || fxm.doomed);
     const stSrc = stateSources(fxm.favored ? (fxm.favBy ?? []) : [], isDoom ? [...(fxm.doomBy ?? []), ...(doomed ? [doomStatus(actor) || "Unconscious"] : [])] : []);
     const chk = await performCheck({ mod, boons: fxm.boons, banes: fxm.banes, dc: cfg.dc, adj: Number(cfg.adj) || 0, adjLabel: "", favored: !!fxm.favored, doomed: isDoom, sources: [...fxm.sources, ...stSrc], manualBoons: 0, manualBanes: 0 });

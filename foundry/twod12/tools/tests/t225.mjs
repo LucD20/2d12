@@ -7,7 +7,7 @@ globalThis.foundry = { utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } 
 globalThis.Hooks = { on() {}, once() {} };
 const R = await import(ROOTURL + "module/fxrules.mjs");
 const V = await import(ROOTURL + "module/fxsheet.mjs");
-const { migrateZone } = await import(ROOTURL + "module/settingsmigrate.mjs");
+const migrateZone = src => R.liftZone(src);
 const say = (z, ctx = {}) => R.plainText(R.zoneSentence(z, { originName: "Nari", ...ctx }));
 const row = o => R.insideDefault(o);
 
@@ -39,7 +39,7 @@ console.log("the origin with self:", R.rowReaches({ ...r0, self: true }, { isOri
 console.log("--- migration: the old Zone, the old Aura; twice");
 const oldZone = { rules: [{ id: "a", kind: "zone", setting: { type: "zone", zoneWho: "enemies", fxUuid: "C" } }, { id: "b", kind: "zone", setting: { type: "zone", zoneWho: "allies", zoneHeal: "1d4" } }, { id: "c", kind: "light" }] };
 const once = migrateZone(JSON.parse(JSON.stringify(oldZone))), twice = migrateZone(JSON.parse(JSON.stringify(once)));
-console.log("where:", once.where, "| carry:", JSON.stringify(once.zone.inside.carry), "| heal:", JSON.stringify(once.zone.inside.heal), "| rules left:", once.rules.map(r => r.kind).join(","), "| idempotent:", JSON.stringify(once) === JSON.stringify(twice));
+console.log("where:", once.where, "| carry:", JSON.stringify(once.zone.inside.carry), "| heal:", JSON.stringify(once.zone.inside.heal), "| rules left:", once.rules.map(r => r.kind).join(","), "| idempotent:", JSON.stringify({ w: once.where, z: once.zone, r: once.rules }) === JSON.stringify({ w: twice.where, z: twice.zone, r: twice.rules }));
 const fromSettings = R.liftZone({ rules: R.migrate({ settings: [{ type: "zone", zoneWho: "allies", zoneHeal: "1d4 + 1" }] }).rules });
 console.log("from the old settings:", fromSettings.where, JSON.stringify(fromSettings.zone.inside.heal));
 const oldAura = R.normRule({ kind: "aura", size: "2", aff: "allies", self: true, carry: { on: true, fx: "W" } });

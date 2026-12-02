@@ -164,15 +164,23 @@ export async function reviewHide(hiderActor, { turnEnd = false } = {}) {
 /** The hooks: a token's move reviews every hider (the observer or the hider moved); the end of a turn reviews its creature (Sneak's last check). */
 export function registerHide() {
   let pending = null;
-  const reviewAll = () => { clearTimeout(pending); pending = setTimeout(() => { for (const t of canvas.tokens?.placeables ?? []) if (t.actor?.getFlag?.(F, "hide") && t.actor.isOwner) reviewHide(t.actor).catch(e => console.warn("twod12 | Hide", e)); }, 300); };
+  const reviewAll = () => {
+    if (!game.user?.isActiveGM) return;
+    clearTimeout(pending);
+    pending = setTimeout(() => { for (const t of canvas.tokens?.placeables ?? []) if (t.actor?.getFlag?.(F, "hide")) reviewHide(t.actor).catch(e => console.warn("twod12 | Hide", e)); }, 300);
+  };
   Hooks.on("updateToken", (doc, ch) => { if ("x" in (ch ?? {}) || "y" in (ch ?? {})) reviewAll(); });
   Hooks.on("combatTurnChange", (combat, prior) => {
+    if (!game.user?.isActiveGM) return;
     const was = combat?.combatants?.get?.(prior?.combatantId);
     if (!was?.actor) return;
     was.unsetFlag?.(F, "sneaking").catch(() => {});
     reviewHide(was.actor, { turnEnd: true }).catch(e => console.warn("twod12 | Hide", e));
   });
-  Hooks.on("deleteCombat", combat => { for (const c of combat?.combatants ?? []) if (c.actor?.getFlag?.(F, "hide") && c.actor.isOwner) c.actor.unsetFlag(F, "hide").catch(() => {}); });
+  Hooks.on("deleteCombat", combat => {
+    if (!game.user?.isActiveGM) return;
+    for (const c of combat?.combatants ?? []) if (c.actor?.getFlag?.(F, "hide")) c.actor.unsetFlag(F, "hide").catch(() => {});
+  });
 }
 
 /* ------------------------------------------------------------------ v0.0.517: by hand (Lucas, 2026-11-25: the HUD's Hiding entry, the mockup

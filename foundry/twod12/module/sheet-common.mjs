@@ -13,6 +13,7 @@ export function durationText(e) {
   if (paren && !/^\d/.test(paren)) bits.push(paren);
   if (d.type === "eot") bits.push("EoT");
   else if (d.type === "fading") bits.push("Fading");   // v0.0.601 (Chapter 2, Fading): its value is the rounds left
+  else if (d.type === "encounter") bits.push("EoE");
   else if (d.type === "rounds") { const n = left ?? d.rounds ?? 1; bits.push(`${n} round${n === 1 ? "" : "s"}`); }
   const label = e.duration?.label ?? "";
   return bits.join(" \u00b7 ") || (label === "None" ? "" : label);

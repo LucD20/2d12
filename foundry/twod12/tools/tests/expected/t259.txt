@@ -7,7 +7,7 @@ no Advance under way: nothing: null | the marks are cleared: {"advOwn":false,"ad
 the state read from the combatant: {"left":3.5,"own":true,"interacted":false}
 wired: spendAP (not for a Reaction): true | the Action's Basic key: true | the hands' Interact: true | a drag that pays AP is the Advance Action: true
 --- Lingering (the key stays bleed)
-the condition: Lingering | its setting: bleed | true | no Bleed item: true
+the condition: Lingering | its rules: moment:damage | true | no Bleed item: true
 the status bleed is the condition Lingering: {"bleed":"lingering"} | the status's name: true
 its notation: Lingering [R] 1d6 Ho (Mi/Ap) | Lingering [V] 2 (Bo/In; DC 15)
 a card's text: The target gains @Condition[bleed|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap]{Lingering} [R] 1d6 Ho (Mi/Ap). | the old word still reads: @Condition[bleed|dmg:2|attrs:bo/in]{Lingering} 2 (Bo/In).

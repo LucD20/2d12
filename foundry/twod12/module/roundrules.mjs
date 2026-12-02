@@ -127,7 +127,12 @@ export const MINION_SQUAD = 2;
 // v0.0.525 (book, Chapter 3, Creatures in your way; Lucas, 2026-11-26: "Agreed on the difficult terrain"): "none": a dead creature doesn't affect
 // movement (pass through its space and end in it), for every mover; down: an Unconscious creature (Difficult Terrain), never one Down and fighting.
 // v0.0.535 (Lucas, 2026-11-27; book, Chapter 4, Bloodied): a Bloodied creature's space can be passed by anyone, as Difficult Terrain (never ending there)
-export const creatureWay = ({ drifting = false, unwilling = false, down = false, dead = false, bloodied = false } = {}) => (dead ? "none" : drifting ? "pass" : !down && unwilling && !bloodied ? "block" : "dt");
+export const creatureWay = ({ drifting = false, passCreatures = false, noCreatureDt = false, unwilling = false, down = false, dead = false, bloodied = false } = {}) => {
+  if (dead) return "none";
+  const pass = drifting || passCreatures, noDt = drifting || noCreatureDt;
+  if (!pass && !down && unwilling && !bloodied) return "block";
+  return noDt ? "pass" : "dt";
+};
 
 /** v0.0.582 (book, Chapter 3, Creatures in your way: an ally's space "is the one Difficult Terrain an Evade can cross"): whether an Evade can cross a
  *  creature's space of this kind (creatureWay): a "dt" space only if the creature is willing (an ally); a Bloodied or Unconscious enemy's is not. */

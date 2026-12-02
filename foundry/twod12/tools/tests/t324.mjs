@@ -37,7 +37,7 @@ console.log("--- 4. Feint: 1 Boon on a Tier 2, 2 Boons on a Tier 3");
 const FX = await import(ROOTURL + "module/effects.mjs");
 const made = [];
 const pc = { uuid: "A.d", name: "Durgan", isOwner: true, effects: [], createEmbeddedDocuments: async (t, docs) => { made.push(...docs); return docs; } };
-for (const tier of [2, 3]) { made.length = 0; await FX.applyFeintEffect(pc, { uuid: "A.o", name: "Orc Warrior" }, tier); const m = made[0]?.flags?.twod12?.modifiers?.[0] ?? {}; console.log(`Tier ${tier}: ${made[0]?.flags?.twod12?.description} | Boons ${m.boons} | Favored ${!!m.favored}`); }
+for (const tier of [2, 3]) { made.length = 0; await FX.applyFeintEffect(pc, { uuid: "A.o", name: "Orc Warrior" }, tier); const bb = made[0]?.flags?.twod12?.rules?.[0]?.bb ?? {}; console.log(`Tier ${tier}: ${made[0]?.flags?.twod12?.description} | Boons ${bb.boons} | Favored ${!!bb.favored}`); }
 const BD = (await import(ROOTURL + "module/basic-data.mjs")).BASIC_ACTIONS.feint.versions[0];
 console.log("the card:", BD.x2, "|", BD.x3);
 
@@ -48,5 +48,5 @@ console.log("--- 6. the one-time migrations before v0.0.519 gone (F-033)");
 console.log("files gone:", ["module/migrater.mjs", "module/fxmigrate.mjs", "module/fixrules.mjs"].map(f => `${f.split("/")[1]} ${!fs.existsSync(ROOT + f)}`).join(", "));
 const all = fs.readdirSync(ROOT + "module").filter(f => f.endsWith(".mjs")).map(f => src("module/" + f)).join("\n");
 const gone = ["migratedR", "migratedMod", "migratedS0", "migratedF2", "migratedF3", "migratedMastery", "migratedWeapons", "migratedB5", "migratedFx", "releaseV118", "rallyV176", "settingsV186", "settingsV187", "settingsV207", "hearingAllV319", "worldPassV346", "worldPassV351", "worldPassDaunted", "projectileApplied", "weaponRoundApplied"];
-console.log("settings left:", gone.filter(k => all.includes(`"${k}"`)).join(", ") || "none", `(of ${gone.length})`, "| kept: the in-memory readers", fs.existsSync(ROOT + "module/settingsmigrate.mjs"), "| the new-world defaults:", ["diagonalsApplied", "tokenDefaultsV215", "defaultSceneMade", "quickInsertOffered"].every(k => all.includes(`"${k}"`)));
+console.log("settings left:", gone.filter(k => all.includes(`"${k}"`)).join(", ") || "none", `(of ${gone.length})`, "| settingsmigrate.mjs retired in Pack 3:", !fs.existsSync(ROOT + "module/settingsmigrate.mjs"), "| the new-world defaults:", ["diagonalsApplied", "tokenDefaultsV215", "defaultSceneMade", "quickInsertOffered"].every(k => all.includes(`"${k}"`)));
 console.log("the version:", JSON.parse(src("system.json")).version, "| its changelog entry:", src("docs/reference.md").includes("- **v0.0.527 (LUCAS'S DECISIONS AFTER PLAYTESTS 8, 9 AND 10"));

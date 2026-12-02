@@ -6,6 +6,6 @@ area text: Volley {"shape":"burst","distance":3,"targets":"all","self":false,"ke
 you don't roll a Save Action: true | a Save card for the creatures in the area: true | no automatic [Mod] on Tier 2-3: true
 Save card: posted with nobody in the area true | Vulnerable banes and Cover boons per target true | start in the Save dialog true
 [HT] repeats the Save: true | no double Save when it appears: true | the area knows the Save: true
-Region behavior: registered true | declared {"difficultTerrain":{},"hazard":{}} | the area has it true | named after the Action true | triggers read it true
+Unified Zone HT (hazard.mjs retired in Pack 3): hooks true | declared {"difficultTerrain":{}} | ad-hoc Zone HT true | triggers read unified zone true
 within your weapon's range: true
 Tiers rolled when the card appears: true | shown on the card: true | a creature takes its Tier's roll: true

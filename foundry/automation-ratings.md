@@ -112,9 +112,9 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 ## The Sorcerer: Fire Bloodline and the first spells (v0.0.604, a playtest trial; `book/cards/stage0/sorcerer.json`, `spells.json`)
 | Card | Rating | What is by hand |
 |---|---|---|
-| Fireblood (Feature) | Gold | |
+| Fireblood (Feature; v0.0.612: its stacks are the Effect "Fireblood N", Gold, given and raised by the Feature's two rules) | Gold | |
 | Stoke | Silver | its dice on a Save spell (Blood Bloom) or one with no Tiers (Burning Ground): add them to one creature by hand (the chat line gives the number) |
-| Unburnt (Feature) | Gold | |
+| Unburnt (Feature; v0.0.612: an Immunity to Fire limited to her own [Fire, Spell] Actions) | Gold | (a [Fire, Spell] Action of hers that dealt another damage type would not be spared: none is written) |
 | Heartfire | Gold | its Overcast (not usable at rank 1) |
 | Blood Bloom | Silver | Stoke's dice on it; its Overcast (not usable at rank 1) |
 | Fire Bolt | Gold | its Overcast (not usable at rank 1) |

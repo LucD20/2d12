@@ -1,13 +1,7 @@
 import { firstName } from "./util.mjs";   // v0.0.530: Shake Off's result card
-// v0.0.314 (pack AU, the conditions as items; book, Chapter 8): the pure rules of the conditions the conditions pass added.
-//   Frightened: its Bane only while the creature sees its origin (the effect's "whileSeen" rule; conditions.mjs gives effectOff the sight check).
-//   Taunted: its Bane only on Actions whose targets don't include its origin (a Boons and Banes setting's "vsOrigin"; v0.0.532: several targets).
-//   Sickened N: N Banes on Body and Instinct Saves (a Boons and Banes setting's Attributes, by value).
-//   Staggered: no Reactions (the "noReactions" rule); Dazed N: N AP lost now, the rest from the next regain (the "loseAp" rule);
-//   Grabbed: Immobilized, and it ends when the holder goes Down (the "endsWithOrigin" rule); Bleed: damage at the end of each turn (a Bleed setting).
-// No Foundry here: the tests read it.
-const F = "twod12";
-const flagOf = (e, k) => e?.getFlag?.(F, k) ?? e?.flags?.[F]?.[k];
+import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, flagOf } from "./rulequery.mjs";
+// Pack 2 (v0.0.606, Effects Unification): pure condition & rule helpers reading canonical `rules[]` and `ends` directly.
+// No Foundry globals required: tests load it directly.
 
 /**
  * Does a Boons and Banes modifier with "vsOrigin" count against these targets? "not": targets that don't include the origin; "only": the origin
@@ -15,7 +9,7 @@ const flagOf = (e, k) => e?.getFlag?.(F, k) ?? e?.flags?.[F]?.[k];
  * Chapter 8, Taunted: "An Action whose targets include that creature takes no Bane from Taunted"): "not" was "one target other than the origin".
  */
 export function originOk(m, originUuid, targetUuids = []) {
-  const v = m?.vsOrigin || "";
+  const v = m?.vsOrigin || (m?.vs === "origin" ? "only" : m?.vs === "notorigin" ? "not" : "");
   if (!v) return true;
   const list = (targetUuids ?? []).filter(Boolean);
   if (!list.length) return false;   // no target (a Check, a Save): Taunted's Bane is on Actions against a creature
@@ -33,16 +27,14 @@ export function dazeSplit(have, value) {
   return { now, rest: v - now };
 }
 
-/** Can this creature use Reactions? false while an effect with the "noReactions" rule is on it (Staggered). */
+/** Can this creature use Reactions? true while an active `limit` rule sets `noReactions: "all"`. */
 export function reactionsOff(actor) {
-  const list = typeof actor?.effects?.filter === "function" ? actor.effects.filter(() => true) : [];
-  return list.some(e => !e?.disabled && (flagOf(e, "noReactions") || e?.statuses?.has?.("staggered")));
+  return rulesOfKind(actor, "limit").some(x => x.rule.noReactions === "all");
 }
 /** v0.0.498 (Pass 3, Feint Critical): is this creature blocked from using Reactions against `targetUuid` (until EoT)? */
 export function reactionsOffVs(actor, targetUuid) {
   if (!targetUuid) return false;
-  const list = typeof actor?.effects?.filter === "function" ? actor.effects.filter(() => true) : [...(actor?.effects ?? [])];
-  return list.some(e => !e?.disabled && flagOf(e, "noReactionsVs") === targetUuid);
+  return rulesOfKind(actor, "limit").some(x => x.rule.noReactions === "vsOrigin" && x.origin === targetUuid);
 }
 
 /** Bleed's pool: the one it writes, else Vigor for Body / Instinct and Resolve for Mind / Appeal (both kinds: Vigor). */
@@ -60,14 +52,35 @@ export function bleedText(b) {
 }
 /** Pure (v0.0.597): a Lingering without its word, for a line already titled Lingering (the HUD's Situational tab): "[V] 1d6 Ho (Bo/In)". */
 export const lingeringTag = b => bleedText(b).replace(/^Lingering\s+/, "");
-/** The Bleed of an applied effect: the card's own values (the flag "bleed", from @Condition[bleed|dmg:...]) over the condition's setting. */
+
+const saveAttrToList = attr => (attr === "bodyinstinct" ? ["body", "instinct"] : attr === "mindappeal" ? ["mind", "appeal"] : attr ? [attr] : ["body", "instinct"]);
+export const attrsToSaveAttr = attrs => {
+  const s = new Set(attrs ?? []);
+  if (s.has("mind") && s.has("appeal")) return "mindappeal";
+  if (s.has("body") && s.has("instinct")) return "bodyinstinct";
+  return [...s][0] ?? "bodyinstinct";
+};
+
+/** The Lingering (turn-end damage moment) of an applied effect, read directly from its canonical `moment` rule + `ends.save`. */
 export function bleedOf(e) {
-  const base = (flagOf(e, "bleeds") ?? [])[0] ?? null, over = flagOf(e, "bleed") ?? null;
-  if (!base && !over) return null;
-  const b = { dmg: "1", pool: "", sub: "", attrs: ["body", "instinct"], dc: 13, ...(base ?? {}) };
-  for (const [k, v] of Object.entries(over ?? {})) if (v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length)) b[k] = v;
-  return b;
+  const over = flagOf(e, "bleed") ?? null;
+  const rs = effectRules(e);
+  const mom = rs.find(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage" && String(r.dmg ?? "").trim());
+  if (!mom && !over) return null;
+  const ends = effectEnds(e);
+  const sv = ends.save;
+  const legacyBleed = (flagOf(e, "bleeds") ?? [])[0] ?? null;
+  const base = {
+    dmg: String(mom?.dmg ?? legacyBleed?.dmg ?? "1").trim(),
+    pool: mom ? (mom.pool || "") : (legacyBleed?.pool || ""),
+    sub: mom ? (mom.sub || "") : (legacyBleed?.sub || ""),
+    attrs: sv?.on ? saveAttrToList(sv.attr) : (legacyBleed?.attrs?.length ? [...legacyBleed.attrs] : ["body", "instinct"]),
+    dc: sv?.on ? (sv.dc === "set" ? (Number(sv.dcValue) || 13) : 13) : (Number(legacyBleed?.dc) || 13)
+  };
+  for (const [k, v] of Object.entries(over ?? {})) if (v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length)) base[k] = v;
+  return base;
 }
+
 /** Pure (v0.0.521; the cleanup audit, B2-066; book, Chapter 8, Several Lingerings): two Lingerings are the same kind when their subtype is (none and
  *  none too): then the higher average stays; of different subtypes they run together. */
 export const sameLingeringKind = (a, b) => String(a?.sub ?? "").trim().toLowerCase() === String(b?.sub ?? "").trim().toLowerCase();
@@ -77,10 +90,16 @@ export function parseAttrs(s) {
   return String(s ?? "").toLowerCase().split(/[\/,\s]+/).map(x => map[x]).filter(Boolean);
 }
 
-/** v0.0.315 (Lucas): does an Effect need an origin to work (Frightened, Taunted, Grabbed: "of", "by", "held by")? Its rules or a setting say so. */
-export const needsOrigin = sys => !!(sys?.whileSeen || sys?.endsWithOrigin || (sys?.settings ?? []).some(x => x?.vsOrigin));
-/** v0.0.315: does an Effect have a Bleed setting (the HUD asks its damage)? */
-export const hasBleed = sys => (sys?.settings ?? []).some(x => x?.type === "bleed");
+/** Does an Effect item need an origin to work (Daunted, Taunted, Grabbed, etc.)? Read directly from canonical rules & ends. */
+export function needsOrigin(sys) {
+  if (sys?.whileSeen || sys?.originFromUser || sys?.endsWithOrigin) return true;
+  const rs = itemRules(sys, "effect"), en = itemEnds(sys);
+  if (en.originState.on || en.unthreatened.on) return true;
+  return rs.some(r => r.gate?.sees || (r.kind === "act" && ["origin", "notorigin"].includes(r.vs)) || (r.kind === "limit" && (!!r.moveDir || r.noReactions === "vsOrigin")) || (r.kind === "core" && r.behavior === "heldInReach"));
+}
+
+/** Does an Effect item have a Lingering (turn-end damage) moment rule (the HUD asks its damage)? */
+export const hasBleed = sys => itemRules(sys, "effect").some(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage");
 
 /** v0.0.315: an effect's origin as the Details tab shows it: the creature's name and its token's id (an unlinked token's actor names its token). */
 export function originView(uuid) {
@@ -94,9 +113,8 @@ export function originView(uuid) {
 
 const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 /**
- * Pure (v0.0.530; Lucas on v0.0.529, ox-shakeoff, his picture: the message showed the full name twice, "Durgan (Dwarf Paladin, Lay On Hands,
- * level 1)", each on a line of its own, the rest of the line after it): the Save's result card names the creature by its first name, once, in the
- * lead ("Durgan: Body Save 7 vs. DC 13: Tier 1"); the text says what happens to the Lingering. The lead's flow is system.css's (v0.0.530 block).
+ * Pure (v0.0.530): the Save's result card names the creature by its first name, once, in the
+ * lead ("Durgan: Body Save 7 vs. DC 13: Tier 1"); the text says what happens to the Lingering.
  */
 export function shakeOffCardParts({ name = "", attr = "", total = 0, dc = 13, tier = 1, lingering = "Lingering", what = "none" } = {}) {
   const tierWord = ["", "Tier 1", "Tier 2", "Tier 3"][tier] ?? "";

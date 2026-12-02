@@ -16,8 +16,8 @@ console.log("--- a boon becomes 2, Speed is added");
 let fx = mkFx({ duration: { type: "rounds", rounds: 2 }, remaining: 1, grants: [], source: { conditions: [] } });
 let s = sys([{ type: "boonbane", boons: 2, all: S(["melee"]) }, { type: "speed", speedMode: "add", speedFormula: "2" }]);
 let r = appliedUpdate(fx, s, plainSrc(s), "Battle Fervor", "i.svg");
-console.log("name:", r.update.name, "| modifiers:", JSON.stringify(r.update["flags.twod12.modifiers"]), "| speed:", JSON.stringify(r.update["flags.twod12.speedMods"]));
-console.log("same duration: the rounds left stay:", !("flags.twod12.remaining" in r.update), "| source kept:", r.update["flags.twod12.source"].settings.length === 2);
+console.log("name:", r.update.name, "| act rules:", JSON.stringify(r.update["flags.twod12.rules"].filter(x => x.kind === "act").map(x => ({ boons: x.bb.boons, all: x.filter.all }))), "| speed:", JSON.stringify(r.update["flags.twod12.rules"].filter(x => x.kind === "value" && x.stat === "speed").map(x => ({ mode: x.mode, val: x.val }))));
+console.log("same duration: the rounds left stay:", !("flags.twod12.remaining" in r.update), "| source kept:", r.update["flags.twod12.source"].rules.length === 2);
 console.log("--- the duration changes: it starts again");
 s = sys([], { duration: { type: "rounds", rounds: 3 } });
 r = appliedUpdate(fx, s, plainSrc(s), "Battle Fervor", "i.svg");
@@ -54,7 +54,7 @@ console.log("the form's own fields go to the temporary item:", /_processSubmitDa
 const exFx = { name: "Exhausted 2", flags: { twod12: { counter: "exhausted" } }, statuses: new Set(["exhausted"]), getFlag: (s, k) => ({ counter: "exhausted" })[k] };
 s = sys([{ type: "boonbane", banes: 1 }], { duration: { type: "", rounds: 1 } });
 r = appliedUpdate(exFx, s, plainSrc(s), "Exhausted", "x.svg");
-console.log("Exhausted keeps its name and picture:", !("name" in r.update) && !("img" in r.update), "| gets the bane:", r.update["flags.twod12.modifiers"][0].banes);
+console.log("Exhausted keeps its name and picture:", !("name" in r.update) && !("img" in r.update), "| gets the bane:", r.update["flags.twod12.rules"][0].bb.banes);
 s = sys([], { duration: { type: "eot", rounds: 1 } });
 fx = mkFx({ duration: { type: "rounds", rounds: 2 }, remaining: 2, source: { conditions: [] } });
 r = appliedUpdate(fx, s, plainSrc(s), "X", "i"); console.log("Lasts changed from 2 rounds to EoT:", JSON.stringify(r.update["flags.twod12.duration"]));
@@ -68,10 +68,10 @@ const old = { name: "Old Blessing", description: "", statuses: new Set(), flags:
   speedMods: [{ mode: "override", formula: "floor(speed/2)" }], notes: [{ attrs: ["body"], title: "Careful", text: "x" }] } } };
 old.getFlag = (s, k) => old.flags.twod12[k];
 const rb = sourceFromFlags(old);
-console.log(rb.settings.map(x => `${x.type}${x.type === "boonbane" ? ` ${x.boons}/${x.banes} E${x.empowered} all=${x.all} none=${x.none} predicate=${x.predicate}` : ""}${x.type === "bonusdamage" ? ` ${x.dmg} ${x.dmgPool} ${x.dmgSub} ${x.tiers}` : ""}${x.type === "grant" ? ` ${x.grantAction} x${x.grantCount} ${x.grantAp}AP distinct=${x.grantDistinct}` : ""}${x.type === "speed" ? ` ${x.speedMode} ${x.speedFormula}` : ""}${x.type === "note" ? ` ${x.title} ${x.attrs}` : ""}`).join(" | "));
-console.log("ends:", JSON.stringify(rb.duration), rb.expireOn.join(","), rb.expireAll);
-// and back: the same flags come out (uses already spent stay spent)
-const back = appliedUpdate(old, { ...rb, settings: rb.settings.map(x => ({ ...x, all: S(x.all), any: S(x.any), none: S(x.none), from: S(x.from), tiers: S(x.tiers), attrs: S(x.attrs) })), expireOn: S(rb.expireOn) }, rb, "Old Blessing", "i");
-console.log("round trip: modifiers", JSON.stringify(back.update["flags.twod12.modifiers"][0].all), "| grant left", back.update["flags.twod12.grants"][0].left, "| duration unchanged:", !("flags.twod12.duration" in back.update));
-console.log("Exhausted with nothing stored:", JSON.stringify(sourceFromFlags({ flags: { twod12: { counter: "exhausted" } }, statuses: new Set(["exhausted"]), getFlag: () => undefined })));
+console.log(rb.rules.map(x => `${x.kind}${x.kind === "act" && x.bb?.on ? ` ${x.bb.boons}/${x.bb.banes} E${x.emp?.emp ?? 0} all=${x.filter.all} not=${x.filter.not}` : ""}${x.kind === "act" && x.dmg?.on ? ` ${x.dmg.list[0].dice} ${x.dmg.list[0].pool} ${x.dmg.list[0].sub} ${x.dmg.list[0].tiers}` : ""}${x.kind === "value" && x.stat === "speed" ? ` ${x.mode} ${x.val}` : ""}${x.kind === "act" && x.note?.on ? ` ${x.note.title} ${x.attrs}` : ""}`).join(" | "));
+console.log("ends:", JSON.stringify(rb.duration), JSON.stringify(rb.ends.action));
+// and back: the same rules come out (duration unchanged)
+const back = appliedUpdate(old, rb, rb, "Old Blessing", "i");
+console.log("round trip: rules", JSON.stringify(back.update["flags.twod12.rules"][0].filter.all), "| duration unchanged:", !("flags.twod12.duration" in back.update));
+console.log("Exhausted with nothing stored:", JSON.stringify({ rules: sourceFromFlags({ flags: { twod12: { counter: "exhausted" } }, statuses: new Set(["exhausted"]), getFlag: () => undefined }).rules, valued: sourceFromFlags({ flags: { twod12: { counter: "exhausted" } }, statuses: new Set(["exhausted"]), getFlag: () => undefined }).valued }));
 console.log("an effect on an item keeps Foundry's window:", src("module/fxapplied.mjs").includes('fx.parent?.documentName !== "Actor") return false'));

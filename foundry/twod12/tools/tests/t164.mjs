@@ -41,7 +41,11 @@ console.log("archer.mjs and paladin.mjs are gone (the mark is module/mark.mjs):"
 
 console.log("--- the cards whose rules were hidden carry them on the item");
 const doc = (n, t) => docs.find(d => d.name === n && (!t || d.type === t));
-const types = n => (doc(n).system.settings ?? []).map(x => x.type === "message" ? `message/${x.msgWhen}/${x.msgAction}/${x.msgAp} AP` : x.type).join(", ");
+const types = n => {
+  const sys = doc(n).system;
+  if (Array.isArray(sys.rules) && sys.rules.length) return sys.rules.map(r => r.kind === "modact" ? String(r.mode ?? "").toLowerCase() : r.kind).join(", ");
+  return (sys.settings ?? []).map(x => x.type === "message" ? `message/${x.msgWhen}/${x.msgAction}/${x.msgAp} AP` : x.type).join(", ");
+};
 for (const n of ["Mark Quarry", "Sharpshooter", "Bow Mastery", "Brawler"]) console.log((n === "Mark Quarry" ? "Marked Quarry" : n).padEnd(14), types(n));
 console.log("Weapon used: Pummel", doc("Pummel", "action").system.weaponUse, "| Leg Sweep", doc("Leg Sweep", "action").system.weaponUse, "| the Fists Basic Action", BASIC_ACTIONS.fists.weaponUse);
 // v0.0.334: the Basic Actions in the compendium carry only their basic key (what makes a dragged one work as the built-in Basic Action)
