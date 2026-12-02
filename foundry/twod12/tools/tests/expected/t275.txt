@@ -4,7 +4,7 @@ a member whose roll differs goes on its own: M1 P1 M2
 --- EoT and rounds in a shared slot
 EoT on M3: M1's turn ends null | M3's own end
 1 round from M1's turn: M3 ends round 1 null | M1 ends round 2 null | M3 ends round 2 end
-a lone slot still ends at its own end: end
+another creature now alone at that initiative does not end it (v0.0.613, B7: by its combatant): null
 --- the rest
 an NPC Down on more Nonlethal falls Unconscious; equal, the GM picks: true
 Avenge Kin offered by itself: strikeDamage 2

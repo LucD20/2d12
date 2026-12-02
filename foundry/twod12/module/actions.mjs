@@ -1,6 +1,6 @@
 import { triggerNotices } from "./triggers.mjs";
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from "./mastery.mjs";
-import { setQuarry, markWords } from "./mark.mjs";
+import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
 import { ruledDice, isProfaneFor } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
@@ -1624,6 +1624,7 @@ export async function useAction(actor, item, opts = {}) {
       } catch (e) { console.warn("twod12 | Reaction Guard", e); }
     }
   }
+  let markSkipped = false;   // v0.0.613 (B6): a free mark (the start of the encounter, a grant) skipped in its pick
   if (it.marksTarget && game.user.targets.size) {
     try { await setQuarry(actor, [...game.user.targets][0], it.markKind ?? ""); } catch (e) { console.warn("twod12 | marking", e); }
     // v0.0.613 (playtest 24, M1: Lucas, remove the line): no follow-up line with an Apply effect after a mark lands (the Situational tab's Marks entry removes it; a missed mark is placed again from the card with no target)
@@ -1639,6 +1640,14 @@ export async function useAction(actor, item, opts = {}) {
       const tok = id && id !== "done" ? toks.find(t => t.id === id) : null;
       const { postFollow } = await import("./followup.mjs");
       if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); if (cmsg) await postFollow(cmsg, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); }
+      // v0.0.613 (playtest 24, B6: "Skipping Judge fills the chat: one line, not a message per step"): a free use (its 0 AP use at the start of
+      // the encounter, a granted use) skipped in the pick leaves one line: its card goes, and the Encounter Log writes nothing
+      else if (opts.free) {
+        markSkipped = true;
+        try { clearMarkNudge(actor.uuid); } catch (e) { /* no canvas */ }
+        try { if (cmsg) await cmsg.delete(); } catch (e) { /* already gone */ }
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-forward", `<b>${esc(actor.name)}</b> skips ${srcLink(item.name, item.uuid)}.`, "fxm") });
+      }
       else if (cmsg) await postFollow(cmsg, "fa-crosshairs", `No target: ${await enrich(`@Mark[${it.markKind ?? ""}]{Apply effect}`, item)} (target the creature, then click).`);
     } catch (e) { console.warn("twod12 | marking with no target", e); }
   }
@@ -1769,7 +1778,7 @@ export async function useAction(actor, item, opts = {}) {
     }
   }
   // v0.0.223: the Encounter Log (enclog.mjs): the Action, its AP, each target with its tier (a Save: who saves). A movement-only Action logs its movement instead.
-  if (!bannerMove) {
+  if (!bannerMove && !markSkipped) {
     try {
       const { logAction, withoutSelf } = await import("./enclog.mjs");
       const tgs = (isSelf && !String(it.area ?? "").trim()) || basicKey === "charge" ? [] : mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk.tier, crit: !!r.chk.crit })) : targets.map(t => ({ ...t, tier: version.noTiers ? null : tier, crit: !!chk?.crit }));
@@ -1874,7 +1883,7 @@ export async function useAction(actor, item, opts = {}) {
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e));
     } catch (e) { console.warn("twod12 | auto-Evade", e); }
   }
-  return true;
+  return !markSkipped;   // v0.0.613 (B6): a skipped free mark is not "used" (the start-of-encounter stack marks its row skipped)
 }
 
 /**
