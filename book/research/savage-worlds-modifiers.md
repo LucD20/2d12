@@ -56,7 +56,7 @@ the exact numbers against the book before quoting them as SWADE's.
   everyone. Players' love for Selective supports a cheap shared step; the risk is friendly fire stopping to matter, held by Surge and
   the card listing it. Safe still needs "enemy" written in the Glossary.
 - **Lingering as Fire's Path step** has a clean model in SWADE's Lingering Damage, and the same warning (strong on big dice).
-- **Candidates for more shared Overcast steps** (not decided): Hurry / Hinder (Speed ± on a spell with a duration only: SWADE players
+- **Candidates for more shared Overcast steps** (Lucas, 2026-12-02: **no** to both): Hurry / Hinder (Speed ± on a spell with a duration only: SWADE players
   call it a waste on instant powers); a Shroud-like step (attacks against the target take a Bane: SWADE's best-rated buff, strong on a
   party-wide spell). **Avoid** an armor-piercing number step (a trap and a vertical number) and per-target multipliers (Fork).
 - **Limitations that pay back** would let one spell come in more shapes, horizontally, but bend `famous-picks.md`'s metamagic note
