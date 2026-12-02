@@ -19,6 +19,10 @@ differ):
 
 ## Characters and sheets
 
+### fx-details-10 · v0.0.605 · Unified 10-kind Details tab, When-it-works gate, and Aura/Zone Guard & repeatable Carries
+Do: Create a test Effect item (or open Aveline's Consecrated Ground Effect). Open its Details tab, click `+ Add rule` to inspect the 4 groups (10 canonical rule kinds), add an Aura rule and confirm both **Guard** and `+ Another carried effect` appear (switch Where it is to On the map to confirm the same rows appear on a Zone), expand **When it works** on any rule, check the new **Ends** rows (Save / Shake Off, Origin state Down/Bloodied/Strained, They leave their square, Origin stops threatening), and expand **Stacking & Exclusivity**.
+Expect: Every pane renders cleanly in both dark and light themes with live colored sentences and plain hover-card preview text; adding a second carried effect or toggling Guard updates the preview text immediately with no console errors.
+
 ### ui-cleanup · v0.0.587 · The UI branch's cleanup, merged
 Do: Make a new world. Open Aveline's sheet (the Effects tab's dots, the Recovery tab: Sleep and Rest only), an Orc Warrior's sheet, Kaela's roll dialog for Strafe, a Save from War Howl (the Check window), a swap of Initiative (a system card), the Initiative card at a combat's start, and an archived Encounter Log's window ("Copy log"). Do it in the dark and the light scheme.
 Expect: Everything looks as it did on v0.0.586: no unstyled element, no default Foundry button. The Initiative card's title sits left in its band (it was centered; the cleanup's one look for system cards). The archived log's "Copy log" button is a full-width outlined gold button.

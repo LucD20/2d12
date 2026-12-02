@@ -19,6 +19,8 @@ const traitSet = () => new SetField(new StringField({ required: true, blank: fal
 /** The traits an effect setting looks for: the traits, and the roll kinds (Check, Save, Attribute Action). */
 const predSet = () => new SetField(new StringField({ required: true, blank: false, choices: { ...TWOD12.traits, ...TWOD12.rollKinds } }));
 const attrSet = () => new SetField(new StringField({ required: true, blank: false, choices: TWOD12.attributes }));
+/** Unified Details rules host fields: canonical rules[], stored flag, and auto-built hover text (v0.0.605, Pack 1). */
+const rulesFields = () => ({ rules: new ArrayField(new ObjectField()), rulesOn: bool(), autoHover: str() });
 
 export class CharacterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
@@ -368,7 +370,8 @@ export class SpeciesData extends foundry.abstract.TypeDataModel {
       // pickHealth: the player chooses which threshold gets the bigger bonus (Human +3 / +2): the bigger one is typed as the Vigor bonus.
       bodyMod: sint(), mindMod: sint(), pickHealth: bool(), speed: int(5), reach: int(1, 0), size: int(3, 1),
       steadiness: int(0, 0),   // v0.0.169: resistance to being moved (Dwarf 1, the others 0)
-      chosen: attrSet()
+      chosen: attrSet(),
+      ...rulesFields()
     };
   }
 }
@@ -602,7 +605,8 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       wielded: bool(),
       hand: str(),   // v0.0.208: the hand that holds it, "main" or "off" (empty: by order; a two-handed grip uses both)
       dmgMods: str(""),   // v0.0.333 (PACK RWI): Immune / Resist / Weak it gives while wielded (a shield, a warded blade)
-      dropped: bool()   // v0.0.139: on the ground (not in hand, not worn); Worn = not wielded and not dropped
+      dropped: bool(),   // v0.0.139: on the ground (not in hand, not worn); Worn = not wielded and not dropped
+      ...rulesFields()
     };
   }
 }
@@ -617,7 +621,8 @@ export class ArmorData extends foundry.abstract.TypeDataModel {
       properties: str(),   // free text for now (Resist, Bulky, Noisy...: not automated yet)
       worn: bool(),
       dmgMods: str(""),   // v0.0.333 (PACK RWI): Immune / Resist / Weak it gives while worn ("Resist 2 Fire, Immune Cold"; the actor field's format)
-      dropped: bool()   // v0.0.139: on the ground; not worn and not dropped = Carried
+      dropped: bool(),   // v0.0.139: on the ground; not worn and not dropped = Carried
+      ...rulesFields()
     };
   }
 }
@@ -626,7 +631,7 @@ export class ArmorData extends foundry.abstract.TypeDataModel {
 export class GearData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const num = () => new NumberField({ required: true, nullable: false, initial: 0, min: 0 });
-    return { description: new HTMLField(), quantity: int(1, 0), weight: num(), cost: num() };
+    return { description: new HTMLField(), quantity: int(1, 0), weight: num(), cost: num(), ...rulesFields() };
   }
 }
 
@@ -661,8 +666,6 @@ export class TalentData extends foundry.abstract.TypeDataModel {
   }
 }
 
-/** v0.0.323 (PACK EFFECT-SHEET): the rules list (the Details tab's source), whether it is stored (rulesOn), the hover card built from it. */
-const rulesFields = () => ({ rules: new ArrayField(new ObjectField()), rulesOn: bool(), autoHover: str() });
 /** The settings of an Effect (and of a Feature's or Talent's passive, v0.0.125): what it does. */
 const settingsField = () => new ArrayField(new SchemaField({
         type: choice(TWOD12.effectSettings, "note"),
@@ -758,7 +761,7 @@ export class EffectData extends foundry.abstract.TypeDataModel {
       settings: settingsField(),
       // v0.0.323 (PACK EFFECT-SHEET): the Details tab's rules and Ends (fxrules.mjs), the source of the settings and fields above once stored (rulesOn);
       //   autoHover: the hover card built from them ({origin} filled in when applied); saveEnd: Ends' "A Save"
-      ...rulesFields(), ends: new ObjectField(), saveEnd: new ObjectField(),
+      ...rulesFields(), ends: new ObjectField(), saveEnd: new ObjectField(), lifecycle: new ObjectField(),
       // v0.0.327 (PACK ZONE): "Where it is": on a creature (its rules) or on the map (a Zone: its area, what it does inside, its colors; fxrules.mjs normZone)
       where: choice({ creature: "On a creature", map: "On the map (a Zone)" }, "creature"), zone: new ObjectField(),
       // The effect ends after an action with any of these traits is used.

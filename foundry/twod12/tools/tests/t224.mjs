@@ -120,7 +120,7 @@ console.log("Frightened compiles to its Bane and a Movement limit, both while se
 console.log("--- the view (fxsheet.mjs)");
 const all = Object.keys(R.RULE_KINDS).map(k => D(k));
 const html = V.fxTabHtml({ host: "effect", name: "Frightened", rules: [...fr, ...all], ends: { save: { on: true } }, originName: "Ogre Chieftain", applied: { spent: [] } });
-console.log("one row per rule:", (html.match(/class="fr-it[ "]/g) ?? []).length === fr.length + all.length, "| a trash bin on each:", (html.match(/data-fr="del"/g) ?? []).length === fr.length + all.length, "| + Add rule with 4 groups:", (html.match(/<optgroup label="(Rolls and values|Gives|Areas|Limits)"/g) ?? []).length === 4);
+console.log("one row per rule:", (html.match(/class="fr-it[ "]/g) ?? []).length === fr.length + all.length, "| a trash bin on each:", (html.match(/data-fr="del"/g) ?? []).length === fr.length + all.length, "| + Add rule with 4 groups:", (html.match(/<optgroup label="(Rolls &amp; Combat|Triggers &amp; Grants|Limits &amp; Senses|World &amp; Core)"/g) ?? []).length === 4);
 console.log("each kind has a pane:", all.every(r => V.fxTabHtml({ host: "talent", rules: all, sel: r.id }).includes(`data-rid="${r.id}"`)), "| Ends rows:", (html.match(/data-f="ends\.(time|save|down|action)\.on"/g) ?? []).length, "| a Passive has Works and no Ends:", V.fxTabHtml({ host: "feature", rules: fr }).includes("Escalation 1+") && !V.fxTabHtml({ host: "feature", rules: fr }).includes("fr-endlist"));
 console.log("the hover card is plain:", /<div class="fr-tip"[^>]*><b>Frightened<\/b> While they see Ogre Chieftain: 1 Bane/.test(html), "| the pane's sentence is colored:", /class="fr-bn">1 Bane/.test(html));
 const up = V.saveUpdate(fr, { save: { on: true } }, "effect");

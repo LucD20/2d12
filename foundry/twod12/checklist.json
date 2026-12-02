@@ -4,6 +4,14 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "fx-details-10",
+     "v": "v0.0.605",
+     "title": "Unified 10-kind Details tab, When-it-works gate, and Aura/Zone Guard & repeatable Carries",
+     "do": "Create a test Effect item (or open Aveline's Consecrated Ground Effect). Open its Details tab, click `+ Add rule` to inspect the 4 groups (10 canonical rule kinds), add an Aura rule and confirm both **Guard** and `+ Another carried effect` appear (switch Where it is to On the map to confirm the same rows appear on a Zone), expand **When it works** on any rule, check the new **Ends** rows (Save / Shake Off, Origin state Down/Bloodied/Strained, They leave their square, Origin stops threatening), and expand **Stacking & Exclusivity**.",
+     "expect": "Every pane renders cleanly in both dark and light themes with live colored sentences and plain hover-card preview text; adding a second carried effect or toggling Guard updates the preview text immediately with no console errors.",
+     "rev": 1
+    },
+    {
      "id": "ui-cleanup",
      "v": "v0.0.587",
      "title": "The UI branch's cleanup, merged",
