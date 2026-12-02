@@ -1,10 +1,10 @@
 --- heatTiers (pure)
-2 stacks on Heartfire: {"2":[{"pool":"B","useW":false,"wCount":1,"useD":false,"dCount":1,"dice":"2d8!","useAt":false,"subtype":"Fi","source":"Heat dice"}],"3":[{"pool":"B","useW":false,"wCount":1,"useD":false,"dCount":1,"dice":"2d8!","useAt":false,"subtype":"Fi","source":"Heat dice"}]} | none held: {"2":[],"3":[]} | a Version with no heat rule: {}
+2 stacks on Heartfire: {"2":[{"pool":"B","useW":false,"wCount":1,"useD":false,"dCount":1,"dice":"2d6!","useAt":false,"subtype":"Fi","source":"Heat dice"}],"3":[{"pool":"B","useW":false,"wCount":1,"useD":false,"dCount":1,"dice":"2d6!","useAt":false,"subtype":"Fi","source":"Heat dice"}]} | none held: {"2":[],"3":[]} | a Version with no heat rule: {}
 --- bloodPreview: what the use will give, nothing changed
 no combat: {"release":0,"heat":0}
 2 stacks held, Heartfire: {"release":0,"heat":2} | unchanged: true | bloodOnUse agrees: 2
 a Weapon Strike (the filter doesn't answer): {"release":0,"heat":0} | Stoke itself: {"release":0,"heat":0}
 Stoked this turn: released, no heat: {"release":2,"heat":0} | a creature without the Feature: {"release":0,"heat":0}
 --- the Tier lines (actions.mjs attackModelParts, as the roll dialog and the card call it)
-Tier 1: 1d6! Fi + 2 Fi | Tier 2: 1d8! Fi + 2 Fi + 2d8! Fi | Tier 3: 2d8! Fi + 2 Fi + 2d8! Fi
+Tier 1: 1d6! Fi + 2 Fi | Tier 2: 1d8! Fi + 2 Fi + 2d6! Fi | Tier 3: 2d8! Fi + 2 Fi + 2d6! Fi
 the roll dialog and the card both take them: 2 | read before the card is built: true
