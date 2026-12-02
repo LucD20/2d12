@@ -30,6 +30,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **B11 Crack the Ground plays the forest animation:** `areavisuals.mjs resolveAreaPreset` gives every Difficult Terrain zone the "nature" preset. Assumption: plain Difficult Terrain gets no particles (the outline only) until a "broken ground" preset is asked for.
 - [ ] **B12 Crack the Ground applies an effect to the tokens** (the log: "Durgan: Crack the Ground"): its Effect item must stay on the floor (the zone), not land on the target.
 - [ ] **B13 Stoke's 1dE on the roll dialog is too red (and why it keeps happening):** `items-dialogs.css` `.rdc-tier .pool-b` makes the pool span bold Vigor ink, and v0.0.606 widened the span to the whole "[V] 1dE". Fix: write which part takes which color (the book's: pool tag and numbers in the pool color, the damage code in its type's), the dialog uses the shared classes without its own bold override, and **the roll dialog joins the gallery** (`tools/gallery/`) so a color change shows on every surface.
+- [ ] **B15 Heartfire and Fire Bolt roll against Ward Defense; the book says Armor Defense** (Lucas's `book/playtest-24/2-heartfire-breakdown.png`, "vs WD 13"). Their items set no `vs`, and `defense.mjs defenseOf` gives a Power source Ward Defense. Fix the cards (`vs` from the book's "Attack" line: `book/cards/load.mjs`), and check every [Power] card whose Attack line names Armor Defense.
+- [ ] **B16 Heartfire's breakdown lists the base 1d8! under "Heat dice"** (same image): the Tier's own die and the heat dice are two groups, each labeled.
 - [ ] **B14 The Encounter Log (playtest 24's log):** the fight's last turn still has no "[AP 4/4]" (Durgan, round 3: v0.0.606's fix didn't hold); results before their Action ("OC: Vulnerable 1; Demoralize"); Dying Flare's Tier 2 on Durgan has no damage line (check the Save card's Apply); "? 0/1" in the exploding dice (a roll with no creature: Burning Ground's or a collision's?); Aveline's start-of-encounter Judge written inside the first goblin's turn.
 
 **The checklist's failures on v0.0.606** (the tests stay in `to-test.md`)
@@ -38,7 +40,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **turn-tracker-float:** the test asked for `game.twod12.dockInfo()`, which returns a promise; the test now says `await game.twod12.dockInfo()` (Rev 2).
 - [ ] **hit-slam-float:** after a collision the token's picture stays on its old square, slightly off, while its HP and overlays are on the new one, until it moves again (`impactfx.mjs`: the slam doesn't put the mesh back).
 - [ ] **settings-org-auto:** the settings tab is still Foundry's old one (`settingsui.mjs` isn't taking over on V14).
-- [ ] **stack-drag-timer:** no grip on the slab (Lucas's image 2).
+- [ ] **stack-drag-timer:** no ⋮⋮ grip on the slabs (`book/playtest-24/3-reaction-stack.png`).
 - [ ] **heartfire-heat:** the roll dialog and the chat's damage line show the default damage; the heat dice appear only once Damage is clicked.
 - [ ] **lingering-title:** M2 below. **burning-ground:** I8 and M3 below.
 
@@ -51,7 +53,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **I1 (MOCKUP) Icons for Spd, Rch, Size and Stdy** on the HUD's `.h3-meta` row (v0.0.606 wrote words).
 - [ ] **I2 (MOCKUP) Surge without the permanent "+X":** it blinks and shows +X or −X only when it changes.
 - [ ] **I3 (MOCKUP) Lingering's "add another lingering"** (Situational tab): the buttons are too long, so the block is too tall.
-- [ ] **I4 (MOCKUP) The damage breakdown on the chat card** (Lucas's image 1), worse on Heartfire's heat dice (image 3). Needs the images.
+- [ ] **I4 (MOCKUP) The damage breakdown on the chat card** (`book/playtest-24/1-critical-breakdown.png`, `2-heartfire-breakdown.png`; the points: `book/playtest-24.md` section 6): each group of dice labeled by its source (weapon, Reload Shot, Critical, heat), the Critical's dice inside the breakdown, one name for the Modifier everywhere ("Base", "Arms", "Modifier").
 - [ ] **I5 (MOCKUP) Judge at the start of combat as a Situational tab item** (like Lingering), not only a chat card.
 - [ ] **I6 (an audition page) The taking-damage sound:** too subtle; a few variations (a few tones, slightly different lengths), "like Codex". Lucas picks by ear.
 - [ ] **I7 One button for each thing on a card:** cards now show an extra Action button ("Judge (0R)", "Jeer"); a card has either "Apply Effect" or the button in its text, never both. The fix lists every card that shows one.

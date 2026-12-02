@@ -97,7 +97,7 @@ same classes without its own bold override, and add the roll dialog to the galle
 | I7 | Cards now show a button for an Action ("Judge (0R)", "Jeer"); a card has either "Apply Effect" or the button in its text, never an extra one | No: a rule for every card; the list of cards that show one comes with the fix |
 | I8 | Burning Ground's damage comes before its Action card; it goes after | No |
 
-**Five need a mockup (I1 to I5), plus the sound audition (I6).** Images 1, 2 and 3 didn't come with the message: I4 needs 1 and 3.
+**Five need a mockup (I1 to I5), plus the sound audition (I6).** Lucas's images are in `book/playtest-24/` (section 6).
 
 ## 4. Lucas's design notes (the playtest)
 
@@ -134,3 +134,58 @@ Passed and deleted from `foundry/to-test.md`: 34 tests. The 9 failures stay unti
 | burning-ground | Works; the damage must come after the Action's card; remove "Burning Ground is placed" | I8, M3 |
 
 Open: log-band, log-ex-bonus.
+
+## 6. Lucas's screenshots (`book/playtest-24/`)
+
+1. **`1-critical-breakdown.png`, Sylwen's Basic Attack, a Critical (I4).** No die says where it came from: the header reads "Hunting
+   Bow ×2, Reload Shot 1d4!+2", and four dice follow in two shapes. The Critical's [V] 1d10! sits under the damage box, so you can't tell
+   whether it is in the 15. "Base +2" and "Arms +2" don't say what they are (Heartfire calls its +2 "Modifier"). These are the mockup's
+   points: each group of dice labeled by its source, the Critical's dice inside the breakdown, one name for the Modifier everywhere.
+2. **`2-heartfire-breakdown.png`, Heartfire at Tier 2 (two new bugs).**
+   - **It rolled against Ward Defense ("vs WD 13"); the book says Armor Defense** (Fire Bolt too). Their items set no Defense, and
+     `defense.mjs defenseOf` gives anything with the Power trait Ward Defense. In playtest 23 it changed nothing (the orcs: 13 and 13);
+     in playtest 24 it made the wisps harder (Ward 14, Armor 12) and the ogre easier (Ward 12, Armor 14). No Tier changed.
+   - **The base 1d8! is listed under "Heat dice".** Tier 2 is 1d8! + [Mod] + the heat dice: the 2 and the 5 are one base die and one
+     heat die, two groups.
+3. **`3-reaction-stack.png`, the Reaction stack:** no ⋮⋮ grip on the slabs (stack-drag-timer).
+
+## 7. The Sorcerer and the dice
+
+### Her numbers (against a Standard, Armor Defense 13, Power +2)
+
+Her Tiers: Tier 1 31%, Tier 2 49%, Tier 3 17%, Critical 3%. Averages, exploding dice counted:
+
+| | Average |
+|---|---:|
+| Fire Bolt (1 AP) | 5.4 |
+| Heartfire, 0 / 1 / 2 / 3 stacks held (2 AP) | 7.8 / 11.4 / 14.9 / 18.5 |
+| Burning Ground, a creature it affects | 5.1 |
+
+1. **Her damage grows through the fight.** Heartfire and Fire Bolt each turn, the stacks going 1, 2, 3: about 17, 20 and 24 in rounds
+   1 to 3, single-target at range, against the party's usual 16 to 18. In play: 7.5 a round (playtest 23: the placement bug, Tier 1s,
+   moving) and 16 (playtest 24). Her peak comes at round 3, when fights end.
+2. **Stoke loses to holding the stacks at level 1.** Heartfire with 3 stacks held: 18.5 for 2 AP, stacks kept. Stoke then Heartfire
+   (3 stacks released at Escalation 3, 3d6): 7.8 + 10.5 = 18.3 for 3 AP, every stack gone, because released stacks aren't heat. Even
+   at Escalation 6 (d12) it is 27.3 for 3 AP. Stoke only pays on spells that don't read heat (Fire Bolt, Burning Ground, Blood Bloom) or
+   when the stacks are about to be lost. It was used in both playtests and cost damage both times. **The class's main open question**
+   (`rules-backlog.md`, PLAYTEST 24).
+3. **Burning Ground: about 7 a cast in play** (14 in two casts, about 1.4 creatures each), against Heartfire's 11 to 18 for the same
+   2 AP: its worth is the denial, which is what Lucas liked. 3 + 1d6! would be 7.2 a creature (+40%). Its growth fits the variable AP
+   idea better: a 3 AP Version with the bigger area and Difficult Terrain (today its +1 Surge Overcast).
+4. **Surge does nothing at level 1** (Overcast isn't usable at rank 1): part of why the HUD's permanent "+X" reads as noise (I2).
+5. **She is fragile:** 41 Health, and one Elite explosion (Crushing Grip, 19, 8 of it from the explosion) took almost half.
+
+### Exploding dice
+
+| | Dice that exploded | Bonus |
+|---|---|---|
+| Playtest 23 | PCs 9 of 33 (27%), orcs 1 of 19 | |
+| Playtest 24 | 8 of 47 (17%) | +20, 7% of all damage |
+
+- What the dice give: a d4! explodes 25% of the time (+33% to its average), a d8! 12.5% (+14%), a d10! 10% (+11%), a d12! 8% (+9%).
+  Minor enemies' dice explode only on a Critical. With this mix about 15% is normal: playtest 24 is on it, playtest 23 a little lucky
+  for the PCs (about 1.7 standard deviations).
+- **Sylwen's d4 bow is where explosions matter** (4 of 10, +7): a d4! gains the most from exploding.
+- Kaela's 1 of 12 (d8s, about 1.5 expected) is normal.
+- About 7% of damage from explosions is what to expect: flat numbers are a big share of each damage line.
+- **The explosions to watch are the Elite's:** +8 on one hit against the PC with the least Health.
