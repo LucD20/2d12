@@ -100,10 +100,6 @@
   /* Reaction Stack Tint */
   --ui-rx-bg: rgba(82, 52, 102, 0.22);
 
-  /* Default Class Resource (Verdigris Teal: Fireblood & future class resources) */
-  --ui-class-res-bg: rgba(30, 94, 94, 0.22);
-  --ui-class-res-border: #388a8a;
-  --ui-class-res-ink: #8fd4d4;
 
   /* Typography, Spacing & Geometry */
   --ui-font-display: "Source Serif 4", Georgia, "Palatino Linotype", serif;
@@ -240,10 +236,6 @@
 
   --ui-rx-bg: rgba(77, 47, 97, 0.11);
 
-  /* Default Class Resource (Verdigris Teal — Light) */
-  --ui-class-res-bg: rgba(27, 99, 99, 0.14);
-  --ui-class-res-border: #247878;
-  --ui-class-res-ink: #155252;
 
   /* Global --s-* -> --ui-* Bridge (Light) */
   --s-pg: var(--ui-panel);

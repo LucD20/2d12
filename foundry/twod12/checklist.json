@@ -129,8 +129,8 @@
      "id": "mg-hud",
      "v": "v0.0.612",
      "title": "Kaela's HUD after the merge (Surge, Fireblood, the core stats)",
-     "do": "Start a combat with Kaela and an Orc Warrior and select Kaela. Look at the top of the HUD beside her portrait and name, at its row of small stats, at her effect pills and at the Situational tab. Click the Surge badge; click \"Fireblood\" in the Situational tab; click the \"Fireblood 1\" pill.",
-     "expect": "The Surge badge sits at the right of her portrait and name and opens its editor and change log (v0.0.606). The small row reads Spd · Rch · Size · Stdy. Fireblood shows in two places: as an effect pill \"Fireblood 1\" (it is an Effect on her now, with its icon on her token) and as the one-line row \"Fireblood 1/3\" in the Situational tab, whose name opens the Feature; the pill opens the Applied Effect Details window (it lasts until EoE, or until Kaela goes Down). No error in the console.",
+     "do": "Start a combat with Kaela and an Orc Warrior and select Kaela. Look at the top of the HUD beside her portrait and name, at its row of small stats, at her effect pills and at the Situational tab. Click the Surge badge; click the \"Fireblood 1\" pill; right-click it.",
+     "expect": "The Surge badge sits at the right of her portrait and name and opens its editor and change log (v0.0.606). The small row reads Spd · Rch · Size · Stdy. Fireblood shows once: as the effect pill \"Fireblood 1\" (an Effect on her, with its icon on her token); the Situational tab has no Fireblood row (Lucas: dropped). The pill opens the Applied Effect Details window (it lasts until EoE, or until Kaela goes Down); clicking and right-clicking it raise and lower its value as on any valued Effect. No error in the console.",
      "rev": 1
     },
     {

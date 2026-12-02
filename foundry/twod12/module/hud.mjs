@@ -258,13 +258,7 @@ async function barModel(actor, token = null) {
   ];
   // v0.0.606 (playtest 23): Surge moves to .h3-top (clickable editor + change log); Fireblood / class resources move to Situational; core stats row adds Speed, Reach, Size, Steadiness
   const surge = !npc && game.combat?.started ? { value: nn(s.surge ?? 0), log: actor.getFlag?.(F, "surgeLog") ?? [] } : null;
-  const resources = [];
-  if (!npc && game.combat?.started) {
-    try {
-      const res = (await import("./blood.mjs")).stackResource(actor);   // v0.0.612: the stacks are a valued Effect (the rule that raises it: its cap)
-      if (res) resources.push(res);
-    } catch (e) { console.warn("twod12 | HUD stacks", e); }
-  }
+  // v0.0.612 (Lucas): the Situational row for Fireblood is gone; the stacks show as the valued Effect on the token (its pill)
   const SIZE_SHORT = { 1: "T", 2: "S", 3: "M", 4: "L", 5: "H", 6: "G", 7: "C" };
   const SIZE_NAME = { 1: "Tiny", 2: "Small", 3: "Medium", 4: "Large", 5: "Huge", 6: "Gargantuan", 7: "Colossal" };
   const sizeNum = Number(s.size) || 3;
@@ -419,7 +413,7 @@ async function barModel(actor, token = null) {
   const handsSummary = hands ? `${hands.text}${hands.note ? ` ${hands.note}` : ""}` : "";
   return {
     h3: true, basicGroups, conds, handsSummary, surge, meta,
-    right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, resources, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, target: targetGlance, targetCount: targets.length, view: st.view },
+    right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, target: targetGlance, targetCount: targets.length, view: st.view },
     npc, name: token?.name ?? actor.name, img: token?.document?.texture?.src || actor.prototypeToken?.texture?.src || actor.img,
     sub: npc ? `${rankLabel(actor)}${s.cv ? ` · CV ${s.cv}` : ""}` : [sp?.name, cls?.name, s.level ?? 1].filter(Boolean).join(" "),
     bars: h.bars, guard: h.guard, tag: h.tag, rally: npc ? null : { left: nn(s.rallyLeft), max: nn(s.rallyMax) },

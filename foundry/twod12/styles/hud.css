@@ -1762,38 +1762,6 @@
 .twod12-hud .h3-sp-log .dl.dn { color: var(--ui-bane); }
 .twod12-hud .h3-sp-log .to { color: var(--ui-faint); font-weight: 400; margin-left: 3px; }
 
-/* v0.0.606 (playtest 23): Minimal single-line class resource row in Situational tab (Verdigris Teal) */
-.twod12-hud .h3-si.res-row {
-  padding: 5px 8px;
-  border-left: 3px solid var(--ui-class-res-border);
-  background: var(--ui-class-res-bg);
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.twod12-hud .h3-res-link,
-.twod12-hud .h3-res-name {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font: 700 12px/1.2 var(--ui-font-body);
-  color: var(--ui-ink);
-  text-align: left;
-}
-.twod12-hud .h3-res-link { cursor: pointer; }
-.twod12-hud .h3-res-link:hover { color: var(--ui-class-res-ink); text-decoration: underline; }
-.twod12-hud .h3-res-val {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ui-class-res-ink);
-  white-space: nowrap;
-}
-.twod12-hud .h3-res-val small {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--ui-faint);
-}
 .twod12-hud .hud-hmenu .hm-h,
 .twod12-hud .hud-pop .hud-poph {
   font-family: var(--ui-font-display);

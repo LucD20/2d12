@@ -1,6 +1,6 @@
 // Playtest 23 Batch 4 (Token HUD Redesign):
 // 1. Surge moved from .h3-stats to clickable .h3-surge badge in .h3-top (Bronze/Gold) + .h3-surgepop editor & change log
-// 2. Fireblood / class resources moved from .h3-stats to minimal single-line Verdigris Teal row in Situational tab (clickable feature link + count)
+// 2. Fireblood off .h3-stats (v0.0.612, Lucas: the Situational row is gone too; the stacks are the valued Effect's pill)
 // 3. Compact core stats row (.h3-meta: Spd, Rch, Size, Stdy) rendered in .h3-id
 // 4. pushSurgeLog tracks deltas and caps history at 12 entries
 import fs from "node:fs";
@@ -22,16 +22,16 @@ const html = tokenBarHtml({
     { word: "Body", label: "BO", value: "0", hud: "attr", data: { key: "body" } }
   ],
   tabs: [{ k: "act", label: "Actions", count: 4 }], tab: "act", cols: [],
-  right: { resources: [{ name: "Fireblood", value: 2, max: 3, itemUuid: "Actor.k.Item.fb" }], view: "sit" }
+  right: { view: "sit" }
 });
 const statsBlock = html.match(/<div class="h3-stats">[\s\S]*?<\/div><div class="h3-meta">/)?.[0] ?? "";
 console.log("2. Surge in .h3-top, not .h3-stats:", html.includes('class="h3-surge" data-hud="surgepop"') && !statsBlock.includes("Surge") && !statsBlock.includes("Fireblood"));
 console.log("3. Core stats row (.h3-meta):", html.includes('<span class="k">Spd</span><b>5</b>') && html.includes('<span class="k">Rch</span><b>1</b>') && html.includes('<span class="k">Size</span><b>M</b>') && html.includes('<span class="k">Stdy</span><b>0</b>'));
-console.log("4. Situational resource row:", html.includes('class="h3-si res-row"') && html.includes('data-hud="openitem" data-uuid="Actor.k.Item.fb">Fireblood</button>') && html.includes('<span class="h3-res-val">2<small>/3</small></span>'));
+console.log("4. No Situational resource row (v0.0.612):", !html.includes("res-row") && !html.includes("h3-res-val"));
 
 const pop = surgePopHtml({ value: 1, log, canEdit: true });
 console.log("5. surgePopHtml:", pop.includes('data-surge-act="dec"') && pop.includes('data-surge-act="inc"') && pop.includes("Manual edit") && pop.includes("Encounter start"));
 
 const tokens = fs.readFileSync(new URL("../../styles/tokens.css", import.meta.url), "utf8");
 const hudCss = fs.readFileSync(new URL("../../styles/hud.css", import.meta.url), "utf8");
-console.log("6. Verdigris Teal tokens & CSS:", tokens.includes("--ui-class-res-border:") && hudCss.includes("var(--ui-class-res-border)") && hudCss.includes(".h3-surge"));
+console.log("6. The row's tokens and CSS are gone (v0.0.612):", !tokens.includes("--ui-class-res-") && !hudCss.includes("res-row") && hudCss.includes(".h3-surge"));

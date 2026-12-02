@@ -54,13 +54,6 @@ export function stackEffect(actor, sr = stackRule(actor)) {
 const valueOf = fx => (fx ? Math.max(0, Math.trunc(Number(flagOf(fx, "value"))) || 0) : 0);
 /** The stacks a creature has now (0 without the rule or the Effect). */
 export const bloodStacks = actor => valueOf(stackEffect(actor));
-/** The HUD's class resource row (hud.mjs): { name, value, max, itemUuid }, or null without a stacks rule. */
-export function stackResource(actor) {
-  const sr = stackRule(actor);
-  if (!sr) return null;
-  const fx = stackEffect(actor, sr), value = valueOf(fx);
-  return { name: (fx ? flagOf(fx, "baseName") : "") || sr.rule.fxName || sr.effect?.name || "Stacks", value, max: Number(sr.rule.valMax) || value, itemUuid: sr.effect?.uuid ?? "" };
-}
 async function line(actor, text) {
   try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-fire", text, "fxm") }); } catch (e) { console.warn("twod12 | blood line", e); }
 }

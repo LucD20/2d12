@@ -4,7 +4,7 @@ start of an encounter: Fireblood 1 | value 1 | its origin is Kaela: true | ends:
 Heartfire (2 AP) in round 1: heat 1 | gained true | now 2 (Fireblood 2)
 a second 2 AP Fire spell the same turn: gained false | now 2
 Fire Bolt (1 AP): gained false | a Weapon Strike: heat 0 | now 2
-at most 3: 3 (Fireblood 3) | the HUD's row: {"name":"Fireblood","value":3,"max":3,"itemUuid":true}
+at most 3: 3 (Fireblood 3) | no HUD row (v0.0.612): undefined
 the chat said each gain: 2 | Kaela has Fireblood 2 (after Heartfire).
 --- Stoke (1 AP: the next [Fire, Spell] this turn takes 1dE a stack, the stacks go; unused: 1 lost)
 no stacks rule, nothing happens: null

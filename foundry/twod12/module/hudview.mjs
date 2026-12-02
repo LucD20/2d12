@@ -236,13 +236,6 @@ export function rightHtml(s = {}) {
     const rest = s.grants.filter(l => !mine.has(l.grant?.effect));
     if (rest.length) avail.push(group("Granted", rest, null));
   }
-  for (const res of s.resources ?? []) {
-    const nm = res.itemUuid
-      ? `<button type="button" class="h3-res-link" data-hud="openitem" data-uuid="${esc(res.itemUuid)}">${esc(res.name)}</button>`
-      : `<span class="h3-res-name">${esc(res.name)}</span>`;
-    const val = res.max ? `${n0(res.value)}<small>/${n0(res.max)}</small>` : `${n0(res.value)}`;
-    avail.push(`<div class="h3-si res-row">${nm}<span class="h3-res-val">${val}</span></div>`);
-  }
   if (s.hiding) avail.push(hidingHtml(s.hiding));
   if (s.placed) avail.push(placedHtml(s.placed));
   if (s.carried) avail.push(placedHtml(s.carried));

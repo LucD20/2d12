@@ -80,8 +80,9 @@ Do: Give Aveline Vulnerable 2 and click its pill in her Bottom HUD (or its popov
 Expect: The system's Applied Effect Details window opens (with the value/duration bar and Details tab), not Foundry's raw ActiveEffect configuration window.
 
 ### mg-hud · v0.0.612 · Kaela's HUD after the merge (Surge, Fireblood, the core stats)
-Do: Start a combat with Kaela and an Orc Warrior and select Kaela. Look at the top of the HUD beside her portrait and name, at its row of small stats, at her effect pills and at the Situational tab. Click the Surge badge; click "Fireblood" in the Situational tab; click the "Fireblood 1" pill.
-Expect: The Surge badge sits at the right of her portrait and name and opens its editor and change log (v0.0.606). The small row reads Spd · Rch · Size · Stdy. Fireblood shows in two places: as an effect pill "Fireblood 1" (it is an Effect on her now, with its icon on her token) and as the one-line row "Fireblood 1/3" in the Situational tab, whose name opens the Feature; the pill opens the Applied Effect Details window (it lasts until EoE, or until Kaela goes Down). No error in the console.
+Rev: 1
+Do: Start a combat with Kaela and an Orc Warrior and select Kaela. Look at the top of the HUD beside her portrait and name, at its row of small stats, at her effect pills and at the Situational tab. Click the Surge badge; click the "Fireblood 1" pill; right-click it.
+Expect: The Surge badge sits at the right of her portrait and name and opens its editor and change log (v0.0.606). The small row reads Spd · Rch · Size · Stdy. Fireblood shows once: as the effect pill "Fireblood 1" (an Effect on her, with its icon on her token); the Situational tab has no Fireblood row (Lucas: dropped). The pill opens the Applied Effect Details window (it lasts until EoE, or until Kaela goes Down); clicking and right-clicking it raise and lower its value as on any valued Effect. No error in the console.
 
 ### hud-range · v0.0.601 · The target's range in the HUD is the distance
 Do: Select Sylwen and target an Orc Warrior standing next to her, then one diagonally next to her, then one with one empty square between them, then a Large creature (the Ogre Chieftain) next to her on its far side.

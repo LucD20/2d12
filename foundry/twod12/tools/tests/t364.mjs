@@ -59,7 +59,7 @@ console.log("a second 2 AP Fire spell the same turn: gained", u.gained, "| now",
 turn(2);
 console.log("Fire Bolt (1 AP): gained", (await use(spell("Fire Bolt", 1), 1)).gained, "| a Weapon Strike: heat", (await use(spell("Dagger", 2, ["arms", "strike"]), 2)).heat, "| now", stacks());
 for (const r of [2, 3, 4, 5]) { turn(r); await use(spell("Heartfire", 2), 2); }
-console.log("at most 3:", stacks(), `(${names()})`, "| the HUD's row:", JSON.stringify({ ...B.stackResource(kaela), itemUuid: !!B.stackResource(kaela).itemUuid }));
+console.log("at most 3:", stacks(), `(${names()})`, "| no HUD row (v0.0.612):", typeof B.stackResource);
 console.log("the chat said each gain:", chat.filter(t => /has Fireblood/.test(t)).length, "|", chat.find(t => /has Fireblood 2/.test(t)));
 
 console.log("--- Stoke (1 AP: the next [Fire, Spell] this turn takes 1dE a stack, the stacks go; unused: 1 lost)");
