@@ -58,6 +58,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **I6 (an audition page) The taking-damage sound:** too subtle; a few variations (a few tones, slightly different lengths), "like Codex". Lucas picks by ear.
 - [ ] **I7 One button for each thing on a card:** cards now show an extra Action button ("Judge (0R)", "Jeer"); a card has either "Apply Effect" or the button in its text, never both. The fix lists every card that shows one.
 - [ ] **I8 Burning Ground's damage after the Action's card,** not before.
+- [ ] **I9 (MOCKUP) Cards with several Versions at different AP** (Lucas, 2026-12-02: "the new layout doesnt have 2 AP layouts yet right? This will need a mockup"; class charter rule 10 makes them common: Smite 2 / 3 AP, Burning Ground 2 / 3 AP, Lay On Hands 1 / 2 AP today). What exists: `cardmodel.mjs` keeps a block per Version and `actioncard.mjs` prints them one under another, from before the Direction 3 look; never mocked up in it. To mock up on every surface (the book's card, the sheet's stat block, the chat card, the HUD's use buttons, the roll dialog's choice of Version): how the Versions sit (a header each with its AP, or a cost row), **a Version that writes only what it adds** ("3 AP: as the 2 AP Version, with 1 more Smite die; Afterglow: ...", new to the model, which today writes every Version whole), and which Version was used on the chat card.
 
 ## PLAYTEST 23 (2026-12-01, on v0.0.604; built in v0.0.606; the review: `book/playtest-23.md`)
 
