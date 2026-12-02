@@ -32,8 +32,9 @@ const actor = { documentName: "Actor", uuid: "Actor.a", name: "Orc", isOwner: tr
 const item = { type: "effect", name: "Effect: Immobilized", uuid: "Item.imm", img: "i.svg", system: { selfApplied: false, duration: { type: "", rounds: 1 }, settings: [{ type: "speed", speedMode: "override", speedFormula: "0", attrs: new Set(), all: new Set(), any: new Set(), none: new Set(), tiers: new Set() }], expireOn: new Set(), expireAll: false, description: "" }, toObject() { return { system: {} }; } };
 globalThis.__d = { "Item.imm": item, "Actor.a": actor }; game.items.push(item);
 const found = await ef.applyCondition("immobilized", [actor], { type: "eot" }, { actorUuid: "Actor.src" });
-console.log("found item:", found, "| AE:", made[0]?.name, "| statuses:", JSON.stringify(made[0]?.statuses), "| duration:", JSON.stringify(made[0]?.flags?.twod12?.duration), "| speedMods:", JSON.stringify(made[0]?.flags?.twod12?.speedMods));
-made.length = 0; const f2 = await ef.applyCondition("prone", [actor], null, null); console.log("no Effect item named Prone:", f2, JSON.stringify(made));
+const speedRules = (made[0]?.flags?.twod12?.rules ?? []).filter(r => r.kind === "value" && r.stat === "speed").map(r => ({ mode: r.mode, val: r.val }));
+console.log("found item:", found, "| AE:", made[0]?.name, "| statuses:", JSON.stringify(made[0]?.statuses), "| duration:", JSON.stringify(made[0]?.flags?.twod12?.duration), "| speedRules:", JSON.stringify(speedRules));
+made.length = 0; const f2 = await ef.applyCondition("prone", [actor], null, null); console.log("no Effect item named Prone (strict Condition item):", f2, JSON.stringify(made));
 // 6. derived Bloodied / Strained banes: gone since pack R (v0.0.243; book, Health States: no effect by themselves)
 const bl = { effects: [], system: { bloodied: true, strained: true }, itemTypes: { weapon: [] } };
 console.log("Bloodied / Strained chips on a Strike:", ef.modifierList(bl, new Set(["strike", "weapon"])).length, "| on a Magic Action:", ef.modifierList(bl, new Set(["power"])).length, "| resolved:", JSON.stringify(ef.resolveModifiers(bl, ["syn:bloodied"])));

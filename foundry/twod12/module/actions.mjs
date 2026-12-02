@@ -33,6 +33,7 @@ import { squaresBetween, rangeBand } from "./move.mjs";
 import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { reactionsOff } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
+import { hasCore, effectRules, rulesOfKind, shortName } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { setHalfHint, halfHits } from "./halfhint.mjs";   // v0.0.261 (Covering Shot): on a Tier 3, the target's next damage card lights its Half button
@@ -621,8 +622,9 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.393 (Lucas: "Actions are still asking for Targets, and can't use them without targets"): no refusal; the roll dialog shows the creatures
   // targeted (or "No target" with its DC and a Target button)
   // v0.0.224: Break Free is the one Move Action an Immobilized creature can use (and only then).
-  if ((basicKey === "breakFree" && !actor.statuses?.has?.("immobilized")) && refuse(`${actor.name} is not Immobilized.`)) return;
-  if (((it.traits.has("move") || basicKey === "safeMovement") && basicKey !== "breakFree" && actor.statuses?.has?.("immobilized")) && refuse(`${actor.name} is Immobilized and can't move: Break Free (1 AP) first.`)) return;
+  const isImmob = hasCore(actor, "forcedMoveLock") || !!actor.statuses?.has?.("immobilized");
+  if ((basicKey === "breakFree" && !isImmob) && refuse(`${actor.name} is not Immobilized.`)) return;
+  if (((it.traits.has("move") || basicKey === "safeMovement") && basicKey !== "breakFree" && isImmob) && refuse(`${actor.name} is Immobilized and can't move: Break Free (1 AP) first.`)) return;
   // v0.0.532 (Lucas, playtest 11: "Charge [...] should only be Melee"; book, Charge): its Basic Attack is made with a Melee weapon (an NPC: one of
   // its Melee Basic attacks); with none, it can't Charge (refused before its AP are paid)
   if (basicKey === "charge") {
@@ -632,10 +634,19 @@ export async function useAction(actor, item, opts = {}) {
     if (why && refuse(why)) return;
   }
   // Prone: you can't Evade, and the only Move Actions you can use are Crawl and Stand.
-  if (actor.statuses?.has?.("prone")) {
+  if (hasCore(actor, "lowPosture") || actor.statuses?.has?.("prone")) {
     if ((basicKey === "safeMovement") && refuse(`${actor.name} is Prone and can't Evade.`)) return;
     // playtest 7 (Prone + Break Free; book, Chapter 8, Prone since v0.0.431): Break Free is allowed too
     if ((it.traits.has("move") && !["crawl", "stand", "breakFree"].includes(basicKey)) && refuse(`${actor.name} is Prone: the only Move Actions it can use are Crawl, Stand and Break Free.`)) return;
+  }
+  // Canonical limit rules: blockActions (e.g. Prone/Immobilized custom action gates) & noConsumables (Sickened)
+  for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
+    if (r.noConsumables && it.traits.has("consumable") && refuse(`${actor.name} can't use Consumables (${shortName(fx.name)}).`)) return;
+    if (!r.blockActions?.on) continue;
+    const tr = r.blockActions.traits ?? [], bs = r.blockActions.basic ?? [], ex = r.blockActions.exceptBasic ?? [];
+    const hit = (tr.length && tr.some(t => it.traits.has(t))) || (bs.length && bs.includes(basicKey));
+    const allowed = ex.includes(basicKey) || ex.includes(item.name);
+    if (hit && !allowed && refuse(`${actor.name} can't use ${item.name} (${shortName(fx.name)}).`)) return;
   }
   if ((basicKey === "rally" && (s.atZero || actor.statuses?.has?.("unconscious"))) && refuse(`${actor.name} can't use Steel Yourself while Down or Unconscious.`)) return;
   if (basicKey === "interact") await offerWake(actor, [...game.user.targets]);   // v0.0.176: waking an Unconscious creature (not one that is Down)
@@ -1822,14 +1833,14 @@ export async function useAction(actor, item, opts = {}) {
     const bf = breakFreeCheck(actor), name = TWOD12.attributes[bf.attr];
     const r = chk ?? await rollCheck({ actor, label: `Break Free: ${name} Check`, mod: bf.mod, dc: bf.dc, chips: [`${name} ${sgn(bf.mod)}`] });
     if ((Number(r?.tier) || 0) >= 2) {
-      const held = [...actor.effects].filter(e => e.statuses?.has?.("immobilized")).map(e => e.id);
+      const held = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "forcedMoveLock") || e.statuses?.has?.("immobilized")).map(e => e.id);
       if (held.length) await actor.deleteEmbeddedDocuments("ActiveEffect", held);
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-link-slash", `<b>${esc(actor.name)}</b> breaks free: Tier ${r.tier}${r.doubles ? " (Doubles)" : ""} against the Action DC ${bf.dc}. No longer Immobilized (nor Grabbed).`, "fxm") });
     } else await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-link", `<b>${esc(actor.name)}</b> stays Immobilized: Tier 1 (${r?.total ?? "?"} against the Action DC ${bf.dc}).`, "fxm") });
   }
   // Stand: no longer Prone.
   if (item.getFlag?.("twod12", "basic") === "stand") {
-    const prone = [...actor.effects].filter(e => e.statuses?.has?.("prone")).map(e => e.id);
+    const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "lowPosture") || e.statuses?.has?.("prone")).map(e => e.id);
     if (prone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", prone);
   }
   if (data.reloadshot === "on") { const w = weapon ?? previewWeapon; if (w) await w.update({ "system.unloaded": true }); }
@@ -1857,8 +1868,9 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.513 (the Hide package; book, Chapter 3, Hiding): an Action that isn't [Subtle] ends Hide against every creature once it is resolved
   try { await (await import("./hide.mjs")).endHideAfterAction(actor, item); } catch (e) { console.warn("twod12 | Hide", e); }
   // v0.0.512 (playtest 7): a Reaction that only moves you (Slip Away: Evade 1, then Advance 2) runs its movements by itself, one after the other
+  const isLow = hasCore(actor, "lowPosture") || !!actor.statuses?.has?.("prone");
   const chain = autoMoveChain(version, !!it.reaction);
-  if (chain.length && selfToken && game.combat?.started && !actor.statuses?.has?.("prone")) {
+  if (chain.length && selfToken && game.combat?.started && !isLow) {
     try {
       const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs"), cb = (await import("./combat.mjs")).combatantOf(actor);
       if (cb && chain.length > 1) await cb.setFlag("twod12", "thenMove", chain.slice(1));
@@ -1869,7 +1881,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.588 (playtest 19: "Charge should trigger the charge button automatically"): an Action whose card moves by a Charge (@Move[charge...])
   // starts it at once, its Line bar on the map (the card's own setting, not its name)
   const autoCharge = String(version?.effects ?? "").match(/@Move\[(charge\b[^\]]*)\]/)?.[1];
-  if (autoCharge && !it.reaction && !bannerMove && selfToken && game.combat?.started && !actor.statuses?.has?.("prone")) {
+  if (autoCharge && !it.reaction && !bannerMove && selfToken && game.combat?.started && !isLow) {
     try {
       const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
       const mcfg = parseInline("Move", autoCharge); mcfg.who = "self";
@@ -1878,7 +1890,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.498 (Pass 3): Quick Shots / Darting Blade / Volley — start the Effects row's Evade automatically after rolling
   const autoEvade = autoEffectEvadeTag(version);
-  if (autoEvade && !saveAct && !bannerMove && selfToken && game.combat?.started && !actor.statuses?.has?.("prone")) {
+  if (autoEvade && !saveAct && !bannerMove && selfToken && game.combat?.started && !isLow) {
     try {
       const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
       const mcfg = parseInline("Move", autoEvade);

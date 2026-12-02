@@ -2,10 +2,11 @@
 // while you control a creature with a Movement limit (Frightened: moving closer to its source is Difficult Terrain), the map draws a dashed line
 // from it to the source, a ring on the source and a label. Faded, with "(not seen)", while the creature can't see its source (no effect then).
 // Nothing is saved: it is drawn from the effects of the controlled tokens.
-import { allEffects } from "./passives.mjs";
-import { effectOff, seesOrigin } from "./escalation.mjs";
+import { seesOrigin } from "./escalation.mjs";
+import { normGate } from "./fxrules.mjs";
+import { activeEntries, effectRules } from "./rulequery.mjs";
 import * as MK from "./mapmark.mjs";
-const F = "twod12", NAME = "twod12-fearline", PURPLE = 0xb06ad8;
+const NAME = "twod12-fearline", PURPLE = 0xb06ad8;
 
 /** Pure: the label for one limit. how: "difficult" | "cant"; dir: "closer" | "away". */
 export function fearLabel({ name, source, how, dir, seen }) {
@@ -18,15 +19,16 @@ export function fearSources(tok) {
   const actor = tok?.actor, out = [];
   if (!actor) return out;
   const gm = !!globalThis.game?.user?.isGM;
-  for (const e of allEffects(actor)) {
-    if (effectOff(actor, e)) continue;
-    for (const l of e.getFlag?.(F, "moveLimits") ?? []) {
-      const o = e.origin ?? "", src = (canvas?.tokens?.placeables ?? []).find(t => t.document?.uuid === o || (t.actor && t.actor.uuid === o));
+  for (const e of activeEntries(actor)) {
+    for (const r of effectRules(e)) {
+      if (r.kind !== "limit" || !r.moveDir) continue;
+      const g = normGate(r.gate, r);
+      const o = g.origin || e.origin || "", src = (canvas?.tokens?.placeables ?? []).find(t => t.document?.uuid === o || (t.actor && t.actor.uuid === o));
       if (!src || src.id === tok.id) continue;
       // Never leak a GM-hidden or non-visible token's coordinates to a player
       if (!gm && (src.document?.hidden || src.visible === false)) continue;
-      let seen = true; if (l.seen) { try { seen = seesOrigin(actor, e); } catch (err) { seen = true; } }
-      out.push({ name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), source: src.name, token: src, how: l.how === "difficult" ? "difficult" : "cant", dir: l.dir === "away" ? "away" : "closer", seen });
+      let seen = true; if (g.sees) { try { seen = seesOrigin(actor, g.origin ? { origin: g.origin } : e); } catch (err) { seen = true; } }
+      out.push({ name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), source: src.name, token: src, how: r.moveHow === "difficult" ? "difficult" : "cant", dir: r.moveDir === "away" ? "away" : "closer", seen });
     }
   }
   return out;

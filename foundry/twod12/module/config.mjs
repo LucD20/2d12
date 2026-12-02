@@ -180,7 +180,7 @@ export const TWOD12 = {
   coverLevels: { low: "Low", medium: "Medium", high: "High" },   // v0.0.266 (Lucas, Aim): the "Ignores cover" setting's levels
   // v0.0.301 (PACK BB; book Ch. 1, Named Boons and Banes): the names that carry a limit of 2 (none: they always add up)
   bbNames: { "": "no name", field: "Field", pressure: "Pressure", support: "Support" },
-  effectSettings: { inline: "Grants an Action while active", boonbane: "Boons and Banes", damagestep: "Empowered", bonusdamage: "Bonus Damage", defense: "Defense", aura: "Aura", ondamage: "On damage", grant: "Grant Action Use", zone: "Zone (the placed area)", cover: "Ignores cover", speed: "Speed", light: "Token Light", note: "Note", ignore: "Ignore a Bane", rally: "Rally Points", turnstart: "Effect each turn", message: "Chat message", weaponprop: "Weapon property", mastery: "Starting Mastery", eschook: "Escalation hook", bleed: "Bleed (damage each turn)", resist: "Resist, Weak or Immune", freqmore: "More uses of a Frequency", move: "Movement limit", encstart: "Effect each encounter" },
+  // TWOD12.effectSettings retired in v0.0.606 (Pack 2): canonical 10-kind RULE_KINDS in fxrules.mjs is the single source of truth.
   // v0.0.314 (pack AU): a Boons and Banes setting can count only against creatures other than the effect's origin (Taunted), or only against it
   vsOriginChoices: { "": "against any creature", not: "only against creatures other than its origin", only: "only against its origin" },
   // v0.0.243 (pack R): the moments a class's Escalation hook names (once an encounter, +1 Escalation): Kindled Wrath, Thrill of the Kill.
@@ -624,6 +624,8 @@ export const targetsRowHtml = (tokens, { retarget = false, side = "" } = {}) => 
 };
 
 /** "Speed 3" in Requirements: the creature needs at least that Speed. Returns a reason it can't, or "". */
+const fxRulesRaw = e => e?.getFlag?.("twod12", "rules") ?? e?.flags?.twod12?.rules ?? [];
+
 /** Active Grabbed effects on the scene whose origin is this actor: [{ token, actor, effect }] (each takes one free hand). */
 export function grabbedBy(actor) {
   const uuid = actor?.uuid ?? "";
@@ -633,7 +635,8 @@ export function grabbedBy(actor) {
     const a = t?.actor;
     if (!a || seen.has(a.uuid)) continue;
     for (const e of a.effects ?? []) {
-      if (!e.disabled && e.statuses?.has?.("grabbed") && String(e.origin ?? "") === uuid) { out.push({ token: t, actor: a, effect: e }); seen.add(a.uuid); break; }
+      const held = fxRulesRaw(e).some(r => r?.kind === "core" && r?.behavior === "heldInReach") || e.statuses?.has?.("grabbed");
+      if (!e.disabled && held && String(e.origin ?? "") === uuid) { out.push({ token: t, actor: a, effect: e }); seen.add(a.uuid); break; }
     }
   }
   return out;
@@ -821,16 +824,35 @@ export function subtypeCode(x) {
   return byName ? byName[0] : "";
 }
 
+const doomedRuleEffect = (actor, forKind = "") => {
+  for (const e of actor?.effects ?? []) {
+    if (e.disabled) continue;
+    for (const r of fxRulesRaw(e)) {
+      if (r?.kind !== "act" || r.dir !== "by" || !r.bb?.on || !r.bb?.doomed) continue;
+      const all = r.filter?.all ?? [], any = r.filter?.any ?? [], not = r.filter?.not ?? [];
+      if (!all.length && !any.length && !not.length) return e;
+      if (forKind && (any.includes(forKind) || (all.length === 1 && all[0] === forKind))) return e;
+      if (!forKind && (any.includes("check") || any.includes("save"))) return e;
+    }
+  }
+  return null;
+};
+
 /** The condition that makes all of a creature's Rolls Doomed ("Imperiled", "Squeezing", "Unconscious"), or "". */
 export function doomStatus(actor) {
   const st = k => !!actor?.statuses?.has?.(k);
-  return st("imperiled") ? "Imperiled" : st("squeezing") ? "Squeezing" : st("unconscious") ? "Unconscious" : "";
+  if (st("imperiled")) return "Imperiled";
+  if (st("squeezing")) return "Squeezing";
+  const fx = doomedRuleEffect(actor);
+  if (fx) return String(fx.name ?? "").replace(/^\s*Effect:\s*/i, "").replace(/\s*\(.*\)\s*$/, "");
+  return st("unconscious") ? "Unconscious" : "";
 }
 
 /** While Unconscious, Saves and Checks are Doomed, except the Body Check of a Dying creature and the Mind Check of a Shattered one. */
 export function unconsciousDoom(actor, attrKey, kind = "Check") {
   if (actor?.statuses?.has?.("imperiled")) return true;   // Imperiled: all your Checks and Saves are Doomed
   if (actor?.statuses?.has?.("squeezing")) return true;   // Squeezing (v0.0.170): all your Rolls are Doomed
+  if (doomedRuleEffect(actor, kind === "Save" ? "save" : "check")) return true;
   if (!actor?.statuses?.has?.("unconscious")) return false;
   if (kind === "Check" && attrKey === "body" && actor.statuses.has("dying")) return false;
   if (kind === "Check" && attrKey === "mind" && actor.statuses.has("shattered")) return false;

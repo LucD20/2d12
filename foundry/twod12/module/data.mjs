@@ -668,7 +668,7 @@ export class TalentData extends foundry.abstract.TypeDataModel {
 
 /** The settings of an Effect (and of a Feature's or Talent's passive, v0.0.125): what it does. */
 const settingsField = () => new ArrayField(new SchemaField({
-        type: choice(TWOD12.effectSettings, "note"),
+        type: str("note"),
         attrs: attrSet(), title: str(), text: str(),
         bright: int(0), dim: int(0), color: str(),
         // v0.0.247 (Lucas: Smite's light was far too bright): the light's intensity (Foundry's alpha, 0 to 1; 0.5 is Foundry's default) and animation

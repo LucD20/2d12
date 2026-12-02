@@ -55,7 +55,7 @@ console.log("Hide: placeholder", hide.placeholder, "| an Action:", G.isAction(hi
 console.log("in the Actions pack:", C.docs.filter(d => d.name === "Hide").map(d => `${d.pack}/${d.type}`).join(", "), "| placed in Chapter 6:", src("../../book/rules-src/06-basic-actions.md").includes("@@CARD:Hide@@"));
 // v0.0.409 (pack F2): the light effects of Lantern of Faith (the old Smite's are in the old cards' folder)
 const fx = [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].filter(d => d.type === "effect" && /^(Kindle|Reveal) \(/.test(d.name));
-console.log("effects:", fx.map(d => `${d.name}: ${d.system.settings.map(s => s.type === "light" ? `light ${s.bright}/${s.dim}` : s.type).join(", ")}, ${d.system.duration.type} ${d.system.duration.rounds}`).join(" | "), "| the old +1 Defense is gone:", !C.docs.some(d => d.name === "Smite (+1 Defense)"));
+console.log("effects:", fx.map(d => `${d.name}: ${(d.system.rules ?? []).map(r => r.kind === "sense" && r.light?.on ? `light ${r.light.bright}/${r.light.bright + r.light.dim}` : r.kind).join(", ")}, ${d.system.ends?.time?.mode ?? ""} ${d.system.ends?.time?.rounds ?? ""}`).join(" | "), "| the old +1 Defense is gone:", !C.docs.some(d => d.name === "Smite (+1 Defense)"));
 
 console.log("--- the chain and the pickers in the code");
 const mv = src("module/move.mjs"), dm = src("module/damage.mjs"), ac = src("module/actions.mjs"), dt = src("module/data.mjs");

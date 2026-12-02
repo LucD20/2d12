@@ -12,7 +12,7 @@ for (const n of ["Combat", "Combatant", "Actor", "Item", "ChatMessage", "TokenDo
 globalThis.Hooks = { on() {}, once() {} }; globalThis.CONFIG = { Canvas: {} }; globalThis.game = { settings: { get: () => false }, user: { isGM: true } };
 
 // 1. The settings' fields in the data model
-const data = src("module/data.mjs"), s0 = data.indexOf("type: choice(TWOD12.effectSettings"), block = data.slice(s0, data.indexOf("}));", s0));
+const data = src("module/data.mjs"), s0 = data.indexOf("const settingsField = () =>"), block = data.slice(s0, data.indexOf("}));", s0));
 const { docs } = await import(ROOTURL + "tools/content.mjs");
 const keys = new Set();
 for (const d of docs) for (const st of d.system?.settings ?? []) for (const k of Object.keys(st)) keys.add(k);

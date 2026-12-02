@@ -1,4 +1,4 @@
---- the setting: what it becomes on the creature (appliedFlags)
+--- the setting: what it becomes as canonical rules (rulequery.mjs)
 dmgMods [{"kind":"resist","sub":"Fi","n":3},{"kind":"weak","sub":"Ho","n":2},{"kind":"immune","sub":"Co","n":0}] | freqMore ["encounter"] (no subtype or a 0 Resist: nothing)
 The creature has Resist 3 Fire. | Resistance Fire 3
 The creature has Weak 2 Holy. | Weakness Holy 2

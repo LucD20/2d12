@@ -139,7 +139,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isEffect: t === "effect",
       styled: t !== "species",   // v0.0.168: the sheet's look (parchment, dark text); v0.0.185: Class too, Species keeps the old one until it is redone
       durationChoices: TWOD12.durationTypes,
-      settingChoices: TWOD12.effectSettings,
       weaponUses: TWOD12.weaponUses,   // v0.0.207
       // v0.0.355 (the audit's D38): the old settings rows (settingsList) were built on every render and read by no template since v0.0.323: gone
       isAction: t === "action",

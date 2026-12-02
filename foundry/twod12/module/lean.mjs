@@ -5,6 +5,7 @@
 // stays the square it is in: flags.twod12.lean = { corner, home: { x, y } } remembers it (homePos). The nudge is not a move (options.twod12Lean).
 // It ends with the Leaning condition, when the token really moves, or when you click the chosen corner again (back to the best corner).
 import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
+import { hasCore, effectRules } from "./rulequery.mjs";
 const F = "twod12";
 export const LEAN_NUDGE = 0.4;   // the fallback: toward the corner but still inside its own square (when walls don't allow more)
 export const LEAN_OVER = 0.1;   // how far PAST the corner the viewpoint goes (in squares), so you can see around a wall that ends at the corner
@@ -108,6 +109,9 @@ function dot(g, r, color, alpha) {
   if (typeof g.beginFill === "function") { g.lineStyle(2, 0xffffff, 0.95); g.beginFill(color, alpha); g.drawCircle(0, 0, r); g.endFill(); }   // Pixi
   else { g.circle(0, 0, r); g.fill({ color, alpha }); g.stroke({ width: 2, color: 0xffffff, alpha: 0.95 }); }   // PixiJS 8
 }
+const hasCornerPeek = a => hasCore(a, "cornerPeek") || !!a?.statuses?.has?.("leaning");
+const isCornerPeekFx = e => effectRules(e).some(r => r.kind === "core" && r.behavior === "cornerPeek") || !!e?.statuses?.has?.("leaning");
+
 function drawCorners() {
   if (!canvas?.ready || !canvas.grid?.isSquare) return;
   if (!layer || layer.destroyed) { layer = new PIXI.Container(); (canvas.interface ?? canvas.stage).addChild(layer); }
@@ -115,7 +119,7 @@ function drawCorners() {
   const s = canvas.grid.size;
   for (const t of canvas.tokens?.controlled ?? []) {
     const d = t.document;
-    if (!t.actor?.statuses?.has?.("leaning") || !d?.isOwner) continue;
+    if (!hasCornerPeek(t.actor) || !d?.isOwner) continue;
     const home = homePos(d), w = d.width * s, h = d.height * s, cur = leanOf(d)?.corner;
     for (const [k, [cx, cy]] of Object.entries(CORNERS)) {
       const g = new PIXI.Graphics();
@@ -136,13 +140,13 @@ export function registerLeanHooks() {
   Hooks.on("canvasTearDown", () => { layer = null; });
   Hooks.on("createActiveEffect", (effect, options, userId) => {
     const a = effect.parent;
-    if (!effect.statuses?.has?.("leaning") || a?.documentName !== "Actor" || !a.isOwner || (game.user.isGM && userId !== game.user.id)) return;
+    if (!isCornerPeekFx(effect) || a?.documentName !== "Actor" || !a.isOwner || (game.user.isGM && userId !== game.user.id)) return;
     if (docsOf(a).length) ui.notifications.info("Leaning: click a corner of your square on the map to lean toward it.");
   });
   // Leaning ends: the token goes back to its square (done by the active GM, who can always do it).
   Hooks.on("deleteActiveEffect", async effect => {
     const a = effect.parent;
-    if (!game.user.isActiveGM || !effect.statuses?.has?.("leaning") || a?.documentName !== "Actor" || a.statuses?.has?.("leaning")) return;
+    if (!game.user.isActiveGM || !isCornerPeekFx(effect) || a?.documentName !== "Actor" || hasCornerPeek(a)) return;
     for (const d of docsOf(a)) if (leanOf(d)) await leanHome(d).catch(e => console.warn("twod12 | Leaning ends", e));
   });
   // A real move ends the nudge (the token's flag goes in the same update); the nudge itself is not a move.
@@ -154,6 +158,6 @@ export function registerLeanHooks() {
   // After a reload: a token still nudged whose creature is no longer Leaning goes back.
   Hooks.on("canvasReady", async () => {
     if (!game.user.isActiveGM) return;
-    for (const d of canvas.scene?.tokens ?? []) if (leanOf(d) && !d.actor?.statuses?.has?.("leaning")) await leanHome(d).catch(() => {});
+    for (const d of canvas.scene?.tokens ?? []) if (leanOf(d) && !hasCornerPeek(d.actor)) await leanHome(d).catch(() => {});
   });
 }

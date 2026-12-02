@@ -19,6 +19,14 @@ differ):
 
 ## Characters and sheets
 
+### fx-cond-unify · v0.0.606 · Conditions run from editable canonical rules & Called-Out removed
+Do: Start a new world. Open the **Conditions** compendium and inspect **Prone**, **Grabbed**, **Daunted**, **Slowed**, **Quickened**, **Blinded**, and **Lingering** on their Details tabs; then open the Token HUD status palette on an **Orc Warrior** token. Apply **Prone** and **Grabbed** (from **Ogre Chieftain**) to **Aveline** and verify **Prone** blocks Advance/Evade while allowing Crawl/Stand and **Grabbed** links Immobilized + Vulnerable 1 and ends when Ogre Chieftain goes Down.
+Expect: Every Condition displays its real editable canonical rules (plus explicit Core behavior rows where used, like Low posture on Prone or Held in reach on Grabbed); **Called-Out** is absent from the Token HUD status palette; editing a world copy of a Condition (e.g. changing **Vulnerable** or **Slowed**) overrides the compendium version when applied from the Token HUD.
+
+### fx-dynamic-rules · v0.0.606 · Dynamic effects (Feint, @Boon, Exhausted, Down Slowed) work & edit cleanly
+Do: In combat with **Durgan** and an **Orc Warrior**, have **Durgan** use **Feint** on the **Orc Warrior** (Tier 2 or 3) and click the created effect pill in Durgan's HUD; also apply a `@Boon` chip (e.g. from **Goblin Sneak**'s **Dirty Trick** on **Sylwen**) and confirm it applies to Sylwen's next roll and expires cleanly afterward.
+Expect: The Feint and `@Boon` effects display their canonical rules and Ends cleanly in the Applied Effect Details window, apply their Boons/Banes on matching rolls, and expire after the matching Action/roll with no console errors.
+
 ### fx-details-10 · v0.0.605 · Unified 10-kind Details tab, When-it-works gate, and Aura/Zone Guard & repeatable Carries
 Do: Create a test Effect item (or open Aveline's Consecrated Ground Effect). Open its Details tab, click `+ Add rule` to inspect the 4 groups (10 canonical rule kinds), add an Aura rule and confirm both **Guard** and `+ Another carried effect` appear (switch Where it is to On the map to confirm the same rows appear on a Zone), expand **When it works** on any rule, check the new **Ends** rows (Save / Shake Off, Origin state Down/Bloodied/Strained, They leave their square, Origin stops threatening), and expand **Stacking & Exclusivity**.
 Expect: Every pane renders cleanly in both dark and light themes with live colored sentences and plain hover-card preview text; adding a second carried effect or toggling Guard updates the preview text immediately with no console errors.

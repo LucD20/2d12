@@ -12,7 +12,7 @@ globalThis.game = { settings: { get: () => false }, time: { worldTime: 0 }, user
 globalThis.fromUuidSync = () => null;
 void fileURLToPath;
 const R = await import(ROOTURL + "module/condrules.mjs");
-const { appliedFlags } = await import(ROOTURL + "module/appliedflags.mjs");
+const { itemRules, itemEnds } = await import(ROOTURL + "module/rulequery.mjs");
 const E = await import(ROOTURL + "module/effects.mjs");
 const ESC = await import(ROOTURL + "module/escalation.mjs");
 const G = await import(ROOTURL + "module/gen.mjs");
@@ -23,17 +23,24 @@ console.log("--- the conditions pass's eight, as items (tools/content.mjs, the c
 const conds = (docs ?? []).filter(d => d.pack === "conditions" || d.system?.isCondition);
 const want = ["Lingering", "Blinded", "Dazed", "Daunted", "Grabbed", "Sickened", "Staggered", "Taunted"];
 for (const n of want) {
-  const d = conds.find(x => x.name === n), s = d?.system ?? {};
-  const rules = ["whileSeen", "noReactions", "loseAp", "endsWithOrigin"].filter(k => s[k]);
-  console.log(`${n.padEnd(11)} ${d ? "item" : "MISSING"} | valued: ${!!s.valued} | rules: ${rules.join(", ") || "-"} | linked: ${s.linked || "-"} | settings: ${(s.settings ?? []).map(x => x.type + (x.vsOrigin ? `(${x.vsOrigin})` : "") + (x.attrs?.length ? `[${x.attrs.join("/")}]` : "")).join(", ") || "-"}`);
+  const d = conds.find(x => x.name === n), s = d?.system ?? {}, rs = itemRules(s, "effect"), en = itemEnds(s);
+  const flags = [
+    rs.some(r => r.sees) ? "whileSeen" : "",
+    rs.some(r => r.kind === "limit" && r.noReactions === "all") ? "noReactions" : "",
+    rs.some(r => r.kind === "ap" && r.mode === "loseNow") ? "loseAp" : "",
+    en.down?.on ? "endsWithOrigin" : ""
+  ].filter(Boolean);
+  const linked = rs.filter(r => r.kind === "grant" && r.itemType === "effect").map(r => r.itemName || r.item).join(", ");
+  console.log(`${n.padEnd(11)} ${d ? "item" : "MISSING"} | valued: ${!!s.valued} | flags: ${flags.join(", ") || "-"} | linked: ${linked || "-"} | rules: ${rs.map(r => r.kind + (r.vs && r.vs !== "any" ? `(${r.vs})` : "") + (r.filter?.any?.length ? `[${r.filter.any.join("/")}]` : "")).join(", ") || "-"}`);
 }
 
-console.log("--- what the settings become on the creature (appliedFlags)");
-const item = n => { const d = conds.find(x => x.name === n); return { ...d.system, settings: d.system.settings.map(x => ({ attrs: [], all: [], any: [], none: [], from: [], tiers: [], ...x })), expireOn: [] }; };
-const flagsOf = n => appliedFlags(item(n), {});
+console.log("--- what the canonical rules carry on the creature");
+const flagsOf = n => { const d = conds.find(x => x.name === n); return { rules: itemRules(d.system, "effect"), ends: itemEnds(d.system) }; };
 for (const n of ["Daunted", "Taunted", "Sickened", "Staggered", "Dazed", "Grabbed", "Lingering"]) {
   const f = flagsOf(n);
-  console.log(`${n.padEnd(11)} whileSeen ${f.whileSeen} noReactions ${f.noReactions} loseAp ${f.loseAp} endsWithOrigin ${f.endsWithOrigin} | modifiers ${JSON.stringify(f.modifiers.map(m => ({ banes: m.banes, all: m.all, attrs: m.attrs, vsOrigin: m.vsOrigin, byValue: m.byValue })))} | bleeds ${JSON.stringify(f.bleeds)}`);
+  const acts = f.rules.filter(r => r.kind === "act").map(r => ({ banes: r.bb?.banes ?? 0, all: r.filter?.all ?? [], any: r.filter?.any ?? [], vs: r.vs, byValue: !!r.bb?.byValue }));
+  const bleeds = f.rules.filter(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage").map(r => ({ dmg: r.dmg, pool: r.pool, sub: r.sub }));
+  console.log(`${n.padEnd(11)} sees ${f.rules.some(r => r.sees)} noReactions ${f.rules.some(r => r.kind === "limit" && r.noReactions === "all")} loseAp ${f.rules.some(r => r.kind === "ap" && r.mode === "loseNow")} endsWithOrigin ${!!f.ends.down?.on} | acts ${JSON.stringify(acts)} | bleeds ${JSON.stringify(bleeds)}`);
 }
 
 console.log("--- the Banes in a roll (effects.mjs modifierList)");
@@ -53,7 +60,7 @@ const jared = creature("Jared", [applied("t1", "Taunted", flagsOf("Taunted"))]);
 console.log("Taunted by the Ogre: vs the Goblin:", banes(jared, ["strike"], [goblin]), "| vs the Ogre:", banes(jared, ["strike"], [ogre]), "| vs both:", banes(jared, ["strike"], [ogre, goblin]), "| a Check (no target):", banes(jared, ["mind", "__check"], []));
 const rin = creature("Rin", [applied("s1", "Sickened 2", flagsOf("Sickened"), "", 2)]);
 console.log("Sickened 2: a Body Save:", banes(rin, ["body", "__save"], []), "| an Instinct Save:", banes(rin, ["instinct", "__save"], []), "| a Mind Save:", banes(rin, ["mind", "__save"], []), "| a Body Check:", banes(rin, ["body", "__check"], []), "| an attack:", banes(rin, ["strike"], [goblin]));
-console.log("Challenged keeps its [Strike] and counts only against others:", JSON.stringify(((docs ?? []).find(d => d.name === "Challenged")?.system.settings ?? []).map(x => ({ all: x.all, vsOrigin: x.vsOrigin }))));
+console.log("Challenged keeps its [Strike] and counts only against others:", JSON.stringify(itemRules((docs ?? []).find(d => d.name === "Challenged")?.system, "effect").filter(r => r.kind === "act").map(r => ({ all: r.filter.all, vs: r.vs }))));
 
 console.log("--- the pure rules (condrules.mjs)");
 console.log("originOk not:", R.originOk({ vsOrigin: "not" }, "A", ["A"]), R.originOk({ vsOrigin: "not" }, "A", ["B"]), R.originOk({ vsOrigin: "not" }, "A", []), "| only:", R.originOk({ vsOrigin: "only" }, "A", ["A", "B"]), R.originOk({ vsOrigin: "only" }, "A", ["B"]), "| none:", R.originOk({}, "A", []));
@@ -61,8 +68,8 @@ console.log("Dazed 1 with 3 AP:", JSON.stringify(R.dazeSplit(3, 1)), "| Dazed 2 
 const stag = { effects: [applied("g1", "Staggered", flagsOf("Staggered"))] };
 console.log("Staggered: Reactions off:", R.reactionsOff(stag), "| nothing on:", R.reactionsOff({ effects: [] }), "| a disabled one:", R.reactionsOff({ effects: [{ ...stag.effects[0], disabled: true }] }));
 console.log("Bleed's pool: Bo/In", R.bleedPool("", ["body", "instinct"]), "| Mi/Ap", R.bleedPool("", ["mind", "appeal"]), "| [V] (Ap)", R.bleedPool("B", ["appeal"]), "| attrs 'mi/ap':", R.parseAttrs("mi/ap").join(","));
-const bl = applied("b1", "Bleed", { bleeds: flagsOf("Lingering").bleeds, bleed: { dmg: "1d6", pool: "M", sub: "Ho", attrs: ["mind", "appeal"] } });
-console.log("a card's Bleed over the condition's:", JSON.stringify(R.bleedOf(bl)), "->", R.bleedText(R.bleedOf(bl)), "| the bare condition:", R.bleedText(R.bleedOf(applied("b2", "Bleed", { bleeds: flagsOf("Lingering").bleeds }))), "| DC 15:", R.bleedText({ dmg: "2", attrs: ["body", "instinct"], dc: 15 }));
+const bl = applied("b1", "Bleed", { ...flagsOf("Lingering"), bleed: { dmg: "1d6", pool: "M", sub: "Ho", attrs: ["mind", "appeal"] } });
+console.log("a card's Bleed over the condition's:", JSON.stringify(R.bleedOf(bl)), "->", R.bleedText(R.bleedOf(bl)), "| the bare condition:", R.bleedText(R.bleedOf(applied("b2", "Bleed", flagsOf("Lingering")))), "| DC 15:", R.bleedText({ dmg: "2", attrs: ["body", "instinct"], dc: 15 }));
 
 console.log("--- card text that becomes the buttons (gen.mjs convertEffects)");
 for (const t of ["[R] 1d8 Ho; Pushed 2, and Daunted of you for 1 round.", "Daunted of the Grave Wisp (EoT).", "A Strained target also gains Bleed [R] 1d6 Ho (Mi/Ap).", "Bleed 2 (Bo/In; DC 15).",
@@ -94,16 +101,17 @@ console.log("asks its damage (Bleed's window):", want.filter(n => R.hasBleed(con
 const CD = await import(ROOTURL + "module/conditions.mjs");
 const bm = CD.bleedModel({ dmg: "1d6", pool: "", sub: "Ho", attrs: ["mind", "appeal"], dc: 13 }, "Goblin");
 console.log("Bleed's window:", bm.name, "|", bm.sub, "|", JSON.stringify(bm.stats), "| rows:", bm.sections[1].rows.map(r => `${r.label}: ${r.opts.map(o => `${o.l}${o.on ? "*" : ""}`).join("/")}`).join("; "), "| confirm:", bm.confirm, bm.complete, "| empty:", CD.bleedModel({ dmg: "", pool: "", sub: "", attrs: ["body"], dc: 13 }).complete);
-const af = appliedFlags(item("Lingering"), conds.find(x => x.name === "Lingering").system);
-const wb = E.withBleed(af, { dmg: "1d6", pool: "M", sub: "Ho", attrs: ["mind", "appeal"], dc: 15 });
-console.log("a card's Bleed goes into the applied effect's own setting (seen and editable):", JSON.stringify(wb.source.settings.find(x => x.type === "bleed")), "| the turn reads:", JSON.stringify(wb.bleeds[0]));
+const lf = flagsOf("Lingering");
+const wb = E.applyBleedOverride(lf.rules, lf.ends, { dmg: "1d6", pool: "M", sub: "Ho", attrs: ["mind", "appeal"], dc: 15 });
+const wbRule = wb.rules.find(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage");
+console.log("a card's Bleed goes into the applied effect's own rule (seen and editable):", JSON.stringify({ dmg: wbRule.dmg, pool: wbRule.pool, sub: wbRule.sub, dc: wb.ends.save.dcValue, attr: wb.ends.save.attr }));
 const dm = CC.damageCardHtml({ name: "Bleed [V] 1 (Bo/In)", nl: false, noNl: true, note: "Ends with Interact (1 AP) and a Bo/In Save, DC 13.", groups: [{ tier: 0, comps: [{ pool: "B", total: 1, formula: "1" }], riders: [], rows: [0] }], rows: [{ uuid: "x", name: "Grave Wisp" }] });
 console.log("Bleed's card: no ↳ box:", !/cc-rider/.test(dm), "| no Lethal tag:", !/cc-nl/.test(dm), "| the note:", (dm.match(/<div class="cc-dnote">([^<]*)<\/div>/) ?? [])[1]);
 globalThis.fromUuidSync = u => (u.includes("AjaXvWGAPxEypR0a") ? { documentName: "Actor", name: "Grave Wisp" } : null);
 console.log("an origin on the Details tab:", JSON.stringify(R.originView("Scene.s1.Token.AjaXvWGAPxEypR0a.Actor.a1")), "| none:", JSON.stringify(R.originView("")));
 
 console.log("--- v0.0.316 (Lucas on v0.0.315)");
-console.log("the origin is the Action's user (else it asks):", want.filter(n => R.needsOrigin(conds.find(x => x.name === n)?.system)).map(n => `${n} ${!!conds.find(x => x.name === n).system.originFromUser}`).join(", "));
+console.log("the origin is the Action's user (else it asks):", want.filter(n => R.needsOrigin(conds.find(x => x.name === n)?.system)).map(n => `${n} ${R.needsOrigin(conds.find(x => x.name === n)?.system)}`).join(", "));
 const SG = await import(ROOTURL + "module/sightgate.mjs").catch(e => ({ err: e.message }));
 const tk = (id, st = []) => ({ id, actor: { statuses: new Set(st), system: { senses: {} } } });
 console.log("a Blinded observer sees no creature by sight (Hearing is another mode):", SG.canSeeByRules ? SG.canSeeByRules(tk("a", ["blinded"]), tk("b")) : SG.err);

@@ -31,7 +31,7 @@ console.log("wired: spendAP (not for a Reaction):", combat.includes("upd = !reac
 console.log("--- Lingering (the key stays bleed)");
 const C = await import(ROOTURL + "tools/content.mjs");
 const L = C.docs.find(d => d.name === "Lingering" && d.type === "effect");
-console.log("the condition:", L ? `${L.name} | its setting: ${L.system.settings.map(x => x.type).join(", ")} | ${L.system.description.includes("Shake Off Action (1 AP)")}` : "missing", "| no Bleed item:", !C.docs.some(d => d.name === "Bleed"));
+console.log("the condition:", L ? `${L.name} | its rules: ${(L.system.rules ?? []).map(r => `${r.kind}:${r.do || r.trigger || ""}`).join(", ")} | ${L.system.description.includes("Shake Off Action (1 AP)")}` : "missing", "| no Bleed item:", !C.docs.some(d => d.name === "Bleed"));
 const E = await import(ROOTURL + "module/effects.mjs");
 console.log("the status bleed is the condition Lingering:", JSON.stringify(E.COND_NAME), "| the status's name:", src("module/twod12.mjs").includes('const STATUS_NAME = { bleed: "Lingering" };'));
 const R = await import(ROOTURL + "module/condrules.mjs");

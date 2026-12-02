@@ -34,17 +34,21 @@ function creature(name, features = [], { escalation = 0, effects = [], owner = t
     getFlag: (s, k) => flags[k], setFlag: async (s, k, v) => { flags[k] = JSON.parse(JSON.stringify(v)); }, unsetFlag: async (s, k) => { delete flags[k]; },
     getActiveTokens: () => [{ document: { uuid: `Scene.s.Token.${name}` } }], type: "character"
   };
-  a.effects = effects.map(n => { const st = settingsOf(n); const { appliedFlags } = AP; const fl = appliedFlags({ settings: st, description: "", hover: "", expireOn: new Set(), expireAll: false }, null); return { id: `fx${++nid}`, name: n, disabled: false, statuses: new Set(), flags: { [F]: fl }, getFlag: (s, k) => fl[k] }; });
+  a.effects = effects.map(n => { const sys = card(n)?.system ?? {}; const fl = { rules: RQ.itemRules(sys, "effect"), ends: RQ.itemEnds(sys) }; return { id: `fx${++nid}`, name: n, disabled: false, statuses: new Set(), flags: { [F]: fl }, getFlag: (s, k) => fl[k] }; });
   return a;
 }
-const AP = await import(ROOTURL + "module/appliedflags.mjs");
+const RQ = await import(ROOTURL + "module/rulequery.mjs"), FX = await import(ROOTURL + "module/fxrules.mjs");
 const T = (...t) => new Set(t);
 const shot = T("ranged", "projectile", "strike", "weapon");
 const show = list => list.map(b => `${b.effect} +${b.dmg}${b.sub ? " " + b.sub : ""} [${b.pool}]${b.once ? " (once)" : ""}`).join(", ") || "none";
 
 console.log("--- the cards carry settings (no code tests their names)");
-for (const n of ["Font of Mercy", "Radiant Zeal", "Killer's Focus", "Long Draw", "Steady Nerves", "Sharpshooter", "Mark Quarry", "Hunter's Focus"])   // v0.0.360: Marked Quarry's rules are on the Mark Quarry Action
-  console.log((n === "Mark Quarry" ? "Marked Quarry" : n).padEnd(15), (card(n)?.system.settings ?? []).map(x => FD.settingShort({ all: new Set(x.all ?? []), any: new Set(x.any ?? []), none: new Set(x.none ?? []), from: new Set(), tiers: new Set(x.tiers ?? []), ...x, ...(x.all ? { all: new Set(x.all) } : {}) })).join(" | "));
+for (const n of ["Font of Mercy", "Radiant Zeal", "Killer's Focus", "Long Draw", "Steady Nerves", "Sharpshooter", "Mark Quarry", "Hunter's Focus"]) {   // v0.0.360: Marked Quarry's rules are on the Mark Quarry Action
+  const sys = card(n)?.system ?? {};
+  const text = sys.rulesOn ? (sys.rules ?? []).map(r => FX.plainText(FX.sentence(r))).join(" | ")
+    : (sys.settings ?? []).map(x => FD.settingShort({ all: new Set(x.all ?? []), any: new Set(x.any ?? []), none: new Set(x.none ?? []), from: new Set(), tiers: new Set(x.tiers ?? []), ...x, ...(x.all ? { all: new Set(x.all) } : {}) })).join(" | ");
+  console.log((n === "Mark Quarry" ? "Marked Quarry" : n).padEnd(15), text);
+}
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 const code = ["module/actions.mjs", "module/mark.mjs", "module/rally.mjs", "module/effects.mjs", "module/bonus.mjs"].map(src).join("\n");
 console.log("no hasFeature(name) left:", !/hasFeature\(/.test(code), "| paladin.mjs gone:", !fs.existsSync(ROOT + "module/paladin.mjs"), "| Mark Quarry marks by its box:", docs.find(d => d.name === "Mark Quarry").system.marksTarget === true);
@@ -69,7 +73,7 @@ const live = a => {   // applied effects that behave like Foundry's (created, re
   return a;
 };
 console.log("the Features:", ["Killer's Focus", "Radiant Zeal"].map(n => `${n}: ${(card(n)?.system.settings ?? []).map(x => `${x.type} Escalation ${x.minEscalation}`).join(", ")} | Escalation Passive ${card(n)?.system.escalationPassive}`).join(" ; "));
-console.log("the Effects:", ["Killer's Focus", "Radiant Zeal"].map(n => { const d = effectDoc(n).system; return `${n}: ends after ${d.expireOn.join(" + ")}, works at Escalation ${d.minEscalation}`; }).join(" ; "));
+console.log("the Effects:", ["Killer's Focus", "Radiant Zeal"].map(n => { const d = effectDoc(n).system; const exp = d.ends?.action?.filter?.all ?? d.expireOn ?? []; return `${n}: ends after ${exp.join(" + ")}, works at Escalation ${d.minEscalation ?? 0}`; }).join(" ; "));
 const kfa = live(creature("Lonny", ["Killer's Focus"], { escalation: 1 }));
 console.log("its turn at Escalation 1:", await AU.applyTurnStartEffects(kfa), "Effect(s)", kfa.effects.map(e => e.name));
 kfa.system.escalation = 2;

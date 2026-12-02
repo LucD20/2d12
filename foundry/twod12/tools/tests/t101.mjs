@@ -43,5 +43,5 @@ const pack = JSON.parse(fs.readFileSync(ROOT + "packs/_source/conditions/" + fs.
 const imp = JSON.parse(fs.readFileSync(ROOT + "packs/_source/conditions/" + fs.readdirSync(ROOT + "packs/_source/conditions").find(f => /^imperiled/i.test(f)), "utf8"));
 console.log("--- the compendium");
 console.log("Conditions:", fs.readdirSync(ROOT + "packs/_source/conditions").map(f => f.replace(/\..*/, "")).sort().join(", "));
-console.log("Vulnerable: valued", pack.system.valued, "| condition", pack.system.isCondition, "| modifier:", JSON.stringify(pack.system.settings.map(s => ({ against: s.against, boons: s.boons, byValue: s.byValue }))));
-console.log("Imperiled: its own modifiers", JSON.stringify(imp.system.settings), "| applies:", JSON.stringify(imp.system.conditions.map(c => ({ name: c.name, value: c.value, valued: c.valued, uuidOfVulnerable: c.uuid.endsWith(pack._id) }))));
+console.log("Vulnerable: valued", pack.system.valued, "| condition", pack.system.isCondition, "| modifier:", JSON.stringify((pack.system.rules ?? []).filter(r => r.kind === "act").map(r => ({ against: r.dir === "against", boons: r.bb?.boons ?? 0, byValue: !!r.bb?.byValue }))));
+console.log("Imperiled: its own modifiers", JSON.stringify((imp.system.rules ?? []).filter(r => r.kind !== "grant")), "| applies:", JSON.stringify((imp.system.rules ?? []).filter(r => r.kind === "grant").map(r => ({ name: r.itemName, value: r.val, valued: !!r.valued, uuidOfVulnerable: String(r.item ?? "").endsWith(pack._id) }))));

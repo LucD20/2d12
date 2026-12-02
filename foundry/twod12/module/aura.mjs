@@ -2,14 +2,13 @@
 // (the footprint of an Emanation around that creature) and moves with it. A creature inside gains the Aura's Effect as soon as it enters and
 // loses it when it leaves. The origin decides whether it is affected itself. The GM's client keeps the scene's Auras up to date.
 // An Aura is a setting of an Effect or of a passive (Feature or Talent): "Aura N around the creature: [who] inside gain [an Effect]".
-import { evalFormula, refValues } from "./fxrules.mjs";
+import { evalFormula, refValues, normInside } from "./fxrules.mjs";
 import { homePos } from "./lean.mjs";
-import { effectOff } from "./escalation.mjs";
 import { TWOD12 } from "./config.mjs";
 import { perFrame, logOnlyChange } from "./util.mjs";
-import { allEffects } from "./passives.mjs";
 import { tokenDistance } from "./light.mjs";
 import { createEffect, originInfo } from "./effects.mjs";
+import { rulesOfKind, flagOf } from "./rulequery.mjs";
 const F = "twod12";
 
 /** Pure: which creatures are inside which Auras. sources: [{ key, token, aura: { size, who, self } }]; dist(a, b): squares (adjacent: 1); side(t): the disposition. Returns Map(token id -> Map(key -> source)). */
@@ -36,15 +35,16 @@ export function auraPlan(sources, tokens, dist, side) {
 /** The Auras of the creatures in the scene: one for each Aura setting of each effect or passive that is on. */
 function sourcesOf(tokens) {
   const out = [];
-  for (const t of tokens) for (const e of allEffects(t.actor)) {
-    if (effectOff(t.actor, e) || e.getFlag?.(F, "auraFrom")) continue;
-    (e.getFlag?.(F, "auras") ?? []).forEach((aura0, i) => {
-      // v0.0.323 (PACK EFFECT-SHEET): a formula size ("@origin.pow"): the effect's origin's values (else the creature's own), at least 1
-      let aura = aura0;
-      if (aura0.formula) { let o = null; try { o = e.origin ? fromUuidSync(e.origin) : null; } catch (err) { o = null; } const oa = o?.documentName === "Actor" ? o : o?.actor ?? t.actor;
-        aura = { ...aura0, size: Math.max(1, Math.trunc(Number(evalFormula(aura0.formula, { origin: refValues(oa), target: refValues(t.actor) }).value) || 1)) }; }
+  for (const t of tokens) {
+    for (const { rule: r, effect: e, index: i } of rulesOfKind(t.actor, "aura")) {
+      if (flagOf(e, "auraFrom")) continue;
+      let o = null; try { o = e.origin ? fromUuidSync(e.origin) : null; } catch (err) { o = null; }
+      const oa = o?.documentName === "Actor" ? o : o?.actor ?? t.actor;
+      const size = Math.max(1, Math.trunc(Number(evalFormula(String(r.size || "1"), { origin: refValues(oa), target: refValues(t.actor) }).value) || 1));
+      const rows = normInside(r.inside), c0 = rows.carries?.find(c => c.on && c.fx) ?? rows.carry;
+      const aura = { size, formula: String(r.size || "1"), who: c0?.who || "allies", self: !!c0?.self, fxUuid: c0?.on ? (c0.fx || "") : "", show: r.show !== false, outline: r.outline || "", fill: r.fill || "", rows };
       out.push({ key: `${t.actor.uuid}|${e.id}|${i}`, token: t, aura });
-    });
+    }
   }
   return out;
 }

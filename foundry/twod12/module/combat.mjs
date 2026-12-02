@@ -13,6 +13,8 @@ import { forgetRestored } from "./effects.mjs";
 import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { payReaction } from "./sheetmodel.mjs";
 import { activeHooks } from "./hooks.mjs";
+import { rulesOfKind, effectRules } from "./rulequery.mjs";
+import { evalFormula, refValues } from "./fxrules.mjs";
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
 
@@ -26,14 +28,37 @@ export function conditionValue(actor, id) {
   for (const e of actor?.effects ?? []) if (!e.disabled && e.statuses?.has?.(id)) v = Math.max(v, Math.max(1, Math.trunc(Number(e.getFlag?.(F, "value"))) || 1));
   return v;
 }
-/** Slowed: the highest of the creature's Slowed effects (Desperate, Dying and Shattered add one as a rider: down.mjs), +1 while Imperiled. */
-export function slowedOf(actor) {
-  let v = conditionValue(actor, "slowed");
-  if (actor?.statuses?.has?.("imperiled")) v += 1;
-  return v;
+function apRuleAmount(actor, r, val) {
+  const n = Math.trunc(Number(evalFormula(r.amount, { origin: refValues(actor), target: refValues(actor) }).value) || 0);
+  return r.byValue ? n * val : n;
 }
-/** Quickened N raises the most AP the creature can have and what it regains at the start of its turn. */
-export const quickenedOf = actor => conditionValue(actor, "quickened");
+/** Slowed: highest negative `ap` (`regain`) penalty across active effects/passives, plus any additive Slowed (e.g. Imperiled's Slowed 1). */
+export function slowedOf(actor) {
+  let maxNeg = 0, extra = 0;
+  const apRules = rulesOfKind(actor, "ap").filter(x => x.rule.mode === "regain");
+  for (const { rule, value } of apRules) {
+    const amt = apRuleAmount(actor, rule, value);
+    if (amt < 0) {
+      if (rule.byValue) maxNeg = Math.max(maxNeg, -amt);
+      else extra += -amt;
+    }
+  }
+  if (!apRules.length) {
+    maxNeg = conditionValue(actor, "slowed");
+    if (actor?.statuses?.has?.("imperiled")) extra += 1;
+  }
+  return maxNeg + extra;
+}
+/** Quickened: highest positive `ap` (`turnStart`) bonus across active effects/passives. */
+export function quickenedOf(actor) {
+  let best = 0;
+  const apRules = rulesOfKind(actor, "ap").filter(x => x.rule.mode === "turnStart");
+  for (const { rule, value } of apRules) {
+    const amt = apRuleAmount(actor, rule, value);
+    if (amt > 0) best = Math.max(best, amt);
+  }
+  return best || (!apRules.length ? conditionValue(actor, "quickened") : 0);
+}
 /** The most AP a creature can have: 4 + Quickened - Slowed (Slowed also lowers the most AP, so Quickened 1 and Slowed 2 make it 3). */
 /** A creature's AP a turn before conditions: 4, or its own (a Minion has 3: the Bestiary). The Reaction Point is apart. */
 export const baseAP = actor => Number(actor?.system?.apPerTurn) || AP_PER_TURN;
@@ -55,10 +80,10 @@ export const rapAtRegain = c => rapMaxOf(c);
 /** Pure: how a Reaction's cost is paid: the Reaction Point first, then AP (kept from the turn, or the turn's own). { fromRap, fromAp } */
 export { payReaction };   // v0.0.297: the one AP rule lives in sheetmodel.mjs (pure), with versionCant
 
-/** Imperiled ends at the start of the creature's turn: it gets back to safety, to a legal square next to the hazard. */
+/** Imperiled (`core: "hazardRescue"`) ends at the start of the creature's turn: it gets back to safety, to a legal square next to the hazard. */
 export async function climbUp(c) {
   const a = c?.actor;
-  const ids = (a?.effects ?? []).filter(e => e.statuses?.has?.("imperiled")).map(e => e.id);
+  const ids = (a?.effects ?? []).filter(e => !e.disabled && (effectRules(e).some(r => r.kind === "core" && r.behavior === "hazardRescue") || e.statuses?.has?.("imperiled"))).map(e => e.id);
   if (!ids.length) return;
   await a.deleteEmbeddedDocuments("ActiveEffect", ids);
   await ChatMessage.create({ content: sysLine("fa-person-falling-burst", `<b>${esc(c.name)}</b> gets back to safety. Imperiled ends (they were Slowed 1 for this turn).`) });
@@ -396,7 +421,7 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   try { const { dazeAtTurnStart } = await import("./conditions.mjs"); await dazeAtTurnStart(c); } catch (e) { console.warn("twod12 | Dazed", e); }   // the rest of a Dazed
   const a = c.actor;
   if (slowed && a?.isOwner) {
-    const cardSlowed = [...(a.effects ?? [])].filter(e => e.statuses?.has?.("slowed") && e.getFlag?.(F, "rider") !== "down").map(e => e.id);
+    const cardSlowed = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "rider") !== "down" && (effectRules(e).some(r => r.kind === "ap" && r.mode === "regain" && r.endAfterSpend) || e.statuses?.has?.("slowed"))).map(e => e.id);
     if (cardSlowed.length) await a.deleteEmbeddedDocuments("ActiveEffect", cardSlowed);
   }
   return true;

@@ -26,10 +26,10 @@ for (const p of C.pcs) {
 
 console.log("--- Take Aim");
 const ta = doc("effect", "Take Aim").system;
-console.log("self, EoT:", ta.selfApplied, ta.duration.type, "| ends on leaving the square:", JSON.stringify(ta.expireOn), "| settings:", ta.settings.map(s => `${s.type}${s.boons ? ` ${s.boons}` : ""}${s.ignoreRule ? ` ${s.ignoreRule}` : ""} [${s.all}]`).join("; "));
+console.log("self, EoT:", ta.selfApplied, ta.ends?.time?.mode ?? ta.duration?.type, "| ends on leaving the square:", !!ta.ends?.leave?.on, "| rules:", (ta.rules ?? []).map(r => `${r.kind}${r.bb?.on ? ` ${r.bb.boons}b` : ""}${r.ign?.on ? " ign" : ""} [${r.filter?.all ?? []}]`).join("; "));
 console.log("its Ends read:", R.endsSentence(ta.ends ?? R.migrate(ta, "effect").ends));
 console.log("the Requirement is the one Foundry checks (hooks.mjs needsStayed):", (await import(ROOTURL + "module/hooks.mjs")).needsStayed(doc("action", "Take Aim").system.requirements));
-console.log("leaving the square ends it (hooks.mjs), not a still movement:", src("module/hooks.mjs").includes('if (actor.getFlag(F, "stillMove")) return;') && src("module/hooks.mjs").includes('.includes("__leave")'));
+console.log("leaving the square ends it (hooks.mjs), not a still movement:", src("module/hooks.mjs").includes('if (actor.getFlag(F, "stillMove")) return;') && src("module/hooks.mjs").includes("effectEnds(e).leave.on"));
 
 console.log("--- Rime Strike");
 const rs = doc("action", "Rime Strike").system;

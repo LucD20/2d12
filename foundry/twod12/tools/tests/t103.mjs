@@ -64,9 +64,9 @@ const old = { settings: [
 const mig = M.migrateSettings(JSON.parse(JSON.stringify(old)));
 console.log(mig.settings.map(x => `${x.type}${x.type === "boonbane" ? ` ${x.boons}b/${x.banes}n E${x.empowered}${x.against ? " against" : ""}` : x.type === "damagestep" ? ` E${x.empowered}/F${x.enfeebled} all=${x.all}` : ""} min=${x.minEscalation}`).join(" | "));
 console.log("running it again changes nothing:", JSON.stringify(M.migrateSettings(JSON.parse(JSON.stringify(mig)))) === JSON.stringify(mig), "| a setting already saved \"always\" keeps it:", M.migrateSettings({ settings: [{ type: "note", minEscalation: 0 }], passiveEscalation: 2 }).settings[0].minEscalation);
-const AF = await import(ROOTURL + "module/appliedflags.mjs");
-const fl = AF.appliedFlags({ settings: mig.settings.slice(0, 2).map(x => ({ ...blank, ...x, all: S(x.all), any: S(x.any), none: S(x.none) })), description: "", expireOn: S([]), expireAll: false }, {});
-console.log("applied (the same flags the rolls read):", JSON.stringify(fl.modifiers.map(m => [m.boons, m.banes, m.empowered, m.enfeebled, m.all.join("+")])));
+const RQ = await import(ROOTURL + "module/rulequery.mjs");
+const fl = RQ.itemRules({ settings: mig.settings.slice(0, 2).map(x => ({ ...blank, ...x, all: S(x.all), any: S(x.any), none: S(x.none) })) });
+console.log("applied (the canonical rules the rolls read):", JSON.stringify(fl.map(r => [r.bb?.on ? r.bb.boons : 0, r.bb?.on ? r.bb.banes : 0, r.emp?.on ? r.emp.emp : 0, r.emp?.on ? r.emp.enf : 0, (r.filter?.all ?? []).join("+")])));
 const sheet = fs.readFileSync(ROOT + "module/item-sheet.mjs", "utf8");
 const stl = fs.readFileSync(ROOT + "templates/parts/settings.hbs", "utf8");
 console.log("the editor: its own setting type:", stl.includes("{{#if isDamageStep}}") && fs.readFileSync(new URL("../../module/fxrules.mjs", import.meta.url), "utf8").includes('case "damagestep": add("act"'), "| no Empowered inputs under Boons and Banes:", stl.indexOf('data-field="empowered"') > stl.indexOf("{{#if isDamageStep}}"));

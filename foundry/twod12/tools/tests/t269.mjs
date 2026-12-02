@@ -44,7 +44,7 @@ console.log("Shifting Aim's / Blade and Bow's Boons are rolled:", src("module/ro
 console.log("a retarget keeps the hands' Banes, the At-will Bane and the hooks:", A.includes('"syn:hand", "syn:atwill", "syn:onehand"].includes(id) || id.startsWith("syn:hook:")'));
 console.log("the weapon settled before the dialog (a Shot from a bow):", A.includes('const fit = it.traits.has("projectile") ? candidates.filter(w => hasProp(w, "projectile"))'));
 console.log("One More Arrow only on a rolled [W] Tier:", A.includes("rolledTiers.some(t => (version[`t${t}`] ?? []).some(i => i.useW))"));
-console.log("Call Out helps the caller's allies, not the caller:", src("module/senses.mjs").includes("const isCaller = !!callerActor && observer.actor?.uuid === callerActor.uuid;"));
+console.log("perceiveShift excludes origin when shiftExcludeOrigin is set:", src("module/senses.mjs").includes("if (r.shiftExcludeOrigin && by)"));
 console.log("Thrill of the Kill: the author noted before the damage, enemies only:", src("module/damage.mjs").indexOf("noteHurtBy(actor, by)") < src("module/damage.mjs").indexOf("if (Object.keys(upd).length) await writeDamage(actor, upd);") && src("module/mark.mjs").includes("!(dw * da < 0)"));
 console.log("Volley's Burst within the weapon's range:", card("Volley").system.areaCfg?.withinRange);
 

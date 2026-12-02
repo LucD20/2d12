@@ -75,10 +75,16 @@ console.log("--- 2. Disabled Empowered and disabled Vulnerable ignored");
 
 console.log("--- 3. useOnceModifiers marks both oncePerRound and spend in one pass");
 {
-  const bothFx = mkFx("b1", "Test Buff", { spendable: ["r1"], spent: [], modifiers: [{ against: false, boons: 1, banes: 0, oncePerRound: true, spend: true, ruleId: "r1", all: ["strike"], any: [], none: [] }] });
+  const bothFx = mkFx("b1", "Test Buff", {
+    spent: [],
+    rules: [
+      { id: "r0", kind: "act", dir: "by", uses: "round", filter: { all: ["strike"], any: [], not: [] }, bb: { on: true, boons: 1, banes: 0 } },
+      { id: "r1", kind: "act", dir: "by", uses: "next", filter: { all: ["strike"], any: [], not: [] }, bb: { on: true, boons: 1, banes: 0 } }
+    ]
+  });
   const a = mkActor("A", [bothFx]);
   globalThis.game.combat = { started: true, round: 1, turn: 0, turns: [{ actor: a }] };
-  await FX.useOnceModifiers(a, new Set(["strike"]), [], null, ["b1:0"]);
+  await FX.useOnceModifiers(a, new Set(["strike"]), [], null, ["b1:0", "b1:1"]);
   console.log("fxOnce recorded:", Object.keys(a.getFlag("twod12", "fxOnce") ?? {}).length === 1, "| spend deleted effect:", !!bothFx._deleted);
   globalThis.game.combat = null;
 }

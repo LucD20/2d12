@@ -3,6 +3,7 @@
 // who can't see in it. A token that is not seen may still be heard (the Hearing ripple, see senses.mjs).
 import { tokenLight, seenLight, lightAt, darknessDetail, sceneDarkness, tokenSquares, LIGHT_NAMES } from "./light.mjs";
 import { modeList } from "./modes.mjs";
+import { rulesOfKind, effectRules } from "./rulequery.mjs";
 
 /** Does the observer see this token by the rules? Its own token and tokens without a creature are not judged here. */
 export function canSeeByRules(observer, target) {
@@ -10,7 +11,8 @@ export function canSeeByRules(observer, target) {
   // v0.0.316 (Lucas: Blinded hid the Hearing ripple too): Blinded is the system's own status, not Foundry's blind one; it only stops these
   // sight modes here, so the Hearing mode (senses.mjs) still shows what the creature hears
   const st = observer.actor.statuses, blindId = globalThis.CONFIG?.specialStatusEffects?.BLIND;
-  if (st?.has?.("blinded") || st?.has?.("unconscious") || (blindId && st?.has?.(blindId))) return false;
+  const noSight = rulesOfKind(observer.actor, "sense").some(x => x.rule.sight === "none");
+  if (noSight || st?.has?.("blinded") || st?.has?.("unconscious") || (blindId && st?.has?.(blindId))) return false;
   return seenLight(tokenLight(target), observer.actor.system?.senses ?? {}) !== "dark";
 }
 
@@ -94,7 +96,7 @@ const CHANGES = {
   updateActor: (d, ch) => !!ch?.system?.senses || Object.keys(ch?.flags?.twod12 ?? {}).some(k => /^(-=)?(pointedOut|hide)$/.test(k)),   // v0.0.530: Point Out's ripple
   createWall: () => true, deleteWall: () => true, updateWall: (d, ch) => !!ch?.flags?.twod12 || "c" in (ch ?? {})   // v0.0.525: a thick wall blocks Hearing
 };
-const hasPerception = e => ["unsensed", "hidden", "obscured", "unconscious", "blinded"].some(s => e?.statuses?.has?.(s));
+const hasPerception = e => ["unsensed", "hidden", "obscured", "unconscious", "blinded", "half-blinded"].some(s => e?.statuses?.has?.(s)) || effectRules(e).some(r => r.kind === "sense" && (r.sight || r.perceiveShift));
 export function registerSightRefresh() {
   if (typeof Hooks === "undefined") return null;
   let timer = null;

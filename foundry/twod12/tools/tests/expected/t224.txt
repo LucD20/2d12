@@ -39,8 +39,8 @@ Lasts until an Instinct Save (DC 15) with Interact (1 AP) ends it. | {"time":"of
 Lasts until a Save with the better of Mind / Appeal (the origin's DC) at the end of their turn ends it. | {"time":"off","save":"Mind / Appeal, the origin's DC, end of turn","down":"off","action":"off"}
 Lasts until they use a [Strike] Action. | {"time":"off","save":"off","down":"off","action":"a [Strike] Action"}
 Lasts until Ogre Chieftain goes Down, or until they use any Action. | {"time":"off","save":"off","down":"Ogre Chieftain","action":"any Action"}
---- migration: every Effect, Feature and Talent of the packs, old settings -> rules -> settings, read the same (appliedFlags)
-22 items migrated; differ: none; notes: none
+--- canonical rules across every Effect, Feature and Talent of the packs
+25 items checked; differ: none
 one per old block: 
   Boons and Banes vs marked, first each round: act[bb]
   Empowered and Enfeebled: act[emp]
@@ -74,7 +74,7 @@ the picker's Roll group: Appeal, Arms, Attack, Attribute Action, Body, Check, In
 dice in damage: {"ok":true,"value":"1d6 + 3","error":""} | words: the origin's Power Modifier + 2 | old names: @target.pow + 2 -> power + 2
 --- Next one only: spent rules; the effect ends when every spendable rule is spent
 none spent: false | a: false | a and b (the Movement limit is passive): true | only passive rules: false
-compiled: spend on the settings: boonbane spend true a, damagestep spend true b | flags spendable: ["a","b"]
+compiled: spend on the settings: boonbane spend true a, damagestep spend true b | spendableIds: ["a","b"]
 --- named bonuses (the book's Stacking): different names add, the same name the highest, an unnamed one never adds to another
 Support 1 + Field 1: 2 | Support 1 + Support 2: 2 | unnamed 2 + unnamed 1: 2 | unnamed 2 + Support 1: 2 | unnamed 1 + Support 1 + Field 1: 2 | with a -1 penalty: 0
 --- Increase by (Empowered and Enfeebled)

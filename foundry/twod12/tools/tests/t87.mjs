@@ -250,7 +250,9 @@ console.log("Evade in the Basic Actions:", BASIC_ACTIONS.safeMovement.versions.m
 // ------------------------------------------------------------------------------------------------ the compendium's Prone
 const fs = await import("node:fs");
 const prone = JSON.parse(fs.readFileSync(ROOT + "packs/_source/conditions/" + fs.readdirSync(ROOT + "packs/_source/conditions").find(f => /Prone/i.test(f) && /\.json$/.test(f)), "utf8"));
-console.log("\nthe Prone effect:", strip(prone.system.description), "| Hindered linked:", JSON.stringify(prone.system.linked ?? ""), "| settings:", prone.system.settings.map(x => `${x.type} ${x.boons ?? 0}b ${x.banes ?? 0}n`).join(", "));
+const proneGrants = (prone.system.rules ?? []).filter(r => r.kind === "grant" && r.itemType === "effect").map(r => r.itemName || r.item).join(", ");
+const proneActs = (prone.system.rules ?? []).filter(r => r.kind === "act" && r.bb?.on);
+console.log("\nthe Prone effect:", strip(prone.system.description), "| Hindered linked:", JSON.stringify(proneGrants), "| rules:", proneActs.map(r => `act ${r.bb.boons ?? 0}b ${r.bb.banes ?? 0}n`).join(", "));
 // ------------------------------------------------------------------------------------------------ v0.0.292 (PACK ROLL-DIALOG): the new roll dialog
 console.log("\n--- the new roll dialog (v0.0.292): the same rolls through it, and its named sources on the card");
 {

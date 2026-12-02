@@ -11,12 +11,12 @@ globalThis.fromUuidSync = () => null;
 const SM = await import(ROOT + "module/sheetmodel.mjs");
 const { creatureDamageLines, dmgModsOf } = await import(ROOT + "module/ccdamage.mjs");
 const DL = await import(ROOT + "module/dmglines.mjs");
-const { appliedFlags } = await import(ROOT + "module/appliedflags.mjs");
+const { itemRules } = await import(ROOT + "module/rulequery.mjs");
 
 const setting = (kind, sub, n) => ({ type: "resist", rwKind: kind, dmgSub: sub, rwValue: n, attrs: [], all: [], any: [], none: [], tiers: [], from: [] });
 const item = (id, type, name, system) => ({ id, type, name, uuid: `Actor.a.Item.${id}`, system, getFlag: () => undefined });
 const effect = (id, name, settings, duration, remaining) => {
-  const flags = { ...appliedFlags({ settings, description: "", hover: "", expireOn: new Set(), expireAll: false }, null), duration, remaining };
+  const flags = { rules: itemRules({ settings }), duration, remaining };
   return { id, name, uuid: `Actor.a.ActiveEffect.${id}`, disabled: false, statuses: new Set(), flags: { twod12: flags }, getFlag: (s, k) => (s === "twod12" ? flags[k] : undefined) };
 };
 const actor = (o = {}) => {

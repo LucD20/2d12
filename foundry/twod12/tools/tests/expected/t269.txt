@@ -17,7 +17,7 @@ Shifting Aim's / Blade and Bow's Boons are rolled: true
 a retarget keeps the hands' Banes, the At-will Bane and the hooks: true
 the weapon settled before the dialog (a Shot from a bow): true
 One More Arrow only on a rolled [W] Tier: true
-Call Out helps the caller's allies, not the caller: true
+perceiveShift excludes origin when shiftExcludeOrigin is set: true
 Thrill of the Kill: the author noted before the damage, enemies only: true
 Volley's Burst within the weapon's range: normal
 --- the Paladin

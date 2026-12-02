@@ -16,7 +16,7 @@ export const lingeringChoices = list => [{ id: "__add", label: "Add another Ling
 export const STATUS_GROUPS = [
   { key: "health", label: "Health", ids: ["bloodied", "dead", "desperate", "dying", "shattered", "strained", "unconscious"] },
   { key: "movement", label: "Movement", ids: ["grabbed", "hindered", "immobilized", "leaning", "prone", "slowed", "squeezing"] },
-  { key: "senses", label: "Senses", ids: ["blinded", "called-out", "half-blinded", "hidden", "obscured", "unsensed"] },
+  { key: "senses", label: "Senses", ids: ["blinded", "half-blinded", "hidden", "obscured", "unsensed"] },
   { key: "harmful", label: "Harmful", ids: ["daunted", "dazed", "exhausted", "imperiled", "bleed", "pressed", "sickened", "staggered", "taunted", "vulnerable"] },
   { key: "helpful", label: "Helpful", ids: ["empowered", "quickened"] }
 ];

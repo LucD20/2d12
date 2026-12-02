@@ -2,8 +2,8 @@
 // creature it perceives becomes one, so the system says so in the chat (a system line), and the class's Escalation hooks read them: an "Escalation hook"
 // setting on a Feature (Kindled Wrath: an ally within 5 squares becomes Bloodied or goes Down; Thrill of the Kill: the mark goes Down, mark.mjs).
 // The active GM's client does it after a damage update.
-import { allEffects } from "./passives.mjs";
-import { effectOff, raiseEscalation, escalationOf, elitePhases } from "./escalation.mjs";
+import { rulesOfKind, shortName } from "./rulequery.mjs";
+import { raiseEscalation, escalationOf, elitePhases } from "./escalation.mjs";
 import { tokenDistance } from "./light.mjs";
 import { areEnemies } from "./engaged.mjs";
 const F = "twod12";
@@ -17,12 +17,12 @@ export function stateChanges(before, after) {
   return out;
 }
 
-/** The Escalation hooks of a creature's Features and Talents that work now: [{ when, range, source }]. */
+/** The Escalation hooks of a creature's Features, Talents and effects that work now: [{ when, range, source }]. */
 export function escHooksOf(actor) {
   const out = [];
-  for (const e of allEffects(actor)) {
-    if (effectOff(actor, e)) continue;
-    for (const h of e.getFlag(F, "escHooks") ?? []) out.push({ ...h, source: String(e.name ?? "").replace(/^\s*Effect:\s*/i, "") });
+  for (const { rule: r, effect: e } of rulesOfKind(actor, "moment")) {
+    if (r.do !== "escalation") continue;
+    out.push({ when: r.trigger || "allyState", range: Number(r.range) || 0, source: shortName(e.name) });
   }
   return out;
 }
@@ -41,12 +41,14 @@ function allyWithin(hooked, other, range) {
   return false;
 }
 
-/** A creature became Bloodied or Strained, or went Down: say so, and run the "an ally within N squares" hooks of the creatures in the combat. */
+/** A creature became Bloodied or Strained, or went Down: run origin-state expiries and Escalation hooks. */
 export async function onStateChange(actor, words) {
   if (!words.length) return;
-  // v0.0.418 (Lucas, playtest 5, C3, C5): no "is Bloodied / Strained / Down" line any more (the HP bars and the token show it); the hooks still run
-  // v0.0.314: Grabbed (an effect that ends with its origin) ends when the holder goes Down
-  if (words.includes("Down")) { try { const { endHeldBy } = await import("./conditions.mjs"); await endHeldBy(actor); } catch (e) { console.warn("twod12 | Grabbed", e); } }
+  for (const w of words) {
+    if (["Down", "Bloodied", "Strained"].includes(w)) {
+      try { const { endHeldBy } = await import("./conditions.mjs"); await endHeldBy(actor, w.toLowerCase()); } catch (e) { console.warn("twod12 | origin state end", e); }
+    }
+  }
   if (words.includes("Down")) { try { await (await import("./areafx.mjs")).endZonesOfOrigin(actor); } catch (e) { console.warn("twod12 | Zones", e); } }   // v0.0.327: a Zone's "Origin goes Down"
   const combat = game.combat;
   if (!combat?.started) return;

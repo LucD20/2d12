@@ -3,7 +3,7 @@
 <i class="fa-solid fa-hand lb-ic"></i><span class="lb-text" style="--n:3">Pushed 1</span><span class="lb-side lb-opts"><button type="button" class="lb-opt" data-id="0">Goblin &lt;Boss&gt;</button></span><span class="lb-acts"><button type="button" class="lb-go" data-id="__done"><i class="fa-solid fa-check"></i> Done</button><span class="lb-sp"></span><button type="button" class="lb-give" data-id="__cancel">Stop</button></span>
 the who picker and the Push picker use the bar, not DialogV2: true true
 --- the light setting
-schema fields: lightAlpha true, lightAnim true, lightSpeed true, lightIntensity true | applied and restored: true | editable: true | a new setting starts at Foundry's defaults: true
+schema fields: lightAlpha true, lightAnim true, lightSpeed true, lightIntensity true | applied and restored: true | editable: true | a new light rule starts at Foundry's defaults: true
 Smite's lights: 
 --- the Push line and the icons
 the line names who pushes (v0.0.404: "X was Pushed Y by Z"; v0.0.461: the unused "away from" text removed): true | from:target passes the user: true

@@ -37,7 +37,7 @@ console.log("--- 4. Feint: 1 Boon on a Tier 2, 2 Boons on a Tier 3");
 const FX = await import(ROOTURL + "module/effects.mjs");
 const made = [];
 const pc = { uuid: "A.d", name: "Durgan", isOwner: true, effects: [], createEmbeddedDocuments: async (t, docs) => { made.push(...docs); return docs; } };
-for (const tier of [2, 3]) { made.length = 0; await FX.applyFeintEffect(pc, { uuid: "A.o", name: "Orc Warrior" }, tier); const m = made[0]?.flags?.twod12?.modifiers?.[0] ?? {}; console.log(`Tier ${tier}: ${made[0]?.flags?.twod12?.description} | Boons ${m.boons} | Favored ${!!m.favored}`); }
+for (const tier of [2, 3]) { made.length = 0; await FX.applyFeintEffect(pc, { uuid: "A.o", name: "Orc Warrior" }, tier); const bb = made[0]?.flags?.twod12?.rules?.[0]?.bb ?? {}; console.log(`Tier ${tier}: ${made[0]?.flags?.twod12?.description} | Boons ${bb.boons} | Favored ${!!bb.favored}`); }
 const BD = (await import(ROOTURL + "module/basic-data.mjs")).BASIC_ACTIONS.feint.versions[0];
 console.log("the card:", BD.x2, "|", BD.x3);
 

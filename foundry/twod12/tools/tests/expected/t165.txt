@@ -1,6 +1,6 @@
---- the setting becomes flags
-[{"when":"encounter","to":"owners","text":"choose a creature to mark. Target it and use your marking Action:","action":"Mark Quarry","ap":0},{"when":"markDown","to":"owners","text":"your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:","action":"Mark Quarry","ap":0}]
-an empty one (no text, no Action) is ignored: 0
+--- the setting becomes canonical moment rules
+[{"when":"encStart","to":"owners","text":"choose a creature to mark. Target it and use your marking Action:","action":"Mark Quarry","ap":0,"reaction":false},{"when":"markDown","to":"owners","text":"your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:","action":"Mark Quarry","ap":0,"reaction":false}]
+an empty one (no text, no Action) produces no message: 0
 --- Marked Quarry: the start of an encounter (the old reminder, now from its settings)
 the old mark ended: true | messages: 1
   whisper undefined | speaker - | flags {"twod12":{"startStack":{"v":2,"rows":[{"actorUuid":"Actor.Lana","name":"Lana","img":"","disp":1,"source":"Marked Quarry","action":"Mark Quarry","ap":0,"itemId":"","text":"choose a creature to mark. Target it and use your marking Action:","i":0,"state":"wait"}],"order":[0],"cur":-1,"first":""}}}

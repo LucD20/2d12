@@ -1,9 +1,14 @@
-// v0.0.314 (pack AU, the conditions as items; book, Chapter 8): what the new conditions do on the map and in combat.
-//   Frightened: the sight check behind its "whileSeen" rule (escalation.mjs effectOff); Dazed: the AP it takes now and at the next regain;
-//   Bleed: its damage card at the end of each of the creature's turns; Grabbed: it ends when the holder goes Down.
-// The pure parts are in condrules.mjs.
+// Pack 2 (v0.0.606, Effects Unification): condition & moment runtime hooks reading canonical `rules[]` and `ends` via `rulequery.mjs`.
+//   - Sight gate for `gate.sees` (Daunted, etc.)
+//   - Immediate AP loss (`ap` rule with `mode === "loseNow"`) + `dazeRest` at turn-end regain
+//   - Turn-end Lingering damage (`moment` `turnEnd`/`damage`), plus turn-start Heal & Guard (`moment` `turnStart`/`heal`|`guard`)
+//   - End-of-turn Save cards (`ends.save.when === "eot"`)
+//   - Origin-state expiry (`ends.originState`: Down, Bloodied, Strained)
+// The pure parts are in condrules.mjs & rulequery.mjs.
 import { setSeenGate } from "./escalation.mjs";
 import { dazeSplit, bleedOf, bleedPool, bleedText, needsOrigin, hasBleed } from "./condrules.mjs";
+import { effectRules, effectEnds, itemRules } from "./rulequery.mjs";
+import { evalFormula, refValues } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
 import { esc } from "./roll.mjs";
 import { TWOD12 } from "./config.mjs";
@@ -14,11 +19,6 @@ const originActor = e => { try { return e?.origin ? actorOf(fromUuidSync(e.origi
 const fxList = a => (typeof a?.effects?.filter === "function" ? a.effects.filter(() => true) : []);   // a Collection (or a test's stand-in)
 const valueOf = e => Math.max(1, Math.trunc(Number(e?.getFlag?.(F, "value"))) || 1);
 
-/**
- * Does the creature see the effect's origin (Clear or Obscured to it, with Line of Effect)? No token on the map for either: yes (the rule works).
- * v0.0.315 (Lucas: "extremely slow when I move"): effectOff asks this for every effect read (Speed, rolls, the sheet...), many times while a token
- * moves; the answer is kept per pair of token positions, forgotten when walls, lights, tokens' statuses or the scene change, and after 2 seconds.
- */
 const seenCache = new Map();
 let seenBusy = false;
 export const forgetSeen = () => seenCache.clear();
@@ -41,21 +41,25 @@ async function seesOriginFn() {
   };
 }
 
-/** Dazed N: the AP it takes when it lands (the rest waits for the next regain); with nothing left to take, it ends. */
+/** `ap` rule with `mode === "loseNow"` (Dazed N): loses AP immediately, remainder carries to next regain; with nothing left to take, it ends. */
 async function dazeOnApply(effect) {
   const actor = effect.parent;
-  if (!actor || effect.disabled || !effect.getFlag(F, "loseAp")) return;
+  if (!actor || effect.disabled) return;
+  const apRule = effectRules(effect).find(r => r.kind === "ap" && r.mode === "loseNow");
+  if (!apRule) return;
   const C = await import("./combat.mjs");
   const c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;
-  const v = valueOf(effect), name = esc(c?.name ?? actor.name);
+  const amt = Math.max(1, Math.trunc(Number(evalFormula(apRule.amount, { origin: refValues(originActor(effect) ?? actor), target: refValues(actor) }).value) || 1));
+  const v = apRule.byValue ? amt * valueOf(effect) : amt;
+  const name = esc(c?.name ?? actor.name);
   if (!c) {
     await ChatMessage.create({ content: sysLine("fa-star-half-stroke", `<b>${name}</b> is ${esc(effect.name)}, out of combat: no AP to lose. It ends.`) });
     return effect.delete();
   }
   const { now, rest } = dazeSplit(C.getAP(c), v);
   if (now) await C.setAP(c, C.getAP(c) - now, `${effect.name}`, { kind: "lose" });   // v0.0.595: AP lost, not a Reaction (the X Turn tracker)
-  await ChatMessage.create({ content: sysLine("fa-star-half-stroke", `<b>${name}</b> is ${esc(effect.name)}: loses <b>${now} AP</b> now${rest ? `, and ${rest} from the AP it regains at the end of its turn` : ""}.`) });
-  if (rest) await effect.setFlag(F, "dazeRest", rest);
+  await ChatMessage.create({ content: sysLine("fa-star-half-stroke", `<b>${name}</b> is ${esc(effect.name)}: loses <b>${now} AP</b> now${rest && apRule.carryToRegain ? `, and ${rest} from the AP it regains at the end of its turn` : ""}.`) });
+  if (rest && apRule.carryToRegain) await effect.setFlag(F, "dazeRest", rest);
   else await effect.delete();
 }
 
@@ -79,9 +83,7 @@ export function halveComps(comps) {
   for (let i = comps.length - 1; i >= 0 && cut > 0; i--) { const v = Number(comps[i].total) || 0, k = Math.min(v, cut); comps[i].total = v - k; cut -= k; }
   return comps;
 }
-/** Lingering (the key stays bleed; v0.0.414 the book's name): at the end of each of the creature's turns, its damage is rolled on a damage card targeting it (the Damage button applies it). */
-// v0.0.427 (Lucas: Shake Off's "this turn" is the current turn, even if it's an ally's): onlyHalf: at the end of another creature's turn, only a
-// Lingering a Shake Off halved (Tier 2) deals its half and ends
+/** Lingering (the key stays bleed; v0.0.414 the book's name): at the end of each of the creature's turns, its damage is rolled on a damage card targeting it. */
 export async function bleedAtTurnEnd(actor, { onlyHalf = false } = {}) {
   const list = fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf"))).map(e => [e, bleedOf(e)]).filter(([, b]) => b);
   if (!list.length) return;
@@ -92,12 +94,8 @@ export async function bleedAtTurnEnd(actor, { onlyHalf = false } = {}) {
     const parts = parseParts(`[${pool === "M" ? "R" : "V"}] ${b.dmg}${b.sub ? ` ${b.sub}` : ""}`);
     if (!parts.damage.length) continue;
     const { comps, rolls } = await rollParts(parts.damage, false);
-    // v0.0.414 (book, Shake Off): a Tier 2 halves this turn's damage, then the Lingering ends
-    // v0.0.440 (Lucas, checklist: "1 is rounding to 0, intended?"; book, Chapter 1, Rounding: round up by default): the half of the whole
-    // damage, rounded up (1 deals 1), taken off its last parts
     const half = !!e.getFlag?.("twod12", "shakeHalf");
     if (half) halveComps(comps);
-    // v0.0.315 (Lucas: the card was too long): the Save as one short line under the damage (no ↳ box), and no Lethal tag
     const attrs = (b.attrs?.length ? b.attrs : ["body", "instinct"]).map(a => (TWOD12.attributes[a] ?? a).slice(0, 2)).join("/");
     const note = half ? `<i class="fa-solid fa-droplet-slash" aria-hidden="true"></i> Halved (Shake Off, Tier 2): it ends now.` : `<i class="fa-solid fa-hand" aria-hidden="true"></i> Ends with Shake Off (1 AP) and a ${esc(attrs)} Save, DC ${b.dc || 13}.`;
     const { postCcDamage } = await import("./ccdamage.mjs");
@@ -107,41 +105,44 @@ export async function bleedAtTurnEnd(actor, { onlyHalf = false } = {}) {
 }
 
 /**
- * v0.0.323 (PACK EFFECT-SHEET, Ends: "A Save", rolled at the end of their turn): a card for each such effect at the end of the creature's turn: the Save,
- * its DC (13, the origin's: 11 + its best Modifier, or a set number) and what each Tier does, with an "It ends" button. The Save itself is rolled by hand.
+ * Ends: "A Save" rolled at the end of their turn (`ends.save.when === "eot"`): posts a Save card with an "It ends" button.
  */
 export async function saveEndAtTurnEnd(actor) {
   const ATTR = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", bodyinstinct: "the better of Body / Instinct", mindappeal: "the better of Mind / Appeal" };
   for (const e of fxList(actor).filter(x => !x.disabled)) {
-    const s = e.getFlag?.(F, "saveEnd");
+    const s = effectEnds(e).save;
     if (!s?.on || s.when !== "eot") continue;
     let dc = 13;
     if (s.dc === "set") dc = Number(s.dcValue) || 13;
     else if (s.dc === "origin") { const o = originActor(e); const os = o?.system ?? {}; dc = 11 + Math.max(Number(os.powerMod ?? os.magicMod) || 0, Number(os.weaponMod) || 0, Number(os.signatureMod) || 0); }
-    const t2 = s.t2 === "ends" || s.t2 === "eot" ? "Tier 2: it ends." : "Tier 2: nothing.";
+    const t2 = s.t2 === "ends" || s.t2 === "eot" ? "Tier 2: it ends." : s.t2 === "halfEnd" ? "Tier 2: halved and ends this turn." : "Tier 2: nothing.";
     const lead = `${esc(ATTR[s.attr] ?? "Body")} Save, DC ${dc}`;
     const text = `Roll it: Tier 3 ends <b>${esc(e.name)}</b>. ${t2} Tier 1: nothing. <button type="button" data-twod12="fxEnd" data-fx="${esc(e.uuid)}">It ends</button>`;
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysCard({ title: `${esc(e.name)}: a Save to end it`, lead: `${esc(actor.name)}: ${lead}`, text }) });
   }
 }
 
-/** Grabbed (and any effect with the "endsWithOrigin" rule): it ends when its origin goes Down or Unconscious. */
-// v0.0.582 (playtest 13: `ActiveEffect ... does not exist` from "twod12 | conditions"): a creature that dies gains Unconscious and Dead together,
-// so this ran twice at once and the second call deleted the same Grabbed again. The effects being ended are held here; a second call skips them.
+/** Effects with `ends.originState` matching `state` ("down" | "bloodied" | "strained"): end when their origin enters that state. */
 const ENDING = new Set();
 export const endingNow = (ids, held = ENDING) => { const fresh = ids.filter(id => !held.has(id)); fresh.forEach(id => held.add(id)); return fresh; };
-export async function endHeldBy(origin) {
+export async function endHeldBy(origin, state = "down") {
   if (!origin?.uuid) return;
+  const st = String(state || "down").toLowerCase();
   const actors = new Set();
   for (const c of game.combat?.combatants ?? []) if (c.actor) actors.add(c.actor);
   for (const td of canvas?.scene?.tokens ?? []) if (td.actor) actors.add(td.actor);
+  const label = { down: "is Down", bloodied: "is Bloodied", strained: "is Strained" }[st] ?? `is ${st}`;
   for (const a of actors) {
-    const ids = endingNow(fxList(a).filter(e => e.getFlag?.(F, "endsWithOrigin") && e.origin === origin.uuid).map(e => e.id));
+    const ids = endingNow(fxList(a).filter(e => {
+      if (e.origin !== origin.uuid) return false;
+      const os = effectEnds(e).originState;
+      return os.on && os.states.includes(st);
+    }).map(e => e.id));
     if (!ids.length) continue;
     const names = ids.map(id => a.effects.get(id)?.name).filter(Boolean).join(", ");
     try {
       await a.deleteEmbeddedDocuments("ActiveEffect", ids);
-      await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(a.name)}</b>: ${esc(names)} ends (${esc(origin.name)} is Down).`) });
+      await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(a.name)}</b>: ${esc(names)} ends (${esc(origin.name)} ${label}).`) });
     } finally { ids.forEach(id => ENDING.delete(id)); }
   }
 }
@@ -152,15 +153,17 @@ export function registerConditionRules() {
   Hooks.on("createActiveEffect", async effect => {
     if (!game.user.isActiveGM) return;
     try {
-      if (effect.getFlag(F, "loseAp")) await dazeOnApply(effect);
-      if (effect.statuses?.has?.("unconscious") || effect.statuses?.has?.("dead")) await endHeldBy(effect.parent);
+      if (effectRules(effect).some(r => r.kind === "ap" && r.mode === "loseNow")) await dazeOnApply(effect);
+      if (effect.statuses?.has?.("unconscious") || effect.statuses?.has?.("dead")) await endHeldBy(effect.parent, "down");
     } catch (e) { console.warn("twod12 | conditions", e); }
   });
   // Grabbed ends when its creature ends the Immobilized it brought (Break Free): the linked condition goes, the holder's grip goes with it
   Hooks.on("deleteActiveEffect", async (effect, options) => {
     if (!game.user.isActiveGM || options?.twod12Cascade) return;
     const pid = effect.getFlag?.(F, "linkedTo"), parent = pid ? effect.parent?.effects?.get?.(pid) : null;
-    if (parent?.getFlag?.(F, "endsWithOrigin") && effect.statuses?.has?.("immobilized")) {
+    const isHolder = parent && (effectRules(parent).some(r => r.kind === "core" && r.behavior === "heldInReach") || effectEnds(parent).originState.on);
+    const isImmob = effectRules(effect).some(r => r.kind === "core" && r.behavior === "forcedMoveLock") || effect.statuses?.has?.("immobilized");
+    if (isHolder && isImmob) {
       if (!effect.parent?.effects?.has?.(pid)) return;
       try {
         await parent.delete();
@@ -178,8 +181,8 @@ export function registerConditionRules() {
 }
 
 /**
- * v0.0.315 (Lucas): a condition put on from the token's HUD (no Action, so no origin): Frightened, Taunted and Grabbed ask who their origin is (a bar
- * at the bottom: click its token), Bleed asks its damage (a pick window). Resolves { origin: actor uuid | null, over: { bleed } } or null (cancelled).
+ * v0.0.315 (Lucas): a condition put on from the token's HUD (no Action, so no origin): Daunted, Taunted and Grabbed ask who their origin is,
+ * Lingering asks its damage (a pick window). Resolves { origin: actor uuid | null, over: { bleed } } or null (cancelled).
  */
 export async function askApply(item, actor) {
   const out = { origin: null, over: {} };
@@ -196,7 +199,7 @@ export async function askApply(item, actor) {
   return out;
 }
 
-/** v0.0.316 (Lucas): who is the origin of this condition (Frightened of whom...)? The bar at the bottom: click its token. Resolves an actor uuid, or null. */
+/** v0.0.316 (Lucas): who is the origin of this condition (Daunted of whom...)? The bar at the bottom: click its token. Resolves an actor uuid, or null. */
 export async function askOrigin(item, actors = []) {
   const { pickBar } = await import("./pickbar.mjs");
   const mine = new Set(actors.flatMap(a => a?.getActiveTokens?.() ?? []).map(t => t.id));
@@ -226,8 +229,8 @@ export function bleedModel(st, name = "") {
   };
 }
 async function bleedWindow(item, actor) {
-  const base = (item.system.settings ?? []).find(x => x.type === "bleed") ?? {};
-  const st = { dmg: String(base.dmg ?? "1"), pool: base.dmgPool ?? "", sub: base.dmgSub ?? "", attrs: [...(base.attrs ?? ["body", "instinct"])], dc: Number(base.bleedDc) || 13 };
+  const mom = itemRules(item.system, "effect").find(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage") ?? {};
+  const st = { dmg: String(mom.dmg ?? "1"), pool: mom.pool ?? "", sub: mom.sub ?? "", attrs: ["body", "instinct"], dc: 13 };
   if (!globalThis.foundry?.applications?.api?.ApplicationV2) return st;
   const { pickWith } = await import("./pickwindow.mjs");
   return pickWith({

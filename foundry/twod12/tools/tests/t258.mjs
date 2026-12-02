@@ -54,7 +54,7 @@ console.log("weapons point to them:", ["Arming Sword", "Longsword", "Hunting Bow
 
 // Pressed, a free hand, a square not left
 const pr = doc("Pressed");
-console.log("Pressed:", pr ? `${pr.type} | valued ${!!pr.system.valued} | ${JSON.stringify(pr.system.settings)}` : "missing");
+console.log("Pressed:", pr ? `${pr.type} | valued ${!!pr.system.valued} | ${JSON.stringify((pr.system.rules ?? []).map(r => ({ kind: r.kind, banes: r.bb?.banes, all: r.filter?.all, byValue: r.bb?.byValue, name: r.bb?.name })))}` : "missing");
 console.log("a hand free:", HA.needsFreeHand({ system: { requirements: "You have at least one hand free" } }), HA.needsFreeHand({ system: { requirements: "A free hand" } }), HA.needsFreeHand({ system: { requirements: "A Light weapon" } }));
 console.log("square not left:", H.needsStayed("You haven't left your square this turn"), H.needsStayed("You moved this turn"), "| stateNow keeps it:", JSON.stringify(H.stateNow(null, "k")));
 

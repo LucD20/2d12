@@ -82,7 +82,7 @@ const doc = n => CN.allDocs.find(d => d.name === n);
 // the Bestiary's rebuild (2026-11-25): Rally the Tribe's Boon left with the old Ogre Chieftain; its place: the new Ogre's Crack the Ground zone
 const brace = doc("Brace"), courage = doc("Courage"), crackFx = CN.allDocs.find(d => d.name === "Crack the Ground" && d.type === "effect");
 console.log("Brace zone:", brace?.system?.where, brace?.system?.zone?.ring, brace?.system?.zone?.inside?.diff?.who,
-  "| Courage aura:", courage?.system?.settings?.[0]?.type, courage?.system?.settings?.[0]?.auraSize,
+  "| Courage aura:", courage?.system?.rules?.[0]?.kind, courage?.system?.rules?.[0]?.size,
   "| Crack the Ground zone:", crackFx?.system?.where, crackFx?.system?.zone?.inside?.diff?.who, crackFx?.system?.zone?.inside?.diff?.self, crackFx?.system?.ends?.time?.mode);
 const npcActs = CN.actors.filter(a => ["Goblin Sneak", "Orc Warrior", "Grave Wisp", "Ogre Chieftain"].includes(a.name))
   .flatMap(a => a.items.filter(i => i.type === "action" && !i.flags?.twod12?.basic).map(i => `${i.name}:${i.system.automation}`));

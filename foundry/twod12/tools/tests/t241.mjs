@@ -85,12 +85,12 @@ console.log("no Foundry default window, no Versions window:", !/DialogV2/.test(s
 
 console.log("--- an Action holds rules (D17)");
 const data = src("module/data.mjs"), a0 = data.indexOf("export class ActionData"), a1 = data.indexOf("const tierDamage");
-console.log("the model:", data.slice(a0, a1).includes("settings: settingsField(), ...rulesFields()"), "| read as passives:", src("module/passives.mjs").includes("(actor.itemTypes.action ?? []).filter(a => a.system?.settings?.length)"));
+console.log("the model:", data.slice(a0, a1).includes("settings: settingsField(), ...rulesFields()"), "| read as passives:", src("module/passives.mjs").includes("(t.action ?? []).filter(hasAnyRules)"));
 const { passiveSources } = await import(ROOTURL + "module/passives.mjs");
 const mq = ALLDOCS.find(d => d.name === "Marked Quarry" || (d.name === "Mark Quarry" && d.system.settings?.length));
 const fake = { itemTypes: { feature: [], talent: [], action: [{ id: "a1", name: "Mark Quarry", uuid: "Item.a1", system: { settings: (mq?.system.settings ?? []).map(s => ({ ...s, all: new Set(s.all ?? []), any: new Set(s.any ?? []), none: new Set(s.none ?? []), from: new Set(s.from ?? []), attrs: new Set(s.attrs ?? []), tiers: new Set(s.tiers ?? []) })) }, getFlag: () => "" }, { id: "a2", name: "Smite", system: { settings: [] }, getFlag: () => "" }] } };
 const ps = passiveSources(fake);
-console.log("an Action with settings is a source, one without isn't:", ps.length, ps[0]?.name, "| its Boon:", JSON.stringify(ps[0]?.getFlag("twod12", "bonuses")?.[0] ?? ps[0]?.flags?.twod12?.modifiers?.[0] ?? null).slice(0, 120));
+console.log("an Action with settings is a source, one without isn't:", ps.length, ps[0]?.name, "| its act rule:", JSON.stringify(ps[0]?.rules?.find(r => r.kind === "act" && r.dmg?.on)?.dmg?.list?.[0] ?? null));
 
 console.log("--- Stage 0 ready");
 console.log("escalationMax in the config:", TWOD12.escalationMax, "| the sheet reads it:", src("module/actionsheet.mjs").includes("TWOD12.escalationMax") && !/max="3"/.test(src("module/actionsheet.mjs")), "| a rule's Works too:", src("module/fxsheet.mjs").includes("TWOD12.escalationMax"), "| no fixed clamp:", src("module/fxrules.mjs").includes("T().escalationMax"));

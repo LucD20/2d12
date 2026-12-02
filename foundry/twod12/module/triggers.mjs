@@ -1,13 +1,11 @@
 // On damage (Round 11 of the rules, Tags): "When you deal [Holy] damage to a creature with the [Profane] Tag, that creature gains [an Effect]"
 // (Profane Judgment). A setting of an Effect or of a passive; the trigger runs when the damage is applied to the target. The roll dialog says
 // beforehand that it can trigger, and a chat line says when it did.
-import { effectOff } from "./escalation.mjs";
-import { allEffects } from "./passives.mjs";
 import { applyEffects, originInfo } from "./effects.mjs";
 import { tagChoices, TWOD12 } from "./config.mjs";
 import { esc, hoverOf } from "./util.mjs";
 import { isJudgedBy } from "./judge.mjs";
-const F = "twod12";
+import { rulesOfKind, flagOf } from "./rulequery.mjs";
 const norm = s => String(s ?? "").trim().toLowerCase();
 const fxName = uuid => { try { return (typeof fromUuidSync === "function" && fromUuidSync(uuid)?.name) || "an effect"; } catch (e) { return "an effect"; } };
 
@@ -19,13 +17,17 @@ export function matchingTriggers(source, target, comps) {
   const tags = new Set([...(target?.system?.tags ?? [])].flatMap(k => [norm(k), norm(labels[k])]).filter(Boolean));
   if (isJudgedBy(source, target)) tags.add("profane");   // v0.0.409 (Judge): a creature Judged by you counts as Profane for you
   const out = new Map();
-  for (const e of allEffects(source)) {
-    if (effectOff(source, e)) continue;
-    for (const tr of e.getFlag?.(F, "triggers") ?? []) {
-      if (!tr.fxUuid || (tr.sub && !subs.has(tr.sub)) || (tr.tag && !tags.has(norm(tr.tag)))) continue;
-      if (tr.pool && !(comps ?? []).some(c => (Number(c.total) || 0) > 0 && (c.pool === "M" ? "M" : "B") === tr.pool)) continue;   // v0.0.323: "[V]" or "[R]" damage only
-      out.set(tr.fxUuid, { ...tr, source: String(e.name ?? ""), hover: hoverOf(e.getFlag?.(F, "hover"), e.getFlag?.(F, "description")) });
-    }
+  const check = (fxUuid, sub, tag, pool, e) => {
+    if (!fxUuid || (sub && !subs.has(sub)) || (tag && !tags.has(norm(tag)))) return;
+    const p = pool && pool !== "any" ? pool : "";
+    if (p && !(comps ?? []).some(c => (Number(c.total) || 0) > 0 && (c.pool === "M" ? "M" : "B") === p)) return;   // v0.0.323: "[V]" or "[R]" damage only
+    out.set(fxUuid, { fxUuid, sub: sub || "", tag: tag || "", pool: p, source: String(e.name ?? ""), hover: hoverOf(flagOf(e, "hover"), flagOf(e, "description")) });
+  };
+  for (const { rule: r, effect: e } of rulesOfKind(source, "moment", { target })) {
+    if (r.trigger === "onDamage" && r.do === "grantEffect") check(r.fx, r.dmgSub, r.dmgTag, r.dmgPool, e);
+  }
+  for (const { rule: r, effect: e } of rulesOfKind(source, "grant", { target })) {
+    if (r.itemType === "effect" && r.when === "damage") check(r.item, r.sub || r.dmgSub, r.tag || r.dmgTag, r.pool || r.dmgPool, e);
   }
   return [...out.values()];
 }

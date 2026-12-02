@@ -1,0 +1,23 @@
+--- 1. rulequery.mjs across all 8 hosts & host gating
+active act hosts (7 expected, excluding unwielded/unworn/uncarried/minEsc4): Act, Blessing, Carried Charm, Feat, Tal, Wielded Sword, Worn Plate
+hasCore cornerPeek (from Species): true | lowPosture (from AE): true | heldInReach: false
+effectPolarity buff/debuff/neutral: buff debuff neutral
+spendableIds: ["s1"]
+grantsFromRules: [{"spec":"Weapon Attack","count":2,"ap":1,"boons":1,"distinct":true}]
+--- 2. enforceExclusivity (group cap + oldest removal)
+dropped oldest in group: ["a1"]
+--- 3. All 20 canonical Conditions + called-out removal + Spotter deprecated
+condition count: 20 | all canonical (rulesOn, rules[], no settings): true
+called-out gone from twod12.mjs: true | gone from statuspal.mjs: true
+Spotter 3 in REMOVED_B5: true | not in active docs: true
+deprecated Called-Out uses canonical sense.perceiveShift -1: true
+--- 4. General sense.perceiveShift in senses.mjs
+shiftPerception -1 (Hidden -> Obscured): obscured / Hearing (Called-Out) | +1 (Clear -> Obscured): obscured / Sight (Haze) | +1 (Obscured -> Hidden): hidden / Sight (Haze) | Unsensed stays: unsensed
+--- 5. Strict Condition item enforcement (wrapConditions & applyCondition)
+bare toggles allowed ONLY for non-Condition statuses: ["bloodied","hidden"] | applyCondition without item: false
+--- 6. Pack 2 retirements (appliedflags.mjs & TWOD12.effectSettings gone)
+appliedflags.mjs deleted: true | TWOD12.effectSettings removed: true | runtime imports: 0
+--- 7. Dynamic ActiveEffect creators write canonical rules[] & ends
+Boon AE: act 2 support | ends.time: rounds
+Feint AE: act 2 Actor.o | ends.action: Actor.o
+Feint No-Reactions AE: limit vsOrigin Actor.o

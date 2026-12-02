@@ -39,10 +39,10 @@ console.log("Holy damage to a Profane creature:", hit(paladin(0), target(["profa
 console.log("an Escalation passive trigger (from 2): at 1:", hit(paladin(1, 2), target(["profane"]), [{ sub: "Ho", total: 4 }]), "| at 2:", hit(paladin(2, 2), target(["profane"]), [{ sub: "Ho", total: 4 }]));
 const dmg = fs.readFileSync(ROOT + "module/damage.mjs", "utf8");
 console.log("applied when the damage is applied:", dmg.includes("await runDamageTriggers(src, actor, row.uuid, row.comps ?? []);"));
-const F = await import(ROOTURL + "module/fxdetails.mjs"), AF = await import(ROOTURL + "module/appliedflags.mjs");
+const F = await import(ROOTURL + "module/fxdetails.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs");
 const st = [{ ...blank, type: "aura", auraSize: 3, auraWho: "allies", auraSelf: true, fxUuid: "Compendium.x.Item.vigil" }, { ...blank, type: "ondamage", trigSub: "Ho", trigTag: "Profane", fxUuid: "Compendium.x.Item.enf" }];
 console.log(st.map(x => F.settingSentence(x).replace(/<[^>]+>/g, "")).join(" | "));
-console.log("flags:", JSON.stringify(AF.appliedFlags({ settings: st, description: "", expireOn: S([]), expireAll: false }, {})).match(/"auras":\[[^\]]*\],"triggers":\[[^\]]*\]/)[0]);
+console.log("rules:", JSON.stringify(RQ.itemRules({ settings: st }).map(r => r.kind === "aura" ? { kind: r.kind, size: r.size, carry: r.inside.carry } : { kind: r.kind, trigger: r.trigger, fx: r.fx, dmgSub: r.dmgSub, dmgTag: r.dmgTag })));
 
 console.log("--- v0.0.127: the roll dialog and the chat say when a trigger or a damage effect is in play");
 const tn = (src, tgts, subs) => T.triggerNotices(src, tgts, S(subs)).map(n => n.text).join(" | ") || "nothing";
@@ -76,8 +76,8 @@ const ring = (token, size) => AU.auraCells(token, size, 100, tokenDistance);
 console.log("edges of the limit: one square", edges([{ x: 0, y: 0 }]), "| Aura 1 around one square (a 3x3 block)", edges(ring({ x: 0, y: 0, width: 1, height: 1 }, 1)), "| Aura 2 (a rounded square)", edges(ring({ x: 0, y: 0, width: 1, height: 1 }, 2)), "| two squares apart (two limits)", edges([{ x: 0, y: 0 }, { x: 300, y: 0 }]), "| two squares side by side (shared edge not drawn)", edges([{ x: 0, y: 0 }, { x: 100, y: 0 }]));
 const c = a => { const k = AU.auraColors(a); return `outline ${k.outline.toString(16).padStart(6, "0")}, squares ${k.fill.toString(16).padStart(6, "0")}`; };
 console.log("colors: allies by default:", c({ who: "allies" }), "| enemies:", c({ who: "enemies" }), "| its own:", c({ who: "allies", outline: "#d4a62a", fill: "#3fb68b" }), "| a bad value falls back:", c({ who: "all", outline: "gold" }));
-const flagsC = AF.appliedFlags({ settings: [{ ...blank, type: "aura", auraSize: 3, auraWho: "allies", auraSelf: true, auraOutline: "#d4a62a", auraFill: "#d4a62a", fxUuid: "Compendium.x.Item.vigil" }], description: "", expireOn: S([]), expireAll: false }, {});
-console.log("the flags carry the colors:", JSON.stringify(flagsC.auras));
+const rulesC = RQ.itemRules({ settings: [{ ...blank, type: "aura", auraSize: 3, auraWho: "allies", auraSelf: true, auraOutline: "#d4a62a", auraFill: "#d4a62a", fxUuid: "Compendium.x.Item.vigil" }] });
+console.log("the rules carry the colors:", JSON.stringify(rulesC.map(r => ({ size: r.size, outline: r.outline, fill: r.fill, carry: r.inside.carry }))));
 const aur2 = fs.readFileSync(ROOT + "module/aura.mjs", "utf8"), stl2 = fs.readFileSync(ROOT + "templates/parts/settings.hbs", "utf8");
 console.log("drawn in combat, for every token with an Aura:", aur2.includes('const inCombat = !!game.combat?.started && outlinesOn()') && aur2.includes("if (!inCombat && t.id !== hoveredId) continue;"), "| the squares only on hover:", aur2.includes("if (t.id === hoveredId && grid?.highlightPosition)"), "| both PixiJS 7 and 8 drawing:", aur2.includes("typeof g.lineStyle === \"function\"") && aur2.includes("g.stroke({"), "| color pickers in the editor:", stl2.includes('data-field="auraOutline"') && stl2.includes('data-field="auraFill"'), "| a setting turns the combat outlines off:", fs.readFileSync(ROOT + "module/twod12.mjs", "utf8").includes('"auraOutlines"'));
-console.log("the Paladin's auras have their own colors:", ["Brace", "Divine Vigil"].map(n => { const d = docs2.find(x => x.name === n && x.type !== "action") ?? REMOVED_B5FX.find(x => x.name === n); return `${n}: ${d?.system.settings?.[0]?.auraOutline ?? d?.system.zone?.outline}`; }).join(" | "));
+console.log("the Paladin's auras have their own colors:", ["Brace", "Divine Vigil"].map(n => { const d = docs2.find(x => x.name === n && x.type !== "action") ?? REMOVED_B5FX.find(x => x.name === n); return `${n}: ${d?.system.rules?.find(r => r.kind === "aura")?.outline ?? d?.system.settings?.[0]?.auraOutline ?? d?.system.zone?.outline}`; }).join(" | "));

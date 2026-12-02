@@ -6,6 +6,7 @@
 //   setupAdvance (Hallowed Stance): once on your turn, an Action with these traits gains "Setup: You Advance N"            actions.mjs
 import { passiveThreshold } from "./escblock.mjs";
 import { escalationOf } from "./escalation.mjs";
+import { effectEnds, effectRules } from "./rulequery.mjs";
 
 /** Pure: does a hook's passive work at this Escalation (rung 0: always)? */
 export const hookOn = (rung, escalation) => !rung || (Number(escalation) || 0) >= rung;
@@ -117,7 +118,7 @@ export async function takeMoreW(actor) {
 export async function endLeaveEffects(actor) {
   if (!actor) return;
   // the core rework B12 (book, Chapter 3, Leaning): Leaning ends too when the creature leaves its square
-  const gone = [...actor.effects].filter(e => (e.getFlag?.(F, "expireOn") ?? []).includes("__leave") || e.statuses?.has?.("leaning")).map(e => e.id);
+  const gone = [...actor.effects].filter(e => effectEnds(e).leave.on || effectRules(e).some(r => r.kind === "core" && r.behavior === "cornerPeek") || e.statuses?.has?.("leaning")).map(e => e.id);
   if (gone.length) { const names = [...new Set(gone.map(id => actor.effects.get(id)?.name).filter(Boolean))]; await actor.deleteEmbeddedDocuments("ActiveEffect", gone); try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-person-walking", `<b>${actor.name.replace(/</g, "&lt;")}</b> leaves its square: ${names.map(n => `<b>${n.replace(/</g, "&lt;")}</b>`).join(", ")} ends.`, "fxm") }); } catch (e) { /* no line */ } }
 }
 

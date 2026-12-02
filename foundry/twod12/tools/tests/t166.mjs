@@ -6,7 +6,7 @@ globalThis.Combat = class {}; globalThis.CONFIG = {};
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.Hooks = { on() {} }; globalThis.game = { settings: { get: () => true } };
 const { allDocs: docs } = await import(ROOTURL + "tools/content.mjs");
-const fx = await import(ROOTURL + "module/fists.mjs"), FD = await import(ROOTURL + "module/fxdetails.mjs"), AP = await import(ROOTURL + "module/appliedflags.mjs");
+const fx = await import(ROOTURL + "module/fists.mjs"), FD = await import(ROOTURL + "module/fxdetails.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs");
 const T = (...t) => new Set(t);
 const W = (name, traits, o = {}) => ({ name, type: "weapon", system: { traits: T(...traits), wielded: true, hands: 1, ...o }, getFlag: (s, k) => o.flags?.[k] });
 const full = x => ({ all: [], any: [], none: [], from: [], tiers: ["t1", "t2", "t3"], attrs: [], minEscalation: 0, ...x });
@@ -23,7 +23,7 @@ const allW = talent("Whip Master", [{ type: "weaponprop", wpWhich: "all", wpProp
 console.log("made from scratch, \"weapons\": the whip threatens", fx.weaponThreatens(actor([whip, fists], { talents: [allW] }), whip), "| and the Fists", fx.weaponThreatens(actor([whip, fists], { talents: [allW] }), fists), "| lost:", [...fx.lostProps(actor([whip], { talents: [allW] }), whip)].join(","));
 const late = talent("Late Brawler", [{ type: "weaponprop", wpWhich: "fists", wpProp: "nonthreatening", minEscalation: 2 }]);
 console.log("with its own Escalation minimum 2: at 1", fx.weaponThreatens(actor([fists], { talents: [late], escalation: 1 }), fists), "| at 2", fx.weaponThreatens(actor([fists], { talents: [late], escalation: 2 }), fists));
-const fl = AP.appliedFlags({ settings: [full({ type: "weaponprop", wpWhich: "fists", wpProp: "nonthreatening" })], description: "", expireOn: new Set(), expireAll: false }, null);
+const fl = { rules: RQ.itemRules({ settings: [full({ type: "weaponprop", wpWhich: "fists", wpProp: "nonthreatening" })] }) };
 const applied = { id: "ae1", name: "Iron Knuckles", disabled: false, flags: { twod12: fl }, getFlag: (s, k) => fl[k] };
 console.log("an applied Effect with it works too:", fx.weaponThreatens(actor([fists], { effects: [applied] }), fists), "| switched off:", fx.weaponThreatens(actor([fists], { effects: [{ ...applied, disabled: true }] }), fists));
 

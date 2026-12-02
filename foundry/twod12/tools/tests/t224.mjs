@@ -9,7 +9,7 @@ globalThis.foundry = { utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } 
 globalThis.Hooks = { on() {}, once() {} };
 const R = await import(ROOTURL + "module/fxrules.mjs");
 const V = await import(ROOTURL + "module/fxsheet.mjs");
-const { appliedFlags } = await import(ROOTURL + "module/appliedflags.mjs");
+const { itemRules, itemEnds, spendableIds } = await import(ROOTURL + "module/rulequery.mjs");
 const { topStep } = await import(ROOTURL + "module/calc.mjs");
 const { tally } = await import(ROOTURL + "module/rolldlg.mjs");
 const say = (r, ctx = {}) => R.plainText(R.sentence(r, { originName: "Ogre Chieftain", ...ctx }));
@@ -42,31 +42,22 @@ console.log(R.hoverCardText([...fr, D("act"), D("light")], {}, { originName: "Og
 for (const e of [{}, { time: { on: true, mode: "eot" } }, { time: { on: true, mode: "encounter" } }, { save: { on: true, attr: "instinct", when: "interact", dc: "set", dcValue: 15 } }, { save: { on: true, attr: "mindappeal", dc: "origin" } }, { action: { on: true, filter: { all: ["strike"] } } }, { down: { on: true }, action: { on: true, filter: {} } }])
   console.log(R.endsSentence(e, { originName: "Ogre Chieftain" }), "|", JSON.stringify(R.endsSummaries(e, { originName: "Ogre Chieftain" })));
 
-console.log("--- migration: every Effect, Feature and Talent of the packs, old settings -> rules -> settings, read the same (appliedFlags)");
+console.log("--- canonical rules across every Effect, Feature and Talent of the packs");
 const items = [];
 const walk = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { if (f.isDirectory()) walk(`${d}/${f.name}`); else if (f.name.endsWith(".json")) { const j = JSON.parse(fs.readFileSync(`${d}/${f.name}`, "utf8")); items.push(j); for (const it of j.items ?? []) items.push(it); } } };
 walk(ROOT + "packs/_source");
-const NEW = ["ruleId", "spend", "seen", "empMode", "defMode", "defName", "sizeFormula", "trigPool", "auraShow", "rangeAll", "mode", "name", "formula", "show", "pool", "rows", "areaRows"];
-const sortK = v => (Array.isArray(v) ? v.map(sortK) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().filter(k => !NEW.includes(k) && v[k] !== "" && v[k] !== undefined && v[k] !== false && !(Array.isArray(v[k]) && !v[k].length)).map(k => [k, sortK(v[k])])) : v);
-const asSys = s => ({ ...s, expireOn: new Set(s.expireOn ?? []), settings: (s.settings ?? []).map(x => ({ ...R.blankSetting(x.type), ...x })) });
-const SAME = new Set(["Sickened", "Brace"]);   // Sickened: its Attributes move to "Has one of": the same Rolls; Brace (v0.0.409): its Aura rows come back normalized (every row written, the same Difficult Terrain)
-let n = 0; const differ = [], seen = new Set(), notes = [];
+const stripId = rs => rs.map(({ id, ...rest }) => rest);
+let n = 0; const differ = [], seen = new Set();
 for (const it of items) {
   if (!["effect", "feature", "talent"].includes(it.type) || !it.system) continue;
   const key = `${it.type}|${it.name}`; if (seen.has(key)) continue; seen.add(key);
-  const s = { ...it.system, rules: undefined, rulesOn: false };
-  if (!(s.settings?.length || s.conditions?.length || s.linked || s.whileSeen || s.noReactions || s.loseAp || s.endsWithOrigin || s.duration?.type || s.expireOn?.length)) continue;
+  const rs = itemRules(it.system, it.type);
+  if (!rs.length) continue;
   n++;
-  const m = R.migrate(s, it.type), c = R.compile(m.rules, m.ends, it.type);
-  notes.push(...m.notes.map(x => `${it.name}: ${x}`));
-  const a = sortK(appliedFlags(asSys(s), {})), b = sortK(appliedFlags(asSys({ ...s, ...c }), {}));
-  for (const k of ["source", "hover", "spendable", "spent", "moveLimits"]) { delete a[k]; delete b[k]; }
-  const same = JSON.stringify(a) === JSON.stringify(b) && ["whileSeen", "noReactions", "loseAp", "endsWithOrigin"].every(k => !!s[k] === !!c[k])
-    && JSON.stringify((s.conditions ?? []).map(x => [x.uuid, x.value, x.mode || "set"])) === JSON.stringify(c.conditions.map(x => [x.uuid, x.value, x.mode]))
-    && (s.duration?.type || "") === c.duration.type && String(s.linked ?? "") === c.linked;
-  if (!same && !SAME.has(it.name)) differ.push(it.name);
+  const twice = rs.map(R.normRule);
+  if (JSON.stringify(stripId(rs)) !== JSON.stringify(stripId(twice))) differ.push(it.name);
 }
-console.log(`${n} items migrated; differ: ${differ.join(", ") || "none"}; notes: ${notes.join(" / ") || "none"}`);
+console.log(`${n} items checked; differ: ${differ.join(", ") || "none"}`);
 const old = s => R.migrate(s, "effect").rules.map(r => `${r.kind}${r.kind === "act" ? `[${["bb", "emp", "dmg", "ign", "note"].filter(k => r[k].on).join("+")}]` : ""}`).join(", ");
 console.log("one per old block:", [
   ["Boons and Banes vs marked, first each round", { settings: [{ type: "boonbane", boons: 1, all: ["strike"], vsMarked: true, oncePerRound: true }] }],
@@ -100,7 +91,7 @@ console.log("dice in damage:", JSON.stringify(R.evalFormula("1d6 + @origin.pow",
 console.log("--- Next one only: spent rules; the effect ends when every spendable rule is spent");
 const r1 = D("act", { id: "a", uses: "next", bb: { on: true, boons: 1 } }), r2 = D("act", { id: "b", uses: "next", emp: { on: true, emp: 1 } }), r3 = D("move", { id: "c" });
 console.log("none spent:", R.allSpent([r1, r2, r3], []), "| a:", R.allSpent([r1, r2, r3], ["a"]), "| a and b (the Movement limit is passive):", R.allSpent([r1, r2, r3], ["a", "b"]), "| only passive rules:", R.allSpent([r3], []));
-console.log("compiled: spend on the settings:", R.compile([r1, r2], {}).settings.map(x => `${x.type} spend ${x.spend} ${x.ruleId}`).join(", "), "| flags spendable:", JSON.stringify(appliedFlags(asSys({ settings: R.compile([r1, r2], {}).settings }), {}).spendable));
+console.log("compiled: spend on the settings:", R.compile([r1, r2], {}).settings.map(x => `${x.type} spend ${x.spend} ${x.ruleId}`).join(", "), "| spendableIds:", JSON.stringify(spendableIds([r1, r2, r3])));
 
 console.log("--- named bonuses (the book's Stacking): different names add, the same name the highest, an unnamed one never adds to another");
 const b = (...l) => R.bonusTotal(l.map(([name, n]) => ({ name, n })));

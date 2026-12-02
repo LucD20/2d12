@@ -7,14 +7,13 @@
 import { normInside, rowReaches, htPatterns, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered } from "./fxrules.mjs";
 export { zoneRows, htMayHit, entered };
 import { tokenCells } from "./template.mjs";
-import { allEffects } from "./passives.mjs";
-import { effectOff } from "./escalation.mjs";
 import { auraCells } from "./aura.mjs";
 import { tokenDistance } from "./light.mjs";
+import { rulesOfKind, flagOf } from "./rulequery.mjs";
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
 const actorOf = uuid => { try { const d = uuid ? fromUuidSync(uuid) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /* ------------------------------------------------------------------ the areas of a scene */
 let cache = null, cacheAt = 0;
@@ -31,15 +30,14 @@ export function areasNow(scene = globalThis.canvas?.scene, { fresh = false } = {
     }
     for (const t of globalThis.canvas?.tokens?.placeables ?? []) {
       if (!t.actor) continue;
-      for (const e of allEffects(t.actor)) {
-        if (effectOff(t.actor, e)) continue;
-        (e.getFlag?.(F, "auras") ?? []).forEach((a, i) => {
-          if (!a.rows || !(a.rows.heal?.on || a.rows.ht?.on || a.rows.diff?.on)) return;
-          let size = Number(a.size) || 1;
-          if (a.formula) { const o = actorOf(e.origin) ?? t.actor; size = Math.max(1, Math.trunc(Number(evalFormula(a.formula, { origin: refValues(o), target: refValues(t.actor) }).value) || 1)); }
-          const cells = auraCells(t, size, canvas.grid.size, tokenDistance);
-          list.push({ key: `a|${t.actor.uuid}|${e.id}|${i}`, kind: "aura", name: String(e.name ?? "Aura"), cells: new Set(cells.map(c => key(canvas.grid.getOffset(c)))), rows: normInside(a.rows), originUuid: t.actor.uuid, od: Number(t.document.disposition ?? 0), bearerId: t.id });
-        });
+      for (const { rule: r, effect: e, index: i } of rulesOfKind(t.actor, "aura")) {
+        if (flagOf(e, "auraFrom")) continue;
+        const rows = normInside(r.inside);
+        if (!(rows.heal.on || rows.guard.on || rows.ht.on || rows.diff.on)) continue;
+        const o = actorOf(e.origin) ?? t.actor;
+        const size = Math.max(1, Math.trunc(Number(evalFormula(String(r.size || "1"), { origin: refValues(o), target: refValues(t.actor) }).value) || 1));
+        const cells = auraCells(t, size, canvas.grid.size, tokenDistance);
+        list.push({ key: `a|${t.actor.uuid}|${e.id}|${i}`, kind: "aura", name: String(e.name ?? "Aura"), cells: new Set(cells.map(c => key(canvas.grid.getOffset(c)))), rows, originUuid: t.actor.uuid, od: Number(t.document.disposition ?? 0), bearerId: t.id });
       }
     }
   } catch (e) { console.warn("twod12 | areas", e); }

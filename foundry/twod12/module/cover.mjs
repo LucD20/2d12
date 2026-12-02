@@ -3,6 +3,7 @@
 // A creature on the line to the target's center gives Low cover. A Large attacker uses its best square; a Large target uses its outer corners.
 
 import { homePos, leanOf, pickPeek, CORNERS, CORNER_LABEL } from "./lean.mjs";
+import { hasCore } from "./rulequery.mjs";
 
 export const COVER_LABELS = ["No cover", "Low cover", "Medium cover", "High cover", "Total cover"];
 const INSET = 0.04;
@@ -33,7 +34,7 @@ export function wallBlocks(a, b) {
 const rectOf = t => { const s = canvas.grid.size, d = t.document, h = homePos(d); return { x: h.x, y: h.y, w: d.width * s, h: d.height * s }; };   // a Leaning token is nudged: its own square counts (lean.mjs)
 const centerOf = r => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
 /** The core rework D5 (book, Chapter 3): a Prone or dead creature gives no cover (it lies too low to be in the way). */
-export const liesLow = t => { const st = t?.actor?.statuses; return !!(st?.has?.("prone") || st?.has?.("dead") || t?.document?.hasStatusEffect?.("dead")); };
+export const liesLow = t => { const st = t?.actor?.statuses; return !!(hasCore(t?.actor, "lowPosture") || st?.has?.("prone") || st?.has?.("dead") || t?.document?.hasStatusEffect?.("dead")); };
 const inset = (r, f) => { const e = f * canvas.grid.size; return { x: r.x + e, y: r.y + e, w: Math.max(1, r.w - 2 * e), h: Math.max(1, r.h - 2 * e) }; };
 const cornersOf = r => [{ x: r.x, y: r.y }, { x: r.x + r.w, y: r.y }, { x: r.x + r.w, y: r.y + r.h }, { x: r.x, y: r.y + r.h }];
 
@@ -84,7 +85,7 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
   const targetSquares = squareRects(tr);
   // Leaning: you calculate cover from your corner instead of the center of your square. v0.0.166: from the SAME point vision uses (lean.mjs pickPeek:
   // just past the corner, or nudged inside the square when walls don't allow it), so a wall that ends at the corner doesn't block every line.
-  const leaning = !!attacker.actor?.statuses?.has?.("leaning");
+  const leaning = hasCore(attacker.actor, "cornerPeek") || !!attacker.actor?.statuses?.has?.("leaning");
   const chosen = leaning ? (leanOf(attacker.document)?.corner ?? "") : "";   // the corner picked on the map, if any
   const peek = k => { const p = pickPeek(ar, k, canvas.grid.size, blockedFn); return { x: p.x + ar.w / 2, y: p.y + ar.h / 2 }; };
   const origins = leaning ? (chosen ? [peek(chosen)] : Object.keys(CORNERS).map(peek)) : squareCenters(ar);
@@ -108,7 +109,7 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
   }
   let level = best.rawLevel;
   // A target that is Leaning is exposed: its cover is reduced by 1 level (Total -> High -> Medium -> Low -> none).
-  const exposed = !!target.actor?.statuses?.has?.("leaning") && level >= 1;   // Total cover becomes High: a creature Leaning out of it can be targeted
+  const exposed = (hasCore(target.actor, "cornerPeek") || !!target.actor?.statuses?.has?.("leaning")) && level >= 1;   // Total cover becomes High: a creature Leaning out of it can be targeted
   if (exposed) level -= 1;
   // origin and corners: the lines the cover was counted with (the Line of Effect button draws them, v0.0.165).
   const corners = best.sqCorners.map(c => ({ x: c.x, y: c.y, blocked: !!blockedFn(best.origin, c) }));
@@ -136,7 +137,7 @@ export function coverFromPoint(point, target, { blockedFn: bf = wallBlocks, othe
     }
   }
   let level = best.rawLevel;
-  const exposed = !!target.actor?.statuses?.has?.("leaning") && level >= 1;   // Total cover becomes High: a creature Leaning out of it can be targeted
+  const exposed = (hasCore(target.actor, "cornerPeek") || !!target.actor?.statuses?.has?.("leaning")) && level >= 1;   // Total cover becomes High: a creature Leaning out of it can be targeted
   if (exposed) level -= 1;
   return { blocked: best.blocked, level, banes: level >= 4 ? 0 : level, noLoE: level >= 4, inWay: best.inWay, leaning: false, exposed, label: COVER_LABELS[level] };
 }

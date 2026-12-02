@@ -19,7 +19,7 @@ the old Talents still set aside: true | the old Ricochet replaced: true
   Kaela (Human Archer, Strafe)                     Ricochet | Ricochet | as planned: true
   Kaela (Human Archer, Strafe, level 1)            - | - | as planned: true
 --- Take Aim
-self, EoT: true eot | ends on leaving the square: ["__leave"] | settings: boonbane 1 [ranged,strike]; ignore rangeBane [ranged,strike]
+self, EoT: true eot | ends on leaving the square: true | rules: act 1b [ranged,strike]; act ign [ranged,strike]
 its Ends read: Lasts until the end of their turn, or until they leave their square.
 the Requirement is the one Foundry checks (hooks.mjs needsStayed): true
 leaving the square ends it (hooks.mjs), not a still movement: true

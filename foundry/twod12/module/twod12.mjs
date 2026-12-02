@@ -306,7 +306,6 @@ Hooks.once("init", () => {
     ["bleed", CI("bleed")],   // v0.0.414: named Lingering (the book's word; the id stays bleed: no migration)
     ["blinded", CI("blinded")],
     ["half-blinded", CI("half-blinded")],
-    ["called-out", "icons/svg/eye.svg"],   // v0.0.411 (pack F3, Spotter): its enemies perceive it one step better; no custom icon needed
     ["daunted", CI("daunted")],   // the core rework E1 (Lucas, 2026-11-21): Frightened is Daunted (v0.0.527: the one-time pass that renamed a world's applied Frightened is gone)
     ["dazed", CI("dazed")],
     ["pressed", CI("pressed")],   // v0.0.412 (Thwart Cut)

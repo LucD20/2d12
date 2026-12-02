@@ -2,11 +2,11 @@
 Font of Mercy   Rally Points +power + 2 (allies within 5)
 Radiant Zeal    an Effect each turn
 Killer's Focus  an Effect each turn
-Long Draw       ignores one of their range Banes
-Steady Nerves   ignores the Banes for a [Ranged] Action while you are Engaged
+Long Draw       Their Rolls with [Projectile] Actions: ignore one range Bane.
+Steady Nerves   Their Rolls with [Ranged] Actions: ignore the Engaged Bane.
 Sharpshooter    ignores the Bane for targeting a creature Engaged with a creature other than you | Projectile weapon at 3 Mastery
 Marked Quarry   1 Boon (with Projectile and Strike) (only against the creature it marked) | next action with Projectile and Strike deals +[Mod] damage (the weapon's subtype) to Vigor on T1 (only against the creature it marked) | message at encounter (Mark Quarry) | message when its mark goes Down (Mark Quarry)
-Hunter's Focus  1 Boon on every roll (only against the creature it marked) | Empowered 1 (only against the creature it marked)
+Hunter's Focus  Their Rolls against the creature it marked: 1 Boon. | Their Rolls against the creature it marked: Empowered 1.
 no hasFeature(name) left: true | paladin.mjs gone: true | Mark Quarry marks by its box: true
 --- once per round (the engine; no compendium card uses it on its own bonus now)
 first: Test Focus +1d6 Pi [B] (once)

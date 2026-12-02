@@ -1,5 +1,5 @@
 --- the packs
-removed names: 23 | none left in the packs: true | all kept as deprecated: true
+removed names: 26 | none left in the packs: true | all kept as deprecated: true
 --- the classes
 Paladin: no Escalation lists: true | sections: 1: Attribute increases, Features, Hallmark Action, Hallmark Reaction, Skill Talent | 2: Escalation Hook, Encounter Pick, Talent | 3: Skill Talent | 4: Stage Talent
   no removed section id: true

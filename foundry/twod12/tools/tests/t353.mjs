@@ -14,7 +14,7 @@ globalThis.canvas = { ready: false, tokens: { placeables: [] } };
 globalThis.fromUuidSync = () => null;
 
 const { docs, actors: npcDocs } = await import(ROOTURL + "tools/content.mjs");
-const { appliedFlags } = await import(ROOTURL + "module/appliedflags.mjs");
+const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const FX = await import(ROOTURL + "module/effects.mjs");
 const AU = await import(ROOTURL + "module/automation.mjs");
 const SP = await import(ROOTURL + "module/speedmods.mjs");
@@ -33,15 +33,22 @@ const FR = await import(ROOTURL + "module/fxrules.mjs");
 
 const docOf = (pack, name) => docs.find(d => d.pack === pack && d.name === name);
 
-// Build a realistic ActiveEffect stand-in from a compendium Effect/Condition doc
+// Build a realistic ActiveEffect stand-in from a compendium Effect/Condition doc (canonical Pack 2 flags)
 let fxSeq = 0;
 function makeEffect(doc, { value = null, statusId = null, origin = null, disabled = false, duration = null, bleed = null } = {}) {
   const sys = foundry.utils.deepClone(doc.system ?? {});
-  sys.expireOn = new Set(sys.expireOn ?? []);
-  if (duration) sys.duration = duration;
-  const fl = appliedFlags(sys, origin ? { actorUuid: origin } : null);
-  if (value !== null) { fl.value = value; fl.baseName = doc.name; }
-  if (bleed) fl.bleed = bleed;
+  const rules = RQ.itemRules(sys, "effect");
+  const ends = RQ.itemEnds(sys);
+  if (duration) ends.time = { on: !!duration.type, mode: duration.type || "rounds", rounds: duration.rounds || 1 };
+  const lc = FR.normLifecycle(sys.lifecycle ?? {});
+  const grants = RQ.grantsFromRules(rules);
+  const fl = {
+    rules, ends, lifecycle: lc,
+    ...(grants.length ? { grants } : {}),
+    duration: ends.time.on ? { type: ends.time.mode, rounds: ends.time.rounds } : { type: "", rounds: 1 },
+    ...(value !== null ? { value, baseName: doc.name } : {}),
+    ...(bleed ? { bleed } : {})
+  };
   const statuses = new Set(statusId ? [statusId] : []);
   const id = `fx${++fxSeq}`;
   return {

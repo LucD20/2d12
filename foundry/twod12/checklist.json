@@ -4,6 +4,22 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "fx-cond-unify",
+     "v": "v0.0.606",
+     "title": "Conditions run from editable canonical rules & Called-Out removed",
+     "do": "Start a new world. Open the **Conditions** compendium and inspect **Prone**, **Grabbed**, **Daunted**, **Slowed**, **Quickened**, **Blinded**, and **Lingering** on their Details tabs; then open the Token HUD status palette on an **Orc Warrior** token. Apply **Prone** and **Grabbed** (from **Ogre Chieftain**) to **Aveline** and verify **Prone** blocks Advance/Evade while allowing Crawl/Stand and **Grabbed** links Immobilized + Vulnerable 1 and ends when Ogre Chieftain goes Down.",
+     "expect": "Every Condition displays its real editable canonical rules (plus explicit Core behavior rows where used, like Low posture on Prone or Held in reach on Grabbed); **Called-Out** is absent from the Token HUD status palette; editing a world copy of a Condition (e.g. changing **Vulnerable** or **Slowed**) overrides the compendium version when applied from the Token HUD.",
+     "rev": 1
+    },
+    {
+     "id": "fx-dynamic-rules",
+     "v": "v0.0.606",
+     "title": "Dynamic effects (Feint, @Boon, Exhausted, Down Slowed) work & edit cleanly",
+     "do": "In combat with **Durgan** and an **Orc Warrior**, have **Durgan** use **Feint** on the **Orc Warrior** (Tier 2 or 3) and click the created effect pill in Durgan's HUD; also apply a `@Boon` chip (e.g. from **Goblin Sneak**'s **Dirty Trick** on **Sylwen**) and confirm it applies to Sylwen's next roll and expires cleanly afterward.",
+     "expect": "The Feint and `@Boon` effects display their canonical rules and Ends cleanly in the Applied Effect Details window, apply their Boons/Banes on matching rolls, and expire after the matching Action/roll with no console errors.",
+     "rev": 1
+    },
+    {
      "id": "fx-details-10",
      "v": "v0.0.605",
      "title": "Unified 10-kind Details tab, When-it-works gate, and Aura/Zone Guard & repeatable Carries",

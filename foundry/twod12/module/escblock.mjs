@@ -10,6 +10,8 @@ import { escalationOf } from "./escalation.mjs";
 import { onceKey, onceBlocked, tsKey } from "./automation.mjs";
 import { turnCycleBlocked } from "./usage.mjs";
 import { TWOD12 } from "./config.mjs";
+import { normGate } from "./fxrules.mjs";
+import { itemRules, effectRules } from "./rulequery.mjs";
 const F = "twod12";
 
 /* ------------------------------------------------------------------ Escalation */
@@ -27,7 +29,7 @@ export function passiveThreshold(it, cls = null) {
   if (rung) return Math.min(6, rung);   // v0.0.409 (pack F2): Escalation runs 1 to 6 (the abilities at 2 / 4 / 6)
   const own = Math.trunc(Number(it?.system?.escalationRung)) || 0;   // v0.0.409: the card's own rung (a Feature dropped outside its class section)
   if (own > 0) return Math.min(6, own);
-  const mins = (it?.system?.settings ?? []).map(x => Math.trunc(Number(x.minEscalation)) || 0).filter(n => n > 0);
+  const mins = itemRules(it?.system, "feature").map(r => normGate(r.gate, r).minEsc).filter(n => n > 0);
   if (mins.length) return Math.min(6, ...mins);
   const m = String(it?.system?.description ?? "").match(/Escalation is (\d) or more/i);
   return m ? Math.min(6, Math.max(1, Number(m[1]))) : 1;
@@ -41,18 +43,23 @@ const ownIndex = (c, actor) => c.turns.findIndex(x => x.actor === actor || (acto
 export function passiveState(actor, it, now = escalationOf(actor) ?? 0, combat = globalThis.game?.combat ?? null) {
   if (now < passiveThreshold(it)) return "off";
   // An Effect each turn (Killer's Focus, Radiant Zeal): there = Ready; given this turn-cycle and gone = Used; not given yet = Active.
-  for (const st of it.system?.settings ?? []) {
-    if (st.type !== "turnstart" || !st.fxUuid) continue;
-    if ([...(actor.effects ?? [])].some(e => !e.disabled && e.getFlag?.(F, "effectUuid") === st.fxUuid)) return "ready";
-    const at = (actor.getFlag?.(F, "tsGiven") ?? {})[tsKey(st.fxUuid)];
+  for (const r of itemRules(it.system, "feature")) {
+    const fxUuid = (r.kind === "moment" && r.trigger === "turnStart" && r.do === "grantEffect") ? r.fx
+      : (r.kind === "grant" && r.itemType === "effect" && r.when === "turn") ? r.item : "";
+    if (!fxUuid) continue;
+    if ([...(actor.effects ?? [])].some(e => !e.disabled && e.getFlag?.(F, "effectUuid") === fxUuid)) return "ready";
+    const at = (actor.getFlag?.(F, "tsGiven") ?? {})[tsKey(fxUuid)];
     if (combat?.started && at && turnCycleBlocked(combat.round, combat.turn, ownIndex(combat, actor), at)) return "used";
     return "active";
   }
-  // A once-per-round setting (Elusive's Bane, a once-a-round Bonus Damage): its use is remembered on the creature.
+  // A once-per-round setting (Elusive's Bane, a once-per-round Bonus Damage): its use is remembered on the creature.
   const keys = [];
   for (const e of passiveSources(actor).filter(p => p.id.startsWith(`passive-${it.id}-`))) {
-    (e.getFlag(F, "modifiers") ?? []).forEach((m, i) => { if (m.oncePerRound) keys.push(onceKey(e, "m", i)); });
-    (e.getFlag(F, "bonuses") ?? []).forEach((m, i) => { if (m.oncePerRound) keys.push(onceKey(e, "b", i)); });
+    effectRules(e).forEach((r, i) => {
+      if (r.kind !== "act" || r.uses !== "round") return;
+      if (r.bb?.on) keys.push(onceKey(e, "m", i));
+      if (r.dmg?.on) keys.push(onceKey(e, "b", i));
+    });
   }
   if (keys.length) return combat?.started && keys.every(k => onceBlocked(actor, k)) ? "used" : "ready";
   return "active";
@@ -105,9 +112,13 @@ export function grantBadges(g, effect) {
     if (does === "text") { const p = plain(text); short.push(`${when}: ${p.length > 28 ? `${p.slice(0, 27).trim()}…` : p}`); long.push(`On ${w}, the card says "${p}"`); }
     else { short.push(`half on ${when}`); long.push(`On ${w}, the target's next damage is halved`); }
   }
-  for (const b of effect?.getFlag?.(F, "bonuses") ?? []) {
-    if (b.dmg) { short.push(`+${b.dmg}${b.dmgSub ? ` ${b.dmgSub}` : ""}`); long.push(`+[${({ B: "V", M: "R" })[b.dmgPool || "B"] ?? b.dmgPool}] ${b.dmg}${b.dmgSub ? ` ${TWOD12.subtypes[b.dmgSub] ?? b.dmgSub}` : ""} damage${tierWord(b.tiers) ? ` on${tierWord(b.tiers)}` : ""}`); }
-    if (b.text) { short.push(`${String(b.text).replace(/\s*\((?:EoT|.*round.*)\)\s*$/i, "")}${tierWord(b.tiers)}`); long.push(`${b.text}${tierWord(b.tiers) ? ` on${tierWord(b.tiers)}` : ""}`); }
+  for (const r of effectRules(effect)) {
+    if (r.kind !== "act" || !r.dmg?.on) continue;
+    for (const d of r.dmg.list ?? []) {
+      const pool = d.pool || "B";
+      if (d.dice) { short.push(`+${d.dice}${d.sub ? ` ${d.sub}` : ""}`); long.push(`+[${({ B: "V", M: "R" })[pool] ?? pool}] ${d.dice}${d.sub ? ` ${TWOD12.subtypes[d.sub] ?? d.sub}` : ""} damage${tierWord(d.tiers) ? ` on${tierWord(d.tiers)}` : ""}`); }
+      if (d.text) { short.push(`${String(d.text).replace(/\s*\((?:EoT|.*round.*)\)\s*$/i, "")}${tierWord(d.tiers)}`); long.push(`${d.text}${tierWord(d.tiers) ? ` on${tierWord(d.tiers)}` : ""}`); }
+    }
   }
   return { short, long };
 }

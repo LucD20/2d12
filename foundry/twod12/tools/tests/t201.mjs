@@ -9,4 +9,4 @@ console.log("the Zone block:", st.includes("{{#if isZone}}") && st.includes('dat
 console.log("the sheet gives it its fields:", fs.readFileSync(new URL("../../module/fxrules.mjs", import.meta.url), "utf8").includes('case "zone": add("zone"') && fs.readFileSync(new URL("../../module/fxdetails.mjs", import.meta.url), "utf8").includes('x.grantOn || x.halfOn || (x.halfT3 ? "t3" : "")'));
 console.log("the Grant's Tier 3 box:", st.includes('data-field="grantOn"') && st.includes('data-field="grantDo"') && st.includes('data-field="grantText"'));   // v0.0.264: "On [a result], [what happens]"
 console.log("the Version's Area rounds:", src("module/actionsheet.mjs").includes("areaRounds"));
-console.log("the setting is offered:", src("module/config.mjs").includes('zone: "Zone (the placed area)"'));
+console.log("the rule is offered:", src("module/fxrules.mjs").includes('aura:   { title: "Aura"'));

@@ -49,7 +49,7 @@ await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { type: "
 await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { type: "rounds", rounds: 5 } }); console.log("applied again for 5 rounds:", remainingOf(), "| effects:", kai.effects.length);
 await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { type: "eot", rounds: 1 } }); console.log("applied again until the end of the turn (another kind of duration):", remainingOf());
 console.log("--- Empowered and Enfeebled values on an effect");
-const mod = e => { const m = e.flags.twod12.modifiers[0]; return `empowered ${JSON.stringify(m.empowered)}, enfeebled ${JSON.stringify(m.enfeebled)}`; };
+const mod = e => { const r = e.flags.twod12.rules[0]; return `empowered ${JSON.stringify(r?.emp?.on ? r.emp.emp : 0)}, enfeebled ${JSON.stringify(r?.emp?.on ? r.emp.enf : 0)}`; };
 kai = mkActor(); await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin); console.log("Rage (Empowered 2):", mod(kai.effects[0]));
 const dread = mkItem("Dread", { settings: [{ type: "boonbane", boons: 0, banes: 0, empowered: 0, enfeebled: 3, all: [], any: [], none: [], from: [], tiers: [] }] }); items.push(dread);
 kai = mkActor(); await E.applyEffects(["Item.Dread"], ["Actor.kai"], origin); console.log("Dread (Enfeebled 3):", mod(kai.effects[0]));

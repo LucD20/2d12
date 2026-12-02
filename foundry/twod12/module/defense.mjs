@@ -4,8 +4,7 @@
 //   An Attribute DC (an Action with a Vs. entry, which replaces Armor and Ward): 11 + the Attribute (the core rework A7, 2026-11-21; v0.0.307: 12 +).
 // A Signature Action uses Armor or Ward by the Modifier it rolls. An Action that faces none of these has DC 13.
 // Defense bonuses (Features and effects) don't add up: for each Defense, the highest bonus and the highest penalty count.
-import { allEffects, isBaseSource } from "./passives.mjs";
-import { effectOff, seesOrigin } from "./escalation.mjs";
+import { rulesOfKind, shortName } from "./rulequery.mjs";
 import { TWOD12 } from "./config.mjs";
 import { evalFormula, refValues } from "./fxrules.mjs";
 /** The actor an effect came from (its origin), or null. */
@@ -27,8 +26,8 @@ export function actionTags(item) {
 
 /**
  * The Defense bonus a creature has for one Defense ("armor", "ward" or an Attribute key) against an Action with these tags.
- * Sources: its Features' Defenses and its effects' Defense settings. A bonus for "all" counts for every Defense.
- * Only the highest bonus and the highest penalty count (Stacking): { total, parts: [{ name, bonus }] }.
+ * Sources: its Features' Defenses and canonical `value` (`stat === "defense"`) rules. A bonus for "all" counts for every Defense.
+ * Named bonuses follow Stacking rules: different names add, same name keeps highest, unnamed beats named only if higher; increases always add.
  * opts.baseOnly: only the creature's base (Features and always-on passives), for the sheet's green and red.
  */
 export function defenseBonus(actor, kind, tags, opts = {}) {
@@ -37,21 +36,18 @@ export function defenseBonus(actor, kind, tags, opts = {}) {
     for (const d of f.system.defenses ?? []) {
       if (d.attr !== kind && d.attr !== "all") continue;
       const need = String(d.tags ?? "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
-      if (!need.every(t => tags.has(t))) continue;
+      if (!need.every(t => tags?.has?.(t))) continue;
       found.push({ name: f.name, bonus: Number(d.bonus) || 0 });
     }
   }
-  for (const e of allEffects(actor)) {
-    if (effectOff(actor, e) || (opts.baseOnly && !isBaseSource(e))) continue;
-    for (const d of e.getFlag?.("twod12", "defenses") ?? e.flags?.twod12?.defenses ?? []) {
-      if (d.kind !== kind && d.kind !== "all") continue;
-      if (d.seen && !seesOrigin(actor, e)) continue;   // v0.0.323: its own "While they see the origin"
-      const bonus = d.formula ? Math.trunc(Number(evalFormula(d.formula, { origin: refValues(originOf(e) ?? actor), target: refValues(actor) }).value) || 0) : (Number(d.bonus) || 0);   // v0.0.324: a formula
-      found.push({ name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), bonus, inc: d.mode === "inc", bb: d.mode === "bonus" ? (d.name || "") : "" });
-    }
+  for (const { rule: r, effect: e } of rulesOfKind(actor, "value", { baseOnly: opts.baseOnly })) {
+    if (r.stat !== "defense") continue;
+    if (r.which !== kind && r.which !== "all") continue;
+    if (r.tags?.length && !r.tags.every(t => tags?.has?.(t))) continue;
+    const bonus = Math.trunc(Number(evalFormula(r.val, { origin: refValues(originOf(e) ?? actor), target: refValues(actor) }).value) || 0);
+    if (!bonus) continue;
+    found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus, inc: r.mode === "inc", bb: r.mode === "bonus" ? (r.name || "") : "" });
   }
-  // v0.0.323 (PACK EFFECT-SHEET; the book's Stacking, named bonuses): bonuses with different names add, the same name keeps the highest, an unnamed bonus
-  // never adds to another one (the highest unnamed counts only when it beats the named ones together); the worst penalty counts; an increase always adds.
   const pos = found.filter(x => x.bonus > 0 && !x.inc), named = new Map();
   for (const x of pos.filter(p => p.bb)) if (!named.has(x.bb) || named.get(x.bb).bonus < x.bonus) named.set(x.bb, x);
   const bestUnnamed = pos.filter(p => !p.bb).sort((a, b) => b.bonus - a.bonus)[0];
@@ -64,20 +60,19 @@ export function defenseBonus(actor, kind, tags, opts = {}) {
 
 
 /**
- * A creature's Steadiness (v0.0.174): its own (species, NPC) plus the bonuses of Features, Talents and effects (a "Defense" setting or a Feature's
- * Defense bonus of the kind Steadiness: the highest bonus and the worst penalty, as for Defenses; "every Defense" doesn't count). Never below 0.
- * Returns { base, total, parts }.
+ * A creature's Steadiness (v0.0.174): its own (species, NPC) plus canonical `value` (`which === "steadiness"`) rules and legacy Feature defenses.
+ * Bloodied lowers it by 1 (can go below 0). Returns { base, total, parts }.
  */
 export function steadinessOf(actor) {
   const base = Math.max(0, Number(actor?.system?.steadiness) || 0), found = [];
   for (const f of actor?.itemTypes?.feature ?? []) for (const d of f.system.defenses ?? []) if (d.attr === "steadiness") found.push({ name: f.name, bonus: Number(d.bonus) || 0 });
-  for (const e of allEffects(actor)) {
-    if (effectOff(actor, e)) continue;
-    for (const d of e.getFlag?.("twod12", "defenses") ?? e.flags?.twod12?.defenses ?? []) if (d.kind === "steadiness") found.push({ name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), bonus: Number(d.bonus) || 0 });
+  for (const { rule: r, effect: e } of rulesOfKind(actor, "value")) {
+    if (r.stat !== "defense" || r.which !== "steadiness") continue;
+    const bonus = Math.trunc(Number(evalFormula(r.val, { origin: refValues(originOf(e) ?? actor), target: refValues(actor) }).value) || 0);
+    if (bonus) found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus });
   }
   const best = found.filter(x => x.bonus > 0).sort((a, b) => b.bonus - a.bonus)[0], worst = found.filter(x => x.bonus < 0).sort((a, b) => a.bonus - b.bonus)[0];
   const parts = [best, worst].filter(Boolean);
-  // the core rework batch 2 (book, Chapter 3, Steadiness; Chapter 4, Bloodied): Bloodied lowers it by 1, and it can go below 0 (a negative one adds to a Forced Movement)
   if (actor?.system?.bloodied) parts.push({ name: "Bloodied", bonus: -1 });
   const sum = base + parts.reduce((s, p) => s + p.bonus, 0);
   return { base, total: actor?.system?.bloodied ? sum : Math.max(0, sum), parts };

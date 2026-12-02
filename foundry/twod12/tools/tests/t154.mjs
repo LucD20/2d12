@@ -24,5 +24,5 @@ const car = src("module/carousel.mjs");
 console.log("swap shown with no ally left (the click warns):", car.includes('<button type="button" class="tp-swap'), "| a creature added mid-combat is shown:", car.includes("for (const c of combat.combatants) if (!turns.includes(c)) turns.push(c);"), "| Mastery only in combat:", src("module/mastery.mjs").includes("if (!c?.started ||"));
 console.log("--- cards");
 const fx = n => C.allDocs.find(d => d.type === "effect" && d.name === n);
-console.log("Pinning Shot and Twin Shot grant the Weapon Attack:", ["Pinning Shot", "Twin Shot"].map(n => fx(n).system.settings.some(x => x.type === "grant" && x.grantAction === "Weapon Attack")).join(" "), "| Vanish for 1 round:", fx("Vanish (+1 Defense)").system.description);
+console.log("Pinning Shot and Twin Shot grant the Weapon Attack:", ["Pinning Shot", "Twin Shot"].map(n => (fx(n).system.rules ?? []).some(r => r.kind === "grant" && r.itemName === "Weapon Attack")).join(" "), "| Vanish for 1 round:", fx("Vanish (+1 Defense)").system.description);
 for (const p of C.pcs) console.log(`${p.name} (level ${p.system.level}):`, p.items.filter(i => i.flags?.twod12?.classLevel && ["feature", "talent", "action"].includes(i.type)).map(i => i.name).join(", "));

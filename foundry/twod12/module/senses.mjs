@@ -1,6 +1,7 @@
 import { tokenLight, seenLight, tokenDistance, LIGHT_NAMES } from "./light.mjs";
 import { registerSightGate, registerSightRefresh } from "./sightgate.mjs";
 import { modeList, withMode } from "./modes.mjs";
+import { rulesOfKind, shortName } from "./rulequery.mjs";
 
 // Perception statuses the GM puts on a token, for how the other side perceives it (see Senses in the rules):
 //   Obscured: Actions against it take 1 bane; its Actions against others gain 1 boon.
@@ -167,8 +168,23 @@ export const pointedOutHolds = entry => !!entry;
  * Only when it perceives you worse than you perceive it, and never against a creature that is Hidden (or Unsensed) to you. seen: how you perceive
  * it, mine: how it perceives you ("" or "clear", "obscured", "hidden", "unsensed"). Two creatures each Obscured to the other gain nothing.
  */
-/** Pure: one step better (Spotter's Call Out): Hidden as Obscured, Obscured as Clear; Unsensed and Clear stay. */
-export const calledOut = best => (best[0] === "hidden" ? ["obscured", `${best[1]} (Called Out)`] : best[0] === "obscured" ? ["clear", `${best[1]} (Called Out)`] : best);
+const PERC_STEPS = ["unsensed", "hidden", "obscured", "clear"];
+/** Pure: shift a perception tuple [level, why] by `shift` steps (-1 = one step better: Hidden→Obscured, Obscured→Clear; +1 = one step worse). */
+export function shiftPerception(best, shift, label = "") {
+  const n = Math.trunc(Number(shift) || 0);
+  if (!n || !best) return best;
+  const i = PERC_STEPS.indexOf(best[0]);
+  if (i < 0) return best;
+  if (n < 0) {
+    if (i === 0 || i === PERC_STEPS.length - 1) return best;   // Unsensed and Clear stay
+    const next = PERC_STEPS[Math.min(PERC_STEPS.length - 1, i - n)];
+    return [next, label ? `${best[1]} (${label})` : best[1]];
+  }
+  const next = PERC_STEPS[Math.max(0, i - n)];
+  return next === best[0] ? best : [next, label ? `${best[1]} (${label})` : best[1]];
+}
+/** Pure: one step better (Hidden as Obscured, Obscured as Clear; Unsensed and Clear stay). */
+export const calledOut = best => shiftPerception(best, -1, "Called Out");
 export function youGain(seen, mine) {
   const r = v => RANK[v || "clear"] ?? 3, sv = seen || "clear", mv = mine || "clear";
   if (sv === "hidden" || sv === "unsensed" || r(mv) >= r(sv)) return "";
@@ -188,12 +204,15 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
   const os = o?.system?.senses ?? {};
   if (o?.statuses?.has?.("unconscious")) return { level: "unsensed", why: "Unconscious: every creature is Unsensed to you", name: CAP.unsensed };   // the Unconscious rule
   const options = [];
-  const blind = !!o?.statuses?.has?.("blinded") || !!o?.statuses?.has?.(CONFIG.specialStatusEffects?.BLIND ?? "blind");   // v0.0.316: the system's Blinded
+  const oSense = rulesOfKind(o, "sense");
+  const blind = oSense.some(x => x.rule.sight === "none") || !!o?.statuses?.has?.("blinded") || !!o?.statuses?.has?.(CONFIG.specialStatusEffects?.BLIND ?? "blind");   // v0.0.316: the system's Blinded
+  const halfBlindRule = oSense.find(x => x.rule.sight === "obscured");
+  const halfBlind = !!halfBlindRule || !!o?.statuses?.has?.("half-blinded");
   if (loe && !blind && target) {
     const raw = tokenLight(target), light = seenLight(raw, os);
     const how = light === raw ? `Sight, ${LIGHT_NAMES[raw]} light` : `Sight (${os.darksight ? "Dark Sight" : "Dim-light Sight"}), ${LIGHT_NAMES[raw]} light`;
     // v0.0.409 (pack F2; book, Chapter 8, Half-Blinded): its Sight perceives no creature better than Obscured
-    if (light === "bright") options.push(o?.statuses?.has?.("half-blinded") ? ["obscured", `${how} (Half-Blinded)`] : ["clear", how]);
+    if (light === "bright") options.push(halfBlind ? ["obscured", `${how} (${halfBlindRule ? shortName(halfBlindRule.effect.name) : "Half-Blinded"})`] : ["clear", how]);
     else if (light === "dim") options.push(["obscured", how]);
   }
   if (hears(observer, target)) options.push(["hidden", "Hearing"]);
@@ -212,16 +231,25 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
   // v0.0.525 (the cleanup audit, B2-030; book, Point Out: "Unsensed becomes Hidden, whatever the reason"): an ally's Point Out makes this observer
   // perceive the target as Hidden at least, while the target stays in the square it was pointed out in (hide.mjs pointOut)
   if (observer?.document?.id && target?.document && RANK[best[0]] < RANK.hidden && pointedOutHolds(t?.getFlag?.("twod12", "pointedOut")?.[observer.document.id])) best = ["hidden", "Point Out"];
-  // v0.0.411 (pack F3, Spotter's Call Out): a Called Out creature is perceived one step better by its enemies (Hidden as Obscured, Obscured as Clear)
-  // v0.0.426 (the audit; book, Spotter: "Your allies perceive the target one step better"; "You are never your own ally"): the caller's allies only,
-  // the caller excluded (the effect's origin); with no origin kept, every enemy of the target as before
-  if (t?.statuses?.has?.("called-out") && observer?.document && target?.document && Number(observer.document.disposition) !== Number(target.document.disposition)) {
-    const fx = [...(t.effects ?? [])].find(e => e.statuses?.has?.("called-out")), by = fx?.origin ?? "";
-    let caller = null; try { caller = by ? globalThis.fromUuidSync?.(by) : null; } catch (e) { caller = null; }
-    const callerActor = caller?.documentName === "Actor" ? caller : caller?.actor ?? null;
-    const callerDisp = callerActor ? Number(callerActor.token?.disposition ?? callerActor.getActiveTokens?.()[0]?.document?.disposition ?? callerActor.prototypeToken?.disposition) : null;
-    const isCaller = !!callerActor && observer.actor?.uuid === callerActor.uuid;
-    if (!callerActor || (!isCaller && Number(observer.document.disposition) === callerDisp)) best = calledOut(best);
+  // General sense rule: perception shift on the target (e.g. -1 = perceived one step better, +1 = one step worse), filtered by observer side & optional excludeOrigin
+  if (t && observer?.document && target?.document) {
+    const sameSide = Number(observer.document.disposition) === Number(target.document.disposition);
+    for (const { rule: r, effect: fx, origin: by } of rulesOfKind(t, "sense")) {
+      const sh = Math.trunc(Number(r.perceiveShift) || 0);
+      if (!sh) continue;
+      const who = r.shiftWho || "enemies";
+      if ((who === "enemies" && sameSide) || (who === "allies" && !sameSide)) continue;
+      if (r.shiftExcludeOrigin && by) {
+        let caller = null; try { caller = globalThis.fromUuidSync?.(by) ?? null; } catch (e) { caller = null; }
+        const callerActor = caller?.documentName === "Actor" ? caller : caller?.actor ?? null;
+        if (callerActor) {
+          if (observer.actor?.uuid === callerActor.uuid) continue;
+          const callerDisp = Number(callerActor.token?.disposition ?? callerActor.getActiveTokens?.()[0]?.document?.disposition ?? callerActor.prototypeToken?.disposition);
+          if (who === "enemies" && Number.isFinite(callerDisp) && Number(observer.document.disposition) !== callerDisp) continue;
+        }
+      }
+      best = shiftPerception(best, sh, shortName(fx.name));
+    }
   }
   const st = perceptionOf(t);
   if (st && RANK[st] < RANK[best[0]]) best = [st, `${CAP[st]} (status)`];

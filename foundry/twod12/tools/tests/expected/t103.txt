@@ -50,5 +50,5 @@ template shows it: true | no boons, no damage: no Boons yet
 --- v0.0.126: Empowered and Enfeebled are their own setting; migration of old settings
 boonbane 1b/0n E0 min=2 | damagestep E1/F0 all=melee,weapon min=2 | damagestep E0/F2 all= min=2 | boonbane 2b/0n E0 against min=2 | boonbane 0b/1n E3 against min=2 | speed min=2
 running it again changes nothing: true | a setting already saved "always" keeps it: 0
-applied (the same flags the rolls read): [[1,0,0,0,"melee+weapon"],[0,0,1,0,"melee+weapon"]]
+applied (the canonical rules the rolls read): [[1,0,0,0,"melee+weapon"],[0,0,1,0,"melee+weapon"]]
 the editor: its own setting type: true | no Empowered inputs under Boons and Banes: true

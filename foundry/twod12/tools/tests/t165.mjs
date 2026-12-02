@@ -17,7 +17,7 @@ const docs = [...docs0, ...OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's cl
 globalThis.game = { settings: { get: () => true }, user: { id: "gm", isGM: true, isActiveGM: true }, users, combat: null, items: [], packs: new Map(), actors: { contents: [] } };   // (content.mjs puts its own stand-ins)
 globalThis.Hooks = { on(n, fn) { (hooks[n] ??= []).push(fn); }, once() {} };
 globalThis.foundry.applications.ux.TextEditor.implementation.enrichHTML = async t => t.replace(/@Use\[([^\]]+)\]/g, (m, x) => `<a data-twod12-inline="Use">${x}</a>`);   // stands for Foundry's enricher
-const AU = await import(ROOTURL + "module/automation.mjs"), AP = await import(ROOTURL + "module/appliedflags.mjs"), FD = await import(ROOTURL + "module/fxdetails.mjs");
+const AU = await import(ROOTURL + "module/automation.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs"), FD = await import(ROOTURL + "module/fxdetails.mjs");
 const MK = await import(ROOTURL + "module/mark.mjs");
 const F = "twod12";
 const full = x => ({ all: [], any: [], none: [], from: [], tiers: ["t1", "t2", "t3"], attrs: [], minEscalation: 0, ...x });
@@ -34,10 +34,10 @@ function creature(name, features = [], { owner = "p1", escalation = 0 } = {}) {
 }
 const mq = docs.find(d => d.name === "Mark Quarry" && d.type === "action").system.settings;   // v0.0.360: on the Action
 
-console.log("--- the setting becomes flags");
-const fl = AP.appliedFlags({ settings: mq.map(full), description: "", expireOn: new Set(), expireAll: false }, null);
-console.log(JSON.stringify(fl.messages));
-console.log("an empty one (no text, no Action) is ignored:", AP.appliedFlags({ settings: [full({ type: "message", text: "", msgAction: "" })], description: "", expireOn: new Set(), expireAll: false }, null).messages.length);
+console.log("--- the setting becomes canonical moment rules");
+const msgs = RQ.itemRules({ settings: mq.map(full) }).filter(r => r.kind === "moment" && r.do === "message").map(r => ({ when: r.trigger, to: r.msg.to, text: r.msg.text, action: r.msg.action, ap: r.msg.ap, reaction: !!r.msg.asReaction }));
+console.log(JSON.stringify(msgs));
+console.log("an empty one (no text, no Action) produces no message:", AU.messagesFor(creature("Test", [["Empty", [{ type: "message", text: "", msgAction: "" }]]]), "encounter").length);
 
 console.log("--- Marked Quarry: the start of an encounter (the old reminder, now from its settings)");
 const lana = creature("Lana", [["Marked Quarry", mq]]), orc = creature("Orc", [], { owner: "none" });
