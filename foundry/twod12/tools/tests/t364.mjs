@@ -1,4 +1,4 @@
-// Run with: node tools/tests/run.mjs (or node tools/tests/t353.mjs)
+// Run with: node tools/tests/run.mjs (or node tools/tests/t364.mjs)
 // v0.0.604 (magic's playtest kit; the book, Sorcerer: Fire Bloodline and Chapter 10, trials): Fireblood's stacks, Stoke's release and its lapse,
 // Heartfire's heat dice, Unburnt (blood.mjs); Surge (roundrules.mjs, escalation.mjs); the class, its cards and Kaela's pregen (content.mjs).
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };

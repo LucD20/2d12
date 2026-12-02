@@ -1,4 +1,4 @@
-// Run with: node tools/tests/t356.mjs
+// Run with: node tools/tests/t367.mjs
 // Stack Panel drag-to-reorder, auto-skip countdown/pause pill, and dead reprintCard removal.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";

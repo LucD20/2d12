@@ -1,4 +1,4 @@
-// Run with: node tools/tests/t355.mjs
+// Run with: node tools/tests/t366.mjs
 // Settings tab organization (Option A) & Auto-apply rolled damage setting.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";

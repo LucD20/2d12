@@ -1,4 +1,4 @@
-// Run with: node tools/tests/run.mjs t353
+// Run with: node tools/tests/run.mjs t370
 // v0.0.604 (Canvas Overlay, Trigger Chat Cards & Visual Polish Pack):
 // 1. rxoverlay.mjs: unified PALETTE, stackPinNumbers (#2, #3... matching stackpanel), isUrgentWait (Interrupt vs Trigger promotion), arcBend.
 // 2. moment.mjs: PALETTE unified with rxoverlay, planMoveResume splits path cleanly on Move Back.

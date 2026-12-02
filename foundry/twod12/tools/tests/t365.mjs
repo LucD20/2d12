@@ -1,4 +1,4 @@
-// Run with: node tools/tests/run.mjs (or node tools/tests/t354.mjs)
+// Run with: node tools/tests/run.mjs (or node tools/tests/t365.mjs)
 // v0.0.604 (Lucas, 2026-12-01: "on damage, does the encounter report keep track of explosions? [...] apply explosion tracking to the log"): each
 // damage line notes its exploded dice, and the analysis export counts them for each creature, each roll once (enclog.mjs explodedOf, ccdamage.mjs).
 // With it, a spell's ranks on its card's bar (cardmodel.mjs ranks; the book's `ranks`), and the Overcast line after the Tiers (linesAfter).

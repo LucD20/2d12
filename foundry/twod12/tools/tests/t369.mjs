@@ -1,4 +1,4 @@
-// Run with: node tools/tests/t358.mjs
+// Run with: node tools/tests/t369.mjs
 // A3 + lightweight B3 lint (release-check.mjs): version parity, card lint, settings coverage, orphan fonts.
 const ROOTURL = new URL("../../", import.meta.url).href;
 const RC = await import(ROOTURL + "tools/release-check.mjs");

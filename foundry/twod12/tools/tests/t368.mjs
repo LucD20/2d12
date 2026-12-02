@@ -1,4 +1,4 @@
-// Run with: node tools/tests/t357.mjs
+// Run with: node tools/tests/t368.mjs
 // Explosion die bonus damage tracking (explodedOf) and exportAnalysis impact summary in enclog.mjs.
 globalThis.foundry = { applications: { api: { ApplicationV2: class {} } } };
 const ROOTURL = new URL("../../", import.meta.url).href;

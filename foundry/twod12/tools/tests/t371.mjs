@@ -1,4 +1,4 @@
-// Run with: node tools/tests/run.mjs t354
+// Run with: node tools/tests/run.mjs t371
 // v0.0.604 (Codex-Style Area FX, Wall/Creature Collision Slam & Option C Floating Damage):
 // 1. areavisuals.mjs: resolveAreaPreset across all 6 presets + outerGridEdges on 1-2-1 Emanation (21 sq), 3x3 Burst, Line 5.
 // 2. impactfx.mjs: exports playStoneCrash, playSlashHit, playHealSwell, playWallSlam, playCreatureSlam, playHitSlash, emitImpact.

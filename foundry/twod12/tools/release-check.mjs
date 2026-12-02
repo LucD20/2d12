@@ -287,7 +287,7 @@ async function main() {
     logSection(r1.status === 0 ? "PASS" : "FAIL", "Ruler self-test", (r1.stdout || r1.stderr || "").trim());
     if (r1.status !== 0) failed = true;
 
-    const r2 = spawnSync(process.execPath, ["tools/tests/run.mjs", "t164", "t264", "t337", "t355", "t356", "t357", "t358"], { cwd: SYS_ROOT, encoding: "utf8" });
+    const r2 = spawnSync(process.execPath, ["tools/tests/run.mjs", "t164", "t264", "t337", "t366", "t367", "t368", "t369"], { cwd: SYS_ROOT, encoding: "utf8" });
     logSection(r2.status === 0 ? "PASS" : "FAIL", "Foundry hygiene tests", (r2.stdout || r2.stderr || "").trim().split("\n").at(-1));
     if (r2.status !== 0) failed = true;
   }

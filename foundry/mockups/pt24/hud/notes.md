@@ -30,7 +30,7 @@ At rest: the word Surge and the value, nothing else. On a change: the frame blin
 
 **Reduced motion (all three):** no blink and no movement; the amount is shown still for 1.8s, then removed.
 
-**For the build (not done here):** the badge is redrawn with the whole HUD, so the change has to be detected at render (the value against the last one drawn for that actor, or a new first entry in `flags.twod12.surgeLog`) and the class set after the redraw; a second change during the first restarts it. The delta `<span class="d">` leaves the resting markup (tests t361 to t363 may read it). Several changes in the same instant (a round starts and Escalation rises) should show as one sum.
+**For the build (not done here):** the badge is redrawn with the whole HUD, so the change has to be detected at render (the value against the last one drawn for that actor, or a new first entry in `flags.twod12.surgeLog`) and the class set after the redraw; a second change during the first restarts it. The delta `<span class="d">` leaves the resting markup (tests t372 to t374 may read it). Several changes in the same instant (a round starts and Escalation rises) should show as one sum.
 
 ## Questions for Lucas
 
