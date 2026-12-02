@@ -44,8 +44,8 @@ Claude's reading of `EFFECTS-PROTOCOL.md` step 1 [unverified; the build pack aud
 |---|---|---|
 | Burning Ground 3 AP (2 Burst, Difficult Terrain while it burns) | a Zone with `inside.ht` and `inside.diff` | No |
 | **Safe** (damage spares you and your allies; other effects stay) | `inside.ht` takes `who` ("enemies") and `self` (checked 2026-12-02: `insideDefault` in the Effects line's `fxrules.mjs`), while `inside.diff` keeps "all" | No |
-| **Cinder Stride**'s trail (the squares you left, one area) | a Zone whose shape is a path: not among today's `shape`s | **Likely** (a new Zone shape) |
-| Cinder Stride's Fire Resistance "while that Guard lasts" | `value` → `resist`, ending when the Guard is gone: no `ends` option for "the Guard runs out" | **Likely** (a new `ends` option, or Lucas rewords it to "1 round") |
+| **Cinder Stride**'s trail | **decided (S32): a new Zone shape, `trail`** (Chapter 3's new Trail: the squares left during one movement, built from the move's recorded path) | Done (Lucas: A) |
+| Cinder Stride's mantle (Guard and Fire Resistance) | **decided (S32): one Effect carrying its Guard and the Resistance, with a new `ends` option "when the bearer's Guard reaches 0"** (and its 1 round) | Done (Lucas) |
 | Smite's Afterglow (Bright light 2, Vulnerable 1 for 1 round) | `sense` → `light` + Vulnerable through `grant` | No |
 | Binding Light 3 AP (Immobilized until it Breaks Free) | Immobilized (`core` `forcedMoveLock`) with no time `ends` | No |
 | Quick Shots 3 AP (Hindered (EoT)) | a condition on the Tier | No |
