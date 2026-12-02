@@ -108,3 +108,27 @@ Execute these steps **in order** so no layer is missed or left half-wired:
    - Add a dedicated unit test `tools/tests/tNNN.mjs` covering: `normRule` / sentence / hover card, `rulequery.mjs` evaluation (including `gate` + host gating), runtime behavior, and `fxsheet.mjs` render/save round-trip.
    - Run full verification: `node tools/tests/run.mjs` (0 changed, 0 failed — including `t164`, `t264`, `t337`, `t353`), `node book/ruler/spec.mjs --check`, `bash book/tools/guard.sh check`.
    - Update `system.json`, `docs/reference.md` + `foundry/reference.md`, `foundry/to-test.md` + `node tools/build-checklist.mjs`, `foundry/foundry-backlog.md`, and `HANDOFF.md`.
+
+---
+
+## Step 4 — Merging / Pulling This Branch Into Another Active Branch (Safeguards)
+
+When pulling `pack-effects-unify-4` (or `v0.0.606+`) into a parallel feature branch (e.g. `pack-magic-kit`), follow these rules strictly during conflict resolution:
+
+1. **NEVER resurrect deleted legacy files.** Keep all 7 retired files deleted:
+   - `foundry/twod12/module/appliedflags.mjs`
+   - `foundry/twod12/module/hazard.mjs`
+   - `foundry/twod12/module/fxdetails.mjs`
+   - `foundry/twod12/module/condnum.mjs`
+   - `foundry/twod12/module/settingsmigrate.mjs`
+   - `foundry/twod12/templates/parts/settings.hbs`
+   - `foundry/twod12/templates/parts/preds.hbs`
+2. **NEVER re-introduce retired schema/config keys.** Keep `TWOD12.effectSettings`, `"called-out"` (in `twod12.mjs` & `statuspal.mjs`), `"hazard"` `RegionBehavior` (in `system.json` & `lang/en.json`), `Feature.hooks`/`defenses`, `Talent.modifiers`, `Weapon/Armor.dmgMods`, `Armor.properties`, and `settingsField` removed.
+3. **Preserve BOTH branches' new features on shared files** (`tools/content.mjs`, `actions.mjs`, `hud.mjs`, `actor-sheets.mjs`, `to-test.md`, `docs/reference.md`, `HANDOFF.md`) — never blindly accept `ours` or `theirs`.
+4. **Convert any new Effects, Features, Passives, Auras, or Zones from the target branch** to canonical `rules[]` (`rulesOn: true`), `ends`, `lifecycle`, `zone` (`flags.twod12.zone` / `areafx.mjs`), and `rulequery.mjs` imports — and grep the merged repo to verify **zero** remaining imports of `appliedflags.mjs` or `hazard.mjs` and **zero** legacy `settings:`/`hooks:` on active items.
+5. **Post-merge sync & verification gate (must all pass before committing the merge):**
+   - Bump `foundry/twod12/system.json` to a version **higher than both branches** (above `0.0.609`), merge both branches' changelog entries into `docs/reference.md`, and copy to `foundry/reference.md`.
+   - Merge `foundry/to-test.md` (keeping failed/open tests + new tests from both branches, without re-adding already-pruned passed tests) and run `node foundry/twod12/tools/build-checklist.mjs`.
+   - Refresh local `packs/_source` (`node foundry/twod12/tools/build-packs.mjs || true`).
+   - Run syntax check on all `foundry/twod12/module/*.mjs`, `node foundry/twod12/tools/tests/run.mjs` (0 failed; `t353` parity 100% matched; `t164`, `t264`, `t268`, `t337`, `t354`–`t358` all ok), `node book/ruler/spec.mjs --check` (`ok`), and `bash book/tools/guard.sh check` (`69 files OK`).
+
