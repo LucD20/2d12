@@ -1,6 +1,6 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.606**. Tests: `node tools/tests/run.mjs` (363 tests, see the README; the next new test is t364). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.606** (the Effects Unification branches `pack-effects-unify-0` / `-1` also call themselves v0.0.604 / v0.0.605: see HANDOFF). Tests: `node tools/tests/run.mjs` (363 tests, see the README; the next new test is t364). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 **2026-11-12, after SIM-4 (no Foundry version):** `book/ruler/worth.json` was written again (the engine's fix: an enemy at 0 Health is out at once), so the tiny "Ruler:" line of five class cards changes at the next rebuild of the packs (Font of Mercy 0.26, Mending Light 0.71, Hallowed Stance 0.58, Overwatch 0.72, Covering Shot 1.00 AP a turn). The 245 tests pass with it.
@@ -13,6 +13,49 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.604: the ranks on the card's bar (`cardmodel.mjs` ranks, `actioncard.mjs`), Overcast after the Tiers (`linesAfter`), the Power help text; [Mod] on a Save Action already used the DC's Modifier (`inline.mjs saveActionCfg`); t354) The magic traits** (keys and help added to `config.mjs` on 2026-12-01, no version: spell, innate, fire, evocation, sorcerer); a card's **ranks on its bar** (`cardmodel.mjs`, the book's `ranks` field); the Power trait's help text no longer says "no Attribute is added" (the Fire Sorcerer's Hallmarks write [Mod]); [Mod] on a Save Action is its DC's Modifier.
 - [x] **(v0.0.604: each damage line notes "(N exploded)", the analysis report counts "Exploding dice: X of Y" by creature, each roll once: `enclog.mjs explodedOf`, `ccdamage.mjs`; t354) Explosions in the Encounter Log (Lucas, 2026-12-01: "lets keep as is and apply explosion tracking to the log"; he asked: "on damage, does the encounter report keep track of explosions?" It doesn't: the damage card marks each exploded die (`dmgcard.mjs`, `d.ex`), but `enclog.mjs` logs only each instance's total).** Each damage line notes its explosions ("Ogre takes 14 Fi (1 exploded)"), and the analysis export counts them (dice rolled, dice that exploded, per creature). For watching the Sorcerer's three exploding dice (Heartfire's Tier 3) against the weapons'.
 - [ ] **Left for later (v0.0.604):** ranks of Paths and Schools on the sheet and a spell's ranks checked (Mastery for magic is not written); Overcast's stretches (none usable at rank 1); Stoke's dice on a Save spell or a spell with no Tiers; Surge outside an encounter and armor's Surge cost (not written).
+
+## PLAYTEST 24 (2026-12-02, on v0.0.606; NOT BUILT: Lucas, "Review and organize the bug reports and improvements, see which ones will need mockups"; the review: `book/playtest-24.md`)
+
+**Bugs**
+- [ ] **B1 The Build tab: expanding a Level 1 feature turns the "X AP" button in its title black** (`actor-sheets.css`, the open state's text color).
+- [ ] **B2 Overlays are drawn under the token** (the canvas overlays' layer order: `rxoverlay.mjs`, `mapmark.mjs`, `flankoverlay.mjs`; v0.0.605 raised only the Mark nudges).
+- [ ] **B3 The start-of-encounter card is completely broken** (v0.0.605's Direction 3 card, `startstack.mjs`; ask Lucas for a screenshot or the console's error).
+- [ ] **B4 Goblin Shriek doesn't grant Jeer:** "the goblin uses Jeer (1A)" only posts Jeer to the chat; it should grant the use (1A), as Judge's grants do.
+- [ ] **B5 Judge's "X went down": clicking to see more does nothing.**
+- [ ] **B6 Skipping Judge fills the chat:** one line, not a message per step.
+- [ ] **B7 Guttering Glance's Half-Blinded (EoT) ended at the end of the wisp's turn** (Chapter 2: an EoT gained on another's turn lasts until the end of your next turn). `effects.mjs durationStep` ends an EoT effect at the end of any turn with the effect's `slotInit` number: likely the wisp and Sylwen tied on initiative (unverified; check other EoT effects an enemy gives).
+- [ ] **B8 Burning Ground damaged dead tokens** (`hazard.mjs`): skip dead creatures; the rule first (rules-backlog, PLAYTEST 24, R1).
+- [ ] **B9 An area on several creatures: one message and one damage roll** (Lucas), not one each (rules-backlog R2); Hazardous Terrain's placement included.
+- [ ] **B10 "Back" on the trigger window fired Burning Ground again:** undoing a move is not entering; the book's once-a-turn-cycle forbids it too.
+- [ ] **B11 Crack the Ground plays the forest animation:** `areavisuals.mjs resolveAreaPreset` gives every Difficult Terrain zone the "nature" preset. Assumption: plain Difficult Terrain gets no particles (the outline only) until a "broken ground" preset is asked for.
+- [ ] **B12 Crack the Ground applies an effect to the tokens** (the log: "Durgan: Crack the Ground"): its Effect item must stay on the floor (the zone), not land on the target.
+- [ ] **B13 Stoke's 1dE on the roll dialog is too red (and why it keeps happening):** `items-dialogs.css` `.rdc-tier .pool-b` makes the pool span bold Vigor ink, and v0.0.606 widened the span to the whole "[V] 1dE". Fix: write which part takes which color (the book's: pool tag and numbers in the pool color, the damage code in its type's), the dialog uses the shared classes without its own bold override, and **the roll dialog joins the gallery** (`tools/gallery/`) so a color change shows on every surface.
+- [ ] **B14 The Encounter Log (playtest 24's log):** the fight's last turn still has no "[AP 4/4]" (Durgan, round 3: v0.0.606's fix didn't hold); results before their Action ("OC: Vulnerable 1; Demoralize"); Dying Flare's Tier 2 on Durgan has no damage line (check the Save card's Apply); "? 0/1" in the exploding dice (a roll with no creature: Burning Ground's or a collision's?); Aveline's start-of-encounter Judge written inside the first goblin's turn.
+
+**The checklist's failures on v0.0.606** (the tests stay in `to-test.md`)
+- [ ] **hud-range:** the HUD's target range doesn't update when a token moves.
+- [ ] **turn-tracker:** only "End of turn" showed; no "Sylwen's Turn" during the turn.
+- [ ] **turn-tracker-float:** the test asked for `game.twod12.dockInfo()`, which returns a promise; the test now says `await game.twod12.dockInfo()` (Rev 2).
+- [ ] **hit-slam-float:** after a collision the token's picture stays on its old square, slightly off, while its HP and overlays are on the new one, until it moves again (`impactfx.mjs`: the slam doesn't put the mesh back).
+- [ ] **settings-org-auto:** the settings tab is still Foundry's old one (`settingsui.mjs` isn't taking over on V14).
+- [ ] **stack-drag-timer:** no grip on the slab (Lucas's image 2).
+- [ ] **heartfire-heat:** the roll dialog and the chat's damage line show the default damage; the heat dice appear only once Damage is clicked.
+- [ ] **lingering-title:** M2 below. **burning-ground:** I8 and M3 below.
+
+**Messages to remove**
+- [ ] **M1** "Apply effect places the mark again by hand (on the creature targeted, else the card's)." (`actions.mjs`, the mark's follow-up line).
+- [ ] **M2** The Lingering damage card's "Ends with Shake Off (1 AP) and a ... Save, DC 13." (`conditions.mjs`).
+- [ ] **M3** "Burning Ground is placed" (`areafx.mjs`, a Zone's placement card). Assumption: dropped where the card has no "End it" button, kept where it does.
+
+**Improvements** (MOCKUP = a Fable mockup first, CLAUDE.md)
+- [ ] **I1 (MOCKUP) Icons for Spd, Rch, Size and Stdy** on the HUD's `.h3-meta` row (v0.0.606 wrote words).
+- [ ] **I2 (MOCKUP) Surge without the permanent "+X":** it blinks and shows +X or −X only when it changes.
+- [ ] **I3 (MOCKUP) Lingering's "add another lingering"** (Situational tab): the buttons are too long, so the block is too tall.
+- [ ] **I4 (MOCKUP) The damage breakdown on the chat card** (Lucas's image 1), worse on Heartfire's heat dice (image 3). Needs the images.
+- [ ] **I5 (MOCKUP) Judge at the start of combat as a Situational tab item** (like Lingering), not only a chat card.
+- [ ] **I6 (an audition page) The taking-damage sound:** too subtle; a few variations (a few tones, slightly different lengths), "like Codex". Lucas picks by ear.
+- [ ] **I7 One button for each thing on a card:** cards now show an extra Action button ("Judge (0R)", "Jeer"); a card has either "Apply Effect" or the button in its text, never both. The fix lists every card that shows one.
+- [ ] **I8 Burning Ground's damage after the Action's card,** not before.
 
 ## PLAYTEST 23 (2026-12-01, on v0.0.604; built in v0.0.606; the review: `book/playtest-23.md`)
 
