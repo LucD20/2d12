@@ -33,7 +33,7 @@
   min-width: 0;
   align-items: stretch;
 }
-.twod12-hud :is(.hud-main, .hud-pop, .hud-menu, .hud-hmenu, .h3-condpop) button {
+.twod12-hud :is(.hud-main, .hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop) button {
   width: auto;
   min-height: 0;
   margin: 0;
@@ -41,7 +41,7 @@
   box-shadow: none;
   font-family: var(--ui-font-body);
 }
-.twod12-hud :is(.hud-main, .hud-pop, .hud-menu, .hud-hmenu, .h3-condpop) button[class*="fa-"],
+.twod12-hud :is(.hud-main, .hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop) button[class*="fa-"],
 .twod12-hud #hotbar [class*="fa-"]::before {
   font-family: var(--font-awesome, "Font Awesome 6 Pro"), "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
 }
@@ -166,7 +166,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 7px 10px 6px;
+  gap: 3px;
+  padding: 5px 10px 5px;
   border-right: 1px solid var(--ui-hairline);
   min-width: 0;
   height: 100%;
@@ -180,8 +181,8 @@
 }
 .twod12-hud .h3-id .hb-por {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   flex: none;
   border-radius: var(--ui-radius-md);
   border: 1px solid var(--ui-rule-gold);
@@ -368,9 +369,9 @@
   justify-content: center;
   flex: 1 1 0;
   min-width: 30px;
-  height: 30px;
+  height: 26px;
   padding: 2px 3px;
-  gap: 2px;
+  gap: 1px;
   border: 1px solid var(--ui-hairline);
   border-radius: var(--ui-radius-sm);
   background: transparent;
@@ -405,16 +406,101 @@
 .twod12-hud .h3-sc.at:hover .k,
 .twod12-hud .h3-sc.at:hover b { color: var(--ui-gold); }
 
+/* v0.0.606 (playtest 23): Prominent Bronze/Gold clickable Surge badge in .h3-top */
+.twod12-hud .h3-surge {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 36px;
+  padding: 2px 6px;
+  gap: 1px;
+  border: 1px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--ui-btn-primary-bg) 22%, var(--ui-panel-2));
+  color: var(--ui-gold);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.15s ease;
+}
+.twod12-hud .h3-surge:hover,
+.twod12-hud .h3-surge[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--ui-btn-primary-bg) 34%, var(--ui-panel-2));
+  box-shadow: 0 0 0 1px var(--ui-rule-gold);
+}
+.twod12-hud .h3-surge .k {
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--ui-gold);
+}
+.twod12-hud .h3-surge .v {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  line-height: 1;
+}
+.twod12-hud .h3-surge b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ui-ink);
+  line-height: 1;
+}
+.twod12-hud .h3-surge .d {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ui-ok-ink);
+}
+.twod12-hud .h3-surge .d.neg { color: var(--ui-bane); }
+
+/* v0.0.606 (playtest 23): Compact Core Traits Row (Speed · Reach · Size · Steadiness) */
+.twod12-hud .h3-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+}
+.twod12-hud .h3-mc {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--ui-hairline);
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in srgb, var(--ui-bg) 35%, transparent);
+  font-size: 10px;
+  line-height: 16px;
+  box-sizing: border-box;
+}
+.twod12-hud .h3-mc .k {
+  font-size: 8.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ui-faint);
+}
+.twod12-hud .h3-mc b {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.twod12-hud .h3-mc.chg b { color: var(--ui-warn-ink); }
+
 /* Left Footer: 1-box (2H) or 2-box (1H + Off) Hands + Conditions Popover Button (fixed height for PC/NPC parity) */
 .twod12-hud .h3-foot {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding-top: 4px;
+  padding-top: 3px;
   border-top: 1px solid var(--ui-hairline);
-  height: 27px;
-  min-height: 27px;
-  max-height: 27px;
+  height: 25px;
+  min-height: 25px;
+  max-height: 25px;
   box-sizing: border-box;
 }
 .twod12-hud .h3-hands {
@@ -1578,9 +1664,10 @@
   line-height: 1 !important;
 }
 
-/* ---- UPWARD POPOVERS (HANDS MENU & CONDITIONS POPOVER) ---- */
+/* ---- UPWARD POPOVERS (HANDS MENU, CONDITIONS POPOVER, SURGE EDITOR) ---- */
 .twod12-hud .hud-hmenu,
 .twod12-hud .h3-condpop,
+.twod12-hud .h3-surgepop,
 .twod12-hud .hud-pop {
   position: absolute;
   min-width: 238px;
@@ -1594,6 +1681,118 @@
   box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-bg) 80%, transparent);
   padding: 7px 9px;
   z-index: 80;
+}
+/* v0.0.606 (playtest 23): Surge editor & history popover */
+.twod12-hud .h3-sp-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--ui-hairline);
+}
+.twod12-hud .h3-sp-hd b {
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 13.5px;
+  color: var(--ui-gold);
+}
+.twod12-hud .h3-sp-hd small { font-size: 10px; color: var(--ui-faint); }
+.twod12-hud .h3-sp-edit { display: flex; align-items: center; gap: 4px; margin-bottom: 7px; }
+.twod12-hud .h3-sp-edit input {
+  width: 44px;
+  height: 24px;
+  text-align: center;
+  font: 700 12.5px var(--ui-font-body);
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+.twod12-hud .h3-sp-edit .sp-btn {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--ui-btn-secondary-border);
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  border-radius: var(--ui-radius-sm);
+  font: 700 13px/22px var(--ui-font-body);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.twod12-hud .h3-sp-edit .sp-btn:hover { border-color: var(--ui-rule-gold); color: var(--ui-gold); }
+.twod12-hud .h3-sp-edit .sp-rst {
+  margin-left: auto;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--ui-border);
+  background: transparent;
+  color: var(--ui-mute);
+  border-radius: var(--ui-radius-sm);
+  font: 600 10.5px var(--ui-font-body);
+  cursor: pointer;
+}
+.twod12-hud .h3-sp-edit .sp-rst:hover { border-color: var(--ui-rule-gold); color: var(--ui-ink); }
+.twod12-hud .h3-sp-lbl {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ui-faint);
+  margin-bottom: 3px;
+}
+.twod12-hud .h3-sp-log { list-style: none; margin: 0; padding: 0; max-height: 110px; overflow-y: auto; }
+.twod12-hud .h3-sp-log li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 11px;
+  border-bottom: 1px solid var(--ui-hairline);
+}
+.twod12-hud .h3-sp-log li:last-child { border-bottom: 0; }
+.twod12-hud .h3-sp-log li.h3-sp-empty { color: var(--ui-faint); font-style: italic; }
+.twod12-hud .h3-sp-log .rd { color: var(--ui-faint); font-weight: 700; margin-right: 4px; font-size: 10px; }
+.twod12-hud .h3-sp-log .dl { font-weight: 700; white-space: nowrap; }
+.twod12-hud .h3-sp-log .dl.up { color: var(--ui-ok-ink); }
+.twod12-hud .h3-sp-log .dl.dn { color: var(--ui-bane); }
+.twod12-hud .h3-sp-log .to { color: var(--ui-faint); font-weight: 400; margin-left: 3px; }
+
+/* v0.0.606 (playtest 23): Minimal single-line class resource row in Situational tab (Verdigris Teal) */
+.twod12-hud .h3-si.res-row {
+  padding: 5px 8px;
+  border-left: 3px solid var(--ui-class-res-border);
+  background: var(--ui-class-res-bg);
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.twod12-hud .h3-res-link,
+.twod12-hud .h3-res-name {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: 700 12px/1.2 var(--ui-font-body);
+  color: var(--ui-ink);
+  text-align: left;
+}
+.twod12-hud .h3-res-link { cursor: pointer; }
+.twod12-hud .h3-res-link:hover { color: var(--ui-class-res-ink); text-decoration: underline; }
+.twod12-hud .h3-res-val {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ui-class-res-ink);
+  white-space: nowrap;
+}
+.twod12-hud .h3-res-val small {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ui-faint);
 }
 .twod12-hud .hud-hmenu .hm-h,
 .twod12-hud .hud-pop .hud-poph {

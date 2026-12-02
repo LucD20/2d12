@@ -507,12 +507,12 @@ const TRAIT_KEY_OF = Object.fromEntries([...Object.entries(TWOD12.traits).map(([
 const TRAIT_KEYS = [...new Set(Object.values(TWOD12.traits).map(String))].sort((a, b) => b.length - a.length).map(l => l.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")).join("|");
 
 /* ------------------------------------------------------------------ text colors (v0.0.179: the book's CLASS_TOKEN, book/build_rules.py) */
-const ATOM = String.raw`(?:\d+d\d+!?|\d+\[[WD]\]|\[Mod\]|\d+)`, EXPR = String.raw`${ATOM}(?:\s*[+\-\u2212/]\s*${ATOM})*`;
+const ATOM = String.raw`(?:\d+d(?:\d+|E)!?|\d+\[[WD]\]|\[Mod\]|\d+)`, EXPR = String.raw`${ATOM}(?:\s*[+\-\u2212/]\s*${ATOM})*`;
 const TOKEN_RE = new RegExp([
   String.raw`(?<slash>${ATOM}(?:\s*/\s*${ATOM})+\s*\[(?<sp>[BMVR])\])`,    // "1d6 / 1d4 / 0 [R]": tier values with the pool after them
-  String.raw`(?<tag>\[(?<tp>[BMVR])\]\s*${EXPR})`,                           // "[B] 1[W] + [Mod]", "[M] 1d6+1"
+  String.raw`(?<tag>\[(?<tp>[BMVR])\]\s*${EXPR})`,                           // "[B] 1[W] + [Mod]", "[M] 1d6+1", "[V] 1dE"
   // v0.0.451 (Lucas, g3-res: "the '!' and 'Ho' arent colored"): a damage code after a die, a number or a ] in its type's color, as the book does
-  String.raw`(?<dcode>(?<=[\d\]!]\s)(?:Ac|Bl|Co|El|Fi|Fo|Ho|Pi|Ps|Sl|Th|Un)\b)`,
+  String.raw`(?<dcode>(?<=[\d\]!E]\s)(?:Ac|Bl|Co|El|Fi|Fo|Ho|Pi|Ps|Sl|Th|Un)\b)`,
   String.raw`(?<ht>\[HT(?::[^\]]*)?\])`,                                      // "[HT: Entering, Turn]"
   // v0.0.192: a bracketed list of traits, "[Ranged, Projectile]" or "[Strike]", colored as one group (each trait in its group's color).
   String.raw`(?<tgrp>\[(?:${TRAIT_KEYS})(?:,\s*(?:${TRAIT_KEYS}))*\])`,

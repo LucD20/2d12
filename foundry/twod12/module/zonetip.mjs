@@ -75,7 +75,13 @@ function show(ev) {
   if (!off) return hide();
   const k = `${off.i},${off.j}`, gm = !!globalThis.game?.user?.isGM;
   // v0.0.467 (Lucas, checklist v0.0.466: "If two overlap, it should still show both, separated by name"): every visible area under the mouse
-  const zones = (canvas.scene?.regions ?? []).filter(r => gm || !r.hidden).map(r => r.getFlag?.(F, "zone")).filter(z => z && (z.cells ?? []).some(c => `${c.i},${c.j}` === k || c === k));
+  // v0.0.606 (playtest 23: Hazardous Terrain still showed "2 rounds" at the end of Round 2): remaining rounds live on flags.twod12.remaining
+  const zones = (canvas.scene?.regions ?? []).filter(r => gm || !r.hidden).map(r => {
+    const z = r.getFlag?.(F, "zone");
+    if (!z) return null;
+    const rem = r.getFlag?.(F, "remaining");
+    return rem !== undefined && rem !== null ? { ...z, remaining: rem } : z;
+  }).filter(z => z && (z.cells ?? []).some(c => `${c.i},${c.j}` === k || c === k));
   if (!zones.length) return hide();
   const nameOf = u => { try { const d = fromUuidSync(u); if (!d) return null; return { name: d.name, summary: d.system?.autoHover ?? d.system?.hover ?? "" }; } catch (e) { return null; } };
   if (!el) { el = document.createElement("div"); el.className = "twod12 twod12-zonetip"; document.body.append(el); }

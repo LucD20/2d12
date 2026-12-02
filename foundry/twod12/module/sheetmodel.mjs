@@ -431,11 +431,16 @@ export const damageLineRows = lines => DMG_KINDS.map(k => ({ kind: k, label: KIN
 
 /** Pure (v0.0.418, E7): the Rally Points left after a click on pip k (0-based): that pip and the ones before it; the last lit pip clicked: one fewer. */
 export const rallyAfterClick = (k, left) => (k + 1 === left ? k : k + 1);
-/** v0.0.418 (E5): a window with no "theme-light" / "theme-dark" class takes Foundry's Applications scheme (when one is set). */
-export function ensureWindowTheme(el, scheme = (() => { try { return game.settings.get("core", "uiConfig")?.colorScheme?.applications ?? ""; } catch (e) { return ""; } })()) {
-  if (!el?.classList || el.classList.contains("theme-light") || el.classList.contains("theme-dark")) return false;
-  if (scheme !== "light" && scheme !== "dark") return false;
-  el.classList.add("themed", `theme-${scheme}`);
+/** v0.0.418 (E5): a window with no "theme-light" / "theme-dark" class takes Foundry's Applications scheme (when one is set).
+ *  v0.0.606 (playtest 23): optional { fallback, force } lets windows follow Interface when Applications is Default (""). */
+export function ensureWindowTheme(el, scheme = (() => { try { return game.settings.get("core", "uiConfig")?.colorScheme?.applications ?? ""; } catch (e) { return ""; } })(), { fallback = "", force = false } = {}) {
+  if (!el?.classList) return false;
+  const target = (scheme === "light" || scheme === "dark") ? scheme : (fallback === "light" || fallback === "dark" ? fallback : "");
+  if (!target) return false;
+  const has = el.classList.contains("theme-light") || el.classList.contains("theme-dark");
+  if (has && !force) return false;
+  el.classList.remove?.("theme-light", "theme-dark");
+  el.classList.add("themed", `theme-${target}`);
   return true;
 }
 /** Pure (v0.0.418, E8): a Level field's value as a number, or null (left unchanged): "" and NaN are null; two fields of that name, the first number. */

@@ -1,0 +1,6 @@
+1. evalFormula exploding dice: true 1d8! | with ref: true 2d6! + 2 | stray !: false
+2. zonetip remaining: 2 rounds -> 1 round | reads region flag: true
+3. enclog: true | sync openTurnOf: true
+4. sheet dark fallback: true theme-dark themed twod12-actor | per-app kept: false theme-light themed twod12-actor | explicit kept: false theme-light themed twod12-actor
+5. 1dE highlight: <span class="pool-b">[V] 1dE</span> <span class="dtamt dcode" style="color:#a63a17;--sc-d:#ef6a3a">Fi</span>
+6. double-line CSS: true

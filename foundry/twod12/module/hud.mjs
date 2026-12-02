@@ -5,7 +5,7 @@
 // pick bar (pickbar.mjs) asks its question in the HUD's middle while a choice waits. Client settings: Show the HUD, Skip roll dialog, Hotbar in the HUD.
 import { plainIcon, valueOf } from "./condnum.mjs";   // v0.0.501
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
-import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL } from "./hudview.mjs";
+import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL } from "./hudview.mjs";
 import { techniqueState } from "./mastery.mjs";   // v0.0.418 (D6)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
@@ -258,11 +258,26 @@ async function barModel(actor, token = null) {
     { key: "weapon", word: "Arms", label: npc ? "Atk" : "Arm", value: sg(s.weaponMod ?? 0), tip: "Arms Modifier" }, { key: "power", word: "Power", label: "Pow", value: sg(s.powerMod ?? 0), tip: "Power Modifier" }, { gap: true },
     ...HUD_SAVES.map(([key, label, short]) => ({ word: label, label: short, value: sg(s.attributes?.[key] ?? 0), tip: `${label}: click a Check, Shift-click a Save`, hud: "attr", data: { key } }))
   ];
-  // v0.0.604 (the book, Chapter 10 and the Sorcerer, trials): in an encounter, a PC's Surge, and a bloodline's stacks (Fireblood) for a creature that has them
+  // v0.0.606 (playtest 23): Surge moves to .h3-top (clickable editor + change log); Fireblood / class resources move to Situational; core stats row adds Speed, Reach, Size, Steadiness
+  const surge = !npc && game.combat?.started ? { value: nn(s.surge ?? 0), log: actor.getFlag?.(F, "surgeLog") ?? [] } : null;
+  const resources = [];
   if (!npc && game.combat?.started) {
-    defs.push({ key: "surge", word: "Surge", label: "Srg", value: nn(s.surge ?? 0), tip: "Surge: what your spells spend in this encounter" });
-    try { const B = await import("./blood.mjs"), h = B.bloodHook(actor); if (h) defs.push({ key: "blood", word: h.hook.name || h.item?.name || "Stacks", label: "Bld", value: B.bloodStacks(actor), tip: `${h.hook.name || h.item?.name || "Stacks"}: stacks (at most ${Number(h.hook.max) || 3})` }); } catch (e) { console.warn("twod12 | HUD stacks", e); }
+    try {
+      const B = await import("./blood.mjs"), h = B.bloodHook(actor);
+      if (h) resources.push({ name: h.hook.name || h.item?.name || "Stacks", value: B.bloodStacks(actor), max: Number(h.hook.max) || 3, itemUuid: h.item?.uuid ?? "" });
+    } catch (e) { console.warn("twod12 | HUD stacks", e); }
   }
+  const SIZE_SHORT = { 1: "T", 2: "S", 3: "M", 4: "L", 5: "H", 6: "G", 7: "C" };
+  const SIZE_NAME = { 1: "Tiny", 2: "Small", 3: "Medium", 4: "Large", 5: "Huge", 6: "Gargantuan", 7: "Colossal" };
+  const sizeNum = Number(s.size) || 3;
+  let steady = Math.max(0, Number(s.steadiness) || 0), steadyBase = steady;
+  try { const { steadinessOf } = await import("./defense.mjs"); steady = steadinessOf(actor).total; } catch (e) { /* keep base */ }
+  const meta = {
+    speed, speedChg: speed !== base, speedTip: speed !== base ? `Speed ${speed} (base ${base}${s.exhausted ? `; Exhausted ${s.exhausted}` : ""})` : `Speed ${speed}`,
+    reach: Math.max(1, Number(s.reach ?? s.reachBase) || 1),
+    sizeNum, sizeShort: SIZE_SHORT[sizeNum] ?? String(sizeNum), sizeName: SIZE_NAME[sizeNum] ?? `Size ${sizeNum}`,
+    steadiness: steady, steadinessChg: steady !== steadyBase
+  };
   const hands = actor.itemTypes.weapon?.length ? await handsOf(actor) : null;
   const conds = condsOf(actor, durationText);
   const cls = actor.itemTypes.class?.[0], sp = actor.itemTypes.species?.[0];
@@ -390,8 +405,8 @@ async function barModel(actor, token = null) {
   }
   const handsSummary = hands ? `${hands.text}${hands.note ? ` ${hands.note}` : ""}` : "";
   return {
-    h3: true, basicGroups, conds, handsSummary,
-    right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, target: targetGlance, targetCount: targets.length, view: st.view },
+    h3: true, basicGroups, conds, handsSummary, surge, meta,
+    right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, resources, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, target: targetGlance, targetCount: targets.length, view: st.view },
     npc, name: token?.name ?? actor.name, img: token?.document?.texture?.src || actor.prototypeToken?.texture?.src || actor.img,
     sub: npc ? `${rankLabel(actor)}${s.cv ? ` · CV ${s.cv}` : ""}` : [sp?.name, cls?.name, s.level ?? 1].filter(Boolean).join(" "),
     bars: h.bars, guard: h.guard, tag: h.tag, rally: npc ? null : { left: nn(s.rallyLeft), max: nn(s.rallyMax) },
@@ -635,8 +650,8 @@ if (typeof window !== "undefined") window.addEventListener?.("resize", () => { c
 
 /* ------------------------------------------------------------------ panels, the card, the menu */
 function closePop({ keepOpen = false } = {}) {
-  root?.querySelectorAll(".hud-pop, .hud-menu, .hud-hmenu, .h3-condpop").forEach(x => x.remove());
-  root?.querySelectorAll(".h3-cmore[aria-expanded='true']").forEach(x => x.setAttribute("aria-expanded", "false"));
+  root?.querySelectorAll(".hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop").forEach(x => x.remove());
+  root?.querySelectorAll(".h3-cmore[aria-expanded='true'], .h3-surge[aria-expanded='true']").forEach(x => x.setAttribute("aria-expanded", "false"));
   st.card?.remove(); st.card = null;
   // v0.0.382 (Lucas: "the button is still colored, so I have to click twice"): a closed panel's category is not lit any more
   if (!keepOpen && st.open) { st.open = ""; root?.querySelectorAll(".cat.on").forEach(x => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); }); }
@@ -736,6 +751,48 @@ async function openCondPop(actor, btn) {
   document.addEventListener("pointerdown", away, true);
   pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
 }
+/** v0.0.606 (playtest 23): upward Surge editor & change log popover from the .h3-surge badge. */
+async function openSurgePop(actor, btn) {
+  const already = btn.getAttribute("aria-expanded") === "true";
+  closePop({ keepOpen: true });
+  if (already) return;
+  const canEdit = !!actor?.isOwner || !!game.user?.isGM;
+  const draw = () => surgePopHtml({ value: nn(actor.system?.surge ?? 0), log: actor.getFlag?.(F, "surgeLog") ?? [], canEdit });
+  const wrap = document.createElement("div");
+  wrap.innerHTML = draw();
+  const pop = wrap.firstElementChild;
+  root.append(pop);
+  btn.setAttribute("aria-expanded", "true");
+  const r = btn.getBoundingClientRect(), h = root.getBoundingClientRect();
+  pop.style.bottom = `${Math.round(h.bottom - r.top + 6)}px`;
+  pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
+  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
+  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
+  document.addEventListener("pointerdown", away, true);
+  pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
+  const apply = async (next, why = "Manual edit") => {
+    const { setSurgeValue } = await import("./escalation.mjs");
+    await setSurgeValue(actor, next, why);
+    if (!pop.isConnected) return;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = draw();
+    pop.innerHTML = tmp.firstElementChild.innerHTML;
+  };
+  pop.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-surge-act]");
+    if (!b || !canEdit) return;
+    ev.stopPropagation();
+    const cur = nn(actor.system?.surge ?? 0);
+    if (b.dataset.surgeAct === "inc") apply(cur + 1, "Manual edit");
+    else if (b.dataset.surgeAct === "dec") apply(cur - 1, "Manual edit");
+    else if (b.dataset.surgeAct === "rst") apply(0, "Manual reset");
+  });
+  pop.addEventListener("change", ev => {
+    const inp = ev.target.closest("[data-surge-input]");
+    if (!inp || !canEdit) return;
+    apply(parseInt(inp.value, 10) || 0, "Manual edit");
+  });
+}
 
 /** v0.0.381 (Lucas): right-click on a PC's Version stamp pins it to (or unpins it from) the Quick row, at once. */
 async function toggleQuick(actor, item, ap) {
@@ -820,6 +877,8 @@ async function onClick(ev) {
   if (kind === "grantcancel") { const { cancelGrantOf } = await import("./freeuse.mjs"); return cancelGrantOf(actor, b.dataset.effect); }
   if (kind === "more") return openPanel("more", st.moreIds ?? []);
   if (kind === "condpop") return openCondPop(actor, b);
+  if (kind === "surgepop") return openSurgePop(actor, b);
+  if (kind === "openitem" && b.dataset.uuid) { try { const doc = await fromUuid(b.dataset.uuid); doc?.sheet?.render(true); } catch (e) { /* gone */ } return; }
   if (kind === "hands") return b.dataset.hand ? handMenu(actor, b) : openPanel("hands");   // v0.0.444 (group 2): the menu above the tile
   if (kind === "steel") { const basic = actor.itemTypes.action.find(i => /steel yourself/i.test(i.name)); if (basic) return use(actor, basic, Math.min(...(basic.system.versions ?? [{ ap: 2 }]).map(v => Number(v.ap) || 0)), ev.shiftKey); return ui.notifications.info("No Steel Yourself on this sheet."); }
   if (kind === "card" && item) { if (st.card?.isConnected && st.cardId === item.id) return closePop({ keepOpen: true }); return showCard(actor, item, b); }

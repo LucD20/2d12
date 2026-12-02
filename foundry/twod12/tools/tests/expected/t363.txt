@@ -1,0 +1,6 @@
+1. pushSurgeLog: 3 R2:Manual edit:-1>1 | R2:Round 2 start:1>2 | R1:Encounter start:1>1
+2. Surge in .h3-top, not .h3-stats: true
+3. Core stats row (.h3-meta): true
+4. Situational resource row: true
+5. surgePopHtml: true
+6. Verdigris Teal tokens & CSS: true

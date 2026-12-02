@@ -96,6 +96,25 @@ export const startLevel = escalationStartAt;
 /** Pure: the level after a raise (a Critical, a hook, the GM's valve): one more, at most 6. */
 export const raised = (now, by = 1) => escalationRaisedTo(now, by, ESC_MAX);
 
+/** Pure (v0.0.606, playtest 23): prepend a Surge change entry ({ rd, why, d, val }), capped at 12 entries. */
+export function pushSurgeLog(prev, { from = 0, to = 0, why = "", round = 0 } = {}) {
+  const f = Math.max(0, Math.trunc(Number(from) || 0)), t = Math.max(0, Math.trunc(Number(to) || 0));
+  const d = t - f;
+  if (!d && prev?.length) return Array.isArray(prev) ? prev.slice(0, 12) : [];
+  const entry = { rd: Number(round) > 0 ? `R${Math.trunc(Number(round))}` : "", why: String(why || "Changed"), d, val: t };
+  return [entry, ...(Array.isArray(prev) ? prev : [])].slice(0, 12);
+}
+/** Set a PC's Surge directly (HUD editor or spend), recording the change in flags.twod12.surgeLog. */
+export async function setSurgeValue(actor, next, why = "Manual edit", { round = globalThis.game?.combat?.round ?? 0 } = {}) {
+  if (!actor || !hasSurge(actor)) return null;
+  const from = Math.max(0, Math.trunc(Number(actor.system?.surge) || 0));
+  const to = Math.max(0, Math.min(20, Math.trunc(Number(next) || 0)));
+  if (to === from) return to;
+  const log = pushSurgeLog(actor.getFlag?.(F, "surgeLog"), { from, to, why, round });
+  await actor.update({ "system.surge": to, [`flags.${F}.surgeLog`]: log });
+  return to;
+}
+
 /** The round changed: every creature with Escalation in the combat that isn't Unconscious gains 1, from round 2, up to 3 (once per round, by the GM). */
 export async function gainForRound(combat) {
   if (!game.user.isActiveGM || !combat?.started || (combat.round ?? 0) < 2) return;
@@ -104,7 +123,10 @@ export async function gainForRound(combat) {
   for (const c of combat.combatants ?? []) {
     const a = c.actor;
     if (escalationOf(a) === null || a.statuses?.has?.("unconscious") || c.defeated) continue;
-    if (hasSurge(a)) await a.update({ "system.surge": surgeAfterRound(a.system?.surge) });   // v0.0.604: +1 Surge every round after the first, even at Escalation 6
+    if (hasSurge(a)) {
+      const from = Number(a.system?.surge) || 0, to = surgeAfterRound(from);
+      await a.update({ "system.surge": to, [`flags.${F}.surgeLog`]: pushSurgeLog(a.getFlag?.(F, "surgeLog"), { from, to, why: `Round ${combat.round} start`, round: combat.round }) });   // v0.0.604: +1 Surge every round after the first, even at Escalation 6
+    }
     const now = escalationOf(a);
     if (now < ESC_MAX) {
       await a.update({ "system.escalation": now + 1 });
@@ -136,7 +158,12 @@ export async function raiseEscalation(actor, why = "gm", { combat = globalThis.g
   if (now >= ESC_MAX) return null;   // does nothing and isn't used up
   const to = raised(now, 1);
   const upd = { "system.escalation": to };
-  if (hasSurge(actor)) upd["system.surge"] = surgeOnRaise(actor.system?.surge, now, to);   // v0.0.604: a raise gives 1 Surge
+  if (hasSurge(actor)) {
+    const sFrom = Number(actor.system?.surge) || 0, sTo = surgeOnRaise(sFrom, now, to);
+    const sWhy = why === "crit" ? "Critical raise" : why === "hook" ? (label || "Class hook") : (label || "Escalation raise");
+    upd["system.surge"] = sTo;   // v0.0.604: a raise gives 1 Surge
+    upd[`flags.${F}.surgeLog`] = pushSurgeLog(actor.getFlag?.(F, "surgeLog"), { from: sFrom, to: sTo, why: sWhy, round: combat?.round ?? 0 });
+  }
   if (once && combat?.id) upd[`flags.${F}.escUsed.${why}`] = combat.id;
   await actor.update(upd);
   try { await Hooks.callAll?.("twod12.escalationChanged", actor); } catch (e) { console.warn("twod12 | the rung's effects", e); }   // v0.0.249: the rung's effects (twod12.mjs listens)
@@ -161,7 +188,7 @@ export async function resetAfterCombat(combat) {
     if (Object.keys(g).length) await a.update(g);
     if (escalationOf(a) === null) continue;
     if (escalationOf(a) !== ESC_MIN) await a.update({ "system.escalation": ESC_MIN });
-    if (hasSurge(a) && (Number(a.system?.surge) || 0) !== 0) await a.update({ "system.surge": 0 });   // v0.0.604: Surge is gone at the end
+    if (hasSurge(a) && ((Number(a.system?.surge) || 0) !== 0 || a.getFlag?.(F, "surgeLog"))) await a.update({ "system.surge": 0, ...unset(`flags.${F}.surgeLog`) });   // v0.0.604: Surge is gone at the end
     if (a.getFlag?.(F, "escUsed")) await a.unsetFlag(F, "escUsed");
     const ids = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "fromEscalation")).map(e => e.id);
     if (ids.length) await a.deleteEmbeddedDocuments("ActiveEffect", ids);
@@ -180,7 +207,11 @@ export async function startAtOne(combat, { momentum = momentumNow() } = {}) {
     const to = a.type === "npc" ? ESC_MIN : lv;   // an Elite has no Momentum
     const upd = {};
     if (escalationOf(a) !== to) upd["system.escalation"] = to;
-    if (hasSurge(a)) upd["system.surge"] = surgeStart(to);   // v0.0.604 (the book, Chapter 10): you start with Surge equal to your Escalation
+    if (hasSurge(a)) {
+      const sTo = surgeStart(to);
+      upd["system.surge"] = sTo;   // v0.0.604 (the book, Chapter 10): you start with Surge equal to your Escalation
+      upd[`flags.${F}.surgeLog`] = pushSurgeLog([], { from: 0, to: sTo, why: "Encounter start", round: combat?.round ?? 1 });
+    }
     if (a.getFlag?.(F, "escUsed")) Object.assign(upd, unset(`flags.${F}.escUsed`));
     if (Object.keys(upd).length) await a.update(upd);
     try { await Hooks.callAll?.("twod12.escalationChanged", a); } catch (e) { console.warn("twod12 | the rung's effects", e); }   // v0.0.249: Radiant Zeal at Escalation 1 from the start (twod12.mjs listens)

@@ -740,11 +740,13 @@ export function keepOpenTurns(log, earlier) {
 }
 /** The combat's current turn, for closeOpenTurn (null when none). */
 async function openTurnOf(combat) {
-  const c = combat?.combatant;
+  const c = combat?.combatant ?? combat?.turns?.[combat?.turn];
   if (!combat?.started || !c) return null;
+  const r = combat.round, t = combat.turn;
+  const own = { id: c.tokenId ?? c.actorId ?? "", name: cleanCreatureName(c.token?.name ?? c.name) };
   try {
     const CB = await import("./combat.mjs"), max = CB.apPerTurn(c), left = CB.getAP(c);
-    return { r: combat.round, t: combat.turn, own: { id: c.tokenId ?? c.actorId ?? "", name: cleanCreatureName(c.token?.name ?? c.name) }, apSpent: Math.max(0, max - left), apMax: max, apKept: left };
+    return { r, t, own, apSpent: Math.max(0, max - left), apMax: max, apKept: left };
   } catch (e) { return null; }
 }
 export function archiveCombat(combat, outcome = "") {

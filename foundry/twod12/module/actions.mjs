@@ -1790,7 +1790,7 @@ export async function useAction(actor, item, opts = {}) {
   if (!bannerMove) {
     try {
       const { logAction, withoutSelf } = await import("./enclog.mjs");
-      const tgs = isSelf && !String(it.area ?? "").trim() ? [] : mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk.tier, crit: !!r.chk.crit })) : targets.map(t => ({ ...t, tier: version.noTiers ? null : tier, crit: !!chk?.crit }));
+      const tgs = (isSelf && !String(it.area ?? "").trim()) || basicKey === "charge" ? [] : mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk.tier, crit: !!r.chk.crit })) : targets.map(t => ({ ...t, tier: version.noTiers ? null : tier, crit: !!chk?.crit }));
       const r0 = mres?.[0]?.chk ?? chk ?? null;
       const roll = r0 ? {
         dice: [...(r0.d1 ?? []), ...(r0.d2 ?? [])].slice(0, 3),

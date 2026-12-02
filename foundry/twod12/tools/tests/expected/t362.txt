@@ -1,0 +1,2 @@
+1. multi-target left-aligned: true
+2. critical subtitle: true

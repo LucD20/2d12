@@ -7,6 +7,7 @@
 import { ensureWindowTheme } from "./sheetmodel.mjs";
 
 const PORTAL_SEL = "#twod12-stack, .twod12-hud, #twod12-carousel, .twod12-dock, .twod12-toolbox, .twod12-pickbar, .twod12-timebar";
+const WIN_SEL = ".twod12, .twod12-actor, .twod12-styled, .classwin, .pickwin, .ckwin, .enclog-app, .dmgreport-win, .clockwin, .twod12-height, .twod12-areaheight";
 
 /** Pure: the classes <html> carries (the theme is Foundry's now; the argument is ignored, kept for old callers). */
 export const themeClasses = () => ["twod12-type"];
@@ -23,10 +24,12 @@ export function registerTheme() {
   try {
     Hooks.on("renderChatMessageHTML", (_msg, html) => themeChatCards(html instanceof HTMLElement ? html : html?.[0]));
     // Phase 2.5: ensure all 18 ApplicationV2 / DocumentSheetV2 windows inherit Foundry's Applications color scheme
-    Hooks.on("renderApplicationV2", (_app, el) => {
+    // v0.0.606 (playtest 23: PC sheet opened in Light mode when Interface was Dark and Applications was Default): fall back to interfaceTheme()
+    Hooks.on("renderApplicationV2", (app, el) => {
       try {
-        if (el?.matches?.(".twod12, .twod12-actor, .twod12-styled, .classwin, .pickwin, .ckwin, .enclog-app, .dmgreport-win, .clockwin, .twod12-height, .twod12-areaheight")) {
+        if (el?.matches?.(WIN_SEL)) {
           ensureWindowTheme(el);
+          syncDefaultAppTheme(el, app);
         }
       } catch (e) { /* keep Foundry's own classes */ }
     });
@@ -83,7 +86,16 @@ export function themePortals(root = globalThis.document, theme = interfaceTheme(
     el.classList.toggle("theme-light", theme === "light");
   }
 }
-/** The Interface setting changed (Foundry swaps <body>'s class): the cards and portals already drawn follow. */
+/** v0.0.606 (playtest 23): when Foundry's Applications scheme is Default ("") and the window has no per-app override, follow Interface theme. */
+export function syncDefaultAppTheme(el, app = null, theme = interfaceTheme()) {
+  let appScheme = "";
+  try { appScheme = game.settings.get("core", "uiConfig")?.colorScheme?.applications ?? ""; } catch (e) { appScheme = ""; }
+  if (appScheme === "light" || appScheme === "dark") return false;
+  const perApp = app?.options?.theme ?? app?.document?.getFlag?.("core", "sheetTheme") ?? "";
+  if (perApp === "light" || perApp === "dark") return false;
+  return ensureWindowTheme(el, "", { fallback: theme, force: true });
+}
+/** The Interface setting changed (Foundry swaps <body>'s class): the cards, portals, and default-themed windows already drawn follow. */
 export function watchInterfaceTheme() {
   const body = globalThis.document?.body;
   if (!body || typeof MutationObserver === "undefined") return;
@@ -94,6 +106,9 @@ export function watchInterfaceTheme() {
       last = t;
       themeChatCards(globalThis.document, t);
       themePortals(globalThis.document, t);
+      for (const a of globalThis.foundry?.applications?.instances?.values?.() ?? []) {
+        if (a?.element?.matches?.(WIN_SEL)) syncDefaultAppTheme(a.element, a, t);
+      }
     }
   }).observe(body, { attributes: true, attributeFilter: ["class"] });
 }

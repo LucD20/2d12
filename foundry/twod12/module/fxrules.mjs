@@ -110,7 +110,7 @@ export function evalFormula(text, vals = {}, { dice = false } = {}) {
   if (bad) return { ok: false, value: dice ? "0" : 0, error: bad };
   const norm = subst.replace(/[×x](?=\s*[\d(@])/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
   if (dice) {
-    if (!/^[\d\s+\-*/().d]*$/i.test(norm.replace(/floor|ceil/g, "")) || /d\s*d/i.test(norm)) return { ok: false, value: "0", error: "not a damage formula" };
+    if (!/^[\d\s+\-*/().d!]*$/i.test(norm.replace(/floor|ceil/g, "")) || /d\s*d/i.test(norm) || /(?<!\d)!/.test(norm)) return { ok: false, value: "0", error: "not a damage formula" };
     return { ok: true, value: norm.replace(/\s+/g, " "), error: "" };
   }
   if (/\d\s*d\s*\d/i.test(norm)) return { ok: false, value: 0, error: "dice are only for damage" };

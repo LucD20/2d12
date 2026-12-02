@@ -236,6 +236,13 @@ export function rightHtml(s = {}) {
     const rest = s.grants.filter(l => !mine.has(l.grant?.effect));
     if (rest.length) avail.push(group("Granted", rest, null));
   }
+  for (const res of s.resources ?? []) {
+    const nm = res.itemUuid
+      ? `<button type="button" class="h3-res-link" data-hud="openitem" data-uuid="${esc(res.itemUuid)}">${esc(res.name)}</button>`
+      : `<span class="h3-res-name">${esc(res.name)}</span>`;
+    const val = res.max ? `${n0(res.value)}<small>/${n0(res.max)}</small>` : `${n0(res.value)}`;
+    avail.push(`<div class="h3-si res-row">${nm}<span class="h3-res-val">${val}</span></div>`);
+  }
   if (s.hiding) avail.push(hidingHtml(s.hiding));
   if (s.placed) avail.push(placedHtml(s.placed));
   if (s.carried) avail.push(placedHtml(s.carried));
@@ -260,12 +267,40 @@ export function rightHtml(s = {}) {
     + `</div>`;
 }
 
-/** Phase 5 Lean Left Identity Column: Portrait+Guard, Name, Vigor/Resolve bars, Framed AD/WD + BO/MI/AP/IN, Hands + Conditions footer. */
+/** v0.0.606 (playtest 23): upward Surge editor & change-history popover. */
+export function surgePopHtml({ value = 0, log = [], canEdit = true } = {}) {
+  const v = n0(value);
+  const edit = canEdit
+    ? `<div class="h3-sp-edit"><button type="button" class="sp-btn" data-surge-act="dec" aria-label="Decrease Surge">\u2212</button><input type="number" min="0" max="20" value="${v}" data-surge-input aria-label="Surge value"><button type="button" class="sp-btn" data-surge-act="inc" aria-label="Increase Surge">+</button><button type="button" class="sp-rst" data-surge-act="rst">Set 0</button></div>`
+    : "";
+  const items = (log ?? []).length
+    ? (log ?? []).map(e => {
+        const d = Math.trunc(Number(e.d) || 0);
+        const dl = d > 0 ? `+${d}` : d < 0 ? `\u2212${Math.abs(d)}` : "0";
+        const cls = d > 0 ? "up" : d < 0 ? "dn" : "";
+        return `<li><span>${e.rd ? `<span class="rd">${esc(e.rd)}</span>` : ""}${esc(e.why ?? "Changed")}</span><span class="dl ${cls}">${dl}<span class="to">\u2192 ${n0(e.val)}</span></span></li>`;
+      }).join("")
+    : `<li class="h3-sp-empty">No Surge changes yet this encounter.</li>`;
+  return `<div class="h3-surgepop" role="dialog" aria-label="Surge editor and history"><div class="h3-sp-hd"><b>Surge</b><small>Encounter resource</small></div>${edit}<div class="h3-sp-lbl">Change Log</div><ul class="h3-sp-log">${items}</ul></div>`;
+}
+
+/** Phase 5 Lean Left Identity Column: Portrait+Guard, Name, Surge badge, Vigor/Resolve bars, Framed AD/WD + BO/MI/AP/IN, Spd/Rch/Size/Stdy, Hands + Conditions footer. */
 function idHtml(m) {
   const d = Object.fromEntries((m.defs ?? []).filter(x => x.key).map(x => [x.key, x]));
   const defCell = k => d[k] ? `<div class="h3-sc def${d[k].chg ? " chg" : ""}" aria-label="${esc(d[k].tip ?? d[k].word)}"><span class="k">${esc(d[k].word)}</span><b>${esc(d[k].value)}</b></div>` : "";
   const attrBtn = x => `<button type="button" class="h3-sc at" data-hud="attr" data-key="${esc(x.data?.key ?? "")}" aria-label="${esc(`${x.word}: click a Check, Shift-click a Save`)}"><span class="k">${esc(x.label ?? x.word)}</span><b>${esc(x.value)}</b></button>`;
   const por = `<div class="hb-por" data-hud="sheet" data-tab="actions" aria-label="Open Sheet">${m.img ? `<img src="${esc(m.img)}" alt="">` : `<span>${esc((m.name ?? "?").slice(0, 2).toUpperCase())}</span>`}${n0(m.guard) > 0 ? `<span class="h3-guard" aria-label="Guard ${n0(m.guard)}">${n0(m.guard)}</span>` : ""}<button type="button" class="hb-fold" data-hud="fold" aria-label="Fold the HUD">&#9662;</button></div>`;
+  const surgeHtml = m.surge ? (() => {
+    const last = m.surge.log?.[0], d0 = last ? Math.trunc(Number(last.d) || 0) : 0;
+    const chg = d0 ? `<span class="d${d0 < 0 ? " neg" : ""}">${d0 > 0 ? `+${d0}` : `\u2212${Math.abs(d0)}`}</span>` : "";
+    return `<button type="button" class="h3-surge" data-hud="surgepop" aria-expanded="false" aria-label="${esc(`Surge ${n0(m.surge.value)}: click to edit and view history`)}"><span class="k">Surge</span><span class="v"><b>${n0(m.surge.value)}</b>${chg}</span></button>`;
+  })() : "";
+  const metaHtml = m.meta ? `<div class="h3-meta">`
+    + `<div class="h3-mc${m.meta.speedChg ? " chg" : ""}" aria-label="${esc(m.meta.speedTip || `Speed ${m.meta.speed}`)}"><span class="k">Spd</span><b>${esc(m.meta.speed)}</b></div>`
+    + `<div class="h3-mc" aria-label="${esc(`Reach ${m.meta.reach}`)}"><span class="k">Rch</span><b>${esc(m.meta.reach)}</b></div>`
+    + `<div class="h3-mc" aria-label="${esc(`Size: ${m.meta.sizeName} (${m.meta.sizeNum})`)}"><span class="k">Size</span><b>${esc(m.meta.sizeShort)}</b></div>`
+    + `<div class="h3-mc${m.meta.steadinessChg ? " chg" : ""}" aria-label="${esc(`Steadiness ${m.meta.steadiness}`)}"><span class="k">Stdy</span><b>${esc(m.meta.steadiness)}</b></div>`
+    + `</div>` : "";
   const tiles = m.right?.tiles ?? [];
   const handsHtml = tiles.length
     ? `<div class="h3-hands">${tiles.map(t => `<button type="button" class="h3-hbtn${t.free ? " free" : ""}${t.warn ? " warn" : ""}" data-hud="hands" data-hand="${esc(t.hand ?? "main")}" aria-label="${esc(t.tip ?? t.name)}"><span class="h3-htxt">${esc(t.name)}</span>${t.grip ? `<b class="h3-hgrip">${esc(t.grip)}</b>` : ""}</button>`).join("")}</div>`
@@ -276,9 +311,10 @@ function idHtml(m) {
     ? `<button type="button" class="h3-cmore" data-hud="condpop" aria-expanded="false" aria-label="${esc(`Show all ${conds.length} conditions and effects`)}">${hasBuff ? '<i class="h3-cdot buff"></i>' : ""}${hasDebuff ? '<i class="h3-cdot debuff"></i>' : ""}<span>+${conds.length}</span></button>`
     : "";
   return `<div class="h3-id">`
-    + `<div class="h3-top">${por}<div class="nm"><b>${esc(m.name)}</b><small>${esc(m.sub ?? "")}</small></div>${m.tag ? tagHtml(m.tag) : ""}</div>`
+    + `<div class="h3-top">${por}<div class="nm"><b>${esc(m.name)}</b><small>${esc(m.sub ?? "")}</small></div>${m.tag ? tagHtml(m.tag) : ""}${surgeHtml}</div>`
     + barsHtml(m.bars)
-    + `<div class="h3-stats"><div class="h3-sg defs">${defCell("ad")}${defCell("wd")}${defCell("surge")}${defCell("blood")}</div><i class="h3-sgap"></i><div class="h3-sg attrs">${(m.defs ?? []).filter(x => x.hud === "attr").map(attrBtn).join("")}</div></div>`
+    + `<div class="h3-stats"><div class="h3-sg defs">${defCell("ad")}${defCell("wd")}</div><i class="h3-sgap"></i><div class="h3-sg attrs">${(m.defs ?? []).filter(x => x.hud === "attr").map(attrBtn).join("")}</div></div>`
+    + metaHtml
     + `<div class="h3-foot">${handsHtml}${condBtn}</div>`
     + `</div>`;
 }
