@@ -115,38 +115,88 @@ export async function healAtTurnStart(combatant) {
 }
 
 /* ------------------------------------------------------------------ Hazard [HT] (Chapter 3) */
-async function htHit(area, tokenDoc, pattern) {
-  const ht = area.rows.ht, actor = tokenDoc?.actor;
-  if (!ht.on || !actor || !htPatterns(ht).includes(pattern) || !reaches(area, ht, tokenDoc)) return false;
-  const c = game.combat;
-  if (c?.started) {   // v0.0.431: one hit per turn-cycle, whatever the pattern (Chapter 3)
-    const own = c.turns.findIndex(x => x.tokenId === tokenDoc.id), hits = actor.getFlag(F, "areaHits") ?? {};
-    if (!htMayHit(pattern, hits[area.key], { round: c.round, turn: c.turn, own })) return false;
-    await actor.setFlag(F, "areaHits", { ...hits, [area.key]: [c.round, c.turn] });
+/** v0.0.613 (playtest 24, B8; rule R1: "a dead creature isn't a target of an area, and Hazardous Terrain doesn't affect it"): a creature out of the
+ *  fight: its combatant marked Defeated, the Dead status, or an NPC at 0 that isn't Unconscious (it counts as dead: move.mjs deadTok). A PC at 0
+ *  (Dying, Desperate, Shattered) is still a creature an area affects. Pure on a Token or a TokenDocument. */
+export const deadForArea = t => {
+  const a = t?.actor;
+  return !!(t?.combatant?.isDefeated || t?.document?.combatant?.isDefeated || a?.statuses?.has?.("dead") || (a?.type === "npc" && a?.system?.atZero && !a?.statuses?.has?.("unconscious")));
+};
+/** v0.0.613 (R3: "an [HT] area is one Hazardous Terrain, not one per square"): the hit an area last gave a creature, keyed by the AREA (a Zone's
+ *  Region, an Aura's effect), never by a square. Kept here at once, before the flag is written, so two moments at the same time (the area
+ *  appearing and a movement; a movement and its undo) can't both hit. */
+const claimed = new Map();   // `${actor uuid}|${area key}` -> [round, turn]
+/** Pure: may this area hit the creature now? the last hits recorded (the flag's, the claim's), the combat's round and turn, the creature's index. */
+export const htClaimOk = (lasts, now) => (lasts ?? []).every(at => htMayHit("", at, now));
+async function claimHit(actor, area, c, own) {
+  const k = `${actor.uuid}|${area.key}`, hits = actor.getFlag(F, "areaHits") ?? {}, now = { round: c.round, turn: c.turn, own };
+  if (!htClaimOk([hits[area.key], claimed.get(k)], now)) return false;
+  claimed.set(k, [c.round, c.turn]);
+  await actor.setFlag(F, "areaHits", { ...hits, [area.key]: [c.round, c.turn] });
+  return true;
+}
+const WHAT = { entering: ["enters it", "enter it"], turn: ["ends its turn in it", "end their turns in it"], movement: ["moves within it", "move within it"] };
+/** Pure: the names of several creatures, "A", "A and B", "A, B and C". */
+export const namesText = list => { const n = (list ?? []).map(String); return n.length < 2 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} and ${n.at(-1)}`; };
+/** Pure (R2, B9): which creatures an [HT] area affects at one moment: alive (R1), reached by its row (its Who), with the pattern on. */
+export function htWho(area, docs, pattern) {
+  const ht = area?.rows?.ht;
+  if (!ht?.on || !htPatterns(ht).includes(pattern)) return [];
+  return (docs ?? []).filter(td => td?.actor && !deadForArea(td) && reaches(area, ht, td));
+}
+/** An [HT] area affects these creatures at one moment (one creature moving, or every creature inside when it appears). Rule R2: when it affects
+ *  several at the same moment, its damage is rolled once and applied to each: one message (one Save card), not one per creature. Each creature
+ *  at most once per turn-cycle per area (R3). Returns the creatures it affected. */
+async function htHitMany(area, docs, pattern) {
+  const ht = area?.rows?.ht, c = game.combat, hit = [];
+  for (const td of htWho(area, docs, pattern)) {
+    if (c?.started) {   // v0.0.431: one hit per turn-cycle, whatever the pattern (Chapter 3)
+      const own = c.turns.findIndex(x => x.tokenId === td.id);
+      if (!(await claimHit(td.actor, area, c, own))) continue;
+    }
+    hit.push(td);
   }
-  const origin = actorOf(area.originUuid), vals = { origin: refValues(origin ?? actor), target: refValues(actor) };
-  const what = { entering: "enters it", turn: "ends its turn in it", movement: "moves within it" }[pattern] ?? "is in it";
+  if (!hit.length) return hit;
+  const origin = actorOf(area.originUuid), first = hit[0].actor, vals = { origin: refValues(origin ?? first), target: refValues(first) };
+  const what = (WHAT[pattern] ?? ["is in it", "are in it"])[hit.length > 1 ? 1 : 0], who = namesText(hit.map(td => td.name));
+  const targets = hit.map(td => ({ uuid: td.uuid, name: td.name }));
   if (ht.save) {
     const { postSaveFor } = await import("./inline.mjs");
-    await postSaveFor(ht.save, [{ uuid: tokenDoc.uuid, name: tokenDoc.name }], { point: ht.point ?? null, source: area.name, note: `${tokenDoc.name} ${what} [HT: ${patternText(htPatterns(ht))}].` });
-    return true;
+    await postSaveFor(ht.save, targets, { point: ht.point ?? null, source: area.name, note: `${who} ${what} [HT: ${patternText(htPatterns(ht))}].` });
+    return hit;
   }
   const { rollParts, parseParts } = await import("./inline.mjs");
   const text = (ht.list ?? []).map(d => { const f = evalFormula(d.dice, vals, { dice: true }); return f.ok && String(f.value).trim() ? `[${d.pool === "M" ? "R" : "V"}] ${f.value}${d.sub ? ` ${d.sub}` : ""}` : ""; }).filter(Boolean).join(" + ");
   if (text) {
     const parts = parseParts(text);
-    const { comps, rolls } = await rollParts(parts.damage, false);
+    const { comps, rolls } = await rollParts(parts.damage, false);   // one roll for every creature it affects now (R2)
     const { postCcDamage } = await import("./ccdamage.mjs");
-    await postCcDamage({ actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: [{ uuid: tokenDoc.uuid, name: tokenDoc.name, tier: 0, g: 0 }], rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.srcTraits ?? [] });   // v0.0.604: the placing Action's traits (Unburnt)
+    await postCcDamage({ actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: targets.map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.srcTraits ?? [] });   // v0.0.604: the placing Action's traits (Unburnt)
   } else if (ht.note !== undefined) {
     const body = ht.note ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(ht.note, origin ? { relativeTo: origin } : {}) : "<i>(no effect written for this area)</i>";
     const { sysCard } = await import("./sysmsg.mjs");
-    await ChatMessage.create({ content: sysCard({ title: `Hazardous Terrain [HT: ${patternText(htPatterns(ht))}]`, lead: `${esc(tokenDoc.name)} ${what}${area.name ? ` (${esc(area.name)})` : ""}`, text: body, cls: "ht" }) });
+    await ChatMessage.create({ content: sysCard({ title: `Hazardous Terrain [HT: ${patternText(htPatterns(ht))}]`, lead: `${esc(who)} ${what}${area.name ? ` (${esc(area.name)})` : ""}`, text: body, cls: "ht" }) });
   }
   if (ht.gives?.on && ht.gives.fx) {   // the Effect it gives keeps its own Ends
-    try { const { createEffect, originInfo } = await import("./effects.mjs"); const item = await fromUuid(ht.gives.fx); if (item?.type === "effect") await createEffect(actor, item, originInfo(area.originUuid)); } catch (e) { console.warn("twod12 | HT effect", e); }
+    try {
+      const { createEffect, originInfo } = await import("./effects.mjs"); const item = await fromUuid(ht.gives.fx);
+      if (item?.type === "effect") for (const td of hit) await createEffect(td.actor, item, originInfo(area.originUuid));
+    } catch (e) { console.warn("twod12 | HT effect", e); }
   }
-  return true;
+  return hit;
+}
+const htHit = (area, tokenDoc, pattern) => htHitMany(area, [tokenDoc], pattern).then(h => h.length > 0);
+/** v0.0.613 (playtest 24, B10): a movement that undoes another (Move back on the trigger window, Ctrl+Z, Foundry's undo) isn't entering. */
+export const undoMove = (movement, operation) => movement?.method === "undo" || !!(operation?.twod12Undo || operation?.options?.twod12Undo);
+/** v0.0.613 (playtest 24, I8): the area an Action places does its [HT] on the creatures inside once the Action's card is in the chat (it came
+ *  before the card): resolves on that card (its user's), or after a while if none comes (the roll dialog closed). */
+export function waitActionCard(originUuid, ms = 120000) {
+  return new Promise(resolve => {
+    let id = null, timer = null;
+    const done = () => { if (id !== null) Hooks.off("createChatMessage", id); clearTimeout(timer); resolve(); };
+    id = Hooks.on("createChatMessage", msg => { if (msg?.getFlag?.(F, "action")?.actorUuid === originUuid) done(); });
+    timer = setTimeout(done, ms);
+  });
 }
 const inside = new Map();   // token id -> Set(area keys) it was in after its last movement (Entering)
 /** Reload-safe seeding: populate `inside` for all tokens currently inside HT areas so reload never triggers false "entering" hits. */
@@ -161,7 +211,7 @@ export function seedInside(scene = globalThis.canvas?.scene) {
   }
   return inside;
 }
-async function afterMove(tokenDoc, movement) {
+async function afterMove(tokenDoc, movement, operation = null) {
   const dest = movement?.destination, at = dest && Number.isFinite(dest.x) ? { x: dest.x, y: dest.y, width: tokenDoc.width, height: tokenDoc.height, flags: tokenDoc.flags } : tokenDoc;
   const cells = tokenCells(at), list = areasNow(tokenDoc.parent, { fresh: true }).filter(a => a.rows.ht.on);
   const o = movement?.origin;
@@ -172,6 +222,7 @@ async function afterMove(tokenDoc, movement) {
       : new Set());
   const now = new Set(list.filter(a => isIn(a, cells)).map(a => a.key));
   inside.set(tokenDoc.id, now);
+  if (undoMove(movement, operation)) return;   // B10: undoing a movement is not entering (where it is now is remembered above)
   for (const k of entered(before, now)) await htHit(list.find(a => a.key === k), tokenDoc, "entering");
   // Movement: each Movement that crosses the area (its start, its end, or the straight line between them)
   if (o && dest) {
@@ -199,10 +250,11 @@ export async function endEncounterZones() {
     if (gone.length) await s.deleteEmbeddedDocuments("Region", gone);
   }
 }
-/** The card a Zone posts when it is placed: its sentence, its Ends, and "End it" when someone can end it with an Action. */
+/** The card a Zone posts when it is placed: its sentence, its Ends, and "End it" when someone can end it with an Action. v0.0.613 (playtest 24,
+ *  M3: "Burning Ground is placed"): only a Zone that can be ended with an Action posts it (its "End it" button); the others are the Action's card. */
 export async function postZoneCard(region) {
   const z = region?.getFlag?.(F, "zone");
-  if (!z) return;
+  if (!z || !z.ends?.someone?.on) return;
   const origin = actorOf(z.originUuid), on = z.ends?.someone?.on;
   const ctx = { originName: origin?.name ?? "the origin", names: z.names ?? {} };
   const text = `${esc(plainText(zoneSentence({ ...z, inside: zoneRows(z), src: "here" }, { ...ctx, action: z.area ? { area: z.area } : null })))} ${esc(zoneEndsSentence(z.ends ?? {}, ctx))}`;
@@ -289,20 +341,25 @@ export function registerAreaHooks() {
   Hooks.on("updateToken", (doc, ch) => { if ("x" in (ch ?? {}) || "y" in (ch ?? {})) fresh(); });
   Hooks.on("moveToken", async (doc, movement, operation) => {
     if (!game.user.isActiveGM || isLeanMove(operation, movement)) return;
-    try { await afterMove(doc, movement); } catch (e) { console.warn("twod12 | area HT", e); }
+    try { await afterMove(doc, movement, operation); } catch (e) { console.warn("twod12 | area HT", e); }
   });
   // a Zone that appears: the creatures in it count as entering (its HT), and its card goes to the chat
-  Hooks.on("createRegion", async region => {
+  // v0.0.613 (playtest 24): every creature inside at once, one roll and one message (B9, R2); after the Action's card (I8)
+  Hooks.on("createRegion", async (region, options) => {
     const z = region.getFlag?.(F, "zone");
     if (!game.user.isActiveGM || !z) return;
+    const card = z.waitCard && z.originUuid ? waitActionCard(z.originUuid) : null;   // listening before anything is awaited
     forgetAreas();
     try {
       if (!z.adHoc) await postZoneCard(region);
       const a = areasNow(region.parent, { fresh: true }).find(x => x.key === `z|${region.id}`);
-      if (a?.rows.ht.on) for (const td of region.parent.tokens ?? []) if (td.actor && isIn(a, tokenCells(td))) {
-        (inside.get(td.id) ?? inside.set(td.id, new Set()).get(td.id)).add(a.key);
-        if (!a.rows.ht.appearHandled) await htHit(a, td, "entering");
-      }
+      if (!a?.rows.ht.on) return;
+      const inArea = () => [...(region.parent.tokens ?? [])].filter(td => td.actor && isIn(a, tokenCells(td)));
+      for (const td of inArea()) (inside.get(td.id) ?? inside.set(td.id, new Set()).get(td.id)).add(a.key);
+      if (a.rows.ht.appearHandled || options?.keepId) return;   // a Save Action's area (its Save card); Reset Turn putting an area back isn't it appearing
+      if (card) await card;
+      if (!region.parent?.regions?.get?.(region.id)) return;   // gone meanwhile
+      await htHitMany(a, inArea(), "entering");
     } catch (e) { console.warn("twod12 | Zone placed", e); }
   });
   // Turn: a creature ends its turn in an area

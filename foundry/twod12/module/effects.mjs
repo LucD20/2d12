@@ -627,11 +627,15 @@ async function createLinked(actor, item, parent, origin, duration, rulesIn = nul
 }
 
 /** Apply effect items to target tokens (through the GM when the user does not own the target). */
+/** Pure: an Effect whose Where is "On the map" (a Zone's): it goes on the floor, not on a creature. */
+export const isMapEffect = item => item?.type === "effect" && item?.system?.where === "map";
 export async function applyEffects(effectUuids, targetUuids, origin, over = null) {
   const toActor = async uuid => { const d = await fromUuid(uuid); return d?.documentName === "Actor" ? d : d?.actor; };
   for (const eu of effectUuids) {
     const item = await fromUuid(eu);
     if (!item) continue;
+    // v0.0.613 (playtest 24, B12: Crack the Ground's floor landed on Durgan): an Effect placed on the map is the area's (its Zone), never a creature's
+    if (isMapEffect(item)) continue;
     const targets = item.system.selfApplied ? (origin?.actorUuid ? [origin.actorUuid] : []) : targetUuids;
     for (const tu of targets) {
       const actor = await toActor(tu);
