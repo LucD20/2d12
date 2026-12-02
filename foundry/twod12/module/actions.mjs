@@ -1513,7 +1513,7 @@ export async function useAction(actor, item, opts = {}) {
           triggerUuid: opts.triggerUuid ?? "",   // v0.0.409: a Reaction's triggering creature (@Condition[...|to:trigger])
           smiteMore,   // v0.0.409 (Smite): the Reaction Point spent for 1 more Smite die
           steadyDE,   // v0.0.510 (Steady Draw): n dE on Tiers 2 and 3 (the Reaction Point spent)
-          blood,   // v0.0.604: { release (stacks released: 1dE each to the first target), heat (stacks held: Heartfire's heat dice), escalation, name, source (the releasing Action's name) }
+          blood,   // v0.0.604: { release (stacks released: 1d8! each to the first target; v0.0.613), heat (stacks held: Heartfire's heat dice), escalation, name, source (the releasing Action's name) }
           attrVal: src.kind ? (Number(src.mod) || 0) : 0,   // [Mod]: the Modifier used on the roll (also Cleave's damage)
           isWeapon: modOnWeapon(src, useTraits),
           escalation: escCost > 0,   // the effects it applies end with the encounter (escalation.mjs)
@@ -2017,7 +2017,7 @@ export async function rollDamage(message, { again = false, fresh = false } = {})
     // v0.0.604 (the Sorcerer: Fire Bloodline): Heartfire's heat dice on Tiers 2 and 3; Stoke's released dice to the first target, on a Tier that deals damage
     const bloodSub = tierSubtype(version[`t${tier}`]);   // v0.0.612: the stacks' dice take the subtype of the Tier they are added to (a [Fire, Spell]'s Fi)
     if (version.diceRule === "heat") extraD.push(...heatDice(Number(f.blood?.heat) || 0, tier, bloodSub, "Heat dice"));
-    if (!releaseDone && Number(f.blood?.release) > 0 && (version[`t${tier}`] ?? []).length && (!f.targets?.[0]?.uuid || (targets ?? []).some(t => t.uuid === f.targets[0].uuid))) { extraD.push(...releaseDice(Number(f.blood.release), f.blood.escalation, bloodSub, `${f.blood.source || "Release"} (${Number(f.blood.release)}dE)`)); releaseDone = true; }
+    if (!releaseDone && Number(f.blood?.release) > 0 && (version[`t${tier}`] ?? []).length && (!f.targets?.[0]?.uuid || (targets ?? []).some(t => t.uuid === f.targets[0].uuid))) { extraD.push(...releaseDice(Number(f.blood.release), f.blood.escalation, bloodSub, `${f.blood.source || "Release"} (${Number(f.blood.release)}d8!)`)); releaseDone = true; }
     const insts = [...(version[`t${tier}`] ?? []), ...extraD, ...bonus.filter(b => b.dmg).map(b => ({ pool: b.pool, useW: false, wCount: 1, dice: b.dmg, useAt: false, subtype: b.sub === "W" ? (weapon?.system?.subtype ?? "") : b.sub, source: b.effect, srcUuid: b.srcUuid ?? "" }))];
     const riders = f.ridersOnDamage && version[`t${tier}`]?.some(i => i.useW || i.useD || i.dice || i.useAt) ? (version.fx?.[`t${tier}`] ?? []).filter(x => x.mode === "auto").map(x => ({ ...x, rider: true })) : [];
     const fx = [...[...(version.fx?.all ?? []), ...(version.fx?.[`t${tier}`] ?? []), ...bonus.filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]

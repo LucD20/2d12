@@ -1,3 +1,4 @@
+import { costWords } from "./cardmodel.mjs";   // v0.0.613 (I9): "2 or 3 AP"
 // game.twod12.catalog(): every option of the world and of the system compendiums, by category, as links: Classes, Features, Weapons, Weapon Techniques, Talents, Actions and more.
 //   game.twod12.catalog()                    posts it in the chat (only you see it)
 //   game.twod12.catalog("talents")           only one category
@@ -15,9 +16,9 @@ const CATEGORIES = [
   ["classes", "Classes", i => i.type === "class", i => (i.system.healthHigh ? `Health high ${i.system.healthHigh} / low ${i.system.healthLow}, Rally ${i.system.rallyMod} + Stage` : `Body \u00d7${i.system.bodyMult}, Mind \u00d7${i.system.mindMult}, Rally ${i.system.rallyMod}`)],
   ["features", "Features", i => i.type === "feature", i => [categoryText(i.system), i.system.talents ? `${i.system.talents} Talent${i.system.talents === 1 ? "" : "s"}` : ""].filter(Boolean).join(" \u00b7 ")],
   ["weapons", "Weapons", i => i.type === "weapon", i => [TWOD12.subtypes[i.system.subtype] ?? "", traits(i), `${dmg(i.system.damage.t1)} / ${dmg(i.system.damage.t2)} / ${dmg(i.system.damage.t3)}`, i.system.range ? `range ${i.system.range}` : ""].filter(Boolean).join(" \u00b7 ")],
-  ["techniques", "Weapon Techniques", i => i.type === "action" && /weapon technique/i.test(i.system.category), i => [traits(i), i.system.versions.map(v => `${v.ap} AP`).join(" / ")].filter(Boolean).join(" \u00b7 ")],
+  ["techniques", "Weapon Techniques", i => i.type === "action" && /weapon technique/i.test(i.system.category), i => [traits(i), costWords(i.system.versions.map(v => `${v.ap} AP`))].filter(Boolean).join(" \u00b7 ")],
   ["talents", "Talents", i => i.type === "talent", i => [categoryText(i.system), traits(i), i.system.requirements ? `requires ${i.system.requirements}` : ""].filter(Boolean).join(" \u00b7 ")],
-  ["actions", "Other Actions", i => i.type === "action" && !/weapon technique/i.test(i.system.category), i => [categoryText(i.system), traits(i), i.system.versions.map(v => `${v.ap} AP`).join(" / ")].filter(Boolean).join(" \u00b7 ")],
+  ["actions", "Other Actions", i => i.type === "action" && !/weapon technique/i.test(i.system.category), i => [categoryText(i.system), traits(i), costWords(i.system.versions.map(v => `${v.ap} AP`))].filter(Boolean).join(" \u00b7 ")],
   ["effects", "Effects and Conditions", i => i.type === "effect", i => `${TWOD12.durationTypes?.[i.system.duration?.type] ?? ""}${i.system.rules?.length ? ` \u00b7 ${i.system.rules.map(r => RULE_KINDS[r.kind]?.label ?? r.kind).join(", ")}` : ""}`]
 ];
 

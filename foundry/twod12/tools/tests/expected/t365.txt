@@ -4,4 +4,4 @@ the report: **Exploding dice:** 2/5 (40%) — Kaela 2/4 · Orc 0/1
 Apply logs them, once a roll: true
 Heartfire: ranks "Fire 1 • Evocation 1" | labels Heat dice | Attack | Tier 1 | Tier 2 | Tier 3 | Overcast | the bar says the ranks: true | Overcast drawn: true
 Fire Bolt: ranks "Fire 1 • Evocation 1" | labels Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Bloodied | Overcast | the bar says the ranks: true | Overcast drawn: true
-Burning Ground: ranks "Fire 1 • Evocation 1" | labels Effect | Special | Overcast | the bar says the ranks: true | Overcast drawn: true
+Burning Ground: ranks "Fire 1 • Evocation 1" | labels # 2 AP | Effect | # 3 AP | Effect | Special | Overcast | the bar says the ranks: true | Overcast drawn: true

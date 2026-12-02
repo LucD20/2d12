@@ -80,6 +80,8 @@ export function readBody(lines = []) {
   if (rollAt >= 0 && effAt >= 0 && effAt < rollAt) o.effectFirst = true;
   for (const [i, { label, text }] of lines.entries()) {
     const l = String(label ?? "").trim(), t = String(text ?? "").trim();
+    // v0.0.613 (card-structure part 3, revised 2026-12-02): a costlier Version that writes what it adds ("As the 2 AP Version, with ...")
+    if (!l && /^As the \d+ AP Version\b/i.test(t)) { o.adds = t; o.base = Number(t.match(/\d+/)[0]); continue; }
     if (l === "Special" && rollAt >= 0 && i < rollAt) { o.rules.push(`**Special:** ${t}`); (o.lines ??= []).push({ label: l, text: t }); continue; }
     let m;
     if (l === "Attack") o.vs = /Ward Defense/i.test(t) ? "WD" : /Armor Defense/i.test(t) ? "AD" : t.replace(/^.*?vs\.\s*/i, "");
@@ -116,7 +118,7 @@ const tierCells = b => {
  * (Smite: the book's "your Smite dice" as dice Foundry rolls); a one-Version card writes its Version's extras in `foundry.version`.
  */
 export function fromStructure(c) {
-  const top = readBody(c.body), passive = String(c.cost ?? "").trim() === "Passive";
+  const top = readBody([...(c.body ?? []), ...(c.after ?? [])]), passive = String(c.cost ?? "").trim() === "Passive";
   const out = { name: c.name, category: c.category, level: c.level, flavor: c.flavor, traits: c.traits ?? [], structure: 2, _file: c._file };
   for (const k of ["frequency", "escalation", "ranks", "distance", "area", "target", "foundry", "ruler", "book", "weapon", "mastery", "talent", "npc"]) if (c[k] !== undefined) out[k] = c[k];   // v0.0.412: a Technique's weapon
   for (const k of ["vs", "interrupt", "trigger", "setup", "requirements", "prerequisites", "bloodied", "strained", "bloodiedBefore", "strainedBefore"]) if (top[k] !== undefined) out[k] = top[k];
@@ -149,8 +151,22 @@ export function fromStructure(c) {
     out.versions = [v];
     return out;
   }
-  out.versions = blocks.map(bl => {
-    const b = readBody(bl.body), h = String(bl.heading ?? "").trim(), m = h.match(/^(\d+)\s*(AP|R)$/i);
+  // v0.0.613: an Area that changes with the cost sits on each block (Burning Ground's 1 / 2 Burst): the card's Area is the blocks' sizes
+  if (!out.area && blocks.some(bl => bl.area)) { const am = blocks.map(bl => String(bl.area ?? "").match(/^(\d+)\s+(.+)$/)); if (am.every(Boolean) && new Set(am.map(x => x[2])).size === 1) out.area = `${am.map(x => x[1]).join(" / ")} ${am[0][2]}`; }
+  const parsed = blocks.map(bl => readBody(bl.body));
+  out.versions = blocks.map((bl, bi) => {
+    let b = parsed[bi]; const h = String(bl.heading ?? "").trim(), m = h.match(/^(\d+)\s*(AP|R)$/i);
+    // v0.0.613: "As the N AP Version, ...": the N AP block's roll, Tiers, Critical and Effects are this one's too (its own lines added; its
+    // foundry.tiers, when the Tiers change, are written resolved); the block's book lines are kept as `face` for the card
+    let face = null, extraLines = [];
+    if (b.adds) {
+      const bi0 = blocks.findIndex(x => String(x.heading ?? "").trim().match(/^(\d+)/)?.[1] === String(b.base));
+      if (bi0 < 0 || bi0 === bi) throw new Error(`${c._file ?? ""}: "${c.name}", block "${h}": "As the ${b.base} AP Version" names no other block`);
+      const b0 = parsed[bi0];
+      face = (bl.body ?? []).map(x => ({ label: String(x.label ?? ""), text: String(x.text ?? "") }));
+      extraLines = (b.lines ?? []).filter(x => x.label);
+      b = { ...b0, ...b, tiers: b.tiers.some(x => x != null) ? b.tiers : b0.tiers, or: b.or ?? b0.or, critical: b.critical ?? b0.critical, seq: [...b0.seq, ...b.seq], effects: [...b0.effects, ...b.effects], lines: [] };
+    }
     // v0.0.426 (the audit's gap): a Special above the roll inside a block isn't carried to Foundry (only the card's own is): refuse it rather than
     // drop it silently; write it at the card level, or carry a Version's lines through cardgen first
     if ((b.lines ?? []).some(x => x.label === "Special")) throw new Error(`${c._file ?? ""}: "${c.name}", block "${h}": a Special above the Attack / Save line inside a block isn't read by Foundry yet`);
@@ -168,6 +184,8 @@ export function fromStructure(c) {
     }
     const v = version(merged, m ? Number(m[1]) : costAp(c.cost), extra);
     if (b.setup) v.setup = b.setup;
+    if (face) { v.adds = b.adds; v.base = b.base; v.face = face; if (extraLines.length) v.extraLines = extraLines; }
+    else if ((b.lines ?? []).some(x => x.label)) v.extraLines = b.lines.filter(x => x.label);   // a block's own labeled line (not Tier / Effect / Special)
     return v;
   });
   return out;

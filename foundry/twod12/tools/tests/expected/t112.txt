@@ -1,5 +1,5 @@
-documents: 124
-references: 60 | broken: none
+documents: 127
+references: 63 | broken: none
 Paladin features:  | Divine Connection kept for testing (not in the class): false | its id is the old one: undefined
 Level 1: Attribute increases (attr: body or appeal, mind or instinct) | Features (items, granted): Judge, Smite, Sworn Blade, Drawing Light | Hallmark Action (items, choice, pick 1): Binding Light, Lay On Hands | Hallmark Reaction (items, choice, pick 1): Shield of Faith, Rebuke | Skill Talent (talent, pick 1)
 Level 2: Escalation Hook (items, granted): Kindled Wrath | Encounter Pick (items, choice, pick 1): Bulwark of Faith, Consecrated Ground, Word of Radiance | Talent (talent, pick 1)
@@ -9,8 +9,8 @@ Repertoire: Bulwark of Faith, Consecrated Ground, Word of Radiance | Escalation:
 pick Features gone: true | Health high 30 / low 15 (Stage 1 +0 / +0)
 --- the cards
 Judge: atwill 10 One enemy you can see | marks: true judge | 0 AP: The target is Judged by you (EoE). || 1 AP: The target is Judged by you (EoE). If another creature was Judged by you, it no longer is.
-Smite: divine,paladin,signature,strike,unfailing,weapon encounter | 2 AP 1d6! Ho / 1[W]++1d6! Ho / 1[W]++2d6! Ho (dice rule smite)
-Binding Light: 2 AP 1d6 Ho / 1[W]++1d6 Ho / 1[W]++1d8 Ho |  / @Condition[immobilized|rounds:1] / @Condition[immobilized|rounds:1]
+Smite: divine,paladin,signature,strike,unfailing,weapon encounter | 2 AP 1d6! Ho / 1[W]++1d6! Ho / 1[W]++2d6! Ho (dice rule smite) || 3 AP 2d6! Ho / 1[W]++2d6! Ho / 1[W]++3d6! Ho (dice rule smite)
+Binding Light: 2 AP 1d6 Ho / 1[W]++1d6 Ho / 1[W]++1d8 Ho |  / @Condition[immobilized|rounds:1] / @Condition[immobilized|rounds:1] || 3 AP 1d6 Ho / 1[W]++1d6 Ho / 1[W]++1d8 Ho |  / @Condition[immobilized] (until it Breaks Free) / @Condition[immobilized] (until it Breaks Free)
 Lay On Hands: One willing ally | Setup: You @Move[advance|distance:5|line:target]{Advance 5 squares in a straight line toward the target}. | 1 AP: The target gains @Guard[4+pow]{Guard 4 + Pow}. || 2 AP: The target gains @Guard[4+pow]{Guard 4 + Pow} and can use @Rally[1].
 Shield of Faith: turn interrupt strikeDamage 5 | 1R | The creature you Judged would damage the target with a [Strike] Action. | The target takes half of that damage, and the triggering creature is @Condition[taunted|rounds:1|to:trigger]{Taunted} by you (1 round). [after: @Condition[taunted|rounds:1|to:trigger]]
 Rebuke: turn trigger enemyMoves 3 | 1R | An enemy within 3 squares of you moves. | @Damage[1d6![mind,holy]]{[R] 1d6! Ho}, and the target is @Boon[-1|bb:pressure|traits:strike]{Pressed 1} until it makes a [Strike] Action (EoT). [after: @Damage[1d6![mind,holy]] @Boon[-1|bb:pressure|traits:strike]]

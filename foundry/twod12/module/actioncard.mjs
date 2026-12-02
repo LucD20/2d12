@@ -95,7 +95,7 @@ export function traitWords(traits) {
   return [...order, ...rest].map(k => `<span>${esc(label(k))}</span>`).join('<i class="st-dot" aria-hidden="true">&middot;</i>');
 }
 export { rollLine, tierLines } from "./cardmodel.mjs";   // Pack CARD-ONE: they moved to the card model
-const stLine = (label, html, cls = "") => `<div class="st-l${cls ? ` ${cls}` : ""}"><b>${esc(label)}</b><span>${html}</span></div>`;
+const stLine = (label, html, cls = "") => `<div class="st-l${cls ? ` ${cls}` : ""}">${label ? `<b>${esc(label)}</b>` : ""}<span>${html}</span></div>`;   // v0.0.613: an unlabeled line ("As the 2 AP Version, ...")
 
 /** item: an Action. actor (optional): the creature that has it. use: the Version buttons are buttons (false on the Build tab and with no actor).
  *  short (v0.0.441, pack SHEETS-HUD): the sheets' short card under an Action's bar (cardmodel.mjs SHORT_CARD: no Flavor, rank word, Distance,

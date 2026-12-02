@@ -544,6 +544,10 @@ export class ActionData extends foundry.abstract.TypeDataModel {
           // Distance, Target and roll (empty: the Action's); "" for the others
           mode: str(), modeTraits: new ArrayField(str()), modeDistance: str(), modeTargets: str(), modeVs: str(),
           special: str(),   // v0.0.411: a Structure block's Special line (Judge's 0 AP: when it can be used)
+          // v0.0.613 (card-structure part 3 revised, mockup I9 C): a costlier Version that writes what it adds ("As the 2 AP Version, with ..."):
+          // adds (that sentence), base (the AP of the Version it builds on), face (the card's lines for it, as the book writes them); its tiers,
+          // effects and critical stay resolved (what Foundry rolls); extraLines: a block's own labeled lines (Smite's Afterglow)
+          adds: str(), base: int(0, 0), face: new ArrayField(new SchemaField({ label: str(), text: str() })), extraLines: new ArrayField(new SchemaField({ label: str(), text: str() })),
           requirements: str(),   // v0.0.520 (the cleanup audit, B2-015): a Version's own Requirement line (Crawl's 2 AP: "Your Speed is 5 or higher.")
           diceRule: str(),   // v0.0.409: "smite" (Smite's dice by Escalation, d8s against a Profane creature) or "profane" (d6s become d8s against one)
           noTiers: bool(),

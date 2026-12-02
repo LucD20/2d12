@@ -136,6 +136,11 @@ export function versionData(c, v, resolve = s => s) {
   if (v.modeVs) out.modeVs = vsKey(v.modeVs);
   if (v.foundry?.diceRule) out.diceRule = v.foundry.diceRule;
   if (v.special) out.special = resolve(fxText(v.special));   // v0.0.411: a Structure block's Special
+  // v0.0.613 (I9): a Version that writes what it adds (load.mjs fromStructure: adds, base, face); its labeled lines (Afterglow)
+  // the face's words stay words (no condition buttons: the Version's own Effects apply them, I7's one button for each thing)
+  const faceText = t => resolve(boldHtml(foundryLinks(t ?? "")));
+  if (v.adds) { out.adds = faceText(v.adds); out.base = Number(v.base) || 0; out.face = (v.face ?? []).map(l => ({ label: l.label ?? "", text: faceText(l.text) })); }
+  if (v.extraLines?.length) out.extraLines = v.extraLines.map(l => ({ label: l.label, text: faceText(l.text) }));
   if (v.foundry?.areaSize) out.areaSize = v.foundry.areaSize;
   if (v.foundry?.areaRounds) out.areaRounds = v.foundry.areaRounds;   // v0.0.261 (Consecrated Ground): this version's rounds for the kept area
   // v0.0.426 (the audit: Rescue's Reposition 2 was held within the Paladin's Reach; book, Chapter 3: "Your Reach and the creature's Size don't limit

@@ -153,12 +153,16 @@
      ],
      "foundry": {
       "diceRule": "smite",
-      "smiteExtra": 1,
       "tiers": [
        "[R] 2d6! Ho",
        "[V] 1[W] + [Mod] + [R] 2d6! Ho",
        "[V] 1[W] + [Mod] + [R] 3d6! Ho"
-      ]
+      ],
+      "fx": {
+       "all": [
+        "{{fx:Afterglow}}"
+       ]
+      }
      }
     }
    ]

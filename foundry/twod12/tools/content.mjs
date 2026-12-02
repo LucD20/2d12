@@ -199,6 +199,13 @@ for (const n of [1, 2]) add("effects", "effect", `Smite (Bright light ${n})`, "i
   [rLight(n, n), { kind: "act", dir: "by", note: { on: true, title: "Smite", text: "1 Bane when it tries to Hide (by hand: Hide isn't written yet)." } }],
   { ends: timeEnds("rounds", 1) }
 ), "Paladin");
+// v0.0.613 (Smite's 3 AP Version, paladin-redesign decision 3b): Afterglow, on the target once Smite lands (every Tier): it sheds Bright light 2 and
+// is Vulnerable 1, for 1 round (EFFECTS-PROTOCOL step 1: a `sense` light rule and a `grant` of Vulnerable; nothing new)
+add("effects", "effect", "Afterglow", "icons/svg/light.svg", fxSys(
+  "<p>The creature sheds Bright light in a 2 Emanation (Dim light 2 more) and is Vulnerable 1, for 1 round (Smite's Afterglow).</p>",
+  [rLight(2, 2), { kind: "grant", itemType: "effect", item: uuidOf("conditions", "Vulnerable"), itemName: "Vulnerable", valued: true, val: 1, valMode: "set", when: "lasts" }],
+  { ends: timeEnds("rounds", 1) }
+), "Paladin");
 add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fxSys(
   "<p>Your next [Strike] Action deals an extra [R] 0/2d8/2d8 Ho (Tier 2 and 3).</p>",
   [rDmg([{ dice: "2d8", pool: "M", sub: "Ho", tiers: [2, 3] }], { all: ["strike"] })],
@@ -591,15 +598,20 @@ add("actions", "action", "Fire Patch (test)", "icons/svg/fire.svg", { category: 
 // v0.0.604 (the book, Chapter 10's first spells, a trial): Burning Ground's Zone, 2 rounds: Hazardous Terrain for every creature [HT: Entering, Turn],
 // [V] 1d8! Fi a hit (its origin too: Unburnt, an Immunity limited to its own [Fire, Spell] Actions, makes a Fire Sorcerer immune to it: the Zone keeps
 // the placing Action's traits); placing it again ends the earlier one (Ends: recast). v0.0.612: canonical (rulesOn, its Ends and lifecycle as written).
-add("effects", "effect", "Burning Ground", "icons/svg/fire.svg", { rulesOn: true, description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 1d8! Fi, once a turn-cycle. When its origin places Burning Ground again, this one ends.</p>",
-  where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "1d8!", pool: "B", sub: "Fi" }] } }, show: true, outline: "#e8582a", fill: "#e8582a" },
+add("effects", "effect", "Burning Ground", "icons/svg/fire.svg", { rulesOn: true, description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, once a turn-cycle. When its origin uses Burning Ground again, this one ends.</p>",
+  where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "2 + 1d6!", pool: "B", sub: "Fi" }] } }, show: true, outline: "#e8582a", fill: "#e8582a" },
+  ends: E({ time: { on: true, mode: "rounds", rounds: 2 }, recast: { on: true } }), lifecycle: LC() }, "Spells");
+// v0.0.613 (Sorcerer S23, S26): the 3 AP Version's Zone, a 2 Burst: the same fire, and Difficult Terrain for every creature while it burns
+// (EFFECTS-PROTOCOL step 1: a Zone's inside.ht and inside.diff; Safe, when it is bought, would be ht.who "enemies" with diff kept "all")
+add("effects", "effect", "Burning Ground (3 AP)", "icons/svg/fire.svg", { rulesOn: true, description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, once a turn-cycle, and Difficult Terrain for every creature while it burns. When its origin uses Burning Ground again, this one ends.</p>",
+  where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "2 + 1d6!", pool: "B", sub: "Fi" }] }, diff: { on: true, who: "all", self: true } }, show: true, outline: "#e8582a", fill: "#e8582a" },
   ends: E({ time: { on: true, mode: "rounds", rounds: 2 }, recast: { on: true } }), lifecycle: LC() }, "Spells");
 // v0.0.612 (Sorcerer S31, Lucas: "A for both"; the book, Sorcerer: Fire Bloodline): the Fireblood stacks are a valued Effect on the Sorcerer
 // ("Fireblood 2", on the token). The Feature gives it (1 at the start of an encounter; +1 after a [Fire, Spell] Action of 2 AP or more, once a turn,
 // at most 3: its two `moment` rules, book/cards/stage0/sorcerer.json); it ends with the encounter and when its origin, the Sorcerer, goes Down.
 // It has no rule of its own: Stoke and Heartfire's heat dice read its value (blood.mjs).
 add("effects", "effect", "Fireblood", "icons/svg/fire.svg", fxSys(
-  "<p>Your Fireblood stacks (at most 3). Stoke releases them into your next [Fire, Spell] Action this turn (1dE each); Heartfire adds 1d8! for each one you hold to its Tiers 2 and 3. They end when the encounter ends and when you go Down.</p>",
+  "<p>Your Fireblood stacks (at most 3). Stoke releases them into your next [Fire, Spell] Action this turn (1d8! each); Heartfire adds 1d6! for each one you hold to its Tiers 2 and 3. They end when the encounter ends and when you go Down.</p>",
   [], { valued: true, selfApplied: true, automation: "gold", ends: { time: { on: true, mode: "encounter" }, originState: { on: true, states: ["down"] } } }), "Sorcerer");
 add("actions", "action", "Sanctified Ground", "icons/svg/aura.svg", { category: PE, level: 1, traits: ["divine", "area"], frequency: "round", escalation: 2, targets: "All creatures in the Area", areaCfg: { size: 1, shape: "emanation", within: 5, targets: "all", center: false, keep: true, rounds: 2 }, versions: [noRoll(1, "You fill the Emanation with Holy light for 2 rounds. Enemies in it take 1 Bane on [Strike] Actions.")] }, "Paladin");
 

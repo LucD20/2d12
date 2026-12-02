@@ -118,10 +118,7 @@ export async function rollDialogInput(c) {
   let apSpare = Infinity;
   try { const C = await import("./combat.mjs"), cb = game.combat?.started ? C.combatantOf(actor) : null; if (cb) apSpare = C.getAP(cb) - Math.min(...[...(it.versions ?? [])].map(v => Number(v.ap) || 0)); } catch (e) { apSpare = Infinity; }
   const apWhy = apSpare < 1 ? { start: "na", why: `No AP left for it: ${Math.max(0, apSpare)} after this Action's cost` } : {};
-  if ([...(it.versions ?? [])].some(v => v.diceRule === "smite")) {
-    let prof = false; try { const { isProfaneFor } = await import("./judge.mjs"); prof = !!(c.rollsAtOthers && c.targetToken && isProfaneFor(actor, c.targetToken)); } catch (e) { prof = false; }
-    chips.push({ id: "syn:smite", scope: "shared", row: "damage", kind: "pass", n: 0, special: "smite", pinned: true, label: "1 AP: 1 more Smite die", tag: `+1d${prof ? 8 : 6}! Ho`, pool: "M", tiers: [1, 2, 3], start: "off", tip: "Spend 1 AP to roll 1 more Smite die (it doesn't count toward the 4).", ...apWhy });
-  }
+  // v0.0.613 (Smite's 3 AP Version, paladin-redesign decision 3b): the "1 AP: 1 more Smite die" chip is gone; the extra die is the 3 AP Version's
   // v0.0.510 (Lucas on v0.0.509: "the roll dialog should likely have a button like the Smite"): Steady Draw's 2dE, off until ticked, once an encounter;
   // paid (the Reaction Point) only when the roll gets a Tier 2 or 3 (actions.mjs useAction), its dice on those Tiers (actions.mjs rollDamage)
   if (item.getFlag?.("twod12", "basic") === "basicWeaponAttack") {

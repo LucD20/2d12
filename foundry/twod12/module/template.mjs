@@ -477,7 +477,8 @@ export async function startTemplate(cfg, ctx = {}) {
       };
     }
     // v0.0.604 (Burning Ground's Special): a Zone whose Ends say "a recast ends the earlier one": the origin's earlier Zone of the same name goes
-    if (zone?.ends?.recast?.on && origin?.actor?.uuid) { try { const old = (canvas?.scene?.regions ?? []).filter(r => r.getFlag?.("twod12", "zone")?.originUuid === origin.actor.uuid && r.getFlag("twod12", "zone")?.name === zone.name).map(r => r.id); if (old.length) await canvas.scene.deleteEmbeddedDocuments("Region", old); } catch (e) { console.warn("twod12 | the earlier Zone", e); } }
+    // v0.0.613 (Burning Ground's 2 and 3 AP Versions place two different Zones): the earlier one is the same placing Action's (its srcName), else the same Zone's
+    if (zone?.ends?.recast?.on && origin?.actor?.uuid) { try { const nowSrc = flags.twod12.zone?.srcName ?? ""; const old = (canvas?.scene?.regions ?? []).filter(r => { const z = r.getFlag?.("twod12", "zone"); return z?.originUuid === origin.actor.uuid && (nowSrc && z?.srcName ? z.srcName === nowSrc : z?.name === zone.name); }).map(r => r.id); if (old.length) await canvas.scene.deleteEmbeddedDocuments("Region", old); } catch (e) { console.warn("twod12 | the earlier Zone", e); } }
     // The area starts when it is placed (reactions included); see registerEffectHooks for the countdown.
     if (timed) Object.assign(flags.twod12, {
       duration: { type: data.expire === "eot" ? "eot" : "rounds", rounds: data.rounds, expire: data.expire === "eot" ? "eot" : "" },

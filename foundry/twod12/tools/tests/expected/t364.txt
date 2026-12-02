@@ -16,8 +16,8 @@ a 2 AP Fire spell later that turn (the gain wasn't spent by the release): gained
 Stoke and no Fire spell by the end of the turn: now 1 | Fireblood: the release went unused; Kaela loses 1 stack (1 left).
 a turn with no Stoke loses nothing: true
 pure: release / heat {"release":3,"heat":0} {"release":0,"heat":3} {"release":0,"heat":0} | the lapse: {"lost":1,"left":2,"lapsed":true} {"lost":0,"left":3,"lapsed":false}
-the released dice (3 stacks at Escalation 3): [{"pool":"B","useW":false,"wCount":1,"useD":false,"dCount":1,"dice":"3d6","useAt":false,"subtype":"Fi","source":"Stoke"}] | at Escalation 1: 2d4
-Heartfire's heat dice: Tier 1 0 | Tier 2 2d8! Fi | none held 0 | the subtype is the Tier's own: Fi ""
+the released dice (3 stacks at Escalation 3): [{"pool":"B","useW":false,"wCount":1,"useD":false,"dCount":1,"dice":"3d8!","useAt":false,"subtype":"Fi","source":"Stoke"}] | at Escalation 1: 2d8!
+Heartfire's heat dice: Tier 1 0 | Tier 2 2d6! Fi | none held 0 | the subtype is the Tier's own: Fi ""
 --- Unburnt (Immunity to your own [Fire, Spell] damage)
 own Fire spell: Fi | another's Fire spell: none | own weapon: none | no damage in hand (the sheet's lines): none | without the Feature: 0
 her own Burning Ground on her (7 Fi): the row's mods [["immune",-7]] | an Orc's fire: []
@@ -36,6 +36,6 @@ the Fireblood Effect: valued true | rules 0 | folder Sorcerer | hover: Lasts unt
 Stoke: bloodRelease true turn 1 AP sorcerer
 Heartfire: Fire 1 • Evocation 1 | dice rule heat | Overcast after: [{"label":"Overcast","text":"Carry. +2 Surge: on a Tier 3, the target also gains @Condition[bleed|dmg:1d4|pool:V|sub:Fi|attrs:bo/in]{Lingering} [V] 1d4 Fi (Bo/In)."}] | lines: Heat dice
 Blood Bloom: Fire 1 • Evocation 1 area,evocation,fire,focus,innate,power,ranged,save,sorcerer,spell | Fire Bolt: Fire 1 • Evocation 1 atwill | Burning Ground: {"size":1,"shape":"burst","within":6,"targets":"all","center":false,"keep":true,"rounds":2}
-Burning Ground's Zone: ht [{"dice":"1d8!","pool":"B","sub":"Fi"}] all | ends: 2 rounds, recast true
+Burning Ground's Zone: ht [{"dice":"2 + 1d6!","pool":"B","sub":"Fi"}] all | ends: 2 rounds, recast true
 its Ends sentence: Lasts 2 rounds, or until Kaela places it again.
 Kaela (Human Sorcerer, Fire Bloodline, level 1) | level 1 | items: Sorcerer: Fire Bloodline, Fireblood, Stoke, Unburnt, Heartfire, Fire Bolt, Burning Ground, Dagger, Light Armor

@@ -32,7 +32,7 @@ the squares a Reaction could come back to (range 3, from 0): [2,1,0] | closer, b
 the Guard row: {"on":true,"who":"allies","self":true,"formula":"@origin.pow"} | active: true | its sentence: Its squares are Difficult Terrain for enemies. Allies inside, and the Paladin, gain Guard equal to the origin's Power Modifier at the start of each of their turns.
 --- the wiring
 an Art asks its Mode in the pick window: true
-Smite's dice at the roll, the chip and its Reaction AP: true
+Smite's dice at the roll, the chip and its Reaction AP: false
 Judge's mark kind, no reduction (v0.0.527), Profane in the triggers: true
 the canonical rules: Roving Judgment's cost, Armor of Faith's Guard (Hallowed Stance & Tireless Vigil retired in Batch 5): true
 Half-Blinded: the status and the Sight: true

@@ -51,6 +51,24 @@ function tierLinesAll(cells, save, noDamage, orTiers = "") {
 export { tierOfLabel };
 
 const L = (label, text, fmt) => ({ label, text: String(text ?? ""), fmt });
+/** Pure (v0.0.613, I9: "2 or 3 AP" on every surface, the slash retired): the costs of a card's Versions in words. ["1 AP","2 AP","3 AP"] -> "1, 2 or 3 AP". */
+export function costWords(costs) {
+  const c = (costs ?? []).filter(Boolean);
+  if (c.length < 2) return c[0] ?? "";
+  const m = c.map(x => String(x).match(/^(\d+)\s*(AP|R)$/i));
+  if (!m.every(Boolean) || new Set(m.map(x => x[2].toUpperCase())).size > 1) return c.slice(0, -1).join(", ") + " or " + c.at(-1);
+  const unit = m[0][2].toUpperCase() === "R" ? "R" : " AP", n = m.map(x => x[1]);
+  return `${n.slice(0, -1).join(", ")} or ${n.at(-1)}${unit}`;
+}
+/** Pure (v0.0.613, I9 C): what a Tier's text gains over its base Version's ({ pre, add, post } around the part added; null when they are equal). */
+export function addedPart(base, text) {
+  const a = String(base ?? ""), b = String(text ?? "");
+  if (a === b || !b) return null;
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  while (i > 0 && /\S/.test(b[i - 1]) && /\S/.test(b[i] ?? " ")) i--;   // whole words
+  return { pre: b.slice(0, i), add: b.slice(i, b.length - j), post: b.slice(b.length - j) };
+}
 /** Pure: a Version's Tier n as written, with no creature: its damage and its rider (the key that decides how the Tiers are grouped). */
 export function rawCell(it, v, n) {
   // the Bestiary's rebuild (2026-11-25, the Orc Warrior's Basic attacks drawn with no creature read "1d4! + [Mod]"): a Structure card writes its
@@ -112,10 +130,18 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
     else if (String(v.effects ?? "").trim()) lines.push(L(it.structure || v.noTiers ? "Effect" : save ? "Tier 1 or 2" : "Tier 2 or 3", v.effects, "rich"));
     // the core rework batch 2: a Bloodied / Strained line after the Tiers (this Action's damage counts); on the last Version's block when there are several
     if (v === versions[versions.length - 1]) for (const [k, label] of [["bloodied", "Bloodied"], ["strained", "Strained"]]) if (String(SL[k] ?? "").trim()) lines.push(L(label, SL[k], "rich"));
+    for (const x of v.extraLines ?? []) lines.push(L(x.label, x.text, "rich"));   // v0.0.613: a block's own labeled line (Smite's Afterglow)
+    // v0.0.613 (card-structure part 3 revised, I9 C): a costlier Version that writes what it adds: the card draws its face (the book's lines:
+    // "As the 2 AP Version, with ..." and its own lines); `resolved` keeps its lines in full for the faces that show a chosen Version (the roll
+    // dialog, the chat card), with `added`: what each Tier gains over the Version it builds on
+    const face = String(v.adds ?? "").trim() && (v.face ?? []).length ? v.face.map(x => L(x.label ?? "", x.text, "rich")) : null;
+    const baseV = face ? versions.find(o => o !== v && Number(o.ap) === Number(v.base)) : null;
+    const added = baseV ? Object.fromEntries([1, 2, 3].map(n => [n, addedPart(rawCell(it, baseV, n), rawCell(it, v, n))]).filter(([, a]) => a)) : {};
     return {
       ap: v.ap, cost: costOf(v), mode: v.mode ?? "", heading: v.mode ? (MODE_NAME[v.mode] ?? v.mode) : costOf(v),
       own: { traits: v.modeTraits ?? [], distance: v.modeDistance ? distanceShort(({ weapon: "Weapon", reach: "Reach", self: "Self" })[v.modeDistance] ?? v.modeDistance) : "",   /* pack TALENTS-PT: a mode's "weapon" / "reach" key as the book writes it */ target: v.modeTargets ?? "" },
-      roll: v.modeVs ? L("Save", TWOD12.attributes[v.modeVs] ?? v.modeVs, "esc") : split && !v.noTiers ? splitRoll(v) : null, lines, source: v
+      roll: v.modeVs ? L("Save", TWOD12.attributes[v.modeVs] ?? v.modeVs, "esc") : split && !v.noTiers ? splitRoll(v) : null, lines: face ?? lines, source: v,
+      ...(face ? { resolved: lines, adds: v.adds, base: Number(v.base) || 0, added } : {})
     };
   };
   const vms0 = versions.map(versionModel);
@@ -123,12 +149,12 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   // "1 / 2 AP", the Target line says what changes); each Version keeps its Use button (the faces read allVersions)
   const sig = vm => JSON.stringify(vm.lines.map(l => (l.kind === "tier" ? [l.label, ...[1, 2, 3].map(n => rawCell(it, vm.source, n))] : [l.label, l.text])));
   const merged = vms0.length > 1 && !modes && vms0.every(vm => !vm.mode && !vm.roll && !vm.own.traits.length && !vm.own.distance && !vm.own.target && sig(vm) === sig(vms0[0]));
-  const vms = merged ? [{ ...vms0[0], heading: [...new Set(vms0.map(vm => vm.cost))].join(" / "), merged: true }] : vms0;
+  const vms = merged ? [{ ...vms0[0], heading: costWords([...new Set(vms0.map(vm => vm.cost))]), merged: true }] : vms0;
   // v0.0.429 (CARD-ONE step 6): one Version whose Effect the card writes above the roll (Rebuke, Reckoning, Hit and Run): it goes there
   if (vms.length === 1 && vms[0].source?.effectFirst) { const k = vms[0].lines.findIndex(l => l.label === "Effect"); if (k >= 0) top.splice(effectAt, 0, ...vms[0].lines.splice(k, 1)); }
   const proseText = String(it.description ?? "");
   return {
-    name: item.name ?? "", ranks: it.ranks ?? "", frequency: effectiveFrequency(it), cost: [...new Set(versions.map(costOf))].join(" / "), reaction: !!it.reaction,
+    name: item.name ?? "", ranks: it.ranks ?? "", frequency: effectiveFrequency(it), cost: costWords([...new Set(versions.map(costOf))]), reaction: !!it.reaction,
     flavor: it.flavor ?? "", traits: [...(it.traits ?? [])], automation: it.automation ? { rank: it.automation, note: it.automationNote ?? "" } : null,
     grid: { distance: distanceShort(distanceText(it, weapon)).replace(/^—$/, ""), distTip: distanceNote(it, weapon), area: areaText(it), areaButton: areaButton(it), target: it.targets ?? "" },
     top, modes, versions: vms, allVersions: vms0, merged,
@@ -155,7 +181,7 @@ export function shortModel(m) {
 export function modelLabels(m) {
   const out = m.top.map(l => l.label);
   if (m.versions.length === 1) out.push(...m.versions[0].lines.map(l => l.label));
-  else for (const v of m.versions) out.push(`# ${v.heading}`, ...(v.roll ? [v.roll.label] : []), ...v.lines.map(l => l.label));
+  else for (const v of m.versions) out.push(`# ${v.heading}`, ...(v.roll ? [v.roll.label] : []), ...v.lines.map(l => l.label).filter(Boolean));   // v0.0.613: an unlabeled line ("As the 2 AP Version, ...") has no label
   if (m.special) out.push(m.special.label);
   out.push(...(m.after ?? []).map(l => l.label));   // v0.0.604
   return out;

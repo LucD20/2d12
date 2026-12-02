@@ -1,6 +1,7 @@
 // v0.0.185 (pack C2): the class window the player sees. It opens when a Class with levels is dropped on a character (level 1, then each
 // level up to the character's) and when the character's Level goes up (each new level in turn). Nothing is applied before confirm;
 // Cancel changes nothing (on a level up the Level goes back). A Level that goes down removes what the higher levels gave.
+import { costWords } from "./cardmodel.mjs";   // v0.0.613 (I9): "2 or 3 AP"
 import { prereqLine, canTake } from "./talents.mjs";
 import { TWOD12, effectiveFrequency, categoryText } from "./config.mjs";
 import { esc } from "./util.mjs";
@@ -20,7 +21,7 @@ export function itemInfo(doc) {
   let meta;
   if (doc.type === "action") {
     const aps = [...new Set((s.versions ?? []).map(v => v.ap))].sort((a, b) => a - b);
-    meta = [aps.length ? `${aps.join(" / ")}${s.reaction ? "R" : " AP"}` : "", TWOD12.frequencies[frequency] && frequency ? TWOD12.frequencies[frequency] : "", esc1 ? `Esc ${esc1}` : ""].filter(Boolean).join(" · ");
+    meta = [aps.length ? costWords(aps.map(a => `${a}${s.reaction ? "R" : " AP"}`)) : "", TWOD12.frequencies[frequency] && frequency ? TWOD12.frequencies[frequency] : "", esc1 ? `Esc ${esc1}` : ""].filter(Boolean).join(" · ");
   } else if (doc.type === "talent") meta = [categoryText({ group: s.group, category: s.category }) || "Talent", prereqLine(s) ? `Requires ${prereqLine(s)}` : ""].filter(Boolean).join(" · ");   // v0.0.186: "Combat Talent · Requires Brawler"
   else meta = (s.rules ?? []).length || /escalation/i.test(s.category ?? "") ? "Passive" : "Feature";
   return { uuid: doc.uuid, name: doc.name, type: doc.type, img: doc.img, frequency, escalation: esc1, category: s.category ?? "", level: Number(s.level) || 0, meta };

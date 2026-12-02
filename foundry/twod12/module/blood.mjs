@@ -5,13 +5,12 @@
 // grantedValue, automation.mjs applyAfterActionMoments). The Effect's own Ends end them: the encounter, and its origin (the creature itself) going Down.
 // This module keeps what the two Action fields do, reading that Effect:
 //   system.bloodRelease (Stoke): its use readies the release; the creature's next Action that the stacks' rule answers (its filter) this turn takes
-//     1dE more for each stack (to one target: the first) on every Tier that deals damage, and the Effect is gone; unused by the end of the turn,
+//     1d8! more for each stack (v0.0.613, Sorcerer S22: was 1dE) (to one target: the first) on every Tier that deals damage, and the Effect is gone; unused by the end of the turn,
 //     1 stack is lost.
-//   a Version's diceRule "heat" (Heartfire): 1d8! for each stack held (not those released into it) on its Tiers 2 and 3.
+//   a Version's diceRule "heat" (Heartfire): 1d6! for each stack (v0.0.613, S22: was 1d8!) held (not those released into it) on its Tiers 2 and 3.
 // The release readied lives on the actor (flags.twod12.blood = { stoked: the turn's key, name: the releasing Action's }).
 import { rulesOfKind, flagOf } from "./rulequery.mjs";
 import { filterMatches, filterText } from "./fxrules.mjs";
-import { escalationDie } from "./roundrules.mjs";
 const F = "twod12";
 
 /** The key of a turn ("" outside a combat that has started). */
@@ -34,10 +33,10 @@ export function bloodTurnEnd(n, stoked, turnKey) {
   const lost = have > 0 ? 1 : 0;
   return { lost, left: have - lost, lapsed: true };
 }
-/** The released stacks as a damage instance (1dE each), for one target. sub: the subtype of the Tier they are added to. */
-export const releaseDice = (n, escalation, sub = "", source = "") => (n > 0 ? [{ pool: "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${n}d${escalationDie(escalation)}`, useAt: false, subtype: sub, source: source || `${n}dE` }] : []);
-/** The heat dice (1d8! a stack held) on a Tier 2 or 3 of a "heat" Version. */
-export const heatDice = (n, tier, sub = "", source = "Heat dice") => (n > 0 && tier >= 2 ? [{ pool: "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${n}d8!`, useAt: false, subtype: sub, source }] : []);
+/** The released stacks as a damage instance (1d8! each; v0.0.613, S22), for one target. sub: the subtype of the Tier they are added to. */
+export const releaseDice = (n, escalation, sub = "", source = "") => (n > 0 ? [{ pool: "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${n}d8!`, useAt: false, subtype: sub, source: source || `${n}d8!` }] : []);
+/** The heat dice (1d6! a stack held; v0.0.613, S22) on a Tier 2 or 3 of a "heat" Version. */
+export const heatDice = (n, tier, sub = "", source = "Heat dice") => (n > 0 && tier >= 2 ? [{ pool: "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${n}d6!`, useAt: false, subtype: sub, source }] : []);
 /** The subtype the stacks' dice take: the first one the Tier's own damage has ("" when it has none). */
 export const tierSubtype = insts => (insts ?? []).find(i => i?.subtype)?.subtype ?? "";
 
