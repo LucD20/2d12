@@ -1402,7 +1402,7 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.525 (B2-015, Shake Off): a Version whose roll a button makes shows the card's Save line (its button) and its Tiers (cardLines), not its Effect text
     const chipCard = !!cardLines && (version.chipTiers ?? []).length === 3 && !!String(version.chipRoll ?? "").trim();
     const vText = [version.special && !cardLines ? `<b>Special:</b> ${version.special}` : "", chipCard ? "" : version.effects ?? ""].filter(Boolean).join(" ");
-    const use = NR.splitUse(vText ? await enrich(vText, item) : "");
+    const vHtml = vText ? await enrich(vText, item) : "", use = NR.splitUse(vHtml);
     const tActor = u => { try { const d = fromUuidSync(u); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
     const first = targets[0] ? tActor(targets[0].uuid) : null;
     const after = String(version.after ?? "").trim(), from = it.moment && after && targets.length ? 1 : 0;
@@ -1419,7 +1419,8 @@ export async function useAction(actor, item, opts = {}) {
       v: 1, kind: "noroll", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
       tline: { distTip: distanceNote(it, weapon ?? previewWeapon ?? null), targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)) || (it.reaction && Number(it.momentRange) > 0 ? `${Number(it.momentRange)} sq.` : ""), area: "", names: targets.map(t => t.name) },
       triggerHtml: it.trigger ? await enrich(esc(it.trigger), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger",
-      effectHtml: use.html, useHtml: use.anchor, useName, useOff, card: cardLines,
+      // v0.0.613 (playtest 24, I7): the granted Action's button stays in the text (no "Granted Action" row of its own: one button for one thing)
+      effectHtml: NR.inlineUse(vHtml, { off: useOff, name: useName }), useHtml: "", useName, useOff, card: cardLines,
       steps, afterDone: from ? steps.filter(x => x.k === 0).map(x => `0|${x.side}`) : [],
       // used while a Strike's damage is held (the Reactions message): its "After the damage" step waits for that damage to land
       afterWait: halfCtx.held && NR.waitsForDamage(after) && first ? { actor: first.uuid, token: targets[0].uuid } : null,

@@ -1,0 +1,9 @@
+--- B4: the Linked Action (@Use first) of a Reaction
+Goblin Shriek: "Jeer|label:Jeer (1A)" | a step first (Blood for Blood's Advance): "" | none: ""
+runHere uses it at once: true
+--- B7: EoT matched by the combatant
+Sylwen's Half-Blinded, the wisp's turn ends at her initiative: null | her own turn: end | her turn frozen (swapped away): null | no combatant (the old way, by the slot): end
+--- B14: the Encounter Log's start of the encounter
+START_TURN: {"r":0,"t":0,"own":{"id":"start","name":"Start of the encounter"}}
+the Action's line before its effects (logged right after its card): true | a start use logged at the start: true | the stack passes it: true
+a damage card with no origin takes its creature's: true

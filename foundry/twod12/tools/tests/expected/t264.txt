@@ -5,7 +5,6 @@ hover texts left: 31
   module/carousel.mjs: data-tooltip="${esc(st.swapWhy)}"` : ` aria-label="${st.swapping ? "Cl
   module/carousel.mjs: data-tooltip="${tip}"` : label ? "" : ` aria-label="${tip}"`}><i class
   module/chatcards.mjs: data-tooltip="${esc(s.why)}"` : ""}>${esc(st.btn)}</button>` : "";
-  module/chatcards.mjs: data-tooltip="${esc(m.useOff)}"><i class="fa-solid fa-ban" aria-hidden
   module/classeditor.mjs: title="${x.id}" aria-label="Section title">${sel(SECTION_KINDS, x.kind
   module/classwindow.mjs: data-tooltip="${esc(`Not yet: ${tal.reasons.join("; ")}`)}"`}` : ""}><
   module/classwindow.mjs: data-tooltip="Set by the class">${CHECK} ${esc(fixedFirst === "power" 
@@ -18,6 +17,7 @@ hover texts left: 31
   module/hudview.mjs: title="${esc(s.why || "")}">${esc(shortLabel(l, s))}</button>`
   module/initview.mjs: data-tooltip="From an effect: ${esc(by)}"` : ""}>${label}</button>`; 
   module/moment.mjs: data-tooltip="${b.back.start && b.back.steps < b.back.total ? `Move ${
+  module/noroll.mjs: data-tooltip="${String(off).replace(/[&<>"]/g, c => ({ "&": "&amp;", "
   module/pickbar.mjs: data-tooltip="${esc(x.tip)}"` : ""}${x.off ? " disabled" : ""}>${esc(x
   module/pickwindow.mjs: data-tooltip="${esc(o.tip)}"` : ""}${o.style ? ` style="${esc(o.style)
   module/rolldlg.mjs: data-tooltip="${esc(tip)}"` : ""}>${pip(c)}<span class="rd-clabel">${e

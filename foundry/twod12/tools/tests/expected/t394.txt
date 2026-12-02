@@ -1,0 +1,8 @@
+Goblin Shriek's no-roll card: the button stays in its sentence: true
+the same Action twice in a text: once: 1 | another Action kept: 2
+out of reach: its name off, with the reason: <p>Make a <span class="cc-gwhy" data-tooltip="Bandit Thug is 3 sq. away"><i class="fa-solid fa-ban" aria-hidden="true"></i> Weapon Attack</span>.</p>
+no Granted Action row on the card: true | the card's text keeps it: true
+--- the trigger card (Judge (0R) when its Judged creature goes Down)
+text with the Action's button: true | another Action's: false | an Apply chip: true | plain text (Judge's description): false
+in its text: no foot button, Skip kept: true | not in its text: one foot button: true
+the card settles on its Use (the enriched chip; the old .twod12-use matched nothing): true

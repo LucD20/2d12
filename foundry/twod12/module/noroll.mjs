@@ -58,6 +58,22 @@ export function splitUse(html) {
   return { html: rest, anchor: m[0], name, target };
 }
 /**
+ * v0.0.613 (playtest 24, I7: "a card has either Apply Effect or the button in its text, never an extra one"): a no-roll card keeps its granted
+ * Action's button where its text says it ("The goblin uses [Jeer (1A)] against the target"), not a row of its own under a sentence it was cut out
+ * of. A second @Use of the same Action in the text goes (one button for one thing). Out of reach (off): the button is its name, off, with the reason.
+ * Pure. Returns the text's HTML.
+ */
+export function inlineUse(html, { off = "", name = "" } = {}) {
+  const s = String(html ?? ""), u = splitUse(s);
+  if (!u.anchor) return s;
+  const at = s.indexOf(u.anchor), head = s.slice(0, at + u.anchor.length);
+  let tail = s.slice(at + u.anchor.length);
+  const re = /<a[^>]*data-twod12-inline="Use"[^>]*>[\s\S]*?<\/a>/g;
+  tail = tail.replace(re, a => (splitUse(a).target === u.target ? "" : a)).replace(/\s+([.,;])/g, "$1");
+  const offHtml = `<span class="cc-gwhy" data-tooltip="${String(off).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])}"><i class="fa-solid fa-ban" aria-hidden="true"></i> ${String(name || u.name).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])}</span>`;
+  return (off ? head.slice(0, at) + offHtml : head) + tail;
+}
+/**
  * Can a weapon reach the triggering creature (Opportunity Attack: "as long as your weapon can target them")? reaches: [{ name, max }] (squares),
  * dist: squares to the creature. "" when one can; else why ("Bandit Thug is 3 sq. away: Greatsword reaches 1 sq.").
  */

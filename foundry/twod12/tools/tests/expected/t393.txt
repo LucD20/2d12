@@ -1,0 +1,3 @@
+the set: B1 130 ms, B2 110 ms, B3 170 ms, B4 150 ms, B5 210 ms | HIT_GAIN: 1
+400 picks: never the same twice running: true | every variant heard: true | in range: true
+a rnd that repeats still moves on: true | one variant: 0

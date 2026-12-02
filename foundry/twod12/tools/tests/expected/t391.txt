@@ -1,0 +1,7 @@
+--- B3: the row's text is HTML, not escaped: true | no fade toggle of its own: true
+the row a block (text under it), the title wraps: true | true
+--- B1: the open row's AP stamp keeps the row's ink: true | no !important: true
+--- B5: the trigger card has no toggle of its own: true
+--- settings-org-auto: rows found by their keys at any depth, also on renderApplicationV2: true true
+--- I3: the Lingering entry (mockup C)
+one line a Lingering: 2 | a ✕ with its aria-label, no hover text: true | a player's line has none: true | Add last, labelled: true
