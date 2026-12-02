@@ -1317,3 +1317,15 @@ Every card in its final text, in the order a character gains them. **Numbers:** 
 **Why:** rule 10 (2026-12-02: any number of Versions; each AP past the first adds at most half the cheapest Version's worth by numbers alone). Smite's Special ("spend 1 AP to roll 1 more Smite die") was a size-only step. Its numbers (Aveline, Signature +2 against 13, a Judged target, 1[W] about 5): 11.4 / 16.4 / 21.4 / 26.4 at Escalation 1 to 4; the die +5.0, under the cap (5.7 / 8.2 / 10.7 / 13.2); a Basic Attack, the AP's other use, about 8.
 
 **Decided (A):** the Special becomes a written **3 AP Version: +1 Smite die (on top of the 4, as now) and one rider**, the rider worth about 3 [judgment] so that the AP comes to about a Basic Attack's worth. Rejected: B (a rider, no die), C (the die alone, an exception to rule 10). **Lucas on the rider:** "doing a 'light explosion' could be cool, remember, effects can be rules bending, cool things etc." The rider: the next decision.
+
+**The rider (Lucas, 2026-12-02: "Afterglow, it is supporting allies and have a cool effect"):** **Afterglow:** the target sheds Bright light 2 and is Vulnerable 1 (1 round). Worth about 3 to 5 [judgment: a Boon on each ally's attack against the target for a round, and no Dim-light Obscured on it]. Rejected: the blinding flash (the target and adjacent enemies Half-Blinded (EoT)), its target-only form, sheltering Guard, revealing light, a shockwave Push, spreading the Profane mark, a radiant splash (too strong), an overflow on a kill.
+
+**The card, as decided (not yet in the book or Foundry; the Special line goes):**
+
+> **Smite** · Paladin Feature · Encounter · 2 or 3 AP · [Signature, Weapon, Strike, Divine, Unfailing, Paladin] · Distance: Weapon · Target: one creature
+> **Smite dice:** [R] 1d6! Ho for each Escalation you have, up to 4 dice. Against a Profane creature they are 1d8!s.
+> **Attack:** Signature vs. Armor Defense
+> **2 AP:** Tier 1: your Smite dice. Tier 2: [V] 1[W] + [Mod] + your Smite dice. Tier 3: [V] 1[W] + [Mod] + your Smite dice + 1 more Smite die.
+> **3 AP:** as the 2 AP Version, with 1 more Smite die on every Tier (on top of the 4). **Afterglow:** the target sheds Bright light 2 and is Vulnerable 1 (1 round).
+
+**Assumptions:** Afterglow on every Tier (Smite lands even on a Tier 1); the light lasts as long as the Vulnerable (1 round). **Watch:** Vulnerable doesn't add up with Demoralize's Vulnerable 1 (a condition with a value keeps the higher), so the two Paladins' cards overlap on the same target.
