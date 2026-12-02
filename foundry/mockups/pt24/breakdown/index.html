@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Damage Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Playtest 24, I4: the damage breakdown of the chat card. A static mockup; the colors are the system's --ui-* tokens (styles/tokens.css). */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e;
+  --ui-border: #56432c; --ui-hairline: rgba(168,133,64,.28); --ui-rule-gold: #a88540;
+  --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #87755d; --ui-gold: #d1ad62;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-ink: #f5ecd8; --ui-btn-secondary-border: #665036;
+  --ui-vig-ink: #e0968f; --ui-res-ink: #b2c8ed;
+  --ui-t1-bg: #9a5d1c; --ui-t2-bg: #21634a; --ui-t3-bg: #275585; --ui-tier-ink: #f5ecd8;
+  --ui-t1-tint: rgba(154,93,28,.24); --ui-t2-tint: rgba(33,99,74,.24); --ui-t3-tint: rgba(39,85,133,.26);
+  --ui-crit-bg: #85611a; --ui-crit-border: #c9a14a; --ui-crit-tint: rgba(133,97,26,.24);
+  --ui-fq-atwill: #4f7d32; --ui-fq-round: #356496; --ui-fq-encounter: #943b36;
+  --ui-boon: #9ebee8;
+  --sub-Pi: #a9b8a4; --sub-Fi: #ef6a3a; --sub-Ho: #e0a83a; --sub-Sl: #c3c9d1;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ui-bg: #e8ddc6; --ui-panel: #f4ebd8; --ui-panel-2: #e7d9ba; --ui-band: #dacaa1;
+  --ui-border: #9c814c; --ui-hairline: rgba(125,91,31,.28); --ui-rule-gold: #78571e;
+  --ui-ink: #24190f; --ui-mute: #594631; --ui-faint: #826d52; --ui-gold: #735016;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-ink: #f7f0e0; --ui-btn-secondary-border: #8c703c;
+  --ui-vig-ink: #7d2923; --ui-res-ink: #2a4473;
+  --ui-t1-bg: #9e5c14; --ui-t2-bg: #1e5e44; --ui-t3-bg: #214e7d; --ui-tier-ink: #f7f0e0;
+  --ui-t1-tint: rgba(158,92,20,.16); --ui-t2-tint: rgba(30,94,68,.16); --ui-t3-tint: rgba(33,78,125,.16);
+  --ui-crit-bg: #8a6214; --ui-crit-border: #b88a28; --ui-crit-tint: rgba(138,98,20,.18);
+  --ui-fq-atwill: #3f6626; --ui-fq-round: #265280; --ui-fq-encounter: #852e29;
+  --ui-boon: #244775;
+  --sub-Pi: #44513f; --sub-Fi: #a63a17; --sub-Ho: #8a5a08; --sub-Sl: #4a525c;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ui-bg); color: var(--ui-ink); font: 15px/1.45 "Source Sans 3", system-ui, sans-serif; }
+.page { max-width: 1320px; margin: 0 auto; padding: 20px 16px 48px; }
+.top { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+h1 { font: 700 26px/1.2 "Source Serif 4", Georgia, serif; margin: 0; }
+.top button { margin-left: auto; font: inherit; font-size: 13.5px; background: transparent; color: var(--ui-ink); border: 1px solid var(--ui-btn-secondary-border); border-radius: 2px; padding: 4px 12px; cursor: pointer; }
+.lead { color: var(--ui-mute); max-width: 76ch; margin: 6px 0 0; }
+.lead b { color: var(--ui-ink); font-weight: 600; }
+h2 { font: 700 19px/1.25 "Source Serif 4", Georgia, serif; margin: 34px 0 2px; }
+.sub { color: var(--ui-mute); margin: 0 0 12px; max-width: 86ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(288px, 300px)); gap: 20px 22px; align-items: start; }
+.col h3 { font: 600 14.5px/1.3 "Source Sans 3", sans-serif; margin: 0 0 6px; color: var(--ui-ink); }
+.col h3 span { color: var(--ui-mute); font-weight: 400; }
+.opts { margin: 14px 0 0; padding: 0; list-style: none; max-width: 92ch; }
+.opts li { padding: 7px 0; border-top: 1px solid var(--ui-hairline); color: var(--ui-mute); }
+.opts li b { color: var(--ui-ink); font-weight: 600; }
+
+/* ---- the chat card (the table look: a flat surface, a thin line) */
+.card { background: var(--ui-panel); border: 1px solid var(--ui-border); border-radius: 3px; padding: 8px 10px 9px; font-size: 13px; line-height: 1.35; }
+.who { display: flex; gap: 6px; align-items: baseline; color: var(--ui-mute); font-size: 12px; padding-bottom: 5px; border-bottom: 1px solid var(--ui-hairline); }
+.who b { color: var(--ui-ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who i { margin-left: auto; font-style: normal; white-space: nowrap; }
+.ahead { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+.ahead .nm { font: 700 16px/1.2 "Source Serif 4", Georgia, serif; font-variant: small-caps; letter-spacing: .01em; }
+.ahead .fq { margin-left: auto; font-size: 12px; color: var(--ui-mute); white-space: nowrap; }
+.ahead .fq::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--fq); margin-right: 5px; }
+.tr { color: var(--ui-mute); font-size: 11.5px; margin-top: 1px; }
+.tline { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.stamp { font-weight: 700; font-size: 12px; padding: 1px 7px; border-radius: 2px; color: var(--ui-tier-ink); }
+.stamp.t2 { background: var(--ui-t2-bg); } .stamp.t3 { background: var(--ui-t3-bg); }
+.stamp.cr { background: var(--ui-crit-bg); box-shadow: inset 0 0 0 1px var(--ui-crit-border); }
+.tline .tot { font-weight: 700; font-size: 15px; }
+.tline .vs { color: var(--ui-mute); font-size: 12px; }
+.ladder { display: grid; grid-template-columns: 5fr 4fr 3fr auto; margin-top: 6px; font-size: 10.5px; font-weight: 600; text-align: center; color: var(--ui-faint); }
+.ladder span { padding: 1px 4px; }
+.ladder .l1 { background: var(--ui-t1-tint); } .ladder .l2 { background: var(--ui-t2-tint); } .ladder .l3 { background: var(--ui-t3-tint); } .ladder .lc { background: var(--ui-crit-tint); }
+.ladder .on { color: var(--ui-tier-ink); }
+.ladder .l2.on { background: var(--ui-t2-bg); } .ladder .l3.on { background: var(--ui-t3-bg); } .ladder .lc.on { background: var(--ui-crit-bg); }
+.dmgrow { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 0; border-top: 1px solid var(--ui-hairline); }
+.dmgrow .lbl { font-weight: 700; color: var(--ui-mute); font-size: 12.5px; }
+.dmgrow .lbl::before { content: "\25BE"; margin-right: 5px; font-size: 10px; }
+.dmgrow .lbl.old { text-transform: uppercase; letter-spacing: .05em; font-size: 11.5px; }
+.dmgrow .vals { margin-left: auto; display: flex; gap: 10px; font-size: 14.5px; font-weight: 700; }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--ui-hairline); }
+.foot b { font-weight: 600; }
+.foot .apply { margin-left: auto; background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 700; padding: 3px 14px; border-radius: 2px; font-size: 12.5px; }
+.pv { color: var(--ui-vig-ink); } .pr { color: var(--ui-res-ink); }
+.pic { width: 13px; height: 13px; vertical-align: -2px; fill: currentColor; }
+.sc { font-weight: 600; font-size: .88em; }
+.sc-Pi { color: var(--sub-Pi); } .sc-Fi { color: var(--sub-Fi); } .sc-Ho { color: var(--sub-Ho); } .sc-Sl { color: var(--sub-Sl); }
+
+/* dice */
+.die { display: inline-flex; width: 21px; height: 21px; vertical-align: middle; flex: none; }
+.die svg { width: 21px; height: 21px; }
+.die polygon, .die rect { fill: var(--ui-panel-2); stroke: var(--ui-border); stroke-width: 1.5; }
+.die.ex polygon, .die.ex rect { fill: var(--ui-crit-tint); stroke: var(--ui-crit-border); }
+.die text { fill: var(--ui-ink); font: 700 11px "Source Sans 3", sans-serif; }
+/* one exploded die: its rolls tied by a line under them, and what it counts written out */
+.chain { display: inline-flex; align-items: center; gap: 2px; padding-bottom: 2px; border-bottom: 1.5px solid var(--ui-crit-border); }
+.chain .arr { color: var(--ui-gold); font-size: 10px; font-weight: 700; }
+.cnt { color: var(--ui-mute); font-size: 11px; white-space: nowrap; }
+
+/* ---- the current look (v0.0.606), redrawn from the screenshots */
+.cur .inst { margin: 2px 0 0 4px; padding: 5px 0 4px 8px; border-left: 1px solid var(--ui-border); }
+.cur .inst + .inst { margin-top: 6px; }
+.cur .ih { display: flex; gap: 6px; align-items: baseline; font-weight: 700; font-size: 12px; }
+.cur .ih .s { flex: 1; } .cur .ih .f { display: block; font-weight: 500; color: var(--ui-mute); font-size: 11px; }
+.cur .ih .t { font-family: "Source Serif 4", serif; font-size: 13.5px; min-width: 1.4rem; text-align: right; }
+.cur .il { display: grid; grid-template-columns: 2.1rem 1fr; gap: 6px; align-items: center; font-size: 11.5px; margin-top: 3px; color: var(--ui-mute); }
+.cur .il > b { text-align: right; color: var(--ui-ink); } .cur .il > b.plus { color: var(--ui-boon); }
+.cur .il > span { display: flex; gap: 3px; align-items: center; }
+.cur .critbox { margin-top: 6px; padding: 3px 6px; background: var(--ui-crit-tint); border-left: 3px solid var(--ui-crit-border); font-size: 12px; }
+.cur .critbox b { font-family: "Source Serif 4", serif; font-variant: small-caps; color: var(--ui-gold); margin-right: 6px; }
+
+/* ---- A: the ledger. One line a source: its name and term, its dice, what it adds. The pool's total closes it under a rule. */
+.A .pool { padding-top: 2px; }
+.A .pool + .pool { margin-top: 8px; }
+.A .ln { display: grid; grid-template-columns: minmax(0, 1fr) auto 1.7rem; column-gap: 8px; align-items: center; min-height: 25px; }
+.A .ln .n { font-weight: 600; min-width: 0; }
+.A .ln .n .term { font-weight: 400; color: var(--ui-mute); font-size: 11.5px; margin-left: 3px; white-space: nowrap; }
+.A .ln .d { display: flex; align-items: center; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+.A .ln .d .flat { color: var(--ui-mute); font-size: 12px; }
+.A .ln .v { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.A .ln.crit .n { color: var(--ui-gold); }
+.A .sum { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; padding-top: 4px; border-top: 1px solid var(--ui-rule-gold); font-weight: 700; }
+.A .sum .big { margin-left: auto; font-size: 17px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
+
+/* ---- B: the written sum. The dice in a line with + between the groups, each group's source under it, = the total. */
+.B .pool + .pool { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--ui-hairline); }
+.B .ph { font-weight: 700; font-size: 12.5px; margin-bottom: 3px; }
+.B .eq { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px 5px; }
+.B .gw { display: flex; align-items: flex-start; gap: 5px; }
+.B .g { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.B .g .gd { display: flex; align-items: center; gap: 3px; height: 26px; font-weight: 700; }
+.B .g .gd .flat { font-size: 14px; }
+.B .g .gc { font-size: 10.5px; line-height: 1.15; color: var(--ui-mute); text-align: center; max-width: 68px; }
+.B .g.crit .gc { color: var(--ui-gold); font-weight: 600; }
+.B .op { height: 26px; display: flex; align-items: center; color: var(--ui-faint); font-weight: 600; }
+.B .res { height: 26px; display: flex; align-items: center; gap: 5px; font-weight: 700; font-size: 17px; margin-left: auto; }
+.B .res .eqs { color: var(--ui-faint); font-size: 14px; }
+
+/* ---- C: lines of text, no dice drawn (the stat block's way) */
+.C .pool + .pool { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--ui-hairline); }
+.C .head { display: flex; align-items: baseline; gap: 6px; font-weight: 700; }
+.C .head .big { font-size: 17px; line-height: 1.1; }
+.C .txt { margin: 2px 0 0; color: var(--ui-mute); font-size: 12.5px; line-height: 1.5; }
+.C .txt b { color: var(--ui-ink); font-weight: 700; }
+.C .txt .nm { color: var(--ui-ink); font-weight: 600; }
+.C .txt .crit .nm { color: var(--ui-gold); }
+.C .txt .ex { color: var(--ui-gold); font-weight: 700; }
+.C .txt .sep { color: var(--ui-faint); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <h1>Damage breakdown</h1>
+    <button type="button" id="theme">Light</button>
+  </div>
+  <p class="lead">Playtest 24, item I4. The open breakdown of a chat card today, and three ways to redraw it, each on the same three rolls. In every option <b>each group of dice carries its source</b>, <b>an exploded die is one die</b> (a gold line ties its rolls: 4! counts 3, then 2, so 5), <b>the Critical's die is a line of the breakdown</b>, the Action's [Mod] is always <b>Modifier</b>, and the pool's total closes the sum.</p>
+
+  <div id="examples"></div>
+
+  <h2>The three options</h2>
+  <ul class="opts">
+    <li><b>A. The ledger (recommended).</b> One line a source: its name and the term as the card writes it, its dice, what it adds in a column at the right. The pool's total under a rule, as the last line of a sum. It is the shape the breakdown already takes after Apply (Resist, Guard, "Takes"), so the two read as one list.</li>
+    <li><b>B. The written sum.</b> The dice in one line with a + between the groups and the source under each group, then = the total. The shortest with few sources; with five it wraps to two or three rows and the small source words crowd.</li>
+    <li><b>C. Lines of text.</b> The total first, then a sentence: each source with its number, the rolled faces in brackets. No dice drawn. The most compact and the closest to a stat block; you lose the die shapes that tell a d4 from a d10 at a glance.</li>
+  </ul>
+</div>
+
+<script>
+const HEART = '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2C6.6 17.3 2 13.4 2 8.9 2 6 4.2 3.8 7 3.8c1.9 0 3.7 1 5 2.7 1.3-1.7 3.1-2.7 5-2.7 2.8 0 5 2.2 5 5.1 0 4.5-4.6 8.4-10 12.3z"/></svg>';
+const BRAIN = '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.2 3.4C9.3 2.4 6.900 3.300 6.500 5.500 4.400 5.900 3.300 8.200 4.300 10.100 2.900 11.700 3.200 14.300 5.100 15.300 4.900 17.600 7 19.300 9.100 18.700c.6 1 1.500 1.300 2.100 1.300zM12.800 3.400C14.700 2.400 17.100 3.300 17.500 5.500 19.600 5.900 20.700 8.200 19.700 10.100 21.100 11.700 20.800 14.300 18.900 15.300 19.100 17.600 17 19.300 14.900 18.700c-.6 1-1.500 1.300-2.100 1.300z"/></svg>';
+const POOL = { V: { name: "Vigor", cls: "pv", ic: HEART }, R: { name: "Resolve", cls: "pr", ic: BRAIN } };
+const SUB = { Pi: "Piercing", Fi: "Fire", Ho: "Holy", Sl: "Slashing" };
+
+/* the system's own die shapes (chatcards.mjs polyDieHtml) */
+function die(f, v, ex) {
+  const shape = f === 4 ? '<polygon points="14,2 26,24 2,24"/>' : f === 8 ? '<polygon points="14,1.5 26.5,14 14,26.5 1.5,14"/>'
+    : f === 10 ? '<polygon points="14,1.5 25,11.5 14,26.5 3,11.5"/>' : '<rect x="3" y="3" width="22" height="22" rx="3.5"/>';
+  const ty = f === 4 ? 18 : f === 10 ? 13 : 14.5;
+  return `<span class="die${ex ? " ex" : ""}"><svg viewBox="0 0 28 28" aria-hidden="true">${shape}<text x="14" y="${ty}" text-anchor="middle" dominant-baseline="central">${v}${ex ? "!" : ""}</text></svg></span>`;
+}
+/* one die and its rolls: [4, 2] is a 4 that exploded, then a 2. It counts (4 - 1) + 2. */
+const dieVal = r => r.reduce((a, v, i) => a + v - (i < r.length - 1 ? 1 : 0), 0);
+const countText = r => r.map((v, i) => (i < r.length - 1 ? v - 1 : v)).join(" + ");
+function dieHtml(f, r, withCount = true) {
+  if (r.length === 1) return die(f, r[0], false);
+  return `<span class="chain">${r.map((v, i) => die(f, v, i < r.length - 1)).join('<span class="arr">›</span>')}</span>${withCount ? `<span class="cnt">${countText(r)}</span>` : ""}`;
+}
+const srcVal = s => (s.flat || 0) + (s.mod || 0) + (s.dice || []).reduce((a, r) => a + dieVal(r), 0);
+const poolVal = p => p.src.reduce((a, s) => a + srcVal(s), 0);
+const poolTot = (p, big) => `<span class="${POOL[p.pool].cls}">${POOL[p.pool].ic}</span> <span class="${big}">${poolVal(p)}</span> <span class="sc sc-${p.sub}">${p.sub}</span>`;
+
+const EX = [
+  { title: "1. Sylwen's Basic Attack, a Critical, with a Reload Shot",
+    sub: "Hunting Bow. Tier 3 is [V] 1[W] + 1[D] + [Mod]; the bow's 1[W] is 2 + 1d4!; the Reload Shot adds 1[D]; the Critical adds [V] 1d10!. The dice are the screenshot's (1, 1, 4! then 2, and a 4): 15 Pi. Which d4 exploded is not in the picture; here it is the Reload Shot's.",
+    who: "Sylwen (Elf Archer)", name: "Basic Attack", fq: "At-will · 1 AP", fqc: "atwill", traits: "Arms · Projectile · Ranged · Weapon · Strike",
+    stamp: ["cr", "Critical"], roll: 36, vs: "vs AD 13", lad: "c", target: "Orc Warrior",
+    pools: [{ pool: "V", sub: "Pi", src: [
+      { n: "Hunting Bow", term: "1[W]", flat: 2, f: 4, dice: [[1]] },
+      { n: "Basic Attack", term: "1[D]", f: 4, dice: [[1]] },
+      { n: "Reload Shot", term: "1[D]", f: 4, dice: [[4, 2]] },
+      { n: "Critical", term: "1d10!", f: 10, dice: [[4]], crit: true },
+      { n: "Modifier", mod: 2 }] }],
+    cur: { insts: [{ s: "Hunting Bow ×2, Reload Shot", f: "1d4!+2", pool: "V", sub: "Pi", t: 15, lines: [
+      ["1", die(4, 1)], ["1", die(4, 1)], ["5", die(4, 4, true) + die(4, 2)], ["4", die(10, 4)], ["+2", "Base", 1], ["+2", "Arms", 1]] }], crit: "[V] 1d10!" } },
+  { title: "2. Kaela's Heartfire, Tier 2, 1 heat die",
+    sub: "Tier 2 is [V] 1d8! + [Mod] + your heat dice Fi. The Tier's own die and the heat die are two groups. The dice are the screenshot's (2 and 5): 9 Fi. Which of the two is the heat die is not in the picture; here it is the 5.",
+    who: "Kaela (Human Sorcerer)", name: "Heartfire", fq: "Round · 2 AP", fqc: "round", traits: "Power · Ranged · Strike · Evocation · Fire · Focus · Innate · Sorcerer · Spell",
+    stamp: ["t2", "Tier 2"], roll: 15, vs: "vs AD 13", lad: "2", target: "Orc Warrior",
+    pools: [{ pool: "V", sub: "Fi", src: [
+      { n: "Heartfire", term: "1d8!", f: 8, dice: [[2]] },
+      { n: "Heat dice", term: "1d8!", f: 8, dice: [[5]] },
+      { n: "Modifier", mod: 2 }] }],
+    cur: { insts: [{ s: "Heat dice", f: "1d8!", inline: true, pool: "V", sub: "Fi", t: 9, lines: [["2", die(8, 2)], ["5", die(8, 5)], ["+2", "Modifier", 1]] }] } },
+  { title: "3. Aveline's Smite, Tier 2, 3 Smite dice (two pools)",
+    sub: "Longsword. Tier 2 is [V] 1[W] + [Mod] + your Smite dice; the Longsword's 1[W] on a Tier 2 is 6 + 1d4!; the Smite dice are [R] 1d6! Ho each. An example made for this page: a 3 on the d4; the Smite dice 4, 6! then 3, and 2. The current look is what the code would draw (no screenshot).",
+    who: "Aveline (Human Paladin)", name: "Smite", fq: "Encounter · 2 AP", fqc: "encounter", traits: "Signature · Weapon · Strike · Divine · Unfailing · Paladin",
+    stamp: ["t2", "Tier 2"], roll: 17, vs: "vs AD 13", lad: "2", target: "Orc Warrior",
+    pools: [
+      { pool: "V", sub: "Sl", src: [{ n: "Longsword", term: "1[W]", flat: 6, f: 4, dice: [[3]] }, { n: "Modifier", mod: 3 }] },
+      { pool: "R", sub: "Ho", src: [{ n: "Smite dice", term: "3d6!", f: 6, dice: [[4], [6, 3], [2]] }] }],
+    cur: { insts: [
+      { s: "Longsword", f: "1d4!+6", inline: true, pool: "V", sub: "Sl", t: 12, lines: [["3", die(4, 3)], ["+6", "Base", 1], ["+3", "Signature", 1]] },
+      { s: "Smite dice", f: "3d6!", inline: true, pool: "R", sub: "Ho", t: 14, lines: [["14", die(6, 4) + die(6, 6, true) + die(6, 3) + die(6, 2)]] }] } }
+];
+
+const termHtml = s => (s.term ? `<span class="term">${s.term}</span>` : "");
+/* A: the ledger */
+function optA(ex) {
+  return ex.pools.map(p => `<div class="pool">${p.src.map(s => {
+    const d = s.mod ? "" : `${s.flat ? `<span class="flat">${s.flat} +</span>` : ""}${s.dice.map(r => dieHtml(s.f, r)).join("")}`;
+    return `<div class="ln${s.crit ? " crit" : ""}"><span class="n">${s.n}${termHtml(s)}</span><span class="d">${d}</span><span class="v">${s.mod ? "+" + s.mod : srcVal(s)}</span></div>`;
+  }).join("")}<div class="sum"><span class="${POOL[p.pool].cls}">${POOL[p.pool].ic}</span> ${POOL[p.pool].name} <span class="sc sc-${p.sub}">${SUB[p.sub]}</span><span class="big">${poolVal(p)}</span></div></div>`).join("");
+}
+/* B: the written sum */
+function optB(ex) {
+  return ex.pools.map(p => `<div class="pool">${ex.pools.length > 1 ? `<div class="ph"><span class="${POOL[p.pool].cls}">${POOL[p.pool].ic}</span> ${POOL[p.pool].name}</div>` : ""}<div class="eq">${p.src.map((s, i) => {
+    const d = s.mod ? `<span class="flat">${s.mod}</span>` : `${s.flat ? `<span class="flat">${s.flat}</span><span class="op">+</span>` : ""}${s.dice.map(r => dieHtml(s.f, r, false)).join("")}`;
+    const exd = (s.dice || []).filter(r => r.length > 1).map(r => countText(r)).join(", ");
+    return `<span class="gw">${i ? '<span class="op">+</span>' : ""}<span class="g${s.crit ? " crit" : ""}"><span class="gd">${d}</span><span class="gc">${s.n}${exd ? `<br>${exd}` : ""}</span></span></span>`;
+  }).join("")}<span class="res"><span class="eqs">=</span>${poolVal(p)} <span class="sc sc-${p.sub}">${p.sub}</span></span></div></div>`).join("");
+}
+/* C: lines of text */
+function optC(ex) {
+  return ex.pools.map(p => `<div class="pool"><div class="head"><span class="${POOL[p.pool].cls}">${POOL[p.pool].ic}</span> <span class="big">${poolVal(p)}</span> <span class="sc sc-${p.sub}">${SUB[p.sub]}</span></div><p class="txt">${p.src.map(s => {
+    if (s.mod) return `<span><span class="nm">Modifier</span> <b>+${s.mod}</b></span>`;
+    const faces = s.dice.map(r => (r.length > 1 ? `<span class="ex">${r.slice(0, -1).map(v => v + "!").join(" ")}</span> then ${r[r.length - 1]}: ${countText(r)}` : `${r[0]}`));
+    const inside = `${s.flat ? s.flat + " + " : ""}${s.dice.length > 1 || s.dice[0].length > 1 ? faces.join(", ") : faces[0]}`;
+    const plain = !s.flat && s.dice.length === 1 && s.dice[0].length === 1;
+    return `<span class="${s.crit ? "crit" : ""}"><span class="nm">${s.n}</span> ${s.term} <b>${srcVal(s)}</b>${plain ? "" : ` (${inside})`}</span>`;
+  }).join('<span class="sep"> · </span>')}</p></div>`).join("");
+}
+/* today */
+function cur(ex) {
+  return ex.cur.insts.map(x => `<div class="inst"><div class="ih"><span class="s">${x.s}${x.inline ? ` <span style="font-weight:500;color:var(--ui-mute);font-size:11px">${x.f}</span>` : `<span class="f">${x.f}</span>`}</span><span><span class="${POOL[x.pool].cls}">${POOL[x.pool].ic}</span> <span class="sc sc-${x.sub}">${x.sub}</span></span><span class="t">${x.t}</span></div>${x.lines.map(l => `<div class="il"><b${l[2] ? ' class="plus"' : ""}>${l[0]}</b><span>${l[1]}</span></div>`).join("")}</div>`).join("") + (ex.cur.crit ? `<div class="critbox"><b>Critical</b>${ex.cur.crit}</div>` : "");
+}
+function card(ex, cls, body) {
+  const old = cls === "cur";
+  const lad = `<div class="ladder"><span class="l1">≤12</span><span class="l2${ex.lad === "2" ? " on" : ""}">13–19</span><span class="l3${ex.lad === "c" ? " on" : ""}">20+</span>${ex.lad === "c" ? '<span class="lc on">Crit</span>' : ""}</div>`;
+  return `<div class="card ${cls}"><div class="who"><b>${ex.who}</b><i>29s ago</i></div>
+    <div class="ahead"><span class="nm">${ex.name}</span><span class="fq" style="--fq:var(--ui-fq-${ex.fqc})">${ex.fq}</span></div><div class="tr">${ex.traits}</div>
+    <div class="tline"><span class="stamp ${ex.stamp[0]}">${ex.stamp[1]}</span><span class="tot">${ex.roll}</span><span class="vs">${ex.vs}</span></div>${lad}
+    <div class="dmgrow"><span class="lbl${old ? " old" : ""}">Damage</span><span class="vals">${ex.pools.map(p => `<span>${poolTot(p, "")}</span>`).join("")}</span></div>
+    ${body}
+    <div class="foot"><b>${ex.target}</b><span class="apply">Apply</span></div></div>`;
+}
+document.getElementById("examples").innerHTML = EX.map(ex => `<h2>${ex.title}</h2><p class="sub">${ex.sub}</p><div class="grid">
+  <div class="col"><h3>Today <span>(v0.0.606)</span></h3>${card(ex, "cur", cur(ex))}</div>
+  <div class="col"><h3>A. The ledger <span>(recommended)</span></h3>${card(ex, "A", optA(ex))}</div>
+  <div class="col"><h3>B. The written sum</h3>${card(ex, "B", optB(ex))}</div>
+  <div class="col"><h3>C. Lines of text</h3>${card(ex, "C", optC(ex))}</div></div>`).join("");
+
+const btn = document.getElementById("theme"), root = document.documentElement;
+btn.addEventListener("click", () => { const l = root.dataset.theme === "light"; root.dataset.theme = l ? "dark" : "light"; btn.textContent = l ? "Light" : "Dark"; });
+</script>
+</body>
+</html>
