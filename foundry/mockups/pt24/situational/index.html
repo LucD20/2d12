@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Situational: Lingering and Judge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* Tokens: copied from foundry/twod12/styles/tokens.css (only the ones used here). */
+.theme-dark {
+  --ui-bg:#16110e; --ui-panel:#1f1813; --ui-panel-2:#282019; --ui-band:#32271e; --ui-hover:rgba(239,230,213,.06);
+  --ui-border:#56432c; --ui-hairline:rgba(168,133,64,.28); --ui-rule-gold:#a88540;
+  --ui-ink:#efe6d5; --ui-mute:#b8a589; --ui-faint:#87755d; --ui-gold:#d1ad62;
+  --ui-warn-bg:rgba(184,122,56,.12);
+  --ui-btn-primary-bg:#7d5b1f; --ui-btn-primary-ink:#f5ecd8;
+  --ui-btn-secondary-bg:#32271e; --ui-btn-secondary-hover:#3f3126; --ui-btn-secondary-border:#665036;
+  --ui-btn-rx-border:#6e4a87; --ui-rx-bg:rgba(82,52,102,.22);
+  --ui-vig-ink:#e0968f; --ui-res-ink:#b2c8ed; --ui-bane:#e0968f;
+  --ui-fq-atwill:#4f7d32;
+  color-scheme: dark;
+}
+.theme-light {
+  --ui-bg:#e8ddc6; --ui-panel:#f4ebd8; --ui-panel-2:#e7d9ba; --ui-band:#dacaa1; --ui-hover:rgba(36,25,15,.06);
+  --ui-border:#9c814c; --ui-hairline:rgba(125,91,31,.28); --ui-rule-gold:#78571e;
+  --ui-ink:#24190f; --ui-mute:#594631; --ui-faint:#826d52; --ui-gold:#735016;
+  --ui-warn-bg:rgba(158,92,20,.12);
+  --ui-btn-primary-bg:#7d5b1f; --ui-btn-primary-ink:#f7f0e0;
+  --ui-btn-secondary-bg:#e7d9ba; --ui-btn-secondary-hover:#dacaa1; --ui-btn-secondary-border:#8c703c;
+  --ui-btn-rx-border:#66427d; --ui-rx-bg:rgba(77,47,97,.11);
+  --ui-vig-ink:#7d2923; --ui-res-ink:#2a4473; --ui-bane:#852b25;
+  --ui-fq-atwill:#3f6626;
+  color-scheme: light;
+}
+body { --ui-font-display:"Source Serif 4",Georgia,serif; --ui-font-body:"Source Sans 3",system-ui,sans-serif; --ui-radius-sm:2px;
+  margin:0; background:var(--ui-bg); color:var(--ui-ink); font:400 14px/1.45 var(--ui-font-body); }
+button { font-family:inherit; }
+
+/* ---------- the page ---------- */
+.page { max-width:1060px; margin:0 auto; padding:20px 16px 60px; }
+.top { display:flex; align-items:baseline; gap:12px; border-bottom:1px solid var(--ui-rule-gold); padding-bottom:8px; }
+.top h1 { font:700 24px/1.2 var(--ui-font-display); margin:0; flex:1; }
+.top button { height:26px; padding:0 10px; border:1px solid var(--ui-btn-secondary-border); background:var(--ui-btn-secondary-bg); color:var(--ui-ink); border-radius:2px; font:600 13px/24px var(--ui-font-body); cursor:pointer; }
+.page > p, .item > p { max-width:76ch; color:var(--ui-mute); margin:8px 0; }
+.page b, .item p b { color:var(--ui-ink); }
+h2 { font:700 19px/1.25 var(--ui-font-display); margin:34px 0 2px; }
+h3 { font:700 14px/1.3 var(--ui-font-body); margin:22px 0 6px; padding-top:8px; border-top:1px solid var(--ui-hairline); }
+h3 .rec { font-weight:400; color:var(--ui-gold); margin-left:6px; }
+blockquote { margin:6px 0; padding-left:10px; border-left:2px solid var(--ui-rule-gold); color:var(--ui-ink); font-style:italic; max-width:76ch; }
+.row { display:flex; flex-wrap:wrap; gap:18px 22px; align-items:flex-start; }
+.cell { width:298px; max-width:100%; }
+.cell .lbl { font:600 12.5px/1.3 var(--ui-font-body); margin-bottom:4px; }
+.cell .cap { font:400 12.5px/1.4 var(--ui-font-body); color:var(--ui-mute); margin-top:6px; }
+.cell .cap .px { color:var(--ui-ink); font-weight:600; }
+.cell .cap .px.over { color:var(--ui-bane); }
+.why { max-width:76ch; margin:8px 0 0; color:var(--ui-mute); font-size:13.5px; }
+.tbl { border-collapse:collapse; margin:10px 0; font-size:13.5px; }
+.tbl th, .tbl td { text-align:left; padding:3px 14px 3px 0; border-bottom:1px solid var(--ui-hairline); }
+.tbl th { font-weight:600; color:var(--ui-mute); }
+.tbl td.n { font-variant-numeric:tabular-nums; }
+.tbl tr.pick td { color:var(--ui-gold); font-weight:600; }
+
+/* ---------- the HUD's right pane, at its real size (hud.css: 298 x 172 px) ---------- */
+.hud { position:relative; width:298px; height:172px; box-sizing:border-box; padding:6px 9px; display:flex; flex-direction:column;
+  border:1px solid var(--ui-hairline); background:color-mix(in srgb, var(--ui-panel-2) 55%, var(--ui-panel)); font:400 12px/15px var(--ui-font-body); }
+.hud .cut { position:absolute; left:-1px; right:-1px; top:171px; border-top:1px dashed var(--ui-bane); pointer-events:none; z-index:3; }
+.hud .cut span { position:absolute; right:0; top:1px; font:400 10.5px/13px var(--ui-font-body); color:var(--ui-bane); background:var(--ui-bg); padding:0 3px; }
+.hud .fog { position:absolute; left:-1px; right:-1px; top:172px; background:color-mix(in srgb, var(--ui-bg) 55%, transparent); pointer-events:none; z-index:2; }
+.cell.tall { margin-bottom:0; }
+.rtabs { display:flex; align-items:center; gap:2px; padding-bottom:3px; margin-bottom:4px; border-bottom:1px solid var(--ui-hairline); flex:none; }
+.rt { height:20px; padding:0 6px; font:700 12px/20px var(--ui-font-display); font-variant:small-caps; color:var(--ui-mute); position:relative; display:inline-flex; gap:4px; align-items:center; }
+.rt.on { color:var(--ui-gold); }
+.rt.on::after { content:""; position:absolute; left:4px; right:4px; bottom:-4px; height:2px; background:var(--ui-rule-gold); }
+.rt .cnt { font:700 10px/1 var(--ui-font-body); font-variant:normal; color:var(--ui-mute); }
+.rt .dot { width:6px; height:6px; border-radius:50%; background:var(--ui-btn-rx-border); }
+.scr { display:flex; flex-direction:column; gap:4px; }
+
+/* the question (hud.css .hb-ask + .twod12-linebar, v0.0.591) */
+.ask { padding:5px 7px; border-left:3px solid var(--ui-rule-gold); background:var(--ui-warn-bg); border-radius:0 2px 2px 0; display:flex; flex-direction:column; gap:3px; }
+.head { display:flex; align-items:baseline; gap:6px; min-width:0; font:700 12px/15px var(--ui-font-body); white-space:nowrap; }
+.head > b { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.head .tag, .tg { margin-left:auto; flex:none; font:400 10.5px/15px var(--ui-font-body); color:var(--ui-mute); }
+.text { min-height:15px; font:400 12px/15px var(--ui-font-body); }
+.opts { display:flex; flex-wrap:wrap; gap:4px; }
+.acts { display:flex; align-items:center; gap:4px; margin-top:2px; }
+.sp { flex:1; min-width:0; }
+.b { height:22px; box-sizing:border-box; padding:0 7px; font:600 12px/20px var(--ui-font-body); border-radius:2px; border:1px solid var(--ui-btn-secondary-border);
+  background:var(--ui-btn-secondary-bg); color:var(--ui-ink); cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; flex:none; }
+.b:hover { border-color:var(--ui-rule-gold); background:var(--ui-btn-secondary-hover); }
+.b.fill { background:var(--ui-btn-primary-bg); color:var(--ui-btn-primary-ink); border-color:transparent; }
+.b.ic { width:22px; padding:0; justify-content:center; }
+.next { border-top:1px solid var(--ui-hairline); margin-top:5px; padding-top:3px; font:400 10.5px/13px var(--ui-font-body); color:var(--ui-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.next b { color:var(--ui-ink); }
+.lk { text-decoration:underline dashed var(--ui-faint) 1px; text-underline-offset:2px; cursor:pointer; }
+.V { color:var(--ui-vig-ink); font-weight:600; } .R { color:var(--ui-res-ink); font-weight:600; }
+
+/* creatures as pictures (hud.css .lb-cl / .lb-cr, v0.0.592) */
+.cl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 8px; }
+.cr { height:22px; box-sizing:border-box; padding:0 2px 0 1px; margin:0; border:0; border-bottom:1px solid var(--ui-hairline); background:transparent; color:var(--ui-ink);
+  display:flex; align-items:center; gap:5px; overflow:hidden; font:600 12px/15px var(--ui-font-body); text-align:left; white-space:nowrap; cursor:pointer; min-width:0; }
+.cr img { width:20px; height:20px; flex:none; display:block; box-sizing:border-box; border:1px solid var(--ui-btn-secondary-border); }
+.cr .n { flex:none; min-width:7px; font:700 12px/15px var(--ui-font-body); color:var(--ui-gold); }
+.cr .tx { display:flex; flex-direction:column; min-width:0; }
+.cr .nm { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.cr .wy { font:400 10.5px/12px var(--ui-font-body); color:var(--ui-mute); }
+.cr.two { height:28px; }
+.cr:hover:not(:disabled), .cr.hov { outline:2px solid var(--ui-btn-primary-bg); outline-offset:-2px; background:var(--ui-hover); }
+.cr:disabled { cursor:default; } .cr:disabled img, .cr:disabled .n { opacity:.45; } .cr:disabled .nm { color:var(--ui-faint); }
+/* option C: the pictures alone, one line */
+.strip { display:flex; align-items:center; gap:4px; margin-top:2px; }
+.pc { position:relative; width:24px; height:24px; padding:0; border:1px solid var(--ui-btn-secondary-border); background:none; cursor:pointer; flex:none; }
+.pc img { width:22px; height:22px; display:block; }
+.pc .n { position:absolute; right:-1px; bottom:-1px; min-width:10px; padding:0 1px; font:700 9.5px/11px var(--ui-font-body); text-align:center; background:var(--ui-panel); color:var(--ui-gold); border:1px solid var(--ui-btn-secondary-border); }
+.pc:hover:not(:disabled) { outline:2px solid var(--ui-btn-primary-bg); outline-offset:0; }
+.pc:disabled { cursor:default; } .pc:disabled img { opacity:.35; }
+
+/* an entry of the list (hud.css .h3-si) */
+.si { padding:4px 6px; border-left:3px solid var(--ui-border); background:color-mix(in srgb, var(--ui-bg) 45%, transparent); border-radius:0 2px 2px 0; display:flex; flex-direction:column; gap:3px; }
+.si .h { display:flex; align-items:baseline; justify-content:space-between; gap:5px; font-size:12px; }
+.si .h b { font-weight:700; }
+.si .t { font-size:10.5px; line-height:1.25; color:var(--ui-mute); }
+.si .bs { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.hb { height:22px; box-sizing:border-box; padding:0 8px; font:600 12px/20px var(--ui-font-body); border:1px solid transparent; border-radius:2px; background:var(--ui-btn-primary-bg); color:var(--ui-btn-primary-ink); cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; }
+.hb.q { background:var(--ui-btn-secondary-bg); color:var(--ui-ink); border-color:var(--ui-btn-secondary-border); }
+.lr { display:flex; align-items:center; gap:4px; min-height:22px; font-size:12px; border-bottom:1px solid var(--ui-hairline); }
+.lr:last-of-type { border-bottom:0; }
+.lr .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lr .what { font:400 10.5px/15px var(--ui-font-body); color:var(--ui-mute); }
+.x { width:22px; height:22px; padding:0; margin:0 -3px 0 0; border:0; background:none; color:var(--ui-faint); font-size:11px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+.x:hover { color:var(--ui-ink); background:var(--ui-hover); }
+.si.mk { padding:3px 6px; gap:2px; }
+.si.mk .h { min-height:22px; align-items:center; }
+.si.mk .h .tg { margin-left:auto; }
+.ico { width:11px; height:11px; flex:none; stroke:currentColor; fill:none; stroke-width:1.6; color:var(--ui-mute); }
+/* option B (Judge): the Granted look (hud.css .hb-gr): a 22 px Use stamp, the glow of a use made at once */
+.gr { padding:4px 6px; border-left:3px solid var(--ui-rule-gold); background:var(--ui-warn-bg); display:flex; flex-direction:column; gap:3px; box-shadow:inset 0 0 0 1px var(--ui-rule-gold), 0 0 7px color-mix(in srgb, var(--ui-rule-gold) 60%, transparent); }
+.gr .gh { font:700 10.5px/15px var(--ui-font-body); color:var(--ui-mute); }
+.gr .ln { display:flex; align-items:center; gap:5px; min-height:22px; }
+.gr .ln > b { font:600 12px/15px var(--ui-font-body); }
+.gr .ln .free { flex:1; font:400 10.5px/15px var(--ui-font-body); color:var(--ui-mute); }
+.empty { flex:1; display:flex; align-items:center; justify-content:center; font:italic 400 11px/1.3 var(--ui-font-body); color:var(--ui-faint); text-align:center; }
+
+/* today's chat card for Judge (an approximate drawing of sysmsg.mjs sysCard) */
+.chat { width:298px; box-sizing:border-box; border:1px solid var(--ui-border); background:var(--ui-panel); }
+.chat .ct { display:flex; align-items:center; gap:6px; padding:5px 8px; background:var(--ui-band); border-bottom:1px solid var(--ui-rule-gold); font:700 15px/1.2 var(--ui-font-display); }
+.chat .ct .ap { margin-left:auto; font:600 12px/1 var(--ui-font-body); color:var(--ui-mute); }
+.chat .cb { padding:7px 8px 8px; font-size:13px; line-height:1.35; }
+.chat .cb b { display:block; }
+.chat .cb .b { margin-top:6px; height:26px; }
+.reset { background:none; border:0; padding:0; color:var(--ui-gold); font:400 12.5px/1.4 var(--ui-font-body); text-decoration:underline; cursor:pointer; }
+@media (max-width:660px) { .cell { width:298px; } }
+</style>
+</head>
+<body class="theme-dark">
+<div class="page">
+  <div class="top"><h1>Situational tab: Lingering and Judge</h1><button type="button" id="theme">Light</button></div>
+  <p>Playtest 24, items <b>I3</b> and <b>I5</b>. Static mockups: nothing is built. Every pane is the HUD's right pane at its real size, <b>298 by 172 px</b>, which leaves <b>132 px</b> under the tab words. The red dashed line is the HUD's edge: what falls under it is scrolled in the system. The height under each pane is measured on this page.</p>
+
+  <div class="item" id="i3">
+  <h2>I3. Lingering: "Add another Lingering"</h2>
+  <blockquote>The Lingering "add another lingering" is too big because the buttons are too long, so it becomes vertically big.</blockquote>
+  <p>The GM clicks Lingering in the status palette on a creature that already has one: the tab asks to add another or end one. Each button spells the whole Lingering, so each takes a line of its own. The creature's own Lingering entry (Shake Off) sits under the question, as it does today. Same functions in every option: <b>add another, end one, cancel</b>.</p>
+  <table class="tbl" id="t3"></table>
+
+  <h3>Today</h3>
+  <div class="row" id="r3-0"></div>
+
+  <h3>A. One line a Lingering</h3>
+  <div class="row" id="r3-a"></div>
+  <p class="why">Each Lingering is read once, in the book's notation, with a short <b>End</b> at its right. The sentence goes: the title and the creature's name say it. Add another and Cancel share the last row. It grows 23 px a Lingering in place of 26, and the buttons never wrap.</p>
+
+  <h3>B. One row of buttons</h3>
+  <div class="row" id="r3-b"></div>
+  <p class="why">The shortest question. The Lingerings are written once as the sentence; each End button names its dice and subtype only (two Lingerings never share a subtype, so that is enough to tell them apart). Its weak spot: a third Lingering wraps the row.</p>
+
+  <h3>C. No question: in the Lingering entry <span class="rec">recommended</span></h3>
+  <div class="row" id="r3-c"></div>
+  <p class="why">The question is gone. The entry the tab already shows lists each Lingering on its line; the GM gets a ✕ on each (its aria-label "End Lingering [V] 1d6 Fi") and <b>Add</b> beside Shake Off. A player sees the same entry without ✕ and Add. The palette's click on Lingering then only adds one. It is the only option that fits the pane with two Lingerings, because nothing is written twice. Its cost: it adds controls to an existing entry and changes what the palette's click does. <b>If the question stays, B is the one to take.</b></p>
+  </div>
+
+  <div class="item" id="i5">
+  <h2>I5. Judge at the start of an encounter</h2>
+  <blockquote>Judge start of combat should also be a situational tab thing.</blockquote>
+  <p>Today a chat card tells the Paladin to target a creature and press its button. In the tab it is the creature pick the tab already has for Judge (the token's picture, its number, its name where the user may see it), with a way out. An enemy that can't be Judged is shown off with its reason, as the Charge does (Judge: 10 sq., one enemy you can see). Click a creature, or <b>Skip</b>, to see what is left afterwards.</p>
+  <table class="tbl" id="t5"></table>
+
+  <h3>Today</h3>
+  <div class="row" id="r5-0"></div>
+
+  <h3>A. The question, as the tab asks every creature pick <span class="rec">recommended</span></h3>
+  <div class="row" id="r5-a"></div>
+  <p class="why">One click places the mark. The title is the Action's name (it opens the card), its tag says why it is asked and what it costs. Skip is the named way out at the right. If another question is open, Judge waits as the "Next:" line, as any second question. Once placed, nothing new is drawn: the Marks entry the tab already has holds "Judged". After Skip, nothing is left (Judge stays on the sheet for 1 AP). <b>Its limit:</b> four enemies fit the pane; from the fifth the pane scrolls to reach Skip, as today's Judge pick does. C is the answer if that matters.</p>
+
+  <h3>B. One line with Use, then the pick</h3>
+  <div class="row" id="r5-b"></div>
+  <p class="why">The look of a Granted use: one line with the Use stamp and its glow. Use opens the pick of option A (as Judge's own button does today). It is the smallest while waiting and never covers the tab, but it costs a second click and a second look.</p>
+
+  <h3>C. The pictures alone, on one line</h3>
+  <div class="row" id="r5-c"></div>
+  <p class="why">One click, half the height. The sentence's line names the picture under the mouse (no hover text); an enemy that can't be Judged is faint and its reason is written on that line. Its weak spot: two tokens with the same picture are told apart only by their number until the mouse is on them, and more than eight enemies wrap.</p>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const tok = (t, c) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='${c}'/><circle cx='20' cy='15' r='7' fill='rgba(255,255,255,.55)'/><path d='M6 40c0-9 6-15 14-15s14 6 14 15z' fill='rgba(255,255,255,.55)'/><text x='37' y='11' text-anchor='end' font-family='sans-serif' font-size='9' font-weight='700' fill='rgba(0,0,0,.55)'>${t}</text></svg>`);
+const FOES = [
+  { n: 1, name: "Orc Warrior", img: tok("O", "#6b7a3a") },
+  { n: 2, name: "Goblin Sneak 1", img: tok("G", "#4f7a6a") },
+  { n: 3, name: "Goblin Sneak 2", img: tok("G", "#4f7a6a") },
+  { n: 4, name: "Ogre Chieftain", img: tok("C", "#8a4a3a") },
+  { n: 5, name: "Orc Archer", img: tok("A", "#7a6a3a"), why: "Too far" }
+];
+const L1 = `<span class="V">[V]</span> 1d6 Fi (Bo/In)`, L2 = `<span class="R">[R]</span> 2 Ps (Mi/Ap; DC 15)`;
+const P1 = "[V] 1d6 Fi (Bo/In)", P2 = "[R] 2 Ps (Mi/Ap; DC 15)";
+const tabs = (n, dot) => `<div class="rtabs"><span class="rt on">${dot ? '<i class="dot"></i>' : ""}Situational${n ? `<span class="cnt">${n}</span>` : ""}</span><span class="rt">Target</span></div>`;
+const pane = (inner, n = 1, dot = false) => `<div class="hud">${tabs(n, dot)}<div class="scr">${inner}</div></div>`;
+const cell = (lbl, inner, cap = "", n, dot) => `<div class="cell"><div class="lbl">${lbl}</div>${pane(inner, n, dot)}<div class="cap"><span class="px"></span> ${cap}</div></div>`;
+// the creature's own Lingering entry, as built (hud.mjs, v0.0.597)
+const lingRow = two => `<div class="si"><div class="h"><b>${two ? "Lingering ×2" : "Lingering"}</b><span class="tg">Condition</span></div><div class="t">${two ? `${P1} · ${P2}` : P1}</div><div class="bs"><button class="hb" type="button">Shake Off · 1 AP</button></div></div>`;
+
+/* ---------------- I3 ---------------- */
+const today3 = two => `<div class="ask"><span class="head"><b>Lingering</b></span><span class="text">Durgan has ${two ? "2" : "one"}. Add another, or end one?</span>
+  <span class="opts"><button class="b" type="button">Add another Lingering</button><button class="b" type="button">End Lingering ${P1}</button>${two ? `<button class="b" type="button">End Lingering ${P2}</button>` : ""}</span>
+  <span class="acts"><span class="sp"></span><button class="b" type="button">Cancel</button></span></div>` + lingRow(two);
+const a3 = two => `<div class="ask"><span class="head"><b>Lingering</b><span class="tag">Durgan</span></span>
+  <div class="lr"><span class="nm">${L1}</span><button class="b" type="button" aria-label="End Lingering ${P1}">End</button></div>
+  ${two ? `<div class="lr"><span class="nm">${L2}</span><button class="b" type="button" aria-label="End Lingering ${P2}">End</button></div>` : ""}
+  <span class="acts"><button class="b" type="button" aria-label="Add another Lingering">Add another</button><span class="sp"></span><button class="b" type="button">Cancel</button></span></div>` + lingRow(two);
+const b3 = two => `<div class="ask"><span class="head"><b>Lingering</b><span class="tag">Durgan</span></span><span class="text">${two ? `${L1} · ${L2}` : L1}</span>
+  <span class="acts"><button class="b" type="button" aria-label="Add another Lingering">Add</button>${two ? `<button class="b" type="button" aria-label="End Lingering ${P1}">End 1d6 Fi</button><button class="b" type="button" aria-label="End Lingering ${P2}">End 2 Ps</button>` : `<button class="b" type="button" aria-label="End Lingering ${P1}">End it</button>`}<span class="sp"></span><button class="b" type="button">Cancel</button></span></div>` + lingRow(two);
+const c3 = two => `<div class="si"><div class="h"><b>${two ? "Lingering ×2" : "Lingering"}</b><span class="tg">Condition</span></div>
+  <div class="lr"><span class="nm">${L1}</span><button class="x" type="button" aria-label="End Lingering ${P1}">✕</button></div>
+  ${two ? `<div class="lr"><span class="nm">${L2}</span><button class="x" type="button" aria-label="End Lingering ${P2}">✕</button></div>` : ""}
+  <div class="bs"><button class="hb" type="button">Shake Off · 1 AP</button><span class="sp"></span><button class="hb q" type="button" aria-label="Add another Lingering">Add</button></div></div>`;
+for (const [id, f, n] of [["#r3-0", today3, 2], ["#r3-a", a3, 2], ["#r3-b", b3, 2], ["#r3-c", c3, 1]])
+  $(id).innerHTML = cell("One Lingering", f(false), "", n) + cell("Two Lingerings", f(true), "", n);
+
+/* ---------------- I5 ---------------- */
+const crRow = (f, hov) => `<button type="button" class="cr${f.why ? " two" : ""}${hov ? " hov" : ""}" data-pick="${f.name}" aria-label="${f.name}${f.why ? `: ${f.why}` : ""}"${f.why ? " disabled" : ""}><img src="${f.img}" alt=""><b class="n">${f.n}</b><span class="tx"><span class="nm">${f.name}</span>${f.why ? `<span class="wy">${f.why}</span>` : ""}</span></button>`;
+const judgeAsk = () => `<div class="ask"><span class="head"><b><span class="lk">Judge</span></b><span class="tag">Start of the encounter · 0 AP</span></span><span class="text">Which creature?</span>
+  <span class="cl">${FOES.map(f => crRow(f)).join("")}</span>
+  <span class="acts"><span class="sp"></span><button class="b" type="button" data-skip>Skip</button></span></div>`;
+const svgX = `<svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.2"/><path d="M6 0v3M6 9v3M0 6h3M9 6h3"/></svg>`;
+const marks = name => `<div class="si mk"><div class="h"><b>Marks</b><span class="tg">by you · 1</span></div><div class="lr">${svgX}<span class="nm" style="font-weight:600">${name}</span><span class="what">Judged</span><button class="x" type="button" aria-label="Remove Judged from ${name}">✕</button></div></div>`;
+const empty = `<div class="empty">No target or active situational effects</div>`;
+const judgeLine = () => `<div class="gr"><div class="gh">Start of the encounter</div><div class="ln"><b><span class="lk">Judge</span></b><span class="free">0 AP</span><button class="hb" type="button" data-open>Use</button><button class="hb q" type="button" data-skip>Skip</button></div></div>`;
+const judgeStrip = () => `<div class="ask"><span class="head"><b><span class="lk">Judge</span></b><span class="tag">Start of the encounter · 0 AP</span></span><span class="text" data-say>Which creature?</span>
+  <span class="strip">${FOES.map(f => `<button type="button" class="pc" data-pick="${f.name}" data-n="${f.name}${f.why ? `: ${f.why.toLowerCase()}` : ""}" aria-label="${f.name}${f.why ? `: ${f.why}` : ""}"${f.why ? ' aria-disabled="true" data-off' : ""}><img src="${f.img}" alt=""${f.why ? ' style="opacity:.35"' : ""}><b class="n">${f.n}</b></button>`).join("")}<span class="sp"></span><button class="b" type="button" data-skip>Skip</button></span></div>`;
+const chat = `<div class="cell"><div class="lbl">The chat card (drawn approximately)</div><div class="chat"><div class="ct">Judge<span class="ap">0 AP</span></div><div class="cb"><b>Durgan: choose a creature to Judge.</b>Target it and use Judge:<br><button class="b fill" type="button">Judge · 0 AP</button></div></div><div class="cap">In the chat, among the encounter's first messages. The Paladin targets a token on the map, then presses the button.</div></div>`;
+$("#r5-0").innerHTML = chat + cell("The tab meanwhile", empty, "Nothing in the tab.", 0);
+const live = (id, lbl, first, cap) => `<div class="cell" data-live="${id}"><div class="lbl">${lbl}</div>${pane(first, 1)}<div class="cap"><span class="px"></span> ${cap} <button class="reset" type="button" data-reset>Start again</button></div></div>`;
+$("#r5-a").innerHTML = live("a", "Asked (click a creature, or Skip)", judgeAsk(), "")
+  + cell("Behind another question", `<div class="ask"><span class="head"><b><span class="lk">Drawing Light</span></b></span><span class="text">Slide instead?</span><span class="acts"><button class="b fill" type="button">Slide</button><button class="b" type="button">Pull</button><span class="sp"></span><button class="b" type="button">Cancel</button></span><span class="next">Next: <b><span class="lk">Judge</span></b>, which creature?</span></div>`, "One question at a time: Judge waits as one line.")
+  + cell("Placed: what is left", marks("Ogre Chieftain"), "The Marks entry the tab has today. No new line.");
+$("#r5-b").innerHTML = live("b", "Waiting (Use, or Skip)", judgeLine(), "") + cell("After Use", judgeAsk(), "The pick of option A.") + cell("Placed: what is left", marks("Ogre Chieftain"), "As in A.");
+$("#r5-c").innerHTML = live("c", "Asked (move the mouse over a picture)", judgeStrip(), "") + cell("Placed: what is left", marks("Ogre Chieftain"), "As in A.");
+const FIRST = { a: judgeAsk, b: judgeLine, c: judgeStrip };
+document.addEventListener("click", ev => {
+  const c = ev.target.closest("[data-live]"); if (!c) return;
+  const scr = c.querySelector(".scr"), set = h => { scr.innerHTML = h; measure(); };
+  const off = ev.target.closest("[data-off]"); if (off) return;
+  const p = ev.target.closest("[data-pick]"), s = ev.target.closest("[data-skip]");
+  if (p && !p.disabled) set(marks(p.dataset.pick));
+  else if (s) set(empty);
+  else if (ev.target.closest("[data-open]")) set(judgeAsk());
+  else if (ev.target.closest("[data-reset]")) set(FIRST[c.dataset.live]());
+});
+document.addEventListener("mouseover", ev => {
+  const p = ev.target.closest(".pc"), say = (p ?? ev.target).closest?.(".ask")?.querySelector("[data-say]");
+  if (say) say.textContent = p ? p.dataset.n : "Which creature?";
+});
+
+/* ---------------- the measures ---------------- */
+const AVAIL = 132, H = {};
+function measure() {
+  document.querySelectorAll(".cell").forEach(c => {
+    const hud = c.querySelector(".hud"), scr = c.querySelector(".scr"), px = c.querySelector(".px"); if (!hud || !scr) return;
+    const h = Math.round(scr.getBoundingClientRect().height), over = h > AVAIL;
+    hud.querySelectorAll(".cut, .fog").forEach(e => e.remove());
+    if (over) { hud.insertAdjacentHTML("beforeend", `<i class="cut"><span>the HUD's edge</span></i><i class="fog" style="height:${h - AVAIL + 4}px"></i>`); c.querySelector(".cap").style.marginTop = (h - AVAIL + 10) + "px"; } else c.querySelector(".cap").style.marginTop = "";
+    if (px && !scr.querySelector(".empty")) { px.textContent = `${h} px of ${AVAIL}.`; px.classList.toggle("over", over); } else if (px) px.textContent = "";
+    c.dataset.h = h;
+  });
+  const hs = id => [...document.querySelectorAll(`${id} .cell`)].map(c => c.dataset.h);
+  $("#t3").innerHTML = `<tr><th>The tab's height (question + entry)</th><th>One Lingering</th><th>Two</th></tr>` + [["Today", "#r3-0"], ["A. One line a Lingering", "#r3-a"], ["B. One row of buttons", "#r3-b"], ["C. In the Lingering entry", "#r3-c", 1]]
+    .map(([l, id, pick]) => { const [a, b] = hs(id); return `<tr${pick ? ' class="pick"' : ""}><td>${l}</td><td class="n">${a} px</td><td class="n">${b} px</td></tr>`; }).join("") + `<tr><td>The pane holds</td><td class="n" colspan="2">${AVAIL} px</td></tr>`;
+  if (!measure.t5) measure.t5 = [["Today", "in the chat", "0 px"], ["A. The question", "1 click", hs("#r5-a")[0] + " px", 1], ["B. One line with Use", "2 clicks", `${hs("#r5-b")[0]} px, then ${hs("#r5-b")[1]} px`], ["C. The pictures alone", "1 click", hs("#r5-c")[0] + " px"]];
+  $("#t5").innerHTML = `<tr><th>With five enemies</th><th>To place the mark</th><th>The tab's height while asked</th></tr>` + measure.t5.map(([l, k, h, pick]) => `<tr${pick ? ' class="pick"' : ""}><td>${l}</td><td>${k}</td><td class="n">${h}</td></tr>`).join("");
+}
+$("#theme").addEventListener("click", e => { const d = document.body.classList.toggle("theme-light"); document.body.classList.toggle("theme-dark", !d); e.target.textContent = d ? "Dark" : "Light"; });
+(document.fonts?.ready ?? Promise.resolve()).then(measure); window.addEventListener("load", measure);
+</script>
+</body>
+</html>
