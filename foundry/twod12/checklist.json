@@ -4,67 +4,19 @@
    "name": "Characters and sheets",
    "items": [
     {
-     "id": "mg-world",
-     "v": "v0.0.612",
-     "title": "The merged system in a new world",
-     "do": "Make a new world on v0.0.612 and watch the console (F12) while it loads. Drop Aveline, Durgan, Sylwen and Kaela on a scene with an Orc Warrior and open each sheet. On Kaela's sheet open the Details tab of Fireblood, then of Unburnt: select Fireblood's second rule and look at its pane; look at Unburnt's rule under \"Has\".",
-     "expect": "No error in the console when the world loads or a sheet opens. Fireblood has two rules: \"At the start of each encounter: it gains Fireblood.\" and \"After it uses a [Fire, Spell] Action that costs 2 AP or more (once a turn): it gains Fireblood, its value raised by 1 (at most 3), unless a release went into that Action.\"; the second one's pane shows the trigger \"After it uses an Action\", the Action filter (Fire, Spell), \"2 AP or more\", \"Once a turn\", \"Raised by 1\", \"At most 3\" and \"When a release went into that Action\". Unburnt reads \"Has Immune Fire, only against the damage of its own [Fire, Spell] Actions.\", with the switch \"Against the damage of its own Actions\" on and the traits Fire and Spell under it. Kaela's sheet lists no Fire Immunity in its Damage block (it is not a general Immunity).",
-     "rev": 1
-    },
-    {
      "id": "fx-guard-effects",
-     "v": "v0.0.611",
-     "title": "Per-source Guard Effects, Undo restore & end-of-encounter cleanup",
-     "do": "Create a test Effect item **\"Cinder Mantle\"** with `Value → Guard = 2 + @origin.pow`, `Value → Resist Fire = 2 + @origin.pow`, and `Ends → They gain a higher Guard` (1 round). Apply it from **Durgan** onto **Aveline**; test (1) **Durgan**'s **Lay On Hands** (higher Guard) ending it, (2) applying both without `higherGuard`, dealing 4 damage to **Aveline**, and clicking **Undo** on the damage card, and (3) ending combat while **Aveline** has **Lay On Hands**, a 2-round Condition, **Lingering**, and a custom Effect with `Doesn't end at the end of the encounter` ticked.",
-     "expect": "Each Guard source shows its remaining Guard on the Combat HUD pill (e.g. **Cinder Mantle 4**, **Lay On Hands 8**); Guard damage reduces all Guard Effects in parallel and **Undo** restores them; ending combat clears Guard, Lingering, and combat-timed effects while keeping the `Doesn't end at the end of the encounter` Effect.",
-     "rev": 1
-    },
-    {
-     "id": "fx-sheet-valued",
-     "v": "v0.0.608",
-     "title": "Actor Sheet Effects tab −/+ buttons for all valued conditions & linked condition order",
-     "do": "Apply **Vulnerable 2** (e.g. from **Durgan**'s **Demoralize**), **Slowed 1**, **Quickened 1**, and **Grabbed** (from **Ogre Chieftain**) to **Aveline**, then open **Aveline**'s **Effects** tab. Click `−` and `+` on **Vulnerable** and **Slowed** (bumping down to 0 removes it). Also check that **Grabbed**'s linked child conditions (**Immobilized**, **Vulnerable 1**) appear directly beneath **Grabbed**, and verify the tab still has only the two **Conditions** and **Effects** blocks.",
-     "expect": "Every valued condition shows working `−/+` controls; **Quickened** shows a positive (green/good) icon tone while debuffs show harm tone; **Grabbed**'s linked conditions sort immediately beneath **Grabbed**; duration pills show `EoE` / `Fading` / `EoT` cleanly.",
-     "rev": 1
-    },
-    {
-     "id": "fx-hud-rules",
-     "v": "v0.0.608",
-     "title": "HUD pill polarity & capability-driven Situational buttons for homebrew conditions",
-     "do": "Create two custom world Effect items with arbitrary names: (1) **\"Sun Spark\"** (`+1 Boon on Rolls`), and (2) **\"Bog Snare\"** (Core behavior `Forced move lock` + Ends: `Save / Shake Off`). Apply both to **Sylwen** and select her token in combat.",
-     "expect": "**\"Sun Spark\"** renders as a green **Buff** (`▲`) pill in Sylwen's HUD and **\"Bog Snare\"** renders with **Break Free** and **Shake Off** buttons in Sylwen's **Situational** tab purely from its canonical rules/ends (no hardcoded name matching).",
-     "rev": 1
-    },
-    {
-     "id": "fx-applied-sync",
-     "v": "v0.0.608",
-     "title": "Live token light & linked condition value sync when editing an applied Effect",
-     "do": "Place **Aveline** on a dark scene, apply an Effect with a `Light` rule (e.g. bright 2 / dim 2) and a `Grant Effect` rule giving **Vulnerable 1** while it lasts. Click the Effect pill in **Aveline**'s HUD to open the Applied Effect Details window, raise the `Light` bright radius to 5 and the granted **Vulnerable** value to 3, then remove the `Light` rule completely.",
-     "expect": "**Aveline**'s token light immediately expands to bright 5 on edit, her linked **Vulnerable** condition updates live to **Vulnerable 3**, and removing the `Light` rule restores her original pre-effect token lighting cleanly.",
-     "rev": 1
-    },
-    {
-     "id": "fx-all-hosts",
-     "v": "v0.0.607",
-     "title": "Unified Details rules tab on all 8 item hosts (Weapons, Armor, Gear, Species, Features, Talents, Actions, Effects)",
-     "do": "Start a new world. Open **Aveline**'s **Longsword** (Weapon), **Chain Mail** (Armor), a carried **Gear** item (e.g. Torch), and her **Human** Species item, plus **Sylwen**'s **Shifting Aim** and **Steady Draw** Features. On **Aveline**'s **Longsword**, add a `+1 Boon on [Strike] Rolls` rule on the Details tab, verify it applies in her roll dialog while wielded, then stow/drop the Longsword and verify the Boon stops applying. Repeat with a `Resist 2 Fire` rule on **Chain Mail** (worn vs. carried).",
-     "expect": "All 8 item types show the unified Details rules tab with host-specific gating hints (*while wielded*, *while worn*, *while carried with qty > 0*, *always while owned*); rules save cleanly with no console errors and respect host gating immediately.",
+     "v": "v0.0.614",
+     "title": "A Guard Effect's Guard left, on the HUD and the Turn dock",
+     "do": "In a combat, Durgan gives Aveline Lay On Hands (its Guard); then Kaela uses Cinder Stride (Cinder Mantle). Look at Aveline's and Kaela's pills in the HUD, at the Turn dock's \"On\" rows, and hold Alt over the tokens. Then deal 3 damage to Aveline.",
+     "expect": "Each Guard Effect shows its Guard left after its name everywhere, as Vulnerable shows its number: \"Lay On Hands 8\", \"Cinder Mantle 5\" (Kaela, Power 3); after the 3 damage, \"Lay On Hands 5\". The dock's last row still reads \"Guard N\" (the highest).",
      "rev": 1
     },
     {
      "id": "fx-stage0-rules",
-     "v": "v0.0.607",
+     "v": "v0.0.614",
      "title": "Stage 0 class & Bestiary passives run from editable canonical rules (no hidden hooks)",
      "do": "In combat with **Aveline**, **Sylwen**, an **Orc Warrior**, and a **Grave Wisp**: (1) move **Sylwen** and make a Ranged Strike to verify **Shifting Aim**'s 1 Field Boon chip and **Steady Draw**'s 1 AP `2dE` chip & Strained +1[D]; (2) bring **Orc Warrior** to Bloodied and check its **Shove** roll for **Cornered**'s +1 Boon; (3) move **Grave Wisp** through **Aveline**'s square to confirm **Drifting** passes through enemies without Collision/Difficult Terrain; (4) open **Aveline**'s **Sworn Blade** and **Kindled Wrath** and confirm every rule is visible and editable on their Details tab.",
-     "expect": "Every class and Bestiary passive works identically to before, with all mechanics openly editable as canonical rules and zero console errors.",
-     "rev": 1
-    },
-    {
-     "id": "fx-spatial-unify",
-     "v": "v0.0.607",
-     "title": "Unified Zone & Aura hazards, repeatable Carries, Guard-only Auras, and reload-safe Entering HT",
-     "do": "On a combat scene with **Durgan**, **Kaela**, and an **Orc Warrior**: (1) create an Effect with an **Aura** rule that carries 2+ Effects (or a Guard-only Aura with no carried Effect) on **Durgan** and confirm the Aura draws on the map and applies all carried Effects / start-of-turn Guard; (2) have **Kaela** place a Zone with Hazardous Terrain (or use `@Area[...|ht:entering+turn]`), move **Orc Warrior** into it to trigger the Entering HT hit, then reload Foundry (F5) while **Orc Warrior** is still inside and move it within the Zone; (3) have **Durgan** try to **Reposition** **Orc Warrior** into the HT Zone.",
-     "expect": "All carried Effects apply cleanly, Guard-only Auras draw and grant Guard at turn start, reloading does NOT trigger a false second Entering HT hit, and **Reposition** still detects the unified HT Zone and avoids it.",
+     "expect": "Every class and Bestiary passive works identically to before, with all mechanics openly editable as canonical rules and zero console errors (v0.0.614: no \"ActiveEffect … does not exist!\"; if it comes back, note which step it came on).",
      "rev": 1
     },
     {

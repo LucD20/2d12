@@ -8,7 +8,8 @@ const F = "twod12";
 /** Pure: an effect's short name with its number ("Vulnerable 1 (1 round)" -> "Vulnerable 1"; a value flag adds the number its name lacks). */
 export function condWord(e) {
   const name = String(e?.name ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
-  const v = Math.trunc(Number(e?.flags?.[F]?.value ?? e?.getFlag?.(F, "value")));
+  const g = Math.trunc(Number(e?.flags?.[F]?.guardLeft ?? e?.getFlag?.(F, "guardLeft")));   // v0.0.614: a Guard Effect's Guard left first
+  const v = Number.isFinite(g) && g > 0 ? g : Math.trunc(Number(e?.flags?.[F]?.value ?? e?.getFlag?.(F, "value")));
   return Number.isFinite(v) && v > 0 && !/\s\d+$/.test(name) ? `${name} ${v}` : name;
 }
 /** Pure: the conditions a creature shows (as the HUD's row: not disabled, not a Wound, not a granted use), as one line; "" for none. */

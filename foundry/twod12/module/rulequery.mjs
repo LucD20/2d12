@@ -4,6 +4,7 @@
 import { normRule, upgradeRule, normEnds, normLifecycle, normGate, hasGate, ruleActive, hoverCardText, plainText, afterActionMatches, resistApplies } from "./fxrules.mjs";
 import { allEffects, isBaseSource } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent } from "./escalation.mjs";
+import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 
 const F = "twod12";
 
@@ -444,7 +445,7 @@ export async function enforceExclusivity(targetActor, originUuid, lifecycleIn, {
   const removed = [];
   for (const m of matches.slice(0, over)) {
     try {
-      await m.actor.deleteEmbeddedDocuments("ActiveEffect", [m.effect.id]);
+      await deleteEffects(m.actor, [m.effect.id]);
       removed.push({ actor: m.actor, id: m.effect.id });
     } catch (err) { console.warn("twod12 | exclusivity", err); }
   }

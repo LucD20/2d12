@@ -18,7 +18,7 @@ import { isEngaged, engagedWith, engagedWithOther } from "./engaged.mjs";
 import { flankingMod } from "./flanking.mjs";
 import { offerWake } from "./down.mjs";
 import { performCheck, performMultiCheck, multiCheckHtml, collapseNames, uniqueLabels, checkHtml, esc, sgn } from "./roll.mjs";
-import { fxTipHtml, hoverOf, tipAttrs, unset } from "./util.mjs";   // v0.0.253: the effects' hover cards
+import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, doomStatus } from "./config.mjs";
 import { collectBonuses, expireOnUse } from "./bonus.mjs";
@@ -1830,14 +1830,14 @@ export async function useAction(actor, item, opts = {}) {
     const r = chk ?? await rollCheck({ actor, label: `Break Free: ${name} Check`, mod: bf.mod, dc: bf.dc, chips: [`${name} ${sgn(bf.mod)}`] });
     if ((Number(r?.tier) || 0) >= 2) {
       const held = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "forcedMoveLock") || e.statuses?.has?.("immobilized")).map(e => e.id);
-      if (held.length) await actor.deleteEmbeddedDocuments("ActiveEffect", held);
+      if (held.length) await deleteEffects(actor, held);
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-link-slash", `<b>${esc(actor.name)}</b> breaks free: Tier ${r.tier}${r.doubles ? " (Doubles)" : ""} against the Action DC ${bf.dc}. No longer Immobilized (nor Grabbed).`, "fxm") });
     } else await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-link", `<b>${esc(actor.name)}</b> stays Immobilized: Tier 1 (${r?.total ?? "?"} against the Action DC ${bf.dc}).`, "fxm") });
   }
   // Stand: no longer Prone.
   if (item.getFlag?.("twod12", "basic") === "stand") {
     const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "lowPosture") || e.statuses?.has?.("prone")).map(e => e.id);
-    if (prone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", prone);
+    if (prone.length) await deleteEffects(actor, prone);
   }
   if (data.reloadshot === "on") { const w = weapon ?? previewWeapon; if (w) await w.update({ "system.unloaded": true }); }
   // v0.0.582 (Lucas, 2026-11-29, B3-015: "dropping on the square of the target"; book, Chapter 15, Thrown): a thrown weapon leaves your hand and lands

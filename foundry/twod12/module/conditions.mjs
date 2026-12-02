@@ -12,6 +12,7 @@ import { evalFormula, refValues } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
 import { esc } from "./roll.mjs";
 import { TWOD12 } from "./config.mjs";
+import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 const F = "twod12";
 const tokenOf = a => a?.token?.object ?? a?.getActiveTokens?.()[0] ?? null;
 const actorOf = d => (d?.documentName === "Actor" ? d : d?.actor ?? null);
@@ -140,7 +141,7 @@ export async function endHeldBy(origin, state = "down") {
     if (!ids.length) continue;
     const names = ids.map(id => a.effects.get(id)?.name).filter(Boolean).join(", ");
     try {
-      await a.deleteEmbeddedDocuments("ActiveEffect", ids);
+      await deleteEffects(a, ids);
       await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(a.name)}</b>: ${esc(names)} ends (${esc(origin.name)} ${label}).`) });
     } finally { ids.forEach(id => ENDING.delete(id)); }
   }

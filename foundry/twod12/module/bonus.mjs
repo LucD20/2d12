@@ -1,6 +1,6 @@
 // Effects that add to the next matching action: Bonus Damage settings and "expires after an action with trait X is used".
 
-import { hoverOf } from "./util.mjs";
+import { hoverOf, deleteEffects } from "./util.mjs";
 import { onceKey, onceBlocked, isMarked } from "./automation.mjs";
 import { rulesOfKind, effectEnds, shortName, flagOf } from "./rulequery.mjs";
 
@@ -112,6 +112,6 @@ export async function expireOnUse(actor, traits, keep = new Set(), { rolled = fa
     const has = t => (t === "__roll" ? rolled : traits.has(t));
     return all.every(has) && (!any.length || any.some(has)) && !not.some(t => traits.has(t));
   }).map(e => e.id);   // v0.0.458: "__roll", the next roll of any kind (an Action's roll, a Save, a Check: rolled)
-  if (gone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
+  if (gone.length) await deleteEffects(actor, gone);
   return gone.length;
 }

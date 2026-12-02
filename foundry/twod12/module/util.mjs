@@ -120,3 +120,21 @@ export function oneAtATime(actor, fn) {
   run.finally(() => { if (fxQueue.get(key) === run) fxQueue.delete(key); }).catch(() => {});
   return run;
 }
+
+/**
+ * v0.0.614 (Lucas, playtest of v0.0.612: "ActiveEffect … does not exist!" in the console): deletes a creature's ActiveEffects, only those still
+ * on it. Two paths often reach the same effect (a token's move and an area's refresh, an effect's own end and a cascade): the second one found it
+ * gone, and the server refused its whole batch. The ids are checked just before the call; one gone meanwhile is dropped and the rest retried.
+ */
+export async function deleteEffects(actor, ids, opts = {}) {
+  const fx = actor?.effects;
+  const there = id => (typeof fx?.has === "function" ? fx.has(id) : typeof fx?.get === "function" ? !!fx.get(id) : Array.isArray(fx) ? fx.some(e => e?.id === id) : true);
+  const live = () => [...new Set((ids ?? []).map(x => x?.id ?? x).filter(Boolean))].filter(there);
+  const first = live();
+  if (!first.length) return [];
+  try { return await actor.deleteEmbeddedDocuments("ActiveEffect", first, opts); } catch (e) {
+    if (!/does not exist/i.test(String(e?.message ?? e))) throw e;
+    const rest = live();
+    return rest.length ? actor.deleteEmbeddedDocuments("ActiveEffect", rest, opts).catch(() => []) : [];
+  }
+}

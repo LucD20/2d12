@@ -11,7 +11,7 @@ import { TWOD12 } from "./config.mjs";
 import { escalationStartAt, escalationRaisedTo, momentumAfter, momentumValue, MOMENTUM_MAX, surgeStart, surgeAfterRound, surgeOnRaise } from "./roundrules.mjs";
 /** v0.0.604: does this creature have Surge (every PC: the book, Chapter 10)? */
 export const hasSurge = actor => actor?.type === "character";
-import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
+import { unset, deleteEffects } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 const F = "twod12";
 export const ESC_MAX = TWOD12.escalation.max, ESC_MIN = TWOD12.escalation.min;
 
@@ -188,7 +188,7 @@ export async function resetAfterCombat(combat) {
     if (a.system?.apGuard > 0) g["system.apGuard"] = 0;
     if (Object.keys(g).length) await a.update(g);
     const ids = [...(a.effects ?? [])].filter(endsWithEncounter).map(e => e.id);
-    if (ids.length) await a.deleteEmbeddedDocuments("ActiveEffect", ids);
+    if (ids.length) await deleteEffects(a, ids);
     if (escalationOf(a) === null) continue;
     if (escalationOf(a) !== ESC_MIN) await a.update({ "system.escalation": ESC_MIN });
     if (hasSurge(a) && ((Number(a.system?.surge) || 0) !== 0 || a.getFlag?.(F, "surgeLog"))) await a.update({ "system.surge": 0, ...unset(`flags.${F}.surgeLog`) });   // v0.0.604: Surge is gone at the end

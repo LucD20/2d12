@@ -2,6 +2,7 @@
 // Queries canonical rules via rulequery.mjs (modact, moment, act with gate.turnMove / filter.basic) and keeps turn/move state tracking.
 import { effectEnds, effectRules, rulesOfKind } from "./rulequery.mjs";
 import { filterMatches } from "./fxrules.mjs";
+import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 
 /** Pure: does a gated rule work at this Escalation (rung 0: always)? */
 export const hookOn = (rung, escalation) => !rung || (Number(escalation) || 0) >= rung;
@@ -133,7 +134,7 @@ export async function endLeaveEffects(actor) {
   if (!actor) return;
   // the core rework B12 (book, Chapter 3, Leaning): Leaning ends too when the creature leaves its square
   const gone = [...actor.effects].filter(e => effectEnds(e).leave.on || effectRules(e).some(r => r.kind === "core" && r.behavior === "cornerPeek") || e.statuses?.has?.("leaning")).map(e => e.id);
-  if (gone.length) { const names = [...new Set(gone.map(id => actor.effects.get(id)?.name).filter(Boolean))]; await actor.deleteEmbeddedDocuments("ActiveEffect", gone); try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-person-walking", `<b>${actor.name.replace(/</g, "&lt;")}</b> leaves its square: ${names.map(n => `<b>${n.replace(/</g, "&lt;")}</b>`).join(", ")} ends.`, "fxm") }); } catch (e) { /* no line */ } }
+  if (gone.length) { const names = [...new Set(gone.map(id => actor.effects.get(id)?.name).filter(Boolean))]; await deleteEffects(actor, gone); try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-person-walking", `<b>${actor.name.replace(/</g, "&lt;")}</b> leaves its square: ${names.map(n => `<b>${n.replace(/</g, "&lt;")}</b>`).join(", ")} ends.`, "fxm") }); } catch (e) { /* no line */ } }
 }
 
 /** The token moved (the active GM): its creature has left its square this turn (Shifting Aim). */

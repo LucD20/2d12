@@ -7,7 +7,7 @@
 //   Rally Points: each Rally Point heals more, for the creature and its allies within N squares.
 import { matches } from "./effects.mjs";
 import { turnCycleBlocked } from "./usage.mjs";
-import { oneAtATime } from "./util.mjs";
+import { oneAtATime, deleteEffects } from "./util.mjs";
 import { normGate, oldFormula, grantedValue } from "./fxrules.mjs";
 import { effectRules, effectEnds, spendableIds, rulesOfKind, shortName, flagOf, afterActionRules } from "./rulequery.mjs";
 const F = "twod12";
@@ -300,7 +300,7 @@ export async function endEncounterEffects(combat) {
     const a = c.actor;
     if (!a?.isOwner) continue;
     const gone = a.effects.filter(endsWithEncounter).map(e => e.id);
-    if (gone.length) await a.deleteEmbeddedDocuments("ActiveEffect", gone);
+    if (gone.length) await deleteEffects(a, gone);
   }
 }
 

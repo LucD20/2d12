@@ -1,0 +1,7 @@
+dock rows: ["Cinder Mantle 4 [1 rd]","Lay On Hands 8","Vulnerable 1","Slowed 2","Prone","Guard 8"]
+Alt line: Cinder Mantle 4 · Vulnerable 1 · Slowed 2
+only those still there: ["e1","e2"] [["e1","e2"]] left: 0
+one gone in between: ["e1","e3"] calls: [["e1","e2","e3"],["e1","e3"]] left: 0
+nothing to delete, no call: []
+another error still throws: permission denied
+bulk ActiveEffect deletes outside deleteEffects: none

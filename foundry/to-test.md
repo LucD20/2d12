@@ -19,44 +19,14 @@ differ):
 
 ## Characters and sheets
 
-### mg-world · v0.0.612 · The merged system in a new world
-Do: Make a new world on v0.0.612 and watch the console (F12) while it loads. Drop Aveline, Durgan, Sylwen and Kaela on a scene with an Orc Warrior and open each sheet. On Kaela's sheet open the Details tab of Fireblood, then of Unburnt: select Fireblood's second rule and look at its pane; look at Unburnt's rule under "Has".
-Expect: No error in the console when the world loads or a sheet opens. Fireblood has two rules: "At the start of each encounter: it gains Fireblood." and "After it uses a [Fire, Spell] Action that costs 2 AP or more (once a turn): it gains Fireblood, its value raised by 1 (at most 3), unless a release went into that Action."; the second one's pane shows the trigger "After it uses an Action", the Action filter (Fire, Spell), "2 AP or more", "Once a turn", "Raised by 1", "At most 3" and "When a release went into that Action". Unburnt reads "Has Immune Fire, only against the damage of its own [Fire, Spell] Actions.", with the switch "Against the damage of its own Actions" on and the traits Fire and Spell under it. Kaela's sheet lists no Fire Immunity in its Damage block (it is not a general Immunity).
-
-
-### fx-guard-effects · v0.0.611 · Per-source Guard Effects, Undo restore & end-of-encounter cleanup
-Do: Create a test Effect item **"Cinder Mantle"** with `Value → Guard = 2 + @origin.pow`, `Value → Resist Fire = 2 + @origin.pow`, and `Ends → They gain a higher Guard` (1 round). Apply it from **Durgan** onto **Aveline**; test (1) **Durgan**'s **Lay On Hands** (higher Guard) ending it, (2) applying both without `higherGuard`, dealing 4 damage to **Aveline**, and clicking **Undo** on the damage card, and (3) ending combat while **Aveline** has **Lay On Hands**, a 2-round Condition, **Lingering**, and a custom Effect with `Doesn't end at the end of the encounter` ticked.
-Expect: Each Guard source shows its remaining Guard on the Combat HUD pill (e.g. **Cinder Mantle 4**, **Lay On Hands 8**); Guard damage reduces all Guard Effects in parallel and **Undo** restores them; ending combat clears Guard, Lingering, and combat-timed effects while keeping the `Doesn't end at the end of the encounter` Effect.
-
-
-### fx-sheet-valued · v0.0.608 · Actor Sheet Effects tab −/+ buttons for all valued conditions & linked condition order
-Do: Apply **Vulnerable 2** (e.g. from **Durgan**'s **Demoralize**), **Slowed 1**, **Quickened 1**, and **Grabbed** (from **Ogre Chieftain**) to **Aveline**, then open **Aveline**'s **Effects** tab. Click `−` and `+` on **Vulnerable** and **Slowed** (bumping down to 0 removes it). Also check that **Grabbed**'s linked child conditions (**Immobilized**, **Vulnerable 1**) appear directly beneath **Grabbed**, and verify the tab still has only the two **Conditions** and **Effects** blocks.
-Expect: Every valued condition shows working `−/+` controls; **Quickened** shows a positive (green/good) icon tone while debuffs show harm tone; **Grabbed**'s linked conditions sort immediately beneath **Grabbed**; duration pills show `EoE` / `Fading` / `EoT` cleanly.
-
-
-### fx-hud-rules · v0.0.608 · HUD pill polarity & capability-driven Situational buttons for homebrew conditions
-Do: Create two custom world Effect items with arbitrary names: (1) **"Sun Spark"** (`+1 Boon on Rolls`), and (2) **"Bog Snare"** (Core behavior `Forced move lock` + Ends: `Save / Shake Off`). Apply both to **Sylwen** and select her token in combat.
-Expect: **"Sun Spark"** renders as a green **Buff** (`▲`) pill in Sylwen's HUD and **"Bog Snare"** renders with **Break Free** and **Shake Off** buttons in Sylwen's **Situational** tab purely from its canonical rules/ends (no hardcoded name matching).
-
-
-### fx-applied-sync · v0.0.608 · Live token light & linked condition value sync when editing an applied Effect
-Do: Place **Aveline** on a dark scene, apply an Effect with a `Light` rule (e.g. bright 2 / dim 2) and a `Grant Effect` rule giving **Vulnerable 1** while it lasts. Click the Effect pill in **Aveline**'s HUD to open the Applied Effect Details window, raise the `Light` bright radius to 5 and the granted **Vulnerable** value to 3, then remove the `Light` rule completely.
-Expect: **Aveline**'s token light immediately expands to bright 5 on edit, her linked **Vulnerable** condition updates live to **Vulnerable 3**, and removing the `Light` rule restores her original pre-effect token lighting cleanly.
-
-
-### fx-all-hosts · v0.0.607 · Unified Details rules tab on all 8 item hosts (Weapons, Armor, Gear, Species, Features, Talents, Actions, Effects)
-Do: Start a new world. Open **Aveline**'s **Longsword** (Weapon), **Chain Mail** (Armor), a carried **Gear** item (e.g. Torch), and her **Human** Species item, plus **Sylwen**'s **Shifting Aim** and **Steady Draw** Features. On **Aveline**'s **Longsword**, add a `+1 Boon on [Strike] Rolls` rule on the Details tab, verify it applies in her roll dialog while wielded, then stow/drop the Longsword and verify the Boon stops applying. Repeat with a `Resist 2 Fire` rule on **Chain Mail** (worn vs. carried).
-Expect: All 8 item types show the unified Details rules tab with host-specific gating hints (*while wielded*, *while worn*, *while carried with qty > 0*, *always while owned*); rules save cleanly with no console errors and respect host gating immediately.
-
-
-### fx-stage0-rules · v0.0.607 · Stage 0 class & Bestiary passives run from editable canonical rules (no hidden hooks)
+### fx-guard-effects · v0.0.614 · A Guard Effect's Guard left, on the HUD and the Turn dock
+Rev: 1
+Do: In a combat, Durgan gives Aveline Lay On Hands (its Guard); then Kaela uses Cinder Stride (Cinder Mantle). Look at Aveline's and Kaela's pills in the HUD, at the Turn dock's "On" rows, and hold Alt over the tokens. Then deal 3 damage to Aveline.
+Expect: Each Guard Effect shows its Guard left after its name everywhere, as Vulnerable shows its number: "Lay On Hands 8", "Cinder Mantle 5" (Kaela, Power 3); after the 3 damage, "Lay On Hands 5". The dock's last row still reads "Guard N" (the highest).
+### fx-stage0-rules · v0.0.614 · Stage 0 class & Bestiary passives run from editable canonical rules (no hidden hooks)
+Rev: 1
 Do: In combat with **Aveline**, **Sylwen**, an **Orc Warrior**, and a **Grave Wisp**: (1) move **Sylwen** and make a Ranged Strike to verify **Shifting Aim**'s 1 Field Boon chip and **Steady Draw**'s 1 AP `2dE` chip & Strained +1[D]; (2) bring **Orc Warrior** to Bloodied and check its **Shove** roll for **Cornered**'s +1 Boon; (3) move **Grave Wisp** through **Aveline**'s square to confirm **Drifting** passes through enemies without Collision/Difficult Terrain; (4) open **Aveline**'s **Sworn Blade** and **Kindled Wrath** and confirm every rule is visible and editable on their Details tab.
-Expect: Every class and Bestiary passive works identically to before, with all mechanics openly editable as canonical rules and zero console errors.
-
-
-### fx-spatial-unify · v0.0.607 · Unified Zone & Aura hazards, repeatable Carries, Guard-only Auras, and reload-safe Entering HT
-Do: On a combat scene with **Durgan**, **Kaela**, and an **Orc Warrior**: (1) create an Effect with an **Aura** rule that carries 2+ Effects (or a Guard-only Aura with no carried Effect) on **Durgan** and confirm the Aura draws on the map and applies all carried Effects / start-of-turn Guard; (2) have **Kaela** place a Zone with Hazardous Terrain (or use `@Area[...|ht:entering+turn]`), move **Orc Warrior** into it to trigger the Entering HT hit, then reload Foundry (F5) while **Orc Warrior** is still inside and move it within the Zone; (3) have **Durgan** try to **Reposition** **Orc Warrior** into the HT Zone.
-Expect: All carried Effects apply cleanly, Guard-only Auras draw and grant Guard at turn start, reloading does NOT trigger a false second Entering HT hit, and **Reposition** still detects the unified HT Zone and avoids it.
+Expect: Every class and Bestiary passive works identically to before, with all mechanics openly editable as canonical rules and zero console errors (v0.0.614: no "ActiveEffect … does not exist!"; if it comes back, note which step it came on).
 
 
 ### fx-cond-unify · v0.0.606 · Conditions run from editable canonical rules & Called-Out removed

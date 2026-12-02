@@ -10,7 +10,7 @@ import { groupColor } from "./config.mjs";
 import { esc } from "./roll.mjs";
 import { TWOD12 } from "./config.mjs";
 import { forgetRestored } from "./effects.mjs";
-import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
+import { unset, deleteEffects } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { payReaction } from "./sheetmodel.mjs";
 import { rulesOfKind, effectRules } from "./rulequery.mjs";
 import { evalFormula, refValues } from "./fxrules.mjs";
@@ -83,7 +83,7 @@ export async function climbUp(c) {
   const a = c?.actor;
   const ids = (a?.effects ?? []).filter(e => !e.disabled && (effectRules(e).some(r => r.kind === "core" && r.behavior === "hazardRescue") || e.statuses?.has?.("imperiled"))).map(e => e.id);
   if (!ids.length) return;
-  await a.deleteEmbeddedDocuments("ActiveEffect", ids);
+  await deleteEffects(a, ids);
   await ChatMessage.create({ content: sysLine("fa-person-falling-burst", `<b>${esc(c.name)}</b> gets back to safety. Imperiled ends (they were Slowed 1 for this turn).`) });
 }
 export const getAP = c => Number(c?.getFlag(F, "ap")) || 0;
@@ -420,7 +420,7 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   const a = c.actor;
   if (slowed && a?.isOwner) {
     const cardSlowed = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "rider") !== "down" && (effectRules(e).some(r => r.kind === "ap" && r.mode === "regain" && r.endAfterSpend) || e.statuses?.has?.("slowed"))).map(e => e.id);
-    if (cardSlowed.length) await a.deleteEmbeddedDocuments("ActiveEffect", cardSlowed);
+    if (cardSlowed.length) await deleteEffects(a, cardSlowed);
   }
   return true;
 }
@@ -571,7 +571,7 @@ export async function resetTurn(combat, { confirm = null } = {}) {   // confirm 
     if (!actor) continue;
     await actor.update({ "system.damage": a.damage, "system.bodyWounds": a.bodyWounds ?? 0, "system.mindWounds": a.mindWounds ?? 0, ...(a.guard !== undefined ? { "system.guard": a.guard, "system.apGuard": a.apGuard ?? 0, "system.escalation": a.escalation ?? 0 } : {}) }, { twod12Reset: true });   // the Encounter Log ignores it
     const have = [...actor.effects].map(e => e.id);
-    if (have.length) await actor.deleteEmbeddedDocuments("ActiveEffect", have);
+    if (have.length) await deleteEffects(actor, have);
     for (const e of a.effects) forgetRestored(e._id);
     if (a.effects.length) await actor.createEmbeddedDocuments("ActiveEffect", a.effects, { keepId: true, twod12Reset: true });
   }

@@ -8,6 +8,7 @@ import { appliedUpdate, sourceFromFlags } from "./fxsync.mjs";
 import { isExhaustedFx, setExhausted } from "./sleep.mjs";
 import { setEffectOpener } from "./fxopen.mjs";
 import { needsOrigin, originView } from "./condrules.mjs";
+import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 
 
 const F = "twod12";
@@ -20,7 +21,7 @@ async function syncApplied(fx, tmp) {
   if (!actor) return;
   if (lightChanged) await syncAppliedLight(actor, fx, light);
   const gone = actor.effects.filter(e => e.getFlag(F, "linkedTo") === fx.id && removed.some(r => r.uuid === e.getFlag(F, "effectUuid"))).map(e => e.id);
-  if (gone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
+  if (gone.length) await deleteEffects(actor, gone);
   for (const u of updated ?? []) {
     const child = actor.effects.find(e => e.getFlag(F, "linkedTo") === fx.id && e.getFlag(F, "effectUuid") === u.uuid);
     if (!child || !isValued(child)) continue;

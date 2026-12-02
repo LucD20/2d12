@@ -30,7 +30,13 @@ export function roundsLeft(fl) {
 
 /** Pure: the rows of "On <creature>": every Effect it has (given this turn too), then its Guard. effects: [{ name, flags, disabled }]; system: { guard }. */
 export function onRows(effects, system = {}) {
-  const rows = (effects ?? []).filter(e => !e.disabled).map(e => ({ name: String(e.name ?? ""), badge: roundsLeft(e.flags) }));
+  // v0.0.614 (Lucas, fx-guard-effects: "the effect on the dock should have the number of guard left of that effect, just like Vulnerable has a
+  // number"): a Guard Effect's Guard left, else a valued effect's value, after its name (as the HUD's pill: hud.mjs num)
+  const word = e => {
+    const name = String(e.name ?? ""), g = Math.trunc(num(e.flags?.guardLeft)), v = Math.trunc(num(e.flags?.value)), n = g > 0 ? g : v > 0 ? v : 0;
+    return n && !/\s\d+$/.test(name.replace(/\s*\([^)]*\)\s*$/, "")) ? `${name} ${n}` : name;
+  };
+  const rows = (effects ?? []).filter(e => !e.disabled).map(e => ({ name: word(e), badge: roundsLeft(e.flags) }));
   if (num(system.guard) > 0) rows.push({ name: `Guard ${num(system.guard)}`, badge: "", guard: true });
   return rows;
 }

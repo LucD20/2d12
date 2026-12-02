@@ -3,7 +3,7 @@ import { seesOrigin, isSpent, effectOff } from "./escalation.mjs";
 import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
-import { fxTipHtml, hoverOf, perFrame } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
+import { fxTipHtml, hoverOf, perFrame, deleteEffects } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, isMarked, ignoredBy } from "./automation.mjs";
@@ -416,7 +416,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     if (next !== null && now >= next) return;
   }
   ends = normEnds({ ...ends, time: d.type ? { on: true, mode: d.type, rounds: d.rounds } : { ...ends.time, on: false } });
-  if (old.length) await actor.deleteEmbeddedDocuments("ActiveEffect", old);
+  if (old.length) await deleteEffects(actor, old);
   if (lifecycle.exclusiveGroup && origin?.actorUuid) await enforceExclusivity(actor, origin.actorUuid, lifecycle, { excludeIds: new Set(old) });
 
   const sid0 = shortName(item.name).trim().toLowerCase(), sid = Object.keys(COND_NAME).find(k => COND_NAME[k] === sid0) ?? sid0;
@@ -495,7 +495,7 @@ export async function expireHigherGuard(actor, gainedValue, { excludeId = "" } =
     higherGuard: !!effectEnds(e).higherGuard?.on
   }));
   const gone = higherGuardEndedIds(list, gainedValue, excludeId);
-  if (gone.length && actor.isOwner) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
+  if (gone.length && actor.isOwner) await deleteEffects(actor, gone);
   return gone;
 }
 
@@ -519,7 +519,7 @@ export async function grantGuardEffect(actor, value, { name = "Guard", img = "ic
     await syncActorGuard(actor);
     return olds[0];
   }
-  if (olds.length) await actor.deleteEmbeddedDocuments("ActiveEffect", olds.map(e => e.id));
+  if (olds.length) await deleteEffects(actor, olds.map(e => e.id));
   const rules = [defaultRule("value", { stat: "guard", val: String(val) })];
   const d = duration?.type ? { type: duration.type, rounds: duration.rounds ?? 1 } : { type: "encounter", rounds: 1 };
   const ends = normEnds({ time: { on: true, mode: d.type, rounds: d.rounds }, higherGuard: { on: !!higherGuard } });
@@ -551,7 +551,7 @@ export async function applyGuardDamage(actor, taken) {
   if (!active.length) return { hadEffects: false, maxLeft: Math.max(0, (Number(actor?.system?.guard) || 0) - dmg), deleted: [], updates: [] };
   const res = damageGuardEffects(active.map(e => ({ id: e.id, guardLeft: effectGuardLeft(e) })), dmg);
   if (actor.isOwner) {
-    if (res.deleted.length) await actor.deleteEmbeddedDocuments("ActiveEffect", res.deleted);
+    if (res.deleted.length) await deleteEffects(actor, res.deleted);
     if (res.updates.length) await actor.updateEmbeddedDocuments("ActiveEffect", res.updates.map(u => ({ _id: u.id, [`flags.${F}.guardLeft`]: u.guardLeft })));
   }
   return { hadEffects: true, ...res };
@@ -734,7 +734,7 @@ export function registerEffectHooks() {
     try {
       if (userId !== game.user?.id || !fx.parent?.effects) return;
       const ids = fx.parent.effects.filter(x => x.getFlag?.(F, "linkedTo") === fx.id).map(x => x.id);
-      if (ids.length) fx.parent.deleteEmbeddedDocuments("ActiveEffect", ids, { twod12Cascade: true }).catch(() => {});
+      if (ids.length) deleteEffects(fx.parent, ids, { twod12Cascade: true }).catch(() => {});
       // v0.0.249: its inline Actions leave with it
       const acts = (fx.parent.items ?? []).filter(i => i.getFlag?.(F, "inlineOf") === fx.id).map(i => i.id);
       if (acts.length) fx.parent.deleteEmbeddedDocuments("Item", acts).catch(() => {});

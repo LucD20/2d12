@@ -6,6 +6,7 @@ import { evalExpr } from "./refs.mjs";
 // An Action used because of another Action or a Talent does not count toward its Frequency or toward the 3 Strikes of the turn.
 import { useAction } from "./actions.mjs";
 import { grantMatches, activeGrants } from "./usage.mjs";
+import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 const F = "twod12";
 
 /** The Actions of a creature that a spec names. */
@@ -43,7 +44,7 @@ export async function consumeGrant(actor, { effect, index }, targetUuid = "") {
   if (!g) return;
   g.left = Math.max(0, g.left - 1);
   if (targetUuid) (g.used ??= []).push(targetUuid);
-  if (grants.every(x => x.left <= 0) && !(effect.getFlag(F, "keepWhenSpent"))) await actor.deleteEmbeddedDocuments("ActiveEffect", [effect.id]);
+  if (grants.every(x => x.left <= 0) && !(effect.getFlag(F, "keepWhenSpent"))) await deleteEffects(actor, [effect.id]);
   else await effect.setFlag(F, "grants", grants);
 }
 

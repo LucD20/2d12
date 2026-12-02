@@ -5,7 +5,7 @@
 import { evalFormula, refValues, normInside } from "./fxrules.mjs";
 import { homePos } from "./lean.mjs";
 import { TWOD12 } from "./config.mjs";
-import { perFrame, logOnlyChange } from "./util.mjs";
+import { perFrame, logOnlyChange, deleteEffects } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
 import { rulesOfKind, flagOf } from "./rulequery.mjs";
 import { addOnTop, Z } from "./mapmark.mjs";
@@ -79,7 +79,7 @@ export async function refreshAuras() {
       const mine = want.get(t.id) ?? new Map();
       const have = actor.effects.filter(e => e.getFlag(F, "auraFrom"));
       const stale = have.filter(e => !mine.has(e.getFlag(F, "auraFrom"))).map(e => e.id);
-      if (stale.length) await actor.deleteEmbeddedDocuments("ActiveEffect", stale);
+      if (stale.length) await deleteEffects(actor, stale);
       for (const [key, src] of mine) {
         if (!src.aura.fxUuid || have.some(e => e.getFlag(F, "auraFrom") === key)) continue;   // v0.0.327: an Aura may carry nothing (only its other rows)
         const item = await itemOf(src.aura.fxUuid);
