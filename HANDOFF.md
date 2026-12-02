@@ -68,3 +68,5 @@ Paused, each with its record above: magic (the skeleton is done; next, a playtes
 ## Starting a session
 
 A new Claude Code session: "Read HANDOFF.md and MASTER-PLAN.md and run <the pack>". One pack a session. Design and mockups happen in Claude Code too.
+
+House skills (`.claude/skills/`): `/testpack <branch>` (check a pack branch out for Lucas's test), `/mergepack <branch>` (merge a tested pack into main), `/diagnose <bug>` (a hard bug in six gated phases: a red-capable loop first, hypotheses, `[DEBUG-xxxx]` lines, a regression test, cleanup; added 2026-12-02, adapted from Matt Pocock's diagnosing-bugs skill).
