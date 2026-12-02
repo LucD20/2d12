@@ -776,8 +776,13 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // v0.0.463 (Lucas: "If I save AP, it doesnt allow me to reduce Guard to 0"): the Guard shown is the creature's Guard plus the Guard of its kept
       // AP (system.apGuard); a right-click takes from its own Guard first, then from the kept AP's, so the number can reach 0
       const step = ev.ctrlKey || ev.metaKey ? 5 : 1, own = Number(this.actor.system.guard) || 0, kept = Number(this.actor.system.apGuard) || 0;
-      if (sign > 0) await this.actor.update({ "system.guard": own + step });
-      else { const fromOwn = Math.min(own, step), fromKept = Math.min(kept, step - fromOwn); await this.actor.update({ "system.guard": own - fromOwn, "system.apGuard": kept - fromKept }); }
+      const { grantGuardEffect, applyGuardDamage } = await import("./effects.mjs");
+      if (sign > 0) await grantGuardEffect(this.actor, own + step, { name: "Guard", forceReplace: true });
+      else {
+        const fromOwn = Math.min(own, step), fromKept = Math.min(kept, step - fromOwn);
+        const res = fromOwn > 0 ? await applyGuardDamage(this.actor, fromOwn) : { hadEffects: false, maxLeft: own };
+        await this.actor.update({ "system.guard": res.hadEffects ? res.maxLeft : (own - fromOwn), "system.apGuard": kept - fromKept });
+      }
     });
     const donut = this.element.querySelector(".np-donut");
     if (donut) {

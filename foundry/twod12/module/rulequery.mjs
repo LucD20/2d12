@@ -287,6 +287,29 @@ export function hasCore(actor, behavior) {
   return rulesOfKind(actor, "core").some(x => x.rule.behavior === behavior);
 }
 
+/** First canonical `value` rule with `stat === "guard"` on an Effect item or ActiveEffect (or null). */
+export function guardRuleOf(doc) {
+  const rules = doc?.system ? itemRules(doc.system, doc.type || "effect") : effectRules(doc);
+  return rules.find(r => r.kind === "value" && r.stat === "guard") ?? null;
+}
+
+/** Remaining Guard value stored on an active Guard ActiveEffect (0 if disabled or not a Guard Effect). */
+export function effectGuardLeft(effect) {
+  if (!effect || effect.disabled) return 0;
+  const v = Number(flagOf(effect, "guardLeft"));
+  return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+}
+
+/** Highest remaining Guard across all active Guard Effects on an actor (0 if none). */
+export function maxGuardOf(actor) {
+  let max = 0;
+  for (const e of actor?.effects ?? []) {
+    const v = effectGuardLeft(e);
+    if (v > max) max = v;
+  }
+  return max;
+}
+
 /** Pure Buff / Debuff / Neutral classifier computed directly from an effect's canonical `rules[]`. */
 export function effectPolarity(effect) {
   let buff = 0, debuff = 0;
@@ -307,7 +330,7 @@ export function effectPolarity(effect) {
         if (r.ign.on) buff++;
         break;
       case "value":
-        if (r.stat === "rally" || r.stat === "uses") buff++;
+        if (r.stat === "rally" || r.stat === "uses" || r.stat === "guard") buff++;
         else if (r.stat === "resist") { if (r.rw === "weak") debuff++; else buff++; }
         else if (r.stat === "defense" || r.stat === "speed") {
           const n = Number(r.val);

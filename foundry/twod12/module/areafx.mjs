@@ -106,7 +106,7 @@ export async function healAtTurnStart(combatant) {
     if (!f.ok || !String(f.value).trim()) continue;
     const roll = await (await import("./explode.mjs")).bookRoll(String(f.value)).evaluate();
     const now = Number(actor.system?.guard) || 0, next = Math.max(now, roll.total);
-    if (next !== now) { if (actor.isOwner) await actor.update({ "system.guard": next }); else game.socket?.emit("system.twod12", { type: "applyGuard", actorUuid: actor.uuid, value: next }); }
+    if (roll.total > 0) { const { grantGuardEffect } = await import("./effects.mjs"); await grantGuardEffect(actor, roll.total, { name: a.name, originUuid: a.originUuid ?? null }); }
     const { sysLine } = await import("./sysmsg.mjs");
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-heart", `<b>${esc(a.name)}</b>: <b>${esc(actor.name)}</b> ${next > now ? `gains <b>Guard ${next}</b>` : `keeps Guard ${now} (the higher)`} at the start of its turn.`, "fxm") });
     n++;

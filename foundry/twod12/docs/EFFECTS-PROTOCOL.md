@@ -34,7 +34,7 @@ Before proposing **any** code change for a new Effect, Condition, Feature, Talen
 | Kind | What it already handles |
 |---|---|
 | `act` | Rolls `by` or `against` the bearer filtered by traits/roll kind/attributes/Basic Action, `vs` (`any`/`origin`/`marked`/`notorigin`/`target`), `uses` (`every`/`round`/`next`): Boons/Banes (`byValue` supported), Favored/Doomed, named (`field`/`pressure`/`support`), Empowered/Enfeebled, extra Damage instances (per tier, `[W]` subtype, optional rider), Ignore penalties (Cover, Range, Engaged, `ignoreCond[]`), Roll Note. |
-| `value` | `defense` (`all`/AD/WD, `vs`, `tags[]`, named, `byValue`), `speed` (`bonus`/`inc`/`set`, `byValue`, `min`), `rally` (formula + range), `resist` (`resist`/`weak`/`immune` + subtype + number/formula), `uses` (extra `round`/`encounter` frequency uses). |
+| `value` | `defense` (`all`/AD/WD, `vs`, `tags[]`, named, `byValue`), `speed` (`bonus`/`inc`/`set`, `byValue`, `min`), `guard` (per-source Guard Effect formula evaluated on apply, shown on HUD pill, reduced in parallel on Guard damage), `rally` (formula + range), `resist` (`resist`/`weak`/`immune` + subtype + number/formula), `uses` (extra `round`/`encounter` frequency uses). |
 | `ap` | `turnStart` / `regain` / `loseNow`, `amount` (number/formula, `byValue`), `maxDelta`, `carryToRegain`, `endAfterSpend`. |
 | `moment` | Triggers (`turnStart`, `turnEnd`, `encStart`, `onDamage`, `markDown`, `allyState`, `damagedDown`, `onReaction`) → Do (`damage`, `heal`, `guard`, `grantEffect`, `message`, `escalation`), with pool/subtype/tag/range filters. |
 | `grant` | Grants a linked Effect (valued `set`/`increase`/`halfLevel`, `lasts`/`turn`/`enc`/`damage`/`markDown`, optional `wait` HUD prompt) or Action (`has`/`uses`, AP override, b/b, tier riders, `asR`). |
@@ -55,7 +55,7 @@ Every rule on every host already supports `ruleActive(rule, ctx)` with:
 ### 3. Unified Ending Triggers (`ends` in `fxrules.mjs`)
 - `time` (`turnStart` / `turnEnd` / `rounds` / `encounter` / `fading`)
 - `save` (End of Turn / Start of Turn / **Shake Off** — automatically surfaces Shake Off in HUD Situational; `t2: "halfEnd"` supported)
-- `action` (when bearer uses a matching Action), `leave` (leaves square), `unthreatened` (origin stops threatening), `originState` (origin becomes Down / Bloodied / Strained), `hit` (hit by attack/damage)
+- `action` (when bearer uses a matching Action), `leave` (leaves square), `unthreatened` (origin stops threatening), `originState` (origin becomes Down / Bloodied / Strained), `higherGuard` (bearer gains a strictly higher Guard, including unspent-AP Guard), `hit` (hit by attack/damage)
 
 ### 4. Lifecycle & Stacking (`lifecycle` in `fxrules.mjs`)
 - `stacking`: `default` (keep higher & longer), `perSubtype` (Lingering), `separate`, `replace`

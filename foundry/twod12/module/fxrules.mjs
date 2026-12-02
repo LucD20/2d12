@@ -308,7 +308,7 @@ export function normRule(r) {
     if (x.ign.daunted && !ic.includes("daunted")) ic.push("daunted");
     x.ign.ignoreCond = ic; x.ign.daunted = ic.includes("daunted");
   } else if (kind === "value") {
-    x.stat = ["defense", "speed", "rally", "resist", "uses"].includes(x.stat) ? x.stat : "defense"; x.mode = ["bonus", "inc", "set"].includes(x.mode) ? x.mode : "bonus";
+    x.stat = ["defense", "speed", "rally", "resist", "uses", "guard"].includes(x.stat) ? x.stat : "defense"; x.mode = ["bonus", "inc", "set"].includes(x.mode) ? x.mode : "bonus";
     x.name = ["field", "pressure", "support"].includes(x.name) ? x.name : ""; x.which = x.which in T().defenseKinds ? x.which : "all";
     x.vs = ["any", "origin", "marked"].includes(x.vs) ? x.vs : "any"; x.val = String(x.val ?? "0");
     x.tags = [...new Set((x.tags ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
@@ -415,6 +415,7 @@ export function normEnds(e = {}) {
     action: { on: false, filter: { all: [], any: [], not: [] }, targetUuid: "" },
     leave: { on: false },
     unthreatened: { on: false },
+    higherGuard: { on: false },
     someone: { on: false, who: "origin", ap: 1 }
   }, e);
   x.time.mode = ["eot", "rounds", "fading", "encounter"].includes(x.time.mode) ? x.time.mode : "rounds"; x.time.rounds = clamp(x.time.rounds, 1, 99);
@@ -434,6 +435,7 @@ export function normEnds(e = {}) {
   x.action = x.action.targetUuid ? { on: !!x.action.on, filter: normFilter(x.action.filter), targetUuid: String(x.action.targetUuid) } : { on: !!x.action.on, filter: normFilter(x.action.filter) };
   x.leave = { on: !!x.leave.on };
   x.unthreatened = { on: !!x.unthreatened.on };
+  x.higherGuard = { on: !!x.higherGuard.on };
   x.someone = { on: !!x.someone.on, who: x.someone.who === "reach" ? "reach" : "origin", ap: clamp(x.someone.ap, 0, 3) };
   return x;
 }
@@ -733,6 +735,7 @@ export function sentence(rIn, ctx = {}) {
     }
     case "move": return `${moveWords(r, `⟦a:${who}⟧`)}${r.sees ? `, while they see ⟦a:${who}⟧` : ""}${gc}.`;
     case "value": {
+      if (r.stat === "guard") return isNum(r.val) ? `Grants ⟦a:Guard ${r.val}⟧${gc}${esc0}.` : `Grants ⟦a:Guard⟧ equal to ${formulaWords(r.val)}${gc}${esc0}.`;
       if (r.stat === "uses") return `${cap(T().freqMore?.[r.freqWhich] ?? "")}${gc}${esc0}.`;
       if (r.stat === "rally") return `Each Rally Point heals ${formulaWords(r.rally)} more${r.rallyRange ? `, for this creature and its allies within ${r.rallyRange} squares` : ""}${gc}${esc0}.`;
       if (r.stat === "resist") {   // v0.0.325: a formula reads "Resist N Fire, N equal to the origin's Power Modifier"
@@ -898,7 +901,8 @@ export function ruleLabel(rIn, ctx = {}) {
       break;
     }
     case "value":
-      if (r.stat === "uses") t = r.freqWhich === "encounter" ? "Own Encounter Actions a second time" : "Own Round Actions twice per turn-cycle";
+      if (r.stat === "guard") t = `Guard ${formulaWords(r.val).replace(/the origin's /g, "")}`;
+      else if (r.stat === "uses") t = r.freqWhich === "encounter" ? "Own Encounter Actions a second time" : "Own Round Actions twice per turn-cycle";
       else t = r.stat === "rally" ? "Rally Points heal more" : plainText(sentence(r, ctx)).replace(/\.$/, "").replace(/, while.*/, "").replace(/^Has /, "");
       break;
     case "ap": {
@@ -994,6 +998,7 @@ export function endsSummaries(eIn, ctx = {}) {
   };
   if (e.leave.on) out.leave = "leaves square";
   if (e.unthreatened.on) out.unthreatened = `not threatened by ${ORIGIN(ctx)}`;
+  if (e.higherGuard.on) out.higherGuard = "higher Guard";
   return out;
 }
 /** "Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down." Nothing ticked: "Lasts until removed." */
@@ -1010,6 +1015,7 @@ export function endsSentence(eIn, ctx = {}) {
   if (e.action.on) x.push(leaves(e.action.filter) ? "until they leave their square" : `until they use ${actionOne(e.action.filter)}`);
   if (e.leave.on) x.push("until they leave their square");
   if (e.unthreatened.on) x.push(`until ${ORIGIN(ctx)} no longer threatens them`);
+  if (e.higherGuard.on) x.push("until they gain a higher Guard");
   if (!x.length) return "Lasts until removed.";
   return `Lasts ${x.join(", or ")}.`;
 }
@@ -1203,7 +1209,7 @@ export function isEmptyRule(rIn) {
   const r = normRule(rIn);
   if (r.kind === "act") return !payload(r).length;
   if (r.kind === "grant") return !(r.item || r.itemName || r.msg.on);
-  if (r.kind === "value") return r.stat === "resist" && !r.rwSub;
+  if (r.kind === "value") return (r.stat === "resist" && !r.rwSub) || (r.stat === "guard" && !String(r.val ?? "").trim());
   if (r.kind === "aura") return !insideActive(r.inside);
   if (r.kind === "limit") return !(r.noReactions || r.blockActions.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.passCreatures || r.noCreatureDt || r.noConsumables);
   if (r.kind === "sense") return !(r.sight || r.perceiveShift || r.light.on);

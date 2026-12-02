@@ -149,7 +149,7 @@ function actPane(r, m) {
 
 const DEF = () => [["all", "every Defense"], ["armor", "Armor (AD)"], ["ward", "Ward (WD)"], ["body", "Vs. Body"], ["mind", "Vs. Mind"], ["appeal", "Vs. Appeal"], ["instinct", "Vs. Instinct"], ["steadiness", "Steadiness (being moved)"]];
 function valuePane(r, m) {
-  const rows = [["Changes", seg("stat", r.stat, [["defense", "Defense"], ["speed", "Speed"], ["rally", "Rally Points"], ["resist", "Resistance / Weakness"], ["uses", "Frequency Uses"]], "g")]];
+  const rows = [["Changes", seg("stat", r.stat, [["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resist", "Resistance / Weakness"], ["uses", "Frequency Uses"]], "g")]];
   if (r.stat === "defense") {
     rows.push(["Amount", `${amount("val", r.val, -4, 4)} ${sel("which", r.which, DEF(), "Which Defense")}`]);
     rows.push(["Counts as", seg("mode", r.mode, [["bonus", "A bonus"], ["inc", "An increase"], ["set", "Set to"]], "w")]);
@@ -166,6 +166,8 @@ function valuePane(r, m) {
     rows.push(["Minimum", `${text("min", r.min === "" ? "" : String(r.min), "none", "dice")} <span class="fr-m">squares (optional floor)</span>`]);
     rows.push(["Only", tog("sees", r.sees, "While they see the origin")]);
     if (r.sees) rows.push(["Origin", originChip(m, "origin", r.origin)]);
+  } else if (r.stat === "guard") {
+    rows.push(["Guard", `${amount("val", r.val, 1, 30, "2 + @origin.pow")}${fhelp()}`]);
   } else if (r.stat === "rally") {
     rows.push(["Each heals", `${text("rally", r.rally, "@origin.pow + 2", "wide")} <span class="fr-m">more</span>${fhelp()}`]);
     if (r.rallyRange) rows.push(["Allies", `<span class="fr-m">and its allies within ${r.rallyRange} squares (kept from the old setting; an Aura carrying this effect is the new way)</span>`]);
@@ -174,7 +176,8 @@ function valuePane(r, m) {
   } else {
     rows.push(["Gives", seg("freqWhich", r.freqWhich, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w")]);
   }
-  const h = r.stat === "rally" ? "<code>@origin.pow</code> is the origin's Power Modifier, <code>@target.pow</code> the affected creature's (also wpn, sig, body, mind, appeal, instinct, stage). For allies around it, put this effect on an Aura."
+  const h = r.stat === "guard" ? "Evaluated when applied (e.g. <code>2 + @origin.pow</code>). Each Guard is its own Effect showing its remaining Guard on the HUD; the sheet shows the highest, and Guard damage reduces every Guard Effect at once (ending this Effect at 0)."
+    : r.stat === "rally" ? "<code>@origin.pow</code> is the origin's Power Modifier, <code>@target.pow</code> the affected creature's (also wpn, sig, body, mind, appeal, instinct, stage). For allies around it, put this effect on an Aura."
     : r.stat === "resist" ? "Chapter 1: once per Action or effect, on all its damage of that type, both pools together; the highest of each counts."
     : r.stat === "uses" ? "Extra Frequency uses for the creature's own Actions (not Basic Actions)."
     : r.mode === "bonus" ? "Named bonuses work as named Boons and Banes: different names add, the same name keeps the highest, an unnamed one never adds to another." : r.mode === "inc" ? "An increase adds to everything else." : "Set to replaces the value.";
@@ -469,6 +472,7 @@ function endsHtml(e, m) {
     ${p("action", e.action.on, "They use an Action", filterBox(m, "ends.action.filter", e.action.filter))}
     ${p("leave", e.leave.on, "They leave their square", help("Ends as soon as the affected creature leaves its current square."), sm.leave ?? "off")}
     ${p("unthreatened", e.unthreatened.on, "Origin stops threatening", grid([["Origin", originChip(m, "@origin")]]) + help("Ends when the origin no longer threatens this creature."), sm.unthreatened ?? "off")}
+    ${p("higherGuard", e.higherGuard.on, "They gain a higher Guard", help("Ends if the creature gains a Guard strictly higher than this Effect's remaining Guard (including unspent-AP Guard)."), sm.higherGuard ?? "off")}
   </div>`;
 }
 

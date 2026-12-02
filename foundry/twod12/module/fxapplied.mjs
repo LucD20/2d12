@@ -40,7 +40,8 @@ export class AppliedEffectSheet extends TwoD12ItemSheet {
     const ctx = await super._prepareContext(options);
     const fx = this.fx, d = fx.getFlag(F, "duration") ?? {}, left = Number(fx.getFlag(F, "remaining")) || 0;
     const exh = isExhaustedFx(fx) && fx.parent?.type === "character";
-    ctx.applied = { actor: fx.parent?.name ?? "?", exhausted: exh, valued: exh || isValued(fx), value: exh ? Number(fx.parent.system.exhausted) || 0 : Number(fx.getFlag(F, "value")) || 1, isRounds: d.type === "rounds", left, leftWord: left === 1 ? "round" : "rounds" };
+    const gl = Math.max(0, Math.trunc(Number(fx.getFlag(F, "guardLeft")) || 0));
+    ctx.applied = { actor: fx.parent?.name ?? "?", exhausted: exh, valued: exh || isValued(fx), value: exh ? Number(fx.parent.system.exhausted) || 0 : Number(fx.getFlag(F, "value")) || 1, isGuard: gl > 0, guardLeft: gl, isRounds: d.type === "rounds", left, leftWord: left === 1 ? "round" : "rounds" };
     // v0.0.315 (Lucas: "all effects need to be editable / seen"): its origin, by name and token, and a button to change it (Frightened of whom...)
     ctx.applied.origin = originView(fx.origin);
     ctx.applied.needsOrigin = needsOrigin(this.document.system) || !!fx.origin;
@@ -79,6 +80,12 @@ export class AppliedEffectSheet extends TwoD12ItemSheet {
       if (isExhaustedFx(this.fx) && this.fx.parent?.type === "character") { await setExhausted(this.fx.parent, Math.max(0, Math.trunc(Number(ev.target.value)) || 0)); if (this.fx.parent?.effects.get(this.fx.id)) this.render(); return; }   // 0 removes it (and closes this)
       const v = Math.max(1, Math.trunc(Number(ev.target.value)) || 1);
       await setValued(this.fx, v); this.render();
+    });
+    this.element.querySelector("[data-apguard]")?.addEventListener("change", async ev => {
+      const v = Math.max(0, Math.trunc(Number(ev.target.value)) || 0);
+      if (v <= 0) { await this.fx.delete(); return; }
+      await this.fx.setFlag(F, "guardLeft", v);
+      this.render();
     });
     this.element.querySelector("[data-apleft]")?.addEventListener("change", async ev => {
       await this.fx.setFlag(F, "remaining", Math.max(0, Math.trunc(Number(ev.target.value)) || 0)); this.render();

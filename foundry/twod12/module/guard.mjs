@@ -37,3 +37,39 @@ export const gainGuard = (current, value) => Math.max(Math.max(0, Number(current
 // v0.0.255 (Lucas): a reduction (Shield of Faith) shows on the line like the Guard: "12 − reduction 7 − Guard 5 = 0"
 export const guardBefore = (total, taken, reduced = 0) => (taken || reduced ? `${total}${reduced ? ` \u2212 reduction ${reduced}` : ""}${taken ? ` \u2212 Guard ${taken}` : ""} = ` : "");
 export const guardAfter = (taken, left, reduced = 0, reduceLeft = 0) => (taken || reduced ? ` <small>(${[reduced ? (reduceLeft ? `reduction ${reduceLeft} left` : "the reduction is spent") : "", taken ? (left ? `Guard ${left} left` : "the Guard ends") : ""].filter(Boolean).join("; ")})</small>` : "");
+
+/**
+ * Pure (v0.0.610): apply total Guard damage (`taken`, including damage absorbed by `apGuard`) to every active Guard Effect in parallel.
+ * Effects reaching <= 0 end (`deleted`); survivors keep `guardLeft - taken` (`updates`). Returns `{ updates, deleted, maxLeft }`.
+ */
+export function damageGuardEffects(effects = [], taken = 0) {
+  const dmg = Math.max(0, Math.floor(Number(taken) || 0));
+  const updates = [], deleted = [];
+  let maxLeft = 0;
+  for (const e of effects ?? []) {
+    const cur = Math.max(0, Math.floor(Number(e?.guardLeft) || 0));
+    if (cur <= 0) continue;
+    const next = Math.max(0, cur - dmg);
+    if (next <= 0) deleted.push(e.id);
+    else {
+      if (dmg > 0) updates.push({ id: e.id, guardLeft: next });
+      if (next > maxLeft) maxLeft = next;
+    }
+  }
+  return { updates, deleted, maxLeft };
+}
+
+/**
+ * Pure (v0.0.610): IDs of active Effects with `higherGuard` Ends that end when the creature gains a strictly higher Guard (`gainedValue`).
+ */
+export function higherGuardEndedIds(effects = [], gainedValue = 0, excludeId = "") {
+  const g = Math.max(0, Math.floor(Number(gainedValue) || 0));
+  if (g <= 0) return [];
+  const out = [];
+  for (const e of effects ?? []) {
+    if (!e?.id || e.id === excludeId || !e.higherGuard) continue;
+    const cur = Math.max(0, Math.floor(Number(e.guardLeft) || 0));
+    if (g > cur) out.push(e.id);
+  }
+  return out;
+}

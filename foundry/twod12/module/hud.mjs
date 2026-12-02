@@ -120,6 +120,8 @@ function effectPolarity(e, name) {
   return condPolarity({ name });
 }
 const num = e => {
+  const g = Math.trunc(Number(e.getFlag?.(F, "guardLeft")));
+  if (Number.isFinite(g) && g > 0) return g;
   const v = Math.trunc(Number(e.getFlag?.(F, "value")));
   if (Number.isFinite(v) && v > 0) return v;
   const m = String(e.name ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim().match(/\s(\d+)$/);

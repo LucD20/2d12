@@ -81,7 +81,20 @@ export async function applyToActor(actor, a, opts = {}) {
   // Power Modifier off the Judged creature's first damage each round to an ally within 5 squares, here)
   const g = absorbGuard(actor.system.guard, a, actor.system.apGuard, opts.guardFirst === "M" ? "M" : "B");   // v0.0.283: the creature's choice of pool
   if (g.taken && rep) rep.push({ kind: "guard", label: "Guard", v: g.taken, ap: g.takenAp ?? 0 });   // v0.0.511: ap, the unspent AP's share (the rest is Guard a card gave: the Encounter Log)
-  if (g.taken) { a.B = g.a.B; a.M = g.a.M; early["system.guard"] = g.guard; early["system.apGuard"] = g.apGuard; a.guardLeft = g.guard + g.apGuard; }
+  if (g.taken) {
+    a.B = g.a.B; a.M = g.a.M;
+    let nextGuard = g.guard;
+    try {
+      const { applyGuardDamage } = await import("./effects.mjs");
+      if (actor.isOwner) {
+        const res = await applyGuardDamage(actor, g.taken);
+        if (res.hadEffects) nextGuard = res.maxLeft;
+      } else {
+        game.socket?.emit("system.twod12", { type: "guardDamage", actorUuid: actor.uuid, taken: g.taken });
+      }
+    } catch (e) { console.warn("twod12 | Guard Effect damage", e); }
+    early["system.guard"] = nextGuard; early["system.apGuard"] = g.apGuard; a.guardLeft = nextGuard + g.apGuard;
+  }
   // v0.0.272: the Guard and the reduction this damage used are written first, so a Guard a "would go Down" Reaction gives is not overwritten
   if (Object.keys(early).length) await writeDamage(actor, early);
   // v0.0.261 (Lucas, Divine Intervention): a creature that would go Down: the Reactions that watch for that moment are offered first (v0.0.272:
@@ -168,10 +181,30 @@ export function registerSocket() {
     if (data?.type === "applyCondition") { const a = await fromUuid(data.actorUuid); if (a) await applyCondition(data.cond, [a], data.dur, data.origin); return; }
     if (data?.type === "markSpent") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await (await import("./automation.mjs")).markSpent(act, data.keys); return; }   // v0.0.323
     if (data?.type === "markOnce") { const a = await fromUuid(data.actorUuid); if (a) await (await import("./automation.mjs")).markOnce(a, data.keys); return; }   // v0.0.186
-    if (data?.type === "applyGuard") { const a = await fromUuid(data.actorUuid); if (a) await a.update({ "system.guard": Math.max(0, Number(data.value) || 0) }); return; }
+    if (data?.type === "applyGuard") {
+      const a = await fromUuid(data.actorUuid);
+      if (a) {
+        const { grantGuardEffect } = await import("./effects.mjs");
+        await grantGuardEffect(a, data.value, { name: data.name || "Guard", img: data.img || "icons/svg/shield.svg", originUuid: data.originUuid ?? null, duration: data.duration, higherGuard: !!data.higherGuard, effectUuid: data.effectUuid || "", forceReplace: !!data.forceReplace });
+      }
+      return;
+    }
+    if (data?.type === "guardDamage") {
+      const a = await fromUuid(data.actorUuid);
+      if (a) { const { applyGuardDamage, syncActorGuard } = await import("./effects.mjs"); await applyGuardDamage(a, data.taken); await syncActorGuard(a); }
+      return;
+    }
     if (data?.type === "halfHint") { const a = await fromUuid(data.actorUuid); const actor = a?.documentName === "Actor" ? a : a?.actor; if (actor) await (data.info ? actor.setFlag("twod12", "halfHint", data.info) : actor.unsetFlag("twod12", "halfHint")); return; }   // v0.0.261 (Covering Shot)
     if (data?.type === "hurtBy") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await noteHurtBy(act, data.by); return; }   // v0.0.411
-    if (data?.type === "applyApGuard") { const a = await fromUuid(data.actorUuid); if (a) await a.update({ "system.apGuard": Math.max(0, Number(data.value) || 0) }); return; }   // v0.0.243: a kept AP paid a Reaction
+    if (data?.type === "applyApGuard") {
+      const a = await fromUuid(data.actorUuid);
+      if (a) {
+        const v = Math.max(0, Number(data.value) || 0);
+        await a.update({ "system.apGuard": v });
+        if (v > 0) { const { expireHigherGuard } = await import("./effects.mjs"); await expireHigherGuard(a, v); }
+      }
+      return;
+    }   // v0.0.243: a kept AP paid a Reaction
     if (data?.type !== "applyDamage") return;
     const actor = await fromUuid(data.actorUuid);
     const upd = Object.fromEntries(Object.entries(data.upd).filter(([k]) => k.startsWith("system.damage.") || k === "system.guard" || k === "system.apGuard" || k === "system.reduceNext" || k === "system.reduceFrom" || k === "flags.twod12.reduceByUuid" || k === "system.tickBy" || k === "flags.twod12.tickedBy"));   // the Bestiary's rebuild: a Minion's ticks

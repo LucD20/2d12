@@ -424,7 +424,9 @@ export async function pcModel(sheet, ctx) {
     const e = a.effects.get(x.id);
     const tone = e ? (effectPolarity(e) === "debuff" ? "harm" : "good") : "good";
     const raw = e?.getFlag?.(F, "description") || e?.description || e?.getFlag?.(F, "hover") || (e ? effectWhat(e) : "") || "";
-    effects.push({ id: x.id, name: x.name, img: x.img, off: x.off, source: x.source, pill: x.dur, tone, text: await enrich(raw, a) });
+    const gl = Math.trunc(Number(e?.getFlag?.(F, "guardLeft")) || 0);
+    const label = gl > 0 && !/\s\d+$/.test(String(x.name ?? "")) ? `${x.name} ${gl}` : x.name;
+    effects.push({ id: x.id, name: label, img: x.img, off: x.off, source: x.source, pill: x.dur, tone, text: await enrich(raw, a) });
   }
 
   // ---- Items tab

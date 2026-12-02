@@ -1,0 +1,21 @@
+--- 1. fxrules.mjs: value.stat = guard & ends.higherGuard
+guard stat: guard | val: 2 + @origin.pow | empty: false | blank empty: true
+sentence: Grants Guard equal to 2 + the origin's Power Modifier.
+label: Guard 2 + Power Modifier
+ends summary: higher Guard | endsSentence: Lasts 1 round, or until they gain a higher Guard.
+--- 2. fxsheet.mjs: Guard stat & higherGuard Ends render cleanly
+renders Guard option: true | renders higherGuard: true | no NaN/undefined: true
+--- 3. guard.mjs pure math: Lucas's Cinder Mantle + Lay On Hands scenario
+8 & 4 take 4 dmg -> updates: [{"id":"loh","guardLeft":4}] | deleted: ["cm"] | maxLeft: 4
+4 takes 2 dmg -> updates: [{"id":"loh","guardLeft":2}] | maxLeft: 2
+2 takes 3 dmg -> deleted: ["loh"] | maxLeft: 0
+higherGuardEndedIds(gain 4 vs CM 4): []
+higherGuardEndedIds(gain 6 vs CM 4): ["cm"]
+higherGuardEndedIds(gain 6, exclude cm): []
+--- 4. rulequery.mjs + effects.mjs live lifecycle
+Cinder Mantle created (Pow +2): guardLeft = 4 | actor.system.guard = 4 | polarity = buff
+after Minor Ward 4: active = Cinder Mantle:4, Minor Ward:4 | system.guard = 4
+after Lay On Hands 8: active = Minor Ward:4, Lay On Hands:8 | system.guard = 8
+after 4 dmg: active = Lay On Hands:4 | maxLeft = 4 | system.guard = 4
+--- 5. HUD, sheet, and damage wiring checks
+hud.mjs reads guardLeft: true | pcsheet.mjs shows guardLeft: true | damage.mjs calls applyGuardDamage: true | actor-sheets.mjs routes +/-: true

@@ -4,6 +4,14 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "fx-guard-effects",
+     "v": "v0.0.610",
+     "title": "Per-source Guard Effects, parallel Guard damage & higherGuard expiry",
+     "do": "Create a test Effect item **\"Cinder Mantle\"** with `Value → Guard = 2 + @origin.pow`, `Value → Resist Fire = 2 + @origin.pow`, and `Ends → They gain a higher Guard` (1 round). Apply it from **Durgan** (or a +2 Pow PC) onto **Aveline**; then have **Durgan** use **Lay On Hands** on **Aveline** (higher Guard, e.g. 6+) and also test applying **\"Cinder Mantle\"** (without higherGuard) alongside **Lay On Hands** and dealing 4 damage to **Aveline**. Also test clicking `+` and right-clicking `−` on **Aveline**'s Guard badge.",
+     "expect": "Each Guard source appears as its own Buff pill on the Combat HUD showing its remaining Guard (e.g. **Cinder Mantle 4**, **Lay On Hands 8**); the sheet shows the highest Guard; gaining a strictly higher Guard ends an Effect with `They gain a higher Guard`; Guard damage reduces every active Guard Effect in parallel and removes any that hit 0 along with its Resistance.",
+     "rev": 1
+    },
+    {
      "id": "fx-sheet-valued",
      "v": "v0.0.608",
      "title": "Actor Sheet Effects tab −/+ buttons for all valued conditions & linked condition order",

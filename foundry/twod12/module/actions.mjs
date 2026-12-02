@@ -1612,7 +1612,7 @@ export async function useAction(actor, item, opts = {}) {
         const vals = refValues(actor);
         const ev = evalFormula(String(h.rule.formula ?? "1 + @origin.pow").replace(/\bpow\b/g, "@origin.pow"), { origin: vals, target: vals });
         const tot = Math.max(0, Math.floor(Number(ev.value) || 0)), now = Number(actor.system?.guard) || 0, next = Math.max(now, tot);
-        if (next !== now) await actor.update({ "system.guard": next });
+        if (tot > 0) { const { grantGuardEffect } = await import("./effects.mjs"); await grantGuardEffect(actor, tot, { name: h.item.name, originUuid: actor.uuid }); }
         await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-heart", `<b>${srcLink(h.item.name, h.item.uuid)}</b> (${esc(actor.name)}'s Passive, for using ${srcLink(item.name, item.uuid)}): <b>${esc(actor.name)}</b> ${next > now ? `gains <b>Guard ${next}</b>` : `keeps Guard ${now} (the higher; the new Guard was ${tot})`}.`, "fxm") });
       } catch (e) { console.warn("twod12 | Reaction Guard", e); }
     }

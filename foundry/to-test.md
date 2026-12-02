@@ -19,6 +19,10 @@ differ):
 
 ## Characters and sheets
 
+### fx-guard-effects · v0.0.610 · Per-source Guard Effects, parallel Guard damage & higherGuard expiry
+Do: Create a test Effect item **"Cinder Mantle"** with `Value → Guard = 2 + @origin.pow`, `Value → Resist Fire = 2 + @origin.pow`, and `Ends → They gain a higher Guard` (1 round). Apply it from **Durgan** (or a +2 Pow PC) onto **Aveline**; then have **Durgan** use **Lay On Hands** on **Aveline** (higher Guard, e.g. 6+) and also test applying **"Cinder Mantle"** (without higherGuard) alongside **Lay On Hands** and dealing 4 damage to **Aveline**. Also test clicking `+` and right-clicking `−` on **Aveline**'s Guard badge.
+Expect: Each Guard source appears as its own Buff pill on the Combat HUD showing its remaining Guard (e.g. **Cinder Mantle 4**, **Lay On Hands 8**); the sheet shows the highest Guard; gaining a strictly higher Guard ends an Effect with `They gain a higher Guard`; Guard damage reduces every active Guard Effect in parallel and removes any that hit 0 along with its Resistance.
+
 ### fx-sheet-valued · v0.0.608 · Actor Sheet Effects tab −/+ buttons for all valued conditions & linked condition order
 Do: Apply **Vulnerable 2** (e.g. from **Durgan**'s **Demoralize**), **Slowed 1**, **Quickened 1**, and **Grabbed** (from **Ogre Chieftain**) to **Aveline**, then open **Aveline**'s **Effects** tab. Click `−` and `+` on **Vulnerable** and **Slowed** (bumping down to 0 removes it). Also check that **Grabbed**'s linked child conditions (**Immobilized**, **Vulnerable 1**) appear directly beneath **Grabbed**, and verify the tab still has only the two **Conditions** and **Effects** blocks.
 Expect: Every valued condition shows working `−/+` controls; **Quickened** shows a positive (green/good) icon tone while debuffs show harm tone; **Grabbed**'s linked conditions sort immediately beneath **Grabbed**; duration pills show `EoE` / `Fading` / `EoT` cleanly.

@@ -1,6 +1,6 @@
 import { allEffects } from "./passives.mjs";
 import { seesOrigin, isSpent, effectOff } from "./escalation.mjs";
-import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue } from "./rulequery.mjs";
+import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
 import { fxTipHtml, hoverOf, perFrame } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
@@ -9,7 +9,8 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, isMarked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey } from "./calc.mjs";
 import { originOk, attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normLifecycle } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
+import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
+import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
 let appliedSeq = 0;
@@ -430,11 +431,34 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const grants = grantsFromRules(rules);
   const hover = resolveHoverText({ ...s, rules, ends }, origin?.actorUuid ?? "");
   const isImmob = rules.some(r => r.kind === "core" && r.behavior === "forcedMoveLock") || statuses.includes("immobilized");
+  const guardRule = rules.find(r => r.kind === "value" && r.stat === "guard") ?? null;
+  let guardLeft;
+  if (guardRule) {
+    if (Number.isFinite(Number(over?.guardValue))) {
+      guardLeft = Math.max(0, Math.floor(Number(over.guardValue)));
+    } else {
+      let oActor = actor;
+      if (origin?.actorUuid) { try { const d = fromUuidSync?.(origin.actorUuid); oActor = d?.documentName === "Actor" ? d : (d?.actor ?? actor); } catch (e) { /* use actor */ } }
+      const rawF = String(guardRule.val ?? "0"), fCtx = { origin: refValues(oActor), target: refValues(actor) };
+      if (/d\d+/i.test(rawF)) {
+        const ev = evalFormula(rawF, fCtx, { dice: true });
+        if (ev.ok && String(ev.value).trim()) {
+          const { bookRoll } = await import("./explode.mjs");
+          const r = await bookRoll(String(ev.value)).evaluate();
+          guardLeft = Math.max(0, Math.floor(Number(r.total) || 0));
+        } else guardLeft = 0;
+      } else {
+        const ev = evalFormula(rawF, fCtx, { dice: false });
+        guardLeft = ev.ok ? Math.max(0, Math.floor(Number(ev.value) || 0)) : 0;
+      }
+    }
+  }
   const sourceCopy = { rules, ends, lifecycle, description: s.description ?? "", hover: s.hover ?? "", autoHover: s.autoHover ?? "", valued: !!s.valued, isCondition: !!s.isCondition, selfApplied: !!s.selfApplied, where: s.where || "creature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(newBleed) : withOriginName(item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
     flags: { [F]: {
       ...extra, effectUuid: item.uuid, duration: d, remaining: d.rounds, ...(value !== undefined ? { value, baseName: item.name } : {}),
+      ...(guardLeft !== undefined ? { guardLeft, guardMax: guardLeft } : {}),
       slotInit, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
       rules, ends, lifecycle, ...(grants.length ? { grants } : {}), spent: [], hover, description: s.description ?? "", source: sourceCopy,
@@ -445,6 +469,91 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (made) await createLinked(actor, item, made, origin, d, rules);
   if (made) await createRiders(actor, item, made, origin, d, rules);
   if (made) await createInlineActions(actor, item, made, rules);
+  if (made && guardLeft > 0) {
+    await expireHigherGuard(actor, guardLeft, { excludeId: made.id });
+    await syncActorGuard(actor);
+  }
+  return made;
+}
+
+/* ------------------------------------------------------------------ v0.0.610: per-source Guard Effects */
+/** Sync `actor.system.guard` to the highest remaining Guard across all active Guard Effects on `actor`. */
+export async function syncActorGuard(actor) {
+  if (!actor || !actor.isOwner) return 0;
+  const max = maxGuardOf(actor);
+  if ((Number(actor.system?.guard) || 0) !== max) await actor.update({ "system.guard": max });
+  return max;
+}
+
+/** Delete any active Effects on `actor` with `ends.higherGuard.on` whose remaining Guard is strictly lower than `gainedValue`. */
+export async function expireHigherGuard(actor, gainedValue, { excludeId = "" } = {}) {
+  if (!actor || !(Number(gainedValue) > 0)) return [];
+  const list = [...(actor.effects ?? [])].filter(e => !e.disabled).map(e => ({
+    id: e.id,
+    guardLeft: effectGuardLeft(e),
+    higherGuard: !!effectEnds(e).higherGuard?.on
+  }));
+  const gone = higherGuardEndedIds(list, gainedValue, excludeId);
+  if (gone.length && actor.isOwner) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
+  return gone;
+}
+
+/**
+ * Grant a per-source Guard Effect on `actor` (used by @Guard, Action Guard, Aura/Zone Guard, and manual sheet Guard +).
+ * Replaces an existing Guard Effect from the same source only if the new value is higher (or `forceReplace` is set).
+ * Always checks `expireHigherGuard` and syncs `actor.system.guard` to the highest active Guard Effect.
+ */
+export async function grantGuardEffect(actor, value, { name = "Guard", img = "icons/svg/shield.svg", originUuid = null, duration = { type: "encounter", rounds: 1 }, higherGuard = false, effectUuid = "", forceReplace = false } = {}) {
+  const val = Math.max(0, Math.floor(Number(value) || 0));
+  if (!actor || val <= 0) return null;
+  if (!actor.isOwner) {
+    game.socket?.emit(SOCKET, { type: "applyGuard", actorUuid: actor.uuid, value: val, name, img, originUuid, duration, higherGuard, effectUuid, forceReplace });
+    return null;
+  }
+  const srcKey = effectUuid || `guard:${String(name || "Guard").trim().toLowerCase()}`;
+  const olds = [...(actor.effects ?? [])].filter(e => !e.disabled && (e.getFlag?.(F, "guardSource") === srcKey || (effectUuid && e.getFlag?.(F, "effectUuid") === effectUuid)));
+  const bestOld = Math.max(0, ...olds.map(effectGuardLeft));
+  if (!forceReplace && olds.length && bestOld >= val) {
+    await expireHigherGuard(actor, val);
+    await syncActorGuard(actor);
+    return olds[0];
+  }
+  if (olds.length) await actor.deleteEmbeddedDocuments("ActiveEffect", olds.map(e => e.id));
+  const rules = [defaultRule("value", { stat: "guard", val: String(val) })];
+  const d = duration?.type ? { type: duration.type, rounds: duration.rounds ?? 1 } : { type: "encounter", rounds: 1 };
+  const ends = normEnds({ time: { on: true, mode: d.type, rounds: d.rounds }, higherGuard: { on: !!higherGuard } });
+  const hover = resolveHoverText({ rules, ends }, originUuid ?? "");
+  const sourceCopy = { rules, ends, lifecycle: normLifecycle({}), description: "", hover, autoHover: hover, valued: false, isCondition: false, selfApplied: false, where: "creature", zone: {}, automation: "gold", automationNote: "" };
+  const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: String(name || "Guard"), img, origin: originUuid ?? null, showIcon: 2, statuses: [],
+    flags: { [F]: {
+      guardSource: srcKey, guardLeft: val, guardMax: val,
+      ...(effectUuid ? { effectUuid } : {}),
+      duration: d, remaining: d.rounds,
+      rules, ends, lifecycle: normLifecycle({}), spent: [], hover, description: "", source: sourceCopy,
+      appliedSeq: ++appliedSeq
+    } }
+  }]))?.[0] ?? null;
+  await expireHigherGuard(actor, val, { excludeId: made?.id ?? "" });
+  await syncActorGuard(actor);
+  return made;
+}
+
+/**
+ * Reduce every active Guard Effect on `actor` by `taken` (all Guard damage, including `apGuard`'s share).
+ * Deletes any Guard Effect that reaches <= 0 and updates `flags.twod12.guardLeft` on survivors.
+ * Returns `{ hadEffects, maxLeft, deleted, updates }`.
+ */
+export async function applyGuardDamage(actor, taken) {
+  const dmg = Math.max(0, Math.floor(Number(taken) || 0));
+  const active = [...(actor?.effects ?? [])].filter(e => !e.disabled && effectGuardLeft(e) > 0);
+  if (!active.length) return { hadEffects: false, maxLeft: Math.max(0, (Number(actor?.system?.guard) || 0) - dmg), deleted: [], updates: [] };
+  const res = damageGuardEffects(active.map(e => ({ id: e.id, guardLeft: effectGuardLeft(e) })), dmg);
+  if (actor.isOwner) {
+    if (res.deleted.length) await actor.deleteEmbeddedDocuments("ActiveEffect", res.deleted);
+    if (res.updates.length) await actor.updateEmbeddedDocuments("ActiveEffect", res.updates.map(u => ({ _id: u.id, [`flags.${F}.guardLeft`]: u.guardLeft })));
+  }
+  return { hadEffects: true, ...res };
 }
 
 /** v0.0.249 (Lucas, inline Actions): an Action by uuid or by name: the creature's own, the world's, then the compendium's. */
@@ -638,7 +747,15 @@ export function registerEffectHooks() {
   });
   // Restore on the client that removes the effect; the GM also restores as a fallback.
   Hooks.on("preDeleteActiveEffect", effect => { restoreLight(effect); });
-  Hooks.on("deleteActiveEffect", effect => { if (game.user.isActiveGM) restoreLight(effect); });
+  Hooks.on("deleteActiveEffect", effect => {
+    if (game.user.isActiveGM) restoreLight(effect);
+    if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) syncActorGuard(effect.parent).catch(() => {});
+  });
+  Hooks.on("updateActiveEffect", (effect, change) => {
+    if (effect.parent?.documentName === "Actor" && effect.parent.isOwner && (change?.disabled !== undefined || change?.flags?.[F]?.guardLeft !== undefined) && (Number(effect.getFlag?.(F, "guardLeft")) > 0 || guardRuleOf(effect))) {
+      syncActorGuard(effect.parent).catch(() => {});
+    }
+  });
   // EoT ends with the affected creature's turn; Rounds count down at the end of the origin's turn.
   Hooks.on("combatTurnChange", async (combat, prior) => {
     if (!game.user.isActiveGM) return;
