@@ -61,7 +61,7 @@ function draw() {
       box.addChild(pl);
     }
   }
-  if (box.children.length) MK.addOnTop(box, 8900); else box.destroy();
+  if (box.children.length) MK.addOnTop(box, MK.Z.ACTIVE - 100); else box.destroy();
 }
 let queued = false;
 const redraw = () => { if (queued) return; queued = true; requestAnimationFrame(() => { try { draw(); } catch (e) { console.warn("twod12 | Frightened line", e); } }); };

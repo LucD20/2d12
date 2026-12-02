@@ -2,7 +2,7 @@
 // Renders subtle breathing square-grid outer perimeters + capped ambient particles for persistent Zones/Auras and ~0.85s one-shot
 // square shockwaves for instantaneous [Area] casts, automatically resolved from 2d12 traits, TWOD12.subtypeColors, and zone rows.
 import { TWOD12 } from "./config.mjs";
-import { motionOn, Z, PLATE_BG } from "./mapmark.mjs";
+import { motionOn, Z, PLATE_BG, addOnTop } from "./mapmark.mjs";
 
 const F = "twod12";
 const hex = c => (typeof c === "number" ? c : parseInt(String(c ?? "#ece3cf").replace("#", ""), 16) || 0xece3cf);
@@ -87,10 +87,7 @@ function ensureLayer() {
     layer = new PIXI.Container();
     layer.name = "twod12-area-fx";
     layer.eventMode = "none";
-    layer.zIndex = Z.AREA;
-    const host = canvas.interface ?? canvas.stage;
-    host.sortableChildren = true;
-    host.addChild(layer);
+    addOnTop(layer, Z.AREA);   // v0.0.613 (B2)
   }
   return layer;
 }

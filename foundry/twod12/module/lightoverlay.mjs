@@ -2,7 +2,7 @@
 // (Bright left clear, yellow Dim, red Darkness). Only for the user who turns it on; it redraws when lights,
 // tokens or the scene change. Players only see it on squares they can currently see.
 import { lightAt } from "./light.mjs";
-import { Z } from "./mapmark.mjs";
+import { Z, addOnTop } from "./mapmark.mjs";
 
 let gfx = null, on = false;
 const COLORS = { dim: [0xd8b02a, 0.3], dark: [0xc0392b, 0.3] };
@@ -33,9 +33,7 @@ export function draw() {
   if (!gfx || gfx.destroyed) {
     gfx = new PIXI.Graphics();
     gfx.eventMode = "none";
-    const host = canvas.interface ?? canvas.stage;
-    try { host.sortableChildren = true; gfx.zIndex = Z.FLOOR; } catch (e) { /* old canvas */ }
-    host.addChild(gfx);
+    addOnTop(gfx, Z.FLOOR);   // v0.0.613: the floor tier, under the tokens on purpose
   }
   gfx.clear();
   const gs = canvas.grid.size, r = canvas.dimensions.sceneRect;

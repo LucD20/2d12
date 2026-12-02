@@ -1,0 +1,4 @@
+1. joltAt: {"x":356,"y":248}
+2. wall slam during the slide: mesh at 350 50 | token at 350 50 | on the new square: true | jolted: true | Foundry asked to refresh: refreshPosition+refreshMesh | scale back: 1 1
+3. creature slam: the struck token's mesh 250 on its new square: true | refresh: true | the mover's: true
+4. hit slash: mesh 150 on the token: true | refresh: true

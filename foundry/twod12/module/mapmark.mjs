@@ -175,7 +175,8 @@ export const Z = {
   LOE: 8400,       // Line of Effect rays & 3D distance plates
   AREA: 8500,      // Active Area template shapes
   RANGE_TAGS: 8600,// Range target badges (placed below target tokens)
-  ACTIVE: 9000     // Active Move / Charge / Reaction overlays
+  ACTIVE: 9000,    // Active Move / Charge / Reaction overlays
+  FLOAT: 9500      // v0.0.613: the floating damage numbers and the impact flashes, over every overlay
 };
 
 const plateSpots = new Map();
@@ -212,12 +213,51 @@ export function claimPlateSpot(group, x, y, w, h, { prefer = "up", pad = 4 } = {
   return chosen;
 }
 
-/** v0.0.467 (Lucas, checklist v0.0.466: Charge's overlay "is below tokens"): a map note goes on the interface layer above the tokens (as the
- *  Reactions overlay, rxoverlay.mjs: z-index 9000 on a sortable host). Returns the object. */
+/* ------------------------------------------------------------------ v0.0.613 (playtest 24, B2: "Overlays are under the token")
+ * Every map overlay goes through addOnTop, the one place that decides its layer. A tier is a name in Z. The floor tiers (FLOOR, RINGS: the light
+ * tint, the range and aura perimeters) stay under the tokens on purpose; every other tier is drawn above the tokens. Foundry's interface group
+ * sorts its layers by zIndex, and a layer's zIndex is not fixed (an active layer can be raised), so a fixed 9000 was not enough: an upper tier
+ * is placed above the highest Foundry layer in the interface group, kept in its order (FLANK < LOE < AREA < RANGE_TAGS < ACTIVE), and every
+ * overlay is placed again when a canvas layer is activated or the canvas is drawn. */
+export const FLOOR_MAX = Z.RINGS;
+/** Pure: the zIndex of an overlay of tier `tier`, given the zIndex of the host's own (Foundry) layers. Floor tiers keep their value; an upper
+ *  tier stays at its value when it is already above every layer, else it goes above the highest one, at the same distance from FLANK. */
+export function zAbove(tier, layerZs = []) {
+  const t = Number(tier) || 0;
+  if (t <= FLOOR_MAX) return t;
+  const top = Math.max(0, ...layerZs.map(Number).filter(Number.isFinite));
+  return Math.max(t, top + 1 + Math.max(0, t - Z.FLANK));
+}
+const isOurs = c => c?.twod12Tier != null;
+/** The zIndex of the host's other children (Foundry's layers and groups; not our overlays). */
+function layerZs(host) {
+  const Layer = globalThis.foundry?.canvas?.layers?.CanvasLayer ?? globalThis.CanvasLayer;
+  return (host?.children ?? []).filter(c => !isOurs(c) && (!Layer || c instanceof Layer)).map(c => c.zIndex);
+}
+/** Place every overlay of the host again (a layer was activated: its zIndex may have changed). */
+export function raiseOverlays(host = globalThis.canvas?.interface) {
+  if (!host?.children) return 0;
+  const zs = layerZs(host);
+  let n = 0;
+  for (const c of host.children) if (isOurs(c)) { const z = zAbove(c.twod12Tier, zs); if (c.zIndex !== z) { c.zIndex = z; n++; } }
+  if (n) { host.sortableChildren = true; host.sortDirty = true; }
+  return n;
+}
+let raiseHooked = false;
+function hookRaise() {
+  if (raiseHooked || !globalThis.Hooks?.on) return;
+  raiseHooked = true;
+  const again = () => { try { raiseOverlays(); } catch (e) { /* no canvas */ } };
+  for (const h of ["canvasReady", "activateCanvasLayer", "activateTokenLayer", "activateTemplateLayer", "activateDrawingsLayer", "activateRegionLayer"]) Hooks.on(h, again);
+}
+
+/** v0.0.467 (Lucas, checklist v0.0.466: Charge's overlay "is below tokens"): a map note goes on the interface layer above the tokens.
+ *  v0.0.613: the one way every overlay reaches the map (B2); `z` is a tier of Z. Returns the object. */
 export function addOnTop(obj, z = Z.ACTIVE) {
   const host = globalThis.canvas?.interface ?? globalThis.canvas?.stage;
   if (!host || !obj) return obj;
-  try { host.sortableChildren = true; obj.zIndex = z; } catch (e) { /* an old canvas */ }
+  hookRaise();
+  try { host.sortableChildren = true; obj.twod12Tier = z; obj.zIndex = zAbove(z, layerZs(host)); } catch (e) { /* an old canvas */ }
   host.addChild(obj);
   return obj;
 }

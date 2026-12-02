@@ -6,7 +6,7 @@
 //   - Effects: "+ Exhausted 2" (floats up) / "− Exhausted" (slides down).
 // Retired in v0.0.604: neon Impact/Lilita One spinning JRPG burst fountain (splitDamage, throwParams, throwFrame, spawnJrpg).
 import { playHitSlash, playSlashHit, playHealSwell } from "./impactfx.mjs";
-import { motionOn, Z } from "./mapmark.mjs";
+import { motionOn, Z, addOnTop } from "./mapmark.mjs";
 
 const F = "twod12";
 export const COLORS = { body: "#f0a099", mind: "#b2c8ed", heal: "#8fd1a8", crit: "#f0d48a", fx: "#efe6d5" };
@@ -100,10 +100,8 @@ function spawnSlash(token, t, { yOffset = 0 } = {}) {
   txt.anchor?.set?.(0.5, 0.5);
   const baseY = center.y - (token.h ?? gs) * 0.38 + yOffset;
   txt.position.set(center.x, baseY);
-  txt.zIndex = Z.ACTIVE + 500;
   txt.eventMode = "none";
-  canvas.interface.sortableChildren = true;
-  canvas.interface.addChild(txt);
+  addOnTop(txt, Z.FLOAT);   // v0.0.613 (B2)
 
   const dur = t.crit ? 1250 : timing.dur;
   if (!motionOn()) {

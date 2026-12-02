@@ -1,0 +1,7 @@
+1. zAbove: floor kept: 10 20 | upper above low layers keeps its value: 9000 | above a raised layer (10200): 10201 < 10401 < 10501 < 10601 < 11001 < 11501
+2. added: sortable: true | z: 9000 8200 10 | tiers kept: 9000 8200 10
+   the tokens layer raised to 12000: placed again: 2 | z: 12801 12001 10 | above the tokens: true | the floor under: true
+   hooked once on: canvasReady, activateCanvasLayer, activateTokenLayer, activateTemplateLayer, activateDrawingsLayer, activateRegionLayer
+3. straight to the interface group: none
+   addOnTop uses: rxoverlay 1, lean 1, aura 1, areavisuals 1, template 3, floattext 1, impactfx 2, lightoverlay 1, move 8, flankoverlay 1, loe 1, hidemark 1, fearline 1, rangeoverlay 2, mark 1, pickbar 2
+   floor on purpose: light true | movement area true | aura true | no fixed 8500 / 8900 / 9000 left: true

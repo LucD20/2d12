@@ -4,7 +4,7 @@
 // static ring for routine Triggers while an Interrupt waits — promoting automatically once the Interrupt is answered), fanned haloed arcs for
 // used Reactions in the unified palette with stack-synced pins (#2, #3...), square-grid outlines for area Reactions, compact "Self · <Name>"
 // chips for self-targeted Reactions, and hover dimming (28% on non-hovered items) synced with the Reaction Stack panel (.st-slab).
-import { attentionRing, plate, numberPin, zoomScale, clearPlateSpots, claimPlateSpot, squarePerimeter, Z, INK, GOLD, GOLD_HI, PLATE_BG } from "./mapmark.mjs";
+import { addOnTop, attentionRing, plate, numberPin, zoomScale, clearPlateSpots, claimPlateSpot, squarePerimeter, Z, INK, GOLD, GOLD_HI, PLATE_BG } from "./mapmark.mjs";
 import { UI_HEX } from "./config.mjs";
 const F = "twod12";
 /** Single unified Reaction palette shared with moment.mjs and stackpanel.mjs. */
@@ -160,7 +160,7 @@ function pin(n, size, color = PIN, alpha = 1) {
 
 export function draw() {
   if (!globalThis.canvas?.ready || !globalThis.PIXI) return;
-  if (!layer || layer.destroyed) { layer = new PIXI.Container(); layer.name = "twod12-rxoverlay"; layer.eventMode = "none"; layer.zIndex = Z.ACTIVE; const host = canvas.interface ?? canvas.stage; host.sortableChildren = true; host.addChild(layer); }
+  if (!layer || layer.destroyed) { layer = new PIXI.Container(); layer.name = "twod12-rxoverlay"; layer.eventMode = "none"; addOnTop(layer, Z.ACTIVE); }
   for (const c of layer.removeChildren()) c.destroy?.({ children: true });
   clearPlateSpots("rx");
   if (!overlayOn() || (!shown.size && !replays.size)) return;

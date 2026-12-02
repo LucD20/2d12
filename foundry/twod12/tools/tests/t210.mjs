@@ -190,7 +190,7 @@ console.log("a Turn Log line for a deleted combat is skipped:", await T.logEvent
 console.log("--- v0.0.278 (Lucas tested v0.0.277)");
 console.log("the snapshot's positions are a list (a uuid key would be split by Foundry's flags):", Array.isArray(rx.snap.pos), rx.snap.pos.map(p => p.u.split(".").at(-1)).join(","), "| drawn from it:", (M.snapshotSvg(rx).match(/<circle /g) ?? []).length, "circles");
 const mo3 = src("module/moment.mjs"), ov = src("module/rxoverlay.mjs");
-console.log("resolved: posted again at the bottom (the live copy deleted):", mo3.includes("L.msg = await toBottom(L.msg, st);") && mo3.includes("await msg.delete();"), "| again under a late roll card:", mo3.includes("F2.msg = await toBottom(F2.msg, F2.st);"), "| the overlay above the tokens:", ov.includes("layer.zIndex = Z.ACTIVE;"));
+console.log("resolved: posted again at the bottom (the live copy deleted):", mo3.includes("L.msg = await toBottom(L.msg, st);") && mo3.includes("await msg.delete();"), "| again under a late roll card:", mo3.includes("F2.msg = await toBottom(F2.msg, F2.st);"), "| the overlay above the tokens:", ov.includes("addOnTop(layer, Z.ACTIVE);"));   // v0.0.613 (B2): through the shared helper
 
 console.log("--- v0.0.279 (Lucas tested v0.0.278)");
 const svg279 = M.snapshotSvg(rx);
