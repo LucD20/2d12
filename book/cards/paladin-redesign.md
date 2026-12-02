@@ -1320,7 +1320,7 @@ Every card in its final text, in the order a character gains them. **Numbers:** 
 
 **The rider (Lucas, 2026-12-02: "Afterglow, it is supporting allies and have a cool effect"):** **Afterglow:** the target sheds Bright light 2 and is Vulnerable 1 (1 round). Worth about 3 to 5 [judgment: a Boon on each ally's attack against the target for a round, and no Dim-light Obscured on it]. Rejected: the blinding flash (the target and adjacent enemies Half-Blinded (EoT)), its target-only form, sheltering Guard, revealing light, a shockwave Push, spreading the Profane mark, a radiant splash (too strong), an overflow on a kill.
 
-**The card, as decided (not yet in the book or Foundry; the Special line goes):**
+**The card, as decided (in the book and Foundry v0.0.613; the Special line went):**
 
 > **Smite** · Paladin Feature · Encounter · 2 or 3 AP · [Signature, Weapon, Strike, Divine, Unfailing, Paladin] · Distance: Weapon · Target: one creature
 > **Smite dice:** [R] 1d6! Ho for each Escalation you have, up to 4 dice. Against a Profane creature they are 1d8!s.

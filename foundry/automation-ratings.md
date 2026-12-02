@@ -57,8 +57,8 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Card | Rating | What is by hand |
 |---|---|---|
 | Judge | Silver | the 0 AP use only at the start of an encounter (v0.0.525: the 0R when the Judged creature goes Down is its message's button, used as a Reaction: Staggered warns; v0.0.527: no damage reduction left to automate, Lucas 2026-11-26) |
-| Smite | Gold | |
-| Binding Light | Gold | |
+| Smite | Gold | (v0.0.613: its 3 AP Version, the extra Smite die and Afterglow's Bright light 2 and Vulnerable 1, by the card) |
+| Binding Light | Gold | (v0.0.613: its 3 AP Version's Immobilized lasts until the target Breaks Free) |
 | Lay On Hands | Silver | the Setup's Advance in a straight line toward the target (v0.0.536: Guard 4 + Pow) |
 | Shield of Faith | Gold | (v0.0.535: offered by itself only for the creature you Judged, the moment strikeDamage with momentMarked judge; the half by momentSplit halve) |
 | Rebuke | Gold | (v0.0.535: the moment enemyMoves within 3, no standing up; the damage and the Pressure Bane run on Use) |
@@ -80,7 +80,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Card | Rating | What is by hand |
 |---|---|---|
 | Darting Blade | Silver | drawing and stowing the Light weapon |
-| Quick Shots | Silver | a Critical's Basic Attack (1A): its button on the card (v0.0.536; it was the 1 AP back) |
+| Quick Shots | Silver | a Critical's Basic Attack (1A): its button on the card (v0.0.536; it was the 1 AP back); v0.0.613: its 3 AP Version (Hindered (EoT)) runs by itself |
 | Strafe | Gold | |
 | Slip Away | Gold | (v0.0.537: the moment enemyEndsTurn; the Evade 1 starts by itself; the Interact (1A) a granted use on the HUD, Cancel skips it) |
 | Snap Shot | Silver | the Evade 1 before the shot: its button on the card (v0.0.535) |
@@ -118,7 +118,8 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Heartfire | Gold | its Overcast (not usable at rank 1) |
 | Blood Bloom | Silver | Stoke's dice on it; its Overcast (not usable at rank 1) |
 | Fire Bolt | Gold | its Overcast (not usable at rank 1) |
-| Burning Ground | Gold | its Overcast (not usable at rank 1) |
+| Burning Ground | Gold | its Overcast, Safe included (not usable at rank 1); v0.0.613: its 3 AP Version (a 2 Burst, Difficult Terrain while it burns) runs by itself |
+| Cinder Stride | Silver | v0.0.613: the Trail's Hazardous Terrain and Cinder Mantle run by themselves; its Overcast (Echo, Safe; not usable at rank 1) by hand |
 
 ## Totals
 | | Gold | Silver | Bronze |
