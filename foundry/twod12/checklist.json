@@ -168,6 +168,46 @@
    "name": "Chat cards",
    "items": [
     {
+     "id": "fx-area-zone",
+     "v": "v0.0.605",
+     "title": "Square-grid procedural Area FX on Zones",
+     "do": "With Kaela in a scene, cast Burning Ground to place a Fire zone (and optionally test a Holy or Unholy zone).",
+     "expect": "Strictly square-grid outer perimeter with dark halo and subtle Fire embers/particles clipped to the cells (no circles); toggling the \"Procedural Area FX\" client setting turns it off cleanly.",
+     "rev": 1
+    },
+    {
+     "id": "hit-slam-float",
+     "v": "v0.0.605",
+     "title": "Wall collision slam & Option C floating damage",
+     "do": "Have Aveline hit an Orc Warrior with Smite (Vigor + Resolve), heal an ally, and Push an Orc Warrior into a wall.",
+     "expect": "Smite shows a crisp slash + recoil + stacked Vigor/Resolve editorial numbers with a single crisp slash hit sound; Healing plays the breathy wooden-harp swell; wall collision lunges, squashes, kicks dust/chips, micro-shakes, and plays the layered stone-crash sound.",
+     "rev": 1
+    },
+    {
+     "id": "settings-org-auto",
+     "v": "v0.0.605",
+     "title": "Organized Settings tab & Auto-apply rolled damage",
+     "do": "Open Configure Settings → Game System: 2d12; test the search bar, World/Client filter, and Reload filter; then enable \"Auto-apply rolled damage\" and roll Durgan's Basic Attack damage on an Orc Warrior.",
+     "expect": "Settings are grouped into 6 collapsible accordions with World/Client and Instant/Next-roll/Reload badges (`hudHotbar` marked Reload); with Auto-apply on, Durgan's rolled damage applies immediately without clicking Apply (turn it back off afterwards).",
+     "rev": 1
+    },
+    {
+     "id": "stack-drag-timer",
+     "v": "v0.0.605",
+     "title": "Stack Panel drag-to-reorder & auto-skip timer",
+     "do": "Trigger a moment where 2+ Reactions are queued (e.g. Aveline's Rebuke + another Reaction) and drag a slab by its `⋮⋮` grip in the Stack Panel; also test enabling \"Auto-skip unanswered Reactions\" briefly.",
+     "expect": "Dragging updates `#2/#3` ranks and canvas map pins live, persists on drop, and refuses dragging a Trigger above an Interrupt; when the auto-skip timer is enabled, the live countdown/pause pill appears in the Stack Panel and pauses on click.",
+     "rev": 1
+    },
+    {
+     "id": "log-ex-bonus",
+     "v": "v0.0.605",
+     "title": "Encounter Log explosion bonus damage",
+     "do": "In a combat, have Kaela or Aveline roll exploding damage (`!`) until at least one die explodes, then open the Encounter Log and click Copy for Analysis.",
+     "expect": "The damage line notes `(+X from N exploded)` and the Analysis Bundle's `**Exploding dice:**` line shows exact `+X bonus dmg` and `% of raw dmg`.",
+     "rev": 1
+    },
+    {
      "id": "stoke-release",
      "v": "v0.0.604",
      "title": "Stoke releases the heat, or loses a stack",

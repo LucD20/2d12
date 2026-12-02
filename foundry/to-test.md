@@ -108,6 +108,26 @@ Do: Give Sylwen a Crossbow from the compendium (in both hands), target the Orc W
 Expect: Before the roll, Tiers 2 and 3 show "+1d4 Reload Shot" (the Crossbow's die) and the averages grow; Tier 1 (no die) shows none. The roll is Favored, with no Empowered. The chat breakdown shows the Crossbow's dice together in one block (2d4!), not a separate untyped die.
 ## Chat cards
 
+### fx-area-zone · v0.0.605 · Square-grid procedural Area FX on Zones
+Do: With Kaela in a scene, cast Burning Ground to place a Fire zone (and optionally test a Holy or Unholy zone).
+Expect: Strictly square-grid outer perimeter with dark halo and subtle Fire embers/particles clipped to the cells (no circles); toggling the "Procedural Area FX" client setting turns it off cleanly.
+
+### hit-slam-float · v0.0.605 · Wall collision slam & Option C floating damage
+Do: Have Aveline hit an Orc Warrior with Smite (Vigor + Resolve), heal an ally, and Push an Orc Warrior into a wall.
+Expect: Smite shows a crisp slash + recoil + stacked Vigor/Resolve editorial numbers with a single crisp slash hit sound; Healing plays the breathy wooden-harp swell; wall collision lunges, squashes, kicks dust/chips, micro-shakes, and plays the layered stone-crash sound.
+
+### settings-org-auto · v0.0.605 · Organized Settings tab & Auto-apply rolled damage
+Do: Open Configure Settings → Game System: 2d12; test the search bar, World/Client filter, and Reload filter; then enable "Auto-apply rolled damage" and roll Durgan's Basic Attack damage on an Orc Warrior.
+Expect: Settings are grouped into 6 collapsible accordions with World/Client and Instant/Next-roll/Reload badges (`hudHotbar` marked Reload); with Auto-apply on, Durgan's rolled damage applies immediately without clicking Apply (turn it back off afterwards).
+
+### stack-drag-timer · v0.0.605 · Stack Panel drag-to-reorder & auto-skip timer
+Do: Trigger a moment where 2+ Reactions are queued (e.g. Aveline's Rebuke + another Reaction) and drag a slab by its `⋮⋮` grip in the Stack Panel; also test enabling "Auto-skip unanswered Reactions" briefly.
+Expect: Dragging updates `#2/#3` ranks and canvas map pins live, persists on drop, and refuses dragging a Trigger above an Interrupt; when the auto-skip timer is enabled, the live countdown/pause pill appears in the Stack Panel and pauses on click.
+
+### log-ex-bonus · v0.0.605 · Encounter Log explosion bonus damage
+Do: In a combat, have Kaela or Aveline roll exploding damage (`!`) until at least one die explodes, then open the Encounter Log and click Copy for Analysis.
+Expect: The damage line notes `(+X from N exploded)` and the Analysis Bundle's `**Exploding dice:**` line shows exact `+X bonus dmg` and `% of raw dmg`.
+
 ### stoke-release · v0.0.604 · Stoke releases the heat, or loses a stack
 Do: In a combat, with Kaela at 2 or 3 Fireblood stacks, use Stoke, then Heartfire on the Orc Warrior, and roll its damage. Next turn (1 stack, from the start of a later encounter or after a Heartfire), use Stoke and end the turn without casting a Fire spell. Also use Stoke with no stack (Kaela Down and back up, or at 0).
 Expect: Stoke spends 1 AP and posts "Stoke: the next [Fire] [Spell] Action of Kaela this turn deals NdE more". Heartfire's damage adds "Stoke (NdE)" of d4s at Escalation 1–2 (d6 at 3, d8 at 4), whatever its Tier, and no heat dice; Fireblood is 0 afterwards and Heartfire gives no stack that turn. Ending the turn after an unused Stoke posts "the release went unused; Kaela loses 1 stack". With no stack, Stoke warns that there is no stack to release.
