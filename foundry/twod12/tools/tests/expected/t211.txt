@@ -53,15 +53,15 @@ Enfeebled 2 on 1, 3, 6: each die at least 1: -4 | Empowered 1 on 2d6: 2
 the Save's damage per die too (inline.mjs no longer adds the step to the total): true
 --- the damage message
 strip: Weapon Attack 13 3 | the tag (v0.0.454: the ledger's foot): 
-the instance with its Weapon Modifier as a line: Greatsword 2d6 Sl 13 9 4 5 +2 Weapon +2 Heavy Blows
+the breakdown, one line a source (I4, playtest 24): Greatsword 2d6 4 5 9 | Modifier +2 | Heavy Blows +2 | Vigor Slash 13 | Radiant Zeal 1d6 3 3 | Resolve Holy 3
 rows:  || Bandit Thug Apply Vigor Slash · Greatsword 2d6 4 5 +2 Weapon +2 Heavy Blows 13 Guard −8 Takes 5 || ✓ Fire Imp Bloodied Undo Vigor Slash · Greatsword 2d6 4 5 +2 Weapon +2 Heavy Blows 13 Takes 5
 v0.0.556: 2-line strip header: Weapon Attack 13 3 | the bottom row (one row left: no Apply all): 
 removed: no Avg line, Lethal selector, Block, None: true | Designer mode adds the average: Avg 14.5 · this total or more: 38%
 target details hidden: no Guard / Weak / Took: true | names and state kept: Bandit Thug Waiting for the GM Fire Imp Bloodied ✓ Applied | Bloodied stays: true | footer: Player view · target details hidden by the GM
 the roller's own pools stay: false | a player who isn't the author has no Apply: true
 --- v0.0.284 (Lucas tested v0.0.283)
-a Modifier with the damage's subtype folds in: one block: 1 | Blunt 1d4 Bl 3 1 1 +2 Weapon
-a flat amount alone: its label: 2 Weapon | no "Dice: none", no Total: true
+a Modifier with the damage's subtype folds in: one block: 1 | Cudgel 1d4 1 1 | Modifier +2 | Vigor Blunt 3
+a flat amount alone: its label: 2 Modifier | no "Dice: none", no Total: true
 an untyped bonus folds into its pool's first instance: [["Sl",10,"Heavy Blows"]]
 the pool total in its own column: false | the Tier group names as chips: 0
 no "targeting x, y" chat line after placing an area: true

@@ -1,0 +1,19 @@
+--- exploded dice: Foundry appends an explosion's roll after the term's own dice
+1d4!: 4! then 2: [[{"v":4,"ex":true},{"v":2,"ex":false}]]
+3d6!: 4, 6! then 3, 2 (Foundry's order 4, 6!, 2, 3): [[{"v":4,"ex":false}],[{"v":6,"ex":true},{"v":3,"ex":false}],[{"v":2,"ex":false}]]
+a chain of two explosions (8!, 8!, then 1) beside a 5: [[{"v":8,"ex":true},{"v":8,"ex":true},{"v":1,"ex":false}],[{"v":5,"ex":false}]]
+no explosion: [[{"v":3,"ex":false}],[{"v":1,"ex":false}]] | none rolled: []
+--- Sylwen's Basic Attack, a Critical, with a Reload Shot (screenshot 1)
+B Pi 15: Hunting Bow 1[W] = 2 + 1 -> 3 | Basic Attack 1[D] = 1 -> 1 | Reload Shot 1[D] = 4!>2 -> 5 | Critical 1d10! = 4 -> 4 (crit) | Modifier = - -> +2
+lines: Hunting Bow 1[W] 2 + 1 3 | Basic Attack 1[D] 1 1 | Reload Shot 1[D] 4! › 2 3 + 2 5 | Critical 1d10! 4 4 | Modifier +2
+the sum under a rule: Vigor Pierce 15 | the Critical's line in gold: true | the exploded die tied: 1 with its count 3 + 2
+the column adds up to the total: true | no 'Base', no 'Arms': true
+--- B16: Heartfire at Tier 2 with 1 heat die (screenshot 2): the Tier's own die and the heat dice are two lines
+B Fi 9: Heartfire 1d8! = 2 -> 2 | Heat dice 1d8! = 5 -> 5 | Modifier = - -> +2
+--- two pools, an untyped flat bonus, Empowered, a comp rolled before I4 (no name, no term)
+B Sl 15: Longsword 1d4! = 6 + 3 -> 9 | Empowered 1d6! = 4 -> 4 | Heavy Blows = - -> +2 || M Ho 14: Smite 3d6! = 4 6!>3 2 -> 14
+--- the card
+the breakdown on the attack card: true | the Critical's box: before the damage true | once its dice are in the breakdown false
+the damage message too: true | the old per-instance blocks are gone: true
+--- the comps carry their name and term (actions.mjs)
+[W] / [D] / dice terms: true | a [Mod] written with dice is its own line (at): true | the Action's own dice take its name: true | [Mod] is "Modifier": true

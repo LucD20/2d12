@@ -1,0 +1,5 @@
+the dialog has no pool rule of its own: true | no bold on the pool classes: true | it gives the shared classes its inks: true
+the shared classes: true
+Stoke's text: the pool's expression [V] 1dE | the code in its type's color: true
+the rule is written: true
+the gallery has the modular CSS (.twod12-type on <html>): true | and shoots the roll dialog: true
