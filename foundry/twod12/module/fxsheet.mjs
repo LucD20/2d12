@@ -566,14 +566,24 @@ export function fxTabHtml(m) {
 /* ------------------------------------------------------------------ the events */
 /** What the item's own fields a control may change ("@field"). */
 const ITEM_FIELDS = { where: "s", hover: "s", automation: "s", automationNote: "s", isCondition: "b", valued: "b", selfApplied: "b", originFromUser: "b" };
-/** The update of one save: the rules, the Ends, what they compile to, the hover text built from them. Pure. */
+/** The update of one save: canonical rules, Ends, Lifecycle, Zone, and hover text built from them. Pure. */
 export function saveUpdate(rules, ends, host = "effect", names = {}, zone = null, where = "creature", action = null, lifecycle = null) {
-  const c = R.compile(rules, ends, host), clean = rules.map(R.normRule);
-  const upd = { "system.rules": clean, "system.rulesOn": true, "system.settings": c.settings, "system.autoHover": host === "effect" ? R.hoverCardText(clean, ends, { originName: "{origin}", names, host }) : R.hoverCardText(clean, {}, { originName: "its origin", names, host }).replace(/\s*Lasts until removed\.$/, "") };
-  if (host === "effect" && zone) { upd["system.zone"] = R.normZone(zone); if (where === "map") upd["system.autoHover"] = `${R.plainText(R.zoneSentence(zone, { originName: "{origin}", names, action }))} ${R.zoneEndsSentence(ends, { originName: "{origin}" })}`; }   // v0.0.327
+  const clean = rules.map(R.normRule), normE = R.normEnds(ends);
+  const upd = {
+    "system.rules": clean,
+    "system.rulesOn": true,
+    "system.autoHover": host === "effect"
+      ? R.hoverCardText(clean, normE, { originName: "{origin}", names, host })
+      : R.hoverCardText(clean, {}, { originName: "its origin", names, host }).replace(/\s*Lasts until removed\.$/, "")
+  };
+  if (host === "effect" && zone) {
+    upd["system.zone"] = R.normZone(zone);
+    if (where === "map") upd["system.autoHover"] = `${R.plainText(R.zoneSentence(zone, { originName: "{origin}", names, action }))} ${R.zoneEndsSentence(normE, { originName: "{origin}" })}`;
+  }
   if (host === "effect") {
-    Object.assign(upd, { "system.ends": R.normEnds(ends), "system.conditions": c.conditions, "system.linked": c.linked, "system.duration": c.duration, "system.expireOn": c.expireOn, "system.expireAll": c.expireAll,
-      "system.endsWithOrigin": c.endsWithOrigin, "system.whileSeen": c.whileSeen, "system.noReactions": c.noReactions, "system.loseAp": c.loseAp, "system.saveEnd": c.saveEnd });
+    const t = normE.time;
+    upd["system.ends"] = normE;
+    upd["system.duration"] = t.on ? { type: t.mode === "encounter" ? "" : t.mode, rounds: t.mode === "rounds" ? t.rounds : 1 } : { type: "", rounds: 1 };
     if (lifecycle) upd["system.lifecycle"] = R.normLifecycle(lifecycle);
   }
   return upd;
@@ -589,7 +599,9 @@ export async function dropInfo(doc) {
     return { name: doc.name, type: "action", cost: aps.length ? `${aps.join("/")}${s.reaction ? "R" : " AP"}` : "", freq: TWOD12.frequencies?.[s.frequency] ?? "", line };
   }
   if (doc.type === "effect") {
-    const src = s.isCondition && (s.whileSeen || s.endsWithOrigin || s.originFromUser) ? (/^(frightened|daunted)/i.test(doc.name) ? "of" : "by") : "";
+    const rs = (s.rules ?? []).map(R.normRule), en = R.normEnds(s.ends ?? {});
+    const usesOrigin = rs.some(r => r.gate?.sees || r.vs === "origin" || r.vs === "notorigin" || r.moveDir || (r.kind === "core" && r.behavior === "heldInReach") || (r.kind === "limit" && r.noReactions === "vsOrigin")) || en.originState.on || en.down.on;
+    const src = s.isCondition && usesOrigin ? (/^(frightened|daunted)/i.test(doc.name) ? "of" : "by") : "";
     return { name: doc.name, type: "effect", valued: !!s.valued, src };
   }
   return null;

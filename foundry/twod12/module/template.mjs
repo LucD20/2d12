@@ -4,7 +4,7 @@ const COLOR = 0xa88540;
 const MOVES = { walk: "Walk", fly: "Fly", swim: "Swim", climb: "Climb", crawl: "Crawl", burrow: "Burrow" };
 const key = c => `${c.i},${c.j}`;
 const size = () => canvas.grid.size;
-import { HT_PATTERNS, parsePatterns, patternText } from "./hazard.mjs";
+import { HT_PATTERNS, parsePatterns, patternText } from "./areafx.mjs";
 import { homePos } from "./lean.mjs";
 import { tokenDistance } from "./light.mjs";
 import { coverFromPoint, wallBlocks } from "./cover.mjs";
@@ -459,11 +459,20 @@ export async function startTemplate(cfg, ctx = {}) {
     const comb = game.combat?.combatants.find(c => c.tokenId === origin?.id);
     const cur = game.combat?.combatant;
     const flags = { twod12: { template: true, ...(placed.line ? { line: placed.line } : {}) } };   // a Line keeps { origin, target, value, side }: lineCellsFromFlag rebuilds it
-    if (hazard) {
+    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, time: { on: true, mode: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1) };
+    else if (hazard) {
       const actName = (() => { try { const f = ctx?.message?.getFlag?.("twod12", "action"); return fromUuidSync(f?.actorUuid)?.items?.get?.(f?.itemId)?.name ?? ""; } catch (e) { return ""; } })();
-      flags.twod12.ht = { patterns: data.ht, text: data.httext ?? "", originUuid: origin?.actor?.uuid ?? "", name: actName || cfg.source || "", cells: placed.cells.map(key), hits: {}, appearHandled: !!cfg.htSave };   // a Save Action makes the creatures inside save itself
+      const nm = actName || cfg.source || "";
+      const pats = new Set(data.ht ?? []);
+      flags.twod12.zone = {
+        name: nm || `${areaName(shape, n)}`,
+        adHoc: true,
+        cells: placed.cells.map(key),
+        originUuid: origin?.actor?.uuid ?? "",
+        originDisposition: Number(origin?.document?.disposition ?? 1),
+        rows: { ht: { on: true, who: "all", self: true, entering: pats.has("entering"), turn: pats.has("turn"), movement: pats.has("movement"), list: [], note: data.httext ?? "", appearHandled: !!cfg.htSave } }
+      };
     }
-    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, time: { on: true, mode: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1) };   // v0.0.327: the rounds it was given
     // The area starts when it is placed (reactions included); see registerEffectHooks for the countdown.
     if (timed) Object.assign(flags.twod12, {
       duration: { type: data.expire === "eot" ? "eot" : "rounds", rounds: data.rounds, expire: data.expire === "eot" ? "eot" : "" },
@@ -475,17 +484,15 @@ export async function startTemplate(cfg, ctx = {}) {
     const ownerUser = origin ? game.users?.find?.(u => !u.isGM && origin.testUserPermission?.(u, "OWNER")) : null;
     const rawColor = (ownerUser ?? game.user)?.color;
     const userColor = String(rawColor?.css ?? rawColor ?? "").trim() || "#4b86b4";
+    const htName = flags.twod12.zone?.adHoc ? flags.twod12.zone.name : "";
     const base = {
-      name: zone ? `${zone.name}${timed && data.rounds ? ` (${data.rounds} round${data.rounds === 1 ? "" : "s"})` : ""}` : hazard && flags.twod12.ht.name ? `${flags.twod12.ht.name} [HT: ${patternText(data.ht)}]` : `${hazard ? "[HT] " : ""}${difficult ? "Difficult " : ""}${areaName(shape, n)}`,
-      color: userColor,
+      name: zone ? `${zone.name}${timed && data.rounds ? ` (${data.rounds} round${data.rounds === 1 ? "" : "s"})` : ""}` : hazard && htName ? `${htName} [HT: ${patternText(data.ht)}]` : `${hazard ? "[HT] " : ""}${difficult ? "Difficult " : ""}${areaName(shape, n)}`,
+      color: zone?.outline || zone?.fill || userColor,
       visibility: zone?.show === false ? (CONST.REGION_VISIBILITY?.LAYER ?? 0) : (CONST.REGION_VISIBILITY?.ALWAYS ?? 2), flags
     };
     const core = { type: "modifyMovementCost", name: "Difficult Terrain", system: { difficulties } };
     const custom = { type: "difficultTerrain", name: "Difficult Terrain", system: { difficulties, targets: data.dfor, originDisposition: od } };
-    // Hazardous Terrain: its own behavior in the Region's Behaviors tab (what it does, its patterns, where it came from); without it, only the flags.
-    const htB = hazard && CONFIG.RegionBehavior?.dataModels?.hazard ? [{ type: "hazard", name: "Hazardous Terrain", system: { patterns: data.ht, text: data.httext ?? "", source: flags.twod12.ht.name ?? "" } }] : [];
-    const behaviorSets = (!difficult ? [[]] : data.dfor === "all" ? [[core]] : [[custom], [core]]).map(b => [...b, ...htB]);
-    if (htB.length) behaviorSets.push(!difficult ? [] : data.dfor === "all" ? [core] : [core]);   // if the behavior can't be made, the area still works
+    const behaviorSets = !difficult ? [[]] : data.dfor === "all" ? [[core]] : [[custom], [core]];
     const tryCreate = async shapes => {
       let last;
       for (const [k, behaviors] of behaviorSets.entries()) {

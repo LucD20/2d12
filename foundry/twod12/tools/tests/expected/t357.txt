@@ -1,0 +1,22 @@
+--- 1. Stage 0 canonical rules & Feature.hooks retirement
+stage0 JSON files with legacy hooks/settings: none
+all 15 canonical Stage 0 / class cards carry rules[] and zero hooks/settings: true 
+effectiveAp Roving Judgment (Judge 1 AP -> 0): 0 | Lean and Loose (Leaning 1 AP -> 0): 0
+reactionGuardRules Armor of Faith (divine / non-divine): 1 + @origin.pow / 0
+basicLineRules Sworn Blade + Steady Draw: Sworn Blade:strained:0, Steady Draw:strainedBefore:2
+evadeBonus Fleet: 1 | isDrifting: true | non-drifting: false
+stateBoonChips Cornered (bloodied Shove / healthy): Cornered+1 / 0
+startMasteryOf Shifting Aim: Shifting Aim:projectile:5 | escHooksOf Kindled Wrath + Thrill: allyState,damagedDown
+--- 2. Unified Details tab across all 8 item hosts & clean data.mjs / saveUpdate
+data.mjs rulesFields() on all 8 hosts: true | legacy fields gone: true
+_fxTab renders for all 7 non-action hosts: effect:true feature:true talent:true weapon:true armor:true gear:true species:true | Action mounts rulesTab: true
+saveUpdate canonical keys only: system.autoHover, system.duration, system.ends, system.lifecycle, system.rules, system.rulesOn | no legacy keys: true
+--- 3. Spatial unification (repeatable carries[], Guard-only Aura, reload-safe seedInside, unified Zone HT)
+aura.sourcesOf emits 3 carries + 1 draw-only Guard aura: 4 Item.fx1, Item.fx2, Item.fx3, (draw-only)
+areasNow includes Guard-only Aura: 1 Ward:guard=true
+zonePlan repeatable carries[]: ally gets Item.fx1+Item.fx3 | foe gets Item.fx2+Item.fx3
+reload-safe seedInside: tokIn seeded true | tokOut empty true | hazardIn (2,2)/(0,0): true false
+RegionBehavior hazard removed from system.json & en.json: true | template.mjs uses zone outline/fill color: true
+--- 4. All 6 retired legacy files deleted & zero stray references
+retired files deleted: true all 6 gone
+stray imports/references in module/ and templates/: none

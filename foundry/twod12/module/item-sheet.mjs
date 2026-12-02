@@ -15,7 +15,6 @@ import { buildWeaponCard } from "./preview.mjs";
 import { openWeaponGenerator } from "./gen.mjs";
 import { openActionGenerator } from "./genaction.mjs";
 import { enableDragging } from "./drag.mjs";
-import { effectSummary, familyColor } from "./fxdetails.mjs";
 import { applyTab, dragData } from "./sheet-common.mjs";
 import { attrLine, choicesToMake, freqOf, SECTION_FREQS } from "./classlevels.mjs";
 import { itemInfo } from "./classwindow.mjs";
@@ -24,12 +23,21 @@ import { prereqText, prereqLine } from "./talents.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
+const PASSIVE_HOSTS = ["feature", "talent", "weapon", "armor", "gear", "species"];
+const PASSIVE_HOST_HINTS = {
+  feature: "Active while owned. Each rule can also set when it works.",
+  talent: "Active while owned. Each rule can also set when it works.",
+  weapon: "Active while this weapon is wielded. Each rule can also set when it works.",
+  armor: "Active while this armor is worn. Each rule can also set when it works.",
+  gear: "Active while carried (quantity > 0). Each rule can also set when it works.",
+  species: "Active for creatures of this species. Each rule can also set when it works."
+};
+
 export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   _activeTab = "description";
-  // v0.0.324 (Lucas): the rules tab (Effects, Features, Talents) opens wider
   constructor(options = {}) {
-    if (["effect", "feature", "talent"].includes(options.document?.type)) options.position = { ...(options.position ?? {}), width: 680 };
-    if (options.document?.type === "action") options.position = { ...(options.position ?? {}), width: 900, height: 760 };   // v0.0.355 (PACK ACTION-SHEET): the page and the order of events
+    if (["effect", ...PASSIVE_HOSTS].includes(options.document?.type)) options.position = { ...(options.position ?? {}), width: 680 };
+    if (options.document?.type === "action") options.position = { ...(options.position ?? {}), width: 900, height: 760 };
     super(options);
   }
   static DEFAULT_OPTIONS = {
@@ -45,12 +53,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       openGenerator: TwoD12ItemSheet.openGenerator,
       generateWeapon: TwoD12ItemSheet.generateWeapon,
       createTechnique: TwoD12ItemSheet.createTechnique,
-      addDefense: TwoD12ItemSheet.addDefense,
-      removeDefense: TwoD12ItemSheet.removeDefense,
-      removeSetting: TwoD12ItemSheet.removeSetting,
-      addTalentMod: TwoD12ItemSheet.addTalentMod,
       createLinkedAction: TwoD12ItemSheet.createLinkedAction,
-      removeTalentMod: TwoD12ItemSheet.removeTalentMod,
       togglePrereqMode: TwoD12ItemSheet.togglePrereqMode,
       removePrereq: TwoD12ItemSheet.removePrereq,
       editLevels: TwoD12ItemSheet.editLevels,
@@ -67,6 +70,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       t = it.type;
     const TE = foundry.applications.ux.TextEditor.implementation;
     const link = async (uuid, extra = {}) => ({ uuid, name: (await fromUuid(uuid))?.name ?? "(missing item)", ...extra });
+    const isPassive = PASSIVE_HOSTS.includes(t);
     return Object.assign(ctx, {
       item: it,
       system: s,
@@ -75,32 +79,27 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       // v0.0.291 (PACK NPC-SHEET): the Basic attack's rating and the average it suggests (the NPC's role and Stage)
       basicRatings: Object.fromEntries(Object.entries(TWOD12.npcRatings).filter(([k]) => it.parent?.system?.role !== "minion" || k !== "extreme").map(([k, v]) => [k, v.label])),
       basicSuggest: t === "action" && it.parent?.type === "npc" ? npcActionSuggest(it.parent.system, s) : "",   // v0.0.407: the turn budget at Stage 0
-      // v0.0.172: the help tips (the grey hints) of the Action and Talent sheets can be hidden, like the Effect's (one choice per user, for both sheets).
-      helpable: t === "talent",   // v0.0.374: the Class's help is the ? on the tab bar (frQ)   // v0.0.355: the Action's help is the ? on the tab bar (the rules tabs' way)
+      // v0.0.172: the help tips (the grey hints) of the Talent sheet can be hidden.
+      helpable: t === "talent",
       sheetHelp: (() => { try { return game.settings.get("twod12", "sheetHelp") !== false; } catch (e) { return true; } })(),
       rawCard: t === "action" ? (this._soloCard = await (await import("./actioncard.mjs")).buildSoloCard(it)) : t === "weapon" ? await buildWeaponCard(it) : "",   // v0.0.322: the new card
       categoryShown: categoryText(s),
       enriched: await TE.enrichHTML(s.description ?? "", { relativeTo: it }),
       vsChoices: TWOD12.vsChoices,
       attrChoices: TWOD12.attributes,
-      defensesList: t === "feature" ? s.defenses.map((d, i) => ({ i, attr: d.attr, bonus: d.bonus, tags: d.tags })) : [],
-      ...(t === "effect" ? this._effectContext(s) : ["feature", "talent"].includes(t) ? this._passiveContext() : {}),
-      // v0.0.323 (PACK EFFECT-SHEET): the new Details tab (fxsheet.mjs), and the ? on the tab bar
-      fxHost: ["effect", "feature", "talent", "action"].includes(t),
-      frQ: ["effect", "feature", "talent", "action", "class"].includes(t),   // v0.0.374: the ? on the tab bar (the Class too)
-      fxTab: ["effect", "feature", "talent"].includes(t) ? await this._fxTab() : "",
+      // Pack 3 (v0.0.607): unified canonical Details rules editor across all 8 item hosts
+      fxHost: t === "effect" || t === "action" || isPassive,
+      frQ: ["effect", ...PASSIVE_HOSTS, "action", "class"].includes(t),
+      fxTab: (t === "effect" || isPassive) ? await this._fxTab() : "",
       // v0.0.355 (PACK ACTION-SHEET): the Action's Details tab (actionsheet.mjs; Lucas's mockup A2)
       actionTab: t === "action" ? await this._actionTab() : "",
-      // v0.0.333 (PACK RWI): an armor's (while worn) or a weapon's (while wielded) Immune / Resist / Weak lines, edited in the pick window
-      dmgLinesHtml: ["armor", "weapon"].includes(t) ? (await import("./dmglines.mjs")).itemDamageHtml(this.item, { editable: this.isEditable }) : "",
       fxHeadLine: t === "effect" ? (this._fxExtra?.()?.headLine ?? "") : "",
-      isPassiveHost: ["feature", "talent"].includes(t),
+      isPassiveHost: isPassive,
+      passiveHostHint: PASSIVE_HOST_HINTS[t] ?? "",
       freqChoices: TWOD12.frequencies,
       reactionKinds: { interrupt: "Interrupt", trigger: "Trigger" },
       moments: TWOD12.moments,   // v0.0.261
       momentUsedOn: TWOD12.momentTargets,   // v0.0.272 (named so: the template test reads "Targets" as the Targets field)
-      condRows: (s.conditions ?? []).map((c, i) => ({ i, name: c.name, value: c.value, valued: !!c.valued, mode: c.mode || "set" })),
-      riderModes: { set: "the highest counts", increase: "increase the value" },
       isTalent: t === "talent",
       autoRanks: TWOD12.automationRanks,
       // v0.0.186: the Talent's Category and Prerequisites as data (talents.mjs).
@@ -112,18 +111,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         prereqShown: prereqLine(s),
         talentNames: [...new Set([...(game.items ?? [])].filter(i => i.type === "talent").map(i => i.name))].sort()
       } : {}),
-      hasMods: t === "talent" || (t === "action" && s.modifiers.length > 0),   // v0.0.355 (the audit's D25): a Talent's piece; on an Action only while it has some
-      talentMods:
-        t === "talent" || t === "action"
-          ? s.modifiers.map((m, i) => ({
-              i,
-              spec: m.spec,
-              critical: m.critical,
-              effects: m.effects,
-              always: m.when === "always",
-              outOfTurn: m.when === "outOfTurn"
-            }))
-          : [],
       talentTraits: t === "talent" ? Object.entries(TWOD12.actionTraits).map(([key, label]) => ({ key, label, checked: s.traits.has(key) })) : [],
       isSpecies: t === "species",
       steadinessChoices: [0, 1, 2, 3, 4].map(v => ({ v, on: Number(s.steadiness ?? 0) === v })),
@@ -138,14 +125,11 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isFeature: t === "feature",
       isEffect: t === "effect",
       styled: t !== "species",   // v0.0.168: the sheet's look (parchment, dark text); v0.0.185: Class too, Species keeps the old one until it is redone
-      durationChoices: TWOD12.durationTypes,
       weaponUses: TWOD12.weaponUses,   // v0.0.207
-      // v0.0.355 (the audit's D38): the old settings rows (settingsList) were built on every render and read by no template since v0.0.323: gone
       isAction: t === "action",
       isWeapon: t === "weapon",
       isArmor: t === "armor",
       isGear: t === "gear",
-      escChoices: { 0: "always", 1: "while its owner's Escalation is 1 or more", 2: "while its owner's Escalation is 2 or more", 3: "while its owner's Escalation is 3" },
       weaponThrown: t === "weapon" && !!it.system.traits?.has?.("thrown"),
       armorCategories: { light: "Light (Armor 12)", medium: "Medium (Armor 13)", heavy: "Heavy (Armor 14)" },
       attrValues: Object.entries(TWOD12.attributes).map(([k, label]) => ({ key: k, label, value: s.attributes?.[k] ?? 0 })),
@@ -224,30 +208,30 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     };
   }
 
-  /** A Feature's or Talent's passive: the same sentences as an Effect's settings. */
-  /** v0.0.323 (PACK EFFECT-SHEET): the model of the new Details tab: the rules, the names and details of what was dropped, the origin, the help. */
+  /** Canonical Details rules tab context for all 8 item hosts (fxsheet.mjs). */
   async _fxTab() {
     const it = this.item, s = it.system, host = it.type;
     const { fxTabHtml, dropInfo } = await import("./fxsheet.mjs");
     const plain = r => (typeof r?.toObject === "function" ? r.toObject() : r);
     const rules = (s.rules ?? []).map(plain);
     const refs = new Set();
+    const addInsideRefs = ins => {
+      if (!ins) return;
+      if (ins.carry?.fx) refs.add(ins.carry.fx);
+      if (ins.carry2?.fx) refs.add(ins.carry2.fx);
+      for (const c of ins.carries ?? []) if (c?.fx) refs.add(c.fx);
+      if (ins.ht?.gives?.fx) refs.add(ins.ht.gives.fx);
+    };
     for (const r of rules) {
       if (r?.item) refs.add(r.item);
-      if (r?.carry?.fx) refs.add(r.carry.fx);
+      if (r?.fx) refs.add(r.fx);
       for (const d of r?.dmg?.list ?? []) if (d.fx) refs.add(d.fx);
-      if (r?.setting?.fxUuid) refs.add(r.setting.fxUuid);
-      for (const k of ["carry"]) if (r?.inside?.[k]?.fx) refs.add(r.inside[k].fx);
-      if (r?.inside?.ht?.gives?.fx) refs.add(r.inside.ht.gives.fx);
+      addInsideRefs(r?.inside);
     }
-    // v0.0.327 (PACK ZONE): the Zone's dropped Effects, and the Action that places it ("From the Action")
     const zone = host === "effect" ? (s.zone ?? {}) : {};
-    if (zone.inside?.carry?.fx) refs.add(zone.inside.carry.fx);
-    if (zone.inside?.carry2?.fx) refs.add(zone.inside.carry2.fx);   // v0.0.351
-    if (zone.inside?.ht?.gives?.fx) refs.add(zone.inside.ht.gives.fx);
+    addInsideRefs(zone.inside);
     const items = {};
     for (const u of refs) { try { const d = /^(Compendium|Item|Actor|Scene)\./.test(u) ? await fromUuid(u) : null; const inf = await dropInfo(d); if (inf) items[u] = inf; } catch (e) { /* gone */ } }
-    // a granted Action given by name (an older setting): find it on the creature or in the world for its card line
     for (const r of rules) if (r?.kind === "grant" && !r.item && r.itemName && !items[`name:${r.itemName}`]) {
       const d = it.parent?.items?.getName?.(r.itemName) ?? game.items?.getName?.(r.itemName);
       if (d) { const inf = await dropInfo(d); if (inf) items[`name:${r.itemName}`] = inf; }
@@ -259,13 +243,13 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     this._fr ??= { sel: "", own: false, names: {} };
     const onMap = host === "effect" && s.where === "map";
     const zoneAction = onMap ? await (await import("./zone.mjs")).actionPlacing(it.getFlag?.("twod12", "effectUuid") || it.getFlag?.("core", "sourceId") || it._stats?.compendiumSource || it.uuid) : null;
-    this._fr.zoneAction = zoneAction;   // v0.0.327: a save writes the Action's Area line into the hover text (v0.0.328: after it is declared; before, every rules window failed to open)
+    this._fr.zoneAction = zoneAction;
     return fxTabHtml({
       where: onMap ? "map" : "creature", zone, zoneAction, canPlace: onMap && !!canvas?.ready && game.user.isGM,
-      host, name: it.name, rules, ends: s.ends ?? {}, sel: this._fr.sel, own: this._fr.own, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,
+      host, name: it.name, rules, ends: s.ends ?? {}, lifecycle: s.lifecycle ?? {}, sel: this._fr.sel, own: this._fr.own, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,
       originName: extra.originName ?? "", applied: extra.applied ?? null, hover: s.hover ?? "", help, lightAnims: anims, valuedHost: !!s.valued,
       auto: { rank: s.automation ?? "", note: s.automationNote ?? "", ranks: Object.entries(TWOD12.automationRanks ?? {}) },
-      adv: { isCondition: !!s.isCondition, valued: !!s.valued, selfApplied: !!s.selfApplied, originFromUser: !!s.originFromUser }
+      adv: { isCondition: !!s.isCondition, valued: !!s.valued, selfApplied: !!s.selfApplied }
     });
   }
 
@@ -314,41 +298,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     await placeZoneItem(this.item);   // v0.0.329: shared with dropping the Effect on the map
   }
 
-  _passiveContext() {
-    let help = false;
-    try { help = !!game.settings.get("twod12", "effectHelp"); } catch (e) { /* not registered yet */ }
-    return { fxHelp: help, whoChoices: { false: "by this creature", true: "against this creature" } };
-  }
-
-  /** The Details tab of an Effect: the sentences, the "In short" line and the chips of how it ends (fxdetails.mjs). */
-  _effectContext(s) {
-    let help = false;
-    try {
-      help = !!game.settings.get("twod12", "effectHelp");
-    } catch (e) {
-      /* not registered yet */
-    }
-    const ex = new Set(s.expireOn);
-    return {
-      fxHelp: help,
-      fxSummary: effectSummary(s),
-      kindChoices: { effect: "an effect", condition: "a condition" },
-      kindVal: s.isCondition ? "condition" : "effect",
-      selfChoices: { target: "the target", user: "the user" },
-      selfVal: s.selfApplied ? "user" : "target",
-      whoChoices: { false: "by this creature", true: "against this creature" },
-      durationWords: { "": "until removed", eot: "until the end of its turn (EoT)", rounds: "for", fading: "Fading (its value the rounds left)" },
-      isRounds: s.duration.type === "rounds",
-      roundsWord: s.duration.rounds === 1 ? "round" : "rounds",
-      expireAllChoices: { any: "any", all: "all" },
-      expireAllVal: s.expireAll ? "all" : "any",
-      expireChips: [...ex].map(key => ({ key, label: TWOD12.traits[key] ?? key, color: familyColor(key) })),
-      expireOptions: Object.entries(TWOD12.actionTraits)
-        .filter(([k]) => !ex.has(k))
-        .map(([key, label]) => ({ key, label }))
-    };
-  }
-
   _onRender(context, options) {
     super._onRender?.(context, options);
     // v0.0.190 (Lucas): a locked compendium's item (read-only) still opens its Details tab: Foundry disables every button of a read-only
@@ -357,27 +306,11 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     this.element.classList.toggle("twod12-styled", this.item.type !== "species");   // v0.0.168 (system.css "Item sheets")
     applyTab(this);
     enableDragging(this);
-    // v0.0.333 (PACK RWI): the "Damage lines" list: + Add and a chip (edit or remove) open the pick window
-    this.element.querySelectorAll("[data-dl-add], [data-dl-edit]").forEach(b => b.addEventListener("click", async ev => {
-      ev.preventDefault();
-      const { editDamageLine } = await import("./dmglines.mjs"), d = b.dataset;
-      await editDamageLine(this.item, b.hasAttribute("data-dl-edit") ? { kind: d.kind, code: d.sub, value: d.value === "" ? null : Number(d.value) } : null);
-    }));
-    this.element.querySelectorAll("details.setting").forEach(d =>
-      d.addEventListener("toggle", () => {
-        this._openSettings ??= new Set();
-        const i = Number(d.dataset.i);
-        if (d.open) this._openSettings.add(i);
-        else this._openSettings.delete(i);
-      })
-    );
-    this._effectListeners();
-    // v0.0.323 (PACK EFFECT-SHEET): the new Details tab, and the ? that shows its help texts
+    // Unified canonical Details rules editor across all 8 item hosts
     const frTab = this.element.querySelector(".fr-tab");
-    // v0.0.355 (PACK ACTION-SHEET): an Action's tab wires itself; its rules list is the nested one (.as-rules)
     const asTab = this.element.querySelector(".as-tab");
     if (asTab) { import("./actionsheet.mjs").then(m => m.wireActionTab(this, this.element)); const inner = this.element.querySelector(".as-rules"); if (inner?.querySelector(".fr-tab")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, inner)); }
-    else if (frTab && !frTab.classList.contains("cls2")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, this.element));   // v0.0.374: the Class's tab borrows the look only
+    else if (frTab && !frTab.classList.contains("cls2")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, this.element));
     this.element.querySelector("[data-fr-q]")?.addEventListener("click", async ev => {
       ev.preventDefault();
       const on = !this.element.querySelector(".fr-tab")?.classList.contains("fr-helpon");
@@ -402,32 +335,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         await this.item.update({ [`system.${set}`]: keys });
       })
     );
-    this.element.querySelectorAll("[data-sfield]").forEach(el =>
-      el.addEventListener("change", async () => {
-        const arr = foundry.utils.deepClone(this.item.toObject().system.settings);
-        arr[Number(el.dataset.sfield)][el.dataset.field] =
-          el.type === "checkbox"
-            ? el.checked
-            : "bool" in el.dataset
-              ? el.value === "true"
-              : el.type === "number"
-                ? ("signed" in el.dataset ? Math.trunc(Number(el.value)) || 0 : Math.max(0, Number(el.value) || 0))
-                : el.value;
-        await this.item.update({ "system.settings": arr });
-      })
-    );
-    this.element.querySelectorAll("[data-sset]").forEach(el =>
-      el.addEventListener("change", async () => {
-        const i = Number(el.dataset.sset),
-          field = el.dataset.field || "attrs";
-        const keys = [...this.element.querySelectorAll(`[data-sset="${i}"][data-field="${field}"], [data-sset="${i}"]:not([data-field])`)]
-          .filter(c => (c.dataset.field || "attrs") === field && c.checked)
-          .map(c => c.dataset.key);
-        const arr = foundry.utils.deepClone(this.item.toObject().system.settings);
-        arr[i][field] = keys;
-        await this.item.update({ "system.settings": arr });
-      })
-    );
     // v0.0.186: a Talent's Prerequisite rows (a new kind starts with its own default: Level 1, an Attribute at 1).
     this.element.querySelectorAll("[data-pfield]").forEach(el =>
       el.addEventListener("change", async () => {
@@ -445,49 +352,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       arr.push({ kind, name: "", value: ["level", "attribute"].includes(kind) ? 1 : 0 });
       await this.item.update({ "system.prereqs": arr });
     });
-    this.element.querySelectorAll("[data-dfield]").forEach(el =>
-      el.addEventListener("change", async () => {
-        const arr = foundry.utils.deepClone(this.item.toObject().system.defenses);
-        arr[Number(el.dataset.dfield)][el.dataset.field] = el.type === "number" ? Number(el.value) || 0 : el.value;
-        await this.item.update({ "system.defenses": arr });
-      })
-    );
-    this.element.querySelectorAll("[data-cfield]").forEach(el =>
-      el.addEventListener("change", async () => {
-        // the value of a condition this effect applies
-        const arr = foundry.utils.deepClone(this.item.toObject().system.conditions);
-        arr[Number(el.dataset.cfield)].value = Math.max(1, Math.trunc(Number(el.value)) || 1);
-        await this.item.update({ "system.conditions": arr });
-      })
-    );
-    this.element.querySelectorAll("[data-cmode]").forEach(el =>
-      el.addEventListener("change", async () => {
-        // "The highest counts" or "Increase the value"
-        const arr = foundry.utils.deepClone(this.item.toObject().system.conditions);
-        arr[Number(el.dataset.cmode)].mode = el.value === "increase" ? "increase" : "set";
-        await this.item.update({ "system.conditions": arr });
-      })
-    );
-    this.element.querySelectorAll("[data-cdel]").forEach(el =>
-      el.addEventListener("click", async () => {
-        const arr = foundry.utils.deepClone(this.item.toObject().system.conditions);
-        arr.splice(Number(el.dataset.cdel), 1);
-        await this.item.update({ "system.conditions": arr });
-      })
-    );
-    this.element.querySelectorAll("[data-sfx]").forEach(zone => {
-      zone.addEventListener("dragover", ev => ev.preventDefault());
-      zone.addEventListener("drop", async ev => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const data = dragData(ev);
-        const doc = data?.uuid ? await fromUuid(data.uuid) : null;
-        if (!doc || doc.type !== "effect") return ui.notifications.warn("Drop an Effect here.");
-        const arr = foundry.utils.deepClone(this.item.toObject().system.settings);
-        arr[Number(zone.dataset.sfx)].fxUuid = doc.uuid;
-        await this.item.update({ "system.settings": arr });
-      });
-    });
     this.element.querySelectorAll(".drop-zone").forEach(zone => {
       zone.addEventListener("dragover", ev => ev.preventDefault());
       zone.addEventListener("drop", async ev => {
@@ -500,94 +364,10 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         const list = zone.dataset.list === "escalation" ? (doc.type === "feature" ? "escPassives" : "escActives") : zone.dataset.list;
         const arr = foundry.utils.deepClone(this.item.toObject().system[list]);
         if (["repertoire", "escPassives", "escActives"].includes(list) && arr.includes(doc.uuid)) return ui.notifications.info(`${doc.name} is already in the list.`);
-        if (list === "conditions" && !doc.system?.isCondition) return ui.notifications.warn("Drop a condition here (from the Conditions compendium).");
-        arr.push(
-          list === "features"
-            ? { uuid: doc.uuid, level: 1 }
-            : list === "conditions"
-              ? { uuid: doc.uuid, name: doc.name, value: 1, valued: !!doc.system?.valued, mode: "set" }
-              : doc.uuid
-        );
+        arr.push(list === "features" ? { uuid: doc.uuid, level: 1 } : doc.uuid);
         await this.item.update({ [`system.${list}`]: arr });
       });
     });
-  }
-
-  /** The controls of an Effect's Details tab that have no form name: the sentences' selects, the trait chips and the help toggle. */
-  _effectListeners() {
-    const root = this.element,
-      it = this.item;
-    const on = (sel, ev, fn) => root.querySelectorAll(sel).forEach(el => el.addEventListener(ev, e => fn(el, e)));
-    const settings = () => foundry.utils.deepClone(it.toObject().system.settings);
-    on("[data-fxhelp]", "change", async el => {
-      root.querySelector(".fxd")?.classList.toggle("help-on", el.checked);
-      try {
-        await game.settings.set("twod12", "effectHelp", el.checked);
-      } catch (e) {
-        /* not registered */
-      }
-    });
-    on("[data-fxkind]", "change", el => it.update({ "system.isCondition": el.value === "condition" }));
-    on("[data-fxself]", "change", el => it.update({ "system.selfApplied": el.value === "user" }));
-    on("[data-fxadd]", "change", async el => {
-      const type = el.value;
-      el.value = "";
-      if (!type) return;
-      if (type === "condition") return ui.notifications.info("Drag a condition from the Conditions compendium onto the dashed box under the settings.");
-      await this._addSetting(type);
-    });
-    on("[data-padd]", "change", async el => {
-      if (!el.value) return;
-      const arr = settings(),
-        x = arr[Number(el.dataset.padd)],
-        f = el.dataset.field;
-      x[f] = [...new Set([...(x[f] ?? []), el.value])];
-      await it.update({ "system.settings": arr });
-    });
-    on("[data-prem]", "click", async el => {
-      const arr = settings(),
-        x = arr[Number(el.dataset.prem)],
-        f = el.dataset.field;
-      x[f] = (x[f] ?? []).filter(k => k !== el.dataset.key);
-      await it.update({ "system.settings": arr });
-    });
-    on("[data-pshow]", "click", (el, e) => {
-      e.preventDefault();
-      (this._shownPreds ??= new Set()).add(`${el.dataset.pshow}:${el.dataset.field}`);
-      this.render();
-    });
-    on("[data-eadd]", "change", el => el.value && it.update({ "system.expireOn": [...new Set([...it.system.expireOn, el.value])] }));
-    on("[data-erem]", "click", el => it.update({ "system.expireOn": [...it.system.expireOn].filter(k => k !== el.dataset.erem) }));
-    on("[data-expireall]", "change", el => it.update({ "system.expireAll": el.value === "all" }));
-  }
-
-  /** A new setting starts open; the others keep their state. */
-  async _addSetting(type) {
-    const arr = foundry.utils.deepClone(this.item.toObject().system.settings);
-    arr.push({
-      type,
-      attrs: [],
-      title: "",
-      text: "",
-      bright: 0,
-      dim: 0,
-      color: "",
-      boons: 0,
-      banes: 0,
-      predicate: "",
-      all: [],
-      any: [],
-      none: [],
-      dmg: "",
-      dmgPool: "B",
-      dmgSub: "",
-      tiers: ["t1", "t2", "t3"],
-      fxUuid: "",
-      defKind: "all",
-      defValue: 1
-    });
-    (this._openSettings ??= new Set()).add(arr.length - 1);
-    await this.item.update({ "system.settings": arr });
   }
 
   /** Average and expected damage need the actor: its wielded or linked weapon, attribute and attack modifier. */
@@ -664,16 +444,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     arr.splice(Number(target.dataset.index), 1);
     await this.item.update({ "system.prereqs": arr });
   }
-  static async addDefense() {
-    const arr = foundry.utils.deepClone(this.item.toObject().system.defenses);
-    arr.push({ attr: "body", bonus: 1, tags: "" });
-    await this.item.update({ "system.defenses": arr });
-  }
-  static async removeDefense(event, target) {
-    const arr = foundry.utils.deepClone(this.item.toObject().system.defenses);
-    arr.splice(Number(target.dataset.index), 1);
-    await this.item.update({ "system.defenses": arr });
-  }
   static switchTab(event, target) {
     this._activeTab = target.dataset.tabTarget;
     applyTab(this);
@@ -723,34 +493,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     }
     a?.sheet.render(true);
     if (a) await openActionGenerator({ item: a });
-  }
-
-  /** Talents that modify other Actions: add and remove a row. */
-  static async addTalentMod() {
-    const list = this.item.system.modifiers.map(m => ({ ...m }));
-    list.push({ spec: "", when: "always", critical: "", effects: "" });
-    await this.item.update({ "system.modifiers": list });
-  }
-  static async removeTalentMod(event, target) {
-    const i = Number(target.dataset.index);
-    await this.item.update({ "system.modifiers": this.item.system.modifiers.map(m => ({ ...m })).filter((m, k) => k !== i) });
-  }
-
-  static async removeSetting(event, target) {
-    event?.preventDefault?.();
-    event?.stopPropagation?.(); // the button sits in the setting's summary: don't toggle it
-    const i = Number(target.dataset.index);
-    const arr = foundry.utils.deepClone(this.item.toObject().system.settings);
-    arr.splice(i, 1);
-    const shift = k => (k > i ? k - 1 : k); // the open settings and the opened chip rows follow the ones after it
-    this._openSettings = new Set([...(this._openSettings ?? [])].filter(k => k !== i).map(shift));
-    this._shownPreds = new Set(
-      [...(this._shownPreds ?? [])]
-        .map(k => k.split(":"))
-        .filter(([n]) => Number(n) !== i)
-        .map(([n, f]) => `${shift(Number(n))}:${f}`)
-    );
-    await this.item.update({ "system.settings": arr });
   }
   /** The Steadiness buttons of a species (0 to 4). */
   static async setSteadiness(event, target) { await this.item.update({ "system.steadiness": Number(target.dataset.v) || 0 }); }

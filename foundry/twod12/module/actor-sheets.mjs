@@ -45,7 +45,7 @@ import { addBasicActions, missingBasic } from "./basic.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { applyTab, durationText, dragData } from "./sheet-common.mjs";
 import { hoverOf, fxTipHtml, tipAttrs, renderSoon, logOnlyChange } from "./util.mjs";
-import { effectWhat } from "./fxdetails.mjs";   // v0.0.267
+import { effectWhat, itemRules } from "./rulequery.mjs";
 import { WEAPON_WHERE, ARMOR_WHERE, weaponWhere, armorWhere, weaponMove, armorMove, handsFor, tierBoxes, handSlots, whereButtons, freeHandFor, useButtons, handOf, HAND_LABEL, handButtonsFor, freeHandButtons, oneHandedTwoHander } from "./loadout.mjs";
 import { ensureHandsFor, releaseOptions, applyRelease, applyRegrip } from "./hands.mjs";
 import { passiveSources } from "./passives.mjs";
@@ -166,11 +166,12 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const idx = id => { const k = order.indexOf(id); return k < 0 ? 9999 : k; };
     const short = t => (t.length > 80 ? `${t.slice(0, 78).trim()}\u2026` : t);
     const tipOf = it => hoverOf(it.system?.hover, it.system?.description);
-    const passive = it => (it.system?.settings ?? []).length > 0;
-    const minEsc = it => Math.max(0, ...(it.system?.settings ?? []).map(x => Number(x.minEscalation) || 0));
+    const rulesOf = it => itemRules(it.system, it.type);
+    const passive = it => rulesOf(it).length > 0;
+    const minEsc = it => Math.max(0, ...rulesOf(it).map(x => Number(x.gate?.minEsc ?? x.minEsc) || 0));
     const subRow = it => (it.type === "action" ? this._actionRow(it) : {
       id: it.id, name: it.name, costLabel: passive(it) ? "Passive" : (it.type === "talent" ? "Talent" : "Feature"), fq: KIND_LINE[it.type] ?? KIND_LINE.feature,
-      range: (it.system?.settings ?? []).filter(x => x.type === "aura").map(x => `Aura ${x.auraSize}`).join(", ") || "\u2014",
+      range: rulesOf(it).filter(x => x.kind === "aura").map(x => `Aura ${x.size}`).join(", ") || "\u2014",
       freqText: minEsc(it) ? `From Esc. ${minEsc(it)}` : "\u2014", open: !!this._open?.has(it.id), chips: []
     });
     // What an item gave: its own Actions, and what was chosen with it (with the Actions of a chosen Feature or Talent).
@@ -207,7 +208,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const escNow = Number(a.system.escalation) || 0;
     const escCards = [];
     const escCard = async it => {
-      const cost = Number(it.system?.escalation) || 0, min = Math.min(...(it.system?.settings ?? []).map(x => Number(x.minEscalation) || 0).filter(n => n > 0), 99);
+      const cost = Number(it.system?.escalation) || 0, min = Math.min(...rulesOf(it).map(x => Number(x.gate?.minEsc ?? x.minEsc) || 0).filter(n => n > 0), 99);
       const at = it.type === "action" ? cost : (min < 99 ? min : 0);
       const detail = it.type === "action" ? `needs Escalation ${cost}` : (at ? `works at Escalation ${at}+` : "always on");   // v0.0.289: nothing spends Escalation
       const c = await card(it, { kind: it.type === "action" ? "Active" : "Passive", detail, rows: it.type === "action" ? [it, ...kidsOf(it)] : undefined });
@@ -453,7 +454,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const training = TWOD12.armors[s.armorTraining]?.rank ?? 3;
     const armorRow = ar => {
       const cat = TWOD12.armors[ar.system.category] ?? { label: "", value: 0 }, bonus = Number(ar.system.bonus) || 0, where = armorWhere(ar);
-      return { id: ar.id, name: ar.name, where, dropped: where === "dropped", sub: [cat.label, ar.system.properties || ""].filter(Boolean).join(" \u00b7 "),
+      return { id: ar.id, name: ar.name, where, dropped: where === "dropped", sub: cat.label,
         boxes: [{ l: "Armor", v: TWOD12.defenseBase + (cat.value ?? 0) + bonus }, { l: "Ward", v: `+${Number(ar.system.ward) || 0}` }],
         seg: whereButtons("armor", where),
         untrained: isPc && where === "worn" && (cat.rank ?? 0) > training };

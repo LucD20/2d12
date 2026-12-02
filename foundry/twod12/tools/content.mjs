@@ -539,7 +539,7 @@ FX("Radiant Zeal", "icons/svg/sun.svg", fxSys(
 ));
 add("features", "feature", "Aegis", "icons/svg/shield.svg", { category: "Paladin Feature", level: 1, description: "<p>At the start of each encounter, choose one ally. While you are within 3 squares of them, you and they gain 1 Boon on Saves. (Not automated: choose the ally and add the Boon by hand.)</p>" });
 add("features", "feature", "Mercy's Reward", "icons/svg/regen.svg", { category: "Paladin Feature", level: 1, description: "<p>When you heal an ally with Lay On Hands, your next Smite is Empowered 2. It is used up by that Smite. (Not automated.)</p>" });
-add("features", "feature", "Divine Vigil", "icons/svg/aura.svg", { category: "Paladin Escalation", level: 1, description: "<p>While your Escalation is 2 or more, you and your allies in an Aura 3 around you gain 1 Boon on Saves against [Fear] Actions.</p>", settings: [{ type: "aura", auraSize: 3, auraWho: "allies", auraSelf: true, auraOutline: "#d4a62a", auraFill: "#d4a62a", fxUuid: uuidOf("effects", "Divine Vigil (Boon against Fear)"), minEscalation: 2 }] });
+add("features", "feature", "Divine Vigil", "icons/svg/aura.svg", { category: "Paladin Escalation", level: 1, description: "<p>While your Escalation is 2 or more, you and your allies in an Aura 3 around you gain 1 Boon on Saves against [Fear] Actions.</p>", rulesOn: true, rules: [{ id: "r0", kind: "aura", size: "3", show: true, outline: "#d4a62a", fill: "#d4a62a", gate: { minEsc: 2 }, inside: { carry: { on: true, who: "allies", self: true, fx: uuidOf("effects", "Divine Vigil (Boon against Fear)") } } }] });
 add("features", "feature", "Avenger's Oath", "icons/svg/sword.svg", { category: "Paladin Escalation", level: 1, description: "<p>While your Escalation is 2 or more, when an ally within 5 squares becomes Bloodied, you gain 1 Boon on your next [Strike] Action. (Not automated.)</p>" });
 
 // Actions: the picks
@@ -600,7 +600,7 @@ add("effects", "effect", "Twin Shot", "icons/svg/target.svg", fxSys(
   { selfApplied: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["strike"] } } }) }
 ), "Archer");
 add("actions", "action", "Perfect Shot", "icons/svg/target.svg", {"category": "Archer Escalation", "level": 1, "traits": ["focus"], "frequency": "round", "distance": "self", "escalation": 3, versions: [noRoll(0, "Your next [Projectile, Strike] is Favored and Empowered 2, and ignores Cover.")] }, "Archer");
-add("features", "feature", "Bow Mastery", "icons/svg/target.svg", { category: "Archer Feature", level: 1, description: "<p>Choose one Projectile weapon, such as a bow or a crossbow. You start with **3 Mastery** with it, so its Weapon Technique is unlocked (see Mastery).</p>", settings: [sMastery("projectile", 3)] }, "Archer");
+add("features", "feature", "Bow Mastery", "icons/svg/target.svg", { category: "Archer Feature", level: 1, description: "<p>Choose one Projectile weapon, such as a bow or a crossbow. You start with **3 Mastery** with it, so its Weapon Technique is unlocked (see Mastery).</p>", rulesOn: true, rules: [{ id: "r0", kind: "modact", mode: "mastery", mprop: "projectile", mval: 3 }] }, "Archer");
 add("features", "feature", "Patient Hunter", "icons/svg/target.svg", { category: "Archer Escalation", level: 1, description: "<p>While your Escalation is 2 or more, if you have not left your square since the start of your last turn, gain 1 Boon on [Projectile, Strike] Actions until you leave your square.</p>" }, "Archer");
 add("effects", "effect", "Harried", "icons/svg/downgrade.svg", fxSys(
   "<p>1 Bane on [Strike] Actions (Harrying Shots, EoT).</p>",
@@ -732,8 +732,8 @@ const pc = ({ name, token = "", img, species, chosen, cls, attrs, picks, level =
   if (armor) items.push(copyDoc(name, "armor", armor, {}, { worn: true }));
   // v0.0.331: the Mastery tab's entry for the weapon (mastery.mjs: flags twod12.mastery by kind), and a Starting Mastery already chosen (Sharpshooter: 3)
   const mkey = String(weapon).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  // v0.0.412: the Starting Mastery its Feature's setting gives (the Archer's Shifting Aim: 5 with one Projectile weapon)
-  const startValue = start ? (docOf("feature", start).system.settings ?? []).find(x => x.type === "mastery")?.mstValue ?? 0 : 0;
+  const startSys = start ? docOf("feature", start).system : null;
+  const startValue = startSys ? ((startSys.rules ?? []).find(r => r.kind === "modact" && r.mode === "mastery")?.mval ?? (startSys.settings ?? []).find(x => x.type === "mastery")?.mstValue ?? 0) : 0;
   const flags = { twod12: { mastery: { [mkey]: { name: weapon, value: startValue } }, ...(start ? { startMastery: { [idOf("Item", `${name}:feature:${start}`)]: weapon } } : {}) } };
   // the class's high Health value on Vigor or Resolve (the character's healthHigh; a Human's +3 goes with it: speciesHigh "")
   pcs.push({ name, token, img, system: { level, ...(health ? { healthHigh: health, speciesHigh: "" } : {}) }, items, flags });

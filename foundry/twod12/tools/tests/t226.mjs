@@ -15,7 +15,6 @@ globalThis.game = { items: [], packs: [], settings: { get() { return false; } },
 globalThis.TWOD12 = { automationRanks: {}, frequencies: {} }; globalThis.fromUuid = async () => null;
 const { TwoD12ItemSheet } = await import(ROOTURL + "module/item-sheet.mjs");
 const C = await import(ROOTURL + "tools/content.mjs");
-const { migrateZone } = await import(ROOTURL + "module/settingsmigrate.mjs");
 globalThis.game = { items: [], packs: [], settings: { get() { return false; } }, user: { isGM: true }, i18n: { localize: s => s } };   // after the imports (content.mjs sets its own)
 const tab = async (type, name, system) => {
   const sh = Object.create(TwoD12ItemSheet.prototype);
@@ -24,8 +23,7 @@ const tab = async (type, name, system) => {
 };
 const counts = {}, fails = [];
 for (const d of C.allDocs.filter(d => ["effect", "feature", "talent"].includes(d.type))) {
-  const sys = d.type === "effect" ? migrateZone(JSON.parse(JSON.stringify(d.system))) : d.system;
-  const r = await tab(d.type, d.name, sys);
+  const r = await tab(d.type, d.name, d.system);
   counts[d.type] = (counts[d.type] ?? 0) + 1;
   if (r.err || !r.html?.includes("fr-")) fails.push(`${d.type} ${d.name}: ${r.err ?? "no tab"}`);
 }

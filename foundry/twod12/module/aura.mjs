@@ -7,7 +7,6 @@ import { homePos } from "./lean.mjs";
 import { TWOD12 } from "./config.mjs";
 import { perFrame, logOnlyChange } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
-import { createEffect, originInfo } from "./effects.mjs";
 import { rulesOfKind, flagOf } from "./rulequery.mjs";
 const F = "twod12";
 
@@ -32,8 +31,8 @@ export function auraPlan(sources, tokens, dist, side) {
   return want;
 }
 
-/** The Auras of the creatures in the scene: one for each Aura setting of each effect or passive that is on. */
-function sourcesOf(tokens) {
+/** The Auras of the creatures in the scene: one source per active carry row, or a draw-only source for Guard/Heal/HT/Diff Auras. */
+export function sourcesOf(tokens) {
   const out = [];
   for (const t of tokens) {
     for (const { rule: r, effect: e, index: i } of rulesOfKind(t.actor, "aura")) {
@@ -41,9 +40,18 @@ function sourcesOf(tokens) {
       let o = null; try { o = e.origin ? fromUuidSync(e.origin) : null; } catch (err) { o = null; }
       const oa = o?.documentName === "Actor" ? o : o?.actor ?? t.actor;
       const size = Math.max(1, Math.trunc(Number(evalFormula(String(r.size || "1"), { origin: refValues(oa), target: refValues(t.actor) }).value) || 1));
-      const rows = normInside(r.inside), c0 = rows.carries?.find(c => c.on && c.fx) ?? rows.carry;
-      const aura = { size, formula: String(r.size || "1"), who: c0?.who || "allies", self: !!c0?.self, fxUuid: c0?.on ? (c0.fx || "") : "", show: r.show !== false, outline: r.outline || "", fill: r.fill || "", rows };
-      out.push({ key: `${t.actor.uuid}|${e.id}|${i}`, token: t, aura });
+      const rows = normInside(r.inside);
+      const carries = (rows.carries?.length ? rows.carries : [rows.carry, rows.carry2]).filter(c => c?.on && c.fx);
+      const base = { size, formula: String(r.size || "1"), show: r.show !== false, outline: r.outline || "", fill: r.fill || "", rows };
+      if (carries.length) {
+        carries.forEach((c, ci) => {
+          const key = ci === 0 ? `${t.actor.uuid}|${e.id}|${i}` : `${t.actor.uuid}|${e.id}|${i}|${ci}`;
+          out.push({ key, token: t, aura: { ...base, who: c.who || "allies", self: !!c.self, fxUuid: c.fx || "" } });
+        });
+      } else {
+        const who = rows.guard?.on ? rows.guard.who : rows.heal?.on ? rows.heal.who : rows.ht?.on ? rows.ht.who : rows.diff?.on ? rows.diff.who : "allies";
+        out.push({ key: `${t.actor.uuid}|${e.id}|${i}`, token: t, aura: { ...base, who: who || "allies", self: false, fxUuid: "" } });
+      }
     }
   }
   return out;
@@ -57,6 +65,7 @@ export async function refreshAuras() {
   if (running) { again = true; return; }
   running = true;
   try {
+    const { createEffect, originInfo } = await import("./effects.mjs");
     const tokens = (canvas.tokens?.placeables ?? []).filter(t => t.actor);
     const want = auraPlan(sourcesOf(tokens), tokens, tokenDistance, t => Number(t.document?.disposition ?? 0));
     const items = new Map();

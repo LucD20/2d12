@@ -16,7 +16,7 @@ const CD = await import(ROOTURL + "module/ccdamage.mjs");
 const E = await import(ROOTURL + "module/effects.mjs");
 const P = await import(ROOTURL + "module/passives.mjs");
 const U = await import(ROOTURL + "module/usage.mjs");
-const FD = await import(ROOTURL + "module/fxdetails.mjs");
+const FX = await import(ROOTURL + "module/fxrules.mjs");
 const D = await import(ROOTURL + "module/damage.mjs");
 const { effectOff } = await import(ROOTURL + "module/escalation.mjs");
 
@@ -31,7 +31,7 @@ const dmgs = rs.filter(r => r.kind === "value" && r.stat === "resist" && r.rwSub
 const freqs = rs.filter(r => r.kind === "value" && r.stat === "uses").map(r => r.freqWhich);
 console.log("dmgMods", JSON.stringify(dmgs), "| freqMore", JSON.stringify(freqs), "(no subtype or a 0 Resist: nothing)");
 for (const x of [rw("resist", "Fi", 3), rw("weak", "Ho", 2), rw("immune", "Co"), { ...blank, type: "freqmore", fmWhich: "round" }, { ...blank, type: "freqmore", fmWhich: "encounter" }])
-  console.log(FD.settingSentence(x).replace(/<[^>]+>/g, ""), "|", FD.settingShort?.(x) ?? "");
+  console.log(itemRules({ settings: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));
 
 console.log("--- merged with the creature's own line: the highest of each counts (Ch. 1, Stacking)");
 const base = CC.parseDmgMods("Resist 2 Fire, Weak 1 Holy");

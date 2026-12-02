@@ -22,7 +22,7 @@ export function itemInfo(doc) {
     const aps = [...new Set((s.versions ?? []).map(v => v.ap))].sort((a, b) => a - b);
     meta = [aps.length ? `${aps.join(" / ")}${s.reaction ? "R" : " AP"}` : "", TWOD12.frequencies[frequency] && frequency ? TWOD12.frequencies[frequency] : "", esc1 ? `Esc ${esc1}` : ""].filter(Boolean).join(" · ");
   } else if (doc.type === "talent") meta = [categoryText({ group: s.group, category: s.category }) || "Talent", prereqLine(s) ? `Requires ${prereqLine(s)}` : ""].filter(Boolean).join(" · ");   // v0.0.186: "Combat Talent · Requires Brawler"
-  else meta = (s.settings ?? []).length || /escalation/i.test(s.category ?? "") ? "Passive" : "Feature";
+  else meta = (s.rules ?? []).length || /escalation/i.test(s.category ?? "") ? "Passive" : "Feature";
   return { uuid: doc.uuid, name: doc.name, type: doc.type, img: doc.img, frequency, escalation: esc1, category: s.category ?? "", level: Number(s.level) || 0, meta };
 }
 

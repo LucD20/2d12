@@ -125,10 +125,10 @@ export async function rollDialogInput(c) {
   // v0.0.510 (Lucas on v0.0.509: "the roll dialog should likely have a button like the Smite"): Steady Draw's 2dE, off until ticked, once an encounter;
   // paid (the Reaction Point) only when the roll gets a Tier 2 or 3 (actions.mjs useAction), its dice on those Tiers (actions.mjs rollDamage)
   if (item.getFlag?.("twod12", "basic") === "basicWeaponAttack") {
-    const { activeHooks } = await import("./hooks.mjs"), { escalationDie } = await import("./roundrules.mjs");
-    const de = activeHooks(actor, "basicLine").find(h => Number(h.hook?.deMore) > 0);
+    const { basicLineRules, spendDeCount } = await import("./hooks.mjs"), { escalationDie } = await import("./roundrules.mjs");
+    const de = basicLineRules(actor).find(h => spendDeCount(h.rule) > 0);
     const used = de && game.combat?.started && (actor.getFlag?.("twod12", "onceUsed") ?? {})[de.item?.name ?? "deMore"] === game.combat.id;
-    if (de && !used) { const n = Number(de.hook.deMore) || 2, die = escalationDie(actor.system?.escalation); chips.push({ id: "syn:steadyde", scope: "shared", row: "damage", kind: "pass", n: 0, special: "steadyde", pinned: true, label: `1 AP: ${n}dE more on a Tier 2 or 3`, tag: `+${n}d${die}`, pool: "B", tiers: [2, 3], start: "off", tip: `${de.item?.name ?? "Your class line"}: once an encounter, spend 1 AP on a Tier 2 or 3 to deal ${n}dE (d${die} now) more.`, ...apWhy }); }
+    if (de && !used) { const n = spendDeCount(de.rule), die = escalationDie(actor.system?.escalation), cost = Number(de.rule.spendAp) || 1; chips.push({ id: "syn:steadyde", scope: "shared", row: "damage", kind: "pass", n: 0, special: "steadyde", pinned: true, label: `${cost} AP: ${n}dE more on a Tier 2 or 3`, tag: `+${n}d${die}`, pool: "B", tiers: de.rule.spendTiers?.length ? de.rule.spendTiers : [2, 3], start: "off", tip: `${de.item?.name ?? "Your class line"}: once an encounter, spend ${cost} AP on a Tier 2 or 3 to deal ${n}dE (d${die} now) more.`, ...apWhy }); }
   }
   if (c.usesReload) chips.push({ id: "syn:reload", scope: "shared", row: "boons", kind: "fav", n: 1, special: "reload", pinned: true, label: "Reload shot", start: "off", tip: "A powerful shot: Favored, and its damage adds 1[D] (the weapon's die once more). Afterwards the weapon must be reloaded before it is used again." });
   // Passives: the Bonus Damage of your Features, Talents and effects, shown in the Tiers they add to (Radiant Zeal "+1d6 Ho" on T1-T3, Heavy Blows "+2" on T3)

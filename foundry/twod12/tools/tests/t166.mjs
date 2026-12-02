@@ -6,7 +6,7 @@ globalThis.Combat = class {}; globalThis.CONFIG = {};
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.Hooks = { on() {} }; globalThis.game = { settings: { get: () => true } };
 const { allDocs: docs } = await import(ROOTURL + "tools/content.mjs");
-const fx = await import(ROOTURL + "module/fists.mjs"), FD = await import(ROOTURL + "module/fxdetails.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs");
+const fx = await import(ROOTURL + "module/fists.mjs"), FX = await import(ROOTURL + "module/fxrules.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs");
 const T = (...t) => new Set(t);
 const W = (name, traits, o = {}) => ({ name, type: "weapon", system: { traits: T(...traits), wielded: true, hands: 1, ...o }, getFlag: (s, k) => o.flags?.[k] });
 const full = x => ({ all: [], any: [], none: [], from: [], tiers: ["t1", "t2", "t3"], attrs: [], minEscalation: 0, ...x });
@@ -38,4 +38,4 @@ for (const [label, it] of [["its weapon", act("")], ["only the Fists", act("fist
 console.log("the old hidden flag alone does nothing now:", names(fx.weaponsFor(actor(full2), { system: {}, getFlag: (s, k) => (k === "kick" ? true : undefined) })), "(the world update turns it into the field)");
 
 console.log("--- the editor's sentences");
-for (const x of [brawler.system.settings[0], allW.system.settings[0]]) console.log(FD.settingSentence(x), "|", FD.settingShort(x));
+for (const x of [brawler.system.settings[0], allW.system.settings[0]]) console.log(RQ.itemRules({ settings: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));

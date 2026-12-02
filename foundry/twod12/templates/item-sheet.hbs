@@ -139,23 +139,6 @@
     <label>Traits {{formInput fields.traits value=system.traits name="system.traits" options=traitPicker.options groups=traitPicker.groups}}</label>
     {{/if}}
 
-    {{#if hasMods}}
-    <h3>Modifies other Actions</h3>
-    <p class="hint">Changes to other Actions while you have this Talent. <b>Action</b> is a name, <code>category:Weapon Technique</code> or <code>trait:strike</code>. Critical and Effects text are added to the Action's own.</p>
-    {{#each talentMods}}
-    <div class="setting">
-      <div class="grid3">
-        <label>Action <input type="text" name="system.modifiers.{{i}}.spec" value="{{spec}}" placeholder="category:Weapon Technique"></label>
-        <label>When <select name="system.modifiers.{{i}}.when"><option value="always" {{#if always}}selected{{/if}}>Always</option><option value="outOfTurn" {{#if outOfTurn}}selected{{/if}}>When used out of your turn</option></select></label>
-        <button type="button" data-action="removeTalentMod" data-index="{{i}}">&times; Remove</button>
-      </div>
-      <label>Critical <input type="text" name="system.modifiers.{{i}}.critical" value="{{critical}}" placeholder="You disrupt the triggering Action before it happens."></label>
-      <label>Effects <input type="text" name="system.modifiers.{{i}}.effects" value="{{effects}}"></label>
-    </div>
-    {{/each}}
-    <button type="button" data-action="addTalentMod"><i class="fa-solid fa-plus"></i> Add modifier</button>
-    {{/if}}
-
     {{#if isTalent}}
     <h3>Choice</h3>
     <p class="hint">When this Talent is granted, a window asks which of these the character gets (Actions, Features or Talents). With no more options than the number to pick, they are all granted. They show under the Talent on the sheet.</p>
@@ -194,15 +177,6 @@
       <input type="checkbox" name="system.escalationPassive" {{#if system.escalationPassive}}checked{{/if}}> Escalation Passive</label>
     <label>Talents granted <input type="number" min="0" name="system.talents" value="{{system.talents}}"></label>
     <p class="hint">Level is the class level at which the Feature is gained (0 counts as 1). Each Talent granted becomes a Talent slot on the character sheet ("Drop a Talent here (Feature name)").</p>
-    <h3>Defenses</h3>
-    <div class="opts"><button type="button" data-action="addDefense">Add defense</button><span class="ihint">+ to the DC of actions that roll Vs. an attribute against this creature</span></div>
-    {{#each defensesList}}
-    <div class="setting"><div class="grid3">
-      <label>Raises <select data-dfield="{{i}}" data-field="attr">{{selectOptions ../defenseKindChoices selected=attr}}</select></label>
-      <label>Bonus <input type="number" data-dfield="{{i}}" data-field="bonus" value="{{bonus}}"></label>
-      <label>Only actions tagged <input type="text" data-dfield="{{i}}" data-field="tags" value="{{tags}}" placeholder="pushed, melee"></label>
-    </div><button type="button" data-action="removeDefense" data-index="{{i}}" aria-label="Remove">&times;</button></div>
-    {{/each}}
     <h3>Actions granted</h3>
     <button type="button" data-action="createLinkedAction"><i class="fa-solid fa-plus"></i> Generate Action</button>
     <div class="drop-zone" data-list="actions" data-accept="action">Drop Actions here</div>
@@ -227,8 +201,6 @@
       <label>Ward <input type="number" min="0" name="system.ward" value="{{system.ward}}"></label>
     </div>
     <label class="inline"><input type="checkbox" name="system.worn" {{#if system.worn}}checked{{/if}}> Worn</label>
-    {{{dmgLinesHtml}}}
-    <label>Properties <input type="text" name="system.properties" value="{{system.properties}}" placeholder="Resist Slash 1, Bulky (not automated yet)"></label>
     <p class="hint">The wearer's Armor is 11 + the category's value (Light 1, Medium 2, Heavy 3) + the extra; Ward adds to the wearer's Ward. Only one armor is worn at a time. Wearing armor beyond your class's Armor Training makes your Rolls Doomed and Actions against your Armor or Ward Favored.</p>
     {{/if}}
 
@@ -242,7 +214,6 @@
     {{/if}}
 
     {{#if isWeapon}}
-    {{{dmgLinesHtml}}}
     <div class="opts"><button type="button" data-action="generateWeapon"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Weapon</button><span class="ihint">one line, like <code>greatsword: two-handed, slash, 0/1d8/2d6</code></span></div>
     <label>Properties {{formInput fields.traits value=system.traits name="system.traits"}}</label>
     <div class="grid3">
@@ -276,8 +247,8 @@
     {{/if}}
 
     {{#if isPassiveHost}}
-    {{!-- v0.0.323 (PACK EFFECT-SHEET): the Passive is the same rules list as an Effect's (fxsheet.mjs), each rule with its own "Works" (Escalation) --}}
-    <div class="fr-passive"><h3>Passive</h3><p class="hint">What the creature with this {{#if isFeature}}Feature{{else}}Talent{{/if}} has by itself. Each rule has its own "Works": always, or only while the Escalation is high enough.</p>{{{fxTab}}}</div>
+    {{!-- Pack 3 (v0.0.607): unified canonical rules editor on Feature, Talent, Weapon, Armor, Gear, and Species --}}
+    <div class="fr-passive"><h3>Passive Rules</h3><p class="hint">{{passiveHostHint}}</p>{{{fxTab}}}</div>
     {{/if}}
 
     {{#if isEffect}}

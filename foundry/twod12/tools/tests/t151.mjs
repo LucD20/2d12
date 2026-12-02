@@ -13,7 +13,6 @@ const { allDocs: docs0, uuidOf , OLD_CLASS_DOCS } = await import(ROOTURL + "tool
 const docs = [...docs0, ...OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's
 globalThis.game = { settings: { get: () => true }, time: { worldTime: 0 }, user: { id: "u" }, combat: null, items: [], packs: new Map(), actors: [], socket: { emit: (n, d) => emitted.push(d) } };   // (content.mjs puts its own stand-in)
 const E = await import(ROOTURL + "module/effects.mjs"), B = await import(ROOTURL + "module/bonus.mjs"), AU = await import(ROOTURL + "module/automation.mjs");
-const FD = await import(ROOTURL + "module/fxdetails.mjs");
 const F = "twod12";
 // v0.0.409 (pack F2): pack R's Paladin Features (Font of Mercy, Radiant Zeal) left the compendium; their settings still test the machinery, built from
 // the old card file the ruler keeps (book/cards/paladin.json, cardgen featureSystem)
@@ -45,8 +44,7 @@ const show = list => list.map(b => `${b.effect} +${b.dmg}${b.sub ? " " + b.sub :
 console.log("--- the cards carry settings (no code tests their names)");
 for (const n of ["Font of Mercy", "Radiant Zeal", "Killer's Focus", "Long Draw", "Steady Nerves", "Sharpshooter", "Mark Quarry", "Hunter's Focus"]) {   // v0.0.360: Marked Quarry's rules are on the Mark Quarry Action
   const sys = card(n)?.system ?? {};
-  const text = sys.rulesOn ? (sys.rules ?? []).map(r => FX.plainText(FX.sentence(r))).join(" | ")
-    : (sys.settings ?? []).map(x => FD.settingShort({ all: new Set(x.all ?? []), any: new Set(x.any ?? []), none: new Set(x.none ?? []), from: new Set(), tiers: new Set(x.tiers ?? []), ...x, ...(x.all ? { all: new Set(x.all) } : {}) })).join(" | ");
+  const text = RQ.itemRules(sys).map(r => FX.plainText(FX.sentence(r))).join(" | ");
   console.log((n === "Mark Quarry" ? "Marked Quarry" : n).padEnd(15), text);
 }
 const src = f => fs.readFileSync(ROOT + f, "utf8");
@@ -112,10 +110,10 @@ const fom = creature("Ivo", ["Font of Mercy"], { escalation: 1 });
 console.log("Font of Mercy, Escalation 1:", JSON.stringify(await AU.rallyBonusFor(fom)));
 
 console.log("--- the editor's sentences");
-const S = x => FD.settingSentence({ all: new Set(), any: new Set(), none: new Set(), from: new Set(), tiers: new Set(), ...x });
-console.log(S({ type: "bonusdamage", dmg: "1d6", dmgPool: "B", dmgSub: "Pi", all: new Set(["projectile", "strike"]), oncePerRound: true, vsMarked: true }));
-console.log(S({ type: "boonbane", against: true, banes: 1, all: new Set(["strike"]), oncePerRound: true }));
-console.log(S({ type: "ignore", ignoreRule: "engagedTarget", all: new Set(["projectile"]) }));
+const S = x => RQ.itemRules({ settings: [{ all: [], any: [], none: [], from: [], tiers: [], ...x }] }).map(r => FX.plainText(FX.sentence(r))).join(" ; ");
+console.log(S({ type: "bonusdamage", dmg: "1d6", dmgPool: "B", dmgSub: "Pi", all: ["projectile", "strike"], oncePerRound: true, vsMarked: true }));
+console.log(S({ type: "boonbane", against: true, banes: 1, all: ["strike"], oncePerRound: true }));
+console.log(S({ type: "ignore", ignoreRule: "engagedTarget", all: ["projectile"] }));
 console.log(S({ type: "rally", rallyBonus: "power + 2", rallyRange: 5 }));
-const sheet = src("templates/parts/settings.hbs"), ihbs = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs"));
-console.log("editor: once", sheet.includes('data-field="oncePerRound"'), "| marked", sheet.includes('data-field="vsMarked"'), "| ignore", sheet.includes('data-field="ignoreRule"'), "| rally", sheet.includes('data-field="rallyBonus"'), "| Action: Marks the target", ihbs.includes('tog("system.marksTarget"'));
+const fxs = src("module/fxsheet.mjs"), ihbs = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs"));
+console.log("editor: once", fxs.includes('["round", "First each round"]'), "| marked", fxs.includes('["marked", "the marked one"]'), "| ignore", fxs.includes('part("ign",'), "| rally", fxs.includes('["rally", "Rally Points"]'), "| Action: Marks the target", ihbs.includes('tog("system.marksTarget"'));

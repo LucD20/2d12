@@ -35,18 +35,18 @@ console.log("Fists weapon table:", JSON.stringify(fi.system.damage));
 console.log("Fists card tiers:", [1, 2, 3].map(n => PR.rawTierLine(BASIC_ACTIONS.fists.versions[0][`t${n}`], "", n >= 2).dmg).join(" / "));
 console.log("NPC Fists gets Weapon Modifier on T2/T3:", src("module/actions.mjs").includes('actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "fists"'));
 
-console.log("--- Class basicLine hooks (Sworn Blade, Steady Draw)");
+console.log("--- Class basicLine canonical rules (Sworn Blade, Steady Draw)");
 const docOf = (type, name) => [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.type === type && d.name === name);
 const sworn = docOf("feature", "Sworn Blade"), steady = docOf("feature", "Steady Draw");
-console.log("Sworn Blade hook:", JSON.stringify(sworn?.system?.hooks), "| Steady Draw hook:", JSON.stringify(steady?.system?.hooks));
+console.log("Sworn Blade rules:", JSON.stringify(sworn?.system?.rules?.map(r => [r.kind, r.mode, r.targetBasic, r.state])), "| Steady Draw rules:", JSON.stringify(steady?.system?.rules?.map(r => [r.kind, r.mode, r.targetBasic, r.state, r.extraD, r.spendDice])));
 const baItem = { name: BASIC_ACTIONS.basicWeaponAttack.name, system: { ...BASIC_ACTIONS.basicWeaponAttack, traits: new Set(BASIC_ACTIONS.basicWeaponAttack.traits) }, flags: { twod12: { basic: "basicWeaponAttack" } } };
 const palActor = { system: { escalation: 1 }, items: [sworn] }, arcActor = { system: { escalation: 1 }, items: [steady] };
 console.log("Paladin Basic Attack card lines:", CM.modelLabels(CM.cardModel(baItem, { actor: palActor })).join(" | "));
 console.log("Archer Basic Attack card lines:", CM.modelLabels(CM.cardModel(baItem, { actor: arcActor })).join(" | "));
-console.log("mergeBasicStateLines (Sworn Blade):", JSON.stringify(AC.mergeBasicStateLines(null, [{ hook: sworn.system.hooks[0], item: sworn }])));
-console.log("strainedExtraD (Steady Draw): T3 pre-strained:", JSON.stringify(AC.strainedExtraD([{ hook: steady.system.hooks[0], item: steady }], 3, [{ uuid: "T1" }], ["T1"])),
-  "| T2 pre-strained:", AC.strainedExtraD([{ hook: steady.system.hooks[0], item: steady }], 2, [{ uuid: "T1" }], ["T1"]).length,
-  "| T3 not pre-strained:", AC.strainedExtraD([{ hook: steady.system.hooks[0], item: steady }], 3, [{ uuid: "T1" }], []).length);
+console.log("mergeBasicStateLines (Sworn Blade):", JSON.stringify(AC.mergeBasicStateLines(null, [{ rule: sworn.system.rules[0], item: sworn }])));
+console.log("strainedExtraD (Steady Draw): T3 pre-strained:", JSON.stringify(AC.strainedExtraD([{ rule: steady.system.rules[0], item: steady }], 3, [{ uuid: "T1" }], ["T1"])),
+  "| T2 pre-strained:", AC.strainedExtraD([{ rule: steady.system.rules[0], item: steady }], 2, [{ uuid: "T1" }], ["T1"]).length,
+  "| T3 not pre-strained:", AC.strainedExtraD([{ rule: steady.system.rules[0], item: steady }], 3, [{ uuid: "T1" }], []).length);
 
 console.log("--- Power Basic attacks (Drawing Light, Harrying Shot) and Bloodied tier gating");
 const dl = docOf("action", "Drawing Light"), hs = docOf("action", "Harrying Shot");

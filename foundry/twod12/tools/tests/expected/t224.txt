@@ -40,7 +40,7 @@ Lasts until a Save with the better of Mind / Appeal (the origin's DC) at the end
 Lasts until they use a [Strike] Action. | {"time":"off","save":"off","down":"off","action":"a [Strike] Action"}
 Lasts until Ogre Chieftain goes Down, or until they use any Action. | {"time":"off","save":"off","down":"Ogre Chieftain","action":"any Action"}
 --- canonical rules across every Effect, Feature and Talent of the packs
-25 items checked; differ: none
+29 items checked; differ: none
 one per old block: 
   Boons and Banes vs marked, first each round: act[bb]
   Empowered and Enfeebled: act[emp]
@@ -88,7 +88,7 @@ Frightened compiles to its Bane and a Movement limit, both while seen: ["boonban
 one row per rule: true | a trash bin on each: true | + Add rule with 4 groups: true
 each kind has a pane: true | Ends rows: 4 | a Passive has Works and no Ends: true
 the hover card is plain: true | the pane's sentence is colored: true
-one save writes: system.rules, system.rulesOn, system.settings, system.autoHover, system.ends, system.conditions, system.linked, system.duration, system.expireOn, system.expireAll, system.endsWithOrigin, system.whileSeen, system.noReactions, system.loseAp, system.saveEnd
+one save writes: system.rules, system.rulesOn, system.autoHover, system.ends, system.duration
 the built hover text keeps {origin} for the applied copy: While they see {origin}: 1 Bane on their Rolls and they can't willingly move closer to it. Lasts until a Body Save (DC 13) at the end of their turn ends it.
 --- v0.0.324 (Lucas on v0.0.323): Defense and Resist / Weak as formulas; no origin switch; the formula names at hand
 A bonus to every Defense equal to the origin's Power Modifier. | Has Resist N Fire, N equal to the target's Body + 1.

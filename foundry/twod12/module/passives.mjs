@@ -4,6 +4,17 @@
 import { upgradeRule, migrate, normGate } from "./fxrules.mjs";
 const F = "twod12";
 
+function escRungOf(it) {
+  if (!it?.system?.escalationPassive) return 0;
+  const k = it?.parent?.itemTypes?.class?.[0] ?? null, secId = it?.getFlag?.(F, "classSection");
+  const sec = secId ? (k?.system?.levels ?? []).flatMap(l => l.sections ?? []).find(x => x.id === secId) : null;
+  const rung = Number(String(sec?.title ?? "").match(/^Escalation\s+(\d)/i)?.[1]) || 0;
+  if (rung) return Math.min(6, rung);
+  const own = Math.trunc(Number(it?.system?.escalationRung)) || 0;
+  if (own > 0) return Math.min(6, own);
+  return 0;
+}
+
 const itemCache = new WeakMap();
 function extractRules(it) {
   const s = it?.system ?? {};
@@ -19,7 +30,8 @@ function itemSources(it) {
   const srcUuid = it.getFlag?.(F, "sourceUuid") || it.uuid || "";
   const hit = itemCache.get(it);
   if (hit && hit.rulesRaw === rulesRaw && hit.settingsRaw === settingsRaw && hit.description === description && hit.hover === hover && hit.name === it.name && hit.srcUuid === srcUuid && hit.id === it.id) return hit.out;
-  const rules = extractRules(it);
+  const rung = escRungOf(it);
+  const rules = extractRules(it).map(r => (rung > normGate(r.gate, r).minEsc ? { ...r, minEsc: rung, gate: { ...normGate(r.gate, r), minEsc: rung } } : r));
   const byMin = new Map();
   for (const r of rules) {
     const min = normGate(r.gate, r).minEsc;
@@ -31,6 +43,7 @@ function itemSources(it) {
     const flags = { passive: true, minEscalation: min, rules: list, description, hover };
     out.push({
       id: `passive-${it.id}-${min}`,
+      uuid: it.uuid ?? "",
       name: it.name,
       srcUuid,
       itemType: it.type,
@@ -48,10 +61,19 @@ function itemSources(it) {
 
 const hasAnyRules = it => !!(it?.system?.rules?.length || it?.system?.settings?.length);
 
+function itemsByType(actor) {
+  if (actor?.itemTypes) return actor.itemTypes;
+  const raw = actor?.items?.contents ?? (typeof actor?.items?.[Symbol.iterator] === "function" ? [...actor.items] : null);
+  if (!raw) return null;
+  const t = {};
+  for (const it of raw) if (it?.type) (t[it.type] ??= []).push(it);
+  return t;
+}
+
 /** The passives of a creature across all passive item hosts, carrying canonical `rules[]` directly. */
 export function passiveSources(actor) {
   const out = [];
-  const t = actor?.itemTypes;
+  const t = itemsByType(actor);
   if (!t) return out;
   const ruled = (t.action ?? []).filter(hasAnyRules);
   const tookOver = it => ruled.some(a => a.getFlag?.(F, "featureId") === it.id || a.getFlag?.(F, "talentId") === it.id || (it.system?.actions ?? []).includes(a.getFlag?.(F, "sourceUuid") || "\u0000"));
@@ -79,9 +101,8 @@ export const allEffects = actor => [...(actor?.effects ?? []), ...passiveSources
  * the sheet shows what they change in green (better) or red (worse) against the base.
  */
 export function isBaseSource(e) {
-  if (e?.passive) return true;
   const fl = e?.flags?.twod12 ?? {};
-  const passive = fl.passive ?? e?.getFlag?.("twod12", "passive");
+  const passive = e?.passive ?? fl.passive ?? e?.getFlag?.("twod12", "passive");
   const min = Number(fl.minEscalation ?? e?.getFlag?.("twod12", "minEscalation")) || 0;
   return !!passive && min <= 0;
 }

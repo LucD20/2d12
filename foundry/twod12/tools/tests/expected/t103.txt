@@ -1,54 +1,21 @@
---- sentences
-boonbane     | 1 Boon on rolls made by this creature with Melee and Strike, but not Ranged. | 1 Boon (with Melee and Strike, but not Ranged)
-boonbane     | 2 Banes (times the condition's value) on rolls made against this creature with any of Body or Mind. | 2 Banes (against it, with any of Body or Mind)
-damagestep   | Rolls made by this creature with Weapon deal Empowered 2 damage. | Empowered 2 (with Weapon)
-boonbane     | 1 Boon and 1 Bane on rolls made by this creature (saves against Power Actions). | 1 Boon and 1 Bane (saves against Power Actions)
-damagestep   | Every roll made by this creature deals Empowered 1 and Enfeebled 2 damage. | Empowered 1, Enfeebled 2
-damagestep   | Nothing yet on every roll made by this creature. | no damage step yet
-boonbane     | Nothing yet on every roll made by this creature. | no Boons yet
-bonusdamage  | The next action with Weapon deals +1d4 Fire damage to Vigor on T2 and T3. | next action with Weapon deals +1d4 Fire damage to Vigor on T2 and T3
-bonusdamage  | The next action of any kind deals +? damage. | next action of any kind deals +? damage
-grant        | Can use Weapon Attack once for free. | Can use Weapon Attack once for free
-grant        | Can use trait:strike 2 times for 1 AP, with 1 Boon, a different target each time. | Can use trait:strike 2 times for 1 AP, with 1 Boon, a different target each time
-speed        | Add 2 to the creature's Speed. | Speed +2
-speed        | The creature's Speed becomes floor(speed/2). | Speed becomes floor(speed/2)
-light        | The token sheds bright light out to 2 and dim light out to 4 squares. | light 2/4
-note         | Shows the note Watch the flank in Body and Instinct rolls. | note "Watch the flank"
-note         | Shows the note (no title) in every roll. | note "(no title)"
-escapes names: true
---- the In short line
-1 Boon (with Melee and Strike, but not Ranged) · Can use Weapon Attack once for free · applies Empowered 1 · applies Prone · lasts 2 rounds · ends early after a Power action.
-Also applies Hindered · lasts until the end of its turn · ends early after an action that is Ranged and Strike.
-Does nothing yet.
---- chip rows
-with all of: Melee var(--g-requires), Strike var(--g-kind) [38 to add] | but none of: Ranged var(--g-requires) [39 to add]
-hidden: Any of, Saves against | once Any of is opened: all,any,none / from
-bonus damage has no Saves against: any,none
---- the template
-data-fr-q                  new tab: true | listened: true
-@isCondition               new tab: true | listened: true
-@selfApplied               new tab: true | listened: true
-data-fr-add                new tab: true | listened: true
-data-padd                  template: true | sheet listens: true
-data-prem                  template: true | sheet listens: true
-data-pshow                 template: true | sheet listens: true
-data-eadd                  template: false | sheet listens: true
-data-erem                  template: false | sheet listens: true
-data-expireall             template: false | sheet listens: true
-data-list="conditions"     template: false | sheet listens: -
-name="system.duration.type" template: false | sheet listens: -
-name="system.linked"       template: false | sheet listens: -
-name="system.valued"       template: false | sheet listens: -
-fxd-help                   template: true | sheet listens: -
+--- retired legacy files are gone
+module/fxdetails.mjs             gone: true
+module/settingsmigrate.mjs       gone: true
+templates/parts/settings.hbs     gone: true
+templates/parts/preds.hbs        gone: true
+--- canonical sentences (fxrules.mjs)
+boonbane     | Their Rolls with [Melee, Strike] Actions, not [Ranged]: 1 Boon.
+boonbane     | Rolls against them with Actions that are [Body] or [Mind]: 2 Banes (times its value).
+damagestep   | Their Rolls with [Weapon] Actions: Empowered 2.
+bonusdamage  | Their Rolls with [Weapon] Actions: an extra 1d4 [V] Fire damage on T2/T3.
+grant        | Can use Weapon Attack once for 0 AP.
+speed        | Increase every Speed by 2.
+light        | Sheds Bright light in a 2 Emanation and Dim light 2 squares further.
+note         | Their Rolls with Actions that are [Body] or [Instinct]: show the note Watch the flank.
+--- unified Details tab (fxsheet.mjs + item-sheet.hbs)
+data-fr-q            new tab: true | listened: true
+@isCondition         new tab: true | listened: true
+@selfApplied         new tab: true | listened: true
+data-fr-add          new tab: true | listened: true
 no old 88-checkbox predicate grid: true | no old Add setting button: true
 help setting registered: true
---- v0.0.115: every roll
-1 Boon on every roll made by this creature. | 1 Boon on every roll | 1 Boon on every roll made against this creature. | 1 Boon on every roll against it
-Every roll made by this creature deals Empowered 1 damage. | Rolls made by this creature with Melee deal Enfeebled 2 damage.
-the chip: "every roll" | goes once a trait is there: "" | bonus damage: "any action"
-template shows it: true | no boons, no damage: no Boons yet
---- v0.0.126: Empowered and Enfeebled are their own setting; migration of old settings
-boonbane 1b/0n E0 min=2 | damagestep E1/F0 all=melee,weapon min=2 | damagestep E0/F2 all= min=2 | boonbane 2b/0n E0 against min=2 | boonbane 0b/1n E3 against min=2 | speed min=2
-running it again changes nothing: true | a setting already saved "always" keeps it: 0
-applied (the canonical rules the rolls read): [[1,0,0,0,"melee+weapon"],[0,0,1,0,"melee+weapon"]]
-the editor: its own setting type: true | no Empowered inputs under Boons and Banes: true

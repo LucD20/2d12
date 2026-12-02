@@ -1,5 +1,4 @@
 import { registerAuraHooks } from "./aura.mjs";
-import { registerHazardHooks, registerHazardBehavior } from "./hazard.mjs";
 import { registerDownHooks } from "./down.mjs";
 import { registerConditionRules } from "./conditions.mjs";   // v0.0.314 (pack AU): Frightened, Dazed, Bleed, Grabbed
 import { registerZoneHooks } from "./zone.mjs";   // v0.0.261 (Consecrated Ground)
@@ -35,7 +34,6 @@ import { registerSleep, bumpExhausted } from "./sleep.mjs";
 import { registerHudHp } from "./hudhp.mjs";   // v0.0.500: the Token HUD's Vigor and Resolve boxes
 import { registerStatusPalette } from "./statuspal.mjs";   // v0.0.500: the status palette in groups, with names
 import { registerCondLine } from "./condline.mjs";   // v0.0.504: Alt shows every token's conditions
-import { registerCondNumbers } from "./condnum.mjs";   // v0.0.501: the numbered condition icons (a condition's number on the token)
 import { registerLight } from "./light.mjs";
 import { registerLightOverlay } from "./lightoverlay.mjs";
 import { CharacterData, NpcData, SpeciesData, ClassData, FeatureData, ActionData, WeaponData, EffectData, TalentData, ArmorData, GearData } from "./data.mjs";
@@ -91,7 +89,6 @@ Hooks.once("init", () => {
   registerSleep();
   registerHudHp();
   registerStatusPalette();
-  registerCondNumbers();
   registerCondLine();
   registerClock();
   registerEffectEditor();
@@ -103,7 +100,6 @@ Hooks.once("init", () => {
   registerInitiativeSettings();   // v0.0.310: Initiative opens for the players; NPCs in the players' window
   import("./hooks.mjs").then(m => m.registerStrikeState()).catch(e => console.warn("twod12 | strike state", e));   // v0.0.411: Shifting Aim
   registerAuraHooks();
-  registerHazardHooks();
   registerDownHooks();
   registerZoneHooks();
   import("./areafx.mjs").then(m => m.registerAreaHooks()).catch(e => console.warn("twod12 | area hooks", e));   // v0.0.327 (PACK ZONE)
@@ -120,8 +116,6 @@ Hooks.once("init", () => {
   registerFlankOverlay();   // v0.0.302
   registerRangeOverlay();
   registerToolbox();   // v0.0.487: single Token Controls button opening the 2d12 Tools drawer
-  // Template parts used by more than one sheet (the settings of an Effect and of a passive).
-  (foundry.applications?.handlebars?.loadTemplates ?? globalThis.loadTemplates)?.(["systems/twod12/templates/parts/settings.hbs", "systems/twod12/templates/parts/preds.hbs"]);
   game.settings.register("twod12", "sheetHelp", { name: "Action and Talent sheets: show help", hint: "The grey explanations on the Details tab of Action and Talent sheets. Also switched with the Show help box on the tab.", scope: "client", config: false, type: Boolean, default: true });
   game.settings.register("twod12", "effectHelp", { name: "Effect sheet: show help", hint: "Short explanations under each line of an Effect's Details tab. Also switched with the Show help box on the tab.", scope: "client", config: false, type: Boolean, default: false });
   registerHandSetting();
@@ -267,7 +261,6 @@ Hooks.once("init", () => {
     }
     CONFIG.RegionBehavior.dataModels.difficultTerrain = DifficultTerrainBehavior;
   }
-  registerHazardBehavior();
   registerInline();
   game.settings.register("twod12", "tagList", { name: "Tags", hint: "The tags a creature can have, separated by commas. Abilities can refer to them (\"if the target has the Unholy tag\").", scope: "world", config: true, type: String, default: TWOD12.defaultTags.join(", ") });
   game.settings.register("twod12", "defaultSceneMade", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: a new world gets one plain scene, once

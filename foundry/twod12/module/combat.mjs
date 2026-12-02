@@ -12,7 +12,6 @@ import { TWOD12 } from "./config.mjs";
 import { forgetRestored } from "./effects.mjs";
 import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { payReaction } from "./sheetmodel.mjs";
-import { activeHooks } from "./hooks.mjs";
 import { rulesOfKind, effectRules } from "./rulequery.mjs";
 import { evalFormula, refValues } from "./fxrules.mjs";
 const F = "twod12";
@@ -69,8 +68,7 @@ export const apPerTurn = combatant => regainAP(baseAP(combatant?.actor), slowedO
 /** The Reaction Point a creature has (0 or 1): regained with its AP, spent only on Reactions. */
 /** v0.0.407 (the Bestiary): a creature's Reaction Point (1; a Minion none: its data's reactionApMax). */
 const rapMaxBase = c => { const v = c?.actor?.system?.reactionApMax; return v === undefined || v === null || !Number.isFinite(Number(v)) ? REACTION_AP : Math.max(0, Number(v)); };
-// v0.0.409 (pack F2, Tireless Vigil: hooks.mjs rapMore): more Reaction Point while the passive works (the book: only for [Divine] Reactions, by hand)
-export const rapMaxOf = c => rapMaxBase(c) + activeHooks(c?.actor, "rapMore").reduce((n, h) => n + Math.max(0, Math.trunc(Number(h.hook.n) || 1)), 0);
+export const rapMaxOf = c => rapMaxBase(c);
 export const getRAP = c => Math.max(0, Math.min(rapMaxOf(c), Math.trunc(Number(c?.getFlag(F, "rap"))) || 0));
 /** The core rework batch 2 (book, Chapter 4, Strained): the Reaction Point a creature has after regaining AP: its maximum, or, while Strained, only
  *  the one it still has (it doesn't regain it). */

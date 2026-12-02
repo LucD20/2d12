@@ -56,4 +56,4 @@ const show = n => { const s = card(n)?.system; return s ? `${n}: ${s.frequency} 
 for (const n of ["Shield of Faith", "Rebuke", "Snap Shot", "Slip Away", "Backhand", "Blood for Blood", "Dying Flare", "Goblin Shriek"]) console.log(show(n));
 console.log("Rebuke's chain:", card("Rebuke").system.versions[0].after, "| Shield of Faith's:", card("Shield of Faith").system.versions[0].after);
 console.log("Hit and Run is gone from the compendium and the pregens:", !all.some(x => x.name === "Hit and Run"), "| Shriek and Scatter renamed:", !all.some(x => x.name === "Shriek and Scatter"));
-console.log("Smite's and Steady Draw's chips cost 1 AP:", src("module/rollinput.mjs").includes('label: "1 AP: 1 more Smite die"') && src("module/rollinput.mjs").includes("label: `1 AP: ${n}dE more on a Tier 2 or 3`"));
+console.log("Smite's and Steady Draw's chips cost AP:", src("module/rollinput.mjs").includes('label: "1 AP: 1 more Smite die"') && src("module/rollinput.mjs").includes("label: `${cost} AP: ${n}dE more on a Tier 2 or 3`"));

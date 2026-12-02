@@ -23,7 +23,7 @@ const mo = src("module/moment.mjs"), inl = src("module/inline.mjs");
 console.log("collectReactions checks it:", mo.includes("(await reactionSight(tk, target.token ?? null, def.downOk ? null : (ev.source?.token ?? null))) || await blockedWhy(actor, item, { downOk: !!def.downOk })"), "| Taunting the attacker needs Line of Effect to it:", inl.includes("No Line of Effect to <b>${esc(tt.name)}</b>: it isn't ${esc(cfg.cond)}."));
 
 console.log("--- Setup and Swapping Places");
-console.log("the Distance after the Setup (a note, not a block):", ac.includes("const withSetup = ") && ac.includes('text: `Out of range now: the Setup first`'), "| two Setups: you choose:", ac.includes("<i>Or, instead:</i>"));
+console.log("the Distance after the Setup (a note, not a block):", ac.includes("const withSetup = ") && ac.includes('text: `Out of range now: the Setup first`'), "| dead Hallowed Stance two-Setup hook retired:", !ac.includes("setupAdvance"));
 const G = await import(ROOTURL + "module/gen.mjs");
 console.log("Trade Places' button:", G.convertEffects("You and the target swap squares. Each of you is moved by a Reposition."), "| the chip:", inl.includes("async function handleSwap(") && inl.includes('if (kind === "Swap") return handleSwap(cfg, ctx);'));
 

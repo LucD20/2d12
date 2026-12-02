@@ -230,11 +230,15 @@ console.log("=== 3. ACTIVE FEATURES & JUDGE PARITY ===");
   const orcB = makeActor("OrcB", { bloodied: true, items: [orcCornered] });
   const orcH = makeActor("OrcH", { bloodied: false, items: [orcCornered] });
 
-  console.log("Sworn Blade basicLine:", JSON.stringify(AC.mergeBasicStateLines({}, HK.activeHooks(pal, "basicLine"))));
-  console.log("Steady Draw extraD(T3 preStrained):", AC.strainedExtraD(HK.activeHooks(arc, "basicLine"), 3, [{ uuid: "t1" }], ["t1"]).length, "| 2dE(T2,esc1):", AC.steadyDice(2, 2, 1, "Steady Draw")[0]?.dice);
-  console.log("Shifting Aim moved:", HK.strikeChips(HK.activeHooks(arc, "movedBoon"), [], new Set(["ranged", "strike"]), { moved: true }).map(c => `${c.boons}B(field:${c.field})`).join(","));
+  console.log("Sworn Blade basicLine:", JSON.stringify(AC.mergeBasicStateLines({}, HK.basicLineRules(pal))));
+  console.log("Steady Draw extraD(T3 preStrained):", AC.strainedExtraD(HK.basicLineRules(arc), 3, [{ uuid: "t1" }], ["t1"]).length, "| 2dE(T2,esc1):", AC.steadyDice(2, 2, 1, "Steady Draw")[0]?.dice);
+  const oldCombat = game.combat;
+  game.combat = { started: true, id: "c1", round: 1, turn: 0 };
+  const arcMoved = { ...arc, getFlag: (s, k) => (s === "twod12" && k === "moveState" ? { key: "c1:1:0", moved: true } : undefined) };
+  console.log("Shifting Aim moved:", (await HK.strikeHookChipsFor(arcMoved, new Set(["ranged", "strike"]))).map(c => `${c.boons}B(field:${c.field})`).join(","));
+  game.combat = oldCombat;
   console.log("Cornered bloodied/healthy:", HK.stateBoonChips(orcB, { flags: { twod12: { basic: "shove" } }, system: { traits: new Set() } }).length, HK.stateBoonChips(orcH, { flags: { twod12: { basic: "shove" } }, system: { traits: new Set() } }).length);
-  console.log("Drifting hook:", wispDrifting.system.hooks.map(h => h.kind).join(","));
+  console.log("Drifting hook:", MV.isDrifting(makeActor("Wisp", { items: [wispDrifting] })) ? "drift" : "");
   console.log("Escalation hooks pal/arc:", ST.escHooksOf(pal).map(h => h.when).join(","), "|", ST.escHooksOf(arc).map(h => h.when).join(","));
   console.log("Judge messages enc/markDown:", AU.messagesFor(pal, "encounter").length, AU.messagesFor(pal, "markDown").map(m => `rx:${!!m.reaction}`).join(","));
 }

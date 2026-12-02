@@ -9,6 +9,7 @@ export { zoneRows, htMayHit, entered };
 import { tokenCells } from "./template.mjs";
 import { auraCells } from "./aura.mjs";
 import { tokenDistance } from "./light.mjs";
+import { isLeanMove } from "./lean.mjs";
 import { rulesOfKind, flagOf } from "./rulequery.mjs";
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
@@ -50,14 +51,37 @@ export const isIn = (area, cells) => (cells ?? []).some(c => area.cells.has(key(
 /** Pure: does a row of this area reach this creature? (its side from the origin's; the origin itself only through "self") */
 export const reaches = (area, row, tokenDoc) => rowReaches(row, { originDisposition: area.od, disposition: tokenDoc?.disposition ?? 0, isOrigin: !!tokenDoc?.actor && (tokenDoc.actor.uuid === area.originUuid || tokenDoc.id === area.bearerId) });
 
+export const HT_PATTERNS = { entering: "Entering", turn: "Turn", movement: "Movement" };
+/** "entering+turn", "Entering, Turn", "yes"... -> ["entering", "turn"]. Empty or "yes": the default, Entering and Turn. */
+export function parsePatterns(v) {
+  const s = String(v ?? "").toLowerCase();
+  const list = Object.keys(HT_PATTERNS).filter(k => s.includes(k));
+  return list.length ? list : (/^(no|false|0|off)$/.test(s.trim()) ? [] : ["entering", "turn"]);
+}
+export const patternText = list => (list?.length ? list : ["entering", "turn"]).map(k => HT_PATTERNS[k]).join(", ");
+
+/** Is any of these squares inside an active Hazardous Terrain Zone/Aura of the scene? Reposition can't move a creature into one. */
+export function hazardIn(cells, scene = globalThis.canvas?.scene) {
+  try {
+    if (areasNow(scene).some(a => a.rows.ht.on && isIn(a, cells))) return true;
+    // Fallback for any legacy region carrying flags.twod12.ht directly (e.g. unit test mocks)
+    return (scene?.regions ?? []).some(r => {
+      const ht = r.getFlag?.(F, "ht");
+      if (!ht) return false;
+      const set = new Set(ht.cells ?? []);
+      return (cells ?? []).some(c => set.has(key(c)));
+    });
+  } catch (e) { return false; }
+}
+
 /* ------------------------------------------------------------------ Difficult Terrain (one side only: the movement cost asks, per creature) */
 /** Are these squares Difficult Terrain for this creature because of an area's Difficult Terrain row? (move.mjs hardStep; Forced Movement doesn't ask) */
 export function areaDifficult(tokenDoc, cells) {
   try { return areasNow(tokenDoc?.parent ?? globalThis.canvas?.scene).some(a => a.rows.diff.on && isIn(a, cells) && reaches(a, a.rows.diff, tokenDoc)); } catch (e) { return false; }
 }
 
-/* ------------------------------------------------------------------ Heals (the start of each of their turns inside) */
-/** The start of a creature's turn: each area it is in heals it once (rolled for it, said in the chat, then its Heal window: Chapter 4). */
+/* ------------------------------------------------------------------ Heals & Guard (the start of each of their turns inside) */
+/** The start of a creature's turn: each area it is in heals it or grants Guard (rolled for it, said in the chat). */
 export async function healAtTurnStart(combatant) {
   const td = combatant?.token, actor = td?.actor;
   if (!td || !actor) return 0;
@@ -101,28 +125,55 @@ async function htHit(area, tokenDoc, pattern) {
     await actor.setFlag(F, "areaHits", { ...hits, [area.key]: [c.round, c.turn] });
   }
   const origin = actorOf(area.originUuid), vals = { origin: refValues(origin ?? actor), target: refValues(actor) };
+  const what = { entering: "enters it", turn: "ends its turn in it", movement: "moves within it" }[pattern] ?? "is in it";
+  if (ht.save) {
+    const { postSaveFor } = await import("./inline.mjs");
+    await postSaveFor(ht.save, [{ uuid: tokenDoc.uuid, name: tokenDoc.name }], { point: ht.point ?? null, source: area.name, note: `${tokenDoc.name} ${what} [HT: ${patternText(htPatterns(ht))}].` });
+    return true;
+  }
   const { rollParts, parseParts } = await import("./inline.mjs");
-  const text = ht.list.map(d => { const f = evalFormula(d.dice, vals, { dice: true }); return f.ok && String(f.value).trim() ? `[${d.pool === "M" ? "R" : "V"}] ${f.value}${d.sub ? ` ${d.sub}` : ""}` : ""; }).filter(Boolean).join(" + ");
+  const text = (ht.list ?? []).map(d => { const f = evalFormula(d.dice, vals, { dice: true }); return f.ok && String(f.value).trim() ? `[${d.pool === "M" ? "R" : "V"}] ${f.value}${d.sub ? ` ${d.sub}` : ""}` : ""; }).filter(Boolean).join(" + ");
   if (text) {
     const parts = parseParts(text);
     const { comps, rolls } = await rollParts(parts.damage, false);
     const { postCcDamage } = await import("./ccdamage.mjs");
     await postCcDamage({ actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: [{ uuid: tokenDoc.uuid, name: tokenDoc.name, tier: 0, g: 0 }], rolls, originUuid: area.originUuid, noNl: true });
+  } else if (ht.note !== undefined) {
+    const body = ht.note ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(ht.note, origin ? { relativeTo: origin } : {}) : "<i>(no effect written for this area)</i>";
+    const { sysCard } = await import("./sysmsg.mjs");
+    await ChatMessage.create({ content: sysCard({ title: `Hazardous Terrain [HT: ${patternText(htPatterns(ht))}]`, lead: `${esc(tokenDoc.name)} ${what}${area.name ? ` (${esc(area.name)})` : ""}`, text: body, cls: "ht" }) });
   }
-  if (ht.gives.on && ht.gives.fx) {   // the Effect it gives keeps its own Ends
+  if (ht.gives?.on && ht.gives.fx) {   // the Effect it gives keeps its own Ends
     try { const { createEffect, originInfo } = await import("./effects.mjs"); const item = await fromUuid(ht.gives.fx); if (item?.type === "effect") await createEffect(actor, item, originInfo(area.originUuid)); } catch (e) { console.warn("twod12 | HT effect", e); }
   }
   return true;
 }
 const inside = new Map();   // token id -> Set(area keys) it was in after its last movement (Entering)
+/** Reload-safe seeding: populate `inside` for all tokens currently inside HT areas so reload never triggers false "entering" hits. */
+export function seedInside(scene = globalThis.canvas?.scene) {
+  inside.clear();
+  if (!scene) return inside;
+  const list = areasNow(scene, { fresh: true }).filter(a => a.rows.ht.on);
+  for (const td of scene.tokens ?? []) {
+    if (!td?.actor) continue;
+    const cells = tokenCells(td);
+    inside.set(td.id, new Set(list.filter(a => isIn(a, cells)).map(a => a.key)));
+  }
+  return inside;
+}
 async function afterMove(tokenDoc, movement) {
   const dest = movement?.destination, at = dest && Number.isFinite(dest.x) ? { x: dest.x, y: dest.y, width: tokenDoc.width, height: tokenDoc.height, flags: tokenDoc.flags } : tokenDoc;
-  const cells = tokenCells(at), list = areasNow(tokenDoc.parent, { fresh: true }).filter(a => a.rows.ht.on && a.bearerId !== tokenDoc.id);
-  const before = inside.get(tokenDoc.id) ?? new Set(), now = new Set(list.filter(a => isIn(a, cells)).map(a => a.key));
+  const cells = tokenCells(at), list = areasNow(tokenDoc.parent, { fresh: true }).filter(a => a.rows.ht.on);
+  const o = movement?.origin;
+  const before = inside.has(tokenDoc.id)
+    ? inside.get(tokenDoc.id)
+    : (o && Number.isFinite(o.x)
+      ? new Set(list.filter(a => isIn(a, tokenCells({ x: o.x, y: o.y, width: tokenDoc.width, height: tokenDoc.height, flags: tokenDoc.flags }))).map(a => a.key))
+      : new Set());
+  const now = new Set(list.filter(a => isIn(a, cells)).map(a => a.key));
   inside.set(tokenDoc.id, now);
   for (const k of entered(before, now)) await htHit(list.find(a => a.key === k), tokenDoc, "entering");
   // Movement: each Movement that crosses the area (its start, its end, or the straight line between them)
-  const o = movement?.origin;
   if (o && dest) {
     const path = [];
     const steps = Math.max(1, Math.round(Math.hypot(dest.x - o.x, dest.y - o.y) / (canvas.grid.size / 2)));
@@ -233,20 +284,25 @@ export function registerAreaHooks() {
     openZoneEffect(region).catch(e => console.warn("twod12 | Zone effect", e));
   });
   const fresh = () => forgetAreas();
-  for (const h of ["createRegion", "deleteRegion", "updateRegion", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "canvasReady", "createToken", "deleteToken"]) Hooks.on(h, fresh);
+  for (const h of ["createRegion", "deleteRegion", "updateRegion", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "createToken", "deleteToken"]) Hooks.on(h, fresh);
+  Hooks.on("canvasReady", () => { fresh(); seedInside(); });
   Hooks.on("updateToken", (doc, ch) => { if ("x" in (ch ?? {}) || "y" in (ch ?? {})) fresh(); });
   Hooks.on("moveToken", async (doc, movement, operation) => {
-    if (!game.user.isActiveGM || operation?.twod12Lean) return;
+    if (!game.user.isActiveGM || isLeanMove(operation, movement)) return;
     try { await afterMove(doc, movement); } catch (e) { console.warn("twod12 | area HT", e); }
   });
   // a Zone that appears: the creatures in it count as entering (its HT), and its card goes to the chat
   Hooks.on("createRegion", async region => {
-    if (!game.user.isActiveGM || !region.getFlag?.(F, "zone")) return;
+    const z = region.getFlag?.(F, "zone");
+    if (!game.user.isActiveGM || !z) return;
     forgetAreas();
     try {
-      await postZoneCard(region);
+      if (!z.adHoc) await postZoneCard(region);
       const a = areasNow(region.parent, { fresh: true }).find(x => x.key === `z|${region.id}`);
-      if (a?.rows.ht.on) for (const td of region.parent.tokens ?? []) if (td.actor && isIn(a, tokenCells(td))) { (inside.get(td.id) ?? inside.set(td.id, new Set()).get(td.id)).add(a.key); await htHit(a, td, "entering"); }
+      if (a?.rows.ht.on) for (const td of region.parent.tokens ?? []) if (td.actor && isIn(a, tokenCells(td))) {
+        (inside.get(td.id) ?? inside.set(td.id, new Set()).get(td.id)).add(a.key);
+        if (!a.rows.ht.appearHandled) await htHit(a, td, "entering");
+      }
     } catch (e) { console.warn("twod12 | Zone placed", e); }
   });
   // Turn: a creature ends its turn in an area
@@ -254,7 +310,7 @@ export function registerAreaHooks() {
     if (!game.user.isActiveGM) return;
     const td = combat.combatants.get(prior?.combatantId)?.token;
     if (!td?.actor) return;
-    try { for (const a of areasNow(td.parent, { fresh: true })) if (a.rows.ht.on && a.bearerId !== td.id && isIn(a, tokenCells(td))) await htHit(a, td, "turn"); } catch (e) { console.warn("twod12 | area HT turn", e); }
+    try { for (const a of areasNow(td.parent, { fresh: true })) if (a.rows.ht.on && isIn(a, tokenCells(td))) await htHit(a, td, "turn"); } catch (e) { console.warn("twod12 | area HT turn", e); }
   });
   Hooks.on("deleteCombat", () => endEncounterZones().catch(e => console.warn("twod12 | Zones", e)));
 }

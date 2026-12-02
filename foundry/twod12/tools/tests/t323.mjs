@@ -91,12 +91,12 @@ const HK = await import(ROOTURL + "module/hooks.mjs");
 const cb = { started: true, id: "C", round: 2, turn: 3 };
 console.log("the turn in progress:", HK.turnNowKey(cb), "| no combat:", HK.turnNowKey(null), "| moved this turn:", HK.movedThisTurn({ key: "C:2:3", moved: true }, "C:2:3"), "| on an earlier turn:", HK.movedThisTurn({ key: "C:2:2", moved: true }, "C:2:3"), "| a Strike since:", HK.movedThisTurn({ key: "C:2:3", moved: false }, "C:2:3"));
 const hs = src("module/hooks.mjs");
-console.log("its chip off its turn:", hs.includes('if (!key) return movedChips;'), "| a Strike spends it on any turn:", hs.includes('await actor.setFlag(F, "moveState", { key: now, moved: false });'), "| a move marks it on any turn:", hs.includes('await actor.setFlag(F, "moveState", { key: now, moved: true });'));
+console.log("its chip off its turn:", hs.includes('rulesOfKind(actor, "act", { movedSinceStrike: movedNow, alternatedStrike: altNow })'), "| a Strike spends it on any turn:", hs.includes('await actor.setFlag(F, "moveState", { key: now, moved: false });'), "| a move marks it on any turn:", hs.includes('await actor.setFlag(F, "moveState", { key: now, moved: true });'));
 
 console.log("--- 9. Judge's free re-Judge is a Reaction (B3-022)");
 const IN = await import(ROOTURL + "module/inline.mjs"), AU = await import(ROOTURL + "module/automation.mjs");
 console.log("@Use[...|asreaction:yes]:", IN.parseInline("Use", "Judge|ap:0|asreaction:yes").asReaction, "| without:", !!IN.parseInline("Use", "Judge|ap:0").asReaction);
 console.log("the message's button:", AU.messageHtml({ name: "Aveline" }, { text: "{mark} went Down.", action: "Judge", ap: 0, reaction: true, source: "Judge" }, { mark: "Orc Warrior" }));
-const judge = C.docs.find(d => d.name === "Judge" && d.type === "action"), md = (judge?.system?.settings ?? []).find(s => s.type === "message" && s.msgWhen === "markDown");
-console.log("Judge's markDown message is a Reaction:", md?.msgReaction, "| its encounter one is not:", !!(judge?.system?.settings ?? []).find(s => s.type === "message" && s.msgWhen === "encounter")?.msgReaction);
+const judge = C.docs.find(d => d.name === "Judge" && d.type === "action"), md = (judge?.system?.rules ?? []).find(r => r.kind === "moment" && r.do === "message" && r.trigger === "markDown");
+console.log("Judge's markDown message is a Reaction:", md?.msg?.asReaction, "| its encounter one is not:", !!(judge?.system?.rules ?? []).find(r => r.kind === "moment" && r.do === "message" && r.trigger === "encounter")?.msg?.asReaction);
 console.log("Staggered warns for it:", src("module/actions.mjs").includes("if ((item.system?.reaction || opts.asReaction) && reactionsOff(actor)"), "| its card says 0R:", src("module/actions.mjs").includes("cost: it.reaction || opts.asReaction ?"), "| the use passes it:", src("module/freeuse.mjs").includes("asReaction: !!cfg.asReaction,"));

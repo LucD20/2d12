@@ -64,7 +64,7 @@ console.log("links unwrapped:", !out.includes("@Book[Pressed]"), !out.includes("
 
 // Shifting Aim's Starting Mastery, the pregens' bows
 const sa = doc("Shifting Aim");
-console.log("Shifting Aim's Starting Mastery:", JSON.stringify((sa?.system?.settings ?? []).filter(s => s.type === "mastery").map(s => [s.mstTrait, s.mstValue])));
+console.log("Shifting Aim's Starting Mastery:", JSON.stringify((sa?.system?.rules ?? []).filter(r => r.kind === "modact" && r.mode === "mastery").map(r => [r.mprop, r.mval])));
 for (const n of ["Aveline", "Sylwen", "Kaela"]) {
   const p = C.pcs.find(d => d.name.startsWith(n + " ("));
   console.log(n, "carries:", (p?.items ?? []).filter(i => i.type === "weapon").map(i => i.name).join(", "));

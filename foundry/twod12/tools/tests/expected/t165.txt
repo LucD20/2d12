@@ -16,6 +16,6 @@ HTML in the text is escaped: <b>Kai</b>: &lt;script&gt;x&lt;/script&gt;
 an Action name with brackets can't break the button: <b>Kai</b>: go @Use[Strike  ap:9|ap:1|source:Test|label:Strike  ap:9 (1 AP)]
 turn start wired (after the Effect each turn, not on a thaw): true
 --- the editor's sentences
-At the start of an encounter, posts to its owners "choose a creature to mark. Target it and use your marking Action:", with a button for <b>Mark Quarry</b> (0 AP). | message at encounter (Mark Quarry)
-When the creature it marked goes Down, posts to its owners "your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:", with a button for <b>Mark Quarry</b> (0 AP). | message when its mark goes Down (Mark Quarry)
-At the start of each of its turns, posts "roars". | message each turn
+At the start of each encounter: posts “choose a creature to mark. Target it and use your marking Action:” to its owners and the GM (Mark Quarry, 0 AP).
+When the creature it marked goes Down: posts “your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:” to its owners and the GM (Mark Quarry, 0 AP).
+At the start of each of its turns: posts “roars” to everyone. | At the start of each of its turns: posts “…” to its owners and the GM.

@@ -1,0 +1,127 @@
+// Run with: node tools/tests/run.mjs (or node tools/tests/t357.mjs)
+// Pack 3 (v0.0.607): Stage 0 canonical rules & Feature.hooks retirement, unified Details tab across all 8 item hosts,
+// spatial unification (repeatable carries[], Guard-only Aura, reload-safe seedInside, unified Zone HT in areafx.mjs),
+// and deletion of the 6 retired legacy files (hazard.mjs, fxdetails.mjs, condnum.mjs, settingsmigrate.mjs, settings.hbs, preds.hbs).
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
+const deep = () => new Proxy(class {}, { get: (t, k) => (k in t ? t[k] : k === "then" ? undefined : deep()) });
+class Base { constructor(o) { this.options = o; } }
+globalThis.foundry = deep();
+Object.assign(globalThis.foundry, { utils: { deepClone: o => JSON.parse(JSON.stringify(o ?? null)), mergeObject: (a, b) => ({ ...a, ...b }), escapeHTML: s => String(s ?? "") } });
+const api = deep(), sheets = deep(), apps = deep();
+api.HandlebarsApplicationMixin = C => C; sheets.ItemSheetV2 = Base; apps.api = api; apps.sheets = sheets; foundry.applications = apps;
+for (const n of ["Combat", "Combatant", "Actor", "Item", "ChatMessage", "TokenDocument", "Token", "Roll", "ActiveEffect", "Region", "RegionDocument", "JournalEntry", "Scene", "Application", "FormApplication", "CombatTracker", "TextEditor"]) globalThis[n] ??= class { static create() {} };
+globalThis.Hooks = { on() {}, once() {} }; globalThis.CONFIG = { Canvas: {}, statusEffects: [] };
+globalThis.canvas = { ready: true, grid: { size: 100, getOffset: ({ x, y }) => ({ i: Math.floor(y / 100), j: Math.floor(x / 100) }) }, tokens: { placeables: [] } };
+globalThis.game = { items: [], packs: [], settings: { get() { return false; } }, user: { isGM: true, id: "gm" }, i18n: { localize: s => s }, combat: null };
+globalThis.fromUuid = async () => null; globalThis.fromUuidSync = () => null;
+
+const { TwoD12ItemSheet } = await import(ROOTURL + "module/item-sheet.mjs");
+const C = await import(ROOTURL + "tools/content.mjs");
+globalThis.game = { items: [], packs: [], settings: { get() { return false; } }, user: { isGM: true, id: "gm" }, i18n: { localize: s => s }, combat: null };
+const HK = await import(ROOTURL + "module/hooks.mjs");
+const MV = await import(ROOTURL + "module/move.mjs");
+const MS = await import(ROOTURL + "module/mastery.mjs");
+const ST = await import(ROOTURL + "module/states.mjs");
+const AU = await import(ROOTURL + "module/aura.mjs");
+const AF = await import(ROOTURL + "module/areafx.mjs");
+const ZN = await import(ROOTURL + "module/zone.mjs");
+const FS = await import(ROOTURL + "module/fxsheet.mjs");
+
+console.log("--- 1. Stage 0 canonical rules & Feature.hooks retirement");
+const stage0Files = ["bestiary.json", "paladin.json", "archer.json", "gear.json"];
+const stage0Legacy = stage0Files.filter(f => {
+  const txt = fs.readFileSync(ROOT + "../../book/cards/stage0/" + f, "utf8");
+  return /"hooks"\s*:|"settings"\s*:/.test(txt);
+});
+console.log("stage0 JSON files with legacy hooks/settings:", stage0Legacy.length ? stage0Legacy.join(",") : "none");
+
+const byName = (n, t) => C.allDocs.find(d => d.name === n && (!t || d.type === t)) ?? C.actors.flatMap(a => a.items ?? []).find(i => i.name === n && (!t || i.type === t));
+const checkCards = ["Judge", "Sworn Blade", "Kindled Wrath", "Shifting Aim", "Steady Draw", "Thrill of the Kill", "Cornered", "Drifting", "Armor of Faith", "Roving Judgment", "Lean and Loose", "Blade and Bow", "Fleet", "Divine Vigil", "Bow Mastery"];
+const badCards = checkCards.filter(n => {
+  const d = byName(n);
+  return !d || !(d.system?.rules?.length > 0) || (d.system?.hooks?.length > 0) || (d.system?.settings?.length > 0);
+});
+console.log("all 15 canonical Stage 0 / class cards carry rules[] and zero hooks/settings:", badCards.length === 0, badCards.join(","));
+
+const mkActor = (items, sys = {}) => ({ type: "character", uuid: "Actor.a", system: { escalation: 6, bloodied: false, powerMod: 2, ...sys }, items, effects: [] });
+const rv = byName("Roving Judgment", "feature"), ll = byName("Lean and Loose", "feature"), af = byName("Armor of Faith", "feature");
+const sb = byName("Sworn Blade", "feature"), sd = byName("Steady Draw", "feature"), fl = byName("Fleet", "feature");
+const dr = byName("Drifting", "feature"), co = byName("Cornered", "feature"), sa = byName("Shifting Aim", "feature"), kw = byName("Kindled Wrath", "feature"), tk = byName("Thrill of the Kill", "feature");
+console.log("effectiveAp Roving Judgment (Judge 1 AP -> 0):", HK.effectiveAp(mkActor([rv]), { system: { markKind: "judge" }, getFlag: () => "" }, { ap: 1 }),
+  "| Lean and Loose (Leaning 1 AP -> 0):", HK.effectiveAp(mkActor([ll]), { system: {}, getFlag: () => "leaning" }, { ap: 1 }));
+console.log("reactionGuardRules Armor of Faith (divine / non-divine):", HK.reactionGuardRules(mkActor([af]), new Set(["divine"])).map(x => x.rule.formula).join(","), "/", HK.reactionGuardRules(mkActor([af]), new Set(["weapon"])).length);
+console.log("basicLineRules Sworn Blade + Steady Draw:", HK.basicLineRules(mkActor([sb, sd])).map(x => `${x.item.name}:${x.rule.state}:${HK.spendDeCount(x.rule)}`).join(", "));
+console.log("evadeBonus Fleet:", HK.evadeBonus(mkActor([fl])), "| isDrifting:", MV.isDrifting(mkActor([dr])), "| non-drifting:", MV.isDrifting(mkActor([])));
+console.log("stateBoonChips Cornered (bloodied Shove / healthy):", HK.stateBoonChips(mkActor([co], { bloodied: true }), { getFlag: () => "shove", system: { traits: new Set(["body"]) } }).map(c => `${c.name}+${c.boons}`).join(","), "/", HK.stateBoonChips(mkActor([co], { bloodied: false }), { getFlag: () => "shove", system: { traits: new Set(["body"]) } }).length);
+console.log("startMasteryOf Shifting Aim:", MS.startMasteryOf(mkActor([sa])).map(m => `${m.from}:${m.trait}:${m.value}`).join(","), "| escHooksOf Kindled Wrath + Thrill:", ST.escHooksOf(mkActor([kw, tk])).map(h => h.when).join(","));
+
+console.log("--- 2. Unified Details tab across all 8 item hosts & clean data.mjs / saveUpdate");
+const dt = src("module/data.mjs");
+console.log("data.mjs rulesFields() on all 8 hosts:", (dt.match(/rulesFields\(\)/g) ?? []).length === 8,
+  "| legacy fields gone:", !dt.includes("settingsField") && !dt.includes("modifiersField") && !dt.includes("hooks: new ArrayField") && !dt.includes("defenses: new ArrayField") && !dt.includes("properties: str()"));
+const hosts = ["effect", "feature", "talent", "weapon", "armor", "gear", "species"];
+const tabResults = [];
+for (const h of hosts) {
+  const sh = Object.create(TwoD12ItemSheet.prototype);
+  Object.defineProperty(sh, "item", { value: { type: h, name: `Test ${h}`, system: { rules: [], rulesOn: true, ends: {}, lifecycle: {}, zone: {}, where: "creature" }, uuid: `Item.${h}`, getFlag: () => null } });
+  const html = await sh._fxTab();
+  tabResults.push(`${h}:${html.includes("fr-box") || html.includes("fr-")}`);
+}
+console.log("_fxTab renders for all 7 non-action hosts:", tabResults.join(" "), "| Action mounts rulesTab:", src("module/item-sheet.mjs").includes("rulesTab: await this._fxTab()"));
+const saved = FS.saveUpdate([], { time: { on: true, mode: "eot", rounds: 1 } }, "effect", {}, null, "creature", null, { stacking: "replace" });
+console.log("saveUpdate canonical keys only:", Object.keys(saved).sort().join(", "), "| no legacy keys:", ["system.settings", "system.conditions", "system.linked", "system.expireOn", "system.noReactions"].every(k => !(k in saved)));
+
+console.log("--- 3. Spatial unification (repeatable carries[], Guard-only Aura, reload-safe seedInside, unified Zone HT)");
+const threeCarryAura = {
+  kind: "aura", size: "2", outline: "#d4a62a", fill: "#d4a62a",
+  inside: {
+    carries: [
+      { on: true, who: "allies", self: true, fx: "Item.fx1", fxName: "Bless" },
+      { on: true, who: "enemies", self: false, fx: "Item.fx2", fxName: "Dread" },
+      { on: true, who: "all", self: false, fx: "Item.fx3", fxName: "Glow" }
+    ]
+  }
+};
+const guardOnlyAura = {
+  kind: "aura", size: "2", outline: "#3fb68b", fill: "#3fb68b",
+  inside: { guard: { on: true, who: "allies", self: true, formula: "3" } }
+};
+const tokAura = {
+  id: "t1", x: 0, y: 0, document: { id: "t1", x: 0, y: 0, width: 1, height: 1, disposition: 1 },
+  actor: { uuid: "Actor.pal", system: {}, effects: [{ id: "e1", name: "Triple", disabled: false, flags: { twod12: { rules: [threeCarryAura] } }, getFlag: (s, k) => k === "rules" ? [threeCarryAura] : undefined }, { id: "e2", name: "Ward", disabled: false, flags: { twod12: { rules: [guardOnlyAura] } }, getFlag: (s, k) => k === "rules" ? [guardOnlyAura] : undefined }], items: [] }
+};
+const srcs = AU.sourcesOf([tokAura]);
+console.log("aura.sourcesOf emits 3 carries + 1 draw-only Guard aura:", srcs.length, srcs.map(s => s.aura.fxUuid || "(draw-only)").join(", "));
+canvas.tokens.placeables = [tokAura];
+const areas = AF.areasNow({ regions: [] }, { fresh: true });
+console.log("areasNow includes Guard-only Aura:", areas.length, areas.map(a => `${a.name}:guard=${a.rows.guard.on}`).join(","));
+canvas.tokens.placeables = [];
+
+const zPlan = ZN.zonePlan(
+  [{ id: "z1", zone: { name: "Sanctum", cells: ["1,1"], originUuid: "Actor.pal", originDisposition: 1, rows: { carries: threeCarryAura.inside.carries } } }],
+  [
+    { id: "ally", disposition: 1, actorUuid: "Actor.ally", cells: [{ i: 1, j: 1 }] },
+    { id: "foe", disposition: -1, actorUuid: "Actor.foe", cells: [{ i: 1, j: 1 }] }
+  ]
+);
+console.log("zonePlan repeatable carries[]: ally gets", [...(zPlan.get("ally")?.values() ?? [])].map(x => x.rule.fxUuid).sort().join("+"), "| foe gets", [...(zPlan.get("foe")?.values() ?? [])].map(x => x.rule.fxUuid).sort().join("+"));
+
+const htScene = {
+  regions: [{ id: "r1", getFlag: (s, k) => k === "zone" ? { name: "Fire", cells: ["2,2"], rows: { ht: { on: true, entering: true, turn: true, list: [{ dice: "1d6", pool: "B", sub: "Fi" }] } } } : null }],
+  tokens: [{ id: "tokIn", x: 200, y: 200, width: 1, height: 1, actor: { uuid: "Actor.g" } }, { id: "tokOut", x: 0, y: 0, width: 1, height: 1, actor: { uuid: "Actor.h" } }]
+};
+const seeded = AF.seedInside(htScene);
+console.log("reload-safe seedInside: tokIn seeded", seeded.get("tokIn")?.has("z|r1"), "| tokOut empty", seeded.get("tokOut")?.size === 0, "| hazardIn (2,2)/(0,0):", AF.hazardIn([{ i: 2, j: 2 }], htScene), AF.hazardIn([{ i: 0, j: 0 }], htScene));
+const sj = JSON.parse(src("system.json")), en = JSON.parse(src("lang/en.json"));
+console.log("RegionBehavior hazard removed from system.json & en.json:", !("hazard" in sj.documentTypes.RegionBehavior) && !("hazard" in en.TYPES.RegionBehavior),
+  "| template.mjs uses zone outline/fill color:", src("module/template.mjs").includes("zone?.outline || zone?.fill"));
+
+console.log("--- 4. All 6 retired legacy files deleted & zero stray references");
+const retired = ["module/hazard.mjs", "module/fxdetails.mjs", "module/condnum.mjs", "module/settingsmigrate.mjs", "templates/parts/settings.hbs", "templates/parts/preds.hbs"];
+console.log("retired files deleted:", retired.every(f => !fs.existsSync(ROOT + f)), retired.filter(f => fs.existsSync(ROOT + f)).join(",") || "all 6 gone");
+const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
+const allCode = [...fs.readdirSync(ROOT + "module").filter(f => f.endsWith(".mjs")).map(f => "module/" + f), "templates/item-sheet.hbs", "templates/actor-sheet-pc.hbs"];
+const stray = allCode.filter(f => /hazard\.mjs|fxdetails\.mjs|condnum\.mjs|settingsmigrate\.mjs|parts\/settings\.hbs|parts\/preds\.hbs/.test(stripComments(src(f))));
+console.log("stray imports/references in module/ and templates/:", stray.length ? stray.join(",") : "none");

@@ -42,5 +42,5 @@ console.log("Speed 6, Hindered and -2: (6 - 2) halved =", sm.applySpeedMods({ ef
 const A = src("module/actions.mjs");
 console.log("Armor of Faith: not Judge's 0R:", A.includes('if (it.reaction && it.markKind !== "judge")'));
 console.log("a Reload Shot (v0.0.582): 1[D] more, not Empowered:", A.includes("const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? [])") && !A.includes("!!f.reloadShot ||") && A.includes("const empOn = hadEmp || (stepOf(f.empowered) > 0 && empoweredNow(actor));"));
-console.log("Opening Shot: once per turn-cycle:", A.includes('!usedThisCycle(game.combat, actor, actor.getFlag("twod12", "openingRound"))'));
+console.log("dead Opening Shot hook retired:", !A.includes("openingShot"));
 console.log("Trade Places: different Sizes refused:", src("module/inline.mjs").includes("they can't swap squares (Chapter 3, Swapping Places)"));

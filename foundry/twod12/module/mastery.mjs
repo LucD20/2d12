@@ -164,12 +164,23 @@ export function startMasteryOf(actor) {
   if (actor?.type !== "character") return [];
   const picks = actor.getFlag?.(F, "startMastery") ?? {};
   const out = [];
-  for (const it of [...(actor.itemTypes?.feature ?? []), ...(actor.itemTypes?.talent ?? [])])
-    for (const st of it.system?.settings ?? []) {
-      if (st.type !== "mastery") continue;
-      const trait = st.mstTrait || "projectile", value = Math.max(0, Math.trunc(Number(st.mstValue)) || 0);
+  const t = actor.itemTypes;
+  const list = t ? [...(t.feature ?? []), ...(t.talent ?? []), ...(t.species ?? [])] : [...(actor.items ?? [])].filter(i => ["feature", "talent", "species"].includes(i?.type));
+  for (const it of list) {
+    const rules = Array.isArray(it.system?.rules) && it.system.rules.length ? it.system.rules : [];
+    for (const r of rules) {
+      if (r?.kind !== "modact" || r.mode !== "mastery") continue;
+      const trait = r.mprop || "projectile", value = Math.max(0, Math.trunc(Number(r.mval)) || 0);
       out.push({ itemId: it.id, from: it.name, trait, traitName: TWOD12.weaponTraits?.[trait] ?? trait, value, chosen: picks[it.id] ?? "" });
     }
+    if (!rules.length) {
+      for (const st of it.system?.settings ?? []) {
+        if (st.type !== "mastery") continue;
+        const trait = st.mstTrait || "projectile", value = Math.max(0, Math.trunc(Number(st.mstValue)) || 0);
+        out.push({ itemId: it.id, from: it.name, trait, traitName: TWOD12.weaponTraits?.[trait] ?? trait, value, chosen: picks[it.id] ?? "" });
+      }
+    }
+  }
   return out;
 }
 /** Choose the weapon of a Starting Mastery: a weapon with its trait the character carries or one from the system's weapons; it starts at that Mastery. */

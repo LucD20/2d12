@@ -1,17 +1,18 @@
 // Dragging things between windows: rows of a sheet can be dragged to the Items directory (a copy is made), to another sheet,
 // and effects can be dragged to another sheet or to the Items directory (they become an Effect item).
+import { effectRules, effectEnds, effectLifecycle, itemRules } from "./rulequery.mjs";
 const F = "twod12";
 
-/** An Effect item's data from an Active Effect on an actor (its stored source, or a best effort from what it holds). */
+/** An Effect item's data from an Active Effect on an actor (its stored source, or rebuilt from its canonical rules). */
 export function effectItemData(ae) {
   const f = ae.flags?.[F] ?? {};
   let system = f.source ? foundry.utils.deepClone(f.source) : null;
   if (!system) {
-    const settings = [];
-    for (const m of f.modifiers ?? []) settings.push({ type: "boonbane", boons: m.boons ?? 0, banes: m.banes ?? 0, predicate: m.predicate ?? "", all: m.all ?? [], any: m.any ?? [], none: m.none ?? [] });
-    for (const b of f.bonuses ?? []) settings.push({ type: "bonusdamage", dmg: b.dmg, dmgPool: b.dmgPool, dmgSub: b.dmgSub, tiers: b.tiers ?? [], text: b.text, fxUuid: b.fxUuid ?? "", all: b.all ?? [], any: b.any ?? [], none: b.none ?? [] });
-    for (const n of f.notes ?? []) settings.push({ type: "note", attrs: n.attrs ?? [], title: n.title ?? "", text: n.text ?? "" });
-    system = { description: f.description ?? "", settings, expireOn: f.expireOn ?? [] };
+    const rules = effectRules(ae), ends = effectEnds(ae), lifecycle = effectLifecycle(ae);
+    system = { description: f.description ?? "", rules, rulesOn: true, ends, lifecycle, duration: f.duration ?? { type: "", rounds: 1 } };
+  } else if (!Array.isArray(system.rules)) {
+    system.rules = itemRules(system, "effect");
+    system.rulesOn = true;
   }
   return { name: ae.name, type: "effect", img: ae.img ?? "icons/svg/aura.svg", system };
 }

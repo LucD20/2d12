@@ -1,11 +1,9 @@
 import { allEffects } from "./passives.mjs";
-import { plainIcon } from "./condnum.mjs";   // v0.0.502
 import { seesOrigin, isSpent, effectOff } from "./escalation.mjs";
-import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, flagOf, effectValue } from "./rulequery.mjs";
+import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
 import { fxTipHtml, hoverOf, perFrame } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
-import { effectWhat } from "./fxdetails.mjs";   // v0.0.267
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, isMarked, ignoredBy } from "./automation.mjs";
@@ -224,6 +222,7 @@ export function modifierList(actor, traits, targetActors = [], from = null) {
   const target0 = targetActors?.[0] ?? null;
   for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act", { target: target0 })) {
     if (r.dir !== "by" || !r.bb?.on) continue;
+    if (r.gate?.turnMove || r.filter?.basic) continue;
     if (!(r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) continue;
     if (ignoredConds.size && [...condNamesOf(e)].some(c => ignoredConds.has(c))) continue;
     const once = r.uses === "round" ? onceKey(e, "m", i) : "";
@@ -739,9 +738,7 @@ function renderPanel() {
       const el = document.createElement("div");
       el.className = `fx-icon${e.getFlag(F, "linkedTo") && shown.some(p => p.id === e.getFlag(F, "linkedTo")) ? " fx-linked" : ""}`;
       el.dataset.effectId = e.id;
-      // v0.0.502 (Lucas on v0.0.501: "on the effects next to the chat ... numbers there are still difficult to read"): the plain icon (not the
-      // token's numbered one, condnum.mjs) and a large number
-      const img = plainIcon(e.img);
+      const img = e.img;
       el.innerHTML = `<img src="${img}" alt="">${isExhaustedFx(e) && actor.type === "character" && actor.system.exhausted > 0 ? `<span class="fx-val">${actor.system.exhausted}</span>` : ""}`;
       if (isValued(e)) el.innerHTML = `<img src="${img}" alt=""><span class="fx-val">${Number(e.getFlag(F, "value")) || 1}</span>`;
       el.setAttribute("aria-label", e.name);   // v0.0.421 (the audit): a picture only: its name for screen readers (the hover card went in v0.0.420)

@@ -35,5 +35,5 @@ const mv = src("module/move.mjs");
 console.log("the Alt-drag stops before:", mv.includes("wallBetween(mid(p), mid(q)) || spaceInWall(q, w, h)"), "| a willing drag isn't checked (v0.0.502, Lucas: \"The alt-drag correction is enough\"):", !mv.includes("doesn't fit there: part of its space would be inside a wall"));
 
 console.log("--- the retired names, out of what Foundry shows (templates, the Basic Actions' groups, labels)");
-const shown = [src("templates/parts/settings.hbs"), src("templates/item-sheet.hbs"), src("module/actionsheet.mjs"), sh.match(/const list = \[[^\n]*/)[0], src("module/builder.mjs"), src("module/twod12.mjs").match(/quick\("quickAttack"[^\n]*/)[0]].join("\n");
+const shown = [src("templates/item-sheet.hbs"), src("module/actionsheet.mjs"), sh.match(/const list = \[[^\n]*/)[0], src("module/builder.mjs"), src("module/twod12.mjs").match(/quick\("quickAttack"[^\n]*/)[0]].join("\n");
 for (const n of ["Mark Quarry", "Marked Quarry", "Opportunity Attack", "Sharpshooter", "Brawler", "Long Draw", "Beacon's Step", "Weapon Attack"]) console.log(n, shown.includes(n) ? "STILL SHOWN" : "gone");

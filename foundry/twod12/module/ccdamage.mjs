@@ -56,7 +56,7 @@ export function creatureDamageLines(a) {
   for (const [e, lines] of byEffect) {
     if (!lines.length) continue;
     const pid = /^passive-(.+)-\d+$/.exec(e.id ?? "")?.[1], item = pid ? a.items?.get?.(pid) : null;
-    if (item) { sources.push({ name: item.name, type: item.type === "talent" ? "talent" : "feature", uuid: item.uuid ?? "", lines }); continue; }
+    if (item) { const ty = ["weapon", "armor", "gear", "species"].includes(item.type) ? "item" : item.type === "talent" ? "talent" : "feature"; sources.push({ name: item.name, type: ty, uuid: item.uuid ?? "", lines }); continue; }
     if (String(e.id ?? "").startsWith("passive-")) { sources.push({ name: e.name, type: "feature", uuid: "", lines }); continue; }
     const d = e.getFlag?.(F, "duration") ?? {}, left = Number(e.getFlag?.(F, "remaining") ?? d.rounds) || 0;
     sources.push({ name: e.name, type: "effect", uuid: e.uuid ?? "", temporary: true, remaining: d.type === "rounds" && left > 0 ? left : d.type === "fading" ? (Number(e.getFlag?.(F, "value")) || left || null) : d.type === "eot" ? "eot" : null, lines });

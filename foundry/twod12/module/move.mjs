@@ -17,7 +17,7 @@ import { evalExpr } from "./refs.mjs";
 import { stepCorners, solidCorner, creatureIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { coverFromPoint } from "./cover.mjs";
-import { hazardIn } from "./hazard.mjs";
+import { hazardIn } from "./areafx.mjs";
 import { steadinessOf } from "./defense.mjs";
 import { newMoveAction } from "./moveseq.mjs";   // v0.0.274
 import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
@@ -651,7 +651,7 @@ export const downTok = t => !deadTok(t) && !!t?.actor?.statuses?.has?.("unconsci
  * The Bestiary's rebuild (2026-11-25; the Grave Wisp's Drifting: "its own movement can pass through creatures' spaces (it can't end in one), and a
  * creature's space is never Difficult Terrain for it"): a Feature hook on the creature, { kind: "drift" } (a setting anyone can remove).
  */
-export const isDrifting = actor => { try { return [...(actor?.items ?? [])].some(i => (i.system?.hooks ?? []).some(h => h?.kind === "drift")); } catch (e) { return false; } };
+export const isDrifting = actor => { try { return rulesOfKind(actor, "limit").some(x => x.rule.passCreatures || x.rule.noCreatureDt); } catch (e) { return false; } };
 const unwillingTo = (t, doc) => (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0);   // v0.0.582: the same test wayKind makes
 export const wayKind = (t, doc) => creatureWay({ drifting: isDrifting(doc?.actor), unwilling: (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0), down: downTok(t), dead: deadTok(t), bloodied: !!t?.actor?.system?.bloodied });   // v0.0.535: a Bloodied creature's space
 /** An enemy that blocks (unwilling and not Down) in a square, for the diagonal between two of them (book: blocked); none for a drifting mover. */
@@ -764,7 +764,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   if (kind === "evade" && (hasCore(actor, "lowPosture") || actor?.statuses?.has?.("prone"))) return refuse(`${actor.name} is Prone and can't Evade.`);
   // v0.0.411 (pack F3, Fleet: hooks.mjs evadeMore): each Evade of the creature moves it 1 more square (beyond its Speed: the ability says so)
   let fleet = 0;
-  if (kind === "evade") { try { const { activeHooks } = await import("./hooks.mjs"); fleet = activeHooks(actor, "evadeMore").reduce((t, h) => t + Math.max(0, Number(h.hook.n) || 1), 0); } catch (e) { fleet = 0; } }
+  if (kind === "evade") { try { const { evadeBonus } = await import("./hooks.mjs"); fleet = evadeBonus(actor); } catch (e) { fleet = 0; } }
   const n = moveDistance(cfg, actor) + (fleet && moveDistance(cfg, actor) > 0 ? fleet : 0);
   if (!n && moveDistance({ ...cfg, uncapped: true }, actor) > 0) return refuse(`${actor.name} has Speed 0 and can't move.`);   // the distance is fine, but the cap (your Speed) leaves nothing
   if (!n) return refuse(`Could not work out the distance "${cfg.distanceExpr}".`);

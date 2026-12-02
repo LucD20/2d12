@@ -7,5 +7,5 @@ next turn, same round (Round actions stay faded, Strike cap reset): false,false,
 next round: false,false,false
 Encounter action later in the same combat: true
 new combat: false
-effect item (fallback): effect boonbane,note
-effect item (source): light
+effect item (fallback): effect act,act
+effect item (source): sense

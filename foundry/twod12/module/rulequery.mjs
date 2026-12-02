@@ -407,3 +407,12 @@ export function resolveHoverText(sys, originUuid = "", names = {}) {
   }
   return plainText(text);
 }
+
+/** Short plain-text summary of what an Effect item or applied ActiveEffect does (replaces retired fxdetails.mjs). */
+export function effectWhat(doc) {
+  if (!doc) return "";
+  const rules = doc.type ? itemRules(doc.system, doc.type) : effectRules(doc);
+  if (!rules.length) return "";
+  const ends = doc.type ? itemEnds(doc.system) : effectEnds(doc);
+  return plainText(hoverCardText(rules, ends, { host: doc.type || "effect" })).replace(/\.$/, "");
+}

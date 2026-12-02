@@ -381,7 +381,7 @@ export function normRule(r) {
     x.size = String(x.size ?? "1") || "1";
     // v0.0.327 (PACK ZONE): the Aura's one Affects and "And this creature itself" became each row's Who (an older rule: its Carries row gets them)
     if (!r?.inside) x.inside = insideDefault({ carry: { on: r?.carry?.on ?? true, who: ["allies", "enemies", "all"].includes(r?.aff) ? r.aff : "allies", self: r?.self ?? true, fx: r?.carry?.fx ?? "", fxName: r?.carry?.fxName ?? "" } });
-    x.inside = normInside(x.inside); delete x.aff; delete x.self; delete x.carry;
+    x.inside = normInside(r?.inside ?? x.inside); delete x.aff; delete x.self; delete x.carry;
   }
   else if (kind === "light") { x.bright = clamp(x.bright, 0, 30); x.dim = clamp(x.dim, 0, 30); x.alpha = Math.min(1, Math.max(0, Number(x.alpha) || 0)); x.aspeed = clamp(x.aspeed, 0, 10); x.aint = clamp(x.aint, 0, 10); }
   else if (kind === "move") { x.dirm = x.dirm === "away" ? "away" : "closer"; x.how = x.how === "difficult" ? "difficult" : "cant"; }
@@ -1034,7 +1034,12 @@ export function normInside(x0) {
   x.guard.who = whoOk(x.guard.who); x.guard.formula = String(x.guard.formula ?? "@origin.pow");
   x.heal.who = whoOk(x.heal.who); x.ht.who = ["allies", "enemies", "all"].includes(x.ht.who) ? x.ht.who : "all"; x.diff.who = ["allies", "enemies", "all"].includes(x.diff.who) ? x.diff.who : "all";
   x.heal.formula = String(x.heal.formula ?? "1d4");
-  x.ht.list = (x.ht.list?.length ? x.ht.list : [{ dice: "1d6", pool: "B", sub: "" }]).map(d => ({ dice: String(d.dice ?? "1"), pool: d.pool === "M" ? "M" : "B", sub: subOk(d.sub) }));
+  const rawList = Array.isArray(raw.ht?.list) ? raw.ht.list : (raw.ht?.note || raw.ht?.save ? [] : [{ dice: "1d6", pool: "B", sub: "" }]);
+  x.ht.list = rawList.map(d => ({ dice: String(d.dice ?? "1"), pool: d.pool === "M" ? "M" : "B", sub: subOk(d.sub) }));
+  if (raw.ht?.note) x.ht.note = String(raw.ht.note);
+  if (raw.ht?.save) x.ht.save = raw.ht.save;
+  if (raw.ht?.point) x.ht.point = raw.ht.point;
+  if (raw.ht?.appearHandled) x.ht.appearHandled = true;
   x.ht.gives = { on: !!x.ht.gives?.on, fx: String(x.ht.gives?.fx ?? ""), fxName: String(x.ht.gives?.fxName ?? "") };
   for (const k of ["entering", "turn", "movement"]) x.ht[k] = !!x.ht[k];
   // Sync repeatable carries[] with carry (slot 0) and carry2 (slot 1)
@@ -1130,7 +1135,7 @@ export const zoneDefault = () => ({ src: "action", shape: "emanation", size: "2"
 export function normZone(z0) {
   const z = deepMerge(zoneDefault(), z0 ?? {});
   z.src = z.src === "here" ? "here" : "action"; z.shape = ["emanation", "burst", "line"].includes(z.shape) ? z.shape : "emanation"; z.size = String(z.size ?? "2") || "2";
-  z.inside = normInside(z.inside); z.show = z.show !== false;
+  z.inside = normInside(z0?.inside ?? z.inside); z.show = z.show !== false;
   return z;
 }
 const SHAPE = { emanation: "Emanation", burst: "Burst", line: "Line" };

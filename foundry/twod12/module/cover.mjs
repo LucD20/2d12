@@ -70,10 +70,6 @@ export function segmentHitsRect(a, b, r) {
  * Cover of `target` against `attacker` (tokens). Returns { blocked, level, banes, noLoE, inWay, label } or null on a grid that isn't square.
  * `blockedFn(a, b)` can replace the wall test (used by the tests).
  */
-/** v0.0.411: does the attacker have Clear Lines working (its allies give its targets no Cover)? (hooks.mjs, read lazily: no import cycle) */
-let hooksMod = null;
-import("./hooks.mjs").then(m => { hooksMod = m; }).catch(() => {});
-const clearLinesOf = tok => { try { return !!hooksMod && hooksMod.activeHooks(tok?.actor, "clearLines").length > 0; } catch (e) { return false; } };
 // pack TALENTS-PT: a placed solid object (objects.mjs)
 const solidPlaced = t => !!(t?.document?.flags?.twod12?.placed && t?.actor?.getFlag?.("twod12", "object")?.solid);
 const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
@@ -89,9 +85,7 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
   const chosen = leaning ? (leanOf(attacker.document)?.corner ?? "") : "";   // the corner picked on the map, if any
   const peek = k => { const p = pickPeek(ar, k, canvas.grid.size, blockedFn); return { x: p.x + ar.w / 2, y: p.y + ar.h / 2 }; };
   const origins = leaning ? (chosen ? [peek(chosen)] : Object.keys(CORNERS).map(peek)) : squareCenters(ar);
-  // v0.0.411 (pack F3, Clear Lines: hooks.mjs clearLines): the attacker's allies give its targets no Cover
-  const clear = clearLinesOf(attacker), mine = Number(attacker.document?.disposition ?? 0);
-  const crowd = others ?? (canvas.tokens?.placeables ?? []).filter(t => t.id !== attacker.id && t.id !== target.id && !t.document.hidden && !liesLow(t) && !(clear && mine && Number(t.document.disposition) === mine));
+  const crowd = others ?? (canvas.tokens?.placeables ?? []).filter(t => t.id !== attacker.id && t.id !== target.id && !t.document.hidden && !liesLow(t));
   let best = null;
   for (const origin of origins) {
     for (const sq of targetSquares) {

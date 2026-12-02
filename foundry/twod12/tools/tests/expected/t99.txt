@@ -7,7 +7,7 @@ no trigger, no line: false
 --- the Fear trait
 in the trait list: Fear | sorted among the others: Appeal, Archer, Area, Arms, Body, Divine, Fear | help: No rules of its own: other features refer to it.
 --- the fields and the sheets
-reaction kind (data): true | Tags (data): true | Empowered and Enfeebled as numbers (effect settings): true
+reaction kind (data): true | Tags (data): true | Empowered and Enfeebled as numbers (canonical act rule): true
 reaction kind select (item sheet): true | Empowered and Enfeebled inputs: true | no old checkbox: true
 Tags input (NPC sheet): false
 --- the compendium

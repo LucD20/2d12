@@ -72,8 +72,7 @@ const tv = tab(true), tn = tab(false);
 console.log("the Lasts choice (EoT, Rounds, Fading, EoE):", [...tv.matchAll(/data-f="ends\.time\.mode" data-v="(\w+)" class="(on)?"/g)].map(m => `${m[1]}${m[2] ? " (on)" : ""}`).join(", "),
   "| no Rounds stepper with Fading:", !tv.includes('data-fr-in="ends.time.rounds"'));
 console.log("its help, valued:", txt(tv.match(/Fading \(Chapter 2\)[^<]*/)?.[0]), "| without a value:", txt(tn.match(/Fading \(Chapter 2\)[^<]*/)?.[0]));
-const { endsShort } = await import(ROOTURL + "module/fxdetails.mjs");
-console.log("the Details line:", endsShort({ duration: { type: "fading", rounds: 1 }, valued: true, expireOn: [] }), "|", endsShort({ duration: { type: "fading", rounds: 1 }, valued: false, expireOn: [] }));
+console.log("the Details line:", R.endsSummaries(R.normEnds({ time: { on: true, mode: "fading", rounds: 1 } })).time, "|", R.endsSentence(R.normEnds({ time: { on: true, mode: "fading", rounds: 1 } })));
 const { appliedUpdate } = await import(ROOTURL + "module/fxsync.mjs");
 const fxOf = (flags, value) => ({ flags: { twod12: flags }, getFlag: (s, k) => (k === "value" ? value : flags[k]), name: "Shaken" });
 const sysOf = (valued, type = "fading") => ({ valued, duration: { type, rounds: 1 }, settings: [], conditions: [], expireOn: [], grants: [] });

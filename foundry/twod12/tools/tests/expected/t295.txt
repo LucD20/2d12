@@ -8,8 +8,8 @@ Basic Attack rawTierLine: [V] 1d4! / [V] 1[W] + [Mod] / [V] 1[W] + 1[D] + [Mod]
 Fists weapon table: {"t1":{"count":0,"die":"","mod":0},"t2":{"count":0,"die":"","mod":2},"t3":{"count":1,"die":"d6","mod":0}}
 Fists card tiers: [V] 1 Bl / [V] 2 + [Mod] Bl / [V] 1d6! + [Mod] Bl
 NPC Fists gets Weapon Modifier on T2/T3: true
---- Class basicLine hooks (Sworn Blade, Steady Draw)
-Sworn Blade hook: [{"kind":"basicLine","strained":"You can @Move[slid|distance:1]{Slide the target 1}."}] | Steady Draw hook: [{"kind":"basicLine","strainedBeforeD":1,"specialLine":"Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal 2dE more to the target, as the weapon's damage (its pool and subtype).","deMore":2}]
+--- Class basicLine canonical rules (Sworn Blade, Steady Draw)
+Sworn Blade rules: [["modact","basicLine","basicWeaponAttack","strained"]] | Steady Draw rules: [["modact","basicLine","basicWeaponAttack","strainedBefore",1,"2dE"]]
 Paladin Basic Attack card lines: Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Strained
 Archer Basic Attack card lines: Strained | Special | Attack | Tier 1 | Tier 2 | Tier 3 | Critical
 mergeBasicStateLines (Sworn Blade): {"strained":"You can @Move[slid|distance:1]{Slide the target 1}."}
