@@ -14,7 +14,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## PLAYTEST 23 — MAGIC & SORCERER NOTES (2026-12-01; NOT BUILT; the review: `book/playtest-23.md`)
 
 - [x] **(DECIDED 2026-12-02: `cards/sorcerer-redesign.md` S23 (a 3 AP Version with a 2 Burst and Difficult Terrain) and S26 ([V] 2 + 1d6! Fi); not yet in the book or Foundry)** **Burning Ground damage & area size (Lucas):** change from pure `1d8!` (rolled 1 Vigor in Round 4) to flat + small die like weapons (e.g. `3 + 1d6`), and consider a slightly larger area than `1 Burst`. *(First fix Foundry's on-placement Entering bug and re-check total damage output.)*
-- [ ] **Spell range vs. ranged weapons (Lucas):** either give spells Normal / Far / Max range bands like ranged weapons, or increase base spell Distance (currently `6 sq.`).
+- [x] **(DECIDED 2026-12-02: magic-design 138, range bands card by card, the usual bolt 6 / 12 / 18; Heartfire and Fire Bolt get them, Sorcerer S27; not yet in the book or Foundry)** **Spell range vs. ranged weapons (Lucas):** either give spells Normal / Far / Max range bands like ranged weapons, or increase base spell Distance (currently `6 sq.`).
 - [ ] **Fire Bolt & melee option (Lucas, build note):** Fire Sorcerer rarely used Fire Bolt and had no melee option; noted as a kit/build overlap with Heartfire rather than a Fire Bolt flaw — revisit once more spells/schools exist.
 - [ ] **WATCH: Orc Warrior's Cleaving Arc:** dealt 99 raw damage across 4 casts (~24.8/cast, 8/8 hits on Aveline + Durgan standing adjacent) in Playtest 23; watch across the next playtests once party damage is back to ~17/PC-turn.
 
