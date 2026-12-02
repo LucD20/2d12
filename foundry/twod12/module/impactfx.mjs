@@ -99,29 +99,75 @@ export function playStoneCrash(heavy = true) {
   }
 }
 
-/** Single crisp Codex-style slash/cut sound for all damage hits (slightly punchier on Crit). */
+/**
+ * v0.0.613 (playtest 24, I6: "The taking damage noise is too subtle, and it needs a few different variations"; the audition page
+ * foundry/mockups/pt24/sound, set B "the cut with weight", Lucas's pick): five variants, each a low body (a sine falling in pitch and a quieter
+ * partial), the cut (bandpassed noise sweeping down) and a click at the start; one picked at random per hit, never the one just before, and each
+ * play shifts the pitch by up to 3% and the loudness by up to 5%. HIT_GAIN tunes them all at once. A Critical: longer and lower, plus the stone crash.
+ */
+export const HIT_GAIN = 1;
+export const HIT_SET = [
+  { id: "B1", body: { f0: 150, f1: 62, gain: 0.50, dur: 0.11 }, noise: { f0: 2600, f1: 520, q: 1.1, gain: 0.55, dur: 0.13 }, click: { hp: 3000, gain: 0.22, dur: 0.012 } },
+  { id: "B2", body: { f0: 175, f1: 70, gain: 0.45, dur: 0.09 }, noise: { f0: 3200, f1: 700, q: 1.4, gain: 0.50, dur: 0.11 }, click: { hp: 3400, gain: 0.24, dur: 0.010 } },
+  { id: "B3", body: { f0: 128, f1: 52, gain: 0.55, dur: 0.14 }, noise: { f0: 2100, f1: 420, q: 0.9, gain: 0.58, dur: 0.17 }, click: { hp: 2600, gain: 0.20, dur: 0.014 } },
+  { id: "B4", body: { f0: 160, f1: 58, gain: 0.42, dur: 0.12 }, noise: { f0: 2800, f1: 900, q: 1.8, gain: 0.62, dur: 0.15 }, click: { hp: 3000, gain: 0.22, dur: 0.012 } },
+  { id: "B5", body: { f0: 115, f1: 46, gain: 0.58, dur: 0.18 }, noise: { f0: 1800, f1: 380, q: 1.0, gain: 0.60, dur: 0.21 }, click: { hp: 2400, gain: 0.20, dur: 0.016 } }
+];
+const hitMemo = { last: -1 };
+/** Pure (rnd injectable): the index of the next variant, never `memo.last` again when there is more than one. */
+export function pickVariant(n, memo = hitMemo, rnd = Math.random) {
+  if (n <= 1) { memo.last = 0; return 0; }
+  let i = Math.min(n - 1, Math.floor(rnd() * n));
+  if (i === memo.last) i = (i + 1 + Math.min(n - 2, Math.floor(rnd() * (n - 1)))) % n;   // another one, still at random
+  memo.last = i;
+  return i;
+}
+let hitBus = null;
+function hitOut(ac) {
+  if (hitBus && hitBus.context === ac) return hitBus;
+  // a safety limiter (the page's): it only acts above -3 dB, so several tokens hit by one area don't clip
+  const lim = ac.createDynamicsCompressor();
+  lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
+  lim.connect(ac.destination);
+  hitBus = lim;
+  return lim;
+}
 export function playSlashHit({ crit = false } = {}) {
   const ac = getAudio();
   if (!ac) return;
   const vol = interfaceVol();
   if (vol <= 0) return;
-  const now = ac.currentTime;
+  const v = HIT_SET[pickVariant(HIT_SET.length)];
+  const jit = r => 1 + (Math.random() * 2 - 1) * r;
+  const P = (crit ? 0.86 : 1) * jit(0.03), D = crit ? 1.3 : 1, G = (crit ? 1.08 : 1) * jit(0.05) * HIT_GAIN;
+  const now = ac.currentTime + 0.005;
   const master = ac.createGain();
   master.gain.value = vol;
-  master.connect(ac.destination);
-
-  const n = ac.createBufferSource();
-  n.buffer = makeNoiseBuf(ac, crit ? 0.12 : 0.085, 2.3);
-  const bp = ac.createBiquadFilter();
-  bp.type = "bandpass";
-  bp.frequency.setValueAtTime(crit ? 2800 : 2400, now);
-  bp.frequency.exponentialRampToValueAtTime(580, now + (crit ? 0.11 : 0.08));
-  bp.Q.value = 1.25;
-  const g = ac.createGain();
-  g.gain.setValueAtTime(crit ? 0.36 : 0.26, now);
-  g.gain.exponentialRampToValueAtTime(0.001, now + (crit ? 0.12 : 0.085));
-  n.connect(bp); bp.connect(g); g.connect(master);
-  n.start(now);
+  master.connect(hitOut(ac));
+  const env = (g, peak, dur) => { g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(peak * G, now + 0.003); g.gain.exponentialRampToValueAtTime(0.001, now + dur); };
+  const b = v.body, bd = b.dur * D;
+  for (const [ratio, peak] of [[1, b.gain], [2, b.gain * 0.3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(b.f0 * P * ratio, now);
+    o.frequency.exponentialRampToValueAtTime(b.f1 * P * ratio, now + bd * 0.8);
+    env(g, peak, bd);
+    o.connect(g); g.connect(master); o.start(now); o.stop(now + bd + 0.02);
+  }
+  const nz = v.noise, nd = nz.dur * D, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = makeNoiseBuf(ac, nd, 2);
+  f.type = "bandpass"; f.Q.value = nz.q;
+  f.frequency.setValueAtTime(nz.f0 * P, now);
+  f.frequency.exponentialRampToValueAtTime(nz.f1 * P, now + nd * 0.9);
+  g.gain.setValueAtTime(nz.gain * G, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + nd);
+  s.connect(f); f.connect(g); g.connect(master); s.start(now);
+  const c = v.click, cs = ac.createBufferSource(), cf = ac.createBiquadFilter(), cg = ac.createGain();
+  cs.buffer = makeNoiseBuf(ac, c.dur, 3);
+  cf.type = "highpass"; cf.frequency.value = c.hp;
+  cg.gain.setValueAtTime(c.gain * G, now);
+  cg.gain.exponentialRampToValueAtTime(0.001, now + c.dur);
+  cs.connect(cf); cf.connect(cg); cg.connect(master); cs.start(now);
   if (crit) playStoneCrash(false);
 }
 
