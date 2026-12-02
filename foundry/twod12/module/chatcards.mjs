@@ -5,7 +5,7 @@
 // The message's stored content is the GM's view without Designer mode (the fallback when the hook can't run).
 import { esc, tierOfLabel } from "./util.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.457: the damage types' colors
-import { mergeDiceLine, mergeInstances } from "./dicemerge.mjs";
+import { mergeDiceLine } from "./dicemerge.mjs";
 import { bbKey, bbResolve, BB_LIMIT, BB_NAMES } from "./calc.mjs";
 
 /* ------------------------------------------------------------------ small pieces */
@@ -338,6 +338,8 @@ const defHtml = (r, hide) => [hide ? "" : esc(`${r.dcLabel ?? "DC"} ${r.dc}`), r
 const critLine = (m, rows, hide) => {
   if (!m.critHtml || !rows.some(r => r.tier === 3)) return "";
   const any = rows.some(r => r.crit);
+  // I4 (playtest 24): once its dice are rolled, the Critical is a line of the damage breakdown; the box goes
+  if ((m.dmg?.groups ?? []).some(g => (g.comps ?? []).some(c => c.crit))) return "";
   if (any) return `<div class="cc-critbox"><span class="cc-critlbl on">Critical</span><span class="cc-crittxt">${m.critHtml}</span></div>`;
   return "";   // v0.0.342 (Lucas: "the Critical should only show if it has been rolled"); was: the Critical's line with how to get one ("Doubles, or 33+")
 };
@@ -718,12 +720,72 @@ export function instancesOf(comps) {
     const diceSum = (c.dice ?? []).reduce((t, d) => t + (d.results ?? []).reduce((a, v, idx) => a + v - (d.ex?.[idx] ? 1 : 0), 0), 0);
     const emp = c.kind === "E" ? 0 : Number(c.emp) || 0, flat = (Number(c.total) || 0) - diceSum - emp;
     const mods = [];
-    if (flat) mods.push({ v: flat, label: c.flatLabel || (dice.length ? (c.kind === "W" ? "Base" : "Flat") : c.label || c.src || (c.kind === "A" ? "Modifier" : "")) });   // v0.0.326 (Lucas: "+3 Empowered +2" read as +5 from Empowered): the dice's own flat part is named
+    if (flat) mods.push({ v: flat, label: c.flatLabel || (dice.length ? (c.kind === "W" ? "" : "Flat") : c.kind === "A" ? "Modifier" : c.label || c.src || "") });   // I4 (playtest 24): no "Base" (the weapon's number is in its formula), the [Mod] is "Modifier"   // v0.0.326 (Lucas: "+3 Empowered +2" read as +5 from Empowered): the dice's own flat part is named
     if (emp) mods.push({ v: emp, label: emp > 0 ? "Empowered" : "Enfeebled" });
     list.push({ pool: c.pool || "B", sub: c.sub || "", src: c.src || c.weapon || (c.kind === "E" ? "Empowered" : ""), dice: c.dice ?? [], mods, total: Number(c.total) || 0, formula: c.formula ?? "" });
   }
   return list;
 }
+/* ------------------------------------------------------------------ the breakdown by source (I4, playtest 24: mockup A, "the ledger") */
+/**
+ * One die term's rolls as dice: each die with the rolls its explosions added, in order ([{ v, ex }]). Foundry appends an exploded die's next roll at
+ * the end of the term's results, so the k-th exploded result's next roll is the k-th result after the term's own dice. Pure.
+ */
+export function diceChains(d) {
+  const res = (d?.results ?? []).map(Number), ex = res.map((_, i) => !!d?.ex?.[i]);
+  const n = res.length - ex.filter(Boolean).length;
+  if (n <= 0) return res.map((v, i) => [{ v, ex: ex[i] }]);
+  const next = new Map();
+  let k = 0;
+  res.forEach((_, i) => { if (ex[i]) next.set(i, n + k++); });
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const chain = [];
+    for (let j = i, seen = 0; j != null && j < res.length && seen < res.length; seen++) { chain.push({ v: res[j], ex: ex[j] }); j = ex[j] ? next.get(j) : null; }
+    out.push(chain);
+  }
+  return out;
+}
+const chainValue = ch => ch.reduce((a, r) => a + r.v - (r.ex ? 1 : 0), 0);
+/** The term a component's formula writes without its flat number ("1d4!+2" → "1d4!"), for a component rolled before I4 (no term of its own). */
+const termOf = f => String(f ?? "").split(/\s*\+\s*/).filter(t => /\d*d(?:\d+|E)/.test(t)).join(" + ");
+/**
+ * I4 (playtest 24, mockup A): a damage roll's sources, one line each, by pool and damage type: [{ pool, sub, total, lines: [{ name, term, flat,
+ * chains: [{ faces, rolls: [{ v, ex }] }], v, mod, crit }] }]. A source is a component: the weapon ("Hunting Bow 1[W]", its flat number on its line),
+ * the Action's own dice (its name: "Heartfire 1d8!"), a named source (Reload Shot, Heat dice, an Effect's bonus), the Critical ("Critical 1d10!"),
+ * Empowered; the [Mod] is always "Modifier". A flat part with no type (Heavy Blows +2) joins its pool's first group. The flat lines close each group. Pure.
+ */
+export function sourceLines(comps, action = "") {
+  const groups = [];
+  const groupOf = (pool, sub) => groups.find(x => x.pool === pool && x.sub === sub) ?? (groups.push({ pool, sub, total: 0, lines: [], flats: [] }), groups[groups.length - 1]);
+  for (const c of comps ?? []) {
+    const pool = c.pool || "B", sub = c.sub || "", total = Number(c.total) || 0;
+    const dice = (c.dice ?? []).filter(d => (d.results ?? []).length);
+    if (!dice.length) {
+      const g = !sub ? (groups.find(x => x.pool === pool) ?? groupOf(pool, sub)) : groupOf(pool, sub);
+      g.flats.push({ name: c.kind === "A" || c.label === "Modifier" ? "Modifier" : (c.label || c.name || c.src || "Modifier"), term: "", flat: 0, chains: [], v: total, mod: true });
+      g.total += total;
+      continue;
+    }
+    const g = groupOf(pool, sub);
+    const chains = dice.flatMap(d => diceChains(d).map(rolls => ({ faces: Number(d.faces) || 6, rolls })));
+    const sumD = chains.reduce((a, ch) => a + chainValue(ch.rolls), 0);
+    const emp = c.kind === "E" ? 0 : Number(c.emp) || 0, at = Number(c.at) || 0;
+    const name = c.crit ? "Critical" : c.kind === "E" ? "Empowered" : (c.name || c.src || c.label || action || "Damage");
+    g.lines.push({ name, term: c.term ?? termOf(c.formula), flat: total - sumD - emp - at, chains, v: total - emp - at, mod: false, crit: !!c.crit });
+    if (at) g.flats.push({ name: "Modifier", term: "", flat: 0, chains: [], v: at, mod: true });
+    if (emp) g.flats.push({ name: emp > 0 ? "Empowered" : "Enfeebled", term: "", flat: 0, chains: [], v: emp, mod: true });
+    g.total += total;
+  }
+  return groups.map(g => ({ pool: g.pool, sub: g.sub, total: g.total, lines: [...g.lines, ...g.flats] }));
+}
+const chainHtml = ch => (ch.rolls.length === 1 ? polyDieHtml(ch.faces, ch.rolls[0].v, { cls: "cc-ddie" })
+  : `<span class="cc-schain">${ch.rolls.map(r => polyDieHtml(ch.faces, r.v, { cls: "cc-ddie", ex: r.ex })).join('<span class="cc-sarr" aria-hidden="true">\u203a</span>')}</span><span class="cc-scnt">${ch.rolls.map(r => (r.ex ? r.v - 1 : r.v)).join(" + ")}</span>`);
+/** One source's line (I4): its name and term, its dice (the weapon's flat number before them), what it adds in the right column. */
+export const sourceLineHtml = l => `<div class="cc-sln${l.crit ? " crit" : ""}"><span class="cc-sname">${esc(l.name)}${l.term ? ` <span class="cc-sterm">${esc(l.term)}</span>` : ""}</span><span class="cc-sdice">${l.flat > 0 ? `<span class="cc-sflat">${l.flat} +</span>` : ""}${l.chains.map(chainHtml).join("")}${l.flat < 0 ? `<span class="cc-sflat">\u2212 ${Math.abs(l.flat)}</span>` : ""}</span><b class="cc-sv">${l.mod ? sg(l.v) : l.v}</b></div>`;
+/** The breakdown (I4): a block a pool and type, its sources, its total under a rule ("♥ Vigor Piercing 15"). */
+export const sourceLedgerHtml = groups => (groups ?? []).map(g => `<div class="cc-spool">${g.lines.map(sourceLineHtml).join("")}<div class="cc-ssum">${poolIc(g.pool)} <span>${esc(POOL[g.pool] ?? "Vigor")}</span>${g.sub ? ` <span class="cc-sub" style="${subStyle(g.sub)}">${esc(subName(g.sub))}</span>` : ""}<b class="cc-sbig">${g.total}</b></div></div>`).join("");
+
 /**
  * v0.0.454 (Lucas, playtest 6, D2 "B": the breakdown as a ledger, one step a line): for one target, each pool's damage by type (its dice and
  * Modifiers), then what the creature's Immune / Resist / Weak do to it, a reduction named by its source (Shield of Faith), Guard, and what the pool
@@ -771,23 +833,6 @@ export function poolBlock(comps) {
     return `<span class="cc-poolrow">${poolIc(p)} ${subs.map(([s, ns]) => `<b class="cc-ptot">${ns.reduce((x, y) => x + y, 0)}</b>${s ? ` ${subCode(s)}` : ""}`).join(" + ")}</span>`;
   }).join("");
 }
-const instBlock = x => {
-  const f = String(x.formula ?? "").replace(/\s.*$/, "");
-  const srcName = x.src || (x.sub ? subName(x.sub) : POOL[x.pool] ?? "Vigor");
-  const hdr = `<div class="cc-ititle"><span class="cc-isrc">${esc(srcName)}${f ? ` <span class="cc-iform">${esc(f)}</span>` : ""}</span><span class="cc-ipool">${poolIc(x.pool)}${x.sub ? ` ${subCode(x.sub)}` : ""}</span><b class="cc-itot">${x.total}</b></div>`;
-  const lines = [];
-  for (const d of x.dice ?? []) {
-    const res = d.results ?? [];
-    if (!res.length) continue;
-    const sumD = res.reduce((a, v, idx) => a + v - (d.ex?.[idx] ? 1 : 0), 0);
-    const diceHtml = res.map((v, k) => polyDieHtml(d.faces, v, { cls: "cc-ddie", ex: !!d.ex?.[k] })).join("");
-    lines.push(`<div class="cc-iline"><span class="cc-in">${sumD}</span><span class="cc-iv cc-dicerow">${diceHtml}</span></div>`);
-  }
-  for (const m of x.mods ?? []) {
-    lines.push(`<div class="cc-iline"><span class="cc-in ${modCls(m.v)}">${sg(m.v)}</span><span class="cc-iv">${esc(m.label || "Modifier")}</span></div>`);
-  }
-  return `<div class="cc-inst">${hdr}${lines.length ? `<div class="cc-ilines">${lines.join("")}</div>` : ""}</div>`;
-};
 /** Compact modifier strip shown under .cc-pools only when bonuses, flat modifiers, or Empowered contributed to the roll. */
 export function modBarHtml(insts) {
   const bits = [];
@@ -844,8 +889,8 @@ function dmgParts(m, view = FULL_VIEW, { riders = true, idp = "g", retarget = ""
     return `<button type="button" class="cc-pools${many ? " cc-mtpools" : ""}" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${inner}</button>`;
   };
   const poolBreakOf = gi => {
-    const g = groups[gi] ?? { comps: [] }, id = `${idp}${gi}`, insts = mergeInstances(instancesOf(g.comps));
-    return `<div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
+    const g = groups[gi] ?? { comps: [] }, id = `${idp}${gi}`;
+    return `<div class="cc-break dmg" data-cc-panel="${id}">${sourceLedgerHtml(sourceLines(g.comps, m.name ?? ""))}</div>`;   // I4 (playtest 24): one line a source
   };
   const poolsOf = gi => poolBtnOf(gi) + poolBreakOf(gi);
   const body = groups.map((g, gi) => {
@@ -868,12 +913,12 @@ export function damageCardHtml(m, view = FULL_VIEW) {
   const pf = ht ? playerFoot("Player view · target details hidden by the GM") : "";
   // v0.0.556: Standalone damage (e.g. Bleeding / Ongoing): ultra-tight 2-line strip when single group
   if (groups.length <= 1) {
-    const id = "g0", insts = mergeInstances(instancesOf(top.comps));
+    const id = "g0";
     const poolSummary = ["B", "M", "C"].map(p => {
       const t = (top.comps ?? []).filter(c => (c.pool || "B") === p).reduce((a, c) => a + (Number(c.total) || 0), 0);
       return t ? `<span class="cc-sp">${poolIc(p)} <b>${t}</b></span>` : "";
     }).filter(Boolean).join(" ") || `<b>${sum(top.comps)}</b>`;
-    const headRow = `<div class="cc-dstrip-hd"><b class="cc-name${nameCls(m.name)}">${esc(m.name)}</b><button type="button" class="cc-dstrip-dmg" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${poolSummary}${chevSvg}</button></div><div class="cc-break dmg" data-cc-panel="${id}">${insts.map(instBlock).join("")}</div>`;
+    const headRow = `<div class="cc-dstrip-hd"><b class="cc-name${nameCls(m.name)}">${esc(m.name)}</b><button type="button" class="cc-dstrip-dmg" data-cc-toggle="${id}" aria-expanded="false" aria-label="Show the damage dice">${poolSummary}${chevSvg}</button></div><div class="cc-break dmg" data-cc-panel="${id}">${sourceLedgerHtml(sourceLines(top.comps, m.name ?? ""))}</div>`;
     const tgtRows = rows.length ? `<div class="cc-trows">${rows.map((_, i) => rowHtml(i)).join("")}</div>` : noTgt;
     return `<div class="cc-card cc-dmg cc-m-dmg">${headRow}${tgtRows}${note}${all}${des}${pf}</div>`;
   }

@@ -1,4 +1,4 @@
- Paladin's Attack 8 Greatsword 1d8! S 6 4 4 +2 Modifier H 1d4 H 2 2 2 Target the selected tokens Lethal 
+ Paladin's Attack 8 Greatsword 1d8! 4 4 Modifier +2 Vigor S 6 Paladin's Attack 1d4 2 2 Vigor H 2 Target the selected tokens Lethal 
 [{"pool":"B","subtype":"S","total":4,"formula":"1d8!"},{"pool":"B","subtype":"H","total":2,"formula":"1d4"},{"pool":"B","subtype":"S","total":2,"formula":""}]
 {
   ap: 1,

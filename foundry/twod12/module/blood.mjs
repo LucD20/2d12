@@ -39,6 +39,9 @@ export const releaseDice = (n, escalation, sub = "", source = "") => (n > 0 ? [{
 export const heatDice = (n, tier, sub = "", source = "Heat dice") => (n > 0 && tier >= 2 ? [{ pool: "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${n}d6!`, useAt: false, subtype: sub, source }] : []);
 /** The subtype the stacks' dice take: the first one the Tier's own damage has ("" when it has none). */
 export const tierSubtype = insts => (insts ?? []).find(i => i?.subtype)?.subtype ?? "";
+/** Playtest 24 (heartfire-heat): a "heat" Version's heat dice by Tier ({ 2: [instance], 3: [instance] }), for the Tier lines shown before the damage
+ *  is rolled (the roll dialog, the chat card's damage line); the same instances rollDamage adds. Pure. */
+export const heatTiers = (n, version) => (version?.diceRule === "heat" ? Object.fromEntries([2, 3].map(t => [t, heatDice(n, t, tierSubtype(version[`t${t}`]), "Heat dice")])) : {});
 
 /* ------------------------------------------------------------------ the actor */
 /** The creature's stacks rule: its active `moment` rule "after it uses an Action" that raises a valued Effect ({ rule, effect: its source } or null). */
@@ -53,6 +56,16 @@ export function stackEffect(actor, sr = stackRule(actor)) {
 const valueOf = fx => (fx ? Math.max(0, Math.trunc(Number(flagOf(fx, "value"))) || 0) : 0);
 /** The stacks a creature has now (0 without the rule or the Effect). */
 export const bloodStacks = actor => valueOf(stackEffect(actor));
+/**
+ * Playtest 24 (heartfire-heat): what bloodOnUse will give this Action, read without changing anything ({ release, heat }), for the roll dialog and
+ * the card drawn before the Action is used (bloodOnUse runs after the card is built, and the stack it gains comes after that).
+ */
+export function bloodPreview(actor, item, combat = globalThis.game?.combat) {
+  const sr = stackRule(actor);
+  if (!sr || !combat?.started || item?.system?.bloodRelease) return { release: 0, heat: 0 };
+  const st = actor?.getFlag?.(F, "blood") ?? {};
+  return bloodUse(valueOf(stackEffect(actor, sr)), { stoked: st.stoked ?? "", turnKey: turnKeyOf(combat), matches: filterMatches(sr.rule.filter, new Set(item?.system?.traits ?? [])) });
+}
 async function line(actor, text) {
   try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-fire", text, "fxm") }); } catch (e) { console.warn("twod12 | blood line", e); }
 }

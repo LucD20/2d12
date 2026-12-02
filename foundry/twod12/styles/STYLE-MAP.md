@@ -102,6 +102,17 @@ Follow these patterns whenever adding new game systems (e.g., **Talents**, **Mag
    - If appending a new fixed HTML element to `document.body` or `#interface`, add its selector to `PORTAL_SELECTORS` in `module/theme.mjs` (`themePortals()`) so it receives `.twod12-type` and `.theme-dark`/`.theme-light`, and style it in `styles/chrome.css` or `styles/overlays.css`.
    - For PIXI canvas graphics, import `UI_HEX` from `module/config.mjs` or `INK, GOLD, PLATE_BG, plate` from `module/mapmark.mjs` (note: placed scene regions use the owning player's Foundry color via `userColor` in `module/template.mjs`, while active placement preview uses antique gold).
 
+### F. Damage Text Colors (which part of "[V] 1dE Fi" takes which color; playtest 24, B13)
+The book's rule (`book/rules.css`), the same on every surface: card, chat card, roll dialog, sheet, HUD, tooltip.
+| Part | Example | Color | Weight | Where it comes from |
+|---|---|---|---|---|
+| The pool's tag or icon | `[V]` → heart, `[R]` → brain | the pool's ink (`--ui-vig-ink` / `--ui-res-ink`) | as drawn | `poolIcon` / `poolIc`; `i.dt-body`, `i.dt-mind`, `.cc-pv`, `.cc-pr` |
+| The pool's numbers and dice | `1dE`, `1[W] + [Mod]`, `1d8! + 2` | the pool's ink | **the surrounding text's** (no bold of its own) | `config.mjs colorToken` → `.pool-b` / `.pool-m` |
+| The damage code | `Fi`, `Sl` | its damage type's color (`TWOD12.subtypeInk` on light, `subtypeColors` via `--sc-d` on dark) | 600 | `.dcode`, `.dtamt`, `.cc-sub`, `.rd-sub` |
+- A surface never restyles these classes with its own weight. A surface whose page tokens are wrong for it gives the shared classes its inks by setting `--c-body` / `--c-mind` on its root (the roll dialog: `items-dialogs.css`, `.twod12.rolldlg`), never a `.pool-b { … font-weight }` rule of its own.
+- A Tier line's own damage, drawn as the line's subject and not as rules text, keeps its line's weight: the roll dialog's `.rdc-pv` (bold, in the pool's ink), the chat card's `.cc-dmgline` (600, in ink with the pool's icon).
+- A change to these colors is checked on every surface with the gallery (`node tools/gallery/shoot.mjs`: the roll dialog is its `roll` face in the `dialog` wrap), not by a text test on one surface.
+
 ---
 
 ## 5. Preserved Test-Compatibility Invariants (Do Not Delete)

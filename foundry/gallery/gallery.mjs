@@ -9,6 +9,9 @@ const q = new URLSearchParams(location.search);
 const theme = q.get("theme") ?? "dark", wrap = q.get("wrap") ?? "sheet", face = q.get("face") ?? "full";
 const from = Number(q.get("from") ?? 0), to = Number(q.get("to") ?? 9999);
 document.body.classList.add(`theme-${theme}`);
+// Playtest 24 (B13): <html> carries .twod12-type in Foundry (module/theme.mjs themeClasses), which every modular stylesheet's selectors start
+// with: without it the gallery drew the cards, the chat card and the roll dialog without their own CSS (items-dialogs.css, cards-chat.css...)
+document.documentElement.classList.add("twod12-type");
 
 // --- Foundry, as little of it as the card needs (the tests' stubs, with a real DOM)
 const deepClone = o => JSON.parse(JSON.stringify(o ?? null));

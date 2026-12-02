@@ -114,7 +114,7 @@ const dm = { kind: "dmg", name: "Weapon Attack", nl: false, groups: [{ tier: 3, 
   rows: [{ name: "Bandit Thug", mods: [{ v: -8, label: "Guard", kind: "guard" }], choice: "guard", applied: null }, { name: "Fire Imp", mods: [{ v: 2, label: "Weak Holy" }], applied: { took: { B: 5, M: 3 }, state: "bloodied", factor: 1 } }], designer: { avg: 14.5, atLeast: 38 } };
 const dh = CC.damageCardHtml(dm, CC.viewOf({ gm: true }));
 console.log("strip:", txt(dh.match(/<div class="cc-dstrip-hd">[\s\S]*?<\/div>/)?.[0]), "| the tag (v0.0.454: the ledger's foot):", txt(dh.match(/class="cc-lgf">([^<]*)/)?.[1]));
-console.log("the instance with its Weapon Modifier as a line:", txt(dh.match(/<div class="cc-inst">[\s\S]*?<\/div><\/div>/)?.[0]));
+console.log("the breakdown, one line a source (I4, playtest 24):", [...dh.matchAll(/<div class="cc-(?:sln[^"]*|ssum)">[\s\S]*?<\/(?:b)><\/div>/g)].map(m => txt(m[0])).join(" | "));
 console.log("rows:", [...dh.matchAll(/<div class="cc-trow[^"]*">[\s\S]*?(?=<div class="cc-trow|<\/div><\/div>)/g)].map(m => txt(m[0])).join(" || "));
 console.log("v0.0.556: 2-line strip header:", txt(dh.match(/<div class="cc-dstrip-hd">[\s\S]*?<\/div>/)?.[0]), "| the bottom row (one row left: no Apply all):", txt(dh.match(/<div class="cc-applyall">[\s\S]*?<\/div>/)?.[0]));
 console.log("removed: no Avg line, Lethal selector, Block, None:", !/Avg|class="kind"|Block|>None</.test(dh), "| Designer mode adds the average:", txt(CC.damageCardHtml(dm, CC.viewOf({ gm: true, designer: true })).match(/<div class="cc-designer">[\s\S]*?<\/div>/)?.[0]));
@@ -124,7 +124,7 @@ console.log("the roller's own pools stay:", hp.includes("cc-pools"), "| a player
 
 console.log("--- v0.0.284 (Lucas tested v0.0.283)");
 const flat = CC.damageCardHtml({ kind: "dmg", name: "Cudgel", groups: [{ tier: 2, comps: [{ pool: "B", sub: "Bl", total: 1, formula: "1d4", dice: [{ faces: 4, results: [1] }] }, { pool: "B", sub: "Bl", total: 2, kind: "A", dice: [], label: "Weapon" }], rows: [] }], rows: [] });
-console.log("a Modifier with the damage's subtype folds in: one block:", (flat.match(/class="cc-inst"/g) ?? []).length, "|", txt(flat.match(/<div class="cc-inst">[\s\S]*?<\/div><\/div>/)?.[0] ?? flat.match(/<div class="cc-inst">[\s\S]*$/)[0]).slice(0, 80));
+console.log("a Modifier with the damage's subtype folds in: one block:", (flat.match(/class="cc-spool"/g) ?? []).length, "|", [...flat.matchAll(/<div class="cc-(?:sln[^"]*|ssum)">[\s\S]*?<\/b><\/div>/g)].map(m => txt(m[0])).join(" | "));
 const only = CC.instancesOf([{ pool: "B", sub: "Sl", total: 2, kind: "A", dice: [], label: "Weapon" }]), onlyH = CC.damageCardHtml({ kind: "dmg", name: "Cleave", groups: [{ tier: 2, comps: [{ pool: "B", sub: "Sl", total: 2, kind: "A", dice: [], label: "Weapon" }], rows: [] }], rows: [] });
 console.log("a flat amount alone: its label:", only[0].mods.map(m => `${m.v} ${m.label}`).join(), "| no \"Dice: none\", no Total:", !/>Dice<|none<|>Total</.test(onlyH.match(/<div class="cc-break dmg"[\s\S]*$/)[0]));
 console.log("an untyped bonus folds into its pool's first instance:", JSON.stringify(CC.instancesOf([{ pool: "B", sub: "Sl", total: 8, dice: [{ faces: 6, results: [3, 5] }] }, { pool: "B", sub: "", total: 2, dice: [], label: "Heavy Blows" }]).map(x => [x.sub, x.total, x.mods.map(m => m.label).join()])));

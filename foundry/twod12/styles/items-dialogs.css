@@ -208,12 +208,11 @@
 .twod12-type .twod12.rolldlg .rdc-pv.v { color: var(--ui-vig-ink); font-weight: 700; }
 .twod12-type .twod12.rolldlg .rdc-pv.r { color: var(--ui-res-ink); font-weight: 700; }
 .twod12-type .twod12.rolldlg .rdc-pv .rd-sub { color: var(--ui-gold); }
-/* v0.0.588 (playtest 19: "Critical dice colors on the roll dialog are too dark, the red and the blue"): the Critical row is the card's own text;
-   its pool colors take the Tier rows' inks */
-.twod12-type .twod12.rolldlg .rdc-tier .pool-b { color: var(--ui-vig-ink); font-weight: 700; }
-.twod12-type .twod12.rolldlg .rdc-tier .pool-m { color: var(--ui-res-ink); font-weight: 700; }
-.twod12-type .twod12.rolldlg .rdc-tier i.dt-body { color: var(--ui-vig-ink); }
-.twod12-type .twod12.rolldlg .rdc-tier i.dt-mind { color: var(--ui-res-ink); }
+/* Playtest 24 (B13; the rule: STYLE-MAP.md section 5, "Damage text colors"): the rules text on the dialog (a Tier's rider, the Critical row,
+   Stoke's "[V] 1dE Fi") uses the shared highlight classes (config.mjs colorToken: .pool-b / .pool-m, .dcode, i.dt-body / i.dt-mind) as every
+   card does; the dialog only gives them its pool inks (v0.0.588: the page's light values were too dark here). No bold of its own: the
+   expression takes the weight of the text around it. */
+.twod12-type .twod12.rolldlg { --c-body: var(--ui-vig-ink); --c-mind: var(--ui-res-ink); }
 .twod12-type .twod12.rolldlg .rdc-chg { color: var(--ui-ok-ink); font-weight: 600; font-size: 12.5px; }
 .twod12-type .twod12.rolldlg .rdc-avg { color: var(--ui-faint); font-size: 12px; margin-left: 0.5em; white-space: nowrap; }
 .twod12-type .twod12.rolldlg .rdc-l .rd-rider { display: inline; margin: 0; }

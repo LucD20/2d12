@@ -28,7 +28,7 @@ import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, grantMatches, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
 import { tierProbs, topStep, bbCount, bbResolve } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat } from "./roundrules.mjs";
-import { bloodOnUse, releaseDice, heatDice, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
+import { bloodOnUse, bloodPreview, releaseDice, heatDice, heatTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
 import { squaresBetween, rangeBand } from "./move.mjs";
 import { setupFor } from "./setup.mjs";
@@ -112,13 +112,13 @@ export async function resolveInstance(inst, ctx) {
     const d = d0 && ctx.thrown && ctx.tier >= 2 ? { ...d0, mod: (Number(d0.mod) || 0) - THROWN_LESS } : d0;   // v0.0.407: a Thrown weapon thrown, 1 less a [W]
     const f = d ? weaponFormula(d, inst.wCount) : null;
     const res = await evalFormula(f, ctx.rolls, ctx.empowered);
-    comps.push({ kind: "W", formula: f ? res.shown : "0", total: res.total, dice: res.dice, emp: res.emp ?? 0, src: ctx.weapon.name, sub: ctx.weapon.system.subtype ?? "" });
+    comps.push({ kind: "W", formula: f ? res.shown : "0", total: res.total, dice: res.dice, emp: res.emp ?? 0, src: ctx.weapon.name, sub: ctx.weapon.system.subtype ?? "", term: `${Number(inst.wCount) || 1}[W]` });   // I4 (playtest 24): the term the card writes, for the breakdown's line
   }
   if (inst.useD && ctx.weapon) {
     const d0 = ctx.weapon.system.damage[`t${ctx.tier}`];
     const f = d0 ? weaponDieOnlyFormula(d0, inst.dCount) : null;
     const res = await evalFormula(f, ctx.rolls, ctx.empowered);
-    comps.push({ kind: "D", formula: f ? res.shown : "0", total: res.total, dice: res.dice, emp: res.emp ?? 0, src: ctx.weapon.name, sub: ctx.weapon.system.subtype ?? "" });
+    comps.push({ kind: "D", formula: f ? res.shown : "0", total: res.total, dice: res.dice, emp: res.emp ?? 0, src: ctx.weapon.name, sub: ctx.weapon.system.subtype ?? "", term: `${Number(inst.dCount) || 1}[D]`, own: true });
   }
   if (inst.dice || inst.useAt) {
     // v0.0.409 (pack F2): a Version's dice rule (Smite's dice by Escalation, d8s against a Profane creature: judge.mjs ruledDice); not a bonus's dice
@@ -127,7 +127,7 @@ export async function resolveInstance(inst, ctx) {
     const res = await evalFormula(f, ctx.rolls, ctx.empowered);
     // v0.0.321 (Lucas: Smite's "[W] + 2 Sl" didn't count as Slash): a written [Mod] (or untyped Vigor dice on a Weapon Action like Basic Attack T1) takes the weapon's subtype
     const bareWeaponDie = !inst.subtype && !inst.useW && !inst.useD && !inst.useAt && (inst.pool || "B") !== "M";
-    comps.push({ kind: "D", formula: res.shown, total: res.total, dice: res.dice, emp: res.emp ?? 0, sub: inst.subtype || (inst.useW || inst.useD || (inst.useAt && !inst.dice) ? (ctx.weapon?.system?.subtype ?? "") : bareWeaponDie ? (ctx.weapon?.system?.subtype ?? "") : ""), ...(bareWeaponDie && ctx.weapon ? { src: ctx.weapon.name } : {}), ...(!inst.dice && inst.useAt ? { label: "Modifier" } : {}) });   // v0.0.326: a written [Mod] is named on the card
+    comps.push({ kind: "D", formula: res.shown, total: res.total, dice: res.dice, emp: res.emp ?? 0, sub: inst.subtype || (inst.useW || inst.useD || (inst.useAt && !inst.dice) ? (ctx.weapon?.system?.subtype ?? "") : bareWeaponDie ? (ctx.weapon?.system?.subtype ?? "") : ""), ...(bareWeaponDie && ctx.weapon ? { src: ctx.weapon.name } : {}), ...(!inst.dice && inst.useAt ? { label: "Modifier" } : {}), ...(inst.dice ? { term: String(dice), own: true } : {}), ...(inst.dice && inst.useAt ? { at: Number(ctx.attrVal) || 0 } : {}) });   // v0.0.326: a written [Mod] is named on the card; I4: the dice's term, and a [Mod] written with them (at) is its own line
   }
   return { inst, comps };
 }
@@ -224,11 +224,11 @@ export function ccRowOf(c, name, uuid, chip = "") {
   };
 }
 /** The outcome lines of each Tier, the effect text, the target line's distance and area. */
-export async function attackModelParts({ it, item, version, weapon, cardCtx, fxn, fxNames, areaSize, chip, ruleCtx = null, extraT3 = [] }) {
+export async function attackModelParts({ it, item, version, weapon, cardCtx, fxn, fxNames, areaSize, chip, ruleCtx = null, extraT3 = [], extraTiers = {} }) {   // extraTiers (playtest 24, heartfire-heat): { 2: [instance], 3: [...] }, the heat dice
   const { weaponText, weaponDieText } = await import("./preview.mjs");
   const wsub = weapon?.system?.subtype ?? "";
   const outcomeFor = (n, bon = []) => {
-    const insts = [...(version[`t${n}`] ?? []), ...(n === 3 ? (extraT3 ?? []) : [])], parts = [];
+    const insts = [...(version[`t${n}`] ?? []), ...(n === 3 ? (extraT3 ?? []) : []), ...(extraTiers?.[n] ?? [])], parts = [];
     for (const i of insts) {
       if (i.useW) parts.push({ pool: i.pool || "B", t: weapon ? weaponText(weapon, n, i.wCount) : `${i.wCount}[W]`, sub: wsub, _w: true });
       if (i.useD) parts.push({ pool: i.pool || "B", t: weapon ? weaponDieText(weapon, n, i.dCount) : `${i.dCount}[D]`, sub: wsub, _w: true });
@@ -1003,6 +1003,9 @@ export async function useAction(actor, item, opts = {}) {
   // core rework batch 3: class lines on Basic Attack (Sworn Blade, Steady Draw)
   const basicLineHooks = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" ? basicLineRules(actor) : [];
   const aimedStrained = aimed.some(t => t.actor?.system?.strained);
+  // playtest 24 (heartfire-heat): the stacks' heat dice this Action will take (blood.mjs bloodOnUse runs after the card), for the Tier lines
+  let bloodPv = { release: 0, heat: 0 };
+  try { bloodPv = bloodPreview(actor, item); } catch (e) { console.warn("twod12 | blood preview", e); }
   const steadyPreview = aimedStrained ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && h.rule.state === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
   for (const h of basicLineHooks) {
     if (Number(h.rule.extraD) > 0 && h.rule.state === "strainedBefore" && aimedStrained) {
@@ -1035,7 +1038,7 @@ export async function useAction(actor, item, opts = {}) {
       const fxNames = list => list.map(x => `<span class="fxname">${esc(x.name)}</span>`).join(", ");
       const cardCtx = { item, weapon: pw, isWeapon: modOnWeapon(src, useTraits), attrMode: src.attrMode, attrVal: src.kind ? (Number(src.mod) || 0) : 0 };
       const ruleCtx = v.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: false } : null;   // v0.0.440
-      const mk = await attackModelParts({ it, item, version: v, weapon: pw, cardCtx, fxn, fxNames, areaSize: v.areaSize || areaSet?.distance, chip: src.chip, ruleCtx, extraT3: steadyPreview });
+      const mk = await attackModelParts({ it, item, version: v, weapon: pw, cardCtx, fxn, fxNames, areaSize: v.areaSize || areaSet?.distance, chip: src.chip, ruleCtx, extraT3: steadyPreview, extraTiers: heatTiers(bloodPv.heat, v) });   // playtest 24 (heartfire-heat): the heat dice on the Tier lines
       return { tiers: mk.outcomes, crit: v.critical ? await enrich(v.critical, item) : "", effects: mk.effectsHtml, setup: it.setup ? await enrich(setupFor(it.setup, setupDone), item) : "" };
     };
     const inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps, bonusSeen, usesReload,
@@ -1370,7 +1373,7 @@ export async function useAction(actor, item, opts = {}) {
   let ccModel = null, ccRoll = null;
   if ((chk || mres) && !version.noTiers && !saveAct) {
     const steadyCardExtra = preStrained.length ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && h.rule.state === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
-    const mk = await attackModelParts({ it, item, version, weapon: weapon ?? previewWeapon ?? null, cardCtx, fxn, fxNames, bonuses, mres, areaSize: areaSet?.distance, chip: src.chip, ruleCtx: version.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: smiteMore } : null, extraT3: steadyCardExtra });   // v0.0.440
+    const mk = await attackModelParts({ it, item, version, weapon: weapon ?? previewWeapon ?? null, cardCtx, fxn, fxNames, bonuses, mres, areaSize: areaSet?.distance, chip: src.chip, ruleCtx: version.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: smiteMore } : null, extraT3: steadyCardExtra, extraTiers: heatTiers(bloodPv.heat, version) });   // v0.0.440; playtest 24 (heartfire-heat): the heat dice on the card's damage line before Damage is clicked
     const stateOfUuid = u => { if (!u) return null; try { const d = fromUuidSync(u), a = d?.actor ?? d; return a?.system ? { preB: !!a.system.bloodied, preS: !!a.system.strained } : null; } catch (e) { return null; } };
     const rowOf = (c, name, uuid) => ({ ...ccRowOf(c, name, uuid, src.chip), ...(stateOfUuid(uuid) ?? {}) });
     const rowsM = mres ? mres.map(r => rowOf(r.chk, r.label ?? r.name, r.uuid)) : [rowOf(chk, targets[0]?.name ?? (isSelf ? actor.name : ""), targets[0]?.uuid ?? "")];
@@ -2033,7 +2036,7 @@ export async function rollDamage(message, { again = false, fresh = false } = {})
     const resolved = [];
     for (const inst of insts) resolved.push(await resolveInstance(inst, ctx));
     const comps = [];
-    for (const r of resolved) for (const c of r.comps) comps.push({ pool: r.inst.pool || "B", sub: c.sub, kind: c.kind, formula: c.formula, total: c.total, dice: c.dice, emp: c.emp ?? 0, ...(c.label ? { label: c.label } : {}), ...(c.src ? { src: c.src } : {}), ...(r.inst.source ? { src: r.inst.source, srcUuid: r.inst.srcUuid, label: r.inst.source } : {}) });   // v0.0.189: bonus damage names its source
+    for (const r of resolved) for (const c of r.comps) comps.push({ pool: r.inst.pool || "B", sub: c.sub, kind: c.kind, formula: c.formula, total: c.total, dice: c.dice, emp: c.emp ?? 0, ...(c.label ? { label: c.label } : {}), ...(c.src ? { src: c.src } : {}), ...(r.inst.source ? { src: r.inst.source, srcUuid: r.inst.srcUuid, label: r.inst.source } : {}), ...(c.term ? { term: c.term } : {}), ...(c.at ? { at: c.at } : {}), name: r.inst.source || (c.own ? item.name : c.label || c.src || item.name) });   // v0.0.189: bonus damage names its source; I4 (playtest 24): each source its own name (the Action's own dice take the Action's)
     let chip = "";
     const dmgRes = resolved;
     // [Mod]: the Arms Modifier on Tiers 2 and 3 (to the weapon's damage), the Signature Modifier for a [Signature, Weapon] Action (v0.0.181); nothing for Power, Signature and Attribute Actions. Old cards: isWeapon / attrMode "all".
@@ -2043,7 +2046,7 @@ export async function rollDamage(message, { again = false, fresh = false } = {})
       const wInst = (f.attrMode === "all" ? null : dmgRes.find(r => r.inst.useW || r.inst.useD)) ?? dmgRes.find(r => r.comps.length) ?? dmgRes[0];
       const pool = wInst.inst.pool || "B";
       const sub = wInst.inst.useW || wInst.inst.useD ? (weapon?.system?.subtype ?? "") : (wInst.inst.subtype ?? "");   // v0.0.284: the Modifier keeps the damage's subtype (Ch. 1), whatever its attrMode
-      comps.push({ pool, sub, kind: "A", formula: "", total: f.attrVal, dice: [], hidden: true, label: String(f.attrLabel || "Modifier").replace(/\s*Modifier$/i, "") || "Modifier" });   // v0.0.283: a visible line of the damage breakdown
+      comps.push({ pool, sub, kind: "A", formula: "", total: f.attrVal, dice: [], hidden: true, label: "Modifier" });   // v0.0.283: a visible line of the damage breakdown; I4 (playtest 24): one name for [Mod] everywhere, "Modifier" (was the Attribute's: "Arms")
       chip = `<div class="chips"><span class="chip">${esc(f.attrLabel || "Modifier")} +${f.attrVal}</span></div>`;
     }
     // v0.0.407 (Stage 0 in Foundry; book, Chapter 8, Empowered): the first damage the creature deals on each of its turns adds 1d6! of the Action's pool and type
