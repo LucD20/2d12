@@ -86,7 +86,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "You have Immunity to the damage and the Lingering of your own [Fire, Spell] Actions, and to the Hazardous Terrain they make."
+     "text": "You have Immunity to the Fire damage of your own [Fire, Spell] Actions, their Lingering and Hazardous Terrain included. Their other damage and effects still affect you."
     }
    ],
    "foundry": {
