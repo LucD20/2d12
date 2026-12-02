@@ -202,27 +202,11 @@
    "level": 1,
    "flavor": "You loose arrow after arrow into one foe before the first has landed.",
    "frequency": "Round",
-   "cost": "2 AP",
+   "cost": "2 or 3 AP",
    "body": [
     {
      "label": "Attack",
      "text": "Arms vs. Armor Defense"
-    },
-    {
-     "label": "Tier 1",
-     "text": "[V] 1d6! + [Mod]."
-    },
-    {
-     "label": "Tier 2",
-     "text": "[V] 2[W] + [Mod]."
-    },
-    {
-     "label": "Tier 3",
-     "text": "[V] 3[W] + [Mod]."
-    },
-    {
-     "label": "Critical",
-     "text": "You make a [Projectile, Ranged] [[Basic Attack]] (1A)."
     }
    ],
    "traits": [
@@ -238,12 +222,56 @@
    "foundry": {
     "img": "icons/svg/target.svg",
     "folder": "Archer",
-    "automationNote": "1d6! / 2[W] / 3[W] by Tier; on a Critical, the Basic Attack (1A) by its button on the card (no AP; a Linked Action, so it isn't a repeat).",
-    "automation": "gold",
-    "version": {
-     "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack] (1A)."
+    "automationNote": "1d6! / 2[W] / 3[W] by Tier (3 AP: 1d6! / 3[W] / 4[W] and Hindered (EoT) on the target); on a Critical, the Basic Attack (1A) by its button on the card (no AP; a Linked Action, so it isn't a repeat).",
+    "automation": "gold"
+   },
+   "blocks": [
+    {
+     "heading": "2 AP",
+     "body": [
+      {
+       "label": "Tier 1",
+       "text": "[V] 1d6! + [Mod]."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 2[W] + [Mod]."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 3[W] + [Mod]."
+      },
+      {
+       "label": "Critical",
+       "text": "You make a [Projectile, Ranged] [[Basic Attack]] (1A)."
+      }
+     ],
+     "foundry": {
+      "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack] (1A)."
+     }
+    },
+    {
+     "heading": "3 AP",
+     "body": [
+      {
+       "label": "",
+       "text": "As the 2 AP Version, but Tier 2 is [V] 3[W] + [Mod] and Tier 3 is [V] 4[W] + [Mod]."
+      },
+      {
+       "label": "Effect",
+       "text": "The target is Hindered (EoT)."
+      }
+     ],
+     "foundry": {
+      "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack] (1A).",
+      "tiers": [
+       "[V] 1d6! + [Mod]",
+       "[V] 3[W] + [Mod]",
+       "[V] 4[W] + [Mod]"
+      ]
+     }
     }
-   }
+   ]
   },
   {
    "name": "Strafe",

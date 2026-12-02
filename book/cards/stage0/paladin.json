@@ -86,7 +86,7 @@
    "level": 1,
    "flavor": "Holy light gathers on your weapon as the fight wears on, and you bring all of it down in one blow.",
    "frequency": "Encounter",
-   "cost": "2 AP",
+   "cost": "2 or 3 AP",
    "body": [
     {
      "label": "Smite dice",
@@ -95,22 +95,6 @@
     {
      "label": "Attack",
      "text": "Signature vs. Armor Defense"
-    },
-    {
-     "label": "Tier 1",
-     "text": "Your Smite dice."
-    },
-    {
-     "label": "Tier 2",
-     "text": "[V] 1[W] + [Mod] + your Smite dice."
-    },
-    {
-     "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod] + your Smite dice + 1 more Smite die."
-    },
-    {
-     "label": "Special",
-     "text": "Before you roll Smite, you can spend 1 AP to roll 1 more Smite die. Neither extra die counts toward the 4."
     }
    ],
    "traits": [
@@ -127,16 +111,57 @@
     "img": "icons/svg/sun.svg",
     "folder": "Paladin",
     "automation": "gold",
-    "automationNote": "the Smite dice by your Escalation (up to 4, 1 more on a Tier 3), d8s against a Profane creature (Judged by you, or the Profane Tag), 1 AP for 1 more die (the roll dialog's chip, paid when used).",
-    "version": {
-     "diceRule": "smite",
-     "tiers": [
-      "[R] 1d6! Ho",
-      "[V] 1[W] + [Mod] + [R] 1d6! Ho",
-      "[V] 1[W] + [Mod] + [R] 2d6! Ho"
-     ]
+    "automationNote": "the Smite dice by your Escalation (up to 4, 1 more on a Tier 3), d8s against a Profane creature (Judged by you, or the Profane Tag); the 3 AP Version: 1 more Smite die on every Tier (on top of the 4) and Afterglow (Bright light 2 and Vulnerable 1, 1 round) on the target once it lands."
+   },
+   "blocks": [
+    {
+     "heading": "2 AP",
+     "body": [
+      {
+       "label": "Tier 1",
+       "text": "Your Smite dice."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 1[W] + [Mod] + your Smite dice."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 1[W] + [Mod] + your Smite dice + 1 more Smite die."
+      }
+     ],
+     "foundry": {
+      "diceRule": "smite",
+      "tiers": [
+       "[R] 1d6! Ho",
+       "[V] 1[W] + [Mod] + [R] 1d6! Ho",
+       "[V] 1[W] + [Mod] + [R] 2d6! Ho"
+      ]
+     }
+    },
+    {
+     "heading": "3 AP",
+     "body": [
+      {
+       "label": "",
+       "text": "As the 2 AP Version, with 1 more Smite die on every Tier (on top of the 4)."
+      },
+      {
+       "label": "Afterglow",
+       "text": "The target sheds Bright light 2 and is Vulnerable 1 (1 round)."
+      }
+     ],
+     "foundry": {
+      "diceRule": "smite",
+      "smiteExtra": 1,
+      "tiers": [
+       "[R] 2d6! Ho",
+       "[V] 1[W] + [Mod] + [R] 2d6! Ho",
+       "[V] 1[W] + [Mod] + [R] 3d6! Ho"
+      ]
+     }
     }
-   }
+   ]
   },
   {
    "name": "Sworn Blade",
@@ -230,23 +255,11 @@
    "level": 1,
    "flavor": "Your blow lands wreathed in light that roots your foe where it stands.",
    "frequency": "Round",
-   "cost": "2 AP",
+   "cost": "2 or 3 AP",
    "body": [
     {
      "label": "Attack",
      "text": "Signature vs. Armor Defense"
-    },
-    {
-     "label": "Tier 1",
-     "text": "[R] 1d6 Ho."
-    },
-    {
-     "label": "Tier 2",
-     "text": "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (1 round)."
-    },
-    {
-     "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (1 round)."
     }
    ],
    "traits": [
@@ -262,8 +275,43 @@
     "img": "icons/svg/net.svg",
     "folder": "Paladin",
     "automation": "gold",
-    "automationNote": "the damage, then Immobilized (1 round) on a Tier 2 or 3 once it lands."
-   }
+    "automationNote": "the damage, then Immobilized on a Tier 2 or 3 once it lands: 1 round at 2 AP, until the target Breaks Free at 3 AP."
+   },
+   "blocks": [
+    {
+     "heading": "2 AP",
+     "body": [
+      {
+       "label": "Tier 1",
+       "text": "[R] 1d6 Ho."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (1 round)."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (1 round)."
+      }
+     ]
+    },
+    {
+     "heading": "3 AP",
+     "body": [
+      {
+       "label": "",
+       "text": "As the 2 AP Version, but the Immobilized lasts until the target Breaks Free."
+      }
+     ],
+     "foundry": {
+      "tiers": [
+       "[R] 1d6 Ho",
+       "[V] 1[W] + [Mod] + [R] 1d6 Ho; Immobilized (until it Breaks Free)",
+       "[V] 1[W] + [Mod] + [R] 1d8 Ho; Immobilized (until it Breaks Free)"
+      ]
+     }
+    }
+   ]
   },
   {
    "name": "Lay On Hands",

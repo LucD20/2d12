@@ -111,7 +111,7 @@ Some effects give you **Guard**, written with a value: **Guard 6**. When you tak
 - **The order:** [[Resistance, Weakness and Immunity|Resistance and Weakness]] first; then **halving** (such as Shield of Faith's "takes half"; the half taken is rounded up, see [[Rounding]]); then damage reductions; Guard takes what is left. Reductions from different effects add up, and each applies once to an Action's damage to that creature, after [[Resistance, Weakness and Immunity|Resistance]]. **Collision damage** from the same Action's Forced Movement is that Action's damage too, but a separate instance: a reduction applies to only one of the two, chosen when the Action's own damage would be dealt: reduce it now, or wait for the Collision, which may not come (the origin may not move the target). A Reaction that triggers when an Action "would damage" a creature can be used on either, the same way.
 - Guard isn't Health: it can't be healed, and Rally Points don't restore it.
 - It doesn't stack: if you gain Guard while you have some, keep the higher value (see [[Stacking]]).
-- It ends at the end of the encounter.
+- It ends at the end of the encounter (see [[End of Encounter]]).
 
 > [!example]
 > Zack has Guard 6 and takes 8 Vigor damage: his Guard takes 6 and ends, and he takes 2 Vigor damage.

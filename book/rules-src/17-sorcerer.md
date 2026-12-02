@@ -40,7 +40,7 @@ Levels 2 and 3 are not written yet.
 
 ### Level 1: Features
 
-Every Fire Sorcerer has these three. **Fireblood** builds heat in you each turn you cast a Fire spell of 2 AP or more; **Stoke** lets it all out into one casting. Your Escalation die grows as the fight does, so heat held longer hits harder (see [[Escalation Die]]). **Unburnt** lets you stand in your own fire.
+Every Fire Sorcerer has these three. **Fireblood** builds heat in you each turn you cast a Fire spell of 2 AP or more; **Stoke** lets it all out into one casting. Each stack you hold makes Heartfire hit harder, and each stack Stoke lets out adds a die to the casting. **Unburnt** lets you stand in your own fire.
 
 @@CARD:Fireblood@@
 
@@ -61,4 +61,4 @@ Every Fire Sorcerer has these three. **Fireblood** builds heat in you each turn 
 
 ### Level 1: Spells
 
-Choose two spells whose ranks you meet, and two more with the Fire trait whose ranks you meet. The first spells are in [[The First Spells]]. *Quick build: Fire Bolt and Burning Ground (the list has only two for now).*
+Choose two spells whose ranks you meet, and two more with the Fire trait whose ranks you meet. The first spells are in [[The First Spells]]. *Quick build: Fire Bolt and Burning Ground (the list has only three for now).*

@@ -1,5 +1,5 @@
 {
- "_about": "The Sorcerer: Fire Bloodline's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-12-01 (book/cards/sorcerer-redesign.md, S1 to S20). A PLAYTEST TRIAL (magic's playtest kit, MASTER-PLAN 4.2). THE BOOK reads these (rules-src/17-sorcerer.md); Foundry doesn't yet (its version comes after the book). 'ranks' is the spell's minimum ranks, printed on the bar.",
+ "_about": "The Sorcerer: Fire Bloodline's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-12-01 (book/cards/sorcerer-redesign.md, S1 to S20; S22 and S27, 2026-12-02: heat dice 1d6!, Stoke 1d8!, Heartfire 6 / 12 / 18). A PLAYTEST TRIAL (magic's playtest kit, MASTER-PLAN 4.2). THE BOOK reads these (rules-src/17-sorcerer.md); Foundry doesn't yet (its version comes after the book). 'ranks' is the spell's minimum ranks, printed on the bar.",
  "structure": 2,
  "cards": [
   {
@@ -66,7 +66,7 @@
     },
     {
      "label": "Effect",
-     "text": "The next [Fire, Spell] Action you use this turn deals [V] 1dE Fi more for each Fireblood stack you have, to one of its targets of your choice (chosen before any roll or Save), on every Tier that deals damage; an Action with no Tiers deals it to one creature its damage hits when you use it. Then you lose all your stacks. If you use no [Fire, Spell] Action by the end of this turn, you lose 1 stack instead."
+     "text": "The next [Fire, Spell] Action you use this turn deals [V] 1d8! Fi more for each Fireblood stack you have, to one of its targets of your choice (chosen before any roll or Save), on every Tier that deals damage; an Action with no Tiers deals it to one creature its damage hits when you use it. Then you lose all your stacks. If you use no [Fire, Spell] Action by the end of this turn, you lose 1 stack instead."
     }
    ],
    "foundry": {
@@ -74,7 +74,7 @@
     "folder": "Sorcerer",
     "automation": "silver",
     "bloodRelease": true,
-    "automationNote": "Use readies the release (1 AP, once a turn) and says so in the chat; your next [Fire, Spell] Action this turn adds 1dE Fi for each stack to its first target's damage on every Tier that deals damage, and the Fireblood Effect ends; unused by the end of your turn, 1 stack is lost (said in the chat). By hand: on a Save spell (Blood Bloom) or one with no Tiers (Burning Ground), add the dice to one creature yourself (the chat line gives the number)."
+    "automationNote": "Use readies the release (1 AP, once a turn) and says so in the chat; your next [Fire, Spell] Action this turn adds 1d8! Fi for each stack to its first target's damage on every Tier that deals damage, and the Fireblood Effect ends; unused by the end of your turn, 1 stack is lost (said in the chat). By hand: on a Save spell (Blood Bloom) or one with no Tiers (Burning Ground), add the dice to one creature yourself (the chat line gives the number)."
    }
   },
   {
@@ -130,12 +130,12 @@
     "sorcerer",
     "spell"
    ],
-   "distance": "6 sq.",
+   "distance": "6 / 12 / 18 sq.",
    "target": "One creature",
    "body": [
     {
      "label": "Heat dice",
-     "text": "1d8! for each Fireblood stack you have; stacks that Stoke releases into this casting don't count. You keep your stacks."
+     "text": "1d6! for each Fireblood stack you have; stacks that Stoke releases into this casting don't count. You keep your stacks."
     },
     {
      "label": "Attack",
@@ -170,7 +170,7 @@
       "[V] 2d8! + [Mod] Fi"
      ]
     },
-    "automationNote": "the heat dice (1d8! for each Fireblood stack you held when you cast it; none when Stoke released them into it) are added to Tiers 2 and 3. By hand: its Overcast (not at rank 1)."
+    "automationNote": "the heat dice (1d6! for each Fireblood stack you held when you cast it; none when Stoke released them into it) are added to Tiers 2 and 3. By hand: its Overcast (not at rank 1)."
    }
   },
   {

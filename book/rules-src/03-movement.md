@@ -247,7 +247,11 @@ The effect declares its pattern(s) after a colon, such as **[HT: Entering]** or 
 
 An [HT] effect with no declared pattern uses Entering and Turn by default.
 
-**Once per turn-cycle.** An [HT] area affects each creature at most once per turn-cycle (from the start of that creature's turn to the start of its next), whatever its patterns: a creature that Advances into an area with Entering and Movement, or enters it and ends its turn there, is affected once.
+**Once per turn-cycle.** An [HT] area affects each creature at most once per turn-cycle (from the start of that creature's turn to the start of its next), whatever its patterns: a creature that Advances into an area with Entering and Movement, or enters it and ends its turn there, is affected once. **However many of its squares a creature enters, crosses or stands in, the area affects it once:** an [HT] area is one Hazardous Terrain, not one per square. Two different [HT] areas each affect a creature once.
+
+**Several creatures at once.** When an [HT] area affects several creatures at the same moment (when it appears, or a Forced Movement drags them in together), roll its damage once and apply it to each, as for an Action's [[Several Targets|Tier]].
+
+**Dead creatures.** An [HT] area doesn't affect a dead creature, and a dead creature isn't a target of an area.
 
 **Size.** An [HT] area affects a creature once regardless of its Size.
 
@@ -364,6 +368,8 @@ Some Actions have an **Area**, written on its own line, for example **Area: 1 Em
 
 Every area spreads from a **Point of Origin**: for an Emanation, its target (a creature's space or a square); for a Line, your square; for other areas, the point the Action says they start from (for example, the tip of a cone). The Point of Origin is a place, not the creature that uses the Action, which is still called the origin.
 
+**A dead creature isn't a target of an area,** and an area's effects don't affect it.
+
 ### Cover against an area
 
 [[Line of Effect]] and [[Cover]] are checked from the area's Point of Origin to each creature in it. **The creatures inside an area never give Cover against it**, to each other or to themselves: only walls and objects do. For example, an Ogre slams the ground in a 2 Emanation around itself with three Goblins and Wes in it: Wes, behind a Goblin, gets no Cover from that Goblin, but a pillar between the Ogre and Wes still gives him Cover.
@@ -407,6 +413,13 @@ A **Line**, written with a value like **Line 10**, is a row of squares that alwa
 @@DIAGRAM:line2@@
 
 @@DIAGRAM:line3@@
+
+### Trail
+
+A **Trail** is the squares a creature leaves during one movement: the square it started in and every square it passed through, the square it ends in excluded. Its size is the movement's length. It has no Point of Origin: [[Line of Effect]] and [[Cover]] don't apply to it. However many squares it has, a Trail is one area (for Hazardous Terrain, see [[Hazardous Terrain|Once per turn-cycle]]).
+
+> [!example]
+> Krysta Advances 4 squares east with Cinder Stride. Her Trail is the square she started in and the three squares she passed through: four squares, one area of Hazardous Terrain. A goblin that walks along all four of them is affected once.
 
 ### Other areas
 

@@ -102,7 +102,7 @@ def structure(c):
     s.update(traits=c.get('traits', []), cost=cost_text(c), body=[], blocks=[], after=[])
     s['passive'] = s['cost'] == 'Passive'
     if c.get('structure') == 2:
-        s.update(body=c.get('body', []), blocks=c.get('blocks', []))
+        s.update(body=c.get('body', []), blocks=c.get('blocks', []), after=c.get('after', []))   # after (2026-12-02): the lines below the blocks (Burning Ground's Special and Overcast)
         return s
     B = s['body']
     for key, label in (('requirements', 'Requirement'), ('prerequisites', 'Prerequisite'), ('interrupt', 'Interrupt'), ('trigger', 'Trigger'), ('setup', 'Setup'), ('rules', 'Special')):

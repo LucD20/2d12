@@ -25,6 +25,8 @@ Initiative is a **zipper**. The creatures are split into however many different 
 
 Some abilities happen **at the start of an encounter**, such as the Paladin's [[Judge]]. After Initiative is rolled and before the first turn, each of them waits in a **stack**, in the turn order. The GM can change that order: an ally can go later, for example to act after another ally's ability. Then they resolve one at a time, in the stack's order, and the first turn begins.
 
+**The start of the encounter lasts** until the first creature uses an Action or ends its turn, whichever comes first. An ability of the start that isn't used by then is lost for this encounter (Judge can still be used on a turn, at its own cost).
+
 > [!example]
 > Chris and Krysta are Paladins. Chris rolls 15 and Krysta 13, so the stack is Chris's Judge, then Krysta's. Chris wants to know which enemy Krysta Judges before choosing his own, so the GM puts Krysta's first.
 
@@ -348,6 +350,8 @@ An EoT effect you gain on your own turn ends at the end of that turn; one you ga
 ### End of Encounter
 
 When an effect lasts until the encounter ends, it is marked **EoE**.
+
+**When an encounter ends, every effect measured in turns or rounds ends with it** (EoT, a number of rounds, [[Fading]], EoE), and so do [[Guard]] and [[Lingering]]. An effect that lasts beyond a fight says so in time outside an encounter (minutes, hours, until a Rest).
 
 ## Escalation
 

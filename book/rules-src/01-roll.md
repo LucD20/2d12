@@ -253,7 +253,7 @@ Actions are written as cards. Every card has the same structure, from top to bot
 
 The lines are written in the order they happen.
 
-**Versions and Modes.** Some cards have parts under a heading of their own. A **Version** is the same Action at another cost: its heading is the cost ("1 AP", "2 AP"), and you pay the cost of the Version you use. A **Mode** is one of several things the card can do at the same cost: its heading is the Mode's name, followed by the traits only that Mode has, and each time you use the card you choose one Mode. A part has its own lines, and its own Distance and Target when they differ. Lines written above the parts belong to all of them. The card's Frequency counts every use of the card, whichever Version or Mode.
+**Versions and Modes.** Some cards have parts under a heading of their own. A **Version** is the same Action at another cost: its heading is the cost ("1 AP", "2 AP"), and you pay the cost of the Version you use. A **Mode** is one of several things the card can do at the same cost: its heading is the Mode's name, followed by the traits only that Mode has, and each time you use the card you choose one Mode. A part has its own lines, and its own Distance, Area and Target when they differ. Lines written above the parts belong to all of them. A costlier Version that rolls the same Tiers as a cheaper one writes only what it adds: "**3 AP:** As the 2 AP Version, with 1 more Smite die on every Tier" is that Version's Tiers with the die added, plus its own lines. The cost on a card with Versions lists them all: "2 or 3 AP", "1, 2 or 3 AP". The card's Frequency counts every use of the card, whichever Version or Mode.
 
 The numbers on the two cards below are the numbers of the list. The first card needs no Escalation and has no Area, so neither is printed; the second has two Versions, and **10** marks the heading of one.
 
@@ -292,6 +292,10 @@ Target counts are spelled out in words; distances, areas and other mechanical va
 A single creature is referred to as **they**: "the creature is Hindered until they use a Move Action."
 
 **Allies.** Your **allies** are the creatures on your side. You are never your own ally.
+
+**Enemies.** Your **enemies** are the creatures that are neither you nor your allies.
+
+**Safe.** A card that says **Safe** (on its own lines, or as an Overcast stretch you buy) deals its damage only to your enemies: you and your allies take none of it. Its other effects (terrain, conditions, movement) still affect every creature as written: a Safe area of burning Difficult Terrain doesn't burn your allies, but it still slows them.
 
 **Origin.** The origin of an effect is the creature that uses the Action, or the Point of Origin of an Area. When a rule says "the origin chooses", the origin decides, not the creature affected.
 

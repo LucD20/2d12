@@ -1,5 +1,5 @@
 {
- "_about": "The grid's spells in the card Structure: any caster who meets their ranks can choose them (book/magic-design.md; book/cards/sorcerer-redesign.md, S14 to S18). A PLAYTEST TRIAL: the first two, Fire 1 • Evocation 1, for the Fire Sorcerer's playtest. Every earlier spell card (cards/magic-*-pass.md) is a placeholder. THE BOOK reads these (rules-src/10-magic.md); Foundry doesn't yet.",
+ "_about": "The grid's spells in the card Structure: any caster who meets their ranks can choose them (book/magic-design.md; book/cards/sorcerer-redesign.md, S14 to S18). A PLAYTEST TRIAL: the first two, Fire 1 • Evocation 1, for the Fire Sorcerer's playtest. Every earlier spell card (cards/magic-*-pass.md) is a placeholder. THE BOOK reads these (rules-src/10-magic.md); Foundry doesn't yet. 2026-12-02 (S23 to S27, S28 to S33): Burning Ground's 3 AP Version, its dice and Overcast, Fire Bolt's range bands, Cinder Stride.",
  "structure": 2,
  "cards": [
   {
@@ -19,7 +19,7 @@
     "focus",
     "spell"
    ],
-   "distance": "6 sq.",
+   "distance": "6 / 12 / 18 sq.",
    "target": "One creature",
    "body": [
     {
@@ -65,7 +65,7 @@
    "ranks": "Fire 1 • Evocation 1",
    "flavor": "You sweep your hand across the ground and the earth there catches fire.",
    "frequency": "Round",
-   "cost": "2 AP",
+   "cost": "2 or 3 AP",
    "traits": [
     "power",
     "area",
@@ -75,21 +75,7 @@
     "spell"
    ],
    "distance": "6 sq.",
-   "area": "1 Burst",
-   "body": [
-    {
-     "label": "Effect",
-     "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 1d8! Fi."
-    },
-    {
-     "label": "Special",
-     "text": "When you use Burning Ground again, your earlier one ends; a creature it already affected this turn-cycle isn't affected again."
-    },
-    {
-     "label": "Overcast",
-     "text": "Carry, Echo. **+1 Surge:** the Area is also Difficult Terrain for every creature while it burns."
-    }
-   ],
+   "body": [],
    "foundry": {
     "img": "icons/svg/fire.svg",
     "folder": "Spells",
@@ -99,14 +85,90 @@
      "keep": true,
      "rounds": 2
     },
-    "version": {
-     "fx": {
-      "all": [
-       "{{fx:Burning Ground}}"
-      ]
+    "automationNote": "the Zone (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn], [V] 2 + 1d6! Fi a hit, once a turn-cycle, one roll for the creatures it affects at once; the 3 AP Version a 2 Burst, also Difficult Terrain while it burns; placing it again ends your earlier one. By hand: its Overcast (not at rank 1)."
+   },
+   "blocks": [
+    {
+     "heading": "2 AP",
+     "area": "1 Burst",
+     "body": [
+      {
+       "label": "Effect",
+       "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi."
+      }
+     ],
+     "foundry": {
+      "fx": {
+       "all": [
+        "{{fx:Burning Ground}}"
+       ]
+      }
      }
     },
-    "automationNote": "the Zone (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn], [V] 1d8! Fi a hit, once a turn-cycle; placing it again ends your earlier one. By hand: its Overcast (not at rank 1)."
+    {
+     "heading": "3 AP",
+     "area": "2 Burst",
+     "body": [
+      {
+       "label": "Effect",
+       "text": "For 2 rounds, the Area is Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi. The Area is also Difficult Terrain for every creature while it burns."
+      }
+     ],
+     "foundry": {
+      "fx": {
+       "all": [
+        "{{fx:Burning Ground (3 AP)}}"
+       ]
+      }
+     }
+    }
+   ],
+   "after": [
+    {
+     "label": "Special",
+     "text": "When you use Burning Ground again, your earlier one ends; a creature it already affected this turn-cycle isn't affected again."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry, Echo, Safe. **+1 Surge:** a creature the fire affects also gains Lingering [V] 1d4 Fi (Bo/In)."
+    }
+   ]
+  },
+  {
+   "name": "Cinder Stride",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Fire 1 • Evocation 1",
+   "flavor": "You run, and the ground catches where your feet leave it; the heat clings to you like a cloak.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "evocation",
+    "fire",
+    "focus",
+    "move",
+    "spell"
+   ],
+   "distance": "Self",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "You [[Advance]]; your [[Trail]] is Hazardous Terrain for 2 rounds [HT: Entering, Turn]: [V] 2 Fi."
+    },
+    {
+     "label": "Effect",
+     "text": "You gain **Cinder Mantle** (1 round): Guard equal to 2 + your Power Modifier, and Fire Resistance equal to 2 + your Power Modifier while that Guard lasts. If you already have a higher Guard, the Resistance ends once you have lost as much Guard as the Mantle gave. If you gain a higher Guard than your current Guard from another effect while the Mantle lasts, the Resistance ends."
+    },
+    {
+     "label": "Overcast",
+     "text": "Echo, Safe."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/fire.svg",
+    "folder": "Spells",
+    "automation": "silver",
+    "automationNote": "the Advance (its movement button), then the Trail placed from the squares you left (a Zone of 2 rounds, Hazardous Terrain [HT: Entering, Turn] [V] 2 Fi, one area), and Cinder Mantle on you (its own Guard 2 + Power and Fire Resistance 2 + Power, 1 round; it ends when its Guard reaches 0 or a higher Guard is applied). By hand: its Overcast (not at rank 1)."
    }
   }
  ]

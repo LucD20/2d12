@@ -49,6 +49,8 @@ A spell with the **Innate** trait can be used without its ranks. It still counts
 
 A spell follows the rules for [Ranged] Actions (Doomed while [[Engaged]], the Prone target's Bane) only when its card has the Ranged trait. A spell without Ranged or Melee is used freely while you are Engaged. Neither needs a weapon.
 
+**Range bands.** A spell meant to reach far prints its Distance in three numbers, as a ranged weapon does: **Distance: 6 / 12 / 18 sq.** is a normal range of 6, a far range of 12 (1 Bane) and a maximum range of 18 (2 Banes) (see [[Weapon Range]]). A spell that prints one number has only a normal range. The bands matter only on a [Ranged] spell; on a [Ranged] Save spell they change the DC as a weapon's would. [[Overcast|Carry]] adds 2 squares to each band.
+
 ## Surge
 
 **Surge** is what your magic feeds on as a fight rises. Every PC has it, but only spells spend it for now.
@@ -63,7 +65,7 @@ A spell follows the rules for [Ranged] Actions (Doomed while [[Engaged]], the Pr
 
 ## Overcast
 
-A spell's **Overcast** line says how a caster with ranks above the spell's own can stretch it: each thing bought on it is a **stretch**. **Carry** adds 2 squares to the spell's Distance, and **Echo** 1 round to its duration, for 1 Surge each; a spell's own stretches write their price ("+2 Surge: ..."). **Each stretch needs a rank above the spell's own:** one in its School for Carry and Echo, one in its Path for its own stretches, a separate rank for each stretch.
+A spell's **Overcast** line says how a caster with ranks above the spell's own can stretch it: each thing bought on it is a **stretch**. **Carry** adds 2 squares to the spell's Distance, and **Echo** 1 round to its duration, for 1 Surge each; **Safe** (see [[Rules Language|Safe]]) makes the spell's damage spare you and your allies, for 1 Surge, and is listed only on the cards where it fits; a spell's own stretches write their price ("+2 Surge: ..."). **Each stretch needs a rank above the spell's own:** one in its School for Carry, Echo and Safe, one in its Path for its own stretches, a separate rank for each stretch.
 
 > [!tbd]
 > Overcast can't be used at rank 1, so its full rules (how many stretches a casting holds, the Surge it can spend) come with the ranks.
@@ -75,3 +77,5 @@ Any caster who meets their ranks can choose these. The Sorcerer's own spells are
 @@CARD:Fire Bolt@@
 
 @@CARD:Burning Ground@@
+
+@@CARD:Cinder Stride@@

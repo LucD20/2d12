@@ -72,10 +72,11 @@
 | [[Empowered\|**Empowered**]] | The first time you deal damage on each of your turns, add 1d6! to it. No value. |
 | [[Encounters\|**Encounter**]] | A fight or similar scene, from Initiative until the GM ends it. |
 | [[Encounter\|**Encounter**]] | A Frequency: once during a whole encounter. |
+| [[Rules Language\|**Enemy**]] | A creature that is neither you nor your ally. |
 | [[The Encounter Score\|**Encounter Score**]] | How hard a fight is: (T² + Q) ÷ (2 × N²) × 100, with the enemies' CV in hundreds (T their sum, Q the sum of their squares; past one Minion a PC, each further Minion counts 0.15) and N the PCs. Easy up to 25, Normal up to 45 (about 38 the normal fight), Hard up to 55, Deadly above (about 75 the most). |
 | [[Ends Its Turn\|**Ends its turn**]] | A moment after everything at the end of that creature's turn (its Lingering, its EoT effects ending, its AP regained), before the next turn starts. |
 | [[Engaged\|**Engaged**]] | You are adjacent to an enemy and both of you can be Engaged, whatever you perceive. Other rules use it. |
-| [[End of Encounter\|**EoE**]] | Until the encounter ends. |
+| [[End of Encounter\|**EoE**]] | Until the encounter ends. When an encounter ends, every effect in turns or rounds ends with it, and so do Guard and Lingering. |
 | [[End of Turn\|**EoT**]] | Until the end of the turn of the affected creature. |
 | [[Entering a Square\|**Enters a square**]] | A creature's own movement brings it into the square. When you move next to a creature, it has entered nothing. |
 | [[Escalation\|**Escalation**]] | A PC's adrenaline, a level from 1 to 6: 1 + the party's Momentum at the start of an encounter, +1 at the start of every round after the first, +1 once an encounter on a Critical and on your class's hook. A card that says Escalation N (the Apex: 6) can be used only while it is at least N, and your Escalation die (dE) grows with it. |
@@ -183,6 +184,7 @@
 | [[Rounds\|**Round**]] | One full cycle of turns. |
 | [[Round\|**Round**]] | A Frequency: once per turn-cycle, not once per round number. |
 | [[Saves\|**Save**]] | A roll a creature makes against an effect; its three values are for Tier 1 / 2 / 3. |
+| [[Rules Language\|**Safe**]] | On a card, or as an Overcast stretch (1 Surge): its damage spares you and your allies; its other effects still affect every creature. |
 | [[Save Actions\|**Save Action**]] | An Action with the Save trait: its targets roll the named Save against 11 + your Modifier; Tier 1 is the worst for them. |
 | [[Schools\|**School**]] | What a spell's magic does (Conjuration, Abjuration, Enchantment, Evocation, Alteration, Thaumaturgy): a trait on every spell, with a rank you need. |
 | [[Seek\|**Seek**]] | A Basic Action (At-will, 1 or 2 AP, [Subtle]): you perceive 1 step better each creature Hidden or Unsensed to you from Hide within 5 or 10 squares; Senses don't change its roll. |
@@ -213,7 +215,7 @@
 | [[Stages\|**Stage Talent**]] | The Talent of levels 4, 8 and 12, the first level of Stages 1, 2 and 3. |
 | [[Staggered\|**Staggered**]] | You can't use Reactions. |
 | [[Standards\|**Standard**]] | An NPC rank with CV 100, the unit: one PC's worth (a normal fight has three for every four PCs); Health 50 by default. |
-| [[The Start of the Encounter\|**Start of the encounter**]] | After Initiative and before the first turn: abilities that happen then resolve one at a time, in turn order, which the GM can change. |
+| [[The Start of the Encounter\|**Start of the encounter**]] | After Initiative and before the first turn: abilities that happen then resolve one at a time, in turn order, which the GM can change. It lasts until the first creature uses an Action or ends its turn. |
 | [[Steadiness\|**Steadiness**]] | A creature's resistance to being moved: it reduces the value of Forced Movement and Reposition. Normally 0. |
 | [[Steel Yourself\|**Steel Yourself**]] | The Basic Action that uses your Rally Points. |
 | [[Overcast\|**Stretch**]] | One thing bought on a spell's Overcast line. |
@@ -232,6 +234,7 @@
 | [[Thrown\|**Thrown**]] | A weapon property: the weapon can be used in hand or thrown, with a Range for each. A thrown weapon leaves your hand and lands in the target's space; Interact picks it up. |
 | [[Ticks\|**Ticks**]] | A Minion's staying power instead of Health (3 by default): an Action removes its Tier's ticks once, damage with no Tier removes 1, a heal restores 1; at 0 it is Down. |
 | [[Outcome Tiers\|**Tier**]] | The outcome of a roll: 1, 2 or 3. |
+| [[Trail\|**Trail**]] | An area: the squares a creature leaves during one movement (the starting square and those it passed through, not the last). One area, with no Point of Origin. |
 | [[Reactions\|**Trigger**]] | A Reaction that happens after the moment it names, which can be in the middle of an Action. |
 | [[A Reaction's Target\|**Triggering creature**]] | The creature whose Action sets a Reaction off. |
 | [[Turns and Rounds\|**Turn**]] | The time one creature acts. |
