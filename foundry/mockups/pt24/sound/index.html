@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Damage Sound Audition</title>
+<style>
+@font-face { font-family: "Source Sans 3"; src: url("../../../twod12/fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("../../../twod12/fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+:root {
+  --bg: #16110e; --panel: #1f1813; --band: #32271e; --hair: rgba(168, 133, 64, 0.28); --rule: #a88540;
+  --ink: #efe6d5; --mute: #b8a589; --faint: #87755d; --gold: #d1ad62;
+  --btn: #7d5b1f; --btn-hover: #916a24; --btn-ink: #f5ecd8; --line: #665036;
+  --vig: #e0968f; --res: #b2c8ed; --crit: #f0d48a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Source Sans 3", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 28px 16px 64px; }
+h1 { font: 600 30px/1.2 "Source Serif 4", Georgia, serif; margin: 0 0 6px; }
+h2 { font: 600 19px/1.3 "Source Sans 3", "Segoe UI", system-ui, sans-serif; margin: 0; }
+p { margin: 6px 0; color: var(--mute); max-width: 68ch; }
+p b, li b { color: var(--ink); font-weight: 600; }
+.quote { color: var(--ink); border-left: 2px solid var(--rule); padding-left: 12px; margin: 14px 0; }
+.vol { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--rule); padding: 10px 0; margin: 16px 0 4px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.vol label { font-weight: 600; }
+.vol input[type=range] { flex: 1 1 180px; min-width: 140px; accent-color: var(--gold); }
+.vol output { font-variant-numeric: tabular-nums; min-width: 3.2em; }
+.vol .note { flex-basis: 100%; font-size: 14px; color: var(--faint); }
+section { margin-top: 30px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--hair); }
+.rows li.on { background: var(--band); }
+.rows .nm { font-weight: 600; }
+.rows .ds { color: var(--mute); font-size: 15px; }
+.rows .ms { color: var(--mute); font-variant-numeric: tabular-nums; font-size: 15px; white-space: nowrap; }
+.v { color: var(--vig); } .r { color: var(--res); } .c { color: var(--crit); }
+button { font: 600 15px/1 "Source Sans 3", "Segoe UI", system-ui, sans-serif; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 2px; padding: 8px 12px; cursor: pointer; }
+button:hover { background: var(--band); }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+button.run { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
+button.run:hover { background: var(--btn-hover); }
+.runs { display: flex; flex-wrap: wrap; gap: 8px; }
+.log { min-height: 1.5em; font-size: 15px; color: var(--mute); margin-top: 8px; }
+.pick { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 14px; }
+.pick ul { margin: 6px 0; padding-left: 20px; color: var(--mute); max-width: 68ch; }
+@media (max-width: 560px) { .rows li { grid-template-columns: 66px minmax(0, 1fr); } .rows .ms { grid-column: 2; } }
+</style>
+</head>
+<body>
+<main>
+<h1>The sound of taking damage</h1>
+<p>Item I6, playtest 24. Nothing here is in the system: these are sketches to choose from.</p>
+<p class="quote">"The taking damage noise is too subtle, and it needs a few different variations, just some tones, maybe slightly different durations."</p>
+<p>Each row plays one sound. <b>5 in a row</b> plays five hits picked at random from the set, never the same one twice running, with the spacing of a real exchange, to hear whether it tires. Use speakers or the headphones you play with: a laptop's speakers drop most of what is under 150 Hz.</p>
+
+<div class="vol">
+  <label for="vol">Volume</label>
+  <input id="vol" type="range" min="0" max="100" value="50" step="1">
+  <output id="volOut" for="vol">50%</output>
+  <span class="note">This stands for Foundry's Interface volume (its default is 50%). Every set is scaled by it the same way, so the difference you hear between sets is the difference you would get in play.</span>
+</div>
+
+<div id="sets"></div>
+
+<div class="pick">
+  <h2>Claude's pick</h2>
+  <ul>
+    <li><b>Set B, the cut with weight</b>, as the sound of every hit: it keeps today's character (so it still fits the slash drawn on the token) and adds what was missing, a low body and length.</li>
+    <li><b>Set D's rules on top of it</b>: a bigger hit a little lower and longer, Resolve damage with its own duller set, a Critical with a second, heavier stroke.</li>
+    <li>Set C is the alternative if the cut still sounds thin on your speakers: it is the most present, but it says "blunt" for a sword as well.</li>
+  </ul>
+</div>
+</main>
+
+<script>
+/* ---------------------------------------------------------------- engine (same building blocks as impactfx.mjs) */
+let ac = null, bus = null, vol = 0.5;
+function ctx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!ac) {
+    ac = new AC();
+    // a safety limiter: it only acts above -3 dB, so the sets are not made louder or flatter by it
+    const lim = ac.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
+    bus = ac.createGain(); bus.gain.value = vol;
+    bus.connect(lim); lim.connect(ac.destination);
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function noiseBuf(a, sec, power) {
+  const buf = a.createBuffer(1, Math.max(1, Math.floor(a.sampleRate * sec)), a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, power);
+  return buf;
+}
+const jit = pct => 1 + (Math.random() * 2 - 1) * pct;
+
+/** One hit from a recipe: { body, noise, click, tones[], echo } (every part optional). k = { pitch, dur, gain } multipliers. */
+function hit(p, k = {}, at = 0) {
+  const a = ctx(); if (!a) return;
+  const P = (k.pitch ?? 1), D = (k.dur ?? 1), G = (k.gain ?? 1), now = a.currentTime + 0.01 + at;
+  const env = (g, peak, dur, attack = 0.003) => {
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(peak * G, now + attack);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  };
+  if (p.body) {   // the weight: a sine falling in pitch, with a quieter upper partial so small speakers still carry it
+    const b = p.body, dur = b.dur * D;
+    [[1, b.gain], [b.harm ?? 2, b.gain * (b.harmGain ?? 0.3)]].forEach(([ratio, peak]) => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = b.type ?? "sine";
+      o.frequency.setValueAtTime(b.f0 * P * ratio, now);
+      o.frequency.exponentialRampToValueAtTime(b.f1 * P * ratio, now + dur * 0.8);
+      env(g, peak, dur);
+      o.connect(g); g.connect(bus); o.start(now); o.stop(now + dur + 0.02);
+    });
+  }
+  if (p.noise) {   // the character: filtered noise, its filter sweeping down
+    const n = p.noise, dur = n.dur * D, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = noiseBuf(a, dur, n.power ?? 2);
+    f.type = n.type ?? "bandpass"; f.Q.value = n.q ?? 1;
+    f.frequency.setValueAtTime(n.f0 * P, now);
+    f.frequency.exponentialRampToValueAtTime(n.f1 * P, now + dur * 0.9);
+    g.gain.setValueAtTime(n.gain * G, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    s.connect(f); f.connect(g); g.connect(bus); s.start(now);
+  }
+  if (p.click) {   // the onset: a few milliseconds of high noise, so the hit has an edge
+    const c = p.click, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = noiseBuf(a, c.dur, 3);
+    f.type = "highpass"; f.frequency.value = c.hp;
+    g.gain.setValueAtTime(c.gain * G, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + c.dur);
+    s.connect(f); f.connect(g); g.connect(bus); s.start(now);
+  }
+  (p.tones ?? []).forEach(t => {   // Resolve: two close tones that sag, through a lowpass (dull, inside the head)
+    const dur = t.dur * D, o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+    o.type = t.type ?? "triangle";
+    o.frequency.setValueAtTime(t.f * P, now);
+    o.frequency.exponentialRampToValueAtTime(t.f * P * (t.sag ?? 0.92), now + dur);
+    f.type = "lowpass"; f.frequency.setValueAtTime(t.lp ?? 1200, now); f.frequency.exponentialRampToValueAtTime(320, now + dur);
+    env(g, t.gain, dur, 0.006);
+    o.connect(f); f.connect(g); g.connect(bus); o.start(now); o.stop(now + dur + 0.02);
+  });
+  if (p.echo) hit(p.echo.recipe, { pitch: P * (p.echo.pitch ?? 1), dur: D, gain: G * (p.echo.gain ?? 1) }, at + p.echo.at);
+}
+
+/* ---------------------------------------------------------------- A: today's sound, copied from impactfx.mjs */
+const TODAY = { noise: { f0: 2400, f1: 580, q: 1.25, gain: 0.26, dur: 0.085, power: 2.3 } };
+const TODAY_CRIT = {
+  noise: { f0: 2800, f1: 580, q: 1.25, gain: 0.36, dur: 0.12, power: 2.3 },
+  echo: { at: 0, recipe: {   // playStoneCrash(false)
+    body: { f0: 95, f1: 24, gain: 0.35, dur: 0.12, harmGain: 0 },
+    noise: { f0: 580, f1: 580, q: 0.7, gain: 0.45, dur: 0.14, power: 1.9 },
+    click: { hp: 1400, gain: 0.25, dur: 0.045 } } }
+};
+
+/* ---------------------------------------------------------------- B: the cut with weight */
+const B = [
+  { id: "B1", name: "Even",    ds: "the middle of the set",          body: { f0: 150, f1: 62, gain: 0.50, dur: 0.11 }, noise: { f0: 2600, f1: 520, q: 1.1, gain: 0.55, dur: 0.13 }, click: { hp: 3000, gain: 0.22, dur: 0.012 } },
+  { id: "B2", name: "Bright",  ds: "higher and the shortest",        body: { f0: 175, f1: 70, gain: 0.45, dur: 0.09 }, noise: { f0: 3200, f1: 700, q: 1.4, gain: 0.50, dur: 0.11 }, click: { hp: 3400, gain: 0.24, dur: 0.010 } },
+  { id: "B3", name: "Low",     ds: "lower, a longer tail",           body: { f0: 128, f1: 52, gain: 0.55, dur: 0.14 }, noise: { f0: 2100, f1: 420, q: 0.9, gain: 0.58, dur: 0.17 }, click: { hp: 2600, gain: 0.20, dur: 0.014 } },
+  { id: "B4", name: "Rasp",    ds: "a narrower, edged sweep",        body: { f0: 160, f1: 58, gain: 0.42, dur: 0.12 }, noise: { f0: 2800, f1: 900, q: 1.8, gain: 0.62, dur: 0.15 }, click: { hp: 3000, gain: 0.22, dur: 0.012 } },
+  { id: "B5", name: "Heavy",   ds: "the lowest and the longest",     body: { f0: 115, f1: 46, gain: 0.58, dur: 0.18 }, noise: { f0: 1800, f1: 380, q: 1.0, gain: 0.60, dur: 0.21 }, click: { hp: 2400, gain: 0.20, dur: 0.016 } }
+];
+
+/* ---------------------------------------------------------------- C: the body blow */
+const C = [
+  { id: "C1", name: "Thump",   ds: "the middle of the set",          body: { f0: 105, f1: 48, gain: 0.72, dur: 0.16, harm: 2,   harmGain: 0.35 }, noise: { type: "lowpass", f0: 600, f1: 220, q: 0.7, gain: 0.45, dur: 0.09 }, click: { hp: 1800, gain: 0.28, dur: 0.012 } },
+  { id: "C2", name: "Knock",   ds: "higher and shorter, like wood",  body: { f0: 135, f1: 60, gain: 0.66, dur: 0.12, harm: 2.4, harmGain: 0.40 }, noise: { type: "bandpass", f0: 900, f1: 350, q: 0.8, gain: 0.50, dur: 0.08 }, click: { hp: 2200, gain: 0.30, dur: 0.010 } },
+  { id: "C3", name: "Dull",    ds: "lower, soft at the start",       body: { f0: 90,  f1: 42, gain: 0.76, dur: 0.20, harm: 2,   harmGain: 0.32 }, noise: { type: "lowpass", f0: 500, f1: 180, q: 0.7, gain: 0.48, dur: 0.12 }, click: { hp: 1500, gain: 0.20, dur: 0.014 } },
+  { id: "C4", name: "Slap",    ds: "more noise, less body",          body: { f0: 120, f1: 55, gain: 0.55, dur: 0.13, harm: 2,   harmGain: 0.35 }, noise: { type: "bandpass", f0: 1300, f1: 420, q: 0.9, gain: 0.60, dur: 0.11 }, click: { hp: 2400, gain: 0.32, dur: 0.012 } },
+  { id: "C5", name: "Deep",    ds: "the lowest and the longest",     body: { f0: 98,  f1: 40, gain: 0.78, dur: 0.24, harm: 2,   harmGain: 0.30 }, noise: { type: "lowpass", f0: 450, f1: 160, q: 0.7, gain: 0.46, dur: 0.14 }, click: { hp: 1600, gain: 0.24, dur: 0.016 } }
+];
+
+/* ---------------------------------------------------------------- D: Resolve's own set, the Critical's second stroke, the size rule */
+const tonePair = (f1, f2, dur) => [{ f: f1, gain: 0.26, dur }, { f: f2, gain: 0.22, dur }];
+const R = [
+  { id: "R1", name: "Resolve 1", body: { f0: 130, f1: 70, gain: 0.34, dur: 0.10 }, noise: { type: "lowpass", f0: 900,  f1: 300, q: 0.7, gain: 0.34, dur: 0.07 }, tones: tonePair(294, 311, 0.22) },
+  { id: "R2", name: "Resolve 2", body: { f0: 120, f1: 64, gain: 0.36, dur: 0.11 }, noise: { type: "lowpass", f0: 800,  f1: 280, q: 0.7, gain: 0.34, dur: 0.08 }, tones: tonePair(262, 277, 0.26) },
+  { id: "R3", name: "Resolve 3", body: { f0: 140, f1: 74, gain: 0.32, dur: 0.09 }, noise: { type: "lowpass", f0: 1000, f1: 340, q: 0.7, gain: 0.32, dur: 0.06 }, tones: tonePair(330, 349, 0.18) },
+  { id: "R4", name: "Resolve 4", body: { f0: 112, f1: 60, gain: 0.38, dur: 0.12 }, noise: { type: "lowpass", f0: 760,  f1: 260, q: 0.7, gain: 0.34, dur: 0.08 }, tones: tonePair(247, 262, 0.28) }
+];
+const CRIT_STROKE = { body: { f0: 92, f1: 34, gain: 0.62, dur: 0.24, harmGain: 0.3 }, noise: { f0: 700, f1: 240, q: 0.7, gain: 0.5, dur: 0.2, power: 1.8 }, click: { hp: 1600, gain: 0.26, dur: 0.03 } };
+const SIZE = {   // the size rule: a bigger hit lower, longer, a little louder
+  light: { pitch: 1.12, dur: 0.85, gain: 0.85 },
+  solid: { pitch: 1.00, dur: 1.00, gain: 1.00 },
+  heavy: { pitch: 0.86, dur: 1.30, gain: 1.08 }
+};
+const pickFrom = (arr, memo) => { let i; do { i = Math.floor(Math.random() * arr.length); } while (arr.length > 1 && i === memo.last); memo.last = i; return arr[i]; };
+const memoV = {}, memoR = {};
+/** What the system would call: the pool, the size of the hit, a Critical or not. Returns the base variant it picked. */
+function scaled({ pool = "V", size = "solid", crit = false } = {}) {
+  const base = pool === "R" ? pickFrom(R, memoR) : pickFrom(B, memoV), s = SIZE[crit ? "heavy" : size];
+  const k = { pitch: s.pitch * jit(0.03), dur: s.dur, gain: s.gain * jit(0.05) };
+  hit(crit ? { ...base, echo: { at: 0.07, recipe: CRIT_STROKE, pitch: pool === "R" ? 1.25 : 1 } } : base, k);
+  return base.id;
+}
+
+/* ---------------------------------------------------------------- the page */
+const len = p => Math.round(1000 * Math.max(p.body?.dur ?? 0, p.noise?.dur ?? 0, ...(p.tones ?? []).map(t => t.dur), p.echo ? p.echo.at + len(p.echo.recipe) / 1000 : 0));
+const plain = v => ({ ...v, play: () => { hit(v, { pitch: jit(0.03), gain: jit(0.05) }); return ""; }, ms: len(v) + " ms" });
+const SETS = [
+  { key: "A", title: "A. Today's sound", text: "For reference: one burst of filtered noise, 85 ms, quiet, the same every time. Nothing under 580 Hz, which is why it disappears under table talk and music.",
+    rows: [
+      { id: "A1", name: "Hit", ds: "every hit today", ms: "85 ms", play: () => { hit(TODAY); return ""; } },
+      { id: "A2", name: "Critical", ds: "the same cut, a little longer, over a light stone crash", ms: "140 ms", cls: "c", play: () => { hit(TODAY_CRIT); return ""; } }
+    ], runs: [{ label: "5 in a row", pool: ["A1"] }] },
+  { key: "B", title: "B. The cut with weight", text: "Today's cut kept, about twice as loud, on top of a short low thud and with a sharp edge at the start. Five variants: the cut's pitch, the thud's pitch and the length (110 to 210 ms) all differ. Each play also shifts the pitch by up to 3% and the loudness by up to 5%, so even the same variant is never exactly the same twice.",
+    rows: B.map(plain), runs: [{ label: "5 in a row", pool: B.map(v => v.id) }] },
+  { key: "C", title: "C. The body blow", text: "A different character: a dull thump first (a low tone with a quieter partial above it, so small speakers still carry it), muffled noise and a short knock at the start. No cutting sound. 120 to 240 ms. The same small random shifts as set B.",
+    rows: C.map(plain), runs: [{ label: "5 in a row", pool: C.map(v => v.id) }] },
+  { key: "D", title: "D. Scaled by the hit", text: "Set B, with three rules on top. The size: a light hit is higher and shorter, a heavy one lower and longer. The pool: Resolve damage has its own set of four, a muffled knock under two close tones that sag (no cut: nothing touched the body). A Critical: the heavy hit, then a second, lower stroke 70 ms later. Each row picks a new base variant every time you press it.",
+    rows: [
+      { id: "D1", name: "Light", cls: "v", ds: "Vigor, a small hit", ms: "95 to 180 ms", play: () => scaled({ pool: "V", size: "light" }) },
+      { id: "D2", name: "Solid", cls: "v", ds: "Vigor, an ordinary hit (set B as it is)", ms: "110 to 210 ms", play: () => scaled({ pool: "V", size: "solid" }) },
+      { id: "D3", name: "Heavy", cls: "v", ds: "Vigor, a big hit", ms: "145 to 275 ms", play: () => scaled({ pool: "V", size: "heavy" }) },
+      { id: "D4", name: "Critical", cls: "c", ds: "Vigor, a Critical: heavy, then the second stroke", ms: "about 380 ms", play: () => scaled({ pool: "V", crit: true }) },
+      { id: "D5", name: "Light", cls: "r", ds: "Resolve, a small hit", ms: "155 to 240 ms", play: () => scaled({ pool: "R", size: "light" }) },
+      { id: "D6", name: "Solid", cls: "r", ds: "Resolve, an ordinary hit", ms: "180 to 280 ms", play: () => scaled({ pool: "R", size: "solid" }) },
+      { id: "D7", name: "Heavy", cls: "r", ds: "Resolve, a big hit", ms: "235 to 365 ms", play: () => scaled({ pool: "R", size: "heavy" }) },
+      { id: "D8", name: "Critical", cls: "r", ds: "Resolve, a Critical: heavy, then the second stroke, higher", ms: "about 380 ms", play: () => scaled({ pool: "R", crit: true }) }
+    ], runs: [
+      { label: "5 Vigor hits", pool: ["D1", "D2", "D2", "D3"] },
+      { label: "5 Resolve hits", pool: ["D5", "D6", "D6", "D7"] },
+      { label: "A mixed round", pool: ["D1", "D2", "D2", "D3", "D6", "D6", "D4"] }
+    ] }
+];
+
+const root = document.getElementById("sets"), byId = {};
+let running = 0;
+SETS.forEach(set => {
+  const sec = document.createElement("section");
+  sec.innerHTML = `<div class="head"><h2>${set.title}</h2><div class="runs"></div></div><p>${set.text}</p><ul class="rows"></ul><div class="log" aria-live="polite"></div>`;
+  const ul = sec.querySelector("ul"), log = sec.querySelector(".log");
+  set.rows.forEach(row => {
+    const li = document.createElement("li");
+    li.innerHTML = `<button type="button">${row.id}</button><div><span class="nm ${row.cls ?? ""}">${row.name}</span> <span class="ds">${row.ds}</span></div><span class="ms">${row.ms}</span>`;
+    li.querySelector("button").setAttribute("aria-label", `Play ${row.id}, ${row.name}: ${row.ds}`);
+    const fire = () => { const base = row.play(); li.classList.add("on"); setTimeout(() => li.classList.remove("on"), 260); return base; };
+    li.querySelector("button").addEventListener("click", () => { running++; const base = fire(); log.textContent = base ? `${row.id} played on ${base}.` : ""; });
+    byId[row.id] = { row, fire };
+    ul.appendChild(li);
+  });
+  set.runs.forEach(run => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "run"; b.textContent = run.label;
+    b.addEventListener("click", () => {
+      const mine = ++running, memo = {}, played = [];
+      let at = 0;
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          if (mine !== running) return;   // another button was pressed: this run stops
+          const ids = [...new Set(run.pool)], id = ids.length > 1 ? (() => { let x; do { x = run.pool[Math.floor(Math.random() * run.pool.length)]; } while (x === memo.last); memo.last = x; return x; })() : ids[0];
+          const base = byId[id].fire();
+          played.push(base ? `${id} (${base})` : id);
+          log.textContent = "Played: " + played.join(", ");
+        }, at);
+        at += 520 + Math.random() * 420;   // the gap between two hits in play: about 0.5 to 0.95 s
+      }
+    });
+    sec.querySelector(".runs").appendChild(b);
+  });
+  root.appendChild(sec);
+});
+
+const slider = document.getElementById("vol"), out = document.getElementById("volOut");
+slider.addEventListener("input", () => { vol = slider.value / 100; out.textContent = slider.value + "%"; if (bus) bus.gain.value = vol; });
+</script>
+</body>
+</html>
