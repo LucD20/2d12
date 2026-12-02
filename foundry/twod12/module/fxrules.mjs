@@ -416,6 +416,7 @@ export function normEnds(e = {}) {
     leave: { on: false },
     unthreatened: { on: false },
     higherGuard: { on: false },
+    keepAfterCombat: false,
     someone: { on: false, who: "origin", ap: 1 }
   }, e);
   x.time.mode = ["eot", "rounds", "fading", "encounter"].includes(x.time.mode) ? x.time.mode : "rounds"; x.time.rounds = clamp(x.time.rounds, 1, 99);
@@ -436,6 +437,7 @@ export function normEnds(e = {}) {
   x.leave = { on: !!x.leave.on };
   x.unthreatened = { on: !!x.unthreatened.on };
   x.higherGuard = { on: !!x.higherGuard.on };
+  x.keepAfterCombat = !!x.keepAfterCombat;
   x.someone = { on: !!x.someone.on, who: x.someone.who === "reach" ? "reach" : "origin", ap: clamp(x.someone.ap, 0, 3) };
   return x;
 }

@@ -473,6 +473,7 @@ function endsHtml(e, m) {
     ${p("leave", e.leave.on, "They leave their square", help("Ends as soon as the affected creature leaves its current square."), sm.leave ?? "off")}
     ${p("unthreatened", e.unthreatened.on, "Origin stops threatening", grid([["Origin", originChip(m, "@origin")]]) + help("Ends when the origin no longer threatens this creature."), sm.unthreatened ?? "off")}
     ${p("higherGuard", e.higherGuard.on, "They gain a higher Guard", help("Ends if the creature gains a Guard strictly higher than this Effect's remaining Guard (including unspent-AP Guard)."), sm.higherGuard ?? "off")}
+    <div class="fr-part${e.keepAfterCombat ? "" : " off"}"><header>${tog("ends.keepAfterCombat", e.keepAfterCombat, "Doesn't end at the end of the encounter")}<span class="fr-psum">${e.keepAfterCombat ? "stays" : "default"}</span></header><div class="fr-pb">${help("By default, effects measured in turns or rounds (EoT, rounds, Fading, EoE), Guard, and Lingering end when an encounter ends. Tick this for effects that last beyond a fight (minutes, hours, until a Rest).")}</div></div>
   </div>`;
 }
 

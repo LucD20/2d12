@@ -55,7 +55,7 @@ Every rule on every host already supports `ruleActive(rule, ctx)` with:
 ### 3. Unified Ending Triggers (`ends` in `fxrules.mjs`)
 - `time` (`turnStart` / `turnEnd` / `rounds` / `encounter` / `fading`)
 - `save` (End of Turn / Start of Turn / **Shake Off** — automatically surfaces Shake Off in HUD Situational; `t2: "halfEnd"` supported)
-- `action` (when bearer uses a matching Action), `leave` (leaves square), `unthreatened` (origin stops threatening), `originState` (origin becomes Down / Bloodied / Strained), `higherGuard` (bearer gains a strictly higher Guard, including unspent-AP Guard), `hit` (hit by attack/damage)
+- `action` (when bearer uses a matching Action), `leave` (leaves square), `unthreatened` (origin stops threatening), `originState` (origin becomes Down / Bloodied / Strained), `higherGuard` (bearer gains a strictly higher Guard, including unspent-AP Guard), `keepAfterCombat` (opt-out checkbox: by default EoT/rounds/Fading/EoE, Guard, and Lingering end when combat ends), `hit` (hit by attack/damage)
 
 ### 4. Lifecycle & Stacking (`lifecycle` in `fxrules.mjs`)
 - `stacking`: `default` (keep higher & longer), `perSubtype` (Lingering), `separate`, `replace`

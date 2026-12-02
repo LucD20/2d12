@@ -104,4 +104,20 @@ console.log("--- 5. HUD, sheet, and damage wiring checks");
 console.log("hud.mjs reads guardLeft:", src("module/hud.mjs").includes('e.getFlag?.(F, "guardLeft")'),
   "| pcsheet.mjs shows guardLeft:", src("module/pcsheet.mjs").includes('e?.getFlag?.(F, "guardLeft")'),
   "| damage.mjs calls applyGuardDamage:", src("module/damage.mjs").includes("applyGuardDamage(actor, g.taken)"),
-  "| actor-sheets.mjs routes +/-:", src("module/actor-sheets.mjs").includes("grantGuardEffect(this.actor, own + step"));
+  "| actor-sheets.mjs routes +/-:", src("module/actor-sheets.mjs").includes("grantGuardEffect(this.actor, own + step"),
+  "| ccdamage.mjs restores guardFx on Undo:", src("module/ccdamage.mjs").includes("if (r.applied.guardFx?.length && actor.isOwner)"));
+
+console.log("--- 6. endsWithEncounter (v0.0.611): EoT, rounds, Fading, EoE, Guard, Lingering end; keepAfterCombat / untimed / Wound / Exhausted stay");
+const fxOf = (flags = {}, extra = {}) => ({ flags: { twod12: flags }, statuses: new Set(extra.statuses ?? []), getFlag: (ns, k) => flags[k] });
+console.log("EoT:", RQ.endsWithEncounter(fxOf({ duration: { type: "eot" } })),
+  "| rounds:", RQ.endsWithEncounter(fxOf({ duration: { type: "rounds", rounds: 2 } })),
+  "| Fading:", RQ.endsWithEncounter(fxOf({ duration: { type: "fading", rounds: 2 } })),
+  "| EoE:", RQ.endsWithEncounter(fxOf({ duration: { type: "encounter" } })),
+  "| Guard:", RQ.endsWithEncounter(fxOf({ guardLeft: 4 })),
+  "| Lingering:", RQ.endsWithEncounter(fxOf({ rules: [R.normRule({ kind: "moment", trigger: "turnEnd", do: "damage", dmg: "1d6" })] })));
+console.log("keepAfterCombat (on 2 rounds):", RQ.endsWithEncounter(fxOf({ duration: { type: "rounds", rounds: 2 }, ends: R.normEnds({ keepAfterCombat: true }) })),
+  "| untimed (hours/Rest):", RQ.endsWithEncounter(fxOf({ duration: { type: "" }, ends: R.normEnds({}) })),
+  "| Wound:", RQ.endsWithEncounter(fxOf({ wound: true, duration: { type: "rounds" } })),
+  "| Exhausted:", RQ.endsWithEncounter(fxOf({ duration: { type: "rounds" } }, { statuses: ["exhausted"] })));
+console.log("fxsheet renders keepAfterCombat:", html.includes("Doesn't end at the end of the encounter"),
+  "| escalation.mjs uses endsWithEncounter:", src("module/escalation.mjs").includes("filter(endsWithEncounter)"));

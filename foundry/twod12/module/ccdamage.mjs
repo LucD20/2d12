@@ -209,6 +209,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   const split = (n, p) => { const k = Math.round(n * nlShare(p)); return { l: n - k, n: k }; };
   const buckets = { B: split(a.B, "B"), M: split(a.M, "M") };
   const sys = actor.system, undo = { "system.damage.bodyLethal": sys.damage.bodyLethal, "system.damage.bodyNonlethal": sys.damage.bodyNonlethal, "system.damage.mindLethal": sys.damage.mindLethal, "system.damage.mindNonlethal": sys.damage.mindNonlethal, "system.guard": sys.guard ?? 0, "system.apGuard": sys.apGuard ?? 0, "system.reduceNext": sys.reduceNext ?? 0 };
+  const guardFx = r.applied?.guardFx ?? [...(actor.effects ?? [])].filter(e => !e.disabled && Number(e.getFlag?.(F, "guardLeft")) > 0).map(e => (typeof e.toObject === "function" ? e.toObject() : JSON.parse(JSON.stringify(e))));
   if (r.applied?.undo) Object.assign(undo, r.applied.undo);
   const report = {};   // v0.0.463: what the reductions and the Guard took (the breakdown after Apply)
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks by this row's Tier (a Save card's: its own Save, turned over; Tier 0:
@@ -287,7 +288,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
     }
   }
   const rwi = [...CC.dmgModsFor(comps, dm).map(x => ({ kind: x.kind, sub: x.sub, label: x.label, v: x.v })), ...(report.mods ?? [])];   // v0.0.484: keep sub so Resist/Weak/Immune show in the post-Apply breakdown ledger
-  r.applied = { took, mods: rwi, state: (down || (bl && st)) ? "down" : bl ? "bloodied" : st ? "strained" : "", post: { b: bl, s: st }, logId: dmgLogId, factor, undo, landed, ridersDone: true, chainDone: r.applied?.chainDone ?? false };
+  r.applied = { took, mods: rwi, state: (down || (bl && st)) ? "down" : bl ? "bloodied" : st ? "strained" : "", post: { b: bl, s: st }, logId: dmgLogId, factor, undo, ...(guardFx.length ? { guardFx } : {}), landed, ridersDone: true, chainDone: r.applied?.chainDone ?? false };
   return true;
 }
 /** The "After the damage" chain, once, for the rows just applied whose damage landed (s.lines on any landed Tier, gated by stateLinesFor; s.after on Tier 2+ or Saves). */
@@ -353,7 +354,19 @@ export async function ccDamageClick(kind, button, msg) {
       if (!r?.applied) return;
       const actor = actorOf(r.uuid);
       if (r.applied.logId) { try { await (await import("./enclog.mjs")).patchLine(r.applied.logId, { off: true, why: kind === "ccUndo" ? "undone" : "adjusted" }); } catch (e) { /* no log */ } }
-      if (actor) await (await import("./damage.mjs")).writeDamage(actor, r.applied.undo, { twod12Reset: true });
+      if (actor) {
+        await (await import("./damage.mjs")).writeDamage(actor, r.applied.undo, { twod12Reset: true });
+        if (r.applied.guardFx?.length && actor.isOwner) {
+          const toUpdate = [], toCreate = [];
+          for (const snap of r.applied.guardFx) {
+            const cur = snap._id ? actor.effects.get(snap._id) : null;
+            if (cur) toUpdate.push({ _id: cur.id, [`flags.${F}.guardLeft`]: snap.flags?.[F]?.guardLeft ?? 0 });
+            else { const copy = { ...snap }; delete copy._id; toCreate.push(copy); }
+          }
+          if (toUpdate.length) await actor.updateEmbeddedDocuments("ActiveEffect", toUpdate);
+          if (toCreate.length) await actor.createEmbeddedDocuments("ActiveEffect", toCreate);
+        }
+      }
       if (kind === "ccUndo") { r.applied = null; await save(msg, s); }
       else if (await applyRow(s, i, f, { rerun: true })) await save(msg, s);
     }

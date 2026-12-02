@@ -18,4 +18,8 @@ after Minor Ward 4: active = Cinder Mantle:4, Minor Ward:4 | system.guard = 4
 after Lay On Hands 8: active = Minor Ward:4, Lay On Hands:8 | system.guard = 8
 after 4 dmg: active = Lay On Hands:4 | maxLeft = 4 | system.guard = 4
 --- 5. HUD, sheet, and damage wiring checks
-hud.mjs reads guardLeft: true | pcsheet.mjs shows guardLeft: true | damage.mjs calls applyGuardDamage: true | actor-sheets.mjs routes +/-: true
+hud.mjs reads guardLeft: true | pcsheet.mjs shows guardLeft: true | damage.mjs calls applyGuardDamage: true | actor-sheets.mjs routes +/-: true | ccdamage.mjs restores guardFx on Undo: true
+--- 6. endsWithEncounter (v0.0.611): EoT, rounds, Fading, EoE, Guard, Lingering end; keepAfterCombat / untimed / Wound / Exhausted stay
+EoT: true | rounds: true | Fading: true | EoE: true | Guard: true | Lingering: true
+keepAfterCombat (on 2 rounds): false | untimed (hours/Rest): false | Wound: false | Exhausted: false
+fxsheet renders keepAfterCombat: true | escalation.mjs uses endsWithEncounter: true

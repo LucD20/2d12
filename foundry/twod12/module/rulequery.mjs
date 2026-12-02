@@ -310,6 +310,23 @@ export function maxGuardOf(actor) {
   return max;
 }
 
+/**
+ * Pure (v0.0.611): does an ActiveEffect end when an encounter ends?
+ * Every effect measured in combat time (EoT, rounds, Fading, EoE), Guard, Lingering, or `fromEscalation` ends with the encounter,
+ * UNLESS `ends.keepAfterCombat` is checked (or it is a Wound / Exhausted). Effects measured outside combat stay.
+ */
+export function endsWithEncounter(effect) {
+  if (!effect || flagOf(effect, "wound") || effect.statuses?.has?.("exhausted")) return false;
+  const ends = effectEnds(effect);
+  if (ends.keepAfterCombat) return false;
+  const dType = flagOf(effect, "duration")?.type || (ends.time?.on ? ends.time.mode : "");
+  if (["eot", "rounds", "fading", "encounter"].includes(dType)) return true;
+  if (effectGuardLeft(effect) > 0 || guardRuleOf(effect)) return true;
+  if (flagOf(effect, "fromEscalation")) return true;
+  if (effectRules(effect).some(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage")) return true;
+  return false;
+}
+
 /** Pure Buff / Debuff / Neutral classifier computed directly from an effect's canonical `rules[]`. */
 export function effectPolarity(effect) {
   let buff = 0, debuff = 0;
