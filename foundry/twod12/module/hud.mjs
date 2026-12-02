@@ -313,19 +313,22 @@ async function barModel(actor, token = null) {
   }
   // v0.0.597 / Pack 4: Lingering & any active effect with Ends: Shake Off shows Shake Off in Situational
   try {
-    const { bleedOf, lingeringTag } = await import("./condrules.mjs"), { esc } = await import("./util.mjs");
+    const { bleedOf, bleedText, lingeringTag } = await import("./condrules.mjs"), { esc } = await import("./util.mjs");
     const lings = [], shakeExtras = [];
     for (const e of activeFx) {
       const b = bleedOf(e);
-      if (b) lings.push(b);
+      if (b) lings.push({ b, id: e.id });
       else if (effectEnds(e).save?.on && effectEnds(e).save.when === "shakeOff") shakeExtras.push(String(e.name ?? "Condition").replace(/\s*\([^)]*\)\s*$/, ""));
     }
     const totalShake = lings.length + shakeExtras.length;
     if (totalShake) {
       const btns = basicBtns(["shakeOff"]);
       const lead = lings.length ? (totalShake > 1 ? `Lingering ×${totalShake}` : "Lingering") : (shakeExtras.length > 1 ? `Shake Off ×${shakeExtras.length}` : shakeExtras[0]);
-      const parts = [...lings.map(lingeringTag), ...shakeExtras];
-      extras.push({ lead, tag: "Condition", text: esc(parts.join(" · ")), btns });
+      // v0.0.613 (playtest 24, I3, mockup C): no question; each Lingering on its own line, the GM's ✕ ends it, the GM's Add (beside Shake Off) adds another
+      const gm = !!game.user?.isGM;
+      const rows = lings.map(({ b, id }) => ({ text: lingeringTag(b), x: gm ? { hud: "lingend", data: { effect: id }, label: `End ${bleedText(b)}` } : null }));
+      if (lings.length && gm) btns.push({ label: "Add", q: true, hud: "lingadd", aria: "Add another Lingering" });
+      extras.push({ lead, tag: "Condition", text: shakeExtras.length ? esc(shakeExtras.join(" · ")) : "", rows, btns });
     }
   } catch (e) { console.warn("twod12 | Lingering in the HUD", e); }
   try {
@@ -869,6 +872,9 @@ async function onClick(ev) {
     try { localStorage.setItem("twod12.markFold", JSON.stringify(folded.slice(-50))); } catch (e) { /* no storage */ }
     return renderHud();
   }
+  // v0.0.613 (playtest 24, I3): the Lingering entry's GM controls: end one, add another (the condition's own palette path, which asks the values)
+  if (kind === "lingend") { if (game.user.isGM) { try { await actor.effects.get(b.dataset.effect)?.delete(); } catch (e) { console.warn("twod12 | ending a Lingering", e); } } return renderHud(); }
+  if (kind === "lingadd") { if (game.user.isGM) { try { await actor.toggleStatusEffect("bleed", { active: true, twod12Add: true }); } catch (e) { console.warn("twod12 | adding a Lingering", e); } } return renderHud(); }
   if (kind === "markrm") { const MKS = await import("./marks.mjs"); await MKS.removeMark(actor, b.dataset.mk ?? ""); return renderHud(); }   // v0.0.532
   if (kind === "pointrm") { const H = await import("./hide.mjs"); await H.removePointedOut(actor, [b.dataset.obs]); return renderHud(); }   // v0.0.530 (ox-pointout)
   if (kind === "hideflip" || kind === "hiderm" || kind === "hideadd") {   // v0.0.517: the Hiding entry's buttons

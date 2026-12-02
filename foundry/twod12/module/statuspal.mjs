@@ -84,14 +84,10 @@ export function groupPalette(app, html) {
     ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation?.();
     const id = row.dataset.statusRow, on = !!actor.statuses?.has?.(id);
     // v0.0.530 (hq-lingering): Lingering already on: another one (of another subtype, they run together), or end one, in the pick bar
+    // v0.0.613 (playtest 24, I3, mockup C): no question any more: the click only adds another (each one is ended by the ✕ on its line in the
+    // HUD's Situational tab, the Lingering entry; a right-click still removes as Foundry does)
     if (id === "bleed" && on && !right) {
-      try {
-        const { bleedOf, bleedText } = await import("./condrules.mjs"), { pickBar } = await import("./pickbar.mjs"), { esc } = await import("./util.mjs");
-        const list = [...(actor.effects ?? [])].filter(e => !e.disabled && bleedOf(e)).map(e => ({ id: e.id, text: bleedText(bleedOf(e)) }));
-        const pick = await pickBar({ icon: "fa-droplet", text: `<b>Lingering</b>: ${esc(actor.name)} has ${list.length === 1 ? "one" : list.length}. Add another, or end one?`, options: lingeringChoices(list), cancel: "Cancel" }).catch(() => "");
-        if (pick === "__add") await actor.toggleStatusEffect(id, { active: true, twod12Add: true });
-        else if (pick) await actor.effects.get(pick)?.delete();
-      } catch (e) { console.warn("twod12 | Lingering from the HUD", e); }
+      try { await actor.toggleStatusEffect(id, { active: true, twod12Add: true }); } catch (e) { console.warn("twod12 | Lingering from the HUD", e); }
       try { globalThis.canvas?.hud?.token?.render?.(); } catch (e) { /* no HUD open */ }
       return;
     }
