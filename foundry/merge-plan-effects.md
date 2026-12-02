@@ -13,6 +13,8 @@ Both split at **v0.0.603** (`680474a6`), and both are released:
 
 **Foundry's "latest" is v0.0.609, so the Update button now installs the Effects line: the Sorcerer, Surge and v0.0.605 / v0.0.606's work are not in it.**
 
+**A third line, merged into this branch on 2026-12-02:** `claude/fervent-johnson-dtzujg` (also numbered v0.0.604, never released): the `--ui-faint` contrast fix in `styles/tokens.css`, `foundry/impeccable-audit.md`, the `/diagnose` house skill. The Effects line touches neither `tokens.css` nor `.claude/skills/`, so it adds no conflict to the merge below.
+
 ## 2. What the trial merge showed
 
 **27 conflicts**, all small:
