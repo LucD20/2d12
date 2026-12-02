@@ -284,9 +284,8 @@ function idHtml(m) {
   const attrBtn = x => `<button type="button" class="h3-sc at" data-hud="attr" data-key="${esc(x.data?.key ?? "")}" aria-label="${esc(`${x.word}: click a Check, Shift-click a Save`)}"><span class="k">${esc(x.label ?? x.word)}</span><b>${esc(x.value)}</b></button>`;
   const por = `<div class="hb-por" data-hud="sheet" data-tab="actions" aria-label="Open Sheet">${m.img ? `<img src="${esc(m.img)}" alt="">` : `<span>${esc((m.name ?? "?").slice(0, 2).toUpperCase())}</span>`}${n0(m.guard) > 0 ? `<span class="h3-guard" aria-label="Guard ${n0(m.guard)}">${n0(m.guard)}</span>` : ""}<button type="button" class="hb-fold" data-hud="fold" aria-label="Fold the HUD">&#9662;</button></div>`;
   const surgeHtml = m.surge ? (() => {
-    const last = m.surge.log?.[0], d0 = last ? Math.trunc(Number(last.d) || 0) : 0;
-    const chg = d0 ? `<span class="d${d0 < 0 ? " neg" : ""}">${d0 > 0 ? `+${d0}` : `\u2212${Math.abs(d0)}`}</span>` : "";
-    return `<button type="button" class="h3-surge" data-hud="surgepop" aria-expanded="false" aria-label="${esc(`Surge ${n0(m.surge.value)}: click to edit and view history`)}"><span class="k">Surge</span><span class="v"><b>${n0(m.surge.value)}</b>${chg}</span></button>`;
+    // v0.0.613 (playtest 24, I2, mockup pt24/hud B): the value alone at rest; the change shows only when it happens (hud.mjs paintSurge fills .fx)
+    return `<button type="button" class="h3-surge" data-hud="surgepop" aria-expanded="false" aria-label="${esc(`Surge ${n0(m.surge.value)}: click to edit and view history`)}"><span class="k">Surge</span><span class="v"><b>${n0(m.surge.value)}</b></span><span class="fx" aria-hidden="true"></span></button>`;
   })() : "";
   const metaHtml = m.meta ? `<div class="h3-meta">`
     + `<div class="h3-mc${m.meta.speedChg ? " chg" : ""}" aria-label="${esc(m.meta.speedTip || `Speed ${m.meta.speed}`)}"><span class="k">Spd</span><b>${esc(m.meta.speed)}</b></div>`

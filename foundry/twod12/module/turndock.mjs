@@ -255,21 +255,54 @@ function dockEl() {
   if (!dock) { dock = document.createElement("div"); dock.id = "twod12-dock"; dock.className = "twod12-dockwrap"; document.body.append(dock); }
   return dock;
 }
+/**
+ * Pure (v0.0.613, checklist turn-tracker: "only End of turn showed; no Sylwen's Turn during the turn"): why the tracker is not drawn, or "" when
+ * it is. Every reason has its words, so `await game.twod12.dockInfo()` says which one hid it.
+ */
+export function dockReason({ shown: on = true, combat = null, combatant = null, isGM = false } = {}) {
+  if (!on) return "hidden by the Turn button (the client setting turnDockShown is off)";
+  if (!combat) return "no combat viewed on this scene";
+  if (!combat.started) return "the combat has not begun";
+  if (!combatant) return "the combat has no current turn";
+  if (combatant.hidden && !isGM) return "the current creature is hidden from you";
+  return "";
+}
+let lastReason = "", lastError = "";
 export function renderDock() {
   if (typeof document === "undefined") return;
   const dock = dockEl();
   const combat = game.combat, c = combat?.combatant;
-  if (!shown() || !combat?.started || !c || (c.hidden && !game.user.isGM)) { dock.innerHTML = ""; dock.hidden = true; placeDock(); return; }
-  try { dock.innerHTML = dockHtml(modelFor(combat, c), opened()); dock.hidden = false; } catch (e) { console.warn("twod12 | Turn Breakdown", e); }
+  lastReason = dockReason({ shown: shown(), combat, combatant: c, isGM: !!game.user?.isGM });
+  if (lastReason) { dock.innerHTML = ""; dock.hidden = true; placeDock(); return; }
+  let html;
+  try { html = dockHtml(modelFor(combat, c), opened()); lastError = ""; }
+  catch (e) {
+    // v0.0.613: a model that fails no longer leaves the dock empty for the whole turn: its head ("X's Turn", the round, the AP) still shows
+    console.warn("twod12 | Turn Breakdown", e);
+    lastError = String(e?.message ?? e);
+    try { html = dockHtml(dockModel({ who: firstName(c.name ?? ""), round: combat.round ?? 0, ap: c.getFlag?.(F, "ap") ?? null, base: num(c.actor?.system?.apPerTurn) || TWOD12.apPerTurn }), opened()); }
+    catch (e2) { html = ""; }
+  }
+  dock.innerHTML = html;
+  dock.hidden = !html;
   placeDock();
 }
 /** Console: where the dock and the Turn button went (for a screenshot that looks wrong). */
 export function dockInfo() {
+  try { renderDock(); } catch (e) { lastError = String(e?.message ?? e); }   // v0.0.613: drawn now, so the reason below is the current one
   const form = chatInput(), exp = document.querySelector('[data-action="export"]'), btn = document.querySelector(".twod12-turnbtn");
   const where = el => (el ? `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}.${[...el.classList].join(".")} in ${el.closest("#sidebar") ? "the sidebar" : (el.closest("#chat-notifications") ? "#chat-notifications" : el.parentElement?.id || el.parentElement?.className || "?")}` : "none");
   const d = document.getElementById("twod12-dock");   // v0.0.597: whether it is drawn at all (the setting, the combat, an empty dock) and where
   const info = { input: where(form), exportButton: where(exp), turnButton: where(btn), turnButtonParent: where(btn?.parentElement), dock: d?.style.cssText ?? "none",
-    shownSetting: shown(), hidden: !!d?.hidden, floating: !!d?.classList?.contains("floating"), drawn: (d?.innerHTML?.length ?? 0) > 0, combatStarted: !!game.combat?.started };
+    shownSetting: shown(), hidden: !!d?.hidden, floating: !!d?.classList?.contains("floating"), drawn: (d?.innerHTML?.length ?? 0) > 0, combatStarted: !!game.combat?.started,
+    // v0.0.613: why it is not drawn, the last error, its box on screen and what covers its head (another element on top of it)
+    reason: lastReason || "drawn", lastError: lastError || "none", box: null, coveredBy: "nothing" };
+  const r = d?.getBoundingClientRect?.();
+  if (r && r.width > 0 && r.height > 0) {
+    info.box = `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} (window ${window.innerWidth}x${window.innerHeight}), z-index ${getComputedStyle(d).zIndex}`;
+    const top = document.elementFromPoint?.(r.left + r.width / 2, r.top + Math.min(12, r.height / 2));
+    if (top && !d.contains(top)) info.coveredBy = where(top);
+  } else info.box = "not on screen (no size)";
   console.log("twod12 | Turn Breakdown:", info);
   return info;
 }

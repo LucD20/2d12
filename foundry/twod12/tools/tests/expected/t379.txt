@@ -1,0 +1,17 @@
+--- I1
+the words kept: true | no icons: true
+the word: true | no small capitals: true | not faint: true | the value 11.5px: true | the cell still 18px, centred: true
+--- I2
+at rest the value alone: true | the amount's place, hidden from readers: true | label: true
+first drawing: {"uuid":"A","value":3,"d":0,"at":0} | live: false
++1: {"uuid":"A","value":4,"d":1,"at":1000} | live: true
+redrawn, the same value: {"uuid":"A","value":4,"d":1,"at":1000} | live: true
++2 while the +1 shows (one sum): {"uuid":"A","value":6,"d":3,"at":1300} | live: true
+   after 1.9 s: false
+−2 later: {"uuid":"A","value":4,"d":-2,"at":5000} | live: true
+another creature: {"uuid":"B","value":1,"d":0,"at":0} | live: false
+no badge (out of combat): {"uuid":"B","value":null,"d":0,"at":0} | live: false
+words: +2 −1
+blinks once (0.7s): true | the amount holds then fades (1.9s): true | the value in the gain / spend ink: true | the inks: true | a redraw continues it: true
+reduced motion: still, then gone: true | the setting mapMotion off too: true | no hex, no !important in the new rules: true
+painted after each draw: true

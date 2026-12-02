@@ -450,12 +450,52 @@
   color: var(--ui-ink);
   line-height: 1;
 }
-.twod12-hud .h3-surge .d {
-  font-size: 9px;
-  font-weight: 700;
+/* v0.0.613 (playtest 24, I2; mockup pt24/hud, option B "In place"): no permanent +X. At rest the value alone; on a change (hud.mjs paintSurge)
+   the frame blinks once and the amount sits beside the value in the gain / spend ink, the value takes that ink, and both fade back (1.9 s).
+   A redraw of the HUD during the change continues it where it was (--surge-t, a negative delay). Reduced motion: no blink, no ink change,
+   the amount shown still for 1.8 s, then gone. */
+.twod12-hud .h3-surge { position: relative; }
+.twod12-hud .h3-surge .fx {
+  position: absolute;
+  right: 4px;
+  bottom: 6px;
+  font: 700 9.5px/1 var(--ui-font-body);
   color: var(--ui-ok-ink);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
 }
-.twod12-hud .h3-surge .d.neg { color: var(--ui-bane); }
+.twod12-hud .h3-surge.neg .fx { color: var(--ui-bane); }
+.twod12-hud .h3-surge::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid var(--ui-gold);
+  opacity: 0;
+  pointer-events: none;
+}
+.twod12-hud .h3-surge.go::after { animation: twod12-surge-blink 0.7s ease-out var(--surge-t, 0ms) both; }
+.twod12-hud .h3-surge.go .fx { animation: twod12-surge-hold 1.9s ease-out var(--surge-t, 0ms) both; }
+.twod12-hud .h3-surge.go b { animation: twod12-surge-pos 1.9s ease-out var(--surge-t, 0ms) both; }
+.twod12-hud .h3-surge.go.neg b { animation-name: twod12-surge-neg; }
+@keyframes twod12-surge-blink {
+  0% { opacity: 0; box-shadow: 0 0 0 0 var(--ui-gold); }
+  18% { opacity: 1; box-shadow: 0 0 0 2px var(--ui-gold); }
+  100% { opacity: 0; box-shadow: 0 0 0 2px transparent; }
+}
+@keyframes twod12-surge-hold { 0% { opacity: 0; } 10% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes twod12-surge-pos { 0%, 60% { color: var(--ui-ok-ink); } 100% { color: var(--ui-ink); } }
+@keyframes twod12-surge-neg { 0%, 60% { color: var(--ui-bane); } 100% { color: var(--ui-ink); } }
+@keyframes twod12-surge-still { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+.twod12-hud .h3-surge.go.still::after,
+.twod12-hud .h3-surge.go.still b { animation: none; }
+.twod12-hud .h3-surge.go.still .fx { animation: twod12-surge-still 1.8s linear var(--surge-t, 0ms) both; }
+@media (prefers-reduced-motion: reduce) {
+  .twod12-hud .h3-surge.go::after,
+  .twod12-hud .h3-surge.go b { animation: none; }
+  .twod12-hud .h3-surge.go .fx { animation: twod12-surge-still 1.8s linear var(--surge-t, 0ms) both; }
+}
 
 /* v0.0.606 (playtest 23): Compact Core Traits Row (Speed · Reach · Size · Steadiness) */
 .twod12-hud .h3-meta {
@@ -465,7 +505,7 @@
 }
 .twod12-hud .h3-mc {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 2px;
   height: 18px;
@@ -477,17 +517,21 @@
   line-height: 16px;
   box-sizing: border-box;
 }
+/* v0.0.613 (playtest 24, I1; Lucas: "Leave the words, its best, just make them a bit more clear to read"): the words as written (Spd, Rch,
+   Size, Stdy: no small capitals, no spacing), larger, heavier and in the muted ink (was the faint one); the value a step larger; same 18px cell */
 .twod12-hud .h3-mc .k {
-  font-size: 8.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ui-faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--ui-mute);
 }
 .twod12-hud .h3-mc b {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
+  line-height: 1;
   color: var(--ui-ink);
+  font-variant-numeric: tabular-nums;
 }
 .twod12-hud .h3-mc.chg b { color: var(--ui-warn-ink); }
 
