@@ -1529,6 +1529,39 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
   });
+  // v0.0.613 (playtest 24, B14: "OC: Vulnerable 1; Demoralize vs OC"): written as soon as the card is posted, before the effects it applies
+  // (the log keeps the order lines arrive in). v0.0.223: the Encounter Log (enclog.mjs): the Action, its AP, each target with its tier (a Save: who saves). A movement-only Action logs its movement instead.
+  if (!bannerMove) {
+    try {
+      const { logAction, withoutSelf } = await import("./enclog.mjs");
+      const tgs = (isSelf && !String(it.area ?? "").trim()) || basicKey === "charge" ? [] : mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk.tier, crit: !!r.chk.crit })) : targets.map(t => ({ ...t, tier: version.noTiers ? null : tier, crit: !!chk?.crit }));
+      const r0 = mres?.[0]?.chk ?? chk ?? null;
+      const roll = r0 ? {
+        dice: [...(r0.d1 ?? []), ...(r0.d2 ?? [])].slice(0, 3),
+        mod: Number(r0.mod) || 0,
+        boons: Number(r0.bo) || 0,
+        banes: Number(r0.ba) || 0,
+        netBB: r0.state ? r0.state[0].toUpperCase() + r0.state.slice(1) : ((Number(r0.bo) || 0) - (Number(r0.ba) || 0) ? `${(Number(r0.bo) || 0) - (Number(r0.ba) || 0) > 0 ? "+" : ""}${(Number(r0.bo) || 0) - (Number(r0.ba) || 0)} B/B` : ""),
+        state: r0.state ?? "",
+        total: Number(r0.total) || 0,
+        dc: Number(r0.dc) || 0,
+        def: it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : (TWOD12.attributes[it.vs] ?? ""),
+        doubles: !!r0.doubles,
+        crit: !!r0.crit
+      } : null;
+      // v0.0.511 (core rework section R, batch 4): Flanking on each target of a [Melee] Action (flanking.mjs, the rule the roll dialog used)
+      if (it.traits.has("melee") && selfToken && canvas?.ready) {
+        try {
+          const { flankingFor } = await import("./flanking.mjs");
+          for (const t of tgs) { const tok = canvas.tokens?.placeables?.find(x => x.document?.uuid === t.uuid || x.actor?.uuid === t.uuid); if (!tok) continue; const fl = flankingFor(selfToken, tok); if (fl.boons > 0) t.flank = fl.boons; else if (fl.raw > 0) t.flankCancel = true; }
+        } catch (e) { /* no flanking info */ }
+      }
+      // v0.0.597 (playtest 20: "Pass Through vs GW2"): the user is never written as its own target (a Grave Wisp that had itself targeted); an area's
+      // own "You too" still is
+      const selfIds = String(it.area ?? "").trim() ? [] : [selfToken?.document?.uuid, actor.uuid];
+      logAction(selfToken ?? actor, item, { ap: version.ap, targets: withoutSelf(tgs, selfIds), save: saveAct ? (TWOD12.attributes[it.vs] ?? it.vs ?? "") : "", free: !!opts.free, roll, start: !!opts.encStart, id: logId });
+    } catch (e) { console.warn("twod12 | encounter log", e); }
+  }
   // A version with no roll has no Damage button: its automatic effects are applied now (to the targets, or to you for Self Actions).
   // A map Zone Effect on a non-Area Version (e.g. a Mode that creates fixed Difficult Terrain around you) is placed automatically on the map.
   if (version.noTiers && (version.fx?.all ?? []).length) {
@@ -1645,6 +1678,7 @@ export async function useAction(actor, item, opts = {}) {
       else if (opts.free) {
         markSkipped = true;
         try { clearMarkNudge(actor.uuid); } catch (e) { /* no canvas */ }
+        try { if (logId) (await import("./enclog.mjs")).patchLine(logId, { off: true, why: "skipped" }); } catch (e) { /* no log */ }
         try { if (cmsg) await cmsg.delete(); } catch (e) { /* already gone */ }
         await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-forward", `<b>${esc(actor.name)}</b> skips ${srcLink(item.name, item.uuid)}.`, "fxm") });
       }
@@ -1776,38 +1810,6 @@ export async function useAction(actor, item, opts = {}) {
         await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-masks-theater", `<b>Feint</b> (Tier ${h.tier}): <b>${esc(actor.name)}</b> — ${what}.`, "fxm") });
       } catch (e) { console.warn("twod12 | Feint", e); }
     }
-  }
-  // v0.0.223: the Encounter Log (enclog.mjs): the Action, its AP, each target with its tier (a Save: who saves). A movement-only Action logs its movement instead.
-  if (!bannerMove && !markSkipped) {
-    try {
-      const { logAction, withoutSelf } = await import("./enclog.mjs");
-      const tgs = (isSelf && !String(it.area ?? "").trim()) || basicKey === "charge" ? [] : mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk.tier, crit: !!r.chk.crit })) : targets.map(t => ({ ...t, tier: version.noTiers ? null : tier, crit: !!chk?.crit }));
-      const r0 = mres?.[0]?.chk ?? chk ?? null;
-      const roll = r0 ? {
-        dice: [...(r0.d1 ?? []), ...(r0.d2 ?? [])].slice(0, 3),
-        mod: Number(r0.mod) || 0,
-        boons: Number(r0.bo) || 0,
-        banes: Number(r0.ba) || 0,
-        netBB: r0.state ? r0.state[0].toUpperCase() + r0.state.slice(1) : ((Number(r0.bo) || 0) - (Number(r0.ba) || 0) ? `${(Number(r0.bo) || 0) - (Number(r0.ba) || 0) > 0 ? "+" : ""}${(Number(r0.bo) || 0) - (Number(r0.ba) || 0)} B/B` : ""),
-        state: r0.state ?? "",
-        total: Number(r0.total) || 0,
-        dc: Number(r0.dc) || 0,
-        def: it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : (TWOD12.attributes[it.vs] ?? ""),
-        doubles: !!r0.doubles,
-        crit: !!r0.crit
-      } : null;
-      // v0.0.511 (core rework section R, batch 4): Flanking on each target of a [Melee] Action (flanking.mjs, the rule the roll dialog used)
-      if (it.traits.has("melee") && selfToken && canvas?.ready) {
-        try {
-          const { flankingFor } = await import("./flanking.mjs");
-          for (const t of tgs) { const tok = canvas.tokens?.placeables?.find(x => x.document?.uuid === t.uuid || x.actor?.uuid === t.uuid); if (!tok) continue; const fl = flankingFor(selfToken, tok); if (fl.boons > 0) t.flank = fl.boons; else if (fl.raw > 0) t.flankCancel = true; }
-        } catch (e) { /* no flanking info */ }
-      }
-      // v0.0.597 (playtest 20: "Pass Through vs GW2"): the user is never written as its own target (a Grave Wisp that had itself targeted); an area's
-      // own "You too" still is
-      const selfIds = String(it.area ?? "").trim() ? [] : [selfToken?.document?.uuid, actor.uuid];
-      logAction(selfToken ?? actor, item, { ap: version.ap, targets: withoutSelf(tgs, selfIds), save: saveAct ? (TWOD12.attributes[it.vs] ?? it.vs ?? "") : "", free: !!opts.free, roll, id: logId });
-    } catch (e) { console.warn("twod12 | encounter log", e); }
   }
   // v0.0.224: Break Free. Pack TALENTS-PT (book, Break Free, 2026-11-20): it rolls a Body or Instinct Check (the higher) against the Action DC of
   // what holds you; meeting it ends Immobilized (and Grabbed, linked to it: conditions.mjs); below it, you stay Immobilized

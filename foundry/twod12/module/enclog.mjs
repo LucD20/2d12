@@ -411,7 +411,7 @@ export function exportAnalysis(log, creatures = [], { title = "Encounter", outco
   lines.push("", "## Turn-by-Turn Log");
   let lastR = null;
   for (const turn of turnsOf(log)) {
-    if (turn.r !== lastR) { lastR = turn.r; lines.push("", `### Round ${turn.r}`); }
+    if (turn.r !== lastR) { lastR = turn.r; lines.push("", turn.r > 0 ? `### Round ${turn.r}` : "### Start of the encounter"); }
     const turnMeta = turn.items.find(x => x.k === "turn")?.d;
     const rxActKeys = new Set();
     for (const x of turn.items) {
@@ -524,11 +524,14 @@ export const refOf = (actorOrToken, name = null) => {
   return { id: tok?.id ?? a?.id ?? "", actorUuid: a?.uuid ?? "", name: name ?? cleanCreatureName(tok?.name ?? a?.name ?? "?") };
 };
 
-export function logLine(k, who, d = {}, id = null) {
+/** v0.0.613 (playtest 24, B14: Aveline's start-of-encounter Judge written inside the first goblin's turn): the "turn" of what is used at the start
+ *  of the encounter, before the first turn: round 0, its own line ("Start of the encounter"). */
+export const START_TURN = { r: 0, t: 0, own: { id: "start", name: "Start of the encounter" } };
+export function logLine(k, who, d = {}, id = null, at = null) {
   const combat = game.combat;
   if (!combat?.started) return;
   const cur = combat.combatant;
-  const entry = { id: id || newId(), r: combat.round, t: combat.turn, own: { id: cur?.tokenId ?? cur?.actorId ?? "", name: cleanCreatureName(cur?.token?.name ?? cur?.name ?? "") }, k, who, d };
+  const entry = { id: id || newId(), r: combat.round, t: combat.turn, own: { id: cur?.tokenId ?? cur?.actorId ?? "", name: cleanCreatureName(cur?.token?.name ?? cur?.name ?? "") }, k, who, d, ...(at ?? {}) };
   return send({ type: "add", entry }, combat);
 }
 
@@ -538,7 +541,7 @@ export const tgEntry = t => ({ id: idOf(t.uuid) || t.id || "", name: cleanCreatu
 export const withoutSelf = (targets, selfUuids = []) => { const own = new Set((selfUuids ?? []).filter(Boolean)); return (targets ?? []).filter(t => !own.has(t?.uuid)); };
 /** An Action was used: name, AP, targets with tier/crit, Save, free, Reaction, plus optional roll math & triggered card lines. id: the line's own
  *  (v0.0.597: kept on the Action's card, so a retarget can rename its targets). */
-export function logAction(actor, item, { ap = 0, targets = [], save = "", free = false, roll = null, cardLines = null, id = null } = {}) {
+export function logAction(actor, item, { ap = 0, targets = [], save = "", free = false, roll = null, cardLines = null, id = null, start = false } = {}) {
   const multiAp = new Set((item?.system?.versions ?? []).map(v => v.ap)).size > 1;
   const payload = {
     name: item?.name ?? "?", ap, multiAp,
@@ -547,7 +550,7 @@ export function logAction(actor, item, { ap = 0, targets = [], save = "", free =
   };
   if (roll) payload.roll = roll;
   if (cardLines?.length) payload.cardLines = cardLines;
-  logLine("act", refOf(actor), payload, id || null);
+  logLine("act", refOf(actor), payload, id || null, start ? START_TURN : null);
 }
 // v0.0.601 (playtest 21: "Advance 5.2"): a movement is logged in whole squares (wholeSquares)
 export const logMove = (actor, mode, n, setup = "") => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: wholeSquares(n), ...(setup ? { setup } : {}) }, id); return id; };
@@ -747,7 +750,7 @@ async function openTurnOf(combat) {
   try {
     const CB = await import("./combat.mjs"), max = CB.apPerTurn(c), left = CB.getAP(c);
     return { r, t, own, apSpent: Math.max(0, max - left), apMax: max, apKept: left };
-  } catch (e) { return null; }
+  } catch (e) { if (typeof window !== "undefined") console.warn("[twod12 B14] the open turn's AP could not be read", e); return null; }
 }
 export function archiveCombat(combat, outcome = "") {
   if (!game.user?.isActiveGM || !combat?.started) return Promise.resolve(null);
@@ -765,6 +768,10 @@ export function archiveCombat(combat, outcome = "") {
   const task = archiveChain.then(async () => {
     const existing = archivedEncounters().find(x => x.id === id);
     const entry = { ...baseEntry, log: keepOpenTurns(closeOpenTurn(log0, await openP), existing?.log), outcome: outcome || existing?.outcome || "" };
+    const open = await openP;
+    // v0.0.613 (playtest 24, B14: the fight's last turn still had no "[AP 4/4]"): what the archive could read of the turn the fight ended in
+    { const lastR = Math.max(0, ...entry.log.map(e => Number(e.r) || 0)), hasTurn = entry.log.some(e => e.k === "turn" && Number(e.r) === lastR && e.d?.open);
+      if ((!open || !hasTurn) && typeof window !== "undefined") console.warn("[twod12 B14] the archive's last turn", { round: combat.round, turn: combat.turn, combatant: combat.combatant?.name ?? null, open, lastRound: lastR, openLine: hasTurn, turnLines: entry.log.filter(e => e.k === "turn" && Number(e.r) === lastR).map(e => e.who?.name) }); }
     const next = [entry, ...archivedEncounters().filter(x => x.id !== id)].slice(0, MAX_ARCHIVE);
     try { await game.settings.set(F, ARCHIVE, next); } catch (e) { console.warn("twod12 | archive encounter", e); }
     return entry;

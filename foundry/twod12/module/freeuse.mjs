@@ -86,6 +86,7 @@ export async function handleUse(cfg, ctx = {}) {
     excludeTargets: cfg.distinct ? (used[key] ?? []) : [],
     countAtWill: !!cfg.countAtWill,
     asReaction: !!cfg.asReaction,   // v0.0.525 (B3-022)
+    encStart: !!cfg.encStart,   // v0.0.613 (B14): a use at the start of the encounter (the start stack) is logged before the first turn
     ...(chargeWith.weaponId && actor.items?.get?.(chargeWith.weaponId) ? { weaponId: chargeWith.weaponId, ...(Array.isArray(chargeWith.dual) && chargeWith.dual.length > 1 ? { dual: chargeWith.dual } : {}) } : {}),   // v0.0.532
     onUsed: ({ targets }) => { used[key] = [...(used[key] ?? []), ...targets.map(t => t.uuid)]; }
   });

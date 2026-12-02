@@ -165,7 +165,7 @@ async function runHere(d) {
   if (!item) { ui.notifications.warn(`${actor?.name ?? "This creature"} has no Action called "${d.action}".`); return false; }
   ui.notifications.info(`Start of the encounter: ${actor.name}'s ${item.name}.`);
   const { useAction } = await import("./actions.mjs");
-  return !!(await useAction(actor, item, { free: true, ap: Number(d.ap) || 0, label: d.source || "Start of the encounter" }));
+  return !!(await useAction(actor, item, { free: true, ap: Number(d.ap) || 0, label: d.source || "Start of the encounter", encStart: true }));   // v0.0.613 (B14): logged before the first turn
 }
 /** The socket (damage.mjs routes ss* messages addressed to this user here). */
 export async function onSocket(data) {
@@ -177,7 +177,7 @@ export async function onSocket(data) {
 async function rowAct(msg, what, i) {
   const r = msg.getFlag(F, "startStack")?.rows?.[Number(i)];
   if (!r) return;
-  if (what === "use") return (await import("./freeuse.mjs")).handleUse({ target: r.action, ap: Number(r.ap) || 0, count: 1, actor: r.actorUuid, source: r.source }, { message: msg });
+  if (what === "use") return (await import("./freeuse.mjs")).handleUse({ target: r.action, ap: Number(r.ap) || 0, count: 1, actor: r.actorUuid, source: r.source, encStart: true }, { message: msg });
   let actor = null; try { actor = await fromUuid(r.actorUuid); actor = actor?.documentName === "Actor" ? actor : actor?.actor ?? null; } catch (e) { actor = null; }
   const item = actor?.items?.get(r.itemId);
   if (!item) return ui.notifications.warn("That Action is gone.");
