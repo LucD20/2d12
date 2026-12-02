@@ -28,11 +28,11 @@ The cards met most are the simplest (research: `ability-scope.md`, takeaway 1). 
 | Card | Versions | It does | Conditionals ("if the target is...") | Words, at most |
 |---|---|---|---|---|
 | A Feature | none | one sentence each | 0 | 30 |
-| An At-will or Round Action (the Hallmark Actions) | 1 or 2 | one main thing, at most one rider | 0 | 35 a Version |
+| An At-will or Round Action (the Hallmark Actions) | any (rule 10, 2026-12-02) | one main thing, at most one rider | 0 | 35 a Version |
 | A Reaction (the Hallmark Reactions) | 1 | one main thing, at most one rider; one moment the rules define | 0 | 35 |
 | An Art | up to 3 | each Version one thing, no rider, no damage | 0 | 20 a Version |
 | An Escalation Passive | none | one sentence | 0 | 30 |
-| An Encounter Action | 1 or 2 | one main thing, up to two riders | 1 | 50 |
+| An Encounter Action | any (rule 10, 2026-12-02) | one main thing, up to two riders | 1 | 50 |
 | The Apex (level 4, not written now) | 1 | as much as it needs | free | 70 |
 
 Rules that go with it:
@@ -102,7 +102,7 @@ The book's shape for levels 1 to 3 stays (Chapter 5); the redesign adds the Arts
 7. **Every Tier's line holds its whole result; a Tier 3 adds something beyond the weapon's own Tier 3 damage** (a rider, one more [W]); a Tier 1 can deal [Mod] ("[V] [Mod]", no subtype: the Modifier takes the weapon's). **The exception** (Lucas, 2026-11-18, the book audit): an Art's Mode is a small effect, so its Tier 3 can do what its Tier 2 does ("Tier 2 or 3": Trick Shots' Pin and Startle).
 8. **Fixed dice are written on the Tiers; a named value ("Smite dice") only when the count changes.**
 9. **A few cards get their own Critical entry, to be unique; no Critical line a class.** A Critical is about 3% of rolls.
-10. **A second Version only when it does a different thing, never a bigger one** (`book/research/versions-criticals.md`). The Arts' Modes are that idea at one cost. **Changed (Lucas, 2026-12-02, playtest 24):** a costlier Version still does a different thing first, and may also be slightly bigger (a die step, [Mod] added, a little more area), never enough to make it the default; most will need no increase. Variable AP Actions are underused and should get more room (open: three Versions, and how much "slightly" is: `rules-backlog.md`, PLAYTEST 24).
+10. **A second Version only when it does a different thing, never a bigger one** (`book/research/versions-criticals.md`). The Arts' Modes are that idea at one cost. **Changed (Lucas, 2026-12-02, playtest 24):** a costlier Version still does a different thing first, and may also be slightly bigger (a die step, [Mod] added, a little more area), never enough to make it the default; most will need no increase. Variable AP Actions are underused and should get more room. **Decided (Lucas, 2026-12-02):** an Action can have **any number of Versions** (the "at most two" in section 2's table is gone), and **each AP past the first adds at most half the cheapest Version's worth by numbers alone** ("if 1AP is worth 100, the damage increase should not be above 50 by itself, so a 2AP is actually worth 1.5 AP by damage alone"): 2 AP at most 150, 3 AP at most 200, measured against the cheapest Version's own worth. "Numbers" are damage, area, range, extra targets (their expected extra damage); the rest of the AP's worth comes from a different effect, and the Version as a whole still lands near its full cost (rule 17: no one best button). Versions share the card's Frequency: weighed in each card's analysis, no rule.
 11. **A Passive's sentence has no "While your Escalation is N or more":** the bar says it.
 12. **Durations are EoT or rounds only;** no "until your next turn", no "save ends".
 13. **A weapon property is written before the word "weapon":** "a Light weapon", capitalized, no brackets.
