@@ -144,7 +144,7 @@ for the book).
 | Shiv | Gold | |
 | Jeer | Gold | |
 | Knife in the Back | Gold | (its Requirement, the flank, warns as every Requirement does) |
-| Goblin Shriek | Gold | (v0.0.535, renamed from Shriek and Scatter; offered by itself: the moment allyDown with the Goblin Tag, used on the creature that put it Down; Jeer by its button) |
+| Goblin Shriek | Gold | (v0.0.535, renamed from Shriek and Scatter; offered by itself: the moment allyDown with the Goblin Tag, used on the creature that put it Down; v0.0.613: Jeer is rolled at once on Trigger) |
 
 ### Grave Wisp (Grunt; `book/cards/grave-wisp-redesign.md`)
 | Card | Rating | What is by hand |

@@ -90,6 +90,22 @@
      "do": "Create a test Effect item (or open Aveline's Consecrated Ground Effect). Open its Details tab, click `+ Add rule` to inspect the 4 groups (10 canonical rule kinds), add an Aura rule and confirm both **Guard** and `+ Another carried effect` appear (switch Where it is to On the map to confirm the same rows appear on a Zone), expand **When it works** on any rule, check the new **Ends** rows (Save / Shake Off, Origin state Down/Bloodied/Strained, They leave their square, Origin stops threatening), and expand **Stacking & Exclusivity**.",
      "expect": "Every pane renders cleanly in both dark and light themes with live colored sentences and plain hover-card preview text; adding a second carried effect or toggling Guard updates the preview text immediately with no console errors.",
      "rev": 1
+    },
+    {
+     "id": "pt24-b1",
+     "v": "v0.0.613",
+     "title": "The open Build row's AP stamp",
+     "do": "Open Aveline's sheet with Foundry's interface in light, Build tab, and open a Level 1 feature's row.",
+     "expect": "Its \"X AP\" stamp in the title is light on the dark band, not black.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-settings",
+     "v": "v0.0.613",
+     "title": "The 2d12 settings organized on V14",
+     "do": "Open Configure Settings, then the System tab (2d12). Then enable \"Auto-apply rolled damage\" and roll Durgan's Basic Attack damage on an Orc Warrior (turn it off after).",
+     "expect": "The 2d12 settings are grouped in their accordions with the toolbar (search, World / Client, Reload), the core rows untouched; with Auto-apply on, Durgan's damage applies without Apply. If nothing is organized, paste the console's [twod12 settings] line.",
+     "rev": 1
     }
    ]
   },
@@ -135,10 +151,42 @@
     },
     {
      "id": "hud-range",
-     "v": "v0.0.601",
-     "title": "The target's range in the HUD is the distance",
-     "do": "Select Sylwen and target an Orc Warrior standing next to her, then one diagonally next to her, then one with one empty square between them, then a Large creature (the Ogre Chieftain) next to her on its far side.",
-     "expect": "The target card in the HUD reads \"1 sq\", \"1 sq\", \"2 sq\", and \"1 sq\" for the adjacent Large creature: the distance Chapter 3 counts (adjacent is 1), the same as a weapon's Range band.",
+     "v": "v0.0.613",
+     "title": "The target's range in the HUD follows a move",
+     "do": "Select Sylwen and target the Goblin Sneak, then move Sylwen, then move the goblin.",
+     "expect": "The target card's \"N sq\" changes after each move, with no need to target again.",
+     "rev": 1
+    },
+    {
+     "id": "hud-meta",
+     "v": "v0.0.613",
+     "title": "Spd · Rch · Size · Stdy read clearly",
+     "do": "Select Kaela, then the Ogre Chieftain.",
+     "expect": "Spd · Rch · Size · Stdy read clearly as words, not small capitals, in a muted ink; the values are larger; the row keeps its height; dark and light both read.",
+     "rev": 1
+    },
+    {
+     "id": "surge-change",
+     "v": "v0.0.613",
+     "title": "Surge shows a change in place",
+     "do": "In a combat with Kaela, start round 2, then use the Surge editor's − and +.",
+     "expect": "The badge shows only the value at rest. On each change the frame blinks once, \"+1\" (green) or \"−1\" (red) sits beside the value, the value takes that ink, and both fade after about 2s. With reduced motion, or Canvas motion off, the amount shows still, then goes.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-versions-hud",
+     "v": "v0.0.613",
+     "title": "Every Version's AP on the HUD",
+     "do": "Select Aveline and look at Smite and Binding Light in her HUD; then Sylwen's Quick Shots, then Kaela's Burning Ground.",
+     "expect": "Each shows its two costs, 2 and 3 AP, side by side at the right of its line (no \"+1 AP\" hint); clicking one uses that Version.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-i3",
+     "v": "v0.0.613",
+     "title": "Each Lingering on its own line",
+     "do": "As GM, give Durgan two Lingerings (the Orc Warrior's Barbed Javelin at Tier 3 twice, or the status palette), then open his Situational tab; then as his player.",
+     "expect": "The Lingering entry lists each on its own line with a ✕ that ends it, and Add beside Shake Off; clicking Lingering in the palette only adds one. The player sees neither ✕ nor Add.",
      "rev": 1
     }
    ]
@@ -148,11 +196,11 @@
    "items": [
     {
      "id": "turn-tracker",
-     "v": "v0.0.595",
+     "v": "v0.0.613",
      "title": "The Turn dock is \"Sylwen's Turn\"",
-     "do": "Make a new world and start a combat with Sylwen and an Orc Warrior. In the Orc Warrior's turn, have Sylwen use Overwatch. In Sylwen's turn, open the dock above the chat input (its header), use Mark Quarry, then Advance (watch the dock while she moves), and have the Orc Warrior react if it can.",
-     "expect": "The header reads \"Sylwen's Turn\", the round, 4 pips and \"3/4\" at her turn's start (the 4th pip faded). The first line reads \"Started with 3 AP\" and under it \"4 at the start of the encounter; Overwatch (1R) in Orc Warrior's turn\" (from round 2 on: \"4 regained at the end of round 1\"). Mark Quarry reads \"−1\" with its pips (one ringed); the Advance counts up \"N of 6 sq\" with a green dot while she moves; the Orc Warrior's Reaction sits where it happened, muted, \"(its 1R)\", with no pips. No \"Turn start +0\", no diamond after the pips, no \"Guard (unused AP)\" row. Heads in plain sentence case, the rounds as plain text. Dark and light both read.",
-     "rev": 1
+     "do": "Start a combat with Sylwen and the Orc Warrior; in Sylwen's turn, use Mark Quarry.",
+     "expect": "\"Sylwen's Turn\" shows during the turn. If it doesn't, run `await game.twod12.dockInfo()` and paste `reason`, `lastError`, `box` and `coveredBy`.",
+     "rev": 2
     },
     {
      "id": "turn-tracker-float",
@@ -161,6 +209,30 @@
      "do": "Start a combat with Sylwen and an Orc Warrior. Collapse the sidebar (or open another tab than the chat). In Sylwen's turn, use Mark Quarry, then Advance. Then open the chat tab again.",
      "expect": "\"Sylwen's Turn\" stays on screen during the turn, at the right just above the HUD (beside the sidebar's edge), and updates after each Action and while she moves; its header opens and folds it. With the chat open it sits above the chat's input as before. If it doesn't show, type `await game.twod12.dockInfo()` in the console (with `await` and the parentheses: without them it prints the function, not the answer) and paste what it prints.",
      "rev": 2
+    },
+    {
+     "id": "pt24-b3",
+     "v": "v0.0.613",
+     "title": "The start-of-encounter card",
+     "do": "Start a combat with Aveline, Kaela and the Goblin Sneak.",
+     "expect": "The start card's title is whole, each row's text sits under its row as formatted text (no \"<p>\"), and More opens it. Aveline's Judge is not a row of it (pt24-i5).",
+     "rev": 1
+    },
+    {
+     "id": "pt24-i5",
+     "v": "v0.0.613",
+     "title": "Judge at the start of the encounter, in the Situational tab",
+     "do": "Start a combat with Aveline against the Orc Warrior and the Ogre Chieftain, the Ogre more than 10 squares away. Pick the Orc Warrior. Then start another combat and let the Orc Warrior act first without answering.",
+     "expect": "Aveline's Situational tab asks \"Judge · Start of the encounter · 0 AP\", \"Which creature?\", the enemies as pictures, the Ogre off with \"Too far\", and Skip. A click Judges the orc (the Marks entry shows). In the second combat, the question goes once the orc uses an Action and one line posts: \"Aveline's Judge at the start of the encounter is lost\".",
+     "rev": 1
+    },
+    {
+     "id": "pt24-b6",
+     "v": "v0.0.613",
+     "title": "Skipping Judge is one line",
+     "do": "Start a combat with Aveline and the Orc Warrior; Skip her Judge.",
+     "expect": "One chat line, \"Aveline skips Judge.\", and nothing in the Encounter Log.",
+     "rev": 1
     }
    ]
   },
@@ -174,6 +246,30 @@
      "do": "Run a short fight (Kaela against an Orc Warrior), let the orc deal Kaela about half her Health, end it and open the Encounter Log.",
      "expect": "Its legend reads \"Band by the share of the party's Health taken: Easy up to 25% · Normal up to 45% · Hard up to 55% · Deadly above 55%\"; the party line names the band by that % (about 50% reads Hard), with the Rally Points a PC beside it.",
      "rev": 1
+    },
+    {
+     "id": "pt24-versions-dialog",
+     "v": "v0.0.613",
+     "title": "A Version shown in full, with what it adds",
+     "do": "Aveline uses Smite on the Orc Warrior; in the roll dialog switch between 2 AP and 3 AP. Then Binding Light the same way, and Sylwen's Quick Shots.",
+     "expect": "The 3 AP Version shows its Tiers in full: Smite's Smite dice one higher on each Tier, underlined in the AP's blue; Binding Light's Immobilized \"(until it Breaks Free)\" underlined; Quick Shots' Tier 2 [V] 3[W] and Tier 3 4[W] underlined. The Roll button reads \"Roll · 3 AP\" (\"Roll · 2 AP\" on the 2 AP). No \"1 AP: 1 more Smite die\" chip.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-b13-color",
+     "v": "v0.0.613",
+     "title": "Damage text colors on the roll dialog",
+     "do": "Kaela, open Stoke's and Heartfire's roll dialogs in dark and in light.",
+     "expect": "\"[V] 1d8!\" in Stoke's text is in the Vigor color at normal weight with \"Fi\" in Fire's color; Critical rows read the same way; the Tier lines' own damage is still bold.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-b15",
+     "v": "v0.0.613",
+     "title": "Heartfire and Fire Bolt roll against Armor Defense",
+     "do": "Kaela uses Heartfire on the Orc Warrior, then Fire Bolt on it.",
+     "expect": "Both dialogs and both chat cards read \"vs. Armor Defense\" / \"vs AD\", with the orc's Armor Defense as the DC.",
+     "rev": 1
     }
    ]
   },
@@ -182,26 +278,18 @@
    "items": [
     {
      "id": "hit-slam-float",
-     "v": "v0.0.605",
-     "title": "Wall collision slam & Option C floating damage",
-     "do": "Have Aveline hit an Orc Warrior with Smite (Vigor + Resolve), heal an ally, and Push an Orc Warrior into a wall.",
-     "expect": "Smite shows a crisp slash + recoil + stacked Vigor/Resolve editorial numbers with a single crisp slash hit sound; Healing plays the breathy wooden-harp swell; wall collision lunges, squashes, kicks dust/chips, micro-shakes, and plays the layered stone-crash sound.",
-     "rev": 1
-    },
-    {
-     "id": "settings-org-auto",
-     "v": "v0.0.605",
-     "title": "Organized Settings tab & Auto-apply rolled damage",
-     "do": "Open Configure Settings → Game System: 2d12; test the search bar, World/Client filter, and Reload filter; then enable \"Auto-apply rolled damage\" and roll Durgan's Basic Attack damage on an Orc Warrior.",
-     "expect": "Settings are grouped into 6 collapsible accordions with World/Client and Instant/Next-roll/Reload badges (`hudHotbar` marked Reload); with Auto-apply on, Durgan's rolled damage applies immediately without clicking Apply (turn it back off afterwards).",
+     "v": "v0.0.613",
+     "title": "Collision slam lands the token on its square",
+     "do": "Push the Orc Warrior with Durgan into a wall, then into Aveline.",
+     "expect": "The slam plays and the orc's picture ends exactly on its new square, with its HP bar and overlays, and nothing to fix until its next move; Aveline's picture is back on her square too.",
      "rev": 1
     },
     {
      "id": "stack-drag-timer",
-     "v": "v0.0.605",
+     "v": "v0.0.613",
      "title": "Stack Panel drag-to-reorder & auto-skip timer",
-     "do": "Trigger a moment where 2+ Reactions are queued (e.g. Aveline's Rebuke + another Reaction) and drag a slab by its `⋮⋮` grip in the Stack Panel; also test enabling \"Auto-skip unanswered Reactions\" briefly.",
-     "expect": "Dragging updates `#2/#3` ranks and canvas map pins live, persists on drop, and refuses dragging a Trigger above an Interrupt; when the auto-skip timer is enabled, the live countdown/pause pill appears in the Stack Panel and pauses on click.",
+     "do": "As GM, trigger a moment where 2 Reactions are offered (Aveline's Rebuke and another), click Trigger on both, then, before Resolve, drag a slab by its ⋮⋮ grip in the Stack Panel; also enable \"Auto-skip unanswered Reactions\" briefly.",
+     "expect": "The ⋮⋮ grip shows once both are triggered; dragging updates #2/#3 and the map pins, persists on drop, and refuses a Trigger above an Interrupt; with auto-skip on, the countdown pill shows and pauses on click.",
      "rev": 1
     },
     {
@@ -214,18 +302,18 @@
     },
     {
      "id": "heartfire-heat",
-     "v": "v0.0.612",
+     "v": "v0.0.613",
      "title": "Fireblood, an Effect on Kaela, and Heartfire's heat dice",
-     "do": "Start a combat with Kaela and an Orc Warrior. In her turn Kaela uses Heartfire on the Orc Warrior and rolls its damage on a Tier 2 or 3; then Fire Bolt on it in the same turn. In her next turn, Heartfire again, and once more in the turn after that.",
-     "expect": "When the encounter starts Kaela gains the Effect \"Fireblood 1\" (its icon on her token). The first Heartfire's damage has a \"Heat dice\" line of 1d8! (1 stack held), then the chat says \"Kaela has Fireblood 2 (after Heartfire).\" and the Effect reads Fireblood 2; Fire Bolt (1 AP) gives no stack. The next turn's Heartfire rolls 2d8! of heat dice on a Tier 2 or 3 (none on a Tier 1) and Fireblood goes to 3; the turn after, it stays 3 with no chat line (never above 3).",
-     "rev": 1
+     "do": "Start a combat with Kaela and an Orc Warrior. In her turn Kaela uses Heartfire on the Orc Warrior and rolls its damage on a Tier 2 or 3; then Fire Bolt on it in the same turn. In her next turn, Heartfire again (look at the roll dialog and the chat card before Damage), and once more in the turn after that.",
+     "expect": "When the encounter starts Kaela gains \"Fireblood 1\". The first Heartfire's roll dialog and chat card already show the heat dice, 1d6! (1 stack), before Damage is clicked; then the chat says \"Kaela has Fireblood 2 (after Heartfire).\"; Fire Bolt (1 AP) gives no stack. The next turn's Heartfire shows 2d6! of heat dice on Tiers 2 and 3 (none on a Tier 1) and Fireblood goes to 3; the turn after, it stays 3. The breakdown shows \"Heartfire 1d8!\" and \"Heat dice Nd6!\" on two lines.",
+     "rev": 2
     },
     {
      "id": "stoke-release",
-     "v": "v0.0.612",
+     "v": "v0.0.613",
      "title": "Stoke releases the Fireblood Effect; its lapse; Down ends it",
-     "do": "With Kaela at Fireblood 2 or 3, in her turn use Stoke, then Heartfire on the Orc Warrior, and roll its damage. In her next turn use Heartfire (she gains Fireblood 1); the turn after, use Stoke and end her turn with no Fire spell. Then use Stoke while she has no Fireblood. Last, let the Orc Warrior bring Kaela to 0 Health while she has Fireblood (or end the encounter).",
-     "expect": "Stoke's chat line says \"the next [Fire, Spell] Action of Kaela this turn deals NdE more (N Fireblood stacks)\". Heartfire's damage on the orc has a line \"Stoke (NdE)\" in Fire; the Fireblood Effect leaves her token and that casting gives no stack. The unused Stoke: when her turn ends the chat says \"the release went unused; Kaela loses 1 stack\" and the Effect's value falls by 1 (the Effect goes at 0). Stoke with no Fireblood only warns \"Kaela has no Fireblood stack to release.\" When Kaela goes Down the chat says her Fireblood ends and it leaves her token; the end of the encounter removes it too.",
+     "do": "With Kaela at Fireblood 2 or 3, in her turn use Stoke, then Heartfire on the Orc Warrior, and roll its damage. In her next turn use Heartfire; the turn after, use Stoke and end her turn with no Fire spell. Then use Stoke while she has no Fireblood. Last, let the Orc Warrior bring Kaela to 0 Health while she has Fireblood.",
+     "expect": "Stoke's chat line says the next [Fire, Spell] Action deals Nd8! more (N stacks). Heartfire's damage has a line \"Stoke (Nd8!)\" in Fire; the Fireblood Effect leaves her token and that casting gives no stack. The unused Stoke: at her turn's end \"the release went unused; Kaela loses 1 stack\". Stoke with no Fireblood only warns. Down ends her Fireblood.",
      "rev": 1
     },
     {
@@ -238,18 +326,79 @@
     },
     {
      "id": "mg-pt23-cards",
-     "v": "v0.0.612",
-     "title": "Playtest 23's card, dialog and sheet fixes, after the merge",
-     "do": "Kaela uses Stoke: look at the bottom of its chat card and at \"[V] 1dE Fi\" in its text. The Orc Warrior uses Cleaving Arc on Durgan and Aveline: look at the roll dialog's target rows and at its Critical line. With Foundry's Applications color scheme on Default and its Interface on dark, open Kaela's sheet.",
-     "expect": "Stoke's card ends with one rule, not two; \"[V] 1dE Fi\" is colored as a whole (how red it is on the roll dialog is the open bug B13). The dialog's target rows start at the left with their dice at the right; \"Critical\" is a subtitle on one line above its text. Kaela's sheet opens dark.",
+     "v": "v0.0.613",
+     "title": "Playtest 23's card, dialog and sheet fixes",
+     "do": "Kaela uses Stoke: look at the bottom of its chat card and at \"[V] 1d8! Fi\" in its text. The Orc Warrior uses Cleaving Arc on Durgan and Aveline: look at the roll dialog's target rows and at its Critical line. With Foundry's Applications color scheme on Default and its Interface on dark, open Kaela's sheet.",
+     "expect": "Stoke's card ends with one rule, not two; \"[V] 1d8! Fi\" is colored as a whole, at normal weight. The dialog's target rows start at the left with their dice at the right; \"Critical\" is a subtitle on one line above its text. Kaela's sheet opens dark.",
      "rev": 1
     },
     {
-     "id": "lingering-title",
-     "v": "v0.0.597",
-     "title": "The Lingering damage card's title",
-     "do": "Have the Orc Warrior's Barbed Javelin hit Durgan at Tier 3 (Lingering), then end Durgan's turn.",
-     "expect": "The Lingering damage card's title (\"Lingering [V] 1d10 Pi (Bo/In)\") is smaller, like a long Action name on the other cards, on two lines if needed, never cut; the damage stays at its right.",
+     "id": "pt24-i4-ledger",
+     "v": "v0.0.613",
+     "title": "The damage breakdown as a ledger",
+     "do": "Sylwen, Basic Attack with Reload Shot on the Grave Wisp until a Critical; apply the Critical row, then open the breakdown.",
+     "expect": "Lines \"Hunting Bow 1[W]\", \"Basic Attack 1[D]\" (on a Tier 3), \"Reload Shot 1[D]\", \"Critical 1d10!\" in gold, \"Modifier +2\", and the pool's total under a rule. An exploded die shows its rolls tied with \"x + y\". No Critical box under the breakdown, and no \"Base\" or \"Arms\" anywhere, the \"=\" list after Apply included.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-i4-twopools",
+     "v": "v0.0.613",
+     "title": "Two pools in the ledger; Smite's 3 AP",
+     "do": "Aveline uses Smite at 3 AP on the Orc Warrior, Tier 2 or 3, Damage, open the breakdown; then Apply Effect.",
+     "expect": "Two blocks: \"Longsword 1[W]\" + \"Modifier\" with a Vigor total, then the Smite dice (2d6! on Tier 2, 3d6! on Tier 3: one more than at 2 AP) with a Resolve total. The orc gains Afterglow: Bright light 2 around it and Vulnerable 1, both for 1 round.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-i7",
+     "v": "v0.0.613",
+     "title": "One button for each thing on a card",
+     "do": "Drop a Goblin Sneak next to another (Durgan), so Goblin Shriek triggers; then give the Orc Warrior a chance at Durgan's Opportunity Attack; then let Aveline's Judged creature go Down.",
+     "expect": "On Trigger, Jeer is rolled at once against Durgan and the Shriek card's Jeer button reads ✓ Used; the button sits inside the card's sentence (\"The goblin uses [Jeer (1A)] against the target\"), with no \"Granted Action\" row. The Opportunity Attack's button is in its sentence too. The Judge \"went Down\" card has one \"Judge (0R)\" button and Skip, and More opens its text.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-m1m2",
+     "v": "v0.0.613",
+     "title": "Messages removed",
+     "do": "Aveline Judges the Orc Warrior with it targeted. The Orc Warrior's Barbed Javelin hits Durgan at Tier 3 (Lingering); end Durgan's turn.",
+     "expect": "No \"Apply effect places the mark again\" line. The Lingering damage card has no \"Ends with Shake Off ...\" note (only a halved note when halved); its title is smaller, never cut.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-i6",
+     "v": "v0.0.613",
+     "title": "The taking-damage sound",
+     "do": "Hit Durgan several times with the Orc Warrior, then once with a Critical. Then turn combat sounds off and hit again.",
+     "expect": "A louder cut with weight, a different sound each time, never the same twice running; the Critical longer and lower with the stone crash. With combat sounds off, silent.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Conditions and their Tiers",
+   "items": [
+    {
+     "id": "pt24-b7",
+     "v": "v0.0.613",
+     "title": "An EoT gained on another's turn",
+     "do": "The Grave Wisp uses Guttering Glance on Sylwen (Half-Blinded (EoT)); the wisp's initiative tied with Sylwen's, or after hers.",
+     "expect": "Half-Blinded lasts until the end of Sylwen's next turn, not the end of the wisp's.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-binding",
+     "v": "v0.0.613",
+     "title": "Binding Light's 3 AP Version",
+     "do": "Aveline uses Binding Light at 3 AP on the Orc Warrior and lands Tier 2; let rounds pass, then have the orc use Break Free.",
+     "expect": "The orc is Immobilized with no round count; it ends only when it Breaks Free.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-quickshots",
+     "v": "v0.0.613",
+     "title": "Quick Shots' 3 AP Version",
+     "do": "Sylwen uses Quick Shots at 3 AP on the Orc Warrior.",
+     "expect": "On a hit the orc is Hindered (EoT); the damage is [V] 3[W] + [Mod] on Tier 2, 4[W] + [Mod] on Tier 3.",
      "rev": 1
     }
    ]
@@ -268,14 +417,107 @@
    ]
   },
   {
+   "name": "Reactions and Judge",
+   "items": [
+    {
+     "id": "pt24-b4",
+     "v": "v0.0.613",
+     "title": "Goblin Shriek rolls Jeer",
+     "do": "With two Goblin Sneaks, drop one with Durgan.",
+     "expect": "Goblin Shriek is offered; on Trigger, Jeer is rolled at once against Durgan.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-b5",
+     "v": "v0.0.613",
+     "title": "Judge's \"went Down\" card opens",
+     "do": "Aveline Judges the Orc Warrior, then drop it.",
+     "expect": "On the \"went Down\" card, More opens the text.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Areas, light and Cover",
    "items": [
     {
+     "id": "ov-above",
+     "v": "v0.0.613",
+     "title": "Overlays above the tokens",
+     "do": "With Sylwen and an Orc Warrior in a combat, select Sylwen, then show Flanking and Line of Effect, a Reaction's overlay and an area's preview over the orc's square, then click the Token layer and another layer and come back.",
+     "expect": "Lines, plates, rings and the area outline are drawn over the token pictures every time; the light tint, the range rings, the auras and the movement area stay under them.",
+     "rev": 1
+    },
+    {
      "id": "burning-ground",
-     "v": "v0.0.612",
-     "title": "Burning Ground on the unified Zone: on placement, its recast, Unburnt",
-     "do": "In a combat, Kaela casts Burning Ground (a 1 Burst within 6) under the Orc Warrior and a square of her own; hover the Zone then, and again a round later. Have Durgan walk into it and end his turn in it. Next round Kaela casts it again elsewhere. Also have Aveline cast it (drag it from the compendium's Spells onto her sheet) under herself and Kaela. Open the Effect \"Burning Ground\" (Effects compendium), its Details tab.",
-     "expect": "A Zone of 4 squares, 2 rounds, Hazardous Terrain for every creature. As it is placed, each creature in it takes [V] 1d8! Fi at once (playtest 23's fix; an 8 explodes); so does one that enters it or ends its turn in it, once a turn-cycle. On the card of her own Zone, Kaela's row shows Immunity Fire and 0 before Apply is clicked (Unburnt). The hover card's rounds left go down as the rounds pass. Casting it again ends the first Zone at once. Aveline's Burning Ground burns Aveline and burns Kaela (it isn't Kaela's own). Fireblood goes up by 1 after Kaela's casting (2 AP). The Effect's Ends list has \"Its origin places it again\" ticked.",
+     "v": "v0.0.613",
+     "title": "Burning Ground, 2 and 3 AP, on the unified Zone",
+     "do": "In a combat, Kaela casts Burning Ground at 2 AP (a 1 Burst within 6) under the Orc Warrior and a square of her own; have Durgan walk into it and end his turn in it. Next round Kaela casts it at 3 AP elsewhere. Also have Aveline cast it (from the compendium's Spells) under herself and Kaela.",
+     "expect": "2 AP: a Zone of 4 squares, 2 rounds; as it is placed each creature in it takes [V] 2 + 1d6! Fi (a 6 explodes), and one that enters or ends its turn in it, once a turn-cycle. Kaela's row shows Immunity Fire (Unburnt). The 3 AP cast: a 2 Burst (16 squares), the same damage, and Difficult Terrain while it burns; it ends the first Zone at once. Aveline's burns Aveline and Kaela.",
+     "rev": 2
+    },
+    {
+     "id": "pt24-bg-dead",
+     "v": "v0.0.613",
+     "title": "A dead creature in an area",
+     "do": "With Kaela, kill a Goblin Sneak (0 HP or the Dead status), then place Burning Ground over it and a Grave Wisp; end the wisp's turn in it.",
+     "expect": "The dead goblin takes nothing and isn't among the area's targets; the wisp is hit.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-bg-one-roll",
+     "v": "v0.0.613",
+     "title": "One roll for an area's creatures",
+     "do": "With Kaela, place Burning Ground over two or three enemies (Goblin Sneak, Grave Wisp).",
+     "expect": "The Action's card first, then one damage card listing every creature with a single roll. No \"Burning Ground is placed\" card.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-bg-back",
+     "v": "v0.0.613",
+     "title": "Back is not entering",
+     "do": "With the Orc Warrior in Burning Ground, move it out so a Reaction offers, then press Back. Also move it through several of the area's squares, out, and back in during the same turn-cycle.",
+     "expect": "Back deals no damage; at most one hit per turn-cycle.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-crack",
+     "v": "v0.0.613",
+     "title": "Crack the Ground stays on the floor",
+     "do": "With the Ogre Chieftain, use Crack the Ground on Durgan and Aveline, then Apply their Save results.",
+     "expect": "The Line shows only an outline (no leaves); Durgan and Aveline get no \"Crack the Ground\" effect, and the log has no \"Durgan: Crack the Ground\"; the squares are Difficult Terrain.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-cinder-trail",
+     "v": "v0.0.613",
+     "title": "Cinder Stride's Trail",
+     "do": "In combat, Kaela uses Cinder Stride and drags her token 4 squares east, in two drags.",
+     "expect": "Cinder Mantle appears on her and the Advance's movement opens by itself. When the free squares run out, a 2-round Zone appears on the start square and the 3 squares passed through, not her end square, with the fire look.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-cinder-hit",
+     "v": "v0.0.613",
+     "title": "The Trail is one area",
+     "do": "After pt24-cinder-trail, a Goblin Sneak walks along all of Kaela's Trail; then Kaela steps back onto it.",
+     "expect": "The goblin takes [V] 2 Fi once, not once per square; Kaela takes 0 (Unburnt).",
+     "rev": 1
+    },
+    {
+     "id": "pt24-cinder-end",
+     "v": "v0.0.613",
+     "title": "The Trail is placed however the move ends",
+     "do": "Kaela uses Cinder Stride, moves 2 squares, then presses End movement. Separately, move and let the turn end without pressing it; and once, Advance past an Orc Warrior so a Reaction offers, then press Back to a square partway.",
+     "expect": "The Trail is placed either way, from the squares actually left; the undone squares are not in it.",
+     "rev": 1
+    },
+    {
+     "id": "pt24-mantle",
+     "v": "v0.0.613",
+     "title": "Cinder Mantle",
+     "do": "Kaela (Power 3) uses Cinder Stride, then the Orc Warrior deals Fire damage to her, then more until her Mantle's Guard is gone. Separately, give her a higher Guard from another effect.",
+     "expect": "Guard 5 and Fire Resistance 5; the Mantle ends when its Guard reaches 0, when a higher Guard is applied, or after 1 round.",
      "rev": 1
     }
    ]
@@ -289,6 +531,14 @@
      "title": "The Encounter Log's Charge line, after the merge",
      "do": "In a combat, Durgan targets one Orc Warrior, then uses Charge on another Orc Warrior. End the combat and open the Encounter Log.",
      "expect": "Charge's line names only the Orc Warrior he charged, not the one targeted before. (The last turn's missing \"[AP 4/4]\" is the open bug B14, not this test.)",
+     "rev": 1
+    },
+    {
+     "id": "pt24-b14",
+     "v": "v0.0.613",
+     "title": "The Encounter Log's order",
+     "do": "A short fight: Aveline (Judge at the start) and Kaela against the Grave Wisp; end the combat and open the Encounter Log.",
+     "expect": "\"Start of the encounter\" before round 1, with Aveline's Judge in it; each Action's line before its damage and effects. Paste any [twod12 B14] console lines (they name a line with no source and the last turn's AP).",
      "rev": 1
     }
    ]

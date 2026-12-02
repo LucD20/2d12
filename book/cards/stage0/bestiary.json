@@ -378,7 +378,7 @@
     "momentRange": 6,
     "momentTag": "goblin",
     "automation": "gold",
-    "automationNote": "offered by itself when an ally with the Goblin Tag within 6 squares goes Down; used on the creature whose Action put it Down; Use: the Jeer button (the GM rolls it against that creature).",
+    "automationNote": "offered by itself when an ally with the Goblin Tag within 6 squares goes Down; used on the creature whose Action put it Down; Jeer is rolled at once against that creature (v0.0.613).",
     "version": {
      "sub": [
       [
