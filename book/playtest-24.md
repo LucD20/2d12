@@ -164,11 +164,12 @@ Her Tiers: Tier 1 31%, Tier 2 49%, Tier 3 17%, Critical 3%. Averages, exploding 
 1. **Her damage grows through the fight.** Heartfire and Fire Bolt each turn, the stacks going 1, 2, 3: about 17, 20 and 24 in rounds
    1 to 3, single-target at range, against the party's usual 16 to 18. In play: 7.5 a round (playtest 23: the placement bug, Tier 1s,
    moving) and 16 (playtest 24). Her peak comes at round 3, when fights end.
-2. **Stoke loses to holding the stacks at level 1.** Heartfire with 3 stacks held: 18.5 for 2 AP, stacks kept. Stoke then Heartfire
-   (3 stacks released at Escalation 3, 3d6): 7.8 + 10.5 = 18.3 for 3 AP, every stack gone, because released stacks aren't heat. Even
-   at Escalation 6 (d12) it is 27.3 for 3 AP. Stoke only pays on spells that don't read heat (Fire Bolt, Burning Ground, Blood Bloom) or
-   when the stacks are about to be lost. It was used in both playtests and cost damage both times. **The class's main open question**
-   (`rules-backlog.md`, PLAYTEST 24).
+2. **Stoke works in one order and one round only** (corrected 2026-12-02, before the Stoke decision: the first count compared only
+   Stoke before Heartfire, and missed that Doubles raise the Tier). By the record's count (200,000 rolls), a 3-round fight, Heartfire
+   and two Fire Bolts a turn: 21.2 / 24.9 / 28.5, average 24.9. **Heartfire, then Stoke, then Fire Bolt in round 3** (Heartfire reads
+   the stacks, Fire Bolt takes the release): 34.9, average 27.0, the best plan. **Stoke before Heartfire** (released stacks aren't
+   heat), what was played in both playtests: 24.1 in round 3, below holding. **Releasing in round 2** costs the next round's heat:
+   average 22.4. So Stoke is a last-round button in a set order, and the table rarely knows which round is the last.
 3. **Burning Ground: about 7 a cast in play** (14 in two casts, about 1.4 creatures each), against Heartfire's 11 to 18 for the same
    2 AP: its worth is the denial, which is what Lucas liked. 3 + 1d6! would be 7.2 a creature (+40%). Its growth fits the variable AP
    idea better: a 3 AP Version with the bigger area and Difficult Terrain (today its +1 Surge Overcast).
