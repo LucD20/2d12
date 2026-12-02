@@ -8,6 +8,7 @@ import { TWOD12 } from "./config.mjs";
 import { perFrame, logOnlyChange } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
 import { rulesOfKind, flagOf } from "./rulequery.mjs";
+import { addOnTop, Z } from "./mapmark.mjs";
 const F = "twod12";
 
 /** Pure: which creatures are inside which Auras. sources: [{ key, token, aura: { size, who, self } }]; dist(a, b): squares (adjacent: 1); side(t): the disposition. Returns Map(token id -> Map(key -> source)). */
@@ -160,7 +161,7 @@ export function redrawAuras() {
           for (const c of cells) grid.highlightPosition(LAYER, { x: c.x, y: c.y, color: fill, border: fill, alpha: 0.22 });
         }
       }
-      (canvas.interface ?? canvas.stage).addChild(holder);
+      holder.eventMode = "none"; addOnTop(holder, Z.RINGS);   // v0.0.613 (B2): a perimeter on the floor, as the range rings
       overlays.set(t.id, holder);
     }
   } catch (e) { console.warn("twod12 | aura drawing", e); }

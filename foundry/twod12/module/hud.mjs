@@ -569,6 +569,41 @@ function placePlayers() {
   if (!pl || !slot) return;
   if (pl.parentElement !== slot) slot.append(pl);
 }
+/* ------------------------------------------------------------------ v0.0.613 (playtest 24, I2; mockup pt24/hud, option B): Surge's change
+ * The badge is drawn with the whole HUD, so its change is found here: the value against the last one drawn for the same creature. The
+ * amount (several changes in the same moment summed) shows for SURGE_MS; a redraw in that time continues it where it was. */
+export const SURGE_MS = 1900;
+/** Pure: is a change still showing at `now`? */
+export const surgeLive = (s, now = Date.now()) => !!s && !!s.d && s.at > 0 && now - s.at < SURGE_MS;
+/** Pure: the next state after drawing `value` for `uuid` (null: no badge). A first drawing, another creature or no badge shows no change. */
+export function surgeStep(prev, uuid, value, now = Date.now()) {
+  const v = value === null || value === undefined ? null : Number(value) || 0;
+  if (v === null || !prev || prev.uuid !== uuid || prev.value === null || prev.value === undefined) return { uuid, value: v, d: 0, at: 0 };
+  if (v === prev.value) return prev;
+  const d = v - prev.value + (surgeLive(prev, now) ? prev.d : 0);
+  return d ? { uuid, value: v, d, at: now } : { uuid, value: v, d: 0, at: 0 };
+}
+/** Pure: the amount's words: "+2", "−1". */
+export const surgeDelta = d => (d > 0 ? `+${d}` : `\u2212${Math.abs(d)}`);
+let surgeSeen = null;
+function paintSurge(main) {
+  const el = main?.querySelector?.(".h3-surge");
+  if (!el) return;
+  const now = Date.now();
+  if (!surgeLive(surgeSeen, now)) { el.classList.remove("go", "neg", "still"); return; }
+  if (el.__twod12SurgeAt === surgeSeen.at) return;   // the same badge, already showing this change
+  el.__twod12SurgeAt = surgeSeen.at;
+  const fx = el.querySelector(".fx");
+  if (fx) fx.textContent = surgeDelta(surgeSeen.d);
+  let still = false;
+  try { still = game.settings.get("twod12", "mapMotion") === false; } catch (e) { /* no setting */ }
+  el.style.setProperty("--surge-t", `-${Math.max(0, now - surgeSeen.at)}ms`);
+  el.classList.remove("go");
+  void el.offsetWidth;   // a change that lands during the last one starts again
+  el.classList.toggle("neg", surgeSeen.d < 0);
+  el.classList.toggle("still", still);
+  el.classList.add("go");
+}
 let drawing = false, again = false;
 /** v0.0.406: the HUD's middle drawn only when its HTML changed (the same HTML again: no flash of the portrait and the lines). */
 function setMain(main, html) { if (main.__twod12Html === html && main.childElementCount) return false; parkHotbar(); main.innerHTML = html; main.__twod12Html = html; placeHotbar(); return true; }
@@ -630,6 +665,8 @@ async function drawHud() {
   const waiting = [...main.querySelectorAll(".hb-ask > .twod12-linebar"), ...fromMiddle];
   shape("is-bar", ...(m.npc ? ["is-npc"] : []), ...(m.folded ? ["is-folded"] : []));
   setMain(main, tokenBarHtml(m));
+  surgeSeen = surgeStep(surgeSeen, cur.actor.uuid, m.surge ? m.surge.value : null);
+  paintSurge(main);
   const slot = main.querySelector(".hb-bar-wrap:not(.folded) .hb-ask") ?? root.querySelector(".hud-ask");
   const inSide = !!slot?.classList?.contains("hb-ask");
   for (const w of waiting) { slot?.append(w); w.classList.add("in-hud"); w.classList.toggle("in-side", inSide); }
@@ -1060,6 +1097,14 @@ function onRxMessage(msg) {
   renderHud();
 }
 
+/** Pure (v0.0.613, hud-range): does a token's update move the target card's count? Its square, height or size changed, and it is the HUD's
+ *  token (selected, or the HUD's actor's) or one of your targets. */
+export function rangeMoveRedraws(id, change, { selfIds = [], targetIds = [], actorMine = false } = {}) {
+  if (!id || !change) return false;
+  if (!["x", "y", "elevation", "width", "height"].some(k => k in change)) return false;
+  return actorMine || selfIds.includes(id) || targetIds.includes(id);
+}
+
 export function registerHud() {
   Hooks.once("ready", () => renderHud());
   installNameLinks();   // v0.0.592 (R8): a creature's name pings its token, an Action's name opens its card
@@ -1070,7 +1115,14 @@ export function registerHud() {
   // v0.0.534: a mark placed or removed on another creature's flags redraws the HUD (the selected creature's "Marked by")
   Hooks.on("updateActor", (a, ch) => { const f = ch?.flags?.twod12; if (mine(a) || (st.actorUuid && f && Object.keys(f).some(x => /quarry|marks/.test(x)))) renderHud(); });
   Hooks.on("updateCombatant", (c, ch) => { if (mine(c?.actor) && JSON.stringify(ch?.flags?.twod12 ?? {}).includes("chargeUse")) renderHud(); });
-  Hooks.on("targetToken", user => { if (user === game.user && st.actorUuid) renderHud(); });   // v0.0.517: the Hiding entry's Add follows your targets   // v0.0.512: the Charge's Basic Attack waits in Situational
+  Hooks.on("targetToken", user => { if (user === game.user && st.actorUuid) renderHud(); });
+  // v0.0.613 (checklist hud-range: "doesn't update when the token moves"): the target card's squares between are counted again when the HUD's
+  // own token or one of your targets moves (its square, height or size); it listened only to targeting
+  Hooks.on("updateToken", (doc, ch) => {
+    if (!st.actorUuid) return;
+    const selfIds = (globalThis.canvas?.tokens?.controlled ?? []).map(t => t.id), targetIds = [...(game.user?.targets ?? [])].map(t => t.id);
+    if (rangeMoveRedraws(doc?.id, ch, { selfIds, targetIds, actorMine: doc?.actor?.uuid === st.actorUuid })) renderHud();
+  });   // v0.0.517: the Hiding entry's Add follows your targets   // v0.0.512: the Charge's Basic Attack waits in Situational
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, i => { if (mine(i.parent)) renderHud(); });
   Hooks.on("renderHotbar", () => { if (root) placeHotbar(); });
   for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => trackPlace(450, 220));

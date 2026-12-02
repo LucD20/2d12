@@ -4,7 +4,7 @@
 //   - Hit Slash: brief directional slash + 5px token recoil jolt + 180ms rim flash + single crisp slash/cut sound for all damage.
 //   - Heal Swell: organic warm breathy air swell + damped wooden harp fifth.
 // Respects Foundry's core.globalInterfaceVolume, client setting "combatSfx", and mapmark.mjs motionOn().
-import { motionOn, Z } from "./mapmark.mjs";
+import { motionOn, Z, addOnTop } from "./mapmark.mjs";
 
 const F = "twod12";
 const SOCKET = "system.twod12";
@@ -169,6 +169,26 @@ function hostLayer() {
   return host;
 }
 
+/* v0.0.613 (checklist hit-slam-float: after a collision the picture stayed on its old square, a little off, until the token moved again):
+ * a jolt never keeps the mesh's position from its start. The token is often still sliding to its new square when the slam plays, so a
+ * position saved at the start is the old square. The jolt is an offset from the token's own position, read every frame (the mesh follows
+ * the token as it moves), and at the end Foundry puts the mesh back itself (its position refresh). */
+/** Pure: the mesh's position for a jolt of (ox, oy) on a token now at (tx, ty), the mesh `rel` away from the token at the start. */
+export function joltAt(tx, ty, rel, ox = 0, oy = 0) { return { x: tx + rel.x + ox, y: ty + rel.y + oy }; }
+function meshRel(token) {
+  const m = token?.mesh;
+  return { x: (m?.x ?? 0) - (token?.x ?? 0), y: (m?.y ?? 0) - (token?.y ?? 0) };
+}
+/** The jolt is over: let Foundry place the mesh where the token is (its refresh), or place it ourselves on an old canvas. */
+function settleMesh(token, rel) {
+  const m = token?.mesh;
+  if (!m || m.destroyed) return;
+  const p = joltAt(token.x ?? 0, token.y ?? 0, rel);
+  m.position.set(p.x, p.y);
+  try { token.renderFlags?.set?.({ refreshPosition: true, refreshMesh: true }); } catch (e) { /* an old canvas */ }
+}
+export const _test = { meshRel, settleMesh };
+
 function runTicker(fn) {
   const tk = globalThis.canvas?.app?.ticker;
   if (!tk) return;
@@ -197,9 +217,8 @@ function spawnDustBurst(x, y, nx, ny, gs = 100) {
   const host = hostLayer();
   if (!host || !motionOn()) return;
   const g = new PIXI.Graphics();
-  g.zIndex = Z.ACTIVE;
   g.eventMode = "none";
-  host.addChild(g);
+  addOnTop(g, Z.FLOAT);   // v0.0.613 (B2)
   const parts = Array.from({ length: 10 }, (_, i) => {
     const ang = Math.atan2(ny, nx) + (Math.random() - 0.5) * 1.9;
     const spd = (0.45 + Math.random() * 1.05) * gs;
@@ -238,24 +257,23 @@ export function playHitSlash(token, { color = 0xe0968f, crit = false } = {}) {
   const rad = Math.min(token.w ?? 100, token.h ?? 100) * 0.44;
   const col = hexNum(color);
   const g = new PIXI.Graphics();
-  g.zIndex = Z.ACTIVE;
   g.eventMode = "none";
-  host.addChild(g);
-  const mesh = token.mesh;
-  const bx = mesh?.x ?? 0;
+  addOnTop(g, Z.FLOAT);   // v0.0.613 (B2)
+  const mesh = token.mesh, rel = meshRel(token);
+  let settled = false;
   runTicker(el => {
     if (g.destroyed) return false;
     const dur = crit ? 280 : 220;
     if (el >= dur) {
-      if (mesh && !mesh.destroyed) mesh.x = bx;
+      if (!settled) settleMesh(token, rel);
       g.parent?.removeChild(g); g.destroy();
       return false;
     }
     const u = el / dur;
     if (mesh && !mesh.destroyed && el < 160) {
-      const ju = el / 160;
-      mesh.x = bx + Math.sin(ju * Math.PI * 2) * (crit ? 7 : 5) * (1 - ju);
-    } else if (mesh && !mesh.destroyed) mesh.x = bx;
+      const ju = el / 160, p = joltAt(token.x ?? 0, token.y ?? 0, rel, Math.sin(ju * Math.PI * 2) * (crit ? 7 : 5) * (1 - ju), 0);
+      mesh.position.set(p.x, p.y);
+    } else if (mesh && !mesh.destroyed && !settled) { settled = true; settleMesh(token, rel); }
     g.clear();
     const alpha = Math.sin(u * Math.PI);
     const len = rad * (crit ? 1.05 : 0.8) * Math.min(1, u * 2.4);
@@ -279,14 +297,15 @@ export function playWallSlam(token, { dx = 1, dy = 0, heavy = true } = {}) {
   microShake(heavy ? 4.5 : 3, heavy ? 130 : 100);
   const mesh = token.mesh;
   if (!mesh || mesh.destroyed) return;
-  const bx = mesh.x, by = mesh.y, sx0 = mesh.scale.x, sy0 = mesh.scale.y;
+  const rel = meshRel(token), sx0 = mesh.scale.x, sy0 = mesh.scale.y;
   const push = gs * 0.16;
   runTicker(el => {
     if (mesh.destroyed) return false;
-    if (el >= 220) { mesh.position.set(bx, by); mesh.scale.set(sx0, sy0); return false; }
+    if (el >= 220) { mesh.scale.set(sx0, sy0); settleMesh(token, rel); return false; }
     const u = el / 220;
     const bounce = Math.sin(u * Math.PI) * (1 - u);
-    mesh.position.set(bx + ux * push * bounce, by + uy * push * bounce);
+    const p = joltAt(token.x ?? 0, token.y ?? 0, rel, ux * push * bounce, uy * push * bounce);
+    mesh.position.set(p.x, p.y);
     const sq = el < 70 ? Math.sin((el / 70) * Math.PI) * 0.16 : 0;
     mesh.scale.set(sx0 * (1 - Math.abs(ux) * sq + Math.abs(uy) * sq * 0.7), sy0 * (1 - Math.abs(uy) * sq + Math.abs(ux) * sq * 0.7));
     return true;
@@ -301,13 +320,14 @@ export function playCreatureSlam(mover, hitToken, { dx = 1, dy = 0 } = {}) {
   const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
   const mesh = hitToken.mesh;
   if (!mesh || mesh.destroyed) return;
-  const bx = mesh.x, by = mesh.y;
+  const rel = meshRel(hitToken);
   runTicker(el => {
     if (mesh.destroyed) return false;
-    if (el >= 180) { mesh.position.set(bx, by); return false; }
+    if (el >= 180) { settleMesh(hitToken, rel); return false; }
     const u = el / 180;
     const jolt = Math.sin(u * Math.PI) * (1 - u) * gs * 0.12;
-    mesh.position.set(bx + ux * jolt, by + uy * jolt);
+    const p = joltAt(hitToken.x ?? 0, hitToken.y ?? 0, rel, ux * jolt, uy * jolt);
+    mesh.position.set(p.x, p.y);
     return true;
   });
 }

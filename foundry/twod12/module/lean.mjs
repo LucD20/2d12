@@ -6,6 +6,7 @@
 // It ends with the Leaning condition, when the token really moves, or when you click the chosen corner again (back to the best corner).
 import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { hasCore, effectRules } from "./rulequery.mjs";
+import { addOnTop, Z } from "./mapmark.mjs";
 const F = "twod12";
 export const LEAN_NUDGE = 0.4;   // the fallback: toward the corner but still inside its own square (when walls don't allow more)
 export const LEAN_OVER = 0.1;   // how far PAST the corner the viewpoint goes (in squares), so you can see around a wall that ends at the corner
@@ -114,7 +115,7 @@ const isCornerPeekFx = e => effectRules(e).some(r => r.kind === "core" && r.beha
 
 function drawCorners() {
   if (!canvas?.ready || !canvas.grid?.isSquare) return;
-  if (!layer || layer.destroyed) { layer = new PIXI.Container(); (canvas.interface ?? canvas.stage).addChild(layer); }
+  if (!layer || layer.destroyed) { layer = new PIXI.Container(); layer.eventMode = "none"; addOnTop(layer, Z.FLANK); }   // v0.0.613 (B2): above the tokens
   for (const c of layer.removeChildren()) c.destroy?.();
   const s = canvas.grid.size;
   for (const t of canvas.tokens?.controlled ?? []) {

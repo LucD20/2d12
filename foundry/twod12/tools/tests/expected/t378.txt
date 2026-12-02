@@ -1,0 +1,14 @@
+--- hud-range
+my token moves: true | my target moves: true | height: true | size: true | the HUD's actor's token (not selected): true
+another creature moves: false | my token's name changes: false | no change: false
+hooked on updateToken: true | the count reads the documents (template.mjs tokenCells): true
+--- turn-tracker
+drawn: ""
+setting off: "hidden by the Turn button (the client setting turnDockShown is off)"
+no combat: "no combat viewed on this scene"
+not begun: "the combat has not begun"
+no turn: "the combat has no current turn"
+hidden, player: "the current creature is hidden from you"
+hidden, GM: ""
+the head alone (the fallback): true
+renderDock: the reason first, the fallback on an error: true | dockInfo says the reason, the error, the box and what covers it: true | game.twod12.dockInfo is async (await it): true

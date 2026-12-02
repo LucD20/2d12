@@ -1990,7 +1990,7 @@ function drawDragPreview(preview) {
   const pl = MK.plate([txt], { fs: Math.max(13, Math.round(gs * 0.19)), warn: !!r.block });
   pl.position.set(at.x + (w * gs) / 2, at.y - 6);
   dragGfx.addChild(pl);
-  MK.addOnTop(dragGfx, 9000);
+  MK.addOnTop(dragGfx, MK.Z.ACTIVE);
 }
 
 /** Pure check: given an origin token's threat profile and distance to target, does it still threaten? */
@@ -2572,7 +2572,7 @@ export function showRange(c, squares, dest = null, par = 0) {
     // creature can stop, and hatched as the Difficult Terrain it is (rangeStops)
     const { stops: area, through } = rangeStops(area0, whoAt, own);
     rangeGfx = new PIXI.Graphics();
-    (canvas.interface ?? canvas.stage).addChild(rangeGfx);   // the movement area stays under the tokens (a large pale area)
+    MK.addOnTop(rangeGfx, MK.Z.FLOOR);   // the movement area stays under the tokens (a large pale area; v0.0.613: the floor tier)
     // v0.0.461 (the map notes' redesign, b and c): where it can stop in pale ink (blue had no meaning); an Evade's edge dashed (only an Evade is);
     // its Difficult Terrain hatched: inside an Advance's area (it costs 1 more), and for an Evade (or Movement limit), adjacent blocked squares in red
     fillCells(rangeGfx, area, MK.INK, 0.08);

@@ -209,10 +209,10 @@ export async function stepAside() {
 function place(shape, n, { within = 0, user = null, act = "", you: you0 = false } = {}) {
   return new Promise(resolve => {
     const gfx = new PIXI.Graphics();
-    MK.addOnTop(gfx, 8500);
+    MK.addOnTop(gfx, MK.Z.AREA);
     const marks = new PIXI.Container();
     marks.eventMode = "none";
-    MK.addOnTop(marks, 9000);
+    MK.addOnTop(marks, MK.Z.ACTIVE);
     const prevInteractive = canvas.tokens.interactiveChildren;
     canvas.tokens.interactiveChildren = false;
     let current = null, side = "left", lastPos = null, you = !!you0;
@@ -376,7 +376,7 @@ export async function startTemplate(cfg, ctx = {}) {
     // Show it on the map before applying, so everyone sees what it covers.
     if (!cfg.auto) {
       preview = new PIXI.Graphics();
-      (canvas.interface ?? canvas.stage).addChild(preview);
+      preview.eventMode = "none"; MK.addOnTop(preview, MK.Z.AREA);   // v0.0.613 (B2)
       fillCells(preview, placed.cells, COLOR, 0.5);
       outlineCells(preview, placed.cells, { color: 0xe6c67c });
     }
