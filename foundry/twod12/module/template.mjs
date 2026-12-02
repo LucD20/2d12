@@ -4,7 +4,7 @@ const COLOR = 0xa88540;
 const MOVES = { walk: "Walk", fly: "Fly", swim: "Swim", climb: "Climb", crawl: "Crawl", burrow: "Burrow" };
 const key = c => `${c.i},${c.j}`;
 const size = () => canvas.grid.size;
-import { HT_PATTERNS, parsePatterns, patternText } from "./areafx.mjs";
+import { HT_PATTERNS, parsePatterns, patternText, deadForArea } from "./areafx.mjs";
 import { homePos } from "./lean.mjs";
 import { tokenDistance } from "./light.mjs";
 import { coverFromPoint, wallBlocks } from "./cover.mjs";
@@ -161,8 +161,9 @@ function dashedCells(g, cells, color = 0xe6c67c) {
   }
 }
 
-/** v0.0.418: a token out of the fight: its combatant is marked Defeated, or the creature is Dead. */
-export const outOfFight = t => !!(t?.combatant?.isDefeated || t?.document?.combatant?.isDefeated || t?.actor?.statuses?.has?.("dead"));
+/** v0.0.418: a token out of the fight: its combatant is marked Defeated, or the creature is Dead. v0.0.613 (playtest 24, R1): areafx.mjs deadForArea,
+ *  so an NPC at 0 that isn't Unconscious (it counts as dead) isn't one of an area's creatures either. */
+export const outOfFight = t => deadForArea(t);
 const tokensAt = c => canvas.tokens.placeables.filter(t => tokenCells(t).some(x => x.i === c.i && x.j === c.j));
 const tokensIn = cells => { const set = new Set(cells.map(key)); return canvas.tokens.placeables.filter(t => tokenCells(t).some(c => set.has(key(c)))); };
 /**
@@ -461,7 +462,8 @@ export async function startTemplate(cfg, ctx = {}) {
     const flags = { twod12: { template: true, ...(placed.line ? { line: placed.line } : {}) } };   // a Line keeps { origin, target, value, side }: lineCellsFromFlag rebuilds it
     // v0.0.604: the placing Action's traits (Unburnt: its origin immune to its own [Fire, Spell] area) and its name (a recast ends the earlier one)
     const srcItem = (() => { try { return actInfo?.uuid ? fromUuidSync(actInfo.uuid) : null; } catch (e) { return null; } })();
-    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, time: { on: true, mode: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), srcTraits: [...(srcItem?.system?.traits ?? [])], srcName: srcItem?.name ?? cfg.source ?? "" };
+    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, time: { on: true, mode: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), srcTraits: [...(srcItem?.system?.traits ?? [])], srcName: srcItem?.name ?? cfg.source ?? "",
+      ...(ctx?.actUuid ? { waitCard: true } : {}) };   // v0.0.613 (playtest 24, I8): its [HT] on the creatures inside waits for the Action's card (areafx.mjs)
     else if (hazard) {
       const actName = (() => { try { const f = ctx?.message?.getFlag?.("twod12", "action"); return fromUuidSync(f?.actorUuid)?.items?.get?.(f?.itemId)?.name ?? ""; } catch (e) { return ""; } })();
       const nm = actName || cfg.source || "";

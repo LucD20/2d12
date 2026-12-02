@@ -18,7 +18,8 @@ console.log("fire:", AV.resolveAreaPreset({ subtypes: ["Fi"], traits: ["area"] }
   "holy:", AV.resolveAreaPreset({ traits: ["divine"], name: "Consecrated Ground" }),
   "unholy:", AV.resolveAreaPreset({ traits: ["fear"], name: "Dying Flare" }),
   "cold:", AV.resolveAreaPreset({ subtypes: ["Co"] }),
-  "nature:", AV.resolveAreaPreset({ rows: { diff: { on: true } } }),
+  "nature:", AV.resolveAreaPreset({ traits: ["nature"] }),
+  "ground (plain Difficult Terrain, v0.0.613 B11):", AV.resolveAreaPreset({ rows: { diff: { on: true } }, name: "Crack the Ground" }),
   "smoke:", AV.resolveAreaPreset({ name: "Smoke Cloud" }),
   "heal fallback:", AV.resolveAreaPreset({ rows: { heal: { on: true } } }));
 

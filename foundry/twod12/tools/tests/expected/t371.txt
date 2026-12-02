@@ -1,5 +1,5 @@
 --- 1. resolveAreaPreset (traits, subtypes, zone rows, names)
-fire: fire holy: holy unholy: unholy cold: cold nature: nature smoke: smoke heal fallback: holy
+fire: fire holy: holy unholy: unholy cold: cold nature: nature ground (plain Difficult Terrain, v0.0.613 B11): ground smoke: smoke heal fallback: holy
 --- 2. outerGridEdges (strictly square-grid, zero interior edges)
 1-2-1 Emanation 2: 21 cells, 20 outer edges | 3x3 Burst: 12 edges | Line 5: 12 edges
 --- 3. impactfx exports & floattext cleanup

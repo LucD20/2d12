@@ -14,10 +14,13 @@ export const AREA_PRESETS = {
   unholy: { key: "unholy", color: TWOD12.subtypeColors.Fo, glow: "#d6b8ff", kind: "mist",   fill: 0.09 },
   cold:   { key: "cold",   color: TWOD12.subtypeColors.Co, glow: "#b8ecff", kind: "frost",  fill: 0.08, hatch: true },
   nature: { key: "nature", color: TWOD12.subtypeColors.Ac, glow: "#c5e88b", kind: "leaves", fill: 0.07, hatch: true },
-  smoke:  { key: "smoke",  color: TWOD12.subtypeColors.Bl, glow: "#e6dbc8", kind: "smoke",  fill: 0.09 }
+  smoke:  { key: "smoke",  color: TWOD12.subtypeColors.Bl, glow: "#e6dbc8", kind: "smoke",  fill: 0.09 },
+  // v0.0.613 (playtest 24, B11: Crack the Ground played the forest's leaves): plain Difficult Terrain (broken ground) is its outline only, no fill and
+  // no particles, until a "broken ground" look is asked for
+  ground: { key: "ground", color: TWOD12.subtypeColors.Bl, glow: "#e6dbc8", kind: "none",   fill: 0 }
 };
 
-/** Pure: resolves a preset key ("fire" | "holy" | "unholy" | "cold" | "nature" | "smoke") from traits, damage subtypes, zone rows, or name. */
+/** Pure: resolves a preset key ("fire" | "holy" | "unholy" | "cold" | "nature" | "smoke" | "ground") from traits, damage subtypes, zone rows, or name. */
 export function resolveAreaPreset({ traits = [], subtypes = [], rows = null, name = "", preset = "" } = {}) {
   const p = String(preset ?? "").trim().toLowerCase();
   if (p && AREA_PRESETS[p]) return p;
@@ -35,7 +38,7 @@ export function resolveAreaPreset({ traits = [], subtypes = [], rows = null, nam
   // Mechanical fallbacks from areafx.mjs zone rows
   if (rows?.heal?.on || rows?.guard?.on) return "holy";
   if (rows?.ht?.on) return "fire";
-  if (rows?.diff?.on) return "nature";
+  if (rows?.diff?.on) return "ground";   // v0.0.613 (B11): was "nature" (leaves) for every Difficult Terrain zone
   return "smoke";
 }
 
@@ -112,7 +115,7 @@ function spawnParticle(cells, preset, gs, burst = false) {
 }
 
 function capFor(cells, preset, mode) {
-  if (mode === "static" || mode === "off") return 0;
+  if (mode === "static" || mode === "off" || preset.kind === "none") return 0;
   const isCloud = preset.kind === "smoke";
   if (isCloud) return Math.min(9, Math.max(4, Math.round(cells.length * (mode === "normal" ? 0.5 : 0.35))));
   return Math.min(24, Math.max(8, Math.round(cells.length * (mode === "normal" ? 1.4 : 0.9))));
@@ -137,10 +140,12 @@ function drawEntry(g, entry, t, dt, gs, mode, flash = 0) {
   const mult = mode === "normal" ? 1.3 : 1.0;
   const pulse = mode === "static" ? 0.5 : 0.5 + 0.5 * Math.sin(t * 2.2);
 
-  // 1. Subtle square fills
-  g.lineStyle(0).beginFill(col, Math.min(0.36, (preset.fill + 0.04 * pulse * mult) + flash * 0.22));
-  for (const c of entry.cells) g.drawRect(c.j * gs + 1, c.i * gs + 1, gs - 2, gs - 2);
-  g.endFill();
+  // 1. Subtle square fills (none for an outline-only preset: v0.0.613, "ground")
+  if (preset.kind !== "none") {
+    g.lineStyle(0).beginFill(col, Math.min(0.36, (preset.fill + 0.04 * pulse * mult) + flash * 0.22));
+    for (const c of entry.cells) g.drawRect(c.j * gs + 1, c.i * gs + 1, gs - 2, gs - 2);
+    g.endFill();
+  }
 
   // 2. Dark casing halo + glowing square perimeter along outer edges
   const strokeEdges = (sw, cHex, al) => {
@@ -246,7 +251,7 @@ export function playAreaCast(cells, opts = {}) {
   const gs = globalThis.canvas?.grid?.size ?? 100;
   const pKey = typeof opts === "string" ? (AREA_PRESETS[opts] ? opts : "smoke") : resolveAreaPreset(opts);
   const pr = AREA_PRESETS[pKey] ?? AREA_PRESETS.smoke;
-  const count = mode === "static" ? 0 : Math.min(18, Math.max(8, norm.length));
+  const count = mode === "static" || pr.kind === "none" ? 0 : Math.min(18, Math.max(8, norm.length));
   casts.push({
     cells: norm,
     edges: outerGridEdges(norm, gs),

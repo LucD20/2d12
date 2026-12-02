@@ -1,0 +1,21 @@
+--- 1. R1: who is dead for an area (pure)
+alive NPC: false | Dead status: true | combatant Defeated: true | NPC at 0, not Unconscious: true | NPC at 0, Unconscious: false | a PC at 0 (Dying): false
+an area's creatures use the same test (template.mjs outOfFight): true false
+names: ["A","A and B","A, B and C"]
+an undo isn't entering: true true | a drag: false
+once a turn-cycle (flag or claim): true false false true
+B12: an Effect placed on the map isn't a creature's: true false
+--- 2. B9 / I8 / M3: Burning Ground appears on three creatures (one dead) and waits for the Action's card
+before the Action's card: 0 message(s) (no "is placed" card: no End it)
+then: ["[the Action's card: Burning Ground]","Hazardous Terrain [HT: Entering, Turn] Goblin Sneak and Grave Wisp enter it (Burning Ground) It burns."]
+--- 3. B10 / R3: undo, crossing, re-entering
+the Orc moved back into it by an undo (Move back): 0 message(s)
+the Orc enters it: ["Hazardous Terrain [HT: Entering, Turn] Orc Warrior enters it (Burning Ground) It burns."]
+crosses its squares, leaves and comes back in the same turn-cycle: 1 message(s) in all
+its next turn-cycle (round 2, its turn): enters again: 2 message(s) in all
+B8: the dead goblin ends its turn in it: 0 message(s)
+the Grave Wisp ends its turn in it (round 3): ["Hazardous Terrain [HT: Entering, Turn] Grave Wisp ends its turn in it (Burning Ground) It burns."]
+--- 4. M3: a Zone that can be ended with an Action keeps its card
+1 card: true true
+--- 5. B12: Crack the Ground's floor (an Effect on the map) given to a creature by an Action's Apply
+Durgan looked up to receive it: 0 time(s)
