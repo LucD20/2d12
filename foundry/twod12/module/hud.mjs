@@ -9,6 +9,7 @@ import { techniqueState } from "./mastery.mjs";   // v0.0.418 (D6)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
 import { UI_HEX } from "./config.mjs";
+import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules } from "./rulequery.mjs";
 
 const F = "twod12";
 const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "", targetIdx: 0 };   // v0.0.446: the right column's tab
@@ -114,17 +115,9 @@ async function escOf(actor) {
   return has ? { n: nn(s.escalation), max: nn(ESC_MAX) } : null;
 }
 function effectPolarity(e, name) {
-  const byName = condPolarity({ name });
-  if (byName !== "neutral") return byName;
-  const mods = e.getFlag?.(F, "mods") ?? [];
-  let pos = 0, neg = 0;
-  for (const m of mods) {
-    if (m?.boons > 0 || m?.favored || m?.empowered || m?.guard > 0 || m?.dmgBonus > 0 || m?.flat > 0) pos++;
-    if (m?.banes > 0 || m?.doomed || m?.enfeebled || m?.flat < 0) neg++;
-  }
-  if (neg && !pos) return "debuff";
-  if (pos && !neg) return "buff";
-  return "neutral";
+  const byRules = rulePolarity(e);
+  if (byRules !== "neutral") return byRules;
+  return condPolarity({ name });
 }
 const num = e => {
   const v = Math.trunc(Number(e.getFlag?.(F, "value")));
@@ -272,8 +265,9 @@ async function barModel(actor, token = null) {
   basicGroups.forEach(g => g.lines.forEach(l => placed.add(l.id)));
   const restB = bLines.filter(l => !placed.has(l.id));
   if (restB.length) (basicGroups.at(-1) ?? basicGroups[basicGroups.push({ label: "Other", lines: [] }) - 1]).lines.push(...restB);
-  // D3: Prone (compact), Grabbed/Immobilized Break Free, and Unloaded held weapon Reload in Situational
+  // Pack 4: capability-driven Situational buttons (lowPosture -> Stand/Crawl, forcedMoveLock/heldInReach -> Break Free, shakeOff / bleed -> Shake Off)
   const statuses = actor.statuses ?? new Set();
+  const activeFx = [...(actor.effects ?? [])].filter(e => !e.disabled);
   const pickBasic = k => list.find(a => a.bkey === k);
   const basicBtns = keys => {
     const btns = [];
@@ -284,24 +278,38 @@ async function barModel(actor, token = null) {
     }
     return btns;
   };
+  const isLowPosture = hasCore(actor, "lowPosture") || statuses.has?.("prone");
+  const isHeld = hasCore(actor, "heldInReach") || hasCore(actor, "forcedMoveLock") || statuses.has?.("grabbed") || statuses.has?.("immobilized");
+  const labelForCore = (cores, fallback) => {
+    const hit = activeFx.find(e => effectRules(e).some(r => r.kind === "core" && cores.includes(r.behavior)));
+    return hit ? String(hit.name ?? fallback).replace(/\s*\([^)]*\)\s*$/, "") : fallback;
+  };
   let prone = null;
-  if (statuses.has?.("prone")) {
-    const btns = basicBtns(["stand", "crawl", ...(statuses.has?.("immobilized") || statuses.has?.("grabbed") ? ["breakFree"] : [])]);
-    prone = { lead: "Prone", tag: "Move", text: "", btns };
+  if (isLowPosture) {
+    const btns = basicBtns(["stand", "crawl", ...(isHeld ? ["breakFree"] : [])]);
+    prone = { lead: labelForCore(["lowPosture"], "Prone"), tag: "Move", text: "", btns };
   }
   const extras = [];
-  if (!prone && (statuses.has?.("grabbed") || statuses.has?.("immobilized"))) {
+  if (!prone && isHeld) {
     const btns = basicBtns(["breakFree"]);
-    if (btns.length) extras.push({ lead: statuses.has?.("grabbed") ? "Grabbed" : "Immobilized", tag: "Move", text: "", btns });
+    const heldLead = labelForCore(["heldInReach", "forcedMoveLock"], statuses.has?.("grabbed") ? "Grabbed" : "Immobilized");
+    if (btns.length) extras.push({ lead: heldLead, tag: "Move", text: "", btns });
   }
-  // v0.0.597 (playtest 20: "Lingering in the Situational tab, like Prone"; book, Chapter 8, Lingering; Chapter 6, Shake Off): each Lingering it has,
-  // in the book's notation, and Shake Off's button (its Save then ends one Lingering, picked when it has several: inline.mjs handleShakeOff)
+  // v0.0.597 / Pack 4: Lingering & any active effect with Ends: Shake Off shows Shake Off in Situational
   try {
     const { bleedOf, lingeringTag } = await import("./condrules.mjs"), { esc } = await import("./util.mjs");
-    const lings = [...(actor.effects ?? [])].filter(e => !e.disabled).map(e => bleedOf(e)).filter(Boolean);
-    if (lings.length) {
+    const lings = [], shakeExtras = [];
+    for (const e of activeFx) {
+      const b = bleedOf(e);
+      if (b) lings.push(b);
+      else if (effectEnds(e).save?.on && effectEnds(e).save.when === "shakeOff") shakeExtras.push(String(e.name ?? "Condition").replace(/\s*\([^)]*\)\s*$/, ""));
+    }
+    const totalShake = lings.length + shakeExtras.length;
+    if (totalShake) {
       const btns = basicBtns(["shakeOff"]);
-      extras.push({ lead: lings.length > 1 ? `Lingering ×${lings.length}` : "Lingering", tag: "Condition", text: esc(lings.map(lingeringTag).join(" · ")), btns });
+      const lead = lings.length ? (totalShake > 1 ? `Lingering ×${totalShake}` : "Lingering") : (shakeExtras.length > 1 ? `Shake Off ×${shakeExtras.length}` : shakeExtras[0]);
+      const parts = [...lings.map(lingeringTag), ...shakeExtras];
+      extras.push({ lead, tag: "Condition", text: esc(parts.join(" · ")), btns });
     }
   } catch (e) { console.warn("twod12 | Lingering in the HUD", e); }
   try {

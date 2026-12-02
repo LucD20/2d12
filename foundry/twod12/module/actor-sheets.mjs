@@ -27,7 +27,7 @@ import { rollCheck, rollTable, esc, sgn } from "./roll.mjs";
 import { useAction, askRoll, adjLabelOf } from "./actions.mjs";
 import { handleDrop } from "./grants.mjs";
 import { hasLevels, classTabSections, classTalentSlots } from "./classwindow.mjs";
-import { resolveModifiers } from "./effects.mjs";
+import { resolveModifiers, isValued, bumpValued } from "./effects.mjs";
 import { buildWeaponCard, sendItemToChat } from "./preview.mjs";
 import { openWeaponGenerator } from "./gen.mjs";
 import { openActionGenerator } from "./genaction.mjs";
@@ -92,7 +92,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       setRally: CharacterSheet.setRally,   // v0.0.418 (E7)
       switchTab: CharacterSheet.switchTab, rollAttr: CharacterSheet.rollAttr, rollTable: CharacterSheet.rollTable,
       useAction: CharacterSheet.useAction, useWith: CharacterSheet.useWith, swapHands: CharacterSheet.swapHands, handBlocked: CharacterSheet.handBlocked, openItem: CharacterSheet.openItem, deleteItem: CharacterSheet.deleteItem,
-      openEffect: CharacterSheet.openEffect, deleteEffect: CharacterSheet.deleteEffect, dmgLineOpen: CharacterSheet.dmgLineOpen, dmgLineAdd: CharacterSheet.dmgLineAdd, exhaustedUp: CharacterSheet.exhaustedUp, exhaustedDown: CharacterSheet.exhaustedDown,
+      openEffect: CharacterSheet.openEffect, deleteEffect: CharacterSheet.deleteEffect, dmgLineOpen: CharacterSheet.dmgLineOpen, dmgLineAdd: CharacterSheet.dmgLineAdd, exhaustedUp: CharacterSheet.exhaustedUp, exhaustedDown: CharacterSheet.exhaustedDown, bumpConditionValue: CharacterSheet.bumpConditionValue,
       confirmDelete: CharacterSheet.confirmDelete,
       rollInitiative: CharacterSheet.rollInitiative, addBasic: CharacterSheet.addBasic, rest: CharacterSheet.rest, editSenses: CharacterSheet.editSenses,
       sendItem: CharacterSheet.sendItem, toggleGroup: CharacterSheet.toggleGroup, generateWeapon: CharacterSheet.generateWeapon, toggleLoaded: CharacterSheet.toggleLoaded,
@@ -411,23 +411,28 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (s.bloodied) conditions.push({ name: "Bloodied", img: "icons/svg/blood.svg", dur: "from damage", tip: fxTipHtml({ name: "Bloodied", dur: "from damage", text: "Your Vigor damage is at or past your Vigor. Your Steadiness is lowered by 1, and any creature can pass through your space (it is Difficult Terrain for it, and it can't end its movement there).", controls: "It ends when the damage drops below the threshold." }) });
     if (s.strained) conditions.push({ name: "Strained", img: "icons/svg/daze.svg", dur: "from damage", tip: fxTipHtml({ name: "Strained", dur: "from damage", text: "Your Resolve damage is at or past your Resolve. Your Speed is lowered by 2 (to a minimum of 1).", controls: "It ends when the damage drops below the threshold." }) });
     // The Effects tab (v0.0.134): a status (a condition) is a chip; any other applied effect is a row with what it does and where it came from.
-    // v0.0.255: a linked condition sits right after the effect that brought it (its chain icon points at it)
-    for (const c of conditions) c.tipAttrs = tipAttrs(c.tip);   // v0.0.256: the card through data-tooltip-html (Foundry 13) and data-tooltip
-    conditions.sort((x, y) => (conditions.findIndex(c => c.id === (x.linkedTo || x.id)) - conditions.findIndex(c => c.id === (y.linkedTo || y.id))) || ((x.linkedTo ? 1 : 0) - (y.linkedTo ? 1 : 0)));
+    // Pack 4 (v0.0.608): sort after populating conditions so linkedTo children actually sit right after their parent, and expose valued for -/+ controls.
     const fxEffects = [];
     const fxText = e => hoverOf(e.getFlag?.("twod12", "hover"), e.getFlag?.("twod12", "description") ?? e.description);
     for (const e of a.effects) {
       if ((s.bloodied && e.statuses?.has("bloodied")) || (s.strained && e.statuses?.has("strained"))) continue;   // already listed, from damage
       if (e.statuses?.size) {
-        const counter = isExhaustedFx(e) && a.type === "character", by = e.origin && e.origin !== a.uuid ? (fromUuidSync(e.origin)?.name ?? "") : "";
+        const counter = isExhaustedFx(e) && a.type === "character", valued = counter || isValued(e), by = e.origin && e.origin !== a.uuid ? (fromUuidSync(e.origin)?.name ?? "") : "";
         const linkedTo = e.getFlag?.("twod12", "linkedTo") ?? "", parent = linkedTo ? a.effects.get(linkedTo) : null;   // v0.0.255 (Lucas): a condition another effect brought is shown chained to it
-        conditions.push({ id: e.id, name: e.name.replace(/\s*\(.*\)\s*$/, ""), img: e.img ?? "icons/svg/aura.svg", dur: durationText(e), counter, linkedTo, linkedName: parent?.name?.replace(/\s*\(.*\)\s*$/, "") ?? "",
-          tip: fxTipHtml({ name: e.name, dur: durationText(e) || "until removed", text: fxText(e), what: effectWhat(e), source: by ? `From ${by}` : "", controls: counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click the name: open · ×: remove" }) });
+        conditions.push({ id: e.id, name: e.name.replace(/\s*\(.*\)\s*$/, ""), img: e.img ?? "icons/svg/aura.svg", dur: durationText(e), counter, valued, linkedTo, linkedName: parent?.name?.replace(/\s*\(.*\)\s*$/, "") ?? "",
+          tip: fxTipHtml({ name: e.name, dur: durationText(e) || "until removed", text: fxText(e), what: effectWhat(e), source: by ? `From ${by}` : "", controls: valued ? "−/+: change value · Click the name: open · ×: remove" : "Click the name: open · ×: remove" }) });
         continue;
       }
       const by = e.origin && e.origin !== a.uuid ? (fromUuidSync(e.origin)?.name ?? "") : "";
       fxEffects.push({ id: e.id, name: e.name.replace(/\s*\(.*\)\s*$/, ""), img: e.img ?? "icons/svg/aura.svg", dur: durationText(e) || "until removed", text: fxText(e), source: by ? `From ${by}` : (e.origin && e.origin === a.uuid ? "From yourself" : ""), off: !!e.disabled });
     }
+    for (const c of conditions) c.tipAttrs = tipAttrs(c.tip);   // v0.0.256: the card through data-tooltip-html (Foundry 13) and data-tooltip
+    const condOrder = new Map(conditions.map((c, i) => [c.id || `_${i}`, i]));
+    conditions.sort((x, y) => {
+      const gx = condOrder.get(x.linkedTo || x.id) ?? condOrder.get(`_${conditions.indexOf(x)}`) ?? 9999;
+      const gy = condOrder.get(y.linkedTo || y.id) ?? condOrder.get(`_${conditions.indexOf(y)}`) ?? 9999;
+      return (gx - gy) || ((x.linkedTo ? 1 : 0) - (y.linkedTo ? 1 : 0));
+    });
     // Passives from Features and Talents: one row per Escalation step; off now when its Escalation isn't reached.
     const fxPassives = passiveSources(a).map(p => {
       const itemId = p.id.split("-")[1], item = a.items.get(itemId), min = Number(p.flags.twod12.minEscalation) || 0;
@@ -1562,6 +1567,15 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** The + and - buttons on the Exhausted condition of the sheet. */
   static exhaustedUp() { if (this.actor.isOwner) bumpExhausted(this.actor, 1); }
   static exhaustedDown() { if (this.actor.isOwner) bumpExhausted(this.actor, -1); }
+  static async bumpConditionValue(event, target) {
+    if (!this.actor.isOwner) return;
+    const delta = Math.trunc(Number(target?.dataset?.delta)) || 0;
+    const id = target?.closest?.("[data-effect-id]")?.dataset?.effectId;
+    const e = id ? this.actor.effects.get(id) : null;
+    if (!e || !delta) return;
+    if (isExhaustedFx(e) && this.actor.type === "character") return bumpExhausted(this.actor, delta);
+    if (isValued(e)) return bumpValued(e, delta);
+  }
   static async deleteEffect(event, target) { await this.actor.effects.get(target.closest("[data-effect-id]")?.dataset.effectId)?.delete(); }
   /** A weapon with the Reload property: loaded or not (a Reload shot empties it; the Reload action fills it). */
   /** New Item: a Gear item on the creature, its sheet opened to fill in. */

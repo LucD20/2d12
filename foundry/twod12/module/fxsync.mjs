@@ -2,7 +2,7 @@
 import { isValued } from "./effects.mjs";
 import { isExhaustedFx } from "./sleep.mjs";
 import { itemRules, itemEnds, grantsFromRules, resolveHoverText, effectRules, effectEnds, effectLifecycle } from "./rulequery.mjs";
-import { normLifecycle, normEnds } from "./fxrules.mjs";
+import { normLifecycle } from "./fxrules.mjs";
 
 const F = "twod12";
 
@@ -43,13 +43,26 @@ export function appliedUpdate(fx, system, source, name, img) {
     update[`flags.${F}.duration`] = { type: d.type, rounds: d.rounds };
     update[`flags.${F}.remaining`] = d.type === "fading" ? (Number(fx.getFlag?.(F, "value")) || 1) : d.rounds;
   }
-  const ridersOf = rs => (rs ?? []).filter(r => r.kind === "grant" && r.itemType === "effect" && r.when === "lasts" && r.item).map(r => ({ uuid: r.item, name: r.itemName, value: r.val, valued: r.valued, mode: r.valMode }));
-  const oldC = old.source?.rules ? ridersOf(old.source.rules) : (old.source?.conditions ?? []);
-  const newC = ridersOf(rules);
+  const riderRulesOf = rs => (rs ?? []).filter(r => r.kind === "grant" && r.itemType === "effect" && r.when === "lasts" && r.item);
+  const toRider = r => ({ uuid: r.item, name: r.itemName, value: r.val, valued: r.valued, mode: r.valMode });
+  const oldC = old.source?.rules ? riderRulesOf(old.source.rules).map(toRider) : (old.source?.conditions ?? []);
+  const newRules = riderRulesOf(rules), newC = newRules.map(toRider);
+  const addedRules = newRules.filter(r => !oldC.some(o => o.uuid === r.item));
+  const updated = newC.filter(c => {
+    const prev = oldC.find(o => o.uuid === c.uuid);
+    return prev && c.valued && (Number(prev.value) !== Number(c.value) || prev.mode !== c.mode);
+  });
+  const lightOf = rs => (rs ?? []).find(r => r.kind === "sense" && r.light?.on)?.light ?? null;
+  const oldLight = lightOf(old.rules ?? old.source?.rules ?? []), newLight = lightOf(rules);
+  const lightChanged = JSON.stringify(oldLight) !== JSON.stringify(newLight);
   return {
     update,
     added: newC.filter(c => c.uuid && !oldC.some(o => o.uuid === c.uuid)),
-    removed: oldC.filter(o => o.uuid && !newC.some(c => c.uuid === o.uuid)),
+    addedRules,
+    removed: oldC.filter(c => c.uuid && !newC.some(o => o.uuid === c.uuid)),
+    updated,
+    light: newLight,
+    lightChanged,
     duration: update[`flags.${F}.duration`] ?? old.duration ?? { type: d.type, rounds: d.rounds }
   };
 }

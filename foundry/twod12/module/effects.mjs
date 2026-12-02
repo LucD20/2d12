@@ -545,6 +545,27 @@ async function restoreLight(effect) {
     } catch (err) { console.warn("twod12 | could not restore token light", v.uuid, err); }
   }
 }
+/** Pack 4: live-sync token lighting when an applied effect's sense.light rule is added, edited, or removed. */
+export async function syncAppliedLight(actor, fx, light) {
+  if (!actor || !fx) return false;
+  const hadBackup = Array.isArray(fx.getFlag?.(F, "lightBackup"));
+  if (light?.on) {
+    const backup = await applyLight(actor, light);
+    if (!hadBackup && backup.length) {
+      forgetRestored(fx.id);
+      await fx.setFlag?.(F, "lightBackup", backup);
+    }
+    return true;
+  }
+  if (hadBackup) {
+    forgetRestored(fx.id);
+    await restoreLight(fx);
+    await fx.unsetFlag?.(F, "lightBackup");
+    forgetRestored(fx.id);
+    return true;
+  }
+  return false;
+}
 
 /**
  * Pure (v0.0.343): what the end of a turn does to one effect's duration. flags: the effect's twod12 flags; ended: the combatant whose turn ended

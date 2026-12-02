@@ -3,7 +3,7 @@
 // and every change is written back to the applied effect: its rolls, damage, Speed, uses, duration and the conditions it applies.
 // The Effect item it came from is never changed.
 import { TwoD12ItemSheet } from "./sheets.mjs";
-import { createRiders, isValued, setValued, baseNameOf } from "./effects.mjs";
+import { createRiders, isValued, setValued, baseNameOf, syncAppliedLight } from "./effects.mjs";
 import { appliedUpdate, sourceFromFlags } from "./fxsync.mjs";
 import { isExhaustedFx, setExhausted } from "./sleep.mjs";
 import { setEffectOpener } from "./fxopen.mjs";
@@ -14,13 +14,20 @@ const F = "twod12";
 const open = new Map();   // applied effect uuid -> its editor
 
 async function syncApplied(fx, tmp) {
-  const { update, added, removed, duration } = appliedUpdate(fx, tmp.system, tmp.toObject().system, tmp.name, tmp.img);
+  const { update, addedRules, removed, updated, light, lightChanged, duration } = appliedUpdate(fx, tmp.system, tmp.toObject().system, tmp.name, tmp.img);
   await fx.update(update);
   const actor = fx.parent;
   if (!actor) return;
+  if (lightChanged) await syncAppliedLight(actor, fx, light);
   const gone = actor.effects.filter(e => e.getFlag(F, "linkedTo") === fx.id && removed.some(r => r.uuid === e.getFlag(F, "effectUuid"))).map(e => e.id);
   if (gone.length) await actor.deleteEmbeddedDocuments("ActiveEffect", gone);
-  if (added.length) await createRiders(actor, { uuid: "", system: { conditions: added } }, fx, { actorUuid: fx.origin ?? null }, duration);
+  for (const u of updated ?? []) {
+    const child = actor.effects.find(e => e.getFlag(F, "linkedTo") === fx.id && e.getFlag(F, "effectUuid") === u.uuid);
+    if (!child || !isValued(child)) continue;
+    const val = u.mode === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(u.value) || 1);
+    await setValued(child, val);
+  }
+  if (addedRules?.length) await createRiders(actor, { uuid: "" }, fx, { actorUuid: fx.origin ?? null }, duration, addedRules);
 }
 
 export class AppliedEffectSheet extends TwoD12ItemSheet {

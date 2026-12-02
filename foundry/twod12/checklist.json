@@ -4,6 +4,30 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "fx-sheet-valued",
+     "v": "v0.0.608",
+     "title": "Actor Sheet Effects tab −/+ buttons for all valued conditions & linked condition order",
+     "do": "Apply **Vulnerable 2** (e.g. from **Durgan**'s **Demoralize**), **Slowed 1**, **Quickened 1**, and **Grabbed** (from **Ogre Chieftain**) to **Aveline**, then open **Aveline**'s **Effects** tab. Click `−` and `+` on **Vulnerable** and **Slowed** (bumping down to 0 removes it). Also check that **Grabbed**'s linked child conditions (**Immobilized**, **Vulnerable 1**) appear directly beneath **Grabbed**, and verify the tab still has only the two **Conditions** and **Effects** blocks.",
+     "expect": "Every valued condition shows working `−/+` controls; **Quickened** shows a positive (green/good) icon tone while debuffs show harm tone; **Grabbed**'s linked conditions sort immediately beneath **Grabbed**; duration pills show `EoE` / `Fading` / `EoT` cleanly.",
+     "rev": 1
+    },
+    {
+     "id": "fx-hud-rules",
+     "v": "v0.0.608",
+     "title": "HUD pill polarity & capability-driven Situational buttons for homebrew conditions",
+     "do": "Create two custom world Effect items with arbitrary names: (1) **\"Sun Spark\"** (`+1 Boon on Rolls`), and (2) **\"Bog Snare\"** (Core behavior `Forced move lock` + Ends: `Save / Shake Off`). Apply both to **Sylwen** and select her token in combat.",
+     "expect": "**\"Sun Spark\"** renders as a green **Buff** (`▲`) pill in Sylwen's HUD and **\"Bog Snare\"** renders with **Break Free** and **Shake Off** buttons in Sylwen's **Situational** tab purely from its canonical rules/ends (no hardcoded name matching).",
+     "rev": 1
+    },
+    {
+     "id": "fx-applied-sync",
+     "v": "v0.0.608",
+     "title": "Live token light & linked condition value sync when editing an applied Effect",
+     "do": "Place **Aveline** on a dark scene, apply an Effect with a `Light` rule (e.g. bright 2 / dim 2) and a `Grant Effect` rule giving **Vulnerable 1** while it lasts. Click the Effect pill in **Aveline**'s HUD to open the Applied Effect Details window, raise the `Light` bright radius to 5 and the granted **Vulnerable** value to 3, then remove the `Light` rule completely.",
+     "expect": "**Aveline**'s token light immediately expands to bright 5 on edit, her linked **Vulnerable** condition updates live to **Vulnerable 3**, and removing the `Light` rule restores her original pre-effect token lighting cleanly.",
+     "rev": 1
+    },
+    {
      "id": "fx-all-hosts",
      "v": "v0.0.607",
      "title": "Unified Details rules tab on all 8 item hosts (Weapons, Armor, Gear, Species, Features, Talents, Actions, Effects)",

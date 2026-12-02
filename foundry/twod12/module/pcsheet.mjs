@@ -29,6 +29,7 @@ import { parseDmgMods, SUBS } from "./chatcards.mjs";
 import { creatureDamageLines } from "./ccdamage.mjs";
 import { damageBlockModel, damageBlockHtml } from "./dmglines.mjs";
 import { damageLineName } from "./sheetmodel.mjs";
+import { effectPolarity, effectWhat } from "./rulequery.mjs";
 /** Pure (v0.0.597): a Minion's ticks as boxes, the ones left first: [{ on }], one a tick (at least 1, at most 12). */
 export const tickCells = (left, max) => { const m = Math.min(12, Math.max(1, Math.trunc(Number(max)) || 1)), l = Math.max(0, Math.min(m, Math.trunc(Number(left)) || 0)); return Array.from({ length: m }, (_, i) => ({ on: i < l })); };
 const FREQ_WORD = { atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" };   // v0.0.418 (E2)
@@ -403,24 +404,27 @@ export async function pcModel(sheet, ctx) {
 
   const favRows = favs.map(id => a.items.get(id)).filter(i => i?.type === "action").map(i => ({ ...rowOf(i), showFq: true }));
 
-  // ---- Effects tab
+  // ---- Effects tab (strict 2-block Conditions / Effects layout; Pack 4: unified -/+ on all valued conditions, rule-driven tone & live text fallback)
   const conditions = [], ctexts = await conditionTexts();
   for (const c of ctx.conditions ?? []) {
     const e = c.id ? a.effects.get(c.id) : null;
     if (e?.getFlag?.(F, "wound")) continue;
     const base = String(c.name ?? "").replace(/\s+\d+$/, "").toLowerCase();
-    const raw = e ? (e.getFlag?.(F, "description") || e.description || e.getFlag?.(F, "hover") || ctexts[base] || "") : "";
+    const raw = e ? (e.getFlag?.(F, "description") || e.description || e.getFlag?.(F, "hover") || effectWhat(e) || ctexts[base] || "") : "";
     const text = e ? (await enrich(raw, a)) || esc(plainEnrichers(hoverOf(e.getFlag?.(F, "hover"), ""))) : esc(c.name === "Bloodied" ? "Your Vigor damage is at or past your Vigor. No effect by itself: Actions and features use it." : c.name === "Strained" ? "Your Resolve damage is at or past your Resolve. No effect by itself: Actions and features use it." : "");
-    conditions.push({ id: c.id ?? "", name: c.name, img: c.img, initial: c.name[0], text, pill: c.dur || "until removed", tone: "harm", counter: !!c.counter });
+    const tone = e ? (effectPolarity(e) === "buff" ? "good" : "harm") : "harm";
+    conditions.push({ id: c.id ?? "", name: c.name, img: c.img, initial: c.name[0], text, pill: c.dur || "until removed", tone, counter: !!c.counter, valued: !!(c.valued || c.counter) });
   }
   for (const w of wounds) for (const n of w.named) {
     const e = a.effects.get(n.id);
-    conditions.push({ id: n.id, name: n.name, img: e?.img, initial: "W", text: await enrich(e?.getFlag?.(F, "description") || e?.description || "", a), pill: `${w.check} Wound`, tone: "harm" });
+    conditions.push({ id: n.id, name: n.name, img: e?.img, initial: "W", text: await enrich(e?.getFlag?.(F, "description") || e?.description || "", a), pill: `${w.check} Wound`, tone: "harm", valued: false });
   }
   const effects = [];
   for (const x of ctx.fx?.effects ?? []) {
     const e = a.effects.get(x.id);
-    effects.push({ id: x.id, name: x.name, img: x.img, off: x.off, source: x.source, pill: x.dur, text: await enrich(e?.getFlag?.(F, "description") || e?.description || e?.getFlag?.(F, "hover") || "", a) });
+    const tone = e ? (effectPolarity(e) === "debuff" ? "harm" : "good") : "good";
+    const raw = e?.getFlag?.(F, "description") || e?.description || e?.getFlag?.(F, "hover") || (e ? effectWhat(e) : "") || "";
+    effects.push({ id: x.id, name: x.name, img: x.img, off: x.off, source: x.source, pill: x.dur, tone, text: await enrich(raw, a) });
   }
 
   // ---- Items tab
