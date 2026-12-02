@@ -1310,7 +1310,12 @@
 }
 
 /* v0.0.604: Direction 3 Start-of-the-Encounter Stack (.startstack inside .cc-card) */
+/* v0.0.613 (B3): the state ("in turn order, top first") goes under the title, which is no longer cut */
+.twod12-type .twod12.chat.cc.startstack .cc-card .cc-head {
+  flex-wrap: wrap;
+}
 .twod12-type .twod12.chat.cc.startstack .ss-sub {
+  flex: 1 0 100%;
   font-size: 11px;
   color: var(--ui-mute);
 }
@@ -1321,6 +1326,7 @@
   margin-top: 6px;
 }
 .twod12-type .twod12.chat.cc.startstack .ss-it {
+  display: block; /* v0.0.613 (B3): the legacy rx slab's flex row put the text beside the row */
   padding: 5px 7px;
   background: var(--ui-panel-2);
   border: 1px solid var(--ui-border);

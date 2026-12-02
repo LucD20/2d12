@@ -96,8 +96,7 @@ export async function bleedAtTurnEnd(actor, { onlyHalf = false } = {}) {
     const { comps, rolls } = await rollParts(parts.damage, false);
     const half = !!e.getFlag?.("twod12", "shakeHalf");
     if (half) halveComps(comps);
-    const attrs = (b.attrs?.length ? b.attrs : ["body", "instinct"]).map(a => (TWOD12.attributes[a] ?? a).slice(0, 2)).join("/");
-    const note = half ? `<i class="fa-solid fa-droplet-slash" aria-hidden="true"></i> Halved (Shake Off, Tier 2): it ends now.` : `<i class="fa-solid fa-hand" aria-hidden="true"></i> Ends with Shake Off (1 AP) and a ${esc(attrs)} Save, DC ${b.dc || 13}.`;
+    const note = half ? `<i class="fa-solid fa-droplet-slash" aria-hidden="true"></i> Halved (Shake Off, Tier 2): it ends now.` : "";   // v0.0.613 (playtest 24, M2: Lucas, remove "Ends with Shake Off ... Save, DC 13.")
     const { postCcDamage } = await import("./ccdamage.mjs");
     await postCcDamage({ actor: originActor(e), title: bleedText(b), groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: tok ? [{ uuid: tok.document.uuid, name: tok.name, tier: 0, g: 0 }] : [], rolls, originUuid: e.origin ?? "", note, noNl: true, traits: e.getFlag?.("twod12", "srcTraits") ?? [] });   // v0.0.612: the traits of the Action that gave it (Unburnt: your own [Fire, Spell] Lingering)
     if (half) await e.delete();

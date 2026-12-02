@@ -1626,9 +1626,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   if (it.marksTarget && game.user.targets.size) {
     try { await setQuarry(actor, [...game.user.targets][0], it.markKind ?? ""); } catch (e) { console.warn("twod12 | marking", e); }
-    // v0.0.532 (Lucas, playtest 11: "the chat card of these marks should have a 'Apply effect', so we can also do it manually"): the card keeps the
-    // button, for a mark that was missed or removed (it marks the creature targeted then, else the card's target)
-    try { if (cmsg) { const { postFollow } = await import("./followup.mjs"); await postFollow(cmsg, "fa-crosshairs", `${await enrich(`@Mark[${it.markKind ?? ""}]{Apply effect}`, item)} places the mark again by hand (on the creature targeted, else the card's).`); } } catch (e) { console.warn("twod12 | the mark's button", e); }
+    // v0.0.613 (playtest 24, M1: Lucas, remove the line): no follow-up line with an Apply effect after a mark lands (the Situational tab's Marks entry removes it; a missed mark is placed again from the card with no target)
   }
   // v0.0.418 (playtest 5, G4: Judge with no target did nothing): used with no target, it asks on the map (click the creature's token); skipped,
   // the card keeps an Apply Effect button that marks the creature targeted when it is clicked

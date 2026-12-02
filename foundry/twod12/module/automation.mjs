@@ -404,9 +404,8 @@ export function bindTriggerCard(msg, html) {
   if (!meta || meta.status !== "open") return;
   const el = html instanceof HTMLElement ? html : html?.[0];
   if (!el?.querySelector) return;
-  el.querySelectorAll("[data-trig-fade]").forEach(f => {
-    f.addEventListener("click", () => f.classList.toggle("open"));
-  });
+  // v0.0.613 (playtest 24, B5: Judge's "the Judged creature went down" card, "clicking to see more does nothing"): the fade is opened by
+  // twod12.mjs's document-wide .cc-fade handler; this card's own toggle ran first and that one closed it again in the same click
   const settle = async (status, settledText = "") => {
     const next = { ...meta, status };
     const content = triggerCardHtml({ ...next, settledText });

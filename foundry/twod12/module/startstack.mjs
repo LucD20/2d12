@@ -55,7 +55,7 @@ export function stackHtml(st) {
     const card = r.itemId ? `<button type="button" class="ui-btn ui-btn-outline ss-card" data-ss="card" data-i="${i}" aria-label="See the card">${fa("fa-regular fa-id-card")}</button>` : "";
     const gm = r.state === "now" ? `<span class="ss-gmb ss-gm"><button type="button" class="ui-btn ui-btn-ok ss-act" data-ss="done" aria-label="Done">${fa("fa-solid fa-check")}</button><button type="button" class="ui-btn ui-btn-outline ss-act" data-ss="skip" aria-label="Skip">${fa("fa-solid fa-forward")}</button></span>` : "";
     const desc = r.desc && r.state !== "done" && r.state !== "skip"
-      ? `<div class="cc-effect ss-desc"><div class="cc-fade" data-ss-fade="1"><div class="cc-fade-in">${esc(r.desc)}</div><span class="cc-fade-more">More</span></div></div>`
+      ? `<div class="cc-effect ss-desc"><div class="cc-fade" data-ss-fade="1"><div class="cc-fade-in">${r.desc}</div><span class="cc-fade-more">More</span></div></div>`
       : "";
     return `<div class="ss-it ${r.state}${n === 0 ? " top" : ""}" data-i="${i}"><div class="ss-row">${before ? `<span class="ss-grip ss-gm" aria-label="Drag to change the order">${fa("fa-solid fa-grip-vertical")}</span>` : ""}<span class="ss-num">${n + 1}</span>${face(r)}<b class="ss-nm">${esc(r.name)}</b>${mark}<span class="ss-btns">${use}${card}${gm}</span></div>${desc}</div>`;
   }).join("");
@@ -69,6 +69,13 @@ export function stackHtml(st) {
 /* ---------------------------------------------------------------- Foundry */
 
 const itemDesc = item => String(item?.system?.effect || item?.system?.description || item?.system?.summary || "").trim();
+// v0.0.613 (playtest 24, B3: "completely broken"): the row's text is the item's HTML (Judge's description is "<p><b>Judged:</b> ..."); v0.0.605 escaped
+// it, so the card showed the tags as text. It is enriched once here (as the trigger cards' text is) and drawn as HTML.
+async function richDesc(item) {
+  const raw = itemDesc(item);
+  if (!raw) return "";
+  try { const TE = foundry.applications?.ux?.TextEditor?.implementation; return TE?.enrichHTML ? await TE.enrichHTML(raw, { relativeTo: item }) : raw; } catch (e) { return raw; }
+}
 
 /** The combat starts: the "At the start of an encounter" messages of every combatant, in the turn order, as one stack card (none: no card). */
 export async function postStartStack(combat) {
@@ -84,14 +91,14 @@ export async function postStartStack(combat) {
       const text = String(m.text ?? "").replace(/\{name\}/g, a.name).replace(/\{mark\}/g, "?");
       rows.push({ actorUuid: a.uuid, name: String(c.name ?? a.name).replace(/\s*\([^()]*\)\s*$/, "").trim() || a.name,
         img: c.token?.texture?.src ?? c.img ?? a.img ?? "", disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1),
-        source: m.source ?? "", action: m.action ?? "", ap: m.action ? Number(m.ap) || 0 : "", itemId: item?.id ?? "", text, desc: itemDesc(item) });
+        source: m.source ?? "", action: m.action ?? "", ap: m.action ? Number(m.ap) || 0 : "", itemId: item?.id ?? "", text, desc: await richDesc(item) });
     }
     // v0.0.453 (playtest 6: both Paladins forgot to Judge when the encounter started): Judge's 0 AP use (at the start of an encounter) is a row too
     for (const j of (a.items ?? []).filter(i => i.type === "action" && i.system?.markKind === "judge")) {
       // v0.0.462 (Lucas, checklist v0.0.459: "each Judge is triggering twice"): not when the creature's own start-of-encounter messages already have it
       if (rows.some(r => r.actorUuid === a.uuid && String(r.action).trim().toLowerCase() === j.name.toLowerCase())) continue;
       rows.push({ actorUuid: a.uuid, name: String(c.name ?? a.name).replace(/\s*\([^()]*\)\s*$/, "").trim() || a.name, img: c.token?.texture?.src ?? c.img ?? a.img ?? "",
-        disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1), source: j.name, action: j.name, ap: 0, itemId: j.id, text: `${a.name} can ${j.name} a creature (0 AP, at the start of the encounter).`, desc: itemDesc(j) });
+        disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1), source: j.name, action: j.name, ap: 0, itemId: j.id, text: `${a.name} can ${j.name} a creature (0 AP, at the start of the encounter).`, desc: await richDesc(j) });
     }
   }
   if (!rows.length) return null;
@@ -183,7 +190,8 @@ export function bindStartStack(msg, html) {
   const st = msg?.getFlag?.(F, "startStack");
   if (!el || !st) return;
   if (!game.user.isGM) el.querySelectorAll(".ss-gm").forEach(b => b.remove());
-  el.querySelectorAll("[data-ss-fade]").forEach(f => f.addEventListener("click", () => f.classList.toggle("open")));
+  // v0.0.613 (playtest 24, B3 / B5): no click handler of its own on the "More" fade: twod12.mjs's document-wide one opens every .cc-fade, and a
+  // second toggle here closed it again in the same click (More did nothing)
   el.querySelectorAll("[data-ss]").forEach(b => b.addEventListener("click", ev => {
     ev.preventDefault(); ev.stopPropagation();
     const k = b.dataset.ss;
