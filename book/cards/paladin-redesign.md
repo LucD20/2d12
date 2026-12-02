@@ -1329,3 +1329,10 @@ Every card in its final text, in the order a character gains them. **Numbers:** 
 > **3 AP:** as the 2 AP Version, with 1 more Smite die on every Tier (on top of the 4). **Afterglow:** the target sheds Bright light 2 and is Vulnerable 1 (1 round).
 
 **Assumptions:** Afterglow on every Tier (Smite lands even on a Tier 1); the light lasts as long as the Vulnerable (1 round). **Watch:** Vulnerable doesn't add up with Demoralize's Vulnerable 1 (a condition with a value keeps the higher), so the two Paladins' cards overlap on the same target.
+
+
+## Binding Light's 3 AP Version (DECIDED, Lucas, 2026-12-02: A; class charter rule 10)
+
+**Why:** the Hallmark review for Versions (Lucas: "Binding light maybe"). Today's card: Round, 2 AP, Signature vs. Armor Defense; Tier 1 [R] 1d6 Ho; Tier 2 [V] 1[W] + [Mod] + [R] 1d6 Ho, Immobilized (1 round); Tier 3 [V] 1[W] + [Mod] + [R] 1d8 Ho, Immobilized (1 round). About 8.8 damage (Aveline), Immobilized 72% of the time [Claude's count].
+
+**Decided (A):** **3 AP:** as the 2 AP Version, but **the Immobilized lasts until the target Breaks Free** instead of 1 round (chains of light: a rule bent, no number added). Break Free is the one Move Action an Immobilized creature can use, a Check against the Action DC (11 + the Modifier Binding Light used: Chapter 1). Worth: about one enemy AP and a roll, about 5 [judgment]. **Watch in a playtest:** an Elite held for several rounds (each try costs it an AP and a roll). Rejected: B (Immobilized on every Tier), C (Immobilized and Staggered), D (a second, adjacent creature Immobilized), E (a 1 AP hold, no damage), F (no Version). Not yet in the book or Foundry.
