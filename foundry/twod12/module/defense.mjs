@@ -81,6 +81,8 @@ export function steadinessOf(actor) {
 /** Which Defense an Action faces: { type: "vs", key } | { type: "armor" } | { type: "ward" } | null. src: rollSource() of the user. */
 export function defenseOf(item, src = null, rolledAttr = "") {
   if (item.system.vs === "action") return null;   // the core rework B11: Break Free rolls against the Action DC of what holds it (actions.mjs sets it)
+  if (item.system.vs === "armor") return { type: "armor" };   // v0.0.613 (B15): the card names its Defense (Heartfire, Fire Bolt: Power vs. Armor Defense)
+  if (item.system.vs === "ward") return { type: "ward" };
   const vs = item.system.vs === "roll" ? (rolledAttr || "body") : item.system.vs;
   if (vs) return { type: "vs", key: vs };
   if (!src) return null;

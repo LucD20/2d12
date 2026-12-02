@@ -181,7 +181,9 @@ export function cardSystem(c, resolve = s => s) {
   if (sys.distance === undefined) delete sys.distance;   // an Action with an Area places it from its areaCfg (within or the weapon's range)
   if (area) sys.areaCfg = area.cfg;
   if (aura) sys.area = c.area.trim();
-  const vs = c.foundry?.vs !== undefined ? c.foundry.vs : vsKey(c.vs); if (vs) sys.vs = vs;   // v0.0.520: foundry.vs, when a button reads the book's Vs. (Shake Off: "")
+  const vs = c.foundry?.vs !== undefined ? c.foundry.vs : vsKey(c.vs); if (vs) sys.vs = vs;
+  // v0.0.613 (playtest 24, B15): a card whose Attack line names a Defense its traits wouldn't give (Heartfire, Fire Bolt: Power vs. Armor Defense)
+  else if (/^(AD|WD)$/i.test(String(c.vs ?? "").trim())) { const t = c.traits ?? [], dflt = t.includes("weapon") ? "AD" : t.includes("power") ? "WD" : t.includes("signature") || t.includes("arms") ? "AD" : ""; if (dflt && dflt !== c.vs.toUpperCase()) sys.vs = c.vs.toUpperCase() === "AD" ? "armor" : "ward"; }   // v0.0.520: foundry.vs, when a button reads the book's Vs. (Shake Off: "")
   if (c.escalation) sys.escalation = c.escalation;
   if (c.ranks) sys.ranks = c.ranks;   // v0.0.604: a spell's ranks (its bar)
   if (isReaction(c)) { sys.reaction = true; sys.reactionKind = c.interrupt ? "interrupt" : "trigger"; sys.trigger = stripLinks(c.interrupt ?? c.trigger); }

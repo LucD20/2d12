@@ -346,7 +346,7 @@ export const TWOD12 = {
   pcDamageVsDefense: { 11: 27.0, 12: 25.2, 13: 23.3, 14: 21.3, 15: 19.2, 16: 17.3 },
   cardColors: { weapon: "#d6b53f", default: "#9c9c9c" },
   movementActions: { walk: "Walk", fly: "Fly", swim: "Swim", climb: "Climb", crawl: "Crawl", burrow: "Burrow" },
-  vsChoices: { "": "None (DC 13)", action: "The Action DC of what holds you (Break Free)", roll: "The attribute rolled (Body or Instinct...)", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
+  vsChoices: { "": "None (DC 13)", armor: "Armor Defense", ward: "Ward Defense", action: "The Action DC of what holds you (Break Free)", roll: "The attribute rolled (Body or Instinct...)", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
   // Collision when Pushed: unused squares of the push x damage per square (Body). A wall hurts the pushed creature; a creature hurts both.
   collision: { wall: 2, creature: 1 },
   baseDC: 13,
@@ -734,6 +734,8 @@ export function vsText(d, { src = null, fists = false, rolls = null } = {}) {
   if (d?.traits?.has?.("save") && d?.vs && d.vs !== "roll") return `${TWOD12.attributes[d.vs] ?? d.vs} Save`;   // a Save Action: "Instinct Save"
   if (d?.vs === "action") return "Action DC";   // the core rework B11: Break Free's Check
   if (d?.vs === "roll") return ATTR_KEYS.filter(k => d.traits?.has?.(k)).map(k => TWOD12.attributes[k]).join(" or ") || "the attribute rolled";
+  if (d?.vs === "armor") return "AD";   // v0.0.613 (B15): the card names its Defense (Heartfire: Power vs. Armor Defense)
+  if (d?.vs === "ward") return "WD";
   if (d?.vs) return TWOD12.attributes[d.vs] ?? "";
   // Every Action that rolls has a Vs. entry (Versus): AD for Weapon Actions and Fists, WD for Power Actions,
   // the Defense of its Modifier for a Signature Action, and DC 13 for an Action that faces none of these.
