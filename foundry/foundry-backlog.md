@@ -14,6 +14,25 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.604: each damage line notes "(N exploded)", the analysis report counts "Exploding dice: X of Y" by creature, each roll once: `enclog.mjs explodedOf`, `ccdamage.mjs`; t354) Explosions in the Encounter Log (Lucas, 2026-12-01: "lets keep as is and apply explosion tracking to the log"; he asked: "on damage, does the encounter report keep track of explosions?" It doesn't: the damage card marks each exploded die (`dmgcard.mjs`, `d.ex`), but `enclog.mjs` logs only each instance's total).** Each damage line notes its explosions ("Ogre takes 14 Fi (1 exploded)"), and the analysis export counts them (dice rolled, dice that exploded, per creature). For watching the Sorcerer's three exploding dice (Heartfire's Tier 3) against the weapons'.
 - [ ] **Left for later (v0.0.604):** ranks of Paths and Schools on the sheet and a spell's ranks checked (Mastery for magic is not written); Overcast's stretches (none usable at rank 1); Stoke's dice on a Save spell or a spell with no Tiers; Surge outside an encounter and armor's Surge cost (not written).
 
+## PLAYTEST 23 (2026-12-01, on v0.0.604; NOT BUILT: Lucas, "Dont apply anything, log bug fixes and improvements"; the review: `book/playtest-23.md`)
+
+**Bugs**
+- [ ] **Surge and Fireblood broke Token HUD formatting** (`hud.mjs`, `hud.css`): adding Surge and Fireblood to the HUD stat strip overflows/breaks the layout.
+- [ ] **PC sheet still opens in Light mode in Dark mode** (`theme.mjs`): user is in Dark mode, yet PC sheets still open light (check Applications vs. Interface color scheme binding / `ensureWindowTheme`).
+- [ ] **Double horizontal line at the bottom of Stoke / Judged cards** (`cards-chat.css` / `chatcards.mjs`): two rules stacked at the end of the card (same family as v0.0.597's Harrying Shot double rule).
+- [ ] **Stoke `1dE` inline coloring:** only `[V]1` is colored red, while `dE` stays uncolored (`config.mjs` / `gen.mjs` damage highlighting regex doesn't capture `dE`).
+- [ ] **Multi-target Roll Dialog (`Cleaving Arc`) target row starts in the middle of the screen** (`rolldlg.mjs`, `items-dialogs.css`): `> [image] Name` is misaligned/centered instead of left-aligned.
+- [ ] **Roll Dialog Critical label breaks mid-word** (`rolldlg.mjs`, `items-dialogs.css`): `"Critical"` wraps onto two lines (`Criti` / `cal You make a...`).
+- [ ] **Hazardous Terrain still shows `"2 round"` at the end of Round 2** (`zone.mjs` / `hazard.mjs` / `zonetip.mjs`): should display remaining rounds left, not the static initial duration.
+- [ ] **Burning Ground does not deal damage on placement** (`zone.mjs`, `hazard.mjs`): `[HT: Entering, Turn]` is supposed to trigger on creatures inside the area when it appears (`createRegion` / Entering-on-appear); did not fire on placement in Playtest 23. *(Note: `Turn` is end-of-turn by the book, not start-of-turn.)*
+- [ ] **Encounter Log edge cases spotted in Playtest 23:** Durgan's final Round 4 turn (ending combat) is missing its `[AP 4/4]` tag; OW2 Round 1 logged `Charge vs OW1` (target mismatch).
+
+**Improvements**
+- [ ] **Token HUD — Move & upgrade Surge:** move Surge up to the right of Portrait + Name, make it clearer/more prominent, and make it **clickable** to edit and show a change log (what spent it, raised it, or edited it manually).
+- [ ] **Token HUD — Move Fireblood off the stat strip:** display Fireblood as an **Effect on the token** or in the **Situational tab** instead of crowding the HUD stats.
+- [ ] **Token HUD — Add core stats:** display **Speed, Reach, Size, and Steadiness** on the Token HUD.
+- [ ] **Roll Dialog — Critical subtitle layout:** format `Critical` as a clean subtitle header above the indented effect line (keeping the background tint and vertical accent bar).
+
 ## PLAYTEST 22 (2026-12-01, on v0.0.600; built in v0.0.602 (was NOT BUILT: Lucas, "Dont make anything yet"); the review: `book/playtest-22.md`)
 - [x] **(v0.0.602: a Save card on several creatures keeps one layout from the first click to the last, `chatcards.mjs saveCardHtml` + `cards-chat.css`: the Tier lines stay (a rolled Tier's line takes its damage, a Tier nobody got dimmed), each creature keeps its row in the order targeted (Roll, then its Tier and total, then Apply), one row height; the card's height and its top buttons stay put; folds after the last Apply as before; a one-target card unchanged; t352, checklist `save-steady`; unverified in Foundry)** **War Howl's chat card jumps:** three clicks; after "Roll all" the card shrinks and the Damage button moves down, then up again after Damage. Keep the buttons at the top, where they start.
 - [x] **(v0.0.602: `move.mjs stowActorOf`: an unlinked token's own actor while the token is on its scene, else the world actor only while `game.actors` has it; otherwise no question, and a document gone mid-question is skipped quietly; t352, checklist `evade-stow-gone`)** **Console: "twod12 | stow after Evade Error: The Actor zH3W5YFjKMzGeIki does not exist in actors"** (`move.mjs promptStowAfter`, `fromUuid`): guard a stow prompt whose actor is gone (a token's synthetic actor or a deleted one).
