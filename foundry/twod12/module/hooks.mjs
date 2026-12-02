@@ -1,7 +1,8 @@
 // Pack 3 (v0.0.607, Effects Unification): retired FeatureData.hooks and activeHooks.
 // Queries canonical rules via rulequery.mjs (modact, moment, act with gate.turnMove / filter.basic) and keeps turn/move state tracking.
 import { effectEnds, effectRules, rulesOfKind } from "./rulequery.mjs";
-import { filterMatches } from "./fxrules.mjs";
+import { filterMatches, lineState } from "./fxrules.mjs";
+export { lineState };   // v0.0.614: the card line a Basic Action line rule writes into (its gate's Target state)
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 
 /** Pure: does a gated rule work at this Escalation (rung 0: always)? */
@@ -17,7 +18,7 @@ export function effectiveAp(actor, item, v) {
 }
 /** Canonical `modact` (`basicLine`) rules targeting a Basic Action (default: basicWeaponAttack). */
 export function basicLineRules(actor, basicKey = "basicWeaponAttack") {
-  return rulesOfKind(actor, "modact")
+  return rulesOfKind(actor, "modact", { targetAsLine: true })
     .filter(({ rule: r }) => r.mode === "basicLine" && (!r.targetBasic || r.targetBasic === basicKey))
     .map(({ rule, effect }) => ({ rule, item: effect }));
 }

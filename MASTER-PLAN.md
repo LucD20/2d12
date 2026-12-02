@@ -25,7 +25,7 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 
 ## 0. Before anything is built (2026-12-02)
 
-1. **Done: v0.0.612** (the merge pack) and **v0.0.613** (pack 613, released from `pack-613`: playtest 24's fixes and the cards decided on 2026-12-02, the book first; HANDOFF has the summary). **Next for Lucas: the checklist on v0.0.614** (a new world; the State decision in foundry-backlog "THE CHECKLIST ON v0.0.612"), **then playtest 25** with the new Versions, Cinder Stride and Stoke's 1d8!.
+1. **Done: v0.0.612** (the merge pack) and **v0.0.613** (pack 613, released from `pack-613`: playtest 24's fixes and the cards decided on 2026-12-02, the book first; HANDOFF has the summary). **Next for Lucas: the checklist on v0.0.615** (a new world), **then playtest 25** with the new Versions, Cinder Stride and Stoke's 1d8!.
 2. **Open from playtest 24:** B14's two lines (Dying Flare's Tier 2 line, the last turn's [AP 4/4]: Lucas sends the `[twod12 B14]` console lines); B2 and turn-tracker if the checklist fails them again; Terrain control (Talents, spells).
 
 ## 4. Then, in this order unless Lucas says otherwise

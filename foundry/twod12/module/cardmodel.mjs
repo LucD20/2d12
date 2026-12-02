@@ -11,7 +11,7 @@ import { distanceShort } from "./sheetmodel.mjs";
 import { rollSource } from "./rollsource.mjs";
 import { tierLabel } from "./cardview.mjs";
 import { tierOfLabel } from "./util.mjs";
-import { basicLineRules } from "./hooks.mjs";
+import { basicLineRules, lineState } from "./hooks.mjs";
 
 export const MODE_NAME = { weapon: "Weapon mode", power: "Power mode" };
 const ROLL_WORDS = ["signature", "arms", "power", "body", "mind", "appeal", "instinct"];   // v0.0.541: Arms is the roll (Weapon only needs a weapon)
@@ -103,10 +103,10 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   const SL = { ...(it.stateLines ?? {}) };
   const bLines = actor && (item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic) === "basicWeaponAttack" ? basicLineRules(actor) : [];
   for (const { rule: r } of bLines) {
-    if (r.state && r.lineText && !r.spendDice) SL[r.state] = SL[r.state] ? `${SL[r.state]} ${r.lineText}` : r.lineText;
-    if (Number(r.extraD) > 0 && (r.state === "strainedBefore" || r.state === "bloodiedBefore")) {
+    const st = lineState(r); if (st && r.lineText && !r.spendDice) SL[st] = SL[st] ? `${SL[st]} ${r.lineText}` : r.lineText;
+    if (Number(r.extraD) > 0 && (st === "strainedBefore" || st === "bloodiedBefore")) {
       const txt = `On a Tier ${Number(r.extraDTier) || 3}, this Action deals ${Math.max(1, Number(r.extraD) || 1)}[D] more.`;
-      SL[r.state] = SL[r.state] ? `${SL[r.state]} ${txt}` : txt;
+      SL[st] = SL[st] ? `${SL[st]} ${txt}` : txt;
     }
   }
   for (const [k, label] of [["bloodiedBefore", "Bloodied"], ["strainedBefore", "Strained"]]) if (String(SL[k] ?? "").trim()) top.push(L(label, SL[k], "rich"));

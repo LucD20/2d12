@@ -196,6 +196,11 @@ export function refValues(actor) {
 export const GATE_STATES = { "": "Any state", bloodied: "Bloodied", strained: "Strained" };
 export const GATE_TURN_MOVES = { "": "Any turn state", movedSinceStrike: "Moved since last Strike this turn", stayedThisTurn: "Hasn't left square this turn", alternatedStrike: "Alternated Melee / Ranged Strike" };
 
+/** v0.0.614: the gate's Target state options (the Basic Action line's State moved here). */
+export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll" };
+const TARGET_CLAUSE = { bloodied: "against a Bloodied target", strained: "against a Strained target", bloodiedBefore: "against a target already Bloodied when you roll", strainedBefore: "against a target already Strained when you roll" };
+/** v0.0.614: the card line a Basic Action line rule writes into ("strained", "strainedBefore", ...): its gate's Target state. */
+export const lineState = r => normGate(r?.gate, r ?? {}).targetState;
 /** Shared optional "When it works" conditional gate on every rule. Syncs with legacy top-level minEsc / sees / origin. */
 export function normGate(g = {}, r = {}) {
   const src = g && typeof g === "object" ? g : {};
@@ -204,7 +209,10 @@ export function normGate(g = {}, r = {}) {
   const sees = !!(src.sees ?? r.sees);
   const origin = String(src.origin ?? r.origin ?? "");
   const selfState = ["", "bloodied", "strained"].includes(src.selfState) ? src.selfState : "";
-  const targetState = ["", "bloodied", "strained"].includes(src.targetState) ? src.targetState : "";
+  // v0.0.614 (Lucas: "Yes, move State to the gate"): the Basic Action line's own State is the gate's Target state; "Before" = the target was
+  // already Bloodied / Strained when the roll is made (Steady Draw), which is what the gate checks anyway (it reads the target before the roll)
+  const legacy = r?.kind === "modact" && TARGET_STATES[r?.state] ? r.state : "";
+  const targetState = TARGET_STATES[src.targetState] ? src.targetState : legacy;
   const turnMove = ["", "movedSinceStrike", "stayedThisTurn", "alternatedStrike"].includes(src.turnMove) ? src.turnMove : "";
   const hasCond = String(src.hasCond ?? "").trim();
   const lacksCond = String(src.lacksCond ?? "").trim();
@@ -219,7 +227,7 @@ export function gateSummary(gIn, ctx = {}) {
   if (g.minEsc) bits.push(`Esc ${g.minEsc}+`);
   if (g.sees) bits.push(`sees ${g.origin ? (ctx.names?.[g.origin] ?? ORIGIN(ctx)) : ORIGIN(ctx)}`);
   if (g.selfState) bits.push(`while ${cap(g.selfState)}`);
-  if (g.targetState) bits.push(`vs ${cap(g.targetState)}`);
+  if (g.targetState) bits.push(`vs ${TARGET_STATES[g.targetState] ?? cap(g.targetState)}`);
   if (g.turnMove) bits.push({ movedSinceStrike: "moved since Strike", stayedThisTurn: "stayed in square", alternatedStrike: "alternated Strike" }[g.turnMove]);
   if (g.hasCond) bits.push(`has ${g.hasCond}`);
   if (g.lacksCond) bits.push(`not ${g.lacksCond}`);
@@ -228,7 +236,7 @@ export function gateSummary(gIn, ctx = {}) {
 export function gateClause(gIn, ctx = {}) {
   const g = normGate(gIn), parts = [];
   if (g.selfState) parts.push(`while ${cap(g.selfState)}`);
-  if (g.targetState) parts.push(`against a ${cap(g.targetState)} target`);
+  if (g.targetState) parts.push(TARGET_CLAUSE[g.targetState] ?? `against a ${cap(g.targetState)} target`);
   if (g.turnMove === "movedSinceStrike") parts.push("after moving since their last Strike this turn");
   else if (g.turnMove === "stayedThisTurn") parts.push("while they haven't left their square this turn");
   else if (g.turnMove === "alternatedStrike") parts.push("after alternating Melee and Ranged Strikes this turn");
@@ -248,8 +256,9 @@ export function ruleActive(ruleIn, ctx = {}) {
   if (g.sees && ctx.seesOrigin === false) return false;
   if (g.selfState === "bloodied" && !ctx.selfBloodied) return false;
   if (g.selfState === "strained" && !ctx.selfStrained) return false;
-  if (g.targetState === "bloodied" && !ctx.targetBloodied) return false;
-  if (g.targetState === "strained" && !ctx.targetStrained) return false;
+  // v0.0.614: a Basic Action line's Target state is the card line it writes (the card says "Strained: ..."), not a test: its query passes targetAsLine
+  if (!ctx.targetAsLine && /^bloodied/.test(g.targetState) && !ctx.targetBloodied) return false;
+  if (!ctx.targetAsLine && /^strained/.test(g.targetState) && !ctx.targetStrained) return false;
   if (g.turnMove === "movedSinceStrike" && !ctx.movedSinceStrike) return false;
   if (g.turnMove === "stayedThisTurn" && !ctx.stayedThisTurn) return false;
   if (g.turnMove === "alternatedStrike" && !ctx.alternatedStrike) return false;
@@ -298,7 +307,7 @@ const DEFAULTS = {
     filter: { all: [], any: [], not: [] }, minAp: 0, oncePerTurn: false, valMode: "set", val: 1, valMax: 0, notOnRelease: false }),
   grant: () => ({ item: "", itemName: "", itemType: "", valued: false, src: "", val: 1, valMode: "set", origin: "", when: "lasts", amode: "has", uses: 1, ap: 0, bbn: 0, bbk: "boons", distinct: false, wait: false, asR: false,
     riders: [], pool: "any", sub: "", tag: "", msg: { on: false, to: "owners", text: "" } }),
-  modact: () => ({ mode: "mastery", targetBasic: "basicWeaponAttack", state: "", lineText: "", extraD: 0, extraDTier: 3, spendAp: 0, spendPer: "encounter", spendDice: "", spendTiers: [2, 3],
+  modact: () => ({ mode: "mastery", targetBasic: "basicWeaponAttack", lineText: "", extraD: 0, extraDTier: 3, spendAp: 0, spendPer: "encounter", spendDice: "", spendTiers: [2, 3],
     markKind: "", fromAp: 1, toAp: 0, squares: 1, weapon: "fists", gl: "loses", prop: "nonthreatening", mprop: "projectile", mval: 3, spec: "", whenUse: "always", critical: "", effects: "" }),
   limit: () => ({ noReactions: "", blockActions: { on: false, traits: [], basic: [], exceptBasic: [] }, blockDrag: false, moveDir: "", moveHow: "difficult", allTerrainDifficult: false, passCreatures: false, noCreatureDt: false, noConsumables: false, sees: false, origin: "" }),
   sense: () => ({ sight: "", perceiveShift: 0, shiftWho: "enemies", shiftExcludeOrigin: true, light: { on: false, bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 } }),
@@ -384,7 +393,7 @@ export function normRule(r) {
   } else if (kind === "modact") {
     x.mode = ["basicLine", "apCost", "evadeMore", "weaponProp", "mastery", "actionText"].includes(x.mode) ? x.mode : "mastery";
     x.targetBasic = String(x.targetBasic ?? "basicWeaponAttack");
-    x.state = ["", "bloodied", "strained", "strainedBefore", "bloodiedBefore"].includes(x.state) ? x.state : "";
+    delete x.state;   // v0.0.614: moved to the gate's Target state (normGate reads an old one)
     x.lineText = String(x.lineText ?? ""); x.extraD = clamp(x.extraD, 0, 4); x.extraDTier = clamp(x.extraDTier || 3, 1, 3);
     x.spendAp = clamp(x.spendAp, 0, 4); x.spendPer = x.spendPer === "round" ? "round" : "encounter";
     x.spendDice = String(x.spendDice ?? ""); x.spendTiers = tiersOf(x.spendTiers ?? [2, 3]);
@@ -876,10 +885,9 @@ export function sentence(rIn, ctx = {}) {
       else if (r.mode === "evadeMore") s = `Evade moves +${plural(r.squares, "square")}`;
       else if (r.mode === "apCost") s = `⟦a:${r.spec || basicLabel(r.targetBasic)}⟧${r.markKind ? ` (${r.markKind})` : ""} costs ${r.toAp} AP instead of ${r.fromAp} AP`;
       else if (r.mode === "basicLine") {
-        const stLab = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Before Bloodied", strainedBefore: "Before Strained" }[r.state] ?? cap(r.state);
         const line = String(r.lineText ?? "").replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
         const bits = [line, r.extraD ? `+${r.extraD}[D] on T${r.extraDTier}` : "", r.spendAp ? `spend ${r.spendAp} AP (1/${r.spendPer}) for +${r.spendDice || "dice"}` : ""].filter(Boolean);
-        s = `Adds to ⟦a:${basicLabel(r.targetBasic)}⟧${r.state ? ` (${stLab})` : ""}: ${bits.join("; ") || "…"}`;
+        s = `Adds to ⟦a:${basicLabel(r.targetBasic)}⟧: ${bits.join("; ") || "…"}`;   // v0.0.614: its state is the gate's clause
       } else {
         const bits = [r.critical ? `Critical: ${r.critical}` : "", r.effects].filter(Boolean);
         s = `Modifies ⟦a:${r.spec || "matching Actions"}⟧${r.whenUse === "outOfTurn" ? " (out of turn)" : ""}: ${bits.join("; ") || "…"}`;
@@ -983,7 +991,7 @@ export function ruleLabel(rIn, ctx = {}) {
       else if (r.mode === "mastery") t = `Starting Mastery ${r.mval}`;
       else if (r.mode === "evadeMore") t = `Evade +${plural(r.squares, "square")}`;
       else if (r.mode === "apCost") t = `${r.spec || basicLabel(r.targetBasic)} (${r.toAp} AP)`;
-      else if (r.mode === "basicLine") t = `${basicLabel(r.targetBasic)}${r.state ? ` (${({ bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Before Bloodied", strainedBefore: "Before Strained" })[r.state] ?? cap(r.state)})` : ""}`;
+      else if (r.mode === "basicLine") t = `${basicLabel(r.targetBasic)}${lineState(r) ? ` (${TARGET_STATES[lineState(r)]})` : ""}`;
       else t = `Modify ${r.spec || "Action"}`;
       break;
     case "limit": {

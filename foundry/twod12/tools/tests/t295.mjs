@@ -38,7 +38,7 @@ console.log("NPC Fists gets Weapon Modifier on T2/T3:", src("module/actions.mjs"
 console.log("--- Class basicLine canonical rules (Sworn Blade, Steady Draw)");
 const docOf = (type, name) => [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.type === type && d.name === name);
 const sworn = docOf("feature", "Sworn Blade"), steady = docOf("feature", "Steady Draw");
-console.log("Sworn Blade rules:", JSON.stringify(sworn?.system?.rules?.map(r => [r.kind, r.mode, r.targetBasic, r.state])), "| Steady Draw rules:", JSON.stringify(steady?.system?.rules?.map(r => [r.kind, r.mode, r.targetBasic, r.state, r.extraD, r.spendDice])));
+console.log("Sworn Blade rules:", JSON.stringify(sworn?.system?.rules?.map(r => [r.kind, r.mode, r.targetBasic, r.gate?.targetState])), "| Steady Draw rules:", JSON.stringify(steady?.system?.rules?.map(r => [r.kind, r.mode, r.targetBasic, r.gate?.targetState, r.extraD, r.spendDice])));
 const baItem = { name: BASIC_ACTIONS.basicWeaponAttack.name, system: { ...BASIC_ACTIONS.basicWeaponAttack, traits: new Set(BASIC_ACTIONS.basicWeaponAttack.traits) }, flags: { twod12: { basic: "basicWeaponAttack" } } };
 const palActor = { system: { escalation: 1 }, items: [sworn] }, arcActor = { system: { escalation: 1 }, items: [steady] };
 console.log("Paladin Basic Attack card lines:", CM.modelLabels(CM.cardModel(baItem, { actor: palActor })).join(" | "));

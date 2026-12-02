@@ -97,7 +97,7 @@ function gateHtml(r, m, host) {
     ["Vision", tog("gate.sees", g.sees, "While they see the origin")],
     g.sees ? ["Origin", originChip(m, "gate.origin", g.origin)] : null,
     ["Bearer state", seg("gate.selfState", g.selfState, [["", "Any"], ["bloodied", "Bloodied"], ["strained", "Strained"]], "w")],
-    ["Target state", seg("gate.targetState", g.targetState, [["", "Any"], ["bloodied", "Bloodied"], ["strained", "Strained"]], "w")],
+    ["Target state", seg("gate.targetState", g.targetState, [["", "Any"], ...Object.entries(R.TARGET_STATES)], "w")],   // v0.0.614: "before the roll" too
     ["Turn state", sel("gate.turnMove", g.turnMove, Object.entries(R.GATE_TURN_MOVES), "Turn state")],
     ["Has condition", text("gate.hasCond", g.hasCond, "Optional (e.g. Prone)", "wide")],
     ["Lacks condition", text("gate.lacksCond", g.lacksCond, "Optional (e.g. Frightened)", "wide")]
@@ -309,7 +309,8 @@ function modactPane(r) {
   const rows = [["Modifies", seg("mode", r.mode, [["basicLine", "Basic Action line"], ["apCost", "AP cost"], ["evadeMore", "Evade distance"], ["weaponProp", "Weapon property"], ["mastery", "Starting Mastery"], ["actionText", "Action text"]], "g")]];
   if (r.mode === "basicLine") {
     rows.push(["Basic Action", sel("targetBasic", r.targetBasic, BASIC_OPTS.slice(1), "Basic Action")]);
-    rows.push(["State", sel("state", r.state, [["", "Always"], ["bloodied", "While Bloodied"], ["strained", "While Strained"], ["bloodiedBefore", "Before Bloodied"], ["strainedBefore", "Before Strained"]], "State")]);
+    // v0.0.614 (Lucas: "Yes, move State to the gate"): which line of the card it writes into is the gate's Target state (When it works)
+    rows.push(["Card line", `<span class="fr-m">${esc(R.TARGET_STATES[R.lineState(r)] ?? "None")}: set in When it works, Target state</span>`]);
     rows.push(["Line text", text("lineText", r.lineText, "Shown on the Basic Action card", "wide")]);
     rows.push(["Extra [D]", `${step("extraD", r.extraD, 0, 4)} <span class="fr-m">extra dice on Tier</span> ${step("extraDTier", r.extraDTier, 1, 3)}`]);
     rows.push(["Spend AP", `${step("spendAp", r.spendAp, 0, 4)} <span class="fr-m">AP per</span> ${seg("spendPer", r.spendPer, [["encounter", "Encounter"], ["round", "Round"]])}`]);

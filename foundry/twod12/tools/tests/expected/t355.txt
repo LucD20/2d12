@@ -31,7 +31,7 @@ builtin -> ap: Lose value in AP now | Loses its value in AP immediately (any rem
 [moment] On damage: Hindered => When it deals [V] Holy damage to a creature with the Tag Undead: that creature gains Hindered.
 [moment] Mark Down: Message => When the creature it marked goes Down: posts “Mark fell!” to its owners and the GM (Move, 0 AP, Reaction).
 [grant] Use of Weapon Attack => Can use Weapon Attack once for 0 AP (waits on HUD).
-[modact] Basic Attack (Strained) => Adds to Basic Attack (Strained): +1[D] on T3.
+[modact] Basic Attack (Strained) => Adds to Basic Attack: +1[D] on T3, against a Strained target.
 [modact] Mark (0 AP) => Mark costs 0 AP instead of 1 AP.
 [modact] Evade +2 squares => Evade moves +2 squares.
 [modact] Modify trait:strike => Modifies trait:strike (out of turn): Critical: Push 1.

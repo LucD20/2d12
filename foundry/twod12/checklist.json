@@ -13,11 +13,11 @@
     },
     {
      "id": "fx-stage0-rules",
-     "v": "v0.0.614",
+     "v": "v0.0.615",
      "title": "Stage 0 class & Bestiary passives run from editable canonical rules (no hidden hooks)",
-     "do": "In combat with **Aveline**, **Sylwen**, an **Orc Warrior**, and a **Grave Wisp**: (1) move **Sylwen** and make a Ranged Strike to verify **Shifting Aim**'s 1 Field Boon chip and **Steady Draw**'s 1 AP `2dE` chip & Strained +1[D]; (2) bring **Orc Warrior** to Bloodied and check its **Shove** roll for **Cornered**'s +1 Boon; (3) move **Grave Wisp** through **Aveline**'s square to confirm **Drifting** passes through enemies without Collision/Difficult Terrain; (4) open **Aveline**'s **Sworn Blade** and **Kindled Wrath** and confirm every rule is visible and editable on their Details tab.",
+     "do": "In combat with **Aveline**, **Sylwen**, an **Orc Warrior**, and a **Grave Wisp**: (1) move **Sylwen** and make a Ranged Strike to verify **Shifting Aim**'s 1 Field Boon chip and **Steady Draw**'s 1 AP `2dE` chip & Strained +1[D]; (2) bring **Orc Warrior** to Bloodied and check its **Shove** roll for **Cornered**'s +1 Boon; (3) move **Grave Wisp** through **Aveline**'s square to confirm **Drifting** passes through enemies without Collision/Difficult Terrain; (4) open **Aveline**'s **Sworn Blade** and **Sylwen**'s **Steady Draw**, Details tab: the rule \"Adds to Basic Attack\" has no State row; its \"Card line\" reads Strained (Sworn Blade) / Strained before the roll (Steady Draw), and When it works is open with that Target state.",
      "expect": "Every class and Bestiary passive works identically to before, with all mechanics openly editable as canonical rules and zero console errors (v0.0.614: no \"ActiveEffect … does not exist!\"; if it comes back, note which step it came on).",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "fx-cond-unify",

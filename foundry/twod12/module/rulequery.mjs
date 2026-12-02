@@ -245,6 +245,7 @@ export function actorGateCtx(actor, opts = {}) {
     movedSinceStrike: !!opts.movedSinceStrike,
     stayedThisTurn: !!opts.stayedThisTurn,
     alternatedStrike: !!opts.alternatedStrike,
+    targetAsLine: !!opts.targetAsLine,   // v0.0.614: a Basic Action line's Target state is the card line it writes, not a test
     statuses: actor?.statuses,
     effectNames: names
   };

@@ -49,7 +49,7 @@ Before proposing **any** code change for a new Effect, Condition, Feature, Talen
 Every rule on every host already supports `ruleActive(rule, ctx)` with:
 - `minEsc` (Escalation ≥ N)
 - `sees` (can see `origin`: `""`/`origin`/`marked`)
-- `selfState` (`bloodied`/`strained`) & `targetState` (`bloodied`/`strained`)
+- `selfState` (`bloodied`/`strained`) & `targetState` (`bloodied`/`strained`/`bloodiedBefore`/`strainedBefore`; v0.0.614: a `modact` `basicLine` rule has no `state` of its own: its gate's `targetState` is the card line it writes, read with `fxrules.mjs lineState`, and its query passes `targetAsLine` so the state isn't tested)
 - `turnMove` (`movedSinceStrike` / `stayedThisTurn` / `alternatedStrike`)
 - `hasCond` / `lacksCond`
 

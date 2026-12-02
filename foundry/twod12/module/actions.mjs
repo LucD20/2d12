@@ -4,7 +4,7 @@ import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
 import { ruledDice, isProfaneFor } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
-import { basicLineRules, spendDeCount, reactionGuardRules, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
+import { basicLineRules, lineState, spendDeCount, reactionGuardRules, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation } from "./escalation.mjs";
 import { weaponUse, weaponRanges } from "./weaponrange.mjs";
@@ -1006,12 +1006,12 @@ export async function useAction(actor, item, opts = {}) {
   // playtest 24 (heartfire-heat): the stacks' heat dice this Action will take (blood.mjs bloodOnUse runs after the card), for the Tier lines
   let bloodPv = { release: 0, heat: 0 };
   try { bloodPv = bloodPreview(actor, item); } catch (e) { console.warn("twod12 | blood preview", e); }
-  const steadyPreview = aimedStrained ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && h.rule.state === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
+  const steadyPreview = aimedStrained ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
   for (const h of basicLineHooks) {
-    if (Number(h.rule.extraD) > 0 && h.rule.state === "strainedBefore" && aimedStrained) {
+    if (Number(h.rule.extraD) > 0 && lineState(h.rule) === "strainedBefore" && aimedStrained) {
       setupNotices.push({ text: `${h.item.name}: +${Math.max(1, Number(h.rule.extraD) || 1)}[D] on a Tier ${Number(h.rule.extraDTier) || 3} (target is Strained)`, icon: "fa-bullseye", active: true, tone: "boon", why: "Against a target already Strained when you roll, your Basic Attack deals extra [D] on a Tier 3." });
     }
-    if (h.rule.state === "strained" && h.rule.lineText && !h.rule.spendDice) {
+    if (lineState(h.rule) === "strained" && h.rule.lineText && !h.rule.spendDice) {
       const clean = String(h.rule.lineText).replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
       setupNotices.push({ text: `${h.item.name}: Strained — ${clean || "extra effect"}`, icon: "fa-arrows-left-right", active: aimedStrained, tone: "boon", why: `When your Basic Attack damages a Strained target: ${clean || h.rule.lineText}.` });
     }
@@ -1372,14 +1372,14 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.283 (pack chat-cards): an Action that rolls gets the new card (chatcards.mjs); the rest (no roll, Save Actions) keep the card below.
   let ccModel = null, ccRoll = null;
   if ((chk || mres) && !version.noTiers && !saveAct) {
-    const steadyCardExtra = preStrained.length ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && h.rule.state === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
+    const steadyCardExtra = preStrained.length ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
     const mk = await attackModelParts({ it, item, version, weapon: weapon ?? previewWeapon ?? null, cardCtx, fxn, fxNames, bonuses, mres, areaSize: areaSet?.distance, chip: src.chip, ruleCtx: version.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: smiteMore } : null, extraT3: steadyCardExtra, extraTiers: heatTiers(bloodPv.heat, version) });   // v0.0.440; playtest 24 (heartfire-heat): the heat dice on the card's damage line before Damage is clicked
     const stateOfUuid = u => { if (!u) return null; try { const d = fromUuidSync(u), a = d?.actor ?? d; return a?.system ? { preB: !!a.system.bloodied, preS: !!a.system.strained } : null; } catch (e) { return null; } };
     const rowOf = (c, name, uuid) => ({ ...ccRowOf(c, name, uuid, src.chip), ...(stateOfUuid(uuid) ?? {}) });
     const rowsM = mres ? mres.map(r => rowOf(r.chk, r.label ?? r.name, r.uuid)) : [rowOf(chk, targets[0]?.name ?? (isSelf ? actor.name : ""), targets[0]?.uuid ?? "")];
     if (mres) for (const r of mres) mk.outcomes[r.chk.tier] = mk.outcomeFor(r.chk.tier, r.bonuses ?? []);
     else if (tier) mk.outcomes[tier] = mk.outcomeFor(tier, bonuses);
-    const steadyApplied = rowsM.some(r => r.tier === 3 && preStrained.includes(r.uuid)) ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && h.rule.state === "strainedBefore").map(h => ({ name: h.item.name, uuid: h.item.uuid ?? "" })) : [];
+    const steadyApplied = rowsM.some(r => r.tier === 3 && preStrained.includes(r.uuid)) ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ name: h.item.name, uuid: h.item.uuid ?? "" })) : [];
     ccModel = {
       v: 1, kind: "attack", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
       tline: { targets: it.targets ?? "", dist: mk.dist, area: mk.areaHtml, names: targets.map(t => t.name) },
@@ -1974,7 +1974,7 @@ export function mergeBasicStateLines(base, hooks = []) {
   for (const h of hooks ?? []) {
     if (h?.rule) {
       const r = h.rule;
-      if (r.state && r.lineText && !r.spendDice) out[r.state] = out[r.state] ? `${out[r.state]} ${r.lineText}` : r.lineText;
+      const st = lineState(r); if (st && r.lineText && !r.spendDice) out[st] = out[st] ? `${out[st]} ${r.lineText}` : r.lineText;
     } else if (h?.hook) {
       for (const k of ["bloodied", "strained", "bloodiedBefore", "strainedBefore"]) {
         if (h.hook[k]) out[k] = out[k] ? `${out[k]} ${h.hook[k]}` : h.hook[k];
@@ -1999,7 +1999,7 @@ export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained =
   for (const h of hooks) {
     if (h?.rule) {
       const d = Number(h.rule.extraD) || 0, wantTier = Number(h.rule.extraDTier) || 3;
-      if (d > 0 && h.rule.state === "strainedBefore" && tier === wantTier) {
+      if (d > 0 && lineState(h.rule) === "strainedBefore" && tier === wantTier) {
         out.push({ pool: p, useW: false, wCount: 1, useD: true, dCount: Math.max(1, d), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" });
       }
     } else if (Number(h?.hook?.strainedBeforeD) > 0 && tier === 3) {

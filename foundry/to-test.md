@@ -23,9 +23,9 @@ differ):
 Rev: 1
 Do: In a combat, Durgan gives Aveline Lay On Hands (its Guard); then Kaela uses Cinder Stride (Cinder Mantle). Look at Aveline's and Kaela's pills in the HUD, at the Turn dock's "On" rows, and hold Alt over the tokens. Then deal 3 damage to Aveline.
 Expect: Each Guard Effect shows its Guard left after its name everywhere, as Vulnerable shows its number: "Lay On Hands 8", "Cinder Mantle 5" (Kaela, Power 3); after the 3 damage, "Lay On Hands 5". The dock's last row still reads "Guard N" (the highest).
-### fx-stage0-rules · v0.0.614 · Stage 0 class & Bestiary passives run from editable canonical rules (no hidden hooks)
-Rev: 1
-Do: In combat with **Aveline**, **Sylwen**, an **Orc Warrior**, and a **Grave Wisp**: (1) move **Sylwen** and make a Ranged Strike to verify **Shifting Aim**'s 1 Field Boon chip and **Steady Draw**'s 1 AP `2dE` chip & Strained +1[D]; (2) bring **Orc Warrior** to Bloodied and check its **Shove** roll for **Cornered**'s +1 Boon; (3) move **Grave Wisp** through **Aveline**'s square to confirm **Drifting** passes through enemies without Collision/Difficult Terrain; (4) open **Aveline**'s **Sworn Blade** and **Kindled Wrath** and confirm every rule is visible and editable on their Details tab.
+### fx-stage0-rules · v0.0.615 · Stage 0 class & Bestiary passives run from editable canonical rules (no hidden hooks)
+Rev: 2
+Do: In combat with **Aveline**, **Sylwen**, an **Orc Warrior**, and a **Grave Wisp**: (1) move **Sylwen** and make a Ranged Strike to verify **Shifting Aim**'s 1 Field Boon chip and **Steady Draw**'s 1 AP `2dE` chip & Strained +1[D]; (2) bring **Orc Warrior** to Bloodied and check its **Shove** roll for **Cornered**'s +1 Boon; (3) move **Grave Wisp** through **Aveline**'s square to confirm **Drifting** passes through enemies without Collision/Difficult Terrain; (4) open **Aveline**'s **Sworn Blade** and **Sylwen**'s **Steady Draw**, Details tab: the rule "Adds to Basic Attack" has no State row; its "Card line" reads Strained (Sworn Blade) / Strained before the roll (Steady Draw), and When it works is open with that Target state.
 Expect: Every class and Bestiary passive works identically to before, with all mechanics openly editable as canonical rules and zero console errors (v0.0.614: no "ActiveEffect … does not exist!"; if it comes back, note which step it came on).
 
 

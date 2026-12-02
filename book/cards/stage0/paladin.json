@@ -189,7 +189,7 @@
       "kind": "modact",
       "mode": "basicLine",
       "targetBasic": "basicWeaponAttack",
-      "state": "strained",
+      "gate": { "targetState": "strained" },
       "lineText": "You can @Move[slid|distance:1]{Slide the target 1}."
      }
     ],

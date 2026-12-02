@@ -1,0 +1,9 @@
+an old State read into the gate: strainedBefore | no state field: true | lineState: strainedBefore
+sentences: Adds to Basic Attack: +1[D] on T3, against a target already Strained when you roll. | Adds to Basic Attack: You can Slide the target 1, against a Strained target.
+gate summary: vs Strained before the roll | vs Strained
+ruleActive, another rule, target not Strained / Strained: false true
+ruleActive, a Basic Action line's query (the state is its card line): true | without it: false
+editor: State row gone: true | Card line row: true | Target state offers before the roll: true
+query passes targetAsLine: true | rulequery ctx: true
+readers: module/actions.mjs: lineState | module/cardmodel.mjs: lineState
+content: [["strainedBefore",false],["strained",false]]

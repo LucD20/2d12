@@ -130,7 +130,7 @@
       "kind": "modact",
       "mode": "basicLine",
       "targetBasic": "basicWeaponAttack",
-      "state": "strainedBefore",
+      "gate": { "targetState": "strainedBefore" },
       "extraD": 1,
       "extraDTier": 3,
       "spendAp": 1,
