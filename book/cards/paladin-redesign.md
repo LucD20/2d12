@@ -1310,3 +1310,10 @@ Every card in its final text, in the order a character gains them. **Numbers:** 
 > A feature that says "when..." has no target: you must perceive the creatures it names.
 
 **Lucas's answer (2026-11-16): "Proposed." THE TARGETING RULE IS DECIDED in its second wording,** and with it Shield of Faith, Bulwark of Faith and Rebuke as written above (Distance and "Target: One ally" / "One enemy"; the Interrupt or Trigger written about "the target").
+
+
+## Decision 3b: Smite's 3 AP Version (DECIDED in part, Lucas, 2026-12-02: A; class charter rule 10)
+
+**Why:** rule 10 (2026-12-02: any number of Versions; each AP past the first adds at most half the cheapest Version's worth by numbers alone). Smite's Special ("spend 1 AP to roll 1 more Smite die") was a size-only step. Its numbers (Aveline, Signature +2 against 13, a Judged target, 1[W] about 5): 11.4 / 16.4 / 21.4 / 26.4 at Escalation 1 to 4; the die +5.0, under the cap (5.7 / 8.2 / 10.7 / 13.2); a Basic Attack, the AP's other use, about 8.
+
+**Decided (A):** the Special becomes a written **3 AP Version: +1 Smite die (on top of the 4, as now) and one rider**, the rider worth about 3 [judgment] so that the AP comes to about a Basic Attack's worth. Rejected: B (a rider, no die), C (the die alone, an exception to rule 10). **Lucas on the rider:** "doing a 'light explosion' could be cool, remember, effects can be rules bending, cool things etc." The rider: the next decision.
