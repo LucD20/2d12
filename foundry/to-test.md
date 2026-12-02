@@ -28,6 +28,10 @@ Expect: Everything looks as it did on v0.0.586: no unstyled element, no default 
 
 ## The HUD
 
+### faint-contrast · v0.0.604 · The faint text is readable on the dark surfaces
+Do: In the dark scheme, select Aveline and look at the HUD's party strip: each PC's sub-line under the name (Aveline's, Durgan's, Sylwen's, Kaela's) and the small stat labels under their numbers. Then post Aveline's Smite to the chat and read its card's trait line under the title. Glance at the same places in the light scheme.
+Expect: That faint text reads without straining, yet is still clearly fainter than the ordinary text beside it (the names, the numbers). No other color changed.
+
 ### hud-range · v0.0.601 · The target's range in the HUD is the distance
 Do: Select Sylwen and target an Orc Warrior standing next to her, then one diagonally next to her, then one with one empty square between them, then a Large creature (the Ogre Chieftain) next to her on its far side.
 Expect: The target card in the HUD reads "1 sq", "1 sq", "2 sq", and "1 sq" for the adjacent Large creature: the distance Chapter 3 counts (adjacent is 1), the same as a weapon's Range band.

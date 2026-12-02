@@ -1,12 +1,12 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.590**. Tests: `node tools/tests/run.mjs` (339 tests, see the README; the next new test is t344). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.604**. Tests: `node tools/tests/run.mjs` (339 tests, see the README; the next new test is t344). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 ## IMPECCABLE'S DETECTOR, A ONE-OFF REVIEW (2026-12-02; the report: `foundry/impeccable-audit.md`; proposals only, nothing built; Lucas: "run Impeccable's detector once")
 
 The 62 deterministic rules were run on the modular stylesheets, the templates and the mockups (66 pages, 7 of them rendered). On the shipped `.css` and `.hbs` it pattern-matches only and found nothing; its volume on the mockups is mostly text size and colored left bars, which STYLE-3 chose. **Verdict: not a recurring test; at most a one-line scan after a mockup round, with the rules the report names ignored.** What agrees with STYLE-3 and is worth his decision:
-- [ ] **`--ui-faint` (#87755d) fails WCAG AA on the dark surfaces** (3.8:1 on #241c16, 3.9:1 on `--ui-panel`, 4.2:1 on `--ui-bg`; the minimum is 4.5:1; checked by hand too). One token in `styles/tokens.css` fixes every surface; the light theme's value (#826d52) was not measured.
+- [x] **(v0.0.604: `--ui-faint` is #98866c on the dark theme, 4.8:1 on #241c16; the light theme's #826d52, 3.5:1 on `--ui-panel-2`, is #715c44, 4.5:1)** **`--ui-faint` (#87755d) fails WCAG AA on the dark surfaces** (3.8:1 on #241c16, 3.9:1 on `--ui-panel`, 4.2:1 on `--ui-bg`; the minimum is 4.5:1; checked by hand too). One token in `styles/tokens.css` fixes every surface; the light theme's value (#826d52) was not measured.
 - [ ] **A box inside a box in the Situational pane:** the question box `.hb-ask` (a tint and a gold left bar) sits inside the framed pane, as do the urgent rows (`.h3-si.pulse`). STYLE-3 names boxes inside boxes as the look to avoid; the bar alone, or the tint alone, would do.
 - [ ] **A text floor?** The HUD and pick bars use 10 to 10.5 px for functional text and a few spots 8.75 px (the detector's floor is 11 px). STYLE-3 chose a dense table look, so this is Lucas's call; if he wants a floor, the sub-10 px cases come first.
 - Noted, nothing to do: the gradient text, the 48 px icon tiles and the gray-on-color are in old mockups only, not in the system; the bronze pulse (v0.0.591, decided) is flagged as an "AI tell" and stays.

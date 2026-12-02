@@ -17,6 +17,14 @@
    "name": "The HUD",
    "items": [
     {
+     "id": "faint-contrast",
+     "v": "v0.0.604",
+     "title": "The faint text is readable on the dark surfaces",
+     "do": "In the dark scheme, select Aveline and look at the HUD's party strip: each PC's sub-line under the name (Aveline's, Durgan's, Sylwen's, Kaela's) and the small stat labels under their numbers. Then post Aveline's Smite to the chat and read its card's trait line under the title. Glance at the same places in the light scheme.",
+     "expect": "That faint text reads without straining, yet is still clearly fainter than the ordinary text beside it (the names, the numbers). No other color changed.",
+     "rev": 1
+    },
+    {
      "id": "hud-range",
      "v": "v0.0.601",
      "title": "The target's range in the HUD is the distance",
