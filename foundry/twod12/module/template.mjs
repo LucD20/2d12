@@ -367,7 +367,13 @@ export async function startTemplate(cfg, ctx = {}) {
   const actHtml = actInfo.name ? cardLink(actInfo.name, actInfo.uuid) : "";
   const dropPreview = () => { try { preview?.destroy(); } catch (e) { /* gone */ } preview = null; };
   let back0 = async () => {};
-  if (cfg.at === "self") {
+  if (cfg.at === "cells") {
+    // v0.0.613 (book, Chapter 3, Trail): squares given by the caller (a Trail: the squares a creature left, trail.mjs): no placing, no preview, no
+    // Point of Origin (Line of Effect and Cover don't apply to it)
+    const cells = (cfg.cells ?? []).map(c => (typeof c === "string" ? (([i, j]) => ({ i, j }))(c.split(",").map(Number)) : { i: Number(c.i), j: Number(c.j) })).filter(c => Number.isFinite(c.i) && Number.isFinite(c.j));
+    if (!cells.length) return;
+    placed = { cells, origin: null, point: null };
+  } else if (cfg.at === "self") {
     if (!user) return ui.notifications.warn("Select your token first.");
     if (!cfg.auto) back0 = await stepAside();   // v0.0.251 (Lucas): the windows step aside while the area is shown, as when one is placed
     const base = tokenCells(user), all = emanationCells(base, n), baseKeys = new Set(base.map(key));
@@ -463,7 +469,7 @@ export async function startTemplate(cfg, ctx = {}) {
     // v0.0.604: the placing Action's traits (Unburnt: its origin immune to its own [Fire, Spell] area) and its name (a recast ends the earlier one)
     const srcItem = (() => { try { return actInfo?.uuid ? fromUuidSync(actInfo.uuid) : null; } catch (e) { return null; } })();
     if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, time: { on: true, mode: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), srcTraits: [...(srcItem?.system?.traits ?? [])], srcName: srcItem?.name ?? cfg.source ?? "",
-      ...(ctx?.actUuid ? { waitCard: true } : {}) };   // v0.0.613 (playtest 24, I8): its [HT] on the creatures inside waits for the Action's card (areafx.mjs)
+      ...(ctx?.actUuid && !cfg.auto ? { waitCard: true } : {}) };   // v0.0.613: an area placed by itself later (a Trail) comes after its card   // v0.0.613 (playtest 24, I8): its [HT] on the creatures inside waits for the Action's card (areafx.mjs)
     else if (hazard) {
       const actName = (() => { try { const f = ctx?.message?.getFlag?.("twod12", "action"); return fromUuidSync(f?.actorUuid)?.items?.get?.(f?.itemId)?.name ?? ""; } catch (e) { return ""; } })();
       const nm = actName || cfg.source || "";

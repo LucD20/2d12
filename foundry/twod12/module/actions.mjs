@@ -1539,7 +1539,7 @@ export async function useAction(actor, item, opts = {}) {
       const zn = await zoneOf([version]);
       if (zn) {
         for (const u of zn.uuids) zoneSkip.add(u);
-        if (selfToken && canvas?.ready && canvas.grid?.isSquare) {
+        if (zn.zone.shape !== "trail" && selfToken && canvas?.ready && canvas.grid?.isSquare) {
           try {
             const { startTemplate } = await import("./template.mjs");
             const t = zn.zone.ends?.time, rounds = t?.on && t.mode === "rounds" ? t.rounds : 0;
@@ -1868,6 +1868,16 @@ export async function useAction(actor, item, opts = {}) {
       const mcfg = parseInline("Move", autoCharge); mcfg.who = "self";
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Charge", e));
     } catch (e) { console.warn("twod12 | auto-Charge", e); }
+  }
+  // v0.0.613 (Cinder Stride; book, Chapter 3, Trail): an Action whose card Advances leaving a Trail (@Move[advance|...|trail:<Effect>]) starts that
+  // Advance at once; the Trail's Zone is placed when it ends (trail.mjs). The card's own setting, not its name
+  const autoTrail = String(version?.effects ?? "").match(/@Move\[((?:advance|move|walk)\b[^\]]*\btrail:[^\]]*)\]/)?.[1];
+  if (autoTrail && !it.reaction && !bannerMove && selfToken && game.combat?.started && !isLow) {
+    try {
+      const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
+      const mcfg = parseInline("Move", autoTrail); mcfg.who = "self";
+      handleMove(mcfg, { actor, token: selfToken, message: cmsg, item }).catch(e => console.warn("twod12 | Trail movement", e));
+    } catch (e) { console.warn("twod12 | Trail movement", e); }
   }
   // v0.0.498 (Pass 3): Quick Shots / Darting Blade / Volley — start the Effects row's Evade automatically after rolling
   const autoEvade = autoEffectEvadeTag(version);

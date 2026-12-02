@@ -109,6 +109,7 @@ Hooks.once("init", () => {
   registerDownHooks();
   registerZoneHooks();
   import("./areafx.mjs").then(m => m.registerAreaHooks()).catch(e => console.warn("twod12 | area hooks", e));   // v0.0.327 (PACK ZONE)
+  import("./trail.mjs").then(m => m.registerTrailHooks()).catch(e => console.warn("twod12 | Trail hooks", e));   // v0.0.613 (Cinder Stride: a Trail)
   registerLeanHooks();
   registerMasteryHooks();
   registerChatScroll();   // v0.0.343: the chat stays at its bottom when a card grows
