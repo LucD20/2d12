@@ -81,13 +81,16 @@ async function richDesc(item) {
 export async function postStartStack(combat) {
   const { messagesFor } = await import("./automation.mjs");
   const { showMarkNudge } = await import("./mark.mjs");
-  const rows = [], seen = new Set();
+  const rows = [], seen = new Set(), asked = [];
+  const { askedAtStart, askAtStart } = await import("./encstart.mjs");
   for (const c of combat.turns ?? [...combat.combatants]) {
     const a = c.actor;
     if (!a || seen.has(a.uuid)) continue;
     seen.add(a.uuid);
     for (const m of messagesFor(a, "encounter")) {
       const item = m.action ? a.items?.find?.(i => i.type === "action" && i.name.toLowerCase() === String(m.action).trim().toLowerCase()) : null;
+      // v0.0.613 (playtest 24, I5): an Action that marks a creature (Judge's 0 AP use) is asked in its creature's Situational tab, not a row here
+      if (item && askedAtStart(item)) { if (!asked.some(x => x.actor === a && x.item === item)) asked.push({ actor: a, item }); continue; }
       const text = String(m.text ?? "").replace(/\{name\}/g, a.name).replace(/\{mark\}/g, "?");
       rows.push({ actorUuid: a.uuid, name: String(c.name ?? a.name).replace(/\s*\([^()]*\)\s*$/, "").trim() || a.name,
         img: c.token?.texture?.src ?? c.img ?? a.img ?? "", disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1),
@@ -97,10 +100,12 @@ export async function postStartStack(combat) {
     for (const j of (a.items ?? []).filter(i => i.type === "action" && i.system?.markKind === "judge")) {
       // v0.0.462 (Lucas, checklist v0.0.459: "each Judge is triggering twice"): not when the creature's own start-of-encounter messages already have it
       if (rows.some(r => r.actorUuid === a.uuid && String(r.action).trim().toLowerCase() === j.name.toLowerCase())) continue;
+      if (askedAtStart(j)) { if (!asked.some(x => x.actor === a && x.item === j)) asked.push({ actor: a, item: j }); continue; }   // v0.0.613 (I5)
       rows.push({ actorUuid: a.uuid, name: String(c.name ?? a.name).replace(/\s*\([^()]*\)\s*$/, "").trim() || a.name, img: c.token?.texture?.src ?? c.img ?? a.img ?? "",
         disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1), source: j.name, action: j.name, ap: 0, itemId: j.id, text: `${a.name} can ${j.name} a creature (0 AP, at the start of the encounter).`, desc: await richDesc(j) });
     }
   }
+  if (asked.length) { try { await askAtStart(combat, asked); } catch (e) { console.warn("twod12 | start of the encounter", e); } }
   if (!rows.length) return null;
   for (const r of rows) {
     try { showMarkNudge(r.actorUuid, { title: `${r.action || r.source} (${Number(r.ap) || 0} AP)?`, subtitle: "Start of combat" }); } catch (e) { /* no canvas */ }
@@ -170,6 +175,8 @@ async function runHere(d) {
 /** The socket (damage.mjs routes ss* messages addressed to this user here). */
 export async function onSocket(data) {
   if (data.type === "ssRun") { let ok = false; try { ok = await runHere(data.data); } catch (e) { console.warn("twod12 | start stack", e); } game.socket.emit("system.twod12", { type: "ssRunDone", userId: data.from, reqId: data.reqId, ok }); return; }
+  if (data.type === "ssAsk") return (await import("./encstart.mjs")).onAsk(data.data);   // v0.0.613 (I5): the question in the Situational tab
+  if (data.type === "ssOver") return (await import("./encstart.mjs")).onOver(data);
   if (data.type === "ssRunDone") { const r = pending.get(data.reqId); if (r) { pending.delete(data.reqId); r(!!data.ok); } }
 }
 

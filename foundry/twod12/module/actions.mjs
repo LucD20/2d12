@@ -1562,6 +1562,8 @@ export async function useAction(actor, item, opts = {}) {
       logAction(selfToken ?? actor, item, { ap: version.ap, targets: withoutSelf(tgs, selfIds), save: saveAct ? (TWOD12.attributes[it.vs] ?? it.vs ?? "") : "", free: !!opts.free, roll, start: !!opts.encStart, id: logId });
     } catch (e) { console.warn("twod12 | encounter log", e); }
   }
+  // v0.0.613 (playtest 24, I5): the first Action used ends the start of the encounter (a use of the start itself doesn't)
+  if (!opts.encStart && game.combat?.started) { try { await (await import("./encstart.mjs")).endStart(game.combat); } catch (e) { /* no combat */ } }
   // A version with no roll has no Damage button: its automatic effects are applied now (to the targets, or to you for Self Actions).
   // A map Zone Effect on a non-Area Version (e.g. a Mode that creates fixed Difficult Terrain around you) is placed automatically on the map.
   if (version.noTiers && (version.fx?.all ?? []).length) {
@@ -1658,8 +1660,11 @@ export async function useAction(actor, item, opts = {}) {
     }
   }
   let markSkipped = false;   // v0.0.613 (B6): a free mark (the start of the encounter, a grant) skipped in its pick
-  if (it.marksTarget && game.user.targets.size) {
-    try { await setQuarry(actor, [...game.user.targets][0], it.markKind ?? ""); } catch (e) { console.warn("twod12 | marking", e); }
+  // v0.0.613 (I5): opts.markToken: the creature already picked (the Situational tab's question at the start of the encounter), whatever is targeted
+  const markTok = opts.markToken ?? (game.user.targets.size ? [...game.user.targets][0] : null);
+  if (it.marksTarget && markTok) {
+    try { await setQuarry(actor, markTok, it.markKind ?? ""); } catch (e) { console.warn("twod12 | marking", e); }
+    if (opts.markToken && cmsg) { try { await (await import("./followup.mjs")).postFollow(cmsg, "fa-crosshairs", `<b>${esc(markTok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); } catch (e) { /* no line */ } }
     // v0.0.613 (playtest 24, M1: Lucas, remove the line): no follow-up line with an Apply effect after a mark lands (the Situational tab's Marks entry removes it; a missed mark is placed again from the card with no target)
   }
   // v0.0.418 (playtest 5, G4: Judge with no target did nothing): used with no target, it asks on the map (click the creature's token); skipped,

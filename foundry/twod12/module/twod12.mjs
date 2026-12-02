@@ -497,6 +497,7 @@ Hooks.once("ready", async () => {
   });
   registerSocket();
   registerInlineSocket();
+  try { (await import("./encstart.mjs")).registerEncStart(); } catch (e) { console.warn("twod12 | start of the encounter", e); }   // v0.0.613 (I5)
   try { (await import("./ccdamage.mjs")).registerCcSocket(); } catch (e) { console.warn("twod12 | chat cards socket", e); }
   // Default diagonal rule: alternating 1/2/1 (applied once, GM only).
   if (game.user.isGM && !game.settings.get("twod12", "diagonalsApplied")) {
