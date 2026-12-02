@@ -126,7 +126,7 @@ Also from the research: a grid with no labels is hard on a first reading (said o
 - **2, one block a cost, written in full:** each cost a heading with its complete lines; a value that changes sits on that heading; what is shared (Setup, the Attack line) is written once above. Claude's pick (Lucas asked for the 2 AP line in full on Lay On Hands).
 - **3, the base and what the higher cost changes:** written for the cheaper cost, one labeled line for the other ("2 AP: The target can also use 1 Rally Point.").
 
-**Lucas's answer (2026-11-16): PART 3 IS DECIDED: 2,** one block a cost, written in full; what is shared sits once above the blocks; a value that changes with the cost sits on the block's heading; the bar says "1 or 2 AP". "As X AP" and the slashes are retired.
+**Lucas's answer (2026-11-16): PART 3 IS DECIDED: 2,** one block a cost, written in full; what is shared sits once above the blocks; a value that changes with the cost sits on the block's heading; the bar says "1 or 2 AP". "As X AP" and the slashes are retired. **Revised (Lucas, 2026-12-02, the playtest 24 mockup I9, `foundry/mockups/pt24/versions/`: "Option C"):** with class charter rule 10 (any number of Versions, each extra AP adding a different thing), **the Tier lines are never written twice:** on a card with Tiers, a costlier Version writes only what it adds ("3 AP: As the 2 AP Version, with 1 more Smite die on every Tier. Afterglow: ..."); a card with no Tiers still writes each Version in full (Lay On Hands, Burning Ground). The chat card and the roll dialog show the chosen Version resolved. The bar stays "1 or 2 AP" ("1, 2 or 3 AP" with three), on every surface.
 
 ## Part 4: Modes (PROPOSED 2026-11-16, three structures)
 
