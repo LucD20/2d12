@@ -23,10 +23,15 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 - Batch 5's other pieces (the level 2 Escalation 3 abilities, the pace, Smite in dE, the Apex): when level 1 runs well at the table.
 - Later in its list: the Modes at the class passes (H3), Wounds (C7).
 
+## 0. Before anything is built (2026-12-02)
+
+1. **The effects repack** (`pack-effects-unify-0` / `-1`) is working; Lucas: nothing goes into the book or Foundry meanwhile. Then **one merge** of its line with the released v0.0.604 to v0.0.606 (its tests t353 to t355 renumbered, its version past v0.0.606: HANDOFF).
+2. **Then one build pack:** playtest 24's bugs and the checklist's failures, its messages to remove, its seven decided mockups (`foundry/foundry-backlog.md`, "PLAYTEST 24"); the cards decided on 2026-12-02 (the Sorcerer S22 to S27, Smite, Binding Light, Quick Shots; class charter rule 10; the card Structure's part 3 as revised) into the book first, then Foundry; Safe and "enemy"; the Judge's start window; R1 and R2.
+
 ## 4. Then, in this order unless Lucas says otherwise
 
 1. **Talents**, restarted for the four playtest PCs (`book/talents-design.md`, T15).
-2. **Magic's playtest kit**: **level 1 designed and in the book as a trial (2026-12-01):** the Sorcerer: Fire Bloodline and its first spells (`book/cards/sorcerer-redesign.md`). **Foundry v0.0.604 built** (`foundry/foundry-backlog.md`, "THE MAGIC KIT"). **Next: Lucas's checklist, then the playtest;** the rest of magic (ranks, Overcast, armor, Overreach, held magic, summons) after it.
+2. **Magic's playtest kit**: **level 1 designed and in the book as a trial (2026-12-01):** the Sorcerer: Fire Bloodline and its first spells (`book/cards/sorcerer-redesign.md`). **Foundry v0.0.604 built** (`foundry/foundry-backlog.md`, "THE MAGIC KIT"). **Played in playtests 23 and 24** (`book/playtest-24.md`). **Decided after them (2026-12-02, records only):** S22 to S27 (Heartfire and Stoke, Burning Ground's Version, dice and Overcast, range bands), Safe (magic 137), range bands on spells (138). **Next:** write them into the book and Foundry after the effects repack, then a playtest with them (Heartfire and Blood Bloom wait for it); the rest of magic (ranks, Overcast, armor, Overreach, held magic, summons) after it.
 3. **The weapon line**: the next weapon group, the bows' way (a record, a reading page, one decision at a time).
 4. **Skills** (D3; `book/roleplay-skills.md`), then items and economy (`book/items-economy.md`).
 5. Progression past Stage 0 (Stage 1 and the Apex at level 4).
