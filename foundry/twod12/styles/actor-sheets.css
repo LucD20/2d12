@@ -548,6 +548,13 @@
   background: var(--ui-band);
 }
 
+/* v0.0.613 (playtest 24, B1): an open Build tab row is a dark band in both themes; its "X AP" stamp takes the row's own light text
+   (the legacy pill rule reads var(--s-ink), so the variable is set here, on the pill, to the row's color) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ar.open > .ps-brow .ps-pill.ps2-ink {
+  --s-ink: currentColor;
+  color: inherit;
+}
+
 /* Flat Antique Bronze Use Stamps (Aubergine for Reactions) */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-st {
   background: var(--ui-btn-primary-bg);

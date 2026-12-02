@@ -20,7 +20,7 @@ const eot = { duration: { type: "eot" }, slotInit: 15 }, rnd = { duration: { typ
 const end = (id, last) => ({ id, initiative: 15, shared: true, lastOfSlot: last });
 console.log("EoT on M3: M1's turn ends", durationStep(eot, end("M1", false), { round: 1, turn: 0 }, { combatantId: "M3" }), "| M3's own", durationStep(eot, end("M3", true), { round: 1, turn: 2 }, { combatantId: "M3" }));
 console.log("1 round from M1's turn: M3 ends round 1", durationStep(rnd, end("M3", true), { round: 1, turn: 2 }, {}), "| M1 ends round 2", durationStep(rnd, end("M1", false), { round: 2, turn: 0 }, {}), "| M3 ends round 2", durationStep(rnd, end("M3", true), { round: 2, turn: 2 }, {}));
-console.log("a lone slot still ends at its own end:", durationStep({ duration: { type: "eot" }, slotInit: 12 }, { id: "P", initiative: 12, shared: false, lastOfSlot: true }, { round: 1, turn: 3 }, { combatantId: "X" }));
+console.log("another creature now alone at that initiative does not end it (v0.0.613, B7: by its combatant):", durationStep({ duration: { type: "eot" }, slotInit: 12 }, { id: "P", initiative: 12, shared: false, lastOfSlot: true }, { round: 1, turn: 3 }, { combatantId: "X" }));
 
 console.log("--- the rest");
 const T = src("module/twod12.mjs");

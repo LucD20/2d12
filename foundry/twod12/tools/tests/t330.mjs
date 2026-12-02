@@ -26,7 +26,7 @@ console.log("folded:", (MK.placedHtml({ ...m, folded: true }).match(/h3-mk-r/g) 
 const hv = src("module/hudview.mjs"), hud = src("module/hud.mjs"), act = src("module/actions.mjs"), inl = src("module/inline.mjs"), mk = src("module/marks.mjs");
 console.log("in the Situational tab after Hiding:", hv.includes("if (s.placed) avail.push(placedHtml(s.placed));"), "| the HUD builds it:", hud.includes("placed: placedMarks"), "| remove and fold:", hud.includes('kind === "markrm"') && hud.includes('kind === "markfold"'));
 console.log("a remove posts a system line:", (mk.match(/sysLine\("fa-crosshairs"/g) ?? []).length === 2, "| through the GM when needed:", mk.includes('type: "deleteEffect"'), "| the owner or the GM:", mk.includes("if (!actor?.isOwner) return ui.notifications.warn("));
-console.log("the card's Apply effect, also after a mark lands:", act.includes("{Apply effect}`, item)} places the mark again by hand"), "| on the targeted creature, else the card's:", inl.includes("(cardTok && !mine.has(cardTok.id) ? cardTok : null)"));
+console.log("no Apply effect line after a mark lands (v0.0.613, M1):", !act.includes("places the mark again by hand"), "| on the targeted creature, else the card's:", inl.includes("(cardTok && !mine.has(cardTok.id) ? cardTok : null)"));
 // v0.0.534 (Lucas on v0.0.533, pt-marks: "add the situational on the target of the mark as well 'Marked by'"): the mirror on the creature that
 // carries them (carriedOf, the same model with dir "on"), both entries on a creature that does both, and one removal from either side.
 {

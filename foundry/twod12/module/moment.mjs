@@ -753,6 +753,12 @@ export function tierFromCards(cards, actorUuid, targetUuid = "") {
   }
   return { tier: 0, crit: false };
 }
+/** Pure (v0.0.613, B4): the @Use tag of a Reaction's Linked Action when its effect text starts with it (no other chip before it), else "". */
+export function linkedUseTag(item) {
+  const text = (item?.system?.versions ?? []).map(v => String(v?.effects ?? "")).join(" ");
+  const first = /@(\w+)\[([^\]]*)\]/.exec(text);
+  return first && first[1] === "Use" ? first[2] : "";
+}
 /** On the owner's client: the Reaction is used as its card is, against the triggering creature; a Reaction whose card brings granted uses
  *  makes its first one at once (the Weapon Attack), so what it does to the held damage (a Tier 3's half) is known before it lands.
  *  v0.0.275: data.spend: only its AP is paid (the triggering creature dropped first); the tier of its roll is sent back. */
@@ -785,6 +791,18 @@ export async function runHere(data) {
       if (g && !waits) {
         if (tok) tok.setTarget(true, { user: game.user, releaseOthers: true, groupSelection: false });
         await (await import("./freeuse.mjs")).useGrant(card, g.id, g.index);
+      }
+      // v0.0.613 (playtest 24, B4: Goblin Shriek "only posts Jeer to the chat; it should grant the use (1A)"): a Reaction whose effect is a Linked
+      // Action (its text's first chip is an @Use: "the goblin uses Jeer (1A) against the target") makes it at once on the triggering creature, as
+      // a granted use does above; a Reaction with a step before it (Blood for Blood's Advance) keeps the card's button
+      else if (!g) {
+        const tag = linkedUseTag(item);
+        const own = !tag ? null : (game.messages?.contents ?? []).slice(-8).reverse().find(m => !before.has(m.id) && (m.getFlag?.(F, "action") ?? m.flags?.[F]?.action)?.actorUuid === actor.uuid);
+        if (tag && own) {
+          if (tok) tok.setTarget(true, { user: game.user, releaseOthers: true, groupSelection: false });
+          const { parseInline } = await import("./inline.mjs");
+          await (await import("./freeuse.mjs")).handleUse(parseInline("Use", tag), { message: own });
+        }
       }
     }
   } finally { H.halfCtx.held = false; }

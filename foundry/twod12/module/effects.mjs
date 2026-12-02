@@ -694,6 +694,10 @@ export function durationStep(flags, ended, prior, me) {
   const has = v => v !== null && v !== undefined && v !== "";
   if (dur.type === "eot") {
     const mine = (me?.combatantId && ended.id === me.combatantId) || (me?.tokenId && ended.tokenId === me.tokenId) || (me?.uuid && ended.actorUuid === me.uuid) || (!!me?.ref && ended.ref === me.ref);
+    // v0.0.613 (playtest 24, B7: Guttering Glance's Half-Blinded (EoT) on Sylwen ended at the end of the wisp's turn; Chapter 2: an EoT gained on
+    // another's turn lasts until the end of your next turn): a creature in the combat is matched by its own combatant, never by an initiative
+    // number another creature can hold (a tie, a swap, a changed roll); a frozen turn (it swapped away) doesn't end it
+    if (me?.combatantId && ended.id) return ended.id === me.combatantId && !ended.frozen ? "end" : null;
     // v0.0.433 (the Bestiary: "A Minion's EoT effects end at the end of its own turn"): in a slot several creatures share (a squad, a tie), its own turn
     if (has(flags.slotInit)) {
       if (ended.initiative !== null && Number(ended.initiative) === Number(flags.slotInit) && (!ended.shared || mine)) return "end";
@@ -821,7 +825,8 @@ export function pendingSteps(combat, ended, prior) {
   for (const reg of [...(canvas?.scene?.regions ?? [])]) {
     const dur = reg.getFlag(F, "duration");
     if (!dur?.type) continue;
-    const isSlot = (slotKey, idKey) => { const sl = reg.getFlag(F, slotKey); return sl !== null && sl !== undefined ? ended.initiative === sl : reg.getFlag(F, idKey) === ended.id; };
+    // v0.0.613 (B7): the combatant first (its id), the initiative number only for an area that kept none
+    const isSlot = (slotKey, idKey) => { const id = reg.getFlag(F, idKey); if (id) return id === ended.id; const sl = reg.getFlag(F, slotKey); return sl !== null && sl !== undefined ? ended.initiative === sl : false; };
     const name = short(reg.name || reg.getFlag(F, "zone")?.name || "Area");
     if (dur.expire === "eot") { if (isSlot("originSlot", "originCombatantId")) out.push({ doc: reg, name, on: "", step: "end", rem: 0 }); continue; }
     if (!isSlot("anchorSlot", "anchorCombatantId")) continue;

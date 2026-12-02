@@ -201,6 +201,8 @@ export async function pickBar(o) {
       reselect();
       resolve(v);
     };
+    // v0.0.613 (I5): the caller can close the question from outside (o.ctl.close(value): the start of the encounter is over)
+    if (o.ctl) o.ctl.close = v => { if (bar.isConnected) finish(v ?? null); };
     const key = ev => {
       if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); finish(null); }
       if (ev.key === "Enter" && !/input|textarea/i.test(ev.target?.tagName ?? "")) { ev.preventDefault(); finish(o.done ? "done" : (o.options?.find?.(x => !x.mapOnly && !x.off)?.id ?? null)); }   // v0.0.476: never a map-only square

@@ -348,7 +348,7 @@ export function triggerWhenLabel(when, { mark = "" } = {}) {
  * Pure: Direction 3 Editorial Book trigger chat card (.twod12.chat.cc .cc-card) showing the Action's real description clamped to 3 lines
  * with .cc-fade, flat primary CTA + Skip, and in-place 1-line settled state once used or skipped.
  */
-export function triggerCardHtml({ actorName = "", title = "", cost = "", isRx = false, triggerLine = "", descHtml = "", useHtml = "", status = "open", settledText = "" } = {}) {
+export function triggerCardHtml({ actorName = "", title = "", cost = "", isRx = false, triggerLine = "", descHtml = "", useHtml = "", inText = false, status = "open", settledText = "" } = {}) {
   if (status === "used" || status === "skipped") {
     const body = status === "used"
       ? `<span class="cc-ts-ok" aria-hidden="true">&#10003;</span><span><b>${escHtml(actorName)}</b>: ${settledText || escHtml(title)}</span>`
@@ -360,10 +360,26 @@ export function triggerCardHtml({ actorName = "", title = "", cost = "", isRx = 
   const body = descHtml
     ? `<div class="cc-effect"><div class="cc-fade" data-trig-fade="1"><div class="cc-fade-in">${descHtml}</div><span class="cc-fade-more">More</span></div></div>`
     : "";
-  const foot = useHtml
+  const foot = useHtml || inText
     ? `<div class="cc-trigger-actions">${useHtml}<button type="button" class="ui-btn ui-btn-outline cc-trig-skip" data-trig-act="skip">Skip</button></div>`
     : `<div class="cc-trigger-actions"><button type="button" class="ui-btn ui-btn-outline cc-trig-skip" data-trig-act="skip">Dismiss</button></div>`;
   return `<div class="twod12 chat cc cc-trigger-card"><div class="cc-card ${margin}"><div class="cc-head"><span class="cc-name">${escHtml(title)}</span>${costChip}</div>${triggerLine ? `<div class="cc-trigger plain"><b>${escHtml(triggerLine)}</b></div>` : ""}${body}${foot}</div></div>`;
+}
+
+/**
+ * v0.0.613 (playtest 24, I7: one button for one thing): does the card's text already carry this Action's button (an @Use of it) or an Apply chip
+ * (@Mark, @Apply...)? Then the card shows no second button for it in its foot. Pure.
+ */
+export function textHasButton(html, action = "") {
+  const s = String(html ?? ""), want = String(action).trim().toLowerCase();
+  for (const m of s.matchAll(/<a[^>]*data-twod12-inline="(\w+)"[^>]*>/g)) {
+    if (m[1] !== "Use") { if (/^(Mark|Apply|Effect|Condition)$/.test(m[1])) return true; continue; }
+    const cfg = /data-cfg="([^"]*)"/.exec(m[0]);
+    let target = "";
+    try { target = cfg ? JSON.parse(cfg[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&")).target ?? "" : ""; } catch (e) { target = ""; }
+    if (!want || String(target).trim().toLowerCase() === want) return true;
+  }
+  return false;
 }
 
 /** Pulls the real Action description from an actor's Action item for a trigger card, falling back to the reminder text. */
@@ -388,10 +404,12 @@ export async function postMessages(actor, when, opts = {}) {
     const useHtml = rawUse && TE?.enrichHTML ? await TE.enrichHTML(rawUse) : rawUse;
     const rawDesc = actionDescFor(actor, m, opts);
     const descHtml = rawDesc && TE?.enrichHTML ? await TE.enrichHTML(rawDesc) : rawDesc;
+    // v0.0.613 (I7): the text already has the button: no second one in the foot (Skip stays)
+    const inText = !!m.action && textHasButton(descHtml, m.action);
     const title = m.action || m.source || "Triggered";
     const triggerLine = triggerWhenLabel(when, opts);
     const meta = { actorUuid: actor.uuid, actorName: actor.name, title, cost, isRx, triggerLine, when, mark: opts.mark ?? "", status: "open" };
-    const content = triggerCardHtml({ actorName: actor.name, title, cost, isRx, triggerLine, descHtml, useHtml, status: "open" });
+    const content = triggerCardHtml({ actorName: actor.name, title, cost, isRx, triggerLine, descHtml, useHtml: inText ? "" : useHtml, inText, status: "open" });
     const whisper = m.to === "all" ? [] : game.users.filter(u => actor.testUserPermission?.(u, "OWNER")).map(u => u.id);
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), whisper, content, flags: { [F]: { action: { actorUuid: actor.uuid }, triggerCard: meta } } });
   }
@@ -404,9 +422,8 @@ export function bindTriggerCard(msg, html) {
   if (!meta || meta.status !== "open") return;
   const el = html instanceof HTMLElement ? html : html?.[0];
   if (!el?.querySelector) return;
-  el.querySelectorAll("[data-trig-fade]").forEach(f => {
-    f.addEventListener("click", () => f.classList.toggle("open"));
-  });
+  // v0.0.613 (playtest 24, B5: Judge's "the Judged creature went down" card, "clicking to see more does nothing"): the fade is opened by
+  // twod12.mjs's document-wide .cc-fade handler; this card's own toggle ran first and that one closed it again in the same click
   const settle = async (status, settledText = "") => {
     const next = { ...meta, status };
     const content = triggerCardHtml({ ...next, settledText });
@@ -417,8 +434,10 @@ export function bindTriggerCard(msg, html) {
     ev.preventDefault();
     settle("skipped");
   });
-  el.querySelector(".cc-trigger-actions a.twod12-use, .cc-trigger-actions button.twod12-use")?.addEventListener("click", () => {
+  // v0.0.613 (I7): the Use button, in the foot or in the text (the enriched @Use is an a[data-twod12-inline="Use"]: the old ".twod12-use" matched nothing,
+  // so the card never settled on a use)
+  el.querySelectorAll('.cc-trigger-actions a.twod12-use, .cc-trigger-actions button.twod12-use, a[data-twod12-inline="Use"]').forEach(b => b.addEventListener("click", () => {
     setTimeout(() => settle("used", `${escHtml(meta.title)} (${escHtml(meta.cost || "0 AP")})`), 150);
-  });
+  }));
 }
 

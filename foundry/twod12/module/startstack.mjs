@@ -55,7 +55,7 @@ export function stackHtml(st) {
     const card = r.itemId ? `<button type="button" class="ui-btn ui-btn-outline ss-card" data-ss="card" data-i="${i}" aria-label="See the card">${fa("fa-regular fa-id-card")}</button>` : "";
     const gm = r.state === "now" ? `<span class="ss-gmb ss-gm"><button type="button" class="ui-btn ui-btn-ok ss-act" data-ss="done" aria-label="Done">${fa("fa-solid fa-check")}</button><button type="button" class="ui-btn ui-btn-outline ss-act" data-ss="skip" aria-label="Skip">${fa("fa-solid fa-forward")}</button></span>` : "";
     const desc = r.desc && r.state !== "done" && r.state !== "skip"
-      ? `<div class="cc-effect ss-desc"><div class="cc-fade" data-ss-fade="1"><div class="cc-fade-in">${esc(r.desc)}</div><span class="cc-fade-more">More</span></div></div>`
+      ? `<div class="cc-effect ss-desc"><div class="cc-fade" data-ss-fade="1"><div class="cc-fade-in">${r.desc}</div><span class="cc-fade-more">More</span></div></div>`
       : "";
     return `<div class="ss-it ${r.state}${n === 0 ? " top" : ""}" data-i="${i}"><div class="ss-row">${before ? `<span class="ss-grip ss-gm" aria-label="Drag to change the order">${fa("fa-solid fa-grip-vertical")}</span>` : ""}<span class="ss-num">${n + 1}</span>${face(r)}<b class="ss-nm">${esc(r.name)}</b>${mark}<span class="ss-btns">${use}${card}${gm}</span></div>${desc}</div>`;
   }).join("");
@@ -69,31 +69,43 @@ export function stackHtml(st) {
 /* ---------------------------------------------------------------- Foundry */
 
 const itemDesc = item => String(item?.system?.effect || item?.system?.description || item?.system?.summary || "").trim();
+// v0.0.613 (playtest 24, B3: "completely broken"): the row's text is the item's HTML (Judge's description is "<p><b>Judged:</b> ..."); v0.0.605 escaped
+// it, so the card showed the tags as text. It is enriched once here (as the trigger cards' text is) and drawn as HTML.
+async function richDesc(item) {
+  const raw = itemDesc(item);
+  if (!raw) return "";
+  try { const TE = foundry.applications?.ux?.TextEditor?.implementation; return TE?.enrichHTML ? await TE.enrichHTML(raw, { relativeTo: item }) : raw; } catch (e) { return raw; }
+}
 
 /** The combat starts: the "At the start of an encounter" messages of every combatant, in the turn order, as one stack card (none: no card). */
 export async function postStartStack(combat) {
   const { messagesFor } = await import("./automation.mjs");
   const { showMarkNudge } = await import("./mark.mjs");
-  const rows = [], seen = new Set();
+  const rows = [], seen = new Set(), asked = [];
+  const { askedAtStart, askAtStart } = await import("./encstart.mjs");
   for (const c of combat.turns ?? [...combat.combatants]) {
     const a = c.actor;
     if (!a || seen.has(a.uuid)) continue;
     seen.add(a.uuid);
     for (const m of messagesFor(a, "encounter")) {
       const item = m.action ? a.items?.find?.(i => i.type === "action" && i.name.toLowerCase() === String(m.action).trim().toLowerCase()) : null;
+      // v0.0.613 (playtest 24, I5): an Action that marks a creature (Judge's 0 AP use) is asked in its creature's Situational tab, not a row here
+      if (item && askedAtStart(item)) { if (!asked.some(x => x.actor === a && x.item === item)) asked.push({ actor: a, item }); continue; }
       const text = String(m.text ?? "").replace(/\{name\}/g, a.name).replace(/\{mark\}/g, "?");
       rows.push({ actorUuid: a.uuid, name: String(c.name ?? a.name).replace(/\s*\([^()]*\)\s*$/, "").trim() || a.name,
         img: c.token?.texture?.src ?? c.img ?? a.img ?? "", disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1),
-        source: m.source ?? "", action: m.action ?? "", ap: m.action ? Number(m.ap) || 0 : "", itemId: item?.id ?? "", text, desc: itemDesc(item) });
+        source: m.source ?? "", action: m.action ?? "", ap: m.action ? Number(m.ap) || 0 : "", itemId: item?.id ?? "", text, desc: await richDesc(item) });
     }
     // v0.0.453 (playtest 6: both Paladins forgot to Judge when the encounter started): Judge's 0 AP use (at the start of an encounter) is a row too
     for (const j of (a.items ?? []).filter(i => i.type === "action" && i.system?.markKind === "judge")) {
       // v0.0.462 (Lucas, checklist v0.0.459: "each Judge is triggering twice"): not when the creature's own start-of-encounter messages already have it
       if (rows.some(r => r.actorUuid === a.uuid && String(r.action).trim().toLowerCase() === j.name.toLowerCase())) continue;
+      if (askedAtStart(j)) { if (!asked.some(x => x.actor === a && x.item === j)) asked.push({ actor: a, item: j }); continue; }   // v0.0.613 (I5)
       rows.push({ actorUuid: a.uuid, name: String(c.name ?? a.name).replace(/\s*\([^()]*\)\s*$/, "").trim() || a.name, img: c.token?.texture?.src ?? c.img ?? a.img ?? "",
-        disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1), source: j.name, action: j.name, ap: 0, itemId: j.id, text: `${a.name} can ${j.name} a creature (0 AP, at the start of the encounter).`, desc: itemDesc(j) });
+        disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1), source: j.name, action: j.name, ap: 0, itemId: j.id, text: `${a.name} can ${j.name} a creature (0 AP, at the start of the encounter).`, desc: await richDesc(j) });
     }
   }
+  if (asked.length) { try { await askAtStart(combat, asked); } catch (e) { console.warn("twod12 | start of the encounter", e); } }
   if (!rows.length) return null;
   for (const r of rows) {
     try { showMarkNudge(r.actorUuid, { title: `${r.action || r.source} (${Number(r.ap) || 0} AP)?`, subtitle: "Start of combat" }); } catch (e) { /* no canvas */ }
@@ -158,11 +170,13 @@ async function runHere(d) {
   if (!item) { ui.notifications.warn(`${actor?.name ?? "This creature"} has no Action called "${d.action}".`); return false; }
   ui.notifications.info(`Start of the encounter: ${actor.name}'s ${item.name}.`);
   const { useAction } = await import("./actions.mjs");
-  return !!(await useAction(actor, item, { free: true, ap: Number(d.ap) || 0, label: d.source || "Start of the encounter" }));
+  return !!(await useAction(actor, item, { free: true, ap: Number(d.ap) || 0, label: d.source || "Start of the encounter", encStart: true }));   // v0.0.613 (B14): logged before the first turn
 }
 /** The socket (damage.mjs routes ss* messages addressed to this user here). */
 export async function onSocket(data) {
   if (data.type === "ssRun") { let ok = false; try { ok = await runHere(data.data); } catch (e) { console.warn("twod12 | start stack", e); } game.socket.emit("system.twod12", { type: "ssRunDone", userId: data.from, reqId: data.reqId, ok }); return; }
+  if (data.type === "ssAsk") return (await import("./encstart.mjs")).onAsk(data.data);   // v0.0.613 (I5): the question in the Situational tab
+  if (data.type === "ssOver") return (await import("./encstart.mjs")).onOver(data);
   if (data.type === "ssRunDone") { const r = pending.get(data.reqId); if (r) { pending.delete(data.reqId); r(!!data.ok); } }
 }
 
@@ -170,7 +184,7 @@ export async function onSocket(data) {
 async function rowAct(msg, what, i) {
   const r = msg.getFlag(F, "startStack")?.rows?.[Number(i)];
   if (!r) return;
-  if (what === "use") return (await import("./freeuse.mjs")).handleUse({ target: r.action, ap: Number(r.ap) || 0, count: 1, actor: r.actorUuid, source: r.source }, { message: msg });
+  if (what === "use") return (await import("./freeuse.mjs")).handleUse({ target: r.action, ap: Number(r.ap) || 0, count: 1, actor: r.actorUuid, source: r.source, encStart: true }, { message: msg });
   let actor = null; try { actor = await fromUuid(r.actorUuid); actor = actor?.documentName === "Actor" ? actor : actor?.actor ?? null; } catch (e) { actor = null; }
   const item = actor?.items?.get(r.itemId);
   if (!item) return ui.notifications.warn("That Action is gone.");
@@ -183,7 +197,8 @@ export function bindStartStack(msg, html) {
   const st = msg?.getFlag?.(F, "startStack");
   if (!el || !st) return;
   if (!game.user.isGM) el.querySelectorAll(".ss-gm").forEach(b => b.remove());
-  el.querySelectorAll("[data-ss-fade]").forEach(f => f.addEventListener("click", () => f.classList.toggle("open")));
+  // v0.0.613 (playtest 24, B3 / B5): no click handler of its own on the "More" fade: twod12.mjs's document-wide one opens every .cc-fade, and a
+  // second toggle here closed it again in the same click (More did nothing)
   el.querySelectorAll("[data-ss]").forEach(b => b.addEventListener("click", ev => {
     ev.preventDefault(); ev.stopPropagation();
     const k = b.dataset.ss;

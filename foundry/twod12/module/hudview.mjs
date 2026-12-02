@@ -153,11 +153,14 @@ export function basicTabHtml(groups = []) {
 /** One thing waiting in the Situational section. it = { lead, leadHtml (v0.0.592: the lead already HTML, a name link), tag, text (html), btns: [{ label, q (the quiet "no"), ol (v0.0.593: outlined in
  *  its place, not moved to the end: the Prone row's Crawls), hud, data, off, why }] } */
 export function sitItemHtml(it) {
-  const btn = b => `<button type="button" class="hb-btn${b.q || b.ol ? " q" : ""}"${b.hud ? ` data-hud="${esc(b.hud)}"` : ""}${Object.entries(b.data ?? {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}${b.off ? ` disabled aria-label="${esc(`${b.label}: ${b.why ?? ""}`)}"` : ""}>${esc(b.label)}</button>`;
+  const btn = b => `<button type="button" class="hb-btn${b.q || b.ol ? " q" : ""}"${b.hud ? ` data-hud="${esc(b.hud)}"` : ""}${Object.entries(b.data ?? {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}${b.off ? ` disabled aria-label="${esc(`${b.label}: ${b.why ?? ""}`)}"` : b.aria ? ` aria-label="${esc(b.aria)}"` : ""}>${esc(b.label)}</button>`;
+  // v0.0.613 (playtest 24, I3, mockup C): an entry's own lines (each Lingering), each with an optional ✕ (aria-label, no hover text)
+  const line = r => `<div class="h3-hd-r h3-lg-r"><span class="nm">${esc(r.text)}</span>${r.x ? `<button type="button" class="h3-hd-x" data-hud="${esc(r.x.hud)}"${Object.entries(r.x.data ?? {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")} aria-label="${esc(r.x.label)}">\u2715</button>` : ""}</div>`;
+  const lines = (it.rows ?? []).map(line).join("");
   // v0.0.529 (the sit-fixed mockup, rule A): one row of buttons, the main ones from the left, the quiet one (Pass, Cancel) last at its right end
   const bs = it.btns ?? [], main = bs.filter(b => !b.q), quiet = bs.filter(b => b.q);
   const row = bs.length ? `<div class="bs">${main.map(btn).join("")}${quiet.length ? `<span class="h3-sp"></span>${quiet.map(btn).join("")}` : ""}</div>` : "";
-  return `<div class="h3-si${it.pulse ? " pulse" : ""}"><div class="h"><b>${it.leadHtml ?? esc(it.lead)}</b>${it.tag ? `<span class="tg">${esc(it.tag)}</span>` : ""}</div>${it.text ? `<div class="t">${it.text}</div>` : ""}${row}</div>`;
+  return `<div class="h3-si${it.pulse ? " pulse" : ""}"><div class="h"><b>${it.leadHtml ?? esc(it.lead)}</b>${it.tag ? `<span class="tg">${esc(it.tag)}</span>` : ""}</div>${lines}${it.text ? `<div class="t">${it.text}</div>` : ""}${row}</div>`;
 }
 /** v0.0.517 (Lucas: the mockup foundry/mockups/hide-hud, layout A): the Hiding entry: each creature's mark, its name, its state as the button
  *  (a click flips Hidden and Unsensed), a remove; then Add against the creatures targeted and not listed. h = hide.mjs hidingModel. */

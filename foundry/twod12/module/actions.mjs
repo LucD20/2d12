@@ -1,6 +1,6 @@
 import { triggerNotices } from "./triggers.mjs";
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from "./mastery.mjs";
-import { setQuarry, markWords } from "./mark.mjs";
+import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
 import { ruledDice, isProfaneFor } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
@@ -1405,7 +1405,7 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.525 (B2-015, Shake Off): a Version whose roll a button makes shows the card's Save line (its button) and its Tiers (cardLines), not its Effect text
     const chipCard = !!cardLines && (version.chipTiers ?? []).length === 3 && !!String(version.chipRoll ?? "").trim();
     const vText = [version.special && !cardLines ? `<b>Special:</b> ${version.special}` : "", chipCard ? "" : version.effects ?? ""].filter(Boolean).join(" ");
-    const use = NR.splitUse(vText ? await enrich(vText, item) : "");
+    const vHtml = vText ? await enrich(vText, item) : "", use = NR.splitUse(vHtml);
     const tActor = u => { try { const d = fromUuidSync(u); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
     const first = targets[0] ? tActor(targets[0].uuid) : null;
     const after = String(version.after ?? "").trim(), from = it.moment && after && targets.length ? 1 : 0;
@@ -1422,7 +1422,8 @@ export async function useAction(actor, item, opts = {}) {
       v: 1, kind: "noroll", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
       tline: { distTip: distanceNote(it, weapon ?? previewWeapon ?? null), targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)) || (it.reaction && Number(it.momentRange) > 0 ? `${Number(it.momentRange)} sq.` : ""), area: "", names: targets.map(t => t.name) },
       triggerHtml: it.trigger ? await enrich(esc(it.trigger), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger",
-      effectHtml: use.html, useHtml: use.anchor, useName, useOff, card: cardLines,
+      // v0.0.613 (playtest 24, I7): the granted Action's button stays in the text (no "Granted Action" row of its own: one button for one thing)
+      effectHtml: NR.inlineUse(vHtml, { off: useOff, name: useName }), useHtml: "", useName, useOff, card: cardLines,
       steps, afterDone: from ? steps.filter(x => x.k === 0).map(x => `0|${x.side}`) : [],
       // used while a Strike's damage is held (the Reactions message): its "After the damage" step waits for that damage to land
       afterWait: halfCtx.held && NR.waitsForDamage(after) && first ? { actor: first.uuid, token: targets[0].uuid } : null,
@@ -1532,6 +1533,41 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
   });
+  // v0.0.613 (playtest 24, B14: "OC: Vulnerable 1; Demoralize vs OC"): written as soon as the card is posted, before the effects it applies
+  // (the log keeps the order lines arrive in). v0.0.223: the Encounter Log (enclog.mjs): the Action, its AP, each target with its tier (a Save: who saves). A movement-only Action logs its movement instead.
+  if (!bannerMove) {
+    try {
+      const { logAction, withoutSelf } = await import("./enclog.mjs");
+      const tgs = (isSelf && !String(it.area ?? "").trim()) || basicKey === "charge" ? [] : mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk.tier, crit: !!r.chk.crit })) : targets.map(t => ({ ...t, tier: version.noTiers ? null : tier, crit: !!chk?.crit }));
+      const r0 = mres?.[0]?.chk ?? chk ?? null;
+      const roll = r0 ? {
+        dice: [...(r0.d1 ?? []), ...(r0.d2 ?? [])].slice(0, 3),
+        mod: Number(r0.mod) || 0,
+        boons: Number(r0.bo) || 0,
+        banes: Number(r0.ba) || 0,
+        netBB: r0.state ? r0.state[0].toUpperCase() + r0.state.slice(1) : ((Number(r0.bo) || 0) - (Number(r0.ba) || 0) ? `${(Number(r0.bo) || 0) - (Number(r0.ba) || 0) > 0 ? "+" : ""}${(Number(r0.bo) || 0) - (Number(r0.ba) || 0)} B/B` : ""),
+        state: r0.state ?? "",
+        total: Number(r0.total) || 0,
+        dc: Number(r0.dc) || 0,
+        def: it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : (TWOD12.attributes[it.vs] ?? ""),
+        doubles: !!r0.doubles,
+        crit: !!r0.crit
+      } : null;
+      // v0.0.511 (core rework section R, batch 4): Flanking on each target of a [Melee] Action (flanking.mjs, the rule the roll dialog used)
+      if (it.traits.has("melee") && selfToken && canvas?.ready) {
+        try {
+          const { flankingFor } = await import("./flanking.mjs");
+          for (const t of tgs) { const tok = canvas.tokens?.placeables?.find(x => x.document?.uuid === t.uuid || x.actor?.uuid === t.uuid); if (!tok) continue; const fl = flankingFor(selfToken, tok); if (fl.boons > 0) t.flank = fl.boons; else if (fl.raw > 0) t.flankCancel = true; }
+        } catch (e) { /* no flanking info */ }
+      }
+      // v0.0.597 (playtest 20: "Pass Through vs GW2"): the user is never written as its own target (a Grave Wisp that had itself targeted); an area's
+      // own "You too" still is
+      const selfIds = String(it.area ?? "").trim() ? [] : [selfToken?.document?.uuid, actor.uuid];
+      logAction(selfToken ?? actor, item, { ap: version.ap, targets: withoutSelf(tgs, selfIds), save: saveAct ? (TWOD12.attributes[it.vs] ?? it.vs ?? "") : "", free: !!opts.free, roll, start: !!opts.encStart, id: logId });
+    } catch (e) { console.warn("twod12 | encounter log", e); }
+  }
+  // v0.0.613 (playtest 24, I5): the first Action used ends the start of the encounter (a use of the start itself doesn't)
+  if (!opts.encStart && game.combat?.started) { try { await (await import("./encstart.mjs")).endStart(game.combat); } catch (e) { /* no combat */ } }
   // A version with no roll has no Damage button: its automatic effects are applied now (to the targets, or to you for Self Actions).
   // A map Zone Effect on a non-Area Version (e.g. a Mode that creates fixed Difficult Terrain around you) is placed automatically on the map.
   if (version.noTiers && (version.fx?.all ?? []).length) {
@@ -1627,11 +1663,13 @@ export async function useAction(actor, item, opts = {}) {
       } catch (e) { console.warn("twod12 | Reaction Guard", e); }
     }
   }
-  if (it.marksTarget && game.user.targets.size) {
-    try { await setQuarry(actor, [...game.user.targets][0], it.markKind ?? ""); } catch (e) { console.warn("twod12 | marking", e); }
-    // v0.0.532 (Lucas, playtest 11: "the chat card of these marks should have a 'Apply effect', so we can also do it manually"): the card keeps the
-    // button, for a mark that was missed or removed (it marks the creature targeted then, else the card's target)
-    try { if (cmsg) { const { postFollow } = await import("./followup.mjs"); await postFollow(cmsg, "fa-crosshairs", `${await enrich(`@Mark[${it.markKind ?? ""}]{Apply effect}`, item)} places the mark again by hand (on the creature targeted, else the card's).`); } } catch (e) { console.warn("twod12 | the mark's button", e); }
+  let markSkipped = false;   // v0.0.613 (B6): a free mark (the start of the encounter, a grant) skipped in its pick
+  // v0.0.613 (I5): opts.markToken: the creature already picked (the Situational tab's question at the start of the encounter), whatever is targeted
+  const markTok = opts.markToken ?? (game.user.targets.size ? [...game.user.targets][0] : null);
+  if (it.marksTarget && markTok) {
+    try { await setQuarry(actor, markTok, it.markKind ?? ""); } catch (e) { console.warn("twod12 | marking", e); }
+    if (opts.markToken && cmsg) { try { await (await import("./followup.mjs")).postFollow(cmsg, "fa-crosshairs", `<b>${esc(markTok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); } catch (e) { /* no line */ } }
+    // v0.0.613 (playtest 24, M1: Lucas, remove the line): no follow-up line with an Apply effect after a mark lands (the Situational tab's Marks entry removes it; a missed mark is placed again from the card with no target)
   }
   // v0.0.418 (playtest 5, G4: Judge with no target did nothing): used with no target, it asks on the map (click the creature's token); skipped,
   // the card keeps an Apply Effect button that marks the creature targeted when it is clicked
@@ -1644,6 +1682,15 @@ export async function useAction(actor, item, opts = {}) {
       const tok = id && id !== "done" ? toks.find(t => t.id === id) : null;
       const { postFollow } = await import("./followup.mjs");
       if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); if (cmsg) await postFollow(cmsg, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); }
+      // v0.0.613 (playtest 24, B6: "Skipping Judge fills the chat: one line, not a message per step"): a free use (its 0 AP use at the start of
+      // the encounter, a granted use) skipped in the pick leaves one line: its card goes, and the Encounter Log writes nothing
+      else if (opts.free) {
+        markSkipped = true;
+        try { clearMarkNudge(actor.uuid); } catch (e) { /* no canvas */ }
+        try { if (logId) (await import("./enclog.mjs")).patchLine(logId, { off: true, why: "skipped" }); } catch (e) { /* no log */ }
+        try { if (cmsg) await cmsg.delete(); } catch (e) { /* already gone */ }
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-forward", `<b>${esc(actor.name)}</b> skips ${srcLink(item.name, item.uuid)}.`, "fxm") });
+      }
       else if (cmsg) await postFollow(cmsg, "fa-crosshairs", `No target: ${await enrich(`@Mark[${it.markKind ?? ""}]{Apply effect}`, item)} (target the creature, then click).`);
     } catch (e) { console.warn("twod12 | marking with no target", e); }
   }
@@ -1773,38 +1820,6 @@ export async function useAction(actor, item, opts = {}) {
       } catch (e) { console.warn("twod12 | Feint", e); }
     }
   }
-  // v0.0.223: the Encounter Log (enclog.mjs): the Action, its AP, each target with its tier (a Save: who saves). A movement-only Action logs its movement instead.
-  if (!bannerMove) {
-    try {
-      const { logAction, withoutSelf } = await import("./enclog.mjs");
-      const tgs = (isSelf && !String(it.area ?? "").trim()) || basicKey === "charge" ? [] : mres ? mres.map(r => ({ uuid: r.uuid, name: r.label ?? r.name, tier: r.chk.tier, crit: !!r.chk.crit })) : targets.map(t => ({ ...t, tier: version.noTiers ? null : tier, crit: !!chk?.crit }));
-      const r0 = mres?.[0]?.chk ?? chk ?? null;
-      const roll = r0 ? {
-        dice: [...(r0.d1 ?? []), ...(r0.d2 ?? [])].slice(0, 3),
-        mod: Number(r0.mod) || 0,
-        boons: Number(r0.bo) || 0,
-        banes: Number(r0.ba) || 0,
-        netBB: r0.state ? r0.state[0].toUpperCase() + r0.state.slice(1) : ((Number(r0.bo) || 0) - (Number(r0.ba) || 0) ? `${(Number(r0.bo) || 0) - (Number(r0.ba) || 0) > 0 ? "+" : ""}${(Number(r0.bo) || 0) - (Number(r0.ba) || 0)} B/B` : ""),
-        state: r0.state ?? "",
-        total: Number(r0.total) || 0,
-        dc: Number(r0.dc) || 0,
-        def: it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : (TWOD12.attributes[it.vs] ?? ""),
-        doubles: !!r0.doubles,
-        crit: !!r0.crit
-      } : null;
-      // v0.0.511 (core rework section R, batch 4): Flanking on each target of a [Melee] Action (flanking.mjs, the rule the roll dialog used)
-      if (it.traits.has("melee") && selfToken && canvas?.ready) {
-        try {
-          const { flankingFor } = await import("./flanking.mjs");
-          for (const t of tgs) { const tok = canvas.tokens?.placeables?.find(x => x.document?.uuid === t.uuid || x.actor?.uuid === t.uuid); if (!tok) continue; const fl = flankingFor(selfToken, tok); if (fl.boons > 0) t.flank = fl.boons; else if (fl.raw > 0) t.flankCancel = true; }
-        } catch (e) { /* no flanking info */ }
-      }
-      // v0.0.597 (playtest 20: "Pass Through vs GW2"): the user is never written as its own target (a Grave Wisp that had itself targeted); an area's
-      // own "You too" still is
-      const selfIds = String(it.area ?? "").trim() ? [] : [selfToken?.document?.uuid, actor.uuid];
-      logAction(selfToken ?? actor, item, { ap: version.ap, targets: withoutSelf(tgs, selfIds), save: saveAct ? (TWOD12.attributes[it.vs] ?? it.vs ?? "") : "", free: !!opts.free, roll, id: logId });
-    } catch (e) { console.warn("twod12 | encounter log", e); }
-  }
   // v0.0.224: Break Free. Pack TALENTS-PT (book, Break Free, 2026-11-20): it rolls a Body or Instinct Check (the higher) against the Action DC of
   // what holds you; meeting it ends Immobilized (and Grabbed, linked to it: conditions.mjs); below it, you stay Immobilized
   if (basicKey === "breakFree") {
@@ -1889,7 +1904,7 @@ export async function useAction(actor, item, opts = {}) {
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e));
     } catch (e) { console.warn("twod12 | auto-Evade", e); }
   }
-  return true;
+  return !markSkipped;   // v0.0.613 (B6): a skipped free mark is not "used" (the start-of-encounter stack marks its row skipped)
 }
 
 /**

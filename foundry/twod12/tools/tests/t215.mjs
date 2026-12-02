@@ -40,16 +40,16 @@ console.log("used once, then:", txt(FU.grantRowsHtml(actorWith(0), card)), "| no
 
 console.log("--- the non-roll card");
 const base = { kind: "noroll", name: "Opportunity Attack", freq: "atwill", cost: "1R", traitsHtml: "", tline: { targets: "The triggering creature", dist: "1 sq.", names: ["Bandit Thug"] },
-  triggerHtml: "A creature within 1 square would leave a square during a Move Action or uses the Stand Action.", triggerLabel: "Interrupt", effectHtml: u.html, useHtml: u.anchor, useName: "Weapon Attack", flavor: "You punish anyone who moves carelessly near you." };
+  triggerHtml: "A creature within 1 square would leave a square during a Move Action or uses the Stand Action.", triggerLabel: "Interrupt", effectHtml: NR.inlineUse(oaText), useHtml: "", useName: "Weapon Attack", flavor: "You punish anyone who moves carelessly near you." };
 const h = CC.renderCard(base, CC.viewOf({ gm: true }));
 const at = k => h.indexOf(k);
-console.log("order: name, meta, Interrupt, diamond, text, Granted Action, Flavor:", at("cc-name") < at("cc-tline meta") && at("cc-tline meta") < at("cc-trigger plain") && at("cc-trigger plain") < at("cc-div") && at("cc-div") < at("cc-effect full") && at("cc-effect full") < at("cc-grant") && at("cc-grant") < at("cc-flavor"));
+console.log("order: name, meta, Interrupt, diamond, text, Granted Action, Flavor:", at("cc-name") < at("cc-tline meta") && at("cc-tline meta") < at("cc-trigger plain") && at("cc-trigger plain") < at("cc-div") && at("cc-div") < at("cc-effect full") && at("cc-effect full") < at("cc-flavor"));
 console.log("head:", txt(h.match(/<div class="cc-head">[\s\S]*?<\/div>/)?.[0]), "| meta line:", txt(h.match(/<div class="cc-tline meta">[\s\S]*?<\/div>/)?.[0]), "| the target at the bottom (v0.0.296):", txt(h.match(/<div class="cc-foot">[\s\S]*?<\/div>/)?.[0]), "| Interrupt:", txt(h.match(/<div class="cc-trigger plain">[\s\S]*?<\/div>/)?.[0]).slice(0, 40), "…");
-console.log("granted row:", txt(h.match(/<div class="tline grantrow cc-grant[^"]*">[\s\S]*?<\/div><\/div>/)?.[0]), "| a sword for a Weapon Attack:", /cc-grant sword/.test(h), "| no category line, no Effects box, no stamp or ladder:", !/Basic Action|class="effects|cc-stamp|cc-ladder/.test(h));
+console.log("v0.0.613 (I7): no Granted Action row, the button in the text, once:", !/cc-grant/.test(h), (h.match(/data-twod12-inline="Use"/g) ?? []).length === 1 && /cc-effect full[\s\S]*data-twod12-inline="Use"/.test(h), "| no category line, no Effects box, no stamp or ladder:", !/Basic Action|class="effects|cc-stamp|cc-ladder/.test(h));
 const npc = CC.renderCard({ ...base, useName: "Basic attack" }, CC.viewOf({ gm: true }));
 console.log("an NPC's:", txt(npc.match(/<span class="apside">[\s\S]*?<\/span>/)?.[0]));
-const far = CC.renderCard({ ...base, useOff: "Bandit Thug is 3 sq. away: Greatsword reaches 1 sq." }, CC.viewOf({ gm: true }));
-console.log("out of reach: no button, the reason:", !/data-twod12-inline="Use"/.test(far.match(/cc-grant[\s\S]*?<\/div><\/div>/)?.[0] ?? ""), "|", (far.match(/data-tooltip="([^"]*)"/) ?? [])[1]);
+const far = CC.renderCard({ ...base, effectHtml: NR.inlineUse(oaText, { off: "Bandit Thug is 3 sq. away: Greatsword reaches 1 sq.", name: "Weapon Attack" }), useOff: "Bandit Thug is 3 sq. away: Greatsword reaches 1 sq." }, CC.viewOf({ gm: true }));
+console.log("out of reach: no button, the reason:", !/data-twod12-inline="Use"/.test(far), "|", (far.match(/data-tooltip="([^"]*)"/) ?? [])[1]);
 const bw = CC.renderCard({ kind: "noroll", name: "Bulwark of Faith", freq: "encounter", cost: "1R", tline: { targets: "The triggering creature", names: ["Nari"] }, triggerHtml: "A [Strike] Action would damage an ally within 5 squares.", triggerLabel: "Interrupt",
   effectHtml: "The target gains Guard equal to what one of their Rally Points heals, before the damage. After the damage, they are Slid 1.", steps, afterDone: ["0|"], afterWait: { actor: "Actor.ally" } }, CC.viewOf({ gm: true, author: true }));
 console.log("Bulwark's steps:", [...bw.matchAll(/<div class="cc-step (\w+)">([\s\S]*?)<\/div>/g)].map(x => `${x[1]}: ${txt(x[2])}`).join(" | "), "| step 2 disabled with why:", /data-step="1"[^>]*disabled aria-disabled="true" data-tooltip="After the damage: it hasn't been applied yet"/.test(bw));
