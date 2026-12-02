@@ -504,12 +504,18 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
     if (v && !v.noTiers) {
       const stats = tierStats(inp, st, v);
       const name = (n, label) => (can ? `<button type="button" class="rd-tforce" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">${label}</button>` : label);
+      // v0.0.613 (I9 C): a Version written as what it adds over another: the parts it adds on each Tier are underlined in the AP's ink
+      const baseV = C.base && Object.keys(C.added ?? {}).length ? (inp.versions ?? []).find(o => Number(o.ap) === Number(C.base)) : null;
+      const segKey = (l, s) => `${l.pool}|${s.t}|${s.sub ?? ""}`;
       const tierText = n => {
         const tags = [...tierTags(inp, st, n), ...reloadTag(inp, st, v.tiers?.[n])];
         const lines = poolLines(v.tiers?.[n], []);
-        const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub" style="${subStyle(s.sub)}">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
+        const had = baseV && C.added?.[n] ? new Set(poolLines(baseV.tiers?.[n], []).flatMap(l => l.segs.map(s => segKey(l, s)))) : null;
+        const hadR = had ? new Set(baseV.tiers?.[n]?.riders ?? []) : null;
+        const mark = (on, html) => (on ? `<span class="rd-add">${html}</span>` : html);
+        const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => mark(had && !had.has(segKey(l, s)), `${esc(s.t)}${s.sub ? ` <b class="rd-sub" style="${subStyle(s.sub)}">${esc(s.sub)}</b>` : ""}`)).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
         const bon = tags.map(c => ` <span class="rdc-chg">${esc(c.tag)} ${esc(c.label)}</span>`).join("");
-        const riders = (v.tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join("");
+        const riders = (v.tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${mark(hadR && !hadR.has(r), r)}</span>`).join("");
         const avg = stats[n]?.avg ? `<span class="rdc-avg">avg ${stats[n].avg}</span>` : "";
         return (dmg || bon || riders ? `${dmg}${bon}${riders}` : "&mdash;") + avg;
       };
@@ -607,7 +613,7 @@ export function dialogHtml(inp, st) {
   const modes = (inp.rollModes ?? []).length ? `<select class="rd-mode" data-field="rollMode" aria-label="Roll mode">${inp.rollModes.map(([k, l]) => `<option value="${esc(k)}"${k === st.rollMode ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "";
   const goBtns = inp.dual && !noRoll && !inp.save ? inp.dual.weapons.map(w => `<button type="button" class="rd-go rd-gow${w.out ? " out" : ""}" data-act="roll" data-weapon="${esc(w.id)}"${why ? " disabled" : ""}>Roll \u00b7 ${esc(w.name)}${w.thrown ? " (thrown)" : ""}</button>`).join("")
     : inp.attrs?.list?.length > 1 && !noRoll && !inp.save ? inp.attrs.list.map(x => `<button type="button" class="rd-go rd-gow" data-act="roll" data-attr="${esc(x.key)}"${why ? " disabled" : ""}>Roll \u00b7 ${esc(x.label)} ${x.mod >= 0 ? "+" : "\u2212"}${Math.abs(x.mod)}</button>`).join("")
-    : `<button type="button" class="rd-go" data-act="roll"${why ? " disabled" : ""}>${noRoll || inp.save ? "Use" : "Roll"}</button>`;
+    : `<button type="button" class="rd-go" data-act="roll"${why ? " disabled" : ""}>${noRoll || inp.save ? "Use" : "Roll"}${(inp.versions ?? []).length > 1 && v?.cost ? ` \u00b7 ${esc(v.cost)}` : ""}</button>`;   // v0.0.613 (I9): the button says the Version's cost
   const shortDice = dl.state === "favored" ? "3d12 (Fav)" : dl.state === "doomed" ? "3d12 (Doom)" : "2d12";
   const liveFormula = noRoll ? "" : inp.save
     ? `<span class="rd-foot-live">${esc(inp.save.label)} · DC ${inp.save.dc}${saveTranslation(dl) ? ` <b class="rd-svtr">${esc(saveTranslation(dl))}</b>` : ""}</span>`

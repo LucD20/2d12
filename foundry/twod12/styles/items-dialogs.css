@@ -215,6 +215,7 @@
 .twod12-type .twod12.rolldlg { --c-body: var(--ui-vig-ink); --c-mind: var(--ui-res-ink); }
 .twod12-type .twod12.rolldlg .rdc-chg { color: var(--ui-ok-ink); font-weight: 600; font-size: 12.5px; }
 .twod12-type .twod12.rolldlg .rdc-avg { color: var(--ui-faint); font-size: 12px; margin-left: 0.5em; white-space: nowrap; }
+.twod12-type .twod12.rolldlg .rd-add { text-decoration: underline; text-decoration-color: var(--ui-ap-ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }   /* v0.0.613 (I9 C): what a Version adds over the one it builds on */
 .twod12-type .twod12.rolldlg .rdc-l .rd-rider { display: inline; margin: 0; }
 .twod12-type .twod12.rolldlg .rdc-l small { font-weight: 400; color: var(--ui-mute); }
 .twod12-type .twod12.rolldlg .rd-step { color: var(--ui-gold); font-size: 12.5px; margin-top: 4px; }

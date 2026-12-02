@@ -39,15 +39,18 @@ export async function versionCardLines(item, version, { actor = null, weapon = n
     top.splice(at, 0, { label: "Setup", html: setupHtml });
   }
   if (!roll && vm.roll) roll = { label: vm.roll.label, text: vm.roll.text };
-  const first = vm.lines.findIndex(l => l.kind === "tier"), last = vm.lines.findLastIndex(l => l.kind === "tier");
+  // v0.0.613 (I9 C): a costlier Version the book writes as what it adds ("As the 2 AP Version, with ...") is shown here resolved, in full
+  const lines = vm.resolved ?? vm.lines;
+  const first = lines.findIndex(l => l.kind === "tier"), last = lines.findLastIndex(l => l.kind === "tier");
   const part = async list => Promise.all(list.filter(l => l.kind !== "tier").map(async l => ({ label: l.label, html: await lineHtml(l, item, enrich) })));
   // v0.0.429: an Effect that runs by itself on use (a damage-free Save Action's chain) is drawn as words on the chat card, not buttons to press again
   const fx = list => (plainEffect ? list.map(l => (l.label === "Effect" ? { ...l, html: plainChips(l.html) } : l)) : list);
   return {
     top: fx(top), roll, heading: vs.length > 1 ? vm.heading : "",
-    before: await part(first < 0 ? vm.lines.filter(l => l.label === "Special") : vm.lines.slice(0, first)),
-    tiers: vm.lines.filter(l => l.kind === "tier").map(l => l.label),
-    after: fx(await part(first < 0 ? vm.lines.filter(l => l.label !== "Special") : vm.lines.slice(last + 1))),
+    before: await part(first < 0 ? lines.filter(l => l.label === "Special") : lines.slice(0, first)),
+    tiers: lines.filter(l => l.kind === "tier").map(l => l.label),
+    after: fx(await part(first < 0 ? lines.filter(l => l.label !== "Special") : lines.slice(last + 1))),
+    base: vm.resolved ? vm.base : 0, added: vm.resolved ? vm.added ?? {} : {},   // what each Tier adds over the Version it builds on (I9 C)
     special: M.special ? { label: M.special.label, html: await lineHtml(M.special, item, enrich) } : null
   };
 }

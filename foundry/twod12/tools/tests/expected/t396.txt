@@ -1,0 +1,17 @@
+costWords: 2 or 3 AP | 1 AP | 1, 2 or 3 AP
+addedPart: {"pre":"[V] 1[W] + [Mod] + [R] ","add":"3","post":"d6! Ho"} null
+Smite: cost "2 or 3 AP"; Versions 2, 3 (adds over 2)
+  face: -: As the 2 AP Version, with 1 more Smite die on every Tier (on | Afterglow: The target sheds Bright light 2 and is Vulnerable 1 (1 round
+  resolved: tiers Tier 1, Tier 2, Tier 3; base 2; added on 1, 2, 3
+Binding Light: cost "2 or 3 AP"; Versions 2, 3 (adds over 2)
+  face: -: As the 2 AP Version, but the Immobilized lasts until the tar
+  resolved: tiers Tier 1, Tier 2, Tier 3; base 2; added on 2, 3
+Quick Shots: cost "2 or 3 AP"; Versions 2, 3 (adds over 2)
+  face: -: As the 2 AP Version, but Tier 2 is [V] 3[W] + [Mod] and Tier | Effect: The target is Hindered (EoT).
+  resolved: tiers Tier 1, Tier 2, Tier 3; base 2; added on 2, 3
+Burning Ground: cost "2 or 3 AP"; Versions 2, 3
+Smite's Smite dice (t3), 2 AP / 3 AP: 2d6! / 3d6!
+dialog underlines: 2d6!  | 3d6!  | 4d6! 
+Roll button: Roll · 3 AP
+Heartfire vs: armor
+Fire Bolt vs: armor
