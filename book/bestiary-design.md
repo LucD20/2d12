@@ -990,3 +990,23 @@ One Defense or one Modifier alone is about half a step. **The CV = the rank's CV
 **Assumptions Claude made (Lucas can revert):** the ×1.05 a step (a little under half a Health step); flying and the rest as Features, not Speed; **the Goblin Sneak and the Grave Wisp (Speed 6) keep their CVs (30, 50) until the measurement** (by the new column they read 31.5, still 30, and 52.5, which rounds to 55): changed only once the price is measured.
 
 **Next: the measurement** (step 1, the playtest logs: the AP the enemies spent moving and the turns one square short; step 2, a distance model in `ruler/encounter-score/` to price ±1 Speed on today's rules). Then the placeholder is replaced.
+
+### Speed's price, step 1: the playtest logs (2026-12-03; a measurement, nothing changed)
+
+**The method [Claude's count, `playtest-14.md` to `playtest-18.md`, the five with turn-by-turn logs: 45 enemy turns]:** in each enemy turn, each run of moves with no other Action between (Advances, and a Charge's move) is D squares; the Advances it needs at Speed s are ⌈D ÷ s⌉ (less one when a Charge carried part). The same runs counted again at Speed − 1 and + 1. A Charge's reach and Difficult Terrain are read as logged; an Advance split to go round a wall (Foundry has no path search) counts as one run.
+
+| Creature (Speed) | Turns | Squares moved | Advances logged | Needed now | at −1 | at +1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Orc Warrior (5) | 18 | 81 | 21 | 18 | 25 | 17 |
+| Grave Wisp (6) | 13 | 108 | 24 | 23 | 30 | 21 |
+| Ogre Chieftain (5) | 8 | 29 | 11 | 9 | 11 | 9 |
+| Goblin Sneak (6) | 6 | 48 | 16 | 9 | 11 | 8 |
+| **All** | **45** | | | **59** | **77 (+0.40 AP a turn)** | **55 (−0.09 AP a turn)** |
+
+**What it says [Claude's reading]:**
+- **A point less costs about 0.4 AP a turn, a point more saves about 0.1.** The fights are drawn at about the distance a Speed 5 or 6 creature covers in one or two Advances, so one square less often costs a whole Advance, one more seldom saves one.
+- **On the CV:** 0.4 AP of a Standard's 4 is about a tenth of its damage, so ×0.9 on damage, **÷1.05 on the CV: the placeholder's Low, measured.** A point more is about ×1.01 by the approach alone.
+- **What the logs can't count is where a fast creature's worth lives:** choosing its target (the back line), getting out (the goblins logged 16 Advances where 9 reach: hit and run), keeping out of a kiting PC's reach, leaving a Zone (playtest 25). All of it is on the High side.
+- **Caveats:** 45 turns on the War Howl-era Orc Warriors and the GM's own maps; how far apart the sides start (the map) sets the whole curve: a long map makes a point more worth more.
+
+**Proposed (S2, for Lucas):** keep ×1.05 both ways; Low stands measured, High on judgment until step 2 (a distance model with target choice and escape) prices what the approach count misses.
