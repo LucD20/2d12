@@ -28,7 +28,7 @@ There are twelve skills. Each names **two Attributes**, the two ways of doing it
 
 ### Knowledge
 
-**Knowledge** is your character's background. Write **two subjects** your character knows well: a trade, a place, a people, a lore ("the mines of the north", "the courts of the capital", "river boats"). A **Knowledge Check** about one of them adds your Knowledge points to Mind (what you studied) or Instinct (what you lived). Knowledge has one number for both subjects. A subject is as wide as the table agrees it is.
+**Knowledge** is your character's background. Write **two subjects** your character knows well, each **specific**: "Undead", "the Fire Path", "the noble houses of the capital", "dwarven stonework", "river trade of the south". A subject as broad as "Monsters", "Magic" or "History" is too wide: pick the part of it your character has lived with. **Knowledge starts at +2**, one number for both subjects, and skill points raise it like any skill. A **Knowledge Check** about one of your subjects adds it to Mind (what you studied) or Instinct (what you lived).
 
 What anyone might know, with no skill and no subject behind it, is **general knowledge**: a plain Mind Check.
 
@@ -47,7 +47,7 @@ A **skill Check** is a [[Checks|Check]] that names a skill: an "Athletics Check"
 
 ### Skill Points
 
-Each **skill point** raises one skill of your choice by 1; Knowledge is raised the same way. **At level 1** you have **3 skill points** (your class may give more). **At each odd level from 3** (3, 5, 7, 9, 11, 13 and 15) you gain **1 skill point** (your class may give more). During Stage 0 you can move your skill points and rewrite your Knowledge subjects on a Rest (see [[Swapping on a Rest]]).
+Each **skill point** raises one skill of your choice by 1. **At level 1** you have **3 skill points** (your class may give more). **At each odd level from 3** (3, 5, 7, 9, 11, 13 and 15) you gain **1 skill point** (your class may give more). During Stage 0 you can move your skill points and rewrite your Knowledge subjects on a Rest (see [[Swapping on a Rest]]).
 
 A skill can't go above **+2** in Stage 0, **+3** in Stages 1 and 2 (levels 4 to 11) and **+4** in Stage 3 (level 12 on).
 
