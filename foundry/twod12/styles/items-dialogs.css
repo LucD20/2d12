@@ -49,6 +49,12 @@
   gap: 8px;
 }
 
+/* v0.0.644 (Lucas: "that horizontal line there [...] at the end, almost clipping the target"; the Judge, the Lingering and heal windows): the
+   body is a block, so its gap never applied: whatever follows the card (the "→ target" line, the roll panel) gets its own space under the card's rule */
+.twod12-type .twod12.rolldlg .rd-body > .rd-card + * {
+  margin-top: 8px;
+}
+
 /* Action Card inside Roll Dialog — Flat Borderless Editorial Book Style (matches Step 3 mockup) */
 .twod12-type .twod12.rolldlg .rd-card {
   background: transparent;

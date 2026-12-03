@@ -1,7 +1,11 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.643** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.644** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
+
+## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.643 (2026-12-03; all 3 passed)
+- [x] **(v0.0.644: `sitframe.mjs chargeWords` empty when picked; `.twod12-chargebar .lb-text:empty` takes no line)** **The Charge's Situational box is too tall:** remove the "Run straight at it..." sentence so it fits.
+- [x] **(v0.0.644: `.rd-body > .rd-card + *` 8 px; the rule kept)** **The roll dialog's horizontal line under the card nearly clips the target line** (Judge; the Lingering and heal windows too): keep the line, give what follows space.
 
 ## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.640 (2026-12-03; 3 of 3 passed)
 - [x] **(v0.0.641: `startstack.mjs toBottom` after each row; test start-card-bottom)** **"Replace the start of encounter chat card after each action is resolved."**

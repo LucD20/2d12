@@ -1,0 +1,5 @@
+--- 1. the Charge
+picked: {"tag":"3 to 4 sq., then 1A","text":""} | before a target: Which enemy?
+no line when empty: true
+--- 2. the roll dialog's rule
+the card keeps its rule: true | what follows it has space: true

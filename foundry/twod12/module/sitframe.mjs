@@ -98,7 +98,8 @@ export function chargeWords({ none = false, target = false, min = 3, max = 6, rw
   if (blocked) return { tag: "Blocked", text: inReach ? `You stop after ${sq}, ${name} in ${rw}.` : `You stop after ${sq}, out of ${rw}: the Charge is disrupted (its AP stay spent).` };
   if (tooFar) return { tag: "Too far", text: `You stop after ${sq}, out of ${rw}: the Charge is disrupted (its AP stay spent).` };
   if (!inReach) return { tag: range, text: `You stop after ${sq}, out of ${rw}: the Charge is disrupted (its AP stay spent).` };
-  return { tag: range, text: `Run straight at it (${min} to ${max} squares), then a Basic Attack (1A).` };
+  // v0.0.644 (Lucas: "remove the 'Run straight at...' whole text", so the Charge fits the Situational tab): the tag already says it
+  return { tag: range, text: "" };
 }
 
 /** L2 B: the squares of the Charge's line it may end on, clicked on the map: every legal one from the minimum on (indices into the line; sqs[n]:

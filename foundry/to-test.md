@@ -23,28 +23,23 @@ differ):
 
 ## Characters and sheets
 
-### sheet-action-groups · v0.0.642 · Weapon and Spells inside each Frequency on the sheet
-Rev: 1
-Do: Open **Kaela (level 1)**'s sheet, Actions tab; then **Sylwen (level 1)**'s.
-Expect: Inside each Frequency section, the ungrouped Actions first (no word), then a quiet "Spells" line with Kaela's spells, then a quiet "Weapon" line with the Weapon Attack (and a Technique); Granted, Escalation and Reactions are not grouped. Dragging an Action still orders it inside its group.
-
 ## Hiding
 
 ## The HUD
 
-### hud-action-groups · v0.0.642 · Weapon and Spells inside each Frequency on the HUD
+### charge-short · v0.0.644 · The Charge fits the Situational tab
 Rev: 1
-Do: Select **Kaela (level 1)**'s token and open the HUD's Actions tab; then select **Sylwen (level 1)**'s token and look at the same tab.
-Expect: In each Frequency column, Actions with no group come first with no word above them; then a quiet "Spells" word (Kaela: Blood Bloom, Fire Bolt, Cinder Stride under it), then a quiet "Weapon" word (the Weapon Attack; Sylwen's Recurve Bow Technique if unlocked). Sylwen's Quick Shots has no word. No "Spells" word appears for Sylwen. The Reactions tab is not grouped.
+Do: On an **Orc Warrior**'s turn, use Charge and pick **Aveline (level 1)** as the target (a legal one, 3 to 4 squares away).
+Expect: The Charge's box shows its title with "3 to 4 sq., then 1A", then the targets' rows and its buttons: no "Run straight at it..." sentence, and no empty line where it was. Before a target is picked it still asks "Which enemy?"; a blocked or too-far target still says why.
 
 ## Starting a combat
 
-### log-ap-began · v0.0.643 · The log's AP tag counts the AP the turn began with
-Rev: 1
-Do: Start a combat with **Aveline (level 1)** and two Orc Warriors; before Aveline's first turn, use her Judge Reaction (0R) or any Reaction that costs AP on an Orc's turn; then on her turn use 2 AP and end it; open the Encounter Log.
-Expect: Aveline's line reads the AP she began her turn with (for example "[AP 2/3, kept 1]" if a Reaction cost 1 AP; "[AP 2/4, kept 2]" otherwise). The console has a line "began its turn with 3 AP of 4" only when she began short. Every creature's regain still shows "AP regained +4" at its turn's end.
-
 ## The roll dialog
+
+### rd-rule-space · v0.0.644 · The line under the card no longer clips what follows
+Rev: 1
+Do: Open **Aveline (level 1)**'s Judge on an Orc Warrior (the "→ Orc Warrior" line); then **Durgan (level 1)**'s Lay On Hands, and Shake Off on a creature with a Lingering Effect.
+Expect: The thin line under the card stays, with a little space before the "→ Orc Warrior" line or the roll panel; nothing touches it.
 
 ## Chat cards
 

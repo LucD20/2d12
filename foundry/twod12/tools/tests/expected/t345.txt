@@ -32,7 +32,7 @@ no tooltip on a link: true
 {"need":4,"min":3,"max":7,"line":false} -> "No straight line"
 {"need":4,"min":3,"max":7} -> ""
 before a target: {"tag":"3 to 7 sq., then 1A","text":"Which enemy?"} | none can be: {"tag":"3 to 7 sq., then 1A","text":"No enemy can be Charged."}
-picked: {"tag":"3 to 7 sq., then 1A","text":"Run straight at it (3 to 7 squares), then a Basic Attack (1A)."}
+picked: {"tag":"3 to 7 sq., then 1A","text":""}
 blocked, out of Reach: {"tag":"Blocked","text":"You stop after 4 squares, out of Reach: the Charge is disrupted (its AP stay spent)."}
 blocked, in Reach: {"tag":"Blocked","text":"You stop after 4 squares, Orc Warrior in Reach."}
 too far: {"tag":"Too far","text":"You stop after 4 squares, out of Reach: the Charge is disrupted (its AP stay spent)."}

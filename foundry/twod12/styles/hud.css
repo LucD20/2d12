@@ -1082,6 +1082,8 @@
   white-space: normal;
   text-align: left;
 }
+/* v0.0.644 (Lucas: the Charge should fit the tab): the Charge's sentence takes no line when it has nothing to say (a target picked and fine) */
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-chargebar .lb-text:empty { display: none; }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-text :is(.lb-warn, .warn) { color: var(--ui-bane); }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-text .lb-tag { font-weight: 400; color: var(--ui-mute); }
 .twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-text small { display: block; opacity: 1; font: 400 10.5px/13px var(--ui-font-body); color: var(--ui-mute); }
