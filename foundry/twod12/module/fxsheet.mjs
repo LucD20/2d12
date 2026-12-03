@@ -245,8 +245,6 @@ function momentPane(r, m) {
   } else if (r.do === "message") {
     rows.push(["Post to", seg("msg.to", r.msg.to, [["owners", "Owners and GM"], ["all", "Everyone"]], "w")]);
     rows.push(["Text", text("msg.text", r.msg.text, "What the chat message says", "wide")]);
-    rows.push(["Action button", `${text("msg.action", r.msg.action, "Action name (optional)", "wide")} ${step("msg.ap", r.msg.ap, 0, 4)} <span class="fr-m">AP</span>`]);
-    rows.push(["Reaction", tog("msg.asReaction", r.msg.asReaction, "Prompt as a Reaction")]);
   }
   const h = r.do === "escalation" ? "Once an encounter, raises the creature's Escalation by 1 when the trigger happens."
     : r.do === "damage" ? "Deals damage automatically at the chosen moment (e.g. turn-end lingering damage)."

@@ -305,8 +305,8 @@ export function messagesFor(actor, when) {
   const out = [], trig = MSG_TRIG[when] ?? when, gwhen = MSG_GRANT[when] ?? when;
   for (const { rule: r, effect: e } of rulesOfKind(actor, "moment")) {
     if (r.do !== "message" || r.trigger !== trig) continue;
-    if (!String(r.msg?.text ?? "").trim() && !String(r.msg?.action ?? "").trim()) continue;
-    out.push({ when, to: r.msg.to || "owners", text: r.msg.text || "", action: r.msg.action || "", ap: r.msg.ap || 0, reaction: !!r.msg.asReaction, source: shortName(e.name) });
+    if (!String(r.msg?.text ?? "").trim()) continue;   // v0.0.634 (I4 slice 3): a message is text only
+    out.push({ when, to: r.msg.to || "owners", text: r.msg.text || "", action: "", ap: 0, reaction: false, source: shortName(e.name) });
   }
   for (const { rule: r, effect: e } of rulesOfKind(actor, "grant")) {
     if (r.when !== gwhen) continue;
@@ -314,9 +314,8 @@ export function messagesFor(actor, when) {
     // Uses fields (ap, asR), with or without a message
     if (r.itemType === "action" && r.itemName && r.amode !== "offers") { out.push({ when, to: "owners", text: r.msg?.on ? r.msg.text || "" : "", action: r.itemName, ap: Number(r.ap) || 0, reaction: !!r.asR, source: shortName(e.name), ask: true }); continue; }
     if (!r.msg?.on) continue;
-    const action = r.msg.action || r.itemName || "";
-    if (!String(r.msg?.text ?? "").trim() && !String(action).trim()) continue;
-    out.push({ when, to: r.msg.to || "owners", text: r.msg.text || "", action, ap: r.msg.ap ?? r.ap ?? 0, reaction: !!(r.msg.asReaction || r.asR), source: shortName(e.name) });
+    if (!String(r.msg?.text ?? "").trim()) continue;
+    out.push({ when, to: r.msg.to || "owners", text: r.msg.text || "", action: "", ap: 0, reaction: false, source: shortName(e.name) });
   }
   return out;
 }
@@ -394,10 +393,10 @@ export async function postMessages(actor, when, opts = {}) {
   // v0.0.633 (I4 slice 2): a grant's Action (m.ask) is a question in the creature's Situational tab, at the start of its turn or when the creature it
   // marked goes Down (the start of the encounter's go through the start stack, startstack.mjs)
   if (when === "markDown" || when === "turn") {
-    const { askedAtStart, askAtStart } = await import("./encstart.mjs"), asked = [];
+    const { askAtStart } = await import("./encstart.mjs"), asked = [];
     list = list.filter(m => {
       const item = m.action ? actor.items?.find?.(i => i.type === "action" && i.name.toLowerCase() === String(m.action).trim().toLowerCase()) : null;
-      if (item && (m.ask || (when === "markDown" && askedAtStart(item)))) { if (!asked.some(x => x.item === item)) asked.push({ actor, item, ap: Number(m.ap) || 0, asR: m.ask ? !!m.reaction : null }); return false; }
+      if (item && m.ask) { if (!asked.some(x => x.item === item)) asked.push({ actor, item, ap: Number(m.ap) || 0, asR: m.ask ? !!m.reaction : null }); return false; }
       return true;
     });
     if (asked.length) { try { await askAtStart(game.combat, asked, { when: when === "turn" ? "turn" : "down" }); } catch (e) { console.warn("twod12 | a moment's question", e); } }

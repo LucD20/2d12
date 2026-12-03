@@ -1,5 +1,5 @@
 --- the setting becomes canonical moment rules
-[{"when":"encStart","to":"owners","text":"choose a creature to mark. Target it and use your marking Action:","action":"Mark Quarry","ap":0,"reaction":false},{"when":"markDown","to":"owners","text":"your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:","action":"Mark Quarry","ap":0,"reaction":false}]
+[{"when":"encStart","to":"owners","text":"choose a creature to mark. Target it and use your marking Action:","reaction":false},{"when":"markDown","to":"owners","text":"your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:","reaction":false}]
 an empty one (no text, no Action) produces no message: 0
 --- Marked Quarry: the start of an encounter (the old reminder, now from its settings)
 the old mark ended: true | messages: 1
@@ -16,6 +16,6 @@ HTML in the text is escaped: <b>Kai</b>: &lt;script&gt;x&lt;/script&gt;
 an Action name with brackets can't break the button: <b>Kai</b>: go @Use[Strike  ap:9|ap:1|source:Test|label:Strike  ap:9 (1 AP)]
 turn start wired (after the Effect each turn, not on a thaw): true
 --- the editor's sentences
-At the start of each encounter: posts “choose a creature to mark. Target it and use your marking Action:” to its owners and the GM (Mark Quarry, 0 AP).
-When the creature it marked goes Down: posts “your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:” to its owners and the GM (Mark Quarry, 0 AP).
+At the start of each encounter: posts “choose a creature to mark. Target it and use your marking Action:” to its owners and the GM. ; At the start of each encounter, it can use Mark Quarry once for 0 AP.
+When the creature it marked goes Down: posts “your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:” to its owners and the GM. ; When the creature it marked goes Down, it can use Mark Quarry once for 0 AP.
 At the start of each of its turns: posts “roars” to everyone. | At the start of each of its turns: posts “…” to its owners and the GM.

@@ -29,7 +29,7 @@ builtin -> ap: Lose value in AP now | Loses its value in AP immediately (any rem
 [moment] Turn start: Guard @origin.pow => At the start of each of its turns: gains Guard equal to the origin's Power Modifier.
 [moment] Ally Bloodied/Down: Escalation +1 => When an ally within 5 squares becomes Bloodied or goes Down: once an encounter, its Escalation rises by 1.
 [moment] On damage: Hindered => When it deals [V] Holy damage to a creature with the Tag Undead: that creature gains Hindered.
-[moment] Mark Down: Message => When the creature it marked goes Down: posts “Mark fell!” to its owners and the GM (Move, 0 AP, Reaction).
+[moment] Mark Down: Message => When the creature it marked goes Down: posts “Mark fell!” to its owners and the GM.
 [grant] Use of Weapon Attack => Can use Weapon Attack once for 0 AP (waits on HUD).
 [modact] Basic Attack (Strained) => Adds to Basic Attack: +1[D] on T3, against a Strained target.
 [modact] Mark (0 AP) => Mark costs 0 AP instead of 1 AP.

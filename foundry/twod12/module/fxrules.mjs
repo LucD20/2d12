@@ -302,7 +302,7 @@ const DEFAULTS = {
   value: () => ({ stat: "defense", which: "all", val: "1", stype: "all", mode: "bonus", name: "", vs: "any", tags: [], byValue: false, min: "", sees: false, origin: "", rally: "@origin.pow + 2", rallyRange: 0, rw: "resist", rwSub: "", rwVal: 1, freqWhich: "round" }),
   ap: () => ({ mode: "turnStart", amount: "1", byValue: false, maxDelta: true, carryToRegain: false, endAfterSpend: false }),
   moment: () => ({ trigger: "turnEnd", do: "damage", dmg: "1d6", pool: "B", sub: "", formula: "1d4", fx: "", fxName: "", range: 0, dmgPool: "any", dmgSub: "", dmgTag: "",
-    msg: { to: "owners", text: "", action: "", ap: 0, asReaction: false },
+    msg: { to: "owners", text: "" },   // v0.0.634 (I4 slice 3): a message is text only; an Action at a moment is a grant (its question) or a Reaction
     // v0.0.612 (Sorcerer S31, the trigger "afterAction"; kept on a rule only while that is its trigger): the Action's filter, its least AP, once a turn,
     // and how a valued Effect is granted (set / increase by `val`, at most `valMax`, 0 = no cap; not when a release went into the Action)
     filter: { all: [], any: [], not: [] }, minAp: 0, oncePerTurn: false, valMode: "set", val: 1, valMax: 0, notOnRelease: false }),
@@ -377,7 +377,7 @@ export function normRule(r) {
     x.formula = String(x.formula ?? "1d4"); x.fx = String(x.fx ?? ""); x.fxName = String(x.fxName ?? "");
     x.range = clamp(x.range, 0, 30);
     x.dmgPool = ["any", "B", "M"].includes(x.dmgPool) ? x.dmgPool : "any"; x.dmgSub = subOk(x.dmgSub); x.dmgTag = String(x.dmgTag ?? "").trim();
-    x.msg = { to: x.msg?.to === "all" ? "all" : "owners", text: String(x.msg?.text ?? ""), action: String(x.msg?.action ?? ""), ap: clamp(x.msg?.ap ?? 0, 0, 4), asReaction: !!x.msg?.asReaction };
+    x.msg = { to: x.msg?.to === "all" ? "all" : "owners", text: String(x.msg?.text ?? "") };   // v0.0.634 (I4 slice 3): no Action button
     if (x.trigger === "afterAction") {   // v0.0.612 (Sorcerer S31): "after it uses a [Fire, Spell] Action of 2 AP or more, once a turn"
       x.filter = normFilter(x.filter); x.minAp = clamp(x.minAp, 0, 4); x.oncePerTurn = !!x.oncePerTurn;
       x.valMode = x.valMode === "increase" ? "increase" : "set"; x.val = clamp(x.val || 1, 1, 20); x.valMax = clamp(x.valMax, 0, 20); x.notOnRelease = !!x.notOnRelease;
@@ -644,7 +644,7 @@ export function compile(rulesIn, endsIn, host = "effect") {
           else if (r.trigger === "encStart") S(r, "encstart", { fxUuid: r.fx });
           else if (r.trigger === "onDamage") S(r, "ondamage", { fxUuid: r.fx, trigSub: r.dmgSub, trigTag: r.dmgTag, trigPool: r.dmgPool === "any" ? "" : r.dmgPool });
         } else if (r.do === "message") {
-          S(r, "message", { msgWhen: r.trigger === "turnStart" ? "turn" : r.trigger === "markDown" ? "markDown" : "encounter", msgTo: r.msg.to, text: r.msg.text, msgAction: r.msg.action, msgAp: r.msg.ap, ...(r.msg.asReaction ? { msgReaction: true } : {}) });
+          S(r, "message", { msgWhen: r.trigger === "turnStart" ? "turn" : r.trigger === "markDown" ? "markDown" : "encounter", msgTo: r.msg.to, text: r.msg.text });
         }
         break;
       case "grant": {
@@ -657,7 +657,8 @@ export function compile(rulesIn, endsIn, host = "effect") {
           if (r.when !== "lasts" && r.msg.on) S(r, "message", { msgWhen: r.when === "turn" ? "turn" : r.when === "markDown" ? "markDown" : "encounter", msgTo: r.msg.to, text: r.msg.text });
         } else {
           const spec = name || ref;
-          if (r.when === "lasts" && r.amode === "has") S(r, "inline", { inlineAction: ref || name });
+          if (r.amode === "offers") { /* v0.0.632: an offer compiles to nothing (the HUD reads it: rulequery.mjs offersOf) */ }
+          else if (r.when === "lasts" && r.amode === "has") S(r, "inline", { inlineAction: ref || name });
           else if (r.when === "lasts") {
             const [a, b] = r.riders;
             S(r, "grant", { grantAction: spec, grantCount: r.uses, grantAp: r.ap, boons: r.bbk === "boons" ? r.bbn : 0, banes: r.bbk === "banes" ? r.bbn : 0, grantDistinct: r.distinct, grantWait: !!r.wait,
@@ -851,7 +852,7 @@ export function sentence(rIn, ctx = {}) {
           if (r.notOnRelease) act += ", unless a release went into that Action";
         }
       } else if (r.do === "message") {
-        act = `posts “${r.msg.text || "…"}” to ${r.msg.to === "all" ? "everyone" : "its owners and the GM"}${r.msg.action ? ` (⟦a:${r.msg.action}⟧, ${r.msg.ap} AP${r.msg.asReaction ? ", Reaction" : ""})` : ""}`;
+        act = `posts “${r.msg.text || "…"}” to ${r.msg.to === "all" ? "everyone" : "its owners and the GM"}`;
       } else if (r.do === "escalation") act = "once an encounter, its Escalation rises by 1";
       return `${trig}${gc}: ${act}${esc0}.`;
     }

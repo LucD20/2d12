@@ -1,0 +1,5 @@
+a message keeps: {"to":"owners","text":"Mark fell!"} | When the creature it marked goes Down: posts “Mark fell!” to its owners and the GM.
+editor: no Action button: true
+an old message's Action is a grant: true
+the start card names no kind: true | postMessages asks only grants: true
+EFFECTS-PROTOCOL section 7: true | offers in the grant row: true

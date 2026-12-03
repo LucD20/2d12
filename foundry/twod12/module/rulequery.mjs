@@ -94,7 +94,7 @@ function legacyItemToRules(sys) {
       case "turnstart": add("moment", { ...base, trigger: "turnStart", do: "grantEffect", fx: x.fxUuid || "" }); break;
       case "encstart": add("moment", { ...base, trigger: "encStart", do: "grantEffect", fx: x.fxUuid || "" }); break;
       case "move": add("limit", { ...base, moveDir: x.text === "away" ? "away" : "closer", moveHow: x.moveHow === "difficult" ? "difficult" : "cant", sees: !!(x.seen || seen) }); break;
-      case "message": add("moment", { ...base, trigger: x.msgWhen === "turn" ? "turnStart" : x.msgWhen === "markDown" ? "markDown" : "encStart", do: "message", msg: { to: x.msgTo || "owners", text: x.text || "", action: x.msgAction || "", ap: x.msgAp || 0, asReaction: !!x.msgReaction } }); break;
+      case "message": add("moment", { ...base, trigger: x.msgWhen === "turn" ? "turnStart" : x.msgWhen === "markDown" ? "markDown" : "encStart", do: "message", msg: { to: x.msgTo || "owners", text: x.text || "" } }); if (x.msgAction) add("grant", { ...base, item: "", itemName: x.msgAction, itemType: "action", when: x.msgWhen === "turn" ? "turn" : x.msgWhen === "markDown" ? "markDown" : "enc", ap: x.msgAp || 0, asR: !!x.msgReaction }); break;   // v0.0.634: an old message's Action is a grant at its moment (its question)
       case "weaponprop": add("modact", { ...base, mode: "weaponProp", weapon: x.wpWhich || "fists", gl: "loses", prop: x.wpProp || "nonthreatening" }); break;
       case "mastery": add("modact", { ...base, mode: "mastery", mprop: x.mstTrait || "projectile", mval: x.mstValue ?? 3 }); break;
       case "eschook": add("moment", { ...base, trigger: x.hookWhen || "allyState", do: "escalation", range: x.hookRange ?? 5 }); break;
@@ -165,7 +165,7 @@ function legacyFlagsToRules(e) {
   for (const tr of arr("triggers", x => "fxUuid" in x && ("sub" in x || "tag" in x || "pool" in x))) add("moment", { minEsc, trigger: "onDamage", do: "grantEffect", fx: tr.fxUuid || "", dmgSub: tr.sub || "", dmgTag: tr.tag || "", dmgPool: tr.pool || "any" });
   for (const ts of arr("turnStarts", x => "fxUuid" in x && !("sub" in x) && !("tag" in x) && !("dmg" in x))) add("moment", { minEsc, trigger: "turnStart", do: "grantEffect", fx: ts.fxUuid || "" });
   for (const es of arr("encStarts", x => "fxUuid" in x && !("sub" in x) && !("tag" in x) && !("dmg" in x))) add("moment", { minEsc, trigger: "encStart", do: "grantEffect", fx: es.fxUuid || "" });
-  for (const m of arr("messages", x => "when" in x && "text" in x)) add("moment", { minEsc, trigger: m.when === "turn" ? "turnStart" : m.when === "markDown" ? "markDown" : "encStart", do: "message", msg: { to: m.to || "owners", text: m.text || "", action: m.action || "", ap: m.ap || 0, asReaction: !!m.reaction } });
+  for (const m of arr("messages", x => "when" in x && "text" in x)) add("moment", { minEsc, trigger: m.when === "turn" ? "turnStart" : m.when === "markDown" ? "markDown" : "encStart", do: "message", msg: { to: m.to || "owners", text: m.text || "" } });
   for (const h of arr("escHooks", x => "when" in x && !("text" in x))) add("moment", { minEsc, trigger: h.when || "allyState", do: "escalation", range: h.range || 0 });
   for (const b of arr("bleeds", x => "dmg" in x && !("dmgPool" in x) && !("tiers" in x))) add("moment", { minEsc, trigger: "turnEnd", do: "damage", dmg: b.dmg || "1", pool: b.pool || "", sub: b.sub || "" });
   for (const p of arr("propLoss", x => "prop" in x && "which" in x)) add("modact", { minEsc, mode: "weaponProp", weapon: p.which || "fists", gl: "loses", prop: p.prop || "nonthreatening" });
