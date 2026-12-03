@@ -450,7 +450,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><strong>Attribute Action</strong></td>
-<td>Any other Action that rolls: it rolls the Attribute Modifier named by its <span class="at-body">Body</span>, <span class="at-mind">Mind</span>, <span class="at-appeal">Appeal</span> or <span class="at-instinct">Instinct</span> trait.</td>
+<td>Any other Action that rolls: it rolls the Attribute Modifier named by its <span class="at-body">Body</span>, <span class="at-mind">Mind</span>, <span class="at-appeal">Appeal</span> or <span class="at-instinct">Instinct</span> trait, with its <a class="xref" href="#stage-increases">Stage Increases</a>.</td>
 </tr>
 </tbody>
 </table></div>
@@ -531,9 +531,9 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h3 id="action-dc">Action DC</h3>
 <p>When a rule asks you to beat what an Action did to you (to <a class="xref" href="#card-break-free">Break Free</a> of it, or to move a creature it Immobilized), the DC is that Action's <strong>Action DC</strong>: <strong>11 + the Modifier the Action used</strong> (the Arms Modifier for an <span class="trhl" style="--tc:var(--g-roll)">Arms</span> Action, the <span class="mod-power">Power Modifier</span> for a <span class="trhl" style="--tc:var(--g-roll)">Power</span> Action, the Attribute Modifier for an Attribute Action, and so on). With no Action behind the effect, it is 13; with several, the highest. A <span class="trhl" style="--tc:var(--g-roll)">Save</span> Action's own DC is written under <a class="xref" href="#save-actions">Save Actions</a>.</p>
 <h3 id="attribute-dcs">Attribute DCs</h3>
-<p>Every DC is <strong>11 + the number that sets it</strong>, and is named by it. A creature's <strong><span class="at-body">Body</span> DC</strong> is 11 + its <span class="at-body">Body</span>, and so are its <strong><span class="at-mind">Mind</span> DC</strong>, <strong><span class="at-appeal">Appeal</span> DC</strong> and <strong><span class="at-instinct">Instinct</span> DC</strong>. Unless its card names another DC, an Action that rolls an Attribute against a creature rolls against that creature's DC of the same Attribute: <a class="xref" href="#card-shove">Shove</a> is <span class="at-body">Body</span> against the target's <span class="at-body">Body</span> DC; an Action that lets you roll <span class="at-body">Body</span> or <span class="at-instinct">Instinct</span> rolls against the target's DC of the Attribute you rolled (see <a class="xref" href="#defenses">Defenses</a>).</p>
+<p>Every DC is <strong>11 + the number that sets it</strong>, and is named by it. A creature's <strong><span class="at-body">Body</span> DC</strong> is 11 + its <span class="at-body">Body</span> (with its <a class="xref" href="#stage-increases">Stage Increases</a>), and so are its <strong><span class="at-mind">Mind</span> DC</strong>, <strong><span class="at-appeal">Appeal</span> DC</strong> and <strong><span class="at-instinct">Instinct</span> DC</strong>. Unless its card names another DC, an Action that rolls an Attribute against a creature rolls against that creature's DC of the same Attribute: <a class="xref" href="#card-shove">Shove</a> is <span class="at-body">Body</span> against the target's <span class="at-body">Body</span> DC; an Action that lets you roll <span class="at-body">Body</span> or <span class="at-instinct">Instinct</span> rolls against the target's DC of the Attribute you rolled (see <a class="xref" href="#defenses">Defenses</a>).</p>
 <h2 id="saves">Saves</h2>
-<p>Some effects make a creature roll a <strong>Save</strong>, written like "<span class="at-appeal">Appeal</span> Save: <span class="pool-m">[R] 1d6 / 1d4 / 0</span> <span class="dcode" style="--dc:#8a5a08;--dcd:#e0a83a">Ho</span>". The creature that must save rolls the named Attribute Modifier against the DC of the effect.</p>
+<p>Some effects make a creature roll a <strong>Save</strong>, written like "<span class="at-appeal">Appeal</span> Save: <span class="pool-m">[R] 1d6 / 1d4 / 0</span> <span class="dcode" style="--dc:#8a5a08;--dcd:#e0a83a">Ho</span>". The creature that must save rolls the named Attribute Modifier, with its <a class="xref" href="#stage-increases">Stage Increases</a>, against the DC of the effect.</p>
 <p>A <span class="trhl" style="--tc:var(--g-roll)">Save</span> Action's DC is 11 + the Modifier or the Attribute its traits name (see <a class="xref" href="#save-actions">Save Actions</a>). Any other Save rolls against the DC its effect writes; if it writes none, the DC is 13.</p>
 <p>The three values are what happens on its Tier 1 / Tier 2 / Tier 3 result: here 1d6 <span class="dmgword" style="--dc:#8a5a08;--dcd:#e0a83a">Holy</span> Resolve damage on a Tier 1, 1d4 on a Tier 2 and nothing on a Tier 3. <span class="kw-boon">Boons</span>, <span class="kw-bane">Banes</span>, Doubles, <span class="kw-pos">Favored</span> and <span class="kw-neg">Doomed</span> work on Saves like on any roll.</p>
 <h3 id="save-actions">Save Actions</h3>
@@ -1011,7 +1011,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><strong>An Attribute DC</strong></td>
-<td>11 + the target's Attribute: its <span class="at-body">Body</span> DC, <span class="at-mind">Mind</span> DC, <span class="at-appeal">Appeal</span> DC or <span class="at-instinct">Instinct</span> DC (see <a class="xref" href="#attribute-dcs">Attribute DCs</a>)</td>
+<td>11 + the target's Attribute, with its <a class="xref" href="#stage-increases">Stage Increases</a>: its <span class="at-body">Body</span> DC, <span class="at-mind">Mind</span> DC, <span class="at-appeal">Appeal</span> DC or <span class="at-instinct">Instinct</span> DC (see <a class="xref" href="#attribute-dcs">Attribute DCs</a>)</td>
 </tr>
 <tr>
 <td><strong>Vs. DC</strong></td>
@@ -1943,17 +1943,28 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>choose 2 at level 8</td>
 <td>choose 2 at level 12</td>
 </tr>
+<tr>
+<td><strong>Stage increases</strong></td>
+<td></td>
+<td>+1 to two Attributes</td>
+<td></td>
+<td>+1 to two Attributes</td>
+</tr>
 </tbody>
 </table></div>
-<p><strong>Your Attributes don't grow with your level or your Stage.</strong> A Modifier is never above +4.</p>
+<p><strong>Your Attributes don't grow with your level or your Stage</strong>: from Stage 1, your <a class="xref" href="#stage-increases">Stage Increases</a> raise them only for Saves, Attribute Actions and Attribute DCs. A Modifier is never above +4.</p>
 <div class="callout tbd"><div class="ctitle">To be decided</div><p>Only Stage 0 is written so far: the classes' levels 4 and above, their Health steps for Stages 1, 2 and 3, and the Bestiary's later tables come after it.</p></div>
+<h3 id="stage-increases">Stage Increases</h3>
+<p>At <strong>Stage 1</strong> (level 4) and again at <strong>Stage 3</strong> (level 12), choose <strong>two different Attributes</strong>: each gets a <strong>Stage increase</strong> of +1. You can choose the same Attribute at both Stages and become a specialist (two increases in it), or four different ones and become a generalist. The choice is permanent.</p>
+<p><strong>A Stage increase counts only on three things:</strong> that Attribute's <strong>Saves</strong>, its <strong><a class="xref" href="#rolls">Attribute Actions</a></strong> (Shove, Trip) and its <strong><a class="xref" href="#attribute-dcs">Attribute DC</a></strong>. It never counts on a Check (a skill Check, Break Free, Initiative) or on the Dying and Shattered Tables. An Attribute with its Stage increases is never above +4. Write them beside the Attribute: "<span class="at-body">Body</span> +2 (+3)".</p>
+<div class="callout example"><div class="ctitle">Example</div><p>Jacob has <span class="at-body">Body</span> +2. At level 4 he puts a Stage increase in <span class="at-body">Body</span> and one in <span class="at-mind">Mind</span>, and at level 12 a second one in <span class="at-body">Body</span>. From level 12 his <span class="at-body">Body</span> Saves and his Shove roll +4 and his <span class="at-body">Body</span> DC is 15, but climbing a wall is still an Athletics Check with <span class="at-body">Body</span> +2.</p></div>
 <h3 id="distinct-choices">Distinct Choices</h3>
 <p>Each of your class's Attribute increases goes to a different Attribute. A folk's increase and a class's increase can go to the same Attribute.</p>
 <h3 id="arms-power-and-signature-modifiers">Arms, Power and Signature Modifiers</h3>
 <p>Your class gives you two <strong>Modifier values</strong>: <strong>+2 and +1</strong> at level 1. One is your <strong>Arms Modifier</strong>, which <a class="xref" href="#arms">Arms</a> Actions roll (a blow, a shot, a throw); the other is your <strong><span class="mod-power">Power Modifier</span></strong>, which <a class="xref" href="#power">Power</a> Actions roll and which sets your <a class="xref" href="#defenses">Ward Defense</a>. You choose which is which. They don't come from your Attributes, and your Attributes don't change them.</p>
 <p>They grow with your <a class="xref" href="#stages">Stage</a>: at <strong>Stage 1</strong> (level 4) add +1 to the one you choose, at <strong>Stage 3</strong> (level 12) +1 to both. A Modifier is never above +4.</p>
 <p>Your <strong><span class="mod-signature">Signature Modifier</span></strong> is the higher of your Arms Modifier and your <span class="mod-power">Power Modifier</span>. Actions with the <a class="xref" href="#signature">Signature</a> trait roll it.</p>
-<p>Your <strong>Attributes</strong> set your Checks (Initiative is one), your Saves, your Defenses against an Attribute, your rolls on the Dying and Shattered Tables and the Attribute Actions, such as Shove and Trip (see <a class="xref" href="#rolls">Rolls</a>).</p>
+<p>Your <strong>Attributes</strong> set your Checks (Initiative is one), your Saves, your Defenses against an Attribute, your rolls on the Dying and Shattered Tables and the Attribute Actions, such as Shove and Trip (see <a class="xref" href="#rolls">Rolls</a>). From Stage 1, your <a class="xref" href="#stage-increases">Stage Increases</a> add to your Saves, Attribute Actions and Attribute DCs.</p>
 <div class="callout example"><div class="ctitle">Example</div><p>Lonny's Paladin has Arms Modifier +1 and <span class="mod-power">Power Modifier</span> +2 (Ward Defense 13; his <span class="mod-signature">Signature Modifier</span> is +2, from his <span class="mod-power">Power Modifier</span>). At level 4 he adds +1 to his Arms Modifier: +2 / +2. At level 12 both rise: +3 / +3.</p></div>
 <h3 id="escalation-abilities">Escalation Abilities</h3>
 <p>Each class's <strong>Apex</strong> is chosen at level 4 (see <a class="xref" href="#escalation">Escalation</a>).</p>
@@ -2218,11 +2229,11 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#rolls"><strong>Attribute Action</strong></a></td>
-<td>An Action that rolls the Attribute Modifier named by its <span class="at-body">Body</span>, <span class="at-mind">Mind</span>, <span class="at-appeal">Appeal</span> or <span class="at-instinct">Instinct</span> trait (not a Weapon, Power or Signature roll).</td>
+<td>An Action that rolls the Attribute Modifier named by its <span class="at-body">Body</span>, <span class="at-mind">Mind</span>, <span class="at-appeal">Appeal</span> or <span class="at-instinct">Instinct</span> trait (not a Weapon, Power or Signature roll), with its Stage increases.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#attribute-dcs"><strong>Attribute DC</strong></a></td>
-<td>11 + an Attribute, named by it: <span class="at-body">Body</span> DC, <span class="at-mind">Mind</span> DC, <span class="at-appeal">Appeal</span> DC, <span class="at-instinct">Instinct</span> DC. What an Attribute Action rolls against, and the DC of a Save set by an Attribute.</td>
+<td>11 + an Attribute with its Stage increases, named by it: <span class="at-body">Body</span> DC, <span class="at-mind">Mind</span> DC, <span class="at-appeal">Appeal</span> DC, <span class="at-instinct">Instinct</span> DC. What an Attribute Action rolls against, and the DC of a Save set by an Attribute.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#areas"><strong>Aura</strong></a></td>
@@ -2338,7 +2349,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#defenses"><strong>Defense</strong></a></td>
-<td>Armor Defense (11 + Armor value + items + bonuses − penalties), Ward Defense (11 + <span class="mod-power">Power Modifier</span> + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute). "+1 Defense" raises all of them.</td>
+<td>Armor Defense (11 + Armor value + items + bonuses − penalties), Ward Defense (11 + <span class="mod-power">Power Modifier</span> + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute with its Stage increases). "+1 Defense" raises all of them.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#desperate"><strong>Desperate</strong></a></td>
@@ -2994,7 +3005,11 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#stages"><strong>Stage</strong></a></td>
-<td>A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, <span class="kw-rally">Rally Points</span>; never your Attributes).</td>
+<td>A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, <span class="kw-rally">Rally Points</span>, Stage increases; never your Attributes).</td>
+</tr>
+<tr>
+<td><a class="xref" href="#stage-increases"><strong>Stage increase</strong></a></td>
+<td>+1 to an Attribute for its Saves, Attribute Actions and Attribute DC only (never its Checks); two at Stage 1 and two at Stage 3, on different Attributes each time, the same one allowed at both.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#staggered"><strong>Staggered</strong></a></td>

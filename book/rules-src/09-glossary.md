@@ -23,8 +23,8 @@
 | [[Arms, Power and Signature Modifiers\|**Arms Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). Arms Actions roll it. |
 | [[Rolls\|**Arms roll**]] | An Action with the Arms trait. |
 | [[At-will\|**At-will**]] | A Frequency: any number of uses, 1 Bane for each use after the first in a turn; an At-will [Strike] used again in a turn is Doomed instead (At-will [Strike] Actions share one count). |
-| [[Rolls\|**Attribute Action**]] | An Action that rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait (not a Weapon, Power or Signature roll). |
-| [[Attribute DCs\|**Attribute DC**]] | 11 + an Attribute, named by it: Body DC, Mind DC, Appeal DC, Instinct DC. What an Attribute Action rolls against, and the DC of a Save set by an Attribute. |
+| [[Rolls\|**Attribute Action**]] | An Action that rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait (not a Weapon, Power or Signature roll), with its Stage increases. |
+| [[Attribute DCs\|**Attribute DC**]] | 11 + an Attribute with its Stage increases, named by it: Body DC, Mind DC, Appeal DC, Instinct DC. What an Attribute Action rolls against, and the DC of a Save set by an Attribute. |
 | [[Areas\|**Aura**]] | An area that follows its origin, written like Aura 2. You gain its effect when you enter it. |
 | [[Boons and Banes\|**Bane, Boon**]] | Subtract or add 1 to a roll; they cancel each other. Named ones count up to 2 of each name; after cancelling, at most 4 count. They never make a roll Favored or Doomed. |
 | [[Basic Attack\|**Basic Attack**]] | The Basic Action every PC has: a Strike with the weapon you wield ([V] 1d4! / 1[W] + [Mod] / 1[W] + 1[D] + [Mod]; Critical: [V] 1d10!). Your class adds a line to it and gives you a Power Basic attack (a caster class gives none); an NPC has its own Basic attacks. |
@@ -53,7 +53,7 @@
 | [[Escalation die\|**dE**]] | The Escalation die: twice your Escalation's sides, at least a d4 (d4, d4, d6, d8, d10, d12 at Escalation 1 to 6); it never explodes. |
 | [[Deadly Hazards\|**Deadly Hazard**]] | A hazard that kills Minor enemies at once and leaves anyone else Imperiled. |
 | [[Buffs\|**Debuff**]] | A Buff that harms the Action it modifies. |
-| [[Defenses\|**Defense**]] | Armor Defense (11 + Armor value + items + bonuses − penalties), Ward Defense (11 + Power Modifier + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute). "+1 Defense" raises all of them. |
+| [[Defenses\|**Defense**]] | Armor Defense (11 + Armor value + items + bonuses − penalties), Ward Defense (11 + Power Modifier + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute with its Stage increases). "+1 Defense" raises all of them. |
 | [[Desperate\|**Desperate**]] | You are Down and still fighting (some Nonlethal damage, and a Nonlethal blow took you Down): Slowed 1, or your Slowed value + 1 (at most 3). |
 | [[Difficult Terrain\|**Difficult Terrain**]] | Each square counts 1 more (2, or 3 for a second diagonal). An ally's space and an Unconscious creature's are Difficult Terrain; an enemy's space blocks your movement; a dead creature's doesn't affect it. |
 | [[Sight Senses\|**Dim-light Sight**]] | A Sight Sense: Dim light counts as Bright for you. |
@@ -217,7 +217,8 @@
 | [[Squeezing\|**Squeezing**]] | Moving through a gap one square narrower than you: Difficult Terrain, and Doomed and Vulnerable if you stop there. |
 | [[Size\|**SR**]] | Size Rank: a creature's Size as a number from 1 (Tiny) to 7 (Titanic). Medium is SR 3. |
 | [[Stacking\|**Stacking**]] | Bonuses don't add up: for each value (Guard included) use the highest bonus and the highest penalty. "Increase by N", Boons and Banes (up to the limit of their name), named bonuses (Field, Pressure, Support: different names add, the same name keeps the highest), Slowed increases and damage reductions do add up. |
-| [[Stages\|**Stage**]] | A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, Rally Points; never your Attributes). |
+| [[Stages\|**Stage**]] | A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, Rally Points, Stage increases; never your Attributes). |
+| [[Stage Increases\|**Stage increase**]] | +1 to an Attribute for its Saves, Attribute Actions and Attribute DC only (never its Checks); two at Stage 1 and two at Stage 3, on different Attributes each time, the same one allowed at both. |
 | [[Staggered\|**Staggered**]] | You can't use Reactions. |
 | [[Standards\|**Standard**]] | An NPC rank with CV 100, the unit: one PC's worth (a normal fight has three for every four PCs); Health 50 by default. |
 | [[The Start of the Encounter\|**Start of the encounter**]] | After Initiative and before the first turn: abilities that happen then resolve one at a time, in turn order, which the GM can change. It lasts until the first creature uses an Action or ends its turn. |

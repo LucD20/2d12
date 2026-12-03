@@ -1035,3 +1035,8 @@ One Defense or one Modifier alone is about half a step. **The CV = the rank's CV
 
 - **Speed 3 to 8** (−10% to +15%; Lucas: "Yes"): faster is a different way of moving, a Feature.
 - **No cap on a creature's extras** (Lucas: "level will increase the amount of actions and features, just like PCs, so while we shouldnt have a set amount, the more abilities, more versatility, the higher the level. I dont know if we can price yet as we dont have level >1 done"). Claude's proposal (extras past +25% make it the next rank) is dropped. **The level is the creature's other axis:** a higher level gives more Actions and Features, as for a PC; how that is priced (what counts as "extra" at level 2 or 3) waits on level 2. Chapter 14's open item says so.
+
+
+## Stage increases (2026-12-03; `rules-backlog.md`, "STAGE INCREASES")
+
+From Stage 1 a PC adds +1 to two Attributes' Saves, Attribute Actions and Attribute DCs, again at Stage 3 (at most +4, DC 15). The later Stages' NPCs must match: their Attribute DCs (what a PC's Shove rolls against) and their Attribute Actions' rolls against PCs. Not decided; with the later tables.

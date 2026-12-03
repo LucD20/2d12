@@ -78,11 +78,21 @@ The levels are grouped in **Stages**: **Stage 0** is levels 1 to 3, **Stage 1** 
 | **Health** | your class's values | + your class's Stage 1 steps | + your class's Stage 2 steps | + your class's Stage 3 steps |
 | **Rally Points** | Rally + 1 | Rally + 2 | Rally + 3 | Rally + 4 |
 | **Class upgrades** | | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12 |
+| **Stage increases** | | +1 to two Attributes | | +1 to two Attributes |
 
-**Your Attributes don't grow with your level or your Stage.** A Modifier is never above +4.
+**Your Attributes don't grow with your level or your Stage**: from Stage 1, your [[Stage Increases]] raise them only for Saves, Attribute Actions and Attribute DCs. A Modifier is never above +4.
 
 > [!tbd]
 > Only Stage 0 is written so far: the classes' levels 4 and above, their Health steps for Stages 1, 2 and 3, and the Bestiary's later tables come after it.
+
+### Stage Increases
+
+At **Stage 1** (level 4) and again at **Stage 3** (level 12), choose **two different Attributes**: each gets a **Stage increase** of +1. You can choose the same Attribute at both Stages and become a specialist (two increases in it), or four different ones and become a generalist. The choice is permanent.
+
+**A Stage increase counts only on three things:** that Attribute's **Saves**, its **[[Rolls|Attribute Actions]]** (Shove, Trip) and its **[[Attribute DCs|Attribute DC]]**. It never counts on a Check (a skill Check, Break Free, Initiative) or on the Dying and Shattered Tables. An Attribute with its Stage increases is never above +4. Write them beside the Attribute: "Body +2 (+3)".
+
+> [!example]
+> Jacob has Body +2. At level 4 he puts a Stage increase in Body and one in Mind, and at level 12 a second one in Body. From level 12 his Body Saves and his Shove roll +4 and his Body DC is 15, but climbing a wall is still an Athletics Check with Body +2 and his Athletics points.
 
 ### Distinct Choices
 
@@ -96,7 +106,7 @@ They grow with your [[Stages|Stage]]: at **Stage 1** (level 4) add +1 to the one
 
 Your **Signature Modifier** is the higher of your Arms Modifier and your Power Modifier. Actions with the [[Signature]] trait roll it.
 
-Your **Attributes** set your Checks (Initiative is one), your Saves, your Defenses against an Attribute, your rolls on the Dying and Shattered Tables and the Attribute Actions, such as Shove and Trip (see [[Rolls]]).
+Your **Attributes** set your Checks (Initiative is one), your Saves, your Defenses against an Attribute, your rolls on the Dying and Shattered Tables and the Attribute Actions, such as Shove and Trip (see [[Rolls]]). From Stage 1, your [[Stage Increases]] add to your Saves, Attribute Actions and Attribute DCs.
 
 > [!example]
 > Lonny's Paladin has Arms Modifier +1 and Power Modifier +2 (Ward Defense 13; his Signature Modifier is +2, from his Power Modifier). At level 4 he adds +1 to his Arms Modifier: +2 / +2. At level 12 both rise: +3 / +3.

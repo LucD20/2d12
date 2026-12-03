@@ -106,7 +106,7 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 | **Arms roll** | An Action with the Arms trait, and not the Signature or Save trait. It rolls your [[Arms, Power and Signature Modifiers\|Arms Modifier]]. |
 | **Power roll** | An Action with the Power trait, and not the Signature or Save trait. It rolls your Power Modifier. |
 | **Signature roll** | An Action with the Signature trait. It rolls your Signature Modifier. |
-| **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait. |
+| **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait, with its [[Stage Increases]]. |
 
 A [Save] Action doesn't roll: its targets roll Saves (see [[Save Actions]]). Damage dice and the [[Dying]] and [[Shattered]] Tables are **not Rolls**: nothing that changes a Roll (a Boon, Doomed, Unconscious) changes them.
 
@@ -133,11 +133,11 @@ When a rule asks you to beat what an Action did to you (to [[Break Free]] of it,
 
 ### Attribute DCs
 
-Every DC is **11 + the number that sets it**, and is named by it. A creature's **Body DC** is 11 + its Body, and so are its **Mind DC**, **Appeal DC** and **Instinct DC**. Unless its card names another DC, an Action that rolls an Attribute against a creature rolls against that creature's DC of the same Attribute: [[Shove]] is Body against the target's Body DC; an Action that lets you roll Body or Instinct rolls against the target's DC of the Attribute you rolled (see [[Defenses]]).
+Every DC is **11 + the number that sets it**, and is named by it. A creature's **Body DC** is 11 + its Body (with its [[Stage Increases]]), and so are its **Mind DC**, **Appeal DC** and **Instinct DC**. Unless its card names another DC, an Action that rolls an Attribute against a creature rolls against that creature's DC of the same Attribute: [[Shove]] is Body against the target's Body DC; an Action that lets you roll Body or Instinct rolls against the target's DC of the Attribute you rolled (see [[Defenses]]).
 
 ## Saves
 
-Some effects make a creature roll a **Save**, written like "Appeal Save: [R] 1d6 / 1d4 / 0 Ho". The creature that must save rolls the named Attribute Modifier against the DC of the effect.
+Some effects make a creature roll a **Save**, written like "Appeal Save: [R] 1d6 / 1d4 / 0 Ho". The creature that must save rolls the named Attribute Modifier, with its [[Stage Increases]], against the DC of the effect.
 
 A Save Action's DC is 11 + the Modifier or the Attribute its traits name (see [[Save Actions]]). Any other Save rolls against the DC its effect writes; if it writes none, the DC is 13.
 
