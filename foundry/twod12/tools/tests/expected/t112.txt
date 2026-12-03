@@ -36,7 +36,7 @@ the old cards out of Foundry: all gone | old cards kept in their folder:  | in n
 Aveline (level 1): Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Thwart Cut | ids unique: true
 Durgan (level 1): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Seizing Cut | ids unique: true
 Sylwen (level 1): Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot | ids unique: true
-Kaela (level 1): Fireblood, Stoke, Unburnt, Heartfire, Fire Bolt, Burning Ground, Cinder Stride | ids unique: true
+Kaela (level 1): Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride | ids unique: true
 Goblin Sneak (minion, speed 6): Shiv atwill, Jeer atwill, Knife in the Back round, Goblin Shriek encounter reaction
 Grave Wisp (grunt, speed 6): Slipping Touch atwill, Guttering Glance atwill, Pass Through round, Dying Flare encounter reaction
 Ice Pillar (minion, speed 0): 

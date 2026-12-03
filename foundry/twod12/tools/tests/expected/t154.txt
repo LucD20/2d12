@@ -13,4 +13,4 @@ Pinning Shot and Twin Shot grant the Weapon Attack: true true | Vanish for 1 rou
 Aveline (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith
 Durgan (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke
 Sylwen (level 1) (level 1): Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away
-Kaela (level 1) (level 1): Fireblood, Stoke, Unburnt, Heartfire, Fire Bolt, Burning Ground
+Kaela (level 1) (level 1): Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt

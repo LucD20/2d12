@@ -894,7 +894,9 @@ function dockTipOf(e, actor) {
   const parent = e.getFlag(F, "linkedTo") ? actor?.effects?.get?.(e.getFlag(F, "linkedTo")) : null;
   let ends = "";
   try { ends = endsLine(endsSentence(effectEnds(e), { originName: by && by !== "Yourself" ? by : "" })); } catch (err) { ends = ""; }
-  return dockTipHtml({ name, left, text: hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description), guard: gl > 0 ? (gm > gl ? `${gl} of ${gm} left` : `${gl} left`) : "",
+  // v0.0.635 (the checklist on v0.0.634, hindered-ends-line: "on the tooltip is still there"): the text's own "Lasts ..." sentence goes; the Ends line says it
+  const text = String(hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description) ?? "").replace(/\s*Lasts [^.]*\.\s*$/, "").trim();
+  return dockTipHtml({ name, left, text, guard: gl > 0 ? (gm > gl ? `${gl} of ${gm} left` : `${gl} left`) : "",
     ends: ends || durEndsLine(d) || (parent ? "" : "Until removed"), from: by, act: e.getFlag(F, "srcName") ?? "", withName: parent?.name ?? "",
     controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Right-click: remove" });
 }

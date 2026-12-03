@@ -477,7 +477,7 @@ export async function collectReactions(ev) {
       const trig = def.move || !ev.source?.actor ? hit.sj?.actor : ev.source.actor;
       const feintBy = trig?.uuid && reactionsOffVs(actor, trig.uuid) ? trig : null;
       // v0.0.410 (book, A Reaction's Target): Line of Effect to the target, and the target and the triggering creature perceived (Hidden is enough)
-      const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (await reactionSight(tk, target.token ?? null, def.downOk ? null : (ev.source?.token ?? null))) || await blockedWhy(actor, item, { downOk: !!def.downOk });
+      const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (await reactionSight(tk, item.system.momentTarget === "pick" ? null : (target.token ?? null), def.downOk ? null : (ev.source?.token ?? null))) || await blockedWhy(actor, item, { downOk: !!def.downOk });
       if (why) blocked.push({ ...row, why }); else rows.push(row);
     }
   }
@@ -1209,7 +1209,13 @@ export async function markedDownMoment(marker, fallen) {
   if (!keys.size) return;
   const plain = `<b>${nameOf(subject)}</b>, the creature <b>${nameOf(me)}</b> marked, goes Down`;
   const base = { kind: "markdown", label: "Mark fell", face: faceOf(subject) };
-  await openMoment({ kinds: ["markedDown"], subjects: [subject], source: null, only: "trigger", filter: keys, plain, lead: plain, base });
+  // v0.0.635 (the checklist on v0.0.634, rejudge-situational: "it didnt trigger the judge"): the picked creature's Reaction is not checked against
+  // the fallen one (its sight, its Distance); a console line names what was found, and the token's "Mark fell" nudge goes when nothing is used
+  let found = { rows: [], blocked: [] };
+  try { found = await collectReactions({ kinds: ["markedDown"], subjects: [subject], source: null, only: "trigger", filter: keys }); } catch (e) { /* reported below */ }
+  console.log(`[twod12 markedDown] ${marker.name}: ${found.rows.map(r => r.item.name).join(", ") || "no Reaction"}${found.blocked.length ? `; blocked: ${found.blocked.map(b => `${b.item.name} (${b.why})`).join(", ")}` : ""}`);
+  const res = await openMoment({ kinds: ["markedDown"], subjects: [subject], source: null, only: "trigger", filter: keys, plain, lead: plain, base });
+  if (!(res?.used ?? []).some(u => u.ok)) { try { (await import("./mark.mjs")).clearMarkNudge(marker.uuid); } catch (e) { /* no canvas */ } }
 }
 /** A Strike was made (useAction, after its card): "a Strike is made against an ally". A Trigger: nothing waits. */
 export function strikeMoment(actor, targets) {

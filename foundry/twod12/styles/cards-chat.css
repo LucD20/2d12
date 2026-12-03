@@ -1409,6 +1409,23 @@
   align-items: center;
   gap: 6px;
 }
+/* v0.0.635 (the checklist on v0.0.634, judge-start-free-map: the portraits filled the row): the row's face, as the Reactions card's (stack.css .rx2 .rx-av) */
+.twod12-type .twod12.chat.cc.startstack .rx-av {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ui-btn-ink-light);
+  font-size: 9px;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--ui-border);
+}
+.twod12-type .twod12.chat.cc.startstack .rx-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; margin: 0; max-width: none; }
 .twod12-type .twod12.chat.cc.startstack .ss-grip {
   color: var(--ui-faint);
   cursor: grab;

@@ -73,7 +73,7 @@ const CI = id => `systems/twod12/icons/conditions/token/${id}.svg`;   // v0.0.62
 cond("Empowered", CI("empowered"), "<p>The first time you deal damage on each of your turns, add 1d6! damage of the Action's pool and type (it explodes).</p>", [
   { kind: "act", dir: "by", emp: { on: true, mode: "set", emp: 1, enf: 0 } }
 ]);
-cond("Hindered", CI("hindered"), "<p>Your Speed is halved, rounded down.</p>", [rSpeed("set", "floor(speed/2)")]);
+cond("Hindered", CI("hindered"), "<p>Your Speed is halved, rounded down.</p>", [rSpeed("set", "floor(speed/2)")], { hover: "Your Speed is halved, rounded down." });   // v0.0.635: not "floor(speed÷2)"
 cond("Immobilized", CI("immobilized"), "<p>You can't use Move Actions or Evade. Unless otherwise specified, you can remove Immobilized by spending 1 AP [Move] and meeting the Action DC of the Action that Immobilized you (11 + the Modifier it used) with a Body or Instinct Check: the one Move Action you can use while Immobilized (the Break Free Basic Action).</p>", [
   rSpeed("set", "0"),
   { kind: "limit", blockDrag: true, blockActions: { on: true, traits: ["move"], basic: ["safeMovement"], exceptBasic: ["breakFree"] } },
@@ -831,9 +831,11 @@ pc({ name: "Sylwen (level 1)", token: "Sylwen", img: ART("sylwen.webp"), species
   picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dagger"]], weapon: "Recurve Bow", armor: "Light Armor" });
 // v0.0.604 (magic's playtest kit, the Sorcerer's record S1 to S21): Kaela, a Human Sorcerer of the Fire Bloodline (only level 1 is written): Heartfire
 // (playtest 25 tests its 1d6!), Fire Bolt and Burning Ground (the only two spells); v0.0.630: Appeal and Body (was Instinct), a Dagger, Light Armor.
-pc({ name: "Kaela (level 1)", token: "Kaela", img: ART("kaela.webp"), species: "Human", chosen: ["body", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["appeal", "body"], lead: "power", health: "vigor",
-  // v0.0.631 (playtest 25, I5: Lucas, "Yes"): Cinder Stride as a third spell for the next playtest, outside the class's two picks
-  picks: { 1: { sor1hall: "Heartfire", sor1spells: ["Fire Bolt", "Burning Ground"] } }, extras: [["action", "Cinder Stride"]], weapon: "Dagger", armor: "Light Armor" });
+// v0.0.635 (Lucas, the checklist on v0.0.634: "Kaela has more abilities than she should. Change to: Mind/Instinct, Resolve is highest value, Blood
+// Bloom, Fire Bolt, Cinder Stride"): Blood Bloom as her Hallmark, Fire Bolt her one spell pick, Cinder Stride outside the class's list (it is not one of
+// the level 1 picks yet: the class window waits for its remake, Paths and Schools)
+pc({ name: "Kaela (level 1)", token: "Kaela", img: ART("kaela.webp"), species: "Human", chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
+  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt"] } }, extras: [["action", "Cinder Stride"]], weapon: "Dagger", armor: "Light Armor" });
 
 const FOLDER_OF = { species: "Species", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;

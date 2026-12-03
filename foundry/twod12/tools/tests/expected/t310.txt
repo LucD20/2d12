@@ -9,4 +9,4 @@ Archer: no Escalation lists: true | sections: 1: Attribute increases, Features, 
 Aveline (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Thwart Cut
 Durgan (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Seizing Cut
 Sylwen (level 1): level 1 | nothing removed: true | picks: 1: arc1hall,arc1react | Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot
-Kaela (level 1): level 1 | nothing removed: true | picks: 1: sor1hall,sor1spells | Fireblood, Stoke, Unburnt, Heartfire, Fire Bolt, Burning Ground, Cinder Stride
+Kaela (level 1): level 1 | nothing removed: true | picks: 1: sor1hall,sor1spells | Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride
