@@ -3,7 +3,7 @@ alive NPC: false | Dead status: true | combatant Defeated: true | NPC at 0, not 
 an area's creatures use the same test (template.mjs outOfFight): true false
 names: ["A","A and B","A, B and C"]
 an undo isn't entering: true true | a drag: false
-once a turn-cycle (flag or claim): true false false true
+once a turn-cycle (flag or claim): true false false false | the same turn of the next round: true | a creature standing in it, hit at its own turn's end each round: true
 B12: an Effect placed on the map isn't a creature's: true false
 --- 2. B9 / I8 / M3: Burning Ground appears on three creatures (one dead) and waits for the Action's card
 before the Action's card: 0 message(s) (no "is placed" card: no End it)

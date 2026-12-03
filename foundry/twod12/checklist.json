@@ -39,11 +39,11 @@
     },
     {
      "id": "pt24-bg-back",
-     "v": "v0.0.617",
-     "title": "Back is not entering; one hit per turn-cycle (with the console open)",
-     "do": "Open the console (F12). **Kaela** places Burning Ground on the **Orc Warrior** in her turn. Still in Kaela's turn, move the orc out and back in. Then, in the orc's own turn, move it out so a Reaction offers, press Back, then move it out and back in.",
-     "expect": "In Kaela's turn: one hit at placement, none when it comes back. In the orc's turn it can be hit once more (a new turn-cycle starts at its own turn); Back deals no damage. If it is hit twice in one turn-cycle, paste every `[twod12 HT]` line.",
-     "rev": 2
+     "v": "v0.0.619",
+     "title": "An area hits once, then not again until the same turn of the next round",
+     "do": "**Kaela** places Burning Ground on the **Orc Warrior** in her turn. Still in her turn, move the orc out and back in. In the orc's own turn, move it out so a Reaction offers and press Back, then move it out and back in, and end its turn inside. In the next round, from Kaela's turn on, move it out and back in again.",
+     "expect": "One hit when it appears; nothing more that round (not in Kaela's turn, not in the orc's turn, not at the end of its turn; Back deals nothing). From Kaela's turn of the next round, it can be hit once again. The console's `[twod12 HT]` lines say \"refused\" for each one in between.",
+     "rev": 3
     }
    ]
   },

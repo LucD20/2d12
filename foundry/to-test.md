@@ -49,10 +49,10 @@ Expect: Before: the card has one thin line above its buttons. After: it becomes 
 Rev: 2
 Do: Select **Aveline**, target an **Orc Warrior**, and turn on the Line of Effect lines (the LoE button). Then open Configure Settings, System, Combat: set "Wall tolerance (Cover)" to 20, then 4, and look again.
 Expect: Inside the orc's square a faint dashed inner square shows where the lines end, with a short tick from each real corner; it grows at 20 and shrinks at 4. A wall drawn between a tick's two ends doesn't block that corner.
-### pt24-bg-back · v0.0.617 · Back is not entering; one hit per turn-cycle (with the console open)
-Rev: 2
-Do: Open the console (F12). **Kaela** places Burning Ground on the **Orc Warrior** in her turn. Still in Kaela's turn, move the orc out and back in. Then, in the orc's own turn, move it out so a Reaction offers, press Back, then move it out and back in.
-Expect: In Kaela's turn: one hit at placement, none when it comes back. In the orc's turn it can be hit once more (a new turn-cycle starts at its own turn); Back deals no damage. If it is hit twice in one turn-cycle, paste every `[twod12 HT]` line.
+### pt24-bg-back · v0.0.619 · An area hits once, then not again until the same turn of the next round
+Rev: 3
+Do: **Kaela** places Burning Ground on the **Orc Warrior** in her turn. Still in her turn, move the orc out and back in. In the orc's own turn, move it out so a Reaction offers and press Back, then move it out and back in, and end its turn inside. In the next round, from Kaela's turn on, move it out and back in again.
+Expect: One hit when it appears; nothing more that round (not in Kaela's turn, not in the orc's turn, not at the end of its turn; Back deals nothing). From Kaela's turn of the next round, it can be hit once again. The console's `[twod12 HT]` lines say "refused" for each one in between.
 ## Ending an encounter and resting
 
 ## The Encounter Log

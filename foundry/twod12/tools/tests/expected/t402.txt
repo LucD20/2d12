@@ -1,0 +1,4 @@
+--- his console: Kaela (turn 0) places Burning Ground on the Orc Warrior (its own turn 1) in round 4
+round 4 turn 2, walking back in after its own turn: false (was a hit) | in its own turn (4, 1): false | round 5, turn 0: true | round 5, turn 1: true
+--- a creature standing in it (hit at the end of its own turn, round 4 turn 1): its next turn's end (5, 1): true | before it (5, 0): false
+never hit: true | a hit recorded after now (the round moved back) is stale: true true

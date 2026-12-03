@@ -14,7 +14,7 @@ console.log("--- the book");
 const ch2 = book("rules-src/02-turns.md"), ch3 = book("rules-src/03-movement.md"), ch8 = book("rules-src/08-conditions.md"), ch14 = book("rules-src/14-bestiary.md");
 console.log("a movement you can't make: 0 squares, or disrupted with \"must\":", ch2.includes("you move 0 squares and the rest of the Action happens. If the Action says you **must** move"));
 console.log("once a round = once per turn-cycle:", ch2.includes('A card that says **"once a round"** or **"once each round"** means the same: once per turn-cycle.'));
-console.log("[HT] once per turn-cycle, every pattern:", ch3.includes("An [HT] area affects each creature at most once per turn-cycle") && !ch3.includes("The Movement pattern is exempt"));
+console.log("[HT] once per turn-cycle (v0.0.619: counted from the hit), every pattern:", ch3.includes("Once an [HT] area affects a creature, it can't affect that creature again until the same turn of the next round") && !ch3.includes("The Movement pattern is exempt"));
 console.log("Forced Movement: no Reactions from movement:", ch3.includes("- It doesn't trigger Reactions from movement. (A Reaction that triggers on the Forced Movement itself"));
 console.log("halve your Speed last:", ch3.includes("Apply every other change first, then halve it"));
 console.log("Prone allows Break Free; Immobilized mid-move ends the movement:", ch8.includes("[[Crawl|Crawl]], [[Stand|Stand]] and [[Break Free]]") && ch8.includes("If you become Immobilized while you are moving, your movement ends."));

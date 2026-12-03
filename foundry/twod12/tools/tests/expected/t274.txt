@@ -1,7 +1,7 @@
 --- the book
 a movement you can't make: 0 squares, or disrupted with "must": true
 once a round = once per turn-cycle: true
-[HT] once per turn-cycle, every pattern: true
+[HT] once per turn-cycle (v0.0.619: counted from the hit), every pattern: true
 Forced Movement: no Reactions from movement: true
 halve your Speed last: true
 Prone allows Break Free; Immobilized mid-move ends the movement: true

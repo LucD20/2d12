@@ -10,7 +10,6 @@
 // A rule: { id, kind, ...its fields }. The view (fxsheet.mjs) draws them; the item sheet saves { rules, ends } and the compiled fields together.
 import { TWOD12 } from "./config.mjs";
 import { SUBS as SUB_INK } from "./chatcards.mjs";
-import { turnCycleBlocked } from "./usage.mjs";
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -1206,7 +1205,16 @@ export function zoneRows(zone) {
 /** Hazard (Chapter 3): may this pattern hit now? Entering and Turn share the creature's turn-cycle limit (at: the last such hit [round, turn]); Movement has none. */
 // v0.0.431 (Lucas, 2026-11-18, the book audit Q16: "HT should only trigger once per turn or round"): every pattern, Movement too, counts against the
 //   one hit per turn-cycle (pattern is kept for the callers).
-export const htMayHit = (pattern, at, { round, turn, own }) => !turnCycleBlocked(round, turn, own, at);
+/** v0.0.619 (Lucas, 2026-12-03, on pt24-bg-back: "A"; the book, Chapter 3, "Once per turn-cycle, counted from the hit"): an [HT] area that affected
+ *  a creature at (round r, turn t) can't affect it again until (r + 1, t), the same turn of the next round, whoever's turn it was. Was the
+ *  creature's own turn-cycle (usage.mjs turnCycleBlocked, still the Round Frequency's), which let an area that appeared just before the creature's
+ *  turn hit it again in that turn. A hit recorded after now (the round moved back) is stale. `own` is no longer read. Pure. */
+export function htMayHit(pattern, at, { round, turn } = {}) {
+  if (!at) return true;
+  const [r, t] = at.map(n => Math.trunc(Number(n)) || 0), R = Math.trunc(Number(round)) || 0, T = Math.trunc(Number(turn)) || 0;
+  if (r > R || (r === R && t > T)) return true;
+  return R > r + 1 || (R === r + 1 && T >= t);
+}
 /** The areas a creature enters (now in, not before). */
 export const entered = (before, now) => [...now].filter(k => !before.has(k));
 

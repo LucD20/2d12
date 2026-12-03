@@ -247,7 +247,7 @@ The effect declares its pattern(s) after a colon, such as **[HT: Entering]** or 
 
 An [HT] effect with no declared pattern uses Entering and Turn by default.
 
-**Once per turn-cycle.** An [HT] area affects each creature at most once per turn-cycle (from the start of that creature's turn to the start of its next), whatever its patterns: a creature that Advances into an area with Entering and Movement, or enters it and ends its turn there, is affected once. **However many of its squares a creature enters, crosses or stands in, the area affects it once:** an [HT] area is one Hazardous Terrain, not one per square. Two different [HT] areas each affect a creature once.
+**Once per turn-cycle, counted from the hit.** Once an [HT] area affects a creature, it can't affect that creature again until the same turn of the next round (one turn-cycle's length, counted from that moment, whoever's turn it was), whatever its patterns. An area that appears on a creature just before its turn therefore doesn't affect it again when it walks back in during that turn; a creature that stays in the area is still affected once each turn: a creature that Advances into an area with Entering and Movement, or enters it and ends its turn there, is affected once. **However many of its squares a creature enters, crosses or stands in, the area affects it once:** an [HT] area is one Hazardous Terrain, not one per square. Two different [HT] areas each affect a creature once.
 
 **Several creatures at once.** When an [HT] area affects several creatures at the same moment (when it appears, or a Forced Movement drags them in together), roll its damage once and apply it to each, as for an Action's [[Several Targets|Tier]].
 
@@ -256,7 +256,7 @@ An [HT] effect with no declared pattern uses Entering and Turn by default.
 **Size.** An [HT] area affects a creature once regardless of its Size.
 
 > [!example]
-> A 2 Emanation of fire (Distance 10 sq.) has [HT: Entering, Turn]. A creature that walks into it takes [V] 1d8 Fi damage on entering; a creature already inside takes the same damage when it ends its turn there. A creature that enters, leaves and re-enters with a different Movement in the same turn-cycle is affected at most once.
+> A 2 Emanation of fire (Distance 10 sq.) has [HT: Entering, Turn]. A creature that walks into it takes [V] 1d8 Fi damage on entering; a creature already inside takes the same damage when it ends its turn there. A creature that enters, leaves and re-enters with a different Movement in the same turn-cycle is affected at most once. If the area appears on a creature during another creature's turn, that creature takes the damage then, and again only from that same turn of the next round on: walking out and back in during its own turn in between does nothing.
 
 ### Deadly Hazards
 

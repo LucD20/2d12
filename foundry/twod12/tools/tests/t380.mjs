@@ -33,9 +33,10 @@ console.log("alive NPC:", D(tok("a", "A", 0, actor("A"))), "| Dead status:", D(t
 console.log("an area's creatures use the same test (template.mjs outOfFight):", TP.outOfFight(tok("d", "D", 0, actor("D", { zero: true }))), TP.outOfFight({ actor: actor("X"), document: { combatant: null } }));
 console.log("names:", JSON.stringify([AF.namesText(["A"]), AF.namesText(["A", "B"]), AF.namesText(["A", "B", "C"])]));
 console.log("an undo isn't entering:", AF.undoMove({ method: "undo" }, {}), AF.undoMove({ method: "dragging" }, { twod12Undo: true }), "| a drag:", AF.undoMove({ method: "dragging" }, {}));
-// creature 3rd in the order (own 2), hit at round 1 turn 0: blocked until its next turn starts (round 1 turn 2)
+// creature 3rd in the order (own 2), hit at round 1 turn 0: v0.0.619 (Lucas, "A"): blocked until the same turn of the next round (round 2 turn 0),
+// its own turn in between included (it was until its next turn started, round 1 turn 2)
 const now = (round, turn) => ({ round, turn, own: 2 });
-console.log("once a turn-cycle (flag or claim):", AF.htClaimOk([undefined, undefined], now(1, 0)), AF.htClaimOk([[1, 0], undefined], now(1, 1)), AF.htClaimOk([undefined, [1, 0]], now(1, 1)), AF.htClaimOk([[1, 0], [1, 0]], now(1, 2)));
+console.log("once a turn-cycle (flag or claim):", AF.htClaimOk([undefined, undefined], now(1, 0)), AF.htClaimOk([[1, 0], undefined], now(1, 1)), AF.htClaimOk([undefined, [1, 0]], now(1, 1)), AF.htClaimOk([[1, 0], [1, 0]], now(1, 2)), "| the same turn of the next round:", AF.htClaimOk([[1, 0], [1, 0]], now(2, 0)), "| a creature standing in it, hit at its own turn's end each round:", AF.htClaimOk([[1, 2], undefined], now(2, 2)));
 console.log("B12: an Effect placed on the map isn't a creature's:", EF.isMapEffect({ type: "effect", system: { where: "map" } }), EF.isMapEffect({ type: "effect", system: { where: "creature" } }));
 
 console.log("--- 2. B9 / I8 / M3: Burning Ground appears on three creatures (one dead) and waits for the Action's card");

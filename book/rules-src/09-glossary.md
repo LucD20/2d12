@@ -101,7 +101,7 @@
 | [[Hallmarks and Picks\|**Hallmark Action**]] | A choice of two of your class's Actions at level 1; you take one. |
 | [[Hallmarks and Picks\|**Hallmark Reaction**]] | A choice of two of your class's Reactions at level 1; you take one. |
 | [[Hands\|**Hands**]] | Your main hand and your off hand, chosen when you make your character, and how many of them hold a weapon. |
-| [[Hazardous Terrain\|**Hazardous Terrain [HT]**]] | Terrain that harms the creatures in it. Written [HT: Entering, Turn] in the text of the effect that creates it (notation, not a trait). It affects a creature at most once per turn-cycle. |
+| [[Hazardous Terrain\|**Hazardous Terrain [HT]**]] | Terrain that harms the creatures in it. Written [HT: Entering, Turn] in the text of the effect that creates it (notation, not a trait). It affects a creature at most once per turn-cycle, counted from the moment it last affected it (until the same turn of the next round). |
 | [[Rally Points\|**Heal**]] | To remove damage. The creature chooses which damage. |
 | [[Health Pool\|**Health Pool**]] | The sum of your two thresholds, Vigor and Resolve: all damage reduces it, and you are Down when your total damage equals or goes above it. |
 | [[Senses\|**Hearing**]] | A sense every creature has: you perceive creatures that make noise within 10 squares as Hidden, around corners and through walls, unless a thick wall is between you. |

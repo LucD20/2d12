@@ -150,7 +150,7 @@ export function htWho(area, docs, pattern) {
 }
 /** An [HT] area affects these creatures at one moment (one creature moving, or every creature inside when it appears). Rule R2: when it affects
  *  several at the same moment, its damage is rolled once and applied to each: one message (one Save card), not one per creature. Each creature
- *  at most once per turn-cycle per area (R3). Returns the creatures it affected. */
+ *  at most once per turn-cycle per area, counted from the hit (R3; v0.0.619: fxrules.mjs htMayHit). Returns the creatures it affected. */
 async function htHitMany(area, docs, pattern) {
   const ht = area?.rows?.ht, c = game.combat, hit = [];
   for (const td of htWho(area, docs, pattern)) {
