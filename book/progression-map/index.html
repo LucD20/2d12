@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progression Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design document for one reader, the game's author
+   IDEA a printed character ladder: two sheets side by side, one rung a level
+   PICTURE the ladder itself, every gain a ruled line marked with its layer's colour
+   COLOUR STYLE-3: dark ground, bronze accent, a colour only for a meaning (the five layers)
+   TYPE Source Serif 4 for the big title, Source Sans 3 for everything read
+   LAYOUT title and finding, then the ladder full width; on a phone the two PCs stack inside each level */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#15130f);--panel:light-dark(#ffffff,#1d1a15);--ink:light-dark(#1c1a16,#ece6da);--mute:light-dark(#5d574c,#a89f8f);--rule:light-dark(#d9d2c4,#3a342b);--bronze:light-dark(#8a5a22,#c9965a);--cls:light-dark(#8a5a22,#c9965a);--upg:light-dark(#6d4a8c,#b195d2);--srg:light-dark(#b8401f,#ec7a52);--tal:light-dark(#1f5fa8,#78aef0);--skl:light-dark(#137a5c,#5cc7a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:600 clamp(32px,5vw,46px)/1.05 "Source Serif 4",Georgia,serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 4px}
+p{margin:0 0 12px;max-width:72ch}
+.lead{font-size:18px;max-width:68ch}
+.note{color:var(--mute);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:15px}
+.sq{display:inline-block;width:10px;height:10px;margin-right:7px;vertical-align:1px;background:var(--c)}
+.ladder{border-top:2px solid var(--ink);margin-top:18px}
+.rung{display:grid;grid-template-columns:7.5em minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.rung.head{font-weight:700;border-bottom:1px solid var(--ink)}
+.rung.head>div{padding:10px 12px}
+.lv{padding:12px;border-right:1px solid var(--rule)}
+.lv b{display:block;font-size:20px;line-height:1.1}
+.lv span{color:var(--mute);font-size:14px}
+.pc{padding:8px 12px 12px;border-right:1px solid var(--rule)}
+.pc:last-child{border-right:0}
+.pc>i{display:none}
+.g{padding:5px 0 5px 12px;border-left:3px solid var(--c);margin:5px 0}
+.g b{font-weight:700}
+.g small{display:block;color:var(--mute);font-size:14px;line-height:1.4}
+.g.draft b::after{content:" (draft)";font-weight:400;color:var(--mute);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px 36px}
+.kind{border-top:1px solid var(--rule);padding-top:10px}
+.kind b{color:var(--bronze)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{border-bottom:1px solid var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:6px;margin-top:8px}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-size:15px}
+.track{height:14px;background:color-mix(in srgb,var(--rule) 45%,transparent)}
+.fill{height:100%;background:var(--bronze)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.q{border-top:2px solid var(--bronze);padding-top:12px}
+.q ol{margin:6px 0 0;padding-left:22px}
+.q li{margin-bottom:6px}
+.pick{color:var(--bronze);font-weight:700}
+@media(max-width:700px){.rung{grid-template-columns:minmax(0,1fr)}.rung.head{display:none}.lv{border-right:0;border-bottom:1px solid var(--rule);display:flex;gap:10px;align-items:baseline}.lv b{display:inline}.pc{border-right:0}.pc>i{display:block;font-style:normal;font-weight:700;margin-top:4px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>Progression Map: two Paladins, levels 1 to 4</h1>
+<p class="lead">Aveline and Durgan share every class card and still play as different people by level 4. The class keeps the role; Talents, Skill Talents and the class's own upgrades carry the style. Each level adds one or two things to remember.</p>
+<p class="note">Built from the book's level list, Talent decisions T1 to T17 and magic decision 68. Every card marked "draft" is an example made for this map, not decided.</p>
+<ul class="legend" id="legend"></ul>
+<div class="ladder" id="ladder"><div class="rung head"><div>Level</div><div>Aveline, the voice of her god</div><div>Durgan, the quiet one at range</div></div></div>
+<p class="note" style="margin-top:12px">Levels 5 to 8 repeat the pattern: a Skill Talent on 5 and 7, a Talent on 6, and level 8 opens Stage 2 (new numbers, a new set of class upgrades, a Talent). A Talent pick can deepen a Talent you have (its next rank) or widen (a new one), T12.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>The five layers</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Layer</th><th>What it does</th><th>Where it stands</th></tr></thead><tbody id="layers"></tbody></table></div>
+</div>
+<div>
+<h2>What a Talent can be</h2>
+<p>Never a bare number (T1). Five kinds, each with one of your players' asks:</p>
+<div id="kinds"></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>How the two differ, layer by layer</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>At level 4</th><th>Aveline</th><th>Durgan</th></tr></thead><tbody id="diff"></tbody></table></div>
+</div>
+<div>
+<h2>What each player carries into a fight</h2>
+<p>Actions, Reactions and Features to remember, Basic Actions apart. Skill Talents add none (T2's wall). A class upgrade changes a card already there, so it counts as half.</p>
+<div class="bars" id="bars"></div>
+<p class="note" style="margin-top:10px">Same for both Paladins, because each level gives both the same number of picks. A caster carries more: two spells for each open Path and School (the review after T6, point 6).</p>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>What this map asks you to decide</h2>
+<div class="cols" id="qs"></div>
+<p class="note" style="margin-top:14px">Also found: Chapter 5's level 4 still says "a Stage Talent"; T6 made it an ordinary Talent. The book is fixed when the schedule is decided.</p>
+</div></section>
+
+<script>
+{
+const L={cls:["Class","--cls"],upg:["Class upgrade","--upg"],srg:["Surge use","--srg"],tal:["Talent","--tal"],skl:["Skill Talent","--skl"]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const g=(k,name,txt,draft)=>({k,name,txt,draft});
+const levels=[
+ {lv:1,sub:"Stage 0",a:[
+   g("cls","Judge, Smite, Sworn Blade, Drawing Light","Every Paladin's four."),
+   g("cls","Binding Light and Shield of Faith","Her Hallmarks: she roots the Judged foe and takes its blows for her allies."),
+   g("skl","Oathbinder","When a creature swears an oath to you by something it holds sacred, you know the moment it breaks it, wherever you are.",1)],
+  d:[g("cls","Judge, Smite, Sworn Blade, Drawing Light","Every Paladin's four."),
+   g("cls","Lay On Hands and Rebuke","His Hallmarks: he mends, and burns the foe that moves near him."),
+   g("skl","Quiet Hands","Work done with your hands (a lock, a repair, a search, a dig) makes no sound anyone can hear. It takes as long as usual.",1)]},
+ {lv:2,sub:"Stage 0",a:[
+   g("cls","Kindled Wrath, Word of Radiance","The Escalation hook, and her Encounter Pick: light that burns and pushes back the foes near her."),
+   g("tal","Call to Yield","Round, 1 AP: a Bloodied enemy that hears you makes a Mind Save against your Appeal DC. Tier 1: it yields and leaves the fight; Tier 2: Dazed 1. A new verb: a fight ended by words.",1)],
+  d:[g("cls","Kindled Wrath, Bulwark of Faith","The Escalation hook, and his Encounter Pick: a large Guard on an ally just before the blow lands."),
+   g("tal","Thrown Oath","Your one-handed weapon can be thrown (4 squares) with your Basic Attack, and it is back in your hand at the end of your turn. A lifted limit: a melee Paladin who fights at range.",1)]},
+ {lv:3,sub:"Stage 0",a:[
+   g("skl","Reader of Hearts","After a few minutes' talk with someone, ask the GM what they want most or fear most. Your Check's Tier decides how clear the answer is.",1)],
+  d:[g("skl","Stoneread","One minute's look tells you who built a wall or a tunnel, how old it is, and where it would give.",1)]},
+ {lv:4,sub:"Stage 1",a:[
+   g("cls","The Apex and Stage 1's numbers","The Apex (Escalation 6) and +1 to her Arms Modifier (+2 / +2), Health and Rally steps."),
+   g("upg","Judge, two at once","One of your skeleton upgrades: Judge can name two creatures."),
+   g("srg","Smite, spread (1 Surge)","An upgrade that is a Surge use: when Smite hits, spend 1 Surge and its light also burns one foe adjacent to the target.",1),
+   g("tal","Call to Yield, rank II","She deepens: a creature that yields answers one question truthfully before it goes.",1)],
+  d:[g("cls","The Apex and Stage 1's numbers","The Apex (Escalation 6) and +1 to his Arms Modifier (+2 / +2), Health and Rally steps."),
+   g("upg","Lay On Hands, sent","A new 1 AP Version: the blessing reaches an ally within 4 squares.",1),
+   g("srg","Rebuke, held (1 Surge)","An upgrade that is a Surge use: when Rebuke hits, spend 1 Surge and the foe is Immobilized until the end of its turn.",1),
+   g("tal","Shared Burden","He widens: your playtest Talent. Bind an ally and take half of the blows meant for them.")]}
+];
+document.getElementById("legend").innerHTML=Object.values(L).map(([n,c])=>`<li><span class="sq" style="--c:var(${c})"></span>${n}</li>`).join("");
+const cell=(arr,who)=>`<div class="pc"><i>${who}</i>${arr.map(x=>`<div class="g${x.draft?" draft":""}" style="--c:var(${L[x.k][1]})"><b>${esc(x.name)}</b><small>${esc(x.txt)}</small></div>`).join("")}</div>`;
+document.getElementById("ladder").insertAdjacentHTML("beforeend",levels.map(r=>`<div class="rung"><div class="lv"><b>Level ${r.lv}</b><span>${r.sub}</span></div>${cell(r.a,"Aveline")}${cell(r.d,"Durgan")}</div>`).join(""));
+const layers=[
+ ["cls","Fixes the role: the Paladin protects and judges","Levels 1 and 2 written; the Apex at level 4 is not"],
+ ["upg","Upgrades to the class's own cards, chosen from a list at each Stage","T3, your skeleton examples; nothing written"],
+ ["srg","Something a martial spends Surge on","Decision 68 left it for the class pass; the review after T6 puts it among the class upgrades"],
+ ["tal","Sets the style; any character takes any Talent","T1 to T17; four playtest cards drafted"],
+ ["skl","Play outside a fight; nothing usable in one","T2's wall, T7; waits on Skills"]];
+document.getElementById("layers").innerHTML=layers.map(([k,a,b])=>`<tr><td><span class="sq" style="--c:var(${L[k][1]})"></span>${L[k][0]}</td><td>${a}</td><td>${b}</td></tr>`).join("");
+const kinds=[
+ ["A new verb","an Action or Reaction nobody has","Overwatch: shoot an enemy that steps next to an ally; Call to Yield"],
+ ["A rule bent","a Basic Action works differently for you","your Opportunity Attack also triggers on a spell (T9)"],
+ ["A limit lifted","what the base rules forbid","Thrown Oath; Advance through an ally's space"],
+ ["The field shaped","an aura, a wall, a mark, like a spell (T16's direction)","Cold Domain's Ice Pillar; the winter god's slowing aura"],
+ ["A trait key","works on every card with a trait, so it reaches every class that has one","something for any [Divine] card; later, for Fire spells"]];
+document.getElementById("kinds").innerHTML=kinds.map(([a,b,c])=>`<div class="kind"><b>${a}</b>: ${b}.<br><span class="note">${c}</span></div>`).join("");
+const diff=[
+ ["Class","Binding Light, Shield of Faith, Word of Radiance","Lay On Hands, Rebuke, Bulwark of Faith"],
+ ["Class upgrades","Judge on two; Smite spread","Lay On Hands sent; Rebuke held"],
+ ["Talents","Call to Yield, two ranks: deep","Thrown Oath and Shared Burden: wide"],
+ ["Skill Talents","Oathbinder, Reader of Hearts: people","Quiet Hands, Stoneread: places and things"],
+ ["How it plays","At the front, Judging; ends fights by making the beaten yield","From the second rank; throws, mends at a distance, holds foes in place"]];
+document.getElementById("diff").innerHTML=diff.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join("")}</tr>`).join("");
+const load=[["Level 1",6],["Level 2",9],["Level 3",9],["Level 4",12]];
+const mx=12;
+document.getElementById("bars").innerHTML=load.map(([n,v])=>`<div class="bar"><span>${n}</span><div class="track"><div class="fill" style="width:${v/mx*100}%"></div></div><em>${v}</em></div>`).join("");
+const qs=[
+ ["P1. The schedule of class upgrades","When does the class's own progression (T3) give its upgrades?",
+  ["<span class='pick'>In a set at each Stage</span>: choose 2 at level 4, 8 and 12. A Stage is a big level, and the levels between give one pick each (T6). Less to track. (Claude's pick)","One each level from 4: every level gives a Talent or Skill Talent and an upgrade. More growth, about one more thing to remember a level."]],
+ ["P2. Where martial Surge comes in","Martials gain Surge (Escalation, +1 a round) but nothing spends it today.",
+  ["<span class='pick'>Through class upgrades, from level 4</span>: some upgrades are Surge uses (Smite spread, Rebuke held). Stage 0 stays simple, and Smite already grows with Escalation. (Claude's pick)","At level 2, with the Escalation hook: one Surge use on a class card from level 2, so the hook has something to feed."]],
+ ["P3. Then, in order","Once P1 and P2 are decided:",
+  ["Skills and level 1's Skill Talent (D3): level 1 is not finished without them.","Martial Surge uses and the class upgrades' list for the Paladin and the Archer.","Level 2 combat Talents, from the playtest PCs' asks (T15)."]]];
+document.getElementById("qs").innerHTML=qs.map(([t,s,o])=>`<div class="q"><h3>${t}</h3><p>${s}</p><ol type="${t.startsWith("P3")?"1":"A"}">${o.map(x=>`<li>${x}</li>`).join("")}</ol></div>`).join("");
+}
+</script>
+</body>
+</html>
