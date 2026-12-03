@@ -881,6 +881,9 @@ export function dockTipHtml(f = {}) {
 }
 /** Pure (v0.0.621): "Lasts 1 round, or until ..." -> "1 round, or until ..." for the card's Ends line; "" when it lasts until removed. */
 export const endsLine = sentence => { const t = String(sentence ?? "").replace(/^Lasts\s+/, "").replace(/\.$/, "").trim(); return /^until removed$/i.test(t) ? "" : t.charAt(0).toUpperCase() + t.slice(1); };
+/** Pure (v0.0.631, Lucas, playtest 25: "Hindered says 'lasts until removed' even when it has a turn limit"): the Ends line of an Effect applied
+ *  with a duration (a condition's "(EoT)", "(2 rounds)") whose own item has no end: "" for none. */
+export const durEndsLine = d => (d?.type === "eot" ? "At the end of the turn (EoT)" : d?.type === "rounds" ? `After ${Number(d.rounds) || 1} round${Number(d.rounds) === 1 || !d.rounds ? "" : "s"}` : d?.type === "fading" ? "Fading" : d?.type === "encounter" ? "At the end of the encounter" : "");
 function dockTipOf(e, actor) {
   const counter = isExhaustedFx(e) && actor?.type === "character", valued = isValued(e);
   const name = valued ? `${baseNameOf(e)} ${Number(e.getFlag(F, "value")) || 1}` : counter && actor.system.exhausted > 0 ? `${e.name} ${actor.system.exhausted}` : e.name;
@@ -892,7 +895,7 @@ function dockTipOf(e, actor) {
   let ends = "";
   try { ends = endsLine(endsSentence(effectEnds(e), { originName: by && by !== "Yourself" ? by : "" })); } catch (err) { ends = ""; }
   return dockTipHtml({ name, left, text: hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description), guard: gl > 0 ? (gm > gl ? `${gl} of ${gm} left` : `${gl} left`) : "",
-    ends: ends || (parent ? "" : "Until removed"), from: by, act: e.getFlag(F, "srcName") ?? "", withName: parent?.name ?? "",
+    ends: ends || durEndsLine(d) || (parent ? "" : "Until removed"), from: by, act: e.getFlag(F, "srcName") ?? "", withName: parent?.name ?? "",
     controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Right-click: remove" });
 }
 let tipEl = null;

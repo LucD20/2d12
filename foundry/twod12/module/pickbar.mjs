@@ -73,7 +73,9 @@ export async function pickBar(o) {
   let back = async () => {};
   if (o.aside !== false) { try { back = await (await import("./template.mjs")).stepAside(); } catch (e) { /* nothing to minimize */ } }
   // v0.0.280: an option can be a set of squares too (cells: [{ i, j }]), picked by clicking one of them (Move back's squares)
-  const toks = (o.options ?? []).filter(x => (x.token || x.cells?.length) && !x.off);   // v0.0.529: an option shown off is not picked on the map either
+  // v0.0.631 (Lucas, playtest 25: "When initiative is rolled, and i have to pick judge, i cant select tokens nor target tokens until I do the Judge"):
+  // o.free: a question that waits (the start of the encounter's) takes no click on the map: it is answered with the bar's pictures only
+  const toks = o.free ? [] : (o.options ?? []).filter(x => (x.token || x.cells?.length) && !x.off);   // v0.0.529: an option shown off is not picked on the map either
   let T = null;
   if (toks.length && globalThis.canvas?.ready) { try { T = await import("./template.mjs"); } catch (e) { T = null; } }
   // v0.0.400 (Lucas: after the first push, the second question floated bare): a click on the map releases the controlled tokens, so the HUD

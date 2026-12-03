@@ -51,7 +51,7 @@ An Action that lets you move gives a distance, written "Advance 5" or "Evade 2".
 
 **Creatures in your way.** Your own movement (an Advance, an Evade, a Charge, a Crawl) **can't enter or pass through an unwilling creature's space**: an enemy holds its ground. A [[Bloodied]] creature's space is the exception: anyone can pass through it as [[Difficult Terrain]], never ending there. **An ally's space** (any willing creature's) is [[Difficult Terrain]]: you can pass through it, never end in it, and an Evade ignores it: an Evade crosses an ally's space as normal terrain (an enemy's Difficult Terrain still stops it). **An Unconscious creature** is Difficult Terrain too, whichever side it is on; a creature that is Down and still fighting holds its space like any other. **A dead creature** doesn't affect movement: you can pass through its space and end in it. Size doesn't change this. The [[Tumble]] Action is the way past an enemy, and an Action can say otherwise. Forced Movement and Reposition keep their own rules: a Prone, an Unconscious or a dead creature is never in the moved creature's way (see [[Collision]]).
 
-**Changes to your Speed.** Apply every other change first, then halve it: with Speed 6, a −2 to your Speed and Hindered, your Speed is (6 − 2) halved = 2. Halving rounds down.
+**Changes to your Speed.** Add every increase to your Speed first. **Halving and a reduction don't stack:** work out your Speed with its reductions, and your Speed halved, and use **whichever is lower**. Halving rounds down. With Speed 6, a −2 to your Speed and Hindered: 6 − 2 is 4, 6 halved is 3, so your Speed is 3. With Speed 5, Strained and Hindered: 5 − 2 is 3, 5 halved is 2, so your Speed is 2.
 
 ### Advance
 

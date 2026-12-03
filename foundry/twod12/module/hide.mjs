@@ -87,7 +87,7 @@ export async function applyHide(actor, rows) {
 }
 /** Pure (v0.0.621, Lucas: "names written in a single line is hard to track"): Hide's card, one row per result. out: { unsensed, hidden, none, bane } (names). */
 export function hideCardText(out = {}) {
-  return sysRows([["Unsensed to", out.unsensed ?? []], ["Hidden to", out.hidden ?? []], ["No effect on", out.none ?? []], ["1 Bane, 1 round", out.bane ?? [], "on their Seek and Point Out against it (by hand)"]]);
+  return sysRows([["Unsensed to", out.unsensed ?? []], ["Hidden to", out.hidden ?? []], ["No effect on", out.none ?? []], ["1 Bane, 1 round", out.bane ?? [], "on their Seek and Point Out against it"]]);
 }
 /** Pure (v0.0.621): Seek's and Point Out's results, one row per observer. lines: [[observer, hider, how]]. */
 export function perceiveText(lines = []) {

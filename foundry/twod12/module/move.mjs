@@ -334,8 +334,13 @@ export function breakFreeCheck(actor) {
 /** v0.0.418 (playtest 5): while a Setup's movement is made, the Action it belongs to (the Encounter Log writes it inside that Action). */
 let setupLogName = "";
 export const setSetupLog = name => { setupLogName = String(name ?? ""); };
+/** Pure (v0.0.631): a movement's cost on a square grid, in whole squares (the nearest, at least 1); gridless, as measured. */
+export const wholeCost = (cost, grid = true) => { const n = Number(cost) || 0; return grid && n > 0 ? Math.max(1, Math.round(n)) : n; };
 /** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414). */
 export async function chargeMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "" } = {}) {
+  // v0.0.631 (playtest 25, B1: a Grave Wisp's strip read "Move 5.74 sq", and its next drag paid an AP with squares left): on a square grid a
+  // movement costs whole squares (Foundry's measure can carry a fraction: a flying creature's elevation, a token off the grid)
+  cost = wholeCost(cost, !globalThis.canvas?.grid?.isGridless);
   const snap = undoCtx ? snapshotMoveUndo(c, undoCtx, cost) : null;
   const walk = num(c.actor?.system?.moveSpeed ?? c.actor?.system?.speed);
   let evade = num(c.getFlag(F, "evadeMove")), free = num(c.getFlag(F, "freeMove")), left = num(c.getFlag(F, "moveLeft"));
@@ -344,14 +349,15 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
   // it can't be split around other Actions (spendAP in combat.mjs clears what is left), but one Evade can take several drags.
   const useEvade = Math.min(evade, need); need -= useEvade; evade -= useEvade;
   let enclogId = "";
-  try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName, logVs) || ""; } catch (e) { /* no log */ }   // v0.0.223: the Encounter Log
-  if (snap) snap.enclogId = enclogId;
   const useFree = Math.min(free, need); free -= useFree; need -= useFree;
   let spent = 0;
   if (need > 0) {
     if (walk <= 0) warn(`${c.name} has no Speed.`);
     else { while (need > left + 1e-9) { left += walk; spent++; } left -= need; }
   }
+  // v0.0.223: the Encounter Log; v0.0.631 (playtest 25, B6: "Advance 10" with Speed 5): with the AP the drag spent
+  try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName, logVs, useEvade ? 0 : spent) || ""; } catch (e) { /* no log */ }
+  if (snap) snap.enclogId = enclogId;
   if (spent && !useEvade) newMoveAction(c.id);   // v0.0.274: a drag that spends AP is a new Advance (a new Move Action for the Reactions); before any await
   const evadeEnded = useEvade > 0 && evade <= 0;
   // v0.0.532 (playtest 11, the Advance's area): a Crawl's "ignores Difficult Terrain" (the flag "dt") ends with its free squares; it stayed for the

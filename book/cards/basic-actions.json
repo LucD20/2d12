@@ -242,7 +242,7 @@
       "vs": "The better of the [[Lingering]]'s two Attributes, against DC 13 or the DC the Lingering writes Save",
       "versions": [
         { "ap": 1, "tiers": ["No effect.", "The target takes half the Lingering at the end of the current turn (whoever's turn it is), then the Lingering ends.", "The Lingering ends."],
-          "foundry": { "byChip": true, "chip": "@ShakeOff[save]{The target's Save}", "text": "The target makes a Save against its [[Lingering]], with the better of the Lingering's two Attributes, against DC 13 or the DC the Lingering writes. **Tier 1:** no effect. **Tier 2:** it takes half the Lingering at the end of the current turn (whoever's turn it is), then the Lingering ends. **Tier 3:** the Lingering ends.", "sub": [["makes a Save", "makes a @ShakeOff[save]{Save}"]] } }
+          "foundry": { "byChip": true, "chip": "@ShakeOff[save]{The target's Save}", "text": "The target makes a Save against its [[Lingering]], with the better of the Lingering's two Attributes, against DC 13 or the DC the Lingering writes. **Tier 1:** no effect. **Tier 2:** it takes half the Lingering at the end of the current turn (whoever's turn it is), then the Lingering ends. **Tier 3:** the Lingering ends.", "sub": [["makes a Save", "makes a @ShakeOff[save|onuse]{Save}"]] } }
       ],
       "foundry": { "basic": "shakeOff", "vs": "", "automation": "silver", "img": "icons/svg/regen.svg" }
     },
@@ -570,13 +570,16 @@
             "No effect against that creature.",
             "If the creature can't see you, you are Unsensed to it; otherwise you are Hidden to it (see [[Hiding]]).",
             "If the creature can't see you, you are Unsensed to it; otherwise you are Hidden to it. It takes 1 Bane on Seek and Point Out against you (1 round)."
-          ]
+          ],
+          "foundry": {
+            "append": { "x3": "@Condition[hide (tier 3)|label:Hide (Tier 3)]" }
+          }
         }
       ],
       "foundry": {
         "basic": "hide",
-        "automation": "silver",
-        "automationNote": "the roll against each targeted creature's Instinct DC (target them first); Tier 2 or 3 makes you Unsensed (it can't see you) or Hidden (your High Cover) to that creature from Hide (senses.mjs, per creature); Tier 3's Bane on its Seek and Point Out: by hand.",
+        "automation": "gold",
+        "automationNote": "the roll against each targeted creature's Instinct DC (target them first); Tier 2 or 3 makes you Unsensed (it can't see you) or Hidden (your High Cover) to that creature from Hide (senses.mjs, per creature); Tier 3's Bane on its Seek and Point Out: the Effect Hide (Tier 3) on each of those creatures (v0.0.631, the Tier's chip).",
         "img": "icons/svg/mystery-man.svg"
       }
     },

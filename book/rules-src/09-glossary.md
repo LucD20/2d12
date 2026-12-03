@@ -108,7 +108,7 @@
 | [[Senses\|**Hidden**]] | Your Actions against the creature are Doomed; its Actions against you are Favored when it perceives you better than you perceive it (two creatures Hidden to each other are both Doomed). |
 | [[Hide\|**Hide**]] | A Basic Action (Turn, 1 AP, [Subtle]): Instinct against each creature that can't see you (you become Unsensed to it) or against which you have High Cover (Hidden), from Hide. |
 | [[Hiding\|**Hidden or Unsensed from Hide**]] | What Hide gives against one creature; it ends when that creature gains Sight of you without High Cover, finds you (Seek, Point Out), or after you use an Action that isn't [Subtle]. |
-| [[Hindered\|**Hindered**]] | Your Speed is halved (after every other change to it). |
+| [[Hindered\|**Hindered**]] | Your Speed is halved; halving and a reduction of your Speed don't stack (the lower applies). |
 | [[Immobilized\|**Immobilized**]] | No Move Actions or Evade, and a movement you are making ends; Break Free (1 AP [Move], a Body or Instinct Check against the Action DC of the Action that Immobilized you) ends it; Forced Movement without a roll fails on you. |
 | [[Resistance, Weakness and Immunity\|**Immunity**]] | Immunity (subtype): damage of that subtype is 0 for you. |
 | [[Imperiled\|**Imperiled**]] | Barely avoided a Deadly Hazard: all your Rolls are Doomed, Vulnerable 3, safe again at the start of your turn. |

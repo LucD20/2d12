@@ -94,6 +94,14 @@ add("effects", "effect", "Hindered (until Move)", CI("hindered"), fxSys(
   [rSpeed("set", "floor(speed/2)")],
   { ends: timeEnds("rounds", 1, { action: { on: true, filter: { all: ["move"] } } }) }
 ), "Conditions");
+// v0.0.631 (playtest 25, I1: Lucas, automate Hide's Tier 3; book, Hide's Tier 3: "It takes 1 Bane on Seek and Point Out against you (1 round)"):
+// put on each creature the hider got a Tier 3 against, with the hider as its origin (Hide's Tier 3 chip, book/cards/basic-actions.json). Pure data:
+// an act rule on two Actions by name (rollsource.mjs nameKey).
+add("effects", "effect", "Hide (Tier 3)", "icons/svg/mystery-man.svg", fxSys(
+  "<p>For 1 round, your Seek and Point Out against the creature that hid take 1 Bane.</p>",
+  [rBy(0, 1, { any: ["__name:seek", "__name:point-out"] }, { vs: "origin" })],
+  { ends: timeEnds("rounds", 1), hover: "1 Bane on your Seek and Point Out against the creature that hid (1 round)." }
+), "Hiding");
 // OT (book 2026-10-30): Rimebrand is a turn buff with no roll.
 add("effects", "effect", "Rimebrand", "icons/svg/frozen.svg", fxSys(
   "<p>Until the end of your turn, your [Weapon] Actions deal an extra [R] 1d4 Co, and the first one that deals damage on a Tier 3 makes the target Hindered (EoT).</p>",
@@ -821,7 +829,8 @@ pc({ name: "Sylwen (level 1)", token: "Sylwen", img: ART("sylwen.webp"), species
 // v0.0.604 (magic's playtest kit, the Sorcerer's record S1 to S21): Kaela, a Human Sorcerer of the Fire Bloodline (only level 1 is written): Heartfire
 // (playtest 25 tests its 1d6!), Fire Bolt and Burning Ground (the only two spells); v0.0.630: Appeal and Body (was Instinct), a Dagger, Light Armor.
 pc({ name: "Kaela (level 1)", token: "Kaela", img: ART("kaela.webp"), species: "Human", chosen: ["body", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["appeal", "body"], lead: "power", health: "vigor",
-  picks: { 1: { sor1hall: "Heartfire", sor1spells: ["Fire Bolt", "Burning Ground"] } }, weapon: "Dagger", armor: "Light Armor" });
+  // v0.0.631 (playtest 25, I5: Lucas, "Yes"): Cinder Stride as a third spell for the next playtest, outside the class's two picks
+  picks: { 1: { sor1hall: "Heartfire", sor1spells: ["Fire Bolt", "Burning Ground"] } }, extras: [["action", "Cinder Stride"]], weapon: "Dagger", armor: "Light Armor" });
 
 const FOLDER_OF = { species: "Species", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;

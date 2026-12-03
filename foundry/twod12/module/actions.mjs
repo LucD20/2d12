@@ -14,7 +14,7 @@ import { parseArea, TWOD12, poolTag, expandAsText, areaButton, isTalentAction, a
 import { weaponsFor, hasProp, heldFirst } from "./fists.mjs";
 import { handOf, HAND_LABEL, handBanes, weaponWhere, weaponMove } from "./loadout.mjs";
 import { isFists } from "./fists.mjs";   // v0.0.412: the hands' Banes
-import { isEngaged, engagedWith, engagedWithOther } from "./engaged.mjs";
+import { isEngaged, engagedWith, engagedWithOther, areEnemies } from "./engaged.mjs";
 import { flankingMod } from "./flanking.mjs";
 import { offerWake } from "./down.mjs";
 import { performCheck, performMultiCheck, multiCheckHtml, collapseNames, uniqueLabels, checkHtml, esc, sgn } from "./roll.mjs";
@@ -1647,6 +1647,15 @@ export async function useAction(actor, item, opts = {}) {
     const inTier = c => { const key = String(c).replace(/\{[^}]*\}$/, ""); return saveNoDamage && [1, 2, 3].some(n => String(version[`x${n}`] ?? "").includes(key)); };
     try { await runAfter((chainSteps(version.after)[0]?.chips ?? []).filter(c => !inTier(c)).join(" "), { actor, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })), attrVal: src.kind ? (Number(src.mod) || 0) : null, message: cmsg, source: item.name }); } catch (e) { console.warn("twod12 | moment chain", e); }
   }
+  // v0.0.631 (playtest 25, I2: Lucas, "The Shake Off card should automatically roll the save"): a chip of a no-roll Version written with the option
+  // onuse runs by itself once the card is posted (Shake Off's @ShakeOff[save|onuse]: its Save opens at once); the card keeps the chip to click again
+  if (version.noTiers) {
+    const onUse = (String(version.effects ?? "").match(/@\w+\[(?:[^\[\]]|\[[^\[\]]*\])*\](?:\{[^}]*\})?/g) ?? []).filter(c => /\|\s*onuse\s*(?:\||\])/i.test(c));
+    if (onUse.length) {
+      try { const { runAfter } = await import("./inline.mjs"); await runAfter(onUse.join(" "), { actor, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })), message: cmsg, source: item.name }); }
+      catch (e) { console.warn("twod12 | a chip run on use", e); }
+    }
+  }
   // An Action that marks (Mark Quarry; v0.0.186 the Action's "Marks the target" box): the targeted creature becomes the marked one (mark.mjs).
   // v0.0.411 (pack F3): the turn's Strike state (Shifting Aim, Blade and Bow: hooks.mjs)
   if (useTraits.has("strike")) { try { await (await import("./hooks.mjs")).noteStrike(actor, useTraits); } catch (e) { console.warn("twod12 | strike state", e); } }
@@ -1665,9 +1674,17 @@ export async function useAction(actor, item, opts = {}) {
   }
   let markSkipped = false;   // v0.0.613 (B6): a free mark (the start of the encounter, a grant) skipped in its pick
   // v0.0.613 (I5): opts.markToken: the creature already picked (the Situational tab's question at the start of the encounter), whatever is targeted
-  const markTok = opts.markToken ?? (game.user.targets.size ? [...game.user.targets][0] : null);
+  // v0.0.631 (playtest 25, B5: Aveline Judged Sylwen, an ally): a mark whose Target names an enemy takes only an enemy, targeted or picked
+  const selfTok = actor.getActiveTokens?.()[0] ?? null;
+  const enemyOnly = /\benem(y|ies)\b/i.test(String(it.targets ?? "")) && !!selfTok;
+  const markOk = t => !enemyOnly || areEnemies(selfTok, t);
+  // v0.0.631 (playtest 25, B6: the start of the encounter's Judges logged with no target): the marked creature is written as the line's target
+  const logMark = async t => { try { if (logId && t) { const E = await import("./enclog.mjs"); E.patchLine(logId, { "d.tg": [E.tgEntry({ uuid: t.document?.uuid ?? "", id: t.document?.id ?? t.id, name: t.name })] }); } } catch (e) { /* no log */ } };
+  // v0.0.631 (I3): a mark placed another way (the sheet) answers the Situational tab's question still open for this creature
+  if (it.marksTarget && !opts.markToken) { try { (await import("./encstart.mjs")).closeAsk(actor.uuid); } catch (e) { /* none open */ } }
+  const markTok = opts.markToken ?? (game.user.targets.size ? [...game.user.targets].find(markOk) ?? null : null);
   if (it.marksTarget && markTok) {
-    try { await setQuarry(actor, markTok, it.markKind ?? ""); } catch (e) { console.warn("twod12 | marking", e); }
+    try { await setQuarry(actor, markTok, it.markKind ?? ""); await logMark(markTok); } catch (e) { console.warn("twod12 | marking", e); }
     if (opts.markToken && cmsg) { try { await (await import("./followup.mjs")).postFollow(cmsg, "fa-crosshairs", `<b>${esc(markTok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); } catch (e) { /* no line */ } }
     // v0.0.613 (playtest 24, M1: Lucas, remove the line): no follow-up line with an Apply effect after a mark lands (the Situational tab's Marks entry removes it; a missed mark is placed again from the card with no target)
   }
@@ -1676,12 +1693,12 @@ export async function useAction(actor, item, opts = {}) {
   else if (it.marksTarget) {
     try {
       const { pickBar } = await import("./pickbar.mjs"), mine = new Set(actor.getActiveTokens?.().map(t => t.id) ?? []);
-      const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && !mine.has(t.id) && t.visible !== false && !t.document?.hidden);
+      const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && !mine.has(t.id) && t.visible !== false && !t.document?.hidden && markOk(t));
       const { cardLink } = await import("./sitnames.mjs");   // v0.0.592 (R8): the Action's name opens its card; R7: the creatures as pictures (pickbar.mjs)
       const id = toks.length ? await pickBar({ icon: "fa-crosshairs", text: `<b>${cardLink(item.name, item.uuid)}</b>: Which creature?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })), cancel: "Cancel" }) : null;   // v0.0.591 (the Situational tab, R6, R11 / P2: Lucas, "Judge: Change from later to Cancel"): no "Click its token."
       const tok = id && id !== "done" ? toks.find(t => t.id === id) : null;
       const { postFollow } = await import("./followup.mjs");
-      if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); if (cmsg) await postFollow(cmsg, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); }
+      if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); await logMark(tok); if (cmsg) await postFollow(cmsg, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); }
       // v0.0.613 (playtest 24, B6: "Skipping Judge fills the chat: one line, not a message per step"): a free use (its 0 AP use at the start of
       // the encounter, a granted use) skipped in the pick leaves one line: its card goes, and the Encounter Log writes nothing
       else if (opts.free) {

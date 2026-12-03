@@ -25,14 +25,14 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 
 ## 0. Before anything is built (2026-12-02)
 
-1. **Done: v0.0.612** (the merge pack), **v0.0.613** (pack 613, released from `pack-613`: playtest 24's fixes and the cards decided on 2026-12-02, the book first) **v0.0.616** (pack 614: the checklist on v0.0.615, C1 to C22) **v0.0.617** to **v0.0.629** (the checklists on v0.0.616 to v0.0.619, his notes and four mockups, an [HT] area's turn-cycle counted from the hit; HANDOFF has the summary). **Playtest 25 played and reviewed** (`book/playtest-25.md`, nothing built). **Next for Lucas: its five questions, then its fixes** (foundry-backlog "PLAYTEST 25") with the new Versions, Cinder Stride and Stoke's 1d8!.
+1. **Done: v0.0.612** (the merge pack), **v0.0.613** (pack 613, released from `pack-613`: playtest 24's fixes and the cards decided on 2026-12-02, the book first) **v0.0.616** (pack 614: the checklist on v0.0.615, C1 to C22) **v0.0.617** to **v0.0.629** (the checklists on v0.0.616 to v0.0.619, his notes and four mockups, an [HT] area's turn-cycle counted from the hit; HANDOFF has the summary). **Playtest 25 played and reviewed** (`book/playtest-25.md`), its answers taken and its fixes built in **v0.0.631**. **Next: I4, the Situational tab from data (Lucas: "Yes"; designed step by step with him per EFFECTS-PROTOCOL step 3, nothing built before he approves its shape), then playtest 26** (Cinder Stride on Kaela, Binding Light's 3 AP Version, Hide's Bane).
 2. **Open from playtest 24:** B14's two lines (Dying Flare's Tier 2 line, the last turn's [AP 4/4]: Lucas sends the `[twod12 B14]` console lines); B2 and turn-tracker if the checklist fails them again; Terrain control (Talents, spells).
 
 ## 4. Then, in this order unless Lucas says otherwise
 
 Lucas, 2026-12-03: level 1 first, completely set, before anything that starts at level 2.
 
-1. **Level 1's open pieces:** playtest 25's fixes and questions (played 2026-12-03; Cinder Stride and Binding Light's 3 AP Version not tried yet); the Bestiary's open rows (section 2: the budget, the Boss, more creatures, Speed's price); level 1's Skill Talent waits on Skills (item 4).
+1. **Level 1's open pieces:** the Situational tab from data (I4); playtest 26 (Cinder Stride and Binding Light's 3 AP Version not tried yet); the Bestiary's open rows (section 2: the budget, the Boss, more creatures, Speed's price); level 1's Skill Talent waits on Skills (item 4).
 2. **Magic's playtest kit: done** (the Sorcerer: Fire Bloodline, `book/cards/sorcerer-redesign.md`; Foundry v0.0.604 and v0.0.613; played in playtests 23 and 24). The rest of magic (ranks, Overcast, armor, Overreach, held magic, summons) after playtest 25.
 3. **The weapon line**: the next weapon group, the bows' way (a record, a reading page, one decision at a time).
 4. **Skills** (D3; `book/roleplay-skills.md`), then items and economy (`book/items-economy.md`).

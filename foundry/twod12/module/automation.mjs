@@ -383,8 +383,20 @@ function actionDescFor(actor, m, opts = {}) {
 
 /** Post a creature's messages for this moment (the active GM calls it): Direction 3 Editorial trigger card, whispered to its owners unless "everyone". */
 export async function postMessages(actor, when, opts = {}) {
-  const list = actor ? messagesFor(actor, when) : [];
+  let list = actor ? messagesFor(actor, when) : [];
   if (!list.length) return 0;
+  // v0.0.631 (playtest 25, I3: "Re-judge should also be in the situational tab"): as at the start of the encounter (startstack.mjs), an Action that
+  // marks a creature offered when the creature it marked goes Down (Judge's 0R) is asked in its creature's Situational tab, not a chat card
+  if (when === "markDown") {
+    const { askedAtStart, askAtStart } = await import("./encstart.mjs"), asked = [];
+    list = list.filter(m => {
+      const item = m.action ? actor.items?.find?.(i => i.type === "action" && i.name.toLowerCase() === String(m.action).trim().toLowerCase()) : null;
+      if (item && askedAtStart(item)) { if (!asked.some(x => x.item === item)) asked.push({ actor, item }); return false; }
+      return true;
+    });
+    if (asked.length) { try { await askAtStart(game.combat, asked, { when: "down" }); } catch (e) { console.warn("twod12 | a mark's question", e); } }
+    if (!list.length) return asked.length;
+  }
   const TE = foundry.applications?.ux?.TextEditor?.implementation;
   const clean = s => String(s).replace(/[[\]|]/g, " ").trim();
   for (const m of list) {

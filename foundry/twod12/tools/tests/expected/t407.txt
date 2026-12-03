@@ -1,0 +1,12 @@
+B1 whole squares on a grid: 6 1 6 3 0 | gridless as measured: 5.74
+I3 the question's tag: Judge Mark fell · 0R: Which creature? | the start's: Judge Start of the encounter · 0 AP: Which creature?
+I3 only enemies offered: Orc
+B5 Judge's pick and target take only an enemy: true
+B6 the marked creature is the log line's target: true
+B6 a drag that spent 2 AP says so: true
+B6 a Lingering's tick is logged in the turn that ended: true
+I1 Hide's Tier 3 chip: @Condition[hide (tier 3)|label:Hide (Tier 3)] | no card name in hide.mjs: true
+I1 the Effect: [{"kind":"act","dir":"by","any":["__name:seek","__name:point-out"],"vs":"origin","banes":1}] | ends: rounds 1
+I2 Shake Off's Save runs on use: true | actions.mjs runs onuse chips: true
+I3 went Down asks in the tab: true
+I5 Kaela's spells: Fire Bolt, Burning Ground, Cinder Stride

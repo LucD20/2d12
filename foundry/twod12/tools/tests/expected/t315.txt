@@ -1,4 +1,4 @@
-Hide: turn · 1 AP · [instinct, subtle] · vs instinct · silver
+Hide: turn · 1 AP · [instinct, subtle] · vs instinct · gold
 Sneak: round · 1 AP · [move, subtle] · vs - · silver
 Seek: atwill · 1 AP / 2 AP · [instinct, mind, subtle] · vs instinct · silver
 Point Out: atwill · 1 AP · [appeal, instinct] · vs instinct · silver

@@ -43,7 +43,7 @@ console.log("the picker stops there:", mv.includes("const reach = Math.max(1, nu
 console.log("--- 3. Shake Off's face (B2-015): the book's Save line and three Tiers");
 const so = asItem("Shake Off", B.shakeOff, "shakeOff"), m = CM.cardModel(so);
 console.log("its lines:", CM.modelLabels(m).join(" | "), "| the Save line ends in its button:", /@ShakeOff\[save\]\{The target's Save\}$/.test(m.top.find(l => l.label === "Save")?.text ?? ""), "| drawn rich:", m.top.find(l => l.label === "Save")?.fmt);
-console.log("the Use still makes no roll:", B.shakeOff.versions[0].noTiers, "| its Effect text kept for the older faces:", B.shakeOff.versions[0].effects.includes("@ShakeOff[save]{Save}"), "| the short card keeps the Save line:", CM.shortModel(m).top.some(l => l.label === "Save"));
+console.log("the Use still makes no roll:", B.shakeOff.versions[0].noTiers, "| its Effect text kept for the older faces:", B.shakeOff.versions[0].effects.includes("@ShakeOff[save|onuse]{Save}"), "| the short card keeps the Save line:", CM.shortModel(m).top.some(l => l.label === "Save"));
 console.log("Tier 2:", m.versions[0].lines.find(l => l.label === "Tier 2")?.text);
 console.log("the no-roll chat card draws the Tiers:", src("module/chatcards.mjs").includes('(m.card.after ?? []).filter(l => /^Tier [123]$/.test(l.label))'), "| and not its Effect text:", src("module/actions.mjs").includes('chipCard ? "" : version.effects ?? ""'));
 

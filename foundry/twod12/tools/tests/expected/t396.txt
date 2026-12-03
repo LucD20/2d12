@@ -8,7 +8,7 @@ Binding Light: cost "2 or 3 AP"; Versions 2, 3 (adds over 2)
   resolved: tiers Tier 1, Tier 2, Tier 3; base 2; added on 2, 3
 Quick Shots: cost "2 or 3 AP"; Versions 2, 3 (adds over 2)
   face: -: As the 2 AP Version, but Tier 2 is [V] 3[W] + [Mod] and Tier | Effect: The target is Hindered (EoT).
-  resolved: tiers Tier 1, Tier 2, Tier 3; base 2; added on 2, 3
+  resolved: tiers Tier 1, Tier 2, Tier 3; base 2; added on 1, 2, 3
 Burning Ground: cost "2 or 3 AP"; Versions 2, 3
 Smite's Smite dice (t3), 2 AP / 3 AP: 2d6! / 3d6!
 dialog underlines: 2d6!  | 3d6!  | 4d6! 

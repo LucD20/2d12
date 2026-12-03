@@ -85,7 +85,7 @@ export function halveComps(comps) {
   return comps;
 }
 /** Lingering (the key stays bleed; v0.0.414 the book's name): at the end of each of the creature's turns, its damage is rolled on a damage card targeting it. */
-export async function bleedAtTurnEnd(actor, { onlyHalf = false } = {}) {
+export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } = {}) {
   const list = fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf"))).map(e => [e, bleedOf(e)]).filter(([, b]) => b);
   if (!list.length) return;
   const { parseParts, rollParts } = await import("./inline.mjs");
@@ -99,7 +99,7 @@ export async function bleedAtTurnEnd(actor, { onlyHalf = false } = {}) {
     if (half) halveComps(comps);
     const note = half ? `<i class="fa-solid fa-droplet-slash" aria-hidden="true"></i> Halved (Shake Off, Tier 2): it ends now.` : "";   // v0.0.613 (playtest 24, M2: Lucas, remove "Ends with Shake Off ... Save, DC 13.")
     const { postCcDamage } = await import("./ccdamage.mjs");
-    await postCcDamage({ actor: originActor(e), title: bleedText(b), groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: tok ? [{ uuid: tok.document.uuid, name: tok.name, tier: 0, g: 0 }] : [], rolls, originUuid: e.origin ?? "", note, noNl: true, traits: e.getFlag?.("twod12", "srcTraits") ?? [] });   // v0.0.612: the traits of the Action that gave it (Unburnt: your own [Fire, Spell] Lingering)
+    await postCcDamage({ actor: originActor(e), title: bleedText(b), groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: tok ? [{ uuid: tok.document.uuid, name: tok.name, tier: 0, g: 0 }] : [], rolls, originUuid: e.origin ?? "", note, noNl: true, traits: e.getFlag?.("twod12", "srcTraits") ?? [], logAt });   // v0.0.612: the traits of the Action that gave it (Unburnt: your own [Fire, Spell] Lingering)
     if (half) await e.delete();
   }
 }
@@ -174,7 +174,9 @@ export function registerConditionRules() {
   Hooks.on("combatTurnChange", async (combat, prior) => {
     if (!game.user.isActiveGM) return;
     const ended = combat.combatants.get(prior?.combatantId);
-    if (ended?.actor) { try { await bleedAtTurnEnd(ended.actor); } catch (e) { console.warn("twod12 | Bleed", e); } }
+    // v0.0.631 (playtest 25, B6: "Sylwen takes 2 Vigor" written in the next creature's turn): the tick's log line goes in the turn that ended
+    const logAt = ended && prior ? { r: prior.round, t: prior.turn, own: { id: ended.tokenId ?? ended.actorId ?? "", name: (await import("./enclog.mjs")).cleanCreatureName(ended.token?.name ?? ended.name ?? "") } } : null;
+    if (ended?.actor) { try { await bleedAtTurnEnd(ended.actor, { logAt }); } catch (e) { console.warn("twod12 | Bleed", e); } }
     for (const c of combat.combatants) if (c.id !== prior?.combatantId && c.actor) { try { await bleedAtTurnEnd(c.actor, { onlyHalf: true }); } catch (e) { console.warn("twod12 | Shake Off", e); } }   // v0.0.427
     if (ended?.actor) { try { await saveEndAtTurnEnd(ended.actor); } catch (e) { console.warn("twod12 | Save ends", e); } }   // v0.0.323
   });

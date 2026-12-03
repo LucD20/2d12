@@ -12,7 +12,8 @@ export function evalSpeed(formula, speed) {
   try { const v = Function(`"use strict";return (${expr})`)(); return Number.isFinite(v) ? v : null; } catch (e) { return null; }
 }
 
-/** The Speed after the actor's effects: additions, bonuses and Exhausted first, then overrides (halving), never below 0 (rounded up).
+/** The Speed after the actor's effects: increases first; then the lower of the Speed with its reductions (Exhausted, Strained: opts.minus) and the
+ *  Speed halved (overrides) — they don't stack (v0.0.631); never below 0 (rounded up).
  *  opts.baseOnly: only always-on passives. */
 export function applySpeedMods(actor, base, opts = {}) {
   let speed = Number(base) || 0;
@@ -28,22 +29,28 @@ export function applySpeedMods(actor, base, opts = {}) {
     if (isExhaustedFx(e)) hasExhSpeedRule = true;
     mods.push({ mode, kind: r.mode === "bonus" ? "bonus" : "inc", name: r.name || "", formula: r.val, mult: r.byValue ? value : 1, min: r.min });
   }
-  // v0.0.431 (Chapter 3, Changes to your Speed): apply additions, bonuses, and Exhausted first, then overrides (Hindered's floor(speed/2)).
+  // v0.0.631 (Lucas, playtest 25: "1sq movement is too big", then "A"; the book, Chapter 3, Changes to your Speed): increases first; halving and a
+  // reduction don't stack: the Speed with its reductions and the Speed halved (after the increases only) are both worked out, the lower applies.
+  // (v0.0.431 halved after every change: Speed 5, Strained and Hindered gave 1; now 2.)
   const base0 = speed;
+  let up = speed;
+  const downs = [];
   for (const m of mods.filter(x => x.mode !== "override" && x.kind !== "bonus")) {
     const v = evalSpeed(m.formula, base0);
-    if (v !== null) {
-      speed += v * m.mult;
-      if (m.min !== "" && m.min !== undefined && m.min !== null) speed = Math.max(Number(m.min), speed);
-    }
+    if (v === null) continue;
+    if (v * m.mult >= 0) up += v * m.mult; else downs.push({ v: v * m.mult, min: m.min });
   }
   const bon = mods.filter(x => x.mode !== "override" && x.kind === "bonus").map(m => ({ name: m.name || "", n: (evalSpeed(m.formula, base0) ?? 0) * m.mult }));
-  if (bon.length) speed += bonusTotal(bon);
-  if (Number(opts.minus) > 0 && !hasExhSpeedRule) speed = Math.max(1, speed - Number(opts.minus));
-  speed = Math.max(0, speed);
-  for (const m of mods.filter(x => x.mode === "override")) {
-    const v = evalSpeed(m.formula, Math.max(0, Math.ceil(speed - 1e-9)));
-    if (v !== null) speed = v;
+  if (bon.length) { const t = bonusTotal(bon); if (t >= 0) up += t; else downs.push({ v: t }); }
+  let reduced = up;
+  for (const d of downs) { reduced += d.v; if (d.min !== "" && d.min !== undefined && d.min !== null) reduced = Math.max(Number(d.min), reduced); }
+  if (Number(opts.minus) > 0 && !hasExhSpeedRule) reduced = Math.max(1, reduced - Number(opts.minus));
+  speed = Math.max(0, reduced);
+  const overrides = mods.filter(x => x.mode === "override");
+  if (overrides.length) {
+    let halved = Math.max(0, Math.ceil(up - 1e-9));
+    for (const m of overrides) { const v = evalSpeed(m.formula, halved); if (v !== null) halved = v; }
+    speed = Math.min(speed, halved);
   }
   return Math.max(0, Math.ceil(speed - 1e-9));
 }

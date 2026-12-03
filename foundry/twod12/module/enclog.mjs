@@ -105,7 +105,7 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
       const vs = tg.length ? ` vs ${tg.join(", ")}${d.save ? ` (${d.save} Save)` : ""}` : "";
       return `${an(d.name)}${d.multiAp ? ` ${d.ap}${d.react ? "R" : "A"}` : ""}${vs}`;
     }
-    case "move": return `${d.mode} ${wholeSquares(d.n)}${d.vs ? ` vs ${d.vs}` : ""}`;
+    case "move": return `${d.mode} ${wholeSquares(d.n)}${d.ap > 1 ? ` (${d.ap}A)` : ""}${d.vs ? ` vs ${d.vs}` : ""}`;   // v0.0.631 (playtest 25, B6): a drag that spent 2 AP says so
     case "push": return `${nm(d.target)} ${d.mode} ${d.n}${d.note ? ` (${d.note})` : ""}`;
     case "dmg": {
       const tgt = d.target ? nm(d.target) : nm(e.who);
@@ -155,10 +155,10 @@ export function turnText(turn, nm, an, { details = false } = {}) {
     let txt = lineText(e, nm, an);
     if (!mine) txt = `${nm(e.who)} ${txt}`;
     const last = parts[parts.length - 1];
-    if (e.k === "move" && last && last.k === "move" && last.mode === e.d.mode && last.mine === mine && !e.txt && (last.setup ?? "") === (e.d.setup ?? "")) { last.n += wholeSquares(e.d.n); last.txt = `${mine ? "" : `${nm(e.who)} `}${e.d.mode} ${last.n}`; continue; }
+    if (e.k === "move" && last && last.k === "move" && last.mode === e.d.mode && last.mine === mine && !e.txt && (last.setup ?? "") === (e.d.setup ?? "")) { last.n += wholeSquares(e.d.n); last.ap = (last.ap ?? 0) + (Number(e.d.ap) || 0); last.txt = `${mine ? "" : `${nm(e.who)} `}${e.d.mode} ${last.n}${last.ap > 1 ? ` (${last.ap}A)` : ""}`; continue; }
     if (e.k === "move" && e.d.mode === "Charge" && last?.k === "act" && last.name === "Charge" && last.mine === mine) { last.txt = `${last.txt.replace(/Charge( 2A)?$/, "Charge")} ${e.d.n}${e.d.vs ? ` vs ${e.d.vs}` : ""}`; last.k = "charge"; continue; }
     if (e.k === "act" && last?.k === "move" && last.setup && last.setup === e.d?.name && last.mine === mine) { parts.pop(); txt = `${txt} (Setup: ${last.mode} ${last.n})`; }
-    const part = { k: e.k, mode: e.d?.mode, n: e.k === "move" ? wholeSquares(e.d?.n) : (e.d?.n ?? 0), name: e.d?.name, mine, txt, free: !!e.d?.free, setup: e.d?.setup ?? "" };
+    const part = { k: e.k, mode: e.d?.mode, n: e.k === "move" ? wholeSquares(e.d?.n) : (e.d?.n ?? 0), ap: e.k === "move" ? (Number(e.d?.ap) || 0) : 0, name: e.d?.name, mine, txt, free: !!e.d?.free, setup: e.d?.setup ?? "" };
     if (part.free && last) { last.txt += `, ${txt}`; continue; }
     parts.push(part);
   }
@@ -553,7 +553,7 @@ export function logAction(actor, item, { ap = 0, targets = [], save = "", free =
   logLine("act", refOf(actor), payload, id || null, start ? START_TURN : null);
 }
 // v0.0.601 (playtest 21: "Advance 5.2"): a movement is logged in whole squares (wholeSquares)
-export const logMove = (actor, mode, n, setup = "", vs = "") => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: wholeSquares(n), ...(setup ? { setup } : {}), ...(vs ? { vs } : {}) }, id); return id; };   // v0.0.617: vs, the Charge's enemy
+export const logMove = (actor, mode, n, setup = "", vs = "", ap = 0) => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: wholeSquares(n), ...(setup ? { setup } : {}), ...(vs ? { vs } : {}), ...(ap > 0 ? { ap } : {}) }, id); return id; };   // v0.0.617: vs, the Charge's enemy
 /** v0.0.601: a distance the log writes, in whole squares (a piece measured with a fraction is still at least 1 square). Pure. */
 export const wholeSquares = n => (Number(n) > 0 ? Math.max(1, Math.round(Number(n))) : 0);
 export const logPush = (origin, target, mode, n, note = "") => logLine("push", refOf(origin), { target: refOf(target), mode, n, note });
@@ -606,7 +606,7 @@ export function explodedOf(comps = []) {
 }
 
 /** v0.0.488: rich card-damage entry (raw, net Vigor/Resolve, reducedBy, protector source, ally flag, collision, explosions). Returns the entry id for Undo voiding. */
-export async function logDamageCard({ origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", mods = [], ticks = null, ticksFrom = null, exploded = 0, dice = 0, exDmg = 0, exFaces = null, countDice = false } = {}) {
+export async function logDamageCard({ at = null, origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", mods = [], ticks = null, ticksFrom = null, exploded = 0, dice = 0, exDmg = 0, exFaces = null, countDice = false } = {}) {
   const n = (Number(v) || 0) + (Number(r) || 0);
   if (n <= 0 && !(Number(raw) > 0)) return "";
   const tgtRef = refOf(target);
@@ -641,7 +641,7 @@ export async function logDamageCard({ origin = null, target = null, v = 0, r = 0
     // v0.0.511 (the Bestiary: "the Encounter Log keeps apart what their class cards took"): what cards removed (another creature's reduction or Judge, Guard a card
     // gave) apart from what the target did itself (the unspent AP's Guard) and Resist
     ...(cardShare(mods) ? { cards: cardShare(mods) } : {})
-  }, id);
+  }, id, at);   // v0.0.631 (playtest 25, B6): at, the turn the damage belongs to (a Lingering's tick applied after its turn ended)
   return id;
 }
 

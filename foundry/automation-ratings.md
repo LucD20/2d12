@@ -29,7 +29,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Fists | Gold | |
 | Relocate | Gold | |
 | Trip | Gold | |
-| Shake Off | Silver | "within your Reach" isn't checked (v0.0.414); with several Lingerings the pick bar asks which one it ends (v0.0.521); v0.0.525: its card writes the book's Save line (its button) and three Tiers |
+| Shake Off | Silver | "within your Reach" isn't checked (v0.0.414); with several Lingerings the pick bar asks which one it ends (v0.0.521); v0.0.525: its card writes the book's Save line (its button) and three Tiers; v0.0.631: the Save opens as soon as it is used (the chip's onuse) |
 | Shove | Gold | |
 | Haul | Gold | |
 | Aid | Silver | Quickened 1 on the target (its next turn's AP); the Check against Daunted: by hand. |
@@ -37,7 +37,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Feint | Gold | (v0.0.527: 1 Boon on a Tier 2, 2 Boons on a Tier 3, as an Effect on your next [Strike] against the target this turn) |
 | Tend (was Heal, v0.0.520) | Silver | the Check against DC 13 and the Rally Point button on the card; standing from Prone on Tier 3 by hand. |
 | Tumble | Silver | the movement (the Advance or the Evade) passes enemies' spaces and the diagonal between two of them (never ending in one); the card posts first: its Appeal and Instinct Checks roll against the targeted creatures' DC (v0.0.510). |
-| Hide | Silver | v0.0.513: the roll against each targeted creature's Instinct DC; Tier 2 or 3: Unsensed (it can't see you) or Hidden (your High Cover) to it, per creature; Tier 3's Bane on its Seek and Point Out: by hand. |
+| Hide | Gold | v0.0.513: the roll against each targeted creature's Instinct DC; Tier 2 or 3: Unsensed (it can't see you) or Hidden (your High Cover) to it, per creature; v0.0.631: Tier 3's Bane on its Seek and Point Out, the Effect Hide (Tier 3) on each of those creatures (1 round). |
 | Sneak | Silver | v0.0.513: the Advance keeps Hide (Unsensed to Hidden when seen, Hidden kept during it, the end of turn check); no Reactions from those it is Hidden to. |
 | Seek | Silver | v0.0.513: targets by itself the creatures Hidden or Unsensed to you from Hide within 5 or 10 squares, no Senses on the roll, 1 step better on Tier 2 or 3; Tier 3's Boon on Point Out: by hand. |
 | Point Out | Silver | v0.0.513: Tier 2 one ally within 10 squares (picked), Tier 3 every ally: 1 step better against the target; v0.0.525: Unsensed becomes Hidden whatever the reason, never better than you perceive it; whether each ally can see or hear you: by hand. v0.0.526: it lasts until the target uses Hide again. |

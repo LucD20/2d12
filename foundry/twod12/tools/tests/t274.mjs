@@ -16,7 +16,7 @@ console.log("a movement you can't make: 0 squares, or disrupted with \"must\":",
 console.log("once a round = once per turn-cycle:", ch2.includes('A card that says **"once a round"** or **"once each round"** means the same: once per turn-cycle.'));
 console.log("[HT] once per turn-cycle (v0.0.619: counted from the hit), every pattern:", ch3.includes("Once an [HT] area affects a creature, it can't affect that creature again until the same turn of the next round") && !ch3.includes("The Movement pattern is exempt"));
 console.log("Forced Movement: no Reactions from movement:", ch3.includes("- It doesn't trigger Reactions from movement. (A Reaction that triggers on the Forced Movement itself"));
-console.log("halve your Speed last:", ch3.includes("Apply every other change first, then halve it"));
+console.log("v0.0.631: halving and a reduction don't stack, the lower applies:", ch3.includes("Halving and a reduction don't stack:"));
 console.log("Prone allows Break Free; Immobilized mid-move ends the movement:", ch8.includes("[[Crawl|Crawl]], [[Stand|Stand]] and [[Break Free]]") && ch8.includes("If you become Immobilized while you are moving, your movement ends."));
 console.log("ignoring a condition:", ch8.includes("**Ignoring a condition.** A creature that ignores a condition keeps it"));
 console.log("a Save Action switches to Nonlethal with 1 Boon on each Save:", book("rules-src/04-health.md").includes("every creature that makes its Save gains **1 Boon** on it"));
@@ -37,10 +37,12 @@ const at = roundKey(cb(1, 2));   // used on turn 2 of round 1 (after the judge's
 console.log("Judge used after its own turn:", at, "| still that round:", usedThisCycle(cb(1, 2), judge, at), "| round 2 before its turn (same turn-cycle):", usedThisCycle(cb(2, 0), judge, at), "| its next turn:", usedThisCycle(cb(2, 1), judge, at), "| an old key (round only):", usedThisCycle(cb(1, 2), judge, "c:1"));
 const sm = await import(ROOTURL + "module/speedmods.mjs");
 const eff = mods => ({ getFlag: () => mods, flags: {} });
-console.log("Speed 6, Hindered and -2: (6 - 2) halved =", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "floor(speed/2)" }, { mode: "add", formula: "-2" }])] }, 6),
+console.log("Speed 6, Hindered and -2: the lower of 4 and 3 =", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "floor(speed/2)" }, { mode: "add", formula: "-2" }])] }, 6),
   "| Exhausted 2 and Hindered on 6:", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "floor(speed/2)" }])] }, 6, { minus: 2 }));
 const A = src("module/actions.mjs");
 console.log("Armor of Faith: not Judge's 0R:", A.includes('if (it.reaction && it.markKind !== "judge")'));
 console.log("a Reload Shot (v0.0.582): 1[D] more, not Empowered:", A.includes("const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? [])") && !A.includes("!!f.reloadShot ||") && A.includes("const empOn = hadEmp || (stepOf(f.empowered) > 0 && empoweredNow(actor));"));
 console.log("dead Opening Shot hook retired:", !A.includes("openingShot"));
 console.log("Trade Places: different Sizes refused:", src("module/inline.mjs").includes("they can't swap squares (Chapter 3, Swapping Places)"));
+// v0.0.631 (Lucas, playtest 25, "A"): Speed 5, Strained (−2) and Hindered: 2 (was 1); an increase still counts before the halving
+console.log("Speed 5, Strained and Hindered:", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "floor(speed/2)" }])] }, 5, { minus: 2 }), "| Speed 6, +2 and Hindered:", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "floor(speed/2)" }, { mode: "add", formula: "2" }])] }, 6), "| Strained alone on 5:", sm.applySpeedMods({ effects: [] }, 5, { minus: 2 }));

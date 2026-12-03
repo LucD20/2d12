@@ -87,6 +87,14 @@ function loadKnownConditions(sysRoot = SYS_ROOT) {
   if (blk) {
     for (const m of blk[1].matchAll(/\["([a-z0-9_-]+)"/gi)) out.add(m[1].toLowerCase());
   }
+  // v0.0.631: a @Condition chip also applies an Effect of the packs by its name (effects.mjs conditionItem: Hide's "hide (tier 3)")
+  for (const pack of ["conditions", "effects"]) {
+    const dir = path.join(sysRoot, "packs/_source", pack);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".json") && !f.startsWith("_"))) {
+      try { const n = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).name; if (n) out.add(String(n).toLowerCase()); } catch (e) { /* not an item */ }
+    }
+  }
   return out;
 }
 
@@ -127,9 +135,9 @@ export function lintCards(cards = [], { knownTraits = new Set(), knownConditions
       }
 
       if (knownConditions.size) {
-        for (const m of s.matchAll(/@Condition\[([a-z0-9_-]+)/gi)) {
-          const ck = m[1].toLowerCase();
-          if (!knownConditions.has(ck)) warnings.push(`${label}: @Condition[${m[1]}] not in CONFIG.statusEffects`);
+        for (const m of s.matchAll(/@Condition\[([a-z0-9_-]+)([^|\]]*)/gi)) {
+          const ck = m[1].toLowerCase(), whole = (m[1] + m[2]).trim().toLowerCase();
+          if (!knownConditions.has(ck) && !knownConditions.has(whole)) warnings.push(`${label}: @Condition[${m[1]}] not in CONFIG.statusEffects`);
         }
       }
     }

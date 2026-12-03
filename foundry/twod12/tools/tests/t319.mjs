@@ -32,7 +32,7 @@ console.log("the sheet's card keeps a Use button for each:", src("module/actionc
 console.log("--- 2. the cards' fields");
 console.log("Reach (1) / Reach (2) / Reach:", CG.distanceKey({ distance: "Reach (1)" }), CG.distanceKey({ distance: "Reach (2)" }), CG.distanceKey({ distance: "Reach" }));
 console.log("Heal is Tend:", B.heal.name, "| its group on the sheet and the HUD:", CFG.TWOD12.basicGroups.find(g => g.key === "utility").names.includes("Tend"), CFG.TWOD12.hudBasicGroups.find(g => g.key === "utility").names.includes("Tend"));
-console.log("Relocate is no Strike:", !B.relocate.traits.includes("strike"), "| Advance's Move button:", B.advance.versions[0].effects.includes("@Move[advance|distance:speed]{Advance your Speed}"), "| Shake Off keeps its Save button, no Vs.:", B.shakeOff.versions[0].effects.includes("@ShakeOff[save]") && B.shakeOff.vs === "" && B.shakeOff.versions[0].noTiers);
+console.log("Relocate is no Strike:", !B.relocate.traits.includes("strike"), "| Advance's Move button:", B.advance.versions[0].effects.includes("@Move[advance|distance:speed]{Advance your Speed}"), "| Shake Off keeps its Save button, no Vs.:", B.shakeOff.versions[0].effects.includes("@ShakeOff[save|onuse]") && B.shakeOff.vs === "" && B.shakeOff.versions[0].noTiers);
 const A = await import(ROOTURL + "module/actions.mjs");
 console.log("Advance still moves at once (a book link is no button):", A.pureMove({ traits: new Set(B.advance.traits) }, B.advance.versions[0], "advance"));
 const card = n => [...C.docs, ...(C.actors ?? []).flatMap(a => a.items ?? [])].find(d => d.name === n && d.type === "action")?.system ?? {};
