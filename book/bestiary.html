@@ -544,7 +544,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Its level says which PCs it is built for.</strong> A higher level gives a creature options (more Actions, riders, Features), never a number on a roll, a Defense or a DC. The creatures in this chapter are level 1 (<a class="xref" href="core-rules.html#stages">Stage</a> 0).</li>
 </ul>
 <h3 id="ratings">Ratings</h3>
-<p>A creature can move off its rank's default with <strong>ratings</strong>: each of its Health, its damage, its Defenses and its Modifiers is <strong>Low, Moderate or High</strong>. Moderate is the rank's default.</p>
+<p>A creature can move off its rank's default with <strong>ratings</strong>: each of its Health, its damage, its Defenses, its Modifiers and its Speed is <strong>Low, Moderate or High</strong>. Moderate is the rank's default.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -553,6 +553,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <th>Damage</th>
 <th>Both Defenses</th>
 <th>Both Modifiers</th>
+<th>Speed</th>
 </tr>
 </thead>
 <tbody>
@@ -562,6 +563,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>×0.8</td>
 <td>−1</td>
 <td>−1</td>
+<td>4</td>
 </tr>
 <tr>
 <td>Moderate</td>
@@ -569,6 +571,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>the rank's</td>
 <td>the rank's</td>
 <td>the rank's</td>
+<td>5</td>
 </tr>
 <tr>
 <td>High</td>
@@ -576,6 +579,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>×1.25</td>
 <td>+1</td>
 <td>+1</td>
+<td>6</td>
 </tr>
 <tr>
 <td><strong>Its CV, for each step from Moderate</strong></td>
@@ -583,14 +587,16 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td><strong>×1.12 up, ÷1.12 down</strong></td>
 <td><strong>×1.045 up, ÷1.045 down</strong></td>
 <td><strong>×1.065 up, ÷1.065 down</strong></td>
+<td><strong>×1.05 up, ÷1.05 down</strong></td>
 </tr>
 </tbody>
 </table></div>
 <ul>
 <li><strong>Its CV follows its ratings:</strong> the rank's CV multiplied by each step's price, rounded to 5. A creature with Health High and damage Low keeps its rank's CV: what it gains in staying power it loses in harm.</li>
 <li><strong>One Defense or one Modifier moved alone</strong> (a point on its Armor Defense only) is half a step.</li>
+<li><strong>Speed past High or under Low:</strong> each point of Speed past 6 is another step up, each point under 4 another step down (Speed 7 is two steps up). Flying, climbing, burrowing and teleporting are not Speed: they are Features, priced as what a creature adds (below).</li>
 <li><strong>Damage ×</strong> multiplies every damage line on its cards, its riders' damage included; round to whole numbers.</li>
-<li><strong>A Minion</strong> has ticks, not Health: it takes the damage, Defense and Modifier ratings only.</li>
+<li><strong>A Minion</strong> has ticks, not Health: it takes the damage, Defense, Modifier and Speed ratings only.</li>
 </ul>
 <h3 id="roles">Roles</h3>
 <p>A <strong>role</strong> names a creature's job in a fight: what its Actions do. It is a label for the GM and the players, not a set of numbers: a creature's numbers come from its rank and its <a class="xref" href="#ratings">ratings</a>, and its CV from those. A creature has one role, or none.</p>
@@ -616,7 +622,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td><strong>Skirmisher</strong></td>
 <td>Moves in, strikes, gets out</td>
-<td>Defenses High, Health Low, more Speed</td>
+<td>Defenses High, Health Low, Speed High</td>
 </tr>
 <tr>
 <td><strong>Artillery</strong></td>
@@ -639,9 +645,9 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Write the job into its Actions:</strong> a Soldier's Reaction punishes a moving enemy; an Artillery's Round Action is ranged or an Area. A role without its job is only a name.</li>
 <li><strong>Mix roles in a fight:</strong> enemies of one role make a flat fight.</li>
 </ul>
-<div class="callout tbd"><div class="ctitle">To be decided</div><p>Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets a rating and a price.</p></div>
+<div class="callout tbd"><div class="ctitle">To be decided</div><p>Not rebuilt yet: the numbers of Stages 1, 2 and 3; Speed's price (×1.05 a step) is a placeholder until it is measured on today's rules.</p></div>
 <h3 id="speed-size-and-steadiness">Speed, Size and Steadiness</h3>
-<p>An NPC has <strong>Speed 5</strong>, is <strong>Medium</strong> (3) and has <strong>Steadiness 0</strong> unless its entry says otherwise. Speed, <a class="xref" href="core-rules.html#size">Size</a> and <a class="xref" href="core-rules.html#steadiness">Steadiness</a> are free, but balanced inside the creature: a fast creature (Speed 6 or more, or one that flies) chooses its fights, so it pays with a downside (less Vigor, a lower Armor Defense); a slow one (Speed 4 or less) gets an upside (more Health, Reach). A big or heavy creature can have a larger Size and Steadiness 1 or more.</p>
+<p>An NPC has <strong>Speed 5</strong>, is <strong>Medium</strong> (3) and has <strong>Steadiness 0</strong> unless its entry says otherwise. Its Speed is a <a class="xref" href="#ratings">rating</a> and moves its CV: a fast creature chooses its fights. <a class="xref" href="core-rules.html#size">Size</a> and <a class="xref" href="core-rules.html#steadiness">Steadiness</a> are free: a big or heavy creature can have a larger Size and Steadiness 1 or more.</p>
 <h3 id="npcs-and-health">NPCs and Health</h3>
 <p>What differs for an NPC's Health: see <a class="xref" href="core-rules.html#rally-points"><span class="kw-rally">Rally Points</span></a> and <a class="xref" href="core-rules.html#npcs-going-down">NPCs Going <span class="kw-neg">Down</span></a>.</p>
 <h2 id="an-npcs-actions">An NPC's Actions</h2>
@@ -782,7 +788,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Crack the Ground</strong> (its Encounter Action; Encounter, <span class="kw-ap">2 AP</span>; [<span class="trhl" style="--tc:var(--g-roll)">Arms</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>, <span class="trhl" style="--tc:var(--g-roll)">Save</span>, Area]; Area: Line 3; all creatures in the Area; <span class="at-instinct">Instinct</span> Save against its Arms DC, 13). <em>It brings the club down two-handed, and the floor gives.</em> Tier 1: <span class="pool-b">[V] 17 + 2d12</span> <span class="dcode" style="--dc:#5a4a36;--dcd:#b9a58c">Bl</span>. Tier 2: <span class="pool-b">[V] 9 + 1d12</span> <span class="dcode" style="--dc:#5a4a36;--dcd:#b9a58c">Bl</span>. Tier 3: no effect. Effect: the squares of the Line are Difficult Terrain for every creature (EoE).</li>
 <li><strong>Backhand</strong> (Reaction; Turn, <span class="kw-ap">1R</span>; the triggering creature). <em>You stood in its reach as if it weren't looking.</em> Trigger: an enemy ends its turn adjacent to the ogre. Effect: the target takes <span class="pool-b">[V] 1d6</span> <span class="dcode" style="--dc:#5a4a36;--dcd:#b9a58c">Bl</span> and is <span class="kw-mv">Pushed 2</span>.</li>
 </ul></div></details></section>
-<section class="chapter"><details open><summary><h1 id="open-items">Appendix: Open Items</h1></summary><div class="cbody"><p>Rules that are not decided or not written yet. They are collected from the "To be decided" boxes in the chapters.</p><ol class="openitems"><li><a href="#the-encounter-score">The Encounter Score</a>: Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an earlier Stage counts for.</li><li><a href="#the-encounter-score">The Encounter Score</a>: How many fights a day between Rests holds: the old guide is two easy, two normal and one hard fight; to confirm at the table.</li><li><a href="#the-boss">The Boss</a>: The Boss (a rank for a fight against a single creature, or one with one or two others) is not rebuilt yet: its turns, its Health and the rule that keeps a class from shutting it down come after the playtest of the four ranks above.</li><li><a href="#roles">Roles</a>: Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets a rating and a price.</li><li><a href="#losing-its-weapon">Losing its weapon</a>: Disarming and breaking weapons are not written yet.</li><li><a href="#pricing-what-a-creature-adds">Pricing what a creature adds</a>: The old points engine, the price of a Frequency and the best-turn check are out.</li></ol></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
+<section class="chapter"><details open><summary><h1 id="open-items">Appendix: Open Items</h1></summary><div class="cbody"><p>Rules that are not decided or not written yet. They are collected from the "To be decided" boxes in the chapters.</p><ol class="openitems"><li><a href="#the-encounter-score">The Encounter Score</a>: Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an earlier Stage counts for.</li><li><a href="#the-encounter-score">The Encounter Score</a>: How many fights a day between Rests holds: the old guide is two easy, two normal and one hard fight; to confirm at the table.</li><li><a href="#the-boss">The Boss</a>: The Boss (a rank for a fight against a single creature, or one with one or two others) is not rebuilt yet: its turns, its Health and the rule that keeps a class from shutting it down come after the playtest of the four ranks above.</li><li><a href="#roles">Roles</a>: Not rebuilt yet: the numbers of Stages 1, 2 and 3; Speed's price (×1.05 a step) is a placeholder until it is measured on today's rules.</li><li><a href="#losing-its-weapon">Losing its weapon</a>: Disarming and breaking weapons are not written yet.</li><li><a href="#pricing-what-a-creature-adds">Pricing what a creature adds</a>: The old points engine, the price of a Frequency and the best-turn check are out.</li></ol></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
 function openUp(el){let d=el&&el.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details');}}
 // v0.0.427 (Lucas: "the links in the book are broken"): shown inside another page's frame (the Claude app, a published page), a "#..." link
 // resolved against that page and reloaded the frame instead of scrolling. A link to a place in this document (written "#id", or with this

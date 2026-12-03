@@ -146,19 +146,20 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 
 ### Ratings
 
-A creature can move off its rank's default with **ratings**: each of its Health, its damage, its Defenses and its Modifiers is **Low, Moderate or High**. Moderate is the rank's default.
+A creature can move off its rank's default with **ratings**: each of its Health, its damage, its Defenses, its Modifiers and its Speed is **Low, Moderate or High**. Moderate is the rank's default.
 
-| Rating | Health | Damage | Both Defenses | Both Modifiers |
-|---|---|---|---|---|
-| Low | ×0.8 | ×0.8 | −1 | −1 |
-| Moderate | the rank's | the rank's | the rank's | the rank's |
-| High | ×1.25 | ×1.25 | +1 | +1 |
-| **Its CV, for each step from Moderate** | **×1.12 up, ÷1.12 down** | **×1.12 up, ÷1.12 down** | **×1.045 up, ÷1.045 down** | **×1.065 up, ÷1.065 down** |
+| Rating | Health | Damage | Both Defenses | Both Modifiers | Speed |
+|---|---|---|---|---|---|
+| Low | ×0.8 | ×0.8 | −1 | −1 | 4 |
+| Moderate | the rank's | the rank's | the rank's | the rank's | 5 |
+| High | ×1.25 | ×1.25 | +1 | +1 | 6 |
+| **Its CV, for each step from Moderate** | **×1.12 up, ÷1.12 down** | **×1.12 up, ÷1.12 down** | **×1.045 up, ÷1.045 down** | **×1.065 up, ÷1.065 down** | **×1.05 up, ÷1.05 down** |
 
 - **Its CV follows its ratings:** the rank's CV multiplied by each step's price, rounded to 5. A creature with Health High and damage Low keeps its rank's CV: what it gains in staying power it loses in harm.
 - **One Defense or one Modifier moved alone** (a point on its Armor Defense only) is half a step.
+- **Speed past High or under Low:** each point of Speed past 6 is another step up, each point under 4 another step down (Speed 7 is two steps up). Flying, climbing, burrowing and teleporting are not Speed: they are Features, priced as what a creature adds (below).
 - **Damage ×** multiplies every damage line on its cards, its riders' damage included; round to whole numbers.
-- **A Minion** has ticks, not Health: it takes the damage, Defense and Modifier ratings only.
+- **A Minion** has ticks, not Health: it takes the damage, Defense, Modifier and Speed ratings only.
 
 ### Roles
 
@@ -168,7 +169,7 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 |---|---|---|
 | **Striker** | Hits hardest and drops fast | Damage High, Health Low |
 | **Soldier** | Holds its ground and punishes an enemy that moves | Health High, Defenses High, damage Low |
-| **Skirmisher** | Moves in, strikes, gets out | Defenses High, Health Low, more Speed |
+| **Skirmisher** | Moves in, strikes, gets out | Defenses High, Health Low, Speed High |
 | **Artillery** | Attacks from range; has an Area | Damage High, Health Low, Defenses Low |
 | **Controller** | Sets conditions that land | Modifiers High, damage Low |
 | **Leader** | Helps its allies | All Moderate; its Actions carry its worth |
@@ -177,11 +178,11 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 - **Mix roles in a fight:** enemies of one role make a flat fight.
 
 > [!tbd]
-> Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets a rating and a price.
+> Not rebuilt yet: the numbers of Stages 1, 2 and 3; Speed's price (×1.05 a step) is a placeholder until it is measured on today's rules.
 
 ### Speed, Size and Steadiness
 
-An NPC has **Speed 5**, is **Medium** (3) and has **Steadiness 0** unless its entry says otherwise. Speed, [[Size]] and [[Steadiness]] are free, but balanced inside the creature: a fast creature (Speed 6 or more, or one that flies) chooses its fights, so it pays with a downside (less Vigor, a lower Armor Defense); a slow one (Speed 4 or less) gets an upside (more Health, Reach). A big or heavy creature can have a larger Size and Steadiness 1 or more.
+An NPC has **Speed 5**, is **Medium** (3) and has **Steadiness 0** unless its entry says otherwise. Its Speed is a [[Ratings|rating]] and moves its CV: a fast creature chooses its fights. [[Size]] and [[Steadiness]] are free: a big or heavy creature can have a larger Size and Steadiness 1 or more.
 
 ### NPCs and Health
 

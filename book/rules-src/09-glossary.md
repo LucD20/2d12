@@ -165,7 +165,7 @@
 | [[Ranged Combat While Engaged\|**Ranged Combat While Engaged**]] | Using a [Ranged] Action while Engaged: the roll is Doomed. Against a creature Engaged with someone else: 1 Field Bane (not with an Area). |
 | [[The ranks\|**Rank**]] | How much an NPC counts for in a fight: Minion, Grunt, Standard or Elite. It sets the NPC's CV, AP and default numbers; it never moves its Defenses or Modifiers. |
 | [[Ranks\|**Rank**]] | Your number in a Path or a School, 1 to 6: it decides which spells you can use, never a roll or a DC. |
-| [[Ratings\|**Rating**]] | Low, Moderate or High for an NPC's Health, damage, Defenses and Modifiers; Moderate is its rank's default; its CV follows (×1.12 a step on Health or damage, ×1.045 on Defenses, ×1.065 on Modifiers). |
+| [[Ratings\|**Rating**]] | Low, Moderate or High for an NPC's Health, damage, Defenses, Modifiers and Speed (4 / 5 / 6); Moderate is its rank's default; its CV follows (×1.12 a step on Health or damage, ×1.045 on Defenses, ×1.065 on Modifiers, ×1.05 on Speed). |
 | [[Reach\|**Reach**]] | How far your body reaches: 1 square for every Species. Weapons have a Range instead. |
 | [[Reactions\|**Reaction**]] | An Action used in response to an Interrupt or a Trigger, with a cost like 1R, paid with your AP on any turn (0R costs no AP). No creature has one by default, and no rule caps how many you use. |
 | [[Recovery\|**Recovery**]] | The two ways to recover: a Sleep and a Rest. |

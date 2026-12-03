@@ -12,12 +12,12 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 64 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.2 | 103 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 38.3 | 255 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 38.4 | 255 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.3 | 82 |
 | 11-species.md | Species | species |  | 0.9 | 34 |
 | 12-paladin.md | Paladin | paladin |  | 3.6 | 94 |
 | 13-archer.md | Archer | archer |  | 3.9 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 26.7 | 319 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 26.9 | 320 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
 
@@ -326,24 +326,24 @@ Open (to be decided) boxes: 19: "Levels 1 to 3 are written. Level 4 (the Apex an
 - 133:   ### The Boss
 - 138: ## An NPC's numbers
 - 147:   ### Ratings
-- 163:   ### Roles
-- 182:   ### Speed, Size and Steadiness
-- 186:   ### NPCs and Health
-- 190: ## An NPC's Actions
-- 198:   ### What an Action attacks, rolls and damages
-- 212:   ### Basic attacks
-- 218:   ### Losing its weapon
-- 225:   ### Its other Actions
-- 233:   ### NPC Reactions
-- 237:   ### Pricing what a creature adds
-- 270:   ### Tags in a card
-- 274: ## The playtest creatures (Stage 0, level 1)
-- 278:   ### Goblin Sneak
-- 287:   ### Grave Wisp
-- 299:   ### Orc Warrior
-- 309:   ### Ogre Chieftain
+- 164:   ### Roles
+- 183:   ### Speed, Size and Steadiness
+- 187:   ### NPCs and Health
+- 191: ## An NPC's Actions
+- 199:   ### What an Action attacks, rolls and damages
+- 213:   ### Basic attacks
+- 219:   ### Losing its weapon
+- 226:   ### Its other Actions
+- 234:   ### NPC Reactions
+- 238:   ### Pricing what a creature adds
+- 271:   ### Tags in a card
+- 275: ## The playtest creatures (Stage 0, level 1)
+- 279:   ### Goblin Sneak
+- 288:   ### Grave Wisp
+- 300:   ### Orc Warrior
+- 310:   ### Ogre Chieftain
 
-Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 179: "Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets "; 220: "Disarming and breaking weapons are not written yet."; 267: "The old points engine, the price of a Frequency and the best-turn chec"
+Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 180: "Not rebuilt yet: the numbers of Stages 1, 2 and 3; Speed's price (×1.0"; 221: "Disarming and breaking weapons are not written yet."; 268: "The old points engine, the price of a Frequency and the best-turn chec"
 
 ## 15-gear.md: Gear
 
