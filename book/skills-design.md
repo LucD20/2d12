@@ -16,17 +16,17 @@
 - **Skill Talents** (`talents-design.md`): one at each odd level (T6); nothing usable in an encounter (T2); never a bare number (T1); **they change what a roll does and never remove the roll or its cost (T19)**; skill numbers grow on their own track, never from the Skill Talent slot (T7); free retraining in Stage 0 (T8).
 - **Attributes** (Chapter 5): start at 0, never grow with level or Stage, a Modifier never above +4. They set Checks, Saves, Initiative, Defenses against an Attribute and the Attribute Actions (Shove, Trip, Tend).
 
-## 3. The wall (Lucas, 2026-12-03; DECIDED)
+## 3. The wall (Lucas, 2026-12-03)
 
-**Skills never influence combat directly, and Skill Talents never mix with combat Talents.** What follows [Claude's reading]:
-- **Inside an encounter, everything rolls an Attribute or a Modifier, never a skill:** Initiative, Saves, the Attribute Actions (Shove, Trip, Tend), Hide. A skill's number exists only for Checks outside a fight.
-- **A skill reaches a fight only through the story** (the bridge already on file: a preparation that changes the circumstances, never a number; Surprise from being Hidden before it starts; an ally won; terrain chosen).
-- **A conflict on file:** Tend (Chapter 6) says "then it will need the Medicine skill". Under the wall it keeps rolling an Attribute; the note is to change in the book with the pass.
+**DECIDED: Skill Talents are never used in a fight, and never mix with combat Talents.** **Corrected the same day (Lucas: "Skill Talents wont ever be used in combat, skills might still be used yes. Or you think its best not even mix skills?"):** the wall is the Skill Talents'; whether **skills** may be rolled in a fight is open (K0, below). Claude had first read the wall as covering skills too.
+
+**K0, open: may a skill be rolled in a fight?** Claude's proposal, the task line: **in a fight, a skill can be rolled for a task (a Check: climbing, opening, treating a Down ally, recalling what a creature is), never for an Action aimed at a creature, a Save, a Defense, Initiative or any number on an Action.** Shove, Trip, Demoralize, Hide and the Saves roll Attributes. The trap it avoids: Pathfinder 2e's Athletics (Trip, Shove, Grapple) and Intimidation (Demoralize), which make those skills a tax for every martial and pull the skill track into the combat budget. Under it Tend can take Medicine (a task on an ally, Chapter 6's note stands).
 
 ## 4. The order (Claude's proposal; one decision at a time)
 
 | # | The decision |
 |---|---|
+| K0 | **May a skill be rolled in a fight** (section 3) |
 | K1 | **What a skill is:** a fixed list, a short list of broad skills, or player-written ones (backgrounds, "wises"); how many |
 | K2 | **A skill's number:** how it is made (Lucas's five directions), and how its Attribute is chosen at the moment of the Check (never locked) |
 | K3 | **How skill numbers grow** (T7's own track): when, how much, the cap |
