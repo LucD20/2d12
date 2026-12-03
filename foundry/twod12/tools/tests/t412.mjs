@@ -5,5 +5,5 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL);
 const mo = fs.readFileSync(ROOT + "module/moment.mjs", "utf8");
-console.log("the dropped path skips keepDown (v0.0.638: spentByDrop):", mo.includes("if (spentByDrop(st, r, sourceDown(st))) {") && mo.includes("if (!r || b.keepDown || [\"selfDowned\", \"markedDown\"].includes(r.moment)"));
+console.log("the dropped path skips keepDown (v0.0.638: spentByDrop):", mo.includes("if (spentByDrop(st, r, sourceDown(st))) {") && mo.includes("if (!r || b.keepDown || [\"selfDown\", \"selfDowned\", \"markedDown\"].includes(r.moment)"));
 console.log("the mark fell keeps it:", mo.includes('label: "Mark fell", face: faceOf(subject), keepDown: true'), "| a Dying Flare with no attacker:", mo.includes("...(source ? {} : { keepDown: true })"));

@@ -1,7 +1,12 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.631** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.639** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
+
+## THE CHECKLIST ON v0.0.638 AND LUCAS'S NOTES (2026-12-03; 7 pass, stack-interrupt-under failed)
+- [x] **(v0.0.639: `chatcards.mjs cardLinesHtml` folds every long line, whatever its label; test card-long-fold)** **"I think we should default long cards like Judge to also have the fade and click to expand, it is mostly rules things."**
+- [x] **(v0.0.639: the book first, Chapter 2 "Your own fall" and Chapter 14; the wisp's Dying Flare on `selfDown`, an Interrupt; test dying-flare-interrupt)** **"dying flare has to be an interrupt, otherwise it dies before it cant use actions, a dead creature cant use actions at all."**
+- [x] **(v0.0.639: `moment.mjs` an attack Reaction keeps its row until its damage lands even when it is the last one; a Tier 1 card or 0 damage lets it go on; test stack-interrupt-under Rev 2)** **stack-interrupt-under:** "Blood fo blood triggers, I accept, use, then it snds to the chat, reactions window closes. Then I click on the button on the Blood for Blood action, hit, roll damage, apply then Shjield of faith trigger. I mean, it works, it could be prettier but would that be too much work?"
 
 ## THE CHECKLIST ON v0.0.635 AND LUCAS'S NOTES (2026-12-03; rejudge-situational failed with the whole console pasted as its note)
 - [x] **(v0.0.636: `checklist.mjs shortNote`, `chrome.css` the bar's body scrolls; test checklist-long-note)** **"I pasted a long message there, and there is no scroll and I cant click on anything there anymore."**

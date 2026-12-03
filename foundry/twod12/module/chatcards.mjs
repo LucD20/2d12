@@ -551,9 +551,11 @@ const fadeWrap = (cls, html) => (plainLen(html) > 155 ? `<div class="${cls} cc-f
  * tight look: the lines before the roll (Requirement, Prerequisite, Interrupt / Trigger, Setup, the card's own lines), a Version's Special, the
  * card's Special. A card posted before this version has no m.card: it keeps its Setup and Trigger lines.
  */
-export const cardLinesHtml = (list, { fade = false } = {}) => (list ?? []).map(l => {
+// v0.0.639 (Lucas, checklist on v0.0.638: "default long cards like Judge to also have the fade and click to expand, it is mostly rules things"):
+// every long line folds (its first lines, "more"), whatever its label; a short one is written whole
+export const cardLinesHtml = (list, { fade = true } = {}) => (list ?? []).map(l => {
   const inner = `<b>${esc(l.label)}:</b> ${l.html}`;
-  return fade && (l.label === "Special" || l.label === "Effect") ? fadeWrap("cc-trigger plain cc-line", inner) : `<div class="cc-trigger plain cc-line">${inner}</div>`;
+  return fade ? fadeWrap("cc-trigger plain cc-line", inner) : `<div class="cc-trigger plain cc-line">${inner}</div>`;
 }).join("");
 const cardSpecial = m => (m.card?.special ? cardLinesHtml([m.card.special], { fade: true }) : "");
 export const triggerLineHtml = m => (m.triggerHtml ? `<div class="cc-trigger plain"><b>${esc(m.triggerLabel || "Trigger")}:</b> ${m.triggerHtml}</div>` : "");

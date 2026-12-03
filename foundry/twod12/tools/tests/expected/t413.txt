@@ -27,3 +27,7 @@ every reader uses one order: true | no LIFO sort left: true
 --- 7. an attack whose damage is still to come keeps its row (so an Interrupt on it goes under it), until it lands or the GM's Continue
 the row: true | footer: Resolving 1 of 2: waits on its damage Continue
 the wiring: true
+--- 8. v0.0.639: the last Reaction waits too; a failed attack (Tier 1) lets it go on; Dying Flare is an Interrupt
+missedOn: true false true false
+a reaction to its own fall is never spent by a drop: false
+Dying Flare: interrupt selfDown

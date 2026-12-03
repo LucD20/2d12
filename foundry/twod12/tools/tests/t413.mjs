@@ -80,4 +80,10 @@ console.log("--- 7. an attack whose damage is still to come keeps its row (so an
 down.rows[0].waitLand = true; down.rows[0].role = "attack";
 h = SP.stackPanelHtml([{ st: down, msgId: "m" }], { userId: "gm", isGM: true });
 console.log("the row:", h.includes("Its damage next"), "| footer:", txt(h.match(/<div class="st-foot">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>$/)?.[1]));
-console.log("the wiring:", mo.includes('if (!res.skipped && r.role === "attack" && res.ok && Number(res.tier) !== 1 && !r.landed && order.indexOf(r) < order.length - 1) { r.waitLand = true;') && mo.includes("sourceLanded(s.actor.uuid)") && mo.includes('if (kid.op === "landed") { r.landed = true;'));
+console.log("the wiring:", mo.includes('if (!res.skipped && r.role === "attack" && res.ok && Number(res.tier) !== 1 && !r.landed) { r.waitLand = true;') && mo.includes("sourceLanded(s.actor.uuid)") && mo.includes('if (kid.op === "landed") { r.landed = true;'));
+
+console.log("--- 8. v0.0.639: the last Reaction waits too; a failed attack (Tier 1) lets it go on; Dying Flare is an Interrupt");
+console.log("missedOn:", M.missedOn({ results: [{ uuid: "T.a", tier: 1 }] }, "T.a"), M.missedOn({ results: [{ uuid: "T.a", tier: 2 }] }, "T.a"), M.missedOn({ tier: 1 }, "T.x"), M.missedOn({ results: [{ uuid: "T.b", tier: 1 }] }, "T.a"));
+console.log("a reaction to its own fall is never spent by a drop:", M.spentByDrop({ base: { kind: "down", face: { actorUuid: "A.orc" } } }, { moment: "selfDown", targetActorUuid: "A.orc" }, true));
+const wisp = JSON.parse(src("packs/_source/npcs/grave-wisp.npc.json")), flare = (wisp.items ?? []).find(i => i.name === "Dying Flare");
+console.log("Dying Flare:", flare?.system?.reactionKind, flare?.system?.moment);

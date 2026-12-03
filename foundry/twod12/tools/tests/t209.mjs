@@ -108,6 +108,8 @@ await new Promise(r => setTimeout(r, 20));
 const runs2 = emitted.filter(e => e.type === "rxRun");
 console.log("then the next:", runs2.slice(1).map(r => `${r.userId}:${r.data.itemId}`).join(" "), "| on", runs2[1]?.data.targetName);
 M.onSocket({ type: "rxRunDone", reqId: runs2[1].reqId, ok: true });
+await new Promise(r => setTimeout(r, 20));
+M.hostAnswer(rx.id, -1, "skipRun", "gm");   // v0.0.639: the last attack waits on its damage too: the GM's Continue
 const res = await wait;
 console.log("resolved:", res.used.map(u => `${u.itemId} ${u.ok ? "used" : "failed"}${u.half ? " (half)" : ""}`).join(", "), "| the message is resolved in place:", msg.content.includes("rx2 rx-done"));
 console.log("v0.0.275: not posted again (edited in place):", created.at(-1) === msg);
@@ -133,6 +135,8 @@ await M.hostAnswer(rx3.id, 0, "pass", "p1");
 M.hostAnswer(rx3.id, 1, "use", "p2");
 await new Promise(r => setTimeout(r, 20));
 M.onSocket({ type: "rxRunDone", reqId: emitted.find(e => e.type === "rxRun").reqId, ok: true, half: { targetUuid: "Scene.s.Token.ban", source: "Shot", at: Date.now() } });
+await new Promise(r => setTimeout(r, 20));
+M.sourceLanded(rx3.rows[1].actorUuid);   // v0.0.639: the shot's own damage lands, then the held damage goes on
 console.log("the held damage is halved:", JSON.stringify(await dm));
 
 console.log("--- v0.0.273: the order, the clock, Move back, the Action's link");

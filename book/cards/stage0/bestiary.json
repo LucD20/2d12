@@ -559,8 +559,8 @@
    "target": "All creatures in the Area",
    "body": [
     {
-     "label": "Trigger",
-     "text": "The wisp's damage reaches its Health Pool."
+     "label": "Interrupt",
+     "text": "The wisp's damage would reach its Health Pool."
     },
     {
      "label": "Save",
@@ -581,13 +581,13 @@
    ],
    "foundry": {
     "img": "icons/svg/explosion.svg",
-    "moment": "selfDowned",
+    "moment": "selfDown",
     "areaCfg": {
      "targets": "all",
      "center": false
     },
     "automation": "gold",
-    "automationNote": "offered by itself when the wisp's damage reaches its Health Pool (a Trigger, after the damage, before the rest of the attacker's Action); 0R; the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
+    "automationNote": "offered by itself when the wisp's damage would reach its Health Pool (an Interrupt: the damage waits, the Flare resolves while the wisp still stands, then the wisp goes Down; Lucas, 2026-12-03: a dead creature can't use Actions); 0R; the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
    }
   },
   {

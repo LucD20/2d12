@@ -1693,8 +1693,8 @@
   "cost": "0R",
   "body": [
    {
-    "label": "Trigger",
-    "text": "The wisp's damage reaches its Health Pool."
+    "label": "Interrupt",
+    "text": "The wisp's damage would reach its Health Pool."
    },
    {
     "label": "Save",

@@ -679,7 +679,7 @@ const sourceDown = st => { const u = st.base?.face?.actorUuid; return !!u && isD
 export const STILL_MAKING = ["strike", "damage", "down", "move", "stand", "against"];
 export function spentByDrop(st, r, srcDown) {
   const b = st?.base ?? {};
-  if (!r || b.keepDown || ["selfDowned", "markedDown"].includes(r.moment) || !STILL_MAKING.includes(b.kind)) return false;
+  if (!r || b.keepDown || ["selfDown", "selfDowned", "markedDown"].includes(r.moment) || !STILL_MAKING.includes(b.kind)) return false;
   const src = b.face?.actorUuid;
   if (!src) return false;
   const aimed = r.targetActorUuid ? r.targetActorUuid === src : [b.face?.uuid, src].includes(r.targetUuid);
@@ -722,8 +722,8 @@ async function resolveStack(L) {
     // v0.0.638 (idea A: "an Interrupt goes on top of the Reaction it answers [...] then the stack goes on"): the row waits for the moments it brought
     // v0.0.638: an attack whose damage is still to come (its card waits on a roll or on Apply) keeps its row until that damage lands or the GM
     // clicks Continue, so an Interrupt on it ("Shield of Faith on Blood for Blood's Strike") goes under it
-    // (only when another Reaction comes after it: the last one has nothing to wait for)
-    if (!res.skipped && r.role === "attack" && res.ok && Number(res.tier) !== 1 && !r.landed && order.indexOf(r) < order.length - 1) { r.waitLand = true; await redraw(L); }
+    // v0.0.639 (Lucas, checklist on v0.0.638, stack-interrupt-under: "the reactions window closes [...] it could be prettier"): also the last one
+    if (!res.skipped && r.role === "attack" && res.ok && Number(res.tier) !== 1 && !r.landed) { r.waitLand = true; await redraw(L); }
     // (the GM's Continue on a row that ran only stops the waiting: it was used)
     if (!res.skipped) { const w = await waitKids(L, r, skipped); if (w.skipped && !res.ok) res = { ...res, skipped: true }; }
     r.waitLand = false;
@@ -846,6 +846,9 @@ export function registerLateResults() {
     if (L && L.msg?.id === msg.id && !L.st.resolving && !L.st.done) hostAnswer(st.id, -1, "deleted", game.user.id);   // not the copy deleted when it moves to the bottom
   });
   Hooks.on("createChatMessage", msg => {
+    // v0.0.639: a row waiting on its attack's damage: the attack's card failed (Tier 1 on its target): nothing to wait for
+    const ac = msg?.getFlag?.(F, "action");
+    if (ac?.actorUuid) for (const L of live.values()) for (const r of L.st.rows) if (r.waitLand && !r.landed && r.actorUuid === ac.actorUuid && missedOn(ac, r.targetUuid)) noteKid(L.st.id, r.i, { op: "landed" });
     if (!finished.size || !msg?.getFlag?.(F, "action")) return;
     for (const F2 of finished.values()) {
       const hits = lateTier(F2.st, msg);
@@ -1275,6 +1278,11 @@ export async function attachReactionChain(msgId, st) {
   const next = re.test(cur) ? cur.replace(re, block) : `${cur}${block}`;
   try { await m.update({ content: next }); return true; } catch (e) { console.warn("twod12 | attachReactionChain", e); return false; }
 }
+/** v0.0.639: pure: an Action card's result on this target is Tier 1 (a failure: no damage to wait for). */
+export function missedOn(action, targetUuid) {
+  const row = (action?.results ?? []).find(x => x.uuid === targetUuid) ?? ((action?.results ?? []).length ? null : action);
+  return Number(row?.tier) === 1;
+}
 /** v0.0.638: a damage from this creature landed: the row it is resolving in a stack (its attack's damage) can go on. */
 export function sourceLanded(actorUuid) {
   if (!actorUuid) return;
@@ -1286,7 +1294,7 @@ export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
   // the Bestiary's rebuild (2026-11-25): "you take damage" (selfDamage, with the pools it took and the state after: extra.pools, extra.state) and
   // "an ally goes Down" (allyDown)
   const kinds = [...(dealt > 0 && from?.strike ? ["strikeDamage"] : []), ...(dealt > 0 ? ["allyDamage", "selfDamage"] : []), ...(wentDown ? ["wouldDown", "allyDown"] : [])];
-  (async () => { try { const s = await sourceOf(from); if (s?.actor?.uuid && dealt > 0) sourceLanded(s.actor.uuid); } catch (e) { /* no source */ } })();
+  (async () => { try { const s = await sourceOf(from); if (s?.actor?.uuid) sourceLanded(s.actor.uuid); } catch (e) { /* no source */ } })();   // v0.0.639: even 0 (all of it stopped)
   if (!kinds.length) return;
   // v0.0.638: a Down opens one stack (selfDowned and the landed Triggers share its key); any other damage opens the landed Triggers alone.
   (async () => {

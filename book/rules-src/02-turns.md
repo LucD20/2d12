@@ -86,9 +86,10 @@ A **Reaction** is an Action you use in response to something another creature do
 - **In the middle of your own Action:** a Reaction you use during your own Action resolves at its moment like any other, whole; then your Action goes on with what it has left (it isn't disrupted). An orc hit mid-Advance can use its Reaction, then keep moving with the squares it has left.
 - **Reactions to Reactions:** a Reaction can trigger another Reaction. **The newest resolves first, whole;** then the one it interrupted goes on, then the Action under both (the last one in is the first one out). Every Reaction has a Frequency and costs AP, so a chain always ends.
 - You can't use an Action outside your turn unless it is a Reaction.
+- **Your own fall:** a creature that is dead or Unconscious can't use Actions, Reactions included. So a Reaction to your own fall is an **Interrupt** ("Interrupt: Your damage would reach your Health Pool"): it happens while you still stand, then the damage lands and you go Down.
 
 > [!example]
-> Lonny, an Archer, stabs a wisp with Darting Blade, whose Effect line, written after its Tiers, says "You Evade 2". The damage puts the wisp Down, and the wisp has Dying Flare: "Trigger: The wisp's damage reaches its Health Pool", a 1 Emanation around it. The Flare happens at that moment, before Lonny's Evade: he is still next to the wisp, so he is in the Area and makes the Save. Only then does Lonny Evade 2.
+> Lonny, an Archer, stabs a wisp with Darting Blade, whose Effect line, written after its Tiers, says "You Evade 2". The damage would put the wisp Down, and the wisp has Dying Flare: "Interrupt: The wisp's damage would reach its Health Pool", a 1 Emanation around it. The Flare happens just before the damage lands, while the wisp still stands (a dead wisp can't use an Action): Lonny is still next to the wisp, so he is in the Area and makes the Save. Then the damage lands and the wisp goes Down; only then does Lonny Evade 2.
 
 > [!tip]
 > You don't need to move one square at a time: make the full movement and let the reacting creature say where along it the Reaction happens. If the Reaction disrupts the movement, move the token back to that square.
