@@ -143,3 +143,5 @@ Claude's proposal: 4 points at level 1 (no skill above +2), 1 point at each odd 
 > *Some backs were made to carry what others cannot.*
 > Outside a fight, when an ally on the same task as you would pay a cost from an Athletics or Survival Check, or from a Body Save, you may take that cost instead.
 > A cost is whatever the roll would do to them: they would be Exhausted after the march, so you are instead; they would lose their pack on the climb, so you catch it and lose something of yours; they would take the fall, so you take it, grabbing them on the way down; they would go without food, so they eat your share. A cost that only makes sense on them (the poison already in their blood) stays theirs; the GM decides.
+
+**Strong Back, DONE (Lucas, 2026-12-03: "Yes").** Durgan's Skill Talent is the draft above. Next: Aveline (Religion +4, Persuasion +3).
