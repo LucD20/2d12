@@ -1,0 +1,6 @@
+--- 1. the start card to the bottom
+isLast: true false false
+after each row: true | posted again, the old deleted: true
+--- 2. one sign at a time
+waiting: A.ave
+the sign steps aside: true | the panel tells: true

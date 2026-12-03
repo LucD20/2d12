@@ -29,14 +29,14 @@ differ):
 
 ## Starting a combat
 
+### start-card-bottom · v0.0.641 · The start card stays at the bottom of the chat
+Rev: 1
+Do: Put **Aveline (level 1)**, **Durgan (level 1)** and two Orc Warriors on a scene and start the combat; click Resolve on the "Start of the Encounter" card and answer each Judge question.
+Expect: After each row resolves (its Judge line or card posted), the start card is posted again at the bottom of the chat, with that row ticked, and the old one is gone; the GM's Done / Skip still work on the new one; it ends with the first turn's name.
+
 ## The roll dialog
 
 ## Chat cards
-
-### card-long-fold · v0.0.639 · A long line folds on a chat card
-Rev: 1
-Do: Use **Aveline (level 1)**'s Judge on an Orc Warrior and look at its chat card; click its "Judged" line.
-Expect: The "Judged" paragraph shows its first lines, faded, with "more"; a click opens it whole. Short lines (Special, the Effect) are written whole as before.
 
 ## Conditions and their Tiers
 
@@ -44,15 +44,11 @@ Expect: The "Judged" paragraph shows its first lines, faded, with "more"; a clic
 
 ## Reactions and Judge
 
-### dying-flare-interrupt · v0.0.640 · Dying Flare happens before the wisp goes Down, and the blow still lands
-Rev: 2
-Do: With **Aveline (level 1)** Judging a Grave Wisp and **Sylwen (level 1)** next to it, bring the wisp Down with Sylwen's attack. Then do it again with Sylwen already close to Down, so the Flare can drop her.
-Expect: Before the damage lands, a Reactions window "Sylwen → Grave Wisp: N [V] held" offers the wisp's **Dying Flare** (an Interrupt; its card has the Special "the damage that triggered it lands even if the Flare takes the triggering creature Down first"). Use it: the Flare's Saves come while the wisp still stands; then the damage lands and the wisp goes Down; then a second window offers Aveline's **Judge (0R)** ("Grave Wisp goes Down"). The second time, Sylwen goes Down from the Flare and her damage **still lands**: the wisp goes Down too (no "never lands").
+### one-sign-mark-fell · v0.0.641 · One sign over Aveline when her mark falls
+Rev: 1
+Do: With **Aveline (level 1)** Judging a Grave Wisp, bring the wisp Down; watch Aveline's token while the Reactions window offers her Judge (0R), then Use it.
+Expect: While the window waits for her answer, her token shows only the stack's "Judge?" sign (no "Mark fell · Judge (0R)?" on top of it). After Use, while "Which creature?" waits in her Situational tab, the "Mark fell" sign shows alone; it goes once she picks. With Pass, no sign is left.
 
-### stack-interrupt-under · v0.0.639 · An Interrupt goes under the Reaction it answers
-Rev: 2
-Do: **Aveline (level 1)** Judges an Orc Warrior; bring it to Bloodied, then hit it again with **Sylwen (level 1)** so its Blood for Blood is offered. Use Blood for Blood (alone is fine); when it resolves, make its Strike against Sylwen from its card (Advance, then the Strike, then its damage); Aveline's Shield of Faith is offered as an Interrupt.
-Expect: The Reactions window stays open: Blood for Blood's line reads "Its damage next", the footer "Resolving 1 of 1: waits on its damage" and the GM's **Continue**. Shield of Faith appears **indented under Blood for Blood**, with "Sylwen would take N" above it and its Use / Pass. Use it: it resolves first, the damage lands (halved), then the window closes by itself. The record under the damage card has Blood for Blood numbered 1 and Shield of Faith indented under it. A Strike that fails (Tier 1) closes the window by itself.
 ## Areas, light and Cover
 
 ## Ending an encounter and resting

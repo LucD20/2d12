@@ -357,6 +357,14 @@ export function renderStackPanel() {
   host.innerHTML = html;
   host.hidden = !html;
   if (html) { bindPanel(host); placeHost(host); }
+  // v0.0.641 (Lucas: "The canvas is showing \"Judge?\" and \"Mark fell..\" together"): who has a Reaction waiting here (mark.mjs hides its sign)
+  try { globalThis.Hooks?.callAll?.("twod12StackWaiting", waitingActors(list)); } catch (e) { /* no hooks */ }
+}
+/** v0.0.641: pure: the creatures with a Reaction still waiting for its answer in a live stack. */
+export function waitingActors(list = [...active.values()]) {
+  const out = new Set();
+  for (const { st } of list) if (st && !st.done) for (const r of st.rows ?? []) if (r.state === "wait") out.add(r.actorUuid);
+  return out;
 }
 
 /** Syncs a moment state into (or out of) the live Stack Panel. */

@@ -187,6 +187,7 @@ const redrawQuarryMarks = () => { marksCache = null; if (!canvas?.ready) return;
 /* ------------------------------------------------------------------ v0.0.604: Canvas nudge for Start-of-Combat & On-Death mark triggers */
 const markNudges = new Map();   // actorUuid -> { title, subtitle, fromTokenUuid }
 let nudgeLayer = null;
+let rxWaiting = new Set();   // v0.0.641: the creatures whose Reaction waits in the stack: its own "Judge?" sign is drawn there, so this one steps aside
 let hoveredTok = null;   // v0.0.636 (Lucas: "Tooltips are below the flashing marks on the tokens"): while a token is hovered, the signs step aside
 
 function drawMarkNudges() {
@@ -212,6 +213,7 @@ function drawMarkNudges() {
     } catch (e) { return null; }
   };
   for (const [uuid, n] of markNudges.entries()) {
+    if (rxWaiting.has(uuid)) continue;
     const me = tokOf(uuid);
     if (!me) continue;
     if (!game.user?.isGM && !me.actor?.isOwner) continue;
@@ -253,6 +255,7 @@ export function registerMarkHooks() {
   Hooks.on("canvasReady", () => { nudgeLayer = null; redrawQuarryMarks(); drawMarkNudges(); });
   Hooks.on("canvasTearDown", () => { nudgeLayer = null; MK.clearPlateSpots("marknudge"); });
   Hooks.on("canvasPan", () => { if (markNudges.size) drawMarkNudges(); });
+  Hooks.on("twod12StackWaiting", set => { const next = set instanceof Set ? set : new Set(); if ([...next].join() === [...rxWaiting].join()) return; rxWaiting = next; if (markNudges.size) drawMarkNudges(); });
   Hooks.on("hoverToken", (token, hovered) => { const id = hovered ? token?.id ?? null : (hoveredTok === token?.id ? null : hoveredTok); if (id === hoveredTok) return; hoveredTok = id; if (markNudges.size) drawMarkNudges(); });
   // D35: what the cached marks depend on (a marker's token image or ownership, an unlinked marker's token, a world actor)
   for (const h of ["createToken", "deleteToken", "createActor", "deleteActor"]) Hooks.on(h, forgetQuarryMarks);

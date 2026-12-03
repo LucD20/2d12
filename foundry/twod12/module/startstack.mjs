@@ -115,7 +115,7 @@ const save = async (msg, st) => {
 };
 let running = null;   // { msgId, finish(ok) }: the row now (the GM's Done / Skip end it when nobody answers)
 
-async function gmAct(msg, what, data = {}) {
+async function gmAct(msg, what, data = {}) {   // msg is reassigned as the card moves to the bottom (v0.0.641)
   let st = msg.getFlag(F, "startStack");
   if (!st || !game.user.isGM) return;
   if (what === "order") return save(msg, setOrder(st, data.ids));
@@ -136,7 +136,19 @@ async function gmAct(msg, what, data = {}) {
       runRow(r, msg.id).then(finish, () => finish(false));
     });
     st = await save(msg, nextRow(msg.getFlag(F, "startStack") ?? st, !ok));
+    msg = await toBottom(msg, st);   // v0.0.641 (Lucas: "Replace the start of encounter chat card after each action is resolved")
   }
+}
+/** v0.0.641: pure: is this message the chat's last one? */
+export const isLast = (msgs, id) => (msgs ?? []).at(-1)?.id === id;
+/** v0.0.641: the card is posted again under what its row posted (a Judge card, a mark line), the old one deleted; already last: kept. */
+async function toBottom(msg, st) {
+  if (isLast(game.messages?.contents, msg.id)) return msg;
+  try {
+    const nmsg = await ChatMessage.create({ content: stackHtml(st), speaker: msg.speaker, flags: { [F]: { startStack: st } } });
+    await msg.delete();
+    return nmsg ?? msg;
+  } catch (e) { console.warn("twod12 | start stack", e); return msg; }
 }
 
 /** Runs a row's Action on its answerer's client and resolves true when it was used. */

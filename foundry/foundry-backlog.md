@@ -1,7 +1,11 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.640** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.641** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
+
+## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.640 (2026-12-03; 3 of 3 passed)
+- [x] **(v0.0.641: `startstack.mjs toBottom` after each row; test start-card-bottom)** **"Replace the start of encounter chat card after each action is resolved."**
+- [x] **(v0.0.641: `mark.mjs` hides the sign while the creature's Reaction waits, `stackpanel.mjs waitingActors`; test one-sign-mark-fell)** **"The canvas is showing \"Judge?\" and \"Mark fell..\" together."**
 
 ## THE CHECKLIST ON v0.0.638 AND LUCAS'S NOTES (2026-12-03; 7 pass, stack-interrupt-under failed)
 - [x] **(v0.0.639: `chatcards.mjs cardLinesHtml` folds every long line, whatever its label; test card-long-fold)** **"I think we should default long cards like Judge to also have the fade and click to expand, it is mostly rules things."**
