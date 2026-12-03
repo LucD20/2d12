@@ -46,7 +46,9 @@
 | # | The decision |
 |---|---|
 | A1 | ~~Do Arts come through skills?~~ **decided: B**, through skills and through species (below) |
-| A2 | **How a gate opens:** a threshold, or one Art per point invested |
+| A2 | **How a gate opens:** in part decided (no Art at level 1, below); the count waits on K2 and K3 |
 | A3 | **What species get:** their own upgrades, their own Arts, their own Talents |
 
 **A1, DECIDED (Lucas, 2026-12-03: "B. Arts can also be small passives I think, we will see."):** Arts have two doors, **skills and species**. A skill's gate opens a pick from that skill's Art list; a species has a short Art list of its own (how and when it opens: A3). **The rule that keeps the wall (Claude's proposal, taken with B): an Art never rolls the skill's number**; it rolls what its card names, as any Action, so raising a skill gives more Arts to choose from, never a better Art. **Knowledge opens no Arts** (its subjects are player-written; it stays the background) [Claude's assumption, to revert]. **An Art may be a small passive, not only an Action** (Lucas: "we will see"); a passive Art still follows T1 (never a bare number) and T19. This replaces the 2026-12-01 direction that a class gives Arts (`rules-backlog.md`, "ARTS WILL LIKELY RETURN").
+
+**A2, in part (Lucas, 2026-12-03: "I think level 1 is already too front loaded. Arts come on future skill raises, not level 1s. We should actually decide the numbers first before tying it to the increases"):** **no Art at level 1**; Arts come with skill raises after level 1. How many, and whether every raise or a threshold opens one, is decided after the skill numbers (K2, K3).
