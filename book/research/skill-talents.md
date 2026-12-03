@@ -297,3 +297,13 @@ Opinion:
 - [A fan page of Savage Worlds Deluxe's Edges](https://sites.google.com/site/mylittleponysavageadventures/create-your-character/edges) (summaries)
 
 Not opened (refused or empty), so their content here is a lead: [Paizo forum: Are you also stuck taking the same skills and skill feats with most characters?](https://paizo.com/threads/rzs5263i) · [Paizo: Feats of Skill](https://paizo.com/blog/feats-of-skill) · [PC Gamer on the 2024 backgrounds](https://www.pcgamer.com/games/rpg/everyone-gets-a-free-feat-and-a-more-mechanically-impactful-background-in-dandds-2024-players-handbook/) · [genesysref.netlify.app](https://genesysref.netlify.app/talents)
+
+## Addendum (2026-12-03): wilderness picks in Daggerheart, 13th Age and Pathfinder 2e, for Sylwen's Skill Talent
+
+A short look, asked by Lucas ("take a look on daggerheart, 13th age and even perception and survival skill feats from pf2e"). Searches returned little rules text; most of this is [memory].
+- **Pathfinder 2e Survival feats** [checked, roll20]: Experienced Tracker (track at full Speed at -5; no roll at legendary), Forager (any result worse than a success at Subsist becomes a success: a floor), Survey Wildlife (what lives nearby: a reading anyone could ask for), Terrain Expertise (+1 in one terrain: a bare number). Perception is not a skill there. **None passes 2d12's traps:** each is a floor, a number, or a reading sold back.
+- **Daggerheart** [memory]: Rangers draw on Bone and Sage; Sage is the natural world [checked, a summary]. Sage's tracking card (asking the GM questions about a tracked creature, paid with Hope) is a reading, paid for; Experiences are player-written phrases at +2 (a bare number).
+- **13th Age** [memory]: the ranger's Tracker talent and backgrounds add to checks (numbers); **One Unique Thing** gives the player a fact about the world that "opens story arcs": the shape that does pass, the player authoring a piece of the world, priced by a Check.
+- **What it gave:** the strong shape is **the player authoring a piece of the world** (13th Age's Unique Thing, Burning Wheel's wises), with the Tiers setting its price; everything else seen there is a number, a floor or a reading.
+
+Sources: https://roll20.net/compendium/pf2/Feats:Experienced%20Tracker ; https://roll20.net/compendium/pf2/Forager ; https://roll20.net/compendium/pf2/Feats:Terrain%20Expertise ; https://www.questportal.com/blog/ranger-in-daggerheart-more-than-a-lone-archer ; https://seansbox.github.io/daggerheart-srd/contents/Classes ; https://pelgranepress.com/media/SRD/Classes.pdf
