@@ -30,3 +30,4 @@ hover texts left: 31
   templates/actor-sheet-pc.hbs: data-tooltip="{{collapseOff}}"{{/if}}>{{collapseWord}}</button>
   templates/actor-sheet-pc.hbs: data-tooltip="{{offWhy}} (click to use it anyway)"{{else}}{{#if weapon
   templates/actor-sheet-pc.hbs: data-tooltip="{{off}}"{{/if}}>{{button}}</button>
+hover cards drawn by code: module/zonetip.mjs, module/effects.mjs

@@ -1341,3 +1341,42 @@
 .twod12-type .twod12.rolldlg .rd-warns { margin: 4px 12px 0; border-top: 1px solid var(--ui-hairline); padding-top: 4px; }
 .twod12-type .twod12.rolldlg .rd-setup-note { display: flex; align-items: baseline; gap: 7px; margin: 4px 12px 0; padding: 5px 9px; border-left: 3px solid var(--ui-rule-gold); background: var(--ui-hover); font-size: 12px; line-height: 1.38; color: var(--ui-ink); }
 .twod12-type .twod12.rolldlg .rd-setup-note > i { color: var(--ui-gold); font-size: 11px; flex: 0 0 auto; }
+
+/* v0.0.621 (Lucas picked mockup lingering-window A): the Lingering window is its rule written as a sentence, the inputs its blanks
+   (conditions.mjs bleedModel) */
+.twod12-type .application.classwin .bw-sent {
+  margin: 0;
+  font-size: 14px;
+  line-height: 2.2;
+  color: var(--ui-ink);
+}
+.twod12-type .application.classwin .bw-sent + .bw-sent {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ui-hairline);
+}
+.twod12-type .application.classwin .bw-sent .nw {
+  white-space: nowrap;
+}
+.twod12-type .application.classwin .bw-sent input,
+.twod12-type .application.classwin .bw-sent select {
+  width: auto;
+  height: 26px;
+  font-size: 14px;
+  border: 0;
+  border-bottom: 1px solid var(--ui-rule-gold);
+  border-radius: 0;
+  background: var(--ui-panel-2);
+  color: var(--ui-ink);
+  padding: 0 5px;
+  vertical-align: baseline;
+}
+.twod12-type .application.classwin .bw-sent input[data-field="dmg"] {
+  width: 4.6em;
+}
+.twod12-type .application.classwin .bw-sent input[data-field="dc"] {
+  width: 3.6em;
+}
+.twod12-type .application.classwin .bw-sent .bw-auto {
+  color: var(--ui-mute);
+}

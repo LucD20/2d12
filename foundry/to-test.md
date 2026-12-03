@@ -43,6 +43,14 @@ Expect: The dialog's mode list shows Foundry's message modes, starting on the ch
 
 ## Conditions and their Tiers
 
+### lingering-sentence · v0.0.622 · The Lingering window is its rule as a sentence
+Do: Select the **Orc Warrior**, open Foundry's token HUD (right-click the token), and put Lingering on it from the conditions.
+Expect: The window reads "At the end of each of its turns, Orc Warrior takes [1] [(no type)] damage to [the Save's pool] ([V] Vigor). A Shake Off ends it with a [Body / Instinct] Save against DC [13]." Change the Save to Mind / Appeal: the grey "([R] Resolve)" follows; pick a pool and it goes. Empty the damage: Apply turns off and the footer says "Write the damage". Apply: the orc has the Lingering you wrote.
+
+### dock-tip · v0.0.622 · The Effect dock's hover card
+Do: **Aveline** uses Judge on an **Orc Warrior**; select the orc and hover its Effects in the column beside the chat. Then put Prone on it from the token HUD and hover that.
+Expect: To the left of the column, a small card: the Effect's name with its time left at the right, its text, then ruled lines: Ends (every way it ends), From ("Aveline · Judge"), With (for an Effect another brought). Prone by hand shows no From line's Action. It goes when the mouse leaves; clicks on the icon work as before.
+
 ## Movement
 
 ## Reactions and Judge
@@ -53,6 +61,10 @@ Do: In a combat, **Aveline** Judges an **Orc Warrior**; bring it to 0 Health and
 Expect: Skip is as tall as the Judge button beside it (not taller), and narrow; clicking Judge still turns the card into one short line.
 
 ## Areas, light and Cover
+
+### cond-overlay · v0.0.622 · The Show conditions button
+Do: Put Slowed 2 and Prone on the **Orc Warrior** and Vulnerable 1 on **Durgan**. In the token controls (left bar), click the new "Show conditions" button (a tags icon). Hold Alt; let go. Click the button again.
+Expect: While the button is lit, a dark plate under each token with conditions reads them ("Slowed 2 · Prone"); a new condition shows at once. Holding Alt shows only Foundry's names, not the plates. Clicking again hides them. Dragging a token with Alt held still shows the drag preview.
 
 ### wall-tolerance · v0.0.621 · The Wall tolerance at 15 by default
 Rev: 3

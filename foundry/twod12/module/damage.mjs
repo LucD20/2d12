@@ -304,7 +304,7 @@ async function apply(msg, button, factor) {
   else ui.notifications.info("This card deals 0 damage.");
   try { await msg.setFlag("twod12", "collapsed", true); } catch (e) { /* not the author */ }
   const auto = (f.fx ?? []).filter(x => x.mode === "auto").map(x => x.uuid);
-  if (auto.length) await applyEffects(auto, targets.map(t => t.uuid), { ...originInfo(f.originUuid), escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
+  if (auto.length) await applyEffects(auto, targets.map(t => t.uuid), { ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
   // v0.0.246 (cards 1): the Version's "After the damage" chips, one after the other (Smite 3 AP: who gains the Guard, then the Pushes)
   if (f.after) await runAfterDamage(f, targets);
 }
@@ -321,13 +321,13 @@ async function runAfterDamage(f, targets) {
 export async function applyDownEffects(f, actor, targetUuid) {
   const uuids = (f?.fx ?? []).filter(x => x.mode === "down").map(x => x.uuid);
   if (!uuids.length || !actor?.system?.atZero) return;
-  await applyEffects(uuids, [targetUuid], { ...originInfo(f.originUuid), escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
+  await applyEffects(uuids, [targetUuid], { ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
 }
 const isConditional = x => x.mode === "conditional" || x.mode === "down";   // v0.0.266: a "when Down" effect is on the Effects button too
 async function applyConditional(msg) {
   const f = msg.getFlag("twod12", "dmgCard");
   const uuids = (f?.fx ?? []).filter(isConditional).map(x => x.uuid);
-  if (uuids.length) await applyEffects(uuids, (f.targets ?? []).map(t => t.uuid), { ...originInfo(f.originUuid), escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
+  if (uuids.length) await applyEffects(uuids, (f.targets ?? []).map(t => t.uuid), { ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
 }
 
 async function toggleBlock(msg, button) {
@@ -364,7 +364,7 @@ async function applyRow(f, row, factor, selNl) {
     await runDamageTriggers(src, actor, row.uuid, row.comps ?? []);   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
   }
   const auto = (row.fx ?? []).filter(x => x.mode === "auto").map(x => x.uuid);
-  if (auto.length) await applyEffects(auto, [row.uuid], { ...originInfo(f.originUuid), escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
+  if (auto.length) await applyEffects(auto, [row.uuid], { ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
   const parts = [[a.B.l, "Vigor"], [a.B.n, "Vigor Nonlethal"], [a.M.l, "Resolve"], [a.M.n, "Resolve Nonlethal"]].filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(", ");
   const mult = factor === 0.5 ? " (half)" : factor === 2 ? " (double)" : "";
   if (taken || a.reduced) return { dealt, text: `${guardBefore(before, taken, a.reduced)}<b>${esc(parts) || "no damage"}</b>${mult}${guardAfter(taken, a.guardLeft, a.reduced, a.reduceLeft)}` };   // v0.0.182; v0.0.255: the reduction too
@@ -406,7 +406,7 @@ async function multiBlock(msg, button) {
 async function multiFx(msg, button) {
   const f = msg.getFlag("twod12", "dmgMulti"), r = f?.rows?.[Number(button.dataset.row)];
   const uuids = (r?.fx ?? []).filter(isConditional).map(x => x.uuid);
-  if (uuids.length) await applyEffects(uuids, [r.uuid], { ...originInfo(f.originUuid), escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
+  if (uuids.length) await applyEffects(uuids, [r.uuid], { ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
 }
 
 // v0.0.272 (pack RX): while a damage card's damage waits for a Reactions message, its buttons do nothing (no second click lands it twice)

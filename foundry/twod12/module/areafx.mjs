@@ -184,7 +184,7 @@ async function htHitMany(area, docs, pattern) {
   if (ht.gives?.on && ht.gives.fx) {   // the Effect it gives keeps its own Ends
     try {
       const { createEffect, originInfo } = await import("./effects.mjs"); const item = await fromUuid(ht.gives.fx);
-      if (item?.type === "effect") for (const td of hit) await createEffect(td.actor, item, originInfo(area.originUuid));
+      if (item?.type === "effect") for (const td of hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), srcName: area.name ?? "" });
     } catch (e) { console.warn("twod12 | HT effect", e); }
   }
   return hit;

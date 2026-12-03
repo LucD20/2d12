@@ -100,7 +100,9 @@ console.log("needs an origin (the HUD asks):", want.map(n => `${n} ${R.needsOrig
 console.log("asks its damage (Bleed's window):", want.filter(n => R.hasBleed(conds.find(x => x.name === n)?.system)).join(", "));
 const CD = await import(ROOTURL + "module/conditions.mjs");
 const bm = CD.bleedModel({ dmg: "1d6", pool: "", sub: "Ho", attrs: ["mind", "appeal"], dc: 13 }, "Goblin");
-console.log("Bleed's window:", bm.name, "|", bm.sub, "|", JSON.stringify(bm.stats), "| rows:", bm.sections[1].rows.map(r => `${r.label}: ${r.opts.map(o => `${o.l}${o.on ? "*" : ""}`).join("/")}`).join("; "), "| confirm:", bm.confirm, bm.complete, "| empty:", CD.bleedModel({ dmg: "", pool: "", sub: "", attrs: ["body"], dc: 13 }).complete);
+// v0.0.621 (Lucas picked mockup lingering-window A): the rule as a sentence, its inputs the blanks
+const sel = (html, f) => (html.match(new RegExp(`data-field="${f}"[^>]*>(.*?)</select>`)) ?? [])[1]?.match(/<option value="([^"]*)" selected>/)?.[1];
+console.log("Bleed's window:", bm.name, "|", bm.sub, "| sentence:", bm.sections[0].html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/\(no type\).*?Unholy|Body \/ Instinct Mind \/ Appeal|the Save's pool \[V\] Vigor \[R\] Resolve/g, "…").trim(), "| chosen: type", sel(bm.sections[0].html, "sub"), "save", sel(bm.sections[0].html, "attrs"), "pool", JSON.stringify(sel(bm.sections[0].html, "pool")), "| the pool it gives:", CD.bleedPoolOf({ pool: "", attrs: ["mind"] }), CD.bleedPoolOf({ pool: "", attrs: ["body"] }), CD.bleedPoolOf({ pool: "B", attrs: ["mind"] }), "| confirm:", bm.confirm, bm.complete, "| empty:", CD.bleedModel({ dmg: "", pool: "", sub: "", attrs: ["body"], dc: 13 }).complete);
 const lf = flagsOf("Lingering");
 const wb = E.applyBleedOverride(lf.rules, lf.ends, { dmg: "1d6", pool: "M", sub: "Ho", attrs: ["mind", "appeal"], dc: 15 });
 const wbRule = wb.rules.find(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage");

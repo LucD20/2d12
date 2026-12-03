@@ -232,7 +232,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   if (sys.isMinion) { const R = await import("./roundrules.mjs"), ms = R.minionState({ max: sys.ticksMax ?? sys.pool, lost: bd + md, by: took.ticks ? `${a.B > 0 ? "B" : ""}${a.M > 0 ? "M" : ""}` : sys.tickBy }); bl = ms.bloodied; st = ms.strained; }
   const landed = CC.riderLands(a.B + a.M);
   const firstTime = !r.applied?.ridersDone;
-  const origin = { ...(await import("./effects.mjs")).originInfo(s.originUuid), escalation: !!s.escalation, ...(Number.isFinite(s.originMod) ? { mod: s.originMod } : {}), ...(s.traits?.length ? { traits: [...s.traits] } : {}) };   // v0.0.612: the source Action's traits stay on the effects it gives (a Lingering's own damage: Unburnt)
+  const origin = { ...(await import("./effects.mjs")).originInfo(s.originUuid), srcName: s.name ?? "", escalation: !!s.escalation, ...(Number.isFinite(s.originMod) ? { mod: s.originMod } : {}), ...(s.traits?.length ? { traits: [...s.traits] } : {}) };   // v0.0.612: the source Action's traits stay on the effects it gives (a Lingering's own damage: Unburnt)
   const E = await import("./effects.mjs");
   const rawPre = comps.reduce((sum, c) => sum + Math.ceil((Number(c.total) || 0) * factor), 0);
   let dmgLogId = "";

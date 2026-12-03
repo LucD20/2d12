@@ -3,13 +3,13 @@ import { seesOrigin, isSpent, effectOff } from "./escalation.mjs";
 import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
-import { fxTipHtml, hoverOf, perFrame, deleteEffects } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
+import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, isMarked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey } from "./calc.mjs";
 import { originOk, attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
+import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue, endsSentence } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
@@ -36,6 +36,8 @@ export function stackValued(now, olds = []) {
   return { skip: false, value, rounds };
 }
 
+/** Pure (v0.0.621): the name of what gave an Effect, from a card's title ("Smite: Critical" -> "Smite"; "Burning Ground [HT: Turn]" -> "Burning Ground"). */
+export const srcNameOf = n => String(n ?? "").replace(/:\s*Critical$/i, "").replace(/\s*\[HT:[^\]]*\]\s*$/, "").trim();
 /** Who applied the effect and when (used for Rounds expiry). */
 export function originInfo(actorUuid) {
   const c = game.combat;
@@ -463,7 +465,8 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
       rules, ends, lifecycle, ...(grants.length ? { grants } : {}), spent: [], hover, description: s.description ?? "", source: sourceCopy,
       lightBackup, fromEscalation: !!origin?.escalation, appliedSeq: ++appliedSeq,
-      ...(origin?.traits?.length ? { srcTraits: [...origin.traits] } : {}),   // v0.0.612: the traits of the Action that gave it (ccdamage.mjs; a Lingering's own damage reads them)
+      ...(origin?.traits?.length ? { srcTraits: [...origin.traits] } : {}),
+      ...(srcNameOf(origin?.srcName) ? { srcName: srcNameOf(origin.srcName) } : {}),   // v0.0.621 (the Effect dock's hover card, "From Orc Shaman · Hex"): the Action that gave it   // v0.0.612: the traits of the Action that gave it (ccdamage.mjs; a Lingering's own damage reads them)
       ...(isImmob ? { actionDc: origin?.actorUuid && Number.isFinite(origin?.mod) ? 11 + origin.mod : TWOD12.baseDC } : {})
     } }
   }]))?.[0];
@@ -865,6 +868,45 @@ export function panelCardHtml(e, actor, { dur = "", note = "" } = {}) {
   return fxTipHtml({ name, dur: dur || "until removed", text: [text, note].filter(Boolean).join(" "), what: effectWhat(e), source: by ? `From ${by}` : "",
     controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Right-click: remove" });
 }
+/**
+ * Pure (v0.0.621, Lucas picked mockup effect-dock-tip B; he asked for this hover text): the Effect dock's hover card, a small stat block.
+ * f: { name, left (the short time left), text, guard ("4 of 6 left"), ends, from, act (the Action), withName (the Effect that brought it), controls }.
+ */
+export function dockTipHtml(f = {}) {
+  const ln = (k, w, muted = "") => (w ? `<div class="ft-ln"><span class="k">${esc(k)}</span><span class="w">${esc(w)}${muted ? ` <span>· ${esc(muted)}</span>` : ""}</span></div>` : "");
+  return `<div class="ft-hd"><span class="nm">${esc(f.name ?? "")}</span>${f.left ? `<span class="left">${esc(f.left)}</span>` : ""}</div>`
+    + (f.text ? `<div class="ft-tx">${esc(f.text)}</div>` : "")
+    + ln("Guard", f.guard) + ln("Ends", f.ends) + ln("From", f.from, f.act) + ln("With", f.withName, f.withName ? "leaves with it" : "")
+    + (f.controls ? `<div class="ft-ctl">${esc(f.controls)}</div>` : "");
+}
+/** Pure (v0.0.621): "Lasts 1 round, or until ..." -> "1 round, or until ..." for the card's Ends line; "" when it lasts until removed. */
+export const endsLine = sentence => { const t = String(sentence ?? "").replace(/^Lasts\s+/, "").replace(/\.$/, "").trim(); return /^until removed$/i.test(t) ? "" : t.charAt(0).toUpperCase() + t.slice(1); };
+function dockTipOf(e, actor) {
+  const counter = isExhaustedFx(e) && actor?.type === "character", valued = isValued(e);
+  const name = valued ? `${baseNameOf(e)} ${Number(e.getFlag(F, "value")) || 1}` : counter && actor.system.exhausted > 0 ? `${e.name} ${actor.system.exhausted}` : e.name;
+  const by = e.origin ? (e.origin === actor?.uuid ? "Yourself" : (fromUuidSync(e.origin)?.name ?? "")) : "";
+  const d = e.getFlag(F, "duration") ?? {}, rem = e.getFlag(F, "remaining");
+  const left = d.type === "rounds" ? `${rem ?? d.rounds ?? 1} round${(rem ?? d.rounds) === 1 ? "" : "s"} left` : durationText(d) || "";
+  const gl = effectGuardLeft(e), gm = Number(e.getFlag(F, "guardMax")) || 0;
+  const parent = e.getFlag(F, "linkedTo") ? actor?.effects?.get?.(e.getFlag(F, "linkedTo")) : null;
+  let ends = "";
+  try { ends = endsLine(endsSentence(effectEnds(e), { originName: by && by !== "Yourself" ? by : "" })); } catch (err) { ends = ""; }
+  return dockTipHtml({ name, left, text: hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description), guard: gl > 0 ? (gm > gl ? `${gl} of ${gm} left` : `${gl} left`) : "",
+    ends: ends || (parent ? "" : "Until removed"), from: by, act: e.getFlag(F, "srcName") ?? "", withName: parent?.name ?? "",
+    controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Right-click: remove" });
+}
+let tipEl = null;
+function showDockTip(iconEl) {
+  const actor = currentActor(), fx = actor?.effects?.get?.(iconEl?.dataset?.effectId);
+  if (!fx) return hideDockTip();
+  if (!tipEl) { tipEl = document.createElement("div"); tipEl.id = "twod12-fxtip"; tipEl.className = "twod12-fxtip"; tipEl.setAttribute("role", "tooltip"); document.body.appendChild(tipEl); }
+  tipEl.innerHTML = dockTipOf(fx, actor);
+  tipEl.style.display = "block";
+  const r = iconEl.getBoundingClientRect(), h = tipEl.offsetHeight, w = tipEl.offsetWidth;
+  tipEl.style.left = `${Math.max(8, r.left - 8 - w)}px`;   // left of the dock, 8 px from the icons
+  tipEl.style.top = `${Math.max(8, Math.min(r.top, window.innerHeight - h - 8))}px`;   // its top on the icon's, slid up to stay on screen
+}
+function hideDockTip() { if (tipEl) tipEl.style.display = "none"; }
 /** Is this effect on the creature the panel shows (an effect on one of its items counts)? */
 function panelShows(effect) {
   const shown = currentActor();
@@ -874,6 +916,7 @@ function panelShows(effect) {
 }
 function renderPanel() {
   if (!panel) return;
+  hideDockTip();
   const actor = currentActor();
   panel.innerHTML = "";
   if (actor) {
@@ -914,7 +957,10 @@ export function setupPanel() {
   window.addEventListener("resize", positionPanel);
   const sb = document.getElementById("sidebar");
   if (sb && window.ResizeObserver) new ResizeObserver(positionPanel).observe(sb);
-  // (v0.0.421: the hover card on pointerover went with the tooltip review)
+  // (v0.0.421: the hover card on pointerover went with the tooltip review; v0.0.621: back as Lucas's mockup B, asked for: dockTipHtml)
+  panel.addEventListener("pointerover", ev => { const el = ev.target.closest?.(".fx-icon[data-effect-id]"); if (el) showDockTip(el); });
+  panel.addEventListener("pointerout", ev => { const el = ev.target.closest?.(".fx-icon[data-effect-id]"); if (el && !el.contains(ev.relatedTarget)) hideDockTip(); });
+  panel.addEventListener("click", () => hideDockTip(), true);
   panel.addEventListener("contextmenu", async ev => {
     const el = ev.target.closest("[data-effect-id]");
     if (!el) return;

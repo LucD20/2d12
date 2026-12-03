@@ -36,7 +36,7 @@ import { registerClock, moveClock } from "./clock.mjs";
 import { registerSleep, bumpExhausted } from "./sleep.mjs";
 import { registerHudHp } from "./hudhp.mjs";   // v0.0.500: the Token HUD's Vigor and Resolve boxes
 import { registerStatusPalette } from "./statuspal.mjs";   // v0.0.500: the status palette in groups, with names
-import { registerCondLine } from "./condline.mjs";   // v0.0.504: Alt shows every token's conditions
+import { registerCondLine } from "./condline.mjs";   // v0.0.504: every token's conditions (v0.0.621: the "Show conditions" button, no longer Alt)
 import { registerLight } from "./light.mjs";
 import { registerLightOverlay } from "./lightoverlay.mjs";
 import { CharacterData, NpcData, SpeciesData, ClassData, FeatureData, ActionData, WeaponData, EffectData, TalentData, ArmorData, GearData } from "./data.mjs";

@@ -1,4 +1,5 @@
-// v0.0.504 (Lucas, 2026-11-25, on the number of a token's conditions: "C is good"): while Alt is held, every visible token shows a short line of
+// v0.0.504 (Lucas, 2026-11-25, on the number of a token's conditions: "C is good"): while Alt is held (v0.0.621: while the "Show conditions"
+// button is on), every visible token shows a short line of
 // its conditions under it (and under its name): "Vulnerable 1 · Slowed 2 · Prone", the number of each valued one, on a dark plate. Nothing pops up
 // as the mouse moves (the tooltip rule); Foundry's own Alt shows the names at the same time. Pure helpers first (the tests load them).
 import { roundRectFill, roundRectStroke } from "./healthbar.mjs";
@@ -46,13 +47,25 @@ function drawOne(t) {
 function drawAll() { if (!shown || !canvas?.ready) return; for (const t of canvas.tokens?.placeables ?? []) { try { drawOne(t); } catch (e) { /* that token: none */ } } }
 const set = on => { if (on === shown) return; shown = on; if (on) drawAll(); else clear(); };
 
+/** v0.0.621 (Lucas picked mockup overlay-toggle A: "Conditions overlay: A"): a button of its own in the token controls, "Show conditions", in the
+ *  place of holding Alt. Lit while on; it stays on (for this user) until clicked again. Holding Alt no longer draws the plates (the drag preview keeps Alt). */
+export const COND_TOOL = "twod12-conditions";
+export const condLineShown = () => shown;
+export function addCondTool(controls) {
+  const tool = { name: COND_TOOL, title: "Show conditions", icon: "fa-solid fa-tags", toggle: true, active: shown, visible: true, onChange: (ev, active) => set(!!active) };
+  if (Array.isArray(controls)) {
+    const tc = controls.find(c => c.name === "token");
+    if (tc && !tc.tools.some(x => x.name === COND_TOOL)) tc.tools.push({ ...tool, onClick: active => set(typeof active === "boolean" ? active : !shown) });
+    return;
+  }
+  const tc = controls?.tokens ?? controls?.token;
+  if (!tc?.tools) return;
+  tc.tools[COND_TOOL] = { ...tool, order: Object.keys(tc.tools).length + 1 };
+}
 export function registerCondLine() {
-  const typing = ev => { const el = ev.target; return !!el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)); };
-  globalThis.window?.addEventListener?.("keydown", ev => { if (ev.key === "Alt" && !ev.repeat && !typing(ev)) setTimeout(() => set(true), 0); });
-  globalThis.window?.addEventListener?.("keyup", ev => { if (ev.key === "Alt") set(false); });
-  globalThis.window?.addEventListener?.("blur", () => set(false));
-  // while it is shown, a change redraws it (Foundry's Alt also redraws the name plates)
+  Hooks.on("getSceneControlButtons", controls => { try { addCondTool(controls); } catch (e) { console.warn("twod12 | conditions button", e); } });
+  // while it is shown, a change redraws it
   for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(h, () => { if (shown) queueMicrotask(drawAll); });
   Hooks.on("refreshToken", t => { if (shown) { try { drawOne(t); } catch (e) { /* none */ } } });   // that token only (its name plate may have moved)
-  Hooks.on("canvasTearDown", () => { shown = false; });
+  Hooks.on("canvasReady", () => { if (shown) drawAll(); });   // a new scene: drawn again while the button is on
 }

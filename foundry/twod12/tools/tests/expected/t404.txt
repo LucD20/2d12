@@ -1,0 +1,12 @@
+--- the Effect dock's hover card (effects.mjs dockTipHtml / endsLine / srcNameOf)
+<div class="ft-hd"><span class="nm">Vulnerable 2</span><span class="left">2 rounds left</span></div><div class="ft-tx">Actions against you gain 2 Boons.</div><div class="ft-ln"><span class="k">Ends</span><span class="w">2 rounds</span></div><div class="ft-ln"><span class="k">From</span><span class="w">Orc Shaman <span>· Hex</span></span></div><div class="ft-ctl">Click: open · Right-click: remove</div>
+<div class="ft-hd"><span class="nm">Grabbed</span></div><div class="ft-tx">You are Immobilized.</div><div class="ft-ln"><span class="k">From</span><span class="w">Orc Warrior <span>· Bear Hug</span></span></div><div class="ft-ln"><span class="k">With</span><span class="w">Bear Hug <span>· leaves with it</span></span></div>
+<div class="ft-hd"><span class="nm">Mantle</span></div><div class="ft-ln"><span class="k">Guard</span><span class="w">4 of 6 left</span></div><div class="ft-ln"><span class="k">Ends</span><span class="w">Until removed</span></div><div class="ft-ln"><span class="k">From</span><span class="w">Yourself</span></div>
+ends: 2 rounds, or until a Body Save (DC 13) with Shake Off (1 AP) ends it | none: ""
+the Action's name: Smite | Burning Ground | ""
+kept on the Effect: true | given by the Action, the damage cards and the areas: true
+the dock shows it on hover: true | its look: true
+--- the Show conditions button (condline.mjs addCondTool)
+V14 controls: Show conditions | fa-solid fa-tags | toggle: true | order: 3 | off at first: false false
+an array of controls, added once: 1
+Alt no longer draws it: true | the drag preview keeps Alt: true

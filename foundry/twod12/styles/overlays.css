@@ -519,3 +519,74 @@
 /* v0.0.593 (G4): the area bar's "You too" toggle (the floating bar, no HUD): a small box, filled in gold when on */
 .twod12-linebar button.lb-you .lb-box { width: 10px; height: 10px; box-sizing: border-box; border: 1px solid var(--ui-mute); display: inline-block; margin-right: 4px; vertical-align: -1px; }
 .twod12-linebar button.lb-you.on .lb-box { background: var(--ui-gold); border-color: var(--ui-gold); }
+
+/* ============================================================================
+   v0.0.621: THE EFFECT DOCK'S HOVER CARD (#twod12-fxtip; Lucas picked mockup effect-dock-tip B, and asked for this hover text):
+   a small stat block on the area card's surface (.twod12-zonetip): the name and the time left, the text (7 lines at most), ruled lines
+   for Guard / Ends / From / With, the clicks
+   ============================================================================ */
+.twod12-fxtip {
+  position: fixed;
+  z-index: 1000;
+  display: none;
+  pointer-events: none;
+  width: 296px;
+  padding: 0 0 6px;
+  background: color-mix(in srgb, var(--ui-panel) 94%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--ui-border);
+  border-top: 2px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-ink);
+  font: 13px/1.38 var(--ui-font-body);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ui-bg) 70%, transparent);
+}
+.twod12-fxtip .ft-hd {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 11px 5px;
+  border-bottom: 1px solid var(--ui-hairline);
+}
+.twod12-fxtip .ft-hd .nm {
+  flex: 1;
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1.25;
+}
+.twod12-fxtip .ft-hd .left {
+  color: var(--ui-mute);
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.twod12-fxtip .ft-tx {
+  margin: 6px 11px 7px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  overflow: hidden;
+}
+.twod12-fxtip .ft-ln {
+  display: flex;
+  gap: 8px;
+  padding: 3px 11px;
+  border-top: 1px solid var(--ui-hairline);
+}
+.twod12-fxtip .ft-ln .k {
+  flex: 0 0 42px;
+  font-weight: 700;
+}
+.twod12-fxtip .ft-ln .w {
+  flex: 1;
+}
+.twod12-fxtip .ft-ln .w span {
+  color: var(--ui-mute);
+}
+.twod12-fxtip .ft-ctl {
+  padding: 4px 11px 0;
+  border-top: 1px solid var(--ui-hairline);
+  color: var(--ui-faint);
+  font-size: 12px;
+}

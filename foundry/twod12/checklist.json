@@ -40,6 +40,27 @@
    ]
   },
   {
+   "name": "Conditions and their Tiers",
+   "items": [
+    {
+     "id": "lingering-sentence",
+     "v": "v0.0.622",
+     "title": "The Lingering window is its rule as a sentence",
+     "do": "Select the **Orc Warrior**, open Foundry's token HUD (right-click the token), and put Lingering on it from the conditions.",
+     "expect": "The window reads \"At the end of each of its turns, Orc Warrior takes [1] [(no type)] damage to [the Save's pool] ([V] Vigor). A Shake Off ends it with a [Body / Instinct] Save against DC [13].\" Change the Save to Mind / Appeal: the grey \"([R] Resolve)\" follows; pick a pool and it goes. Empty the damage: Apply turns off and the footer says \"Write the damage\". Apply: the orc has the Lingering you wrote.",
+     "rev": 1
+    },
+    {
+     "id": "dock-tip",
+     "v": "v0.0.622",
+     "title": "The Effect dock's hover card",
+     "do": "**Aveline** uses Judge on an **Orc Warrior**; select the orc and hover its Effects in the column beside the chat. Then put Prone on it from the token HUD and hover that.",
+     "expect": "To the left of the column, a small card: the Effect's name with its time left at the right, its text, then ruled lines: Ends (every way it ends), From (\"Aveline · Judge\"), With (for an Effect another brought). Prone by hand shows no From line's Action. It goes when the mouse leaves; clicks on the icon work as before.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Reactions and Judge",
    "items": [
     {
@@ -55,6 +76,14 @@
   {
    "name": "Areas, light and Cover",
    "items": [
+    {
+     "id": "cond-overlay",
+     "v": "v0.0.622",
+     "title": "The Show conditions button",
+     "do": "Put Slowed 2 and Prone on the **Orc Warrior** and Vulnerable 1 on **Durgan**. In the token controls (left bar), click the new \"Show conditions\" button (a tags icon). Hold Alt; let go. Click the button again.",
+     "expect": "While the button is lit, a dark plate under each token with conditions reads them (\"Slowed 2 · Prone\"); a new condition shows at once. Holding Alt shows only Foundry's names, not the plates. Clicking again hides them. Dragging a token with Alt held still shows the drag preview.",
+     "rev": 1
+    },
     {
      "id": "wall-tolerance",
      "v": "v0.0.621",

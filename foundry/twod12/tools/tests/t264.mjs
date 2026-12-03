@@ -16,3 +16,5 @@ for (const f of files.sort()) {
 }
 console.log(`hover texts left: ${found.length}`);
 for (const x of found) console.log("  " + x);
+// v0.0.621 (Lucas asked: "Effect dock tooltip: hover it shows the text, duration left and who applied", mockup B): the dock's own card, drawn by code
+console.log("hover cards drawn by code:", ["module/zonetip.mjs", "module/effects.mjs"].filter(f => fs.readFileSync(ROOT + f, "utf8").includes("pointerover") || f.endsWith("zonetip.mjs")).join(", "));

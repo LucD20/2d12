@@ -211,20 +211,22 @@ export async function askOrigin(item, actors = []) {
   return toks.find(t => t.id === id)?.actor?.uuid ?? null;
 }
 
-/** Pure: Bleed's window (the pick window's model) from its state. */
+/** Pure: the pool a Lingering deals to: its own, else the Save's (Bo/In: Vigor; Mi/Ap: Resolve). */
+export const bleedPoolOf = st => st.pool || (st.attrs?.includes?.("mind") ? "M" : "B");
+const poolWord = p => (p === "M" ? "[R] Resolve" : "[V] Vigor");
+/** Pure: Bleed's window (the pick window's model) from its state. v0.0.621 (Lucas picked mockup lingering-window A): the rule written as a
+ *  sentence with its five inputs as blanks; the footer keeps the book's shorthand. */
 export function bleedModel(st, name = "") {
-  const sel = (field, opts, now) => `<select data-field="${field}">${opts.map(([k, l]) => `<option value="${esc(k)}"${k === now ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
-  const subs = [["", "No type"], ...Object.entries(TWOD12.subtypes).filter(([k]) => k)];
+  const opt = (k, l, now) => `<option value="${esc(k)}"${k === now ? " selected" : ""}>${esc(l)}</option>`;
+  const subs = [["", "(no type)"], ...Object.entries(TWOD12.subtypes).filter(([k]) => k)];
+  const who = esc(name || "it");
+  const saveNow = st.attrs?.includes?.("mind") ? "mi/ap" : "bo/in";
+  const auto = st.pool ? "" : ` (${poolWord(bleedPoolOf(st))})`;
+  const html = `<p class="bw-sent">At the end of each of its turns, ${who} takes <span class="nw"><input type="text" data-field="dmg" value="${esc(st.dmg)}" placeholder="1d6" aria-label="Damage (a number or dice)"> <select data-field="sub" aria-label="Damage type">${subs.map(([k, l]) => opt(k, l, st.sub)).join("")}</select> damage</span> to <span class="nw"><select data-field="pool" aria-label="Pool">${opt("", "the Save's pool", st.pool)}${opt("B", "[V] Vigor", st.pool)}${opt("M", "[R] Resolve", st.pool)}</select><span class="bw-auto">${esc(auto)}</span>.</span></p>`
+    + `<p class="bw-sent">A Shake Off ends it with a <select data-field="attrs" aria-label="Save">${opt("bo/in", "Body / Instinct", saveNow)}${opt("mi/ap", "Mind / Appeal", saveNow)}</select> <span class="nw">Save against DC <input type="number" min="1" data-field="dc" value="${esc(st.dc)}" aria-label="Save DC">.</span></p>`;
   return {
-    name: "Lingering", sub: name, icon: "fa-droplet", stats: [["At the end of each turn", bleedText(st)]],
-    sections: [
-      { title: "Damage", sub: "Rolled at the end of each of its turns (a number or dice).", rows: [],
-        html: `<div class="cw-attr bw-row"><span>Lingering</span><input type="text" data-field="dmg" value="${esc(st.dmg)}" placeholder="1d6"> ${sel("sub", subs, st.sub)} <span>Save DC</span><input type="number" min="1" data-field="dc" value="${esc(st.dc)}"></div>` },
-      { title: "Save and pool", rows: [
-        { key: "attrs", label: "Save", opts: [{ k: "bo/in", l: "Body / Instinct", on: st.attrs.includes("body") }, { k: "mi/ap", l: "Mind / Appeal", on: st.attrs.includes("mind") }] },
-        { key: "pool", label: "Pool", opts: [{ k: "", l: "By the Save", on: !st.pool, tip: "Bo/In: Vigor; Mi/Ap: Resolve" }, { k: "B", l: "[V] Vigor", on: st.pool === "B" }, { k: "M", l: "[R] Resolve", on: st.pool === "M" }] }
-      ] }
-    ],
+    name: "Lingering", sub: name, icon: "fa-droplet",
+    sections: [{ title: "", rows: [], html }],
     complete: !!String(st.dmg ?? "").trim(), message: String(st.dmg ?? "").trim() ? bleedText(st) : "Write the damage.", confirm: "Apply"
   };
 }
@@ -237,11 +239,14 @@ async function bleedWindow(item, actor) {
     title: `Lingering: ${actor?.name ?? ""}`,
     compact: true,
     model: () => bleedModel(st, actor?.name ?? ""),
-    pick: (row, k) => { if (row === "attrs") st.attrs = k === "mi/ap" ? ["mind", "appeal"] : ["body", "instinct"]; if (row === "pool") st.pool = k; },
-    input: (field, value) => { if (field === "dmg") st.dmg = String(value).trim(); if (field === "sub") st.sub = value; if (field === "dc") st.dc = Math.max(1, Math.trunc(Number(value)) || 13); },
+    input: (field, value) => {
+      if (field === "dmg") st.dmg = String(value).trim(); if (field === "sub") st.sub = value; if (field === "dc") st.dc = Math.max(1, Math.trunc(Number(value)) || 13);
+      if (field === "attrs") st.attrs = value === "mi/ap" ? ["mind", "appeal"] : ["body", "instinct"]; if (field === "pool") st.pool = value;
+    },
     live: (field, value, el) => {
       const ok = !!String(st.dmg ?? "").trim();
-      const msg = el?.querySelector?.(".cw-msg"), btn = el?.querySelector?.("[data-confirm]");
+      const msg = el?.querySelector?.(".cw-msg"), btn = el?.querySelector?.("[data-confirm]"), auto = el?.querySelector?.(".bw-auto");
+      if (auto) auto.textContent = st.pool ? "" : ` (${poolWord(bleedPoolOf(st))})`;
       if (msg) msg.textContent = ok ? bleedText(st) : "Write the damage.";
       if (btn) btn.disabled = !ok;
     },
