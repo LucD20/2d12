@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condition Icons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+/* A mockup: the system doesn't load this file. The colors are the system's own tokens (styles/tokens.css), copied. */
+.theme-dark {
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e;
+  --ui-border: #56432c; --ui-hairline: rgba(168,133,64,.28); --ui-rule-gold: #a88540; --ui-rule-inner: rgba(168,133,64,.24);
+  --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #98866c; --ui-gold: #d1ad62;
+  --ui-boon: #9ebee8; --ui-bane: #e0968f; --map: #2b3029;
+}
+.theme-light {
+  --ui-bg: #e8ddc6; --ui-panel: #f4ebd8; --ui-panel-2: #e7d9ba; --ui-band: #dacaa1;
+  --ui-border: #9c814c; --ui-hairline: rgba(125,91,31,.28); --ui-rule-gold: #78571e; --ui-rule-inner: rgba(120,87,30,.24);
+  --ui-ink: #24190f; --ui-mute: #594631; --ui-faint: #715c44; --ui-gold: #735016;
+  --ui-boon: #244775; --ui-bane: #852b25; --map: #5d6657;
+}
+:root { --ui-font-display: "Source Serif 4", Georgia, serif; --ui-font-body: "Source Sans 3", system-ui, "Segoe UI", sans-serif; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #16110e; color: #efe6d5; font: 15px/1.45 var(--ui-font-body); padding: 28px 16px 60px; }
+.page { max-width: 1180px; margin: 0 auto; }
+h1 { font: 600 26px/1.2 var(--ui-font-display); margin: 0 0 6px; }
+.lede { color: #b8a589; max-width: 84ch; margin: 0 0 6px; }
+h2 { font: 700 18px/1.3 var(--ui-font-body); margin: 40px 0 2px; padding-bottom: 5px; border-bottom: 1px solid #a88540; }
+.note { color: #b8a589; margin: 6px 0 14px; max-width: 100ch; }
+.note b, ul.rules b { color: #efe6d5; }
+ul.rules { margin: 6px 0 0; padding-left: 18px; color: #b8a589; max-width: 100ch; }
+ul.rules li { margin: 3px 0; }
+code { font-size: 13px; color: #d1ad62; }
+
+/* a surface in one theme */
+.surface { background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); padding: 4px 16px 16px; font-family: var(--ui-font-body); }
+.grp { display: flex; gap: 14px; padding: 12px 0 10px; border-bottom: 1px solid var(--ui-hairline); }
+.grp:last-child { border-bottom: 0; padding-bottom: 0; }
+.grp h3 { flex: 0 0 86px; margin: 7px 0 0; font: 700 14px/1.2 var(--ui-font-body); color: var(--ui-ink); }
+.grp h3 small { display: block; font-weight: 400; font-size: 12px; color: var(--ui-faint); margin-top: 2px; }
+.tiles { display: flex; flex-wrap: wrap; gap: 12px 6px; }
+.cell { width: 86px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+.cell .nm { font-size: 12.5px; line-height: 1.2; color: var(--ui-ink); }
+.cell .why { font-size: 11.5px; line-height: 1.25; color: var(--ui-faint); }
+
+/* the tile: the dock's .fx-icon (styles/overlays.css), at 32 px */
+.fx-icon { position: relative; width: 32px; height: 32px; flex: none; border: 1px solid var(--ui-border); border-radius: 3px; background: var(--ui-panel); color: var(--ui-ink); display: grid; place-items: center; }
+.fx-icon svg { width: 22px; height: 22px; display: block; }
+.fx-icon.s36 { width: 36px; height: 36px; background: color-mix(in srgb, var(--ui-panel) 86%, transparent); box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.fx-icon.s36 svg { width: 24px; height: 24px; }
+.fx-icon.s20 { width: 20px; height: 20px; border-radius: 2px; }
+.fx-icon.s20 svg { width: 16px; height: 16px; }
+.fx-icon.pick { border-color: var(--ui-rule-gold); box-shadow: 0 0 0 1px var(--ui-rule-inner); }
+.fx-icon.bane { color: var(--ui-bane); } .fx-icon.boon { color: var(--ui-boon); }
+.fx-val { position: absolute; right: -6px; bottom: -6px; min-width: 18px; height: 17px; padding: 0 3px; border-radius: 2px; background: var(--ui-bg); border: 1.5px solid var(--ui-rule-gold);
+  color: var(--ui-ink); font-size: 12px; font-weight: 800; line-height: 14px; text-align: center; font-variant-numeric: tabular-nums; z-index: 1; }
+.s36 .fx-val { min-width: 22px; height: 20px; padding: 0 4px; font-size: 13px; line-height: 17px; }
+.s20 .fx-val { right: -5px; bottom: -5px; min-width: 12px; height: 12px; padding: 0 2px; border-width: 1px; font-size: 9.5px; line-height: 10px; }
+
+.strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 12px; }
+.strip + .strip { padding-top: 10px; }
+.strip .lab { flex: 0 0 86px; font-size: 12.5px; color: var(--ui-faint); }
+.strip .gap { width: 10px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+
+/* the map, a token, the dock */
+.scene { position: relative; height: 290px; overflow: hidden; border: 1px solid #3a2e22;
+  background:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 42px 42px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 42px 42px,
+    var(--map); }
+.sidebar { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; background: var(--ui-panel); border-left: 1px solid var(--ui-border); }
+.sidebar i { display: block; height: 7px; margin: 12px 0 0 10px; background: var(--ui-band); }
+.sidebar span { position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: var(--ui-faint); writing-mode: vertical-rl; }
+.dock { position: absolute; top: 14px; right: 54px; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; font-family: var(--ui-font-body); }
+.token { position: absolute; left: 42px; top: 84px; width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--ui-rule-gold); background: radial-gradient(circle at 50% 38%, #6b5a48, #3a2f26 70%); }
+.token::after { content: "Durgan"; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 4px; font: 600 12px var(--ui-font-body); color: #efe6d5; text-shadow: 0 1px 2px #000; }
+.token .on { position: absolute; left: -2px; top: -2px; display: grid; grid-template-columns: repeat(2, 20px); gap: 2px; }
+.cap { font-size: 13px; color: #b8a589; margin: 6px 0 0; }
+
+/* candidates */
+.cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 0 32px; }
+.cand { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ui-hairline); }
+.cand .nm { flex: 0 0 86px; font-weight: 700; font-size: 14px; }
+.cand .opt { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 0 0 62px; }
+.cand .opt .pair { display: flex; align-items: flex-end; gap: 5px; }
+.cand .opt span { font-size: 11.5px; color: var(--ui-faint); }
+.cand .opt.pk span { color: var(--ui-gold); font-weight: 700; }
+.cand p { margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--ui-mute); flex: 1; }
+.cand p b { color: var(--ui-ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Condition icons</h1>
+  <p class="lede">One icon for each of the 31 conditions of the Token HUD's palette (<code>STATUS_GROUPS</code>), drawn in the Effect dock mockup's hand: one line on a 24 grid, 1.7 wide, round ends, no fill, the ink's color. Each picture is taken from what the condition does in Chapter 8 (and Chapter 4 for the Health States). Vulnerable, Prone and Grabbed are the dock mockup's own icons, unchanged.</p>
+
+  <ul class="rules">
+    <li><b>A small grammar, so a new condition can be drawn the same way:</b> a <b>slash</b> means "you can't" (see, Move); a <b>diamond</b> is an AP (the sheet's pip); a <b>▼</b> is a Bane (the Action card's mark); a <b>dashed or dotted outline</b> is a creature that isn't perceived well; a <b>boot</b> is your movement; a <b>crack</b> is something giving way (the shield for Vulnerable, the heart for Dying, the mind for Strained and Shattered).</li>
+    <li><b>Color:</b> ink only. The group already says harmful or helpful in the palette, and STYLE-3 keeps Boon and Bane in ink. One row at the end of the sheet shows the alternative (Harmful in the Bane ink, Helpful in the Boon ink) to judge it; I would leave it out.</li>
+    <li><b>The number</b> is the dock's badge, never part of the picture, so Vulnerable 1 and Vulnerable 3 are one icon.</li>
+  </ul>
+
+  <h2>The sheet, dark</h2>
+  <p class="note">The tile at 32 px with the name under it and, in grey, what the picture is. Where two candidates exist, this is the one I prefer; the others are under "Candidates".</p>
+  <div class="surface theme-dark" id="sheet-dark"></div>
+
+  <h2>Light</h2>
+  <div class="surface theme-light" id="sheet-light"></div>
+
+  <h2>At 20 px, with a number, and in the dock</h2>
+  <p class="note">The token's size (20 px: a 16 px drawing in the tile), the badge on the conditions that carry a value, and six of them in the dock's column beside the chat (the dock's 36 px tile).</p>
+  <div class="two">
+    <div><div class="surface theme-dark" id="small-dark"></div><div class="scene theme-dark" id="scene-dark" style="margin-top:14px"></div></div>
+    <div><div class="surface theme-light" id="small-light"></div><div class="scene theme-light" id="scene-light" style="margin-top:14px"></div></div>
+  </div>
+  <p class="cap">On the token: Bloodied, Vulnerable 2, Prone, Slowed 2. In the dock: Bloodied, Vulnerable 2, Prone, Slowed 2, Lingering 3, Taunted.</p>
+
+  <h2>Candidates</h2>
+  <p class="note">The conditions that were hard to draw, or where the name and the rule pull apart. Each shows two candidates at 32 and 20 px; <b>the one I prefer has the gold line</b> and is the one on the sheet.</p>
+  <div class="surface theme-dark"><div class="cands" id="cands"></div></div>
+
+  <h2>Rules I wasn't sure of</h2>
+  <ul class="rules">
+    <li><b>Hidden, Obscured, Unsensed</b> are, in Chapter 3, how one creature perceives another, not a state of the creature itself. As statuses on a token I drew them as "this creature is hard to perceive" (in mist, a broken outline, nothing but a question mark).</li>
+    <li><b>Dead</b> has no entry of its own in Chapter 8 or Chapter 4; a skull.</li>
+    <li><b>Leaning</b> comes from the glossary and the Lean card: Line of Effect and Cover counted from one of your corners, your own cover one level lower.</li>
+    <li><b>Lingering</b> has any subtype (a wound, a fire, holy light), but its key is <code>bleed</code>: I drew a drop inside a turning arrow ("again each turn"), not a flame.</li>
+    <li><b>Slowed, Quickened and Dazed are about AP, not Speed</b> (Hindered is the one that halves Speed). Slowed and Quickened are drawn as an AP diamond with − and + for that reason; the hourglass and the bolt are the candidates that follow the names.</li>
+  </ul>
+  <p class="note" style="margin-top:14px">To lift into the system: <code>ICON</code> in this page's script holds each icon's SVG markup keyed by the status id (<code>ALT</code> the second candidates); <code>P()</code> wraps it in the 24 grid's <code>&lt;svg&gt;</code>.</p>
+</div>
+
+<script>
+const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const EYE = '<path d="M2.5 12c2.6-4.2 5.8-6.3 9.5-6.3s6.9 2.1 9.5 6.3c-2.6 4.2-5.8 6.3-9.5 6.3S5.1 16.2 2.5 12z"/>';
+const BOOT = '<path d="M7 3h5v8.5l4.2 1.8c1.2.5 1.8 1.5 1.8 3.2V17H7z"/>';
+const AP = '<path d="M12 3.5l8.5 8.5-8.5 8.5L3.5 12z"/>';
+const FACE = '<circle cx="12" cy="12" r="8.5"/>';
+const BUST = '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c0-4 2.9-6 7-6s7 2 7 6"/>';
+
+/* The icons, keyed by the status id (module/statuspal.mjs STATUS_GROUPS). Inner SVG markup for the 24 grid. */
+const ICON = {
+  // Health
+  bloodied: '<path d="M12 3c3.2 4.3 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 2.8-6.7 6-11z"/><path d="M9.2 14.2a2.8 2.8 0 0 0 2.4 2.7"/>',
+  dead: '<path d="M5.5 11a6.5 6.5 0 0 1 13 0c0 2.3-.9 3.7-2.2 4.7V19.5H7.7v-3.8C6.4 14.7 5.5 13.3 5.5 11z"/><circle cx="9.5" cy="11.5" r="1.4"/><circle cx="14.5" cy="11.5" r="1.4"/><path d="M10.5 19.5v-2M13.5 19.5v-2"/>',
+  desperate: '<circle cx="9" cy="5.5" r="2"/><path d="M9 8v6.5l4.5 1v5M9 14.5l-2 6H3.5M9 10.5l4-1.5M12.3 7.3l2 2M13.7 8.3l5.8-5.8"/>',
+  dying: '<path d="M12 20.5C6 16 3.5 12.8 3.5 9.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8.5 1.6c0 3.6-2.5 6.8-8.5 11.3z"/><path d="M12 7.6l-1.8 3.2 3 1.7-1.7 3"/>',
+  shattered: '<circle cx="12" cy="12" r="8.5"/><path d="M11 11l1.6-3.6-1.2-3.8M11 11l4.2 1.6 5.2-1.2M11 11l-2.4 3.2.8 6M11 11l-3.6-1.6-3.8.8M15.2 12.6l1.6 5.4"/>',
+  strained: '<circle cx="12" cy="9" r="5.5"/><path d="M4.5 21c0-3.3 3-4.8 7.5-4.8s7.5 1.5 7.5 4.8M12.3 3.5l-1.3 2.8 2.4 1.7-1.4 2.8"/>',
+  unconscious: '<circle cx="10.5" cy="13.5" r="7"/><path d="M6.8 13q1.3 1.4 2.6 0M11.6 13q1.3 1.4 2.6 0M9.3 17.2h2.4M17 2.8h4l-4 5h4"/>',
+  // Movement
+  grabbed: '<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V7a1.5 1.5 0 0 1 3 0v8c0 4-2 6-5 6s-4-1-6-5l-1-3c0-1 2-2 3 0z"/>',
+  hindered: BOOT + '<path d="M3 20.5c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0"/>',
+  immobilized: BOOT + '<path d="M3 21L21 3"/>',
+  leaning: '<path d="M3.5 3h6.5v18H3.5z"/><circle cx="13.6" cy="7.6" r="2.6"/><path d="M12.6 10.6L10 16M18 7.6h3.5M19.7 5.8l1.8 1.8-1.8 1.8"/>',
+  prone: '<circle cx="5" cy="14" r="2"/><path d="M8 15h8l4 3M12 15l3-4M3 20h18"/>',
+  slowed: AP + '<path d="M8.5 12h7"/>',
+  squeezing: '<path d="M4 3v18M20 3v18"/><circle cx="12" cy="6.5" r="2"/><path d="M12 9v11M6.5 9.5l2.2 2.5-2.2 2.5M17.5 9.5L15.3 12l2.2 2.5"/>',
+  // Senses
+  blinded: EYE + '<circle cx="12" cy="12" r="2.6"/><path d="M4.5 20.5l15-17"/>',
+  "half-blinded": '<path d="M2.5 12.5c3-1.7 6-2.5 9.5-2.5s6.5.8 9.5 2.5c-2.6 3.8-5.8 5.7-9.5 5.7s-6.9-1.9-9.5-5.7z"/><path d="M9.5 10.4a2.6 2.6 0 1 0 5 0M4 8.5c2.6-1.7 5.2-2.5 8-2.5s5.4.8 8 2.5"/>',
+  hidden: '<g stroke-dasharray="2.3 2.7">' + BUST + '</g>',
+  obscured: '<circle cx="12" cy="7.5" r="3.6"/><path d="M4 14.5c1.7-1.2 3.3-1.2 5 0s3.3 1.2 5 0M8 17.5c1.7-1.2 3.3-1.2 5 0s3.3 1.2 5 0 1.7-.6 2.5-.6M3.5 20.5c1.7-1.2 3.3-1.2 5 0s3.3 1.2 5 0"/>',
+  unsensed: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="0.1 3.460"/><path d="M9.6 9.7a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9M12 16.7v.1"/>',
+  // Harmful
+  daunted: FACE + '<circle cx="9" cy="10.8" r="1.2"/><circle cx="15" cy="10.8" r="1.2"/><path d="M6.8 8.2l2.7-1.4M17.2 8.2l-2.7-1.4"/><ellipse cx="12" cy="16" rx="1.9" ry="2.3"/>',
+  dazed: '<path d="M12 12a1.5 1.5 0 0 1 3 0a3 3 0 0 1-6 0a4.5 4.5 0 0 1 9 0a6 6 0 0 1-12 0a7.5 7.5 0 0 1 13.5-4.5"/>',
+  exhausted: '<circle cx="16" cy="6.5" r="2.2"/><path d="M14 8.6c-3.5 1-5.5 3.4-5.5 6.9v6M8.5 15.5l3.5 2.3v3.7M13.2 9.5l1.3 7M20.3 2.3l.6 1.5M22 6.8l-1.6-.3"/>',
+  imperiled: '<path d="M2.5 6.5H11v15"/><circle cx="17.6" cy="10.5" r="2"/><path d="M11.5 6.5l3.3 5.3.4 5.2-1.7 4M15.2 17l2.6 3.5M13.5 6.5l1.3 5.3"/>',
+  bleed: '<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1M18 2.4V6h-3.6"/><path d="M12 7.8c1.7 2.3 2.9 3.7 2.9 5.4a2.9 2.9 0 0 1-5.8 0c0-1.7 1.2-3.1 2.9-5.4z"/>',
+  pressed: '<path d="M20 3.5l-9.5 9.5M7.5 10.5l5 5M10 13l-4.5 4.5"/><circle cx="4.6" cy="18.4" r=".9"/><path d="M14.5 16.5h6.5l-3.250 4.5z"/>',
+  sickened: FACE + '<path d="M7.5 9.5l2.5 1.2M16.5 9.5L14 10.7M7.5 16c1.5-1.6 3 1.6 4.5 0s3-1.6 4.5 0"/>',
+  staggered: '<circle cx="8.5" cy="5.5" r="2"/><path d="M9.3 8l2.2 7-4 6M11.5 15l4.5 5.5M10 10.3l-5.5.7M10 10.3l5-2.3M18.5 4.5l2-1.5M19 8.5h2.5M18.5 12.5l2 1.5"/>',
+  taunted: '<circle cx="12" cy="12" r="6"/><path d="M12 2.5v4.5M12 17v4.5M2.5 12H7M17 12h4.5"/><circle cx="12" cy="12" r="1"/>',
+  vulnerable: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M13 7l-3 4 3 2-2 4"/>',
+  // Helpful
+  empowered: '<rect x="3.5" y="8.5" width="12" height="12" rx="2"/><path d="M6.5 17.5v.010M9.5 14.5v.010M12.5 11.5v.010M19 2v6M16 5h6"/>',
+  quickened: AP + '<path d="M8.5 12h7M12 8.5v7"/>'
+};
+/* The second candidates. */
+const ALT = {
+  desperate: '<path d="M12 21.5v-4.5M8 17h8M10.2 17V9l1.8 2.2 1.8-3.2v9M10.7 5.5l1.3-3.5 1.3 3.5"/>',
+  dying: '<path d="M12 20.5C6 16 3.5 12.8 3.5 9.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8.5 1.6c0 3.6-2.5 6.8-8.5 11.3z"/><path d="M6.5 12.5h2.3l1.5-3 2 5.5 1.2-2.5h4"/>',
+  strained: '<path d="M8.5 10.3H4.2a1.7 1.7 0 0 0 0 3.4h4.3M15.5 10.3h4.3a1.7 1.7 0 0 1 0 3.4h-4.3M8.5 12h7M8.5 10.3l2.2-2.6M8.5 13.7l2 2.4M15.5 10.3l-1.8-2.4M15.5 13.7l-2.2 2.6"/>',
+  unconscious: '<path d="M4 6h8l-8 11h8M15 11h5.5L15 18.5h5.5"/>',
+  immobilized: '<circle cx="7.5" cy="7.5" r="4"/><ellipse cx="12.3" cy="12.3" rx="1.5" ry="2.3" transform="rotate(-45 12.3 12.3)"/><ellipse cx="15.3" cy="15.3" rx="1.5" ry="2.3" transform="rotate(-45 15.3 15.3)"/><path d="M17 17l1.5 1.5M14.5 20.5h7"/>',
+  leaning: '<path d="M4 3h8v8H4zM4 7l4-4M4 11l8-8M8 11l4-4"/><path d="M4 11v9h8v-9"/><circle cx="12" cy="11" r="1.3"/><path d="M13.5 9.5l6.5-6.5M16.5 3h3.5v3.5"/>',
+  slowed: '<path d="M7 3h10M7 21h10M8.5 3c0 5 3.5 6 3.5 9s-3.5 4-3.5 9M15.5 3c0 5-3.5 6-3.5 9s3.5 4 3.5 9M10.5 18.5h3"/>',
+  hidden: '<path d="M12 2.5c-4.2 0-7 3.2-7 8V21h14V10.5c0-4.8-2.8-8-7-8z"/><path d="M8.5 21v-9.5a3.5 3.5 0 0 1 7 0V21"/>',
+  daunted: '<path d="M5 3c0 3.5 1 5 2.5 6-1 1.5-1.5 3.2-1.5 5 0 3.8 2.5 6.5 6 6.5s6-2.7 6-6.5c0-1.8-.5-3.5-1.5-5C18 8 19 6.5 19 3"/><path d="M8.5 12.5l2.5 1.5M15.5 12.5L13 14M10 17.5h4"/>',
+  dazed: AP + '<path d="M5 19L19 5"/>',
+  exhausted: '<path d="M8.5 21v-5h7v5M6 21h12M12 16v-1.5"/><path d="M12 8.5c1.1 1.4 1.8 2.2 1.8 3.2a1.8 1.8 0 0 1-3.6 0c0-1 .7-1.8 1.8-3.2z"/><path d="M12 6c-1.2-1 1.2-2 0-3.5"/>',
+  bleed: '<path d="M4 5.5c5 0 12 3 16 8M7.5 9.5v2.5M12 11.5V17M16.5 14.5V18"/><circle cx="7.5" cy="14.5" r=".7"/><circle cx="12" cy="19.5" r=".7"/><circle cx="16.5" cy="20.5" r=".7"/>',
+  pressed: '<circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v4.5M9.8 5l2.2 2.2L14.2 5M2.5 12H7M5 9.8L7.2 12 5 14.2M21.5 12H17M19 9.8L16.8 12l2.2 2.2M12 21.5V17M9.8 19l2.2-2.2 2.2 2.2"/>',
+  sickened: '<path d="M10 3h4M10.5 3v5l-4.7 9.2A2 2 0 0 0 7.6 20h8.8a2 2 0 0 0 1.8-2.8L13.5 8V3M4 20.5l16-17"/>',
+  staggered: '<path d="M9.5 13.5L5 9l4.5-4.5M5 9h8.5a5.5 5.5 0 0 1 0 11H11M4 21L20.5 3.5"/>',
+  taunted: FACE + '<circle cx="9" cy="11.5" r="1.1"/><circle cx="15" cy="11.5" r="1.1"/><path d="M6.8 8l3.2 1.6M17.2 8L14 9.6M9 16.8q3-2.4 6 0"/>',
+  empowered: '<path d="M12 2.5V15M8.5 15h7M12 15v6M5.5 5.5l2 1.5M18.5 5.5l-2 1.5M4.5 10.5H7M19.5 10.5H17"/>',
+  quickened: '<path d="M13 2.5L5.5 13.5H11l-1 8 7.5-11H12z"/>'
+};
+
+const NAME = { bloodied: "Bloodied", dead: "Dead", desperate: "Desperate", dying: "Dying", shattered: "Shattered", strained: "Strained", unconscious: "Unconscious",
+  grabbed: "Grabbed", hindered: "Hindered", immobilized: "Immobilized", leaning: "Leaning", prone: "Prone", slowed: "Slowed", squeezing: "Squeezing",
+  blinded: "Blinded", "half-blinded": "Half-blinded", hidden: "Hidden", obscured: "Obscured", unsensed: "Unsensed",
+  daunted: "Daunted", dazed: "Dazed", exhausted: "Exhausted", imperiled: "Imperiled", bleed: "Lingering", pressed: "Pressed", sickened: "Sickened", staggered: "Staggered", taunted: "Taunted", vulnerable: "Vulnerable",
+  empowered: "Empowered", quickened: "Quickened" };
+/* What the picture is (the grey line under the name). */
+const WHY = { bloodied: "a drop of blood", dead: "a skull", desperate: "on one knee, sword still up", dying: "a heart giving way", shattered: "a mind in pieces", strained: "a mind cracking", unconscious: "eyes shut, out",
+  grabbed: "a hand closing", hindered: "a boot in mire", immobilized: "a boot, struck: no Move", leaning: "a head past the wall's edge", prone: "lying on the ground", slowed: "an AP, minus", squeezing: "pressed between two walls",
+  blinded: "an eye, struck", "half-blinded": "an eye half shut", hidden: "a broken outline", obscured: "a figure in mist", unsensed: "nothing but a guess",
+  daunted: "a face in fear", dazed: "the head spinning", exhausted: "slumped, spent", imperiled: "hanging from the ledge", bleed: "damage, again each turn", pressed: "a Strike with a Bane", sickened: "a queasy face", staggered: "reeling, off balance", taunted: "locked on one target", vulnerable: "a cracked shield",
+  empowered: "a die more", quickened: "an AP, plus" };
+const STATUS_GROUPS = [
+  { key: "health", label: "Health", ids: ["bloodied", "dead", "desperate", "dying", "shattered", "strained", "unconscious"] },
+  { key: "movement", label: "Movement", ids: ["grabbed", "hindered", "immobilized", "leaning", "prone", "slowed", "squeezing"] },
+  { key: "senses", label: "Senses", ids: ["blinded", "half-blinded", "hidden", "obscured", "unsensed"] },
+  { key: "harmful", label: "Harmful", ids: ["daunted", "dazed", "exhausted", "imperiled", "bleed", "pressed", "sickened", "staggered", "taunted", "vulnerable"] },
+  { key: "helpful", label: "Helpful", ids: ["empowered", "quickened"] }
+];
+const VAL = { vulnerable: 2, slowed: 2, bleed: 3, pressed: 1, quickened: 1, exhausted: 2, dazed: 1, sickened: 1 };
+
+const tile = (d, { size = "", val = 0, cls = "", label = "" } = {}) =>
+  `<div class="fx-icon ${size} ${cls}" role="img" aria-label="${label}">${P(d)}${val ? `<span class="fx-val">${val}</span>` : ""}</div>`;
+
+// the sheet
+for (const theme of ["dark", "light"]) {
+  const el = document.getElementById(`sheet-${theme}`);
+  el.innerHTML = STATUS_GROUPS.map(g => `<div class="grp"><h3>${g.label}<small>${g.ids.length}</small></h3><div class="tiles">${
+    g.ids.map(id => `<div class="cell">${tile(ICON[id], { label: NAME[id] })}<span class="nm">${NAME[id]}</span>${theme === "dark" ? `<span class="why">${WHY[id]}</span>` : ""}</div>`).join("")}</div></div>`).join("")
+    + (theme === "dark" ? `<div class="grp"><h3>Color<small>the alternative</small></h3><div class="tiles" style="gap:6px;align-items:center">${
+      ["daunted", "dazed", "exhausted", "imperiled", "bleed", "pressed", "sickened", "staggered", "taunted", "vulnerable"].map(id => tile(ICON[id], { cls: "bane", label: NAME[id] })).join("")}<span style="width:10px"></span>${
+      ["empowered", "quickened"].map(id => tile(ICON[id], { cls: "boon", label: NAME[id] })).join("")}</div></div>` : "");
+}
+// 20 px, badges, the dock
+const all = STATUS_GROUPS.flatMap(g => g.ids);
+for (const theme of ["dark", "light"]) {
+  document.getElementById(`small-${theme}`).innerHTML =
+    `<div class="strip"><span class="lab">20 px</span>${STATUS_GROUPS.map(g => g.ids.map(id => tile(ICON[id], { size: "s20", label: NAME[id] })).join("")).join('<span class="gap"></span>')}</div>
+     <div class="strip" style="gap:14px"><span class="lab">With a number</span>${Object.keys(VAL).map(id => tile(ICON[id], { val: VAL[id], label: `${NAME[id]} ${VAL[id]}` })).join("")}</div>
+     <div class="strip" style="gap:12px"><span class="lab">At 20 px</span>${Object.keys(VAL).map(id => tile(ICON[id], { size: "s20", val: VAL[id], label: `${NAME[id]} ${VAL[id]}` })).join("")}</div>`;
+  const dock = ["bloodied", "vulnerable", "prone", "slowed", "bleed", "taunted"];
+  document.getElementById(`scene-${theme}`).innerHTML =
+    `<div class="token"><div class="on">${dock.slice(0, 4).map(id => tile(ICON[id], { size: "s20", val: VAL[id], label: NAME[id] })).join("")}</div></div>
+     <div class="sidebar">${"<i></i>".repeat(9)}<span>Chat</span></div>
+     <div class="dock">${dock.map(id => tile(ICON[id], { size: "s36", val: VAL[id], label: NAME[id] })).join("")}</div>`;
+}
+// candidates
+const CAND = [
+  ["desperate", "On one knee, the sword up", "A broken sword", "Down and still fighting. The kneeling figure says both halves; the broken sword reads as disarmed."],
+  ["dying", "A cracked heart", "A heart, the pulse going flat", "The body's side of Down (Shattered is the mind's). The crack is the same crack as Vulnerable's shield and reads at 20 px; the pulse line turns to noise there."],
+  ["strained", "A head with a crack", "A rope fraying", "\"Your mind frays.\" The cracked head says mind (Resolve) and is one step before Shattered; the rope is the word itself but is hard to read small."],
+  ["unconscious", "Eyes shut, a small Z", "Zz alone", "Zz alone is sleep; the shut eyes make it \"out\"."],
+  ["immobilized", "A boot, struck through", "A shackle and chain", "You can't use Move Actions. The slash is the same \"can't\" as Blinded's eye; the shackle is the classic picture but is small at 20 px."],
+  ["leaning", "Side view: a head past the wall", "Top view: the ray from your corner", "The top view is the rule (Line of Effect from one of your corners) and the book's diagram, but needs a second look; the head past the wall is read at once."],
+  ["slowed", "An AP diamond, minus", "An hourglass", "Slowed takes AP, not Speed: the diamond says so and keeps it apart from Hindered. The hourglass follows the name."],
+  ["quickened", "An AP diamond, plus", "A bolt", "The pair of Slowed. The bolt follows the name, and is the livelier picture."],
+  ["dazed", "A spiral", "An AP diamond, struck", "Dazed takes AP now. The struck diamond says the rule but sits too close to Slowed's; the spiral is the picture everyone knows."],
+  ["hidden", "A broken outline", "A hood", "With Obscured (mist) and Unsensed (dots and a question mark) the broken outline makes a scale of three; the hood is the better picture alone."],
+  ["daunted", "A face in fear", "The source's glare", "Fear of one creature. The glare shows the source, but reads as anger, which is Taunted's ground."],
+  ["taunted", "A reticle: one target", "An angry face", "Your Actions against anyone else take a Bane: you are locked on one creature. The angry face reads as rage."],
+  ["exhausted", "A slumped figure", "A candle burned down", "Speed, rolls and Resolve all drop. The figure is literal; the candle is quieter but could be a light source."],
+  ["bleed", "A drop in a turning arrow", "A cut that drips", "Lingering: damage at the end of each turn. The arrow says \"again each turn\" and keeps it apart from Bloodied's drop; the cut is bleeding only, and a Lingering can be fire."],
+  ["pressed", "A sword with a ▼", "Arrows closing in", "Your [Strike] Actions take Pressure Banes: a Strike and the Bane's mark. The arrows are the word \"pressed\" but say nothing of Strikes."],
+  ["sickened", "A queasy face", "A flask, struck", "The flask is half of the rule (no potions) and misses the Banes on Body and Instinct Saves."],
+  ["staggered", "A figure reeling", "A reaction arrow, struck", "You can't use Reactions. The struck arrow is the rule but needs learning; the figure is the name."],
+  ["empowered", "A die and a spark", "A blade with rays", "1d6! more on your first damage each turn: a die more. The blade leaves out spells."]
+];
+document.getElementById("cands").innerHTML = CAND.map(([id, a, b, why]) => `<div class="cand"><span class="nm">${NAME[id]}</span>
+  <div class="opt pk"><div class="pair">${tile(ICON[id], { cls: "pick", label: a })}${tile(ICON[id], { size: "s20", label: a })}</div><span>A</span></div>
+  <div class="opt"><div class="pair">${tile(ALT[id], { label: b })}${tile(ALT[id], { size: "s20", label: b })}</div><span>B</span></div>
+  <p><b>A:</b> ${a}. <b>B:</b> ${b}. ${why}</p></div>`).join("");
+</script>
+</body>
+</html>
