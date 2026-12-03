@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roll Dialog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* Tokens: copied from foundry/twod12/styles/tokens.css (only the ones used here). No color of this page's own. */
+.theme-dark {
+  --ui-bg:#16110e; --ui-panel:#1f1813; --ui-panel-2:#282019; --ui-band:#32271e; --ui-hover:rgba(239,230,213,.06);
+  --ui-border:#56432c; --ui-hairline:rgba(168,133,64,.28); --ui-rule-gold:#a88540;
+  --ui-ink:#efe6d5; --ui-mute:#b8a589; --ui-faint:#98866c; --ui-gold:#d1ad62; --ui-ok-ink:#8fd1a8;
+  --ui-warn-border:#b87a38; --ui-warn-bg:rgba(184,122,56,.12); --ui-warn-ink:#e8c391;
+  --ui-btn-primary-bg:#7d5b1f; --ui-btn-primary-hover:#916a24; --ui-btn-primary-ink:#f5ecd8;
+  --ui-btn-secondary-bg:#32271e; --ui-btn-secondary-hover:#3f3126; --ui-btn-secondary-border:#665036;
+  --ui-ap-ink:#9ebee8; --ui-vig-ink:#e0968f; --ui-res-ink:#b2c8ed; --ui-boon:#9ebee8; --ui-bane:#e0968f;
+  --ui-t1-bg:#9a5d1c; --ui-t1-tint:rgba(154,93,28,.24); --ui-t1-ink:#f5ecd8;
+  --ui-t2-bg:#21634a; --ui-t2-tint:rgba(33,99,74,.24); --ui-t2-ink:#f5ecd8;
+  --ui-t3-bg:#275585; --ui-t3-tint:rgba(39,85,133,.26); --ui-t3-ink:#f5ecd8;
+  --ui-crit-border:#c9a14a; --ui-crit-tint:rgba(133,97,26,.24);
+  --ui-fq-atwill:#4f7d32; --ui-fq-round:#356496; --ui-fq-turn:#247878; --ui-fq-encounter:#943b36;
+  --ui-rk-standard:#75271b; --ui-rk-minion:#4d545c; --ui-rk-elite:#523466;
+  color-scheme: dark;
+}
+.theme-light {
+  --ui-bg:#e8ddc6; --ui-panel:#f4ebd8; --ui-panel-2:#e7d9ba; --ui-band:#dacaa1; --ui-hover:rgba(36,25,15,.06);
+  --ui-border:#9c814c; --ui-hairline:rgba(125,91,31,.28); --ui-rule-gold:#78571e;
+  --ui-ink:#24190f; --ui-mute:#594631; --ui-faint:#715c44; --ui-gold:#735016; --ui-ok-ink:#1e5e44;
+  --ui-warn-border:#9e5c14; --ui-warn-bg:rgba(158,92,20,.12); --ui-warn-ink:#6e3c09;
+  --ui-btn-primary-bg:#7d5b1f; --ui-btn-primary-hover:#916a24; --ui-btn-primary-ink:#f7f0e0;
+  --ui-btn-secondary-bg:#e7d9ba; --ui-btn-secondary-hover:#dacaa1; --ui-btn-secondary-border:#8c703c;
+  --ui-ap-ink:#244775; --ui-vig-ink:#7d2923; --ui-res-ink:#2a4473; --ui-boon:#244775; --ui-bane:#852b25;
+  --ui-t1-bg:#9e5c14; --ui-t1-tint:rgba(158,92,20,.16); --ui-t1-ink:#f7f0e0;
+  --ui-t2-bg:#1e5e44; --ui-t2-tint:rgba(30,94,68,.16); --ui-t2-ink:#f7f0e0;
+  --ui-t3-bg:#214e7d; --ui-t3-tint:rgba(33,78,125,.16); --ui-t3-ink:#f7f0e0;
+  --ui-crit-border:#b88a28; --ui-crit-tint:rgba(138,98,20,.18);
+  --ui-fq-atwill:#3f6626; --ui-fq-round:#265280; --ui-fq-turn:#1b6363; --ui-fq-encounter:#852e29;
+  --ui-rk-standard:#75271b; --ui-rk-minion:#4d545c; --ui-rk-elite:#523466;
+  color-scheme: light;
+}
+body { --ui-font-display:"Source Serif 4",Georgia,serif; --ui-font-body:"Source Sans 3",system-ui,sans-serif;
+  margin:0; background:var(--ui-bg); color:var(--ui-ink); font:400 14px/1.45 var(--ui-font-body); }
+button { font-family:inherit; color:inherit; }
+
+/* ---------- the page ---------- */
+.page { max-width:1240px; margin:0 auto; padding:20px 16px 70px; }
+.top { display:flex; align-items:baseline; gap:12px; border-bottom:1px solid var(--ui-rule-gold); padding-bottom:8px; }
+.top h1 { font:700 24px/1.2 var(--ui-font-display); margin:0; flex:1; }
+.pbtn { height:26px; padding:0 10px; border:1px solid var(--ui-btn-secondary-border); background:var(--ui-btn-secondary-bg); color:var(--ui-ink); border-radius:2px; font:600 13px/24px var(--ui-font-body); cursor:pointer; }
+.pbtn[aria-pressed="true"] { background:var(--ui-btn-primary-bg); color:var(--ui-btn-primary-ink); border-color:transparent; }
+.page > p, .lede p { max-width:86ch; color:var(--ui-mute); margin:8px 0; }
+.page p b { color:var(--ui-ink); }
+blockquote { margin:8px 0; padding-left:10px; border-left:2px solid var(--ui-rule-gold); color:var(--ui-ink); font-style:italic; max-width:86ch; }
+.pick { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:14px 0 0; }
+.pick > span { width:74px; font-weight:600; color:var(--ui-mute); }
+.what { max-width:86ch; margin:12px 0 0; padding:8px 0 0; border-top:1px solid var(--ui-hairline); }
+.what h2 { font:700 19px/1.25 var(--ui-font-display); margin:0 0 2px; }
+.what p { margin:4px 0; color:var(--ui-mute); }
+.what p b { color:var(--ui-ink); }
+.scn { color:var(--ui-mute); max-width:86ch; margin:6px 0 0; font-size:13.5px; }
+.scn b { color:var(--ui-ink); }
+.stage { display:flex; gap:22px; align-items:flex-start; margin-top:16px; overflow-x:auto; padding-bottom:12px; }
+.stage .col { flex:none; }
+.stage .col > h3 { font:700 14px/1.3 var(--ui-font-body); margin:0 0 6px; }
+.legend { margin-top:26px; border-top:1px solid var(--ui-hairline); padding-top:8px; max-width:86ch; }
+.legend h2 { font:700 16px/1.25 var(--ui-font-display); margin:0 0 4px; }
+.legend table { border-collapse:collapse; font-size:13.5px; }
+.legend td { padding:3px 14px 3px 0; border-bottom:1px solid var(--ui-hairline); vertical-align:top; }
+.legend td:first-child { font-weight:600; white-space:nowrap; }
+.legend td + td { color:var(--ui-mute); }
+
+/* ---------- the window (Foundry's frame, 580 px as rollwindow.mjs) ---------- */
+.win { width:580px; background:var(--ui-bg); border:1px solid var(--ui-border); border-radius:4px; box-shadow:0 8px 26px rgba(0,0,0,.32);
+  font:400 12.5px/1.38 var(--ui-font-body); color:var(--ui-ink); font-variant-numeric:lining-nums tabular-nums; }
+.win.wide { width:700px; }
+.win-h { display:flex; align-items:center; height:30px; padding:0 10px; background:var(--ui-band); border-bottom:1px solid var(--ui-rule-gold); font-weight:600; border-radius:3px 3px 0 0; }
+.win-h i { margin-left:auto; font-style:normal; color:var(--ui-mute); }
+.win-b { padding:10px 12px; }
+.bar { display:flex; align-items:center; gap:10px; padding:8px 12px; border-top:1px solid var(--ui-border); background:var(--ui-panel); border-radius:0 0 3px 3px; }
+.bar .mode { height:26px; padding:0 8px; border:1px solid var(--ui-btn-secondary-border); border-radius:2px; background:var(--ui-btn-secondary-bg); font:400 12px/24px var(--ui-font-body); white-space:nowrap; }
+.bar .live { flex:1; min-width:0; font-size:13px; color:var(--ui-mute); }
+.bar .live b { color:var(--ui-ink); }
+.go { height:28px; padding:0 16px; border:0; border-radius:2px; background:var(--ui-btn-primary-bg); color:var(--ui-btn-primary-ink); font:700 13px/28px var(--ui-font-body); cursor:pointer; white-space:nowrap; }
+.go:hover { background:var(--ui-btn-primary-hover); }
+.warnline { margin:0 12px 6px; font-size:12px; color:var(--ui-warn-ink); }
+
+/* game words: a color only for a meaning */
+.up { color:var(--ui-boon); } .down { color:var(--ui-bane); } .gold { color:var(--ui-gold); }
+.sym { width:11px; height:11px; fill:currentColor; flex:none; vertical-align:-1px; }
+.am { font-weight:700; white-space:nowrap; }
+.am.boon, .am.fav { color:var(--ui-boon); } .am.bane, .am.doom { color:var(--ui-bane); } .am.emp, .am.dmg, .am.cost { color:var(--ui-gold); }
+.pv { color:var(--ui-vig-ink); } .pr { color:var(--ui-res-ink); } .sub { color:var(--ui-gold); font-weight:600; }
+.tr { font-weight:600; } .nm { font-weight:700; }
+.mut { color:var(--ui-mute); } .fnt { color:var(--ui-faint); }
+.struck { text-decoration:line-through; } .am.gone { color:var(--ui-faint); }
+
+/* ---------- the Action card (the dialog's card part today: cardHtml) ---------- */
+.cd { border-bottom:1px solid var(--ui-border); padding-bottom:7px; }
+.cd-head { display:flex; align-items:baseline; gap:0 10px; margin-bottom:2px; }
+.cd-name { flex:1; margin:0; font:700 18px/1.1 var(--ui-font-display); font-variant:small-caps; letter-spacing:.03em; }
+.fq { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; color:var(--ui-mute); font-size:11.5px; font-weight:600; }
+.fq::before { content:""; width:6.5px; height:6.5px; border-radius:1px; transform:rotate(45deg); background:var(--fq, var(--ui-rule-gold)); }
+.vers { display:inline-flex; gap:3px; }
+.vers button { height:22px; padding:0 9px; border:1px solid var(--ui-btn-secondary-border); background:transparent; border-radius:2px; font:600 12px/20px var(--ui-font-body); cursor:pointer; }
+.vers button[aria-pressed="true"] { background:var(--ui-btn-primary-bg); color:var(--ui-btn-primary-ink); border-color:transparent; }
+.cd-flavor { font:italic 400 12.5px/1.38 var(--ui-font-display); color:var(--ui-mute); margin-bottom:4px; }
+.cd-traits { font-size:11.5px; font-weight:700; padding-bottom:4px; margin-bottom:4px; border-bottom:1px solid var(--ui-rule-gold); }
+.cd-traits i { font-style:normal; margin:0 .42em; color:var(--ui-faint); }
+.cd-grid { display:flex; justify-content:space-between; flex-wrap:wrap; gap:2px 1.2rem; margin-bottom:3px; font-size:12px; }
+.cd-l { margin:2px 0; }
+.cd-l > b::after { content:":"; } .cd-l > b { margin-right:.3em; }
+.cd-tiers { margin:6px 0; border-top:1px solid var(--ui-hairline); border-bottom:1px solid var(--ui-hairline); }
+.cd-tier { display:grid; grid-template-columns:5.1rem minmax(0,1fr); gap:.55rem; align-items:center; padding:4px 6px 4px 8px; border-left:3px solid transparent; }
+.cd-tier + .cd-tier { border-top:1px solid var(--ui-hairline); }
+.cd-tier > b { font:700 12px/1.2 var(--ui-font-display); font-variant:small-caps; letter-spacing:.03em; }
+.cd-tier.t1 { border-left-color:var(--ui-t1-bg); } .cd-tier.t2 { border-left-color:var(--ui-t2-bg); } .cd-tier.t3 { border-left-color:var(--ui-t3-bg); }
+.chg { color:var(--ui-ok-ink); font-weight:600; }
+.chg small { font-weight:400; }
+
+/* the ladder (today's: totals against the Defense, the chance beside) */
+.ladder { display:flex; flex:1; min-width:0; border-radius:2px; overflow:hidden; font-size:11px; font-weight:600; }
+.ladder span { flex:1; padding:2px 5px; white-space:nowrap; text-align:center; }
+.ladder .t1 { background:var(--ui-t1-bg); color:var(--ui-t1-ink); } .ladder .t2 { background:var(--ui-t2-bg); color:var(--ui-t2-ink); } .ladder .t3 { background:var(--ui-t3-bg); color:var(--ui-t3-ink); }
+.def { font-weight:700; white-space:nowrap; padding:1px 6px; border:1px solid var(--ui-border); border-radius:2px; font-size:12px; }
+.tok { width:24px; height:24px; border-radius:50%; flex:none; display:inline-flex; align-items:center; justify-content:center; font:700 11px/1 var(--ui-font-body); color:var(--ui-btn-primary-ink); background:var(--tk, var(--ui-rk-standard)); border:1px solid var(--ui-border); }
+.cnt { font-size:12px; font-weight:700; white-space:nowrap; }
+
+/* the quick buttons (today's row, kept by every option under its own heading) */
+.quick { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.quick > span { color:var(--ui-mute); font-size:12px; margin-right:2px; }
+.qb { display:inline-flex; align-items:center; gap:4px; height:24px; padding:0 7px; border:1px solid var(--ui-border); border-radius:2px; background:var(--ui-panel); font:600 11.5px/22px var(--ui-font-body); cursor:pointer; white-space:nowrap; }
+.qb:hover { background:var(--ui-hover); }
+.qb.txt { border:0; background:none; color:var(--ui-mute); margin-left:auto; }
+.qb[aria-pressed="true"] { background:var(--ui-btn-primary-bg); color:var(--ui-btn-primary-ink); border-color:transparent; }
+.am.dmg, .am.ign, .am.cost, .am.gives { white-space:normal; color:var(--ui-gold); }
+
+/* ---------- Today and A: chips ---------- */
+.roll { display:flex; flex-direction:column; gap:7px; margin-top:8px; }
+.chips { display:flex; flex-wrap:wrap; gap:4.5px; align-items:center; }
+.chip { display:inline-flex; align-items:stretch; border:1px solid var(--ui-border); border-radius:2px; background:var(--ui-panel); font-size:11.5px; font-weight:600; line-height:1.25; }
+.chip > button { display:inline-flex; align-items:center; gap:5px; padding:2px 6px; border:0; background:none; font:inherit; cursor:pointer; }
+.chip > button.i { padding:0 6px; color:var(--ui-mute); border-left:1px solid var(--ui-hairline); font-weight:400; }
+.chip.buff.on { border-color:color-mix(in srgb, var(--ui-boon) 50%, var(--ui-border)); background:color-mix(in srgb, var(--ui-boon) 10%, var(--ui-panel)); }
+.chip.debuff.on { border-color:color-mix(in srgb, var(--ui-bane) 50%, var(--ui-border)); background:color-mix(in srgb, var(--ui-bane) 10%, var(--ui-panel)); }
+.chip.gold.on { border-color:var(--ui-rule-gold); background:var(--ui-crit-tint); color:var(--ui-ink); }
+.chip.off { border-style:dashed; } .chip.off .cn { text-decoration:line-through; color:var(--ui-mute); }
+.chip.choice { border-style:dashed; }
+.chip.na { opacity:.45; border-style:dotted; }
+.chip.lim { border-style:dashed; }
+.chip .wh { font-weight:400; color:var(--ui-mute); }
+.chip .tag { font-size:10.5px; font-weight:600; color:var(--ui-gold); }
+.offtog { margin-left:auto; border:0; background:none; color:var(--ui-mute); font:600 11.5px var(--ui-font-body); cursor:pointer; }
+.drawer { display:flex; flex-wrap:wrap; gap:4.5px; padding:5px 8px; background:var(--ui-panel); border-left:2px solid var(--ui-border); }
+.cbox { border-top:1px solid var(--ui-hairline); padding-top:6px; }
+.c1 { display:flex; align-items:center; gap:8px; }
+.c1 > b { white-space:nowrap; }
+.cline { display:flex; align-items:center; gap:7px; width:100%; }
+.cline .cdice { margin-left:auto; color:var(--ui-mute); font-size:12px; white-space:nowrap; }
+.copen { border:0; background:none; cursor:pointer; padding:0; font:inherit; display:flex; align-items:center; gap:7px; flex:1; min-width:0; text-align:left; }
+.cin { margin:5px 0 2px 31px; display:flex; flex-direction:column; gap:6px; }
+/* A: what doesn't apply, written out (in the place of the drawer) */
+.anot { border-top:1px solid var(--ui-hairline); padding-top:5px; font-size:12px; color:var(--ui-mute); }
+.anot > b { display:block; font-weight:600; color:var(--ui-faint); margin-bottom:1px; }
+.anot div { padding:1px 0; }
+.anot .nm { color:var(--ui-ink); font-weight:600; }
+.adet { border-left:2px solid var(--ui-rule-gold); background:var(--ui-hover); padding:5px 9px; font-size:12px; }
+.adet .src { color:var(--ui-mute); }
+.adet a { color:var(--ui-gold); text-decoration:underline; cursor:pointer; margin-left:6px; white-space:nowrap; }
+.sum { font-size:12px; color:var(--ui-mute); }
+.sum b { color:var(--ui-ink); }
+
+/* ---------- B: the ledger, grouped by what it changes ---------- */
+.bsec { margin-top:11px; }
+.bsh { display:flex; align-items:baseline; gap:8px; padding-bottom:2px; border-bottom:1px solid var(--ui-rule-gold); }
+.bsh b { font-size:13.5px; white-space:nowrap; }
+.vers .was { font-weight:400; opacity:.85; }
+.bsh span { color:var(--ui-mute); font-size:12px; }
+.bsh span.r { margin-left:auto; color:var(--ui-ink); font-weight:600; }
+.bsub { display:flex; align-items:center; gap:7px; padding:6px 0 2px; font-weight:700; }
+.bsub .r { margin-left:auto; }
+.brow { display:grid; grid-template-columns:16px 88px minmax(0,1fr); gap:0 8px; align-items:start; width:100%; padding:4px 0; border:0; border-bottom:1px solid var(--ui-hairline); background:none; font:inherit; text-align:left; cursor:pointer; }
+.brow:hover { background:var(--ui-hover); }
+.brow.na, .brow.fixed { cursor:default; } .brow.na:hover, .brow.fixed:hover { background:none; }
+.box { width:12px; height:12px; margin-top:2px; border:1.5px solid var(--ui-mute); border-radius:2px; position:relative; }
+.box.on { background:var(--ui-btn-primary-bg); border-color:var(--ui-rule-gold); }
+.box.on::after { content:""; position:absolute; left:3px; top:0; width:3.5px; height:7px; border:solid var(--ui-btn-primary-ink); border-width:0 2px 2px 0; transform:rotate(45deg); }
+.box.na { border:0; } .box.na::after { content:"–"; position:absolute; left:2px; top:-4px; color:var(--ui-faint); font-weight:700; }
+.box.fixed { border-color:var(--ui-faint); background:var(--ui-faint); }
+.brow .l1 .src { color:var(--ui-mute); }
+.brow .l2 { display:block; color:var(--ui-mute); font-size:12px; }
+.brow.off .am, .brow.off .l1 .nm { text-decoration:line-through; color:var(--ui-mute); }
+.brow.na .am, .brow.na .l1 .nm, .brow.na .l1 .src { color:var(--ui-faint); }
+.brow.na .l2 { color:var(--ui-warn-ink); }
+.brow .note { color:var(--ui-warn-ink); }
+.bsum { display:flex; align-items:baseline; gap:8px; padding:5px 0 0 24px; font-size:12.5px; }
+.bsum .r { margin-left:auto; font-weight:700; font-size:13.5px; white-space:nowrap; }
+.bnone { padding:4px 0 4px 24px; color:var(--ui-mute); border-bottom:1px solid var(--ui-hairline); }
+.bres { margin-top:11px; padding:7px 9px; border-left:3px solid var(--ui-rule-gold); background:var(--ui-panel); }
+.bres .eq { font-size:14px; font-weight:700; }
+.bres .eq small { font-weight:400; font-size:12px; color:var(--ui-mute); }
+.bres .need { display:flex; align-items:center; gap:8px; margin-top:5px; }
+.bres .tline { margin-top:6px; padding-top:5px; border-top:1px solid var(--ui-hairline); }
+.bres .tline:first-child { margin-top:0; padding-top:0; border-top:0; }
+
+/* ---------- C: from zero. Who carries what, the sum, what each Tier gives ---------- */
+.ctop { display:flex; align-items:baseline; gap:10px; }
+.ctop h1 { flex:1; margin:0; font:700 20px/1.1 var(--ui-font-display); font-variant:small-caps; letter-spacing:.03em; }
+.ctr { font-size:11.5px; font-weight:700; margin:3px 0 0; }
+.ctr i { font-style:normal; margin:0 .42em; color:var(--ui-faint); }
+.cmeta { display:flex; flex-wrap:wrap; gap:1px 16px; font-size:12px; color:var(--ui-mute); margin:2px 0 8px; }
+.cmeta b { color:var(--ui-ink); }
+.ccols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border-top:1px solid var(--ui-rule-gold); }
+.ccol { padding:7px 12px 8px 0; min-width:0; }
+.ccol + .ccol { border-left:1px solid var(--ui-hairline); padding:7px 0 8px 12px; }
+.cwho { display:flex; align-items:center; gap:7px; }
+.cwho b { font-size:14px; }
+.cwho .r { margin-left:auto; font-weight:700; white-space:nowrap; }
+.cwhy { color:var(--ui-mute); font-size:12px; margin:1px 0 4px 31px; }
+.cblock + .cblock { margin-top:12px; }
+.csub { margin:8px 0 0; font-weight:600; color:var(--ui-mute); font-size:12px; }
+.cfx { display:grid; grid-template-columns:18px minmax(0,1fr) auto; gap:0 7px; padding:5px 0; border-top:1px solid var(--ui-hairline); align-items:baseline; }
+.cic { width:17px; height:17px; align-self:start; margin-top:1px; border-radius:2px; background:var(--ui-band); border:1px solid var(--ui-border); display:flex; align-items:center; justify-content:center; font:700 10px/1 var(--ui-font-body); color:var(--ui-mute); }
+.cfx .hd .dur { color:var(--ui-mute); }
+.cfx .tx { grid-column:2 / 4; color:var(--ui-mute); font-size:12px; }
+.cfx .rt { display:flex; align-items:baseline; gap:8px; white-space:nowrap; }
+.cst { border:0; background:none; padding:0; font:600 12px var(--ui-font-body); cursor:pointer; text-decoration:underline; text-underline-offset:2px; text-decoration-color:var(--ui-hairline); }
+.cst.on { color:var(--ui-gold); } .cst.off { color:var(--ui-mute); }
+.cst.na, .cst.fixed { cursor:default; text-decoration:none; color:var(--ui-faint); font-weight:400; }
+.cfx.off .am, .cfx.off .hd .nm { text-decoration:line-through; color:var(--ui-mute); }
+.cfx.na .am, .cfx.na .hd .nm { color:var(--ui-faint); }
+.cfx.na .tx b.why, .cfx .tx b.why { color:var(--ui-warn-ink); font-weight:400; }
+.cadd { margin-top:7px; padding-top:6px; border-top:1px solid var(--ui-hairline); }
+.ceq { border-top:1px solid var(--ui-rule-gold); padding:8px 0 2px; }
+.ceqrow { display:grid; grid-template-columns:1fr auto auto; align-items:start; gap:2px 14px; padding:2px 0 6px; } .ceqrow.many { grid-template-columns:118px 1fr auto auto; }
+.ceqrow .terms { display:flex; flex-wrap:wrap; align-items:flex-start; gap:2px 12px; min-width:0; }
+.ceqrow + .ceqrow { border-top:1px solid var(--ui-hairline); padding-top:6px; }
+.ceqrow .who { width:118px; display:flex; align-items:center; gap:6px; font-weight:700; align-self:center; }
+.term { display:flex; flex-direction:column; }
+.term b { font-size:16px; line-height:1.2; white-space:nowrap; }
+.term small { font-size:11px; color:var(--ui-mute); max-width:170px; }
+.term.tot b { color:var(--ui-gold); }
+.term.vs { text-align:right; }
+.cout { width:100%; border-collapse:collapse; margin-top:2px; }
+.cout th { text-align:left; font-weight:600; font-size:11.5px; color:var(--ui-mute); padding:2px 8px 2px 0; border-bottom:1px solid var(--ui-hairline); white-space:nowrap; }
+.cout td { padding:4px 8px 4px 0; border-bottom:1px solid var(--ui-hairline); vertical-align:top; }
+.cout td:first-child { border-left:3px solid transparent; padding-left:7px; font:700 12px/1.5 var(--ui-font-display); font-variant:small-caps; letter-spacing:.03em; white-space:nowrap; }
+.cout tr.t1 td:first-child { border-left-color:var(--ui-t1-bg); } .cout tr.t2 td:first-child { border-left-color:var(--ui-t2-bg); } .cout tr.t3 td:first-child { border-left-color:var(--ui-t3-bg); }
+.cout td.n { white-space:nowrap; }
+.cout td.n small { color:var(--ui-mute); }
+.cfoot { color:var(--ui-mute); font-size:11.5px; margin-top:5px; }
+.clines { margin-top:8px; }
+@media (max-width:820px) { .win, .win.wide { width:100%; } .stage { flex-direction:column; } }
+</style>
+</head>
+<body class="theme-dark">
+<div class="page">
+  <div class="top"><h1>Roll dialog: three options</h1><button class="pbtn" id="theme">Light</button></div>
+  <div class="lede">
+    <blockquote>"I specially am not a big fan of the "+ off" anymore. Also, i'd like to seemlessly work alongside the new effects, to make it clear what is on, what it changes etc." (Lucas, playtest 26)</blockquote>
+    <p>Every option shows the same four cases, drawn from the same data: <b>what is on, what it changes, where it comes from, why something doesn't apply, how to switch it, and how the total is reached.</b> Nothing waits behind a hover, and no option has a "+N off" drawer. Everything clicks: a line switches on and off, the "Add by hand" buttons add a Boon or a Bane, the Version buttons change the card. What you switch stays when you change option, so the three can be compared on the same roll. The notes (<code>notes.md</code>) say what each needs from the code.</p>
+  </div>
+  <div class="pick"><span>Case</span><span id="scn" style="display:contents"></span></div>
+  <div class="pick"><span>Option</span><span id="opt" style="display:contents"></span></div>
+  <div class="scn" id="scnnote"></div>
+  <div class="what" id="what"></div>
+  <div class="stage" id="stage"></div>
+  <div class="legend">
+    <h2>The five states, the same words in every option</h2>
+    <table>
+      <tr><td>On</td><td>It applies to this roll and is counted. Click it to leave it out.</td></tr>
+      <tr><td>Off</td><td>It applies, and you left it out of this roll (the GM's call, or yours). It stays in its place, struck through.</td></tr>
+      <tr><td>Your choice</td><td>Something you may add at a price (Nonlethal for 1 Bane). It starts off.</td></tr>
+      <tr><td>Doesn't apply</td><td>Its "When it works" failed, or the Action isn't the kind it names. The reason is written; it can't be switched.</td></tr>
+      <tr><td>Counted for less</td><td>It applies and adds less than it says: over the limit of 2 of its name, lowered or ignored by another Effect, or cancelled (Favored and Doomed).</td></tr>
+    </table>
+  </div>
+</div>
+<script>
+/* =====================================================================================================================
+   The data. Card text: book/cards/stage0/*.json (Smite, Judge, Strafe, Blood Bloom). Conditions and Effects:
+   foundry/twod12/tools/content.mjs (Prone, Taunted, Daunted, Vulnerable, Empowered, Find the Gap, Afterglow) and the cards'
+   own rules (Shifting Aim, Blade and Bow, Roving Judgment). Each "sent" is the sentence fxrules.mjs sentence() writes for
+   that rule today ("Rolls against them with Actions that are [Melee]: 1 Field Boon."); the map's lines are the dialog's
+   own words today (flanking.mjs, cover). Marks: {o:Boon} {b:Bane} {e:Empowered} {t:trait} {a:a name}.
+   A source: id, name, from (what it is and where it sits), dur, where ("you" | a target's id | "map:<id>"), scope (whose
+   roll it counts for: shared when absent), kind (boon, bane, fav, doom, emp, dmg, ign, cost, gives), n, bb (the Boon's name),
+   start ("on" | "off" a choice | "na" doesn't apply | "fixed" not a switch), why (the reason it doesn't apply),
+   dep (another source lowers or ignores it).
+   ===================================================================================================================== */
+const D = (p, t, s) => `<span class="${p === "R" ? "pr" : "pv"}">[${p}] ${t}</span>${s ? ` <span class="sub">${s}</span>` : ""}`;
+const NL = { id: "nl", name: "Nonlethal", from: "a rule (Chapter 4)", wh: "your choice", where: "you", kind: "bane", n: 1, start: "off", choice: true, ic: "N",
+  sent: "Deal Nonlethal damage instead: {b:1 Bane} on this roll." };
+const SC = {};
+
+SC.smite = {
+  tab: "Aveline: Smite", who: "Aveline", tk: "A", kind: "attack", roll: { name: "Signature", mod: 2 },
+  note: "<b>Aveline</b> (Paladin, Escalation 3, a Longsword) uses <b>Smite</b> on an <b>Orc Warrior</b> that is Prone and Judged by her. She Feinted it this turn, a goblin Taunted her, she is Daunted of an Ogre Chieftain she can't see right now, and Durgan stands on the orc's other side.",
+  action: { name: "Smite", fq: "encounter", freq: "Encounter", versions: [2, 3],
+    flavor: "Holy light gathers on your weapon as the fight wears on, and you bring all of it down in one blow.",
+    traits: ["Signature", "Weapon", "Strike", "Divine", "Unfailing", "Paladin"], dist: "Weapon (Longsword: Reach)", target: "One creature",
+    top: [["Smite dice", "[R] 1d6! Ho for each Escalation you have, up to 4 dice. Against a Profane creature they are 1d8!s."]],
+    rollLine: ["Attack", "Signature + 2 vs. Armor Defense"] },
+  targets: [{ id: "orc", name: "Orc Warrior", tk: "O", rk: "standard", def: "Armor Defense", ds: "AD", dc: 13 }],
+  tiers(st, x) { const n = 3 + (st.ap === 3 ? 1 : 0), tag = [`<small>d8s: Judged</small>`];
+    return { 1: { d: [D("R", `${n}d8!`, "Ho")], tags: tag }, 2: { d: [D("V", "6 + 1d4! + 2", "Sl"), D("R", `${n}d8!`, "Ho")], tags: tag }, 3: { d: [D("V", "9 + 1d6! + 2", "Sl"), D("R", `${n + 1}d8!`, "Ho")], tags: tag } }; },
+  after: st => (st.ap === 3 ? [["Afterglow", "The target sheds Bright light 2 and is Vulnerable 1 (1 round)."]] : []),
+  src: [
+    { id: "feint", name: "Feint", from: "Effect on you, from your Feint", wh: "on you", dur: "EoT", where: "you", kind: "boon", n: 1, start: "on", ic: "F",
+      sent: "Their Rolls with [{t:Strike}] Actions against {a:Orc Warrior}: {o:1 Boon}.", more: "It ends with this Strike." },
+    { id: "taunted", name: "Taunted", from: "Condition on you, by Goblin Sneak", wh: "by Goblin Sneak", dur: "1 round", where: "you", kind: "bane", n: 1, start: "on", ic: "T",
+      sent: "Their Rolls against anyone but {a:Goblin Sneak}: {b:1 Bane}." },
+    { id: "daunted", name: "Daunted", from: "Condition on you, of Ogre Chieftain", wh: "of Ogre Chieftain", where: "you", kind: "bane", n: 1, start: "na", ic: "D",
+      sent: "Their Rolls, while they see {a:Ogre Chieftain}: {b:1 Bane}.", why: "you don't see Ogre Chieftain now." },
+    NL,
+    { id: "prone", name: "Prone", from: "Condition on Orc Warrior", wh: "on Orc Warrior", where: "orc", scope: "orc", kind: "boon", n: 1, bb: "field", start: "on", ic: "P",
+      sent: "Rolls against them with Actions that are [{t:Melee}]: {o:1 Field Boon}." },
+    { id: "prone2", name: "Prone", from: "Condition on Orc Warrior", wh: "on Orc Warrior", where: "orc", scope: "orc", kind: "bane", n: 1, bb: "field", start: "na", ic: "P",
+      sent: "Rolls against them with Actions that are [{t:Ranged}]: {b:1 Field Bane}.", why: "Smite with a Longsword is not a [Ranged] Action." },
+    { id: "judged", name: "Judged", from: "Mark on Orc Warrior, by you", wh: "on Orc Warrior, by you", dur: "EoE", where: "orc", scope: "orc", kind: "dmg", amt: "d8 Smite dice", start: "fixed", ic: "J",
+      sent: "A creature Judged by you counts as Profane for you: your Smite dice are {e:1d8!s}." },
+    { id: "flank", name: "Flanking", from: "the map", wh: "the map", where: "map:orc", scope: "orc", kind: "boon", n: 1, bb: "field", start: "on", ic: "◇",
+      sent: "{a:Durgan} threatens Orc Warrior from its opposite side: {o:1 Field Boon} (more flankers add nothing)." }
+  ]
+};
+
+SC.strafe = {
+  tab: "Sylwen: two targets", who: "Sylwen", tk: "S", kind: "attack", multi: true, roll: { name: "Arms", mod: 2 },
+  note: "<b>Sylwen</b> (Archer, Escalation 1, a Recurve Bow) uses <b>Strafe</b> on two creatures: a Prone <b>Orc Warrior</b> behind Medium cover, and a <b>Goblin Sneak</b> 9 squares away that is Vulnerable 1 and doesn't perceive her. She used Spotter's Find the Gap and has moved since her last Strike. (Quick Shots' Target is one creature, so the several-target case is drawn with Strafe, the Archer's \"up to three creatures\" card.) Switch Find the Gap off to see the cover and the range come back, and the Field limit bite.",
+  action: { name: "Strafe", fq: "round", freq: "Round", versions: [2],
+    flavor: "You run to a better angle and put an arrow into each of up to three foes.",
+    traits: ["Arms", "Weapon", "Ranged", "Projectile", "Strike", "Archer"], dist: "Weapon (Recurve Bow: 6 / 12 / 18)", target: "Up to three creatures",
+    top: [["Setup", "You Advance."]], rollLine: ["Attack", "Arms + 2 vs. Armor Defense"] },
+  targets: [{ id: "orc", name: "Orc Warrior", tk: "O", rk: "standard", def: "Armor Defense", ds: "AD", dc: 13 }, { id: "gob", name: "Goblin Sneak", tk: "G", rk: "minion", def: "Armor Defense", ds: "AD", dc: 13 }],
+  tiers: () => ({ 1: { d: [D("V", "2", "Pi")] }, 2: { d: [D("V", "1 + 1d4! + 2", "Pi")] }, 3: { d: [D("V", "1 + 1d6! + 2", "Pi")], rider: "; Pushed 1" } }),
+  after: () => [],
+  src: [
+    { id: "aim", name: "Shifting Aim", from: "your Feature", wh: "your Feature", where: "you", kind: "boon", n: 1, bb: "field", start: "on", ic: "S",
+      sent: "Their Rolls with [{t:Ranged}, {t:Strike}] Actions, after moving since their last Strike this turn: {o:1 Field Boon}." },
+    { id: "gap", name: "Find the Gap", from: "Effect on you, from your Spotter", wh: "on you", dur: "EoT", where: "you", kind: "ign", amt: "Cover −1, no range Bane", start: "on", ic: "F",
+      sent: "Their Rolls with [{t:Ranged}, {t:Strike}] Actions: ignore all range Banes and one level of each target's Cover.", more: "Now: Orc Warrior's Medium cover counts as Low; Goblin Sneak's far range Bane is ignored." },
+    { id: "bnb", name: "Blade and Bow", from: "your Feature", wh: "your Feature", where: "you", kind: "boon", n: 1, start: "na", ic: "B",
+      sent: "Their Rolls with [{t:Strike}] Actions, after alternating Melee and Ranged Strikes this turn (while its Escalation is 2 or more): {o:1 Boon}.", why: "your Escalation is 1 (it works at 2 or more)." },
+    NL,
+    { id: "o-prone", name: "Prone", from: "Condition on Orc Warrior", wh: "on Orc Warrior", where: "orc", scope: "orc", kind: "bane", n: 1, bb: "field", start: "on", ic: "P",
+      sent: "Rolls against them with Actions that are [{t:Ranged}]: {b:1 Field Bane}." },
+    { id: "o-prone2", name: "Prone", from: "Condition on Orc Warrior", wh: "on Orc Warrior", where: "orc", scope: "orc", kind: "boon", n: 1, bb: "field", start: "na", ic: "P",
+      sent: "Rolls against them with Actions that are [{t:Melee}]: {o:1 Field Boon}.", why: "Strafe with a Recurve Bow is not a [Melee] Action." },
+    { id: "o-cover", name: "Medium cover", from: "the map", wh: "the map", where: "map:orc", scope: "orc", kind: "bane", n: 2, bb: "field", start: "on", ic: "◇",
+      sent: "2 of Orc Warrior's 4 corners are blocked: {b:2 Field Banes}.", dep: { by: "gap", n: 1, name: "Low cover", note: "Medium cover, one level lower: Find the Gap" } },
+    { id: "g-vuln", name: "Vulnerable 1", from: "Condition on Goblin Sneak, from Aveline's Demoralize", wh: "on Goblin Sneak", dur: "1 round", where: "gob", scope: "gob", kind: "boon", n: 1, start: "on", ic: "V",
+      sent: "Rolls against them: {o:1 Boon} (times its value)." },
+    { id: "g-hid", name: "Hidden to it", from: "Senses", wh: "Senses", where: "map:gob", scope: "gob", kind: "fav", start: "on", ic: "◇",
+      sent: "Goblin Sneak doesn't perceive you: your roll against it is {o:Favored}." },
+    { id: "g-range", name: "Far range", from: "the map", wh: "the map", where: "map:gob", scope: "gob", kind: "bane", n: 1, start: "on", ic: "◇",
+      sent: "Recurve Bow, Range 6 / 12 / 18, and Goblin Sneak is 9 squares away: {b:1 Bane}.", dep: { by: "gap", n: 0, note: "ignored: Find the Gap" } }
+  ]
+};
+
+SC.bloom = {
+  tab: "Kaela: a Save Action", who: "Kaela", tk: "K", kind: "save", multi: true, roll: { name: "Power", mod: 2 },
+  save: { attr: "Instinct", dcName: "Power DC", dc: 13, parts: "11 + 2 Power" },
+  note: "<b>Kaela</b> (Sorcerer) casts <b>Blood Bloom</b>, a Save Action, on an <b>Orc Warrior</b> (Vulnerable 1 from Smite's Afterglow) and a <b>Goblin Sneak</b> behind Low cover. She is Empowered, Exhausted 1, Taunted by that goblin, and a Grave Wisp is adjacent to her (Engaged). The book (Chapter 1, Save Actions): her Boons don't count, each Bane she has left gives every target 1 Boon on its Save, and a roll that would be Doomed makes their Saves Favored.",
+  action: { name: "Blood Bloom", fq: "round", freq: "Round", versions: [2],
+    flavor: "You fix your eyes on a spot and the heat in your blood breaks out there in a roar of flame.",
+    traits: ["Power", "Save", "Ranged", "Area", "Evocation", "Fire", "Focus", "Innate", "Sorcerer", "Spell"], dist: "8 sq.", area: "2 Burst", target: "All creatures in the Area",
+    top: [], rollLine: ["Save", "Instinct, against your Power DC (13)"] },
+  targets: [{ id: "orc", name: "Orc Warrior", tk: "O", rk: "standard", mod: 1 }, { id: "gob", name: "Goblin Sneak", tk: "G", rk: "minion", mod: 2 }],
+  tiers(st, x) { const e = x.emp ? [`+ 1d6! <span class="sub">Fi</span> on ${x.empName} <small>Empowered</small>`] : [];
+    return { 1: { d: [D("V", "2d4! + 2", "Fi")], tags: e }, 2: { d: [D("V", "1d4! + 2", "Fi")], tags: e }, 3: { d: [D("V", "2", "Fi")], tags: e } }; },
+  after: () => [],
+  src: [
+    { id: "emp", name: "Empowered", from: "Condition on you", wh: "on you", dur: "EoT", where: "you", kind: "emp", start: "on", ic: "E",
+      sent: "Their Rolls: {e:Empowered}.", more: "The first damage you deal on each of your turns adds 1d6!. For a Save Action you choose the creature before the Saves." },
+    { id: "eng", name: "Engaged", from: "a rule (Chapter 3)", wh: "a rule", where: "you", kind: "doom", start: "on", ic: "◇",
+      sent: "Grave Wisp is adjacent to you: a [{t:Ranged}] Action you use while Engaged is {b:Doomed}.", turn: "Your roll would be Doomed: their Saves are Favored." },
+    { id: "exh", name: "Exhausted 1", from: "Condition on you", wh: "on you", where: "you", kind: "bane", n: 1, start: "on", ic: "X",
+      sent: "Their Rolls: {b:1 Bane} (times its value).", turn: "Each Bane you have left gives every target 1 Boon on its Save." },
+    { id: "taunt", name: "Taunted", from: "Condition on you, by Goblin Sneak", wh: "by Goblin Sneak", dur: "1 round", where: "you", kind: "bane", n: 1, start: "na", ic: "T",
+      sent: "Their Rolls against anyone but {a:Goblin Sneak}: {b:1 Bane}.", why: "Goblin Sneak is one of the targets." },
+    { id: "o-vuln", name: "Vulnerable 1", from: "Condition on Orc Warrior, from Afterglow (Aveline's Smite)", wh: "on Orc Warrior", dur: "1 round", where: "orc", scope: "orc", kind: "bane", n: 1, start: "on", ic: "V",
+      sent: "Against a Save Action, Vulnerable gives the target that many Banes on its Save: {b:1 Bane}." },
+    { id: "g-cover", name: "Low cover", from: "the map", wh: "the map", where: "map:gob", scope: "gob", kind: "boon", n: 1, bb: "field", start: "on", ic: "◇",
+      sent: "From the Area's Point of Origin, 1 of Goblin Sneak's 4 corners is blocked: {o:1 Field Boon} on its Save." }
+  ]
+};
+
+SC.judge = {
+  tab: "Aveline: Judge (no roll)", who: "Aveline", tk: "A", kind: "none", ap0: 1, roll: { name: "", mod: 0 },
+  note: "<b>Aveline</b> (Escalation 3) uses <b>Judge</b> on the <b>Ogre Chieftain</b> in the middle of the fight; the Orc Warrior is the creature she has Judged now. The Action rolls nothing. One of her Effects still changes it: Roving Judgment makes the 1 AP use free.",
+  action: { name: "Judge", fq: "atwill", freq: "At-will", versions: [0, 1], cant: { 0: "The 0 AP use: only at the start of an encounter, or as a Reaction (0R) when the creature you Judged goes Down." },
+    flavor: "You pronounce a foe guilty before your god, and holy light marks it for your blows.",
+    traits: ["Divine", "Paladin"], dist: "10 sq.", target: "One enemy you can see",
+    top: [["Judged", "Judged is not a condition: it ends only when the creature goes Down, when you Judge another creature, or with the encounter. A creature Judged by you counts as Profane for you. Multiple Paladins can Judge the same creature: it is Judged by each of them."]] },
+  targets: [{ id: "ogre", name: "Ogre Chieftain", tk: "O", rk: "elite" }],
+  tiers: () => null,
+  after: () => [["Effect", "The target is Judged by you (EoE). If another creature was Judged by you, it no longer is."]],
+  src: [
+    { id: "roving", name: "Roving Judgment", from: "your Feature (Escalation 2)", wh: "your Feature", where: "you", kind: "cost", amt: "1 AP → 0 AP", start: "on", ic: "R",
+      sent: "{a:Judge} costs 0 AP instead of 1 AP (while its Escalation is 2 or more).", more: "Your Escalation is 3." },
+    { id: "gives", name: "Judged", from: "Mark, by you", wh: "by you", dur: "EoE", where: "ogre", scope: "ogre", kind: "gives", amt: "it gains", start: "fixed", ic: "J",
+      sent: "A creature Judged by you counts as Profane for you.", more: "Orc Warrior, Judged by you now, no longer is." }
+  ]
+};
+const ORDER = ["smite", "strafe", "bloom", "judge"];
+
+/* =====================================================================================================================
+   The engine: the same sums as rolldlg.mjs (tally, the limit of 2 a name, at most 4 after cancelling, Favored and Doomed,
+   Several Targets) and the book's Save Actions rule. The chances count Doubles and the exploding 12.
+   ===================================================================================================================== */
+const BBN = { field: "Field", pressure: "Pressure", support: "Support" };
+const S = {};
+const stOf = k => (S[k] ??= { ap: SC[k].ap0 ?? SC[k].action.versions[0], t: {}, man: {}, open: {}, sel: "", drawer: false, empT: SC[k].targets[0]?.id });
+const isOn = (st, s) => (s.start === "na" ? false : s.start === "fixed" ? true : (st.t[s.id] ?? s.start === "on"));
+const byId = (sc, id) => sc.src.find(s => s.id === id);
+/** A source as it counts now: its number and name after what lowers or ignores it. */
+function eff(sc, st, s) {
+  const on = isOn(st, s); let n = s.n ?? 0, name = s.name, note = "", lim = "";
+  if (s.dep) { const d = byId(sc, s.dep.by); if (d && isOn(st, d)) { n = s.dep.n; name = s.dep.name ?? s.name; note = s.dep.note; lim = n === 0 ? "ignored" : "lower"; } }
+  return { on, n, name, note, lim };
+}
+const scopeOf = s => s.scope ?? "shared";
+function tally(sc, st, scope) {
+  const o = { boons: [], banes: [], fav: [], doom: [], flat: 0, emp: false };
+  for (const s of sc.src) {
+    if (scopeOf(s) !== scope) continue;
+    const e = eff(sc, st, s); if (!e.on) continue;
+    if (s.kind === "boon" && e.n) o.boons.push({ id: s.id, name: e.name, n: e.n, bb: s.bb ?? "" });
+    else if (s.kind === "bane" && e.n) o.banes.push({ id: s.id, name: e.name, n: e.n, bb: s.bb ?? "" });
+    else if (s.kind === "fav") o.fav.push(e.name); else if (s.kind === "doom") o.doom.push(e.name); else if (s.kind === "emp") o.emp = true;
+  }
+  const m = st.man[scope] ?? {};
+  if (m.boon) o.boons.push({ id: `man:${scope}:boon`, name: "By hand", n: m.boon, bb: "" });
+  if (m.bane) o.banes.push({ id: `man:${scope}:bane`, name: "By hand", n: m.bane, bb: "" });
+  if (m.fav) o.fav.push("By hand"); if (m.doom) o.doom.push("By hand"); if (m.emp) o.emp = true;
+  o.flat = (m.plus ?? 0) - (m.minus ?? 0);
+  return o;
+}
+/** One side after the limit of 2 a name: its total, what each source keeps, and the names past their limit. */
+function capSide(list) {
+  const used = {}, kept = {}, caps = []; let total = 0;
+  for (const x of list) { let k = x.n; if (x.bb) { const u = used[x.bb] ?? 0; k = Math.max(0, Math.min(x.n, 2 - u)); used[x.bb] = u + x.n; } kept[x.id] = k; total += k; }
+  for (const [k, v] of Object.entries(used)) if (v > 2) caps.push({ name: BBN[k], raw: v });
+  return { total, kept, caps, list };
+}
+const clamp4 = n => Math.max(-4, Math.min(4, n));
+/** The caster's side of a Save Action: the Boons each Save gains, and whether the Saves are Favored. */
+function saveSide(sc, st) {
+  const sh = tally(sc, st, "shared"), B = capSide(sh.boons), N = capSide(sh.banes), left = N.total - B.total;
+  return { sh, B, N, left, turned: Math.min(4, Math.max(0, left)), favored: sh.doom.length > 0 && !sh.fav.length, cancel: sh.doom.length > 0 && sh.fav.length > 0 };
+}
+/** One target's roll (or its Save): the Boons and Banes that count, the dice, the total, what the dice must show, the chances. */
+function calc(sc, st, tid) {
+  const t = sc.targets.find(x => x.id === tid) ?? {}, save = sc.kind === "save";
+  const sh = tally(sc, st, "shared"), own = tid ? tally(sc, st, tid) : { boons: [], banes: [], fav: [], doom: [], flat: 0 };
+  let boons, banes, fav, doom, base, flat, dc;
+  if (save) { const c = saveSide(sc, st);
+    boons = [...(c.turned ? [{ id: "turned", name: "your Banes, turned around", n: c.turned, bb: "" }] : []), ...own.boons]; banes = own.banes;
+    fav = [...(c.favored ? ["your roll would be Doomed"] : []), ...own.fav]; doom = own.doom; base = t.mod ?? 0; flat = own.flat; dc = sc.save.dc;
+  } else { boons = [...sh.boons, ...own.boons]; banes = [...sh.banes, ...own.banes]; fav = [...sh.fav, ...own.fav]; doom = [...sh.doom, ...own.doom]; base = sc.roll.mod; flat = sh.flat + own.flat; dc = t.dc ?? 13; }
+  const B = capSide(boons), N = capSide(banes), net = B.total - N.total, add = clamp4(net);
+  const cancel = fav.length > 0 && doom.length > 0, state = cancel ? "" : fav.length ? "favored" : doom.length ? "doomed" : "";
+  const total = base + flat + add;
+  return { t, B, N, net, add, fav, doom, cancel, state, base, flat, total, dc, need2: dc - total, need3: dc + 7 - total, emp: sh.emp, odds: odds(total, dc, state) };
+}
+const anyThree = (sc, st) => sc.targets.some(t => calc(sc, st, t.id).state !== "");
+const diceText = (R, three) => (R.cancel ? "2d12" : R.state === "favored" ? "3d12, two highest" : R.state === "doomed" ? "3d12, two lowest" : three ? "first 2 d12" : "2d12");
+const sg = n => (n >= 0 ? `+ ${n}` : `− ${Math.abs(n)}`);
+const totalText = (R, three) => `${diceText(R, three)} ${sg(R.total)}`;
+/** One d12 with the exploding 12 (a 12 counts 11, roll again), three rolls deep. */
+const DIE = (() => { const o = []; const rec = (base, p, d) => { for (let f = 1; f <= 11; f++) o.push({ f: base ? 12 : f, v: base + f, p: p / 12 }); if (d > 0) rec(base + 11, p / 12, d - 1); else o.push({ f: 12, v: base + 12, p: p / 12 }); }; rec(0, 1, 2); return o; })();
+const OC = {};
+function odds(mod, dc, state) {
+  const key = `${mod}|${dc}|${state}`; if (OC[key]) return OC[key];
+  const p = [0, 0, 0];
+  const tier = (tot, dbl) => { const b = tot < dc ? 1 : tot < dc + 7 ? 2 : 3; return dbl && b < 3 ? b + 1 : b; };
+  if (!state) for (const a of DIE) for (const b of DIE) p[tier(a.v + b.v + mod, a.f === b.f) - 1] += a.p * b.p;
+  else for (const a of DIE) for (const b of DIE) for (const c of DIE) {
+    const v = [a.v, b.v, c.v].sort((x, y) => x - y), fav = state === "favored";
+    p[tier((fav ? v[1] + v[2] : v[0] + v[1]) + mod, fav && (a.f === b.f || a.f === c.f || b.f === c.f)) - 1] += a.p * b.p * c.p;
+  }
+  const fl = p.map(x => Math.floor(x * 100)), ord = p.map((x, i) => [x * 100 - fl[i], i]).sort((x, y) => y[0] - x[0]);
+  for (let i = 0, left = 100 - fl[0] - fl[1] - fl[2]; i < left; i++) fl[ord[i][1]] += 1;
+  return (OC[key] = fl);
+}
+
+/* =====================================================================================================================
+   The pieces every option shares: the symbols (the dialog's own, rolldlg.mjs pip), a source's amount, its state, the
+   Action card (today's cardHtml), the ladder, the "Add by hand" buttons (today's quick buttons).
+   ===================================================================================================================== */
+const svg = p => `<svg class="sym" viewBox="0 0 14 14" aria-hidden="true">${p}</svg>`;
+const SYM = { boon: svg('<polygon points="7,2.2 12.2,11.4 1.8,11.4"/>'), bane: svg('<polygon points="7,11.8 12.2,2.6 1.8,2.6"/>'),
+  fav: svg('<path d="M2 7.2L7 2.2L12 7.2L10.6 8.6L7 5L3.4 8.6Z"/><path d="M2 11.4L7 6.4L12 11.4L10.6 12.8L7 9.2L3.4 12.8Z"/>'),
+  doom: svg('<path d="M2 6.8L7 11.8L12 6.8L10.6 5.4L7 9L3.4 5.4Z"/><path d="M2 2.6L7 7.6L12 2.6L10.6 1.2L7 4.8L3.4 1.2Z"/>'),
+  emp: svg('<path d="M7 1L8.7 5.3L13 7L8.7 8.7L7 13L5.3 8.7L1 7L5.3 5.3Z"/>') };
+const fmt = s => String(s ?? "").replace(/\{([obeta]):([^}]+)\}/g, (m, k, t) => (k === "o" ? `<b class="up">${t}</b>` : k === "b" ? `<b class="down">${t}</b>` : k === "e" ? `<b class="gold">${t}</b>` : k === "t" ? `<span class="tr">${t}</span>` : `<b>${t}</b>`));
+const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+/** What a source adds, as its symbol and number: "▲1 Field", "▼▼ Doomed", "✦ + 1d6!", "d8 Smite dice". */
+function amt(s, e) {
+  const k = s.kind, gone = e?.lim === "ignored";
+  if (k === "boon" || k === "bane") return `<span class="am ${k}${gone ? " gone" : ""}">${SYM[k]}${gone ? 0 : e?.n ?? s.n}${s.bb ? ` ${BBN[s.bb]}` : ""}</span>`;
+  if (k === "fav") return `<span class="am fav">${SYM.fav} Favored</span>`;
+  if (k === "doom") return `<span class="am doom">${SYM.doom} Doomed</span>`;
+  if (k === "emp") return `<span class="am emp">${SYM.emp} + 1d6!</span>`;
+  if (k === "flat") return `<span class="am">${s.man === "minus" ? "−" : "+"}${s.n}</span>`;
+  return `<span class="am ${k}">${s.amt ?? ""}</span>`;
+}
+const stat = (st, s) => (s.man ? "on" : s.start === "na" ? "na" : s.start === "fixed" ? "fixed" : isOn(st, s) ? "on" : s.choice ? "choice" : "off");
+/** Why a source that is on counts for less ("" when it counts in full). R: the roll it counts in (null for a shared one among several targets). */
+function limit(sc, st, s, R) {
+  if (s.man) return "";
+  const e = eff(sc, st, s); if (!e.on) return "";
+  if (e.lim) return e.note;
+  if ((s.kind === "boon" || s.kind === "bane") && R) { const k = (s.kind === "boon" ? R.B : R.N).kept[s.id]; if (k != null && k < e.n) return `counts ${k}: the limit of 2 ${BBN[s.bb]} ${s.kind === "boon" ? "Boons" : "Banes"}`; }
+  if ((s.kind === "fav" || s.kind === "doom") && R?.cancel) return "Favored and Doomed cancel: a normal roll";
+  return "";
+}
+/** What the caster's side does to the Saves (a Save Action): the book's Chapter 1, Save Actions. */
+const turnText = (sc, s, e) => (sc.kind !== "save" || scopeOf(s) !== "shared" ? "" : s.kind === "doom" ? "their Saves are Favored" : s.kind === "bane" ? `${pl(e?.n ?? s.n, "Boon")} on each Save` : s.kind === "boon" ? "cancels one of your Banes, nothing more" : s.kind === "fav" ? "cancels your Doomed, nothing more" : "");
+const MANT = { boon: "No name, so it always adds up.", bane: "No name, so it always adds up.", fav: "Roll 3d12 and keep the two highest.", doom: "Roll 3d12 and keep the two lowest.", plus: "A flat number on the total.", minus: "A flat number on the total.", emp: "The first damage you deal this turn adds 1d6!." };
+/** The lines added by hand in one scope, as sources. */
+const manSrcs = (st, scope) => Object.entries(st.man[scope] ?? {}).filter(([, v]) => v).map(([k, v]) => ({ id: `man:${scope}:${k}`, man: k, scope, name: "Added by hand", kind: k === "plus" || k === "minus" ? "flat" : k, n: v === true ? 1 : v, start: "on",
+  where: scope === "shared" ? "you" : scope, wh: "", from: "click to take one away", ic: "+", sent: MANT[k] }));
+const QL = { boon: "Boon", bane: "Bane", fav: "Favored", doom: "Doomed", plus: "+1", minus: "−1", emp: "Empowered" };
+const quick = (scope, kinds, label = "", extra = "") => `<div class="quick">${label ? `<span>${label}</span>` : ""}${kinds.map(k => `<button class="qb" data-act="man" data-scope="${scope}" data-k="${k}">${SYM[k] ?? ""}${QL[k]}</button>`).join("")}${extra}</div>`;
+const quickKinds = sc => (sc.kind === "save" ? ["boon", "bane", "fav", "doom", "emp"] : sc.multi ? ["boon", "bane", "plus", "minus", "emp"] : ["boon", "bane", "fav", "doom", "plus", "minus", "emp"]);
+const HERE = ["boon", "bane", "fav", "doom"];
+/** Empowered on a Save Action: the creature that takes the 1d6! (chosen before the Saves; book, Chapter 8). */
+const empPick = (sc, st) => (sc.kind === "save" && tally(sc, st, "shared").emp ? `<div class="quick"><span>Empowered's 1d6! goes to</span>${sc.targets.map(t => `<button class="qb" data-act="empt" data-id="${t.id}" aria-pressed="${st.empT === t.id}">${t.name}</button>`).join("")}</div>` : "");
+const tok = (t, pc) => `<span class="tok" style="--tk:var(--ui-${pc ? "fq-round" : `rk-${t.rk}`})" aria-hidden="true">${t.tk}</span>`;
+const cnt = R => `<span class="cnt"><span class="up">▲${R.B.total}</span> <span class="down">▼${R.N.total}</span></span>`;
+const capsText = R => [...R.B.caps.map(c => `${c.name} Boons ${c.raw}, limit 2`), ...R.N.caps.map(c => `${c.name} Banes ${c.raw}, limit 2`), ...(Math.abs(R.net) > 4 ? [`${Math.abs(R.net)} ${R.net > 0 ? "Boons" : "Banes"} left: 4 count`] : [])].join(" · ");
+const ladder = (R, short) => { const d = R.dc, o = R.odds, L = short ? ["T1", "T2", "T3"] : ["Tier 1", "Tier 2", "Tier 3"];
+  return `<span class="ladder"><span class="t1">${L[0]} ≤${d - 1} · ${o[0]}%</span><span class="t2">${L[1]} ${d}–${d + 6} · ${o[1]}%</span><span class="t3">${L[2]} ${d + 7}+ · ${o[2]}%</span></span>`; };
+const versHtml = (sc, st) => `<span class="vers">${sc.action.versions.map(v => `<button data-act="ver" data-ap="${v}" aria-pressed="${st.ap === v}">${v} AP${costOf(sc, st, v) !== v ? ` <span class="was">costs ${costOf(sc, st, v)}</span>` : ""}</button>`).join("")}</span>`;
+const tierX = (sc, st) => ({ emp: tally(sc, st, "shared").emp, empName: sc.targets.find(t => t.id === st.empT)?.name ?? "" });
+function tierHtml(sc, st, n) {
+  const x = tierX(sc, st), T = sc.tiers(st, x)?.[n]; if (!T) return "";
+  const tags = [...(T.tags ?? []), ...(x.emp && sc.kind === "attack" ? ["+ 1d6! <small>Empowered: the first damage this turn</small>"] : [])];
+  return `${T.d.join(' <span class="mut">+</span> ')}${T.rider ?? ""}${tags.map(g => ` <span class="chg">${g}</span>`).join("")}`;
+}
+/** The Action card as the dialog draws it today (cardHtml): what a source changes in the damage is written on the Tier it changes. */
+function cardHtml(sc, st) {
+  const a = sc.action, many = a.versions.length > 1, L = [];
+  for (const [l, t] of a.top) L.push(`<div class="cd-l"><b>${l}</b>${t}</div>`);
+  if (a.rollLine) L.push(`<div class="cd-l"><b>${a.rollLine[0]}</b>${a.rollLine[1]}</div>`);
+  if (sc.tiers(st, tierX(sc, st))) L.push(`<div class="cd-tiers">${[1, 2, 3].map(n => `<div class="cd-tier t${n}"><b>Tier ${n}</b><span>${tierHtml(sc, st, n)}</span></div>`).join("")}</div>`);
+  for (const [l, t] of sc.after(st)) L.push(`<div class="cd-l"><b>${l}</b>${t}</div>`);
+  return `<div class="cd"><div class="cd-head"><h1 class="cd-name">${a.name}</h1><span class="fq" style="--fq:var(--ui-fq-${a.fq})">${a.freq}${many ? "" : ` · ${a.versions[0]} AP`}</span>${many ? versHtml(sc, st) : ""}</div>
+    <div class="cd-flavor">${a.flavor}</div><div class="cd-traits">${a.traits.join("<i>·</i>")}</div>
+    <div class="cd-grid"><span><b>Distance:</b> ${a.dist}${a.area ? ` &nbsp; <b>Area:</b> ◇ ${a.area}` : ""}</span><span><b>Target:</b> ${a.target}</span></div>${L.join("")}</div>`;
+}
+const costOf = (sc, st, v) => { const r = byId(sc, "roving"); return r && isOn(st, r) && v === 1 ? 0 : v; };
+const costNow = (sc, st) => costOf(sc, st, st.ap);
+const goLabel = (sc, st) => `${sc.kind === "attack" ? "Roll" : "Use"} · ${costNow(sc, st)} AP`;
+const warn = (sc, st) => (sc.action.cant?.[st.ap] ? `<div class="warnline">${sc.action.cant[st.ap]}</div>` : "");
+const bar = (sc, st, live) => `${warn(sc, st)}<div class="bar"><span class="mode">Public Roll ▾</span><span class="live">${live}</span><button class="go" data-act="roll">${goLabel(sc, st)}</button></div>`;
+const win = (sc, body, foot, wide) => `<div class="win${wide ? " wide" : ""}"><div class="win-h">${sc.action.name}: ${sc.who}<i>×</i></div><div class="win-b">${body}</div>${foot}</div>`;
+const saveLine = (sc, st) => { const c = saveSide(sc, st); return [c.turned ? `each target gains ${pl(c.turned, "Boon")}` : "", c.favored ? "their Saves are Favored" : "", c.cancel ? "your Favored and Doomed cancel" : ""].filter(Boolean).join(", ") || "nothing of yours changes their Saves"; };
+
+/* =====================================================================================================================
+   TODAY (for comparison): the dialog as v0.0.644 draws it. The chips say a name; what is off or doesn't apply waits behind
+   "+N off"; why a chip doesn't apply is a hover text; what an Effect does to the damage is not a chip at all.
+   ===================================================================================================================== */
+function chipToday(sc, st, s) {
+  const e = eff(sc, st, s), stt = stat(st, s), tone = ["boon", "fav"].includes(s.kind) || s.man === "plus" ? "buff" : s.kind === "emp" ? "gold" : "debuff";
+  const sym = SYM[s.kind] ? `<span class="am ${s.kind}">${SYM[s.kind]}</span>` : "";
+  const label = s.man ? `Situational${s.n > 1 ? ` ×${s.n}` : ""}` : `${e.name}${e.n > 1 ? ` ×${e.n}` : ""}`;
+  const act = s.man ? `data-act="unman" data-scope="${s.scope}" data-k="${s.man}"` : stt === "na" ? "" : `data-act="tog" data-id="${s.id}"`;
+  return `<span class="chip ${tone} ${stt === "choice" ? "off" : stt}"><button ${act}>${sym}<span class="cn">${label}</span>${s.bb ? ` <small class="mut">${BBN[s.bb].toUpperCase()}</small>` : ""}</button>${s.man ? "" : '<button class="i" aria-label="Open the rule">i</button>'}</span>`;
+}
+const isChipToday = s => ["boon", "bane", "fav", "doom", "emp", "flat"].includes(s.kind);
+function viewToday(sc, st) {
+  if (sc.kind === "none") return win(sc, `${cardHtml(sc, st)}<div style="margin-top:8px">→ ${sc.targets[0].name}</div>`, bar(sc, st, ""));
+  const single = !sc.multi, three = anyThree(sc, st), R0 = calc(sc, st, sc.targets[0].id), sh = tally(sc, st, "shared");
+  const pool = [...sc.src.filter(s => isChipToday(s) && (single || scopeOf(s) === "shared")), ...manSrcs(st, "shared")];
+  const shown = pool.filter(s => ["on"].includes(stat(st, s))), hidden = pool.filter(s => !["on"].includes(stat(st, s)));
+  const notice = sc.src.filter(s => s.kind === "ign" && isOn(st, s)).map(s => `<span class="chip gold on"><button>${s.name}: Medium cover → Low cover (Orc Warrior)</button></span>`).join("");
+  const off = hidden.length ? `<button class="offtog" data-act="drawer">+${hidden.length} off ${st.drawer ? "▾" : "▸"}</button>` : "";
+  const creatures = single
+    ? `<div class="cbox"><div class="c1">${tok(R0.t)}<b>${R0.t.name}</b>${ladder(R0, true)}<span class="def">${R0.t.ds} ${R0.dc}</span></div></div>`
+    : sc.targets.map(t => { const R = calc(sc, st, t.id), open = st.open[`T${t.id}`] === true, own = [...sc.src.filter(s => scopeOf(s) === t.id && isChipToday(s)), ...manSrcs(st, t.id)];
+      const line = sc.kind === "save" ? `<div class="c1">${tok(t)}<b>${t.name}</b><span style="flex:1"></span><span class="def">${sc.save.attr} Save ${sc.save.dc}</span></div>`
+        : `<div class="cline"><button class="copen" data-act="open" data-id="T${t.id}">${open ? "▾" : "▸"} ${tok(t)}<b>${t.name}</b><span class="cdice">${diceText(R, three)}</span><b>${sg(R.base + R.flat).replace(" ", "")}</b>${cnt(R)}</button><span class="def">${t.ds} ${R.dc}</span></div>`;
+      const inside = open && sc.kind !== "save" ? `<div class="cin"><div class="chips">${own.map(s => chipToday(sc, st, s)).join("")}</div>${quick(t.id, HERE, "Add here:")}${ladder(R)}</div>` : "";
+      return `<div class="cbox">${line}${inside}</div>`; }).join("");
+  const live = sc.kind === "save" ? `${sc.save.attr} Save · DC ${sc.save.dc} <b class="gold">${(() => { const c = saveSide(sc, st); return c.favored ? "→ Targets are Favored" : c.turned ? `→ Targets gain ${pl(c.turned, "Boon")}` : ""; })()}</b>`
+    : single ? `<b>${R0.state ? `3d12 (${R0.state === "favored" ? "Fav" : "Doom"})` : "2d12"} ${sg(R0.base + R0.flat)}</b> ${cnt(R0)} <span class="${R0.net >= 0 ? "up" : "down"}">Net ${R0.net >= 0 ? "+" : "−"}${Math.abs(R0.net)}</span>`
+    : `<b>${three ? "3d12" : "2d12"} ${sg(sc.roll.mod + sh.flat)}</b> ${cnt({ B: capSide(sh.boons), N: capSide(sh.banes) })}`;
+  return win(sc, `${cardHtml(sc, st)}<div class="roll">${quick("shared", quickKinds(sc), "", off)}<div class="chips">${notice}${shown.map(s => chipToday(sc, st, s)).join("")}</div>${st.drawer && hidden.length ? `<div class="drawer">${hidden.map(s => chipToday(sc, st, s)).join("")}</div>` : ""}${creatures}</div>`, bar(sc, st, live));
+}
+
+/* =====================================================================================================================
+   A. FROM THE CURRENT DIALOG. The same card, quick buttons, chip strip, creature lines and bottom bar. What changes:
+   a chip says what it adds, its Effect's name and where it sits; no drawer: what you can choose stays in the strip as an
+   off chip, what doesn't apply is written under it with its reason; "i" shows the Effect's own sentence in the dialog.
+   ===================================================================================================================== */
+function chipA(sc, st, s, R, own) {
+  const e = eff(sc, st, s), stt = stat(st, s), lim = limit(sc, st, s, R), turn = stt === "on" ? turnText(sc, s, e) : "";
+  const tone = ["boon", "fav"].includes(s.kind) || s.man === "plus" ? "buff" : ["bane", "doom"].includes(s.kind) || s.man === "minus" ? "debuff" : "gold";
+  const act = s.man ? `data-act="unman" data-scope="${s.scope}" data-k="${s.man}"` : stt === "fixed" ? "" : `data-act="tog" data-id="${s.id}" aria-pressed="${stt === "on"}"`;
+  const where = s.man ? '<span class="wh">by hand ×</span>' : own ? (s.where.startsWith("map") ? `<span class="wh">${s.wh}</span>` : "") : `<span class="wh">${s.wh}</span>`;
+  return `<span class="chip ${tone} ${stt === "fixed" ? "on" : stt}${lim ? " lim" : ""}"><button ${act}>${amt(s, e)}<span class="cn">${s.man ? "" : e.name}</span>${where}${stt === "off" || stt === "choice" ? '<span class="wh">· off</span>' : ""}${turn ? `<span class="tag">→ ${turn}</span>` : ""}${lim ? `<span class="tag">${lim}</span>` : ""}</button>${s.man ? "" : `<button class="i" data-act="sel" data-id="${s.id}" aria-label="What ${s.name} says" aria-pressed="${st.sel === s.id}">i</button>`}</span>`;
+}
+const notA = (list, own) => (list.length ? `<div class="anot"><b>Not on this roll</b>${list.map(s => `<div>${amt(s)} <span class="nm">${s.name}</span>${own && !s.where.startsWith("map") ? "" : ` (${s.wh})`}: ${s.why}</div>`).join("")}</div>` : "");
+function detA(sc, st) {
+  const s = byId(sc, st.sel); if (!s) return "";
+  return `<div class="adet"><b>${s.name}</b> <span class="src">${s.from}${s.dur ? ` · ${s.dur}` : ""}</span><br>${fmt(s.sent)}${s.more ? ` <span class="src">${s.more}</span>` : ""}${s.start === "na" ? ` <span class="src">Not on this roll: ${s.why}</span>` : ""}<a>Open the Effect</a></div>`;
+}
+function viewA(sc, st) {
+  if (sc.kind === "none") { const mine = sc.src.filter(s => s.where === "you");
+    return win(sc, `${cardHtml(sc, st)}<div class="roll">${mine.length ? `<div class="chips">${mine.map(s => chipA(sc, st, s, null)).join("")}</div>` : ""}${detA(sc, st)}<div class="cbox"><div class="c1">→ ${tok(sc.targets[0])}<b>${sc.targets[0].name}</b><span class="mut">gains</span><span class="chips">${sc.src.filter(s => s.where !== "you").map(s => chipA(sc, st, s, null, true)).join("")}</span></div></div></div>`, bar(sc, st, ""));
+  }
+  const single = !sc.multi, save = sc.kind === "save", three = anyThree(sc, st), R0 = calc(sc, st, sc.targets[0].id), sh = tally(sc, st, "shared");
+  const pool = [...sc.src.filter(s => single || scopeOf(s) === "shared"), ...manSrcs(st, "shared")];
+  const strip = pool.filter(s => s.start !== "na"), na = pool.filter(s => s.start === "na");
+  const creatures = single
+    ? `<div class="cbox"><div class="c1">${tok(R0.t)}<b>${R0.t.name}</b>${ladder(R0, true)}<span class="def">${R0.t.ds} ${R0.dc}</span></div></div>`
+    : sc.targets.map(t => { const R = calc(sc, st, t.id), open = st.open[t.id] !== false, own = [...sc.src.filter(s => scopeOf(s) === t.id), ...manSrcs(st, t.id)];
+      const auto = save ? [...(R.B.kept.turned ? [`<span class="chip buff on"><button><span class="am boon">${SYM.boon}${R.B.kept.turned}</span><span class="cn">your Banes, turned around</span></button></span>`] : []), ...(R.fav.includes("your roll would be Doomed") ? [`<span class="chip buff on"><button><span class="am fav">${SYM.fav} Favored</span><span class="wh">your roll would be Doomed</span></button></span>`] : [])].join("") : "";
+      const line = `<div class="cline"><button class="copen" data-act="open" data-id="${t.id}" aria-expanded="${open}">${open ? "▾" : "▸"} ${tok(t)}<b>${t.name}</b><span class="cdice">${save ? `${sc.save.attr} Save: ` : ""}${diceText(R, three)}</span><b>${sg(R.total)}</b>${cnt(R)}</button><span class="def">${save ? `DC ${R.dc}` : `${t.ds} ${R.dc}`}</span></div>`;
+      const caps = capsText(R);
+      const inside = open ? `<div class="cin"><div class="chips">${auto}${own.filter(s => s.start !== "na").map(s => chipA(sc, st, s, R, true)).join("")}</div>${notA(own.filter(s => s.start === "na"), true)}${caps ? `<div class="sum">${caps}</div>` : ""}${quick(t.id, HERE, "Add here")}${ladder(R)}</div>` : "";
+      return `<div class="cbox">${line}${inside}</div>`; }).join("");
+  const caps = single ? capsText(R0) : "";
+  const live = save ? `${sc.save.attr} Save · DC ${sc.save.dc} · <b>${saveLine(sc, st)}</b>`
+    : single ? `<b>${diceText(R0)} ${sg(R0.base + R0.flat)}</b> ${sc.roll.name} ${cnt(R0)} <b>= ${totalText(R0)}</b>`
+    : `<b>${three ? "3d12" : "2d12"} ${sg(sc.roll.mod + sh.flat)}</b> ${sc.roll.name}${three ? " · 3d12: a target is Favored or Doomed" : ""}`;
+  return win(sc, `${cardHtml(sc, st)}<div class="roll">${quick("shared", quickKinds(sc), "Add by hand")}<div class="chips">${strip.map(s => chipA(sc, st, s, single ? R0 : null)).join("")}</div>${empPick(sc, st)}${detA(sc, st)}${notA(na)}${caps ? `<div class="sum">${caps}</div>` : ""}${creatures}</div>`, bar(sc, st, live));
+}
+
+/* =====================================================================================================================
+   B. MORE INTUITIVE. Under the card, a ledger grouped by what a line changes: the roll, the damage, the target's Defense.
+   One line a rule: a box (ticked: counted; empty: off; a dash: doesn't apply), what it adds, the Effect's name, where it
+   sits and how long it lasts, then the Effect's own sentence, or the reason it doesn't apply. Each group ends on its sum.
+   ===================================================================================================================== */
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const ROLLK = ["boon", "bane", "fav", "doom", "flat", "ign"], DMGK = ["emp", "dmg"];
+const naLast = list => [...list.filter(s => s.start !== "na"), ...list.filter(s => s.start === "na")];
+function rowB(sc, st, s, R) {
+  const e = eff(sc, st, s), stt = stat(st, s), lim = limit(sc, st, s, R), turn = stt === "on" ? turnText(sc, s, e) : "";
+  const live = s.man || !["na", "fixed"].includes(stt), tag = live ? "button" : "div";
+  const act = s.man ? `data-act="unman" data-scope="${s.scope}" data-k="${s.man}"` : live ? `data-act="tog" data-id="${s.id}" aria-pressed="${stt === "on"}"` : "";
+  const l2 = stt === "na" ? `Doesn't apply: ${s.why}` : `${fmt(s.sent)}${s.more ? ` ${s.more}` : ""}${turn ? ` <span class="note">On a Save Action: ${turn}.</span>` : ""}${lim ? ` <span class="note">${cap(lim)}.</span>` : ""}`;
+  const word = stt === "choice" ? " · your choice, off" : stt === "off" ? " · off" : "";
+  return `<${tag} class="brow ${stt}" ${act}><span class="box ${["on", "fixed", "na"].includes(stt) ? stt : ""}"></span>${amt(s, e)}<span><span class="l1"><span class="nm">${e.name}</span> <span class="src">${s.from}${s.dur ? ` · ${s.dur}` : ""}${word}</span></span><span class="l2">${l2}</span></span></${tag}>`;
+}
+const fixedB = (a, name, src, text) => `<div class="brow fixed"><span class="box fixed"></span>${a}<span><span class="l1"><span class="nm">${name}</span> <span class="src">${src}</span></span><span class="l2">${text}</span></span></div>`;
+const sumText = R => { const b = R.B.total, n = R.N.total, c = capsText(R); return `${b || n ? `${pl(b, "Boon")} − ${pl(n, "Bane")} = <b>${sg(R.add)}</b>` : "No Boons or Banes"}${R.flat ? ` · by hand ${sg(R.flat)}` : ""}${c ? ` · <span class="note" style="color:var(--ui-warn-ink)">${c}</span>` : ""}`; };
+const needText = R => `${R.need2 <= 2 ? "Tier 2 on any roll" : `Tier 2 when the dice show ${R.need2} or more`}, Tier 3 from ${Math.max(2, R.need3)}. Doubles raise one Tier${R.state === "doomed" ? " (a Doomed roll has none)" : R.state === "favored" ? " (any pair of the three dice)" : ""}.`;
+function resB(sc, st, R, three, name) {
+  const save = sc.kind === "save";
+  const eq = `${name ? `${name}: ` : ""}${diceText(R, three)} ${sg(R.base)} <small>${save ? sc.save.attr : sc.roll.name}</small>${R.flat ? ` ${sg(R.flat)} <small>by hand</small>` : ""}${R.B.total || R.N.total ? ` ${sg(R.add)} <small>${pl(R.B.total, "Boon")}, ${pl(R.N.total, "Bane")}</small>` : ""} = ${totalText(R, three)} <small>against ${save ? `your ${sc.save.dcName}` : R.t.def} ${R.dc}</small>`;
+  return `<div class="tline"><div class="eq">${eq}</div><div class="need">${ladder(R)}</div><div class="mut" style="font-size:12px;margin-top:3px">${needText(R)}</div></div>`;
+}
+function viewB(sc, st) {
+  const rows = (list, R) => naLast(list).map(s => rowB(sc, st, s, R)).join("");
+  if (sc.kind === "none") { const mine = sc.src.filter(s => s.where === "you"), t = sc.targets[0];
+    return win(sc, `${cardHtml(sc, st)}<div class="bsec"><div class="bsh"><b>The cost</b><span>${st.ap} AP on the card</span><span class="r">${costNow(sc, st)} AP</span></div>${rows(mine, null) || '<div class="bnone">No Effect changes it.</div>'}</div>
+      <div class="bsec"><div class="bsh"><b>What ${t.name} gains</b></div>${rows(sc.src.filter(s => s.where === t.id), null)}</div>`, bar(sc, st, "No roll"));
+  }
+  const single = !sc.multi, save = sc.kind === "save", three = anyThree(sc, st), R0 = calc(sc, st, sc.targets[0].id);
+  const shared = [...sc.src.filter(s => scopeOf(s) === "shared"), ...manSrcs(st, "shared")], ofT = id => [...sc.src.filter(s => scopeOf(s) === id), ...manSrcs(st, id)];
+  const rollK = l => l.filter(s => ROLLK.includes(s.kind)), dmgK = l => l.filter(s => DMGK.includes(s.kind));
+  let roll;
+  if (single) roll = `<div class="bsec"><div class="bsh"><b>The roll</b><span>2d12 ${sg(sc.roll.mod)} ${sc.roll.name}, against ${R0.t.name}</span></div>${rows(rollK([...shared, ...ofT(R0.t.id)]), R0)}
+      <div class="bsum">${quick("shared", quickKinds(sc).filter(k => k !== "emp"), "Add by hand")}</div><div class="bsum"><span>${sumText(R0)}</span><span class="r">${totalText(R0)}</span></div></div>`;
+  else {
+    const c = save ? saveSide(sc, st) : null;
+    const head = save ? `<div class="bsh"><b>Your side</b><span>${sc.save.dcName} ${sc.save.dc} = ${sc.save.parts}. Your Boons don't count; each Bane you have left is 1 Boon on every Save.</span></div>` : `<div class="bsh"><b>The roll</b><span>${three ? "3d12" : "2d12"} ${sg(sc.roll.mod)} ${sc.roll.name}, on every target</span></div>`;
+    const per = sc.targets.map(t => { const R = calc(sc, st, t.id);
+      const auto = save ? `${c.turned ? fixedB(`<span class="am boon">${SYM.boon}${c.turned}</span>`, "Your Banes, turned around", `${sc.who}'s side`, "Each Bane the caster has left gives every target 1 Boon on its Save.") : ""}${c.favored ? fixedB(`<span class="am fav">${SYM.fav} Favored</span>`, "Your roll would be Doomed", `${sc.who}'s side`, "If your roll would be Doomed, their Saves are Favored.") : ""}` : "";
+      return `<div class="bsub">${tok(t)}<span>${t.name}</span><span class="mut" style="font-weight:400">${save ? `${sc.save.attr} ${sg(t.mod)}` : `${t.def} ${R.dc}`}</span><span class="r">${totalText(R, three)}</span></div>${auto}${rows(rollK(ofT(t.id)), R)}
+        <div class="bsum">${quick(t.id, HERE, "Add here")}</div><div class="bsum"><span>${sumText(R)}</span></div>`; }).join("");
+    roll = `<div class="bsec">${head}${rows(rollK(shared), null)}<div class="bsum">${quick("shared", quickKinds(sc).filter(k => k !== "emp"), "Add by hand")}</div>${save ? `<div class="bsum"><span>So: <b>${saveLine(sc, st)}</b>.</span></div>` : ""}</div>
+      <div class="bsec"><div class="bsh"><b>${save ? "Their Saves" : "Each target"}</b><span>${save ? `each rolls ${sc.save.attr} against ${sc.save.dc}` : "what only counts against it"}</span></div>${per}</div>`;
+  }
+  const dmg = dmgK([...sc.src, ...manSrcs(st, "shared")]);
+  const damage = `<div class="bsec"><div class="bsh"><b>The damage</b><span>written on the Tiers above as it changes</span></div>${rows(dmg, null) || '<div class="bnone">Nothing changes the damage.</div>'}<div class="bsum">${quick("shared", ["emp"], "Add by hand")}</div>${empPick(sc, st) ? `<div class="bsum">${empPick(sc, st)}</div>` : ""}</div>`;
+  const defense = save ? "" : `<div class="bsec"><div class="bsh"><b>${single ? `${R0.t.name}'s ${R0.t.def}` : "The targets' Defenses"}</b><span class="r">${single ? R0.dc : sc.targets.map(t => `${t.name} ${t.dc}`).join(" · ")}</span></div><div class="bnone">No Effect changes ${single ? "it" : "them"}.</div></div>`;
+  const res = `<div class="bres">${sc.targets.map(t => resB(sc, st, calc(sc, st, t.id), three, single ? "" : t.name)).join("")}</div>`;
+  return win(sc, `${cardHtml(sc, st)}${roll}${damage}${defense}${res}`, bar(sc, st, single ? `<b>${totalText(R0)}</b> against ${R0.t.def} ${R0.dc}` : save ? `${sc.save.attr} Save · DC ${sc.save.dc}` : `${three ? "3d12" : "2d12"}, one roll for ${sc.targets.length} targets`));
+}
+
+/* =====================================================================================================================
+   C. FROM ZERO. The dialog is the Effects' surface: who carries what. Left, you and what is on you; right, each target, what
+   is on it and what lies between you. Each Effect is drawn once, as its sheet's row: its name, where it comes from, how
+   long it lasts, its own sentence, and a word that is its switch (On, Off, Doesn't apply). Under them, the sum with every
+   term named; then one table that is the ladder and the card's Tiers together: the total, what the dice must show, the
+   chance, and what happens.
+   ===================================================================================================================== */
+const shortFrom = s => String(s.from).replace(/ on (you|Orc Warrior|Goblin Sneak|Ogre Chieftain)/, "").replace(/^Condition, /, "").replace(/^Mark, /, "");
+function fxC(sc, st, s, R) {
+  const e = eff(sc, st, s), stt = stat(st, s), lim = limit(sc, st, s, R), turn = stt === "on" ? turnText(sc, s, e) : "";
+  const btn = s.man ? `<button class="cst off" data-act="unman" data-scope="${s.scope}" data-k="${s.man}">Take away</button>`
+    : stt === "na" ? '<span class="cst na">Doesn\'t apply</span>' : stt === "fixed" ? '<span class="cst fixed">On</span>'
+    : `<button class="cst ${stt === "on" ? "on" : "off"}" data-act="tog" data-id="${s.id}" aria-pressed="${stt === "on"}">${stt === "on" ? "On" : "Off"}</button>`;
+  return `<div class="cfx ${stt}"><span class="cic" aria-hidden="true">${s.ic ?? ""}</span><span class="hd"><span class="nm">${e.name}</span> <span class="dur">${[s.man ? "" : shortFrom(s), s.dur].filter(Boolean).join(" · ")}</span></span><span class="rt">${amt(s, e)}${btn}</span>
+    <span class="tx">${fmt(s.sent)}${s.more ? ` ${s.more}` : ""}${stt === "choice" ? " Your choice." : ""}${stt === "na" ? ` <b class="why">Not now: ${s.why}</b>` : ""}${turn ? ` <b class="why">On a Save Action: ${turn}.</b>` : ""}${lim ? ` <b class="why">${cap(lim)}.</b>` : ""}</span></div>`;
+}
+const autoC = (a, name, text) => `<div class="cfx fixed"><span class="cic" aria-hidden="true">↺</span><span class="hd"><span class="nm">${name}</span></span><span class="rt">${a}<span class="cst fixed">On</span></span><span class="tx">${text}</span></div>`;
+const term = (big, small, cls = "") => `<span class="term"><b class="${cls}">${big}</b><small>${small}</small></span>`;
+function eqC(sc, st, R, three, many) {
+  const save = sc.kind === "save", names = S2 => S2.list.map(x => `${x.name}${x.n > 1 || S2.kept[x.id] < x.n ? ` ${S2.kept[x.id]}` : ""}`).join(", ");
+  const why = R.cancel ? "Favored and Doomed cancel" : R.state === "favored" ? `Favored: ${R.fav.join(", ")}` : R.state === "doomed" ? `Doomed: ${R.doom.join(", ")}` : three ? "the first two of the 3d12" : "the dice";
+  const T = [term(diceText(R, three), why), term(sg(R.base), save ? `its ${sc.save.attr}` : `your ${sc.roll.name}`)];
+  if (R.flat) T.push(term(sg(R.flat), "by hand"));
+  if (R.B.list.length) T.push(term(`+ ${R.B.total}`, `${names(R.B)}${R.B.caps.length ? ` (${R.B.caps.map(c => `${c.name} ${c.raw}, limit 2`).join("; ")})` : ""}`, "up"));
+  if (R.N.list.length) T.push(term(`− ${R.N.total}`, `${names(R.N)}${R.N.caps.length ? ` (${R.N.caps.map(c => `${c.name} ${c.raw}, limit 2`).join("; ")})` : ""}`, "down"));
+  if (Math.abs(R.net) > 4) T.push(term("4 count", `${Math.abs(R.net)} ${R.net > 0 ? "Boons" : "Banes"} left after cancelling`));
+  const tot = `<span class="term tot"><b>= ${totalText(R, three)}</b><small>${save ? "its Save" : many ? "your roll against it" : "your roll"}</small></span>`;
+  const vs = `<span class="term vs"><b>vs ${R.dc}</b><small>${save ? `your ${sc.save.dcName}` : `its ${R.t.def}`}</small></span>`;
+  return `<div class="ceqrow${many ? " many" : ""}">${many ? `<span class="who">${tok(R.t)}${R.t.name}</span>` : ""}<span class="terms">${T.join("")}</span>${tot}${vs}</div>`;
+}
+const rng = (lo, hi) => (hi != null && hi < 2 ? "never" : hi == null ? (lo <= 2 ? "any roll" : `${lo} or more`) : lo <= 2 ? `${hi} or less` : lo === hi ? `${lo}` : `${lo} to ${hi}`);
+const needs = R => [rng(2, R.need2 - 1), rng(R.need2, R.need3 - 1), rng(R.need3, null)];
+function outC(sc, st, Rs) {
+  const many = Rs.length > 1, save = sc.kind === "save", dc = Rs[0].dc, tot = [`${dc - 1} or less`, `${dc} to ${dc + 6}`, `${dc + 7} or more`];
+  const head = many ? `<th>Tier</th><th>Total</th>${Rs.map(R => `<th>${R.t.name}: on its dice</th>`).join("")}<th>${save ? "What it takes" : "What happens"}</th>` : `<th>Tier</th><th>Total</th><th>On the dice</th><th>Chance</th><th>What happens</th>`;
+  const row = n => `<tr class="t${n}"><td>Tier ${n}</td><td class="n">${tot[n - 1]}</td>${many ? Rs.map(R => `<td class="n">${needs(R)[n - 1]} <small>· ${R.odds[n - 1]}%</small></td>`).join("") : `<td class="n">${needs(Rs[0])[n - 1]}</td><td class="n">${Rs[0].odds[n - 1]}%</td>`}<td>${tierHtml(sc, st, n)}</td></tr>`;
+  return `<table class="cout"><tr>${head}</tr>${[1, 2, 3].map(row).join("")}</table><div class="cfoot">"On the dice": what the two dice kept must show. Doubles raise one Tier; any pair of the three dice on a Favored roll, none on a Doomed one. The chances count them.</div>`;
+}
+function viewC(sc, st) {
+  const a = sc.action, save = sc.kind === "save", none = sc.kind === "none", many = sc.targets.length > 1, three = !none && anyThree(sc, st);
+  const Rs = none ? [] : sc.targets.map(t => calc(sc, st, t.id)), c = save ? saveSide(sc, st) : null;
+  const fx = (list, R) => naLast(list).map(s => fxC(sc, st, s, R)).join("");
+  const head = `<div class="ctop"><h1>${a.name}</h1><span class="fq" style="--fq:var(--ui-fq-${a.fq})">${a.freq}${a.versions.length > 1 ? "" : ` · ${a.versions[0]} AP`}</span>${a.versions.length > 1 ? versHtml(sc, st) : ""}</div>
+    <div class="ctr">${a.traits.join("<i>·</i>")}</div><div class="cmeta"><span><b>Distance:</b> ${a.dist}</span>${a.area ? `<span><b>Area:</b> ◇ ${a.area}</span>` : ""}<span><b>Target:</b> ${a.target}</span></div>
+    ${[...a.top, ...sc.after(st)].map(([l, t]) => `<div class="cd-l"><b>${l}</b>${t}</div>`).join("")}`;
+  const you = `<div class="ccol"><div class="cwho">${tok({ tk: sc.tk }, true)}<b>${sc.who}</b><span class="r">${none ? `${costNow(sc, st)} AP` : save ? `${sc.save.dcName} ${sc.save.dc}` : `${sc.roll.name} ${sg(sc.roll.mod)}`}</span></div>
+    <div class="cwhy">${none ? "rolls nothing" : save ? `doesn't roll: ${sc.save.parts}. Your Boons don't count; each Bane you have left is 1 Boon on every Save.` : `rolls ${many ? "once for every target" : "2d12"} and adds ${sc.roll.name}`}</div>
+    ${fx([...sc.src.filter(s => s.where === "you"), ...manSrcs(st, "shared")], many || none ? null : Rs[0])}
+    ${none ? "" : `<div class="cadd">${quick("shared", quickKinds(sc), "Add by hand")}${empPick(sc, st)}</div>`}</div>`;
+  const them = `<div class="ccol">${sc.targets.map((t, i) => { const R = Rs[i] ?? null, on = sc.src.filter(s => s.where === t.id), map = sc.src.filter(s => s.where === `map:${t.id}`);
+    const auto = save ? `${c.turned ? autoC(`<span class="am boon">${SYM.boon}${c.turned}</span>`, `${sc.who}'s Banes, turned around`, "Each Bane the caster has left gives every target 1 Boon on its Save.") : ""}${c.favored ? autoC(`<span class="am fav">${SYM.fav} Favored</span>`, `${sc.who}'s roll would be Doomed`, "So their Saves are Favored.") : ""}` : "";
+    return `<div class="cblock"><div class="cwho">${tok(t)}<b>${t.name}</b><span class="r">${none ? "" : save ? `${sc.save.attr} Save ${sg(t.mod)}` : `${t.def} ${t.dc}`}</span></div>
+      ${auto}${fx(on, R)}${map.length ? `<div class="csub">Between you and it</div>${fx(map, R)}` : ""}${fx(manSrcs(st, t.id), R)}
+      ${none || !many ? "" : `<div class="cadd">${quick(t.id, HERE, "Add here")}</div>`}</div>`; }).join("")}</div>`;
+  const sum = none ? "" : `<div class="ceq">${Rs.map(R => eqC(sc, st, R, three, many)).join("")}</div>${outC(sc, st, Rs)}`;
+  return win(sc, `${head}<div class="ccols clines">${you}${them}</div>${sum}`, bar(sc, st, none ? "No roll" : ""), true);
+}
+
+/* ===================================================================================================================== the page */
+const VIEW = { today: viewToday, a: viewA, b: viewB, c: viewC };
+const OPTS = [["today", "Today"], ["a", "A. From the current one"], ["b", "B. By what it changes"], ["c", "C. From zero"], ["all", "A, B and C side by side"]];
+const WHAT = {
+  today: `<h2>Today (v0.0.644), for comparison</h2><p>A chip says a name. What is off or doesn't apply waits behind <b>"+N off"</b>; why a chip doesn't apply is a hover text; a creature's own chips wait behind its arrow. What an Effect does to the damage (Judged's d8s) is no chip, and an Effect whose "When it works" fails never reaches the dialog.</p>`,
+  a: `<h2>A. From the current dialog</h2><p>The same card, buttons, chip strip, creature lines and bottom bar. <b>A chip now says what it adds, the Effect's name and where it sits</b> ("▲1 Field Prone on Orc Warrior"). <b>No drawer:</b> a choice (Nonlethal) stays in the strip as an off chip; what doesn't apply is written under the strip, each with its reason. <b>"i"</b> shows the Effect's own sentence inside the dialog. The bottom bar ends on the total.</p>`,
+  b: `<h2>B. Grouped by what it changes</h2><p>The card stays. Under it, a <b>ledger in three groups: the roll, the damage, the target's Defense.</b> One line a rule: a box (ticked: counted; empty: off; a dash: doesn't apply), what it adds, the Effect's name, where it sits and how long it lasts, then <b>the Effect's own sentence</b>, or the reason it doesn't apply. Each group ends on its sum, and the last box writes the whole roll and what the dice must show.</p>`,
+  c: `<h2>C. From zero: the Effects' own surface</h2><p><b>Who carries what.</b> Left, you and what is on you; right, each target, what is on it and what lies between you. Each Effect is drawn the way its sheet's Effects row is (name, source, duration, its sentence), and <b>the word at its right is its switch</b> (On, Off, Doesn't apply). Under them <b>the sum, every term named</b>, then one table that is the ladder and the card's Tiers together: the total, what the dice must show, the chance, what happens. The Flavor line is the one thing dropped.</p>`
+};
+const cur = { sc: "smite", opt: "a" };
+function draw() {
+  const sc = SC[cur.sc], st = stOf(cur.sc), $ = id => document.getElementById(id);
+  $("scn").innerHTML = ORDER.map(k => `<button class="pbtn" data-scn="${k}" aria-pressed="${k === cur.sc}">${SC[k].tab}</button>`).join("");
+  $("opt").innerHTML = OPTS.map(([k, l]) => `<button class="pbtn" data-opt="${k}" aria-pressed="${k === cur.opt}">${l}</button>`).join("");
+  $("scnnote").innerHTML = sc.note;
+  $("what").innerHTML = cur.opt === "all" ? "" : WHAT[cur.opt];
+  $("what").style.display = cur.opt === "all" ? "none" : "";
+  $("stage").innerHTML = cur.opt === "all" ? ["a", "b", "c"].map(o => `<div class="col"><h3>${OPTS.find(x => x[0] === o)[1]}</h3>${VIEW[o](sc, st)}</div>`).join("") : `<div class="col">${VIEW[cur.opt](sc, st)}</div>`;
+}
+function act(d) {
+  const sc = SC[cur.sc], st = stOf(cur.sc), m = (st.man[d.scope] ??= {});
+  if (d.act === "tog") { const s = byId(sc, d.id); if (s) st.t[s.id] = !isOn(st, s); }
+  else if (d.act === "man") { if (["fav", "doom", "emp"].includes(d.k)) m[d.k] = true; else m[d.k] = (m[d.k] ?? 0) + 1; }
+  else if (d.act === "unman") { if (m[d.k] === true || m[d.k] <= 1) delete m[d.k]; else m[d.k] -= 1; }
+  else if (d.act === "ver") st.ap = Number(d.ap);
+  else if (d.act === "open") st.open[d.id] = !(st.open[d.id] ?? !d.id.startsWith("T"));
+  else if (d.act === "sel") st.sel = st.sel === d.id ? "" : d.id;
+  else if (d.act === "drawer") st.drawer = !st.drawer;
+  else if (d.act === "empt") st.empT = d.id;
+}
+if (typeof document !== "undefined") {
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-act],[data-scn],[data-opt],#theme"); if (!b) return;
+    if (b.id === "theme") { const dark = document.body.classList.toggle("theme-dark"); document.body.classList.toggle("theme-light", !dark); b.textContent = dark ? "Light" : "Dark"; return; }
+    if (b.dataset.scn) cur.sc = b.dataset.scn; else if (b.dataset.opt) cur.opt = b.dataset.opt; else act(b.dataset);
+    draw();
+  });
+  draw();
+} else globalThis.__rd = { SC, ORDER, VIEW, stOf, act, cur, calc, saveSide, odds };
+</script>
+</body>
+</html>
