@@ -31,7 +31,7 @@
 | K2 | ~~A skill's number~~ **decided: B2**, skill points + one of the skill's two Attributes, the player's pick by how they do it (section 7) |
 | K3 | ~~How skill numbers grow~~ **decided: A** (section 8) |
 | K4 | ~~Routine with the number~~ **decided:** the DC ladder 11 / 13 / 16 / 19 / 22 (section 10) |
-| K5 | **What a Skill Talent is:** the shapes that pass T1, T2 and T19 (from the research) |
+| K5 | ~~What a Skill Talent is~~ **decided:** the menu of shapes (section 11) |
 | K6 | **Level 1's Skill Talents:** a first set, for the four playtest PCs, each priced and tested |
 | K7 | **The leftovers:** Tend and Medicine; the Lead Check's numbers; the book's chapter |
 
@@ -103,3 +103,24 @@ Claude's proposal: 4 points at level 1 (no skill above +2), 1 point at each odd 
 ## 10. K4: the DC ladder and Routine (decided)
 
 **K4, DECIDED (Lucas, 2026-12-03: "A, keep that ladder"):** the GM's guide for a task's DC: **easy 11, normal 13, hard 16, very hard 19, extreme 22** (Fable's ladder, `skills-math.md`). With Routine (11 + total meets the DC, no threat, no time pressure, a Tier 2 at most): anyone does easy tasks; a +2 total does normal ones; a specialist does hard ones from +5 (level 4 under K3); very hard and extreme are always rolled (the top total is +6). The situation still moves it (K2's note: the approach sets the DC; a Bane, Doomed). Rejected: even steps of 3 (10 / 13 / 16 / 19 / 22; easy nearly automatic).
+
+## 11. K5: what a Skill Talent can be (decided)
+
+**K5, DECIDED (Lucas, 2026-12-03: "Keep the ✅ list, M and N stays. Third knowledge is fine, it isnt strong but it can be, its niche"):** a Skill Talent takes one of these shapes (the letters are `research/skill-talents.md` section 6's):
+
+| | Shape |
+|---|---|
+| A | **More at Tier 3:** a Tier 3 also gives a lasting extra (the next Check against the same person or place starts from what you learned) |
+| C | **A Tier 1 with a true thing in it:** on a failed recall, the GM gives one true statement and one false |
+| D | **A question on a success:** when you sway someone, ask one question from a short printed list; they answer truly unless it endangers them |
+| E | **A second reading from one Check:** the Check also tells one more thing of a named kind |
+| F | **The cost lands on you:** when you roll the Lead Check, a Tier 1 or 2 cost hits you first |
+| H | **The second try:** once a task, retry a failed attempt by your own means, with a worse Tier 1 |
+| I | **Someone I know:** in a settlement, a Check finds a contact of your trade; the Tier sets the price ("settlement" and "your trade" need a rule) |
+| J | **Raised stakes:** before a Check, name a worse Tier 1 to get a named extra at Tier 3 |
+| K | **Faster where time counts:** one step less time; "more time" is never your Tier 2 cost |
+| (13th) | **A cost taken for an ally:** you pay what an ally's Check costs |
+| M | **A third Attribute for one skill** (K2's outlet; priced as a number, since it is one in effect for a character whose third Attribute is higher) |
+| N | **A third Knowledge subject** (niche; Lucas: "it isnt strong but it can be") |
+
+**Rejected:** B (a pointing Tier 1: a good GM already gives it), G (Routine under pressure: removes a roll, T19), L (scouting sets the fight: past the wall, T2).
