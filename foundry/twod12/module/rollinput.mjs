@@ -21,8 +21,13 @@ const dcWord = info => (info?.defense === "armor" ? "AD" : info?.defense === "wa
 /** The roll modes Foundry offers, [[key, label]], and the chat's current one. */
 function rollModes() {
   try {
-    const list = Object.entries(CONFIG.Dice?.rollModes ?? {}).map(([k, v]) => [k, game.i18n.localize(typeof v === "string" ? v : v?.label ?? k)]);
-    let cur = "publicroll"; try { cur = game.settings.get("core", "rollMode") ?? cur; } catch (e) { /* V14 may name it otherwise */ }
+    // v0.0.620 (Lucas's console: "CONFIG.Dice.rollModes is deprecated in favor of CONFIG.ChatMessage.modes", V14): the V14 list first; the old one
+    // only where it is missing. The chat's current mode: V14's setting "messageMode", else the old "rollMode"; one not in the list, the list's first.
+    const v14 = CONFIG.ChatMessage?.modes;
+    const list = Object.entries(v14 ?? CONFIG.Dice?.rollModes ?? {}).map(([k, v]) => [k, game.i18n.localize(typeof v === "string" ? v : v?.label ?? k)]);
+    let cur = "";
+    for (const key of v14 ? ["messageMode", "rollMode"] : ["rollMode"]) { try { const v = game.settings.get("core", key); if (v) { cur = v; break; } } catch (e) { /* not registered in this version */ } }
+    if (!list.some(([k]) => k === cur)) cur = list[0]?.[0] ?? "publicroll";
     return { list, cur };
   } catch (e) { return { list: [], cur: "publicroll" }; }
 }

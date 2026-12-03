@@ -14,6 +14,19 @@
    ]
   },
   {
+   "name": "The roll dialog",
+   "items": [
+    {
+     "id": "roll-mode-v14",
+     "v": "v0.0.620",
+     "title": "The roll mode with no deprecation warning",
+     "do": "Open the console (F12). **Aveline** uses Judge from the HUD; in the roll dialog pick \"Private GM Roll\" (or its V14 name) and roll.",
+     "expect": "The dialog's mode list shows Foundry's message modes, starting on the chat's current one; the Action's card is whispered to the GM; the console has no \"rollModes is deprecated\" or \"applyRollMode is deprecated\" lines.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Reactions and Judge",
    "items": [
     {

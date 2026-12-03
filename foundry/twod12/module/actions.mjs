@@ -1458,7 +1458,7 @@ export async function useAction(actor, item, opts = {}) {
     bannerMove = (await handleMove({ ...cfg, who: "self", banner: item.name, bannerAp: apCost, bannerNote: specialNote(item.system) }, { actor, token: selfToken })) === true;
   }
   // v0.0.292: the roll dialog's roll mode, for this roll only (the chat's own mode stays as it is)
-  const rdMode = (() => { const d = {}, m = data.rollMode, CM = ChatMessage.implementation ?? ChatMessage; if (m) try { if (typeof CM.applyRollMode === "function") CM.applyRollMode(d, m); else d.rollMode = m; } catch (e) { console.warn("twod12 | roll mode", e); } return d; })();
+  const rdMode = (() => { const d = {}, m = data.rollMode, CM = ChatMessage.implementation ?? ChatMessage; if (m) try { if (typeof CM.applyMode === "function") CM.applyMode(d, m); else if (typeof CM.applyRollMode === "function") CM.applyRollMode(d, m); else d.rollMode = m;   /* v0.0.620: V14's applyMode first (applyRollMode is deprecated) */ } catch (e) { console.warn("twod12 | roll mode", e); } return d; })();
   // v0.0.510 (Steady Draw): the roll dialog's 2dE chip, paid only when the roll got a Tier 2 or 3: the Reaction Point (in combat), once an encounter
   let steadyDE = 0;
   if (data.steadyDE === "on") {

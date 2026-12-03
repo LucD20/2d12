@@ -31,6 +31,10 @@ Expect: The window itself stays on screen and doesn't move or blink after each c
 
 ## The roll dialog
 
+### roll-mode-v14 · v0.0.620 · The roll mode with no deprecation warning
+Do: Open the console (F12). **Aveline** uses Judge from the HUD; in the roll dialog pick "Private GM Roll" (or its V14 name) and roll.
+Expect: The dialog's mode list shows Foundry's message modes, starting on the chat's current one; the Action's card is whispered to the GM; the console has no "rollModes is deprecated" or "applyRollMode is deprecated" lines.
+
 ## Chat cards
 
 ## Conditions and their Tiers

@@ -1,7 +1,11 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.619** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.619: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (388 tests, see the README; the next new test is t403). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.620** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.620: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (388 tests, see the README; the next new test is t403). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
+
+## LUCAS'S CONSOLE ON v0.0.619 (2026-12-03)
+- [x] **(v0.0.620: `rollinput.mjs rollModes` reads `CONFIG.ChatMessage.modes`, `actions.mjs` calls `ChatMessage.applyMode`, the old names only as fallbacks; test roll-mode-v14)** **V14 deprecation warnings:** "CONFIG.Dice.rollModes is deprecated in favor of CONFIG.ChatMessage.modes" and "ChatMessage.applyRollMode is deprecated in favor of ChatMessage.applyMode", on every Action's roll dialog.
+- [ ] **Asked (Lucas: "An entering HT should deal damage at the end of the source's turn since it would be technically entering the area again right?"):** a rule question, not built; see the chat's answer. Waiting for his choice.
 
 ## THE REPORT ON v0.0.617 (2026-12-03; 7 tests: 2 pass, deleted; 5 fail; BUILT in v0.0.618 and v0.0.619)
 - [x] **(v0.0.618: `checklist.mjs olderThanTest`: an answer older than the test's version doesn't count; t401)** **judge-down-line, wall-tolerance, mg-pt23-log came back "answered on v0.0.616":** never asked again (a missing Rev is Rev 1, and their first "Rev: 1" changed nothing), so their notes are v0.0.616's. They are open again, untested on v0.0.617's fixes.
