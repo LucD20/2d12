@@ -191,7 +191,10 @@ export function modelFor(combat, c, { ticks = null, key = null, round = null, en
 const firstName = n => String(n ?? "").replace(/\s*\(.*\)\s*$/, "");
 
 /* ------------------------------------------------------------------ the dock in the chat, the Turn button, Export Chat Log on the Journal tab */
-const shown = () => { try { return game.settings.get(F, "turnDockShown") !== false; } catch (e) { return true; } };
+// v0.0.617 (Lucas, checklist v0.0.616: "Leave current turn chat dock on by default"): the Turn button hides the dock for this session only;
+// every load starts with it on (it was a client setting, turnDockShown, that stayed off once clicked).
+let dockOn = true;
+const shown = () => dockOn;
 const opened = () => { try { return !!game.settings.get(F, "turnDockOpen"); } catch (e) { return false; } };
 
 /**
@@ -266,7 +269,7 @@ function dockEl() {
  * it is. Every reason has its words, so `await game.twod12.dockInfo()` says which one hid it.
  */
 export function dockReason({ shown: on = true, combat = null, combatant = null, isGM = false } = {}) {
-  if (!on) return "hidden by the Turn button (the client setting turnDockShown is off)";
+  if (!on) return "hidden by the Turn button (off until Foundry is reloaded)";
   if (!combat) return "no combat viewed on this scene";
   if (!combat.started) return "the combat has not begun";
   if (!combatant) return "the combat has no current turn";
@@ -328,7 +331,7 @@ function makeTurnButton() {
   b.className = "ui-control icon fa-solid fa-list-check twod12-turnbtn";
   b.setAttribute("aria-pressed", String(shown()));
   b.setAttribute("aria-label", "Turn Breakdown: show or hide");   // v0.0.616: its state is drawn (chrome.css: on, bronze; off, faint and struck)
-  b.addEventListener("click", async ev => { ev.preventDefault(); ev.stopPropagation(); await game.settings.set(F, "turnDockShown", !shown()); document.querySelectorAll(".twod12-turnbtn").forEach(x => x.setAttribute("aria-pressed", String(shown()))); renderDock(); });
+  b.addEventListener("click", async ev => { ev.preventDefault(); ev.stopPropagation(); dockOn = !dockOn; document.querySelectorAll(".twod12-turnbtn").forEach(x => x.setAttribute("aria-pressed", String(shown()))); renderDock(); });
   return b;
 }
 export function ensureTurnButtons() {
@@ -355,7 +358,6 @@ function journalExport(root) {
 
 export function registerTurnDock({ pendingSteps: ps } = {}) {
   if (ps) stepper = ps;
-  game.settings.register(F, "turnDockShown", { scope: "client", config: false, type: Boolean, default: true });
   game.settings.register(F, "turnDockOpen", { scope: "client", config: false, type: Boolean, default: false });
   const el = h => (h instanceof HTMLElement ? h : h?.[0]);
   Hooks.on("renderChatLog", () => { try { turnButtonsSoon(); drawSoon(); } catch (e) { console.warn("twod12 | Turn button", e); } });

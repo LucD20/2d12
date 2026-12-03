@@ -2,6 +2,9 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## THE CHECKLIST ON v0.0.616 (Lucas, 2026-12-03; the book and Foundry v0.0.617)
+- [x] **(v0.0.617: the card's Heat dice line, `cards/stage0/sorcerer.json`; no rule changed)** **Heartfire's Heat dice line read confusingly** (Lucas: "Heat Dice from heartfire description should be more clear, it is written confusingly"). Now: "1d6! for each Fireblood stack you have when you cast it, added to the damage of Tier 2 and Tier 3. Casting Heartfire doesn't spend your stacks. Stacks that Stoke releases into this casting are spent, so they give no heat dice." The rule is as before (S22); only the order and the words changed: when they count, where they go, what keeps or spends them.
+
 ## PLAYTEST 24 (2026-12-02; built in the book and Foundry v0.0.613 but Terrain control; the review: `book/playtest-24.md`)
 
 - [x] **(the book, 2026-12-02: `cards/stage0/sorcerer.json`; Foundry's rule already does it since v0.0.612) Unburnt covers only the Fire damage of your own [Fire, Spell] Actions** (Lucas; Sorcerer S34): their Lingering and Hazardous Terrain included; their other damage and effects still affect you.

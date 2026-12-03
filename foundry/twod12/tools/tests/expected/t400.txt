@@ -1,0 +1,8 @@
+--- the stuck selection after Judge: picks on the map counted (util.mjs holdTokenClicks)
+two picks open: false | the first closes: false | the second closes: true | a release twice changes nothing: true | a layer already off stays off: false
+every map pick uses it: true
+--- the Charge's enemy in the Encounter Log
+a move line: Charge 4 vs Orc Warrior | without one: Advance 3 | the Charge reads its target: true
+--- the rest, wired
+a trigger card used or skipped is a bare line: true | the Check card drops its foot and empty outcome: true | the Turn dock shown at each load: true | the Surge editor kept across a redraw: true | the tolerance drawn on the LoE lines: true | each [HT] hit logged: true
+Heartfire's Heat dice: 1d6! for each Fireblood stack you have when you cast it, added to the damage of Tier 2 and Tier 3. Casting Heartfire doesn't spend your stacks. Stacks that Stoke releases into this casting are spent, so they give no heat dice.

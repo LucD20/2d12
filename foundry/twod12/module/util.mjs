@@ -150,3 +150,21 @@ async function deleteEffectsNow(actor, ids, opts = {}) {
     return rest.length ? actor.deleteEmbeddedDocuments("ActiveEffect", rest, opts).catch(() => []) : [];
   }
 }
+
+/**
+ * v0.0.617 (Lucas, checklist v0.0.616: "After clicking on the token to target, after using Judged, I couldnt select anything, had to change tools"):
+ * a pick on the map makes the tokens unclickable while it is open. Two at once (Judge's question at the start of the encounter, then its target)
+ * each saved and restored the layer's state, and the second put back the "off" the first had set. A count: the first keeps the original, the
+ * last restores it. Returns the release (safe to call twice).
+ */
+export function holdTokenClicks(layer = globalThis.canvas?.tokens) {
+  if (!layer) return () => {};
+  if (!layer.__twod12NoPick) layer.__twod12PickOrig = layer.interactiveChildren;
+  layer.__twod12NoPick = (layer.__twod12NoPick || 0) + 1; layer.interactiveChildren = false;
+  let done = false;
+  return () => {
+    if (done) return; done = true;
+    layer.__twod12NoPick = Math.max(0, (layer.__twod12NoPick || 1) - 1);
+    if (!layer.__twod12NoPick) { layer.interactiveChildren = layer.__twod12PickOrig !== false; delete layer.__twod12PickOrig; }
+  };
+}

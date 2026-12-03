@@ -2,7 +2,7 @@
 // square (or your best square, or your Leaning corner) to the four corners of each creature you target. Green: nothing blocks the line. Red: blocked.
 // At the target: the cover and how many corners are blocked ("Medium cover: 2 blocked"). The lines stay until you click the button again, follow the
 // tokens and your targets, and only you see them. Same test as the roll's cover (cover.mjs coverBetween).
-import { coverBetween } from "./cover.mjs";
+import { coverBetween, cornerInset } from "./cover.mjs";
 import { HeightCover, flatSquares } from "./heightcover.mjs";
 import { describeRangeBand, setLoEActiveCheck, redrawRangeRings } from "./rangeoverlay.mjs";
 import { tokenDistance, verticalSquares } from "./light.mjs";
@@ -11,6 +11,7 @@ import * as MK from "./mapmark.mjs";
 // your selected token), Cover height calculation (a button) and Show flanking (a toggle, flankoverlay.mjs). The shortcuts (Shift+L, Shift+H) stay.
 
 const NAME = "twod12-loe";
+const TOL = 0xefe7d3;   // v0.0.617: the Wall tolerance's inner square (a light ink, faint)
 const GREEN = 0x34d399, RED = 0xf0473a, AMBER = 0xff6b2b, CASE = 0x111315, RING = 0x141210;   // v0.0.496 (Lucas: Option B): high-contrast emerald/crimson dashed rays with dark casing, ringed dots & X on blocked corners
 let state = null;   // { tokenId } while the lines are on for one token (the shortcut), { follow: true } for the toolbar's toggle (your selected token)
 let queued = false;
@@ -47,6 +48,17 @@ function draw() {
     if (!c?.origin) continue;
     const g = new PIXI.Graphics();
     const dashed = (a, z, col, w, alpha, on = 9, off = 6) => { const dx = z.x - a.x, dy = z.y - a.y, len = Math.hypot(dx, dy) || 1; g.lineStyle(w, col, alpha); for (let s0 = 0; s0 < len; s0 += on + off) { const e = Math.min(len, s0 + on); g.moveTo(a.x + (dx * s0) / len, a.y + (dy * s0) / len).lineTo(a.x + (dx * e) / len, a.y + (dy * e) / len); } };
+    // v0.0.617 (Lucas, checklist v0.0.616 wall-tolerance: "it would be good to show the tolerance on the map somewhere"): the corners the lines
+    // go to sit inside the square by the Wall tolerance (cover.mjs cornerInset): a faint outline of that inner square, and a tick from each real
+    // corner to its point, so a wall between the two (inside the tolerance) is seen not to block
+    if (c.corners.length === 4) {
+      const xs = c.corners.map(k => k.x), ys = c.corners.map(k => k.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const d = cornerInset() * gs;
+      dashed({ x: x0, y: y0 }, { x: x1, y: y0 }, TOL, 1.2, 0.7, 4, 4); dashed({ x: x1, y: y0 }, { x: x1, y: y1 }, TOL, 1.2, 0.7, 4, 4);
+      dashed({ x: x1, y: y1 }, { x: x0, y: y1 }, TOL, 1.2, 0.7, 4, 4); dashed({ x: x0, y: y1 }, { x: x0, y: y0 }, TOL, 1.2, 0.7, 4, 4);
+      g.lineStyle(1.6, TOL, 0.85);
+      for (const k of c.corners) { const sx = k.x === x0 ? -1 : 1, sy = k.y === y0 ? -1 : 1; g.moveTo(k.x + sx * d, k.y + sy * d).lineTo(k.x, k.y); }
+    }
     for (const k of c.corners) {
       dashed(c.origin, k, CASE, 4.8, 0.55);
       dashed(c.origin, k, k.blocked ? RED : GREEN, 2.6, 0.96);

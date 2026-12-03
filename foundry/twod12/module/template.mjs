@@ -14,6 +14,7 @@ import { shapesForCells } from "./regionshape.mjs";
 import * as MK from "./mapmark.mjs";
 import { offMap, areaBarModel, areaBarHtml, setAreaBar } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A); v0.0.593 (G4): the area bar
 import { pingLink, cardLink } from "./sitnames.mjs";   // v0.0.593 (R8): the names in the area bar
+import { holdTokenClicks } from "./util.mjs";   // v0.0.617: the tokens unclickable while a pick is open, counted
 
 /** The center of a token's whole space. */
 const spaceCenter = tk => { const s = canvas.grid.size, d = tk.document, h = homePos(d); return { x: h.x + (d.width ?? 1) * s / 2, y: h.y + (d.height ?? 1) * s / 2 }; };
@@ -213,8 +214,7 @@ function place(shape, n, { within = 0, user = null, act = "", you: you0 = false 
     const marks = new PIXI.Container();
     marks.eventMode = "none";
     MK.addOnTop(marks, MK.Z.ACTIVE);
-    const prevInteractive = canvas.tokens.interactiveChildren;
-    canvas.tokens.interactiveChildren = false;
+    const prevInteractive = holdTokenClicks();   // v0.0.617: counted (util.mjs)
     let current = null, side = "left", lastPos = null, you = !!you0;
     const isLine = shape === "line", isEm = shape === "emanation";
     const bar = document.createElement("div");
@@ -286,7 +286,7 @@ function place(shape, n, { within = 0, user = null, act = "", you: you0 = false 
       try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ }
       canvas.stage.off("pointermove", move); canvas.stage.off("pointerdown", down);
       window.removeEventListener("keydown", key_, true);
-      canvas.tokens.interactiveChildren = prevInteractive;
+      prevInteractive();
       gfx.destroy(); marks.destroy({ children: true });
       resolve(result ? { ...result, ...(isEm && result.origin ? { you } : {}) } : null);
     };

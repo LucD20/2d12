@@ -7,13 +7,19 @@ once a turn-cycle (flag or claim): true false false true
 B12: an Effect placed on the map isn't a creature's: true false
 --- 2. B9 / I8 / M3: Burning Ground appears on three creatures (one dead) and waits for the Action's card
 before the Action's card: 0 message(s) (no "is placed" card: no End it)
+[twod12 HT] hit: Burning Ground (z|r1) on undefined | last null / null | now round 1, turn 0, its own turn 1
+[twod12 HT] hit: Burning Ground (z|r1) on undefined | last null / null | now round 1, turn 0, its own turn 2
 then: ["[the Action's card: Burning Ground]","Hazardous Terrain [HT: Entering, Turn] Goblin Sneak and Grave Wisp enter it (Burning Ground) It burns."]
 --- 3. B10 / R3: undo, crossing, re-entering
 the Orc moved back into it by an undo (Move back): 0 message(s)
+[twod12 HT] hit: Burning Ground (z|r1) on undefined | last null / null | now round 1, turn 0, its own turn 3
 the Orc enters it: ["Hazardous Terrain [HT: Entering, Turn] Orc Warrior enters it (Burning Ground) It burns."]
+[twod12 HT] refused (already this turn-cycle): Burning Ground (z|r1) on undefined | last [1,0] / [1,0] | now round 1, turn 0, its own turn 3
 crosses its squares, leaves and comes back in the same turn-cycle: 1 message(s) in all
+[twod12 HT] hit: Burning Ground (z|r1) on undefined | last [1,0] / [1,0] | now round 2, turn 3, its own turn 3
 its next turn-cycle (round 2, its turn): enters again: 2 message(s) in all
 B8: the dead goblin ends its turn in it: 0 message(s)
+[twod12 HT] hit: Burning Ground (z|r1) on undefined | last [1,0] / [1,0] | now round 3, turn 3, its own turn 2
 the Grave Wisp ends its turn in it (round 3): ["Hazardous Terrain [HT: Entering, Turn] Grave Wisp ends its turn in it (Burning Ground) It burns."]
 --- 4. M3: a Zone that can be ended with an Action keeps its card
 1 card: true true

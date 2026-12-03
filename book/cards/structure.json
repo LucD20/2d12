@@ -2477,7 +2477,7 @@
   "body": [
    {
     "label": "Heat dice",
-    "text": "1d6! for each Fireblood stack you have; stacks that Stoke releases into this casting don't count. You keep your stacks."
+    "text": "1d6! for each Fireblood stack you have when you cast it, added to the damage of Tier 2 and Tier 3. Casting Heartfire doesn't spend your stacks. Stacks that Stoke releases into this casting are spent, so they give no heat dice."
    },
    {
     "label": "Attack",

@@ -631,7 +631,9 @@ async function drawHud() {
   const main = root.querySelector(".hud-main"), cur = current();
   // v0.0.616 (Lucas, checklist v0.0.615 surge-change: "after clicking on the + or -, the surge window closes, it should be kept open"): the
   // change redraws the HUD; the Surge editor open for this creature is opened again on the new bar
-  const surgeWas = root.querySelector(".h3-surgepop") ? st.actorUuid : "";
+  // v0.0.617 (checklist v0.0.616: "the window still kinda flickers a bit"): the same editor is kept (taken out, put back), not closed and opened again
+  const surgeWas = root.querySelector(".h3-surgepop") ? st.actorUuid : "", surgeKept = surgeWas && surgeWas === current().actor?.uuid ? root.querySelector(".h3-surgepop") : null;
+  surgeKept?.remove();
   closePop({ keepOpen: true });
   // v0.0.421 (the audit; Lucas, playtest 5, D5: "accepting a Reaction makes the HUD jump"): the classes that size the HUD (the bar's fixed 150 px)
   // change in the same step as its new content, after the data is ready; they were taken off before the awaits, and for that moment the HUD
@@ -678,7 +680,10 @@ async function drawHud() {
   for (const w of waiting) { slot?.append(w); w.classList.add("in-hud"); w.classList.toggle("in-side", inSide); }
   fitNames(main);
   hudAsking();
-  if (surgeWas && surgeWas === cur.actor.uuid) { const sb = main.querySelector(".h3-surge"); if (sb) openSurgePop(cur.actor, sb).catch(e => console.warn("twod12 | Surge editor", e)); }
+  if (surgeKept && surgeWas === cur.actor.uuid) {
+    const sb = main.querySelector(".h3-surge");
+    if (sb) { root.append(surgeKept); sb.setAttribute("aria-expanded", "true"); const r = sb.getBoundingClientRect(), h = root.getBoundingClientRect(); surgeKept.style.bottom = `${Math.round(h.bottom - r.top + 6)}px`; }
+  }
   // v0.0.441 (D3): the hotbar is in the bar's right column (placeHotbar, from setMain); v0.0.446: its Macros tab
 }
 

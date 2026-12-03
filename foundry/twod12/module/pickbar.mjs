@@ -1,6 +1,6 @@
 // v0.0.247 (Lucas, after v0.0.246): a choice made on the map is a bar at the bottom, in the Line bar's look (the Charge and Setup bars), never a Foundry
 // window: an icon, a text, one button per option, and Done / Cancel. "Who gains the Guard?" and the Push picker use it; any map picker can.
-import { esc } from "./util.mjs";
+import { esc, holdTokenClicks } from "./util.mjs";
 import * as MAPMARK from "./mapmark.mjs";   // v0.0.461 (the map notes' redesign)
 import { askHtml, splitLead, offMap } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 import { tokenNameShown } from "./sitnames.mjs";   // v0.0.592 (R7, P22)
@@ -178,7 +178,7 @@ export async function pickBar(o) {
       gfx = new PIXI.Graphics();
       MAPMARK.addOnTop(gfx);
       try { M = MAPMARK; marks = new PIXI.Container(); marks.eventMode = "none"; MAPMARK.addOnTop(marks); } catch (e) { M = null; }
-      prevInteractive = canvas.tokens.interactiveChildren; canvas.tokens.interactiveChildren = false;
+      prevInteractive = holdTokenClicks();   // v0.0.617: counted (util.mjs), two picks at once no longer leave the tokens unclickable
       const at = ev => { const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage), c = T.cellAt(p); return toks.find(x => cellsOf(x).some(k => k.i === c.i && k.j === c.j)) ?? null; };
       move = ev => { if (!offMap(ev, canvas.app?.view)) hover(at(ev)); };   // v0.0.530: not while the mouse is on the HUD
       down = ev => { if (ev.button !== 0) return; const hit = at(ev); if (hit) { finish(hit.id); setTimeout(reselect, 0); setTimeout(reselect, 250); } };
@@ -196,7 +196,7 @@ export async function pickBar(o) {
       if (gfx) canvas.app.view.style.cursor = "";
       if (move) canvas.stage.off("pointermove", move);
       if (down) canvas.stage.off("pointerdown", down);
-      if (prevInteractive !== null) canvas.tokens.interactiveChildren = prevInteractive;
+      if (prevInteractive) { prevInteractive(); prevInteractive = null; }
       try { gfx?.destroy(); marks?.destroy({ children: true }); } catch (e) { /* gone */ }
       reselect();
       resolve(v);

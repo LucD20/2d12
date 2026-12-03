@@ -20,7 +20,7 @@ import { coverFromPoint } from "./cover.mjs";
 import { hazardIn } from "./areafx.mjs";
 import { steadinessOf } from "./defense.mjs";
 import { newMoveAction } from "./moveseq.mjs";   // v0.0.274
-import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
+import { unset, holdTokenClicks } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { moveLimitBreaks } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
@@ -335,7 +335,7 @@ export function breakFreeCheck(actor) {
 let setupLogName = "";
 export const setSetupLog = name => { setupLogName = String(name ?? ""); };
 /** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414). */
-export async function chargeMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null } = {}) {
+export async function chargeMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "" } = {}) {
   const snap = undoCtx ? snapshotMoveUndo(c, undoCtx, cost) : null;
   const walk = num(c.actor?.system?.moveSpeed ?? c.actor?.system?.speed);
   let evade = num(c.getFlag(F, "evadeMove")), free = num(c.getFlag(F, "freeMove")), left = num(c.getFlag(F, "moveLeft"));
@@ -344,7 +344,7 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
   // it can't be split around other Actions (spendAP in combat.mjs clears what is left), but one Evade can take several drags.
   const useEvade = Math.min(evade, need); need -= useEvade; evade -= useEvade;
   let enclogId = "";
-  try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName) || ""; } catch (e) { /* no log */ }   // v0.0.223: the Encounter Log
+  try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName, logVs) || ""; } catch (e) { /* no log */ }   // v0.0.223: the Encounter Log
   if (snap) snap.enclogId = enclogId;
   const useFree = Math.min(free, need); free -= useFree; need -= useFree;
   let spent = 0;
@@ -1242,8 +1242,7 @@ function choosePush(origin, target, N, mode = "push") {
     const cornerAt = (a, b) => stepCorners({ i: tl.i + a.di, j: tl.j + a.dj }, { i: tl.i + b.di, j: tl.j + b.dj }, { w, h, solidAt: solidCorner, creatureAt: c => { const t = creatureIn(c, [target]); return t && wayOf(t) === "block" ? t : null; } });   // v0.0.532
     const gfx = new PIXI.Graphics();
     MK.addOnTop(gfx);
-    const prevInteractive = canvas.tokens.interactiveChildren;
-    canvas.tokens.interactiveChildren = false;
+    const prevInteractive = holdTokenClicks();   // v0.0.617: counted (util.mjs)
     let current = null;
     const fbar = forcedBar(mode, target, origin, N, () => done({ ended: true }));   // v0.0.335: the bottom bar
     // v0.0.250 (Lucas): an origin that is not a creature on the map (an area's center) is shown while the Push is chosen: its squares in gold and a diamond on the point
@@ -1312,7 +1311,7 @@ function choosePush(origin, target, N, mode = "push") {
     const done = v => {
       canvas.stage.off("pointermove", hover); canvas.stage.off("pointerdown", down);
       window.removeEventListener("keydown", esc_, true);
-      canvas.tokens.interactiveChildren = prevInteractive;
+      prevInteractive();
       try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ }
       gfx.destroy(); plates.destroy({ children: true }); fbar.close();
       resolve(v);
@@ -1387,8 +1386,7 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false } = 
     const gfx = new PIXI.Graphics();
     MK.addOnTop(gfx);
     const nums = new PIXI.Container(); nums.eventMode = "none"; MK.addOnTop(nums);
-    const prevInteractive = canvas.tokens.interactiveChildren;
-    canvas.tokens.interactiveChildren = false;
+    const prevInteractive = holdTokenClicks();   // v0.0.617: counted (util.mjs)
     const pt = sh => { const ps = foot(sh).map(c => cellCenter(c.i, c.j)); return { x: ps.reduce((a, p) => a + p.x, 0) / ps.length, y: ps.reduce((a, p) => a + p.y, 0) / ps.length }; };
     // v0.0.591 (the Situational tab, G3 / P10 A and R6): the HUD's status is the count only (fbar.set; no "Click the last square again, or press
     // Enter"); what stops it and the Collision's damage are on the map's plate
@@ -1483,7 +1481,7 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false } = 
     const finish = v => {
       canvas.stage.off("pointermove", move); canvas.stage.off("pointerdown", down);
       window.removeEventListener("keydown", keys);
-      canvas.tokens.interactiveChildren = prevInteractive;
+      prevInteractive();
       try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ }
       gfx.destroy(); nums.destroy({ children: true }); fbar.close();
       resolve(v);
@@ -2924,11 +2922,13 @@ async function runCharge(c, doc, go, reach) {
   if (!points.length) return endMovement(c.id);
   const chargeMsgId = c.getFlag(F, "charge")?.messageId ?? "";   // v0.0.512: its card, for the HUD's Basic Attack (1A)
   const chargeWith = c.getFlag(F, "charge")?.use ?? {};   // v0.0.532: the weapon chosen for its stop
+  // v0.0.617 (Lucas, checklist v0.0.616 mg-pt23-log: "charge doesnt say who it charged against in the log"): the Charge's line names its enemy
+  const chargeVs = (() => { try { return canvas.tokens?.get?.(c.getFlag(F, "charge")?.targetId)?.name ?? ""; } catch (e) { return ""; } })();
   await c.unsetFlag(F, "charge").catch(() => {});
   if (r.bad >= 0) await postCard("Charge", `${esc(c.name)}'s Charge stops early`, `${esc(r.problem[0].toUpperCase() + r.problem.slice(1))}: it ends on the last legal square (${go.stopSq} squares).`, "chargemsg");
   await moveThrough(doc, points);
   // The Charge is one movement: its free squares are spent (the rest is dropped).
-  await chargeMovement(c, go.stopSq, null, { logMode: "Charge" });
+  await chargeMovement(c, go.stopSq, null, { logMode: "Charge", logVs: chargeVs });
   await c.update({ [`flags.${F}.freeMove`]: 0 });
   clearRange();
   chargeFollowUp(c, doc, reach, go.stopTl, chargeMsgId, chargeWith);

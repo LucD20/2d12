@@ -4,7 +4,7 @@ another creature moves: false | my token's name changes: false | no change: fals
 hooked on updateToken: true | the count reads the documents (template.mjs tokenCells): true
 --- turn-tracker
 drawn: ""
-setting off: "hidden by the Turn button (the client setting turnDockShown is off)"
+setting off: "hidden by the Turn button (off until Foundry is reloaded)"
 no combat: "no combat viewed on this scene"
 not begun: "the combat has not begun"
 no turn: "the combat has no current turn"

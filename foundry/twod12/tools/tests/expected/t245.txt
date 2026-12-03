@@ -25,6 +25,6 @@ kept for this turn: ["AP regained","Turn start","Mark Quarry"] | ap = the AP los
 --- reading a combat
 rows: Mark Quarry | Advance 2.5 of 6 sq | Orc Warrior: Rebuke | full (the apMax flag ignored): 4 | On Kaela: Frightened
 --- the wiring
-Export Chat Log hidden, the Turn button in its place: true | the dock is its own fixed element above the chat input: true | Export Chat Log on the Journal tab: true | per client: true
+Export Chat Log hidden, the Turn button in its place: true | the dock is its own fixed element above the chat input: true | Export Chat Log on the Journal tab: true | per client (v0.0.617: shown again at each load): true
 the durations hook and the dock share one rule: true | the End line after the ticks and the regain: true | shown bare: true
 no ticker message: true | the movement live from its start: true | no apMax / apGuard / Reaction Point in the dock: true | the CSS (chrome.css, tokens only): true

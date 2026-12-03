@@ -105,7 +105,7 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
       const vs = tg.length ? ` vs ${tg.join(", ")}${d.save ? ` (${d.save} Save)` : ""}` : "";
       return `${an(d.name)}${d.multiAp ? ` ${d.ap}${d.react ? "R" : "A"}` : ""}${vs}`;
     }
-    case "move": return `${d.mode} ${wholeSquares(d.n)}`;
+    case "move": return `${d.mode} ${wholeSquares(d.n)}${d.vs ? ` vs ${d.vs}` : ""}`;
     case "push": return `${nm(d.target)} ${d.mode} ${d.n}${d.note ? ` (${d.note})` : ""}`;
     case "dmg": {
       const tgt = d.target ? nm(d.target) : nm(e.who);
@@ -156,7 +156,7 @@ export function turnText(turn, nm, an, { details = false } = {}) {
     if (!mine) txt = `${nm(e.who)} ${txt}`;
     const last = parts[parts.length - 1];
     if (e.k === "move" && last && last.k === "move" && last.mode === e.d.mode && last.mine === mine && !e.txt && (last.setup ?? "") === (e.d.setup ?? "")) { last.n += wholeSquares(e.d.n); last.txt = `${mine ? "" : `${nm(e.who)} `}${e.d.mode} ${last.n}`; continue; }
-    if (e.k === "move" && e.d.mode === "Charge" && last?.k === "act" && last.name === "Charge" && last.mine === mine) { last.txt = `${last.txt.replace(/Charge( 2A)?$/, "Charge")} ${e.d.n}`; last.k = "charge"; continue; }
+    if (e.k === "move" && e.d.mode === "Charge" && last?.k === "act" && last.name === "Charge" && last.mine === mine) { last.txt = `${last.txt.replace(/Charge( 2A)?$/, "Charge")} ${e.d.n}${e.d.vs ? ` vs ${e.d.vs}` : ""}`; last.k = "charge"; continue; }
     if (e.k === "act" && last?.k === "move" && last.setup && last.setup === e.d?.name && last.mine === mine) { parts.pop(); txt = `${txt} (Setup: ${last.mode} ${last.n})`; }
     const part = { k: e.k, mode: e.d?.mode, n: e.k === "move" ? wholeSquares(e.d?.n) : (e.d?.n ?? 0), name: e.d?.name, mine, txt, free: !!e.d?.free, setup: e.d?.setup ?? "" };
     if (part.free && last) { last.txt += `, ${txt}`; continue; }
@@ -553,7 +553,7 @@ export function logAction(actor, item, { ap = 0, targets = [], save = "", free =
   logLine("act", refOf(actor), payload, id || null, start ? START_TURN : null);
 }
 // v0.0.601 (playtest 21: "Advance 5.2"): a movement is logged in whole squares (wholeSquares)
-export const logMove = (actor, mode, n, setup = "") => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: wholeSquares(n), ...(setup ? { setup } : {}) }, id); return id; };
+export const logMove = (actor, mode, n, setup = "", vs = "") => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: wholeSquares(n), ...(setup ? { setup } : {}), ...(vs ? { vs } : {}) }, id); return id; };   // v0.0.617: vs, the Charge's enemy
 /** v0.0.601: a distance the log writes, in whole squares (a piece measured with a fraction is still at least 1 square). Pure. */
 export const wholeSquares = n => (Number(n) > 0 ? Math.max(1, Math.round(Number(n))) : 0);
 export const logPush = (origin, target, mode, n, note = "") => logLine("push", refOf(origin), { target: refOf(target), mode, n, note });

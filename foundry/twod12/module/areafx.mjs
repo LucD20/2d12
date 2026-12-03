@@ -130,7 +130,11 @@ const claimed = new Map();   // `${actor uuid}|${area key}` -> [round, turn]
 export const htClaimOk = (lasts, now) => (lasts ?? []).every(at => htMayHit("", at, now));
 async function claimHit(actor, area, c, own) {
   const k = `${actor.uuid}|${area.key}`, hits = actor.getFlag(F, "areaHits") ?? {}, now = { round: c.round, turn: c.turn, own };
-  if (!htClaimOk([hits[area.key], claimed.get(k)], now)) return false;
+  const ok = htClaimOk([hits[area.key], claimed.get(k)], now);
+  // v0.0.617 (Lucas, checklist v0.0.616 pt24-bg-back: "OW still took twice in the same turn-cycle"; not reproduced: the rule checks out in t399):
+  // each hit and each refusal names its area, the creature, the turn it was last hit in and now, so the next report shows which path hit twice
+  console.info(`[twod12 HT] ${ok ? "hit" : "refused (already this turn-cycle)"}: ${area.name} (${area.key}) on ${actor.name} | last ${JSON.stringify(hits[area.key] ?? null)} / ${JSON.stringify(claimed.get(k) ?? null)} | now round ${c.round}, turn ${c.turn}, its own turn ${own}`);
+  if (!ok) return false;
   claimed.set(k, [c.round, c.turn]);
   await actor.setFlag(F, "areaHits", { ...hits, [area.key]: [c.round, c.turn] });
   return true;

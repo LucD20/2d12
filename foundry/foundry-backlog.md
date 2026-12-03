@@ -1,7 +1,18 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.616** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.616: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (385 tests, see the README; the next new test is t400). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.617** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.617: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (386 tests, see the README; the next new test is t401). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
+
+## THE CHECKLIST ON v0.0.616 AND LUCAS'S NOTES (2026-12-03; 26 tests: 20 pass, deleted from `to-test.md`; 6 fail, each "works, but"; BUILT in v0.0.617)
+- [x] **(v0.0.617: `turndock.mjs`: the Turn button hides the dock for the session only; the client setting `turnDockShown` is gone; test turn-dock-default)** **"Leave current turn chat dock on by default."**
+- [x] **(v0.0.617: the card's Heat dice line reworded, `book/cards/stage0/sorcerer.json`; rules-backlog "THE CHECKLIST ON v0.0.616")** **"Heat Dice from heartfire description should be more clear."**
+- [x] **(v0.0.617: `util.mjs holdTokenClicks`, counted, used by `pickbar.mjs`, `move.mjs`, `template.mjs`; t400. Not reproduced in Foundry: the cause found in the code, two picks at once restoring the tokens' clickability in the wrong order)** **"After clicking on the token to target, after using Judged, I couldnt select anything, had to change tools."**
+- [x] **(v0.0.617: a trigger card used or skipped is a bare one-line message, `twod12.mjs`; the frame had put the name, "To:" and the time inside its one-line flex row)** **judge-down-line (image 1): "very broken after clicking to judge".**
+- [x] **(v0.0.617: `hud.mjs drawHud` keeps the same editor element across the redraw)** **surge-change: "the window still kinda flickers a bit".**
+- [x] **(v0.0.617: `roll.mjs rollCheck` takes off the card's foot and its empty outcome box; the old pattern needed a rule the card no longer draws)** **pushpicker-immob: "double horizontal lines".**
+- [x] **(v0.0.617: `loe.mjs`: the Line of Effect lines draw the inner square at the tolerance, with a tick from each real corner)** **wall-tolerance: "show the tolerance on the map somewhere".**
+- [ ] **pt24-bg-back: "OW still took twice in the same turn-cycle."** Not reproduced: the claim per turn-cycle (`areafx.mjs claimHit`, `usage.mjs turnCycleBlocked`) checks out for both turn orders; no other path deals an area's [HT] damage. v0.0.617 prints a `[twod12 HT]` console line for each hit and refusal; the test asks for them.
+- [x] **(v0.0.617: `move.mjs runCharge` reads the Charge's target, `enclog.mjs logMove`'s `vs`: "Charge 4 vs Orc Warrior"; t400)** **mg-pt23-log: "charge doesnt say who it charged against in the log".**
 
 ## THE CHECKLIST ON v0.0.615 AND LUCAS'S NOTES (2026-12-03; BUILT in v0.0.616, pack 614, Lucas: "Apply"; NOT tested by Lucas yet: `to-test.md`)
 The report: 55 tests, 35 pass (deleted from `to-test.md`), 12 fail, 8 open. Every fail note says "works, but": nothing in them is broken at its core.

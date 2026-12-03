@@ -200,7 +200,9 @@ export async function rollCheck({ actor, label, mod = 0, boons = 0, banes = 0, d
     const CC = await import("./chatcards.mjs"), { ccRowOf } = await import("./actions.mjs");
     const row = { ...ccRowOf({ ...r, dcLabel: "DC" }, String(actor?.name ?? ""), "", String(chips?.[0] ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier") };
     content = CC.cardContent({ kind: "attack", name: label, freq: "", cost: "", traitsHtml: "", flavor: "", hasDamage: false, outcomes: {}, rows: [row], locked: true })
-      .replace(/<hr class="cc-hr"><div class="cc-foot">[\s\S]*?<\/div>(?=(?:<div class="cc-des|<div class="cc-pfoot|<\/div>\s*$))/, "");
+      // v0.0.617 (Lucas, checklist v0.0.616 pushpicker-immob: "double horizontal lines"): the foot ("No target") is taken off with or without
+      // its rule before it (the card no longer draws one there, so the old pattern missed it), and the empty outcome box too
+      .replace(/(?:<hr class="cc-hr">)?<div class="cc-foot">(?:(?!<div)[\s\S])*?<\/div>/, "").replace(/<div class="cc-outcome">\s*<\/div>/, "");
   } catch (e) { console.warn("twod12 | the Check card", e); }
   if (!content) content = `<div class="twod12 chat">${checkHtml(label, r, [...(chips ?? (mod ? [`Modifier ${sgn(mod)}`] : [])), `DC ${dc}`], { showTier: true })}</div>`;
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: r.rolls, content });

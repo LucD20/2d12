@@ -91,4 +91,4 @@ console.log("the report:", DL.reportRows(cmb).map(r => `${r.name} ${r.total} (to
 const EL = await import(ROOTURL + "module/enclog.mjs");
 const turn = { r: 1, t: 0, own: { id: "k", name: "Kaela" }, items: [{ k: "move", who: { id: "k" }, d: { mode: "Advance", n: 2, setup: "Strafe" } }, { k: "act", who: { id: "k" }, d: { name: "Strafe", tg: [{ id: "o", name: "Orc Warrior", tier: 2 }] } }, { k: "move", who: { id: "k" }, d: { mode: "Advance", n: 3 } }] };
 console.log("a Setup's movement inside its Action:", EL.turnText(turn, r => r?.name ?? "?", n => n));
-console.log("an area skips a creature out of the fight:", src("module/template.mjs").includes("let tokens = tokensIn(placed.cells).filter(t => !outOfFight(t));"), "| the Setup's name reaches the log:", src("module/setup.mjs").includes("setLog(item.name);") && mvs.includes("cost, setupLogName)"));
+console.log("an area skips a creature out of the fight:", src("module/template.mjs").includes("let tokens = tokensIn(placed.cells).filter(t => !outOfFight(t));"), "| the Setup's name reaches the log:", src("module/setup.mjs").includes("setLog(item.name);") && mvs.includes("cost, setupLogName, logVs)"));
