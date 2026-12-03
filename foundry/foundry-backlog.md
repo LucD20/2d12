@@ -1,7 +1,18 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.620** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.620: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (388 tests, see the README; the next new test is t403). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.621** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.621: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (389 tests, see the README; the next new test is t404). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
+
+## THE CHECKLIST ON v0.0.619 AND LUCAS'S NOTES (2026-12-03; 5 tests: 3 pass, deleted; 2 fail)
+- [x] **(v0.0.621: `cards-chat.css .cc-trig-skip` drops Foundry's button height; test judge-down-line Rev 3)** **judge-down-line: "Works, but the skip button is a bit bigger than it should be."**
+- [x] **(v0.0.621: `twod12.mjs` default 15, `cover.mjs INSET_DEFAULT` 0.15; test wall-tolerance Rev 3)** **wall-tolerance: "Good, set default as 15."**
+- [x] **(v0.0.621: `hudview.mjs`; test hud-range-tabs)** **"Remove the number of actions on the token hud"** (read as the counts beside the tab names).
+- [x] **(v0.0.621: `hud.mjs hudDistance`; test hud-range-tabs)** **"Add range on the Token HUD actions."**
+- [x] **(v0.0.621: `hide.mjs`, `sysmsg.mjs sysRows`; test hide-rows)** **"Sense chat update can use some love, names written in a single line is hard to track."**
+- [ ] **Redesign the Lingering window [mockup].** Mockup `foundry/mockups/lingering-window/` (A: the rule as a sentence with blanks; B: one ruled line per input; C: two groups, "what it deals" and "what ends it", the type as a grid of colored words). Waits on Lucas's pick.
+- [ ] **The Effect dock's hover card: the text, the time left, who applied it [mockup].** Mockup `foundry/mockups/effect-dock-tip/` (A: compact, the text cut at 3 lines; B: a small stat block with Ends / From / With rows). Building it needs the Action's name kept on the Effect (only the creature is kept today), the long time-left wordings, and the hover text added to t264's list. Waits on Lucas's pick.
+- [ ] **An overlay in the place of holding Alt [mockup].** Mockup `foundry/mockups/overlay-toggle/` (A: its own button; B: a "Show Conditions" row in the 2d12 Tools drawer, beside Show Flanking; C: B's row remembered per user plus a key). The Alt drag preview proposed kept on Alt. Waits on Lucas's pick.
+- Already sent and built in v0.0.617: the Turn dock on by default, Heartfire's Heat dice wording, the stuck selection after Judge.
 
 ## LUCAS'S CONSOLE ON v0.0.619 (2026-12-03)
 - [x] **(v0.0.620: `rollinput.mjs rollModes` reads `CONFIG.ChatMessage.modes`, `actions.mjs` calls `ChatMessage.applyMode`, the old names only as fallbacks; test roll-mode-v14)** **V14 deprecation warnings:** "CONFIG.Dice.rollModes is deprecated in favor of CONFIG.ChatMessage.modes" and "ChatMessage.applyRollMode is deprecated in favor of ChatMessage.applyMode", on every Action's roll dialog.

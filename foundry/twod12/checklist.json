@@ -1,15 +1,28 @@
 {
  "groups": [
   {
+   "name": "Hiding",
+   "items": [
+    {
+     "id": "hide-rows",
+     "v": "v0.0.621",
+     "title": "Hide's chat card, one row per result",
+     "do": "In a combat, **Kaela** stands behind a wall from the **Orc Warrior** and Durgan, in sight of Aveline, and uses Hide on them all. Then move the Orc Warrior so it sees Kaela.",
+     "expect": "A Hide card: \"Kaela\" under the title, then a ruled row \"Unsensed to: Orc, Durgan\" and one \"Hidden to\" or \"No effect on: Aveline\", not one long line. When the orc sees her, a second Hide card has the row \"Ends against: Orc (sees it without High Cover)\". Kaela is never listed as hidden from herself.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "The HUD",
    "items": [
     {
-     "id": "surge-change",
-     "v": "v0.0.618",
-     "title": "The Surge window stays still while it changes",
-     "do": "In a combat with **Kaela**, start round 2, then open the Surge editor and use − and + a few times.",
-     "expect": "The window itself stays on screen and doesn't move or blink after each click (it was taken off the page while the HUD redrew). Only the badge under it blinks once with \"+1\" / \"−1\" (that one is the designed change mark). If something still flickers, say which: the window, or the badge.",
-     "rev": 3
+     "id": "hud-range-tabs",
+     "v": "v0.0.621",
+     "title": "The HUD's lines show the Distance, its tabs no count",
+     "do": "Select **Aveline**, then an **Orc Warrior**, and look at the HUD's Actions, Basic and Reactions tabs.",
+     "expect": "The tabs read only their names (no number beside them). Under each Action's name, its line also shows its Distance as the card does (\"Weapon +2 vs AD · 1 sq. · Strike\"; a Weapon Action its weapon's Range; Self where the card says Self).",
+     "rev": 1
     }
    ]
   },
@@ -31,11 +44,11 @@
    "items": [
     {
      "id": "judge-down-line",
-     "v": "v0.0.617",
-     "title": "The \"went down\" card, before and after Judge is used",
-     "do": "In a combat, **Aveline** Judges an **Orc Warrior**; bring it to 0 Health; click Judge on the card that comes, and pick the next creature on the map. Then click a token to select it.",
-     "expect": "Before: the card has one thin line above its buttons. After: it becomes one short line (\"✓ Aveline: Judge (0R)\"), not a tall empty card. Tokens can be selected again at once (no need to change tools).",
-     "rev": 2
+     "v": "v0.0.621",
+     "title": "The Skip button on the \"went down\" card",
+     "do": "In a combat, **Aveline** Judges an **Orc Warrior**; bring it to 0 Health and look at the card that comes, before clicking anything.",
+     "expect": "Skip is as tall as the Judge button beside it (not taller), and narrow; clicking Judge still turns the card into one short line.",
+     "rev": 3
     }
    ]
   },
@@ -44,32 +57,11 @@
    "items": [
     {
      "id": "wall-tolerance",
-     "v": "v0.0.617",
-     "title": "The Wall tolerance shown on the map",
-     "do": "Select **Aveline**, target an **Orc Warrior**, and turn on the Line of Effect lines (the LoE button). Then open Configure Settings, System, Combat: set \"Wall tolerance (Cover)\" to 20, then 4, and look again.",
-     "expect": "Inside the orc's square a faint dashed inner square shows where the lines end, with a short tick from each real corner; it grows at 20 and shrinks at 4. A wall drawn between a tick's two ends doesn't block that corner.",
-     "rev": 2
-    },
-    {
-     "id": "pt24-bg-back",
-     "v": "v0.0.619",
-     "title": "An area hits once, then not again until the same turn of the next round",
-     "do": "**Kaela** places Burning Ground on the **Orc Warrior** in her turn. Still in her turn, move the orc out and back in. In the orc's own turn, move it out so a Reaction offers and press Back, then move it out and back in, and end its turn inside. In the next round, from Kaela's turn on, move it out and back in again.",
-     "expect": "One hit when it appears; nothing more that round (not in Kaela's turn, not in the orc's turn, not at the end of its turn; Back deals nothing). From Kaela's turn of the next round, it can be hit once again. The console's `[twod12 HT]` lines say \"refused\" for each one in between.",
+     "v": "v0.0.621",
+     "title": "The Wall tolerance at 15 by default",
+     "do": "In a new world, open Configure Settings, System, Combat. Then select **Aveline**, target an **Orc Warrior**, and turn on the Line of Effect lines.",
+     "expect": "\"Wall tolerance (Cover)\" reads 15; the faint inner square in the orc's square sits a little further in than before (15 % of the square).",
      "rev": 3
-    }
-   ]
-  },
-  {
-   "name": "The Encounter Log",
-   "items": [
-    {
-     "id": "mg-pt23-log",
-     "v": "v0.0.617",
-     "title": "The Encounter Log's Charge line names its enemy",
-     "do": "In a combat, **Durgan** targets one **Orc Warrior**, then uses Charge on another Orc Warrior. End the combat and open the Encounter Log.",
-     "expect": "Durgan's line reads \"Charge N vs\" the Orc Warrior he charged, not the one targeted before.",
-     "rev": 2
     }
    ]
   }

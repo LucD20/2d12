@@ -3,7 +3,7 @@
 // senses.mjs perceive() uses whichever is worse for the observer: what Hide gave, or what its senses give. Hide ends against a creature when it gains
 // Sight of you without High Cover (Unsensed with High Cover: Hidden instead), when it finds you (Seek, Point Out), or after you use an Action that
 // isn't [Subtle] (against every creature). Sneak keeps it during its movement (the flag twod12.sneaking).
-import { sysLine } from "./sysmsg.mjs";
+import { sysLine, sysCard, sysRows, sceneShort } from "./sysmsg.mjs";
 import { esc } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
 const F = "twod12";
@@ -73,16 +73,29 @@ export async function applyHide(actor, rows) {
   // v0.0.526: using Hide again ends what Point Out gave. v0.0.530: on the actor, where pointOut keeps it and perceive reads it (it was looked for on
   // the token document, so it was never cleared: Hide's own Unsensed hid it)
   if (actor.getFlag?.(F, "pointedOut")) await actor.unsetFlag(F, "pointedOut").catch(() => {});
-  const map = hideMap(actor), out = [];
+  const map = hideMap(actor), out = { unsensed: [], hidden: [], none: [], bane: [] };
   for (const r of rows) {
     let tok = null; try { const d = await fromUuid(r.uuid); tok = d?.object ?? null; } catch (e) { tok = null; }
-    if (!tok) continue;
+    if (!tok || tok.id === me.id) continue;   // v0.0.621: never hidden from itself
     const res = hideResult(r.tier, { seesYou: await seesBySight(tok, me), highCover: await highCoverAgainst(tok, me) });
-    if (res) { map[tok.id] = res; out.push(`${res === "unsensed" ? "Unsensed" : "Hidden"} to <b>${esc(tok.name)}</b>${r.tier >= 3 ? " (it takes 1 Bane on Seek and Point Out against you, 1 round: by hand)" : ""}`); }
-    else out.push(`no effect against <b>${esc(tok.name)}</b>`);
+    if (res) { map[tok.id] = res; out[res === "unsensed" ? "unsensed" : "hidden"].push(tok.name); if (r.tier >= 3) out.bane.push(tok.name); }
+    else out.none.push(tok.name);
   }
   await setHide(actor, map);
-  if (out.length) await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-user-secret", `<b>Hide</b>: ${esc(actor.name)} is ${out.join("; ")}.`, "fxm") });
+  const card = hideCardText(out);
+  if (card) await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysCard({ title: "Hide", lead: esc(actor.name), text: sceneShort(card), cls: "rowsmsg" }) });
+}
+/** Pure (v0.0.621, Lucas: "names written in a single line is hard to track"): Hide's card, one row per result. out: { unsensed, hidden, none, bane } (names). */
+export function hideCardText(out = {}) {
+  return sysRows([["Unsensed to", out.unsensed ?? []], ["Hidden to", out.hidden ?? []], ["No effect on", out.none ?? []], ["1 Bane, 1 round", out.bane ?? [], "on their Seek and Point Out against it (by hand)"]]);
+}
+/** Pure (v0.0.621): Seek's and Point Out's results, one row per observer. lines: [[observer, hider, how]]. */
+export function perceiveText(lines = []) {
+  return lines.map(([o, h, how]) => `<div class="sm-row"><span class="k">${esc(o)}</span><span class="v">perceives <b>${esc(h)}</b> ${esc(how)}</span></div>`).join("");
+}
+/** Pure (v0.0.621): Hide reviewed after a move or a turn's end, as rows. */
+export function hideReviewText(ended = [], dropped = []) {
+  return sysRows([["Ends against", ended, "(sees it without High Cover)"], ["Now Hidden to", dropped, "(no longer Unsensed)"]]);
 }
 /** The creatures Hidden or Unsensed to the seeker from Hide within N squares (Seek's targets). */
 export function seekCandidates(seekerTok, squares) {
@@ -108,9 +121,9 @@ export async function improve(pairs, why) {
     if (!was) continue;
     map[p.observerId] = stepBetter(was);
     await setHide(hider, map);
-    lines.push(`<b>${esc(nameOfToken(p.observerId))}</b> perceives <b>${esc(hider.name)}</b> ${map[p.observerId] ? "as Hidden (was Unsensed)" : "with its own senses again"}`);
+    lines.push([nameOfToken(p.observerId), hider.name, map[p.observerId] ? "as Hidden (was Unsensed)" : "with its own senses again"]);
   }
-  if (lines.length) await ChatMessage.create({ content: sysLine("fa-eye", `<b>${esc(why)}</b>: ${lines.join("; ")}.`, "fxm") });
+  if (lines.length) await ChatMessage.create({ content: sysCard({ title: esc(why), text: sceneShort(perceiveText(lines)), cls: "rowsmsg" }) });
   return lines.length;
 }
 /**
@@ -130,12 +143,12 @@ export async function pointOut(hiderUuid, observers, pointerTok, why) {
     if (!r.changed) continue;
     map[o.id] = r.hide;
     if (r.floor) floors[o.id] = { x: hiderTok.document?.x, y: hiderTok.document?.y };
-    lines.push(`<b>${esc(o.name)}</b> perceives <b>${esc(hider.name)}</b> ${r.floor || r.hide ? "as Hidden (was Unsensed)" : "with its own senses again"}`);
+    lines.push([o.name, hider.name, r.floor || r.hide ? "as Hidden (was Unsensed)" : "with its own senses again"]);
   }
   if (!lines.length) return 0;
   await setHide(hider, map);
   await hider.setFlag(F, "pointedOut", floors);
-  await ChatMessage.create({ content: sysLine("fa-eye", `<b>${esc(why)}</b>: ${lines.join("; ")}.`, "fxm") });
+  await ChatMessage.create({ content: sysCard({ title: esc(why), text: sceneShort(perceiveText(lines)), cls: "rowsmsg" }) });
   return lines.length;
 }
 /** After an Action that isn't [Subtle]: Hide ends against every creature. */
@@ -158,8 +171,7 @@ export async function reviewHide(hiderActor, { turnEnd = false } = {}) {
   }
   if (!ended.length && !dropped.length) return;
   await setHide(hiderActor, map);
-  const parts = [ended.length ? `Hide ends against ${ended.map(esc).join(", ")} (it sees you without High Cover)` : "", dropped.length ? `Hidden (no longer Unsensed) to ${dropped.map(esc).join(", ")}` : ""].filter(Boolean);
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: hiderActor }), content: sysLine("fa-user-secret", `<b>${esc(hiderActor.name)}</b>: ${parts.join("; ")}.`, "fxm") });
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: hiderActor }), content: sysCard({ title: "Hide", lead: esc(hiderActor.name), text: sceneShort(hideReviewText(ended, dropped)), cls: "rowsmsg" }) });
 }
 /** The hooks: a token's move reviews every hider (the observer or the hider moved); the end of a turn reviews its creature (Sneak's last check). */
 export function registerHide() {

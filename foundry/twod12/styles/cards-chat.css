@@ -1200,6 +1200,24 @@
   line-height: 1.4;
   color: var(--ui-ink);
 }
+/* v0.0.621 (Lucas: "names written in a single line is hard to track"): a card's ruled rows (sysmsg.mjs sysRows): the word left, the creatures right */
+.twod12-type .twod12.chat.action.sysmsg > .sm-text > .sm-row {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 10px;
+  padding: 3px 0;
+  border-top: 1px solid var(--ui-hairline);
+}
+.twod12-type .twod12.chat.action.sysmsg > .sm-text > .sm-row:first-child {
+  border-top: 0;
+}
+.twod12-type .twod12.chat.action.sysmsg > .sm-text > .sm-row > .k {
+  color: var(--ui-mute);
+}
+.twod12-type .twod12.chat.action.sysmsg > .sm-text .sm-note {
+  color: var(--ui-mute);
+  font-size: 11.5px;
+}
 .twod12-type .twod12.chat.action.sysmsg > .sm-text button {
   margin-top: 6px;
   height: 24px;
@@ -1319,9 +1337,18 @@
   background: var(--ui-btn-primary-hover);
 }
 .twod12-type .twod12.chat.cc.cc-trigger-card .cc-trig-skip {
+  /* v0.0.621 (Lucas, judge-down-line: "the skip button is a bit bigger than it should be"): Foundry's button height and width are dropped, so
+     Skip is as tall as the Use beside it */
   flex: none;
-  padding: 3px 9px;
+  align-self: stretch;
+  height: auto;
+  min-height: 0;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 9px;
   font-size: 11.5px;
+  line-height: 1.25;
 }
 .twod12-type .twod12.chat.cc.cc-trigger-settled {
   display: flex;

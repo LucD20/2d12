@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingering Window</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* A mockup: the system doesn't load this file. Colors are the system's --ui-* tokens (styles/tokens.css) and the subtypes' pair (config.mjs). */
+.theme-dark {
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e; --ui-border: #56432c;
+  --ui-hairline: rgba(168,133,64,.28); --ui-rule-gold: #a88540; --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #98866c; --ui-gold: #d1ad62;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-ink: #f5ecd8; --ui-btn-secondary-border: #665036; --ui-hover: rgba(239,230,213,.06);
+  --ui-vig-ink: #e0968f; --ui-res-ink: #b2c8ed; --ui-bane: #e0968f; --field: rgba(0,0,0,.28);
+  --dt-ac: #8bc34a; --dt-bl: #b9a58c; --dt-co: #4fc3e8; --dt-el: #e3cf3b; --dt-fi: #ef6a3a; --dt-fo: #a77ce8; --dt-ho: #e0a83a; --dt-pi: #a9b8a4; --dt-ps: #e07a9e; --dt-sl: #c3c9d1; --dt-th: #6f95c8; --dt-un: #c06ac0;
+  color-scheme: dark;
+}
+.theme-light {
+  --ui-bg: #e8ddc6; --ui-panel: #f4ebd8; --ui-panel-2: #e7d9ba; --ui-band: #dacaa1; --ui-border: #9c814c;
+  --ui-hairline: rgba(125,91,31,.28); --ui-rule-gold: #78571e; --ui-ink: #24190f; --ui-mute: #594631; --ui-faint: #715c44; --ui-gold: #735016;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-ink: #f7f0e0; --ui-btn-secondary-border: #8c703c; --ui-hover: rgba(36,25,15,.06);
+  --ui-vig-ink: #7d2923; --ui-res-ink: #2a4473; --ui-bane: #852b25; --field: rgba(255,255,255,.45);
+  --dt-ac: #3f7a12; --dt-bl: #5a4a36; --dt-co: #136f8f; --dt-el: #7d6a00; --dt-fi: #a63a17; --dt-fo: #6a35b8; --dt-ho: #8a5a08; --dt-pi: #44513f; --dt-ps: #a3335c; --dt-sl: #4a5058; --dt-th: #1f4f8a; --dt-un: #6e2a6e;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: #16110e; }
+body { margin: 0; padding: 28px 24px 60px; background: var(--ui-bg); color: var(--ui-ink); font: 15px/1.45 "Source Sans 3", system-ui, sans-serif; }
+.page-h { max-width: 1900px; margin: 0 auto 26px; }
+.page-h h1 { margin: 0 0 6px; font: 700 30px/1.15 "Source Serif 4", Georgia, serif; }
+.page-h p { margin: 0; max-width: 78ch; color: var(--ui-mute); }
+.alts { max-width: 1900px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 36px 28px; align-items: start; }
+.alt > h2 { margin: 0; font: 700 19px/1.2 "Source Sans 3", sans-serif; padding-bottom: 6px; border-bottom: 1px solid var(--ui-rule-gold); }
+.alt > h2 span { font-weight: 400; color: var(--ui-mute); }
+.alt > .note { margin: 8px 0 14px; color: var(--ui-mute); min-height: 6em; max-width: 60ch; }
+.alt > .cap { margin: 18px 0 6px; font-size: 13px; color: var(--ui-faint); }
+
+/* The Foundry window around the pick window (compact: 420 px) */
+.win { width: 420px; max-width: 100%; border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-ink); box-shadow: 0 6px 22px rgba(0,0,0,.45); font-size: 14px; line-height: 1.4; }
+.win-bar { display: flex; justify-content: space-between; align-items: center; height: 30px; padding: 0 10px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-border); font-size: 13px; color: var(--ui-mute); }
+.win-bar span:last-child { font-size: 15px; }
+.cw-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--ui-band); border-top: 1px solid var(--ui-rule-gold); border-bottom: 1px solid var(--ui-border); }
+.cw-head svg { width: 20px; height: 20px; flex: none; fill: var(--ui-gold); }
+.cw-head h3 { margin: 0; font: 600 20px/1.1 "Source Serif 4", Georgia, serif; font-variant: small-caps; letter-spacing: .04em; }
+.cw-head small { font: 400 14px "Source Sans 3", sans-serif; font-variant: normal; letter-spacing: 0; color: var(--ui-mute); margin-left: 6px; }
+.cw-body { padding: 12px 12px 14px; }
+.cw-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; background: var(--ui-panel-2); border-top: 1px solid var(--ui-rule-gold); }
+.cw-msg { color: var(--ui-mute); font-size: 13.5px; min-width: 0; }
+.cw-msg.need { color: var(--ui-bane); }
+.cw-btns { display: flex; gap: 6px; flex: none; }
+.btn { height: 28px; padding: 0 14px; border: 1px solid var(--ui-btn-secondary-border); border-radius: 2px; background: transparent; color: var(--ui-ink); font: 600 14px "Source Sans 3", sans-serif; cursor: pointer; }
+.btn.primary { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+input, select { font: 600 14px "Source Sans 3", sans-serif; color: var(--ui-ink); background: var(--field); border: 1px solid var(--ui-btn-secondary-border); border-radius: 2px; height: 28px; padding: 0 7px; }
+select option { color: var(--ui-ink); background: var(--ui-panel); }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 1px; }
+input.bad { border-color: var(--ui-bane); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { min-height: 28px; padding: 0 8px; border: 1px solid var(--ui-btn-secondary-border); border-radius: 2px; background: transparent; color: var(--ui-ink); font: 400 14px "Source Sans 3", sans-serif; cursor: pointer; white-space: nowrap; }
+.seg button:hover { background: var(--ui-hover); }
+.seg button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 600; }
+.seg button[aria-pressed="true"] * { color: inherit; }
+.vig { color: var(--ui-vig-ink); } .res { color: var(--ui-res-ink); }
+.dt-ac{color:var(--dt-ac)} .dt-bl{color:var(--dt-bl)} .dt-co{color:var(--dt-co)} .dt-el{color:var(--dt-el)} .dt-fi{color:var(--dt-fi)} .dt-fo{color:var(--dt-fo)}
+.dt-ho{color:var(--dt-ho)} .dt-pi{color:var(--dt-pi)} .dt-ps{color:var(--dt-ps)} .dt-sl{color:var(--dt-sl)} .dt-th{color:var(--dt-th)} .dt-un{color:var(--dt-un)}
+.nota { font-variant-numeric: tabular-nums; }
+.nota b { font-weight: 600; color: var(--ui-ink); }
+
+/* Today (static) */
+.t-stats { padding: 0 12px 8px; background: var(--ui-band); border-bottom: 1px solid var(--ui-border); color: var(--ui-mute); font-size: 13.5px; margin-top: -1px; }
+.t-stats b { color: var(--ui-ink); margin-left: 4px; }
+.t-sec h4 { margin: 0 0 4px; padding-bottom: 3px; font: 600 16px "Source Serif 4", Georgia, serif; font-variant: small-caps; letter-spacing: .04em; color: var(--ui-gold); border-bottom: 1px solid var(--ui-rule-gold); }
+.t-sec + .t-sec { margin-top: 14px; }
+.t-sec p { margin: 0 0 8px; }
+.t-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 6px; }
+.t-row > span { font-weight: 600; }
+.t-row > span.w { min-width: 9rem; }
+
+/* A: the sentence */
+.a-sent { margin: 0; font-size: 15.5px; line-height: 2.25; }
+.a-sent .nw { white-space: nowrap; }
+.a-sent + .a-sent { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ui-hairline); }
+.a-sent input, .a-sent select { height: 27px; font-size: 15.5px; border: 0; border-bottom: 1px solid var(--ui-rule-gold); border-radius: 0; background: var(--ui-panel-2); padding: 0 5px; vertical-align: baseline; }
+.a-sent input[data-field="dmg"] { width: 4.4em; }
+.a-sent input[data-field="dc"] { width: 3.6em; }
+.a-sent .auto { white-space: nowrap; }
+
+/* B: ruled lines */
+.b-read { padding: 9px 12px 10px; background: var(--ui-band); border-bottom: 1px solid var(--ui-border); margin: 0; font-size: 15px; line-height: 1.45; }
+.b-read b { font-weight: 600; }
+.b-lines { margin: -12px -12px -14px; }
+.b-line { display: grid; grid-template-columns: 4.2rem 1fr; align-items: center; gap: 10px; padding: 8px 12px; }
+.b-line + .b-line { border-top: 1px solid var(--ui-hairline); }
+.b-line > label, .b-line > .lab { font-weight: 600; }
+.b-line .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.b-line input[data-field="dmg"] { width: 110px; } .b-line input[data-field="dc"] { width: 64px; }
+.b-line .hint { color: var(--ui-faint); font-size: 13px; }
+
+/* C: two questions */
+.c-grp + .c-grp { margin-top: 16px; }
+.c-lead { margin: 0 0 9px; padding-bottom: 6px; border-bottom: 1px solid var(--ui-rule-gold); font-size: 15px; line-height: 1.4; }
+.c-lead b { font-weight: 600; }
+.c-row { display: grid; grid-template-columns: 4rem 1fr; align-items: start; gap: 8px; margin-bottom: 8px; }
+.c-row > label, .c-row > .lab { font-weight: 600; line-height: 28px; }
+.c-row input[data-field="dmg"] { width: 110px; } .c-row input[data-field="dc"] { width: 64px; }
+.c-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.c-types button { min-height: 26px; padding: 0 6px; border: 1px solid transparent; border-radius: 2px; background: transparent; font: 600 14px "Source Sans 3", sans-serif; text-align: left; cursor: pointer; }
+.c-types button:hover { background: var(--ui-hover); }
+.c-types button.none { color: var(--ui-mute); font-weight: 400; }
+.c-types button[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 -3px 0 currentColor; }
+</style>
+</head>
+<body class="theme-dark">
+<header class="page-h">
+  <h1>Lingering window</h1>
+  <p>The window the GM gets when Lingering is put on a token from the token HUD. Today's window, then three redesigns. Every window keeps today's five inputs (damage, type, Save, pool, DC) and its Apply rule (the damage must be written). The redesigns are live: type or click, and the text follows. Each is shown dark, then light (the light one in another state).</p>
+</header>
+<main class="alts">
+  <section class="alt"><h2>Today <span>(for reference)</span></h2>
+    <p class="note">The Save DC sits in the Damage section, the pool in the Save's; the result is read only as the book's shorthand.</p>
+    <div class="win theme-dark">
+      <div class="win-bar"><span>Lingering: Kaela</span><span aria-hidden="true">&times;</span></div>
+      <div class="cw-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 5 11 5 15.5A7 7 0 0 0 19 15.5C19 11 15 7 12 2Z"/></svg><h3>Lingering <small>Kaela</small></h3></div>
+      <div class="t-stats">At the end of each turn<b>Lingering [V] 1d6 Fi (Bo/In)</b></div>
+      <div class="cw-body">
+        <div class="t-sec"><h4>Damage</h4><p>Rolled at the end of each of its turns (a number or dice).</p>
+          <div class="t-row"><span>Lingering</span><input type="text" value="1d6" style="width:110px" aria-label="Damage"><select aria-label="Type"><option>Fire</option></select><span>Save DC</span><input type="number" value="13" style="width:56px" aria-label="Save DC"></div></div>
+        <div class="t-sec"><h4>Save and pool</h4>
+          <div class="t-row"><span class="w">Save</span><div class="seg"><button aria-pressed="true">Body / Instinct</button><button aria-pressed="false">Mind / Appeal</button></div></div>
+          <div class="t-row"><span class="w">Pool</span><div class="seg"><button aria-pressed="true">By the Save</button><button aria-pressed="false">[V] Vigor</button><button aria-pressed="false">[R] Resolve</button></div></div></div>
+      </div>
+      <div class="cw-foot"><span class="cw-msg">Lingering [V] 1d6 Fi (Bo/In)</span><span class="cw-btns"><button class="btn">Cancel</button><button class="btn primary">Apply</button></span></div>
+    </div>
+  </section>
+
+  <section class="alt"><h2>A. The sentence</h2>
+    <p class="note">The body is the rule written out, with the five inputs as its blanks: what you read is what will happen. The two button rows become lists; the footer keeps the book's shorthand. The shortest window.</p>
+    <div class="win theme-dark" data-alt="A" data-st='{"dmg":"1d6","sub":"Fi","attrs":"bo/in","pool":"","dc":13}'></div>
+    <p class="cap">Light, Mind / Appeal with a written DC</p>
+    <div class="win theme-light" data-alt="A" data-st='{"dmg":"1d4","sub":"Ps","attrs":"mi/ap","pool":"","dc":15}'></div>
+  </section>
+
+  <section class="alt"><h2>B. Ruled lines</h2>
+    <p class="note">One ruled line per input, in the order the shorthand reads (damage, type, pool, Save, DC), no section headings. The sentence is the header's line, in the place of the shorthand; "By the Save" names the pool it gives.</p>
+    <div class="win theme-dark" data-alt="B" data-st='{"dmg":"1d6","sub":"Fi","attrs":"bo/in","pool":"","dc":13}'></div>
+    <p class="cap">Light, the pool written (Resolve damage with a Body / Instinct Save)</p>
+    <div class="win theme-light" data-alt="B" data-st='{"dmg":"2","sub":"","attrs":"bo/in","pool":"M","dc":13}'></div>
+  </section>
+
+  <section class="alt"><h2>C. Two questions</h2>
+    <p class="note">Two groups, "what it deals" and "what ends it": the DC moves to the Save, the pool to the damage. Each group's heading is its half of the live sentence. The type is a grid of colored words (one click) in the place of a list. The tallest window.</p>
+    <div class="win theme-dark" data-alt="C" data-st='{"dmg":"1d6","sub":"Fi","attrs":"bo/in","pool":"","dc":13}'></div>
+    <p class="cap">Light, the damage not written yet (Apply is off)</p>
+    <div class="win theme-light" data-alt="C" data-st='{"dmg":"","sub":"Ho","attrs":"mi/ap","pool":"","dc":13}'></div>
+  </section>
+</main>
+
+<script>
+const NAME = "Kaela";
+const SUBS = { Ac: "Acid", Bl: "Blunt", Co: "Cold", El: "Electricity", Fi: "Fire", Fo: "Force", Ho: "Holy", Pi: "Pierce", Ps: "Psychic", Sl: "Slash", Th: "Thunder", Un: "Unholy" };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const poolOf = st => st.pool || (st.attrs === "mi/ap" ? "M" : "B");
+const poolHtml = p => (p === "M" ? '<span class="res">[R] Resolve</span>' : '<span class="vig">[V] Vigor</span>');
+const saveWord = st => (st.attrs === "mi/ap" ? "Mind / Appeal" : "Body / Instinct");
+const ok = st => !!String(st.dmg).trim();
+// the book's shorthand, as condrules.mjs bleedText writes it
+const nota = st => {
+  const p = poolOf(st);
+  return `Lingering <span class="${p === "M" ? "res" : "vig"}">[${p === "M" ? "R" : "V"}] ${esc(st.dmg)}</span>${st.sub ? ` <span class="dt-${st.sub.toLowerCase()}">${st.sub}</span>` : ""} (${st.attrs === "mi/ap" ? "Mi/Ap" : "Bo/In"}${Number(st.dc) !== 13 ? `; DC ${st.dc}` : ""})`;
+};
+const dmgHtml = st => (ok(st) ? `<b${st.sub ? ` class="dt-${st.sub.toLowerCase()}"` : ""}>${esc(st.dmg)}${st.sub ? ` ${SUBS[st.sub]}` : ""}</b>` : `<b class="cw-msg need">…</b>`);
+const half1 = st => `At the end of each of its turns, ${NAME} takes ${dmgHtml(st)} damage to <b>${poolHtml(poolOf(st))}</b>`;
+const half2 = st => `A Shake Off ends it with a <b>${saveWord(st)}</b> Save against <b>DC ${st.dc}</b>`;
+const opt = (k, l, now) => `<option value="${k}"${k === now ? " selected" : ""}>${l}</option>`;
+const subSel = (st, none) => `<select data-field="sub" aria-label="Damage type">${opt("", none, st.sub)}${Object.entries(SUBS).map(([k, l]) => opt(k, l, st.sub)).join("")}</select>`;
+const seg = (row, opts, now) => `<div class="seg">${opts.map(([k, l]) => `<button type="button" data-row="${row}" data-k="${k}" aria-pressed="${k === now}">${l}</button>`).join("")}</div>`;
+const saveSeg = st => seg("attrs", [["bo/in", "Body / Instinct"], ["mi/ap", "Mind / Appeal"]], st.attrs);
+const poolSeg = st => seg("pool", [["", 'By the Save<span data-out="auto"></span>'], ["B", '<span class="vig">[V] Vigor</span>'], ["M", '<span class="res">[R] Resolve</span>']], st.pool);
+const DROP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 5 11 5 15.5A7 7 0 0 0 19 15.5C19 11 15 7 12 2Z"/></svg>';
+const frame = (body, top = "") => `<div class="win-bar"><span>Lingering: ${NAME}</span><span aria-hidden="true">&times;</span></div>
+  <div class="cw-head">${DROP}<h3>Lingering <small>${NAME}</small></h3></div>${top}
+  <div class="cw-body">${body}</div>
+  <div class="cw-foot"><span class="cw-msg nota" data-out="msg"></span><span class="cw-btns"><button type="button" class="btn">Cancel</button><button type="button" class="btn primary" data-confirm>Apply</button></span></div>`;
+
+const BUILD = {
+  A: st => frame(`<p class="a-sent">At the end of each of its turns, ${NAME} takes <span class="nw"><input type="text" data-field="dmg" value="${esc(st.dmg)}" placeholder="1d6" aria-label="Damage (a number or dice)"> ${subSel(st, "(no type)")} damage</span> to <span class="nw"> <select data-field="pool" aria-label="Pool">${opt("", "the Save's pool", st.pool)}${opt("B", "[V] Vigor", st.pool)}${opt("M", "[R] Resolve", st.pool)}</select><span class="auto" data-out="autoA"></span>.</span></p>
+    <p class="a-sent">A Shake Off ends it with a <select data-field="attrs" aria-label="Save">${opt("bo/in", "Body / Instinct", st.attrs)}${opt("mi/ap", "Mind / Appeal", st.attrs)}</select> <span class="nw">Save against DC <input type="number" min="1" data-field="dc" value="${st.dc}" aria-label="Save DC">.</span></p>`),
+  B: st => frame(`<div class="b-lines">
+      <div class="b-line"><label>Damage</label><div class="ctl"><input type="text" data-field="dmg" value="${esc(st.dmg)}" placeholder="1d6" aria-label="Damage"><span class="hint">a number or dice, rolled each time</span></div></div>
+      <div class="b-line"><label>Type</label><div class="ctl">${subSel(st, "No type")}</div></div>
+      <div class="b-line"><span class="lab">Pool</span><div class="ctl">${poolSeg(st)}</div></div>
+      <div class="b-line"><span class="lab">Save</span><div class="ctl">${saveSeg(st)}</div></div>
+      <div class="b-line"><label>DC</label><div class="ctl"><input type="number" min="1" data-field="dc" value="${st.dc}" aria-label="Save DC"><span class="hint">13 unless the Lingering writes one</span></div></div>
+    </div>`, `<p class="b-read"><span data-out="h1"></span>. <span data-out="h2"></span>.</p>`),
+  C: st => frame(`<div class="c-grp"><p class="c-lead"><span data-out="h1"></span>.</p>
+      <div class="c-row"><label>Damage</label><div><input type="text" data-field="dmg" value="${esc(st.dmg)}" placeholder="1d6" aria-label="Damage (a number or dice)"></div></div>
+      <div class="c-row"><span class="lab">Type</span><div class="c-types"><button type="button" class="none" data-row="sub" data-k="" aria-pressed="${!st.sub}">No type</button>${Object.entries(SUBS).map(([k, l]) => `<button type="button" class="dt-${k.toLowerCase()}" data-row="sub" data-k="${k}" aria-pressed="${k === st.sub}">${l}</button>`).join("")}</div></div>
+      <div class="c-row"><span class="lab">Pool</span>${poolSeg(st)}</div></div>
+    <div class="c-grp"><p class="c-lead"><span data-out="h2"></span>.</p>
+      <div class="c-row"><span class="lab">Save</span>${saveSeg(st)}</div>
+      <div class="c-row"><label>DC</label><div><input type="number" min="1" data-field="dc" value="${st.dc}" aria-label="Save DC"></div></div></div>`)
+};
+
+function refresh(win, st) {
+  const set = (k, html) => win.querySelectorAll(`[data-out="${k}"]`).forEach(e => { e.innerHTML = html; });
+  const good = ok(st);
+  set("h1", half1(st)); set("h2", half2(st));
+  const byS = st.attrs === "mi/ap" ? "M" : "B";
+  set("auto", `: <span class="${byS === "M" ? "res" : "vig"}">${byS === "M" ? "Resolve" : "Vigor"}</span>`);
+  set("autoA", st.pool ? "" : ` (${poolHtml(poolOf(st))})`);
+  const msg = win.querySelector('[data-out="msg"]');
+  msg.innerHTML = good ? nota(st) : "Write the damage."; msg.classList.toggle("need", !good);
+  win.querySelector("[data-confirm]").disabled = !good;
+  win.querySelector('input[data-field="dmg"]').classList.toggle("bad", !good);
+  win.querySelectorAll("button[data-row]").forEach(b => b.setAttribute("aria-pressed", String(st[b.dataset.row] === b.dataset.k)));
+  const sub = win.querySelector('select[data-field="sub"]'); if (sub) sub.className = st.sub ? `dt-${st.sub.toLowerCase()}` : "";
+  const dmg = win.closest(".win").dataset.alt === "A" ? win.querySelector('input[data-field="dmg"]') : null; if (dmg) dmg.className = (st.sub ? `dt-${st.sub.toLowerCase()}` : "") + (good ? "" : " bad");
+  const pool = win.querySelector('select[data-field="pool"]'); if (pool) pool.className = st.pool === "B" ? "vig" : st.pool === "M" ? "res" : "";
+}
+
+document.querySelectorAll(".win[data-alt]").forEach(win => {
+  const st = JSON.parse(win.dataset.st);
+  win.innerHTML = BUILD[win.dataset.alt](st);
+  const onField = ev => {
+    const f = ev.target.closest("[data-field]"); if (!f) return;
+    if (f.dataset.field === "dc") st.dc = Math.max(1, Math.trunc(Number(f.value)) || 13);
+    else st[f.dataset.field] = f.dataset.field === "dmg" ? f.value.trim() : f.value;
+    refresh(win, st);
+  };
+  win.addEventListener("input", onField); win.addEventListener("change", onField);
+  win.addEventListener("click", ev => { const b = ev.target.closest("button[data-row]"); if (!b) return; st[b.dataset.row] = b.dataset.k; refresh(win, st); });
+  refresh(win, st);
+});
+</script>
+</body>
+</html>

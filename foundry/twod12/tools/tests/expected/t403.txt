@@ -1,0 +1,10 @@
+--- Hide's card: one row per result (hide.mjs hideCardText / hideReviewText; sysmsg.mjs sysRows)
+<div class="sm-row"><span class="k">Unsensed to</span><span class="v"><b>Durgan</b>, <b>Kaela</b></span></div><div class="sm-row"><span class="k">Hidden to</span><span class="v"><b>Aveline</b></span></div>
+<div class="sm-row"><span class="k">Ends against</span><span class="v"><b>Durgan</b>, <b>Kaela</b> <span class="sm-note">(sees it without High Cover)</span></span></div>
+<div class="sm-row"><span class="k">Aveline</span><span class="v">perceives <b>Orc</b> as Hidden (was Unsensed)</span></div>
+nothing: "" | a hider never hides from itself: true
+--- the HUD
+6: 6 sq. | Self: Self | none: —
+the line carries it: true | the tabs show no count: true
+--- the Skip button and the Wall tolerance
+Skip drops Foundry's button height: true | default 15: true

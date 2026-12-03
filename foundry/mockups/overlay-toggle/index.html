@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditions Overlay Toggle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e;
+  --ui-border: #56432c; --ui-hairline: rgba(168,133,64,.28); --ui-rule-gold: #a88540;
+  --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #98866c; --ui-gold: #d1ad62;
+  --ui-warn-bg: rgba(184,122,56,.12); --ui-hover: rgba(239,230,213,.06);
+  --ui-btn-ok-bg: #316949; --ui-btn-secondary-bg: #32271e; --ui-btn-secondary-border: #665036;
+  --map: #2c2b27; --map-2: #343029; --grid: rgba(0,0,0,.34);
+  --friendly: #2f7fd0; --hostile: #d23b2f; --cancel: #f0a020;
+  --plate: #1f1c18; --plate-gold: #d2a75a;
+  --fvtt-btn: rgba(14,13,12,.86); --fvtt-line: #3b3832; --fvtt-ink: #cfc9bb; --fvtt-on: #c9593f;
+  --S: 92px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ui-bg); color: var(--ui-ink); font: 400 15px/1.5 "Source Sans 3", system-ui, sans-serif; }
+main { max-width: 968px; margin: 0 auto; padding: 28px 24px 64px; }
+h1 { font: 600 28px/1.2 "Source Serif 4", Georgia, serif; margin: 0 0 6px; }
+h2 { font: 700 18px/1.3 "Source Sans 3", sans-serif; margin: 40px 0 2px; padding-top: 14px; border-top: 1px solid var(--ui-rule-gold); }
+h2 small { font-weight: 400; font-size: 15px; color: var(--ui-mute); margin-left: 6px; }
+p { margin: 6px 0; max-width: 78ch; }
+.lead { color: var(--ui-mute); }
+.note { margin: 4px 0 12px; }
+.sub { color: var(--ui-mute); font-size: 14px; margin-top: 10px; }
+.sub b, p b { color: var(--ui-ink); font-weight: 700; }
+ul { margin: 6px 0; padding-left: 20px; max-width: 78ch; }
+li { margin: 3px 0; }
+kbd { font: 600 12.5px "Source Sans 3", sans-serif; border: 1px solid var(--ui-border); border-bottom-width: 2px; padding: 0 5px; border-radius: 3px; color: var(--ui-ink); }
+.try { font-size: 13.5px; color: var(--ui-faint); margin-top: 6px; }
+
+/* ---------- the map ---------- */
+.scroll { overflow-x: auto; }
+.scene { position: relative; width: calc(var(--S) * 10); height: calc(var(--S) * 5); overflow: hidden; border: 1px solid #000;
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / var(--S) var(--S),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / var(--S) var(--S),
+    var(--map); }
+.scene .floor { position: absolute; left: calc(var(--S) * 3); top: 0; width: calc(var(--S) * 6); height: calc(var(--S) * 4); background: rgba(255,240,210,.035); border: 3px solid rgba(0,0,0,.4); border-top: 0; }
+.tok { position: absolute; width: var(--S); height: var(--S); left: calc(var(--S) * var(--c)); top: calc(var(--S) * var(--r)); }
+.tok .disc { position: absolute; inset: 7px; border-radius: 50%; border: 3px solid var(--ring); background: var(--fill);
+  display: flex; align-items: center; justify-content: center; font: 600 30px "Source Serif 4", serif; color: rgba(255,255,255,.86); box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.tok .under { position: absolute; top: calc(100% - 4px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; white-space: nowrap; pointer-events: none; }
+.tok .name { font: 600 15px "Source Sans 3", sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }
+/* the condition plate: condline.mjs's plate, unchanged (fill #16110e 90%, a 1.5 px gold line, radius 3, bold ink) */
+.cond { display: none; font: 700 15px/1.25 "Source Sans 3", sans-serif; color: #efe6d5; background: rgba(22,17,14,.9); border: 1.5px solid rgba(168,133,64,.9); border-radius: 3px; padding: 3px 8px; }
+.scene.cond-on .cond { display: block; }
+
+/* the flanking overlay (flankoverlay.mjs): a line from each flanker with its Boons, a dashed orange cancel, a plate over the flanked creature */
+.flank { display: none; position: absolute; inset: 0; pointer-events: none; }
+.scene.flank-on .flank { display: block; }
+.flank svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plate { position: absolute; transform: translate(-50%,-50%); white-space: nowrap; font: 700 15px/1.2 "Source Sans 3", sans-serif; color: var(--plate-gold); background: rgba(31,28,24,.94); border: 1.5px solid var(--plate-gold); padding: 3px 8px; }
+.plate.acc { border-left-width: 4px; color: #ece3cf; }
+
+/* ---------- Foundry's own left controls (two columns), drawn as Foundry draws them ---------- */
+.controls { position: absolute; left: 10px; top: 10px; display: flex; gap: 8px; z-index: 5; }
+.controls .col { display: flex; flex-direction: column; gap: 6px; }
+.cb { width: 34px; height: 34px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--fvtt-btn); border: 1px solid var(--fvtt-line); border-radius: 4px; color: var(--fvtt-ink); cursor: default; }
+.cb svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cb.on { border-color: var(--fvtt-on); color: #fff; box-shadow: inset 0 0 0 1px var(--fvtt-on); }
+button.cb.live { cursor: pointer; }
+button.cb.live:hover { color: #fff; }
+.cb.new { outline: 1px dashed var(--ui-gold); outline-offset: 3px; }
+
+/* ---------- the 2d12 Tools drawer (toolbox.mjs / chrome.css), as it is today ---------- */
+.drawer { display: none; position: absolute; left: 98px; top: 14px; width: 252px; z-index: 6; background: rgba(31,24,19,.94); border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: 4px; box-shadow: 0 10px 28px rgba(0,0,0,.6); }
+.scene.drawer-open .drawer { display: block; }
+.d-head { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; background: rgba(50,39,30,.82); border-bottom: 1px solid var(--ui-hairline); font: 600 14px "Source Serif 4", serif; font-variant: small-caps; }
+.d-head span.n { font: 700 11px "Source Sans 3", sans-serif; font-variant: normal; color: var(--ui-mute); }
+.d-body { padding: 7px 8px 8px; }
+.d-body h4 { margin: 6px 0 3px; padding-bottom: 2px; border-bottom: 1px solid var(--ui-hairline); font: 600 12px "Source Serif 4", serif; font-variant: small-caps; color: var(--ui-mute); }
+.d-body h4:first-child { margin-top: 0; }
+.row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 31px; padding: 3px 7px; margin-top: 2px; text-align: left; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--ui-ink); font: 700 12.5px/1.2 "Source Sans 3", sans-serif; cursor: default; }
+button.row { cursor: pointer; }
+button.row:hover { background: var(--ui-hover); border-color: var(--ui-hairline); }
+.row svg { width: 15px; height: 15px; flex: none; fill: none; stroke: var(--ui-gold); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.row .t { flex: 1; min-width: 0; }
+.row .s { display: block; font-weight: 400; font-size: 10.5px; color: var(--ui-mute); }
+.row .st { flex: none; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-mute); }
+.row.on { border-color: var(--ui-rule-gold); border-left: 3px solid var(--ui-rule-gold); background: var(--ui-warn-bg); }
+.row.on .st { background: var(--ui-btn-ok-bg); border-color: transparent; color: #f5ecd8; }
+.row.new { outline: 1px dashed var(--ui-gold); outline-offset: 2px; }
+
+table { border-collapse: collapse; margin: 10px 0; font-size: 14.5px; }
+th, td { text-align: left; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--ui-hairline); vertical-align: top; }
+th { color: var(--ui-mute); font-weight: 600; }
+.key { display: inline-block; width: 22px; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+.key.d { border-top-style: dashed; }
+.legend { font-size: 13.5px; color: var(--ui-mute); margin-top: 8px; }
+.legend span { margin-right: 18px; white-space: nowrap; }
+.dashbox { display: inline-block; width: 12px; height: 12px; outline: 1px dashed var(--ui-gold); vertical-align: -1px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Conditions overlay: a toggle in the place of holding Alt</h1>
+<p class="lead">A mockup, nothing built. Today the line of a token's conditions shows only while <kbd>Alt</kbd> is held (condline.mjs). Here it becomes an overlay that stays until turned off, as "Show Flanking" does. The plate itself is unchanged: same place (under the name), same look.</p>
+<p class="lead">One fact shapes the choices: since the 2d12 Tools drawer, "Show Flanking" is no longer a button of its own. The four overlays (Line of Effect &amp; Cover, Weapon Range &amp; Reach, Show Flanking, Light Levels) are rows of one drawer behind one button in the token controls, and that button is lit while any of them is on.</p>
+<p class="try">The buttons and rows in the three maps can be clicked.</p>
+
+<h2>A <small>A button of its own in the token controls</small></h2>
+<p class="note">One click, always in sight, lit while on; the cost is one more button in Foundry's bar, the thing the drawer was made to avoid.</p>
+<div class="scroll"><div class="scene" data-v="A" data-cond="1" data-flank="1" data-drawer="0"></div></div>
+<p class="sub"><b>Shown:</b> conditions on (the new button, fifth of the second column) and Show Flanking on (from the drawer, closed; its button is lit because an overlay of its list is on).</p>
+
+<h2>B <small>A row of the 2d12 Tools drawer, with the other overlays</small></h2>
+<p class="note">Literally "like flanking": a fifth row under Map Overlays, no new button; the cost is two clicks to switch (open the drawer, click the row).</p>
+<div class="scroll"><div class="scene" data-v="B" data-cond="1" data-flank="1" data-drawer="1"></div></div>
+<p class="sub"><b>Shown:</b> the drawer open, "Show Conditions" and "Show Flanking" both on. The drawer is today's, one row added.</p>
+
+<h2>C <small>B's row, remembered, with a key that flips it (Claude's pick)</small></h2>
+<p class="note">The row of B, but the choice is kept for that user between sessions (a GM who wants conditions always on sets it once) and a key in Configure Controls flips it with one press, no hold; nothing new on screen.</p>
+<div class="scroll"><div class="scene" data-v="C" data-cond="1" data-flank="0" data-drawer="0"></div></div>
+<p class="sub"><b>Shown:</b> how the table looks in play: the drawer closed, conditions on alone, the 2d12 Tools button lit. Press <kbd>C</kbd> on this page to flip it (the key in Foundry would be Lucas's to choose; none by default, or one he names).</p>
+
+<div class="legend">
+  <span><i class="dashbox"></i>new in this mockup (the dashed outline is not part of the design)</span>
+  <span><i class="key" style="border-color:var(--friendly)"></i>a flanker's line and its Boons</span>
+  <span><i class="key d" style="border-color:var(--cancel)"></i>a creature that cancels one</span>
+</div>
+
+<h2>How it lives with the flanking overlay</h2>
+<ul>
+  <li><b>Different places, so both can be on:</b> flanking writes over the flanked creature ("Flanked: Kaela +2 · Durgan +1") and on the lines between tokens; conditions write under the token, below its name. In the maps above the Orc Warrior carries both.</li>
+  <li><b>A token with no condition gets no plate</b> (Kaela, Durgan), as today.</li>
+  <li><b>Only for the user who turns it on</b>, and only for tokens that user can see, as flanking.</li>
+  <li><b>While on, it follows the game:</b> a condition applied, changed or removed redraws that token's plate (the code already does this while Alt is held).</li>
+  <li><b>The name:</b> Foundry's own Alt still shows every token's name while held; that is Foundry's and stays. With the toggle on and Alt not held, a token whose name is hidden shows its plate right under the token.</li>
+</ul>
+
+<h2>The Alt drag preview</h2>
+<table>
+  <tr><th></th><th>What happens</th><th>Why</th></tr>
+  <tr><td><b>Proposed, in A, B and C</b></td><td>Kept on <kbd>Alt</kbd>, as today (the preview while a token is dragged; for the GM, Alt also hides the drag's range).</td><td>It only means something during a drag, when a hand is already on the mouse: a held key fits. A toggle would draw it on every drag, wanted or not.</td></tr>
+  <tr><td><b>The other way</b></td><td>Folded in: a sixth row, "Drag Preview", on = drawn on every drag without a key.</td><td>Alt then does nothing of the system's at all. Possible in B and C at no cost in space; in A it would be one more button.</td></tr>
+</table>
+<p class="sub">Either way, <b>holding Alt no longer draws the condition plates</b>: the toggle replaces it (his request). If a quick look is still wanted with the toggle off, that is C's key.</p>
+
+<h2>What Lucas decides</h2>
+<ul>
+  <li>A, B or C.</li>
+  <li>The drag preview: kept on Alt (proposed) or a row of its own.</li>
+  <li>In C: the key, and whether it starts on or off in a new world.</li>
+</ul>
+<p class="sub">Not drawn: the light scheme (the plates on the map do not change with it; the drawer follows Foundry's scheme as it does today). The row's wording "Show Conditions / Each token's conditions, under its name" is a first draft.</p>
+</main>
+
+<script>
+const I = {
+  tokens: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  ruler: '<path d="M3 17 17 3l4 4L7 21z"/><path d="m8 12 2 2m1-5 2 2m1-5 2 2"/>',
+  tiles: '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
+  draw: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>',
+  walls: '<rect x="3" y="5" width="18" height="14"/><path d="M3 12h18M12 5v7M8 12v7M16 12v7"/>',
+  light: '<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.7.7-1 1.3-1 2H9c0-.7-.3-1.3-1-2z"/>',
+  sound: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  notes: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  select: '<path d="M5 3l14 8-6 2-2 6z"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  tools: '<circle cx="12" cy="5" r="2"/><path d="M11 7 5 21M13 7l6 14M7 15c3 2 7 2 10 0"/>',
+  cond: '<circle cx="12" cy="8" r="5.5"/><rect x="3" y="17" width="18" height="5" rx="1"/>',
+  loe: '<path d="M4 19C8 5 16 19 20 5"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="5" r="1.5"/>',
+  flank: '<circle cx="5" cy="8" r="2.5"/><circle cx="19" cy="8" r="2.5"/><path d="M4 18h16M7 15l-3 3 3 3M17 15l3 3-3 3"/>',
+  mount: '<path d="M2 20 9 7l4 7 2-3 7 9z"/>',
+  cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const TOKENS = [
+  { n: "Kaela", c: 4, r: 1, side: "friendly", fill: "#3d4f63", cond: "" },
+  { n: "Orc Warrior", c: 5, r: 1, side: "hostile", fill: "#4c5a3a", cond: "Vulnerable 1 · Slowed 2" },
+  { n: "Durgan", c: 6, r: 1, side: "friendly", fill: "#5f4a36", cond: "" },
+  { n: "Orc Brute", c: 7, r: 2, side: "hostile", fill: "#3f4b31", cond: "Prone" },
+  { n: "Aveline", c: 4, r: 3, side: "friendly", fill: "#5a3d55", cond: "Slowed 1" }
+];
+const S = 92, cx = c => c * S + S / 2;
+function build(el) {
+  const v = el.dataset.v, st = { cond: el.dataset.cond === "1", flank: el.dataset.flank === "1", drawer: el.dataset.drawer === "1" };
+  const row = (id, icon, label, sub, extra = "") => `<button type="button" class="row${extra}" data-act="${id}" aria-pressed="false">${svg(icon)}<span class="t">${label}<span class="s">${sub}</span></span><span class="st">OFF</span></button>`;
+  const fixed = (icon, label, sub, on = false) => `<div class="row${on ? " on" : ""}">${svg(icon)}<span class="t">${label}<span class="s">${sub}</span></span>${on === null ? "" : `<span class="st">${on ? "ON" : "OFF"}</span>`}</div>`;
+  el.innerHTML = `<div class="floor"></div>` +
+    TOKENS.map(t => `<div class="tok" style="--c:${t.c};--r:${t.r};--ring:var(--${t.side});--fill:${t.fill}"><div class="disc">${t.n[0]}</div><div class="under"><span class="name">${t.n}</span>${t.cond ? `<span class="cond">${t.cond}</span>` : ""}</div></div>`).join("") +
+    `<div class="flank"><svg viewBox="0 0 920 460">
+       <g stroke="#2f7fd0" stroke-width="4" stroke-linecap="round"><line x1="${cx(4) + 34}" y1="${cx(1)}" x2="${cx(5) - 34}" y2="${cx(1)}"/><line x1="${cx(6) - 34}" y1="${cx(1)}" x2="${cx(5) + 34}" y2="${cx(1)}"/></g>
+       <line x1="${cx(7) - 24}" y1="${cx(2) - 24}" x2="${cx(6) + 24}" y2="${cx(1) + 24}" stroke="#f0a020" stroke-width="4" stroke-dasharray="10 7"/>
+     </svg>
+     <div class="plate" style="left:${cx(4.5)}px;top:${cx(1) - 22}px">+2</div>
+     <div class="plate" style="left:${cx(5.5)}px;top:${cx(1) - 22}px">+1</div>
+     <div class="plate acc" style="left:${cx(5)}px;top:${S - 14}px">Flanked: Kaela +2 · Durgan +1</div></div>` +
+    `<div class="controls"><div class="col">${["tokens", "ruler", "tiles", "draw", "walls", "light", "sound", "notes"].map((k, i) => `<div class="cb${i ? "" : " on"}">${svg(k)}</div>`).join("")}</div>
+       <div class="col"><div class="cb on">${svg("select")}</div><div class="cb">${svg("target")}</div><div class="cb">${svg("ruler")}</div>
+       <button type="button" class="cb live" data-act="drawer" aria-label="2d12 Tools">${svg("tools")}</button>
+       ${v === "A" ? `<button type="button" class="cb live new" data-act="cond" data-own="1" aria-label="Show conditions">${svg("cond")}</button>` : ""}</div></div>` +
+    `<aside class="drawer"><div class="d-head"><span>2d12 Tools</span><span class="n"></span></div><div class="d-body">
+       <h4>Map Overlays</h4>
+       ${fixed("loe", "Line of Effect &amp; Cover", "Cover lines &amp; 3D distance to targets")}
+       ${fixed("target", "Weapon Range &amp; Reach", "Normal / Far / Max &amp; melee threat")}
+       ${row("flank", "flank", "Show Flanking", "Flankers, Field Boons &amp; cancels")}
+       ${fixed("light", "Light Levels Overlay", "Bright clear, yellow Dim, red Dark")}
+       ${v === "A" ? "" : row("cond", "cond", "Show Conditions", "Each token's conditions, under its name", " new")}
+       <h4>3D &amp; Rules Tools</h4>
+       ${fixed("mount", "Cover Height (3D)", "Side view between token &amp; target", null)}
+       ${fixed("cube", "Area Height (3D)", "Burst, Emanation &amp; Line heights", null)}
+       ${fixed("clock", "World Clock", "In-world time, light &amp; rest", null)}
+     </div></aside>`;
+  const paint = () => {
+    el.classList.toggle("cond-on", st.cond); el.classList.toggle("flank-on", st.flank); el.classList.toggle("drawer-open", st.drawer);
+    const inList = st.flank + (v !== "A" && st.cond);
+    el.querySelector(".d-head .n").textContent = inList ? `${inList} on` : "";
+    for (const b of el.querySelectorAll("[data-act]")) {
+      const a = b.dataset.act, on = a === "drawer" ? (st.drawer || inList > 0) : st[a];
+      b.classList.toggle("on", !!on);
+      if (a !== "drawer") b.setAttribute("aria-pressed", !!on);
+      const s = b.querySelector(".st"); if (s) s.textContent = on ? "ON" : "OFF";
+    }
+  };
+  el.addEventListener("click", ev => { const b = ev.target.closest("[data-act]"); if (!b) return; st[b.dataset.act] = !st[b.dataset.act]; paint(); });
+  el._flip = () => { st.cond = !st.cond; paint(); };
+  paint();
+}
+document.querySelectorAll(".scene").forEach(build);
+addEventListener("keydown", ev => { if (ev.key.toLowerCase() === "c" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) document.querySelector('.scene[data-v="C"]')._flip(); });
+</script>
+</body>
+</html>

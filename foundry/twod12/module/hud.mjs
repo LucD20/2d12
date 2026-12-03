@@ -38,8 +38,8 @@ export function registerHudSettings() {
 let RL = null;
 async function rollLibs() {
   if (RL) return RL;
-  const [{ rollSource }, { vsText }, { modText }, { atWillUses }] = await Promise.all([import("./rollsource.mjs"), import("./config.mjs"), import("./cardview.mjs"), import("./usage.mjs")]);
-  return (RL = { rollSource, vsText, modText, atWillUses });
+  const [{ rollSource }, { vsText, distanceText }, { modText }, { atWillUses }, { distanceShort }] = await Promise.all([import("./rollsource.mjs"), import("./config.mjs"), import("./cardview.mjs"), import("./usage.mjs"), import("./sheetmodel.mjs")]);
+  return (RL = { rollSource, vsText, modText, atWillUses, distanceText, distanceShort });
 }
 function rollLine(actor, item) {
   if (!RL) return "";
@@ -48,12 +48,21 @@ function rollLine(actor, item) {
     const bits = [];
     if (src?.kind && vs) bits.push(`${RL.modText(src.chip, src.mod)} vs ${vs}`);
     else if (vs) bits.push(`vs ${vs}`);
+    // v0.0.621 (Lucas's note: "Add range on the Token HUD actions"): the Distance, as the card's cell says it (a Weapon Action: its weapon's Range)
+    const dist = hudDistance(it, actor.items?.get?.(item.getFlag?.(F, "weaponId")) ?? null);
+    if (dist) bits.push(dist);
     if (it.traits?.has?.("strike")) bits.push("Strike");
     const uses = game.combat?.started ? RL.atWillUses(actor, item) : 0;
     if (uses > 0 && /atwill|at-will/i.test(String(it.frequency ?? ""))) bits.push(`next: +${uses} Bane`);
     if (it.reaction && it.trigger) bits.push(String(it.trigger).replace(/<[^>]+>/g, ""));
     return bits.join(" · ");
   } catch (e) { return ""; }
+}
+/** v0.0.621: an Action's Distance on its HUD line ("6 sq.", "1 / 2 sq.", "Self"); "" when it has none. Needs rollLibs() loaded. */
+export function hudDistance(it, weapon = null) {
+  if (!RL) return "";
+  const d = RL.distanceShort(RL.distanceText(it, weapon));
+  return d === "—" ? "" : d;
 }
 const quickKeys = actor => new Set(actor?.getFlag?.(F, "hudQuick") ?? []);
 async function apNow(actor) {
@@ -240,6 +249,7 @@ async function barModel(actor, token = null) {
   });
   const wait = myRxs[0] ?? null;
   for (const w of myRxs) rx.forEach(l => { if (l.id === w.itemId) l.ready = true; });
+  // v0.0.621 (Lucas: "Remove the number of actions on the token hud"): the tabs no longer show the count (hudview.mjs); it stays in the model
   const tabs = (npc ? HUD_TABS_NPC : HUD_TABS_PC).map(([k, label]) => ({ k, label, count: k === "act" ? act.filter(usable).length : k === "rx" ? rx.filter(usable).length : basic.filter(usable).length }));
   if (!tabs.some(t => t.k === st.tab)) st.tab = "act";
   // v0.0.441 (the HUD mockup's decision 2, R4): a waiting Reaction no longer opens the Reactions tab: it shows in the Situational section

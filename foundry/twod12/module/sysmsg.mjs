@@ -16,6 +16,11 @@ export const sysCard = ({ title, ap = null, lead = "", text = "", cls = "" }) =>
 // v0.0.358 (Lucas): a line names creatures by their first name ("Aveline", not "Aveline (Human Paladin, Smite, level 1)"; "The Herald" stays), and
 // its chat message shows no sender, time or bin (twod12.mjs bareSysLine, system.css)
 const sceneNames = () => { try { return [...(globalThis.canvas?.tokens?.placeables ?? []).map(t => t.name), ...(globalThis.canvas?.tokens?.placeables ?? []).map(t => t.actor?.name), ...(globalThis.game?.actors ?? []).map(a => a.name)]; } catch (e) { return []; } };
+/** v0.0.621: first names in a card's HTML, as a line has them. */
+export const sceneShort = html => shortNames(html, sceneNames());
+/** v0.0.621 (Lucas: "names written in a single line is hard to track"): a card's ruled rows, a word on the left and its creatures on the right.
+ *  rows: [[word, names[], note?]]; a row with no names is left out. Pure. */
+export const sysRows = rows => (rows ?? []).filter(r => (r?.[1] ?? []).length).map(([k, names, note]) => `<div class="sm-row"><span class="k">${esc(k)}</span><span class="v">${names.map(n => `<b>${esc(n)}</b>`).join(", ")}${note ? ` <span class="sm-note">${esc(note)}</span>` : ""}</span></div>`).join("");
 export const sysLine = (icon, html, cls = "") => `<div class="twod12 chat sysline${cls ? ` ${cls}` : ""}"><i class="fa-solid ${icon}"></i><span>${hl(shortNames(html, sceneNames()))}</span></div>`;
 
 /** Swapping Initiative: A pays 1 AP and swaps with ally B; B acts now with bAp; A keeps aAp, frozen until its slot (1-based). */

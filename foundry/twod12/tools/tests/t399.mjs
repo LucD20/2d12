@@ -6,7 +6,7 @@ const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(RO
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {}, HandlebarsApplicationMixin: c => c }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.Hooks = { on() {}, once() {}, callAll() {} }; globalThis.CONFIG = { statusEffects: [] }; globalThis.Combat = class {};
-let tol = 10;
+let tol = 15;
 globalThis.game = { settings: { get: (ns, k) => (k === "wallTolerance" ? tol : false) }, user: { id: "u", isGM: true }, users: [], combat: null, items: [], packs: new Map(), actors: [] };
 globalThis.ui = { notifications: { warn() {}, info() {} } };
 
@@ -80,5 +80,5 @@ console.log("readied in round 2, turn 1:", JSON.stringify((({ stoked, name }) =>
 console.log("--- C21 / C22: the Turn button shows its state; walls near an edge (cover.mjs cornerInset)");
 console.log("the Turn button's two looks:", src("styles/chrome.css").includes('.twod12-turnbtn[aria-pressed="false"]') && src("styles/chrome.css").includes('.twod12-turnbtn[aria-pressed="true"]'));
 const CV = await import(ROOTURL + "module/cover.mjs");
-console.log("the setting (10):", CV.cornerInset(), "| 4:", (tol = 4, CV.cornerInset()), "| 30 (clamped):", (tol = 30, CV.cornerInset()), "| unset:", (tol = false, CV.cornerInset()), "| given:", CV.cornerInset(15));
+console.log("the setting (15):", CV.cornerInset(), "| 4:", (tol = 4, CV.cornerInset()), "| 30 (clamped):", (tol = 30, CV.cornerInset()), "| unset:", (tol = false, CV.cornerInset()), "| given:", CV.cornerInset(15));
 console.log("registered and in the Combat group:", src("module/twod12.mjs").includes('"wallTolerance"') && src("module/settingsui.mjs").includes('"wallTolerance"'));

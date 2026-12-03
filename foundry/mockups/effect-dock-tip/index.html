@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Effect Dock Hover Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+/* A mockup: the system doesn't load this file. The colors are the system's own tokens (styles/tokens.css), copied. */
+.theme-dark {
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e;
+  --ui-border: #56432c; --ui-hairline: rgba(168,133,64,.28); --ui-rule-gold: #a88540; --ui-rule-inner: rgba(168,133,64,.24);
+  --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #98866c; --ui-gold: #d1ad62;
+  --ui-vig-ink: #e0968f; --ui-res-ink: #b2c8ed;
+}
+.theme-light {
+  --ui-bg: #e8ddc6; --ui-panel: #f4ebd8; --ui-panel-2: #e7d9ba; --ui-band: #dacaa1;
+  --ui-border: #9c814c; --ui-hairline: rgba(125,91,31,.28); --ui-rule-gold: #78571e; --ui-rule-inner: rgba(120,87,30,.24);
+  --ui-ink: #24190f; --ui-mute: #594631; --ui-faint: #715c44; --ui-gold: #735016;
+  --ui-vig-ink: #7d2923; --ui-res-ink: #2a4473;
+}
+:root { --ui-font-display: "Source Serif 4", Georgia, serif; --ui-font-body: "Source Sans 3", system-ui, "Segoe UI", sans-serif; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #16110e; color: #efe6d5; font: 15px/1.45 var(--ui-font-body); padding: 28px 16px 60px; }
+.page { max-width: 1320px; margin: 0 auto; }
+h1 { font: 600 26px/1.2 var(--ui-font-display); margin: 0 0 6px; }
+.lede { color: #b8a589; max-width: 78ch; margin: 0 0 6px; }
+h2 { font: 700 18px/1.3 var(--ui-font-body); margin: 38px 0 2px; padding-bottom: 5px; border-bottom: 1px solid #a88540; }
+.note { color: #b8a589; margin: 6px 0 14px; max-width: 100ch; }
+.note b { color: #efe6d5; }
+h3 { font: 600 13px/1.3 var(--ui-font-body); color: #98866c; margin: 16px 0 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 14px; }
+.cap { font-size: 13px; color: #b8a589; margin: 5px 0 0; max-width: 420px; }
+ul.rules { margin: 6px 0 0; padding-left: 18px; color: #b8a589; max-width: 100ch; }
+ul.rules li { margin: 3px 0; }
+ul.rules b { color: #efe6d5; }
+
+/* ---------- the screen's corner: the map, the dock, the chat sidebar's edge */
+.scene { position: relative; width: 420px; max-width: 100%; height: 372px; overflow: hidden; border: 1px solid #3a2e22;
+  background:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 42px 42px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 42px 42px,
+    #2b3029; }
+.theme-light.scene { background-color: #5d6657; }
+.sidebar { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; background: var(--ui-panel); border-left: 1px solid var(--ui-border); }
+.sidebar i { display: block; height: 7px; margin: 12px 0 0 10px; background: var(--ui-band); }
+.sidebar i:nth-child(3n) { margin-top: 24px; }
+.sidebar span { position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: var(--ui-faint); writing-mode: vertical-rl; }
+
+/* the dock: styles/overlays.css, section 1, as it is today */
+.dock { position: absolute; top: 14px; right: 54px; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; font-family: var(--ui-font-body); }
+.fx-icon { position: relative; width: 36px; height: 36px; border: 1px solid var(--ui-border); border-radius: 3px; background: color-mix(in srgb, var(--ui-panel) 86%, transparent);
+  cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.45); color: var(--ui-ink); display: grid; place-items: center; }
+.fx-icon svg { width: 24px; height: 24px; }
+.fx-icon.on { border-color: var(--ui-rule-gold); box-shadow: 0 0 0 1px var(--ui-rule-inner), 0 2px 10px rgba(0,0,0,.45); }
+.fx-icon.fx-linked { border-color: var(--ui-rule-gold); border-style: dashed; }
+.fx-val { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 20px; padding: 0 4px; border-radius: 2px; background: var(--ui-bg); border: 1.5px solid var(--ui-rule-gold);
+  color: var(--ui-ink); font-size: 13px; font-weight: 800; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums; z-index: 1; }
+.fx-chain { width: 36px; height: 14px; display: flex; justify-content: center; align-items: center; position: relative; z-index: 2; }
+.fx-chain b { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--ui-rule-gold); }
+.fx-chain svg { position: relative; width: 18px; height: 18px; padding: 3px; border-radius: 9px; background: var(--ui-panel); border: 1px solid var(--ui-rule-gold); color: var(--ui-gold); }
+
+/* ---------- the hover card (the new thing). Shared with the area's card (.twod12-zonetip): the surface, the line, the gold rule on top */
+.fxcard { position: absolute; right: 98px; /* the dock's left edge + 8px */ pointer-events: none;
+  background: color-mix(in srgb, var(--ui-panel) 94%, transparent); backdrop-filter: blur(8px);
+  border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: 3px;
+  color: var(--ui-ink); font: 13px/1.38 var(--ui-font-body); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+.fxcard .nm { font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+.fxcard .v { color: var(--ui-vig-ink); font-weight: 600; }
+.fxcard .tx b { font-weight: 600; }
+
+/* A, compact */
+.fxcard.a { width: 232px; padding: 6px 10px 7px; }
+.a .tx { margin-top: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.a .ft { margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--ui-hairline); }
+.a .ft div { color: var(--ui-mute); }
+.a .ft .tm { color: var(--ui-ink); font-weight: 600; }
+
+/* B, richer */
+.fxcard.b { width: 296px; padding: 0 0 6px; }
+.b .hd { display: flex; align-items: baseline; gap: 10px; padding: 6px 11px 5px; border-bottom: 1px solid var(--ui-hairline); }
+.b .hd .nm { flex: 1; }
+.b .hd .left { color: var(--ui-mute); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.b .tx { margin: 6px 11px 7px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden; }
+.b .ln { display: flex; gap: 8px; padding: 3px 11px; border-top: 1px solid var(--ui-hairline); }
+.b .ln .k { flex: 0 0 42px; font-weight: 700; }
+.b .ln .w { flex: 1; }
+.b .ln .w span { color: var(--ui-mute); }
+.b .ctl { padding: 4px 11px 0; border-top: 1px solid var(--ui-hairline); color: var(--ui-faint); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Effect dock: the hover card</h1>
+  <p class="lede">The column of Effect icons beside the chat (<code>#twod12-effects</code>) for the selected token, here Durgan. Hovering an icon opens a card with the Effect's text, the time left and who applied it. Two alternatives, each dark and light. In every frame one icon is shown hovered; move the mouse over the other icons to see their cards.</p>
+
+  <ul class="rules">
+    <li><b>Where it opens:</b> to the left of the dock, 8 px from the icons' edge, its top on the hovered icon's top. It never covers the dock or the chat. Near the bottom of the screen it slides up to stay whole on screen (the third frame of each row).</li>
+    <li><b>What it is:</b> text only. The mouse can't enter it, it has no buttons, and it goes when the mouse leaves the icon. The clicks on the icon stay as today.</li>
+    <li><b>The look:</b> the area card's surface (<code>.twod12-zonetip</code>): one flat panel, a thin line, the gold rule on top. Source Sans 3 only; the one color is the pool's letter.</li>
+  </ul>
+
+  <h2>A. Compact</h2>
+  <p class="note"><b>Three things, in reading order:</b> the name and its number, the text cut at 3 lines, then under a hairline the time left (in ink) and "From creature's Action" (muted). 232 px wide, about the height of two icons.</p>
+  <h3>Dark</h3><div class="row" data-alt="a" data-theme="dark"></div>
+  <h3>Light</h3><div class="row" data-alt="a" data-theme="light"></div>
+
+  <h2>B. Richer</h2>
+  <p class="note"><b>A small stat block:</b> the name with the short time left at its right, the text up to 7 lines, then one ruled line each for Ends (every way it ends), From, and when they apply Guard (left of total) and With (the Effect that brought it); a last faint line names the clicks. 296 px wide.</p>
+  <h3>Dark</h3><div class="row" data-alt="b" data-theme="dark"></div>
+  <h3>Light</h3><div class="row" data-alt="b" data-theme="light"></div>
+
+  <h2>A long text</h2>
+  <ul class="rules">
+    <li><b>A:</b> the text is the Effect's short text (its hover text, else its description) cut at 3 lines with "…"; the card's width never changes, so the time left and the source always sit in the same place. The whole text is one click away (the icon opens the Effect).</li>
+    <li><b>B:</b> up to 7 lines, then "…". The width is fixed at 296 px; a long "Ends" or "From" wraps inside its own line. With the cut, the tallest card is about 300 px, and it slides up when the icon is low on the screen.</li>
+    <li><b>The time left, as written:</b> "2 rounds left" · "Until the end of Kaela's next turn" · "Until the end of the encounter" · "Save ends: Body / Instinct DC 13" · "Until you Stand (1 AP)" · "Until removed". An Effect brought by another: "Leaves with Bear Hug".</li>
+    <li><b>Who applied it:</b> "From Orc Warrior's Shield Bash"; the creature alone when no Action is known ("From Orc Warrior"); "From yourself"; the line is left out when the Effect has no origin.</li>
+  </ul>
+  <p class="note" style="margin-top:14px">The Effects' texts, names and numbers here are sample text for the mockup, not rules. The icons are stand-ins for the Effects' pictures.</p>
+</div>
+
+<script>
+const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  vuln: P('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M13 7l-3 4 3 2-2 4"/>'),
+  prone: P('<circle cx="5" cy="14" r="2"/><path d="M8 15h8l4 3M12 15l3-4M3 20h18"/>'),
+  fire: P('<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>'),
+  mantle: P('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 8v6M9 11h6"/>'),
+  hug: P('<circle cx="12" cy="6" r="2.5"/><path d="M5 12c2-2 12-2 14 0M6 12c0 6 12 6 12 0M9 20l1-4M15 20l-1-4"/>'),
+  grab: P('<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V7a1.5 1.5 0 0 1 3 0v8c0 4-2 6-5 6s-4-1-6-5l-1-3c0-1 2-2 3 0z"/>'),
+  link: P('<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>')
+};
+const V = '<span class="v">[V]</span>';
+const FX = [
+  { id: "vuln", name: "Vulnerable 2", val: 2,
+    text: "Actions against you gain <b>2 Boons</b>. Only the highest Vulnerable value applies.",
+    time: "2 rounds left", left: "2 rounds", ends: "In 2 rounds", who: "Orc Shaman", act: "Hex" },
+  { id: "prone", name: "Prone",
+    text: "Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane. You can't Evade. The only [Move] Actions you can use are Crawl and Stand.",
+    time: "Until you Stand (1 AP)", left: "", ends: "When you Stand (1 AP)", who: "Orc Warrior", act: "Shield Bash" },
+  { id: "fire", name: "Lingering 1d6 Fire",
+    text: `Damage that keeps coming: at the end of each of your turns, you take <b>1d6 Fire</b> ${V} damage, rolled each time. You can end it with the Shake Off Action (1 AP), on yourself or on a Lingering creature within your Reach: a Save with the better of Body and Instinct against DC 13. A success ends it; a failure changes nothing and the damage is still rolled at the end of the turn.`,
+    time: "Save ends: Body / Instinct DC 13", left: "Save ends", ends: "Save: Body / Instinct DC 13, with Shake Off (1 AP)", who: "Orc Shaman", act: "Firebrand" },
+  { id: "mantle", name: "Mantle of Light", val: 4, guard: "4 of 6 left",
+    text: "You have Guard from this Effect: damage takes it before your own Guard. The Effect ends when its Guard is gone.",
+    time: "Until the end of Kaela's next turn", left: "Kaela's next turn", ends: "At the end of Kaela's next turn, or when its Guard is gone", who: "Kaela", act: "Mantle of Light" },
+  { id: "hug", name: "Bear Hug",
+    text: "The Orc Warrior holds you: you are <b>Grabbed</b> while this lasts.",
+    time: "Until the end of the encounter", left: "Encounter", ends: "At the end of the encounter, or when Orc Warrior goes Down", who: "Orc Warrior", act: "Bear Hug" },
+  { id: "grab", name: "Grabbed", linked: "Bear Hug",
+    text: "You are <b>Immobilized</b> and <b>Vulnerable 1</b> (a higher Vulnerable applies instead), and only the holder can Force Move or Reposition you. Break Free (1 AP, [Move]) ends it.",
+    time: "Leaves with Bear Hug", left: "With Bear Hug", ends: "When Bear Hug ends, or you Break Free (1 AP)", who: "Orc Warrior", act: "Bear Hug" }
+];
+const cardA = f => `<div class="nm">${f.name}${f.guard ? ` <span style="font-weight:600">· Guard ${f.val}</span>` : ""}</div>
+  <div class="tx">${f.text}</div>
+  <div class="ft"><div class="tm">${f.time}</div><div>From ${f.who}'s ${f.act}</div></div>`;
+const cardB = f => `<div class="hd"><span class="nm">${f.name}</span>${f.left ? `<span class="left">${f.left}</span>` : ""}</div>
+  <div class="tx">${f.text}</div>
+  ${f.guard ? `<div class="ln"><span class="k">Guard</span><span class="w">${f.guard}</span></div>` : ""}
+  <div class="ln"><span class="k">Ends</span><span class="w">${f.ends}</span></div>
+  <div class="ln"><span class="k">From</span><span class="w">${f.who} <span>· ${f.act}</span></span></div>
+  ${f.linked ? `<div class="ln"><span class="k">With</span><span class="w">${f.linked} <span>· leaves with it</span></span></div>` : ""}
+  <div class="ctl">Click: open · Right-click: remove</div>`;
+const SHOW = ["vuln", "fire", "grab"], CAP = {
+  vuln: "A short text: the card is as small as its content.",
+  fire: "A long text, cut.",
+  grab: "The linked Effect, low in the column: the card slides up to stay on screen."
+};
+for (const row of document.querySelectorAll(".row")) {
+  const alt = row.dataset.alt;
+  for (const start of SHOW) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<div class="scene theme-${row.dataset.theme}">
+      <div class="sidebar">${"<i></i>".repeat(9)}<span>Chat</span></div>
+      <div class="dock">${FX.map(f => `${f.linked ? `<div class="fx-chain"><b></b>${ICON.link}</div>` : ""}<div class="fx-icon${f.linked ? " fx-linked" : ""}" data-id="${f.id}">${ICON[f.id]}${f.val ? `<span class="fx-val">${f.val}</span>` : ""}</div>`).join("")}</div>
+      <div class="fxcard ${alt}"></div></div><p class="cap">${CAP[start]}</p>`;
+    row.appendChild(wrap);
+    const scene = wrap.querySelector(".scene"), card = scene.querySelector(".fxcard"), dock = scene.querySelector(".dock");
+    const show = id => {
+      const f = FX.find(x => x.id === id), el = dock.querySelector(`[data-id="${id}"]`);
+      dock.querySelectorAll(".fx-icon").forEach(i => i.classList.toggle("on", i === el));
+      card.innerHTML = (alt === "a" ? cardA : cardB)(f);
+      const top = dock.offsetTop + el.offsetTop;
+      card.style.top = Math.max(8, Math.min(top, scene.clientHeight - card.offsetHeight - 8)) + "px";
+    };
+    dock.querySelectorAll(".fx-icon").forEach(i => { i.addEventListener("mouseenter", () => show(i.dataset.id)); i.addEventListener("mouseleave", () => show(start)); });
+    show(start);
+    (document.fonts?.ready ?? Promise.resolve()).then(() => show(start));
+  }
+}
+</script>
+</body>
+</html>

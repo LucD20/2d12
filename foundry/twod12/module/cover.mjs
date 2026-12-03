@@ -9,7 +9,7 @@ export const COVER_LABELS = ["No cover", "Low cover", "Medium cover", "High cove
 // v0.0.616 (Lucas: "a wall problem, for non-grid aware walls"): the corners are taken this far inside the square (the world setting wallTolerance,
 // % of a square; was 0.04 fixed): a corner pulled toward the center crosses a wall drawn a few pixels inside the edge, so that wall stops blocking
 // the line to it, while a wall between the two (on the edge or past it) still does
-const INSET_DEFAULT = 0.10;
+const INSET_DEFAULT = 0.15;   // v0.0.621 (Lucas: "set default as 15")
 export const cornerInset = (pct = null) => { const n = Number(pct ?? (() => { try { return globalThis.game?.settings?.get?.("twod12", "wallTolerance"); } catch (e) { return null; } })()); return Number.isFinite(n) && n > 0 ? Math.min(20, Math.max(4, n)) / 100 : INSET_DEFAULT; };
 const WAY_INSET = 0.03;   // v0.0.350: a creature in the way: its square less a sliver, so a line that only touches it (an edge, a corner) doesn't count (book, Chapter 3; v0.0.477 counted a touch, v0.0.478 reverses it: Lucas, 2026-11-22)   // corners are pulled slightly inward, so a wall running along the target's edge doesn't block its own corner
 

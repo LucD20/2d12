@@ -30,5 +30,5 @@ Stoked: true | ends: "encounter" | Stoke's Version gives it: ["Stoked"]
 readied in round 2, turn 1: {"stoked":"c:2:1","name":"Stoke"} | none: true | no actor flag left: true
 --- C21 / C22: the Turn button shows its state; walls near an edge (cover.mjs cornerInset)
 the Turn button's two looks: true
-the setting (10): 0.1 | 4: 0.04 | 30 (clamped): 0.2 | unset: 0.1 | given: 0.15
+the setting (15): 0.15 | 4: 0.04 | 30 (clamped): 0.2 | unset: 0.15 | given: 0.15
 registered and in the Combat group: true

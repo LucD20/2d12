@@ -21,12 +21,16 @@ differ):
 
 ## Hiding
 
+### hide-rows · v0.0.621 · Hide's chat card, one row per result
+Do: In a combat, **Kaela** stands behind a wall from the **Orc Warrior** and Durgan, in sight of Aveline, and uses Hide on them all. Then move the Orc Warrior so it sees Kaela.
+Expect: A Hide card: "Kaela" under the title, then a ruled row "Unsensed to: Orc, Durgan" and one "Hidden to" or "No effect on: Aveline", not one long line. When the orc sees her, a second Hide card has the row "Ends against: Orc (sees it without High Cover)". Kaela is never listed as hidden from herself.
+
 ## The HUD
 
-### surge-change · v0.0.618 · The Surge window stays still while it changes
-Rev: 3
-Do: In a combat with **Kaela**, start round 2, then open the Surge editor and use − and + a few times.
-Expect: The window itself stays on screen and doesn't move or blink after each click (it was taken off the page while the HUD redrew). Only the badge under it blinks once with "+1" / "−1" (that one is the designed change mark). If something still flickers, say which: the window, or the badge.
+### hud-range-tabs · v0.0.621 · The HUD's lines show the Distance, its tabs no count
+Do: Select **Aveline**, then an **Orc Warrior**, and look at the HUD's Actions, Basic and Reactions tabs.
+Expect: The tabs read only their names (no number beside them). Under each Action's name, its line also shows its Distance as the card does ("Weapon +2 vs AD · 1 sq. · Strike"; a Weapon Action its weapon's Range; Self where the card says Self).
+
 ## Starting a combat
 
 ## The roll dialog
@@ -43,26 +47,20 @@ Expect: The dialog's mode list shows Foundry's message modes, starting on the ch
 
 ## Reactions and Judge
 
-### judge-down-line · v0.0.617 · The "went down" card, before and after Judge is used
-Rev: 2
-Do: In a combat, **Aveline** Judges an **Orc Warrior**; bring it to 0 Health; click Judge on the card that comes, and pick the next creature on the map. Then click a token to select it.
-Expect: Before: the card has one thin line above its buttons. After: it becomes one short line ("✓ Aveline: Judge (0R)"), not a tall empty card. Tokens can be selected again at once (no need to change tools).
+### judge-down-line · v0.0.621 · The Skip button on the "went down" card
+Rev: 3
+Do: In a combat, **Aveline** Judges an **Orc Warrior**; bring it to 0 Health and look at the card that comes, before clicking anything.
+Expect: Skip is as tall as the Judge button beside it (not taller), and narrow; clicking Judge still turns the card into one short line.
+
 ## Areas, light and Cover
 
-### wall-tolerance · v0.0.617 · The Wall tolerance shown on the map
-Rev: 2
-Do: Select **Aveline**, target an **Orc Warrior**, and turn on the Line of Effect lines (the LoE button). Then open Configure Settings, System, Combat: set "Wall tolerance (Cover)" to 20, then 4, and look again.
-Expect: Inside the orc's square a faint dashed inner square shows where the lines end, with a short tick from each real corner; it grows at 20 and shrinks at 4. A wall drawn between a tick's two ends doesn't block that corner.
-### pt24-bg-back · v0.0.619 · An area hits once, then not again until the same turn of the next round
+### wall-tolerance · v0.0.621 · The Wall tolerance at 15 by default
 Rev: 3
-Do: **Kaela** places Burning Ground on the **Orc Warrior** in her turn. Still in her turn, move the orc out and back in. In the orc's own turn, move it out so a Reaction offers and press Back, then move it out and back in, and end its turn inside. In the next round, from Kaela's turn on, move it out and back in again.
-Expect: One hit when it appears; nothing more that round (not in Kaela's turn, not in the orc's turn, not at the end of its turn; Back deals nothing). From Kaela's turn of the next round, it can be hit once again. The console's `[twod12 HT]` lines say "refused" for each one in between.
+Do: In a new world, open Configure Settings, System, Combat. Then select **Aveline**, target an **Orc Warrior**, and turn on the Line of Effect lines.
+Expect: "Wall tolerance (Cover)" reads 15; the faint inner square in the orc's square sits a little further in than before (15 % of the square).
+
 ## Ending an encounter and resting
 
 ## The Encounter Log
 
-### mg-pt23-log · v0.0.617 · The Encounter Log's Charge line names its enemy
-Rev: 2
-Do: In a combat, **Durgan** targets one **Orc Warrior**, then uses Charge on another Orc Warrior. End the combat and open the Encounter Log.
-Expect: Durgan's line reads "Charge N vs" the Orc Warrior he charged, not the one targeted before.
 ## Windows
