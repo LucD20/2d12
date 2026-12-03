@@ -4,10 +4,10 @@
 ## Building a Character
 
 1. **Attributes.** All four Attributes (Body, Mind, Appeal, Instinct) start at **0**.
-2. **Species.** Apply your species' Attribute changes (the species are in the [[Species]] document). It also gives you a **Vigor** and a **Resolve** bonus, a **Speed**, your **Reach** (1), your **Steadiness** and your **Size** (all current species are Medium (3)).
-3. **Class.** Apply your class' Attribute increases. It also gives you a **high** and a **low Health value** (and the steps they grow by at each Stage), a **Rally** value, a **Speed Modifier**, a **Arms Modifier** and a **Power Modifier**. Your Speed is your species' Speed plus your class' Speed Modifier.
-4. **Choices.** When a species or class says "or", pick one. A class's choices between two Attributes must be different from each other (see [[Distinct Choices]]). Choose which of your class's two Modifier values is your Arms Modifier and which your Power Modifier (see [[Arms, Power and Signature Modifiers]]). Choose which hand is your main hand (see [[Hands]]).
-5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your species' bonuses (neither can be under a third of the total). Your Health Pool is the two added together.
+2. **Folk.** Apply your folk's Attribute changes (each folk is in the [[Folk]] document). It also gives you a **Vigor** and a **Resolve** bonus, a **Speed**, your **Reach** (1), your **Steadiness** and your **Size** (every folk so far is Medium (3)).
+3. **Class.** Apply your class' Attribute increases. It also gives you a **high** and a **low Health value** (and the steps they grow by at each Stage), a **Rally** value, a **Speed Modifier**, a **Arms Modifier** and a **Power Modifier**. Your Speed is your folk's Speed plus your class' Speed Modifier.
+4. **Choices.** When a folk or class says "or", pick one. A class's choices between two Attributes must be different from each other (see [[Distinct Choices]]). Choose which of your class's two Modifier values is your Arms Modifier and which your Power Modifier (see [[Arms, Power and Signature Modifiers]]). Choose which hand is your main hand (see [[Hands]]).
+5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses (neither can be under a third of the total). Your Health Pool is the two added together.
 6. **[[Rally Points]]** = your class' Rally value + 1 (it grows with your [[Stages|Stage]]).
 7. **Level 1.** Take what your class's level list gives at level 1: its Features, its **Hallmark Action** and **Hallmark Reaction** (a choice of two each) (see [[Leveling Up]]). Weapons and armor are in the [[Gear]] document.
 
@@ -54,6 +54,8 @@ The first three levels have the same shape for every class:
 
 A **Talent** is a feature any character can take, apart from their class. The level list has two kinds of slots, one at each level: **Skill Talents** (for skills, out of combat) at odd levels and **Talents** at even levels.
 
+**Skill Talents are written broadly, and the GM has the final say.** Skills are broad on purpose, so a Skill Talent can't name every case it covers: it says what it does, then gives examples. It is never used in a fight, so it is read at leisure, not in the middle of a turn. When a case is unclear, the GM decides whether it applies.
+
 > [!tbd]
 > The Talents are set aside for now: none is in the book while the first three levels of the classes are finished. **Every Talent slot stays empty** until they are written again (the Skill Talents come with the Skills rules).
 
@@ -83,7 +85,7 @@ The levels are grouped in **Stages**: **Stage 0** is levels 1 to 3, **Stage 1** 
 
 ### Distinct Choices
 
-Each of your class's Attribute increases goes to a different Attribute. A species' increase and a class's increase can go to the same Attribute.
+Each of your class's Attribute increases goes to a different Attribute. A folk's increase and a class's increase can go to the same Attribute.
 
 ### Arms, Power and Signature Modifiers
 

@@ -266,7 +266,7 @@ A creature that enters a Deadly Hazard voluntarily (by its own movement, or by c
 
 ## Reach
 
-**Reach** is how far your body reaches: how far you can interact with things in the world. By default, every Species has a Reach of 1: you can reach 1 square from your position.
+**Reach** is how far your body reaches: how far you can interact with things in the world. By default, every Folk has a Reach of 1: you can reach 1 square from your position.
 
 When an Action shows "Reach" as its distance (touching an ally, grabbing an object, tripping a creature), it means your Reach. Weapons don't change your Reach: they have a [[Weapon Range|Range]] of their own (see Weapon Range, where a Reach above 1 adds to the Range of your melee weapons).
 

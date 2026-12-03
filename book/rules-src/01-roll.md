@@ -5,7 +5,7 @@ Roll **2d12** and add the relevant **Modifier**. Compare the total to the **DC**
 
 Many other effects can add extra dice to the roll.
 
-There are four **Attributes**: **Body**, **Mind**, **Appeal** and **Instinct**. They start at 0, and your Species and Class change them when you [[Building a Character|build your character]].
+There are four **Attributes**: **Body**, **Mind**, **Appeal** and **Instinct**. They start at 0, and your Folk and Class change them when you [[Building a Character|build your character]].
 
 Your **Attribute Modifier** for an Attribute equals its value: with Body 2, your Body Modifier is +2. Weapon, Power and Signature rolls use their own Modifiers instead (see Chapter 5).
 

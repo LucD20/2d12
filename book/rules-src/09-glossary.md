@@ -167,7 +167,7 @@
 | [[The ranks\|**Rank**]] | How much an NPC counts for in a fight: Minion, Grunt, Standard or Elite. It sets the NPC's CV, AP and default numbers; it never moves its Defenses or Modifiers. |
 | [[Ranks\|**Rank**]] | Your number in a Path or a School, 1 to 6: it decides which spells you can use, never a roll or a DC. |
 | [[Ratings\|**Rating**]] | Low, Moderate or High for an NPC's Health, damage, Defenses, Modifiers and Speed (4 / 5 / 6); Moderate is its rank's default; its CV follows: add up the steps' percentages (±12% on Health or damage, ±2% on each Defense, ±3% on each Modifier, ±5% on Speed). |
-| [[Reach\|**Reach**]] | How far your body reaches: 1 square for every Species. Weapons have a Range instead. |
+| [[Reach\|**Reach**]] | How far your body reaches: 1 square for every Folk. Weapons have a Range instead. |
 | [[Reactions\|**Reaction**]] | An Action used in response to an Interrupt or a Trigger, with a cost like 1R, paid with your AP on any turn (0R costs no AP). No creature has one by default, and no rule caps how many you use. |
 | [[Recovery\|**Recovery**]] | The two ways to recover: a Sleep and a Rest. |
 | [[Regrip\|**Regrip**]] | The Basic Action (1 AP) to hold a weapon with both hands again, move it to the other hand or swap the weapons in your hands. |
@@ -177,7 +177,7 @@
 | [[Reposition\|**Reposition**]] | Moving a creature along a path you choose, up to its value, within your Reach the whole way. Not Forced Movement: it never passes through creatures, never enters hazards, and needs Line of Effect. |
 | [[Requirements\|**Requirements**]] | What you need to use an Action. |
 | [[Resistance, Weakness and Immunity\|**Resistance**]] | Resistance (subtype) N: each Action's damage of that subtype, both pools together, is reduced by N once (minimum 0). |
-| [[Health Pool\|**Resolve, Vigor**]] | The two thresholds of your Health Pool: your class's high and low Health values (you choose which is which), your species' bonuses, and the Stage steps. |
+| [[Health Pool\|**Resolve, Vigor**]] | The two thresholds of your Health Pool: your class's high and low Health values (you choose which is which), your folk's bonuses, and the Stage steps. |
 | [[Rest\|**Rest**]] | A day in a safe place. It includes a Sleep. |
 | [[Riders\|**Rider**]] | What follows the damage on a Tier line ("; Prone"): it happens on that Tier whatever damage is dealt (a Resistance, an Immunity, a reduction or Guard don't stop it). |
 | [[Roles\|**Role**]] | An NPC's job in a fight, written into its Actions: Striker, Soldier, Skirmisher, Artillery, Controller, Leader. A label, not numbers. |
@@ -206,7 +206,7 @@
 | [[Archer, Paladin and Sorcerer\|**Sorcerer Action**]] | An Action with the Sorcerer trait: one the Sorcerer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Reading an Action\|**Special**]] | A card's line that is a rule about the card itself. |
 | [[Rules Language\|**Specific beats general**]] | A card or feature that says something different from a general rule wins for that case. |
-| [[Building a Character\|**Speed**]] | How far a creature can move with an Advance: species Speed plus class Speed Modifier. |
+| [[Building a Character\|**Speed**]] | How far a creature can move with an Advance: your folk's Speed plus your class's Speed Modifier. |
 | [[Spells\|**Spell**]] | A Power Action with the Spell trait, a Path and a School; its bar writes the ranks it needs (Fire 1 • Evocation 1). A playtest trial. |
 | [[Squads\|**Squad**]] | Up to 2 Minions that share one place in the turn order (one Initiative roll); each takes its own whole turn. |
 | [[Squeezing\|**Squeezing**]] | Moving through a gap one square narrower than you: Difficult Terrain, and Doomed and Vulnerable if you stop there. |

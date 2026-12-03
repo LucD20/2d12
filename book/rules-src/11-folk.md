@@ -1,7 +1,7 @@
-<!-- doc: species -->
-# Species
+<!-- doc: folk -->
+# Folk
 
-Your species gives you Attribute changes, a **Vigor** and a **Resolve** bonus (added to your class's Health values: see [[Health Pool]]), a **Size**, a **Speed**, a **Reach** and a **Steadiness**.
+Your folk gives you Attribute changes, a **Vigor** and a **Resolve** bonus (added to your class's Health values: see [[Health Pool]]), a **Size**, a **Speed**, a **Reach** and a **Steadiness**.
 
 ## Human
 
