@@ -33,4 +33,4 @@ Started 2026-12-03 (Lucas: "lets go to Folk"). One decision at a time; every dec
 
 ## 4. Decisions
 
-(none yet)
+**F1, DECIDED (Lucas, 2026-12-03: "A, lets go with it"):** a Folk is **its fixed numbers** (Attributes, Health bonus, Speed, Reach, Steadiness, Size) **plus one feature chosen from three** at level 1 (13th Age 2e's kin powers), with the research's three limits (`research/folk-design.md` section 6): (1) **all three work in a fight and are written with a card's precision**, each doing a different job, so the level 1 pick never sets a combat feature against a non-combat one; (2) **only the body and the blood**: something no training gives; upbringing, lore and culture stay with skills, Knowledge and Skill Talents (no culture split), and a Folk's looser out-of-combat gifts become Skill Talents that name the Folk (Strong Back is one); (3) **no bare number, no immunity, no extra pick**. Rejected: B (a signature for every member on top), C (each choice a fight line and an outside line), D (points), E (one fixed Encounter Action).
