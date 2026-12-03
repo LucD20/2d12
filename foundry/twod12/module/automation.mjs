@@ -309,7 +309,11 @@ export function messagesFor(actor, when) {
     out.push({ when, to: r.msg.to || "owners", text: r.msg.text || "", action: r.msg.action || "", ap: r.msg.ap || 0, reaction: !!r.msg.asReaction, source: shortName(e.name) });
   }
   for (const { rule: r, effect: e } of rulesOfKind(actor, "grant")) {
-    if (!r.msg?.on || r.when !== gwhen) continue;
+    if (r.when !== gwhen) continue;
+    // v0.0.633 (I4 slice 2, Lucas's step 5): a grant of an Action at a moment asks its question in the creature's Situational tab, at the cost of its
+    // Uses fields (ap, asR), with or without a message
+    if (r.itemType === "action" && r.itemName && r.amode !== "offers") { out.push({ when, to: "owners", text: r.msg?.on ? r.msg.text || "" : "", action: r.itemName, ap: Number(r.ap) || 0, reaction: !!r.asR, source: shortName(e.name), ask: true }); continue; }
+    if (!r.msg?.on) continue;
     const action = r.msg.action || r.itemName || "";
     if (!String(r.msg?.text ?? "").trim() && !String(action).trim()) continue;
     out.push({ when, to: r.msg.to || "owners", text: r.msg.text || "", action, ap: r.msg.ap ?? r.ap ?? 0, reaction: !!(r.msg.asReaction || r.asR), source: shortName(e.name) });
@@ -387,14 +391,16 @@ export async function postMessages(actor, when, opts = {}) {
   if (!list.length) return 0;
   // v0.0.631 (playtest 25, I3: "Re-judge should also be in the situational tab"): as at the start of the encounter (startstack.mjs), an Action that
   // marks a creature offered when the creature it marked goes Down (Judge's 0R) is asked in its creature's Situational tab, not a chat card
-  if (when === "markDown") {
+  // v0.0.633 (I4 slice 2): a grant's Action (m.ask) is a question in the creature's Situational tab, at the start of its turn or when the creature it
+  // marked goes Down (the start of the encounter's go through the start stack, startstack.mjs)
+  if (when === "markDown" || when === "turn") {
     const { askedAtStart, askAtStart } = await import("./encstart.mjs"), asked = [];
     list = list.filter(m => {
       const item = m.action ? actor.items?.find?.(i => i.type === "action" && i.name.toLowerCase() === String(m.action).trim().toLowerCase()) : null;
-      if (item && askedAtStart(item)) { if (!asked.some(x => x.item === item)) asked.push({ actor, item }); return false; }
+      if (item && (m.ask || (when === "markDown" && askedAtStart(item)))) { if (!asked.some(x => x.item === item)) asked.push({ actor, item, ap: Number(m.ap) || 0, asR: m.ask ? !!m.reaction : null }); return false; }
       return true;
     });
-    if (asked.length) { try { await askAtStart(game.combat, asked, { when: "down" }); } catch (e) { console.warn("twod12 | a mark's question", e); } }
+    if (asked.length) { try { await askAtStart(game.combat, asked, { when: when === "turn" ? "turn" : "down" }); } catch (e) { console.warn("twod12 | a moment's question", e); } }
     if (!list.length) return asked.length;
   }
   const TE = foundry.applications?.ux?.TextEditor?.implementation;

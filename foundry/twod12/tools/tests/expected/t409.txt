@@ -1,0 +1,12 @@
+tags: Start of the encounter · 0 AP | Start of your turn · 1 AP | Mark fell · 0R
+a question for an Action that marks no creature: Mark Quarry Start of the encounter · 0 AP: Use it?
+one question at a time per creature (a queue): true
+the moment: {"who":"any"} | either side, never itself: true true false
+its label: The creature you marked goes Down | Used on: subject, source, pick
+a Reaction use is collected: true | opened for the marker alone: true
+mark.mjs opens it: true | the data model: true
+a reaction use spends the Reaction Point: true
+a grant of an Action at a moment asks: true | at the start of the turn too: true
+the start stack per the book: every Action a row: true | Resolve asks in the tab: true
+Judge: {"reactionUse":true,"moment":"markedDown","momentTarget":"pick","rules":["grant:enc:Judge:0"]}
+editor: the part: true | Used on, pick: true

@@ -77,7 +77,7 @@ function whenSec(m) {
     ["Damage", sel('name="system.momentSplit"', s.momentSplit ?? "", [["", "As it is"], ["half", "Split: half to you (rounded up; your Resistance and Immunity don't count)"], ["halve", "The creature takes half (rounded up, after its Resistance and Weakness, before reductions and Guard)"]], "Damage")],
     // v0.0.535 (Shield of Faith): only when the triggering creature is the one you marked (Judged)
     ["Caused by", sel('name="system.momentMarked"', s.momentMarked ?? "", [["", "Any creature"], ["judge", "The creature you Judged"], ["bound", "The creature you marked as your Bound Ally"]], "Caused by")],
-    ["Used on", seg("system.momentTarget", s.momentTarget ?? "subject", [["subject", "The creature of the moment"], ["source", "The one that caused it"]], "w")],
+    ["Used on", seg("system.momentTarget", s.momentTarget ?? "subject", [["subject", "The creature of the moment"], ["source", "The one that caused it"], ["pick", "A creature you pick"]], "w")],
     ["Card line", named("system.trigger", s.trigger, "An enemy within 5 squares makes a [Strike] Action against an ally.", "wide")],
     s.momentThreat ? ["Old", tog("system.momentThreat", true, "Only a creature you threaten (turn it off: any creature within the range)")] : null
   ]) + help("When the moment comes, the Reactions message offers it (Use / Pass). An Interrupt holds the damage until answered; a Trigger is offered after. Moment None: used by hand.");
@@ -91,7 +91,7 @@ function whenSec(m) {
     ["Stays", tog("system.areaCfg.keep", a.keep, "It stays on the map (a Zone when its Effect is one)")]
   ]) + help("The size and the rounds are set on each Version. A Zone's Effect decides who it affects and what it does inside.");
   const sizes = [...new Set((s.versions ?? []).map(v => v.areaSize || a.size))];
-  return sec("when", "When and where", "", `${req}<div class="fr-endlist">${part("system.reaction", s.reaction, "A Reaction", `${cap(s.reactionKind ?? "trigger")} · ${(TWOD12.moments?.[s.moment] ?? "by hand").replace(" within N", "")}`, rx)}${part("@area", areaOn, "An Area", `${sizes.join(" / ")} ${a.shape === "line" ? "Line" : cap(a.shape ?? "emanation")}${a.keep ? " · it stays" : ""}`, ar)}</div>`);
+  return sec("when", "When and where", "", `${req}<div class="fr-endlist">${part("system.reaction", s.reaction, "A Reaction", `${cap(s.reactionKind ?? "trigger")} · ${(TWOD12.moments?.[s.moment] ?? "by hand").replace(" within N", "")}`, s.reaction || !s.reactionUse ? rx : "")}${s.reaction ? "" : part("system.reactionUse", !!s.reactionUse, "Its cheapest Version as a Reaction", `${(TWOD12.moments?.[s.moment] ?? "by hand").replace(" within N", "")}`, s.reactionUse ? rx : "")}${part("@area", areaOn, "An Area", `${sizes.join(" / ")} ${a.shape === "line" ? "Line" : cap(a.shape ?? "emanation")}${a.keep ? " · it stays" : ""}`, ar)}</div>`);
 }
 
 /* ------------------------------------------------------------------ a Version */

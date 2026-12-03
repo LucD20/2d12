@@ -491,6 +491,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       moment: choice(TWOD12.moments, ""), momentRange: int(0, 0), momentThreat: bool(),   // v0.0.303: only a creature you threaten (Opportunity Attack)
      
       // v0.0.272 (pack RX): the Reaction's owner counts as the creature of the moment too ("you or an ally"); whom the Reaction is used on
+      reactionUse: bool(),   // v0.0.633 (I4 slice 2, Judge's 0R): not a Reaction, but its cheapest Version is used as one at its Moment
       momentSelf: bool(), momentTarget: choice(TWOD12.momentTargets, "subject"),
       // the Bestiary's rebuild (2026-11-25): what the moment needs: the pool that took damage (B Vigor, M Resolve), the owner's state after it
       // (Bloodied, Strained), the subject's Tag (a word of the world's Tags: "goblin")

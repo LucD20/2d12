@@ -240,7 +240,7 @@ console.log("=== 3. ACTIVE FEATURES & JUDGE PARITY ===");
   console.log("Cornered bloodied/healthy:", HK.stateBoonChips(orcB, { flags: { twod12: { basic: "shove" } }, system: { traits: new Set() } }).length, HK.stateBoonChips(orcH, { flags: { twod12: { basic: "shove" } }, system: { traits: new Set() } }).length);
   console.log("Drifting hook:", MV.isDrifting(makeActor("Wisp", { items: [wispDrifting] })) ? "drift" : "");
   console.log("Escalation hooks pal/arc:", ST.escHooksOf(pal).map(h => h.when).join(","), "|", ST.escHooksOf(arc).map(h => h.when).join(","));
-  console.log("Judge messages enc/markDown:", AU.messagesFor(pal, "encounter").length, AU.messagesFor(pal, "markDown").map(m => `rx:${!!m.reaction}`).join(","));
+  console.log("Judge messages enc/markDown:", AU.messagesFor(pal, "encounter").length, AU.messagesFor(pal, "markDown").map(m => `rx:${!!m.reaction}`).join(","), "(v0.0.633: the markDown one is a Reaction to the moment markedDown)");
 }
 
 console.log("=== 4. STACKING & DURATION CLOCKS ===");

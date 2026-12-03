@@ -35,10 +35,10 @@ Expect: The Orc Warrior gets the Effect **Hide (Tier 3)** (hover: 1 Bane on Seek
 
 ## Starting a combat
 
-### judge-start-free-map · v0.0.631 · The start of the encounter's Judge leaves the map free
-Rev: 1
-Do: Put **Aveline (level 1)** and two Orc Warriors on a scene and start the combat; while the Situational tab asks "Judge · Start of the encounter · 0 AP: Which creature?", click and target tokens on the map, then pick an Orc Warrior from the bar's pictures.
-Expect: Selecting and targeting tokens works while the question waits (clicking a token on the map doesn't answer it); the picture picked is Judged, and the Encounter Log's start line reads "Aveline Judge 0A" with the Orc Warrior as its target.
+### judge-start-free-map · v0.0.633 · The start of the encounter: the stack, then Judge in the Situational tab
+Rev: 2
+Do: Put **Aveline (level 1)**, **Durgan (level 1)** and two Orc Warriors on a scene and start the combat. As the GM, drag Durgan's row above Aveline's in the "Start of the Encounter" card, then click Resolve; while Durgan's question waits, click and target tokens on the map; answer it, then Aveline's.
+Expect: The card lists both Paladins' Judge rows in turn order (0 AP), and the drag changes the order. On Resolve, only Durgan's Situational tab asks "Judge · Start of the encounter · 0 AP: Which creature?"; Aveline's opens only after Durgan answers (or skips). Selecting and targeting tokens works while a question waits; each picture picked is Judged; the card ticks each row and ends with the first turn's name.
 
 ### situational-offers · v0.0.632 · The Situational tab reads what a condition offers
 Rev: 1
@@ -80,10 +80,10 @@ Expect: The strip reads whole squares left (never "5.74 sq"); a drag within the 
 
 ## Reactions and Judge
 
-### rejudge-situational · v0.0.631 · Re-judge in the Situational tab, enemies only
-Rev: 1
-Do: With **Aveline (level 1)** Judging a Grave Wisp, beside **Sylwen** and two Orc Warriors, bring the Grave Wisp Down.
-Expect: Aveline's Situational tab asks "Judge · Mark fell · 0R: Which creature?" with only the Orc Warriors standing (not Sylwen, not the wisp); no "went Down" chat card for Judge. Picking one Judges it as a Reaction (0R; Staggered warns). Using Judge from the sheet instead closes the question. Also: target Sylwen and use Judge (1 AP): she is not Judged, and the map pick lists only enemies.
+### rejudge-situational · v0.0.633 · Re-judge as a Reaction, enemies only
+Rev: 2
+Do: With **Aveline (level 1)** Judging a Grave Wisp, beside **Sylwen** and two Orc Warriors, bring the Grave Wisp Down. Use Aveline's Judge from the Reactions prompt.
+Expect: A Reactions prompt (its timer, the stack) offers Aveline's **Judge (0R)**, "the creature Aveline marked goes Down"; no "went Down" chat card for Judge. Use: her Situational tab asks "Judge · Mark fell · 0R: Which creature?" with only the Orc Warriors standing (not Sylwen, not the wisp); the one picked is Judged as a Reaction (Staggered warns; Pass offers nothing). Also: target Sylwen and use Judge (1 AP): she is not Judged.
 
 ## Areas, light and Cover
 

@@ -31,7 +31,7 @@ Shifting Aim moved: 1B(field:true)
 Cornered bloodied/healthy: 1 0
 Drifting hook: drift
 Escalation hooks pal/arc: allyState | damagedDown
-Judge messages enc/markDown: 1 rx:true
+Judge messages enc/markDown: 1  (v0.0.633: the markDown one is a Reaction to the moment markedDown)
 === 4. STACKING & DURATION CLOCKS ===
 stackValued normal: {"skip":false,"value":2,"rounds":3}
 stackValued fading higher/lower: {"skip":true,"value":3,"rounds":0} {"skip":false,"value":3,"rounds":3}

@@ -268,6 +268,8 @@ export function registerMarkHooks() {
       if (!q || !uuids.has(q.uuid)) continue;
       await marker.unsetFlag(F, "quarry");
       await postMessages(marker, "markDown", { mark: q.name });
+      // v0.0.633 (I4 slice 2, Lucas's step 4): its Reactions to "the creature you marked goes Down" (Judge's 0R: the Reaction prompt, timer, stack)
+      try { const { markedDownMoment } = await import("./moment.mjs"); markedDownMoment(marker, a).catch(e => console.warn("twod12 | mark fell", e)); } catch (e) { console.warn("twod12 | mark fell", e); }
       showMarkNudge(marker.uuid, { title: q.kind === "judge" ? "Mark fell · Judge (0R)?" : "Mark fell · Re-Mark?", subtitle: `${q.name} went Down`, fromTokenUuid: q.uuid });
       // v0.0.243 (pack R): the class hook "the creature it marked goes Down" (Thrill of the Kill): once an encounter, +1 Escalation.
       try {

@@ -45,5 +45,5 @@ its chip off its turn: true | a Strike spends it on any turn: true | a move mark
 --- 9. Judge's free re-Judge is a Reaction (B3-022)
 @Use[...|asreaction:yes]: true | without: false
 the message's button: <b>Aveline</b>: <b>Orc Warrior</b> went Down. @Use[Judge|ap:0|source:Judge|asreaction:yes|label:Judge (0R)]
-Judge's markDown message is a Reaction: true | its encounter one is not: false
+Judge's 0R is a Reaction to its mark going Down (v0.0.633): true | its encounter one is not: false
 Staggered warns for it: true | its card says 0R: true | the use passes it: true

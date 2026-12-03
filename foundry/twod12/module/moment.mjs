@@ -49,7 +49,10 @@ export const MOMENTS = {
   enemyEndsTurn: { who: "enemy" },
   // v0.0.535 (Dying Flare: "Trigger: The wisp's damage reaches its Health Pool"): the owner's own damage reached its Pool (a Trigger, after the
   // damage); the owner is Down then, and still offered it (downOk)
-  selfDowned: { who: "self", downOk: true }
+  selfDowned: { who: "self", downOk: true },
+  // v0.0.633 (I4 slice 2, Lucas's step 4: Judge's 0R "Trigger: the creature you Judged goes Down"): the creature this one marked goes Down (a Trigger;
+  // mark.mjs opens it for the marker alone, after the mark ended); on either side
+  markedDown: { who: "any" }
 };
 
 /* ------------------------------------------------------------------ pure pieces (tests) */
@@ -77,6 +80,7 @@ export function halveHeld(a) {
 /** Pure: is the subject on the side the moment wants, seen from the Reaction's owner? (you count only with "You too") */
 export function sideOk(who, ownerDisp, subjectDisp, isSelf, self) {
   if (who === "self") return !!isSelf;   // the Bestiary's rebuild: a moment about the owner itself
+  if (who === "any") return !isSelf;   // v0.0.633: markedDown
   if (isSelf) return who === "ally" && !!self;
   const o = Number(ownerDisp ?? 0), s = Number(subjectDisp ?? 0);
   return who === "ally" ? o === s : o * s < 0;
@@ -404,7 +408,7 @@ export async function collectReactions(ev) {
     if (ev.source?.actor && actor.uuid === ev.source.actor.uuid) continue;   // never a Reaction to your own Strike or move
     for (const item of actor.itemTypes?.action ?? []) {
       const k = item.system?.moment, def = MOMENTS[k];
-      if (!def || !item.system.reaction || !ev.kinds.includes(k)) continue;
+      if (!def || !(item.system.reaction || item.system.reactionUse) || !ev.kinds.includes(k)) continue;   // v0.0.633: or its cheapest Version as a Reaction (Judge 0R)
       if (downNow && !def.downOk) continue;
       const kind = item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
       if (ev.only && kind !== ev.only) continue;
@@ -465,7 +469,7 @@ export async function collectReactions(ev) {
       // v0.0.426 (the audit: Rebuke wasn't offered when the enemy ended its move more than 3 squares away): a movement's target is measured on the
       // squares the movement used (hit.dist), not where it stopped
       const tDist = def.move && target === hit.sj ? hit.dist : (target.token ? tokenDistance(tk, target.token) : 0);
-      if (sq && target.token && target.token !== tk && tDist > sq) continue;
+      if (sq && target.token && target.token !== tk && tDist > sq && item.system.momentTarget !== "pick") continue;   // v0.0.633: a creature picked later
       const row = { actor, token: tk, item, kind, moment: k, subject: hit.sj, target, dist: hit.dist, role: roleOf(item, def) };
       // v0.0.498 (Pass 3): Feint Critical blocks the target from using Reactions against the feinter until end of feinter's turn
       // v0.0.520 (the cleanup audit, B2-019; book, Feint's Critical): only a Reaction for which the feinter is the triggering creature (the mover of a
@@ -792,6 +796,14 @@ export async function runHere(data) {
     const ap = Math.min(...(item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0));
     try { const C = await import("./combat.mjs"); return { ok: ap > 0 ? (await C.spendAP(actor, ap, item.name, { reaction: true, quiet: true })) !== false : true }; } catch (e) { return { ok: false }; }
   }
+  // v0.0.633 (I4 slice 2, Judge's 0R): an Action whose cheapest Version is its Reaction use; "Used on: a creature you pick": an Action that marks
+  // asks "Which creature?" in the Situational tab (encstart.mjs), any other is used with the user's own targets
+  const rxUse = !item.system.reaction && !!item.system.reactionUse, ap0 = Math.min(...(item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0));
+  if (item.system.momentTarget === "pick") {
+    if (item.system.marksTarget) { const { askMarkAtStart } = await import("./encstart.mjs"); return { ok: !!(await askMarkAtStart(actor, item, { when: "down", ap: ap0, asR: true })) }; }
+    const { useAction } = await import("./actions.mjs");
+    return { ok: (await useAction(actor, item, rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {})) === true };
+  }
   // v0.0.543 (Lucas, playtest 13: Dying Flare "glitched, targeting the Wisp"): a Reaction about its owner (the triggering creature is itself) is not
   // aimed at its owner: its targets are its Area's (or none), so the user's targets are cleared instead
   const selfRx = actorOf(tdoc)?.uuid === actor.uuid;
@@ -803,7 +815,7 @@ export async function runHere(data) {
   let ok = false;
   try {
     const { useAction } = await import("./actions.mjs");
-    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "" })) === true;
+    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
     if (ok) {
       const card = game.messages.contents.slice(-8).reverse().find(m => !before.has(m.id) && m.getFlag?.(F, "grantCard")?.actorUuid === actor.uuid);   // the card this use just posted
       const g = card?.getFlag(F, "grantCard")?.effects?.[0];
@@ -1187,6 +1199,17 @@ export async function endTurnMoment(actor) {
   const plain = `<b>${nameOf(subject)}</b> ends its turn`;
   const base = { kind: "turnend", label: "Ends its turn", face: faceOf(subject) };
   await openMoment({ kinds: ["enemyEndsTurn"], subjects: [subject], source: subject, only: "trigger", plain, lead: plain, base });
+}
+/** v0.0.633 (I4 slice 2): the creature a marker marked went Down (mark.mjs, the active GM, after the mark ended): its Reactions to "the creature you
+ *  marked goes Down" (Judge's 0R), offered to that marker alone (a Trigger). */
+export async function markedDownMoment(marker, fallen) {
+  const subject = party(fallen), me = party(marker);
+  if (!subject || !me) return;
+  const keys = new Set((marker.itemTypes?.action ?? []).filter(i => i.system?.moment === "markedDown" && (i.system.reaction || i.system.reactionUse)).map(i => `${marker.uuid}|${i.id}`));
+  if (!keys.size) return;
+  const plain = `<b>${nameOf(subject)}</b>, the creature <b>${nameOf(me)}</b> marked, goes Down`;
+  const base = { kind: "markdown", label: "Mark fell", face: faceOf(subject) };
+  await openMoment({ kinds: ["markedDown"], subjects: [subject], source: null, only: "trigger", filter: keys, plain, lead: plain, base });
 }
 /** A Strike was made (useAction, after its card): "a Strike is made against an ally". A Trigger: nothing waits. */
 export function strikeMoment(actor, targets) {

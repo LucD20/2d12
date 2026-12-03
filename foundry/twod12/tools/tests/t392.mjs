@@ -21,4 +21,4 @@ console.log("what ends it: starting the combat (round 1, turn 0):", ES.endsStart
 const act = src("module/actions.mjs"), ss = src("module/startstack.mjs");
 console.log("an Action used (not of the start) ends it:", act.includes('if (!opts.encStart && game.combat?.started) { try { await (await import("./encstart.mjs")).endStart(game.combat); }'),
   "| the creature picked is marked, whatever is targeted:", act.includes("const markTok = opts.markToken ??"),
-  "| not a row of the stack:", ss.includes("if (item && askedAtStart(item))") && ss.includes("if (askedAtStart(j))"), "| the pick can be closed from outside:", src("module/pickbar.mjs").includes("if (o.ctl) o.ctl.close = v =>"));
+  "| a row of the stack, asked in the tab (v0.0.633):", !ss.includes("askedAtStart") && ss.includes("askMarkAtStart(actor, item, { when: \"start\""), "| the pick can be closed from outside:", src("module/pickbar.mjs").includes("if (o.ctl) o.ctl.close = v =>"));

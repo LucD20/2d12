@@ -43,37 +43,66 @@ const asks = new Map();   // actorUuid -> { close(v) } of the questions open on 
 /** Is this item asked in the tab at the start (an Action that marks a creature)? */
 export const askedAtStart = item => item?.type === "action" && !!item.system?.marksTarget;
 
-/** On the answerer's client: the question in the Situational tab, then the Action used free with the creature picked (or Skip: one line).
- *  v0.0.631: when "down", the 0R use when the creature it marked goes Down (a Reaction; not tied to the start of the encounter). */
-export async function askMarkAtStart(actor, item, { when = "start" } = {}) {
-  const combat = game.combat, down = when === "down";
-  if (!actor || !item || (down ? !combat?.started : !startOpen(combat)) || asks.has(actor.uuid)) return false;
-  const me = actor.getActiveTokens?.()[0] ?? null;
-  const { tokenDistance } = await import("./light.mjs");
-  const { canSeeByRules } = await import("./sightgate.mjs");
-  const within = Number(item.system?.distance) || 0;
-  const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && t.actor !== actor && !t.document?.hidden && !t.actor.system?.atZero && !t.actor.statuses?.has?.("dead")).map(   // v0.0.631: not a creature that is Down (the one that just fell)
-    t => ({
-    id: t.id, name: t.name, disp: t.document?.disposition ?? 0, token: t,
-    dist: me ? tokenDistance(me, t) : 0, seen: me ? (t.visible !== false && canSeeByRules(me, t)) : true }));
-  const options = startPickOptions({ disp: me?.document?.disposition ?? (actor.type === "character" ? 1 : -1) }, toks, within);
-  if (!options.length) return false;
+/** v0.0.633 (I4 slice 2, Lucas's steps 5 and 6): the tag of a question at a moment: "<moment> · <cost>". Pure. */
+export function askTag(when, ap = 0, asR = false) {
+  const cost = `${Number(ap) || 0}${asR ? "R" : " AP"}`;
+  if (when === "down") return `Mark fell · ${cost}`;
+  if (when === "turn") return `Start of your turn · ${cost}`;
+  return `Start of the encounter · ${cost}`;
+}
+/** v0.0.633: the question's text when the Action marks no creature: "Use it?". Pure. */
+export const usePickText = (link, tag) => `<b>${link}</b> <span class="lb-tag">${tag}</span>: Use it?`;
+
+const queue = new Map();   // actorUuid -> the promise of its last question (v0.0.633: one question at a time per creature, the next waits)
+/** On the answerer's client: the question in the Situational tab, then the Action used with the creature picked (or Skip: one line). An Action
+ *  that marks a creature asks "Which creature?" (the enemies as pictures); any other asks "Use it?". when: "start" (the start of the encounter),
+ *  "turn" (the start of its turn), "down" (the creature it marked went Down: a Reaction). ap / asR: the use's cost (the grant's Uses fields).
+ *  v0.0.633: a creature's questions wait in a queue: one at a time, each opened when the one before it closes. */
+export function askMarkAtStart(actor, item, o = {}) {
+  if (!actor || !item) return Promise.resolve(false);
+  const prev = queue.get(actor.uuid) ?? Promise.resolve();
+  const next = prev.catch(() => {}).then(() => askOne(actor, item, o));
+  queue.set(actor.uuid, next);
+  next.finally(() => { if (queue.get(actor.uuid) === next) queue.delete(actor.uuid); }).catch(() => {});
+  return next;
+}
+async function askOne(actor, item, { when = "start", ap = 0, asR = null } = {}) {
+  const combat = game.combat, down = when === "down", start = when === "start";
+  const R = asR ?? down;
+  if (!combat?.started || (start && !startOpen(combat))) return false;
+  const marks = askedAtStart(item);
+  let options = [];
+  if (marks) {
+    const me = actor.getActiveTokens?.()[0] ?? null;
+    const { tokenDistance } = await import("./light.mjs");
+    const { canSeeByRules } = await import("./sightgate.mjs");
+    const within = Number(item.system?.distance) || 0;
+    const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && t.actor !== actor && !t.document?.hidden && !t.actor.system?.atZero && !t.actor.statuses?.has?.("dead")).map(   // v0.0.631: not a creature that is Down (the one that just fell)
+      t => ({
+      id: t.id, name: t.name, disp: t.document?.disposition ?? 0, token: t,
+      dist: me ? tokenDistance(me, t) : 0, seen: me ? (t.visible !== false && canSeeByRules(me, t)) : true }));
+    options = startPickOptions({ disp: me?.document?.disposition ?? (actor.type === "character" ? 1 : -1) }, toks, within);
+    if (!options.length) return false;
+  } else options = [{ id: "use", label: `Use ${item.name}` }];
   const { pickBar } = await import("./pickbar.mjs"), { cardLink } = await import("./sitnames.mjs"), { showMarkNudge, clearMarkNudge } = await import("./mark.mjs");
-  if (!down) { try { showMarkNudge(actor.uuid, { title: `${item.name} (0 AP)?`, subtitle: "Start of the encounter" }); } catch (e) { /* no canvas */ } }   // down: mark.mjs drew it
+  if (start && marks) { try { showMarkNudge(actor.uuid, { title: `${item.name} (${Number(ap) || 0} AP)?`, subtitle: "Start of the encounter" }); } catch (e) { /* no canvas */ } }   // down: mark.mjs drew it
   const ctl = {};
   asks.set(actor.uuid, ctl);
+  const tag = askTag(when, ap, R), link = cardLink(item.name, item.uuid);
   let id = null;
-  try { id = await pickBar({ icon: "fa-crosshairs", text: startPickText(cardLink(item.name, item.uuid), down ? DOWN_TAG : START_TAG), options, cancel: "Skip", ctl, free: true, hold: false }); }   // v0.0.631 (playtest 25, B2): the map stays free (pickbar.mjs o.free)
-  finally { asks.delete(actor.uuid); try { clearMarkNudge(actor.uuid); } catch (e) { /* no canvas */ } }
+  try { id = await pickBar({ icon: marks ? "fa-crosshairs" : "fa-bolt", text: marks ? startPickText(link, tag) : usePickText(link, tag), options, cancel: "Skip", ctl, free: true, hold: false }); }   // v0.0.631 (playtest 25, B2): the map stays free (pickbar.mjs o.free)
+  finally { if (asks.get(actor.uuid) === ctl) asks.delete(actor.uuid); try { clearMarkNudge(actor.uuid); } catch (e) { /* no canvas */ } }
   const { sysLine } = await import("./sysmsg.mjs"), { srcLink, useAction } = await import("./actions.mjs");
-  const link = srcLink(item.name, item.uuid);
+  const slink = srcLink(item.name, item.uuid);
   const speaker = ChatMessage.getSpeaker({ actor });
-  if (id === "__over" && down) return false;   // answered elsewhere (the chat card's button)
-  if (id === "__over") { await ChatMessage.create({ speaker, content: sysLine("fa-hourglass-end", `<b>${esc(actor.name)}</b>'s ${link} at the start of the encounter is lost: the first creature acted.`, "fxm") }); return false; }
+  if (id === "__over" && !start) return false;   // answered elsewhere, or its moment passed
+  if (id === "__over") { await ChatMessage.create({ speaker, content: sysLine("fa-hourglass-end", `<b>${esc(actor.name)}</b>'s ${slink} at the start of the encounter is lost: the first creature acted.`, "fxm") }); return false; }
   const opt = id && id !== "done" ? options.find(o => o.id === id && !o.off) : null;
-  if (!opt) { await ChatMessage.create({ speaker, content: sysLine("fa-forward", `<b>${esc(actor.name)}</b> skips ${link}.`, "fxm") }); return false; }
-  if (down) return !!(await useAction(actor, item, { free: true, ap: 0, asReaction: true, label: "Reaction (mark fell)", markToken: opt.token }));
-  return !!(await useAction(actor, item, { free: true, ap: 0, label: "Start of the encounter", encStart: true, markToken: opt.token }));
+  if (!opt) { await ChatMessage.create({ speaker, content: sysLine("fa-forward", `<b>${esc(actor.name)}</b> skips ${slink}.`, "fxm") }); return false; }
+  const cost = Number(ap) || 0;
+  if (R && cost > 0) { try { const C = await import("./combat.mjs"); if ((await C.spendAP(actor, cost, item.name, { reaction: true })) === false) return false; } catch (e) { return false; } }
+  const label = down ? "Reaction (mark fell)" : when === "turn" ? "Start of the turn" : "Start of the encounter";
+  return !!(await useAction(actor, item, { free: true, ap: cost, ...(R ? { asReaction: true } : {}), label, ...(start ? { encStart: true } : {}), ...(marks ? { markToken: opt.token } : {}) }));
 }
 
 /** v0.0.631: closes this client's question for one creature (it marked a creature another way: the chat card's button, the sheet). */
@@ -105,10 +134,10 @@ export function registerEncStart() {
 export async function askAtStart(combat, list, { when = "start" } = {}) {
   if (when === "start" && combat?.getFlag?.(F, "startOver")) { try { await combat.unsetFlag(F, "startOver"); } catch (e) { /* gone */ } }
   const { answererFor } = await import("./healwin.mjs");
-  for (const { actor, item } of list) {
+  for (const { actor, item, ap = 0, asR = null } of list) {
     const who = answererFor(actor);
-    if (!who || who.id === game.user.id) askMarkAtStart(actor, item, { when }).catch(e => console.warn("twod12 | a mark's question", e));
-    else game.socket.emit("system.twod12", { type: "ssAsk", userId: who.id, data: { actorUuid: actor.uuid, itemId: item.id, when } });
+    if (!who || who.id === game.user.id) askMarkAtStart(actor, item, { when, ap, asR }).catch(e => console.warn("twod12 | a mark's question", e));
+    else game.socket.emit("system.twod12", { type: "ssAsk", userId: who.id, data: { actorUuid: actor.uuid, itemId: item.id, when, ap, asR } });
   }
 }
 /** The answerer's side of askAtStart. */
@@ -116,5 +145,5 @@ export async function onAsk(data) {
   let a = null; try { a = await fromUuid(data.actorUuid); } catch (e) { a = null; }
   const actor = a?.documentName === "Actor" ? a : a?.actor ?? null;
   const item = actor?.items?.get?.(data.itemId);
-  if (item) return askMarkAtStart(actor, item, { when: data.when === "down" ? "down" : "start" });
+  if (item) return askMarkAtStart(actor, item, { when: ["down", "turn"].includes(data.when) ? data.when : "start", ap: Number(data.ap) || 0, asR: data.asR ?? null });
 }

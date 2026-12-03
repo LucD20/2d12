@@ -56,7 +56,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 
 | Card | Rating | What is by hand |
 |---|---|---|
-| Judge | Silver | the 0 AP use only at the start of an encounter (v0.0.525: the 0R when the Judged creature goes Down is its message's button, used as a Reaction: Staggered warns; v0.0.527: no damage reduction left to automate, Lucas 2026-11-26) |
+| Judge | Gold | (v0.0.633: the 0 AP use at the start of an encounter is a row of the start stack, asked in the Situational tab; the 0R is a Reaction to the moment "the creature you marked goes Down", its cheapest Version used as one) |
 | Smite | Gold | (v0.0.613: its 3 AP Version, the extra Smite die and Afterglow's Bright light 2 and Vulnerable 1, by the card) |
 | Binding Light | Gold | (v0.0.613: its 3 AP Version's Immobilized lasts until the target Breaks Free) |
 | Lay On Hands | Silver | the Setup's Advance in a straight line toward the target (v0.0.536: Guard 4 + Pow) |

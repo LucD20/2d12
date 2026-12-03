@@ -4,4 +4,4 @@ the frame: title, tag, sentence, Skip: true true true | an off row disabled with
 --- the window (the book: until the first creature uses an Action or ends its turn)
 before the combat's update (round 0): true | round 1, the first turn: true | the second turn: false | round 2: false | an Action used (the flag): false
 what ends it: starting the combat (round 1, turn 0): false | the next turn: true | a new round: true | the flag: true
-an Action used (not of the start) ends it: true | the creature picked is marked, whatever is targeted: true | not a row of the stack: true | the pick can be closed from outside: true
+an Action used (not of the start) ends it: true | the creature picked is marked, whatever is targeted: true | a row of the stack, asked in the tab (v0.0.633): true | the pick can be closed from outside: true

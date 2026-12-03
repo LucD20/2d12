@@ -24,6 +24,6 @@ const effects = fs.readdirSync(ROOT + "packs/_source/effects").map(f => JSON.par
 const ht = effects.find(d => d.name === "Hide (Tier 3)");
 console.log("I1 the Effect:", ht ? JSON.stringify(ht.system.rules.map(r => ({ kind: r.kind, dir: r.dir, any: r.filter.any, vs: r.vs, banes: r.bb.banes }))) : "missing", "| ends:", ht?.system.ends.time.mode, ht?.system.ends.time.rounds);
 console.log("I2 Shake Off's Save runs on use:", BASIC_ACTIONS.shakeOff.versions[0].effects.includes("@ShakeOff[save|onuse]{Save}"), "| actions.mjs runs onuse chips:", act.includes("/\\|\\s*onuse\\s*(?:\\||\\])/i.test(c)"));
-console.log("I3 went Down asks in the tab:", src("module/automation.mjs").includes("await askAtStart(game.combat, asked, { when: \"down\" })"));
+console.log("I3 went Down asks in the tab:", src("module/automation.mjs").includes("await askAtStart(game.combat, asked, { when: when === \"turn\" ? \"turn\" : \"down\" })") && src("module/moment.mjs").includes("markedDown: { who: \"any\" }"));
 const kaela = JSON.parse(fs.readFileSync(ROOT + "packs/_source/pcs/" + fs.readdirSync(ROOT + "packs/_source/pcs").find(f => f.startsWith("kaela")), "utf8"));
 console.log("I5 Kaela's spells:", kaela.items.filter(i => ["Fire Bolt", "Burning Ground", "Cinder Stride"].includes(i.name)).map(i => i.name).join(", "));

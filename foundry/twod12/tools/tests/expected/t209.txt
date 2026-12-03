@@ -1,6 +1,6 @@
 --- the moments are settings
-the moments: wouldDown, strikeDamage, strikeAgainst, enemyCloser, allyDamage, enemyMoves, enemyAway, enemyAdjacent, boundDamage, selfDamage, selfDown, allyDown, enemyEnters, enemyEndsTurn, selfDowned | each has its rules: true
-used on: subject, source | the data model: true
+the moments: wouldDown, strikeDamage, strikeAgainst, enemyCloser, allyDamage, enemyMoves, enemyAway, enemyAdjacent, boundDamage, markedDown, selfDamage, selfDown, allyDown, enemyEnters, enemyEndsTurn, selfDowned | each has its rules: true
+used on: subject, source, pick | the data model: true
 the item sheet: Moment, Within, You too, Used on: true
 --- pure pieces
 sides: an ally true | an enemy as an ally false | you without You too false | with true | an enemy true | a neutral is no enemy false | you are never the enemy false
