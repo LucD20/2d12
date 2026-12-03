@@ -28,7 +28,7 @@
 |---|---|
 | K0 | ~~May a skill be rolled in a fight~~ **decided:** for a task, a Check (section 3) |
 | K1 | ~~What a skill is~~ **decided:** a short fixed list of broad skills, plus Knowledge with two subjects the player chooses (section 5) |
-| K2 | **A skill's number:** how it is made (Lucas's five directions), and how its Attribute is chosen at the moment of the Check (never locked) |
+| K2 | ~~A skill's number~~ **decided: B2**, skill points + one of the skill's two Attributes, the player's pick by how they do it (section 7) |
 | K3 | **How skill numbers grow** (T7's own track): when, how much, the cap |
 | K4 | **Routine with the number** (the formula is fixed; what a typical PC can do as Routine at level 1) |
 | K5 | **What a Skill Talent is:** the shapes that pass T1, T2 and T19 (from the research) |
@@ -52,3 +52,13 @@
 **A1, DECIDED (Lucas, 2026-12-03: "B. Arts can also be small passives I think, we will see."):** Arts have two doors, **skills and species**. A skill's gate opens a pick from that skill's Art list; a species has a short Art list of its own (how and when it opens: A3). **The rule that keeps the wall (Claude's proposal, taken with B): an Art never rolls the skill's number**; it rolls what its card names, as any Action, so raising a skill gives more Arts to choose from, never a better Art. **Knowledge opens no Arts** (its subjects are player-written; it stays the background) [Claude's assumption, to revert]. **An Art may be a small passive, not only an Action** (Lucas: "we will see"); a passive Art still follows T1 (never a bare number) and T19. This replaces the 2026-12-01 direction that a class gives Arts (`rules-backlog.md`, "ARTS WILL LIKELY RETURN").
 
 **A2, in part (Lucas, 2026-12-03: "I think level 1 is already too front loaded. Arts come on future skill raises, not level 1s. We should actually decide the numbers first before tying it to the increases"):** **no Art at level 1**; Arts come with skill raises after level 1. How many, and whether every raise or a threshold opens one, is decided after the skill numbers (K2, K3).
+
+## 7. K2: a skill's number (decided)
+
+**K2, DECIDED (Lucas, 2026-12-03: "Lets go with B2, if people dislike it, we change to go back to the classic way (single attribute)."):** a skill's total = **its skill points + one of the two Attributes the skill names**. **The player picks which of the two by how they do it; never a third** (no GM veto of a "stretch", because no stretch exists). The skill list names each skill's pair (K-list, with the skills). **The fallback, if the table dislikes it:** the classic way, one Attribute a skill.
+
+The discussion before it: Lucas's worry from Draw Steel, "people narrate in a way then I, as a GM, feel I have to give in otherwise they get upset. But at the same time, limiting to a single attribute is as bad." Claude's reading: the friction comes from narrating first and ruling after; a strict pair of two leaves nothing to argue for. Rejected: B1 (always the higher of the two; no argument, but narration never chooses), A (any Attribute, Draw Steel), C (skill points only), D (Attribute + the Stage's number). **Kept for K5, a Skill Talent shape:** a Talent that adds a third Attribute to one skill ("Intimidation with Mind"), which turns "I want it my way" into a character's build [Claude's proposal, not decided].
+
+## 7. K2: how a skill's total is made (decided)
+
+**K2, DECIDED (Lucas, 2026-12-03: "Lets go with B2, but GM decides the skill depending on the narration, if people dislike it, we change to go back to the classic way (single attribute)."):** a skill's total is **skill points + one of the two Attributes the skill names** (Intimidation: Body or Appeal). **The player says what they do; the GM names the skill and which of its two Attributes the narration fits.** Never a third Attribute by narration. [Claude's reading, to revert: "decides the skill" is read as the GM naming both the skill and its Attribute, as Chapter 1 already has the GM call for Checks.] **The fallback, Lucas's own:** if players dislike it in playtests, each skill has a single Attribute (the classic way). Claude's note of the same day: Draw Steel's arguments came from the player narrating first and the GM ruling after; with only two printed Attributes and no stretch, a "no" has nothing to deny. A Skill Talent adding a third Attribute to one skill was proposed as the outlet (K5's list, not decided).
