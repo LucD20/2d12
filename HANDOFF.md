@@ -78,7 +78,7 @@ A homebrew tabletop RPG (the "2d12 system") and its Foundry VTT V14 system. **Re
 | Research outside the project | `book/research/README.md` (the index) | |
 | The numbers & tools | `book/ruler/README.md` | `book/ruler/cli.mjs` (`card`, `npc`, `encounter`, `analyze`, `report`), `book/ruler/current-report.md`, `foundry/twod12/tools/release-check.mjs` |
 
-Paused, each with its record above: magic (the skeleton is done; next, a playtest kit), Talents (restarted for the four playtest PCs, T15), the weapon line.
+Paused, each with its record above: magic (the playtest kit is done and played; the rest after playtest 25), combat Talents (they start at level 2: after level 1 is set), the weapon line.
 
 ## Starting a session
 
