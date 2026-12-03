@@ -10,7 +10,7 @@ Skip all others: skipped 3 | the GM's own row too (v0.0.274): skip,skip,skip | t
 half of the held damage: taken off 5 {"B":{"l":4,"n":1},"M":{"l":2,"n":0}} | came closer: true false
 --- the message (v0.0.275: the stack card; details in t210)
 the card: true | title Reactions: true | waiting rows: 1 | slabs: 3
-the stack, top first: Shot, Shield | the base: Strike → Krysta | 9 held
+the stack, top first: Shield, Shot | the base: Strike → Krysta | 9 held
 Use / Pass only on the waiting row: 1 1 | the timer: 10:00 | Skip all others: true
 answered: no buttons, no timer: true | one line that unfolds: true
 --- who is offered (tokens on the map)
@@ -30,6 +30,7 @@ the clock paused: true true | no countdown while paused: true
 and going on: true | about a minute left: 1
 v0.0.275: a reactor can't Resolve: 0
 Resolve: the first to resolve: p2:cs | on Bandit
+v0.0.638: the Shot's damage is still to come: the stack waits: true | the GM's Continue
 then the next: p1:sof | on Krysta
 resolved: cs used (half), sof used | the message is resolved in place: true
 v0.0.275: not posted again (edited in place): true
@@ -39,7 +40,7 @@ the GM can: pass,skip | nothing used: 0
 the damage moment's message: the base slab Strike → Krysta | 9 held | its face: Bandit | the Interrupt tag: true
 the held damage is halved: {"half":true,"halfBy":"Shot","id":"id9","gained":0,"never":false,"split":null}
 --- v0.0.273: the order, the clock, Move back, the Action's link
-resolves: 2,1,0 | 0 sooner: true 2,0,1 | the first can't go sooner: false | the last can't go later: false
+resolves: 0,1,2 | 2 sooner (v0.0.638: order 1 resolves first): true 0,2,1 | the first can't go sooner: false | the last can't go later: false
 who manages: true false true | time left paused: 41000 3000
 Move back (v0.0.275: on the base slab): Move Orc back to the square it left (4 sq.), the movement refunded | used: Orc went back to where its movement started; its movement is refunded
 the Action's name opens it: true | the item sheet's section: true

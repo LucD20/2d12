@@ -102,6 +102,9 @@ const runs = emitted.filter(e => e.type === "rxRun");
 console.log("Resolve: the first to resolve:", runs.map(r => `${r.userId}:${r.data.itemId}`).join(" "), "| on", runs[0]?.data.targetName);
 M.onSocket({ type: "rxRunDone", reqId: runs[0].reqId, ok: true, half: { targetUuid: "Scene.s.Token.ban", source: "Shot", at: Date.now() } });
 await new Promise(r => setTimeout(r, 20));
+console.log("v0.0.638: the Shot's damage is still to come: the stack waits:", emitted.filter(e => e.type === "rxRun").length === 1, "| the GM's Continue");
+M.hostAnswer(rx.id, -1, "skipRun", "gm");
+await new Promise(r => setTimeout(r, 20));
 const runs2 = emitted.filter(e => e.type === "rxRun");
 console.log("then the next:", runs2.slice(1).map(r => `${r.userId}:${r.data.itemId}`).join(" "), "| on", runs2[1]?.data.targetName);
 M.onSocket({ type: "rxRunDone", reqId: runs2[1].reqId, ok: true });
@@ -134,7 +137,7 @@ console.log("the held damage is halved:", JSON.stringify(await dm));
 
 console.log("--- v0.0.273: the order, the clock, Move back, the Action's link");
 const rr = [{ i: 0, state: "use", order: 1 }, { i: 1, state: "use", order: 2 }, { i: 2, state: "use", order: 3 }];
-console.log("resolves:", M.stackOrder(rr).map(r => r.i).join(","), "| 0 sooner:", M.moveInStack(rr, 0, "up"), M.stackOrder(rr).map(r => r.i).join(","), "| the first can't go sooner:", M.moveInStack(rr, 2, "up"), "| the last can't go later:", M.moveInStack(rr, M.stackOrder(rr).at(-1).i, "down"));
+console.log("resolves:", M.stackOrder(rr).map(r => r.i).join(","), "| 2 sooner (v0.0.638: order 1 resolves first):", M.moveInStack(rr, 2, "up"), M.stackOrder(rr).map(r => r.i).join(","), "| the first can't go sooner:", M.moveInStack(rr, M.stackOrder(rr)[0].i, "up"), "| the last can't go later:", M.moveInStack(rr, M.stackOrder(rr).at(-1).i, "down"));
 console.log("who manages:", M.mayManage({ rows: [{ answerer: "p1" }] }, { id: "p1" }), M.mayManage({ rows: [{ answerer: "p1" }] }, { id: "p2" }), M.mayManage({ rows: [] }, { id: "gm", isGM: true }), "| time left paused:", M.timeLeft({ paused: true, left: 41000 }), M.timeLeft({ deadline: 5000 }, 2000));
 const bk = M.rxCardHtml({ v: 2, rows: [], deadline: 0, base: { kind: "move", squares: 4, back: { name: "Orc", squares: 4, used: false } } }), bkUsed = M.rxCardHtml({ v: 2, rows: [], deadline: 0, base: { kind: "move", squares: 4, back: { name: "Orc", squares: 4, used: true } } });
 console.log("Move back (v0.0.275: on the base slab):", bk.match(/data-twod12="rxBack" data-tooltip="([^"]*)"/)?.[1], "| used:", bkUsed.match(/rx-backed" aria-label="([^"]*)"/)?.[1]);

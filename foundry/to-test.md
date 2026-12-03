@@ -64,10 +64,21 @@ Expect: The text reads "Your Speed is halved, rounded down." (no "floor(speed÷2
 
 ## Reactions and Judge
 
-### rejudge-situational · v0.0.637 · Re-judge as a Reaction, enemies only
-Rev: 5
-Do: With **Aveline (level 1)** Judging a Grave Wisp, beside **Sylwen** and two Orc Warriors, bring the Grave Wisp Down (let its Dying Flare go off). Use Aveline's Judge from the Reactions prompt. Keep the console (F12) open and type `markedDown` in its filter box.
-Expect: A Reactions prompt offers Aveline's **Judge (0R)**, "the creature Aveline marked goes Down" (also after the Dying Flare's own prompt); the console shows "[twod12 markedDown] Aveline (level 1): Judge". Use: her Situational tab asks "Judge · Mark fell · 0R: Which creature?" with only the Orc Warriors standing; the one picked is Judged as a Reaction. Pass: the "Mark fell" sign over her token goes. If it fails, write only that one console line in the note (not the whole console).
+### rejudge-situational · v0.0.638 · A Down is one stack: Dying Flare and Judge together
+Rev: 6
+Do: With **Aveline (level 1)** Judging a Grave Wisp, beside **Sylwen** and two Orc Warriors, bring the Grave Wisp Down. Keep the console (F12) open and type `markedDown` in its filter box.
+Expect: **One** Reactions window, its header "Reactions · Grave Wisp goes Down", with one line each for the wisp's **Dying Flare** and Aveline's **Judge (0R)**, listed in the turn order with Use / Pass (no second window after the first). Use both: numbers 1 and 2 and the GM's grips appear, then Resolve; they resolve in that order. Judge: her Situational tab asks "Judge · Mark fell · 0R: Which creature?" with only the Orc Warriors standing; the one picked is Judged as a Reaction. Pass instead: the "Mark fell" sign over her token goes. If it fails, write only the console's "[twod12 markedDown]" line in the note.
+
+### stack-order-list · v0.0.638 · The Reactions window is an order list
+Rev: 1
+Do: Move an Orc Warrior past **Sylwen (level 1)** and **Durgan (level 1)** so both are offered a Reaction (Durgan's Rebuke and one of Sylwen's). Answer one with Use and the other with Use; then, as the GM, drag the second line above the first, and click Resolve. Repeat with one Use and one Pass.
+Expect: A small window: a header with "Reactions", the event as text ("Orc Warrior moves N sq.") and, when the auto-skip setting is on, the time as plain numbers (a click pauses it). One line per Reaction: portrait, the Reaction's name, the creature, its cost, then Use / Pass or "Used". Before everyone answers there is no Resolve; then numbers 1, 2 (1 resolves first) and grips (GM only), "1 resolves first" and Resolve. The drag swaps the numbers and the map's pins (1, 2 from the first to resolve). With one Use and one Pass, the used one resolves at once and the passed line stays dimmed with no number until it closes. The timer, if it runs out, only skips the lines not answered: with two used it still waits for Resolve.
+
+### stack-interrupt-under · v0.0.638 · An Interrupt goes under the Reaction it answers
+Rev: 1
+Do: **Aveline (level 1)** Judges an Orc Warrior; bring it to Bloodied, then hit it again with **Sylwen (level 1)** so its Blood for Blood is offered (and any other Trigger, e.g. a second creature's). Use Blood for Blood; when it resolves, make its Strike against Sylwen from its card (Advance, then the Strike, then its damage); Aveline's Shield of Faith is offered as an Interrupt.
+Expect: While Blood for Blood's line resolves it reads "Its damage next" and the footer "Resolving 1 of N: waits on its damage" with the GM's **Continue**. Shield of Faith appears **indented under Blood for Blood**, with "Sylwen would take N" above it and its Use / Pass; the footer reads "waits on the Interrupt" and the GM's button Skip. Use it: it resolves first, the Strike's damage lands (halved or reduced as the card says), then the stack goes on to the next line by itself. When all is done, the record under the damage card is numbered, Shield of Faith indented under Blood for Blood. If Blood for Blood is the only Reaction, the stack closes at once instead (there is nothing after it to wait for) and Shield of Faith opens its own window as before.
+
 ## Areas, light and Cover
 
 ## Ending an encounter and resting

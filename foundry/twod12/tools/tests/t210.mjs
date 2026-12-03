@@ -65,7 +65,7 @@ const two = [R(0, "arc", "Archer 1", "Covering Shot", { state: "use", order: 1, 
 const rs = live(two, { ready: true });
 h = M.rxCardHtml(rs);
 console.log("the subtitle:", h.includes("top resolves first"), "| grips:", (h.match(/class="rx-grip"/g) ?? []).length, "| numbers:", [...h.matchAll(/rx-num">(\d)/g)].map(m => m[1]).join(","), "| Resolve (GM only):", h.includes('class="rx-ft rx-gmonly"><button type="button" class="rx-btn rx-pri" data-twod12="rxResolve"'));
-console.log("the pins: ", [...O.pinNumbers(rs)].map(([i, n]) => `row ${i}: ${n}`).join(", "), "| while the GM drags the Archer on top:", [...O.pinNumbers(rs, [0, 1])].map(([i, n]) => `row ${i}: ${n}`).join(", "), "| a wrong list is ignored:", [...O.pinNumbers(rs, [0, 7])].map(([i, n]) => `${i}:${n}`).join(","));
+console.log("the pins: ", [...O.pinNumbers(rs)].map(([i, n]) => `row ${i}: ${n}`).join(", "), "| while the GM drags the Paladin on top:", [...O.pinNumbers(rs, [1, 0])].map(([i, n]) => `row ${i}: ${n}`).join(", "), "| a wrong list is ignored:", [...O.pinNumbers(rs, [0, 7])].map(([i, n]) => `${i}:${n}`).join(","));
 console.log("the drop: the order set", M.setStackOrder(two, [0, 1]), M.stackOrder(two).map(r => r.itemName).join(" then "), "| a wrong list refused:", M.setStackOrder(two, [0, 0]), M.setStackOrder(two, [0]));
 M.registerReactionSettings();
 console.log("the overlay's setting:", JSON.stringify(settings.find(s => s[0] === "reactionOverlay")), "(registered with the Reactions settings:", src("module/moment.mjs").includes("O.registerOverlaySetting()"), ")");
@@ -93,13 +93,15 @@ console.log("the rows:", rx.rows.map(r => `${r.name}/${r.itemName}/${r.role}`).j
 await M.hostAnswer(rx.id, 1, "use", "p1");   // Bulwark (row 1) for Nari
 console.log("Nari used Bulwark: Shield of Faith passed with it:", rx.rows.map(r => `${r.itemName}:${r.state}`).join(", "), "| a second Use refused:", (await M.hostAnswer(rx.id, 0, "use", "p1"), rx.rows[0].state));
 await M.hostAnswer(rx.id, 2, "use", "p2");
-console.log("all answered, two on the stack: waits for the GM:", rx.ready, "| the drag (a player's refused):", (await M.hostAnswer(rx.id, -1, "order", "p2", { ids: [1, 2] }), M.stackOrder(rx.rows).map(r => r.i).join(",")), "| the GM's:", (await M.hostAnswer(rx.id, -1, "order", "gm", { ids: [1, 2] }), M.stackOrder(rx.rows).map(r => r.i).join(",")));
+console.log("all answered, two on the stack: waits for the GM:", rx.ready, "| the drag (a player's refused):", (await M.hostAnswer(rx.id, -1, "order", "p2", { ids: [2, 1] }), M.stackOrder(rx.rows).map(r => r.i).join(",")), "| the GM's:", (await M.hostAnswer(rx.id, -1, "order", "gm", { ids: [2, 1] }), M.stackOrder(rx.rows).map(r => r.i).join(",")));
 emitted.length = 0;
 M.hostAnswer(rx.id, -1, "resolve", "gm");
 await tick();
 let run = emitted.find(e => e.type === "rxRun");
 console.log("first to resolve:", run.data.itemId, "on", run.data.targetName);
 M.onSocket({ type: "rxRunDone", reqId: run.reqId, ok: true, tier: 2 });
+await tick();
+console.log("v0.0.638: its damage still to come: the stack waits:", emitted.filter(e => e.type === "rxRun").length === 1, "| its damage lands (the Bandit's source):"); M.sourceLanded(run.data.actorUuid);
 await tick();
 run = emitted.filter(e => e.type === "rxRun")[1];
 console.log("then:", run.data.itemId, "on", run.data.targetName);
@@ -120,6 +122,7 @@ const wait2 = M.damageMoment(kry.actor, { B: { l: 9, n: 0 }, M: { l: 0, n: 0 } }
 await tick();
 const msg2 = created.at(-1), rx2 = msg2.flags.twod12.rx;
 await M.hostAnswer(rx2.id, 0, "use", "p1"); await M.hostAnswer(rx2.id, 2, "use", "p2");
+await M.hostAnswer(rx2.id, -1, "order", "gm", { ids: [2, 0] });   // v0.0.638: the turn order put Shield of Faith first; the GM drags Covering Shot on top
 emitted.length = 0;
 M.hostAnswer(rx2.id, -1, "resolve", "gm");
 await tick();
@@ -129,8 +132,10 @@ ban.actor.system.atZero = true;   // its shot took the Bandit Down
 await ChatMessage.create({ content: "the shot's roll card", flags: {} });   // a card lands under the live message (v0.0.278)
 M.onSocket({ type: "rxRunDone", reqId: run.reqId, ok: true, tier: 3 });
 await tick();
+M.hostAnswer(rx2.id, -1, "skipRun", "gm");   // v0.0.638: the GM's Continue (the shot's damage is still to come)
+await tick();
 run = emitted.filter(e => e.type === "rxRun")[1];
-console.log("Shield of Faith only pays its AP:", run.data.spend === true, run.data.itemId);
+console.log("v0.0.638 (default 10): Shield of Faith, aimed at Krysta, still resolves:", run.data.spend !== true, run.data.itemId);
 M.onSocket({ type: "rxRunDone", reqId: run.reqId, ok: true });
 const res2 = await wait2;
 const moved = created.find(m => m.flags?.twod12?.rx?.id === rx2.id);

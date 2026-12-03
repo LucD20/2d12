@@ -1,0 +1,29 @@
+--- 1. the order (Lucas, 2026-12-03, idea A, default 3): the turn order, Interrupts first, then the GM's drag
+the turn order, the Interrupt first: Shield of Faith, Dying Flare, Judge | numbers: [[2,1],[1,2],[0,3]]
+a Trigger before the Interrupt refused: true | the GM's drag: true Shield of Faith, Judge, Dying Flare
+a Use no longer takes a place (it keeps the turn order): 1,0
+the turn index: 1 0 999
+--- 2. "the triggering creature dropped" (default 10)
+aimed at the attacker, it dropped: true | standing: false | aimed at an ally: false | the damage never lands: true
+never for a Down: selfDowned false | markedDown false | a landed damage false | keepDown false
+--- 3. the panel: one line per Reaction, numbered from the first to resolve
+the event: Grave Wisp goes Down | rows: 2 | Use and Pass on each: 2 | no numbers yet: true | footer: Waiting for 2 Skip the rest Cancel
+a player: the wisp deciding, Aveline's buttons, no GM buttons: true 1 true
+both used: numbers 1,2 | grips (GM): 2 | Resolve: true | footer: 1 resolves first Cancel Resolve
+a player sees no grips and no Resolve: true true
+a passed row: dimmed, last, no number: true 1,- | one used: no Resolve: true
+--- 4. resolving: an Interrupt under the row it answers ("then the stack goes on")
+one block: 1 | order of lines: st-row run / st-held / st-row kid wait / st-row
+the held line: Sylwen would take 8 [V] | the Flare resolving, Judge next: true true | footer: Resolving 1 of 2: waits on the Interrupt Skip
+the GM's Skip passes the row being resolved: true
+--- 5. the record under the triggering card
+lines: 1 Dying Flare Grave Wisp Tier 2 |   Shield of Faith Aveline half | 2 Judge Aveline done
+--- 6. the wiring
+one stack per event (a key, the later ones join): true
+the Down's moments open together: true
+the timer never resolves two or more: true
+a row waits for its Interrupts: false | the socket: true
+every reader uses one order: true | no LIFO sort left: true
+--- 7. an attack whose damage is still to come keeps its row (so an Interrupt on it goes under it), until it lands or the GM's Continue
+the row: true | footer: Resolving 1 of 2: waits on its damage Continue
+the wiring: true

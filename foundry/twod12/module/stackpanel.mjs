@@ -1,9 +1,10 @@
-// Phase 2 UI Overhaul (Option A): Dedicated MTG-style LIFO Active Reaction Stack Panel.
+// Phase 2 UI Overhaul (Option A): the Reaction stack panel. v0.0.638 (Lucas, 2026-12-03, idea A): an order list, numbered from the first to resolve.
 // Anchored to the canvas right edge (beside Foundry's chat sidebar, above the bottom HUD).
 // Pure rendering helpers (stackPanelHtml, chainSummaryHtml, formatHeldDamage) have no DOM/Foundry dependency for unit tests (t336).
 import { esc } from "./util.mjs";
 import * as O from "./rxoverlay.mjs";
 import { themePortals } from "./theme.mjs";
+import { kindRank as KR, stackOrder } from "./stackorder.mjs";   // v0.0.638: one order for every reader
 
 const PANEL_ID = "twod12-stack";
 const active = new Map();   // momentId -> { st, msgId }
@@ -20,9 +21,9 @@ export function formatHeldDamage(text) {
     .replace(/(\[R\]|\bResolve\b)/g, '<span class="st-res">$1</span>');
 }
 
-const kindRank = r => (r?.kind === "interrupt" ? 0 : 1);
+const kindRank = KR;
 
-/** Pure: verifies a proposed LIFO slab order never places a Trigger ahead of an Interrupt. */
+/** Pure: verifies a proposed order (first to resolve first) never places a Trigger ahead of an Interrupt. */
 export function validStackOrder(rows = [], ids = []) {
   if (!Array.isArray(ids) || !ids.length) return false;
   let seenTrigger = false;
@@ -41,152 +42,169 @@ export const stackClockText = ms => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-/** Pure: renders the auto-skip countdown pill (clickable Pause/Resume for GM or row answerers, read-only for observers). */
+/** Pure: the auto-skip clock: plain numbers in the header (v0.0.638, idea A, default 8); a click pauses it (the GM or one who answers a row). */
 export function stackClockHtml(st, { mayPause = false, now = Date.now() } = {}) {
   if (!st?.deadline && !st?.paused) return "";
   const left = st.paused ? (st.left ?? 0) : (st.deadline || 0) - now;
-  const ico = st.paused ? '<i class="fa-solid fa-pause" aria-hidden="true"></i>' : '<i class="fa-regular fa-clock" aria-hidden="true"></i>';
   const dl = st.paused ? "" : ` data-deadline="${Number(st.deadline)}"`;
-  const inner = `${ico}<span class="rx-left">${stackClockText(left)}</span>`;
+  const inner = `<span class="rx-left">${stackClockText(left)}</span>${st.paused ? " paused" : ""}`;
   if (mayPause) {
     return `<button type="button" class="st-tm${st.paused ? " paused" : ""}" data-st-act="pause" data-st-id="${esc(st.id)}"${dl} aria-label="${st.paused ? "Paused: click to resume" : "Auto-skip: click to pause"}">${inner}</button>`;
   }
   return `<span class="st-tm${st.paused ? " paused" : ""}"${dl}>${inner}</span>`;
 }
 
-/** Pure: orders active/waiting rows in LIFO display order (top resolves first). */
-export function lifoSlabs(rows = []) {
-  const used = rows
-    .filter(r => r.state === "use")
-    .sort((a, b) => kindRank(a) - kindRank(b) || (b.order || 0) - (a.order || 0) || a.i - b.i);
-  const waiting = rows.filter(r => r.state === "wait");
-  return [...waiting, ...used];
+/** Pure (v0.0.638): the rows in the order the list shows them: the used ones in the order they resolve (numbered), then the ones still
+ *  deciding (Interrupts first, then the turn order), then the passed and skipped ones (dimmed, no number). */
+export function listRows(rows = []) {
+  const used = stackOrder(rows);
+  const rest = state => rows.filter(r => state(r.state)).sort((x, y) => (kindRank(x) - kindRank(y)) || ((x.turn ?? 999) - (y.turn ?? 999)) || (x.i - y.i));
+  return [...used, ...rest(s => s === "wait"), ...rest(s => s !== "wait" && s !== "use")];
+}
+/** Kept for older callers: the list's rows (v0.0.638: no longer last in, first out). */
+export const lifoSlabs = listRows;
+
+/** Pure (v0.0.638): the event as one line of text ("Grave Wisp goes Down", "Orc Warrior moves 4 sq.", "Orc Warrior → Sylwen: 8 [V] held"). */
+export function eventText(st) {
+  const b = st?.base ?? {}, who = b.face?.name ? esc(b.face.name) : "", tgt = b.target?.name ? esc(b.target.name) : "";
+  if (b.kind === "move") return `${who} moves ${Number(b.squares) || 0} sq.`;
+  if (b.kind === "stand") return `${who} stands up`;
+  if (b.kind === "markdown") return `${who} goes Down`;
+  if (b.kind === "turnend") return `${who} ends its turn`;
+  if (b.kind === "landed") return b.label === "Down" ? `${tgt || who} goes Down` : `${tgt || who} takes ${formatHeldDamage(`${b.dealt ?? 0} [V]`)}`;
+  if (b.kind === "against") return `${who} strikes ${tgt}`;
+  if (st?.hold && b.held) return `${who}${tgt ? ` &rarr; ${tgt}` : ""}: ${formatHeldDamage(`${b.held} [V]`)} held`;
+  return `${who}${tgt ? ` &rarr; ${tgt}` : ""}${b.label ? `: ${esc(b.label)}` : ""}`;
 }
 
-/** Pure: describes the base triggering event cleanly for the bottom slab of the stack. */
-function baseSummary(st) {
-  const b = st.base ?? {};
-  const who = b.face?.name ? esc(b.face.name) : "";
-  const lbl = esc(b.label || "Action");
-  const tgt = b.target?.name ? ` &rarr; ${esc(b.target.name)}` : "";
-  const title = who ? `${who} &middot; ${lbl}` : lbl;
-  let sub = "";
-  if (b.kind === "move") {
-    const res = b.back?.resume;
-    sub = res?.steps ? `Paused &middot; Resumes ${Number(res.steps)} sq.${tgt}` : `Moves ${Number(b.squares) || 0} sq.${tgt}`;
-  } else if (b.kind === "stand") sub = "Stands up";
-  else if (st.hold && b.held) sub = `${formatHeldDamage(`${b.held} [V]`)} held${tgt}`;
-  else if (b.dealt) sub = `${formatHeldDamage(`${b.dealt} [V]`)} dealt${tgt}`;
-  else sub = tgt ? tgt.replace(/^\s*&rarr;\s*/, "Target: ") : "";
-  return { title, sub };
+/** Pure (v0.0.638): a resolved row's result, in a few words. */
+export function rowResult(r) {
+  const o = r?.out ?? {};
+  if (r?.result === "skipped") return "skipped";
+  if (o.spent) return "spent";
+  if (r?.result === "failed") return "not used";
+  const parts = [];
+  if (o.tier) parts.push(`Tier ${o.tier}${o.crit ? " Crit" : ""}`);
+  if (o.half) parts.push("half");
+  if (o.blocked > 0) parts.push(`-${o.blocked}`);
+  if (o.down) parts.push("Down");
+  return parts.join(", ") || (r?.result === "done" ? "done" : "");
+}
+
+const faceHtml = r => `<span class="st-face${Number(r.disp) < 0 ? " foe" : Number(r.disp) > 0 ? " ally" : ""}" aria-hidden="true">${r.img ? `<img src="${esc(r.img)}" alt="">` : esc(r.ini ?? "")}</span>`;
+
+/** Pure (v0.0.638): one row, one line: [grip] [number] face, the Reaction and its creature, its cost, its state or its buttons. */
+function rowHtml(st, r, { num = 0, kid = false, isGM = false, userId = "", canDrag = false, next = false } = {}) {
+  const mayAnswer = isGM || (!!userId && r.answerer === userId);
+  const isRun = r.result === "run";
+  let ctl = "";
+  if (r.state === "wait") {
+    ctl = mayAnswer
+      ? `<button type="button" class="st-b rx" data-st-act="use" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Use</button><button type="button" class="st-b" data-st-act="pass" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Pass</button>`
+      : '<span class="st-mute">deciding&hellip;</span>';
+  } else if (r.state === "use") {
+    if (isRun) ctl = r.waitLand ? '<span class="st-now">Its damage next</span>' : '<span class="st-now">Resolving</span>';
+    else if (r.result) ctl = `<span class="st-mute">${esc(rowResult(r))}</span>`;
+    else if (st.resolving && next) ctl = '<span class="st-faint">Next</span>';
+    else if (!st.resolving) ctl = '<span class="st-ok">Used</span>';
+  } else ctl = `<span class="st-mute">${r.state === "skip" ? "Skipped" : "Passed"}</span>`;
+  const cls = ["st-row", isRun ? "run" : "", kid ? "kid" : "", r.state !== "use" && r.state !== "wait" ? "passed" : "", r.state === "wait" ? "wait" : ""].filter(Boolean).join(" ");
+  const grip = canDrag ? `<span class="st-grip" aria-label="Drag to change the order">&#8942;&#8942;</span>` : "";
+  const n = num ? `<span class="st-num">${num}</span>` : (kid ? "" : '<span class="st-num"></span>');
+  const tgt = r.targetName && r.targetName !== r.name ? ` &rarr; ${esc(r.targetName)}` : "";
+  return `<div class="${cls}"${canDrag ? ' draggable="true" data-st-drag="1"' : ""} data-st-id="${esc(st.id)}" data-st-row="${r.i}" data-rx-hover="${r.i}" data-actor="${esc(r.actorUuid ?? "")}">${grip}${n}${faceHtml(r)}<span class="st-nm"><button type="button" class="st-name" data-st-act="open" data-st-id="${esc(st.id)}" data-st-row="${r.i}">${esc(r.itemName)}</button> <span>${esc(r.name)}${tgt}</span></span><span class="st-cost">${Number(r.ap) || 0}R</span><span class="st-ctl">${ctl}</span></div>`;
+}
+
+/** Pure (v0.0.638): the moments a row brought (an Interrupt on its Strike): live ones with their rows, resolved ones as lines. */
+function kidsHtml(st, r, kids, opts) {
+  const out = [];
+  for (const k of r.kids ?? []) out.push(`<div class="st-row kid done"><span class="st-face blank" aria-hidden="true"></span><span class="st-nm"><b>${esc(k.itemName)}</b> <span>${esc(k.name)}</span></span><span class="st-ctl"><span class="st-mute">${esc(rowResult(k))}</span></span></div>`);
+  for (const c of kids.filter(m => m.st.parent?.id === st.id && m.st.parent?.row === r.i)) {
+    const b = c.st.base ?? {};
+    if (c.st.hold && b.held) out.push(`<div class="st-held">${esc(b.target?.name ?? "")} would take ${formatHeldDamage(`${b.held} [V]`)}</div>`);
+    for (const x of listRows(c.st.rows ?? [])) out.push(rowHtml(c.st, x, { ...opts, kid: true, canDrag: false }));
+    const used = stackOrder(c.st.rows ?? []).length;
+    if (opts.isGM && !c.st.resolving) {
+      const waiting = (c.st.rows ?? []).some(x => x.state === "wait");
+      const btn = waiting ? `<button type="button" class="st-b" data-st-act="skipAll" data-st-id="${esc(c.st.id)}">Skip the rest</button>` : c.st.ready && used > 1 ? `<button type="button" class="st-b pri" data-st-act="resolve" data-st-id="${esc(c.st.id)}">Resolve</button>` : "";
+      if (btn) out.push(`<div class="st-held st-kidft">${btn}</div>`);
+    }
+  }
+  return out.join("");
 }
 
 /**
- * Pure: renders the live LIFO Stack Panel HTML for all active moments.
+ * Pure: renders the live Reaction stack (v0.0.638, Lucas 2026-12-03, idea A "the order list"): per event, a header (Reactions, the event, the
+ * clock), one line per Reaction (numbered 1, 2, 3 from the first to resolve; the GM's grips once everyone answered), an Interrupt under the row
+ * it answers, and the GM's footer (Skip the rest / Cancel / Resolve; while resolving, Skip).
  * opts: { userId, isGM, now }
  */
 export function stackPanelHtml(moments = [], { userId = "", isGM = false, now = Date.now() } = {}) {
   const live = moments.filter(m => m?.st && !m.st.done);
   if (!live.length) return "";
-  const totalWaiting = live.reduce((n, m) => n + (m.st.rows ?? []).filter(r => r.state === "wait" || r.state === "use").length, 0);
-
-  const blocks = live.map(({ st, msgId }) => {
-    const slabs = lifoSlabs(st.rows ?? []);
-    const usedCount = (st.rows ?? []).filter(r => r.state === "use").length;
-    const allDoneAns = (st.rows ?? []).every(r => r.state !== "wait");
-    const mayPause = isGM || (!!userId && (st.rows ?? []).some(r => r.answerer === userId));
+  const ids = new Set(live.map(m => m.st.id));
+  const tops = live.filter(m => !(m.st.parent?.id && ids.has(m.st.parent.id)));
+  const kids = live.filter(m => m.st.parent?.id && ids.has(m.st.parent.id));
+  const blocks = tops.map(({ st, msgId }, n) => {
+    const rows = st.rows ?? [], list = listRows(rows), order = stackOrder(rows), nums = new Map(order.map((r, k) => [r.i, k + 1]));
+    const waiting = rows.filter(r => r.state === "wait").length;
+    const mayPause = isGM || (!!userId && rows.some(r => r.answerer === userId));
     const clock = stackClockHtml(st, { mayPause, now });
-    const base = baseSummary(st);
-
-    const slabHtml = slabs.map((r, idx) => {
-      const topNum = slabs.length - idx + 1;
-      const isTop = idx === 0;
-      const mayAnswer = isGM || (!!userId && r.answerer === userId);
-      const isWait = r.state === "wait";
-      const isRun = r.result === "run";
-      const kindLbl = r.kind === "interrupt" ? "Interrupt" : "Trigger";
-      const apNote = r.ap ? `-${r.ap} AP next` : "0 AP";
-      const canDrag = isGM && r.state === "use" && usedCount > 1 && !st.resolving;
-      const grip = canDrag
-        ? `<span class="st-grip" data-stack-drag="${r.i}" aria-label="Drag to reorder">&#8942;&#8942;</span>`
-        : "";
-      const tag = `<span class="st-rank${isTop ? " top" : ""}">${isTop ? `TOP &middot; #${topNum}` : `#${topNum}`}</span>`;
-      const stripe = !isWait && r.color ? ` style="border-left-color:${esc(r.color)}"` : "";
-      let controls = "";
-      if (isRun) {
-        controls = '<div class="st-status">Resolving&hellip;</div>';
-      } else if (isWait) {
-        controls = mayAnswer
-          ? `<div class="st-btns"><button type="button" class="ui-btn ui-btn-rx st-use" data-st-act="use" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Trigger ${esc(r.itemName)}</button><button type="button" class="ui-btn ui-btn-secondary st-pass" data-st-act="pass" data-st-id="${esc(st.id)}" data-st-row="${r.i}">Pass</button></div>`
-          : '<div class="st-deciding">Deciding&hellip;</div>';
-      } else {
-        controls = `<div class="st-status queued">Queued &middot; ${kindLbl}</div>`;
-      }
-      return `<div class="st-slab ${isWait ? "wait" : "used"}${isRun ? " run" : ""}"${stripe}${canDrag ? ' draggable="true" data-st-drag="1"' : ""} data-st-id="${esc(st.id)}" data-st-row="${r.i}" data-rx-hover="${r.i}" data-actor="${esc(r.actorUuid ?? "")}">
-        <div class="st-slab-h">
-          <div class="st-slab-l">${grip}${tag}<button type="button" class="st-name ui-sc" data-st-act="open" data-st-id="${esc(st.id)}" data-st-row="${r.i}">${esc(r.name)} &middot; ${esc(r.itemName)}</button></div>
-          <span class="st-meta">${esc(apNote)}</span>
-        </div>
-        ${r.targetName ? `<div class="st-sub">Target: <b>${esc(r.targetName)}</b> &middot; ${esc(kindLbl)}</div>` : ""}
-        ${controls}
-      </div>`;
-    }).join("");
-
-    const gmFoot = isGM
-      ? `<div class="st-foot">
-          ${!allDoneAns ? `<button type="button" class="ui-btn ui-btn-secondary st-sm" data-st-act="skipAll" data-st-id="${esc(st.id)}">Skip Others</button>` : ""}
-          ${st.ready && usedCount > 1 ? `<button type="button" class="ui-btn ui-btn-ok st-sm" data-st-act="resolve" data-st-id="${esc(st.id)}">Resolve Stack</button>` : ""}
-          <button type="button" class="ui-btn ui-btn-outline st-sm st-right" data-st-act="cancel" data-st-id="${esc(st.id)}">Cancel</button>
-        </div>`
-      : "";
-
+    const at = order.findIndex(r => r.result === "run");
+    const nextI = st.resolving ? order.find(r => !r.result)?.i : undefined;
+    const canDrag = isGM && !waiting && order.length > 1 && !st.resolving;
+    const opts = { isGM, userId };
+    const body = list.map(r => rowHtml(st, r, { ...opts, num: nums.get(r.i) ?? 0, canDrag: canDrag && r.state === "use", next: r.i === nextI }) + kidsHtml(st, r, kids, opts)).join("");
+    let note = "", btns = "";
+    if (st.resolving) {
+      const cur = order[at], kidLive = kids.some(c => c.st.parent?.id === st.id && !c.st.done);
+      note = `Resolving ${Math.max(1, at + 1)} of ${order.length}${kidLive ? ": waits on the Interrupt" : cur?.waitLand ? ": waits on its damage" : ""}`;
+      // the GM's Skip passes the row being resolved; once it ran and only waits on its damage, the same button reads Continue
+      if (isGM) btns = `<button type="button" class="st-b" data-st-act="skipRun" data-st-id="${esc(st.id)}">${cur?.waitLand && !kidLive ? "Continue" : "Skip"}</button>`;
+    } else if (waiting) {
+      note = `Waiting for ${waiting}`;
+      if (isGM) btns = `<button type="button" class="st-b" data-st-act="skipAll" data-st-id="${esc(st.id)}">Skip the rest</button><button type="button" class="st-b quiet" data-st-act="cancel" data-st-id="${esc(st.id)}">Cancel</button>`;
+    } else {
+      note = order.length > 1 ? "1 resolves first" : "";
+      if (isGM) btns = `<button type="button" class="st-b quiet" data-st-act="cancel" data-st-id="${esc(st.id)}">Cancel</button>${st.ready && order.length > 1 ? `<button type="button" class="st-b pri" data-st-act="resolve" data-st-id="${esc(st.id)}">Resolve</button>` : ""}`;
+    }
     return `<div class="st-moment" data-st-id="${esc(st.id)}" data-msg-id="${esc(msgId ?? "")}">
-      ${clock ? `<div class="st-moment-bar"><span class="st-muted">Auto-skip timer</span>${clock}</div>` : ""}
-      ${slabHtml}
-      <div class="st-base" data-st-id="${esc(st.id)}" data-rx-hover="base">
-        <div class="st-base-l">
-          <div class="ui-sc st-base-t">#1 &middot; ${base.title} <span class="st-muted">(${st.hold ? "Paused" : "Triggering"})</span></div>
-          ${base.sub ? `<div class="st-base-s">${base.sub}</div>` : ""}
-        </div>
-        ${backBtnHtml(st)}<span class="st-chip">${st.hold ? "Held" : "Active"}</span>
-      </div>
-      ${gmFoot}
+      <div class="st-head${n ? " st-head2" : ""}" data-st-id="${esc(st.id)}" data-rx-hover="base"><b class="st-ttl">Reactions</b><span class="st-ev">${eventText(st)}</span>${clock}${backBtnHtml(st)}</div>
+      ${body}
+      <div class="st-foot"><span class="st-note">${note}</span><span class="st-sp"></span>${btns}</div>
     </div>`;
   }).join("");
-
-  return `<div class="twod12-ui ui-frame st-panel" role="region" aria-label="Active Reaction Stack">
-    <div class="ui-band st-head">
-      <span class="st-ttl">Reaction Stack &middot; ${totalWaiting} Pending</span>
-      <span class="st-order">Top resolves first (LIFO)</span>
-    </div>
-    <div class="st-body">${blocks}</div>
-  </div>`;
+  return `<div class="twod12-ui st-panel" role="region" aria-label="Reactions">${blocks}</div>`;
 }
 
 /**
- * Pure: renders the compact in-place Reaction chain summary appended to a triggering Chat card
- * once the stack resolves (replaces delete-and-repost reprintCard churn).
+ * Pure: the record under the card that triggered it once the stack resolves (v0.0.638: numbered from the first resolved; an Interrupt that
+ * answered a row indented under it).
  */
 export function chainSummaryHtml(st) {
-  const used = (st?.rows ?? [])
-    .filter(r => r.state === "use")
-    .sort((a, b) => (a.kind === "interrupt" ? 0 : 1) - (b.kind === "interrupt" ? 0 : 1) || (b.order || 0) - (a.order || 0) || a.i - b.i);
+  const used = stackOrder(st?.rows ?? []);
   if (!used.length) return "";
-  const isInterrupt = used.some(r => r.kind === "interrupt");
-  const label = isInterrupt ? "Interrupted" : "Triggered";
-  const rows = used.map(r => {
-    const parts = [];
-    if (r.out?.spent) parts.push("spent");
-    else if (r.result === "failed") parts.push("not used");
-    else {
-      if (r.out?.tier) parts.push(`Tier ${r.out.tier}${r.out.crit ? " Crit" : ""}`);
-      if (r.out?.blocked > 0) parts.push(`-${r.out.blocked}`);
-      if (r.out?.down) parts.push("Down");
-    }
-    const res = parts.length ? ` <span class="rxc-res">(${esc(parts.join(", "))})</span>` : "";
-    return `<div class="rxc-row"><span class="rxc-lead">&#8627; ${esc(label)}: <b>${esc(r.name)}</b> &middot; ${esc(r.itemName)}</span>${res}</div>`;
+  const rows = used.map((r, k) => {
+    const res = rowResult(r), tgt = r.targetName && r.targetName !== r.name ? ` &rarr; ${esc(r.targetName)}` : "";
+    const kids = (r.kids ?? []).map(x => `<div class="rxc-row kid"><span class="rxc-lead"><b>${esc(x.itemName)}</b> ${esc(x.name)}</span>${rowResult(x) ? ` <span class="rxc-res">${esc(rowResult(x))}</span>` : ""}</div>`).join("");
+    return `<div class="rxc-row"><span class="rxc-num">${k + 1}</span><span class="rxc-lead"><b>${esc(r.itemName)}</b> ${esc(r.name)}${tgt}</span>${res ? ` <span class="rxc-res">${esc(res)}</span>` : ""}</div>${kids}`;
   }).join("");
   return `<div class="twod12-rx-chain" data-rx-chain="${esc(st.id ?? "")}">${rows}</div>`;
+}
+
+/** v0.0.638: the row being resolved whose creature is this one, in any live stack this client shows ({ id, row, host }), or null. */
+export function runningRowOf(actorUuid) {
+  for (const { st } of active.values()) {
+    const r = (st?.rows ?? []).find(x => x.result === "run" && x.actorUuid === actorUuid);
+    if (r && !st.done) return { id: st.id, row: r.i, host: st.host ?? "" };
+  }
+  return null;
+}
+/** v0.0.638: the live, unresolved stack of an event (its key), as this client shows it ({ id, host }), or null. */
+export function liveKeyed(key) {
+  if (!key) return null;
+  for (const { st } of active.values()) if (st?.key === key && !st.done && !st.resolving) return { id: st.id, host: st.host ?? "" };
+  return null;
 }
 
 /* ------------------------------------------------------------------ Live DOM mount */
@@ -255,41 +273,31 @@ function bindReorder(host) {
   for (const box of host.querySelectorAll(".st-moment[data-st-id]")) {
     const id = box.dataset.stId, entry = active.get(id), st = entry?.st;
     if (!st || st.resolving) continue;
-    const usedSlabs = () => [...box.querySelectorAll('.st-slab.used[data-st-drag="1"]')];
-    if (usedSlabs().length < 2) continue;
-    const allSlabs = () => [...box.querySelectorAll(".st-slab[data-st-row]")];
-    const usedIds = () => usedSlabs().map(s => Number(s.dataset.stRow));
+    const dragRows = () => [...box.querySelectorAll('.st-row[data-st-drag="1"]')];
+    if (dragRows().length < 2) continue;
+    const ids = () => dragRows().map(s => Number(s.dataset.stRow));
     const rowOf = s => st.rows?.find?.(r => r.i === Number(s?.dataset?.stRow)) ?? null;
-    const renumber = () => {
-      const list = allSlabs();
-      list.forEach((s, idx) => {
-        const topNum = list.length - idx + 1, isTop = idx === 0;
-        const tag = s.querySelector(".st-rank");
-        if (tag) {
-          tag.classList.toggle("top", isTop);
-          tag.innerHTML = isTop ? `TOP &middot; #${topNum}` : `#${topNum}`;
-        }
-      });
-    };
-    let dragged = null, start = "", snapshot = [];
-    for (const s of usedSlabs()) {
+    // v0.0.638: the numbers follow the drag (1 resolves first)
+    const renumber = () => dragRows().forEach((s, k) => { const n = s.querySelector(".st-num"); if (n) n.textContent = String(k + 1); });
+    let dragged = null, start = "", snapshot = [], anchor = null;
+    for (const s of dragRows()) {
       s.addEventListener("dragstart", e => {
         e.stopPropagation();
         dragged = s;
-        snapshot = usedSlabs();
-        start = usedIds().join(",");
+        snapshot = dragRows();
+        anchor = snapshot[snapshot.length - 1]?.nextSibling ?? null;
+        start = ids().join(",");
         s.classList.add("st-drag");
         try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "twod12-stack"); } catch (x) { /* */ }
       });
       s.addEventListener("dragend", e => {
         e.stopPropagation();
         s.classList.remove("st-drag");
-        const now = usedIds();
+        const now = ids();
         dragged = null;
         try { O.previewOrder(st.id, null); } catch (x) { /* no canvas */ }
         if (!validStackOrder(st.rows, now)) {
-          const base = box.querySelector(".st-base");
-          for (const node of snapshot) box.insertBefore(node, base ?? null);
+          for (const node of snapshot) box.insertBefore(node, anchor);
           renumber();
           return;
         }
@@ -300,13 +308,13 @@ function bindReorder(host) {
       if (!dragged) return;
       e.preventDefault();
       e.stopPropagation();
-      const over = e.target.closest?.('.st-slab.used[data-st-drag="1"]');
+      const over = e.target.closest?.('.st-row[data-st-drag="1"]');
       if (!over || over === dragged) return;
-      if (kindRank(rowOf(dragged)) !== kindRank(rowOf(over))) return;
+      if (kindRank(rowOf(dragged)) !== kindRank(rowOf(over))) return;   // a drag never crosses the line between Interrupts and Triggers
       const r = over.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
       box.insertBefore(dragged, after ? over.nextSibling : over);
       renumber();
-      try { O.previewOrder(st.id, usedIds()); } catch (x) { /* no canvas */ }
+      try { O.previewOrder(st.id, ids()); } catch (x) { /* no canvas */ }
     });
     box.addEventListener("drop", e => { if (dragged) { e.preventDefault(); e.stopPropagation(); } });
   }

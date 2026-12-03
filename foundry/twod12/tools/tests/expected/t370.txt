@@ -1,6 +1,6 @@
 --- 1. rxoverlay + moment unified palette, stack pins, urgency & arc bends
 unified PALETTE: true #e8b85a,#5ec4c0,#b48ce0,#7fc97f
-stackPinNumbers (#1=base, top=#3): [[1,3],[0,2]]
+stackPinNumbers (v0.0.638: 1 resolves first, Interrupts first): [[1,1],[0,2]]
 urgency while Interrupt waits: interrupt true trigger false | promoted after Interrupt passed: true
 arcBend separates edges: 42 -42 42
 --- 2. mid-move Move Back resume

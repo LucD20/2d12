@@ -3,9 +3,10 @@
 // trigger square, and dashed remaining path after Move Back), gold attention rings on waiting reactors (pulsing for urgent Interrupts, calm
 // static ring for routine Triggers while an Interrupt waits — promoting automatically once the Interrupt is answered), fanned haloed arcs for
 // used Reactions in the unified palette with stack-synced pins (#2, #3...), square-grid outlines for area Reactions, compact "Self · <Name>"
-// chips for self-targeted Reactions, and hover dimming (28% on non-hovered items) synced with the Reaction Stack panel (.st-slab).
+// chips for self-targeted Reactions, and hover dimming (28% on non-hovered items) synced with the Reaction Stack panel (.st-row).
 import { addOnTop, attentionRing, plate, numberPin, zoomScale, clearPlateSpots, claimPlateSpot, squarePerimeter, Z, INK, GOLD, GOLD_HI, PLATE_BG } from "./mapmark.mjs";
 import { UI_HEX } from "./config.mjs";
+import { stackNumbers, stackOrder } from "./stackorder.mjs";   // v0.0.638: the stack numbered 1, 2, 3 from the first to resolve
 const F = "twod12";
 /** Single unified Reaction palette shared with moment.mjs and stackpanel.mjs. */
 export const PALETTE = ["#e8b85a", "#5ec4c0", "#b48ce0", "#7fc97f"];
@@ -32,19 +33,10 @@ export function setHover(id, row) { const h = id ? { id, row } : null; if (JSON.
 /** A slab is being dragged in the chat: the pins follow the order shown there (top first), before it is sent. */
 export function previewOrder(id, ids) { if (ids) local.order.set(id, ids); else local.order.delete(id); queue(); }
 
-const kindRank = r => (r?.kind === "interrupt" ? 0 : 1);
 /** Pure: resolution order of each used row (1 = resolves first), with a local drag order when there is one. */
-export function pinNumbers(st, ids = null) {
-  const used = (st?.rows ?? []).filter(r => r.state === "use").sort((x, y) => (kindRank(x) - kindRank(y)) || (y.order - x.order)).map(r => r.i);
-  const list = ids && ids.length === used.length && ids.every(i => used.includes(i)) ? ids : used;
-  return new Map(list.map((i, k) => [i, k + 1]));
-}
-/** Pure: stack-synced LIFO numbers matching stackpanel.mjs (#1 = base trigger, #2..#(N+1) = reactions, top resolves first). */
-export function stackPinNumbers(st, ids = null) {
-  const used = (st?.rows ?? []).filter(r => r.state === "use").sort((x, y) => (kindRank(x) - kindRank(y)) || (y.order - x.order)).map(r => r.i);
-  const list = ids && ids.length === used.length && ids.every(i => used.includes(i)) ? ids : used;
-  return new Map(list.map((i, k) => [i, list.length - k + 1]));
-}
+export function pinNumbers(st, ids = null) { return stackNumbers(st?.rows ?? [], ids); }
+/** Pure: the numbers the panel shows (v0.0.638, idea A: 1, 2, 3 from the first to resolve; was #1 the trigger, the top the highest). */
+export function stackPinNumbers(st, ids = null) { return stackNumbers(st?.rows ?? [], ids); }
 /** Pure: urgency of a waiting row — urgent Interrupts (or held damage) pulse loudly; routine Triggers stay calm while an Interrupt waits, then promote automatically once the Interrupt is answered. */
 export function isUrgentWait(st, row) {
   if (!row || row.state !== "wait") return false;
@@ -72,7 +64,7 @@ export function registerOverlayHooks() {
     if (!shown.size || typeof document === "undefined") return;
     const uuid = tk?.actor?.uuid;
     if (!uuid) return;
-    document.querySelectorAll("#twod12-stack .st-slab[data-actor], .twod12.rx2 [data-actor]").forEach(el => { if (el.dataset.actor === uuid) el.classList.toggle("rx-hl", !!on); });
+    document.querySelectorAll("#twod12-stack .st-row[data-actor], .twod12.rx2 [data-actor]").forEach(el => { if (el.dataset.actor === uuid) el.classList.toggle("rx-hl", !!on); });
     if (!on) return setHover(null);
     for (const st of shown.values()) {
       const r = st.rows.find(x => x.actorUuid === uuid && x.state !== "pass" && x.state !== "skip");
@@ -362,14 +354,14 @@ function drawReplay(R, gs, fs) {
     if (s && z) curvedArrow(g, s, z, { bend: -Math.round(gs * 0.35), color: RED, width: 4.5, alpha: b.never ? 0.48 : 1, halo: true, startPad: rad, endPad: rad, arrowSize: fs * 1.1 });
     ring(s, UI_HEX.strike);
   }
-  const used = st.rows.filter(r => r.state === "use").sort((x, y) => (kindRank(x) - kindRank(y)) || (y.order - x.order));
+  const used = stackOrder(st.rows);   // v0.0.638: in the order they resolve
   used.forEach((r, k) => {
     const a = at(r.tokenUuid), z = at(r.targetUuid);
     if (!a) return;
     const alpha = r.out?.spent ? 0.52 : 1;
     const col = hex(r.color ?? PALETTE[k % PALETTE.length]);
     ring(a, col, 3, alpha);
-    const p = pin(`#${used.length - k + 1}`, Math.round(fs * 0.85), r.out?.spent ? UI_HEX.border : col, alpha);
+    const p = pin(`${k + 1}`, Math.round(fs * 0.85), r.out?.spent ? UI_HEX.border : col, alpha);
     p.position.set(a.x + rad * 0.8, a.y - rad * 0.8);
     labels.addChild(p);
     if (!z || z === a) return;

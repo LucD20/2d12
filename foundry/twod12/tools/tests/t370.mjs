@@ -26,7 +26,7 @@ const st = {
     { i: 1, state: "use", kind: "interrupt", order: 2 }
   ]
 };
-console.log("stackPinNumbers (#1=base, top=#3):", JSON.stringify([...O.stackPinNumbers(st).entries()]));
+console.log("stackPinNumbers (v0.0.638: 1 resolves first, Interrupts first):", JSON.stringify([...O.stackPinNumbers(st).entries()]));
 const waitMixed = { hold: false, rows: [{ i: 0, state: "wait", kind: "interrupt" }, { i: 1, state: "wait", kind: "trigger" }] };
 const waitAfter = { hold: false, rows: [{ i: 0, state: "pass", kind: "interrupt" }, { i: 1, state: "wait", kind: "trigger" }] };
 console.log("urgency while Interrupt waits: interrupt", O.isUrgentWait(waitMixed, waitMixed.rows[0]), "trigger", O.isUrgentWait(waitMixed, waitMixed.rows[1]), "| promoted after Interrupt passed:", O.isUrgentWait(waitAfter, waitAfter.rows[1]));

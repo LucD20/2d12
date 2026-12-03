@@ -21,291 +21,165 @@
   pointer-events: auto;
 }
 
+/* v0.0.638 (Lucas, 2026-12-03, idea A "the order list", mockups/pt26/trigger-stack): one block per event, one line per Reaction,
+   numbered 1, 2, 3 from the first to resolve; an Interrupt indented under the row it answers. No slabs, no chips. */
 #twod12-stack .st-panel {
-  padding: 10px 12px 12px;
-  box-shadow:
-    inset 0 0 0 2px var(--ui-panel),
-    inset 0 0 0 3px var(--ui-rule-inner),
-    0 10px 28px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--ui-font-body);
+  font-size: 13px;
+  color: var(--ui-ink);
+}
+
+#twod12-stack .st-moment {
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-top: 2px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-md);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 }
 
 #twod12-stack .st-head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: baseline;
   gap: 8px;
-  margin: -2px -4px 10px;
-  padding: 6px 10px;
+  padding: 6px 10px 5px;
+  border-bottom: 1px solid var(--ui-hairline);
+  cursor: move;
+  user-select: none;
+  touch-action: none;
 }
 
-#twod12-stack .st-ttl {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ui-gold);
-}
-
-#twod12-stack .st-order {
-  font-family: var(--ui-font-body);
-  font-variant: normal;
-  font-size: 11px;
-  color: var(--ui-mute);
-}
-
-#twod12-stack .st-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-#twod12-stack .st-moment {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* Individual Reaction Slab (LIFO Top -> Bottom) */
-#twod12-stack .st-slab {
-  padding: 8px 10px;
-  background: var(--ui-rx-bg);
-  border: 1px solid var(--ui-btn-rx-border);
-  border-left: 3px solid var(--ui-btn-rx-border);
-  border-radius: var(--ui-radius-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-#twod12-stack .st-slab.run {
-  border-color: var(--ui-rule-gold);
-  border-left-color: var(--ui-rule-gold);
-}
-
-#twod12-stack .st-slab.rx-hl {
-  outline: 2px solid var(--ui-rule-gold);
-  outline-offset: 1px;
-  background: var(--ui-panel-2);
-}
-
-#twod12-stack .st-slab.st-drag {
-  opacity: 0.62;
-  border-color: var(--ui-rule-gold);
-}
-
-#twod12-stack .st-moment-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 2px 2px 0;
-  font-size: 11px;
-}
+#twod12-stack .st-ttl { font-weight: 700; color: var(--ui-ink); }
+#twod12-stack .st-ev { flex: 1; min-width: 0; color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 #twod12-stack .st-tm {
+  flex: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: 600 12px/1 var(--ui-font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-mute);
+  cursor: default;
+}
+#twod12-stack button.st-tm { cursor: pointer; }
+#twod12-stack button.st-tm:hover { color: var(--ui-ink); }
+#twod12-stack .st-tm.paused { color: var(--ui-faint); }
+
+#twod12-stack .st-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--ui-hairline);
+  border-left: 2px solid transparent;
+}
+#twod12-stack .st-row.run { border-left-color: var(--ui-rule-gold); background: var(--ui-hover); }
+#twod12-stack .st-row.kid { padding-left: 32px; }
+#twod12-stack .st-row.passed { opacity: 0.55; }
+#twod12-stack .st-row.rx-hl { background: var(--ui-hover); }
+#twod12-stack .st-row.st-drag { opacity: 0.6; }
+#twod12-stack .st-row[data-st-drag="1"] { cursor: grab; }
+
+#twod12-stack .st-held {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 10px 0 32px;
+  color: var(--ui-mute);
+  font-size: 12.5px;
+}
+#twod12-stack .st-kidft { justify-content: flex-end; border-bottom: 1px solid var(--ui-hairline); padding-bottom: 4px; }
+
+#twod12-stack .st-grip { flex: none; width: 8px; color: var(--ui-faint); font-size: 11px; line-height: 1; letter-spacing: -2px; }
+#twod12-stack .st-num {
+  flex: none;
+  width: 12px;
+  text-align: right;
+  font: 700 12px/1 var(--ui-font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-mute);
+}
+
+#twod12-stack .st-face {
+  flex: none;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  height: auto;
-  min-height: 0;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.3;
-  border-radius: 999px;
-  border: 1px solid var(--ui-border);
-  background: var(--ui-panel-2);
-  color: var(--ui-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-#twod12-stack button.st-tm {
-  cursor: pointer;
-}
-
-#twod12-stack button.st-tm:hover {
-  border-color: var(--ui-rule-gold);
-  color: var(--ui-gold);
-}
-
-#twod12-stack .st-tm.paused {
-  border-color: var(--ui-warn-border);
-  background: var(--ui-warn-bg);
-  color: var(--ui-warn-ink);
-}
-
-#twod12-stack .st-slab-h {
-  display: flex;
-  align-items: flex-start;   /* v0.0.597: a title on two lines keeps its rank and cost on its first line */
-  justify-content: space-between;
-  gap: 6px;
-}
-
-#twod12-stack .st-slab-l {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-#twod12-stack .st-grip {
-  color: var(--ui-mute);
-  cursor: grab;
-  font-size: 12px;
-  user-select: none;
-}
-
-#twod12-stack .st-grip:active {
-  cursor: grabbing;
-}
-
-#twod12-stack .st-rank {
-  display: inline-block;
-  padding: 1px 6px;
-  font-size: 10.5px;
-  font-weight: 700;
-  border-radius: var(--ui-radius-sm);
-  background: var(--ui-band);
-  color: var(--ui-mute);
-  white-space: nowrap;
-}
-
-#twod12-stack .st-rank.top {
-  background: var(--ui-btn-rx-bg);
+  justify-content: center;
+  font: 700 8px/1 var(--ui-font-body);
   color: var(--ui-btn-ink-light);
+  background: var(--ui-border);
 }
+#twod12-stack .st-face.foe { background: var(--ui-vig); }
+#twod12-stack .st-face.ally { background: var(--ui-ap); }
+#twod12-stack .st-face.blank { background: transparent; }
+#twod12-stack .st-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
 
-/* v0.0.597 (playtest 20, 4-triggered.png: ": Warrior · Blood for Bl..."): the title whole, on two lines when it needs them. Foundry draws a
-   button as a centered flex box of a fixed height, so a long title was cut at both ends: here it is a block of text that wraps */
+#twod12-stack .st-nm { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; padding: 4px 0; line-height: 1.25; }   /* v0.0.597: a title is never cut, it wraps */
+#twod12-stack .st-nm b { font-weight: 700; }
+#twod12-stack .st-nm span { color: var(--ui-mute); }
 #twod12-stack .st-name {
-  display: block;
-  flex: 1 1 auto;
-  min-width: 0;
-  height: auto;
-  min-height: 0;
-  line-height: 1.25;
-  background: none;
   border: 0;
+  background: transparent;
   padding: 0;
-  margin: 0;
+  font: 700 13px/1.2 var(--ui-font-body);
   color: var(--ui-ink);
-  font-size: 13px;
-  font-weight: 700;
-  text-align: left;
   cursor: pointer;
-  overflow: visible;
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
-#twod12-stack .st-name:hover {
-  color: var(--ui-gold);
-}
+#twod12-stack .st-name:hover { text-decoration: underline; }
 
-#twod12-stack .st-meta {
+#twod12-stack .st-cost {
   flex: none;
-  padding-top: 2px;
-  font-size: 11px;
+  font: 600 12px/1 var(--ui-font-body);
+  font-variant-numeric: tabular-nums;
   color: var(--ui-mute);
+}
+#twod12-stack .st-ctl { flex: none; display: flex; align-items: center; gap: 4px; font-size: 12.5px; }
+
+#twod12-stack .st-mute { color: var(--ui-mute); }
+#twod12-stack .st-faint { color: var(--ui-faint); }
+#twod12-stack .st-ok { color: var(--ui-ok-ink); font-weight: 600; }
+#twod12-stack .st-now { color: var(--ui-gold); font-weight: 600; }
+#twod12-stack .st-vig { color: var(--ui-vig-ink); font-weight: 700; }
+#twod12-stack .st-res { color: var(--ui-res-ink); font-weight: 700; }
+
+#twod12-stack .st-b {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-btn-secondary-border);
+  background: transparent;
+  color: var(--ui-ink);
+  font: 700 12px/20px var(--ui-font-body);
   white-space: nowrap;
+  cursor: pointer;
 }
-#twod12-stack .st-rank,
-#twod12-stack .st-grip { flex: none; margin-top: 1px; }
+#twod12-stack .st-b.rx { background: var(--ui-btn-rx-bg); border-color: var(--ui-btn-rx-bg); color: var(--ui-btn-ink-light); }
+#twod12-stack .st-b.pri { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+#twod12-stack .st-b.quiet { border-color: transparent; color: var(--ui-mute); font-weight: 600; padding: 0 5px; }
+#twod12-stack .st-b:disabled { opacity: 0.5; cursor: default; }
 
-/* v0.0.597 (playtest 20: "The Reaction window can be dragged"): its title bar is the handle; a double-click puts it back in its place */
-#twod12-stack .st-head { cursor: move; user-select: none; touch-action: none; }
-#twod12-stack.twod12-stack-host.moved { right: auto; bottom: auto; max-width: none; }
-
-#twod12-stack .st-sub {
-  font-size: 12px;
-  color: var(--ui-mute);
-}
-#twod12-stack .st-sub b {
-  color: var(--ui-ink);
-}
-
-#twod12-stack .st-btns {
-  display: flex;
-  gap: 6px;
-}
-#twod12-stack .st-btns .st-use {
-  flex: 1 1 auto;
-}
-
-#twod12-stack .st-deciding,
-#twod12-stack .st-status {
-  font-size: 11.5px;
-  font-style: italic;
-  color: var(--ui-mute);
-}
-
-/* Base Paused / Triggering Event Slab (#1) */
-#twod12-stack .st-base {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  background: var(--ui-panel-2);
-  border: 1px solid var(--ui-border);
-  border-left: 3px solid var(--ui-t3-bg);
-  border-radius: var(--ui-radius-sm);
-}
-
-#twod12-stack .st-base-t {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ui-ink);
-}
-
-#twod12-stack .st-muted {
-  font-family: var(--ui-font-body);
-  font-variant: normal;
-  font-weight: 400;
-  font-size: 11px;
-  color: var(--ui-mute);
-}
-
-#twod12-stack .st-base-s {
-  font-size: 12px;
-  color: var(--ui-mute);
-  margin-top: 2px;
-}
-
-#twod12-stack .st-vig {
-  color: var(--ui-vig-ink);
-  font-weight: 700;
-}
-
-#twod12-stack .st-res {
-  color: var(--ui-res-ink);
-  font-weight: 700;
-}
-
-#twod12-stack .st-chip {
-  padding: 2px 7px;
-  font-size: 11px;
-  font-weight: 700;
-  background: var(--ui-band);
-  color: var(--ui-mute);
-  border-radius: var(--ui-radius-sm);
-}
-
-/* GM Footer */
 #twod12-stack .st-foot {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--ui-border);
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: var(--ui-mute);
 }
+#twod12-stack .st-sp { flex: 1; }
 
-#twod12-stack .st-sm {
-  padding: 4px 8px;
-  font-size: 11px;
-}
-
-#twod12-stack .st-right {
-  margin-left: auto;
-}
+/* Move back (v0.0.588) in the header */
+#twod12-stack .st-sm { padding: 0 6px; font-size: 11px; }
 
 /* In-Place Resolved Reaction Chain Block attached to Triggering Chat Cards */
 .twod12-rx-chain {
@@ -322,6 +196,11 @@
   flex-direction: column;
   gap: 3px;
 }
+
+/* v0.0.638 (idea A): the record numbered from the first resolved, an Interrupt indented under the row it answered */
+.twod12-rx-chain .rxc-row { display: flex; align-items: baseline; gap: 6px; }
+.twod12-rx-chain .rxc-row.kid { padding-left: 18px; }
+.twod12-rx-chain .rxc-num { flex: none; width: 12px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-mute); }
 
 .twod12-rx-chain .rxc-lead b {
   color: var(--ui-ink);

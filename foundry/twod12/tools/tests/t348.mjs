@@ -76,8 +76,9 @@ console.log("the chain under a card:", [...chain.classList.set].sort().join(" ")
 console.log("--- 6 and I2. the Reaction window: its title whole, dragged per client");
 const css = src("styles/stack.css");
 const rule = sel => (css.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\{([^}]*)\\}")) ?? [])[1] ?? "";
-console.log("the title wraps:", /white-space:\s*normal/.test(rule("#twod12-stack .st-name")) && /display:\s*block/.test(rule("#twod12-stack .st-name")) && !/text-overflow/.test(rule("#twod12-stack .st-name")),
-  "| the handle:", css.includes("#twod12-stack .st-head { cursor: move;"));
+// v0.0.638 (idea A): one line per Reaction; the line wraps instead of cutting a long title
+console.log("the title wraps:", /white-space:\s*normal/.test(rule("#twod12-stack .st-nm")) && !/text-overflow/.test(rule("#twod12-stack .st-nm")) && !/text-overflow/.test(rule("#twod12-stack .st-name")),
+  "| the handle:", /cursor:\s*move;/.test(rule("#twod12-stack .st-head")));
 console.log("kept on screen:", JSON.stringify(SP.clampStackPos({ left: -50, top: 2000, w: 340, h: 300, W: 1280, H: 720 })), JSON.stringify(SP.clampStackPos({ left: 400, top: 200, w: 340, h: 300, W: 1280, H: 720 })),
   "| a client setting, a double-click back:", src("module/stackpanel.mjs").includes('game.settings.register("twod12", "stackPos", { scope: "client"') && src("module/stackpanel.mjs").includes('head.addEventListener("dblclick"'));
 

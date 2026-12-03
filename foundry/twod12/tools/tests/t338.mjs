@@ -13,7 +13,7 @@ console.log("--- 1. formatHeldDamage pool coloring");
 console.log(SP.formatHeldDamage("14 [V] held -> Goblin Sneak"));
 console.log(SP.formatHeldDamage("8 [R] dealt"));
 
-console.log("--- 2. lifoSlabs ordering (waiting first, then used Interrupts before Triggers by order desc)");
+console.log("--- 2. listRows (v0.0.638: the used ones in the order they resolve, then the ones deciding, then the passed)");
 const sampleRows = [
   { i: 0, name: "Goblin Sneak", itemName: "Shriek", kind: "trigger", state: "wait", order: 0, ap: 1, answerer: "gm1", targetName: "Durgan", actorUuid: "Actor.g1" },
   { i: 1, name: "Aveline", itemName: "Shield of Faith", kind: "interrupt", state: "use", order: 1, ap: 1, answerer: "p1", targetName: "Durgan", actorUuid: "Actor.a1" },
@@ -34,7 +34,7 @@ const gmHtml = SP.stackPanelHtml([{ st, msgId: "msg1" }], { userId: "gm1", isGM:
 const plHtml = SP.stackPanelHtml([{ st, msgId: "msg1" }], { userId: "p99", isGM: false });
 console.log("GM has Trigger & Pass & Skip Others & Cancel:", gmHtml.includes('data-st-act="use"') && gmHtml.includes('data-st-act="pass"') && gmHtml.includes('data-st-act="skipAll"') && gmHtml.includes('data-st-act="cancel"'));
 console.log("GM base slab colors [V]:", gmHtml.includes('<span class="st-vig">[V]</span>'));
-console.log("Non-owner sees Deciding and no buttons:", plHtml.includes("Deciding") && !plHtml.includes('data-st-act="use"') && !plHtml.includes('data-st-act="skipAll"'));
+console.log("Non-owner sees deciding and no buttons:", plHtml.includes("deciding") && !plHtml.includes('data-st-act="use"') && !plHtml.includes('data-st-act="skipAll"'));
 console.log("Zero hover tooltips:", !/data-tooltip|title=/.test(gmHtml + plHtml));
 console.log("Empty when all done:", SP.stackPanelHtml([{ st: { ...st, done: true }, msgId: "msg1" }], { isGM: true }) === "");
 
@@ -48,7 +48,7 @@ const doneSt = {
   ]
 };
 const chain = SP.chainSummaryHtml(doneSt);
-console.log("chain has Triggered + Goblin Sneak + Shriek + Tier 2, excludes passed Orc:", chain.includes("Triggered:") && chain.includes("Goblin Sneak") && chain.includes("Shriek") && chain.includes("Tier 2") && !chain.includes("Backhand"));
+console.log("chain (v0.0.638: numbered) has 1 + Goblin Sneak + Shriek + Tier 2, excludes passed Orc:", chain.includes('rxc-num">1') && chain.includes("Goblin Sneak") && chain.includes("Shriek") && chain.includes("Tier 2") && !chain.includes("Backhand"));
 
 console.log("--- 5. moment.mjs wiring & stylesheets");
 const mom = src("module/moment.mjs");
