@@ -30,7 +30,7 @@
 | K1 | ~~What a skill is~~ **decided:** a short fixed list of broad skills, plus Knowledge with two subjects the player chooses (section 5) |
 | K2 | ~~A skill's number~~ **decided: B2**, skill points + one of the skill's two Attributes, the player's pick by how they do it (section 7) |
 | K3 | ~~How skill numbers grow~~ **decided: A** (section 8) |
-| K4 | **Routine with the number** (the formula is fixed; what a typical PC can do as Routine at level 1) |
+| K4 | ~~Routine with the number~~ **decided:** the DC ladder 11 / 13 / 16 / 19 / 22 (section 10) |
 | K5 | **What a Skill Talent is:** the shapes that pass T1, T2 and T19 (from the research) |
 | K6 | **Level 1's Skill Talents:** a first set, for the four playtest PCs, each priced and tested |
 | K7 | **The leftovers:** Tend and Medicine; the Lead Check's numbers; the book's chapter |
@@ -99,3 +99,7 @@ Claude's proposal: 4 points at level 1 (no skill above +2), 1 point at each odd 
 | Instinct + Appeal | Stealth | sneak, pick pockets (Instinct); blend into a crowd, disguise (Appeal) |
 
 **What it settles:** no Endurance (a Save); no Investigation (finding is Perception, mechanisms Craft, research the lores and Knowledge); Insight split from Perception (a person against a thing); Arcana and Religion for every character, not magic only; Deception merged into Persuasion (the cost the research names: one social skill nearly everyone takes); animals in Insight. **Open, small:** what Body covers (Chapter 5 never defines the four Attributes; Trip is a Body and an Instinct Action); Insight's failed-Check line (the "lie detector" complaint).
+
+## 10. K4: the DC ladder and Routine (decided)
+
+**K4, DECIDED (Lucas, 2026-12-03: "A, keep that ladder"):** the GM's guide for a task's DC: **easy 11, normal 13, hard 16, very hard 19, extreme 22** (Fable's ladder, `skills-math.md`). With Routine (11 + total meets the DC, no threat, no time pressure, a Tier 2 at most): anyone does easy tasks; a +2 total does normal ones; a specialist does hard ones from +5 (level 4 under K3); very hard and extreme are always rolled (the top total is +6). The situation still moves it (K2's note: the approach sets the DC; a Bane, Doomed). Rejected: even steps of 3 (10 / 13 / 16 / 19 / 22; easy nearly automatic).
