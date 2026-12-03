@@ -13,7 +13,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **I1 Automate Hide's Tier 3 "1 Bane, 1 round"** (each observer: 1 Bane on its Seek and Point Out against the hider, 1 round; `hide.mjs` says "by hand"). EFFECTS-PROTOCOL audit first: a Bane on two named Actions against one creature may need a gate option.
 - [ ] **I2 The Shake Off rolls the Save at once** (now: Shake Off, the chat card, then the roll): one click opens the roll (or rolls, with the HUD's skip-the-dialog) and posts the Save card.
 - [ ] **I3 "Re-judge" in the Situational tab** (Judge's 0R when the Judged creature goes Down), as the start of the encounter's Judge is.
-- [ ] **I4 The Situational tab from data, not one block at a time** (Lucas: "Are you placing thing on the situational tab one by one? hardcoded?"; yes, mostly: `hud.mjs`). Proposal for Lucas (`book/playtest-25.md` section 4, question 1): a "Situational" option on an Action with a "When it works" gate; an EFFECTS-PROTOCOL extension, step by step with him.
+- [ ] **I4 The Situational tab from data, not one block at a time** (Lucas: "Are you placing thing on the situational tab one by one? hardcoded?"; yes, mostly: `hud.mjs`). Proposal (`book/playtest-25.md` section 4, question 1): a "Situational" option on an Action with a "When it works" gate; an EFFECTS-PROTOCOL extension. **Lucas, 2026-12-03: "Yes"**: to design step by step with him (the extension's shape first), then every layer in order.
+- [ ] **I5 Cinder Stride on Kaela for the next playtest** (Lucas: "Yes"; a third spell beside Fire Bolt and Burning Ground, `tools/content.mjs` her `extras`).
 
 ## THE CHECKLIST ON v0.0.624 (2026-12-03; 9 tests: 5 pass, deleted; 4 fail)
 - [x] **(v0.0.625: `hudview.mjs` `.h3-dist`, its own label; test hud-range-tabs Rev 2)** **hud-range-tabs: "Still dont show distance."** v0.0.621 put it in the line's roll text, which the HUD hides.
