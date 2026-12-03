@@ -31,7 +31,7 @@ export const ICONS = {
   "leaning": "<path d=\"M4 3h8v8H4zM4 7l4-4M4 11l8-8M8 11l4-4\"/><path d=\"M4 11v9h8v-9\"/><circle cx=\"12\" cy=\"11\" r=\"1.3\"/><path d=\"M13.5 9.5l6.5-6.5M16.5 3h3.5v3.5\"/>",
   "obscured": "<circle cx=\"12\" cy=\"7.5\" r=\"3.6\"/><path d=\"M4 14.5c1.7-1.2 3.3-1.2 5 0s3.3 1.2 5 0M8 17.5c1.7-1.2 3.3-1.2 5 0s3.3 1.2 5 0 1.7-.6 2.5-.6M3.5 20.5c1.7-1.2 3.3-1.2 5 0s3.3 1.2 5 0\"/>",
   "pressed": "<circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M12 2.5v4.5M9.8 5l2.2 2.2L14.2 5M2.5 12H7M5 9.8L7.2 12 5 14.2M21.5 12H17M19 9.8L16.8 12l2.2 2.2M12 21.5V17M9.8 19l2.2-2.2 2.2 2.2\"/>",
-  "prone": "<circle cx=\"5\" cy=\"14\" r=\"2\"/><path d=\"M8 15h8l4 3M12 15l3-4M3 20h18\"/>",
+  "prone": "<circle cx=\"5\" cy=\"15.5\" r=\"2.2\"/><path d=\"M8 16h12.5M2.5 20h19M13.5 4v6.5M10.5 8l3 3 3-3\"/>",   // v0.0.624 (Lucas: "fix the prone picture"): a figure lying flat, an arrow down to the ground
   "quickened": "<path d=\"M12 3.5l8.5 8.5-8.5 8.5L3.5 12z\"/><path d=\"M8.5 12h7M12 8.5v7\"/>",
   "shattered": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M11 11l1.6-3.6-1.2-3.8M11 11l4.2 1.6 5.2-1.2M11 11l-2.4 3.2.8 6M11 11l-3.6-1.6-3.8.8M15.2 12.6l1.6 5.4\"/>",
   "sickened": "<path d=\"M10 3h4M10.5 3v5l-4.7 9.2A2 2 0 0 0 7.6 20h8.8a2 2 0 0 0 1.8-2.8L13.5 8V3M4 20.5l16-17\"/>",

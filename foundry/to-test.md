@@ -43,9 +43,9 @@ Expect: The dialog's mode list shows Foundry's message modes, starting on the ch
 
 ## Conditions and their Tiers
 
-### cond-icons · v0.0.623 · The conditions' new icons
+### cond-icons · v0.0.624 · The conditions' new icons
 Do: Put Vulnerable 2, Prone, Slowed 2, Lingering and Taunted on the **Orc Warrior**; select it. Look at the column beside the chat, the HUD's condition row, the token itself, and Foundry's token HUD palette (right-click). Then open **Aveline**'s sheet after putting Prone on her, in the dark and the light scheme.
-Expect: Every condition shows its line icon (a cracked shield, a figure lying down, a diamond with a minus, a dripping cut, a reticle). In the column the picture fills its square, and the number's small square no longer covers much of it. In the light scheme the icons are dark ink, not white.
+Expect: Every condition shows its line icon (a cracked shield, a figure lying flat under an arrow down, a diamond with a minus, a dripping cut, a reticle). In the column the picture fills its square, and the number's small square no longer covers much of it. In the light scheme the icons are dark ink, not white.
 
 ### lingering-sentence · v0.0.622 · The Lingering window is its rule as a sentence
 Do: Select the **Orc Warrior**, open Foundry's token HUD (right-click the token), and put Lingering on it from the conditions.
