@@ -6,8 +6,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.7 | 327 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 38.0 | 390 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 51.6 | 528 |
-| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 13.6 | 235 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 52.8 | 537 |
+| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.2 | 132 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.2 | 67 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.2 | 103 |
@@ -151,6 +151,7 @@ Open (to be decided) boxes: 337: "A trial rule (Lucas, 2026-12-01), for the next
 - 486:   ### Hiding
 - 503:   ### Sight Senses
 - 510:   ### Other Senses
+- 529:   ### Rules Every Sense Follows
 
 Open (to be decided) boxes: 76: "Flying isn't written yet: going up and down, ending a turn in the air,"; 343: "Targeting walls and objects (and the Breach trait, to hit a creature b"; 428: "Cones are not written yet (and Lines wider than 1 square)."
 

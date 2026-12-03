@@ -513,15 +513,24 @@ Other senses work in any light, but only within their range and conditions, and 
 
 - **Lesser Heatsight (6 sq.):** You perceive creatures within 6 squares as Obscured, if they give off heat or are much colder than their surroundings.
 - **Heatsight (6 sq.):** As Lesser Heatsight, but you perceive them as Clear.
-- **Tremorsense (6 sq.):** You perceive creatures within 6 squares as Clear, if they touch the same ground as you and no thick wall is between you.
+- **Tremorsense (6 sq.):** You perceive creatures within 6 squares as Clear, if they are on [[Rules Every Sense Follows|your ground]] and no thick wall is between you.
 
 > [!example]
 > A Goblin with Dark Sight stands in Darkness, and Krysta, who has only Sight and Hearing, stands in Bright torchlight. Krysta can only hear the Goblin, so it is Hidden to her: her Actions against it are Doomed, and its Actions against her are Favored. The Goblin sees Krysta Clearly.
 >
 > A Snake with Lesser Heatsight attacks Krysta in the same Darkness. Krysta is warm, so the Snake perceives her as Obscured (1 Bane on its Actions), while she only hears the Snake (Hidden: Doomed against it). The Snake is Favored against her, and its 1 Field Bane still counts: it rolls 3d12, keeps the two highest and subtracts 1 (see [[Favored and Doomed Rolls]]). In Dim light, the Snake's heatsight would give it nothing more than its Sight.
 >
-> A Cave Worm with Tremorsense loses Krysta when she climbs a rope. If she is also quiet (she Hides) and it is dark, she is Unsensed: the Worm can't target her.
+> A Cave Worm with Tremorsense loses Krysta when she climbs a rope: she is no longer on its ground. If she is also quiet (she Hides) and it is dark, she is Unsensed: the Worm can't target her. Had she stayed on the floor and used Hide, she would be Unsensed to it too, since a sense never ends Hide: the Worm would have to Seek her.
 >
 > Krysta and a Goblin, neither with Dark Sight, fight in Darkness. Each only hears the other, so each is Hidden to the other: both are Doomed against each other, and neither is Favored.
 
 The GM decides how each creature perceives each other when it isn't obvious.
+
+### Rules Every Sense Follows
+
+**A sense is written in full where it is granted:** on a card, a folk's feature or a creature's stat block. The senses above are examples. Every sense, wherever it is written, follows these rules unless its own text says otherwise:
+
+- **A sense never ends [[Hiding|Hide]].** Only Sight does, as Hiding says. Against a creature Hidden or Unsensed to you from Hide, your senses give you nothing more: use [[Seek]].
+- **Your ground.** A creature is on your ground when it stands, crawls or lies on the same ground or floor as you. A creature that flies, climbs, swims or is carried by something else isn't on your ground, and a floor above or below you is another ground.
+- **Walls.** A sense that stops at a thick wall stops at it whatever the wall is made of, unless the GM rules that this wall carries it (see thick wall, above).
+- **Asleep and Unconscious.** An [[Unconscious]] creature, a sleeping one included, perceives nothing: every creature is Unsensed to it.

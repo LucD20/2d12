@@ -3,6 +3,10 @@
 Current version: **v0.0.631** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+## SENSES AND SLEEPING (2026-12-03; the book: Chapter 3 "Rules Every Sense Follows", Chapter 4 Unconscious; `book/rules-backlog.md`, "SENSES")
+
+- [ ] Check the senses code against the general rules: Tremorsense only for a creature on the same ground (not flying, climbing, swimming or carried; another elevation level is another ground), never ending a Hide; an Unconscious creature senses nothing. A sleeping creature is Unconscious (by hand, likely). With the Folk pass: the Dwarf's Stone-Sense is a Lesser Tremorsense (4 sq.): Obscured, not Clear.
+
 ## BREAK FREE, TUMBLE AND AID (2026-12-03; the book: Chapter 1, Rolls; `book/rules-backlog.md`, same name)
 
 - [ ] Their rolls are Attribute Action rolls, not Checks (they count Stage increases once Stage 1 exists). Change the book's cards (`book/cards/basic-actions.json`: Break Free's `rollLabel` "Check", Tumble's `rules` and Aid's `notes` "make an Appeal or Instinct Check") and Foundry together: `module/cardmodel.mjs` line 32 labels a `vs: "action"` line "Check" (t260 parity), `gen.mjs convertEffects` makes the @Check buttons from "Appeal or Instinct Check" (t311), the roll's label in chat. Then remove the note under Break Free in Chapter 6.

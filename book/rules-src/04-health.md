@@ -123,7 +123,7 @@ There are two ways to recover, from shorter to longer: a Sleep and a Rest.
 
 ### Sleep
 
-**Sleep** is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. You can complete a Sleep at most once every 16 hours. Completing a Sleep **removes all of your Nonlethal damage** and lets you use your Daily Actions again.
+**Sleep** is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. While you are actually asleep you are [[Unconscious]]: you sense nothing, and whoever keeps watch is the one who notices an ambush. You can complete a Sleep at most once every 16 hours. Completing a Sleep **removes all of your Nonlethal damage** and lets you use your Daily Actions again.
 
 If you go 24 hours without completing a Sleep, you are **[[Exhausted]] 1**. The value increases by 1 for every further 24 hours without one.
 
@@ -228,6 +228,7 @@ Shattered works as [[Dying]], with three changes: you roll on the Shattered Tabl
 - While Unconscious, every creature is [[Senses|Unsensed]] to you.
 - All your [[Rolls]] are **Doomed**, whatever the Attribute. The only exceptions are the Checks you roll each turn while Dying (Body) or Shattered (Mind); those are not Doomed.
 - Unless you are Down, a creature can wake you with the Interact Action (1A).
+- **A sleeping creature is Unconscious** (keeping a quiet watch isn't sleeping). It also wakes when it takes damage, or at a noise the GM judges loud enough. A creature that is Down doesn't wake this way.
 - While Unconscious and not Dying nor Shattered, every hour you remove damage equal to what one of your Rally Points removes.
 - If you take damage while you are both Unconscious and Down, you roll on the Dying or Shattered Table. If you weren't Dying or Shattered yet, check your Dominant Damage first and become one of them. An NPC doesn't roll: [[NPCs Going Down]] decides again.
 

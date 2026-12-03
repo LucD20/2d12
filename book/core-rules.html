@@ -1570,13 +1570,21 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <ul>
 <li><strong>Lesser Heatsight (6 sq.):</strong> You perceive creatures within 6 squares as Obscured, if they give off heat or are much colder than their surroundings.</li>
 <li><strong>Heatsight (6 sq.):</strong> As Lesser Heatsight, but you perceive them as Clear.</li>
-<li><strong>Tremorsense (6 sq.):</strong> You perceive creatures within 6 squares as Clear, if they touch the same ground as you and no thick wall is between you.</li>
+<li><strong>Tremorsense (6 sq.):</strong> You perceive creatures within 6 squares as Clear, if they are on <a class="xref" href="#rules-every-sense-follows">your ground</a> and no thick wall is between you.</li>
 </ul>
 <div class="callout example"><div class="ctitle">Example</div><p>A Goblin with Dark Sight stands in Darkness, and Krysta, who has only Sight and Hearing, stands in Bright torchlight. Krysta can only hear the Goblin, so it is Hidden to her: her Actions against it are <span class="kw-neg">Doomed</span>, and its Actions against her are <span class="kw-pos">Favored</span>. The Goblin sees Krysta Clearly.</p>
 <p>A Snake with Lesser Heatsight attacks Krysta in the same Darkness. Krysta is warm, so the Snake perceives her as Obscured (<span class="kw-bane">1 Bane</span> on its Actions), while she only hears the Snake (Hidden: <span class="kw-neg">Doomed</span> against it). The Snake is <span class="kw-pos">Favored</span> against her, and its 1 Field <span class="kw-bane">Bane</span> still counts: it rolls 3d12, keeps the two highest and subtracts 1 (see <a class="xref" href="#favored-and-doomed-rolls"><span class="kw-pos">Favored</span> and <span class="kw-neg">Doomed</span> Rolls</a>). In Dim light, the Snake's heatsight would give it nothing more than its Sight.</p>
-<p>A Cave Worm with Tremorsense loses Krysta when she climbs a rope. If she is also quiet (she Hides) and it is dark, she is Unsensed: the Worm can't target her.</p>
+<p>A Cave Worm with Tremorsense loses Krysta when she climbs a rope: she is no longer on its ground. If she is also quiet (she Hides) and it is dark, she is Unsensed: the Worm can't target her. Had she stayed on the floor and used Hide, she would be Unsensed to it too, since a sense never ends Hide: the Worm would have to Seek her.</p>
 <p>Krysta and a Goblin, neither with Dark Sight, fight in Darkness. Each only hears the other, so each is Hidden to the other: both are <span class="kw-neg">Doomed</span> against each other, and neither is <span class="kw-pos">Favored</span>.</p></div>
-<p>The GM decides how each creature perceives each other when it isn't obvious.</p></div></details></section>
+<p>The GM decides how each creature perceives each other when it isn't obvious.</p>
+<h3 id="rules-every-sense-follows">Rules Every Sense Follows</h3>
+<p><strong>A sense is written in full where it is granted:</strong> on a card, a folk's feature or a creature's stat block. The senses above are examples. Every sense, wherever it is written, follows these rules unless its own text says otherwise:</p>
+<ul>
+<li><strong>A sense never ends <a class="xref" href="#hiding">Hide</a>.</strong> Only Sight does, as Hiding says. Against a creature Hidden or Unsensed to you from Hide, your senses give you nothing more: use <a class="xref" href="#card-seek">Seek</a>.</li>
+<li><strong>Your ground.</strong> A creature is on your ground when it stands, crawls or lies on the same ground or floor as you. A creature that flies, climbs, swims or is carried by something else isn't on your ground, and a floor above or below you is another ground.</li>
+<li><strong>Walls.</strong> A sense that stops at a thick wall stops at it whatever the wall is made of, unless the GM rules that this wall carries it (see thick wall, above).</li>
+<li><strong>Asleep and Unconscious.</strong> An <a class="xref" href="#unconscious">Unconscious</a> creature, a sleeping one included, perceives nothing: every creature is Unsensed to it.</li>
+</ul></div></details></section>
 <section class="chapter"><details open><summary><h1 id="chapter-4-health">Chapter 4: Health</h1></summary><div class="cbody">
 <h2 id="health-pool">Health Pool</h2>
 <p>Your <strong>Health Pool</strong> is the sum of two thresholds, <strong>Vigor</strong> and <strong>Resolve</strong>:</p>
@@ -1692,7 +1700,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h2 id="recovery">Recovery</h2>
 <p>There are two ways to recover, from shorter to longer: a Sleep and a Rest.</p>
 <h3 id="sleep">Sleep</h3>
-<p><strong>Sleep</strong> is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. You can complete a Sleep at most once every 16 hours. Completing a Sleep <strong>removes all of your Nonlethal damage</strong> and lets you use your Daily Actions again.</p>
+<p><strong>Sleep</strong> is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. While you are actually asleep you are <a class="xref" href="#unconscious">Unconscious</a>: you sense nothing, and whoever keeps watch is the one who notices an ambush. You can complete a Sleep at most once every 16 hours. Completing a Sleep <strong>removes all of your Nonlethal damage</strong> and lets you use your Daily Actions again.</p>
 <p>If you go 24 hours without completing a Sleep, you are <strong><a class="xref" href="#exhausted">Exhausted</a> 1</strong>. The value increases by 1 for every further 24 hours without one.</p>
 <p>Completing a Sleep reduces your Exhausted value by 2.</p>
 <h3 id="rest">Rest</h3>
@@ -1832,6 +1840,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li>While Unconscious, every creature is <a class="xref" href="#senses">Unsensed</a> to you.</li>
 <li>All your <a class="xref" href="#rolls">Rolls</a> are <strong><span class="kw-neg">Doomed</span></strong>, whatever the Attribute. The only exceptions are the Checks you roll each turn while Dying (<span class="at-body">Body</span>) or Shattered (<span class="at-mind">Mind</span>); those are not <span class="kw-neg">Doomed</span>.</li>
 <li>Unless you are <span class="kw-neg">Down</span>, a creature can wake you with the Interact Action (<span class="kw-ap">1A</span>).</li>
+<li><strong>A sleeping creature is Unconscious</strong> (keeping a quiet watch isn't sleeping). It also wakes when it takes damage, or at a noise the GM judges loud enough. A creature that is <span class="kw-neg">Down</span> doesn't wake this way.</li>
 <li>While Unconscious and not Dying nor Shattered, every hour you remove damage equal to what one of your <span class="kw-rally">Rally Points</span> removes.</li>
 <li>If you take damage while you are both Unconscious and <span class="kw-neg">Down</span>, you roll on the Dying or Shattered Table. If you weren't Dying or Shattered yet, check your Dominant Damage first and become one of them. An NPC doesn't roll: <a class="xref" href="#npcs-going-down">NPCs Going <span class="kw-neg">Down</span></a> decides again.</li>
 </ul>
@@ -3156,7 +3165,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#unconscious"><strong>Unconscious</strong></a></td>
-<td>You can't take Actions, you are Prone, and you drop everything you hold.</td>
+<td>You can't take Actions, you are Prone, and you drop everything you hold; every creature is Unsensed to you. A sleeping creature is Unconscious.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#unfailing"><strong>Unfailing</strong></a></td>
