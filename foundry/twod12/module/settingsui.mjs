@@ -351,6 +351,12 @@ function organizeSettingsSection(root) {
   });
 }
 
+/** Pure (v0.0.625): the settings window's width: at least 900 px (the 2d12 rows' labels, badges and controls side by side), never wider than the
+ *  screen less 40 px; a wider window the user made is kept. */
+export function settingsWidth(now, screen) {
+  const cur = Number(now) || 0, max = Math.max(480, (Number(screen) || 1280) - 40);
+  return Math.min(max, Math.max(cur, 900));
+}
 /** Register the `autoApplyDamage` setting and attach the SettingsConfig organizer hook. */
 export function registerSettingsUi() {
   if (typeof game !== "undefined" && game.settings?.register) {
@@ -366,7 +372,8 @@ export function registerSettingsUi() {
   if (typeof Hooks !== "undefined") {
     // v0.0.616 (Lucas, checklist v0.0.615 pt24-settings: "until I resize the window, it doesnt fit, but then it fits and snaps nicely"): the window
     // measured its size before the sections were organized; it is measured again once they are (the next frame)
-    const refit = app => { try { requestAnimationFrame(() => { try { app?.setPosition?.({ height: "auto" }); } catch (e) { /* closed */ } }); } catch (e) { /* no window */ } };
+    // v0.0.625 (Lucas, checklist v0.0.624: "Still loading with a bad width"): it also opens wide enough for the 2d12 rows (as his resize did)
+    const refit = app => { try { requestAnimationFrame(() => { try { app?.setPosition?.({ width: settingsWidth(app?.position?.width, globalThis.window?.innerWidth), height: "auto" }); } catch (e) { /* closed */ } }); } catch (e) { /* no window */ } };
     Hooks.on("renderSettingsConfig", (_app, html) => {
       const root = html instanceof HTMLElement ? html : html?.[0];
       organizeSettingsSection(root);

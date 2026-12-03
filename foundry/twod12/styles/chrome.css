@@ -1149,6 +1149,20 @@
   border-bottom: 1px solid var(--ui-border);
 }
 .t12-set-body > .form-group.t12-set-row:last-child { border-bottom: 0; }
+/* v0.0.625 (Lucas: "Still loading with a bad width"): the 2d12 rows shrink with the window instead of running past its edge */
+.t12-set-root,
+:is(section, div):has(> .t12-set-root) {
+  min-width: 0;
+  max-width: 100%;
+}
+.t12-set-body > .form-group.t12-set-row {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.t12-set-body > .form-group.t12-set-row > .form-fields {
+  min-width: 0;
+  max-width: 100%;
+}
 .t12-sb-wrap {
   display: inline-flex;
   flex-wrap: wrap;

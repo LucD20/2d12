@@ -79,7 +79,9 @@ export function lineHtml(l) {
   // v0.0.393 (Lucas: "difficult to see what has been used"): a used Action shows the word, not struck stamps; its name is struck through
   const stamps = l.pass ? `<span class="hb-pv">${esc(l.state ?? "")}</span>` : `${l.used ? '<span class="hb-pv used">used</span>' : ""}${(l.stamps ?? []).map(stamp).join("")}`;   // v0.0.453: a used one keeps its stamps (struck, clickable)
   const apHint = l.escTag ? `<span class="h3-esc">${esc(l.escTag)}</span>` : ((l.stamps ?? []).length ? `<span class="h3-ap">${esc((l.stamps ?? []).map(s => String(s.label).replace(/\s*AP$/, "")).join("/"))}</span>` : "");
-  return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.pass ? "" : ` data-hud="line"${l.id ? ' draggable="true"' : ""}`}><b>${esc(l.name)}</b>${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
+  // v0.0.625 (Lucas, hud-range-tabs: "Still dont show distance"): the line's roll text is hidden (.r), so the Distance has its own label
+  const dist = l.dist ? `<span class="h3-dist">${esc(l.dist)}</span>` : "";
+  return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.pass ? "" : ` data-hud="line"${l.id ? ' draggable="true"' : ""}`}><b>${esc(l.name)}</b>${dist}${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
 }
 /** The columns of a tab: one per Frequency that has something, its word with its small square on a rule. cols = [{ key, label, fq, lines, more }] */
 export const colsHtml = cols => (cols.length

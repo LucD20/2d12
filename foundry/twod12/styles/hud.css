@@ -779,7 +779,18 @@
 }
 .twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .hb-sts { display: inline-flex; }
 .twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-ap,
+.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-dist,
 .twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-esc { visibility: hidden; }
+/* v0.0.625 (Lucas, hud-range-tabs): an Action's Distance on its line, before its AP, in the AP's quiet ink */
+.twod12-hud .h3-dist {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ui-faint);
+  white-space: nowrap;
+  flex: none;
+}
+.twod12-hud .hb-gr .hb-ln > .h3-dist { display: none; }
 .twod12-hud .hb-st {
   border: 0;
   background: var(--ui-btn-primary-bg);

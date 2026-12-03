@@ -3,6 +3,7 @@
 import { esc } from "./util.mjs";
 import { loeShown, setLoEFollow, heightShortcut, redraw as redrawLoE } from "./loe.mjs";
 import { flankingShown, toggleFlanking } from "./flankoverlay.mjs";
+import { condLineShown, toggleCondLine } from "./condline.mjs";   // v0.0.625: Show Conditions
 import { rangeRingsShown, toggleRangeRings } from "./rangeoverlay.mjs";
 import { lightOverlayShown, toggle as toggleLightOverlay } from "./lightoverlay.mjs";
 import { AreaHeightWindow } from "./areaheight.mjs";
@@ -22,6 +23,7 @@ export function toolboxGroups({ isGM = false, active = {} } = {}) {
         { id: "loe", label: "Line of Effect & Cover", sub: "Cover lines & 3D distance to targets", icon: "fa-bezier-curve", toggle: true, on: !!active.loe },
         { id: "range", label: "Weapon Range & Reach", sub: "Normal / Far / Max & melee threat", icon: "fa-bullseye", toggle: true, on: !!active.range },
         { id: "flank", label: "Show Flanking", sub: "Flankers, Field Boons & cancels", icon: "fa-people-arrows", toggle: true, on: !!active.flank },
+        { id: "cond", label: "Show Conditions", sub: "Each token's conditions, under its name", icon: "fa-tags", toggle: true, on: !!active.cond },
         { id: "light", label: "Light Levels Overlay", sub: "Bright clear, yellow Dim, red Dark", icon: "fa-lightbulb", toggle: true, on: !!active.light }
       ]
     },
@@ -60,7 +62,7 @@ export function toolboxHtml(opts = {}) {
   return `<div class="tbx-head"><span class="tbx-ttl"><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i> 2d12 Tools${activeCount ? ` <span class="tbx-cnt">${activeCount} on</span>` : ""}</span><button type="button" class="tbx-close" data-tool="close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div class="tbx-body">${body}</div>`;
 }
 
-const currentActive = () => ({ loe: loeShown(), range: rangeRingsShown(), flank: flankingShown(), light: lightOverlayShown() });
+const currentActive = () => ({ loe: loeShown(), range: rangeRingsShown(), flank: flankingShown(), cond: condLineShown(), light: lightOverlayShown() });
 export const anyOverlayActive = () => Object.values(currentActive()).some(Boolean);
 
 function runTool(id) {
@@ -69,6 +71,7 @@ function runTool(id) {
   else if (id === "range") toggleRangeRings(!rangeRingsShown());
   else if (id === "flank") { toggleFlanking(!flankingShown()); redrawLoE(); }
   else if (id === "light") toggleLightOverlay(!lightOverlayShown());
+  else if (id === "cond") toggleCondLine(!condLineShown());
   else if (id === "height") { heightShortcut(); closeToolbox(); return; }
   else if (id === "areaheight") { AreaHeightWindow.open(); closeToolbox(); return; }
   else if (id === "clock") { WorldClock.open(); closeToolbox(); return; }

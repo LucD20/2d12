@@ -48,9 +48,6 @@ function rollLine(actor, item) {
     const bits = [];
     if (src?.kind && vs) bits.push(`${RL.modText(src.chip, src.mod)} vs ${vs}`);
     else if (vs) bits.push(`vs ${vs}`);
-    // v0.0.621 (Lucas's note: "Add range on the Token HUD actions"): the Distance, as the card's cell says it (a Weapon Action: its weapon's Range)
-    const dist = hudDistance(it, actor.items?.get?.(item.getFlag?.(F, "weaponId")) ?? null);
-    if (dist) bits.push(dist);
     if (it.traits?.has?.("strike")) bits.push("Strike");
     const uses = game.combat?.started ? RL.atWillUses(actor, item) : 0;
     if (uses > 0 && /atwill|at-will/i.test(String(it.frequency ?? ""))) bits.push(`next: +${uses} Bane`);
@@ -88,7 +85,7 @@ async function actionsOf(actor) {
     const why = lock ? `Needs Escalation ${it.escalation}` : row?.offWhy ?? "";
     const list = vs.map((v, k) => ({ ap: v.ap, label: it.reaction ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
-    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
+    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), dist: hudDistance(it, actor.items?.get?.(i.getFlag?.(F, "weaponId")) ?? null), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
       basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
@@ -198,7 +195,7 @@ function colsOf(lines, { per = 99, maxCols = 6 } = {}) {
   return shown;
 }
 const lineOf = a => ({
-  id: a.id, name: a.name, freq: a.freq, fqColor: a.fq, minAp: a.minAp, sub: a.versions.every(v => v.off) && a.versions.some(v => v.used) ? (a.versions.find(v => v.why)?.why ?? "used") : a.roll,
+  id: a.id, name: a.name, freq: a.freq, fqColor: a.fq, minAp: a.minAp, dist: a.dist ?? "", sub: a.versions.every(v => v.off) && a.versions.some(v => v.used) ? (a.versions.find(v => v.why)?.why ?? "used") : a.roll,
   used: a.versions.length > 0 && a.versions.every(v => v.used),   // v0.0.393: "used" only when spent (not when short of AP)
   escTag: a.escalation ? `E${a.escalation}` : "",
   // v0.0.453 (Lucas, playtest 6: "Token hud shouldnt prevent clicking on used actions. Just give a warning, like using from the sheet"): only an

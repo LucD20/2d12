@@ -1,7 +1,14 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.624** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.624: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (390 tests, see the README; the next new test is t405). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.625** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.625: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (390 tests, see the README; the next new test is t405). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
+
+## THE CHECKLIST ON v0.0.624 (2026-12-03; 9 tests: 5 pass, deleted; 4 fail)
+- [x] **(v0.0.625: `hudview.mjs` `.h3-dist`, its own label; test hud-range-tabs Rev 2)** **hud-range-tabs: "Still dont show distance."** v0.0.621 put it in the line's roll text, which the HUD hides.
+- [x] **(v0.0.625: `firstName`; test lingering-sentence Rev 2)** **lingering-sentence: "It looks bad with long names."**
+- [x] **(v0.0.625: a row of the 2d12 Tools drawer under Show Flanking; test cond-overlay Rev 2)** **cond-overlay: "I thought I selected the one that was with the Flanking overlay. Do the flank overlay one."** (Option B of the mockup; v0.0.622 had built A.)
+- [x] **(v0.0.625: `settingsui.mjs settingsWidth`, the rows wrap; test settings-width)** **"Still loading with a bad width"** (the settings window; v0.0.616 refit only its height).
+- [ ] **cond-icons: "Works, but it's very hard to see on a token. Make a few different mockups that fix this."** Mockup `foundry/mockups/token-icons/`. Waits on Lucas's pick.
 
 ## THE CHECKLIST ON v0.0.619 AND LUCAS'S NOTES (2026-12-03; 5 tests: 3 pass, deleted; 2 fail)
 - [x] **(v0.0.621: `cards-chat.css .cc-trig-skip` drops Foundry's button height; test judge-down-line Rev 3)** **judge-down-line: "Works, but the skip button is a bit bigger than it should be."**

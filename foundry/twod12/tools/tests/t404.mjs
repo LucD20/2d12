@@ -20,12 +20,15 @@ console.log("the Action's name:", E.srcNameOf("Smite: Critical"), "|", E.srcName
 console.log("kept on the Effect:", src("module/effects.mjs").includes("srcName: srcNameOf(origin.srcName)"), "| given by the Action, the damage cards and the areas:", src("module/actions.mjs").includes("srcName: item.name") && src("module/ccdamage.mjs").includes('srcName: s.name ?? ""') && src("module/damage.mjs").includes('srcName: f.name ?? ""') && src("module/areafx.mjs").includes('srcName: area.name ?? ""'));
 console.log("the dock shows it on hover:", src("module/effects.mjs").includes('panel.addEventListener("pointerover"'), "| its look:", src("styles/overlays.css").includes(".twod12-fxtip .ft-ln"));
 
-console.log("--- the Show conditions button (condline.mjs addCondTool)");
-const C = await import(ROOTURL + "module/condline.mjs");
-const v14 = { tokens: { tools: { select: {}, target: {} } } };
-C.addCondTool(v14);
-const t = v14.tokens.tools[C.COND_TOOL];
-console.log("V14 controls:", t.title, "|", t.icon, "| toggle:", t.toggle, "| order:", t.order, "| off at first:", t.active, C.condLineShown());
-const v13 = [{ name: "token", tools: [] }]; C.addCondTool(v13); C.addCondTool(v13);
-console.log("an array of controls, added once:", v13[0].tools.filter(x => x.name === C.COND_TOOL).length);
+console.log("--- Show Conditions: a row of the 2d12 Tools drawer beside Show Flanking (v0.0.625, Lucas: \"Do the flank overlay one\")");
+const C = await import(ROOTURL + "module/condline.mjs"), TB = await import(ROOTURL + "module/toolbox.mjs");
+const rows = TB.toolboxGroups({ active: { cond: true } })[0].items;
+console.log("the Map Overlays rows:", rows.map(r => `${r.label}${r.on ? " (on)" : ""}`).join(" | "), "| no button of its own:", !src("module/condline.mjs").includes("getSceneControlButtons"), "| off at first:", C.condLineShown());
 console.log("Alt no longer draws it:", !src("module/condline.mjs").includes('ev.key === "Alt"'), "| the drag preview keeps Alt:", src("module/move.mjs").includes('isModifierActive?.("Alt")'));
+
+console.log("--- v0.0.625 (the checklist on v0.0.624): the HUD's Distance on its own label, the Lingering window's first name, the settings window's width");
+const HV = await import(ROOTURL + "module/hudview.mjs");
+console.log(HV.lineHtml({ id: "j", name: "Judge", dist: "6 sq.", stamps: [{ ap: 0, label: "0 AP" }, { ap: 1, label: "1 AP" }] }).replace(/<span class="hb-sts">.*?<\/span><\/div>$/, "…"));
+console.log("the roll line no longer carries it:", !src("module/hud.mjs").includes("if (dist) bits.push(dist);"), "| the window names her first name:", src("module/conditions.mjs").includes('bleedModel(st, firstName(actor?.name ?? ""))'));
+const SU = await import(ROOTURL + "module/settingsui.mjs");
+console.log("settings width: 779 on 1920:", SU.settingsWidth(779, 1920), "| 1000 kept:", SU.settingsWidth(1000, 1920), "| a small screen:", SU.settingsWidth(600, 800));

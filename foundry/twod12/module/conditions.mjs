@@ -12,7 +12,7 @@ import { evalFormula, refValues } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
 import { esc } from "./roll.mjs";
 import { TWOD12 } from "./config.mjs";
-import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
+import { deleteEffects, firstName } from "./util.mjs";   // v0.0.614: only the effects still there
 const F = "twod12";
 const tokenOf = a => a?.token?.object ?? a?.getActiveTokens?.()[0] ?? null;
 const actorOf = d => (d?.documentName === "Actor" ? d : d?.actor ?? null);
@@ -236,9 +236,9 @@ async function bleedWindow(item, actor) {
   if (!globalThis.foundry?.applications?.api?.ApplicationV2) return st;
   const { pickWith } = await import("./pickwindow.mjs");
   return pickWith({
-    title: `Lingering: ${actor?.name ?? ""}`,
+    title: `Lingering: ${firstName(actor?.name ?? "")}`,   // v0.0.625 (Lucas, lingering-sentence: "It looks bad with long names"): the first name
     compact: true,
-    model: () => bleedModel(st, actor?.name ?? ""),
+    model: () => bleedModel(st, firstName(actor?.name ?? "")),
     input: (field, value) => {
       if (field === "dmg") st.dmg = String(value).trim(); if (field === "sub") st.sub = value; if (field === "dc") st.dc = Math.max(1, Math.trunc(Number(value)) || 13);
       if (field === "attrs") st.attrs = value === "mi/ap" ? ["mind", "appeal"] : ["body", "instinct"]; if (field === "pool") st.pool = value;

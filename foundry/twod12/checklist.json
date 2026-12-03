@@ -1,41 +1,15 @@
 {
  "groups": [
   {
-   "name": "Hiding",
-   "items": [
-    {
-     "id": "hide-rows",
-     "v": "v0.0.621",
-     "title": "Hide's chat card, one row per result",
-     "do": "In a combat, **Kaela** stands behind a wall from the **Orc Warrior** and Durgan, in sight of Aveline, and uses Hide on them all. Then move the Orc Warrior so it sees Kaela.",
-     "expect": "A Hide card: \"Kaela\" under the title, then a ruled row \"Unsensed to: Orc, Durgan\" and one \"Hidden to\" or \"No effect on: Aveline\", not one long line. When the orc sees her, a second Hide card has the row \"Ends against: Orc (sees it without High Cover)\". Kaela is never listed as hidden from herself.",
-     "rev": 1
-    }
-   ]
-  },
-  {
    "name": "The HUD",
    "items": [
     {
      "id": "hud-range-tabs",
-     "v": "v0.0.621",
-     "title": "The HUD's lines show the Distance, its tabs no count",
-     "do": "Select **Aveline**, then an **Orc Warrior**, and look at the HUD's Actions, Basic and Reactions tabs.",
-     "expect": "The tabs read only their names (no number beside them). Under each Action's name, its line also shows its Distance as the card does (\"Weapon +2 vs AD · 1 sq. · Strike\"; a Weapon Action its weapon's Range; Self where the card says Self).",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "The roll dialog",
-   "items": [
-    {
-     "id": "roll-mode-v14",
-     "v": "v0.0.620",
-     "title": "The roll mode with no deprecation warning",
-     "do": "Open the console (F12). **Aveline** uses Judge from the HUD; in the roll dialog pick \"Private GM Roll\" (or its V14 name) and roll.",
-     "expect": "The dialog's mode list shows Foundry's message modes, starting on the chat's current one; the Action's card is whispered to the GM; the console has no \"rollModes is deprecated\" or \"applyRollMode is deprecated\" lines.",
-     "rev": 1
+     "v": "v0.0.625",
+     "title": "The HUD's lines show the Distance",
+     "do": "Select **Aveline** and look at the HUD's Actions tab (Judge, Smite, Lay On Hands), then the Basic tab; hover a line.",
+     "expect": "Each line shows its Distance in small grey at the right, before its AP (\"1 sq.  0/1\"; a Weapon Action its weapon's Range; Self where the card says Self); hovering the line shows its AP buttons in their place, as before. The tabs read only their names.",
+     "rev": 2
     }
    ]
   },
@@ -52,32 +26,11 @@
     },
     {
      "id": "lingering-sentence",
-     "v": "v0.0.622",
-     "title": "The Lingering window is its rule as a sentence",
-     "do": "Select the **Orc Warrior**, open Foundry's token HUD (right-click the token), and put Lingering on it from the conditions.",
-     "expect": "The window reads \"At the end of each of its turns, Orc Warrior takes [1] [(no type)] damage to [the Save's pool] ([V] Vigor). A Shake Off ends it with a [Body / Instinct] Save against DC [13].\" Change the Save to Mind / Appeal: the grey \"([R] Resolve)\" follows; pick a pool and it goes. Empty the damage: Apply turns off and the footer says \"Write the damage\". Apply: the orc has the Lingering you wrote.",
-     "rev": 1
-    },
-    {
-     "id": "dock-tip",
-     "v": "v0.0.622",
-     "title": "The Effect dock's hover card",
-     "do": "**Aveline** uses Judge on an **Orc Warrior**; select the orc and hover its Effects in the column beside the chat. Then put Prone on it from the token HUD and hover that.",
-     "expect": "To the left of the column, a small card: the Effect's name with its time left at the right, its text, then ruled lines: Ends (every way it ends), From (\"Aveline · Judge\"), With (for an Effect another brought). Prone by hand shows no From line's Action. It goes when the mouse leaves; clicks on the icon work as before.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Reactions and Judge",
-   "items": [
-    {
-     "id": "judge-down-line",
-     "v": "v0.0.621",
-     "title": "The Skip button on the \"went down\" card",
-     "do": "In a combat, **Aveline** Judges an **Orc Warrior**; bring it to 0 Health and look at the card that comes, before clicking anything.",
-     "expect": "Skip is as tall as the Judge button beside it (not taller), and narrow; clicking Judge still turns the card into one short line.",
-     "rev": 3
+     "v": "v0.0.625",
+     "title": "The Lingering window with a long name",
+     "do": "Select **Aveline**, open Foundry's token HUD (right-click the token), and put Lingering on her from the conditions.",
+     "expect": "The title reads \"Lingering: Aveline\" and the sentence \"At the end of each of its turns, Aveline takes [1] ...\" (her first name, not \"Aveline (Human Paladin, Smite, level 1)\"). Apply still gives her the Lingering you wrote.",
+     "rev": 2
     }
    ]
   },
@@ -86,19 +39,24 @@
    "items": [
     {
      "id": "cond-overlay",
-     "v": "v0.0.622",
-     "title": "The Show conditions button",
-     "do": "Put Slowed 2 and Prone on the **Orc Warrior** and Vulnerable 1 on **Durgan**. In the token controls (left bar), click the new \"Show conditions\" button (a tags icon). Hold Alt; let go. Click the button again.",
-     "expect": "While the button is lit, a dark plate under each token with conditions reads them (\"Slowed 2 · Prone\"); a new condition shows at once. Holding Alt shows only Foundry's names, not the plates. Clicking again hides them. Dragging a token with Alt held still shows the drag preview.",
-     "rev": 1
-    },
+     "v": "v0.0.625",
+     "title": "Show Conditions, a row beside Show Flanking",
+     "do": "Put Slowed 2 and Prone on the **Orc Warrior**. Open the 2d12 Tools drawer (the token controls' compass button) and click \"Show Conditions\", under Show Flanking. Hold Alt; let go. Click the row again.",
+     "expect": "There is no separate tags button in the token controls any more. While the row says ON (and the 2d12 Tools button is lit), a dark plate under the orc reads \"Slowed 2 · Prone\"; holding Alt shows only Foundry's names. Clicking again turns it off.",
+     "rev": 2
+    }
+   ]
+  },
+  {
+   "name": "Windows",
+   "items": [
     {
-     "id": "wall-tolerance",
-     "v": "v0.0.621",
-     "title": "The Wall tolerance at 15 by default",
-     "do": "In a new world, open Configure Settings, System, Combat. Then select **Aveline**, target an **Orc Warrior**, and turn on the Line of Effect lines.",
-     "expect": "\"Wall tolerance (Cover)\" reads 15; the faint inner square in the orc's square sits a little further in than before (15 % of the square).",
-     "rev": 3
+     "id": "settings-width",
+     "v": "v0.0.625",
+     "title": "The settings window opens wide enough",
+     "do": "As the GM, open Configure Settings and pick 2d12 System; open Combat & Automation.",
+     "expect": "The window opens wide enough that every row's switch, slider and list is inside it (no cut-off at the right edge) without resizing it. Making it narrower wraps the controls under their label instead of cutting them.",
+     "rev": 1
     }
    ]
   }

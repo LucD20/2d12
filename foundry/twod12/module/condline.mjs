@@ -47,23 +47,12 @@ function drawOne(t) {
 function drawAll() { if (!shown || !canvas?.ready) return; for (const t of canvas.tokens?.placeables ?? []) { try { drawOne(t); } catch (e) { /* that token: none */ } } }
 const set = on => { if (on === shown) return; shown = on; if (on) drawAll(); else clear(); };
 
-/** v0.0.621 (Lucas picked mockup overlay-toggle A: "Conditions overlay: A"): a button of its own in the token controls, "Show conditions", in the
- *  place of holding Alt. Lit while on; it stays on (for this user) until clicked again. Holding Alt no longer draws the plates (the drag preview keeps Alt). */
-export const COND_TOOL = "twod12-conditions";
+/** v0.0.622 (Lucas picked mockup overlay-toggle; v0.0.625, cond-overlay: "I thought I selected the one that was with the Flanking overlay. Do the
+ *  flank overlay one"): a row of the 2d12 Tools drawer, "Show Conditions", beside Show Flanking (toolbox.mjs), in the place of holding Alt. It stays on
+ *  (for this user) until clicked again. Holding Alt no longer draws the plates (the drag preview keeps Alt). */
 export const condLineShown = () => shown;
-export function addCondTool(controls) {
-  const tool = { name: COND_TOOL, title: "Show conditions", icon: "fa-solid fa-tags", toggle: true, active: shown, visible: true, onChange: (ev, active) => set(!!active) };
-  if (Array.isArray(controls)) {
-    const tc = controls.find(c => c.name === "token");
-    if (tc && !tc.tools.some(x => x.name === COND_TOOL)) tc.tools.push({ ...tool, onClick: active => set(typeof active === "boolean" ? active : !shown) });
-    return;
-  }
-  const tc = controls?.tokens ?? controls?.token;
-  if (!tc?.tools) return;
-  tc.tools[COND_TOOL] = { ...tool, order: Object.keys(tc.tools).length + 1 };
-}
+export const toggleCondLine = on => set(!!on);
 export function registerCondLine() {
-  Hooks.on("getSceneControlButtons", controls => { try { addCondTool(controls); } catch (e) { console.warn("twod12 | conditions button", e); } });
   // while it is shown, a change redraws it
   for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(h, () => { if (shown) queueMicrotask(drawAll); });
   Hooks.on("refreshToken", t => { if (shown) { try { drawOne(t); } catch (e) { /* none */ } } });   // that token only (its name plate may have moved)

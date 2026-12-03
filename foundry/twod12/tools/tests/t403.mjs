@@ -20,7 +20,7 @@ console.log("--- the HUD");
 const C = await import(ROOTURL + "module/config.mjs"), S = await import(ROOTURL + "module/sheetmodel.mjs");
 const d = it => S.distanceShort(C.distanceText(it));
 console.log("6:", d({ distance: "6" }), "| Self:", d({ distance: "Self" }), "| none:", d({ distance: "" }));
-console.log("the line carries it:", src("module/hud.mjs").includes("const dist = hudDistance(it,"), "| the tabs show no count:", !src("module/hudview.mjs").includes("t.count"));
+console.log("the line carries it:", src("module/hud.mjs").includes("dist: hudDistance(it,"), "| the tabs show no count:", !src("module/hudview.mjs").includes("t.count"));
 
 console.log("--- the Skip button and the Wall tolerance");
 console.log("Skip drops Foundry's button height:", /\.cc-trig-skip \{[^}]*height: auto;[^}]*min-height: 0;/.test(src("styles/cards-chat.css")), "| default 15:", src("module/twod12.mjs").includes("step: 1 }, default: 15 }") && src("module/cover.mjs").includes("const INSET_DEFAULT = 0.15;"));
