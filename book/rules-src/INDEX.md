@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-species.md | Species | species |  | 0.9 | 34 |
 | 12-paladin.md | Paladin | paladin |  | 3.6 | 94 |
 | 13-archer.md | Archer | archer |  | 3.9 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 32.1 | 375 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 32.4 | 375 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
 
@@ -344,7 +344,7 @@ Open (to be decided) boxes: 19: "Levels 1 to 3 are written. Level 4 (the Apex an
 - 355:   ### Orc Warrior
 - 365:   ### Ogre Chieftain
 
-Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 187: "Not rebuilt yet: the numbers of Stages 1, 2 and 3."; 228: "Disarming and breaking weapons are not written yet."; 275: "The old points engine, the price of a Frequency and the best-turn chec"
+Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 187: "Not rebuilt yet: the numbers of Stages 1, 2 and 3; how a creature of a"; 228: "Disarming and breaking weapons are not written yet."; 275: "The old points engine, the price of a Frequency and the best-turn chec"
 
 ## 15-gear.md: Gear
 

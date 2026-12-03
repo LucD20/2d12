@@ -159,7 +159,7 @@ A creature can move off its rank's default with **ratings**: each property below
 | Speed | 4 | 5 | 6 | ±5% |
 
 - **Its CV follows its ratings:** add up the percentages of its steps (+ for a step up, − for a step down) and change the rank's CV by the total, rounded to 5. A creature with Health High and damage Low keeps its rank's CV: what it gains in staying power it loses in harm. Moving a point from one Defense to the other is +2% and −2%: nothing.
-- **Speed past High or under Low:** each point of Speed past 6 is another step up (Speed 7: +10%), each point under 4 another step down. Flying, climbing, burrowing and teleporting are not Speed: they are Features, priced as what a creature adds (below).
+- **Speed past High or under Low:** each point of Speed past 6 is another step up (Speed 7: +10%), each point under 4 another step down. **A creature's Speed is 3 to 8** (−10% to +15%); faster than that is a different way of moving, a Feature. Flying, climbing, burrowing and teleporting are not Speed: they are Features, priced as what a creature adds (below).
 - **Damage ×** multiplies the average of every damage line on its cards, its riders' damage included. Keep the line's dice and move its flat number by the difference, rounded (an exploding 1d10! averages about 6, a 1d12! about 7, a 1d10 5½, a 1d12 6½). Other dice are fine too, as long as the line's average lands on the number: a die a size smaller or larger, two dice for one, or dice alone with no flat number, which suits a [Power] Action (2d6 for 1 + 1d12).
 - **A Minion** has ticks, not Health: it takes the other ratings only.
 
@@ -185,7 +185,7 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 - **Mix roles in a fight:** enemies of one role make a flat fight.
 
 > [!tbd]
-> Not rebuilt yet: the numbers of Stages 1, 2 and 3.
+> Not rebuilt yet: the numbers of Stages 1, 2 and 3; how a creature of a higher level is priced (it has more Actions and Features, as a PC does, so what "Pricing what a creature adds" counts as extra changes with its level).
 
 ### Speed, Size and Steadiness
 
