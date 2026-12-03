@@ -20,13 +20,13 @@
 
 **DECIDED: Skill Talents are never used in a fight, and never mix with combat Talents.** **Corrected the same day (Lucas: "Skill Talents wont ever be used in combat, skills might still be used yes. Or you think its best not even mix skills?"):** the wall is the Skill Talents'; whether **skills** may be rolled in a fight is open (K0, below). Claude had first read the wall as covering skills too.
 
-**K0, open: may a skill be rolled in a fight?** Claude's proposal, the task line: **in a fight, a skill can be rolled for a task (a Check: climbing, opening, treating a Down ally, recalling what a creature is), never for an Action aimed at a creature, a Save, a Defense, Initiative or any number on an Action.** Shove, Trip, Demoralize, Hide and the Saves roll Attributes. The trap it avoids: Pathfinder 2e's Athletics (Trip, Shove, Grapple) and Intimidation (Demoralize), which make those skills a tax for every martial and pull the skill track into the combat budget. Under it Tend can take Medicine (a task on an ally, Chapter 6's note stands).
+**K0, DECIDED (Lucas, 2026-12-03): in a fight, a skill can be rolled for a task (a Check): climbing, opening, treating a Down ally, recalling what a creature is.** Claude's second line ("never for anything aimed at an enemy or defending against one") is dropped: Lucas, "this part will for sure confuse people 'well i am doing this that will be bad for the enemy so...' but the first line is good, and i think it is enough." **How the book reads it [Claude's assumption, to revert]:** a skill is added where a rule or a card calls for a Check; an Action's own roll, a Save and a Defense use what they name (an Attribute or a Modifier), so the line is drawn by the roll's kind, not by its intent. **Initiative stays an Attribute** (Chapter 5 calls it a Check; it starts the fight, it is no task). Tend's card will call for a Medicine Check (Chapter 6's note stands). The trap it keeps out: Pathfinder 2e's Athletics and Intimidation on Trip, Shove and Demoralize, a tax on every martial.
 
 ## 4. The order (Claude's proposal; one decision at a time)
 
 | # | The decision |
 |---|---|
-| K0 | **May a skill be rolled in a fight** (section 3) |
+| K0 | ~~May a skill be rolled in a fight~~ **decided:** for a task, a Check (section 3) |
 | K1 | **What a skill is:** a fixed list, a short list of broad skills, or player-written ones (backgrounds, "wises"); how many |
 | K2 | **A skill's number:** how it is made (Lucas's five directions), and how its Attribute is chosen at the moment of the Check (never locked) |
 | K3 | **How skill numbers grow** (T7's own track): when, how much, the cap |
