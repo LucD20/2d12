@@ -10,11 +10,11 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.2 | 132 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.2 | 67 |
-| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.2 | 103 |
+| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.4 | 103 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 39.7 | 261 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.3 | 82 |
-| 11-folk.md | Folk | folk |  | 0.9 | 34 |
+| 11-folk.md | Folk | folk |  | 1.0 | 36 |
 | 12-paladin.md | Paladin | paladin |  | 3.7 | 94 |
 | 13-archer.md | Archer | archer |  | 4.0 | 94 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 32.4 | 375 |
@@ -281,7 +281,7 @@ Open (to be decided) boxes: 28: "Nature's Poison subtype and Glamour's false dam
 
 - 6: ## Human
 - 17: ## Dwarf
-- 26: ## Elf
+- 27: ## Elf
 
 ## 12-paladin.md: Paladin
 

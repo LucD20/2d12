@@ -1,7 +1,7 @@
 <!-- doc: folk -->
 # Folk
 
-Your folk gives you Attribute changes, a **Vigor** and a **Resolve** bonus (added to your class's Health values: see [[Health Pool]]), a **Size**, a **Speed**, a **Reach** and a **Steadiness**.
+Your folk gives you Attribute changes, a **Vigor** and a **Resolve** bonus (added to your class's Health values: see [[Health Pool]]), a **Size**, a **Speed**, a **Reach**, a **Steadiness** and sometimes a **Sense**.
 
 ## Human
 
@@ -21,6 +21,7 @@ Both choices are made when you build the character; once you have taken your lev
 - **Speed:** 4
 - **Reach:** 1
 - **Steadiness:** 1
+- **Senses:** [[Sight Senses|Dim-light Sight]]
 - **Size:** Medium (3)
 
 ## Elf
@@ -30,4 +31,5 @@ Both choices are made when you build the character; once you have taken your lev
 - **Speed:** 6
 - **Reach:** 1
 - **Steadiness:** 0
+- **Senses:** [[Sight Senses|Dim-light Sight]]
 - **Size:** Medium (3)
