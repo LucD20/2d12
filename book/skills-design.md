@@ -45,6 +45,8 @@
 
 | # | The decision |
 |---|---|
-| A1 | **Do Arts come through skills?** (the gate) or stay with the class (the 2026-12-01 direction, `rules-backlog.md` "ARTS WILL LIKELY RETURN") |
+| A1 | ~~Do Arts come through skills?~~ **decided: B**, through skills and through species (below) |
 | A2 | **How a gate opens:** a threshold, or one Art per point invested |
 | A3 | **What species get:** their own upgrades, their own Arts, their own Talents |
+
+**A1, DECIDED (Lucas, 2026-12-03: "B. Arts can also be small passives I think, we will see."):** Arts have two doors, **skills and species**. A skill's gate opens a pick from that skill's Art list; a species has a short Art list of its own (how and when it opens: A3). **The rule that keeps the wall (Claude's proposal, taken with B): an Art never rolls the skill's number**; it rolls what its card names, as any Action, so raising a skill gives more Arts to choose from, never a better Art. **Knowledge opens no Arts** (its subjects are player-written; it stays the background) [Claude's assumption, to revert]. **An Art may be a small passive, not only an Action** (Lucas: "we will see"); a passive Art still follows T1 (never a bare number) and T19. This replaces the 2026-12-01 direction that a class gives Arts (`rules-backlog.md`, "ARTS WILL LIKELY RETURN").
