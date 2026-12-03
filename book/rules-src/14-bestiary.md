@@ -137,7 +137,7 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 
 ## An NPC's numbers
 
-**A creature changes its rank's default inside the totals.** It can move Health between its Vigor and its Resolve, the total held (neither below a third of the total, as for a PC), and a point between its Armor Defense and its Ward Defense, the total held. Its Attributes are chosen for the creature. The one exception: a fast creature can give up a Defense point or some Health, and a slow one can gain Health (see [[Speed, Size and Steadiness]]).
+**A creature changes its rank's default inside the totals.** It can move Health between its Vigor and its Resolve, the total held (neither below a third of the total, as for a PC), and a point between its Armor Defense and its Ward Defense, the total held. Its Attributes are chosen for the creature. Beyond that, its [[Ratings|ratings]] move it off the default, and its CV with them.
 
 - **Its Health Pool** is its Vigor and Resolve added together.
 - **Its Attributes** (Body, Mind, Appeal, Instinct) are for its Checks, its Saves and its Attribute DCs (11 + the Attribute); they don't change its Health, its Defenses or its Modifiers.
@@ -146,25 +146,27 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 
 ### Ratings
 
-A creature can move off its rank's default with **ratings**: each of its Health, its damage, its Defenses, its Modifiers and its Speed is **Low, Moderate or High**. Moderate is the rank's default.
+A creature can move off its rank's default with **ratings**: each property below is **Low, Moderate or High**. Moderate is the rank's default; leave Moderate whatever the creature's idea doesn't touch.
 
-| Rating | Health | Damage | Both Defenses | Both Modifiers | Speed |
-|---|---|---|---|---|---|
-| Low | ×0.8 | ×0.8 | −1 | −1 | 4 |
-| Moderate | the rank's | the rank's | the rank's | the rank's | 5 |
-| High | ×1.25 | ×1.25 | +1 | +1 | 6 |
-| **Its CV, for each step from Moderate** | **×1.12 up, ÷1.12 down** | **×1.12 up, ÷1.12 down** | **×1.045 up, ÷1.045 down** | **×1.065 up, ÷1.065 down** | **×1.05 up, ÷1.05 down** |
+| Property | Low | Moderate | High | Its CV, a step |
+|---|---|---|---|---|
+| Health | ×0.8 | the rank's | ×1.25 | ±12% |
+| Damage | ×0.8 | the rank's | ×1.25 | ±12% |
+| Armor Defense | 12 | 13 | 14 | ±2% |
+| Ward Defense | 12 | 13 | 14 | ±2% |
+| Arms Modifier | +1 | +2 | +3 | ±3% |
+| Power Modifier | +1 | +2 | +3 | ±3% |
+| Speed | 4 | 5 | 6 | ±5% |
 
-- **Its CV follows its ratings:** the rank's CV multiplied by each step's price, rounded to 5. A creature with Health High and damage Low keeps its rank's CV: what it gains in staying power it loses in harm.
-- **One Defense or one Modifier moved alone** (a point on its Armor Defense only) is half a step.
-- **Speed past High or under Low:** each point of Speed past 6 is another step up, each point under 4 another step down (Speed 7 is two steps up). Flying, climbing, burrowing and teleporting are not Speed: they are Features, priced as what a creature adds (below).
+- **Its CV follows its ratings:** add up the percentages of its steps (+ for a step up, − for a step down) and change the rank's CV by the total, rounded to 5. A creature with Health High and damage Low keeps its rank's CV: what it gains in staying power it loses in harm. Moving a point from one Defense to the other is +2% and −2%: nothing.
+- **Speed past High or under Low:** each point of Speed past 6 is another step up (Speed 7: +10%), each point under 4 another step down. Flying, climbing, burrowing and teleporting are not Speed: they are Features, priced as what a creature adds (below).
 - **Damage ×** multiplies the average of every damage line on its cards, its riders' damage included. Keep the line's dice and move its flat number by the difference, rounded (an exploding 1d10! averages about 6, a 1d12! about 7, a 1d10 5½, a 1d12 6½). Other dice are fine too, as long as the line's average lands on the number: a die a size smaller or larger, two dice for one, or dice alone with no flat number, which suits a [Power] Action (2d6 for 1 + 1d12).
+- **A Minion** has ticks, not Health: it takes the other ratings only.
 
 | A Standard's Basic attack | Low (×0.8) | Moderate | High (×1.25) |
 |---|---|---|---|
 | Tier 2 | 1d10! | 1 + 1d10! | 3 + 1d10! |
 | Tier 3 | 4 + 1d12! | 7 + 1d12! | 11 + 1d12! |
-- **A Minion** has ticks, not Health: it takes the damage, Defense, Modifier and Speed ratings only.
 
 ### Roles
 
@@ -183,7 +185,7 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 - **Mix roles in a fight:** enemies of one role make a flat fight.
 
 > [!tbd]
-> Not rebuilt yet: the numbers of Stages 1, 2 and 3; Speed's price (×1.05 a step) is a placeholder until it is measured on today's rules; until then the Grave Wisp (Speed 6, which the table prices at 55) keeps CV 50.
+> Not rebuilt yet: the numbers of Stages 1, 2 and 3; the Grave Wisp (Speed 6, which the ratings price at 55) keeps CV 50 for now.
 
 ### Speed, Size and Steadiness
 
@@ -311,10 +313,10 @@ The steps below take a creature from an idea to its stat block. Each step is fol
 > [!example]
 > The wolf has one Feature and no Reaction, its Round Action is the reference and its rider rarely lands: nothing to add.
 
-**7. Work out its CV.** The rank's CV, times each rating step's price, times what step 6 added; round to 5.
+**7. Work out its CV.** Add up its ratings' percentages and change the rank's CV by the total; then apply what step 6 added; round to 5.
 
 > [!example]
-> 50 ÷ 1.12 (Health Low) × 1.045 (Defenses High) × 1.05 × 1.05 (Speed 7) = 51.4: **CV 50**. What it gains in Speed and Defenses it gives back in Health: it costs a Grunt's place.
+> Health Low −12%, Armor Defense High +2%, Ward Defense High +2%, Speed 7 +10%: a total of +2%. 50 + 2% = 51: **CV 50**. What it gains in Speed and Defenses it gives back in Health: it costs a Grunt's place.
 
 **The wolf:**
 
