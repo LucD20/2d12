@@ -4,12 +4,12 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.5 | 327 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.7 | 327 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 38.0 | 390 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 51.6 | 528 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 13.6 | 235 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.2 | 132 |
-| 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.0 | 64 |
+| 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.2 | 67 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.2 | 103 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 39.7 | 261 |
@@ -201,9 +201,9 @@ Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: f
 ## 06-basic-actions.md: Chapter 6: Basic Actions
 
 
-Action cards: Advance (6, Basic Action, At-will); Aid (8, Basic Action, Round); Basic Attack (10, Basic Action, At-will); Break Free (12, Basic Action, At-will); Charge (14, Basic Action, Round); Crawl (16, Basic Action, At-will); Demoralize (18, Basic Action, Round); Evade (20, Basic Action, At-will); Feint (22, Basic Action, Round); Fists (24, Basic Action, At-will); Haul (26, Basic Action, Round); Hide (28, Basic Action, Turn); Interact (30, Basic Action, At-will); Lean (32, Basic Action, At-will); Point Out (34, Basic Action, At-will); Regrip (36, Basic Action, At-will); Release (38, Basic Action, At-will); Reload (40, Basic Action, At-will); Relocate (42, Basic Action, At-will); Seek (44, Basic Action, At-will); Shake Off (46, Basic Action, At-will); Shove (48, Basic Action, Round); Sneak (50, Basic Action, Round); Stand (52, Basic Action, At-will); Steel Yourself (54, Basic Action, Round); Tend (56, Basic Action, At-will); Trip (61, Basic Action, Round); Tumble (63, Basic Action, At-will)
+Action cards: Advance (6, Basic Action, At-will); Aid (8, Basic Action, Round); Basic Attack (10, Basic Action, At-will); Break Free (12, Basic Action, At-will); Charge (17, Basic Action, Round); Crawl (19, Basic Action, At-will); Demoralize (21, Basic Action, Round); Evade (23, Basic Action, At-will); Feint (25, Basic Action, Round); Fists (27, Basic Action, At-will); Haul (29, Basic Action, Round); Hide (31, Basic Action, Turn); Interact (33, Basic Action, At-will); Lean (35, Basic Action, At-will); Point Out (37, Basic Action, At-will); Regrip (39, Basic Action, At-will); Release (41, Basic Action, At-will); Reload (43, Basic Action, At-will); Relocate (45, Basic Action, At-will); Seek (47, Basic Action, At-will); Shake Off (49, Basic Action, At-will); Shove (51, Basic Action, Round); Sneak (53, Basic Action, Round); Stand (55, Basic Action, At-will); Steel Yourself (57, Basic Action, Round); Tend (59, Basic Action, At-will); Trip (64, Basic Action, Round); Tumble (66, Basic Action, At-will)
 
-Open (to be decided) boxes: 58: "Tend is a playtest version (2026-11-21): it rolls Mind or Appeal again"
+Open (to be decided) boxes: 14: "Break Free, Tumble and Aid still write "Check" on their cards. Their r"; 61: "Tend is a playtest version (2026-11-21): it rolls Mind or Appeal again"
 
 ## 07-traits.md: Chapter 7: Traits
 

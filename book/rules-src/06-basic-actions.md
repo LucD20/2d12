@@ -11,6 +11,9 @@ Every creature can use these Actions, except that an NPC has no Basic Attack car
 
 @@CARD:Break Free@@
 
+> [!tbd]
+> **Break Free, Tumble and Aid still write "Check" on their cards.** Their roll is an [[Rolls|Attribute Action]] roll, which counts [[Stage Increases]] (Lucas, 2026-12-03). The cards' words change together with Foundry's.
+
 @@CARD:Charge@@
 
 @@CARD:Crawl@@

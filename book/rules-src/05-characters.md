@@ -100,7 +100,7 @@ The levels are grouped in **Stages**: **Stage 0** is levels 1 to 3, **Stage 1** 
 
 At **Stage 1** (level 4) and again at **Stage 3** (level 12), choose **two different Attributes**: each gets a **Stage increase** of +1. You can choose the same Attribute at both Stages and become a specialist (two increases in it), or four different ones and become a generalist. The choice is permanent.
 
-**A Stage increase counts only on three things:** that Attribute's **Saves**, its **[[Rolls|Attribute Actions]]** (Shove, Trip) and its **[[Attribute DCs|Attribute DC]]**. It never counts on a Check (a skill Check, Break Free, Initiative) or on the Dying and Shattered Tables. An Attribute with its Stage increases is never above +4. Write them beside the Attribute: "Body +2 (+3)".
+**A Stage increase counts only on three things:** that Attribute's **Saves**, its **[[Rolls|Attribute Actions]]** (Shove, Trip) and its **[[Attribute DCs|Attribute DC]]**. It never counts on a Check (a skill Check, Initiative, the Wound rolls) or on the Dying and Shattered Tables. An Attribute with its Stage increases is never above +4. Write them beside the Attribute: "Body +2 (+3)".
 
 > [!example]
 > Jacob has Body +2. At level 4 he puts a Stage increase in Body and one in Mind, and at level 12 a second one in Body. From level 12 his Body Saves and his Shove roll +4 and his Body DC is 15, but climbing a wall is still an Athletics Check with Body +2 and his Athletics points.

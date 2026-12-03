@@ -101,12 +101,12 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 
 | Kind | What it is |
 |---|---|
-| **Check** | One Attribute Modifier against a DC: a "Body Check"; a skill Check adds a skill to it (see [[Skill Checks]]). A card can call for one inside an Action (Break Free, Tumble, Aid): that roll is a Check, not an Attribute Action. |
+| **Check** | One Attribute Modifier against a DC: a "Body Check"; a skill Check adds a skill to it (see [[Skill Checks]]). A Check is called for by the GM or by a rule (climbing, recalling, Initiative, the Wound rolls); **a roll a card makes with an Attribute is an Attribute Action roll**, even inside an Action (Break Free, Tumble, Aid), unless the card names a skill ("Medicine Check"). |
 | **Save** | A roll to resist something: an "Appeal Save" (see [[Saves]]). |
 | **Arms roll** | An Action with the Arms trait, and not the Signature or Save trait. It rolls your [[Arms, Power and Signature Modifiers\|Arms Modifier]]. |
 | **Power roll** | An Action with the Power trait, and not the Signature or Save trait. It rolls your Power Modifier. |
 | **Signature roll** | An Action with the Signature trait. It rolls your Signature Modifier. |
-| **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait, with its [[Stage Increases]]. |
+| **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait, with its [[Stage Increases]]. A roll a card makes inside an Action with an Attribute (Break Free, Tumble, Aid) is one too. |
 
 **A Check, a Save or a DC.** A **Check** is something you try: you choose to act, and roll to see how it goes. A **Save** is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it; you never choose to make one. When another creature acts against you with a roll of its own (a Shove), you don't roll: it rolls against your [[Attribute DCs|Attribute DC]]. What each Attribute's Saves resist: [[The Four Attributes]].
 
