@@ -1,0 +1,36 @@
+# Folk: the design record
+
+Started 2026-12-03 (Lucas: "lets go to Folk"). One decision at a time; every decision here with his words. The book: `rules-src/11-folk.md` (the Folk document). The research: `research/folk-design.md`.
+
+## 1. Lucas's words
+
+- "One thing people like is when species actually feel different. This only leave species having their own 'upgrade tree', or something." (2026-12-03, on Arts through skills)
+- "Species should be more than just numbers and dark sight or something, so each can have a selection of level 1 features. I worry about the problem of having to select between a skill feature and a species feature, but with the amount of options already, I dont think we can raise more." (A3, 2026-12-03)
+- "species one need to be very precise" (2026-12-03, on Strong Back)
+- The name: Folk (2026-12-03: "Rename now"). Rejected earlier: Race (its connotation), Ancestry.
+- The order after Folk: Skills and Folk into Foundry together (a skill tab, a Folk item sheet, a character creation window), then back to playtests (2026-12-03).
+
+## 2. What stands
+
+- **The numbers** (`11-folk.md`): Attributes (Human +1 to two of choice; Dwarf Body, Mind, Instinct +1, Appeal −1; Elf Mind, Appeal, Instinct +1, Body −1), a Health bonus of +5 split (Human 3 / 2 chosen, Dwarf Vigor 4 / Resolve 1, Elf Resolve 4 / Vigor 1), Speed (5, 4, 6), Reach 1, Steadiness (0, 1, 0), Size Medium. Every Folk nets +2 Attributes and +5 Health; the differences are trade-offs (the 2026-11-07 review, `rules-backlog.md`).
+- **A1** (`skills-design.md`): Arts come through skills and through Folk; an Art never rolls a skill's number; an Art can be a small passive.
+- **A2:** an Art at levels 3, 7, 11 and 15 (a trial): from the raised skill's list or the Folk's Art list.
+- **A3:** at level 1 each Folk offers a selection of features; the player picks one (a passive or an Action). His worry kept open: choosing between a skill Art and a Folk Art at the same moment.
+- **Knowledge** has no Art list: raising it offers the Folk's list only.
+- **The 2026-11-07 review's proposals** (`rules-backlog.md`, "CHAPTER 11 (SPECIES) REVIEW"): a signature trait for each Folk, a choice of 1 of 3 at level 1, Folk Talents later, the budget from the Bestiary's reserve, the budget written in the chapter, a check of Reach and Size for a future Small or Large Folk.
+- **The rules that bind any feature:** the least ambiguity in a fight (a Folk feature that works in a fight is exact); outside a fight, tools and open words; priced against the whole game, not today's roster; horizontal growth.
+
+## 3. The decisions, in order (Claude's proposal)
+
+| # | Decision |
+|---|---|
+| F1 | What a Folk is made of: the numbers, a signature trait, the level 1 selection, the Art list (and whether culture is split from the body, as Daggerheart's communities) |
+| F2 | The level 1 selection: how many choices, what kinds (passive, Action, out of a fight), the price |
+| F3 | The Folk Art list: how it differs from the level 1 selection; its size |
+| F4 | The three Folk's features, one Folk at a time |
+| F5 | More Folk (later): which, and the Small or Large checks |
+| F6 | The chapter, then Foundry with Skills (the Folk item sheet, the character creation window) |
+
+## 4. Decisions
+
+(none yet)
