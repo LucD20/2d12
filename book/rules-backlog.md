@@ -2,6 +2,12 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## PLAYTEST 25 (2026-12-03; questions only, nothing changed; the review: `book/playtest-25.md`)
+- [ ] **Speed 1 from Hindered and Strained (Lucas: "Avelina with Hindered and Strained has Speed 1, inteded?").** By the book, yes: Chapter 3's order (additions, then halving): Speed 5 − 2 = 3, halved, rounded down = 1 (the other order also gives 1 here). Lucas to say: keep, or soften (e.g. a creature's Speed changes stop at 2)?
+- [ ] **Burning Ground's numbers, a second data point:** 9 damage in two casts here (5 AP; each time one creature on placement, none entered after); playtests 24 and 25 together 23 in four casts. The PLAYTEST 23 item (3 + 1d6, a larger area) stands; Lucas to say: change now, or test against enemies that must cross it.
+- [ ] **Smite's 3 AP Version, a watch:** 39 on a Tier 3 (two Smite dice exploded); within rule 10 at low Escalation; at Escalation 4 its Tier 3 is 6 dice. Watch in the next fights; no change.
+- [ ] **Cinder Stride is untested:** Kaela's class lists only Fire Bolt and Burning Ground as her spells. Lucas to say: put it on her for the next playtest?
+
 ## STAYING IN AN AREA ISN'T ENTERING IT (Lucas, 2026-12-03: asked "An entering HT should deal damage at the end of the source's turn since it would be technically entering the area again right?", then "A": keep the book; the book, no Foundry change)
 - [x] **(2026-12-03: Chapter 3, Hazardous Terrain, the Entering pattern's line; no Foundry version: the code already does it)** Entering is moving into the area, or being in it when it appears; a creature that stays in it isn't entering it again at any turn's end (its source's included). Staying is the Turn pattern (the end of the creature's own turn). Written so the question doesn't come back.
 

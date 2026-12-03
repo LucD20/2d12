@@ -3,6 +3,18 @@
 Current version: **v0.0.630** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+## PLAYTEST 25 (2026-12-03, on v0.0.630; Lucas: "Dont make anything, organize the notes"; NOT BUILT; the review and the causes: `book/playtest-25.md` section 3)
+- [ ] **B1 The Grave Wisp moved 6, then "not enough AP to move", a new movement started, and the strip read "Move 5.74 sq"** (his screenshot). The movement left is a fraction (`move.mjs stripMove`): a path measured in fractions (the token off the grid, a Small token's offset?), and a second Advance started with squares left.
+- [ ] **B2 When initiative is rolled and he has to pick Judge, he can't select or target tokens until the Judge is done.** The start of the encounter's map pick holds every token click (`pickbar.mjs holdTokenClicks`); a waiting start-of-encounter question shouldn't (or should take only the clicks on the creatures it offers).
+- [ ] **B3 Hindered's hover card says "lasts until removed" even when it has a turn limit.** `durationText(e)` doesn't read an applied condition's `ends` (EoT) (`effects.mjs`, `actor-sheets.mjs`).
+- [ ] **B4 Quick Shots' 3 AP Version didn't apply Hindered (EoT) automatically.** The Version has `tiers` but no `fx` in `book/cards/stage0/archer.json`.
+- [ ] **B5 (the log) Aveline Judged Sylwen, an ally, twice** (round 3, the re-Judge after the wisp went Down): the pick must offer only enemies.
+- [ ] **B6 (the log) "Sylwen takes 2 Vigor" inside Grave Wisp 1's turn, no source** (her Lingering's tick at the end of her turn, written in the next turn?); **Grave Wisp 1's Dying Flare with no target and no Save**; **the start of the encounter's Judges with no target**; **Orc Warrior 3's "Advance 10"** with Speed 5 (two Advances as one, or the 3 AP Burning Ground's Difficult Terrain not counted).
+- [ ] **I1 Automate Hide's Tier 3 "1 Bane, 1 round"** (each observer: 1 Bane on its Seek and Point Out against the hider, 1 round; `hide.mjs` says "by hand"). EFFECTS-PROTOCOL audit first: a Bane on two named Actions against one creature may need a gate option.
+- [ ] **I2 The Shake Off rolls the Save at once** (now: Shake Off, the chat card, then the roll): one click opens the roll (or rolls, with the HUD's skip-the-dialog) and posts the Save card.
+- [ ] **I3 "Re-judge" in the Situational tab** (Judge's 0R when the Judged creature goes Down), as the start of the encounter's Judge is.
+- [ ] **I4 The Situational tab from data, not one block at a time** (Lucas: "Are you placing thing on the situational tab one by one? hardcoded?"; yes, mostly: `hud.mjs`). Proposal for Lucas (`book/playtest-25.md` section 4, question 1): a "Situational" option on an Action with a "When it works" gate; an EFFECTS-PROTOCOL extension, step by step with him.
+
 ## THE CHECKLIST ON v0.0.624 (2026-12-03; 9 tests: 5 pass, deleted; 4 fail)
 - [x] **(v0.0.625: `hudview.mjs` `.h3-dist`, its own label; test hud-range-tabs Rev 2)** **hud-range-tabs: "Still dont show distance."** v0.0.621 put it in the line's roll text, which the HUD hides.
 - [x] **(v0.0.625: `firstName`; test lingering-sentence Rev 2)** **lingering-sentence: "It looks bad with long names."**
