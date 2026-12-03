@@ -2,6 +2,10 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## TALENTS AND PROGRESSION (2026-12-03; the record: `book/talents-design.md` section 10, T18 and T19)
+- [x] **(DECIDED, Lucas 2026-12-03: "P1 A, P2 A"; the book: Chapter 5 "Hallmarks and Picks", "Leveling Up", "Talents", "Stages", the Glossary's Class upgrade, Chapters 12 and 13)** **Class upgrades, two at levels 4, 8 and 12; martial Surge uses come as class upgrades; the Stage Talent gone (level 4 gives an ordinary Talent).** Also fixed: the Stages table's "Weapon or Power Modifier" now "Arms or Power".
+- [ ] **The class upgrade lists** (the Paladin, the Archer; their Surge uses among them): not written.
+
 ## THE BESTIARY: SPEED'S RATING (2026-12-03; the record: `book/bestiary-design.md`, "Speed's rating, decision S1")
 - [x] **(DECIDED, Lucas 2026-12-03: "B"; the book: Chapter 14 "Ratings", "Roles", "Speed, Size and Steadiness", the Glossary's Rating)** **Speed is a fourth rating:** Low 4, Moderate 5, High 6, ×1.05 on the CV a step (a placeholder); each point past 6 or under 4 another step; flying, climbing, burrowing, teleporting are Features; Size and Steadiness stay free. "A fast creature pays with a downside" removed.
 - [x] **(DECIDED, Lucas 2026-12-03; the book: Chapter 14 "Ratings" and the new "Building a creature, step by step")** **Damage × multiplies a line's average** (keep the dice and move the flat number, or other dice with the same average; a [Power] Action can be dice alone), with the Standard's Basic attack at Low / Moderate / High; **the step-by-step guide** with a GM building a Wolf after each step (the record: bestiary-design.md, "Damage × and the step-by-step guide").

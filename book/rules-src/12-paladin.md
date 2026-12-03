@@ -26,7 +26,7 @@
 | 2 | Kindled Wrath (your Escalation hook) | an Encounter Pick, a Talent |
 | 3 | | a Skill Talent |
 
-Level 4 brings the Apex and the numbers of Stage 1 (see [[Stages]]); it is not written yet.
+Level 4 brings the Apex, two class upgrades and the numbers of Stage 1 (see [[Stages]]); it is not written yet.
 
 ## Level 1
 

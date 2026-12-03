@@ -68,7 +68,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <section class="band"><div class="wrap">
 <h1>Progression Map: two Paladins, levels 1 to 4</h1>
 <p class="lead">Aveline and Durgan share every class card and still play as different people by level 4. The class keeps the role; Talents, Skill Talents and the class's own upgrades carry the style. Each level adds one or two things to remember.</p>
-<p class="note">Built from the book's level list, Talent decisions T1 to T17 and magic decision 68. Every card marked "draft" is an example made for this map, not decided.</p>
+<p class="note">P1 and P2 decided (both A, 2026-12-03): class upgrades in sets of two at levels 4, 8 and 12; martial Surge uses come as class upgrades. Built from the book's level list, Talent decisions T1 to T17 and magic decision 68. Every card marked "draft" is an example made for this map, not decided.</p>
 <ul class="legend" id="legend"></ul>
 <div class="ladder" id="ladder"><div class="rung head"><div>Level</div><div>Aveline, the voice of her god</div><div>Durgan, the quiet one at range</div></div></div>
 <p class="note" style="margin-top:12px">Levels 5 to 8 repeat the pattern: a Skill Talent on 5 and 7, a Talent on 6, and level 8 opens Stage 2 (new numbers, a new set of class upgrades, a Talent). A Talent pick can deepen a Talent you have (its next rank) or widen (a new one), T12.</p>
@@ -100,7 +100,8 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-<h2>What this map asks you to decide</h2>
+<h2>What this map asked you to decide</h2>
+<p><b>Decided, 2026-12-03:</b> P1 A and P2 A, now in Chapter 5. <b>T19</b>, from your review of the drafts: a Skill Talent changes what a roll does (a wider result, a softer failure) and never removes the roll or what it costs; no ability simply knows, senses or works (Draw Steel's problem). The four Skill Talent drafts above were rewritten to it.</p>
 <div class="cols" id="qs"></div>
 <p class="note" style="margin-top:14px">Also found: Chapter 5's level 4 still says "a Stage Talent"; T6 made it an ordinary Talent. The book is fixed when the schedule is decided.</p>
 </div></section>
@@ -114,18 +115,18 @@ const levels=[
  {lv:1,sub:"Stage 0",a:[
    g("cls","Judge, Smite, Sworn Blade, Drawing Light","Every Paladin's four."),
    g("cls","Binding Light and Shield of Faith","Her Hallmarks: she roots the Judged foe and takes its blows for her allies."),
-   g("skl","Oathbinder","When a creature swears an oath to you by something it holds sacred, you know the moment it breaks it, wherever you are.",1)],
+   g("skl","Oathbinder","When you read whether someone means an oath they swear to you (the Instinct Check anyone can make), a Tier 3 also tells you what would make them break it.",1)],
   d:[g("cls","Judge, Smite, Sworn Blade, Drawing Light","Every Paladin's four."),
    g("cls","Lay On Hands and Rebuke","His Hallmarks: he mends, and burns the foe that moves near him."),
-   g("skl","Quiet Hands","Work done with your hands (a lock, a repair, a search, a dig) makes no sound anyone can hear. It takes as long as usual.",1)]},
+   g("skl","Quiet Hands","When you work quietly with your hands (a lock, a search, a dig), a Tier 1 still fails, but no one hears it fail.",1)]},
  {lv:2,sub:"Stage 0",a:[
    g("cls","Kindled Wrath, Word of Radiance","The Escalation hook, and her Encounter Pick: light that burns and pushes back the foes near her."),
    g("tal","Call to Yield","Round, 1 AP: a Bloodied enemy that hears you makes a Mind Save against your Appeal DC. Tier 1: it yields and leaves the fight; Tier 2: Dazed 1. A new verb: a fight ended by words.",1)],
   d:[g("cls","Kindled Wrath, Bulwark of Faith","The Escalation hook, and his Encounter Pick: a large Guard on an ally just before the blow lands."),
    g("tal","Thrown Oath","Your one-handed weapon can be thrown (4 squares) with your Basic Attack, and it is back in your hand at the end of your turn. A lifted limit: a melee Paladin who fights at range.",1)]},
  {lv:3,sub:"Stage 0",a:[
-   g("skl","Reader of Hearts","After a few minutes' talk with someone, ask the GM what they want most or fear most. Your Check's Tier decides how clear the answer is.",1)],
-  d:[g("skl","Stoneread","One minute's look tells you who built a wall or a tunnel, how old it is, and where it would give.",1)]},
+   g("skl","Reader of Hearts","When you read someone in a conversation (the Check anyone can make), a Tier 2 or 3 also tells you what they want most.",1)],
+  d:[g("skl","Stoneread","When you study a wall or a tunnel with a Check, each Tier tells you one thing more than it would, and a Tier 3 finds its hidden way or weak point, if it has one.",1)]},
  {lv:4,sub:"Stage 1",a:[
    g("cls","The Apex and Stage 1's numbers","The Apex (Escalation 6) and +1 to her Arms Modifier (+2 / +2), Health and Rally steps."),
    g("upg","Judge, two at once","One of your skeleton upgrades: Judge can name two creatures."),
@@ -144,7 +145,7 @@ const layers=[
  ["upg","Upgrades to the class's own cards, chosen from a list at each Stage","T3, your skeleton examples; nothing written"],
  ["srg","Something a martial spends Surge on","Decision 68 left it for the class pass; the review after T6 puts it among the class upgrades"],
  ["tal","Sets the style; any character takes any Talent","T1 to T17; four playtest cards drafted"],
- ["skl","Play outside a fight; nothing usable in one","T2's wall, T7; waits on Skills"]];
+ ["skl","Play outside a fight; changes what a roll does, never replaces the roll","T2's wall, T7, T19; waits on Skills"]];
 document.getElementById("layers").innerHTML=layers.map(([k,a,b])=>`<tr><td><span class="sq" style="--c:var(${L[k][1]})"></span>${L[k][0]}</td><td>${a}</td><td>${b}</td></tr>`).join("");
 const kinds=[
  ["A new verb","an Action or Reaction nobody has","Overwatch: shoot an enemy that steps next to an ally; Call to Yield"],

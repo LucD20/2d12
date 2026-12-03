@@ -38,6 +38,7 @@
 | [[Overcast\|**Carry**]] | An Overcast stretch: +2 squares to a spell's Distance, for 1 Surge and a School rank above the spell's own. |
 | [[Charge\|**Charge**]] | A Basic Action (2 AP, Round): Advance in a straight line at least 3 squares toward a creature, then make a Basic Attack against it with a Melee weapon. |
 | [[Checks\|**Check**]] | A roll of one Attribute Modifier against a DC (13 unless stated). |
+| [[Hallmarks and Picks\|**Class upgrade**]] | A change to one of your class's own cards (a new Version, a wider reach, a second target), chosen two at a time from your class's list at levels 4, 8 and 12; some are spent with Surge. |
 | [[Senses\|**Clear**]] | You perceive the creature well: no penalty either way. |
 | [[Collision\|**Collision**]] | Where a Forced Movement stops when something blocks the destination the origin chose; the unused squares hurt. Nothing collides with a Prone, an Unconscious or a dead creature: the movement passes through its space. Such a creature, when moved, still collides; a creature the Action just killed is still moved. |
 | [[Building an encounter\|**Combat Value (CV)**]] | What an NPC counts for in an encounter: Minion 30, Grunt 50, Standard 100, Elite 200. The [[The Encounter Score\|Encounter Score]] turns it into a fight's difficulty. |
@@ -212,7 +213,6 @@
 | [[Size\|**SR**]] | Size Rank: a creature's Size as a number from 1 (Tiny) to 7 (Titanic). Medium is SR 3. |
 | [[Stacking\|**Stacking**]] | Bonuses don't add up: for each value (Guard included) use the highest bonus and the highest penalty. "Increase by N", Boons and Banes (up to the limit of their name), named bonuses (Field, Pressure, Support: different names add, the same name keeps the highest), Slowed increases and damage reductions do add up. |
 | [[Stages\|**Stage**]] | A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, Rally Points; never your Attributes). |
-| [[Stages\|**Stage Talent**]] | The Talent of levels 4, 8 and 12, the first level of Stages 1, 2 and 3. |
 | [[Staggered\|**Staggered**]] | You can't use Reactions. |
 | [[Standards\|**Standard**]] | An NPC rank with CV 100, the unit: one PC's worth (a normal fight has three for every four PCs); Health 50 by default. |
 | [[The Start of the Encounter\|**Start of the encounter**]] | After Initiative and before the first turn: abilities that happen then resolve one at a time, in turn order, which the GM can change. It lasts until the first creature uses an Action or ends its turn. |

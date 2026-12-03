@@ -332,3 +332,12 @@ The four PCs (Foundry's compendium, level 1 and level 4): **Aveline** (Human Pal
 - **P2, where martial Surge comes in:** A, through class upgrades from level 4 (Claude's pick) or B, at level 2 with the Escalation hook.
 - **Then:** Skills and level 1's Skill Talent (D3); martial Surge uses and the class upgrades' list; level 2 combat Talents.
 - **Found:** Chapter 5's level list still says "a Stage Talent" at level 4; T6 made it an ordinary Talent (fixed in the book with P1).
+
+**Answered (Lucas, 2026-12-03: "P1 A, P2 A"):**
+
+| # | Decided | Lucas's words |
+|---|---|---|
+| T18 | **The schedule of class upgrades (P1, A): two at a time at levels 4, 8 and 12**, chosen from the class's list (T3). Level 4 is the Apex, two class upgrades, a Talent (T6: no more "Stage Talent") and Stage 1's numbers; the levels between give one pick each (a Skill Talent on odd levels, a Talent on even). **Martial Surge (P2, A): a martial class's Surge uses come as class upgrades, from level 4** (some upgrades are spent with Surge); Stage 0 has none. Settles magic decision 68's "the classes at their next pass". The book: Chapter 5 (the class list, the level list, Talents, the Stages table), the Glossary (Class upgrade; Stage Talent removed), Chapters 12 and 13's level 4 line. | "P1 A, P2 A" |
+| T19 | **No ability stops the dice or simply bypasses (Lucas's review of the map's drafts):** "the ideas are very good and flavorful, but some fall into the Draw Steel problem, having features that stop rolling dice completely or that bypasses stuff (like sense the supernatural from DS)." **A Skill Talent changes what a roll does (a wider result at a Tier, a softer failure, more from a Check anyone can make), never removes the roll or its cost;** no ability simply knows, senses or works. It is the "certainty" failure mode on record (`roleplay-skills.md`) and T2's "nothing simply lets you bypass", now a test for every Talent. **The drafts that broke it:** Oathbinder (you know when an oath breaks, anywhere), Quiet Hands (no sound, no roll), Stoneread (one look tells you); rewritten on the page to act on a Check (Reader of Hearts reworded the same way). | "some fall into the Draw Steel problem" |
+
+

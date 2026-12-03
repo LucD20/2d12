@@ -36,7 +36,7 @@ Lucas, 2026-12-03: level 1 first, completely set, before anything that starts at
 2. **Magic's playtest kit: done** (the Sorcerer: Fire Bloodline, `book/cards/sorcerer-redesign.md`; Foundry v0.0.604 and v0.0.613; played in playtests 23 and 24). The rest of magic (ranks, Overcast, armor, Overreach, held magic, summons) after playtest 25.
 3. **The weapon line** (much later, Lucas 2026-12-03): the next weapon group, the bows' way (a record, a reading page, one decision at a time).
 4. **Skills** (D3; `book/roleplay-skills.md`), then items and economy (`book/items-economy.md`).
-5. **Combat Talents** (they start at level 2, `book/talents-design.md`), then progression: levels 2 and 3, Stage 1 and the Apex at level 4. Only once level 1 is set.
+5. **The progression's shape is decided** (2026-12-03, `book/progression-map/index.html`, talents-design T18 and T19: class upgrades two at levels 4, 8, 12, martial Surge uses among them; no ability stops the dice). **Combat Talents** (they start at level 2, `book/talents-design.md`), the class upgrade lists, then progression: levels 2 and 3, Stage 1 and the Apex at level 4. Only once level 1 is set.
 6. The chapter reviews; the rest of the expedition loop after real play.
 7. Much later: base building, mounts and vehicles, Quick Build.
 

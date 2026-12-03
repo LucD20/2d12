@@ -30,6 +30,7 @@ Over its first levels, every class gives you the same kinds of things:
 - A **Hallmark Reaction**: a choice of two Reactions, the same way.
 - An **Encounter Pick**.
 - The **Apex**, at level 4 (see [[Escalation Abilities]]).
+- **Class upgrades**, at levels 4, 8 and 12: you choose two from your class's list. Each changes one of your class's own cards (a new Version, a wider reach, a second target), and some are spent with [[Surge]]: a martial class's Surge uses come this way.
 - Its **Features**.
 
 **A caster class** (the [[Sorcerer]]) gives no Hallmark Reaction: its Reactions are spells. It also gives no Power Basic attack (see [[Basic Attack]]).
@@ -47,11 +48,11 @@ The first three levels have the same shape for every class:
 | **1** | Your class's Features, a Hallmark Action, a Hallmark Reaction, a Skill Talent |
 | **2** | Your class's Escalation hook, an Encounter Pick, a Talent |
 | **3** | A Skill Talent |
-| **4** | The Apex, a Stage Talent and the numbers of Stage 1 |
+| **4** | The Apex, two class upgrades, a Talent and the numbers of Stage 1 |
 
 ### Talents
 
-A **Talent** is a feature any character can take, apart from their class. The level list has two kinds of slots: **Talents** and **Skill Talents** (for skills, out of combat), and a **Stage Talent** at the first level of Stages 1, 2 and 3.
+A **Talent** is a feature any character can take, apart from their class. The level list has two kinds of slots, one at each level: **Skill Talents** (for skills, out of combat) at odd levels and **Talents** at even levels.
 
 > [!tbd]
 > The Talents are set aside for now: none is in the book while the first three levels of the classes are finished. **Every Talent slot stays empty** until they are written again (the Skill Talents come with the Skills rules).
@@ -70,10 +71,10 @@ The levels are grouped in **Stages**: **Stage 0** is levels 1 to 3, **Stage 1** 
 
 | | Stage 0 (levels 1-3) | Stage 1 (levels 4-7) | Stage 2 (levels 8-11) | Stage 3 (levels 12-15) |
 |---|---|---|---|---|
-| **Modifiers** | your class's values (+2 and +1) | +1 to your Weapon or Power Modifier | | +1 to your Arms and Power Modifiers |
+| **Modifiers** | your class's values (+2 and +1) | +1 to your Arms or Power Modifier | | +1 to your Arms and Power Modifiers |
 | **Health** | your class's values | + your class's Stage 1 steps | + your class's Stage 2 steps | + your class's Stage 3 steps |
 | **Rally Points** | Rally + 1 | Rally + 2 | Rally + 3 | Rally + 4 |
-| **Stage Talent** | | at level 4 | at level 8 | at level 12 |
+| **Class upgrades** | | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12 |
 
 **Your Attributes don't grow with your level or your Stage.** A Modifier is never above +4.
 
