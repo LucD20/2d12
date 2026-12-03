@@ -15,7 +15,7 @@ import { isEscPassive, passiveThreshold } from "./escblock.mjs";
 import { escHooksOf } from "./states.mjs";
 import { handSlots, oneHandedTwoHander, weaponWhere, weaponMove } from "./loadout.mjs";
 import { masteryRows, masteryValue, groupOf, TECHNIQUE_AT, techniqueState } from "./mastery.mjs";
-import { hoverOf, fxTipHtml, tipAttrs, esc, vsKind } from "./util.mjs";
+import { hoverOf, fxTipHtml, tipAttrs, esc, vsKind, isCondGlyph } from "./util.mjs";
 import { durationText } from "./sheet-common.mjs";
 import { firstTimeThisEncounter } from "./down.mjs";
 import { hoursText } from "./sleep.mjs";
@@ -412,11 +412,11 @@ export async function pcModel(sheet, ctx) {
     const raw = e ? (e.getFlag?.(F, "description") || e.description || e.getFlag?.(F, "hover") || effectWhat(e) || ctexts[base] || "") : "";
     const text = e ? (await enrich(raw, a)) || esc(plainEnrichers(hoverOf(e.getFlag?.(F, "hover"), ""))) : esc(c.name === "Bloodied" ? "Your Vigor damage is at or past your Vigor. No effect by itself: Actions and features use it." : c.name === "Strained" ? "Your Resolve damage is at or past your Resolve. No effect by itself: Actions and features use it." : "");
     const tone = e ? (effectPolarity(e) === "buff" ? "good" : "harm") : "harm";
-    conditions.push({ id: c.id ?? "", name: c.name, img: c.img, initial: c.name[0], text, pill: c.dur || "until removed", tone, counter: !!c.counter, valued: !!(c.valued || c.counter) });
+    conditions.push({ id: c.id ?? "", name: c.name, img: c.img, glyph: isCondGlyph(c.img), initial: c.name[0], text, pill: c.dur || "until removed", tone, counter: !!c.counter, valued: !!(c.valued || c.counter) });
   }
   for (const w of wounds) for (const n of w.named) {
     const e = a.effects.get(n.id);
-    conditions.push({ id: n.id, name: n.name, img: e?.img, initial: "W", text: await enrich(e?.getFlag?.(F, "description") || e?.description || "", a), pill: `${w.check} Wound`, tone: "harm", valued: false });
+    conditions.push({ id: n.id, name: n.name, img: e?.img, glyph: isCondGlyph(e?.img), initial: "W", text: await enrich(e?.getFlag?.(F, "description") || e?.description || "", a), pill: `${w.check} Wound`, tone: "harm", valued: false });
   }
   const effects = [];
   for (const x of ctx.fx?.effects ?? []) {
@@ -425,7 +425,7 @@ export async function pcModel(sheet, ctx) {
     const raw = e?.getFlag?.(F, "description") || e?.description || e?.getFlag?.(F, "hover") || (e ? effectWhat(e) : "") || "";
     const gl = Math.trunc(Number(e?.getFlag?.(F, "guardLeft")) || 0);
     const label = gl > 0 && !/\s\d+$/.test(String(x.name ?? "")) ? `${x.name} ${gl}` : x.name;
-    effects.push({ id: x.id, name: label, img: x.img, off: x.off, source: x.source, pill: x.dur, tone, text: await enrich(raw, a) });
+    effects.push({ id: x.id, name: label, img: x.img, glyph: isCondGlyph(x.img), off: x.off, source: x.source, pill: x.dur, tone, text: await enrich(raw, a) });
   }
 
   // ---- Items tab

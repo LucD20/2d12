@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#540c0c"/><stop offset="100%" stop-color="#290505"/></linearGradient></defs>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="10" fill="url(#bg)" stroke="#ffbe2e" stroke-width="4"/>
-  <g transform="translate(2.5,2.5) scale(0.92)"><polygon points="32,6 59,53 5,53" fill="#ff3b2f" stroke="#ffbe2e" stroke-width="4.5" stroke-linejoin="round"/><rect x="28.5" y="19" width="7" height="18" rx="3" fill="#fff7d6"/><circle cx="32" cy="45" r="4.2" fill="#fff7d6"/></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 22 22" width="64" height="64" fill="none" stroke="#efe6d5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5H11v15"/><circle cx="17.6" cy="10.5" r="2"/><path d="M11.5 6.5l3.3 5.3.4 5.2-1.7 4M15.2 17l2.6 3.5M13.5 6.5l1.3 5.3"/></svg>

@@ -49,25 +49,34 @@
   border-radius: var(--ui-radius-sm);
   display: block;
 }
+/* v0.0.623 (Lucas: "make the margin smaller, so the icon image is bigger"): a condition's line icon fills the tile, 2px in */
+#twod12-effects .fx-icon .ui-glyph {
+  position: absolute;
+  inset: 2px;
+  width: auto;
+  height: auto;
+  color: var(--ui-ink);
+}
 #twod12-effects .fx-icon.fx-linked {
   border-color: var(--ui-rule-gold);
   border-style: dashed;
 }
 #twod12-effects .fx-val {
   position: absolute;
-  right: -6px;
-  bottom: -6px;
-  min-width: 22px;
-  height: 20px;
-  padding: 0 4px;
+  /* v0.0.623 (Lucas: "The number is also occupying too much space, the square is too big, reduce it a bit") */
+  right: -4px;
+  bottom: -4px;
+  min-width: 16px;
+  height: 15px;
+  padding: 0 3px;
   box-sizing: border-box;
   border-radius: var(--ui-radius-sm);
   background: var(--ui-bg);
-  border: 1.5px solid var(--ui-rule-gold);
+  border: 1px solid var(--ui-rule-gold);
   color: var(--ui-ink);
-  font-size: 13px;
+  font-size: 10.5px;
   font-weight: 800;
-  line-height: 17px;
+  line-height: 13px;
   text-align: center;
   font-variant-numeric: tabular-nums;
   z-index: 1;

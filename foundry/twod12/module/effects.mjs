@@ -3,7 +3,7 @@ import { seesOrigin, isSpent, effectOff } from "./escalation.mjs";
 import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
-import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
+import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc, condGlyphHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, isMarked, ignoredBy } from "./automation.mjs";
@@ -935,11 +935,11 @@ function renderPanel() {
       el.className = `fx-icon${e.getFlag(F, "linkedTo") && shown.some(p => p.id === e.getFlag(F, "linkedTo")) ? " fx-linked" : ""}`;
       el.dataset.effectId = e.id;
       const img = e.img;
-      el.innerHTML = `<img src="${img}" alt="">${isExhaustedFx(e) && actor.type === "character" && actor.system.exhausted > 0 ? `<span class="fx-val">${actor.system.exhausted}</span>` : ""}`;
-      if (isValued(e)) el.innerHTML = `<img src="${img}" alt=""><span class="fx-val">${Number(e.getFlag(F, "value")) || 1}</span>`;
+      el.innerHTML = `${condGlyphHtml(img)}${isExhaustedFx(e) && actor.type === "character" && actor.system.exhausted > 0 ? `<span class="fx-val">${actor.system.exhausted}</span>` : ""}`;
+      if (isValued(e)) el.innerHTML = `${condGlyphHtml(img)}<span class="fx-val">${Number(e.getFlag(F, "value")) || 1}</span>`;
       // v0.0.616 (Lucas, checklist v0.0.615 fx-guard-effects / pt24-mantle: "on the dock (next to the chat), the number still not there"): a Guard
       // Effect shows its Guard left, as the HUD and the Turn dock do (v0.0.614)
-      else { const gl = effectGuardLeft(e); if (gl > 0) el.innerHTML = `<img src="${img}" alt=""><span class="fx-val">${gl}</span>`; }
+      else { const gl = effectGuardLeft(e); if (gl > 0) el.innerHTML = `${condGlyphHtml(img)}<span class="fx-val">${gl}</span>`; }
       el.setAttribute("aria-label", e.name);   // v0.0.421 (the audit): a picture only: its name for screen readers (the hover card went in v0.0.420)
       panel.appendChild(el);
     }

@@ -5,7 +5,7 @@
 //   The marks (book/research/ui-marks-and-state.md): AP squares, the Reaction Point a diamond, Strikes slashes, a hairline between them, the same shapes
 //   on every turn (the carousel's out-of-turn diamonds of v0.0.201 are gone); a filled mark is one still there. AP above the maximum (an effect that grants AP) and a second Reaction Point add marks of the same kind.
 import { placedHtml } from "./marks.mjs";   // v0.0.532: the Marks entry (the marks a creature placed; not the AP marks below)
-import { esc } from "./util.mjs";
+import { esc, condGlyphHtml } from "./util.mjs";
 import { pingLink, cardLink, linkFirst } from "./sitnames.mjs";   // v0.0.592 (the Situational tab, R8): names that ping or open a card
 
 export const HUD_TABS_PC = [["act", "Actions"], ["rx", "Reactions"], ["basic", "Basic"]];
@@ -122,7 +122,7 @@ const condPillHtml = c => {
   // v0.0.500 (Lucas on v0.0.499: the conditions' numbers "are hard to see"): a condition's number (Vulnerable 1) is drawn out of the name that
   // the pill cuts short; v0.0.501 (on v0.0.500: "Nothing changed": the row clips 20 px, the badge on the icon was cut): bold, beside the icon
   const nm = String(c.name ?? "").trim().match(/^(.*\S)\s+(\d+)$/), name = nm ? nm[1] : c.name, num = nm ? nm[2] : "";
-  return `<button type="button" class="h3-c ${c.pol}" data-hud="effect" data-effect="${esc(c.id)}" aria-label="${esc(`${c.name}${c.dur ? ` (${c.dur})` : ""}: open the Effect`)}"><i>${c.img ? `<img src="${esc(c.img)}" alt="">` : esc(String(c.name ?? "?").charAt(0))}</i>${num ? `<b class="h3-cnum">${esc(num)}</b>` : ""}${mk}<span>${esc(name)}${c.dur ? ` <small>${esc(c.dur)}</small>` : ""}</span></button>`;
+  return `<button type="button" class="h3-c ${c.pol}" data-hud="effect" data-effect="${esc(c.id)}" aria-label="${esc(`${c.name}${c.dur ? ` (${c.dur})` : ""}: open the Effect`)}"><i>${c.img ? condGlyphHtml(c.img) : esc(String(c.name ?? "?").charAt(0))}</i>${num ? `<b class="h3-cnum">${esc(num)}</b>` : ""}${mk}<span>${esc(name)}${c.dur ? ` <small>${esc(c.dur)}</small>` : ""}</span></button>`;
 };
 /** D4: the conditions under AP and Escalation (a row always there, so a condition never changes the HUD's height). c = [{ id, name, dur, img, pol? }] */
 export function condsHtml(conds = [], { max = 3 } = {}) {

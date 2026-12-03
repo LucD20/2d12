@@ -1875,6 +1875,7 @@
 .twod12-hud .h3-c.debuff .h3-cmk { color: var(--ui-bane); }
 .twod12-hud .h3-c > i { width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
 .twod12-hud .h3-c > i img { width: 14px; height: 14px; object-fit: cover; border: 0; border-radius: 1px; }
+.twod12-hud .h3-c > i .ui-glyph { width: 15px; height: 15px; }   /* v0.0.623: a condition's line icon, in the pill's ink */
 .twod12-hud .h3-cnum { font-size: 10.5px; color: var(--ui-gold); }
 .twod12-hud .h3-c small { color: var(--ui-mute); font-size: 10px; }
 

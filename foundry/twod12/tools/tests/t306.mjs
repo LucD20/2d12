@@ -61,7 +61,7 @@ const iconDir = ROOT + "icons/conditions/";
 const svgs = fs.readdirSync(iconDir).filter(f => f.endsWith(".svg")).sort();
 const validSvgs = svgs.every(f => {
   const s = fs.readFileSync(iconDir + f, "utf8");
-  return s.includes('xmlns="http://www.w3.org/2000/svg"') && s.includes('viewBox="0 0 64 64"');
+  return s.includes('xmlns="http://www.w3.org/2000/svg"') && s.includes('viewBox="1 1 22 22"') && s.includes('stroke-width="1.7"');   // v0.0.623: the line icons (tools/gen-condition-icons.mjs)
 });
 const tw = src("module/twod12.mjs");
 const stBlock = tw.slice(tw.indexOf("CONFIG.statusEffects = ["), tw.indexOf("].map(([id, img])"));
