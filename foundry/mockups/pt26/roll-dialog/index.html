@@ -205,6 +205,34 @@ blockquote { margin:8px 0; padding-left:10px; border-left:2px solid var(--ui-rul
 .bres .tline { margin-top:6px; padding-top:5px; border-top:1px solid var(--ui-hairline); }
 .bres .tline:first-child { margin-top:0; padding-top:0; border-top:0; }
 
+/* ---------- D: B's ledger with C's sum line, a fixed "Add by hand" row, groups that fold ---------- */
+.dv .cd { border-bottom:0; padding-bottom:0; }
+.dv .cd-tiers:last-child { border-bottom:0; margin-bottom:0; }
+.dsh { display:flex; align-items:baseline; gap:8px; width:100%; padding:0 0 2px; border:0; border-bottom:1px solid var(--ui-rule-gold); background:none; font:inherit; text-align:left; cursor:pointer; white-space:nowrap; }
+.dsh:hover { background:var(--ui-hover); }
+.dsh:focus-visible, .dadd .qb:focus-visible { outline:1px solid var(--ui-gold); outline-offset:1px; }
+.dsh .chev { width:9px; flex:none; color:var(--ui-mute); font-size:11px; }
+.dsh b { font-size:13.5px; }
+.dsh .d { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--ui-mute); font-size:12px; }
+.dsh .d b { font-size:12px; color:var(--ui-ink); }
+.dsh .r { margin-left:auto; font-weight:600; }
+.dsh[aria-expanded="false"] .d { color:var(--ui-ink); }
+/* the fixed row: every control keeps its width whatever it counts, so nothing in it moves */
+.dadd { display:flex; flex-wrap:nowrap; align-items:center; gap:5px; height:24px; padding:5px 0; border-bottom:1px solid var(--ui-hairline); }
+.dadd > .lb { flex:none; width:76px; color:var(--ui-mute); font-size:12px; }
+.dadd.in > .lb { width:60px; }
+.dst { display:inline-flex; flex:none; }
+.dst .qb { border-radius:2px 0 0 2px; }
+.dst .n { display:inline-block; width:1.4em; text-align:right; font-weight:700; }
+.dst .n.z { color:var(--ui-faint); font-weight:400; }
+.dst .mn { width:20px; padding:0; justify-content:center; border-left:0; border-radius:0 2px 2px 0; }
+.dst .mn:disabled { color:var(--ui-faint); cursor:default; background:var(--ui-panel); }
+.dadd .flat { flex:none; width:5.6em; font-size:12px; color:var(--ui-mute); white-space:nowrap; }
+.dadd .flat b { color:var(--ui-ink); }
+.dres .who { display:flex; align-items:center; gap:7px; font-weight:700; margin-bottom:2px; }
+.dres .ceqrow { padding:0 0 4px; }
+.dres .term b { font-size:15px; }
+
 /* ---------- C: from zero. Who carries what, the sum, what each Tier gives ---------- */
 .ctop { display:flex; align-items:baseline; gap:10px; }
 .ctop h1 { flex:1; margin:0; font:700 20px/1.1 var(--ui-font-display); font-variant:small-caps; letter-spacing:.03em; }
@@ -257,10 +285,10 @@ blockquote { margin:8px 0; padding-left:10px; border-left:2px solid var(--ui-rul
 </head>
 <body class="theme-dark">
 <div class="page">
-  <div class="top"><h1>Roll dialog: three options</h1><button class="pbtn" id="theme">Light</button></div>
+  <div class="top"><h1>Roll dialog: three options, and D</h1><button class="pbtn" id="theme">Light</button></div>
   <div class="lede">
     <blockquote>"I specially am not a big fan of the "+ off" anymore. Also, i'd like to seemlessly work alongside the new effects, to make it clear what is on, what it changes etc." (Lucas, playtest 26)</blockquote>
-    <p>Every option shows the same four cases, drawn from the same data: <b>what is on, what it changes, where it comes from, why something doesn't apply, how to switch it, and how the total is reached.</b> Nothing waits behind a hover, and no option has a "+N off" drawer. Everything clicks: a line switches on and off, the "Add by hand" buttons add a Boon or a Bane, the Version buttons change the card. What you switch stays when you change option, so the three can be compared on the same roll. The notes (<code>notes.md</code>) say what each needs from the code.</p>
+    <p>Every option shows the same four cases, drawn from the same data: <b>what is on, what it changes, where it comes from, why something doesn't apply, how to switch it, and how the total is reached.</b> Nothing waits behind a hover, and no option has a "+N off" drawer. Everything clicks: a line switches on and off, the "Add by hand" buttons add a Boon or a Bane, the Version buttons change the card. What you switch stays when you change option, so they can be compared on the same roll. <b>D</b> is B after Lucas's first look (C's sum line, a fixed "Add by hand" row, groups that fold). The notes (<code>notes.md</code>) say what each needs from the code.</p>
   </div>
   <div class="pick"><span>Case</span><span id="scn" style="display:contents"></span></div>
   <div class="pick"><span>Option</span><span id="opt" style="display:contents"></span></div>
@@ -742,16 +770,81 @@ function viewC(sc, st) {
   return win(sc, `${head}<div class="ccols clines">${you}${them}</div>${sum}`, bar(sc, st, none ? "No roll" : ""), true);
 }
 
+/* =====================================================================================================================
+   D. B WITH C'S SUM (Lucas, after the first look). B's ledger, and: C's sum line (every term named) in the place of the
+   result box's equation; "Add by hand" a fixed row under its group's heading, what was added counted on the buttons (no
+   new line, so no button moves); no rule between the card and the ledger; each group folds on a click of its heading.
+   ===================================================================================================================== */
+const isOpenD = (st, id) => st.open[id] ?? true;
+/** A group: its heading is a button (aria-expanded). Open: the heading's own words. Folded: one line, the heading and its sum. */
+function secD(st, id, title, openText, foldText, right, body) {
+  const open = isOpenD(st, id);
+  return `<div class="bsec"><button class="dsh" data-act="open" data-id="${id}" aria-expanded="${open}"><span class="chev" aria-hidden="true">${open ? "▾" : "▸"}</span><b>${title}</b><span class="d">${open ? openText : `· ${foldText}`}</span>${right ? `<span class="r">${right}</span>` : ""}</button>${open ? body : ""}</div>`;
+}
+/** The fixed row. A Boon or a Bane: the button adds one and shows the count, "−" takes one away. Favored, Doomed, Empowered: pressed or not. +1 and −1: the sum beside them. */
+function addD(st, scope, kinds, label, inner) {
+  const m = st.man[scope] ?? {}, at = `data-scope="${scope}"`;
+  const one = k => { const n = m[k] ?? 0;
+    if (k === "boon" || k === "bane") return `<span class="dst"><button class="qb" data-act="man" ${at} data-k="${k}" aria-label="Add 1 ${QL[k]} by hand (${n} added)">${SYM[k]}${QL[k]}<span class="n${n ? "" : " z"}">${n}</span></button><button class="qb mn" data-act="unman" ${at} data-k="${k}" aria-label="Take 1 ${QL[k]} away"${n ? "" : " disabled"}>−</button></span>`;
+    if (k === "plus" || k === "minus") return `<button class="qb" data-act="man" ${at} data-k="${k}">${QL[k]}</button>`;
+    return `<button class="qb" data-act="mant" ${at} data-k="${k}" aria-pressed="${!!m[k]}">${SYM[k]}${QL[k]}</button>`; };
+  const flat = (m.plus ?? 0) - (m.minus ?? 0);
+  return `<div class="dadd${inner ? " in" : ""}"><span class="lb">${label}</span>${kinds.map(one).join("")}${kinds.includes("plus") ? `<span class="flat">${flat ? `by hand <b>${sg(flat)}</b>` : "by hand 0"}</span>` : ""}</div>`;
+}
+const bbShort = R => (R.B.total || R.N.total ? `${pl(R.B.total, "Boon")} − ${pl(R.N.total, "Bane")} = <b>${sg(R.add)}</b>` : "no Boons or Banes") + (R.flat ? `, by hand <b>${sg(R.flat)}</b>` : "") + (R.cancel ? "" : R.state === "favored" ? ", Favored" : R.state === "doomed" ? ", Doomed" : "");
+function resD(sc, st, R, three, name) {
+  return `<div class="tline">${name ? `<div class="who">${tok(R.t)}${name}</div>` : ""}${eqC(sc, st, R, three, false)}<div class="need">${ladder(R)}</div><div class="mut" style="font-size:12px;margin-top:3px">${needText(R)}</div></div>`;
+}
+function viewD(sc, st) {
+  const rows = (list, R) => naLast(list).map(s => rowB(sc, st, s, R)).join("");
+  const names = list => list.map(s => s.name).join(", ");
+  if (sc.kind === "none") { const mine = sc.src.filter(s => s.where === "you"), t = sc.targets[0], gains = sc.src.filter(s => s.where === t.id);
+    return win(sc, `<div class="dv">${cardHtml(sc, st)}${secD(st, "Dcost", "The cost", `${st.ap} AP on the card`, mine.filter(s => isOn(st, s)).length ? `${st.ap} AP on the card, ${names(mine.filter(s => isOn(st, s)))}` : `${st.ap} AP on the card`, `${costNow(sc, st)} AP`, rows(mine, null) || '<div class="bnone">No Effect changes it.</div>')}
+      ${secD(st, "Dgain", `What ${t.name} gains`, "", names(gains), "", rows(gains, null))}</div>`, bar(sc, st, "No roll"));
+  }
+  const single = !sc.multi, save = sc.kind === "save", three = anyThree(sc, st), R0 = calc(sc, st, sc.targets[0].id);
+  const shared = sc.src.filter(s => scopeOf(s) === "shared"), ofT = id => sc.src.filter(s => scopeOf(s) === id);
+  const rollK = l => l.filter(s => ROLLK.includes(s.kind)), dmgK = l => l.filter(s => DMGK.includes(s.kind));
+  const kinds = quickKinds(sc).filter(k => k !== "emp");
+  let roll;
+  if (single) roll = secD(st, "Droll", "The roll", `2d12 ${sg(sc.roll.mod)} ${sc.roll.name}, against ${R0.t.name}`, bbShort(R0), "",
+    `${addD(st, "shared", kinds, "Add by hand")}${rows(rollK([...shared, ...ofT(R0.t.id)]), R0)}<div class="bsum"><span>${sumText(R0)}</span></div>`);
+  else {
+    const c = save ? saveSide(sc, st) : null, sh = tally(sc, st, "shared"), Rs = { B: capSide(sh.boons), N: capSide(sh.banes), flat: sh.flat };
+    Rs.add = Rs.B.total - Rs.N.total;
+    const per = sc.targets.map(t => { const R = calc(sc, st, t.id);
+      const auto = save ? `${c.turned ? fixedB(`<span class="am boon">${SYM.boon}${c.turned}</span>`, "Your Banes, turned around", `${sc.who}'s side`, "Each Bane the caster has left gives every target 1 Boon on its Save.") : ""}${c.favored ? fixedB(`<span class="am fav">${SYM.fav} Favored</span>`, "Your roll would be Doomed", `${sc.who}'s side`, "If your roll would be Doomed, their Saves are Favored.") : ""}` : "";
+      return `<div class="bsub">${tok(t)}<span>${t.name}</span><span class="mut" style="font-weight:400">${save ? `${sc.save.attr} ${sg(t.mod)}` : `${t.def} ${R.dc}`}</span></div>${addD(st, t.id, HERE, "Add here", true)}${auto}${rows(rollK(ofT(t.id)), R)}
+        <div class="bsum"><span>${sumText(R)}</span></div>`; }).join("");
+    const perFold = sc.targets.map(t => `${t.name}: ${bbShort(calc(sc, st, t.id))}`).join(" · ");
+    roll = (save
+      ? secD(st, "Droll", "Your side", `${sc.save.dcName} ${sc.save.dc} = ${sc.save.parts}`, `${cap(saveLine(sc, st))}`, "",
+        `<div class="bnone" style="padding-left:0">Your Boons don't count; each Bane you have left is 1 Boon on every Save.</div>${addD(st, "shared", kinds, "Add by hand")}${rows(rollK(shared), null)}<div class="bsum"><span>So: <b>${saveLine(sc, st)}</b>.</span></div>`)
+      : secD(st, "Droll", "The roll", `${three ? "3d12" : "2d12"} ${sg(sc.roll.mod)} ${sc.roll.name}, on every target`, `on every target: ${bbShort(Rs)}`, "",
+        `${addD(st, "shared", kinds, "Add by hand")}${rows(rollK(shared), null)}`))
+      + secD(st, "Deach", save ? "Their Saves" : "Each target", save ? `each rolls ${sc.save.attr} against ${sc.save.dc}` : "what only counts against it", perFold, "", per);
+  }
+  const dmg = dmgK(sc.src), hand = (st.man.shared ?? {}).emp, onD = dmg.filter(s => isOn(st, s));
+  const already = onD.some(x => x.kind === "emp");
+  const dmgFold = [...onD.map(s => (s.kind === "emp" ? `+ 1d6! (${s.name})` : `${s.amt} (${s.name})`)), ...(hand && !already ? ["+ 1d6! (Empowered, by hand)"] : [])].join(", ") || "nothing changes it";
+  const damage = secD(st, "Ddmg", "The damage", "written on the Tiers above as it changes", dmgFold, "",
+    `${addD(st, "shared", ["emp"], "Add by hand")}${rows(dmg, null) || (hand ? "" : '<div class="bnone">Nothing changes the damage.</div>')}${hand ? `<div class="bnone">${SYM.emp} <b>Empowered</b>, added by hand: ${already ? "you are Empowered already, so it adds nothing." : MANT.emp}</div>` : ""}${empPick(sc, st) ? `<div class="bsum">${empPick(sc, st)}</div>` : ""}`);
+  const defense = save ? "" : secD(st, "Ddef", single ? `${R0.t.name}'s ${R0.t.def}` : "The targets' Defenses", "", `no Effect changes ${single ? "it" : "them"}`, single ? R0.dc : sc.targets.map(t => `${t.name} ${t.dc}`).join(" · "), `<div class="bnone">No Effect changes ${single ? "it" : "them"}.</div>`);
+  const res = `<div class="bres dres">${sc.targets.map(t => resD(sc, st, calc(sc, st, t.id), three, single ? "" : t.name)).join("")}</div>`;
+  return win(sc, `<div class="dv">${cardHtml(sc, st)}${roll}${damage}${defense}${res}</div>`, bar(sc, st, single ? `One roll against ${R0.t.name}` : save ? `${sc.save.attr} Save · DC ${sc.save.dc}` : `${three ? "3d12" : "2d12"}, one roll for ${sc.targets.length} targets`));
+}
+
 /* ===================================================================================================================== the page */
-const VIEW = { today: viewToday, a: viewA, b: viewB, c: viewC };
-const OPTS = [["today", "Today"], ["a", "A. From the current one"], ["b", "B. By what it changes"], ["c", "C. From zero"], ["all", "A, B and C side by side"]];
+const VIEW = { today: viewToday, a: viewA, b: viewB, c: viewC, d: viewD };
+const OPTS = [["today", "Today"], ["a", "A. From the current one"], ["b", "B. By what it changes"], ["c", "C. From zero"], ["d", "D. B with C's sum"], ["all", "A, B, C and D side by side"]];
 const WHAT = {
   today: `<h2>Today (v0.0.644), for comparison</h2><p>A chip says a name. What is off or doesn't apply waits behind <b>"+N off"</b>; why a chip doesn't apply is a hover text; a creature's own chips wait behind its arrow. What an Effect does to the damage (Judged's d8s) is no chip, and an Effect whose "When it works" fails never reaches the dialog.</p>`,
   a: `<h2>A. From the current dialog</h2><p>The same card, buttons, chip strip, creature lines and bottom bar. <b>A chip now says what it adds, the Effect's name and where it sits</b> ("▲1 Field Prone on Orc Warrior"). <b>No drawer:</b> a choice (Nonlethal) stays in the strip as an off chip; what doesn't apply is written under the strip, each with its reason. <b>"i"</b> shows the Effect's own sentence inside the dialog. The bottom bar ends on the total.</p>`,
   b: `<h2>B. Grouped by what it changes</h2><p>The card stays. Under it, a <b>ledger in three groups: the roll, the damage, the target's Defense.</b> One line a rule: a box (ticked: counted; empty: off; a dash: doesn't apply), what it adds, the Effect's name, where it sits and how long it lasts, then <b>the Effect's own sentence</b>, or the reason it doesn't apply. Each group ends on its sum, and the last box writes the whole roll and what the dice must show.</p>`,
+  d: `<h2>D. B with C's sum (after Lucas's first look)</h2><p>B's ledger, with four changes. <b>The sum line is C's</b>: every term under its name ("+ 3: Feint, Prone, Flanking"), in the place of the result box's equation; the ladder and what the dice must show stay under it, and the total is written there only. <b>"Add by hand" is a fixed row</b> under its group's heading: what you add is counted on the button ("Boon 2", "−" takes one away), so no line appears and no button moves. <b>No rule between the card and "The roll".</b> <b>Each group folds</b> on a click of its heading, to one line with its sum.</p>`,
   c: `<h2>C. From zero: the Effects' own surface</h2><p><b>Who carries what.</b> Left, you and what is on you; right, each target, what is on it and what lies between you. Each Effect is drawn the way its sheet's Effects row is (name, source, duration, its sentence), and <b>the word at its right is its switch</b> (On, Off, Doesn't apply). Under them <b>the sum, every term named</b>, then one table that is the ladder and the card's Tiers together: the total, what the dice must show, the chance, what happens. The Flavor line is the one thing dropped.</p>`
 };
-const cur = { sc: "smite", opt: "a" };
+const cur = { sc: "smite", opt: "d" };
 function draw() {
   const sc = SC[cur.sc], st = stOf(cur.sc), $ = id => document.getElementById(id);
   $("scn").innerHTML = ORDER.map(k => `<button class="pbtn" data-scn="${k}" aria-pressed="${k === cur.sc}">${SC[k].tab}</button>`).join("");
@@ -759,13 +852,14 @@ function draw() {
   $("scnnote").innerHTML = sc.note;
   $("what").innerHTML = cur.opt === "all" ? "" : WHAT[cur.opt];
   $("what").style.display = cur.opt === "all" ? "none" : "";
-  $("stage").innerHTML = cur.opt === "all" ? ["a", "b", "c"].map(o => `<div class="col"><h3>${OPTS.find(x => x[0] === o)[1]}</h3>${VIEW[o](sc, st)}</div>`).join("") : `<div class="col">${VIEW[cur.opt](sc, st)}</div>`;
+  $("stage").innerHTML = cur.opt === "all" ? ["a", "b", "c", "d"].map(o => `<div class="col"><h3>${OPTS.find(x => x[0] === o)[1]}</h3>${VIEW[o](sc, st)}</div>`).join("") : `<div class="col">${VIEW[cur.opt](sc, st)}</div>`;
 }
 function act(d) {
   const sc = SC[cur.sc], st = stOf(cur.sc), m = (st.man[d.scope] ??= {});
   if (d.act === "tog") { const s = byId(sc, d.id); if (s) st.t[s.id] = !isOn(st, s); }
   else if (d.act === "man") { if (["fav", "doom", "emp"].includes(d.k)) m[d.k] = true; else m[d.k] = (m[d.k] ?? 0) + 1; }
   else if (d.act === "unman") { if (m[d.k] === true || m[d.k] <= 1) delete m[d.k]; else m[d.k] -= 1; }
+  else if (d.act === "mant") { if (m[d.k]) delete m[d.k]; else m[d.k] = true; }
   else if (d.act === "ver") st.ap = Number(d.ap);
   else if (d.act === "open") st.open[d.id] = !(st.open[d.id] ?? !d.id.startsWith("T"));
   else if (d.act === "sel") st.sel = st.sel === d.id ? "" : d.id;
@@ -776,8 +870,10 @@ if (typeof document !== "undefined") {
   document.addEventListener("click", ev => {
     const b = ev.target.closest("[data-act],[data-scn],[data-opt],#theme"); if (!b) return;
     if (b.id === "theme") { const dark = document.body.classList.toggle("theme-dark"); document.body.classList.toggle("theme-light", !dark); b.textContent = dark ? "Light" : "Dark"; return; }
+    const sel = b.tagName + Object.entries(b.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join(""), had = document.activeElement === b, idx = [...document.querySelectorAll(sel)].indexOf(b);
     if (b.dataset.scn) cur.sc = b.dataset.scn; else if (b.dataset.opt) cur.opt = b.dataset.opt; else act(b.dataset);
     draw();
+    if (had) (document.querySelectorAll(sel)[idx] ?? document.querySelector(sel))?.focus({ preventScroll: true });
   });
   draw();
 } else globalThis.__rd = { SC, ORDER, VIEW, stOf, act, cur, calc, saveSide, odds };

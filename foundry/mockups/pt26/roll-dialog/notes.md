@@ -1,4 +1,4 @@
-# Playtest 26, the roll dialog: three options
+# Playtest 26, the roll dialog: three options, and D
 
 Lucas (2026-12-03): "I want to do an improvement on the roll dialogs. I specially am not a big fan of the "+ off" anymore. Also, i'd like to
 seemlessly work alongside the new effects, to make it clear what is on, what it changes etc. [...] One based on the current one, one that change
@@ -87,6 +87,39 @@ Moves or changes against today: everything but the title line, the card's own li
 Cost: the most code, and the card is no longer the card model's face (a new face in `cardmodel.mjs`, to keep "one card everywhere"). Its
 strong point: an Effect looks the same on the sheet, on the HUD and here, and "on me" against "on it" is the question players ask at the table.
 
+## Option D (Lucas's pick, B + C's sum)
+
+Lucas (2026-12-03, after the first look): "Let me see B plus C sum line, and a fixed add by hand area, so adding more doesnt move the buttons
+around. Also can likely remove that horizontal line above "The roll". The Roll section should also likely be allowed to click to collapse."
+
+D is B's ledger (the same lines, states, words, Effect sentences and "Doesn't apply" reasons) with four changes. A, B and C are untouched.
+
+1. **C's sum line in the result box**, in the place of B's equation: "2d12 the dice, + 2 your Signature, + 3 Feint, Prone, Flanking, − 1 Taunted,
+   = 2d12 + 4 your roll, vs 13 its Armor Defense". One a target with several targets (its token and name above it), and for a Save Action
+   ("its Instinct", "your Banes, turned around", "its Save", "your Power DC"). **Kept under it: the ladder** (the Tiers' totals and the chances,
+   which the sum line doesn't say) **and the "Tier 2 when the dice show 9 or more" line.** **The total is written once**, in the sum line: it is
+   gone from the roll group's foot, from each target's sub-heading and from the bottom bar (which now says "One roll against Orc Warrior").
+   Each group's foot keeps its own arithmetic only ("3 Boons − 1 Bane = + 2").
+2. **"Add by hand" is a fixed row, directly under its group's heading** (The roll, each target's "Add here", The damage). What is added is no
+   longer a line of the ledger: a Boon or a Bane is counted on its button ("▲ Boon 2") with a "−" beside it that takes one away (always drawn,
+   greyed at 0); Favored, Doomed and Empowered are pressed or not; +1 and −1 show their sum beside them ("by hand + 2"). Every control has a
+   fixed width, and the row sits above everything it changes, so no click moves it. What was added by hand is named in the sum line
+   ("+ 5: Feint, Prone, Flanking, By hand 2"). Checked in a headless browser: every button of every row clicked five times in the four cases,
+   the row's boxes unchanged.
+3. **No rule between the card and "The roll"**: the card's bottom border is gone, and the Tier table's closing hairline too when the Tiers are
+   the card's last lines (otherwise a line would still sit there).
+4. **Every group folds** on a click of its heading (a button with `aria-expanded`, a chevron; Enter and Space work; the keyboard's place is kept
+   after the redraw). Folded, it is one line: "The roll · 3 Boons − 1 Bane = + 2", "The damage · d8 Smite dice (Judged)", "Orc Warrior's Armor
+   Defense · no Effect changes it · 13", "Each target · Orc Warrior: ... · Goblin Sneak: ...". The damage, the Defense, "Your side", "Their
+   Saves", "The cost" and "What it gains" fold the same way (one behavior for every heading). All start open. The result box never folds.
+
+Why under the heading and not at the foot (B's place): at the foot, a line above can still grow (a "Favored and Doomed cancel" note wrapping
+onto a second line) and push the row; under the heading nothing above it reacts. One thing still can move the damage row: Empowered writes
+"+ 1d6!" on the card's Tiers, and on a card whose Tier line is already full that tag would wrap. It doesn't in the four cases.
+
+Not changed: the tick boxes' lines (switching one off keeps its place). A hand Empowered when a Condition already gives it says so
+("you are Empowered already, so it adds nothing").
+
 ## What the code needs
 
 Already in `inp` (`rollinput.mjs`): every chip's kind, amount, name limit, scope (shared or a creature), start state, the trait-mismatch
@@ -143,3 +176,12 @@ ledger's height is too much at the table: it fixes "+N off" and nothing else.
 12. **The switch (C): the word "On" / "Off" at the right.** The other way: B's tick box. Default: the word.
 13. **`saveTranslation` against Chapter 1** (above): which is right? Default: the book; the code is fixed with this work.
 14. **Strafe stood in for Quick Shots** in the two-target case: fine, or is another several-target Action wanted in the mockup?
+15. **(D) "Add by hand" under the group's heading**, the one place where nothing above it changes. The other way: at the group's foot (B's
+    place), fixed in width only. Default: under the heading.
+16. **(D) What is added by hand is counted on the button, not a line of the ledger** (it is named in the sum line). Default: yes.
+17. **(D) The total is written once, in the sum line; the bottom bar no longer repeats it.** In Foundry the bar stays in view when the ledger
+    scrolls, so the other way is to keep "2d12 + 4" there too. Default: once.
+18. **(D) Every group folds, all start open.** Should a fold be remembered (for the user, from one roll to the next)? Default: yes, remembered
+    for the user; the result box never folds.
+19. **(D) The ladder and the "dice must show" line stay under the sum line.** The other way: C's table (Tier, total, on the dice, chance) in
+    their place. Default: stay.
