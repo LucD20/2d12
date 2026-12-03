@@ -27,3 +27,12 @@ Each finding has its file and line, the record that supersedes it, a suggested a
 10. **Placeholder weapons** (R-060): keep the twelve marked rows for the playtests, or take them out until their groups are redone?
 11. **Smaller ones:** the Magical trait beside [Spell] (R-074); the basic Grab (R-076); healing each hour while Unconscious (R-080); Resistance naming Lingering (R-072); CLAUDE.md's "Chapter 14's numbers are placeholders" against "price against the Standard" (P-079 area).
 12. **Housekeeping, yes / no:** (a) `decided.md` stays "the one map" and is brought up to date? (b) move the fully ticked sections of `foundry-backlog.md` and the ruler README's history to `archive/`? (c) re-read the old CANDIDATES items once and close what the rework settled? (d) CLAUDE.md's stale lines (the test count, the magic status, "Foundry reads the old files") fixed?
+
+## Lucas's answers (2026-12-03)
+
+1. **Stages: all decided, they stay** ("All those are decided yeah"): the Stages table, the Modifier growth, the Apex at level 4, T18's class upgrades at 4, 8, 12 (the first level of Stages 1, 2 and 3), K3, A2. The Stage findings (R-001 to R-015, P-001 to P-014) are dropped, except where a line is wrong on its own. He asked whether an Attribute increase was planned: it was (pack R, 2026-11-04: +1 to one Attribute a Stage) and was removed on 2026-11-11 (Stage 0: "no Attribute increases"; Chapter 5: "Your Attributes don't grow"). **Open:** bring it back?
+2. **Daily is kept** ("no cards uses but some will"). R-020 dropped.
+3. **The class Art is dead** ("Yes, class art is dead"). Arts come through skills and Folk only (A1).
+4. **The old card files and the four playtest Talents: kept as ideas**, gone through when level 2 is built.
+5. **"Writing cards with Lucas" and the class charter's top half:** "Likely archive and when we work on a new class, we rewrite it base on what we already have. Or rewrite now is best?" (Claude's answer: archive now, rewrite with the next class.)
+6. **The order after Skills** (MASTER-PLAN item 4): Folk; then Foundry, both together (a skill tab, a Folk item sheet, a character creation window); then back to playtests. Items and economy wait.
