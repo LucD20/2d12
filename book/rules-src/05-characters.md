@@ -10,6 +10,7 @@
 5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses (neither can be under a third of the total). Your Health Pool is the two added together.
 6. **[[Rally Points]]** = your class' Rally value + 1 (it grows with your [[Stages|Stage]]).
 7. **Level 1.** Take what your class's level list gives at level 1: its Features, its **Hallmark Action** and **Hallmark Reaction** (a choice of two each) (see [[Leveling Up]]). Weapons and armor are in the [[Gear]] document.
+8. **[[Skill Points|Skills]].** Spend your 3 skill points (no skill above +2) and write your two [[Knowledge]] subjects.
 
 > [!tbd]
 > Starting gear and prices are not written yet: for now the GM and the player agree on a new character's weapons and armor.
@@ -45,19 +46,19 @@ The first three levels have the same shape for every class:
 
 | Level | You gain |
 |---|---|
-| **1** | Your class's Features, a Hallmark Action, a Hallmark Reaction, a Skill Talent |
+| **1** | Your class's Features, a Hallmark Action, a Hallmark Reaction, a Skill Talent, your skill points and two Knowledge subjects |
 | **2** | Your class's Escalation hook, an Encounter Pick, a Talent |
-| **3** | A Skill Talent |
+| **3** | A Skill Talent, a skill point and an Art |
 | **4** | The Apex, two class upgrades, a Talent and the numbers of Stage 1 |
 
 ### Talents
 
 A **Talent** is a feature any character can take, apart from their class. The level list has two kinds of slots, one at each level: **Skill Talents** (for skills, out of combat) at odd levels and **Talents** at even levels.
 
-**Skill Talents are written broadly, and the GM has the final say.** Outside a fight the rules are tools, not a procedure: they give the table an idea, and the players and the GM build on it together. A Skill Talent says what it does and gives examples, and leaves its words open on purpose. A **journey** can be a month across the mountains or a few hours to the next village; **sooner** can mean a day saved, or arriving just in time to catch the merchant before she leaves town. The table decides what such a word means in the moment. A Skill Talent is never used in a fight, so it is read at leisure, not in the middle of a turn, and it doesn't say so on each card; nor does it repeat that the GM sets the DC of its Checks. When a case is unclear, the GM decides whether it applies.
+**Skill Talents** change what your skill Checks can do outside a fight: how they work, and how they are written, is in [[Skill Talents]].
 
 > [!tbd]
-> The Talents are set aside for now: none is in the book while the first three levels of the classes are finished. **Every Talent slot stays empty** until they are written again (the Skill Talents come with the Skills rules).
+> The Talents are set aside for now: none is in the book while the first three levels of the classes are finished. **Every Talent slot stays empty** until they are written again. The first Skill Talents are in [[Skill Talents]].
 
 ### Swapping on a Rest
 

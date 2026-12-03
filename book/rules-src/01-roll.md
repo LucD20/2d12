@@ -124,7 +124,7 @@ An effect on Actions names their **trait**: "1 Boon on [Weapon] Actions" helps e
 
 ## Checks
 
-A **Check** is a roll of one Attribute Modifier against a DC, written "Body Check" or "Instinct Check". The default DC is 13 unless something says otherwise, like "DC 12 Body Check".
+A **Check** is a roll of one Attribute Modifier against a DC, written "Body Check" or "Instinct Check". The default DC is 13 unless something says otherwise, like "DC 12 Body Check". A Check can name a **skill** instead, like "Athletics Check": it adds your points in that skill to one of its two Attributes (see [[Skill Checks]]).
 
 ### Action DC
 

@@ -119,6 +119,8 @@
 | [[Instances of Damage\|**Instance of damage**]] | One part of an Action's damage with its own pool and damage type; each [W] and each extra damage from another effect is its own instance. |
 | [[Interact\|**Interact**]] | The Handle Action for objects and for helping others: draw, stow, swap, grab, open; help a creature stand up, get to safety or wake up. Once during an Advance Action, without ending it. Stowing or swapping needs no free hand ([[Handle]]). |
 | [[Reactions\|**Interrupt**]] | A Reaction that happens before the moment it names. Every Interrupt resolves before any Trigger on the same Action. |
+| [[Knowledge\|**Knowledge**]] | Your background as a skill: two subjects you write; a Knowledge Check uses Mind or Instinct plus your Knowledge points. |
+| [[The Lead Check\|**Lead Check**]] | One Check for the whole party's task, rolled by the PC with the highest total. |
 | [[Lean\|**Leaning**]] | Until the end of your turn, or until you leave your square: you count Line of Effect and Cover from one of your corners, and your own cover is reduced by 1 level. You start it with the Lean Basic Action. |
 | [[Moving and Leaving Your Square\|**Left your square**]] | Any change of your position, Forced Movement and Reposition included. |
 | [[Lethal and Nonlethal\|**Lethal, Nonlethal**]] | The two kinds of damage. Damage is Lethal unless stated. |
@@ -185,6 +187,7 @@
 | [[Rough Rest\|**Rough Rest**]] | A day anywhere the party stays undisturbed, far from safety: all damage removed, Rally Points back up to half, no Wounds removed, Momentum cleared; disturbed, it gives nothing. |
 | [[Rounds\|**Round**]] | One full cycle of turns. |
 | [[Round\|**Round**]] | A Frequency: once per turn-cycle, not once per round number. |
+| [[Routine\|**Routine**]] | When 11 + your total meets the DC, with no threat and no time pressure: no roll, a Tier 2. |
 | [[Saves\|**Save**]] | A roll a creature makes against an effect; its three values are for Tier 1 / 2 / 3. |
 | [[Rules Language\|**Safe**]] | On a card, or as an Overcast stretch (1 Surge): its damage spares you and your allies; its other effects still affect every creature. |
 | [[Save Actions\|**Save Action**]] | An Action with the Save trait: its targets roll the named Save against 11 + your Modifier; Tier 1 is the worst for them. |
@@ -199,7 +202,8 @@
 | [[Arms, Power and Signature Modifiers\|**Signature Modifier**]] | The higher of your Arms Modifier and Power Modifier. Signature Actions roll it. |
 | [[Rolls\|**Signature roll**]] | An Action with the Signature trait. |
 | [[Size\|**Size**]] | A creature's rank from 1 to 7, and how many squares it occupies. |
-| [[Talents\|**Skill Talent**]] | A Talent slot for skills, out of combat; they come with the Skills rules. |
+| [[The Skills\|**Skill**]] | One of twelve, each naming two Attributes; your total is your skill points plus one of them. |
+| [[Skill Talents\|**Skill Talent**]] | A Talent of the odd levels: it changes what your skill Checks can do outside a fight, never a number. |
 | [[Sleep\|**Sleep**]] | 8 hours of non-strenuous activity, at most once every 16 hours; it removes all Nonlethal damage and renews Daily Actions. |
 | [[Slid\|**Slid**]] | Forced Movement along a path the origin chooses (it can curve); the origin needs Line of Effect. |
 | [[Slowed\|**Slowed**]] | A condition with a value: you regain that many fewer AP at the end of your turn, and your maximum AP is that much lower; a card's Slowed ends once it has cost you those AP. Desperate, Dying and Shattered give Slowed 1 (or 1 more, to at most 3). |

@@ -41,6 +41,8 @@
 
 ## 3. Play outside a fight (fixed with magic; the Skills pass inherits it)
 
+**In the book since 2026-12-03: Chapter 11, Skills** (`rules-src/18-skills.md`), with the Skills pass's decisions (`skills-design.md`): the list, skill Checks, skill points, the DC ladder, Routine, the Tiers' meaning, the retry rule, the Lead Check, Skill Talents. The lines below are the record.
+
 - **Routine:** if 11 + your total skill modifier **meets** the task's DC, with no threat and no time pressure, you do it without rolling; **a Tier 2 at most**. The system has no "trained" tick [115; Lucas, 2026-11-19].
 - **A failed Check:** Tier 1 no, or yes at a real cost; Tier 2 yes, but; Tier 3 yes, and more. A casting always spends its Surge and is always noticed [116].
 - **No help Action outside a fight:** the one best suited makes the Check; what the others do changes the task or is its own Check. **In a fight, a help Basic Action gives 1 Support Boon, no roll** [117].

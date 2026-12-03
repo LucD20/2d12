@@ -4,15 +4,15 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.6 | 324 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.8 | 324 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 38.0 | 390 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 51.6 | 528 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 13.6 | 235 |
-| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 8.4 | 110 |
-| 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 64 |
+| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 8.0 | 111 |
+| 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.0 | 64 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.2 | 103 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 38.7 | 256 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 39.3 | 260 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.3 | 82 |
 | 11-folk.md | Folk | folk |  | 0.9 | 34 |
 | 12-paladin.md | Paladin | paladin |  | 3.7 | 94 |
@@ -20,6 +20,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 32.4 | 375 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
+| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 10.2 | 143 |
 
 ## 01-roll.md: Chapter 1: The Roll
 
@@ -183,17 +184,17 @@ Open (to be decided) boxes: 86: "The entries of the Dying and Shattered Tables a
 ## 05-characters.md: Chapter 5: Characters
 
 - 4: ## Building a Character
-- 17: ## Classes
-- 25:   ### Hallmarks and Picks
-- 40:   ### Leveling Up
-- 53:   ### Talents
-- 62:   ### Swapping on a Rest
-- 70:   ### Stages
-- 86:   ### Distinct Choices
-- 90:   ### Arms, Power and Signature Modifiers
-- 103:   ### Escalation Abilities
+- 18: ## Classes
+- 26:   ### Hallmarks and Picks
+- 41:   ### Leveling Up
+- 54:   ### Talents
+- 63:   ### Swapping on a Rest
+- 71:   ### Stages
+- 87:   ### Distinct Choices
+- 91:   ### Arms, Power and Signature Modifiers
+- 104:   ### Escalation Abilities
 
-Open (to be decided) boxes: 14: "Starting gear and prices are not written yet: for now the GM and the p"; 59: "The Talents are set aside for now: none is in the book while the first"; 83: "Only Stage 0 is written so far: the classes' levels 4 and above, their"; 107: "No class has an Escalation ability at levels 1 to 3 now; the Escalatio"
+Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 60: "The Talents are set aside for now: none is in the book while the first"; 84: "Only Stage 0 is written so far: the classes' levels 4 and above, their"; 108: "No class has an Escalation ability at levels 1 to 3 now; the Escalatio"
 
 ## 06-basic-actions.md: Chapter 6: Basic Actions
 
@@ -255,7 +256,7 @@ Open (to be decided) boxes: 23: "The die grows at later Stages (with those Stage
 ## 09-glossary.md: Chapter 9: Glossary
 
 
-Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait]; 11: 0 AP; 12: 0R; 13: Action DC; 14: Action Points (AP); 15: Advance; 16: Ally; 17: Apex; 18: Archer Action; 19: Area; 20: Armor; 21: Armor Training; 22: Arms DC, Power DC; 23: Arms Modifier; 24: Arms roll; 25: At-will; 26: Attribute Action; 27: Attribute DC; 28: Aura; 29: Bane, Boon; 30: Basic Attack; 31: Barehanded; 32: Basic attack; 33: Blinded; 34: Bloodied, Strained; 35: Body Action, Mind Action; 36: Buff; 37: Burst; 38: Carry; 39: Charge; 40: Check; 41: Class upgrade; 42: Clear; 43: Collision; 44: Combat Value (CV); 45: Corners; 46: Cover; 47: Crawl; 48: Critical; 49: Daily; 50: Dark Sight; 51: Daunted; 52: Dazed; 53: dE; 54: Deadly Hazard; 55: Debuff; 56: Defense; 57: Desperate; 58: Difficult Terrain; 59: Dim-light Sight; 60: Disrupted; 61: Distinct Choices; 62: Divine; 63: Dominant Damage; 64: Doomed; 65: Doubles; 66: Down; 67: Dying; 68: Echo; 69: Effect; 70: Elevation; 71: Elite; 72: Emanation; 73: Empowered; 74: Encounter; 75: Encounter; 76: Enemy; 77: Encounter Score; 78: Ends its turn; 79: Engaged; 80: EoE; 81: EoT; 82: Enters a square; 83: Escalation; 84: Escalation hook; 85: Evade; 86: Exhausted; 87: Exploding; 88: Fading; 89: Favored; 90: Fear; 91: Field; 92: Firearm; 93: Fists; 94: Flanking; 95: Focus; 96: Forced Movement; 97: Frequency; 98: Grabbed; 99: Grunt; 100: Guard; 101: Half-Blinded; 102: Hallmark Action; 103: Hallmark Reaction; 104: Hands; 105: Hazardous Terrain [HT]; 106: Heal; 107: Health Pool; 108: Hearing; 109: Hidden; 110: Hide; 111: Hidden or Unsensed from Hide; 112: Hindered; 113: Immobilized; 114: Immunity; 115: Imperiled; 116: Initiative; 117: Initiative slot; 118: Innate; 119: Instance of damage; 120: Interact; 121: Interrupt; 122: Leaning; 123: Left your square; 124: Lethal, Nonlethal; 125: Light; 126: Line; 127: Line of Effect; 128: Lingering; 129: Linked Action; 130: Long; 131: Magical; 132: Main hand, off hand; 133: Mastery; 134: Minion; 135: Minor enemies; 136: Mode; 137: Momentum; 138: Move; 139: Moved; 140: Moves closer; 141: Moves within N squares; 142: Moving away; 143: Named Boons and Banes; 144: Next Action; 145: Non-threatening; 146: Obscured; 147: Origin; 148: Overcast; 149: Paladin Action; 150: Path; 151: Pick; 152: Point of Origin; 153: Point Out; 154: Power Modifier; 155: Power roll; 156: Pressed; 157: Pressure; 158: Projectile; 159: Prone; 160: Properties; 161: Pulled; 162: Pushed; 163: Quickened; 164: Rally Point; 165: Range; 166: Ranged Combat While Engaged; 167: Rank; 168: Rank; 169: Rating; 170: Reach; 171: Reaction; 172: Recovery; 173: Regrip; 174: Release; 175: Reload; 176: Reload Shot; 177: Reposition; 178: Requirements; 179: Resistance; 180: Resolve, Vigor; 181: Rest; 182: Rider; 183: Role; 184: Roll; 185: Rough Rest; 186: Round; 187: Round; 188: Save; 189: Safe; 190: Save Action; 191: School; 192: Seek; 193: Sense; 194: Setup; 195: Several Targets; 196: Shake Off; 197: Shattered; 198: Sickened; 199: Signature Modifier; 200: Signature roll; 201: Size; 202: Skill Talent; 203: Sleep; 204: Slid; 205: Slowed; 206: Sneak; 207: Sorcerer Action; 208: Special; 209: Specific beats general; 210: Speed; 211: Spell; 212: Squad; 213: Squeezing; 214: SR; 215: Stacking; 216: Stage; 217: Staggered; 218: Standard; 219: Start of the encounter; 220: Steadiness; 221: Steel Yourself; 222: Stretch; 223: Strike; 224: Strung; 225: Subtle; 226: Success; 227: Support; 228: Surge; 229: Swap squares; 230: Tag; 231: Talent; 232: Taunted; 233: Thick wall; 234: Threatens; 235: Thrown; 236: Ticks; 237: Tier; 238: Trail; 239: Trigger; 240: Triggering creature; 241: Turn; 242: Turn; 243: Turn-cycle; 244: Unconscious; 245: Unfailing; 246: Unsensed; 247: Version; 248: Vs.; 249: Vulnerable; 250: Ward; 251: Weakness; 252: Weapon Group; 253: Weapon Technique; 254: Willing, Unwilling; 255: Wound
+Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait]; 11: 0 AP; 12: 0R; 13: Action DC; 14: Action Points (AP); 15: Advance; 16: Ally; 17: Apex; 18: Archer Action; 19: Area; 20: Armor; 21: Armor Training; 22: Arms DC, Power DC; 23: Arms Modifier; 24: Arms roll; 25: At-will; 26: Attribute Action; 27: Attribute DC; 28: Aura; 29: Bane, Boon; 30: Basic Attack; 31: Barehanded; 32: Basic attack; 33: Blinded; 34: Bloodied, Strained; 35: Body Action, Mind Action; 36: Buff; 37: Burst; 38: Carry; 39: Charge; 40: Check; 41: Class upgrade; 42: Clear; 43: Collision; 44: Combat Value (CV); 45: Corners; 46: Cover; 47: Crawl; 48: Critical; 49: Daily; 50: Dark Sight; 51: Daunted; 52: Dazed; 53: dE; 54: Deadly Hazard; 55: Debuff; 56: Defense; 57: Desperate; 58: Difficult Terrain; 59: Dim-light Sight; 60: Disrupted; 61: Distinct Choices; 62: Divine; 63: Dominant Damage; 64: Doomed; 65: Doubles; 66: Down; 67: Dying; 68: Echo; 69: Effect; 70: Elevation; 71: Elite; 72: Emanation; 73: Empowered; 74: Encounter; 75: Encounter; 76: Enemy; 77: Encounter Score; 78: Ends its turn; 79: Engaged; 80: EoE; 81: EoT; 82: Enters a square; 83: Escalation; 84: Escalation hook; 85: Evade; 86: Exhausted; 87: Exploding; 88: Fading; 89: Favored; 90: Fear; 91: Field; 92: Firearm; 93: Fists; 94: Flanking; 95: Focus; 96: Forced Movement; 97: Frequency; 98: Grabbed; 99: Grunt; 100: Guard; 101: Half-Blinded; 102: Hallmark Action; 103: Hallmark Reaction; 104: Hands; 105: Hazardous Terrain [HT]; 106: Heal; 107: Health Pool; 108: Hearing; 109: Hidden; 110: Hide; 111: Hidden or Unsensed from Hide; 112: Hindered; 113: Immobilized; 114: Immunity; 115: Imperiled; 116: Initiative; 117: Initiative slot; 118: Innate; 119: Instance of damage; 120: Interact; 121: Interrupt; 122: Knowledge; 123: Lead Check; 124: Leaning; 125: Left your square; 126: Lethal, Nonlethal; 127: Light; 128: Line; 129: Line of Effect; 130: Lingering; 131: Linked Action; 132: Long; 133: Magical; 134: Main hand, off hand; 135: Mastery; 136: Minion; 137: Minor enemies; 138: Mode; 139: Momentum; 140: Move; 141: Moved; 142: Moves closer; 143: Moves within N squares; 144: Moving away; 145: Named Boons and Banes; 146: Next Action; 147: Non-threatening; 148: Obscured; 149: Origin; 150: Overcast; 151: Paladin Action; 152: Path; 153: Pick; 154: Point of Origin; 155: Point Out; 156: Power Modifier; 157: Power roll; 158: Pressed; 159: Pressure; 160: Projectile; 161: Prone; 162: Properties; 163: Pulled; 164: Pushed; 165: Quickened; 166: Rally Point; 167: Range; 168: Ranged Combat While Engaged; 169: Rank; 170: Rank; 171: Rating; 172: Reach; 173: Reaction; 174: Recovery; 175: Regrip; 176: Release; 177: Reload; 178: Reload Shot; 179: Reposition; 180: Requirements; 181: Resistance; 182: Resolve, Vigor; 183: Rest; 184: Rider; 185: Role; 186: Roll; 187: Rough Rest; 188: Round; 189: Round; 190: Routine; 191: Save; 192: Safe; 193: Save Action; 194: School; 195: Seek; 196: Sense; 197: Setup; 198: Several Targets; 199: Shake Off; 200: Shattered; 201: Sickened; 202: Signature Modifier; 203: Signature roll; 204: Size; 205: Skill; 206: Skill Talent; 207: Sleep; 208: Slid; 209: Slowed; 210: Sneak; 211: Sorcerer Action; 212: Special; 213: Specific beats general; 214: Speed; 215: Spell; 216: Squad; 217: Squeezing; 218: SR; 219: Stacking; 220: Stage; 221: Staggered; 222: Standard; 223: Start of the encounter; 224: Steadiness; 225: Steel Yourself; 226: Stretch; 227: Strike; 228: Strung; 229: Subtle; 230: Success; 231: Support; 232: Surge; 233: Swap squares; 234: Tag; 235: Talent; 236: Taunted; 237: Thick wall; 238: Threatens; 239: Thrown; 240: Ticks; 241: Tier; 242: Trail; 243: Trigger; 244: Triggering creature; 245: Turn; 246: Turn; 247: Turn-cycle; 248: Unconscious; 249: Unfailing; 250: Unsensed; 251: Version; 252: Vs.; 253: Vulnerable; 254: Ward; 255: Weakness; 256: Weapon Group; 257: Weapon Technique; 258: Willing, Unwilling; 259: Wound
 
 ## 10-magic.md: Chapter 10: Magic
 
@@ -387,3 +388,23 @@ Open (to be decided) boxes: 26: "Every weapon in these tables except the Arming 
 - 62:   ### Level 1: Spells
 
 Action cards: Fireblood (45, Sorcerer Feature 1); Stoke (47, Sorcerer Feature 1, Turn); Unburnt (49, Sorcerer Feature 1); Heartfire (58, Sorcerer Hallmark Action 1, Round); Blood Bloom (60, Sorcerer Hallmark Action 1, Round)
+
+## 18-skills.md: Chapter 11: Skills
+
+- 8: ## The Skills
+- 27:   ### Knowledge
+- 31:   ### General Knowledge
+- 35: ## Skill Checks
+- 48:   ### Skill Points
+- 57: ## DCs and Routine
+- 69:   ### Routine
+- 75: ## What a Skill Check's Tiers Mean
+- 85:   ### Trying Again
+- 89:   ### The Lead Check
+- 95: ## Skill Talents
+- 106:   ### Hidden Ways
+- 116:   ### Look at Me
+- 126:   ### Strong Back
+- 134:   ### Sworn Before the Gods
+
+Open (to be decided) boxes: 54: "Arts come with skill points: at levels 3, 7, 11 and 15, the skill you "

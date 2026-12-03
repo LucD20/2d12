@@ -7,7 +7,7 @@ A chapter file says which document it belongs to on its **first line**: `<!-- do
 
 | Files | Document |
 |---|---|
-| `01-roll.md` to `09-glossary.md`, `10-magic.md` | **Core Rules** (Chapters 1 to 10; the shared glossary is in Chapter 9; Chapter 10, Magic, is a playtest trial, 2026-12-01) |
+| `01-roll.md` to `09-glossary.md`, `10-magic.md`, `18-skills.md` | **Core Rules** (Chapters 1 to 11; the shared glossary is in Chapter 9; Chapter 10, Magic, is a playtest trial, 2026-12-01; Chapter 11, Skills, is in file 18 so that no chapter number moves, 2026-12-03) |
 | `11-folk.md` | **Folk** |
 | `12-paladin.md` | **Paladin** |
 | `13-archer.md` | **Archer** |
