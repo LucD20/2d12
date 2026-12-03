@@ -36,7 +36,8 @@ import { registerClock, moveClock } from "./clock.mjs";
 import { registerSleep, bumpExhausted } from "./sleep.mjs";
 import { registerHudHp } from "./hudhp.mjs";   // v0.0.500: the Token HUD's Vigor and Resolve boxes
 import { registerStatusPalette } from "./statuspal.mjs";   // v0.0.500: the status palette in groups, with names
-import { registerTokenFx } from "./tokenfx.mjs";   // v0.0.626: the token's condition icons (Lucas's mockup D with A)
+import { registerTokenFx } from "./tokenfx.mjs";
+import { registerTokenHalo } from "./tokenhalo.mjs";   // v0.0.629: the condition icons as discs round the token (the setting conditionDiscs)   // v0.0.626: the token's condition icons (Lucas's mockup D with A)
 import { registerCondLine } from "./condline.mjs";   // v0.0.504: every token's conditions (v0.0.621: the "Show conditions" button, no longer Alt)
 import { registerLight } from "./light.mjs";
 import { registerLightOverlay } from "./lightoverlay.mjs";
@@ -97,6 +98,7 @@ Hooks.once("init", () => {
   registerStatusPalette();
   registerCondLine();
   registerTokenFx();
+  registerTokenHalo();
   registerClock();
   registerEffectEditor();
   registerAppliedEditor();
@@ -128,6 +130,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "sheetHelp", { name: "Action and Talent sheets: show help", hint: "The grey explanations on the Details tab of Action and Talent sheets. Also switched with the Show help box on the tab.", scope: "client", config: false, type: Boolean, default: true });
   game.settings.register("twod12", "effectHelp", { name: "Effect sheet: show help", hint: "Short explanations under each line of an Effect's Details tab. Also switched with the Show help box on the tab.", scope: "client", config: false, type: Boolean, default: false });
   registerHandSetting();
+  game.settings.register("twod12", "conditionDiscs", { name: "Conditions as discs round the token", hint: "On: a token's conditions are round discs in a ring just outside it, above the tokens. Off: square plates down the token's left and right sides. Reloads the page.", scope: "client", config: true, type: Boolean, default: true, requiresReload: true });   // v0.0.629 (Lucas: "the discs as an optional setting, on by default")
   game.settings.register("twod12", "auraOutlines", { name: "Show Aura outlines in combat", hint: "Keeps all active Aura perimeters visible during combat. Hovering a token always shows its Aura.", scope: "client", config: true, type: Boolean, default: true });
   registerFloatText();
   registerImpactFx();

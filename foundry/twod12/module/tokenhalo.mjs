@@ -1,0 +1,214 @@
+// v0.0.629 (Lucas, 2026-12-03: "Lets do the discs as an optional setting, on by default"; ported from his lucd20-automations
+// scripts/features/effects-halo.js, which works on V14): the token's condition icons as round discs in a ring just outside its footprint (an
+// ellipse for a token that is not square; a second ring when the first is full), drawn above the tokens at the token's elevation. The icons are the
+// ones Foundry already drew on the token (so only what this user may see), copied, and Foundry's are then hidden; its big "defeated" overlay stays.
+// The system's look: a dark disc with a bronze edge (UI_HEX bg / ruleGold), a condition drawn with its plain line (icons/conditions/<id>.svg, not the
+// token set's square plate), a condition's value in a small square on the disc. The setting "conditionDiscs" (client, on by default) switches to the
+// square plates down the token's sides (tokenfx.mjs). What else draws on a token: tokenfx.mjs's head.
+import { UI_HEX } from "./config.mjs";
+import { shownEffects, effectNumber, discsOn } from "./tokenfx.mjs";
+
+const SIZE = 0.25, DISTANCE = 1;   // a disc a quarter of a square wide, its ring right outside the footprint
+const HALO_SORT = 1e6;             // above every token at its elevation
+const BADGE = 96;                  // the disc's texture, in pixels
+const entries = new Map();         // token id -> { token, sprites, key }
+const badgeCache = new Map();      // texture uid | tint | value -> disc texture
+const lineTex = new Map();         // line icon path -> texture (null while loading)
+const hex = s => Number.parseInt(String(s).replace("#", ""), 16);
+const PrimarySpriteMesh = () => foundry.canvas?.primary?.PrimarySpriteMesh ?? globalThis.PrimarySpriteMesh;
+const TOKENS_LAYER = () => foundry.canvas?.primary?.PrimaryCanvasGroup?.SORT_LAYERS?.TOKENS ?? 700;
+
+/** Pure: the plain line icon of a system condition's picture (either set), else null. */
+export function lineIconOf(src) {
+  const m = String(src ?? "").match(/(systems\/twod12\/icons\/conditions\/)(?:token\/)?([^/?#]+\.svg)/);
+  return m ? `${m[1]}${m[2]}` : null;
+}
+
+/** Ramanujan's ellipse circumference. */
+function circumference(a, b) {
+  if (Math.abs(a - b) < 0.001) return 2 * Math.PI * a;
+  const h = (a - b) ** 2 / (a + b) ** 2;
+  return Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
+}
+
+/** Pure: the discs' centres, relative to the token's centre, and the disc radius (starting at the top, going round anticlockwise). */
+export function haloLayout(count, { grid, width = 1, height = 1, size = SIZE, distance = DISTANCE }) {
+  const r = (grid * size) / 2;
+  const gap = r * 0.1, rowGap = r * 0.1;
+  const hw = (grid * width) / 2 * distance, hh = (grid * height) / 2 * distance;
+  const points = [];
+  let row = 1;
+  while (points.length < count) {
+    const a = hw + (2 * row - 1) * r + row * rowGap;
+    const b = hh + (2 * row - 1) * r + row * rowGap;
+    const max = Math.max(1, Math.floor(circumference(a, b) / (2 * r + gap)));
+    const start = (0.5 + Math.PI / max) * Math.PI;
+    for (let i = 0; i < max && points.length < count; i++) {
+      const theta = -(i / max) * 2 * Math.PI - start;
+      points.push({ x: a * Math.cos(theta), y: b * Math.sin(theta) });
+    }
+    row++;
+  }
+  return { r, points };
+}
+
+/** Where a texture was loaded from (PIXI 7's resource; a few fallbacks). */
+function srcOfTexture(tex) {
+  const bt = tex?.baseTexture ?? tex?.source, r = bt?.resource;
+  for (const v of [r?.src, r?.url, typeof r?.svg === "string" && !r.svg.trim().startsWith("<") ? r.svg : "", bt?.cacheId, bt?.textureCacheIds?.[0], tex?.textureCacheIds?.[0]]) if (v) return decodeURIComponent(String(v));
+  return "";
+}
+
+/** The icon sprites Foundry drew on a token (not its backing, not the overlay). */
+function effectIcons(token) {
+  const fx = token?.effects;
+  if (!fx?.children) return [];
+  return fx.children.filter(c => c !== fx.bg && c !== fx.overlay && c instanceof PIXI.Sprite && c.texture);
+}
+
+function loadLine(path, token) {
+  if (lineTex.has(path)) return lineTex.get(path);
+  lineTex.set(path, null);
+  const load = globalThis.foundry?.canvas?.loadTexture ?? globalThis.loadTexture;
+  Promise.resolve(load?.(path)).then(t => { lineTex.set(path, t ?? null); if (t && token && !token.destroyed) sync(token, true); }).catch(() => {});
+  return null;
+}
+
+/** A round badge: the dark disc, its bronze edge, the icon clipped to a circle, the value in a small square. Rendered once per icon and value. */
+function badgeTexture(texture, tint, value) {
+  const key = `${texture.baseTexture?.uid ?? texture.textureCacheIds?.[0] ?? ""}:${texture.frame?.x},${texture.frame?.y}|${tint}|${value}`;
+  const cached = badgeCache.get(key);
+  if (cached && !cached.destroyed) return cached;
+  const renderer = canvas.app?.renderer;
+  if (!renderer) return texture;
+  const r = BADGE / 2, line = 5;
+  const box = new PIXI.Container();
+  const disc = new PIXI.Graphics();
+  disc.lineStyle(line, hex(UI_HEX.ruleGold), 1, 1);
+  disc.beginFill(hex(UI_HEX.bg)).drawCircle(r, r, r - line / 2).endFill();
+  box.addChild(disc);
+  const icon = new PIXI.Sprite(texture);
+  const inner = BADGE - 5 * line;
+  icon.scale.set(inner / Math.max(texture.width || 1, texture.height || 1));
+  icon.anchor.set(0.5);
+  icon.position.set(r, r);
+  if (tint !== undefined && tint !== null && tint !== 0xffffff) icon.tint = tint;
+  const mask = new PIXI.Graphics().beginFill(0xffffff).drawCircle(r, r, r - 2 * line).endFill();
+  box.addChild(mask);
+  icon.mask = mask;
+  box.addChild(icon);
+  if (value) {
+    const bw = value.length > 1 ? 50 : 38, bh = 38, x = BADGE - bw, y = BADGE - bh;
+    const sq = new PIXI.Graphics();
+    sq.lineStyle(3, hex(UI_HEX.ruleGold), 1, 1);
+    sq.beginFill(hex(UI_HEX.bg)).drawRoundedRect(x + 1.5, y + 1.5, bw - 3, bh - 3, 5).endFill();
+    const PT = globalThis.foundry?.canvas?.containers?.PreciseText ?? globalThis.PreciseText ?? PIXI.Text;
+    const t = new PT(value, { fontFamily: '"Source Sans 3", system-ui, sans-serif', fontSize: 30, fontWeight: "700", fill: hex(UI_HEX.ink) });
+    t.anchor?.set?.(0.5, 0.5);
+    t.position.set(x + bw / 2, y + bh / 2);
+    box.addChild(sq, t);
+  }
+  const rt = PIXI.RenderTexture.create({ width: BADGE, height: BADGE, resolution: 1 });
+  renderer.render(box, { renderTexture: rt, clear: true });
+  box.destroy({ children: true });
+  badgeCache.set(key, rt);
+  return rt;
+}
+function clearBadges() { for (const t of badgeCache.values()) if (!t.destroyed) t.destroy(true); badgeCache.clear(); }
+
+function makeSprite(texture) {
+  const Primary = PrimarySpriteMesh();
+  let sprite;
+  try { sprite = Primary && canvas.primary ? new Primary(texture) : new PIXI.Sprite(texture); } catch (e) { sprite = new PIXI.Sprite(texture); }
+  sprite.anchor?.set(0.5);
+  sprite.eventMode = "none";
+  const parent = canvas.primary ?? canvas.stage;
+  if (Primary && sprite instanceof Primary) { parent.addChild(sprite); parent.sortDirty = true; } else parent.addChildAt(sprite, 0);
+  return sprite;
+}
+function destroySprites(entry) {
+  for (const s of entry.sprites) if (!s.destroyed) { s.parent?.removeChild(s); s.destroy({ texture: false, baseTexture: false }); }
+  entry.sprites = [];
+}
+function removeEntry(id) {
+  const entry = entries.get(id);
+  if (!entry) return;
+  destroySprites(entry);
+  entries.delete(id);
+}
+
+/** Each of Foundry's icons with what the disc shows: the line icon for a system condition, the Effect's value. */
+function iconsOf(token) {
+  const left = shownEffects(token.actor).filter(e => e?.img);
+  return effectIcons(token).map(sp => {
+    const src = srcOfTexture(sp.texture), line = lineIconOf(src);
+    const k = left.findIndex(e => src && (src.endsWith(String(e.img)) || (line && lineIconOf(e.img) === line)));
+    const e = k < 0 ? null : left.splice(k, 1)[0];
+    const lt = line ? loadLine(line, token) : null;
+    return { sprite: sp, texture: lt ?? sp.texture, tint: lt ? null : sp.tint, value: effectNumber(e) };
+  });
+}
+
+/** Take over a token's icons: hide Foundry's, make ours again when what they show changed. */
+function sync(token, force = false) {
+  if (!token || token.destroyed || !discsOn()) return;
+  const fx = token.effects;
+  if (!fx) return;
+  if (fx.bg) fx.bg.visible = false;
+  const icons = iconsOf(token);
+  for (const i of icons) i.sprite.renderable = false;
+  const id = token.id ?? token.document?.id;
+  if (!icons.length) return removeEntry(id);
+  const key = icons.map(i => `${i.texture.baseTexture?.uid ?? ""}:${i.tint}:${i.value}`).join(",");
+  let entry = entries.get(id);
+  if (!force && entry && entry.key === key && entry.token === token && entry.sprites.every(s => !s.destroyed)) return;
+  if (!entry) entries.set(id, entry = { token, sprites: [], key: "" });
+  destroySprites(entry);
+  entry.token = token;
+  entry.key = key;
+  try { entry.sprites = icons.map(i => makeSprite(badgeTexture(i.texture, i.tint, i.value))); } catch (err) { console.warn("twod12 | condition discs", err); }
+  place(entry);
+}
+
+/** Position, size, layer and visibility of one token's discs (every frame: tokens move and animate). */
+function place(entry) {
+  const { token, sprites } = entry;
+  if (!token || token.destroyed || !token.document) return removeEntry(entry.token?.id);
+  const show = token.visible !== false && token.renderable !== false && token.effects?.visible !== false;
+  const doc = token.document;
+  const grid = canvas.dimensions?.size ?? canvas.grid?.size ?? 100;
+  const { r, points } = haloLayout(sprites.length, { grid, width: doc.width ?? 1, height: doc.height ?? 1 });
+  const cx = (token.x ?? doc.x) + (token.w ?? grid * (doc.width ?? 1)) / 2;
+  const cy = (token.y ?? doc.y) + (token.h ?? grid * (doc.height ?? 1)) / 2;
+  const mesh = token.mesh, elevation = mesh?.elevation ?? doc.elevation ?? 0, alpha = doc.hidden ? 0.5 : 1;
+  sprites.forEach((s, i) => {
+    if (s.destroyed) return;
+    s.visible = show;
+    if (!show) return;
+    s.position.set(cx + points[i].x, cy + points[i].y);
+    if (s.width !== r * 2) { s.width = r * 2; s.height = r * 2; }
+    s.alpha = alpha;
+    if ("elevation" in s && s.elevation !== elevation) s.elevation = elevation;
+    if ("sortLayer" in s) s.sortLayer = mesh?.sortLayer ?? TOKENS_LAYER();
+    if ("sort" in s && s.sort !== HALO_SORT) s.sort = HALO_SORT;
+  });
+}
+const tick = () => { for (const entry of entries.values()) place(entry); };
+const syncAll = () => { for (const t of canvas.tokens?.placeables ?? []) sync(t); };
+const clearAll = () => { for (const id of [...entries.keys()]) removeEntry(id); };
+
+/** Registered once (init); does nothing while the setting is off (the square plates draw then; switching reloads). */
+export function registerTokenHalo() {
+  Hooks.on("refreshToken", t => { try { sync(t); } catch (e) { console.warn("twod12 | condition discs", e); } });
+  Hooks.on("destroyToken", t => removeEntry(t.id));
+  // a value changed (Vulnerable 1 to 2) keeps the same picture: the disc is made again
+  Hooks.on("updateActiveEffect", e => { const a = e?.parent?.documentName === "Actor" ? e.parent : null; for (const t of a?.getActiveTokens?.() ?? []) queueMicrotask(() => sync(t)); });
+  Hooks.on("canvasReady", () => {
+    clearAll();
+    if (!discsOn()) return;
+    const ticker = canvas.app?.ticker;
+    if (ticker) { ticker.remove(tick); ticker.add(tick); }
+    syncAll();
+  });
+  Hooks.on("canvasTearDown", () => { clearAll(); clearBadges(); });
+}

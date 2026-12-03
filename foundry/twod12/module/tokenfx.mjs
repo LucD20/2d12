@@ -14,6 +14,9 @@
 import { UI_HEX } from "./config.mjs";
 
 const LAYER = "twod12-fxicons";
+/** v0.0.629 (Lucas: "the discs as an optional setting, on by default"): the client setting conditionDiscs; on, tokenhalo.mjs draws the icons as
+ *  discs round the token and this file's square plates are off. */
+export const discsOn = () => { try { return globalThis.game?.settings?.get?.("twod12", "conditionDiscs") !== false; } catch (e) { return true; } };
 const hex = s => Number.parseInt(String(s).replace("#", ""), 16);
 
 /**
@@ -91,6 +94,7 @@ const tell = (token, why) => { const k = `${token.id}:${why}`; if (told.has(k)) 
 /** Draws one token's icons (again only when what it shows changed). Foundry's small icons are hidden only once this layer has drawn them. */
 export async function drawTokenIcons(token) {
   if (!token || token.destroyed || !globalThis.PIXI) return;
+  if (discsOn()) { const l = (token.children ?? []).find(c => c.name === LAYER); if (l) { token.removeChild(l); l.destroy({ children: true }); } return; }   // the discs draw them
   const icons = tokenIcons(shownEffects(token.actor));
   const theirs = foundrySmall(token);
   let layer = (token.children ?? []).find(c => c.name === LAYER);

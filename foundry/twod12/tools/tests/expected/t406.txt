@@ -1,0 +1,7 @@
+3 on a 100 px square: r 12.5: -39,-50.4 -56.1,-30.2 -63.6,-4.8
+how many fit the first ring, the next start a second: 64
+a 2 x 1 token is an ellipse: r 12.5: -51.5,-56.8 -79.1,-45.8
+line icons: systems/twod12/icons/conditions/prone.svg systems/twod12/icons/conditions/dazed.svg null
+the setting off reads off, else on: false true
+registered (client, on, reloads): true | wired: true | in the settings window: true
+the plates step aside while the discs are on: true

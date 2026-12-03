@@ -31,10 +31,10 @@ differ):
 
 ## Conditions and their Tiers
 
-### cond-icons · v0.0.628 · The conditions' icons on a token
-Rev: 4
-Do: In a new world, put Vulnerable 2, Prone, Slowed 2 and Lingering on the **Orc Warrior**, then four more (Dazed, Taunted, Blinded, Sickened), then Hindered and Immobilized. Look at the token on the map, zoomed in and out. Then change Vulnerable 2 to 3, drop the Orc Warrior to 0 HP and mark it Dead, and move it.
-Expect: Each icon is a dark square with a thin bronze edge and a light line (also in a world made before v0.0.626), a quarter of the token's width, readable on the grey map. The first four go down the left side, the next four down the right side; with ten, the last square reads "+3". Vulnerable and Slowed show their number in a small square on the corner, and it follows the change to 3. Dead keeps the DEAD ribbon and its skull plate; the icons move with the token and stay above the red rim. No line "twod12 | token icons" in the console (F12). If the icons are missing or still bare, select the token and run `await game.twod12.tokenIcons()` in the console, and paste what it prints. The column beside the chat and the sheet still show the plain line icons.
+### cond-icons · v0.0.629 · The conditions' icons on a token: discs, or square plates
+Rev: 5
+Do: Put Vulnerable 2, Prone, Slowed 2 and Lingering on the **Orc Warrior**, then Dazed, Taunted, Blinded, Sickened, Hindered and Immobilized. Look at the token on the map, zoomed in and out, and move it next to Aveline. Change Vulnerable 2 to 3, then drop the Orc Warrior to 0 HP and mark it Dead. Then switch off the setting "Conditions as discs round the token" (Canvas, Effects & Audio; it reloads) and look again.
+Expect: With the setting on (the default): each condition is a round dark disc with a bronze edge and its light line icon, in a ring just outside the token, starting at the top and going round anticlockwise; past one ring, a second ring outside it. The discs sit above Aveline's token too. Vulnerable and Slowed show their number in a small square on the disc, and it follows the change to 3. Dead keeps the DEAD ribbon. Off: the square plates down the token's left and right sides, "+N" past eight. Nothing on the token is blank in either case. If something is missing, select the token and run `await game.twod12.tokenIcons()` in the console (F12), and paste what it prints.
 ## Movement
 
 ## Reactions and Judge

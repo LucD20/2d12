@@ -89,6 +89,7 @@ export const SETTINGS_GROUPS = [
       "combatSfx",
       "mapMotion",
       "auraOutlines",
+      "conditionDiscs",
       "lightDimBelow",
       "lightDarkBelow"
     ]
