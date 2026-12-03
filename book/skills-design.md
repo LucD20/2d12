@@ -145,3 +145,23 @@ Claude's proposal: 4 points at level 1 (no skill above +2), 1 point at each odd 
 > A cost is whatever the roll would do to them: they would be Exhausted after the march, so you are instead; they would lose their pack on the climb, so you catch it and lose something of yours; they would take the fall, so you take it, grabbing them on the way down; they would go without food, so they eat your share. A cost that only makes sense on them (the poison already in their blood) stays theirs; the GM decides.
 
 **Strong Back, DONE (Lucas, 2026-12-03: "Yes").** Durgan's Skill Talent is the draft above. Next: Aveline (Religion +4, Persuasion +3).
+
+**Aveline's Skill Talent, DONE (Lucas, 2026-12-03: "I like both ideas. Let's go with the first one but also log sanctuary").** The format (Lucas: "Not all like an action. Just the tiers"): a Skill Talent is prose, with only its Tiers as labeled lines. Both drafts passed the fourteen traps (flags: Sworn's trap 10, it needs a world where the faith has weight; Sanctuary's traps 2 and 14). Dropped before showing: "Confession" (permission), "Last Rites" (a supernatural bypass, T19).
+
+> **Sworn Before the Gods** · Skill Talent · Religion
+> *Words are wind. Words spoken before the gods are iron.*
+> Outside a fight, when two sides make a bargain, a truce or a promise in your presence and both accept you as its witness, you may witness it in your faith's name with a Religion Check. The GM sets the DC by the situation (higher when the sides distrust each other or scorn your faith). You can witness each oath only once.
+> **Tier 1:** They swear, but on your name. If the oath is broken, the shame is yours: your faith's temples and followers treat you as the oathbreaker until you make it right.
+> **Tier 2:** The oath carries your faith's weight. Whoever breaks it is an oathbreaker in the eyes of every temple and follower of your faith: doors close, prices rise, someone comes asking.
+> **Tier 3:** As Tier 2, and you get a sign or a gut feeling about whether either side means it. It's never certain; the GM decides what it shows.
+
+**Logged for later (a faith character or the next Paladin): Sanctuary.**
+
+> **Sanctuary** · Skill Talent · Religion
+> *The temple doors open for those who serve.*
+> Outside a fight, in a settlement with a temple or shrine of your faith, you may ask it to shelter the party with a Religion Check. The GM sets the DC by the situation (higher when the temple is wary of you, or of what follows you). Sanctuary lasts until you leave the temple or break its peace.
+> **Tier 1:** The temple will shelter you, but asks a service first. Until it's done, there is no sanctuary.
+> **Tier 2:** The party is sheltered. The temple counts as a safe place for a Rest, and the settlement's law won't take you from inside it. The temple names a service you owe it later.
+> **Tier 3:** As Tier 2, and nothing is owed.
+
+**Also on file, not picked:** I Vouch for Them (Persuasion; take the cost of an ally's social Check; Strong Back's social twin). Next: Sylwen (Survival +4, Perception +3).
