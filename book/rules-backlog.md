@@ -2,6 +2,10 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## THE SKILLS' DESCRIPTIONS (Lucas, 2026-12-03: "for later, when chapters are actually being written to be read by others")
+
+- [ ] A short description of each skill in Chapter 11, Insight's with the lie-detector problem (a failed read is not a sign the person lies). The writing pass, not now (`skills-design.md`).
+
 ## BREAK FREE, TUMBLE AND AID ROLL AS ATTRIBUTE ACTIONS (Lucas, 2026-12-03: "Should we make break free a Attribute action? I believe we should", then "Yes, write it for all three")
 
 - [x] **(the book, 2026-12-03: Chapter 1's Rolls table, Chapter 5's Stage Increases, the Glossary's Grabbed, Immobilized and Action DC, a note in Chapter 6)** A roll a card makes with an Attribute is an Attribute Action roll, even inside an Action (Break Free, Tumble, Aid's roll against Daunted), so it counts Stage increases; a Check is what the GM or a rule calls for (climbing, recalling, Initiative, the Wound rolls) or a card that names a skill ("Medicine Check"). Why: Break Free and Aid roll against an Action DC and Tumble against Attribute DCs, which grow by Stage; as Checks they would fall behind.
