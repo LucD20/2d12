@@ -68,7 +68,7 @@ const sBonus = (dmg, pool, sub, pred, extra = {}) => ({ type: "bonusdamage", dmg
 const sIgnore = (rule, pred, extra = {}) => ({ type: "ignore", ignoreRule: rule, ...pred, ...extra });
 const sMessage = (when, text, action = "", ap = 0, to = "owners") => ({ type: "message", msgWhen: when, text, msgAction: action, msgAp: ap, msgTo: to });
 const sMastery = (trait, value) => ({ type: "mastery", mstTrait: trait, mstValue: value });
-const CI = id => `systems/twod12/icons/conditions/${id}.svg`;
+const CI = id => `systems/twod12/icons/conditions/token/${id}.svg`;   // v0.0.626: the token set
 // v0.0.407 (Stage 0 in Foundry; book, Chapter 8): Empowered has no value; Enfeebled is gone
 cond("Empowered", CI("empowered"), "<p>The first time you deal damage on each of your turns, add 1d6! damage of the Action's pool and type (it explodes).</p>", [
   { kind: "act", dir: "by", emp: { on: true, mode: "set", emp: 1, enf: 0 } }

@@ -34,7 +34,7 @@ export async function setExhausted(actor, n) {
     if (fx.name !== `Exhausted ${n}`) ch.name = `Exhausted ${n}`;
     if (Number(fx.getFlag?.(F, "value")) !== n) ch[`flags.${F}.value`] = n;
     if (fx.showIcon !== 2) ch.showIcon = 2;
-    if (fx.img === "icons/svg/sleep.svg") ch.img = "systems/twod12/icons/conditions/exhausted.svg";
+    if (fx.img === "icons/svg/sleep.svg") ch.img = "systems/twod12/icons/conditions/token/exhausted.svg";
     if (Object.keys(ch).length) await fx.update(ch);
   } else {
     const rules = [
@@ -45,7 +45,7 @@ export async function setExhausted(actor, n) {
     await actor.createEmbeddedDocuments("ActiveEffect", [
       {
         name: `Exhausted ${n}`,
-        img: "systems/twod12/icons/conditions/exhausted.svg",
+        img: "systems/twod12/icons/conditions/token/exhausted.svg",
         statuses: ["exhausted"],
         showIcon: 2,
         flags: { [F]: { counter: "exhausted", value: n, baseName: "Exhausted", rules } },

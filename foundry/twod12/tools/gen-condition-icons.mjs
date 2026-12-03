@@ -44,9 +44,14 @@ export const ICONS = {
   "unsensed": "<circle cx=\"12\" cy=\"12\" r=\"8.5\" stroke-dasharray=\"0.1 3.460\"/><path d=\"M9.6 9.7a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9M12 16.7v.1\"/>",
   "vulnerable": "<path d=\"M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z\"/><path d=\"M13 7l-3 4 3 2-2 4\"/>",
 };
+// v0.0.626 (Lucas picked mockup token-icons "D with A"): a second set for the token, icons/conditions/token/<id>.svg: the same line (1.9 wide, the
+// ink) on its own opaque dark plate with a thin bronze edge, so it reads on any map; the token lays them out (module/tokenfx.mjs)
+export const PLATE = { fill: "#16110e", edge: "#8a7558", ink: "#f5ecd8" };
+export const tokenSvgOf = d => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x=".6" y=".6" width="22.8" height="22.8" rx="2.6" fill="${PLATE.fill}" stroke="${PLATE.edge}" stroke-width="0.9"/><g stroke="${PLATE.ink}" stroke-width="1.9">${d}</g></svg>\n`;
 export const svgOf = d => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX}" width="64" height="64" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>\n`;
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   mkdirSync(OUT, { recursive: true });
-  for (const [id, d] of Object.entries(ICONS)) writeFileSync(join(OUT, `${id}.svg`), svgOf(d));
-  console.log(`${Object.keys(ICONS).length} condition icons written to ${OUT}`);
+  mkdirSync(join(OUT, "token"), { recursive: true });
+  for (const [id, d] of Object.entries(ICONS)) { writeFileSync(join(OUT, `${id}.svg`), svgOf(d)); writeFileSync(join(OUT, "token", `${id}.svg`), tokenSvgOf(d)); }
+  console.log(`${Object.keys(ICONS).length} condition icons (and their token set) written to ${OUT}`);
 }

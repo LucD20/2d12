@@ -36,6 +36,7 @@ import { registerClock, moveClock } from "./clock.mjs";
 import { registerSleep, bumpExhausted } from "./sleep.mjs";
 import { registerHudHp } from "./hudhp.mjs";   // v0.0.500: the Token HUD's Vigor and Resolve boxes
 import { registerStatusPalette } from "./statuspal.mjs";   // v0.0.500: the status palette in groups, with names
+import { registerTokenFx } from "./tokenfx.mjs";   // v0.0.626: the token's condition icons (Lucas's mockup D with A)
 import { registerCondLine } from "./condline.mjs";   // v0.0.504: every token's conditions (v0.0.621: the "Show conditions" button, no longer Alt)
 import { registerLight } from "./light.mjs";
 import { registerLightOverlay } from "./lightoverlay.mjs";
@@ -95,6 +96,7 @@ Hooks.once("init", () => {
   registerHudHp();
   registerStatusPalette();
   registerCondLine();
+  registerTokenFx();
   registerClock();
   registerEffectEditor();
   registerAppliedEditor();
@@ -285,7 +287,7 @@ Hooks.once("init", () => {
   CONFIG.Combat.initiative = { formula: "1d12 + @attributes.instinct", decimals: 0 };
 
   const STATUS_NAME = { bleed: "Lingering" };   // v0.0.414 (book, Chapter 8): a status whose name isn't its id
-  const CI = id => `systems/twod12/icons/conditions/${id}.svg`;
+  const CI = id => `systems/twod12/icons/conditions/token/${id}.svg`;   // v0.0.626: the token set (a plate); the sheets read the line (util.mjs glyphStyle)
   CONFIG.statusEffects = [
     ["bloodied", CI("bloodied")],
     ["strained", CI("strained")],

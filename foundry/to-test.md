@@ -35,10 +35,10 @@ Expect: Each line shows its Distance in small grey at the right, before its AP (
 
 ## Conditions and their Tiers
 
-### cond-icons · v0.0.624 · The conditions' new icons
-Do: Put Vulnerable 2, Prone, Slowed 2, Lingering and Taunted on the **Orc Warrior**; select it. Look at the column beside the chat, the HUD's condition row, the token itself, and Foundry's token HUD palette (right-click). Then open **Aveline**'s sheet after putting Prone on her, in the dark and the light scheme.
-Expect: Every condition shows its line icon (a cracked shield, a figure lying flat under an arrow down, a diamond with a minus, a dripping cut, a reticle). In the column the picture fills its square, and the number's small square no longer covers much of it. In the light scheme the icons are dark ink, not white.
-
+### cond-icons · v0.0.626 · The conditions' icons on a token
+Rev: 2
+Do: In a new world, put Vulnerable 2, Prone, Slowed 2 and Lingering on the **Orc Warrior**, then four more (Dazed, Taunted, Blinded, Sickened), then Hindered and Immobilized. Look at the token on the map, zoomed in and out. Then change Vulnerable 2 to 3.
+Expect: Each icon is a dark square with a light line, a quarter of the token's width, readable on the grey map. The first four go down the left side, the next four down the right side; with ten, the last square reads "+3". Vulnerable and Slowed show their number in a small square on the corner, and it follows the change to 3. The column beside the chat and the sheet still show the plain line icons.
 ### lingering-sentence · v0.0.625 · The Lingering window with a long name
 Rev: 2
 Do: Select **Aveline**, open Foundry's token HUD (right-click the token), and put Lingering on her from the conditions.

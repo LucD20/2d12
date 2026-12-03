@@ -31,7 +31,7 @@ export function vsKind(label) {
 /** v0.0.623 (the conditions' line icons, tools/gen-condition-icons.mjs): is this one of the system's condition icons (drawn as a glyph)? */
 export const isCondGlyph = img => String(img ?? "").includes("systems/twod12/icons/conditions/");
 /** v0.0.623: the inline mask of a glyph (inline, so the path resolves against the page as an <img>'s does, not against a stylesheet). */
-export const glyphStyle = img => { const u = String(img ?? "").replace(/['"()\\\s]/g, ""); return `-webkit-mask-image:url('${u}');mask-image:url('${u}')`; };
+export const glyphStyle = img => { const u = String(img ?? "").replace(/['"()\\\s]/g, "").replace("/icons/conditions/token/", "/icons/conditions/"); /* v0.0.626: the line, not the token's plate */ return `-webkit-mask-image:url('${u}');mask-image:url('${u}')`; };
 /** v0.0.623: a picture: a condition icon as a mask filled with the theme's ink (.ui-glyph; it reads in dark and light), else the image itself. */
 export const condGlyphHtml = (img, cls = "") => (isCondGlyph(img)
   ? `<span class="ui-glyph${cls ? ` ${cls}` : ""}" style="${glyphStyle(img)}" aria-hidden="true"></span>`

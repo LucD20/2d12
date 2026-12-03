@@ -179,12 +179,12 @@ export async function syncDownSlowed(actor) {
   const want = Math.min(3, base + 1), why = ["Desperate", "Dying", "Shattered"].find(w => has(actor, w.toLowerCase()));
   const data = { name: `Slowed ${want} (${why})`, "flags.twod12.value": want };
   if (rider) {
-    if (rider.img === "icons/svg/stoned.svg") data.img = "systems/twod12/icons/conditions/slowed.svg";
+    if (rider.img === "icons/svg/stoned.svg") data.img = "systems/twod12/icons/conditions/token/slowed.svg";
     if (Number(rider.getFlag(F, "value")) !== want || rider.name !== data.name || data.img) await rider.update(data);
     return;
   }
   const rules = [{ id: "down-slowed", kind: "ap", mode: "regain", amount: "-1", byValue: true, maxDelta: true, carryToRegain: false, endAfterSpend: false }];
-  await actor.createEmbeddedDocuments("ActiveEffect", [{ name: data.name, img: "systems/twod12/icons/conditions/slowed.svg", statuses: ["slowed"], flags: { twod12: { value: want, rider: "down", baseName: "Slowed", rules } } }]);
+  await actor.createEmbeddedDocuments("ActiveEffect", [{ name: data.name, img: "systems/twod12/icons/conditions/token/slowed.svg", statuses: ["slowed"], flags: { twod12: { value: want, rider: "down", baseName: "Slowed", rules } } }]);
 }
 
 export function registerDownHooks() {
