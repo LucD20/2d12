@@ -4,6 +4,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## THE BESTIARY: SPEED'S RATING (2026-12-03; the record: `book/bestiary-design.md`, "Speed's rating, decision S1")
 - [x] **(DECIDED, Lucas 2026-12-03: "B"; the book: Chapter 14 "Ratings", "Roles", "Speed, Size and Steadiness", the Glossary's Rating)** **Speed is a fourth rating:** Low 4, Moderate 5, High 6, ×1.05 on the CV a step (a placeholder); each point past 6 or under 4 another step; flying, climbing, burrowing, teleporting are Features; Size and Steadiness stay free. "A fast creature pays with a downside" removed.
+- [x] **(DECIDED, Lucas 2026-12-03; the book: Chapter 14 "Ratings" and the new "Building a creature, step by step")** **Damage × multiplies a line's average** (keep the dice and move the flat number, or other dice with the same average; a [Power] Action can be dice alone), with the Standard's Basic attack at Low / Moderate / High; **the step-by-step guide** with a GM building a Wolf after each step (the record: bestiary-design.md, "Damage × and the step-by-step guide").
 - [ ] **Speed's price measured** on today's rules (the playtest logs, then a distance model in `ruler/encounter-score/`); then the Goblin Sneak's and the Grave Wisp's CVs (Speed 6) restated if it moves them.
 
 ## PLAYTEST 25 (2026-12-03; the review: `book/playtest-25.md`; the Speed rule in the book, the fixes in Foundry v0.0.631)

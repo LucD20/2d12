@@ -158,7 +158,12 @@ A creature can move off its rank's default with **ratings**: each of its Health,
 - **Its CV follows its ratings:** the rank's CV multiplied by each step's price, rounded to 5. A creature with Health High and damage Low keeps its rank's CV: what it gains in staying power it loses in harm.
 - **One Defense or one Modifier moved alone** (a point on its Armor Defense only) is half a step.
 - **Speed past High or under Low:** each point of Speed past 6 is another step up, each point under 4 another step down (Speed 7 is two steps up). Flying, climbing, burrowing and teleporting are not Speed: they are Features, priced as what a creature adds (below).
-- **Damage ×** multiplies every damage line on its cards, its riders' damage included; round to whole numbers.
+- **Damage ×** multiplies the average of every damage line on its cards, its riders' damage included. Keep the line's dice and move its flat number by the difference, rounded (an exploding 1d10! averages about 6, a 1d12! about 7, a 1d10 5½, a 1d12 6½). Other dice are fine too, as long as the line's average lands on the number: a die a size smaller or larger, two dice for one, or dice alone with no flat number, which suits a [Power] Action (2d6 for 1 + 1d12).
+
+| A Standard's Basic attack | Low (×0.8) | Moderate | High (×1.25) |
+|---|---|---|---|
+| Tier 2 | 1d10! | 1 + 1d10! | 3 + 1d10! |
+| Tier 3 | 4 + 1d12! | 7 + 1d12! | 11 + 1d12! |
 - **A Minion** has ticks, not Health: it takes the damage, Defense, Modifier and Speed ratings only.
 
 ### Roles
@@ -178,7 +183,7 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 - **Mix roles in a fight:** enemies of one role make a flat fight.
 
 > [!tbd]
-> Not rebuilt yet: the numbers of Stages 1, 2 and 3; Speed's price (×1.05 a step) is a placeholder until it is measured on today's rules.
+> Not rebuilt yet: the numbers of Stages 1, 2 and 3; Speed's price (×1.05 a step) is a placeholder until it is measured on today's rules; until then the Grave Wisp (Speed 6, which the table prices at 55) keeps CV 50.
 
 ### Speed, Size and Steadiness
 
@@ -271,6 +276,54 @@ One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] A
 ### Tags in a card
 
 A creature's **Tags** are on its stat block's "Tag:" line (see [[Tags]]). **A creature, an ally or an enemy named by a Tag is one with that Tag:** "a Goblin ally" is an ally with the Goblin Tag; "an Undead enemy" is an enemy with the Undead Tag.
+
+## Building a creature, step by step
+
+The steps below take a creature from an idea to its stat block. Each step is followed by a GM doing it, building a wolf.
+
+**1. Choose its rank.** The rank gives the creature's default numbers and its CV (see [[The ranks]]): Minion, Grunt, Standard or Elite. Every rank starts with Armor Defense 13, Ward Defense 13, Arms Modifier +2, Power Modifier +2 and Speed 5.
+
+> [!example]
+> I want a wolf for a forest road. A wolf is fast and slippery and goes down easily: not the main creature of a fight, but not fodder that dies to one stray arrow either. So it is a **Grunt**, and I note down its defaults: **CV 50, Health 24, 3 AP**, Armor Defense 13, Ward Defense 13, Modifiers +2, Speed 5, a Basic attack of 1d10 on a Tier 2 and 1 + 1d12 on a Tier 3, and a 2 AP Round Action of about 11½ / 18 to one creature.
+
+**2. Give it a role, if it has one.** A [[Roles|role]] is its job in a fight, not numbers: it tells you what its Actions should do and suggests its ratings.
+
+> [!example]
+> A wolf darts in, bites and is gone before the sword comes down: a **Skirmisher** (moves in, strikes, gets out; often Defenses High, Health Low, Speed High). I keep that in mind for its Actions.
+
+**3. Rate what makes it different.** Each of its Health, damage, Defenses, Modifiers and Speed is Low, Moderate or High (see [[Ratings]]). Leave Moderate whatever the idea doesn't touch: most creatures move two or three ratings, not all of them.
+
+> [!example]
+> Fast: **Speed 7**, two points past Moderate (two steps up). Slippery: **Defenses High**, 14 and 14. Goes down easily: **Health Low**, 24 × 0.8 = **19**. Its bite is a Grunt's bite and its aim an animal's: **damage and Modifiers Moderate**.
+
+**4. Make the free moves.** Split its Health between Vigor and Resolve (neither below a third), move a point between its Defenses if it fits, and choose its Attributes, Size, Reach and Steadiness. None of these changes its CV.
+
+> [!example]
+> A wolf is all body and little will: **Vigor 12, Resolve 7** (7 is above a third of 19). Its Defenses stay 14 and 14. Instinct +2, Body +1, Appeal 0, Mind −1; Medium, Reach 1, Steadiness 0.
+
+**5. Write its Actions.** Two Basic attacks at its rank's numbers, with its damage rating applied (see [[Basic attacks]]); a 2 AP Round Action at its rank's reference; and, if you want them, **one Reaction and one Feature, which are free**. Write its role's job into them, and give it an answer to the back line.
+
+> [!example]
+> Its bite is its melee Basic attack, the Grunt's numbers; on a Tier 3 it drags the target down (Prone is worth about 4, and lands about one time in five: under a point, so it costs nothing). For its second Basic attack I want something against Ward Defense: a howl, a [Power] Action, so I write it as dice alone, 2d6 on a Tier 3 (an average of 7, the Grunt's 1 + 1d12 is 7½). Its Round Action is the Skirmisher's job, a pounce that crosses the field: the Grunt's 11½ / 18. Its Feature, free, gets it out again. It gets no Reaction: I leave the free slot empty.
+
+**6. Price what it adds beyond that.** A second Reaction, a second Feature, a Round Action bigger than the reference, or a rider that lands often: see [[Pricing what a creature adds]]. Most creatures have nothing to price here.
+
+> [!example]
+> The wolf has one Feature and no Reaction, its Round Action is the reference and its rider rarely lands: nothing to add.
+
+**7. Work out its CV.** The rank's CV, times each rating step's price, times what step 6 added; round to 5.
+
+> [!example]
+> 50 ÷ 1.12 (Health Low) × 1.045 (Defenses High) × 1.05 × 1.05 (Speed 7) = 51.4: **CV 50**. What it gains in Speed and Defenses it gives back in Health: it costs a Grunt's place.
+
+**The wolf:**
+
+**Wolf** (Grunt, Skirmisher, CV 50, level 1). Health 19 (Vigor 12, Resolve 7). Armor Defense 14, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Instinct +2, Body +1, Appeal 0, Mind −1. Speed 7, Reach 1, Medium, Steadiness 0. 3 AP.
+
+- **Hit and Run** (Feature). *It is never quite where you swung.* After the wolf uses Bite, it can Evade 1.
+- **Bite** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *It goes for the leg, and the leg goes out from under you.* Tier 2: [V] 1d10 Pi. Tier 3: [V] 1 + 1d12 Pi; Prone. Critical: [V] 1d10! Pi.
+- **Howl** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *The sound comes from everywhere at once.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 2d6 Ps. Critical: [R] 1d10! Ps.
+- **Pounce** (Round, 2 AP; [Arms, Move, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *You see it gather itself, and then it is on you.* Setup: the wolf Advances up to its Speed in a straight line and ends adjacent to the target. Tier 2: [V] 5 + 1d12 Pi. Tier 3: [V] 11 + 1d12 Pi.
 
 ## The playtest creatures (Stage 0, level 1)
 

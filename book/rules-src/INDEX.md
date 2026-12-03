@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-species.md | Species | species |  | 0.9 | 34 |
 | 12-paladin.md | Paladin | paladin |  | 3.6 | 94 |
 | 13-archer.md | Archer | archer |  | 3.9 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 26.9 | 320 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 32.3 | 373 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
 
@@ -326,24 +326,25 @@ Open (to be decided) boxes: 19: "Levels 1 to 3 are written. Level 4 (the Apex an
 - 133:   ### The Boss
 - 138: ## An NPC's numbers
 - 147:   ### Ratings
-- 164:   ### Roles
-- 183:   ### Speed, Size and Steadiness
-- 187:   ### NPCs and Health
-- 191: ## An NPC's Actions
-- 199:   ### What an Action attacks, rolls and damages
-- 213:   ### Basic attacks
-- 219:   ### Losing its weapon
-- 226:   ### Its other Actions
-- 234:   ### NPC Reactions
-- 238:   ### Pricing what a creature adds
-- 271:   ### Tags in a card
-- 275: ## The playtest creatures (Stage 0, level 1)
-- 279:   ### Goblin Sneak
-- 288:   ### Grave Wisp
-- 300:   ### Orc Warrior
-- 310:   ### Ogre Chieftain
+- 169:   ### Roles
+- 188:   ### Speed, Size and Steadiness
+- 192:   ### NPCs and Health
+- 196: ## An NPC's Actions
+- 204:   ### What an Action attacks, rolls and damages
+- 218:   ### Basic attacks
+- 224:   ### Losing its weapon
+- 231:   ### Its other Actions
+- 239:   ### NPC Reactions
+- 243:   ### Pricing what a creature adds
+- 276:   ### Tags in a card
+- 280: ## Building a creature, step by step
+- 328: ## The playtest creatures (Stage 0, level 1)
+- 332:   ### Goblin Sneak
+- 341:   ### Grave Wisp
+- 353:   ### Orc Warrior
+- 363:   ### Ogre Chieftain
 
-Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 180: "Not rebuilt yet: the numbers of Stages 1, 2 and 3; Speed's price (×1.0"; 221: "Disarming and breaking weapons are not written yet."; 268: "The old points engine, the price of a Frequency and the best-turn chec"
+Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 185: "Not rebuilt yet: the numbers of Stages 1, 2 and 3; Speed's price (×1.0"; 226: "Disarming and breaking weapons are not written yet."; 273: "The old points engine, the price of a Frequency and the best-turn chec"
 
 ## 15-gear.md: Gear
 
