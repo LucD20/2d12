@@ -54,7 +54,7 @@ The first three levels have the same shape for every class:
 
 A **Talent** is a feature any character can take, apart from their class. The level list has two kinds of slots, one at each level: **Skill Talents** (for skills, out of combat) at odd levels and **Talents** at even levels.
 
-**Skill Talents are written broadly, and the GM has the final say.** Skills are broad on purpose, so a Skill Talent can't name every case it covers: it says what it does, then gives examples. It is never used in a fight, so it is read at leisure, not in the middle of a turn. When a case is unclear, the GM decides whether it applies.
+**Skill Talents are written broadly, and the GM has the final say.** Skills are broad on purpose, so a Skill Talent can't name every case it covers: it says what it does, then gives examples. It is never used in a fight, so it is read at leisure, not in the middle of a turn, and it doesn't say so on each card; nor does it repeat that the GM sets the DC of its Checks. When a case is unclear, the GM decides whether it applies.
 
 > [!tbd]
 > The Talents are set aside for now: none is in the book while the first three levels of the classes are finished. **Every Talent slot stays empty** until they are written again (the Skill Talents come with the Skills rules).
