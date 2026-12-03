@@ -31,3 +31,6 @@ the wiring: true
 missedOn: true false true false
 a reaction to its own fall is never spent by a drop: false
 Dying Flare: interrupt selfDown
+--- 9. v0.0.640: Dying Flare's exception: the killing blow lands even if the Flare drops the attacker (the Damage setting "lands")
+landsAnyway: true false | the wisp's card: lands | its Special: true
+the wiring: true | the sheet: true

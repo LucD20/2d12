@@ -572,7 +572,7 @@ function rowState(r, i, ev) {
   const f = faceOf({ actor: r.actor, token: r.token }) ?? {}, tf = faceOf(r.target) ?? {};
   return {
     i, moment: r.moment, actorUuid: r.actor.uuid, name: f.name ?? r.actor.name, img: f.img ?? "", ini: f.ini ?? initials(r.actor.name), disp: f.disp ?? 0, tokenUuid: f.uuid ?? "",
-    itemId: r.item.id, itemName: r.item.name, kind: r.kind, role: r.role ?? "other",
+    itemId: r.item.id, itemName: r.item.name, kind: r.kind, role: r.role ?? "other", lands: r.item.system.momentSplit === "lands",
     ap: Math.min(...(r.item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)),
     sourceUuid: ev.source?.token?.document?.uuid ?? ev.source?.actor?.uuid ?? "",   // v0.0.409: the triggering creature (Shield of Faith's Taunted)
     targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: cleanName(r.target.token?.name ?? r.target.actor.name), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,
@@ -676,6 +676,10 @@ const sourceDown = st => { const u = st.base?.face?.actorUuid; return !!u && isD
 /** v0.0.638 (Lucas, 2026-12-03, idea A, default 10): pure: is this row spent because the triggering creature dropped (or its held damage never
  *  lands)? Only a Reaction aimed at the triggering creature of an Action that creature is still making (a Strike or a damage held, a movement,
  *  a Strike made); never one about a creature that went Down (selfDowned, markedDown, a landed damage, a turn's end). */
+/** v0.0.640 (Lucas, 2026-12-03: "The killing blow should land anyway. Exception of the rule so it should be noted down in the Dying Flare"): pure:
+ *  a Reaction used whose Damage setting is "lands" (momentSplit "lands": Dying Flare) lets the held damage land even if the triggering creature
+ *  went Down before it (the book's "if it still can" does not stop it). */
+export const landsAnyway = st => (st?.rows ?? []).some(r => r.state === "use" && r.lands);
 export const STILL_MAKING = ["strike", "damage", "down", "move", "stand", "against"];
 export function spentByDrop(st, r, srcDown) {
   const b = st?.base ?? {};
@@ -708,7 +712,7 @@ async function resolveStack(L) {
     // v0.0.637 (Fable's reading of the stack, 2026-12-03): not when the moment is about a creature that went Down on purpose (base.keepDown: the mark
     // fell, Judge's 0R; a Dying Flare with no attacker): its "triggering creature" is the fallen one, and the Reaction was spent with nothing asked
     if (spentByDrop(st, r, sourceDown(st))) {
-      if (st.hold) st.base.never = true;
+      if (st.hold && !landsAnyway(st)) st.base.never = true;
       let res = { ok: false }; try { res = who === game.user.id ? await runHere({ ...data, spend: true }) : await runRemote(who, { ...data, spend: true }); } catch (e) { console.warn("twod12 | Reaction", e); }
       r.result = "spent"; r.out = { spent: true, paid: !!res.ok };
       used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: false, half: null, spent: true });
@@ -734,7 +738,7 @@ async function resolveStack(L) {
     r.out = { tier: Number(res.tier) || 0, crit: !!res.crit, down: r.role === "attack" && isDown(tgt), half: !!res.half };
     used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: !!res.ok, half: res.half ?? null });
   }
-  if (st.hold && st.base?.face?.actorUuid && sourceDown(st)) st.base.never = true;
+  if (st.hold && st.base?.face?.actorUuid && sourceDown(st) && !landsAnyway(st)) st.base.never = true;
   st.resolving = false; st.done = true; st.resolvedAt = Date.now(); st.at = -1;
   if (st.parent) tellParent(st, "done");
   freezePositions(st);

@@ -44,10 +44,10 @@ Expect: The "Judged" paragraph shows its first lines, faded, with "more"; a clic
 
 ## Reactions and Judge
 
-### dying-flare-interrupt · v0.0.639 · Dying Flare happens before the wisp goes Down
-Rev: 1
-Do: With **Aveline (level 1)** Judging a Grave Wisp and **Sylwen (level 1)** next to it, bring the wisp Down with Sylwen's attack.
-Expect: Before the damage lands, a Reactions window "Sylwen → Grave Wisp: N [V] held" offers the wisp's **Dying Flare** (an Interrupt). Use it: the Flare's Saves come while the wisp still stands; then the damage lands and the wisp goes Down; then a second window offers Aveline's **Judge (0R)** ("Grave Wisp goes Down").
+### dying-flare-interrupt · v0.0.640 · Dying Flare happens before the wisp goes Down, and the blow still lands
+Rev: 2
+Do: With **Aveline (level 1)** Judging a Grave Wisp and **Sylwen (level 1)** next to it, bring the wisp Down with Sylwen's attack. Then do it again with Sylwen already close to Down, so the Flare can drop her.
+Expect: Before the damage lands, a Reactions window "Sylwen → Grave Wisp: N [V] held" offers the wisp's **Dying Flare** (an Interrupt; its card has the Special "the damage that triggered it lands even if the Flare takes the triggering creature Down first"). Use it: the Flare's Saves come while the wisp still stands; then the damage lands and the wisp goes Down; then a second window offers Aveline's **Judge (0R)** ("Grave Wisp goes Down"). The second time, Sylwen goes Down from the Flare and her damage **still lands**: the wisp goes Down too (no "never lands").
 
 ### stack-interrupt-under · v0.0.639 · An Interrupt goes under the Reaction it answers
 Rev: 2

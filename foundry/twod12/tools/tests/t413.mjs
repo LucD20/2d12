@@ -87,3 +87,9 @@ console.log("missedOn:", M.missedOn({ results: [{ uuid: "T.a", tier: 1 }] }, "T.
 console.log("a reaction to its own fall is never spent by a drop:", M.spentByDrop({ base: { kind: "down", face: { actorUuid: "A.orc" } } }, { moment: "selfDown", targetActorUuid: "A.orc" }, true));
 const wisp = JSON.parse(src("packs/_source/npcs/grave-wisp.npc.json")), flare = (wisp.items ?? []).find(i => i.name === "Dying Flare");
 console.log("Dying Flare:", flare?.system?.reactionKind, flare?.system?.moment);
+
+console.log("--- 9. v0.0.640: Dying Flare's exception: the killing blow lands even if the Flare drops the attacker (the Damage setting \"lands\")");
+console.log("landsAnyway:", M.landsAnyway({ rows: [{ state: "use", lands: true }] }), M.landsAnyway({ rows: [{ state: "pass", lands: true }, { state: "use" }] }), "| the wisp's card:", flare?.system?.momentSplit,
+  "| its Special:", /lands even if the Flare takes the triggering creature Down first/.test(JSON.stringify(flare?.system ?? {})));
+console.log("the wiring:", mo.includes("sourceDown(st) && !landsAnyway(st)) st.base.never = true;") && mo.includes("if (st.hold && !landsAnyway(st)) st.base.never = true;") && mo.includes('lands: r.item.system.momentSplit === "lands",'),
+  "| the sheet:", src("module/actionsheet.mjs").includes('["lands", "It lands even if the triggering creature goes Down first"]'));

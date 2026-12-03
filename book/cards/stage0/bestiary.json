@@ -563,6 +563,10 @@
      "text": "The wisp's damage would reach its Health Pool."
     },
     {
+     "label": "Special",
+     "text": "The damage that triggered it lands even if the Flare takes the triggering creature Down first."
+    },
+    {
      "label": "Save",
      "text": "Instinct"
     },
@@ -582,12 +586,13 @@
    "foundry": {
     "img": "icons/svg/explosion.svg",
     "moment": "selfDown",
+    "momentSplit": "lands",
     "areaCfg": {
      "targets": "all",
      "center": false
     },
     "automation": "gold",
-    "automationNote": "offered by itself when the wisp's damage would reach its Health Pool (an Interrupt: the damage waits, the Flare resolves while the wisp still stands, then the wisp goes Down; Lucas, 2026-12-03: a dead creature can't use Actions); 0R; the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
+    "automationNote": "offered by itself when the wisp's damage would reach its Health Pool (an Interrupt: the damage waits, the Flare resolves while the wisp still stands, then the wisp goes Down; Lucas, 2026-12-03: a dead creature can't use Actions; the killing blow lands even if the Flare drops the attacker, the Damage setting \"lands\"); 0R; the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
    }
   },
   {

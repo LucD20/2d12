@@ -528,7 +528,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       linesAfter: new ArrayField(new SchemaField({ label: str(), text: str() })),   // v0.0.604: its labeled lines after the Tiers and the Special (a spell's Overcast)
       // pack TALENTS-PT: momentSplit "half":
       // used for its moment, the held damage is split with its user, half (rounded up, each damage type on its own) to the user (share.mjs)
-      momentSplit: choice({ "": "None", half: "Half to you (rounded up)", halve: "The creature takes half (rounded up)" }, ""),   // v0.0.535 (Shield of Faith): halve
+      momentSplit: choice({ "": "None", half: "Half to you (rounded up)", halve: "The creature takes half (rounded up)", lands: "It lands even if its creature goes Down" }, ""),   // v0.0.640: lands (Dying Flare)   // v0.0.535 (Shield of Faith): halve
       momentMarked: str(),   // v0.0.535 (Shield of Faith: "The creature you Judged would damage..."): the triggering creature must be the one you marked with this kind ("judge")
       marksTarget: bool(), markKind: str(),   // v0.0.409 (pack F2): "judge": the mark is Judged (Judge: it counts as Profane for its marker)
       basicAttack: bool(),   // v0.0.216 (Lucas): an NPC's Basic attack: used when an Action calls for a Weapon Attack (NPCs have none)

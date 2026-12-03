@@ -18,11 +18,11 @@
    "items": [
     {
      "id": "dying-flare-interrupt",
-     "v": "v0.0.639",
-     "title": "Dying Flare happens before the wisp goes Down",
-     "do": "With **Aveline (level 1)** Judging a Grave Wisp and **Sylwen (level 1)** next to it, bring the wisp Down with Sylwen's attack.",
-     "expect": "Before the damage lands, a Reactions window \"Sylwen → Grave Wisp: N [V] held\" offers the wisp's **Dying Flare** (an Interrupt). Use it: the Flare's Saves come while the wisp still stands; then the damage lands and the wisp goes Down; then a second window offers Aveline's **Judge (0R)** (\"Grave Wisp goes Down\").",
-     "rev": 1
+     "v": "v0.0.640",
+     "title": "Dying Flare happens before the wisp goes Down, and the blow still lands",
+     "do": "With **Aveline (level 1)** Judging a Grave Wisp and **Sylwen (level 1)** next to it, bring the wisp Down with Sylwen's attack. Then do it again with Sylwen already close to Down, so the Flare can drop her.",
+     "expect": "Before the damage lands, a Reactions window \"Sylwen → Grave Wisp: N [V] held\" offers the wisp's **Dying Flare** (an Interrupt; its card has the Special \"the damage that triggered it lands even if the Flare takes the triggering creature Down first\"). Use it: the Flare's Saves come while the wisp still stands; then the damage lands and the wisp goes Down; then a second window offers Aveline's **Judge (0R)** (\"Grave Wisp goes Down\"). The second time, Sylwen goes Down from the Flare and her damage **still lands**: the wisp goes Down too (no \"never lands\").",
+     "rev": 2
     },
     {
      "id": "stack-interrupt-under",

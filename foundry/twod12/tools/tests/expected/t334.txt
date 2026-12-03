@@ -26,7 +26,7 @@ Snap Shot: round interrupt enemyAdjacent 0 | 1R | The target would enter a squar
 Slip Away: turn trigger enemyEndsTurn 1 on:source | 1R | An enemy ends its turn adjacent to you.
 Backhand: turn trigger enemyEndsTurn 1 on:source | 1R | An enemy ends its turn adjacent to the ogre.
 Blood for Blood: round trigger selfDamage  on:source | 1R | The target deals Vigor damage to the orc (the blow that makes it Bloodied counts).
-Dying Flare: encounter interrupt selfDown  | 0R | The wisp's damage would reach its Health Pool.
+Dying Flare: encounter interrupt selfDown  lands | 0R | The wisp's damage would reach its Health Pool.
 Goblin Shriek: encounter trigger allyDown 6 on:source | 1R | A Goblin ally goes Down.
 Rebuke's chain: @Damage[1d6![mind,holy]] @Boon[-1|bb:pressure|traits:strike] | Shield of Faith's: @Condition[taunted|rounds:1|to:trigger]
 Hit and Run is gone from the compendium and the pregens: true | Shriek and Scatter renamed: true

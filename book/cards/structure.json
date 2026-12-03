@@ -1697,6 +1697,10 @@
     "text": "The wisp's damage would reach its Health Pool."
    },
    {
+    "label": "Special",
+    "text": "The damage that triggered it lands even if the Flare takes the triggering creature Down first."
+   },
+   {
     "label": "Save",
     "text": "Instinct"
    },
