@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigger Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* Tokens: copied from foundry/twod12/styles/tokens.css (only the ones used here). No color of this page's own. */
+.theme-dark {
+  --ui-bg:#16110e; --ui-panel:#1f1813; --ui-panel-2:#282019; --ui-band:#32271e; --ui-hover:rgba(239,230,213,.06);
+  --ui-border:#56432c; --ui-hairline:rgba(168,133,64,.28); --ui-rule-gold:#a88540; --ui-rule-inner:rgba(168,133,64,.24);
+  --ui-ink:#efe6d5; --ui-mute:#b8a589; --ui-faint:#98866c; --ui-gold:#d1ad62; --ui-ok-ink:#8fd1a8;
+  --ui-btn-primary-bg:#7d5b1f; --ui-btn-primary-ink:#f5ecd8;
+  --ui-btn-secondary-bg:#32271e; --ui-btn-secondary-border:#665036;
+  --ui-btn-rx-bg:#523466; --ui-btn-rx-border:#6e4a87; --ui-btn-ok-bg:#316949; --ui-btn-ink-light:#f5ecd8;
+  --ui-ap:#3b6396; --ui-vig:#9e423c; --ui-vig-ink:#e0968f; --ui-res-ink:#b2c8ed; --ui-t3-bg:#275585; --ui-rx-bg:rgba(82,52,102,.22);
+  color-scheme: dark;
+}
+.theme-light {
+  --ui-bg:#e8ddc6; --ui-panel:#f4ebd8; --ui-panel-2:#e7d9ba; --ui-band:#dacaa1; --ui-hover:rgba(36,25,15,.06);
+  --ui-border:#9c814c; --ui-hairline:rgba(125,91,31,.28); --ui-rule-gold:#78571e; --ui-rule-inner:rgba(120,87,30,.24);
+  --ui-ink:#24190f; --ui-mute:#594631; --ui-faint:#715c44; --ui-gold:#735016; --ui-ok-ink:#1e5e44;
+  --ui-btn-primary-bg:#7d5b1f; --ui-btn-primary-ink:#f7f0e0;
+  --ui-btn-secondary-bg:#e7d9ba; --ui-btn-secondary-border:#8c703c;
+  --ui-btn-rx-bg:#4d2f61; --ui-btn-rx-border:#66427d; --ui-btn-ok-bg:#26593b; --ui-btn-ink-light:#f4ebd8;
+  --ui-ap:#2b5080; --ui-vig:#8a322c; --ui-vig-ink:#7d2923; --ui-res-ink:#2a4473; --ui-t3-bg:#214e7d; --ui-rx-bg:rgba(77,47,97,.11);
+  color-scheme: light;
+}
+body { --ui-font-display:"Source Serif 4",Georgia,serif; --ui-font-body:"Source Sans 3",system-ui,sans-serif; --ui-radius-sm:2px; --ui-radius-md:3px;
+  margin:0; background:var(--ui-bg); color:var(--ui-ink); font:400 14px/1.45 var(--ui-font-body); }
+button { font-family:inherit; }
+
+/* ---------- the page ---------- */
+.page { max-width:1140px; margin:0 auto; padding:20px 16px 60px; }
+.top { display:flex; align-items:baseline; gap:12px; border-bottom:1px solid var(--ui-rule-gold); padding-bottom:8px; }
+.top h1 { font:700 24px/1.2 var(--ui-font-display); margin:0; flex:1; }
+.top button { height:26px; padding:0 10px; border:1px solid var(--ui-btn-secondary-border); background:var(--ui-btn-secondary-bg); color:var(--ui-ink); border-radius:2px; font:600 13px/24px var(--ui-font-body); cursor:pointer; }
+.page p { max-width:78ch; color:var(--ui-mute); margin:8px 0; }
+.page p b, .page li b { color:var(--ui-ink); }
+.page ul, .page ol { max-width:78ch; color:var(--ui-mute); margin:6px 0; padding-left:20px; }
+h2 { font:700 19px/1.25 var(--ui-font-display); margin:40px 0 2px; }
+h2 .pick { font:400 14px/1 var(--ui-font-body); color:var(--ui-gold); margin-left:8px; }
+h3 { font:700 14px/1.3 var(--ui-font-body); margin:20px 0 6px; padding-top:8px; border-top:1px solid var(--ui-hairline); }
+blockquote { margin:6px 0; padding-left:10px; border-left:2px solid var(--ui-rule-gold); color:var(--ui-ink); font-style:italic; max-width:78ch; }
+.frames { display:flex; flex-wrap:wrap; gap:22px 24px; align-items:flex-start; margin-top:10px; }
+.frames.col { flex-direction:column; gap:16px; }
+.frame { min-width:0; }
+.frame .lbl { font:600 13px/1.3 var(--ui-font-body); margin-bottom:5px; }
+.frame .lbl span { font-weight:400; color:var(--ui-mute); }
+.frame .cap { font:400 12.5px/1.4 var(--ui-font-body); color:var(--ui-mute); margin-top:6px; max-width:340px; }
+.frames.col .frame .cap { max-width:78ch; }
+.frame .cap b { color:var(--ui-ink); font-weight:600; }
+.tbl { border-collapse:collapse; margin:10px 0; font-size:13.5px; }
+.tbl th, .tbl td { text-align:left; padding:3px 18px 3px 0; border-bottom:1px solid var(--ui-hairline); vertical-align:top; }
+.tbl th { font-weight:600; color:var(--ui-mute); }
+.tbl td.n { font-variant-numeric:tabular-nums; }
+
+/* ---------- shared pieces of the three ideas ---------- */
+.face { flex:none; width:18px; height:18px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font:700 8px/1 var(--ui-font-body); color:var(--ui-btn-ink-light); }
+.face.foe { background:var(--ui-vig); } .face.ally { background:var(--ui-ap); }
+.b { height:22px; padding:0 9px; border-radius:var(--ui-radius-sm); border:1px solid var(--ui-btn-secondary-border); background:transparent; color:var(--ui-ink); font:700 12px/20px var(--ui-font-body); white-space:nowrap; }
+.b.rx { background:var(--ui-btn-rx-bg); border-color:var(--ui-btn-rx-bg); color:var(--ui-btn-ink-light); }
+.b.pri { background:var(--ui-btn-primary-bg); border-color:var(--ui-btn-primary-bg); color:var(--ui-btn-primary-ink); }
+.b.quiet { border-color:transparent; color:var(--ui-mute); font-weight:600; padding:0 5px; }
+.res { color:var(--ui-res-ink); font-weight:700; }
+.ok { color:var(--ui-ok-ink); font-weight:600; }
+.now { color:var(--ui-gold); font-weight:600; }
+.mute { color:var(--ui-mute); } .faint { color:var(--ui-faint); }
+.num { flex:none; width:12px; text-align:right; font:700 12px/1 var(--ui-font-body); font-variant-numeric:tabular-nums; color:var(--ui-mute); }
+.grip { flex:none; width:8px; color:var(--ui-faint); font-size:11px; line-height:1; letter-spacing:-2px; cursor:grab; }
+.cost { flex:none; font:600 12px/1 var(--ui-font-body); font-variant-numeric:tabular-nums; color:var(--ui-mute); }
+.clock { font:600 12px/1 var(--ui-font-body); font-variant-numeric:tabular-nums; color:var(--ui-mute); }
+
+/* ---------- A. the order list (the floating panel, 340 px) ---------- */
+.A { width:340px; box-sizing:border-box; background:var(--ui-panel); border:1px solid var(--ui-border); border-top:2px solid var(--ui-rule-gold); border-radius:var(--ui-radius-md); font-size:13px; }
+.A .hd { display:flex; align-items:baseline; gap:8px; padding:6px 10px 5px; border-bottom:1px solid var(--ui-hairline); }
+.A .hd b { font-weight:700; }
+.A .hd .ev { flex:1; min-width:0; color:var(--ui-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.A .row { display:flex; align-items:center; gap:7px; min-height:30px; padding:0 10px; border-bottom:1px solid var(--ui-hairline); border-left:2px solid transparent; }
+.A .row.run { border-left-color:var(--ui-rule-gold); background:var(--ui-hover); }
+.A .row.kid { padding-left:32px; }
+.A .row.held { min-height:24px; padding-left:32px; color:var(--ui-mute); font-size:12.5px; border-bottom:0; }
+.A .row.passed { opacity:.55; }
+.A .nm { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.A .nm b { font-weight:700; } .A .nm span { color:var(--ui-mute); }
+.A .ctl { flex:none; display:flex; align-items:center; gap:4px; font-size:12.5px; }
+.A .ft { display:flex; align-items:center; gap:8px; padding:6px 10px; font-size:12.5px; color:var(--ui-mute); }
+.A .ft .sp { flex:1; }
+
+/* ---------- B. the strip (a bar over the HUD, the table look) ---------- */
+.B { display:inline-flex; align-items:stretch; max-width:100%; box-sizing:border-box; background:var(--ui-panel); border:1px solid var(--ui-border); border-top:2px solid var(--ui-rule-gold); border-radius:var(--ui-radius-md); font-size:13px; }
+.B .cell { display:flex; flex-direction:column; justify-content:center; gap:3px; padding:6px 12px; min-width:150px; border-right:1px solid var(--ui-hairline); border-top:2px solid transparent; margin-top:-2px; }
+.B .cell.ev { min-width:0; }
+.B .cell.run { border-top-color:var(--ui-gold); background:var(--ui-hover); }
+.B .cell.int { border-top-color:var(--ui-gold); }
+.B .cell.passed { opacity:.55; }
+.B .l1, .B .l2 { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.B .l1 b { font-weight:700; }
+.B .l2 { font-size:12.5px; color:var(--ui-mute); min-height:22px; }
+.B .l2 .sp { flex:1; min-width:6px; }
+.B .grip { margin-right:5px; }
+.B .end { display:flex; align-items:center; gap:8px; padding:6px 12px; }
+
+/* ---------- C. the chat card (the sidebar's width, the start card's look) ---------- */
+.chat { width:300px; }
+.C { box-sizing:border-box; background:var(--ui-panel); border:1px solid var(--ui-border); border-radius:var(--ui-radius-md); font-size:13px; overflow:hidden; }
+.C .bar { display:flex; align-items:baseline; gap:8px; padding:5px 10px; background:var(--ui-band); border-bottom:1px solid var(--ui-border); }
+.C .bar b { font-weight:700; } .C .bar span { flex:1; text-align:right; font-size:12px; color:var(--ui-mute); }
+.C .lead { padding:6px 10px 5px; border-bottom:1px solid var(--ui-hairline); }
+.C .lead b { font-weight:700; } .C .lead div { color:var(--ui-mute); font-size:12.5px; }
+.C .row { display:flex; align-items:center; gap:7px; min-height:30px; padding:0 10px; border-bottom:1px solid var(--ui-hairline); border-left:2px solid transparent; }
+.C .row.run { border-left-color:var(--ui-rule-gold); background:var(--ui-hover); }
+.C .row.drag { background:var(--ui-panel-2); outline:1px dashed var(--ui-rule-gold); outline-offset:-1px; }
+.C .row.kid { padding-left:30px; }
+.C .row.held { min-height:24px; padding-left:30px; color:var(--ui-mute); font-size:12.5px; border-bottom:0; }
+.C .nm { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.C .nm b { font-weight:700; } .C .nm span { color:var(--ui-mute); }
+.C .ctl { flex:none; display:flex; align-items:center; gap:4px; font-size:12.5px; }
+.C .ft { display:flex; align-items:center; gap:8px; padding:6px 10px; font-size:12.5px; color:var(--ui-mute); }
+.C .ft .sp { flex:1; }
+
+/* the record every idea leaves: lines under the triggering card (today's .twod12-rx-chain, without its box) */
+.rec { width:300px; box-sizing:border-box; background:var(--ui-panel); border:1px solid var(--ui-border); border-radius:var(--ui-radius-md); font-size:13px; }
+.rec .card { padding:6px 10px; border-bottom:1px solid var(--ui-hairline); }
+.rec .card b { font-weight:700; } .rec .card div { color:var(--ui-mute); font-size:12.5px; }
+.rec .ln { display:flex; gap:7px; align-items:baseline; padding:3px 10px; font-size:12.5px; color:var(--ui-mute); }
+.rec .ln b { color:var(--ui-ink); font-weight:700; }
+.rec .ln.kid { padding-left:28px; }
+.rec .ln:last-child { padding-bottom:7px; }
+
+/* the HUD's Situational line a player answers on (hud.css .hb-ln, the same look as Judge's question today) */
+.sit { display:inline-flex; align-items:center; gap:8px; padding:5px 10px; background:var(--ui-panel); border:1px solid var(--ui-border); border-radius:var(--ui-radius-md); font-size:13px; }
+.sit b { font-weight:700; }
+
+/* ---------- today: stackpanel.mjs's markup with stack.css's and primitives.css's rules, copied ---------- */
+.T { width:340px; box-sizing:border-box; position:relative; background:var(--ui-panel); color:var(--ui-ink); border:1px solid var(--ui-rule-gold); border-radius:var(--ui-radius-md); padding:10px 12px 12px; box-shadow:inset 0 0 0 2px var(--ui-panel), inset 0 0 0 3px var(--ui-rule-inner); }
+.T .st-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:-2px -4px 10px; padding:6px 10px; background:var(--ui-band); border-top:1px solid var(--ui-rule-gold); border-bottom:1px solid var(--ui-border); font-family:var(--ui-font-display); font-variant:small-caps; letter-spacing:.05em; }
+.T .st-ttl { font-size:13px; font-weight:700; color:var(--ui-gold); }
+.T .st-order { font-family:var(--ui-font-body); font-variant:normal; letter-spacing:0; font-size:11px; color:var(--ui-mute); }
+.T .st-body { display:flex; flex-direction:column; gap:10px; }
+.T .st-moment { display:flex; flex-direction:column; gap:8px; }
+.T .st-slab { padding:8px 10px; background:var(--ui-rx-bg); border:1px solid var(--ui-btn-rx-border); border-left:3px solid var(--ui-btn-rx-border); border-radius:var(--ui-radius-sm); display:flex; flex-direction:column; gap:6px; }
+.T .st-slab-h { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; }
+.T .st-slab-l { display:flex; align-items:flex-start; gap:6px; min-width:0; flex:1 1 auto; }
+.T .st-rank { flex:none; margin-top:1px; padding:1px 6px; font-size:10.5px; font-weight:700; border-radius:var(--ui-radius-sm); background:var(--ui-btn-rx-bg); color:var(--ui-btn-ink-light); white-space:nowrap; }
+.T .st-name { font:700 13px/1.25 var(--ui-font-display); font-variant:small-caps; letter-spacing:.04em; color:var(--ui-ink); }
+.T .st-meta { flex:none; padding-top:2px; font-size:11px; color:var(--ui-mute); white-space:nowrap; }
+.T .st-sub { font-size:12px; color:var(--ui-mute); } .T .st-sub b { color:var(--ui-ink); }
+.T .st-btns { display:flex; gap:6px; }
+.T .ui-btn { display:inline-flex; align-items:center; justify-content:center; padding:5px 11px; font:700 12px/1.25 var(--ui-font-body); border-radius:var(--ui-radius-sm); border:1px solid transparent; }
+.T .ui-btn-rx { flex:1 1 auto; background:var(--ui-btn-rx-bg); color:var(--ui-btn-ink-light); border-color:var(--ui-btn-rx-border); }
+.T .ui-btn-secondary { background:var(--ui-btn-secondary-bg); color:var(--ui-ink); border-color:var(--ui-btn-secondary-border); }
+.T .ui-btn-outline { background:transparent; color:var(--ui-ink); border-color:var(--ui-btn-secondary-border); }
+.T .st-base { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--ui-panel-2); border:1px solid var(--ui-border); border-left:3px solid var(--ui-t3-bg); border-radius:var(--ui-radius-sm); }
+.T .st-base-t { font:700 12.5px/1.3 var(--ui-font-display); font-variant:small-caps; letter-spacing:.04em; }
+.T .st-muted { font-family:var(--ui-font-body); font-variant:normal; letter-spacing:0; font-weight:400; font-size:11px; color:var(--ui-mute); }
+.T .st-base-s { font-size:12px; color:var(--ui-mute); margin-top:2px; }
+.T .st-vig { color:var(--ui-vig-ink); font-weight:700; }
+.T .st-chip { padding:2px 7px; font-size:11px; font-weight:700; background:var(--ui-band); color:var(--ui-mute); border-radius:var(--ui-radius-sm); }
+.T .st-foot { display:flex; align-items:center; gap:6px; padding-top:8px; border-top:1px solid var(--ui-border); }
+.T .st-sm { padding:4px 8px; font-size:11px; } .T .st-right { margin-left:auto; }
+</style>
+</head>
+<body class="theme-dark">
+<div class="page">
+<div class="top"><h1>The trigger stack: three ideas</h1><button id="th" type="button">Light</button></div>
+
+<p>Lucas, 2026-12-03:</p>
+<blockquote>The trigger stack should work like initiative, where you decide the order, then the GM clicks to resolve, in the order, like stacking from MTG. The trigger window is very large and could use tidying up and we can do this combat: Kill grave wisp, trigger judge, then after grave wisp we can interrupt with shield of faith, continue, then judge finally ends it.</blockquote>
+<p>How it works today is in <b>current.md</b> beside this page; the choices and the open questions are in <b>notes.md</b>. Every idea below is drawn through that fight, as the GM sees it: Sylwen stabs the Grave Wisp that Aveline Judged and brings it Down. The wisp has <b>Dying Flare</b> (0R, Trigger), Aveline has <b>Judge</b> (0R, Trigger: the creature you Judged goes Down) and <b>Shield of Faith</b> (1R, Interrupt). Nothing here is built.</p>
+
+<h3>What the three share</h3>
+<ul>
+<li><b>One stack per event.</b> Everything the wisp's fall triggers is one list, whichever rule found it. Today they are two separate stacks (current.md, section 5).</li>
+<li><b>Numbered 1, 2, 3 from the first to resolve</b>, as the turn order and the start-of-the-encounter card. Today the numbers count from the bottom ("#1" is the triggering Action, "TOP · #3" resolves first).</li>
+<li><b>The GM drags, then clicks Resolve.</b> Resolve runs the list one Reaction at a time and stops by itself only when an Interrupt comes.</li>
+<li><b>An Interrupt goes on top of the Reaction it answers</b>: indented under it, with the damage it holds. It resolves first, then the Reaction under it goes on, then the next number (the book: "the newest resolves first, whole").</li>
+<li><b>The triggering event is a line of text</b>, not a slab. A row is one line. No "Queued", no "LIFO", no chip.</li>
+<li><b>Color only for a meaning:</b> a face's side (the system's own face colors), the pool of a damage, the gold line on the row being resolved, the filled button for the thing to click (Use in the Reactions' purple, Resolve in bronze).</li>
+</ul>
+
+<h2>Today</h2>
+<p>The floating panel as stackpanel.mjs draws it for this fight (the timer off, its default), with stack.css's rules copied. Two moments, so two blocks; one Reaction in each, so no Resolve and no order.</p>
+<div class="frames" id="today"></div>
+
+<h2>A. The order list <span class="pick">Claude&#39;s pick</span></h2>
+<p>The same floating panel, in the same place and at the same width, redrawn as a list in the start card's manner. Everyone answers first (the book: "they all decide whether they will react before making any rolls"), then the GM orders and resolves. A player sees Use and Pass on their own rows only; the GM on every row.</p>
+<div class="frames" id="A"></div>
+
+<h2>B. The strip</h2>
+<p>A bar over the HUD, in the HUD's table look, read left to right like the turn order's carousel: the event, then the Reactions in the order they resolve, then Resolve. The same flow as A. It is one row tall whatever happens; it grows sideways.</p>
+<div class="frames col" id="B"></div>
+
+<h2>C. The chat card, in the start card's flow</h2>
+<p>No floating window: a card in the chat, the start-of-the-encounter card's twin. It also changes the flow to that card's: the Reactions are listed at once in the turn order, the GM orders them and clicks Resolve, and <b>each one is asked at its turn</b> (Use or Skip, in its creature's Situational tab, as Judge's question is today). One round of clicks fewer, but a creature decides after seeing what resolved before it, which the book does not allow today.</p>
+<div class="frames" id="C"></div>
+
+<h2>Sizes</h2>
+<p>Measured on this page, each at its tallest state in this fight.</p>
+<table class="tbl" id="cost"></table>
+</div>
+
+<script>
+const face = (ini, side, name) => `<span class="face ${side}" role="img" aria-label="${name}">${ini}</span>`;
+const GW = face("GW", "foe", "Grave Wisp"), AV = face("AV", "ally", "Aveline");
+const R = n => `<span class="res">${n} [R]</span>`;
+const grip = `<span class="grip" aria-label="Drag to change the order">&#8942;&#8942;</span>`;
+const use = `<button type="button" class="b rx">Use</button><button type="button" class="b quiet">Pass</button>`;
+
+/* ------------------------------------------------------------------ today */
+const tSlab = (rank, name, ap, target, btn) => `<div class="st-slab"><div class="st-slab-h"><div class="st-slab-l"><span class="st-rank">TOP &middot; #${rank}</span><span class="st-name">${name}</span></div><span class="st-meta">${ap}</span></div><div class="st-sub">Target: <b>${target}</b> &middot; Trigger</div><div class="st-btns"><span class="ui-btn ui-btn-rx">Trigger ${btn}</span><span class="ui-btn ui-btn-secondary">Pass</span></div></div>`;
+const tBase = (title, sub) => `<div class="st-base"><div><div class="st-base-t">#1 &middot; ${title} <span class="st-muted">(Triggering)</span></div>${sub ? `<div class="st-base-s">${sub}</div>` : ""}</div><span class="st-chip">Active</span></div>`;
+const tFoot = `<div class="st-foot"><span class="ui-btn ui-btn-secondary st-sm">Skip Others</span><span class="ui-btn ui-btn-outline st-sm st-right">Cancel</span></div>`;
+const TODAY = `<div class="T" data-m="today"><div class="st-head"><span class="st-ttl">Reaction Stack &middot; 2 Pending</span><span class="st-order">Top resolves first (LIFO)</span></div><div class="st-body">
+  <div class="st-moment">${tSlab(2, "Grave Wisp &middot; Dying Flare", "0 AP", "Grave Wisp", "Dying Flare")}${tBase("Sylwen &middot; Down", `<span class="st-vig">9 [V]</span> dealt &rarr; Grave Wisp`)}${tFoot}</div>
+  <div class="st-moment">${tSlab(2, "Aveline &middot; Judge", "0 AP", "Grave Wisp", "Judge")}${tBase("Grave Wisp &middot; Mark fell", "")}${tFoot}</div>
+</div></div>`;
+
+/* ------------------------------------------------------------------ A */
+const aRow = (cls, lead, f, name, who, cost, ctl) => `<div class="row ${cls}">${lead}${f}<span class="nm"><b>${name}</b> <span>${who}</span></span><span class="cost">${cost}</span><span class="ctl">${ctl}</span></div>`;
+const aWin = (ev, rows, ft, clock = "") => `<div class="A" data-m="A"><div class="hd"><b>Reactions</b><span class="ev">${ev}</span>${clock ? `<span class="clock">${clock}</span>` : ""}</div>${rows}<div class="ft">${ft}</div></div>`;
+const EV = "Grave Wisp goes Down";
+const A = [
+  ["1. The wisp goes Down", "two Reactions wait",
+    aWin(EV, aRow("", "", GW, "Dying Flare", "Grave Wisp", "0R", use) + aRow("", "", AV, "Judge", "Aveline", "0R", use), `Waiting for 2<span class="sp"></span><button type="button" class="b">Skip the rest</button><button type="button" class="b quiet">Cancel</button>`, "0:52"),
+    "The list, in the turn order. No number yet: nothing is on the stack until it is used. The clock shows only when the auto-skip setting is on."],
+  ["2. Both used", "the GM orders, then Resolve",
+    aWin(EV, aRow("", grip + `<span class="num">1</span>`, GW, "Dying Flare", "Grave Wisp", "0R", `<span class="ok">Used</span>`) + aRow("", grip + `<span class="num">2</span>`, AV, "Judge", "Aveline", "0R", `<span class="ok">Used</span>`), `1 resolves first<span class="sp"></span><button type="button" class="b quiet">Cancel</button><button type="button" class="b pri">Resolve</button>`),
+    "Numbers and grips appear. The GM drags a row to change the order; a passed row would stay in the list, dimmed, without a number."],
+  ["3. The Flare resolves", "an Interrupt goes on top of it",
+    aWin(EV, aRow("run", `<span class="num">1</span>`, GW, "Dying Flare", "Grave Wisp", "0R", `<span class="now">Resolving</span>`) + `<div class="row held">Sylwen would take ${R(8)}</div>` + aRow("kid", "", AV, "Shield of Faith", "Aveline", "1R", use) + aRow("", `<span class="num">2</span>`, AV, "Judge", "Aveline", "0R", `<span class="faint">Next</span>`), `Resolving 1 of 2: waits on the Interrupt<span class="sp"></span><button type="button" class="b">Skip</button>`),
+    "The Flare's damage is held. Shield of Faith is offered under the row it answers, with what it would change. Resolve has stopped by itself."],
+  ["4. Back to the stack", "Judge resolves last",
+    aWin(EV, aRow("", `<span class="num">1</span>`, GW, "Dying Flare", "Grave Wisp", "0R", `Sylwen ${R(4)}`) + aRow("kid", "", AV, "Shield of Faith", "Aveline", "1R", `<span class="ok">Half</span>`) + aRow("run", `<span class="num">2</span>`, AV, "Judge", "Aveline", "0R", `<span class="now">Aveline picks</span>`), `Resolving 2 of 2<span class="sp"></span><button type="button" class="b">Skip</button>`),
+    "Shield of Faith resolved first, the Flare went on (4 instead of 8), then the stack moved to Judge by itself: \"Which creature?\" is in Aveline's Situational tab."],
+  ["5. Resolved", "the panel closes; the chat keeps this",
+    `<div class="rec"><div class="card"><b>Darting Blade</b><div>Sylwen &rarr; Grave Wisp: 9 [V], Down</div></div><div class="ln"><span class="num">1</span><span><b>Dying Flare</b> Grave Wisp: Sylwen ${R(4)}, Hindered</span></div><div class="ln kid"><span><b>Shield of Faith</b> Aveline: half</span></div><div class="ln"><span class="num">2</span><span><b>Judge</b> Aveline: the Orc Warrior</span></div></div>`,
+    "Under the card that triggered it, as today's \"Triggered\" lines, with the numbers and the Interrupt indented. The same in B and C."]
+];
+
+/* ------------------------------------------------------------------ B */
+const bCell = (cls, n, f, name, cost, who, ctl) => `<div class="cell ${cls}"><div class="l1">${n ? `<span class="num">${n}</span>` : ""}${f}<b>${name}</b><span class="cost">${cost}</span></div><div class="l2"><span>${who}</span><span class="sp"></span>${ctl}</div></div>`;
+const bEv = `<div class="cell ev"><div class="l1"><b>Grave Wisp goes Down</b></div><div class="l2">Sylwen's Darting Blade</div></div>`;
+const bWin = (cells, end) => `<div class="B" data-m="B">${bEv}${cells}<div class="end">${end}</div></div>`;
+const B = [
+  ["1. The wisp goes Down", "two Reactions wait",
+    bWin(bCell("", "", GW, "Dying Flare", "0R", "Grave Wisp", use) + bCell("", "", AV, "Judge", "0R", "Aveline", use), `<span class="clock">0:52</span><button type="button" class="b">Skip the rest</button>`),
+    "The event at the left, the Reactions after it. A player sees Use and Pass on their own cell; the GM on every cell."],
+  ["2. Both used", "the GM orders, then Resolve",
+    bWin(bCell("", 1, GW, "Dying Flare", "0R", "Grave Wisp", `${grip}<span class="ok">Used</span>`) + bCell("", 2, AV, "Judge", "0R", "Aveline", `${grip}<span class="ok">Used</span>`), `<button type="button" class="b pri">Resolve</button>`),
+    "The leftmost resolves first. The GM drags a cell left or right."],
+  ["3. The Flare resolves", "an Interrupt goes in front of it",
+    bWin(bCell("int", "", AV, "Shield of Faith", "1R", `Sylwen would take ${R(8)}`, use) + bCell("run", 1, GW, "Dying Flare", "0R", "Grave Wisp", `<span class="now">Waits</span>`) + bCell("", 2, AV, "Judge", "0R", "Aveline", `<span class="faint">Next</span>`), `<button type="button" class="b">Skip</button>`),
+    "The Interrupt's cell opens in front of the Reaction it answers, under the same gold line, with the damage it holds in the creature's place."],
+  ["4. Back to the stack", "Judge resolves last",
+    bWin(bCell("", "", AV, "Shield of Faith", "1R", "Aveline", `<span class="ok">Half</span>`) + bCell("", 1, GW, "Dying Flare", "0R", "Grave Wisp", `Sylwen ${R(4)}`) + bCell("run", 2, AV, "Judge", "0R", "Aveline", `<span class="now">Aveline picks</span>`), `<button type="button" class="b">Skip</button>`),
+    "The gold line moves to Judge. Then the bar goes and the chat keeps the same lines as A's frame 5."]
+];
+
+/* ------------------------------------------------------------------ C */
+const cRow = (cls, lead, f, name, who, cost, ctl) => `<div class="row ${cls}">${lead}${f}<span class="nm"><b>${name}</b> <span>${who}</span></span><span class="cost">${cost}</span><span class="ctl">${ctl}</span></div>`;
+const cWin = (sub, rows, ft) => `<div class="chat"><div class="C" data-m="C"><div class="bar"><b>Reactions</b><span>${sub}</span></div><div class="lead"><b>Grave Wisp goes Down</b><div>Sylwen's Darting Blade</div></div>${rows}${ft ? `<div class="ft">${ft}</div>` : ""}</div></div>`;
+const n = k => `<span class="num">${k}</span>`;
+const C = [
+  ["1. The wisp goes Down", "listed in the turn order",
+    cWin("in turn order, top first", cRow("", grip + n(1), AV, "Judge", "Aveline", "0R", "") + cRow("", grip + n(2), GW, "Dying Flare", "Grave Wisp", "0R", ""), `<span class="sp"></span><button type="button" class="b quiet">Cancel</button><button type="button" class="b pri">Resolve</button>`),
+    "Nobody has answered. Aveline acts before the wisp in the turn order, so Judge is first."],
+  ["2. The GM orders", "the Flare before Judge",
+    cWin("in turn order, top first", cRow("drag", grip + n(1), GW, "Dying Flare", "Grave Wisp", "0R", "") + cRow("", grip + n(2), AV, "Judge", "Aveline", "0R", ""), `<span class="sp"></span><button type="button" class="b quiet">Cancel</button><button type="button" class="b pri">Resolve</button>`),
+    "One drag, as on the start card, then Resolve."],
+  ["3. The Flare is asked, used", "an Interrupt goes on top of it",
+    cWin("resolving, top first", cRow("run", n(1), GW, "Dying Flare", "Grave Wisp", "0R", `<span class="now">Resolving</span>`) + `<div class="row held">Sylwen would take ${R(8)}</div>` + cRow("kid", "", AV, "Shield of Faith", "Aveline", "1R", use) + cRow("", n(2), AV, "Judge", "Aveline", "0R", `<span class="faint">Next</span>`), `Row 1 of 2: waits on the Interrupt<span class="sp"></span><button type="button" class="b">Skip</button>`),
+    "Row 1 was asked first (the GM answered Use for the wisp). Shield of Faith is the one question asked at once, on the card and in Aveline's tab, because the damage waits."],
+  ["4. Judge is asked at its turn", "in Aveline's Situational tab",
+    cWin("resolving, top first", cRow("", n(1), GW, "Dying Flare", "Grave Wisp", "0R", `Sylwen ${R(4)}`) + cRow("kid", "", AV, "Shield of Faith", "Aveline", "1R", `<span class="ok">Half</span>`) + cRow("run", n(2), AV, "Judge", "Aveline", "0R", `<span class="now">Asked</span>`), `Row 2 of 2<span class="sp"></span><button type="button" class="b">Skip</button>`)
+      + `<div style="margin-top:8px"><div class="sit">${AV}<span><b>Judge</b> <span class="mute">Mark fell &middot; 0R</span>: Which creature?</span><button type="button" class="b quiet">Skip</button></div></div>`,
+    "Aveline answers now, knowing what the Flare did. Under the card: her question as the HUD's Situational tab shows it today."],
+  ["5. Resolved", "the same card, folded",
+    `<div class="chat"><div class="C" data-m="Cdone"><div class="bar"><b>Reactions</b><span>resolved</span></div><div class="lead"><b>Grave Wisp goes Down</b></div><div class="rec" style="border:0;width:auto;background:transparent"><div class="ln">${n(1)}<span><b>Dying Flare</b> Grave Wisp: Sylwen ${R(4)}, Hindered</span></div><div class="ln kid"><span><b>Shield of Faith</b> Aveline: half</span></div><div class="ln">${n(2)}<span><b>Judge</b> Aveline: the Orc Warrior</span></div></div></div></div>`,
+    "The card stays where it was posted, between the Actions' own cards, and becomes its own record."]
+];
+
+const draw = (id, list) => { document.getElementById(id).innerHTML = list.map(([t, s, html, cap]) => `<div class="frame"><div class="lbl">${t} <span>${s}</span></div>${html}<div class="cap" data-cap>${cap}</div></div>`).join(""); };
+document.getElementById("today").innerHTML = `<div class="frame"><div class="lbl">The wisp goes Down <span>the GM's view</span></div>${TODAY}<div class="cap" data-cap>Whoever clicks "Trigger" first resolves first, each block on its own. Shield of Faith is not offered on the Flare's damage (current.md, section 6).</div></div>`;
+draw("A", A); draw("B", B); draw("C", C);
+
+/* measured: every window's size under its caption, and the tallest of each in the table */
+const tall = {};
+for (const el of document.querySelectorAll("[data-m]")) {
+  const k = el.dataset.m, w = el.offsetWidth, h = el.offsetHeight;
+  tall[k] = { w: Math.max(w, tall[k]?.w ?? 0), h: Math.max(h, tall[k]?.h ?? 0) };
+  const cap = el.closest(".frame").querySelector("[data-cap]");
+  cap.innerHTML = `<b>${w} &times; ${h} px.</b> ${cap.innerHTML}`;
+}
+const pct = k => `${Math.round(100 * tall[k].h * tall[k].w / (tall.today.h * tall.today.w))}%`;
+document.getElementById("cost").innerHTML = `<tr><th></th><th>Width</th><th>Height</th><th>Area, of today's</th><th>Where</th></tr>`
+  + [["today", "Today (two blocks)", "floating, right of the map"], ["A", "A. The order list", "floating, right of the map"], ["B", "B. The strip", "over the HUD"], ["C", "C. The chat card", "in the chat"]].map(([k, l, where]) =>
+    `<tr><td>${l}</td><td class="n">${tall[k].w} px</td><td class="n">${tall[k].h} px</td><td class="n">${pct(k)}</td><td>${where}</td></tr>`).join("");
+window.__sizes = tall;
+const th = document.getElementById("th");
+th.addEventListener("click", () => { const dark = document.body.classList.toggle("theme-dark"); document.body.classList.toggle("theme-light", !dark); th.textContent = dark ? "Light" : "Dark"; });
+</script>
+</body>
+</html>

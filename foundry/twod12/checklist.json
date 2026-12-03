@@ -70,11 +70,11 @@
    "items": [
     {
      "id": "rejudge-situational",
-     "v": "v0.0.636",
+     "v": "v0.0.637",
      "title": "Re-judge as a Reaction, enemies only",
      "do": "With **Aveline (level 1)** Judging a Grave Wisp, beside **Sylwen** and two Orc Warriors, bring the Grave Wisp Down (let its Dying Flare go off). Use Aveline's Judge from the Reactions prompt. Keep the console (F12) open and type `markedDown` in its filter box.",
      "expect": "A Reactions prompt offers Aveline's **Judge (0R)**, \"the creature Aveline marked goes Down\" (also after the Dying Flare's own prompt); the console shows \"[twod12 markedDown] Aveline (level 1): Judge\". Use: her Situational tab asks \"Judge · Mark fell · 0R: Which creature?\" with only the Orc Warriors standing; the one picked is Judged as a Reaction. Pass: the \"Mark fell\" sign over her token goes. If it fails, write only that one console line in the note (not the whole console).",
-     "rev": 4
+     "rev": 5
     }
    ]
   }

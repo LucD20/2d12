@@ -1,0 +1,9 @@
+// Run with: node tools/tests/run.mjs (or node tools/tests/t412.mjs)
+// v0.0.637 (Fable's reading of the Reactions stack, 2026-12-03): a moment about a creature that went Down on purpose (the mark fell: Judge's 0R; a
+// Dying Flare with no attacker) no longer takes the "triggering creature dropped" path, which spent the Reaction with nothing asked.
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL);
+const mo = fs.readFileSync(ROOT + "module/moment.mjs", "utf8");
+console.log("the dropped path skips keepDown:", mo.includes("if (st.base?.face?.actorUuid && !st.base.keepDown && (st.base.never || sourceDown(st))) {"));
+console.log("the mark fell keeps it:", mo.includes('label: "Mark fell", face: faceOf(subject), keepDown: true'), "| a Dying Flare with no attacker:", mo.includes("...(source ? {} : { keepDown: true })"));

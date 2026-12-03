@@ -64,8 +64,8 @@ Expect: The text reads "Your Speed is halved, rounded down." (no "floor(speed÷2
 
 ## Reactions and Judge
 
-### rejudge-situational · v0.0.636 · Re-judge as a Reaction, enemies only
-Rev: 4
+### rejudge-situational · v0.0.637 · Re-judge as a Reaction, enemies only
+Rev: 5
 Do: With **Aveline (level 1)** Judging a Grave Wisp, beside **Sylwen** and two Orc Warriors, bring the Grave Wisp Down (let its Dying Flare go off). Use Aveline's Judge from the Reactions prompt. Keep the console (F12) open and type `markedDown` in its filter box.
 Expect: A Reactions prompt offers Aveline's **Judge (0R)**, "the creature Aveline marked goes Down" (also after the Dying Flare's own prompt); the console shows "[twod12 markedDown] Aveline (level 1): Judge". Use: her Situational tab asks "Judge · Mark fell · 0R: Which creature?" with only the Orc Warriors standing; the one picked is Judged as a Reaction. Pass: the "Mark fell" sign over her token goes. If it fails, write only that one console line in the note (not the whole console).
 ## Areas, light and Cover

@@ -1,0 +1,2 @@
+the dropped path skips keepDown: true
+the mark fell keeps it: true | a Dying Flare with no attacker: true

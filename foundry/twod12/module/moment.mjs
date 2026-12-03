@@ -625,7 +625,9 @@ async function resolveStack(L) {
     // before the mover enters, so the mover doesn't Engage the reactor for that roll
     const data = { actorUuid: r.actorUuid, itemId: r.itemId, targetUuid: r.targetUuid, targetName: r.targetName, sourceUuid: r.sourceUuid ?? "", notEngagedBy: r.moment === "enemyAdjacent" ? r.targetUuid : "" };
     // v0.0.275 (the book, Chapter 2): the triggering creature dropped before this one resolved: its Reaction is spent (the AP lost), nothing is rolled
-    if (st.base?.face?.actorUuid && (st.base.never || sourceDown(st))) {
+    // v0.0.637 (Fable's reading of the stack, 2026-12-03): not when the moment is about a creature that went Down on purpose (base.keepDown: the mark
+    // fell, Judge's 0R; a Dying Flare with no attacker): its "triggering creature" is the fallen one, and the Reaction was spent with nothing asked
+    if (st.base?.face?.actorUuid && !st.base.keepDown && (st.base.never || sourceDown(st))) {
       if (st.hold) st.base.never = true;
       let res = { ok: false }; try { res = who === game.user.id ? await runHere({ ...data, spend: true }) : await runRemote(who, { ...data, spend: true }); } catch (e) { console.warn("twod12 | Reaction", e); }
       r.result = "spent"; r.out = { spent: true, paid: !!res.ok };
@@ -1180,7 +1182,7 @@ export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
     const dmgMsgId = lastCardId(m => !!(m.getFlag?.(F, "ccDmg") || m.getFlag?.(F, "dmgCard")));
     if (wentDown) {
       const downPlain = `<b>${nameOf(subject)}</b>'s damage reaches its Health Pool`;
-      const downBase = { kind: "landed", label: "Down", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
+      const downBase = { kind: "landed", label: "Down", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId, ...(source ? {} : { keepDown: true }) };
       await openMoment({ kinds: ["selfDowned"], subjects: [subject], source, only: "trigger", plain: downPlain, lead: downPlain, base: downBase });
     }
     const plain = wentDown ? `<b>${nameOf(subject)}</b> goes Down` : `<b>${nameOf(subject)}</b> takes <b>${dealt}</b> damage${source ? ` from <b>${nameOf(source)}</b>` : ""}`;
@@ -1208,7 +1210,7 @@ export async function markedDownMoment(marker, fallen) {
   const keys = new Set((marker.itemTypes?.action ?? []).filter(i => i.system?.moment === "markedDown" && (i.system.reaction || i.system.reactionUse)).map(i => `${marker.uuid}|${i.id}`));
   if (!keys.size) return;
   const plain = `<b>${nameOf(subject)}</b>, the creature <b>${nameOf(me)}</b> marked, goes Down`;
-  const base = { kind: "markdown", label: "Mark fell", face: faceOf(subject) };
+  const base = { kind: "markdown", label: "Mark fell", face: faceOf(subject), keepDown: true };
   // v0.0.635 (the checklist on v0.0.634, rejudge-situational: "it didnt trigger the judge"): the picked creature's Reaction is not checked against
   // the fallen one (its sight, its Distance); a console line names what was found, and the token's "Mark fell" nudge goes when nothing is used
   let found = { rows: [], blocked: [] };
