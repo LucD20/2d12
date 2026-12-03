@@ -75,8 +75,27 @@ Claude's proposal: 4 points at level 1 (no skill above +2), 1 point at each odd 
 
 **A3, DECIDED (Lucas, 2026-12-03: "A, with the level 1 passive or even active. Species should be more than just numbers and dark sight or something, so each can have a selection of level 1 features. I worry about the problem of having to select between a skill feature and a species feature, but with the amount of options already, I dont think we can raise more."):** (1) **at each Art level (3, 7, 11, 15) the player picks from the list of the skill raised or from their species' Art list**; the count stays 4. (2) **At level 1 each species offers a selection of features; the player picks one**, a passive or an Action. **His worry, kept open:** the pick between a skill Art and a species Art at the same moment. Claude's mitigation: price both lists against the same anchor (no list the obvious pick), and keep a species' Art list short (three or four), so it is a flavor the player returns to, not a second track.
 
-## 9. The skill list (open)
+## 9. The skill list (decided)
 
 **Lucas, 2026-12-03, on Claude's first draft (12 skills + Knowledge, each Attribute exactly six times):** "We need skills to fill the arcana, esoteric and religion one, we cant leave these for magic only. Endurance also feels more like a save than a skill. Investigation and perception suffer the problem of overlapping. [...] But yes, the array is good, each attribute showing exactly 6 times." **Kept:** every Attribute appears in exactly six skills' pairs. The earlier lists: `roleplay-skills.md` proposal 7 (11 skills, one Attribute each, never decided) and the old MASTER-PLAN's "16 skills, 4 per Attribute" (no list). Research sent to Fable the same day: `research/skill-lists.md`.
 
 **General knowledge (Lucas, 2026-12-03): "General knowledge, which isnt a skill but can be asked, is a simple Mind roll."** What anyone might know (no skill's field, no Knowledge subject) is a Mind Check, with no skill points added. The research and its three candidate lists: `research/skill-lists.md` (Fable's pick, list B: every pair of Attributes used exactly twice).
+
+**THE LIST, DECIDED (Lucas, 2026-12-03, on Claude's reshuffle B3: "I like how it is now."; before it: "Things that feel weird, but I want balance > makes sense, though still trying to be flavorful, i dont want to break pairs: Stealth having body, Medicine having body, Deception pick pockets would be instinct not body right?"):** twelve skills, every pair of Attributes used exactly twice, every Attribute six times; plus Knowledge (two written subjects; Mind / Instinct; outside the count); general knowledge is a Mind Check.
+
+| Pair | Skill | The two ways |
+|---|---|---|
+| Body + Instinct | Athletics | climb, force (Body); balance, react (Instinct) |
+| Body + Instinct | Survival | endure the wild, hunt (Body); track, read the weather (Instinct) |
+| Body + Mind | Craft | forge, build (Body); design, locks, traps (Mind) |
+| Body + Mind | Medicine | diagnose, treat (Mind); set a bone, pull an arrow, carry the wounded (Body) |
+| Body + Appeal | Intimidation | force (Body); presence (Appeal) |
+| Body + Appeal | Performance | dance, acrobatics, show (Body); music, acting (Appeal) |
+| Mind + Instinct | Perception | search with method (Mind); notice (Instinct); places and things only |
+| Mind + Instinct | Arcana | study it (Mind); feel it (Instinct); the esoteric included |
+| Mind + Appeal | Religion | doctrine (Mind); preaching, rites (Appeal) |
+| Mind + Appeal | Persuasion | argue (Mind); charm, and lie (Appeal) |
+| Instinct + Appeal | Insight | read a person or a beast; calm an animal |
+| Instinct + Appeal | Stealth | sneak, pick pockets (Instinct); blend into a crowd, disguise (Appeal) |
+
+**What it settles:** no Endurance (a Save); no Investigation (finding is Perception, mechanisms Craft, research the lores and Knowledge); Insight split from Perception (a person against a thing); Arcana and Religion for every character, not magic only; Deception merged into Persuasion (the cost the research names: one social skill nearly everyone takes); animals in Insight. **Open, small:** what Body covers (Chapter 5 never defines the four Attributes; Trip is a Body and an Instinct Action); Insight's failed-Check line (the "lie detector" complaint).
