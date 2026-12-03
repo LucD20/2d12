@@ -633,8 +633,7 @@ async function drawHud() {
   // change redraws the HUD; the Surge editor open for this creature is opened again on the new bar
   // v0.0.617 (checklist v0.0.616: "the window still kinda flickers a bit"): the same editor is kept (taken out, put back), not closed and opened again
   const surgeWas = root.querySelector(".h3-surgepop") ? st.actorUuid : "", surgeKept = surgeWas && surgeWas === current().actor?.uuid ? root.querySelector(".h3-surgepop") : null;
-  surgeKept?.remove();
-  closePop({ keepOpen: true });
+  closePop({ keepOpen: true, except: surgeKept });   // v0.0.618 ("Still flickers a bit"): it stays on screen during the redraw (it was taken out across the awaits)
   // v0.0.421 (the audit; Lucas, playtest 5, D5: "accepting a Reaction makes the HUD jump"): the classes that size the HUD (the bar's fixed 150 px)
   // change in the same step as its new content, after the data is ready; they were taken off before the awaits, and for that moment the HUD
   // took its natural height (the jump). v0.0.418's min-height (measured in that moment) is gone.
@@ -682,7 +681,8 @@ async function drawHud() {
   hudAsking();
   if (surgeKept && surgeWas === cur.actor.uuid) {
     const sb = main.querySelector(".h3-surge");
-    if (sb) { root.append(surgeKept); sb.setAttribute("aria-expanded", "true"); const r = sb.getBoundingClientRect(), h = root.getBoundingClientRect(); surgeKept.style.bottom = `${Math.round(h.bottom - r.top + 6)}px`; }
+    if (!sb) surgeKept.remove();
+    else { sb.setAttribute("aria-expanded", "true"); const r = sb.getBoundingClientRect(), h = root.getBoundingClientRect(); surgeKept.style.bottom = `${Math.round(h.bottom - r.top + 6)}px`; }
   }
   // v0.0.441 (D3): the hotbar is in the bar's right column (placeHotbar, from setMain); v0.0.446: its Macros tab
 }
@@ -705,8 +705,8 @@ let fitTimer;
 if (typeof window !== "undefined") window.addEventListener?.("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitNames(), 120); });
 
 /* ------------------------------------------------------------------ panels, the card, the menu */
-function closePop({ keepOpen = false } = {}) {
-  root?.querySelectorAll(".hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop").forEach(x => x.remove());
+function closePop({ keepOpen = false, except = null } = {}) {
+  root?.querySelectorAll(".hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop").forEach(x => { if (x !== except) x.remove(); });
   root?.querySelectorAll(".h3-cmore[aria-expanded='true'], .h3-surge[aria-expanded='true']").forEach(x => x.setAttribute("aria-expanded", "false"));
   st.card?.remove(); st.card = null;
   // v0.0.382 (Lucas: "the button is still colored, so I have to click twice"): a closed panel's category is not lit any more

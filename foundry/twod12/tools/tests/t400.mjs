@@ -24,7 +24,7 @@ console.log("--- the rest, wired");
 console.log("a trigger card used or skipped is a bare line:", src("module/twod12.mjs").includes('c.firstElementChild.classList.contains("cc-trigger-settled")'),
   "| the Check card drops its foot and empty outcome:", src("module/roll.mjs").includes('.replace(/<div class="cc-outcome">\\s*<\\/div>/, "")'),
   "| the Turn dock shown at each load:", src("module/turndock.mjs").includes("let dockOn = true;") && !src("module/turndock.mjs").includes('register(F, "turnDockShown"'),
-  "| the Surge editor kept across a redraw:", src("module/hud.mjs").includes("surgeKept?.remove();") && src("module/hud.mjs").includes("root.append(surgeKept)"),
+  "| the Surge editor kept across a redraw:", src("module/hud.mjs").includes("closePop({ keepOpen: true, except: surgeKept })"),
   "| the tolerance drawn on the LoE lines:", src("module/loe.mjs").includes("const d = cornerInset() * gs;"),
   "| each [HT] hit logged:", src("module/areafx.mjs").includes("[twod12 HT]"));
 const card = JSON.parse(src("../../book/cards/stage0/sorcerer.json")).cards.find(c => c.name === "Heartfire");

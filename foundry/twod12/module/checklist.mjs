@@ -30,7 +30,11 @@ export function parseChecklist(md) {
 /** Pure: every test in order, with its group's name. */
 export const flatItems = list => (list?.groups ?? []).flatMap(g => g.items.map(it => ({ ...it, group: g.name })));
 /** Pure: a test's state: its saved answer if it was given to this revision of the test, else "open". */
-export const stateOf = (it, res) => { const r = res?.[it?.id]; return r && (Number(r.rev) || 1) === (Number(it.rev) || 1) && ["pass", "fail", "skip"].includes(r.r) ? r.r : "open"; };
+/** v0.0.618 (Lucas's report on v0.0.617: three rewritten tests came back "answered on v0.0.616", never asked again: a test with no Rev line is
+ *  Rev 1, so a first "Rev: 1" changed nothing): an answer given on an older version than the test's own (its heading's vX) no longer counts either. */
+const verNum = v => String(v ?? "").replace(/^v/, "").split(".").reduce((n, x) => n * 1000 + (Math.trunc(Number(x)) || 0), 0);
+export const olderThanTest = (it, r) => !!(r?.ver && it?.v && verNum(r.ver) < verNum(it.v));
+export const stateOf = (it, res) => { const r = res?.[it?.id]; return r && (Number(r.rev) || 1) === (Number(it.rev) || 1) && !olderThanTest(it, r) && ["pass", "fail", "skip"].includes(r.r) ? r.r : "open"; };
 /** Pure: the counts. */
 export function counts(list, res) {
   const c = { pass: 0, fail: 0, skip: 0, open: 0, total: 0 };

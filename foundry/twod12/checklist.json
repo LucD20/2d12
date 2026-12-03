@@ -5,37 +5,11 @@
    "items": [
     {
      "id": "surge-change",
-     "v": "v0.0.617",
-     "title": "The Surge window stays open, with no flicker",
+     "v": "v0.0.618",
+     "title": "The Surge window stays still while it changes",
      "do": "In a combat with **Kaela**, start round 2, then open the Surge editor and use − and + a few times.",
-     "expect": "The window stays where it is after each click, with no flicker; the badge's \"+1\" / \"−1\" shows beside the value and fades after about 2s.",
-     "rev": 2
-    }
-   ]
-  },
-  {
-   "name": "Starting a combat",
-   "items": [
-    {
-     "id": "turn-dock-default",
-     "v": "v0.0.617",
-     "title": "The Turn dock is on at every load",
-     "do": "Click the Turn button beside the chat (the list-check icon) to turn it off, then reload Foundry (F5); start a combat with **Sylwen** and an **Orc Warrior**.",
-     "expect": "After the reload the button is gold (on) and \"Sylwen's Turn\" shows in her turn.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Movement",
-   "items": [
-    {
-     "id": "pushpicker-immob",
-     "v": "v0.0.617",
-     "title": "Pushing an Immobilized creature: one rule on the Check card",
-     "do": "Have **Durgan** Immobilize an **Orc Warrior** with Binding Light, then have **Aveline** cast Word of Radiance on that Orc Warrior and pick it in the Push bar.",
-     "expect": "The system's Check card, with one horizontal rule (no \"No target\" line under it); a failed check refuses the push.",
-     "rev": 2
+     "expect": "The window itself stays on screen and doesn't move or blink after each click (it was taken off the page while the HUD redrew). Only the badge under it blinks once with \"+1\" / \"−1\" (that one is the designed change mark). If something still flickers, say which: the window, or the badge.",
+     "rev": 3
     }
    ]
   },
@@ -48,7 +22,7 @@
      "title": "The \"went down\" card, before and after Judge is used",
      "do": "In a combat, **Aveline** Judges an **Orc Warrior**; bring it to 0 Health; click Judge on the card that comes, and pick the next creature on the map. Then click a token to select it.",
      "expect": "Before: the card has one thin line above its buttons. After: it becomes one short line (\"✓ Aveline: Judge (0R)\"), not a tall empty card. Tokens can be selected again at once (no need to change tools).",
-     "rev": 1
+     "rev": 2
     }
    ]
   },
@@ -61,7 +35,7 @@
      "title": "The Wall tolerance shown on the map",
      "do": "Select **Aveline**, target an **Orc Warrior**, and turn on the Line of Effect lines (the LoE button). Then open Configure Settings, System, Combat: set \"Wall tolerance (Cover)\" to 20, then 4, and look again.",
      "expect": "Inside the orc's square a faint dashed inner square shows where the lines end, with a short tick from each real corner; it grows at 20 and shrinks at 4. A wall drawn between a tick's two ends doesn't block that corner.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "pt24-bg-back",
@@ -82,7 +56,7 @@
      "title": "The Encounter Log's Charge line names its enemy",
      "do": "In a combat, **Durgan** targets one **Orc Warrior**, then uses Charge on another Orc Warrior. End the combat and open the Encounter Log.",
      "expect": "Durgan's line reads \"Charge N vs\" the Orc Warrior he charged, not the one targeted before.",
-     "rev": 1
+     "rev": 2
     }
    ]
   }
