@@ -26,5 +26,5 @@ square not left: true false | stateNow keeps it: {"key":"k","moved":false,"left"
 links unwrapped: true true true
 Shifting Aim's Starting Mastery: [["projectile",5]]
 Aveline carries: Longsword, Fists
-Sylwen carries: Dagger, Hunting Bow, Fists
+Sylwen carries: Dagger, Recurve Bow, Fists
 Kaela carries: Dagger, Fists

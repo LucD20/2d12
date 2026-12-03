@@ -38,4 +38,4 @@ Heartfire: Fire 1 • Evocation 1 | dice rule heat | Overcast after: [{"label":"
 Blood Bloom: Fire 1 • Evocation 1 area,evocation,fire,focus,innate,power,ranged,save,sorcerer,spell | Fire Bolt: Fire 1 • Evocation 1 atwill | Burning Ground: {"size":1,"shape":"burst","within":6,"targets":"all","center":false,"keep":true,"rounds":2}
 Burning Ground's Zone: ht [{"dice":"2 + 1d6!","pool":"B","sub":"Fi"}] all | ends: 2 rounds, recast true
 its Ends sentence: Lasts 2 rounds, or until Kaela places it again.
-Kaela (Human Sorcerer, Fire Bloodline, level 1) | level 1 | items: Sorcerer: Fire Bloodline, Fireblood, Stoke, Unburnt, Heartfire, Fire Bolt, Burning Ground, Dagger, Light Armor
+Kaela (level 1) | level 1 | items: Sorcerer: Fire Bloodline, Fireblood, Stoke, Unburnt, Heartfire, Fire Bolt, Burning Ground, Dagger, Light Armor

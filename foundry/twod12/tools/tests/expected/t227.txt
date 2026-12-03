@@ -1,16 +1,9 @@
-Aveline: Human Paladin L4 stage 1 | attrs {"body":2,"mind":0,"appeal":1,"instinct":1} | Vigor 33 Resolve 17 Health 50 | Rally 8 (heal 17) | Speed 5 move 5 | Weapon +1 Power +3 Sig +3 | AD 14 (Heavy Armor) WD 14 | armor heavy | steadiness 0 reach 1
-Aveline: Human Paladin L1 stage 0 | attrs {"body":2,"mind":0,"appeal":1,"instinct":1} | Vigor 33 Resolve 17 Health 50 | Rally 7 (heal 17) | Speed 5 move 5 | Weapon +1 Power +2 Sig +2 | AD 14 (Heavy Armor) WD 13 | armor heavy | steadiness 0 reach 1
-Durgan: Dwarf Paladin L4 stage 1 | attrs {"body":2,"mind":1,"appeal":-1,"instinct":2} | Vigor 33 Resolve 17 Health 50 | Rally 8 (heal 17) | Speed 4 move 4 | Weapon +1 Power +3 Sig +3 | AD 14 (Heavy Armor) WD 14 | armor heavy | steadiness 1 reach 1
-Durgan: Dwarf Paladin L1 stage 0 | attrs {"body":2,"mind":1,"appeal":-1,"instinct":2} | Vigor 33 Resolve 17 Health 50 | Rally 7 (heal 17) | Speed 4 move 4 | Weapon +1 Power +2 Sig +2 | AD 14 (Heavy Armor) WD 13 | armor heavy | steadiness 1 reach 1
-Sylwen: Elf Archer L4 stage 1 | attrs {"body":-1,"mind":2,"appeal":1,"instinct":2} | Vigor 25 Resolve 16 Health 41 | Rally 7 (heal 14) | Speed 7 move 7 | Weapon +3 Power +1 Sig +3 | AD 12 (Light Armor) WD 12 | armor light | steadiness 0 reach 1
-Sylwen: Elf Archer L1 stage 0 | attrs {"body":-1,"mind":2,"appeal":1,"instinct":2} | Vigor 25 Resolve 16 Health 41 | Rally 6 (heal 14) | Speed 7 move 7 | Weapon +2 Power +1 Sig +2 | AD 12 (Light Armor) WD 12 | armor light | steadiness 0 reach 1
-Kaela: Human Sorcerer: Fire Bloodline L1 stage 0 | attrs {"body":1,"mind":0,"appeal":1,"instinct":2} | Vigor 27 Resolve 14 Health 41 | Rally 6 (heal 14) | Speed 5 move 5 | Weapon +1 Power +2 Sig +2 | AD 12 (Light Armor) WD 13 | armor light | steadiness 0 reach 1
-Aveline: systems/twod12/art/pcs/aveline.png | Longsword (Mastery 0: Technique locked) | Talents: Cold Domain
+Aveline: Human Paladin L1 stage 0 | attrs {"body":1,"mind":0,"appeal":2,"instinct":1} | Vigor 33 Resolve 17 Health 50 | Rally 7 (heal 17) | Speed 5 move 5 | Weapon +1 Power +2 Sig +2 | AD 14 (Heavy Armor) WD 13 | armor heavy | steadiness 0 reach 1
+Durgan: Dwarf Paladin L1 stage 0 | attrs {"body":2,"mind":2,"appeal":-1,"instinct":1} | Vigor 33 Resolve 17 Health 50 | Rally 7 (heal 17) | Speed 4 move 4 | Weapon +1 Power +2 Sig +2 | AD 14 (Heavy Armor) WD 13 | armor heavy | steadiness 1 reach 1
+Sylwen: Elf Archer L1 stage 0 | attrs {"body":-1,"mind":1,"appeal":2,"instinct":2} | Vigor 25 Resolve 16 Health 41 | Rally 6 (heal 14) | Speed 7 move 7 | Weapon +2 Power +1 Sig +2 | AD 12 (Light Armor) WD 12 | armor light | steadiness 0 reach 1
+Kaela: Human Sorcerer: Fire Bloodline L1 stage 0 | attrs {"body":2,"mind":0,"appeal":1,"instinct":1} | Vigor 27 Resolve 14 Health 41 | Rally 6 (heal 14) | Speed 5 move 5 | Weapon +1 Power +2 Sig +2 | AD 12 (Light Armor) WD 13 | armor light | steadiness 0 reach 1
 Aveline: systems/twod12/art/pcs/aveline.png | Longsword (Mastery 0: Technique locked) | Talents: 
-Durgan: systems/twod12/art/pcs/durgan.png | Arming Sword (Mastery 0: Technique locked) | Talents: Shared Burden
 Durgan: systems/twod12/art/pcs/durgan.png | Arming Sword (Mastery 0: Technique locked) | Talents: 
-Sylwen: systems/twod12/art/pcs/sylwen.webp | Dagger (Mastery 5: Technique open) | Talents: Take Aim
 Sylwen: systems/twod12/art/pcs/sylwen.webp | Dagger (Mastery 5: Technique open) | Talents: 
 Kaela: systems/twod12/art/pcs/kaela.webp | Dagger (Mastery 0: Technique locked) | Talents: 
-level 1 versions: Aveline (Human Paladin, Smite, level 1): ; Daily: none; Longsword | Durgan (Dwarf Paladin, Lay On Hands, level 1): ; Daily: none; Arming Sword | Sylwen (Elf Archer, Quick Shots, level 1): ; Daily: none; Dagger | Kaela (Human Sorcerer, Fire Bloodline, level 1): ; Daily: none; Dagger
-Aveline and Durgan share: Judge, Smite, Sworn Blade, Drawing Light
+level 1 versions: Aveline (level 1): ; Daily: none; Longsword | Durgan (level 1): ; Daily: none; Arming Sword | Sylwen (level 1): ; Daily: none; Dagger | Kaela (level 1): ; Daily: none; Dagger

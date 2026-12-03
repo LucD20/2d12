@@ -804,31 +804,24 @@ const pc = ({ name, token = "", img, species, chosen, cls, attrs, picks, level =
 // The type of an item by its name (a Feature, a Talent or an Action), for the picks above.
 // v0.0.188: a Talent before the Action it grants (Aim).
 function lv1Type(n) { const d = ["talent", "feature", "action"].map(t => docs.find(x => x.name === n && x.type === t)).find(Boolean); if (!d) throw new Error(`No item called ${n}`); return d.type; }
-// v0.0.331 (Lucas, with their portraits: "a paladin dwarf, a paladin human, an archer elf and an archer human, as different as you can, focused on
-// optimization"): four level 4 characters (the book's last level), each Hallmark, Reaction, Pick, Escalation Passive, Apex and weapon different
-// from the other of its class, the 15 Talents spread with one repeat (Aim); the reasons: docs/reference.md (v0.0.331) and the foundry-backlog.
 const ART = n => `systems/twod12/art/pcs/${n}`;
-// v0.0.332 (Lucas: "make level 1 versions, at least one using a shortbow and another a greatsword"): each build at level 4 and at level 1
-// (its level 1 picks only: the first Talent, no Daily Pick), named "..., level 1)"; Aveline's Greatsword and Kaela's Shortbow are among them.
-const pcBoth = o => { pc(o); pc({ ...o, name: o.name.replace(/\)$/, ", level 1)"), level: 1, picks: { 1: o.picks[1] }, talents: [] }); };   // pack TALENTS-PT: the playtest Talent only at level 4
-// The judging Paladin: Binding Light, Rebuke, Word of Radiance (v0.0.409, pack F2; batch 5, v0.0.507: no Art, no Escalation ability)
-pcBoth({ name: "Aveline (Human Paladin, Smite)", token: "Aveline", img: ART("aveline.png"), species: "Human", chosen: ["body", "appeal"], cls: "Paladin", attrs: ["body", "instinct"], level: 4, lead: "power", health: "vigor",
-  picks: { 1: { pal1hall: "Binding Light", pal1react: "Rebuke" },
-    2: { pal2enc: "Word of Radiance" } }, weapon: "Longsword", armor: "Heavy Armor", talents: ["Cold Domain"] });
-// The shield Paladin: Lay On Hands, Shield of Faith, Bulwark of Faith (v0.0.409, pack F2; batch 5, v0.0.507: no Art, no Escalation ability)
-pcBoth({ name: "Durgan (Dwarf Paladin, Lay On Hands)", token: "Durgan", img: ART("durgan.png"), species: "Dwarf", cls: "Paladin", attrs: ["body", "instinct"], level: 4, lead: "power", health: "vigor",
-  picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Shield of Faith" },
-    2: { pal2enc: "Bulwark of Faith" } }, weapon: "Arming Sword", armor: "Heavy Armor", talents: ["Shared Burden"] });
-// v0.0.411 (pack F3, the redesigned Archer; no Starting Mastery Feature: the book's Starting Mastery comes with the weapons pass):
-// the far Archer: Quick Shots, Snap Shot, Volley; the Hunting Bow and a Dagger (batch 5, v0.0.507: no Art, no Escalation Passive).
-pcBoth({ name: "Sylwen (Elf Archer, Quick Shots)", token: "Sylwen", img: ART("sylwen.webp"), species: "Elf", cls: "Archer", attrs: ["instinct", "mind"], level: 4, health: "vigor", start: "Shifting Aim",
-  picks: { 1: { arc1hall: "Quick Shots", arc1react: "Snap Shot" },
-    2: { arc2enc: "Volley" } }, extras: [["weapon", "Dagger"]], weapon: "Hunting Bow", armor: "Light Armor", talents: ["Take Aim"] });
-// v0.0.604 (magic's playtest kit, the Sorcerer's record S1 to S21: the caster replaces Kaela the Archer, "Kaela yeah"): Kaela as a Human Sorcerer of
-// the Fire Bloodline, level 1 only (the Sorcerer has only level 1): Power +2 / Arms +1, Heartfire, Fire Bolt and Burning Ground, a Dagger, Light Armor,
-// Health 41 (Vigor 27 / Resolve 14). The Archer's close build (Strafe, Slip Away, Covering Fire, Ricochet) left the pregens with her.
-pc({ name: "Kaela (Human Sorcerer, Fire Bloodline, level 1)", token: "Kaela", img: ART("kaela.webp"), species: "Human", chosen: ["body", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["appeal", "instinct"], level: 1, lead: "power", health: "vigor",
-  picks: { 1: { sor1hall: "Heartfire", sor1spells: ["Fire Bolt", "Burning Ground"] } }, weapon: "Dagger", armor: "Light Armor", talents: [] });
+// v0.0.630 (Lucas, 2026-12-03: "delete the level 4 PCs, just name them by their name and level, and change their sheets a bit, make sure to give them
+// different features, but keep species and class the same"): four level 1 PCs, named "<name> (level 1)". Each keeps its species and class; the two
+// Paladins split the Hallmarks the other way than before (each still has its own Action and Reaction), Sylwen takes Slip Away and the Recurve Bow,
+// and the Attribute increases change. The cards playtest 25 tests stay on a sheet (Binding Light, Quick Shots, Heartfire, Smite).
+// The judging Paladin: Binding Light and Shield of Faith, Appeal and Instinct, Power first; a Longsword and Heavy Armor.
+pc({ name: "Aveline (level 1)", token: "Aveline", img: ART("aveline.png"), species: "Human", chosen: ["body", "appeal"], cls: "Paladin", attrs: ["appeal", "instinct"], lead: "power", health: "vigor",
+  picks: { 1: { pal1hall: "Binding Light", pal1react: "Shield of Faith" } }, weapon: "Longsword", armor: "Heavy Armor" });
+// The mending Paladin: Lay On Hands and Rebuke, Body and Mind, Power first; an Arming Sword and Heavy Armor.
+pc({ name: "Durgan (level 1)", token: "Durgan", img: ART("durgan.png"), species: "Dwarf", cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
+  picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Rebuke" } }, weapon: "Arming Sword", armor: "Heavy Armor" });
+// The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dagger, Light Armor.
+pc({ name: "Sylwen (level 1)", token: "Sylwen", img: ART("sylwen.webp"), species: "Elf", cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
+  picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dagger"]], weapon: "Recurve Bow", armor: "Light Armor" });
+// v0.0.604 (magic's playtest kit, the Sorcerer's record S1 to S21): Kaela, a Human Sorcerer of the Fire Bloodline (only level 1 is written): Heartfire
+// (playtest 25 tests its 1d6!), Fire Bolt and Burning Ground (the only two spells); v0.0.630: Appeal and Body (was Instinct), a Dagger, Light Armor.
+pc({ name: "Kaela (level 1)", token: "Kaela", img: ART("kaela.webp"), species: "Human", chosen: ["body", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["appeal", "body"], lead: "power", health: "vigor",
+  picks: { 1: { sor1hall: "Heartfire", sor1spells: ["Fire Bolt", "Burning Ground"] } }, weapon: "Dagger", armor: "Light Armor" });
 
 const FOLDER_OF = { species: "Species", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;

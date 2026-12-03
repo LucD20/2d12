@@ -10,13 +10,10 @@
   action Ricochet        ok Talents (playtest) | gold
   effect Take Aim        ok Talents (playtest) | gold
 the old Talents still set aside: true | the old Ricochet replaced: true
-  Aveline (Human Paladin, Smite)                   Cold Domain | Rime Strike | as planned: true
-  Aveline (Human Paladin, Smite, level 1)          - | - | as planned: true
-  Durgan (Dwarf Paladin, Lay On Hands)             Shared Burden | Oath of Burden, Bear the Blow | as planned: true
-  Durgan (Dwarf Paladin, Lay On Hands, level 1)    - | - | as planned: true
-  Sylwen (Elf Archer, Quick Shots)                 Take Aim | Take Aim | as planned: true
-  Sylwen (Elf Archer, Quick Shots, level 1)        - | - | as planned: true
-  Kaela (Human Sorcerer, Fire Bloodline, level 1)  - | - | as planned: true
+  Aveline (level 1)                                - | - | as planned: true
+  Durgan (level 1)                                 - | - | as planned: true
+  Sylwen (level 1)                                 - | - | as planned: true
+  Kaela (level 1)                                  - | - | as planned: true
 --- Take Aim
 self, EoT: true eot | ends on leaving the square: true | rules: act 1b [ranged,strike]; act ign [ranged,strike]
 its Ends read: Lasts until the end of their turn, or until they leave their square.

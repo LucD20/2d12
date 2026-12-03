@@ -1,3 +1,17 @@
 {
- "groups": []
+ "groups": [
+  {
+   "name": "Characters and sheets",
+   "items": [
+    {
+     "id": "pcs-level1",
+     "v": "v0.0.630",
+     "title": "The four level 1 PCs",
+     "do": "In a new world, open the PCs compendium; import **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)** and **Kaela (level 1)** and open each sheet; drag one onto a scene.",
+     "expect": "Only these four PCs, no level 4 ones. Aveline has Binding Light and Shield of Faith (Appeal 2); Durgan has Lay On Hands and Rebuke (Mind 2); Sylwen has Quick Shots, Slip Away, the Recurve Bow with Circling Shot, and a Dagger; Kaela has Heartfire, Fire Bolt and Burning Ground (Body 2). Each sheet opens without an error, the token shows the PC's portrait and first name, and the HUD lists the Actions.",
+     "rev": 1
+    }
+   ]
+  }
+ ]
 }

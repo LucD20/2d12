@@ -6,10 +6,7 @@ Paladin: no Escalation lists: true | sections: 1: Attribute increases, Features,
 Archer: no Escalation lists: true | sections: 1: Attribute increases, Features, Hallmark Action, Hallmark Reaction, Skill Talent | 2: Escalation Hook, Encounter Pick, Talent | 3: Skill Talent | 4: Stage Talent
   no removed section id: true
 --- the pregens (the sheets)
-Aveline (Human Paladin, Smite): level 4 | nothing removed: true | picks: 1: pal1hall,pal1react / 2: pal2enc / 3:  / 4:  | Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Rebuke, Kindled Wrath, Word of Radiance, Rime Strike, Thwart Cut
-Aveline (Human Paladin, Smite, level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Rebuke, Thwart Cut
-Durgan (Dwarf Paladin, Lay On Hands): level 4 | nothing removed: true | picks: 1: pal1hall,pal1react / 2: pal2enc / 3:  / 4:  | Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Shield of Faith, Kindled Wrath, Bulwark of Faith, Oath of Burden, Bear the Blow, Seizing Cut
-Durgan (Dwarf Paladin, Lay On Hands, level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Shield of Faith, Seizing Cut
-Sylwen (Elf Archer, Quick Shots): level 4 | nothing removed: true | picks: 1: arc1hall,arc1react / 2: arc2enc / 3:  / 4:  | Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Snap Shot, Thrill of the Kill, Volley, Take Aim, Wounding Shot
-Sylwen (Elf Archer, Quick Shots, level 1): level 1 | nothing removed: true | picks: 1: arc1hall,arc1react | Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Snap Shot, Wounding Shot
-Kaela (Human Sorcerer, Fire Bloodline, level 1): level 1 | nothing removed: true | picks: 1: sor1hall,sor1spells | Fireblood, Stoke, Unburnt, Heartfire, Fire Bolt, Burning Ground
+Aveline (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Thwart Cut
+Durgan (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Seizing Cut
+Sylwen (level 1): level 1 | nothing removed: true | picks: 1: arc1hall,arc1react | Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot
+Kaela (level 1): level 1 | nothing removed: true | picks: 1: sor1hall,sor1spells | Fireblood, Stoke, Unburnt, Heartfire, Fire Bolt, Burning Ground

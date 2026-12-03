@@ -92,6 +92,6 @@ console.log("an NPC's cost once (costPill writes AP):", S.costPill([2, 3]), "|",
   "| links don't break inside a word:", css.includes(".twod12.acard.d2 a.content-link, .twod12.acard.d2 a.twod12-inline.book { word-break: normal; overflow-wrap: normal; white-space: nowrap; }"));
 globalThis.fromUuid = async () => null;
 const { buildFeatureCard } = await import(ROOTURL + "module/actioncard.mjs");
-const dp = asItem(load("pcs/aveline-human-paladin-smite.pc.json").items.find(i => i.name === "Kindled Wrath"));   // v0.0.409 (pack F2): Divine Power left with pack R's Paladin
+const dp = asItem(load("features/kindled-wrath.feature.json"));   // v0.0.630: from the compendium (the level 4 PCs are gone)   // v0.0.409 (pack F2): Divine Power left with pack R's Paladin
 const fc = await buildFeatureCard(dp, { actor });
 console.log("a Feature's card, in the Action card's look (v0.0.411):", /acard d2 st feat/.test(fc), "| its line:", txt(fc.match(/<div class="st-l"><b>[^<]*<\/b>[\s\S]*?<\/div>/)?.[0]).slice(0, 70), "| the Flavor first:", fc.indexOf("st-flavor") >= 0 && fc.indexOf("st-flavor") < fc.indexOf("st-l"), "| no title bar:", !/ahead|ac-head/.test(fc));
