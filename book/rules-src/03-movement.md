@@ -241,7 +241,7 @@ A movement that **ignores Difficult Terrain**, such as a [[Crawl]], counts each 
 
 The effect declares its pattern(s) after a colon, such as **[HT: Entering]** or **[HT: Entering, Turn]**: "The area lasts 2 rounds [HT: Entering, Turn]." The three patterns are:
 
-- **Entering:** "When a creature enters this area." A creature in the area when it appears is treated as entering it.
+- **Entering:** "When a creature enters this area." A creature in the area when it appears is treated as entering it. A creature that stays in the area isn't entering it again, at any turn's end: staying is the Turn pattern.
 - **Turn:** "When a creature ends its turn in this area."
 - **Movement:** "When a creature moves within this area." A movement (an Advance, an Evade or a Forced Movement) that crosses any square of the area.
 

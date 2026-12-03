@@ -1348,7 +1348,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p><strong>Hazardous Terrain</strong> is any terrain that deals damage or inflicts a harmful condition on the creatures in it. The effect that creates it is marked <strong><span class="kw-ht">[HT]</span></strong> in its text and declares one or more trigger patterns.</p>
 <p>The effect declares its pattern(s) after a colon, such as <strong><span class="kw-ht">[HT: Entering]</span></strong> or <strong><span class="kw-ht">[HT: Entering, Turn]</span></strong>: "The area lasts 2 rounds <span class="kw-ht">[HT: Entering, Turn]</span>." The three patterns are:</p>
 <ul>
-<li><strong>Entering:</strong> "When a creature enters this area." A creature in the area when it appears is treated as entering it.</li>
+<li><strong>Entering:</strong> "When a creature enters this area." A creature in the area when it appears is treated as entering it. A creature that stays in the area isn't entering it again, at any turn's end: staying is the Turn pattern.</li>
 <li><strong>Turn:</strong> "When a creature ends its turn in this area."</li>
 <li><strong>Movement:</strong> "When a creature moves within this area." A movement (an Advance, an Evade or a Forced Movement) that crosses any square of the area.</li>
 </ul>

@@ -5,7 +5,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## LUCAS'S CONSOLE ON v0.0.619 (2026-12-03)
 - [x] **(v0.0.620: `rollinput.mjs rollModes` reads `CONFIG.ChatMessage.modes`, `actions.mjs` calls `ChatMessage.applyMode`, the old names only as fallbacks; test roll-mode-v14)** **V14 deprecation warnings:** "CONFIG.Dice.rollModes is deprecated in favor of CONFIG.ChatMessage.modes" and "ChatMessage.applyRollMode is deprecated in favor of ChatMessage.applyMode", on every Action's roll dialog.
-- [ ] **Asked (Lucas: "An entering HT should deal damage at the end of the source's turn since it would be technically entering the area again right?"):** a rule question, not built; see the chat's answer. Waiting for his choice.
+- [x] **(answered, Lucas: "A": keep the book; Chapter 3's Entering line says it; no Foundry change)** **Asked (Lucas: "An entering HT should deal damage at the end of the source's turn since it would be technically entering the area again right?").**
 
 ## THE REPORT ON v0.0.617 (2026-12-03; 7 tests: 2 pass, deleted; 5 fail; BUILT in v0.0.618 and v0.0.619)
 - [x] **(v0.0.618: `checklist.mjs olderThanTest`: an answer older than the test's version doesn't count; t401)** **judge-down-line, wall-tolerance, mg-pt23-log came back "answered on v0.0.616":** never asked again (a missing Rev is Rev 1, and their first "Rev: 1" changed nothing), so their notes are v0.0.616's. They are open again, untested on v0.0.617's fixes.
