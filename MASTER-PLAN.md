@@ -30,11 +30,13 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 
 ## 4. Then, in this order unless Lucas says otherwise
 
-1. **Talents**, restarted for the four playtest PCs (`book/talents-design.md`, T15).
-2. **Magic's playtest kit**: **level 1 designed and in the book as a trial (2026-12-01):** the Sorcerer: Fire Bloodline and its first spells (`book/cards/sorcerer-redesign.md`). **Foundry v0.0.604 built** (`foundry/foundry-backlog.md`, "THE MAGIC KIT"). **Played in playtests 23 and 24** (`book/playtest-24.md`). **Decided after them (2026-12-02, records only):** S22 to S27 (Heartfire and Stoke, Burning Ground's Version, dice and Overcast, range bands), Safe (magic 137), range bands on spells (138). **Written into the book and built in v0.0.613; next:** a playtest with them (Heartfire and Blood Bloom wait for it); the rest of magic (ranks, Overcast, armor, Overreach, held magic, summons) after it.
+Lucas, 2026-12-03: level 1 first, completely set, before anything that starts at level 2.
+
+1. **Level 1's open pieces:** playtest 25 (the Sorcerer's cards of 2026-12-02 are its magic: Heartfire 1d6!, Stoke 1d8!, Cinder Stride, Burning Ground's Version; Heartfire and Blood Bloom wait for it); the Bestiary's open rows (section 2: the budget, the Boss, more creatures, Speed's price); level 1's Skill Talent waits on Skills (item 4).
+2. **Magic's playtest kit: done** (the Sorcerer: Fire Bloodline, `book/cards/sorcerer-redesign.md`; Foundry v0.0.604 and v0.0.613; played in playtests 23 and 24). The rest of magic (ranks, Overcast, armor, Overreach, held magic, summons) after playtest 25.
 3. **The weapon line**: the next weapon group, the bows' way (a record, a reading page, one decision at a time).
 4. **Skills** (D3; `book/roleplay-skills.md`), then items and economy (`book/items-economy.md`).
-5. Progression past Stage 0 (Stage 1 and the Apex at level 4).
+5. **Combat Talents** (they start at level 2, `book/talents-design.md`), then progression: levels 2 and 3, Stage 1 and the Apex at level 4. Only once level 1 is set.
 6. The chapter reviews; the rest of the expedition loop after real play.
 7. Much later: base building, mounts and vehicles, Quick Build.
 
