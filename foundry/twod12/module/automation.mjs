@@ -7,8 +7,8 @@
 //   Rally Points: each Rally Point heals more, for the creature and its allies within N squares.
 import { matches } from "./effects.mjs";
 import { turnCycleBlocked } from "./usage.mjs";
-import { oneAtATime, deleteEffects } from "./util.mjs";
-import { normGate, oldFormula, grantedValue } from "./fxrules.mjs";
+import { oneAtATime } from "./util.mjs";
+import { normGate, oldFormula, grantedValue, capValue } from "./fxrules.mjs";
 import { effectRules, effectEnds, spendableIds, rulesOfKind, shortName, flagOf, afterActionRules } from "./rulequery.mjs";
 const F = "twod12";
 
@@ -268,7 +268,7 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
     let value, changed = false;
     if (fx.system?.valued) {
       const cur = have ? Math.max(0, Math.trunc(Number(flagOf(have, "value"))) || 0) : 0;
-      value = grantedValue(r, cur);
+      value = capValue(grantedValue(r, cur), fx.system?.valueMax);   // v0.0.616: the Effect's own cap too
       if (have && value !== cur) { await setValued(have, value); changed = true; }
       else if (!have) { await createEffect(actor, fx, originInfo(actor.uuid), { value }); changed = true; }
     } else { await createEffect(actor, fx, originInfo(actor.uuid)); changed = !have; }
@@ -294,16 +294,6 @@ export const endsWithEncounter = e => {
   const st = [...(e?.statuses ?? [])];
   return !en.time.on && !!flagOf(e, "effectUuid") && st.length > 0 && !st.some(s => HEALTH.has(s)) && !flagOf(e, "linkedTo") && !en.save.on;
 };
-/** v0.0.323: the effects that last "This encounter" end when it does (v0.0.426: and the conditions with no duration). */
-export async function endEncounterEffects(combat) {
-  for (const c of combat?.combatants ?? []) {
-    const a = c.actor;
-    if (!a?.isOwner) continue;
-    const gone = a.effects.filter(endsWithEncounter).map(e => e.id);
-    if (gone.length) await deleteEffects(a, gone);
-  }
-}
-
 /* ------------------------------------------------------------------ v0.0.207: Chat message */
 const MSG_TRIG = { encounter: "encStart", enc: "encStart", turn: "turnStart", markDown: "markDown" };
 const MSG_GRANT = { encounter: "enc", enc: "enc", turn: "turn", markDown: "markDown" };

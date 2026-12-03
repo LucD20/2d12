@@ -133,6 +133,8 @@ export function afterActionMatches(rIn, { traits = [], ap = 0, basicKey = "" } =
  * The value a valued Effect has after an "afterAction" rule grants it. now: the value the creature has (0: it doesn't have the Effect). "set": the
  * higher of the two; "increase": raised by `val`; `valMax` (0: no cap) is the most the rule gives (a value already above it stays). Pure.
  */
+/** v0.0.616 (Lucas: "Value on details tab needs a limit"): a valued Effect's value under its own cap (`valueMax`, 0: no cap). Pure. */
+export const capValue = (v, max) => { const n = Math.trunc(Number(v)) || 0, cap = Math.max(0, Math.trunc(Number(max)) || 0); return cap > 0 ? Math.min(n, cap) : n; };
 export function grantedValue(rIn, now = 0) {
   const r = rIn ?? {}, have = Math.max(0, Math.trunc(Number(now)) || 0), n = Math.max(1, Math.trunc(Number(r.val)) || 1), cap = Math.max(0, Math.trunc(Number(r.valMax)) || 0);
   const v = r.valMode === "increase" ? have + n : Math.max(have, n);

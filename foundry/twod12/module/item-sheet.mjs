@@ -249,7 +249,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       host, name: it.name, rules, ends: s.ends ?? {}, lifecycle: s.lifecycle ?? {}, sel: this._fr.sel, own: this._fr.own, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,
       originName: extra.originName ?? "", applied: extra.applied ?? null, hover: s.hover ?? "", help, lightAnims: anims, valuedHost: !!s.valued,
       auto: { rank: s.automation ?? "", note: s.automationNote ?? "", ranks: Object.entries(TWOD12.automationRanks ?? {}) },
-      adv: { isCondition: !!s.isCondition, valued: !!s.valued, selfApplied: !!s.selfApplied }
+      adv: { isCondition: !!s.isCondition, valued: !!s.valued, valueMax: Number(s.valueMax) || 0, selfApplied: !!s.selfApplied }
     });
   }
 

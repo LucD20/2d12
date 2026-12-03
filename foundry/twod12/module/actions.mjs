@@ -28,7 +28,7 @@ import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, grantMatches, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
 import { tierProbs, topStep, bbCount, bbResolve } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat } from "./roundrules.mjs";
-import { bloodOnUse, bloodPreview, releaseDice, heatDice, heatTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
+import { bloodOnUse, bloodPreview, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
 import { squaresBetween, rangeBand } from "./move.mjs";
 import { setupFor } from "./setup.mjs";
@@ -1038,7 +1038,7 @@ export async function useAction(actor, item, opts = {}) {
       const fxNames = list => list.map(x => `<span class="fxname">${esc(x.name)}</span>`).join(", ");
       const cardCtx = { item, weapon: pw, isWeapon: modOnWeapon(src, useTraits), attrMode: src.attrMode, attrVal: src.kind ? (Number(src.mod) || 0) : 0 };
       const ruleCtx = v.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: false } : null;   // v0.0.440
-      const mk = await attackModelParts({ it, item, version: v, weapon: pw, cardCtx, fxn, fxNames, areaSize: v.areaSize || areaSet?.distance, chip: src.chip, ruleCtx, extraT3: steadyPreview, extraTiers: heatTiers(bloodPv.heat, v) });   // playtest 24 (heartfire-heat): the heat dice on the Tier lines
+      const mk = await attackModelParts({ it, item, version: v, weapon: pw, cardCtx, fxn, fxNames, areaSize: v.areaSize || areaSet?.distance, chip: src.chip, ruleCtx, extraT3: steadyPreview, extraTiers: bloodTiers(bloodPv, v) });   // playtest 24 (heartfire-heat): the heat dice on the Tier lines
       return { tiers: mk.outcomes, crit: v.critical ? await enrich(v.critical, item) : "", effects: mk.effectsHtml, setup: it.setup ? await enrich(setupFor(it.setup, setupDone), item) : "" };
     };
     const inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps, bonusSeen, usesReload,
@@ -1373,7 +1373,7 @@ export async function useAction(actor, item, opts = {}) {
   let ccModel = null, ccRoll = null;
   if ((chk || mres) && !version.noTiers && !saveAct) {
     const steadyCardExtra = preStrained.length ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
-    const mk = await attackModelParts({ it, item, version, weapon: weapon ?? previewWeapon ?? null, cardCtx, fxn, fxNames, bonuses, mres, areaSize: areaSet?.distance, chip: src.chip, ruleCtx: version.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: smiteMore } : null, extraT3: steadyCardExtra, extraTiers: heatTiers(bloodPv.heat, version) });   // v0.0.440; playtest 24 (heartfire-heat): the heat dice on the card's damage line before Damage is clicked
+    const mk = await attackModelParts({ it, item, version, weapon: weapon ?? previewWeapon ?? null, cardCtx, fxn, fxNames, bonuses, mres, areaSize: areaSet?.distance, chip: src.chip, ruleCtx: version.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: smiteMore } : null, extraT3: steadyCardExtra, extraTiers: bloodTiers(bloodPv, version) });   // v0.0.440; playtest 24 (heartfire-heat): the heat dice on the card's damage line before Damage is clicked
     const stateOfUuid = u => { if (!u) return null; try { const d = fromUuidSync(u), a = d?.actor ?? d; return a?.system ? { preB: !!a.system.bloodied, preS: !!a.system.strained } : null; } catch (e) { return null; } };
     const rowOf = (c, name, uuid) => ({ ...ccRowOf(c, name, uuid, src.chip), ...(stateOfUuid(uuid) ?? {}) });
     const rowsM = mres ? mres.map(r => rowOf(r.chk, r.label ?? r.name, r.uuid)) : [rowOf(chk, targets[0]?.name ?? (isSelf ? actor.name : ""), targets[0]?.uuid ?? "")];

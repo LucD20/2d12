@@ -303,7 +303,7 @@ export function registerMarkHooks() {
     clearAllMarkNudges();
     for (const c of combat.combatants) { const a = c.actor; if (a && quarryOf(a)) await a.unsetFlag(F, "quarry"); if (a?.getFlag?.(F, "marks")) await a.unsetFlag(F, "marks"); }   // pack TALENTS-PT: the Bound Ally (EoE)
     try { await (await import("./objects.mjs")).endEncounterObjects(combat); } catch (e) { console.warn("twod12 | placed objects", e); }   // pack TALENTS-PT: the Ice Pillar (EoE)
-    try { await (await import("./automation.mjs")).endEncounterEffects(combat); } catch (e) { console.warn("twod12 | encounter effects", e); }   // v0.0.323: "This encounter"
+    // v0.0.616: the effects that end with the encounter are ended once, by escalation.mjs resetAfterCombat (this second cleanup raced it)
     redrawQuarryMarks();
   });
   // An encounter starts: every mark ends; the "At the start of an encounter" messages are one stack card in the turn order (v0.0.345,

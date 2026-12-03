@@ -218,6 +218,9 @@ Hooks.once("init", () => {
     default: false
   });
   game.settings.register("twod12", "regionSnapCorners", { name: "Snap hand-drawn Regions to grid", hint: "Snaps new Regions to whole squares: circles convert to 2d12 Emanations/Bursts; rectangles and polygons snap corners to the grid.", scope: "world", config: true, type: Boolean, default: true });
+  // v0.0.616 (Lucas, checklist v0.0.615 save-rollall-mods, image 1: "a wall problem, for non-grid aware walls"): how far in a target's corners are
+  // taken for Cover and Line of Effect, so a wall drawn a few pixels inside a square's edge doesn't block the line to its corner (cover.mjs)
+  game.settings.register("twod12", "wallTolerance", { name: "Wall tolerance (Cover)", hint: "How far inside a creature's square its corners are taken for Cover and Line of Effect, in % of a square (4 to 20). A wall drawn a few pixels inside the square's edge then no longer blocks the line to that corner; a wall between you and the creature still does. Drawing walls with grid snapping on (Foundry's default) avoids the problem.", scope: "world", config: true, type: Number, range: { min: 4, max: 20, step: 1 }, default: 10 });
   game.settings.register("twod12", "showOdds", { scope: "client", config: false, type: Boolean, default: false });   // v0.0.283: replaced by Designer mode (kept so old worlds read it)
   // v0.0.283 (pack chat-cards, brief section 5): the chat message settings of the new cards
   game.settings.register("twod12", "designerMode", { name: "Designer mode (odds & math)", hint: "Shows Tier probabilities, Ruler math, Mithril automation marks, and damage averages on chat cards.", scope: "client", config: true, type: Boolean, default: false });

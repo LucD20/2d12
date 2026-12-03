@@ -836,13 +836,17 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
 
 /** v0.0.225: the bar of free movement granted by a card (an Evade or an Advance inside an Action): End movement, and Advance instead for an Evade.
  *  It goes away when the squares are used up or dropped, or the turn changes. */
-let freeBar = null;
+let freeBar = null, moveAskSeq = 0;
 function freeMoveBar(c, kind, text) {
   if (typeof document === "undefined") return;   // the tests
   const barOpts = arguments[3] ?? {};
   freeBar?.remove();
   const bar = document.createElement("div");
   bar.className = "twod12-linebar twod12-setupbar twod12-freebar";
+  // v0.0.616 (Lucas, checklist v0.0.615 hud-range: "with an Advance already triggered, dont change back to the situational tab if you are in the
+  // target tab; just go back to it if you start a new advance"): the movement's key, the same while its squares count down (the HUD's
+  // Situational tab pulls only on a new key: hud.mjs syncSide); a new Advance (a new bar, or a drag that pays another AP: moveBar.add) a new one
+  bar.dataset.askKey = `move-${++moveAskSeq}`;
   // v0.0.529 (the sit-fixed mockup, rule A): the frame: the name, the sentence, the squares left (a line of its own), the keys, then Advance instead
   // (its two wordings one slot), Undo move (off before a move, never hidden) and End movement at the right end
   // v0.0.591 (the Situational tab, R1 / P29 A, G1 / P24 B): the title is the Action's name (the creature's when there is none); a Crawl's, a
@@ -971,7 +975,7 @@ export function moveBanner(c, kind, granted, name, { drag = false, ap = 0, skipL
   moveBar = {
     c, finish, cancel, writeLine, logged: () => logged,
     toAdvance: () => { name = name === "Evade" ? "Advance" : name; },
-    add: (n, moreAp = 0) => { granted += n; ap += moreAp; after = getAP(c); },
+    add: (n, moreAp = 0) => { granted += n; ap += moreAp; after = getAP(c); if (moreAp > 0 && freeBar?.dataset) freeBar.dataset.askKey = `move-${++moveAskSeq}`; },
     info: () => ({ kind, granted, name, drag, ap, after, note, crawl }),
     restore: st => { if (!st) return; granted = st.granted; ap = st.ap; name = st.name; after = st.after; }
   };
@@ -1620,14 +1624,28 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   try { logPush(origin, target, mode === "reposition" ? "Repositioned" : label, result.done, result.block ? (result.block.type === "wall" ? "hits a wall" : result.block.type === "loe" ? "stops" : `hits ${result.block.token?.name ?? "a creature"}`) : ""); } catch (e) { /* no log */ }
 }
 
+/**
+ * v0.0.616. Pure: the name of the Effect whose limit rule blocks the Advance ([Move] Actions, or the Advance itself, and not excepted), or "".
+ * list: rulesOfKind(actor, "limit") ([{ rule, effect }]).
+ */
+export function advanceBlockedBy(list) {
+  for (const { rule: r, effect: fx } of list ?? []) {
+    const b = r?.blockActions;
+    if (!b?.on) continue;
+    const hit = (b.traits ?? []).includes("move") || (b.basic ?? []).includes("advance");
+    if (hit && !(b.exceptBasic ?? []).includes("advance")) return String(fx?.name ?? "a condition").replace(/\s*\(.*\)\s*$/, "");
+  }
+  return "";
+}
 /** Immobilized (v0.0.174): checked before Steadiness in both pushFlow and pushPicker. Returns true if `t` may be moved. */
 async function checkImmobilizedPush(origin, t, mode, f, state) {
   if (!hasCore(t?.actor, "forcedMoveLock") && !t?.actor?.statuses?.has?.("immobilized")) return true;
   const dc = heldDc(t.actor), save = !!f?.traits?.includes?.("save");
   if (save && state.saveTotal === null) {
-    const roll = await new Roll(`2d12 + ${num(f.attrVal)}`).evaluate();
-    await roll.toMessage({ flavor: `${esc(origin.name)}: ${MOVE_LABEL[mode]} against an Immobilized creature (the Save Action's Modifier)` });
-    state.saveTotal = roll.total;
+    // v0.0.616 (Lucas, checklist v0.0.615 pushpicker-immob, image 5: "the chat card is using foundry's default chat card"): the system's Check card
+    const { rollCheck } = await import("./roll.mjs");
+    const r = await rollCheck({ actor: origin.actor ?? null, label: `${MOVE_LABEL[mode]} an Immobilized creature (${origin.name})`, mod: num(f.attrVal), dc, chips: [`Modifier ${num(f.attrVal) >= 0 ? "+" : "\u2212"}${Math.abs(num(f.attrVal))}`] });
+    state.saveTotal = r.total;
   }
   const res = f?.results?.find?.(r => r.uuid === (t.document?.uuid ?? t.uuid));
   const out = heldMoveOutcome({ rolls: !!f && (Number.isFinite(f.total) || Number.isFinite(res?.total)), total: res?.total ?? f?.total, save, saveTotal: state.saveTotal, dc });
@@ -2331,8 +2349,15 @@ export function registerMovement() {
       if (game.combat?.started && (hasCore(doc.actor, "forcedMoveLock") || rulesOfKind(doc.actor, "limit").some(x => x.rule.blockDrag) || doc.actor?.statuses?.has?.("immobilized")) && game.combat.combatants.some(x => x.tokenId === doc.id)) {
         warn(`${doc.name} is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves it as Forced Movement.)`); return false;
       }
+      // v0.0.616 (Lucas, checklist v0.0.615 fx-cond-unify: Prone "still allows you to drag your token to move"): a drag with no squares left to
+      // move (a Crawl's, an Evade's, an Advance's) starts an Advance; a creature whose limit rules block the Advance (Prone: only Crawl and Stand)
+      // can't start one by dragging. Its Crawl's squares still move it.
       const c = currentCombatantFor(doc);
       if (!c) return;
+      const blockedBy = advanceBlockedBy(rulesOfKind(doc.actor, "limit"));
+      if (blockedBy && !(num(c.getFlag?.(F, "freeMove")) + num(c.getFlag?.(F, "evadeMove")) + num(c.getFlag?.(F, "moveLeft")) > 0)) {
+        warn(`${doc.name} can't Advance (${blockedBy}): use Crawl first. (Alt-drag moves it as Forced Movement.)`); return false;
+      }
       // Cut Through (the flag true): through creatures, and terrain costs nothing extra; v0.0.528 ("dt", a Crawl): Difficult Terrain costs nothing
       // extra, and creatures are in the way as for any movement
       const it = c.getFlag(F, "ignoreTerrain"), ignoring = !!it, cutThrough = ignoring && it !== "dt";

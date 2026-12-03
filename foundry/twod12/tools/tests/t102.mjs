@@ -36,7 +36,7 @@ reach("no walls, around Nari", around, [a1, edge, behind]);
 reach("a wall between columns 4 and 5", around, [a1, edge, behind], wallAt(500));
 reach("the wall right behind the Ally (between 3 and 4)", around, [a1, edge, behind], wallAt(400));
 reach("only the top corners blocked (a low wall)", around, [a1], (p, c) => c.y < 5 * GS + 50);
-reach("only one corner blocked", around, [a1], (p, c) => c.x < 3 * GS + 10 && c.y < 5 * GS + 10);
+reach("only one corner blocked", around, [a1], (p, c) => c.x < 3 * GS + 25 && c.y < 5 * GS + 25);   // v0.0.616: the corners sit 10% in (the Wall tolerance setting), was 4%
 for (const t of [a1, edge, behind]) tokens.splice(tokens.indexOf(t), 1);   // the others leave, so each case is on its own
 const mid = tok("In the way", 3, 5), tgt = tok("Behind it", 5, 5);
 reach("a creature on the line gives Low cover", around, [tgt]);

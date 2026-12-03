@@ -773,15 +773,14 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     for (const gb of this.element.querySelectorAll(".np-guardbtn")) for (const [evName, sign] of [["click", 1], ["contextmenu", -1]]) gb.addEventListener(evName, async ev => {
       ev.preventDefault();
       if (!this.isEditable) return;
-      // v0.0.463 (Lucas: "If I save AP, it doesnt allow me to reduce Guard to 0"): the Guard shown is the creature's Guard plus the Guard of its kept
-      // AP (system.apGuard); a right-click takes from its own Guard first, then from the kept AP's, so the number can reach 0
-      const step = ev.ctrlKey || ev.metaKey ? 5 : 1, own = Number(this.actor.system.guard) || 0, kept = Number(this.actor.system.apGuard) || 0;
+      // v0.0.616: one Guard (the kept AP's, v0.0.463's second number, is gone with its rule)
+      const step = ev.ctrlKey || ev.metaKey ? 5 : 1, own = Number(this.actor.system.guard) || 0;
       const { grantGuardEffect, applyGuardDamage } = await import("./effects.mjs");
       if (sign > 0) await grantGuardEffect(this.actor, own + step, { name: "Guard", forceReplace: true });
       else {
-        const fromOwn = Math.min(own, step), fromKept = Math.min(kept, step - fromOwn);
+        const fromOwn = Math.min(own, step);
         const res = fromOwn > 0 ? await applyGuardDamage(this.actor, fromOwn) : { hadEffects: false, maxLeft: own };
-        await this.actor.update({ "system.guard": res.hadEffects ? res.maxLeft : (own - fromOwn), "system.apGuard": kept - fromKept });
+        await this.actor.update({ "system.guard": res.hadEffects ? res.maxLeft : (own - fromOwn) });
       }
     });
     const donut = this.element.querySelector(".np-donut");

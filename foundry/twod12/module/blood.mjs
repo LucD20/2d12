@@ -8,10 +8,11 @@
 //     1d8! more for each stack (v0.0.613, Sorcerer S22: was 1dE) (to one target: the first) on every Tier that deals damage, and the Effect is gone; unused by the end of the turn,
 //     1 stack is lost.
 //   a Version's diceRule "heat" (Heartfire): 1d6! for each stack (v0.0.613, S22: was 1d8!) held (not those released into it) on its Tiers 2 and 3.
-// The release readied lives on the actor (flags.twod12.blood = { stoked: the turn's key, name: the releasing Action's }).
+// v0.0.616 (Lucas, 2026-12-03: "After using Stoke, there is no indication that it is currently active" → "Stoked Effect pill"): the release readied
+// is an Effect on the creature, the one the releasing Action's Version gives (Stoke: "Stoked", its `fx.all`; card data, no name in the code); the
+// turn it was readied in is the Effect's own appliedRound / appliedTurn. It replaces the actor flag flags.twod12.blood (v0.0.604 to v0.0.615).
 import { rulesOfKind, flagOf } from "./rulequery.mjs";
 import { filterMatches, filterText } from "./fxrules.mjs";
-const F = "twod12";
 
 /** The key of a turn ("" outside a combat that has started). */
 export const turnKeyOf = (combat, round = combat?.round, turn = combat?.turn) => (combat?.started && combat?.id ? `${combat.id}:${round}:${turn ?? 0}` : "");
@@ -42,6 +43,16 @@ export const tierSubtype = insts => (insts ?? []).find(i => i?.subtype)?.subtype
 /** Playtest 24 (heartfire-heat): a "heat" Version's heat dice by Tier ({ 2: [instance], 3: [instance] }), for the Tier lines shown before the damage
  *  is rolled (the roll dialog, the chat card's damage line); the same instances rollDamage adds. Pure. */
 export const heatTiers = (n, version) => (version?.diceRule === "heat" ? Object.fromEntries([2, 3].map(t => [t, heatDice(n, t, tierSubtype(version[`t${t}`]), "Heat dice")])) : {});
+/** v0.0.616 (Lucas, checklist v0.0.615 stoke-release, images 2 to 4: "Stoked still not showing in the roll dialog nor on the chat card before
+ *  rolling damage"): the released dice on every Tier that deals damage ({ 1: [instance], ... }), the same instance rollDamage adds. Pure. */
+export const releaseTiers = (n, version, name = "") => (n > 0 ? Object.fromEntries([1, 2, 3].filter(t => (version?.[`t${t}`] ?? []).length).map(t => [t, releaseDice(n, 0, tierSubtype(version[`t${t}`]), `${name || "Release"} (${n}d8!)`)])) : {});
+/** v0.0.616: what bloodPreview found as the Tiers' extra dice (the heat dice and the release together), for the roll dialog and the card. Pure. */
+export function bloodTiers(pv, version) {
+  const h = heatTiers(Number(pv?.heat) || 0, version), r = releaseTiers(Number(pv?.release) || 0, version, pv?.name ?? "");
+  const out = {};
+  for (const t of [1, 2, 3]) { const l = [...(h[t] ?? []), ...(r[t] ?? [])]; if (l.length) out[t] = l; }
+  return out;
+}
 
 /* ------------------------------------------------------------------ the actor */
 /** The creature's stacks rule: its active `moment` rule "after it uses an Action" that raises a valued Effect ({ rule, effect: its source } or null). */
@@ -54,6 +65,27 @@ export function stackEffect(actor, sr = stackRule(actor)) {
   return [...(actor?.effects ?? [])].find(e => !e.disabled && flagOf(e, "effectUuid") === sr.rule.fx) ?? null;
 }
 const valueOf = fx => (fx ? Math.max(0, Math.trunc(Number(flagOf(fx, "value"))) || 0) : 0);
+/** v0.0.616: the Effects a releasing Action of the creature gives (its Versions' `fx.all`): Map(effect uuid -> the Action's name). */
+export function releaseFxOf(actor) {
+  const out = new Map();
+  for (const it of actor?.itemTypes?.action ?? [...(actor?.items ?? [])].filter(i => i?.type === "action")) {
+    if (!it?.system?.bloodRelease) continue;
+    for (const v of it.system.versions ?? []) for (const x of v?.fx?.all ?? []) if (x?.uuid) out.set(x.uuid, it.name);
+  }
+  return out;
+}
+/** v0.0.616: the release readied: its Effect on the creature ("Stoked"), or null. */
+export function stokedEffect(actor, rel = releaseFxOf(actor)) {
+  if (!rel.size) return null;
+  return [...(actor?.effects ?? [])].find(e => !e.disabled && rel.has(flagOf(e, "effectUuid"))) ?? null;
+}
+/** v0.0.616: { stoked: the turn's key it was readied in ("" none), name: the releasing Action's, fx: the Effect }. */
+export function stokedState(actor, combat = globalThis.game?.combat) {
+  const rel = releaseFxOf(actor), fx = stokedEffect(actor, rel);
+  if (!fx) return { stoked: "", name: "", fx: null };
+  const r = flagOf(fx, "appliedRound"), t = flagOf(fx, "appliedTurn");
+  return { stoked: r === null || r === undefined ? "" : turnKeyOf(combat, r, t ?? 0), name: rel.get(flagOf(fx, "effectUuid")) ?? "", fx };
+}
 /** The stacks a creature has now (0 without the rule or the Effect). */
 export const bloodStacks = actor => valueOf(stackEffect(actor));
 /**
@@ -63,8 +95,8 @@ export const bloodStacks = actor => valueOf(stackEffect(actor));
 export function bloodPreview(actor, item, combat = globalThis.game?.combat) {
   const sr = stackRule(actor);
   if (!sr || !combat?.started || item?.system?.bloodRelease) return { release: 0, heat: 0 };
-  const st = actor?.getFlag?.(F, "blood") ?? {};
-  return bloodUse(valueOf(stackEffect(actor, sr)), { stoked: st.stoked ?? "", turnKey: turnKeyOf(combat), matches: filterMatches(sr.rule.filter, new Set(item?.system?.traits ?? [])) });
+  const st = stokedState(actor, combat);
+  return { ...bloodUse(valueOf(stackEffect(actor, sr)), { stoked: st.stoked ?? "", turnKey: turnKeyOf(combat), matches: filterMatches(sr.rule.filter, new Set(item?.system?.traits ?? [])) }), name: st.name ?? "" };
 }
 async function line(actor, text) {
   try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-fire", text, "fxm") }); } catch (e) { console.warn("twod12 | blood line", e); }
@@ -78,35 +110,42 @@ export async function bloodOnUse(actor, item, ap = 0, combat = globalThis.game?.
   const sr = stackRule(actor);
   if (!sr || !combat?.started) return null;
   const { esc } = await import("./util.mjs");
-  const tk = turnKeyOf(combat), fx = stackEffect(actor, sr), n = valueOf(fx), st = actor.getFlag?.(F, "blood") ?? {};
+  const tk = turnKeyOf(combat), fx = stackEffect(actor, sr), n = valueOf(fx), st = stokedState(actor, combat);
   const name = (fx ? flagOf(fx, "baseName") : "") || sr.rule.fxName || sr.effect?.name || "Stacks";
   if (item?.system?.bloodRelease) {
-    if (!(n > 0)) { ui.notifications?.warn?.(`${actor.name} has no ${name} stack to release.`); return null; }
-    if (actor.isOwner) await actor.setFlag(F, "blood", { stoked: tk, name: item.name });
+    if (!(n > 0)) { ui.notifications?.warn?.(`${actor.name} has no ${name} stack to release.`); return null; }   // its Effect, if given, is taken off (createActiveEffect below)
     const what = filterText(sr.rule.filter).replace(/ Actions\b/, " Action") || "Action";
-    await line(actor, `<b>${esc(item.name)}</b>: the next ${esc(what)} of <b>${esc(actor.name)}</b> this turn deals <b>${n}dE</b> more (${n} ${esc(name)} stack${n === 1 ? "" : "s"}). Unused by the end of the turn, 1 stack is lost.`);
+    await line(actor, `<b>${esc(item.name)}</b>: the next ${esc(what)} of <b>${esc(actor.name)}</b> this turn deals <b>${n}d8!</b> more (${n} ${esc(name)} stack${n === 1 ? "" : "s"}). Unused by the end of the turn, 1 stack is lost.`);
     return null;
   }
   const r = bloodUse(n, { stoked: st.stoked ?? "", turnKey: tk, matches: filterMatches(sr.rule.filter, new Set(item?.system?.traits ?? [])) });
   if (r.release) {   // the stacks go into this Action: the Effect ends, the release is spent
-    try { await fx.delete(); } catch (e) { console.warn("twod12 | blood release", e); }
-    if (actor.isOwner) await actor.setFlag(F, "blood", { stoked: "", name: "" });
+    try { const { deleteEffects } = await import("./util.mjs"); await deleteEffects(actor, [fx.id, st.fx?.id].filter(Boolean)); } catch (e) { console.warn("twod12 | blood release", e); }
   }
   if (!r.release && !r.heat) return null;
   return { release: r.release, heat: r.heat, escalation: Number(actor.system?.escalation) || 1, name, source: r.release ? (st.name || "") : "" };
 }
 export function registerBloodHooks() {
+  // v0.0.616: a release readied with no stack to release (Stoke used at 0) gives no Stoked Effect: it is taken off at once
+  Hooks.on("createActiveEffect", async (effect, opts, userId) => {
+    try {
+      const actor = effect?.parent;
+      if (userId !== game.user.id || actor?.documentName !== "Actor" || !releaseFxOf(actor).has(flagOf(effect, "effectUuid"))) return;
+      if (bloodStacks(actor) > 0) return;
+      const { deleteEffects } = await import("./util.mjs"); await deleteEffects(actor, [effect.id]);
+    } catch (e) { console.warn("twod12 | release readied", e); }
+  });
   // the end of a turn: a release readied and not used loses 1 stack (the owner of the creature, or the GM when none is online)
   Hooks.on("combatTurnChange", async (combat, prior) => {
     try {
       const c = combat.combatants.get(prior?.combatantId), actor = c?.actor;
-      const st = actor?.getFlag?.(F, "blood");
-      if (!actor || !st?.stoked) return;
+      const st = actor ? stokedState(actor, combat) : null;
+      if (!actor || !st?.fx) return;
       const owner = game.users?.find?.(u => u.active && !u.isGM && actor.testUserPermission?.(u, "OWNER"));
       if (owner ? owner.id !== game.user.id : !game.user.isActiveGM) return;
       const sr = stackRule(actor), fx = stackEffect(actor, sr);
       const r = bloodTurnEnd(valueOf(fx), st.stoked, turnKeyOf(combat, prior.round, prior.turn));
-      await actor.setFlag(F, "blood", { stoked: "", name: "" });   // a release readied in an earlier turn is gone too
+      { const { deleteEffects } = await import("./util.mjs"); await deleteEffects(actor, [st.fx.id]); }   // the Stoked Effect ends (a release readied in an earlier turn too)
       if (!r.lost || !fx) return;
       const name = flagOf(fx, "baseName") || sr?.rule.fxName || "Stacks";
       const { bumpValued } = await import("./effects.mjs");

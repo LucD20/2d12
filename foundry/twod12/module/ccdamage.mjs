@@ -14,7 +14,7 @@ import { TWOD12 } from "./config.mjs";
 const F = "twod12", SOCKET = "system.twod12";
 
 const actorOf = uuid => { try { const d = fromUuidSync(uuid); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
-const guardOf = a => (Number(a?.system?.guard) || 0) + (Number(a?.system?.apGuard) || 0) + (Number(a?.system?.reduceNext) || 0);
+const guardOf = a => (Number(a?.system?.guard) || 0) + (Number(a?.system?.reduceNext) || 0);
 function resistLineOf(a, r, e) {
   if (r.rw === "immune") return { kind: "immune", sub: r.rwSub, n: 0 };
   if (typeof r.rwVal === "number" || /^\s*\d+\s*$/.test(String(r.rwVal ?? ""))) return { kind: r.rw, sub: r.rwSub, n: Math.trunc(Number(r.rwVal)) || 0 };
@@ -66,7 +66,7 @@ export function rowPreview(comps, actor, src = null) {
   // v0.0.454 (Lucas, playtest 6, D2: "2 Pi − 3 Guard = 0" read as Guard): a waiting reduction (Shield of Faith) is its own step, named, before the Guard
   const redAll = Math.max(0, Number(actor?.system?.reduceNext) || 0), red = Math.min(redAll, a.B + a.M);   // spent whole: its full value is shown
   if (redAll > 0) mods.push({ v: -redAll, label: String(actor?.system?.reduceFrom || "") || "Reduction", kind: "reduce" });
-  const g = Math.min((Number(actor?.system?.guard) || 0) + (Number(actor?.system?.apGuard) || 0), a.B + a.M - red);
+  const g = Math.min(Number(actor?.system?.guard) || 0, a.B + a.M - red);
   if (g > 0) mods.push({ v: -g, label: "Guard", kind: "guard" });
   return { mods, choice: CC.choiceOf(comps, dm, guardOf(actor)) };
 }
@@ -216,7 +216,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   const nlShare = p => { const all = comps.filter(c => (c.pool === "M" ? "M" : "B") === p), tot = all.reduce((x, c) => x + c.total, 0), n = all.filter(c => c.nl ?? s.nl).reduce((x, c) => x + c.total, 0); return tot ? n / tot : (s.nl ? 1 : 0); };
   const split = (n, p) => { const k = Math.round(n * nlShare(p)); return { l: n - k, n: k }; };
   const buckets = { B: split(a.B, "B"), M: split(a.M, "M") };
-  const sys = actor.system, undo = { "system.damage.bodyLethal": sys.damage.bodyLethal, "system.damage.bodyNonlethal": sys.damage.bodyNonlethal, "system.damage.mindLethal": sys.damage.mindLethal, "system.damage.mindNonlethal": sys.damage.mindNonlethal, "system.guard": sys.guard ?? 0, "system.apGuard": sys.apGuard ?? 0, "system.reduceNext": sys.reduceNext ?? 0 };
+  const sys = actor.system, undo = { "system.damage.bodyLethal": sys.damage.bodyLethal, "system.damage.bodyNonlethal": sys.damage.bodyNonlethal, "system.damage.mindLethal": sys.damage.mindLethal, "system.damage.mindNonlethal": sys.damage.mindNonlethal, "system.guard": sys.guard ?? 0, "system.reduceNext": sys.reduceNext ?? 0 };
   const guardFx = r.applied?.guardFx ?? [...(actor.effects ?? [])].filter(e => !e.disabled && Number(e.getFlag?.(F, "guardLeft")) > 0).map(e => (typeof e.toObject === "function" ? e.toObject() : JSON.parse(JSON.stringify(e))));
   if (r.applied?.undo) Object.assign(undo, r.applied.undo);
   const report = {};   // v0.0.463: what the reductions and the Guard took (the breakdown after Apply)

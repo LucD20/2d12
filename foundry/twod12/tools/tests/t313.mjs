@@ -11,8 +11,8 @@ globalThis.foundry = { applications: { api: { ApplicationV2: class {}, DialogV2:
 globalThis.game = { settings: { register() {}, get: () => true, set: async () => {} }, user: { isGM: true } };
 const EL = await import(ROOTURL + "module/enclog.mjs");
 
-console.log("cardShare:", EL.cardShare([{ kind: "reduce", label: "Judge (Aveline)", v: 2, byUuid: "A" }, { kind: "reduce", label: "Shield of Faith", v: 3, byUuid: "D" }, { kind: "guard", label: "Guard", v: 5, ap: 2 }, { kind: "reduce", label: "Reduction", v: 1 }]),
-  "| AP Guard only:", EL.cardShare([{ kind: "guard", v: 4, ap: 4 }]), "| none:", EL.cardShare([]));
+console.log("cardShare:", EL.cardShare([{ kind: "reduce", label: "Judge (Aveline)", v: 2, byUuid: "A" }, { kind: "reduce", label: "Shield of Faith", v: 3, byUuid: "D" }, { kind: "guard", label: "Guard", v: 5 }, { kind: "reduce", label: "Reduction", v: 1 }]),
+  "| a Guard alone (v0.0.616: every Guard a card's):", EL.cardShare([{ kind: "guard", v: 4 }]), "| none:", EL.cardShare([]));
 const crs = [{ id: "av", name: "Aveline", fullName: "Aveline", abbr: "Av", side: "pc", maxHp: 35 }, { id: "ka", name: "Kaela", fullName: "Kaela", abbr: "Ka", side: "pc", maxHp: 29 },
   { id: "or", name: "Orc Warrior", fullName: "Orc Warrior", abbr: "OW", side: "npc", maxHp: 60 }, { id: "gs", name: "Goblin Sneak", fullName: "Goblin Sneak", abbr: "GS", side: "npc", maxHp: 30 }];
 const L = (k, who, d, r = 1, t = 0) => ({ id: `${k}${Math.random()}`, r, t, own: { id: who.id, name: who.name }, k, who, d });
@@ -32,4 +32,4 @@ console.log("flanks:", JSON.stringify(st.sectionR.flankCount), "| blocks:", st.s
 console.log("Orc:", JSON.stringify((({ rawDealt, removedOff, cardsOff }) => ({ rawDealt, removedOff, cardsOff }))(st.rows.find(r => r.id === "or"))), "| Aveline cardsTaken:", st.rows.find(r => r.id === "av").cardsTaken);
 const md = EL.exportAnalysis(log, crs, { title: "Test" });
 for (const l of md.split("\n").filter(l => /What Cards Took|^\| (Orc Warrior|Goblin Sneak) \||Flanking Boons|refused by blocking|Checks \(/.test(l))) console.log(l);
-console.log("wired: actions (flank)", src("module/actions.mjs").includes("t.flankCancel = true"), "| move (logBlocked)", (src("module/move.mjs").match(/logBlocked\(/g) ?? []).length, "| inline (logCheck)", src("module/inline.mjs").includes("logCheck(actor"), "| ccdamage (mods)", src("module/ccdamage.mjs").includes("mods: report.mods"), "| damage (Guard's ap)", src("module/damage.mjs").includes("ap: g.takenAp"));
+console.log("wired: actions (flank)", src("module/actions.mjs").includes("t.flankCancel = true"), "| move (logBlocked)", (src("module/move.mjs").match(/logBlocked\(/g) ?? []).length, "| inline (logCheck)", src("module/inline.mjs").includes("logCheck(actor"), "| ccdamage (mods)", src("module/ccdamage.mjs").includes("mods: report.mods"), "| damage (no AP Guard, v0.0.616)", !src("module/damage.mjs").includes("takenAp"));

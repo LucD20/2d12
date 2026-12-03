@@ -579,6 +579,7 @@ export function fxTabHtml(m) {
     ${help("The rank is the diamond chip the cards show (Bronze to Gold). Automated when nothing is left to the players; Players do: what Foundry doesn't do yet (the diamond's tooltip).")}</details>`;
   const d = m.adv ?? {};
   const advSec = `<details class="fr-adv"><summary>Advanced</summary>${grid([["Kind", tog("@isCondition", d.isCondition, "A condition (a named state of the book)")], d.isCondition ? ["", tog("@valued", d.valued, "It has a value (like Vulnerable 2)")] : null,
+    d.valued ? ["At most", `${step("@valueMax", d.valueMax ?? 0, 0, 20)} <span class="fr-m">(0 = no cap)</span>`] : null,   // v0.0.616: its value's cap
     ["Placed on", seg("@selfApplied", String(!!d.selfApplied), [["false", "the target"], ["true", "the creature that used the Action"]], "w")]])}
     ${help("These are the effect's own fields, as before. The JSON tab shows everything.")}</details>`;
   // v0.0.324 (Lucas): no "Origin: the creature that used the Action" switch: with an Action behind it, the origin is always its user; without one, it asks
@@ -587,7 +588,7 @@ export function fxTabHtml(m) {
 
 /* ------------------------------------------------------------------ the events */
 /** What the item's own fields a control may change ("@field"). */
-const ITEM_FIELDS = { where: "s", hover: "s", automation: "s", automationNote: "s", isCondition: "b", valued: "b", selfApplied: "b", originFromUser: "b" };
+const ITEM_FIELDS = { where: "s", hover: "s", automation: "s", automationNote: "s", isCondition: "b", valued: "b", valueMax: "n", selfApplied: "b", originFromUser: "b" };
 /** The update of one save: canonical rules, Ends, Lifecycle, Zone, and hover text built from them. Pure. */
 export function saveUpdate(rules, ends, host = "effect", names = {}, zone = null, where = "creature", action = null, lifecycle = null) {
   const clean = rules.map(R.normRule), normE = R.normEnds(ends);
@@ -654,7 +655,7 @@ export function wireFxTab(sheet, root) {
   const insideOf = (w, p) => (p === "zone.inside" ? w.zone.inside : selected(w)?.inside);
   /** Change one path: "ends.…" in Ends, "lifecycle.…" in Lifecycle, "zone.…" in Zone, "@field" on the item, anything else in the selected rule. */
   const change = async (path, fn) => {
-    if (path.startsWith("@")) { const k = path.slice(1); if (k === "origin") return pickOrigin(null); const v = fn(get(sys(), k)); return sheet.item.update({ [`system.${k}`]: ITEM_FIELDS[k] === "b" ? (v === true || v === "true") : v }); }
+    if (path.startsWith("@")) { const k = path.slice(1); if (k === "origin") return pickOrigin(null); const v = fn(get(sys(), k)); return sheet.item.update({ [`system.${k}`]: ITEM_FIELDS[k] === "b" ? (v === true || v === "true") : ITEM_FIELDS[k] === "n" ? Math.max(0, Math.trunc(Number(v)) || 0) : v }); }
     const w = work();
     if (path.startsWith("lifecycle.")) { const p = path.slice(10); put(w.lifecycle, p, fn(get(w.lifecycle, p))); return save(w); }
     if (path.startsWith("ends.")) {

@@ -626,7 +626,14 @@ add("effects", "effect", "Cinder Mantle", "icons/svg/fire-shield.svg", fxSys(
 // It has no rule of its own: Stoke and Heartfire's heat dice read its value (blood.mjs).
 add("effects", "effect", "Fireblood", "icons/svg/fire.svg", fxSys(
   "<p>Your Fireblood stacks (at most 3). Stoke releases them into your next [Fire, Spell] Action this turn (1d8! each); Heartfire adds 1d6! for each one you hold to its Tiers 2 and 3. They end when the encounter ends and when you go Down.</p>",
-  [], { valued: true, selfApplied: true, automation: "gold", ends: { time: { on: true, mode: "encounter" }, originState: { on: true, states: ["down"] } } }), "Sorcerer");
+  [], { valued: true, valueMax: 3, selfApplied: true, automation: "gold", ends: { time: { on: true, mode: "encounter" }, originState: { on: true, states: ["down"] } } }), "Sorcerer");   // v0.0.616: at most 3 (its own cap)
+// v0.0.616 (Lucas, 2026-12-03: "After using Stoke, there is no indication that it is currently active" → "Stoked Effect pill"): the release Stoke
+// readies, an Effect on the Sorcerer (its Version gives it: book/cards/stage0/sorcerer.json, Stoke's foundry.version.fx). blood.mjs reads it (the
+// turn it was readied in: its appliedRound / appliedTurn) and ends it: when the release goes into an Action, at the end of the turn (1 stack lost)
+// or at once when there was no stack to release. No rule of its own.
+add("effects", "effect", "Stoked", "icons/svg/fire.svg", fxSys(
+  "<p>Stoke is readied: your next [Fire, Spell] Action this turn deals [V] 1d8! Fi more for each Fireblood stack you have, and the stacks are spent. Unused by the end of your turn, you lose 1 stack.</p>",
+  [], { selfApplied: true, automation: "gold", ends: { time: { on: true, mode: "encounter" }, originState: { on: true, states: ["down"] } } }), "Sorcerer");
 add("actions", "action", "Sanctified Ground", "icons/svg/aura.svg", { category: PE, level: 1, traits: ["divine", "area"], frequency: "round", escalation: 2, targets: "All creatures in the Area", areaCfg: { size: 1, shape: "emanation", within: 5, targets: "all", center: false, keep: true, rounds: 2 }, versions: [noRoll(1, "You fill the Emanation with Holy light for 2 rounds. Enemies in it take 1 Bane on [Strike] Actions.")] }, "Paladin");
 
 add("effects", "effect", "Hunter's Focus", "icons/svg/eye.svg", fxSys(

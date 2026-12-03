@@ -6,7 +6,11 @@ import { homePos, leanOf, pickPeek, CORNERS, CORNER_LABEL } from "./lean.mjs";
 import { hasCore } from "./rulequery.mjs";
 
 export const COVER_LABELS = ["No cover", "Low cover", "Medium cover", "High cover", "Total cover"];
-const INSET = 0.04;
+// v0.0.616 (Lucas: "a wall problem, for non-grid aware walls"): the corners are taken this far inside the square (the world setting wallTolerance,
+// % of a square; was 0.04 fixed): a corner pulled toward the center crosses a wall drawn a few pixels inside the edge, so that wall stops blocking
+// the line to it, while a wall between the two (on the edge or past it) still does
+const INSET_DEFAULT = 0.10;
+export const cornerInset = (pct = null) => { const n = Number(pct ?? (() => { try { return globalThis.game?.settings?.get?.("twod12", "wallTolerance"); } catch (e) { return null; } })()); return Number.isFinite(n) && n > 0 ? Math.min(20, Math.max(4, n)) / 100 : INSET_DEFAULT; };
 const WAY_INSET = 0.03;   // v0.0.350: a creature in the way: its square less a sliver, so a line that only touches it (an edge, a corner) doesn't count (book, Chapter 3; v0.0.477 counted a touch, v0.0.478 reverses it: Lucas, 2026-11-22)   // corners are pulled slightly inward, so a wall running along the target's edge doesn't block its own corner
 
 /** Do walls that block sight or movement lie between two points? A line that only touches the end of a wall isn't blocked. */
@@ -89,7 +93,7 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
   let best = null;
   for (const origin of origins) {
     for (const sq of targetSquares) {
-      const sqCorners = cornersOf(inset(sq, INSET));
+      const sqCorners = cornersOf(inset(sq, cornerInset()));
       const blocked = sqCorners.filter(c => blockedFn(origin, c)).length;
       const tc = centerOf(sq);
       // v0.0.350: a creature whose square the center line crosses is in the way; a line along an edge or through a corner point doesn't count
@@ -123,7 +127,7 @@ export function coverFromPoint(point, target, { blockedFn: bf = wallBlocks, othe
   const crowd = others ?? (canvas.tokens?.placeables ?? []).filter(t => t.id !== target.id && !exclude.includes(t.id) && !t.document.hidden && !liesLow(t));
   let best = null;
   for (const sq of squareRects(tr)) {
-    const blocked = cornersOf(inset(sq, INSET)).filter(c => blockedFn(point, c)).length;
+    const blocked = cornersOf(inset(sq, cornerInset())).filter(c => blockedFn(point, c)).length;
     const inWay = blocked < 4 && crowd.some(t => segmentHitsRect(point, centerOf(sq), inset(rectOf(t), WAY_INSET)));   // v0.0.350
     const rawLevel = Math.min(4, Math.max(blocked, inWay ? 1 : 0));
     if (!best || rawLevel < best.rawLevel || (rawLevel === best.rawLevel && blocked < best.blocked)) {

@@ -1,8 +1,8 @@
 // Guard (v0.0.181; book, Chapter 4): a buffer written Guard N. It takes damage before your Health (Vigor or Resolve alike), after any
 // damage reduction; damage it takes isn't damage you take (no thresholds, no triggers). It doesn't stack (keep the higher), can't be
 // healed and ends with the encounter. Pure: the tests load it.
-// v0.0.243 (pack R; book, Unspent AP): each AP kept at the end of a turn is Guard 2 / 3 / 4 by Stage (system.apGuard): it adds to the other
-// Guard, damage takes it first, and it ends when the AP are regained (combat.mjs); a kept AP that pays a Reaction loses its Guard.
+// v0.0.243 (pack R): each AP kept at the end of a turn was Guard 2 / 3 / 4 by Stage (system.apGuard). Removed from the book in v0.0.535 and from
+// Foundry in v0.0.616 (system.apGuard is gone); guardPerAP, apGuardOf and absorbGuard's apGuard stay for the SIM's rule variants (book/ruler/sim).
 import { TWOD12 } from "./config.mjs";
 
 /** The Guard one unspent AP gives at a Stage (0, 1, 2, 3; v0.0.407): 2 / 2 / 3 / 4. */

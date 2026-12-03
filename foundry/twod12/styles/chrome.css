@@ -570,6 +570,21 @@
 #twod12-dock[hidden] { display: none; }
 .twod12-dockwrap { flex: none; margin: 4px 6px 6px; }
 .twod12-dockwrap[hidden] { display: none; }
+/* v0.0.616 (Lucas, checklist v0.0.615 turn-tracker: the dock was hidden by the Turn button and nothing showed it): the Turn button beside the chat
+   shows its state: on, the bronze accent; off, faint and struck through */
+#sidebar .twod12-turnbtn[aria-pressed="true"],
+.twod12-turnbtn[aria-pressed="true"] { color: var(--ui-gold); }
+.twod12-turnbtn[aria-pressed="false"] { color: var(--ui-faint); position: relative; }
+.twod12-turnbtn[aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 50%;
+  border-top: 2px solid var(--ui-faint);
+  transform: rotate(-35deg);
+  pointer-events: none;
+}
 .twod12-exportchat { margin-top: 4px; }
 
 /* v0.0.595 (the X Turn tracker; mockup foundry/mockups/turn-tracker, design C corrected, T7 A): sentence-case sans heads, plain text badges */

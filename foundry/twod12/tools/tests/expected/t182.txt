@@ -6,7 +6,7 @@ a hook at 6 does nothing and isn't used up: null null
 --- Momentum: the party starts at 2 and it is used up
 Nari 2 Kai 2 | Momentum now 1 | line: Momentum 1: the party starts this encounter at Escalation 2.
 --- the end of the encounter: back to 1, the Guards end
-Nari 1 Guard 0 AP Guard 0 | Kai 1 used cleared: null
+Nari 1 Guard 0 | no AP Guard (v0.0.616): 0 | Kai 1 used cleared: null
 --- the requirement: the Apex needs 3, nothing is spent
 [{"ok":false,"why":"Kai is at Escalation 1; this needs Escalation 3."},"Nari is at Escalation 1; this needs Escalation 3.","Goblin has no Escalation."]
 --- the hook setting

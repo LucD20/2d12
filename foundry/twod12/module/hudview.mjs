@@ -73,12 +73,12 @@ const stampHtml = (l, s) => (s.off && (s.lock || l.grant)
   : `<button type="button" class="hb-st${s.off ? " no" : ""}" data-hud="${l.grant ? "grant" : "use"}" data-ap="${n0(s.ap)}"${l.grant ? ` data-effect="${esc(l.grant.effect)}" data-index="${n0(l.grant.index)}"${l.grant.target ? ` data-target="${esc(l.grant.target)}"` : ""}` : ""} aria-label="${esc(`Use ${l.name}, ${s.label}`)}">${esc(shortLabel(l, s))}</button>`);
 export function lineHtml(l) {
   const stamp = s => stampHtml(l, s);
-  // v0.0.613 (playtest 24, I9 C): an Action with several Versions shows one small stamp a Version, always (one click), not the "2/3" hint
-  const vmulti = !l.pass && !l.escTag && !l.grant && (l.stamps ?? []).length > 1;
-  const cls = ["hb-ln", l.used ? "used" : "", l.pass ? "pass" : "", l.ready ? "ready" : "", l.dim ? "dim" : "", vmulti ? "vmulti" : ""].filter(Boolean).join(" ");
+  // v0.0.616 (Lucas, checklist v0.0.615 pt24-versions-hud: "the HUD with multiple actions now always show the APs, instead of only on a hover"):
+  // v0.0.613's always-shown stamps (I9 C) are gone: every line shows its "2/3" hint and its stamps on hover, as before
+  const cls = ["hb-ln", l.used ? "used" : "", l.pass ? "pass" : "", l.ready ? "ready" : "", l.dim ? "dim" : ""].filter(Boolean).join(" ");
   // v0.0.393 (Lucas: "difficult to see what has been used"): a used Action shows the word, not struck stamps; its name is struck through
   const stamps = l.pass ? `<span class="hb-pv">${esc(l.state ?? "")}</span>` : `${l.used ? '<span class="hb-pv used">used</span>' : ""}${(l.stamps ?? []).map(stamp).join("")}`;   // v0.0.453: a used one keeps its stamps (struck, clickable)
-  const apHint = l.escTag ? `<span class="h3-esc">${esc(l.escTag)}</span>` : ((l.stamps ?? []).length && !vmulti ? `<span class="h3-ap">${esc((l.stamps ?? []).map(s => String(s.label).replace(/\s*AP$/, "")).join("/"))}</span>` : "");
+  const apHint = l.escTag ? `<span class="h3-esc">${esc(l.escTag)}</span>` : ((l.stamps ?? []).length ? `<span class="h3-ap">${esc((l.stamps ?? []).map(s => String(s.label).replace(/\s*AP$/, "")).join("/"))}</span>` : "");
   return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.pass ? "" : ` data-hud="line"${l.id ? ' draggable="true"' : ""}`}><b>${esc(l.name)}</b>${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
 }
 /** The columns of a tab: one per Frequency that has something, its word with its small square on a rule. cols = [{ key, label, fq, lines, more }] */

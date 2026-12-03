@@ -1,0 +1,34 @@
+--- C1: a creature out of the combat triggers no Reaction (moment.mjs partyIn / eventSubjectsIn)
+Kai in: true | Lana out: false | an actor with no token, in: true | nothing: false
+Lana (out) moves past the Orc: null | the Orc hits Lana (out): null | the Orc hits Kai and Lana: kept 1 | no subject: []
+wired: collectReactions reads it: true
+--- C2: the release's dice before rolling (blood.mjs releaseTiers / bloodTiers)
+released 3 into a 2-Tier Version: {"1":["3d8! Fi Stoke (3d8!)"],"2":["3d8! Fi Stoke (3d8!)"]} | none: {} | heat 2 + no release: {"2":["2d6! Fi Heat dice"],"3":["2d6!  Heat dice"]} | both: {"1":["2d8! Fi Stoke (2d8!)"],"2":["2d8! Fi Stoke (2d8!)"]}
+actions.mjs passes them to the dialog and the card: 2
+--- C4 / C5: a Version's area size reaches the roll; a zone with a time ends with the combat
+rollinput keeps areaSize: true
+zone 2 rounds: true | untimed: false | none: false
+--- C7: Prone blocks a drag that starts an Advance (move.mjs advanceBlockedBy)
+Prone (Move blocked, Crawl and Stand not): "Prone" | the Advance excepted: "" | the Advance itself: "Pinned" | off: "" | none: ""
+wired in preMoveToken: true | C8: the push's save is the Check card: true
+--- C12: a docked question keeps its own key (hud.mjs askKeyOf)
+the key: move-3 | a child's: move-4 | the text: End movement
+--- C13: one Guard (the kept AP's Guard is gone)
+no apGuard in data / damage / combat / the sheets: none | the SIM's helpers stay: true
+--- C15: an Effect already deleted is skipped (effects.mjs gone); deletes queue per creature
+still there: false | deleted: true | no collection: false
+util.mjs chains the deletes: true | mark.mjs no longer ends them a second time: true | escalation ends both kinds: true
+--- C16 / C17: the log keeps the last turn; a Guard Effect shows what is left
+enclog stores the turn before the combat goes: true | the panel shows the Guard left: true
+--- C18: the checklist names only what exists (release-check.mjs checklistNames)
+unknown: ["Dirty Trick"]
+--- C19: an Effect's At most (fxrules.mjs capValue)
+5 at most 3: 3 | 2 at most 3: 2 | no cap: 7 | the field: true | the editor row: true
+Fireblood at most: 3
+--- C20: the Stoked Effect
+Stoked: true | ends: "encounter" | Stoke's Version gives it: ["Stoked"]
+readied in round 2, turn 1: {"stoked":"c:2:1","name":"Stoke"} | none: true | no actor flag left: true
+--- C21 / C22: the Turn button shows its state; walls near an edge (cover.mjs cornerInset)
+the Turn button's two looks: true
+the setting (10): 0.1 | 4: 0.04 | 30 (clamped): 0.2 | unset: 0.1 | given: 0.15
+registered and in the Combat group: true

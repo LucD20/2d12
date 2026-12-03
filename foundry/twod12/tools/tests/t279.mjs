@@ -40,7 +40,7 @@ console.log("the words, not Wpn / Pow / Bo / In:", !/<small>(Wpn|Pow|Bo|In)<\/sm
 console.log("--- the wiring");
 const hud = src("module/hud.mjs"), setup = src("module/setup.mjs"), move = src("module/move.mjs");
 console.log("decision 2, no jump to the Reactions tab:", hud.includes("  const tab = st.tab;") && !hud.includes('wait && setting("rxHud", true) ? "rx" : st.tab'));
-console.log("D7: a Setup's movement asks in the HUD:", setup.includes("hud?.hudAskSlot?.()") && setup.includes("Continue: the roll") && setup.includes("Cancel the Action"), "| End movement too:", /function freeMoveBar[\s\S]{0,1800}hudAskSlot/.test(move));
+console.log("D7: a Setup's movement asks in the HUD:", setup.includes("hud?.hudAskSlot?.()") && setup.includes("Continue: the roll") && setup.includes("Cancel the Action"), "| End movement too:", /function freeMoveBar[\s\S]{0,2600}hudAskSlot/.test(move));
 console.log("D3: the macro bar in the right column, parked before a redraw:", hud.includes('root?.querySelector(".hud-main .h3-hot")') && hud.includes("parkHotbar(); main.innerHTML = html;"));
 console.log("R5: no Cancel with a \"no\":", !PB.pickBarHtml({ text: "Reduce by 1?", options: [{ id: "no", label: "Not now" }, { id: "yes", label: "Reduce by 1" }] }).includes("__cancel"), "| Cancel otherwise:", PB.pickBarHtml({ text: "Who?", options: [{ id: "a", label: "Orc" }] }).includes("__cancel"));
 console.log("the alert's bug (taller than the side panel): the Situational section scrolls inside its row:", src("styles/system.css").includes(".twod12-hud .h3-sit { padding: 4px 9px; overflow-y: auto;"));

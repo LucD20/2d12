@@ -335,7 +335,7 @@ export const TWOD12 = {
   vsBase: 11,   // the core rework A7 (Lucas, 2026-11-21; book, Chapter 1, Attribute DCs): an Attribute DC = 11 + the Attribute (v0.0.307: 12 + it)
   // Pack R (v0.0.243; book, Chapter 2): 4 AP a turn and 1 Reaction Point (the Reaction Point pays only for Reactions; Slowed and Quickened change the 4 only);
   // each AP kept at the end of the turn is Guard 2 / 2 / 3 / 4 by Stage (0 to 3) until the AP are regained (guard.mjs).
-  apPerTurn: 4, reactionAp: 0, guardPerAp: [2, 2, 3, 4],   // v0.0.535 (the action economy, Lucas 2026-11-27): no Reaction Point (0), no Guard from unspent AP (guardPerAp unused but by the old Builder rows)
+  apPerTurn: 4, reactionAp: 0, guardPerAp: [2, 2, 3, 4],   // v0.0.535 (the action economy, Lucas 2026-11-27): no Reaction Point (0), no Guard from unspent AP (v0.0.616: guardPerAp is read only by the SIM's rule variants, book/ruler/sim)
   // Escalation (book, Chapter 2; v0.0.407): a level from 1 to 6, never spent; 1 + the party's Momentum (0 to 4) at the start of an encounter, +1 a round,
   // +1 once an encounter on a Critical and on the class's hook. momentumMax: the party's Momentum (roundrules.mjs momentumAfter).
   escalation: { min: 1, max: 6, momentumMax: 4 },

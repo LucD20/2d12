@@ -366,12 +366,34 @@ export function reactsIn(combat, tk) {
   const id = tk?.id ?? tk?.document?.id;
   return !!id && [...(combat?.combatants ?? [])].some(c => c.tokenId === id);
 }
+/**
+ * v0.0.616 (Lucas, 2026-12-03: "Out of combat creatures shouldnt trigger reactions of creatures in combat"; book, Chapter 2, Reactions: "for a
+ * creature that isn't part of it, no Reaction triggers"). Pure: is this party ({ actor, token }) a creature of the combat? Its token's combatant,
+ * or (no token on the map) a combatant of its actor.
+ */
+export function partyIn(combat, p) {
+  if (!p) return false;
+  if (p.token && reactsIn(combat, p.token)) return true;
+  const list = [...(combat?.combatants ?? [])];
+  if (p.token && (p.token.id ?? p.token.document?.id)) return false;
+  return !!p.actor && list.some(c => c.actor === p.actor || (c.actorId && c.actorId === p.actor.id));
+}
+/** v0.0.616. Pure: the event's subjects that are in the combat, or null when its source or every subject is outside it (no Reaction at all). */
+export function eventSubjectsIn(combat, ev) {
+  if (ev?.source && !partyIn(combat, ev.source)) return null;
+  const all = (ev?.subjects ?? []).filter(Boolean);
+  const kept = all.filter(sj => partyIn(combat, sj));
+  return all.length && !kept.length ? null : kept;
+}
 export async function collectReactions(ev) {
   const rows = [], blocked = [];
   // v0.0.588 (Lucas, playtest 19: "Make it so out of combat creatures dont trigger reactions", then "both"): no Reactions without a started combat,
   // and only from creatures in it (reactsIn)
   const combat = globalThis.game?.combat ?? null;
   if (!combat?.started) return { rows, blocked };
+  const inSubjects = eventSubjectsIn(combat, ev);
+  if (!inSubjects) return { rows, blocked };
+  ev = { ...ev, subjects: inSubjects };
   for (const tk of globalThis.canvas?.tokens?.placeables ?? []) {
     const actor = tk.actor;
     if (!actor) continue;
@@ -1087,7 +1109,7 @@ async function sourceOf(from) {
   return party(actorOf(d));
 }
 /** v0.0.275: what is waiting on a creature to take damage first (a reduction, a Guard): a Reaction that adds to it shows here. */
-export const protectionOf = actor => { const s = actor?.system ?? {}; return (Number(s.reduceNext) || 0) + (Number(s.guard) || 0) + (Number(s.apGuard) || 0); };
+export const protectionOf = actor => { const s = actor?.system ?? {}; return (Number(s.reduceNext) || 0) + (Number(s.guard) || 0); };
 /**
  * The damage is about to land (applyToActor): "a Strike would damage an ally" (a Strike's damage card) and "an ally takes damage" (when some of
  * it would reach the Health: the Guard and a reduction are counted). The Interrupts hold it; the answer may halve it (a Tier 3's half).

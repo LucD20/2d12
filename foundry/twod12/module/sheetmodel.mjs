@@ -243,7 +243,6 @@ export function nextLevels(level, levels = [], stage = null) {
       // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): no Attribute increase at a Stage; +1 to one Modifier at Stage 1, to both at Stage 3
       const st = [`Stage ${stage.n}:`, "Stage Talent"];
       if (stage.health && (stage.health[0] || stage.health[1])) st.push(`Health +${stage.health[0]} / +${stage.health[1]}`);
-      if (stage.guard) st.push(`Guard ${stage.guard} per AP`);
       st.push(`Rally +${stage.rally ?? 1}`);
       if (stage.modifiers === "one") st.push("+1 to one Modifier"); else if (stage.modifiers) st.push("Modifiers +1");
       out.push({ level: L, text: `${st[0]} ${st.slice(1).join(" · ")}` });

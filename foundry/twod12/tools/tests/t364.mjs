@@ -43,7 +43,9 @@ globalThis.fromUuidSync = u => (u === kaela.uuid ? kaela : null);
 const fight = { started: true, id: "c1", round: 1, turn: 0, combatant: null, combatants: Object.assign([{ id: "k", actor: kaela }], { get: id => (id === "k" ? { actor: kaela } : null) }) };
 globalThis.game.combat = fight;
 const spell = (name, ap, traits = FS, extra = {}) => ({ name, system: { traits: new Set(traits), ...extra }, getFlag: () => undefined });
-const use = async (item, ap) => { const blood = await B.bloodOnUse(kaela, item, ap, fight); const got = await AU.applyAfterActionMoments(kaela, item, ap, { released: Number(blood?.release) > 0, combat: fight }); return { release: blood?.release ?? 0, heat: blood?.heat ?? 0, gained: got.length > 0, source: blood?.source ?? "" }; };
+const STOKED = "Compendium.twod12.effects.Item.stoked";   // v0.0.616: the release readied is the Stoked Effect its Version gives (fx.all), as actions.mjs applies it
+const giveVersionFx = async item => { for (const v of item.system.versions ?? []) for (const x of v.fx?.all ?? []) await kaela.createEmbeddedDocuments("ActiveEffect", [{ name: "Stoked", flags: { twod12: { effectUuid: x.uuid, appliedRound: fight.round, appliedTurn: fight.turn } } }]); };
+const use = async (item, ap) => { const blood = await B.bloodOnUse(kaela, item, ap, fight); if (item.system.bloodRelease && B.bloodStacks(kaela) > 0) await giveVersionFx(item); const got = await AU.applyAfterActionMoments(kaela, item, ap, { released: Number(blood?.release) > 0, combat: fight }); return { release: blood?.release ?? 0, heat: blood?.heat ?? 0, gained: got.length > 0, source: blood?.source ?? "" }; };
 const stacks = () => B.bloodStacks(kaela), names = () => kaela.effects.map(e => e.name).join(", ") || "none";
 const turn = (round, t = 0) => { fight.round = round; fight.turn = t; };
 
@@ -63,16 +65,17 @@ console.log("at most 3:", stacks(), `(${names()})`, "| no HUD row (v0.0.612):", 
 console.log("the chat said each gain:", chat.filter(t => /has Fireblood/.test(t)).length, "|", chat.find(t => /has Fireblood 2/.test(t)));
 
 console.log("--- Stoke (1 AP: the next [Fire, Spell] this turn takes 1dE a stack, the stacks go; unused: 1 lost)");
-const stoke = spell("Stoke", 1, ["sorcerer"], { bloodRelease: true });
+const stoke = Object.assign(spell("Stoke", 1, ["sorcerer"], { bloodRelease: true, versions: [{ ap: 1, fx: { all: [{ uuid: STOKED }] } }] }), { type: "action" });
+kaela.items.push(stoke);
 const durgan = mkActor("Durgan", []);
 console.log("no stacks rule, nothing happens:", await B.bloodOnUse(durgan, stoke, 1, fight));
 turn(6);
 await use(stoke, 1);
-console.log("Stoke readies it:", JSON.stringify(kaela.getFlag("twod12", "blood")), "|", chat.at(-1));
+console.log("Stoke readies it (the Stoked Effect, v0.0.616):", names(), "| its state:", JSON.stringify((({ stoked, name }) => ({ stoked, name }))(B.stokedState(kaela, fight))), "| the dice shown before rolling:", JSON.stringify(B.bloodTiers(B.bloodPreview(kaela, spell("Heartfire", 2), fight), doc("action", "Heartfire").system.versions[0])[1]?.[0]?.source), "|", chat.at(-1));
 u = await use(spell("Dagger", 1, ["arms", "strike"]), 1);
 console.log("Stoke then a Weapon Strike (no release): release", u.release, "| still", stacks());
 u = await use(spell("Heartfire", 2), 2);
-console.log("Stoke then Heartfire: release", u.release, "from", u.source, "| heat", u.heat, "| gained (none on a release)", u.gained, "| left", stacks(), `(${names()})`, "| the release is spent:", JSON.stringify(kaela.getFlag("twod12", "blood").stoked));
+console.log("Stoke then Heartfire: release", u.release, "from", u.source, "| heat", u.heat, "| gained (none on a release)", u.gained, "| left", stacks(), `(${names()})`, "| the release is spent (Stoked gone):", !B.stokedEffect(kaela));
 warns.length = 0; await use(stoke, 1);
 console.log("no stack, nothing to release:", warns[0]);
 u = await use(spell("Blood Bloom", 2), 2);

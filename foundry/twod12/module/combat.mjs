@@ -1,6 +1,6 @@
 import { logEvent, makeLine, nextLog, stamp } from "./ticker.mjs";
 import { swapCardHtml, thawLineHtml, sysLine } from "./sysmsg.mjs";
-import { unusedApGuard, turnAP, regainAP } from "./roundrules.mjs";
+import { turnAP, regainAP } from "./roundrules.mjs";
 import { encounterScore } from "./roundrules.mjs";   // v0.0.600: the Encounter Score (Ch. 14)
 import { momentumNow, setMomentum } from "./escalation.mjs";
 import { sideDisp, lastOrder } from "./initmodel.mjs";   // v0.0.310: the Initiative windows (initwindow.mjs, loaded when used)
@@ -18,8 +18,7 @@ const F = "twod12";
 const warn = m => ui.notifications.warn(m);
 
 // v0.0.243 (pack R; book, Chapter 2): 4 AP a turn and 1 Reaction Point (the combatant flag "rap"), which pays only for Reactions and lasts until the AP
-// are regained; losing or gaining AP, Slowed and Quickened touch the 4 only. v0.0.274: the AP a turn left unused become Guard for 1 round when
-// the next turn starts (system.apGuard, guard.mjs).
+// are regained; losing or gaining AP, Slowed and Quickened touch the 4 only. (v0.0.274's Guard from unused AP: removed, v0.0.535 / v0.0.616.)
 export const AP_PER_TURN = TWOD12.apPerTurn, REACTION_AP = TWOD12.reactionAp;
 /** The value of a condition with a value on a creature (Slowed 2, Quickened 1): the highest of its effects, or 0. */
 export function conditionValue(actor, id) {
@@ -158,22 +157,8 @@ export const endLogOf = (key, lines, regain = null) => ({ key: String(key ?? "")
 /** The Reaction Point: set it (1 at the start of the turn, 0 when spent) without a line of its own. */
 export const setRAP = (c, n) => c.setFlag(F, "rap", Math.max(0, Math.min(rapMaxOf(c), Math.trunc(Number(n)) || 0)));
 
-/**
- * v0.0.274 (Lucas, the book's Unspent AP rewritten): nothing happens when a turn ends with AP left (they can still pay Reactions). When the
- * creature regains AP at the start of its next turn, each AP it didn't use is Guard 2 / 3 / 4 by Stage for 1 round (until it regains AP again):
- * it adds to the other Guard and is taken first. A creature's first turn of the encounter has no unused AP. Pure: { unused, guard }.
- */
-export { unusedApGuard };   // v0.0.365 (SIM-1): the rule itself is in roundrules.mjs (pure, shared with the automated playtest environment)
-/** The start of a turn: the Guard of the AP the last turn left unused replaces the one before (1 round); the Turn Breakdown shows it. */
-export async function setUnusedApGuard(c, hadTurn, apLeft) {
-  const a = c?.actor;
-  if (!a) return 0;
-  // v0.0.535 (the action economy, Lucas 2026-11-27): the Guard from unspent AP is removed: an old value is cleared, nothing new is given
-  const guard = 0;
-  if ((Number(a.system?.apGuard) || 0) !== guard) await a.update({ "system.apGuard": guard });
-  // v0.0.362 (Lucas): no chat line: the Turn Breakdown dock shows "Kaela: Guard 8 (unused AP)" (turndock.mjs), and the End of Turn line keeps it
-  return guard;
-}
+// v0.0.616 (Lucas, 2026-12-03): setUnusedApGuard is gone, with system.apGuard (the Guard from unspent AP, removed in v0.0.535; book, Chapter 2,
+// Unspent AP: "Nothing else comes of them"). roundrules.mjs keeps unusedApGuard for the SIM's rule variants only.
 
 /** v0.0.414: the Advance under way: { left: its squares left (an Advance Action's button or a drag), own: it is the Advance Action used on its own, interacted: its one Interact is used }. */
 export const advState = c => ({ left: (Number(c?.getFlag?.(F, "freeMove")) || 0) + (Number(c?.getFlag?.(F, "moveLeft")) || 0), own: !!c?.getFlag?.(F, "advOwn"), interacted: !!c?.getFlag?.(F, "advInteract") });
@@ -221,7 +206,7 @@ export async function spendAP(actor, cost, label = "", { quiet = false, reaction
   if (c.getFlag(F, "chargeUse") && !reaction) await c.update(unset(`flags.${F}.chargeUse`));   // v0.0.512: another Action (or the Charge's Basic Attack itself, free: not here) ends the wait   // v0.0.512: and a Reaction's chained movement is given up   // v0.0.182: an Evade left unused ends when another Action is used
   if (upd) await c.update(Object.fromEntries(Object.entries(upd).map(([k, v]) => [`flags.${F}.${k}`, v])));
   if (pay.fromRap) await setRAP(c, rap - pay.fromRap);
-  // v0.0.274: a kept AP that pays a Reaction is simply one AP less at the start of the next turn (its Guard comes then: setUnusedApGuard)
+  // v0.0.274: a kept AP that pays a Reaction is simply one AP less at the start of the next turn
   await setAP(c, Math.max(0, have - pay.fromAp), label, { quiet, reaction, rap: reaction ? { b: rap, a: rap - pay.fromRap } : null });
   return true;
 }
@@ -498,7 +483,7 @@ async function startTurn(combat) {
   const key = `${combat.round}:${c.id}`;
   // v0.0.204: a creature that swapped had its turn start this round already; its new slot is a new start (it thaws), so frozen skips this check.
   if (c.getFlag(F, "apTurn") === key && !c.getFlag(F, "frozen")) return;
-  const hadTurn = !!c.getFlag(F, "apTurn"), apLeft = getAP(c);   // v0.0.274: the AP its last turn left unused (none on its first turn)
+  const hadTurn = !!c.getFlag(F, "apTurn");
   const fresh = { [`flags.${F}.apTurn`]: key, [`flags.${F}.acted`]: false, [`flags.${F}.diagPar`]: 0, [`flags.${F}.moveLeft`]: 0, [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.thenMove`), ...unset(`flags.${F}.chargeUse`) };
   if (c.getFlag(F, "frozen")) {
     // It swapped initiative earlier: it carries on with the AP it had left.
@@ -515,7 +500,6 @@ async function startTurn(combat) {
     }
     const q = quickenedOf(c.actor), have = c.getFlag(F, "ap") === undefined ? baseAP(c.actor) : getAP(c);   // v0.0.541: a creature with no AP yet has its encounter's 4
     await setAP(c, have + q, "start of turn", { rap: { b: getRAP(c), a: 0 }, patch: { ...fresh, [`flags.${F}.rap`]: 0 }, extra: { q, full: baseAP(c.actor) } });
-    if ((Number(c.actor?.system?.apGuard) || 0) > 0) await setUnusedApGuard(c, hadTurn, apLeft);   // an old Guard from unspent AP is cleared
     await climbUp(c);
     // v0.0.187: the Effects its Features give at the start of each turn (Killer's Focus, Radiant Zeal); not when it carries on after a swap.
     try { const { applyTurnStartEffects } = await import("./automation.mjs"); await applyTurnStartEffects(c.actor); } catch (e) { console.warn("twod12 | Effect each turn", e); }
@@ -544,7 +528,7 @@ export async function takeSnapshot(combat) {
   const snap = {
     round: combat.round, turn: combat.turn, who: combat.combatant?.name ?? "",
     combatants: [...combat.combatants].map(x => ({ id: x.id, initiative: x.initiative, flags: clone(x.flags?.[F] ?? {}) })),
-    actors: [...actors].map(([uuid, a]) => ({ uuid, damage: clone(a.system?.damage ?? {}), bodyWounds: a.system?.bodyWounds ?? 0, mindWounds: a.system?.mindWounds ?? 0, guard: a.system?.guard ?? 0, apGuard: a.system?.apGuard ?? 0, escalation: a.system?.escalation ?? 0, effects: [...(a.effects ?? [])].map(e => e.toObject()) })),
+    actors: [...actors].map(([uuid, a]) => ({ uuid, damage: clone(a.system?.damage ?? {}), bodyWounds: a.system?.bodyWounds ?? 0, mindWounds: a.system?.mindWounds ?? 0, guard: a.system?.guard ?? 0, escalation: a.system?.escalation ?? 0, effects: [...(a.effects ?? [])].map(e => e.toObject()) })),
     tokens: [...(scene?.tokens ?? [])].map(t => ({ _id: t.id, x: t.x, y: t.y, elevation: t.elevation ?? 0, light: t.light?.toObject?.() ?? null })),
     regions: [...(scene?.regions ?? [])].map(r => r.toObject())
   };
@@ -569,7 +553,7 @@ export async function resetTurn(combat, { confirm = null } = {}) {   // confirm 
   for (const a of snap.actors) {
     const actor = await fromUuid(a.uuid);
     if (!actor) continue;
-    await actor.update({ "system.damage": a.damage, "system.bodyWounds": a.bodyWounds ?? 0, "system.mindWounds": a.mindWounds ?? 0, ...(a.guard !== undefined ? { "system.guard": a.guard, "system.apGuard": a.apGuard ?? 0, "system.escalation": a.escalation ?? 0 } : {}) }, { twod12Reset: true });   // the Encounter Log ignores it
+    await actor.update({ "system.damage": a.damage, "system.bodyWounds": a.bodyWounds ?? 0, "system.mindWounds": a.mindWounds ?? 0, ...(a.guard !== undefined ? { "system.guard": a.guard, "system.escalation": a.escalation ?? 0 } : {}) }, { twod12Reset: true });   // the Encounter Log ignores it
     const have = [...actor.effects].map(e => e.id);
     if (have.length) await deleteEffects(actor, have);
     for (const e of a.effects) forgetRestored(e._id);
@@ -633,11 +617,10 @@ export async function performSwap(combat, aId, bId, userId = null) {
   const idx = combat.turns.findIndex(c => c.id === B.id);
   if (idx >= 0 && idx !== combat.turn) await combat.update({ turn: idx });
   await setAP(A, left - 1, `swap with ${B.name}`, { kind: "act" });   // its own turn, though the turn has already moved to B
-  const bHad = !!B.getFlag(F, "apTurn"), bLeft = B.getFlag(F, "ap") === undefined ? baseAP(B.actor) : getAP(B);   // v0.0.535: its AP (4 at the start of the encounter)   // v0.0.274: B's unused AP from its last turn
+  const bLeft = B.getFlag(F, "ap") === undefined ? baseAP(B.actor) : getAP(B);   // v0.0.535: its AP (4 at the start of the encounter)   // v0.0.274: B's unused AP from its last turn
   await B.update({ [`flags.${F}.apTurn`]: `${combat.round}:${B.id}`, [`flags.${F}.acted`]: false, [`flags.${F}.diagPar`]: 0, [`flags.${F}.frozen`]: false, [`flags.${F}.moveLeft`]: 0, [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.ignoreTerrain`), [`flags.${F}.rap`]: 0 });
   // v0.0.535 (the action economy): B starts its turn with the AP it regained at the end of its last one (and its Quickened's)
   await setAP(B, bLeft + quickenedOf(B.actor), "swapped in: start of turn", { rap: { b: getRAP(B), a: 0 }, extra: { q: quickenedOf(B.actor), full: baseAP(B.actor) } });
-  if (bHad && (Number(B.actor?.system?.apGuard) || 0) > 0) await setUnusedApGuard(B, bHad, bLeft);
   await climbUp(B);
   // v0.0.203: the system card (sysmsg.mjs); the slot is where A acts now (B's old place), counted from 1.
   const slot = combat.turns.findIndex(c => c.id === A.id) + 1;

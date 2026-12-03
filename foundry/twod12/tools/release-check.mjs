@@ -232,6 +232,30 @@ export function auditOrphanFonts(sysRoot = SYS_ROOT) {
 }
 
 /** Main CLI runner. */
+/**
+ * v0.0.616 (Lucas, checklist v0.0.615: "I saw dirty trick mentioned, it is deprecated"; it was in a test's Do line): every bold name in the
+ * Do lines of foundry/to-test.md is a compendium document (a PC by its first name: "Aveline" for "Aveline (Human Paladin, ...)") or one of the
+ * words of the system's windows below. Reads the built packs (packs/_source): without them it can't check (a warning).
+ */
+const CHECKLIST_WORDS = new Set(["Conditions", "Guard", "When it works", "Ends", "Stacking & Exclusivity", "Details", "Effects", "Test checklist"]);
+export function checklistNames(md, names) {
+  const known = new Set([...names].flatMap(n => [n, String(n).replace(/\s*\(.*$/, "").trim()]));
+  const unknown = new Map();   // a plural ("Orc Warriors") names its document
+  for (const line of String(md ?? "").split("\n")) {
+    if (!line.startsWith("Do:")) continue;
+    for (const m of line.matchAll(/\*\*([^*]+)\*\*/g)) if (!known.has(m[1]) && !known.has(m[1].replace(/s$/, "")) && !CHECKLIST_WORDS.has(m[1])) unknown.set(m[1], (unknown.get(m[1]) ?? 0) + 1);
+  }
+  return [...unknown.keys()];
+}
+function packNames(sysRoot = SYS_ROOT) {
+  const root = path.join(sysRoot, "packs", "_source"), out = new Set();
+  if (!fs.existsSync(root)) return null;
+  for (const d of fs.readdirSync(root)) for (const f of fs.readdirSync(path.join(root, d))) {
+    try { const j = JSON.parse(fs.readFileSync(path.join(root, d, f), "utf8")); if (j.name) out.add(j.name); for (const i of j.items ?? []) if (i?.name) out.add(i.name); } catch (e) { /* not a document */ }
+  }
+  return out;
+}
+
 async function main() {
   const args = new Set(process.argv.slice(2));
   const checkGh = args.has("--check-gh");
@@ -269,6 +293,15 @@ async function main() {
   for (const e of cl.errors) { console.log(`  FAIL: ${e}`); failed = true; }
   for (const w of cl.warnings.slice(0, 10)) console.log(`  WARN: ${w}`);
   if (cl.warnings.length > 10) console.log(`  ... and ${cl.warnings.length - 10} more card warnings`);
+
+  // 4b. The checklist names only what the compendium has (v0.0.616)
+  const pn = packNames(SYS_ROOT);
+  if (!pn) logSection("WARN", "Checklist names", "packs not built (cd foundry && node twod12/tools/build-packs.mjs): not checked");
+  else {
+    const bad = checklistNames(fs.readFileSync(path.join(REPO_ROOT, "foundry", "to-test.md"), "utf8"), pn);
+    logSection(bad.length ? "FAIL" : "PASS", "Checklist names (to-test.md Do lines)", bad.length ? `not in the compendium: ${bad.join(", ")}` : "every bold name is in the compendium");
+    if (bad.length) failed = true;
+  }
 
   // 5. Settings coverage
   const sc = await auditSettingsCoverage(SYS_ROOT);

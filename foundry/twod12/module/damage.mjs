@@ -71,7 +71,8 @@ export async function applyToActor(actor, a, opts = {}) {
     } catch (e) { console.warn("twod12 | moment", e); }
   }
   const d = actor.system.damage, upd = {}, early = {};
-  // v0.0.243 (pack R): the Guard of the kept AP (system.apGuard) is taken before the other Guard; both are one "Guard N" on the line.
+  // v0.0.616 (Lucas, 2026-12-03: "DId we remove the rules of keeping AP?"): the Guard of the kept AP (v0.0.243, system.apGuard) is gone with its
+  // rule (v0.0.535; book, Chapter 2, Unspent AP: "Nothing else comes of them"): one Guard, system.guard
   // v0.0.254 (Shield of Faith): a reduction waiting on the creature takes from this damage first, then it is spent whatever is left of it
   const red = Math.max(0, Math.floor(Number(actor.system.reduceNext) || 0));
   // v0.0.463 (Lucas, checklist v0.0.462, two-judges: the breakdown didn't show what took the damage): opts.report gets each reduction and the Guard
@@ -79,8 +80,8 @@ export async function applyToActor(actor, a, opts = {}) {
   if (red) { const byUuid = actor.getFlag?.("twod12", "reduceByUuid") ?? ""; const r = absorbGuard(red, a, 0); if (rep && r.taken) rep.push({ kind: "reduce", label: String(actor.system.reduceFrom || "Reduction"), v: red, ...(byUuid ? { byUuid } : {}) }); a.B = r.a.B; a.M = r.a.M; a.reduced = r.taken; a.reduceLeft = 0; early["system.reduceNext"] = 0; early["system.reduceFrom"] = ""; early["flags.twod12.reduceByUuid"] = ""; if (r.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s damage is reduced by <b>${r.taken}</b>${red > r.taken ? ` (of ${red}; the rest is spent)` : ""}.`, "guardmsg") }); }
   // v0.0.527 (Lucas, 2026-11-26: "I will remove the flat judged reduction"): Judge no longer reduces damage (v0.0.409 to v0.0.526 took the judge's
   // Power Modifier off the Judged creature's first damage each round to an ally within 5 squares, here)
-  const g = absorbGuard(actor.system.guard, a, actor.system.apGuard, opts.guardFirst === "M" ? "M" : "B");   // v0.0.283: the creature's choice of pool
-  if (g.taken && rep) rep.push({ kind: "guard", label: "Guard", v: g.taken, ap: g.takenAp ?? 0 });   // v0.0.511: ap, the unspent AP's share (the rest is Guard a card gave: the Encounter Log)
+  const g = absorbGuard(actor.system.guard, a, 0, opts.guardFirst === "M" ? "M" : "B");   // v0.0.283: the creature's choice of pool
+  if (g.taken && rep) rep.push({ kind: "guard", label: "Guard", v: g.taken });
   if (g.taken) {
     a.B = g.a.B; a.M = g.a.M;
     let nextGuard = g.guard;
@@ -93,7 +94,7 @@ export async function applyToActor(actor, a, opts = {}) {
         game.socket?.emit("system.twod12", { type: "guardDamage", actorUuid: actor.uuid, taken: g.taken });
       }
     } catch (e) { console.warn("twod12 | Guard Effect damage", e); }
-    early["system.guard"] = nextGuard; early["system.apGuard"] = g.apGuard; a.guardLeft = nextGuard + g.apGuard;
+    early["system.guard"] = nextGuard; a.guardLeft = nextGuard;
   }
   // v0.0.272: the Guard and the reduction this damage used are written first, so a Guard a "would go Down" Reaction gives is not overwritten
   if (Object.keys(early).length) await writeDamage(actor, early);
@@ -116,7 +117,7 @@ export async function applyToActor(actor, a, opts = {}) {
   const nowOf = k => Number(upd[`system.damage.${k}`] ?? d[k]) || 0, sys0 = actor.system ?? {};
   const stateAfter = sys0.isMinion ? null : { bloodied: sys0.bdt > 0 && nowOf("bodyLethal") + nowOf("bodyNonlethal") >= sys0.bdt, strained: sys0.mdt > 0 && nowOf("mindLethal") + nowOf("mindNonlethal") >= sys0.mdt };
   const poolsDealt = { B: a.B.l + a.B.n, M: a.M.l + a.M.n };
-  if (g.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s Guard takes <b>${g.taken}</b> damage${g.takenAp ? ` (${g.takenAp} from the kept AP)` : ""}${a.guardLeft ? ` (Guard ${a.guardLeft} left)` : " and ends"}.`) });
+  if (g.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s Guard takes <b>${g.taken}</b> damage${a.guardLeft ? ` (Guard ${a.guardLeft} left)` : " and ends"}.`) });
   // v0.0.411 (pack F3, Thrill of the Kill: "an enemy you have damaged goes Down"): who damaged this creature in this combat (mark.mjs reads it)
   // v0.0.426 (the audit): noted before the damage is written, so a killing blow's "goes Down" (created from the update) already sees its author
   if (Object.keys(upd).length && from?.uuid && game.combat?.started) { try { const s = await fromUuid(from.uuid), by = (s?.documentName === "Actor" ? s : s?.actor)?.uuid; if (by && by !== actor.uuid) await noteHurtBy(actor, by); } catch (e) { /* not kept */ } }
@@ -138,7 +139,7 @@ export async function writeDamage(actor, upd, updateOpts = { twod12CardDmg: true
 export function reachesHealth(actor, a) {
   const c = { B: { ...a.B }, M: { ...a.M } }, red = Math.max(0, Math.floor(Number(actor?.system?.reduceNext) || 0));
   let left = red ? absorbGuard(red, c, 0).a : c;
-  left = absorbGuard(actor?.system?.guard, left, actor?.system?.apGuard).a;
+  left = absorbGuard(actor?.system?.guard, left).a;
   return left.B.l + left.B.n + left.M.l + left.M.n > 0;
 }
 
@@ -197,18 +198,9 @@ export function registerSocket() {
     }
     if (data?.type === "halfHint") { const a = await fromUuid(data.actorUuid); const actor = a?.documentName === "Actor" ? a : a?.actor; if (actor) await (data.info ? actor.setFlag("twod12", "halfHint", data.info) : actor.unsetFlag("twod12", "halfHint")); return; }   // v0.0.261 (Covering Shot)
     if (data?.type === "hurtBy") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await noteHurtBy(act, data.by); return; }   // v0.0.411
-    if (data?.type === "applyApGuard") {
-      const a = await fromUuid(data.actorUuid);
-      if (a) {
-        const v = Math.max(0, Number(data.value) || 0);
-        await a.update({ "system.apGuard": v });
-        if (v > 0) { const { expireHigherGuard } = await import("./effects.mjs"); await expireHigherGuard(a, v); }
-      }
-      return;
-    }   // v0.0.243: a kept AP paid a Reaction
     if (data?.type !== "applyDamage") return;
     const actor = await fromUuid(data.actorUuid);
-    const upd = Object.fromEntries(Object.entries(data.upd).filter(([k]) => k.startsWith("system.damage.") || k === "system.guard" || k === "system.apGuard" || k === "system.reduceNext" || k === "system.reduceFrom" || k === "flags.twod12.reduceByUuid" || k === "system.tickBy" || k === "flags.twod12.tickedBy"));   // the Bestiary's rebuild: a Minion's ticks
+    const upd = Object.fromEntries(Object.entries(data.upd).filter(([k]) => k.startsWith("system.damage.") || k === "system.guard" || k === "system.reduceNext" || k === "system.reduceFrom" || k === "flags.twod12.reduceByUuid" || k === "system.tickBy" || k === "flags.twod12.tickedBy"));   // the Bestiary's rebuild: a Minion's ticks
     if (actor && Object.keys(upd).length) await actor.update(upd, data.updateOpts ?? {});
   });
 }

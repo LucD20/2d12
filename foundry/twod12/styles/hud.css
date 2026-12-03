@@ -780,15 +780,6 @@
 .twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .hb-sts { display: inline-flex; }
 .twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-ap,
 .twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-esc { visibility: hidden; }
-/* v0.0.613 (playtest 24, I9 C): several Versions: a stamp a Version, always shown, in the line (no "2/3" hint, no hover) */
-.twod12-hud .hb-ln.vmulti:not(.pass) > .hb-sts {
-  position: static;
-  transform: none;
-  display: inline-flex;
-  background: none;
-  padding-left: 0;
-  margin-left: auto;
-}
 .twod12-hud .hb-st {
   border: 0;
   background: var(--ui-btn-primary-bg);

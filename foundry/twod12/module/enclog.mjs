@@ -652,7 +652,7 @@ export function cardShare(mods = []) {
   for (const m of mods ?? []) {
     const v = Math.max(0, Number(m?.v) || 0);
     if (m?.kind === "reduce" && (m.byUuid || /^Judge \(/.test(String(m.label ?? "")))) n += v;
-    else if (m?.kind === "guard") n += Math.max(0, v - Math.max(0, Number(m.ap) || 0));
+    else if (m?.kind === "guard") n += v;   // v0.0.616: every Guard is one a card gave (the kept AP's is gone)
   }
   return n;
 }
@@ -742,7 +742,19 @@ export function keepOpenTurns(log, earlier) {
   return add.length ? [...list, ...add] : list;
 }
 /** The combat's current turn, for closeOpenTurn (null when none). */
+// v0.0.616 (Lucas, checklist v0.0.615: "[twod12 B14] the archive's last turn {turn: null, combatant: null}", twice each time): Foundry has
+// already cleared the combat's turn when deleteCombat runs, so the open turn is read at preDeleteCombat (atEnd) and the archive uses it; and the
+// archive of one combat runs once (two hooks asked for it: escalation.mjs askEncounterEnd and this module's own)
+const atEnd = new Map(), archiving = new Map();
+let CBmod = null;
+function openTurnNow(combat) {
+  const c = combat?.combatant ?? combat?.turns?.[combat?.turn];
+  if (!combat?.started || !c || !CBmod) return null;
+  const own = { id: c.tokenId ?? c.actorId ?? "", name: cleanCreatureName(c.token?.name ?? c.name) };
+  try { const max = CBmod.apPerTurn(c), left = CBmod.getAP(c); return { r: combat.round, t: combat.turn, own, apSpent: Math.max(0, max - left), apMax: max, apKept: left }; } catch (e) { return null; }
+}
 async function openTurnOf(combat) {
+  if (combat?.id && atEnd.has(combat.id)) return atEnd.get(combat.id);
   const c = combat?.combatant ?? combat?.turns?.[combat?.turn];
   if (!combat?.started || !c) return null;
   const r = combat.round, t = combat.turn;
@@ -754,6 +766,12 @@ async function openTurnOf(combat) {
 }
 export function archiveCombat(combat, outcome = "") {
   if (!game.user?.isActiveGM || !combat?.started) return Promise.resolve(null);
+  if (combat.id && archiving.has(combat.id)) return archiving.get(combat.id);   // v0.0.616: once a combat
+  const task = archiveOnce(combat, outcome);
+  if (combat.id) { archiving.set(combat.id, task); task.finally(() => setTimeout(() => { archiving.delete(combat.id); atEnd.delete(combat.id); }, 5000)); }
+  return task;
+}
+function archiveOnce(combat, outcome = "") {
   const log0 = logOf(combat), openP = openTurnOf(combat);
   if (!log0.length) return Promise.resolve(null);
   const creatures = unifiedCreatures(combat);
@@ -1159,6 +1177,8 @@ export function registerEncounterLog() {
   registerEncLogHooks();
   Hooks.on("combatStart", combat => { snapshotCombat(combat).catch(e => console.warn("twod12 | encSnap", e)); });
   Hooks.on("createCombatant", c => { if (c?.parent?.started) snapshotCombat(c.parent).catch(e => console.warn("twod12 | encSnap", e)); });
+  import("./combat.mjs").then(m => { CBmod = m; }).catch(() => {});
+  Hooks.on("preDeleteCombat", combat => { try { if (combat?.id) atEnd.set(combat.id, openTurnNow(combat)); } catch (e) { /* nothing to keep */ } });
   Hooks.on("deleteCombat", combat => { archiveCombat(combat).catch(e => console.warn("twod12 | archive", e)); });
   for (const h of ["updateCombat", "deleteCombat", "createCombat"]) Hooks.on(h, () => { const w = openWin(); if (w?.rendered) w.render(); });
 }

@@ -299,10 +299,11 @@ export function dockInfo() {
   const form = chatInput(), exp = document.querySelector('[data-action="export"]'), btn = document.querySelector(".twod12-turnbtn");
   const where = el => (el ? `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}.${[...el.classList].join(".")} in ${el.closest("#sidebar") ? "the sidebar" : (el.closest("#chat-notifications") ? "#chat-notifications" : el.parentElement?.id || el.parentElement?.className || "?")}` : "none");
   const d = document.getElementById("twod12-dock");   // v0.0.597: whether it is drawn at all (the setting, the combat, an empty dock) and where
-  const info = { input: where(form), exportButton: where(exp), turnButton: where(btn), turnButtonParent: where(btn?.parentElement), dock: d?.style.cssText ?? "none",
+  // v0.0.616 (Lucas's console, checklist v0.0.615: the reason was folded away as "…"): the reason first, so a folded line shows it
+  const info = { reason: lastReason || "drawn", input: where(form), exportButton: where(exp), turnButton: where(btn), turnButtonParent: where(btn?.parentElement), dock: d?.style.cssText ?? "none",
     shownSetting: shown(), hidden: !!d?.hidden, floating: !!d?.classList?.contains("floating"), drawn: (d?.innerHTML?.length ?? 0) > 0, combatStarted: !!game.combat?.started,
     // v0.0.613: why it is not drawn, the last error, its box on screen and what covers its head (another element on top of it)
-    reason: lastReason || "drawn", lastError: lastError || "none", box: null, coveredBy: "nothing" };
+    lastError: lastError || "none", box: null, coveredBy: "nothing" };
   const r = d?.getBoundingClientRect?.();
   if (r && r.width > 0 && r.height > 0) {
     info.box = `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} (window ${window.innerWidth}x${window.innerHeight}), z-index ${getComputedStyle(d).zIndex}`;
@@ -326,7 +327,7 @@ function makeTurnButton() {
   b.type = "button";
   b.className = "ui-control icon fa-solid fa-list-check twod12-turnbtn";
   b.setAttribute("aria-pressed", String(shown()));
-  b.setAttribute("aria-label", "Turn Breakdown: show or hide");
+  b.setAttribute("aria-label", "Turn Breakdown: show or hide");   // v0.0.616: its state is drawn (chrome.css: on, bronze; off, faint and struck)
   b.addEventListener("click", async ev => { ev.preventDefault(); ev.stopPropagation(); await game.settings.set(F, "turnDockShown", !shown()); document.querySelectorAll(".twod12-turnbtn").forEach(x => x.setAttribute("aria-pressed", String(shown()))); renderDock(); });
   return b;
 }

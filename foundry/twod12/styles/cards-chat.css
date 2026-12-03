@@ -687,12 +687,14 @@
 }
 /* v0.0.597 (playtest 20: two rules in a row on Harrying Shot's card before Damage): the line just above the foot loses its own rule, the foot's
    is the one drawn. The doubled class wins over a line's own rule (.cc-trigger.plain, .cc-effect: two classes), which the bare :has() didn't.
-   v0.0.606 (playtest 23: double horizontal line at the bottom of Stoke / Judge cards): non-roll cards emit an empty .cc-slot before .cc-foot or card end. */
+   v0.0.606 (playtest 23: double horizontal line at the bottom of Stoke / Judge cards): non-roll cards emit an empty .cc-slot before .cc-foot or card end.
+   v0.0.616 (Lucas, 2026-12-03: "Double horizontal line on the Judge's went down message"): a trigger card's text above its buttons (.cc-trigger-actions draws the rule). */
 .twod12-type .twod12.chat.cc .cc-card .cc-body > :last-child,
 .twod12-type.twod12-type .twod12.chat.cc .cc-card.cc-card > :has(+ .cc-foot),
 .twod12-type.twod12-type .twod12.chat.cc .cc-card.cc-card > :has(+ .cc-slot:empty + .cc-foot),
 .twod12-type.twod12-type .twod12.chat.cc .cc-card.cc-card > :has(+ .cc-slot:empty:last-child),
-.twod12-type.twod12-type .twod12.chat.cc .cc-card.cc-card > :last-child {
+.twod12-type.twod12-type .twod12.chat.cc .cc-card.cc-card > :last-child,
+.twod12-type.twod12-type .twod12.chat.cc .cc-card.cc-card > :has(+ .cc-trigger-actions) {
   border-bottom: 0;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-foot.cc-dfoot {

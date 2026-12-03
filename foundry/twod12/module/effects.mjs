@@ -9,7 +9,7 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, isMarked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey } from "./calc.mjs";
 import { originOk, attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
+import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
@@ -408,7 +408,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   if (s.valued) {
     const st = stackValued({ type: d.type, value, rounds: d.rounds }, olds.map(e => ({ type: e.getFlag(F, "duration")?.type ?? "", value: e.getFlag(F, "value"), remaining: e.getFlag(F, "remaining"), keeps: keeps(e) })));
     if (st.skip) return;
-    value = st.value; if (d.type === "rounds" || d.type === "fading") d.rounds = st.rounds;
+    value = capValue(st.value, s.valueMax); if (d.type === "rounds" || d.type === "fading") d.rounds = st.rounds;   // v0.0.616: its cap
   } else if (d.type === "rounds") for (const e of olds) if (keeps(e) && e.getFlag(F, "duration")?.type === "rounds") d.rounds = Math.max(d.rounds, Number(e.getFlag(F, "remaining")) || 0);
   if (olds.length && newBleed) {
     const avg = b => diceAvg(String(b?.dmg ?? "").replace(/!/g, ""));
@@ -457,7 +457,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(newBleed) : withOriginName(item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
     flags: { [F]: {
-      ...extra, effectUuid: item.uuid, duration: d, remaining: d.rounds, ...(value !== undefined ? { value, baseName: item.name } : {}),
+      ...extra, effectUuid: item.uuid, duration: d, remaining: d.rounds, ...(value !== undefined ? { value, baseName: item.name, ...(Number(s.valueMax) > 0 ? { valueMax: Math.trunc(Number(s.valueMax)) } : {}) } : {}),
       ...(guardLeft !== undefined ? { guardLeft, guardMax: guardLeft } : {}),
       slotInit, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
@@ -541,7 +541,7 @@ export async function grantGuardEffect(actor, value, { name = "Guard", img = "ic
 }
 
 /**
- * Reduce every active Guard Effect on `actor` by `taken` (all Guard damage, including `apGuard`'s share).
+ * Reduce every active Guard Effect on `actor` by `taken` (all Guard damage).
  * Deletes any Guard Effect that reaches <= 0 and updates `flags.twod12.guardLeft` on survivors.
  * Returns `{ hadEffects, maxLeft, deleted, updates }`.
  */
@@ -775,6 +775,9 @@ export function registerEffectHooks() {
     // v0.0.343 (Lucas, playtest 4: Frightened (1 round) and Vulnerable (EoT) didn't end): each effect is done on its own (one error no longer stops
     // the others), and the creature is matched by its combatant, token or uuid, not by object identity (durationStep, tested in t233)
     for (const x of pendingSteps(combat, ended, prior)) {
+      // v0.0.616 (Lucas, checklist v0.0.615: "the duration of Vulnerable 1 on Goblin Sneak … does not exist"): an effect ended earlier in this loop
+      // (with its parent: Grabbed's Immobilized and Vulnerable 1) or meanwhile is skipped, not updated
+      if (gone(x.doc)) continue;
       try {
         if (x.step === "end") await x.doc.delete();
         // v0.0.361 (PACK PERF, D31): one write with both flags (it was two, each firing every effect hook and a sheet redraw)
@@ -789,6 +792,8 @@ export function registerEffectHooks() {
   });
 }
 
+/** v0.0.616: is this document no longer in its parent's collection (deleted)? Pure on a Document. */
+export const gone = doc => !!doc?.id && typeof doc?.collection?.has === "function" && !doc.collection.has(doc.id);
 /**
  * v0.0.362: what ticks or ends when this combatant's turn ends: [{ doc, name, on, step: "tick" | "end", rem }] (effects on every creature of the
  * combat and the scene, then the kept areas with a duration). Read only: the durations hook applies them; the Turn Breakdown shows them before.
@@ -889,6 +894,9 @@ function renderPanel() {
       const img = e.img;
       el.innerHTML = `<img src="${img}" alt="">${isExhaustedFx(e) && actor.type === "character" && actor.system.exhausted > 0 ? `<span class="fx-val">${actor.system.exhausted}</span>` : ""}`;
       if (isValued(e)) el.innerHTML = `<img src="${img}" alt=""><span class="fx-val">${Number(e.getFlag(F, "value")) || 1}</span>`;
+      // v0.0.616 (Lucas, checklist v0.0.615 fx-guard-effects / pt24-mantle: "on the dock (next to the chat), the number still not there"): a Guard
+      // Effect shows its Guard left, as the HUD and the Turn dock do (v0.0.614)
+      else { const gl = effectGuardLeft(e); if (gl > 0) el.innerHTML = `<img src="${img}" alt=""><span class="fx-val">${gl}</span>`; }
       el.setAttribute("aria-label", e.name);   // v0.0.421 (the audit): a picture only: its name for screen readers (the hover card went in v0.0.420)
       panel.appendChild(el);
     }
@@ -962,7 +970,11 @@ export const baseNameOf = fx => fx.getFlag?.(F, "baseName") ?? shortName(fx.name
  * Set the value of a condition: the effect is renamed with it ("Enfeebled 2"), which is what makes the floating text on the token work like Exhausted's
  * ("+ Enfeebled 2" floating up when it is raised, "\u2212 Enfeebled 1" sliding down when it is lowered, "\u2212 Enfeebled" when it goes).
  */
-export async function setValued(fx, v) { await fx.update({ name: `${baseNameOf(fx)} ${v}`, [`flags.${F}.value`]: v }); }
+export async function setValued(fx, v0) {
+  const v = capValue(v0, fx.getFlag?.(F, "valueMax"));   // v0.0.616: never past its cap (the pill's clicks, the grants, the rules)
+  if (v === Number(fx.getFlag?.(F, "value"))) return;
+  await fx.update({ name: `${baseNameOf(fx)} ${v}`, [`flags.${F}.value`]: v });
+}
 /** Raise or lower the value; at 0 the condition goes. */
 export async function bumpValued(fx, delta) {
   const v = (Number(fx.getFlag(F, "value")) || 0) + delta;

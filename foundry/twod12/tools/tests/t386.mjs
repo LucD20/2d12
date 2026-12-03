@@ -59,9 +59,13 @@ await B.stackEffect(kaela)?.update?.({ "flags.twod12.value": 2 });
 const before = JSON.stringify(kaela.effects.map(e => [e.name, e.flags?.twod12?.value]));
 console.log("2 stacks held, Heartfire:", JSON.stringify(B.bloodPreview(kaela, hItem, fight)), "| unchanged:", JSON.stringify(kaela.effects.map(e => [e.name, e.flags?.twod12?.value])) === before, "| bloodOnUse agrees:", (await B.bloodOnUse(kaela, hItem, 2, fight))?.heat);
 console.log("a Weapon Strike (the filter doesn't answer):", JSON.stringify(B.bloodPreview(kaela, { name: "Dagger", system: { traits: new Set(["arms", "strike"]) } }, fight)), "| Stoke itself:", JSON.stringify(B.bloodPreview(kaela, { name: "Stoke", system: { traits: new Set(["sorcerer"]), bloodRelease: true } }, fight)));
-await kaela.setFlag("twod12", "blood", { stoked: B.turnKeyOf(fight), name: "Stoke" });
-console.log("Stoked this turn: released, no heat:", JSON.stringify(B.bloodPreview(kaela, hItem, fight)), "| a creature without the Feature:", JSON.stringify(B.bloodPreview(mkActor("Durgan", []), hItem, fight)));
-await kaela.setFlag("twod12", "blood", { stoked: "", name: "" });
+// v0.0.616: the release readied is the Stoked Effect the releasing Action's Version gives (fx.all), applied this turn
+const STOKED = "Compendium.twod12.effects.Item.stoked";
+kaela.items.push({ id: "s", name: "Stoke", type: "action", system: { bloodRelease: true, versions: [{ ap: 1, fx: { all: [{ uuid: STOKED }] } }] } });
+const [stokedFx] = await kaela.createEmbeddedDocuments("ActiveEffect", [{ name: "Stoked", flags: { twod12: { effectUuid: STOKED, appliedRound: fight.round, appliedTurn: fight.turn } } }]);
+const pvS = B.bloodPreview(kaela, hItem, fight);
+console.log("Stoked this turn: released, no heat:", JSON.stringify(pvS), "| the Tiers' dice before rolling (v0.0.616):", JSON.stringify(Object.fromEntries(Object.entries(B.bloodTiers(pvS, hv)).map(([t, l]) => [t, l.map(i => `${i.dice} ${i.subtype} (${i.source})`)]))), "| a creature without the Feature:", JSON.stringify(B.bloodPreview(mkActor("Durgan", []), hItem, fight)));
+await kaela.deleteEmbeddedDocuments("ActiveEffect", [stokedFx.id]);
 console.log("--- the Tier lines (actions.mjs attackModelParts, as the roll dialog and the card call it)");
 globalThis.foundry.applications.ux.TextEditor.implementation = { enrichHTML: async t => String(t ?? "") };
 const ACT = await import(ROOTURL + "module/actions.mjs");
@@ -69,4 +73,4 @@ const mk = await ACT.attackModelParts({ it: hItem.system, item: hItem, version: 
 const line = n => mk.outcomes[n].parts.map(p => `${p.t}${p.sub ? ` ${p.sub}` : ""}`).join(" + ");
 console.log("Tier 1:", line(1), "| Tier 2:", line(2), "| Tier 3:", line(3));
 const A = src("module/actions.mjs");
-console.log("the roll dialog and the card both take them:", (A.match(/extraTiers: heatTiers\(bloodPv\.heat, (?:v|version)\)/g) ?? []).length, "| read before the card is built:", A.indexOf("bloodPv = bloodPreview(actor, item)") < A.indexOf("extraTiers: heatTiers(bloodPv.heat, version)") && A.indexOf("extraTiers: heatTiers(bloodPv.heat, version)") < A.indexOf("blood = await bloodOnUse(actor, item, apCost)"));
+console.log("the roll dialog and the card both take them:", (A.match(/extraTiers: bloodTiers\(bloodPv, (?:v|version)\)/g) ?? []).length, "| read before the card is built:", A.indexOf("bloodPv = bloodPreview(actor, item)") < A.indexOf("extraTiers: bloodTiers(bloodPv, version)") && A.indexOf("extraTiers: bloodTiers(bloodPv, version)") < A.indexOf("blood = await bloodOnUse(actor, item, apCost)"));

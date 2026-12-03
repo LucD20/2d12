@@ -8,9 +8,9 @@ at most 3: 3 (Fireblood 3) | no HUD row (v0.0.612): undefined
 the chat said each gain: 2 | Kaela has Fireblood 2 (after Heartfire).
 --- Stoke (1 AP: the next [Fire, Spell] this turn takes 1dE a stack, the stacks go; unused: 1 lost)
 no stacks rule, nothing happens: null
-Stoke readies it: {"stoked":"c1:6:0","name":"Stoke"} | Stoke: the next [Fire, Spell] Action of Kaela this turn deals 3dE more (3 Fireblood stacks). Unused by the end of the turn, 1 stack is lost.
+Stoke readies it (the Stoked Effect, v0.0.616): Fireblood 3, Stoked | its state: {"stoked":"c1:6:0","name":"Stoke"} | the dice shown before rolling: "Stoke (3d8!)" | Stoke: the next [Fire, Spell] Action of Kaela this turn deals 3d8! more (3 Fireblood stacks). Unused by the end of the turn, 1 stack is lost.
 Stoke then a Weapon Strike (no release): release 0 | still 3
-Stoke then Heartfire: release 3 from Stoke | heat 0 | gained (none on a release) false | left 0 (none) | the release is spent: ""
+Stoke then Heartfire: release 3 from Stoke | heat 0 | gained (none on a release) false | left 0 (none) | the release is spent (Stoked gone): true
 no stack, nothing to release: Kaela has no Fireblood stack to release.
 a 2 AP Fire spell later that turn (the gain wasn't spent by the release): gained true | now 1
 Stoke and no Fire spell by the end of the turn: now 1 | Fireblood: the release went unused; Kaela loses 1 stack (1 left).

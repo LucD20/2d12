@@ -107,7 +107,7 @@ async function healthOf(actor) {
   ];
   const statuses = actor.statuses ?? new Set(), dn = downState(s, statuses), t = healthTags(s);
   const tag = dn.down ? { cls: "down", text: dn.state } : statuses.has?.("unconscious") ? { cls: "down", text: "Unconscious" } : t.bloodied && t.strained ? { cls: "hurt", text: "Bloodied, Strained" } : t.bloodied ? { cls: "hurt", text: "Bloodied" } : t.strained ? { cls: "hurt", text: "Strained" } : null;
-  return { bars, tag, guard: nn(s.guard) + nn(s.apGuard) };
+  return { bars, tag, guard: nn(s.guard) };
 }
 async function escOf(actor) {
   const { ESC_MAX } = await import("./escalation.mjs");
@@ -629,6 +629,9 @@ async function drawHud() {
   if (!show) { if (root) root.hidden = true; return; }
   ensureRoot(); root.hidden = false; placeHotbar(); placePlayers(); placeRoot();
   const main = root.querySelector(".hud-main"), cur = current();
+  // v0.0.616 (Lucas, checklist v0.0.615 surge-change: "after clicking on the + or -, the surge window closes, it should be kept open"): the
+  // change redraws the HUD; the Surge editor open for this creature is opened again on the new bar
+  const surgeWas = root.querySelector(".h3-surgepop") ? st.actorUuid : "";
   closePop({ keepOpen: true });
   // v0.0.421 (the audit; Lucas, playtest 5, D5: "accepting a Reaction makes the HUD jump"): the classes that size the HUD (the bar's fixed 150 px)
   // change in the same step as its new content, after the data is ready; they were taken off before the awaits, and for that moment the HUD
@@ -675,6 +678,7 @@ async function drawHud() {
   for (const w of waiting) { slot?.append(w); w.classList.add("in-hud"); w.classList.toggle("in-side", inSide); }
   fitNames(main);
   hudAsking();
+  if (surgeWas && surgeWas === cur.actor.uuid) { const sb = main.querySelector(".h3-surge"); if (sb) openSurgePop(cur.actor, sb).catch(e => console.warn("twod12 | Surge editor", e)); }
   // v0.0.441 (D3): the hotbar is in the bar's right column (placeHotbar, from setMain); v0.0.446: its Macros tab
 }
 
@@ -1030,6 +1034,9 @@ function syncNext(slot) {
  * automatically"): the right column's tab. Urgent items (a Reaction, a question or movement in .hb-ask) always switch the tab when a new one
  * arrives (even if Prone/Granted were already present); when nothing waits any more, back to the tab chosen before.
  */
+/** v0.0.616 (hud-range): what identifies a waiting question for the Situational tab's pull: its own key (a movement's bar keeps one while its
+ *  squares count down), else its text. Pure on an element. */
+export const askKeyOf = el => el?.dataset?.askKey || el?.querySelector?.("[data-ask-key]")?.dataset?.askKey || String(el?.textContent ?? "").trim().slice(0, 60);
 function syncSide() {
   const side = root?.querySelector(".hud-main .h3-side");
   if (!side) return;
@@ -1040,7 +1047,7 @@ function syncSide() {
   const allUrg = [...urgEls, ...jumpEls];
   const total = allUrg.length + availEls.length, has = total > 0, urg = allUrg.length > 0;
   const hasTgt = !!side.querySelector(".h3-p-tgt .tg-card"), hasAny = has || hasTgt;
-  const urgKey = allUrg.map(el => (el.textContent ?? "").trim().slice(0, 60)).join("|");
+  const urgKey = allUrg.map(el => askKeyOf(el)).join("|");
   side.classList.toggle("has-sit", has);
   side.classList.toggle("has-tgt", hasTgt);
   side.classList.toggle("has-any", hasAny);

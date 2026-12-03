@@ -55,7 +55,7 @@ export function planHealthBar(sys = {}, statuses = new Set(), w = 100) {
   const vTot = vL + vN, rTot = rL + rN, total = vTot + rTot;
   const hpLeft = Math.max(0, pool - total);
   const vCur = bdt - vTot, rCur = mdt - rTot;
-  const guard = nn(sys?.guard) + nn(sys?.apGuard);
+  const guard = nn(sys?.guard);
 
   const has = k => !!statuses?.has?.(k);
   const dead = has("dead");
@@ -403,7 +403,7 @@ export function registerHealthBar() {
 
   // Guard, damage, or health-state changes redraw both the token bar and the state overlay.
   Hooks.on("updateActor", (actor, change) => {
-    if (change?.system?.guard === undefined && change?.system?.apGuard === undefined && change?.system?.damage === undefined) return;
+    if (change?.system?.guard === undefined && change?.system?.damage === undefined) return;
     refreshActorTokens(actor);
   });
   for (const h of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) {

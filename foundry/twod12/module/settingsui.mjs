@@ -19,6 +19,7 @@ export const SETTINGS_GROUPS = [
       "moveOutsideCombat",
       "ownMoveCorners",
       "regionSnapCorners",
+      "wallTolerance",
       "momentum",
       "restSwapAttributes"
     ]
@@ -363,9 +364,13 @@ export function registerSettingsUi() {
     });
   }
   if (typeof Hooks !== "undefined") {
+    // v0.0.616 (Lucas, checklist v0.0.615 pt24-settings: "until I resize the window, it doesnt fit, but then it fits and snaps nicely"): the window
+    // measured its size before the sections were organized; it is measured again once they are (the next frame)
+    const refit = app => { try { requestAnimationFrame(() => { try { app?.setPosition?.({ height: "auto" }); } catch (e) { /* closed */ } }); } catch (e) { /* no window */ } };
     Hooks.on("renderSettingsConfig", (_app, html) => {
       const root = html instanceof HTMLElement ? html : html?.[0];
       organizeSettingsSection(root);
+      refit(_app);
     });
     // v0.0.613 (settings-org-auto): V14's settings window, whatever its class is called, is caught by its id too (the organizer runs once a section)
     Hooks.on("renderApplicationV2", (app, html) => {
@@ -373,6 +378,7 @@ export function registerSettingsUi() {
         if (app?.id !== "settings-config" && app?.constructor?.name !== "SettingsConfig") return;
         const root = html instanceof HTMLElement ? html : html?.[0] ?? app?.element;
         organizeSettingsSection(root);
+        refit(app);
         if (!root?.querySelector?.(".t12-set-root")) console.warn("[twod12 settings] the 2d12 settings were not found in the settings window", { app: app?.constructor?.name, id: app?.id, tabs: [...(root?.querySelectorAll?.("[data-tab]") ?? [])].map(t => t.dataset.tab).slice(0, 12), twod12Inputs: root?.querySelectorAll?.("[name^='twod12.']").length ?? 0 });
       } catch (e) { console.warn("twod12 | settings window", e); }
     });

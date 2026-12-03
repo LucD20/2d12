@@ -27,8 +27,8 @@ console.log("a hook at 6 does nothing and isn't used up:", await E.raiseEscalati
 console.log("--- Momentum: the party starts at 2 and it is used up");
 momentum = 1; await E.startAtOne({ combatants: [{ actor: nari }, { actor: kai }] }); console.log("Nari", nari.system.escalation, "Kai", kai.system.escalation, "| Momentum now", momentum, "| line:", chat.at(-1));
 console.log("--- the end of the encounter: back to 1, the Guards end");
-nari.system.guard = 5; nari.system.apGuard = 2; kai.flags.escUsed = { crit: "enc1" };
-await E.resetAfterCombat({ combatants: [{ actor: nari }, { actor: kai }] }); console.log("Nari", nari.system.escalation, "Guard", nari.system.guard, "AP Guard", nari.system.apGuard, "| Kai", kai.system.escalation, "used cleared:", kai.flags.escUsed ?? null);
+nari.system.guard = 5; kai.flags.escUsed = { crit: "enc1" };
+await E.resetAfterCombat({ combatants: [{ actor: nari }, { actor: kai }] }); console.log("Nari", nari.system.escalation, "Guard", nari.system.guard, "| no AP Guard (v0.0.616):", nari.system.apGuard ?? "none", "| Kai", kai.system.escalation, "used cleared:", kai.flags.escUsed ?? null);
 console.log("--- the requirement: the Apex needs 3, nothing is spent");
 console.log(JSON.stringify([E.canPayEscalation(kai, 3), E.canPayEscalation(nari, 3).why, E.canPayEscalation({ name: "Goblin", type: "npc", system: {} }, 1).why]));
 console.log("--- the hook setting");

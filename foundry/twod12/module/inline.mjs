@@ -557,7 +557,7 @@ async function doCheck(kind, cfg, ctx = {}) {
     const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0;
     const dc = Number(data.dc) || 13;
     const chk = await performCheck({ mod, boons: fxm.boons + manB, banes: fxm.banes + manN, dc, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on", doomed: data.doomed === "on", sources: fxm.sources, manualBoons: manB, manualBanes: manN });
-    expireOnUse(actor, new Set(), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" (Dirty Trick) is spent by a Save or a Check too
+    expireOnUse(actor, new Set(), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too
     // v0.0.511 (core rework section R: Tumbles and their Checks): a card's Check goes to the Encounter Log (a Save is logged by its own card)
     if (kind === "Check") { try { (await import("./enclog.mjs")).logCheck(actor, { label, total: Number(chk.total) || 0, dc, tier: Number(chk.tier) || 0, vs: vsT?.names ?? "", banes: vsT?.banes ?? 0 }); } catch (e) { /* no log */ } }
     const labels = [`\u2264 ${dc - 1}`, `${dc}\u2013${dc + 6}`, `\u2265 ${dc + 7}`];
@@ -872,7 +872,7 @@ async function handleShakeOff(cfg, ctx) {
       if (!data) continue;
       const fxm = resolveModifiers(actor, data.fx), manB = Number(data.boons) || 0, manN = Number(data.banes) || 0, dcUsed = Number(data.dc) || dc;
       const chk = await performCheck({ mod: actor.system.attributes?.[key] ?? 0, boons: fxm.boons + manB, banes: fxm.banes + manN, dc: dcUsed, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on", doomed: data.doomed === "on", sources: fxm.sources, manualBoons: manB, manualBanes: manN });
-      expireOnUse(actor, new Set(), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" (Dirty Trick) is spent by a Save or a Check too
+      expireOnUse(actor, new Set(), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too
       const what = shakeOffResult(chk.tier);
       // v0.0.426 (the audit: Shake Off on another player's creature failed for lack of permission): the GM ends or flags it when you don't own it
       if (what !== "none") {
@@ -1499,7 +1499,7 @@ export async function saveRoll(msg, idx) {
   // v0.0.533: the sources that made the Save Favored or Doomed, by name, for the card's written sum (actions.mjs stateSources)
   const stSrc = stateSources(data.favored === "on" || fxm.favored ? [...(fxm.favBy ?? []), ...(data.rd?.shared?.favored ?? [])] : [], data.doomed === "on" || fxm.doomed ? [...(fxm.doomBy ?? []), ...(data.rd?.shared?.doomed ?? [])] : []);
   const chk = await performCheck({ mod, boons: fxm.boons + manB, banes: fxm.banes + manN, dc, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on" || fxm.favored, doomed: data.doomed === "on" || fxm.doomed, sources: [...fxm.sources, ...stSrc], manualBoons: manB, manualBanes: manN });
-  expireOnUse(actor, new Set(), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" (Dirty Trick) is spent by a Save or a Check too
+  expireOnUse(actor, new Set(), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too
   // v0.0.532 (playtest 11: a Save Action that hurts nobody wrote no line): each creature's Save and its Tier go to the Encounter Log
   try { const { logSave } = await import("./enclog.mjs"); const fa = msg.getFlag?.("twod12", "action"); logSave(actor, { label: `${TWOD12.attributes[key]} Save`, total: chk.total, dc, tier: chk.tier, action: (() => { try { const a0 = fa?.actorUuid ? fromUuidSync(fa.actorUuid) : null; return (a0?.actor ?? a0)?.items?.get?.(fa.itemId)?.name ?? ""; } catch (e) { return ""; } })() }); } catch (e) { console.warn("twod12 | the Save's log line", e); }
   // The damage of the tier rolled is calculated right away and every die (check and damage) is thrown at once.

@@ -242,11 +242,17 @@ export async function endZonesOfOrigin(actor) {
     if (gone.length) await s.deleteEmbeddedDocuments("Region", gone);
   }
 }
-/** The encounter ends: the Zones that last "This encounter" end with it. */
+/**
+ * v0.0.616 (Lucas, 2026-12-03: "Areas should disappeard when combat ends"; book, Chapter 2, Durations: "When an encounter ends, every effect
+ * measured in turns or rounds ends with it"): a Zone with a time (EoT, rounds, Fading, EoE: every time a Zone has is measured in the fight) ends
+ * with the encounter; it was only "This encounter" (EoE). A Zone with no time stays (it ends otherwise). Pure.
+ */
+export const zoneEndsWithEncounter = z => !!z?.ends?.time?.on;
+/** The encounter ends: the Zones measured in turns or rounds end with it. */
 export async function endEncounterZones() {
   if (!game.user.isActiveGM) return;
   for (const s of game.scenes ?? []) {
-    const gone = (s.regions ?? []).filter(r => { const z = r.getFlag?.(F, "zone"); return z?.ends?.time?.on && z.ends.time.mode === "encounter"; }).map(r => r.id);
+    const gone = (s.regions ?? []).filter(r => zoneEndsWithEncounter(r.getFlag?.(F, "zone"))).map(r => r.id);
     if (gone.length) await s.deleteEmbeddedDocuments("Region", gone);
   }
 }

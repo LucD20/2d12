@@ -6,7 +6,6 @@ import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
 import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, npcRoleRow, stageOf } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apPerTurn, quickenedOf, baseAP } from "./combat.mjs";
-import { guardPerAP } from "./guard.mjs";
 import { defenseBonus, steadinessOf } from "./defense.mjs";
 import { applySpeedMods } from "./speedmods.mjs";
 import { npcSuggest, npcDefenseOf, s0Health, turnBudget, pointsPerAp, bestTurn, damagePoints, ROLE_PRESETS, rankAp } from "./npcbudget.mjs";
@@ -167,8 +166,8 @@ export async function pcModel(sheet, ctx) {
     // v0.0.535 (the action economy, Lucas 2026-11-27): no Reaction Point: the AP are regained at the end of the turn and pay for the Reactions until the next turn
     ap: { pips, rap: !!rap, rapShow: cbt ? rapMaxOf(cbt) > 0 : false, text: `${ap} AP${rap ? " · Divine Reaction ready" : ""}`, slowedTip: `Slowed ${slowed}: ${slowed} fewer AP regained at the end of the turn`,
       tip: `${ap} AP: the ones regained at the end of the last turn (${baseAP(a)}${slowed ? ` − Slowed ${slowed}` : ""}${quickenedOf(a) ? `, + Quickened ${quickenedOf(a)} when the turn starts` : ""}), less what Reactions spent since. Click a pip to correct the AP (the chat says so).` },
-    guard: { total: (Number(s.guard) || 0) + (Number(s.apGuard) || 0), per: guardPerAP(s.stage),
-      tip: `Guard ${Number(s.guard) || 0}${s.apGuard ? ` + ${s.apGuard} from the AP your last turn kept (taken first, 1 round)` : ""}. It takes damage before your Health, can't be healed and ends with the encounter. Click +1, right-click −1, Ctrl: 5.` },
+    guard: { total: Number(s.guard) || 0,
+      tip: `Guard ${Number(s.guard) || 0}. It takes damage before your Health, can't be healed and ends with the encounter. Click +1, right-click −1, Ctrl: 5.` },
     esc: { n: escNow, pips: Array.from({ length: Math.max(1, Number(TWOD12.escalation?.max) || 6) }, (_, k) => k < escNow), rungs: escRungs(escNow, rungNames, apex, apexAt), hooks: hooksLeft(hookNames, { crit: !!combat && used.crit === combat.id, hook: !!combat && used.hook === combat.id }).join(" · "),
       // v0.0.442 (Lucas on the fixes mockup, round 4): the hooks as a list (their own cell), the Escalation pips with the rungs ringed (the marks cell)
       hookList: hooksLeft(hookNames, { crit: !!combat && used.crit === combat.id, hook: !!combat && used.hook === combat.id }),
@@ -499,7 +498,7 @@ export async function pcModel(sheet, ctx) {
       stats: [{ v: vals ? sg(s.weaponMod) : (L[s.weaponAttribute] ?? "—"), l: "Weapon" }, { v: vals ? sg(s.powerMod) : (L[s.powerAttribute] ?? "—"), l: "Power" }, { v: csys.rallyMod ?? 0, l: "Rally" }, { v: TWOD12.armorTrainings[s.armorTraining] ?? "—", l: "Armor" }] }] : [])
   ];
   const stNext = TWOD12.stages.find(x => x.n === (Number(s.stage) || 0) + 1);   // v0.0.407: Stages 0 to 3
-  const next = cls ? nextLevels(lv, levels, stNext ? { at: stNext.from, n: stNext.n, health: [csys[`stepHigh${stNext.n}`] ?? 0, csys[`stepLow${stNext.n}`] ?? 0], guard: TWOD12.guardPerAp[stNext.n], rally: TWOD12.rallyByStage[stNext.n] - TWOD12.rallyByStage[stNext.n - 1], modifiers: stNext.n === 1 ? "one" : (TWOD12.stageModStep[stNext.n] ?? 0) > 0 ? "both" : "" } : null) : [];
+  const next = cls ? nextLevels(lv, levels, stNext ? { at: stNext.from, n: stNext.n, health: [csys[`stepHigh${stNext.n}`] ?? 0, csys[`stepLow${stNext.n}`] ?? 0], rally: TWOD12.rallyByStage[stNext.n] - TWOD12.rallyByStage[stNext.n - 1], modifiers: stNext.n === 1 ? "one" : (TWOD12.stageModStep[stNext.n] ?? 0) > 0 ? "both" : "" } : null) : [];
   const build = {
     banner: bad.length ? { count: bad.length, one: bad.length === 1, names: bad.map(c => c.name).join(" · ") } : null,
     cards: buildCards, levels: levelBlocks, esc: escRows.map(x => x.row), other, next,
@@ -740,7 +739,7 @@ export function levelChangeText(a, from, to) {
   const levels = cls.system?.levels ?? [], out = [];
   for (let L2 = from + 1; L2 <= to; L2++) {
     const n = stageOf(L2), stNew = TWOD12.stages.find(x => x.n === n && x.from === L2);
-    const rows = nextLevels(L2 - 1, levels, stNew ? { at: L2, n, health: [cls.system[`stepHigh${n}`] ?? 0, cls.system[`stepLow${n}`] ?? 0], guard: TWOD12.guardPerAp[n], rally: TWOD12.rallyByStage[n] - TWOD12.rallyByStage[n - 1], modifiers: n === 1 ? "one" : (TWOD12.stageModStep[n] ?? 0) > 0 ? "both" : "" } : null);
+    const rows = nextLevels(L2 - 1, levels, stNew ? { at: L2, n, health: [cls.system[`stepHigh${n}`] ?? 0, cls.system[`stepLow${n}`] ?? 0], rally: TWOD12.rallyByStage[n] - TWOD12.rallyByStage[n - 1], modifiers: n === 1 ? "one" : (TWOD12.stageModStep[n] ?? 0) > 0 ? "both" : "" } : null);
     const r = rows.find(x => x.level === L2);
     out.push(`<b>Level ${L2}:</b> ${esc0(r?.text ?? "\u2014")}`);
   }

@@ -120,4 +120,4 @@ console.log("keepAfterCombat (on 2 rounds):", RQ.endsWithEncounter(fxOf({ durati
   "| Wound:", RQ.endsWithEncounter(fxOf({ wound: true, duration: { type: "rounds" } })),
   "| Exhausted:", RQ.endsWithEncounter(fxOf({ duration: { type: "rounds" } }, { statuses: ["exhausted"] })));
 console.log("fxsheet renders keepAfterCombat:", html.includes("Doesn't end at the end of the encounter"),
-  "| escalation.mjs uses endsWithEncounter:", src("module/escalation.mjs").includes("filter(endsWithEncounter)"));
+  "| escalation.mjs uses endsWithEncounter:", src("module/escalation.mjs").includes("filter(e => endsWithEncounter(e) || noDuration(e))"));

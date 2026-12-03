@@ -74,7 +74,14 @@
     "folder": "Sorcerer",
     "automation": "silver",
     "bloodRelease": true,
-    "automationNote": "Use readies the release (1 AP, once a turn) and says so in the chat; your next [Fire, Spell] Action this turn adds 1d8! Fi for each stack to its first target's damage on every Tier that deals damage, and the Fireblood Effect ends; unused by the end of your turn, 1 stack is lost (said in the chat). By hand: on a Save spell (Blood Bloom) or one with no Tiers (Burning Ground), add the dice to one creature yourself (the chat line gives the number)."
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Stoked}}"
+      ]
+     }
+    },
+    "automationNote": "Use readies the release (1 AP, once a turn): the Stoked Effect on you shows it, and the chat says so; your next [Fire, Spell] Action this turn adds 1d8! Fi for each stack to its first target's damage on every Tier that deals damage, and the Fireblood Effect ends; unused by the end of your turn, 1 stack is lost (said in the chat). By hand: on a Save spell (Blood Bloom) or one with no Tiers (Burning Ground), add the dice to one creature yourself (the chat line gives the number)."
    }
   },
   {

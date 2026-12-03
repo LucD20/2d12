@@ -126,7 +126,19 @@ export function oneAtATime(actor, fn) {
  * on it. Two paths often reach the same effect (a token's move and an area's refresh, an effect's own end and a cascade): the second one found it
  * gone, and the server refused its whole batch. The ids are checked just before the call; one gone meanwhile is dropped and the rest retried.
  */
-export async function deleteEffects(actor, ids, opts = {}) {
+// v0.0.616 (Lucas, checklist v0.0.615: "ActiveEffect … does not exist!" at the end of a combat): two cleanups of the same creature at once
+// (each read the ids before the other deleted them) are run one after the other, a chain a creature, so the second reads what is left
+const deleteChains = new Map();
+export function deleteEffects(actor, ids, opts = {}) {
+  const key = actor?.uuid ?? actor?.id ?? "";
+  if (!key) return deleteEffectsNow(actor, ids, opts);
+  const run = (deleteChains.get(key) ?? Promise.resolve()).then(() => deleteEffectsNow(actor, ids, opts));
+  const tail = run.catch(() => {});
+  deleteChains.set(key, tail);
+  tail.then(() => { if (deleteChains.get(key) === tail) deleteChains.delete(key); });
+  return run;
+}
+async function deleteEffectsNow(actor, ids, opts = {}) {
   const fx = actor?.effects;
   const there = id => (typeof fx?.has === "function" ? fx.has(id) : typeof fx?.get === "function" ? !!fx.get(id) : Array.isArray(fx) ? fx.some(e => e?.id === id) : true);
   const live = () => [...new Set((ids ?? []).map(x => x?.id ?? x).filter(Boolean))].filter(there);
