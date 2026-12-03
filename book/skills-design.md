@@ -27,10 +27,24 @@
 | # | The decision |
 |---|---|
 | K0 | ~~May a skill be rolled in a fight~~ **decided:** for a task, a Check (section 3) |
-| K1 | **What a skill is:** a fixed list, a short list of broad skills, or player-written ones (backgrounds, "wises"); how many |
+| K1 | ~~What a skill is~~ **decided:** a short fixed list of broad skills, plus Knowledge with two subjects the player chooses (section 5) |
 | K2 | **A skill's number:** how it is made (Lucas's five directions), and how its Attribute is chosen at the moment of the Check (never locked) |
 | K3 | **How skill numbers grow** (T7's own track): when, how much, the cap |
 | K4 | **Routine with the number** (the formula is fixed; what a typical PC can do as Routine at level 1) |
 | K5 | **What a Skill Talent is:** the shapes that pass T1, T2 and T19 (from the research) |
 | K6 | **Level 1's Skill Talents:** a first set, for the four playtest PCs, each priced and tested |
 | K7 | **The leftovers:** Tend and Medicine; the Lead Check's numbers; the book's chapter |
+
+## 5. K1: what a skill is (decided)
+
+**K1, DECIDED (Lucas, 2026-12-03: "D is good, Lore (I prefer Knowledge, or another word more 'brainy') can be the 'background', since the system doesnt have it. Player choose two specific things to know."):** a short fixed list of broad skills (about twelve; the list itself is K2's work), plus **Knowledge**: the player writes two specific subjects their character knows (a trade, a place, a people, a lore). **Knowledge is the character's background**, since the system has none. The name is open between Knowledge, Learning, Scholarship and Study (Claude's lean: Knowledge, the word Lucas chose first).
+
+**Open, raised the same day (Lucas): Arts as a skill's gates.** "Skills also have 'gates', and when you reach a threshold (or even per modifier you invest, since they wont grow a lot), you pick an Art, a combat ability related to that skill. So you get the number bonus for out of combat stuff, and something for combat." His worry: "This leaves even less room to do something with Species. One thing people like is when species actually feel different. This only leave species having their own 'upgrade tree', or something." Claude's analysis is in the chat of 2026-12-03; the decisions it opens are A1 to A3 (section 6).
+
+## 6. Arts through skills (open)
+
+| # | The decision |
+|---|---|
+| A1 | **Do Arts come through skills?** (the gate) or stay with the class (the 2026-12-01 direction, `rules-backlog.md` "ARTS WILL LIKELY RETURN") |
+| A2 | **How a gate opens:** a threshold, or one Art per point invested |
+| A3 | **What species get:** their own upgrades, their own Arts, their own Talents |
