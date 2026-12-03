@@ -188,6 +188,7 @@ Hooks.once("init", () => {
     undoMove: () => undoLastMove(),
     solidTiles: (on = true) => solidTiles(on),
     time: s => moveClock(Number(s) || 0),
+    tokenIcons: t => import("./tokenfx.mjs").then(m => m.tokenIconsInfo(t)),   // v0.0.628: what is drawn on the selected token's icons
     exhausted: (delta = 1, actor = canvas.tokens?.controlled[0]?.actor ?? game.user.character) => bumpExhausted(actor, Number(delta) || 0)
   };
   for (const g of GROUPS)

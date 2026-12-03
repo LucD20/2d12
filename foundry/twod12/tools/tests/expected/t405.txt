@@ -9,3 +9,5 @@ the statuses and the compendium read the token set: true | wired: true
 a line-set condition reads the token set: {"src":"systems/twod12/icons/conditions/token/prone.svg","plate":false} | token set: {"src":"systems/twod12/icons/conditions/token/prone.svg","plate":false} | other art gets a plate: {"src":"icons/svg/fire.svg","plate":true}
 icons shown: [{"src":"systems/twod12/icons/conditions/token/vulnerable.svg","plate":false,"n":"2"}]
 no wrap of Foundry's layout: true | drawn on refreshToken: true
+temporaryEffects first: A | else the applied Effects that ask for an icon: Sys,Status
+Foundry's hidden only after the layer drew: true | the console report: true

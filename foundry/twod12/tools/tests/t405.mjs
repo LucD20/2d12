@@ -27,3 +27,10 @@ console.log("the statuses and the compendium read the token set:", src("module/t
 console.log("a line-set condition reads the token set:", JSON.stringify(T.tokenIconOf("systems/twod12/icons/conditions/prone.svg")), "| token set:", JSON.stringify(T.tokenIconOf("systems/twod12/icons/conditions/token/prone.svg")), "| other art gets a plate:", JSON.stringify(T.tokenIconOf("icons/svg/fire.svg")));
 console.log("icons shown:", JSON.stringify(T.tokenIcons([{ img: "systems/twod12/icons/conditions/vulnerable.svg", flags: { twod12: { value: 2 } } }, { img: "systems/twod12/icons/conditions/token/dead.svg", flags: { core: { overlay: true } } }, { img: "" }, { img: "icons/svg/fire.svg", disabled: true }])));
 console.log("no wrap of Foundry's layout:", !src("module/tokenfx.mjs").includes("prototype._refreshEffects ="), "| drawn on refreshToken:", src("module/tokenfx.mjs").includes('Hooks.on("refreshToken"'));
+// v0.0.628 (Lucas, v0.0.627: "Nothing shows on the tokens now"): the Effects are found also where temporaryEffects lists none, and Foundry's own icons
+// are hidden only once the system's layer has drawn (else they stay, with a console line saying why)
+const fx = (o) => ({ img: "x.svg", active: true, ...o });
+console.log("temporaryEffects first:", T.shownEffects({ temporaryEffects: [fx({ name: "A" })], effects: [fx({ name: "B", showIcon: 2 })] }).map(e => e.name).join(","),
+  "| else the applied Effects that ask for an icon:", T.shownEffects({ temporaryEffects: [], appliedEffects: [fx({ name: "Sys", showIcon: 2 }), fx({ name: "Status", statuses: new Set(["prone"]) }), fx({ name: "Never", showIcon: 0 }), fx({ name: "Off", active: false, showIcon: 2 }), fx({ name: "Plain" })] }).map(e => e.name).join(","));
+const tf = src("module/tokenfx.mjs");
+console.log("Foundry's hidden only after the layer drew:", tf.indexOf("for (const c of foundrySmall(token)) c.visible = false;") > tf.indexOf("placeLayer(token, next);"), "| the console report:", src("module/twod12.mjs").includes("tokenIcons: t =>"));

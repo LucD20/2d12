@@ -1,6 +1,6 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.627** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.627: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (391 tests, see the README; the next new test is t406). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.628** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.628: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (391 tests, see the README; the next new test is t406). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 ## THE CHECKLIST ON v0.0.624 (2026-12-03; 9 tests: 5 pass, deleted; 4 fail)
@@ -8,6 +8,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.625: `firstName`; test lingering-sentence Rev 2)** **lingering-sentence: "It looks bad with long names."**
 - [x] **(v0.0.625: a row of the 2d12 Tools drawer under Show Flanking; test cond-overlay Rev 2)** **cond-overlay: "I thought I selected the one that was with the Flanking overlay. Do the flank overlay one."** (Option B of the mockup; v0.0.622 had built A.)
 - [x] **(v0.0.625: `settingsui.mjs settingsWidth`, the rows wrap; test settings-width)** **"Still loading with a bad width"** (the settings window; v0.0.616 refit only its height).
+- [x] **(v0.0.628: the checklist on v0.0.627, cond-icons "Nothing shows on the tokens now": Foundry's icons hidden only once the layer drew, the Effects read also without temporaryEffects, `game.twod12.tokenIcons()` reports; test cond-icons Rev 4; unverified in Foundry)** **cond-icons: "Nothing shows on the tokens now".**
 - [x] **(v0.0.627: Lucas's notes on v0.0.626: the HUD's AP numbers removed, the strip beside a hovered line's AP button gone, the token's icons drawn in the system's own layer instead of a wrap of Foundry's (they came out bare); test cond-icons Rev 3, hud-range-tabs Rev 3)** **"Remove these numbers" / "a weird bar next to the button in the hud" / "THe hud broke [...] this area of the token".**
 - [x] **(v0.0.626: Lucas picked D with A; the token set with a plate, `tokenfx.mjs` lays them out; test cond-icons Rev 2)** **cond-icons: "Works, but it's very hard to see on a token. Make a few different mockups that fix this."** Mockup `foundry/mockups/token-icons/`.
 

@@ -40,9 +40,19 @@ export function tokenIconOf(img) {
   return m ? { src: `${m[1]}token/${m[2]}`, plate: false } : { src: s, plate: true };
 }
 
-/** Pure: the icons a token shows: its actor's temporary Effects with a picture, not the one Foundry draws big over it (a "defeated" overlay). */
+/** Pure: the icons a token shows: Effects with a picture, not the one Foundry draws big over it (a "defeated" overlay). */
 export function tokenIcons(effects) {
   return [...(effects ?? [])].filter(e => e?.img && !e?.flags?.core?.overlay && !e?.disabled).map(e => ({ ...tokenIconOf(e.img), n: effectNumber(e) }));
+}
+
+/** v0.0.628 (Lucas, v0.0.627: "Nothing shows on the tokens now"): the Effects a token shows, read the way that works on this Foundry: the actor's
+ *  temporaryEffects when it lists any, else its applied Effects that ask for an icon (showIcon 2, the system's; 1 a temporary one or a status). */
+export function shownEffects(actor) {
+  const list = v => { try { return v ? [...(typeof v[Symbol.iterator] === "function" ? v : Object.values(v))] : []; } catch (e) { return []; } };
+  const temp = list(actor?.temporaryEffects);
+  if (temp.length) return temp;
+  return list(actor?.appliedEffects ?? actor?.effects).filter(e => e?.active !== false && !e?.disabled
+    && (e?.showIcon === 2 || ((e?.showIcon ?? 1) === 1 && (e?.isTemporary || (e?.statuses?.size ?? e?.statuses?.length ?? 0) > 0))));
 }
 
 function badge(text, x, y, size, wide = false) {
@@ -72,25 +82,26 @@ function plate(x, y, size) {
 
 const loadTex = src => (globalThis.foundry?.canvas?.loadTexture ?? globalThis.loadTexture)?.(src);
 
-/** Foundry's own small icons are hidden (its big "defeated" overlay stays); its faint backing is not drawn. */
-function hideFoundryIcons(token) {
-  const fx = token.effects;
-  if (!fx) return;
-  for (const c of fx.children ?? []) {
-    const big = c === fx.overlay || (c.width ?? 0) >= (token.w ?? 100) * 0.5;
-    if (!big) c.visible = false;
-  }
-}
+/** Foundry's own small icons (its big "defeated" overlay excepted). */
+const foundrySmall = token => (token.effects?.children ?? []).filter(c => !(c === token.effects.overlay || (c.width ?? 0) >= (token.w ?? 100) * 0.5));
+const told = new Set();
+/** Once per token and reason, in the console: why the system's icons are not drawn (Foundry's are then left as they are). */
+const tell = (token, why) => { const k = `${token.id}:${why}`; if (told.has(k)) return; told.add(k); console.warn(`twod12 | token icons: ${token.name}: ${why}; Foundry's icons kept`); };
 
-/** Draws one token's icons (again only when what it shows changed). */
+/** Draws one token's icons (again only when what it shows changed). Foundry's small icons are hidden only once this layer has drawn them. */
 export async function drawTokenIcons(token) {
   if (!token || token.destroyed || !globalThis.PIXI) return;
-  hideFoundryIcons(token);
-  const icons = tokenIcons(token.actor?.temporaryEffects);
-  const gs = canvas?.dimensions?.size ?? 100, w = token.w ?? gs, h = token.h ?? gs, size = Math.round(gs / 4);
-  const key = JSON.stringify([w, h, size, icons]);
+  const icons = tokenIcons(shownEffects(token.actor));
+  const theirs = foundrySmall(token);
   let layer = (token.children ?? []).find(c => c.name === LAYER);
-  if (layer && !layer.destroyed && layer._twod12Key === key) { placeLayer(token, layer); return; }
+  if (!icons.length) {
+    if (layer) { token.removeChild(layer); layer.destroy({ children: true }); }
+    if (theirs.some(c => c.visible !== false)) tell(token, `Foundry draws ${theirs.length} icon(s) but no Effect with a picture was found on the actor`);
+    return;
+  }
+  const gs = canvas?.dimensions?.size ?? 100, w = token.w || gs, h = token.h || gs, size = Math.round(gs / 4);
+  const key = JSON.stringify([w, h, size, icons]);
+  if (layer && !layer.destroyed && layer._twod12Key === key) { placeLayer(token, layer); for (const c of theirs) c.visible = false; return; }
   const gen = (token._twod12FxGen ?? 0) + 1;
   token._twod12FxGen = gen;
   const { slots, more } = effectSlots(icons.length, { w, h, size });
@@ -114,16 +125,28 @@ export async function drawTokenIcons(token) {
   layer = (token.children ?? []).find(c => c.name === LAYER);
   if (layer) { token.removeChild(layer); layer.destroy({ children: true }); }
   placeLayer(token, next);
+  if (!next.parent || !next.children.length) { tell(token, "the layer could not be placed"); return; }
+  for (const c of foundrySmall(token)) c.visible = false;
 }
 /** Just above Foundry's icon container (so the health bar's state overlay, under it, stays under the icons too). */
 function placeLayer(token, layer) {
   const at = token.effects ? token.children.indexOf(token.effects) : -1;
   if (layer.parent !== token) { if (at >= 0) token.addChildAt(layer, at + 1); else token.addChild(layer); }
   layer.position.set(0, 0);
-  layer.visible = token.effects?.visible ?? true;
+  layer.visible = true;
 }
 
 const redrawActor = actor => { for (const t of actor?.getActiveTokens?.() ?? []) drawTokenIcons(t).catch(e => console.warn("twod12 | token icons", e)); };
+
+/** v0.0.628: game.twod12.tokenIcons() in the console (F12), with a token selected: what the system and Foundry each draw on it. */
+export function tokenIconsInfo(token = canvas?.tokens?.controlled?.[0]) {
+  if (!token) return "Select a token first.";
+  const layer = (token.children ?? []).find(c => c.name === LAYER);
+  const fx = shownEffects(token.actor);
+  return { token: token.name, foundryVersion: game.version, temporaryEffects: [...(token.actor?.temporaryEffects ?? [])].length, effectsFound: fx.map(e => `${e.name} (${e.img})`),
+    foundryIcons: (token.effects?.children ?? []).map(c => `${c.constructor?.name} ${Math.round(c.width ?? 0)}px visible:${c.visible}`),
+    layer: layer ? { children: layer.children.length, index: token.children.indexOf(layer), effectsIndex: token.children.indexOf(token.effects), visible: layer.visible, worldVisible: layer.worldVisible } : "none" };
+}
 
 export function registerTokenFx() {
   // after any refresh of a token (Foundry's own icons drawn again, a resize, a move): hide Foundry's, draw ours when what they show changed
