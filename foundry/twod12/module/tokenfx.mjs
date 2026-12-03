@@ -1,10 +1,19 @@
-// v0.0.626 (Lucas, cond-icons: "very hard to see on a token"; he picked mockup foundry/mockups/token-icons "D with A"): the token's condition icons,
-// laid out by the system. Each icon is the token set's file (a dark plate, tools/gen-condition-icons.mjs), a quarter of a square wide; the first ones
-// go down the token's left side, the next down its right side (never across the face); past what both sides hold, the last plate reads "+N".
-// A condition with a value shows it in a small square on the plate's corner. Foundry's own faint backing is not drawn. Wraps Token#_refreshEffects.
+// The token's condition icons, drawn by the system in a layer of its own (Lucas's mockup foundry/mockups/token-icons, "D with A", v0.0.626).
+// v0.0.627 (Lucas, v0.0.626 report: the icons came out bare and in Foundry's column; "this area of the token always takes awhile to get right"):
+// v0.0.626 rewrote Foundry's own icon sprites inside Token#_refreshEffects, which depends on how V14 builds them. Now Foundry's icons are only hidden,
+// and this layer draws the token's Effects itself from the actor, after every refresh of the token (the refreshToken hook), so nothing of Foundry's
+// layout is relied on. What else draws on a token (read before changing this area):
+//   - healthbar.mjs: the HP bar (Token#_drawBar) and the state overlay (the rim and the DEAD / Bloodied ribbon), put BELOW token.effects;
+//   - mark.mjs: the Quarry / Judge ring with its badge on the bottom right ("twod12-quarry");
+//   - condline.mjs: the Show Conditions plates under the name ("twod12-condline");
+//   - Foundry: the ring, the name plate, the target pips, the overlay icon of a "defeated" Effect (kept: it is Foundry's own, drawn big).
+// Each icon is the token set's file (a dark plate, tools/gen-condition-icons.mjs); a condition still pointing at the line set (an older world) is
+// read from the token set too; any other picture gets a plate drawn here. A quarter of a square wide; the first ones go down the token's left side,
+// the next down its right side (never across the face); past what both sides hold, the last plate reads "+N". A condition with a value shows it in
+// a small square on the plate's corner.
 import { UI_HEX } from "./config.mjs";
 
-const NUMS = "twod12-fxnums";
+const LAYER = "twod12-fxicons";
 const hex = s => Number.parseInt(String(s).replace("#", ""), 16);
 
 /**
@@ -24,26 +33,27 @@ export function effectNumber(e) {
   return Number.isFinite(v) && v > 0 ? String(v) : "";
 }
 
-const srcOf = sprite => String(sprite?.texture?.baseTexture?.resource?.src ?? sprite?.texture?.source?.resource?.src ?? sprite?.texture?.baseTexture?.cacheId ?? sprite?.texture?.source?.label ?? "");
-/** The Effect each icon stands for, matched by its picture, in order (an icon with no match gets none). */
-function effectsOfIcons(token, icons) {
-  const left = [...(token.actor?.temporaryEffects ?? [])].filter(e => e?.img);
-  return icons.map(sp => {
-    const src = decodeURIComponent(srcOf(sp));
-    const k = left.findIndex(e => src && src.endsWith(String(e.img)));
-    return k < 0 ? null : left.splice(k, 1)[0];
-  });
+/** Pure: the picture a token shows for an Effect's img: a system condition always from the token set (it has its plate); else the img itself. */
+export function tokenIconOf(img) {
+  const s = String(img ?? "");
+  const m = s.match(/^(.*systems\/twod12\/icons\/conditions\/)(?:token\/)?([^/]+\.svg)$/);
+  return m ? { src: `${m[1]}token/${m[2]}`, plate: false } : { src: s, plate: true };
 }
 
-function badge(PIXIx, text, x, y, size, wide = false) {
-  const g = new PIXIx.Container();
+/** Pure: the icons a token shows: its actor's temporary Effects with a picture, not the one Foundry draws big over it (a "defeated" overlay). */
+export function tokenIcons(effects) {
+  return [...(effects ?? [])].filter(e => e?.img && !e?.flags?.core?.overlay && !e?.disabled).map(e => ({ ...tokenIconOf(e.img), n: effectNumber(e) }));
+}
+
+function badge(text, x, y, size, wide = false) {
+  const g = new PIXI.Container();
   const fs = Math.max(7, Math.round(size * 0.38)), bw = wide ? size * 0.62 : size * 0.42, bh = size * 0.42;
-  const bg = new PIXIx.Graphics();
+  const bg = new PIXI.Graphics();
   bg.lineStyle?.(Math.max(1, size * 0.03), hex(UI_HEX.ruleGold), 1);
   bg.beginFill?.(hex(UI_HEX.bg), 1);
   bg.drawRoundedRect?.(0, 0, bw, bh, Math.max(1, size * 0.06));
   bg.endFill?.();
-  const PT = globalThis.foundry?.canvas?.containers?.PreciseText ?? globalThis.PreciseText ?? PIXIx.Text;
+  const PT = globalThis.foundry?.canvas?.containers?.PreciseText ?? globalThis.PreciseText ?? PIXI.Text;
   const t = new PT(text, { fontFamily: '"Source Sans 3", system-ui, sans-serif', fontSize: fs, fontWeight: "700", fill: hex(UI_HEX.ink) });
   t.anchor?.set?.(0.5, 0.5);
   t.position.set(bw / 2, bh / 2);
@@ -51,49 +61,75 @@ function badge(PIXIx, text, x, y, size, wide = false) {
   g.position.set(x + size - bw * 0.78, y + size - bh * 0.78);
   return g;
 }
-
-/** Lays out one token's icons (after Foundry's own pass). */
-export function layoutTokenEffects(token) {
-  const fx = token?.effects, PIXIx = globalThis.PIXI;
-  if (!fx || !PIXIx) return;
-  const old = (token.children ?? []).find(c => c.name === NUMS);
-  if (old) { token.removeChild(old); old.destroy({ children: true }); }
-  const icons = (fx.children ?? []).filter(c => c !== fx.bg && c !== fx.overlay && c.name !== NUMS);
-  fx.bg?.clear?.();   // the plates are in the files: no backing
-  if (!icons.length) return;
-  const gs = canvas?.dimensions?.size ?? 100;
-  const { size, slots, more } = effectSlots(icons.length, { w: token.w ?? gs, h: token.h ?? gs, size: Math.round(gs / 4) });
-  const nums = new PIXIx.Container();
-  nums.name = NUMS; nums.eventMode = "none";
-  nums.position.set(fx.x ?? 0, fx.y ?? 0);
-  const of = effectsOfIcons(token, icons);
-  icons.forEach((sp, i) => {
-    const at = slots[i];
-    if (!at) { sp.visible = false; return; }
-    sp.visible = true;
-    sp.width = sp.height = size;
-    sp.position.set(at.x, at.y);
-    const last = more && i === slots.length - 1;
-    const n = last ? `+${more}` : effectNumber(of[i]);
-    if (n) nums.addChild(badge(PIXIx, n, at.x, at.y, size, n.length > 1));
-  });
-  token.addChild(nums);
+function plate(x, y, size) {
+  const g = new PIXI.Graphics();
+  g.lineStyle?.(Math.max(1, size * 0.04), hex(UI_HEX.ruleGold), 1);
+  g.beginFill?.(hex(UI_HEX.bg), 1);
+  g.drawRoundedRect?.(x + 0.5, y + 0.5, size - 1, size - 1, Math.max(1, size * 0.1));
+  g.endFill?.();
+  return g;
 }
 
+const loadTex = src => (globalThis.foundry?.canvas?.loadTexture ?? globalThis.loadTexture)?.(src);
+
+/** Foundry's own small icons are hidden (its big "defeated" overlay stays); its faint backing is not drawn. */
+function hideFoundryIcons(token) {
+  const fx = token.effects;
+  if (!fx) return;
+  for (const c of fx.children ?? []) {
+    const big = c === fx.overlay || (c.width ?? 0) >= (token.w ?? 100) * 0.5;
+    if (!big) c.visible = false;
+  }
+}
+
+/** Draws one token's icons (again only when what it shows changed). */
+export async function drawTokenIcons(token) {
+  if (!token || token.destroyed || !globalThis.PIXI) return;
+  hideFoundryIcons(token);
+  const icons = tokenIcons(token.actor?.temporaryEffects);
+  const gs = canvas?.dimensions?.size ?? 100, w = token.w ?? gs, h = token.h ?? gs, size = Math.round(gs / 4);
+  const key = JSON.stringify([w, h, size, icons]);
+  let layer = (token.children ?? []).find(c => c.name === LAYER);
+  if (layer && !layer.destroyed && layer._twod12Key === key) { placeLayer(token, layer); return; }
+  const gen = (token._twod12FxGen ?? 0) + 1;
+  token._twod12FxGen = gen;
+  const { slots, more } = effectSlots(icons.length, { w, h, size });
+  const texs = await Promise.all(icons.slice(0, slots.length).map(i => Promise.resolve(loadTex(i.src)).catch(() => null)));
+  if (token.destroyed || token._twod12FxGen !== gen) return;   // a later draw won
+  const next = new PIXI.Container();
+  next.name = LAYER; next.eventMode = "none"; next._twod12Key = key;
+  slots.forEach((at, i) => {
+    const icon = icons[i], tex = texs[i];
+    if (icon.plate || !tex) next.addChild(plate(at.x, at.y, size));
+    if (tex) {
+      const sp = new PIXI.Sprite(tex), inset = icon.plate ? Math.max(2, Math.round(size * 0.12)) : 0;
+      sp.width = sp.height = size - inset * 2;
+      sp.position.set(at.x + inset, at.y + inset);
+      next.addChild(sp);
+    }
+    const last = more && i === slots.length - 1;
+    const n = last ? `+${more}` : icon.n;
+    if (n) next.addChild(badge(n, at.x, at.y, size, n.length > 1));
+  });
+  layer = (token.children ?? []).find(c => c.name === LAYER);
+  if (layer) { token.removeChild(layer); layer.destroy({ children: true }); }
+  placeLayer(token, next);
+}
+/** Just above Foundry's icon container (so the health bar's state overlay, under it, stays under the icons too). */
+function placeLayer(token, layer) {
+  const at = token.effects ? token.children.indexOf(token.effects) : -1;
+  if (layer.parent !== token) { if (at >= 0) token.addChildAt(layer, at + 1); else token.addChild(layer); }
+  layer.position.set(0, 0);
+  layer.visible = token.effects?.visible ?? true;
+}
+
+const redrawActor = actor => { for (const t of actor?.getActiveTokens?.() ?? []) drawTokenIcons(t).catch(e => console.warn("twod12 | token icons", e)); };
+
 export function registerTokenFx() {
-  Hooks.once("setup", () => {
-    const proto = CONFIG.Token?.objectClass?.prototype ?? foundry.canvas?.placeables?.Token?.prototype;
-    const orig = proto?._refreshEffects;
-    if (typeof orig !== "function") { console.warn("twod12 | token icons: Token#_refreshEffects not found; Foundry's layout kept"); return; }
-    proto._refreshEffects = function (...args) {
-      const out = orig.apply(this, args);
-      try { layoutTokenEffects(this); } catch (e) { console.warn("twod12 | token icons", e); }
-      return out;
-    };
-  });
-  // a value changed (Vulnerable 1 to 2) keeps the same picture: its token lays its icons out again, so the number follows
-  Hooks.on("updateActiveEffect", e => {
-    const actor = e?.parent?.documentName === "Actor" ? e.parent : null;
-    for (const t of actor?.getActiveTokens?.() ?? []) { try { t.renderFlags?.set?.({ refreshEffects: true }); } catch (err) { /* none */ } }
-  });
+  // after any refresh of a token (Foundry's own icons drawn again, a resize, a move): hide Foundry's, draw ours when what they show changed
+  Hooks.on("refreshToken", t => { drawTokenIcons(t).catch(e => console.warn("twod12 | token icons", e)); });
+  Hooks.on("canvasReady", () => { for (const t of canvas.tokens?.placeables ?? []) drawTokenIcons(t).catch(() => {}); });
+  for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
+    Hooks.on(h, e => { const a = e?.parent?.documentName === "Actor" ? e.parent : null; if (a) queueMicrotask(() => redrawActor(a)); });
+  }
 }

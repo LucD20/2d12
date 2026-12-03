@@ -23,10 +23,10 @@ differ):
 
 ## The HUD
 
-### hud-range-tabs · v0.0.625 · The HUD's lines show the Distance
-Rev: 2
-Do: Select **Aveline** and look at the HUD's Actions tab (Judge, Smite, Lay On Hands), then the Basic tab; hover a line.
-Expect: Each line shows its Distance in small grey at the right, before its AP ("1 sq.  0/1"; a Weapon Action its weapon's Range; Self where the card says Self); hovering the line shows its AP buttons in their place, as before. The tabs read only their names.
+### hud-range-tabs · v0.0.627 · The HUD's lines: the Distance, no AP number
+Rev: 3
+Do: Select the **Orc Warrior** and look at the HUD's Actions tab (Barbed Javelin, Hamstringing Axe, Cleaving Arc), then select **Aveline** and look at her Actions tab; hover a line, then a line with two Versions (Smite).
+Expect: Each line shows only its name and its Distance in small grey at the right ("6 sq.", "Reach (1)"); no AP number after it. Hovering a line shows its AP buttons in the Distance's place, with no dark strip beside the first button. The tabs read only their names.
 ## Starting a combat
 
 ## The roll dialog
@@ -35,10 +35,10 @@ Expect: Each line shows its Distance in small grey at the right, before its AP (
 
 ## Conditions and their Tiers
 
-### cond-icons · v0.0.626 · The conditions' icons on a token
-Rev: 2
-Do: In a new world, put Vulnerable 2, Prone, Slowed 2 and Lingering on the **Orc Warrior**, then four more (Dazed, Taunted, Blinded, Sickened), then Hindered and Immobilized. Look at the token on the map, zoomed in and out. Then change Vulnerable 2 to 3.
-Expect: Each icon is a dark square with a light line, a quarter of the token's width, readable on the grey map. The first four go down the left side, the next four down the right side; with ten, the last square reads "+3". Vulnerable and Slowed show their number in a small square on the corner, and it follows the change to 3. The column beside the chat and the sheet still show the plain line icons.
+### cond-icons · v0.0.627 · The conditions' icons on a token
+Rev: 3
+Do: In a new world, put Vulnerable 2, Prone, Slowed 2 and Lingering on the **Orc Warrior**, then four more (Dazed, Taunted, Blinded, Sickened), then Hindered and Immobilized. Look at the token on the map, zoomed in and out. Then change Vulnerable 2 to 3, drop the Orc Warrior to 0 HP and mark it Dead, and move it.
+Expect: Each icon is a dark square with a thin bronze edge and a light line (also in a world made before v0.0.626), a quarter of the token's width, readable on the grey map. The first four go down the left side, the next four down the right side; with ten, the last square reads "+3". Vulnerable and Slowed show their number in a small square on the corner, and it follows the change to 3. Dead keeps the DEAD ribbon and its skull plate; the icons move with the token and stay above the red rim. No line "twod12 | token icons" in the console (F12). The column beside the chat and the sheet still show the plain line icons.
 ### lingering-sentence · v0.0.625 · The Lingering window with a long name
 Rev: 2
 Do: Select **Aveline**, open Foundry's token HUD (right-click the token), and put Lingering on her from the conditions.

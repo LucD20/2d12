@@ -750,12 +750,6 @@
   line-height: 1.1;
 }
 .twod12-hud .hb-ln > .r { display: none; }
-.twod12-hud .h3-ap {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--ui-faint);
-  flex: none;
-}
 .twod12-hud .h3-esc {
   font-size: 9.5px;
   font-weight: 700;
@@ -765,22 +759,19 @@
   padding: 0 3px;
   flex: none;
 }
+/* v0.0.627 (Lucas, v0.0.626 report: "a weird bar next to the button"): the stamps take the Distance's place in the line on a hover, with no strip of
+   their own (the strip was the panel's color over the hovered line's) */
 .twod12-hud .hb-ln:not(.pass) > .hb-sts {
-  position: absolute;
-  right: 2px;
-  top: 50%;
-  transform: translateY(-50%);
   display: none;
   align-items: center;
   gap: 3px;
-  background: var(--ui-panel);
+  margin-left: auto;
   padding-left: 6px;
-  z-index: 1;
+  flex: none;
 }
 .twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .hb-sts { display: inline-flex; }
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-ap,
 .twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-dist,
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-esc { visibility: hidden; }
+.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-esc { display: none; }
 /* v0.0.625 (Lucas, hud-range-tabs): an Action's Distance on its line, before its AP, in the AP's quiet ink */
 .twod12-hud .h3-dist {
   margin-left: auto;
@@ -1476,7 +1467,6 @@
 }
 /* v0.0.591 (G11 / P17 B, Lucas: "the glow like P18, since granted actions are used immediately"): the same pulse; its gold bar kept */
 .twod12-hud .hb-gr.glow { animation: twod12-sit-pulse 1.6s ease-in-out infinite; }
-.twod12-hud .hb-gr .hb-ln > .h3-ap,
 .twod12-hud .hb-gr .hb-ln > .h3-esc { display: none; }
 .twod12-hud .hb-gr .hb-ln:not(.pass) > .hb-sts {
   position: static;

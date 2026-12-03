@@ -6,3 +6,6 @@ values: 2 "" ""
 the token set: 31 files, each a plate and the line: true | the same pictures as the line set: true
 the sheets draw the line: true
 the statuses and the compendium read the token set: true | wired: true
+a line-set condition reads the token set: {"src":"systems/twod12/icons/conditions/token/prone.svg","plate":false} | token set: {"src":"systems/twod12/icons/conditions/token/prone.svg","plate":false} | other art gets a plate: {"src":"icons/svg/fire.svg","plate":true}
+icons shown: [{"src":"systems/twod12/icons/conditions/token/vulnerable.svg","plate":false,"n":"2"}]
+no wrap of Foundry's layout: true | drawn on refreshToken: true

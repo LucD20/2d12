@@ -22,3 +22,8 @@ console.log("the token set:", files.length, "files, each a plate and the line:",
 const U = await import(ROOTURL + "module/util.mjs");
 console.log("the sheets draw the line:", U.glyphStyle("systems/twod12/icons/conditions/token/prone.svg").includes("icons/conditions/prone.svg"));
 console.log("the statuses and the compendium read the token set:", src("module/twod12.mjs").includes("icons/conditions/token/${id}.svg") && src("tools/content.mjs").includes("icons/conditions/token/${id}.svg"), "| wired:", src("module/twod12.mjs").includes("registerTokenFx();"));
+// v0.0.627 (Lucas, v0.0.626 report: the icons came out bare, in Foundry's column): the system draws them in a layer of its own from the actor's
+// Effects; Foundry's sprites are only hidden (no wrap of Token#_refreshEffects); a condition on the line set (an older world) reads the token set
+console.log("a line-set condition reads the token set:", JSON.stringify(T.tokenIconOf("systems/twod12/icons/conditions/prone.svg")), "| token set:", JSON.stringify(T.tokenIconOf("systems/twod12/icons/conditions/token/prone.svg")), "| other art gets a plate:", JSON.stringify(T.tokenIconOf("icons/svg/fire.svg")));
+console.log("icons shown:", JSON.stringify(T.tokenIcons([{ img: "systems/twod12/icons/conditions/vulnerable.svg", flags: { twod12: { value: 2 } } }, { img: "systems/twod12/icons/conditions/token/dead.svg", flags: { core: { overlay: true } } }, { img: "" }, { img: "icons/svg/fire.svg", disabled: true }])));
+console.log("no wrap of Foundry's layout:", !src("module/tokenfx.mjs").includes("prototype._refreshEffects ="), "| drawn on refreshToken:", src("module/tokenfx.mjs").includes('Hooks.on("refreshToken"'));

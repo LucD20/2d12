@@ -10,6 +10,6 @@ the dock shows it on hover: true | its look: true
 the Map Overlays rows: Line of Effect & Cover | Weapon Range & Reach | Show Flanking | Show Conditions (on) | Light Levels Overlay | no button of its own: true | off at first: false
 Alt no longer draws it: true | the drag preview keeps Alt: true
 --- v0.0.625 (the checklist on v0.0.624): the HUD's Distance on its own label, the Lingering window's first name, the settings window's width
-<div class="hb-ln" data-item-id="j" data-hud="line" draggable="true"><b>Judge</b><span class="h3-dist">6 sq.</span><span class="h3-ap">0/1</span>…
+<div class="hb-ln" data-item-id="j" data-hud="line" draggable="true"><b>Judge</b><span class="h3-dist">6 sq.</span>…
 the roll line no longer carries it: true | the window names her first name: true
 settings width: 779 on 1920: 900 | 1000 kept: 1000 | a small screen: 760

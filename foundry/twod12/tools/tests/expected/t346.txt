@@ -45,7 +45,7 @@ Next: <b>Strafe</b>, you Advance. (+1) | Next: <b>Evade</b>
 the CSS: one shown, the rest wait; the urgent band out of the scroll: true
 --- (5) G11 to G14
 Granted: |Interact|0 AP|Use| | reads Use: true | its aria-label keeps the cost: true
-two Versions keep their stamps: |Shot|1/2|1|2 AP|
+two Versions keep their stamps: |Shot|1|2 AP|
 Prone: Stand · 1 AP (filled), Crawl 1 · 1 AP (outlined), Crawl 3 · 2 AP (outlined), Break Free · 1 AP (filled) | in order, no spacer: true
 the Crawls outlined in hud.mjs: true
 Marks: |Marks|by you · 1|Orc Warrior|Judged|✕| | the word plain text: true

@@ -78,7 +78,8 @@ export function lineHtml(l) {
   const cls = ["hb-ln", l.used ? "used" : "", l.pass ? "pass" : "", l.ready ? "ready" : "", l.dim ? "dim" : ""].filter(Boolean).join(" ");
   // v0.0.393 (Lucas: "difficult to see what has been used"): a used Action shows the word, not struck stamps; its name is struck through
   const stamps = l.pass ? `<span class="hb-pv">${esc(l.state ?? "")}</span>` : `${l.used ? '<span class="hb-pv used">used</span>' : ""}${(l.stamps ?? []).map(stamp).join("")}`;   // v0.0.453: a used one keeps its stamps (struck, clickable)
-  const apHint = l.escTag ? `<span class="h3-esc">${esc(l.escTag)}</span>` : ((l.stamps ?? []).length ? `<span class="h3-ap">${esc((l.stamps ?? []).map(s => String(s.label).replace(/\s*AP$/, "")).join("/"))}</span>` : "");
+  // v0.0.627 (Lucas, v0.0.626 report: "Remove these numbers"): no AP hint on the line; its stamps show on a hover
+  const apHint = l.escTag ? `<span class="h3-esc">${esc(l.escTag)}</span>` : "";
   // v0.0.625 (Lucas, hud-range-tabs: "Still dont show distance"): the line's roll text is hidden (.r), so the Distance has its own label
   const dist = l.dist ? `<span class="h3-dist">${esc(l.dist)}</span>` : "";
   return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.pass ? "" : ` data-hud="line"${l.id ? ' draggable="true"' : ""}`}><b>${esc(l.name)}</b>${dist}${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
@@ -223,7 +224,7 @@ export function rxGroupHtml(g) {
 export function grantLineHtml(l) {
   const st = l.stamps ?? [];
   if (st.length !== 1 || l.pass) return lineHtml(l);
-  return lineHtml(l).replace(/<span class="h3-ap">[^<]*<\/span>/, `<span class="free">${esc(st[0].label)}</span>`).replace(/(<button type="button" class="hb-st[^>]*>)[^<]*(<\/button>)/, "$1Use$2");
+  return lineHtml(l).replace(/(<span class="hb-sts">)/, `<span class="free">${esc(st[0].label)}</span>$1`).replace(/(<button type="button" class="hb-st[^>]*>)[^<]*(<\/button>)/, "$1Use$2");
 }
 
 export function rightHtml(s = {}) {
