@@ -10,6 +10,7 @@ What Claude found when Lucas asked for research outside the project (other games
 
 | File | Topic | Last researched | Used for |
 |---|---|---|---|
+| [skill-talents.md](skill-talents.md) | **Skill feats, perks and out-of-combat picks:** what they contain in Pathfinder 2e (234 skill feats read from Archives of Nethys), Draw Steel (all 47 perks), D&D 5e and 2024, 13th Age, Daggerheart, Savage Worlds, Genesys, Blades, Cypher, Dungeon World, Burning Wheel, GUMSHOE and others; **nineteen shapes** a pick takes, each with its reception and whether it passes T1 and T19; why out-of-combat picks go unused (no counted data exists); skill list sizes and how the number grows apart from picks; twelve shapes a Skill Talent could take and a 14-line checklist. Raw notes in `raw/` | 2026-12-03 | The Skills pass: what a Skill Talent can be (T1, T19) |
 | [initiative.md](initiative.md) | Initiative: popcorn, side initiative with chosen order, the zipper (from memory, no page opened) | 2026-11-30 | Lucas's question after playtest 19 (`playtest-19.md` section 4) |
 | [tactical-combat.md](tactical-combat.md) | Tactical combat: forced movement, riders, defenders, Reactions, passives, cinematic moments | 2026-11-13 | The Paladin's Stage 0 audit (card sessions, MASTER-PLAN item 5) |
 | [movement-positioning.md](movement-positioning.md) | Movement: a safe step, movement given to an ally, a move bundled into an Action, split or unsplit movement | 2026-11-14 | The Card Workbench analyses (granted Evade, "Setup: Advance 3"); the Advance rule change |
