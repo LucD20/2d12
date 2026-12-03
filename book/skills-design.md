@@ -78,3 +78,5 @@ Claude's proposal: 4 points at level 1 (no skill above +2), 1 point at each odd 
 ## 9. The skill list (open)
 
 **Lucas, 2026-12-03, on Claude's first draft (12 skills + Knowledge, each Attribute exactly six times):** "We need skills to fill the arcana, esoteric and religion one, we cant leave these for magic only. Endurance also feels more like a save than a skill. Investigation and perception suffer the problem of overlapping. [...] But yes, the array is good, each attribute showing exactly 6 times." **Kept:** every Attribute appears in exactly six skills' pairs. The earlier lists: `roleplay-skills.md` proposal 7 (11 skills, one Attribute each, never decided) and the old MASTER-PLAN's "16 skills, 4 per Attribute" (no list). Research sent to Fable the same day: `research/skill-lists.md`.
+
+**General knowledge (Lucas, 2026-12-03): "General knowledge, which isnt a skill but can be asked, is a simple Mind roll."** What anyone might know (no skill's field, no Knowledge subject) is a Mind Check, with no skill points added. The research and its three candidate lists: `research/skill-lists.md` (Fable's pick, list B: every pair of Attributes used exactly twice).
