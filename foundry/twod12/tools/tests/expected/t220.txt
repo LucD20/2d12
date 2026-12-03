@@ -3,7 +3,7 @@ Lingering   item | valued: false | flags: - | linked: - | rules: moment
 Blinded     item | valued: false | flags: - | linked: - | rules: sense
 Dazed       item | valued: true | flags: loseAp | linked: - | rules: ap
 Daunted     item | valued: false | flags: whileSeen, endsWithOrigin | linked: - | rules: act, limit
-Grabbed     item | valued: false | flags: endsWithOrigin | linked: Immobilized, Vulnerable | rules: grant, grant, core
+Grabbed     item | valued: false | flags: endsWithOrigin | linked: Immobilized, Vulnerable | rules: grant, grant, grant, core
 Sickened    item | valued: true | flags: - | linked: - | rules: act, limit
 Staggered   item | valued: false | flags: noReactions | linked: - | rules: limit
 Taunted     item | valued: false | flags: endsWithOrigin | linked: - | rules: act(notorigin)

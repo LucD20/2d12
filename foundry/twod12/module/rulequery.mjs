@@ -285,6 +285,37 @@ export function rulesOfKind(actor, kind, opts = {}) {
 }
 
 /**
+ * v0.0.632 (I4, Lucas 2026-12-03, steps 1 and 3): the Actions the creature is offered now, for the HUD's Situational tab: each active `grant`
+ * rule with `amode: "offers"` (Prone: Stand and Crawl), and Shake Off for each applied Effect whose Ends is a Shake Off Save (implied, no rule).
+ * One entry an Action, whatever offers it: [{ key, uuid, name, causes: [{ name, kind }] }], in the order first offered. Pure over the actor.
+ */
+export const causeName = e => String(e?.name ?? "").replace(/^\s*Effect:\s*/i, "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+const causeKind = e => (e?.passive ? ({ feature: "Feature", talent: "Talent", action: "Action", species: "Species", weapon: "Weapon", armor: "Armor", gear: "Gear" }[e.itemType] ?? "Feature")
+  : (e?.statuses?.size || flagOf(e, "source")?.isCondition || e?.system?.isCondition ? "Condition" : "Effect"));
+export function offersOf(actor, opts = {}) {
+  const out = new Map();
+  const add = (name, uuid, e) => {
+    const key = String(name || uuid || "").trim().toLowerCase();
+    if (!key) return;
+    const o = out.get(key) ?? { key, uuid: uuid || "", name: name || "", causes: [] };
+    if (!o.uuid && uuid) o.uuid = uuid;
+    const c = { name: causeName(e), kind: causeKind(e) };
+    if (c.name && !o.causes.some(x => x.name === c.name)) o.causes.push(c);
+    out.set(key, o);
+  };
+  for (const { rule: r, effect: e } of rulesOfKind(actor, "grant", opts)) {
+    if (r.itemType !== "action" || r.amode !== "offers" || r.when !== "lasts") continue;
+    add(String(r.itemName ?? "").trim(), String(r.item ?? "").trim(), e);
+  }
+  for (const e of activeEntries(actor, opts)) {
+    if (e?.passive) continue;   // an applied Effect, not an item's passive
+    const en = effectEnds(e);
+    if (en.save?.on && en.save.when === "shakeOff") add("Shake Off", "", e);
+  }
+  return [...out.values()];
+}
+
+/**
  * v0.0.612 (Sorcerer S31): the active `moment` rules with the trigger "afterAction" that answer this use of an Action
  * (use: { traits, ap, basicKey }; fxrules.mjs afterActionMatches). Returns rulesOfKind's entries.
  */
@@ -389,7 +420,7 @@ export function effectPolarity(effect) {
         else if (["heal", "guard", "escalation"].includes(r.do)) buff++;
         break;
       case "grant":
-        if (r.itemType === "action") buff++;
+        if (r.itemType === "action" && r.amode !== "offers") buff++;   // v0.0.632: an offer is no buff (Prone stays a debuff)
         break;
       case "modact":
         buff++;

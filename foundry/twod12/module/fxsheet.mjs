@@ -270,7 +270,7 @@ function grantPane(r, m) {
   }
   rows.push(["When", seg("when", r.when, isA ? WHEN_A : WHEN_FX, "g")]);
   if (isA) {
-    if (r.when === "lasts") rows.push(["Gives", seg("amode", r.amode, [["has", "The Action"], ["uses", "Uses of it"]], "w")]);
+    if (r.when === "lasts") rows.push(["Gives", seg("amode", r.amode, [["has", "The Action"], ["uses", "Uses of it"], ["offers", "Offers it"]], "w")]);
     if (r.amode === "uses" || r.when !== "lasts") {
       rows.push(["Uses", `${step("uses", r.uses, 1, 9)} <span class="fr-m">uses for</span> ${step("ap", r.ap, 0, 4)} <span class="fr-m">AP</span>`]);
       if (r.when === "lasts") {
@@ -298,7 +298,7 @@ function grantPane(r, m) {
   }
   let msg = "";
   if (r.when !== "lasts") msg = grid([["Message", `${tog("msg.on", r.msg.on, "Post to chat")}${r.msg.on ? ` ${seg("msg.to", r.msg.to, [["owners", "Owners and GM"], ["all", "Everyone"]])}` : ""}`], r.msg.on ? ["", text("msg.text", r.msg.text, isA ? "What the message says (the Action comes as a button)" : "What the message says", "wide")] : null]);
-  const note = isA ? (r.amode === "has" && r.when === "lasts" ? "The creature has the Action (the sheet's Granted section) while this effect lasts." : "Granted uses don't count toward the Action's Frequency or the 3 Strikes; 0 AP is free.")
+  const note = isA ? (r.amode === "offers" ? "The Situational tab shows the Action's buttons while this effect lasts (an Action the creature already has; it is off if the creature lacks it)." : r.amode === "has" && r.when === "lasts" ? "The creature has the Action (the sheet's Granted section) while this effect lasts." : "Granted uses don't count toward the Action's Frequency or the 3 Strikes; 0 AP is free.")
     : r.when === "lasts" ? "This creature has it; it ends with this effect." : r.when === "damage" ? "The damaged creature gains it, with its own duration." : "This creature gains it each time, with its own duration.";
   return head + grid(rows) + riders + msg + help(note);
 }

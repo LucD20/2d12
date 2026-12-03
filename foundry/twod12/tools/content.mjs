@@ -77,7 +77,8 @@ cond("Hindered", CI("hindered"), "<p>Your Speed is halved, rounded down.</p>", [
 cond("Immobilized", CI("immobilized"), "<p>You can't use Move Actions or Evade. Unless otherwise specified, you can remove Immobilized by spending 1 AP [Move] and meeting the Action DC of the Action that Immobilized you (11 + the Modifier it used) with a Body or Instinct Check: the one Move Action you can use while Immobilized (the Break Free Basic Action).</p>", [
   rSpeed("set", "0"),
   { kind: "limit", blockDrag: true, blockActions: { on: true, traits: ["move"], basic: ["safeMovement"], exceptBasic: ["breakFree"] } },
-  { kind: "core", behavior: "forcedMoveLock" }
+  { kind: "core", behavior: "forcedMoveLock" },
+  { kind: "grant", itemType: "action", item: uuidOf("actions", "Break Free"), itemName: "Break Free", amode: "offers", when: "lasts" }   // v0.0.632 (I4): the Situational tab offers Break Free
 ]);
 cond("Leaning", CI("leaning"), "<p>You calculate cover from one of your corners instead of the center, and your own cover is reduced by 1 level (Total → High → Medium → Low → none: leaning out of Total cover, you can be targeted). Click a corner of your square on the map to lean toward it: your token peeks out a little past it, unless a wall is in the way. It ends at the end of your turn, or when you stop Leaning (at any time on your turn, at no cost).</p>", [
   { kind: "core", behavior: "cornerPeek" }
@@ -86,7 +87,8 @@ cond("Prone", CI("prone"), "<p>Melee Actions against you gain 1 Field Boon, and 
   rAgainst(1, 0, ["melee"], "field"),
   rAgainst(0, 1, ["ranged"], "field"),
   { kind: "limit", blockActions: { on: true, traits: ["move"], basic: ["safeMovement"], exceptBasic: ["crawl", "stand", "breakFree"] } },
-  { kind: "core", behavior: "lowPosture" }
+  { kind: "core", behavior: "lowPosture" },
+  { kind: "grant", itemType: "action", item: uuidOf("actions", "Stand"), itemName: "Stand", amode: "offers", when: "lasts" }, { kind: "grant", itemType: "action", item: uuidOf("actions", "Crawl"), itemName: "Crawl", amode: "offers", when: "lasts" }   // v0.0.632 (I4): the Situational tab offers Stand and Crawl
 ]);
 
 add("effects", "effect", "Hindered (until Move)", CI("hindered"), fxSys(
@@ -164,6 +166,7 @@ cond("Dazed", CI("dazed"), "<p>Dazed always has a value, such as Dazed 1. When y
 ], { valued: true });
 cond("Grabbed", CI("grabbed"), "<p>A creature within its Reach holds you (the one that applied it): you are Immobilized and Vulnerable 1 (a higher Vulnerable applies instead), and only the holder can Force Move or Reposition you. Grabbed ends when the holder lets go (no Action), leaves your Reach, goes Down or is Unconscious, or when you end Immobilized (1 AP [Move]: Break Free, a Body or Instinct Check against the Action DC of the Action that grabbed you). The holder can't use the hand or limb that holds you for anything else.</p>", [
   { kind: "grant", itemType: "effect", item: uuidOf("conditions", "Immobilized"), itemName: "Immobilized", when: "lasts" },
+  { kind: "grant", itemType: "action", item: uuidOf("actions", "Break Free"), itemName: "Break Free", amode: "offers", when: "lasts" },   // v0.0.632 (I4)
   { kind: "grant", itemType: "effect", item: uuidOf("conditions", "Vulnerable"), itemName: "Vulnerable", valued: true, val: 1, valMode: "set", when: "lasts" },
   { kind: "core", behavior: "heldInReach" }
 ], { originFromUser: true, ends: { originState: { on: true, states: ["down"] } } });

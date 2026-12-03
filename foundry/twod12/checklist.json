@@ -36,6 +36,14 @@
      "do": "Put **Aveline (level 1)** and two Orc Warriors on a scene and start the combat; while the Situational tab asks \"Judge · Start of the encounter · 0 AP: Which creature?\", click and target tokens on the map, then pick an Orc Warrior from the bar's pictures.",
      "expect": "Selecting and targeting tokens works while the question waits (clicking a token on the map doesn't answer it); the picture picked is Judged, and the Encounter Log's start line reads \"Aveline Judge 0A\" with the Orc Warrior as its target.",
      "rev": 1
+    },
+    {
+     "id": "situational-offers",
+     "v": "v0.0.632",
+     "title": "The Situational tab reads what a condition offers",
+     "do": "Make **Aveline (level 1)** Prone (the token's conditions), open her HUD's Situational tab; then also make her Grabbed by an Orc Warrior; then remove both. Open the Prone condition's sheet (the conditions compendium), its Rules tab, and click the Stand grant.",
+     "expect": "Prone: a line \"Prone\" with Stand (filled) and Crawl (outlined), as before. Grabbed added: a second line \"Grabbed · Immobilized\" with Break Free. Both removed: the lines are gone. Prone's sheet shows a grant whose Gives reads **Offers it**, with the sentence \"Offers Stand in the Situational tab while this effect lasts\". Durgan's Lingering line with Shake Off is unchanged.",
+     "rev": 1
     }
    ]
   },

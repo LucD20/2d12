@@ -1,0 +1,9 @@
+model: offers kept: offers | at a moment: has | on an Effect: has
+sentence: Offers Stand in the Situational tab while this effect lasts (an Action the creature has).
+label: Offers Stand
+offersOf: Stand <- Prone (Condition) | Crawl <- Prone (Condition) | Break Free <- Grabbed (Condition), Immobilized (Condition) | Shake Off <- Burning (Effect), Hex (Effect)
+causeName: Hide
+polarity: Prone with offers is neutral
+editor: Offers it: true | note: true
+reader: hud reads offersOf: true | status fallback kept: true | lacks it: true
+content: Prone [ 'Stand', 'Crawl' ] | Immobilized [ 'Break Free' ] | Grabbed [ 'Break Free' ]

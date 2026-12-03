@@ -387,7 +387,9 @@ export function normRule(r) {
     x.valMode = ["set", "increase", "halfLevel"].includes(x.valMode) ? x.valMode : "set";
     const okWhen = x.itemType === "action" ? ["lasts", "turn", "enc", "markDown"] : ["lasts", "turn", "enc", "damage", "markDown"];
     if (!okWhen.includes(x.when)) x.when = "lasts";
-    x.amode = x.amode === "uses" ? "uses" : "has"; x.pool = ["any", "B", "M"].includes(x.pool) ? x.pool : "any"; x.sub = subOk(x.sub);
+    // v0.0.632 (I4, Lucas's steps 1 and 5): "offers", an Action the creature already has shown in the HUD's Situational tab while the rule works
+    // (Prone: Stand and Crawl); only "while it lasts" (a moment's offer is a grant of uses, which asks its question)
+    x.amode = x.amode === "uses" ? "uses" : (x.amode === "offers" && x.itemType === "action" && x.when === "lasts") ? "offers" : "has"; x.pool = ["any", "B", "M"].includes(x.pool) ? x.pool : "any"; x.sub = subOk(x.sub);
     x.wait = !!x.wait; x.asR = !!x.asR;
     x.riders = (x.riders ?? []).slice(0, 2).map(rd => ({ tiers: tiersOf(rd.tiers ?? [3]), does: rd.does === "half" ? "half" : "text", text: String(rd.text ?? ""), crit: !!rd.crit }));
     x.msg.to = ["owners", "all"].includes(x.msg.to) ? x.msg.to : "owners";
@@ -861,6 +863,7 @@ export function sentence(rIn, ctx = {}) {
       if (!name) s = `${W}it posts a message`;
       else if (r.itemType === "action") {
         if (r.amode === "has" && r.when === "lasts") s = `Has the Action ⟦a:${name}⟧ while this effect lasts`;
+        else if (r.amode === "offers") s = `Offers ⟦a:${name}⟧ in the Situational tab while this effect lasts (an Action the creature has)`;
         else {
           s = `${W}${W ? "it can" : "Can"} use ⟦a:${name}⟧ ${r.uses === 1 ? "once" : `${r.uses} times`} for ${r.ap ? `${r.ap} AP` : "0 AP"}`;
           if (r.bbn) s += `, with ${r.bbk === "boons" ? `⟦o:${plural(r.bbn, "Boon")}⟧` : `⟦b:${plural(r.bbn, "Bane")}⟧`}`;
@@ -967,7 +970,7 @@ export function ruleLabel(rIn, ctx = {}) {
       const name = nm(r.item) || r.itemName;
       if (!name) { t = r.msg.on ? "Message" : "Grants (empty)"; break; }
       const w = { lasts: "", turn: "Each turn: ", enc: "Each encounter: ", damage: "On damage: ", markDown: "Mark Down: " }[r.when] ?? "";
-      t = r.itemType === "action" ? `${w}${r.amode === "has" && r.when === "lasts" ? "Has " : "use of "}${name}` : `${w}${name}${r.valued ? ` ${r.val}` : ""}`;
+      t = r.itemType === "action" ? `${w}${r.amode === "offers" ? "Offers " : r.amode === "has" && r.when === "lasts" ? "Has " : "use of "}${name}` : `${w}${name}${r.valued ? ` ${r.val}` : ""}`;
       break;
     }
     case "value":

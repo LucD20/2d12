@@ -9,7 +9,7 @@ import { techniqueState } from "./mastery.mjs";   // v0.0.418 (D6)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
 import { UI_HEX } from "./config.mjs";
-import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules } from "./rulequery.mjs";
+import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules, offersOf } from "./rulequery.mjs";
 
 const F = "twod12";
 const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "", targetIdx: 0 };   // v0.0.446: the right column's tab
@@ -301,23 +301,50 @@ async function barModel(actor, token = null) {
     }
     return btns;
   };
+  const btnsOf = (a, ol = false) => {
+    const it = actor.items.get(a.id)?.system ?? {};
+    return a.versions.map((v, i) => { const sq = a.bkey === "crawl" ? /distance:(\d+)/.exec(it.versions?.[i]?.effects ?? "")?.[1] : null; return { label: `${a.name}${sq ? ` ${sq}` : ""} \u00b7 ${v.label}`, hud: "use", data: { item: a.id, ap: v.ap }, off: v.off && !v.used ? true : v.used, why: v.why, ol }; });
+  };
+  // v0.0.632 (I4 slice 1): the Situational tab from data: each "Offers" grant of an active Effect, Condition or passive gives its Action's buttons,
+  // grouped by the causes; an offered Action the creature lacks shows off. The status fallback stays for a bare prone / grabbed / immobilized.
+  const extras = [];
+  let prone = null;
+  const srcOf = i => i?._stats?.compendiumSource ?? i?.flags?.core?.sourceId ?? "";
+  const findAct = o => list.find(a => { const i = actor.items.get(a.id); return (o.uuid && srcOf(i) === o.uuid); }) ?? list.find(a => String(a.name).toLowerCase() === o.key);
+  let offers = [];
+  try { offers = offersOf(actor).filter(o => o.key !== "shake off"); } catch (e) { offers = []; }
+  const groups = new Map();
+  for (const o of offers) {
+    const ck = o.causes.map(c => c.name).join(" \u00b7 ");
+    if (!groups.has(ck)) groups.set(ck, { lead: ck, tag: o.causes[0]?.kind ?? "Effect", offers: [] });
+    groups.get(ck).offers.push(o);
+  }
+  const covered = new Set();
+  for (const g of groups.values()) {
+    const btns = [];
+    g.offers.forEach((o, n) => {
+      const a = findAct(o);
+      if (a) { covered.add(a.bkey || a.name); btns.push(...btnsOf(a, n > 0)); }
+      else btns.push({ label: o.name, hud: "", data: {}, off: true, why: `Doesn't have ${o.name}`, ol: n > 0 });
+    });
+    if (btns.length) extras.push({ lead: g.lead, tag: g.tag, text: "", btns });
+  }
   const isLowPosture = hasCore(actor, "lowPosture") || statuses.has?.("prone");
   const isHeld = hasCore(actor, "heldInReach") || hasCore(actor, "forcedMoveLock") || statuses.has?.("grabbed") || statuses.has?.("immobilized");
   const labelForCore = (cores, fallback) => {
     const hit = activeFx.find(e => effectRules(e).some(r => r.kind === "core" && cores.includes(r.behavior)));
     return hit ? String(hit.name ?? fallback).replace(/\s*\([^)]*\)\s*$/, "") : fallback;
   };
-  let prone = null;
-  if (isLowPosture) {
-    const btns = basicBtns(["stand", "crawl", ...(isHeld ? ["breakFree"] : [])]);
-    prone = { lead: labelForCore(["lowPosture"], "Prone"), tag: "Move", text: "", btns };
+  if (isLowPosture && !covered.has("stand")) {
+    const btns = basicBtns(["stand", "crawl", ...(isHeld && !covered.has("breakFree") ? ["breakFree"] : [])]);
+    if (btns.length) prone = { lead: labelForCore(["lowPosture"], "Prone"), tag: "Move", text: "", btns };
   }
-  const extras = [];
-  if (!prone && isHeld) {
+  if (!prone && isHeld && !covered.has("breakFree")) {
     const btns = basicBtns(["breakFree"]);
     const heldLead = labelForCore(["heldInReach", "forcedMoveLock"], statuses.has?.("grabbed") ? "Grabbed" : "Immobilized");
     if (btns.length) extras.push({ lead: heldLead, tag: "Move", text: "", btns });
   }
+  if (!prone && extras.length && extras[0].btns.length) prone = extras.shift();
   // v0.0.597 / Pack 4: Lingering & any active effect with Ends: Shake Off shows Shake Off in Situational
   try {
     const { bleedOf, bleedText, lingeringTag } = await import("./condrules.mjs"), { esc } = await import("./util.mjs");
