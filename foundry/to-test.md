@@ -34,19 +34,6 @@ Do: Start a new world. Open the **Conditions** compendium and inspect **Prone**,
 Expect: Every Condition displays its real editable canonical rules (plus explicit Core behavior rows where used, like Low posture on Prone or Held in reach on Grabbed); **Called-Out** is absent from the Token HUD status palette; editing a world copy of a Condition (e.g. changing **Vulnerable** or **Slowed**) overrides the compendium version when applied from the Token HUD.
 
 
-### fx-dynamic-rules · v0.0.606 · Dynamic effects (Feint, @Boon, Exhausted, Down Slowed) work & edit cleanly
-Do: In combat with **Durgan** and an **Orc Warrior**, have **Durgan** use **Feint** on the **Orc Warrior** (Tier 2 or 3) and click the created effect pill in Durgan's HUD; also apply a `@Boon` chip (e.g. from **Goblin Sneak**'s **Dirty Trick** on **Sylwen**) and confirm it applies to Sylwen's next roll and expires cleanly afterward.
-Expect: The Feint and `@Boon` effects display their canonical rules and Ends cleanly in the Applied Effect Details window, apply their Boons/Banes on matching rolls, and expire after the matching Action/roll with no console errors.
-
-
-### fx-details-10 · v0.0.605 · Unified 10-kind Details tab, When-it-works gate, and Aura/Zone Guard & repeatable Carries
-Do: Create a test Effect item (or open Aveline's Consecrated Ground Effect). Open its Details tab, click `+ Add rule` to inspect the 4 groups (10 canonical rule kinds), add an Aura rule and confirm both **Guard** and `+ Another carried effect` appear (switch Where it is to On the map to confirm the same rows appear on a Zone), expand **When it works** on any rule, check the new **Ends** rows (Save / Shake Off, Origin state Down/Bloodied/Strained, They leave their square, Origin stops threatening), and expand **Stacking & Exclusivity**.
-Expect: Every pane renders cleanly in both dark and light themes with live colored sentences and plain hover-card preview text; adding a second carried effect or toggling Guard updates the preview text immediately with no console errors.
-
-### pt24-b1 · v0.0.613 · The open Build row's AP stamp
-Do: Open Aveline's sheet with Foundry's interface in light, Build tab, and open a Level 1 feature's row.
-Expect: Its "X AP" stamp in the title is light on the dark band, not black.
-
 ### pt24-settings · v0.0.613 · The 2d12 settings organized on V14
 Do: Open Configure Settings, then the System tab (2d12). Then enable "Auto-apply rolled damage" and roll Durgan's Basic Attack damage on an Orc Warrior (turn it off after).
 Expect: The 2d12 settings are grouped in their accordions with the toolbar (search, World / Client, Reload), the core rows untouched; with Auto-apply on, Durgan's damage applies without Apply. If nothing is organized, paste the console's [twod12 settings] line.
@@ -59,30 +46,10 @@ Expect: Sylwen's Hide ends once with a single chat line (no duplicate Hide-ended
 
 ## The HUD
 
-### faint-contrast · v0.0.604 · The faint text is readable on the dark surfaces
-Do: In the dark scheme, select Aveline and look at the HUD's party strip: each PC's sub-line under the name (Aveline's, Durgan's, Sylwen's, Kaela's) and the small stat labels under their numbers. Then post Aveline's Smite to the chat and read its card's trait line under the title. Glance at the same places in the light scheme.
-Expect: That faint text reads without straining, yet is still clearly fainter than the ordinary text beside it (the names, the numbers). No other color changed.
-
-
-### hud-fx-open · v0.0.604 · Clicking an effect pill in the HUD opens the Details window
-Do: Give Aveline Vulnerable 2 and click its pill in her Bottom HUD (or its popover).
-Expect: The system's Applied Effect Details window opens (with the value/duration bar and Details tab), not Foundry's raw ActiveEffect configuration window.
-
-
-### mg-hud · v0.0.612 · Kaela's HUD after the merge (Surge, Fireblood, the core stats)
-Rev: 1
-Do: Start a combat with Kaela and an Orc Warrior and select Kaela. Look at the top of the HUD beside her portrait and name, at its row of small stats, at her effect pills and at the Situational tab. Click the Surge badge; click the "Fireblood 1" pill; right-click it.
-Expect: The Surge badge sits at the right of her portrait and name and opens its editor and change log (v0.0.606). The small row reads Spd · Rch · Size · Stdy. Fireblood shows once: as the effect pill "Fireblood 1" (an Effect on her, with its icon on her token); the Situational tab has no Fireblood row (Lucas: dropped). The pill opens the Applied Effect Details window (it lasts until EoE, or until Kaela goes Down); clicking and right-clicking it raise and lower its value as on any valued Effect. No error in the console.
-
-
 ### hud-range · v0.0.613 · The target's range in the HUD follows a move
 Rev: 1
 Do: Select Sylwen and target the Goblin Sneak, then move Sylwen, then move the goblin.
 Expect: The target card's "N sq" changes after each move, with no need to target again.
-
-### hud-meta · v0.0.613 · Spd · Rch · Size · Stdy read clearly
-Do: Select Kaela, then the Ogre Chieftain.
-Expect: Spd · Rch · Size · Stdy read clearly as words, not small capitals, in a muted ink; the values are larger; the row keeps its height; dark and light both read.
 
 ### surge-change · v0.0.613 · Surge shows a change in place
 Do: In a combat with Kaela, start round 2, then use the Surge editor's − and +.
@@ -91,10 +58,6 @@ Expect: The badge shows only the value at rest. On each change the frame blinks 
 ### pt24-versions-hud · v0.0.613 · Every Version's AP on the HUD
 Do: Select Aveline and look at Smite and Binding Light in her HUD; then Sylwen's Quick Shots, then Kaela's Burning Ground.
 Expect: Each shows its two costs, 2 and 3 AP, side by side at the right of its line (no "+1 AP" hint); clicking one uses that Version.
-
-### pt24-i3 · v0.0.613 · Each Lingering on its own line
-Do: As GM, give Durgan two Lingerings (the Orc Warrior's Barbed Javelin at Tier 3 twice, or the status palette), then open his Situational tab; then as his player.
-Expect: The Lingering entry lists each on its own line with a ✕ that ends it, and Add beside Shake Off; clicking Lingering in the palette only adds one. The player sees neither ✕ nor Add.
 
 ## Starting a combat
 
@@ -108,47 +71,13 @@ Rev: 2
 Do: Start a combat with Sylwen and an Orc Warrior. Collapse the sidebar (or open another tab than the chat). In Sylwen's turn, use Mark Quarry, then Advance. Then open the chat tab again.
 Expect: "Sylwen's Turn" stays on screen during the turn, at the right just above the HUD (beside the sidebar's edge), and updates after each Action and while she moves; its header opens and folds it. With the chat open it sits above the chat's input as before. If it doesn't show, type `await game.twod12.dockInfo()` in the console (with `await` and the parentheses: without them it prints the function, not the answer) and paste what it prints.
 
-### pt24-b3 · v0.0.613 · The start-of-encounter card
-Do: Start a combat with Aveline, Kaela and the Goblin Sneak.
-Expect: The start card's title is whole, each row's text sits under its row as formatted text (no "<p>"), and More opens it. Aveline's Judge is not a row of it (pt24-i5).
-
-### pt24-i5 · v0.0.613 · Judge at the start of the encounter, in the Situational tab
-Do: Start a combat with Aveline against the Orc Warrior and the Ogre Chieftain, the Ogre more than 10 squares away. Pick the Orc Warrior. Then start another combat and let the Orc Warrior act first without answering.
-Expect: Aveline's Situational tab asks "Judge · Start of the encounter · 0 AP", "Which creature?", the enemies as pictures, the Ogre off with "Too far", and Skip. A click Judges the orc (the Marks entry shows). In the second combat, the question goes once the orc uses an Action and one line posts: "Aveline's Judge at the start of the encounter is lost".
-
-### pt24-b6 · v0.0.613 · Skipping Judge is one line
-Do: Start a combat with Aveline and the Orc Warrior; Skip her Judge.
-Expect: One chat line, "Aveline skips Judge.", and nothing in the Encounter Log.
-
 ## The roll dialog
 
 ### log-band · v0.0.598 · The band is the share of Health taken
 Do: Run a short fight (Kaela against an Orc Warrior), let the orc deal Kaela about half her Health, end it and open the Encounter Log.
 Expect: Its legend reads "Band by the share of the party's Health taken: Easy up to 25% · Normal up to 45% · Hard up to 55% · Deadly above 55%"; the party line names the band by that % (about 50% reads Hard), with the Rally Points a PC beside it.
 
-### pt24-versions-dialog · v0.0.613 · A Version shown in full, with what it adds
-Do: Aveline uses Smite on the Orc Warrior; in the roll dialog switch between 2 AP and 3 AP. Then Binding Light the same way, and Sylwen's Quick Shots.
-Expect: The 3 AP Version shows its Tiers in full: Smite's Smite dice one higher on each Tier, underlined in the AP's blue; Binding Light's Immobilized "(until it Breaks Free)" underlined; Quick Shots' Tier 2 [V] 3[W] and Tier 3 4[W] underlined. The Roll button reads "Roll · 3 AP" ("Roll · 2 AP" on the 2 AP). No "1 AP: 1 more Smite die" chip.
-
-### pt24-b13-color · v0.0.613 · Damage text colors on the roll dialog
-Do: Kaela, open Stoke's and Heartfire's roll dialogs in dark and in light.
-Expect: "[V] 1d8!" in Stoke's text is in the Vigor color at normal weight with "Fi" in Fire's color; Critical rows read the same way; the Tier lines' own damage is still bold.
-
-### pt24-b15 · v0.0.613 · Heartfire and Fire Bolt roll against Armor Defense
-Do: Kaela uses Heartfire on the Orc Warrior, then Fire Bolt on it.
-Expect: Both dialogs and both chat cards read "vs. Armor Defense" / "vs AD", with the orc's Armor Defense as the DC.
-
 ## Chat cards
-
-### hit-slam-float · v0.0.613 · Collision slam lands the token on its square
-Rev: 1
-Do: Push the Orc Warrior with Durgan into a wall, then into Aveline.
-Expect: The slam plays and the orc's picture ends exactly on its new square, with its HP bar and overlays, and nothing to fix until its next move; Aveline's picture is back on her square too.
-
-### stack-drag-timer · v0.0.613 · Stack Panel drag-to-reorder & auto-skip timer
-Rev: 1
-Do: As GM, trigger a moment where 2 Reactions are offered (Aveline's Rebuke and another), click Trigger on both, then, before Resolve, drag a slab by its ⋮⋮ grip in the Stack Panel; also enable "Auto-skip unanswered Reactions" briefly.
-Expect: The ⋮⋮ grip shows once both are triggered; dragging updates #2/#3 and the map pins, persists on drop, and refuses a Trigger above an Interrupt; with auto-skip on, the countdown pill shows and pauses on click.
 
 ### log-ex-bonus · v0.0.605 · Encounter Log explosion bonus damage
 Do: In a combat, have Kaela or Aveline roll exploding damage (`!`) until at least one die explodes, then open the Encounter Log and click Copy for Analysis.
@@ -170,44 +99,7 @@ Do: Give one of two Orc Warriors Vulnerable 2 (and Sickened 1 if testing a Body/
 Expect: Opening the Vulnerable Orc Warrior's roll breakdown shows its Vulnerable 2 Banes (and any matching effect modifiers) actually rolled, matching what clicking its individual Roll button does.
 
 
-### mg-pt23-cards · v0.0.613 · Playtest 23's card, dialog and sheet fixes
-Rev: 1
-Do: Kaela uses Stoke: look at the bottom of its chat card and at "[V] 1d8! Fi" in its text. The Orc Warrior uses Cleaving Arc on Durgan and Aveline: look at the roll dialog's target rows and at its Critical line. With Foundry's Applications color scheme on Default and its Interface on dark, open Kaela's sheet.
-Expect: Stoke's card ends with one rule, not two; "[V] 1d8! Fi" is colored as a whole, at normal weight. The dialog's target rows start at the left with their dice at the right; "Critical" is a subtitle on one line above its text. Kaela's sheet opens dark.
-
-### pt24-i4-ledger · v0.0.613 · The damage breakdown as a ledger
-Do: Sylwen, Basic Attack with Reload Shot on the Grave Wisp until a Critical; apply the Critical row, then open the breakdown.
-Expect: Lines "Hunting Bow 1[W]", "Basic Attack 1[D]" (on a Tier 3), "Reload Shot 1[D]", "Critical 1d10!" in gold, "Modifier +2", and the pool's total under a rule. An exploded die shows its rolls tied with "x + y". No Critical box under the breakdown, and no "Base" or "Arms" anywhere, the "=" list after Apply included.
-
-### pt24-i4-twopools · v0.0.613 · Two pools in the ledger; Smite's 3 AP
-Do: Aveline uses Smite at 3 AP on the Orc Warrior, Tier 2 or 3, Damage, open the breakdown; then Apply Effect.
-Expect: Two blocks: "Longsword 1[W]" + "Modifier" with a Vigor total, then the Smite dice (2d6! on Tier 2, 3d6! on Tier 3: one more than at 2 AP) with a Resolve total. The orc gains Afterglow: Bright light 2 around it and Vulnerable 1, both for 1 round.
-
-### pt24-i7 · v0.0.613 · One button for each thing on a card
-Do: Drop a Goblin Sneak next to another (Durgan), so Goblin Shriek triggers; then give the Orc Warrior a chance at Durgan's Opportunity Attack; then let Aveline's Judged creature go Down.
-Expect: On Trigger, Jeer is rolled at once against Durgan and the Shriek card's Jeer button reads ✓ Used; the button sits inside the card's sentence ("The goblin uses [Jeer (1A)] against the target"), with no "Granted Action" row. The Opportunity Attack's button is in its sentence too. The Judge "went Down" card has one "Judge (0R)" button and Skip, and More opens its text.
-
-### pt24-m1m2 · v0.0.613 · Messages removed
-Do: Aveline Judges the Orc Warrior with it targeted. The Orc Warrior's Barbed Javelin hits Durgan at Tier 3 (Lingering); end Durgan's turn.
-Expect: No "Apply effect places the mark again" line. The Lingering damage card has no "Ends with Shake Off ..." note (only a halved note when halved); its title is smaller, never cut.
-
-### pt24-i6 · v0.0.613 · The taking-damage sound
-Do: Hit Durgan several times with the Orc Warrior, then once with a Critical. Then turn combat sounds off and hit again.
-Expect: A louder cut with weight, a different sound each time, never the same twice running; the Critical longer and lower with the stone crash. With combat sounds off, silent.
-
 ## Conditions and their Tiers
-
-### pt24-b7 · v0.0.613 · An EoT gained on another's turn
-Do: The Grave Wisp uses Guttering Glance on Sylwen (Half-Blinded (EoT)); the wisp's initiative tied with Sylwen's, or after hers.
-Expect: Half-Blinded lasts until the end of Sylwen's next turn, not the end of the wisp's.
-
-### pt24-binding · v0.0.613 · Binding Light's 3 AP Version
-Do: Aveline uses Binding Light at 3 AP on the Orc Warrior and lands Tier 2; let rounds pass, then have the orc use Break Free.
-Expect: The orc is Immobilized with no round count; it ends only when it Breaks Free.
-
-### pt24-quickshots · v0.0.613 · Quick Shots' 3 AP Version
-Do: Sylwen uses Quick Shots at 3 AP on the Orc Warrior.
-Expect: On a hit the orc is Hindered (EoT); the damage is [V] 3[W] + [Mod] on Tier 2, 4[W] + [Mod] on Tier 3.
 
 ## Movement
 
@@ -217,52 +109,11 @@ Expect: Word of Radiance checks the Immobilized Action DC (rolling 2d12 + Modifi
 
 ## Reactions and Judge
 
-### pt24-b4 · v0.0.613 · Goblin Shriek rolls Jeer
-Do: With two Goblin Sneaks, drop one with Durgan.
-Expect: Goblin Shriek is offered; on Trigger, Jeer is rolled at once against Durgan.
-
-### pt24-b5 · v0.0.613 · Judge's "went Down" card opens
-Do: Aveline Judges the Orc Warrior, then drop it.
-Expect: On the "went Down" card, More opens the text.
-
 ## Areas, light and Cover
-
-### ov-above · v0.0.613 · Overlays above the tokens
-Do: With Sylwen and an Orc Warrior in a combat, select Sylwen, then show Flanking and Line of Effect, a Reaction's overlay and an area's preview over the orc's square, then click the Token layer and another layer and come back.
-Expect: Lines, plates, rings and the area outline are drawn over the token pictures every time; the light tint, the range rings, the auras and the movement area stay under them.
-
-### burning-ground · v0.0.613 · Burning Ground, 2 and 3 AP, on the unified Zone
-Rev: 2
-Do: In a combat, Kaela casts Burning Ground at 2 AP (a 1 Burst within 6) under the Orc Warrior and a square of her own; have Durgan walk into it and end his turn in it. Next round Kaela casts it at 3 AP elsewhere. Also have Aveline cast it (from the compendium's Spells) under herself and Kaela.
-Expect: 2 AP: a Zone of 4 squares, 2 rounds; as it is placed each creature in it takes [V] 2 + 1d6! Fi (a 6 explodes), and one that enters or ends its turn in it, once a turn-cycle. Kaela's row shows Immunity Fire (Unburnt). The 3 AP cast: a 2 Burst (16 squares), the same damage, and Difficult Terrain while it burns; it ends the first Zone at once. Aveline's burns Aveline and Kaela.
-
-### pt24-bg-dead · v0.0.613 · A dead creature in an area
-Do: With Kaela, kill a Goblin Sneak (0 HP or the Dead status), then place Burning Ground over it and a Grave Wisp; end the wisp's turn in it.
-Expect: The dead goblin takes nothing and isn't among the area's targets; the wisp is hit.
-
-### pt24-bg-one-roll · v0.0.613 · One roll for an area's creatures
-Do: With Kaela, place Burning Ground over two or three enemies (Goblin Sneak, Grave Wisp).
-Expect: The Action's card first, then one damage card listing every creature with a single roll. No "Burning Ground is placed" card.
 
 ### pt24-bg-back · v0.0.613 · Back is not entering
 Do: With the Orc Warrior in Burning Ground, move it out so a Reaction offers, then press Back. Also move it through several of the area's squares, out, and back in during the same turn-cycle.
 Expect: Back deals no damage; at most one hit per turn-cycle.
-
-### pt24-crack · v0.0.613 · Crack the Ground stays on the floor
-Do: With the Ogre Chieftain, use Crack the Ground on Durgan and Aveline, then Apply their Save results.
-Expect: The Line shows only an outline (no leaves); Durgan and Aveline get no "Crack the Ground" effect, and the log has no "Durgan: Crack the Ground"; the squares are Difficult Terrain.
-
-### pt24-cinder-trail · v0.0.613 · Cinder Stride's Trail
-Do: In combat, Kaela uses Cinder Stride and drags her token 4 squares east, in two drags.
-Expect: Cinder Mantle appears on her and the Advance's movement opens by itself. When the free squares run out, a 2-round Zone appears on the start square and the 3 squares passed through, not her end square, with the fire look.
-
-### pt24-cinder-hit · v0.0.613 · The Trail is one area
-Do: After pt24-cinder-trail, a Goblin Sneak walks along all of Kaela's Trail; then Kaela steps back onto it.
-Expect: The goblin takes [V] 2 Fi once, not once per square; Kaela takes 0 (Unburnt).
-
-### pt24-cinder-end · v0.0.613 · The Trail is placed however the move ends
-Do: Kaela uses Cinder Stride, moves 2 squares, then presses End movement. Separately, move and let the turn end without pressing it; and once, Advance past an Orc Warrior so a Reaction offers, then press Back to a square partway.
-Expect: The Trail is placed either way, from the squares actually left; the undone squares are not in it.
 
 ### pt24-mantle · v0.0.613 · Cinder Mantle
 Do: Kaela (Power 3) uses Cinder Stride, then the Orc Warrior deals Fire damage to her, then more until her Mantle's Guard is gone. Separately, give her a higher Guard from another effect.

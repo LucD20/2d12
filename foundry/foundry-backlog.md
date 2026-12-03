@@ -1,7 +1,36 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.612** (the merge of the Sorcerer line, v0.0.604 to v0.0.606, and the Effects Unification line, v0.0.607 to v0.0.611: the section below). Tests: `node tools/tests/run.mjs` (367 tests, see the README; the Sorcerer line's t353 to t363 are t364 to t374; the next new test is t376). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.615** (v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 and v0.0.615: Lucas's checklists; v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (384 tests, see the README; the next new test is t399). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
+
+## THE CHECKLIST ON v0.0.615 AND LUCAS'S NOTES (2026-12-03; NOT BUILT: Lucas, "Dont apply yet. organize it, see what needs clarification and what is good, review it")
+The report: 55 tests, 35 pass (deleted from `to-test.md`), 12 fail, 8 open. Every fail note says "works, but": nothing in them is broken at its core.
+
+**Clear (cause found, fix proposed):**
+- [ ] **C1 Reactions from creatures outside the combat** (Lucas: "Out of combat creatures shouldnt trigger reactions of creatures in combat"). The book already says it (02-turns, Reactions: "for a creature that isn't part of it, no Reaction triggers"). v0.0.588 only filtered the *reacting* creature (`moment.mjs` `collectReactions` → `reactsIn`); the *triggering* one (`moveMoment`, the Strike/damage events' `source`/`subjects`) is never checked. Fix: in `collectReactions`, no rows when the event's mover/source isn't a combatant.
+- [ ] **C2 Stoke's release isn't previewed** (images 2–4; test `stoke-release` still open). `blood.mjs bloodPreview` returns `{release, heat}`, but neither the roll dialog's Tiers nor the chat card's damage line before Damage reads `release`. Fix: show "+N[d8]! (Stoke)" in both.
+- [ ] **C3 Double rule line on the Judge's "went down" message.** `automation.mjs` (the trigger card) draws its own rule above a `sysCard` that already has one. Fix: drop one.
+- [ ] **C4 Burning Ground's Area doesn't change between 2 and 3 AP in the roll dialog.** `rollinput.mjs:51` builds each Version without `areaSize`, so the label at line 157 always falls back to the card's area. Fix: pass the Version's area.
+- [ ] **C5 Areas stay after the combat ends.** `areafx.mjs endEncounterZones` deletes only zones whose `ends.time.mode` is "encounter"; a zone timed in rounds (Burning Ground, the Cinder Stride Trail) survives. The book (R6) ends every area of an encounter with it. Fix: delete every encounter-placed zone at the end.
+- [ ] **C6 `pt24-bg-back`: Burning Ground hits twice in one turn-cycle** (placed on a creature, then it moves out and back in). The book (03-movement, Hazardous Terrain): "A creature in the area when it appears is treated as entering it", and the hit is once per turn-cycle. The placement hit doesn't record the turn-cycle. Fix: record it.
+- [ ] **C7 `fx-cond-unify`: an Immobilized token can still be dragged.** The move buttons refuse (`move.mjs:765`), but the drag hook (`move.mjs` `preUpdateToken`, line ~2439) only charges movement. Fix: refuse the drag there (same check as line 765).
+- [ ] **C8 `pushpicker-immob`: the Immobilized check posts Foundry's default roll card** (image 5): `move.mjs:1629` `roll.toMessage`, and line 1634 a plain line. Fix: the system's `sysCard`/`sysLine` with the roll inside.
+- [ ] **C9 `pt24-settings`: the settings window doesn't fit until resized.** The window's size is set before the organized groups render. Fix: `setPosition({height: "auto"})` after render.
+- [ ] **C10 `surge-change`: the Surge window closes after + / −.** Fix: keep it open (re-render in place).
+- [ ] **C11 `pt24-versions-hud`: the HUD shows every Version's AP all the time.** My I9 reading was wrong; Lucas wants them on hover only. Fix: `styles/hud.css` `.hb-ln.vmulti:not(.pass) > .hb-sts` back to hover.
+- [ ] **C12 `hud-range` (an addition): during an Advance that still has squares left, stay on the target tab;** switch back to the situational tab only when a new Advance starts.
+- [ ] **C13 The kept-AP Guard is dead code** (Lucas: "DId we remove the rules of keeping AP?"). Yes: removed in v0.0.535 (book, 02-turns, Unspent AP: "Nothing else comes of them"); `combat.mjs setUnusedApGuard` writes 0 since. The Effects pass kept the plumbing: `system.apGuard`, `guard.mjs` `apGuardOf`/its share of `absorbGuard`, `ccdamage.mjs`, `damage.mjs`, `actor-sheets.mjs`, `combat.mjs`, `TWOD12.guardPerAp`. Fix: remove it all (one Guard number, `system.guard`).
+- [ ] **C14 Dirty Trick** (deprecated) is named only in code comments (`inline.mjs`, `gen.mjs`, `tools/content.mjs`); no card, no text Lucas sees, as far as the code shows. Fix: reword the comments. (Q2 asks where it was seen.)
+- [ ] **C15 "ActiveEffect … does not exist!" still comes back**, now at the end of a combat and on a duration's step ("the duration of Vulnerable 1 on Goblin Sneak"). The combat end runs its cleanup twice (the B14 line prints twice each time), and the duration's update and some single `.delete()` calls don't go through `util.mjs deleteEffects`. Fix: run the end once; route those through `deleteEffects` (or skip an Effect already gone).
+- [ ] **C16 B14 (the last turn's AP line)**: the archive runs after `combat.turn` is already null (`turn:null, combatant:null, openLine:false`), so the last turn has no line. Fix: close the last turn before the combat is deleted (same cause as C15's double run).
+
+**Needs Lucas (asked in one batch, 2026-12-03):**
+- [ ] **Q1 `fx-guard-effects` / `pt24-mantle`: which "dock"?** The Turn dock's "On" rows show "Lay On Hands 8" since v0.0.614, but only for the creature whose turn it is. Is it the Effects stack next to the chat (the pills under the Turn dock)? A screenshot settles it. `pt24-mantle` waits on it.
+- [ ] **Q2 Dirty Trick:** where was it seen (a card, a sheet, a chat line)?
+- [ ] **Q3 "Value on details tab needs a limit":** a maximum the value can't pass (as Fireblood's "at most 3"), set on the Effect's Details tab? Or the input itself needs bounds?
+- [ ] **Q4 Stoke "is active":** an Effect pill ("Stoked") on Kaela until her next [Fire, Spell] Action or the end of her turn? Or a mark on the HUD's Fireblood pill?
+- [ ] **Q5 `turn-tracker` / `turn-tracker-float`:** the first note ran `dockInfo` without `()` (it printed the function); the second pasted the command but no result. Run exactly `await game.twod12.dockInfo()` in the console during Sylwen's turn and paste what it prints.
+- [ ] **Q6 `save-rollall-mods`, image 1, "weird line calculation":** my read is the Cover lines: lines to the orc's corners that only touch the end of the wall are drawn as blocked (the book, 03-movement: "A line that only touches the end of a wall isn't blocked"), giving it more Cover than it should. Is that it?
 
 ## THE MERGE OF THE TWO LINES (2026-12-02; BUILT in v0.0.612, branch `merge/effects-into-sorcerer`; NOT tested by Lucas; the plan and its record: `foundry/merge-plan-effects.md`)
 
