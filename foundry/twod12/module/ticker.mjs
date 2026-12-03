@@ -45,6 +45,23 @@ export function tickerHtml(who, lines) {
  * Pure: the log after an event. v0.0.595 (the X Turn tracker, Lucas's T2): the AP regained at the end of a turn begin the next turn's log (what
  * the creature pays between its turns stays in it, so its next turn says why it starts with fewer); anything else, the turn's start included, is added.
  */
+/**
+ * v0.0.643 (the AP bugs of playtests 18 and 19: "OC [AP 2/4, kept 2]", "GS1 [AP 0/3, kept 3]"; the log couldn't tell a turn begun with 0 AP from
+ * one begun with 4, its "spent" was the most AP minus what was left): the AP a turn began with (its Turn Log's last "Turn start", else its last
+ * regain), what it spent of them, what is left. Pure. log: the Turn Log; left: the AP now; fallback: the most AP (when the log has no start).
+ */
+export function turnApOf(log, left, fallback = 4) {
+  const L = Array.isArray(log) ? log : [];
+  let k = -1;
+  for (let i = L.length - 1; i >= 0; i--) if (L[i]?.k === "start") { k = i; break; }
+  if (k < 0) for (let i = L.length - 1; i >= 0; i--) if (L[i]?.k === "regain") { k = i; break; }
+  const kept = Math.max(0, Math.round(Number(left) || 0));
+  const began = k < 0 ? Math.max(0, Math.round(Number(fallback) || 0)) : Math.max(0, Number(L[k].a) || 0);
+  // AP gained during the turn (a line that adds) raise what it had to spend
+  const gained = L.slice(k + 1).reduce((n, l) => n + (l && Number(l.a) > Number(l.b) && l.k !== "react" ? Number(l.a) - Number(l.b) : 0), 0);
+  const had = began + gained;
+  return { apSpent: Math.max(0, had - kept), apMax: had, apKept: kept, began };
+}
 export const nextLog = (log, line) => (line.k === "regain" ? [line] : [...(log ?? []), line]);
 
 /**

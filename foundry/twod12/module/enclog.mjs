@@ -5,6 +5,7 @@
 // Survives End Combat via automatic GM archiving (last 5 encounters) and a one-click Copy button on "The encounter ends".
 import { unset } from "./util.mjs";
 import { scoreBand } from "./roundrules.mjs";   // v0.0.600: the bands' edges, one copy (Ch. 14, the Encounter Score)
+import { turnApOf } from "./ticker.mjs";   // v0.0.643: the AP a turn began with
 const F = "twod12", SOCKET = "system.twod12", FLAG = "enclog", LINES = "encl", ABBR = "enclogAbbr", SNAP = "encSnap", ARCHIVE = "encArchive";
 const MAX_ARCHIVE = 5;
 
@@ -751,7 +752,7 @@ function openTurnNow(combat) {
   const c = combat?.combatant ?? combat?.turns?.[combat?.turn];
   if (!combat?.started || !c || !CBmod) return null;
   const own = { id: c.tokenId ?? c.actorId ?? "", name: cleanCreatureName(c.token?.name ?? c.name) };
-  try { const max = CBmod.apPerTurn(c), left = CBmod.getAP(c); return { r: combat.round, t: combat.turn, own, apSpent: Math.max(0, max - left), apMax: max, apKept: left }; } catch (e) { return null; }
+  try { const ta = turnApOf(c.getFlag?.(F, "turnLog"), CBmod.getAP(c), CBmod.apPerTurn(c)); return { r: combat.round, t: combat.turn, own, apSpent: ta.apSpent, apMax: ta.apMax, apKept: ta.apKept }; } catch (e) { return null; }
 }
 async function openTurnOf(combat) {
   if (combat?.id && atEnd.has(combat.id)) return atEnd.get(combat.id);
@@ -760,8 +761,8 @@ async function openTurnOf(combat) {
   const r = combat.round, t = combat.turn;
   const own = { id: c.tokenId ?? c.actorId ?? "", name: cleanCreatureName(c.token?.name ?? c.name) };
   try {
-    const CB = await import("./combat.mjs"), max = CB.apPerTurn(c), left = CB.getAP(c);
-    return { r, t, own, apSpent: Math.max(0, max - left), apMax: max, apKept: left };
+    const CB = await import("./combat.mjs"), ta = turnApOf(c.getFlag?.(F, "turnLog"), CB.getAP(c), CB.apPerTurn(c));   // v0.0.643: the AP the turn began with
+    return { r, t, own, apSpent: ta.apSpent, apMax: ta.apMax, apKept: ta.apKept };
   } catch (e) { if (typeof window !== "undefined") console.warn("[twod12 B14] the open turn's AP could not be read", e); return null; }
 }
 export function archiveCombat(combat, outcome = "") {

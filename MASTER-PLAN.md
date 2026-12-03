@@ -26,7 +26,7 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 ## 0. Before anything is built (2026-12-02)
 
 1. **Done: v0.0.612** (the merge pack), **v0.0.613** (pack 613, released from `pack-613`: playtest 24's fixes and the cards decided on 2026-12-02, the book first) **v0.0.616** (pack 614: the checklist on v0.0.615, C1 to C22) **v0.0.617** to **v0.0.629** (the checklists on v0.0.616 to v0.0.619, his notes and four mockups, an [HT] area's turn-cycle counted from the hit; HANDOFF has the summary). **Playtest 25 played and reviewed** (`book/playtest-25.md`), its answers taken and its fixes built in **v0.0.631**. **I4, the Situational tab from data, designed with Lucas (six steps, foundry-backlog "PLAYTEST 25" I4) and approved ("go"): built in v0.0.632 to v0.0.634; the checklists on v0.0.634 and v0.0.635 fixed in v0.0.635 and v0.0.636; the trigger stack as an order list (his pick A) built in v0.0.638, its checklist fixed in v0.0.639 (Dying Flare an Interrupt). Next: playtest 26** (Cinder Stride on Kaela, Binding Light's 3 AP Version, Hide's Bane).
-2. **Open from playtest 24:** B14's two lines (Dying Flare's Tier 2 line, the last turn's [AP 4/4]: Lucas sends the `[twod12 B14]` console lines); B2 and turn-tracker if the checklist fails them again; Terrain control (Talents, spells).
+2. **Open from playtest 24:** B2 and turn-tracker if the checklist fails them again; Terrain control (Talents, spells).
 
 ## 4. Then, in this order unless Lucas says otherwise
 

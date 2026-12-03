@@ -324,7 +324,10 @@ export class TwoD12Combat extends Combat {
   async nextTurn() {
     if (this.started && this.combatant) {
       try {
-        const curC = this.combatant, max = apPerTurn(curC), left = getAP(curC), spent = Math.max(0, max - left);
+        // v0.0.643: the AP the turn began with (its Turn Log), not the most AP: a turn begun short no longer reads as AP left unspent
+        const { turnApOf } = await import("./ticker.mjs");
+        const curC = this.combatant, ta = turnApOf(curC.getFlag(F, "turnLog"), getAP(curC), apPerTurn(curC)), max = ta.apMax, left = ta.apKept, spent = ta.apSpent;
+        if (ta.began < apPerTurn(curC)) console.warn(`twod12 | ${curC.name}: began its turn with ${ta.began} AP of ${apPerTurn(curC)} (round ${this.round})`);
         const guard = 0;   // v0.0.535: no Guard from unspent AP
         const { strikesUsed } = await import("./usage.mjs");
         const strikes = strikesUsed(curC.actor);

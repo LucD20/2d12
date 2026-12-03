@@ -25,6 +25,19 @@
      "rev": 1
     }
    ]
+  },
+  {
+   "name": "Starting a combat",
+   "items": [
+    {
+     "id": "log-ap-began",
+     "v": "v0.0.643",
+     "title": "The log's AP tag counts the AP the turn began with",
+     "do": "Start a combat with **Aveline (level 1)** and two Orc Warriors; before Aveline's first turn, use her Judge Reaction (0R) or any Reaction that costs AP on an Orc's turn; then on her turn use 2 AP and end it; open the Encounter Log.",
+     "expect": "Aveline's line reads the AP she began her turn with (for example \"[AP 2/3, kept 1]\" if a Reaction cost 1 AP; \"[AP 2/4, kept 2]\" otherwise). The console has a line \"began its turn with 3 AP of 4\" only when she began short. Every creature's regain still shows \"AP regained +4\" at its turn's end.",
+     "rev": 1
+    }
+   ]
   }
  ]
 }
