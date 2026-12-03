@@ -52,7 +52,7 @@ Each **skill point** raises one skill of your choice by 1. **At level 1** you ha
 A skill can't go above **+2** in Stage 0, **+3** in Stages 1 and 2 (levels 4 to 11) and **+4** in Stage 3 (level 12 on).
 
 > [!tbd]
-> **Arts** are a level's feature: at levels 3, 7, 11 and 15 you pick an **Art** (a small Action or passive) from any skill's list or from your folk's list. An Art can have **requirements**: a skill's Art can ask for points in that skill ("Athletics 2"), so you can't take a high Athletics Art without having put points in Athletics; a folk's Art asks for that folk. Knowledge has no Art list. An Art never rolls the skill's number. The lists are not written yet.
+> **Arts** are a level's feature: at levels 3, 7, 11 and 15 you pick an **Art** (a small Action or passive) from any skill's list or from your folk's list. An Art can have **requirements**: a skill's Art can ask for points you have put in that skill ("Athletics 2": two skill points, whatever your Attribute), so you can't take a high Athletics Art without having put points in Athletics; a folk's Art asks for that folk. Knowledge has no Art list. An Art never rolls the skill's number. The lists are not written yet.
 
 ## DCs and Routine
 
