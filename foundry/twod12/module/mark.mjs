@@ -187,6 +187,7 @@ const redrawQuarryMarks = () => { marksCache = null; if (!canvas?.ready) return;
 /* ------------------------------------------------------------------ v0.0.604: Canvas nudge for Start-of-Combat & On-Death mark triggers */
 const markNudges = new Map();   // actorUuid -> { title, subtitle, fromTokenUuid }
 let nudgeLayer = null;
+let hoveredTok = null;   // v0.0.636 (Lucas: "Tooltips are below the flashing marks on the tokens"): while a token is hovered, the signs step aside
 
 function drawMarkNudges() {
   if (!globalThis.canvas?.ready || !globalThis.PIXI) return;
@@ -217,6 +218,7 @@ function drawMarkNudges() {
     const c = me.center ?? { x: me.x + me.w / 2, y: me.y + me.h / 2 };
     MK.attentionRing(labels, c, Math.max(me.w, me.h) * 0.6, { color: MK.GOLD, width: 4, pulse: true, key: `mark:${uuid}` });
     const pl = MK.plate([n.title, n.subtitle], { fs });
+    if (hoveredTok) pl.alpha = hoveredTok === me.id ? 0 : 0.25;
     const pw = Math.max(60, pl.width || 90), ph = Math.max(20, pl.height || 30);
     const spot = MK.claimPlateSpot("marknudge", c.x, me.y - 6 - ph / 2, pw, ph, { prefer: "up" });
     pl.position.set(spot.x, spot.y + ph / 2);
@@ -251,6 +253,7 @@ export function registerMarkHooks() {
   Hooks.on("canvasReady", () => { nudgeLayer = null; redrawQuarryMarks(); drawMarkNudges(); });
   Hooks.on("canvasTearDown", () => { nudgeLayer = null; MK.clearPlateSpots("marknudge"); });
   Hooks.on("canvasPan", () => { if (markNudges.size) drawMarkNudges(); });
+  Hooks.on("hoverToken", (token, hovered) => { const id = hovered ? token?.id ?? null : (hoveredTok === token?.id ? null : hoveredTok); if (id === hoveredTok) return; hoveredTok = id; if (markNudges.size) drawMarkNudges(); });
   // D35: what the cached marks depend on (a marker's token image or ownership, an unlinked marker's token, a world actor)
   for (const h of ["createToken", "deleteToken", "createActor", "deleteActor"]) Hooks.on(h, forgetQuarryMarks);
   Hooks.on("updateToken", (doc, ch) => { if (ch && ("texture" in ch || "actorLink" in ch || "actorId" in ch || "delta" in ch)) forgetQuarryMarks(); });

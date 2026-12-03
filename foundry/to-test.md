@@ -17,6 +17,20 @@ differ):
 - The names: the compendium's PCs Aveline (Paladin, Smite), Durgan (Paladin, Lay On Hands), Sylwen (Archer, Quick Shots), Kaela (Sorcerer, Fire Bloodline, since v0.0.604;
   she was the Strafe Archer); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain.
 
+## The Test checklist
+
+### checklist-long-note · v0.0.636 · A long note keeps the checklist usable
+Rev: 1
+Do: Fail any test and paste a long text as its note (a few screens of the console); then move through the checklist bar and open its List.
+Expect: The bar shows the note's start with "… (N more characters, in the report)" and never grows past the screen (its body scrolls); every button still works. Copy report has the whole note.
+
+## The map
+
+### nudge-under-tooltip · v0.0.636 · The "Mark fell" signs step aside on hover
+Rev: 1
+Do: With **Aveline (level 1)** Judging an Orc Warrior beside a second one, bring the Judged one Down so her token shows the "Mark fell" sign; hover Aveline's token, then the other Orc Warrior's.
+Expect: While a token is hovered, Aveline's sign fades (gone over her own token) and the token's hover text and bars read clearly; it comes back when the mouse leaves. The gold ring stays.
+
 ## Characters and sheets
 
 ### pcs-level1 · v0.0.635 · The four level 1 PCs
@@ -50,11 +64,10 @@ Expect: The text reads "Your Speed is halved, rounded down." (no "floor(speed÷2
 
 ## Reactions and Judge
 
-### rejudge-situational · v0.0.635 · Re-judge as a Reaction, enemies only
-Rev: 3
-Do: With **Aveline (level 1)** Judging a Grave Wisp, beside **Sylwen** and two Orc Warriors, bring the Grave Wisp Down (let its Dying Flare go off). Use Aveline's Judge from the Reactions prompt. Keep the console (F12) open.
-Expect: A Reactions prompt offers Aveline's **Judge (0R)**, "the creature Aveline marked goes Down" (also after the Dying Flare's own prompt); the console shows a line "[twod12 markedDown] Aveline (level 1): Judge". Use: her Situational tab asks "Judge · Mark fell · 0R: Which creature?" with only the Orc Warriors standing; the one picked is Judged as a Reaction. Pass: the "Mark fell" sign over her token goes. If no prompt comes, paste the "[twod12 markedDown]" line.
-
+### rejudge-situational · v0.0.636 · Re-judge as a Reaction, enemies only
+Rev: 4
+Do: With **Aveline (level 1)** Judging a Grave Wisp, beside **Sylwen** and two Orc Warriors, bring the Grave Wisp Down (let its Dying Flare go off). Use Aveline's Judge from the Reactions prompt. Keep the console (F12) open and type `markedDown` in its filter box.
+Expect: A Reactions prompt offers Aveline's **Judge (0R)**, "the creature Aveline marked goes Down" (also after the Dying Flare's own prompt); the console shows "[twod12 markedDown] Aveline (level 1): Judge". Use: her Situational tab asks "Judge · Mark fell · 0R: Which creature?" with only the Orc Warriors standing; the one picked is Judged as a Reaction. Pass: the "Mark fell" sign over her token goes. If it fails, write only that one console line in the note (not the whole console).
 ## Areas, light and Cover
 
 ## Ending an encounter and resting

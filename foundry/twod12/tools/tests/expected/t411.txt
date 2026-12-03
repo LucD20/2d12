@@ -1,0 +1,4 @@
+short note: Broke again, look at pictures | long: 259 true
+the report keeps the whole note: true
+the bar's body scrolls: true
+the signs step aside on hover: true

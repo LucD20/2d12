@@ -61,6 +61,9 @@ export function stepItem(list, id, d) {
 export const testText = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 
 const WORD = { pass: "Passed", fail: "Failed", skip: "Skipped" };
+/** v0.0.636 (Lucas, the checklist on v0.0.635: a long note pasted, "there is no scroll and I cant click on anything there anymore"): the bar shows a
+ *  note's start only (the whole note stays in the report and the List). Pure. */
+export const shortNote = (n, max = 220) => { const t = String(n ?? "").replace(/\s+/g, " ").trim(); return t.length > max ? `${t.slice(0, max)}… (${t.length - max} more characters, in the report)` : t; };
 /** Pure: the bar's HTML. m: { list, res, cursor, folded, version } */
 export function stripHtml(m) {
   const all = flatItems(m.list), c = counts(m.list, m.res), it = currentItem(m.list, m.res, m.cursor);
@@ -74,7 +77,7 @@ export function stripHtml(m) {
   const done = c.open === 0 ? `<p class="tc-done">Every test is answered. <button type="button" class="tc-btn" data-tc="copy">Copy report</button></p>` : "";
   return `${head}<div class="tc-body"><div class="tc-grp">${esc(it.group)} · ${esc(it.v)}</div><div class="tc-name">${testText(it.title)}</div>`
     + `<p><b>Do:</b> ${testText(it.do)}</p><p><b>Expect:</b> ${testText(it.expect)}</p>`
-    + (st !== "open" ? `<p class="tc-was ${st}">${WORD[st]}${r?.note ? `: ${esc(r.note)}` : ""}${r?.errors?.length ? ` (${r.errors.length} console error${r.errors.length > 1 ? "s" : ""} kept)` : ""}</p>` : "")
+    + (st !== "open" ? `<p class="tc-was ${st}">${WORD[st]}${r?.note ? `: ${esc(shortNote(r.note))}` : ""}${r?.errors?.length ? ` (${r.errors.length} console error${r.errors.length > 1 ? "s" : ""} kept)` : ""}</p>` : "")
     + done
     + `<div class="tc-row">${btn("pass", "Pass")}${btn("fail", "Fail")}${btn("skip", "Skip")}<span class="tc-nav">`
     + `<button type="button" class="tc-ic" data-tc="prev" aria-label="Previous test"><i class="fa-solid fa-chevron-left"></i></button>`
@@ -89,7 +92,7 @@ export function listModel(list, res, version) {
     const st = stateOf(it, res), r = res?.[it.id];
     const b = (k, l) => `<button type="button" data-row="${esc(it.id)}" data-k="${k}" aria-pressed="${st === k}">${st === k ? '<i class="fa-solid fa-check"></i> ' : ""}<span>${l}</span></button>`;
     return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small><span class="tc-ld"><b>Do:</b> ${testText(it.do)} <b>Expect:</b> ${testText(it.expect)}</span>`
-      + `${r?.note && st !== "open" ? `<span class="tc-ln">${esc(WORD[st])}: ${esc(r.note)}</span>` : ""}</span>`
+      + `${r?.note && st !== "open" ? `<span class="tc-ln">${esc(WORD[st])}: ${esc(shortNote(r.note, 400))}</span>` : ""}</span>`
       + `<div class="cw-seg">${b("pass", "Pass")}${b("fail", "Fail")}${b("skip", "Skip")}<button type="button" data-row="${esc(it.id)}" data-k="show"><span>Show</span></button></div></div>`;
   };
   const sections = (list?.groups ?? []).map(g => {

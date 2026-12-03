@@ -1194,3 +1194,9 @@
   font-size: 12px;
   color: var(--ui-mute);
 }
+
+/* v0.0.636 (Lucas, the checklist on v0.0.635: a long note pasted, "there is no scroll and I cant click on anything there anymore"): the Test checklist
+   bar (system.css, frozen) never grows past the screen: its body scrolls */
+.twod12-type .twod12-tests .tc-body,
+.twod12-tests .tc-body { max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior: contain; }
+.twod12-tests .tc-was { overflow-wrap: anywhere; }
