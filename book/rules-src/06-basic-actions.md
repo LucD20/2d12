@@ -56,7 +56,7 @@ Every creature can use these Actions, except that an NPC has no Basic Attack car
 @@CARD:Tend@@
 
 > [!tbd]
-> **Tend is a playtest version** (2026-11-21): it rolls Mind or Appeal against DC 13. It will become a **Medicine Check** (Mind or Body, plus your Medicine points; see [[The Skills|Chapter 11]]) when the sheets show skills. Its job is the ally who can't Steel Yourself: one who is Down.
+> **Tend is a playtest version** (2026-11-21): it rolls Mind or Appeal against DC 13. It will become a **Medicine Check** (Mind or Body, plus your Medicine points; see [[Skill Checks]]) when the sheets show skills. Its job is the ally who can't Steel Yourself: one who is Down.
 
 @@CARD:Trip@@
 

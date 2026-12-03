@@ -37,7 +37,7 @@
 | [[Areas\|**Burst**]] | An area centered on a corner, where four squares meet: a 2 Burst affects every square whose center is within 2 squares of that corner. |
 | [[Overcast\|**Carry**]] | An Overcast stretch: +2 squares to a spell's Distance, for 1 Surge and a School rank above the spell's own. |
 | [[Charge\|**Charge**]] | A Basic Action (2 AP, Round): Advance in a straight line at least 3 squares toward a creature, then make a Basic Attack against it with a Melee weapon. |
-| [[Checks\|**Check**]] | A roll of one Attribute Modifier against a DC (13 unless stated). |
+| [[Checks\|**Check**]] | A roll of one Attribute Modifier against a DC (13 unless stated); a skill Check adds a skill. |
 | [[Hallmarks and Picks\|**Class upgrade**]] | A change to one of your class's own cards (a new Version, a wider reach, a second target), chosen two at a time from your class's list at levels 4, 8 and 12; some are spent with Surge. |
 | [[Senses\|**Clear**]] | You perceive the creature well: no penalty either way. |
 | [[Collision\|**Collision**]] | Where a Forced Movement stops when something blocks the destination the origin chose; the unused squares hurt. Nothing collides with a Prone, an Unconscious or a dead creature: the movement passes through its space. Such a creature, when moved, still collides; a creature the Action just killed is still moved. |
@@ -187,7 +187,7 @@
 | [[Rough Rest\|**Rough Rest**]] | A day anywhere the party stays undisturbed, far from safety: all damage removed, Rally Points back up to half, no Wounds removed, Momentum cleared; disturbed, it gives nothing. |
 | [[Rounds\|**Round**]] | One full cycle of turns. |
 | [[Round\|**Round**]] | A Frequency: once per turn-cycle, not once per round number. |
-| [[Routine\|**Routine**]] | When 11 + your total meets the DC, with no threat and no time pressure: no roll, a Tier 2. |
+| [[Routine\|**Routine**]] | When 11 + your total meets the DC, with no threat and no time pressure: no roll, a Tier 2, never a Tier 3. |
 | [[Saves\|**Save**]] | A roll a creature makes against an effect; its three values are for Tier 1 / 2 / 3. |
 | [[Rules Language\|**Safe**]] | On a card, or as an Overcast stretch (1 Surge): its damage spares you and your allies; its other effects still affect every creature. |
 | [[Save Actions\|**Save Action**]] | An Action with the Save trait: its targets roll the named Save against 11 + your Modifier; Tier 1 is the worst for them. |
@@ -203,7 +203,7 @@
 | [[Rolls\|**Signature roll**]] | An Action with the Signature trait. |
 | [[Size\|**Size**]] | A creature's rank from 1 to 7, and how many squares it occupies. |
 | [[The Skills\|**Skill**]] | One of twelve, each naming two Attributes; your total is your skill points plus one of them. |
-| [[Skill Talents\|**Skill Talent**]] | A Talent of the odd levels: it changes what your skill Checks can do outside a fight, never a number. |
+| [[Skill Talents\|**Skill Talent**]] | A Talent of the odd levels: it changes what skill Checks can do outside a fight, never a number. |
 | [[Sleep\|**Sleep**]] | 8 hours of non-strenuous activity, at most once every 16 hours; it removes all Nonlethal damage and renews Daily Actions. |
 | [[Slid\|**Slid**]] | Forced Movement along a path the origin chooses (it can curve); the origin needs Line of Effect. |
 | [[Slowed\|**Slowed**]] | A condition with a value: you regain that many fewer AP at the end of your turn, and your maximum AP is that much lower; a card's Slowed ends once it has cost you those AP. Desperate, Dying and Shattered give Slowed 1 (or 1 more, to at most 3). |

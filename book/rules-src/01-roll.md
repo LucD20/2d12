@@ -44,6 +44,7 @@ On a Critical you get the Tier 3 result, and:
 
 - **An Action with a Critical row** (written under Tier 3 and above the Effects, such as [[Trip]], [[Shove]] and the [[Basic Attack]]) gets that row. A Critical row that writes damage with no subtype (the Basic Attack's [V] 1d10!) deals it as one of the damage types the Action deals, its pool and subtype, chosen before you roll it: an Action that deals only [V] Piercing adds [V] 1d10! Pi; one that deals [V] Piercing and [R] Holy adds either, your choice.
 - **Any other Action:** a Critical is simply a Tier 3.
+- **A skill Check outside a fight:** see [[What a Skill Check's Tiers Mean]].
 
 **A Critical is always optional:** the creature that rolled it chooses whether to apply its Critical row; the result is a Tier 3 either way. Once an encounter, a Critical on one of your Actions also raises your Escalation by 1 (see [[Escalation]]), whether or not you apply its row.
 
@@ -100,7 +101,7 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 
 | Kind | What it is |
 |---|---|
-| **Check** | One Attribute Modifier against a DC: a "Body Check". A card can call for one inside an Action (Break Free, Tumble, Aid): that roll is a Check, not an Attribute Action. |
+| **Check** | One Attribute Modifier against a DC: a "Body Check"; a skill Check adds a skill to it (see [[Skill Checks]]). A card can call for one inside an Action (Break Free, Tumble, Aid): that roll is a Check, not an Attribute Action. |
 | **Save** | A roll to resist something: an "Appeal Save" (see [[Saves]]). |
 | **Arms roll** | An Action with the Arms trait, and not the Signature or Save trait. It rolls your [[Arms, Power and Signature Modifiers\|Arms Modifier]]. |
 | **Power roll** | An Action with the Power trait, and not the Signature or Save trait. It rolls your Power Modifier. |

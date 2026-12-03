@@ -10,7 +10,7 @@
 5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses (neither can be under a third of the total). Your Health Pool is the two added together.
 6. **[[Rally Points]]** = your class' Rally value + 1 (it grows with your [[Stages|Stage]]).
 7. **Level 1.** Take what your class's level list gives at level 1: its Features, its **Hallmark Action** and **Hallmark Reaction** (a choice of two each) (see [[Leveling Up]]). Weapons and armor are in the [[Gear]] document.
-8. **[[Skill Points|Skills]].** Spend your 3 skill points (no skill above +2) and write your two [[Knowledge]] subjects.
+8. **Skills.** Spend your skill points and write your two Knowledge subjects (see [[Skill Points]]).
 
 > [!tbd]
 > Starting gear and prices are not written yet: for now the GM and the player agree on a new character's weapons and armor.
@@ -64,13 +64,13 @@ A **Talent** is a feature any character can take, apart from their class. The le
 
 When you complete a [[Rest]], you can change any of the choices your class's level list gave you: your Hallmark Action, your Hallmark Reaction, your Picks and your Talents. Each new choice must be one you could have made at that level.
 
-During Stage 0 you can also swap the order of your Modifiers on a Rest. From Stage 1 on, that order and the Modifier you raise at Stage 1 are permanent.
+During Stage 0 you can also swap the order of your Modifiers on a Rest, move your skill points and rewrite your Knowledge subjects. From Stage 1 on, that order and the Modifier you raise at Stage 1 are permanent.
 
 **Optional rule.** If the GM allows it, on a Rest you can also change your class's Attribute choices and which of its two Health values is your Vigor.
 
 ### Stages
 
-The levels are grouped in **Stages**: **Stage 0** is levels 1 to 3, **Stage 1** levels 4 to 7, **Stage 2** levels 8 to 11 and **Stage 3** levels 12 to 15. Your numbers change only when you reach a new Stage, and the NPCs of the [[Bestiary]] follow them.
+The levels are grouped in **Stages**: **Stage 0** is levels 1 to 3, **Stage 1** levels 4 to 7, **Stage 2** levels 8 to 11 and **Stage 3** levels 12 to 15. Your numbers change only when you reach a new Stage (skill points are the exception: see [[Skill Points]]), and the NPCs of the [[Bestiary]] follow them.
 
 | | Stage 0 (levels 1-3) | Stage 1 (levels 4-7) | Stage 2 (levels 8-11) | Stage 3 (levels 12-15) |
 |---|---|---|---|---|

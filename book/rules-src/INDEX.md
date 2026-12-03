@@ -4,11 +4,11 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.8 | 324 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.9 | 325 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 38.0 | 390 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 51.6 | 528 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 13.6 | 235 |
-| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 8.0 | 111 |
+| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 8.1 | 111 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.0 | 64 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.2 | 103 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
@@ -20,7 +20,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 32.4 | 375 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
-| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 10.2 | 143 |
+| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 11.9 | 149 |
 
 ## 01-roll.md: Chapter 1: The Roll
 
@@ -28,29 +28,29 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 24: ## Exploding Dice
 - 33: ## Doubles
 - 39: ## Critical
-- 50: ## Boons and Banes
-- 55:   ### Named Boons and Banes
-- 69:   ### Five Boons or Banes
-- 76: ## Favored and Doomed Rolls
-- 97: ## Rolls
-- 125: ## Checks
-- 129:   ### Action DC
-- 133:   ### Attribute DCs
-- 137: ## Saves
-- 145:   ### Save Actions
-- 153: ## Roll Effects
-- 157:   ### Damage on a Card
-- 161:   ### Modifier Damage [Mod]
-- 167:   ### Damage Types
-- 176:   ### Damage Subtypes
-- 187:   ### Resistance, Weakness and Immunity
-- 197:   ### Riders
-- 201: ## Several Targets
-- 222: ## Rounding
-- 228: ## Reading an Action
-- 264:   ### Notation
-- 290:   ### Rules Language
-- 316: ## Summary
+- 51: ## Boons and Banes
+- 56:   ### Named Boons and Banes
+- 70:   ### Five Boons or Banes
+- 77: ## Favored and Doomed Rolls
+- 98: ## Rolls
+- 126: ## Checks
+- 130:   ### Action DC
+- 134:   ### Attribute DCs
+- 138: ## Saves
+- 146:   ### Save Actions
+- 154: ## Roll Effects
+- 158:   ### Damage on a Card
+- 162:   ### Modifier Damage [Mod]
+- 168:   ### Damage Types
+- 177:   ### Damage Subtypes
+- 188:   ### Resistance, Weakness and Immunity
+- 198:   ### Riders
+- 202: ## Several Targets
+- 223: ## Rounding
+- 229: ## Reading an Action
+- 265:   ### Notation
+- 291:   ### Rules Language
+- 317: ## Summary
 
 ## 02-turns.md: Chapter 2: Turns and Actions
 
@@ -392,19 +392,18 @@ Action cards: Fireblood (45, Sorcerer Feature 1); Stoke (47, Sorcerer Feature 1,
 ## 18-skills.md: Chapter 11: Skills
 
 - 8: ## The Skills
-- 27:   ### Knowledge
-- 31:   ### General Knowledge
+- 29:   ### Knowledge
 - 35: ## Skill Checks
 - 48:   ### Skill Points
 - 57: ## DCs and Routine
 - 69:   ### Routine
-- 75: ## What a Skill Check's Tiers Mean
-- 85:   ### Trying Again
-- 89:   ### The Lead Check
-- 95: ## Skill Talents
-- 106:   ### Hidden Ways
-- 116:   ### Look at Me
-- 126:   ### Strong Back
-- 134:   ### Sworn Before the Gods
+- 76: ## What a Skill Check's Tiers Mean
+- 86:   ### Trying Again
+- 94:   ### The Lead Check
+- 101: ## Skill Talents
+- 112:   ### Hidden Ways
+- 122:   ### Look at Me
+- 132:   ### Strong Back
+- 140:   ### Sworn Before the Gods
 
 Open (to be decided) boxes: 54: "Arts come with skill points: at levels 3, 7, 11 and 15, the skill you "
