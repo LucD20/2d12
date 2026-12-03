@@ -9,7 +9,7 @@ Each enemy has a **Combat Value (CV)** by its rank: Minion 30, Grunt 50, Standar
 
 ### The Encounter Score
 
-Write each enemy's CV in hundreds (a Standard 1, an Elite 2, a Grunt ½, a Minion 0.3). **Past one Minion a PC, each further Minion counts 0.15:** more of them die before they act. Then:
+Write each enemy's own CV in hundreds (by default a Standard 1, an Elite 2, a Grunt ½, a Minion 0.3; a Grave Wisp, CV 55, is 0.55). **Past one Minion a PC, each further Minion counts 0.15:** more of them die before they act. Then:
 
 - **T:** add them up.
 - **Q:** square each one, and add the squares up.
@@ -27,7 +27,7 @@ Write each enemy's CV in hundreds (a Standard 1, an Elite 2, a Grunt ½, a Minio
 The score is about the share of the party's Health the fight takes, on average dice.
 
 > [!example]
-> Three Orc Warriors and two Grave Wisps against four PCs: T = 1 + 1 + 1 + ½ + ½ = 4; Q = 1 + 1 + 1 + ¼ + ¼ = 3½; the score is (16 + 3½) ÷ 32 × 100 = 61, a Deadly fight. Without the two wisps: T = 3, Q = 3, (9 + 3) ÷ 32 × 100 = 37½, rounded to 38: the normal fight.
+> Three Orc Warriors and two Grave Wisps against four PCs: T = 1 + 1 + 1 + 0.55 + 0.55 = 4.1; Q = 1 + 1 + 1 + 0.3 + 0.3 = 3.6; the score is (16.8 + 3.6) ÷ 32 × 100 = 64, a Deadly fight. Without the two wisps: T = 3, Q = 3, (9 + 3) ÷ 32 × 100 = 37½, rounded to 38: the normal fight.
 
 **Common line-ups against four PCs:**
 
@@ -185,7 +185,7 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 - **Mix roles in a fight:** enemies of one role make a flat fight.
 
 > [!tbd]
-> Not rebuilt yet: the numbers of Stages 1, 2 and 3; the Grave Wisp (Speed 6, which the ratings price at 55) keeps CV 50 for now.
+> Not rebuilt yet: the numbers of Stages 1, 2 and 3.
 
 ### Speed, Size and Steadiness
 
@@ -250,7 +250,7 @@ One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] A
 - **Something that keeps it standing** (a Resistance, a Feature that heals it): Y more Health it is worth multiplies its CV by √(1 + Y ÷ its Health). One that costs it Health (a Weakness) divides it the same way.
 - Round the CV to 5.
 - **Resistances, Weaknesses and Immunities don't change the CV:** what they are worth depends on the party (a Weakness to Holy matters against Paladins, not against a party with none). A creature immune to the party's main damage type makes the fight harder than its score: the GM counts it by eye.
-- **For a closer count (optional):** a Resistance or Weakness N is worth about N × (its Health ÷ 7) × the share of the party's hits of that type, in Health; an Immunity counts as a Resistance of 7. A Grave Wisp (Health 24, Weakness Holy 3) against a party whose hits are a third Holy loses about 3½ Health: CV 50 × √(20½ ÷ 24), about 45.
+- **For a closer count (optional):** a Resistance or Weakness N is worth about N × (its Health ÷ 7) × the share of the party's hits of that type, in Health; an Immunity counts as a Resistance of 7. A Grave Wisp (Health 24, Weakness Holy 3) against a party whose hits are a third Holy loses about 3½ Health: CV 55 × √(20½ ÷ 24), about 50.
 
 > [!example]
 > A Minion (about 7 damage in a fight) is given a Round Action the size of a Grunt's: its one act deals about 12 instead of 7. X = 5: its CV is 30 × √(1 + 5 ÷ 7) = 39, rounded to 40.
@@ -342,7 +342,7 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 
 ### Grave Wisp
 
-**Grave Wisp** (Grunt, CV 50, level 1). Health 24 (Vigor 9, Resolve 15). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Mind +2, Instinct +1, Appeal 0, Body −1. Speed 6, Reach 1, Medium. 3 AP.
+**Grave Wisp** (Grunt, CV 55, level 1). Health 24 (Vigor 9, Resolve 15). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Mind +2, Instinct +1, Appeal 0, Body −1. Speed 6, Reach 1, Medium. 3 AP.
 
 **Resistance** Psychic 3 · **Weakness** Holy 3 · **Immunity** Cold
 
