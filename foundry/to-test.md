@@ -31,10 +31,6 @@ differ):
 
 ## Conditions and their Tiers
 
-### cond-icons · v0.0.629 · The conditions' icons on a token: discs, or square plates
-Rev: 5
-Do: Put Vulnerable 2, Prone, Slowed 2 and Lingering on the **Orc Warrior**, then Dazed, Taunted, Blinded, Sickened, Hindered and Immobilized. Look at the token on the map, zoomed in and out, and move it next to Aveline. Change Vulnerable 2 to 3, then drop the Orc Warrior to 0 HP and mark it Dead. Then switch off the setting "Conditions as discs round the token" (Canvas, Effects & Audio; it reloads) and look again.
-Expect: With the setting on (the default): each condition is a round dark disc with a bronze edge and its light line icon, in a ring just outside the token, starting at the top and going round anticlockwise; past one ring, a second ring outside it. The discs sit above Aveline's token too. Vulnerable and Slowed show their number in a small square on the disc, and it follows the change to 3. Dead keeps the DEAD ribbon. Off: the square plates down the token's left and right sides, "+N" past eight. Nothing on the token is blank in either case. If something is missing, select the token and run `await game.twod12.tokenIcons()` in the console (F12), and paste what it prints.
 ## Movement
 
 ## Reactions and Judge
