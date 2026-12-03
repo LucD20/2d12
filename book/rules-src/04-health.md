@@ -143,6 +143,20 @@ When you complete a Rest, you remove all the damage you took and you regain all 
 | **Tier 2** | You remove 2 Wounds. |
 | **Tier 3** | You remove 3 Wounds. |
 
+### Rough Rest
+
+Far from anywhere safe, the party can take a **rough Rest** instead: a day (24 hours) anywhere it can stay **undisturbed** the whole time, such as a sealed cavern or an empty wasteland. The GM decides whether a place can stay undisturbed. A rough Rest includes a [[Sleep]]. When you complete one:
+
+- you remove all the damage you took;
+- your Rally Points come back **up to half** your maximum (rounded down), if they are lower;
+- you remove **no Wounds**;
+- the party's [[Momentum]] is cleared, as on a Rest.
+
+**If anything disturbs it, a rough Rest gives nothing** (the Sleep in it still counts if it was completed).
+
+> [!example]
+> Nick's party is three days from the nearest town, and he has 1 Rally Point left of his 6. They wall themselves into a dry cave and nothing finds them: after the rough Rest he has 3 Rally Points, no damage, and the Body Wound he took yesterday. A second rough Rest the next day would give him nothing more (he is already at half); only a Rest in a safe place heals that Wound.
+
 ## Health States
 
 ### Bloodied

@@ -182,6 +182,7 @@
 | [[Riders\|**Rider**]] | What follows the damage on a Tier line ("; Prone"): it happens on that Tier whatever damage is dealt (a Resistance, an Immunity, a reduction or Guard don't stop it). |
 | [[Roles\|**Role**]] | An NPC's job in a fight, written into its Actions: Striker, Soldier, Skirmisher, Artillery, Controller, Leader. A label, not numbers. |
 | [[Rolls\|**Roll**]] | Anything you roll: a Check, a Save, a Weapon, Power or Signature roll, or an Attribute Action. |
+| [[Rough Rest\|**Rough Rest**]] | A day anywhere the party stays undisturbed, far from safety: all damage removed, Rally Points back up to half, no Wounds removed, Momentum cleared; disturbed, it gives nothing. |
 | [[Rounds\|**Round**]] | One full cycle of turns. |
 | [[Round\|**Round**]] | A Frequency: once per turn-cycle, not once per round number. |
 | [[Saves\|**Save**]] | A roll a creature makes against an effect; its three values are for Tier 1 / 2 / 3. |
