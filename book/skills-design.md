@@ -32,7 +32,7 @@
 | K3 | ~~How skill numbers grow~~ **decided: A** (section 8) |
 | K4 | ~~Routine with the number~~ **decided:** the DC ladder 11 / 13 / 16 / 19 / 22 (section 10) |
 | K5 | ~~What a Skill Talent is~~ **decided:** the menu of shapes (section 11) |
-| K6 | **Level 1's Skill Talents:** a first set, for the four playtest PCs, each priced and tested |
+| K6 | **Level 1's Skill Talents:** B, one for each playtest PC, one at a time (section 12) |
 | K7 | **The leftovers:** Tend and Medicine; the Lead Check's numbers; the book's chapter |
 
 ## 5. K1: what a skill is (decided)
@@ -124,3 +124,7 @@ Claude's proposal: 4 points at level 1 (no skill above +2), 1 point at each odd 
 | N | **A third Knowledge subject** (niche; Lucas: "it isnt strong but it can be") |
 
 **Rejected:** B (a pointing Tier 1: a good GM already gives it), G (Routine under pressure: removes a roll, T19), L (scouting sets the fight: past the wall, T2).
+
+## 12. K6: level 1's Skill Talents (in progress)
+
+**K6's way, DECIDED (Lucas, 2026-12-03: "Let's start small, B"):** one Skill Talent for each of the four playtest PCs, made one at a time with Lucas (T15's way), from K5's shapes. Rejected for now: a starter menu of one per skill; a shared menu of six. **The PCs** (Foundry's compendium, level 1; Attributes as Claude reads them, species + class increases): Aveline, Human Paladin (Body 1, Mind 0, Appeal 2, Instinct 1); Durgan, Dwarf Paladin (Body 2, Mind 2, Appeal −1, Instinct 1); Sylwen, Elf Archer (Body −1, Mind 1, Appeal 2, Instinct 2); Kaela, Human Fire Sorcerer (Body 2, Mind 0, Appeal 1, Instinct 1). First step: their 3 skill points each (K3) and two Knowledge subjects.
