@@ -15,6 +15,17 @@
 > [!tbd]
 > Starting gear and prices are not written yet: for now the GM and the player agree on a new character's weapons and armor.
 
+### The Four Attributes
+
+| Attribute | What it is | Its Saves resist |
+|---|---|---|
+| **Body** | Strength, toughness and trained movement | what your body must endure: poison in the blood, a blow that would knock you down, cold, hunger, exhaustion |
+| **Instinct** | Reflexes, senses and gut feeling | what you can get out of the way of: a blast, a falling rock, a snapping trap, something forced down your throat |
+| **Mind** | Reason, memory, method and will | what attacks your thoughts and your nerve: fear, illusions, madness, magic that takes your will |
+| **Appeal** | Presence, and how others see you | what works on who you are: charm, shame, a curse on your name, a spirit that tries to take you over |
+
+Each [[The Skills|skill]] names two of them, the two ways of doing it. A card or the GM names the Attribute; this table is how the GM chooses one for a Save the rules don't name.
+
 ## Classes
 
 Your class gives you Attribute increases, a **high** and a **low Health value** with their Stage steps (used for your Health Pool), a **Rally** value (used for Rally Points), a **Speed Modifier**, a **Arms Modifier** and a **Power Modifier**, and an **[[Armor Training]]**.

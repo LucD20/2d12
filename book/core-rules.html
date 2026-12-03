@@ -454,6 +454,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 </tbody>
 </table></div>
+<p><strong>A Check, a Save or a DC.</strong> A <strong>Check</strong> is something you try: you choose to act, and roll to see how it goes. A <strong>Save</strong> is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it; you never choose to make one. When another creature acts against you with a roll of its own (a Shove), you don't roll: it rolls against your <a class="xref" href="#attribute-dcs">Attribute DC</a>. What each Attribute's Saves resist: <a class="xref" href="#the-four-attributes">The Four Attributes</a>.</p>
 <p>A [<span class="trhl" style="--tc:var(--g-roll)">Save</span>] Action doesn't roll: its targets roll Saves (see <a class="xref" href="#save-actions">Save Actions</a>). Damage dice and the <a class="xref" href="#dying">Dying</a> and <a class="xref" href="#shattered">Shattered</a> Tables are <strong>not Rolls</strong>: nothing that changes a Roll (a <span class="kw-boon">Boon</span>, <span class="kw-neg">Doomed</span>, Unconscious) changes them.</p>
 <p>An effect on Actions names their <strong>trait</strong>: "<span class="kw-boon">1 Boon</span> on [<span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Actions" helps every Action with the <span class="trhl" style="--tc:var(--g-requires)">Weapon</span> trait, whatever Modifier it rolls (a [<span class="trhl" style="--tc:var(--g-roll)">Signature</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Action too, and an [<span class="trhl" style="--tc:var(--g-roll)">Arms</span>] Action only if it uses a weapon). An effect that names a Check or a Save applies only to that kind. An effect that names an Attribute and "Rolls" applies to every kind that rolls that Attribute: its Checks, its Saves and its Attribute Actions. Arms, Power and Signature rolls use no Attribute. "Your Rolls" means all of them.</p>
 <div class="tablewrap"><table>
@@ -1849,6 +1850,39 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Skills.</strong> Spend your skill points and write your two Knowledge subjects (see <a class="xref" href="#skill-points">Skill Points</a>).</li>
 </ol>
 <div class="callout tbd"><div class="ctitle">To be decided</div><p>Starting gear and prices are not written yet: for now the GM and the player agree on a new character's weapons and armor.</p></div>
+<h3 id="the-four-attributes">The Four Attributes</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>What it is</th>
+<th>Its Saves resist</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><span class="at-body">Body</span></strong></td>
+<td>Strength, toughness and trained movement</td>
+<td>what your body must endure: poison in the blood, a blow that would knock you down, cold, hunger, exhaustion</td>
+</tr>
+<tr>
+<td><strong><span class="at-instinct">Instinct</span></strong></td>
+<td>Reflexes, senses and gut feeling</td>
+<td>what you can get out of the way of: a blast, a falling rock, a snapping trap, something forced down your throat</td>
+</tr>
+<tr>
+<td><strong><span class="at-mind">Mind</span></strong></td>
+<td>Reason, memory, method and will</td>
+<td>what attacks your thoughts and your nerve: fear, illusions, madness, magic that takes your will</td>
+</tr>
+<tr>
+<td><strong><span class="at-appeal">Appeal</span></strong></td>
+<td>Presence, and how others see you</td>
+<td>what works on who you are: charm, shame, a curse on your name, a spirit that tries to take you over</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each <a class="xref" href="#the-skills">skill</a> names two of them, the two ways of doing it. A card or the GM names the Attribute; this table is how the GM chooses one for a Save the rules don't name.</p>
 <h2 id="classes">Classes</h2>
 <p>Your class gives you Attribute increases, a <strong>high</strong> and a <strong>low Health value</strong> with their Stage steps (used for your Health Pool), a <strong>Rally</strong> value (used for <span class="kw-rally">Rally Points</span>), a <strong>Speed Modifier</strong>, a <strong>Arms Modifier</strong> and a <strong><span class="mod-power">Power Modifier</span></strong>, and an <strong><a class="xref" href="gear.html#armor-training">Armor Training</a></strong>.</p>
 <p>When you pick your class, you choose its Attribute increases when they say "or", and the order of its Modifiers. The Attribute choices can't be changed later; the rest can, for a while (see <a class="xref" href="#swapping-on-a-rest">Swapping on a Rest</a>).</p>
@@ -1957,7 +1991,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h3 id="stage-increases">Stage Increases</h3>
 <p>At <strong>Stage 1</strong> (level 4) and again at <strong>Stage 3</strong> (level 12), choose <strong>two different Attributes</strong>: each gets a <strong>Stage increase</strong> of +1. You can choose the same Attribute at both Stages and become a specialist (two increases in it), or four different ones and become a generalist. The choice is permanent.</p>
 <p><strong>A Stage increase counts only on three things:</strong> that Attribute's <strong>Saves</strong>, its <strong><a class="xref" href="#rolls">Attribute Actions</a></strong> (Shove, Trip) and its <strong><a class="xref" href="#attribute-dcs">Attribute DC</a></strong>. It never counts on a Check (a skill Check, Break Free, Initiative) or on the Dying and Shattered Tables. An Attribute with its Stage increases is never above +4. Write them beside the Attribute: "<span class="at-body">Body</span> +2 (+3)".</p>
-<div class="callout example"><div class="ctitle">Example</div><p>Jacob has <span class="at-body">Body</span> +2. At level 4 he puts a Stage increase in <span class="at-body">Body</span> and one in <span class="at-mind">Mind</span>, and at level 12 a second one in <span class="at-body">Body</span>. From level 12 his <span class="at-body">Body</span> Saves and his Shove roll +4 and his <span class="at-body">Body</span> DC is 15, but climbing a wall is still an Athletics Check with <span class="at-body">Body</span> +2.</p></div>
+<div class="callout example"><div class="ctitle">Example</div><p>Jacob has <span class="at-body">Body</span> +2. At level 4 he puts a Stage increase in <span class="at-body">Body</span> and one in <span class="at-mind">Mind</span>, and at level 12 a second one in <span class="at-body">Body</span>. From level 12 his <span class="at-body">Body</span> Saves and his Shove roll +4 and his <span class="at-body">Body</span> DC is 15, but climbing a wall is still an Athletics Check with <span class="at-body">Body</span> +2 and his Athletics points.</p></div>
 <h3 id="distinct-choices">Distinct Choices</h3>
 <p>Each of your class's Attribute increases goes to a different Attribute. A folk's increase and a class's increase can go to the same Attribute.</p>
 <h3 id="arms-power-and-signature-modifiers">Arms, Power and Signature Modifiers</h3>

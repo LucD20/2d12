@@ -108,6 +108,8 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 | **Signature roll** | An Action with the Signature trait. It rolls your Signature Modifier. |
 | **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait, with its [[Stage Increases]]. |
 
+**A Check, a Save or a DC.** A **Check** is something you try: you choose to act, and roll to see how it goes. A **Save** is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it; you never choose to make one. When another creature acts against you with a roll of its own (a Shove), you don't roll: it rolls against your [[Attribute DCs|Attribute DC]]. What each Attribute's Saves resist: [[The Four Attributes]].
+
 A [Save] Action doesn't roll: its targets roll Saves (see [[Save Actions]]). Damage dice and the [[Dying]] and [[Shattered]] Tables are **not Rolls**: nothing that changes a Roll (a Boon, Doomed, Unconscious) changes them.
 
 An effect on Actions names their **trait**: "1 Boon on [Weapon] Actions" helps every Action with the Weapon trait, whatever Modifier it rolls (a [Signature, Weapon] Action too, and an [Arms] Action only if it uses a weapon). An effect that names a Check or a Save applies only to that kind. An effect that names an Attribute and "Rolls" applies to every kind that rolls that Attribute: its Checks, its Saves and its Attribute Actions. Arms, Power and Signature rolls use no Attribute. "Your Rolls" means all of them.

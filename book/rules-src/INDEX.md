@@ -4,11 +4,11 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.0 | 325 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.5 | 327 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 38.0 | 390 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 51.6 | 528 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 13.6 | 235 |
-| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.3 | 121 |
+| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.2 | 132 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.0 | 64 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.2 | 103 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
@@ -33,24 +33,24 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 70:   ### Five Boons or Banes
 - 77: ## Favored and Doomed Rolls
 - 98: ## Rolls
-- 126: ## Checks
-- 130:   ### Action DC
-- 134:   ### Attribute DCs
-- 138: ## Saves
-- 146:   ### Save Actions
-- 154: ## Roll Effects
-- 158:   ### Damage on a Card
-- 162:   ### Modifier Damage [Mod]
-- 168:   ### Damage Types
-- 177:   ### Damage Subtypes
-- 188:   ### Resistance, Weakness and Immunity
-- 198:   ### Riders
-- 202: ## Several Targets
-- 223: ## Rounding
-- 229: ## Reading an Action
-- 265:   ### Notation
-- 291:   ### Rules Language
-- 317: ## Summary
+- 128: ## Checks
+- 132:   ### Action DC
+- 136:   ### Attribute DCs
+- 140: ## Saves
+- 148:   ### Save Actions
+- 156: ## Roll Effects
+- 160:   ### Damage on a Card
+- 164:   ### Modifier Damage [Mod]
+- 170:   ### Damage Types
+- 179:   ### Damage Subtypes
+- 190:   ### Resistance, Weakness and Immunity
+- 200:   ### Riders
+- 204: ## Several Targets
+- 225: ## Rounding
+- 231: ## Reading an Action
+- 267:   ### Notation
+- 293:   ### Rules Language
+- 319: ## Summary
 
 ## 02-turns.md: Chapter 2: Turns and Actions
 
@@ -184,18 +184,19 @@ Open (to be decided) boxes: 86: "The entries of the Dying and Shattered Tables a
 ## 05-characters.md: Chapter 5: Characters
 
 - 4: ## Building a Character
-- 18: ## Classes
-- 26:   ### Hallmarks and Picks
-- 41:   ### Leveling Up
-- 54:   ### Talents
-- 63:   ### Swapping on a Rest
-- 71:   ### Stages
-- 88:   ### Stage Increases
-- 97:   ### Distinct Choices
-- 101:   ### Arms, Power and Signature Modifiers
-- 114:   ### Escalation Abilities
+- 18:   ### The Four Attributes
+- 29: ## Classes
+- 37:   ### Hallmarks and Picks
+- 52:   ### Leveling Up
+- 65:   ### Talents
+- 74:   ### Swapping on a Rest
+- 82:   ### Stages
+- 99:   ### Stage Increases
+- 108:   ### Distinct Choices
+- 112:   ### Arms, Power and Signature Modifiers
+- 125:   ### Escalation Abilities
 
-Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 60: "The Talents are set aside for now: none is in the book while the first"; 85: "Only Stage 0 is written so far: the classes' levels 4 and above, their"; 118: "No class has an Escalation ability at levels 1 to 3 now; the Escalatio"
+Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 71: "The Talents are set aside for now: none is in the book while the first"; 96: "Only Stage 0 is written so far: the classes' levels 4 and above, their"; 129: "No class has an Escalation ability at levels 1 to 3 now; the Escalatio"
 
 ## 06-basic-actions.md: Chapter 6: Basic Actions
 
