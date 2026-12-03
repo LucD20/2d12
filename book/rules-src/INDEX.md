@@ -20,7 +20,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 32.4 | 375 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
-| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.0 | 149 |
+| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.1 | 149 |
 
 ## 01-roll.md: Chapter 1: The Roll
 
@@ -408,4 +408,4 @@ Action cards: Fireblood (45, Sorcerer Feature 1); Stoke (47, Sorcerer Feature 1,
 - 132:   ### Strong Back
 - 140:   ### Sworn Before the Gods
 
-Open (to be decided) boxes: 54: "Arts come with skill points: at levels 3, 7, 11 and 15, the skill you "
+Open (to be decided) boxes: 54: "Arts are a level's feature: at levels 3, 7, 11 and 15 you pick an Art "
