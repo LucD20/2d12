@@ -712,6 +712,15 @@
   flex: none;
 }
 .twod12-hud .hb-ch:empty::before { display: none; }
+/* v0.0.642 (Lucas's pick, action-groups A): a group's word inside a Frequency column ("Spells", "Weapon"): normal case, the quiet ink, no rule, no fill */
+.twod12-hud .hb-gw {
+  font-size: 10.5px;
+  line-height: 13px;
+  font-weight: 600;
+  color: var(--ui-mute);
+  padding: 3px 0 1px 8px;
+}
+.twod12-hud .hb-ch + .hb-gw { padding-top: 0; }
 
 /* Action Lines */
 .twod12-hud .hb-ln {

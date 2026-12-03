@@ -522,6 +522,16 @@
   border-bottom: 1px solid var(--ui-rule-gold);
   padding: 5px 4px 3px;
 }
+/* v0.0.642 (Lucas's pick, action-groups A): a group's word inside a Frequency section ("Spells", "Weapon"): normal case, the quiet ink, no rule, no fill */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gw {
+  font-family: var(--ui-font-body);
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ui-mute);
+  padding: 6px 6px 1px;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .atable > .ps2-gw:first-child { padding-top: 4px; }
 /* Diamond icon instead of square next to each Action section title */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sq,
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-fq i {

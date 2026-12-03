@@ -1,0 +1,17 @@
+--- 1. the group of an Action
+Weapon Attack: weapon
+Circling Shot (a Technique): weapon
+Quick Shots ([Weapon], a class card): (none)
+Blood Bloom ([Spell] [Innate]): spell | an array of traits: spell
+Judge (nothing): (none) | no data: (none)
+--- 2. the rows in their groups
+Quick Shots | Judge | [Spells] Fire Bolt | Cinder Stride | [Weapon] Weapon Attack
+only ungrouped: no word: true | only Weapon: the word: Weapon
+new objects: true | empty: 0
+--- 3. the HUD column
+words in order: Spells, Weapon | Spells before its line: true
+--- 4. the wiring
+HUD: the Actions tab grouped: true | Granted not: true | Reactions not: true
+sheet: the Frequencies only: true
+template: true
+styles: the quiet ink: true true

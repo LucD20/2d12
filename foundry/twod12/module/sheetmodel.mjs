@@ -30,6 +30,29 @@ export function actionSection(a = {}) {
   return ["round", "turn", "encounter", "daily"].includes(f) ? f : "atwill";
 }
 
+/**
+ * v0.0.642 (Lucas, the action-groups mockup: "A for HUD and sheet, but no class, just Weapon and Spell. Ones that dont have anything, just leave as
+ * no category"): an Action's group inside its Frequency. a: { basicKey, category, traits }. "weapon": what the weapon in hand gives (the Weapon
+ * Attack, a Weapon Technique); "spell": any other Action with the [Spell] trait ([Innate] too); "" (no group, no word) for the rest.
+ * The [Weapon] trait alone is not the rule (Quick Shots has it).
+ */
+export function actionGroup(a = {}) {
+  if (a.basicKey === "basicWeaponAttack" || /weapon technique/i.test(String(a.category ?? ""))) return "weapon";
+  const t = a.traits instanceof Set ? a.traits : new Set(Array.isArray(a.traits) ? a.traits : []);
+  return t.has("spell") ? "spell" : "";
+}
+/** The groups in their order (the ungrouped first, with no word) and the quiet word that starts each. */
+export const ACTION_GROUPS = [["", ""], ["spell", "Spells"], ["weapon", "Weapon"]];
+/**
+ * The rows of one Frequency put in their groups: a stable sort by group (the order inside a group is kept), and the first row of each named
+ * group carries `gw` (its word). An empty group draws nothing. Returns new objects; rows: [{ grp }]. Pure.
+ */
+export function groupRows(rows = [], grpOf = r => r.grp ?? "") {
+  const rank = g => { const k = ACTION_GROUPS.findIndex(([x]) => x === g); return k < 0 ? 0 : k; };
+  const sorted = rows.map((r, k) => ({ r, k, g: grpOf(r) ?? "" })).sort((x, y) => rank(x.g) - rank(y.g) || x.k - y.k);
+  return sorted.map((x, k) => ({ ...x.r, gw: x.g && (k === 0 || sorted[k - 1].g !== x.g) ? ACTION_GROUPS[rank(x.g)][1] : "" }));
+}
+
 /** Book, Chapter 1, Attribute DCs: a creature's Body DC (Mind, Appeal, Instinct) is 11 + the Attribute (+ the creature's bonus for that Defense). */
 export const vsAttribute = (value, bonus = 0) => 11 + (Math.trunc(Number(value)) || 0) + (Number(bonus) || 0);   // the core rework A7 (Lucas, 2026-11-21): 11 + the Attribute (v0.0.307: 12 +)
 export function vsDefenses(attrs = {}, bonus = {}) {

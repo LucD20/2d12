@@ -20,7 +20,7 @@ import { durationText } from "./sheet-common.mjs";
 import { firstTimeThisEncounter } from "./down.mjs";
 import { hoursText } from "./sleep.mjs";
 import {
-  SHEET_FREQ, SECTION_ORDER, actionSection, vsDefenses, saveDCs, strikesLine, costPill, vsShort, distanceShort, basicUnavailable, nextBanes,
+  SHEET_FREQ, SECTION_ORDER, actionSection, actionGroup, groupRows, vsDefenses, saveDCs, strikesLine, costPill, vsShort, distanceShort, basicUnavailable, nextBanes,
   healthTags, toDown, downState, dominantPool, barRemainingSegments, apPips, escRungs, hooksLeft, slotLabel, escSectionRank, ESC_APEX, slotless, nextLevels, plainEnrichers,
   rowLines, senseChips, strikePips, actionBar, escMarks, combatLists, basicAttackLine, ratingKeys, npcRow, specialAvg, ratingsAverage, downIn, diceFor, dmgModChips, dmgModLines, dmgModPalette
 } from "./sheetmodel.mjs";
@@ -372,7 +372,11 @@ export async function pcModel(sheet, ctx) {
   // v0.0.303 (Lucas: "I can't edit the Escalation things from NPCs"): an NPC's Escalation Actions are always listed (out of combat too, and on a non-Elite),
   // so they can be built and edited; a PC's stay in combat only (its Build tab lists them)
   // v0.0.336 (Lucas: "nothing showing the granted actions"): Granted shows out of combat too (v0.0.337: this comment had cut the line's .map off)
-  const sections = SECTION_ORDER.filter(k => secRows[k].length && (inCombat || npc || k !== "apex")).map(k => ({ key: k, ...SEC_META[k], rows: secRows[k] }));
+  // v0.0.642 (Lucas's pick, action-groups A): inside each Frequency the ungrouped rows, then "Spells", then "Weapon" (a quiet word line);
+  // Granted, Escalation and the Reactions are not grouped
+  const grpOf = r => { const i = a.items.get(r.id); return i ? actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: i.system?.category, traits: i.system?.traits }) : ""; };
+  const grouped = k => ["round", "turn", "encounter", "daily", "atwill"].includes(k) ? groupRows(secRows[k], grpOf) : secRows[k];
+  const sections = SECTION_ORDER.filter(k => secRows[k].length && (inCombat || npc || k !== "apex")).map(k => ({ key: k, ...SEC_META[k], rows: grouped(k) }));
   // v0.0.442 (Lucas on v0.0.441): a bar writes its Frequency only where its section's heading doesn't (Reactions, Granted, Escalation; the Favorites)
   for (const k of ["reaction", "granted", "apex"]) for (const r of secRows[k] ?? []) r.showFq = true;
 

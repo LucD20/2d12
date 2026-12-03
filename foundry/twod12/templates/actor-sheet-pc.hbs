@@ -20,7 +20,7 @@
 {{#*inline "sect"}}
 <div class="ps-block ps2-sec {{cls}}">
   <div class="ps2-band"><i class="ps2-sq fq-{{key}}"></i><b>{{title}}</b>{{#if sub}}<span class="ps2-bsub">{{sub}}</span>{{/if}}</div>
-  <div class="atable" data-list="{{list}}">{{#each rows}}{{> srow}}{{/each}}</div>
+  <div class="atable" data-list="{{list}}">{{#each rows}}{{#if gw}}<div class="ps2-gw">{{gw}}</div>{{/if}}{{> srow}}{{/each}}</div>
 </div>
 {{/inline}}
 {{#*inline "senses"}}<span class="ps-senses">{{#each pc.strip.senses}}<span class="ps-sense">{{label}}</span>{{/each}}</span>{{/inline}}

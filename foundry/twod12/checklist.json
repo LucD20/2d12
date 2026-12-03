@@ -1,3 +1,30 @@
 {
- "groups": []
+ "groups": [
+  {
+   "name": "Characters and sheets",
+   "items": [
+    {
+     "id": "sheet-action-groups",
+     "v": "v0.0.642",
+     "title": "Weapon and Spells inside each Frequency on the sheet",
+     "do": "Open **Kaela (level 1)**'s sheet, Actions tab; then **Sylwen (level 1)**'s.",
+     "expect": "Inside each Frequency section, the ungrouped Actions first (no word), then a quiet \"Spells\" line with Kaela's spells, then a quiet \"Weapon\" line with the Weapon Attack (and a Technique); Granted, Escalation and Reactions are not grouped. Dragging an Action still orders it inside its group.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "The HUD",
+   "items": [
+    {
+     "id": "hud-action-groups",
+     "v": "v0.0.642",
+     "title": "Weapon and Spells inside each Frequency on the HUD",
+     "do": "Select **Kaela (level 1)**'s token and open the HUD's Actions tab; then select **Sylwen (level 1)**'s token and look at the same tab.",
+     "expect": "In each Frequency column, Actions with no group come first with no word above them; then a quiet \"Spells\" word (Kaela: Blood Bloom, Fire Bolt, Cinder Stride under it), then a quiet \"Weapon\" word (the Weapon Attack; Sylwen's Recurve Bow Technique if unlocked). Sylwen's Quick Shots has no word. No \"Spells\" word appears for Sylwen. The Reactions tab is not grouped.",
+     "rev": 1
+    }
+   ]
+  }
+ ]
 }

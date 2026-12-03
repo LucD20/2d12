@@ -6,6 +6,7 @@
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
 import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL } from "./hudview.mjs";
 import { techniqueState } from "./mastery.mjs";   // v0.0.418 (D6)
+import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
 import { UI_HEX } from "./config.mjs";
@@ -86,7 +87,7 @@ async function actionsOf(actor) {
     const list = vs.map((v, k) => ({ ap: v.ap, label: it.reaction ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
     return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), dist: hudDistance(it, actor.items?.get?.(i.getFlag?.(F, "weaponId")) ?? null), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
-      basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
+      basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
   return { pc, list: actor.itemTypes.action.filter(i => techniqueState(actor, i) !== "locked").map(i => one(i)), one };
@@ -181,10 +182,11 @@ export function moveInOrder(ids, id, beforeId = null) {
 }
 const orderKey = actor => actor?.id ?? "";
 export const basicOrder = list => [...list].sort((x, y) => { const p = k => { const n = BASIC_ORDER.indexOf(k); return n < 0 ? 99 : n; }; return p(x.bkey) - p(y.bkey) || String(x.name).localeCompare(String(y.name)); });
-function colsOf(lines, { per = 99, maxCols = 6 } = {}) {
+function colsOf(lines, { per = 99, maxCols = 6, grouped = false } = {}) {
   const cols = [];
   for (const k of FREQ_ORDER) {
-    const ls = lines.filter(l => l.freq === k);
+    // v0.0.642 (Lucas's pick, action-groups A): the Actions tab's Frequencies hold the ungrouped lines, then "Spells", then "Weapon" (Granted not grouped)
+    const ls = grouped && k !== "granted" ? groupRows(lines.filter(l => l.freq === k)) : lines.filter(l => l.freq === k);
     // v0.0.396 (Lucas: "Merge frequencies instead of adding a new header"): a second column of the same Frequency has an empty header (its rule runs on)
     for (let i = 0; i < ls.length; i += per) cols.push({ key: k, label: i === 0 ? FREQ_LABEL[k] : "", cont: i > 0, fq: ls[0].fqColor, lines: ls.slice(i, i + per) });
   }
@@ -202,6 +204,7 @@ const lineOf = a => ({
   // Escalation lock blocks; a spent Frequency or too few AP open the roll dialog, which says so (rolldlg.mjs warnings)
   // v0.0.478 (Lucas's checklist, ice-pillar: Rime Strike showed "1 AP" "1 AP", its two modes): one stamp for each cost (the mode is chosen after)
   stamps: a.versions.filter((v, k, all) => all.findIndex(x => x.label === v.label) === k).map(v => ({ ap: v.ap, label: v.label, off: v.off, why: v.why, lock: !!v.lock })),
+  grp: a.grp ?? "",   // v0.0.642: Weapon / Spells / "" (sheetmodel actionGroup)
   dim: !!a.dim   // v0.0.478 (Lucas's checklist, hud-faded-ap: Quick Shots at 1 AP wasn't faded): the line carries actionsOf's dim (v0.0.477 set it, the line dropped it)
 });
 /** The bar's model for one creature. */
@@ -252,7 +255,7 @@ async function barModel(actor, token = null) {
   // v0.0.441 (the HUD mockup's decision 2, R4): a waiting Reaction no longer opens the Reactions tab: it shows in the Situational section
   const tab = st.tab;
   if (grants.length && !st.tabChosen) st.tab = "act";
-  const cols = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : colsOf(act);
+  const cols = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : colsOf(act, { grouped: true });
   // the identity column
   const sg = v => (Number(v) > 0 ? `+${Number(v)}` : Number(v) < 0 ? `−${-Number(v)}` : "0");
   const speed = nn(s.moveSpeed ?? s.speed), base = nn(s.speed);
