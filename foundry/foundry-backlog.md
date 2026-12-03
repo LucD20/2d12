@@ -5,7 +5,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## SENSES AND SLEEPING (2026-12-03; the book: Chapter 3 "Rules Every Sense Follows", Chapter 4 Unconscious; `book/rules-backlog.md`, "SENSES")
 
-- [ ] Check the senses code against the general rules: Tremorsense only for a creature on the same ground (not flying, climbing, swimming or carried; another elevation level is another ground), never ending a Hide; an Unconscious creature senses nothing. A sleeping creature is Unconscious (by hand, likely). With the Folk pass: the Dwarf's Stone-Sense is a Lesser Tremorsense (4 sq.): Obscured, not Clear.
+- [ ] Check the senses code against the general rules: Tremorsense only for a creature on the same ground (not flying, climbing, swimming or carried; another elevation level is another ground), never ending a Hide; an Unconscious creature senses nothing. A sleeping creature is Unconscious (by hand, likely). With the Folk pass: the Dwarf's Stone-Sense is a Lesser Tremorsense (4 sq.): Obscured, not Clear. **Also (2026-12-03):** the Dwarf and the Elf have Dim-light Sight on their fixed line (`11-folk.md`); every [Spell] Action counts as [Magical] (Chapter 7) for anything that checks the Magical trait.
 
 ## BREAK FREE, TUMBLE AND AID (2026-12-03; the book: Chapter 1, Rolls; `book/rules-backlog.md`, same name)
 
