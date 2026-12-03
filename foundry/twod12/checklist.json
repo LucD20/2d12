@@ -1,30 +1,3 @@
 {
- "groups": [
-  {
-   "name": "Starting a combat",
-   "items": [
-    {
-     "id": "start-card-bottom",
-     "v": "v0.0.641",
-     "title": "The start card stays at the bottom of the chat",
-     "do": "Put **Aveline (level 1)**, **Durgan (level 1)** and two Orc Warriors on a scene and start the combat; click Resolve on the \"Start of the Encounter\" card and answer each Judge question.",
-     "expect": "After each row resolves (its Judge line or card posted), the start card is posted again at the bottom of the chat, with that row ticked, and the old one is gone; the GM's Done / Skip still work on the new one; it ends with the first turn's name.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Reactions and Judge",
-   "items": [
-    {
-     "id": "one-sign-mark-fell",
-     "v": "v0.0.641",
-     "title": "One sign over Aveline when her mark falls",
-     "do": "With **Aveline (level 1)** Judging a Grave Wisp, bring the wisp Down; watch Aveline's token while the Reactions window offers her Judge (0R), then Use it.",
-     "expect": "While the window waits for her answer, her token shows only the stack's \"Judge?\" sign (no \"Mark fell · Judge (0R)?\" on top of it). After Use, while \"Which creature?\" waits in her Situational tab, the \"Mark fell\" sign shows alone; it goes once she picks. With Pass, no sign is left.",
-     "rev": 1
-    }
-   ]
-  }
- ]
+ "groups": []
 }
