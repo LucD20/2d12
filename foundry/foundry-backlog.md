@@ -1,6 +1,6 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.666** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.667** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 ## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.653 (2026-12-04; 5 passed, 2 notes)
@@ -78,7 +78,7 @@ Lucas's answers (2026-12-04, all the plan's defaults): `checkwindow.mjs` later, 
 
 ## LINKED ACTIONS' NOTATION (2026-12-04; the book: Chapter 2 "Linked Actions"; `book/rules-backlog.md`, same name)
 
-- [ ] A Linked Action with one Version is written without "(1A)": the cards' text and the @Use labels (Charge's "Basic Attack (1A, 1 Boon)", Reload's "Regrip (1A)", the stage0 Archer's Basic Attack and Interact, the Goblin's Jeer), with `book/cards/basic-actions.json` and the stage0 files in the same commit (t260).
+- [x] **(v0.0.667: the cards, the @Use labels, the HUD's Charge button; `basic-data.mjs` regenerated; t257)** A Linked Action with one Version is written without "(1A)": the cards' text and the @Use labels (Charge's "Basic Attack (1A, 1 Boon)", Reload's "Regrip (1A)", the stage0 Archer's Basic Attack and Interact, the Goblin's Jeer), with `book/cards/basic-actions.json` and the stage0 files in the same commit (t260).
 
 ## FOLK FEATURES AND THE FOLK ITEM SHEET (2026-12-04; the book: `book/rules-src/11-folk.md`; the record: `book/folk-design.md`)
 

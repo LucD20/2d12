@@ -27,11 +27,11 @@
       "versions": [
         {
           "ap": 2,
-          "effects": "Advance in a [[Straight Line|straight line]] toward the target, at least 3 squares and up to your Speed, and stop on the first square from which the target is within the melee Range of the Melee weapon you attack with (a [[Thrown]] weapon used in hand). You can't Charge through Difficult Terrain (an ally's space is Difficult Terrain) or an enemy's space, even if you have movement left: the Charge ends in the last **empty** square where the line is legal. At the end of your movement, make a Basic Attack (1A) with 1 Boon against the target, with that weapon.",
+          "effects": "Advance in a [[Straight Line|straight line]] toward the target, at least 3 squares and up to your Speed, and stop on the first square from which the target is within the melee Range of the Melee weapon you attack with (a [[Thrown]] weapon used in hand). You can't Charge through Difficult Terrain (an ally's space is Difficult Terrain) or an enemy's space, even if you have movement left: the Charge ends in the last **empty** square where the line is legal. At the end of your movement, make a Basic Attack with 1 Boon against the target, with that weapon.",
           "foundry": {
             "sub": [
               ["Advance in a", "@Move[charge|distance:speed+2*has(Battering Charge)|min:3|uncapped:yes|label:Charge] in a"],
-              ["Basic Attack (1A) with 1 Boon", "@Use[Basic Attack|boons:1|empowered:has(Battering Charge)|label:Basic Attack (1A, 1 Boon)]"]
+              ["Basic Attack with 1 Boon", "@Use[Basic Attack|boons:1|empowered:has(Battering Charge)|label:Basic Attack (1 Boon)]"]
             ]
           }
         }
@@ -209,8 +209,8 @@
       "rules": "With a ranged weapon Reload is a [Ranged] Action: its roll is Doomed while you are Engaged.",
       "versions": [
         { "ap": 1,
-          "tiers": ["Your next Reload attempt gains 2 Boons.", "You Reload the weapon. Then you can Regrip (1A) to hold the weapon with two hands, or the ally can.", "You Reload the weapon and its wielder can Evade 1. Then you can Regrip (1A) to hold the weapon with two hands, or the ally can."],
-          "foundry": { "sub": [["You Reload the weapon", "You @Reload[weapon]{Reload} the weapon"], ["Regrip (1A)", "@Regrip[weapon|label:Regrip (1A)]"]] } }
+          "tiers": ["Your next Reload attempt gains 2 Boons.", "You Reload the weapon. Then you can Regrip to hold the weapon with two hands, or the ally can.", "You Reload the weapon and its wielder can Evade 1. Then you can Regrip to hold the weapon with two hands, or the ally can."],
+          "foundry": { "sub": [["You Reload the weapon", "You @Reload[weapon]{Reload} the weapon"], ["Regrip", "@Regrip[weapon|label:Regrip]"]] } }
       ],
       "foundry": { "basic": "reload", "automation": "silver", "img": "icons/svg/upgrade.svg" }
     },

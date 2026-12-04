@@ -22,7 +22,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## LINKED ACTIONS' NOTATION (Lucas, 2026-12-04, in the Folk review: "it should only need to include the xAP when the action has multiple uses of the action. Change this in the book.")
 
 - [x] **(the book, 2026-12-04)** Chapter 2 "Linked Actions": the AP is written only for an Action with more than one Version ("Seek (1A)", "(1A/2A)"); one Version, its name alone. Updated: Chapter 1's notation table, the Linked Actions example, Chapter 3 (threatens, Advance), Chapter 4 (waking), the glossary (Linked Action, Threatens), the Goblin Shriek, Quick Study. Basic Actions with more than one Version: Crawl, Evade, Haul, Relocate, Shove, Steel Yourself, Trip, Tumble, Seek.
-- [ ] The cards still write "(1A)" on one-Version Linked Actions: `cards/basic-actions.json` (Charge's "Basic Attack (1A) with 1 Boon", Reload's "Regrip (1A)"), `cards/stage0/archer.json` (Basic Attack, Interact), `cards/stage0/bestiary.json` (Jeer). With Foundry (t260 parity; Foundry's labels): `foundry/foundry-backlog.md`, "LINKED ACTIONS' NOTATION".
+- [x] **(v0.0.667, with Chapter 1's [Ranged] example and Chapter 2's required Linked Action example)** The cards still write "(1A)" on one-Version Linked Actions: `cards/basic-actions.json` (Charge's "Basic Attack (1A) with 1 Boon", Reload's "Regrip (1A)"), `cards/stage0/archer.json` (Basic Attack, Interact), `cards/stage0/bestiary.json` (Jeer). With Foundry (t260 parity; Foundry's labels): `foundry/foundry-backlog.md`, "LINKED ACTIONS' NOTATION".
 
 ## SENSES: RULES EVERY SENSE FOLLOWS, AND SLEEPING (Lucas, 2026-12-03, in the Folk pass: "3, with the sleeper line, NPCs follow it too", "Yes, write it all"; the record: `folk-design.md`, Stone-Sense)
 

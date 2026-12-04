@@ -224,7 +224,7 @@ add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fx
   { selfApplied: true, ends: { action: { on: true, filter: { all: ["strike"] } } } }
 ), "Paladin");
 add("effects", "effect", "Slip Away (Interact)", "icons/svg/wing.svg", fxSys(
-  "<p>One Interact (1A), free, to swap the weapon you hold for another you carry (Slip Away). Skip it with the HUD's Cancel.</p>",
+  "<p>One Interact, free, to swap the weapon you hold for another you carry (Slip Away). Skip it with the HUD's Cancel.</p>",
   [rGrantUse("Interact", 1, { wait: true })],
   { selfApplied: true, ends: timeEnds("rounds", 1) }
 ), "Archer");

@@ -23,6 +23,11 @@ differ):
 
 ## Characters and sheets
 
+### linked-noap · v0.0.667 · Linked Actions without "(1A)"
+Rev: 1
+Do: In a new world, open **Aveline**'s Charge and Reload cards (Basic Actions), **Sylwen**'s Quick Shots, and the **Goblin Sneak**'s Shriek; with Aveline, Charge an **Orc Warrior** and look at the HUD's Situational tab.
+Expect: Charge reads "make a Basic Attack with 1 Boon" (its button "Basic Attack (1 Boon)"), Reload "Then you can Regrip", Quick Shots' Critical "a [Projectile, Ranged] Basic Attack", the Shriek "The goblin uses Jeer against the target": no "(1A)" anywhere. The Charge's button in the Situational tab reads "Basic Attack".
+
 ### npc-builder · v0.0.665 · The NPC Builder, remade
 Rev: 1
 Do: Open the **Orc Warrior** (from the compendium, in a new world) and go to its Builder tab. Click Health High, then type Health 56, then type Vigor 40; click Damage High; click the four rank buttons in turn (Elite, Grunt, Minion, Standard); type a CV of 130, then press "Computed N"; type Body 5 and Speed 9.

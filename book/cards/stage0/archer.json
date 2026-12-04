@@ -222,7 +222,7 @@
    "foundry": {
     "img": "icons/svg/target.svg",
     "folder": "Archer",
-    "automationNote": "1d6! / 2[W] / 3[W] by Tier (3 AP: 1d6! / 3[W] / 4[W] and Hindered (EoT) on the target); on a Critical, the Basic Attack (1A) by its button on the card (no AP; a Linked Action, so it isn't a repeat).",
+    "automationNote": "1d6! / 2[W] / 3[W] by Tier (3 AP: 1d6! / 3[W] / 4[W] and Hindered (EoT) on the target); on a Critical, the Basic Attack by its button on the card (no AP; a Linked Action, so it isn't a repeat).",
     "automation": "gold"
    },
    "blocks": [
@@ -243,11 +243,11 @@
       },
       {
        "label": "Critical",
-       "text": "You make a [Projectile, Ranged] [[Basic Attack]] (1A)."
+       "text": "You make a [Projectile, Ranged] [[Basic Attack]]."
       }
      ],
      "foundry": {
-      "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack] (1A)."
+      "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack]."
      }
     },
     {
@@ -263,7 +263,7 @@
       }
      ],
      "foundry": {
-      "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack] (1A).",
+      "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack].",
       "tiers": [
        "[V] 1d6! + [Mod]; Hindered (EoT)",
        "[V] 3[W] + [Mod]; Hindered (EoT)",
@@ -336,7 +336,7 @@
     },
     {
      "label": "Effect",
-     "text": "You Evade 1. Then you can use [[Interact]] (1A) to swap the weapon you hold for another you carry."
+     "text": "You Evade 1. Then you can use [[Interact]] to swap the weapon you hold for another you carry."
     }
    ],
    "target": "The triggering creature",
@@ -344,7 +344,7 @@
     "img": "icons/svg/wing.svg",
     "folder": "Archer",
     "moment": "enemyEndsTurn",
-    "automationNote": "offered by itself in the Reactions message when an enemy ends its turn adjacent to you (after everything at the end of its turn); Use: the Evade 1 starts by itself, and the Interact (1A) to swap weapons waits on your HUD as a granted use (free; Cancel skips it).",
+    "automationNote": "offered by itself in the Reactions message when an enemy ends its turn adjacent to you (after everything at the end of its turn); Use: the Evade 1 starts by itself, and the Interact to swap weapons waits on your HUD as a granted use (free; Cancel skips it).",
     "automation": "gold",
     "momentRange": 1,
     "momentTarget": "source",
@@ -452,7 +452,7 @@
      "body": [
       {
        "label": "Effect",
-       "text": "You Evade 1, and before or after it you use the Interact or Reload Action (1A)."
+       "text": "You Evade 1, and before or after it you use the Interact or Reload Action."
       }
      ],
      "foundry": {
@@ -828,7 +828,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens it can spend 1R to make a Basic Attack (1A) against it."
+     "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens it can spend 1R to make a Basic Attack against it."
     }
    ],
    "foundry": {
