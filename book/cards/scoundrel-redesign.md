@@ -55,6 +55,9 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S1b | **The engine's die: d4! on every Tier** (replaces "d6! on a Tier 2 or 3"). Each Boon given up deals [V] 1d4! more whatever the Tier, so a Tier 1 also gets the dice (rule 23: a PC's Action does something on a Tier 1). The averages barely move (2 Boons given up: 12.9 against 12.6; 4: 18.9 against 18.4); what changes is that giving up Boons no longer risks the dice on a miss: **its only cost is the Tier** (a Tier 3 rider lost, a Tier 2 effect lost), which is the choice the finding below wants. The other defaults stand (once a turn; Boons that count; [Weapon] Actions; the die explodes). | "Shouldnt it add to T1 as well? Maybe reducing to d4?" |
 | S2 | **The numbers:** Claude's defaults but two. Attributes Appeal or Instinct +1, Body or Mind +1; Health 28 / 14; Rally 6; **Speed Modifier +0** (its speed is in its cards); Modifiers +2 and +1, the player's choice; Armor Training Medium; **Starting Mastery 5 with one Light Melee weapon** of your choice (or a knives group of its own, see S9); skill points 5 at level 1, 2 a raise. | "Defaults except: Speed, Melee Light weapon (or from a knife/dagger group)" |
 | S3 | **The second Feature: Boons from where it stands.** A Rule-bender on Chapter 3's Flanking: you flank a creature with any ally who threatens it, wherever the ally stands. Claude's defaults: only you gain the Boon (the ally gains it only if the two of you also stand on opposite sides); you must threaten the creature too; it is Flanking's own Field Boon (on [Melee] Actions, up to 2 with the other Field Boons). Sketch: **Gang Up** (Scoundrel Feature, Passive): "You flank a creature with any ally who threatens it, wherever the ally stands." Flavor: "While a friend holds its eye, you go for whatever it isn't watching." | "A for sure" |
+| S1c | **The engine's dice are [R] Psychic:** each Boon given up deals [R] 1d4! Ps more (not the weapon's Vigor subtype). The cut is ordinary; the damage it adds is to the foe's nerve. The Scoundrel's [Weapon] Actions so deal two pools, as Smite does ([V] and [R]); the engine's dice drive a foe toward **Strained**, which the class's Strained lines read. | "I think scouldrels extra damage should be [R] psychic as well" |
+| S4a | **The Power Basic attack: a word that opens a gap** (way A). The card: **Needling Word**, below. | "Power: A" |
+| S4b | **Every card has Bloodied or Strained entries where they fit** (a reminder of the class rule: the other classes' cards carry them; Chapter 2, Effect Timing: written above the Tiers, the target must already be Bloodied or Strained; after them, it counts once the damage lands). | "And remember, cards should have some strained/bloodied entries." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -161,7 +164,7 @@ The first Feature is the engine (S1, "Dirty Fighting" as a sketch). The second i
 
 The ones left for later cards: where its debuffs come from (S5), the dodge (S6).
 
-## S4: the two Basic attack cards (open)
+## S4: the two Basic attack cards (S4a decided: Needling Word; the line on the Basic Attack reopened)
 
 Every class has a line on the shared Basic Attack (the Paladin's Sworn Blade: on a Strained target, Slide it 1; the Archer's Steady Draw) and its own Power Basic attack (Power vs. Ward Defense, [R] damage with no [Mod], a rider on Tier 2 or 3: the Paladin's Drawing Light pulls; the Archer's Harrying Shot Daunts). Health has two pools: Vigor ([V], Bloodied) and Resolve ([R], Strained).
 
@@ -174,3 +177,32 @@ Every class has a line on the shared Basic Attack (the Paladin's Sworn Blade: on
 - **A. A step after the cut (Claude's pick).** Bloodied (or on a Tier 2 or 3): you can Evade 1 after the attack. "Moving around": hit and slip to the next flanking square (S3).
 - **B. A cut that slows.** Strained target: it is Hindered (EoT). A debuff on the common attack.
 - **C. A cut that marks the spot.** Tier 3: the next ally's attack on the target this round has 1 Boon. Teamwork back to the party.
+
+### Needling Word (S4a, decided; Claude's draft of the card)
+
+| | |
+|---|---|
+| Card | **Needling Word**, Scoundrel Feature, level 1 |
+| Flavor | You find the sore spot (a debt, a dead brother, a bad knee) and lean on it. |
+| Frequency, cost | At-will, 1 AP |
+| Traits | Power, Ranged, Strike, Scoundrel |
+| Distance, target | 5 sq.; one creature that can hear you |
+| Attack | Power vs. Ward Defense |
+| Tier 1 | [R] 1d4! Ps. |
+| Tier 2 | [R] 1d8! Ps; your next [Weapon] Action against the target this turn has 1 Boon. |
+| Tier 3 | [R] 2d6! Ps; your next [Weapon] Action against the target this turn has 1 Boon. |
+| Critical | [R] 1d10! Ps. |
+| Strained (after the Tiers) | On a Tier 2 or 3, it has 2 Boons instead. |
+| Special | This Action isn't Doomed for being Engaged. |
+
+The dice follow the two Power Basic attacks (Harrying Shot 1d4 / 1d8 / 1d12, Drawing Light 1d4 / 1d8 / 2d6; no [Mod], Lucas). **Its siblings, Claude's note:** the Basic Action **Feint** (Round, 1 AP, vs. Mind, no damage: 1 Boon on a Tier 2, 2 on a Tier 3) and **Demoralize** (Vulnerable: Boons for everyone) are the class's other Boon sources from the shared list; Needling Word is At-will and deals damage, Feint gives more Boons and none of its damage. The turn it makes: Needling Word (1 AP) then a Basic Attack flanking (Gang Up) with 2 or 3 Boons to keep or give up. [not priced: S5 prices the whole level 1 turn]
+
+### The line on the Basic Attack (reopened: "I didnt like any of those, none really fit a scoundrel")
+
+What a scoundrel does that the first three didn't: fights without honor, kicks a foe that is down, taunts, steals. **Three new ways, each with its Bloodied or Strained entry:**
+
+- **A. Kick them while they're down (Claude's pick).** Bloodied or Strained (above the roll): Dirty Fighting works on this Action even if you have used it this turn. A second trade in a turn, only against a foe already hurt, which the engine's [R] dice help make Strained. No honor, a real decision (spend the turn's Boons on the first foe or the hurt one?), nothing new to track. [not priced: a second trade at 2 Boons is about +6]
+- **B. A jeer that holds it.** Strained (after the Tiers): on a Tier 2 or 3, the target is Taunted by you (1 round). The social frontliner: a foe whose nerve is gone wants to answer the one mocking it, which is the playtest 25 problem (the Orcs went past everyone to the Archer). Defense through the attacker (S0c).
+- **C. Light fingers.** Bloodied (after the Tiers): on a Tier 3, you take an item the target holds in one hand (not a Barehanded weapon) into your free hand, or knock it 1 square away. The thief; it needs the book's first rule for disarming (no word for it yet: the least ambiguity), and a free hand.
+
+**The ones looked at and left, with the reason:** Prone on a Bloodied target (the Basic Action Trip already does it); Pressed (a Bane on its Strikes: weaker than B, which aims it); Dazed (AP loss on the common attack: too strong for At-will); Vulnerable (Demoralize's); Daunted of you (pushes the foe away from a frontliner); Hindered or Slowed (the first B, "didn't fit").

@@ -87,7 +87,8 @@ body{margin:0;overflow-x:clip}
 <p class="sub">The fourth playtest class: a frontliner who fights dirty, knows more skills than anyone, and turns every Boon into damage. Started 2026-12-04. The record: <code>book/cards/scoundrel-redesign.md</code>.</p>
 <nav>
   <a href="#need">What I need</a>
-  <a href="#basic">S4: Basic attacks</a>
+  <a href="#basic">S4: the Basic Attack line</a>
+  <a href="#word">Needling Word</a>
   <a href="#feature">S3: Gang Up</a>
   <a href="#numbers">S2: the numbers</a>
   <a href="#engine">S1: the engine</a>
@@ -103,22 +104,37 @@ body{margin:0;overflow-x:clip}
 <h2>What I need from you now</h2>
 <div class="need">
 <ol>
-<li><strong>S4, the two Basic attack cards:</strong> a Power Basic attack (A, B or C) and a line on the Basic Attack (A, B or C). My picks are both A.</li>
+<li><strong>S4, the line on the Basic Attack:</strong> three new ways (A, B or C). My pick is A.</li>
+<li><strong>Needling Word:</strong> my draft of the card you chose; say what to change.</li>
 </ol>
 </div>
 </section>
 
 <section id="basic">
-<h2>S4: the two Basic attack cards</h2>
-<p>Every class has its own Power Basic attack (Power vs. Ward Defense, Resolve damage with no Modifier, a rider) and a line on the shared Basic Attack. The Paladin's Drawing Light pulls; the Archer's Harrying Shot Daunts.</p>
-<h3>The Power Basic attack</h3>
-<div class="opt"><b>A</b><div><strong>A word that opens a gap (my pick).</strong> A taunt, a lie, a feint that rattles. Tier 2 or 3: your next [Weapon] Action against the target this turn has 1 Boon. The social Scoundrel's own Boon: keep it for the Tier 3, or trade it for 1d4!.</div></div>
-<div class="opt"><b>B</b><div><strong>A word that turns it.</strong> Tier 2 or 3: the target is Daunted of you, or spends its next attack on you. Defense through the attacker.</div></div>
-<div class="opt"><b>C</b><div><strong>A thrown blade.</strong> A Light weapon thrown. The least social, closest to the later Rogue.</div></div>
-<h3>The line on the Basic Attack</h3>
-<div class="opt"><b>A</b><div><strong>A step after the cut (my pick).</strong> On a Tier 2 or 3, you can Evade 1 after the attack: hit, then slip to the next flanking square.</div></div>
-<div class="opt"><b>B</b><div><strong>A cut that slows.</strong> Against a Strained target: Hindered (EoT).</div></div>
-<div class="opt"><b>C</b><div><strong>A cut that marks the spot.</strong> Tier 3: the next ally's attack on the target this round has 1 Boon.</div></div>
+<h2>S4: the line on the Basic Attack, three new ways</h2>
+<p>You: "none really fit a scoundrel". What a scoundrel does that those didn't: fights without honor, kicks a foe that is down, taunts, steals. Each has its Bloodied or Strained entry.</p>
+<div class="opt"><b>A</b><div><strong>Kick them while they're down (my pick).</strong> <em>Bloodied or Strained</em> (above the roll): Dirty Fighting works on this Action even if you have used it this turn. A second trade in a turn, only against a hurt foe, and the engine's Resolve dice help make foes Strained. The decision: spend the turn's Boons on the first foe, or save them for the hurt one?</div></div>
+<div class="opt"><b>B</b><div><strong>A jeer that holds it.</strong> <em>Strained</em> (after the Tiers): on a Tier 2 or 3, the target is Taunted by you (1 round). A foe whose nerve is gone answers the one mocking it: the answer to playtest 25's Orcs running past everyone to the Archer.</div></div>
+<div class="opt"><b>C</b><div><strong>Light fingers.</strong> <em>Bloodied</em> (after the Tiers): on a Tier 3, you take an item the target holds in one hand into your free hand, or knock it 1 square away. The thief; the book has no disarm rule yet, so it needs one first.</div></div>
+<p class="small">Looked at and left: Prone (Trip does it), Pressed (weaker than B), Dazed (too strong At-will), Vulnerable (Demoralize's), Daunted of you (pushes the foe away from a frontliner), Hindered or Slowed (the earlier B).</p>
+</section>
+
+<section id="word">
+<h2>Needling Word, the Power Basic attack (decided: A)</h2>
+<p><span class="tag ok">Decided</span> "Power: A". My draft of the card:</p>
+<div class="hc">
+  <div class="bar"><span>Needling Word</span><span class="cost">At-will · 1 AP</span></div>
+  <div class="row fine">You find the sore spot (a debt, a dead brother, a bad knee) and lean on it.</div>
+  <div class="row small">Power, Ranged, Strike, Scoundrel · 5 sq. · one creature that can hear you</div>
+  <div class="row lab"><b>Attack</b><span>Power vs. Ward Defense</span></div>
+  <div class="row lab"><b>Tier 1</b><span>[R] 1d4! Ps.</span></div>
+  <div class="row lab"><b>Tier 2</b><span>[R] 1d8! Ps; your next [Weapon] Action against the target this turn has 1 Boon.</span></div>
+  <div class="row lab"><b>Tier 3</b><span>[R] 2d6! Ps; your next [Weapon] Action against the target this turn has 1 Boon.</span></div>
+  <div class="row lab"><b>Critical</b><span>[R] 1d10! Ps.</span></div>
+  <div class="row lab"><b>Strained</b><span>On a Tier 2 or 3, it has 2 Boons instead.</span></div>
+  <div class="row lab"><b>Special</b><span>This Action isn't Doomed for being Engaged.</span></div>
+</div>
+<p class="small">The dice follow the other Power Basic attacks. Its siblings: Feint (Round, no damage, up to 2 Boons) and Demoralize (Vulnerable: Boons for everyone). The turn it makes: Needling Word, then a flanking Basic Attack with 2 or 3 Boons to keep or give up.</p>
 </section>
 
 <section id="feature">
@@ -150,7 +166,8 @@ body{margin:0;overflow-x:clip}
 </section>
 
 <section id="engine">
-<h2>S1: how a Boon becomes damage (decided: C, d4! on every Tier)</h2>
+<h2>S1: how a Boon becomes damage (decided: C, [R] 1d4! Ps on every Tier)</h2>
+<p><span class="tag ok">Decided</span> "I think scouldrels extra damage should be [R] psychic as well": the cut is ordinary; what it adds goes to the foe's nerve, toward Strained.</p>
 <p><span class="tag ok">Decided</span> "Shouldnt it add to T1 as well? Maybe reducing to d4?" Each Boon given up deals 1d4! more on any Tier. The averages barely move; giving up Boons no longer risks the dice on a miss, so its only cost is the Tier: a Tier 3 debuff lost. That is the choice we want.</p>
 <p><span class="tag ok">Decided</span> "I really like C, very tactical." Before you roll, give up any of your Boons: each one becomes +1d4! damage, once a turn.</p>
 <p>Your brief: "stack damage through boons and such (like famous sneak attack)". Every Boon is already +1 to the roll; the engine makes it count a second time, as damage. Allies feed it (Flanking, a Support Boon), and enemies answer with Banes, which cancel.</p>
@@ -163,7 +180,7 @@ body{margin:0;overflow-x:clip}
 <div class="hc">
   <div class="bar"><span>Dirty Fighting</span><span>Scoundrel Feature</span></div>
   <div class="row fine">You stop aiming for the clean hit and go for the eyes, the knee, the gap in the mail.</div>
-  <div class="row">Once a turn, before you roll a [Weapon] Action, you can give up any of the Boons that count on it. Each Boon you give up is not added to the total, and the Action deals [V] 1d4! more.</div>
+  <div class="row">Once a turn, before you roll a [Weapon] Action, you can give up any of the Boons that count on it. Each Boon you give up is not added to the total, and the Action deals [R] 1d4! Ps more.</div>
 </div>
 </section>
 
