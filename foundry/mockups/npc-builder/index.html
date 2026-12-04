@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" class="theme-dark twod12-type">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPC Builder</title>
+<link rel="stylesheet" href="../../twod12/styles/tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/primitives.css">
+<link rel="stylesheet" href="../../twod12/styles/items-dialogs.css">
+<link rel="stylesheet" href="builder.css">
+</head>
+<body>
+<div class="mk"><span><b>NPC Builder</b> </span><nav><button type="button" id="theme">Light</button></nav></div>
+<div class="idx">
+<h1>NPC Builder</h1>
+<p>Two variations of the NPC Builder on Chapter 14's ranks, ratings, roles and pricing. Sample: the Orc Warrior. Static mockups: the rank, the ratings, Speed, the free moves, Immune / Resist / Weak, Tags and what an Action adds all work and move the CV; nothing else does. The rule behind each element: <a href="brief.md">brief.md</a>.</p>
+<h2>A: the stat block edits in place</h2>
+<ul><li><a href="builder-A.html">builder-A.html</a>: <a href="builder-A.html?edit=0">read</a>, <a href="builder-A.html?health=1&damage=-1&ad=1&speed=4">a wall (Health High, damage Low, Armor Defense High, Speed 4)</a>, <a href="builder-A.html?rank=elite">as an Elite</a>, <a href="builder-A.html?rank=minion">as a Minion</a>, <a href="builder-A.html?x=14&rw=1&tags=Humanoid">a second Reaction, Resist and Weak, a Tag</a>, <a href="builder-A.html?pick=1">+ Add</a></li></ul>
+<h2>B: the form beside the stat block</h2>
+<ul><li><a href="builder-B.html">builder-B.html</a>: <a href="builder-B.html?health=1&damage=-1&ad=1&speed=4">a wall</a>, <a href="builder-B.html?rank=elite">as an Elite</a>, <a href="builder-B.html?rank=minion">as a Minion</a>, <a href="builder-B.html?x=14&rw=1&tags=Humanoid">a second Reaction, Resist and Weak, a Tag</a></li></ul>
+<p>Add <code>?theme=light</code> for the light theme.</p>
+</div>
+<script>const H = document.documentElement, T = document.getElementById("theme"); const setTheme = l => { H.classList.toggle("theme-light", l); H.classList.toggle("theme-dark", !l); T.textContent = l ? "Dark" : "Light"; }; setTheme(new URLSearchParams(location.search).get("theme") === "light"); T.onclick = () => setTheme(!H.classList.contains("theme-light"));</script>
+</body>
+</html>
