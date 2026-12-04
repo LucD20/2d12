@@ -23,6 +23,11 @@ differ):
 
 ## Characters and sheets
 
+### spell-magical · v0.0.668 · Every spell card writes [Magical]
+Rev: 1
+Do: In a new world, open **Kaela**'s sheet and look at Heartfire, Blood Bloom, Fire Bolt and Cinder Stride (the HUD's card or the item sheet).
+Expect: Each card's traits read Magical beside Spell (in the Keywords).
+
 ### linked-noap · v0.0.667 · Linked Actions without "(1A)"
 Rev: 1
 Do: In a new world, open **Aveline**'s Charge and Reload cards (Basic Actions), **Sylwen**'s Quick Shots, and the **Goblin Sneak**'s Shriek; with Aveline, Charge an **Orc Warrior** and look at the HUD's Situational tab.

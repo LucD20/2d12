@@ -17,7 +17,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## THE MAGICAL TRAIT ON EVERY SPELL CARD (Lucas, 2026-12-04: "magic trait: Yes", to Claude's proposal from the audit, R-074: write [Magical] on every spell card, with Foundry, plus a build check)
 
-- [ ] Every spell card writes [Magical] in its traits (`book/cards/stage0/spells.json`, the Sorcerer's), and `build_rules.py` fails a [Spell] card without it. Then Chapter 7's "counts as having the Magical trait, whether or not its card writes it" becomes "every spell card writes it". With Foundry (`foundry/foundry-backlog.md`, same name).
+- [x] **(v0.0.668: the five cards, Chapter 7 reworded, the build's check in `rules_tools.py report_cards`, Foundry's t440)** Every spell card writes [Magical] in its traits (`book/cards/stage0/spells.json`, the Sorcerer's), and `build_rules.py` fails a [Spell] card without it. Then Chapter 7's "counts as having the Magical trait, whether or not its card writes it" becomes "every spell card writes it". With Foundry (`foundry/foundry-backlog.md`, same name).
 
 ## LINKED ACTIONS' NOTATION (Lucas, 2026-12-04, in the Folk review: "it should only need to include the xAP when the action has multiple uses of the action. Change this in the book.")
 

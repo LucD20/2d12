@@ -4,6 +4,14 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "spell-magical",
+     "v": "v0.0.668",
+     "title": "Every spell card writes [Magical]",
+     "do": "In a new world, open **Kaela**'s sheet and look at Heartfire, Blood Bloom, Fire Bolt and Cinder Stride (the HUD's card or the item sheet).",
+     "expect": "Each card's traits read Magical beside Spell (in the Keywords).",
+     "rev": 1
+    },
+    {
      "id": "linked-noap",
      "v": "v0.0.667",
      "title": "Linked Actions without \"(1A)\"",

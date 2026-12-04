@@ -1,0 +1,3 @@
+spell items: Blood Bloom, Burning Ground, Cinder Stride, Fire Bolt, Heartfire
+without [Magical]: none
+the trait is known: Magical

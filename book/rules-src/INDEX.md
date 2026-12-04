@@ -10,7 +10,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.3 | 132 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.2 | 69 |
-| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.4 | 103 |
+| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.3 | 103 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 40.0 | 262 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.3 | 82 |
