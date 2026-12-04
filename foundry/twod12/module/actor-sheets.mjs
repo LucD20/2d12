@@ -106,7 +106,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       toggleFeat: CharacterSheet.toggleFeat, foldAll: CharacterSheet.foldAll, newGear: CharacterSheet.newGear, reloadWeapon: CharacterSheet.reloadWeapon,
       setWhere: CharacterSheet.setWhere, toggleItemFold: CharacterSheet.toggleItemFold,
       // v0.0.289 (PACK SHEET): Down mode's buttons, the Upkeep tab's Recovery, the Build tab's Review and the class card's Choices
-      downChoice: CharacterSheet.downChoice, downCheck: CharacterSheet.downCheck, recover: CharacterSheet.recover, reviewSlots: CharacterSheet.reviewSlots, openClass: CharacterSheet.openClass, swapRest: CharacterSheet.swapRest
+      downChoice: CharacterSheet.downChoice, downCheck: CharacterSheet.downCheck, recover: CharacterSheet.recover, reviewSlots: CharacterSheet.reviewSlots, openClass: CharacterSheet.openClass, swapRest: CharacterSheet.swapRest,
+      rollSkill: CharacterSheet.rollSkill, stepSkill: CharacterSheet.stepSkill, toggleSkills: CharacterSheet.toggleSkills   // v0.0.662: the Skills tab
     }
   };
   static PARTS = { main: { template: "systems/twod12/templates/actor-sheet-pc.hbs" } };   // v0.0.289 (PACK SHEET); the NPC sheet uses the same template since v0.0.291
@@ -689,6 +690,13 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _onRender(context, options) {
     super._onRender?.(context, options);
     this._editableMods();
+    // v0.0.662 (the Skills tab, Edit): a Knowledge subject saves on change (the field has no name: the form's own submit leaves it)
+    this.element.querySelectorAll(".skt input[data-subject]").forEach(i => i.addEventListener("change", async ev => {
+      ev.stopPropagation();
+      const subj = [0, 1].map(k => String(this.actor.system.knowledge?.subjects?.[k] ?? ""));
+      subj[Number(i.dataset.subject)] = i.value.trim();
+      await this.actor.update({ "system.knowledge.subjects": subj });
+    }));
     this.element.classList.add("twod12-actor");   // the sheet fills the window under Foundry's title bar (no padding)
     // v0.0.418 (Lucas, playtest 5, E5: "the PC sheet in the light mode still shows dark in Foundry's dark mode"): rendered outside Foundry, the
     // system's light set wins inside a light-themed window under a dark interface (@scope); so a window drawn with no scheme of its own took the
@@ -1185,6 +1193,37 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       dc: Number(data.dc) || 13, boons: fxm.boons + manB, banes: fxm.banes + manN, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data),
       sources: fxm.sources, manualBoons: manB, manualBanes: manN, favored: data.favored === "on", doomed: data.doomed === "on", rollMode: data.rollMode ?? ""
     });
+  }
+  /**
+   * v0.0.662 (the sheets pass, item 3; book, Chapter 11, Skill Checks; Lucas's answer 4): a total on the Skills tab opens the Check window: the skill's
+   * points (or Knowledge) added to the Attribute's Modifier, a Check with that Attribute for every rule that names one; general knowledge is a plain Mind Check.
+   */
+  static async rollSkill(event, target) {
+    const { skill, attr } = target.dataset, s = this.actor.system;
+    if (!TWOD12.attributes[attr]) return;
+    const pts = skill === "knowledge" ? Math.trunc(Number(s.knowledge?.value ?? 2)) || 0 : skill === "general" ? 0 : Math.max(0, Math.trunc(Number(s.skills?.[skill]) || 0));
+    const what = skill === "knowledge" ? "Knowledge" : skill === "general" ? "" : TWOD12.skills[skill]?.label ?? "";
+    const label = what ? `${what} Check (${TWOD12.attributes[attr]})` : `${TWOD12.attributes[attr]} Check`;
+    const mod = s.attributes[attr];
+    const doomed = unconsciousDoom(this.actor, attr);
+    const data = await askRoll(this.actor, { title: label, attrKey: attr, traits: new Set([attr, "__check"]), defaults: { mod: pts, adjDefault: pts, adjLabel: what ? `${what} ${sgn(pts)}` : "", doomed, doomedWhy: `${doomStatus(this.actor) || "Unconscious"}: all your Rolls are Doomed`, doomedLabel: `${doomStatus(this.actor) || "Unconscious"} (Doomed)` } });
+    if (!data) return;
+    const fxm = resolveModifiers(this.actor, data.fx);
+    const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0;
+    await rollCheck({
+      // the skill's points go into the roll's Modifier (its chip says so); only a change made in the window stays an adjustment
+      actor: this.actor, label, mod: mod + pts, chips: [what ? `${TWOD12.attributes[attr]} + ${what} ${sgn(mod + pts)}` : `${TWOD12.attributes[attr]} ${sgn(mod)}`],
+      dc: Number(data.dc) || 13, boons: fxm.boons + manB, banes: fxm.banes + manN, adj: (Number(data.mod) || 0) - pts, adjLabel: "",
+      sources: fxm.sources, manualBoons: manB, manualBanes: manN, favored: data.favored === "on", doomed: data.doomed === "on", rollMode: data.rollMode ?? ""
+    });
+  }
+  /** v0.0.662: the Skills tab's Edit / Done (offered only when skillEditLock allows) and its steppers (skillstab.mjs stepSkill keeps the rules). */
+  static toggleSkills() { this._skillsEdit = !this._skillsEdit; this.render(); }
+  static async stepSkill(event, target) {
+    const { stepSkill } = await import("./skillstab.mjs");
+    const key = target.dataset.skill, v = stepSkill(this.actor.system, key, target.dataset.d, this.actor.system.level);
+    if (v === null) return;
+    await this.actor.update({ [key === "knowledge" ? "system.knowledge.value" : `system.skills.${key}`]: v });
   }
   /** A Prototype Token button in the window header (or the token's own settings for an unlinked token). */
   async _renderFrame(options) {

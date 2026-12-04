@@ -32,7 +32,7 @@ export async function completeRest(actor) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     rolls: all ? [all] : [],
-    content: `${sysCard({ title: "Rest", lead: `${esc(actor.name)} completes a Rest`, text: `All damage is removed, all Rally Points are back, and Daily Actions are renewed (a Rest includes a Sleep). The level-list choices can be swapped (Build tab, Swap on a Rest)${slept.before ? `; Exhausted goes from ${slept.before} to ${slept.after}` : ""}.` })}${blocks.length ? `<div class="twod12 chat">${blocks.join("")}</div>` : ""}`
+    content: `${sysCard({ title: "Rest", lead: `${esc(actor.name)} completes a Rest`, text: `All damage is removed, all Rally Points are back, and Daily Actions are renewed (a Rest includes a Sleep). The level-list choices can be swapped (Build tab, Swap on a Rest)${(Math.trunc(Number(actor.system?.stage)) || 0) === 0 ? "; during Stage 0, the folk feature and the skill points too (Skills tab, Edit)" : ""}${slept.before ? `; Exhausted goes from ${slept.before} to ${slept.after}` : ""}.` })}${blocks.length ? `<div class="twod12 chat">${blocks.join("")}</div>` : ""}`
   });
   return true;
 }

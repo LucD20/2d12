@@ -23,6 +23,11 @@ differ):
 
 ## Characters and sheets
 
+### skills-tab · v0.0.662 · The Skills tab
+Rev: 1
+Do: Open **Durgan (level 1)**, the Skills tab; click Medicine's "Mind +4", roll; then click General knowledge's Mind. Then, as the GM, press Edit: take Craft to 0 and Athletics to 1, write a new Knowledge subject; Done. Then, as a player, look for Edit on **Sylwen (level 1)** before and after a Rest.
+Expect: The table as the mockup: Medicine 2 (Mind +4, Body +4), Craft 1, Knowledge 2 (Mind +4, Instinct +3) with "Stonework and mines · Dwarven clans", "Skill points 3 / 3 · Cap +2". A total opens the Check window (DC, Boons and Banes, Favored / Doomed) and its chat card reads "Medicine Check (Mind)" with Mind + Medicine +4. In Edit, + is off at the cap (+2) and with no point left, − at 0; Knowledge's + is off (its +2 is Stage 0's cap); the subject saves. A player sees no Edit until a Rest during Stage 0. Light and dark both readable.
+
 ### folk-feature-choice · v0.0.661 · A character's folk feature
 Rev: 1
 Do: Drop the **Dwarf** from "Classes and Folk" on a new character; choose nothing, then Stone-Sense, Confirm. Then complete a Rest with **Durgan (level 1)**, press Swap on a Rest on his Build tab, pick "Folk feature", change Stone Blood to Rooted Line. Then, as a player, try the same on **Durgan** without a Rest.

@@ -30,7 +30,7 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 |---|---|---|
 | **Global Palette, Fonts & Radii** | `module/theme.mjs`, `module/config.mjs` (`UI_HEX`) | `styles/tokens.css` |
 | **Shared Buttons, Frames & Pips** | — | `styles/primitives.css` |
-| **PC & NPC Actor Sheets** | `templates/actor-sheet-pc.hbs`, `module/actor-sheets.mjs`, `module/pcsheet.mjs`, `module/statsyms.mjs` | `styles/actor-sheets.css` |
+| **PC & NPC Actor Sheets** | `templates/actor-sheet-pc.hbs`, `module/actor-sheets.mjs`, `module/pcsheet.mjs`, `module/statsyms.mjs`, `module/skillstab.mjs` (v0.0.662: the Skills tab, section 6b) | `styles/actor-sheets.css` |
 | **Unified Action / Feature / Weapon Cards** | `module/cardmodel.mjs`, `module/actioncard.mjs`, `module/cardlines.mjs`, `module/preview.mjs` | `styles/items-dialogs.css` (`.twod12.acard.d2.st`) |
 | **Attack & Save Roll Dialogs** | `module/rollwindow.mjs`, `module/rolldlg.mjs`, `module/rollinput.mjs` | `styles/items-dialogs.css` (`.twod12.rolldlg`) |
 | **Check / Save / Shake Off Window** | `module/checkwindow.mjs` | `styles/items-dialogs.css` (`.twod12.rolldlg.ckd`: the roll dialog's `.rd-*` rules, section 2 its own few) |
