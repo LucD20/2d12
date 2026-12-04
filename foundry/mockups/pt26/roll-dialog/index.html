@@ -225,8 +225,23 @@ blockquote { margin:8px 0; padding-left:10px; border-left:2px solid var(--ui-rul
 .dst .n.z { color:var(--ui-faint); font-weight:400; }
 .dst .mn { width:20px; padding:0; justify-content:center; border-left:0; border-radius:0 2px 2px 0; }
 .dst .mn:disabled { color:var(--ui-faint); cursor:default; background:var(--ui-panel); }
-.dadd .flat { flex:none; width:5.6em; font-size:12px; color:var(--ui-mute); white-space:nowrap; }
-.dadd .flat b { color:var(--ui-ink); }
+/* D's ledger line: the tick, the amount and the name are the switch (a button); the description is its own block under the name, 2 lines at most,
+   the end of the second fading with "more" when it is longer (the chat card's .cc-fade); a click on a cut description opens it whole, a click again folds it */
+.drow { cursor:default; grid-template-rows:auto 1fr; }
+.drow .dtog { grid-column:1 / -1; grid-row:1 / span 2; display:grid; grid-template-columns:subgrid; grid-template-rows:subgrid; align-items:start; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; }
+.drow button.dtog { cursor:pointer; }
+.drow .dtog:focus-visible, .dl2:focus-visible { outline:1px solid var(--ui-gold); outline-offset:1px; }
+.drow .dtog > .box { grid-column:1; grid-row:1; } .drow .dtog > .l1 { grid-column:3; grid-row:1; }
+.drow .dtog > :nth-child(2) { grid-column:2; grid-row:1 / span 2; }   /* an amount on two lines ("Cover −1, no range Bane") never pushes the description down */
+.dl2 { grid-column:3; grid-row:2; position:relative; color:var(--ui-mute); font-size:12px; line-height:17px; }
+.dl2[data-tog] { cursor:pointer; }
+.dl2in { display:block; max-height:34px; overflow:hidden; }
+.dl2.open .dl2in { max-height:none; }
+.dl2.cut, .dl2.open { cursor:pointer; }
+.dl2.cut .dl2in { -webkit-mask:linear-gradient(#000 0 0) top / 100% 50% no-repeat, linear-gradient(90deg, #000 45%, transparent calc(100% - 4.2em)) bottom / 100% 50% no-repeat; mask:linear-gradient(#000 0 0) top / 100% 50% no-repeat, linear-gradient(90deg, #000 45%, transparent calc(100% - 4.2em)) bottom / 100% 50% no-repeat; }
+.dmore { display:none; position:absolute; right:0; bottom:0; font-size:10.5px; font-weight:700; line-height:17px; color:var(--ui-gold); }
+.dl2.cut .dmore { display:block; }
+.brow.na .dl2 { color:var(--ui-warn-ink); }
 .tgtbtn { display:inline-flex; align-items:center; gap:4px; flex:none; height:26px; padding:0 8px; border:1px solid var(--ui-border); border-radius:2px; background:transparent; color:var(--ui-mute); font:600 11.5px/24px var(--ui-font-body); cursor:pointer; white-space:nowrap; }
 .tgtbtn:hover { background:var(--ui-hover); color:var(--ui-ink); }
 .tgtbtn:focus-visible { outline:1px solid var(--ui-gold); outline-offset:1px; }
@@ -355,7 +370,9 @@ SC.smite = {
     { id: "prone2", name: "Prone", from: "Condition on Orc Warrior", wh: "on Orc Warrior", where: "orc", scope: "orc", kind: "bane", n: 1, bb: "field", start: "na", ic: "P",
       sent: "Rolls against them with Actions that are [{t:Ranged}]: {b:1 Field Bane}.", why: "Smite with a Longsword is not a [Ranged] Action." },
     { id: "judged", name: "Judged", from: "Mark on Orc Warrior, by you", wh: "on Orc Warrior, by you", dur: "EoE", where: "orc", scope: "orc", kind: "dmg", amt: "d8 Smite dice", start: "fixed", ic: "J",
-      sent: "A creature Judged by you counts as Profane for you: your Smite dice are {e:1d8!s}." },
+      sent: "A creature Judged by you counts as Profane for you: your Smite dice are {e:1d8!s}.",
+      // D only: the Effect's whole text, as its Details tab has it (book/cards/stage0/paladin.json, "Judged"), to show the 2-line fade
+      long: "Judged is not a condition: it ends only when the creature goes Down, when you Judge another creature, or with the encounter. A creature Judged by you counts as Profane for you: your Smite dice are {e:1d8!s}. Multiple Paladins can Judge the same creature: it is Judged by each of them." },
     { id: "flank", name: "Flanking", from: "the map", wh: "the map", where: "map:orc", scope: "orc", kind: "boon", n: 1, bb: "field", start: "on", ic: "◇",
       sent: "{a:Durgan} threatens Orc Warrior from its opposite side: {o:1 Field Boon} (more flankers add nothing)." }
   ]
@@ -800,8 +817,7 @@ function addD(st, scope, kinds, label, inner) {
     if (k === "boon" || k === "bane") return `<span class="dst"><button class="qb" data-act="man" ${at} data-k="${k}" aria-label="Add 1 ${QL[k]} by hand (${n} added)">${SYM[k]}${QL[k]}<span class="n${n ? "" : " z"}">${n}</span></button><button class="qb mn" data-act="unman" ${at} data-k="${k}" aria-label="Take 1 ${QL[k]} away"${n ? "" : " disabled"}>−</button></span>`;
     if (k === "plus" || k === "minus") return `<button class="qb" data-act="man" ${at} data-k="${k}">${QL[k]}</button>`;
     return `<button class="qb" data-act="mant" ${at} data-k="${k}" aria-pressed="${!!m[k]}">${SYM[k]}${QL[k]}</button>`; };
-  const flat = (m.plus ?? 0) - (m.minus ?? 0);
-  return `<div class="dadd${inner ? " in" : ""}" role="group" aria-label="${label}">${kinds.map(one).join("")}${kinds.includes("plus") ? `<span class="flat">${flat ? `by hand <b>${sg(flat)}</b>` : "by hand 0"}</span>` : ""}</div>`;
+  return `<div class="dadd${inner ? " in" : ""}" role="group" aria-label="${label}">${kinds.map(one).join("")}</div>`;
 }
 const bbShort = R => (R.B.total || R.N.total ? `${pl(R.B.total, "Boon")} − ${pl(R.N.total, "Bane")} = <b>${sg(R.add)}</b>` : "no Boons or Banes") + (R.flat ? `, by hand <b>${sg(R.flat)}</b>` : "") + (R.cancel ? "" : R.state === "favored" ? ", Favored" : R.state === "doomed" ? ", Doomed" : "");
 /** D's sum line (Lucas, 2026-12-04, second look): one row. The dice, the Modifier, what was added by hand, one Boon term and one Bane term
@@ -811,18 +827,37 @@ function eqD(sc, R, three) {
   const names = S2 => [...S2.list.filter(x => x.name !== "By hand").map(x => `${x.name}${x.n > 1 || S2.kept[x.id] < x.n ? ` ${S2.kept[x.id]}` : ""}`), ...(hand(S2) ? [`by hand ${hand(S2)}`] : [])].join(", ");
   const t = (big, small, cls = "", give = "") => `<span class="term${give ? ` give${give === "wide" ? " wide" : ""}` : ""}"><b class="${cls}">${big}</b>${small ? `<small>${small}</small>` : ""}</span>`;
   const why = R.cancel ? "Favored, Doomed cancel" : R.state === "favored" ? "Favored: two highest" : R.state === "doomed" ? "Doomed: two lowest" : three ? "of the 3d12" : "";
-  const T = [t(diceD(R, three), why), t(sg(R.base), "")];
+  const T = [t(diceD(R, three), why), t(sg(R.base), save ? sc.save.attr : sc.roll.name)];   // the Modifier's or the Attribute's name alone, never cut (a fixed term)
   if (R.flat) T.push(t(sg(R.flat), "by hand"));
   if (R.B.list.length) T.push(t(`+ ${R.B.total}`, names(R.B), "up", "give"));
   if (R.N.list.length) T.push(t(`− ${R.N.total}`, names(R.N), "down", "give"));
   if (Math.abs(R.net) > 4) T.push(t("4 count", `of ${Math.abs(R.net)} ${R.net > 0 ? "Boons" : "Banes"} left`, "", "wide"));
   return `<div class="deq">${T.join("")}<span class="term tot"><b>= ${R.total < 0 ? "−" : "+"}${Math.abs(R.total)}</b></span><span class="term vs"><b>vs ${save ? `DC ${R.dc}` : `${R.dc} ${R.t.ds}`}</b></span></div>`;
 }
+/** D's ledger line: B's line, its description a block of its own (2 lines, then a fade and "more"; fadeD marks the cut ones after the draw). */
+function l2D(st, key, html, togId) {
+  const open = !!(st.more ?? {})[key];
+  return `<span class="dl2${open ? " open" : ""}" data-act="more" data-key="${key}"${togId ? ` data-tog="${togId}"` : ""}><span class="dl2in">${html}</span><span class="dmore" aria-hidden="true">more ▾</span></span>`;
+}
+function rowD(sc, st, s, R) {
+  const e = eff(sc, st, s), stt = stat(st, s), lim = limit(sc, st, s, R), turn = stt === "on" ? turnText(sc, s, e) : "";
+  const live = !["na", "fixed"].includes(stt), tag = live ? "button" : "div";
+  const l2 = stt === "na" ? `Doesn't apply: ${s.why}` : `${fmt(s.long ?? s.sent)}${s.more ? ` ${s.more}` : ""}${turn ? ` <span class="note">On a Save Action: ${turn}.</span>` : ""}${lim ? ` <span class="note">${cap(lim)}.</span>` : ""}`;
+  const word = stt === "choice" ? " · your choice, off" : stt === "off" ? " · off" : "";
+  return `<div class="brow drow ${stt}"><${tag} class="dtog"${live ? ` data-act="tog" data-id="${s.id}" aria-pressed="${stt === "on"}"` : ""}><span class="box ${["on", "fixed", "na"].includes(stt) ? stt : ""}"></span>${amt(s, e)}<span class="l1"><span class="nm">${e.name}</span> <span class="src">${s.from}${s.dur ? ` · ${s.dur}` : ""}${word}</span></span></${tag}>${l2D(st, s.id, l2, live ? s.id : "")}</div>`;
+}
+const fixedD = (st, key, a, name, src, text) => `<div class="brow drow fixed"><div class="dtog"><span class="box fixed"></span>${a}<span class="l1"><span class="nm">${name}</span> <span class="src">${src}</span></span></div>${l2D(st, key, text, "")}</div>`;
+/** After a draw: a description taller than its 2 lines is "cut" (the fade, "more") and becomes a button; an opened one stays one. */
+function fadeD() {
+  for (const el of document.querySelectorAll(".dl2")) { const open = el.classList.contains("open"), cut = !open && el.firstElementChild.scrollHeight > el.firstElementChild.clientHeight + 1;
+    el.classList.toggle("cut", cut);
+    if (cut || open) { el.setAttribute("role", "button"); el.tabIndex = 0; el.setAttribute("aria-expanded", String(open)); } }
+}
 function resD(sc, st, R, three, name) {
   return `<div class="tline">${name ? `<div class="who">${tok(R.t)}${name}</div>` : ""}${eqD(sc, R, three)}<div class="need">${ladder(R)}</div></div>`;
 }
 function viewD(sc, st) {
-  const rows = (list, R) => naLast(list).map(s => rowB(sc, st, s, R)).join("");
+  const rows = (list, R) => naLast(list).map(s => rowD(sc, st, s, R)).join("");
   const names = list => list.map(s => s.name).join(", ");
   if (sc.kind === "none") { const mine = sc.src.filter(s => s.where === "you"), t = sc.targets[0], gains = sc.src.filter(s => s.where === t.id);
     return win(sc, `<div class="dv">${cardHtml(sc, st)}${secD(st, "Dcost", "The cost", `${st.ap} AP on the card`, mine.filter(s => isOn(st, s)).length ? `${st.ap} AP on the card, ${names(mine.filter(s => isOn(st, s)))}` : `${st.ap} AP on the card`, `${costNow(sc, st)} AP`, rows(mine, null) || '<div class="bnone">No Effect changes it.</div>')}
@@ -839,7 +874,7 @@ function viewD(sc, st) {
     const c = save ? saveSide(sc, st) : null, sh = tally(sc, st, "shared"), Rs = { B: capSide(sh.boons), N: capSide(sh.banes), flat: sh.flat };
     Rs.add = Rs.B.total - Rs.N.total;
     const per = sc.targets.map(t => { const R = calc(sc, st, t.id);
-      const auto = save ? `${c.turned ? fixedB(`<span class="am boon">${SYM.boon}${c.turned}</span>`, "Your Banes, turned around", `${sc.who}'s side`, "Each Bane the caster has left gives every target 1 Boon on its Save.") : ""}${c.favored ? fixedB(`<span class="am fav">${SYM.fav} Favored</span>`, "Your roll would be Doomed", `${sc.who}'s side`, "If your roll would be Doomed, their Saves are Favored.") : ""}` : "";
+      const auto = save ? `${c.turned ? fixedD(st, `turned:${t.id}`, `<span class="am boon">${SYM.boon}${c.turned}</span>`, "Your Banes, turned around", `${sc.who}'s side`, "Each Bane the caster has left gives every target 1 Boon on its Save.") : ""}${c.favored ? fixedD(st, `favd:${t.id}`, `<span class="am fav">${SYM.fav} Favored</span>`, "Your roll would be Doomed", `${sc.who}'s side`, "If your roll would be Doomed, their Saves are Favored.") : ""}` : "";
       return `<div class="bsub">${tok(t)}<span>${t.name}</span><span class="mut" style="font-weight:400">${save ? `${sc.save.attr} ${sg(t.mod)}` : `${t.def} ${R.dc}`}</span></div>${addD(st, t.id, HERE, "Add here", true)}${auto}${rows(rollK(ofT(t.id)), R)}
         <div class="bsum"><span>${sumText(R)}</span></div>`; }).join("");
     const perFold = sc.targets.map(t => `${t.name}: ${bbShort(calc(sc, st, t.id))}`).join(" · ");
@@ -853,7 +888,7 @@ function viewD(sc, st) {
   const dmg = dmgK(sc.src), hand = (st.man.shared ?? {}).emp, onD = dmg.filter(s => isOn(st, s));
   const already = onD.some(x => x.kind === "emp");
   const dmgFold = [...onD.map(s => (s.kind === "emp" ? `+ 1d6! (${s.name})` : `${s.amt} (${s.name})`)), ...(hand && !already ? ["+ 1d6! (Empowered, by hand)"] : [])].join(", ") || "nothing changes it";
-  const damage = secD(st, "Ddmg", "The damage", "written on the Tiers above as it changes", dmgFold, "",
+  const damage = secD(st, "Ddmg", "The damage", "", dmgFold, "",
     `${addD(st, "shared", ["emp"], "Add by hand")}${rows(dmg, null) || (hand ? "" : '<div class="bnone">Nothing changes the damage.</div>')}${hand ? `<div class="bnone">${SYM.emp} <b>Empowered</b>, added by hand: ${already ? "you are Empowered already, so it adds nothing." : MANT.emp}</div>` : ""}${empPick(sc, st) ? `<div class="bsum">${empPick(sc, st)}</div>` : ""}`);
   const defense = save ? "" : secD(st, "Ddef", single ? `${R0.t.name}'s ${R0.t.def}` : "The targets' Defenses", "", `no Effect changes ${single ? "it" : "them"}`, single ? R0.dc : sc.targets.map(t => `${t.name} ${t.dc}`).join(" · "), `<div class="bnone">No Effect changes ${single ? "it" : "them"}.</div>`);
   const res = `<div class="bres dres">${sc.targets.map(t => resD(sc, st, calc(sc, st, t.id), three, single ? "" : t.name)).join("")}</div>`;
@@ -867,7 +902,7 @@ const WHAT = {
   today: `<h2>Today (v0.0.644), for comparison</h2><p>A chip says a name. What is off or doesn't apply waits behind <b>"+N off"</b>; why a chip doesn't apply is a hover text; a creature's own chips wait behind its arrow. What an Effect does to the damage (Judged's d8s) is no chip, and an Effect whose "When it works" fails never reaches the dialog.</p>`,
   a: `<h2>A. From the current dialog</h2><p>The same card, buttons, chip strip, creature lines and bottom bar. <b>A chip now says what it adds, the Effect's name and where it sits</b> ("▲1 Field Prone on Orc Warrior"). <b>No drawer:</b> a choice (Nonlethal) stays in the strip as an off chip; what doesn't apply is written under the strip, each with its reason. <b>"i"</b> shows the Effect's own sentence inside the dialog. The bottom bar ends on the total.</p>`,
   b: `<h2>B. Grouped by what it changes</h2><p>The card stays. Under it, a <b>ledger in three groups: the roll, the damage, the target's Defense.</b> One line a rule: a box (ticked: counted; empty: off; a dash: doesn't apply), what it adds, the Effect's name, where it sits and how long it lasts, then <b>the Effect's own sentence</b>, or the reason it doesn't apply. Each group ends on its sum, and the last box writes the whole roll and what the dice must show.</p>`,
-  d: `<h2>D. B with C's sum (after Lucas's first look)</h2><p>B's ledger, with four changes. <b>The sum line is C's</b>: every term under its name ("+ 3: Feint, Prone, Flanking"), in the place of the result box's equation; the ladder and what the dice must show stay under it, and the total is written there only. <b>The buttons that add by hand are a fixed row</b> under its group's heading: what you add is counted on the button ("Boon 2", "−" takes one away), so no line appears and no button moves. <b>No rule between the card and "The roll".</b> <b>Each group folds</b> on a click of its heading, to one line with its sum. <b>Lucas's pick (2026-12-04):</b> every group starts folded; today's <b>Target</b> button sits in the bottom bar; <b>the sum is one row</b>, whatever is added: the dice, the Modifier, one Boon term and one Bane term with their sources' names under them (cut with "…" when they don't fit), the net alone ("= +4") and "vs 13 AD". The small labels and the line of words under the Tier bar are gone.</p>`,
+  d: `<h2>D. B with C's sum (after Lucas's first look)</h2><p>B's ledger, with four changes. <b>The sum line is C's</b>: every term under its name ("+ 3: Feint, Prone, Flanking"), in the place of the result box's equation; the ladder and what the dice must show stay under it, and the total is written there only. <b>The buttons that add by hand are a fixed row</b> under its group's heading: what you add is counted on the button ("Boon 2", "−" takes one away), so no line appears and no button moves. <b>No rule between the card and "The roll".</b> <b>Each group folds</b> on a click of its heading, to one line with its sum. <b>Lucas's pick (2026-12-04):</b> every group starts folded; today's <b>Target</b> button sits in the bottom bar; <b>the sum is one row</b>, whatever is added: the dice, the Modifier with its name under it ("Signature", "Instinct"), one Boon term and one Bane term with their sources' names under them (cut with "…" when they don't fit), the net alone ("= +4") and "vs 13 AD". The line of words under the Tier bar is gone. <b>A line's description is 2 lines at most</b>: a longer one fades at the end of the second with "more"; a click on it opens it whole, a click again folds it (open "The damage": Judged).</p>`,
   c: `<h2>C. From zero: the Effects' own surface</h2><p><b>Who carries what.</b> Left, you and what is on you; right, each target, what is on it and what lies between you. Each Effect is drawn the way its sheet's Effects row is (name, source, duration, its sentence), and <b>the word at its right is its switch</b> (On, Off, Doesn't apply). Under them <b>the sum, every term named</b>, then one table that is the ladder and the card's Tiers together: the total, what the dice must show, the chance, what happens. The Flavor line is the one thing dropped.</p>`
 };
 const cur = { sc: "smite", opt: "d" };
@@ -879,6 +914,7 @@ function draw() {
   $("what").innerHTML = cur.opt === "all" ? "" : WHAT[cur.opt];
   $("what").style.display = cur.opt === "all" ? "none" : "";
   $("stage").innerHTML = cur.opt === "all" ? ["a", "b", "c", "d"].map(o => `<div class="col"><h3>${OPTS.find(x => x[0] === o)[1]}</h3>${VIEW[o](sc, st)}</div>`).join("") : `<div class="col">${VIEW[cur.opt](sc, st)}</div>`;
+  fadeD();
 }
 function act(d) {
   const sc = SC[cur.sc], st = stOf(cur.sc), m = (st.man[d.scope] ??= {});
@@ -898,11 +934,15 @@ if (typeof document !== "undefined") {
     if (b.dataset.act === "target") { const l = b.parentElement.querySelector(".live"), was = l.dataset.was ?? l.innerHTML; l.dataset.was = was;
       l.innerHTML = `<b>Targets read from the map:</b> ${b.dataset.names}`; clearTimeout(l._t); l._t = setTimeout(() => { if (l.isConnected) { l.innerHTML = was; delete l.dataset.was; } }, 2200); return; }
     if (b.id === "theme") { const dark = document.body.classList.toggle("theme-dark"); document.body.classList.toggle("theme-light", !dark); b.textContent = dark ? "Light" : "Dark"; return; }
+    if (b.dataset.act === "more") { const st = stOf(cur.sc), k = b.dataset.key; st.more ??= {};   // a cut or an opened description opens / folds; a short one switches its line, as before
+      if (b.classList.contains("cut") || st.more[k]) st.more[k] = !st.more[k]; else if (b.dataset.tog) act({ act: "tog", id: b.dataset.tog }); else return;
+      draw(); if (document.activeElement === document.body && st.more[k] !== undefined) document.querySelector(`.dl2[data-key="${k}"][role="button"]`)?.focus({ preventScroll: true }); return; }
     const sel = b.tagName + Object.entries(b.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join(""), had = document.activeElement === b, idx = [...document.querySelectorAll(sel)].indexOf(b);
     if (b.dataset.scn) cur.sc = b.dataset.scn; else if (b.dataset.opt) cur.opt = b.dataset.opt; else act(b.dataset);
     draw();
     if (had) (document.querySelectorAll(sel)[idx] ?? document.querySelector(sel))?.focus({ preventScroll: true });
   });
+  document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.('.dl2[role="button"]')) { ev.preventDefault(); ev.target.click(); } });
   draw();
 } else globalThis.__rd = { SC, ORDER, VIEW, stOf, act, cur, calc, saveSide, odds };
 </script>

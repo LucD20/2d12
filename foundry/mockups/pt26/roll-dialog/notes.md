@@ -150,6 +150,28 @@ Checked in a headless browser (Playwright), the four cases, dark and light, at 5
 Version. In every state each sum line's terms share one top, nothing is wider than its row or the window, no label takes two lines, no fixed
 term or big number is cut, and there are no console errors. Under the worst load the names read "Shifting Ai…", "Nonlethal, Prone, L…".
 
+**Lucas's third notes on D (2026-12-04), applied to D only** (they replace what items 2 and 8 say about "by hand" beside the buttons and the
+Modifier's label):
+
+11. **"by hand 0" is gone** from the fixed row: the +1 and −1 buttons stand alone (still fixed, nothing moves on a click). What they add is
+    read in the sum line only, its "by hand" term, drawn when it isn't 0.
+12. **The damage heading's note is gone** ("written on the Tiers above as it changes"), folded and open.
+13. **The Modifier's name is back under its term, alone**: "Arms", "Power", "Signature", or the Save's Attribute ("Instinct"). It is a fixed
+    term (never cut, never wrapped); the Boons' and the Banes' names give way first.
+14. **A line's description is 2 lines at most** (the Effect's sentence, or "Doesn't apply: ..."). A longer one fades at the end of its second
+    line with a gold "more ▾" (the chat card's `.cc-fade`, at 2 lines; the fade runs along the line, so the first stays whole). **A click on a
+    cut description opens it whole, a click again folds it** (the chat card's own pattern: a click, never a hover; with the keyboard it is a
+    button, `aria-expanded`). A description that fits still switches its line, as the whole line did. For this the line's parts are separate
+    (`rowD`): the tick, the amount and the name are the switch (the button), the description its own block; the tick and the amount stay on
+    the name's line, and an amount on two lines ("Cover −1, no range Bane") doesn't push the description down. The mockup measures the
+    text after the draw (`fadeD`); the code can do the same or use `chatcards.mjs fadeWrap`'s length rule. Shown: Judged (open "The damage"
+    in Smite) carries its whole text from `book/cards/stage0/paladin.json` (with the mockup's "your Smite dice are 1d8!s" kept in it);
+    Find the Gap (Strafe) is cut too, by its own sentence. A, B and C still draw `rowB` and Judged's short sentence.
+
+Checked again in a headless browser (Playwright): the four cases, dark and light, folded and open, and the same stress as above: every sum
+line one row, no label on two lines, the Modifier's name whole, every unopened description at most 34 px (2 lines), the tick, the amount and
+the name on one line, no console errors. Under the worst load (Strafe, "4 count" present) the names read "Shifting …", "Nonleth…", "of 9 Ban…".
+
 Why under the heading and not at the foot (B's place): at the foot, a line above can still grow (a "Favored and Doomed cancel" note wrapping
 onto a second line) and push the row; under the heading nothing above it reacts. One thing still can move the damage row: Empowered writes
 "+ 1d6!" on the card's Tiers, and on a card whose Tier line is already full that tag would wrap. It doesn't in the four cases.
