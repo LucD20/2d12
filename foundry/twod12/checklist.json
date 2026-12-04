@@ -4,6 +4,22 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "folk-sheet-read",
+     "v": "v0.0.657",
+     "title": "The Folk sheet reads like the book",
+     "do": "Open the **Dwarf** from the compendium \"Classes and Folk\" (locked); switch its three tabs. Then open the Folk on **Durgan (level 1)**'s Build tab.",
+     "expect": "A name plate (Dwarf, Folk, its italic Flavor line), the lines Attributes \"Body +1, Mind +1, Instinct +1, Appeal −1\", Health \"Vigor +4, Resolve +1\" in their colors, Speed 4, Reach 1, Steadiness 1, Size Medium (3); the tabs Features (\"No feature yet.\"), Folk Arts (the \"To be decided\" box) and Description switch; no Edit button on the locked one. Durgan's copy shows the same sheet, with an Edit button.",
+     "rev": 1
+    },
+    {
+     "id": "folk-sheet-edit",
+     "v": "v0.0.657",
+     "title": "Editing a Folk",
+     "do": "Import the **Human** to the Items directory and open it; press Edit. Change Speed with its stepper, type a Flavor, set Steadiness to −1; drop Smite (Paladin) on the Features line, then three more Actions; drag a row's grip onto another row; press × on one; open the Rules tab; press Done. Then drag a row of the list onto **Aveline (level 1)**'s sheet.",
+     "expect": "The lines become fields in place, the values are kept after Done and the cursor isn't lost while typing. Each dropped card is a row (cost, name, Frequency) and its card opens beside the list; the fourth is refused with a notice; the drag reorders; × removes; Rules shows the Passive Rules editor. Read mode reads \"+1 to two different Attributes you choose\" and \"+3 to your Vigor or your Resolve, +2 to the other\". The row dragged onto Aveline gives her that Action. Both of Foundry's color schemes are readable.",
+     "rev": 1
+    },
+    {
      "id": "folk-rename",
      "v": "v0.0.656",
      "title": "Species is now Folk",

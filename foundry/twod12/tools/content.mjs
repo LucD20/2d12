@@ -358,10 +358,12 @@ armorDoc("Heavy Armor", "heavy", "Armor 14 (11 + 3). Rare. Needs Heavy Armor Tra
 
 /* ------------------------------------------------------------------ Folk, Classes, Archetypes */
 // Pack R (v0.0.243; book, Folk): vigor / resolve are the Vigor and Resolve bonuses (Dwarf +4 / +1, Elf +1 / +4; the Human's +3 / +2 go where the player chooses: pickHealth).
-const sp = (name, attrs, pickTwo, vigor, resolve, speed, steadiness = 0, pickHealth = false) => add("classes", "folk", name, "icons/svg/mystery-man.svg", { attributes: attrs, pickTwo, vigor, resolve, pickHealth, speed, reach: 1, steadiness });   // no Ward value since v0.0.162 (Ward Defense = 11 + Power Modifier)
-sp("Human", { body: 0, mind: 0, appeal: 0, instinct: 0 }, true, 3, 2, 5, 0, true);
-sp("Dwarf", { body: 1, mind: 1, appeal: -1, instinct: 1 }, false, 4, 1, 4, 1);
-sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6);
+// v0.0.657 (the Folk sheet): each folk's Flavor line and Description from Chapter 11 (features: its three cards, once they are cards: phase 3)
+const sp = (name, attrs, pickTwo, vigor, resolve, speed, steadiness = 0, pickHealth = false, flavor = "", description = "") => add("classes", "folk", name, "icons/svg/mystery-man.svg", { attributes: attrs, pickTwo, vigor, resolve, pickHealth, speed, reach: 1, steadiness, flavor, description });   // no Ward value since v0.0.162 (Ward Defense = 11 + Power Modifier)
+sp("Human", { body: 0, mind: 0, appeal: 0, instinct: 0 }, true, 3, 2, 5, 0, true, "The most varied of the folk: no two are built alike, and they are hard to wear down and harder to predict.",
+  "<p>You choose the two Attributes and the Health split when you build your character. They can't be changed later.</p>");
+sp("Dwarf", { body: 1, mind: 1, appeal: -1, instinct: 1 }, false, 4, 1, 4, 1, false, "Broad, dense and close to the ground: slow to move, and slower to be moved.", "<p>A Dwarf is slow but hard to move.</p>");
+sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6, 0, false, "Light, quick and keen-eyed, with old magic in the blood: the body gives before the mind does.", "<p>An Elf is fast but frail.</p>");
 // v0.0.185 (pack C2): the classes' levels as sections (module/classlevels.mjs), from the book's "by Level" tables; the class window reads them.
 // v0.0.409 (pack F2): the Paladin's Stage 0 Features (book/cards/stage0/paladin.json); Reckoning is an Action now (its Escalation 6 Action)
 // v0.0.411 (pack F3): the Archer's Stage 0 Features (book/cards/stage0/archer.json)

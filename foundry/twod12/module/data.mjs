@@ -369,8 +369,11 @@ export class FolkData extends foundry.abstract.TypeDataModel {
       // vigor / resolve: the folk's Vigor and Resolve bonuses (pack R, v0.0.243: Dwarf +4 / +1, Elf +1 / +4; the keys keep their old names).
       // pickHealth: the player chooses which threshold gets the bigger bonus (Human +3 / +2): the bigger one is typed as the Vigor bonus.
       vigor: sint(), resolve: sint(), pickHealth: bool(), speed: int(5), reach: int(1, 0), size: int(3, 1),
-      steadiness: int(0, 0),   // v0.0.169: resistance to being moved (Dwarf 1, the others 0)
+      steadiness: sint(),   // v0.0.169: resistance to being moved (Dwarf 1, the others 0); v0.0.657 (Lucas): any number, negatives included
       chosen: attrSet(),
+      // v0.0.657 (the Folk sheet): its italic line; its three features and its Folk Arts as the UUIDs of Action or Feature items (an item can't hold
+      // items: the class's levels work the same way). The mechanics live on those items, never on the folk.
+      flavor: str(), features: new ArrayField(str()), arts: new ArrayField(str()),
       ...rulesFields()
     };
   }

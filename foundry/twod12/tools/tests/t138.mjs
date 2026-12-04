@@ -12,7 +12,7 @@ const at = order.map(k => act.indexOf(k));
 console.log("Action Details order:", order.map((k, i) => `${k.replace(/[\["]/g, "")}@${at[i] > -1 ? "ok" : "MISSING"}`).join(" "), "| in Lucas's order:", at.every((x, i) => x > -1 && (i === 0 || x > at[i - 1])));
 console.log("\"Shown as\" gone:", !act.includes("Shown as"), "| \"costs written as 1R\" gone:", !act.includes("costs written as 1R"),
   "| Kind and the Trigger line folded until Reaction (a part row):", /part\("system\.reaction", s\.reaction, "A Reaction"/.test(act) && act.indexOf('seg("system.reactionKind"') < act.indexOf('part("system.reaction"') && act.includes('named("system.trigger"'));
-console.log("item sheets styled (not Folk; Class since v0.0.185):", isj.includes('styled: t !== "folk"') && isj.includes('classList.toggle("twod12-styled"') && tpl.includes('<div class="twod12 sheet item{{#if styled}} sk{{/if}}">'),
+console.log("item sheets styled (every type since v0.0.657: Folk its book look):", isj.includes('styled: true,') && isj.includes('classList.add("twod12-styled")') && tpl.includes('<div class="twod12 sheet item{{#if styled}} sk{{/if}}">') && tpl.includes('<div class="twod12 sheet item is-sheet'),
   "| Versions window styled:", "retired in v0.0.415 (pack CL: the Versions editor; the Action sheet edits the Versions)");
 console.log("Tiers in their own colored boxes:", "retired in v0.0.415 (pack CL: the Versions editor; the Action sheet edits the Versions)");
 console.log("dark text on parchment whatever the theme:", css.includes(".application.twod12-styled .window-content { background: var(--sk-par); color: var(--sk-ink); color-scheme: light;") && css.includes("--input-background-color: #fff;"));

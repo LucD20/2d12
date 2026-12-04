@@ -839,6 +839,78 @@
   border-color: var(--ui-border) !important;
 }
 
+/* 4b. The book-look item sheets (v0.0.657, the sheets pass: the Folk sheet now, the Class sheet next; module/itemview.mjs, module/folksheet.mjs;
+   foundry/mockups/folk-class-sheets/). STYLE-3's printed stat block: a name plate, ruled lines of text, a bar a card, the card the system's own. */
+.twod12-type .twod12.sheet.item.is-sheet { padding: 0; font: 13px/1.45 var(--ui-font-body); color: var(--ui-ink); font-variant-numeric: lining-nums tabular-nums; }
+.twod12-type .is-sheet .is-plate { background: var(--ui-band); border-top: 2px solid var(--ui-rule-gold); border-bottom: 1px solid var(--ui-border); padding: 9px 14px; }
+.twod12-type .is-sheet .is-plate-top { display: flex; align-items: baseline; gap: 10px; }
+.twod12-type .is-sheet .is-plate h1 { margin: 0; border: 0; font: 700 25px/1.1 var(--ui-font-display); color: var(--ui-ink); }
+.twod12-type .is-sheet .is-kind { color: var(--ui-mute); font-size: 13px; }
+.twod12-type .is-sheet .is-act { margin-left: auto; display: flex; gap: 6px; align-self: center; }
+.twod12-type .is-sheet .is-lead { margin: 4px 0 0; font: italic 400 13.5px/1.4 var(--ui-font-display); color: var(--ui-mute); max-width: 62ch; }
+.twod12-type .is-sheet .is-plate.edit input.is-in.is-name { width: auto; flex: 0 1 16rem; font: 700 22px/1.2 var(--ui-font-display); height: auto; text-align: left; padding: 1px 6px; }
+.twod12-type .is-sheet .is-plate.edit .is-txt { margin-top: 6px; }
+
+.twod12-type .is-sheet button.is-btn { width: auto; height: auto; min-height: 0; margin: 0; line-height: 1.4; background: transparent; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); padding: 2px 10px; font-size: 12px; font-weight: 600; color: var(--ui-ink); cursor: pointer; white-space: nowrap; box-shadow: none; }
+.twod12-type .is-sheet button.is-btn:hover { background: var(--ui-hover); }
+.twod12-type .is-sheet button.is-btn.on { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+.twod12-type .is-sheet button.is-btn.quiet { border-color: var(--ui-border); font-weight: 500; }
+
+.twod12-type .is-sheet .is-pg { padding: 4px 14px 10px; }
+.twod12-type .is-sheet .is-rl { margin: 0; }
+.twod12-type .is-sheet .is-rl > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--ui-hairline); align-items: baseline; }
+.twod12-type .is-sheet .is-rl.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+.twod12-type .is-sheet .is-rl.two > .wide { grid-column: 1 / -1; }
+.twod12-type .is-sheet .is-rl dt { font-weight: 700; color: var(--ui-ink); }
+.twod12-type .is-sheet .is-rl dd { margin: 0; min-width: 0; }
+.twod12-type .twod12.sheet.item.is-sheet { --c-body: var(--ui-vig-ink); --c-mind: var(--ui-res-ink); }   /* the shared pool classes' inks (STYLE-MAP 4F) */
+.twod12-type .is-sheet .is-mu { color: var(--ui-mute); }
+
+.twod12-type .is-sheet .is-e { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.twod12-type .is-sheet .is-fld { display: inline-flex; align-items: center; gap: 5px; color: var(--ui-mute); }
+.twod12-type .is-sheet .is-chk { display: flex; flex: 1 0 100%; align-items: center; gap: 6px; color: var(--ui-ink); }
+.twod12-type .is-sheet .is-chk input { margin: 0; width: auto; height: auto; }
+.twod12-type .is-sheet input.is-in { box-sizing: border-box; width: 3.4rem; height: auto; background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); padding: 1px 4px; text-align: center; color: var(--ui-ink); }
+.twod12-type .is-sheet input.is-in.is-txt { width: 100%; text-align: left; padding: 2px 6px; }
+.twod12-type .is-sheet .is-step { display: inline-flex; align-items: center; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); }
+.twod12-type .is-sheet .is-step button.is-sb { width: 22px; height: 20px; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ui-mute); font-size: 14px; line-height: 20px; cursor: pointer; box-shadow: none; }
+.twod12-type .is-sheet .is-step button.is-sb:hover { color: var(--ui-ink); background: var(--ui-hover); }
+.twod12-type .is-sheet .is-step .n { min-width: 2.1rem; text-align: center; font-weight: 600; border-left: 1px solid var(--ui-border); border-right: 1px solid var(--ui-border); line-height: 20px; }
+
+.twod12-type .is-sheet .is-tabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid var(--ui-rule-gold); }
+.twod12-type .is-sheet a.is-tab { padding: 5px 12px; color: var(--ui-mute); font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; text-decoration: none; }
+.twod12-type .is-sheet a.is-tab:hover { color: var(--ui-ink); }
+.twod12-type .is-sheet a.is-tab.on { color: var(--ui-ink); border-bottom-color: var(--ui-gold); }
+
+.twod12-type .is-sheet .is-pane { padding: 10px 14px 16px; }
+.twod12-type .is-sheet .is-cols { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 16px; }
+.twod12-type .is-sheet .is-detail { border-left: 1px solid var(--ui-border); padding-left: 16px; min-width: 0; }
+.twod12-type .is-sheet .is-dh { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.twod12-type .is-sheet .is-list { list-style: none; margin: 0; padding: 0; }
+.twod12-type .is-sheet .is-row { display: flex; align-items: center; gap: 4px; margin: 0; }
+.twod12-type .is-sheet a.is-bar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 4px 6px 4px 0; border-bottom: 1px solid var(--ui-hairline); cursor: pointer; color: var(--ui-ink); text-decoration: none; }
+.twod12-type .is-sheet a.is-bar:hover { background: var(--ui-hover); }
+.twod12-type .is-sheet a.is-bar.sel { background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); padding-left: 8px; }
+.twod12-type .is-sheet a.is-bar.missing .is-nm { color: var(--ui-mute); font-style: italic; }
+.twod12-type .is-sheet .is-cost { flex: none; min-width: 3.3rem; text-align: center; padding: 0 5px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); font-size: 12px; font-weight: 700; line-height: 19px; white-space: nowrap; }
+.twod12-type .is-sheet .is-nm { font-weight: 700; font-size: 13.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12-type .is-sheet .is-fq { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; }
+.twod12-type .is-sheet .is-fq i { width: 8px; height: 8px; display: inline-block; background: var(--fq, var(--ui-faint)); }
+.twod12-type .is-sheet .fq-atwill { --fq: var(--ui-fq-atwill); }
+.twod12-type .is-sheet .fq-round { --fq: var(--ui-fq-round); }
+.twod12-type .is-sheet .fq-turn { --fq: var(--ui-fq-turn); }
+.twod12-type .is-sheet .fq-encounter { --fq: var(--ui-fq-encounter); }
+.twod12-type .is-sheet .fq-daily { --fq: var(--ui-fq-daily); }
+.twod12-type .is-sheet .is-grip { flex: none; width: 10px; align-self: stretch; cursor: grab; background: radial-gradient(circle, var(--ui-faint) 1px, transparent 1.5px) 0 50% / 5px 5px; }
+.twod12-type .is-sheet button.is-x { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ui-mute); font-size: 15px; line-height: 1; cursor: pointer; box-shadow: none; }
+.twod12-type .is-sheet button.is-x:hover { color: var(--ui-ink); }
+.twod12-type .is-sheet .drop-zone.is-drop { margin: 8px 0 0; padding: 7px 10px; border: 1px dashed var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-mute); text-align: center; font-size: 12.5px; }
+.twod12-type .is-sheet .is-none { margin: 4px 0; color: var(--ui-mute); }
+.twod12-type .is-sheet .is-tbd { margin: 0 0 10px; padding: 5px 10px; border-left: 3px solid var(--ui-warn-border); background: var(--ui-warn-bg); color: var(--ui-warn-ink); font-size: 12.5px; }
+.twod12-type .is-sheet .is-h { margin: 12px 0 4px; padding-bottom: 2px; border-bottom: 1px solid var(--ui-rule-gold); font: 700 15px/1.25 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.03em; color: var(--ui-gold); }
+.twod12-type .is-sheet .is-prose { max-width: 68ch; }
+.twod12-type .is-sheet .is-desc prose-mirror { min-height: 12rem; }
+
 /* 5. Utility Windows (Initiative, Encounter Log, Damage Report, World Clock, Cover/Area Height) */
 .twod12-type .twod12.iwin .iw-go,
 .twod12-type .twod12.iwin .iw-seg button[aria-pressed="true"],

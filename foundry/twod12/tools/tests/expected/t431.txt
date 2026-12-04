@@ -1,0 +1,26 @@
+--- the lines
+Dwarf Attributes: Body +1, Mind +1, Instinct +1, Appeal −1 | Elf: Mind +1, Appeal +1, Instinct +1, Body −1 | Human: +1 to two different Attributes you choose
+Dwarf Health: Vigor +4 , Resolve +1 | Human: +3 to your Vigor or your Resolve , +2 to the other | pools inked: true
+budget (+2 / +5): 2/5 2/5 2/5 | size: Medium (3) Large (4)
+--- read
+Dwarf Folk Edit Broad, dense and close to the ground. Attributes Body +1, Mind +1, Instinct +1, Appeal −1 Health Vigor +4 , Resolve +1 Speed 4 Reach 1 Steadiness 1 Size Medium (3) Features Folk Arts Description 0R Stone Blood Encounter 0R Rooted Line Encounter Passive Stone-Sense CARD
+no form field in read mode: true | Edit button: true | first row selected: true | the card beside: true
+tabs: features, arts, description | rows draggable to a sheet: 3
+locked compendium (edit asked, can't): no Edit button, no field: true
+sel kept inside the list: 2 | Rules tab asked in read: features | empty read: true
+--- edit
+fields: name, system.flavor, system.attributes.body, system.attributes.mind, system.attributes.appeal, system.attributes.instinct, system.pickTwo, system.vigor, system.resolve, system.pickHealth, system.steadiness
+steppers: system.speed, system.reach, system.size | Steadiness a number field: true
+Done: true | tabs: features, arts, description, rules | grips: 2 | remove: Remove Stone Blood, Remove Rooted Line
+drop line (two of three): true | Open its sheet: true
+three: no drop line: true
+Rules tab (edit): true
+Folk Arts: To be decided. The folk Art lists are not written yet. Each folk will have three or four Arts of its own, picked at an Art level (3, 7, 11 and 15) in place of a skill's Art. Dim-light Sight is on the Dwarf's list and the Elf's. This folk's Arts No Art yet.
+Folk Arts edit drop line: true
+--- the rules of the look
+no hover text: true | no hex: true | icon-only buttons labelled: true
+--- the data and the wiring
+FolkData flavor / features / arts: true | Steadiness any number: true
+sheet: the folk context: true | actions: true | setSteadiness gone: true
+the cap on drop: true | the template's book branch: true
+CSS in items-dialogs.css (4b): true | Flavor in content: 3
