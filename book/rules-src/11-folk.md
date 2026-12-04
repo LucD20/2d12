@@ -6,7 +6,7 @@ Your **folk** is your character's body and blood: what they were born as, not wh
 You choose your folk when you build your character (see [[Building a Character]]). It gives you two things:
 
 - **Its numbers,** the same for every member of that folk: its Attribute changes, a bonus to your **Vigor** and to your **Resolve** (see [[Health Pool]]), a **Speed** (your class's Speed Modifier adds to it), a **[[Reach]]**, a **[[Steadiness]]** and a **[[Size]]**.
-- **One folk feature,** chosen from that folk's three. Every folk feature works in a fight. You can change yours on a [[Swapping on a Rest|Rest]], like your class's choices.
+- **One folk feature,** chosen from that folk's three. Every folk feature works in a fight. During Stage 0 (levels 1 to 3) you can change it on a [[Swapping on a Rest|Rest]]; from Stage 1 on, it is permanent.
 
 No folk is stronger than another. Each adds +2 to your Attributes in all and +5 to your Health, and trades one thing for another: a Dwarf is slow but hard to move, an Elf fast but frail.
 
@@ -35,7 +35,7 @@ You choose the two Attributes and the Health split when you build your character
 
 **Encounter · 0 AP** · *You've seen enough of their kind to know where it gives.*
 
-- **Effect:** You Assess one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against its lowest [[Defense]] instead, whichever Defense the Action names.
+- **Effect:** You Assess one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against the lowest of its [[Defense|Defenses]] instead (its Armor Defense, its Ward Defense and its four [[Attribute DCs]]).
 
 > [!tbd]
 > **Quick Study can't be used yet.** Assess is a new Basic Action (At-will, 1 AP: a skill Check to learn one thing about a creature, such as its Defenses or what it resists). It enters [[Chapter 6: Basic Actions|Chapter 6]] together with Foundry.
@@ -112,7 +112,7 @@ You choose the two Attributes and the Health split when you build your character
 
 **Choose one feature.**
 
-- **Light Step** (Encounter, 0 AP): for a turn, your Advances trigger no Reactions and ignore Difficult Terrain.
+- **Light Step** (Encounter, 0 AP): for a turn, your Advances trigger no enemy's Reactions and ignore Difficult Terrain.
 - **Sharp Eyes** (Encounter, 1 AP): you Seek, and your allies perceive what you find.
 - **Unbound Mind** (Encounter, 0R): one Save against magic is Favored.
 
@@ -120,13 +120,13 @@ You choose the two Attributes and the Health split when you build your character
 
 **Encounter · 0 AP** · *You cross ground others stumble over, and nobody quite catches you.*
 
-- **Effect:** Until the end of your turn, your Advances don't trigger Reactions and ignore [[Difficult Terrain]].
+- **Effect:** Until the end of your turn, your Advances don't trigger enemies' [[Reactions]] and ignore [[Difficult Terrain]].
 
 ### Sharp Eyes
 
 **Encounter · 1 AP** · [Subtle] · *Nothing moves at the edge of your sight without you knowing.*
 
-- **Effect:** You [[Seek]] (1A). For each creature that Seek lets you perceive better, every ally within 10 squares who can see or hear you perceives that creature as well as you now do, never better than their own senses allow. As with [[Point Out]], this lasts until that creature uses [[Hide]] again.
+- **Effect:** You [[Seek]] (1A). For each creature that Seek lets you perceive better, every ally within 10 squares who can see or hear you perceives that creature as well as you now do, never better than their own senses allow. This lasts as long as [[Point Out]]'s would (see [[Hide]]).
 
 ### Unbound Mind
 

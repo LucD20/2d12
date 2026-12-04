@@ -77,103 +77,9 @@ Lucas writes a few cards at a time, in prose or in this format, saying on each w
 
 A Flavor line **describes the Action**: one sentence, "You..." or "Your...", present tense: what the character does, what is seen, and a hint of the effect. Not an epigram or a mood line (his words on the first redesign drafts: "reading too much like AI text"). Models, read from their rules: Draw Steel, "You utter a prayer that outlines your foe in holy energy."; "You channel power through your weapon to repel foes."; D&D 4e, "You boldly confront a nearby enemy, searing it with divine light if it ignores your challenge."; "Your weapon fills with divine radiant energy, which bursts forth as you strike your enemy." It applies to new cards; the old cards' Flavor changes when a card is redone.
 
-## The PC budget (2026-11-13: read before a card session)
+## The PC budget (ARCHIVED 2026-12-04)
 
-A guide for sizing a class card before it is written, measured the way the Bestiary's turn budget was. **It is for Lucas and Claude, not a rule of the book.** The numbers and how they were measured: `book/ruler/pc-budget.md` (`node book/ruler/sim/pcbudget.mjs`). They are for Stage 0 (levels 1 to 3) and today's rules (4 AP, exploding weapon dice, enemies that use effects).
-
-**The scale.** A **plain PC** has its class's Health, armor, weapon and Modifiers and nothing else; its turn is three Weapon Attacks. **That turn is 100 points; a Weapon Attack is 25.** 0 points is a PC that deals no damage. Everything is placed on that line by what the party's fights cost with it (its Health lost with the Rally Points spent), so damage, protection and healing share one unit.
-
-**What the fights say first:**
-- **Health is worth much more than damage.** Saving the party 1 Health takes about 5 damage dealt in a normal fight, and about 3 in a hard or a deadly one (the old price list had 1.1). A card that gives new Health or stops damage is far stronger than its dice look.
-- **The third Weapon Attack of a turn is weak** (2 At-will Banes): almost anything is better than it.
-
-**Prices for an Action's damage** (its average damage over its own Weapon Attack's, × 25):
-
-| The Action | Points | Measured |
-|---|---|---|
-| 1 AP | 25 | a Weapon Attack |
-| 2 AP | 50 | with a Weapon Attack: worth 106 to 107 (three Weapon Attacks: 100): already a little better, no premium needed |
-| 3 AP | 75 | worth 100: exactly three Weapon Attacks |
-| 2 AP at 60 | | worth 115 to 117: each 10 points over is felt |
-| Encounter, double its AP (2 AP: 100) | | adds about 30 points to **every** turn of a normal fight: a third of a plain PC |
-
-**What a class adds today** (the Stage 0 builds in the plain PC's seat; levels 1 / 2 / 3): Smite Paladin 115 / 126 / 118; Lay On Hands Paladin 126 / 161 / 163; Double Shot Archer 174 / 163 / 168; Rolling Shot Archer 194 / 182 / 200. The Archers get far more from their class than the Smite Paladin does (the ranged seat's scale is small, so its numbers are good to about ±6).
-
-**Riders a PC puts on an enemy** (on a hit; the price on one Action that carries it; against Standards, and against an Elite, which lives longer):
-
-| Size | Price | Riders (Standards · an Elite) |
-|---|---:|---|
-| **Mild** | 3 | Hindered and Immobilized (0 from melee, 2 to 3 from range), Taunted 1 to 3, Frightened 2 to 4 · 6, Vulnerable 1 1 to 3 · 4, **Bleed 1d4 or 1d6 (0 to 2: the party kills its target before it bleeds)** |
-| **Moderate** | 8 | Vulnerable 2 5, Slowed 1 7 to 10 · 12, Prone 7 to 9 · 11 |
-| **Severe** | 12 | Dazed 1 11 to 15 · 20, Blinded (EoT) 12 to 15 · 26 |
-| **Extreme** | 18 | Slowed 2 13 to 20 · 26 |
-
-Against an Elite a rider that takes AP or its aim is worth one size more. This is not the Bestiary's table: a Bleed is strong on a PC and nearly nothing on an enemy; Blinded and Dazed are stronger on an enemy than on a PC.
-
-**Reactions** (the classes' own, on the plain PC, for free):
-
-| Reaction | Fires in | Adds a turn |
-|---|---:|---:|
-| Shield of Faith (block 2d6 + [Mod]) | 82% of its rounds | **66** |
-| Covering Shot | 111% | 16 |
-| Rebuke | 66% | 14 |
-| Overwatch | 85% | 10 |
-
-All four fire well over the half of the rounds they are meant to; Shield of Faith alone is worth two thirds of a plain PC. **A 1R Reaction should add about 10 to 15 points** (half an AP: the Reaction AP is free, but it fires only sometimes); one that blocks damage needs small numbers.
-
-**1 AP that isn't an attack** (in the place of the third Weapon Attack):
-
-| The AP | Worth |
-|---|---:|
-| the most hurt ally heals 1d8 + [Mod] of new Health | 69 |
-| ... 2d6 + [Mod] | 85 |
-| you gain Guard 1d8 + [Mod] | 35 |
-| an ally gains +1 Defense until your next turn | 12 |
-| nothing (the unused AP's Guard) | 12 |
-| an ally spends one of its own Rally Points (Lay On Hands' heal alone) | -11 |
-
-So **1 Health of new healing is about 12 points and 1 point of Guard about 6**; a heal paid with the ally's Rally Point only moves Health it already had (its worth is the Down it prevents and what the card adds on top).
-
-**Each Passive and Feature on its own** (what it adds to the plain turn; a fight that starts at Escalation 1 · at Escalation 3, with Momentum 2):
-
-| | Adds |
-|---|---|
-| Radiant Zeal (Escalation 2) | 3 · 7 |
-| Searing Blows (4) | 0 · 4 |
-| Reckoning (6) | 0 · 0 |
-| Font of Mercy (2) | 0 · 0 |
-| Mending Light (4) | 9 · 37 |
-| Hallowed Stance (6) | 0 · 3 |
-| Sharpshooter | 4 · 14 |
-| Marked Quarry (with its Tier 1 floor) | 26 · 39 |
-| Killer's Focus (2) | 9 · 34 |
-| Hunter's Edge (4) | 0 · 10 |
-| Finisher (6) | 1 · 12 |
-
-The Archer's are good to about ±5. **A Passive at Escalation 6 does nothing without Momentum** (the fight ends first), and one at 4 very little. Marked Quarry and Killer's Focus are most of what the Archer's class adds; the Paladin's damage Passives add almost nothing, and Mending Light is its strongest by far.
-
-**Areas** (a 2 AP Round area Action and a Weapon Attack; the points each creature in it takes; worth against 4 · 6 Standards):
-
-| Area | It catches (4 · 6 Standards) | 50 to each (the full price) | 33 (two thirds) | 25 (half) |
-|---|---|---|---|---|
-| 2 Burst within 10 (the ranged seat) | 1.6 · 2.1 | 162 · 222 | 123 · 161 | 106 · 131 |
-| 1 Emanation around you (melee) | 1.3 · 1.6 | 133 · 156 | 106 · 117 | 87 · 97 |
-| 2 Emanation around you (melee) | 1.7 · 2.1 | 140 · 169 | 112 · 126 | 91 · 103 |
-
-So **a PC's area from range deals half to each** (even against 4, good against 6) and **an area around yourself two thirds** (you must stand in the middle of them). At the full price to each an area is worth half a class by itself.
-
-**On maps with walls** (pillars and a corridor; `pc-budget.md` section 9, in Health saved a fight): the guide holds. The melee seat is worth more among walls (the plain PC saves 13 Health a fight in the open, 16 and 18 on the maps) and the ranged seat about the same (8, 10, 7); the classes keep their order (level 2, open · pillars · corridor: Smite Paladin 15 · 18 · 19, Lay On Hands 19 · 22 · 24, Double Shot 13 · 17 · 12, Rolling Shot 14 · 17 · 14); Prone and Slowed 1 are worth a little more (2.3 → 3 to 4 Health a fight); Shield of Faith 9 → 10 to 11; the 1 AP heal 6 → 7 to 8; Overwatch and Covering Shot don't collapse behind walls (1 to 3). **A PC's Push is worth nothing as the ruler plays it** (it pushes on every hit, its own target too: -2 from melee, 0 to 1 from range): a player who pushes into a wall or off a ledge gets what the Bestiary's Push gets; price it as Mild.
-
-**The targets (Lucas, 2026-11-13):**
-- **A class is worth about 150** in Stage 0 (the plain PC: 100). Read as level 3's number, with about 130 at level 1 and 140 at level 2, since each level adds something (an assumption: say if every level should be 150).
-- **The Paladins come up, the Archers stay** (Lucas, the same day, replacing "the Archers come down"). The points are against each seat's own plain PC, and the two plain PCs are not equal: a plain Paladin saves the party 13 Health a fight, a plain Archer 8. In Health saved (level 2) the builds are Lay On Hands 18.8, Smite 14.7, Rolling Shot 14.2, Double Shot 12.7: the Archers are not ahead. **150 for a Paladin is about 20 Health saved a fight; 150 for an Archer about 12, where the Archers already are** (163 to 200).
-- **Shield of Faith adds about 15** (today 66): as any 1R Reaction, 10 to 15. That brings the Lay On Hands Paladin to about 110 to 115, level with Smite (115 to 126).
-- **So each Paladin needs about 35 points of new class value** to reach 150: in Smite's damage (a 2 AP Smite is 45 points, under two Weapon Attacks), in its Passives (Radiant Zeal 3 to 7, Searing Blows 0 to 4, Reckoning 0) or in something new.
-- **Healing in a fight (Claude's choice, Lucas can change it):** its AP cost stays, and it is **paid with Rally Points**: a heal that spends the target's Rally Point is priced at what the card adds on top (and the Down it prevents). **New Health** (no Rally Point) costs **12 points a Health**: a 1 AP Round card gives about 2 new Health, and a bigger one is an Encounter Action.
-
-**How to use it in a session:** (1) the card's damage in points against its AP's price; (2) add its riders, its heal or Guard and its Reaction at the prices above; (3) compare with the class's budget for its level. The ledger at the end of `pc-budget.md` has every class Action's damage in points today (Smite 2: 45 for 2 AP; Double Shot 2: 50; Holy Wrath 2: 50 to 54; Rolling Shot 2: 36).
-
-**Not in it:** levels 4 and up (Stage 1 isn't written); a Push aimed by a player; Zones and areas that last. `book/ruler/prices.md` and the cards' old worth lines (`book/ruler/worth.json`) are from before pack R's 4 AP and are not to be used for new cards.
+Moved to `archive/old-notes/pc-budget-2026-11-13.md` (Lucas, 2026-12-04: archive it, and rebuild it when the next class is designed, from what is decided now). It priced the old class shape; today a card is priced against the Standard and the whole game (CLAUDE.md, "Designing cards").
 
 ## The Action Builder (2026-11-13; RETIRED 2026-11-14: an "ancient artifact", kept, not used for design)
 
@@ -202,59 +108,6 @@ A page to write a card by hand beside the class audit: **https://claude.ai/artif
 2. `cd foundry/twod12 && node tools/gen-basic.mjs` when the card is a Basic Action (then the compendium: `node tools/build-packs.mjs`), and `node tools/tests/run.mjs`.
 3. The ruler reads the files when it runs: nothing to do.
 
-## Writing cards with Lucas (2026-11-05: the rules are his, learned card by card)
+## Writing cards with Lucas (ARCHIVED 2026-12-04)
 
-**Named Boons and Banes (2026-11-08):** the name is part of the text, never deduced: an Action gives a Field, Pressure or Support Boon or Bane only when it writes the name ("1 Pressure Bane"), and then it always is one. Give a name only when several sources must share a limit: a Bane an effect puts on enemies is **Pressure**, a Boon an effect gives several allies at once (an aura, a zone, "allies within N") is **Support**, one from position or sight is **Field**. An unnamed Boon or Bane is 1, rarely 2, never "1 for each X" (anything that scales gets a name, so it gets a limit). The rule: Chapter 1, Named Boons and Banes.
-
-
-Lucas makes cards a few at a time, with Claude, and writes each in his own way so that Claude learns how he wants them, automation included. This section holds that way: every correction he makes to a generated card becomes a rule here, with the card as the example. Read it before writing any card. Until the first cards: the format above, Lucas's automation rule (a card is automated with general settings he can see and edit on the item, never with code that looks for its name; what needs no automation stays text), concise text, and a Flavor line written by Claude.
-
-**How a card session goes:** Lucas writes two to four cards (the dice, the effect, what Foundry should do by itself and what stays by hand); Claude writes each as a card here, its Foundry item (the compendium build) and its worth line (the ruler), and gives a checklist; Lucas corrects; the corrections are written below as rules.
-
-**How Lucas writes a card (his notation, notes.txt, 2026-11-05):** he writes only what changes; what he doesn't mention stays as it is. `[the book's text today](what I want in Foundry)`: the bracket is the book's words, the parenthesis what Foundry should show or do; "book too" when the book's text changes as well; a line starting with "When clicking on..." / "On click:" is the automation. Everything he asks for must be a setting or a field anyone can change on the item in game, never code that looks for the card's name (t164).
-
-**Rules so far (each from a card; the card is the example):**
-1. **An area in a card's text is a chip, even when the Action doesn't place it** (Smite: the 1 / 2 Emanation of the light). The chip reads the book's way, "1 Emanation", "2 Burst", "6 Line", with the shape's footprint as its icon (Lucas's mockup; the book writes "Line 6", the chip "6 Line"). The text derives it: "in a 2 Emanation" and "Line 6" become chips by themselves.
-2. **A rule named in a text is a book link** (Smite: "Bright light" links to Light > Bright). Write it as the book's link, `[[Bright|Bright light]]`; Foundry keeps it as a book link (the Journal import comes later). A label with a `|` is fine in a table cell.
-3. **An Action named in a text is a link that opens it to read, never a roll** (Smite: "try to Hide"). Write `[[Hide]]`; Foundry links the compendium item. **An Action the book hasn't written yet gets a placeholder card** (`placeholders.json`, `placeholder: true`), so the link resolves in the book and in Foundry.
-4. **"As N AP" is the book's; Foundry says it all.** Write the Version's full text in `foundry.text` (Smite 2 AP: "The target sheds Bright light in a 2 Emanation...", where the book says "As 1 AP, but a 2 Emanation."). The book's cell stays as the book wants it (word count).
-5. **"[Mod]" in a chip shows the number** (Smite: "Guard 1d8+3" when the Paladin's Modifier is 3; "Guard 1d8 + [Mod]" with no creature). Plain text keeps "[Mod]" ("(2d6 + [Mod] at Stage 2...)" is information). "Guard 1d8 + [Mod]" in a text becomes the Guard chip by itself (a `[[Guard]]` link before the dice is the chip).
-6. **An effect on the target goes with the Damage button** (Smite: the light; `fx.all` on the Version with the Effect's name: `{{fx:Smite (Bright light 1)}}`): the effect is a compendium Effect with settings (the light's size, a note), applied on Tier 2 or 3 when the damage is applied. What the effect can't do yet is a note on it and in `automationNote` (the Bane on Hide: Hide isn't written).
-7. **What happens after the damage is a chain of chips in `foundry.after`** (Smite 3 AP), each asking its question in order: `@Guard[1d8+mod|who:pick|area:2]` asks "who gains Guard 1d8+3?" (you, or an ally within 2 of the target); `@Move[pushed|distance:1|pick:yes|area:2|from:target]` lists the creatures within 2 of the target (the target left out), moves the one clicked away from the target, and lists the rest again until Done. The options are general: `who:pick` / `who:all` / `self:yes` (who gains a Guard or an Effect), `area:N` (look in an N Emanation around the card's target), `pick:yes` (one creature at a time), `from:target` (the target is the origin of the Forced Movement). The text's own chips stay plain (clicking "Pushed 1" by hand moves the card's targets, as before).
-8. **The book's text changes too when he says "book too"** (Smite 3 AP: "in the Bright light" instead of "in the light"; the links). Log it in rules-backlog.md like any rule change.
-9. **A question asked on the map is a bar at the bottom, never a Foundry window** (v0.0.247, Lucas: "Who gains the Guard?" and the Push list are bars in the Line bar's look; `pickbar.mjs`); a choice in a window is a pick window (`pickwindow.mjs`). A chat line about a Push names the creature that pushes, even when the origin is another creature.
-10. **"Targets:" is labeled on every card** (book and Foundry), and the meta texts (Targets, Trigger, Area, Distance, Vs.) read like the rules text: **a trait in a text is a chip with its tooltip, never a link** ("[Strike] Action" in Rebuke's Trigger), an Attribute in its color ("Appeal Save").
-11. **Link a term once per card**, the first time it appears ("[[Aura]]" in Beacon), not again.
-12. **A Save Action's conditions apply when the Save is rolled; its Forced Movement stays a chip the player clicks** (Rebuke: Frightened with the Save, Pushed 2 by click). A condition named in a text will link to its compendium item once the conditions pass (R-Foundry 2) gives it one.
-13. **An Aura is the Area line** ("Area: Aura 2"), never a Distance (Beacon).
-14. **What happens to several targets after the damage is the same chain**, with the options a multi-target card needs: `t2:1|t3:2` (a Move chip's distance by each creature's Tier), `from:area` (the placed area's center is the Push's origin), `@Condition[prone|crit:yes]` (only the creatures that rolled a Critical; it comes after the Pushes in the chain). Word of Radiance: `@Move[pushed|distance:1|t3:2|pick:yes|from:area] @Condition[prone|crit:yes]`. A rule that is already in the book is not repeated on the card (its notes line about the Burst's center is gone).
-15. **Inline Actions are built** (v0.0.249): the `inline` list on the card (the format below) becomes a nested card in the book and an Action item in Foundry's "Inline" folder, carried by the parent's effect with the "Grants an Action while active" setting (Beacon's Step on the Actions tab while the Beacon lasts). A 0R Reaction spends no AP (Chapter 2). The Flavor line is mine.
-16. **Durations are EoT or N rounds, never "until the end / start of a turn"** (Lucas, session 3): the EoT and 1-round rules carry that meaning. `rounds:eot` on a chip reads as EoT.
-17. **Healing opens the Rally window or the Heal window** (the system's style), never a dialog: the split is symmetrical by default (each damage type's share of its threshold), the player changes it. **A heal to several creatures is rolled once** (Chapter 4), then each creature's answerer (its player, else the GM) chooses the split on their own client. "The target can use 1 Rally Point, healing 1d6 + your Power Modifier more" (Lay On Hands 2 AP) is one chip, `@Rally[1|extra:1d6+pow]`, that rolls the extra as it is clicked; the book says it in those words, and "As 2 AP, but 2 Rally Points." at 3 AP. "Heals twice what 1 Rally Point would heal" (Miraculous Recovery) is `@Heal[rp*2]{twice a Rally Point's heal}`: no Rally Point is spent.
-18. **"(4d6 at Stage 2, 6d6 at Stage 3)" after a heal or a Guard gives the chip its Stage dice** (`s2:` / `s3:`); the parenthesis stays on the card as information and the chip shows the Stage's formula with the numbers ("Heal 3d6+3", "Guard 2d6+3" at Stage 2).
-19. **A no-damage Version with a chain gets Apply buttons** on its card (Hallowed Dawn: "Allies: Apply Heal/Effects", "Enemies: Apply Damage/Effects"; Miraculous Recovery: one "Apply Heal/Effects"): the chips of the chain name their side (`side:allies` / `side:enemies`) when the two sides get different things. "End one effect on them" is `@EndEffect[eot1]` (EoT or 1 round left) or `@EndEffect[any]` (a non-permanent effect): the creature's answerer picks it in a window (the book says the Paladin chooses; in Foundry the ally does, Lucas's call).
-20. **A condition with a value is a chip** ("Enfeebled 1", "Vulnerable 2 (1 round)": `@Condition[enfeebled|value:1]`), applying the compendium condition with that value.
-21. **(Retired 2026-11-17: every card carries its Bronze / Silver / Gold rating, foundry/automation-ratings.md.)** A card written with Lucas was Mithril (the rank above Gold, `automation: "mithril"`) and goes into `book/cards/with-lucas.txt`; its automationNote still lists what the rules leave by hand.
-22. **A Reaction's Interrupt / Trigger line comes first** on the card (book and Foundry), before Targets: it is what the player reads first (session 4). A Reaction's Targets is "The triggering creature" and it has no Distance when the Interrupt says it ("an ally within 5 squares").
-23. **"Reduced by 2d6 + your Power Modifier (3d6 at Stage 2, 4d6 at Stage 3)" is a Reduce chip** (`@Reduce[2d6+pow|s2:3d6+pow|s3:4d6+pow]`): the reduction is rolled when it is applied and waits on the creature for its next damage (Shield of Faith). "Guard equal to what one of their Rally Points heals" is the chip **Guard RP** (`@Guard[rally]`). **`near:N`** on a who-picker or a Push list means the allies within N squares of you (a Reaction's "an ally within 5 squares").
-24. **A chain can stop and wait** (`@Pause[After the damage]`): what comes after the Pause is a second Apply button on the card, named by the label (Bulwark of Faith: the Guard first, the Slid after the damage).
-25. **A card's inline Actions are written on its Foundry text too** (a link to the item and the Action's line), so the sheet's preview shows them after "you gain the following Action:". A card's effect is named after the card (Beacon, Beacon (+1 Defense)) and lasts what the card says (3 rounds).
-26. **A picker asks only when the card has no targets** (session 4, Lucas's test): with a target on the card, the Guard, the reduction, the Slid go to it. "Guard RP" shows the number (the target's Rally Point heal). An inline Action shows in the sheet's Granted area while its effect lasts.
-27. **Every setting stays editable in game:** the Effects are items (their settings in the Effect's sheet), the chain is the Version's "After the damage" field, the chips' options are text. Nothing in module code names the card.
-28. **An effect with a Grant setting puts its uses on the card** (v0.0.260, Lucas's notes for Double Shot): the card gets a ticket line ("Double Shot: Weapon Attack · 2 of 2 left · free") and one button per use; a click uses the Action with that granted use (the sheet's ticket drops too), the button grays; a use from the sheet grays it as well; with uses left, a short card repeats the buttons under the Action's own card. Nothing to write on the card: the Grant setting of the Effect is enough.
-29. **"Make a [Ranged, Shot] Weapon Attack" is a granted use, never a Use button** (session 5, Rolling Shot, Covering Shot): the Version applies an Effect with a Grant (`fx.all`), the card gets the button (rule 28). What rides on that attack goes on the same Effect: the extra damage (a Bonus Damage setting for [Ranged, Shot, Strike]), the Boon (the Grant's Boons). The traits in the text carry their tooltips. "On a Tier 3, the ally takes half of the triggering damage" is the Grant's "On [a result], [what happens]" (the result: a Tier 1 or more, 2 or more, 3, a Critical, any result; what happens: the target's next damage is halved, or the card says a line): the attacker's next damage card lights its Half button; the player clicks it. "The card says" puts the line on the granted use's card rows (the Critical row for a Critical, the Tier rows from that Tier up). A Grant has two such lines (Overwatch: Hindered on a Tier 2 or more, Pushed 2 on a Critical), and the line's chips also run by themselves after the damage for the targets that rolled the result (a chain chip takes `tier:2` or `crit:yes`). An effect a Version applies can come "when the target is Down" (Deathmark's shot: the fx entry `{ "uuid": "{{fx:X}}", "mode": "down" }`). "It ignores Low cover" is the effect's "Ignores cover" setting (the levels as chips), and the text links the book's Cover (`[[Cover|Low cover]]`).
-30. **"For N rounds, enemies in the area take..., and allies in it heal 1d4 at the start of each of their turns" is a Zone** (session 5, Consecrated Ground): the Version's `fx.all` names an Effect whose "Zone" settings say who gets what (an Effect while inside; a heal at the start of each turn inside); the area is kept (`areaCfg.keep`, its rounds; a Version's own rounds: `foundry.areaRounds`), and the region does the rest. "heal 1d4" in the text is a Heal chip too (a heal by hand).
-31. **"You or an ally within 5 squares would go Down" is a moment** (session 5, Divine Intervention): `foundry.moment: "wouldDown"`, `foundry.momentRange: 5`; the Reaction is offered by itself before the damage lands, and its chain (`foundry.after`, the Guard RP) runs by itself on the creature it answered for: no button on the card. No Distance (the Interrupt says it), Targets the triggering creature (rule 22).
-32. **Every Reaction's Interrupt or Trigger line is a moment** (pack RX, v0.0.272, Lucas's design): `foundry.moment` (one of `wouldDown` "a creature would go Down", `strikeDamage` "a Strike would damage an ally within N", `strikeAgainst` "a Strike is made against an ally within N", `enemyCloser` "an enemy within N moves closer", `allyDamage` "an ally within N takes damage", `enemyMoves` "an enemy within N moves or stands up"), `foundry.momentRange` (the N, to the ally or the enemy who moves; 0: anywhere; Opportunity Attack 1 since v0.0.273), `foundry.momentSelf: true` for "you or an ally", `foundry.momentTarget: "source"` when the Reaction is made against the attacker (Covering Shot, Rebuke; the default is the creature of the moment); an inline Action writes the same keys on its line's object (Beacon's Step). A Distance in squares (Rebuke's 5 sq.) also limits how far its target can be. When the moment comes, one chat message lists every Reaction it triggered (a row per creature and Reaction, Use / Pass for its owner); nothing lands until every row is answered or skipped; the rows used resolve last in, first out. An Interrupt holds the damage until answered (what it sets, a reduction or a Guard, counts on that damage; a granted Weapon Attack is made at once, so its Tier 3's half halves it); a Trigger is offered after and holds nothing. A chain's steps after a `@Pause` stay buttons on the card (Bulwark of Faith's Slid). The book's text is unchanged: the moment is Foundry's.
-33. **(Retired 2026-11-17, with Mithril.) Diamond (Lucas, 2026-11-09):** a Mithril card that any later change touches (even only its text or its buttons) becomes **Diamond** (`automation: "diamond"`) and is listed at the end of `book/cards/with-lucas.txt` with what changed; the pack's final report names it. Lucas revises it, then it is Mithril again.
-34. **Only the condition's name is a button (Lucas, 2026-11-09, Rebuke):** "Frightened of you for 1 round" makes "Frightened" the chip; "of you for 1 round" stays text (the chip still carries the duration). The same for every condition: "Dazed 1", "Bleed" [R] 1d6 Ho (Mi/Ap).
-35. **Never restate a rule on a card (Lucas, 2026-11-27, Slip Away):** "doubling down a rule makes people think this rule isnt true overall". A card that lets you use another Action as part of it writes it as a Linked Action, "[[Interact]] (1A)", and the Linked Actions rule (Chapter 2: they cost no AP) says the rest; it never adds "with no AP" or any other sentence the rules already hold.
-35. **An exception lives on its card (Lucas, 2026-11-18, the audit's Stacking question):** the core rule stays plain ("Unless a card says otherwise, ...") and the card that breaks it says so in its own words: Judge's "Multiple Paladins can Judge the same creature: it is Judged by each of them." No general rule for one card's case.
-
-**Inline Actions (Lucas, 2026-11-05; built in v0.0.249, Beacon's Step the first):** a card can give a small Action of its own while its effect lasts (Beacon's step toward a hit ally). Lucas writes it on one line, after the sentence that grants it ("While the Beacon is active, you gain the following Action:"):
-
-> Beacon's Step — 0R | Round | Interrupt: an ally in the Aura takes damage. | Effects: you Evade 1 toward the ally.
-
-The name, then a dash (an em dash or a plain hyphen), then one field per pipe: the cost first (0R, 1R, 1 AP), the Frequency second, then `[traits]` in brackets when it has any, then the labeled fields (Interrupt or Trigger, Target, Requirements, Effects), each starting with its label and a colon. Only the name, the cost and Effects are required; no Target line when the trigger already names the creature. In the card's JSON it becomes the parent's `inline` list, with a card's keys: `{ "name": "Beacon's Step", "cost": "0R", "frequency": "Round", "interrupt": "An ally in the Aura takes damage.", "effects": "You Evade 1 toward the ally." }`. The book renders it as a small nested card inside the parent (its own Frequency color); Foundry builds an Action item in the "Inline" folder, which the parent's effect puts on the creature with the "Grants an Action while active" setting and takes away when it ends (the Class group of the Actions tab). A 0R Reaction spends no AP (Chapter 2: "A 0R Reaction uses no AP; its Frequency still limits it"). Optional keys: `traits`, `target`, `requirements`, `trigger` (instead of `interrupt`), `flavor` (mine), `automation`, `automationNote`.
-
-**Worked example, Smite (paladin.json):** the three Versions have `fx.all` (the light effects), the 2 and 3 AP Versions `foundry.text` (written in full), the 3 AP Version `foundry.after` (the Guard's who-picker, then the Push picker), the card `automation: "silver"` with an `automationNote` (what stays by hand: the Bane on Hide, the Stage 2 / 3 Guard dice). Lucas's notes for it (2026-11-05) are kept in rules-backlog.md, "CARDS SESSION 1".
+Moved to `archive/old-notes/writing-cards-with-lucas-2026-11-05.md` (Lucas, 2026-12-04: archive it, with a note to rebuild it when we get there). It taught from deprecated cards; **rebuild it with the next class**, keeping only the rules that still hold (card Structure: `card-structure.md`; the working rules: `book/class-charter.md`, "Rules learned in the two redesigns").

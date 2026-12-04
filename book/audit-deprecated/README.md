@@ -34,7 +34,7 @@ Each finding has its file and line, the record that supersedes it, a suggested a
 2. **Daily is kept** ("no cards uses but some will"). R-020 dropped.
 3. **The class Art is dead** ("Yes, class art is dead"). Arts come through skills and Folk only (A1).
 4. **The old card files and the four playtest Talents: kept as ideas**, gone through when level 2 is built.
-5. **"Writing cards with Lucas" and the class charter's top half:** "Likely archive and when we work on a new class, we rewrite it base on what we already have. Or rewrite now is best?" (Claude's answer: archive now, rewrite with the next class.)
+5. **"Writing cards with Lucas" and the class charter's top half:** "Likely archive and when we work on a new class, we rewrite it base on what we already have. Or rewrite now is best?" (Claude's answer: archive now, rewrite with the next class.) **Done 2026-12-04** (Lucas: "yes, with a note to rebuild it when we get there"): `archive/old-notes/writing-cards-with-lucas-2026-11-05.md`, `pc-budget-2026-11-13.md`, `class-charter-top-2026-11-14.md`.
 6. **The order after Skills** (MASTER-PLAN item 4): Folk; then Foundry, both together (a skill tab, a Folk item sheet, a character creation window); then back to playtests. Items and economy wait.
 
 **Follow-up (2026-12-03): Attributes stay fixed; Stage increases added** (+1 to two Attributes at Stages 1 and 3, for Saves, Attribute Actions and Attribute DCs only): `rules-backlog.md`, "STAGE INCREASES".

@@ -2,6 +2,10 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## THE MAGICAL TRAIT ON EVERY SPELL CARD (Lucas, 2026-12-04: "magic trait: Yes", to Claude's proposal from the audit, R-074: write [Magical] on every spell card, with Foundry, plus a build check)
+
+- [ ] Every spell card writes [Magical] in its traits (`book/cards/stage0/spells.json`, the Sorcerer's), and `build_rules.py` fails a [Spell] card without it. Then Chapter 7's "counts as having the Magical trait, whether or not its card writes it" becomes "every spell card writes it". With Foundry (`foundry/foundry-backlog.md`, same name).
+
 ## LINKED ACTIONS' NOTATION (Lucas, 2026-12-04, in the Folk review: "it should only need to include the xAP when the action has multiple uses of the action. Change this in the book.")
 
 - [x] **(the book, 2026-12-04)** Chapter 2 "Linked Actions": the AP is written only for an Action with more than one Version ("Seek (1A)", "(1A/2A)"); one Version, its name alone. Updated: Chapter 1's notation table, the Linked Actions example, Chapter 3 (threatens, Advance), Chapter 4 (waking), the glossary (Linked Action, Threatens), the Goblin Shriek, Quick Study. Basic Actions with more than one Version: Crawl, Evade, Haul, Relocate, Shove, Steel Yourself, Trip, Tumble, Seek.

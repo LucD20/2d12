@@ -73,9 +73,9 @@ A **Talent** is a feature any character can take, apart from their class. The le
 
 ### Swapping on a Rest
 
-When you complete a [[Rest]], you can change any of the choices your class's level list gave you: your Hallmark Action, your Hallmark Reaction, your Picks, your Talents and your folk feature. Each new choice must be one you could have made at that level.
+When you complete a [[Rest]], you can change any of the choices your class's level list gave you: your Hallmark Action, your Hallmark Reaction, your Picks and your Talents. Each new choice must be one you could have made at that level.
 
-During Stage 0 you can also swap the order of your Modifiers on a Rest, move your skill points and rewrite your Knowledge subjects. From Stage 1 on, that order and the Modifier you raise at Stage 1 are permanent.
+During Stage 0 you can also swap the order of your Modifiers on a Rest, change your folk feature, move your skill points and rewrite your Knowledge subjects. From Stage 1 on, that order, your folk feature and the Modifier you raise at Stage 1 are permanent.
 
 **Optional rule.** If the GM allows it, on a Rest you can also change your class's Attribute choices and which of its two Health values is your Vigor.
 
