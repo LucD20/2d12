@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
 const C = await import(ROOTURL + "tools/content.mjs");   // first: it sets up what the modules need outside Foundry
 const CR = await import(ROOTURL + "module/critical.mjs"), { BASIC_ACTIONS: B } = await import(ROOTURL + "module/basic-data.mjs");
-const SW = await import(ROOTURL + "module/specieswindow.mjs"), CD = await import(ROOTURL + "module/condrules.mjs"), CFG = await import(ROOTURL + "module/config.mjs");
+const SW = await import(ROOTURL + "module/folkwindow.mjs"), CD = await import(ROOTURL + "module/condrules.mjs"), CFG = await import(ROOTURL + "module/config.mjs");
 const all = [...C.docs, ...(C.actors ?? []).flatMap(a => (a.items ?? []).map(i => ({ ...i, npc: a.name })))];
 const act = n => all.find(d => d.name === n && d.type === "action");
 
@@ -30,11 +30,11 @@ console.log("v0.0.523: no default row when a Basic attack is ticked:", !("withDe
 
 console.log("--- 2. a Human's choices lock once level 1 is confirmed (a player; the GM still can)");
 for (const o of [{ gm: false, hasClass: true, chooses: true }, { gm: true, hasClass: true, chooses: true }, { gm: false, hasClass: false, chooses: true }, { gm: false, hasClass: true, chooses: false }])
-  console.log(JSON.stringify(o), "->", SW.speciesLockReason(o) || "(open)");
-const human = C.docs.find(d => d.type === "species" && d.name === "Human");
-const m = SW.speciesModel(human, { chosen: ["body", "mind"], side: "" }, { adding: false, className: "Paladin", locked: SW.speciesLockReason({ hasClass: true, chooses: true }) });
+  console.log(JSON.stringify(o), "->", SW.folkLockReason(o) || "(open)");
+const human = C.docs.find(d => d.type === "folk" && d.name === "Human");
+const m = SW.folkPickModel(human, { chosen: ["body", "mind"], side: "" }, { adding: false, className: "Paladin", locked: SW.folkLockReason({ hasClass: true, chooses: true }) });
 console.log("the locked window: every option off", m.sections.flatMap(s => s.rows ?? []).every(r => r.opts.every(o => o.off && o.tip)), "| chosen still shown:", m.sections[0].rows[0].opts.filter(o => o.on).map(o => o.k).join(","), "| confirm:", m.confirm, "| cancel:", m.cancel, "| message:", m.message);
-console.log("editSpecies reads it and saves nothing when locked:", src("module/specieswindow.mjs").includes("if (!res || locked) return;"));
+console.log("editFolk reads it and saves nothing when locked:", src("module/folkwindow.mjs").includes("if (!res || locked) return;"));
 
 console.log("--- 3. Lingering by subtype");
 console.log("Pi and Fi:", CD.sameLingeringKind({ sub: "Pi" }, { sub: "Fi" }), "| Pi and Pi:", CD.sameLingeringKind({ sub: "Pi" }, { sub: "Pi" }), "| none and none:", CD.sameLingeringKind({ sub: "" }, {}), "| none and Pi:", CD.sameLingeringKind({}, { sub: "Pi" }));

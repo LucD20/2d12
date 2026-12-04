@@ -23,6 +23,11 @@ differ):
 
 ## Characters and sheets
 
+### folk-rename · v0.0.656 · Species is now Folk
+Rev: 1
+Do: In a new world, open the compendium "Classes and Folk"; open **Durgan (level 1)**'s Build tab and click his Folk; then open **Aveline (level 1)**'s Folk window and check **Sylwen (level 1)**'s Health.
+Expect: The compendium holds the Dwarf, the Elf and the Human; nowhere does a sheet, window or chat card say "Species". Aveline's Folk window offers the Human's choices as before; Sylwen's Health is the same number as in v0.0.655.
+
 ## Hiding
 
 ## The HUD

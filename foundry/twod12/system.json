@@ -2,7 +2,7 @@
   "id": "twod12",
   "title": "2d12 System (Draft)",
   "description": "Draft system for testing the 2d12 tier-based rules.",
-  "version": "0.0.655",
+  "version": "0.0.656",
   "manifest": "https://github.com/LucD20/2d12/releases/latest/download/system.json",
   "download": "https://github.com/LucD20/2d12/releases/latest/download/twod12.zip",
   "url": "https://github.com/LucD20/2d12",
@@ -44,7 +44,7 @@
       "npc": {}
     },
     "Item": {
-      "species": {},
+      "folk": {},
       "class": {},
       "feature": {},
       "action": {},
@@ -67,7 +67,7 @@
   "packs": [
     {
       "name": "classes",
-      "label": "Classes and Species",
+      "label": "Classes and Folk",
       "type": "Item",
       "path": "packs/classes",
       "system": "twod12",

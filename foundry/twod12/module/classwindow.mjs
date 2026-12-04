@@ -108,7 +108,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
   async _card(uuid) {
     if (!this.cards.has(uuid)) {
       const d = this.o.data.docs.get(uuid);
-      this.cards.set(uuid, d ? await (await import("./actioncard.mjs")).buildSoloCard(d) : "");   // v0.0.439 (CARD-ONE step 7): a Species and a Class on the Feature card too   // v0.0.322: the new card
+      this.cards.set(uuid, d ? await (await import("./actioncard.mjs")).buildSoloCard(d) : "");   // v0.0.439 (CARD-ONE step 7): a Folk and a Class on the Feature card too   // v0.0.322: the new card
     }
     return this.cards.get(uuid);
   }

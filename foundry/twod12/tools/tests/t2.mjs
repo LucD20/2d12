@@ -11,7 +11,7 @@ const mk = (type, system, name = "x") => ({ type, system, name });
 const s = Object.create(CharacterData.prototype);
 s.level = 4; s.damage = { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 };
 s.parent = { items: [
-  mk("species", { attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 }, pickTwo: true, chosen: ["body", "instinct"], walk: 5, bodyMod: 3, mindMod: 4 }, "Human"),
+  mk("folk", { attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 }, pickTwo: true, chosen: ["body", "instinct"], walk: 5, vigor: 3, resolve: 4 }, "Human"),
   mk("class", { chosenA: "body", chosenB: "mind", bodyMult: 4, mindMult: 3, rallyMod: 4, chosenWeapon: "body" }, "Paladin")] };
 s.prepareDerivedData();
 console.log(s.attributes, s.pool, s.rallyMax, s.weaponMod);

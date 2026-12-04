@@ -23,14 +23,14 @@ import { prereqText, prereqLine } from "./talents.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
-const PASSIVE_HOSTS = ["feature", "talent", "weapon", "armor", "gear", "species"];
+const PASSIVE_HOSTS = ["feature", "talent", "weapon", "armor", "gear", "folk"];
 const PASSIVE_HOST_HINTS = {
   feature: "Active while owned. Each rule can also set when it works.",
   talent: "Active while owned. Each rule can also set when it works.",
   weapon: "Active while this weapon is wielded. Each rule can also set when it works.",
   armor: "Active while this armor is worn. Each rule can also set when it works.",
   gear: "Active while carried (quantity > 0). Each rule can also set when it works.",
-  species: "Active for creatures of this species. Each rule can also set when it works."
+  folk: "Active for creatures of this folk. Each rule can also set when it works."
 };
 
 export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
@@ -112,7 +112,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         talentNames: [...new Set([...(game.items ?? [])].filter(i => i.type === "talent").map(i => i.name))].sort()
       } : {}),
       talentTraits: t === "talent" ? Object.entries(TWOD12.actionTraits).map(([key, label]) => ({ key, label, checked: s.traits.has(key) })) : [],
-      isSpecies: t === "species",
+      isFolk: t === "folk",
       steadinessChoices: [0, 1, 2, 3, 4].map(v => ({ v, on: Number(s.steadiness ?? 0) === v })),
       isClass: t === "class",
       cls: t === "class" ? await this._classContext(s) : null,
@@ -124,7 +124,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       modStage2Choices: { "": "the higher one (default)", weapon: "Arms Modifier", power: "Power Modifier" },
       isFeature: t === "feature",
       isEffect: t === "effect",
-      styled: t !== "species",   // v0.0.168: the sheet's look (parchment, dark text); v0.0.185: Class too, Species keeps the old one until it is redone
+      styled: t !== "folk",   // v0.0.168: the sheet's look (parchment, dark text); v0.0.185: Class too, Folk keeps the old one until it is redone
       weaponUses: TWOD12.weaponUses,   // v0.0.207
       isAction: t === "action",
       isWeapon: t === "weapon",
@@ -303,7 +303,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // v0.0.190 (Lucas): a locked compendium's item (read-only) still opens its Details tab: Foundry disables every button of a read-only
     // sheet, so the tab buttons (and "Edit levels…", which only shows) are switched back on. The fields stay read-only.
     if (!this.isEditable) this.element.querySelectorAll(".tabbtn, [data-action='openLinked']").forEach(b => { b.disabled = false; });
-    this.element.classList.toggle("twod12-styled", this.item.type !== "species");   // v0.0.168 (system.css "Item sheets")
+    this.element.classList.toggle("twod12-styled", this.item.type !== "folk");   // v0.0.168 (system.css "Item sheets")
     applyTab(this);
     enableDragging(this);
     // Unified canonical Details rules editor across all 8 item hosts
@@ -494,7 +494,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     a?.sheet.render(true);
     if (a) await openActionGenerator({ item: a });
   }
-  /** The Steadiness buttons of a species (0 to 4). */
+  /** The Steadiness buttons of a folk (0 to 4). */
   static async setSteadiness(event, target) { await this.item.update({ "system.steadiness": Number(target.dataset.v) || 0 }); }
 
 }

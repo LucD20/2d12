@@ -1,6 +1,6 @@
 // Values of a creature that text can refer to, e.g. @Move[evade|distance:walk/2] (half your Walk). Results round up.
 export const REFERENCES = {
-  // Your Speed as it is now: with Hindered, Exhausted and the like (the book's "Speed"), not the base Speed of your Species and Class.
+  // Your Speed as it is now: with Hindered, Exhausted and the like (the book's "Speed"), not the base Speed of your Folk and Class.
   speed: { label: "Speed (your movement)", get: a => a.system.moveSpeed ?? a.system.speed },
   walk: { label: "Speed (old name)", get: a => a.system.moveSpeed ?? a.system.speed },
   move: { label: "Speed (old name)", get: a => a.system.moveSpeed ?? a.system.speed },

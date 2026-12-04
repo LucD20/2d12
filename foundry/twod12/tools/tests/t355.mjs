@@ -101,13 +101,13 @@ console.log("guard summary:", R.insideSummary(ins3, "guard"), "| carries summary
 console.log("--- 7. Details tab rendering (10 kinds, 8 hosts, Aura & Zone parity, lifecycle, data.mjs)");
 const all10 = canonical.map(k => D(k));
 console.log("all 10 kinds render pane:", all10.every(r => V.fxTabHtml({ host: "effect", name: "Test", rules: all10, sel: r.id }).includes(`data-rid="${r.id}"`)));
-const hosts = ["effect", "feature", "talent", "action", "weapon", "armor", "gear", "species"];
+const hosts = ["effect", "feature", "talent", "action", "weapon", "armor", "gear", "folk"];
 console.log("all 8 hosts render:", hosts.every(h => V.fxTabHtml({ host: h, name: "Item", rules: [D("value")] }).includes(`data-host="${h}"`)));
-console.log("weapon/armor/gear/species hints:",
+console.log("weapon/armor/gear/folk hints:",
   V.fxTabHtml({ host: "weapon", rules: [] }).includes("while this Weapon is wielded"),
   V.fxTabHtml({ host: "armor", rules: [] }).includes("while this Armor is worn"),
   V.fxTabHtml({ host: "gear", rules: [] }).includes("while this Gear is carried"),
-  V.fxTabHtml({ host: "species", rules: [] }).includes("part of this Species"));
+  V.fxTabHtml({ host: "folk", rules: [] }).includes("part of this Folk"));
 const auraHtml = V.fxTabHtml({ host: "effect", name: "A", rules: [D("aura", { inside: ins3 })] });
 const zoneHtml = V.fxTabHtml({ host: "effect", name: "Z", where: "map", zone: { src: "here", inside: ins3 }, rules: [] });
 console.log("Guard & repeatable Carries on BOTH Aura & Zone:",
@@ -119,8 +119,8 @@ console.log("Effect tab has Stacking & Exclusivity (sustain hidden at 0):",
 const saveWithLc = V.saveUpdate([D("core", { behavior: "heldInReach" })], eNew, "effect", {}, null, "creature", null, lc);
 console.log("saveUpdate writes lifecycle:", JSON.stringify(saveWithLc["system.lifecycle"]));
 const dm = src("module/data.mjs");
-console.log("data.mjs has rulesFields on Species/Weapon/Armor/Gear & lifecycle on Effect:",
-  ["SpeciesData", "WeaponData", "ArmorData", "GearData"].every(c => {
+console.log("data.mjs has rulesFields on Folk/Weapon/Armor/Gear & lifecycle on Effect:",
+  ["FolkData", "WeaponData", "ArmorData", "GearData"].every(c => {
     const i = dm.indexOf(`export class ${c}`), j = dm.indexOf("export class ", i + 1);
     return dm.slice(i, j > i ? j : undefined).includes("...rulesFields()");
   }) && dm.includes("lifecycle: new ObjectField()"));

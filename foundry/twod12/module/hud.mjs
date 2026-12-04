@@ -144,7 +144,7 @@ function condsOf(actor, durationText) {
 async function partyCard(actor, token = null) {
   const s = actor.system ?? {}, h = await healthOf(actor), cb = await combatOf(actor), e = await escOf(actor);
   const { durationText } = await import("./sheet-common.mjs");
-  const cls = actor.itemTypes.class?.[0], sp = actor.itemTypes.species?.[0];
+  const cls = actor.itemTypes.class?.[0], sp = actor.itemTypes.folk?.[0];
   const speed = nn(s.moveSpeed ?? s.speed), base = nn(s.speed);
   return {
     key: token?.id ? `t:${token.id}` : `a:${actor.id}`, name: token?.name ?? actor.name, img: token?.document?.texture?.src || actor.prototypeToken?.texture?.src || actor.img,
@@ -282,7 +282,7 @@ async function barModel(actor, token = null) {
   };
   const hands = actor.itemTypes.weapon?.length ? await handsOf(actor) : null;
   const conds = condsOf(actor, durationText);
-  const cls = actor.itemTypes.class?.[0], sp = actor.itemTypes.species?.[0];
+  const cls = actor.itemTypes.class?.[0], sp = actor.itemTypes.folk?.[0];
   // v0.0.441 (pack SHEETS-HUD, D1): the Basic tab as the sheet's four groups, every Basic Action shown (no "+N more")
   const { TWOD12 } = await import("./config.mjs");
   const strikeOf = id => !!actor.items.get(id)?.system?.traits?.has?.("strike");
@@ -438,7 +438,7 @@ async function barModel(actor, token = null) {
         dist = Number.isFinite(n) ? `${n} sq` : "";
       }
     } catch (e) { dist = ""; }
-    const tCls = ta.itemTypes?.class?.[0], tSp = ta.itemTypes?.species?.[0];
+    const tCls = ta.itemTypes?.class?.[0], tSp = ta.itemTypes?.folk?.[0];
     const tSub = ta.type === "npc" ? [rankLabel(ta), ts.size ? String(ts.size).charAt(0).toUpperCase() + String(ts.size).slice(1) : ""].filter(Boolean).join(" · ") : [tSp?.name, tCls?.name, ts.level ?? 1].filter(Boolean).join(" ");
     targetGlance = {
       name: tt.name ?? ta.name,

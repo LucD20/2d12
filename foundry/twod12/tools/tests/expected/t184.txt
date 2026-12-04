@@ -1,4 +1,4 @@
---- the Species window: a Human (two Attributes and the side of the +3 to choose)
+--- the Folk window: a Human (two Attributes and the side of the +3 to choose)
 sections: Attributes [0 / 2] | Health [Chosen] | What it grants [Granted] | complete: false | message: 2 Attributes left to choose. | confirm: Add Human to sheet
 stats: Speed 5, Reach 1, Size Medium (3), Steadiness 0, Health +3 / +2, your choice
 Body then Mind: ["body","mind"] | a third replaces the oldest: ["mind","appeal"] | clicking a chosen one removes it: ["mind"]
@@ -7,6 +7,6 @@ complete: true | the Attribute row: Body* Mind* Appeal (off) Instinct (off) | th
 --- a Dwarf: everything granted
 sections: Attributes [Granted]: Body +1 Mind +1 Appeal −1 Instinct +1 | Health [Granted]: Vigor +4 Resolve +1 | What it grants [Granted]: Speed 4 Reach 1 Size Medium (3) Steadiness 1 | complete: true | confirm: Save choices
 --- the Initiative window: rebuilt in v0.0.310 (initmodel.mjs, initview.mjs; t219)
---- wiring: a dropped species opens the window: true | the sheet opens it (Species: Choices): false | Initiative is its own window since v0.0.310 (not the pick window): true
-the class window's high side: a selection at level 1: true | no swap on the sheet (v0.0.245: chosen once), a dropped class starts on Vigor: true | a dropped species starts fresh: true
+--- wiring: a dropped folk opens the window: true | the sheet opens it (Folk: Choices): false | Initiative is its own window since v0.0.310 (not the pick window): true
+the class window's high side: a selection at level 1: true | no swap on the sheet (v0.0.245: chosen once), a dropped class starts on Vigor: true | a dropped folk starts fresh: true
 the Reaction AP pip: teal in the turn too, a divider before it: false | strip, ticker, tracker: true | a 1px line, a span: true

@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t356.mjs)
 // v0.0.606 (Pack 2 — Effects Unification Runtime Cutover & Conditions Unification):
-//   1. rulequery.mjs: rulesOfKind across all 8 hosts (incl. host gating: wielded weapon, worn armor, carried gear, owned species),
+//   1. rulequery.mjs: rulesOfKind across all 8 hosts (incl. host gating: wielded weapon, worn armor, carried gear, owned folk),
 //      hasCore, effectPolarity, enforceExclusivity, ruleActive gate filtering, spendableIds, grantsFromRules
 //   2. All 20 canonical Conditions in tools/content.mjs (rulesOn: true, canonical rules[], zero legacy settings)
 //   3. "called-out" removed from CONFIG.statusEffects & statuspal.mjs; 3 Spotter effects moved to DEPRECATED
@@ -54,7 +54,7 @@ console.log("--- 1. rulequery.mjs across all 8 hosts & host gating");
     mkItem("ar2", "armor", "Packed Mail", [actRule(1)], { worn: false }),
     mkItem("g1", "gear", "Carried Charm", [actRule(1)], { carried: true }),
     mkItem("g2", "gear", "Stashed Charm", [actRule(1)], { carried: false }),
-    mkItem("sp1", "species", "Elf", [{ kind: "core", behavior: "cornerPeek" }])
+    mkItem("sp1", "folk", "Elf", [{ kind: "core", behavior: "cornerPeek" }])
   ];
   const byType = t => items.filter(i => i.type === t);
   const actor = {
@@ -69,12 +69,12 @@ console.log("--- 1. rulequery.mjs across all 8 hosts & host gating");
     items,
     itemTypes: {
       feature: byType("feature"), talent: byType("talent"), action: byType("action"),
-      weapon: byType("weapon"), armor: byType("armor"), gear: byType("gear"), species: byType("species")
+      weapon: byType("weapon"), armor: byType("armor"), gear: byType("gear"), folk: byType("folk")
     }
   };
   const actNames = RQ.rulesOfKind(actor, "act").map(x => x.effect.name).sort();
   console.log("active act hosts (7 expected, excluding unwielded/unworn/uncarried/minEsc4):", actNames.join(", "));
-  console.log("hasCore cornerPeek (from Species):", RQ.hasCore(actor, "cornerPeek"), "| lowPosture (from AE):", RQ.hasCore(actor, "lowPosture"), "| heldInReach:", RQ.hasCore(actor, "heldInReach"));
+  console.log("hasCore cornerPeek (from Folk):", RQ.hasCore(actor, "cornerPeek"), "| lowPosture (from AE):", RQ.hasCore(actor, "lowPosture"), "| heldInReach:", RQ.hasCore(actor, "heldInReach"));
   console.log("effectPolarity buff/debuff/neutral:",
     RQ.effectPolarity(mkAE("p1", "Buff", [{ kind: "act", dir: "by", bb: { on: true, boons: 1 } }])),
     RQ.effectPolarity(mkAE("p2", "Debuff", [{ kind: "act", dir: "by", bb: { on: true, banes: 1 } }])),

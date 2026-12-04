@@ -227,7 +227,7 @@ export function escSectionRank(title) {
  * The Build validator (pure): the cards that fill no slot. cards: [{ id, name, kind: "action" | "feature" | "talent", flags, category,
  * createdTime }]; sections: { secId: { level, title, pick } } (the class levels reached); hasItem(id): the item exists (a parent).
  * A card fills a slot when it was given by something (its Feature, Talent, weapon, effect), is a Basic Action or a Weapon Technique, was given by
- * the class or the species, fills a Talent slot (a slot key, or the GM's extra drop: no key), or was picked in a class section of a level reached
+ * the class or the folk, fills a Talent slot (a slot key, or the GM's extra drop: no key), or was picked in a class section of a level reached
  * and that section is not over its pick count (then the newest ones fill it and the older ones don't).
  */
 export function slotless(cards = [], sections = {}, hasItem = () => true) {
@@ -237,7 +237,7 @@ export function slotless(cards = [], sections = {}, hasItem = () => true) {
     const parent = f.featureId || f.talentId || f.weaponId || f.inlineOf;
     if (parent) { if (!hasItem(parent)) out.push(c); continue; }
     if (f.basic || /weapon technique/i.test(String(c.category ?? ""))) continue;
-    if (["class", "choice", "species"].includes(f.grantedBy) && !f.classSection) continue;
+    if (["class", "choice", "folk"].includes(f.grantedBy) && !f.classSection) continue;
     if (c.kind === "talent" || f.slot !== undefined || c.talentAction) continue;   // a Talent: a slot, or an extra (the GM's drop)
     const sec = f.classSection ? sections[f.classSection] : null;
     if (!sec) { out.push(c); continue; }

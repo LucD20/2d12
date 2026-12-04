@@ -12,7 +12,7 @@ const link = i => `@UUID[${i.uuid}]{${i.name}}`;
 const traits = i => [...(i.system.traits ?? [])].map(t => TWOD12.traits[t] ?? TWOD12.weaponTraits?.[t] ?? t).join(", ");
 
 const CATEGORIES = [
-  ["species", "Species", i => i.type === "species", i => `Speed ${i.system.speed}, Reach ${i.system.reach}`],
+  ["folk", "Folk", i => i.type === "folk", i => `Speed ${i.system.speed}, Reach ${i.system.reach}`],
   ["classes", "Classes", i => i.type === "class", i => (i.system.healthHigh ? `Health high ${i.system.healthHigh} / low ${i.system.healthLow}, Rally ${i.system.rallyMod} + Stage` : `Body \u00d7${i.system.bodyMult}, Mind \u00d7${i.system.mindMult}, Rally ${i.system.rallyMod}`)],
   ["features", "Features", i => i.type === "feature", i => [categoryText(i.system), i.system.talents ? `${i.system.talents} Talent${i.system.talents === 1 ? "" : "s"}` : ""].filter(Boolean).join(" \u00b7 ")],
   ["weapons", "Weapons", i => i.type === "weapon", i => [TWOD12.subtypes[i.system.subtype] ?? "", traits(i), `${dmg(i.system.damage.t1)} / ${dmg(i.system.damage.t2)} / ${dmg(i.system.damage.t3)}`, i.system.range ? `range ${i.system.range}` : ""].filter(Boolean).join(" \u00b7 ")],

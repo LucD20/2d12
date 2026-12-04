@@ -137,7 +137,7 @@ export async function pcModel(sheet, ctx) {
   const basicAtk = npc ? (a.itemTypes.action.find(i => i.system?.basicAttack) ?? null) : null;
   const combat = game.combat, cbt = combatantOf(a, combat), inCombat = !!cbt;
   const statuses = a.statuses ?? new Set(), unconscious = statuses.has("unconscious");
-  const cls = a.itemTypes.class[0] ?? null, sp = a.itemTypes.species[0] ?? null;
+  const cls = a.itemTypes.class[0] ?? null, sp = a.itemTypes.folk[0] ?? null;
   const weapons = sheet._weaponsInOrder();
   const favs = a.getFlag(F, "favorites") ?? [], order = a.getFlag(F, "order") ?? [];
   const idx = id => { const k = order.indexOf(id); return k < 0 ? 9999 : k; };
@@ -146,7 +146,7 @@ export async function pcModel(sheet, ctx) {
   // ---- header
   const head = {
     npc, role: role?.label ?? "", roleKey: s.role ?? "", cv: npc ? (s.cv ?? role.cv[0]) : "", isGM: !!game.user?.isGM,
-    species: sp ? { id: sp.id, name: sp.name } : null, cls: cls ? { id: cls.id, name: cls.name } : null, size: SIZE_NAMES[s.size ?? 3] ?? "",
+    folk: sp ? { id: sp.id, name: sp.name } : null, cls: cls ? { id: cls.id, name: cls.name } : null, size: SIZE_NAMES[s.size ?? 3] ?? "",
     senseWords: senseChips(s.senses ?? {}).map(x => x.label).join(", "),   // v0.0.441: the Senses as words in the plate's line
     round: combat?.started ? `Round ${combat.round}` : "Not started",
     combat: !combat ? { mode: "none" } : (!cbt || cbt.initiative === null || cbt.initiative === undefined) ? { mode: "roll" } : { mode: "status", text: combat.started ? `In combat · Round ${combat.round}` : "In combat · not started" }
@@ -243,8 +243,8 @@ export async function pcModel(sheet, ctx) {
   const speedNow = s.moveSpeed ?? s.speed ?? 0, speedRef = s.speed === undefined ? speedNow : applySpeedMods(a, s.speed, { baseOnly: true });
   const steady = steadinessOf(a).total;
   const move = [
-    { label: "Speed", sym: statSym("speed"), value: speedNow, cls: cmp(speedNow, speedRef), tip: `Speed ${speedNow} (from your species and class${speedNow !== speedRef ? `; base ${speedRef}` : ""}${s.exhausted ? `; Exhausted −${s.exhausted}` : ""})` },
-    { label: "Reach", sym: statSym("reach"), value: s.reach ?? 1, tip: "Reach: from your species" },
+    { label: "Speed", sym: statSym("speed"), value: speedNow, cls: cmp(speedNow, speedRef), tip: `Speed ${speedNow} (from your folk and class${speedNow !== speedRef ? `; base ${speedRef}` : ""}${s.exhausted ? `; Exhausted −${s.exhausted}` : ""})` },
+    { label: "Reach", sym: statSym("reach"), value: s.reach ?? 1, tip: "Reach: from your folk" },
     { label: "Size", sym: statSym("size"), value: `${SIZE_SHORT[s.size ?? 3] ?? ""} (${s.size ?? 3})`.trim() /* v0.0.456 (pack SHEETS-HUD's leftover): "Med. (3)" */, tip: `Size ${s.size ?? 3}: ${SIZE_NAMES[s.size ?? 3] ?? ""}` },
     { label: "Steady", sym: statSym("steady"), value: steady, tip: `Steadiness ${steady}: reduces Forced Movement and Reposition against you (you can choose not to apply it)` }
   ];
@@ -485,18 +485,18 @@ export async function pcModel(sheet, ctx) {
     const fl = it.flags?.twod12 ?? {};
     if (fl.featureId || fl.talentId || fl.weaponId || fl.inlineOf || fl.basic) continue;
     if (fl.grantedBy === "class" && fl.classLevel) continue;
-    other.push(await brow(it, it.type === "talent" || isTalentAction(it) ? (fl.slot ? "Talent" : "Extra Talent") : fl.grantedBy === "species" ? "Species" : "Feature"));
+    other.push(await brow(it, it.type === "talent" || isTalentAction(it) ? (fl.slot ? "Talent" : "Extra Talent") : fl.grantedBy === "folk" ? "Folk" : "Feature"));
   }
   for (const c of bad) { const it = a.items.get(c.id); if (it) other.push({ ...(await brow(it, "No slot")), bad: true }); }
   const ssys = sp?.system, hl = s.healthLine ?? {};
   const spChips = sp ? [
     ...(ssys.pickTwo ? [...(ssys.chosen ?? [])].map(k => ({ t: `${L[k]} +1` })) : Object.entries(ssys.attributes ?? {}).filter(([, v]) => v).map(([k, v]) => ({ t: `${L[k]} ${sg(v)}` }))),
-    { t: `Vigor ${sg(hl.bonusVigor ?? ssys.bodyMod ?? 0)}`, cls: "v" }, { t: `Resolve ${sg(hl.bonusResolve ?? ssys.mindMod ?? 0)}`, cls: "r" }
+    { t: `Vigor ${sg(hl.bonusVigor ?? ssys.vigor ?? 0)}`, cls: "v" }, { t: `Resolve ${sg(hl.bonusResolve ?? ssys.resolve ?? 0)}`, cls: "r" }
   ] : [];
   const csys = cls?.system;
   const chosen = csys ? (csys.chosenAttrs?.length ? csys.chosenAttrs : [csys.chosenA, csys.chosenB]).filter(Boolean) : [];
   const buildCards = [
-    ...(sp ? [{ kind: "SPECIES", name: sp.name, choices: "openSpecies", choicesTip: "The Species window: its choices and what it grants", chips: spChips,
+    ...(sp ? [{ kind: "FOLK", name: sp.name, choices: "openFolk", choicesTip: "The Folk window: its choices and what it grants", chips: spChips,
       stats: [{ v: ssys.speed, l: "Speed" }, { v: ssys.reach, l: "Reach" }, { v: SIZE_NAMES[ssys.size ?? s.size ?? 3] ?? "", l: "Size" }, { v: Number(ssys.steadiness) || 0, l: "Steady" }] }] : []),
     ...(cls ? [{ kind: "CLASS", name: `${cls.name} ${lv}`, choices: "openClass", choicesTip: "Open the class (its levels, choices and lists)",
       chips: [...chosen.map(k => ({ t: `${L[k]} +1` })), { t: `Vigor ${hl.classVigor ?? 0}`, cls: "v" }, { t: `Resolve ${hl.classResolve ?? 0}`, cls: "r" }],
@@ -511,13 +511,13 @@ export async function pcModel(sheet, ctx) {
     swap: cls && (a.getFlag?.(F, "restSwap") || globalThis.game?.user?.isGM) ? { tip: a.getFlag?.(F, "restSwap") ? "You completed a Rest: change the choices your class's level list gave you (the Modifier order too during Stage 0)" : "The GM: change this character's level-list choices (Swapping comes with a Rest)" } : null,
     emptySlots: (ctx.talentSlots ?? []).filter(x => !x.talent)
   };
-  // v0.0.455 (Lucas, group 3, the mockup foundry/mockups/group3: "Stage A, Level B, Species and Class A"): the Stage as the tab's title band with
-  // the 15 levels' ladder (Level changed only through Change level and its window), Species and Class as two ruled entries (no dark header bar)
+  // v0.0.455 (Lucas, group 3, the mockup foundry/mockups/group3: "Stage A, Level B, Folk and Class A"): the Stage as the tab's title band with
+  // the 15 levels' ladder (Level changed only through Change level and its window), Folk and Class as two ruled entries (no dark header bar)
   build.stageBand = stageBandModel(lv);
   const kv = (k, v, cls = "") => ({ k, v: String(v ?? ""), cls });
   const statKv = st => st.map(x => kv(x.l, x.v));
   build.origin = [
-    ...(sp ? [{ kind: "Species", name: sp.name, action: "openSpecies", lines: [[kv("Attributes", spChips.filter(c => !c.cls).map(c => c.t).join(", ") || "none"), kv("Vigor", sg(hl.bonusVigor ?? ssys.bodyMod ?? 0), "v"), kv("Resolve", sg(hl.bonusResolve ?? ssys.mindMod ?? 0), "r")], statKv(buildCards[0].stats)], swap: null }] : []),
+    ...(sp ? [{ kind: "Folk", name: sp.name, action: "openFolk", lines: [[kv("Attributes", spChips.filter(c => !c.cls).map(c => c.t).join(", ") || "none"), kv("Vigor", sg(hl.bonusVigor ?? ssys.vigor ?? 0), "v"), kv("Resolve", sg(hl.bonusResolve ?? ssys.resolve ?? 0), "r")], statKv(buildCards[0].stats)], swap: null }] : []),
     ...(cls ? [{ kind: "Class", name: cls.name, action: "openClass", lines: [[kv("Attributes", chosen.map(k => `${L[k]} +1`).join(", ") || "none"), kv("Vigor", hl.classVigor ?? 0, "v"), kv("Resolve", hl.classResolve ?? 0, "r")], statKv(buildCards[sp ? 1 : 0].stats)], swap: build.swap }] : [])
   ];
 

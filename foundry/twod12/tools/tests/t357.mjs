@@ -61,7 +61,7 @@ console.log("--- 2. Unified Details tab across all 8 item hosts & clean data.mjs
 const dt = src("module/data.mjs");
 console.log("data.mjs rulesFields() on all 8 hosts:", (dt.match(/rulesFields\(\)/g) ?? []).length === 8,
   "| legacy fields gone:", !dt.includes("settingsField") && !dt.includes("modifiersField") && !dt.includes("hooks: new ArrayField") && !dt.includes("defenses: new ArrayField") && !dt.includes("properties: str()"));
-const hosts = ["effect", "feature", "talent", "weapon", "armor", "gear", "species"];
+const hosts = ["effect", "feature", "talent", "weapon", "armor", "gear", "folk"];
 const tabResults = [];
 for (const h of hosts) {
   const sh = Object.create(TwoD12ItemSheet.prototype);

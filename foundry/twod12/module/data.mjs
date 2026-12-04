@@ -37,9 +37,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
         // v0.0.254 (cards 4, Shield of Faith): the next damage this creature takes is reduced by this much, then it is 0
       surge: int(0, 0),   // v0.0.604 (the book, Chapter 10, a trial): what spells spend: the Escalation at the start, +1 a round after the first, +1 a raise; 0 at the end (escalation.mjs)
       escalation: int(1, 0),   // v0.0.243 (pack R): a level, never spent (1 to 6 since v0.0.407): 1 + the party's Momentum at the start of an encounter, +1 a round, +1 on a Critical and on the class hook once an encounter (escalation.mjs)
-      // v0.0.243 (pack R; book, Health Pool): the class's high Health value goes to Vigor or to Resolve (the player's choice, Vigor by default); a species that lets
-      // the player choose the side of its bigger bonus (Human +3 / +2) puts it with the high value unless speciesHigh says a side.
-      healthHigh: choice({ vigor: "Vigor", resolve: "Resolve" }, "vigor"), speciesHigh: choice({ "": "With the high value", vigor: "Vigor", resolve: "Resolve" }, ""),
+      // v0.0.243 (pack R; book, Health Pool): the class's high Health value goes to Vigor or to Resolve (the player's choice, Vigor by default); a folk that lets
+      // the player choose the side of its bigger bonus (Human +3 / +2) puts it with the high value unless folkHigh says a side.
+      healthHigh: choice({ vigor: "Vigor", resolve: "Resolve" }, "vigor"), folkHigh: choice({ "": "With the high value", vigor: "Vigor", resolve: "Resolve" }, ""),
       tags: new SetField(new StringField({ required: true, blank: false })),   // Tags of the creature (a selection: the list is the world setting "Tags"); other rules refer to them
       // Senses beyond Sight and Hearing (see Senses): Sight Senses as switches, and other senses with a range and a condition.
       senses: new SchemaField({
@@ -56,39 +56,39 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
 
   prepareDerivedData() {
     const items = this.parent?.items ?? [];
-    const species = items.find(i => i.type === "species");
+    const folk = items.find(i => i.type === "folk");
     const cls = items.find(i => i.type === "class");
     const a = { body: 0, mind: 0, appeal: 0, instinct: 0 };
-    if (species) {
-      for (const k of Object.keys(a)) a[k] += species.system.attributes[k] ?? 0;
-      if (species.system.pickTwo) for (const k of species.system.chosen) if (k in a) a[k] += 1;
+    if (folk) {
+      for (const k of Object.keys(a)) a[k] += folk.system.attributes[k] ?? 0;
+      if (folk.system.pickTwo) for (const k of folk.system.chosen) if (k in a) a[k] += 1;
     }
     if (cls) for (const k of (cls.system.chosenAttrs?.length ? cls.system.chosenAttrs : [cls.system.chosenA, cls.system.chosenB])) if (k in a) a[k] += 1;
     this.attributes = a;
-    this.speciesName = species?.name ?? "None";
+    this.folkName = folk?.name ?? "None";
     this.className = cls?.name ?? "None";
-    this.speed = (species?.system.speed ?? 0) + (cls?.system.speedMod ?? 0);
-    this.reach = species?.system.reach ?? 1;
-    this.size = species?.system.size ?? 3;
-    this.steadiness = Math.max(0, Number(species?.system.steadiness) || 0);   // Features, Talents and effects that add to it: later
+    this.speed = (folk?.system.speed ?? 0) + (cls?.system.speedMod ?? 0);
+    this.reach = folk?.system.reach ?? 1;
+    this.size = folk?.system.size ?? 3;
+    this.steadiness = Math.max(0, Number(folk?.system.steadiness) || 0);   // Features, Talents and effects that add to it: later
     this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: this.exhausted > 0 ? this.exhausted : 0 });   // Exhausted: Speed - value, minimum 1, before halving (v0.0.431)
     this.wounds = this.bodyWounds + this.mindWounds;
 
     const lv = this.level;
     this.stage = stageOf(lv);
-    // v0.0.243 (pack R; book, Chapter 4): the Health line: the class's high and low values (the player assigns them: healthHigh), the species' Vigor and
+    // v0.0.243 (pack R; book, Chapter 4): the Health line: the class's high and low values (the player assigns them: healthHigh), the folk's Vigor and
     // Resolve bonuses, the class's Stage steps, a floor of a third; the Attributes are out. A class from before pack R (no high value, a multiplier)
     // keeps the old formula until it is updated from the compendium.
-    const csys = cls?.system, ssys = species?.system;
+    const csys = cls?.system, ssys = folk?.system;
     const hl = healthLine({ high: csys?.healthHigh ?? 0, low: csys?.healthLow ?? 0, steps: { high1: csys?.stepHigh1 ?? 0, low1: csys?.stepLow1 ?? 0, high2: csys?.stepHigh2 ?? 0, low2: csys?.stepLow2 ?? 0, high3: csys?.stepHigh3 ?? 0, low3: csys?.stepLow3 ?? 0 },
-      stage: this.stage, highSide: this.healthHigh === "resolve" ? "resolve" : "vigor", bonus: { v: ssys?.bodyMod ?? 0, r: ssys?.mindMod ?? 0, pick: !!ssys?.pickHealth, side: this.speciesHigh || "" } });
+      stage: this.stage, highSide: this.healthHigh === "resolve" ? "resolve" : "vigor", bonus: { v: ssys?.vigor ?? 0, r: ssys?.resolve ?? 0, pick: !!ssys?.pickHealth, side: this.folkHigh || "" } });
     let mdtFull;
     const oldClass = !!csys && !(Number(csys.healthHigh) > 0 || Number(csys.healthLow) > 0) && (Number(csys.bodyMult) > 0 || Number(csys.mindMult) > 0);
     if (!oldClass) { this.bdt = hl.vigor; mdtFull = hl.resolve; this.healthLine = hl; }
     else {
       // v0.0.181 (book before pack R): each threshold x (Level + 17) / 16, rounded up.
       const thr = (at, mult, sp) => Math.max(0, Math.ceil(((at + 2) * mult + sp) * ((Number(lv) || 0) + 17) / 16 - 1e-9));
-      this.bdt = thr(a.body, csys.bodyMult ?? 0, ssys?.bodyMod ?? 0); mdtFull = thr(a.mind, csys.mindMult ?? 0, ssys?.mindMod ?? 0);
+      this.bdt = thr(a.body, csys.bodyMult ?? 0, ssys?.vigor ?? 0); mdtFull = thr(a.mind, csys.mindMult ?? 0, ssys?.resolve ?? 0);
       this.healthLine = { ...hl, vigor: this.bdt, resolve: mdtFull, pool: this.bdt + mdtFull, old: true };
     }
     this.mdt = Math.max(0, mdtFull - 4 * (this.exhausted ?? 0));   // Exhausted: - 4 x value
@@ -158,7 +158,7 @@ export function deriveDefenses(m, training) {   // exported for the tests (t135)
   } else {
     m.armorValue = a.value + (worn ? Number(worn.system.bonus) || 0 : 0);
     m.armorDC = B + m.armorValue;
-    // Ward Defense = 11 + Power Modifier + Ward value (items and features; species give none since v0.0.162).
+    // Ward Defense = 11 + Power Modifier + Ward value (items and features; folk give none since v0.0.162).
     const pm = Number(m.powerMod) || 0;
     m.wardValue = Math.max(0, (Number(m.ward) || 0) + (worn ? Number(worn.system.ward) || 0 : 0));
     m.wardDC = B + pm + m.wardValue;
@@ -176,7 +176,7 @@ export function deriveDefenses(m, training) {   // exported for the tests (t135)
 
 /**
  * v0.0.243 (pack R; book, Chapter 4, Health Pool): the Health line. The class gives a high and a low value; the player puts the high one on Vigor or
- * Resolve (highSide); each grows by the class's step for its value at Stages 2 and 3; the species adds its bonus on each side (a species with pick
+ * Resolve (highSide); each grows by the class's step for its value at Stages 2 and 3; the folk adds its bonus on each side (a folk with pick
  * lets the player put the bigger bonus on a side: with the high value unless side says one); neither threshold may be under a third of the pool
  * (rounded up): points move from the other one. Pure (the tests load it). Returns { vigor, resolve, pool, moved, highSide, bonusHighSide, parts }.
  */
@@ -189,7 +189,7 @@ export function healthLine({ high = 0, low = 0, steps = {}, stage = 0, highSide 
   if (st >= 3) { hi += n(steps.high3); lo += n(steps.low3); }
   const hv = highSide === "resolve" ? "resolve" : "vigor";
   let bv = Math.trunc(Number(bonus.v)) || 0, br = Math.trunc(Number(bonus.r)) || 0;
-  // A species whose bigger bonus is the player's choice (Human +3 / +2): the typed Vigor bonus is the bigger one; its side follows the high value or the choice.
+  // A folk whose bigger bonus is the player's choice (Human +3 / +2): the typed Vigor bonus is the bigger one; its side follows the high value or the choice.
   let bonusHighSide = "";
   if (bonus.pick) {
     const big = Math.max(bv, br), small = Math.min(bv, br);
@@ -360,15 +360,15 @@ export class NpcData extends CharacterData {
 }
 
 
-export class SpeciesData extends foundry.abstract.TypeDataModel {
+export class FolkData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       description: new HTMLField(),
       attributes: new SchemaField({ body: sint(), mind: sint(), appeal: sint(), instinct: sint() }),
       pickTwo: bool(),
-      // bodyMod / mindMod: the species' Vigor and Resolve bonuses (pack R, v0.0.243: Dwarf +4 / +1, Elf +1 / +4; the keys keep their old names).
+      // vigor / resolve: the folk's Vigor and Resolve bonuses (pack R, v0.0.243: Dwarf +4 / +1, Elf +1 / +4; the keys keep their old names).
       // pickHealth: the player chooses which threshold gets the bigger bonus (Human +3 / +2): the bigger one is typed as the Vigor bonus.
-      bodyMod: sint(), mindMod: sint(), pickHealth: bool(), speed: int(5), reach: int(1, 0), size: int(3, 1),
+      vigor: sint(), resolve: sint(), pickHealth: bool(), speed: int(5), reach: int(1, 0), size: int(3, 1),
       steadiness: int(0, 0),   // v0.0.169: resistance to being moved (Dwarf 1, the others 0)
       chosen: attrSet(),
       ...rulesFields()

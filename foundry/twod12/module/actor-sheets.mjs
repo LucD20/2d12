@@ -101,7 +101,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       setHealthView: CharacterSheet.setHealthView, setApPip: CharacterSheet.setApPip, toggleRap: CharacterSheet.toggleRap,
       changeLevel: CharacterSheet.changeLevel,
       toggleItem: CharacterSheet.toggleItem, whereMenu: CharacterSheet.whereMenu, qtyStep: CharacterSheet.qtyStep, browseItems: CharacterSheet.browseItems,   // v0.0.455 (group 4)   // v0.0.455 (group 3, Level B): the Level changes only through its window
-      openSpecies: CharacterSheet.openSpecies,   // v0.0.244 (pack R): the Species window (the Health line's high side is chosen in the class window at level 1, v0.0.245: no swap after that)
+      openFolk: CharacterSheet.openFolk,   // v0.0.244 (pack R): the Folk window (the Health line's high side is chosen in the class window at level 1, v0.0.245: no swap after that)
       toggleCard: CharacterSheet.toggleCard, useVersion: CharacterSheet.useVersion, useStamp: CharacterSheet.useStamp, showInfo: CharacterSheet.showInfo, reloadFor: CharacterSheet.reloadFor, toggleBasic: CharacterSheet.toggleBasic,
       toggleFeat: CharacterSheet.toggleFeat, foldAll: CharacterSheet.foldAll, newGear: CharacterSheet.newGear, reloadWeapon: CharacterSheet.reloadWeapon,
       setWhere: CharacterSheet.setWhere, toggleItemFold: CharacterSheet.toggleItemFold,
@@ -127,7 +127,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           value: s.attributes[k],
           text: s.attributes[k] >= 0 ? `+${s.attributes[k]}` : `\u2212${Math.abs(s.attributes[k])}`
         })),
-        species: a.itemTypes.species.map(row),
+        folk: a.itemTypes.folk.map(row),
         classes: a.itemTypes.class.map(row),
         features: a.itemTypes.feature.filter(f => f.getFlag("twod12", "grantedBy") !== "class").map(row),
         classTab: await this._classTab(),
@@ -156,7 +156,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /**
-   * The Features tab (v0.0.132): Class (its Features in your order, then the ones of later levels), Species, Talents (the slots) and
+   * The Features tab (v0.0.132): Class (its Features in your order, then the ones of later levels), Folk, Talents (the slots) and
    * other Features. Each is a card; what it gives (Actions, chosen Actions, Features and Talents) is listed under it as rows like the
    * Actions table; a card that gives nothing shows its text.
    */
@@ -241,14 +241,14 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     // v0.0.186 (Lucas): the Features of higher levels are not shown until they are reached (no greyed cards).
     // (the cards of the levels not reached are no longer pushed)
-    // Species: one card with what it gives.
-    const sp = a.itemTypes.species[0];
+    // Folk: one card with what it gives.
+    const sp = a.itemTypes.folk[0];
     const spText = sp ? (() => {
       const ss = sp.system, L = TWOD12.attributes;
       const attrs = ss.pickTwo ? [...(ss.chosen ?? [])].map(k => `${L[k]} +1`) : Object.entries(ss.attributes ?? {}).filter(([, v]) => v).map(([k, v]) => `${L[k]} ${v > 0 ? "+" : "\u2212"}${Math.abs(v)}`);
       return [attrs.join(", "), `Speed ${ss.speed}`, `Reach ${ss.reach}`, `Size ${ss.size} (${SIZE_NAMES[ss.size] ?? ""})`].filter(Boolean).join(" \u00b7 ");
     })() : "";
-    const species = sp ? await card(sp, { kind: "Species", detail: spText, rows: [], canRemove: true }) : null;
+    const folk = sp ? await card(sp, { kind: "Folk", detail: spText, rows: [], canRemove: true }) : null;
     // Talents: the slots as before (drop a Talent on one), then the extra Talents.
     const talentCard = async (t, where) => {
       const item = a.items.get(t.id);
@@ -267,7 +267,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const others = await Promise.all(a.itemTypes.feature.filter(f => !["class", "choice"].includes(f.getFlag("twod12", "grantedBy"))).sort((x, y) => idx(x.id) - idx(y.id)).map(f => card(f, { canRemove: true })));
     return {
       classTitle: cls ? `Class \u00b7 ${cls.name}` : "", classId: cls?.id ?? "", level: a.system.level, picks: (ctx.classTab?.picks ?? "").split(" | ").join(" \u00b7 "), classCards,
-      species, slots, extras, talentGroups, emptySlots, escCards, escNow, talentNote: slots.length ? `${filled} of ${slots.length} slot${slots.length === 1 ? "" : "s"} filled` : (extras.length ? "" : "none yet"), others
+      folk, slots, extras, talentGroups, emptySlots, escCards, escNow, talentNote: slots.length ? `${filled} of ${slots.length} slot${slots.length === 1 ? "" : "s"} filled` : (extras.length ? "" : "none yet"), others
     };
   }
 
@@ -563,11 +563,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             ...(npc ? [] : [modTile("Signature", s.signatureAttribute, s.signatureMod, `Signature Modifier: the ${s.signatureFrom === "power" ? "Power" : "Arms"} Modifier (${vals ? sgnTxt(s.signatureMod) : TWOD12.attributes[s.signatureAttribute]}). Save DC ${s.saveDC?.signature ?? "\u2014"} (@signature.dc)`)])
           ] },
           { key: "move", title: "Movement", cols: 4, tiles: [
-            tile("Speed", speedNow, speedRef, { base: s.speed ?? 0, tip: npc ? "From the Builder tab" : "From your species and class" }),
-            tile("Reach", s.reach ?? 1, s.reach ?? 1, { edit: npc ? "reach" : "", base: npc ? (s.reachBase ?? s.reach ?? 1) : (s.reach ?? 1), tip: npc ? "" : "From your species" }),
+            tile("Speed", speedNow, speedRef, { base: s.speed ?? 0, tip: npc ? "From the Builder tab" : "From your folk and class" }),
+            tile("Reach", s.reach ?? 1, s.reach ?? 1, { edit: npc ? "reach" : "", base: npc ? (s.reachBase ?? s.reach ?? 1) : (s.reach ?? 1), tip: npc ? "" : "From your folk" }),
             tile("Size", s.size ?? 3, s.size ?? 3, { edit: npc ? "size" : "", tip: `SR ${s.size ?? 3}: ${SIZE_NAMES[s.size ?? 3] ?? ""}` }),
             // Steadiness (v0.0.169; always shown since v0.0.172, even at 0): it reduces the value of Forced Movement and Reposition.
-            tile("Steady", steadinessOf(a).total, s.steadiness ?? 0, { tip: `Steadiness ${s.steadiness ?? 0}: reduces the value of Forced Movement and Reposition against you (you can choose not to apply it)${npc ? ". Set it in the Builder tab" : ". From your species"}` })
+            tile("Steady", steadinessOf(a).total, s.steadiness ?? 0, { tip: `Steadiness ${s.steadiness ?? 0}: reduces the value of Forced Movement and Reposition against you (you can choose not to apply it)${npc ? ". Set it in the Builder tab" : ". From your folk"}` })
           ] }
         ];
       })(),
@@ -1105,8 +1105,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Donut or Classic: how this user sees health on every sheet. */
   static async setHealthView(event, target) { await game.user.setFlag("twod12", "healthView", target.dataset.k); this.render(); }
 
-  /** v0.0.244: the Species window (specieswindow.mjs): the species' choices (two Attributes, the side of the bigger Health bonus) and what it grants. */
-  static async openSpecies() { const { editSpecies } = await import("./specieswindow.mjs"); await editSpecies(this.actor); }
+  /** v0.0.244: the Folk window (folkwindow.mjs): the folk's choices (two Attributes, the side of the bigger Health bonus) and what it grants. */
+  static async openFolk() { const { editFolk } = await import("./folkwindow.mjs"); await editFolk(this.actor); }
   /** The Reaction Point by hand (spent on a Reaction done outside the system, or given back). */
   static async toggleRap() {
     const c = combatantOf(this.actor);
@@ -1494,7 +1494,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const rows = ids.map(id => this.actor.items.get(id)).filter(Boolean).map(i => ({ key: i.id, label: i.name }));
     if (!rows.length) return;
     const gone = await pickKeepRemove({ title: `Review: ${this.actor.name}`, name: "Cards that fill no slot", icon: "fa-list-check",
-      text: "Each card must fill a slot: the species, the class's level table, a Talent slot or the GM's extra Talent. Remove the leftovers (a card from an older version, a pick changed later).", rows });
+      text: "Each card must fill a slot: the folk, the class's level table, a Talent slot or the GM's extra Talent. Remove the leftovers (a card from an older version, a pick changed later).", rows });
     if (gone?.length) await this.actor.deleteEmbeddedDocuments("Item", gone.filter(id => this.actor.items.has(id)));
   }
   /**

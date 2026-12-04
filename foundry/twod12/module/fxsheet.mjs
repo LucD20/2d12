@@ -73,7 +73,7 @@ const HOST_HINTS = {
   weapon: "Works while this Weapon is wielded",
   armor: "Works while this Armor is worn",
   gear: "Works while this Gear is carried",
-  species: "Works as part of this Species"
+  folk: "Works as part of this Folk"
 };
 const chipRow = (f, list, opts, addLabel = "+ add") => {
   const used = new Set(list ?? []);
@@ -530,7 +530,7 @@ function zoneHtml(zIn, m) {
 
 /* ------------------------------------------------------------------ the tab */
 /**
- * m: { host ("effect" | "feature" | "talent" | "action" | "weapon" | "armor" | "gear" | "species"), name, rules, ends, lifecycle, sel (a rule id),
+ * m: { host ("effect" | "feature" | "talent" | "action" | "weapon" | "armor" | "gear" | "folk"), name, rules, ends, lifecycle, sel (a rule id),
  *   names { ref: name }, items { ref: { name, type, valued, src, cost, freq, line } }, originName, bearerName, applied (null, or { spent: [ids] }),
  *   hover (the "Write it yourself" text), own (its field open), help (the ? on), auto { rank, note, ranks: [[key, label]] },
  *   adv { isCondition, valued, selfApplied, originFromUser }, lightAnims, valuedHost, editable }

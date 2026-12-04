@@ -19,8 +19,8 @@ config.mjs ──► fxrules.mjs (pure 10-kind model, gate, ends, lifecycle, zon
                   └──► fxsheet.mjs (unified STYLE-3 editor on all 8 hosts + AppliedEffect)
 ```
 
-- **8 Item Hosts:** `effect` (Effects & Conditions), `feature`, `talent`, `action`, `weapon`, `armor`, `gear`, `species`.
-  - Host gating is automatic in [`passives.mjs`](../module/passives.mjs): *active* Feature/Talent/Action, *wielded* Weapon, *worn* Armor, *carried (`quantity > 0`)* Gear, *owned* Species, *enabled* ActiveEffect.
+- **8 Item Hosts:** `effect` (Effects & Conditions), `feature`, `talent`, `action`, `weapon`, `armor`, `gear`, `folk`.
+  - Host gating is automatic in [`passives.mjs`](../module/passives.mjs): *active* Feature/Talent/Action, *wielded* Weapon, *worn* Armor, *carried (`quantity > 0`)* Gear, *owned* Folk, *enabled* ActiveEffect.
 - **Class resources ride on the model too (v0.0.612, the Sorcerer):** a stack counter is a valued Effect raised by an `afterAction` `moment` rule; `blood.mjs` only reads it for the two Action fields `bloodRelease` and `diceRule: "heat"` (no hook, no counter on the actor).
 - **No legacy systems:** `appliedflags.mjs`, `Feature.hooks`, `Feature.defenses`, `Talent.modifiers`, `Weapon/Armor.dmgMods`, `Armor.properties`, `TWOD12.effectSettings`, and `hazard.mjs` are **retired**. Never re-introduce them.
 - **Never hardcode card names in `module/`** (enforced by `t164.mjs` — only Basic Actions and Conditions may be referenced by name, and even Conditions should prefer `rulesOfKind()` / `hasCore()` / `effectEnds()` over name checks).

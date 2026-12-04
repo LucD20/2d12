@@ -41,7 +41,7 @@ import { registerTokenHalo } from "./tokenhalo.mjs";   // v0.0.629: the conditio
 import { registerCondLine } from "./condline.mjs";   // v0.0.504: every token's conditions (v0.0.621: the "Show conditions" button, no longer Alt)
 import { registerLight } from "./light.mjs";
 import { registerLightOverlay } from "./lightoverlay.mjs";
-import { CharacterData, NpcData, SpeciesData, ClassData, FeatureData, ActionData, WeaponData, EffectData, TalentData, ArmorData, GearData } from "./data.mjs";
+import { CharacterData, NpcData, FolkData, ClassData, FeatureData, ActionData, WeaponData, EffectData, TalentData, ArmorData, GearData } from "./data.mjs";
 import { registerEffectHooks, setupPanel, wrapConditions, shadowedEffects, pendingSteps } from "./effects.mjs";
 import { registerTurnDock } from "./turndock.mjs";   // v0.0.362: the Turn Breakdown dock
 import { registerHealthBar } from "./healthbar.mjs";
@@ -238,7 +238,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "highlightTraits", { name: "Highlight traits & damage types", hint: "Colors Attributes, Modifiers, Banes/Boons, trait chips, and damage subtypes in card rules text.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register("twod12", "skipDefeatedDefaulted", { scope: "world", config: false, type: Boolean, default: false });
   CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData };
-  CONFIG.Item.dataModels = { species: SpeciesData, class: ClassData, feature: FeatureData, action: ActionData, weapon: WeaponData, armor: ArmorData, gear: GearData, effect: EffectData, talent: TalentData };
+  CONFIG.Item.dataModels = { folk: FolkData, class: ClassData, feature: FeatureData, action: ActionData, weapon: WeaponData, armor: ArmorData, gear: GearData, effect: EffectData, talent: TalentData };
 
   const { DocumentSheetConfig } = foundry.applications.apps;
   DocumentSheetConfig.registerSheet(Actor, "twod12", CharacterSheet, { types: ["character"], makeDefault: true, label: "2d12 Sheet" });
@@ -260,7 +260,7 @@ Hooks.once("init", () => {
       }
     } catch (e) { console.warn("twod12 | Skip Defeated default", e); }
   });
-  DocumentSheetConfig.registerSheet(Item, "twod12", TwoD12ItemSheet, { types: ["species", "class", "feature", "action", "weapon", "armor", "gear", "effect", "talent"], makeDefault: true, label: "2d12 Item Sheet" });
+  DocumentSheetConfig.registerSheet(Item, "twod12", TwoD12ItemSheet, { types: ["folk", "class", "feature", "action", "weapon", "armor", "gear", "effect", "talent"], makeDefault: true, label: "2d12 Item Sheet" });
 
   registerHealthBar();
   registerSheetHooks();

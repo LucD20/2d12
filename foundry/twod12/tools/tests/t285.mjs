@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t285.mjs)
-// v0.0.455 (Lucas's answers to the mockups foundry/mockups/group3 and group4): the Build tab (the Stage band A, Change level B, Species and Class
+// v0.0.455 (Lucas's answers to the mockups foundry/mockups/group3 and group4): the Build tab (the Stage band A, Change level B, Folk and Class
 // A; the Escalation 4 and 6 rows' label) and the Inventory and Loot tabs (inventory.mjs: Where A, the links A, the Loot tab).
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,7 @@ console.log("level 5:", sb.n, sb.levels, "|", sb.next, "| ladder:", sb.ladder.ma
 console.log("level 15:", P.stageBandModel(15).next, "| ranks: Escalation 4 and 6, the Apex:", ["Escalation 4 Passive", "Escalation 6 Passive", "Apex"].map(SM.escSectionRank).join(" "), "=", SM.ESC_APEX);
 const tpl = src("templates/actor-sheet-pc.hbs");
 console.log("no Level field; Change level:", !tpl.includes('<label class="ps-lvl">Level <input') && tpl.includes('data-action="changeLevel"'), "| the window:", src("module/actor-sheets.mjs").includes("static async changeLevel()") && src("module/actor-sheets.mjs").includes('pwStepHtml("level"'));
-console.log("Species and Class entries, no dark header:", tpl.includes('class="bt-ent"') && !tpl.includes('class="ps-bcard"'), "| Swap on a Rest on the Class entry:", tpl.includes('{{#if swap}}<button type="button" class="bt-btn quiet" data-action="swapRest"'));
+console.log("Folk and Class entries, no dark header:", tpl.includes('class="bt-ent"') && !tpl.includes('class="ps-bcard"'), "| Swap on a Rest on the Class entry:", tpl.includes('{{#if swap}}<button type="button" class="bt-btn quiet" data-action="swapRest"'));
 const fake = { items: [{ name: "Reckoning", getFlag: (s, k) => (k === "classLevel" ? 3 : 0) }], itemTypes: { class: [{ system: { levels: [] } }] } };
 console.log("going down from 3 to 2:", strip(P.levelChangeText(fake, 3, 2)));
 console.log("--- the Inventory");

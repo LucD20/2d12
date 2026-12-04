@@ -11,7 +11,7 @@ const docs = [...docs0, ...OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's cl
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic.mjs");
 
 const core = new Set([...Object.values(BASIC_ACTIONS).map(b => b.name), "Fists"]);
-const cards = [...new Set(docs.filter(d => !d.system?.isCondition && !["weapon", "armor", "species", "class"].includes(d.type)).map(d => d.name))].filter(n => !core.has(n));
+const cards = [...new Set(docs.filter(d => !d.system?.isCondition && !["weapon", "armor", "folk", "class"].includes(d.type)).map(d => d.name))].filter(n => !core.has(n));
 console.log("cards checked:", cards.length, "| e.g.", ["Mark Quarry", "Brawler", "Pummel", "Sharpshooter", "Armor of Faith"].every(n => cards.includes(n)));
 
 /** The source with comments blanked and the allowed regions (migrations) blanked; line numbers are kept. */

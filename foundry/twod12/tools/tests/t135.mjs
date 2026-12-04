@@ -1,7 +1,7 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t135.mjs)
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 import fs from "node:fs";
-// v0.0.162: Ward Defense = 11 + Power Modifier + Ward value (no species Ward); an NPC's Armor and Ward Defenses are typed (the Bestiary), its armor items are loot;
+// v0.0.162: Ward Defense = 11 + Power Modifier + Ward value (no folk Ward); an NPC's Armor and Ward Defenses are typed (the Bestiary), its armor items are loot;
 // elevation counts in distances; Killer's Focus in the roll dialog; the Marked Quarry mark.
 class F { constructor(o) { this.o = o; } }
 globalThis.foundry = { abstract: { TypeDataModel: class { static migrateData(s) { return s; } } }, data: { fields: { SchemaField: F, NumberField: F, StringField: F, BooleanField: F, ArrayField: F, SetField: F, HTMLField: F } },
@@ -12,8 +12,8 @@ const D = await import(ROOTURL + "module/defense.mjs");
 const { verticalSquares, withHeight, tokenDistance } = await import(ROOTURL + "module/light.mjs");
 const S = a => new Set(a);
 const armorItem = (category, ward = 0) => ({ id: "ar", name: `${category} armor`, system: { category, bonus: 0, ward, worn: true } });
-const pc = (powerMod, ward = 0, armor = null, species = { system: { ward: 2 } }) => ({ powerMod, ward, weaponMod: 2, signatureMod: 2, attributes: {}, parent: { type: "character", itemTypes: { armor: armor ? [armor] : [], species: [species] } } });
-console.log("--- characters: WD = 11 + Power Modifier + Ward value (a species' old ward is ignored)");
+const pc = (powerMod, ward = 0, armor = null, folk = { system: { ward: 2 } }) => ({ powerMod, ward, weaponMod: 2, signatureMod: 2, attributes: {}, parent: { type: "character", itemTypes: { armor: armor ? [armor] : [], folk: [folk] } } });
+console.log("--- characters: WD = 11 + Power Modifier + Ward value (a folk's old ward is ignored)");
 for (const [label, m] of [["Power Modifier +2, no ward", pc(2)], ["Power Modifier +3 (Attribute 4)", pc(3)], ["Power Modifier +1", pc(1)], ["+2, a charm (Ward value 1)", pc(2, 1)], ["+2, worn Warded medium armor (ward 1)", pc(2, 0, armorItem("medium", 1))]]) {
   deriveDefenses(m, "heavy"); console.log(label.padEnd(40), `AD ${m.armorDC} [${m.armorParts.join(" ")}]  WD ${m.wardDC} [${m.wardParts.join(" ")}]`);
 }
@@ -42,5 +42,5 @@ console.log("--- wiring");
 console.log("squaresBetween adds the height:", src("module/move.mjs").includes("withHeight(best, verticalSquares(a, b))"),
   "| Bonus Damage (Killer's Focus) in the roll dialog:", src("module/actions.mjs").includes("for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t,"),
   "| quarry mark on refreshToken:", src("module/mark.mjs").includes('Hooks.on("refreshToken", token => drawQuarryMark(token))'),
-  "| species sheet has no Ward input:", !src("templates/item-sheet.hbs").includes("Part of the Ward value"),
-  "| SpeciesData has no ward:", !/the species' Ward value/.test(src("module/data.mjs")));
+  "| folk sheet has no Ward input:", !src("templates/item-sheet.hbs").includes("Part of the Ward value"),
+  "| FolkData has no ward:", !/the folk's Ward value/.test(src("module/data.mjs")));

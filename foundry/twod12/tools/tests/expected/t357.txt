@@ -9,7 +9,7 @@ stateBoonChips Cornered (bloodied Shove / healthy): Cornered+1 / 0
 startMasteryOf Shifting Aim: Shifting Aim:projectile:5 | escHooksOf Kindled Wrath + Thrill: allyState,damagedDown
 --- 2. Unified Details tab across all 8 item hosts & clean data.mjs / saveUpdate
 data.mjs rulesFields() on all 8 hosts: true | legacy fields gone: true
-_fxTab renders for all 7 non-action hosts: effect:true feature:true talent:true weapon:true armor:true gear:true species:true | Action mounts rulesTab: true
+_fxTab renders for all 7 non-action hosts: effect:true feature:true talent:true weapon:true armor:true gear:true folk:true | Action mounts rulesTab: true
 saveUpdate canonical keys only: system.autoHover, system.duration, system.ends, system.lifecycle, system.rules, system.rulesOn | no legacy keys: true
 --- 3. Spatial unification (repeatable carries[], Guard-only Aura, reload-safe seedInside, unified Zone HT)
 aura.sourcesOf emits 3 carries + 1 draw-only Guard aura: 4 Item.fx1, Item.fx2, Item.fx3, (draw-only)

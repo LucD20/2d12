@@ -37,9 +37,9 @@ const mk = (type, system, name = "x") => ({ type, system, name });
 const pcAt = (lv, mods = {}) => {
   const s = Object.create(CharacterData.prototype);
   s.level = lv; s.damage = { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }; s.rallyUsed = 0; s.exhausted = 0; s.bodyWounds = 0; s.mindWounds = 0;
-  s.parent = { items: [mk("species", { attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 }, pickTwo: true, chosen: ["body", "appeal"], bodyMod: 3, mindMod: 2, pickHealth: true, speed: 5 }, "Human"),
+  s.parent = { items: [mk("folk", { attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 }, pickTwo: true, chosen: ["body", "appeal"], vigor: 3, resolve: 2, pickHealth: true, speed: 5 }, "Human"),
     mk("class", { chosenA: "body", chosenB: "mind", healthHigh: 20, healthLow: 10, stepHigh2: 12, stepLow2: 6, stepHigh3: 14, stepLow3: 7, rallyMod: 6, weaponAttrs: new Set(["body", "appeal"]), magicAttrs: new Set(["mind", "appeal"]), ...mods }, "Paladin")] };   // pack R: the Health line
-  s.parent.itemTypes = { species: [s.parent.items[0]], class: [s.parent.items[1]], feature: [], weapon: [], armor: [] };
+  s.parent.itemTypes = { folk: [s.parent.items[0]], class: [s.parent.items[1]], feature: [], weapon: [], armor: [] };
   s.prepareDerivedData(); return s;
 };
 for (const lv of [1, 3, 4, 8, 12]) { const s = pcAt(lv); console.log(`level ${String(lv).padStart(2)}: BDT ${s.bdt} MDT ${s.mdt} Pool ${s.pool} | Weapon ${s.weaponMod} Power ${s.powerMod} Signature ${s.signatureMod} (${s.signatureFrom}) | Stage ${s.stage}`); }

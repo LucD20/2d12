@@ -60,7 +60,7 @@ export function defenseBonus(actor, kind, tags, opts = {}) {
 
 
 /**
- * A creature's Steadiness (v0.0.174): its own (species, NPC) plus canonical `value` (`which === "steadiness"`) rules and legacy Feature defenses.
+ * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus canonical `value` (`which === "steadiness"`) rules and legacy Feature defenses.
  * Bloodied lowers it by 1 (can go below 0). Returns { base, total, parts }.
  */
 export function steadinessOf(actor) {

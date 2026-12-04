@@ -31,10 +31,10 @@ console.log("--- a character (stubs)");
 const mk = (type, system, name = "x") => ({ type, system, name });
 const pc = (lv, clsSys) => {
   const s = Object.create(CharacterData.prototype);
-  s.level = lv; s.damage = { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }; s.rallyUsed = 0; s.exhausted = 0; s.bodyWounds = 0; s.mindWounds = 0; s.healthHigh = "vigor"; s.speciesHigh = "";
-  const species = mk("species", { attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 }, pickTwo: true, chosen: ["body", "appeal"], speed: 5, bodyMod: 3, mindMod: 2, pickHealth: true }, "Human");
+  s.level = lv; s.damage = { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }; s.rallyUsed = 0; s.exhausted = 0; s.bodyWounds = 0; s.mindWounds = 0; s.healthHigh = "vigor"; s.folkHigh = "";
+  const folk = mk("folk", { attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 }, pickTwo: true, chosen: ["body", "appeal"], speed: 5, vigor: 3, resolve: 2, pickHealth: true }, "Human");
   const klass = mk("class", { chosenA: "body", chosenB: "mind", ...clsSys }, "Paladin");
-  s.parent = { items: [species, klass], type: "character" }; s.parent.itemTypes = { species: [species], class: [klass], feature: [], weapon: [], armor: [] };
+  s.parent = { items: [folk, klass], type: "character" }; s.parent.itemTypes = { folk: [folk], class: [klass], feature: [], weapon: [], armor: [] };
   s.prepareDerivedData(); return s;
 };
 const show = s => `Weapon ${sg(s.weaponMod)}, Power ${sg(s.powerMod)}, Signature ${sg(s.signatureMod)} (${s.signatureFrom}) | WD ${s.wardDC} | Save DCs ${s.saveDC.weapon} / ${s.saveDC.power} | source ${s.modSource}`;

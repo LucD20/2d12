@@ -1,4 +1,4 @@
-// Passives (Pack 2, v0.0.606): all passive Item hosts (Feature, Talent, Action, Weapon, Armor, Gear, Species)
+// Passives (Pack 2, v0.0.606): all passive Item hosts (Feature, Talent, Action, Weapon, Armor, Gear, Folk)
 // expose their canonical `rules[]` directly with automatic host gating (wielded / worn / carried / owned) and WeakMap caching.
 // Each rule's own `gate.minEsc` and conditional gates are evaluated per-rule by `rulequery.mjs`.
 import { upgradeRule, migrate, normGate } from "./fxrules.mjs";
@@ -84,7 +84,7 @@ export function passiveSources(actor) {
     ...(t.weapon ?? []).filter(w => w.system?.wielded && w.system?.rules?.length),
     ...(t.armor ?? []).filter(a => a.system?.worn && a.system?.rules?.length),
     ...(t.gear ?? []).filter(g => g.system?.carried !== false && (g.system?.quantity ?? 1) > 0 && g.system?.rules?.length),
-    ...(t.species ?? []).filter(sp => sp.system?.rules?.length)
+    ...(t.folk ?? []).filter(sp => sp.system?.rules?.length)
   ];
   for (const it of list) {
     if (it.type !== "action" && ruled.length && (it.type === "feature" || it.type === "talent") && tookOver(it)) continue;

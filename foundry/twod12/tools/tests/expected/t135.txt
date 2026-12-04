@@ -1,4 +1,4 @@
---- characters: WD = 11 + Power Modifier + Ward value (a species' old ward is ignored)
+--- characters: WD = 11 + Power Modifier + Ward value (a folk's old ward is ignored)
 Power Modifier +2, no ward               AD 11 [11 + 0 (Unarmored)]  WD 13 [11 + 2 (Power Modifier)]
 Power Modifier +3 (Attribute 4)          AD 11 [11 + 0 (Unarmored)]  WD 14 [11 + 3 (Power Modifier)]
 Power Modifier +1                        AD 11 [11 + 0 (Unarmored)]  WD 12 [11 + 1 (Power Modifier)]
@@ -21,4 +21,4 @@ same square, 3 up                      vertical 3 | distance 3
 size 2 creature, flyer 1 up over it    vertical 1 | distance 1
 withHeight(5, 0) = 5 | withHeight(4, 4) = 6 | withHeight(1, 1) = 1
 --- wiring
-squaresBetween adds the height: true | Bonus Damage (Killer's Focus) in the roll dialog: true | quarry mark on refreshToken: true | species sheet has no Ward input: true | SpeciesData has no ward: true
+squaresBetween adds the height: true | Bonus Damage (Killer's Focus) in the roll dialog: true | quarry mark on refreshToken: true | folk sheet has no Ward input: true | FolkData has no ward: true

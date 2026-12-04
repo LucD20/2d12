@@ -27,10 +27,10 @@ mk("talent", "br", "Brawler", { requirements: "", group: "combat" }, { slot: "ft
 mk("feature", "rz", "Radiant Zeal", { category: "Paladin Escalation", settings: [{ type: "bonusdamage", minEscalation: 1 }] }, { grantedBy: "class" });   // v0.0.186: the Escalation section
 mk("talent", "pa", "Patient Hunter", {}, {});
 mk("feature", "bw", "Bulwark", {}, { grantedBy: "manual" });
-mk("species", "hu", "Human", { attributes: { body: 1, mind: 0, appeal: 1, instinct: 0 }, speed: 5, reach: 1, size: 3, chosen: [] });
+mk("folk", "hu", "Human", { attributes: { body: 1, mind: 0, appeal: 1, instinct: 0 }, speed: 5, reach: 1, size: 3, chosen: [] });
 const byType = t => items.filter(i => i.type === t);
 const flags = { featureOrder: ["pj", "dp"] };
-const actor = { type: "character", items: Object.assign([...items], { get: id => items.find(i => i.id === id) }), itemTypes: { feature: byType("feature"), action: byType("action"), talent: byType("talent"), species: byType("species"), class: [{ id: "pal", name: "Paladin" }], weapon: [] },
+const actor = { type: "character", items: Object.assign([...items], { get: id => items.find(i => i.id === id) }), itemTypes: { feature: byType("feature"), action: byType("action"), talent: byType("talent"), folk: byType("folk"), class: [{ id: "pal", name: "Paladin" }], weapon: [] },
   effects: [], statuses: T(), getFlag: (s, k) => flags[k], system: { level: 1, attributes: { body: 2, mind: 1, appeal: 1, instinct: 0 } } };
 const { CharacterSheet } = await import(ROOTURL + "module/sheets.mjs");
 const sheet = Object.create(CharacterSheet.prototype);
@@ -45,7 +45,7 @@ const m = await sheet._featModel(ctx);
 const show = c => `${c.name} [${c.kind}${c.detail ? ` | ${c.detail}` : ""}]${c.rows.length ? ` -> ${c.rows.map(r => (r.isLabel ? `[${r.name}${r.empty ? ": nothing chosen yet" : ""}]` : `${r.name} (${r.costLabel} | ${r.range} | ${r.freqText})`)).join(", ")}` : c.text ? ` text: ${c.text.replace(/<[^>]+>/g, "").slice(0, 40)}` : ""}${c.canRemove ? " (removable)" : ""}${c.open ? "" : " (folded)"}`;
 console.log(m.classTitle, "|", m.picks);
 for (const c of m.classCards) console.log("  ", show(c));
-console.log("species:", show(m.species));
+console.log("folk:", show(m.folk));
 console.log("talents:", m.talentNote, "|", m.slots.map(s => (s.card ? show(s.card) : `empty slot ${s.key} from ${s.feature}`)).join(" || "), "| extras:", m.extras.map(show).join(", "));
 console.log("others:", m.others.map(show).join(", "));
 console.log("v0.0.186: Escalation section:", m.escCards.map(c => `${c.name} [${c.kind} | ${c.detail} | ${c.kcls}]`).join(", "), "| Escalation now", m.escNow,
@@ -58,5 +58,5 @@ const tpl = src("templates/actor-sheet-pc.hbs"), sh = src("module/actor-sheets.m
 console.log("--- the sheet: tabs:", tpl.includes('data-tab-target="favorites" data-tooltip="Favorites" aria-label="Favorites"><i class="fa-regular fa-star"></i></a>'), tpl.includes('data-tab-target="class">Features</a>'),
   "| cards fold:", tpl.includes('data-action="toggleFeat"'), "| slots kept:", tpl.includes('class="tfslot talentslot" data-slot="{{key}}"') && tpl.includes('class="tfslot talentslot extra" data-slot=""'), "| feature order saved:", sh.includes(`setFlag("twod12", flag, ids)`) && tpl.includes(`data-order-flag="featureOrder"`), "| non-Action rows open their card:", sh.includes('item.type === "action" ? await buildActionCard(item, { actor: this.actor, use: !row.classList.contains("ps-brw"), short: row.classList.contains("ps2-oa") }) : await buildFeatureCard(item, { actor: this.actor })'));
 console.log("v0.0.133: band and panel always dark blue:", css.includes(".application.twod12.twod12-actor { --np-hb: #1e2a3a; --np-bg: #1e2a3a;") && !css.includes("ns-dark") && !main.includes("sheetDark"), "| Foundry's own title bar:", css.includes("> .window-header { background: var(--twod12-hdr)"), "| no padding:", css.includes("padding: 0 !important;"),
-  "| Species above Class:", tpl.indexOf("Species &middot; {{feat.species.name}}") < tpl.indexOf("{{feat.classTitle}}</span>"), "| Expand / Collapse all:", tpl.includes('data-action="foldAll" data-open="1"') && tpl.includes('data-action="foldAll" data-open="0"'),
+  "| Folk above Class:", tpl.indexOf("Folk &middot; {{feat.folk.name}}") < tpl.indexOf("{{feat.classTitle}}</span>"), "| Expand / Collapse all:", tpl.includes('data-action="foldAll" data-open="1"') && tpl.includes('data-action="foldAll" data-open="0"'),
   "| description before Grants:", tpl.indexOf('<div class="fc-desc">') < tpl.indexOf('<div class="fc-grants-wrap">'), "| rows show only Unloaded:", sh.includes('const chips = out ? [{ text: "Unloaded"') && !sh.includes("...ch.chips"), "| Escalation cost as a chip:", css.includes(".twod12.sheet.ns .ar-esc { display: inline-block;"));
