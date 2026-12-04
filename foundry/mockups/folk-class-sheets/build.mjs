@@ -140,10 +140,9 @@ ${winbar(`${f.name} (${f.owner}'s folk)`)}
   <div><dt>Steadiness</dt><dd><span class="v">${f.steady}</span><span class="e">${seg(["0", "1", "2"], String(f.steady))}</span></dd></div>
   <div><dt>Size</dt><dd><span class="v">${f.size}</span><span class="e">${step(3)}</span></dd></div>
 </dl>
-<p class="sum">Every folk: +2 to the Attributes in all, +5 to Health. This folk: +2 and +5.</p>
+
 
 <h2>Folk features <span class="aside">the character has one of the three</span></h2>
-<p class="note">Changed on a Rest only during Stage 0 (levels 1 to 3). <b>Permanent from Stage 1.</b></p>
 ${feats}
 <div class="drop only-edit">Drop a Feature or an Action here to make it one of the three</div>
 
@@ -216,7 +215,7 @@ ${artsBlock(f)}
   <div><dt>Steadiness</dt><dd>${seg(["0", "1", "2"], String(f.steady))}</dd></div>
   <div><dt>Size</dt><dd>${step(3)} <small>Medium</small></dd></div>
 </dl>
-<p class="sum">Every folk: +2 to the Attributes in all, +5 to Health. This folk: +2 and +5.</p>
+
 <h2>Its three features</h2>
 ${f.features.map(c => `<div class="slot"><b>${esc(c.name)}</b><span>${esc(costLine(c))}</span><span class="r"><button type="button" class="btn quiet" aria-label="Remove ${esc(c.name)}">Remove</button></span></div>`).join("\n")}
 <div class="drop">Drop a Feature or an Action here (three in all)</div>
@@ -254,8 +253,7 @@ const stageTable = (edit = false) => {
 <tr><th>Stage increases</th><td class="now">&mdash;</td><td>+1 to two Attributes</td><td>&mdash;</td><td>+1 to two Attributes</td></tr>
 </tbody></table>`;
 };
-const STAGE_NOTES = `<p class="note"><b>Stage increases.</b> At Stage 1 and again at Stage 3 the player chooses two different Attributes, +1 each, for good. They count only on that Attribute's Saves, its Attribute Actions (Shove, Trip) and its Attribute DC, never on a Check; an Attribute with them is never above +4. Written beside the Attribute: <b>Body +2 (+3)</b>.</p>
-<p class="note"><b>Modifiers.</b> The player chooses which value is the Arms Modifier and which the Power Modifier; the Signature Modifier is the higher. A Modifier is never above +4. The order can be swapped on a Rest during Stage 0; from Stage 1 the order and the Modifier raised at Stage 1 are permanent.</p>`;
+const STAGE_NOTES = ``;
 const slot = (name, what, state) => `<div class="slot"><b>${name}</b><span>${what}</span><span class="r">${state}</span></div>`;
 const L1 = open => `<p class="grp"><b>Features</b> every Paladin has these four</p>
 ${bars(["Judge", "Smite", "Sworn Blade", "Drawing Light"], open)}
@@ -303,11 +301,11 @@ ${winbar("Paladin")}
 <div class="pg">
 <h2>The Paladin at a glance</h2>
 <dl class="rl">
-  <div><dt>Attributes</dt><dd><span class="v">Body or Appeal +1, Mind or Instinct +1 <small>the two must differ; never changed later</small></span><span class="e"><span class="fld">first ${seg(["Body", "Mind", "Appeal", "Instinct"], ["Body", "Appeal"], 2)}</span><span class="fld">second ${seg(["Body", "Mind", "Appeal", "Instinct"], ["Mind", "Instinct"], 2)}</span></span></dd></div>
-  <div><dt>Health</dt><dd><span class="v">high 30, low 15 <small>the player puts the high one on <span class="vig">Vigor</span> or on <span class="res">Resolve</span></small></span><span class="e"><label class="fld">high <input class="in" type="number" value="30"></label><label class="fld">low <input class="in" type="number" value="15"></label></span></dd></div>
+  <div><dt>Attributes</dt><dd><span class="v">Body or Appeal +1, Mind or Instinct +1</span><span class="e"><span class="fld">first ${seg(["Body", "Mind", "Appeal", "Instinct"], ["Body", "Appeal"], 2)}</span><span class="fld">second ${seg(["Body", "Mind", "Appeal", "Instinct"], ["Mind", "Instinct"], 2)}</span></span></dd></div>
+  <div><dt>Health</dt><dd><span class="v">high 30, low 15</span><span class="e"><label class="fld">high <input class="in" type="number" value="30"></label><label class="fld">low <input class="in" type="number" value="15"></label></span></dd></div>
   <div><dt>Rally</dt><dd><span class="v">6 <small>Rally Points: 7 at Stage 0</small></span><span class="e">${step(6)}</span></dd></div>
-  <div><dt>Speed Modifier</dt><dd><span class="v">+0 <small>added to the folk's Speed</small></span><span class="e">${step("+0")}</span></dd></div>
-  <div><dt>Modifiers</dt><dd><span class="v">+2 and +1 <small>the player chooses which is Arms and which is Power</small></span><span class="e">${step("+2")} ${step("+1")} <span class="fld">the high one is ${seg(["the player's choice", "Arms", "Power"], "the player's choice")}</span></span></dd></div>
+  <div><dt>Speed Modifier</dt><dd><span class="v">+0</span><span class="e">${step("+0")}</span></dd></div>
+  <div><dt>Modifiers</dt><dd><span class="v">+2 and +1 <small>chosen</small></span><span class="e">${step("+2")} ${step("+1")} <span class="fld">the high one is ${seg(["the player's choice", "Arms", "Power"], "the player's choice")}</span></span></dd></div>
   <div><dt>Armor Training</dt><dd><span class="v">Heavy</span><span class="e">${seg(["Light", "Medium", "Heavy"], "Heavy")}</span></dd></div>
   <div><dt>Escalation hook</dt><dd>An ally becomes Bloodied or goes Down <small>Kindled Wrath, level 2</small></dd></div>
 </dl>
@@ -416,7 +414,7 @@ ${plate(f.name, "Folk", f.lead)}
   <div><dt>Steadiness</dt><dd><span class="v">${f.steady}</span><span class="e">${seg(["0", "1", "2"], String(f.steady))}</span></dd></div>
   <div><dt>Size</dt><dd><span class="v">${f.size}</span><span class="e">${step(3)} <small>Medium</small></span></dd></div>
 </dl>
-<p class="sum">Every folk: +2 to the Attributes in all, +5 to Health. This folk: +2 and +5.</p>
+
 </div>
 <div class="tabs" role="tablist" data-group="tab">
   <button type="button" role="tab" data-show="features" aria-selected="true">Features</button>
@@ -430,7 +428,6 @@ ${plate(f.name, "Folk", f.lead)}
     <div class="cap">A character has one of the three.</div>
     ${f.features.map((c, i) => `<div class="frow">${grip}<button type="button" class="abar row fq-${fqKey(c)}${i ? "" : " sel"}" data-show="f${i}" aria-selected="${!i}"><span class="cost">${esc(c.cost)}</span><span class="nm">${esc(c.name)}</span>${c.frequency ? `<span class="fq"><i></i>${esc(c.frequency)}</span>` : ""}</button><span class="e">${rm(c.name)}</span></div>`).join("\n    ")}
     <div class="drop only-edit">Drop a Feature or an Action here (three in all)</div>
-    <p class="note">Changed on a Rest only during Stage 0 (levels 1 to 3). <b>Permanent from Stage 1.</b></p>
   </div>
   <div>
     ${f.features.map((c, i) => `<div class="detail${i ? "" : " on"}" data-of="feat" data-id="f${i}">
@@ -443,7 +440,7 @@ ${plate(f.name, "Folk", f.lead)}
 
 <div class="pane short" data-of="tab" data-id="arts">
 <p class="tbd"><b>To be decided.</b> The folk Art lists are not written yet. Each folk will have three or four Arts of its own, picked at an Art level (3, 7, 11 and 15) in place of a skill's Art.</p>
-<p class="grp"><b>This folk's Arts</b> ${f.artList.length} of three or four</p>
+<p class="grp"><b>This folk's Arts</b></p>
 ${f.artList.map(([n, w]) => `<div class="slot">${grip}<b>${n}</b><span>${w}</span><span class="r e">${rm(n)}</span></div>`).join("\n") || `<div class="slot"><span>No Art is named for the ${f.name} yet.</span></div>`}
 <div class="drop only-edit">Drop an Art here</div>
 </div>
@@ -487,11 +484,11 @@ ${plate("Paladin", "Class", INTRO, true)}
 <div class="pg">
 <h2>The Paladin at a glance</h2>
 <dl class="rl">
-  <div><dt>Attributes</dt><dd><span class="v">Body or Appeal +1, Mind or Instinct +1 <small>the two must differ; never changed later</small></span><span class="e"><span class="fld">first ${seg(["Body", "Mind", "Appeal", "Instinct"], ["Body", "Appeal"], 2)}</span><span class="fld">second ${seg(["Body", "Mind", "Appeal", "Instinct"], ["Mind", "Instinct"], 2)}</span></span></dd></div>
-  <div><dt>Health</dt><dd><span class="v">high 30, low 15 <small>the player puts the high one on <span class="vig">Vigor</span> or on <span class="res">Resolve</span></small></span><span class="e"><label class="fld">high <input class="in" type="number" value="30"></label><label class="fld">low <input class="in" type="number" value="15"></label></span></dd></div>
+  <div><dt>Attributes</dt><dd><span class="v">Body or Appeal +1, Mind or Instinct +1</span><span class="e"><span class="fld">first ${seg(["Body", "Mind", "Appeal", "Instinct"], ["Body", "Appeal"], 2)}</span><span class="fld">second ${seg(["Body", "Mind", "Appeal", "Instinct"], ["Mind", "Instinct"], 2)}</span></span></dd></div>
+  <div><dt>Health</dt><dd><span class="v">high 30, low 15</span><span class="e"><label class="fld">high <input class="in" type="number" value="30"></label><label class="fld">low <input class="in" type="number" value="15"></label></span></dd></div>
   <div><dt>Rally</dt><dd><span class="v">6 <small>Rally Points: 7 at Stage 0</small></span><span class="e">${step(6)}</span></dd></div>
-  <div><dt>Speed Modifier</dt><dd><span class="v">+0 <small>added to the folk's Speed</small></span><span class="e">${step("+0")}</span></dd></div>
-  <div><dt>Modifiers</dt><dd><span class="v">+2 and +1 <small>the player chooses which is Arms and which is Power</small></span><span class="e">${step("+2")} ${step("+1")} <span class="fld">the high one is ${seg(["the player's choice", "Arms", "Power"], "the player's choice")}</span></span></dd></div>
+  <div><dt>Speed Modifier</dt><dd><span class="v">+0</span><span class="e">${step("+0")}</span></dd></div>
+  <div><dt>Modifiers</dt><dd><span class="v">+2 and +1 <small>chosen</small></span><span class="e">${step("+2")} ${step("+1")} <span class="fld">the high one is ${seg(["the player's choice", "Arms", "Power"], "the player's choice")}</span></span></dd></div>
   <div><dt>Armor Training</dt><dd><span class="v">Heavy</span><span class="e">${seg(["Light", "Medium", "Heavy"], "Heavy")}</span></dd></div>
   <div><dt>Escalation hook</dt><dd>An ally becomes Bloodied or goes Down <small>Kindled Wrath, level 2</small></dd></div>
 </dl>
