@@ -63,6 +63,7 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S4e | **Low Blow is limited:** once per creature, at most twice a turn. The line: "**Bloodied or Strained:** you can use Dirty Fighting a second time this turn on this Action, if its target isn't the creature you used it on first." (Dirty Fighting's own once a turn plus this second use: twice at most, never twice on one creature.) | "I think we should limit of once per creature, twice at most per turn. THe way its written, it feels like it can be used non stop." |
 | S5a | **The Hallmark Actions' brief:** the Scoundrel is an annoying foe that makes the enemy angry and distracted, not a slip-and-strike skirmisher (B "stay or slip" set aside). | "Scoundrel in my eyes is more like an annoying foe than a quick slip and attack, one that makes you agry, distracted." |
 | S5b | **The pairing: Anger and Distraction.** Anger's tool is **Taunted with a value** (Taunted 2 or 3, or Taunted 3 Fading), a rule change proposed for Chapter 8 (`rules-backlog.md`, "CONDITIONS"); Distraction's is **Staggered** (no Reactions), and perhaps the "which Actions" condition if he takes it. | "I think Taunted should have a value, so we can give Taunted 2-3, Taunted 3 that ticks down (forgot the name). Staggered is also good.." |
+| S5c | **The "which Actions" condition is Stifled (X)** (one condition with a parameter: a trait, a Frequency or Reactions); Taunted takes a value (its Banes unnamed, Claude's default). Both for Chapter 8 with the first card that uses them. | "Good, but is barred a good name?", "Lets go with stified" |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -250,3 +251,44 @@ Lucas: "an annoying foe [...] one that makes you agry, distracted." Two shapes o
 | Blinded, Half-Blinded | | possible | sand in the eyes; strong, a later card |
 | Sickened | | | Saves only; off the brief |
 | Guard, Boons for allies | | possible | a Distraction's rider: allies gain from its lapse |
+
+### S5: the two Hallmark Actions (Claude's drafts, 2026-12-04)
+
+Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small [R] die, its condition on Tier 2 and 3, a 3 AP Version that does a different thing). Both are [Weapon] Actions, so Dirty Fighting works on them: keep the Boons for the Tier 3 condition, or give them up for [R] 1d4! Ps each (S1's choice, now with something to keep them for).
+
+**Get Under Its Skin (Anger)**
+
+| | |
+|---|---|
+| Flavor | You laugh at its best swing and cut it where it can see you coming, until it wants nothing but you. |
+| Frequency, cost | Round, 2 or 3 AP |
+| Traits | Arms, Melee, Strike, Weapon, Scoundrel |
+| Distance, target | Weapon; one creature |
+| Attack | Arms vs. Armor Defense |
+| 2 AP: Tier 1 | [R] 1d6 Ps; Taunted 1 by you (1 round). |
+| 2 AP: Tier 2 | [V] 1[W] + [Mod] + [R] 1d6 Ps; Taunted 2 by you (1 round). |
+| 2 AP: Tier 3 | [V] 1[W] + [Mod] + [R] 1d8 Ps; Taunted 3 by you (Fading). |
+| Strained (after the Tiers) | The Taunted's value is 1 higher (at most 3). |
+| 3 AP | As the 2 AP Version, and the target's next [Strike] Action against you takes 1 Bane (1 round): blind with anger. |
+
+**Cheap Distraction (Distraction)**
+
+| | |
+|---|---|
+| Flavor | A feint at the eyes, a kicked bucket, a shout of its name from the wrong side: it looks, and the moment is gone. |
+| Frequency, cost | Round, 2 or 3 AP |
+| Traits | Arms, Melee, Strike, Weapon, Scoundrel |
+| Distance, target | Weapon; one creature |
+| Attack | Arms vs. Armor Defense |
+| 2 AP: Tier 1 | [R] 1d6 Ps. |
+| 2 AP: Tier 2 | [V] 1[W] + [Mod] + [R] 1d6 Ps; Staggered (1 round). |
+| 2 AP: Tier 3 | [V] 1[W] + [Mod] + [R] 1d8 Ps; Staggered and Stifled (Round) (1 round). |
+| Bloodied (after the Tiers) | On a Tier 2, it is Stifled (Round) too. |
+| 3 AP | As the 2 AP Version, and the next attack an ally makes against the target this round has 1 Boon. |
+
+**Analysis (Claude's, short; the full pricing with S6):**
+- **The pair (rule 19):** one shape pulls the foe onto the Scoundrel (Anger: its Actions against anyone else take 1 to 3 Banes), the other dulls it for the whole party (Distraction: no Reactions, then no Round Actions: its big move is gone). Same size, same cost.
+- **The engine's choice now has teeth:** the condition lives on Tier 3 (Taunted 3 Fading; Staggered and Stifled), so a Boon kept is a Tier 3 bought.
+- **Prices** [not priced; judgment]: the weapon hit and its die match Binding Light; Taunted 2 to 3 and Staggered plus Stifled (Round) are judged near Immobilized (1 round), Binding Light's. Stifled (Round) against a creature whose best Action is a Round Action is the strongest line here; against one that only has At-will Actions it does nothing (as Immobilized against an archer).
+- **Strained and Bloodied lines:** Anger grows against a Strained foe (the engine's [R] dice make them); Distraction against a Bloodied one.
+- **Rules touched:** Taunted with a value and Stifled (Chapter 8, with these cards); a card names two conditions on Distraction's Tier 3 (the archived budget's "at most one condition a card"; Claude's judgment that a pair of small locks is one effect).

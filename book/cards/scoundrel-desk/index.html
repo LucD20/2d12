@@ -87,7 +87,8 @@ body{margin:0;overflow-x:clip}
 <p class="sub">The fourth playtest class: a frontliner who fights dirty, knows more skills than anyone, and turns every Boon into damage. Started 2026-12-04. The record: <code>book/cards/scoundrel-redesign.md</code>.</p>
 <nav>
   <a href="#need">What I need</a>
-  <a href="#s5">S5: an annoying foe</a>
+  <a href="#hallmarks">S5: the two cards</a>
+  <a href="#s5">S5: the pairing</a>
   <a href="#basic">Low Blow</a>
   <a href="#word">Needling Word</a>
   <a href="#feature">S3: Gang Up</a>
@@ -105,10 +106,34 @@ body{margin:0;overflow-x:clip}
 <h2>What I need from you now</h2>
 <div class="need">
 <ol>
-<li><strong>Taunted with a value:</strong> my wording (below); its Banes unnamed (my pick) or Pressure Banes.</li>
-<li><strong>The "which Actions" condition:</strong> A, B or C (below).</li>
+<li><strong>The two Hallmark Actions:</strong> my drafts, Get Under Its Skin and Cheap Distraction (next section). Say what to change.</li>
 </ol>
 </div>
+</section>
+
+<section id="hallmarks">
+<h2>The two Hallmark Actions, my drafts</h2>
+<p>Sized on the Paladin's Binding Light: one weapon hit, a small Resolve die, the condition on Tier 2 and 3, a 3 AP Version that does a different thing. Both are [Weapon] Actions, so Dirty Fighting works on them: <strong>keep the Boons for the Tier 3, or give them up for the dice.</strong></p>
+<h3>Anger</h3>
+<div class="hc">
+  <div class="bar"><span>Get Under Its Skin</span><span class="cost">Round · 2 or 3 AP</span></div>
+  <div class="row fine">You laugh at its best swing and cut it where it can see you coming, until it wants nothing but you.</div>
+  <div class="row small">Arms, Melee, Strike, Weapon, Scoundrel · Weapon · one creature</div>
+  <div class="row lab"><b>Attack</b><span>Arms vs. Armor Defense</span></div><div class="row lab"><b>Tier 1</b><span>[R] 1d6 Ps; Taunted 1 by you (1 round).</span></div><div class="row lab"><b>Tier 2</b><span>[V] 1[W] + [Mod] + [R] 1d6 Ps; Taunted 2 by you (1 round).</span></div><div class="row lab"><b>Tier 3</b><span>[V] 1[W] + [Mod] + [R] 1d8 Ps; Taunted 3 by you (Fading).</span></div><div class="row lab"><b>Strained</b><span>The Taunted's value is 1 higher (at most 3).</span></div><div class="row lab"><b>3 AP</b><span>As 2 AP, and the target's next [Strike] Action against you takes 1 Bane (1 round).</span></div>
+</div>
+<h3>Distraction</h3>
+<div class="hc">
+  <div class="bar"><span>Cheap Distraction</span><span class="cost">Round · 2 or 3 AP</span></div>
+  <div class="row fine">A feint at the eyes, a kicked bucket, a shout of its name from the wrong side: it looks, and the moment is gone.</div>
+  <div class="row small">Arms, Melee, Strike, Weapon, Scoundrel · Weapon · one creature</div>
+  <div class="row lab"><b>Attack</b><span>Arms vs. Armor Defense</span></div><div class="row lab"><b>Tier 1</b><span>[R] 1d6 Ps.</span></div><div class="row lab"><b>Tier 2</b><span>[V] 1[W] + [Mod] + [R] 1d6 Ps; Staggered (1 round).</span></div><div class="row lab"><b>Tier 3</b><span>[V] 1[W] + [Mod] + [R] 1d8 Ps; Staggered and Stifled (Round) (1 round).</span></div><div class="row lab"><b>Bloodied</b><span>On a Tier 2, it is Stifled (Round) too.</span></div><div class="row lab"><b>3 AP</b><span>As 2 AP, and the next attack an ally makes against the target this round has 1 Boon.</span></div>
+</div>
+<ul>
+<li><strong>The pair:</strong> one pulls the foe onto you, the other dulls it for the whole party. Same size, same cost.</li>
+<li><strong>Stifled (Round)</strong> takes away its big move; against a creature with only At-will Actions it does nothing, as Immobilized does nothing to an archer.</li>
+<li><strong>Two conditions on Distraction's Tier 3:</strong> I judged the pair of small locks one effect; say if you'd rather keep one.</li>
+<li>Prices are judgment for now (near Binding Light's Immobilized); the full pricing comes with the Reactions.</li>
+</ul>
 </section>
 
 <section id="s5">
@@ -117,7 +142,8 @@ body{margin:0;overflow-x:clip}
 <h3>Taunted with a value (my wording for Chapter 8)</h3>
 <blockquote>Taunted always has a value and is always <strong>by</strong> a creature, such as <strong>Taunted 2</strong> by the goblin. Your Actions against any creature other than it take that many Banes. An Action whose targets include that creature takes none.</blockquote>
 <p>"Ticks down" is <strong>Fading</strong> (Chapter 2, a trial rule): Taunted 3 (Fading) is 3 Banes for a round, then 2, then 1. Every Taunted written today becomes Taunted 1. Open: its Banes unnamed (they add up with everything, to the cap of 4: my pick) or Pressure Banes (at most 2, shared with Pressed, so Taunted 3 would act as 2).</p>
-<h3>A "can't use X" condition: three ways</h3>
+<h3>A "can't use X" condition: decided, Stifled (X)</h3>
+<p><span class="tag ok">Decided</span> "Lets go with stified": one condition, the card names what is stifled (a trait, a Frequency or Reactions).</p>
 <div class="opt"><b>A</b><div><strong>One condition with a parameter (my pick).</strong> As Daunted names its source, the card names what is barred: "Barred (Round)" means it can't use Round Actions. X is only a trait, a Frequency or Reactions, so nothing needs a ruling. Foundry's limit rule already blocks Actions by trait.</div></div>
 <div class="opt"><b>B</b><div><strong>One condition per lock.</strong> Silenced (no [Incanted]), Staggered (no Reactions), and so on: each with its own fiction, more words in the book.</div></div>
 <div class="opt"><b>C</b><div><strong>No condition.</strong> The card says it: "it can't use Round Actions (1 round)". Fewest words, nothing reusable.</div></div>
