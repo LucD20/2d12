@@ -1,0 +1,1363 @@
+<!doctype html>
+<html lang="en" class="twod12-type">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check Window Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================================================
+   1. HARNESS: stands for Foundry's own stylesheet (the window frame, a bare button, a bare field), an approximation.
+      It comes before the system's CSS, as Foundry's does. Nothing here is a proposal.
+   ========================================================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: "Source Sans 3", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.4; }
+.application { position: relative; display: flex; flex-direction: column; border: 1px solid #000; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 0, 0, 0.6); background: #1a1814; color: #efe6d5; font-size: 14px; overflow: hidden; }
+.application .window-header { display: flex; flex: none; align-items: center; gap: 4px; height: 36px; padding: 0 8px; background: rgba(0, 0, 0, 0.5); color: #efe6d5; font-size: 14px; }
+.application .window-header .window-title { flex: 1; margin: 0; padding: 0; border: 0; font: 400 14px/1 "Source Sans 3", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.application .window-header .header-control { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font-size: 15px; line-height: 1; }
+.application .window-content { display: flex; flex-direction: column; flex: 1; padding: 16px; overflow: hidden auto; }
+.application button { display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px; padding: 0 8px; border: 1px solid #5d5a52; border-radius: 4px; background: rgba(0, 0, 0, 0.25); color: inherit; font-family: inherit; font-size: 14px; line-height: normal; white-space: nowrap; cursor: pointer; }
+.application input[type="number"], .application select { width: 100%; height: 32px; padding: 0 8px; border: 1px solid #5d5a52; border-radius: 4px; background: rgba(0, 0, 0, 0.25); color: inherit; font-family: inherit; font-size: 14px; }
+.application input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.application input[type="number"]::-webkit-outer-spin-button, .application input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.application h1 { margin: 0; }
+/* Font Awesome isn't here: the few icons today's window uses, drawn as masks */
+i.fa-solid { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.125em; background: currentColor; -webkit-mask: var(--fa) center / contain no-repeat; mask: var(--fa) center / contain no-repeat; }
+.fa-chevron-up { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 11L8 5.5L13.5 11' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fa-chevron-down { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 5.5L8 11L13.5 5.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fa-angles-up { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8L8 2.5L13.5 8M2.5 13.5L8 8L13.5 13.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fa-angles-down { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 2.5L8 8L13.5 2.5M2.5 8L8 13.5L13.5 8' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fa-dice-d20 { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 0.8L14.4 4.4V11.6L8 15.2L1.6 11.6V4.4ZM8 4.2L4.4 10.4H11.6Z'/%3E%3C/svg%3E"); }
+.fa-circle-info { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1a7 7 0 100 14A7 7 0 008 1zM7 7h2v5H7zM7 4h2v2H7z'/%3E%3C/svg%3E"); }
+/* ==========================================================================================================
+   2. THE SYSTEM'S OWN CSS (foundry/twod12/styles, v0.0.652, system.json's order), unchanged, cut down by build.mjs.
+   ========================================================================================================== */
+/* ---- styles/system.css (the rules that can match this page) ---- */
+.application.twod12 .window-content { overflow-y: auto; }
+.twod12.sheet { padding: 8px; font-size: 13px; }
+.twod12 h3 { border-bottom: 1px solid var(--color-border-light-tertiary, #999); }
+.twod12 label { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+.twod12 label.inline { flex-direction: row; align-items: center; gap: 6px; }
+.twod12 textarea { min-height: 44px; }
+:root { --twod12-radius: 1px; }
+.twod12 button, .twod12.chat button, a.twod12-inline, .twod12 .apbtn span { border-radius: var(--twod12-radius); }
+.twod12 .calc:not(.twod12-inline) { font-size: 11px; opacity: .8; white-space: nowrap; }
+.twod12.sheet { --sh-accent: #d6b53f; --sh-head: rgba(214,181,63,.42); --sh-grad: rgba(214,181,63,.2); --sh-line: rgba(128,128,128,.5); }
+.twod12 h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 12px 0 6px; padding: 3px 8px; border: none; border-left: 4px solid #444; background: linear-gradient(90deg, var(--sh-head), transparent 95%); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.twod12 [draggable="true"] { cursor: grab; }
+.twod12, .application.twod12-styled { --font-primary: "Source Sans 3", "Signika", sans-serif; }
+.twod12 select option, .twod12 multi-select option, .twod12 multi-select select option { color: #1b1b1f; background: #f3f1ea; font-weight: 400; }
+.twod12 .dtamt { font-weight: 600; }
+:root { --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55;
+  --c-body: #7a1626; --c-mind: #17327a; --c-instinct: #14532d; --c-appeal: #6b4e00; --c-wmod: #9a4a00; --c-pmod: #5b3a9e; --c-smod: #455566;
+  --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; }
+.twod12.acard, .application.twod12.twod12-actor .acard, .application.twod12.twod12-actor .twod12.chat, .twod12.acard .twod12, .application.twod12.twod12-actor .acard .twod12, .application.twod12.twod12-actor .twod12.chat .twod12, .application.twod12.twod12-actor .nb, .twod12.chat, .twod12.chat .twod12, .twod12.ckwin, .twod12.ckwin .twod12 { --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55;
+  --c-body: #7a1626; --c-mind: #17327a; --c-instinct: #14532d; --c-appeal: #6b4e00; --c-wmod: #9a4a00; --c-pmod: #5b3a9e; --c-smod: #455566;
+  --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; }
+.twod12 .kw-bane, .twod12 .kw-neg, .twod12 .kw-ht { color: var(--c-bane); font-weight: 600; }
+.twod12 .kw-mv { color: var(--c-mv); font-weight: 600; }
+.twod12 .pool-m { color: var(--c-mind); }
+.application.classwin { --cw-navy: #1b2a41; --cw-navy2: #243652; --cw-paper: #ebe3d0; --cw-paper2: #e0d6bd; --cw-card: #f5f0e1; --cw-ink: #2c2a26; --cw-mut: #5b564c;
+  --cw-line: #bdb29a; --cw-acc: #b85a14; --cw-orange: #e07a2f; --cw-chosen: #f2dcc3; --cw-band: #e2d1a0; --cw-head: #7b2320; color-scheme: light; }
+.application.classwin .window-content { padding: 0; background: var(--cw-paper); color: var(--cw-ink); container-type: inline-size; }
+.classwin .cw { display: flex; flex-direction: column; height: 100%; min-height: 0; font-size: 14px; line-height: 1.4; }
+.classwin .cw button { font: inherit; color: var(--cw-ink); cursor: pointer; box-shadow: none; }
+.classwin .cw button:focus-visible, .classwin .cw a:focus-visible { outline: 2px solid var(--cw-orange); outline-offset: 2px; }
+.classwin .cw-head { background: var(--cw-navy); padding: 12px 18px; display: grid; gap: 8px; flex: none; }
+.classwin .cw-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.classwin .cw-ttl { display: flex; align-items: center; gap: 12px; }
+.classwin .cw-ttl img { width: 44px; height: 44px; border-radius: 8px; border: 1px solid #3a4c6b; background: var(--cw-navy2); }
+.classwin .cw-head h1 { margin: 0; border: 0; color: #fff; font: 700 1.7rem Georgia, "Times New Roman", serif; }
+.classwin .cw-head h1 small { font: 500 .8rem system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #c4cbd8; margin-left: 8px; }
+.classwin .cw-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.classwin .cw-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 10px 18px; border-top: 1px solid var(--cw-line); background: var(--cw-paper2); }
+.classwin .cw-msg { color: var(--cw-mut); }
+.classwin .cw-btns { display: flex; gap: 8px; }
+.classwin .cw-btn { padding: 6px 18px; border-radius: 5px; border: 1px solid var(--cw-mut); background: #fff; font-weight: 600; width: auto; }
+.classwin .cw-btn.primary { background: var(--cw-navy); border-color: var(--cw-navy); color: #fff; }
+.classwin .cw-btn[disabled] { opacity: .45; cursor: not-allowed; }
+@container (max-width: 780px) {
+.classwin .cw-body { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+}
+.application.pickwin .cw-body { display: block; overflow-y: auto; }
+:root { --tw-strike: #c25a28; }
+.application.classwin .pw-step { display: inline-flex; align-items: center; gap: 0; margin: 4px 0; border: 1px solid #8c7d63; border-radius: 2px; }
+.application.classwin .pw-step button { width: 28px; height: 26px; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font-size: 15px; cursor: pointer; }
+.application.classwin .pw-step b { min-width: 30px; text-align: center; font-size: 14px; }
+@scope (.theme-dark) to (.theme-light) {
+.dtype[style*="--sc-d"], .dtamt[style*="--sc-d"] { color: var(--sc-d) !important; }
+}
+.theme-dark, :root { --ps-strike: #c0675c; }
+.theme-light { --ps-strike: #a8433a; }
+.twod12 { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---- styles/theme.css (the rules that can match this page) ---- */
+:root, .theme-dark { --s-pg: #1f1c18; --s-pg-2: #28241d; --s-band: #332c22; --s-rule: #7a683f; --s-hair: #4a4132; --s-ink: #ece3cf; --s-mute: #b3a68e; --s-faint: #8a7f6b; --s-gold: #d2a75a; --s-stamp: #eadfc8; --s-stamp-ink: #221d16; --s-stamp-hover: #fff8e8; --s-t-1: #f3a79e; --s-t-1bg: #3a201d; --s-t-2: #e0d65a; --s-t-2bg: #35321a; --s-t-2n: #bdb230; --s-t-3: #8fd69b; --s-t-3bg: #1d3a25; --s-crit: #8db8f0; --s-critbg: #17263a; --s-vig: #d0564f; --s-res: #aec4f0; --s-boon: #8db8f0; --s-bane: #f3a79e; --s-good: #8fd69b; --s-bad: #ff9c92; --s-fq-atwill: #6aa82e; --s-fq-round: #4a90de; --s-fq-encounter: #d65a5a; --s-fq-turn: #25a3a3; --s-fq-daily: #9279e0; --s-rk-minion: #4d545c; --s-rk-grunt: #4b5a26; --s-rk-standard: #6e2318; --s-rk-elite: #4f2c69; --s-ta-1: #a8471a; --s-ta-2: #0e6e52; --s-ta-3: #2366a3; --s-ta-c: #d9a62e; --s-ta-cr: #f0c35a; --s-ta-ci: #1f1c18; --s-ta-1t: #f2a17c; --s-ta-2t: #6fd3b0; --s-ta-3t: #8cc1f0; --s-ta-ct: #f0c35a; --s-ta-1p: color-mix(in srgb, #a8471a 22%, #28241d); --s-ta-2p: color-mix(in srgb, #0e6e52 22%, #28241d); --s-ta-3p: color-mix(in srgb, #2366a3 22%, #28241d); --s-ta-cp: color-mix(in srgb, #d9a62e 22%, #28241d); }
+.theme-light { --s-pg: #f4ede0; --s-pg-2: #eae0c8; --s-band: #dfd2b6; --s-rule: #8a6d3b; --s-hair: #cdb88a; --s-ink: #2a241d; --s-mute: #5d5446; --s-faint: #8f8774; --s-gold: #7a5418; --s-stamp: #3b3128; --s-stamp-ink: #f4ede0; --s-stamp-hover: #2a231c; --s-t-1: #a8261c; --s-t-1bg: #fbefed; --s-t-2: #6f6800; --s-t-2bg: #f7f3cf; --s-t-2n: #bdb230; --s-t-3: #2b5a2f; --s-t-3bg: #e8f1e3; --s-crit: #1d5a9e; --s-critbg: #e6eef8; --s-vig: #9b2c2c; --s-res: #2c4a9b; --s-boon: #1d4f8f; --s-bane: #a8261c; --s-good: #234d27; --s-bad: #8a1c13; --s-fq-atwill: #3B6D11; --s-fq-round: #185FA5; --s-fq-encounter: #A32D2D; --s-fq-turn: #0F6E6E; --s-fq-daily: #5B3FA6; --s-rk-minion: #4d545c; --s-rk-grunt: #4b5a26; --s-rk-standard: #6e2318; --s-rk-elite: #4f2c69; --s-ta-1: #b34a12; --s-ta-2: #0f7a5a; --s-ta-3: #0a64a8; --s-ta-c: #d9a62e; --s-ta-cr: #8a6414; --s-ta-ci: #1f1c18; --s-ta-1t: #b34a12; --s-ta-2t: #0f7a5a; --s-ta-3t: #0a64a8; --s-ta-ct: #8a6414; --s-ta-1p: color-mix(in srgb, #b34a12 18%, #f4ede0); --s-ta-2p: color-mix(in srgb, #0f7a5a 18%, #f4ede0); --s-ta-3p: color-mix(in srgb, #0a64a8 18%, #f4ede0); --s-ta-cp: color-mix(in srgb, #d9a62e 25%, #f4ede0); }
+:where(.twod12-type) .twod12.acard, :where(.twod12-type) .application.twod12.twod12-actor .acard, :where(.twod12-type) .application.twod12.twod12-actor .twod12.chat, :where(.twod12-type) .twod12.acard .twod12, :where(.twod12-type) .application.twod12.twod12-actor .acard .twod12, :where(.twod12-type) .application.twod12.twod12-actor .twod12.chat .twod12, :where(.twod12-type) .application.twod12.twod12-actor .nb, :where(.twod12-type) .twod12.chat, :where(.twod12-type) .twod12.chat .twod12, :where(.twod12-type) .twod12.ckwin, :where(.twod12-type) .twod12.ckwin .twod12 { --c-smod: #b1a38b; }
+.twod12-type .application.classwin .cw-ttl img { border-radius: 2px; }
+.twod12-type .application.classwin .cw-head h1 small { font: 600 13px "Source Sans 3", sans-serif; letter-spacing: 0; text-transform: none; }
+.twod12-type .application.classwin { --cw-navy: #dfd2b6; --cw-navy2: #eae0c8; --cw-paper: #f4ede0; --cw-paper2: #eae0c8; --cw-card: #fbf7ee; --cw-ink: #2a241d; --cw-mut: #5d5446;
+  --cw-line: #cdb88a; --cw-acc: #7a5418; --cw-orange: #7a5418; --cw-chosen: #dfd2b6; --cw-band: #dfd2b6; --cw-head: #7a5418; font-family: "Source Sans 3", sans-serif; }
+.twod12-type .application.classwin .cw-head { border-bottom: 1px solid #8a6d3b; }
+.twod12-type .application.classwin .cw-head, .twod12-type .application.classwin .cw-head h1, .twod12-type .application.classwin .cw-head small, .twod12-type .application.classwin .cw-stats, .twod12-type .application.classwin .cw-stats b { color: #2a241d; }
+.twod12-type .application.classwin .cw-head h1 { font: 700 18px "Source Sans 3", sans-serif; letter-spacing: 0; }
+.twod12-type .application.classwin .cw-btn, .twod12-type .application.classwin .cw-seg button { border-radius: 2px; font-family: "Source Sans 3", sans-serif; }
+.twod12-type .application.classwin .cw-btn.primary, .twod12-type .application.classwin .cw-seg button[aria-pressed="true"] { background: #3b3128; border-color: #3b3128; color: #f4ede0; }
+.twod12-type .application.classwin .cw-btn { min-height: 28px; min-width: 84px; padding: 0 14px; }
+@scope (.theme-dark) to (.themed) {
+:where(:scope) .twod12.acard, :is(.twod12.acard):where(:scope), :where(:scope) .application.twod12.twod12-actor .acard, :is(.application.twod12.twod12-actor):where(:scope) .acard, :where(:scope) .application.twod12.twod12-actor .twod12.chat, :is(.application.twod12.twod12-actor):where(:scope) .twod12.chat, :where(:scope) .twod12.acard .twod12, :is(.twod12.acard):where(:scope) .twod12, :where(:scope) .application.twod12.twod12-actor .acard .twod12, :is(.application.twod12.twod12-actor):where(:scope) .acard .twod12, :where(:scope) .application.twod12.twod12-actor .twod12.chat .twod12, :is(.application.twod12.twod12-actor):where(:scope) .twod12.chat .twod12, :where(:scope) .application.twod12.twod12-actor .nb, :is(.application.twod12.twod12-actor):where(:scope) .nb, :where(:scope) .twod12.chat, :is(.twod12.chat):where(:scope), :where(:scope) .twod12.chat .twod12, :is(.twod12.chat):where(:scope) .twod12, :where(:scope) .twod12.ckwin, :is(.twod12.ckwin):where(:scope), :where(:scope) .twod12.ckwin .twod12, :is(.twod12.ckwin):where(:scope) .twod12 { --g-roll: #9be6e0; --g-requires: #88afde; --g-kind: #e0907b; --g-damage: #f0dc99; --g-keywords: #bdbbb7; --c-body: #ef8a96; --c-mind: #aec4f0; --c-instinct: #7fd49a; --c-appeal: #e6bd5a; --c-wmod: #f4a259; --c-pmod: #b794f6; --c-smod: #afbbc9; --c-bane: #e9807a; --c-boon: #83b8ed; --c-rally: #a3f2eb; --c-ap: #3b4cb8; --c-mv: #d9f2a3; }
+}
+@scope (.theme-dark) to (.themed) {
+:where(:scope) .twod12.sheet, :is(.twod12.sheet):where(:scope) { --sh-accent: #d6b53f; }
+:where(:scope) .twod12.acard, :is(.twod12.acard):where(:scope), :where(:scope) .application.twod12.twod12-actor .acard, :is(.application.twod12.twod12-actor):where(:scope) .acard, :where(:scope) .application.twod12.twod12-actor .twod12.chat, :is(.application.twod12.twod12-actor):where(:scope) .twod12.chat, :where(:scope) .twod12.acard .twod12, :is(.twod12.acard):where(:scope) .twod12, :where(:scope) .application.twod12.twod12-actor .acard .twod12, :is(.application.twod12.twod12-actor):where(:scope) .acard .twod12, :where(:scope) .application.twod12.twod12-actor .twod12.chat .twod12, :is(.application.twod12.twod12-actor):where(:scope) .twod12.chat .twod12, :where(:scope) .application.twod12.twod12-actor .nb, :is(.application.twod12.twod12-actor):where(:scope) .nb, :where(:scope) .twod12.chat, :is(.twod12.chat):where(:scope), :where(:scope) .twod12.chat .twod12, :is(.twod12.chat):where(:scope) .twod12, :where(:scope) .twod12.ckwin, :is(.twod12.ckwin):where(:scope), :where(:scope) .twod12.ckwin .twod12, :is(.twod12.ckwin):where(:scope) .twod12 { --g-roll: #9be6e0; --g-requires: #88afde; --g-kind: #e0907b; --g-damage: #f0dc99; --g-keywords: #bdbbb7; --c-body: #ef8a96; --c-mind: #aec4f0; --c-instinct: #7fd49a; --c-appeal: #e6bd5a; --c-wmod: #f4a259; --c-pmod: #b794f6; --c-smod: #b1a38b; --c-bane: #e9807a; --c-boon: #83b8ed; --c-rally: #a3f2eb; --c-ap: #3b4cb8; --c-mv: #d9f2a3; }
+}
+@scope (.theme-dark) to (.themed) {
+:where(:scope) .twod12.sheet, :is(.twod12.sheet):where(:scope) { --sh-accent: #d6b53f; }
+}
+@scope (.theme-dark) to (.themed) {
+:where(:scope) .classwin .cw-ttl img, :is(.classwin):where(:scope) .cw-ttl img { border: 1px solid #3a4c6b; }
+:where(:scope) .classwin .cw-head h1, :is(.classwin):where(:scope) .cw-head h1 { color: #fff; }
+:where(:scope) .classwin .cw-head h1 small, :is(.classwin):where(:scope) .cw-head h1 small { color: #c4cbd8; }
+:where(:scope) .classwin .cw-btn, :is(.classwin):where(:scope) .cw-btn { background: #28241d; }
+:where(:scope) .classwin .cw-btn.primary, :is(.classwin):where(:scope) .cw-btn.primary { color: #fff; }
+:where(:scope) .application.classwin .pw-step, :is(.application.classwin):where(:scope) .pw-step { border: 1px solid #8c7d63; }
+}
+@scope (.theme-dark) to (.themed) {
+:scope .application.classwin, :is(.application.classwin):scope { --cw-navy: #332c22; --cw-navy2: #28241d; --cw-paper: #1f1c18; --cw-paper2: #28241d; --cw-card: #28241d; --cw-ink: #ece3cf; --cw-mut: #b3a68e;
+  --cw-line: #4a4132; --cw-acc: #d2a75a; --cw-orange: #d2a75a; --cw-chosen: #332c22; --cw-band: #332c22; --cw-head: #d2a75a; color-scheme: dark; background: #1f1c18; color: #ece3cf; }
+:scope .application.classwin .cw-head, :is(.application.classwin):scope .cw-head { border-bottom: 1px solid #7a683f; color: #ece3cf; }
+:scope .application.classwin .cw-head h1, :is(.application.classwin):scope .cw-head h1, :scope .application.classwin .cw-head small, :is(.application.classwin):scope .cw-head small, :scope .application.classwin .cw-stats, :is(.application.classwin):scope .cw-stats, :scope .application.classwin .cw-stats b, :is(.application.classwin):scope .cw-stats b { color: #ece3cf; }
+:scope .application.classwin .cw-foot, :is(.application.classwin):scope .cw-foot { background: #28241d; border-top: 1px solid #7a683f; color: #b3a68e; }
+:scope .application.classwin .cw-btn, :is(.application.classwin):scope .cw-btn { background: transparent; color: #ece3cf; border: 1px solid #8c7d63; border-radius: 2px; }
+:scope .application.classwin .cw-btn.primary, :is(.application.classwin):scope .cw-btn.primary { background: #eadfc8; border-color: #eadfc8; color: #221d16; }
+}
+.theme-dark { --g-roll: #5fd3c8; --g-requires: #7db1f5; --g-kind: #f29272; --g-damage: #e8c25a; --g-keywords: #aeb0b5; --c-bane: #ff8f7a; --c-boon: #4cc3ff; --c-rally: #3fd8c4; --c-ap: #9aa7ff; --c-mv: #b9dc6a; }
+.theme-dark { --tw-strike: #ec8a55; }
+@scope (.theme-dark) to (.themed) {
+:scope .application.classwin .kw-bane, :is(.application.classwin):scope .kw-bane, :scope .application.classwin .kw-neg, :is(.application.classwin):scope .kw-neg { color: #f3a79e; }
+}
+.twod12-type :is(.twod12, .classwin, .application) :is(.kw-ap, .kw-guard, .kw-bane, .kw-boon, .kw-pos, .kw-neg, .kw-rally, .kw-mv, .at-body, .at-mind, .at-instinct, .at-appeal, .mod-weapon, .mod-power, .mod-signature) { color: inherit !important; }
+.theme-light { --g-roll: #1f7a73; --g-requires: #2c5f9e; --g-kind: #b4472a; --g-damage: #8a6a00; --g-keywords: #5c5a55; --c-bane: #b3261e; --c-boon: #0b5cad; --c-rally: #0a6b62; --c-ap: #3b4cb8; --c-mv: #4d6b0a; --tw-strike: #c25a28; }
+.twod12-type :is(.twod12, .twod12-pickbar) button > i { margin-right: 0; margin-inline-end: 0; line-height: 1; }
+.twod12-type .twod12-pickbar .lb-opt, .twod12-type .twod12.iwin .iw-seg button, .twod12-type .twod12.iwin .iw-ib, .twod12-type .twod12.iwin .iw-step button, .twod12-type .twod12.iwin .iw-btn2, .twod12-type .twod12.iwin .iw-stackbtn, .twod12-type .twod12.iwin .iw-attrs button, .twod12-type .twod12.iwin .iw-gmall, .twod12-type .twod12.iwin .iw-go, .twod12-type .twod12-height .hc-row button, .twod12-type .twod12-areaheight .ah-seg button, .twod12-type .twod12-areaheight .ah-btn, .twod12-type .application.classwin .cw-btn, .twod12-type .application.classwin .cw-seg button, .twod12-type .twod12.chat .applyrow button, .twod12-type .twod12.chat .dbtns button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; line-height: 1; box-sizing: border-box; }
+
+/* ---- styles/tokens.css (the rules that can match this page) ---- */
+:root,
+.theme-dark { --ui-bg: #16110e;
+  --ui-panel: #1f1813;
+  --ui-panel-2: #282019;
+  --ui-band: #32271e;
+  --ui-hover: rgba(239, 230, 213, 0.06);
+  --ui-border: #56432c;
+  --ui-hairline: rgba(168, 133, 64, 0.28);
+  --ui-rule-gold: #a88540;
+  --ui-rule-inner: rgba(168, 133, 64, 0.24);
+
+  
+  --ui-ink: #efe6d5;
+  --ui-mute: #b8a589;
+  --ui-faint: #98866c;
+  --ui-gold: #d1ad62;
+  --ui-chev: #f5ecd8;
+  --ui-ok-ink: #8fd1a8;
+  --ui-warn-border: #b87a38;
+  --ui-warn-bg: rgba(184, 122, 56, 0.12);
+  --ui-warn-ink: #e8c391;
+
+  
+  --ui-btn-primary-bg: #7d5b1f;
+  --ui-btn-primary-hover: #916a24;
+  --ui-btn-primary-ink: #f5ecd8;
+  --ui-btn-secondary-bg: #32271e;
+  --ui-btn-secondary-hover: #3f3126;
+  --ui-btn-secondary-border: #665036;
+  --ui-btn-rx-bg: #523466;
+  --ui-btn-rx-hover: #63407a;
+  --ui-btn-rx-border: #6e4a87;
+  --ui-btn-ok-bg: #316949;
+  --ui-btn-ok-hover: #3d7d58;
+  --ui-btn-danger-bg: #8c332d;
+  --ui-btn-danger-hover: #a13c35;
+  --ui-btn-ink-light: #f5ecd8;
+
+  
+  --ui-ap: #3b6396;
+  --ui-ap-ink: #9ebee8;
+  --ui-pip-empty-bg: #130e0b;
+  --ui-pip-empty-border: #8a7558;
+  --ui-strike-bg: #b55447;
+  --ui-strike-border: #d17062;
+
+  --ui-guard-bg: #26394f;
+  --ui-guard-border: #4a6e96;
+  --ui-guard-ink: #c2dbf5;
+
+  --ui-vig: #9e423c;
+  --ui-vig-ink: #e0968f;
+  --ui-res: #5976a8;
+  --ui-res-ink: #b2c8ed;
+
+  --ui-boon: #9ebee8;
+  --ui-bane: #e0968f;
+
+  
+  --ui-t1-bg: #9a5d1c;
+  --ui-t1-tint: rgba(154, 93, 28, 0.24);
+  --ui-t1-ink: #f5ecd8;
+
+  --ui-t2-bg: #21634a;
+  --ui-t2-tint: rgba(33, 99, 74, 0.24);
+  --ui-t2-ink: #f5ecd8;
+
+  --ui-t3-bg: #275585;
+  --ui-t3-tint: rgba(39, 85, 133, 0.26);
+  --ui-t3-ink: #f5ecd8;
+
+  --ui-crit-bg: #85611a;
+  --ui-crit-border: #c9a14a;
+  --ui-crit-tint: rgba(133, 97, 26, 0.24);
+  --ui-crit-ink: #f5ecd8;
+
+  
+  --ui-fq-atwill: #4f7d32;
+  --ui-fq-round: #356496;
+  --ui-fq-turn: #247878;
+  --ui-fq-encounter: #943b36;
+  --ui-fq-daily: #5b4387;
+
+  
+  --ui-rk-minion: #4d545c;
+  --ui-rk-grunt: #4b5a26;
+  --ui-rk-standard: #75271b;
+  --ui-rk-elite: #523466;
+
+  
+  --ui-rx-bg: rgba(82, 52, 102, 0.22);
+
+
+  
+  --ui-font-display: "Source Serif 4", Georgia, "Palatino Linotype", serif;
+  --ui-font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-radius-sm: 2px;
+  --ui-radius-md: 3px;
+  --ui-radius-lg: 4px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+
+  
+  --s-pg: var(--ui-panel);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-boon: var(--ui-boon);
+  --s-bane: var(--ui-bane);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+  --s-rk-minion: var(--ui-rk-minion);
+  --s-rk-grunt: var(--ui-rk-grunt);
+  --s-rk-standard: var(--ui-rk-standard);
+  --s-rk-elite: var(--ui-rk-elite);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint); }
+.theme-light { --ui-bg: #e8ddc6;
+  --ui-panel: #f4ebd8;
+  --ui-panel-2: #e7d9ba;
+  --ui-band: #dacaa1;
+  --ui-hover: rgba(36, 25, 15, 0.06);
+  --ui-border: #9c814c;
+  --ui-hairline: rgba(125, 91, 31, 0.28);
+  --ui-rule-gold: #78571e;
+  --ui-rule-inner: rgba(120, 87, 30, 0.24);
+
+  
+  --ui-ink: #24190f;
+  --ui-mute: #594631;
+  --ui-faint: #715c44;
+  --ui-gold: #735016;
+  --ui-chev: #24190f;
+  --ui-ok-ink: #1e5e44;
+  --ui-warn-border: #9e5c14;
+  --ui-warn-bg: rgba(158, 92, 20, 0.12);
+  --ui-warn-ink: #6e3c09;
+
+  
+  --ui-btn-primary-bg: #7d5b1f;
+  --ui-btn-primary-hover: #916a24;
+  --ui-btn-primary-ink: #f7f0e0;
+  --ui-btn-secondary-bg: #e7d9ba;
+  --ui-btn-secondary-hover: #dacaa1;
+  --ui-btn-secondary-border: #8c703c;
+  --ui-btn-rx-bg: #4d2f61;
+  --ui-btn-rx-hover: #3f2552;
+  --ui-btn-rx-border: #66427d;
+  --ui-btn-ok-bg: #26593b;
+  --ui-btn-ok-hover: #1d472e;
+  --ui-btn-danger-bg: #852b25;
+  --ui-btn-danger-hover: #6e221d;
+  --ui-btn-ink-light: #f4ebd8;
+
+  
+  --ui-ap: #2b5080;
+  --ui-ap-ink: #244775;
+  --ui-pip-empty-bg: #d9c9a8;
+  --ui-pip-empty-border: #785f3a;
+  --ui-strike-bg: #94332a;
+  --ui-strike-border: #a83c32;
+
+  --ui-guard-bg: #d3e1ef;
+  --ui-guard-border: #54779c;
+  --ui-guard-ink: #1b3b5e;
+
+  --ui-vig: #8a322c;
+  --ui-vig-ink: #7d2923;
+  --ui-res: #355285;
+  --ui-res-ink: #2a4473;
+
+  --ui-boon: #244775;
+  --ui-bane: #852b25;
+
+  
+  --ui-t1-bg: #9e5c14;
+  --ui-t1-tint: rgba(158, 92, 20, 0.16);
+  --ui-t1-ink: #f7f0e0;
+
+  --ui-t2-bg: #1e5e44;
+  --ui-t2-tint: rgba(30, 94, 68, 0.16);
+  --ui-t2-ink: #f7f0e0;
+
+  --ui-t3-bg: #214e7d;
+  --ui-t3-tint: rgba(33, 78, 125, 0.16);
+  --ui-t3-ink: #f7f0e0;
+
+  --ui-crit-bg: #8a6214;
+  --ui-crit-border: #b88a28;
+  --ui-crit-tint: rgba(138, 98, 20, 0.18);
+  --ui-crit-ink: #f7f0e0;
+
+  
+  --ui-fq-atwill: #3f6626;
+  --ui-fq-round: #265280;
+  --ui-fq-turn: #1b6363;
+  --ui-fq-encounter: #852e29;
+  --ui-fq-daily: #563e8a;
+
+  --ui-rx-bg: rgba(77, 47, 97, 0.11);
+
+
+  
+  --s-pg: var(--ui-panel);
+  --s-pg-2: var(--ui-panel-2);
+  --s-band: var(--ui-band);
+  --s-rule: var(--ui-rule-gold);
+  --s-hair: var(--ui-border);
+  --s-ink: var(--ui-ink);
+  --s-mute: var(--ui-mute);
+  --s-faint: var(--ui-faint);
+  --s-gold: var(--ui-gold);
+  --s-stamp: var(--ui-btn-primary-bg);
+  --s-stamp-ink: var(--ui-btn-primary-ink);
+  --s-stamp-hover: var(--ui-btn-primary-hover);
+  --s-vig: var(--ui-vig-ink);
+  --s-res: var(--ui-res-ink);
+  --s-boon: var(--ui-boon);
+  --s-bane: var(--ui-bane);
+  --s-fq-atwill: var(--ui-fq-atwill);
+  --s-fq-round: var(--ui-fq-round);
+  --s-fq-turn: var(--ui-fq-turn);
+  --s-fq-encounter: var(--ui-fq-encounter);
+  --s-fq-daily: var(--ui-fq-daily);
+  --s-ta-1: var(--ui-t1-bg);
+  --s-ta-2: var(--ui-t2-bg);
+  --s-ta-3: var(--ui-t3-bg);
+  --s-ta-c: var(--ui-crit-bg);
+  --s-ta-cr: var(--ui-crit-border);
+  --s-ta-ci: var(--ui-crit-ink);
+  --s-ta-1p: var(--ui-t1-tint);
+  --s-ta-2p: var(--ui-t2-tint);
+  --s-ta-3p: var(--ui-t3-tint);
+  --s-ta-cp: var(--ui-crit-tint); }
+
+/* ---- styles/primitives.css (the rules that can match this page) ---- */
+
+/* ---- styles/cards-chat.css (the rules that can match this page) ---- */
+
+/* ---- styles/stack.css (the rules that can match this page) ---- */
+
+/* ---- styles/items-dialogs.css (the rules that can match this page) ---- */
+.twod12-type .twod12.rolldlg,
+.twod12-type .twod12.rolldlg .window-content { background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+  --cc-bg: var(--ui-panel);
+  --cc-line: var(--ui-border);
+  --cc-ink: var(--ui-ink);
+  --cc-mute: var(--ui-mute);
+  --cc-panel: var(--ui-band);
+  --cc-gold: var(--ui-gold);
+  --cc-gline: var(--ui-border);
+  --cc-vig: var(--ui-vig-ink);
+  --cc-res: var(--ui-res-ink);
+  --cc-btn: var(--ui-btn-primary-bg);
+  --cc-btn2: var(--ui-btn-secondary-border);
+  --rd-box: var(--ui-panel-2);
+  --rd-boxline: var(--ui-border);
+  --rd-buff: var(--ui-t2-bg);
+  --rd-debuff: var(--ui-t1-bg);
+  --rd-label: var(--ui-mute);
+  --rd-boon: var(--ui-boon);
+  --rd-bane: var(--ui-bane); }
+.twod12-type .twod12.rolldlg .window-header { background: var(--ui-band);
+  color: var(--ui-ink);
+  border-bottom: 1px solid var(--ui-rule-gold); }
+.twod12-type .twod12.rolldlg .window-header button { color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rd-body { flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+  gap: 8px; }
+.twod12-type .twod12.rolldlg .rd-body > .rd-card + * { margin-top: 8px; }
+.twod12-type .twod12.rolldlg .rd-card { background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ui-border);
+  border-radius: 0;
+  padding: 0 0 7px;
+  margin: 0;
+  font: 400 12.5px/1.38 var(--ui-font-body);
+  color: var(--ui-ink);
+  font-variant-numeric: lining-nums tabular-nums; }
+.twod12-type .twod12.rolldlg .rdc-head { display: flex;
+  align-items: baseline;
+  gap: 0 10px;
+  background: transparent;
+  border: 0;
+  margin: 0 0 2px;
+  padding: 0; }
+.twod12-type .twod12.rolldlg .rdc-head .rd-name { flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rdc-l { display: block;
+  margin: 2.5px 0; }
+.twod12-type .twod12.rolldlg .rdc-l > b,
+.twod12-type .twod12.rolldlg .rdc-grid b { display: inline;
+  font-weight: 700;
+  color: var(--ui-gold); }
+.twod12-type .twod12.rolldlg .rdc-l > b::after { content: ": "; }
+.twod12-type .twod12.rolldlg .rdc-l > span { display: inline; }
+.twod12-type .twod12.rolldlg { --c-body: var(--ui-vig-ink); --c-mind: var(--ui-res-ink); }
+.twod12-type .twod12.rolldlg .rdc-l small { font-weight: 400; color: var(--ui-mute); }
+.twod12-type .twod12.rolldlg .rd-step { color: var(--ui-gold); font-size: 12.5px; margin-top: 4px; }
+.twod12-type .twod12.rolldlg .rdc-tiers { margin: 6px 0;
+  border-top: 1px solid var(--ui-hairline);
+  border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier { display: grid;
+  grid-template-columns: 5.1rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 4px 6px 4px 8px;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  background: transparent; }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier + .rdc-l.rdc-tier { border-top: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier > b { display: block;
+  font-family: var(--ui-font-display);
+  font-variant: small-caps;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier > b::after { content: none; }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier > span { display: block;
+  min-width: 0; }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier.t1 { border-left-color: var(--ui-t1-bg); }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier.t2 { border-left-color: var(--ui-t2-bg); }
+.twod12-type .twod12.rolldlg .rdc-l.rdc-tier.t3 { border-left-color: var(--ui-t3-bg); }
+.twod12-type .twod12.rolldlg .rdc-l.forced { outline: 1.5px solid var(--ui-rule-gold); }
+.twod12-type .twod12.rolldlg .rd-roll { background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px; }
+.twod12-type .twod12.rolldlg .rd-res { margin-top: 10px;
+  padding: 7px 9px;
+  border-left: 3px solid var(--ui-rule-gold);
+  background: var(--ui-panel); }
+.twod12-type .twod12.rolldlg .rd-rline + .rd-rline { margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.rolldlg .rd-sum { display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0 11px;
+  min-width: 0;
+  padding: 0 0 4px;
+  white-space: nowrap; }
+.twod12-type .twod12.rolldlg .rd-term { flex: none; }
+.twod12-type .twod12.rolldlg .rd-term > b { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rd-term > b.up { color: var(--ui-boon); }
+.twod12-type .twod12.rolldlg .rd-term > b.down { color: var(--ui-bane); }
+.twod12-type .twod12.rolldlg .rd-term small { display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--ui-mute); }
+.twod12-type .twod12.rolldlg .rd-term.give { flex: 0 1 auto; min-width: 30px; overflow: hidden; }
+.twod12-type .twod12.rolldlg .rd-term.give.wide { min-width: 52px; }
+.twod12-type .twod12.rolldlg .rd-term.tot { margin-left: auto; }
+.twod12-type .twod12.rolldlg .rd-res .rd-ladder { display: flex; }
+.twod12-type .twod12.rolldlg .rd-res .rd-ladder .rd-lseg { flex: 1 1 0; justify-content: center; }
+.twod12-type .twod12.rolldlg .rd-sym { width: 10px;
+  height: 9.5px;
+  fill: currentColor;
+  flex: none;
+  transform: none; }
+.twod12-type .twod12.rolldlg .rd-sym.boon,
+.twod12-type .twod12.rolldlg .rd-sym.fav { color: var(--ui-boon); }
+.twod12-type .twod12.rolldlg .rd-sym.bane,
+.twod12-type .twod12.rolldlg .rd-sym.doom { color: var(--ui-bane); }
+.twod12-type .twod12.rolldlg .rd-chev { width: 10px;
+  height: 10px;
+  fill: currentColor;
+  color: var(--ui-chev);
+  flex: none;
+  transition: transform 0.14s ease; }
+.twod12-type .twod12.rolldlg .rd-dcin { display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap; }
+.twod12-type .twod12.rolldlg .rd-dcin input { width: 44px;
+  height: 24px;
+  padding: 0 4px;
+  margin: 0;
+  text-align: center;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-sm); }
+.twod12-type .twod12.rolldlg .rd-ladder { border-radius: var(--ui-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--ui-border); }
+.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lseg { flex-direction: row;
+  padding: 2px 5px;
+  line-height: 1.3;
+  font-size: 10.5px; }
+.twod12-type .twod12.rolldlg .rd-ladder.one .rd-lpct { font-weight: 700; }
+.twod12-type .twod12.rolldlg .rd-lseg.t1 { background: var(--ui-t1-bg); color: var(--ui-t1-ink); }
+.twod12-type .twod12.rolldlg .rd-lseg.t2 { background: var(--ui-t2-bg); color: var(--ui-t2-ink); }
+.twod12-type .twod12.rolldlg .rd-lseg.t3 { background: var(--ui-t3-bg); color: var(--ui-t3-ink); }
+.twod12-type .twod12.rolldlg .rd-bar { display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--ui-panel);
+  border-top: 1px solid var(--ui-border);
+  padding: 7px 12px;
+  gap: 8px; }
+.twod12-type .twod12.rolldlg .rd-foot-live { font-size: 12px;
+  color: var(--ui-ink);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0; }
+.twod12-type .twod12.rolldlg .rd-foot-live b { color: var(--ui-ink); font-weight: 700; }
+.twod12-type .twod12.rolldlg .rd-bar-act { display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: none; }
+.twod12-type .twod12.rolldlg .rd-mode,
+.twod12-type .twod12.rolldlg select { background: var(--ui-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  height: 26px;
+  max-width: 118px;
+  padding: 2px 6px;
+  font-size: 11.5px; }
+.twod12-type .twod12.rolldlg select option { background: var(--ui-panel);
+  color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rd-bar .rd-go,
+.twod12-type .twod12.rolldlg button.primary { flex: 0 0 auto;
+  height: 27px;
+  padding: 0 15px;
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  box-shadow: none;
+  background-image: none;
+  font-family: var(--ui-font-body);
+  font-variant: normal;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em; }
+.twod12-type .twod12.rolldlg .rd-bar .rd-go:hover:not(:disabled),
+.twod12-type .twod12.rolldlg button.primary:hover:not(:disabled) { background: var(--ui-btn-primary-hover);
+  color: var(--ui-btn-primary-ink); }
+.twod12-type .application.ckwin .window-content { background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important; }
+.twod12-type .application.ckwin .cw-head { background: var(--ui-band) !important;
+  border-top: 1px solid var(--ui-rule-gold) !important;
+  border-bottom: 1px solid var(--ui-border) !important; }
+.twod12-type .application.ckwin .cw-head h1 { font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.04em !important; }
+.twod12-type .application.ckwin .ck-head .cw-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.twod12-type .application.ckwin .ck-por { width: 32px; height: 32px; object-fit: cover; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); flex: none; }
+.twod12-type .application.ckwin .ck-sub { font-size: 11.5px; color: var(--ui-mute); margin-top: 1px; }
+.twod12-type .application.ckwin .ck-attr { --ac: var(--ui-gold);
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid var(--ac);
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in srgb, var(--ac) 14%, var(--ui-panel));
+  color: var(--ui-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap; }
+.twod12-type .application.ckwin .ck-attr.a-body { --ac: var(--ui-vig-ink); }
+.twod12-type .application.ckwin .ck-attr.a-appeal { --ac: var(--ui-gold); }
+.twod12-type .application.ckwin .ck-attr.a-instinct { --ac: var(--ui-ok-ink); }
+.twod12-type .application.ckwin .ck-attr b { color: var(--ac); font-weight: 800; margin-left: 2px; }
+.twod12-type .application.ckwin .ck-body { display: flex; flex-direction: column; gap: 9px; padding: 10px 12px; }
+.twod12-type .application.ckwin .ck-hero { display: flex; flex-direction: column; gap: 4px; padding: 7px 10px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: var(--ui-panel-2); }
+.twod12-type .application.ckwin .ck-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.twod12-type .application.ckwin .ck-formula { font: 700 15px/1.2 var(--ui-font-body); color: var(--ui-ink); font-variant-numeric: lining-nums tabular-nums; }
+.twod12-type .application.ckwin .ck-breakdown { font-size: 11.5px; line-height: 1.35; color: var(--ui-mute); font-variant-numeric: lining-nums tabular-nums; }
+.twod12-type .application.ckwin .ck-state { font-size: 11px; font-weight: 700; padding: 2px 6px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); white-space: nowrap; }
+.twod12-type .application.ckwin .ck-state.favored { color: var(--ui-boon); border-color: var(--ui-boon); }
+.twod12-type .application.ckwin .ck-state.doomed { color: var(--ui-bane); border-color: var(--ui-bane); }
+.twod12-type .application.ckwin .ck-state.cancel { color: var(--ui-mute); }
+.twod12-type .application.ckwin .ck-steppers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.twod12-type .application.ckwin .ck-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); background: var(--ui-panel-2); font-size: 12px; font-weight: 600; color: var(--ui-mute); }
+.twod12-type .application.ckwin .ck-field input { width: 44px; height: 22px; text-align: center; border: 0; background: transparent; color: var(--ui-ink); font-weight: 700; }
+.twod12-type .application.ckwin .ck-bbrow { display: flex; flex-wrap: wrap; gap: 5px; }
+.twod12-type .application.ckwin .ck-bb { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: auto; min-height: 28px; box-sizing: border-box; padding: 4px 8px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); font: 600 12px/1.2 var(--ui-font-body); cursor: pointer; }
+.twod12-type .application.ckwin .ck-bb:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+.twod12-type .application.ckwin .ck-bb.boon.on { background: color-mix(in srgb, var(--ui-ap) 26%, var(--ui-panel)); border-color: var(--ui-boon); color: var(--ui-boon); }
+.twod12-type .application.ckwin .ck-bb.bane.on { background: color-mix(in srgb, var(--ui-vig) 26%, var(--ui-panel)); border-color: var(--ui-bane); color: var(--ui-bane); }
+.twod12-type .application.ckwin .ck-row { display: flex; flex-direction: column; gap: 4px; }
+.twod12-type .application.ckwin .ck-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ui-mute); }
+.twod12-type .application.ckwin .ck-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.twod12-type .application.ckwin .ck-chip { display: inline-flex; align-items: center; gap: 4px; height: auto; min-height: 24px; box-sizing: border-box; padding: 3px 7px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); background: var(--ui-panel-2); color: var(--ui-mute); font-size: 11.5px; line-height: 1.25; cursor: pointer; }
+.twod12-type .application.ckwin .ck-chip.boon.on { border-color: var(--ui-boon); color: var(--ui-boon); background: color-mix(in srgb, var(--ui-ap) 20%, var(--ui-panel)); }
+.twod12-type .application.ckwin .ck-chip.bane.on { border-color: var(--ui-bane); color: var(--ui-bane); background: color-mix(in srgb, var(--ui-vig) 20%, var(--ui-panel)); }
+.twod12-type .application.ckwin .ck-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.twod12-type .application.ckwin .ck-tier { padding: 5px 7px; border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: var(--ui-panel-2); font-size: 11.5px; }
+.twod12-type .application.ckwin .ck-tier.t1 { border-top-color: var(--ui-t1-bg); }
+.twod12-type .application.ckwin .ck-tier.t2 { border-top-color: var(--ui-t2-bg); }
+.twod12-type .application.ckwin .ck-tier.t3 { border-top-color: var(--ui-t3-bg); }
+.twod12-type .application.ckwin .ck-thead { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; color: var(--ui-ink); }
+.twod12-type .application.ckwin .ck-pct { font-size: 10.5px; font-weight: 700; color: var(--ui-mute); }
+.twod12-type .application.ckwin .ck-tbody { margin-top: 3px; font-size: 11px; color: var(--ui-mute); line-height: 1.3; }
+.twod12-type .application.ckwin .ck-notes { padding: 6px 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); background: var(--ui-panel-2); font-size: 11.5px; color: var(--ui-mute); }
+.twod12-type .application.ckwin .ck-notes ul { margin: 3px 0 0; padding-left: 16px; }
+.twod12-type .application.classwin .window-content,
+.twod12-type .application.pickwin .window-content { background: var(--ui-panel) !important;
+  color: var(--ui-ink) !important;
+  font-family: var(--ui-font-body); }
+.twod12-type .application.classwin .cw-head,
+.twod12-type .application.pickwin .cw-head { background: var(--ui-band) !important;
+  border-top: 1px solid var(--ui-rule-gold) !important;
+  border-bottom: 1px solid var(--ui-border) !important; }
+.twod12-type .application.classwin .cw-head h1,
+.twod12-type .application.pickwin .cw-head h1 { font-family: var(--ui-font-display) !important;
+  font-variant: small-caps !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ui-ink) !important; }
+.twod12-type .application.classwin .cw-btn.primary,
+.twod12-type .application.classwin .cw-seg button[aria-pressed="true"],
+.twod12-type .application.pickwin .cw-btn.primary { background: var(--ui-btn-primary-bg) !important;
+  border-color: var(--ui-btn-primary-bg) !important;
+  color: var(--ui-btn-primary-ink) !important;
+  box-shadow: none !important;
+  border-radius: var(--ui-radius-sm) !important; }
+.twod12-type .application.classwin .cw-btn.primary:hover:not(:disabled),
+.twod12-type .application.pickwin .cw-btn.primary:hover:not(:disabled) { background: var(--ui-btn-primary-hover) !important;
+  color: var(--ui-btn-primary-ink) !important; }
+.twod12-type .application.pickwin.pw-compact .cw-head { padding: 8px 12px; }
+.twod12-type .application.pickwin.pw-compact .cw-body { padding: 10px 12px; }
+.twod12-type .application.pickwin.pw-compact .cw-foot { padding: 8px 12px; }
+.twod12-type .twod12.rolldlg .rd-cimg { flex: none; width: 28px; height: 28px; object-fit: cover; border: 1px solid var(--ui-border); border-radius: 50%; }
+.twod12-type .twod12.rolldlg .rd-bar .rd-foot-live { flex: 1; overflow: hidden; text-overflow: ellipsis; color: var(--ui-mute); }
+.twod12-type .twod12.rolldlg .rd-ledger { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.twod12-type .twod12.rolldlg .rd-gh { display: flex;
+  align-items: baseline;
+  gap: 7px;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--ui-rule-gold);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ui-ink);
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer; }
+.twod12-type .twod12.rolldlg .rd-gh:hover { background: var(--ui-hover); }
+.twod12-type .twod12.rolldlg .rd-gh:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .twod12.rolldlg .rd-gh[aria-expanded="true"] .rd-chev { transform: rotate(90deg); color: var(--ui-gold); }
+.twod12-type .twod12.rolldlg .rd-gh > b { font-size: 13.5px; flex: none; }
+.twod12-type .twod12.rolldlg .rd-gd { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ui-mute); font-size: 12px; }
+.twod12-type .twod12.rolldlg .rd-gh[aria-expanded="false"] .rd-gd { color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rd-addrow { display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.rolldlg .rd-addrow .rd-qb { display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 7px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-panel);
+  box-shadow: none;
+  color: var(--ui-ink);
+  font: 600 11.5px/22px var(--ui-font-body);
+  white-space: nowrap;
+  cursor: pointer; }
+.twod12-type .twod12.rolldlg .rd-addrow .rd-qb:hover:not(:disabled) { background: var(--ui-panel-2); border-color: var(--ui-rule-gold); }
+.twod12-type .twod12.rolldlg .rd-addrow .rd-qb:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .twod12.rolldlg .rd-addrow .rd-qb[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-rule-gold); color: var(--ui-btn-primary-ink); }
+.twod12-type .twod12.rolldlg .rd-addrow .rd-qb.rd-qb-num { width: 32px; justify-content: center; padding: 0; }
+.twod12-type .twod12.rolldlg .rd-step { display: inline-flex; flex: none; }
+.twod12-type .twod12.rolldlg .rd-step .rd-qb:first-child { border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm); }
+.twod12-type .twod12.rolldlg .rd-step .rd-mn { width: 20px; justify-content: center; padding: 0; border-left: 0; border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0; }
+.twod12-type .twod12.rolldlg .rd-step .rd-mn:disabled { color: var(--ui-faint); cursor: default; }
+.twod12-type .twod12.rolldlg .rd-n { display: inline-block; width: 1.4em; text-align: right; font-weight: 700; }
+.twod12-type .twod12.rolldlg .rd-n.flat { width: 2em; text-align: left; font-size: 12px; }
+.twod12-type .twod12.rolldlg .rd-n.z { color: var(--ui-faint); font-weight: 400; }
+.twod12-type .twod12.rolldlg .rd-line { display: block; padding: 4px 0; border-bottom: 1px solid var(--ui-hairline); font-size: 13px; line-height: 18px; }
+.twod12-type .twod12.rolldlg .rd-ltog { display: grid;
+  grid-template-columns: 16px 88px minmax(0, 1fr);
+  gap: 0 8px;
+  align-items: start;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  text-align: left; }
+.twod12-type .twod12.rolldlg button.rd-ltog { cursor: pointer; }
+.twod12-type .twod12.rolldlg button.rd-ltog:hover { background: var(--ui-hover); }
+.twod12-type .twod12.rolldlg .rd-ltog:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .twod12.rolldlg .rd-box { position: relative; width: 12px; height: 12px; margin-top: 3px; border: 1.5px solid var(--ui-mute); border-radius: 2px; }
+.twod12-type .twod12.rolldlg .rd-line.on .rd-box,
+.twod12-type .twod12.rolldlg .rd-line.less .rd-box { background: var(--ui-btn-primary-bg); border-color: var(--ui-rule-gold); }
+.twod12-type .twod12.rolldlg .rd-line.on .rd-box::after,
+.twod12-type .twod12.rolldlg .rd-line.less .rd-box::after { content: ""; position: absolute; left: 3px; top: 0; width: 3.5px; height: 7px; border: solid var(--ui-btn-primary-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.twod12-type .twod12.rolldlg .rd-line.na .rd-box { border: 0; }
+.twod12-type .twod12.rolldlg .rd-line.na .rd-box::after { content: "–"; position: absolute; left: 2px; top: -4px; color: var(--ui-faint); font-weight: 700; }
+.twod12-type .twod12.rolldlg .rd-line.na .rd-ltog.force .rd-box { border: 1.5px solid var(--ui-faint); }
+.twod12-type .twod12.rolldlg .rd-line.na .rd-ltog.force .rd-box::after { content: none; }
+.twod12-type .twod12.rolldlg .rd-amt { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-type .twod12.rolldlg .rd-amt.up { color: var(--ui-boon); }
+.twod12-type .twod12.rolldlg .rd-amt.down { color: var(--ui-bane); }
+.twod12-type .twod12.rolldlg .rd-lname { font-weight: 600; }
+.twod12-type .twod12.rolldlg .rd-lsrc { color: var(--ui-mute); font-size: 12px; }
+.twod12-type .twod12.rolldlg .rd-l2 { display: block; margin-left: 120px; color: var(--ui-mute); font-size: 12px; line-height: 17px; }
+.twod12-type .twod12.rolldlg .rd-line.off .rd-amt,
+.twod12-type .twod12.rolldlg .rd-line.off .rd-lname,
+.twod12-type .twod12.rolldlg .rd-line.choice .rd-amt { text-decoration: line-through; color: var(--ui-mute); }
+.twod12-type .twod12.rolldlg .rd-line.choice .rd-lname { color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rd-line.na .rd-amt,
+.twod12-type .twod12.rolldlg .rd-line.na .rd-lname,
+.twod12-type .twod12.rolldlg .rd-line.na .rd-lsrc { color: var(--ui-faint); }
+.twod12-type .twod12.rolldlg .rd-line.na .rd-l2,
+.twod12-type .twod12.rolldlg .rd-line.less .rd-l2 { color: var(--ui-warn-ink); }
+.twod12-type .twod12.rolldlg .rd-l2 { position: relative; }
+.twod12-type .twod12.rolldlg .rd-l2in { display: block; max-height: 34px; overflow: hidden; }
+.twod12-type .twod12.rolldlg .rd-l2.open .rd-l2in { max-height: none; }
+.twod12-type .twod12.rolldlg .rd-l2.cut .rd-l2in { -webkit-mask-image: linear-gradient(180deg, currentColor 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, currentColor 45%, transparent 100%); }
+.twod12-type .twod12.rolldlg .rd-more { display: none; }
+.twod12-type .twod12.rolldlg .rd-l2.cut .rd-more { display: inline;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0 4px;
+  background: var(--ui-panel);
+  color: var(--ui-gold);
+  font-size: 11px;
+  font-weight: 700; }
+.twod12-type .twod12.rolldlg .rd-l2.cut,
+.twod12-type .twod12.rolldlg .rd-l2.open { cursor: pointer; }
+.twod12-type .twod12.rolldlg .rd-l2:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+
+/* ---- styles/actor-sheets.css (the rules that can match this page) ---- */
+
+/* ---- styles/hud.css (the rules that can match this page) ---- */
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar button.lb-cr:disabled :is(img, .n) { opacity: .45; }
+
+/* ---- styles/chrome.css (the rules that can match this page) ---- */
+.t12-set-root,
+:is(section, div):has(> .t12-set-root) { min-width: 0;
+  max-width: 100%; }
+
+/* ---- styles/overlays.css (the rules that can match this page) ---- */
+.twod12-linebar button.lb-cr:disabled :is(img, .n) { opacity: .45; }
+
+/* ==========================================================================================================
+   3. THE MOCKUP'S PAGE (the picker, the two columns). Not part of either window.
+   ========================================================================================================== */
+body.theme-dark { --pg: #100d0a; --pg-ink: #efe6d5; --pg-mute: #b8a589; --pg-line: #56432c; --pg-panel: #1f1813; --pg-scene: #2a2622; --pg-gold: #d1ad62; }
+body.theme-light { --pg: #e9e0cc; --pg-ink: #2a241d; --pg-mute: #5d5446; --pg-line: #cdb88a; --pg-panel: #f4ede0; --pg-scene: #b9ad92; --pg-gold: #7a5418; }
+body { background: var(--pg); color: var(--pg-ink); }
+.pg { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+.pg-top { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.pg-top h1 { flex: 1; margin: 0; font: 700 24px/1.2 "Source Serif 4", Georgia, serif; }
+.pg-lead { max-width: 78ch; margin: 0 0 14px; color: var(--pg-mute); }
+.pg-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.pg-pick > span { width: 76px; flex: none; color: var(--pg-mute); font-size: 13px; }
+.pg-btn { height: 28px; padding: 0 10px; border: 1px solid var(--pg-line); border-radius: 3px; background: var(--pg-panel); color: var(--pg-ink); font: 600 13px/26px "Source Sans 3", sans-serif; cursor: pointer; }
+.pg-btn[aria-pressed="true"] { border-color: var(--pg-gold); box-shadow: inset 0 -2px 0 var(--pg-gold); }
+.pg-btn:focus-visible { outline: 2px solid var(--pg-gold); outline-offset: 1px; }
+.pg-note { max-width: 96ch; margin: 10px 0 14px; padding: 8px 12px; border-left: 3px solid var(--pg-gold); background: var(--pg-panel); font-size: 13.5px; }
+.pg-note b { font-weight: 700; }
+.pg-stage { display: flex; align-items: flex-start; gap: 28px; padding: 22px; background: var(--pg-scene); overflow-x: auto; }
+.pg-col { flex: none; }
+.pg-col > h2 { margin: 0 0 10px; font: 600 13px/1.3 "Source Sans 3", sans-serif; color: #efe6d5; }
+body.theme-light .pg-col > h2 { color: #2a241d; }
+.pg-col > h2 small { font-weight: 400; opacity: 0.8; }
+.pg-foot { max-width: 96ch; margin-top: 14px; color: var(--pg-mute); font-size: 13px; }
+/* ==========================================================================================================
+   4. NEW FOR THE PROPOSAL (everything else the proposal draws is items-dialogs.css's .rolldlg rules, untouched).
+      In the build these few rules go to items-dialogs.css, section 2, in place of the .ck-* rules.
+   ========================================================================================================== */
+.twod12-type .twod12.rolldlg.ckd .window-content { padding: 0; }
+.twod12-type .twod12.rolldlg.ckd .rd { display: flex; flex-direction: column; min-height: 0; }
+/* the roller, at the right of the name line (where the Action card writes its cost): the token image and the name */
+.twod12-type .twod12.rolldlg.ckd .ckd-who { display: inline-flex; flex: none; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ui-ink); white-space: nowrap; }
+.twod12-type .twod12.rolldlg.ckd .ckd-who .rd-cimg { width: 18px; height: 18px; }
+/* a card with its name line only (a plain Check): no rule under it, as the ledger's first heading draws one */
+.twod12-type .twod12.rolldlg.ckd .rd-card.bare { border-bottom: 0; padding-bottom: 0; }
+/* a note (an Effect's reminder: it changes no number): no box, the word in the amount's place */
+.twod12-type .twod12.rolldlg.ckd .rd-line.note .rd-box { border: 0; background: none; }
+.twod12-type .twod12.rolldlg.ckd .rd-line.note .rd-amt { color: var(--ui-mute); font-weight: 600; }
+.twod12-type .twod12.rolldlg.ckd .rd-line.note .rd-l2 { color: var(--ui-ink); }
+/* the DC is a field in the sum row's last term, always (the roll dialog's "No target": .rd-dcin) */
+.twod12-type .twod12.rolldlg.ckd .rd-term.vs .rd-dcin { font-size: 15px; font-weight: 700; }
+.twod12-type .twod12.rolldlg.ckd .rd-bar .rd-mode { flex: none; width: auto; height: 27px; padding: 0 6px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); font-size: 12px; }
+
+</style>
+</head>
+<body class="theme-dark">
+<div class="pg">
+  <div class="pg-top"><h1>The Check and Save window, in option D's design</h1><button type="button" class="pg-btn" id="reset">Reset this roll</button><button type="button" class="pg-btn" id="theme">Light</button></div>
+  <p class="pg-lead">Left, today's window (v0.0.652), drawn by the system's own <code>checkRollHtml</code> and CSS. Right, the proposal: the roll dialog's pieces (the result box, the ledger, the Tier lines, the bottom bar) on the same roll. The proposal clicks: open "The roll", switch a line, add by hand, change the DC; every number is recomputed with the system's <code>calc.mjs</code>.</p>
+  <div class="pg-pick"><span>Scenario</span><span id="scn" style="display:contents"></span></div>
+  <div class="pg-pick"><span>Notes</span><span id="nopt" style="display:contents"></span></div>
+  <div class="pg-note" id="scnnote"></div>
+  <div class="pg-stage">
+    <div class="pg-col"><h2>Today <small>· 460 px</small></h2><div id="today"></div></div>
+    <div class="pg-col"><h2>Proposal <small>· 520 px · "The roll" starts folded, as every group of the roll dialog</small></h2><div id="prop"></div></div>
+  </div>
+  <p class="pg-foot">The window frame, a bare button and a bare field stand for Foundry's own stylesheet (an approximation); everything inside is the system's CSS. The creatures' Modifiers are stand-ins; the sums, the Tiers' ranges and the chances are computed from them. The decisions and the questions: <code>notes.md</code>.</p>
+</div>
+<script>
+// ---- foundry/twod12/module/calc.mjs, v0.0.652, as it is (its "export" words removed) ----
+// Damage math for actions: average damage per tier, tier odds and expected damage.
+
+/** Average of a dice expression such as "1d4+2", "2d6+1d4" or "3". Returns null when it cannot be read. */
+function avgFormula(f) {
+  const s = String(f ?? "").replace(/\s+/g, "");
+  if (!s) return 0;
+  const expr = s.replace(/(\d*)d(\d+)(!)?/gi, (m, n, d, ex) => `(${Number(n || 1) * ((Number(d) + 1) / 2 + (ex && Number(d) > 1 ? 0.5 : 0))})`);
+  if (!/^[0-9+\-*/().]+$/.test(expr)) return null;
+  try { const v = Function(`"use strict";return (${expr})`)(); return Number.isFinite(v) ? v : null; } catch { return null; }
+}
+
+// One d12 chain: a 12 counts as 11 and is rolled again. Distribution of [first face, total].
+const CHAINS = new Map();
+function chain(maxDepth = 6) {
+  if (CHAINS.has(maxDepth)) return CHAINS.get(maxDepth);
+  const out = new Map();
+  const rec = (first, total, p, depth) => {
+    for (let f = 1; f <= 12; f++) {
+      const q = p / 12;
+      if (f === 12 && depth < maxDepth) { rec(first || 12, total + 11, q, depth + 1); continue; }
+      const key = `${first || f}|${total + (f === 12 ? 11 : f)}`;
+      out.set(key, (out.get(key) ?? 0) + q);
+    }
+  };
+  rec(0, 0, 1, 0);
+  const list = [...out].map(([k, p]) => { const [f, t] = k.split("|").map(Number); return { f, t, p }; });
+  CHAINS.set(maxDepth, list);
+  return list;
+}
+
+/* ---- v0.0.301 (PACK BB; book Ch. 1 "Boons and Banes", "Named Boons and Banes", "Five Boons or Banes", "Favored and Doomed Rolls") ---- */
+/** Boons and Banes with the same name add up to 2 (each side, before cancelling). */
+const BB_LIMIT = 2;
+/** The names that carry a limit. A Boon or Bane with no name (or any other word) has none: it always adds up. */
+const BB_NAMES = { field: "Field", pressure: "Pressure", support: "Support" };
+const bbKey = v => { const k = String(v ?? "").trim().toLowerCase(); return Object.hasOwn(BB_NAMES, k) ? k : ""; };
+/**
+ * Boons and Banes of several sources, each { boons, banes, bb } (bb: "field" | "pressure" | "support" | ""): the limit of 2 applied to each name and
+ * each side, then the totals. { boons, banes, rawBoons, rawBanes, groups: { field: { boons, banes, keptBoons, keptBanes } } }. Pure.
+ */
+function bbCount(list = []) {
+  const groups = {};
+  let boons = 0, banes = 0, rawBoons = 0, rawBanes = 0;
+  for (const s of list ?? []) {
+    const b = Math.max(0, Number(s?.boons) || 0), n = Math.max(0, Number(s?.banes) || 0), k = bbKey(s?.bb);
+    rawBoons += b; rawBanes += n;
+    if (!k) { boons += b; banes += n; continue; }
+    const g = (groups[k] ??= { boons: 0, banes: 0, keptBoons: 0, keptBanes: 0 });
+    g.boons += b; g.banes += n;
+  }
+  for (const g of Object.values(groups)) { g.keptBoons = Math.min(BB_LIMIT, g.boons); g.keptBanes = Math.min(BB_LIMIT, g.banes); boons += g.keptBoons; banes += g.keptBanes; }
+  return { boons, banes, rawBoons, rawBanes, groups };
+}
+/** Boons and Banes cancel; 5 or more left make the roll Favored (Boons) or Doomed (Banes) instead of adding. { net, add, five }. */
+function bbFive(boons = 0, banes = 0) {
+  const net = (Number(boons) || 0) - (Number(banes) || 0);
+  if (net >= 5) return { net, add: 0, five: "favored" };
+  if (net <= -5) return { net, add: 0, five: "doomed" };
+  return { net, add: net, five: "" };
+}
+/**
+ * The core rework A3 (Lucas, 2026-11-21; book, Chapter 1, Five Boons or Banes): an effect that makes the roll Favored or Doomed counts as 5 Boons or
+ * 5 Banes (once, however many) before cancelling; 5 or more left make the roll Favored or Doomed. So a 5th Bane never helps, a 5th Boon never hurts.
+ * boons / banes: counts after the limits of their names (bbCount). { net, add, state, five (the state when the Boons or Banes themselves reached it,
+ * not a Favored / Doomed source), cancel (both sources) }.
+ */
+// v0.0.536 (Lucas, 2026-11-27: option A, "yes" to no conversion; book, Chapter 1, Five Boons or Banes and Favored and Doomed Rolls): Favored and
+// Doomed are not Boons or Banes: they decide the dice (both: a normal roll); the Boons and Banes cancel among themselves and at most 4 count, in
+// every state; they never make a roll Favored or Doomed (five is always "").
+const BB_MAX = 4;
+function bbResolve(boons = 0, banes = 0, favored = false, doomed = false) {
+  const net = (Number(boons) || 0) - (Number(banes) || 0);
+  const state = favored && doomed ? "" : favored ? "favored" : doomed ? "doomed" : "";
+  return { net, add: Math.max(-BB_MAX, Math.min(BB_MAX, net)), state, five: "", cancel: !!favored && !!doomed };
+}
+/**
+ * v0.0.645 (book, Chapter 1, Save Actions): what a Save Action's user gives each target's Save. Its own Boons don't apply; after cancelling, each
+ * Bane left gives every target 1 Boon (at most 4), and a roll that would be Doomed makes their Saves Favored. Favored and Boons left give nothing.
+ * Read by the roll dialog's preview and by actions.mjs, so the two can't disagree. Returns { boons, favored }.
+ */
+function saveTurned(boons = 0, banes = 0, favored = false, doomed = false) {
+  const own = bbResolve(boons, banes, favored, doomed);
+  return { boons: Math.max(0, -own.add), favored: own.state === "doomed" };
+}
+/** The roll's state from its own Favored / Doomed and the five b/b (before the core rework; the frozen SIM still uses it): Favored and Doomed together are a normal roll; never Favored (or Doomed) twice. */
+function rollState(favored = false, doomed = false, five = "") {
+  const f = !!favored || five === "favored", d = !!doomed || five === "doomed";
+  return f && d ? "" : f ? "favored" : d ? "doomed" : "";
+}
+/** The same from a state string ("favored", "doomed" or ""). */
+const mergeState = (state = "", five = "") => rollState(state === "favored", state === "doomed", five);
+
+/**
+ * How Favored and Doomed keep their dice (Ch. 1): Doomed keeps the two lowest totals, no Doubles. Favored keeps the two highest totals, any two
+ * matching faces of the three are Doubles (even one not kept), three of a kind a Critical whatever the total. trio: [{ f (first face), t (total) }].
+ * Returns { keep: [i, j], doubles, triple }.
+ */
+function keepThree(trio, state, noDoubles = false) {
+  const order = trio.map((d, i) => ({ t: d.t, i })).sort((a, b) => (state === "doomed" ? a.t - b.t : b.t - a.t) || a.i - b.i);
+  const keep = [order[0].i, order[1].i].sort((a, b) => a - b);
+  if (state !== "favored" || noDoubles) return { keep, doubles: false, triple: false };
+  const [a, b, c] = trio.map(d => d.f);
+  return { keep, doubles: a === b || a === c || b === c, triple: a === b && b === c };
+}
+/** A total's Tier, with Doubles and three of a kind: { tier, crit, base }. */
+function tierOf(total, dc, doubles = false, triple = false) {
+  const base = total < dc ? 1 : (total < dc + 7 ? 2 : 3);
+  if (triple) return { base, tier: 3, crit: true };
+  return { base, tier: doubles ? Math.min(3, base + 1) : base, crit: (doubles && base === 3) || total >= dc + 20 };
+}
+
+const CACHE = new Map();
+/**
+ * Chance of Tier 1, 2 and 3 for 2d12 + mod vs a DC, with Doubles, Boons (+1 each) and Banes (-1 each) that cancel, 5 or more left making the roll
+ * Favored or Doomed instead (boons and banes are counts after the limits of their names: bbCount), and state "favored" / "doomed" / "".
+ * wantCrit: [_, _, chance of a Critical].
+ */
+function tierProbs(mod, dc = 13, boons = 0, banes = 0, state = "", wantCrit = false) {
+  const key = `${mod}|${dc}|${boons}|${banes}|${state}|${wantCrit}`;
+  if (CACHE.has(key)) return CACHE.get(key);
+  const c = chain();
+  const r5 = bbResolve(boons, banes, state === "favored", state === "doomed"), st = r5.state, adj = r5.add;   // the core rework A3
+  const res = [0, 0, 0];
+  if (!st) {
+    for (const a of c) for (const b of c) {
+      const r = tierOf(a.t + b.t + mod + adj, dc, a.f === b.f);
+      if (wantCrit) { if (r.crit) res[2] += a.p * b.p; }
+      else res[r.tier - 1] += a.p * b.p;
+    }
+  } else {
+    const c3 = chain(2);   // three dice: two explosions deep is enough (a third 12 in a row is 1 in 1,728)
+    for (const a of c3) for (const b of c3) for (const x of c3) {
+      const w = a.p * b.p * x.p, trio = [a, b, x], k = keepThree(trio, st);
+      const r = tierOf(trio[k.keep[0]].t + trio[k.keep[1]].t + mod + adj, dc, k.doubles, k.triple);
+      if (wantCrit) { if (r.crit) res[2] += w; }
+      else res[r.tier - 1] += w;
+    }
+  }
+  CACHE.set(key, res);
+  return res;
+}
+
+const dieSides = d => Number(String(d).replace(/\D/g, "")) || 0;
+/** Average of the weapon's damage for a tier, n instances. */
+function weaponAvg(weapon, tier, n = 1) {
+  const d = weapon?.system?.damage?.[`t${tier}`];
+  if (!d) return 0;
+  const dice = d.die ? d.count * n * (dieSides(d.die) + 1) / 2 : 0;
+  return dice + d.mod * n;
+}
+
+/** Average of the weapon's die alone ([D]) for a tier, n instances. */
+function weaponDieAvg(weapon, tier, n = 1) {
+  const d = weapon?.system?.damage?.[`t${tier}`];
+  return d?.die ? d.count * n * (dieSides(d.die) + 1) / 2 : 0;
+}
+
+/** Average damage of one tier of a version. */
+function tierAvg(insts, tier, { weapon = null, attrVal = 0, isWeapon = false, attrMode = "" } = {}) {
+  const dmg = insts;
+  if (!dmg.length) return 0;
+  let total = 0;
+  for (const i of dmg) {
+    if (i.useW) total += weaponAvg(weapon, tier, i.wCount);
+    if (i.useD) total += weaponDieAvg(weapon, tier, i.dCount);
+    if (i.dice) total += avgFormula(i.dice) ?? 0;
+    if (i.useAt) total += attrVal;
+  }
+  // [Mod] added to the damage: the Arms Modifier on Tiers 2 and 3; nothing for Power, Signature and Attribute Actions (rollsource.mjs).
+  const from = attrMode === "all" ? 1 : attrMode === "t2" ? 2 : attrMode === "none" ? Infinity : (isWeapon ? 2 : Infinity);
+  if (tier >= from && dmg.length && !dmg.some(i => i.useAt)) total += attrVal;
+  return total;
+}
+
+/** Average and expected damage for each tier of a version. mod = attack modifier (null when unknown). */
+function versionStats(version, ctx = {}) {
+  const { mod = null, dc = 13 } = ctx;
+  const avg = [1, 2, 3].map(t => tierAvg(version[`t${t}`] ?? [], t, ctx));
+  const probs = mod === null ? null : tierProbs(mod, dc);
+  const exp = probs ? avg.map((a, i) => a * probs[i]) : null;
+  return { avg, exp, probs, expTotal: exp ? exp.reduce((s, x) => s + x, 0) : null, meanAvg: avg.reduce((s, x) => s + x, 0) / 3 };
+}
+
+const fmt = n => (n === null || n === undefined ? "\u2014" : (Math.round(n * 10) / 10).toString());
+
+/** Odds of a damage roll: every die of every component, plus the flat part. Returns average, chance of exactly this total and of this total or more. */
+function damageOdds(comps) {
+  const faces = [];
+  let flat = 0, total = 0;
+  for (const c of comps) {
+    let diceSum = 0;
+    for (const d of c.dice ?? []) { for (const r of d.results) { faces.push(d.faces); diceSum += r; } }
+    flat += c.total - diceSum; total += c.total;
+  }
+  let dist = new Map([[0, 1]]);
+  for (const f of faces) {
+    const next = new Map();
+    for (const [v, p] of dist) for (let x = 1; x <= f; x++) next.set(v + x, (next.get(v + x) ?? 0) + p / f);
+    dist = next;
+  }
+  let avg = 0, exact = 0, atLeast = 0;
+  for (const [v, p] of dist) { avg += (v + flat) * p; if (v + flat === total) exact += p; if (v + flat >= total) atLeast += p; }
+  return { avg, exact, atLeast, hasDice: faces.length > 0 };
+}
+
+/**
+ * Empowered N adds N to every die of the damage; Enfeebled N subtracts N from every die, but each die still deals at least 1 (Enfeebled is a negative step).
+ * `results` are the numbers rolled on the dice; returns how much to add to the damage. Flat numbers, and damage with no dice, don't change.
+ */
+function perDieDelta(results, step) {
+  const k = Math.trunc(Number(step) || 0);
+  if (!k) return 0;
+  return k > 0 ? k * results.length : results.reduce((sum, v) => sum + Math.max(1, v + k) - v, 0);
+}
+
+/** One Empowered value and one Enfeebled value count: the highest of each (the same effect doesn't stack), and the Enfeebled value is taken from the Empowered one. Lists of { n }. */
+function netStep(empowered = [], enfeebled = []) {
+  const top = list => list.reduce((m, x) => Math.max(m, Number(x.n) || 0), 0);
+  return top(empowered) - top(enfeebled);
+}
+
+/** The highest value of a list of { n } (the same effect doesn't stack). */
+/** Empowered / Enfeebled from several sources: the highest "Set to" (Stacking) plus every "Increase by" (v0.0.323, PACK EFFECT-SHEET: Vow of Enmity). */
+const topStep = list => (list ?? []).reduce((m, x) => (x.inc ? m : Math.max(m, Number(x.n) || 0)), 0) + (list ?? []).reduce((s, x) => s + (x.inc ? Number(x.n) || 0 : 0), 0);
+
+/** "Empowered 2", "Enfeebled 1", or "" for no step. */
+const stepLabel = n => (n > 0 ? `Empowered ${n}` : n < 0 ? `Enfeebled ${-n}` : "");
+
+/** Chance of a Critical: Doubles on a Tier 3, a total 20 or more above the DC, or three of a kind on a Favored roll. */
+const critProb = (mod, dc = 13, boons = 0, banes = 0, state = "") => tierProbs(mod, dc, boons, banes, state, true)[2];
+
+</script>
+<script>
+window.SCENARIOS = [{"id":"a","label":"a. Body Check (sheet)","note":"\u003cb>A plain Check, from the sheet's Attribute.\u003c/b> Sylwen, Body −1, DC 13 (the GM says the DC: the player changes it in the window). Nothing on her changes it. Today the window is nine blocks tall for this; the proposal is the name line, one folded heading and the result box.","actor":"Sylwen","img":"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%234d6a4f'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'25'%20r%3D'12'%20fill%3D'%23d9c7a0'%2F%3E%3Crect%20x%3D'13'%20y%3D'41'%20width%3D'38'%20height%3D'23'%20rx%3D'9'%20fill%3D'%23d9c7a0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'30'%20font-family%3D'sans-serif'%20font-size%3D'13'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%232a2017'%3ESy%3C%2Ftext%3E%3C%2Fsvg%3E","attr":"Body","mod":-1,"dc":13,"h1":"Body Check","winTitle":"Body Check","cardLines":[],"tiers":null,"lines":[],"notes":[],"today":"\u003cheader class=\"cw-head ck-head\">\n      \u003cdiv class=\"cw-top\">\n        \u003cdiv class=\"cw-ttl\">\u003cimg class=\"ck-por\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%234d6a4f'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'25'%20r%3D'12'%20fill%3D'%23d9c7a0'%2F%3E%3Crect%20x%3D'13'%20y%3D'41'%20width%3D'38'%20height%3D'23'%20rx%3D'9'%20fill%3D'%23d9c7a0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'30'%20font-family%3D'sans-serif'%20font-size%3D'13'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%232a2017'%3ESy%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"\">\u003cdiv>\u003ch1>Body Check\u003c/h1>\u003cdiv class=\"ck-sub\">Sylwen\u003c/div>\u003c/div>\u003c/div>\n        \u003cspan class=\"ck-attr a-body\">Body \u003cb>−1\u003c/b>\u003c/span>\n      \u003c/div>\n    \u003c/header>\n    \u003cdiv class=\"cw-body ck-body\">\n      \u003cdiv class=\"ck-hero\">\n        \u003cdiv class=\"ck-hero-top\">\n          \u003cdiv class=\"ck-formula\">2d12 − 1 vs DC 13\u003c/div>\n          \n        \u003c/div>\n        \u003cdiv class=\"ck-breakdown\">Body −1\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"ck-steppers\">\n        \u003cdiv class=\"ck-field\">\u003cspan>DC\u003c/span>\u003cspan class=\"pw-step\">\u003cbutton type=\"button\" data-ck-step=\"dc\" data-d=\"-1\" aria-label=\"Lower DC\">&minus;\u003c/button>\u003cinput type=\"number\" data-ck-in=\"dc\" value=\"13\">\u003cbutton type=\"button\" data-ck-step=\"dc\" data-d=\"1\" aria-label=\"Raise DC\">+\u003c/button>\u003c/span>\u003c/div>\n        \u003cdiv class=\"ck-field\">\u003cspan>Modifier\u003c/span>\u003cspan class=\"pw-step\">\u003cbutton type=\"button\" data-ck-step=\"adj\" data-d=\"-1\" aria-label=\"Lower modifier\">&minus;\u003c/button>\u003cinput type=\"number\" data-ck-in=\"adj\" value=\"0\">\u003cbutton type=\"button\" data-ck-step=\"adj\" data-d=\"1\" aria-label=\"Raise modifier\">+\u003c/button>\u003c/span>\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"ck-bbrow\">\n        \u003cbutton type=\"button\" class=\"ck-bb boon\" data-ck-bb=\"boons\" aria-label=\"Add Boon (right-click to remove)\">\u003ci class=\"fa-solid fa-chevron-up\">\u003c/i> Boons \u003cb>0\u003c/b>\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb bane\" data-ck-bb=\"banes\" aria-label=\"Add Bane (right-click to remove)\">\u003ci class=\"fa-solid fa-chevron-down\">\u003c/i> Banes \u003cb>0\u003c/b>\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb boon\" data-ck-tog=\"favored\" aria-pressed=\"false\">\u003ci class=\"fa-solid fa-angles-up\">\u003c/i> Favored\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb bane\" data-ck-tog=\"doomed\" aria-pressed=\"false\">\u003ci class=\"fa-solid fa-angles-down\">\u003c/i> Doomed\u003c/button>\n      \u003c/div>\n      \n      \n      \u003cdiv class=\"ck-tiers\">\u003cdiv class=\"ck-tier t1\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 1 · ≤12\u003c/b>\u003cspan class=\"ck-pct\">49%\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"ck-tier t2\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 2 · 13–19\u003c/b>\u003cspan class=\"ck-pct\">35%\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"ck-tier t3\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 3 · 20+\u003c/b>\u003cspan class=\"ck-pct\">17%\u003c/span>\u003c/div>\u003c/div>\u003c/div>\n      \n    \u003c/div>\n    \u003cfooter class=\"cw-foot ck-foot\">\n      \u003cspan class=\"cw-msg\">Click Roll or press Enter\u003c/span>\n      \u003cspan class=\"cw-btns\">\u003cbutton type=\"button\" class=\"cw-btn\" data-ck=\"cancel\">Cancel\u003c/button>\u003cbutton type=\"button\" class=\"cw-btn primary\" data-ck=\"roll\">\u003ci class=\"fa-solid fa-dice-d20\">\u003c/i> Roll\u003c/button>\u003c/span>\n    \u003c/footer>"},{"id":"b","label":"b. Appeal Save (a Save card)","note":"\u003cb>A target rolls its Save from an Action's Save card.\u003c/b> Aveline used Word of Radiance (a 2 Emanation around her, Appeal Save against her Power DC 13). She had 2 Banes left and switched the damage to Nonlethal; the Orc Warrior is Vulnerable 1 and has Low cover from the area's center. Today these are four chips with a name and a number; the proposal writes each as a line with what it is and why.","actor":"Orc Warrior","img":"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%235a3c36'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'25'%20r%3D'12'%20fill%3D'%23d9c7a0'%2F%3E%3Crect%20x%3D'13'%20y%3D'41'%20width%3D'38'%20height%3D'23'%20rx%3D'9'%20fill%3D'%23d9c7a0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'30'%20font-family%3D'sans-serif'%20font-size%3D'13'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%232a2017'%3EOr%3C%2Ftext%3E%3C%2Fsvg%3E","attr":"Appeal","mod":1,"dc":13,"h1":"Appeal Save","winTitle":"Appeal Save: Orc Warrior (Vulnerable 1, Low cover (1 Field Boon))","cardLines":[],"tiers":["\u003cspan class=\"pool-m\">[R] 3d6\u003c/span> \u003cspan class=\"dtamt dcode\" style=\"color:#8a5a08;--sc-d:#e0a83a\">Ho\u003c/span>; \u003cspan class=\"kw-mv\">Pushed 3\u003c/span>.","\u003cspan class=\"pool-m\">[R] 2d6\u003c/span> \u003cspan class=\"dtamt dcode\" style=\"color:#8a5a08;--sc-d:#e0a83a\">Ho\u003c/span>; \u003cspan class=\"kw-mv\">Pushed 2\u003c/span>.","\u003cspan class=\"pool-m\">[R] 1d6\u003c/span> \u003cspan class=\"dtamt dcode\" style=\"color:#8a5a08;--sc-d:#e0a83a\">Ho\u003c/span>; \u003cspan class=\"kw-mv\">Pushed 1\u003c/span>."],"lines":[{"id":"syn:save:nl","kind":"boon","n":1,"name":"Nonlethal","where":"Aveline's choice","text":"Aveline switched the damage to Nonlethal: every creature gains 1 Boon on its Save.","start":"on"},{"id":"syn:save:ub","kind":"boon","n":2,"name":"Aveline's Banes, turned around","where":"her side of the Action","text":"Each Bane the user of a Save Action has left gives every target 1 Boon on its Save.","start":"on"},{"id":"syn:save:vul","kind":"bane","n":1,"name":"Vulnerable 1","where":"on you","lasts":"EoT","text":"Vulnerable gives you that many Banes on a Save.","start":"on"},{"id":"syn:save:cover","kind":"boon","n":1,"bb":"field","name":"Low cover","where":"from the area's center","text":"Cover against an area is counted from its Point of Origin: Low cover is 1 Field Boon on your Save.","start":"on"}],"notes":[],"today":"\u003cheader class=\"cw-head ck-head\">\n      \u003cdiv class=\"cw-top\">\n        \u003cdiv class=\"cw-ttl\">\u003cimg class=\"ck-por\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%235a3c36'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'25'%20r%3D'12'%20fill%3D'%23d9c7a0'%2F%3E%3Crect%20x%3D'13'%20y%3D'41'%20width%3D'38'%20height%3D'23'%20rx%3D'9'%20fill%3D'%23d9c7a0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'30'%20font-family%3D'sans-serif'%20font-size%3D'13'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%232a2017'%3EOr%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"\">\u003cdiv>\u003ch1>Appeal Save: Orc Warrior (Vulnerable 1, Low cover (1 Field Boon))\u003c/h1>\u003cdiv class=\"ck-sub\">Orc Warrior\u003c/div>\u003c/div>\u003c/div>\n        \u003cspan class=\"ck-attr a-appeal\">Appeal \u003cb>+1\u003c/b>\u003c/span>\n      \u003c/div>\n    \u003c/header>\n    \u003cdiv class=\"cw-body ck-body\">\n      \u003cdiv class=\"ck-hero\">\n        \u003cdiv class=\"ck-hero-top\">\n          \u003cdiv class=\"ck-formula\">2d12 + 4 vs DC 13\u003c/div>\n          \n        \u003c/div>\n        \u003cdiv class=\"ck-breakdown\">Appeal +1 · Nonlethal Save +1 · Caster's Banes +2 · Vulnerable 1 −1 · Low cover +1\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"ck-steppers\">\n        \u003cdiv class=\"ck-field\">\u003cspan>DC\u003c/span>\u003cspan class=\"pw-step\">\u003cbutton type=\"button\" data-ck-step=\"dc\" data-d=\"-1\" aria-label=\"Lower DC\">&minus;\u003c/button>\u003cinput type=\"number\" data-ck-in=\"dc\" value=\"13\">\u003cbutton type=\"button\" data-ck-step=\"dc\" data-d=\"1\" aria-label=\"Raise DC\">+\u003c/button>\u003c/span>\u003c/div>\n        \u003cdiv class=\"ck-field\">\u003cspan>Modifier\u003c/span>\u003cspan class=\"pw-step\">\u003cbutton type=\"button\" data-ck-step=\"adj\" data-d=\"-1\" aria-label=\"Lower modifier\">&minus;\u003c/button>\u003cinput type=\"number\" data-ck-in=\"adj\" value=\"0\">\u003cbutton type=\"button\" data-ck-step=\"adj\" data-d=\"1\" aria-label=\"Raise modifier\">+\u003c/button>\u003c/span>\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"ck-bbrow\">\n        \u003cbutton type=\"button\" class=\"ck-bb boon\" data-ck-bb=\"boons\" aria-label=\"Add Boon (right-click to remove)\">\u003ci class=\"fa-solid fa-chevron-up\">\u003c/i> Boons \u003cb>0\u003c/b>\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb bane\" data-ck-bb=\"banes\" aria-label=\"Add Bane (right-click to remove)\">\u003ci class=\"fa-solid fa-chevron-down\">\u003c/i> Banes \u003cb>0\u003c/b>\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb boon\" data-ck-tog=\"favored\" aria-pressed=\"false\">\u003ci class=\"fa-solid fa-angles-up\">\u003c/i> Favored\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb bane\" data-ck-tog=\"doomed\" aria-pressed=\"false\">\u003ci class=\"fa-solid fa-angles-down\">\u003c/i> Doomed\u003c/button>\n      \u003c/div>\n      \n      \u003cdiv class=\"ck-row\">\u003cspan class=\"ck-lbl\">Effects\u003c/span>\u003cdiv class=\"ck-chips\">\u003cbutton type=\"button\" class=\"ck-chip boon on\" data-ck-fx=\"syn:save:nl\" aria-pressed=\"true\">\u003ci class=\"fa-solid fa-chevron-up\" aria-hidden=\"true\">\u003c/i>\u003cspan>Nonlethal Save\u003c/span>\u003csmall>+1\u003c/small>\u003c/button>\u003cbutton type=\"button\" class=\"ck-chip boon on\" data-ck-fx=\"syn:save:ub\" aria-pressed=\"true\">\u003ci class=\"fa-solid fa-chevron-up\" aria-hidden=\"true\">\u003c/i>\u003cspan>Caster's Banes\u003c/span>\u003csmall>+2\u003c/small>\u003c/button>\u003cbutton type=\"button\" class=\"ck-chip bane on\" data-ck-fx=\"syn:save:vul\" aria-pressed=\"true\">\u003ci class=\"fa-solid fa-chevron-down\" aria-hidden=\"true\">\u003c/i>\u003cspan>Vulnerable 1\u003c/span>\u003csmall>−1\u003c/small>\u003c/button>\u003cbutton type=\"button\" class=\"ck-chip boon on\" data-ck-fx=\"syn:save:cover\" aria-pressed=\"true\">\u003ci class=\"fa-solid fa-chevron-up\" aria-hidden=\"true\">\u003c/i>\u003cspan>Low cover\u003c/span>\u003csmall>+1\u003c/small>\u003c/button>\u003c/div>\u003c/div>\n      \u003cdiv class=\"ck-tiers\">\u003cdiv class=\"ck-tier t1\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 1 · ≤12\u003c/b>\u003cspan class=\"ck-pct\">17%\u003c/span>\u003c/div>\u003cdiv class=\"ck-tbody\">\u003cspan class=\"pool-m\">[R] 3d6\u003c/span> \u003cspan class=\"dtamt dcode\" style=\"color:#8a5a08;--sc-d:#e0a83a\">Ho\u003c/span>; \u003cspan class=\"kw-mv\">Pushed 3\u003c/span>.\u003c/div>\u003c/div>\u003cdiv class=\"ck-tier t2\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 2 · 13–19\u003c/b>\u003cspan class=\"ck-pct\">47%\u003c/span>\u003c/div>\u003cdiv class=\"ck-tbody\">\u003cspan class=\"pool-m\">[R] 2d6\u003c/span> \u003cspan class=\"dtamt dcode\" style=\"color:#8a5a08;--sc-d:#e0a83a\">Ho\u003c/span>; \u003cspan class=\"kw-mv\">Pushed 2\u003c/span>.\u003c/div>\u003c/div>\u003cdiv class=\"ck-tier t3\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 3 · 20+\u003c/b>\u003cspan class=\"ck-pct\">37%\u003c/span>\u003c/div>\u003cdiv class=\"ck-tbody\">\u003cspan class=\"pool-m\">[R] 1d6\u003c/span> \u003cspan class=\"dtamt dcode\" style=\"color:#8a5a08;--sc-d:#e0a83a\">Ho\u003c/span>; \u003cspan class=\"kw-mv\">Pushed 1\u003c/span>.\u003c/div>\u003c/div>\u003c/div>\n      \n    \u003c/div>\n    \u003cfooter class=\"cw-foot ck-foot\">\n      \u003cspan class=\"cw-msg\">4 Boons · 1 Bane\u003c/span>\n      \u003cspan class=\"cw-btns\">\u003cbutton type=\"button\" class=\"cw-btn\" data-ck=\"cancel\">Cancel\u003c/button>\u003cbutton type=\"button\" class=\"cw-btn primary\" data-ck=\"roll\">\u003ci class=\"fa-solid fa-dice-d20\">\u003c/i> Roll\u003c/button>\u003c/span>\n    \u003c/footer>"},{"id":"c","label":"c. Shake Off","note":"\u003cb>Shake Off, a Save against a Lingering\u003c/b> (its DC 13, the better of Aveline's Body and Instinct: Body +1). She is Sickened 1, which counts on Body and Instinct Saves. The three Tier texts are the ones \u003ccode>inline.mjs\u003c/code> passes today.","actor":"Aveline","img":"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%237a6234'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'25'%20r%3D'12'%20fill%3D'%23d9c7a0'%2F%3E%3Crect%20x%3D'13'%20y%3D'41'%20width%3D'38'%20height%3D'23'%20rx%3D'9'%20fill%3D'%23d9c7a0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'30'%20font-family%3D'sans-serif'%20font-size%3D'13'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%232a2017'%3EAv%3C%2Ftext%3E%3C%2Fsvg%3E","attr":"Body","mod":1,"dc":13,"h1":"Shake Off: Body Save","winTitle":"Shake Off: Body Save: Aveline","cardLines":[],"tiers":["No effect (Lingering continues).","Half damage at end of turn, then ends.","Lingering ends immediately."],"lines":[{"id":"e1:0","kind":"bane","n":1,"name":"Sickened 1","where":"on you","lasts":"EoE","text":"Their Rolls with [Save] Actions (Body or Instinct Rolls only): 1 Bane (times its value).","start":"on"}],"notes":[],"today":"\u003cheader class=\"cw-head ck-head\">\n      \u003cdiv class=\"cw-top\">\n        \u003cdiv class=\"cw-ttl\">\u003cimg class=\"ck-por\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%237a6234'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'25'%20r%3D'12'%20fill%3D'%23d9c7a0'%2F%3E%3Crect%20x%3D'13'%20y%3D'41'%20width%3D'38'%20height%3D'23'%20rx%3D'9'%20fill%3D'%23d9c7a0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'30'%20font-family%3D'sans-serif'%20font-size%3D'13'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%232a2017'%3EAv%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"\">\u003cdiv>\u003ch1>Shake Off: Body Save: Aveline\u003c/h1>\u003cdiv class=\"ck-sub\">Aveline\u003c/div>\u003c/div>\u003c/div>\n        \u003cspan class=\"ck-attr a-body\">Body \u003cb>+1\u003c/b>\u003c/span>\n      \u003c/div>\n    \u003c/header>\n    \u003cdiv class=\"cw-body ck-body\">\n      \u003cdiv class=\"ck-hero\">\n        \u003cdiv class=\"ck-hero-top\">\n          \u003cdiv class=\"ck-formula\">2d12 + 0 vs DC 13\u003c/div>\n          \n        \u003c/div>\n        \u003cdiv class=\"ck-breakdown\">Body +1 · Sickened 1 −1\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"ck-steppers\">\n        \u003cdiv class=\"ck-field\">\u003cspan>DC\u003c/span>\u003cspan class=\"pw-step\">\u003cbutton type=\"button\" data-ck-step=\"dc\" data-d=\"-1\" aria-label=\"Lower DC\">&minus;\u003c/button>\u003cinput type=\"number\" data-ck-in=\"dc\" value=\"13\">\u003cbutton type=\"button\" data-ck-step=\"dc\" data-d=\"1\" aria-label=\"Raise DC\">+\u003c/button>\u003c/span>\u003c/div>\n        \u003cdiv class=\"ck-field\">\u003cspan>Modifier\u003c/span>\u003cspan class=\"pw-step\">\u003cbutton type=\"button\" data-ck-step=\"adj\" data-d=\"-1\" aria-label=\"Lower modifier\">&minus;\u003c/button>\u003cinput type=\"number\" data-ck-in=\"adj\" value=\"0\">\u003cbutton type=\"button\" data-ck-step=\"adj\" data-d=\"1\" aria-label=\"Raise modifier\">+\u003c/button>\u003c/span>\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"ck-bbrow\">\n        \u003cbutton type=\"button\" class=\"ck-bb boon\" data-ck-bb=\"boons\" aria-label=\"Add Boon (right-click to remove)\">\u003ci class=\"fa-solid fa-chevron-up\">\u003c/i> Boons \u003cb>0\u003c/b>\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb bane\" data-ck-bb=\"banes\" aria-label=\"Add Bane (right-click to remove)\">\u003ci class=\"fa-solid fa-chevron-down\">\u003c/i> Banes \u003cb>0\u003c/b>\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb boon\" data-ck-tog=\"favored\" aria-pressed=\"false\">\u003ci class=\"fa-solid fa-angles-up\">\u003c/i> Favored\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb bane\" data-ck-tog=\"doomed\" aria-pressed=\"false\">\u003ci class=\"fa-solid fa-angles-down\">\u003c/i> Doomed\u003c/button>\n      \u003c/div>\n      \n      \u003cdiv class=\"ck-row\">\u003cspan class=\"ck-lbl\">Effects\u003c/span>\u003cdiv class=\"ck-chips\">\u003cbutton type=\"button\" class=\"ck-chip bane on\" data-ck-fx=\"e1:0\" aria-pressed=\"true\">\u003ci class=\"fa-solid fa-chevron-down\" aria-hidden=\"true\">\u003c/i>\u003cspan>Sickened 1\u003c/span>\u003csmall>−1\u003c/small>\u003c/button>\u003c/div>\u003c/div>\n      \u003cdiv class=\"ck-tiers\">\u003cdiv class=\"ck-tier t1\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 1 · ≤12\u003c/b>\u003cspan class=\"ck-pct\">42%\u003c/span>\u003c/div>\u003cdiv class=\"ck-tbody\">No effect (Lingering continues).\u003c/div>\u003c/div>\u003cdiv class=\"ck-tier t2\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 2 · 13–19\u003c/b>\u003cspan class=\"ck-pct\">39%\u003c/span>\u003c/div>\u003cdiv class=\"ck-tbody\">Half damage at end of turn, then ends.\u003c/div>\u003c/div>\u003cdiv class=\"ck-tier t3\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 3 · 20+\u003c/b>\u003cspan class=\"ck-pct\">19%\u003c/span>\u003c/div>\u003cdiv class=\"ck-tbody\">Lingering ends immediately.\u003c/div>\u003c/div>\u003c/div>\n      \n    \u003c/div>\n    \u003cfooter class=\"cw-foot ck-foot\">\n      \u003cspan class=\"cw-msg\">0 Boons · 1 Bane\u003c/span>\n      \u003cspan class=\"cw-btns\">\u003cbutton type=\"button\" class=\"cw-btn\" data-ck=\"cancel\">Cancel\u003c/button>\u003cbutton type=\"button\" class=\"cw-btn primary\" data-ck=\"roll\">\u003ci class=\"fa-solid fa-dice-d20\">\u003c/i> Roll\u003c/button>\u003c/span>\n    \u003c/footer>"},{"id":"d","label":"d. Instinct Check vs the targets (Tumble)","note":"\u003cb>Tumble's Check, against the targeted creatures' DC.\u003c/b> A Goblin Sneak (Instinct +2) tumbles through Aveline (Instinct +1) and Durgan (Instinct +2): DC 13, the highest, and 1 Bane for the second creature. Today that Bane is put on the Banes button with no name, and the creatures are only in the window's title; the proposal writes both. The goblin also carries Smite's light, whose rule is a note (it changes no number): see the two options for notes.","actor":"Goblin Sneak","img":"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%234f5a3a'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'25'%20r%3D'12'%20fill%3D'%23d9c7a0'%2F%3E%3Crect%20x%3D'13'%20y%3D'41'%20width%3D'38'%20height%3D'23'%20rx%3D'9'%20fill%3D'%23d9c7a0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'30'%20font-family%3D'sans-serif'%20font-size%3D'13'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%232a2017'%3EGo%3C%2Ftext%3E%3C%2Fsvg%3E","attr":"Instinct","mod":2,"dc":13,"h1":"Instinct Check","winTitle":"Instinct Check: Goblin Sneak vs Aveline, Durgan","cardLines":[["Against","Aveline, Durgan: the highest Instinct DC (Durgan's, 11 + 2)"]],"tiers":null,"lines":[{"id":"syn:targets","kind":"bane","n":1,"name":"A second creature","where":"Tumble","text":"The Check is against the highest DC of the creatures whose spaces your path crosses, with 1 Bane for each creature beyond the first.","start":"on"}],"notes":[{"title":"Smite","where":"on you","lasts":"1 round","text":"1 Bane when it tries to Hide (by hand: Hide isn't written yet)."}],"today":"\u003cheader class=\"cw-head ck-head\">\n      \u003cdiv class=\"cw-top\">\n        \u003cdiv class=\"cw-ttl\">\u003cimg class=\"ck-por\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%234f5a3a'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'25'%20r%3D'12'%20fill%3D'%23d9c7a0'%2F%3E%3Crect%20x%3D'13'%20y%3D'41'%20width%3D'38'%20height%3D'23'%20rx%3D'9'%20fill%3D'%23d9c7a0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'30'%20font-family%3D'sans-serif'%20font-size%3D'13'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%232a2017'%3EGo%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"\">\u003cdiv>\u003ch1>Instinct Check: Goblin Sneak vs Aveline, Durgan\u003c/h1>\u003cdiv class=\"ck-sub\">Goblin Sneak\u003c/div>\u003c/div>\u003c/div>\n        \u003cspan class=\"ck-attr a-instinct\">Instinct \u003cb>+2\u003c/b>\u003c/span>\n      \u003c/div>\n    \u003c/header>\n    \u003cdiv class=\"cw-body ck-body\">\n      \u003cdiv class=\"ck-hero\">\n        \u003cdiv class=\"ck-hero-top\">\n          \u003cdiv class=\"ck-formula\">2d12 + 1 vs DC 13\u003c/div>\n          \n        \u003c/div>\n        \u003cdiv class=\"ck-breakdown\">Instinct +2 · Manual −1 Bane\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"ck-steppers\">\n        \u003cdiv class=\"ck-field\">\u003cspan>DC\u003c/span>\u003cspan class=\"pw-step\">\u003cbutton type=\"button\" data-ck-step=\"dc\" data-d=\"-1\" aria-label=\"Lower DC\">&minus;\u003c/button>\u003cinput type=\"number\" data-ck-in=\"dc\" value=\"13\">\u003cbutton type=\"button\" data-ck-step=\"dc\" data-d=\"1\" aria-label=\"Raise DC\">+\u003c/button>\u003c/span>\u003c/div>\n        \u003cdiv class=\"ck-field\">\u003cspan>Modifier\u003c/span>\u003cspan class=\"pw-step\">\u003cbutton type=\"button\" data-ck-step=\"adj\" data-d=\"-1\" aria-label=\"Lower modifier\">&minus;\u003c/button>\u003cinput type=\"number\" data-ck-in=\"adj\" value=\"0\">\u003cbutton type=\"button\" data-ck-step=\"adj\" data-d=\"1\" aria-label=\"Raise modifier\">+\u003c/button>\u003c/span>\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"ck-bbrow\">\n        \u003cbutton type=\"button\" class=\"ck-bb boon\" data-ck-bb=\"boons\" aria-label=\"Add Boon (right-click to remove)\">\u003ci class=\"fa-solid fa-chevron-up\">\u003c/i> Boons \u003cb>0\u003c/b>\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb bane on\" data-ck-bb=\"banes\" aria-label=\"Add Bane (right-click to remove)\">\u003ci class=\"fa-solid fa-chevron-down\">\u003c/i> Banes \u003cb>1\u003c/b>\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb boon\" data-ck-tog=\"favored\" aria-pressed=\"false\">\u003ci class=\"fa-solid fa-angles-up\">\u003c/i> Favored\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb bane\" data-ck-tog=\"doomed\" aria-pressed=\"false\">\u003ci class=\"fa-solid fa-angles-down\">\u003c/i> Doomed\u003c/button>\n      \u003c/div>\n      \n      \n      \u003cdiv class=\"ck-tiers\">\u003cdiv class=\"ck-tier t1\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 1 · ≤12\u003c/b>\u003cspan class=\"ck-pct\">35%\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"ck-tier t2\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 2 · 13–19\u003c/b>\u003cspan class=\"ck-pct\">42%\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"ck-tier t3\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 3 · 20+\u003c/b>\u003cspan class=\"ck-pct\">23%\u003c/span>\u003c/div>\u003c/div>\u003c/div>\n      \u003cdiv class=\"ck-notes\">\u003cspan class=\"ck-lbl\">Active notes\u003c/span>\u003cul>\u003cli>\u003cb>Smite\u003c/b>: \u003cspan class=\"kw-bane\">1 Bane\u003c/span> when it tries to Hide (by hand: Hide isn't written yet).\u003c/li>\u003c/ul>\u003c/div>\n    \u003c/div>\n    \u003cfooter class=\"cw-foot ck-foot\">\n      \u003cspan class=\"cw-msg\">0 Boons · 1 Bane\u003c/span>\n      \u003cspan class=\"cw-btns\">\u003cbutton type=\"button\" class=\"cw-btn\" data-ck=\"cancel\">Cancel\u003c/button>\u003cbutton type=\"button\" class=\"cw-btn primary\" data-ck=\"roll\">\u003ci class=\"fa-solid fa-dice-d20\">\u003c/i> Roll\u003c/button>\u003c/span>\n    \u003c/footer>"},{"id":"e","label":"e. Unconscious, and an Effect that doesn't apply","note":"\u003cb>A Save from the sheet (Shift-click) by an Unconscious creature.\u003c/b> Durgan, Body +3: Unconscious makes the roll Doomed, Sickened 1 counts, and he is Daunted of an Ogre Chieftain he doesn't see, so Daunted's Bane doesn't apply. Today Doomed is a pressed button named \"Unconscious (Doomed)\" and Daunted isn't drawn at all (its \"When it works\" fails, so \u003ccode>modifierList\u003c/code> drops it). The proposal gives each a line; the Daunted line has an empty box and can be counted by hand, as in the roll dialog since v0.0.652.","actor":"Durgan","img":"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%236b4a3a'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'25'%20r%3D'12'%20fill%3D'%23d9c7a0'%2F%3E%3Crect%20x%3D'13'%20y%3D'41'%20width%3D'38'%20height%3D'23'%20rx%3D'9'%20fill%3D'%23d9c7a0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'30'%20font-family%3D'sans-serif'%20font-size%3D'13'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%232a2017'%3EDu%3C%2Ftext%3E%3C%2Fsvg%3E","attr":"Body","mod":3,"dc":13,"h1":"Body Save","winTitle":"Body Save","cardLines":[],"tiers":null,"lines":[{"id":"syn:doom","kind":"doom","n":0,"name":"Unconscious","where":"on you","text":"Unconscious: all your Rolls are Doomed.","start":"on"},{"id":"e1:0","kind":"bane","n":1,"name":"Sickened 1","where":"on you","lasts":"EoE","text":"Their Rolls with [Save] Actions (Body or Instinct Rolls only): 1 Bane (times its value).","start":"on"},{"id":"e2:0","kind":"bane","n":1,"name":"Daunted","where":"on you, of Ogre Chieftain","lasts":"1 round","text":"Their Rolls, while they see Ogre Chieftain: 1 Bane.","start":"na","why":"you don't see Ogre Chieftain now"}],"notes":[],"today":"\u003cheader class=\"cw-head ck-head\">\n      \u003cdiv class=\"cw-top\">\n        \u003cdiv class=\"cw-ttl\">\u003cimg class=\"ck-por\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%236b4a3a'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'25'%20r%3D'12'%20fill%3D'%23d9c7a0'%2F%3E%3Crect%20x%3D'13'%20y%3D'41'%20width%3D'38'%20height%3D'23'%20rx%3D'9'%20fill%3D'%23d9c7a0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'30'%20font-family%3D'sans-serif'%20font-size%3D'13'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%232a2017'%3EDu%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"\">\u003cdiv>\u003ch1>Body Save\u003c/h1>\u003cdiv class=\"ck-sub\">Durgan\u003c/div>\u003c/div>\u003c/div>\n        \u003cspan class=\"ck-attr a-body\">Body \u003cb>+3\u003c/b>\u003c/span>\n      \u003c/div>\n    \u003c/header>\n    \u003cdiv class=\"cw-body ck-body\">\n      \u003cdiv class=\"ck-hero\">\n        \u003cdiv class=\"ck-hero-top\">\n          \u003cdiv class=\"ck-formula\">3d12kl2 + 2 vs DC 13\u003c/div>\n          \u003cspan class=\"ck-state doomed\">Doomed\u003c/span>\n        \u003c/div>\n        \u003cdiv class=\"ck-breakdown\">Body +3 · Sickened 1 −1 · Unconscious (Doomed)\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"ck-steppers\">\n        \u003cdiv class=\"ck-field\">\u003cspan>DC\u003c/span>\u003cspan class=\"pw-step\">\u003cbutton type=\"button\" data-ck-step=\"dc\" data-d=\"-1\" aria-label=\"Lower DC\">&minus;\u003c/button>\u003cinput type=\"number\" data-ck-in=\"dc\" value=\"13\">\u003cbutton type=\"button\" data-ck-step=\"dc\" data-d=\"1\" aria-label=\"Raise DC\">+\u003c/button>\u003c/span>\u003c/div>\n        \u003cdiv class=\"ck-field\">\u003cspan>Modifier\u003c/span>\u003cspan class=\"pw-step\">\u003cbutton type=\"button\" data-ck-step=\"adj\" data-d=\"-1\" aria-label=\"Lower modifier\">&minus;\u003c/button>\u003cinput type=\"number\" data-ck-in=\"adj\" value=\"0\">\u003cbutton type=\"button\" data-ck-step=\"adj\" data-d=\"1\" aria-label=\"Raise modifier\">+\u003c/button>\u003c/span>\u003c/div>\n      \u003c/div>\n      \u003cdiv class=\"ck-bbrow\">\n        \u003cbutton type=\"button\" class=\"ck-bb boon\" data-ck-bb=\"boons\" aria-label=\"Add Boon (right-click to remove)\">\u003ci class=\"fa-solid fa-chevron-up\">\u003c/i> Boons \u003cb>0\u003c/b>\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb bane\" data-ck-bb=\"banes\" aria-label=\"Add Bane (right-click to remove)\">\u003ci class=\"fa-solid fa-chevron-down\">\u003c/i> Banes \u003cb>0\u003c/b>\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb boon\" data-ck-tog=\"favored\" aria-pressed=\"false\">\u003ci class=\"fa-solid fa-angles-up\">\u003c/i> Favored\u003c/button>\n        \u003cbutton type=\"button\" class=\"ck-bb bane on\" data-ck-tog=\"doomed\" aria-pressed=\"true\">\u003ci class=\"fa-solid fa-angles-down\">\u003c/i> Unconscious (Doomed)\u003c/button>\n      \u003c/div>\n      \n      \u003cdiv class=\"ck-row\">\u003cspan class=\"ck-lbl\">Effects\u003c/span>\u003cdiv class=\"ck-chips\">\u003cbutton type=\"button\" class=\"ck-chip bane on\" data-ck-fx=\"e1:0\" aria-pressed=\"true\">\u003ci class=\"fa-solid fa-chevron-down\" aria-hidden=\"true\">\u003c/i>\u003cspan>Sickened 1\u003c/span>\u003csmall>−1\u003c/small>\u003c/button>\u003c/div>\u003c/div>\n      \u003cdiv class=\"ck-tiers\">\u003cdiv class=\"ck-tier t1\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 1 · ≤12\u003c/b>\u003cspan class=\"ck-pct\">57%\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"ck-tier t2\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 2 · 13–19\u003c/b>\u003cspan class=\"ck-pct\">37%\u003c/span>\u003c/div>\u003c/div>\u003cdiv class=\"ck-tier t3\">\u003cdiv class=\"ck-thead\">\u003cb>Tier 3 · 20+\u003c/b>\u003cspan class=\"ck-pct\">7%\u003c/span>\u003c/div>\u003c/div>\u003c/div>\n      \n    \u003c/div>\n    \u003cfooter class=\"cw-foot ck-foot\">\n      \u003cspan class=\"cw-msg\">0 Boons · 1 Bane\u003c/span>\n      \u003cspan class=\"cw-btns\">\u003cbutton type=\"button\" class=\"cw-btn\" data-ck=\"cancel\">Cancel\u003c/button>\u003cbutton type=\"button\" class=\"cw-btn primary\" data-ck=\"roll\">\u003ci class=\"fa-solid fa-dice-d20\">\u003c/i> Roll\u003c/button>\u003c/span>\n    \u003c/footer>"}];
+window.PROP_WIDTH = 520;
+</script>
+<script>
+// The proposal's window, drawn in the page. Its arithmetic is the system's own calc.mjs (inlined above by build.mjs: bbCount, bbResolve,
+// tierProbs); its HTML copies rolldlg.mjs (sumTerms, resultHtml, ledgerHtml, lineHtml, addRowHtml, ladderHtml) on a Check's data.
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sgn = n => (n >= 0 ? `+ ${n}` : `− ${Math.abs(n)}`);
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const rdSvg = (cls, path) => `<svg class="rd-pip rd-sym ${cls}" viewBox="0 0 14 14" aria-hidden="true">${path}</svg>`;
+const PIP = {
+  fav: rdSvg("fav", '<path d="M2 7.2L7 2.2L12 7.2L10.6 8.6L7 5L3.4 8.6Z"/><path d="M2 11.4L7 6.4L12 11.4L10.6 12.8L7 9.2L3.4 12.8Z"/>'),
+  doom: rdSvg("doom", '<path d="M2 6.8L7 11.8L12 6.8L10.6 5.4L7 9L3.4 5.4Z"/><path d="M2 2.6L7 7.6L12 2.6L10.6 1.2L7 4.8L3.4 1.2Z"/>'),
+  boon: rdSvg("boon", '<polygon points="7,2.2 12.2,11.4 1.8,11.4"/>'),
+  bane: rdSvg("bane", '<polygon points="7,11.8 12.2,2.6 1.8,2.6"/>')
+};
+const CHEV = '<svg class="rd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';
+const QUICK = { boon: "Boon", bane: "Bane", fav: "Favored", doom: "Doomed", plus: "+1", minus: "−1" };
+const MODES = [["public", "Public Roll"], ["gm", "Private GM Roll"], ["blind", "Blind GM Roll"], ["self", "Self Roll"]];
+
+const SC = window.SCENARIOS, ST = {}, UI = { sc: SC[0].id, theme: "dark", notes: "A" };
+const fresh = sc => ({ dc: sc.dc, manual: { boon: 0, bane: 0, plus: 0, minus: 0, fav: false, doom: false }, toggled: {}, fold: {}, more: {}, mode: "public" });
+const scOf = () => SC.find(s => s.id === UI.sc), stOf = () => (ST[UI.sc] ??= fresh(scOf()));
+
+/* ---- the numbers (rolldlg.mjs tally, bbFinish, bbState, lessOf, oddsOf) ---- */
+const lineOn = (l, st) => st.toggled[l.id] ?? (l.start === "on");
+function tally(sc, st) {
+  const boonSrc = [], baneSrc = [], favBy = [], doomBy = [], m = st.manual;
+  for (const l of sc.lines) {
+    if (!lineOn(l, st)) continue;
+    if (l.kind === "boon") boonSrc.push({ name: l.name, n: l.n, bb: l.bb || "" });
+    else if (l.kind === "bane") baneSrc.push({ name: l.name, n: l.n, bb: l.bb || "" });
+    else if (l.kind === "fav") favBy.push(l.name);
+    else if (l.kind === "doom") doomBy.push(l.name);
+  }
+  if (m.boon) boonSrc.push({ name: "by hand", n: m.boon, bb: "" });
+  if (m.bane) baneSrc.push({ name: "by hand", n: m.bane, bb: "" });
+  if (m.fav) favBy.push("by hand");
+  if (m.doom) doomBy.push("by hand");
+  const n = bbCount([...boonSrc.map(x => ({ boons: x.n, bb: x.bb })), ...baneSrc.map(x => ({ banes: x.n, bb: x.bb }))]);
+  const r = bbResolve(n.boons, n.banes, favBy.length > 0, doomBy.length > 0), flat = m.plus - m.minus;
+  return { boonSrc, baneSrc, favBy, doomBy, boons: n.boons, banes: n.banes, flat, state: r.state, cancel: r.cancel && !r.state, bbAdd: r.add, base: sc.mod, mod: sc.mod + flat, dc: Math.max(1, Math.trunc(Number(st.dc) || 13)) };
+}
+function lessOf(sc, st) {
+  const out = {}, used = {}, on = sc.lines.filter(l => lineOn(l, st));
+  for (const l of on) {
+    if (l.kind !== "boon" && l.kind !== "bane") continue;
+    const k = bbKey(l.bb), n = Math.max(0, Number(l.n) || 0);
+    if (!k) continue;
+    const key = `${l.kind}|${k}`, have = used[key] ?? 0, kept = Math.max(0, Math.min(n, BB_LIMIT - have));
+    used[key] = have + n;
+    if (kept < n) out[l.id] = { kept, n, why: `${BB_NAMES[k]} ${l.kind === "boon" ? "Boons" : "Banes"} count 2 at most` };
+  }
+  const st2 = st.manual, fav = on.some(l => l.kind === "fav") || st2.fav, doom = on.some(l => l.kind === "doom") || st2.doom;
+  if (fav && doom) for (const l of on) if (l.kind === "fav" || l.kind === "doom") out[l.id] = { kept: 0, n: 1, why: "Favored and Doomed cancel: a normal roll" };
+  return out;
+}
+const oddsOf = k => tierProbs(k.mod + k.bbAdd, k.dc, 0, 0, k.state).map(x => Math.round(x * 100));
+const ladder = d => [{ k: "t1", label: `Tier 1 · ≤${d - 1}` }, { k: "t2", label: `Tier 2 · ${d}–${d + 6}` }, { k: "t3", label: `Tier 3 · ${d + 7}+` }];
+const srcNames = list => { const m = new Map(); for (const x of list) m.set(x.name, (m.get(x.name) ?? 0) + (Number(x.n) || 0)); return [...m].map(([k, n]) => (n > 1 ? `${k} ${n}` : k)).join(", "); };
+const diceOf = k => (k.cancel || !k.state ? "2d12" : "3d12");
+
+/* ---- the result box (rolldlg.mjs sumTerms, sumRowHtml, ladderHtml) ---- */
+function sumTerms(sc, k) {
+  const why = k.cancel ? "Favored, Doomed cancel" : k.state === "favored" ? "Favored: two highest" : k.state === "doomed" ? "Doomed: two lowest" : "";
+  const terms = [{ big: diceOf(k), small: why }, { big: sgn(k.base).replace("+ ", "+ "), small: sc.attr }];
+  if (k.flat) terms.push({ big: sgn(k.flat), small: "by hand" });
+  if (k.boonSrc.length) terms.push({ big: `+ ${k.boons}`, small: srcNames(k.boonSrc), cls: "up", give: true });
+  if (k.baneSrc.length) terms.push({ big: `− ${k.banes}`, small: srcNames(k.baneSrc), cls: "down", give: true });
+  const net = k.boons - k.banes;
+  if (Math.abs(net) > 4) terms.push({ big: "4 count", small: `of ${Math.abs(net)} ${net > 0 ? "Boons" : "Banes"} left`, give: true, wide: true });
+  return { terms, total: k.mod + k.bbAdd };
+}
+const ladderHtml = k => { const o = oddsOf(k); return `<div class="rd-ladder one">${ladder(k.dc).map((s, i) => `<span class="rd-lseg ${s.k}"><span>${esc(s.label).replace("≤", '<span class="rd-le">≤</span>')} · <b class="rd-lpct">${o[i]}%</b></span></span>`).join("")}</div>`; };
+function resultHtml(sc, st, k) {
+  const s = sumTerms(sc, k);
+  const term = t => `<span class="rd-term${t.give ? " give" : ""}${t.wide ? " wide" : ""}"><b${t.cls ? ` class="${t.cls}"` : ""}>${esc(t.big)}</b>${t.small ? `<small>${esc(t.small)}</small>` : ""}</span>`;
+  const vs = `<label class="rd-dcin">vs DC <input type="number" min="1" max="40" data-field="dc" value="${k.dc}" aria-label="The DC to roll against"></label>`;
+  return `<div class="rd-res"><div class="rd-rline"><div class="rd-sum">${s.terms.map(term).join("")}<span class="rd-term tot"><b>= ${s.total < 0 ? "−" : "+"}${Math.abs(s.total)}</b></span><span class="rd-term vs">${vs}</span></div>${ladderHtml(k)}</div></div>`;
+}
+
+/* ---- the ledger (rolldlg.mjs lineOf, lineHtml, addRowHtml, ledgerHtml) ---- */
+const AMOUNT = { boon: l => [`▲${l.n}`, "up"], bane: l => [`▼${l.n}`, "down"], fav: () => ["Favored", "up"], doom: () => ["Doomed", "down"] };
+function lineOf(l, st, less) {
+  const on = lineOn(l, st), na = l.start === "na" && !on;
+  const state = na ? "na" : on ? (less[l.id] ? "less" : "on") : "off";
+  const [amount, cls] = AMOUNT[l.kind](l), forced = on && l.start === "na", why = String(l.why || "not this time").replace(/[.]$/, "");
+  const x = less[l.id];
+  const text = na ? `Doesn't apply: ${why}. Click to count it anyway.`
+    : [forced ? `On by hand (on its own it doesn't apply: ${why}).` : "", String(l.text || "").replace(/([^.!?:])$/, "$1."), x ? (x.kept ? `Counted for ${x.kept} of ${x.n}: ${x.why}.` : `Counts for nothing: ${x.why}.`) : ""].filter(Boolean).join(" ");
+  return { id: l.id, state, amount, cls, name: l.name, where: l.where ?? "", lasts: l.lasts ?? "", text, force: l.start === "na", more: !!st.more[l.id] };
+}
+const noteLine = (n, i, st) => ({ id: `note:${i}`, state: "note", amount: "Note", cls: "", name: n.title, where: n.where ?? "", lasts: n.lasts ?? "", text: n.text, force: false, more: !!st.more[`note:${i}`] });
+const lineHtml = l => {
+  const live = ["on", "off", "less"].includes(l.state) || (l.state === "na" && l.force), tag = live ? "button" : "div", word = l.state === "off" ? " · off" : "";
+  const where = [l.where, l.lasts].filter(Boolean).join(" · ");
+  return `<div class="rd-line ${l.state}"><${tag}${live ? ` type="button" data-act="chip" data-id="${esc(l.id)}" aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog${l.force ? " force" : ""}"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2${l.more ? " open" : ""}" data-more="${esc(l.id)}"><span class="rd-l2in">${esc(l.text)}</span><span class="rd-more" aria-hidden="true">more</span></span>` : ""}</div>`;
+};
+function addRowHtml(st) {
+  const m = st.manual;
+  return `<div class="rd-addrow" role="group" aria-label="Add by hand">${["boon", "bane", "fav", "doom", "plus", "minus"].map(k => {
+    const at = `data-k="${k}"`, label = QUICK[k];
+    if (k === "boon" || k === "bane") return `<span class="rd-step"><button type="button" class="rd-qb" data-act="quick" ${at} aria-label="Add 1 ${label} by hand (${m[k]} added)">${PIP[k]}${label}<span class="rd-n${m[k] ? "" : " z"}">${m[k]}</span></button><button type="button" class="rd-qb rd-mn" data-act="unq" ${at} aria-label="Take 1 ${label} away"${m[k] ? "" : " disabled"}>−</button></span>`;
+    if (k === "plus" || k === "minus") { const net = m.plus - m.minus; return `<button type="button" class="rd-qb rd-qb-num" data-act="quick" ${at}>${label}</button>${k === "minus" ? `<span class="rd-n flat${net ? "" : " z"}" aria-label="Added by hand">${net < 0 ? "−" : "+"}${Math.abs(net)}</span>` : ""}`; }
+    return `<button type="button" class="rd-qb" data-act="qtog" ${at} aria-pressed="${!!m[k]}">${PIP[k]}${label}</button>`;
+  }).join("")}</div>`;
+}
+const bbShort = k => [k.boons || k.banes ? `${plural(k.boons, "Boon")} − ${plural(k.banes, "Bane")} = ${k.bbAdd < 0 ? "−" : "+"}${Math.abs(k.bbAdd)}` : "no Boons or Banes",
+  k.flat ? `Flat ${k.flat < 0 ? "−" : "+"}${Math.abs(k.flat)}` : "", k.cancel ? "Favored and Doomed cancel" : k.state === "favored" ? "Favored" : k.state === "doomed" ? "Doomed" : ""].filter(Boolean).join(", ");
+function ledgerHtml(sc, st, k) {
+  const less = lessOf(sc, st), notes = (sc.notes ?? []).map((n, i) => noteLine(n, i, st)), inRoll = UI.notes === "A";
+  const noteNames = notes.map(n => n.name).join(", ");
+  const group = (id, title, open, openText, foldText, body) => `<div class="rd-grp${open ? " open" : ""}"><button type="button" class="rd-gh" data-act="grp" data-key="${id}" aria-expanded="${open}">${CHEV}<b>${esc(title)}</b><span class="rd-gd">${esc(open ? openText : foldText ? `· ${foldText}` : "")}</span></button>${open ? body : ""}</div>`;
+  const lines = [...sc.lines.map(l => lineOf(l, st, less)), ...(inRoll ? notes : [])];
+  const rollOpen = !!st.fold["g:roll"];
+  let out = group("g:roll", "The roll", rollOpen, `${diceOf(k)} ${sgn(k.base)} ${sc.attr}`, `${bbShort(k)}${inRoll && notes.length ? `, ${notes.length === 1 ? "note" : "notes"}: ${noteNames}` : ""}`, `${addRowHtml(st)}${lines.map(lineHtml).join("")}`);
+  if (!inRoll && notes.length) out += group("g:notes", "Notes", !st.fold["g:notes"], "they change no number: apply them by hand", noteNames, notes.map(lineHtml).join(""));
+  return out;
+}
+
+/* ---- the card part (rolldlg.mjs cardHtml's name line, labeled lines and Tier rows) and the bar ---- */
+function cardHtml(sc) {
+  const who = `<span class="ckd-who">${sc.img ? `<img class="rd-cimg" src="${sc.img}" alt="">` : ""}${esc(sc.actor)}</span>`;
+  const lines = (sc.cardLines ?? []).map(([b, t]) => `<div class="rdc-l"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+  const tiers = sc.tiers ? `<div class="rdc-tiers">${[1, 2, 3].map(n => `<div class="rdc-l rdc-tier t${n}"><b>Tier ${n}</b><span>${sc.tiers[n - 1]}</span></div>`).join("")}</div>` : "";
+  return `<div class="rd-card${lines || tiers ? "" : " bare"}"><div class="rdc-head"><h1 class="rd-name">${esc(sc.h1)}</h1>${who}</div>${lines}${tiers}</div>`;
+}
+const liveText = k => `One roll against <b>DC ${k.dc}</b>`;
+const barHtml = (st, k) => `<footer class="rd-bar"><select class="rd-mode" data-field="mode" aria-label="Roll mode">${MODES.map(([v, l]) => `<option value="${v}"${v === st.mode ? " selected" : ""}>${l}</option>`).join("")}</select><span class="rd-foot-live" role="status">${liveText(k)}</span><span class="rd-bar-act"><button type="button" class="rd-go" data-act="roll">Roll</button></span></footer>`;
+
+function proposalHtml() {
+  const sc = scOf(), st = stOf(), k = tally(sc, st);
+  return `<div class="rd"><div class="rd-body rd-cardbody">${cardHtml(sc)}<section class="rd-roll rd-ledger">${ledgerHtml(sc, st, k)}</section>${resultHtml(sc, st, k)}</div>${barHtml(st, k)}</div>`;
+}
+
+/* ---- the page ---- */
+const $ = s => document.querySelector(s);
+const frame = (cls, title, inner, w) => `<div class="application ${cls} themed theme-${UI.theme}" style="width:${w}px"><header class="window-header"><h1 class="window-title">${esc(title)}</h1><button type="button" class="header-control" aria-label="Close">×</button></header><section class="window-content">${inner}</section></div>`;
+function drawProposal(keep) {
+  const sc = scOf(), box = $("#prop"), focus = keep && document.activeElement?.closest?.("#prop") ? document.activeElement : null;
+  const sel = focus ? (focus.dataset.field ? `[data-field="${focus.dataset.field}"]` : focus.dataset.act ? `[data-act="${focus.dataset.act}"]${focus.dataset.k ? `[data-k="${focus.dataset.k}"]` : ""}${focus.dataset.id ? `[data-id="${focus.dataset.id}"]` : ""}${focus.dataset.key ? `[data-key="${focus.dataset.key}"]` : ""}` : "") : "";
+  box.innerHTML = frame("twod12 rolldlg ckd", sc.winTitle, proposalHtml(), window.PROP_WIDTH);
+  for (const d of box.querySelectorAll(".rd-l2")) {   // rollwindow.mjs: a description taller than its 2 lines fades with "more"
+    const open = d.classList.contains("open"), inner = d.firstElementChild, cut = !open && inner.scrollHeight > inner.clientHeight + 1;
+    d.classList.toggle("cut", cut);
+    if (cut || open) { d.setAttribute("role", "button"); d.tabIndex = 0; d.setAttribute("aria-expanded", String(open)); }
+  }
+  if (sel) box.querySelector(sel)?.focus({ preventScroll: true });
+}
+function draw() {
+  const sc = scOf();
+  document.body.className = `theme-${UI.theme}`;
+  $("#theme").textContent = UI.theme === "dark" ? "Light" : "Dark";
+  $("#scn").innerHTML = SC.map(s => `<button type="button" class="pg-btn" data-sc="${s.id}" aria-pressed="${s.id === UI.sc}">${esc(s.label)}</button>`).join("");
+  $("#nopt").innerHTML = [["A", "A. Lines of \"The roll\""], ["B", "B. Their own group, open at first"]].map(([v, l]) => `<button type="button" class="pg-btn" data-notes="${v}" aria-pressed="${v === UI.notes}">${esc(l)}</button>`).join("");
+  $("#scnnote").innerHTML = sc.note;
+  $("#today").innerHTML = frame("twod12 classwin pickwin pw-compact ckwin", sc.winTitle, `<div class="cw">${sc.today}</div>`, 460);
+  drawProposal(false);
+}
+document.addEventListener("click", ev => {
+  const p = ev.target.closest("[data-sc]"); if (p) { UI.sc = p.dataset.sc; return draw(); }
+  const n = ev.target.closest("[data-notes]"); if (n) { UI.notes = n.dataset.notes; return draw(); }
+  if (ev.target.closest("#theme")) { UI.theme = UI.theme === "dark" ? "light" : "dark"; return draw(); }
+  if (ev.target.closest("#reset")) { delete ST[UI.sc]; return draw(); }
+  if (!ev.target.closest("#prop")) return;
+  const st = stOf(), sc = scOf(), b = ev.target.closest("[data-act]"), m = st.manual;
+  if (b && !b.disabled) {
+    const a = b.dataset.act, k = b.dataset.k;
+    if (a === "quick") m[k] += 1;
+    else if (a === "unq") m[k] = Math.max(0, m[k] - 1);
+    else if (a === "qtog") m[k] = !m[k];
+    else if (a === "chip") { const l = sc.lines.find(x => x.id === b.dataset.id); st.toggled[l.id] = !lineOn(l, st); }
+    else if (a === "grp") st.fold[b.dataset.key] = !st.fold[b.dataset.key];
+    else return;
+    return drawProposal(true);
+  }
+  const more = ev.target.closest(".rd-l2.cut, .rd-l2.open");
+  if (more) { st.more[more.dataset.more] = !st.more[more.dataset.more]; drawProposal(true); }
+});
+document.addEventListener("keydown", ev => {
+  const more = ev.target.closest?.(".rd-l2.cut, .rd-l2.open");
+  if (more && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); const st = stOf(); st.more[more.dataset.more] = !st.more[more.dataset.more]; drawProposal(true); }
+});
+// the DC: while typing, only what depends on it is redrawn (the field keeps the caret); the whole window on change
+document.addEventListener("input", ev => {
+  const f = ev.target.closest?.('#prop [data-field="dc"]'); if (!f) return;
+  const v = Number(f.value); if (!Number.isFinite(v) || v < 1) return;
+  const st = stOf(); st.dc = Math.trunc(v);
+  const k = tally(scOf(), st);
+  $("#prop .rd-ladder").outerHTML = ladderHtml(k);
+  $("#prop .rd-foot-live").innerHTML = liveText(k);
+});
+document.addEventListener("change", ev => {
+  const f = ev.target.closest?.("#prop [data-field]"); if (!f) return;
+  const st = stOf();
+  if (f.dataset.field === "mode") st.mode = f.value; else st.dc = Math.max(1, Math.trunc(Number(f.value) || 13));
+  drawProposal(true);
+});
+const q = new URLSearchParams(location.search);
+if (q.get("sc")) UI.sc = q.get("sc"); if (q.get("theme")) UI.theme = q.get("theme"); if (q.get("notes")) UI.notes = q.get("notes");
+if (q.get("open")) { const st = stOf(); st.fold["g:roll"] = true; }
+window.__mock = { UI, ST, stOf, scOf, tally, draw, drawProposal };
+draw();
+
+</script>
+</body>
+</html>

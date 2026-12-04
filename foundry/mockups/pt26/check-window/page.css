@@ -1,0 +1,67 @@
+/* ==========================================================================================================
+   1. HARNESS: stands for Foundry's own stylesheet (the window frame, a bare button, a bare field), an approximation.
+      It comes before the system's CSS, as Foundry's does. Nothing here is a proposal.
+   ========================================================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: "Source Sans 3", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.4; }
+.application { position: relative; display: flex; flex-direction: column; border: 1px solid #000; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 0, 0, 0.6); background: #1a1814; color: #efe6d5; font-size: 14px; overflow: hidden; }
+.application .window-header { display: flex; flex: none; align-items: center; gap: 4px; height: 36px; padding: 0 8px; background: rgba(0, 0, 0, 0.5); color: #efe6d5; font-size: 14px; }
+.application .window-header .window-title { flex: 1; margin: 0; padding: 0; border: 0; font: 400 14px/1 "Source Sans 3", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.application .window-header .header-control { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font-size: 15px; line-height: 1; }
+.application .window-content { display: flex; flex-direction: column; flex: 1; padding: 16px; overflow: hidden auto; }
+.application button { display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px; padding: 0 8px; border: 1px solid #5d5a52; border-radius: 4px; background: rgba(0, 0, 0, 0.25); color: inherit; font-family: inherit; font-size: 14px; line-height: normal; white-space: nowrap; cursor: pointer; }
+.application input[type="number"], .application select { width: 100%; height: 32px; padding: 0 8px; border: 1px solid #5d5a52; border-radius: 4px; background: rgba(0, 0, 0, 0.25); color: inherit; font-family: inherit; font-size: 14px; }
+.application input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.application input[type="number"]::-webkit-outer-spin-button, .application input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.application h1 { margin: 0; }
+/* Font Awesome isn't here: the few icons today's window uses, drawn as masks */
+i.fa-solid { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -0.125em; background: currentColor; -webkit-mask: var(--fa) center / contain no-repeat; mask: var(--fa) center / contain no-repeat; }
+.fa-chevron-up { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 11L8 5.5L13.5 11' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fa-chevron-down { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 5.5L8 11L13.5 5.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fa-angles-up { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8L8 2.5L13.5 8M2.5 13.5L8 8L13.5 13.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fa-angles-down { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 2.5L8 8L13.5 2.5M2.5 8L8 13.5L13.5 8' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fa-dice-d20 { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 0.8L14.4 4.4V11.6L8 15.2L1.6 11.6V4.4ZM8 4.2L4.4 10.4H11.6Z'/%3E%3C/svg%3E"); }
+.fa-circle-info { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1a7 7 0 100 14A7 7 0 008 1zM7 7h2v5H7zM7 4h2v2H7z'/%3E%3C/svg%3E"); }
+/*@@SYSTEM@@*/
+/* ==========================================================================================================
+   3. THE MOCKUP'S PAGE (the picker, the two columns). Not part of either window.
+   ========================================================================================================== */
+body.theme-dark { --pg: #100d0a; --pg-ink: #efe6d5; --pg-mute: #b8a589; --pg-line: #56432c; --pg-panel: #1f1813; --pg-scene: #2a2622; --pg-gold: #d1ad62; }
+body.theme-light { --pg: #e9e0cc; --pg-ink: #2a241d; --pg-mute: #5d5446; --pg-line: #cdb88a; --pg-panel: #f4ede0; --pg-scene: #b9ad92; --pg-gold: #7a5418; }
+body { background: var(--pg); color: var(--pg-ink); }
+.pg { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+.pg-top { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.pg-top h1 { flex: 1; margin: 0; font: 700 24px/1.2 "Source Serif 4", Georgia, serif; }
+.pg-lead { max-width: 78ch; margin: 0 0 14px; color: var(--pg-mute); }
+.pg-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.pg-pick > span { width: 76px; flex: none; color: var(--pg-mute); font-size: 13px; }
+.pg-btn { height: 28px; padding: 0 10px; border: 1px solid var(--pg-line); border-radius: 3px; background: var(--pg-panel); color: var(--pg-ink); font: 600 13px/26px "Source Sans 3", sans-serif; cursor: pointer; }
+.pg-btn[aria-pressed="true"] { border-color: var(--pg-gold); box-shadow: inset 0 -2px 0 var(--pg-gold); }
+.pg-btn:focus-visible { outline: 2px solid var(--pg-gold); outline-offset: 1px; }
+.pg-note { max-width: 96ch; margin: 10px 0 14px; padding: 8px 12px; border-left: 3px solid var(--pg-gold); background: var(--pg-panel); font-size: 13.5px; }
+.pg-note b { font-weight: 700; }
+.pg-stage { display: flex; align-items: flex-start; gap: 28px; padding: 22px; background: var(--pg-scene); overflow-x: auto; }
+.pg-col { flex: none; }
+.pg-col > h2 { margin: 0 0 10px; font: 600 13px/1.3 "Source Sans 3", sans-serif; color: #efe6d5; }
+body.theme-light .pg-col > h2 { color: #2a241d; }
+.pg-col > h2 small { font-weight: 400; opacity: 0.8; }
+.pg-foot { max-width: 96ch; margin-top: 14px; color: var(--pg-mute); font-size: 13px; }
+/* ==========================================================================================================
+   4. NEW FOR THE PROPOSAL (everything else the proposal draws is items-dialogs.css's .rolldlg rules, untouched).
+      In the build these few rules go to items-dialogs.css, section 2, in place of the .ck-* rules.
+   ========================================================================================================== */
+.twod12-type .twod12.rolldlg.ckd .window-content { padding: 0; }
+.twod12-type .twod12.rolldlg.ckd .rd { display: flex; flex-direction: column; min-height: 0; }
+/* the roller, at the right of the name line (where the Action card writes its cost): the token image and the name */
+.twod12-type .twod12.rolldlg.ckd .ckd-who { display: inline-flex; flex: none; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ui-ink); white-space: nowrap; }
+.twod12-type .twod12.rolldlg.ckd .ckd-who .rd-cimg { width: 18px; height: 18px; }
+/* a card with its name line only (a plain Check): no rule under it, as the ledger's first heading draws one */
+.twod12-type .twod12.rolldlg.ckd .rd-card.bare { border-bottom: 0; padding-bottom: 0; }
+/* a note (an Effect's reminder: it changes no number): no box, the word in the amount's place */
+.twod12-type .twod12.rolldlg.ckd .rd-line.note .rd-box { border: 0; background: none; }
+.twod12-type .twod12.rolldlg.ckd .rd-line.note .rd-amt { color: var(--ui-mute); font-weight: 600; }
+.twod12-type .twod12.rolldlg.ckd .rd-line.note .rd-l2 { color: var(--ui-ink); }
+/* the DC is a field in the sum row's last term, always (the roll dialog's "No target": .rd-dcin) */
+.twod12-type .twod12.rolldlg.ckd .rd-term.vs .rd-dcin { font-size: 15px; font-weight: 700; }
+.twod12-type .twod12.rolldlg.ckd .rd-bar .rd-mode { flex: none; width: auto; height: 27px; padding: 0 6px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); font-size: 12px; }
