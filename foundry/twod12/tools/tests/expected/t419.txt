@@ -1,0 +1,19 @@
+--- one target
+2d12 + 2 [Signature] − 1 [Exhausted 1] + 4 [Feint 3, Prone] − 1 [Frightened] = 4 vs 13 AD | agrees: true
+result box: 1 | sum rows: 1 | a ladder in it: true
+bar: Target One roll against Orc Warrior Roll | Target in the bar: true | no Net badge: true
+2d12 + 2 [Signature] + 4 [Feint 3, Prone] − 2 [Frightened, by hand] = 4 vs 13 AD | agrees: true | result() banes by hand: 1 | flat: 0
+--- 6 Banes
+2d12 + 2 [Signature] − 1 [Exhausted 1] + 4 [Feint 3, Prone] − 10 [Frightened, by hand 9] 4 count [of 6 Banes left] = -3 vs 13 AD | agrees: true
+--- three targets, Favored on one only
+Orc Warrior : First 2d12 [of the 3d12] + 2 [Signature] − 1 [Exhausted 1] + 4 [Feint 3, Prone] − 1 [Frightened] = 4 vs 13 AD | agrees: true
+Goblin Sneak : 3d12 [Favored: two highest] + 2 [Signature] − 1 [Exhausted 1] − 1 [Frightened] = 0 vs 12 AD | agrees: true
+Ogre Chieftain : First 2d12 [of the 3d12] + 2 [Signature] − 1 [Exhausted 1] − 1 [Frightened] = 0 vs 15 AD | agrees: true
+sum rows: 3 | names over them: 3 | bar: 3d12, one roll for 3 targets
+result(): Goblin Sneak favored: true | Orc not: true | fx: fr:0,feint,prone
+--- a typed DC (no target)
+2d12 + 2 [Signature] − 1 [Exhausted 1] − 1 [Frightened] = 0 vs DC 13 | the DC field in the row: true | bar: One roll against a DC
+--- the player view
+2d12 + 2 [Signature] − 1 [Exhausted 1] + 4 [Feint 3, Prone] − 1 [Frightened] = 4 vs ? AD | no ladder: true | no 13: true
+--- a Save Action: no result box, the bar keeps its Save line
+result box: false | bar: Body Save · DC 14

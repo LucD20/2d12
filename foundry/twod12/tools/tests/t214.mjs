@@ -148,7 +148,7 @@ console.log("no Tier prefix in Effects, no T1 \"0\" line:", !/T2, T3/.test(h2), 
 
 console.log("--- the player view (Hide enemy Defenses on) and Designer mode");
 const hv = RD.dialogHtml({ ...smite, hideDef: true }, RD.newState(smite));
-console.log("badge 'AD' only:", /<span class="rd-def"[^>]*>AD<\/span>/.test(hv), "| ladder:", hv.includes("rd-ladder"), "| footer:", hv.includes("Player view · enemy Defenses hidden by the GM"), "| Tier table stays:", hv.includes('<div class="rdc-l t1">'), "| counts stay:", hv.includes("▲1"));
+console.log("badge 'AD' only:", hv.includes("<b>vs ? AD</b>"), "| ladder:", hv.includes("rd-ladder"), "| footer:", hv.includes("Player view · enemy Defenses hidden by the GM"), "| Tier table stays:", hv.includes('<div class="rdc-l t1">'), "| counts stay:", hv.includes('<b class="up">+ 1</b>'));
 const dv = RD.dialogHtml({ ...smite, designer: true }, RD.newState(smite)), nd = RD.dialogHtml(smite, RD.newState(smite));
 console.log("Designer: odds and force a Tier:", dv.includes("T1 ") && dv.includes("Force a Tier"), "| off:", nd.includes("Force a Tier"));
 st = RD.newState(smite); st.forceTier = 3;
@@ -195,7 +195,7 @@ const rebuke = { name: "Rebuke", freqLabel: "Turn", ap: 1, reaction: true, save:
     tiers: { 1: { parts: [{ pool: "M", t: "1d8", sub: "Ho" }], riders: ["Pushed 2, and Frightened of you for 1 round"] }, 2: { parts: [{ pool: "M", t: "1d6", sub: "Ho" }], riders: ["Pushed 1"] }, 3: { parts: [] } } }],
   roll: { mod: 2, name: "Power" }, chips: [{ id: "syn:emp:0", scope: "shared", row: "damage", kind: "emp", n: 1, label: "Empowered 1", start: "on" }], creatures: [{ uuid: "thug", name: "Bandit Thug", def: "DC", dc: 13 }] };
 const hr = RD.dialogHtml(rebuke, RD.newState(rebuke));
-console.log("Rebuke: their roll line:", (hr.match(/<span class="rd-foot-live">([\s\S]*?)<\/span>/) ?? [])[1].replace(/<[^>]+>/g, ""), "| quick buttons:", (hr.match(/data-act="quick"[^>]*data-k="\w+"/g) ?? []).map(x => x.match(/data-k="(\w+)"/)[1]).join(","), "| creature badge:", /<span class="rd-def">Appeal Save 13<\/span>/.test(hr), "| no ladder:", !hr.includes("rd-ladder"), "| button:", (hr.match(/data-act="roll"[^>]*>(\w+)</) ?? [])[1], "| averages:", (hr.match(/<span class="rdc-avg">[^<]*<\/span>/g) ?? []).map(x => x.replace(/<[^>]+>/g, "")).join(" | "));
+console.log("Rebuke: their roll line:", (hr.match(/<span class="rd-foot-live"[^>]*>([\s\S]*?)<\/span>/) ?? [])[1].replace(/<[^>]+>/g, ""), "| quick buttons:", (hr.match(/data-act="quick"[^>]*data-k="\w+"/g) ?? []).map(x => x.match(/data-k="(\w+)"/)[1]).join(","), "| creature badge:", /<span class="rd-def">Appeal Save 13<\/span>/.test(hr), "| no ladder:", !hr.includes("rd-ladder"), "| button:", (hr.match(/data-act="roll"[^>]*>(\w+)</) ?? [])[1], "| averages:", (hr.match(/<span class="rdc-avg">[^<]*<\/span>/g) ?? []).map(x => x.replace(/<[^>]+>/g, "")).join(" | "));
 const oa = { name: "Opportunity Attack", freqLabel: "At-will", ap: 1, reaction: true, versions: [{ ap: 1, cost: "1R", noTiers: true, traits: [], meta: { targets: "The triggering creature", trigger: "A creature within 1 square would leave a square during a Move Action.", triggerKind: "interrupt" }, effects: "You can make a Weapon Attack (1A) against the triggering creature." }],
   roll: { mod: 0, name: "" }, chips: [], creatures: [{ uuid: "thug", name: "Bandit Thug", def: "AD", dc: 11 }] };
 const ho = RD.dialogHtml(oa, RD.newState(oa));

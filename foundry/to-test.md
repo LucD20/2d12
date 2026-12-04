@@ -36,6 +36,16 @@ Expect: The Charge's box shows its title with "3 to 4 sq., then 1A", then the ta
 
 ## The roll dialog
 
+### rd-sum-row · v0.0.646 · The sum on one row, with the Tiers under it
+Rev: 1
+Do: With **Aveline (level 1)**, Feint an **Orc Warrior**, knock it Prone, then open Smite on it. Then press Bane ten times.
+Expect: Under the buttons, a box with one row: "2d12 + 2 Signature + N Feint, Prone ... = +N vs 13 AD", and the Tier bar with its ranges under it. The bottom bar says "One roll against Orc Warrior" and no longer repeats the total. After the ten Banes the row has "by hand 10" under the Banes and a "4 count" term, still on one line, and the window keeps its width.
+
+### rd-target-bar · v0.0.646 · The Target button is in the bottom bar
+Rev: 1
+Do: With **Sylwen (level 1)**, open Quick Shots on a **Goblin Sneak**, switch a chip off, then target an **Orc Warrior** on the map and press Target in the bottom bar. Then target both and press Target again.
+Expect: The dialog comes back on the Orc Warrior with the chip still off. With both: the box has a row for each creature, its name over it, and the bar reads "2d12, one roll for 2 targets".
+
 ### rd-save-preview · v0.0.645 · A Save Action's preview follows the book
 Rev: 1
 Do: With **Kaela (level 1)**, target a **Goblin Sneak** and open Blood Bloom; press Boon twice, then Favored. Then remove them, press Bane three times; then press Doomed.

@@ -74,9 +74,9 @@ Radiant Zeal off: 7.5 | 15.5 | 24
 Empowered 2 by hand (net 1): 11 | 19 | 27.5
 lines under the Tiers: avg 11 | avg 19 | avg 27.5
 setting off: no lines: true | player with hidden Defenses: averages only: avg 11 | avg 19 | avg 27.5
-Smite's ladder with its chances: T1 ≤ 10 22% T2 11–17 46% T3 18+ 32% | the ≤ in its own span: true
+Smite's ladder with its chances: Tier 1 · ≤ 10 · 22% Tier 2 · 11–17 · 46% Tier 3 · 18+ · 32% | the ≤ in its own span: true
 no chances in the ladder when the setting hides them: true
-Word of Radiance, the expanded creatures' ladders: Tier 1 · ≤ 12 · 7% Tier 2 · 13–19 · 41% Tier 3 · 20–32 · 39% Crit · 33+ · 13% || Tier 1 · ≤ 13 · 78% Tier 2 · 14–20 · 20% Tier 3 · 21–33 · 2% Crit · 34+ · 0%
+Word of Radiance, the expanded creatures' ladders: Tier 1 · ≤ 12 · 35% Tier 2 · 13–19 · 42% Tier 3 · 20–32 · 20% Crit · 33+ · 3% || Tier 1 · ≤ 12 · 7% Tier 2 · 13–19 · 41% Tier 3 · 20–32 · 39% Crit · 33+ · 13% || Tier 1 · ≤ 13 · 78% Tier 2 · 14–20 · 20% Tier 3 · 21–33 · 2% Crit · 34+ · 0%
 Word of Radiance, under each Tier: avg 7 | avg 11 | avg 13.5
 --- v0.0.293: Favored / Doomed as a d12, right-click a hand-added chip
 Favored chip: d12 F: false | Doomed: d12 D: false | Boon keeps the triangle: false | quick buttons too: true

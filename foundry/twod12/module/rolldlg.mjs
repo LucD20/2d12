@@ -425,25 +425,58 @@ const targetBtn = (inp, compact = false) => (inp.area || inp.self ? "" : `<butto
 // v0.0.370 (Lucas): the target's token image before its name (none for "No target" and "Your roll")
 const cImg = c => (c.img ? `<img class="rd-cimg" src="${esc(c.img)}" alt="">` : "");
 function creaturesHtml(inp, st, v) {
-  const live = liveCreatures(inp, st), crit = !!v?.crit, hide = !!inp.hideDef;
+  const live = liveCreatures(inp, st), hide = !!inp.hideDef;
   if (inp.area && !inp.area.placed) return `<button type="button" class="rd-placebig" data-act="place"><span aria-hidden="true">◇</span> Place ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label ?? "the area")}</button>`;
-  if (inp.save) return live.filter(c => c.uuid !== "none" && c.uuid !== "self").map(c => `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span><span class="rd-c1sp"></span><span class="rd-def">${esc(inp.save.label)} ${inp.save.dc}</span>${targetBtn(inp, true)}</div></div>`).join("") || `<div class="rd-none">No target. Target a creature on the map.${targetBtn(inp, true)}</div>`;
-  if (!live.length) return `<div class="rd-none">${inp.area && !inp.area.placed ? "Place the area to choose the creatures." : `No target. Target a creature on the map, then press Retarget.${targetBtn(inp, true)}`}</div>`;
+  if (inp.save) return live.filter(c => c.uuid !== "none" && c.uuid !== "self").map(c => `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span><span class="rd-c1sp"></span><span class="rd-def">${esc(inp.save.label)} ${inp.save.dc}</span></div></div>`).join("") || `<div class="rd-none">No target. Target a creature on the map.${targetBtn(inp, true)}</div>`;
+  if (!live.length) return `<div class="rd-none">${inp.area && !inp.area.placed ? "Place the area to choose the creatures." : "No target. Target a creature on the map, then press Target."}</div>`;
   if (!inp.multi && live.length > 1) return live.map(c => `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span></div></div>`).join("");
-  if (!inp.multi) {
-    const c = live[0];
-    const dcIn = c.uuid === "none" ? `<label class="rd-dcin">DC <input type="number" min="1" max="40" data-field="noTargetDc" value="${Number(c.dc) || 13}" aria-label="The DC to roll against"></label>` : defBadge(c, hide);
-    return `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span>${hide ? '<span class="rd-c1sp"></span>' : ladderHtml(c.dc, crit, ladderOdds(inp, st, c, crit), true)}${dcIn}${targetBtn(inp, true)}</div></div>`;
-  }
+  // v0.0.646 (option D, step 2): one target has no line of its own: its sum row and its Tiers are in the result box, its name in the bottom bar
+  if (!inp.multi) return "";
   const three = anyThree(inp, st), shared = chipsOf(inp, st, "shared");
-  const tgtRow = targetBtn(inp) ? `<div class="rd-tgtrow"><span>${live.length} targets</span>${targetBtn(inp)}</div>` : "";
-  return tgtRow + live.map(c => {
+  return live.map(c => {
     const k = creatureCalc(inp, st, c.uuid), open = !!st.open?.[c.uuid], own = chipsOf(inp, st, c.uuid);
     const head = `<div class="rd-cline"><button type="button" class="rd-copen" data-act="open" data-uuid="${esc(c.uuid)}" aria-expanded="${open}">${rdChevSvg}${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}<span class="rd-cdice">${esc(creatureDice(k, three))}</span><span class="rd-cmod">${k.mod >= 0 ? "+" : "−"}${Math.abs(k.mod)}</span>${counts(k.boons, k.banes)}${bbNotes(k).length ? `<span class="rd-dnote rd-bbcap">${esc(bbNotes(k).join(" · "))}</span>` : ""}</button>${defBadge(c, hide)}<button type="button" class="rd-cx rm" data-act="untarget" data-uuid="${esc(c.uuid)}" aria-label="Remove ${esc(c.name)}">×</button></div>`;
     if (!open) return `<div class="rd-cbox multi" data-uuid="${esc(c.uuid)}">${head}</div>`;
     const add = `<div class="rd-row"><span class="rd-rlabel">Add here:</span><span class="rd-chips">${["boon", "bane", "fav", "doom"].map(kd => `<button type="button" class="rd-addhere" data-act="quick" data-scope="${esc(c.uuid)}" data-k="${kd}">${pip({ kind: kd })}${QUICK_LABEL[kd]}</button>`).join("")}</span></div>`;
-    return `<div class="rd-cbox multi open" data-uuid="${esc(c.uuid)}">${head}${rowsHtml(own, st, c.uuid, ROWS.filter(r => r[0] !== "passives" && r[0] !== "damage"), [...shared, ...own])}${add}${hide ? "" : ladderHtml(c.dc, crit, ladderOdds(inp, st, c, crit))}</div>`;
+    return `<div class="rd-cbox multi open" data-uuid="${esc(c.uuid)}">${head}${rowsHtml(own, st, c.uuid, ROWS.filter(r => r[0] !== "passives" && r[0] !== "damage"), [...shared, ...own])}${add}</div>`;
   }).join("");
+}
+
+/**
+ * v0.0.646 (the roll dialog, option D, step 2; Lucas, 2026-12-04): the result box's sum row for one creature, as data. Built from creatureCalc, so it
+ * says what oddsOf and the roll count: the dice, the Modifier and its name, the Flat (its names; "by hand" for what was added by hand), one Boon term and
+ * one Bane term (after the limits of their names) with their names, "4 count" past 4 left, the total, the Defense ("?" when the GM hides it).
+ * { terms: [{ big, small, cls, give }], total, vs, dc, def }
+ */
+const byHand = n => (n === "Situational" ? "by hand" : n);
+const srcNames = list => { const m = new Map(); for (const x of list) m.set(byHand(x.name), (m.get(byHand(x.name)) ?? 0) + (Number(x.n) || 0)); return [...m].map(([k, n]) => (n > 1 ? `${k} ${n}` : k)).join(", "); };
+export function sumTerms(inp, st, uuid) {
+  const k = creatureCalc(inp, st, uuid), three = !!inp.multi && anyThree(inp, st), base = Number(inp.roll?.mod) || 0;
+  const dice = k.cancel || !k.state ? (three && !k.cancel ? "First 2d12" : "2d12") : "3d12";
+  const why = k.cancel ? "Favored, Doomed cancel" : k.state === "favored" ? "Favored: two highest" : k.state === "doomed" ? "Doomed: two lowest" : three ? "of the 3d12" : "";
+  const terms = [{ big: dice, small: why }, { big: base < 0 ? `− ${-base}` : `+ ${base}`, small: inp.roll?.name ?? "" }];
+  if (k.flat) terms.push({ big: k.flat < 0 ? `− ${-k.flat}` : `+ ${k.flat}`, small: [...new Set(k.flatSrc.map(f => byHand(f.name)))].join(", ") });
+  if (k.boonSrc.length) terms.push({ big: `+ ${k.boons}`, small: srcNames(k.boonSrc), cls: "up", give: true });
+  if (k.baneSrc.length) terms.push({ big: `− ${k.banes}`, small: srcNames(k.baneSrc), cls: "down", give: true });
+  const net = k.boons - k.banes;
+  if (Math.abs(net) > 4) terms.push({ big: "4 count", small: `of ${Math.abs(net)} ${net > 0 ? "Boons" : "Banes"} left`, give: true, wide: true });
+  const total = k.mod + k.bbAdd;
+  return { terms, total, dc: k.dc, def: k.def, vs: inp.hideDef ? `vs ? ${k.def}` : k.def === "DC" ? `vs DC ${k.dc}` : `vs ${k.dc} ${k.def}` };
+}
+/** One sum row. "No target" with a typed DC: the DC is a field in the "vs" term. */
+function sumRowHtml(inp, st, c) {
+  const s = sumTerms(inp, st, c.uuid);
+  const term = t => `<span class="rd-term${t.give ? " give" : ""}${t.wide ? " wide" : ""}"><b${t.cls ? ` class="${t.cls}"` : ""}>${esc(t.big)}</b>${t.small ? `<small>${esc(t.small)}</small>` : ""}</span>`;
+  const vs = c.uuid === "none" ? `<label class="rd-dcin">vs DC <input type="number" min="1" max="40" data-field="noTargetDc" value="${Number(c.dc) || 13}" aria-label="The DC to roll against"></label>` : `<b>${esc(s.vs)}</b>`;
+  return `<div class="rd-sum">${s.terms.map(term).join("")}<span class="rd-term tot"><b>= ${s.total < 0 ? "−" : "+"}${Math.abs(s.total)}</b></span><span class="rd-term vs">${vs}</span></div>`;
+}
+/** The result box: never folded; a sum row and its Tier bar a creature (its name over it with several). Not for a Save Action or a roll with no Tiers. */
+export function resultHtml(inp, st, v) {
+  if (inp.save || v?.noTiers || (inp.area && !inp.area.placed)) return "";
+  const live = liveCreatures(inp, st).filter(c => c.uuid !== "self" || !inp.multi), crit = !!v?.crit, hide = !!inp.hideDef;
+  if (!live.length || (!inp.multi && live.length > 1)) return "";
+  const many = inp.multi && live.length > 1;
+  return `<div class="rd-res">${live.map(c => `<div class="rd-rline">${many ? `<div class="rd-who">${cImg(c)}<b>${esc(c.name)}</b></div>` : ""}${sumRowHtml(inp, st, c)}${hide ? "" : ladderHtml(c.dc, crit, ladderOdds(inp, st, c, crit))}</div>`).join("")}</div>`;
 }
 
 /**
@@ -563,14 +596,6 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
   return `<div class="rd-card">${head}${flavor}${traits}${grid}${out.join("")}</div>`;
 }
 
-const netBadgeHtml = dl => {
-  if (!dl.boons && !dl.banes) return "";
-  const d = (dl.boons ?? 0) - (dl.banes ?? 0);
-  if (Math.abs(d) >= 5) return "";
-  if (d > 0) return ` <span class="rd-net up">Net +${d}</span>`;
-  if (d < 0) return ` <span class="rd-net down">Net −${Math.abs(d)}</span>`;
-  return ' <span class="rd-net zero">Net 0</span>';
-};
 /** Quiet live translation for Save Action caster modifiers in footer. */
 // v0.0.645 (book, Chapter 1, Save Actions; it said "Targets are Doomed" for a Favored user and "Targets take N Banes" for Boons left): only the
 // Banes left turn around, and a Doomed roll makes their Saves Favored (calc.mjs saveTurned, the one actions.mjs reads)
@@ -607,17 +632,19 @@ export function dialogHtml(inp, st) {
     return `<button type="button" class="rd-spend${on ? " on" : ""}" data-act="chip" data-id="${esc(c.id)}" aria-pressed="${on}">${pip(c)}<span>${esc(c.label)}</span></button>`;
   }).join("");
   const panel = noRoll ? (named.length ? `<div class="rd-tline">→ ${esc(named.map(c => c.name).join(", "))}</div>` : "")
-    : `<section class="rd-roll">${quick}${chipStrip}${offDrawer}<div class="rd-creatures">${creaturesHtml(inp, st, v)}</div></section>`;
+    : `<section class="rd-roll">${quick}${chipStrip}${offDrawer}<div class="rd-creatures">${creaturesHtml(inp, st, v)}</div></section>${resultHtml(inp, st, v)}`;
   const designer = inp.designer && v && !v.noTiers && !inp.save ? `<div class="rd-designer"><div>${inp.showOdds && !inp.hideDef ? "" : liveCreatures(inp, st).map(c => `<div>${cImg(c)}<b>${esc(c.name)}</b>: ${oddsLine(oddsOf(creatureCalc(inp, st, c.uuid), !!v.crit))}</div>`).join("")}</div><div class="rd-force" role="group" aria-label="Force a Tier">Force a Tier: ${[1, 2, 3].map(n => `<button type="button" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">T${n}</button>`).join("")}</div></div>` : "";
   const modes = (inp.rollModes ?? []).length ? `<select class="rd-mode" data-field="rollMode" aria-label="Roll mode">${inp.rollModes.map(([k, l]) => `<option value="${esc(k)}"${k === st.rollMode ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "";
   const goBtns = inp.dual && !noRoll && !inp.save ? inp.dual.weapons.map(w => `<button type="button" class="rd-go rd-gow${w.out ? " out" : ""}" data-act="roll" data-weapon="${esc(w.id)}"${why ? " disabled" : ""}>Roll \u00b7 ${esc(w.name)}${w.thrown ? " (thrown)" : ""}</button>`).join("")
     : inp.attrs?.list?.length > 1 && !noRoll && !inp.save ? inp.attrs.list.map(x => `<button type="button" class="rd-go rd-gow" data-act="roll" data-attr="${esc(x.key)}"${why ? " disabled" : ""}>Roll \u00b7 ${esc(x.label)} ${x.mod >= 0 ? "+" : "\u2212"}${Math.abs(x.mod)}</button>`).join("")
     : `<button type="button" class="rd-go" data-act="roll"${why ? " disabled" : ""}>${noRoll || inp.save ? "Use" : "Roll"}${(inp.versions ?? []).length > 1 && v?.cost ? ` \u00b7 ${esc(v.cost)}` : ""}</button>`;   // v0.0.613 (I9): the button says the Version's cost
-  const shortDice = dl.state === "favored" ? "3d12 (Fav)" : dl.state === "doomed" ? "3d12 (Doom)" : "2d12";
-  const liveFormula = noRoll ? "" : inp.save
-    ? `<span class="rd-foot-live">${esc(inp.save.label)} · DC ${inp.save.dc}${saveTranslation(dl) ? ` <b class="rd-svtr">${esc(saveTranslation(dl))}</b>` : ""}</span>`
-    : `<span class="rd-foot-live"><b>${esc(shortDice)} ${sgn(dl.mod)}</b> ${counts(dl.boons, dl.banes)}${netBadgeHtml(dl)}</span>`;
-  const bar = `<footer class="rd-bar">${modes}${liveFormula}<span class="rd-bar-act">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Player view · enemy Defenses hidden by the GM</div>' : ""}`;
+  // v0.0.646 (option D, step 2): the bar says what is rolled against whom; the total is written once, in the result box; the Target button is here
+  const others = live.filter(c => c.uuid !== "none" && c.uuid !== "self");
+  const liveText = noRoll ? "" : inp.save ? `${esc(inp.save.label)} · DC ${inp.save.dc}${saveTranslation(dl) ? ` <b class="rd-svtr">${esc(saveTranslation(dl))}</b>` : ""}`
+    : inp.multi && others.length > 1 ? `${anyThree(inp, st) ? "3d12" : "2d12"}, one roll for ${others.length} targets`
+    : others.length === 1 ? `One roll against <b>${esc(others[0].name)}</b>` : live.some(c => c.uuid === "none") ? "One roll against a DC" : "";
+  const liveFormula = liveText ? `<span class="rd-foot-live" role="status">${liveText}</span>` : "";
+  const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Player view · enemy Defenses hidden by the GM</div>' : ""}`;
   const ws = [...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
   const warnHtml = ws.length ? `<div class="rd-warns" role="status">${ws.map(w => `<div class="rd-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>${esc(w)}</div>`).join("")}</div>` : "";
   const setupNote = inp.setupPending && !noRoll ? '<div class="rd-setup-note" role="note"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><span><b>Setup movement runs after Roll:</b> set any manual modifiers now — range, Cover, and Flanking update automatically after you move.</span></div>' : "";

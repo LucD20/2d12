@@ -17,6 +17,22 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "rd-sum-row",
+     "v": "v0.0.646",
+     "title": "The sum on one row, with the Tiers under it",
+     "do": "With **Aveline (level 1)**, Feint an **Orc Warrior**, knock it Prone, then open Smite on it. Then press Bane ten times.",
+     "expect": "Under the buttons, a box with one row: \"2d12 + 2 Signature + N Feint, Prone ... = +N vs 13 AD\", and the Tier bar with its ranges under it. The bottom bar says \"One roll against Orc Warrior\" and no longer repeats the total. After the ten Banes the row has \"by hand 10\" under the Banes and a \"4 count\" term, still on one line, and the window keeps its width.",
+     "rev": 1
+    },
+    {
+     "id": "rd-target-bar",
+     "v": "v0.0.646",
+     "title": "The Target button is in the bottom bar",
+     "do": "With **Sylwen (level 1)**, open Quick Shots on a **Goblin Sneak**, switch a chip off, then target an **Orc Warrior** on the map and press Target in the bottom bar. Then target both and press Target again.",
+     "expect": "The dialog comes back on the Orc Warrior with the chip still off. With both: the box has a row for each creature, its name over it, and the bar reads \"2d12, one roll for 2 targets\".",
+     "rev": 1
+    },
+    {
      "id": "rd-save-preview",
      "v": "v0.0.645",
      "title": "A Save Action's preview follows the book",

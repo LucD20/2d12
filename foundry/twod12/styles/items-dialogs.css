@@ -297,26 +297,54 @@
   gap: 7px;
 }
 
-.twod12-type .twod12.rolldlg .rd-net {
-  display: inline-flex;
+/* v0.0.646 (option D, step 2): the result box, never folded: a sum row and its Tier bar a creature. The row stays on one line: the fixed terms keep
+   their width, the Boons' and the Banes' names give way (an ellipsis) */
+.twod12-type .twod12.rolldlg .rd-res {
+  margin-top: 10px;
+  padding: 7px 9px;
+  border-left: 3px solid var(--ui-rule-gold);
+  background: var(--ui-panel);
+}
+.twod12-type .twod12.rolldlg .rd-rline + .rd-rline {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--ui-hairline);
+}
+.twod12-type .twod12.rolldlg .rd-who {
+  display: flex;
   align-items: center;
-  padding: 1px 5px;
-  font: 700 11px/1.3 var(--ui-font-body);
-  border: 0;
-  border-radius: var(--ui-radius-sm);
-  margin-left: 4px;
+  gap: 6px;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 700;
 }
-.twod12-type .twod12.rolldlg .rd-net.up {
-  color: var(--ui-boon);
-  background: color-mix(in srgb, var(--ui-boon) 16%, transparent);
+.twod12-type .twod12.rolldlg .rd-who .rd-cimg { width: 18px; height: 18px; flex: none; }
+.twod12-type .twod12.rolldlg .rd-sum {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0 11px;
+  min-width: 0;
+  padding: 0 0 4px;
+  white-space: nowrap;
 }
-.twod12-type .twod12.rolldlg .rd-net.down {
-  color: var(--ui-bane);
-  background: color-mix(in srgb, var(--ui-bane) 16%, transparent);
-}
-.twod12-type .twod12.rolldlg .rd-net.zero {
+.twod12-type .twod12.rolldlg .rd-term { flex: none; }
+.twod12-type .twod12.rolldlg .rd-term > b { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rd-term > b.up { color: var(--ui-boon); }
+.twod12-type .twod12.rolldlg .rd-term > b.down { color: var(--ui-bane); }
+.twod12-type .twod12.rolldlg .rd-term small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
   color: var(--ui-mute);
 }
+.twod12-type .twod12.rolldlg .rd-term.give { flex: 0 1 auto; min-width: 30px; overflow: hidden; }
+.twod12-type .twod12.rolldlg .rd-term.give.wide { min-width: 52px; }
+.twod12-type .twod12.rolldlg .rd-term.tot { margin-left: auto; }
+.twod12-type .twod12.rolldlg .rd-res .rd-ladder { display: flex; }
+.twod12-type .twod12.rolldlg .rd-res .rd-ladder .rd-lseg { flex: 1 1 0; justify-content: center; }
 
 /* Zero-Overflow Flex Quick-Add Row + Single-Line +N off Toggle (beats system.css:4121-4123!) */
 .twod12-type .twod12.rolldlg .rd-quick,
@@ -1386,3 +1414,6 @@
 .twod12-type .application.classwin .bw-sent .bw-auto {
   color: var(--ui-mute);
 }
+/* v0.0.646: the Target button sits in the bottom bar, as tall as the roll mode and Roll */
+.twod12-type .twod12.rolldlg .rd-bar .rd-tgtbtn { height: 27px; flex: none; }
+.twod12-type .twod12.rolldlg .rd-bar .rd-foot-live { flex: 1; overflow: hidden; text-overflow: ellipsis; color: var(--ui-mute); }
