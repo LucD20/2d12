@@ -33,7 +33,7 @@ Ogre Chieftain: role elite, leads with undefined
 [weapon, strike]: weapon +2 "Arms Modifier" attrKey "" | sees "body" (Body Rolls): false
 [power]: power +1 "Power Modifier" attrKey "" | sees "body" (Body Rolls): false
 [signature, weapon]: signature +2 "Signature Modifier" attrKey "" | sees "body" (Body Rolls): false
-[body, strike]: attribute +2 "Body Check" attrKey "body" | sees "body" (Body Rolls): true
+[body, strike]: attribute +2 "Body roll" attrKey "body" | sees "body" (Body Rolls): true
 a class copy from before still reads its Attribute: Arms Modifier • Body | Body Rolls: true
 --- wiring: the class window's picks true | under the Attribute increases (v0.0.306) true | refresh keeps modStage2 true | the Builder's Weapon Mod / Power Mod rows false | the Archer's fixed row true | 12 + Attribute in defense.mjs true
 --- v0.0.308: the Builder tab (Lucas)

@@ -12,7 +12,7 @@ Drawing Light: engagedOk true | Slip Away: no Distance "" | Cleaving Arc's Tier 
 --- 3. rolls
 B2-046, the Attribute you choose: the higher first instinct | chosen body | a choice it doesn't have instinct
 rollSource with the choice: body | the dialog's buttons: true true
-B2-010, Break Free's roll is a Check: __check | Tend's is an Attribute Action: __attr
+v0.0.670, Break Free's roll is an Attribute Action roll: __attr | Tend's is an Attribute Action: __attr
 B1-006, a Save a card asks for outside a Save Action: DC 13 true true
 B3-025, engagedOk skips the Engaged Doomed: true
 --- 4. going Down

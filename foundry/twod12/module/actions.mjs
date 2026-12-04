@@ -1875,7 +1875,7 @@ export async function useAction(actor, item, opts = {}) {
     // Without a roll of the card (a shortcut that skipped it), the Check is rolled here as before.
     const { breakFreeCheck } = await import("./move.mjs"), { rollCheck } = await import("./roll.mjs");
     const bf = breakFreeCheck(actor), name = TWOD12.attributes[bf.attr];
-    const r = chk ?? await rollCheck({ actor, label: `Break Free: ${name} Check`, mod: bf.mod, dc: bf.dc, chips: [`${name} ${sgn(bf.mod)}`] });
+    const r = chk ?? await rollCheck({ actor, label: `Break Free: ${name} roll`, mod: bf.mod, dc: bf.dc, chips: [`${name} ${sgn(bf.mod)}`] });
     if ((Number(r?.tier) || 0) >= 2) {
       const held = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "forcedMoveLock") || e.statuses?.has?.("immobilized")).map(e => e.id);
       if (held.length) await deleteEffects(actor, held);

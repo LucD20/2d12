@@ -391,12 +391,12 @@
       "frequency": "At-will",
       "distance": "Self",
       "requirements": "You are Immobilized.",
-      "rollLabel": "Check",
+      "rollLabel": "Roll",
       "vs": "Action DC",
       "versions": [
         { "ap": 1, "tiers": ["No effect: you stay Immobilized."], "effects": "You are no longer Immobilized, and no longer Grabbed if you were.", "foundry": { "x1": "No effect: you stay Immobilized." } }
       ],
-      "foundry": { "basic": "breakFree", "automation": "gold", "automationNote": "the core rework B11: using it rolls the Body or Instinct Check (you choose: the roll dialog has a Roll button for each, the higher first) against the Action DC of what holds you (the highest on your Immobilized conditions; 13 with no Action behind it); a Tier 2 or 3 (Doubles count) ends Immobilized and Grabbed.", "img": "icons/svg/net.svg" }
+      "foundry": { "basic": "breakFree", "automation": "gold", "automationNote": "the core rework B11: using it rolls Body or Instinct (an Attribute Action roll; you choose: the roll dialog has a Roll button for each, the higher first) against the Action DC of what holds you (the highest on your Immobilized conditions; 13 with no Action behind it); a Tier 2 or 3 (Doubles count) ends Immobilized and Grabbed.", "img": "icons/svg/net.svg" }
     },
     {
       "name": "Aid",
@@ -417,11 +417,11 @@
           "effects": "The target is Quickened 1 on its next turn."
         }
       ],
-      "notes": "If the target is Daunted, you also make an Appeal or Instinct Check against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted.",
+      "notes": "If the target is Daunted, you also make an Appeal or Instinct roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted.",
       "foundry": {
         "basic": "aid",
         "automation": "silver",
-        "automationNote": "Quickened 1 on the target (its next turn's AP); the Check against Daunted: by hand.",
+        "automationNote": "Quickened 1 on the target (its next turn's AP); the roll against Daunted: by hand.",
         "img": "icons/svg/regen.svg"
       }
     },
@@ -529,7 +529,7 @@
       ],
       "frequency": "At-will",
       "requirements": "Your Speed is at least 4.",
-      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way costs 1 square. Before you move, make an Appeal or Instinct Check against the same Attribute's DC of the creatures whose spaces your path crosses (the highest), with 1 Bane for each creature beyond the first: on a Tier 1 you stop in the last square before the first enemy's space and your movement ends; on a Tier 2 or 3 you pass. Passing diagonally between two enemies corner to corner counts as crossing one creature: the higher of their DCs, no Bane for the second.",
+      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way costs 1 square. Before you move, make an Appeal or Instinct roll against the same Attribute's DC of the creatures whose spaces your path crosses (the highest), with 1 Bane for each creature beyond the first: on a Tier 1 you stop in the last square before the first enemy's space and your movement ends; on a Tier 2 or 3 you pass. Passing diagonally between two enemies corner to corner counts as crossing one creature: the higher of their DCs, no Bane for the second.",
       "versions": [
         {
           "ap": 1,
@@ -546,7 +546,7 @@
         "basic": "tumble",
         "checkDc": "targets",
         "automation": "silver",
-        "automationNote": "the movement (the Advance or the Evade) passes enemies' spaces and the diagonal between two of them (never ending in one); the card posts first: its Appeal Check and Instinct Check roll against the targeted creatures' DC of that Attribute (the highest, 1 Bane for each creature beyond the first; no target: DC 13), then its Move button.",
+        "automationNote": "the movement (the Advance or the Evade) passes enemies' spaces and the diagonal between two of them (never ending in one); the card posts first: its Appeal roll and Instinct roll buttons roll against the targeted creatures' DC of that Attribute (the highest, 1 Bane for each creature beyond the first; no target: DC 13), then its Move button.",
         "img": "icons/svg/wingfoot.svg"
       }
     },

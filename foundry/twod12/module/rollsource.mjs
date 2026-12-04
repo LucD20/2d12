@@ -28,7 +28,8 @@ function rollSourceOf(s, it, pref = "") {
   if (has("power")) { const x = pick(pAttr, s.powerMod ?? s.magicMod); return { kind: "power", attrKey: x.attrKey, mod: x.mod, label: `Power Modifier${x.tail}`, chip: "Power Modifier", attrMode: "none" }; }
   // v0.0.520 (the cleanup audit, B2-010; book, Chapter 1, Check): an Action whose roll is a Check (Break Free's "Check" line, vs. the Action DC) is a
   // Check for every effect that names Checks, not an Attribute Action
-  if (ca) return { kind: "attribute", attrKey: ca, mod: s?.attributes?.[ca] ?? 0, label: `${L(ca)} Check`, chip: L(ca), attrMode: "none", ...(it?.vs === "action" || it?.vs === "assess" ? { check: true } : {}) };
+  // v0.0.670 (book, Chapter 1, Rolls: a roll a card makes with an Attribute is an Attribute Action roll): Break Free is one again; Assess (a skill) stays a Check
+  if (ca) return { kind: "attribute", attrKey: ca, mod: s?.attributes?.[ca] ?? 0, label: `${L(ca)} ${it?.vs === "assess" ? "Check" : "roll"}`, chip: L(ca), attrMode: "none", ...(it?.vs === "assess" ? { check: true } : {}) };
   return { kind: null, attrKey: "", mod: null, label: "", chip: "", attrMode: "none" };
 }
 

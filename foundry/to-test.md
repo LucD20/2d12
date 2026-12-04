@@ -116,6 +116,11 @@ Expect: After Point Out, Durgan perceives the Orc as Hidden (the ripple; a "Poin
 
 ## The roll dialog
 
+### attr-rolls · v0.0.670 · Break Free, Tumble and Aid roll as Attribute Actions
+Rev: 1
+Do: In a new world, give **Aveline** the Immobilized status and use Break Free; with **Sylwen**, target an **Orc Warrior** and use Tumble (1 AP); with Aveline, use Shove on the Orc.
+Expect: Break Free's card reads "Roll: Body or Instinct vs. Action DC" and the roll dialog says "Body roll" (or Instinct); Tumble's card has two buttons, "Appeal roll" and "Instinct roll", and the chat card names the roll "Appeal roll" (or Instinct); Shove's roll dialog says "Body roll". Nowhere "Check" on these three.
+
 ### assess-roll · v0.0.655 · Assess an enemy: the Check and the groups
 Rev: 1
 Do: With **Aveline (level 1)**, target an **Orc Warrior** and use Assess (Basic Actions, Utility). Roll; on a Tier 2 or 3, pick the group(s). Then use Assess on a **Grave Wisp**.

@@ -150,6 +150,14 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "attr-rolls",
+     "v": "v0.0.670",
+     "title": "Break Free, Tumble and Aid roll as Attribute Actions",
+     "do": "In a new world, give **Aveline** the Immobilized status and use Break Free; with **Sylwen**, target an **Orc Warrior** and use Tumble (1 AP); with Aveline, use Shove on the Orc.",
+     "expect": "Break Free's card reads \"Roll: Body or Instinct vs. Action DC\" and the roll dialog says \"Body roll\" (or Instinct); Tumble's card has two buttons, \"Appeal roll\" and \"Instinct roll\", and the chat card names the roll \"Appeal roll\" (or Instinct); Shove's roll dialog says \"Body roll\". Nowhere \"Check\" on these three.",
+     "rev": 1
+    },
+    {
      "id": "assess-roll",
      "v": "v0.0.655",
      "title": "Assess an enemy: the Check and the groups",

@@ -141,6 +141,7 @@ export function parseInline(kind, inner) {
     const k = s.indexOf(":");
     if (k < 0) continue;
     const key = s.slice(0, k).trim().toLowerCase(), val = s.slice(k + 1).trim();
+    if (key === "roll") { cfg.rollKind = val.toLowerCase(); continue; }   // v0.0.670: roll:action, an Attribute Action roll (Tumble, Aid), not a Check
     if (key === "dc" && /^targets$/i.test(val)) { cfg.dcTargets = true; cfg.dcSet = true; continue; }   // v0.0.510 (Tumble): the targeted creatures' Attribute DC
     if (key === "dc") { const ref = val.match(/^@(weapon|power|signature|body|mind|appeal|instinct)(?:\.dc)?$/i); if (ref) cfg.dcRef = ref[1].toLowerCase(); else cfg.dc = Number(val) || 13; cfg.dcSet = true; }
     else if (key === "distance") { if (/^[\d.]+$/.test(val)) cfg.distance = Number(val) || 0; else { cfg.distance = 0; cfg.distanceExpr = val.toLowerCase().replace(/\s+/g, ""); } }
@@ -527,7 +528,7 @@ async function doCheck(kind, cfg, ctx = {}) {
   const fromList = kind === "Save" ? (ctx.message?.getFlag?.("twod12", "action")?.traits ?? []) : [];
   const key = cfg.attr;
   if (!(key in TWOD12.attributes)) return ui.notifications.warn(`Unknown attribute: ${key}`);
-  const label = `${TWOD12.attributes[key]} ${kind === "Save" ? "Save" : "Check"}`;
+  const label = `${TWOD12.attributes[key]} ${kind === "Save" ? "Save" : cfg.rollKind === "action" ? "roll" : "Check"}`;   // v0.0.670: "Appeal roll" (an Attribute Action roll)
   for (const { actor } of rollers()) {
     const mod = actor.system.attributes[key] ?? 0;
     // v0.0.176 (book 2026-10-25): only the light where the TARGET is matters, so the light where you stand no longer changes a Check
@@ -544,7 +545,7 @@ async function doCheck(kind, cfg, ctx = {}) {
       title: `${label}: ${actor.name}${vs0 ? ` vs ${vs0.names}` : ""}`,
       heading: label,
       attrKey: key,
-      traits: new Set([...(cfg.traits ?? []), key, kind === "Save" ? "__save" : "__check"]),
+      traits: new Set([...(cfg.traits ?? []), key, kind === "Save" ? "__save" : cfg.rollKind === "action" ? "__attr" : "__check"]),   // v0.0.670: roll:action counts as an Attribute Action roll
       from: fromList.length ? new Set(fromList) : null,
       tiers: tierPreview,
       extraMods: vsMod(vs0),
