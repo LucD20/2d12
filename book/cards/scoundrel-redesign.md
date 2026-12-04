@@ -410,3 +410,15 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 - **"A condition you gave it":** any condition from your Action or Feature (Provoked by you, Riled, Staggered (X), Hindered...), not one an ally gave. Its targets include you as Provoked's own line reads (an area that catches you counts).
 - **Heckle and A:** Heckle Interrupts the Action and gives Riled 1 first, so a Heckled Action against you fires the hook at once; once an encounter, so it costs nothing more.
 
+### Lucas's candidate I (2026-12-04: "What about: A Strike action against you gets a T1?")
+
+**I. It swings and misses:** a creature's [Strike] Action gets a Tier 1 against you. **Claude: take it over A** (pick moved, waiting for his yes).
+- **How often** (scratch odds, two Strikes at the Scoundrel a round, AD 13): a foe at +4 gets a Tier 1 17% of the time: the hook has fired by the end of round 1 in 31% of fights, round 2 52%, round 3 67%; at +3, 40 / 63 / 78%; at +5, 23 / 41 / 55%. Heckle's Doomed lifts that Strike's Tier 1 to 40%.
+- **For:** simpler than A (no "a condition you gave it" to track); every build; it is the class's survival through debuffs, made visible (Heckle's Doomed, Low Blow's and Get Under Its Skin's Banes make the misses); a frontliner is rewarded for standing where the blows come; fiction: the annoying foe that makes the enemy swing wild.
+- **Against:** it hangs on the foe's dice: about a third of fights at +4 it hasn't fired by round 3 [not measured in play], where the Paladin's and the Archer's nearly always fire. Accepted: it is once an encounter and a few points [judgment].
+- **Reading:** "against you" is the Tier against you (Chapter 1, Several Targets: each target has its own Tier), so an area Strike that misses you and hits an ally counts. Not a Save Action (not a roll against you; and a [Strike] Save Action's Tier is the target's Save).
+
+> **Swing and a Miss** · Scoundrel Feature · level 2
+> *It swings wild, and you are already laughing.*
+> Once an encounter, when a creature's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1.
+
