@@ -66,6 +66,7 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S5c | **The "which Actions" condition is Stifled (X)** (one condition with a parameter: a trait, a Frequency or Reactions); Taunted takes a value (its Banes unnamed, Claude's default). Both for Chapter 8 with the first card that uses them. | "Good, but is barred a good name?", "Lets go with stified" |
 | S5d | **Get Under Its Skin's Tier 3 is Taunted 2 (Fading) with [R] 1d10 Ps**, so its Strained line (+1, at most 3) still raises the best result; the rule goes into `creating-features.md` ("A line that raises a value has room on every Tier"). **The two cards' damage differs:** Get Under Its Skin keeps the weapon hit plus a Psychic die (Resolve: it drives the foe toward Strained, which its own line reads); Cheap Distraction becomes all Vigor, a cheap shot (1[W] + 1[D] on Tier 2, 2[W] on Tier 3, no Psychic die: it drives the foe toward Bloodied, which its own line reads). | "Get Under Its Skin: T3 should be Taunted 2, maybe do 1d10 instead of 1d8, so Strained works for it as well; nothing is worse than having an ability not triggering at the highest possible result. Add this to the card building [...] Both actions are good but too similar: same extra damage dice, same damage." |
 | S5e | **Which threshold a line reads:** normally the one the card's main damage does not drive; the Scoundrel may read the one it drives, evaluated "really really carefully" (`creating-features.md`, "Which threshold a card's line reads"). | "Normally, an action shouldnt have the strained if its main damage (the highest) is the one who drives it towards it [...] but scoundrel is the class that takes advantage, a bit rules bending." |
+| S6a | **The Hallmark Reactions' brief:** no hit-and-Evade (that is the later Rogue's). The Scoundrel takes the opening when someone else hits the target, and taunts a foe as it acts; the taunt can lower the foe's Mind and Appeal DCs and the rolls it makes with them ("because they are angry"). | "lets not do hit and evade, thats the rogue, scoundrel is more someone hits the target, you take the opening opportunity to attack them, you taunt them as they do something, etc. Taunt I dont mean the condition only, we can do something that reduces their Mind and Appeal [...] plus any abilities they use with those." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -90,7 +91,7 @@ The charter's sections 1 to 5 were archived on 2026-12-04 (`archive/old-notes/cl
 3. S3: the two Features. **Decided:** the engine (S1) and Gang Up (Boons from where it stands).
 4. S4: the two Basic attack cards.
 5. S5: the Hallmark Actions (two): where its own Boons come from (a feint, a dirty trick) and its debuffs.
-6. S6: the Hallmark Reactions (two): the dodge that halves, then Evades (the research's best fit).
+6. S6: the Hallmark Reactions (two): the opening and the heckle (S6a; the halve-then-Evade dodge is the Rogue's).
 7. S7: the Escalation hook. S8: the Encounter Picks (two).
 8. S9: the skills side (K3's 5 and 2; more Skill Talents: talents-design) and **its weapons: a knives group** (Lucas: "or from a knife/dagger group"), redone the bows' way (a record, a reading page, one decision at a time). Until then its cards ask for a Light weapon and the playtest uses the placeholder Dagger (Chapter 15) [Claude's default].
 
@@ -309,3 +310,48 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 - **Get Under Its Skin needs no change.** If Lucas wants its psychic side to be its main damage (as his message reads it), the dice would swap ([V] [Mod] + [R] 2d6 Ps on a Tier 2), and its line would then have to become Bloodied, or be the Scoundrel's exception. Claude's pick: keep it as it is.
 - **Cheap Distraction is the Scoundrel's exception, and it gets the careful look.** Its Bloodied line is after the Tiers, so a Tier 2 that makes the target Bloodied also Stifles it: a 2 AP card that would give Staggered and Stifled (Round), its Tier 3's whole effect, on a Tier 2. **Claude's change: move it above the Tiers** ("**Bloodied** (above the Tiers): on a Tier 2, it is Stifled (Round) too"). The target must already be Bloodied when the card is used: it still takes advantage of a hurt foe (the Scoundrel's mark), but it never feeds itself in one roll. The line adds Stifled (Round) to a Tier 2 once the foe is Bloodied [not measured: when a Standard creature crosses Bloodied is in the playtest logs, to count before pricing]; it never touches Tier 3, which already has it. Against S4e-style limits it needs none: it is one condition, once a round (the card is Round).
 - **The engine's Psychic dice:** Dirty Fighting adds [R] to every Scoundrel [Weapon] card, so with Boons given up a Vigor card can make the target Strained too. This does not change a card's main damage under the rule (the engine is a Feature, not the card), but it is why the Scoundrel's Strained lines fire more than other classes'. Watched at playtest.
+
+## S6: the Hallmark Reactions (brief decided, S6a; Claude's drafts)
+
+### A new condition for the angry foe (Claude's draft for Chapter 8, open)
+
+> **Riled** always has a value, such as **Riled 1**. Actions against your Mind DC or your Appeal DC gain that many Boons, and your Mind and Appeal Rolls (Checks, Saves and Attribute Actions) take that many Banes.
+
+- **Why Boons and Banes, not a lower DC:** the book already lowers a creature by Boons (Vulnerable N: Boons on every Action against it) and a roll by Banes (Sickened N: Banes on Body and Instinct Saves); a moving DC would be a second way to say the same thing. Riled is Vulnerable narrowed to Mind and Appeal, plus Sickened's twin on the other two Attributes, in one condition (the twin the conditions research asked for: `rules-backlog.md`, "CONDITIONS").
+- **What it feeds:** Needling Word (vs. Appeal), the shared Feint (vs. Mind) and Demoralize (vs. Appeal) gain the Boons; a Riled creature's own Feint, Demoralize and Mind or Appeal Saves take the Banes. Its Boons are unnamed, as Vulnerable's.
+- **The name, open:** Riled (Claude's pick: anger, what Lucas asked for), Incensed, or Rattled (anger or fear, if the same condition should also cover the nerve going).
+
+### The two Reactions (Claude's drafts)
+
+**Take the Opening** (the opening)
+
+| | |
+|---|---|
+| Flavor | Your friend's blow turns it half around, and you are already in the gap it left. |
+| Frequency, cost | Round, 1R |
+| Traits | Arms, Melee, Strike, Weapon, Scoundrel |
+| Trigger | An ally's [Strike] Action makes the target Bloodied or Strained. |
+| Distance, target | Weapon; the triggering creature |
+| Attack | Arms vs. Armor Defense |
+| Tier 1 | [V] [Mod]. |
+| Tier 2 | [V] 1[W]. |
+| Tier 3 | [V] 1[W] + [Mod]. |
+| Effect | Dirty Fighting works on this Action; it counts as your use of it for your next turn. |
+
+**Heckle** (the taunt as it acts)
+
+| | |
+|---|---|
+| Flavor | You call out its mother, its master and its aim, just as it swings. |
+| Frequency, cost | Round, 1R |
+| Traits | Scoundrel |
+| Interrupt | The target would use a Round or Encounter Action. |
+| Distance, target | 5 squares; one creature that can hear you |
+| Effect | That Action takes 1 Bane, and the target is Riled 1 (1 round). |
+
+**Analysis (Claude's, short):**
+- **The triggers are rare on purpose (rule 16).** "An ally hits a creature near you" would fire most rounds; the moment a foe crosses Bloodied or Strained comes at most twice a creature, and the Scoundrel's whole kit reads those thresholds (S4b, S5e). Heckle answers the foe's big move (a Round or Encounter Action), not every swing. [not priced: the ruler's `reactions.md` measures movement triggers, not these; to count from the playtest logs]
+- **One main thing, one rider (CLAUDE.md):** Take the Opening is an attack, its rider Dirty Fighting outside your turn (the engine's "once a turn" read as once between your turns, so it can't fire twice). Heckle is a Bane on the Action, its rider Riled 1; on a Save Action the Bane is turned around (Chapter 1: each Bane left gives every target 1 Boon on its Save).
+- **The pair (rule 19):** one hits back for an ally, the other spoils the foe's turn; same cost, same frequency, different shape (an attack, a curse with no roll).
+- **The threshold rule (S5e):** Take the Opening's trigger reads either threshold, made by an ally's damage, not its own: the normal rule's spirit (a card never feeds itself).
+- **Heckle needs no Line of Effect by sight:** "can hear you" is its line, as Needling Word's.
