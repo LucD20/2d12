@@ -533,4 +533,5 @@ The GM decides how each creature perceives each other when it isn't obvious.
 - **A sense never ends [[Hiding|Hide]].** Only Sight does, as Hiding says. Against a creature Hidden or Unsensed to you from Hide, your senses give you nothing more: use [[Seek]].
 - **Your ground.** A creature is on your ground when it stands, crawls or lies on the same ground or floor as you. A creature that flies, climbs, swims or is carried by something else isn't on your ground, and a floor above or below you is another ground.
 - **Walls.** A sense that stops at a thick wall stops at it whatever the wall is made of, unless the GM rules that this wall carries it (see thick wall, above).
+- **Conditions that name Sight.** [[Blinded]], Darkness and anything else that stops Sight stop only Sight and the Sight Senses: every other sense keeps working.
 - **Asleep and Unconscious.** An [[Unconscious]] creature, a sleeping one included, perceives nothing: every creature is Unsensed to it.

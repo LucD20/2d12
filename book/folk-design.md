@@ -72,3 +72,13 @@ Started 2026-12-03 (Lucas: "lets go to Folk"). One decision at a time; every dec
 **Rooted Line, its full card (restated 2026-12-04; the cost was only in the chat):** 0R · Encounter · Interrupt: you or an ally within your Reach would be moved by Forced Movement · You and your allies within your Reach gain +1 Steadiness for 1 round.
 
 **The pricing (2026-12-04, Fable; `cards/folk-analyses.md`):** seven of nine near the anchor; Rooted Line and Push Through under. To Lucas.
+
+**After the pricing (Lucas, 2026-12-04: "1. +2. 2. Do A", and no objection to Claude's wording fixes):**
+- **Rooted Line:** +2 Steadiness (was +1): 0R · Encounter · Interrupt: you or an ally within your Reach would be moved by Forced Movement · You and your allies within your Reach gain +2 Steadiness for 1 round.
+- **Push Through: back to the cure** (the pricing: the cure is about 18 points, on the anchor; the delay a third of it): 0R · Encounter · **Interrupt:** you would gain Daunted, Slowed, Dazed or Exhausted · You ignore that condition until the end of your next turn (its duration runs as usual).
+- **Unbound Mind:** an Interrupt: you would make a Save against a [Magical] Action · That Save is Favored.
+- **Never the Same Way Twice:** "Your next Action this turn doesn't trigger enemies' Reactions."
+- **Quick Study:** "your next Action that rolls against that creature this turn rolls against its lowest Defense" (a [Save] Action has no Defense to lower).
+- **Sharp Eyes:** "as well as you do, never better than their own senses allow" (Point Out's limit).
+- **Blinded and Tremorsense** (Lucas: "Tremorsense needs to include the specifics, not Chapter 3. Or make a general rule in Chapter 3, to apply to other future senses"): a general rule in Chapter 3, "Rules Every Sense Follows": a condition that stops Sight (Blinded, Darkness) stops only Sight and the Sight Senses; every other sense keeps working.
+- Kept: Sharp Eyes' range (Fable proposed 10 squares; it is near the anchor).
