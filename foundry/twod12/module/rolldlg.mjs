@@ -11,8 +11,8 @@
 //     special ("nl" | "reload"), tiers: [1, 2, 3], tag ("+1d6 Ho"), pool ("B" | "M") }],
 //   creatures: [{ uuid, name, size, def ("AD"), dc }], hideDef (the player view), designer, blocked: [reasons], rollMode, rollModes: [[key, label]], notices: [{ text, why }]
 // }
-// state: { ap, toggled: { id: bool }, manual: { scope: { boon, bane, plus, minus, emp, enf, fav, doom } }, fold: { "scope|row|off": bool }, open: { uuid: bool },
-//   removed: [uuid], rollMode, forceTier }
+// state: { ap, toggled: { id: bool }, manual: { scope: { boon, bane, plus, minus, emp, enf, fav, doom } }, fold: { "g:roll" | "g:each" | "g:dmg" | "g:def": bool },
+//   more: { id: bool }, removed: [uuid], rollMode, forceTier }
 import { EMPOWERED_DIE } from "./roundrules.mjs";   // v0.0.407
 import { esc } from "./util.mjs";
 import { subStyle } from "./chatcards.mjs";   // v0.0.588 (playtest 19: "Ps damage is showing as gold"): each damage type in its own color, as on the chat card
@@ -26,13 +26,11 @@ export const attrDcWords = v => { const t = String(v ?? "").trim(), A = "(?:Body
   if (new RegExp(`^${A}(?: or ${A})+$`).test(t)) return "the same Attribute's DC";
   return t; };
 
-/** The rows of the Modifiers panel, in their order, with their labels (the brief: Passives, Boons, Banes, Flat, Damage). */
-export const ROWS = [["passives", "Passives"], ["boons", "Boons"], ["banes", "Banes"], ["flat", "Flat"], ["damage", "Damage"]];
 /** A chip's kind: a buff (green outline) or a debuff (red), and its pip. */
 const BUFF = new Set(["boon", "fav", "plus", "emp", "pass"]);
 // v0.0.465 (Lucas, checklist v0.0.464, save-nonlethal: "it shows as something beneficial; it needs to be red outlines because it is bad for the caster"):
 // the Nonlethal switch is drawn as a cost, whatever it does to the targets' Saves
-export const isBuff = c => c.special !== "nl" && (BUFF.has(c.kind) || c.special === "reload");
+const isBuff = c => c.special !== "nl" && (BUFF.has(c.kind) || c.special === "reload");
 /** Where a manual chip goes and how it reads. */
 const MANUAL = {
   boon: { row: "boons", label: n => (n > 1 ? `Situational ×${n}` : "Situational") },
@@ -51,7 +49,11 @@ export const QUICK_LABEL = { boon: "Boon", bane: "Bane", fav: "Favored", doom: "
 
 /** A new, empty state. */
 export const newState = (inp, old = null) => ({ ap: old?.ap ?? inp.ap ?? inp.versions?.[0]?.ap, toggled: { ...(old?.toggled ?? {}) }, manual: JSON.parse(JSON.stringify(old?.manual ?? {})),
-  fold: { ...(old?.fold ?? {}) }, more: { ...(old?.more ?? {}) }, open: { ...(old?.open ?? {}) }, removed: [...(old?.removed ?? [])], rollMode: old?.rollMode ?? inp.rollMode ?? "publicroll", forceTier: old?.forceTier ?? 0 });
+  fold: { ...(old?.fold ?? {}) }, more: { ...(old?.more ?? {}) }, removed: [...(old?.removed ?? [])], rollMode: old?.rollMode ?? inp.rollMode ?? "publicroll", forceTier: old?.forceTier ?? 0 });
+
+/** v0.0.651 (option D, step 7; Lucas: a group's fold is remembered per user): only the ledger's group keys, as booleans; anything else is dropped. */
+export const FOLD_KEYS = ["g:roll", "g:each", "g:dmg", "g:def"];
+export const savedFolds = f => Object.fromEntries(FOLD_KEYS.filter(k => f && typeof f[k] === "boolean").map(k => [k, f[k]]));
 
 /** A click on a quick button: one more step (Boon ×2, +2, Empowered 2); Favored and Doomed once only. */
 export function addManual(st, scope, kind) {
@@ -181,25 +183,6 @@ export function stepNet(inp, st) {
   return { emp: t.emp, enf: 0, net: t.emp > 0 ? 1 : 0, line: t.emp > 0 ? "Empowered: +1d6! (the first damage on each of your turns)" : "" };
 }
 
-/* ------------------------------------------------------------------ folding */
-/**
- * One row's chips as shown: the ones on, and every chip the user touched (switched off stays visible, struck through); the ones that start off fold
- * into "+N off", the n/a ones into "N n/a". { shown, off, na, offOpen, naOpen }.
- */
-export function foldRow(chips, st, scope, row) {
-  const list = chips.filter(c => c.row === row), offOpen = !!st.fold?.[`${scope}|${row}|off`], naOpen = !!st.fold?.[`${scope}|${row}|na`];
-  const shown = [], off = [], na = [];
-  for (const c of list) {
-    if (c.start === "na") (naOpen || c.pinned ? shown : na).push(c);   // v0.0.541: a pinned choice that can't be paid (no AP) stays in sight, off, with its reason
-    // v0.0.440 (Lucas, checklist: the Reload shot's and Smite's Reaction Point chips were "hidden"): a choice the player makes (pinned) shows even when off
-    else if (chipOn(c, st) || c.id in (st.toggled ?? {}) || c.start === "on" || c.pinned) shown.push(c);
-    else (offOpen ? shown : off).push(c);
-  }
-  if (offOpen) off.push(...list.filter(c => c.start === "off" && !c.pinned && !(c.id in (st.toggled ?? {}))));
-  if (naOpen) na.push(...list.filter(c => c.start === "na" && !c.pinned));
-  return { shown, off, na, offOpen, naOpen };
-}
-
 /* ------------------------------------------------------------------ the ladder, the odds */
 /** A creature's ladder: totals against its Defense (Tier 2 from the DC, Tier 3 from DC + 7, a Critical from DC + 20; Ch. 1). */
 export function ladder(dc, crit = false) {
@@ -207,7 +190,6 @@ export function ladder(dc, crit = false) {
   if (!crit) return [{ k: "t1", label: `Tier 1 · ≤${d - 1}` }, { k: "t2", label: `Tier 2 · ${d}–${d + 6}` }, { k: "t3", label: `Tier 3 · ${d + 7}+` }];
   return [{ k: "t1", label: `Tier 1 · ≤${d - 1}` }, { k: "t2", label: `Tier 2 · ${d}–${d + 6}` }, { k: "t3", label: `Tier 3 · ${d + 7}–${d + 19}` }, { k: "crit", label: `Crit · ${d + 20}+` }];
 }
-export const LADDER_TIP = "Doubles raise one Tier; Doubles on a Tier 3 are a Critical. A Favored roll: any pair of the three dice is Doubles, three of a kind a Critical. A Doomed roll has no Doubles.";
 /** A creature's odds (Designer mode): [T1, T2, T3, Crit] in percent; the Critical only for an Action with a Critical row. */
 export function oddsOf(calc, crit = false) {
   // v0.0.301: the state already holds the five b/b; the Boons and Banes left are a flat number
@@ -355,46 +337,6 @@ const pip = c => {
   if (c.kind === "emp" || c.row === "damage") return rdSvg("emp", '<path d="M7 1L8.7 5.3L13 7L8.7 8.7L7 13L5.3 8.7L1 7L5.3 5.3Z"/>');
   return `<span class="rd-pip sq ${isBuff(c) ? "plus" : "minus"}" aria-hidden="true">${isBuff(c) ? "+" : "−"}</span>`;
 };
-/** Identify over-cap named Boon/Bane chips (past BB_LIMIT) and cancelled Favored/Doomed chips in the given chip list. */
-export function chipMeta(chips, st) {
-  const capped = new Set(), used = { boon: {}, bane: {} };
-  let fav = false, doom = false;
-  for (const c of chips ?? []) {
-    if (!chipOn(c, st)) continue;
-    if (c.kind === "fav") fav = true;
-    else if (c.kind === "doom") doom = true;
-    else if ((c.kind === "boon" || c.kind === "bane") && c.bb && BB_NAMES[c.bb]) {
-      const k = c.bb, cur = used[c.kind][k] ?? 0;
-      if (cur >= BB_LIMIT) capped.add(c.id);
-      used[c.kind][k] = cur + (Number(c.n) || 1);
-    }
-  }
-  return { capped, cancelled: fav && doom };
-}
-/** One chip: [pip] Label | × | i. */
-export function chipHtml(c, st, meta = null) {
-  const on = chipOn(c, st), na = c.start === "na";
-  const capped = on && !!meta?.capped?.has(c.id);
-  const cancelled = on && !!meta?.cancelled && (c.kind === "fav" || c.kind === "doom");
-  const isEmp = c.kind === "emp" || c.row === "damage";
-  const cls = `rd-chip ${isEmp ? "emp" : isBuff(c) ? "buff" : "debuff"}${na ? " na" : on ? " on" : " off"}${capped ? " capped" : ""}${cancelled ? " cancelled" : ""}`;
-  const tip = na ? `Not this time: ${c.why || "it doesn't apply"}` : [c.tip ?? "", c.manual ? "Right-click: one less" : ""].filter(Boolean).join(". ");
-  const body = `<button type="button" class="rd-cbody" data-act="chip" data-id="${esc(c.id)}"${na ? ' aria-disabled="true"' : ` aria-pressed="${on}"`}${na ? ` data-tooltip="${esc(tip)}"` : ""}>${pip(c)}<span class="rd-clabel">${esc(c.label)}</span>${c.bb && BB_NAMES[c.bb] ? `<small class="rd-bbn">${esc(BB_NAMES[c.bb])}</small>` : ""}${capped ? '<small class="rd-cap">cap</small>' : ""}</button>`;
-  const x = c.manual ? `<button type="button" class="rd-cx" data-act="rm" data-id="${esc(c.id)}" aria-label="Remove ${esc(c.label)}">×</button>` : "";
-  const i = c.rule?.uuid ? `<button type="button" class="rd-ci" data-act="rule" data-uuid="${esc(c.rule.uuid)}" aria-label="Open the rule: ${esc(c.rule.label ?? c.label)}">i</button>` : "";
-  return `<span class="${cls}"${c.manual ? ` data-manual="${esc(c.id)}"` : ""}>${body}${x}${i}</span>`;
-}
-/** A panel's rows (the shared panel, or one creature's). */
-export function rowsHtml(chips, st, scope, rows = ROWS, ctxChips = null) {
-  const meta = chipMeta(ctxChips ?? chips, st);
-  return rows.map(([key, label]) => {
-    const f = foldRow(chips, st, scope, key);
-    if (!f.shown.length && !f.off.length && !f.na.length) return "";
-    const offBtn = f.off.length || f.offOpen ? `<button type="button" class="rd-fold off" data-act="fold" data-key="${esc(`${scope}|${key}|off`)}" aria-expanded="${f.offOpen}">${f.offOpen ? "hide off" : `+${f.off.length} off`}</button>` : "";
-    const naBtn = f.na.length || f.naOpen ? `<button type="button" class="rd-fold na" data-act="fold" data-key="${esc(`${scope}|${key}|na`)}" aria-expanded="${f.naOpen}">${f.naOpen ? "hide n/a" : `${f.na.length} n/a`}</button>` : "";
-    return `<div class="rd-row"><span class="rd-rlabel">${esc(label)}</span><span class="rd-chips">${f.shown.map(c => chipHtml(c, st, meta)).join("")}${offBtn}${naBtn}</span></div>`;
-  }).join("");
-}
 /** v0.0.294 (Lucas): the ladder carries the creature's chance of each Tier (when the setting shows them); the "≤" in a font that draws it well. */
 // v0.0.397 (Lucas: "reduce the height of the tier ladder, putting the percentages next to the tier number"): one line ("Tier 1 · ≤13 · 28%")
 // v0.0.399 (Lucas: "Need to reduce text size"): on the creature's line, smaller and "T1" for "Tier 1"

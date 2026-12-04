@@ -33,8 +33,7 @@ resolved: Boons 3 (Prone 1 + Flanking 2 Field: 2, + 1 unnamed) | Banes 2 (3 Pres
 --- the roll dialog (rolldlg.mjs)
 3 Field Banes + range + Frightened: ▼ 4 | notes: Field Banes 3, limit 2 | odds = +2 - 4: true
 two more by hand (6 left, v0.0.536: 4 count, not Doomed):  2d12 | state "" | notes: Field Banes 3, limit 2 · 6 Banes left: 4 count | odds = +2 - 4: true
-the chip carries its name: true | an unnamed one doesn't: true
-the ladder's tip: Doubles raise one Tier; Doubles on a Tier 3 are a Critical. A Favored roll: any pair of the three dice is Doubles, three of a kind a Critical. A Doomed roll has no Doubles.
+the ledger names the limit: ["Field Banes count 2 at most"]
 --- the chat card's lines (chatcards.mjs)
 boon 1 Situational | bane -1 Low cover [Field] | bane -1 Obscured [Field] | bane 0 Long weapon [Field] over
 five Banes on the card (v0.0.536: 4 count): true

@@ -4,10 +4,10 @@
 import fs from "node:fs";
 
 const css = fs.readFileSync(new URL("../../styles/items-dialogs.css", import.meta.url), "utf8");
-const copenBlock = css.match(/\.rd-copen\s*\{[^}]*\}/)?.[0] ?? "";
 const critBlock = css.match(/\.rdc-l\.rdc-tier\.crit\s*\{[^}]*\}/)?.[0] ?? "";
 const critB = css.match(/\.rdc-l\.rdc-tier\.crit\s*>\s*b\s*\{[^}]*\}/)?.[0] ?? "";
 const critSpan = css.match(/\.rdc-l\.rdc-tier\.crit\s*>\s*span\s*\{[^}]*\}/)?.[0] ?? "";
 
-console.log("1. multi-target left-aligned:", copenBlock.includes("justify-content: flex-start") && css.includes(".rd-cdice { margin-left: auto;"));
+// v0.0.651 (option D, step 7): the creature lines are gone; each target's name now sits in the result box (.rd-who), left, its × pushed right
+console.log("1. multi-target left-aligned:", /\.rd-who \.rd-cx \{ margin-left: auto; \}/.test(css));
 console.log("2. critical subtitle:", critBlock.includes("flex-direction: column") && critBlock.includes("var(--ui-crit-tint)") && critBlock.includes("var(--ui-crit-border)") && critB.includes("white-space: nowrap") && critSpan.includes("padding-left: 12px"));

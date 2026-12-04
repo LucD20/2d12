@@ -11,6 +11,9 @@ line's reason. A pick window or pick bar option shows its hover only when it is 
 went. `aria-label` stays only on elements that show no words. Not in this inventory: the hover card over a placed area
 (`module/zonetip.mjs`, his playtest 4 ask): **kept (Lucas, 2026-11-18, v0.0.422: "Keep it").**
 
+**v0.0.651 (the roll dialog, option D, step 7):** the struck roll-dialog chip's hover ("Not this time") went with the chips: the ledger writes the
+reason on the line itself ("Doesn't apply: ..."), as the review wanted for every C reason once a mockup showed it. t264 counts 29 hover texts.
+
 Lucas, 2026-11-17 (playtest 5): "tooltips are too much. Only ones that are necessary so far are the ones in the HP bars. Remove all for now."
 Then: "When we are done reviewing and get to the tooltip stage, write them all down, categorized, and I will review."
 

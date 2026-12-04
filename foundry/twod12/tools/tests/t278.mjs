@@ -26,8 +26,8 @@ console.log("Shake Off's half rounds up (book, Rounding): 1 →", halveComps([{ 
 console.log("--- the roll dialog and the chat");
 const RD = await import(ROOTURL + "module/rolldlg.mjs");
 const pin = [{ id: "syn:reload", row: "boons", kind: "fav", special: "reload", pinned: true, label: "Reload shot", start: "off" }, { id: "x", row: "boons", kind: "boon", label: "Other", start: "off" }];
-const f = RD.foldRow(pin, {}, "shared", "boons");
-console.log("a pinned choice shows while off (the Reload shot, Smite's Reaction AP):", f.shown.map(c => c.label).join(", "), "| folded:", f.off.map(c => c.label).join(", "));
+// v0.0.651 (option D, step 7): no folding of lines; a pinned choice that is off reads as a choice, an unpinned one as off
+console.log("a pinned choice shows while off (the Reload shot, Smite's Reaction AP):", pin.map(c => `${c.label}: ${RD.lineOf(c, {}).state}`).join(", "));
 console.log("Smite's Reaction AP die joins the Tiers when on:", RD.tierTags({ chips: [{ id: "syn:smite", scope: "shared", row: "damage", special: "smite", tag: "+1d6! Ho", pool: "M", tiers: [1, 2, 3], start: "off" }] }, { toggled: { "syn:smite": true } }, 2).length);
 console.log("the dialog's dice under the dice rule (Smite by Escalation):", A.includes("t: ruleCtx && version.diceRule && !i.source ? ruledDice(i.dice, version.diceRule, ruleCtx) : i.dice"));
 const CC = await import(ROOTURL + "module/chatcards.mjs");

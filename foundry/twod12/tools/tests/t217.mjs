@@ -91,8 +91,8 @@ console.log("3 Field Banes + range + Frightened: ▼", dl.banes, "| notes:", dl.
 D.addManual(st, "shared", "bane"); D.addManual(st, "shared", "bane");
 dl = D.diceLine(inp, st); calc = D.creatureCalc(inp, st, "orc");
 console.log("two more by hand (6 left, v0.0.536: 4 count, not Doomed): ", dl.dice, "| state", JSON.stringify(calc.state), "| notes:", dl.bbNotes.join(" · "), "| odds = +2 - 4:", D.oddsOf(calc).join("/") === [0, 1, 2].map(i => Math.round(C.tierProbs(-2, 13, 0, 0)[i] * 100)).join("/"));
-console.log("the chip carries its name:", D.chipHtml(inp.chips[0], st).includes('<small class="rd-bbn">Field</small>'), "| an unnamed one doesn't:", !D.chipHtml(inp.chips[3], st).includes("rd-bbn"));
-console.log("the ladder's tip:", D.LADDER_TIP);
+// v0.0.651 (option D, step 7): the chips are gone; the ledger says which name's Boons or Banes count less, and why
+console.log("the ledger names the limit:", JSON.stringify(Object.values(D.lessOf(inp.chips, st)).map(l => l.why)));
 
 console.log("--- the chat card's lines (chatcards.mjs)");
 const CC = await import(ROOTURL + "module/chatcards.mjs");

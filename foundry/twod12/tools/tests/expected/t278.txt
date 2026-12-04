@@ -7,7 +7,7 @@ the HUD's Basic tab in the fixed order: Fists, Advance, Stand
 Avenge Kin aims at the attacker: source
 Shake Off's half rounds up (book, Rounding): 1 → 1 | 7 → 4 | 3 + 2 → 3 + 0
 --- the roll dialog and the chat
-a pinned choice shows while off (the Reload shot, Smite's Reaction AP): Reload shot | folded: Other
+a pinned choice shows while off (the Reload shot, Smite's Reaction AP): Reload shot: choice, Other: off
 Smite's Reaction AP die joins the Tiers when on: 1
 the dialog's dice under the dice rule (Smite by Escalation): true
 the Empowered die is a named part, no '−4 Flat': Empowered []

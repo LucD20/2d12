@@ -1,0 +1,11 @@
+--- the fold memory
+the group keys: g:roll, g:each, g:dmg, g:def
+kept: {"g:roll":true,"g:def":false} | nothing saved: {}
+restored on a fresh open only: true
+written on a heading's click: true
+a saved group starts open: true | the state has no 'open' any more: true
+--- the old chip panel is gone
+exports gone: all
+handlers gone: all
+CSS gone: all
+rd- classes drawn with no CSS rule (hooks only; a new one shows here): rd-cardbody, rd-grp, rd-le

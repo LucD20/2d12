@@ -48,16 +48,12 @@ console.log("result:", JSON.stringify({ ap: r.ap, fx: r.fx, bonusOn: r.bonusOn, 
 console.log("flags (shared):", JSON.stringify(r.rd.shared));
 console.log("flags (creature):", JSON.stringify(r.rd.creatures));
 
-console.log("--- chip states: auto chips toggle, a chip switched off stays visible, start-off folds, n/a can't toggle");
-let f = RD.foldRow(RD.chipsOf(smite, st, "shared"), st, "shared", "banes");
-console.log("Banes row:", f.shown.map(c => c.label).join(", "), "| folded off:", f.off.length);
+console.log("--- chip states (v0.0.651: the ledger's lines; every line shows, its state says on, off, a choice or n/a); n/a can't toggle");
+const rowStates = (inp, scope, row) => RD.chipsOf(inp, st, scope).filter(c => c.row === row).map(c => `${c.label} (${RD.lineOf(c, st).state})`).join(", ");
+console.log("Banes row:", rowStates(smite, "shared", "banes"));
 RD.toggleChip(st, smite.chips[2]);
-f = RD.foldRow(RD.chipsOf(smite, st, "shared"), st, "shared", "banes");
-console.log("Frightened off:", RD.chipOn(smite.chips[2], st), "| still shown:", f.shown.map(c => c.label).join(", "), "| dice line:", RD.diceLine(smite, st).banes, "Banes");
+console.log("Frightened off:", RD.chipOn(smite.chips[2], st), "| still shown:", rowStates(smite, "shared", "banes"), "| dice line:", RD.diceLine(smite, st).banes, "Banes");
 RD.toggleChip(st, smite.chips[2]);
-st.fold["shared|banes|off"] = true;
-f = RD.foldRow(RD.chipsOf(smite, st, "shared"), st, "shared", "banes");
-console.log("+1 off opened:", f.shown.map(c => `${c.label}${RD.chipOn(c, st) ? "" : " (off)"}`).join(", "), "| button:", f.offOpen ? "hide off" : "");
 RD.toggleChip(st, smite.chips[3]);
 r = RD.result(smite, st);
 console.log("Nonlethal on: switchNl", r.switchNl, "| Banes", RD.diceLine(smite, st).banes, "| flags lethal:", r.rd.shared.lethal);
@@ -113,9 +109,8 @@ console.log("dice line:", JSON.stringify(RD.diceLine(wor, st)));
 for (const c of wor.creatures) { const k = RD.creatureCalc(wor, st, c.uuid); console.log(`${c.name.padEnd(15)} ${RD.creatureDice(k, three).padEnd(16)} ${k.mod >= 0 ? "+" : ""}${k.mod} ▲${k.boons} ▼${k.banes}  ${c.def} ${k.dc}  odds ${RD.oddsLine(RD.oddsOf(k, true))}`); }
 console.log("Ogre's ladder:", RD.ladder(14, true).map(s => s.label).join(" | "));
 console.log("ladder DC 13 with a Critical row:", RD.ladder(13, true).map(s => s.label).join(" | "));
-const of = RD.foldRow(RD.chipsOf(wor, st, "ogre"), st, "ogre", "banes");
-console.log("Ogre's Banes:", of.shown.map(c => c.label).join(", "), "| n/a folded:", of.na.map(c => c.label).join(", "));
-console.log("Passives:", JSON.stringify(RD.foldRow(RD.chipsOf(wor, st, "shared"), st, "shared", "passives").na.map(c => c.label)));
+console.log("Ogre's Banes:", rowStates(wor, "ogre", "banes"));
+console.log("Passives n/a:", JSON.stringify(RD.chipsOf(wor, st, "shared").filter(c => c.row === "passives" && RD.lineOf(c, st).state === "na").map(c => c.label)));
 RD.addManual(st, "thug", "fav"); RD.addManual(st, "thug", "doom");
 console.log("Thug Favored + Doomed:", RD.creatureDice(RD.creatureCalc(wor, st, "thug"), RD.anyThree(wor, st)));
 r = RD.result(wor, st);
@@ -182,7 +177,7 @@ console.log("setting off: no lines:", !RD.dialogHtml(smite, st).includes("rdc-av
 console.log("Smite's ladder with its chances:", (hs.match(/<div class="rd-ladder[\s\S]*?<\/div>/) ?? [""])[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), "| the ≤ in its own span:", hs.includes('<span class="rd-le">≤</span>'));
 console.log("no chances in the ladder when the setting hides them:", !RD.dialogHtml(smite, st).includes("rd-lpct"));
 const w2 = RD.newState(wor); RD.addManual(w2, "wisp", "fav"); RD.addManual(w2, "ogre", "doom");
-w2.open.ogre = true; w2.open.wisp = true;
+// v0.0.651: no creature lines to open (st.open is gone); the ladders are in the result box
 console.log("Word of Radiance, the expanded creatures' ladders:", [...RD.dialogHtml({ ...wor, showAvg: true, showOdds: true }, w2).matchAll(/<div class="rd-ladder[\s\S]*?<\/div>/g)].map(m => m[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).join(" || "));
 console.log("Word of Radiance, under each Tier:", (RD.dialogHtml({ ...wor, showAvg: true, showOdds: true }, w2).match(/<span class="rdc-avg">[^<]*<\/span>/g) ?? []).map(x => x.replace(/<[^>]+>/g, "")).join(" | "));
 

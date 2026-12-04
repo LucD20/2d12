@@ -93,7 +93,7 @@ console.log(JSON.stringify(PS.tickCells(2, 3).map(x => (x.on ? "on" : "off"))), 
 console.log("--- 9, I1, 10. the doubled rule, the ladder's gap, the roll dialog's buttons");
 const cc = src("styles/cards-chat.css"), dlg = src("styles/items-dialogs.css");
 console.log("the rule above the foot loses to the foot's:", cc.includes(".twod12-type.twod12-type .twod12.chat.cc .cc-card.cc-card > :has(+ .cc-foot)"), "| the ladder no taller than its bar:", /\.cc-ladder\.thin \{[^}]*height: auto;/.test(cc),
-  "| the pill's word centered:", /\.cc-pill \{[^}]*line-height: 1;/.test(cc), "| each toggle its word's width:", /\.rd-quick\.tight \.rd-qb \{[^}]*flex: 0 0 auto;[^}]*min-width: max-content;/.test(dlg));
+  "| the pill's word centered:", /\.cc-pill \{[^}]*line-height: 1;/.test(cc), "| each toggle its word's width:", /\.rd-addrow \.rd-qb \{[^}]*flex: none;/.test(dlg));
 
 console.log("--- I3. no hover name on a creature's picture");
 const crow = PB.creatureRowHtml({ id: "d", label: "Durgan", img: "d.png", num: "2" });

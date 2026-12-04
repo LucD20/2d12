@@ -36,6 +36,16 @@ Expect: The Charge's box shows its title with "3 to 4 sq., then 1A", then the ta
 
 ## The roll dialog
 
+### rd-fold-memory · v0.0.651 · The roll dialog remembers its open groups
+Rev: 1
+Do: With **Kaela (level 1)**, open Smite on an **Orc Warrior**; open "Damage" and "Defense", fold "The roll", close the dialog. Open Smite again, then another Action; then log in as another user.
+Expect: Both dialogs open with "Damage" and "Defense" open and "The roll" folded, as you left them. The other user's dialogs keep their own.
+
+### rd-cleanup · v0.0.651 · The old chips are gone, nothing else changed
+Rev: 1
+Do: With **Kaela (level 1)**, open Smite on an **Orc Warrior**, Frightened. Right-click Bane in the add row; press −; switch Frightened off and on; press the × beside a target's name with a second target (an **Orc Warrior** and a **Goblin Sneak**).
+Expect: The dialog looks as on v0.0.650. A right-click on Bane takes one away, as − does; Frightened's line switches; the × removes that target. No hover on any line.
+
 ### rd-save-targets · v0.0.650 · A Save Action shows each target's Save
 Rev: 1
 Do: With **Kaela (level 1)**, Exhausted 1, open Blood Bloom on an **Orc Warrior** (Vulnerable 1) and a **Goblin Sneak** behind Low cover from the area's center. Open "Their Saves"; then press Use and roll each Save.

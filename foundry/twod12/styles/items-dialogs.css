@@ -346,52 +346,10 @@
 .twod12-type .twod12.rolldlg .rd-res .rd-ladder { display: flex; }
 .twod12-type .twod12.rolldlg .rd-res .rd-ladder .rd-lseg { flex: 1 1 0; justify-content: center; }
 
-/* Zero-Overflow Flex Quick-Add Row + Single-Line +N off Toggle (beats system.css:4121-4123!) */
-.twod12-type .twod12.rolldlg .rd-quick,
-.twod12-type .twod12.rolldlg .rd-quick.tight {
-  display: flex;
-  flex-wrap: wrap;   /* v0.0.597: on a narrow window the buttons go to a second line rather than being cut */
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  width: 100%;
-  overflow: visible;
-}
+/* The modifier symbols (▲ Boon, ▼ Bane, ▲▲ Favored, ▼▼ Doomed, ✦ Empowered) and the damage pools' "+" */
+
 /* v0.0.597 (playtest 20: "too wide", "Empowered" cut): each button as wide as its word (they were all one width, the longest word cut) */
-.twod12-type .twod12.rolldlg .rd-quick.tight .rd-qb {
-  flex: 0 0 auto;
-  min-width: max-content;
-  width: auto;
-  min-height: 24px;
-  height: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  white-space: nowrap;
-  padding: 3px 7px;
-  background: var(--ui-panel);
-  color: var(--ui-ink);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-sm);
-  box-shadow: none;
-  background-image: none;
-  font-family: var(--ui-font-body);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.twod12-type .twod12.rolldlg .rd-quick.tight .rd-qb.rd-qb-num {
-  flex: 0 0 32px;
-  min-width: 32px;
-  padding: 3px 0;
-}
-.twod12-type .twod12.rolldlg .rd-quick.tight .rd-qb:hover:not(:disabled) {
-  background: var(--ui-panel-2);
-  border-color: var(--ui-rule-gold);
-  color: var(--ui-gold);
-}
-.twod12-type .twod12.rolldlg .rd-quick.tight .rd-pip,
+
 .twod12-type .twod12.rolldlg .rd-sym {
   width: 10px;
   height: 9.5px;
@@ -410,26 +368,8 @@
 .twod12-type .twod12.rolldlg .rd-sym.doom { color: var(--ui-bane); }
 .twod12-type .twod12.rolldlg .rd-sym.emp { color: var(--ui-gold); }
 
-/* Single-Line +N off Toggle & Drawer */
-.twod12-type .twod12.rolldlg .rd-offtog {
-  flex: 0 0 auto;
-  margin-left: auto;   /* v0.0.597: at the row's right end, the buttons no longer stretched to reach it */
-  border: 0;
-  background: transparent;
-  color: var(--ui-mute);
-  font: 600 11.5px var(--ui-font-body);
-  padding: 3px 5px;
-  border-radius: var(--ui-radius-sm);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  white-space: nowrap;
-}
-.twod12-type .twod12.rolldlg .rd-offtog:hover {
-  background: var(--ui-hover);
-  color: var(--ui-ink);
-}
+/* The ledger group heading's chevron */
+
 .twod12-type .twod12.rolldlg .rd-chev {
   width: 10px;
   height: 10px;
@@ -438,108 +378,16 @@
   flex: none;
   transition: transform 0.14s ease;
 }
-.twod12-type .twod12.rolldlg .rd-offtog.open .rd-chev,
-.twod12-type .twod12.rolldlg .rd-cbox.multi.open .rd-chev {
-  transform: rotate(90deg);
-  color: var(--ui-gold);
-}
-.twod12-type .twod12.rolldlg .rd-offdrawer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4.5px;
-  padding: 5px 8px;
-  background: var(--ui-panel);
-  border-left: 2px solid var(--ui-border);
-}
 
-/* Unified Active Modifier & Special Chip Strip (.rd-chipwrap) */
-.twod12-type .twod12.rolldlg .rd-chipwrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4.5px;
-  align-items: center;
-}
-.twod12-type .twod12.rolldlg .rd-chipwrap .rd-chip,
-.twod12-type .twod12.rolldlg .rd-offdrawer .rd-chip,
-.twod12-type .twod12.rolldlg .rd-chips > .rd-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 0;
-  height: auto;
-  background: var(--ui-panel);
-  color: var(--ui-ink);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-sm);
-  box-shadow: none;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-.twod12-type .twod12.rolldlg .rd-chip .rd-cbody {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 6px;
-  min-height: 0;
-  background: transparent;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.twod12-type .twod12.rolldlg .rd-chip.emp.on {
-  border-color: var(--ui-rule-gold);
-  background: var(--ui-crit-tint);
-}
-.twod12-type .twod12.rolldlg .rd-chip.buff.on {
-  border-color: color-mix(in srgb, var(--ui-boon) 50%, var(--ui-border));
-  background: color-mix(in srgb, var(--ui-boon) 10%, var(--ui-panel));
-}
-.twod12-type .twod12.rolldlg .rd-chip.debuff.on {
-  border-color: color-mix(in srgb, var(--ui-bane) 50%, var(--ui-border));
-  background: color-mix(in srgb, var(--ui-bane) 10%, var(--ui-panel));
-}
-.twod12-type .twod12.rolldlg .rd-chip.off {
-  opacity: 0.55;
-  border-style: dashed;
-  background: var(--ui-panel);
-}
-.twod12-type .twod12.rolldlg .rd-chip.na {
-  opacity: 0.42;
-  border-style: dotted;
-  background: var(--ui-panel);
-}
-.twod12-type .twod12.rolldlg .rd-chip.capped,
-.twod12-type .twod12.rolldlg .rd-chip.cancelled {
-  border-style: dashed;
-  opacity: 0.65;
-  background: transparent;
-}
-.twod12-type .twod12.rolldlg .rd-chip.capped .rd-clabel,
-.twod12-type .twod12.rolldlg .rd-chip.cancelled .rd-clabel {
-  text-decoration: line-through;
-}
-.twod12-type .twod12.rolldlg .rd-cap {
-  font-size: 9.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ui-gold);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-sm);
-  padding: 0 4px;
-  margin-left: 3px;
-  line-height: 1.25;
-}
-.twod12-type .twod12.rolldlg .rd-cx,
-.twod12-type .twod12.rolldlg .rd-ci {
+/* The × that removes a target in the result box */
+
+.twod12-type .twod12.rolldlg .rd-cx {
   padding: 0 5px;
   min-height: 0;
   height: auto;
   color: var(--ui-mute);
 }
-.twod12-type .twod12.rolldlg .rd-cx:hover,
-.twod12-type .twod12.rolldlg .rd-ci:hover {
+.twod12-type .twod12.rolldlg .rd-cx:hover {
   background: var(--ui-hover);
   color: var(--ui-ink);
 }
@@ -658,23 +506,6 @@
   color: var(--ui-ink);
   border: 1px solid var(--ui-btn-secondary-border);
   border-radius: var(--ui-radius-sm);
-}
-.twod12-type .twod12.rolldlg .rd-tgtrow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11.5px;
-  color: var(--ui-mute);
-  margin: 0 0 4px;
-}
-.twod12-type .twod12.rolldlg .rd-def {
-  background: transparent;
-  color: var(--ui-ink);
-  border: 0;
-  padding: 0;
-  font-size: 11.5px;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 .twod12-type .twod12.rolldlg .rd-ladder {
@@ -1345,7 +1176,6 @@
 .twod12-type .twod12.acard.d2.st .st-prose p:first-child { margin-top: 0; }
 .twod12-type .twod12.acard.d2.st .st-prose p:last-child { margin-bottom: 0; }
 
-
 /* ============================================================================
    7. Self-Contained Roll Dialog Base Primitives (migrated out of system.css)
    ============================================================================ */
@@ -1355,20 +1185,15 @@
 .twod12-type .twod12.rolldlg .rd-cnt { font-size: 12px; font-weight: 700; white-space: nowrap; }
 .twod12-type .twod12.rolldlg .rd-cnt .up { color: var(--ui-boon); }
 .twod12-type .twod12.rolldlg .rd-cnt .down { color: var(--ui-bane); }
-.twod12-type .twod12.rolldlg .rd-row { display: flex; align-items: flex-start; gap: 6px; margin: 3px 0; }
+
 .twod12-type .twod12.rolldlg .rd-creatures { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
-.twod12-type .twod12.rolldlg .rd-cline { display: flex; align-items: center; gap: 6px; }
-.twod12-type .twod12.rolldlg .rd-copen { display: flex; align-items: center; justify-content: flex-start; gap: 7px; flex: 1; width: auto; min-width: 0; min-height: 24px; margin: 0; padding: 0 2px; border: 0; background: transparent; color: var(--ui-ink); font-size: 12.5px; text-align: left; cursor: pointer; }
-.twod12-type .twod12.rolldlg .rd-cdice { margin-left: auto; font-size: 12px; color: var(--ui-mute); white-space: nowrap; }
-.twod12-type .twod12.rolldlg .rd-cmod { font-weight: 700; font-size: 12px; color: var(--ui-ink); }
+
 .twod12-type .twod12.rolldlg .rd-cimg { flex: none; width: 28px; height: 28px; object-fit: cover; border: 1px solid var(--ui-border); border-radius: 50%; }
 .twod12-type .twod12.rolldlg .rd-force { display: inline-flex; align-items: center; gap: 4px; }
 .twod12-type .twod12.rolldlg .rd-force button { min-height: 24px; width: auto; padding: 0 8px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-ink); cursor: pointer; }
 .twod12-type .twod12.rolldlg .rd-force button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: transparent; }
 .twod12-type .twod12.rolldlg .rd-why { flex: 0 0 auto; padding: 0 12px 6px; text-align: right; font-size: 12px; color: var(--ui-bane); }
-.twod12-type .twod12.rolldlg .rd-stat { margin-top: 1px; font-size: 11px; color: var(--ui-mute); }
-.twod12-type .twod12.rolldlg .rd-bbn { margin-left: 4px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ui-mute); }
-.twod12-type .twod12.rolldlg .rd-bbcap { font-style: italic; font-size: 11px; color: var(--ui-mute); }
+
 .twod12-type .twod12.rolldlg .rd-dual { margin: 2px 0 4px; }
 .twod12-type .twod12.rolldlg .rd-go.rd-gow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .twod12-type .twod12.rolldlg .rd-go.rd-gow.out { text-decoration: line-through; opacity: 0.6; }

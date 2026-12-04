@@ -12,6 +12,8 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
   constructor(o) {
     super({ window: { title: `${o.inp.save || (o.inp.versions ?? []).every(v => v.noTiers) ? "Use" : "Roll"} \u00b7 ${o.inp.name}` } });   // v0.0.293: "Use · Opportunity Attack"
     this.o = o; this.inp = o.inp; this.st = RD.newState(o.inp, o.state); this.done = false;
+    // v0.0.651 (option D, step 7): a group folded or opened stays so for this user, in every roll dialog (a user flag)
+    if (!o.state) Object.assign(this.st.fold, RD.savedFolds(game.user?.getFlag?.("twod12", "rollFolds")));
   }
 
   async _renderHTML() {
@@ -39,15 +41,9 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     const el = this.element;
     el.addEventListener("click", ev => this._click(ev));
     el.addEventListener("contextmenu", ev => {
-      // v0.0.293 (Lucas): a right-click on a chip added by hand is one step less (Situational ×2 → Situational); its × removes it
-      // v0.0.294 (Lucas): a right-click on the quick button (or an "Add here:" button) that adds a chip takes one step off it too
+      // v0.0.294 (Lucas): a right-click on a quick button that adds a Boon or a Bane takes one step off it
       const qb = ev.target.closest('button[data-act="quick"]');
-      if (qb) { ev.preventDefault(); ev.stopPropagation(); RD.stepManual(this.st, qb.dataset.scope, qb.dataset.k); this.render(); return; }
-      const man = ev.target.closest("[data-manual]");
-      if (man) { ev.preventDefault(); ev.stopPropagation(); const [, scope, kind] = /^man:(.*):([a-z]+)$/.exec(man.dataset.manual) ?? []; if (kind) { RD.stepManual(this.st, scope, kind); this.render(); } return; }
-      const line = ev.target.closest(".rd-cbox.multi");   // v0.0.217 kept: a right-click on a creature removes it from the roll
-      if (!line) return;
-      ev.preventDefault(); this._untarget(line.dataset.uuid);
+      if (qb) { ev.preventDefault(); ev.stopPropagation(); RD.stepManual(this.st, qb.dataset.scope, qb.dataset.k); this.render(); }
     });
     el.addEventListener("change", ev => { const f = ev.target.closest("[data-field]"); if (f) { this.st[f.dataset.field] = f.value; if (f.dataset.field === "noTargetDc") this.render(); } });   // v0.0.340: the odds follow the typed DC
     el.addEventListener("keydown", ev => {
@@ -93,15 +89,11 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     // v0.0.647 (option D, step 3): the fixed row: "−" takes one Boon or Bane away; Favored, Doomed and Empowered are switches; a group's heading folds it
     else if (a === "unq") RD.stepManual(st, b.dataset.scope, b.dataset.k);
     else if (a === "qtog") { if (st.manual?.[b.dataset.scope]?.[b.dataset.k]) RD.removeManual(st, b.dataset.scope, b.dataset.k); else RD.addManual(st, b.dataset.scope, b.dataset.k); }
-    else if (a === "grp") st.fold[b.dataset.key] = !st.fold[b.dataset.key];
+    else if (a === "grp") { st.fold[b.dataset.key] = !st.fold[b.dataset.key]; game.user?.setFlag?.("twod12", "rollFolds", RD.savedFolds(st.fold))?.catch?.(() => null); }
     else if (a === "chip") RD.toggleChip(st, this._chip(b.dataset.id));
     else if (a === "dualbane" && b.dataset.id) st.toggled[b.dataset.id] = st.toggled[b.dataset.id] === false;   // v0.0.449: a weapon column's hand Bane, off or on again
-    else if (a === "rm") { const [, scope, kind] = /^man:(.*):([a-z]+)$/.exec(b.dataset.id) ?? []; if (kind) RD.removeManual(st, scope, kind); }
-    else if (a === "fold") st.fold[b.dataset.key] = !st.fold[b.dataset.key];
-    else if (a === "open") st.open[b.dataset.uuid] = !st.open[b.dataset.uuid];
     else if (a === "untarget") return this._untarget(b.dataset.uuid);
     else if (a === "force") st.forceTier = Number(st.forceTier) === Number(b.dataset.t) ? 0 : Number(b.dataset.t);
-    else if (a === "rule") { fromUuid(b.dataset.uuid).then(d => d?.sheet?.render(true)).catch(() => null); return; }
     else if (a === "card") { this.o.card?.(); return; }
     else if (a === "place") return this._finish({ restart: true, place: true, state: this.st });
     // v0.0.400 (Lucas: "Target button doesn't work to retarget"; its handler sat in the right-click listener): the creatures targeted now (none: no target)

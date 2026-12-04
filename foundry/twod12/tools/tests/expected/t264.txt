@@ -1,4 +1,4 @@
-hover texts left: 30
+hover texts left: 29
   module/actioncard.mjs: data-tooltip="${esc(b.why)}"` : ""}><button type="button" class="ap-vb
   module/actions.mjs: data-tooltip="${esc(m.why ?? "")}"><i class="fa-solid ${esc(m.icon ?? 
   module/actions.mjs: data-tooltip="${esc(n.why ?? "")}"><i class="fa-solid ${esc(n.icon ?? 
@@ -20,7 +20,6 @@ hover texts left: 30
   module/noroll.mjs: data-tooltip="${String(off).replace(/[&<>"]/g, c => ({ "&": "&amp;", "
   module/pickbar.mjs: data-tooltip="${esc(x.tip)}"` : ""}${x.off ? " disabled" : ""}>${esc(x
   module/pickwindow.mjs: data-tooltip="${esc(o.tip)}"` : ""}${o.style ? ` style="${esc(o.style)
-  module/rolldlg.mjs: data-tooltip="${esc(tip)}"` : ""}>${pip(c)}<span class="rd-clabel">${e
   module/rolldlg.mjs: data-tooltip="${esc(x.why ?? "")}" class="cant"` : ""}>${esc(x.cost)}<
   templates/actor-sheet-pc.hbs: data-tooltip="Unloaded: Reload first (1 AP)" aria-label="{{name}}: unl
   templates/actor-sheet-pc.hbs: data-tooltip="{{#if ../off}}{{../offWhy}}{{else}}{{why}}{{/if}} (click

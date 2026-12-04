@@ -82,6 +82,8 @@ Follow these patterns whenever adding new game systems (e.g., **Talents**, **Mag
    - **On-Map / Tactical Step Prompt (Targeting, Movement, Area, Critical Choice):** Render a `.twod12-linebar` via `pickbar.mjs` / `sitframe.mjs` into `hudAskSlot()` (`hud.mjs`). It docks cleanly into the right pane of the Token HUD with zero floating-window clutter (`styles/hud.css` + fallback in `styles/overlays.css`).
    - **Brand-New Custom Window:** Subclass `HandlebarsApplicationMixin(ApplicationV2)` (or `ApplicationV2`). `module/theme.mjs` (`renderApplicationV2` hook) automatically attaches `.twod12-type` and syncs `.theme-dark` / `.theme-light`. Put its styles in `styles/items-dialogs.css` using `var(--ui-*)`.
 
+   - **Something that counts on an Attack or Save roll (a new Effect, Talent or spell that adds a Boon, a Bane, a Flat or damage):** never a new chip or row in the roll dialog. It reaches the dialog as a chip from `rollinput.mjs` and the dialog draws it as a line of the ledger (`rolldlg.mjs` `lineOf` / `ledger`: the groups "The roll", "Each target" / "Their Saves", "Damage", "Defense"; option D, v0.0.646 to v0.0.651); its sum shows in the result box (`sumTerms`). Its words come from the rule's sentence; a gate that is closed says why (`fxrules.mjs gateWhyNot`). The group headings' fold is remembered per user (the user flag `twod12.rollFolds`).
+
 ### C. Posting to Chat
 1. **Never post unstyled HTML or raw strings to `ChatMessage.create`:**
    - **Short One-Line Follow-Up** (mark change, heal, movement, resource tick, reminder): Call `sysLine(faIcon, html)` from `module/sysmsg.mjs` (styled by `.twod12.chat.sysline` in `styles/cards-chat.css`).
