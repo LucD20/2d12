@@ -100,6 +100,11 @@ Expect: The compendium holds the Dwarf, the Elf and the Human; nowhere does a sh
 
 ## Hiding
 
+### senses-ground · v0.0.669 · Tremorsense only on your ground; Unconscious hears nothing
+Rev: 1
+Do: In a new world, give the **Orc Warrior** a sense on its Senses (Tremorsense, 6, Gives Clear, Needs ground) and put it in Darkness 4 squares from **Durgan**; with Durgan selected, set his movement to Fly (the token's movement action), then back to Walk; then give the Orc the Unconscious status and look from the Orc's view.
+Expect: Walking, the Orc perceives Durgan Clear by Tremorsense; flying, only by Hearing (Hidden). Unconscious, the Orc perceives nothing: no ripple for Durgan from the Orc's view.
+
 ### pointout-ends · v0.0.666 · What Point Out gave ends when the target moves
 Rev: 1
 Do: In a new world, put **Sylwen** and **Durgan** on the map with an **Orc Warrior** in Darkness 6 squares from them (Sylwen perceives it, Durgan doesn't: give Durgan the Blinded status if they both see it). As Sylwen, use Point Out on the Orc for Durgan (Tier 2). Then give Durgan the Blinded status (if he didn't have it) and check Durgan's view; remove it, Point Out again, then move the Orc one square.

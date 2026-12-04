@@ -129,6 +129,14 @@
    "name": "Hiding",
    "items": [
     {
+     "id": "senses-ground",
+     "v": "v0.0.669",
+     "title": "Tremorsense only on your ground; Unconscious hears nothing",
+     "do": "In a new world, give the **Orc Warrior** a sense on its Senses (Tremorsense, 6, Gives Clear, Needs ground) and put it in Darkness 4 squares from **Durgan**; with Durgan selected, set his movement to Fly (the token's movement action), then back to Walk; then give the Orc the Unconscious status and look from the Orc's view.",
+     "expect": "Walking, the Orc perceives Durgan Clear by Tremorsense; flying, only by Hearing (Hidden). Unconscious, the Orc perceives nothing: no ripple for Durgan from the Orc's view.",
+     "rev": 1
+    },
+    {
      "id": "pointout-ends",
      "v": "v0.0.666",
      "title": "What Point Out gave ends when the target moves",

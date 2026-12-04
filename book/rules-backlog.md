@@ -27,7 +27,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## SENSES: RULES EVERY SENSE FOLLOWS, AND SLEEPING (Lucas, 2026-12-03, in the Folk pass: "3, with the sleeper line, NPCs follow it too", "Yes, write it all"; the record: `folk-design.md`, Stone-Sense)
 
 - [x] **(the book, 2026-12-03: Chapter 3 "Rules Every Sense Follows", Tremorsense and the Cave Worm example; Chapter 4 Sleep and Unconscious; the Glossary)** A sense is written in full where it is granted; a sense never ends Hide (only Sight does; use Seek); your ground (flying, climbing, swimming, carried: off it; another floor is another ground); walls; an Unconscious creature perceives nothing, and a sleeping creature is Unconscious (a quiet watch isn't sleeping; it wakes when damaged, shaken or at a loud noise).
-- [ ] **Foundry** (`foundry/foundry-backlog.md`, "SENSES AND SLEEPING").
+- [x] **(v0.0.669)** **Foundry** (`foundry/foundry-backlog.md`, "SENSES AND SLEEPING").
 
 ## THE SKILLS' DESCRIPTIONS (Lucas, 2026-12-03: "for later, when chapters are actually being written to be read by others")
 

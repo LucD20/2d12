@@ -35,6 +35,14 @@ export function hears(observer, target) {
   return makesNoise(target) && tokenDistance(observer, target) <= hearingRange(observer.actor) && !thickWallBetween(observer, target);
 }
 
+/* ---- v0.0.669 (book, Chapter 3, "Rules Every Sense Follows": "A creature is on your ground when it stands, crawls or lies on the same ground or
+   floor as you. A creature that flies, climbs, swims or is carried by something else isn't on your ground, and a floor above or below you is another
+   ground"). A token's elevation is its floor; its movement action (Foundry's Fly, Climb, Swim) says it is off the ground. Carried: by the GM. */
+const OFF_GROUND = new Set(["fly", "climb", "swim"]);
+/** Pure: two creatures on the same ground? a, b: { elevation, movement } (groundOf). */
+export const onSameGround = (a = {}, b = {}) => (Number(a.elevation) || 0) === (Number(b.elevation) || 0) && !OFF_GROUND.has(a.movement) && !OFF_GROUND.has(b.movement);
+export const groundOf = tok => ({ elevation: tok?.document?.elevation ?? 0, movement: tok?.document?.movementAction ?? "walk" });
+
 /* ---- v0.0.525 (the cleanup audit, B3-077; book, Chapter 3, Senses: "A thick wall is a wall at least 1 square thick. A thick wall usually blocks
    Hearing and Tremorsense; the GM can rule otherwise"). A wall drawn in Foundry has no thickness, so the GM marks a thick one: the Wall settings'
    "Thick wall (2d12)" checkbox (the flag twod12.thick, as a Tile's "Solid (2d12)"). Foundry's own Sound restriction is not used: every new wall
@@ -81,6 +89,8 @@ export function registerSenses() {
       static getDetectionFilter() { return this._detectionFilter ??= Outline.create({ outlineColor: [1, 1, 1, 1], knockout: true, wave: true }); }
       _canDetect(visionSource, target) {
         // v0.0.315 (Lucas): a Blinded creature still hears (the ripple stays); only its Sight is gone
+        // v0.0.669 (book, Chapter 4, Unconscious: "an Unconscious creature perceives nothing"; a sleeping creature is Unconscious): nor does it hear
+        if (visionSource?.object?.actor?.statuses?.has?.("unconscious")) return false;
         const actor = target?.document?.actor ?? target?.actor;
         if (actor?.statuses?.has?.("unsensed")) return false;   // nobody perceives it: not even by its noise
         // v0.0.514 (Lucas on v0.0.513: "Kaela unsensed vs the goblin still allow the goblin to see the ripples"): Unsensed to this viewer from Hide
@@ -245,7 +255,7 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
     for (const s of os.list ?? []) {
       if (!s?.name || !RANK[s.gives] || dist > (Number(s.range) || 0)) continue;
       if (s.needs === "heat" && t?.system?.senses?.noHeat) continue;
-      if (s.needs === "ground" && (observer.document?.elevation ?? 0) !== (target.document?.elevation ?? 0)) continue;
+      if (s.needs === "ground" && !onSameGround(groundOf(observer), groundOf(target))) continue;   // v0.0.669: "your ground" (Rules Every Sense Follows)
       if (s.needs === "ground" && thickWallBetween(observer, target)) continue;   // v0.0.525 (B3-077): Tremorsense, no thick wall between
       options.push([s.gives, `${s.name} (${s.range} sq.)`]);
     }

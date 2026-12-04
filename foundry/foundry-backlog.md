@@ -1,6 +1,6 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.668** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.669** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 ## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.653 (2026-12-04; 5 passed, 2 notes)
@@ -90,7 +90,7 @@ Lucas's answers (2026-12-04, all the plan's defaults): `checkwindow.mjs` later, 
 
 ## SENSES AND SLEEPING (2026-12-03; the book: Chapter 3 "Rules Every Sense Follows", Chapter 4 Unconscious; `book/rules-backlog.md`, "SENSES")
 
-- [ ] Check the senses code against the general rules: Tremorsense only for a creature on the same ground (not flying, climbing, swimming or carried; another elevation level is another ground), never ending a Hide; an Unconscious creature senses nothing. A sleeping creature is Unconscious (by hand, likely). With the Folk pass: the Dwarf's Stone-Sense is a Lesser Tremorsense (4 sq.): Obscured, not Clear. **Also (2026-12-03):** Dim-light Sight is a Folk Art of the Dwarf and the Elf (not on the fixed line; `book/folk-design.md`); every [Spell] Action counts as [Magical] (Chapter 7) for anything that checks the Magical trait.
+- [x] **(v0.0.669: `senses.mjs onSameGround` (elevation + Fly / Climb / Swim), the Hearing ripple off for an Unconscious viewer, the Lesser Tremorsense chip; Stone-Sense and sleeping by hand; t441)** Check the senses code against the general rules: Tremorsense only for a creature on the same ground (not flying, climbing, swimming or carried; another elevation level is another ground), never ending a Hide; an Unconscious creature senses nothing. A sleeping creature is Unconscious (by hand, likely). With the Folk pass: the Dwarf's Stone-Sense is a Lesser Tremorsense (4 sq.): Obscured, not Clear. **Also (2026-12-03):** Dim-light Sight is a Folk Art of the Dwarf and the Elf (not on the fixed line; `book/folk-design.md`); every [Spell] Action counts as [Magical] (Chapter 7) for anything that checks the Magical trait.
 
 ## BREAK FREE, TUMBLE AND AID (2026-12-03; the book: Chapter 1, Rolls; `book/rules-backlog.md`, same name)
 
