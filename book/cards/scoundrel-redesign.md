@@ -424,3 +424,20 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 > *It swings wild, and you are already laughing.*
 > Once an encounter, when a creature's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1.
 
+## The level 1 price check (2026-12-04, run on Fable at Lucas's ask; the full report: `scoundrel-price-check.md`)
+
+**Verdict: on budget, on the high side.** On one ruler (a build's round against its own plain PC's turn, ×100; prevention ×1.5 [judgment]): Get Under Its Skin + Take the Opening 140, Cheap Distraction + Take the Opening 150, the Heckle builds 152 and 163; the Paladin 128 to 142, the Archer 131 to 149. Every total ±10 at least. "A bit less raw damage" holds: 22 dealt a round against the Longsword Paladin's 28 to 30, level with the Archer's 21. Claude checked the claims it rests on: the Standard's +2 and its 2 AP Round Action of 15 / 23½ (Chapter 14), Flanking's Example 5 (an enemy-threatened flanker gains no Boon), Line of Effect "always" (Chapter 2: only "(no Line of Effect needed)" lifts it), and the Bandit Thug's deprecated "Low Blow".
+
+**The findings, with Claude's pick for each (waiting for Lucas):**
+1. **Dirty Fighting has little choice in it:** a Boon given up is +3.0 damage, a Boon kept +0.5 to 0.6 and a little rider: giving up wins about 4 to 1 on every card. A: accept ("a die a Boon"). B: on each Hallmark, "If you gave up no Boons on this Action, its condition lasts 1 more round." **Pick: B**, so the tactical choice S1 was taken for is real.
+2. **The Reactions run the other way from the record:** priced on the Standard's real numbers, Heckle keeps off about 6 a use and fires most rounds; Take the Opening deals 5.2 about once a fight, adding about nothing. **Pick: Take the Opening gains "This Action has 1 Boon"** (it also feeds Dirty Fighting); **Heckle stays, watched** (3 Banes, 4.0, is the step down if it must).
+3. **Both 3 AP Versions are never worth the AP** (about 0.7 for an AP worth 5 or more). **Pick:** Get Under Its Skin: "the target's [Strike] Actions against you take 1 Bane (1 round)"; Cheap Distraction: "each ally's next attack against the target this round has 1 Boon".
+4. **Cheap Distraction's Staggered (Round) is the hottest line** (30 to 40% of a Standard's turn; on a Bloodied foe it lands on 72% of rolls; nothing against a creature with no Round Action). **Pick: watch it at the playtest.** Wording: its Tier 2 writes "Staggered (Reactions)" (S5f).
+5. **No card asks for a Light weapon:** with a Longsword a standing turn outdoes the Paladin's. **Pick:** Dirty Fighting says "with a Light weapon" (as Darting Blade does), as S2 meant.
+6. **Gang Up and Example 5:** say whether it lifts "an enemy-threatened flanker gains no Boon" (about +5 on the index). **Pick: it doesn't** (the card reads Flanking's other rules as they are).
+7. Needling Word then a Basic Attack makes the Basic Doomed (one At-will [Strike] count): the Boon belongs on the Hallmark. No fix.
+8. Strained lines seldom fire against a 25 / 25 creature in a mixed party (Bloodied comes first). Watched.
+9. **Heckle's and Needling Word's Line of Effect:** "can hear you" is an extra need, not an exemption: both need Line of Effect as usual (Claude's earlier note, "Heckle needs no Line of Effect by sight", was wrong). Heckle's Interrupt: "a Round or Encounter Action (not a Reaction)"; an Action with no roll gets only Riled.
+10. **Stale numbers above** (kept as history): the Dagger Basic Attack is 7.5 (not 6.1), Take the Opening 5.2 (not 4.7), Heckle's Doomed about 6 on the Standard (not 2.8 to 4.2); the "1R Reaction 10 to 15" anchor is superseded by `book/reactions-design.md`.
+11. "Low Blow" is also a deprecated Bandit Thug card (`bestiary.json`, not in the book): harmless; noted for the apply step.
+
