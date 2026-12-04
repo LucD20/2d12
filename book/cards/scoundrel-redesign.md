@@ -60,12 +60,14 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S4b | **Every card has Bloodied or Strained entries where they fit** (a reminder of the class rule: the other classes' cards carry them; Chapter 2, Effect Timing: written above the Tiers, the target must already be Bloodied or Strained; after them, it counts once the damage lands). | "And remember, cards should have some strained/bloodied entries." |
 | S4c | **The line on the Basic Attack: kick them while they're down** (way A). Sketch: **Low Blow** (Scoundrel Feature, Passive), limited by S4e Flavor: "Once they stagger, you stop pretending this is a fair fight." | "A" |
 | S4d | **Needling Word drops [Ranged]** (no Special line; no new trait) and **rolls against the target's Appeal DC** instead of its Ward Defense: "Power vs. Appeal". | "Needling word: Drop it. Also, we might have been underusing a interesting mechanic: why not target the target's Appeal DC with it instead?" |
-| S4e | **Low Blow is limited:** once per creature, at most twice a turn. The line: "**Bloodied or Strained:** you can use Dirty Fighting a second time this turn on this Action, if its target isn't the creature you used it on first." (Dirty Fighting's own once a turn plus this second use: twice at most, never twice on one creature.) | "I think we should limit of once per creature, twice at most per turn. THe way its written, it feels like it can be used non stop." |
+| S4e | **Low Blow is limited:** once per creature, at most twice a turn. The line: "**Bloodied or Strained:** you can use Dirty Fighting a second time this round on this Action, if its target isn't the creature you used it on first." (Dirty Fighting's own once a round plus this second use: twice at most, never twice on one creature; S1d changed "turn" to "round".) | "I think we should limit of once per creature, twice at most per turn. THe way its written, it feels like it can be used non stop." |
 | S5a | **The Hallmark Actions' brief:** the Scoundrel is an annoying foe that makes the enemy angry and distracted, not a slip-and-strike skirmisher (B "stay or slip" set aside). | "Scoundrel in my eyes is more like an annoying foe than a quick slip and attack, one that makes you agry, distracted." |
 | S5b | **The pairing: Anger and Distraction.** Anger's tool is **Taunted with a value** (Taunted 2 or 3, or Taunted 3 Fading), a rule change proposed for Chapter 8 (`rules-backlog.md`, "CONDITIONS"); Distraction's is **Staggered** (no Reactions), and perhaps the "which Actions" condition if he takes it. | "I think Taunted should have a value, so we can give Taunted 2-3, Taunted 3 that ticks down (forgot the name). Staggered is also good.." |
 | S5c | **The "which Actions" condition is Stifled (X)** (one condition with a parameter: a trait, a Frequency or Reactions); Taunted takes a value (its Banes unnamed, Claude's default). Both for Chapter 8 with the first card that uses them. | "Good, but is barred a good name?", "Lets go with stified" |
 | S5d | **Get Under Its Skin's Tier 3 is Taunted 2 (Fading) with [R] 1d10 Ps**, so its Strained line (+1, at most 3) still raises the best result; the rule goes into `creating-features.md` ("A line that raises a value has room on every Tier"). **The two cards' damage differs:** Get Under Its Skin keeps the weapon hit plus a Psychic die (Resolve: it drives the foe toward Strained, which its own line reads); Cheap Distraction becomes all Vigor, a cheap shot (1[W] + 1[D] on Tier 2, 2[W] on Tier 3, no Psychic die: it drives the foe toward Bloodied, which its own line reads). | "Get Under Its Skin: T3 should be Taunted 2, maybe do 1d10 instead of 1d8, so Strained works for it as well; nothing is worse than having an ability not triggering at the highest possible result. Add this to the card building [...] Both actions are good but too similar: same extra damage dice, same damage." |
 | S5e | **Which threshold a line reads:** normally the one the card's main damage does not drive; the Scoundrel may read the one it drives, evaluated "really really carefully" (`creating-features.md`, "Which threshold a card's line reads"). | "Normally, an action shouldnt have the strained if its main damage (the highest) is the one who drives it towards it [...] but scoundrel is the class that takes advantage, a bit rules bending." |
+| S1d | **Dirty Fighting is once per round** (replaces "once a turn"): once per turn-cycle, Chapter 2's Round (02-turns, Frequency, "Round": "once per turn-cycle, not once per round number [...] A card that says 'once a round' [...] means the same"). It resets when your turn starts, so it works on a [Weapon] Reaction too, but a use between your turns is the one you didn't spend on your own turn. Low Blow reads "a second time this round"; Take the Opening loses its Effect line (S6). | "Change dirty fighting to 'once per round', this already means you can only use once per round-cycle" |
+| S6b | **Riled N is the angry foe's condition**, Claude's wording (below). For Chapter 8 with Heckle. And **Sickened is to be split** (`rules-backlog.md`, "CONDITIONS"): today's Body and Instinct Saves Banes get a new name, without the potion ban; Sickened comes back later as a unique "can't eat or drink" condition. | "Riled is good, and we should likely change the Sickened condition, removing the prevention of potions, changing the name to fit best" |
 | S6a | **The Hallmark Reactions' brief:** no hit-and-Evade (that is the later Rogue's). The Scoundrel takes the opening when someone else hits the target, and taunts a foe as it acts; the taunt can lower the foe's Mind and Appeal DCs and the rolls it makes with them ("because they are angry"). | "lets not do hit and evade, thats the rogue, scoundrel is more someone hits the target, you take the opening opportunity to attack them, you taunt them as they do something, etc. Taunt I dont mean the condition only, we can do something that reduces their Mind and Appeal [...] plus any abilities they use with those." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
@@ -313,13 +315,13 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 
 ## S6: the Hallmark Reactions (brief decided, S6a; Claude's drafts)
 
-### A new condition for the angry foe (Claude's draft for Chapter 8, open)
+### A new condition for the angry foe (decided: Riled, S6b)
 
 > **Riled** always has a value, such as **Riled 1**. Actions against your Mind DC or your Appeal DC gain that many Boons, and your Mind and Appeal Rolls (Checks, Saves and Attribute Actions) take that many Banes.
 
 - **Why Boons and Banes, not a lower DC:** the book already lowers a creature by Boons (Vulnerable N: Boons on every Action against it) and a roll by Banes (Sickened N: Banes on Body and Instinct Saves); a moving DC would be a second way to say the same thing. Riled is Vulnerable narrowed to Mind and Appeal, plus Sickened's twin on the other two Attributes, in one condition (the twin the conditions research asked for: `rules-backlog.md`, "CONDITIONS").
 - **What it feeds:** Needling Word (vs. Appeal), the shared Feint (vs. Mind) and Demoralize (vs. Appeal) gain the Boons; a Riled creature's own Feint, Demoralize and Mind or Appeal Saves take the Banes. Its Boons are unnamed, as Vulnerable's.
-- **The name, open:** Riled (Claude's pick: anger, what Lucas asked for), Incensed, or Rattled (anger or fear, if the same condition should also cover the nerve going).
+- **The name: Riled** (Lucas, 2026-12-04: "Riled is good").
 
 ### The two Reactions (Claude's drafts)
 
@@ -336,7 +338,6 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | Tier 1 | [V] [Mod]. |
 | Tier 2 | [V] 1[W]. |
 | Tier 3 | [V] 1[W] + [Mod]. |
-| Effect | Dirty Fighting works on this Action; it counts as your use of it for your next turn. |
 
 **Heckle** (the taunt as it acts)
 
@@ -349,9 +350,25 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | Distance, target | 5 squares; one creature that can hear you |
 | Effect | That Action takes 1 Bane, and the target is Riled 1 (1 round). |
 
+**Take the Opening's Effect line is gone (S1d):** Dirty Fighting is once per round now, and it already works on any [Weapon] Action, a Reaction included. The opening spends the round's one use: if you used it on your own turn, the opening goes without it. Holding it back for an ally's blow is now a choice on your turn.
+
+**Is Heckle as good as Take the Opening? No (Lucas asked, 2026-12-04).** Priced at level 1 (Arms or Power +2; scratch odds with doubles and explosions):
+
+| | Average a use | How |
+|---|---|---|
+| Take the Opening, Dirty Fighting spent | 4.7 [SIM-style odds] | Dagger vs. AD 13: Tier 1 28%, Tier 2 45%, Tier 3 27% |
+| Take the Opening, 1 Boon given up | 7.7 | +[R] 1d4! Ps on every Tier |
+| Take the Opening, 2 Boons given up | 10.7 | flanked by Gang Up and helped |
+| Heckle as drafted | about 1.5 [judgment] | 1 Bane on a foe's +3 or +4 attack saves about 0.65 damage; a bigger Round or Encounter Action and its rider maybe twice that; Riled 1 for a round about 0.3 to 0.5 [judgment: it pays only if an ally rolls vs. Mind or Appeal, or the foe's Action is such a roll] |
+
+Heckle fires more often (a foe with a Round Action uses it most rounds) [not measured], but not three times as often, and a trigger that fires every round is what rule 16 warns about. **Three ways to lift it:**
+- **A. 2 Banes.** About 2.2 a use. Still the weaker card, and a cancelled Action is no fun to be on the other side of.
+- **B. Damage instead of the Bane (Claude's pick).** "The target takes [R] 1d6! Ps and is Riled 1 (1 round)." About 4.6 a use (1d6! averages 4.2), level with Take the Opening without the engine. The Paladin's Rebuke is the same shape ([R] 1d6! Ho and Pressed 1). One main thing (the damage) and one rider (Riled), as a Reaction should be; and as an Interrupt, Riled lands before the Action, so a Mind or Appeal roll the foe is making takes its Bane anyway. The Psychic damage feeds Strained, which the kit reads.
+- **C. Damage and the Bane, Riled dropped.** About 4.8; but three things in one Reaction, and the brief's "reduces their Mind and Appeal" would leave the card.
+
 **Analysis (Claude's, short):**
 - **The triggers are rare on purpose (rule 16).** "An ally hits a creature near you" would fire most rounds; the moment a foe crosses Bloodied or Strained comes at most twice a creature, and the Scoundrel's whole kit reads those thresholds (S4b, S5e). Heckle answers the foe's big move (a Round or Encounter Action), not every swing. [not priced: the ruler's `reactions.md` measures movement triggers, not these; to count from the playtest logs]
-- **One main thing, one rider (CLAUDE.md):** Take the Opening is an attack, its rider Dirty Fighting outside your turn (the engine's "once a turn" read as once between your turns, so it can't fire twice). Heckle is a Bane on the Action, its rider Riled 1; on a Save Action the Bane is turned around (Chapter 1: each Bane left gives every target 1 Boon on its Save).
+- **One main thing, one rider (CLAUDE.md):** Take the Opening is an attack, its engine the round's one Dirty Fighting (S1d). Heckle is a Bane on the Action, its rider Riled 1; on a Save Action the Bane is turned around (Chapter 1: each Bane left gives every target 1 Boon on its Save).
 - **The pair (rule 19):** one hits back for an ally, the other spoils the foe's turn; same cost, same frequency, different shape (an attack, a curse with no roll).
 - **The threshold rule (S5e):** Take the Opening's trigger reads either threshold, made by an ally's damage, not its own: the normal rule's spirit (a card never feeds itself).
 - **Heckle needs no Line of Effect by sight:** "can hear you" is its line, as Needling Word's.
