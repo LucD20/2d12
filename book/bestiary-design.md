@@ -1040,3 +1040,7 @@ One Defense or one Modifier alone is about half a step. **The CV = the rank's CV
 ## Stage increases (2026-12-03; `rules-backlog.md`, "STAGE INCREASES")
 
 From Stage 1 a PC adds +1 to two Attributes' Saves, Attribute Actions and Attribute DCs, again at Stage 3 (at most +4, DC 15). The later Stages' NPCs must match: their Attribute DCs (what a PC's Shove rolls against) and their Attribute Actions' rolls against PCs. Not decided; with the later tables.
+
+### An NPC's Attributes (2026-12-04; DECIDED, Lucas: "3, but with guidance: usually the sum is 3-4 at stage 0 (later stages tbd)"; the book: Chapter 14 "An NPC's numbers" and the guide's step 4)
+
+**The gap (found on the NPC Builder mockup):** Attributes were a free move with no limit, while Attribute DCs are now Defenses (Shove, Trip, every Save Action, Quick Study's lowest Defense, Assess's Weak spot). Claude offered three ways: a total held (free inside it), a rating for all four, or free with a range. **DECIDED: free, with a range, plus a guide:** each Attribute −1 to +3, no CV; a level 1 creature's four usually add up to +3 or +4, like a PC's. [Claude's assumption: the range −1 to +3, the example given with the option.] Later Stages: to be decided (they must match the PCs' Stage increases).

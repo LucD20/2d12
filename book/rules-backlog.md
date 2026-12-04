@@ -2,6 +2,10 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## AN NPC'S ATTRIBUTES (Lucas, 2026-12-04: "3, but with guidance: usually the sum is 3-4 at stage 0 (later stages tbd)"; the record: `bestiary-design.md`, same name)
+
+- [x] **(the book, 2026-12-04)** Chapter 14: an NPC's Attributes are chosen freely, each −1 to +3, no CV; a level 1 creature's four usually add up to +3 or +4. The guide's step 4 says so; later Stages in the "not rebuilt yet" box.
+
 ## THE MAGICAL TRAIT ON EVERY SPELL CARD (Lucas, 2026-12-04: "magic trait: Yes", to Claude's proposal from the audit, R-074: write [Magical] on every spell card, with Foundry, plus a build check)
 
 - [ ] Every spell card writes [Magical] in its traits (`book/cards/stage0/spells.json`, the Sorcerer's), and `build_rules.py` fails a [Spell] card without it. Then Chapter 7's "counts as having the Magical trait, whether or not its card writes it" becomes "every spell card writes it". With Foundry (`foundry/foundry-backlog.md`, same name).

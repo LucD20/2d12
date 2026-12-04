@@ -140,7 +140,7 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 **A creature changes its rank's default inside the totals.** It can move Health between its Vigor and its Resolve, the total held (neither below a third of the total, as for a PC), and a point between its Armor Defense and its Ward Defense, the total held. Its Attributes are chosen for the creature. Beyond that, its [[Ratings|ratings]] move it off the default, and its CV with them.
 
 - **Its Health Pool** is its Vigor and Resolve added together.
-- **Its Attributes** (Body, Mind, Appeal, Instinct) are for its Checks, its Saves and its Attribute DCs (11 + the Attribute); they don't change its Health, its Defenses or its Modifiers.
+- **Its Attributes** (Body, Mind, Appeal, Instinct) are for its Checks, its Saves and its Attribute DCs (11 + the Attribute); they don't change its Health, its Defenses or its Modifiers. They are chosen freely, each from −1 to +3, and don't change its CV. **As a guide, a level 1 creature's four Attributes add up to +3 or +4**, like a PC's: higher everywhere, it shrugs off every Shove and Save for free; lower, it has no weak spot worth finding.
 - **Its Modifiers** are for its rolls and its DCs only: its damage is written whole on its cards, with nothing added.
 - **Its level says which PCs it is built for.** A higher level gives a creature options (more Actions, riders, Features), never a number on a roll, a Defense or a DC. The creatures in this chapter are level 1 ([[Stages|Stage]] 0).
 
@@ -185,7 +185,7 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 - **Mix roles in a fight:** enemies of one role make a flat fight.
 
 > [!tbd]
-> Not rebuilt yet: the numbers of Stages 1, 2 and 3; how a creature of a higher level is priced (it has more Actions and Features, as a PC does, so what "Pricing what a creature adds" counts as extra changes with its level).
+> Not rebuilt yet: the numbers of Stages 1, 2 and 3 (their Attributes' range and usual total included); how a creature of a higher level is priced (it has more Actions and Features, as a PC does, so what "Pricing what a creature adds" counts as extra changes with its level).
 
 ### Speed, Size and Steadiness
 
@@ -298,7 +298,7 @@ The steps below take a creature from an idea to its stat block. Each step is fol
 > [!example]
 > Fast: **Speed 7**, two points past Moderate (two steps up). Slippery: **Defenses High**, 14 and 14. Goes down easily: **Health Low**, 24 × 0.8 = **19**. Its bite is a Grunt's bite and its aim an animal's: **damage and Modifiers Moderate**.
 
-**4. Make the free moves.** Split its Health between Vigor and Resolve (neither below a third), move a point between its Defenses if it fits, and choose its Attributes, Size, Reach and Steadiness. None of these changes its CV.
+**4. Make the free moves.** Split its Health between Vigor and Resolve (neither below a third), move a point between its Defenses if it fits, and choose its Attributes (each −1 to +3, usually +3 or +4 in all), Size, Reach and Steadiness. None of these changes its CV.
 
 > [!example]
 > A wolf is all body and little will: **Vigor 12, Resolve 7** (7 is above a third of 19). Its Defenses stay 14 and 14. Instinct +2, Body +1, Appeal 0, Mind −1; Medium, Reach 1, Steadiness 0.
