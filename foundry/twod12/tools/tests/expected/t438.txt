@@ -1,0 +1,24 @@
+folks: Human (Quick Study, Push Through, Never the Same Way Twice) | Dwarf (Stone Blood, Rooted Line, Stone-Sense) | Elf (Light Step, Sharp Eyes, Unbound Mind)
+classes: Paladin, Archer, Sorcerer: Fire Bloodline | Skill Talents: Hidden Ways (Survival), Look at Me (Intimidation), Strong Back (Athletics, Survival), Sworn Before the Gods (Religion)
+--- new window: 1:Choose a folk; 2:Choose a class; 4:Skill points 0 / 3; 4:Knowledge: two subjects; 5:Name
+Dwarf, Stone Blood: 2:Choose a class; 4:Skill points 0 / 3; 4:Knowledge: two subjects; 5:Name
+Paladin: 2:Paladin: Attribute increases; 2:Health: which side is high; 2:Modifiers: which is Arms; 3:Hallmark Action: 0 / 1; 3:Hallmark Reaction: 0 / 1; 4:Skill Talent; 4:Skill points 0 / 3; 4:Knowledge: two subjects; 5:Name
+Quick build lines: Hallmark Action: Binding Light | Hallmark Reaction: Shield of Faith
+the class's choices made: 4:Skill Talent; 4:Skill points 0 / 3; 4:Knowledge: two subjects; 5:Name
+skills (Medicine past the cap, a fourth point refused): {"medicine":2,"craft":1}
+before the name: 5:Name
+named: none
+Durgan's numbers: {"a":{"body":2,"mind":2,"appeal":-1,"instinct":1},"dc":{"body":13,"mind":13,"appeal":10,"instinct":12},"vigor":33,"resolve":17,"pool":50,"speed":4,"reach":1,"steadiness":1,"size":"Medium (3)","arms":1,"power":2,"signature":2,"rally":7,"ward":13,"hasClass":true,"hasFolk":true}
+Create gives the class: Judge [pal1core], Smite [pal1core], Sworn Blade [pal1core], Drawing Light [pal1core], Binding Light [pal1hall], Shield of Faith [pal1react], Strong Back [pal1skill slot 0] | attrs body,mind | priority power | healthHigh vigor
+step 1 (Folk): 1 Folk Dwarf 2 Class Paladin 3 Level 1 Binding Light, Shield of Faith 4 Skills 3 / 3 · Strong Back 5 Summary Durgan Body +2 Mind +2 Appeal −1 Instinct +1 Vigor 33 Resolve 17 Speed 4 Arms +1 Power +2 Human +3 and +2 · Speed 5 Dwarf Vigor +4, Resolve +1 · Speed  …
+step 2 (Class): 1 Folk Dwarf 2 Class Paladin 3 Level 1 Binding Light, Shield of Faith 4 Skills 3 / 3 · Strong Back 5 Summary Durgan Body +2 Mind +2 Appeal −1 Instinct +1 Vigor 33 Resolve 17 Speed 4 Arms +1 Power +2 Paladin Health 30 and 15 · Heavy Archer Health 24 and 12 · Li …
+step 3 (Level 1): 1 Folk Dwarf 2 Class Paladin 3 Level 1 Binding Light, Shield of Faith 4 Skills 3 / 3 · Strong Back 5 Summary Durgan Body +2 Mind +2 Appeal −1 Instinct +1 Vigor 33 Resolve 17 Speed 4 Arms +1 Power +2 Paladin Level 1 Features 0 or 1 AP Judge At-will 2 or 3 AP Sm …
+step 4 (Skills): 1 Folk Dwarf 2 Class Paladin 3 Level 1 Binding Light, Shield of Faith 4 Skills 3 / 3 · Strong Back 5 Summary Durgan Body +2 Mind +2 Appeal −1 Instinct +1 Vigor 33 Resolve 17 Speed 4 Arms +1 Power +2 Skills Skill points 3 / 3 · Cap +2 Skill Points Check Athleti …
+step 5 (Summary): 1 Folk Dwarf 2 Class Paladin 3 Level 1 Binding Light, Shield of Faith 4 Skills 3 / 3 · Strong Back 5 Summary Durgan Dwarf Paladin · Level 1 · Stage 0 Attributes Body +2 Mind +2 Appeal −1 Instinct +1 Attribute DCs Body 13 Mind 13 Appeal 10 Instinct 12 Health 50 …
+no hover text: true | no hex: true | no marker: true | Create on: true
+Human: two Attributes, a third drops the first: appeal,mind | 1:Human: two Attributes; 1:Folk feature
+Quick build: Human body,mind Quick Study | Paladin {"pal1attr":["body","mind"]} vigor weapon | Binding Light, Shield of Faith | {"athletics":1,"survival":1,"craft":1} Hidden Ways | left: 4:Knowledge: two subjects; 5:Name
+Quick build, the Sorcerer: Heartfire, Fire Bolt, Burning Ground
+PC floor (Dwarf Paladin 34 / 16): {"vigor":33,"resolve":17,"moved":1,"floor":17}
+NPCs: no healthLine and no floor: true
+wiring: the directory's button: true | game.twod12.newCharacter: true | applyLevel exported: true | mainHand and quick in the schema: true

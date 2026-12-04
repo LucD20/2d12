@@ -368,7 +368,7 @@ sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6, 0, fals
 // v0.0.409 (pack F2): the Paladin's Stage 0 Features (book/cards/stage0/paladin.json); Reckoning is an Action now (its Escalation 6 Action)
 // v0.0.411 (pack F3): the Archer's Stage 0 Features (book/cards/stage0/archer.json)
 const U = names => names.map(n => uuidOf(/^(Fireblood|Unburnt|Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
-const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "" });
+const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "", quick: o.quick ?? [] });   // v0.0.664: quick, the chapter's Quick build
 // OT (book 2026-10-30): the Repertoire and Escalation lists with their options.
 // Pack R-classes (book 2026-11-04): the Paladin rebuilt for pack R: a Hallmark Reaction (Shield of Faith or Bulwark of Faith), an Encounter Pick, one Escalation Passive per
 // level (1, 2, 3) and an Apex (an Encounter Action that needs Escalation 3) at level 1, a Talent every level; Font of Mercy is an Escalation 1 Passive, Divine Surge too,
@@ -389,9 +389,9 @@ add("classes", "class", "Paladin", "icons/svg/angel.svg", {
   repertoire: U(PAL_ENC), escPassives: [], escActives: [],
   levels: [
     { sections: [sec("pal1attr", "Attribute increases", "attr", { pairs: [["body", "appeal"], ["mind", "instinct"]] }), sec("pal1core", "Features", "items", { mode: "granted", items: U(["Judge", "Smite", "Sworn Blade", "Drawing Light"]) }),
-      sec("pal1hall", "Hallmark Action", "items", { items: U(["Binding Light", "Lay On Hands"]) }), sec("pal1react", "Hallmark Reaction", "items", { items: U(["Shield of Faith", "Rebuke"]) }),
+      sec("pal1hall", "Hallmark Action", "items", { items: U(["Binding Light", "Lay On Hands"]), quick: U(["Binding Light"]) }), sec("pal1react", "Hallmark Reaction", "items", { items: U(["Shield of Faith", "Rebuke"]), quick: U(["Shield of Faith"]) }),
       sec("pal1skill", "Skill Talent", "talent")] },
-    { sections: [sec("pal2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Kindled Wrath"]) }), sec("pal2enc", "Encounter Pick", "items", { items: U(PAL_ENC) }),
+    { sections: [sec("pal2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Kindled Wrath"]) }), sec("pal2enc", "Encounter Pick", "items", { items: U(PAL_ENC), quick: U(["Bulwark of Faith"]) }),
       sec("pal2tal", "Talent", "talent")] },
     { sections: [sec("pal3skill", "Skill Talent", "talent")] },
     { sections: [sec("pal4tal", "Stage Talent", "talent")] }   // level 4 (the Apex, Stage 1) is not written yet
@@ -412,9 +412,9 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
   repertoire: U(ARC_ENC), escPassives: [], escActives: [],
   levels: [
     { sections: [sec("arc1attr", "Attribute increases", "attr", { pairs: [["body", "instinct"], ["mind", "appeal"]] }), sec("arc1core", "Features", "items", { mode: "granted", items: U(["Shifting Aim", "Darting Blade", "Steady Draw", "Harrying Shot"]) }),
-      sec("arc1hall", "Hallmark Action", "items", { items: U(["Quick Shots", "Strafe"]) }), sec("arc1react", "Hallmark Reaction", "items", { items: U(["Slip Away", "Snap Shot"]) }),
+      sec("arc1hall", "Hallmark Action", "items", { items: U(["Quick Shots", "Strafe"]), quick: U(["Quick Shots"]) }), sec("arc1react", "Hallmark Reaction", "items", { items: U(["Slip Away", "Snap Shot"]), quick: U(["Snap Shot"]) }),
       sec("arc1skill", "Skill Talent", "talent")] },
-    { sections: [sec("arc2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Thrill of the Kill"]) }), sec("arc2enc", "Encounter Pick", "items", { items: U(ARC_ENC) }),
+    { sections: [sec("arc2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Thrill of the Kill"]) }), sec("arc2enc", "Encounter Pick", "items", { items: U(ARC_ENC), quick: U(["Volley"]) }),
       sec("arc2tal", "Talent", "talent")] },
     { sections: [sec("arc3skill", "Skill Talent", "talent")] },
     { sections: [sec("arc4tal", "Stage Talent", "talent")] }   // level 4 (the Apex, Stage 1) is not written yet
@@ -432,7 +432,7 @@ add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
   repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),
-      sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]) }), sec("sor1spells", "Spells", "items", { pick: 2, items: U(["Fire Bolt", "Burning Ground"]) }),
+      sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]), quick: U(["Heartfire"]) }), sec("sor1spells", "Spells", "items", { pick: 2, items: U(["Fire Bolt", "Burning Ground"]), quick: U(["Fire Bolt", "Burning Ground"]) }),
       sec("sor1skill", "Skill Talent", "talent")] },
     { sections: [] }, { sections: [] }, { sections: [] }   // levels 2 to 4 are not written yet
   ]

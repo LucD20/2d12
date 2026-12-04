@@ -41,7 +41,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       escalation: int(1, 0),   // v0.0.243 (pack R): a level, never spent (1 to 6 since v0.0.407): 1 + the party's Momentum at the start of an encounter, +1 a round, +1 on a Critical and on the class hook once an encounter (escalation.mjs)
       // v0.0.243 (pack R; book, Health Pool): the class's high Health value goes to Vigor or to Resolve (the player's choice, Vigor by default); a folk that lets
       // the player choose the side of its bigger bonus (Human +3 / +2) puts it with the high value unless folkHigh says a side.
-      healthHigh: choice({ vigor: "Vigor", resolve: "Resolve" }, "vigor"), folkHigh: choice({ "": "With the high value", vigor: "Vigor", resolve: "Resolve" }, ""),
+      healthHigh: choice({ vigor: "Vigor", resolve: "Resolve" }, "vigor"), folkHigh: choice({ "": "With the high value", vigor: "Vigor", resolve: "Resolve" }, ""), mainHand: choice({ right: "Right", left: "Left" }, "right"),   // v0.0.664 (Chapter 5 step 4; the creation window): which hand is the main hand
       tags: new SetField(new StringField({ required: true, blank: false })),   // Tags of the creature (a selection: the list is the world setting "Tags"); other rules refer to them
       // Senses beyond Sight and Hearing (see Senses): Sight Senses as switches, and other senses with a range and a condition.
       senses: new SchemaField({
@@ -418,7 +418,8 @@ export class ClassData extends foundry.abstract.TypeDataModel {
         id: str(), title: str(), kind: choice({ items: "Items I drop", attr: "Attribute increase", repertoire: "From the Repertoire", talent: "Talent" }, "items"),
         mode: choice({ granted: "Granted", choice: "Choice" }, "choice"), pick: int(1, 0), items: new ArrayField(str()),
         pairs: new ArrayField(new SchemaField({ a: str(), b: str() })),
-        freq: choice({ any: "Any", passive: "Passive", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" }, "any"), category: str()
+        freq: choice({ any: "Any", passive: "Passive", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" }, "any"), category: str(),
+        quick: new ArrayField(str())   // v0.0.664 (the creation window's Quick build): the chapter's "Quick build" pick(s) of a choice (uuids)
       })) })),
       chosenAttrs: new ArrayField(str())   // on a character's copy: every Attribute increase chosen in the class window, level by level
     };

@@ -23,6 +23,11 @@ differ):
 
 ## Characters and sheets
 
+### creation-window · v0.0.664 · The character creation window
+Rev: 1
+Do: In the Actors directory, press the New character button (no PC needed: it makes a new one). Make **Durgan** again: Dwarf, Stone Blood; Paladin, Body and Mind, Vigor high, "Arms +1, Power +2", Right; Binding Light and Shield of Faith; Medicine 2, Craft 1, Strong Back, the subjects "Stonework and mines" and "Dwarven clans"; name him on the Summary; Create. Then open the window again and press Quick build on the first step.
+Expect: The window as the mockup (dark and light): the step line shows each step's choices, the numbers line follows every click (Body +2, Mind +2, Appeal −1, Instinct +1, Vigor 33, Resolve 17, Speed 4, Arms +1, Power +2), the footer names what is missing and Create is off until all is chosen. Created: a sheet equal to **Durgan (level 1)**'s for Attributes, Health 33 / 17, Rally 7, Speed 4, Modifiers, the Paladin's Features, both Hallmarks, Stone Blood, the Skills tab and Strong Back. Quick build fills every choice but the subjects and the name.
+
 ### skill-talents · v0.0.663 · The Skill Talents
 Rev: 1
 Do: Open **Durgan (level 1)**, the Skills tab, then the Build tab; then open **Sylwen (level 1)**'s Skills tab and click the card's name or open the Talent from the Build tab.

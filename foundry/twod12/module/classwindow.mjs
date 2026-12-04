@@ -342,7 +342,7 @@ function classItems(actor, above = 0) {
 }
 
 /** Adds what one confirmed level gives to the character and records it on the class copy. */
-async function applyLevel(actor, level, res) {
+export async function applyLevel(actor, level, res) {   // v0.0.664: exported (the creation window gives level 1 with it)
   const cls = actor.itemTypes.class[0];
   if (!cls) return;
   for (const g of res.grant) {
