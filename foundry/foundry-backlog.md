@@ -3,6 +3,10 @@
 Current version: **v0.0.631** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+## THE SKILLS TAB (2026-12-04; the mockup: `foundry/mockups/skills-tab/`, variation A, Lucas's answers in its `brief.md`; the book: Chapter 11 Skills)
+
+- [ ] A Skills tab on the PC sheet, after Build: the twelve skills as one ruled table (points, then the two totals as Check buttons that open the Check window), Knowledge (+2 start, two subjects, one pair of totals) and general knowledge (Mind), the Skill Talent card(s) and the four Art slots (also kept on Build). Points are moved only on a Rest during Stage 0 (Edit offered then), capped by Stage (+2 / +3 / +4); skills use the Attribute without Stage increases.
+
 ## THE MAGICAL TRAIT ON EVERY SPELL CARD (2026-12-04; `book/rules-backlog.md`, same name)
 
 - [ ] [Magical] written on every spell card, book and compendium together (t260); a check (test or release-check) that no [Spell] card lacks it.

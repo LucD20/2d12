@@ -55,3 +55,12 @@ Both steppers work in the mockup (totals, squares and "spent" follow; + is off a
 4. Where do the Skill Talents live: here (both mockups), on the Build tab with the other level picks, or both? The same for the Arts.
 5. Should a Knowledge Check ask which subject it is about (two buttons a subject), or is one pair of totals enough (both mockups)?
 6. A Lead Check (the highest total in the party rolls): nothing on the sheet for it; wanted?
+
+## Lucas's answers (2026-12-04)
+
+1. **Variation A** (one ruled table).
+2. Points move **only on a Rest during Stage 0** (the sheet's Edit is offered then; locked from Stage 1).
+3. Knowledge starting at +2 = Stage 0's cap, so no points into it until Stage 1: **intended**.
+4. A click on a total **opens the Check window** (DC, Boons and Banes, Favored / Doomed), not a direct roll.
+5. Skill Talents and Arts shown **on both** the Skills tab and Build.
+6. A Knowledge Check does **not** ask which subject: one pair of totals.
