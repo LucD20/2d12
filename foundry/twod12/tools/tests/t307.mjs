@@ -24,7 +24,7 @@ console.log("the map's numbers:", [{ name: "Vulnerable 1" }, { name: "Slowed", f
 
 console.log("--- the Save dialog's Tier words");
 for (const t of ["3d6[mind,holy]", '2d6+3[body,slash], "Pushed 1."', '"No effect (Lingering continues)."', "0", "1d6![body]"]) console.log(JSON.stringify(t), "->", CW.saveTierWords(t));
-console.log("used by the dialog:", src("module/checkwindow.mjs").includes("highlightText(esc(saveTierWords(tiers["));
+console.log("used by the dialog:", src("module/checkwindow.mjs").includes("highlightText(esc(saveTierWords(st.tiers["));
 
 console.log("--- the sheet's bars: a click raises, a right-click lowers");
 const sh = src("module/actor-sheets.mjs");

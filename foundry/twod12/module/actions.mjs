@@ -17,7 +17,7 @@ import { isFists } from "./fists.mjs";   // v0.0.412: the hands' Banes
 import { isEngaged, engagedWith, engagedWithOther, areEnemies } from "./engaged.mjs";
 import { flankingMod } from "./flanking.mjs";
 import { offerWake } from "./down.mjs";
-import { performCheck, performMultiCheck, multiCheckHtml, collapseNames, uniqueLabels, checkHtml, esc, sgn } from "./roll.mjs";
+import { performCheck, performMultiCheck, multiCheckHtml, collapseNames, uniqueLabels, checkHtml, esc, sgn, rollModeData } from "./roll.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, doomStatus } from "./config.mjs";
@@ -289,7 +289,7 @@ export const tileNumber = name => (/(\d+)\s*$/.exec(String(name ?? "")) ?? [])[1
 /** The Modifier's name for the card: "Exhausted 2" when it still has the value Exhausted put there. */
 export const adjLabelOf = data => (data?.adjLabel && Number(data.mod) === Number(data.adjDefault) ? data.adjLabel : "");
 
-export async function askRoll(actor, { title, attrKey, traits = new Set(), from = null, versions = null, defaults = {}, preview = null, dcNote = "", targetActors = [], targetTiles = [], extraMods = [], withDamage = false, withReload = false, notices = [], bonusChips = [], tiers = null }) {
+export async function askRoll(actor, { title, attrKey, traits = new Set(), from = null, versions = null, defaults = {}, preview = null, dcNote = "", targetActors = [], targetTiles = [], extraMods = [], withDamage = false, withReload = false, notices = [], bonusChips = [], tiers = null, heading = "", vs = null, retarget = null, noRollMode = false }) {
   // Armor beyond the creature's training: all its Rolls are Doomed (unless something else already made them Doomed, which keeps its label).
   if (actor?.system?.armorUntrained && !defaults.doomed) defaults = { ...defaults, doomed: true, doomedLabel: "Untrained armor (Doomed)", doomedWhy: "Your armor is beyond your Armor Training: all your Rolls are Doomed" };
   // the core rework A5: Exhausted is N Banes on all Rolls, a modifier of its own (effects.mjs derivedMods "syn:exh"), no longer a penalty in the Modifier
@@ -298,11 +298,14 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
   const perCreature = targetTiles.length > 1;
   const infoMods = notices.filter(n => n.for && perCreature).map((n, k) => ({ id: `syn:info|${n.for}|${k}`, info: true, ...n }));
   const generalNotices = notices.filter(n => !(n.for && perCreature));
-  const mods = [...modifierList(actor, traits, targetActors, from), ...extraMods, ...infoMods];
-  if (typeof document !== "undefined" && !versions && !targetTiles.length && !preview && !withDamage && !withReload && globalThis.foundry?.applications?.api?.ApplicationV2?.prototype?.render) {
+  const ckWin = typeof document !== "undefined" && !versions && !targetTiles.length && !preview && !withDamage && !withReload && globalThis.foundry?.applications?.api?.ApplicationV2?.prototype?.render;
+  // v0.0.653 (the Check window in option D's look): it lists the rules that don't apply too, with why (a click counts one anyway, as the roll dialog)
+  const mods = [...modifierList(actor, traits, targetActors, from, ckWin ? { withDropped: true } : {}), ...extraMods, ...infoMods];
+  if (ckWin) {
     const { openCheckRoll } = await import("./checkwindow.mjs");
+    const { rollModes } = await import("./rollinput.mjs"), rm = noRollMode ? { list: [], cur: "" } : rollModes();
     return openCheckRoll({
-      title,
+      title, heading: heading || String(title ?? "").split(":")[0], rollModes: rm.list, rollMode: rm.cur, vs, canTarget: !!retarget, retarget, baseDc: Number(defaults.dc) || 13,
       actorName: actor?.name ?? "",
       actorImg: actor?.img ?? "",
       attrKey,
@@ -315,11 +318,10 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
       boons: Number(defaults.boons) || 0,
       banes: Number(defaults.banes) || 0,
       favored: !!defaults.favored,
-      favoredLabel: defaults.favoredLabel ?? "",
+      favoredLabel: defaults.favoredLabel ?? "", favoredWhy: defaults.favoredWhy ?? "",
       doomed: !!defaults.doomed,
-      doomedLabel: defaults.doomedLabel ?? "",
+      doomedLabel: defaults.doomedLabel ?? "", doomedWhy: defaults.doomedWhy ?? "", bbSource: defaults.bbSource ?? "",
       mods,
-      fxOn: new Set(mods.filter(m => !m.info && m.match).map(m => m.id)),
       notices: generalNotices,
       notes,
       tiers
@@ -1466,7 +1468,7 @@ export async function useAction(actor, item, opts = {}) {
     bannerMove = (await handleMove({ ...cfg, who: "self", banner: item.name, bannerAp: apCost, bannerNote: specialNote(item.system) }, { actor, token: selfToken })) === true;
   }
   // v0.0.292: the roll dialog's roll mode, for this roll only (the chat's own mode stays as it is)
-  const rdMode = (() => { const d = {}, m = data.rollMode, CM = ChatMessage.implementation ?? ChatMessage; if (m) try { if (typeof CM.applyMode === "function") CM.applyMode(d, m); else if (typeof CM.applyRollMode === "function") CM.applyRollMode(d, m); else d.rollMode = m;   /* v0.0.620: V14's applyMode first (applyRollMode is deprecated) */ } catch (e) { console.warn("twod12 | roll mode", e); } return d; })();
+  const rdMode = rollModeData(data.rollMode);   // v0.0.620: V14's applyMode first; v0.0.653: roll.mjs rollModeData, shared with the Check window's callers
   // v0.0.510 (Steady Draw): the roll dialog's 2dE chip, paid only when the roll got a Tier 2 or 3: the Reaction Point (in combat), once an encounter
   let steadyDE = 0;
   if (data.steadyDE === "on") {

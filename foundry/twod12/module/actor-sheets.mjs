@@ -1183,7 +1183,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await rollCheck({
       actor: this.actor, label: `${TWOD12.attributes[key]} ${kind}`, mod, chips: [`${TWOD12.attributes[key]} ${sgn(mod)}`],
       dc: Number(data.dc) || 13, boons: fxm.boons + manB, banes: fxm.banes + manN, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data),
-      sources: fxm.sources, manualBoons: manB, manualBanes: manN, favored: data.favored === "on", doomed: data.doomed === "on"
+      sources: fxm.sources, manualBoons: manB, manualBanes: manN, favored: data.favored === "on", doomed: data.doomed === "on", rollMode: data.rollMode ?? ""
     });
   }
   /** A Prototype Token button in the window header (or the token's own settings for an unlinked token). */

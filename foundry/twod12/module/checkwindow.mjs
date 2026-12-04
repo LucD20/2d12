@@ -1,14 +1,16 @@
-// Compact STYLE-3 Save & Attribute Check Roll Dialog (ApplicationV2).
-// Replaces the legacy Foundry DialogV2.prompt in askRoll() for Saves, Checks, and Shake Off rolls,
-// reusing rolldlg.mjs's exact 3-Tier ladder, bbState (5 Boons/Banes -> Favored/Doomed), and oddsOf.
+// v0.0.653 (Lucas, 2026-12-04, the mockup foundry/mockups/pt26/check-window/, his answers: 520 px, the DC a field, notes as lines, the roll mode,
+// no Cancel, "The roll" open at first, the card's head, Tumble's Bane named with an "Against" line, a Target button): the window a creature rolls its
+// own Check or Save in, in the roll dialog's option D: the card part (the name line with the roller, "Against", the Tiers), the ledger's "The roll"
+// (the fixed row, a line a source, the notes), the result box (the sum row with the DC field, the Tier bar), the bar (roll mode, Target, Roll).
+// A Check is the roll dialog's own input (rolldlg.mjs): one creature "none" holding the DC, the sources as chips, so the sums, the limits of the
+// names and the Tier bar are the roll dialog's code. It answers askRoll's result as before ({ dc, mod, boons, banes, favored, doomed, fx }) and the
+// roll mode, the creatures it was against (vs) and the extra sources (extraMods) now.
 import { esc } from "./util.mjs";
 import { TWOD12, highlightText } from "./config.mjs";
-import { ladder, oddsOf, bbState } from "./rolldlg.mjs";
+import * as RD from "./rolldlg.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 
-const sgn = n => (Number(n) >= 0 ? `+${Number(n) || 0}` : `\u2212${Math.abs(Number(n) || 0)}`);
-
-function showOddsEnabled() {
+export function showOddsEnabled() {
   try { return !!game.settings?.get?.("twod12", "showOdds"); } catch (e) { return false; }
 }
 
@@ -51,221 +53,186 @@ export function saveTierWords(text) {
   return [dmg, txt].filter(Boolean).join("; ").replace(/([^.!?])$/, "$1.") || "No effect.";
 }
 
-/** Pure model for the compact Check / Save Roll Dialog. */
-export function checkRollHtml(st) {
-  const attrName = TWOD12.attributes[st.attrKey] ?? "";
-  const baseMod = Number(st.baseMod) || 0;
-  const adj = Number(st.adj) || 0;
-  const dc = Math.max(1, Math.trunc(Number(st.dc) || 13));
-  let fxBoons = 0, fxBanes = 0, fxFav = false, fxDoom = false;
-  for (const m of st.mods) {
-    if (!m.info && st.fxOn.has(m.id)) {
-      fxBoons += Number(m.boons) || 0;
-      fxBanes += Number(m.banes) || 0;
-      if (m.favored) fxFav = true;
-      if (m.doomed) fxDoom = true;
-    }
+/** A source's kind on a line: Favored / Doomed alone, else a Boon or a Bane (the larger side). */
+const kindOf = m => {
+  const fav = !!m.favored && !(m.boons || m.banes), doom = !!m.doomed && !(m.boons || m.banes);
+  if (fav && !doom) return ["fav", 1];
+  if (doom && !fav) return ["doom", 1];
+  const boon = (Number(m.boons) || 0) >= (Number(m.banes) || 0) && Number(m.boons) > 0;
+  return [boon ? "boon" : "bane", boon ? Number(m.boons) || 0 : Number(m.banes) || 0];
+};
+const stateName = l => String(l ?? "").replace(/\s*\((?:Doomed|Favored)\)\s*$/, "").trim();
+/**
+ * Pure: the roll dialog's input for a Check or a Save. st: { attrKey, baseMod, dc, adj, adjLabel, boons, banes, bbSource, favored, favoredLabel,
+ * favoredWhy, doomed, doomedLabel, doomedWhy, mods: [{ id, name, boons, banes, favored, doomed, bb, match, naWhy, predicate, text, where, lasts, info }],
+ * notices: [{ text, why }], showOdds }.
+ */
+export function checkInput(st) {
+  const chips = [];
+  // what the roll was asked with: Doomed (Unconscious, untrained armor) and Favored with their reason; the card's Boons, Banes and Modifier
+  if (st.doomed) chips.push({ id: "def:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: stateName(st.doomedLabel) || "Doomed", where: "on you", text: st.doomedWhy ?? "", start: "on" });
+  if (st.favored) chips.push({ id: "def:fav", scope: "shared", row: "boons", kind: "fav", n: 1, label: stateName(st.favoredLabel) || "Favored", text: st.favoredWhy ?? "", start: "on" });
+  if (Number(st.boons) > 0) chips.push({ id: "def:boon", scope: "shared", row: "boons", kind: "boon", n: Number(st.boons), label: st.bbSource || "The card", text: "Written on what asked for this roll.", start: "on" });
+  if (Number(st.banes) > 0) chips.push({ id: "def:bane", scope: "shared", row: "banes", kind: "bane", n: Number(st.banes), label: st.bbSource || "The card", text: "Written on what asked for this roll.", start: "on" });
+  const adj = Math.trunc(Number(st.adj) || 0);
+  if (adj) chips.push({ id: "def:adj", scope: "shared", row: "flat", kind: adj > 0 ? "plus" : "minus", n: Math.abs(adj), label: st.adjLabel || "The card", srcName: st.adjLabel || "The card", text: "Written on what asked for this roll.", start: "on" });
+  for (const m of st.mods ?? []) {
+    if (m.info || !(m.boons || m.banes || m.favored || m.doomed)) continue;
+    const [kind, n] = kindOf(m);
+    chips.push({ id: m.id, fx: m.id, scope: "shared", row: kind === "boon" || kind === "fav" ? "boons" : "banes", kind, n, bb: m.bb ?? "", label: m.name, start: m.match === false ? "na" : "on",
+      force: m.match === false, why: m.naWhy || m.predicate || "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "" });
   }
-  const totBoons = fxBoons + (Number(st.boons) || 0);
-  const totBanes = fxBanes + (Number(st.banes) || 0);
-  const b = bbState({ boons: totBoons, banes: totBanes, fav: !!st.favored || fxFav, doom: !!st.doomed || fxDoom });
-  const effMod = baseMod + adj + b.add;
-  const dice = b.state === "favored" ? "3d12kh2" : b.state === "doomed" ? "3d12kl2" : "2d12";
-  const stateTag = b.cancel ? "Favored + Doomed cancel"
-    : b.state === "favored" ? (b.five === "favored" ? "Favored (5+ Boons)" : "Favored")
-    : b.state === "doomed" ? (b.five === "doomed" ? "Doomed (5+ Banes)" : "Doomed")
-    : "";
-  const formula = `${dice} ${effMod >= 0 ? "+" : "\u2212"} ${Math.abs(effMod)} vs DC ${dc}`;
-  // v0.0.498 (Pass 3): live Modifier Breakdown summarizing every active source feeding the roll
-  const bdParts = [];
-  if (attrName) bdParts.push(`${attrName} ${sgn(baseMod)}`);
-  if (adj) bdParts.push(`${st.adjLabel && adj === Number(st.adjDefault) ? st.adjLabel : "Manual"} ${sgn(adj)}`);
-  for (const m of st.mods) {
-    if (m.info || !st.fxOn.has(m.id)) continue;
-    const isFav = !!m.favored && !m.doomed && !(m.boons || m.banes);
-    const isDoom = !!m.doomed && !m.favored && !(m.boons || m.banes);
-    if (isFav) bdParts.push(`${m.name} (Favored)`);
-    else if (isDoom) bdParts.push(`${m.name} (Doomed)`);
-    else {
-      const d = `${m.boons ? `+${m.boons}` : ""}${m.boons && m.banes ? "/" : ""}${m.banes ? `\u2212${m.banes}` : ""}`;
-      bdParts.push(d ? `${m.name} ${d}` : m.name);
-    }
-  }
-  if (Number(st.boons) > 0) bdParts.push(`Manual +${Number(st.boons)} Boon${Number(st.boons) === 1 ? "" : "s"}`);
-  if (Number(st.banes) > 0) bdParts.push(`Manual \u2212${Number(st.banes)} Bane${Number(st.banes) === 1 ? "" : "s"}`);
-  if (st.favored) bdParts.push(st.favoredLabel || "Favored");
-  if (st.doomed) bdParts.push(st.doomedLabel || "Doomed");
-  const breakdownHtml = bdParts.length ? `<div class="ck-breakdown">${esc(bdParts.join(" \u00b7 "))}</div>` : "";
-  const lad = ladder(dc, false);
-  const odds = showOddsEnabled() ? oddsOf({ mod: baseMod + adj, dc, bbAdd: b.add, state: b.state }, false) : null;
-  const tiers = st.tiers ?? null;
-  const tierHtml = lad.map((row, i) => {
-    const body = tiers?.[`t${i + 1}`] ? `<div class="ck-tbody">${highlightText(esc(saveTierWords(tiers[`t${i + 1}`])))}</div>` : "";
-    const pct = odds ? `<span class="ck-pct">${odds[i]}%</span>` : "";
-    return `<div class="ck-tier ${row.k}"><div class="ck-thead"><b>${esc(row.label)}</b>${pct}</div>${body}</div>`;
-  }).join("");
-
-  const effectChips = st.mods.filter(m => !m.info).map(m => {
-    const on = st.fxOn.has(m.id);
-    const isFav = !!m.favored && !m.doomed && !(m.boons || m.banes);
-    const isDoom = !!m.doomed && !m.favored && !(m.boons || m.banes);
-    const kind = isDoom || (m.banes && !m.boons) ? "bane" : "boon";
-    const icon = isFav ? "angles-up" : isDoom ? "angles-down" : (kind === "bane" ? "chevron-down" : "chevron-up");
-    const delta = isFav ? "Favored" : isDoom ? "Doomed" : `${m.boons ? `+${m.boons}` : ""}${m.boons && m.banes ? "/" : ""}${m.banes ? `\u2212${m.banes}` : ""}`;
-    return `<button type="button" class="ck-chip ${kind}${on ? " on" : ""}" data-ck-fx="${esc(m.id)}" aria-pressed="${on}"><i class="fa-solid fa-${icon}" aria-hidden="true"></i><span>${esc(m.name)}</span>${delta && !m.full ? `<small>${delta}</small>` : ""}</button>`;
-  }).join("");
-
-  const noticeChips = [...st.notices, ...st.mods.filter(m => m.info)].map(n =>
-    `<span class="ck-notice"><i class="fa-solid ${esc(n.icon ?? "fa-circle-info")}" aria-hidden="true"></i> ${esc(n.text)}</span>`
-  ).join("");
-
-  const notesHtml = st.notes.length
-    ? `<div class="ck-notes"><span class="ck-lbl">Active notes</span><ul>${st.notes.map(n => `<li><b>${esc(n.title)}</b>${n.text ? `: ${highlightText(esc(n.text))}` : ""}</li>`).join("")}</ul></div>`
-    : "";
-
-  const favLabel = st.favored && st.favoredLabel ? st.favoredLabel : "Favored";
-  const doomLabel = st.doomed && st.doomedLabel ? st.doomedLabel : "Doomed";
-  const img = st.actorImg ? `<img class="ck-por" src="${esc(st.actorImg)}" alt="">` : `<span class="cw-icon"><i class="fa-solid fa-dice-d20"></i></span>`;
-
-  return `<header class="cw-head ck-head">
-      <div class="cw-top">
-        <div class="cw-ttl">${img}<div><h1>${esc(st.title)}</h1><div class="ck-sub">${esc(st.actorName)}${st.dcNote ? ` \u00b7 ${esc(st.dcNote)}` : ""}</div></div></div>
-        ${attrName ? `<span class="ck-attr${st.attrKey ? ` a-${esc(st.attrKey)}` : ""}">${esc(attrName)} <b>${sgn(baseMod)}</b></span>` : ""}
-      </div>
-    </header>
-    <div class="cw-body ck-body">
-      <div class="ck-hero">
-        <div class="ck-hero-top">
-          <div class="ck-formula">${esc(formula)}</div>
-          ${stateTag ? `<span class="ck-state ${b.state || "cancel"}">${esc(stateTag)}</span>` : ""}
-        </div>
-        ${breakdownHtml}
-      </div>
-      <div class="ck-steppers">
-        <div class="ck-field"><span>DC</span><span class="pw-step"><button type="button" data-ck-step="dc" data-d="-1" aria-label="Lower DC">&minus;</button><input type="number" data-ck-in="dc" value="${dc}"><button type="button" data-ck-step="dc" data-d="1" aria-label="Raise DC">+</button></span></div>
-        <div class="ck-field"><span>Modifier</span><span class="pw-step"><button type="button" data-ck-step="adj" data-d="-1" aria-label="Lower modifier">&minus;</button><input type="number" data-ck-in="adj" value="${adj}"><button type="button" data-ck-step="adj" data-d="1" aria-label="Raise modifier">+</button></span></div>
-      </div>
-      <div class="ck-bbrow">
-        <button type="button" class="ck-bb boon${st.boons ? " on" : ""}" data-ck-bb="boons" aria-label="Add Boon (right-click to remove)"><i class="fa-solid fa-chevron-up"></i> Boons <b>${st.boons}</b></button>
-        <button type="button" class="ck-bb bane${st.banes ? " on" : ""}" data-ck-bb="banes" aria-label="Add Bane (right-click to remove)"><i class="fa-solid fa-chevron-down"></i> Banes <b>${st.banes}</b></button>
-        <button type="button" class="ck-bb boon${st.favored ? " on" : ""}" data-ck-tog="favored" aria-pressed="${!!st.favored}"><i class="fa-solid fa-angles-up"></i> ${esc(favLabel)}</button>
-        <button type="button" class="ck-bb bane${st.doomed ? " on" : ""}" data-ck-tog="doomed" aria-pressed="${!!st.doomed}"><i class="fa-solid fa-angles-down"></i> ${esc(doomLabel)}</button>
-      </div>
-      ${noticeChips ? `<div class="ck-row">${noticeChips}</div>` : ""}
-      ${effectChips ? `<div class="ck-row"><span class="ck-lbl">Effects</span><div class="ck-chips">${effectChips}</div></div>` : ""}
-      <div class="ck-tiers">${tierHtml}</div>
-      ${notesHtml}
-    </div>
-    <footer class="cw-foot ck-foot">
-      <span class="cw-msg">${totBoons || totBanes ? `${totBoons} Boon${totBoons === 1 ? "" : "s"} \u00b7 ${totBanes} Bane${totBanes === 1 ? "" : "s"}` : "Click Roll or press Enter"}</span>
-      <span class="cw-btns"><button type="button" class="cw-btn" data-ck="cancel">Cancel</button><button type="button" class="cw-btn primary" data-ck="roll"><i class="fa-solid fa-dice-d20"></i> Roll</button></span>
-    </footer>`;
+  return { name: st.heading ?? "", roll: { mod: Number(st.baseMod) || 0, name: TWOD12.attributes?.[st.attrKey] ?? "Modifier" }, chips, multi: false, showOdds: st.showOdds ?? showOddsEnabled(),
+    creatures: [{ uuid: "none", name: "", def: "DC", dc: Math.max(1, Math.trunc(Number(st.dc) || 13)) }], versions: [{ ap: 0, traits: [], meta: {}, tiers: {} }] };
+}
+/** The window's state on top of the roll dialog's (rolldlg newState), "The roll" open at first (Lucas: "Open at first, different from the other dialog"). */
+export function checkState(st) {
+  const rst = RD.newState(checkInput(st));
+  rst.noTargetDc = Math.max(1, Math.trunc(Number(st.dc) || 13));
+  rst.rollMode = st.rollMode ?? "publicroll";
+  return rst;
+}
+const sgnSp = n => (n < 0 ? `− ${-n}` : `+ ${n}`);
+/** Pure: the window's HTML. */
+export function checkRollHtml(st, rst = checkState(st)) {
+  const inp = checkInput(st), attr = TWOD12.attributes?.[st.attrKey] ?? "";
+  const dc = RD.liveCreatures(inp, rst)[0]?.dc ?? 13;
+  // the card part: the name line with the roller at its right, "Against" (a DC from creatures), the Tiers (a Save with Tier texts)
+  const who = `<span class="ckd-who">${st.actorImg ? `<img class="rd-cimg" src="${esc(st.actorImg)}" alt="">` : ""}${esc(st.actorName ?? "")}</span>`;
+  const vs = st.vs?.names ? `<div class="rdc-l"><b>Against</b><span>${esc(st.vs.names)}: ${st.vs.count > 1 ? `the highest ${esc(attr)} DC` : `${esc(attr)} DC`}${st.vs.banes ? `, 1 Bane for each creature past the first` : ""}</span></div>` : "";
+  const tiers = st.tiers && [1, 2, 3].some(n => String(st.tiers[`t${n}`] ?? "").trim()) ? `<div class="rdc-tiers">${[1, 2, 3].map(n => `<div class="rdc-l rdc-tier t${n}"><b>Tier ${n}</b><span>${highlightText(esc(saveTierWords(st.tiers[`t${n}`])))}</span></div>`).join("")}</div>` : "";
+  const card = `<div class="rd-card${vs || tiers ? "" : " bare"}"><div class="rdc-head"><h1 class="rd-name">${esc(st.heading || st.title || "")}</h1>${who}</div>${vs}${tiers}</div>`;
+  // "The roll": the fixed row, a line a source (Effects, what the roll was asked with), the notices, the notes
+  const all = RD.chipsOf(inp, rst, "shared"), less = RD.lessOf(all, rst), k = RD.creatureCalc(inp, rst, "none");
+  const notes = (st.notes ?? []).map((n, i) => ({ id: `cknote:${i}`, state: "note", amount: "Note", cls: "", name: n.title, where: n.title !== n.name && n.name ? n.name : "", lasts: "", text: n.text ?? "" }));
+  const notices = (st.notices ?? []).map((n, i) => ({ id: `ckinfo:${i}`, state: "fixed", amount: "", cls: "", name: n.text, where: "", lasts: "", text: n.why ?? "" }));
+  const lines = [...all.filter(c => !c.manual).map(c => ({ ...RD.lineOf(c, rst, less), more: !!rst.more?.[c.id] })), ...notices, ...notes.map(l => ({ ...l, more: !!rst.more?.[l.id] }))];
+  const open = !rst.fold?.["ck:roll"];
+  const dice = k.cancel || !k.state ? "2d12" : "3d12";
+  const fold = `${RD.bbShort(k)}${notes.length ? `, ${notes.length === 1 ? "note" : "notes"}: ${notes.map(n => n.name).join(", ")}` : ""}`;
+  const head = `<button type="button" class="rd-gh" data-act="grp" data-key="ck:roll" aria-expanded="${open}">${RD.rdChevSvg}<b>The roll</b><span class="rd-gd">${esc(open ? `${dice} ${sgnSp(Number(st.baseMod) || 0)} ${attr}` : `· ${fold}`)}</span></button>`;
+  const body = open ? `${RD.addRowHtml(RD.addRow(rst, "shared", ["boon", "bane", "fav", "doom", "plus", "minus"]))}${lines.map(RD.lineHtml).join("")}` : "";
+  const ledger = `<section class="rd-roll rd-ledger"><div class="rd-grp${open ? " open" : ""}">${head}${body}</div></section>`;
+  // the result box: the sum row (the DC a field in its last term) and the Tier bar; the bar: the roll mode, Target, what is rolled, Roll
+  const res = RD.resultHtml(inp, rst, {});
+  const modes = (st.rollModes ?? []).length ? `<select class="rd-mode" data-field="rollMode" aria-label="Roll mode">${st.rollModes.map(([v, l]) => `<option value="${esc(v)}"${v === rst.rollMode ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "";
+  const tgt = st.canTarget ? `<button type="button" class="rd-tgtbtn" data-act="targetmode" aria-label="Retarget selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Target</button>` : "";
+  const live = `<span class="rd-foot-live" role="status">One roll against <b>DC ${dc}</b></span>`;
+  const bar = `<footer class="rd-bar">${modes}${tgt}${live}<span class="rd-bar-act"><button type="button" class="rd-go" data-act="roll">Roll</button></span></footer>`;
+  return `<div class="rd-body rd-cardbody">${card}${ledger}${res}</div>${bar}`;
+}
+/** Pure: what the window answers (askRoll's result as before, and the roll mode, vs, extraMods). */
+export function checkResult(st, rst) {
+  const inp = checkInput(st), all = RD.chipsOf(inp, rst, "shared"), on = id => { const c = all.find(x => x.id === id); return !!c && RD.chipOn(c, rst); };
+  const man = rst.manual?.shared ?? {}, adj = Math.trunc(Number(st.adj) || 0);
+  const mod = (Number(man.plus) || 0) - (Number(man.minus) || 0) + (on("def:adj") ? adj : 0);
+  return {
+    dc: String(RD.liveCreatures(inp, rst)[0]?.dc ?? 13),
+    mod: String(mod),
+    boons: String((Number(man.boon) || 0) + (on("def:boon") ? Number(st.boons) || 0 : 0)),
+    banes: String((Number(man.bane) || 0) + (on("def:bane") ? Number(st.banes) || 0 : 0)),
+    ...(man.fav || on("def:fav") ? { favored: "on" } : {}),
+    ...(man.doom || on("def:doom") ? { doomed: "on" } : {}),
+    ...(st.adjLabel && on("def:adj") ? { adjLabel: st.adjLabel, adjDefault: String(adj) } : {}),
+    fx: all.filter(c => c.fx && RD.chipOn(c, rst)).map(c => c.fx),
+    bonusOn: [], removed: [], rollMode: rst.rollMode, vs: st.vs ?? null, extraMods: (st.mods ?? []).filter(m => String(m.id).startsWith("syn:"))
+  };
 }
 
+/** A selector for the focused control, to give the focus back after a redraw. */
+const keyOf = el => {
+  const b = el.closest("[data-act], [data-field], [data-more]");
+  if (!b) return "";
+  return ["data-act", "data-id", "data-k", "data-key", "data-field", "data-more"].filter(k => b.hasAttribute(k)).map(k => `[${k}="${CSS.escape(b.getAttribute(k))}"]`).join("");
+};
+
 export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
-  static DEFAULT_OPTIONS = {
-    classes: ["twod12", "classwin", "pickwin", "pw-compact", "ckwin"],
-    window: { resizable: true },
-    position: { width: 460, height: "auto" }
-  };
+  static DEFAULT_OPTIONS = { classes: ["twod12", "rolldlg", "ckd"], window: { resizable: true }, position: { width: 520, height: "auto" } };
 
   constructor(st, resolve) {
     super({ window: { title: st.title } });
-    this.st = st;
-    this.resolve = resolve;
-    this.done = false;
+    this.st = st; this.rst = checkState(st); this.resolve = resolve; this.done = false;
   }
 
   async _renderHTML() {
     const div = document.createElement("div");
-    div.className = "cw";
-    div.innerHTML = checkRollHtml(this.st);
+    div.className = "rd";
+    div.innerHTML = checkRollHtml(this.st, this.rst);
     return div;
   }
 
   _replaceHTML(result, content) {
-    const active = content.querySelector(":focus")?.dataset?.ckIn;
+    const key = document.activeElement && content.contains(document.activeElement) ? keyOf(document.activeElement) : "";
     content.replaceChildren(result);
-    if (active) content.querySelector(`[data-ck-in="${CSS.escape(active)}"]`)?.focus({ preventScroll: true });
+    // a description taller than its 2 lines fades with "more" and opens on a click (rollwindow.mjs's way)
+    for (const d of content.querySelectorAll(".rd-l2")) {
+      const open = d.classList.contains("open"), inner = d.firstElementChild, cut = !open && inner.scrollHeight > inner.clientHeight + 1;
+      d.classList.toggle("cut", cut);
+      if (cut || open) { d.setAttribute("role", "button"); d.tabIndex = 0; d.setAttribute("aria-expanded", String(open)); }
+    }
+    if (key) content.querySelector(key)?.focus({ preventScroll: true });
   }
 
-  _result() {
-    const s = this.st;
-    return {
-      dc: String(Math.max(1, Math.trunc(Number(s.dc) || 13))),
-      mod: String(Math.trunc(Number(s.adj) || 0)),
-      boons: String(Math.max(0, Math.trunc(Number(s.boons) || 0))),
-      banes: String(Math.max(0, Math.trunc(Number(s.banes) || 0))),
-      ...(s.favored ? { favored: "on" } : {}),
-      ...(s.doomed ? { doomed: "on" } : {}),
-      ...(s.adjLabel ? { adjLabel: s.adjLabel, adjDefault: String(s.adjDefault ?? 0) } : {}),
-      fx: [...s.fxOn],
-      bonusOn: [],
-      removed: []
-    };
+  _chip(id) { return RD.chipsOf(checkInput(this.st), this.rst, "shared").find(c => c.id === id); }
+
+  async _retarget() {
+    // Lucas (2026-12-04, question 9: "Yes, it need a target"): the creatures targeted now give the DC and the Banes again (inline.mjs targetsCheckDc)
+    const r = await this.st.retarget?.();
+    this.st.vs = r?.names ? r : null;
+    this.rst.noTargetDc = r?.dc ?? this.st.baseDc ?? this.rst.noTargetDc;
+    this.st.mods = [...(this.st.mods ?? []).filter(m => m.id !== "syn:vs"), ...(r?.banes ? [{ id: "syn:vs", name: r.banes === 1 ? "A second creature" : `${r.banes} more creatures`, boons: 0, banes: r.banes, match: true, where: this.st.heading ?? "", text: "A Check against several creatures: the highest DC, and 1 Bane for each creature past the first." }] : [])];
+    this.render();
   }
 
   _submit() {
     if (this.done) return;
     this.done = true;
-    this.resolve(this._result());
+    this.resolve(checkResult(this.st, this.rst));
     return this.close();
   }
 
   _onFirstRender(context, options) {
     super._onFirstRender?.(context, options);
-    const el = this.element;
+    const el = this.element, rst = this.rst;
     el.addEventListener("click", ev => {
-      const b = ev.target.closest("button");
+      const more = ev.target.closest(".rd-l2.cut, .rd-l2.open");
+      if (more) { ev.preventDefault(); rst.more ??= {}; rst.more[more.dataset.more] = !rst.more[more.dataset.more]; return this.render(); }
+      const b = ev.target.closest("button[data-act]");
       if (!b || b.disabled) return;
-      if (b.dataset.ck === "cancel") return this.close();
-      if (b.dataset.ck === "roll") return this._submit();
-      if (b.dataset.ckStep) {
-        const k = b.dataset.ckStep, d = Number(b.dataset.d) || 0;
-        this.st[k] = k === "dc" ? Math.max(1, (Number(this.st.dc) || 13) + d) : (Number(this.st[k]) || 0) + d;
-        return this.render();
-      }
-      if (b.dataset.ckBb) {
-        const k = b.dataset.ckBb;
-        this.st[k] = Math.max(0, (Number(this.st[k]) || 0) + 1);
-        return this.render();
-      }
-      if (b.dataset.ckTog) {
-        const k = b.dataset.ckTog;
-        this.st[k] = !this.st[k];
-        return this.render();
-      }
-      if (b.dataset.ckFx) {
-        const id = b.dataset.ckFx;
-        if (this.st.fxOn.has(id)) this.st.fxOn.delete(id); else this.st.fxOn.add(id);
-        return this.render();
-      }
+      ev.preventDefault();
+      const a = b.dataset.act;
+      if (a === "roll") return this._submit();
+      if (a === "targetmode") return this._retarget();
+      if (a === "quick") RD.addManual(rst, "shared", b.dataset.k);
+      else if (a === "unq") RD.stepManual(rst, "shared", b.dataset.k);
+      else if (a === "qtog") { if (rst.manual?.shared?.[b.dataset.k]) RD.removeManual(rst, "shared", b.dataset.k); else RD.addManual(rst, "shared", b.dataset.k); }
+      else if (a === "grp") rst.fold[b.dataset.key] = !rst.fold[b.dataset.key];
+      else if (a === "chip") RD.toggleChip(rst, this._chip(b.dataset.id));
+      else return;
+      this.render();
     });
     el.addEventListener("contextmenu", ev => {
-      const b = ev.target.closest("[data-ck-bb]");
-      if (!b) return;
-      ev.preventDefault();
-      const k = b.dataset.ckBb;
-      this.st[k] = Math.max(0, (Number(this.st[k]) || 0) - 1);
-      this.render();
+      const qb = ev.target.closest('button[data-act="quick"]');   // a right-click on Boon or Bane takes one away, as "−" does
+      if (!qb) return;
+      ev.preventDefault(); RD.stepManual(rst, "shared", qb.dataset.k); this.render();
     });
     el.addEventListener("change", ev => {
-      const inp = ev.target.closest("[data-ck-in]");
-      if (!inp) return;
-      const v = Number(inp.value);
-      if (Number.isFinite(v)) this.st[inp.dataset.ckIn] = inp.dataset.ckIn === "dc" ? Math.max(1, Math.trunc(v)) : Math.trunc(v);
-      this.render();
-    });
-    el.addEventListener("input", ev => {
-      const inp = ev.target.closest("[data-ck-in]");
-      if (!inp) return;
-      const v = Number(inp.value);
-      if (Number.isFinite(v)) this.st[inp.dataset.ckIn] = inp.dataset.ckIn === "dc" ? Math.max(1, Math.trunc(v)) : Math.trunc(v);
+      const f = ev.target.closest("[data-field]");
+      if (!f) return;
+      if (f.dataset.field === "noTargetDc") { const v = Math.trunc(Number(f.value)); if (v > 0) rst.noTargetDc = v; return this.render(); }
+      rst[f.dataset.field] = f.value;
     });
     el.addEventListener("keydown", ev => {
-      if (ev.key === "Escape") { ev.preventDefault(); return this.close(); }
-      if (ev.key === "Enter" && !ev.target.closest?.("button")) { ev.preventDefault(); return this._submit(); }
+      const mk = ev.target.closest?.(".rd-l2[role=button]");
+      if (mk && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); rst.more ??= {}; rst.more[mk.dataset.more] = !rst.more[mk.dataset.more]; return this.render(); }
+      if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); return this.close(); }
+      if (ev.key === "Enter" && !ev.target.closest?.("button, select")) {
+        ev.preventDefault();
+        const f = ev.target.closest?.('[data-field="noTargetDc"]'); if (f) { const v = Math.trunc(Number(f.value)); if (v > 0) rst.noTargetDc = v; }
+        return this._submit();
+      }
     });
+    setTimeout(() => this.element?.querySelector(".rd-go")?.focus({ preventScroll: true }), 0);
   }
 
   async close(options) {

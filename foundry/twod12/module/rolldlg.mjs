@@ -343,7 +343,7 @@ const pip = c => {
 /** v0.0.294 (Lucas): the ladder carries the creature's chance of each Tier (when the setting shows them); the "≤" in a font that draws it well. */
 // v0.0.397 (Lucas: "reduce the height of the tier ladder, putting the percentages next to the tier number"): one line ("Tier 1 · ≤13 · 28%")
 // v0.0.399 (Lucas: "Need to reduce text size"): on the creature's line, smaller and "T1" for "Tier 1"
-const ladderHtml = (dc, crit, odds = null, short = false) => `<div class="rd-ladder one${short ? " short" : ""}${crit ? " crit" : ""}">${ladder(dc, crit).map((s, i) => `<span class="rd-lseg ${s.k}"><span>${esc(short ? s.label.replace(/^Tier /, "T").replace(" · ", " ") : s.label).replace("≤", '<span class="rd-le">≤</span>')}${odds ? `${short ? " " : " · "}<b class="rd-lpct">${odds[i]}%</b>` : ""}</span></span>`).join("")}</div>`;
+export const ladderHtml = (dc, crit, odds = null, short = false) => `<div class="rd-ladder one${short ? " short" : ""}${crit ? " crit" : ""}">${ladder(dc, crit).map((s, i) => `<span class="rd-lseg ${s.k}"><span>${esc(short ? s.label.replace(/^Tier /, "T").replace(" · ", " ") : s.label).replace("≤", '<span class="rd-le">≤</span>')}${odds ? `${short ? " " : " · "}<b class="rd-lpct">${odds[i]}%</b>` : ""}</span></span>`).join("")}</div>`;
 /** A creature's chances for its ladder: null when the setting hides them (or the player view hides the Defenses: no ladder then anyway). */
 const ladderOdds = (inp, st, c, crit) => (inp.showOdds && !inp.hideDef && !inp.save ? oddsOf(creatureCalc(inp, st, c.uuid), crit) : null);
 const counts = (b, n) => `<span class="rd-cnt"><span class="up" aria-label="${b} Boons">▲${b}</span> <span class="down" aria-label="${n} Banes">▼${n}</span></span>`;
@@ -365,10 +365,10 @@ export function tierStats(inp, st, v) {
  * or to remove them; if no token is targeted and you click it, it becomes without a target"): the dialog doesn't follow the map any more; Target reads
  * the creatures targeted now. Not for an area (its creatures come from the area) or a roll on yourself.
  */
-const rdChevSvg = '<svg class="rd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';
+export const rdChevSvg = '<svg class="rd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';
 const targetBtn = (inp, compact = false) => (inp.area || inp.self ? "" : `<button type="button" class="rd-tgtbtn${compact ? " icon" : ""}" data-act="targetmode" aria-label="Retarget selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i>${compact ? "" : " Target"}</button>`);
 // v0.0.370 (Lucas): the target's token image before its name (none for "No target" and "Your roll")
-const cImg = c => (c.img ? `<img class="rd-cimg" src="${esc(c.img)}" alt="">` : "");
+export const cImg = c => (c.img ? `<img class="rd-cimg" src="${esc(c.img)}" alt="">` : "");
 function creaturesHtml(inp, st, v) {
   const live = liveCreatures(inp, st).filter(c => !inp.save || (c.uuid !== "none" && c.uuid !== "self"));
   if (inp.area && !inp.area.placed) return `<button type="button" class="rd-placebig" data-act="place"><span aria-hidden="true">◇</span> Place ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label ?? "the area")}</button>`;
@@ -614,10 +614,10 @@ export function lineOf(c, st, less = {}, save = false) {
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const tierWords = t => (t.length === 3 ? "Tiers 1, 2 and 3" : t.length === 2 ? `Tiers ${t[0]} and ${t[1]}` : `Tier ${t[0]}`);
 /** A folded group's sum: "2 Boons − 1 Bane = +1, Flat −1, Favored". */
-const bbShort = k => [k.boons || k.banes ? `${plural(k.boons, "Boon")} − ${plural(k.banes, "Bane")} = ${k.bbAdd < 0 ? "−" : "+"}${Math.abs(k.bbAdd)}` : "no Boons or Banes",
+export const bbShort = k => [k.boons || k.banes ? `${plural(k.boons, "Boon")} − ${plural(k.banes, "Bane")} = ${k.bbAdd < 0 ? "−" : "+"}${Math.abs(k.bbAdd)}` : "no Boons or Banes",
   k.flat ? `Flat ${k.flat < 0 ? "−" : "+"}${Math.abs(k.flat)}` : "", k.cancel ? "Favored and Doomed cancel" : k.state === "favored" ? "Favored" : k.state === "doomed" ? "Doomed" : ""].filter(Boolean).join(", ");
 /** The fixed row's buttons for a scope: { k, label, n (a count), pressed (a switch), net (+1 / −1's sum) }. */
-const addRow = (st, scope, kinds) => { const m = st.manual?.[scope] ?? {};
+export const addRow = (st, scope, kinds) => { const m = st.manual?.[scope] ?? {};
   return { scope, buttons: kinds.map(k => (k === "boon" || k === "bane" ? { k, label: QUICK_LABEL[k], n: Number(m[k]) || 0 } : k === "plus" || k === "minus" ? { k, label: QUICK_LABEL[k], net: (Number(m.plus) || 0) - (Number(m.minus) || 0) } : { k, label: QUICK_LABEL[k], pressed: !!m[k] })) }; };
 /**
  * The ledger: the groups in order, each { id, title, open, openText, foldText, right, add, lines, subs: [{ uuid, name, img, def, add, lines }] }.
@@ -674,13 +674,13 @@ export function ledger(inp, st) {
   for (const g of out) { g.open = opened(g.id); for (const l of [...g.lines, ...(g.subs ?? []).flatMap(x => x.lines)]) l.more = !!st.more?.[l.id]; }
   return out;
 }
-const addRowHtml = a => (a ? `<div class="rd-addrow" role="group" aria-label="Add by hand">${a.buttons.map(b => {
+export const addRowHtml = a => (a ? `<div class="rd-addrow" role="group" aria-label="Add by hand">${a.buttons.map(b => {
   const at = `data-scope="${esc(a.scope)}" data-k="${b.k}"`;
   if ("n" in b) return `<span class="rd-step"><button type="button" class="rd-qb" data-act="quick" ${at} aria-label="Add 1 ${b.label} by hand (${b.n} added)">${pip({ kind: b.k })}${b.label}<span class="rd-n${b.n ? "" : " z"}">${b.n}</span></button><button type="button" class="rd-qb rd-mn" data-act="unq" ${at} aria-label="Take 1 ${b.label} away"${b.n ? "" : " disabled"}>−</button></span>`;
   if ("net" in b) return `<button type="button" class="rd-qb rd-qb-num" data-act="quick" ${at}>${b.label}</button>${b.k === "minus" ? `<span class="rd-n flat${b.net ? "" : " z"}" aria-label="Added by hand">${b.net < 0 ? "−" : "+"}${Math.abs(b.net)}</span>` : ""}`;
   return `<button type="button" class="rd-qb" data-act="qtog" ${at} aria-pressed="${b.pressed}">${pip({ kind: b.k })}${b.label}</button>`;
 }).join("")}</div>` : "");
-const lineHtml = l => {
+export const lineHtml = l => {
   const live = ["on", "off", "choice", "less"].includes(l.state) || (l.state === "na" && l.force), tag = live ? "button" : "div", word = l.state === "choice" ? " · your choice" : l.state === "off" ? " · off" : "";
   const where = [l.where, l.lasts].filter(Boolean).join(" · ");
   return `<div class="rd-line ${l.state}"><${tag}${live ? ` type="button" data-act="chip" data-id="${esc(l.id)}" aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog${l.force ? " force" : ""}"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2${l.more ? " open" : ""}" data-more="${esc(l.id)}"><span class="rd-l2in">${esc(l.text)}</span><span class="rd-more" aria-hidden="true">more</span></span>` : ""}</div>`;

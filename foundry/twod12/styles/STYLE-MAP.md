@@ -16,7 +16,7 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 | 4 | `styles/primitives.css` | Shared Direction 3 frames (`.ui-frame`), header bands, flat buttons (`.ui-btn`), AP/RP/Strike/Escalation pips, hairlines | 100% `var(--ui-*)`; zero hexes. |
 | 5 | `styles/cards-chat.css` | **Sole owner** of Chat Cards (`.twod12.chat.cc`), System Cards (`.twod12.chat.action.sysmsg`), and System Lines (`.twod12.chat.sysline`) | Prefix `.cc` selectors with `.twod12-type .twod12.chat.cc .cc-card`. Zero hexes. |
 | 6 | `styles/stack.css` | **Sole owner** of the live MTG-style LIFO Reaction Stack (`#twod12-stack`) and Resolved/Start-Stack Chat Cards (`.twod12.chat.rx2`) | 100% `var(--ui-*)`; zero hexes. |
-| 7 | `styles/items-dialogs.css` | **Sole owner** of Roll Dialogs (`.twod12.rolldlg`), Unified Option A Action Cards (`.twod12.acard.d2.st`), Check/Save Windows (`.application.ckwin`), Pick/Class/Species Windows (`.application.pickwin`, `.classwin`), Item Sheets, and Utility Windows | 100% `var(--ui-*)`; zero hexes. |
+| 7 | `styles/items-dialogs.css` | **Sole owner** of Roll Dialogs (`.twod12.rolldlg`), Unified Option A Action Cards (`.twod12.acard.d2.st`), Check/Save Windows (`.twod12.rolldlg.ckd`, option D since v0.0.653), Pick/Class/Species Windows (`.application.pickwin`, `.classwin`), Item Sheets, and Utility Windows | 100% `var(--ui-*)`; zero hexes. |
 | 8 | `styles/actor-sheets.css` | **Sole owner** of PC & NPC Actor Sheets (`.twod12.sheet.pcs.ps2`) | **Zero `!important`** (not even the literal word inside comments — guarded by `t337.mjs`). Zero hexes. |
 | 9 | `styles/hud.css` | **Sole owner** of the 4-Zone Bottom Token HUD & Party Strip (`.twod12-hud`) and docked Macro Hotbar (`.h3-hot`, `.hud-hot`) | 100% `var(--ui-*)`; zero hexes. |
 | 10 | `styles/chrome.css` | **Sole owner** of Top Combat Strip (`#twod12-carousel`), GM AP Float (`#twod12-apfloat`), Turn Dock (`#twod12-dock`, `.twod12.chat.turnend`), Right-Click Token HUD (`#token-hud .twod12-hphud`, `.twod12-statuspal`, `button.control-icon`), 2d12 Tools Drawer (`.twod12-toolbox`), and the Encounter Score line in Foundry's combat tracker (`.twod12-escore`) | 100% `var(--ui-*)`; zero hexes. |
@@ -33,7 +33,7 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 | **PC & NPC Actor Sheets** | `templates/actor-sheet-pc.hbs`, `module/actor-sheets.mjs`, `module/pcsheet.mjs`, `module/statsyms.mjs` | `styles/actor-sheets.css` |
 | **Unified Action / Feature / Weapon Cards** | `module/cardmodel.mjs`, `module/actioncard.mjs`, `module/cardlines.mjs`, `module/preview.mjs` | `styles/items-dialogs.css` (`.twod12.acard.d2.st`) |
 | **Attack & Save Roll Dialogs** | `module/rollwindow.mjs`, `module/rolldlg.mjs`, `module/rollinput.mjs` | `styles/items-dialogs.css` (`.twod12.rolldlg`) |
-| **Check / Save / Shake Off Window** | `module/checkwindow.mjs` | `styles/items-dialogs.css` (`.application.ckwin`) |
+| **Check / Save / Shake Off Window** | `module/checkwindow.mjs` | `styles/items-dialogs.css` (`.twod12.rolldlg.ckd`: the roll dialog's `.rd-*` rules, section 2 its own few) |
 | **Pick, Confirm, Split, Hands, Class & Species Windows** | `module/pickwindow.mjs`, `module/classwindow.mjs`, `module/classeditor.mjs`, `module/specieswindow.mjs`, `module/split.mjs`, `module/hands.mjs` | `styles/items-dialogs.css` (`.application.pickwin`, `.classwin`) |
 | **Item Sheets (9 Item Types)** | `templates/item-sheet.hbs`, `module/item-sheet.mjs`, `module/actionsheet.mjs`, `module/fxsheet.mjs` | `styles/items-dialogs.css` (+ structural grids in `system.css`) |
 | **Utility Windows (Initiative, Encounter Log, Damage Log, Clock, Cover/Height)** | `module/initwindow.mjs`, `module/enclog.mjs`, `module/damagelog.mjs`, `module/clock.mjs`, `module/heightcover.mjs`, `module/areaheight.mjs` | `styles/items-dialogs.css` |
@@ -78,7 +78,7 @@ Follow these patterns whenever adding new game systems (e.g., **Talents**, **Mag
 ### B. Opening Choices, Prompts, or New Windows
 1. **Never use Foundry's `Dialog` or `DialogV2`:**
    - **Confirmation, Number/Text Input, or Option Choice in a Window:** Call `pickConfirm(...)`, `pickInput(...)`, or `pickOne(...)` from `module/pickwindow.mjs`. It automatically renders in Direction 3 (`.application.pickwin` in `styles/items-dialogs.css`).
-   - **Check / Save / Shake Off Roll Prompt:** Call `openCheckRoll(...)` from `module/checkwindow.mjs` (`.application.ckwin` in `styles/items-dialogs.css`).
+   - **Check / Save / Shake Off Roll Prompt:** Call `askRoll(...)` (`module/actions.mjs`), which opens `module/checkwindow.mjs` (`.twod12.rolldlg.ckd`): the roll dialog's option D, built from `rolldlg.mjs`'s pieces (since v0.0.653).
    - **On-Map / Tactical Step Prompt (Targeting, Movement, Area, Critical Choice):** Render a `.twod12-linebar` via `pickbar.mjs` / `sitframe.mjs` into `hudAskSlot()` (`hud.mjs`). It docks cleanly into the right pane of the Token HUD with zero floating-window clutter (`styles/hud.css` + fallback in `styles/overlays.css`).
    - **Brand-New Custom Window:** Subclass `HandlebarsApplicationMixin(ApplicationV2)` (or `ApplicationV2`). `module/theme.mjs` (`renderApplicationV2` hook) automatically attaches `.twod12-type` and syncs `.theme-dark` / `.theme-light`. Put its styles in `styles/items-dialogs.css` using `var(--ui-*)`.
 

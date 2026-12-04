@@ -139,14 +139,15 @@ const htmlSave = CW.checkRollHtml({
   title: "Body Save: Orc A", actorName: "Orc A", actorImg: "", attrKey: "body", baseMod: 2, dc: 14, adj: 0,
   boons: 0, banes: 0, favored: false, doomed: false, mods: saveMods, fxOn: new Set(saveMods.map(m => m.id)), notices: [], notes: []
 });
-const bdMatch = htmlSave.match(/<div class="ck-breakdown">([^<]+)<\/div>/);
-console.log("checkRollHtml breakdown:", bdMatch?.[1] ?? "MISSING");
+// v0.0.653: the breakdown is the roll dialog's sum row (option D)
+const bdMatch = htmlSave.match(/<div class="rd-sum">([\s\S]*?)<\/div>/);
+console.log("checkRollHtml sum row:", bdMatch ? bdMatch[1].replace(/<input[^>]*value="(\d+)"[^>]*>/, "$1").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "MISSING");
 const favSaveMods = INL.saveExtraMods({ boon: 0, bane: 0 }, { mods: [{ id: "syn:save:cover", name: "High cover", boons: 0, banes: 0, favored: true, match: true }] });
 const htmlFavSave = CW.checkRollHtml({
   title: "Body Save: Orc A", actorName: "Orc A", actorImg: "", attrKey: "body", baseMod: 2, dc: 14, adj: 0,
   boons: 0, banes: 0, favored: false, doomed: false, mods: favSaveMods, fxOn: new Set(favSaveMods.map(m => m.id)), notices: [], notes: []
 });
-console.log("High cover favored chip in checkRollHtml:", htmlFavSave.includes("3d12kh2") && htmlFavSave.includes("High cover (Favored)"));
+console.log("High cover favored chip in checkRollHtml:", htmlFavSave.includes("Favored: two highest") && /<span class="rd-lname">High cover<\/span>/.test(htmlFavSave));
 
 // 4. "Modifiers before Setup" reminder in Roll Dialog
 const RD = await import(ROOTURL + "module/rolldlg.mjs");

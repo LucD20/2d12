@@ -6,7 +6,7 @@ import { releaseOptions, regripPrompt } from "./hands.mjs";
 import { rollSource, saveDcOf } from "./rollsource.mjs";
 import { coverFromPoint } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
-import { performCheck, checkHtml, esc, sgn, showDice, combineRolls } from "./roll.mjs";
+import { performCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
 import { traitChevrons } from "./config.mjs";
 import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources } from "./actions.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards): the one-target Save card
@@ -520,7 +520,7 @@ export function targetsCheckDc(key, creatures = []) {
   const list = (creatures ?? []).filter(Boolean);
   if (!list.length) return null;
   const dcs = list.map(a => (TWOD12.vsBase ?? 11) + (Math.trunc(Number(a.system?.attributes?.[key])) || 0));
-  return { dc: Math.max(...dcs), banes: list.length - 1, names: list.map(a => a.name ?? "?").join(", ") };
+  return { dc: Math.max(...dcs), banes: list.length - 1, names: list.map(a => a.name ?? "?").join(", "), count: list.length };
 }
 async function doCheck(kind, cfg, ctx = {}) {
   // A Save carries the traits of the Action that caused it ("from"), so Talents can give bonuses against, say, Divine Actions.
@@ -535,27 +535,36 @@ async function doCheck(kind, cfg, ctx = {}) {
     const tierPreview = kind === "Save" && cfg.tiers ? { t1: cfg.tiers.t1 ?? "", t2: cfg.tiers.t2 ?? "", t3: cfg.tiers.t3 ?? "" } : null;
     // v0.0.510 (Lucas on v0.0.508: Tumble's Check "should roll against their attribute"): dc:targets, the targeted creatures' DC of this Attribute
     // (the highest; 1 Bane for each creature beyond the first); with no target, the written DC
-    const vsT = cfg.dcTargets ? targetsCheckDc(key, [...(game.user?.targets ?? [])].map(t => t.actor).filter(a => a && a !== actor)) : null;
+    const vsOf = () => (cfg.dcTargets ? targetsCheckDc(key, [...(game.user?.targets ?? [])].map(t => t.actor).filter(a => a && a !== actor)) : null);
+    const vs0 = vsOf();
+    // v0.0.653 (Lucas, the Check window's mockup: Tumble's Bane named, an "Against" line, a Target button): the creatures past the first are a named
+    // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (vsOf again)
+    const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "A Check against several creatures: the highest DC, and 1 Bane for each creature past the first." }] : []);
     const data = await askRoll(actor, {
-      title: `${label}: ${actor.name}${vsT ? ` vs ${vsT.names}` : ""}`,
+      title: `${label}: ${actor.name}${vs0 ? ` vs ${vs0.names}` : ""}`,
+      heading: label,
       attrKey: key,
       traits: new Set([...(cfg.traits ?? []), key, kind === "Save" ? "__save" : "__check"]),
       from: fromList.length ? new Set(fromList) : null,
       tiers: tierPreview,
+      extraMods: vsMod(vs0),
+      vs: vs0,
+      retarget: cfg.dcTargets ? async () => vsOf() : null,
       defaults: {
-        dc: vsT?.dc ?? cfg.dc,
+        dc: vs0?.dc ?? cfg.dc,
         mod: cfg.adj,
         boons: cfg.boon,
-        banes: cfg.bane + (vsT?.banes ?? 0),
+        banes: cfg.bane,
         doomed: unconsciousDoom(actor, key, kind),
         doomedWhy: `${doomStatus(actor) || "Unconscious"}: all your Rolls are Doomed`,
         doomedLabel: `${doomStatus(actor) || "Unconscious"} (Doomed)`
       }
     });
     if (!data) continue;
-    const fxm = resolveModifiers(actor, data.fx);
+    const vsT = data.vs === undefined ? vs0 : data.vs;
+    const fxm = resolveModifiers(actor, data.fx, data.extraMods ?? vsMod(vs0));
     const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0;
-    const dc = Number(data.dc) || 13;
+    const dc = Number(data.dc) || 13, mode = rollModeData(data.rollMode);
     const chk = await performCheck({ mod, boons: fxm.boons + manB, banes: fxm.banes + manN, dc, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on", doomed: data.doomed === "on", sources: fxm.sources, manualBoons: manB, manualBanes: manN });
     expireOnUse(actor, new Set(), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too
     // v0.0.511 (core rework section R: Tumbles and their Checks): a card's Check goes to the Encounter Log (a Save is logged by its own card)
@@ -580,10 +589,10 @@ async function doCheck(kind, cfg, ctx = {}) {
         content = CC.cardContent({ kind: "attack", name: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, freq: "", cost: "", traitsHtml: "", flavor: "", hasDamage: false, outcomes: {}, rows: [row], locked: true })
           .replace(/<hr class="cc-hr"><div class="cc-foot">[\s\S]*?<\/div>(?=(?:<div class="cc-des|<div class="cc-pfoot|<\/div>\s*$))/, "");
       } catch (e) { console.warn("twod12 | the Check card", e); content = ""; }
-      if (content) { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: all ? [all] : [], content }); continue; }
+      if (content) { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: all ? [all] : [], content, ...mode }); continue; }
     }
     await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }), rolls: all ? [all] : [],
+      speaker: ChatMessage.getSpeaker({ actor }), rolls: all ? [all] : [], ...mode,
       content: `<div class="twod12 chat action"><div class="ahead"><b>${esc(label)}</b><span>DC ${dc}</span></div>${checkHtml(`${TWOD12.attributes[key]} ${sgn(mod)}`, chk, [])}<table class="tiers">${rows.join("")}</table></div>`
     });
     if (kind !== "Save") continue;
@@ -859,6 +868,7 @@ async function handleShakeOff(cfg, ctx) {
       const dc = Number(b.dc) || 13, label = `Shake Off: ${TWOD12.attributes[key]} Save`;
       const data = await askRoll(actor, {
         title: `${label}: ${actor.name}`,
+        heading: label,
         attrKey: key,
         traits: new Set([key, "__save"]),
         tiers: { t1: "No effect (Lingering continues).", t2: "Half damage at end of turn, then ends.", t3: "Lingering ends immediately." },
@@ -882,7 +892,7 @@ async function handleShakeOff(cfg, ctx) {
       }
       // v0.0.465 (Lucas, checklist v0.0.464, shake-off-other: "the save on the chat is using a very old style"): one card in the system's look: the Save
       // and its result as the lead, what happens to the Lingering under it (was the old roll card, then a line)
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: chk.rolls, content: sysCard({ title: "Shake Off", ...shakeOffCardParts({ name: actor.name, attr: TWOD12.attributes[key], total: chk.total, dc: dcUsed, tier: chk.tier, lingering: bleedText(b), what }), cls: "shakeoff" }) });
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: chk.rolls, ...rollModeData(data.rollMode), content: sysCard({ title: "Shake Off", ...shakeOffCardParts({ name: actor.name, attr: TWOD12.attributes[key], total: chk.total, dc: dcUsed, tier: chk.tier, lingering: bleedText(b), what }), cls: "shakeoff" }) });
     }
   }
 }
@@ -1398,14 +1408,14 @@ export function saveExtraMods(cfg = {}, row = {}) {
   let usedBoon = 0, usedBane = 0;
   if (cfg.nlSwitched) {
     usedBoon += 1;
-    out.push({ id: "syn:save:nl", name: cfg.nonlethal ? "Nonlethal Save" : "Lethal Save", boons: 1, banes: 0, match: true });
+    out.push({ id: "syn:save:nl", name: cfg.nonlethal ? "Nonlethal Save" : "Lethal Save", boons: 1, banes: 0, match: true, where: "the user's choice", text: `The user switched the damage to ${cfg.nonlethal ? "Nonlethal" : "lethal"}: every creature gains 1 Boon on its Save.` });
   }
   const ub = Number(cfg.userBanes) || 0;
   if (ub > 0) {
     usedBoon += ub;
-    out.push({ id: "syn:save:ub", name: "Caster's Banes", boons: ub, banes: 0, match: true });
+    out.push({ id: "syn:save:ub", name: "The user's Banes, turned around", boons: ub, banes: 0, match: true, where: "the user's side", text: "Each Bane the user of a Save Action has left gives every target 1 Boon on its Save." });
   }
-  if (cfg.userDoomed) out.push({ id: "syn:save:ud", name: "Caster Doomed", boons: 0, banes: 0, favored: true, match: true });   // v0.0.536: the user's Doomed makes the Saves Favored
+  if (cfg.userDoomed) out.push({ id: "syn:save:ud", name: "The user's Doomed, turned around", boons: 0, banes: 0, favored: true, match: true, where: "the user's side", text: "A Doomed user of a Save Action makes every target's Save Favored." });   // v0.0.536: the user's Doomed makes the Saves Favored
   const remBoon = Math.max(0, (Number(cfg.boon) || 0) - usedBoon);
   const remBane = Math.max(0, (Number(cfg.bane) || 0) - usedBane);
   if (remBoon) out.push({ id: "syn:save:cfgb", name: cfg.source || "Action bonus", boons: remBoon, banes: 0, match: true });
@@ -1491,6 +1501,7 @@ export async function saveRoll(msg, idx) {
   const extraMods = saveExtraMods(cfg, row);
   const data = await askRoll(actor, {
     title: `${TWOD12.attributes[key]} Save: ${actor.name}${row.why ? ` (${row.why})` : ""}`,
+    heading: `${TWOD12.attributes[key]} Save`, noRollMode: true,   // v0.0.653: its result is written on the Save card: no roll mode
     attrKey: key,
     traits: new Set([...(cfg.traits ?? []), key, "__save"]),
     from: fromList.length ? new Set(fromList) : null,

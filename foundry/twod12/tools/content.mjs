@@ -207,7 +207,8 @@ add("effects", "effect", "Hallowed Dawn (Bright light 1)", "icons/svg/light.svg"
 ), "Paladin");
 for (const n of [1, 2]) add("effects", "effect", `Smite (Bright light ${n})`, "icons/svg/light.svg", fxSys(
   `<p>The creature sheds Bright light in a ${n} Emanation (Dim light ${n} more) and takes 1 Bane when it tries to Hide, for 1 round (Smite).</p>`,
-  [rLight(n, n), { kind: "act", dir: "by", note: { on: true, title: "Smite", text: "1 Bane when it tries to Hide (by hand: Hide isn't written yet)." } }],
+  // v0.0.653 (the mockup of the Check window found the note stale: Hide is written since v0.0.513): its Hide rolls take the Bane (by the Action's name)
+  [rLight(n, n), rBy(0, 1, { all: ["__name:hide"] })],
   { ends: timeEnds("rounds", 1) }
 ), "Paladin");
 // v0.0.613 (Smite's 3 AP Version, paladin-redesign decision 3b): Afterglow, on the target once Smite lands (every Tier): it sheds Bright light 2 and

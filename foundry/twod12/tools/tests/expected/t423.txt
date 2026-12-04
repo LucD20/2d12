@@ -16,6 +16,6 @@ rules: true | with a gate: true | differences: 0
 --- the opt-in options
 rulesOfKind withInactive, off by default: true
 modifierList withDropped, off by default: true
-only rollinput asks: actions.mjs:0 inline.mjs:0 cardview.mjs:0 rollinput.mjs:1
+only the roll dialog and the Check window ask (v0.0.653: actions.mjs askRoll for the Check window): actions.mjs:1 inline.mjs:0 cardview.mjs:0 rollinput.mjs:1
 --- a dropped rule in the dialog: drawn, never sent
 line: na | Doesn't apply: you don't see Ogre Chieftain now. | not a button: true | sent: false

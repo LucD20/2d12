@@ -29,7 +29,7 @@ console.log("1. CSS tokens: zero undefined --s-* vars:", undef.length === 0, "| 
 
 const allCss = [css, fs.readFileSync(ROOT + "styles/items-dialogs.css", "utf8"), fs.readFileSync(ROOT + "styles/chrome.css", "utf8")].join("\n");
 const hasAutoHeight = cls => new RegExp(`\\.${cls}[^{]*\\{[^}]*height:\\s*auto`).test(allCss);
-console.log("2. Button auto height:", ["pw-opt", "ck-bb", "ck-chip", "tbx-btn"].map(c => `${c}=${hasAutoHeight(c)}`).join(" "));
+console.log("2. Button auto height:", ["pw-opt", "tbx-btn"]   /* v0.0.653: ck-bb and ck-chip went with the old Check window */.map(c => `${c}=${hasAutoHeight(c)}`).join(" "));
 
 const PW = await import(ROOTURL + "module/pickwindow.mjs");
 const escSrc = fs.readFileSync(ROOT + "module/escalation.mjs", "utf8");

@@ -19,7 +19,7 @@ const TARGET_SYN = new Set(["cover", "obscured", "obscured-you", "range", "long"
 const dcWord = info => (info?.defense === "armor" ? "AD" : info?.defense === "ward" ? "WD" : info?.defense === "vs" ? ({ body: "Bo", mind: "Mi", appeal: "Ap", instinct: "In" })[info.vs] ?? "DC" : "DC");
 
 /** The roll modes Foundry offers, [[key, label]], and the chat's current one. */
-function rollModes() {
+export function rollModes() {
   try {
     // v0.0.620 (Lucas's console: "CONFIG.Dice.rollModes is deprecated in favor of CONFIG.ChatMessage.modes", V14): the V14 list first; the old one
     // only where it is missing. The chat's current mode: V14's setting "messageMode", else the old "rollMode"; one not in the list, the list's first.

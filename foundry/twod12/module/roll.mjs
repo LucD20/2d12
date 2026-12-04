@@ -1,5 +1,16 @@
 import { esc } from "./util.mjs";
 import { bbResolve, keepThree, tierOf } from "./calc.mjs";
+
+/** v0.0.653: a chat message's data for a roll mode ("gmroll", "blindroll"...): V14's applyMode first (applyRollMode is deprecated); {} for none. */
+export function rollModeData(mode) {
+  const d = {};
+  if (!mode) return d;
+  try {
+    const CM = globalThis.ChatMessage?.implementation ?? globalThis.ChatMessage;
+    if (typeof CM?.applyMode === "function") CM.applyMode(d, mode); else if (typeof CM?.applyRollMode === "function") CM.applyRollMode(d, mode); else d.rollMode = mode;
+  } catch (e) { console.warn("twod12 | roll mode", e); }
+  return d;
+}
 export { esc };
 export const TIER_NAMES = ["", "Failure", "Marginal Success", "Full Success"];
 export const sgn = n => (n >= 0 ? "+" : "-") + Math.abs(n);
@@ -191,7 +202,7 @@ export function multiCheckHtml(title, dice, rows, chips = []) {
     + (chips.length ? `<div class="chips">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : "") + `<div class="mtable">${rowHtml}</div></div>`;
 }
 
-export async function rollCheck({ actor, label, mod = 0, boons = 0, banes = 0, dc = 13, chips = null, sources = [], manualBoons = 0, manualBanes = 0, adj = 0, favored = false, doomed = false } = {}) {
+export async function rollCheck({ actor, label, mod = 0, boons = 0, banes = 0, dc = 13, chips = null, sources = [], manualBoons = 0, manualBanes = 0, adj = 0, favored = false, doomed = false, rollMode = "" } = {}) {
   const r = await performCheck({ mod, boons, banes, dc, sources, manualBoons, manualBanes, adj, favored, doomed });
   // v0.0.447 (Lucas's checklist, hud-identity: a Save from the HUD "sends a very old card style"): a Check or a Save is drawn as the chat card of
   // an Action (chatcards.mjs: the stamp, the ladder against its DC, the breakdown), without the target line; the old block only if that fails
@@ -205,7 +216,7 @@ export async function rollCheck({ actor, label, mod = 0, boons = 0, banes = 0, d
       .replace(/(?:<hr class="cc-hr">)?<div class="cc-foot">(?:(?!<div)[\s\S])*?<\/div>/, "").replace(/<div class="cc-outcome">\s*<\/div>/, "");
   } catch (e) { console.warn("twod12 | the Check card", e); }
   if (!content) content = `<div class="twod12 chat">${checkHtml(label, r, [...(chips ?? (mod ? [`Modifier ${sgn(mod)}`] : [])), `DC ${dc}`], { showTier: true })}</div>`;
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: r.rolls, content });
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: r.rolls, content, ...rollModeData(rollMode) });
   return r;
 }
 
