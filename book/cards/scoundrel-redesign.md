@@ -383,3 +383,30 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 - **The pair (rule 19):** one hits back for an ally, the other spoils the foe's turn; same cost, same frequency, different shape (an attack, a curse with no roll).
 - **The threshold rule (S5e):** Take the Opening's trigger reads either threshold, made by an ally's damage, not its own: the normal rule's spirit (a card never feeds itself).
 - **Heckle needs no Line of Effect by sight:** "can hear you" is its line, as Needling Word's.
+
+## S7: the Escalation hook (Claude's candidates, 2026-12-04; waiting for Lucas)
+
+**The rule (Chapter 2, Escalation):** each class names one more event that, once an encounter, raises its Escalation by 1; gained at level 2. Taken: the Paladin's (an ally becomes Bloodied or goes Down, Kindled Wrath) and the Archer's (an enemy you have damaged goes Down, Thrill of the Kill); the Sorcerer has none yet. The Paladin's Decision 17 rule holds: an effect that only reads an event needs no range or Line of Effect unless it says so. Worth about a few points a fight [judgment]; it matters most for the Apex (level 4) and the dE cards, since levels 1 to 3 have no Escalation abilities now.
+
+**Every candidate (each with its reason):**
+
+| | The event | For | Against |
+|---|---|---|---|
+| **A** (Claude's pick) | **The bait taken:** a creature with a condition you gave it uses an Action whose targets include you. | The brief itself (S5a: the annoying foe that makes you angry); a frontliner that survives by debuffs is rewarded for drawing the blow; a choice for the GM: attack the Scoundrel (it escalates) or someone else (Provoked's Banes, Riled's lower DCs); every build has a source (Get Under Its Skin's Provoked, Cheap Distraction's Staggered, Heckle's Riled) | Fires early (round 1 or 2) [not measured]; the GM can refuse it, at a price |
+| B | **A nerve broken:** a creature you have damaged becomes Strained. | The engine's [R] Psychic dice drive it (S1c); the class's threshold | The kit already reads Strained everywhere (Low Blow, Get Under Its Skin, Take the Opening): a fourth reward on the same moment |
+| C | **It whiffs:** a creature's Action you Heckled gets a Tier 1. | Ties to Heckle's Doomed | Only for those who picked Heckle (Hallmarks are a choice of two); hangs on the dice |
+| D | **Cornered:** you become Bloodied or Strained. | A scoundrel fights dirtiest when cornered | Rewards being hit for a class without high AD; near the Paladin's in feel |
+| E | **The opening:** an ally makes a creature you threaten Bloodied or Strained. | Teamwork | Take the Opening's trigger; the Paladin's is ally-based already |
+| F | **The jab lands:** your Action against Mind or Appeal gets a Tier 3. | The social side | Hangs on one roll; Needling Word or Feint only |
+| G | An enemy you have damaged goes Down. | Simple | The Archer's |
+| H | You give up Boons with Dirty Fighting for the first time. | The engine | No event: it fires in round 1 every fight, a flat +1 |
+
+**A as a card (Claude's draft):**
+
+> **Takes the Bait** · Scoundrel Feature · level 2
+> *It knows it shouldn't. It comes for you anyway.*
+> Once an encounter, when a creature with a condition you gave it uses an Action whose targets include you, your Escalation increases by 1.
+
+- **"A condition you gave it":** any condition from your Action or Feature (Provoked by you, Riled, Staggered (X), Hindered...), not one an ally gave. Its targets include you as Provoked's own line reads (an area that catches you counts).
+- **Heckle and A:** Heckle Interrupts the Action and gives Riled 1 first, so a Heckled Action against you fires the hook at once; once an encounter, so it costs nothing more.
+
