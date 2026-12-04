@@ -14,7 +14,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 39.9 | 262 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.3 | 82 |
-| 11-folk.md | Folk | folk |  | 4.4 | 93 |
+| 11-folk.md | Folk | folk |  | 7.1 | 144 |
 | 12-paladin.md | Paladin | paladin |  | 3.7 | 94 |
 | 13-archer.md | Archer | archer |  | 4.0 | 94 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 32.4 | 375 |
@@ -279,11 +279,21 @@ Open (to be decided) boxes: 28: "Nature's Poison subtype and Glamour's false dam
 
 ## 11-folk.md: Folk
 
-- 16: ## Human
-- 45: ## Dwarf
-- 70: ## Elf
+- 15: ## Human
+- 34:   ### Quick Study
+- 43:   ### Push Through
+- 55:   ### Never the Same Way Twice
+- 61: ## Dwarf
+- 78:   ### Stone Blood
+- 86:   ### Rooted Line
+- 97:   ### Stone-Sense
+- 103: ## Elf
+- 120:   ### Light Step
+- 126:   ### Sharp Eyes
+- 132:   ### Unbound Mind
+- 140: ## Folk Arts
 
-Open (to be decided) boxes: 13: "The folk Art lists (three or four Arts a folk, picked at an Art level "; 42: "Assess is a new Basic Action (1 AP, a skill Check to learn a creature'"
+Open (to be decided) boxes: 40: "Quick Study can't be used yet. Assess is a new Basic Action (At-will, "; 142: "The folk Art lists are not written yet. Each folk will have three or f"
 
 ## 12-paladin.md: Paladin
 
