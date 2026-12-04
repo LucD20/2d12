@@ -607,6 +607,48 @@
   color: var(--ui-gold);
 }
 
+/* 6b. The Skills tab (v0.0.662; skillstab.mjs; the mockup foundry/mockups/skills-tab/skills-A.html, variation A) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt { color: var(--ui-ink); font: 13px/1.4 var(--ui-font-body); font-variant-numeric: lining-nums tabular-nums; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .ps2-band { margin-top: 12px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt > .ps2-band:first-child { margin-top: 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-sum, .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .ps2-band .ps2-bsub, .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt button.sk-btn { font-family: var(--ui-font-body); font-variant: normal; letter-spacing: 0; text-transform: none; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .ps2-band .ps2-bsub { font-style: italic; font-size: 12px; color: var(--ui-mute); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-sum { margin-left: auto; font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-sum b { color: var(--ui-ink); font-weight: 700; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-sum i { font-style: normal; margin: 0 6px; color: var(--ui-faint); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt button.sk-btn { flex: none; width: auto; height: auto; min-height: 0; margin: 0; line-height: 1.5; background: transparent; padding: 1px 10px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); font-size: 12px; font-weight: 600; color: var(--ui-ink); white-space: nowrap; cursor: pointer; box-shadow: none; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt button.sk-btn:hover { background: var(--ui-hover); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt button.sk-btn[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-r { display: grid; grid-template-columns: minmax(0, 1fr) 76px 112px 112px; column-gap: 8px; align-items: center; padding: 2px; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-hd { color: var(--ui-mute); font-size: 12px; padding-top: 3px; padding-bottom: 1px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-hd .sk-c { grid-column: 3 / 5; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-n { font-weight: 600; white-space: nowrap; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .has > .sk-n { font-weight: 700; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-p { text-align: center; justify-self: center; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-p b.v { font-weight: 700; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-p b.z { font-weight: 400; color: var(--ui-faint); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-kn { border-top: 1px solid var(--ui-rule-gold); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-subj { grid-column: 1 / -1; color: var(--ui-mute); padding: 0 0 2px 12px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-subj i { font-style: normal; margin: 0 7px; color: var(--ui-faint); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-subj.e { display: flex; gap: 8px; padding: 2px 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-subj input { flex: 1; min-width: 0; box-sizing: border-box; height: 22px; padding: 0 6px; background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); font-size: 13px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-gk { border-bottom: 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt button.sk-t { box-sizing: border-box; display: inline-flex; align-items: baseline; justify-content: space-between; gap: 6px; width: auto; height: auto; min-height: 0; margin: 0; padding: 0 7px; background: transparent; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); font-size: 13px; line-height: 20px; color: var(--ui-ink); white-space: nowrap; cursor: pointer; box-shadow: none; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt button.sk-t span { color: var(--ui-mute); font-size: 12.5px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt button.sk-t b { font-weight: 700; min-width: 1.5em; text-align: right; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt button.sk-t:hover { border-color: var(--ui-rule-gold); background: var(--ui-band); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-step { display: inline-flex; flex: none; align-items: center; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-step button { flex: none; width: 22px; height: 20px; min-height: 0; margin: 0; padding: 0; background: transparent; border: 0; color: var(--ui-ink); font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; box-shadow: none; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-step button:hover:not(:disabled) { background: var(--ui-hover); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-step button:disabled { color: var(--ui-faint); opacity: 0.45; cursor: default; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-step b { min-width: 24px; text-align: center; font-weight: 700; line-height: 20px; border-left: 1px solid var(--ui-border); border-right: 1px solid var(--ui-border); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-none { margin: 4px 2px; color: var(--ui-mute); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .twod12.acard.d2.st { margin-top: 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-arts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 10px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-art { display: flex; align-items: baseline; gap: 8px; padding: 5px 2px 4px; border-bottom: 1px dashed var(--ui-border); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-art b { font-weight: 600; white-space: nowrap; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-art span { flex: 1; }
+
 /* 7. Container-Responsive Ultra-Narrow Protection (<= 440px only; keeps 4-col Basic Actions at 540px) */
 @container (max-width: 440px) {
   .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bgrid {

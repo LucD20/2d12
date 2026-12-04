@@ -68,7 +68,7 @@ export const FOUNDRY_OVERLAY = { "set-aside/gear.json": { file: "gear.json", dro
   // (the Goblin Sneak's, the Grave Wisp's and the Ogre Chieftain's old cards too, 2026-11-25: the Foundry pass of the four playtest creatures)
   "bestiary.json": { file: "bestiary.json", drop: ["Cleaver", "Brutal Swing", "Avenge Kin", "Rusty Knife", "Dirty Trick", "Chilling Touch", "Dread Whisper", "Club", "Overhead Smash", "Ground Slam", "Rally the Tribe"] } };
 /** The Structure files Foundry reads in the place of the old file's cards (the whole old file leaves Foundry). */
-export const FOUNDRY_STRUCTURE = { "paladin.json": "paladin.json", "archer.json": "archer.json", "sorcerer.json": "sorcerer.json", "spells.json": "spells.json" };   // v0.0.604: the Sorcerer (Fire Bloodline) and the first spells (new files: no old file to replace)   // v0.0.411 (pack F3): the Archer too
+export const FOUNDRY_STRUCTURE = { "paladin.json": "paladin.json", "archer.json": "archer.json", "sorcerer.json": "sorcerer.json", "spells.json": "spells.json", "folk.json": "folk.json", "skill-talents.json": "skill-talents.json" };   // v0.0.663: the four Skill Talents (book, Chapter 11)   // v0.0.658: the folk features (book, Chapter 11)   // v0.0.604: the Sorcerer (Fire Bloodline) and the first spells (new files: no old file to replace)   // v0.0.411 (pack F3): the Archer too
 const costAp = cost => { const m = String(cost ?? "").match(/(\d+)/); return m ? Number(m[1]) : 0; };
 /** The lines of a body ([{ label, text }]) sorted into the old card's fields (pure). */
 export function readBody(lines = []) {
@@ -126,7 +126,13 @@ export function fromStructure(c) {
   if (top.lines?.length) out.lines = top.lines;   // v0.0.411: the card's own labeled lines before the roll (Judged, Smite dice)
   if (top.notes.length) out.notes = top.notes.join(" ");
   if (top.after.length) out.linesAfter = top.after;   // v0.0.604
-  if (passive) { out.text = [...top.text, ...top.effects].join(" "); return out; }
+  if (passive) {
+    out.text = [...top.text, ...top.effects].join(" ");
+    // v0.0.663 (the Skill Talents): a passive card's paragraphs kept apart, and its Tier lines (a Check it lets you make), for a Talent's description
+    if (top.text.length + top.effects.length > 1) out.paras = [...top.text, ...top.effects];
+    if (top.tiers.some(x => x != null)) out.tierLines = top.tiers.map((t, i) => t == null ? null : { label: `Tier ${i + 1}`, text: t }).filter(Boolean);
+    return out;
+  }
   const version = (b, ap, extra = {}) => {
     const v = { ap, ...extra };
     const cells = b.foundry?.tiers ?? tierCells(b);

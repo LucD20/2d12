@@ -14,7 +14,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 9.8 | 122 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 40.0 | 262 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.3 | 82 |
-| 11-folk.md | Folk | folk |  | 6.5 | 140 |
+| 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 3.7 | 94 |
 | 13-archer.md | Archer | archer |  | 4.0 | 94 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 33.9 | 384 |
@@ -280,20 +280,13 @@ Open (to be decided) boxes: 28: "Nature's Poison subtype and Glamour's false dam
 ## 11-folk.md: Folk
 
 - 15: ## Human
-- 34:   ### Quick Study
-- 40:   ### Push Through
-- 51:   ### Never the Same Way Twice
-- 57: ## Dwarf
-- 74:   ### Stone Blood
-- 82:   ### Rooted Line
-- 93:   ### Stone-Sense
-- 99: ## Elf
-- 116:   ### Light Step
-- 122:   ### Sharp Eyes
-- 128:   ### Unbound Mind
-- 136: ## Folk Arts
+- 43: ## Dwarf
+- 69: ## Elf
+- 92: ## Folk Arts
 
-Open (to be decided) boxes: 138: "The folk Art lists are not written yet. Each folk will have three or f"
+Action cards: Quick Study (34, Human Feature 1, Encounter); Push Through (36, Human Feature 1, Encounter); Never the Same Way Twice (41, Human Feature 1, Encounter); Stone Blood (60, Dwarf Feature 1, Encounter); Rooted Line (62, Dwarf Feature 1, Encounter); Stone-Sense (67, Dwarf Feature 1); Light Step (86, Elf Feature 1, Encounter); Sharp Eyes (88, Elf Feature 1, Encounter); Unbound Mind (90, Elf Feature 1, Encounter)
+
+Open (to be decided) boxes: 94: "The folk Art lists are not written yet. Each folk will have three or f"
 
 ## 12-paladin.md: Paladin
 

@@ -2553,6 +2553,39 @@
   "after": [],
   "passive": false
  },
+ "Hidden Ways": {
+  "name": "Hidden Ways",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "The old roads remember where they lead, and so do you.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When you travel through the wild, you know ways others don't: an old road, a hunter's trail, a ford. Make a Survival Check to find one toward your destination. You can roll once each journey; the GM may let you roll again on another day of the same journey if the situation changes."
+   },
+   {
+    "label": "Tier 1",
+    "text": "You lose the trail."
+   },
+   {
+    "label": "Tier 2",
+    "text": "The way is there: you reach your destination sooner."
+   },
+   {
+    "label": "Tier 3",
+    "text": "As Tier 2, and on the way you find something worth keeping: a day's food and water, or the like."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Hide": {
   "name": "Hide",
   "ranks": null,
@@ -3150,6 +3183,60 @@
   "after": [],
   "passive": true
  },
+ "Light Step": {
+  "name": "Light Step",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "You cross ground others stumble over, and nobody quite catches you.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "0 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "Until the end of your turn, your Advances don't trigger enemies' [[Reactions]] and ignore [[Difficult Terrain]]."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Look at Me": {
+  "name": "Look at Me",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "When things turn ugly, you make sure they turn ugly at you.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When an ally's Check to sway someone (Persuasion, Performance or Insight, for example) would turn that person against them, you may step in and draw their anger onto yourself with an Intimidation Check."
+   },
+   {
+    "label": "Tier 1",
+    "text": "The anger is yours now, and worse than it would have been."
+   },
+   {
+    "label": "Tier 2",
+    "text": "The anger is yours instead of your ally's."
+   },
+   {
+    "label": "Tier 3",
+    "text": "As Tier 2, and they back down from your ally for the rest of the scene."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Low Blow": {
   "name": "Low Blow",
   "ranks": null,
@@ -3348,6 +3435,27 @@
     ]
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Never the Same Way Twice": {
+  "name": "Never the Same Way Twice",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "You never do it the way they expect.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "0 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "Your next Action this turn doesn't trigger enemies' [[Reactions]]."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },
@@ -3617,6 +3725,31 @@
   "after": [],
   "passive": false
  },
+ "Push Through": {
+  "name": "Push Through",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "You've been tired, scared and hurt before. You kept going then, too.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [],
+  "cost": "0R",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed)."
+   },
+   {
+    "label": "Effect",
+    "text": "You don't gain that condition. If you would gain several of them at once, choose one."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Quick Shots": {
   "name": "Quick Shots",
   "ranks": null,
@@ -3688,6 +3821,27 @@
     }
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Quick Study": {
+  "name": "Quick Study",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "You've seen enough of their kind to know where it gives.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "0 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "You [[Assess]] one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against the lowest of its [[Defense|Defenses]] instead (its Armor Defense, its Ward Defense and its four [[Attribute DCs]])."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },
@@ -4213,6 +4367,31 @@
   "after": [],
   "passive": false
  },
+ "Rooted Line": {
+  "name": "Rooted Line",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "Where you stand, the line holds.",
+  "distance": null,
+  "area": null,
+  "target": "You and each ally within your Reach",
+  "traits": [],
+  "cost": "0R",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "A target would be moved by [[Forced Movement]]."
+   },
+   {
+    "label": "Effect",
+    "text": "Each target's [[Steadiness]] increases by 2 (1 round)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Roving Judgment": {
   "name": "Roving Judgment",
   "ranks": null,
@@ -4430,6 +4609,29 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Sharp Eyes": {
+  "name": "Sharp Eyes",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "Nothing moves at the edge of your sight without you knowing.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "subtle"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "You [[Seek]] (1A). For each creature that Seek lets you perceive better, every ally within 10 squares who can see or hear you perceives that creature as well as you now do, never better than their own senses allow. This lasts as long as [[Point Out]]'s would (see [[Hide]])."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Sharpshooter": {
   "name": "Sharpshooter",
@@ -5042,6 +5244,52 @@
   "after": [],
   "passive": false
  },
+ "Stone Blood": {
+  "name": "Stone Blood",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "You bleed slower than they expect.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [],
+  "cost": "0R",
+  "body": [
+   {
+    "label": "Trigger",
+    "text": "You become [[Bloodied]]."
+   },
+   {
+    "label": "Effect",
+    "text": "You gain [[Guard]] 6."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Stone-Sense": {
+  "name": "Stone-Sense",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "The ground tells you who walks on it.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "You have **Lesser Tremorsense (4 sq.):** you perceive creatures within 4 squares as Obscured, if they are on [[Rules Every Sense Follows|your ground]] and no thick wall is between you. Like every sense, it never ends Hide (see [[Rules Every Sense Follows]])."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Strafe": {
   "name": "Strafe",
   "ranks": null,
@@ -5086,6 +5334,31 @@
   "after": [],
   "passive": false
  },
+ "Strong Back": {
+  "name": "Strong Back",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Some backs were made to carry what others cannot.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When an ally on the same task as you would pay a cost from an Athletics or Survival Check, or from a Body Save, you may take that ally's cost instead of them, on top of your own."
+   },
+   {
+    "label": "Passive",
+    "text": "A cost is whatever the roll would do to them: they would be [[Exhausted]] after the march, so you are instead; they would lose their pack on the climb, so you catch it and lose something of yours; they would take the fall, so you take it, grabbing them on the way down; they would go without food, so they eat your share. A cost that only makes sense on them (the poison already in their blood) stays theirs."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Sure Step": {
   "name": "Sure Step",
   "ranks": null,
@@ -5101,6 +5374,39 @@
    {
     "label": "Passive",
     "text": "While your Escalation is 2 or more, once a round, when you deal damage to your Marked Quarry with a [Projectile] Action, you can Evade 1."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
+ "Sworn Before the Gods": {
+  "name": "Sworn Before the Gods",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Words are wind. Words spoken before the gods are iron.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When two sides make a bargain, a truce or a promise in your presence and both accept you as its witness, you may witness it in your faith's name with a Religion Check. The DC is higher when the sides distrust each other or scorn your faith. You can witness each oath only once."
+   },
+   {
+    "label": "Tier 1",
+    "text": "They swear, but you stand surety for it. If the oath is broken, the shame is yours: your faith's temples and followers treat you as the oathbreaker until you make it right."
+   },
+   {
+    "label": "Tier 2",
+    "text": "The oath carries your faith's weight. Whoever breaks it is an oathbreaker in the eyes of every temple and follower of your faith: doors close, prices rise, someone comes asking."
+   },
+   {
+    "label": "Tier 3",
+    "text": "As Tier 2, and you get a sign or a gut feeling about whether each side means it. It is never certain; the GM decides what it shows."
    }
   ],
   "blocks": [],
@@ -5473,6 +5779,31 @@
    {
     "label": "Effect",
     "text": "Make one [Ranged, Projectile] Weapon Attack (1A) and compare its result to two different creatures no more than 5 squares apart. It deals an extra [V] 1d6 Pi to each of them."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Unbound Mind": {
+  "name": "Unbound Mind",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "Your blood remembers older magic, and does not bow to it.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [],
+  "cost": "0R",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "You would make a Save against a [Magical] Action (every [[Spells|spell]] is one)."
+   },
+   {
+    "label": "Effect",
+    "text": "That Save is [[Favored and Doomed Rolls|Favored]]."
    }
   ],
   "blocks": [],

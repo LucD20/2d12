@@ -10,7 +10,7 @@ off its turn only a Reaction's squares of this turn: 2:3 true | the Setup's name
 --- the chat and the sheets
 the right-click caught first, Foundry's menu stopped: true | a chip dragged from the chat only: true
 a scroll the system makes unpins the chat: true
-the Class Levels Editor's section titles save again: true
+the Class sheet's group names save: true
 pick bar: a hover only on an option that is off: false true
 Encounter Log, full names numbered: {"a":"Goblin Sneak 1","c":"Goblin Sneak 2"} | a struck line's reason (why it is off): true
 damage to itself counts with its side: true | the table's 7 columns: true

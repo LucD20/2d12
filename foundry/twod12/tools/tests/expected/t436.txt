@@ -1,0 +1,31 @@
+Aveline (level 1): skills {"religion":2,"persuasion":1} | Knowledge +2 (Her order's history; Noble courts)
+Durgan (level 1): skills {"medicine":2,"craft":1} | Knowledge +2 (Stonework and mines; Dwarven clans)
+Kaela (level 1): skills {"arcana":2,"intimidation":1} | Knowledge +2 (Fire and its spirits; City streets)
+Sylwen (level 1): skills {"survival":2,"perception":1} | Knowledge +2 (The old forests; Beasts of the wild)
+--- Durgan, read: Skills Skill points 3 / 3 · Cap +2 Edit Skill Points Check 
+  Athletics: 0 | Body 2, Instinct 1
+  Survival: 0 | Body 2, Instinct 1
+  Craft: 1 | Mind 3, Body 3
+  Medicine: 2 | Mind 4, Body 4
+  Intimidation: 0 | Appeal -1, Body 2
+  Performance: 0 | Appeal -1, Body 2
+  Perception: 0 | Mind 2, Instinct 1
+  Arcana: 0 | Mind 2, Instinct 1
+  Religion: 0 | Mind 2, Appeal -1
+  Persuasion: 0 | Mind 2, Appeal -1
+  Insight: 0 | Instinct 1, Appeal -1
+  Stealth: 0 | Instinct 1, Appeal -1
+  Knowledge: 2 Mind 4, Instinct 3 | Stonework and mines · Dwarven clans | general knowledge: Mind 2
+totals are Check buttons: 27 | read mode has no stepper or field: true | no hover text: true | no hex: true | arts: 3 7 11 15 | no Skill Talent yet: true
+--- Edit: steppers 26 | + off with every point spent: 13 of 13 | subjects as fields: 2 | Done: true
+Edit refused when locked: true | no Edit button when locked: true
+--- points and cap by level: 1: 3 pts, cap +2 | 2: 3 pts, cap +2 | 3: 4 pts, cap +2 | 4: 4 pts, cap +3 | 5: 5 pts, cap +3 | 11: 8 pts, cap +3 | 12: 8 pts, cap +4 | 15: 10 pts, cap +4
+spent: 3 | with Knowledge +3: 4
+steps: Medicine up at the cap null | Craft up with a point left 1 | Athletics up when all spent null | Medicine down 1 | Athletics down at 0 null | Knowledge up at Stage 0 (its start is the cap) null | Knowledge up at level 4 3 | Knowledge down at +2 null
+--- the lock:
+  before the class: free
+  Stage 0, no Rest: Skill points move on a Rest: complete a Rest first.
+  Stage 0, after a Rest: free
+  Stage 1, after a Rest: Skill points can only move during Stage 0.
+  a GM at Stage 2: free
+--- wiring: the tab after Build: true | its actions: true | a total opens the Check window (askRoll) with that Attribute: true | Knowledge in the data: true | CSS in its owner: true

@@ -1,5 +1,5 @@
 // v0.0.185 (pack C2): the levels of a Class, as sections, and what the player can choose in each. No Foundry calls here: the class window,
-// the Levels window, the Details tab and the tests all use these functions.
+// the Class sheet (classsheet.mjs; the Levels window until v0.0.660) and the tests all use these functions.
 //
 // class.system.levels = [ { sections: [section, ...] }, ... ]   (index 0 is level 1)
 // section = { id, title, kind: "items" | "attr" | "repertoire" | "talent", mode: "granted" | "choice" (items only), pick,

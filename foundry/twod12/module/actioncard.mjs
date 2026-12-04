@@ -204,8 +204,10 @@ export async function buildFeatureCard(item, { actor = null } = {}) {
   const pre = prereqLine(s), req = String(s.requirements ?? "").trim();
   const body = String(s.description ?? "").replace(/<[^>]*>/g, "").trim() ? await enrich(s.description, item) : "";
   const rung = s.escalationPassive ? Number(s.escalationRung) || 0 : 0;
-  const lines = [pre ? stLine("Prerequisite", esc(pre)) : "", req ? stLine("Requirement", highlightText(esc(req))) : "", rung ? stLine("Escalation", `${rung} or more`) : "",
-    body ? (["folk", "class"].includes(item.type) ? `<div class="st-prose">${body}</div>` : stLine(s.escalationPassive || /passive|feature/i.test(String(s.category ?? "")) ? "Passive" : "Effect", `<span class="st-prose">${body}</span>`)) : ""].join("");   // v0.0.439: a Folk or a Class reads as prose
+  // v0.0.663 (the Skill Talents, book Chapter 11): a Skill Talent names its skill(s) on top (the book's head) and reads as Passive (a standing ability)
+  const skillT = item.type === "talent" && s.group === "skill";
+  const lines = [skillT && s.theme ? stLine(/,/.test(s.theme) ? "Skills" : "Skill", esc(s.theme)) : "", pre ? stLine("Prerequisite", esc(pre)) : "", req ? stLine("Requirement", highlightText(esc(req))) : "", rung ? stLine("Escalation", `${rung} or more`) : "",
+    body ? (["folk", "class"].includes(item.type) ? `<div class="st-prose">${body}</div>` : stLine(s.escalationPassive || skillT || /passive|feature/i.test(String(s.category ?? "")) ? "Passive" : "Effect", `<span class="st-prose">${body}</span>`)) : ""].join("");   // v0.0.439: a Folk or a Class reads as prose
   const head = d => `<div class="st-bh"><span>${esc(d.name)}</span><span class="st-why">${esc(d.type === "action" ? costPill((d.system.versions ?? []).map(v => v.ap), !!d.system.reaction) : categoryText(d.system ?? {}) || d.type)}</span></div>`;
   const full = async d => { try { return d.type === "action" ? await buildActionCard(d, { actor, use: false }) : await buildFeatureCard(d, { actor }); } catch (e) { return ""; } };
   const blocks = [];
@@ -235,6 +237,6 @@ export async function buildSoloCard(item, { actor = null } = {}) {
   // v0.0.411 (the book's card head): the Frequency and the cost ("Encounter · 2 AP"); a Feature or Talent its kind
   const fqKey = item.type === "action" ? (s.reaction ? "reaction" : effectiveFrequency(s)) : "";
   const fq = item.type === "action" ? (TWOD12.frequencies[effectiveFrequency(s)] ?? "") : "";
-  const right = item.type === "action" ? [s.ranks ?? "", fq && !/^none$/i.test(fq) ? fq : "", costPill((s.versions ?? []).map(v => v.ap), !!s.reaction)].filter(Boolean).join(" \u00b7 ") : (KIND[item.type] ?? "");
+  const right = item.type === "action" ? [s.ranks ?? "", fq && !/^none$/i.test(fq) ? fq : "", costPill((s.versions ?? []).map(v => v.ap), !!s.reaction)].filter(Boolean).join(" \u00b7 ") : item.type === "talent" && TWOD12.talentGroups[s.group] ? categoryText({ ...s, level: 0 }) : (KIND[item.type] ?? "");   // v0.0.663: "Skill Talent"
   return card.replace(/^(\s*<div class="twod12 acard d2[^"]*"[^>]*>)/, `$1${soloTitle(item.name, right, fqKey)}`);
 }

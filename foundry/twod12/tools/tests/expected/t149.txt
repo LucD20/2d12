@@ -2,7 +2,7 @@
 Paladin: level 1 5, level 2 2, level 3 1 | Archer: level 1 5, level 2 2, level 3 1
 Attribute increases (Details tab): Body or Appeal +1, Mind or Instinct +1 | Body or Instinct +1, Mind or Appeal +1
 --- the Paladin's level 1
-nothing chosen: 0 of 5 made, complete false | Attribute increases [Choose 2] | Features [Granted] | Hallmark Action [0 / 1] Binding Light/Lay On Hands | Hallmark Reaction [0 / 1] Shield of Faith/Rebuke | Skill Talent [0 / 1] Ricochet/Take Aim/Cold Domain/Shared Burden
+nothing chosen: 0 of 5 made, complete false | Attribute increases [Choose 2] | Features [Granted] | Hallmark Action [0 / 1] Binding Light/Lay On Hands | Hallmark Reaction [0 / 1] Shield of Faith/Rebuke | Skill Talent [0 / 1] Ricochet/Take Aim/Cold Domain/Shared Burden/Hidden Ways/Look at Me/Strong Back/Sworn Before the Gods
 no Art or Escalation section at level 1: true
 Pick 1: choosing Lay On Hands after Binding Light replaces it: Lay On Hands
 choosing it again puts it back: []
@@ -11,7 +11,7 @@ Distinct Choices: Appeal for pair 1: ["appeal"]
 Body, then Mind: ["body","mind"] | list: body, mind
 the book's example (Body or Appeal, Appeal or Instinct): Appeal moves to the second pair and the first must be chosen again: [null,"appeal"]
 an Attribute chosen at an earlier level can't be chosen: {}
-all but the Talent: 4 of 5 made, complete false | Attribute increases [Chosen] | Features [Granted] | Hallmark Action [Chosen] Binding Light/Lay On Hands | Hallmark Reaction [Chosen] Shield of Faith/Rebuke | Skill Talent [0 / 1] Ricochet/Take Aim/Cold Domain/Shared Burden
+all but the Talent: 4 of 5 made, complete false | Attribute increases [Chosen] | Features [Granted] | Hallmark Action [Chosen] Binding Light/Lay On Hands | Hallmark Reaction [Chosen] Shield of Faith/Rebuke | Skill Talent [0 / 1] Ricochet/Take Aim/Cold Domain/Shared Burden/Hidden Ways/Look at Me/Strong Back/Sworn Before the Gods
 with the Skill Talent: complete false (4 of 5)
 what confirm gives: Judge (Features), Smite (Features), Sworn Blade (Features), Drawing Light (Features), Binding Light (Hallmark Action), Shield of Faith (Hallmark Reaction)
 --- the same item in two sections
@@ -20,10 +20,10 @@ also in (Levels window): Second
 Tireless Vigil chosen in Second: 2 of 2 made, complete true | First [Chosen] Hallowed Stance | Second [Chosen] Tireless Vigil
 both owned from before: 0 of 0 made, complete true | First [Complete] - | Second [Complete] -
 --- level up: only that level's sections; what the character owns leaves the choices
-Paladin level 2: 0 of 2 made, complete false | Escalation Hook [Granted] | Encounter Pick [0 / 1] Bulwark of Faith/Consecrated Ground | Talent [0 / 1] Ricochet/Take Aim/Cold Domain/Shared Burden
-the level 2 Talent doesn't offer Heavy Blows (owned): true | 4 Talents offered
+Paladin level 2: 0 of 2 made, complete false | Escalation Hook [Granted] | Encounter Pick [0 / 1] Bulwark of Faith/Consecrated Ground | Talent [0 / 1] Ricochet/Take Aim/Cold Domain/Shared Burden/Hidden Ways/Look at Me/Strong Back/Sworn Before the Gods
+the level 2 Talent doesn't offer Heavy Blows (owned): true | 8 Talents offered
 Paladin level 3: 0 of 0 made, complete true | Skill Talent [Complete] -
-Archer level 2: 0 of 2 made, complete false | Escalation Hook [Granted] | Encounter Pick [0 / 1] Volley/Covering Fire | Talent [0 / 1] Ricochet/Take Aim/Cold Domain/Shared Burden
+Archer level 2: 0 of 2 made, complete false | Escalation Hook [Granted] | Encounter Pick [0 / 1] Volley/Covering Fire | Talent [0 / 1] Ricochet/Take Aim/Cold Domain/Shared Burden/Hidden Ways/Look at Me/Strong Back/Sworn Before the Gods
 Repertoire filter: Any Bulwark of Faith, Consecrated Ground, Word of Radiance | Turn  | Passive 0
 a Feature in the Repertoire is Passive: Tireless Vigil | and in Any: true
 a Repertoire pick excludes what this level grants: 0 of 1 made, complete false | Core [Granted] | Encounter Pick [0 / 1] Bulwark of Faith/Consecrated Ground

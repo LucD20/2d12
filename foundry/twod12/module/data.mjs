@@ -32,6 +32,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       guard: int(0, 0),   // v0.0.181: Guard N (book, Chapter 4): takes damage before the Health, the higher value kept, 0 at the end of the encounter (guard.mjs)
       // v0.0.655 (the sheets pass, Assess; book, Chapter 11): the points in each skill (0 to +4); the Skills tab edits them (later in the pass)
       skills: new SchemaField(Object.fromEntries(Object.keys(TWOD12.skills).map(k => [k, int(0, 0)]))),
+      // v0.0.662 (the Skills tab; book, Chapter 11, Knowledge): Knowledge starts at +2, one number for two written subjects
+      knowledge: new SchemaField({ value: int(2, 0), subjects: new ArrayField(new StringField({ initial: "", blank: true })) }),
       dmgMods: str(""),   // v0.0.283 (pack chat-cards): "Resist 5 Fire, Weak 2 Holy, Immune Cold" (book, Chapter 1), read by the damage message
       reduceNext: int(0, 0), reduceFrom: new StringField({ initial: "", blank: true }),   // v0.0.454 (D2): what gave the reduction (Shield of Faith), for the breakdown
         // v0.0.254 (cards 4, Shield of Faith): the next damage this creature takes is reduced by this much, then it is 0

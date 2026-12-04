@@ -44,7 +44,7 @@ at level 6 (Stage 3 next, Modifiers +1): 7: — | 8: Stage 3: Stage Talent · He
 enrichers on a hover line: Lasts until the Escalation ends; a Mind Save and prone.
 --- the template and the sheet use them
 the PC template: true | v0.0.291: the NPC uses it too: true | v0.0.441: 540 x 840 and 760: true
-tabs in order: true | the favorites star first: true
+tabs in order (v0.0.662: Skills after Build): true | the favorites star first: true
 icon-only buttons have an aria-label: true | disabled buttons say why: true | focus visible: true
 no default windows in the new code: true
 --- v0.0.290 (Lucas tested v0.0.289)

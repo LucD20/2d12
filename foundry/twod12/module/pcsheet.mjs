@@ -2,7 +2,8 @@
 // pcModel(sheet, ctx) reads the actor and the context the sheet already built (_sheetModel: granted tickets, conditions, effects, gear) and returns
 // the template's `pc` object. The pure rules (sections, Defenses, Save DCs, Down state...) are in sheetmodel.mjs (tests t212).
 import { MINION_TICKS } from "./roundrules.mjs";   // v0.0.585: a Minion's default ticks
-import { assessLines } from "./assess.mjs";   // v0.0.655: the stat block's Assess and Common knowledge lines
+import { assessLines } from "./assess.mjs";
+import { skillsModel, skillsHtml, skillEditLock } from "./skillstab.mjs";   // v0.0.662 (the sheets pass, item 3): the Skills tab   // v0.0.655: the stat block's Assess and Common knowledge lines
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
 import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, npcRoleRow, stageOf } from "./config.mjs";
@@ -485,7 +486,7 @@ export async function pcModel(sheet, ctx) {
     const fl = it.flags?.twod12 ?? {};
     if (fl.featureId || fl.talentId || fl.weaponId || fl.inlineOf || fl.basic) continue;
     if (fl.grantedBy === "class" && fl.classLevel) continue;
-    other.push(await brow(it, it.type === "talent" || isTalentAction(it) ? (fl.slot ? "Talent" : "Extra Talent") : fl.grantedBy === "folk" ? "Folk" : "Feature"));
+    other.push(await brow(it, it.type === "talent" && it.system?.group === "skill" ? "Skill Talent" : it.type === "talent" || isTalentAction(it) ? (fl.slot ? "Talent" : "Extra Talent") : fl.grantedBy === "folk" ? "Folk" : "Feature"));
   }
   for (const c of bad) { const it = a.items.get(c.id); if (it) other.push({ ...(await brow(it, "No slot")), bad: true }); }
   const ssys = sp?.system, hl = s.healthLine ?? {};
@@ -545,7 +546,7 @@ export async function pcModel(sheet, ctx) {
   };
 
   const tabs = (npc ? [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["builder", "Builder"], ["loot", "Loot"], ["notes", "GM notes"]]
-    : [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["items", "Inventory"], ["build", "Build", bad.length], ["mastery", "Mastery"], ["upkeep", "Upkeep"], ["notes", "Notes"]])
+    : [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], ["notes", "Notes"]])
     .map(([k, l, n]) => ({ k, l, n: n || 0 }));
   return {
     npc, builder: npc ? npcBuilderModel(a) : null, loot: npc ? lootRows(a) : null,
@@ -553,6 +554,7 @@ export async function pcModel(sheet, ctx) {
     // Features (Cornered) are listed on its Actions tab, under its Actions, each opening its card like a Build row
     npcFeats: npc ? await Promise.all(a.itemTypes.feature.map(it => brow(it, "Feature"))) : [],
     // v0.0.455 (Lucas, group 4): the Inventory tab (was Items) and the NPC's Loot tab, one look (inventory.mjs); the open details are the sheet's
+    skillsHtml: npc ? "" : await skillsTab(sheet, a),
     inventoryHtml: npc ? "" : inventoryHtml(a, { weapons, open: sheet._invOpen ?? new Set() }), lootHtml: npc ? lootHtml(a, { open: sheet._invOpen ?? new Set() }) : "",
     head, strip, hands, chips, health, rally, defs, attrs, move, mods, wounds, sections, basic, favRows, tabs, untrained, guardSym: statSym("guard"),   /* v0.0.460 (Lucas, checklist v0.0.459: "Icons should be in the PCs sheet as well") */   // v0.0.454: D3
     effects: { conditions, effects }, weapons: weaponRows, armor: armorRows, build, mastery, upkeep, down,
@@ -563,6 +565,17 @@ export async function pcModel(sheet, ctx) {
 }
 
 /** The hand tiles' menu applied: Regrip (1 AP), Release (0 AP), Interact (1 AP: draw, pick up, stow). Says it in the chat (sysLine). */
+/** v0.0.662 (the sheets pass, item 3): the Skills tab (skillstab.mjs): the Skill Talents' cards (Talents of the group Skill) and the lock on Edit. */
+async function skillsTab(sheet, a) {
+  const lock = skillEditLock({ gm: !!game.user?.isGM, hasClass: !!a.itemTypes.class?.length, stage: a.system.stage, rested: !!a.getFlag?.("twod12", "restSwap") });
+  if (lock) sheet._skillsEdit = false;
+  const { buildSoloCard } = await import("./actioncard.mjs");
+  const talents = [];
+  for (const t of a.itemTypes.talent.filter(i => i.system?.group === "skill")) talents.push(await buildSoloCard(t).catch(() => `<p>${esc(t.name)}</p>`));
+  const arts = a.items.filter(i => /\bArt\b/.test(String(i.system?.category ?? ""))).map(i => ({ level: Number(i.getFlag?.("twod12", "classLevel") ?? i.system?.level) || 0, name: i.name }));
+  return skillsHtml(skillsModel(a.system, { edit: !!sheet._skillsEdit, lock, talents, arts }));
+}
+
 export async function applyHandPick(actor, weapons, key, { spendAP, applyRegrip, applyRelease, sysLine }) {
   const [kind, id, hand] = String(key).split(":"), w = id ? actor.items.get(id) : null;
   const say = (icon, html) => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine(icon, html) });

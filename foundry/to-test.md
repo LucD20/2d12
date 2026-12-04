@@ -23,6 +23,41 @@ differ):
 
 ## Characters and sheets
 
+### skill-talents · v0.0.663 · The Skill Talents
+Rev: 1
+Do: Open **Durgan (level 1)**, the Skills tab, then the Build tab; then open **Sylwen (level 1)**'s Skills tab and click the card's name or open the Talent from the Build tab.
+Expect: Under "Skill Talent", Durgan's **Strong Back** card: "Skill Talent" on its title line, its Flavor, Bronze, "Skills: Athletics, Survival", then its two paragraphs as Passive. On Build, a row named Strong Back, labelled "Skill Talent". Sylwen's **Hidden Ways**: "Skill: Survival", the text, then Tier 1 to Tier 3 as a list. Aveline has Sworn Before the Gods, Kaela Look at Me. Light and dark both readable.
+
+### skills-tab · v0.0.662 · The Skills tab
+Rev: 1
+Do: Open **Durgan (level 1)**, the Skills tab; click Medicine's "Mind +4", roll; then click General knowledge's Mind. Then, as the GM, press Edit: take Craft to 0 and Athletics to 1, write a new Knowledge subject; Done. Then, as a player, look for Edit on **Sylwen (level 1)** before and after a Rest.
+Expect: The table as the mockup: Medicine 2 (Mind +4, Body +4), Craft 1, Knowledge 2 (Mind +4, Instinct +3) with "Stonework and mines · Dwarven clans", "Skill points 3 / 3 · Cap +2". A total opens the Check window (DC, Boons and Banes, Favored / Doomed) and its chat card reads "Medicine Check (Mind)" with Mind + Medicine +4. In Edit, + is off at the cap (+2) and with no point left, − at 0; Knowledge's + is off (its +2 is Stage 0's cap); the subject saves. A player sees no Edit until a Rest during Stage 0. Light and dark both readable.
+
+### folk-feature-choice · v0.0.661 · A character's folk feature
+Rev: 1
+Do: Drop the **Dwarf** from "Classes and Folk" on a new character; choose nothing, then Stone-Sense, Confirm. Then complete a Rest with **Durgan (level 1)**, press Swap on a Rest on his Build tab, pick "Folk feature", change Stone Blood to Rooted Line. Then, as a player, try the same on **Durgan** without a Rest.
+Expect: The window lists Stone Blood, Rooted Line and Stone-Sense, and its Confirm waits for one; Stone-Sense is on the new character's sheet. After the Rest, Durgan's Stone Blood is gone and Rooted Line is on his sheet. Without a Rest a player is told to complete one first (Swap on a Rest is refused); a GM can always change it. At Stage 1 the folk feature is no longer offered.
+
+### class-levels-edit · v0.0.660 · A class's levels edited on its sheet
+Rev: 1
+Do: Import the Paladin, open it, Edit, level 2: rename "Encounter Pick", switch it to every one and back, step its count to 2 and back, drop Volley on it, drag Volley above Bulwark of Faith, remove Volley, Add a group, remove it, remove "Escalation Hook" (Cancel). Then level 5: drop a card on its line. Then make a new character with that class, and level **Aveline (level 1)** to 2 with the compendium's Paladin.
+Expect: Each change shows at once, level 2 stays open and the sheet's scroll stays; removing a group with cards asks first. Level 5 gets a group "New group" (every one) and is no longer dimmed on the rail. The class window on the new character offers exactly the groups the sheet shows; Aveline's level 2 is unchanged (the compendium's Paladin).
+
+### class-sheet · v0.0.659 · The Class item sheet as a stat block
+Rev: 1
+Do: Open the **Paladin** from the compendium "Classes and Folk" (locked); click level 2 on the rail, then a row; click the row again. Then open the **Archer** and the **Sorcerer: Fire Bloodline**.
+Expect: The plate with its Flavor; at a glance (Body or Appeal +1, Mind or Instinct +1; high 30, low 15; Rally 6; Heavy; Escalation hook "An ally becomes Bloodied or goes Down"); the Stage table (Health 30 / 15, "not written" for Stages 1 to 3, Rally Points 7 / 8 / 9 / 10); the rail of 15 with levels 3 and up dimmed. A row opens its card under it (Smite's equals the PC sheet's); a second click closes it. The Archer and the Sorcerer show their own numbers; the Sorcerer's levels 2 to 15 are dimmed. No Edit button on the locked class.
+
+### class-sheet-edit · v0.0.660 · Editing a Class on its sheet
+Rev: 2
+Do: Import the Paladin, open it, Edit: click Instinct in the first pair, set "the high one is" to Arms, Rally +1, type 6 in Stage 1's Health high step; Done. Then drop that class on a new character, and open the class on **Aveline (level 1)**.
+Expect: Each change shows at once and the sheet stays where it was: the first pair "Appeal or Instinct +1" (two different always), Modifiers "+2 Arms, +1 Power", Rally 7, Stage 1's Health high "+6 (36)". The class window on the drop has no order to choose. Aveline's class shows the same sheet, nothing of her picks on it.
+
+### folk-cards · v0.0.658 · The folk features are cards
+Rev: 1
+Do: Open the **Elf** from the compendium "Classes and Folk" and click each of its three rows; then open **Durgan (level 1)**'s sheet and find Stone Blood; use it from the sheet.
+Expect: Light Step, Sharp Eyes and Unbound Mind, each its card beside the list as the Folk chapter prints it (Frequency · cost, Flavor, its lines; Bronze). Durgan has Stone Blood (a 0R Reaction, Encounter); using it posts its card with a Guard 6 chip that gives him Guard 6. **Aveline (level 1)** has Push Through, **Sylwen (level 1)** Light Step, **Kaela (level 1)** Never the Same Way Twice.
+
 ### folk-sheet-read · v0.0.657 · The Folk sheet reads like the book
 Rev: 1
 Do: Open the **Dwarf** from the compendium "Classes and Folk" (locked); switch its three tabs. Then open the Folk on **Durgan (level 1)**'s Build tab.

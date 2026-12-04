@@ -16,9 +16,10 @@ export function plateHtml({ name = "", kind = "", lead = "", edit = false, canEd
   return `<header class="is-plate"><div class="is-plate-top"><h1>${esc(name)}</h1><span class="is-kind">${esc(kind)}</span><span class="is-act">${btn}</span></div>${lead ? `<p class="is-lead">${esc(lead)}</p>` : ""}</header>`;
 }
 
-/** Pure: ruled lines of text. rows: [{ k, html, wide }] (html is already escaped by its caller). two: two columns, a wide row across both. */
-export function ruledHtml(rows, { two = false } = {}) {
-  return `<dl class="is-rl${two ? " two" : ""}">${rows.map(r => `<div${r.wide ? ` class="wide"` : ""}><dt>${esc(r.k)}</dt><dd>${r.html}</dd></div>`).join("")}</dl>`;
+/** Pure: ruled lines of text. rows: [{ k, html, wide }] (html is already escaped by its caller). two: two columns, a wide row across both. wide: a
+ *  wider column for the names (the Class sheet's "Escalation hook"). */
+export function ruledHtml(rows, { two = false, wide = false } = {}) {
+  return `<dl class="is-rl${two ? " two" : ""}${wide ? " wk" : ""}">${rows.map(r => `<div${r.wide ? ` class="wide"` : ""}><dt>${esc(r.k)}</dt><dd>${r.html}</dd></div>`).join("")}</dl>`;
 }
 
 /** Pure: a small number as a stepper (the action stepField; min and max are kept by the action). */
