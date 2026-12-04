@@ -85,3 +85,15 @@ the footer of the pick window (why Create is off on the left, the buttons on the
    names. They need their own lists.
 8. **The same window for a level up** (level 2's Encounter Pick, level 3's Skill Talent and skill point), or the class window as today?
 9. **In A, is the line of numbers under the steps wanted**, or only the Summary?
+
+## Lucas's answers (2026-12-04)
+
+1. **Variation A, fully** (the step line, the running numbers line, the Summary step).
+2. **No markers** ("final" / "Rest" removed from the mockup).
+3. **The Health side is final** (chosen at the build, never changed later).
+4. **A "Quick build" button: yes** (fills the chapter's suggested picks in one click).
+5. **Main hand: in this window.**
+6. **Starting gear: a sixth step, later** (when starting gear is written).
+7. **Level-ups stay in the class window**; this window only creates.
+
+Still open: the Health floor (Foundry's `data.mjs` raises the low side to a third of the total: Durgan 34/16 shows 33/17); no rule in the book says so.

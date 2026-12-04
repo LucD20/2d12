@@ -3,6 +3,11 @@
 Current version: **v0.0.631** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+## THE CHARACTER CREATION WINDOW (2026-12-04; the mockup: `foundry/mockups/creation-window/`, variation A, Lucas's answers in its `brief.md`)
+
+- [ ] A step-by-step creation window (Folk · Class · Level 1 · Skills · Summary; a running-numbers line under the steps; Back / Next, Create on the Summary), pick-window style, no "final"/"Rest" markers: the folk and its feature (one of three), the Human's two Attributes and Health split; the class, its Attribute choices, the Health side (final), the Modifiers' order, main hand; the Hallmark Action and Reaction; the Skill Talent, 3 skill points and two Knowledge subjects. A "Quick build" button applies the chapter's suggested picks. Level-ups stay in the class window. Later: a sixth step for starting gear. Builds after the Folk and Class sheets and the Skills tab (`foundry/mockups/folk-class-sheets/foundry-plan.md`).
+- [ ] Ask Lucas: the Health floor in `module/data.mjs` (the low side raised to a third of the total) has no rule in the book.
+
 ## THE SKILLS TAB (2026-12-04; the mockup: `foundry/mockups/skills-tab/`, variation A, Lucas's answers in its `brief.md`; the book: Chapter 11 Skills)
 
 - [ ] A Skills tab on the PC sheet, after Build: the twelve skills as one ruled table (points, then the two totals as Check buttons that open the Check window), Knowledge (+2 start, two subjects, one pair of totals) and general knowledge (Mind), the Skill Talent card(s) and the four Art slots (also kept on Build). Points are moved only on a Rest during Stage 0 (Edit offered then), capped by Stage (+2 / +3 / +4); skills use the Attribute without Stage increases.

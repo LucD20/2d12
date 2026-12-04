@@ -128,7 +128,7 @@ const DATA = { AN, folk: Object.fromEntries(Object.entries(FOLK).map(([k, f]) =>
 // ---------- shared pieces (every choice is a control with data-k / data-v; every number is an output with data-o) ----------
 const seg = (k, opts, attrs = "") => `<span class="seg"${attrs}>${opts.map(([v, l]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="false">${l}</button>`).join("")}</span>`;
 const o = (k, tag = "span", cls = "") => `<${tag}${cls ? ` class="${cls}"` : ""} data-o="${k}"></${tag}>`;
-const fin = `<span class="mk-fin">final</span>`, rest = `<span class="mk-fin">Rest</span>`;
+const fin = ``, rest = ``;
 // a row of a list that picks (and opens its card): cost, name, Frequency as a small square beside its word
 const row = (c, k, v, { open = "", pick = true } = {}) => `<button type="button" class="abar row fq-${fqKey(c)}"${pick ? ` data-k="${k}" data-v="${esc(v)}" aria-pressed="false"` : ""}${open ? ` data-openk="${open}" data-v="${esc(v)}"` : ""}><span class="cost">${esc(c.cost)}</span><span class="nm">${pick ? `<i class="mark" aria-hidden="true"></i>` : ""}${esc(c.name)}</span>${c.frequency ? `<span class="fq"><i></i>${esc(c.frequency)}</span>` : ""}</button>`;
 const pane = (k, v, html, cls = "detail") => `<div class="${cls}" data-pane="${k}" data-v="${esc(v)}">${html}</div>`;
@@ -159,7 +159,7 @@ const classPane = id => { const c = CLS[id];
   <div><dt>Attributes</dt><dd>${c.pairs.map((p, i) => `${seg(`ca${i}.${id}`, p.map(a => [a, AN[a]]))} <span class="mu">+1</span>`).join(`<span class="gap"></span>`)}${fin}</dd></div>
   <div><dt>Health</dt><dd><span class="mu">high ${c.high}, low ${c.low}</span><span class="gap"></span>${seg(`hp.${id}`, [["vigor", `<span class="vig">Vigor ${o("hpV.v")}</span>, <span class="res">Resolve ${o("hpV.r")}</span>`], ["resolve", `<span class="vig">Vigor ${o("hpR.v")}</span>, <span class="res">Resolve ${o("hpR.r")}</span>`]])}${fin}</dd></div>
   <div><dt>Modifiers</dt><dd>${seg(`mod.${id}`, [["arms", "Arms +2, Power +1"], ["power", "Arms +1, Power +2"]])}${rest}</dd></div>
-  <div><dt>Rally</dt><dd>${c.rally} <span class="mu">Rally Points ${c.rally + 1}</span></dd></div>
+  <div><dt>Rally Points</dt><dd>${c.rally + 1}</dd></div>
   <div><dt>Speed Modifier</dt><dd>${sg(c.speedMod)} <span class="mu">Speed ${o("speed")}</span></dd></div>
   <div><dt>Armor Training</dt><dd>${c.training}</dd></div>
   ${c.extra.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}
