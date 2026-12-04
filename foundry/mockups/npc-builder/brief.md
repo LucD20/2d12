@@ -117,6 +117,6 @@ Both: the pick window for "+ Add" (an Action, a Reaction, a Feature), the Immune
 - **Common knowledge:** a **Markdown field**: shown formatted (easy to read, fits long text), click to edit, like a rich text box.
 1. A typed (non-preset) value **moves the CV** on the presets' slope: yes.
 2. **Damage presets: neither** rewrite the cards nor fill fields: "basic actions are created by hand, these are just guidance and can actually be removed. To create actions, people need to check the book, it is more a creative process than math." The Basic attack's dice rows go. [Claude's reading: the Damage row keeps its Low / Moderate / High choice for the CV only, with no dice.]
-3. Vigor / Resolve below a third: **left to the GM, with a small note.** Superseded the same day: the floor of a third is dropped from the rules (no note needed).
+3. Vigor / Resolve below a third: **left to the GM, with a small note.** Superseded the same day: an NPC has no floor at all (Chapter 14: any split; the floor of a third is a PC rule), so no note.
 4. Attributes outside −1 to +3, Speed outside 3 to 8: **allowed, with a small note.**
 5. The drop line: **kept.**

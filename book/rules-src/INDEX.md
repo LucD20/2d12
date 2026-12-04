@@ -7,7 +7,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.7 | 327 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 38.1 | 390 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 53.2 | 538 |
-| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 13.7 | 235 |
+| 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.3 | 132 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.2 | 67 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.4 | 103 |
@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 6.8 | 143 |
 | 12-paladin.md | Paladin | paladin |  | 3.7 | 94 |
 | 13-archer.md | Archer | archer |  | 4.0 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 32.6 | 375 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 32.7 | 375 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
@@ -158,29 +158,29 @@ Open (to be decided) boxes: 76: "Flying isn't written yet: going up and down, en
 ## 04-health.md: Chapter 4: Health
 
 - 4: ## Health Pool
-- 21: ## Damage
-- 32:   ### Instances of Damage
-- 36:   ### Lethal and Nonlethal
-- 40: ## Going Down
-- 48:   ### Getting Back Up
-- 52:   ### NPCs Going Down
-- 56:   ### Dominant Damage
-- 65: ## Wounds and the Tables
-- 88: ## Rally Points
-- 106: ## Guard
-- 119: ## Recovery
-- 123:   ### Sleep
-- 131:   ### Rest
-- 145:   ### Rough Rest
-- 159: ## Health States
-- 161:   ### Bloodied
-- 168:   ### Strained
-- 176:   ### Desperate
-- 185:   ### Dying
-- 219:   ### Shattered
-- 223:   ### Unconscious
+- 22: ## Damage
+- 33:   ### Instances of Damage
+- 37:   ### Lethal and Nonlethal
+- 41: ## Going Down
+- 49:   ### Getting Back Up
+- 53:   ### NPCs Going Down
+- 57:   ### Dominant Damage
+- 66: ## Wounds and the Tables
+- 89: ## Rally Points
+- 107: ## Guard
+- 120: ## Recovery
+- 124:   ### Sleep
+- 132:   ### Rest
+- 146:   ### Rough Rest
+- 160: ## Health States
+- 162:   ### Bloodied
+- 169:   ### Strained
+- 177:   ### Desperate
+- 186:   ### Dying
+- 220:   ### Shattered
+- 224:   ### Unconscious
 
-Open (to be decided) boxes: 85: "The entries of the Dying and Shattered Tables are placeholders."
+Open (to be decided) boxes: 86: "The entries of the Dying and Shattered Tables are placeholders."
 
 ## 05-characters.md: Chapter 5: Characters
 

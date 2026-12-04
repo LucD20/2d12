@@ -2,10 +2,10 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
-## THE HEALTH FLOOR DROPPED (Lucas, 2026-12-04: "I feel like we made this rule but I am not sure, take a look. but regardless, it shouldnt be, drop it.")
+## THE HEALTH FLOOR: PCs ONLY (Lucas, 2026-12-04: first "it shouldnt be, drop it", then "Wait, for PCs there is a floor, i thought it was for NPCs. Bring back.")
 
-- [x] **(the book, 2026-12-04)** Neither threshold has a floor of a third any more: Chapter 4 (step 4 and Steven's example: Vigor 13, Resolve 28), Chapter 5 step 5, Chapter 8 (Exhausted's note), Chapter 14 (the free moves, the Wolf). A PC's split is the class's high and low plus the folk's bonuses; an NPC's split is chosen, the total held.
-- [ ] Foundry: `foundry/foundry-backlog.md`, the creation window's item "The Health floor DROPPED".
+- [x] **(the book, 2026-12-04)** A PC keeps the floor (neither threshold below a third of the Health Pool: Chapter 4 step 4 and Steven's example, Chapter 5 step 5, Chapter 8's Exhausted note, restored word for word). **An NPC has none:** Chapter 14 "An NPC's numbers" (any split, the total held), the guide's step 4, the Wolf.
+- [ ] Foundry: `foundry/foundry-backlog.md`, "The Health floor: PCs only".
 
 ## AN NPC'S ATTRIBUTES (Lucas, 2026-12-04: "3, but with guidance: usually the sum is 3-4 at stage 0 (later stages tbd)"; the record: `bestiary-design.md`, same name)
 

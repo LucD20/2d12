@@ -137,7 +137,7 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 
 ## An NPC's numbers
 
-**A creature changes its rank's default inside the totals.** It can move Health between its Vigor and its Resolve, the total held, and a point between its Armor Defense and its Ward Defense, the total held. Its Attributes are chosen for the creature. Beyond that, its [[Ratings|ratings]] move it off the default, and its CV with them.
+**A creature changes its rank's default inside the totals.** It can move Health between its Vigor and its Resolve, the total held (any split: a PC's floor of a third doesn't apply), and a point between its Armor Defense and its Ward Defense, the total held. Its Attributes are chosen for the creature. Beyond that, its [[Ratings|ratings]] move it off the default, and its CV with them.
 
 - **Its Health Pool** is its Vigor and Resolve added together.
 - **Its Attributes** (Body, Mind, Appeal, Instinct) are for its Checks, its Saves and its Attribute DCs (11 + the Attribute); they don't change its Health, its Defenses or its Modifiers. They are chosen freely, each from −1 to +3, and don't change its CV. **As a guide, a level 1 creature's four Attributes add up to +3 or +4**, like a PC's: higher everywhere, it shrugs off every Shove and Save for free; lower, it has no weak spot worth finding.

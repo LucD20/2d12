@@ -8,13 +8,14 @@ Your **Health Pool** is the sum of two thresholds, **Vigor** and **Resolve**:
 1. **Your class** gives a **high** and a **low** Health value. When you build your character, you assign one to Vigor and the other to Resolve; the choice can't be changed later.
 2. **Your folk** adds its bonus to each (see the [[Folk]] document).
 3. **Your Stage:** at Stages 1, 2 and 3, each threshold grows by your class's step for its value (the high step or the low step; see [[Stages]]).
+4. **The floor:** neither threshold can be less than a third of your Health Pool (rounded up). If one is, move points from the other threshold to it until it reaches a third; the Health Pool doesn't change.
 
 Your Attributes don't change your Health.
 
 > [!example]
 > A Human Paladin (high 30, low 15) puts the high value on Vigor: Vigor 30 + 3 = **33**, Resolve 15 + 2 = **17**, Health Pool **50**.
 >
-> Steven, an Elf Archer (high 24, low 12), puts the high value on Resolve: Vigor 12 + 1 = **13**, Resolve 24 + 4 = **28**, Health Pool **41**.
+> Steven, an Elf Archer (high 24, low 12), puts the high value on Resolve: Vigor 12 + 1 = 13, Resolve 24 + 4 = 28, Health Pool 41. A third of 41 is 14, so 1 point moves: Vigor **14**, Resolve **27**.
 
 Vigor and Resolve are not separate pools. All damage reduces the same Health Pool. The thresholds only decide which states you reach.
 
