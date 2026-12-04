@@ -249,7 +249,6 @@ export async function pcModel(sheet, ctx) {
   ];
   const dcs = saveDCs({ weapon: s.weaponMod, power: s.powerMod, signature: s.signatureMod });
   const L = TWOD12.attributes;
-  const usesPower = a.itemTypes.action.some(i => i.system?.traits?.has?.("power"));
   // v0.0.305 (pack MOD): the Modifiers are class values (a PC) or the role's (an NPC); a class copy from before keeps the Attribute it reads.
   const vals = s.modSource === "class" || s.modSource === "role", whence = npc ? "its role" : "your class";
   const from = k => (vals ? (npc ? "Role" : "Class") : (L[k] ?? "—"));
@@ -257,7 +256,9 @@ export async function pcModel(sheet, ctx) {
   const has = k => vals || !!k;
   const mods = npc ? [
     { label: "Arms", attr: from(s.weaponAttribute), value: sg(s.weaponMod), dc: `DC ${dcs.weapon}`, tip: `Arms Modifier, ${fromTip(s.weaponAttribute)}. Save DC 11 + it (@weapon.dc)` },
-    ...(usesPower ? [{ label: "Power", attr: from(s.powerAttribute), value: sg(s.powerMod), dc: `DC ${dcs.power}`, tip: `Power Modifier, ${fromTip(s.powerAttribute)}. Save DC 11 + it (@power.dc)` }] : [])
+    // v0.0.671 (Lucas on v0.0.670: "Why doesnt the NPCs have Power on the top, next to Arms?"): every NPC has a typed Power Modifier since v0.0.665, so
+    // it is always shown (it was only for an NPC with a [Power] Action)
+    { label: "Power", attr: from(s.powerAttribute), value: sg(s.powerMod), dc: `DC ${dcs.power}`, tip: `Power Modifier, ${fromTip(s.powerAttribute)}. Save DC 11 + it (@power.dc)` }
   ] : [
     { label: "Arms", attr: from(s.weaponAttribute), value: has(s.weaponAttribute) ? sg(s.weaponMod) : "—", dc: `DC ${dcs.weapon}`, tip: `Arms Modifier, ${fromTip(s.weaponAttribute)}. Save DC 11 + it (@weapon.dc)` },
     { label: "Power", attr: from(s.powerAttribute), value: has(s.powerAttribute) ? sg(s.powerMod) : "—", dc: `DC ${dcs.power}`, tip: `Power Modifier, ${fromTip(s.powerAttribute)}; Ward Defense adds it. Save DC 11 + it (@power.dc)` },

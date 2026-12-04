@@ -90,7 +90,7 @@
   "body": [
    {
     "label": "Special",
-    "text": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its Assess DC is 13, or 16 if it is marked rare."
+    "text": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its DC is the one the Assess line gives that skill (13, or 16 where it is rare); with no skill, 13, or 16 if it is marked rare. With several skills, you choose one."
    },
    {
     "label": "Check",

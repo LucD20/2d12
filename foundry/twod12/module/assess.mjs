@@ -27,12 +27,16 @@ export const kindKey = n => kindName(n).toLowerCase().replace(/[^a-z0-9]+/g, "-"
  */
 export function assessCheck(user, target, pref = "") {
   const at = user?.attributes ?? {}, pts = k => Math.max(0, Math.trunc(Number(user?.skills?.[k]) || 0));
-  const list = [...(target?.assess?.skills ?? [])].filter(k => k in TWOD12.skills);
-  const skill = list.reduce((best, k) => (best === "" || pts(k) > pts(best) ? k : best), "");
+  // v0.0.671 (book, Chapter 14: each skill its own DC): the skill with the best chance (points − its DC; a tie: the first listed)
+  const list = assessSkills(target?.assess).filter(x => x.key in TWOD12.skills);
+  const best = list.reduce((b, x) => (!b || pts(x.key) - x.dc > pts(b.key) - b.dc ? x : b), null), skill = best?.key ?? "";
   const attr = ROLL_ATTRS.includes(pref) ? pref : (Number(at.instinct) || 0) > (Number(at.mind) || 0) ? "instinct" : "mind";
-  const dc = Math.max(1, Math.trunc(Number(target?.assess?.dc) || TWOD12.baseDC)), p = skill ? pts(skill) : 0;
+  const dc = best ? best.dc : Math.max(1, Math.trunc(Number(target?.assess?.dc) || TWOD12.baseDC)), p = skill ? pts(skill) : 0;
   return { attr, skill, pts: p, mod: (Number(at[attr]) || 0) + p, dc, rare: dc === 16, label: `${skill ? `${TWOD12.skills[skill].label} ` : ""}${TWOD12.attributes[attr]} Check` };
 }
+
+/** Pure (v0.0.671): an Assess line's skills, each { key, dc } (a bare key: DC 13). */
+export const assessSkills = a => [...(a?.skills ?? [])].map(x => (typeof x === "string" ? { key: x, dc: 13 } : { key: String(x?.key ?? ""), dc: Math.max(1, Math.trunc(Number(x?.dc) || 13)) })).filter(x => x.key);
 
 /** Pure: the groups that can still be picked (Danger stays while a card is left to tell). known: { groups: [], danger: [names] }. */
 export function openGroups(known = {}, dangerLeft = true) {
@@ -68,9 +72,9 @@ export function weakSpot(dcs = {}) {
 /** Pure (v0.0.655, Assess; book, Chapter 14, Assess and Common knowledge): the stat block's two lines for the players' side ("Assess: Survival,
  *  DC 13"; "Common knowledge: ..." with its markup stripped). */
 export function assessLines(s) {
-  const sk = [...(s?.assess?.skills ?? [])].map(k => TWOD12.skills[k]?.label).filter(Boolean), dc = Number(s?.assess?.dc) || 13;
+  const sk = assessSkills(s?.assess).filter(x => TWOD12.skills[x.key]).map(x => `${TWOD12.skills[x.key].label} DC ${x.dc}`), dc = Number(s?.assess?.dc) || 13;
   const ck = String(s?.commonKnowledge ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  return [`Assess: ${sk.length ? `${esc(sk.join(" or "))} with Mind or Instinct` : "Mind or Instinct"}, DC ${dc}${dc === 16 ? " (rare)" : ""}`, ...(ck ? [`Common knowledge: ${esc(ck)}`] : [])];
+  return [`Assess: ${sk.length ? `${esc(sk.join(", "))}, with Mind or Instinct` : `Mind or Instinct, DC ${dc}${dc === 16 ? " (rare)" : ""}`}`, ...(ck ? [`Common knowledge: ${esc(ck)}`] : [])];
 }
 
 /* ------------------------------------------------------------------ runtime */

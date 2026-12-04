@@ -1184,7 +1184,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v0.0.665 (the NPC Builder remade): the Builder is the form beside the stat block: the window widens to hold both (and goes back after)
     if (this.actor?.type !== "npc") return;
     const w = Number(this.position?.width) || 0;
-    if (this._activeTab === "builder" && w < 1040) { this._nbWidth = w; this.setPosition({ width: 1080 }); }
+    if (this._activeTab === "builder" && w < 900) { this._nbWidth = w; this.setPosition({ width: Math.min(920, (window.innerWidth || 920) - 40) }); }   // v0.0.671: 920 (it was 1080: "widens the screen too much")
     else if (this._activeTab !== "builder" && this._nbWidth) { this.setPosition({ width: this._nbWidth }); this._nbWidth = 0; }
   }
   static async rollAttr(event, target) {
@@ -1715,7 +1715,13 @@ export class NpcSheet extends CharacterSheet {
     nb.querySelectorAll("input[data-nbf]").forEach(i => i.addEventListener("change", async ev => {
       ev.stopPropagation();
       const s = this.actor.system, raw = String(ev.target.value).trim(), n = Math.trunc(Number(raw));
+      // v0.0.671 (the checklist on v0.0.670: "Orc Warrior,Orc Warrior"): the Builder's name is its own field, not a second "name" in the form
+      if (ev.target.dataset.nbf === "name") return raw ? this.actor.update({ name: raw }) : this.render();
       if (ev.target.dataset.nbf === "cv") return this.actor.update({ "system.cvTyped": !raw || !Number.isFinite(n) || n <= 0 || n === s.cvComputed ? 0 : n });
+      if (ev.target.dataset.nbf === "skilldc") {   // v0.0.671: a DC for each Assess skill
+        const { assessSkills } = await import("./assess.mjs"), k = ev.target.dataset.k;
+        return this.actor.update({ "system.assess.skills": assessSkills(s.assess).map(x => (x.key === k ? { key: k, dc: Math.max(1, n || 13) } : x)) });
+      }
       if (!Number.isFinite(n)) return this.render();
       const { splitHealth } = await import("./npcnumbers.mjs"), h = splitHealth(n, s.vigor, s.resolve);
       await this.actor.update({ "system.vigor": h.vigor, "system.resolve": h.resolve });
@@ -1723,7 +1729,8 @@ export class NpcSheet extends CharacterSheet {
     nb.querySelector("select.nb-skilladd")?.addEventListener("change", async ev => {
       ev.stopPropagation();
       const k = ev.target.value; if (!k) return;
-      await this.actor.update({ "system.assess.skills": [...new Set([...(this.actor.system.assess?.skills ?? []), k])] });
+      const { assessSkills } = await import("./assess.mjs"), list = assessSkills(this.actor.system.assess);
+      if (!list.some(x => x.key === k)) await this.actor.update({ "system.assess.skills": [...list, { key: k, dc: Number(this.actor.system.assess?.dc) || 13 }] });
     });
   }
 
@@ -1771,7 +1778,7 @@ export class NpcSheet extends CharacterSheet {
   }
   static async nbOpen(event, target) { this.actor.items.get(target.dataset.id)?.sheet.render(true); }
   static async nbDel(event, target) { await this.actor.items.get(target.dataset.id)?.delete(); }
-  static async nbSkillDel(event, target) { await this.actor.update({ "system.assess.skills": [...(this.actor.system.assess?.skills ?? [])].filter(k => k !== target.dataset.v) }); }
+  static async nbSkillDel(event, target) { const { assessSkills } = await import("./assess.mjs"); await this.actor.update({ "system.assess.skills": assessSkills(this.actor.system.assess).filter(x => x.key !== target.dataset.v) }); }
   /** v0.0.291: Post stat block (GM): a system card with the NPC's numbers and its Actions in one line each. */
   static async postStatBlock() {
     if (!game.user.isGM) return;

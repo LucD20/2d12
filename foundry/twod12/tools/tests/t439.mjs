@@ -30,8 +30,8 @@ console.log("--- the Goblin Sneak (a Minion): Ticks, no Health presets");
 const gob = C.actors.find(a => a.name === "Goblin Sneak"), mg = T.nbModel(derive(gob.system), { name: gob.name });
 console.log(show(mg)); console.log(`CV ${mg.cv} | Ticks row: ${T.nbFormHtml(mg).includes('name="system.ticks"')} | no Health field: ${!T.nbFormHtml(mg).includes('data-nbf="health"')} | fights ${mg.fights.map(f => `${f.n}: ${f.score} ${f.band}`).join(", ")}`);
 console.log("--- Assess: several skills, any DC");
-const ma = T.nbModel(derive({ ...orcSrc.system, assess: { skills: ["survival", "religion"], dc: 15 } }), { name: "Orc" }), ah = T.nbAssessHtml(ma), ph = T.nbPreviewHtml(ma, "<p>Orcs fight harder once they bleed.</p>");
-console.log(`chips: ${ma.skills.map(x => x.label).join(", ")} | the DC field 15: ${ah.includes('name="system.assess.dc" value="15"')} | the stat block: ${/Survival or Religion with Mind or Instinct &middot; <b>DC 15<\/b>/.test(ph)} | Common knowledge formatted: ${ph.includes("<p>Orcs fight harder once they bleed.</p>")}`);
+const ma = T.nbModel(derive({ ...orcSrc.system, assess: { skills: [{ key: "survival", dc: 13 }, { key: "religion", dc: 15 }], dc: 13 } }), { name: "Orc" }), ah = T.nbAssessHtml(ma), ph = T.nbPreviewHtml(ma, "<p>Orcs fight harder once they bleed.</p>");
+console.log(`chips: ${ma.skills.map(x => x.label).join(", ")} | a DC for each skill (v0.0.671): ${ah.includes('data-nbf="skilldc" data-k="religion" value="15"')} ${ah.includes('data-k="survival" value="13"')} | the stat block: ${/Survival <b>DC 13<\/b>, Religion <b>DC 15<\/b> &middot; with Mind or Instinct/.test(ph)} | Common knowledge formatted: ${ph.includes("<p>Orcs fight harder once they bleed.</p>")}`);
 console.log("--- the HTML");
 const f = T.nbFormHtml(m), p = T.nbPreviewHtml(m, ""), all = f + p + T.nbAssessHtml(m);
 console.log("the rank buttons:", (f.match(/data-action="nbRank"/g) ?? []).length, "| the cells:", (f.match(/data-action="nbCell"/g) ?? []).length, "| Moderate lit for Health:", f.includes('data-k="health" data-v="1" aria-pressed="true"'),
@@ -42,7 +42,7 @@ console.log("no hover text:", !/data-tooltip|title="/.test(all), "| no hex:", !/
 console.log("--- the wiring");
 const sh = src("module/actor-sheets.mjs"), tpl = src("templates/actor-sheet-pc.hbs");
 console.log("the sheet's actions:", ["nbRank", "nbCell", "nbCvAuto", "nbAdd", "nbOpen", "nbDel", "nbSkillDel"].every(k => sh.includes(`${k}: NpcSheet.${k}`) && sh.includes(`static async ${k}(`)),
-  "| the old ones gone:", !/setNpcPreset|setRating|setNbVs|static async setRole/.test(sh), "| Health and the CV fields:", sh.includes('nb.querySelectorAll("input[data-nbf]")'), "| the window widens for the Builder:", sh.includes('this._activeTab === "builder" && w < 1040'));
+  "| the old ones gone:", !/setNpcPreset|setRating|setNbVs|static async setRole/.test(sh), "| Health and the CV fields:", sh.includes('nb.querySelectorAll("input[data-nbf]")'), "| the window widens for the Builder:", sh.includes('this._activeTab === "builder" && w < 900'));
 console.log("the template: the form, Common knowledge in Foundry's editor (toggled), the stat block:", tpl.includes("{{{pc.builder.form}}}") && tpl.includes('{{formInput notesFields.commonKnowledge enriched=notesEnriched.commonKnowledge value=system.commonKnowledge name="system.commonKnowledge" toggled=true}}') && tpl.includes("{{{pc.builder.preview}}}"),
   "| its enriched text:", sh.includes('"gmNotes", "commonKnowledge"].map'), "| an empty number field keeps its value:", sh.includes("a number field left empty keeps its value"));
-console.log("the CSS (section 6c, actor-sheets.css):", src("styles/actor-sheets.css").includes("/* 6c. The NPC Builder tab (v0.0.665"), "| two columns when wide:", src("styles/actor-sheets.css").includes("@container (min-width: 900px)"));
+console.log("the CSS (section 6c, actor-sheets.css):", src("styles/actor-sheets.css").includes("/* 6c. The NPC Builder tab (v0.0.665"), "| two columns when wide:", src("styles/actor-sheets.css").includes("@container (min-width: 840px)"));

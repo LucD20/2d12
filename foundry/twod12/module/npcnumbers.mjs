@@ -49,7 +49,8 @@ export function ratingOf(rank, key, value) {
 export function cvParts(rank, v = {}) {
   const rk = rankOf(rank), base = rankHealth(rk), h = int(v.vigor) + int(v.resolve), hr = ratingOf(rk, "health", h);
   const health = rk === "minion" || base <= 0 ? 0 : hr ? STEP.health * (RATING_KEYS.indexOf(hr) - 1) : h <= 0 ? -100 : half(STEP.health * Math.log(h / base) / Math.log(1.25));
-  const dmg = STEP.damage * (RATING_KEYS.indexOf(ratingOf(rk, "damage", v.damage)) - 1);
+  // v0.0.671 (the checklist on v0.0.670: "Damage buttons didnt change CV"): the actor keeps it as damageRating (v.damage was never set there)
+  const dmg = STEP.damage * (RATING_KEYS.indexOf(ratingOf(rk, "damage", v.damage ?? v.damageRating)) - 1);
   const pt = (k, d) => STEP[k] * (int(v[k] ?? d) - d);
   return { health, damage: dmg, ad: pt("ad", 13), wd: pt("wd", 13), arms: pt("arms", 2), power: pt("power", 2), speed: pt("speed", 5) };
 }

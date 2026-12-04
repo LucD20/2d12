@@ -7,7 +7,7 @@ import { TWOD12, SIZE_NAMES } from "./config.mjs";
 import { esc } from "./util.mjs";
 import { NPC_RANKS, NPC_ROLES, RATING_KEYS, RATING_LABELS, rankOf, npcPresets, ratingOf, rangeNotes } from "./npcnumbers.mjs";
 import { encounterScore } from "./roundrules.mjs";
-import { hurtsText, weakSpot, dangerNext } from "./assess.mjs";
+import { hurtsText, weakSpot, dangerNext, assessSkills } from "./assess.mjs";
 
 const sg = n => { const v = Math.trunc(Number(n) || 0); return v < 0 ? `−${-v}` : `+${v}`; };
 const int = v => Math.trunc(Number(v)) || 0;
@@ -35,7 +35,7 @@ export function nbModel(s = {}, o = {}) {
   const items = o.items ?? [], acts = items.filter(i => i.kind !== "feature");
   const danger = []; for (let left = acts; ;) { const d = dangerNext(left.map(i => ({ name: i.name, frequency: i.frequency, ap: i.ap }))); if (!d) break; danger.push(d.name); left = left.filter(i => i.name !== d.name); }
   const dcs = Object.fromEntries(Object.keys(TWOD12.attributes).map(k => [k, 11 + int(at[k])]));
-  const skills = [...(s.assess?.skills ?? [])];
+  const skills = assessSkills(s.assess);   // v0.0.671: each { key, dc }
   return {
     name: o.name ?? "", level: Math.max(0, int(s.level)) || 1, rank, rankLabel: R.label, minion, ap: s.apPerTurn ?? (rank === "minion" || rank === "grunt" ? 3 : 4),
     ranks: Object.entries(NPC_RANKS).map(([k, x]) => ({ k, label: x.label, on: k === rank })),
@@ -44,7 +44,7 @@ export function nbModel(s = {}, o = {}) {
     attrs: Object.entries(TWOD12.attributes).map(([k, l]) => ({ k, label: l, v: int(at[k]) })), sum, notes: rangeNotes({ attributes: at, speed: s.speed }),
     size: int(s.size) || 3, reach: Math.max(1, int(s.reachBase) || 1), steadiness: int(s.steadiness), speed: int(s.speed), ad: int(s.armorDef), wd: int(s.wardDef), arms: int(s.arms), power: int(s.power),
     tags: o.tags ?? { have: [], add: [] }, rw: o.rw ?? [], rwTypes: o.rwTypes ?? [], items, cards: o.cards ?? [],
-    skills: skills.map(k => ({ k, label: TWOD12.skills[k]?.label ?? k })), skillAdd: Object.entries(TWOD12.skills).filter(([k]) => !skills.includes(k)).map(([k, x]) => ({ k, label: x.label })),
+    skills: skills.map(x => ({ k: x.key, dc: x.dc, label: TWOD12.skills[x.key]?.label ?? x.key })), skillAdd: Object.entries(TWOD12.skills).filter(([k]) => !skills.some(x => x.key === k)).map(([k, x]) => ({ k, label: x.label })),
     dc: int(s.assess?.dc) || 13, hurts: hurtsText(o.parsed ?? {}), weak: weakSpot(dcs).text, danger
   };
 }
@@ -54,7 +54,7 @@ const num = (name, value, label, cls = "") => `<input type="number" class="nb-f$
 
 /** Pure: the form's HTML (Knowledge's Common knowledge is the template's: Foundry's editor). */
 export function nbFormHtml(m) {
-  const top = `<div class="nb-top2"><input type="text" class="nb-name" name="name" value="${esc(m.name)}" aria-label="Name">`
+  const top = `<div class="nb-top2"><input type="text" class="nb-name" data-nbf="name" value="${esc(m.name)}" aria-label="Name">`
     + (m.cvTyped ? `<button type="button" class="nb-btn quiet" data-action="nbCvAuto">Computed ${m.cvComputed}</button>` : "")
     + `<label class="nb-cv">CV <input type="number" class="nb-f big" data-nbf="cv" value="${m.cv}" aria-label="Combat Value"></label></div>`;
   const ln = `<div class="nb-ln"><span class="nb-seg" role="group" aria-label="Rank">${m.ranks.map(r => `<button type="button" data-action="nbRank" data-v="${r.k}" aria-pressed="${r.on}">${esc(r.label)}</button>`).join("")}</span>`
@@ -82,11 +82,15 @@ export function nbFormHtml(m) {
     + `<h2 class="nb-h">Immunity, Resistance, Weakness</h2>${rw}<h2 class="nb-h">Actions<button type="button" class="nb-btn aside" data-action="nbAdd">+ Add</button></h2>${acts}<div class="nb-drop">Drop an Action, a Reaction or a Feature here</div>`;
 }
 
-/** Pure: Assess's line of the form (several skills, any DC: Lucas's answer). */
+/** Pure: Assess's line of the form (several skills: Lucas's answer; v0.0.671, the checklist on v0.0.670: a DC for each skill). With no skill, the
+ *  plain Mind or Instinct Check's DC. */
 export function nbAssessHtml(m) {
-  return `<div><dt>Assess</dt><dd class="flds">${m.skills.map(x => `<span class="nb-chip tag"><i>${esc(x.label)}</i><button type="button" data-action="nbSkillDel" data-v="${x.k}" aria-label="Remove ${esc(x.label)}">&times;</button></span>`).join("")}`
+  const sk = m.skills.map(x => `<span class="nb-sk"><span class="nb-chip tag"><i>${esc(x.label)}</i><button type="button" data-action="nbSkillDel" data-v="${x.k}" aria-label="Remove ${esc(x.label)}">&times;</button></span>`
+    + `<label class="nb-fld">DC <input type="number" class="nb-f" data-nbf="skilldc" data-k="${x.k}" value="${x.dc}" min="1" aria-label="${esc(x.label)} DC"></label></span>`).join("");
+  const plain = m.skills.length ? "" : `<label class="nb-fld">DC ${num("system.assess.dc", m.dc, "Assess DC")}</label>`;
+  return `<div><dt>Assess</dt><dd class="flds">${sk}${plain}`
     + `<select class="nb-skilladd" aria-label="Add a skill">${opt("", m.skills.length ? "Add a skill" : "No skill (Mind or Instinct)", true)}${m.skillAdd.map(x => opt(x.k, x.label, false)).join("")}</select>`
-    + `<label class="nb-fld">DC ${num("system.assess.dc", m.dc, "Assess DC")}</label><span class="mu">13; 16 for a rare creature</span></dd></div>`;
+    + `<span class="mu">13; 16 where it is rare</span></dd></div>`;
 }
 
 /** Pure: the stat block as the players' side reads it (read only), the Actions' cards under it. ck: Common knowledge, enriched. */
@@ -94,14 +98,14 @@ export function nbPreviewHtml(m, ck = "") {
   const A = Object.fromEntries(m.attrs.map(a => [a.k, a]));
   const line = (dt, dd, cls = "") => `<div${cls ? ` class="${cls}"` : ""}><dt>${dt}</dt><dd>${dd}</dd></div>`;
   const rw = m.rw.filter(l => l.chips.length).map(l => line(esc(l.label), l.chips.map(c => `<span class="nb-chip" style="${esc(c.style)}">${c.icon ? `<i class="${esc(c.icon)} ico" aria-hidden="true"></i>` : ""}<i>${esc(c.name)}</i>${c.n ? `<b>${esc(c.n)}</b>` : ""}</span>`).join(" "))).join("");
-  const sk = m.skills.map(x => x.label).join(" or ");
+  const sk = m.skills.map(x => `${esc(x.label)} <b>DC ${x.dc}</b>`).join(", ");   // v0.0.671: a DC for each skill
   return `<header class="nb-plate rk-${m.rank}"><h1>${esc(m.name) || "&nbsp;"}</h1><div class="pr"><b>${esc(m.rankLabel)}${m.roleLabel ? ` ${esc(m.roleLabel)}` : ""}</b><span>Level ${m.level} &middot; CV ${m.cv}</span></div></header><div class="nb-pg"><dl class="nb-rl">`
     + line(m.minion ? "Ticks" : "Health", m.minion ? `<b>${m.ticks}</b>` : `<b>${m.health}</b> &middot; <span class="vig">Vigor ${m.vigor}</span> &middot; <span class="res">Resolve ${m.resolve}</span>`)
     + line("Defenses", `Armor Defense <b>${m.ad}</b> &middot; Ward Defense <b>${m.wd}</b>`) + line("Modifiers", `Arms <b>${sg(m.arms)}</b> &middot; Power <b>${sg(m.power)}</b>`)
     + line("Attributes", Object.values(A).map(a => `${esc(a.label)} ${sg(a.v)}`).join(" &middot; "))
     + line("Frame", `Speed ${m.speed} &middot; Reach ${m.reach} &middot; ${esc(SIZE_NAMES[m.size] ?? "")} (${m.size}) &middot; Steadiness ${m.steadiness} &middot; ${m.ap} AP`)
     + rw + (m.tags.have.length ? line("Tags", m.tags.have.map(t => esc(t.label)).join(", ")) : "")
-    + line("Common knowledge", ck || "&mdash;") + line("Assess", `${sk ? `${esc(sk)} with ` : ""}Mind or Instinct &middot; <b>DC ${m.dc}</b>`, "as")
+    + line("Common knowledge", ck || "&mdash;") + line("Assess", sk ? `${sk} &middot; with Mind or Instinct` : `Mind or Instinct &middot; <b>DC ${m.dc}</b>`, "as")
     + line("Hurts", esc(m.hurts), "sub") + line("Guard", `Armor Defense ${m.ad} &middot; Ward Defense ${m.wd}`, "sub") + line("Weak spot", esc(m.weak), "sub")
     + line("Danger", m.danger.length ? `${esc(m.danger[0])}${m.danger.length > 1 ? ` <span class="mu">then ${m.danger.slice(1).map(esc).join(", ")}</span>` : ""}` : "&mdash;", "sub")
     + `</dl><h2 class="nb-h">Actions</h2>${m.cards.join("") || `<p class="mu">No Actions yet.</p>`}</div>`;

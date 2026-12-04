@@ -23,25 +23,30 @@ differ):
 
 ## Characters and sheets
 
-### spell-magical · v0.0.668 · Every spell card writes [Magical]
+### kaela-spells · v0.0.671 · Kaela's spells are her picks
 Rev: 1
-Do: In a new world, open **Kaela**'s sheet and look at Heartfire, Blood Bloom, Fire Bolt and Cinder Stride (the HUD's card or the item sheet).
-Expect: Each card's traits read Magical beside Spell (in the Keywords).
+Do: In a new world, open **Kaela**'s sheet and her class window (the Sorcerer's level 1 Spells).
+Expect: Fire Bolt and Cinder Stride are her two spell picks (Cinder Stride among the Sorcerer's spells, beside Fire Bolt and Burning Ground); no extra Action outside the class.
 
-### linked-noap · v0.0.667 · Linked Actions without "(1A)"
+### sheet-dark · v0.0.671 · The sheets open dark
 Rev: 1
-Do: In a new world, open **Aveline**'s Charge and Reload cards (Basic Actions), **Sylwen**'s Quick Shots, and the **Goblin Sneak**'s Shriek; with Aveline, Charge an **Orc Warrior** and look at the HUD's Situational tab.
-Expect: Charge reads "make a Basic Attack with 1 Boon" (its button "Basic Attack (1 Boon)"), Reload "Then you can Regrip", Quick Shots' Critical "a [Projectile, Ranged] Basic Attack", the Shriek "The goblin uses Jeer against the target": no "(1A)" anywhere. The Charge's button in the Situational tab reads "Basic Attack".
+Do: With Foundry's Interface and Applications color schemes both on Default, open **Aveline**'s sheet and the **Orc Warrior**'s; then set Applications to Light and open them again.
+Expect: On Default both open dark; on Light both open light. If one still opens light on Default, run `await game.twod12.themeInfo()` in the console and paste what it prints.
 
-### npc-builder · v0.0.665 · The NPC Builder, remade
+### npc-power · v0.0.671 · An NPC shows Power beside Arms
 Rev: 1
-Do: Open the **Orc Warrior** (from the compendium, in a new world) and go to its Builder tab. Click Health High, then type Health 56, then type Vigor 40; click Damage High; click the four rank buttons in turn (Elite, Grunt, Minion, Standard); type a CV of 130, then press "Computed N"; type Body 5 and Speed 9.
-Expect: The window widens to hold the form beside the stat block (dark and light as the mockup). Health High fills 63 (39 / 24, the split kept) and lights High; 56 lights no cell and the CV column shows +6%; Vigor 40 makes the total 61. Damage High: the CV +12% (no dice anywhere). Elite: Health on a preset keeps its rating, one of your own scales; Minion: a Ticks row, no Health presets; the CV follows each time. A typed CV stays (the fights line and the plate use it) until "Computed N"; Body 5 and Speed 9 are kept, with a small note under the Attributes. The stat block on the right follows every change.
+Do: Open the **Orc Warrior**'s sheet (its main tab).
+Expect: The Modifiers at the top show Arms +2 and Power +2, each with its DC.
 
-### npc-builder-2 · v0.0.665 · The Builder's lists and Knowledge
-Rev: 1
-Do: On the **Grave Wisp**'s Builder tab: add a Resistance Fire 5 with the add line, remove it with its cross; add the Tag Undead; press "+ Add" and choose A new Reaction; press Open on Pass Through, then the cross on the new Reaction; click Common knowledge's edit button and write a second line in bold; add the skill Arcana to Assess and set the DC to 16.
-Expect: Each change saves and shows on the stat block at once. "+ Add" opens the system's pick window (Action, Reaction, Feature) and opens the new card's sheet; Open opens Pass Through's sheet; the cross deletes the Reaction. Common knowledge shows formatted (the bold line) once saved. Assess reads "Religion or Arcana with Mind or Instinct · DC 16" on the stat block.
+### npc-builder · v0.0.671 · The NPC Builder, remade
+Rev: 2
+Do: Open the **Orc Warrior** (from the compendium, in a new world) and go to its Builder tab. Click Health High, then type Health 56, then type Vigor 40; click Damage High, then Low; type the name "Orc Brute" in the Builder's name field, then Vigor 30; click the four rank buttons in turn (Elite, Grunt, Minion, Standard); type a CV of 130, then press "Computed N"; type Body 5 and Speed 9.
+Expect: The window widens to about 920 (no more), the form beside the stat block. Health High fills 63 (39 / 24, the split kept) and lights High; 56 lights no cell and the CV column shows +6%; Vigor 40 makes the total 61. Damage High: the CV column +12% and the CV goes up; Low: −12%. The name stays "Orc Brute" after every later change (never "Orc Brute,Orc Brute"). Elite: Health on a preset keeps its rating, one of your own scales; Minion: a Ticks row, no Health presets; the CV follows each time. A typed CV stays until "Computed N"; Body 5 and Speed 9 are kept, with a small note under the Attributes. The stat block follows every change.
+
+### npc-builder-2 · v0.0.671 · The Builder's lists and Knowledge
+Rev: 2
+Do: On the **Grave Wisp**'s Builder tab: add a Resistance Fire 5 with the add line, remove it with its cross; add the Tag Undead; press "+ Add" and choose A new Reaction; press Open on Pass Through, then the cross on the new Reaction; click Common knowledge's edit button and write a second line in bold; add the skill Arcana to Assess and set its DC to 16.
+Expect: The Immunity / Resistance / Weakness add line is one line (type, number, the three buttons). Each change saves and shows on the stat block at once. "+ Add" opens the system's pick window and the new card's sheet; Open opens Pass Through's sheet; the cross deletes the Reaction. Common knowledge shows formatted. Each Assess skill has its own DC field; the stat block reads "Religion DC 13, Arcana DC 16 · with Mind or Instinct".
 
 ### creation-window · v0.0.664 · The character creation window
 Rev: 1

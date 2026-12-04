@@ -11,7 +11,7 @@ CV 130 | the button: true | the field: true | no button when computed: true
 Damage Moderate [Low *Moderate High] 0 | Armor Defense 13 [12 *13 14] 0 | Ward Defense 12 [*12 13 14] 0 | Arms Modifier 2 [+1 *+2 +3] 0 | Power Modifier 2 [+1 *+2 +3] 0 | Speed 6 [4 5 *6] +5%
 CV 30 | Ticks row: true | no Health field: true | fights 4: 6 Easy, 6: 8 Easy, 8: 12 Easy, 12: 20 Easy
 --- Assess: several skills, any DC
-chips: Survival, Religion | the DC field 15: true | the stat block: true | Common knowledge formatted: true
+chips: Survival, Religion | a DC for each skill (v0.0.671): true true | the stat block: true | Common knowledge formatted: true
 --- the HTML
 the rank buttons: 4 | the cells: 21 | Moderate lit for Health: true | Damage a choice, no dice: true | the add line (Resistance, Weakness, Immunity): true
 the Actions list (Open, a cross) and the drop line: true | + Add: true | the plate in the rank's color: true | the four Assess groups: true

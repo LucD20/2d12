@@ -2,6 +2,10 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## ASSESS: A DC FOR EACH SKILL (Lucas, 2026-12-04, the checklist on v0.0.670: "Knowledge should be DC per skill.")
+
+- [x] **(the book, 2026-12-04: Chapter 14's Assess line, the Assess card; Foundry v0.0.671)** Each skill on a creature's Assess line has its own DC (13, or 16 where the creature is rare or strange to that skill: "Survival DC 13, Arcana DC 16"); with no skill, Mind or Instinct against 13 (16 if rare). With several skills, the user chooses one (Foundry takes the best chance by default).
+
 ## A REACTION TO YOUR OWN FALL IS AN INTERRUPT (Lucas, 2026-12-03, the checklist on v0.0.638: "dying flare has to be an interrupt, otherwise it dies before it cant use actions, a dead creature cant use actions at all"; the book and Foundry v0.0.639)
 - [x] **(the book: Chapter 2, Reactions, "Your own fall" and Lonny's example; Chapter 14, Dying Flare "Interrupt: the wisp's damage would reach its Health Pool"; Foundry v0.0.639, the wisp's card on the moment `selfDown`)** A creature that is dead or Unconscious can't use Actions, Reactions included, so a Reaction to its own fall is an Interrupt: it happens while the creature still stands, then the damage lands and it goes Down. Reverses 2026-11-27's "Trigger: the wisp's damage reaches its Health Pool".
 - [x] **(Lucas, 2026-12-03: "The killing blow should land anyway. Exception of the rule so it should be noted down in the Dying Flare"; the book: Chapter 14, Dying Flare's Special; Foundry v0.0.640, the Reaction's Damage setting "lands")** If the Flare takes the attacker Down first, the damage that triggered it still lands: an exception to Chapter 2's "then the Action goes on with what it has left, if it still can", written on the card.

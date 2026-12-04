@@ -432,7 +432,7 @@ add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
   repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),
-      sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]), quick: U(["Heartfire"]) }), sec("sor1spells", "Spells", "items", { pick: 2, items: U(["Fire Bolt", "Burning Ground"]), quick: U(["Fire Bolt", "Burning Ground"]) }),
+      sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]), quick: U(["Heartfire"]) }), sec("sor1spells", "Spells", "items", { pick: 2, items: U(["Fire Bolt", "Burning Ground", "Cinder Stride"]), quick: U(["Fire Bolt", "Burning Ground"]) }),
       sec("sor1skill", "Skill Talent", "talent")] },
     { sections: [] }, { sections: [] }, { sections: [] }   // levels 2 to 4 are not written yet
   ]
@@ -466,7 +466,7 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
 {
   const n = "Goblin Sneak", shiv = npcWeapon(n, "shiv: melee, pierce, 0/1d4/1d6", "icons/svg/dagger.svg");
   npc({ name: n, img: "systems/twod12/art/npcs/goblin-sneak.png", role: "minion",
-    sys: { attributes: { body: 0, mind: 0, appeal: -1, instinct: 2 }, wardDef: 12, speed: 6, ticks: 3, tags: ["goblin"], assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>Goblins come in packs, and one that goes down only makes the rest angrier.</p>" }, extra: [shiv] });
+    sys: { attributes: { body: 0, mind: 0, appeal: -1, instinct: 2 }, wardDef: 12, speed: 6, ticks: 3, tags: ["goblin"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Goblins come in packs, and one that goes down only makes the rest angrier.</p>" }, extra: [shiv] });
 }
 {
   const n = "Bandit Thug", club = npcWeapon(n, "cudgel: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
@@ -481,14 +481,14 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
   const n = "Orc Warrior", axe = npcWeapon(n, "war axe: melee, slash, 0/1d4/1d6", "icons/svg/sword.svg"), jav = npcWeapon(n, "javelin: melee, thrown 6, pierce, 0/1d4/1d4", "icons/svg/thrust.svg");
   jav.system.wielded = false;   // on its back: the Barbed Javelin's Setup draws it
   npc({ name: n, img: "systems/twod12/art/npcs/orc-warrior.png", role: "standard",
-    extra: [axe, jav], sys: { attributes: { body: 2, mind: -1, appeal: 1, instinct: 1 }, vigor: 31, resolve: 19, assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>Orcs fight harder once they bleed.</p>" } });   // v0.0.655 (Assess): every stat block has an Assess and a Common knowledge line (book, Chapter 14)
+    extra: [axe, jav], sys: { attributes: { body: 2, mind: -1, appeal: 1, instinct: 1 }, vigor: 31, resolve: 19, assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Orcs fight harder once they bleed.</p>" } });   // v0.0.655 (Assess): every stat block has an Assess and a Common knowledge line (book, Chapter 14)
 }
 // The Bestiary's rebuild (2026-11-25; book/cards/grave-wisp-redesign.md): the Grave Wisp, the first Grunt: Health 24 (Vigor 9, Resolve 15) since v0.0.542 (22: 8 / 14 from v0.0.527; 18: 6 / 12 before), Armor
 // Defense 12, Ward Defense 14, Weapon and Power +2, Mind +2, Instinct +1, Appeal 0, Body -1, Speed 6, Resistance Psychic 3, Weakness Holy 3,
 // Immunity Cold; 3 AP and the Reaction Point (its rank); no weapon (its Actions are Power Actions). Its portrait: art/npcs/grave-wisp.png (Lucas).
 {
   npc({ name: "Grave Wisp", img: "systems/twod12/art/npcs/grave-wisp.png", role: "grunt",
-    sys: { attributes: { body: -1, mind: 2, appeal: 0, instinct: 1 }, vigor: 9, resolve: 15, armorDef: 12, wardDef: 14, speed: 6, dmgMods: "Resistance Psychic 3, Weakness Holy 3, Immunity Cold", assess: { skills: ["religion"], dc: 13 }, commonKnowledge: "<p>Holy things burn the restless dead.</p>" } });
+    sys: { attributes: { body: -1, mind: 2, appeal: 0, instinct: 1 }, vigor: 9, resolve: 15, armorDef: 12, wardDef: 14, speed: 6, dmgMods: "Resistance Psychic 3, Weakness Holy 3, Immunity Cold", assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Holy things burn the restless dead.</p>" } });
 }
 // The Bestiary's rebuild (2026-11-25; book/cards/ogre-chieftain-redesign.md): the Ogre Chieftain, the first Elite: Health 99 (Vigor 61, Resolve 38) since v0.0.542 (90: 55 / 35 from v0.0.527; 72: 44 / 28 before),
 // Armor Defense 14, Ward Defense 12, Weapon and Power +2, Body +3, Instinct +1, Appeal +1, Mind -1, Large (4), Reach 2, Steadiness 1, Speed 5, Tag
@@ -497,7 +497,7 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
 {
   const n = "Ogre Chieftain", club = npcWeapon(n, "club: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
   npc({ name: n, img: "systems/twod12/art/npcs/ogre-chieftain.png", role: "elite", size: 4,
-    sys: { attributes: { body: 3, mind: -1, appeal: 1, instinct: 1 }, vigor: 61, resolve: 38, armorDef: 14, wardDef: 12, reachBase: 2, steadiness: 1, tags: ["ogre"], assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>An ogre throws anything it can lift, its own goblins included.</p>" }, extra: [club] });
+    sys: { attributes: { body: 3, mind: -1, appeal: 1, instinct: 1 }, vigor: 61, resolve: 38, armorDef: 14, wardDef: 12, reachBase: 2, steadiness: 1, tags: ["ogre"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>An ogre throws anything it can lift, its own goblins included.</p>" }, extra: [club] });
 }
 actors.forEach(a => { a.system.level = 1; });
 
@@ -835,9 +835,10 @@ pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img:
 // (playtest 25 tests its 1d6!), Fire Bolt and Burning Ground (the only two spells); v0.0.630: Appeal and Body (was Instinct), a Dagger, Light Armor.
 // v0.0.635 (Lucas, the checklist on v0.0.634: "Kaela has more abilities than she should. Change to: Mind/Instinct, Resolve is highest value, Blood
 // Bloom, Fire Bolt, Cinder Stride"): Blood Bloom as her Hallmark, Fire Bolt her one spell pick, Cinder Stride outside the class's list (it is not one of
-// the level 1 picks yet: the class window waits for its remake, Paths and Schools)
+// the level 1 picks yet: the class window waits for its remake, Paths and Schools). v0.0.671 (Lucas on v0.0.670: "Kaela's build is wrong, she has
+// Cinder Stride as an extra Action"): Cinder Stride is on the Sorcerer's spell list (the book's three first spells) and her second spell pick
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire and its spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
-  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt"] } }, extras: [["action", "Cinder Stride"]], weapon: "Dagger", armor: "Light Armor" });
+  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dagger", armor: "Light Armor" });
 
 const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;

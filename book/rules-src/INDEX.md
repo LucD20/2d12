@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 3.7 | 94 |
 | 13-archer.md | Archer | archer |  | 4.0 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 33.9 | 384 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 34.0 | 384 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |

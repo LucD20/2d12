@@ -260,7 +260,8 @@ export class NpcData extends CharacterData {
       steadiness: int(0, 0),   // v0.0.169: resistance to being moved: 0 unless its description says otherwise (Builder tab: 0 to 4)
       // v0.0.655 (the sheets pass, Assess; rules-backlog, the Assess item; the NPC Builder's answers: several skills and a custom DC): the skills an
       // Assess of it uses (none: a plain Mind or Instinct Check) and its DC (13; 16 for a creature marked rare; any number); what everyone knows of it
-      assess: new SchemaField({ skills: new ArrayField(new StringField({ required: true, blank: false })), dc: int(13, 1) }),
+      // v0.0.671 (Lucas, the checklist on v0.0.670: "Knowledge should be DC per skill"; book, Chapter 14): each skill with its own DC; dc: with no skill
+      assess: new SchemaField({ skills: new ArrayField(new SchemaField({ key: new StringField({ required: true, blank: false }), dc: int(13, 1) })), dc: int(13, 1) }),
       commonKnowledge: new HTMLField()
     };
   }

@@ -1,7 +1,18 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.670** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
+
+## THE CHECKLIST ON v0.0.670 (2026-12-04; Lucas: 2 passed, 2 failed, his notes)
+
+- [x] **(v0.0.671: `content.mjs`: Cinder Stride on the Sorcerer's spell list, Kaela's second pick)** "Kaela's build is wrong, she has Cinder Stride as an extra Action."
+- [x] **(v0.0.671: `theme.mjs interfaceTheme`: no theme class on the page means dark, not the browser's; a likely cause, `themeInfo()` asked for if not)** "Still opening the PCs sheet in light mode."
+- [x] **(v0.0.671: 920, two columns from 840)** "Builder tab widens the screen too much."
+- [x] **(v0.0.671: `pcsheet.mjs`: Power always beside Arms on an NPC)** "Why doesnt the NPCs have Power on the top, next to Arms?" (it was shown only for an NPC with a [Power] Action, from before the typed Modifiers).
+- [x] **(v0.0.671: `.nb-rwadd` one line)** "Immunity/Res/Weak part buttons are all thrown around. Should be in a single line only."
+- [x] **(v0.0.671: the Builder's name field `data-nbf="name"`)** "Orc Warrior,Orc Warrior,..." after a few edits (two "name" fields in one form).
+- [x] **(v0.0.671: `cvParts` reads `damageRating`)** npc-builder: "Damage buttons didnt change CV".
+- [x] **(v0.0.671: the book first; `assess.skills` [{ key, dc }])** npc-builder-2: "Knowledge should be DC per skill."
 
 ## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.653 (2026-12-04; 5 passed, 2 notes)
 - [x] **(v0.0.654: `rolldlg.mjs lineTarget`, read by `rollwindow.mjs` and `checkwindow.mjs`; a `live` class on a switchable line; the off line struck whole; t428)** The ledger line (a screenshot of Daunted): "allow clicking in the whole area and also strikethrough it all, remove the 'off'".
