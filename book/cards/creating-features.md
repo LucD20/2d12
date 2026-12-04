@@ -43,3 +43,14 @@ Lucas: "nothing is worse than having an ability not triggering at the highest po
 ## Siblings differ in what they deal, not only in what they do (Lucas, 2026-12-04: "too similar: same extra damage dice, same damage")
 
 Two cards offered as a pair (a Hallmark of 2, an Encounter Pick of 2) differ in their damage too: a different pool, die or shape, matched to what the card is about, never the same damage lines with a different rider. Where the class has Bloodied and Strained lines, each card can feed its own (Vigor toward Bloodied, Resolve toward Strained).
+
+## Which threshold a card's line reads (Lucas, 2026-12-04, on the Scoundrel's Hallmark Actions)
+
+Lucas: "Normally, an action shouldnt have the strained if its main damage (the highest) is the one who drives it towards it (like Get under its skin should have Bloodied entry normally), but scoundrel is the class that takes advantage, a bit rules bending. You can add this to the card build. We need to just evaluate really really carefully."
+
+- **The rule:** a card's Bloodied or Strained line reads the threshold its own main damage does **not** drive. A card whose largest damage is Vigor ([V]) gets a Strained line; one whose largest damage is Resolve ([R]) gets a Bloodied line. The line then rewards what another card or an ally did to the target, and a card never feeds itself.
+- **"Main damage"** is the larger part of the card's Tier 2 damage at its average (for a weapon card, the weapon's [V] 1[W] + [Mod] against any added die). A card that deals only one pool has that pool as its main damage.
+- **The exception is a class's own mark, and only where Lucas says so.** The Scoundrel "takes advantage": its cards may read the threshold their own damage drives. Each such line is evaluated carefully, in its card's analysis:
+  1. **Where it is written.** After the Tiers, the line fires when this hit makes the target Bloodied or Strained (Chapter 2, Effect Timing), so the card feeds itself in one roll. Above the Tiers, the target must already be Bloodied or Strained: the card feeds the next use, not this one. A self-feeding line goes above the Tiers unless the analysis shows the same-hit case is fine.
+  2. **How often it fires.** When in the fight the target crosses the threshold, and whether the card's damage alone gets it there.
+  3. **What it adds over the line it replaces,** priced as any line; never more than the class's other cards' Bloodied and Strained lines by default.

@@ -65,6 +65,7 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S5b | **The pairing: Anger and Distraction.** Anger's tool is **Taunted with a value** (Taunted 2 or 3, or Taunted 3 Fading), a rule change proposed for Chapter 8 (`rules-backlog.md`, "CONDITIONS"); Distraction's is **Staggered** (no Reactions), and perhaps the "which Actions" condition if he takes it. | "I think Taunted should have a value, so we can give Taunted 2-3, Taunted 3 that ticks down (forgot the name). Staggered is also good.." |
 | S5c | **The "which Actions" condition is Stifled (X)** (one condition with a parameter: a trait, a Frequency or Reactions); Taunted takes a value (its Banes unnamed, Claude's default). Both for Chapter 8 with the first card that uses them. | "Good, but is barred a good name?", "Lets go with stified" |
 | S5d | **Get Under Its Skin's Tier 3 is Taunted 2 (Fading) with [R] 1d10 Ps**, so its Strained line (+1, at most 3) still raises the best result; the rule goes into `creating-features.md` ("A line that raises a value has room on every Tier"). **The two cards' damage differs:** Get Under Its Skin keeps the weapon hit plus a Psychic die (Resolve: it drives the foe toward Strained, which its own line reads); Cheap Distraction becomes all Vigor, a cheap shot (1[W] + 1[D] on Tier 2, 2[W] on Tier 3, no Psychic die: it drives the foe toward Bloodied, which its own line reads). | "Get Under Its Skin: T3 should be Taunted 2, maybe do 1d10 instead of 1d8, so Strained works for it as well; nothing is worse than having an ability not triggering at the highest possible result. Add this to the card building [...] Both actions are good but too similar: same extra damage dice, same damage." |
+| S5e | **Which threshold a line reads:** normally the one the card's main damage does not drive; the Scoundrel may read the one it drives, evaluated "really really carefully" (`creating-features.md`, "Which threshold a card's line reads"). | "Normally, an action shouldnt have the strained if its main damage (the highest) is the one who drives it towards it [...] but scoundrel is the class that takes advantage, a bit rules bending." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -284,7 +285,7 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | 2 AP: Tier 1 | [V] 1d4! + [Mod]. |
 | 2 AP: Tier 2 | [V] 1[W] + 1[D] + [Mod]; Staggered (1 round). |
 | 2 AP: Tier 3 | [V] 2[W] + [Mod]; Staggered and Stifled (Round) (1 round). |
-| Bloodied (after the Tiers) | On a Tier 2, it is Stifled (Round) too. |
+| Bloodied (above the Tiers, S5e) | On a Tier 2, it is Stifled (Round) too. |
 | 3 AP | As the 2 AP Version, and the next attack an ally makes against the target this round has 1 Boon. |
 
 **Their damage** [judgment] (the placeholder Dagger, Arms +2, AD 13): Get Under Its Skin about 9.6 (part Resolve), Cheap Distraction about 10.2 (all Vigor).
@@ -295,3 +296,16 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 - **Prices** [not priced; judgment]: the weapon hit and its die match Binding Light; Taunted 2 to 3 and Staggered plus Stifled (Round) are judged near Immobilized (1 round), Binding Light's. Stifled (Round) against a creature whose best Action is a Round Action is the strongest line here; against one that only has At-will Actions it does nothing (as Immobilized against an archer).
 - **Strained and Bloodied lines:** Anger deals Resolve and grows against a Strained foe; Distraction deals Vigor and grows against a Bloodied one: each card feeds its own line (S5d).
 - **Rules touched:** Taunted with a value and Stifled (Chapter 8, with these cards); a card names two conditions on Distraction's Tier 3 (the archived budget's "at most one condition a card"; Claude's judgment that a pair of small locks is one effect).
+
+### S5e applied to the two Hallmark Actions (Claude's evaluation, 2026-12-04)
+
+**The numbers say the opposite of the reading in Lucas's message, and it matters for which card bends the rule.** Get Under Its Skin's main damage is **Vigor**, not Resolve: its Tier 2 is [V] 1[W] + [Mod] (the placeholder Dagger: about 7) against [R] 1d6 Ps (3.5); its Tier 3 [V] about 9 against [R] 1d10 (5.5). So:
+
+| Card | Main damage | Its line | Under the rule |
+|---|---|---|---|
+| Get Under Its Skin | Vigor (about 7 of 10.5 on a Tier 2) | Strained | **normal:** it reads the threshold its main damage doesn't drive |
+| Cheap Distraction | Vigor, all of it | Bloodied, after the Tiers | **the exception:** it feeds itself, in the same roll |
+
+- **Get Under Its Skin needs no change.** If Lucas wants its psychic side to be its main damage (as his message reads it), the dice would swap ([V] [Mod] + [R] 2d6 Ps on a Tier 2), and its line would then have to become Bloodied, or be the Scoundrel's exception. Claude's pick: keep it as it is.
+- **Cheap Distraction is the Scoundrel's exception, and it gets the careful look.** Its Bloodied line is after the Tiers, so a Tier 2 that makes the target Bloodied also Stifles it: a 2 AP card that would give Staggered and Stifled (Round), its Tier 3's whole effect, on a Tier 2. **Claude's change: move it above the Tiers** ("**Bloodied** (above the Tiers): on a Tier 2, it is Stifled (Round) too"). The target must already be Bloodied when the card is used: it still takes advantage of a hurt foe (the Scoundrel's mark), but it never feeds itself in one roll. The line adds Stifled (Round) to a Tier 2 once the foe is Bloodied [not measured: when a Standard creature crosses Bloodied is in the playtest logs, to count before pricing]; it never touches Tier 3, which already has it. Against S4e-style limits it needs none: it is one condition, once a round (the card is Round).
+- **The engine's Psychic dice:** Dirty Fighting adds [R] to every Scoundrel [Weapon] card, so with Boons given up a Vigor card can make the target Strained too. This does not change a card's main damage under the rule (the engine is a Feature, not the card), but it is why the Scoundrel's Strained lines fire more than other classes'. Watched at playtest.
