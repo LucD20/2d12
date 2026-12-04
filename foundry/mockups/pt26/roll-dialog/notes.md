@@ -129,6 +129,27 @@ D is B's ledger (the same lines, states, words, Effect sentences and "Doesn't ap
    the one place always in view and the same in every case (Judge too: it has a target; not for an area being placed or a roll on yourself,
    as today). In the mockup a click writes "Targets read from the map: ..." in the bar for two seconds.
 
+**Lucas's second notes on D (2026-12-04), applied to D only** (they replace what items 1, 2, 5 and 6 say about the labels and the "dice must
+show" line):
+
+8. **The sum line is one row, whatever is added** (`eqD`, D's own; C's `eqC` is back to C's form). Its terms: the dice ("2d12", "3d12",
+   "First 2d12"), the Modifier ("+ 2"), "by hand" (the +1 / −1 buttons, only when not 0), **one Boon term and one Bane term** (each the sum of
+   its sources, their names under it; what was added by hand is one name, "by hand 3"), "4 count" (only when more than 4 are left after
+   cancelling), then **the net alone** ("= +4", gold: the dice are already the first term) and **"vs 13 AD"** (the Defense's short name; a Save
+   Action: "vs DC 13"). Gone: "the dice", "your Arms" / "your Signature" / "its Instinct", "your roll" / "its Save", "its Armor Defense" /
+   "your Power DC". Kept: "Favored: two highest", "Doomed: two lowest", "of the 3d12", "Favored, Doomed cancel", the Boons' and Banes' names.
+   How it holds: the row never wraps (`flex-wrap:nowrap`); every term but the Boons', the Banes' and "4 count" keeps its width; those three
+   give way, their names cut with "…" on one line (the big number never is); numerals are fixed-width. The full names stay in the ledger.
+9. **The line under the Tier bar is gone** ("Tier 2 when the dice show 12 or more, Tier 3 from 19. Doubles raise one Tier."); the bar keeps
+   its ranges and chances.
+10. **The words "Add by hand" and "Add here" are gone**; the buttons keep their fixed row and place (the row is a `role="group"` with that
+    name as its `aria-label`). Still nothing moves on a click.
+
+Checked in a headless browser (Playwright), the four cases, dark and light, at 580 px, folded and open, then stressed: every Effect on, 3 then
+9 Boons and 2 then 14 Banes by hand on the roll and on every target, Favored, Doomed, both, +1 and −1 many times, Empowered, Smite's 3 AP
+Version. In every state each sum line's terms share one top, nothing is wider than its row or the window, no label takes two lines, no fixed
+term or big number is cut, and there are no console errors. Under the worst load the names read "Shifting Ai…", "Nonlethal, Prone, L…".
+
 Why under the heading and not at the foot (B's place): at the foot, a line above can still grow (a "Favored and Doomed cancel" note wrapping
 onto a second line) and push the row; under the heading nothing above it reacts. One thing still can move the damage row: Empowered writes
 "+ 1d6!" on the card's Tiers, and on a card whose Tier line is already full that tag would wrap. It doesn't in the four cases.

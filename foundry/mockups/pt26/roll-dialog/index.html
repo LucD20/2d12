@@ -219,8 +219,6 @@ blockquote { margin:8px 0; padding-left:10px; border-left:2px solid var(--ui-rul
 .dsh[aria-expanded="false"] .d { color:var(--ui-ink); }
 /* the fixed row: every control keeps its width whatever it counts, so nothing in it moves */
 .dadd { display:flex; flex-wrap:nowrap; align-items:center; gap:5px; height:24px; padding:5px 0; border-bottom:1px solid var(--ui-hairline); }
-.dadd > .lb { flex:none; width:76px; color:var(--ui-mute); font-size:12px; }
-.dadd.in > .lb { width:60px; }
 .dst { display:inline-flex; flex:none; }
 .dst .qb { border-radius:2px 0 0 2px; }
 .dst .n { display:inline-block; width:1.4em; text-align:right; font-weight:700; }
@@ -233,8 +231,14 @@ blockquote { margin:8px 0; padding-left:10px; border-left:2px solid var(--ui-rul
 .tgtbtn:hover { background:var(--ui-hover); color:var(--ui-ink); }
 .tgtbtn:focus-visible { outline:1px solid var(--ui-gold); outline-offset:1px; }
 .dres .who { display:flex; align-items:center; gap:7px; font-weight:700; margin-bottom:2px; }
-.dres .ceqrow { padding:0 0 4px; }
-.dres .term b { font-size:15px; }
+/* the sum: one row whatever it holds. The fixed terms keep their width; the Boons' and the Banes' names give way (an ellipsis), never the row */
+.deq { display:flex; flex-wrap:nowrap; align-items:flex-start; gap:0 11px; padding:0 0 4px; min-width:0; white-space:nowrap; }
+.deq .term { flex:none; }
+.deq .term b { font-size:15px; font-variant-numeric:tabular-nums; }
+.deq .term small { display:block; max-width:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.deq .term.give { flex:0 1 auto; min-width:30px; overflow:hidden; }
+.deq .term.give.wide { min-width:52px; }
+.deq .term.tot { margin-left:auto; }
 
 /* ---------- C: from zero. Who carries what, the sum, what each Tier gives ---------- */
 .ctop { display:flex; align-items:baseline; gap:10px; }
@@ -736,18 +740,17 @@ function fxC(sc, st, s, R) {
 }
 const autoC = (a, name, text) => `<div class="cfx fixed"><span class="cic" aria-hidden="true">↺</span><span class="hd"><span class="nm">${name}</span></span><span class="rt">${a}<span class="cst fixed">On</span></span><span class="tx">${text}</span></div>`;
 const term = (big, small, cls = "") => `<span class="term"><b class="${cls}">${big}</b><small>${small}</small></span>`;
-/* D (Lucas, 2026-12-04): the big term is the dice only ("3d12", "First 2d12"); what it means sits in the small label under it. */
+/* D (Lucas, 2026-12-04): the big term is the dice only ("3d12", "First 2d12"). */
 const diceD = (R, three) => (R.cancel ? "2d12" : R.state ? "3d12" : three ? "First 2d12" : "2d12");
-const whyD = (R, three) => (R.cancel ? "Favored and Doomed cancel" : R.state === "favored" ? "Favored: two highest" : R.state === "doomed" ? "Doomed: two lowest" : three ? "of the 3d12" : "the dice");
-function eqC(sc, st, R, three, many, short) {
+function eqC(sc, st, R, three, many) {
   const save = sc.kind === "save", names = S2 => S2.list.map(x => `${x.name}${x.n > 1 || S2.kept[x.id] < x.n ? ` ${S2.kept[x.id]}` : ""}`).join(", ");
   const why = R.cancel ? "Favored and Doomed cancel" : R.state === "favored" ? `Favored: ${R.fav.join(", ")}` : R.state === "doomed" ? `Doomed: ${R.doom.join(", ")}` : three ? "the first two of the 3d12" : "the dice";
-  const T = [term(short ? diceD(R, three) : diceText(R, three), short ? whyD(R, three) : why), term(sg(R.base), save ? `its ${sc.save.attr}` : `your ${sc.roll.name}`)];
+  const T = [term(diceText(R, three), why), term(sg(R.base), save ? `its ${sc.save.attr}` : `your ${sc.roll.name}`)];
   if (R.flat) T.push(term(sg(R.flat), "by hand"));
   if (R.B.list.length) T.push(term(`+ ${R.B.total}`, `${names(R.B)}${R.B.caps.length ? ` (${R.B.caps.map(c => `${c.name} ${c.raw}, limit 2`).join("; ")})` : ""}`, "up"));
   if (R.N.list.length) T.push(term(`− ${R.N.total}`, `${names(R.N)}${R.N.caps.length ? ` (${R.N.caps.map(c => `${c.name} ${c.raw}, limit 2`).join("; ")})` : ""}`, "down"));
   if (Math.abs(R.net) > 4) T.push(term("4 count", `${Math.abs(R.net)} ${R.net > 0 ? "Boons" : "Banes"} left after cancelling`));
-  const tot = `<span class="term tot"><b>= ${short ? `${diceD(R, three)} ${sg(R.total)}` : totalText(R, three)}</b><small>${save ? "its Save" : many ? "your roll against it" : "your roll"}</small></span>`;
+  const tot = `<span class="term tot"><b>= ${totalText(R, three)}</b><small>${save ? "its Save" : many ? "your roll against it" : "your roll"}</small></span>`;
   const vs = `<span class="term vs"><b>vs ${R.dc}</b><small>${save ? `your ${sc.save.dcName}` : `its ${R.t.def}`}</small></span>`;
   return `<div class="ceqrow${many ? " many" : ""}">${many ? `<span class="who">${tok(R.t)}${R.t.name}</span>` : ""}<span class="terms">${T.join("")}</span>${tot}${vs}</div>`;
 }
@@ -798,11 +801,25 @@ function addD(st, scope, kinds, label, inner) {
     if (k === "plus" || k === "minus") return `<button class="qb" data-act="man" ${at} data-k="${k}">${QL[k]}</button>`;
     return `<button class="qb" data-act="mant" ${at} data-k="${k}" aria-pressed="${!!m[k]}">${SYM[k]}${QL[k]}</button>`; };
   const flat = (m.plus ?? 0) - (m.minus ?? 0);
-  return `<div class="dadd${inner ? " in" : ""}"><span class="lb">${label}</span>${kinds.map(one).join("")}${kinds.includes("plus") ? `<span class="flat">${flat ? `by hand <b>${sg(flat)}</b>` : "by hand 0"}</span>` : ""}</div>`;
+  return `<div class="dadd${inner ? " in" : ""}" role="group" aria-label="${label}">${kinds.map(one).join("")}${kinds.includes("plus") ? `<span class="flat">${flat ? `by hand <b>${sg(flat)}</b>` : "by hand 0"}</span>` : ""}</div>`;
 }
 const bbShort = R => (R.B.total || R.N.total ? `${pl(R.B.total, "Boon")} − ${pl(R.N.total, "Bane")} = <b>${sg(R.add)}</b>` : "no Boons or Banes") + (R.flat ? `, by hand <b>${sg(R.flat)}</b>` : "") + (R.cancel ? "" : R.state === "favored" ? ", Favored" : R.state === "doomed" ? ", Doomed" : "");
+/** D's sum line (Lucas, 2026-12-04, second look): one row. The dice, the Modifier, what was added by hand, one Boon term and one Bane term
+    (each the sum of its sources, their names under it), then the net alone ("= +4": the dice are the first term) and "vs 13 AD". */
+function eqD(sc, R, three) {
+  const save = sc.kind === "save", hand = S2 => S2.list.filter(x => x.name === "By hand").reduce((n, x) => n + S2.kept[x.id], 0);
+  const names = S2 => [...S2.list.filter(x => x.name !== "By hand").map(x => `${x.name}${x.n > 1 || S2.kept[x.id] < x.n ? ` ${S2.kept[x.id]}` : ""}`), ...(hand(S2) ? [`by hand ${hand(S2)}`] : [])].join(", ");
+  const t = (big, small, cls = "", give = "") => `<span class="term${give ? ` give${give === "wide" ? " wide" : ""}` : ""}"><b class="${cls}">${big}</b>${small ? `<small>${small}</small>` : ""}</span>`;
+  const why = R.cancel ? "Favored, Doomed cancel" : R.state === "favored" ? "Favored: two highest" : R.state === "doomed" ? "Doomed: two lowest" : three ? "of the 3d12" : "";
+  const T = [t(diceD(R, three), why), t(sg(R.base), "")];
+  if (R.flat) T.push(t(sg(R.flat), "by hand"));
+  if (R.B.list.length) T.push(t(`+ ${R.B.total}`, names(R.B), "up", "give"));
+  if (R.N.list.length) T.push(t(`− ${R.N.total}`, names(R.N), "down", "give"));
+  if (Math.abs(R.net) > 4) T.push(t("4 count", `of ${Math.abs(R.net)} ${R.net > 0 ? "Boons" : "Banes"} left`, "", "wide"));
+  return `<div class="deq">${T.join("")}<span class="term tot"><b>= ${R.total < 0 ? "−" : "+"}${Math.abs(R.total)}</b></span><span class="term vs"><b>vs ${save ? `DC ${R.dc}` : `${R.dc} ${R.t.ds}`}</b></span></div>`;
+}
 function resD(sc, st, R, three, name) {
-  return `<div class="tline">${name ? `<div class="who">${tok(R.t)}${name}</div>` : ""}${eqC(sc, st, R, three, false, true)}<div class="need">${ladder(R)}</div><div class="mut" style="font-size:12px;margin-top:3px">${needText(R)}</div></div>`;
+  return `<div class="tline">${name ? `<div class="who">${tok(R.t)}${name}</div>` : ""}${eqD(sc, R, three)}<div class="need">${ladder(R)}</div></div>`;
 }
 function viewD(sc, st) {
   const rows = (list, R) => naLast(list).map(s => rowB(sc, st, s, R)).join("");
@@ -850,7 +867,7 @@ const WHAT = {
   today: `<h2>Today (v0.0.644), for comparison</h2><p>A chip says a name. What is off or doesn't apply waits behind <b>"+N off"</b>; why a chip doesn't apply is a hover text; a creature's own chips wait behind its arrow. What an Effect does to the damage (Judged's d8s) is no chip, and an Effect whose "When it works" fails never reaches the dialog.</p>`,
   a: `<h2>A. From the current dialog</h2><p>The same card, buttons, chip strip, creature lines and bottom bar. <b>A chip now says what it adds, the Effect's name and where it sits</b> ("▲1 Field Prone on Orc Warrior"). <b>No drawer:</b> a choice (Nonlethal) stays in the strip as an off chip; what doesn't apply is written under the strip, each with its reason. <b>"i"</b> shows the Effect's own sentence inside the dialog. The bottom bar ends on the total.</p>`,
   b: `<h2>B. Grouped by what it changes</h2><p>The card stays. Under it, a <b>ledger in three groups: the roll, the damage, the target's Defense.</b> One line a rule: a box (ticked: counted; empty: off; a dash: doesn't apply), what it adds, the Effect's name, where it sits and how long it lasts, then <b>the Effect's own sentence</b>, or the reason it doesn't apply. Each group ends on its sum, and the last box writes the whole roll and what the dice must show.</p>`,
-  d: `<h2>D. B with C's sum (after Lucas's first look)</h2><p>B's ledger, with four changes. <b>The sum line is C's</b>: every term under its name ("+ 3: Feint, Prone, Flanking"), in the place of the result box's equation; the ladder and what the dice must show stay under it, and the total is written there only. <b>"Add by hand" is a fixed row</b> under its group's heading: what you add is counted on the button ("Boon 2", "−" takes one away), so no line appears and no button moves. <b>No rule between the card and "The roll".</b> <b>Each group folds</b> on a click of its heading, to one line with its sum. <b>Lucas's pick (2026-12-04):</b> every group starts folded; the sum line's dice term is the dice only ("3d12", "First 2d12"), what it means in the small label under it; today's <b>Target</b> button sits in the bottom bar.</p>`,
+  d: `<h2>D. B with C's sum (after Lucas's first look)</h2><p>B's ledger, with four changes. <b>The sum line is C's</b>: every term under its name ("+ 3: Feint, Prone, Flanking"), in the place of the result box's equation; the ladder and what the dice must show stay under it, and the total is written there only. <b>The buttons that add by hand are a fixed row</b> under its group's heading: what you add is counted on the button ("Boon 2", "−" takes one away), so no line appears and no button moves. <b>No rule between the card and "The roll".</b> <b>Each group folds</b> on a click of its heading, to one line with its sum. <b>Lucas's pick (2026-12-04):</b> every group starts folded; today's <b>Target</b> button sits in the bottom bar; <b>the sum is one row</b>, whatever is added: the dice, the Modifier, one Boon term and one Bane term with their sources' names under them (cut with "…" when they don't fit), the net alone ("= +4") and "vs 13 AD". The small labels and the line of words under the Tier bar are gone.</p>`,
   c: `<h2>C. From zero: the Effects' own surface</h2><p><b>Who carries what.</b> Left, you and what is on you; right, each target, what is on it and what lies between you. Each Effect is drawn the way its sheet's Effects row is (name, source, duration, its sentence), and <b>the word at its right is its switch</b> (On, Off, Doesn't apply). Under them <b>the sum, every term named</b>, then one table that is the ladder and the card's Tiers together: the total, what the dice must show, the chance, what happens. The Flavor line is the one thing dropped.</p>`
 };
 const cur = { sc: "smite", opt: "d" };
