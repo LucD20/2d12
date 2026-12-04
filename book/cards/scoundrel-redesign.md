@@ -59,6 +59,7 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S4a | **The Power Basic attack: a word that opens a gap** (way A). The card: **Needling Word**, below. | "Power: A" |
 | S4b | **Every card has Bloodied or Strained entries where they fit** (a reminder of the class rule: the other classes' cards carry them; Chapter 2, Effect Timing: written above the Tiers, the target must already be Bloodied or Strained; after them, it counts once the damage lands). | "And remember, cards should have some strained/bloodied entries." |
 | S4c | **The line on the Basic Attack: kick them while they're down** (way A). Sketch: **Low Blow** (Scoundrel Feature, Passive): "Your [[Basic Attack]] gains, above its Attack line: **Bloodied or Strained:** Dirty Fighting works on this Action even if you have used it this turn." Flavor: "Once they stagger, you stop pretending this is a fair fight." | "A" |
+| S4d | **Needling Word drops [Ranged]** (no Special line; no new trait) and **rolls against the target's Appeal DC** instead of its Ward Defense: "Power vs. Appeal". | "Needling word: Drop it. Also, we might have been underusing a interesting mechanic: why not target the target's Appeal DC with it instead?" |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -186,15 +187,14 @@ Every class has a line on the shared Basic Attack (the Paladin's Sworn Blade: on
 | Card | **Needling Word**, Scoundrel Feature, level 1 |
 | Flavor | You find the sore spot (a debt, a dead brother, a bad knee) and lean on it. |
 | Frequency, cost | At-will, 1 AP |
-| Traits | Power, Ranged, Strike, Scoundrel |
+| Traits | Power, Strike, Scoundrel (no [Ranged]: S4d) |
 | Distance, target | 5 sq.; one creature that can hear you |
-| Attack | Power vs. Ward Defense |
+| Attack | Power vs. Appeal (S4d) |
 | Tier 1 | [R] 1d4! Ps. |
 | Tier 2 | [R] 1d8! Ps; your next [Weapon] Action against the target this turn has 1 Boon. |
 | Tier 3 | [R] 2d6! Ps; your next [Weapon] Action against the target this turn has 1 Boon. |
 | Critical | [R] 1d10! Ps. |
 | Strained (after the Tiers) | On a Tier 2 or 3, it has 2 Boons instead. |
-| Special | This Action isn't Doomed for being Engaged. |
 
 The dice follow the two Power Basic attacks (Harrying Shot 1d4 / 1d8 / 1d12, Drawing Light 1d4 / 1d8 / 2d6; no [Mod], Lucas). **Its siblings, Claude's note:** the Basic Action **Feint** (Round, 1 AP, vs. Mind, no damage: 1 Boon on a Tier 2, 2 on a Tier 3) and **Demoralize** (Vulnerable: Boons for everyone) are the class's other Boon sources from the shared list; Needling Word is At-will and deals damage, Feint gives more Boons and none of its damage. The turn it makes: Needling Word (1 AP) then a Basic Attack flanking (Gang Up) with 2 or 3 Boons to keep or give up. [not priced: S5 prices the whole level 1 turn]
 
@@ -213,3 +213,10 @@ What a scoundrel does that the first three didn't: fights without honor, kicks a
 **Claude's answer: neither; drop [Ranged] from Needling Word** [proposed, to confirm]. Only Drawing Light has the entry today (the book and every card file checked). The Doomed comes from the [Ranged] trait (Chapter 3, "Ranged Combat While Engaged"), and a word is not a shot: Demoralize already targets a creature 5 squares away with no [Ranged] trait (Chapter 7: nothing makes a [Strike] Action need [Melee] or [Ranged]). Without [Ranged], Needling Word needs no Special, and it also loses [Ranged]'s 1 Field Bane against a creature Engaged with someone else, which a taunt should not take. Drawing Light (a cord of light, a real ranged effect) keeps its entry. **A trait is worth it at the third card that is truly [Ranged] and fine when Engaged** (a "Close" or "Point-blank" trait, Chapter 7); not before (rule 6: no new word while the book's words do the job).
 
 The card with it: traits **Power, Strike, Scoundrel**; no Special line.
+
+### Needling Word against Appeal (S4d, Claude's reading)
+
+- **The fit:** Appeal is "presence, how others see you; charm, shame, a curse on your name" (Chapter 5, "The Four Attributes"): a taunt lands on that, not on the magic Ward Defense keeps out. A proud, admired foe shrugs it off; a brute rises to it. It also reads differently from the other two Power Basic attacks (both vs. Ward Defense), and the Attribute DCs were only used by the shared Basic Actions (Demoralize, Feint, Shove, Trip, Tumble).
+- **The numbers at level 1** [judgment]: the Bestiary's creatures choose each Attribute from −1 to +3, usually +3 or +4 in all, so most Appeal DCs are 10 to 12 (the Goblin Sneak 10, the Wolf, the Grave Wisp 11, the Orc Warrior and the Ogre Chieftain 12) against Ward Defenses of 12 to 14 (the Standard's 13). At Power +1: vs. Ward Defense 13, a Tier 2 or 3 (the Boon) 65% and 4.9 damage; vs. Appeal DC 11, 78% and 5.5. **A little better at Stage 0: about +10% on the Boon, +0.5 damage**; no dice changed.
+- **The risk to watch, at later Stages:** a PC's Power Modifier grows (to +4), a Ward Defense grows with the creature's Power Modifier, but an Attribute DC grows only by Stage increases (Chapter 5; Skills' "Saves and Stage increases"). Unless the Bestiary's higher-Stage creatures raise their Attributes (open: `bestiary-design.md`, "Not rebuilt yet: the numbers of Stages 1, 2 and 3 (their Attributes' range ...)"), an attack against an Attribute DC gets easier each Stage. To settle with Stage 1's numbers, not now.
+- **Lucas's wider point ("we might have been underusing"):** other Actions could target an Attribute DC the same way (a Power attack vs. Body to knock back, vs. Mind for an illusion). Not taken up for other classes; noted here.
