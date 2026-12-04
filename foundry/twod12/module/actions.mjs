@@ -768,6 +768,15 @@ export async function useAction(actor, item, opts = {}) {
   let dcInfo = computeDC(item, rollsAtOthers ? (targetToken?.actor ?? null) : actor, preAttr, src);
   // the core rework B11 (book, Chapter 6, Break Free): its Check rolls against the Action DC of what holds the creature (the highest; 13 with none)
   if (basicKey === "breakFree") { const { breakFreeCheck } = await import("./move.mjs"); const bf = breakFreeCheck(actor); dcInfo = { dc: bf.dc, vs: "", defense: "", note: `Action DC of what holds you: ${bf.dc}` }; }
+  // v0.0.655 (the sheets pass; book, Chapter 6, Assess): a skill Check with Mind or Instinct against the creature's Assess DC (13; 16 rare), adding
+  // the user's best points among the skills on its Assess line (assess.mjs assessCheck); no target: DC 13 and a plain Check
+  let assessChk = null;
+  if (basicKey === "assess") {
+    const { assessCheck } = await import("./assess.mjs");
+    assessChk = assessCheck(s, targetToken?.actor?.system ?? null, src.attrKey);
+    Object.assign(src, { mod: assessChk.mod, label: assessChk.label, chip: assessChk.skill ? `${TWOD12.skills[assessChk.skill].label} ${TWOD12.attributes[assessChk.attr]}` : TWOD12.attributes[assessChk.attr] });
+    dcInfo = { dc: assessChk.dc, vs: "", defense: "", note: `Assess DC${targetToken?.actor ? ` (${targetToken.actor.name})` : ""}: ${assessChk.dc}${assessChk.rare ? " (rare)" : ""}` };
+  }
   const previewMod = src.mod;
   // Several targets: one roll for all of them, each calculated on its own (see "Several Targets" in the rules).
   const multi = aimed.length > 1 && previewMod !== null;
@@ -1851,6 +1860,13 @@ export async function useAction(actor, item, opts = {}) {
         await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-masks-theater", `<b>Feint</b> (Tier ${h.tier}): <b>${esc(actor.name)}</b> — ${what}.`, "fxm") });
       } catch (e) { console.warn("twod12 | Feint", e); }
     }
+  }
+  // v0.0.655 (Assess): a Tier 2 or 3 picks the groups; the card goes to the whole table and the encounter keeps what is known (assess.mjs)
+  if (basicKey === "assess" && chk) {
+    try {
+      const tA = targets[0]?.uuid ? await fromUuid(targets[0].uuid).then(d => (d?.documentName === "Actor" ? d : d?.actor ?? null)).catch(() => null) : null;
+      await (await import("./assess.mjs")).assessAfterRoll(actor, tA, Number(chk.tier) || 1, { label: assessChk?.label ?? "Check", total: chk.total, dc: assessChk?.dc ?? 13 });
+    } catch (e) { console.warn("twod12 | Assess", e); }
   }
   // v0.0.224: Break Free. Pack TALENTS-PT (book, Break Free, 2026-11-20): it rolls a Body or Instinct Check (the higher) against the Action DC of
   // what holds you; meeting it ends Immobilized (and Grabbed, linked to it: conditions.mjs); below it, you stay Immobilized

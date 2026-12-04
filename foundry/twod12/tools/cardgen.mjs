@@ -40,6 +40,7 @@ export function vsKey(vs) {
   const t = String(vs ?? "").trim();
   if (!t || /^(AD|WD)$/i.test(t) || /^DC\s*\d+$/i.test(t)) return "";
   if (/^Action DC$/i.test(t)) return "action";   // the core rework B11: Break Free's Check
+  if (/^Assess DC$/i.test(t)) return "assess";   // v0.0.655: Assess's Check (the creature's Assess DC: 13, 16 rare)
   if (/\(the one used to roll\)/i.test(t) || /\bor\b/i.test(t)) return "roll";
   const m = t.match(/^(\w+)(?:\s+Save)?$/);
   if (m && ATTRS.includes(m[1].toLowerCase())) return m[1].toLowerCase();

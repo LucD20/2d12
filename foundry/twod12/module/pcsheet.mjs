@@ -2,6 +2,7 @@
 // pcModel(sheet, ctx) reads the actor and the context the sheet already built (_sheetModel: granted tickets, conditions, effects, gear) and returns
 // the template's `pc` object. The pure rules (sections, Defenses, Save DCs, Down state...) are in sheetmodel.mjs (tests t212).
 import { MINION_TICKS } from "./roundrules.mjs";   // v0.0.585: a Minion's default ticks
+import { assessLines } from "./assess.mjs";   // v0.0.655: the stat block's Assess and Common knowledge lines
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
 import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, npcRoleRow, stageOf } from "./config.mjs";
@@ -719,7 +720,7 @@ export function statBlockHtml(a, sysCard) {
     return `<b>${esc(i.name)}</b> (${esc(cost)}${f ? `, ${esc(TWOD12.frequencies[f])}` : ""})${line ? `: ${esc(line)}` : ""}`;
   });
   return sysCard({ title: a.name, lead: `${esc(s.roleLabel ?? "")} \u00b7 CV ${esc(s.cv ?? "")} \u00b7 Stage ${esc(s.stage ?? 0)}`,
-    text: [`${s.isMinion ? `${s.ticksMax} ticks` : `Health ${s.pool} (Vigor ${s.bdt}, Resolve ${s.mdt})`} \u00b7 AD ${s.armorDC} \u00b7 WD ${s.wardDC} \u00b7 Speed ${s.moveSpeed ?? s.speed}`, ...(dl.length ? [esc(dl.map(damageLineName).join(" \u00b7 "))] : []), `Senses: ${esc(chips)}`, ...acts].join("<br>") });
+    text: [`${s.isMinion ? `${s.ticksMax} ticks` : `Health ${s.pool} (Vigor ${s.bdt}, Resolve ${s.mdt})`} \u00b7 AD ${s.armorDC} \u00b7 WD ${s.wardDC} \u00b7 Speed ${s.moveSpeed ?? s.speed}`, ...(dl.length ? [esc(dl.map(damageLineName).join(" \u00b7 "))] : []), `Senses: ${esc(chips)}`, ...assessLines(s), ...acts].join("<br>") });
 }
 
 /** Pure (v0.0.455, group 3): the Build tab's Stage band: the Stage, its levels, when the next one comes, the ladder of the 15 levels in their four

@@ -66,6 +66,7 @@ import { hearInfo } from "./senses.mjs";   // v0.0.317: why a token hears (or no
 import { registerLightLabel, registerLightTool, sliderInfo } from "./lightlabel.mjs";
 import { registerDamageReport } from "./damagelog.mjs";
 import { registerEncounterLog } from "./enclog.mjs";
+import { registerAssessSocket } from "./assess.mjs";   // v0.0.655 (Assess): the GM writes what a player learned
 import { updateUseButtons, useGrant, registerGrantCardHooks } from "./freeuse.mjs";
 import { registerVersionTabs } from "./preview.mjs";
 import { registerCarousel, renderCarousel } from "./carousel.mjs";
@@ -533,6 +534,7 @@ Hooks.once("ready", async () => {
   registerDeadHooks();
   registerDamageReport();
   registerEncounterLog();   // v0.0.223
+  registerAssessSocket();   // v0.0.655
   setupPanel();
 });
 

@@ -36,6 +36,15 @@ const weaponTraits = sortObj({ barehanded: "Barehanded", firearm: "Firearm", lig
 
 export const TWOD12 = {
   attributes: { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
+  // v0.0.655 (the sheets pass, Assess; book, Chapter 11, The Skills): the twelve skills, each with its two Attributes (the book's order)
+  skills: {
+    athletics: { label: "Athletics", attrs: ["body", "instinct"] }, survival: { label: "Survival", attrs: ["body", "instinct"] },
+    craft: { label: "Craft", attrs: ["mind", "body"] }, medicine: { label: "Medicine", attrs: ["mind", "body"] },
+    intimidation: { label: "Intimidation", attrs: ["appeal", "body"] }, performance: { label: "Performance", attrs: ["appeal", "body"] },
+    perception: { label: "Perception", attrs: ["mind", "instinct"] }, arcana: { label: "Arcana", attrs: ["mind", "instinct"] },
+    religion: { label: "Religion", attrs: ["mind", "appeal"] }, persuasion: { label: "Persuasion", attrs: ["mind", "appeal"] },
+    insight: { label: "Insight", attrs: ["instinct", "appeal"] }, stealth: { label: "Stealth", attrs: ["instinct", "appeal"] }
+  },
   actionTraits,
   weaponTraits,
   // v0.0.343 (book, Chapter 15, Weapon Groups): the eight groups, and each weapon of the book's tables in its group (Mastery: 1 per group an encounter)
@@ -205,7 +214,7 @@ export const TWOD12 = {
     { key: "attack", label: "Attack", names: ["Basic Attack", "Weapon Attack", "Charge", "Fists", "Reload"] },
     { key: "movement", label: "Movement", names: ["Advance", "Evade", "Tumble", "Sneak", "Crawl", "Stand", "Break Free"] },
     { key: "control", label: "Control", names: ["Shove", "Trip", "Haul", "Relocate", "Demoralize", "Feint"] },
-    { key: "utility", label: "Utility", names: ["Steel Yourself", "Tend", "Aid", "Hide", "Seek", "Point Out", "Interact", "Shake Off", "Regrip", "Release", "Lean", "Leaning"] }   // v0.0.513: the Hide package
+    { key: "utility", label: "Utility", names: ["Steel Yourself", "Tend", "Aid", "Hide", "Seek", "Point Out", "Assess", "Interact", "Shake Off", "Regrip", "Release", "Lean", "Leaning"] }   // v0.0.513: the Hide package
   ],
   // v0.0.514 (Lucas on v0.0.513: "The Basic tab on the HUD is very cluttered, lets try to make 5 columns ... aiming to keep the same amount of actions per
   // column"): the HUD's Basic tab in five groups of five or six (the sheet keeps basicGroups); a Basic Action in none goes to the last one
@@ -214,7 +223,7 @@ export const TWOD12 = {
     { key: "movement", label: "Movement", names: ["Advance", "Evade", "Tumble", "Crawl", "Stand", "Break Free"] },
     { key: "control", label: "Control", names: ["Shove", "Trip", "Haul", "Relocate", "Demoralize", "Feint"] },
     { key: "stealth", label: "Stealth", names: ["Hide", "Sneak", "Seek", "Point Out", "Lean", "Leaning"] },
-    { key: "utility", label: "Utility", names: ["Steel Yourself", "Tend", "Aid", "Interact", "Shake Off"] }
+    { key: "utility", label: "Utility", names: ["Steel Yourself", "Tend", "Aid", "Interact", "Shake Off", "Assess"] }
   ],
   // v0.0.189 (Lucas, after Draw Steel's Codex): how much of a card Foundry does for you, as a chip on the card. "" shows nothing.
   // v0.0.355 (PACK ACTION-SHEET; the audit's D21, D22): the highest Escalation, read by the Action sheet's Escalation field and a rule's "Works"
@@ -346,7 +355,7 @@ export const TWOD12 = {
   pcDamageVsDefense: { 11: 27.0, 12: 25.2, 13: 23.3, 14: 21.3, 15: 19.2, 16: 17.3 },
   cardColors: { weapon: "#d6b53f", default: "#9c9c9c" },
   movementActions: { walk: "Walk", fly: "Fly", swim: "Swim", climb: "Climb", crawl: "Crawl", burrow: "Burrow" },
-  vsChoices: { "": "None (DC 13)", armor: "Armor Defense", ward: "Ward Defense", action: "The Action DC of what holds you (Break Free)", roll: "The attribute rolled (Body or Instinct...)", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
+  vsChoices: { "": "None (DC 13)", armor: "Armor Defense", ward: "Ward Defense", action: "The Action DC of what holds you (Break Free)", assess: "The creature's Assess DC (Assess)", roll: "The attribute rolled (Body or Instinct...)", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
   // Collision when Pushed: unused squares of the push x damage per square (Body). A wall hurts the pushed creature; a creature hurts both.
   collision: { wall: 2, creature: 1 },
   baseDC: 13,
@@ -733,6 +742,7 @@ export const checkAttr = (d, attrs = null, pref = "") => {
 export function vsText(d, { src = null, fists = false, rolls = null } = {}) {
   if (d?.traits?.has?.("save") && d?.vs && d.vs !== "roll") return `${TWOD12.attributes[d.vs] ?? d.vs} Save`;   // a Save Action: "Instinct Save"
   if (d?.vs === "action") return "Action DC";   // the core rework B11: Break Free's Check
+  if (d?.vs === "assess") return "Assess DC";   // v0.0.655: the creature's Assess DC (13, 16 rare)
   if (d?.vs === "roll") return ATTR_KEYS.filter(k => d.traits?.has?.(k)).map(k => TWOD12.attributes[k]).join(" or ") || "the attribute rolled";
   if (d?.vs === "armor") return "AD";   // v0.0.613 (B15): the card names its Defense (Heartfire: Power vs. Armor Defense)
   if (d?.vs === "ward") return "WD";

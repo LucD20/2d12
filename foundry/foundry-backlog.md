@@ -1,6 +1,6 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.654** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.655** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 ## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.653 (2026-12-04; 5 passed, 2 notes)
@@ -86,7 +86,7 @@ Lucas's answers (2026-12-04, all the plan's defaults): `checkwindow.mjs` later, 
 
 ## ASSESS (2026-12-04; the card and its rules: `book/rules-backlog.md`, the Assess item; with the Skills and Folk pass)
 
-- [ ] The Basic Action Assess (1 AP, At-will, [Instinct] [Mind] [Subtle]; a skill Check with Mind or Instinct vs DC 13 / 16; Tier 2 one group, Tier 3 two: Hurts, Guard, Weak spot, Danger) into the book's Chapter 6 and Foundry together; every NPC stat block gets an **Assess** line (its skill; "rare" for DC 16) and a **Common knowledge** line; what is learned shows to every player for every creature of the same name in the encounter (the NPC sheet or HUD reveals that group).
+- [x] **(v0.0.655: `module/assess.mjs`; the card in `book/cards/basic-actions.json` and Chapter 6; `system.skills` on every creature, `system.assess` and `system.commonKnowledge` on an NPC, on the posted stat block; the encounter's flag `assess.<name>`; t429. Left for item 5, the NPC Builder: editing an NPC's Assess and Common knowledge on its sheet; the player-side HUD reveal: the chat card tells the table for now)** The Basic Action Assess (1 AP, At-will, [Instinct] [Mind] [Subtle]; a skill Check with Mind or Instinct vs DC 13 / 16; Tier 2 one group, Tier 3 two: Hurts, Guard, Weak spot, Danger) into the book's Chapter 6 and Foundry together; every NPC stat block gets an **Assess** line (its skill; "rare" for DC 16) and a **Common knowledge** line; what is learned shows to every player for every creature of the same name in the encounter (the NPC sheet or HUD reveals that group).
 
 ## SENSES AND SLEEPING (2026-12-03; the book: Chapter 3 "Rules Every Sense Follows", Chapter 4 Unconscious; `book/rules-backlog.md`, "SENSES")
 

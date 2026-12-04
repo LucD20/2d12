@@ -31,6 +31,21 @@ differ):
 
 ## The roll dialog
 
+### assess-roll · v0.0.655 · Assess an enemy: the Check and the groups
+Rev: 1
+Do: With **Aveline (level 1)**, target an **Orc Warrior** and use Assess (Basic Actions, Utility). Roll; on a Tier 2 or 3, pick the group(s). Then use Assess on a **Grave Wisp**.
+Expect: The roll dialog reads "Survival Mind Check" (or Instinct, the higher; the other Roll button rolls the other) against DC 13 (Assess DC). On a Tier 2 a pick window offers Hurts, Guard, Weak spot and Danger (one pick; two on a Tier 3). An "Assess" card in the chat tells the table what was learned (the Orc's AD 13 and WD 13, its lowest Attribute DC Mind DC 10, or Danger: Cleaving Arc). Against the Grave Wisp the skill is Religion and Hurts reads "Resist 3 Psychic, Weak 3 Holy, Immune Cold". On a Tier 1: "No effect", no pick.
+
+### assess-known · v0.0.655 · What is known holds for every creature of that name
+Rev: 1
+Do: In a combat with two **Orc Warriors**, have **Aveline (level 1)** Assess the first and pick Guard; then have **Durgan (level 1)** Assess the second (as a player if you can).
+Expect: Guard isn't offered the second time. Danger, picked twice, names a different Action each time (Cleaving Arc, then the next; an Action the orcs already used in the encounter is skipped).
+
+### assess-statblock · v0.0.655 · The stat block's Assess and Common knowledge lines
+Rev: 1
+Do: Open the **Ogre Chieftain**'s sheet and post its stat block.
+Expect: The card has "Assess: Survival with Mind or Instinct, DC 13" and "Common knowledge: An ogre throws anything it can lift, its own goblins included."
+
 ### rd-line-click · v0.0.654 · Click anywhere on a line; an off line is struck
 Rev: 1
 Do: Give **Aveline (level 1)** Daunted from an **Orc Warrior** she can see; roll her Appeal Check from her sheet. Click Daunted's description text (not the box); click it again. Open Smite on the **Orc Warrior** with **Kaela (level 1)** and do the same on a line there; on a line with a long text, click its "more", then "less".

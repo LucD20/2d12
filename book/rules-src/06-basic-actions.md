@@ -7,6 +7,8 @@ Every creature can use these Actions, except that an NPC has no Basic Attack car
 
 @@CARD:Aid@@
 
+@@CARD:Assess@@
+
 @@CARD:Basic Attack@@
 
 @@CARD:Break Free@@

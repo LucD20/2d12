@@ -467,7 +467,7 @@ const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "cus
   const n = "Goblin Sneak", shiv = npcWeapon(n, "shiv: melee, pierce, 0/1d4/1d6", "icons/svg/dagger.svg");
   npc({ name: n, img: "systems/twod12/art/npcs/goblin-sneak.png", role: "minion", weaponAttribute: "instinct", speed: 6, ratings: TYPED,
     custom: { body: 0, mind: 0, appeal: -1, instinct: 2, bodyHealth: 0, mindHealth: 0, weapon: 2, power: 2 }, armorDef: 13, wardDef: 12,
-    sys: { ticks: 3, tags: ["goblin"] }, extra: [shiv] });
+    sys: { ticks: 3, tags: ["goblin"], assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>Goblins come in packs, and one that goes down only makes the rest angrier.</p>" }, extra: [shiv] });
 }
 {
   const n = "Bandit Thug", club = npcWeapon(n, "cudgel: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
@@ -485,7 +485,7 @@ const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "cus
   npc({ name: n, img: "systems/twod12/art/npcs/orc-warrior.png", role: "standard", weaponAttribute: "body",
     ratings: TYPED,   // the Bestiary's rebuild: its Modifiers typed too (+2 / +2, every rank's)
     custom: { body: 2, mind: -1, appeal: 1, instinct: 1, bodyHealth: 31, mindHealth: 19, weapon: 2, power: 2 }, armorDef: 13, wardDef: 13,
-    extra: [axe, jav] });
+    extra: [axe, jav], sys: { assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>Orcs fight harder once they bleed.</p>" } });   // v0.0.655 (Assess): every stat block has an Assess and a Common knowledge line (book, Chapter 14)
 }
 // The Bestiary's rebuild (2026-11-25; book/cards/grave-wisp-redesign.md): the Grave Wisp, the first Grunt: Health 24 (Vigor 9, Resolve 15) since v0.0.542 (22: 8 / 14 from v0.0.527; 18: 6 / 12 before), Armor
 // Defense 12, Ward Defense 14, Weapon and Power +2, Mind +2, Instinct +1, Appeal 0, Body -1, Speed 6, Resistance Psychic 3, Weakness Holy 3,
@@ -493,7 +493,7 @@ const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "cus
 {
   npc({ name: "Grave Wisp", img: "systems/twod12/art/npcs/grave-wisp.png", role: "grunt", weaponAttribute: "instinct", powerAttribute: "mind", modLead: "power", speed: 6, ratings: TYPED,
     custom: { body: -1, mind: 2, appeal: 0, instinct: 1, bodyHealth: 9, mindHealth: 15, weapon: 2, power: 2 }, armorDef: 12, wardDef: 14,
-    sys: { dmgMods: "Resistance Psychic 3, Weakness Holy 3, Immunity Cold" } });
+    sys: { dmgMods: "Resistance Psychic 3, Weakness Holy 3, Immunity Cold", assess: { skills: ["religion"], dc: 13 }, commonKnowledge: "<p>Holy things burn the restless dead.</p>" } });
 }
 // The Bestiary's rebuild (2026-11-25; book/cards/ogre-chieftain-redesign.md): the Ogre Chieftain, the first Elite: Health 99 (Vigor 61, Resolve 38) since v0.0.542 (90: 55 / 35 from v0.0.527; 72: 44 / 28 before),
 // Armor Defense 14, Ward Defense 12, Weapon and Power +2, Body +3, Instinct +1, Appeal +1, Mind -1, Large (4), Reach 2, Steadiness 1, Speed 5, Tag
@@ -503,7 +503,7 @@ const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "cus
   const n = "Ogre Chieftain", club = npcWeapon(n, "club: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
   npc({ name: n, img: "systems/twod12/art/npcs/ogre-chieftain.png", role: "elite", weaponAttribute: "body", speed: 5, size: 4, ratings: TYPED,
     custom: { body: 3, mind: -1, appeal: 1, instinct: 1, bodyHealth: 61, mindHealth: 38, weapon: 2, power: 2 }, armorDef: 14, wardDef: 12,
-    sys: { reachBase: 2, steadiness: 1, tags: ["ogre"] }, extra: [club] });
+    sys: { reachBase: 2, steadiness: 1, tags: ["ogre"], assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>An ogre throws anything it can lift, its own goblins included.</p>" }, extra: [club] });
 }
 actors.forEach(a => { a.system.level = 1; });
 
