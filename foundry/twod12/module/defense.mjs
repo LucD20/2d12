@@ -125,5 +125,7 @@ export function computeDC(item, targetActor, rolledAttr = "", src = null) {
   dc += bonus.total;
   for (const p of bonus.parts) bits.push(`${sign(p.bonus)} ${p.name}`);
   const untrained = def.type !== "vs" && !!t.armorUntrained;
-  return { dc, vs: def.type === "vs" ? def.key : "", defense: def.type, untrained, note: `${label} (${targetActor.name}): ${bits.length > 1 ? `${bits.join(" ")} = ` : ""}${dc}${untrained ? " \u00b7 untrained armor: Favored" : ""}` };
+  // v0.0.648 (the roll dialog, option D, step 4): the parts as a list too, the Effects' apart (the dialog's Defense group draws them; they add up to dc)
+  const parts = bits.slice(0, bits.length - bonus.parts.length), effects = bonus.parts.map(p => ({ name: p.name, v: Number(p.bonus) || 0 }));
+  return { dc, vs: def.type === "vs" ? def.key : "", defense: def.type, untrained, parts, effects, note: `${label} (${targetActor.name}): ${bits.length > 1 ? `${bits.join(" ")} = ` : ""}${dc}${untrained ? " \u00b7 untrained armor: Favored" : ""}` };
 }

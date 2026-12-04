@@ -63,7 +63,7 @@ Designer: odds and force a Tier: true | off: false
 forced Tier 3 sent: 3
 --- accessibility: real buttons, aria
 chip body aria-pressed: true | fold aria-expanded: true | no div with data-act: true
-creature lines aria-expanded: 3 | remove labels: true | n/a body disabled: true
+creature lines aria-expanded: 6 | remove labels: true | n/a body disabled: true
 no radius above 6px in the block: true
 one tooltip only (no title attributes): true
 --- v0.0.293: averages and chances under each Tier (the setting: everyone / GM only / hidden)

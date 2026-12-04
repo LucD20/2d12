@@ -51,7 +51,7 @@ export const QUICK_LABEL = { boon: "Boon", bane: "Bane", fav: "Favored", doom: "
 
 /** A new, empty state. */
 export const newState = (inp, old = null) => ({ ap: old?.ap ?? inp.ap ?? inp.versions?.[0]?.ap, toggled: { ...(old?.toggled ?? {}) }, manual: JSON.parse(JSON.stringify(old?.manual ?? {})),
-  fold: { ...(old?.fold ?? {}) }, open: { ...(old?.open ?? {}) }, removed: [...(old?.removed ?? [])], rollMode: old?.rollMode ?? inp.rollMode ?? "publicroll", forceTier: old?.forceTier ?? 0 });
+  fold: { ...(old?.fold ?? {}) }, more: { ...(old?.more ?? {}) }, open: { ...(old?.open ?? {}) }, removed: [...(old?.removed ?? [])], rollMode: old?.rollMode ?? inp.rollMode ?? "publicroll", forceTier: old?.forceTier ?? 0 });
 
 /** A click on a quick button: one more step (Boon ×2, +2, Empowered 2); Favored and Doomed once only. */
 export function addManual(st, scope, kind) {
@@ -531,7 +531,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
       const baseV = C.base && Object.keys(C.added ?? {}).length ? (inp.versions ?? []).find(o => Number(o.ap) === Number(C.base)) : null;
       const segKey = (l, s) => `${l.pool}|${s.t}|${s.sub ?? ""}`;
       const tierText = n => {
-        const tags = [...tierTags(inp, st, n), ...reloadTag(inp, st, v.tiers?.[n])];
+        const tags = [...tierTags(inp, st, n), ...reloadTag(inp, st, v.tiers?.[n]), ...(v.diceBy?.tiers?.includes(n) ? [{ tag: "d8", label: v.diceBy.name }] : [])];   // v0.0.648: the dice rule's tag
         const lines = poolLines(v.tiers?.[n], []);
         const had = baseV && C.added?.[n] ? new Set(poolLines(baseV.tiers?.[n], []).flatMap(l => l.segs.map(s => segKey(l, s)))) : null;
         const hadR = had ? new Set(baseV.tiers?.[n]?.riders ?? []) : null;
@@ -569,7 +569,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
     const stats = tierStats(inp, st, v), can = inp.canForce && !inp.save;
     const name = (n, label) => (can ? `<button type="button" class="rd-tforce" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">${label}</button>` : label);
     const tierText = n => {
-      const tags = [...tierTags(inp, st, n), ...reloadTag(inp, st, v.tiers?.[n])];
+      const tags = [...tierTags(inp, st, n), ...reloadTag(inp, st, v.tiers?.[n]), ...(v.diceBy?.tiers?.includes(n) ? [{ tag: "d8", label: v.diceBy.name }] : [])];   // v0.0.648: the dice rule's tag
       const lines = poolLines(v.tiers?.[n], []);
       const dmg = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(s => `${esc(s.t)}${s.sub ? ` <b class="rd-sub" style="${subStyle(s.sub)}">${esc(s.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> ');
       const bon = tags.map(c => ` <span class="rdc-chg">${esc(c.tag)} ${esc(c.label)}</span>`).join("");
@@ -639,6 +639,7 @@ export function lineOf(c, st, less = {}, save = false) {
   return { id: c.id, state, amount, cls, name, where: c.where ?? "", lasts: c.lasts ?? "", text };
 }
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const tierWords = t => (t.length === 3 ? "Tiers 1, 2 and 3" : t.length === 2 ? `Tiers ${t[0]} and ${t[1]}` : `Tier ${t[0]}`);
 /** A folded group's sum: "2 Boons − 1 Bane = +1, Flat −1, Favored". */
 const bbShort = k => [k.boons || k.banes ? `${plural(k.boons, "Boon")} − ${plural(k.banes, "Bane")} = ${k.bbAdd < 0 ? "−" : "+"}${Math.abs(k.bbAdd)}` : "no Boons or Banes",
   k.flat ? `Flat ${k.flat < 0 ? "−" : "+"}${Math.abs(k.flat)}` : "", k.cancel ? "Favored and Doomed cancel" : k.state === "favored" ? "Favored" : k.state === "doomed" ? "Doomed" : ""].filter(Boolean).join(", ");
@@ -675,11 +676,25 @@ export function ledger(inp, st) {
   } else if (save && named.length) out.push({ id: "each", title: "Their Saves", openText: "", foldText: named.map(c => `${c.name}: ${inp.save.label} ${inp.save.dc}`).join(" · "), lines: [],
     subs: named.map(c => ({ uuid: c.uuid, name: c.name, img: c.img ?? "", def: `${inp.save.label} ${inp.save.dc}`, lines: [] })) });
   const dmg = all.filter(inDamage).map(c => lineOf(c, st, less, save)), emp = !!st.manual?.shared?.emp;
-  const dmgOn = dmg.filter(l => l.state === "on").map(l => `${l.amount ? `${l.amount} ` : ""}${l.name}`);
+  // v0.0.648 (step 4): a dice rule that really changes the dice here (actions.mjs partsFor compares them): a fixed line, and a tag on its Tiers
+  const by = v?.diceBy;
+  if (by) dmg.unshift({ id: "dice:by", state: "fixed", amount: "d8 dice", cls: "dmg", name: by.name, where: `on ${by.target}`, lasts: "",
+    text: `${by.name === "Judged" ? `You Judged ${by.target}: it counts as Profane for you, so` : `${by.target} is Profane, so`} this Action's d6s are d8s against it (${tierWords(by.tiers)}).` });
+  const dmgOn = dmg.filter(l => l.state === "on" || l.state === "fixed").map(l => (l.id === "dice:by" ? `${l.amount} (${l.name})` : `${l.amount ? `${l.amount} ` : ""}${l.name}`));
   out.push({ id: "dmg", title: "The damage", openText: "", foldText: [...dmgOn, ...(emp ? ["Empowered, by hand"] : [])].join(", ") || "nothing changes it", add: addRow(st, "shared", ["emp"]), lines: dmg, empty: "Nothing changes the damage." });
-  if (!save && named.length) out.push({ id: "def", title: named.length === 1 ? `${named[0].name}'s ${DEF_NAME[named[0].def] ?? named[0].def}` : "The targets' Defenses", openText: "",
-    foldText: named.length === 1 ? "no Effect changes it" : "no Effect changes them", right: inp.hideDef ? "?" : named.length === 1 ? String(named[0].dc) : named.map(c => `${c.name} ${c.dc}`).join(" · "), lines: [], empty: `No Effect changes ${named.length === 1 ? "it" : "them"}.` });
-  for (const g of out) g.open = opened(g.id);
+  // v0.0.648 (step 4): the Defense's parts (defense.mjs computeDC), fixed lines; the Effects that change it apart, so the fold says which
+  if (!save && named.length) {
+    const partLines = c => [...(c.dcParts ?? []).map((t, i) => ({ id: `dc:${c.uuid}:${i}`, state: "fixed", amount: String(t).match(/^[+−-]?\s*\d+/)?.[0].replace(/\s+/g, "") ?? "", cls: "", name: String(t).replace(/^[+−-]?\s*\d+\s*/, "").replace(/^\((.*)\)$/, "$1") || "Base", where: "", lasts: "", text: "" })),
+      ...(c.dcFx ?? []).map((f, i) => ({ id: `dcfx:${c.uuid}:${i}`, state: "fixed", amount: `${f.v < 0 ? "−" : "+"}${Math.abs(f.v)}`, cls: f.v < 0 ? "down" : "up", name: f.name, where: `on ${c.name}`, lasts: "", text: "" }))];
+    const fxNames = c => (c.dcFx ?? []).map(f => `${f.v < 0 ? "−" : "+"}${Math.abs(f.v)} ${f.name}`).join(", ");
+    const one = named.length === 1 ? named[0] : null, hide = !!inp.hideDef;
+    out.push({ id: "def", title: one ? `${one.name}'s ${DEF_NAME[one.def] ?? one.def}` : "The targets' Defenses", openText: "",
+      foldText: hide ? "hidden by the GM" : one ? fxNames(one) || "no Effect changes it" : named.map(c => fxNames(c) ? `${c.name}: ${fxNames(c)}` : "").filter(Boolean).join(" · ") || "no Effect changes them",
+      right: hide ? "?" : one ? String(one.dc) : named.map(c => `${c.name} ${c.dc}`).join(" · "),
+      lines: hide || !one ? [] : partLines(one), subs: hide || one ? [] : named.map(c => ({ uuid: c.uuid, name: c.name, img: c.img ?? "", def: `${c.def} ${c.dc}`, lines: partLines(c) })),
+      empty: hide ? "Hidden by the GM." : `No Effect changes ${one ? "it" : "them"}.` });
+  }
+  for (const g of out) { g.open = opened(g.id); for (const l of [...g.lines, ...(g.subs ?? []).flatMap(x => x.lines)]) l.more = !!st.more?.[l.id]; }
   return out;
 }
 const addRowHtml = a => (a ? `<div class="rd-addrow" role="group" aria-label="Add by hand">${a.buttons.map(b => {
@@ -691,7 +706,7 @@ const addRowHtml = a => (a ? `<div class="rd-addrow" role="group" aria-label="Ad
 const lineHtml = l => {
   const live = ["on", "off", "choice", "less"].includes(l.state), tag = live ? "button" : "div", word = l.state === "choice" ? " · your choice" : l.state === "off" ? " · off" : "";
   const where = [l.where, l.lasts].filter(Boolean).join(" · ");
-  return `<div class="rd-line ${l.state}"><${tag}${live ? ` type="button" data-act="chip" data-id="${esc(l.id)}" aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2">${esc(l.text)}</span>` : ""}</div>`;
+  return `<div class="rd-line ${l.state}"><${tag}${live ? ` type="button" data-act="chip" data-id="${esc(l.id)}" aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2${l.more ? " open" : ""}" data-more="${esc(l.id)}"><span class="rd-l2in">${esc(l.text)}</span><span class="rd-more" aria-hidden="true">more</span></span>` : ""}</div>`;
 };
 export function ledgerHtml(inp, st) {
   return ledger(inp, st).map(g => {

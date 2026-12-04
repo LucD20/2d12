@@ -25,6 +25,12 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     const key = document.activeElement && content.contains(document.activeElement) ? keyOf(document.activeElement) : "", scroll = content.querySelector(".rd-body")?.scrollTop ?? 0;
     content.replaceChildren(result);
     const body = content.querySelector(".rd-body"); if (body) body.scrollTop = scroll;
+    // v0.0.648 (option D, step 4): a description taller than its 2 lines fades with "more" and opens on a click (a click again folds it)
+    for (const d of content.querySelectorAll(".rd-l2")) {
+      const open = d.classList.contains("open"), inner = d.firstElementChild, cut = !open && inner.scrollHeight > inner.clientHeight + 1;
+      d.classList.toggle("cut", cut);
+      if (cut || open) { d.setAttribute("role", "button"); d.tabIndex = 0; d.setAttribute("aria-expanded", String(open)); }
+    }
     if (key) content.querySelector(key)?.focus({ preventScroll: true });
   }
 
@@ -45,6 +51,8 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     });
     el.addEventListener("change", ev => { const f = ev.target.closest("[data-field]"); if (f) { this.st[f.dataset.field] = f.value; if (f.dataset.field === "noTargetDc") this.render(); } });   // v0.0.340: the odds follow the typed DC
     el.addEventListener("keydown", ev => {
+      const mk = ev.target.closest?.(".rd-l2[role=button]");
+      if (mk && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); this.st.more ??= {}; this.st.more[mk.dataset.more] = !this.st.more[mk.dataset.more]; this.render(); return; }
       if (ev.key === "Enter" && !ev.target.closest("select, textarea") && !(ev.target.closest("button") && ev.target.closest("button").dataset.act !== "roll")) { ev.preventDefault(); this._roll(); }
       else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); this.close(); }
     });
@@ -71,6 +79,8 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
   }
 
   _click(ev) {
+    const more = ev.target.closest(".rd-l2.cut, .rd-l2.open");
+    if (more) { ev.preventDefault(); const k = more.dataset.more; this.st.more ??= {}; this.st.more[k] = !this.st.more[k]; return this.render(); }
     // v0.0.335 (Lucas: "clicking on the tier should be anywhere in the tier"): a Tier row of the table forces that result (GM), as its name's button does
     const row = ev.target.closest("tr[data-force], .rdc-l[data-force]");   // v0.0.400: the card's Tier lines too
     if (row && !ev.target.closest("button, a, [data-tooltip] button")) { ev.preventDefault(); const t = Number(row.dataset.force); this.st.forceTier = Number(this.st.forceTier) === t ? 0 : t; return this.render(); }
@@ -123,9 +133,9 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
 
 /** A selector for the focused control, to give the focus back after a redraw. */
 const keyOf = el => {
-  const b = el.closest("[data-act], [data-field]");
+  const b = el.closest("[data-act], [data-field], [data-more]");
   if (!b) return "";
-  const at = ["data-act", "data-id", "data-ap", "data-k", "data-scope", "data-key", "data-uuid", "data-t", "data-field"].filter(k => b.hasAttribute(k)).map(k => `[${k}="${CSS.escape(b.getAttribute(k))}"]`).join("");
+  const at = ["data-act", "data-id", "data-ap", "data-k", "data-scope", "data-key", "data-uuid", "data-t", "data-field", "data-more"].filter(k => b.hasAttribute(k)).map(k => `[${k}="${CSS.escape(b.getAttribute(k))}"]`).join("");
   return at;
 };
 

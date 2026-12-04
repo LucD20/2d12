@@ -7,4 +7,4 @@ a Weapon Strike (the filter doesn't answer): {"release":0,"heat":0,"name":""} | 
 Stoked this turn: released, no heat: {"release":2,"heat":0,"name":"Stoke"} | the Tiers' dice before rolling (v0.0.616): {"1":["2d8! Fi (Stoke (2d8!))"],"2":["2d8! Fi (Stoke (2d8!))"],"3":["2d8! Fi (Stoke (2d8!))"]} | a creature without the Feature: {"release":0,"heat":0}
 --- the Tier lines (actions.mjs attackModelParts, as the roll dialog and the card call it)
 Tier 1: 1d6! Fi + 2 Fi | Tier 2: 1d8! Fi + 2 Fi + 2d6! Fi | Tier 3: 2d8! Fi + 2 Fi + 2d6! Fi
-the roll dialog and the card both take them: 2 | read before the card is built: true
+the roll dialog and the card both take them: 3 | read before the card is built: true

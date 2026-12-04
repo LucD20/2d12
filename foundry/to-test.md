@@ -36,6 +36,16 @@ Expect: The Charge's box shows its title with "3 to 4 sq., then 1A", then the ta
 
 ## The roll dialog
 
+### rd-damage-lines · v0.0.648 · Judged's d8s and the Defense's parts in the dialog
+Rev: 1
+Do: With **Aveline (level 1)**, Judge an **Orc Warrior**, then open Smite on it. Look at "The damage" folded, then open it and the Orc Warrior's Defense group.
+Expect: Folded, "The damage" reads "d8 dice (Judged)"; open, Judged is a fixed line "on Orc Warrior" with its sentence, and the card's Tier lines with Smite dice carry "d8 Judged". The Defense group lists its parts (the base and the armor) and adds up to the number on its right.
+
+### rd-more · v0.0.648 · A long description fades and opens
+Rev: 1
+Do: With **Aveline (level 1)**, open Smite on an **Orc Warrior** while an Effect with a long sentence is on her (or on the orc); open the group it is in.
+Expect: Its description stops at 2 lines, fading, with "more" at the end; a click opens it whole, a click again folds it. Nothing else moves.
+
 ### rd-ledger · v0.0.647 · The ledger: groups that fold, a line a rule
 Rev: 1
 Do: With **Sylwen (level 1)**, knock an **Orc Warrior** Prone behind Medium cover at long range, then open Quick Shots on it. Open "The roll".

@@ -3,7 +3,7 @@ import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from ".
 import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
-import { ruledDice, isProfaneFor } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
+import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { basicLineRules, lineState, spendDeCount, reactionGuardRules, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation } from "./escalation.mjs";
@@ -1039,7 +1039,15 @@ export async function useAction(actor, item, opts = {}) {
       const cardCtx = { item, weapon: pw, isWeapon: modOnWeapon(src, useTraits), attrMode: src.attrMode, attrVal: src.kind ? (Number(src.mod) || 0) : 0 };
       const ruleCtx = v.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: false } : null;   // v0.0.440
       const mk = await attackModelParts({ it, item, version: v, weapon: pw, cardCtx, fxn, fxNames, areaSize: v.areaSize || areaSet?.distance, chip: src.chip, ruleCtx, extraT3: steadyPreview, extraTiers: bloodTiers(bloodPv, v) });   // playtest 24 (heartfire-heat): the heat dice on the Tier lines
-      return { tiers: mk.outcomes, crit: v.critical ? await enrich(v.critical, item) : "", effects: mk.effectsHtml, setup: it.setup ? await enrich(setupFor(it.setup, setupDone), item) : "" };
+      // v0.0.648 (the roll dialog, option D, step 4): when a dice rule really changes the dice here (Judged / Profane: d6s become d8s), which Tiers
+      // it changes: the same parts without it, compared Tier by Tier; the dialog draws a line under "The damage" and a tag on those Tiers
+      let diceBy = null;
+      if (ruleCtx?.profane) {
+        const mk0 = await attackModelParts({ it, item, version: v, weapon: pw, cardCtx, fxn, fxNames, areaSize: v.areaSize || areaSet?.distance, chip: src.chip, ruleCtx: { ...ruleCtx, profane: false }, extraT3: steadyPreview, extraTiers: bloodTiers(bloodPv, v) });
+        const changed = [1, 2, 3].filter(n => JSON.stringify(mk.outcomes?.[n] ?? null) !== JSON.stringify(mk0.outcomes?.[n] ?? null));
+        if (changed.length) diceBy = { name: isJudgedBy(actor, targetToken) ? "Judged" : "Profane", target: targetToken.name, tiers: changed };
+      }
+      return { tiers: mk.outcomes, crit: v.critical ? await enrich(v.critical, item) : "", effects: mk.effectsHtml, diceBy, setup: it.setup ? await enrich(setupFor(it.setup, setupDone), item) : "" };
     };
     const inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps, bonusSeen, usesReload,
       saveAct, setupPending: setupLater && hasSetupMove, notices: [...extraNotices], warns: dlgWarns, opts, dcInfo, seen, seenWhy, mine, unseenYou, untrainedTarget, outOfRange, talentMods: talentModsFor(actor, item), partsFor });

@@ -17,6 +17,22 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "rd-damage-lines",
+     "v": "v0.0.648",
+     "title": "Judged's d8s and the Defense's parts in the dialog",
+     "do": "With **Aveline (level 1)**, Judge an **Orc Warrior**, then open Smite on it. Look at \"The damage\" folded, then open it and the Orc Warrior's Defense group.",
+     "expect": "Folded, \"The damage\" reads \"d8 dice (Judged)\"; open, Judged is a fixed line \"on Orc Warrior\" with its sentence, and the card's Tier lines with Smite dice carry \"d8 Judged\". The Defense group lists its parts (the base and the armor) and adds up to the number on its right.",
+     "rev": 1
+    },
+    {
+     "id": "rd-more",
+     "v": "v0.0.648",
+     "title": "A long description fades and opens",
+     "do": "With **Aveline (level 1)**, open Smite on an **Orc Warrior** while an Effect with a long sentence is on her (or on the orc); open the group it is in.",
+     "expect": "Its description stops at 2 lines, fading, with \"more\" at the end; a click opens it whole, a click again folds it. Nothing else moves.",
+     "rev": 1
+    },
+    {
      "id": "rd-ledger",
      "v": "v0.0.647",
      "title": "The ledger: groups that fold, a line a rule",
