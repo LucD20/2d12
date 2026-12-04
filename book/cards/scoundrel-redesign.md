@@ -68,6 +68,9 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S5e | **Which threshold a line reads:** normally the one the card's main damage does not drive; the Scoundrel may read the one it drives, evaluated "really really carefully" (`creating-features.md`, "Which threshold a card's line reads"). | "Normally, an action shouldnt have the strained if its main damage (the highest) is the one who drives it towards it [...] but scoundrel is the class that takes advantage, a bit rules bending." |
 | S1d | **Dirty Fighting is once per round** (replaces "once a turn"): once per turn-cycle, Chapter 2's Round (02-turns, Frequency, "Round": "once per turn-cycle, not once per round number [...] A card that says 'once a round' [...] means the same"). It resets when your turn starts, so it works on a [Weapon] Reaction too, but a use between your turns is the one you didn't spend on your own turn. Low Blow reads "a second time this round"; Take the Opening loses its Effect line (S6). | "Change dirty fighting to 'once per round', this already means you can only use once per round-cycle" |
 | S6b | **Riled N is the angry foe's condition**, Claude's wording (below). For Chapter 8 with Heckle. And **Sickened is to be split** (`rules-backlog.md`, "CONDITIONS"): today's Body and Instinct Saves Banes are renamed **Winded** ("Winded is good"), without the potion ban; Sickened comes back later as a unique "can't eat or drink" condition. | "Riled is good, and we should likely change the Sickened condition, removing the prevention of potions, changing the name to fit best" |
+| S5f | **Stifled is retired; Staggered takes its job** as Staggered (X): X is Reactions, a trait or a Frequency. Claude's defaults: X is always written ("Staggered (Reactions)" for today's Staggered, 4 card files to rename); a Staggered with another X is a separate condition, and several are written together ("Staggered (Reactions, Round)"). Cheap Distraction now reads so. | "what about we retire Stifled, and keep Staggered as the Stifled? It sounds better." |
+| S6c | **Riled lowers the Attributes:** "Riled always has a value, such as Riled 1. Your Mind and Appeal are lower by that value, for everything they set" (Checks, Saves, Attribute DCs, Attribute Actions, the Dying and Shattered Tables; Stage increases count, then the value comes off). Replaces the Boons-and-Banes draft. **Not taken: a Bane that lowers a number** (Claude's advice): a Bane would then mean two things, one that cancels and has a cap, one that doesn't; the book already says "reduced by the value" (Exhausted's Speed and Resolve). | "You reduce your Mind and Appeal by the value. This reduces the check, actions, etc right?" |
+| S6d | **Heckle is D, with one guard:** "That Action is Doomed against one of its targets, your choice, and the target is Riled 1 (1 round)." The guard (Claude's): against one target, so an Area or a Save Action isn't Doomed against every creature in it (on a Save Action, that one creature's Save is Favored: Chapter 1, turned around). | "D seems good, but make sure it isnt too strong." |
 | S6a | **The Hallmark Reactions' brief:** no hit-and-Evade (that is the later Rogue's). The Scoundrel takes the opening when someone else hits the target, and taunts a foe as it acts; the taunt can lower the foe's Mind and Appeal DCs and the rolls it makes with them ("because they are angry"). | "lets not do hit and evade, thats the rogue, scoundrel is more someone hits the target, you take the opening opportunity to attack them, you taunt them as they do something, etc. Taunt I dont mean the condition only, we can do something that reduces their Mind and Appeal [...] plus any abilities they use with those." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
@@ -287,8 +290,8 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | Attack | Arms vs. Armor Defense |
 | 2 AP: Tier 1 | [V] 1d4! + [Mod]. |
 | 2 AP: Tier 2 | [V] 1[W] + 1[D] + [Mod]; Staggered (1 round). |
-| 2 AP: Tier 3 | [V] 2[W] + [Mod]; Staggered and Stifled (Round) (1 round). |
-| Bloodied (above the Tiers, S5e) | On a Tier 2, it is Stifled (Round) too. |
+| 2 AP: Tier 3 | [V] 2[W] + [Mod]; Staggered (Reactions, Round) (1 round). |
+| Bloodied (above the Tiers, S5e) | On a Tier 2, it is Staggered (Round) too. |
 | 3 AP | As the 2 AP Version, and the next attack an ally makes against the target this round has 1 Boon. |
 
 **Their damage** [judgment] (the placeholder Dagger, Arms +2, AD 13): Get Under Its Skin about 9.6 (part Resolve), Cheap Distraction about 10.2 (all Vigor).
@@ -315,9 +318,11 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 
 ## S6: the Hallmark Reactions (brief decided, S6a; Claude's drafts)
 
-### A new condition for the angry foe (decided: Riled, S6b)
+### A new condition for the angry foe (decided: Riled, S6b; its wording S6c)
 
-> **Riled** always has a value, such as **Riled 1**. Actions against your Mind DC or your Appeal DC gain that many Boons, and your Mind and Appeal Rolls (Checks, Saves and Attribute Actions) take that many Banes.
+> **Riled** always has a value, such as **Riled 1**. Your Mind and Appeal are lower by that value, for everything they set.
+
+(The first draft, kept as history: "Actions against your Mind DC or your Appeal DC gain that many Boons, and your Mind and Appeal Rolls take that many Banes.")
 
 - **Why Boons and Banes, not a lower DC:** the book already lowers a creature by Boons (Vulnerable N: Boons on every Action against it) and a roll by Banes (Sickened N: Banes on Body and Instinct Saves); a moving DC would be a second way to say the same thing. Riled is Vulnerable narrowed to Mind and Appeal, plus Sickened's twin on the other two Attributes, in one condition (the twin the conditions research asked for: `rules-backlog.md`, "CONDITIONS").
 - **What it feeds:** Needling Word (vs. Appeal), the shared Feint (vs. Mind) and Demoralize (vs. Appeal) gain the Boons; a Riled creature's own Feint, Demoralize and Mind or Appeal Saves take the Banes. Its Boons are unnamed, as Vulnerable's.
@@ -348,7 +353,7 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | Traits | Scoundrel |
 | Interrupt | The target would use a Round or Encounter Action. |
 | Distance, target | 5 squares; one creature that can hear you |
-| Effect | That Action takes 1 Bane, and the target is Riled 1 (1 round). |
+| Effect | That Action is Doomed against one of its targets, your choice, and the target is Riled 1 (1 round) (S6d). |
 
 **Take the Opening's Effect line is gone (S1d):** Dirty Fighting is once per round now, and it already works on any [Weapon] Action, a Reaction included. The opening spends the round's one use: if you used it on your own turn, the opening goes without it. Holding it back for an ally's blow is now a choice on your turn.
 
@@ -367,6 +372,8 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 - **C. Damage and the Bane, Riled dropped.** About 4.8; but three things in one Reaction, and the brief's "reduces their Mind and Appeal" would leave the card.
 
 **More Banes or Doomed? (Lucas, 2026-12-04: "What about more banes? or doomed?")** Priced on a foe's +4 attack vs. AD 13 (Tier 2 8, Tier 3 12: 8.1 a use): 1 Bane saves 0.6, 2 Banes 1.3, 3 Banes 2.0, **Doomed 2.8** (its hit chance falls from 83% to 60%, its Tier 3 from 37% to 13%, and no Doubles). A Round or Encounter Action hits harder and carries a Tier 3 rider, so scale by about 1.5 [judgment]: 2 Banes about 2, 3 Banes about 3, **Doomed about 4.2**, plus Riled 1. Banes also cancel against the foe's Boons and meet the cap of 4; Doomed does neither. **Claude's pick changes to D: "That Action is Doomed, and the target is Riled 1 (1 round)."** About 4.5 to 5, level with Take the Opening; its worth grows with the size of the move it spoils (what "taunt them as they do something" asks), not with the Scoundrel's numbers; one main thing, one rider. On a Save Action it turns around: the targets' Saves are Favored (Chapter 1).
+
+**Is D too strong? (S6d)** Against one target, D is level with the other classes' Reactions: Doomed saves about 2.8 on a +4 attack, about 4.2 on a bigger Round or Encounter Action [judgment ×1.5], plus Riled 1; Rebuke is [R] 1d6! (4.2) plus Pressed 1, Shield of Faith halves one [Strike] (about 4) plus Taunted, Take the Opening 4.7 to 7.7. Where it would be too strong: an Area or a Save Action with several targets, where Doomed would count against each (Chapter 1, Several Targets: each target has its own Doomed): three targets, about 12 [judgment]. Hence the guard, one target. Watched at playtest: it fires most rounds (a foe with a Round Action uses one each turn), where Take the Opening fires once or twice an encounter [not measured]; the Scoundrel has one Reaction a round, so it is Heckle by default and Take the Opening when it comes, which is the class norm (Rebuke and Shield of Faith fire as often).
 
 **Analysis (Claude's, short):**
 - **The triggers are rare on purpose (rule 16).** "An ally hits a creature near you" would fire most rounds; the moment a foe crosses Bloodied or Strained comes at most twice a creature, and the Scoundrel's whole kit reads those thresholds (S4b, S5e). Heckle answers the foe's big move (a Round or Encounter Action), not every swing. [not priced: the ruler's `reactions.md` measures movement triggers, not these; to count from the playtest logs]
