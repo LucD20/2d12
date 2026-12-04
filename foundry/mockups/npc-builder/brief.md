@@ -110,3 +110,13 @@ Both: the pick window for "+ Add" (an Action, a Reaction, a Feature), the Immune
 7. **Danger's order on a tie** (two 1 AP Basic attacks and a 1R Reaction): the stat block's order assumed; does a Reaction come before a Basic attack?
 8. **Does the stat block the players see carry the Assess answers**, or only the GM's? (Both mockups print them for the GM.)
 9. **A or B's ratings control:** A names the rating (Low / Moderate / High) and shows the number on the line; B shows the three numbers. They can be swapped between the layouts.
+
+## Lucas's answers on the remake (2026-12-04; no new mockup: "Just two things")
+
+- **Assess:** allows **several skills** and a **custom DC** (not only 13 / 16 rare).
+- **Common knowledge:** a **Markdown field**: shown formatted (easy to read, fits long text), click to edit, like a rich text box.
+1. A typed (non-preset) value **moves the CV** on the presets' slope: yes.
+2. **Damage presets: neither** rewrite the cards nor fill fields: "basic actions are created by hand, these are just guidance and can actually be removed. To create actions, people need to check the book, it is more a creative process than math." The Basic attack's dice rows go. [Claude's reading: the Damage row keeps its Low / Moderate / High choice for the CV only, with no dice.]
+3. Vigor / Resolve below a third: **left to the GM, with a small note.**
+4. Attributes outside −1 to +3, Speed outside 3 to 8: **allowed, with a small note.**
+5. The drop line: **kept.**
