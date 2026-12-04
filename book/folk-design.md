@@ -68,3 +68,7 @@ Started 2026-12-03 (Lucas: "lets go to Folk"). One decision at a time; every dec
 **All three Folk drafted (2026-12-04):** Dwarf: Stone Blood, Rooted Line, Stone-Sense. Elf: Light Step, Sharp Eyes, Unbound Mind. Human: Quick Study, Push Through, Never the Same Way Twice. Next: pricing them against the anchor, then the chapter (F6); the Folk Art lists wait for the Arts' anchor (the first skill Art list).
 
 **Never the Same Way Twice, reworded (Lucas, 2026-12-04: "quite ambiguous i think. Lets just do 'Your next action doesnt trigger Reactions'. Done."):** 0 AP · Encounter · **Effect:** your next Action doesn't trigger Reactions.
+
+**Rooted Line, its full card (restated 2026-12-04; the cost was only in the chat):** 0R · Encounter · Interrupt: you or an ally within your Reach would be moved by Forced Movement · You and your allies within your Reach gain +1 Steadiness for 1 round.
+
+**The pricing (2026-12-04, Fable; `cards/folk-analyses.md`):** seven of nine near the anchor; Rooted Line and Push Through under. To Lucas.
