@@ -36,6 +36,11 @@ Expect: The Charge's box shows its title with "3 to 4 sq., then 1A", then the ta
 
 ## The roll dialog
 
+### rd-save-preview · v0.0.645 · A Save Action's preview follows the book
+Rev: 1
+Do: With **Kaela (level 1)**, target a **Goblin Sneak** and open Blood Bloom; press Boon twice, then Favored. Then remove them, press Bane three times; then press Doomed.
+Expect: With Boons and Favored, the bottom bar says nothing about the targets. With three Banes: "→ Targets gain 3 Boons". With Doomed: "→ Targets are Favored" (with the Banes: "→ Targets are Favored and gain 3 Boons"). Roll it: the Goblin Sneak's Save starts with those Boons and Favored.
+
 ### rd-rule-space · v0.0.644 · The line under the card no longer clips what follows
 Rev: 1
 Do: Open **Aveline (level 1)**'s Judge on an Orc Warrior (the "→ Orc Warrior" line); then **Durgan (level 1)**'s Lay On Hands, and Shake Off on a creature with a Lingering Effect.

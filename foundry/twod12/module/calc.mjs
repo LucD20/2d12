@@ -73,6 +73,15 @@ export function bbResolve(boons = 0, banes = 0, favored = false, doomed = false)
   const state = favored && doomed ? "" : favored ? "favored" : doomed ? "doomed" : "";
   return { net, add: Math.max(-BB_MAX, Math.min(BB_MAX, net)), state, five: "", cancel: !!favored && !!doomed };
 }
+/**
+ * v0.0.645 (book, Chapter 1, Save Actions): what a Save Action's user gives each target's Save. Its own Boons don't apply; after cancelling, each
+ * Bane left gives every target 1 Boon (at most 4), and a roll that would be Doomed makes their Saves Favored. Favored and Boons left give nothing.
+ * Read by the roll dialog's preview and by actions.mjs, so the two can't disagree. Returns { boons, favored }.
+ */
+export function saveTurned(boons = 0, banes = 0, favored = false, doomed = false) {
+  const own = bbResolve(boons, banes, favored, doomed);
+  return { boons: Math.max(0, -own.add), favored: own.state === "doomed" };
+}
 /** The roll's state from its own Favored / Doomed and the five b/b (before the core rework; the frozen SIM still uses it): Favored and Doomed together are a normal roll; never Favored (or Doomed) twice. */
 export function rollState(favored = false, doomed = false, five = "") {
   const f = !!favored || five === "favored", d = !!doomed || five === "doomed";

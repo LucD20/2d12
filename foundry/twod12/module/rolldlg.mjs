@@ -16,7 +16,7 @@
 import { EMPOWERED_DIE } from "./roundrules.mjs";   // v0.0.407
 import { esc } from "./util.mjs";
 import { subStyle } from "./chatcards.mjs";   // v0.0.588 (playtest 19: "Ps damage is showing as gold"): each damage type in its own color, as on the chat card
-import { tierProbs, bbCount, bbResolve, BB_NAMES, BB_LIMIT } from "./calc.mjs";
+import { tierProbs, bbCount, bbResolve, saveTurned, BB_NAMES, BB_LIMIT } from "./calc.mjs";
 
 /* ------------------------------------------------------------------ chips */
 /** v0.0.478 (Lucas's checklist, attribute-dc: the dialog read "Body +2 vs Body"; book, Chapter 1, Attribute DCs): an Attribute is rolled against
@@ -168,7 +168,7 @@ export function diceLine(inp, st) {
   const t = c ? creatureCalc(inp, st, c.uuid) : { ...sh, ...bbState(sh) };
   const flat = inp.multi ? sh.flat : t.flat, mod = (Number(inp.roll?.mod) || 0) + flat;
   const names = [inp.roll?.name, flat || (inp.multi ? sh : t).flatSrc.length ? "Flat" : ""].filter(Boolean);
-  return { ...diceText(inp, st), mod, names, boons: t.boons, banes: t.banes, bbNotes: bbNotes(t) };
+  return { ...diceText(inp, st), mod, names, boons: t.boons, banes: t.banes, state: t.state ?? "", bbNotes: bbNotes(t) };   // v0.0.645: state (the footer and the Save preview read it; it was never passed)
 }
 /** The notes for the names past their limit and the five: ["Field Banes 3, limit 2", "5 Boons left: Favored instead"]. */
 // v0.0.536 (book, Chapter 1): no five any more: 5 or more left after cancelling count as 4
@@ -572,13 +572,12 @@ const netBadgeHtml = dl => {
   return ' <span class="rd-net zero">Net 0</span>';
 };
 /** Quiet live translation for Save Action caster modifiers in footer. */
-const saveTranslation = dl => {
-  const net = (dl.boons ?? 0) - (dl.banes ?? 0);
-  if (dl.state === "favored") return "→ Targets are Doomed";
-  if (dl.state === "doomed") return "→ Targets are Favored";
-  if (net > 0) return `→ Targets take ${Math.min(4, net)} Bane${net === 1 ? "" : "s"}`;
-  if (net < 0) return `→ Targets gain ${Math.min(4, -net)} Boon${net === -1 ? "" : "s"}`;
-  return "";
+// v0.0.645 (book, Chapter 1, Save Actions; it said "Targets are Doomed" for a Favored user and "Targets take N Banes" for Boons left): only the
+// Banes left turn around, and a Doomed roll makes their Saves Favored (calc.mjs saveTurned, the one actions.mjs reads)
+export const saveTranslation = dl => {
+  const t = saveTurned(dl.boons ?? 0, dl.banes ?? 0, dl.state === "favored", dl.state === "doomed");
+  const bits = [t.favored ? "are Favored" : "", t.boons ? `gain ${t.boons} Boon${t.boons === 1 ? "" : "s"}` : ""].filter(Boolean);
+  return bits.length ? `→ Targets ${bits.join(" and ")}` : "";
 };
 /** The whole dialog's inner HTML: header (fixed), body (scrolls), Designer footer, bottom bar (fixed). */
 export function dialogHtml(inp, st) {

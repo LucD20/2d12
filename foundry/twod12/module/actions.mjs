@@ -26,7 +26,7 @@ import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo,
 import { spendAP, combatantOf } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, grantMatches, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
-import { tierProbs, topStep, bbCount, bbResolve } from "./calc.mjs";
+import { tierProbs, topStep, bbCount, saveTurned } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat } from "./roundrules.mjs";
 import { bloodOnUse, bloodPreview, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
@@ -1607,9 +1607,10 @@ export async function useAction(actor, item, opts = {}) {
       // the core rework A4 (Lucas, 2026-11-21; book, Chapter 1, Save Actions): the user's own Boons don't apply, its Banes do, turned around: after
       // cancelling the user's Boons and Banes, each Bane left gives every target 1 Boon on its Save (Doomed: 5, their Saves Favored)
       // v0.0.536 (book, Chapter 1, Save Actions): the user's Banes left (at most 4) give that many Boons; the user's Doomed makes their Saves Favored
-      { const own = bbResolve(fxm.boons + manB, fxm.banes + manN, !!fxm.favored || data.favored === "on", !!fxm.doomed || data.doomed === "on"), ub = Math.max(0, -own.add);   // v0.0.537: the dialog's Favored / Doomed (your own Doomed status is its chip) count
+      // v0.0.645: calc.mjs saveTurned, the same function the dialog's preview reads
+      { const own = saveTurned(fxm.boons + manB, fxm.banes + manN, !!fxm.favored || data.favored === "on", !!fxm.doomed || data.doomed === "on"), ub = own.boons;   // v0.0.537: the dialog's Favored / Doomed (your own Doomed status is its chip) count
         if (ub) { cfg.boon = (Number(cfg.boon) || 0) + ub; cfg.userBanes = ub; }
-        if (own.state === "doomed") cfg.userDoomed = true; }
+        if (own.favored) cfg.userDoomed = true; }
       const point = areaOutcome?.point ?? null;
       // v0.0.283 (pack chat-cards): this card becomes the Save card (v0.0.286: several targets too, a row each; an [HT] area's repeat keeps the old card)
       // v0.0.317 (Lucas: "without a target (setting the DC) it uses the old card"): no target is the new card too, empty, with its target button

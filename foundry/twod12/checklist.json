@@ -17,6 +17,14 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "rd-save-preview",
+     "v": "v0.0.645",
+     "title": "A Save Action's preview follows the book",
+     "do": "With **Kaela (level 1)**, target a **Goblin Sneak** and open Blood Bloom; press Boon twice, then Favored. Then remove them, press Bane three times; then press Doomed.",
+     "expect": "With Boons and Favored, the bottom bar says nothing about the targets. With three Banes: \"→ Targets gain 3 Boons\". With Doomed: \"→ Targets are Favored\" (with the Banes: \"→ Targets are Favored and gain 3 Boons\"). Roll it: the Goblin Sneak's Save starts with those Boons and Favored.",
+     "rev": 1
+    },
+    {
      "id": "rd-rule-space",
      "v": "v0.0.644",
      "title": "The line under the card no longer clips what follows",

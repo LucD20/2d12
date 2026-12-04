@@ -30,7 +30,7 @@ Doomed alone: 3d12, lowest 2
 --- Word of Radiance, 3 AP, three creatures (brief 13)
 quick buttons: Boon Bane +1 −1 Empowered | one target: 7
 before Favored / Doomed: {"dice":"2d12","note":""}
-dice line: {"dice":"3d12","note":"3d12: a target is Favored or Doomed","mod":2,"names":["Power"],"boons":0,"banes":1,"bbNotes":[]}
+dice line: {"dice":"3d12","note":"3d12: a target is Favored or Doomed","mod":2,"names":["Power"],"boons":0,"banes":1,"state":"","bbNotes":[]}
 Bandit Thug     first 2 d12      +2 ▲0 ▼1  WD 13  odds T1 35% · T2 42% · T3 20% · Crit 3%
 Grave Wisp      3d12, two highest +2 ▲1 ▼1  WD 13  odds T1 7% · T2 41% · T3 39% · Crit 13%
 Ogre Chieftain  3d12, lowest 2   +2 ▲0 ▼2  WD 14  odds T1 78% · T2 20% · T3 2% · Crit 0%

@@ -1,7 +1,17 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.644** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.645** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
+
+## THE ROLL DIALOG, OPTION D (2026-12-04; Lucas: "All default, go"; the mockup and the plan: `foundry/mockups/pt26/roll-dialog/` (index.html option D, notes.md, build-plan.md))
+Lucas's answers (2026-12-04, all the plan's defaults): `checkwindow.mjs` later, its own pack; a fold remembered; step 5's form approved (`gateWhyNot` + the two opt-in options); one target of several removed by a small "x" beside its name in the result box; two held weapons: one sum row, the main hand's; the Target button in the bottom bar; "Add by hand" under the heading, counted on the button, the total written once; the ladder under the sum row.
+- [x] **(v0.0.645: `calc.mjs saveTurned`, read by `rolldlg.mjs saveTranslation` and `actions.mjs`; the dice line passes its state; t418)** **Step 1: a Save Action's preview says what the book says** (it said "Targets are Doomed" for a Favored user and "Targets take N Banes" for Boons left; only Banes left turn around, Doomed makes their Saves Favored).
+- [ ] **Step 2: the result box and the bottom bar** (the sum row, the Tier bar, the Target button in the bar).
+- [ ] **Step 3: the ledger takes the chips' place** (groups that fold, the five states, the fixed button rows; the "+N off" drawer, the chip strip and the creature lines go).
+- [ ] **Step 4: what changes the damage as lines, the Defense's parts, 2-line descriptions with "more".**
+- [ ] **Step 5: why an Effect doesn't apply** (`fxrules.mjs gateWhyNot`, `rulesOfKind` / `modifierList` opt-in).
+- [ ] **Step 6: a Save Action shows each target's Save before it rolls.**
+- [ ] **Step 7: the cleanup** (dead code and CSS, a fold remembered, STYLE-MAP, the tooltip inventory).
 
 ## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.643 (2026-12-03; all 3 passed)
 - [x] **(v0.0.644: `sitframe.mjs chargeWords` empty when picked; `.twod12-chargebar .lb-text:empty` takes no line)** **The Charge's Situational box is too tall:** remove the "Run straight at it..." sentence so it fits.

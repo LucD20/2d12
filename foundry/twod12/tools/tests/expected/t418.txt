@@ -1,0 +1,10 @@
+--- 1. saveTurned
+2 Boons: {"boons":0,"favored":false} | Favored: {"boons":0,"favored":false} | 3 Banes: {"boons":3,"favored":false} | 1 Boon 3 Banes: {"boons":2,"favored":false} | 7 Banes: {"boons":4,"favored":false}
+Doomed: {"boons":0,"favored":true} | Doomed and 2 Banes: {"boons":2,"favored":true} | Favored and Doomed: {"boons":0,"favored":false}
+--- 2. the preview's words
+2 Boons, Favored: (nothing)
+3 Banes: → Targets gain 3 Boons | 1 Bane: → Targets gain 1 Boon
+Doomed: → Targets are Favored | Doomed, 2 Banes: → Targets are Favored and gain 2 Boons
+--- 3. one function on both sides
+actions.mjs reads saveTurned: true | its Favored: true
+the dialog's dice line passes the state: true
