@@ -121,6 +121,20 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Burning Ground | Gold | its Overcast, Safe included (not usable at rank 1); v0.0.613: its 3 AP Version (a 2 Burst, Difficult Terrain while it burns) runs by itself |
 | Cinder Stride | Silver | v0.0.613: the Trail's Hazardous Terrain and Cinder Mantle run by themselves; its Overcast (Echo, Safe; not usable at rank 1) by hand |
 
+## The folk features (v0.0.658, the sheets pass; `book/cards/stage0/folk.json`; Chapter 11)
+Text first (the plan's phase 3): each is raised one card at a time through EFFECTS-PROTOCOL, with Lucas.
+| Card | Rating | What is by hand |
+|---|---|---|
+| Quick Study (Human) | Bronze | the Assess without its AP; the next roll against the lowest Defense |
+| Push Through (Human) | Bronze | no Reaction prompt; the condition removed by hand |
+| Never the Same Way Twice (Human) | Bronze | the enemies' Reactions are still offered: declined by hand |
+| Stone Blood (Dwarf) | Bronze | no Reaction prompt when you become Bloodied; its Guard 6 is a chip on the card |
+| Rooted Line (Dwarf) | Bronze | no Reaction prompt; the Forced Movement lowered by hand |
+| Stone-Sense (Dwarf) | Bronze | the sense added on the Senses by hand |
+| Light Step (Elf) | Bronze | the Reactions declined and the Difficult Terrain ignored by hand |
+| Sharp Eyes (Elf) | Bronze | Seek used from the Basic Actions; what it finds shared by hand |
+| Unbound Mind (Elf) | Bronze | no Reaction prompt; the Save rolled Favored by hand |
+
 ## Totals
 | | Gold | Silver | Bronze |
 |---|---|---|---|
@@ -130,7 +144,8 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Archer (18; v0.0.535: Hit and Run removed, Snap Shot Silver; v0.0.537: Slip Away Gold) | 11 | 6 | 1 |
 | Playtest Talents (7) | 6 | 1 | 0 |
 | Sorcerer: Fire Bloodline and the first spells (7; v0.0.604) | 5 | 2 | 0 |
-| **All (75)** | **49** | **22** | **4** |
+| Folk features (9; v0.0.658) | 0 | 0 | 9 |
+| **All (84)** | **49** | **22** | **13** |
 
 **The Bronze ones, the first to raise:** Opening Shot (the ally's 1R Weapon Attack as a
 button on the line), Weight of Judgment (a Speed −2 effect on the Judged creature), Interact (the draw / stow / swap as its choices), Hide (waits

@@ -358,7 +358,7 @@ armorDoc("Heavy Armor", "heavy", "Armor 14 (11 + 3). Rare. Needs Heavy Armor Tra
 
 /* ------------------------------------------------------------------ Folk, Classes, Archetypes */
 // Pack R (v0.0.243; book, Folk): vigor / resolve are the Vigor and Resolve bonuses (Dwarf +4 / +1, Elf +1 / +4; the Human's +3 / +2 go where the player chooses: pickHealth).
-// v0.0.657 (the Folk sheet): each folk's Flavor line and Description from Chapter 11 (features: its three cards, once they are cards: phase 3)
+// v0.0.657 (the Folk sheet): each folk's Flavor line and Description from Chapter 11; v0.0.658: its three features (FOLK_FEATURES, set once the cards are built)
 const sp = (name, attrs, pickTwo, vigor, resolve, speed, steadiness = 0, pickHealth = false, flavor = "", description = "") => add("classes", "folk", name, "icons/svg/mystery-man.svg", { attributes: attrs, pickTwo, vigor, resolve, pickHealth, speed, reach: 1, steadiness, flavor, description });   // no Ward value since v0.0.162 (Ward Defense = 11 + Power Modifier)
 sp("Human", { body: 0, mind: 0, appeal: 0, instinct: 0 }, true, 3, 2, 5, 0, true, "The most varied of the folk: no two are built alike, and they are hard to wear down and harder to predict.",
   "<p>You choose the two Attributes and the Health split when you build your character. They can't be changed later.</p>");
@@ -738,6 +738,9 @@ for (const c of ALL_CARDS) {
   for (const a of inlineCards(c)) add("actions", "action", a.name, a.foundry.img ?? "icons/svg/sword.svg", cardSystem(a, resolveRefs), "Inline");   // v0.0.249: the card's inline Actions (Beacon's Step)
 }
 
+// v0.0.658 (the sheets pass, item 2, phase 3; book, Chapter 11): each folk's three features (book/cards/stage0/folk.json, the order of the chapter)
+const FOLK_FEATURES = { Human: ["Quick Study", "Push Through", "Never the Same Way Twice"], Dwarf: ["Stone Blood", "Rooted Line", "Stone-Sense"], Elf: ["Light Step", "Sharp Eyes", "Unbound Mind"] };
+for (const [folk, names] of Object.entries(FOLK_FEATURES)) docs.find(d => d.type === "folk" && d.name === folk).system.features = names.map(n => { const c = CARDS.find(x => x.name === n); if (!c) throw new Error(`${folk}: no card ${n}`); return uuidOf(isAction(c) ? "actions" : "features", n); });
 // v0.0.411 (pack F3): pack R's Paladin and Archer cards (book/cards/paladin.json, archer.json, which the ruler keeps), built as before but kept out
 // of the packs: the tests of the machinery they exercised read them (OLD_CLASS_DOCS; the same shape as docs).
 const { loadCards: loadOldFiles } = await import(new URL("../../../book/cards/load.mjs", import.meta.url).href);
@@ -774,7 +777,7 @@ const pcs = [];
 // v0.0.185: built as the class window would: the class copy records the choices of level 1 (flags classPicks / classAttrs, chosenAttrs) and
 // every item the class gave carries classLevel and classSection (a Talent also its slot), so levelling and re-dropping the class work on them.
 // v0.0.189 (Lucas: "too similar"): picks by level ({ 1: {...}, 2: {...}, 3: {...} }), so a PC can be built at level 3 as the class window would.
-const pc = ({ name, token = "", img, folk, chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon, armor = "", extras = [], health = "", start = "", choices = {}, talents = [] }) => {
+const pc = ({ name, token = "", img, folk, folkFeature = "", chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon, armor = "", extras = [], health = "", start = "", choices = {}, talents = [] }) => {
   const c = docOf("class", cls), lv1 = c.system.levels[0].sections, attrSec = lv1.find(x => x.kind === "attr");
   const byLevel0 = typeof Object.values(picks)[0] === "string" ? { 1: picks } : picks;
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): no Daily Pick in Stage 0 and the Talents set aside: the builds keep their other picks
@@ -785,6 +788,8 @@ const pc = ({ name, token = "", img, folk, chosen, cls, attrs, picks, level = 1,
   const items = [copyDoc(name, "folk", folk, {}, chosen ? { chosen } : {}),
     copyDoc(name, "class", cls, { classPicks, classAttrs: { 1: attrs } }, { chosenA: attrs[0], chosenB: attrs[1], chosenAttrs: attrs, chosenWeapon: "", chosenMagic: "", modPriority: lead })];
   if (!attrSec) throw new Error(`${cls}: no Attribute section at level 1`);
+  // v0.0.658 (Lucas's answer 14): the one folk feature the character has (Chapter 11), as the Folk window grants it
+  if (folkFeature) { const t = lv1Type(folkFeature); if (!docOf("folk", folk).system.features.includes(uuidOf(PACK_OF[t], folkFeature))) throw new Error(`${folkFeature} is not a ${folk} feature`); items.push(copyDoc(name, t, folkFeature, { grantedBy: "folk" })); }
   const give = (n, section, kind, L) => {
     const type = lv1Type(n), it = copyDoc(name, type, n, { classLevel: L, classSection: section, ...(type === "feature" ? { grantedBy: "class", level: L } : {}), ...(kind === "talent" ? { slot: `class:${L}:${section}:0` } : {}) });
     items.push(it);
@@ -824,20 +829,20 @@ const ART = n => `systems/twod12/art/pcs/${n}`;
 // Paladins split the Hallmarks the other way than before (each still has its own Action and Reaction), Sylwen takes Slip Away and the Recurve Bow,
 // and the Attribute increases change. The cards playtest 25 tests stay on a sheet (Binding Light, Quick Shots, Heartfire, Smite).
 // The judging Paladin: Binding Light and Shield of Faith, Appeal and Instinct, Power first; a Longsword and Heavy Armor.
-pc({ name: "Aveline (level 1)", token: "Aveline", img: ART("aveline.png"), folk: "Human", chosen: ["body", "appeal"], cls: "Paladin", attrs: ["appeal", "instinct"], lead: "power", health: "vigor",
+pc({ name: "Aveline (level 1)", token: "Aveline", img: ART("aveline.png"), folk: "Human", folkFeature: "Push Through", chosen: ["body", "appeal"], cls: "Paladin", attrs: ["appeal", "instinct"], lead: "power", health: "vigor",
   picks: { 1: { pal1hall: "Binding Light", pal1react: "Shield of Faith" } }, weapon: "Longsword", armor: "Heavy Armor" });
 // The mending Paladin: Lay On Hands and Rebuke, Body and Mind, Power first; an Arming Sword and Heavy Armor.
-pc({ name: "Durgan (level 1)", token: "Durgan", img: ART("durgan.png"), folk: "Dwarf", cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
+pc({ name: "Durgan (level 1)", token: "Durgan", img: ART("durgan.png"), folk: "Dwarf", folkFeature: "Stone Blood", cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
   picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Rebuke" } }, weapon: "Arming Sword", armor: "Heavy Armor" });
 // The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dagger, Light Armor.
-pc({ name: "Sylwen (level 1)", token: "Sylwen", img: ART("sylwen.webp"), folk: "Elf", cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
+pc({ name: "Sylwen (level 1)", token: "Sylwen", img: ART("sylwen.webp"), folk: "Elf", folkFeature: "Light Step", cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
   picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dagger"]], weapon: "Recurve Bow", armor: "Light Armor" });
 // v0.0.604 (magic's playtest kit, the Sorcerer's record S1 to S21): Kaela, a Human Sorcerer of the Fire Bloodline (only level 1 is written): Heartfire
 // (playtest 25 tests its 1d6!), Fire Bolt and Burning Ground (the only two spells); v0.0.630: Appeal and Body (was Instinct), a Dagger, Light Armor.
 // v0.0.635 (Lucas, the checklist on v0.0.634: "Kaela has more abilities than she should. Change to: Mind/Instinct, Resolve is highest value, Blood
 // Bloom, Fire Bolt, Cinder Stride"): Blood Bloom as her Hallmark, Fire Bolt her one spell pick, Cinder Stride outside the class's list (it is not one of
 // the level 1 picks yet: the class window waits for its remake, Paths and Schools)
-pc({ name: "Kaela (level 1)", token: "Kaela", img: ART("kaela.webp"), folk: "Human", chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
+pc({ name: "Kaela (level 1)", token: "Kaela", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
   picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt"] } }, extras: [["action", "Cinder Stride"]], weapon: "Dagger", armor: "Light Armor" });
 
 const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };

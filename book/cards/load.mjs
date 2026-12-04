@@ -68,7 +68,7 @@ export const FOUNDRY_OVERLAY = { "set-aside/gear.json": { file: "gear.json", dro
   // (the Goblin Sneak's, the Grave Wisp's and the Ogre Chieftain's old cards too, 2026-11-25: the Foundry pass of the four playtest creatures)
   "bestiary.json": { file: "bestiary.json", drop: ["Cleaver", "Brutal Swing", "Avenge Kin", "Rusty Knife", "Dirty Trick", "Chilling Touch", "Dread Whisper", "Club", "Overhead Smash", "Ground Slam", "Rally the Tribe"] } };
 /** The Structure files Foundry reads in the place of the old file's cards (the whole old file leaves Foundry). */
-export const FOUNDRY_STRUCTURE = { "paladin.json": "paladin.json", "archer.json": "archer.json", "sorcerer.json": "sorcerer.json", "spells.json": "spells.json" };   // v0.0.604: the Sorcerer (Fire Bloodline) and the first spells (new files: no old file to replace)   // v0.0.411 (pack F3): the Archer too
+export const FOUNDRY_STRUCTURE = { "paladin.json": "paladin.json", "archer.json": "archer.json", "sorcerer.json": "sorcerer.json", "spells.json": "spells.json", "folk.json": "folk.json" };   // v0.0.658: the folk features (book, Chapter 11)   // v0.0.604: the Sorcerer (Fire Bloodline) and the first spells (new files: no old file to replace)   // v0.0.411 (pack F3): the Archer too
 const costAp = cost => { const m = String(cost ?? "").match(/(\d+)/); return m ? Number(m[1]) : 0; };
 /** The lines of a body ([{ label, text }]) sorted into the old card's fields (pure). */
 export function readBody(lines = []) {

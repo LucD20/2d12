@@ -1,0 +1,208 @@
+{
+ "_about": "The folk features (book, Chapter 11, Folk), three a folk, in the card Structure (book/cards/card-structure.md); decided with Lucas (book/folk-design.md, book/cards/folk-analyses.md). Made cards in Foundry v0.0.658 (the sheets pass, item 2, phase 3): text first, every one Bronze; their automation is card-by-card work through EFFECTS-PROTOCOL.",
+ "structure": 2,
+ "cards": [
+  {
+   "name": "Quick Study",
+   "category": "Human Feature",
+   "level": 1,
+   "flavor": "You've seen enough of their kind to know where it gives.",
+   "frequency": "Encounter",
+   "cost": "0 AP",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "You [[Assess]] one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against the lowest of its [[Defense|Defenses]] instead (its Armor Defense, its Ward Defense and its four [[Attribute DCs]])."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/book.svg",
+    "folder": "Folk",
+    "automation": "bronze",
+    "automationNote": "text only: use Assess (Basic Actions) without paying its AP, then roll your next Action against the lowest Defense by hand."
+   }
+  },
+  {
+   "name": "Push Through",
+   "category": "Human Feature",
+   "level": 1,
+   "flavor": "You've been tired, scared and hurt before. You kept going then, too.",
+   "frequency": "Encounter",
+   "cost": "0R",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed)."
+    },
+    {
+     "label": "Effect",
+     "text": "You don't gain that condition. If you would gain several of them at once, choose one."
+    }
+   ],
+   "target": "You",
+   "foundry": {
+    "img": "icons/svg/upgrade.svg",
+    "folder": "Folk",
+    "automation": "bronze",
+    "automationNote": "text only: no Reaction prompt; remove the condition by hand."
+   }
+  },
+  {
+   "name": "Never the Same Way Twice",
+   "category": "Human Feature",
+   "level": 1,
+   "flavor": "You never do it the way they expect.",
+   "frequency": "Encounter",
+   "cost": "0 AP",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "Your next Action this turn doesn't trigger enemies' [[Reactions]]."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/daze.svg",
+    "folder": "Folk",
+    "automation": "bronze",
+    "automationNote": "text only: the enemies' Reactions are still offered; decline them by hand."
+   }
+  },
+  {
+   "name": "Stone Blood",
+   "category": "Dwarf Feature",
+   "level": 1,
+   "flavor": "You bleed slower than they expect.",
+   "frequency": "Encounter",
+   "cost": "0R",
+   "body": [
+    {
+     "label": "Trigger",
+     "text": "You become [[Bloodied]]."
+    },
+    {
+     "label": "Effect",
+     "text": "You gain [[Guard]] 6."
+    }
+   ],
+   "target": "You",
+   "foundry": {
+    "img": "icons/svg/stone-path.svg",
+    "folder": "Folk",
+    "automation": "bronze",
+    "automationNote": "text only: no Reaction prompt; use it from the sheet when you become Bloodied, and click its Guard 6."
+   }
+  },
+  {
+   "name": "Rooted Line",
+   "category": "Dwarf Feature",
+   "level": 1,
+   "flavor": "Where you stand, the line holds.",
+   "frequency": "Encounter",
+   "cost": "0R",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "A target would be moved by [[Forced Movement]]."
+    },
+    {
+     "label": "Effect",
+     "text": "Each target's [[Steadiness]] increases by 2 (1 round)."
+    }
+   ],
+   "target": "You and each ally within your Reach",
+   "foundry": {
+    "img": "icons/svg/anchor.svg",
+    "folder": "Folk",
+    "automation": "bronze",
+    "automationNote": "text only: no Reaction prompt; lower the Forced Movement by hand."
+   }
+  },
+  {
+   "name": "Stone-Sense",
+   "category": "Dwarf Feature",
+   "level": 1,
+   "flavor": "The ground tells you who walks on it.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "You have **Lesser Tremorsense (4 sq.):** you perceive creatures within 4 squares as Obscured, if they are on [[Rules Every Sense Follows|your ground]] and no thick wall is between you. Like every sense, it never ends Hide (see [[Rules Every Sense Follows]])."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/terror.svg",
+    "folder": "Folk",
+    "automation": "bronze",
+    "automationNote": "text only: add the sense on the character's Senses by hand."
+   }
+  },
+  {
+   "name": "Light Step",
+   "category": "Elf Feature",
+   "level": 1,
+   "flavor": "You cross ground others stumble over, and nobody quite catches you.",
+   "frequency": "Encounter",
+   "cost": "0 AP",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "Until the end of your turn, your Advances don't trigger enemies' [[Reactions]] and ignore [[Difficult Terrain]]."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/wingfoot.svg",
+    "folder": "Folk",
+    "automation": "bronze",
+    "automationNote": "text only: decline the Reactions and move through Difficult Terrain by hand."
+   }
+  },
+  {
+   "name": "Sharp Eyes",
+   "category": "Elf Feature",
+   "level": 1,
+   "flavor": "Nothing moves at the edge of your sight without you knowing.",
+   "frequency": "Encounter",
+   "cost": "1 AP",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "You [[Seek]] (1A). For each creature that Seek lets you perceive better, every ally within 10 squares who can see or hear you perceives that creature as well as you now do, never better than their own senses allow. This lasts as long as [[Point Out]]'s would (see [[Hide]])."
+    }
+   ],
+   "traits": [
+    "subtle"
+   ],
+   "foundry": {
+    "img": "icons/svg/eye.svg",
+    "folder": "Folk",
+    "automation": "bronze",
+    "automationNote": "text only: use Seek (Basic Actions); share what it finds with the allies by hand."
+   }
+  },
+  {
+   "name": "Unbound Mind",
+   "category": "Elf Feature",
+   "level": 1,
+   "flavor": "Your blood remembers older magic, and does not bow to it.",
+   "frequency": "Encounter",
+   "cost": "0R",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "You would make a Save against a [Magical] Action (every [[Spells|spell]] is one)."
+    },
+    {
+     "label": "Effect",
+     "text": "That Save is [[Favored and Doomed Rolls|Favored]]."
+    }
+   ],
+   "target": "You",
+   "foundry": {
+    "img": "icons/svg/aura.svg",
+    "folder": "Folk",
+    "automation": "bronze",
+    "automationNote": "text only: no Reaction prompt; roll the Save Favored by hand."
+   }
+  }
+ ]
+}

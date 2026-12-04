@@ -23,6 +23,11 @@ differ):
 
 ## Characters and sheets
 
+### folk-cards · v0.0.658 · The folk features are cards
+Rev: 1
+Do: Open the **Elf** from the compendium "Classes and Folk" and click each of its three rows; then open **Durgan (level 1)**'s sheet and find Stone Blood; use it from the sheet.
+Expect: Light Step, Sharp Eyes and Unbound Mind, each its card beside the list as the Folk chapter prints it (Frequency · cost, Flavor, its lines; Bronze). Durgan has Stone Blood (a 0R Reaction, Encounter); using it posts its card with a Guard 6 chip that gives him Guard 6. **Aveline (level 1)** has Push Through, **Sylwen (level 1)** Light Step, **Kaela (level 1)** Never the Same Way Twice.
+
 ### folk-sheet-read · v0.0.657 · The Folk sheet reads like the book
 Rev: 1
 Do: Open the **Dwarf** from the compendium "Classes and Folk" (locked); switch its three tabs. Then open the Folk on **Durgan (level 1)**'s Build tab.

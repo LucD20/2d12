@@ -6,7 +6,7 @@ Paladin: no Escalation lists: true | sections: 1: Attribute increases, Features,
 Archer: no Escalation lists: true | sections: 1: Attribute increases, Features, Hallmark Action, Hallmark Reaction, Skill Talent | 2: Escalation Hook, Encounter Pick, Talent | 3: Skill Talent | 4: Stage Talent
   no removed section id: true
 --- the pregens (the sheets)
-Aveline (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Thwart Cut
-Durgan (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Seizing Cut
-Sylwen (level 1): level 1 | nothing removed: true | picks: 1: arc1hall,arc1react | Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot
-Kaela (level 1): level 1 | nothing removed: true | picks: 1: sor1hall,sor1spells | Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride
+Aveline (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Push Through, Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Thwart Cut
+Durgan (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Stone Blood, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Seizing Cut
+Sylwen (level 1): level 1 | nothing removed: true | picks: 1: arc1hall,arc1react | Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot
+Kaela (level 1): level 1 | nothing removed: true | picks: 1: sor1hall,sor1spells | Never the Same Way Twice, Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride
