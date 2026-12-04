@@ -64,6 +64,7 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S5a | **The Hallmark Actions' brief:** the Scoundrel is an annoying foe that makes the enemy angry and distracted, not a slip-and-strike skirmisher (B "stay or slip" set aside). | "Scoundrel in my eyes is more like an annoying foe than a quick slip and attack, one that makes you agry, distracted." |
 | S5b | **The pairing: Anger and Distraction.** Anger's tool is **Taunted with a value** (Taunted 2 or 3, or Taunted 3 Fading), a rule change proposed for Chapter 8 (`rules-backlog.md`, "CONDITIONS"); Distraction's is **Staggered** (no Reactions), and perhaps the "which Actions" condition if he takes it. | "I think Taunted should have a value, so we can give Taunted 2-3, Taunted 3 that ticks down (forgot the name). Staggered is also good.." |
 | S5c | **The "which Actions" condition is Stifled (X)** (one condition with a parameter: a trait, a Frequency or Reactions); Taunted takes a value (its Banes unnamed, Claude's default). Both for Chapter 8 with the first card that uses them. | "Good, but is barred a good name?", "Lets go with stified" |
+| S5d | **Get Under Its Skin's Tier 3 is Taunted 2 (Fading) with [R] 1d10 Ps**, so its Strained line (+1, at most 3) still raises the best result; the rule goes into `creating-features.md` ("A line that raises a value has room on every Tier"). **The two cards' damage differs:** Get Under Its Skin keeps the weapon hit plus a Psychic die (Resolve: it drives the foe toward Strained, which its own line reads); Cheap Distraction becomes all Vigor, a cheap shot (1[W] + 1[D] on Tier 2, 2[W] on Tier 3, no Psychic die: it drives the foe toward Bloodied, which its own line reads). | "Get Under Its Skin: T3 should be Taunted 2, maybe do 1d10 instead of 1d8, so Strained works for it as well; nothing is worse than having an ability not triggering at the highest possible result. Add this to the card building [...] Both actions are good but too similar: same extra damage dice, same damage." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -267,7 +268,7 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | Attack | Arms vs. Armor Defense |
 | 2 AP: Tier 1 | [R] 1d6 Ps; Taunted 1 by you (1 round). |
 | 2 AP: Tier 2 | [V] 1[W] + [Mod] + [R] 1d6 Ps; Taunted 2 by you (1 round). |
-| 2 AP: Tier 3 | [V] 1[W] + [Mod] + [R] 1d8 Ps; Taunted 3 by you (Fading). |
+| 2 AP: Tier 3 | [V] 1[W] + [Mod] + [R] 1d10 Ps; Taunted 2 by you (Fading). |
 | Strained (after the Tiers) | The Taunted's value is 1 higher (at most 3). |
 | 3 AP | As the 2 AP Version, and the target's next [Strike] Action against you takes 1 Bane (1 round): blind with anger. |
 
@@ -280,15 +281,17 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | Traits | Arms, Melee, Strike, Weapon, Scoundrel |
 | Distance, target | Weapon; one creature |
 | Attack | Arms vs. Armor Defense |
-| 2 AP: Tier 1 | [R] 1d6 Ps. |
-| 2 AP: Tier 2 | [V] 1[W] + [Mod] + [R] 1d6 Ps; Staggered (1 round). |
-| 2 AP: Tier 3 | [V] 1[W] + [Mod] + [R] 1d8 Ps; Staggered and Stifled (Round) (1 round). |
+| 2 AP: Tier 1 | [V] 1d4! + [Mod]. |
+| 2 AP: Tier 2 | [V] 1[W] + 1[D] + [Mod]; Staggered (1 round). |
+| 2 AP: Tier 3 | [V] 2[W] + [Mod]; Staggered and Stifled (Round) (1 round). |
 | Bloodied (after the Tiers) | On a Tier 2, it is Stifled (Round) too. |
 | 3 AP | As the 2 AP Version, and the next attack an ally makes against the target this round has 1 Boon. |
+
+**Their damage** [judgment] (the placeholder Dagger, Arms +2, AD 13): Get Under Its Skin about 9.6 (part Resolve), Cheap Distraction about 10.2 (all Vigor).
 
 **Analysis (Claude's, short; the full pricing with S6):**
 - **The pair (rule 19):** one shape pulls the foe onto the Scoundrel (Anger: its Actions against anyone else take 1 to 3 Banes), the other dulls it for the whole party (Distraction: no Reactions, then no Round Actions: its big move is gone). Same size, same cost.
 - **The engine's choice now has teeth:** the condition lives on Tier 3 (Taunted 3 Fading; Staggered and Stifled), so a Boon kept is a Tier 3 bought.
 - **Prices** [not priced; judgment]: the weapon hit and its die match Binding Light; Taunted 2 to 3 and Staggered plus Stifled (Round) are judged near Immobilized (1 round), Binding Light's. Stifled (Round) against a creature whose best Action is a Round Action is the strongest line here; against one that only has At-will Actions it does nothing (as Immobilized against an archer).
-- **Strained and Bloodied lines:** Anger grows against a Strained foe (the engine's [R] dice make them); Distraction against a Bloodied one.
+- **Strained and Bloodied lines:** Anger deals Resolve and grows against a Strained foe; Distraction deals Vigor and grows against a Bloodied one: each card feeds its own line (S5d).
 - **Rules touched:** Taunted with a value and Stifled (Chapter 8, with these cards); a card names two conditions on Distraction's Tier 3 (the archived budget's "at most one condition a card"; Claude's judgment that a pair of small locks is one effect).

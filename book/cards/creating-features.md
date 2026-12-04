@@ -32,3 +32,14 @@ Cards carry Bloodied or Strained lines where they fit. Where a line is written d
 ## Limits on a repeatable bonus (Lucas, 2026-12-04, on the Scoundrel's Low Blow: "THe way its written, it feels like it can be used non stop")
 
 A line that lets a once-a-turn effect happen again says how often in its own words: a number a turn and, where it fits, never twice on the same creature.
+
+## A line that raises a value has room on every Tier (Lucas, 2026-12-04, on Get Under Its Skin)
+
+Lucas: "nothing is worse than having an ability not triggering at the highest possible result."
+
+- **A conditional line must still do something on the best roll.** When a Bloodied, Strained or other line raises a value (a condition's number, a die, a distance) and the value has a cap, write each Tier below the cap, so the line improves the Tier 3 too. Taunted's cap is 3: a Tier 3 of Taunted 3 with a "+1, at most 3" line would make the best roll the one result where the line does nothing. So the Tier 3 writes Taunted 2 and gets its edge another way (a bigger die, a longer duration: Fading).
+- **The test, for every card:** read the line against the Tier 3. If it changes nothing there, lower the Tier 3's value and pay it back in something else.
+
+## Siblings differ in what they deal, not only in what they do (Lucas, 2026-12-04: "too similar: same extra damage dice, same damage")
+
+Two cards offered as a pair (a Hallmark of 2, an Encounter Pick of 2) differ in their damage too: a different pool, die or shape, matched to what the card is about, never the same damage lines with a different rider. Where the class has Bloodied and Strained lines, each card can feed its own (Vigor toward Bloodied, Resolve toward Strained).
