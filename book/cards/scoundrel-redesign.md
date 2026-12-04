@@ -58,6 +58,7 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S1c | **The engine's dice are [R] Psychic:** each Boon given up deals [R] 1d4! Ps more (not the weapon's Vigor subtype). The cut is ordinary; the damage it adds is to the foe's nerve. The Scoundrel's [Weapon] Actions so deal two pools, as Smite does ([V] and [R]); the engine's dice drive a foe toward **Strained**, which the class's Strained lines read. | "I think scouldrels extra damage should be [R] psychic as well" |
 | S4a | **The Power Basic attack: a word that opens a gap** (way A). The card: **Needling Word**, below. | "Power: A" |
 | S4b | **Every card has Bloodied or Strained entries where they fit** (a reminder of the class rule: the other classes' cards carry them; Chapter 2, Effect Timing: written above the Tiers, the target must already be Bloodied or Strained; after them, it counts once the damage lands). | "And remember, cards should have some strained/bloodied entries." |
+| S4c | **The line on the Basic Attack: kick them while they're down** (way A). Sketch: **Low Blow** (Scoundrel Feature, Passive): "Your [[Basic Attack]] gains, above its Attack line: **Bloodied or Strained:** Dirty Fighting works on this Action even if you have used it this turn." Flavor: "Once they stagger, you stop pretending this is a fair fight." | "A" |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -164,7 +165,7 @@ The first Feature is the engine (S1, "Dirty Fighting" as a sketch). The second i
 
 The ones left for later cards: where its debuffs come from (S5), the dodge (S6).
 
-## S4: the two Basic attack cards (S4a decided: Needling Word; the line on the Basic Attack reopened)
+## S4: the two Basic attack cards (decided: Needling Word and Low Blow)
 
 Every class has a line on the shared Basic Attack (the Paladin's Sworn Blade: on a Strained target, Slide it 1; the Archer's Steady Draw) and its own Power Basic attack (Power vs. Ward Defense, [R] damage with no [Mod], a rider on Tier 2 or 3: the Paladin's Drawing Light pulls; the Archer's Harrying Shot Daunts). Health has two pools: Vigor ([V], Bloodied) and Resolve ([R], Strained).
 
@@ -206,3 +207,9 @@ What a scoundrel does that the first three didn't: fights without honor, kicks a
 - **C. Light fingers.** Bloodied (after the Tiers): on a Tier 3, you take an item the target holds in one hand (not a Barehanded weapon) into your free hand, or knock it 1 square away. The thief; it needs the book's first rule for disarming (no word for it yet: the least ambiguity), and a free hand.
 
 **The ones looked at and left, with the reason:** Prone on a Bloodied target (the Basic Action Trip already does it); Pressed (a Bane on its Strikes: weaker than B, which aims it); Dazed (AP loss on the common attack: too strong for At-will); Vulnerable (Demoralize's); Daunted of you (pushes the foe away from a frontliner); Hindered or Slowed (the first B, "didn't fit").
+
+### The Engaged exception (Lucas, 2026-12-04: "This is the second action with that special entry, worth creating a trait just for that or is it ok for now?")
+
+**Claude's answer: neither; drop [Ranged] from Needling Word** [proposed, to confirm]. Only Drawing Light has the entry today (the book and every card file checked). The Doomed comes from the [Ranged] trait (Chapter 3, "Ranged Combat While Engaged"), and a word is not a shot: Demoralize already targets a creature 5 squares away with no [Ranged] trait (Chapter 7: nothing makes a [Strike] Action need [Melee] or [Ranged]). Without [Ranged], Needling Word needs no Special, and it also loses [Ranged]'s 1 Field Bane against a creature Engaged with someone else, which a taunt should not take. Drawing Light (a cord of light, a real ranged effect) keeps its entry. **A trait is worth it at the third card that is truly [Ranged] and fine when Engaged** (a "Close" or "Point-blank" trait, Chapter 7); not before (rule 6: no new word while the book's words do the job).
+
+The card with it: traits **Power, Strike, Scoundrel**; no Special line.
