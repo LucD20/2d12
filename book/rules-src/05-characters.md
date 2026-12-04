@@ -4,7 +4,7 @@
 ## Building a Character
 
 1. **Attributes.** All four Attributes (Body, Mind, Appeal, Instinct) start at **0**.
-2. **Folk.** Apply your folk's Attribute changes (each folk is in the [[Folk]] document). It also gives you a **Vigor** and a **Resolve** bonus, a **Speed**, your **Reach** (1), your **Steadiness** and your **Size** (every folk so far is Medium (3)).
+2. **Folk.** Apply your folk's Attribute changes (each folk is in the [[Folk]] document). It also gives you a **Vigor** and a **Resolve** bonus, a **Speed**, your **Reach** (1), your **Steadiness** and your **Size** (every folk so far is Medium (3)). **Choose one of its three folk features.**
 3. **Class.** Apply your class' Attribute increases. It also gives you a **high** and a **low Health value** (and the steps they grow by at each Stage), a **Rally** value, a **Speed Modifier**, a **Arms Modifier** and a **Power Modifier**. Your Speed is your folk's Speed plus your class' Speed Modifier.
 4. **Choices.** When a folk or class says "or", pick one. A class's choices between two Attributes must be different from each other (see [[Distinct Choices]]). Choose which of your class's two Modifier values is your Arms Modifier and which your Power Modifier (see [[Arms, Power and Signature Modifiers]]). Choose which hand is your main hand (see [[Hands]]).
 5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses (neither can be under a third of the total). Your Health Pool is the two added together.
@@ -57,7 +57,7 @@ The first three levels have the same shape for every class:
 
 | Level | You gain |
 |---|---|
-| **1** | Your class's Features, a Hallmark Action, a Hallmark Reaction, a Skill Talent, your skill points and two Knowledge subjects |
+| **1** | Your class's Features, a Hallmark Action, a Hallmark Reaction, a Skill Talent, your skill points and two Knowledge subjects (your folk feature comes with your folk) |
 | **2** | Your class's Escalation hook, an Encounter Pick, a Talent |
 | **3** | A Skill Talent, a skill point and an Art |
 | **4** | The Apex, two class upgrades, a Talent and the numbers of Stage 1 |
@@ -73,7 +73,7 @@ A **Talent** is a feature any character can take, apart from their class. The le
 
 ### Swapping on a Rest
 
-When you complete a [[Rest]], you can change any of the choices your class's level list gave you: your Hallmark Action, your Hallmark Reaction, your Picks and your Talents. Each new choice must be one you could have made at that level.
+When you complete a [[Rest]], you can change any of the choices your class's level list gave you: your Hallmark Action, your Hallmark Reaction, your Picks, your Talents and your folk feature. Each new choice must be one you could have made at that level.
 
 During Stage 0 you can also swap the order of your Modifiers on a Rest, move your skill points and rewrite your Knowledge subjects. From Stage 1 on, that order and the Modifier you raise at Stage 1 are permanent.
 
