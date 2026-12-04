@@ -22,7 +22,7 @@ v0.0.523: no default row when a Basic attack is ticked: true true true | not reg
 {"gm":false,"hasClass":false,"chooses":true} -> (open)
 {"gm":false,"hasClass":true,"chooses":false} -> (open)
 the locked window: every option off true | chosen still shown: body,mind | confirm: false | cancel: Close | message: Locked: your level 1 is confirmed, so these choices can't change (the GM can still change them).
-editFolk reads it and saves nothing when locked: true
+editFolk reads it and saves nothing when locked (v0.0.661: the folk feature has its own lock): true
 --- 3. Lingering by subtype
 Pi and Fi: false | Pi and Pi: true | none and none: true | none and Pi: false
 createEffect keeps another subtype's: true | each deals its own damage at the end of the turn: true | Shake Off picks one: true

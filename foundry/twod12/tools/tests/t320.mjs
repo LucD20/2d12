@@ -34,7 +34,7 @@ for (const o of [{ gm: false, hasClass: true, chooses: true }, { gm: true, hasCl
 const human = C.docs.find(d => d.type === "folk" && d.name === "Human");
 const m = SW.folkPickModel(human, { chosen: ["body", "mind"], side: "" }, { adding: false, className: "Paladin", locked: SW.folkLockReason({ hasClass: true, chooses: true }) });
 console.log("the locked window: every option off", m.sections.flatMap(s => s.rows ?? []).every(r => r.opts.every(o => o.off && o.tip)), "| chosen still shown:", m.sections[0].rows[0].opts.filter(o => o.on).map(o => o.k).join(","), "| confirm:", m.confirm, "| cancel:", m.cancel, "| message:", m.message);
-console.log("editFolk reads it and saves nothing when locked:", src("module/folkwindow.mjs").includes("if (!res || locked) return;"));
+console.log("editFolk reads it and saves nothing when locked (v0.0.661: the folk feature has its own lock):", src("module/folkwindow.mjs").includes("if (!res) return;") && src("module/folkwindow.mjs").includes("  if (locked) return;"));
 
 console.log("--- 3. Lingering by subtype");
 console.log("Pi and Fi:", CD.sameLingeringKind({ sub: "Pi" }, { sub: "Fi" }), "| Pi and Pi:", CD.sameLingeringKind({ sub: "Pi" }, { sub: "Pi" }), "| none and none:", CD.sameLingeringKind({ sub: "" }, {}), "| none and Pi:", CD.sameLingeringKind({}, { sub: "Pi" }));

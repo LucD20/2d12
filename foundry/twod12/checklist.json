@@ -4,6 +4,14 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "folk-feature-choice",
+     "v": "v0.0.661",
+     "title": "A character's folk feature",
+     "do": "Drop the **Dwarf** from \"Classes and Folk\" on a new character; choose nothing, then Stone-Sense, Confirm. Then complete a Rest with **Durgan (level 1)**, press Swap on a Rest on his Build tab, pick \"Folk feature\", change Stone Blood to Rooted Line. Then, as a player, try the same on **Durgan** without a Rest.",
+     "expect": "The window lists Stone Blood, Rooted Line and Stone-Sense, and its Confirm waits for one; Stone-Sense is on the new character's sheet. After the Rest, Durgan's Stone Blood is gone and Rooted Line is on his sheet. Without a Rest a player is told to complete one first (Swap on a Rest is refused); a GM can always change it. At Stage 1 the folk feature is no longer offered.",
+     "rev": 1
+    },
+    {
      "id": "class-levels-edit",
      "v": "v0.0.660",
      "title": "A class's levels edited on its sheet",

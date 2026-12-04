@@ -23,6 +23,11 @@ differ):
 
 ## Characters and sheets
 
+### folk-feature-choice · v0.0.661 · A character's folk feature
+Rev: 1
+Do: Drop the **Dwarf** from "Classes and Folk" on a new character; choose nothing, then Stone-Sense, Confirm. Then complete a Rest with **Durgan (level 1)**, press Swap on a Rest on his Build tab, pick "Folk feature", change Stone Blood to Rooted Line. Then, as a player, try the same on **Durgan** without a Rest.
+Expect: The window lists Stone Blood, Rooted Line and Stone-Sense, and its Confirm waits for one; Stone-Sense is on the new character's sheet. After the Rest, Durgan's Stone Blood is gone and Rooted Line is on his sheet. Without a Rest a player is told to complete one first (Swap on a Rest is refused); a GM can always change it. At Stage 1 the folk feature is no longer offered.
+
 ### class-levels-edit · v0.0.660 · A class's levels edited on its sheet
 Rev: 1
 Do: Import the Paladin, open it, Edit, level 2: rename "Encounter Pick", switch it to every one and back, step its count to 2 and back, drop Volley on it, drag Volley above Bulwark of Faith, remove Volley, Add a group, remove it, remove "Escalation Hook" (Cancel). Then level 5: drop a card on its line. Then make a new character with that class, and level **Aveline (level 1)** to 2 with the compendium's Paladin.

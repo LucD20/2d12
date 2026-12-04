@@ -1529,13 +1529,16 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const { swapOnRest, canSwapNow } = await import("./classwindow.mjs");
     if (!canSwapNow(this.actor) && !game.user.isGM) return ui.notifications.warn("Swapping comes with a Rest: complete one first.");
     const lv = Math.max(1, Number(this.actor.system.level) || 1);
-    let level = 1;
-    if (lv > 1) {
+    // v0.0.661 (book, Chapter 11): during Stage 0 the folk feature can be changed on a Rest too
+    const folk = (Math.trunc(Number(this.actor.system.stage)) || 0) === 0 && (this.actor.itemTypes.folk?.[0]?.system?.features?.length ?? 0) > 0;
+    let level = "1";
+    if (lv > 1 || folk) {
       const { pickOne } = await import("./pickwindow.mjs");
-      level = await pickOne({ title: `Swap on a Rest: ${this.actor.name}`, name: "Swap on a Rest", sub: "which level's choices", icon: "fa-right-left",
-        text: "Change the choices a level of your class gave you: each new choice must be one you could have made at that level.", options: Array.from({ length: lv }, (x, k) => ({ k: String(k + 1), l: `Level ${k + 1}` })) });
+      level = await pickOne({ title: `Swap on a Rest: ${this.actor.name}`, name: "Swap on a Rest", sub: "which choices", icon: "fa-right-left",
+        text: "Change the choices a level of your class gave you: each new choice must be one you could have made at that level.", options: [...Array.from({ length: lv }, (x, k) => ({ k: String(k + 1), l: `Level ${k + 1}` })), ...(folk ? [{ k: "folk", l: "Folk feature" }] : [])] });
       if (!level) return;
     }
+    if (level === "folk") return (await import("./folkwindow.mjs")).editFolk(this.actor);
     await swapOnRest(this.actor, Number(level));
   }
   static async deleteItem(event, target) { await this._item(target)?.delete(); }

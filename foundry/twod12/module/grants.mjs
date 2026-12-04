@@ -92,6 +92,18 @@ async function grantWeapon(actor, weapon) {
   ui.notifications.info(`${weapon.name} added with ${n} action(s).`);
 }
 
+/** v0.0.661 (the sheets pass, item 2, phase 6): the character's folk feature: the one it had goes (with what it granted), the chosen one is added. */
+export async function grantFolkFeature(actor, uuid) {
+  const old = actor.items.filter(i => i.getFlag(F, "grantedBy") === "folk");
+  const gone = new Set(old.map(i => i.id));
+  for (const i of actor.items) if (["featureId", "talentId"].some(k => gone.has(i.getFlag(F, k)))) gone.add(i.id);
+  if (gone.size) await actor.deleteEmbeddedDocuments("Item", [...gone]);
+  const doc = uuid ? await fromUuid(uuid).catch(() => null) : null;
+  if (!doc) return;
+  if (doc.type === "feature") return grantFeature(actor, doc, "folk");
+  await actor.createEmbeddedDocuments("Item", [copyData(doc, { sourceUuid: doc.uuid, grantedBy: "folk" })]);
+}
+
 async function dropFolk(actor, item) {
   // v0.0.244: the Folk window (folkwindow.mjs), in the class window's format: the two Attributes, the side of the bigger Health bonus, what it grants.
   const { chooseFolk } = await import("./folkwindow.mjs");
@@ -101,6 +113,7 @@ async function dropFolk(actor, item) {
   const d = copyData(item, { sourceUuid: item.uuid });
   d.system.chosen = res.chosen;
   await actor.createEmbeddedDocuments("Item", [d]);
+  if (actor.type === "character") await grantFolkFeature(actor, res.feature);   // v0.0.661: one of its three (none chosen: the old one still goes)
   if (actor.type === "character" && (actor.system.folkHigh ?? "") !== res.side) await actor.update({ "system.folkHigh": res.side });
 }
 
