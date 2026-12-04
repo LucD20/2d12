@@ -1,4 +1,4 @@
-// Builds the four mockups (folk-A, folk-B, class-A, class-B) and index.html. Mockup only: nothing here is loaded by the system.
+// Builds the merged mockups (folk, folk-human, class), the four earlier variations (folk-A, folk-B, class-A, class-B) and index.html. Mockup only: nothing here is loaded by the system.
 // The Paladin's cards are read from book/cards/stage0/paladin.json; the folk features are copied from book/rules-src/11-folk.md.
 // node foundry/mockups/folk-class-sheets/build.mjs
 import fs from "node:fs";
@@ -86,7 +86,7 @@ const page = (file, title, w, note, body) => `<!doctype html>
 <link rel="stylesheet" href="sheets.css">
 </head>
 <body style="--w:${w}px">
-<div class="mk"><span><b>${title}</b> ${note}</span><nav><a href="index.html">All four</a><button type="button" id="theme">Light</button></nav></div>
+<div class="mk"><span><b>${title}</b> ${note}</span><nav><a href="index.html">All</a><button type="button" id="theme">Light</button></nav></div>
 ${body}
 <script>
 // mockup only: the theme switch, the Edit switch, tabs and the lists that show one detail
@@ -383,20 +383,156 @@ ${stageTable(true).replace(/<tr><th>(Modifiers|Rally Points|Class upgrades|Stage
 </div>`;
 };
 
+
+// ================= Merged (Lucas's picks, 2026-12-04): one design a sheet, the item only, read and Edit =================
+// Nothing of a character here: no owner, no chosen feature, no choice made. Those belong to the character creation window.
+DWARF.desc = "A Dwarf is slow but hard to move.";
+HUMAN.desc = "You choose the two Attributes and the Health split when you build your character. They can't be changed later.";
+HUMAN.attrText = "+1 to two different Attributes you choose";
+HUMAN.healthText = `+3 to your <span class="vig">Vigor</span> or your <span class="res">Resolve</span>, +2 to the other`;
+DWARF.artList = [["Dim-light Sight", "named by the chapter; its card is not written"]];
+HUMAN.artList = [];
+const grip = `<span class="grip e" role="img" aria-label="Drag to reorder"></span>`;
+const rm = n => `<button type="button" class="x" aria-label="Remove ${esc(n)}">&times;</button>`;
+const plate = (name, kind, lead, long) => `<div class="plate"><div class="plate-top"><h1 class="only-view">${name}</h1><input class="in name only-edit" type="text" value="${name}" aria-label="Name"><span class="kind">${kind}</span><span class="act"><button type="button" class="btn" data-edit aria-pressed="false">Edit</button></span></div>
+<p class="lead only-view">${lead}</p><p class="only-edit pe">${long ? `<textarea class="in txt ta" rows="3" aria-label="Flavor">${lead}</textarea>` : `<input class="in txt" type="text" value="${lead}" aria-label="Flavor">`}</p></div>`;
+// an editable row of a list (edit mode): grip, cost, name, Frequency, Open, Remove
+const erow = c => `<div class="erow fq-${fqKey(c)}">${grip}<span class="cost">${esc(c.cost)}</span><span class="nm">${esc(c.name)}</span>${c.frequency ? `<span class="fq"><i></i>${esc(c.frequency)}</span>` : `<span class="fq"></span>`}<button type="button" class="btn quiet">Open</button>${rm(c.name)}</div>`;
+
+const folk = f => {
+  const fixed = !!f.attrs;
+  const attrs = fixed ? ["Body", "Mind", "Appeal", "Instinct"].filter(k => f.attrs[k]).map(k => `${k} ${sg(f.attrs[k])}`).join(", ") : f.attrText;
+  const attrEdit = ["Body", "Mind", "Appeal", "Instinct"].map(k => `<label class="fld">${k} <input class="in" type="number" value="${fixed ? f.attrs[k] ?? 0 : 0}"></label>`).join("");
+  const health = fixed ? `<span class="vig">Vigor +${f.vigor}</span>, <span class="res">Resolve +${f.resolve}</span>` : f.healthText;
+  return `<div class="win">
+${winbar(`${f.name} &middot; Folk`)}
+${plate(f.name, "Folk", f.lead)}
+<div class="pg nums">
+<dl class="rl two">
+  <div class="wide"><dt>Attributes</dt><dd><span class="v">${attrs}</span><span class="e">${attrEdit}<label class="fld brk"><input type="checkbox"${fixed ? "" : " checked"}> The player chooses two different Attributes for +1</label></span></dd></div>
+  <div class="wide"><dt>Health</dt><dd><span class="v">${health}</span><span class="e"><label class="fld"><span class="vig">Vigor</span> <input class="in" type="number" value="${f.vigor ?? 3}"></label><label class="fld"><span class="res">Resolve</span> <input class="in" type="number" value="${f.resolve ?? 2}"></label><label class="fld brk"><input type="checkbox"${fixed ? "" : " checked"}> The player chooses the side of the bigger bonus</label></span></dd></div>
+  <div><dt>Speed</dt><dd><span class="v">${f.speed} <small>+ the class's Speed Modifier</small></span><span class="e">${step(f.speed)}</span></dd></div>
+  <div><dt>Reach</dt><dd><span class="v">${f.reach}</span><span class="e">${step(f.reach)}</span></dd></div>
+  <div><dt>Steadiness</dt><dd><span class="v">${f.steady}</span><span class="e">${seg(["0", "1", "2"], String(f.steady))}</span></dd></div>
+  <div><dt>Size</dt><dd><span class="v">${f.size}</span><span class="e">${step(3)} <small>Medium</small></span></dd></div>
+</dl>
+<p class="sum">Every folk: +2 to the Attributes in all, +5 to Health. This folk: +2 and +5.</p>
+</div>
+<div class="tabs" role="tablist" data-group="tab">
+  <button type="button" role="tab" data-show="features" aria-selected="true">Features</button>
+  <button type="button" role="tab" data-show="arts" aria-selected="false">Folk Arts</button>
+  <button type="button" role="tab" data-show="description" aria-selected="false">Description</button>
+</div>
+
+<div class="pane short on" data-of="tab" data-id="features">
+<div class="cols" style="--left:318px">
+  <div class="left" data-group="feat">
+    <div class="cap">A character has one of the three.</div>
+    ${f.features.map((c, i) => `<div class="frow">${grip}<button type="button" class="abar row fq-${fqKey(c)}${i ? "" : " sel"}" data-show="f${i}" aria-selected="${!i}"><span class="cost">${esc(c.cost)}</span><span class="nm">${esc(c.name)}</span>${c.frequency ? `<span class="fq"><i></i>${esc(c.frequency)}</span>` : ""}</button><span class="e">${rm(c.name)}</span></div>`).join("\n    ")}
+    <div class="drop only-edit">Drop a Feature or an Action here (three in all)</div>
+    <p class="note">Changed on a Rest only during Stage 0 (levels 1 to 3). <b>Permanent from Stage 1.</b></p>
+  </div>
+  <div>
+    ${f.features.map((c, i) => `<div class="detail${i ? "" : " on"}" data-of="feat" data-id="f${i}">
+      <div class="dh only-edit"><span class="mu">This card is the feature's own item.</span><button type="button" class="btn quiet">Open its sheet</button></div>
+      ${card(c, { title: true })}
+    </div>`).join("\n    ")}
+  </div>
+</div>
+</div>
+
+<div class="pane short" data-of="tab" data-id="arts">
+<p class="tbd"><b>To be decided.</b> The folk Art lists are not written yet. Each folk will have three or four Arts of its own, picked at an Art level (3, 7, 11 and 15) in place of a skill's Art.</p>
+<p class="grp"><b>This folk's Arts</b> ${f.artList.length} of three or four</p>
+${f.artList.map(([n, w]) => `<div class="slot">${grip}<b>${n}</b><span>${w}</span><span class="r e">${rm(n)}</span></div>`).join("\n") || `<div class="slot"><span>No Art is named for the ${f.name} yet.</span></div>`}
+<div class="drop only-edit">Drop an Art here</div>
+</div>
+
+<div class="pane short" data-of="tab" data-id="description">
+<div class="only-view prose"><p>${f.desc}</p></div>
+<div class="only-edit"><textarea class="in txt ta" rows="6" aria-label="Description">${f.desc}</textarea>
+<p class="note">Upbringing, lore and culture are not the folk's: they belong to the skills, Knowledge and Skill Talents.</p></div>
+</div>
+</div>`;
+};
+
+// ---------- the class, merged: A's printed sections above, B's level rail below ----------
+const strip = h => h.replace(/ <span class="r">Quick build:[^<]*<\/span>/g, "");
+const GROUPS_BY_LEVEL = {
+  1: [["Features", "every one", ["Judge", "Smite", "Sworn Blade", "Drawing Light"]], ["Hallmark Action", "choose one", ["Binding Light", "Lay On Hands"]], ["Hallmark Reaction", "choose one", ["Shield of Faith", "Rebuke"]]],
+  2: [["Escalation hook", "every one", ["Kindled Wrath"]], ["Encounter Pick", "choose one", ["Bulwark of Faith", "Consecrated Ground", "Word of Radiance"]]],
+  3: []
+};
+const shared = h => { const i = h.indexOf(`<p class="grp"><b>From the rules every class shares</b>`); return i < 0 ? "" : h.slice(i); };
+const editLevel = (n, read) => {
+  const gs = GROUPS_BY_LEVEL[n];
+  if (!gs) return `<p class="tbd"><b>Not written yet.</b> Level ${n} has no group of its own.</p>
+<div class="drop">Drop an Action or a Feature here to start level ${n}</div>
+<p class="addline"><button type="button" class="btn quiet">Add a group</button></p>${shared(read) || read.replace(/<p class="tbd">.*?<\/p>/, "")}`;
+  return gs.map(([name, mode, cards]) => `<div class="egrp"><div class="egh">${grip}<input class="in txt gname" type="text" value="${name}" aria-label="The group's name">${seg(["every one", "choose one"], mode)}${rm("the group " + name)}</div>
+${cards.map(c => erow(P(c))).join("\n")}
+<div class="drop">Drop an Action or a Feature here</div></div>`).join("\n") + `${gs.length ? "" : `<p class="note">The Paladin gives no card at this level.</p><div class="drop">Drop an Action or a Feature here to start a group</div>`}
+<p class="addline"><button type="button" class="btn quiet">Add a group</button></p>${shared(read)}`;
+};
+const classM = () => {
+  const RAIL = { 1: "4 Features, 2 Hallmarks", 2: "the hook, an Encounter Pick", 3: "a Skill Talent, an Art", 4: "the Apex, 2 upgrades", 8: "2 upgrades", 12: "2 upgrades" };
+  const stg = [[0, "levels 1 to 3", [1, 2, 3]], [1, "levels 4 to 7", [4, 5, 6, 7]], [2, "levels 8 to 11", [8, 9, 10, 11]], [3, "levels 12 to 15", [12, 13, 14, 15]]];
+  const rail = stg.map(([s, t, ls]) => `<div class="stg"><b>Stage ${s}</b><span>${s ? "not written" : "written"}</span></div>` + ls.map(n => `<button type="button" data-show="l${n}" aria-selected="${n === 1}" class="${n > 3 ? "nw" : ""}${n === 1 ? " sel" : ""}"><b>${n}</b><span>${RAIL[n] ?? (n % 2 ? "a Skill Talent" : "a Talent")}</span></button>`).join("")).join("\n");
+  const body = n => strip(n === 1 ? L1("Smite") : n === 2 ? L2 : n === 3 ? L3 : n === 4 ? L4 : laterLevel(n));
+  const panes = Array.from({ length: 15 }, (_, i) => i + 1).map(n => `<div class="detail${n === 1 ? " on" : ""}" data-of="lvl" data-id="l${n}"><div class="dh"><h3>Level ${n}</h3><span class="mu">Stage ${n < 4 ? 0 : n < 8 ? 1 : n < 12 ? 2 : 3}</span></div><div class="only-view">${body(n)}</div><div class="only-edit">${editLevel(n, body(n))}</div></div>`).join("\n");
+  const table = e => stageTable(e).replace(/ class="now"/g, "").replace(/class="nw">\+ /g, `class="nw ed">+ `);
+  return `<div class="win">
+${winbar("Paladin &middot; Class")}
+${plate("Paladin", "Class", INTRO, true)}
+<div class="pg">
+<h2>The Paladin at a glance</h2>
+<dl class="rl">
+  <div><dt>Attributes</dt><dd><span class="v">Body or Appeal +1, Mind or Instinct +1 <small>the two must differ; never changed later</small></span><span class="e"><span class="fld">first ${seg(["Body", "Mind", "Appeal", "Instinct"], ["Body", "Appeal"], 2)}</span><span class="fld">second ${seg(["Body", "Mind", "Appeal", "Instinct"], ["Mind", "Instinct"], 2)}</span></span></dd></div>
+  <div><dt>Health</dt><dd><span class="v">high 30, low 15 <small>the player puts the high one on <span class="vig">Vigor</span> or on <span class="res">Resolve</span></small></span><span class="e"><label class="fld">high <input class="in" type="number" value="30"></label><label class="fld">low <input class="in" type="number" value="15"></label></span></dd></div>
+  <div><dt>Rally</dt><dd><span class="v">6 <small>Rally Points: 7 at Stage 0</small></span><span class="e">${step(6)}</span></dd></div>
+  <div><dt>Speed Modifier</dt><dd><span class="v">+0 <small>added to the folk's Speed</small></span><span class="e">${step("+0")}</span></dd></div>
+  <div><dt>Modifiers</dt><dd><span class="v">+2 and +1 <small>the player chooses which is Arms and which is Power</small></span><span class="e">${step("+2")} ${step("+1")} <span class="fld">the high one is ${seg(["the player's choice", "Arms", "Power"], "the player's choice")}</span></span></dd></div>
+  <div><dt>Armor Training</dt><dd><span class="v">Heavy</span><span class="e">${seg(["Light", "Medium", "Heavy"], "Heavy")}</span></dd></div>
+  <div><dt>Escalation hook</dt><dd>An ally becomes Bloodied or goes Down <small>Kindled Wrath, level 2</small></dd></div>
+</dl>
+
+<h2>By Stage <span class="aside">levels give options; Stages change the numbers</span></h2>
+<div class="only-view">${table(false)}</div><div class="only-edit">${table(true)}</div>
+${STAGE_NOTES}
+
+<h2>By level <span class="aside">Stage 0 is written; level 4 and above are not</span></h2>
+${SWAP}
+<div class="cols lv" style="--left:196px">
+  <div class="left rail" data-group="lvl">${rail}</div>
+  <div>${panes}</div>
+</div>
+</div>
+</div>`;
+};
+
 const out = (f, s) => fs.writeFileSync(path.join(here, f), s);
+out("folk.html", page("folk", "Folk sheet", 720, `the Dwarf <a href="folk-human.html">the Human</a>`, folk(DWARF)));
+out("folk-human.html", page("folk-human", "Folk sheet", 720, `the Human <a href="folk.html">the Dwarf</a>`, folk(HUMAN)));
+out("class.html", page("class", "Class sheet", 740, "the Paladin", classM()));
 out("folk-A.html", page("folk-A", "Folk sheet A", 620, "the Dwarf, one printed page", folkA(DWARF)));
 out("folk-B.html", page("folk-B", "Folk sheet B", 700, "the Human, a header of numbers and tabs", folkB(HUMAN)));
 out("class-A.html", page("class-A", "Class sheet A", 640, "the Paladin, one printed page", classA()));
 out("class-B.html", page("class-B", "Class sheet B", 720, "the Paladin, a header of numbers, tabs and a level rail", classB()));
-out("index.html", page("index", "Folk and Class item sheets", 640, "four mockups", `<div class="idx">
+out("index.html", page("index", "Folk and Class item sheets", 640, "the merged designs", `<div class="idx">
 <h1>Folk and Class item sheets</h1>
 <p>Static mockups in STYLE-3 (dark by default; the button at the top right switches to light). The decisions and the open questions: <a href="brief.md">brief.md</a>.</p>
-<h2>The Folk item sheet (new; it replaces Species)</h2>
+<h2>Merged (Lucas's picks)</h2>
+<ul>
+<li><a href="folk.html">The Folk sheet</a>: the Dwarf (<a href="folk.html?edit=1">Edit mode</a>) and <a href="folk-human.html">the Human</a> (<a href="folk-human.html?edit=1">Edit mode</a>). A's name plate and numbers, then B's tabs: Features, Folk Arts, Description. The item only: nothing of a character.</li>
+<li><a href="class.html">The Class sheet</a>: the Paladin (<a href="class.html?edit=1">Edit mode</a>). A's name plate, at a glance and by Stage, then B's rail of the 15 levels beside the open level.</li>
+</ul>
+<p>The headings below are the earlier variations.</p>
+<h2>Earlier variations: the Folk sheet</h2>
 <ul>
 <li><a href="folk-A.html">Folk A</a>: the Dwarf as one printed page. The fixed line as ruled text, the three features stacked as full cards under a bar in their Frequency's color, the chosen one marked, the Folk Arts at the end. An Edit switch turns the lines into fields. The pick window is drawn under the sheet.</li>
 <li><a href="folk-B.html">Folk B</a>: the Human with a fixed header (the numbers as a row, its two choices under it) and tabs: Features (a list beside one open card), Folk Arts, Numbers (the editor), Description.</li>
 </ul>
-<h2>The Class item sheet (updated)</h2>
+<h2>Earlier variations: the Class sheet</h2>
 <ul>
 <li><a href="class-A.html">Class A</a>: the Paladin as one printed page: at a glance, by Stage, by level (each Action a bar that opens its card). An Edit switch turns the numbers into fields.</li>
 <li><a href="class-B.html">Class B</a>: a fixed header of numbers and tabs: Levels (a rail of the 15 levels by Stage beside the open level), Stages, Numbers (the editor).</li>

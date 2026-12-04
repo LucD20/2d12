@@ -1,9 +1,26 @@
-# The Folk and Class item sheets: four mockups (2026-12-04)
+# The Folk and Class item sheets: the merged designs and four earlier variations (2026-12-04)
 
-Static mockups, nothing applied to the system. `node build.mjs` writes the four pages and `index.html` (the Paladin's cards are read from
+Static mockups, nothing applied to the system. `node build.mjs` writes the merged pages, the four earlier pages and `index.html` (the Paladin's cards are read from
 `book/cards/stage0/paladin.json`; the folk features are copied from `book/rules-src/11-folk.md`); `node shoot.mjs` writes `shots/` (dark and
 light). The colors are the system's tokens (`twod12/styles/tokens.css`); an Action card's body is the system's own markup and CSS
 (`.twod12.acard.d2.st`, `items-dialogs.css`); `sheets.css` is the mockup's layout and has no color of its own.
+
+## Merged (Lucas's picks, 2026-12-04)
+
+Lucas's answer to the four mockups: these are **item sheets** (the window of the Dwarf or the Paladin item, the same for everyone), one design a sheet, with an Edit mode. `folk.html` (the Dwarf), `folk-human.html` (the Human), `class.html` (the Paladin); `?edit=1` opens Edit mode, `?theme=light` the light theme, `?tab=arts` / `description` / `l4` a tab or a level. The A and B files are kept as the earlier variations.
+
+- **Nothing of a character:** no owner's name, no chosen feature, no Health split or Attributes chosen, no "Choose on a Rest" button, no pick window, no Quick build lines. Those belong to the future character creation window. The Human's lines state its rule ("+1 to two different Attributes you choose", "+3 to your Vigor or your Resolve, +2 to the other").
+- **The Folk sheet:** A's name plate and A's numbers as ruled lines (Attributes, Health, Speed, Reach, Steadiness, Size, then the "+2 and +5" check line), always shown; under them B's tabs: **Features** (the list of the three beside one open card), **Folk Arts**, **Description**. B's Numbers tab is gone.
+- **The Class sheet:** A's name plate, "at a glance" and "by Stage" (with the Stage increases and Modifiers paragraphs) as printed sections, no tabs; under them, "By level" is B's rail of the 15 levels by Stage beside the open level (unwritten levels dimmed).
+- **Edit mode (the GM):** the Edit / Done button in the plate turns the same layout into fields in place: the name and the Flavor line, the numbers (inputs, steppers, a choice of few as buttons side by side: the real sheet's `fr-in`, `fr-step`, `fr-seg`), the Description as a text area. A list becomes editable: a grip to drag a row, Remove (&times;), Open, and a dashed drop line (the real `drop-zone`). A level's groups each have a name, "every one / choose one", their rows and a drop line, then "Add a group"; the rows the shared rules give stay as read.
+
+What I interpreted in the merge:
+- The Stage 0 column's highlight in the Stage table is gone (it read as a character's current Stage).
+- "From the rules every class shares" and the "On a Rest" line stay: they are rules, not a character's choices.
+- The Dwarf's Description text ("A Dwarf is slow but hard to move.") is the chapter's intro; the chapter gives a folk only its italic line, shown in the plate as the Flavor. The Human's Description is its own paragraph.
+- Dim-light Sight is listed as the Dwarf's one named Art (the chapter's note), its card not written.
+- In Edit mode the Escalation hook line stays text: it comes from the card (Kindled Wrath), not a field of the class.
+- Open questions 1 to 4 below are answered by this; 5 to 8 stay open.
 
 ## The Folk sheet (new; it replaces the Species sheet)
 

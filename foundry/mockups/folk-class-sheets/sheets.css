@@ -199,3 +199,50 @@ table.st td, table.st thead th:not(:first-child) { padding-left: 8px; }
 input[type="checkbox"] { accent-color: var(--ui-btn-primary-bg); }
 .slot .r .btn { font-style: normal; }
 .rl dd .fld { margin-right: 8px; }
+
+/* ---------- merged (Lucas's picks): the item only, read and Edit ---------- */
+.mu { color: var(--ui-mute); }
+.mk span a { margin-left: 8px; }
+.pg.nums { padding-bottom: 10px; }
+.pg.nums .rl { margin-top: 6px; }
+.in.name { width: 15rem; text-align: left; padding: 0 6px; font: 700 25px/1.2 var(--ui-font-display); }
+.editing .in.name.only-edit { display: block; }
+.plate .pe { margin: 5px 0 0; }
+.in.ta { display: block; resize: vertical; line-height: 1.45; padding: 4px 6px; font: inherit; }
+.plate .in.ta { font: italic 400 13.5px/1.4 var(--ui-font-display); }
+.editing .fld.brk { flex-basis: 100%; }
+.editing .rl.two > div, .editing .rl > div { align-items: center; }
+.prose { margin-top: 10px; max-width: 62ch; }
+.prose p { margin: 0 0 6px; }
+.pane > .tbd:first-child { margin-top: 12px; }
+.pane > .only-edit > .in.ta { margin-top: 12px; }
+
+/* a list that is edited in place: a grip to reorder, Remove, a drop line */
+.grip { flex: none; width: 8px; height: 14px; cursor: grab; background-image: radial-gradient(circle, var(--ui-faint) 1.1px, transparent 1.4px); background-size: 4px 5px; }
+.editing .grip.e { display: inline-block; }
+.x { flex: none; background: transparent; border: 0; padding: 0 5px; cursor: pointer; color: var(--ui-mute); font-size: 16px; line-height: 1; }
+.x:hover { color: var(--ui-ink); }
+.frow { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--ui-hairline); }
+.frow .abar.row { border-bottom: 0; flex: 1; min-width: 0; }
+.frow .abar.row .nm { flex: 1; min-width: 0; }
+.editing .frow .e { flex: none; gap: 0; }
+.erow { display: flex; align-items: center; gap: 9px; padding: 4px 0; border-bottom: 1px solid var(--ui-hairline); }
+.erow .cost { flex: none; min-width: 3.3rem; text-align: center; padding: 0 5px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); font-size: 12px; font-weight: 700; line-height: 19px; white-space: nowrap; }
+.erow .nm { font-weight: 700; font-size: 13.5px; flex: 1; min-width: 0; }
+.erow .fq { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; min-width: 5.4rem; }
+.erow .fq i { width: 8px; height: 8px; background: var(--fq); display: inline-block; }
+.egrp { margin-top: 12px; }
+.egh { display: flex; align-items: center; gap: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--ui-rule-gold); }
+.egh .grip { display: inline-block; }
+.egh .gname { width: 11rem; flex: none; font-weight: 700; }
+.egh .x { margin-left: auto; }
+.erow .grip { display: inline-block; }
+.addline { margin: 10px 0 0; }
+.slot { align-items: center; }
+.slot .grip { align-self: center; }
+.cols.lv { margin-top: 8px; }
+.cols.lv .detail .dh { border-bottom: 1px solid var(--ui-hairline); padding-bottom: 3px; }
+table.st td.ed { font-style: normal; color: var(--ui-mute); white-space: nowrap; }
+.win:not(.editing) .only-edit { display: none; }
+.win.editing .only-view { display: none; }
+.pane.short { min-height: 200px; }
