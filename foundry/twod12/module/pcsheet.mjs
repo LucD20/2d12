@@ -486,7 +486,7 @@ export async function pcModel(sheet, ctx) {
     const fl = it.flags?.twod12 ?? {};
     if (fl.featureId || fl.talentId || fl.weaponId || fl.inlineOf || fl.basic) continue;
     if (fl.grantedBy === "class" && fl.classLevel) continue;
-    other.push(await brow(it, it.type === "talent" || isTalentAction(it) ? (fl.slot ? "Talent" : "Extra Talent") : fl.grantedBy === "folk" ? "Folk" : "Feature"));
+    other.push(await brow(it, it.type === "talent" && it.system?.group === "skill" ? "Skill Talent" : it.type === "talent" || isTalentAction(it) ? (fl.slot ? "Talent" : "Extra Talent") : fl.grantedBy === "folk" ? "Folk" : "Feature"));
   }
   for (const c of bad) { const it = a.items.get(c.id); if (it) other.push({ ...(await brow(it, "No slot")), bad: true }); }
   const ssys = sp?.system, hl = s.healthLine ?? {};

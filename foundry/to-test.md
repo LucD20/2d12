@@ -23,6 +23,11 @@ differ):
 
 ## Characters and sheets
 
+### skill-talents · v0.0.663 · The Skill Talents
+Rev: 1
+Do: Open **Durgan (level 1)**, the Skills tab, then the Build tab; then open **Sylwen (level 1)**'s Skills tab and click the card's name or open the Talent from the Build tab.
+Expect: Under "Skill Talent", Durgan's **Strong Back** card: "Skill Talent" on its title line, its Flavor, Bronze, "Skills: Athletics, Survival", then its two paragraphs as Passive. On Build, a row named Strong Back, labelled "Skill Talent". Sylwen's **Hidden Ways**: "Skill: Survival", the text, then Tier 1 to Tier 3 as a list. Aveline has Sworn Before the Gods, Kaela Look at Me. Light and dark both readable.
+
 ### skills-tab · v0.0.662 · The Skills tab
 Rev: 1
 Do: Open **Durgan (level 1)**, the Skills tab; click Medicine's "Mind +4", roll; then click General knowledge's Mind. Then, as the GM, press Edit: take Craft to 0 and Athletics to 1, write a new Knowledge subject; Done. Then, as a player, look for Edit on **Sylwen (level 1)** before and after a Rest.

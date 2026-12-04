@@ -1,0 +1,68 @@
+{
+ "_about": "The four Skill Talents of the playtest PCs (book, Chapter 11, Skill Talents; book/skills-design.md), in the card Structure (book: false: Chapter 11 prints them as prose, not as cards). Foundry reads this file (load.mjs FOUNDRY_STRUCTURE, v0.0.663: the sheets pass, item 3); the book prints them as prose in Chapter 11, so its words are the source: a change goes into 18-skills.md and here together. Text only: every one Bronze (a Skill Talent changes what a Check can do; the GM rules it).",
+ "structure": 2,
+ "cards": [
+  {
+   "name": "Hidden Ways",
+   "category": "Skill Talent",
+   "book": false,
+   "level": 1,
+   "flavor": "The old roads remember where they lead, and so do you.",
+   "cost": "Passive",
+   "body": [
+    { "label": "Passive", "text": "When you travel through the wild, you know ways others don't: an old road, a hunter's trail, a ford. Make a Survival Check to find one toward your destination. You can roll once each journey; the GM may let you roll again on another day of the same journey if the situation changes." },
+    { "label": "Tier 1", "text": "You lose the trail." },
+    { "label": "Tier 2", "text": "The way is there: you reach your destination sooner." },
+    { "label": "Tier 3", "text": "As Tier 2, and on the way you find something worth keeping: a day's food and water, or the like." }
+   ],
+   "talent": { "group": "skill", "theme": "Survival" },
+   "foundry": { "img": "icons/svg/direction.svg", "folder": "Skill Talents", "automation": "bronze", "automationNote": "text only: roll the Survival Check from the Skills tab; the GM rules the way and the find." }
+  },
+  {
+   "name": "Look at Me",
+   "category": "Skill Talent",
+   "book": false,
+   "level": 1,
+   "flavor": "When things turn ugly, you make sure they turn ugly at you.",
+   "cost": "Passive",
+   "body": [
+    { "label": "Passive", "text": "When an ally's Check to sway someone (Persuasion, Performance or Insight, for example) would turn that person against them, you may step in and draw their anger onto yourself with an Intimidation Check." },
+    { "label": "Tier 1", "text": "The anger is yours now, and worse than it would have been." },
+    { "label": "Tier 2", "text": "The anger is yours instead of your ally's." },
+    { "label": "Tier 3", "text": "As Tier 2, and they back down from your ally for the rest of the scene." }
+   ],
+   "talent": { "group": "skill", "theme": "Intimidation" },
+   "foundry": { "img": "icons/svg/terror.svg", "folder": "Skill Talents", "automation": "bronze", "automationNote": "text only: roll the Intimidation Check from the Skills tab; the GM rules the anger." }
+  },
+  {
+   "name": "Strong Back",
+   "category": "Skill Talent",
+   "book": false,
+   "level": 1,
+   "flavor": "Some backs were made to carry what others cannot.",
+   "cost": "Passive",
+   "body": [
+    { "label": "Passive", "text": "When an ally on the same task as you would pay a cost from an Athletics or Survival Check, or from a Body Save, you may take that ally's cost instead of them, on top of your own." },
+    { "label": "Passive", "text": "A cost is whatever the roll would do to them: they would be [[Exhausted]] after the march, so you are instead; they would lose their pack on the climb, so you catch it and lose something of yours; they would take the fall, so you take it, grabbing them on the way down; they would go without food, so they eat your share. A cost that only makes sense on them (the poison already in their blood) stays theirs." }
+   ],
+   "talent": { "group": "skill", "theme": "Athletics, Survival" },
+   "foundry": { "img": "icons/svg/statue.svg", "folder": "Skill Talents", "automation": "bronze", "automationNote": "text only: take the ally's cost by hand (a Condition from the Conditions list, an item, the damage)." }
+  },
+  {
+   "name": "Sworn Before the Gods",
+   "category": "Skill Talent",
+   "book": false,
+   "level": 1,
+   "flavor": "Words are wind. Words spoken before the gods are iron.",
+   "cost": "Passive",
+   "body": [
+    { "label": "Passive", "text": "When two sides make a bargain, a truce or a promise in your presence and both accept you as its witness, you may witness it in your faith's name with a Religion Check. The DC is higher when the sides distrust each other or scorn your faith. You can witness each oath only once." },
+    { "label": "Tier 1", "text": "They swear, but you stand surety for it. If the oath is broken, the shame is yours: your faith's temples and followers treat you as the oathbreaker until you make it right." },
+    { "label": "Tier 2", "text": "The oath carries your faith's weight. Whoever breaks it is an oathbreaker in the eyes of every temple and follower of your faith: doors close, prices rise, someone comes asking." },
+    { "label": "Tier 3", "text": "As Tier 2, and you get a sign or a gut feeling about whether each side means it. It is never certain; the GM decides what it shows." }
+   ],
+   "talent": { "group": "skill", "theme": "Religion" },
+   "foundry": { "img": "icons/svg/holy-shield.svg", "folder": "Skill Talents", "automation": "bronze", "automationNote": "text only: roll the Religion Check from the Skills tab; the GM rules the oath." }
+  }
+ ]
+}

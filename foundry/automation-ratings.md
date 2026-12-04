@@ -135,6 +135,15 @@ Text first (the plan's phase 3): each is raised one card at a time through EFFEC
 | Sharp Eyes (Elf) | Bronze | Seek used from the Basic Actions; what it finds shared by hand |
 | Unbound Mind (Elf) | Bronze | no Reaction prompt; the Save rolled Favored by hand |
 
+## The Skill Talents (v0.0.663, the sheets pass; `book/cards/stage0/skill-talents.json`; Chapter 11)
+A Skill Talent changes what a Check can do outside a fight; the GM rules the outcome, so text is what they need: the Check is rolled from the Skills tab.
+| Card | Rating | What is by hand |
+|---|---|---|
+| Hidden Ways (Survival; Sylwen) | Bronze | the Survival Check from the Skills tab; the way and the find ruled by the GM |
+| Look at Me (Intimidation; Kaela) | Bronze | the Intimidation Check from the Skills tab; the anger ruled by the GM |
+| Strong Back (Athletics, Survival; Durgan) | Bronze | the ally's cost taken by hand (a Condition, an item, the damage) |
+| Sworn Before the Gods (Religion; Aveline) | Bronze | the Religion Check from the Skills tab; the oath ruled by the GM |
+
 ## Totals
 | | Gold | Silver | Bronze |
 |---|---|---|---|
@@ -145,7 +154,8 @@ Text first (the plan's phase 3): each is raised one card at a time through EFFEC
 | Playtest Talents (7) | 6 | 1 | 0 |
 | Sorcerer: Fire Bloodline and the first spells (7; v0.0.604) | 5 | 2 | 0 |
 | Folk features (9; v0.0.658) | 0 | 0 | 9 |
-| **All (84)** | **49** | **22** | **13** |
+| Skill Talents (4; v0.0.663) | 0 | 0 | 4 |
+| **All (88)** | **49** | **22** | **17** |
 
 **The Bronze ones, the first to raise:** Opening Shot (the ally's 1R Weapon Attack as a
 button on the line), Weight of Judgment (a Speed −2 effect on the Judged creature), Interact (the draw / stow / swap as its choices), Hide (waits

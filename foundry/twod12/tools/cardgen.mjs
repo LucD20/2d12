@@ -240,7 +240,10 @@ export function talentSystem(c, resolve = s => s) {
   if (t.prereqs) sys.prereqs = t.prereqs;
   if (t.prereqMode) sys.prereqMode = t.prereqMode;
   const text = isAction(c) ? (t.description ?? "") : [boldHtml(foundryLinks(c.text ?? "")), c.foundry?.append ?? ""].filter(Boolean).join(" ");
-  if (text) sys.description = resolve(`<p>${text}</p>`);
+  // v0.0.663 (the Skill Talents): a passive Talent's paragraphs each in its own <p>, then its Tier lines (the Check it lets you make)
+  const paras = !isAction(c) && c.paras ? c.paras.map(p => `<p>${boldHtml(foundryLinks(p))}</p>`).join("") : text ? `<p>${text}</p>` : "";
+  const tiers = !isAction(c) && c.tierLines ? `<ul>${c.tierLines.map(l => `<li><strong>${l.label}:</strong> ${boldHtml(foundryLinks(l.text))}</li>`).join("")}</ul>` : "";
+  if (paras || tiers) sys.description = resolve(paras + tiers);
   const actions = [...(isAction(c) ? [c.name] : []), ...(c.foundry?.actions ?? [])];
   if (actions.length) sys.actions = actions.map(n => resolve(`{{action:${n}}}`));
   if (t.modifiers) sys.modifiers = t.modifiers;

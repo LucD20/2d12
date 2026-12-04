@@ -777,7 +777,7 @@ const pcs = [];
 // v0.0.185: built as the class window would: the class copy records the choices of level 1 (flags classPicks / classAttrs, chosenAttrs) and
 // every item the class gave carries classLevel and classSection (a Talent also its slot), so levelling and re-dropping the class work on them.
 // v0.0.189 (Lucas: "too similar"): picks by level ({ 1: {...}, 2: {...}, 3: {...} }), so a PC can be built at level 3 as the class window would.
-const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon, armor = "", extras = [], health = "", start = "", choices = {}, talents = [] }) => {
+const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "" }) => {
   const c = docOf("class", cls), lv1 = c.system.levels[0].sections, attrSec = lv1.find(x => x.kind === "attr");
   const byLevel0 = typeof Object.values(picks)[0] === "string" ? { 1: picks } : picks;
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): no Daily Pick in Stage 0 and the Talents set aside: the builds keep their other picks
@@ -805,6 +805,7 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   for (const [type, n] of extras) items.push(copyDoc(name, type, n, {}));
   // pack TALENTS-PT (book/cards/talents-playtest.md): the playtest Talent, outside the class's slots (the sheet's "Extra" row: the Talents are set
   // aside in the class window), and the Actions it gives
+  if (skillTalent) items.push(copyDoc(name, "talent", skillTalent));   // v0.0.663: the level 1 Skill Talent (book/skills-design.md), shown on the Skills and Build tabs
   for (const n of talents) { const it = copyDoc(name, "talent", n, { playtest: true }); items.push(it); for (const u of (it.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { talentId: it._id })); } }
   const w = copyDoc(name, "weapon", weapon, {}, { wielded: true });
   items.push(w);
@@ -831,20 +832,20 @@ const ART = n => `systems/twod12/art/pcs/${n}`;
 // Paladins split the Hallmarks the other way than before (each still has its own Action and Reaction), Sylwen takes Slip Away and the Recurve Bow,
 // and the Attribute increases change. The cards playtest 25 tests stay on a sheet (Binding Light, Quick Shots, Heartfire, Smite).
 // The judging Paladin: Binding Light and Shield of Faith, Appeal and Instinct, Power first; a Longsword and Heavy Armor.
-pc({ name: "Aveline (level 1)", token: "Aveline", img: ART("aveline.png"), folk: "Human", folkFeature: "Push Through", skills: { religion: 2, persuasion: 1 }, knowledge: ["Her order's history", "Noble courts"], chosen: ["body", "appeal"], cls: "Paladin", attrs: ["appeal", "instinct"], lead: "power", health: "vigor",
+pc({ name: "Aveline (level 1)", token: "Aveline", skillTalent: "Sworn Before the Gods", img: ART("aveline.png"), folk: "Human", folkFeature: "Push Through", skills: { religion: 2, persuasion: 1 }, knowledge: ["Her order's history", "Noble courts"], chosen: ["body", "appeal"], cls: "Paladin", attrs: ["appeal", "instinct"], lead: "power", health: "vigor",
   picks: { 1: { pal1hall: "Binding Light", pal1react: "Shield of Faith" } }, weapon: "Longsword", armor: "Heavy Armor" });
 // The mending Paladin: Lay On Hands and Rebuke, Body and Mind, Power first; an Arming Sword and Heavy Armor.
-pc({ name: "Durgan (level 1)", token: "Durgan", img: ART("durgan.png"), folk: "Dwarf", folkFeature: "Stone Blood", skills: { medicine: 2, craft: 1 }, knowledge: ["Stonework and mines", "Dwarven clans"], cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
+pc({ name: "Durgan (level 1)", token: "Durgan", skillTalent: "Strong Back", img: ART("durgan.png"), folk: "Dwarf", folkFeature: "Stone Blood", skills: { medicine: 2, craft: 1 }, knowledge: ["Stonework and mines", "Dwarven clans"], cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
   picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Rebuke" } }, weapon: "Arming Sword", armor: "Heavy Armor" });
 // The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dagger, Light Armor.
-pc({ name: "Sylwen (level 1)", token: "Sylwen", img: ART("sylwen.webp"), folk: "Elf", folkFeature: "Light Step", skills: { survival: 2, perception: 1 }, knowledge: ["The old forests", "Beasts of the wild"], cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
+pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img: ART("sylwen.webp"), folk: "Elf", folkFeature: "Light Step", skills: { survival: 2, perception: 1 }, knowledge: ["The old forests", "Beasts of the wild"], cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
   picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dagger"]], weapon: "Recurve Bow", armor: "Light Armor" });
 // v0.0.604 (magic's playtest kit, the Sorcerer's record S1 to S21): Kaela, a Human Sorcerer of the Fire Bloodline (only level 1 is written): Heartfire
 // (playtest 25 tests its 1d6!), Fire Bolt and Burning Ground (the only two spells); v0.0.630: Appeal and Body (was Instinct), a Dagger, Light Armor.
 // v0.0.635 (Lucas, the checklist on v0.0.634: "Kaela has more abilities than she should. Change to: Mind/Instinct, Resolve is highest value, Blood
 // Bloom, Fire Bolt, Cinder Stride"): Blood Bloom as her Hallmark, Fire Bolt her one spell pick, Cinder Stride outside the class's list (it is not one of
 // the level 1 picks yet: the class window waits for its remake, Paths and Schools)
-pc({ name: "Kaela (level 1)", token: "Kaela", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire and its spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
+pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire and its spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
   picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt"] } }, extras: [["action", "Cinder Stride"]], weapon: "Dagger", armor: "Light Armor" });
 
 const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };
@@ -917,7 +918,7 @@ export const DEPRECATED = {
   actors: ["Bandit Thug"]
 };
 // pack TALENTS-PT: the playtest Talents (book/cards/stage0/talents-pt.json) stay; every other Talent is still set aside
-const PT_TALENTS = new Set(CARDS.filter(c => c._file === "stage0/talents-pt.json").map(c => c.name));
+const PT_TALENTS = new Set(CARDS.filter(c => ["stage0/talents-pt.json", "stage0/skill-talents.json"].includes(c._file)).map(c => c.name));   // v0.0.663: the Skill Talents too
 const isDeprecated = d => DEPRECATED.folders.includes(d.folder) || (DEPRECATED.types.includes(d.type) && !PT_TALENTS.has(d.name)) || DEPRECATED.names.includes(d.name);
 export const deprecatedDocs = docs.filter(isDeprecated);
 export const deprecatedActors = actors.filter(a => DEPRECATED.actors.includes(a.name));
