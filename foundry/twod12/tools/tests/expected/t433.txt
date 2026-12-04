@@ -43,7 +43,7 @@ open card under its row: true | read mode has no form field: true | no hover tex
   level 8: Talent (one); Class upgrades (choose two from the class's list)
   level 15: Skill Talent (one); Skill point (one); Art (one, from a skill's list or the folk's list)
 --- Edit (the Paladin)
-pairs as buttons: 8 | steppers: true true true true | the high one is: true | Armor Training: true | Health steps: true | Edit levels: true | Done: true
+pairs as buttons: 8 | steppers: true true true true | the high one is: true | Armor Training: true | Health steps: true | Add a group (v0.0.660, the Levels window retired): true | Done: true
 no Edit when it can't be edited: true
 modText: +2 and +1 chosen | +2 Arms, +1 Power | +2 Power, +1 Arms
 pairClick: {"a":"appeal","b":"mind"} {"a":"body","b":"appeal"} {"a":"body","b":"mind"}

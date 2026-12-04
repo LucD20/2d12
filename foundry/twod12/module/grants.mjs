@@ -109,7 +109,7 @@ async function dropClass(actor, item) {
   // v0.0.185: a class with levels uses the class window (classwindow.mjs). v0.0.415 (pack CL): the old Attribute dialog for a class without levels is
   // gone (Stage 0 has no class Attribute increases; every class has levels): such a class asks for its levels first; NPCs don't take classes.
   if (actor.type !== "character") return ui.notifications.warn(`${actor.name}: classes are for characters (an NPC is built in its Builder).`);
-  if (!s.levels?.length) return ui.notifications.warn(`${item.name} has no levels yet: open the class and use Edit levels first.`);
+  if (!s.levels?.length) return ui.notifications.warn(`${item.name} has no levels yet: open the class, press Edit and give its levels their groups.`);
   return dropClassLevels(actor, item);
 }
 

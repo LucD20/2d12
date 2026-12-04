@@ -34,7 +34,8 @@ console.log("the right-click caught first, Foundry's menu stopped:", tw.includes
   "| a chip dragged from the chat only:", tw.includes('if (!inl.closest?.(".chat-message, .message, #chat-log")) return;'));
 const CS = src("module/chatscroll.mjs");
 console.log("a scroll the system makes unpins the chat:", CS.includes("export function releaseChatLogs()") && src("module/ccdamage.mjs").includes("m.releaseChatLogs()"));
-console.log("the Class Levels Editor's section titles save again:", src("module/classeditor.mjs").includes('class="ce-title" value="${esc(x.title)}" data-title="${x.id}"'));
+// v0.0.660: the Levels window retired (foundry/deprecated/module/classeditor.mjs); a group's name is edited on the Class sheet
+console.log("the Class sheet's group names save:", src("module/classsheet.mjs").includes('data-grp-title="${esc(g.id)}"') && src("module/item-sheet.mjs").includes("renameGroup(levels(), n, i.dataset.grpTitle, i.value)"));
 const PB = await import(ROOTURL + "module/pickbar.mjs");
 console.log("pick bar: a hover only on an option that is off:", PB.pickBarHtml({ options: [{ id: "a", label: "A", tip: "why" }] }).includes("data-tooltip"), PB.pickBarHtml({ options: [{ id: "a", label: "A", tip: "why", off: true }] }).includes('data-tooltip="why"'));
 const EL = await import(ROOTURL + "module/enclog.mjs");

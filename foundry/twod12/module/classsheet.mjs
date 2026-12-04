@@ -2,7 +2,7 @@
 // Levels and Stages): the Class item sheet as a printed stat block. Pure: the sheet (item-sheet.mjs) hands in the class's data and the infos of the cards
 // its levels hold. Read: the plate (the Flavor), "at a glance", "by Stage" (Chapter 5's table with the class's numbers), "by level" (a rail of the 15
 // levels by Stage beside the open level: its groups of cards, each row opening its card, then the rows every class shares, read-only). Edit: the plate,
-// the glance's numbers and the Stage table's Health steps; a level's groups are still edited in the Levels window until phase 5.
+// the glance's numbers and the Stage table's Health steps, and (v0.0.660, phase 5) the open level's groups: a name, every one / choose (a count), rows, a drop line, "Add a group"; the reducers below.
 import { TWOD12 } from "./config.mjs";
 import { esc } from "./util.mjs";
 import { momentTrigText } from "./fxrules.mjs";
@@ -64,7 +64,7 @@ export function sharedRows(sys = {}, level = 1) {
 
 /** Pure: a level's groups of cards (its "items" sections; Attribute and Talent sections are not groups). */
 export const groupsAt = (sys, level) => (sys?.levels?.[level - 1]?.sections ?? []).filter(s => s.kind === "items" || s.kind === "repertoire");
-export const modeWords = s => (s.mode === "granted" ? "every one" : `choose ${Number(s.pick) > 1 ? ({ 2: "two", 3: "three" }[s.pick] ?? s.pick) : "one"}`);
+export const modeWords = s => (s.mode === "granted" && s.kind === "items" ? "every one" : `choose ${Number(s.pick) > 1 ? ({ 2: "two", 3: "three" }[s.pick] ?? s.pick) : "one"}`);
 
 /** Pure: the rail: 15 levels by Stage, each with its short line (its groups' names, else what every class gets) and written or not. */
 export function railRows(sys = {}) {
@@ -82,6 +82,50 @@ export function railRows(sys = {}) {
 export function hookLine(cards = []) {
   for (const c of cards) for (const r of c?.rules ?? []) if (r?.kind === "moment" && r.do === "escalation") return momentTrigText(r).replace(/^When an?\b/, m => (m === "When a" ? "A" : "An")).replace(/ it has damaged/, " you damaged");
   return "";
+}
+
+/*
+ * v0.0.660 (phase 5): the level-editing reducers. Pure, over a plain copy of the class's whole `levels` array (never only the groups shown): every section
+ * keeps its id, kind and pick (a character's picks are keyed by the id), and an Attribute or Talent section is never touched. A level past the array's end
+ * is padded with empty levels. A no-op (an unknown id, a card already in the group) returns the levels unchanged.
+ */
+const copy = levels => JSON.parse(JSON.stringify(levels ?? []));
+const padTo = (levels, n) => { while (levels.length < n) levels.push({ sections: [] }); const l = levels[n - 1]; l.sections ??= []; return l; };
+const groupOf = (levels, n, id) => (levels[n - 1]?.sections ?? []).find(x => x.id === id && (x.kind === "items" || x.kind === "repertoire"));
+/** A new group (sec: classlevels.mjs newSection("items"), its id made by the caller), with its first card when one is given. */
+export function addGroup(levels, n, sec, uuid = "") {
+  const out = copy(levels);
+  padTo(out, n).sections.push({ ...sec, title: sec.title && !/^new section$/i.test(sec.title) ? sec.title : "New group", items: uuid ? [uuid] : [...(sec.items ?? [])] });
+  return out;
+}
+export function removeGroup(levels, n, id) { const out = copy(levels); const l = out[n - 1]; if (l && groupOf(out, n, id)) l.sections = l.sections.filter(x => x.id !== id); return out; }
+export function renameGroup(levels, n, id, title) { const out = copy(levels), g = groupOf(out, n, id); if (g) g.title = String(title ?? "").trim() || g.title; return out; }
+export function setGroupMode(levels, n, id, mode) { const out = copy(levels), g = groupOf(out, n, id); if (g && g.kind === "items" && ["granted", "choice"].includes(mode)) g.mode = mode; return out; }
+export function setGroupPick(levels, n, id, pick) { const out = copy(levels), g = groupOf(out, n, id); if (g) g.pick = Math.max(1, Math.min(9, Math.trunc(Number(pick) || 1))); return out; }
+/** A card into a group, at a place (-1: the end); refused (unchanged) when the group already holds it. */
+export function addToGroup(levels, n, id, uuid, at = -1) {
+  const out = copy(levels), g = groupOf(out, n, id);
+  if (!g || !uuid || (g.items ??= []).includes(uuid)) return out;
+  g.items.splice(at < 0 ? g.items.length : Math.min(at, g.items.length), 0, uuid);
+  return out;
+}
+export function removeFromGroup(levels, n, id, i) { const out = copy(levels), g = groupOf(out, n, id); if (g?.items?.[i] !== undefined) g.items.splice(i, 1); return out; }
+/** A card moved: inside its group, or to another group of the same level (refused when that group already holds it). */
+export function moveInGroup(levels, n, fromId, fromI, toId, toI) {
+  const out = copy(levels), a = groupOf(out, n, fromId), b = groupOf(out, n, toId);
+  const u = a?.items?.[fromI];
+  if (!b || u === undefined || (a !== b && (b.items ??= []).includes(u))) return out;
+  a.items.splice(fromI, 1);
+  b.items.splice(Math.max(0, Math.min(toI, b.items.length)), 0, u);
+  return out;
+}
+/** A group moved before another of the same level (its place among every section, so the hidden ones keep theirs). */
+export function moveGroup(levels, n, fromId, toId) {
+  const out = copy(levels), l = out[n - 1];
+  if (!l || fromId === toId || !groupOf(out, n, fromId) || !groupOf(out, n, toId)) return out;
+  const [g] = l.sections.splice(l.sections.findIndex(x => x.id === fromId), 1);
+  l.sections.splice(l.sections.findIndex(x => x.id === toId), 0, g);
+  return out;
 }
 
 /**
@@ -140,15 +184,37 @@ function railHtml(m) {
     + st.levels.map(l => `<a class="is-lv${l.written ? "" : " nw"}${l.n === m.level ? " sel" : ""}" role="button" tabindex="0" aria-pressed="${l.n === m.level}" data-action="pickLevel" data-level="${l.n}"><b>${l.n}</b><span>${esc(l.line)}</span></a>`).join("")).join("")}</nav>`;
 }
 
+function groupEditHtml(m, g) {
+  const n = m.level, choose = g.mode !== "granted";
+  const mode = g.kind === "items" ? `<span class="is-seg">${[["granted", "every one"], ["choice", "choose"]].map(([k, l]) => `<button type="button" class="${(k === "choice") === choose ? "on" : ""}" data-action="setGroupMode" data-grp="${esc(g.id)}" data-value="${k}" aria-pressed="${(k === "choice") === choose}">${l}</button>`).join("")}</span>` : `<span class="is-mu">choose</span>`;
+  const pick = choose ? `<span class="is-step">${[[-1, "&minus;", "Fewer"], [1, "+", "More"]].map(([d, sym, w], i) => `${i ? `<span class="n">${Math.max(1, Number(g.pick) || 1)}</span>` : ""}<button type="button" class="is-sb" data-action="stepGroupPick" data-grp="${esc(g.id)}" data-d="${d}" aria-label="${w} picks in ${esc(g.title)}">${sym}</button>`).join("")}</span>` : "";
+  const rows = (g.items ?? []).map((u, i) => {
+    const info = m.infos[u] ?? { uuid: u, name: "(missing item)", missing: true }, open = u === m.open;
+    return rowHtml(info, { index: i, sel: open, edit: true, list: "lv" }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`).replace('data-action="removeLink"', `data-action="removeFromGroup" data-grp="${esc(g.id)}"`)
+      .replace('<li class="is-row edit"', `<li class="is-row edit" data-lv="${n}" data-grp="${esc(g.id)}"`) + (open ? `<li class="is-open">${m.card}</li>` : "");
+  }).join("");
+  return `<div class="is-egrp" data-lv="${n}" data-grp="${esc(g.id)}"><div class="is-egh"><span class="is-grip" draggable="true" data-grpgrip="${esc(g.id)}" role="img" aria-label="Drag to reorder the group"></span>`
+    + `<input class="is-in is-txt is-gname" type="text" value="${esc(g.title)}" data-grp-title="${esc(g.id)}" aria-label="The group's name">${mode}${pick}`
+    + `<button type="button" class="is-x" data-action="removeGroup" data-grp="${esc(g.id)}" aria-label="Remove the group ${esc(g.title)}">&times;</button></div>`
+    + `<ul class="is-list">${rows}</ul><div class="drop-zone is-drop" data-lv="${n}" data-grp="${esc(g.id)}">Drop an Action or a Feature here</div></div>`;
+}
+
 function levelHtml(m) {
   const n = m.level, gs = groupsAt(m.sys, n).filter(g => (g.items ?? []).length || m.edit);
+  if (m.edit) {
+    const shared = sharedRows(m.sys, n);
+    return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>`
+      + (gs.length ? gs.map(g => groupEditHtml(m, g)).join("") : `<p class="is-none">The ${esc(m.name || "class")} gives no card at this level.</p><div class="drop-zone is-drop" data-lv="${n}" data-grp="">Drop an Action or a Feature here to start a group</div>`)
+      + `<p class="is-addline"><button type="button" class="is-btn quiet" data-action="addGroup">Add a group</button></p>`
+      + `<p class="is-grp"><b>From the rules every class shares</b></p><dl class="is-slots">${shared.map(r => `<div><dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd></div>`).join("")}</dl></div>`;
+  }
   const groups = gs.map(g => `<p class="is-grp"><b>${esc(g.title)}</b> <span class="is-mu">${esc(modeWords(g))}</span></p><ul class="is-list">${(g.items ?? []).map((u, i) => {
     const info = m.infos[u] ?? { uuid: u, name: "(missing item)", missing: true }, open = u === m.open;
     return rowHtml(info, { index: i, sel: open, list: `level:${n}:${g.id}` }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`) + (open ? `<li class="is-open">${m.card}</li>` : "");
   }).join("")}</ul>`).join("");
   const empty = gs.length ? "" : tbdHtml("Not written yet.", `The ${m.name || "class"}'s own entry for level ${n} isn't written.`);
   const shared = sharedRows(m.sys, n);
-  return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span>${m.edit ? `<span class="is-act"><button type="button" class="is-btn quiet" data-action="editLevels">Edit levels</button></span>` : ""}</div>${empty}${groups}`
+  return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>${empty}${groups}`
     + `<p class="is-grp"><b>From the rules every class shares</b></p><dl class="is-slots">${shared.map(r => `<div><dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd></div>`).join("")}</dl></div>`;
 }
 

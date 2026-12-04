@@ -50,5 +50,4 @@ const CE = await import(ROOTURL + "module/classlevels.mjs");
 const sc = (x, esc) => CE.sectionColor(x, esc);
 console.log("attr", sc({ kind: "attr" }), "| talent", sc({ kind: "talent" }), "| Repertoire Round", sc({ kind: "repertoire", freq: "round" }), "| Repertoire Any", sc({ kind: "repertoire", freq: "any" }),
   "| 'Apex' items", sc({ kind: "items", title: "Apex" }), "| Escalation items", sc({ kind: "items", title: "Passives", items: ["a"] }, () => true), "| a plain list", sc({ kind: "items", title: "Features", items: ["a"] }, () => false));
-const ce = src("module/classeditor.mjs");
-console.log("hooks: --sc on a section", ce.includes('style="--sc:${sectionColor(x, u => !!info(u)?.escalation)}"'), "| --fq on a type line", ce.includes('<span class="ty"${tyColor(u)}>'), "| the 'Player sees' line highlighted", ce.includes("highlightText(esc(seen.text))"), "| the paragraph under Class items gone", !ce.includes("From the Details tab: the Repertoire"));
+console.log("the Levels window retired (v0.0.660; foundry/deprecated/module/classeditor.mjs):", !fs.existsSync(ROOT + "module/classeditor.mjs"));

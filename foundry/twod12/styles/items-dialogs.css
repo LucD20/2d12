@@ -950,6 +950,13 @@
 .twod12-type .is-sheet .is-slots > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--ui-hairline); font-size: 12.5px; }
 .twod12-type .is-sheet .is-slots dt { font-weight: 600; color: var(--ui-mute); }
 .twod12-type .is-sheet .is-slots dd { margin: 0; color: var(--ui-mute); }
+/* v0.0.660: a level's groups edited in place (the Class sheet's Edit mode) */
+.twod12-type .is-sheet .is-egrp { margin-top: 12px; }
+.twod12-type .is-sheet .is-egh { display: flex; align-items: center; gap: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--ui-rule-gold); }
+.twod12-type .is-sheet .is-egh .is-grip { align-self: center; height: 18px; }
+.twod12-type .is-sheet .is-egh input.is-gname { flex: 0 1 11rem; width: 11rem; font-weight: 700; }
+.twod12-type .is-sheet .is-egh button.is-x { margin-left: auto; }
+.twod12-type .is-sheet .is-addline { margin: 10px 0 0; }
 
 /* 5. Utility Windows (Initiative, Encounter Log, Damage Report, World Clock, Cover/Area Height) */
 .twod12-type .twod12.iwin .iw-go,

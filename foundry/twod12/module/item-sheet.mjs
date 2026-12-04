@@ -17,10 +17,10 @@ import { openActionGenerator } from "./genaction.mjs";
 import { enableDragging } from "./drag.mjs";
 import { applyTab, dragData } from "./sheet-common.mjs";
 import { itemInfo } from "./classwindow.mjs";
-import { openLevelsEditor } from "./classeditor.mjs";
 import { prereqText, prereqLine } from "./talents.mjs";
 import { folkModel, folkHtml, FOLK_FEATURES } from "./folksheet.mjs";
-import { classModel, classHtml, pairClick } from "./classsheet.mjs";
+import { classModel, classHtml, pairClick, addGroup, removeGroup, renameGroup, setGroupMode, setGroupPick, addToGroup, removeFromGroup, moveInGroup, moveGroup } from "./classsheet.mjs";
+import { newSection } from "./classlevels.mjs";
 import { costWords } from "./cardmodel.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -59,7 +59,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       createLinkedAction: TwoD12ItemSheet.createLinkedAction,
       togglePrereqMode: TwoD12ItemSheet.togglePrereqMode,
       removePrereq: TwoD12ItemSheet.removePrereq,
-      editLevels: TwoD12ItemSheet.editLevels,
       setClassField: TwoD12ItemSheet.setClassField,
       stepClassField: TwoD12ItemSheet.stepField,
       stepField: TwoD12ItemSheet.stepField,
@@ -69,7 +68,12 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       pickLevel: TwoD12ItemSheet.pickLevel,
       openCard: TwoD12ItemSheet.openCard,
       setPair: TwoD12ItemSheet.setPair,
-      setField: TwoD12ItemSheet.setClassField
+      setField: TwoD12ItemSheet.setClassField,
+      addGroup: TwoD12ItemSheet.addGroup,
+      removeGroup: TwoD12ItemSheet.removeGroup,
+      setGroupMode: TwoD12ItemSheet.setGroupMode,
+      stepGroupPick: TwoD12ItemSheet.stepGroupPick,
+      removeFromGroup: TwoD12ItemSheet.removeFromGroup
     }
   };
   static PARTS = { main: { template: "systems/twod12/templates/item-sheet.hbs" } };
@@ -279,11 +283,11 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   _onRender(context, options) {
     super._onRender?.(context, options);
     // v0.0.190 (Lucas): a locked compendium's item (read-only) still opens its Details tab: Foundry disables every button of a read-only
-    // sheet, so the tab buttons (and "Edit levels…", which only shows) are switched back on. The fields stay read-only.
+    // sheet, so the tab buttons  are switched back on. The fields stay read-only.
     if (!this.isEditable) this.element.querySelectorAll(".tabbtn, [data-action='openLinked']").forEach(b => { b.disabled = false; });
     this.element.classList.add("twod12-styled");   // v0.0.168 (system.css "Item sheets"); v0.0.657: every type
     // v0.0.657 (the Folk sheet): a row dropped on another row of its list moves there (the grip); a new card dropped on a row is put there
-    this.element.querySelectorAll(".is-row.edit").forEach(row => {
+    this.element.querySelectorAll(".is-row.edit:not([data-lv])").forEach(row => {
       row.addEventListener("dragover", ev => ev.preventDefault());
       row.addEventListener("drop", async ev => {
         ev.preventDefault(); ev.stopPropagation();
@@ -349,7 +353,8 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       arr.push({ kind, name: "", value: ["level", "attribute"].includes(kind) ? 1 : 0 });
       await this.item.update({ "system.prereqs": arr });
     });
-    this.element.querySelectorAll(".drop-zone").forEach(zone => {
+    if (this.item.type === "class" && this._edit) this._wireLevels();
+    this.element.querySelectorAll(".drop-zone:not([data-lv])").forEach(zone => {
       zone.addEventListener("dragover", ev => ev.preventDefault());
       zone.addEventListener("drop", async ev => {
         ev.preventDefault();
@@ -366,6 +371,57 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         arr.push(list === "features" && !folk ? { uuid: doc.uuid, level: 1 } : doc.uuid);
         if (folk && list === "features") this._sel = arr.length - 1;
         await this.item.update({ [`system.${list}`]: arr });
+      });
+    });
+  }
+
+  /**
+   * v0.0.660 (the sheets pass, item 2, phase 5): the Class sheet's level groups edited in place (they replace the Levels window). Every change goes through
+   * classsheet.mjs's pure reducers over the whole levels array. A row's grip moves it inside its group or to another group of the level; a card dropped on a
+   * row goes there, on a drop line at the group's end; on an empty level the drop line starts a group; a group's grip moves the group.
+   */
+  _wireLevels() {
+    const el = this.element, n = this._level ?? 1, levels = () => this.item.toObject().system.levels ?? [], save = lv => this.item.update({ "system.levels": lv });
+    const cardOf = async ev => {
+      const data = dragData(ev), doc = data?.uuid ? await fromUuid(data.uuid).catch(() => null) : null;
+      if (!doc || !["action", "feature", "talent"].includes(doc.type)) { ui.notifications.warn("Drop an Action or a Feature here."); return null; }
+      return doc.uuid;
+    };
+    el.querySelectorAll("input[data-grp-title]").forEach(i => i.addEventListener("change", ev => { ev.stopPropagation(); save(renameGroup(levels(), n, i.dataset.grpTitle, i.value)); }));
+    el.querySelectorAll(".is-row[data-lv]").forEach(row => {
+      row.addEventListener("dragstart", () => { this._lvDrag = { grp: row.dataset.grp, i: Number(row.dataset.index) || 0, uuid: row.dataset.uuid }; });
+      row.addEventListener("dragend", () => { this._lvDrag = null; });
+      row.addEventListener("dragover", ev => ev.preventDefault());
+      row.addEventListener("drop", async ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        const to = row.dataset.grp, at = Number(row.dataset.index) || 0, d = this._lvDrag;
+        if (d && dragData(ev)?.uuid === d.uuid) return save(moveInGroup(levels(), n, d.grp, d.i, to, at));
+        const u = await cardOf(ev);
+        if (u) save(addToGroup(levels(), n, to, u, at));
+      });
+    });
+    el.querySelectorAll(".drop-zone[data-lv]").forEach(zone => {
+      zone.addEventListener("dragover", ev => ev.preventDefault());
+      zone.addEventListener("drop", async ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        const to = zone.dataset.grp, d = this._lvDrag;
+        if (to && d && dragData(ev)?.uuid === d.uuid) return save(moveInGroup(levels(), n, d.grp, d.i, to, Infinity));
+        const u = await cardOf(ev);
+        if (!u) return;
+        if (!to) return save(addGroup(levels(), n, { ...newSection("items"), mode: "granted" }, u));
+        const g = levels()[n - 1]?.sections?.find(x => x.id === to);
+        if (g?.items?.includes(u)) return ui.notifications.info("That card is already in the group.");
+        save(addToGroup(levels(), n, to, u));
+      });
+    });
+    el.querySelectorAll("[data-grpgrip]").forEach(g => g.addEventListener("dragstart", ev => { this._grpDrag = g.dataset.grpgrip; ev.dataTransfer.setData("text/plain", JSON.stringify({ twod12Group: g.dataset.grpgrip })); ev.stopPropagation(); }));
+    el.querySelectorAll(".is-egrp").forEach(box => {
+      box.addEventListener("dragover", ev => { if (this._grpDrag) ev.preventDefault(); });
+      box.addEventListener("drop", ev => {
+        if (!this._grpDrag) return;
+        ev.preventDefault(); ev.stopPropagation();
+        const from = this._grpDrag; this._grpDrag = null;
+        save(moveGroup(levels(), n, from, box.dataset.grp));
       });
     });
   }
@@ -455,7 +511,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     if (list === "features" && this.item.type === "folk") this._sel = Math.max(0, Math.min(this._sel ?? 0, arr.length - 1));
     await this.item.update({ [`system.${list}`]: arr });
   }
-  /** v0.0.185: the Class's Levels window. */
   /** v0.0.374: the Class sheet's buttons side by side (a choice of few): set the field to the button's value. */
   static async setClassField(event, target) {
     const f = target.dataset.field;
@@ -468,7 +523,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const cur = Number(foundry.utils.getProperty(this.item, f)) || 0, v = Math.min(Number(target.dataset.max ?? 99), Math.max(Number(target.dataset.min ?? -99), cur + Number(target.dataset.d)));
     if (v !== cur) await this.item.update({ [f]: v });
   }
-  static editLevels() { openLevelsEditor(this.item); }
   static async openLinked(event, target) {
     (await fromUuid(target.dataset.uuid))?.sheet.render(true);
   }
@@ -499,6 +553,20 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static toggleEdit() { if (!this.isEditable) return; this._edit = !this._edit; if (!this._edit && this._tab === "rules") this._tab = "features"; this.render(); }
   static pickTab(event, target) { this._tab = target.dataset.pane; this.render(); }
   static pickRow(event, target) { this._sel = Number(target.dataset.index) || 0; this.render(); }
+  /** v0.0.660: the open level's groups (classsheet.mjs reducers). Removing a group that holds cards asks first. */
+  static async addGroup() { await this.item.update({ "system.levels": addGroup(this.item.toObject().system.levels ?? [], this._level ?? 1, { ...newSection("items"), mode: "granted" }) }); }
+  static async removeGroup(event, target) {
+    const n = this._level ?? 1, lv = this.item.toObject().system.levels ?? [], g = lv[n - 1]?.sections?.find(x => x.id === target.dataset.grp);
+    if (!g) return;
+    if ((g.items ?? []).length && !(await (await import("./pickwindow.mjs")).pickConfirm({ title: "Remove a group", name: "Remove a group", icon: "fa-trash", confirm: "Remove", text: `Remove the group ${g.title} and its ${g.items.length} card${g.items.length > 1 ? "s" : ""} from level ${n}?` }))) return;
+    await this.item.update({ "system.levels": removeGroup(lv, n, g.id) });
+  }
+  static async setGroupMode(event, target) { await this.item.update({ "system.levels": setGroupMode(this.item.toObject().system.levels ?? [], this._level ?? 1, target.dataset.grp, target.dataset.value) }); }
+  static async stepGroupPick(event, target) {
+    const n = this._level ?? 1, lv = this.item.toObject().system.levels ?? [], g = lv[n - 1]?.sections?.find(x => x.id === target.dataset.grp);
+    if (g) await this.item.update({ "system.levels": setGroupPick(lv, n, g.id, (Number(g.pick) || 1) + Number(target.dataset.d)) });
+  }
+  static async removeFromGroup(event, target) { await this.item.update({ "system.levels": removeFromGroup(this.item.toObject().system.levels ?? [], this._level ?? 1, target.dataset.grp, Number(target.dataset.index) || 0) }); }
   /** v0.0.659: the Class sheet's rail (a level opens), its rows (a card opens under its row; a second click closes it) and its Attribute pairs. */
   static pickLevel(event, target) { this._level = Number(target.dataset.level) || 1; this._open = ""; this.render(); }
   static openCard(event, target) { const u = target.dataset.uuid; this._open = this._open === u ? "" : u; this.render(); }

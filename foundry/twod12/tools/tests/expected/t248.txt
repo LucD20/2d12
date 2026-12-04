@@ -23,4 +23,4 @@ You gain <span class="kw-guard">Guard 2</span> until your next turn; <span class
 Slash, Blunt, Pierce on dark: #c3c9d1 #b9a58c #a9b8a4 | on light: #4a5058 #5a4a36 #44513f
 --- the Levels window
 attr #b8860b | talent #3B6D11 | Repertoire Round #185FA5 | Repertoire Any #5F5E5A | 'Apex' items #c9821f | Escalation items #c9821f | a plain list #8c7d63
-hooks: --sc on a section true | --fq on a type line true | the 'Player sees' line highlighted true | the paragraph under Class items gone true
+the Levels window retired (v0.0.660; foundry/deprecated/module/classeditor.mjs): true

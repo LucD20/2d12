@@ -5,7 +5,7 @@ hover texts left: 29
   module/carousel.mjs: data-tooltip="${esc(st.swapWhy)}"` : ` aria-label="${st.swapping ? "Cl
   module/carousel.mjs: data-tooltip="${tip}"` : label ? "" : ` aria-label="${tip}"`}><i class
   module/chatcards.mjs: data-tooltip="${esc(s.why)}"` : ""}>${esc(st.btn)}</button>` : "";
-  module/classeditor.mjs: title="${x.id}" aria-label="Section title">${sel(SECTION_KINDS, x.kind
+  module/classsheet.mjs: title="${esc(g.id)}" aria-label="The group's name">${mode}${pick}`
   module/classwindow.mjs: data-tooltip="${esc(`Not yet: ${tal.reasons.join("; ")}`)}"`}` : ""}><
   module/classwindow.mjs: data-tooltip="Set by the class">${CHECK} ${esc(fixedFirst === "power" 
   module/classwindow.mjs: data-tooltip="Chosen at an earlier level"'}><span class="${ATTR_CLS[k]

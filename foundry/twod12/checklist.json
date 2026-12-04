@@ -4,6 +4,14 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "class-levels-edit",
+     "v": "v0.0.660",
+     "title": "A class's levels edited on its sheet",
+     "do": "Import the Paladin, open it, Edit, level 2: rename \"Encounter Pick\", switch it to every one and back, step its count to 2 and back, drop Volley on it, drag Volley above Bulwark of Faith, remove Volley, Add a group, remove it, remove \"Escalation Hook\" (Cancel). Then level 5: drop a card on its line. Then make a new character with that class, and level **Aveline (level 1)** to 2 with the compendium's Paladin.",
+     "expect": "Each change shows at once, level 2 stays open and the sheet's scroll stays; removing a group with cards asks first. Level 5 gets a group \"New group\" (every one) and is no longer dimmed on the rail. The class window on the new character offers exactly the groups the sheet shows; Aveline's level 2 is unchanged (the compendium's Paladin).",
+     "rev": 1
+    },
+    {
      "id": "class-sheet",
      "v": "v0.0.659",
      "title": "The Class item sheet as a stat block",
@@ -13,11 +21,11 @@
     },
     {
      "id": "class-sheet-edit",
-     "v": "v0.0.659",
+     "v": "v0.0.660",
      "title": "Editing a Class on its sheet",
      "do": "Import the Paladin, open it, Edit: click Instinct in the first pair, set \"the high one is\" to Arms, Rally +1, type 6 in Stage 1's Health high step; Done. Then drop that class on a new character, and open the class on **Aveline (level 1)**.",
-     "expect": "Each change shows at once and the sheet stays where it was: the first pair \"Appeal or Instinct +1\" (two different always), Modifiers \"+2 Arms, +1 Power\", Rally 7, Stage 1's Health high \"+6 (36)\". \"Edit levels\" opens the Levels window as before. The class window on the drop has no order to choose. Aveline's class shows the same sheet, nothing of her picks on it.",
-     "rev": 1
+     "expect": "Each change shows at once and the sheet stays where it was: the first pair \"Appeal or Instinct +1\" (two different always), Modifiers \"+2 Arms, +1 Power\", Rally 7, Stage 1's Health high \"+6 (36)\". The class window on the drop has no order to choose. Aveline's class shows the same sheet, nothing of her picks on it.",
+     "rev": 2
     },
     {
      "id": "folk-cards",
