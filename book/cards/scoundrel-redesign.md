@@ -54,6 +54,7 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S1 | **The engine: way C, trade Boons for dice.** Before you roll, you may give up any of your Boons: each one you give up is not added to the total and becomes +1d6! damage on a Tier 2 or 3, once a turn. Claude's five defaults stand until he changes one: once a turn; only on a Tier 2 or 3; only Boons that count after the limits and cancelling can be given up (2 Boons and 1 Bane leave 1 to give up); [Weapon] Actions only; the die explodes. | "I really like C, very tactical" |
 | S1b | **The engine's die: d4! on every Tier** (replaces "d6! on a Tier 2 or 3"). Each Boon given up deals [V] 1d4! more whatever the Tier, so a Tier 1 also gets the dice (rule 23: a PC's Action does something on a Tier 1). The averages barely move (2 Boons given up: 12.9 against 12.6; 4: 18.9 against 18.4); what changes is that giving up Boons no longer risks the dice on a miss: **its only cost is the Tier** (a Tier 3 rider lost, a Tier 2 effect lost), which is the choice the finding below wants. The other defaults stand (once a turn; Boons that count; [Weapon] Actions; the die explodes). | "Shouldnt it add to T1 as well? Maybe reducing to d4?" |
 | S2 | **The numbers:** Claude's defaults but two. Attributes Appeal or Instinct +1, Body or Mind +1; Health 28 / 14; Rally 6; **Speed Modifier +0** (its speed is in its cards); Modifiers +2 and +1, the player's choice; Armor Training Medium; **Starting Mastery 5 with one Light Melee weapon** of your choice (or a knives group of its own, see S9); skill points 5 at level 1, 2 a raise. | "Defaults except: Speed, Melee Light weapon (or from a knife/dagger group)" |
+| S3 | **The second Feature: Boons from where it stands.** A Rule-bender on Chapter 3's Flanking: you flank a creature with any ally who threatens it, wherever the ally stands. Claude's defaults: only you gain the Boon (the ally gains it only if the two of you also stand on opposite sides); you must threaten the creature too; it is Flanking's own Field Boon (on [Melee] Actions, up to 2 with the other Field Boons). Sketch: **Gang Up** (Scoundrel Feature, Passive): "You flank a creature with any ally who threatens it, wherever the ally stands." Flavor: "While a friend holds its eye, you go for whatever it isn't watching." | "A for sure" |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -75,7 +76,7 @@ The charter's sections 1 to 5 were archived on 2026-12-04 (`archive/old-notes/cl
 
 1. **S1: the engine** (how Boons become damage). **Decided: C.** Taken before the numbers, as the Sorcerer's Fireblood was, because "a bit less raw damage" is measured against what the engine adds [Claude's order, to revert].
 2. S2: the numbers. **Decided.**
-3. S3: the two Features (the engine is one; the other).
+3. S3: the two Features. **Decided:** the engine (S1) and Gang Up (Boons from where it stands).
 4. S4: the two Basic attack cards.
 5. S5: the Hallmark Actions (two): where its own Boons come from (a feint, a dirty trick) and its debuffs.
 6. S6: the Hallmark Reactions (two): the dodge that halves, then Evades (the research's best fit).
@@ -150,7 +151,7 @@ A Boon alone adds about 0.4 damage to this hit; the engine makes each one worth 
 
 **S1b and S2 in numbers** (the placeholder Dagger, [V] 0 / 2 + 1d4! / 4 + 1d4!, Arms +2, AD 13, d4! on every Tier [judgment]): no Boons 6.1 (the Arming Sword 6.9); 1 Boon kept 6.5, given up 9.1; 2 kept 6.9, given up 12.1; 4 kept 7.6, given up 18.1. With no Boons the Scoundrel is the weakest hitter at the table: "a bit less raw damage" holds.
 
-## S3: the second Feature (open)
+## S3: the second Feature (decided 2026-12-04: A)
 
 The first Feature is the engine (S1, "Dirty Fighting" as a sketch). The second is the class's other line. **Three ways:**
 
@@ -159,3 +160,17 @@ The first Feature is the engine (S1, "Dirty Fighting" as a sketch). The second i
 - **C. The skill monkey in the fight.** A Feature that lets one of its skills shape the fight (a feint read on Appeal, a weak spot on Mind) **without rolling the skill's number** (Skills A1's wall: more skill points never mean more combat power). The most "Scoundrel"; the hardest to keep inside the wall.
 
 The ones left for later cards: where its debuffs come from (S5), the dodge (S6).
+
+## S4: the two Basic attack cards (open)
+
+Every class has a line on the shared Basic Attack (the Paladin's Sworn Blade: on a Strained target, Slide it 1; the Archer's Steady Draw) and its own Power Basic attack (Power vs. Ward Defense, [R] damage with no [Mod], a rider on Tier 2 or 3: the Paladin's Drawing Light pulls; the Archer's Harrying Shot Daunts). Health has two pools: Vigor ([V], Bloodied) and Resolve ([R], Strained).
+
+**The Power Basic attack, three ways:**
+- **A. A word that opens a gap (Claude's pick).** Power vs. Ward Defense, melee or close range: a taunt, a lie, a feint that rattles ([R] damage). Tier 2 or 3: your next [Weapon] Action against the target this turn has 1 Boon. The social Scoundrel's own Boon source (S3's way B, on a card): 1 AP for a Boon the engine can trade for 1d4!, or keep for its Tier 3.
+- **B. A word that turns it.** The same attack; Tier 2 or 3: the target is Daunted of you, or must spend its next attack on you (a taunt). Defense through the attacker (S0c).
+- **C. A thrown blade.** A Light weapon thrown (Arms is already the Basic Attack's), Power only by the Modifier: the least social, closest to the Rogue.
+
+**The line on the Basic Attack, three ways:**
+- **A. A step after the cut (Claude's pick).** Bloodied (or on a Tier 2 or 3): you can Evade 1 after the attack. "Moving around": hit and slip to the next flanking square (S3).
+- **B. A cut that slows.** Strained target: it is Hindered (EoT). A debuff on the common attack.
+- **C. A cut that marks the spot.** Tier 3: the next ally's attack on the target this round has 1 Boon. Teamwork back to the party.
