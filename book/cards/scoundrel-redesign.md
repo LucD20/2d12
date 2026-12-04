@@ -72,7 +72,9 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S6c | **Riled lowers the Attributes:** "Riled always has a value, such as Riled 1. Your Mind and Appeal are lower by that value, for everything they set" (Checks, Saves, Attribute DCs, Attribute Actions, the Dying and Shattered Tables; Stage increases count, then the value comes off). Replaces the Boons-and-Banes draft. **Not taken: a Bane that lowers a number** (Claude's advice): a Bane would then mean two things, one that cancels and has a cap, one that doesn't; the book already says "reduced by the value" (Exhausted's Speed and Resolve). | "You reduce your Mind and Appeal by the value. This reduces the check, actions, etc right?" |
 | S6d | **Heckle is D, with one guard:** "That Action is Doomed against one of its targets, your choice, and the target is Riled 1 (1 round)." The guard (Claude's): against one target, so an Area or a Save Action isn't Doomed against every creature in it (on a Save Action, that one creature's Save is Favored: Chapter 1, turned around). | "D seems good, but make sure it isnt too strong." |
 | S6f | **Winded is Riled's twin:** "Winded always has a value, such as Winded 1. Your Body and Instinct are lower by that value, for everything they set." Stronger per point than Riled, so its first card gives less (value and duration are the dial, no scopes); priced then. | "Yes, record it" |
-| S6e | **Provoked is renamed Provoked** (with its value: Provoked 2, Provoked 3 Fading; Chapter 8 with these cards). Get Under Its Skin and the drafts read "Provoked" from now on. Staggered (X) and Heckle's one-target guard confirmed. | "Lets go with Provoked", "Good", "Good, I like it." |
+| S6e | **Taunted is renamed Provoked** (with its value: Provoked 2, Provoked 3 Fading; Chapter 8 with these cards). Get Under Its Skin and the drafts read "Provoked" from now on. Staggered (X) and Heckle's one-target guard confirmed. | "Lets go with Provoked", "Good", "Good, I like it." |
+| S7 | **The Escalation hook is Lucas's I: Swing and a Miss** (level 2): "Once an encounter, when a creature's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1." Flavor: "It swings wild, and you are already laughing." | "What about: A Strike action against you gets a T1?", then "Yes, good." |
+| S8 | **Deferred: no Encounter Picks, level 1 only.** The work stops at level 1; the hook (S7) is kept for when level 2 comes. | "No encounter picks yet, remember, just level 1 [...] lets stop here unless there is anything else left for level 1." |
 | S6a | **The Hallmark Reactions' brief:** no hit-and-Evade (that is the later Rogue's). The Scoundrel takes the opening when someone else hits the target, and taunts a foe as it acts; the taunt can lower the foe's Mind and Appeal DCs and the rolls it makes with them ("because they are angry"). | "lets not do hit and evade, thats the rogue, scoundrel is more someone hits the target, you take the opening opportunity to attack them, you taunt them as they do something, etc. Taunt I dont mean the condition only, we can do something that reduces their Mind and Appeal [...] plus any abilities they use with those." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
@@ -99,7 +101,7 @@ The charter's sections 1 to 5 were archived on 2026-12-04 (`archive/old-notes/cl
 4. S4: the two Basic attack cards.
 5. S5: the Hallmark Actions (two): where its own Boons come from (a feint, a dirty trick) and its debuffs.
 6. S6: the Hallmark Reactions (two): the opening and the heckle (S6a; the halve-then-Evade dodge is the Rogue's).
-7. S7: the Escalation hook. S8: the Encounter Picks (two).
+7. S7: the Escalation hook. **Decided.** S8: the Encounter Picks (two). **Deferred** (level 1 only).
 8. S9: the skills side (K3's 5 and 2; more Skill Talents: talents-design) and **its weapons: a knives group** (Lucas: "or from a knife/dagger group"), redone the bows' way (a record, a reading page, one decision at a time). Until then its cards ask for a Light weapon and the playtest uses the placeholder Dagger (Chapter 15) [Claude's default].
 
 ## S1: the engine (decided 2026-12-04: C)
@@ -384,7 +386,7 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 - **The threshold rule (S5e):** Take the Opening's trigger reads either threshold, made by an ally's damage, not its own: the normal rule's spirit (a card never feeds itself).
 - **Heckle needs no Line of Effect by sight:** "can hear you" is its line, as Needling Word's.
 
-## S7: the Escalation hook (Claude's candidates, 2026-12-04; waiting for Lucas)
+## S7: the Escalation hook (decided 2026-12-04: Lucas's I, Swing and a Miss)
 
 **The rule (Chapter 2, Escalation):** each class names one more event that, once an encounter, raises its Escalation by 1; gained at level 2. Taken: the Paladin's (an ally becomes Bloodied or goes Down, Kindled Wrath) and the Archer's (an enemy you have damaged goes Down, Thrill of the Kill); the Sorcerer has none yet. The Paladin's Decision 17 rule holds: an effect that only reads an event needs no range or Line of Effect unless it says so. Worth about a few points a fight [judgment]; it matters most for the Apex (level 4) and the dE cards, since levels 1 to 3 have no Escalation abilities now.
 
@@ -412,7 +414,7 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 
 ### Lucas's candidate I (2026-12-04: "What about: A Strike action against you gets a T1?")
 
-**I. It swings and misses:** a creature's [Strike] Action gets a Tier 1 against you. **Claude: take it over A** (pick moved, waiting for his yes).
+**I. It swings and misses:** a creature's [Strike] Action gets a Tier 1 against you. **Claude: take it over A. Decided ("Yes, good").**
 - **How often** (scratch odds, two Strikes at the Scoundrel a round, AD 13): a foe at +4 gets a Tier 1 17% of the time: the hook has fired by the end of round 1 in 31% of fights, round 2 52%, round 3 67%; at +3, 40 / 63 / 78%; at +5, 23 / 41 / 55%. Heckle's Doomed lifts that Strike's Tier 1 to 40%.
 - **For:** simpler than A (no "a condition you gave it" to track); every build; it is the class's survival through debuffs, made visible (Heckle's Doomed, Low Blow's and Get Under Its Skin's Banes make the misses); a frontliner is rewarded for standing where the blows come; fiction: the annoying foe that makes the enemy swing wild.
 - **Against:** it hangs on the foe's dice: about a third of fights at +4 it hasn't fired by round 3 [not measured in play], where the Paladin's and the Archer's nearly always fire. Accepted: it is once an encounter and a few points [judgment].
