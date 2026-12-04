@@ -1,0 +1,22 @@
+--- the Orc Warrior (Standard, Health 50: 31 / 19)
+Health 50 [40 *50 63] 0 | Damage Moderate [Low *Moderate High] 0 | Armor Defense 13 [12 *13 14] 0 | Ward Defense 13 [12 *13 14] 0 | Arms Modifier 2 [+1 *+2 +3] 0 | Power Modifier 2 [+1 *+2 +3] 0 | Speed 5 [4 *5 6] 0
+CV 100 (computed 100, typed false) | Standard, 4 AP | fights 1: 6 Easy, 2: 19 Easy, 3: 38 Normal, 4: 63 Deadly
+Attributes Body 2, Mind -1, Appeal 1, Instinct 1 (3 in all) | notes [] | Weak spot Mind DC 10 | Danger Cleaving Arc > Hamstringing Axe > Barbed Javelin > Blood for Blood | Hurts: no Resistance, Weakness or Immunity
+--- Health 56 (the GM's own), Speed 9, Body +4, Arms +3: no cell lit for Health, the CV still moves, two notes
+Health 56 [40 50 63] +6% | Damage Moderate [Low *Moderate High] 0 | Armor Defense 13 [12 *13 14] 0 | Ward Defense 13 [12 *13 14] 0 | Arms Modifier 3 [+1 +2 *+3] +3% | Power Modifier 2 [+1 *+2 +3] 0 | Speed 9 [4 5 6] +20%
+CV 130 | notes ["Body outside −1 to +3 (Chapter 14's range).","Speed outside 3 to 8: a faster creature has a way of moving (a Feature)."]
+--- a typed CV: the field shows it, "Computed N" gives the computed one back
+CV 130 | the button: true | the field: true | no button when computed: true
+--- the Goblin Sneak (a Minion): Ticks, no Health presets
+Damage Moderate [Low *Moderate High] 0 | Armor Defense 13 [12 *13 14] 0 | Ward Defense 12 [*12 13 14] 0 | Arms Modifier 2 [+1 *+2 +3] 0 | Power Modifier 2 [+1 *+2 +3] 0 | Speed 6 [4 5 *6] +5%
+CV 30 | Ticks row: true | no Health field: true | fights 4: 6 Easy, 6: 8 Easy, 8: 12 Easy, 12: 20 Easy
+--- Assess: several skills, any DC
+chips: Survival, Religion | the DC field 15: true | the stat block: true | Common knowledge formatted: true
+--- the HTML
+the rank buttons: 4 | the cells: 21 | Moderate lit for Health: true | Damage a choice, no dice: true | the add line (Resistance, Weakness, Immunity): true
+the Actions list (Open, a cross) and the drop line: true | + Add: true | the plate in the rank's color: true | the four Assess groups: true
+no hover text: true | no hex: true | icon buttons labelled: true
+--- the wiring
+the sheet's actions: true | the old ones gone: true | Health and the CV fields: true | the window widens for the Builder: true
+the template: the form, Common knowledge in Foundry's editor (toggled), the stat block: true | its enriched text: true | an empty number field keeps its value: true
+the CSS (section 6c, actor-sheets.css): true | two columns when wide: true

@@ -1,17 +1,15 @@
 // PACK SHEET (v0.0.289, Lucas's approved design: archive/mockups/sheet-prototype.html): the data of the character sheet's new layout.
 // pcModel(sheet, ctx) reads the actor and the context the sheet already built (_sheetModel: granted tickets, conditions, effects, gear) and returns
 // the template's `pc` object. The pure rules (sections, Defenses, Save DCs, Down state...) are in sheetmodel.mjs (tests t212).
-import { MINION_TICKS } from "./roundrules.mjs";   // v0.0.585: a Minion's default ticks
 import { assessLines } from "./assess.mjs";
-import { skillsModel, skillsHtml, skillEditLock } from "./skillstab.mjs";   // v0.0.662 (the sheets pass, item 3): the Skills tab   // v0.0.655: the stat block's Assess and Common knowledge lines
+import { skillsModel, skillsHtml, skillEditLock } from "./skillstab.mjs";
+import { nbModel, nbFormHtml, nbAssessHtml, nbPreviewHtml } from "./npcbuildertab.mjs";   // v0.0.665: the NPC Builder remade   // v0.0.662 (the sheets pass, item 3): the Skills tab   // v0.0.655: the stat block's Assess and Common knowledge lines
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
-import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, npcRoleRow, stageOf } from "./config.mjs";
+import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apPerTurn, quickenedOf, baseAP } from "./combat.mjs";
 import { defenseBonus, steadinessOf } from "./defense.mjs";
 import { applySpeedMods } from "./speedmods.mjs";
-import { npcSuggest, npcDefenseOf, s0Health, turnBudget, pointsPerAp, bestTurn, damagePoints, ROLE_PRESETS, rankAp } from "./npcbudget.mjs";
-import { avgFormula } from "./calc.mjs";   // v0.0.407: the Bestiary at Stage 0
 import { atWillUses, strikesUsed } from "./usage.mjs";
 import { isEscPassive, passiveThreshold } from "./escblock.mjs";
 import { escHooksOf } from "./states.mjs";
@@ -24,7 +22,7 @@ import { hoursText } from "./sleep.mjs";
 import {
   SHEET_FREQ, SECTION_ORDER, actionSection, actionGroup, groupRows, vsDefenses, saveDCs, strikesLine, costPill, vsShort, distanceShort, basicUnavailable, nextBanes,
   healthTags, toDown, downState, dominantPool, barRemainingSegments, apPips, escRungs, hooksLeft, slotLabel, escSectionRank, ESC_APEX, slotless, nextLevels, plainEnrichers,
-  rowLines, senseChips, strikePips, actionBar, escMarks, combatLists, basicAttackLine, ratingKeys, npcRow, specialAvg, ratingsAverage, downIn, diceFor, dmgModChips, dmgModLines, dmgModPalette
+  rowLines, senseChips, strikePips, actionBar, escMarks, combatLists, basicAttackLine, dmgModLines
 } from "./sheetmodel.mjs";
 import { parseDmgMods, SUBS } from "./chatcards.mjs";
 import { creatureDamageLines } from "./ccdamage.mjs";
@@ -549,7 +547,7 @@ export async function pcModel(sheet, ctx) {
     : [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], ["notes", "Notes"]])
     .map(([k, l, n]) => ({ k, l, n: n || 0 }));
   return {
-    npc, builder: npc ? npcBuilderModel(a) : null, loot: npc ? lootRows(a) : null,
+    npc, builder: npc ? await npcBuilderTab(a, ctx?.notesEnriched?.commonKnowledge ?? "") : null, loot: npc ? lootRows(a) : null,
     // v0.0.530 (Lucas on v0.0.519, bst-cornered: "I didnt see the Cornered features anywhere in the sheet"): an NPC has no Build tab, so its
     // Features (Cornered) are listed on its Actions tab, under its Actions, each opening its card like a Build row
     npcFeats: npc ? await Promise.all(a.itemTypes.feature.map(it => brow(it, "Feature"))) : [],
@@ -622,99 +620,25 @@ export async function applyHandPick(actor, weapons, key, { spendAP, applyRegrip,
   return false;
 }
 
-/* ---------------------------------------------------------------- v0.0.291 (PACK NPC-SHEET): the Builder tab (Lucas's layout F2) and the Loot tab */
-/** The book's feature colors (book/rules.css, light page): Body, Mind, Appeal, Instinct; Vigor and Resolve as Body and Mind; AD the Arms Modifier's, WD the Power Modifier's. */
-export const FEATURE_COLORS = { body: "#7a1626", mind: "#17327a", appeal: "#6b4e00", instinct: "#14532d", ad: "#9a4a00", wd: "#5b3a9e", move: "#1b2433" };
-export const RATING_COLORS = { terrible: "#6b665a", low: "#8a7a5a", medium: "#1b2433", high: "#8a5a12", extreme: "#a8322d" };
-const fmtN = n => String(Math.round(n * 100) / 100);
+/* ---------------------------------------------------------------- the Builder tab (v0.0.665: npcbuildertab.mjs) and the Loot tab */
 
-export function npcBuilderModel(a) {
-  const vsWd = a?.getFlag?.("twod12", "nbVs") === "wd";   // v0.0.314: the Attack damage table's Vs. switch (the Builder's own view, nothing else reads it)
-  const s = a.system, R = TWOD12.npcRatings, role = TWOD12.npcRoles[s.role] ?? TWOD12.npcRoles.standard, stage = Number(s.stage) || 0;
-  const keys = ratingKeys(role, R), rating = k => { const r = s.ratings?.[k] || "medium"; return r === "custom" || keys.includes(r) ? r : keys[keys.length - 1]; };
-  const row = (key, name, color, valOf, value) => {
-    const cur = rating(key), at = keys.indexOf(cur);
-    return { key, name, color, act: "setRating", ratingName: cur === "custom" ? "Custom" : R[cur].label, value,
-      steps: keys.map((k, i) => ({ r: k, on: at >= 0 && i <= at, sel: i === at, v: valOf(k), tip: `${R[k].label}: ${valOf(k)}` })) };
-  };
-  const sg2 = v => (v >= 0 ? `+${v}` : `\u2212${Math.abs(v)}`);
-  const attrs = [["body", "Body"], ["mind", "Mind"], ["appeal", "Appeal"], ["instinct", "Instinct"]].map(([k, n]) => row(k, n, FEATURE_COLORS[k], x => sg2(npcRow(role, R, x, stage).attr), sg2(s.attributes?.[k] ?? 0)));
-  // v0.0.407 (Stage 0 in Foundry; the Bestiary): at Stage 0 Vigor and Resolve are ready numbers; the Defenses the rank's table (every Stage)
-  const rank = TWOD12.npcRoles[s.role] ? s.role : "standard", s0 = stage === 0;
-  const health = [["bodyHm", "Vigor", "body", s.bdt], ["mindHm", "Resolve", "mind", s.mdt]].map(([k, n, c, v]) => row(k, n, FEATURE_COLORS[c], x => (s0 ? s0Health(rank, x) : `\u00d7${fmtN(npcRow(role, R, x, stage).hm)}`), v));
-  const defs = [["ad", "Armor Defense", s.armorDC], ["wd", "Ward Defense", s.wardDC]].map(([k, n, v]) => row(k, n, FEATURE_COLORS[k], x => npcDefenseOf(rank, x), v));
-  // v0.0.407 (the Bestiary, the turn budget): the damage rating sets its points an AP and its turn budget
-  const dmgRating = rating("damage") === "custom" ? "medium" : rating("damage");
-  const damage = row("damage", "Damage", "#7a1626", x => `${Math.round(pointsPerAp(rank, x))}/AP`, `${Math.round(turnBudget(rank, dmgRating))} a turn`);
-  // v0.0.307 (Lucas): the Weapon and Power Modifiers as rated rows (the role's table; a rating left at its default shows it).
-  const mr = s.modRatings ?? { weapon: "medium", power: "low" };
-  const modRow = (key, name, color, cur, value) => {
-    const at = keys.indexOf(cur), mv = k => sg2(Math.min(TWOD12.modCap, role.modBy[Math.min(R[k].i, role.modBy.length - 1)]));
-    return { key, name, color, act: "setRating", ratingName: R[cur]?.label ?? "", value: sg2(value),
-      steps: keys.map((k, i) => ({ r: k, on: at >= 0 && i <= at, sel: i === at, v: mv(k), tip: `${R[k].label}: ${mv(k)}` })) };
-  };
-  const wmod = modRow("wmod", "Arms Modifier", FEATURE_COLORS.ad, mr.weapon, Number(s.weaponMod) || 0);
-  const pmod = modRow("pmod", "Power Modifier", FEATURE_COLORS.wd, mr.power, Number(s.powerMod) || 0);
-  const SPD = ["Slow", "Slow", "Default", "Fast", "Fast"], spNow = Number(s.speed) || 5, stNow = Math.max(0, Number(s.steadiness) || 0);
-  const speed = { key: "speed", name: "Speed", color: FEATURE_COLORS.move, act: "setRating", ratingName: SPD[[3, 4, 5, 6, 7].indexOf(spNow)] ?? "Custom", value: spNow,
-    steps: [3, 4, 5, 6, 7].map((v, i) => ({ r: String(v), on: v <= spNow, sel: v === spNow, v, tip: `${SPD[i]}: ${v}` })) };
-  const steady = { key: "steadiness", name: "Steadiness", color: FEATURE_COLORS.move, act: "setSteadiness", ratingName: stNow === 0 ? "Default" : "", value: stNow,
-    steps: [0, 1, 2, 3, 4].map(v => ({ r: String(v), dv: v, on: v <= stNow, sel: v === stNow, v, tip: v === 0 ? "Default: 0" : `${v}` })) };
-  // v0.0.308 (Lucas): the Frame (the old Stat block) as rows like the others: Armor type, Reach, Size.
-  const ARM = Object.entries(TWOD12.armors), armNow = s.armor || "medium", reachNow = Math.max(1, Number(s.reachBase) || 1), sizeNow = Number(s.size) || 3;
-  const frameRow = (key, name, list, now, ratingName, value) => ({ key, name, color: FEATURE_COLORS.move, ratingName, value,
-    steps: list.map(([v, lab, tip], i) => ({ r: String(v), on: list.findIndex(x => String(x[0]) === String(now)) >= i, sel: String(v) === String(now), v: lab, tip, small: String(lab).length > 7 })) });   // v0.0.309: "Unarmored" in a smaller font
-  const frame = [
-    frameRow("armor", "Armor type", ARM.map(([k, a]) => [k, a.label, `${a.label} armor`]), armNow, "", TWOD12.armors[armNow]?.label ?? ""),
-    frameRow("reachBase", "Reach", [1, 2, 3, 4].map(v => [v, String(v), `Reach ${v}`]), reachNow, reachNow === 1 ? "Default" : "", reachNow),
-    frameRow("size", "Size", [1, 2, 3, 4, 5, 6, 7].map(v => [v, String(v), `${SIZE_NAMES[v]} (${v})`]), sizeNow, SIZE_NAMES[sizeNow] ?? "", sizeNow),
-    // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks, 3 by default (v0.0.585; it was 2) (its entry can give it another number)
-    ...(s.isMinion ? [frameRow("ticks", "Ticks", [1, 2, 3, 4].map(v => [v, String(v), `${v} tick${v === 1 ? "" : "s"}`]), Number(s.ticksMax) || MINION_TICKS, (Number(s.ticksMax) || MINION_TICKS) === MINION_TICKS ? "Default" : "", Number(s.ticksMax) || MINION_TICKS)] : [])
-  ];
-  // v0.0.308 (Lucas): Resist and Weak as chips; added by damage type and number
-  // v0.0.373 (STYLE-2): version A, three lines of chips in their subtype's icon and color, a list of the twelve subtypes, a stepper
-  const rwLook = { colors: TWOD12.subtypeColors, inks: TWOD12.subtypeInk, icons: TWOD12.subtypeIcons }, rwParsed = parseDmgMods(s.dmgMods ?? "");
-  const rw = { chips: dmgModChips(rwParsed, SUBS), lines: dmgModLines(rwParsed, SUBS, rwLook), pal: dmgModPalette(SUBS, rwLook), types: Object.entries(SUBS).map(([key, v]) => ({ key, label: v[0] })) };
-  // the summary: "Down in about" uses the PC damage a turn against a Medium Defense (13) at this Stage (the ruler's numbers, config pcDamageVsDefense)
-  const sh = TWOD12.npcRoles.standard.hm, pcDmg = TWOD12.pcDamageVsDefense[13] * (sh[npcRoleRow(stage)][2] / sh[0][2]);
-  const pool = (Number(s.bdt) || 0) + (Number(s.mdt) || 0);
-  const avg = ratingsAverage(["body", "mind", "appeal", "instinct", "bodyHm", "mindHm", "ad", "wd"].map(rating), R);
-  const specials = [["Basic attack", "1 AP \u00b7 At-will", 1], ["Special, 1 AP", "Round \u00b7 \u00d71.4", 1.4], ["Special, 2 AP", "Round \u00b7 \u00d72.2", 2.2], ...(s.role === "minion" ? [] : [["Special, 3 AP", "Encounter \u00b7 \u00d73.5", 3.5]])];
-  // v0.0.407 (the Bestiary, Check its best turn): its Actions' points from their written damage (riders not counted), the best turn against the budget + 15%
-  const budget = turnBudget(rank, dmgRating), acts = (a.itemTypes?.action ?? []).filter(i => !i.getFlag?.("twod12", "basic") && !i.system?.reaction).map(i => {
-    const v = (i.system.versions ?? [])[0] ?? {}, avgOf = list => (list ?? []).reduce((t, x) => t + (x.dice ? avgFormula(String(x.dice).replace(/!/g, "")) + (/!/.test(x.dice) ? 0.5 * ((String(x.dice).match(/d\d+/g) ?? []).length) : 0) : 0), 0);
-    const f = String(i.system.frequency ?? ""), freq = f === "encounter" ? "enc" : f === "round" ? "round" : "atwill";
-    return { name: i.name, ap: Number(v.ap) || 1, freq, pts: damagePoints(avgOf(v.t2), avgOf(v.t3)), strike: [...(i.system.traits ?? [])].includes("strike") || !!i.system.basicAttack };
+/**
+ * v0.0.665 (the sheets pass, item 5: the NPC Builder remade; npcbuildertab.mjs): the Builder tab's three parts: the form, its Assess line and the stat
+ * block (its Actions' cards: buildSoloCard). ck: Common knowledge, enriched.
+ */
+export async function npcBuilderTab(a, ck = "") {
+  const s = a.system, { buildSoloCard } = await import("./actioncard.mjs");
+  const rwLook = { colors: TWOD12.subtypeColors, inks: TWOD12.subtypeInk, icons: TWOD12.subtypeIcons }, parsed = parseDmgMods(s.dmgMods ?? "");
+  const all = tagChoices(), have = new Set(s.tags ?? []);
+  const list = [...(a.itemTypes?.action ?? []).filter(i => !i.getFlag?.("twod12", "basic")), ...(a.itemTypes?.feature ?? [])];
+  const items = list.map(i => {
+    const x = i.system ?? {}, ap = Math.max(0, ...[...(x.versions ?? [])].map(v => Number(v.ap) || 0)), f = i.type === "action" ? effectiveFrequency(x) : "";
+    return { id: i.id, name: i.name, kind: i.type === "feature" ? "feature" : x.reaction ? "reaction" : x.basicAttack ? "basic" : "action", frequency: f, freqLabel: f ? TWOD12.frequencies?.[f] ?? "" : "", ap, cost: i.type === "feature" ? "" : x.reaction ? `${ap}R` : `${ap} AP` };
   });
-  const best = bestTurn(acts, rankAp(rank));
-  const bestLine = !acts.length ? "no Actions yet" : `${Math.round(best.pts)} of ${Math.round(budget)} (damage only: riders and shares not counted)${best.pts > budget * (1 + TWOD12.npcBudget.over) ? " (over: more than 15% above the budget)" : ""}`;
-  return {
-    roles: Object.entries(TWOD12.npcRoles).map(([k, v]) => ({ key: k, label: v.label, on: (s.role || "standard") === k })),
-    // v0.0.407 (the Bestiary, Roles): a role is a preset of ratings (clicked, it sets them; its name is kept on the NPC)
-    presets: Object.entries(ROLE_PRESETS).map(([k, v]) => ({ key: k, label: v.label, tip: v.tip, on: s.npcRole === k })),
-    level: s.level, stage, cv: s.cv ?? role.cv[0], ap: rankAp(rank), elite: s.role === "elite", escOn: !!s.useEscalation, escAny: true,   // v0.0.303: any role can switch Escalation on (it was the Elite's only)
-    summary: s0 ? [{ k: "Health", v: pool }, { k: "Turn budget", v: `${Math.round(budget)} (${Math.round(pointsPerAp(rank, dmgRating))} an AP)` }, { k: "Best turn", v: bestLine }, { k: "CV steps", v: `${(Number(s.cvSteps) || 0) >= 0 ? "+" : ""}${Number(s.cvSteps) || 0} (${TWOD12.npcCvStep[rank]} each)` }]
-      : [{ k: "Health", v: pool }, { k: "Down in about", v: `${downIn(pool, pcDmg)} PC turns` }, { k: "Should deal", v: `about ${role.deals}` }, { k: "Ratings average", v: avg }],
-    cols: [[{ title: "Attributes", rows: attrs, grow: 4 }, { title: "Movement", rows: [speed, steady], grow: 2 }, { title: "Weapon Mod", rows: [wmod], grow: 1 }],
-      [{ title: "Health", rows: health, grow: 3 }, { title: "Defenses", rows: defs, grow: 3 }, { title: "Power Mod", rows: [pmod], grow: 1 }, ...(s0 ? [{ title: "Damage (turn budget)", rows: [damage], grow: 1 }] : [])]],   // v0.0.307 (Lucas): Weapon under Movement, Power under Defenses
-    heads: keys.map(k => ({ label: R[k].label, color: RATING_COLORS[k], med: k === "medium" })),
-    // v0.0.308 (Lucas: "more intuitive"): each cell gives the average and the dice to write with this creature's Arms Modifier ([Mod] taken out),
-    // the tooltip the Power Modifier's for a Vs. WD attack
-    frame, rw, roleLabel: role.label, modLabel: vsWd ? `Power Modifier (${sg2(Number(s.powerMod) || 0)}), to [R] Resolve` : `Arms Modifier (${sg2(Number(s.weaponMod) || 0)})`, powerMod: sg2(Number(s.powerMod) || 0),
-    // v0.0.314 (pack AU, Vs. WD): the table for a Vs. AD attack (the Arms Modifier, [V]) or a Vs. WD one (the Power Modifier, [R] by default: the Grave Wisp's)
-    vsWd, vsToggle: [{ key: "ad", label: "Vs. AD", sub: "Weapon Mod · [V]", on: !vsWd }, { key: "wd", label: "Vs. WD", sub: "Power Mod · [R]", on: vsWd }],
-    s0,
-    // v0.0.407 (the Bestiary, the turn budget): at Stage 0 each cell is the Action's points and its written damage (riders not taken off yet)
-    attacks: s0 ? specials.map(([label, sub], n) => ({ label, sub: sub.replace(/ \u00b7 \u00d7[\d.]+$/, ""), alt: n % 2 === 1, cells: keys.map(k => {
-      const ap = n === 0 ? 1 : n, freq = n === 0 ? "atwill" : n === 3 ? "enc" : "round", o = npcSuggest({ rank, rating: k, ap, freq, basic: n === 0 });
-      return { v: `${o.pts} pts`, dice: `${o.t2} / ${o.t3}`, med: k === dmgRating, color: RATING_COLORS[k], tip: `${R[k].label} ${label}: ${o.pts} points, ${o.t2} / ${o.t3} (Tier 2 / Tier 3) before its riders. A ranged attack (more than 2 squares) uses the column to its left.` };
-    }) })) : specials.map(([label, sub, x], n) => ({ label, sub, alt: n % 2 === 1, cells: keys.map(k => {
-      const avg = specialAvg(npcRow(role, R, k, stage).basic, x), wm = Number(s.weaponMod) || 0, pm = Number(s.powerMod) || 0;
-      const dice = m => avg.map(v => { const d = diceFor(v - m); return !d ? `${m}` : /^\d+$/.test(d) ? `${Number(d) + m}` : `${d}+${m}`; }).join(" / ");
-      const mine = vsWd ? `[R] ${dice(pm)}` : dice(wm);
-      return { v: avg.join(" / "), dice: mine, med: k === "medium", color: RATING_COLORS[k], tip: `${R[k].label} ${label}: average ${avg.join(" / ")} (Tier 2 / Tier 3). Vs. AD, with the Arms Modifier: [V] ${dice(wm)}. Vs. WD, with the Power Modifier: [R] ${dice(pm)}.` };
-    }) }))
-  };
+  const m = nbModel(s, { name: a.name, items, cards: await Promise.all(list.map(i => buildSoloCard(i, { actor: a }))), parsed,
+    rw: dmgModLines(parsed, SUBS, rwLook), rwTypes: Object.entries(SUBS).map(([key, v]) => ({ key, label: v[0] })),
+    tags: { have: [...have].map(k => ({ key: k, label: all[k] ?? k })), add: Object.entries(all).filter(([k]) => !have.has(k)).map(([key, label]) => ({ key, label })) } });
+  return { form: nbFormHtml(m), assess: nbAssessHtml(m), preview: nbPreviewHtml(m, ck) };
 }
 
 /** The Loot tab: the NPC's items (flavor and loot). */

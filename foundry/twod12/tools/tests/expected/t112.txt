@@ -43,4 +43,4 @@ Ice Pillar (minion, speed 0):
 Ogre Chieftain (elite, speed 5): Crushing Grip atwill, Roar atwill, Great Sweep round, Hurled Goblin round, Crack the Ground encounter, Backhand turn reaction
 Orc Warrior (standard, speed 5): Hamstringing Axe atwill, Barbed Javelin atwill, Cleaving Arc round, Blood for Blood round reaction
 keys unique in each pack (embedded Items too): yes
-NPC Speed as a rating: Goblin Sneak 6, Grave Wisp 6, Ice Pillar custom, Ogre Chieftain 5, Orc Warrior 5
+NPC Speed, typed (v0.0.665): Goblin Sneak 6, Grave Wisp 6, Ice Pillar 0, Ogre Chieftain 5, Orc Warrior 5

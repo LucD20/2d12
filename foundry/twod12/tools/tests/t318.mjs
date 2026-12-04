@@ -80,7 +80,7 @@ console.log("--- the creatures");
 const C = await import(ROOTURL + "tools/content.mjs");
 for (const n of ["Goblin Sneak", "Grave Wisp", "Orc Warrior", "Ogre Chieftain"]) {
   const x = C.actors.find(a => a.name === n), s = x.system;
-  console.log(`${n}: ${s.role} | ratings ${s.ratings.wmod}/${s.ratings.pmod} | custom ${JSON.stringify(s.custom)} | AD ${s.armorDef} WD ${s.wardDef} | Speed ${s.speed} | ${s.ticks ? `ticks ${s.ticks}` : ""} ${s.tags ? `tags ${JSON.stringify(s.tags)}` : ""} ${s.dmgMods ? s.dmgMods : ""} ${s.reachBase ? `Reach ${s.reachBase} Steadiness ${s.steadiness} Size ${s.size}` : ""} | ${x.img.replace(/^.*\//, "")}`);
+  console.log(`${n}: ${s.role} | Vigor ${s.vigor} Resolve ${s.resolve} | Arms ${s.arms} Power ${s.power} | Attributes ${JSON.stringify(s.attributes)} | AD ${s.armorDef} WD ${s.wardDef} | Speed ${s.speed} | ${s.ticks ? `ticks ${s.ticks}` : ""} ${s.tags ? `tags ${JSON.stringify(s.tags)}` : ""} ${s.dmgMods ? s.dmgMods : ""} ${s.reachBase ? `Reach ${s.reachBase} Steadiness ${s.steadiness} Size ${s.size}` : ""} | ${x.img.replace(/^.*\//, "")}`);
   console.log("   ", x.items.filter(i => !i.flags?.twod12?.basic && i.type !== "weapon").map(i => `${i.name}:${i.system.automation}${i.system.moment ? `(${i.system.moment})` : ""}`).join(", "));
 }
 console.log("the old cards out of the packs, kept as fixtures:", ["Rusty Knife", "Dirty Trick", "Chilling Touch", "Dread Whisper", "Club", "Overhead Smash", "Ground Slam", "Rally the Tribe"].every(n => !C.actors.some(a => a.items.some(i => i.name === n && i.type === "action")) && C.OLD_CLASS_DOCS.some(i => i.name === n)));

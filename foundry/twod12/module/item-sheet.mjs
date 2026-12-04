@@ -7,7 +7,7 @@ export function npcActionSuggest(npc, s) {
   const rank = TWOD12.npcRoles[npc?.role] ? npc.role : "standard";
   if ((Number(npc?.stage) || 0) > 0) return npcDamage(rank, s.basicRating || "medium", npc.level).join(" / ");
   const ap = Math.max(1, ...(s.versions ?? []).map(v => Number(v.ap) || 0)), d = Number(String(s.distance ?? "").match(/\d+/)?.[0] ?? 0);
-  return npcSuggest({ rank, rating: s.basicAttack ? (s.basicRating || "medium") : (npc?.ratings?.damage || "medium"), ap, freq: s.basicAttack ? "atwill" : s.frequency, basic: !!s.basicAttack, ranged: d > 2 || [...(s.traits ?? [])].includes("ranged") }).text;
+  return npcSuggest({ rank, rating: s.basicAttack ? (s.basicRating || "medium") : ({ low: "low", moderate: "medium", high: "high" }[npc?.damageRating] || "medium"), ap, freq: s.basicAttack ? "atwill" : s.frequency, basic: !!s.basicAttack, ranged: d > 2 || [...(s.traits ?? [])].includes("ranged") }).text;
 }
 import { versionRow } from "./actions.mjs";
 import { versionStats, fmt } from "./calc.mjs";

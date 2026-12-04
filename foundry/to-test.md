@@ -23,6 +23,16 @@ differ):
 
 ## Characters and sheets
 
+### npc-builder · v0.0.665 · The NPC Builder, remade
+Rev: 1
+Do: Open the **Orc Warrior** (from the compendium, in a new world) and go to its Builder tab. Click Health High, then type Health 56, then type Vigor 40; click Damage High; click the four rank buttons in turn (Elite, Grunt, Minion, Standard); type a CV of 130, then press "Computed N"; type Body 5 and Speed 9.
+Expect: The window widens to hold the form beside the stat block (dark and light as the mockup). Health High fills 63 (39 / 24, the split kept) and lights High; 56 lights no cell and the CV column shows +6%; Vigor 40 makes the total 61. Damage High: the CV +12% (no dice anywhere). Elite: Health on a preset keeps its rating, one of your own scales; Minion: a Ticks row, no Health presets; the CV follows each time. A typed CV stays (the fights line and the plate use it) until "Computed N"; Body 5 and Speed 9 are kept, with a small note under the Attributes. The stat block on the right follows every change.
+
+### npc-builder-2 · v0.0.665 · The Builder's lists and Knowledge
+Rev: 1
+Do: On the **Grave Wisp**'s Builder tab: add a Resistance Fire 5 with the add line, remove it with its cross; add the Tag Undead; press "+ Add" and choose A new Reaction; press Open on Pass Through, then the cross on the new Reaction; click Common knowledge's edit button and write a second line in bold; add the skill Arcana to Assess and set the DC to 16.
+Expect: Each change saves and shows on the stat block at once. "+ Add" opens the system's pick window (Action, Reaction, Feature) and opens the new card's sheet; Open opens Pass Through's sheet; the cross deletes the Reaction. Common knowledge shows formatted (the bold line) once saved. Assess reads "Religion or Arcana with Mind or Instinct · DC 16" on the stat block.
+
 ### creation-window · v0.0.664 · The character creation window
 Rev: 1
 Do: In the Actors directory, press the New character button (no PC needed: it makes a new one). Make **Durgan** again: Dwarf, Stone Blood; Paladin, Body and Mind, Vigor high, "Arms +1, Power +2", Right; Binding Light and Shield of Faith; Medicine 2, Craft 1, Strong Back, the subjects "Stonework and mines" and "Dwarven clans"; name him on the Summary; Create. Then open the window again and press Quick build on the first step.

@@ -29,8 +29,8 @@ const C = await import(ROOTURL + "tools/content.mjs");
 const avenge = [...C.docs, ...C.actors.flatMap(a => a.items ?? []), ...C.OLD_CLASS_DOCS].find(x => x.name === "Avenge Kin");   // the Bestiary's rebuild (2026-11-25): the old Orc Warrior's cards left the packs; OLD_CLASS_DOCS keeps them for this machinery
 console.log("Avenge Kin offered by itself:", avenge?.system?.moment, avenge?.system?.momentRange);
 // the Bestiary's rebuild (2026-11-25; book: "No NPC has Escalation"): the Elite rank no longer turns Escalation on
-console.log("the Elite rank no longer turns Escalation on:", src("module/actor-sheets.mjs").includes('esc = was === "elite" && now !== "elite" ? { "system.useEscalation": false } : {}'));
-console.log("the Builder at Stage 0: the old notes hidden, the best turn labelled:", src("templates/actor-sheet-pc.hbs").includes('{{#unless s0}}<ul class="nb-rules">') && src("module/pcsheet.mjs").includes("(damage only: riders and shares not counted)"));
+console.log("the Elite rank no longer turns Escalation on (leaving it turns it off):", src("module/actor-sheets.mjs").includes('esc = s.role === "elite" ? { "system.useEscalation": false } : {}'));
+console.log("v0.0.665: the Builder's turn budget and its notes are gone (Chapter 14 prices no Action):", !src("templates/actor-sheet-pc.hbs").includes("nb-rules") && !src("module/pcsheet.mjs").includes("bestTurn("));
 
 console.log("--- v0.0.434: Lucas's answers to questions 4, 7, 10 and 12");
 // the Bestiary's rebuild (2026-11-25): the new Chapter 14 keeps these rules in fresh text; Pressing (Elite Escalation) is only in the archived chapter

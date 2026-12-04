@@ -17,7 +17,7 @@ const sheets = src("module/actor-sheets.mjs");
 console.log("Movement is always 4 tiles:", sheets.includes('{ key: "move", title: "Movement", cols: 4, tiles: ['), "| Steady even at 0:", sheets.includes('tile("Steady", steadinessOf(a).total, s.steadiness ?? 0,'), "| 4 columns of small squares:", src("styles/system.css").includes(".np-grid.n4 { grid-template-columns: repeat(4, minmax(0, 1fr));"));
 
 console.log("--- a custom Steadiness in the Builder tab");
-console.log("the button that is on switches to Custom:", sheets.includes('if (target.dataset.rating === "custom") return this.actor.setFlag("twod12", "steadyCustom", true);'), "| a number clears it:", sheets.includes('"flags.twod12.steadyCustom": false'));
+console.log("v0.0.665 (the NPC Builder remade): Steadiness is a typed field (the buttons and their Custom switch are gone):", src("module/npcbuildertab.mjs").includes('num("system.steadiness", m.steadiness, "Steadiness")') && !sheets.includes("static async setSteadiness"));
 
 console.log("--- the Damage Instance dialog");
 console.log("in the item sheets' look:", "retired in v0.0.415 (pack CL: the Versions editor; the Action sheet edits the Versions)");

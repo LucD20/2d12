@@ -48,4 +48,4 @@ tabs in order (v0.0.662: Skills after Build): true | the favorites star first: t
 icon-only buttons have an aria-label: true | disabled buttons say why: true | focus visible: true
 no default windows in the new code: true
 --- v0.0.290 (Lucas tested v0.0.289)
-the whole Action row opens its card: true | Build rows expand (no hover card): true | the Level only on the Build tab: true
+the whole Action row opens its card: true | Build rows expand (no hover card): true | no Level field on the sheet (v0.0.665: the NPC Builder's left with the remake; a PC's comes from its class levels): true

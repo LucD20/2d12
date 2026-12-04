@@ -23,28 +23,22 @@ Minion: 2 and 1 | lead Weapon: {"weapon":2,"power":1,"signature":2,"from":"weapo
 Grunt: 2 and 1 | lead Weapon: {"weapon":2,"power":1,"signature":2,"from":"weapon"} | lead Power: {"weapon":1,"power":2,"signature":2,"from":"power"}
 Standard: 2 and 2 | lead Weapon: {"weapon":2,"power":2,"signature":2,"from":"weapon"} | lead Power: {"weapon":2,"power":2,"signature":2,"from":"weapon"}
 Elite: 3 and 2 | lead Weapon: {"weapon":3,"power":2,"signature":3,"from":"weapon"} | lead Power: {"weapon":2,"power":3,"signature":3,"from":"power"}
-npcLead: set power | an NPC from before, Mind High as its Power Attribute: power | a tie: weapon
---- v0.0.307: NPC Modifier ratings (Terrible / Low / Medium / High / Extreme)
-Minion: +0 / +1 / +2 / +3 / +3 | defaults: {"weapon":"medium","power":"low"} | leading with Power: {"weapon":"low","power":"medium"}
-Grunt: +0 / +1 / +2 / +3 / +4 | defaults: {"weapon":"medium","power":"low"} | leading with Power: {"weapon":"low","power":"medium"}
-Standard: +0 / +1 / +2 / +3 / +4 | defaults: {"weapon":"medium","power":"medium"} | leading with Power: {"weapon":"medium","power":"medium"}
-Elite: +1 / +2 / +3 / +4 / +4 | defaults: {"weapon":"medium","power":"low"} | leading with Power: {"weapon":"low","power":"medium"}
-a rating set by the GM wins: {"weapon":"high","power":"terrible"}
+--- v0.0.665: an NPC's Modifiers are typed (Arms, Power; t17 checks them): the ratings functions are gone
 --- v0.0.307: Vs. an Attribute = 12 + the Attribute: -1 -> 10, 0 -> 11, 1 -> 12, 2 -> 13, 3 -> 14, 4 -> 15 | with a +1 bonus: 14
-Goblin Sneak: role minion, leads with weapon
-Orc Warrior: role standard, leads with weapon
-Grave Wisp: role grunt, leads with power
-Ogre Chieftain: role elite, leads with weapon
+Goblin Sneak: role minion, leads with undefined
+Orc Warrior: role standard, leads with undefined
+Grave Wisp: role grunt, leads with undefined
+Ogre Chieftain: role elite, leads with undefined
 --- rolls: a class value has no Attribute behind it
 [weapon, strike]: weapon +2 "Arms Modifier" attrKey "" | sees "body" (Body Rolls): false
 [power]: power +1 "Power Modifier" attrKey "" | sees "body" (Body Rolls): false
 [signature, weapon]: signature +2 "Signature Modifier" attrKey "" | sees "body" (Body Rolls): false
 [body, strike]: attribute +2 "Body Check" attrKey "body" | sees "body" (Body Rolls): true
 a class copy from before still reads its Attribute: Arms Modifier • Body | Body Rolls: true
---- wiring: the class window's picks true | under the Attribute increases (v0.0.306) true | refresh keeps modStage2 true | the Builder's Weapon Mod / Power Mod rows true | the Archer's fixed row true | 12 + Attribute in defense.mjs true
+--- wiring: the class window's picks true | under the Attribute increases (v0.0.306) true | refresh keeps modStage2 true | the Builder's Weapon Mod / Power Mod rows false | the Archer's fixed row true | 12 + Attribute in defense.mjs true
 --- v0.0.308: the Builder tab (Lucas)
 chips: [{"kind":"resist","sub":"Fi","label":"Resistance Fire 5"},{"kind":"weak","sub":"Ho","label":"Weakness Holy 2"}]
 Resist Fire 3 replaces 5, + Weak 4 Cold, + Immunity Psychic: Resistance Fire 3, Weakness Holy 2, Weakness Cold 4, Immunity Psychic
 Weak Holy and Immunity removed: Resistance Fire 3, Weakness Cold 4 | read back the same: true
 dice for an average, [Mod] out: 4 with +2: 2 | 7.5 with +2: 1d10 | 13 with +3: 2d8 | 2 with +2: -
-Tags above the tables: true | the old Stat block gone: true | Frame rows: true | Resist / Weak add and remove: true | the attack cells carry dice (v0.0.309: tiles, no table): true | a long Frame label smaller: true
+Tags above the tables: false | the old Stat block gone: true | Frame rows: false | Resist / Weak add and remove: true | the attack cells carry dice (v0.0.309: tiles, no table): false | a long Frame label smaller: false

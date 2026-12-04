@@ -1,7 +1,7 @@
 --- the Steadiness tile
 Movement is always 4 tiles: true | Steady even at 0: true | 4 columns of small squares: false
 --- a custom Steadiness in the Builder tab
-the button that is on switches to Custom: true | a number clears it: true
+v0.0.665 (the NPC Builder remade): Steadiness is a typed field (the buttons and their Custom switch are gone): true
 --- the Damage Instance dialog
 in the item sheets' look: retired in v0.0.415 (pack CL: the Versions editor; the Action sheet edits the Versions)
 --- the Cover height Snapshot

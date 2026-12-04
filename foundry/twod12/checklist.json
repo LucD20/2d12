@@ -4,6 +4,22 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "npc-builder",
+     "v": "v0.0.665",
+     "title": "The NPC Builder, remade",
+     "do": "Open the **Orc Warrior** (from the compendium, in a new world) and go to its Builder tab. Click Health High, then type Health 56, then type Vigor 40; click Damage High; click the four rank buttons in turn (Elite, Grunt, Minion, Standard); type a CV of 130, then press \"Computed N\"; type Body 5 and Speed 9.",
+     "expect": "The window widens to hold the form beside the stat block (dark and light as the mockup). Health High fills 63 (39 / 24, the split kept) and lights High; 56 lights no cell and the CV column shows +6%; Vigor 40 makes the total 61. Damage High: the CV +12% (no dice anywhere). Elite: Health on a preset keeps its rating, one of your own scales; Minion: a Ticks row, no Health presets; the CV follows each time. A typed CV stays (the fights line and the plate use it) until \"Computed N\"; Body 5 and Speed 9 are kept, with a small note under the Attributes. The stat block on the right follows every change.",
+     "rev": 1
+    },
+    {
+     "id": "npc-builder-2",
+     "v": "v0.0.665",
+     "title": "The Builder's lists and Knowledge",
+     "do": "On the **Grave Wisp**'s Builder tab: add a Resistance Fire 5 with the add line, remove it with its cross; add the Tag Undead; press \"+ Add\" and choose A new Reaction; press Open on Pass Through, then the cross on the new Reaction; click Common knowledge's edit button and write a second line in bold; add the skill Arcana to Assess and set the DC to 16.",
+     "expect": "Each change saves and shows on the stat block at once. \"+ Add\" opens the system's pick window (Action, Reaction, Feature) and opens the new card's sheet; Open opens Pass Through's sheet; the cross deletes the Reaction. Common knowledge shows formatted (the bold line) once saved. Assess reads \"Religion or Arcana with Mind or Instinct · DC 16\" on the stat block.",
+     "rev": 1
+    },
+    {
      "id": "creation-window",
      "v": "v0.0.664",
      "title": "The character creation window",
