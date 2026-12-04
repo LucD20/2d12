@@ -229,6 +229,9 @@ blockquote { margin:8px 0; padding-left:10px; border-left:2px solid var(--ui-rul
 .dst .mn:disabled { color:var(--ui-faint); cursor:default; background:var(--ui-panel); }
 .dadd .flat { flex:none; width:5.6em; font-size:12px; color:var(--ui-mute); white-space:nowrap; }
 .dadd .flat b { color:var(--ui-ink); }
+.tgtbtn { display:inline-flex; align-items:center; gap:4px; flex:none; height:26px; padding:0 8px; border:1px solid var(--ui-border); border-radius:2px; background:transparent; color:var(--ui-mute); font:600 11.5px/24px var(--ui-font-body); cursor:pointer; white-space:nowrap; }
+.tgtbtn:hover { background:var(--ui-hover); color:var(--ui-ink); }
+.tgtbtn:focus-visible { outline:1px solid var(--ui-gold); outline-offset:1px; }
 .dres .who { display:flex; align-items:center; gap:7px; font-weight:700; margin-bottom:2px; }
 .dres .ceqrow { padding:0 0 4px; }
 .dres .term b { font-size:15px; }
@@ -584,7 +587,10 @@ const costOf = (sc, st, v) => { const r = byId(sc, "roving"); return r && isOn(s
 const costNow = (sc, st) => costOf(sc, st, st.ap);
 const goLabel = (sc, st) => `${sc.kind === "attack" ? "Roll" : "Use"} · ${costNow(sc, st)} AP`;
 const warn = (sc, st) => (sc.action.cant?.[st.ap] ? `<div class="warnline">${sc.action.cant[st.ap]}</div>` : "");
-const bar = (sc, st, live) => `${warn(sc, st)}<div class="bar"><span class="mode">Public Roll ▾</span><span class="live">${live}</span><button class="go" data-act="roll">${goLabel(sc, st)}</button></div>`;
+const TGT = '<svg class="sym" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 .8v3.4M7 9.8v3.4M.8 7h3.4M9.8 7h3.4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+/* D: today's Target button (rolldlg.mjs targetBtn, data-act="targetmode": it reads the tokens targeted now). The mockup only says so. */
+const tgtBtn = sc => `<button class="tgtbtn" data-act="target" data-names="${sc.targets.map(t => t.name).join(", ")}" aria-label="Retarget selected tokens">${TGT} Target</button>`;
+const bar = (sc, st, live, tgt) => `${warn(sc, st)}<div class="bar"><span class="mode">Public Roll ▾</span>${tgt ? tgtBtn(sc) : ""}<span class="live"${tgt ? ' role="status"' : ""}>${live}</span><button class="go" data-act="roll">${goLabel(sc, st)}</button></div>`;
 const win = (sc, body, foot, wide) => `<div class="win${wide ? " wide" : ""}"><div class="win-h">${sc.action.name}: ${sc.who}<i>×</i></div><div class="win-b">${body}</div>${foot}</div>`;
 const saveLine = (sc, st) => { const c = saveSide(sc, st); return [c.turned ? `each target gains ${pl(c.turned, "Boon")}` : "", c.favored ? "their Saves are Favored" : "", c.cancel ? "your Favored and Doomed cancel" : ""].filter(Boolean).join(", ") || "nothing of yours changes their Saves"; };
 
@@ -730,15 +736,18 @@ function fxC(sc, st, s, R) {
 }
 const autoC = (a, name, text) => `<div class="cfx fixed"><span class="cic" aria-hidden="true">↺</span><span class="hd"><span class="nm">${name}</span></span><span class="rt">${a}<span class="cst fixed">On</span></span><span class="tx">${text}</span></div>`;
 const term = (big, small, cls = "") => `<span class="term"><b class="${cls}">${big}</b><small>${small}</small></span>`;
-function eqC(sc, st, R, three, many) {
+/* D (Lucas, 2026-12-04): the big term is the dice only ("3d12", "First 2d12"); what it means sits in the small label under it. */
+const diceD = (R, three) => (R.cancel ? "2d12" : R.state ? "3d12" : three ? "First 2d12" : "2d12");
+const whyD = (R, three) => (R.cancel ? "Favored and Doomed cancel" : R.state === "favored" ? "Favored: two highest" : R.state === "doomed" ? "Doomed: two lowest" : three ? "of the 3d12" : "the dice");
+function eqC(sc, st, R, three, many, short) {
   const save = sc.kind === "save", names = S2 => S2.list.map(x => `${x.name}${x.n > 1 || S2.kept[x.id] < x.n ? ` ${S2.kept[x.id]}` : ""}`).join(", ");
   const why = R.cancel ? "Favored and Doomed cancel" : R.state === "favored" ? `Favored: ${R.fav.join(", ")}` : R.state === "doomed" ? `Doomed: ${R.doom.join(", ")}` : three ? "the first two of the 3d12" : "the dice";
-  const T = [term(diceText(R, three), why), term(sg(R.base), save ? `its ${sc.save.attr}` : `your ${sc.roll.name}`)];
+  const T = [term(short ? diceD(R, three) : diceText(R, three), short ? whyD(R, three) : why), term(sg(R.base), save ? `its ${sc.save.attr}` : `your ${sc.roll.name}`)];
   if (R.flat) T.push(term(sg(R.flat), "by hand"));
   if (R.B.list.length) T.push(term(`+ ${R.B.total}`, `${names(R.B)}${R.B.caps.length ? ` (${R.B.caps.map(c => `${c.name} ${c.raw}, limit 2`).join("; ")})` : ""}`, "up"));
   if (R.N.list.length) T.push(term(`− ${R.N.total}`, `${names(R.N)}${R.N.caps.length ? ` (${R.N.caps.map(c => `${c.name} ${c.raw}, limit 2`).join("; ")})` : ""}`, "down"));
   if (Math.abs(R.net) > 4) T.push(term("4 count", `${Math.abs(R.net)} ${R.net > 0 ? "Boons" : "Banes"} left after cancelling`));
-  const tot = `<span class="term tot"><b>= ${totalText(R, three)}</b><small>${save ? "its Save" : many ? "your roll against it" : "your roll"}</small></span>`;
+  const tot = `<span class="term tot"><b>= ${short ? `${diceD(R, three)} ${sg(R.total)}` : totalText(R, three)}</b><small>${save ? "its Save" : many ? "your roll against it" : "your roll"}</small></span>`;
   const vs = `<span class="term vs"><b>vs ${R.dc}</b><small>${save ? `your ${sc.save.dcName}` : `its ${R.t.def}`}</small></span>`;
   return `<div class="ceqrow${many ? " many" : ""}">${many ? `<span class="who">${tok(R.t)}${R.t.name}</span>` : ""}<span class="terms">${T.join("")}</span>${tot}${vs}</div>`;
 }
@@ -775,7 +784,7 @@ function viewC(sc, st) {
    result box's equation; "Add by hand" a fixed row under its group's heading, what was added counted on the buttons (no
    new line, so no button moves); no rule between the card and the ledger; each group folds on a click of its heading.
    ===================================================================================================================== */
-const isOpenD = (st, id) => st.open[id] ?? true;
+const isOpenD = (st, id) => st.open[id] ?? false;   // Lucas, 2026-12-04: "Start all sections collapsed"
 /** A group: its heading is a button (aria-expanded). Open: the heading's own words. Folded: one line, the heading and its sum. */
 function secD(st, id, title, openText, foldText, right, body) {
   const open = isOpenD(st, id);
@@ -793,14 +802,14 @@ function addD(st, scope, kinds, label, inner) {
 }
 const bbShort = R => (R.B.total || R.N.total ? `${pl(R.B.total, "Boon")} − ${pl(R.N.total, "Bane")} = <b>${sg(R.add)}</b>` : "no Boons or Banes") + (R.flat ? `, by hand <b>${sg(R.flat)}</b>` : "") + (R.cancel ? "" : R.state === "favored" ? ", Favored" : R.state === "doomed" ? ", Doomed" : "");
 function resD(sc, st, R, three, name) {
-  return `<div class="tline">${name ? `<div class="who">${tok(R.t)}${name}</div>` : ""}${eqC(sc, st, R, three, false)}<div class="need">${ladder(R)}</div><div class="mut" style="font-size:12px;margin-top:3px">${needText(R)}</div></div>`;
+  return `<div class="tline">${name ? `<div class="who">${tok(R.t)}${name}</div>` : ""}${eqC(sc, st, R, three, false, true)}<div class="need">${ladder(R)}</div><div class="mut" style="font-size:12px;margin-top:3px">${needText(R)}</div></div>`;
 }
 function viewD(sc, st) {
   const rows = (list, R) => naLast(list).map(s => rowB(sc, st, s, R)).join("");
   const names = list => list.map(s => s.name).join(", ");
   if (sc.kind === "none") { const mine = sc.src.filter(s => s.where === "you"), t = sc.targets[0], gains = sc.src.filter(s => s.where === t.id);
     return win(sc, `<div class="dv">${cardHtml(sc, st)}${secD(st, "Dcost", "The cost", `${st.ap} AP on the card`, mine.filter(s => isOn(st, s)).length ? `${st.ap} AP on the card, ${names(mine.filter(s => isOn(st, s)))}` : `${st.ap} AP on the card`, `${costNow(sc, st)} AP`, rows(mine, null) || '<div class="bnone">No Effect changes it.</div>')}
-      ${secD(st, "Dgain", `What ${t.name} gains`, "", names(gains), "", rows(gains, null))}</div>`, bar(sc, st, "No roll"));
+      ${secD(st, "Dgain", `What ${t.name} gains`, "", names(gains), "", rows(gains, null))}</div>`, bar(sc, st, "No roll", true));
   }
   const single = !sc.multi, save = sc.kind === "save", three = anyThree(sc, st), R0 = calc(sc, st, sc.targets[0].id);
   const shared = sc.src.filter(s => scopeOf(s) === "shared"), ofT = id => sc.src.filter(s => scopeOf(s) === id);
@@ -831,7 +840,7 @@ function viewD(sc, st) {
     `${addD(st, "shared", ["emp"], "Add by hand")}${rows(dmg, null) || (hand ? "" : '<div class="bnone">Nothing changes the damage.</div>')}${hand ? `<div class="bnone">${SYM.emp} <b>Empowered</b>, added by hand: ${already ? "you are Empowered already, so it adds nothing." : MANT.emp}</div>` : ""}${empPick(sc, st) ? `<div class="bsum">${empPick(sc, st)}</div>` : ""}`);
   const defense = save ? "" : secD(st, "Ddef", single ? `${R0.t.name}'s ${R0.t.def}` : "The targets' Defenses", "", `no Effect changes ${single ? "it" : "them"}`, single ? R0.dc : sc.targets.map(t => `${t.name} ${t.dc}`).join(" · "), `<div class="bnone">No Effect changes ${single ? "it" : "them"}.</div>`);
   const res = `<div class="bres dres">${sc.targets.map(t => resD(sc, st, calc(sc, st, t.id), three, single ? "" : t.name)).join("")}</div>`;
-  return win(sc, `<div class="dv">${cardHtml(sc, st)}${roll}${damage}${defense}${res}</div>`, bar(sc, st, single ? `One roll against ${R0.t.name}` : save ? `${sc.save.attr} Save · DC ${sc.save.dc}` : `${three ? "3d12" : "2d12"}, one roll for ${sc.targets.length} targets`));
+  return win(sc, `<div class="dv">${cardHtml(sc, st)}${roll}${damage}${defense}${res}</div>`, bar(sc, st, single ? `One roll against ${R0.t.name}` : save ? `${sc.save.attr} Save · DC ${sc.save.dc}` : `${three ? "3d12" : "2d12"}, one roll for ${sc.targets.length} targets`, true));
 }
 
 /* ===================================================================================================================== the page */
@@ -841,7 +850,7 @@ const WHAT = {
   today: `<h2>Today (v0.0.644), for comparison</h2><p>A chip says a name. What is off or doesn't apply waits behind <b>"+N off"</b>; why a chip doesn't apply is a hover text; a creature's own chips wait behind its arrow. What an Effect does to the damage (Judged's d8s) is no chip, and an Effect whose "When it works" fails never reaches the dialog.</p>`,
   a: `<h2>A. From the current dialog</h2><p>The same card, buttons, chip strip, creature lines and bottom bar. <b>A chip now says what it adds, the Effect's name and where it sits</b> ("▲1 Field Prone on Orc Warrior"). <b>No drawer:</b> a choice (Nonlethal) stays in the strip as an off chip; what doesn't apply is written under the strip, each with its reason. <b>"i"</b> shows the Effect's own sentence inside the dialog. The bottom bar ends on the total.</p>`,
   b: `<h2>B. Grouped by what it changes</h2><p>The card stays. Under it, a <b>ledger in three groups: the roll, the damage, the target's Defense.</b> One line a rule: a box (ticked: counted; empty: off; a dash: doesn't apply), what it adds, the Effect's name, where it sits and how long it lasts, then <b>the Effect's own sentence</b>, or the reason it doesn't apply. Each group ends on its sum, and the last box writes the whole roll and what the dice must show.</p>`,
-  d: `<h2>D. B with C's sum (after Lucas's first look)</h2><p>B's ledger, with four changes. <b>The sum line is C's</b>: every term under its name ("+ 3: Feint, Prone, Flanking"), in the place of the result box's equation; the ladder and what the dice must show stay under it, and the total is written there only. <b>"Add by hand" is a fixed row</b> under its group's heading: what you add is counted on the button ("Boon 2", "−" takes one away), so no line appears and no button moves. <b>No rule between the card and "The roll".</b> <b>Each group folds</b> on a click of its heading, to one line with its sum.</p>`,
+  d: `<h2>D. B with C's sum (after Lucas's first look)</h2><p>B's ledger, with four changes. <b>The sum line is C's</b>: every term under its name ("+ 3: Feint, Prone, Flanking"), in the place of the result box's equation; the ladder and what the dice must show stay under it, and the total is written there only. <b>"Add by hand" is a fixed row</b> under its group's heading: what you add is counted on the button ("Boon 2", "−" takes one away), so no line appears and no button moves. <b>No rule between the card and "The roll".</b> <b>Each group folds</b> on a click of its heading, to one line with its sum. <b>Lucas's pick (2026-12-04):</b> every group starts folded; the sum line's dice term is the dice only ("3d12", "First 2d12"), what it means in the small label under it; today's <b>Target</b> button sits in the bottom bar.</p>`,
   c: `<h2>C. From zero: the Effects' own surface</h2><p><b>Who carries what.</b> Left, you and what is on you; right, each target, what is on it and what lies between you. Each Effect is drawn the way its sheet's Effects row is (name, source, duration, its sentence), and <b>the word at its right is its switch</b> (On, Off, Doesn't apply). Under them <b>the sum, every term named</b>, then one table that is the ladder and the card's Tiers together: the total, what the dice must show, the chance, what happens. The Flavor line is the one thing dropped.</p>`
 };
 const cur = { sc: "smite", opt: "d" };
@@ -861,7 +870,7 @@ function act(d) {
   else if (d.act === "unman") { if (m[d.k] === true || m[d.k] <= 1) delete m[d.k]; else m[d.k] -= 1; }
   else if (d.act === "mant") { if (m[d.k]) delete m[d.k]; else m[d.k] = true; }
   else if (d.act === "ver") st.ap = Number(d.ap);
-  else if (d.act === "open") st.open[d.id] = !(st.open[d.id] ?? !d.id.startsWith("T"));
+  else if (d.act === "open") st.open[d.id] = !(st.open[d.id] ?? !/^[TD]/.test(d.id));   // Today's creature lines and D's groups start folded
   else if (d.act === "sel") st.sel = st.sel === d.id ? "" : d.id;
   else if (d.act === "drawer") st.drawer = !st.drawer;
   else if (d.act === "empt") st.empT = d.id;
@@ -869,6 +878,8 @@ function act(d) {
 if (typeof document !== "undefined") {
   document.addEventListener("click", ev => {
     const b = ev.target.closest("[data-act],[data-scn],[data-opt],#theme"); if (!b) return;
+    if (b.dataset.act === "target") { const l = b.parentElement.querySelector(".live"), was = l.dataset.was ?? l.innerHTML; l.dataset.was = was;
+      l.innerHTML = `<b>Targets read from the map:</b> ${b.dataset.names}`; clearTimeout(l._t); l._t = setTimeout(() => { if (l.isConnected) { l.innerHTML = was; delete l.dataset.was; } }, 2200); return; }
     if (b.id === "theme") { const dark = document.body.classList.toggle("theme-dark"); document.body.classList.toggle("theme-light", !dark); b.textContent = dark ? "Light" : "Dark"; return; }
     const sel = b.tagName + Object.entries(b.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join(""), had = document.activeElement === b, idx = [...document.querySelectorAll(sel)].indexOf(b);
     if (b.dataset.scn) cur.sc = b.dataset.scn; else if (b.dataset.opt) cur.opt = b.dataset.opt; else act(b.dataset);

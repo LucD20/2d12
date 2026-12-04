@@ -1,4 +1,4 @@
-# Playtest 26, the roll dialog: three options, and D
+# Playtest 26, the roll dialog: three options, and D (Lucas's pick)
 
 Lucas (2026-12-03): "I want to do an improvement on the roll dialogs. I specially am not a big fan of the "+ off" anymore. Also, i'd like to
 seemlessly work alongside the new effects, to make it clear what is on, what it changes etc. [...] One based on the current one, one that change
@@ -111,7 +111,23 @@ D is B's ledger (the same lines, states, words, Effect sentences and "Doesn't ap
 4. **Every group folds** on a click of its heading (a button with `aria-expanded`, a chevron; Enter and Space work; the keyboard's place is kept
    after the redraw). Folded, it is one line: "The roll · 3 Boons − 1 Bane = + 2", "The damage · d8 Smite dice (Judged)", "Orc Warrior's Armor
    Defense · no Effect changes it · 13", "Each target · Orc Warrior: ... · Goblin Sneak: ...". The damage, the Defense, "Your side", "Their
-   Saves", "The cost" and "What it gains" fold the same way (one behavior for every heading). All start open. The result box never folds.
+   Saves", "The cost" and "What it gains" fold the same way (one behavior for every heading). ~~All start open.~~ The result box never folds.
+
+**Lucas's notes on D (2026-12-04): "This is the way, a few changes".** Applied to D only:
+
+5. **Every group starts folded** ("Start all sections collapsed"), in the four cases: its one line with its sum. The result box (the sum line,
+   the ladder, the "dice must show" line) stays in view; a click on a heading still opens it.
+6. **The sum line's dice term is the dice only** ("'= 3d12, two highest + 4' and 'first 2 d12' is too big [...] Just leave 3d12 and such"):
+   "2d12", "3d12", or **"First 2d12"** (capital F, no space) for a target that isn't Favored or Doomed when another is. The total reads
+   "= 3d12 + 4", "= First 2d12 + 1". What it means is the small label under the term: "Favored: two highest", "Doomed: two lowest",
+   "of the 3d12", "Favored and Doomed cancel". Who gives the Favored is no longer in the sum line (it is in the group's line). Checked in a
+   headless browser: the sum line is one row in every case, dark and light, at 580 px (one small label wraps under its term in Blood Bloom:
+   "your Banes, turned around, Low cover").
+7. **The Target button** ("Its missing the target button"): today's button (`rolldlg.mjs targetBtn`, `data-act="targetmode"`, the crosshairs,
+   the label "Target", `aria-label` "Retarget selected tokens"; it reads the tokens targeted now). Today it sits on the creature's line (an
+   icon) or on the "2 targets" row; D has no creature line once the groups are folded, so it sits **in the bottom bar, after the roll mode**,
+   the one place always in view and the same in every case (Judge too: it has a target; not for an area being placed or a roll on yourself,
+   as today). In the mockup a click writes "Targets read from the map: ..." in the bar for two seconds.
 
 Why under the heading and not at the foot (B's place): at the foot, a line above can still grow (a "Favored and Doomed cancel" note wrapping
 onto a second line) and push the row; under the heading nothing above it reacts. One thing still can move the damage row: Empowered writes
@@ -176,6 +192,10 @@ ledger's height is too much at the table: it fixes "+N off" and nothing else.
 12. **The switch (C): the word "On" / "Off" at the right.** The other way: B's tick box. Default: the word.
 13. **`saveTranslation` against Chapter 1** (above): which is right? Default: the book; the code is fixed with this work.
 14. **Strafe stood in for Quick Shots** in the two-target case: fine, or is another several-target Action wanted in the mockup?
+**Answered by Lucas's notes of 2026-12-04:** 1 (D), 5 (no: folded, with every other group), 18's first half (all start folded; whether a fold
+is remembered from one roll to the next is still open). Still open for D: 15, 16, 17, 19, and where the Target button sits (the mockup: the
+bottom bar; the other way: in the result box, beside each target's name).
+
 15. **(D) "Add by hand" under the group's heading**, the one place where nothing above it changes. The other way: at the group's foot (B's
     place), fixed in width only. Default: under the heading.
 16. **(D) What is added by hand is counted on the button, not a line of the ledger** (it is named in the sum line). Default: yes.
