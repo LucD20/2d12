@@ -226,7 +226,7 @@ const lastsOf = e => {
 const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect", originName: e?.origin ? "its origin" : "" })); } catch { return ""; } };
 // v0.0.649 (the roll dialog, option D, step 5): opt-in { withDropped }: what the list skips today comes back with match: false and naWhy (a rule
 // whose gate is closed, once a round and used, a Condition another rule ignores, one aimed at another creature); only the roll dialog asks
-// (rollinput.mjs); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and never counted
+// (rollinput.mjs); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and counted only when the player switches it on by hand (v0.0.652, the chip's force)
 export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false } = {}) {
   const out = [];
   for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits, from), predicate: predText(m), where: "on you" });

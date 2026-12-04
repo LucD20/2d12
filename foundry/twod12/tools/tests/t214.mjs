@@ -156,7 +156,7 @@ console.log("chip body aria-pressed:", /data-act="chip" data-id="fr:0" aria-pres
 const wst = RD.newState(wor); wst.fold["shared|passives|na"] = true;
 const wv = RD.dialogHtml(wor, wst);
 const wvo = RD.dialogHtml(wor, opn(RD.newState(wor)));
-console.log("creature lines aria-expanded:", (wvo.match(/class="rd-gsub"/g) ?? []).length, "| remove labels:", /aria-label="Remove Bandit Thug from the roll"/.test(wv), "| n/a body disabled:", /<div class="rd-line na"><div class="rd-ltog">/.test(RD.dialogHtml(wor, opn(RD.newState(wor)))));
+console.log("creature lines aria-expanded:", (wvo.match(/class="rd-gsub open"/g) ?? []).length, "| remove labels:", /aria-label="Remove Bandit Thug from the roll"/.test(wv), "| n/a body disabled:", /<div class="rd-line na"><div class="rd-ltog">/.test(RD.dialogHtml(wor, opn(RD.newState(wor)))));
 console.log("no radius above 6px in the block:", (() => { const css = fs.readFileSync(new URL("../../styles/system.css", import.meta.url), "utf8"); const blk = css.slice(css.indexOf("v0.0.292 PACK ROLL-DIALOG")); return !/border-radius:\s*(?:[7-9]|\d{2,})px/.test(blk); })());
 console.log("one tooltip only (no title attributes):", !/ title="/.test(nd + wv + dv + hv));
 

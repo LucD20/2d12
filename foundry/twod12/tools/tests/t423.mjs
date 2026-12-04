@@ -1,7 +1,7 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t423.mjs)
 // v0.0.649 (the roll dialog, option D, step 5; Lucas, 2026-12-04, the form approved): fxrules.mjs gateWhyNot says why a rule's gate is closed, for
 // each gate option; ruleActive is its negation and equals the old ruleActive (a frozen copy here) on every rule of the compendium, under every
-// context tried; the opt-in options exist and default off; a dropped rule is drawn as "Doesn't apply" and never sent in fx.
+// context tried; the opt-in options exist and default off; a dropped rule is drawn as "Doesn't apply" and not sent in fx (v0.0.652: unless switched on by hand, t426).
 globalThis.foundry ??= { utils: {} };
 const ROOTURL = new URL("../../", import.meta.url).href;
 const F = await import(ROOTURL + "module/fxrules.mjs");

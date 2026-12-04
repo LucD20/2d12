@@ -18,4 +18,4 @@ rulesOfKind withInactive, off by default: true
 modifierList withDropped, off by default: true
 only rollinput asks: actions.mjs:0 inline.mjs:0 cardview.mjs:0 rollinput.mjs:1
 --- a dropped rule in the dialog: drawn, never sent
-line: na | Doesn't apply: you don't see Ogre Chieftain now | not a button: true | sent: false
+line: na | Doesn't apply: you don't see Ogre Chieftain now. | not a button: true | sent: false

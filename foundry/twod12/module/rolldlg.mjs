@@ -87,10 +87,13 @@ export function manualChips(st, scope) {
 }
 /** Every chip of a scope ("shared" or a creature's uuid): the automatic ones, then the manual ones. */
 export const chipsOf = (inp, st, scope) => [...(inp.chips ?? []).filter(c => (c.scope ?? "shared") === scope), ...manualChips(st, scope)];
-/** Is the chip on? n/a never; otherwise the user's toggle, else how it started. */
-export const chipOn = (c, st) => (c.start === "na" ? false : (st.toggled?.[c.id] ?? c.start === "on"));
-/** A chip's toggle: n/a chips can't be toggled. */
-export function toggleChip(st, c) { if (c && c.start !== "na") st.toggled[c.id] = !chipOn(c, st); return st; }
+/** Is the chip on? n/a: only an Effect switched on by hand (c.force); otherwise the user's toggle, else how it started. */
+// v0.0.652 (Lucas, checklist v0.0.651, rd-why-not: "allow manually toggling on/off"): an Effect that doesn't apply (its gate closed, or a target it
+// doesn't match) can be switched on by hand; it then counts and is sent in fx (resolveModifiers counts an id whatever its gate). An n/a that can't be
+// paid (no AP for the extra die) has no force and stays off.
+export const chipOn = (c, st) => (c.start === "na" ? !!c.force && st.toggled?.[c.id] === true : (st.toggled?.[c.id] ?? c.start === "on"));
+/** A chip's toggle: an n/a chip only when it can be forced. */
+export function toggleChip(st, c) { if (c && (c.start !== "na" || c.force)) st.toggled[c.id] = !chipOn(c, st); return st; }
 
 /**
  * v0.0.301 (PACK BB; Ch. 1): the Boons and Banes of a tally after the limits of their names (2 of each name and side): boons, banes, and
@@ -598,14 +601,15 @@ const AMOUNT = {
 };
 /** One line's data; the HTML never decides a state. */
 export function lineOf(c, st, less = {}, save = false) {
-  const on = chipOn(c, st), na = c.start === "na";
+  const on = chipOn(c, st), na = c.start === "na" && !on;
   const state = na ? "na" : on ? (less[c.id] ? "less" : "on") : (c.pinned || c.special) ? "choice" : "off";
   let [amount, cls] = (AMOUNT[c.kind] ?? (() => ["", ""]))(c);
   if (c.special === "reload") [amount, cls] = ["Favored, +1[D]", "up"];
   if (c.special === "nl") [amount, cls] = save ? ["▲1 each Save", "up"] : ["▼1", "down"];
   const name = String(c.special === "nl" ? c.label.split(":")[0] : (c.srcName ?? c.label)).replace(/ ×\d+$/, "").replace(/ [−+]\d+$/, "");
-  const l = less[c.id], text = na ? `Doesn't apply: ${c.why || "not this time"}` : [String(c.text || c.tip || "").replace(/([^.!?:])$/, "$1."), l ? (l.kept ? `Counted for ${l.kept} of ${l.n}: ${l.why}.` : `Counts for nothing: ${l.why}.`) : ""].filter(Boolean).join(" ");
-  return { id: c.id, state, amount, cls, name, where: c.where ?? "", lasts: c.lasts ?? "", text };
+  const forced = on && c.start === "na", why = String(c.why || "not this time").replace(/[.]$/, "");
+  const l = less[c.id], text = na ? `Doesn't apply: ${why}.${c.force ? " Click to count it anyway." : ""}` : [forced ? `On by hand (on its own it doesn't apply: ${why}).` : "", String(c.text || c.tip || "").replace(/([^.!?:])$/, "$1."), l ? (l.kept ? `Counted for ${l.kept} of ${l.n}: ${l.why}.` : `Counts for nothing: ${l.why}.`) : ""].filter(Boolean).join(" ");
+  return { id: c.id, state, amount, cls, name, where: c.where ?? "", lasts: c.lasts ?? "", text, force: !!c.force && c.start === "na" };
 }
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const tierWords = t => (t.length === 3 ? "Tiers 1, 2 and 3" : t.length === 2 ? `Tiers ${t[0]} and ${t[1]}` : `Tier ${t[0]}`);
@@ -677,15 +681,19 @@ const addRowHtml = a => (a ? `<div class="rd-addrow" role="group" aria-label="Ad
   return `<button type="button" class="rd-qb" data-act="qtog" ${at} aria-pressed="${b.pressed}">${pip({ kind: b.k })}${b.label}</button>`;
 }).join("")}</div>` : "");
 const lineHtml = l => {
-  const live = ["on", "off", "choice", "less"].includes(l.state), tag = live ? "button" : "div", word = l.state === "choice" ? " · your choice" : l.state === "off" ? " · off" : "";
+  const live = ["on", "off", "choice", "less"].includes(l.state) || (l.state === "na" && l.force), tag = live ? "button" : "div", word = l.state === "choice" ? " · your choice" : l.state === "off" ? " · off" : "";
   const where = [l.where, l.lasts].filter(Boolean).join(" · ");
-  return `<div class="rd-line ${l.state}"><${tag}${live ? ` type="button" data-act="chip" data-id="${esc(l.id)}" aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2${l.more ? " open" : ""}" data-more="${esc(l.id)}"><span class="rd-l2in">${esc(l.text)}</span><span class="rd-more" aria-hidden="true">more</span></span>` : ""}</div>`;
+  return `<div class="rd-line ${l.state}"><${tag}${live ? ` type="button" data-act="chip" data-id="${esc(l.id)}" aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog${l.force ? " force" : ""}"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2${l.more ? " open" : ""}" data-more="${esc(l.id)}"><span class="rd-l2in">${esc(l.text)}</span><span class="rd-more" aria-hidden="true">more</span></span>` : ""}</div>`;
 };
 export function ledgerHtml(inp, st) {
   return ledger(inp, st).map(g => {
     const head = `<button type="button" class="rd-gh" data-act="grp" data-key="g:${g.id}" aria-expanded="${g.open}">${rdChevSvg}<b>${esc(g.title)}</b><span class="rd-gd">${esc(g.open ? g.openText : g.foldText ? `· ${g.foldText}` : "")}</span>${g.right ? `<span class="rd-gr">${esc(g.right)}</span>` : ""}</button>`;
     if (!g.open) return `<div class="rd-grp">${head}</div>`;
-    const subs = (g.subs ?? []).map(s => `<div class="rd-gsub"><div class="rd-gsubh">${cImg(s)}<b>${esc(s.name)}</b><span>${esc(s.def)}</span></div>${addRowHtml(s.add)}${s.lines.map(lineHtml).join("")}</div>`).join("");
+    // v0.0.652 (Lucas, checklist v0.0.651, rd-multi: "allow collapsing targeted creatures too (expanded by default)"): a target's heading folds its block
+    // (st.fold["t:<group>:<uuid>"], true = folded; for this dialog only); folded, it reads its sum
+    const subs = (g.subs ?? []).map(s => { const k = `t:${g.id}:${s.uuid}`, shut = !!st.fold?.[k];
+      const h = `<button type="button" class="rd-gsubh" data-act="grp" data-key="${esc(k)}" aria-expanded="${!shut}">${rdChevSvg}${cImg(s)}<b>${esc(s.name)}</b>${shut && s.fold ? `<span class="rd-gd">· ${esc(String(s.fold).replace(/^[^:]*: /, ""))}</span>` : ""}<span class="rd-gsd">${esc(s.def)}</span></button>`;
+      return `<div class="rd-gsub${shut ? "" : " open"}">${h}${shut ? "" : `${addRowHtml(s.add)}${s.lines.map(lineHtml).join("")}`}</div>`; }).join("");
     const body = `${addRowHtml(g.add)}${g.lines.map(lineHtml).join("")}${subs}${!g.lines.length && !subs && g.empty ? `<div class="rd-lnone">${esc(g.empty)}</div>` : ""}`;
     return `<div class="rd-grp open">${head}${body}</div>`;
   }).join("");

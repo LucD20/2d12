@@ -5,7 +5,7 @@ groups: roll- dmg- def- | all folded at first: true
 states: Daunted=na, Steady=off, Nonlethal=choice, Prone=on, Medium cover=on, Long range=less, Find the Gap: Low cover ignored=fixed
 damage: +1d6 Ho Radiant Zeal=on
 the less line says why: Range 10. Counts for nothing: Field Banes count 2 at most.
-the n/a line says why: Doesn't apply: you don't see Ogre Chieftain now
+the n/a line says why: Doesn't apply: you don't see Ogre Chieftain now.
 a switched line keeps its place: true
 the buttons never change: true | counted on them: true | the +1 / −1 sum: −1
 − to zero: true | still the same buttons: true

@@ -1,0 +1,10 @@
+--- an Effect that doesn't apply, counted by hand
+rollinput marks every non-matching Effect chip: 2
+at first: na | Doesn't apply: you don't see Ogre Chieftain now. Click to count it anyway. | a button: true | sent: false | Banes: 0
+switched on: on | On by hand (on its own it doesn't apply: you don't see Ogre Chieftain now). | sent: true | Banes: 1
+off again: na | sent: false
+no AP: stays off: false | not a button: true
+--- each target's block folds
+open by default: 4 of 4
+the orc folded: true | reads its sum: Orc · 1 Boon − 0 Banes = +1 AD 13 | its lines gone: true
+not remembered per user: {"g:each":true,"g:def":true}

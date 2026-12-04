@@ -1,6 +1,6 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.651** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.652** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 ## THE ROLL DIALOG, OPTION D (2026-12-04; Lucas: "All default, go"; the mockup and the plan: `foundry/mockups/pt26/roll-dialog/` (index.html option D, notes.md, build-plan.md))
@@ -12,6 +12,11 @@ Lucas's answers (2026-12-04, all the plan's defaults): `checkwindow.mjs` later, 
 - [x] **(v0.0.649: `fxrules.mjs gateWhyNot` (`ruleActive` its negation); `rulesOfKind` `withInactive` and `modifierList` `withDropped`, opt-in, only rollinput asks; t423)** **Step 5: why an Effect doesn't apply** (`fxrules.mjs gateWhyNot`, `rulesOfKind` / `modifierList` opt-in).
 - [x] **(v0.0.650: `rolldlg.mjs theirSave`; `inline.mjs saveStartMods`, read by the Save card's Roll all and by rollinput; t424)** **Step 6: a Save Action shows each target's Save before it rolls.**
 - [x] **(v0.0.651: the old chip panel's code, handlers and CSS out; the folds a user flag (`rolldlg.mjs savedFolds`); STYLE-MAP and the tooltip inventory; t425)** **Step 7: the cleanup** (dead code and CSS, a fold remembered, STYLE-MAP, the tooltip inventory).
+
+## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.651 (2026-12-04; 12 passed, 3 notes)
+- [x] **(v0.0.652: `rolldlg.mjs chipOn` / `toggleChip` read the chip's `force`, set by `rollinput.mjs` on every Effect chip that doesn't match; t426)** rd-why-not: "Works, but allow manually toggling on/off" (an Effect that doesn't apply).
+- [x] **(v0.0.652: a target's heading in the ledger folds its block, `st.fold["t:<group>:<uuid>"]`, open by default; t426)** rd-multi: "allow collapsing targeted creatures too (expanded by default)".
+- [x] **(v0.0.652: no change; the test moved to Rebuke)** rd-save-targets: "There is no roll dialog for area effects like Blood Bloom, but I saw it applies to the saves on the save roll dialog" (an area's Save Action rolls as soon as the area is placed, v0.0.397; showing its targets first would need a dialog after the placing: not done, ask if wanted).
 
 ## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.643 (2026-12-03; all 3 passed)
 - [x] **(v0.0.644: `sitframe.mjs chargeWords` empty when picked; `.twod12-chargebar .lb-text:empty` takes no line)** **The Charge's Situational box is too tall:** remove the "Run straight at it..." sentence so it fits.

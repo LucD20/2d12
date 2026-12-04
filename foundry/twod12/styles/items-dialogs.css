@@ -1343,6 +1343,9 @@
 .twod12-type .twod12.rolldlg .rd-line.fixed .rd-box { border-color: var(--ui-faint); background: var(--ui-faint); }
 .twod12-type .twod12.rolldlg .rd-line.na .rd-box { border: 0; }
 .twod12-type .twod12.rolldlg .rd-line.na .rd-box::after { content: "–"; position: absolute; left: 2px; top: -4px; color: var(--ui-faint); font-weight: 700; }
+/* v0.0.652 (rd-why-not: "allow manually toggling"): an Effect that doesn't apply but can be counted by hand: an empty box in the faint ink */
+.twod12-type .twod12.rolldlg .rd-line.na .rd-ltog.force .rd-box { border: 1.5px solid var(--ui-faint); }
+.twod12-type .twod12.rolldlg .rd-line.na .rd-ltog.force .rd-box::after { content: none; }
 .twod12-type .twod12.rolldlg .rd-amt { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .twod12-type .twod12.rolldlg .rd-amt.up { color: var(--ui-boon); }
 .twod12-type .twod12.rolldlg .rd-amt.down { color: var(--ui-bane); }
@@ -1361,8 +1364,35 @@
 .twod12-type .twod12.rolldlg .rd-line.less .rd-l2 { color: var(--ui-warn-ink); }
 .twod12-type .twod12.rolldlg .rd-lnone { padding: 4px 0 4px 24px; font-size: 12px; color: var(--ui-mute); border-bottom: 1px solid var(--ui-hairline); }
 .twod12-type .twod12.rolldlg .rd-gsub { padding-left: 8px; }
-.twod12-type .twod12.rolldlg .rd-gsubh { display: flex; align-items: center; gap: 7px; padding: 6px 0 2px; font-size: 13px; font-weight: 700; }
-.twod12-type .twod12.rolldlg .rd-gsubh > span { margin-left: auto; font-weight: 600; }
+/* v0.0.652 (rd-multi: "allow collapsing targeted creatures too (expanded by default)"): a target's heading is a button that folds its block */
+.twod12-type .twod12.rolldlg .rd-gsubh {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ui-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.twod12-type .twod12.rolldlg .rd-gsubh:hover { background: var(--ui-hover); }
+.twod12-type .twod12.rolldlg .rd-gsubh:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .twod12.rolldlg .rd-gsub.open > .rd-gsubh .rd-chev { transform: rotate(90deg); color: var(--ui-gold); }
+.twod12-type .twod12.rolldlg .rd-gsubh > b { flex: none; }
+.twod12-type .twod12.rolldlg .rd-gsubh .rd-gd { font-weight: 400; }
+.twod12-type .twod12.rolldlg .rd-gsd { margin-left: auto; font-weight: 600; flex: none; }
 .twod12-type .twod12.rolldlg .rd-gsubh .rd-cimg,
 .twod12-type .twod12.rolldlg .rd-who .rd-cimg { width: 18px; height: 18px; flex: none; }
 .twod12-type .twod12.rolldlg .rd-who .rd-cx { margin-left: auto; }
