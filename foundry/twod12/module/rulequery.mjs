@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over canonical 10-kind `rules[]`,
 // `ends`, and `lifecycle`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { normRule, upgradeRule, normEnds, normLifecycle, normGate, hasGate, ruleActive, hoverCardText, plainText, afterActionMatches, resistApplies } from "./fxrules.mjs";
+import { normRule, upgradeRule, normEnds, normLifecycle, normGate, hasGate, ruleActive, gateWhyNot, hoverCardText, plainText, afterActionMatches, resistApplies } from "./fxrules.mjs";
 import { allEffects, isBaseSource } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
@@ -267,6 +267,8 @@ export function activeEntries(actor, opts = {}) {
  * Evaluates each rule's shared `gate` (minEsc, seesOrigin, self/target state, turnMove, hasCond/lacksCond) and spent state.
  * Returns [{ rule, effect, source, value, origin, isBase, index }].
  */
+/** A rule's origin's name for the words ("you don't see Ogre Chieftain now"); "" when it can't be read (no Foundry, a deleted creature). */
+const originNameOf = uuid => { try { const d = uuid && globalThis.fromUuidSync?.(uuid); return d?.name ?? d?.actor?.name ?? ""; } catch { return ""; } };
 export function rulesOfKind(actor, kind, opts = {}) {
   const out = [], baseCtx = actorGateCtx(actor, opts);
   for (const e of activeEntries(actor, opts)) {
@@ -277,7 +279,12 @@ export function rulesOfKind(actor, kind, opts = {}) {
       if (rule.kind === "act" && rule.uses === "next" && isSpent(e, { spend: true, ruleId: rule.id })) return;
       const g = normGate(rule.gate, rule);
       const sees = g.sees ? seesOrigin(actor, g.origin ? { origin: g.origin } : e) : true;
-      if (!ruleActive(rule, { ...baseCtx, seesOrigin: sees })) return;
+      // v0.0.649 (the roll dialog, option D, step 5): opt-in, the rules the gate drops come back marked, with the reason (the roll dialog's
+      // "Doesn't apply: ..."); every other caller gets today's list
+      if (opts.withInactive) {
+        const why = gateWhyNot(rule, { ...baseCtx, seesOrigin: sees, originName: sees ? "" : originNameOf(g.origin || e.origin) });
+        if (why) { out.push({ rule, effect: e, source: e, value: val, origin: g.origin || e.origin || "", isBase: false, index, inactive: true, why }); return; }
+      } else if (!ruleActive(rule, { ...baseCtx, seesOrigin: sees })) return;
       out.push({ rule, effect: e, source: e, value: val, origin: g.origin || e.origin || "", isBase: base && !hasGate(g), index });
     });
   }

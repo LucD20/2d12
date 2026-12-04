@@ -53,6 +53,8 @@ Every rule on every host already supports `ruleActive(rule, ctx)` with:
 - `turnMove` (`movedSinceStrike` / `stayedThisTurn` / `alternatedStrike`)
 - `hasCond` / `lacksCond`
 
+**Why a gate is closed (v0.0.649):** `gateWhyNot(rule, ctx)` returns the first failing test as words ("your Escalation is 1 (it works at 2 or more)", "you don't see Ogre Chieftain now"), or `""`; `ruleActive` is `!gateWhyNot(...)`, so a new gate option is written once, in `gateWhyNot`, with its words. Two opt-in options carry the reasons to the roll dialog only: `rulequery.mjs rulesOfKind(actor, kind, { withInactive: true })` (the dropped entries come back with `inactive: true, why`) and `effects.mjs modifierList(..., { withDropped: true })` (also once-used, ignored Conditions and origin mismatches, with `match: false, naWhy`). Every other caller keeps the list of active rules.
+
 ### 3. Unified Ending Triggers (`ends` in `fxrules.mjs`)
 - `time` (`turnStart` / `turnEnd` / `rounds` / `encounter` / `fading`)
 - `save` (End of Turn / Start of Turn / **Shake Off** — automatically surfaces Shake Off in HUD Situational; `t2: "halfEnd"` supported)

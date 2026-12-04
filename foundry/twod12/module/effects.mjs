@@ -224,7 +224,10 @@ const lastsOf = e => {
   return "";
 };
 const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect", originName: e?.origin ? "its origin" : "" })); } catch { return ""; } };
-export function modifierList(actor, traits, targetActors = [], from = null) {
+// v0.0.649 (the roll dialog, option D, step 5): opt-in { withDropped }: what the list skips today comes back with match: false and naWhy (a rule
+// whose gate is closed, once a round and used, a Condition another rule ignores, one aimed at another creature); only the roll dialog asks
+// (rollinput.mjs); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and never counted
+export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false } = {}) {
   const out = [];
   for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits, from), predicate: predText(m), where: "on you" });
   // Collect all conditions ignored for this roll via canonical `act.ign.ignoreCond`
@@ -236,14 +239,17 @@ export function modifierList(actor, traits, targetActors = [], from = null) {
     }
   }
   const target0 = targetActors?.[0] ?? null;
-  for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act", { target: target0 })) {
+  const dropped = [];
+  for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfKind(actor, "act", { target: target0, withInactive: withDropped })) {
     if (r.dir !== "by" || !r.bb?.on) continue;
     if (r.gate?.turnMove || r.filter?.basic) continue;
     if (!(r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) continue;
-    if (ignoredConds.size && [...condNamesOf(e)].some(c => ignoredConds.has(c))) continue;
+    const drop = naWhy => { if (withDropped) dropped.push({ r, e, i, naWhy }); };
+    if (inactive) { drop(why); continue; }
+    if (ignoredConds.size && [...condNamesOf(e)].some(c => ignoredConds.has(c))) { drop(`one of your rules ignores ${shortName(e.name)} for this Action`); continue; }
     const once = r.uses === "round" ? onceKey(e, "m", i) : "";
-    if (once && onceBlocked(actor, once)) continue;
-    if ((r.vs === "origin" || r.vs === "notorigin") && !originOk(r, e.origin ?? "", targetActors.map(t => t?.uuid))) continue;
+    if (once && onceBlocked(actor, once)) { drop("used once this round already"); continue; }
+    if ((r.vs === "origin" || r.vs === "notorigin") && !originOk(r, e.origin ?? "", targetActors.map(t => t?.uuid))) { drop(r.vs === "origin" ? "it only counts against the creature it came from" : "it doesn't count against the creature it came from"); continue; }
     const k = kOf(r.bb.byValue, e), predM = { all: r.filter.all, any: r.filter.any, none: r.filter.not, from: r.from, attrs: r.attrs, vs: r.vs };
     const base = {
       name: shortName(e.name),
@@ -265,14 +271,23 @@ export function modifierList(actor, traits, targetActors = [], from = null) {
     if (r.vs !== "marked") { out.push({ id: `${e.id}:${i}`, ...base }); continue; }
     for (const t of targetActors) if (isMarked(actor, t)) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: `${base.name} (${t.name})`, predicate: `Against your marked target, ${t.name}: ${base.predicate}` });
   }
+  for (const { r, e, i, naWhy } of dropped) out.push({ id: `${e.id}:${i}`, name: shortName(e.name), boons: (Number(r.bb.boons) || 0) * kOf(r.bb.byValue, e), banes: (Number(r.bb.banes) || 0) * kOf(r.bb.byValue, e),
+    ...(r.bb.favored ? { favored: true } : {}), ...(r.bb.doomed ? { doomed: true } : {}), bb: bbOf(r, e), match: false, naWhy, dropped: true,
+    predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) });
   // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
     const vul = Math.max(0, ...[...(t?.effects ?? [])].filter(e => !e.disabled && !effectOff(t, e)).map(vulnerableOf));
     let vulSeen = false;
     const vulIds = new Set();
-    for (const { rule: r, effect: e, index: i } of rulesOfKind(t, "act", { target: actor })) {
+    for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfKind(t, "act", { target: actor, withInactive: withDropped })) {
       if (r.dir !== "against" || !r.bb?.on) continue;
       if (!(r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) continue;
+      if (inactive) {
+        const k = kOf(r.bb.byValue, e);
+        out.push({ id: `${t.uuid}|${e.id}:${i}`, name: `${shortName(e.name)} (${t.name})`, boons: (Number(r.bb.boons) || 0) * k, banes: (Number(r.bb.banes) || 0) * k, ...(r.bb.favored ? { favored: true } : {}), ...(r.bb.doomed ? { doomed: true } : {}),
+          bb: bbOf(r, e), match: false, naWhy: why, dropped: true, predicate: "", text: ruleText(r, e), where: `on ${t.name}`, lasts: lastsOf(e) });
+        continue;
+      }
       const vo = vulnerableOf(e);
       if (vo) {
         if (vo < vul) continue;

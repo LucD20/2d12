@@ -80,7 +80,7 @@ export async function rollDialogInput(c) {
   const targetActors = c.multi ? c.perT.map(p => p.actor) : c.rollsAtOthers && c.targetToken?.actor ? [c.targetToken.actor] : [];
   // Boons and Banes: your effects, the effects on the targets, and what the map gives (Flanking, Cover, range, Engaged, Obscured...)
   // the core rework A4: a Save Action shows the user's Boons and Banes too: its Banes left after cancelling give every target 1 Boon on its Save
-  for (const m of [...modifierList(actor, c.dlgTraits, targetActors, null), ...c.extraMods]) {
+  for (const m of [...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true }), ...c.extraMods]) {   // v0.0.649: and what it drops, with why
     // v0.0.301 (PACK BB): a source that makes the roll Doomed or Favored (High cover: Doomed, and no Field Banes)
     if (!m.info && (m.doomed || m.favored) && !(m.boons || m.banes)) {
       const scope = scopeOf(m.id), label = cleanLabel(m.name, scope !== "shared" ? tgtName(scope) : "");

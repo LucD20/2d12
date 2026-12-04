@@ -250,29 +250,35 @@ export function gateClause(gIn, ctx = {}) {
  * ctx: { escalation, seesOrigin (bool), selfBloodied, selfStrained, targetBloodied, targetStrained,
  *        movedSinceStrike, stayedThisTurn, alternatedStrike, statuses (Set<string>), effectNames (Set<string>) }
  */
-export function ruleActive(ruleIn, ctx = {}) {
+/**
+ * v0.0.649 (the roll dialog, option D, step 5; Lucas, 2026-12-04: "All default, go", the form approved): why a rule's gate is closed now, in words, or
+ * "" when it works. The same tests as ruleActive, in the same order (ruleActive is its negation, so the two can't drift). ctx as ruleActive's, plus
+ * originName (the creature the rule's "sees" names) for the words.
+ */
+export function gateWhyNot(ruleIn, ctx = {}) {
   const r = ruleIn?.gate ? ruleIn : normRule(ruleIn);
   const g = normGate(r.gate, r);
-  if (g.minEsc > 0 && (Number(ctx.escalation) || 0) < g.minEsc) return false;
-  if (g.sees && ctx.seesOrigin === false) return false;
-  if (g.selfState === "bloodied" && !ctx.selfBloodied) return false;
-  if (g.selfState === "strained" && !ctx.selfStrained) return false;
+  if (g.minEsc > 0 && (Number(ctx.escalation) || 0) < g.minEsc) return `your Escalation is ${Number(ctx.escalation) || 0} (it works at ${g.minEsc} or more)`;
+  if (g.sees && ctx.seesOrigin === false) return `you don't see ${ctx.originName || "its origin"} now`;
+  if (g.selfState === "bloodied" && !ctx.selfBloodied) return "it works while you are Bloodied";
+  if (g.selfState === "strained" && !ctx.selfStrained) return "it works while you are Strained";
   // v0.0.614: a Basic Action line's Target state is the card line it writes (the card says "Strained: ..."), not a test: its query passes targetAsLine
-  if (!ctx.targetAsLine && /^bloodied/.test(g.targetState) && !ctx.targetBloodied) return false;
-  if (!ctx.targetAsLine && /^strained/.test(g.targetState) && !ctx.targetStrained) return false;
-  if (g.turnMove === "movedSinceStrike" && !ctx.movedSinceStrike) return false;
-  if (g.turnMove === "stayedThisTurn" && !ctx.stayedThisTurn) return false;
-  if (g.turnMove === "alternatedStrike" && !ctx.alternatedStrike) return false;
+  if (!ctx.targetAsLine && /^bloodied/.test(g.targetState) && !ctx.targetBloodied) return "the target isn't Bloodied";
+  if (!ctx.targetAsLine && /^strained/.test(g.targetState) && !ctx.targetStrained) return "the target isn't Strained";
+  if (g.turnMove === "movedSinceStrike" && !ctx.movedSinceStrike) return "you haven't moved since your last Strike this turn";
+  if (g.turnMove === "stayedThisTurn" && !ctx.stayedThisTurn) return "you left your square this turn";
+  if (g.turnMove === "alternatedStrike" && !ctx.alternatedStrike) return "you haven't alternated Melee and Ranged Strikes this turn";
   const hasC = nm => {
     const k = nm.toLowerCase();
     if (ctx.statuses?.has?.(k)) return true;
     for (const n of ctx.effectNames ?? []) if (String(n).toLowerCase().startsWith(k)) return true;
     return false;
   };
-  if (g.hasCond && !hasC(g.hasCond)) return false;
-  if (g.lacksCond && hasC(g.lacksCond)) return false;
-  return true;
+  if (g.hasCond && !hasC(g.hasCond)) return `it works while you have ${g.hasCond}`;
+  if (g.lacksCond && hasC(g.lacksCond)) return `it doesn't work while you have ${g.lacksCond}`;
+  return "";
 }
+export const ruleActive = (ruleIn, ctx = {}) => !gateWhyNot(ruleIn, ctx);
 
 /** Effect lifecycle: stacking mode, exclusivity group + cap, and schema-ready sustainAp (Magic). */
 export const STACKING_MODES = { default: "Default (keep higher & longer)", perSubtype: "Separate per damage subtype (Lingering)", separate: "Stack separately", replace: "Always replace" };

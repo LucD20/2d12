@@ -1,0 +1,21 @@
+--- each gate option, closed, in words
+  {"minEsc":2}: "your Escalation is 1 (it works at 2 or more)" | active: false
+  {"sees":true}: "you don't see Ogre Chieftain now" | active: false
+  {"selfState":"bloodied"}: "it works while you are Bloodied" | active: false
+  {"selfState":"strained"}: "it works while you are Strained" | active: false
+  {"targetState":"bloodied"}: "the target isn't Bloodied" | active: false
+  {"targetState":"strainedBefore"}: "the target isn't Strained" | active: false
+  {"turnMove":"movedSinceStrike"}: "you haven't moved since your last Strike this turn" | active: false
+  {"turnMove":"stayedThisTurn"}: "you left your square this turn" | active: false
+  {"turnMove":"alternatedStrike"}: "you haven't alternated Melee and Ranged Strikes this turn" | active: false
+  {"hasCond":"Hidden"}: "it works while you have Hidden" | active: false
+  {"lacksCond":"Prone"}: "it doesn't work while you have Prone" | active: false
+open gates say nothing: true | a Basic line's Target state is not a test: true
+--- ruleActive equals the old one on every rule of the compendium
+rules: true | with a gate: true | differences: 0
+--- the opt-in options
+rulesOfKind withInactive, off by default: true
+modifierList withDropped, off by default: true
+only rollinput asks: actions.mjs:0 inline.mjs:0 cardview.mjs:0 rollinput.mjs:1
+--- a dropped rule in the dialog: drawn, never sent
+line: na | Doesn't apply: you don't see Ogre Chieftain now | not a button: true | sent: false

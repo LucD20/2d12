@@ -36,6 +36,11 @@ Expect: The Charge's box shows its title with "3 to 4 sq., then 1A", then the ta
 
 ## The roll dialog
 
+### rd-why-not · v0.0.649 · An Effect that doesn't apply says why
+Rev: 1
+Do: With **Aveline (level 1)** Daunted of an **Ogre Chieftain** standing where she can't see it, open Smite on an **Orc Warrior** and open "The roll". Then move the Ogre Chieftain into sight and press Target.
+Expect: A greyed line "Daunted" with "Doesn't apply: you don't see Ogre Chieftain now"; it can't be ticked and the result box doesn't count it. After Target, the line is on and counted.
+
 ### rd-damage-lines · v0.0.648 · Judged's d8s and the Defense's parts in the dialog
 Rev: 1
 Do: With **Aveline (level 1)**, Judge an **Orc Warrior**, then open Smite on it. Look at "The damage" folded, then open it and the Orc Warrior's Defense group.

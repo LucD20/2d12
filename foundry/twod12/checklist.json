@@ -17,6 +17,14 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "rd-why-not",
+     "v": "v0.0.649",
+     "title": "An Effect that doesn't apply says why",
+     "do": "With **Aveline (level 1)** Daunted of an **Ogre Chieftain** standing where she can't see it, open Smite on an **Orc Warrior** and open \"The roll\". Then move the Ogre Chieftain into sight and press Target.",
+     "expect": "A greyed line \"Daunted\" with \"Doesn't apply: you don't see Ogre Chieftain now\"; it can't be ticked and the result box doesn't count it. After Target, the line is on and counted.",
+     "rev": 1
+    },
+    {
      "id": "rd-damage-lines",
      "v": "v0.0.648",
      "title": "Judged's d8s and the Defense's parts in the dialog",
