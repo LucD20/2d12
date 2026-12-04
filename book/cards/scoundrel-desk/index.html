@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoundrel Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Signika:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column, a sticky row of section links, ruled sections like a printed rulebook page.
+   Dark first (the system's table look); the light set is the chat card's parchment. */
+:root{
+  --bg:#15171b; --panel:#1c1f25; --line:#343a44; --fg:#e4e1d8; --dim:#a09d94;
+  --gold:#d2a94e; --holy:#e7c873; --ok:#7fb486; --open:#e08a55; --quote:#b9c4d6;
+  --display:"Cinzel",Georgia,serif; --text:"Signika","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#f3ecdc; --panel:#ebe2cd; --line:#c9bb9c; --fg:#2a2620; --dim:#6b6455;
+  --gold:#8a6414; --holy:#7a5a10; --ok:#2f6b3a; --open:#a8481a; --quote:#3c4a63; color-scheme:light } }
+:root[data-theme="light"]{
+  --bg:#f3ecdc; --panel:#ebe2cd; --line:#c9bb9c; --fg:#2a2620; --dim:#6b6455;
+  --gold:#8a6414; --holy:#7a5a10; --ok:#2f6b3a; --open:#a8481a; --quote:#3c4a63; color-scheme:light }
+body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:17px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:46rem;margin:0 auto;padding-block:1.5rem 4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-size:1.9rem;line-height:1.15;margin:0 0 .3rem;color:var(--holy);text-wrap:balance}
+.sub{color:var(--dim);margin:0 0 1rem}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-block:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.2rem 1rem;padding:.55rem 0;margin-bottom:1.5rem}
+nav a{color:var(--fg);text-decoration:none;font-weight:500}
+nav a:hover,nav a:focus-visible{color:var(--gold);outline:none;text-decoration:underline}
+section{margin-top:2.4rem;scroll-margin-top:4rem}
+h2{font-size:1.3rem;font-weight:600;margin:0 0 .8rem;padding-bottom:.35rem;border-bottom:2px solid var(--gold);text-wrap:balance}
+h3{font-size:1.05rem;font-weight:600;margin:1.4rem 0 .4rem;color:var(--holy)}
+p{margin:.5rem 0}
+ul,ol{margin:.4rem 0;padding-left:1.3rem}
+li{margin:.3rem 0}
+strong{font-weight:600}
+.tag{font-weight:600;white-space:nowrap}
+.tag.ok{color:var(--ok)} .tag.open{color:var(--open)}
+table{border-collapse:collapse;width:100%}
+.scroll{overflow-x:auto}
+th,td{text-align:left;vertical-align:top;padding:.45rem .6rem .45rem 0;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:500}
+blockquote{margin:.5rem 0;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--line);color:var(--quote)}
+blockquote cite{display:block;color:var(--dim);font-style:normal;font-size:.9em}
+.need{background:var(--panel);border:1px solid var(--line);padding:.9rem 1.1rem;margin:.6rem 0}
+.need ol{margin:0}
+/* a card: the book's stat block, plain */
+.card{border:1px solid var(--line);margin:.8rem 0;background:var(--panel)}
+.card .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 1rem;padding:.4rem .8rem;border-bottom:1px solid var(--line);font-weight:600}
+.card .bar span:last-child{color:var(--dim);font-weight:400}
+.card .v{display:grid;grid-template-columns:3.4rem 1fr;gap:.6rem;padding:.4rem .8rem;border-bottom:1px solid var(--line)}
+.card .v:last-child{border-bottom:0}
+.card .v b{color:var(--gold);font-weight:600}
+.card .v div{min-width:0}
+.opt{display:grid;grid-template-columns:1.6rem 1fr;gap:.5rem;margin:.7rem 0}
+.opt>b{color:var(--gold);font-size:1.1rem}
+.opt div{min-width:0}
+.small{color:var(--dim);font-size:.93em}
+.hc{border:1px solid var(--line);margin:.8rem 0;background:var(--panel)}
+.hc .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 1rem;padding:.4rem .8rem;border-bottom:1px solid var(--line);font-weight:600}
+.hc .bar span:last-child{color:var(--dim);font-weight:400}
+.hc .bar span.cost{color:var(--gold);font-weight:600}
+.hc .row{padding:.3rem .8rem;border-bottom:1px solid var(--line)}
+.hc .row:last-child{border-bottom:0}
+.hc .tr{color:var(--holy)}
+.hc .lab{display:grid;grid-template-columns:6.2rem 1fr;gap:.6rem}
+.hc .lab b{color:var(--dim);font-weight:500}
+.hc .grid{display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;padding:.4rem .8rem;border-bottom:1px solid var(--line)}
+.hc .grid div{min-width:0}
+.hc .grid .r{text-align:right}
+.hc .zone{border-top:2px solid var(--line)}
+.hc .fine{font-size:.9em;color:var(--dim)}
+.hc .ver{font-weight:600;color:var(--gold);border-top:2px solid var(--line)}
+.hc .new{background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.hc .new i{color:var(--gold);font-style:normal;font-size:.9em}
+.hc .stub{color:var(--dim);font-size:.9em;font-style:italic}
+body{margin:0;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Scoundrel Desk</h1>
+<p class="sub">The fourth playtest class: a frontliner who fights dirty, knows more skills than anyone, and turns every Boon into damage. Started 2026-12-04. The record: <code>book/cards/scoundrel-redesign.md</code>.</p>
+<nav>
+  <a href="#need">What I need</a>
+  <a href="#engine">S1: the engine</a>
+  <a href="#math">What a Boon is worth</a>
+  <a href="#others">Other candidates</a>
+  <a href="#brief">The brief</a>
+  <a href="#decided">Decided</a>
+  <a href="#shape">The class's shape</a>
+  <a href="#next">What is left</a>
+</nav>
+
+<section id="need">
+<h2>What I need from you now</h2>
+<div class="need">
+<ol>
+<li><strong>S1, the engine:</strong> A, B or C (below). My pick is A.</li>
+<li><strong>Its five defaults</strong>, if you take A or C: once a turn; only on a Tier 2 or 3; only the Boons that count after cancelling; [Weapon] Actions only; the die explodes. Say which to change.</li>
+</ol>
+</div>
+</section>
+
+<section id="engine">
+<h2>S1: how a Boon becomes damage</h2>
+<p>Your brief: "stack damage through boons and such (like famous sneak attack)". Every Boon is already +1 to the roll; the engine makes it count a second time, as damage. Allies feed it (Flanking, a Support Boon), and enemies answer with Banes, which cancel.</p>
+
+<div class="opt"><b>A</b><div><strong>A die for each Boon (my pick).</strong> Once a turn, when your [Weapon] Action gets a Tier 2 or 3, it deals +1d4! for each Boon that counts on the roll. Exactly what you asked for: it stacks, from one to four, and there is nothing new to track.</div></div>
+<div class="opt"><b>B</b><div><strong>A gate.</strong> Once a turn, a Tier 2 or 3 with at least 1 Boon deals a fixed +Xd6!. The simplest to run, as D&D's Sneak Attack. A second, third and fourth Boon add nothing: it does not stack.</div></div>
+<div class="opt"><b>C</b><div><strong>Trade Boons for dice.</strong> Before you roll, give up any of your Boons: each one is not added to the total and becomes +1d6! damage on a Tier 2 or 3 (once a turn). A choice on every attack, accuracy or damage: the most tactical, and one more step at the table.</div></div>
+
+<h3>Way A as a card (a sketch: the name and the words come later, at S3)</h3>
+<div class="hc">
+  <div class="bar"><span>Dirty Fighting</span><span>Scoundrel Feature</span></div>
+  <div class="row fine">You strike where the foe is already hurting, already off balance, already looking the wrong way.</div>
+  <div class="row">Once a turn, when a [Weapon] Action of yours gets a Tier 2 or 3, it deals [V] 1d4! more for each Boon that counts on its roll.</div>
+</div>
+</section>
+
+<section id="math">
+<h2>What a Boon is worth: about 0.4 damage now, about 3 with the engine</h2>
+<p>An Arming Sword Basic Attack at Arms +2 against the Standard's Armor Defense 13, with Doubles and explosions. My calculation, a rough anchor.</p>
+<div class="scroll"><table>
+<tr><th class="num">Boons</th><th>Tier 1 / 2 / 3</th><th class="num">The sword</th><th class="num">Way A adds</th><th class="num">Total</th></tr>
+<tr><td class="num">0</td><td>28% / 45% / 27%</td><td class="num">6.9</td><td class="num">0</td><td class="num">6.9</td></tr>
+<tr><td class="num">1</td><td>22% / 46% / 32%</td><td class="num">7.3</td><td class="num">+2.3</td><td class="num">9.6</td></tr>
+<tr><td class="num">2</td><td>17% / 47% / 37%</td><td class="num">7.7</td><td class="num">+5.0</td><td class="num">12.7</td></tr>
+<tr><td class="num">3</td><td>13% / 44% / 43%</td><td class="num">8.1</td><td class="num">+7.9</td><td class="num">16.0</td></tr>
+<tr><td class="num">4</td><td>8% / 42% / 49%</td><td class="num">8.5</td><td class="num">+11.0</td><td class="num">19.5</td></tr>
+</table></div>
+<p class="small">For scale: in playtest 25 the party dealt about 16 a PC turn. How often the Scoundrel has 1, 2 or more Boons depends on its own cards (S5) and is not priced yet. With no Boons it does 6.9: "a bit less raw damage" is real.</p>
+</section>
+
+<section id="others">
+<h2>Every other candidate, and why not as the engine</h2>
+<div class="scroll"><table class="stack">
+<tr><th>Candidate</th><th>Why not the engine</th></tr>
+<tr><td>Damage on a Favored roll</td><td>Favored is rare and is not a Boon; off the brief</td></tr>
+<tr><td>More against a creature with a condition, more with two (Pillars of Eternity)</td><td>stacks on conditions, not Boons; a good card for the Hallmark Actions</td></tr>
+<tr><td>An opening: an enemy moves past you or attacks someone else</td><td>a trigger, not a stack; a good Reaction</td></tr>
+<tr><td>A counter filled by Boons, spent for damage</td><td>tracking across turns where "once a turn" does the job</td></tr>
+<tr><td>Boons past the cap of 4 still feed the engine</td><td>a detail of A or C, not an engine; rewards piling on</td></tr>
+<tr><td>A Boon raises the Tier instead of adding dice</td><td>the Tiers and Doubles already do this; nothing visible stacks</td></tr>
+</table></div>
+</section>
+
+<section id="brief">
+<h2>The brief</h2>
+<blockquote>It needs to be a class that has more skills, a bit less raw damage and needs to stack damage through boons and such (like famous sneak attack).<cite>Lucas, 2026-12-04</cite></blockquote>
+<blockquote>Frontliner, up to medium armor, survives by applying debuffs or moving around, dodging.<cite>Lucas, 2026-12-04</cite></blockquote>
+<blockquote>I think locks and stealth is main for the "Rogue family", traps/gadgets can be the Rogue's thing, and social for scoundrel if it fits the name.<cite>Lucas, 2026-12-04</cite></blockquote>
+<div class="scroll"><table class="stack">
+<tr><th>His words</th><th>What the cards must do</th></tr>
+<tr><td>"4 different classes"</td><td>no role shared with the Paladin (protects, the big hit), the Archer (many small hits, back line) or the Sorcerer (areas)</td></tr>
+<tr><td>"frontliner"</td><td>in melee, next to the enemy, every round</td></tr>
+<tr><td>"more skills"</td><td>5 skill points at level 1 and 2 a raise (Skills K3); likely more Skill Talents</td></tr>
+<tr><td>"a bit less raw damage"</td><td>with no Boons it does less than the Paladin</td></tr>
+<tr><td>"stack damage through boons"</td><td>the engine (S1)</td></tr>
+<tr><td>"up to medium armor"</td><td>Armor Defense 13</td></tr>
+<tr><td>"debuffs or moving around, dodging"</td><td>its defense is in its cards, never a passive number</td></tr>
+<tr><td>"locks and stealth", "social for scoundrel"</td><td>the family's skills, and its own social side</td></tr>
+</table></div>
+</section>
+
+<section id="decided">
+<h2>Decided</h2>
+<ul>
+<li><span class="tag ok">S0a</span> A frontline skill monkey of the Rogue family, named the Scoundrel, social on top of locks and stealth. The Rogue (traps, gadgets, mid-line) comes later.</li>
+<li><span class="tag ok">S0b</span> More skills, a bit less raw damage, damage that stacks through Boons.</li>
+<li><span class="tag ok">S0c</span> Medium armor; the armor rules stay as they are. It survives through its cards: a dodge that halves a hit, debuffs on the attacker, Evade, perhaps more Health or Rally. Nothing switches off when it is hit. The research: <code>book/research/dodge-frontliner-and-defenses.md</code>.</li>
+</ul>
+</section>
+
+<section id="shape">
+<h2>The class's shape, as the book's classes have it now</h2>
+<div class="scroll"><table class="stack">
+<tr><th>Level</th><th>Every Scoundrel has</th><th>The player chooses</th></tr>
+<tr><td>1</td><td>two Features (the engine and one more), two Basic attack cards</td><td>a Hallmark Action of 2, a Hallmark Reaction of 2, a Skill Talent</td></tr>
+<tr><td>2</td><td>the Escalation hook</td><td>an Encounter Pick of 2, a Talent</td></tr>
+<tr><td>3</td><td></td><td>a Skill Talent</td></tr>
+<tr><td>4</td><td>the Apex, two class upgrades, Stage 1's numbers</td><td></td></tr>
+</table></div>
+</section>
+
+<section id="next">
+<h2>What is left, in order</h2>
+<ol>
+<li><span class="tag open">S1</span> the engine (now)</li>
+<li><span class="tag open">S2</span> the numbers: Attributes, Health, Rally, Speed, Modifiers, Mastery, skill points</li>
+<li><span class="tag open">S3</span> the two Features</li>
+<li><span class="tag open">S4</span> the two Basic attack cards</li>
+<li><span class="tag open">S5</span> the Hallmark Actions: where its own Boons come from, its debuffs</li>
+<li><span class="tag open">S6</span> the Hallmark Reactions: the dodge that halves, then Evades</li>
+<li><span class="tag open">S7</span> the Escalation hook; <span class="tag open">S8</span> the Encounter Picks</li>
+<li><span class="tag open">S9</span> the skills side and its weapons (only the Arming Sword is designed)</li>
+</ol>
+</section>
+</div>
+</body>
+</html>

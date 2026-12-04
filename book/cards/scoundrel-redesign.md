@@ -1,0 +1,119 @@
+# The Scoundrel: the record
+
+**Started 2026-12-04 (Lucas: "Yes, begin"),** on branch `claude/amazing-maxwell-h5zrk8`, after playtest 25. The fourth playtest class, so the table has four different classes. The same way as the Paladin, the Archer and the Sorcerer: his brief, research, then one decision at a time, each card in the analysis format, in the card Structure (`card-structure.md`). **Nothing goes into the book, the card files or Foundry until he says so.** **The reading page:** `book/cards/scoundrel-desk/index.html`, the artifact "Scoundrel Desk" (slug `ba02ca8a-18ab-46de-9d15-03729234db4f`; updated with every decision). The cards, when applied, go to `book/cards/stage0/scoundrel.json`.
+
+## Why this class, why now (2026-12-04)
+
+Claude's reading of the last two branches and playtest 25, which Lucas took ("Yeah I want 4 different classes"):
+
+- The four playtest PCs are two Paladins (Aveline, Durgan), an Archer (Sylwen) and a Sorcerer (Kaela).
+- In playtest 25 "the Orcs focused the one with the lowest Armor Defense": Sylwen took 50 (122% of her Health) and spent 2 of the 3 Rally Points. Durgan passed Rebuke 3 times.
+- A new class is level 1 work, so it keeps Lucas's "no extra levels until level 1 feels good" (2026-11-25); the levels wait (MASTER-PLAN 4, item 5).
+- Skills K3 (`skills-design.md`) already set a skill monkey's points (5 at level 1, 2 a raise; 3 and 1 for the rest) and "skill monkeys will likely get more Skill Talents too": the rule has nothing to play until this class exists.
+
+## The brief (Lucas, 2026-12-04, in his words)
+
+> Yeah I want 4 different classes, though the paladin is already a kind of defender. I was thinking a high damage frontliner or a skill monkey frontliner, like a rogue/scoundrel
+
+> Rogue I would say is more of a skirmisher, mid-line, scoundrel is the one that uses str in other ttrpgs right? But either way, it needs to be a class that has more skills, a bit less raw damage and needs to stack damage through boons and such (like famous sneak attack)
+
+> 1. Frontliner, up to medium armor, survives by applying debuffs or moving around, dodging. [...] a rogue cant be high AD naturally. I see no way to make it better, most I could do is we set a starting number of WD and AD for each class, players give points to them like skills and attributes, armor is mostly passive by category, light is speed and dodging, medium is rules bending, heavy is more defense. But isnt that making ti all boring? Worth a search.
+> 2. I think locks and stealth is main for the "Rogue family", traps/gadgets can be the Rogue's thing, and social for scoundrel if it fits the name
+
+> Yes, begin
+
+(On the name: Claude's note of the same day. 4e's Strength rogue is the Brutal Scoundrel; Pathfinder 2e's Strength rogue is the Ruffian and its Scoundrel is the Charisma one who feints. "Scoundrel" for the social one of the family fits 2e.)
+
+**The brief, line by line:**
+
+| His words | What it asks of the cards | Where the other classes stand |
+|---|---|---|
+| "4 different classes" | a class that shares no role with the Paladin, the Archer or the Sorcerer | Paladin: protects, the big hit (Smite). Archer: many small hits, back line. Sorcerer: areas, fire |
+| "frontliner" | it fights in melee, next to the enemy, every round | only the Paladin |
+| "more skills" | 5 skill points at level 1 and 2 a raise (K3); likely more Skill Talents | every other class: 3 and 1 |
+| "a bit less raw damage" | its plain hit is below the Paladin's; with no Boons it really does less | Paladin Arms Modifier, Heavy armor, Smite |
+| "stack damage through boons and such (like famous sneak attack)" | the class's mechanic turns Boons into damage; teamwork feeds it (Flanking, an ally's Support Boon) | nothing reads Boons as damage today |
+| "up to medium armor" | Armor Training Medium: Armor Defense 13 (the Paladin 14, the Archer 12) | |
+| "survives by applying debuffs or moving around, dodging" | its defense is in its cards: debuffs on the attacker, Evade, a dodge; never a passive number | |
+| "locks and stealth is main for the Rogue family" | the family's shared skills | the Archer has Hide (her Basic Action use) |
+| "social for scoundrel" | its own side: the social skills | |
+| "traps/gadgets can be the Rogue's thing" | **not this class:** a later Rogue, a mid-line skirmisher | |
+
+## The research
+
+- `book/research/dodge-frontliner-and-defenses.md` (2026-12-04, for this class): no game gives the light melee class the heavy class's defense; they pay it in halving a hit, a reroll, redirecting the attack, not being there, a bonus the next hit spends, or depth. 13th Age 2e dropped Momentum ("lost when hit") for Bravado, which "does not go away when you're hit". Point-bought defenses need a cap on the pair and still make the untouchable and the glass cannon.
+- `pillars-of-eternity.md` (takeaway 5: more against a conditioned target), `nova-burst.md` (once a turn, like Sneak Attack, is the cap players accepted), `paladin-roles.md` (the 2024 smite once a turn: "Rogues do not use a BA to sneak attack"), `many-hits.md`, `stealth-infiltration-assassination.md`, `hide-and-stealth.md`, `skill-lists.md`, `skill-talents.md`.
+
+## Decided
+
+| # | Decision | His words |
+|---|---|---|
+| S0a | **The class:** a frontline, skill-monkey class of the "Rogue family"; named the Scoundrel; its own side is social. The Rogue (traps and gadgets, mid-line) is a later class. | "social for scoundrel if it fits the name" |
+| S0b | **Its shape:** more skills, a bit less raw damage, damage that stacks through Boons. | "more skills, a bit less raw damage and needs to stack damage through boons" |
+| S0c | **Armor and defense:** Armor Training Medium; the armor rules stay as they are (no class AD, no points bought into AD or WD); the Scoundrel survives through its cards: a dodge that halves, debuffs on the attacker, Evade, maybe depth (Health or Rally). Nothing of its defense switches off when it is hit. | "Yes, begin" (to keep the armor rules and give its defense to its cards) |
+
+## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
+
+The charter's sections 1 to 5 were archived on 2026-12-04 (`archive/old-notes/class-charter-top-2026-11-14.md`) to be rebuilt with the next class. What the book's classes have now (Chapters 12, 13 and 17), and what this class fills:
+
+| Level | Every character of the class has | The player chooses |
+|---|---|---|
+| 1 | **two Features** (the identity mechanic; a second one) and **two Basic attack cards** (a line added to the Basic Attack; its own Power Basic attack) | a Hallmark Action (of 2), a Hallmark Reaction (of 2), a Skill Talent |
+| 2 | the Escalation hook | an Encounter Pick (of 2), a Talent |
+| 3 | | a Skill Talent |
+| 4 | the Apex, two class upgrades, Stage 1's numbers (talents-design T18) | |
+
+- **Gone since the charter:** the class Arts ("class art is dead", Arts come through skills and Folk: `skills-design.md` A1) and the Escalation Passives' list (the chapters show none).
+- **Still binding:** the 23 rules learned (`class-charter.md`), the card Structure, rule 10 on Versions (any number; each AP past the first adds at most half the cheapest Version's worth by numbers), pricing against the Standard (Armor Defense 13, Ward Defense 13, Health 50) and the overall power of a class, not today's roster.
+- **The budget's anchors** (the archived section 3, kept as rough anchors until rebuilt): a plain PC's three Weapon Attacks are 100 points; a class about 130 / 140 / 150 at levels 1 / 2 / 3; a Weapon Attack 25, 1 Health 12, 1 Guard 6, an unused AP 12, a 1R Reaction 10 to 15 a turn.
+- **For this class only:** a mechanic of its own with its own counter is allowed (Lucas, 2026-12-01, on the Sorcerer: "Classes need new mechanics to feel unique").
+
+## The order of the decisions
+
+1. **S1: the engine** (how Boons become damage). **Open now.** Taken before the numbers, as the Sorcerer's Fireblood was, because "a bit less raw damage" is measured against what the engine adds [Claude's order, to revert].
+2. S2: the numbers (Attributes, Health, Rally, Speed, Modifiers, Mastery, Armor Training Medium, the skill points of K3).
+3. S3: the two Features (the engine is one; the other).
+4. S4: the two Basic attack cards.
+5. S5: the Hallmark Actions (two): where its own Boons come from (a feint, a dirty trick) and its debuffs.
+6. S6: the Hallmark Reactions (two): the dodge that halves, then Evades (the research's best fit).
+7. S7: the Escalation hook. S8: the Encounter Picks (two).
+8. S9: the skills side (K3's 5 and 2; more Skill Talents: talents-design) and the weapons (only the Arming Sword is designed; the Dagger is a placeholder; a light blades group may be needed, the bows' way).
+
+## S1: the engine (open)
+
+**The question:** how does a Boon on the Scoundrel's attack become damage?
+
+**What the rules give it to work with** (Chapter 1, "Boons and Banes"): each Boon is +1 to the total; Boons and Banes cancel; Boons with the same name (Field, Pressure, Support) count up to 2; at most 4 count after cancelling. Favored and Doomed are not Boons. A Save Action takes none of its own Boons. The ordinary sources: Flanking (1 Field Boon on [Melee] Actions), a target that can't see you (Obscured: 1 Field Boon), Prone, an ally's Support Boon, a card's "1 Boon".
+
+**What a Boon is worth today** (Claude's calculation [judgment]: an Arming Sword Basic Attack, Arms +2, against the Standard's AD 13; the Tiers with Doubles and explosions; the weapon's d4! about 3 on average, d6! about 4):
+
+| Boons that count | Tier 1 / 2 / 3 | The sword's damage | With +1d4! a Boon on a hit (way A) | Total |
+|---:|---|---:|---:|---:|
+| 0 | 28% / 45% / 27% | 6.9 | 0 | 6.9 |
+| 1 | 22% / 46% / 32% | 7.3 | +2.3 | 9.6 |
+| 2 | 17% / 47% / 37% | 7.7 | +5.0 | 12.7 |
+| 3 | 13% / 44% / 43% | 8.1 | +7.9 | 16.0 |
+| 4 | 8% / 42% / 49% | 8.5 | +11.0 | 19.5 |
+
+A Boon alone adds about 0.4 damage to this hit; the engine makes each one worth about 2.5 to 3. Playtest 25's party dealt about 16 a PC turn.
+
+**Three ways (rule 4):**
+
+- **A. A die for each Boon (Claude's pick).** Once a turn, when your [Weapon] Action gets a Tier 2 or 3, it deals +1d4! for each Boon that counts on the roll. Exactly "stack damage through Boons"; allies' Boons feed it (teamwork); enemies answer with Banes, which cancel; nothing new to track. Each Boon counts twice (+1 to hit, a die), which is the point and what the price covers.
+- **B. A gate.** Once a turn, a Tier 2 or 3 with at least 1 Boon deals +Xd6! (D&D's Sneak Attack: yes or no). The simplest; a second, third and fourth Boon add nothing, so it doesn't stack.
+- **C. Trade Boons for dice.** Before you roll, you may give up any of your Boons: each one you give up is not added to the total and becomes +1d6! damage on a Tier 2 or 3 (once a turn). A decision on every attack (accuracy or damage), the most tactical; one more step at the table.
+
+**Every other candidate the rules offer, and why not as the engine** (some may be cards later):
+
+| Candidate | Why not the engine |
+|---|---|
+| Damage on a Favored roll | Favored is rare and is not a Boon (Chapter 1); off the brief |
+| More against a creature with a condition, more again with two (Pillars of Eternity) | stacks on conditions, not Boons; a good card for S5 |
+| An opening: an enemy that moves past you or attacks someone else gives you the bonus | a trigger, not a stack; a good Reaction for S6 |
+| A counter (Sorcerer-like stacks) filled by Boons and spent for damage | tracking across turns (rule 21) where "once a turn" does the job |
+| Boons past the cap of 4 still count for the engine | a detail of A or C, not an engine; it rewards piling on |
+| Extra Tiers instead of dice (a Boon raises the Tier) | the Tier table and Doubles already do this; no visible stack |
+
+**Details that come with A or C, Claude's defaults to revert:** once a turn (a turn, not a round: it never fires on a Reaction outside its own turn unless a card says so); only on a Tier 2 or 3 (a Tier 1 keeps the Basic Attack's [Mod]); only Boons that count (after the limits and cancelling: Banes are the enemy's answer); [Weapon] Actions only (not a Save Action, which takes no Boons of its own); the die explodes like the weapon's.
+
+**Not priced yet:** how often the Scoundrel has 1, 2 or more Boons (it depends on S5's cards and the party); the SIM has no Boon source but Flanking [not priced].
