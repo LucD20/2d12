@@ -4,51 +4,19 @@
    "name": "The roll dialog",
    "items": [
     {
-     "id": "ck-sheet",
-     "v": "v0.0.653",
-     "title": "A Check from the sheet, in the new window",
-     "do": "With **Aveline (level 1)**, roll an Appeal Check from her sheet; add a Boon, then a Bane; type 15 in the DC; change the roll mode to Blind; fold \"The roll\"; Roll.",
-     "expect": "A window 520 wide: a card head (\"Appeal Check\", Aveline's picture at its right), the Tiers, \"The roll\" open with a line per Boon and Bane, the sum row with the DC you typed, the Tier bar, and a bar with the roll mode, \"One roll against DC 15\" and Roll; no Cancel. The message is blind. Open it again: \"The roll\" is open (its fold isn't remembered).",
+     "id": "rd-line-click",
+     "v": "v0.0.654",
+     "title": "Click anywhere on a line; an off line is struck",
+     "do": "Give **Aveline (level 1)** Daunted from an **Orc Warrior** she can see; roll her Appeal Check from her sheet. Click Daunted's description text (not the box); click it again. Open Smite on the **Orc Warrior** with **Kaela (level 1)** and do the same on a line there; on a line with a long text, click its \"more\", then \"less\".",
+     "expect": "Each click on the text switches the line. Off, its amount, name, source and text are all struck, with no \"off\" word. \"more\" opens the text without switching the line; \"less\" folds it.",
      "rev": 1
     },
     {
-     "id": "ck-save-card",
-     "v": "v0.0.653",
-     "title": "A Save from a Save card",
-     "do": "With **Aveline (level 1)**, use Word of Radiance on an **Orc Warrior**; as the GM, roll the Orc Warrior's Save from the card.",
-     "expect": "The same window, with the Save's DC and the user's Banes turned around as a named line; no roll mode in the bar; the result is written on the Save card as before.",
-     "rev": 1
-    },
-    {
-     "id": "ck-shake-off",
-     "v": "v0.0.653",
-     "title": "Shake Off in the new window",
-     "do": "Give **Durgan (level 1)** Lingering; use Shake Off.",
-     "expect": "The window's head reads \"Shake Off: Body Save\" (or the better Attribute), against DC 13; the result ends or halves the Lingering as before.",
-     "rev": 1
-    },
-    {
-     "id": "ck-tumble",
-     "v": "v0.0.653",
-     "title": "Tumble against two creatures, and Target",
-     "do": "With **Sylwen (level 1)**, target an **Orc Warrior** and a **Goblin Sneak**; use Tumble and roll its Check. In the window, press Target, untarget the Goblin Sneak, and press Target again.",
-     "expect": "An \"Against\" line names both; \"A second creature\" is a Bane line in \"The roll\"; the DC is the higher of their Attribute DCs. After Target, only the Orc Warrior is named, the Bane line is gone and the DC follows.",
-     "rev": 1
-    },
-    {
-     "id": "ck-unconscious",
-     "v": "v0.0.653",
-     "title": "An Unconscious Body Save with Daunted",
-     "do": "Bring **Durgan (level 1)** to 0 Vigor with Daunted on him; roll his Body Save at the start of his turn.",
-     "expect": "Daunted shows as a line in \"The roll\" (or as \"Doesn't apply\" with its reason, which you can click to count); the roll mode you pick reaches the message.",
-     "rev": 1
-    },
-    {
-     "id": "ck-smite-light",
-     "v": "v0.0.653",
-     "title": "Smite's light gives its Bane to Hide",
-     "do": "With **Kaela (level 1)**, hit an **Orc Warrior** with Smite (its light Tier); then, as the GM, have the Orc Warrior use Hide.",
-     "expect": "The Orc Warrior's Hide roll shows \"Smite (Bright light)\" as a Bane line; its Effect no longer says \"Hide isn't written yet\".",
+     "id": "shake-off-card",
+     "v": "v0.0.654",
+     "title": "Shake Off: one click, the result on its card",
+     "do": "Give **Durgan (level 1)** Lingering; use Shake Off from his sheet or the HUD and roll the Save. Then click the card's Save button again and roll.",
+     "expect": "No Use window: the Shake Off card is posted and the Save window opens (no roll mode in it). The result (its Tier, \"Durgan: Body Save N vs. DC 13\", what happens to the Lingering) appears on the Shake Off card under its Tiers; no second \"Shake Off\" message. The second roll adds a second result line on the same card.",
      "rev": 1
     }
    ]

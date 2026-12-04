@@ -195,9 +195,9 @@ export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
     super._onFirstRender?.(context, options);
     const el = this.element, rst = this.rst;
     el.addEventListener("click", ev => {
-      const more = ev.target.closest(".rd-l2.cut, .rd-l2.open");
+      const lt = RD.lineTarget(ev.target), more = lt?.more != null ? { dataset: { more: lt.more } } : null;   // v0.0.654: the whole line switches
       if (more) { ev.preventDefault(); rst.more ??= {}; rst.more[more.dataset.more] = !rst.more[more.dataset.more]; return this.render(); }
-      const b = ev.target.closest("button[data-act]");
+      const b = lt?.btn ?? ev.target.closest("button[data-act]");
       if (!b || b.disabled) return;
       ev.preventDefault();
       const a = b.dataset.act;

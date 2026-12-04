@@ -595,9 +595,12 @@ export function nonRollCardHtml(m, view = FULL_VIEW) {
     return `<div class="cc-stier t${t}">${tierPill(t)}<span class="cc-stxt">${l.html}</span></div>`;
   }).join("")}</div>` : "";
   const effect = m.effectHtml && !chipTiers ? fadeWrap("cc-effect full", m.effectHtml) : "";
+  // v0.0.654 (Lucas on v0.0.653: Shake Off's result "inside the Shake Off message"): the rolls its button made, written on the card (inline.mjs
+  // handleShakeOff): one line each, its Tier, the roll and what happened (lead and text are HTML already escaped)
+  const results = (m.results ?? []).length ? `<div class="cc-sres">${m.results.map(r => `<div class="cc-stier">${tierPill(r.tier, false, true)}<span class="cc-stxt">${r.lead}${r.text ? `<br>${r.text}` : ""}</span></div>`).join("")}</div>` : "";
   const mCls = isRxCost(m) ? "cc-m-rx" : "cc-m-gold";
   const hasFoot = (m.tline?.names?.length ?? 0) > 0 || (view.author && !m.locked && m.tline?.retarget !== false && m.tline?.targets && !/^self$/i.test(m.tline.targets));
-  return `<div class="cc-card cc-noroll ${mCls}">${headHtml(m)}${metaLineHtml(m)}${m.card ? cardLinesHtml(m.card.top, { fade: true }) + cardLinesHtml(m.card.before, { fade: true }) + chipTiers : triggerLineHtml(m)}${effect}${nextHtml(m, view)}${special}${hasFoot ? footHtml(m, view, { hasDamage: false }) : ""}${des}</div>`;
+  return `<div class="cc-card cc-noroll ${mCls}">${headHtml(m)}${metaLineHtml(m)}${m.card ? cardLinesHtml(m.card.top, { fade: true }) + cardLinesHtml(m.card.before, { fade: true }) + chipTiers : triggerLineHtml(m)}${effect}${results}${nextHtml(m, view)}${special}${hasFoot ? footHtml(m, view, { hasDamage: false }) : ""}${des}</div>`;
 }
 
 /* ------------------------------------------------------------------ the damage arithmetic */

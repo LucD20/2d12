@@ -75,12 +75,12 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
   }
 
   _click(ev) {
-    const more = ev.target.closest(".rd-l2.cut, .rd-l2.open");
+    const lt = RD.lineTarget(ev.target), more = lt?.more != null ? { dataset: { more: lt.more } } : null;   // v0.0.654: the whole line switches
     if (more) { ev.preventDefault(); const k = more.dataset.more; this.st.more ??= {}; this.st.more[k] = !this.st.more[k]; return this.render(); }
     // v0.0.335 (Lucas: "clicking on the tier should be anywhere in the tier"): a Tier row of the table forces that result (GM), as its name's button does
     const row = ev.target.closest("tr[data-force], .rdc-l[data-force]");   // v0.0.400: the card's Tier lines too
     if (row && !ev.target.closest("button, a, [data-tooltip] button")) { ev.preventDefault(); const t = Number(row.dataset.force); this.st.forceTier = Number(this.st.forceTier) === t ? 0 : t; return this.render(); }
-    const b = ev.target.closest("button[data-act]");
+    const b = lt?.btn ?? ev.target.closest("button[data-act]");
     if (!b || b.disabled) return;
     ev.preventDefault();
     const a = b.dataset.act, st = this.st;

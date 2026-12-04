@@ -986,6 +986,14 @@
   line-height: 1.35;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-stxt { flex: 1; min-width: 0; color: var(--ui-ink); }
+/* v0.0.654: the result of a roll its button made, on a card with no roll of its own (Shake Off's Save): a ruled block under the Tiers */
+.twod12-type .twod12.chat.cc .cc-card .cc-sres {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--ui-hairline);
+}
 /* v0.0.602 (playtest 22): a Save card on several creatures keeps its Tier lines through Roll all and Damage: a Tier nobody got is dimmed, a
    rolled Tier's damage sits in its line at the line's own size (no new line), so the card keeps its height and its buttons stay put */
 .twod12-type .twod12.chat.cc .cc-card .cc-svlines .cc-stier.off { opacity: 0.45; }

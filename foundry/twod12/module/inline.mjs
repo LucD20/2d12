@@ -866,9 +866,10 @@ async function handleShakeOff(cfg, ctx) {
       const keys = (b.attrs?.length ? b.attrs : ["body", "instinct"]).filter(k => k in TWOD12.attributes);
       const key = keys.reduce((best, k) => ((actor.system.attributes?.[k] ?? 0) > (actor.system.attributes?.[best] ?? -99) ? k : best), keys[0] ?? "body");
       const dc = Number(b.dc) || 13, label = `Shake Off: ${TWOD12.attributes[key]} Save`;
+      const onCard = ctx.message?.getFlag?.("twod12", "cc")?.kind === "noroll" && !!ctx.message.canUserModify?.(game.user, "update");
       const data = await askRoll(actor, {
         title: `${label}: ${actor.name}`,
-        heading: label,
+        heading: label, noRollMode: onCard,   // v0.0.654: its result goes on the Shake Off card: no roll mode
         attrKey: key,
         traits: new Set([key, "__save"]),
         tiers: { t1: "No effect (Lingering continues).", t2: "Half damage at end of turn, then ends.", t3: "Lingering ends immediately." },
@@ -892,9 +893,26 @@ async function handleShakeOff(cfg, ctx) {
       }
       // v0.0.465 (Lucas, checklist v0.0.464, shake-off-other: "the save on the chat is using a very old style"): one card in the system's look: the Save
       // and its result as the lead, what happens to the Lingering under it (was the old roll card, then a line)
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: chk.rolls, ...rollModeData(data.rollMode), content: sysCard({ title: "Shake Off", ...shakeOffCardParts({ name: actor.name, attr: TWOD12.attributes[key], total: chk.total, dc: dcUsed, tier: chk.tier, lingering: bleedText(b), what }), cls: "shakeoff" }) });
+      const parts = shakeOffCardParts({ name: actor.name, attr: TWOD12.attributes[key], total: chk.total, dc: dcUsed, tier: chk.tier, lingering: bleedText(b), what });
+      // v0.0.654 (Lucas on v0.0.653: "delete the 'shake off X: body save lingering etc' chat message, make the result inside the Shake Off
+      // message"): the Save's result is written on the card its button sits on (a card with no roll: its model's results); a card that can't take
+      // it (none, or not yours to change) gets the old card as before
+      if (!(await writeOnCard(ctx.message, { tier: chk.tier, ...parts, lead: parts.lead.replace(/: <b>Tier \d<\/b>$/, "") }, chk.rolls)))
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: chk.rolls, ...rollModeData(data.rollMode), content: sysCard({ title: "Shake Off", ...parts, cls: "shakeoff" }) });
     }
   }
+}
+/** v0.0.654: a roll's result written on the no-roll Action card it came from (its model's results, its rolls added). False when it can't be. */
+async function writeOnCard(msg, row, rolls = []) {
+  const old = msg?.getFlag?.("twod12", "cc");
+  if (!old || old.kind !== "noroll" || !msg.canUserModify?.(game.user, "update")) return false;
+  const m = foundry.utils.deepClone(old); m.results = [...(m.results ?? []), row];
+  try {
+    const roll = [...(msg.rolls ?? []), ...rolls].map(r => (typeof r === "string" ? r : JSON.stringify(r)));
+    await msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.cc": m, rolls: roll });
+    for (const r of rolls) { try { await game.dice3d?.showForRoll?.(r, game.user, true); } catch (e) { /* no Dice So Nice */ } }
+    return true;
+  } catch (e) { console.warn("twod12 | Shake Off on its card", e); return false; }
 }
 /** Pure (v0.0.414): Shake Off's Tiers: 3 ends the Lingering, 2 ends it after half this turn's damage, 1 nothing. */
 export const shakeOffResult = tier => (tier >= 3 ? "ends" : tier === 2 ? "half" : "none");

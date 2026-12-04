@@ -1023,6 +1023,10 @@ export async function useAction(actor, item, opts = {}) {
     ...coverNotices
   ];
   // v0.0.196: a shortcut (the Evade key) uses a no-roll version at once, without the dialog.
+  // v0.0.654 (Lucas on v0.0.653, Shake Off: "Too many clicks, make it just open the roll dialog directly"): an Action whose one Version makes no
+  // roll and runs a roll of its own on use (a chip written with onuse) is used at once: its card is posted and that roll's window opens
+  const rollsOnUse = v => !!v?.noTiers && /@\w+\[[^\]]*\|\s*onuse\s*(?:\||\])/i.test(String(v.effects ?? ""));
+  if (opts.quickAp == null && !opts.restart && versions.length === 1 && rollsOnUse(versions[0])) opts = { ...opts, quickAp: versions[0].ap };
   const quick = opts.quickAp != null && versions.find(v => v.ap === Number(opts.quickAp))?.noTiers;
   // v0.0.292 (PACK ROLL-DIALOG; brief foundry/mockups/roll-dialog-brief.md): an Action that rolls against a Defense opens the new roll dialog
   // (rollwindow.mjs); a Save Action and an Action with no roll keep the old one (known gap: Checks, Saves, Linked Actions).

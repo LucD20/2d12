@@ -56,7 +56,7 @@ for (const r of [".twod12-linebar:not(.in-side) > .lb-acts { display: flex;", ".
 
 console.log("--- 5. ox-shakeoff: the Save's result card");
 for (const what of ["none", "half", "ends"]) console.log(JSON.stringify(CR.shakeOffCardParts({ name: "Durgan (Dwarf Paladin, Lay On Hands, level 1)", attr: "Body", total: 7, dc: 13, tier: what === "none" ? 1 : what === "half" ? 2 : 3, lingering: "Lingering [V] 1 Ac (Bo/In)", what })));
-console.log("inline.mjs posts it:", /sysCard\(\{ title: "Shake Off", \.\.\.shakeOffCardParts\(/.test(src("module/inline.mjs")));
+console.log("inline.mjs posts it:", /sysCard\(\{ title: "Shake Off", \.\.\.parts, cls: "shakeoff" \}\)/.test(src("module/inline.mjs")), "| on its card first:", /writeOnCard\(ctx\.message/.test(src("module/inline.mjs")));
 console.log("the lead flows (block), the swap card keeps its row:", blk.includes(".twod12.chat.sysmsg .sm-lead { display: block; }"), blk.includes(".twod12.chat.sysmsg.swapmsg .sm-lead { display: flex; }"));
 
 console.log("--- 6. bst-cornered: an NPC's Features on its Actions tab");

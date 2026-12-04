@@ -680,10 +680,20 @@ export const addRowHtml = a => (a ? `<div class="rd-addrow" role="group" aria-la
   if ("net" in b) return `<button type="button" class="rd-qb rd-qb-num" data-act="quick" ${at}>${b.label}</button>${b.k === "minus" ? `<span class="rd-n flat${b.net ? "" : " z"}" aria-label="Added by hand">${b.net < 0 ? "−" : "+"}${Math.abs(b.net)}</span>` : ""}`;
   return `<button type="button" class="rd-qb" data-act="qtog" ${at} aria-pressed="${b.pressed}">${pip({ kind: b.k })}${b.label}</button>`;
 }).join("")}</div>` : "");
+/** v0.0.654 (Lucas on v0.0.653: "allow clicking in the whole area"): what a click in a ledger line does. In a line that can be switched, its
+ *  "more" / "less" word opens or folds its text and anywhere else switches it (its button); in another line, the text opens or folds as before. */
+export function lineTarget(target) {
+  const line = target?.closest?.(".rd-line"); if (!line) return null;
+  const live = line.classList.contains("live"), l2 = target.closest(".rd-l2.cut, .rd-l2.open");
+  if (l2 && (!live || target.closest(".rd-more"))) return { more: l2.dataset.more };
+  if (live && !target.closest("button")) return { btn: line.querySelector("button.rd-ltog") };
+  return null;
+}
+
 export const lineHtml = l => {
-  const live = ["on", "off", "choice", "less"].includes(l.state) || (l.state === "na" && l.force), tag = live ? "button" : "div", word = l.state === "choice" ? " · your choice" : l.state === "off" ? " · off" : "";
+  const live = ["on", "off", "choice", "less"].includes(l.state) || (l.state === "na" && l.force), tag = live ? "button" : "div", word = l.state === "choice" ? " · your choice" : "";   // v0.0.654 (Lucas: "remove the 'off'"): the strike says it
   const where = [l.where, l.lasts].filter(Boolean).join(" · ");
-  return `<div class="rd-line ${l.state}"><${tag}${live ? ` type="button" data-act="chip" data-id="${esc(l.id)}" aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog${l.force ? " force" : ""}"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2${l.more ? " open" : ""}" data-more="${esc(l.id)}"><span class="rd-l2in">${esc(l.text)}</span><span class="rd-more" aria-hidden="true">more</span></span>` : ""}</div>`;
+  return `<div class="rd-line ${l.state}${live ? " live" : ""}"><${tag}${live ? ` type="button" data-act="chip" data-id="${esc(l.id)}" aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog${l.force ? " force" : ""}"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2${l.more ? " open" : ""}" data-more="${esc(l.id)}"><span class="rd-l2in">${esc(l.text)}</span><span class="rd-more" aria-hidden="true">${l.more ? "less" : "more"}</span></span>` : ""}</div>`;
 };
 export function ledgerHtml(inp, st) {
   return ledger(inp, st).map(g => {

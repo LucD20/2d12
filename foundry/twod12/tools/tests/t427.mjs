@@ -18,7 +18,7 @@ const e = { title: "Body Save", heading: "Body Save", actorName: "Durgan", attrK
   mods: [{ id: "a:0", name: "Sickened 1", banes: 1, boons: 0, match: true, where: "on you", lasts: "EoE", text: "1 Bane." }, { id: "b:0", name: "Daunted", banes: 1, boons: 0, match: false, naWhy: "you don't see Ogre Chieftain now" }] };
 let rst = CW.checkState(e), h = CW.checkRollHtml(e, rst);
 console.log("head:", txt(h.match(/<div class="rdc-head">[\s\S]*?<\/div>/)[0]), "| no Cancel:", !/Cancel/.test(h), "| width:", CW.CheckRollWindow.DEFAULT_OPTIONS.position.width, "| classes:", CW.CheckRollWindow.DEFAULT_OPTIONS.classes.join(" "));
-console.log("The roll open at first:", /data-key="ck:roll" aria-expanded="true"/.test(h), "| lines:", [...h.matchAll(/<div class="rd-line (\w+)">[\s\S]*?<span class="rd-lname">([^<]*)<\/span>/g)].map(m => `${m[2]} (${m[1]})`).join(", "));
+console.log("The roll open at first:", /data-key="ck:roll" aria-expanded="true"/.test(h), "| lines:", [...h.matchAll(/<div class="rd-line (\w+)(?: live)?">[\s\S]*?<span class="rd-lname">([^<]*)<\/span>/g)].map(m => `${m[2]} (${m[1]})`).join(", "));
 console.log("sum row:", txt(h.match(/<div class="rd-sum">[\s\S]*?<\/div>/)[0]), "| bar:", txt(h.match(/<footer class="rd-bar">[\s\S]*?<\/footer>/)[0]));
 console.log("result:", JSON.stringify(CW.checkResult(e, rst)));
 RD.toggleChip(rst, RD.chipsOf(CW.checkInput(e), rst, "shared").find(c => c.id === "b:0"));
@@ -34,7 +34,7 @@ const d = { title: "Instinct Check", heading: "Instinct Check", actorName: "Sylw
   mods: [{ id: "syn:vs", name: "A second creature", banes: 1, boons: 0, match: true }], notices: [], notes: [{ name: "Smite (Bright light 1)", title: "Smite", text: "A note." }], rollModes: [] };
 rst = CW.checkState(d); h = CW.checkRollHtml(d, rst);
 console.log("Against:", txt(h.match(/<div class="rdc-l"><b>Against[\s\S]*?<\/div>/)[0]), "| Target:", /data-act="targetmode"/.test(h), "| no roll mode:", !/rd-mode/.test(h));
-console.log("lines:", [...h.matchAll(/<div class="rd-line (\w+)">[\s\S]*?<span class="rd-amt[^"]*">([^<]*)<\/span>[\s\S]*?<span class="rd-lname">([^<]*)<\/span>/g)].map(m => `${m[2]} ${m[3]} (${m[1]})`).join(", "));
+console.log("lines:", [...h.matchAll(/<div class="rd-line (\w+)(?: live)?">[\s\S]*?<span class="rd-amt[^"]*">([^<]*)<\/span>[\s\S]*?<span class="rd-lname">([^<]*)<\/span>/g)].map(m => `${m[2]} ${m[3]} (${m[1]})`).join(", "));
 console.log("result:", JSON.stringify(CW.checkResult(d, rst)));
 const I = src("module/inline.mjs"), W = src("module/checkwindow.mjs");
 console.log("the creatures past the first are a named source:", I.includes('const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature"') && I.includes("banes: cfg.bane,\n"), "| Target reads them again:", I.includes("retarget: cfg.dcTargets ? async () => vsOf() : null") && W.includes("const r = await this.st.retarget?.();"));

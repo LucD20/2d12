@@ -31,35 +31,15 @@ differ):
 
 ## The roll dialog
 
-### ck-sheet · v0.0.653 · A Check from the sheet, in the new window
+### rd-line-click · v0.0.654 · Click anywhere on a line; an off line is struck
 Rev: 1
-Do: With **Aveline (level 1)**, roll an Appeal Check from her sheet; add a Boon, then a Bane; type 15 in the DC; change the roll mode to Blind; fold "The roll"; Roll.
-Expect: A window 520 wide: a card head ("Appeal Check", Aveline's picture at its right), the Tiers, "The roll" open with a line per Boon and Bane, the sum row with the DC you typed, the Tier bar, and a bar with the roll mode, "One roll against DC 15" and Roll; no Cancel. The message is blind. Open it again: "The roll" is open (its fold isn't remembered).
+Do: Give **Aveline (level 1)** Daunted from an **Orc Warrior** she can see; roll her Appeal Check from her sheet. Click Daunted's description text (not the box); click it again. Open Smite on the **Orc Warrior** with **Kaela (level 1)** and do the same on a line there; on a line with a long text, click its "more", then "less".
+Expect: Each click on the text switches the line. Off, its amount, name, source and text are all struck, with no "off" word. "more" opens the text without switching the line; "less" folds it.
 
-### ck-save-card · v0.0.653 · A Save from a Save card
+### shake-off-card · v0.0.654 · Shake Off: one click, the result on its card
 Rev: 1
-Do: With **Aveline (level 1)**, use Word of Radiance on an **Orc Warrior**; as the GM, roll the Orc Warrior's Save from the card.
-Expect: The same window, with the Save's DC and the user's Banes turned around as a named line; no roll mode in the bar; the result is written on the Save card as before.
-
-### ck-shake-off · v0.0.653 · Shake Off in the new window
-Rev: 1
-Do: Give **Durgan (level 1)** Lingering; use Shake Off.
-Expect: The window's head reads "Shake Off: Body Save" (or the better Attribute), against DC 13; the result ends or halves the Lingering as before.
-
-### ck-tumble · v0.0.653 · Tumble against two creatures, and Target
-Rev: 1
-Do: With **Sylwen (level 1)**, target an **Orc Warrior** and a **Goblin Sneak**; use Tumble and roll its Check. In the window, press Target, untarget the Goblin Sneak, and press Target again.
-Expect: An "Against" line names both; "A second creature" is a Bane line in "The roll"; the DC is the higher of their Attribute DCs. After Target, only the Orc Warrior is named, the Bane line is gone and the DC follows.
-
-### ck-unconscious · v0.0.653 · An Unconscious Body Save with Daunted
-Rev: 1
-Do: Bring **Durgan (level 1)** to 0 Vigor with Daunted on him; roll his Body Save at the start of his turn.
-Expect: Daunted shows as a line in "The roll" (or as "Doesn't apply" with its reason, which you can click to count); the roll mode you pick reaches the message.
-
-### ck-smite-light · v0.0.653 · Smite's light gives its Bane to Hide
-Rev: 1
-Do: With **Kaela (level 1)**, hit an **Orc Warrior** with Smite (its light Tier); then, as the GM, have the Orc Warrior use Hide.
-Expect: The Orc Warrior's Hide roll shows "Smite (Bright light)" as a Bane line; its Effect no longer says "Hide isn't written yet".
+Do: Give **Durgan (level 1)** Lingering; use Shake Off from his sheet or the HUD and roll the Save. Then click the card's Save button again and roll.
+Expect: No Use window: the Shake Off card is posted and the Save window opens (no roll mode in it). The result (its Tier, "Durgan: Body Save N vs. DC 13", what happens to the Lingering) appears on the Shake Off card under its Tiers; no second "Shake Off" message. The second roll adds a second result line on the same card.
 
 ## Chat cards
 

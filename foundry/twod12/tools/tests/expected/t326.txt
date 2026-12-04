@@ -28,7 +28,7 @@ false .twod12-linebar.twod12-chargebar:not(.in-side) { flex-wrap: wrap; }
 {"lead":"Durgan: Body Save <b>7</b> vs. DC 13: <b>Tier 1</b>","text":"Lingering [V] 1 Ac (Bo/In) goes on (no effect)."}
 {"lead":"Durgan: Body Save <b>7</b> vs. DC 13: <b>Tier 2</b>","text":"Lingering [V] 1 Ac (Bo/In) takes half its damage at the end of the current turn, then it ends."}
 {"lead":"Durgan: Body Save <b>7</b> vs. DC 13: <b>Tier 3</b>","text":"Lingering [V] 1 Ac (Bo/In) ends."}
-inline.mjs posts it: true
+inline.mjs posts it: true | on its card first: true
 the lead flows (block), the swap card keeps its row: true true
 --- 6. bst-cornered: an NPC's Features on its Actions tab
 the model: true | the template: true

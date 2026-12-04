@@ -1,0 +1,12 @@
+--- the line
+off line live: true | says off: false | n/a line live: false
+live, its text: switch | its more: more fx:dau | its button: nothing | the line: switch
+not live, its text: more fx:dau | outside a line: nothing
+CSS: whole line hover: true | off strikes source and text: true | less word when open: true
+module/rollwindow.mjs reads lineTarget: true
+module/checkwindow.mjs reads lineTarget: true
+--- Shake Off
+no result block before: true | after: <div class="cc-sres"><div class="cc-stier"><span class="cc-pill t2 word">Tier 2</span><span class="cc-stxt">Durgan: Body Save <b>14</b> vs. DC 13<br>Lingering 2 takes half its damage at the end of the current turn, then it ends.</span></div></div>
+one onuse Version is used at once: true
+Shake Off's data has onuse: true
+written on the card (model results, rolls added), the old card only when it can't: true | no roll mode then: true
