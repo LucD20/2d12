@@ -59,7 +59,7 @@ Advance is the normal movement, and the Action every creature uses to move. **Yo
 
 **An Advance is one piece.** You move once, up to the distance, and stop: the movement you don't use is lost. You can't move part of an Advance, use another Action, then move the rest later. For instance, with Speed 5 you can't Advance 2, make a Basic Attack and then Advance the other 3: that is two Advance Actions.
 
-**Interact during an Advance.** During the Advance Action, at any one point of the movement, you can use the [[Interact|Interact Action]] (draw a weapon, open a door on the way, help an ally stand up), paying its 1 AP then, and go on with the same Advance. Once an Advance, and only in the Advance Action used on its own: not in an Advance that is part of another Action (a Linked Action such as "Advance 5, make a Basic Attack (1A) and Advance 5 again", a Setup such as "Setup: Advance 3", or a Charge), unless its card says so, and not during an Evade.
+**Interact during an Advance.** During the Advance Action, at any one point of the movement, you can use the [[Interact|Interact Action]] (draw a weapon, open a door on the way, help an ally stand up), paying its 1 AP then, and go on with the same Advance. Once an Advance, and only in the Advance Action used on its own: not in an Advance that is part of another Action (a Linked Action such as "Advance 5, make a Basic Attack and Advance 5 again", a Setup such as "Setup: Advance 3", or a Charge), unless its card says so, and not during an Evade.
 
 A Reaction that triggers on your movement can fire only once for an Advance, at the square the reacting creature chooses (see [[Reactions]]).
 
@@ -266,7 +266,7 @@ A creature that enters a Deadly Hazard voluntarily (by its own movement, or by c
 
 ## Reach
 
-**Reach** is how far your body reaches: how far you can interact with things in the world. By default, every Species has a Reach of 1: you can reach 1 square from your position.
+**Reach** is how far your body reaches: how far you can interact with things in the world. By default, every Folk has a Reach of 1: you can reach 1 square from your position.
 
 When an Action shows "Reach" as its distance (touching an ally, grabbing an object, tripping a creature), it means your Reach. Weapons don't change your Reach: they have a [[Weapon Range|Range]] of their own (see Weapon Range, where a Reach above 1 adds to the Range of your melee weapons).
 
@@ -304,7 +304,7 @@ When you use a [Ranged] Action against a creature that is Engaged with a creatur
 
 ## Flanking
 
-A creature **threatens** every enemy within the **normal range** of a Melee weapon, for as long as it qualifies to use that weapon's Basic Attack (1A). The 3-Strike limit doesn't remove the threat: it prevents using the Action, not qualifying for it. Some conditions, such as Unconscious, cause a creature to threaten no one, and a weapon with the [[Non-threatening]] property doesn't threaten, unless a feature says otherwise. The far range of a Melee weapon doesn't count, and a Melee weapon with the Long property doesn't threaten adjacent enemies.
+A creature **threatens** every enemy within the **normal range** of a Melee weapon, for as long as it qualifies to use that weapon's Basic Attack. The 3-Strike limit doesn't remove the threat: it prevents using the Action, not qualifying for it. Some conditions, such as Unconscious, cause a creature to threaten no one, and a weapon with the [[Non-threatening]] property doesn't threaten, unless a feature says otherwise. The far range of a Melee weapon doesn't count, and a Melee weapon with the Long property doesn't threaten adjacent enemies.
 
 Like [[Engaged]], threatening does not depend on what you perceive, but it uses range and not adjacency: a creature with a Range 2 weapon threatens an enemy 2 squares away, which is not Engaged with it.
 
@@ -488,7 +488,7 @@ So in Darkness you usually still hear a creature, and it is Hidden to you; an in
 The [[Hide]] Action makes you **Hidden** or **Unsensed** to some creatures **from Hide**. This is kept for each creature on its own: you can be Unsensed to one Goblin, Hidden to another and Clear to a third. Against a creature, you use whichever is worse for it: what Hide gave you, or what its senses give it.
 
 - **Moving while hidden:** an Advance, an Evade or any other movement isn't [Subtle]: once it is resolved, Hide ends against every creature. To move and stay hidden, use [[Sneak]].
-- **Finding a hidden creature:** [[Seek]] finds creatures that are Hidden or Unsensed to you from Hide; [[Point Out]] shows one you perceive to your allies. What Point Out gives an ally lasts until the target uses [[Hide]] again.
+- **Finding a hidden creature:** [[Seek]] finds creatures that are Hidden or Unsensed to you from Hide; [[Point Out]] shows one you perceive to your allies. What Point Out gives an ally: a target Hidden only by Hide goes back to what the ally's own senses give, as if it had never hidden, so Hide must be used again. A target Unsensed for any other reason (darkness, a wall, an effect) becomes Hidden to the ally until the target leaves its square, uses Hide, or becomes Unsensed to it again through a newer effect.
 - **Reactions:** a creature to which you are Hidden can still react to you, and one to which you are Unsensed can't (see [[Reactions]]).
 
 **Hide ends** against a creature when any of these happens:
@@ -513,15 +513,25 @@ Other senses work in any light, but only within their range and conditions, and 
 
 - **Lesser Heatsight (6 sq.):** You perceive creatures within 6 squares as Obscured, if they give off heat or are much colder than their surroundings.
 - **Heatsight (6 sq.):** As Lesser Heatsight, but you perceive them as Clear.
-- **Tremorsense (6 sq.):** You perceive creatures within 6 squares as Clear, if they touch the same ground as you and no thick wall is between you.
+- **Tremorsense (6 sq.):** You perceive creatures within 6 squares as Clear, if they are on [[Rules Every Sense Follows|your ground]] and no thick wall is between you.
 
 > [!example]
 > A Goblin with Dark Sight stands in Darkness, and Krysta, who has only Sight and Hearing, stands in Bright torchlight. Krysta can only hear the Goblin, so it is Hidden to her: her Actions against it are Doomed, and its Actions against her are Favored. The Goblin sees Krysta Clearly.
 >
 > A Snake with Lesser Heatsight attacks Krysta in the same Darkness. Krysta is warm, so the Snake perceives her as Obscured (1 Bane on its Actions), while she only hears the Snake (Hidden: Doomed against it). The Snake is Favored against her, and its 1 Field Bane still counts: it rolls 3d12, keeps the two highest and subtracts 1 (see [[Favored and Doomed Rolls]]). In Dim light, the Snake's heatsight would give it nothing more than its Sight.
 >
-> A Cave Worm with Tremorsense loses Krysta when she climbs a rope. If she is also quiet (she Hides) and it is dark, she is Unsensed: the Worm can't target her.
+> A Cave Worm with Tremorsense loses Krysta when she climbs a rope: she is no longer on its ground. If she is also quiet (she Hides) and it is dark, she is Unsensed: the Worm can't target her. Had she stayed on the floor and used Hide, she would be Unsensed to it too, since a sense never ends Hide: the Worm would have to Seek her.
 >
 > Krysta and a Goblin, neither with Dark Sight, fight in Darkness. Each only hears the other, so each is Hidden to the other: both are Doomed against each other, and neither is Favored.
 
 The GM decides how each creature perceives each other when it isn't obvious.
+
+### Rules Every Sense Follows
+
+**A sense is written in full where it is granted:** on a card, a folk's feature or a creature's stat block. The senses above are examples. Every sense, wherever it is written, follows these rules unless its own text says otherwise:
+
+- **A sense never ends [[Hiding|Hide]].** Only Sight does, as Hiding says. Against a creature Hidden or Unsensed to you from Hide, your senses give you nothing more: use [[Seek]].
+- **Your ground.** A creature is on your ground when it stands, crawls or lies on the same ground or floor as you. A creature that flies, climbs, swims or is carried by something else isn't on your ground, and a floor above or below you is another ground.
+- **Walls.** A sense that stops at a thick wall stops at it whatever the wall is made of, unless the GM rules that this wall carries it (see thick wall, above).
+- **Conditions that name Sight.** [[Blinded]], Darkness and anything else that stops Sight stop only Sight and the Sight Senses: every other sense keeps working.
+- **Asleep and Unconscious.** An [[Unconscious]] creature, a sleeping one included, perceives nothing: every creature is Unsensed to it.

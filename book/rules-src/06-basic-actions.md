@@ -11,6 +11,9 @@ Every creature can use these Actions, except that an NPC has no Basic Attack car
 
 @@CARD:Break Free@@
 
+> [!tbd]
+> **Break Free, Tumble and Aid still write "Check" on their cards.** Their roll is an [[Rolls|Attribute Action]] roll, which counts [[Stage Increases]] (Lucas, 2026-12-03). The cards' words change together with Foundry's.
+
 @@CARD:Charge@@
 
 @@CARD:Crawl@@
@@ -56,7 +59,7 @@ Every creature can use these Actions, except that an NPC has no Basic Attack car
 @@CARD:Tend@@
 
 > [!tbd]
-> **Tend is a playtest version** (2026-11-21): it rolls Mind or Appeal against DC 13 until Skills exist; then it will need the Medicine skill. Its job is the ally who can't Steel Yourself: one who is Down.
+> **Tend is a playtest version** (2026-11-21): it rolls Mind or Appeal against DC 13. It will become a **Medicine Check** (Mind or Body, plus your Medicine points; see [[Skill Checks]]) when the sheets show skills. Its job is the ally who can't Steel Yourself: one who is Down.
 
 @@CARD:Trip@@
 

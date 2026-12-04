@@ -6,7 +6,7 @@
 Your **Health Pool** is the sum of two thresholds, **Vigor** and **Resolve**:
 
 1. **Your class** gives a **high** and a **low** Health value. When you build your character, you assign one to Vigor and the other to Resolve; the choice can't be changed later.
-2. **Your species** adds its bonus to each (see the [[Species]] document).
+2. **Your folk** adds its bonus to each (see the [[Folk]] document).
 3. **Your Stage:** at Stages 1, 2 and 3, each threshold grows by your class's step for its value (the high step or the low step; see [[Stages]]).
 4. **The floor:** neither threshold can be less than a third of your Health Pool (rounded up). If one is, move points from the other threshold to it until it reaches a third; the Health Pool doesn't change.
 
@@ -123,7 +123,7 @@ There are two ways to recover, from shorter to longer: a Sleep and a Rest.
 
 ### Sleep
 
-**Sleep** is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. You can complete a Sleep at most once every 16 hours. Completing a Sleep **removes all of your Nonlethal damage** and lets you use your Daily Actions again.
+**Sleep** is 8 hours of non-strenuous activity, such as sleeping or keeping a quiet watch. While you are actually asleep you are [[Unconscious]]: you sense nothing, and whoever keeps watch is the one who notices an ambush. You can complete a Sleep at most once every 16 hours. Completing a Sleep **removes all of your Nonlethal damage** and lets you use your Daily Actions again.
 
 If you go 24 hours without completing a Sleep, you are **[[Exhausted]] 1**. The value increases by 1 for every further 24 hours without one.
 
@@ -142,6 +142,20 @@ When you complete a Rest, you remove all the damage you took and you regain all 
 | **Tier 1** | You remove 1 Wound. |
 | **Tier 2** | You remove 2 Wounds. |
 | **Tier 3** | You remove 3 Wounds. |
+
+### Rough Rest
+
+Far from anywhere safe, the party can take a **rough Rest** instead: a day (24 hours) anywhere it can stay **undisturbed** the whole time, such as a sealed cavern or an empty wasteland. The GM decides whether a place can stay undisturbed. A rough Rest includes a [[Sleep]]. When you complete one:
+
+- you remove all the damage you took;
+- your Rally Points come back **up to half** your maximum (rounded down), if they are lower;
+- you remove **no Wounds**;
+- the party's [[Momentum]] is cleared, as on a Rest.
+
+**If anything disturbs it, a rough Rest gives nothing** (the Sleep in it still counts if it was completed).
+
+> [!example]
+> Nick's party is three days from the nearest town, and he has 1 Rally Point left of his 6. They wall themselves into a dry cave and nothing finds them: after the rough Rest he has 3 Rally Points, no damage, and the Body Wound he took yesterday. A second rough Rest the next day would give him nothing more (he is already at half); only a Rest in a safe place heals that Wound.
 
 ## Health States
 
@@ -213,7 +227,8 @@ Shattered works as [[Dying]], with three changes: you roll on the Shattered Tabl
 - You can't be [[Engaged]], and you threaten no one (see [[Flanking]]).
 - While Unconscious, every creature is [[Senses|Unsensed]] to you.
 - All your [[Rolls]] are **Doomed**, whatever the Attribute. The only exceptions are the Checks you roll each turn while Dying (Body) or Shattered (Mind); those are not Doomed.
-- Unless you are Down, a creature can wake you with the Interact Action (1A).
+- Unless you are Down, a creature can wake you with the Interact Action.
+- **A sleeping creature is Unconscious** (keeping a quiet watch isn't sleeping). It also wakes when it takes damage, or at a noise the GM judges loud enough. A creature that is Down doesn't wake this way.
 - While Unconscious and not Dying nor Shattered, every hour you remove damage equal to what one of your Rally Points removes.
 - If you take damage while you are both Unconscious and Down, you roll on the Dying or Shattered Table. If you weren't Dying or Shattered yet, check your Dominant Damage first and become one of them. An NPC doesn't roll: [[NPCs Going Down]] decides again.
 

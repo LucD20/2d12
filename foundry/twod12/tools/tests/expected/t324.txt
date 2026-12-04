@@ -25,7 +25,7 @@ Ogre Chieftain: Vigor 61 Resolve 38 (Health 99)
    Hurled Goblin: - / [V] 1d10!+1 Bl / [V] 1d12!+4 Bl
    Crack the Ground: [V] 2d12+17 Bl / [V] 1d12+9 Bl / -
    Backhand: - / - / - | Effect 1d6[body,blunt]
-Chapter 14: the fight lasts 3 to 4 rounds: true | the ranks' Health: true | the Basic attacks: true | the Critical rows kept: 8
+Chapter 14: the fight lasts 3 to 4 rounds: true | the ranks' Health: true | the Basic attacks: true | the Critical rows kept: 10
 --- 3. Judge: no reduction (Lucas: "I will remove the flat judged reduction")
 the card: Judged is not a condition: it ends only when the creature goes Down, when you Judge another creature, or with the encounter. A creature Judged by you counts as Profane for you. Multiple Paladins can Judge the same creature: it is Judged by each of them. | its Flavor: You pronounce a foe guilty before your god, and holy light marks it for your blows.
 Foundry: no reduction before the damage: true | Profane kept: true | Chapter 2 and 4 say nothing of it: true

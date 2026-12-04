@@ -978,3 +978,69 @@ One Defense or one Modifier alone is about half a step. **The CV = the rank's CV
 **DECIDED and BUILT (Lucas, 2026-11-30: "Doing a default 3 Ticks for a minion like the goblin", then "Yes, go for it"; the book and Foundry v0.0.585):** a Minion has **3 ticks** by default, the Goblin Sneak 3; the tick rules unchanged; the CV stays 30. **Claude's reading before it:** every goblin in playtests 15, 17 and 18 would have lived through the hit that took it, on 1 tick (Bloodied). Each Minion costs about one more hit (3 to 4 more party AP for three of them), a three-target Strafe no longer clears them, and they live to act. By the count, the goblins' worth in playtest 15's line-up goes from about 17 raw damage to about 27 to 34 (55 to 70% of a Standard's per CV, against a third); the fight costs about 0.15 to 0.3 Rally Points a PC more in the new unit and lasts about a quarter round longer. **The next playtests check it.**
 
 **Playtest 19 (2026-11-30; `playtest-19.md`): the same line-up with 3-tick Minions. 1.6 Rally Points a PC (Normal), about 3.3 rounds, 0 Downs.** Every goblin acted once before dying (25 damage, against 1 in playtest 18) and they ate about 9 to 10 of the party's AP (about 3 before). The three fights of this line-up average about 1.9 in the new unit. **Claude's verdict, for Lucas: keep 3 ticks;** CV 30 looks about right after one fight.
+
+### Speed's rating, decision S1 (2026-12-03; DECIDED, Lucas: "B"; the book: Chapter 14 "Ratings" and "Speed, Size and Steadiness", the Glossary)
+
+**The question:** Chapter 14 said Speed is free, "balanced inside the creature" (a fast creature pays "a downside"), with no measure of how much: the kind of ambiguity the system is meant not to have. **The evidence then:** the old SIM's maps (SIM-2, 2026-11-12, old rules, `archive/ruler-old/legacy-2026-11/maps.md`): ±1 Speed on a Standard 0 on an open field, about 1 to 4 DE a fight on a map (2 to 8% of its damage in a fight), and it undercounts (its PCs never kite, its Archers never move). Why it matters in 2d12: an Advance costs 1 AP whatever its length, so a point of Speed is worth a whole AP each time it saves an Advance or reaches the back line, and it decides whether kiting works (playtest 25: Orc Warriors "simply leave" Burning Ground).
+
+**The options:** A, keep it free and balanced inside; **B, Speed as a fourth column of the ratings (Low 4, Moderate 5, High 6), priced on the CV**; C, Speed a role's job only, no number.
+
+**DECIDED (B):** Speed is a rating: Low 4, Moderate 5, High 6, **×1.05 on the CV a step (a placeholder [judgment, inside the old SIM's 2 to 8%], to measure)**; each point past 6 or under 4 another step; flying, climbing, burrowing and teleporting are Features, priced as what a creature adds; a Minion takes the Speed rating too; the Skirmisher's hint reads "Speed High". Size and Steadiness stay free.
+
+**Assumptions Claude made (Lucas can revert):** the ×1.05 a step (a little under half a Health step); flying and the rest as Features, not Speed; **the Goblin Sneak and the Grave Wisp (Speed 6) keep their CVs (30, 50) until the measurement** (by the new column they read 31.5, still 30, and 52.5, which rounds to 55): changed only once the price is measured.
+
+**Next: the measurement** (step 1, the playtest logs: the AP the enemies spent moving and the turns one square short; step 2, a distance model in `ruler/encounter-score/` to price ±1 Speed on today's rules). Then the placeholder is replaced.
+
+### Speed's price, step 1: the playtest logs (2026-12-03; a measurement, nothing changed)
+
+**The method [Claude's count, `playtest-14.md` to `playtest-18.md`, the five with turn-by-turn logs: 45 enemy turns]:** in each enemy turn, each run of moves with no other Action between (Advances, and a Charge's move) is D squares; the Advances it needs at Speed s are ⌈D ÷ s⌉ (less one when a Charge carried part). The same runs counted again at Speed − 1 and + 1. A Charge's reach and Difficult Terrain are read as logged; an Advance split to go round a wall (Foundry has no path search) counts as one run.
+
+| Creature (Speed) | Turns | Squares moved | Advances logged | Needed now | at −1 | at +1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Orc Warrior (5) | 18 | 81 | 21 | 18 | 25 | 17 |
+| Grave Wisp (6) | 13 | 108 | 24 | 23 | 30 | 21 |
+| Ogre Chieftain (5) | 8 | 29 | 11 | 9 | 11 | 9 |
+| Goblin Sneak (6) | 6 | 48 | 16 | 9 | 11 | 8 |
+| **All** | **45** | | | **59** | **77 (+0.40 AP a turn)** | **55 (−0.09 AP a turn)** |
+
+**What it says [Claude's reading]:**
+- **A point less costs about 0.4 AP a turn, a point more saves about 0.1.** The fights are drawn at about the distance a Speed 5 or 6 creature covers in one or two Advances, so one square less often costs a whole Advance, one more seldom saves one.
+- **On the CV:** 0.4 AP of a Standard's 4 is about a tenth of its damage, so ×0.9 on damage, **÷1.05 on the CV: the placeholder's Low, measured.** A point more is about ×1.01 by the approach alone.
+- **What the logs can't count is where a fast creature's worth lives:** choosing its target (the back line), getting out (the goblins logged 16 Advances where 9 reach: hit and run), keeping out of a kiting PC's reach, leaving a Zone (playtest 25). All of it is on the High side.
+- **Caveats:** 45 turns on the War Howl-era Orc Warriors and the GM's own maps; how far apart the sides start (the map) sets the whole curve: a long map makes a point more worth more.
+
+**Proposed (S2, for Lucas):** keep ×1.05 both ways; Low stands measured, High on judgment until step 2 (a distance model with target choice and escape) prices what the approach count misses.
+
+### "Damage ×" and the step-by-step guide (2026-12-03; DECIDED, Lucas; the book: Chapter 14 "Ratings" and "Building a creature, step by step")
+
+**The gap (found building examples):** "Damage × multiplies every damage line" can't multiply a die. **Claude proposed** keeping the dice and moving the flat number by the difference of the averages; **Lucas:** "a note about using more dice and stuff isnt off the table, depends on the creature and its abilities: Power abilities can normally be just die, as long as the average is the same as the calculation." **Written:** Damage × multiplies each line's average; keep the dice and move the flat number, or use other dice (a size up or down, two for one, dice alone for a [Power] Action) as long as the average lands; a table of the Standard's Basic attack at Low / Moderate / High (1d10! / 4 + 1d12!; 1 + 1d10! / 7 + 1d12!; 3 + 1d10! / 11 + 1d12!).
+
+**The guide (Lucas: "put the step by step, but I want you to write as if you were a GM after explaining each step"):** seven steps (rank, role, ratings, the free moves, Actions, extras, CV), each followed by a GM building a **Wolf** (Grunt, Skirmisher: Health Low 19, Defenses High 14 / 14, Speed 7; Bite with Prone on a Tier 3, Howl as dice alone, Pounce, Hit and Run; CV 50 × ÷1.12 × 1.045 × 1.05² = 51.4, 50). **The Wolf is the book's worked example, not a playtest creature:** it isn't in Foundry's compendium. Two other examples shown to Lucas in chat only (a Skeleton Archer, Standard Artillery, CV 95; a Shieldbearer, Standard Soldier with Speed 4, CV 100).
+
+**Lucas's question on the way (2026-12-03): "Are modifiers really worth that little?"** Claude: +1 Modifier is about 13% more damage (misses 31% → 25%, Tier 3 19% → 25%), half a damage step; the CV shows ×1.065 because it is the square root of damage × staying power, the same halving for every rating. Tactics move a fight more than a +1: playtests 21 and 22, the same line-up, 19% and 51% from how the orcs were played.
+
+### Speed's price kept, and the simpler table (2026-12-03; DECIDED, Lucas: "Keep ×1.05 and use the simpler table"; the book: Chapter 14 "Ratings", the guide's step 7, the Glossary)
+
+- **Speed ×1.05 a step stands** (no step 2 of the measurement): Low measured at about ÷1.05 by the logs, High on judgment.
+- **The ratings table is one row a property** (Health, Damage, Armor Defense, Ward Defense, Arms Modifier, Power Modifier, Speed) with Low / Moderate / High and the CV a step as a percentage: ±12%, ±12%, ±2%, ±2%, ±3%, ±3%, ±5%. **The CV adds the percentages** and changes the rank's CV by the total [Claude's choice: adding is what a GM does at the table; against the multiplied prices it moves no creature shown by more than the rounding: Wolf +2% → 50, Skeleton Archer −4% → 95, Shieldbearer −1% → 100, Goblin Sneak +3% → 30, Grave Wisp +5% → 55]. A point moved between the Defenses is +2% and −2%: free, as before. The "half a step" bullet is gone (each Defense and Modifier has its own row); Chapter 14's "An NPC's numbers" no longer speaks of a fast creature giving up a Defense.
+- **Open, for Lucas:** the Grave Wisp, priced 55 by the ratings, stays CV 50 in the book and in Foundry until he says.
+
+### The Grave Wisp at 55, and enemies worth different numbers (2026-12-03; DECIDED, Lucas)
+
+**Lucas:** "Make it 55. I think I been looking at this wrong myself: I never considered that enemies can have different ratings, I was trying to keep all enemies within the same limit [...] Lets allow margins and enemies to be worth different numbers, of course with maximums and minimums." **Built in the book:** the Grave Wisp CV 55; the Encounter Score writes each enemy's own CV in hundreds (the wisp 0.55); its example (three Orc Warriors and two Grave Wisps) 64, was 61; the closer count's example 50, was 45. **Foundry** (`content.mjs`, the wisp's CV) follows in a coding pack (foundry-backlog).
+
+**The limits the rules already give [Claude's arithmetic]:** each rating is one step each way, so a creature's ratings move its CV at most ±39% (±27% for a Minion, which has no Health row): **a Minion 20 to 40, a Grunt 30 to 70, a Standard 60 to 140, an Elite 120 to 280.** The ranges overlap (a heavy Grunt costs what a light Standard does), which is fine: the score reads the CV, not the rank. **Open on the edges:** Speed past 6 or under 4 and the extras of "Pricing what a creature adds" have no cap.
+
+### The edges: Speed capped, extras not (2026-12-03; DECIDED, Lucas; the book: Chapter 14 "Ratings", the open item under "Roles")
+
+- **Speed 3 to 8** (−10% to +15%; Lucas: "Yes"): faster is a different way of moving, a Feature.
+- **No cap on a creature's extras** (Lucas: "level will increase the amount of actions and features, just like PCs, so while we shouldnt have a set amount, the more abilities, more versatility, the higher the level. I dont know if we can price yet as we dont have level >1 done"). Claude's proposal (extras past +25% make it the next rank) is dropped. **The level is the creature's other axis:** a higher level gives more Actions and Features, as for a PC; how that is priced (what counts as "extra" at level 2 or 3) waits on level 2. Chapter 14's open item says so.
+
+
+## Stage increases (2026-12-03; `rules-backlog.md`, "STAGE INCREASES")
+
+From Stage 1 a PC adds +1 to two Attributes' Saves, Attribute Actions and Attribute DCs, again at Stage 3 (at most +4, DC 15). The later Stages' NPCs must match: their Attribute DCs (what a PC's Shove rolls against) and their Attribute Actions' rolls against PCs. Not decided; with the later tables.
+
+### An NPC's Attributes (2026-12-04; DECIDED, Lucas: "3, but with guidance: usually the sum is 3-4 at stage 0 (later stages tbd)"; the book: Chapter 14 "An NPC's numbers" and the guide's step 4)
+
+**The gap (found on the NPC Builder mockup):** Attributes were a free move with no limit, while Attribute DCs are now Defenses (Shove, Trip, every Save Action, Quick Study's lowest Defense, Assess's Weak spot). Claude offered three ways: a total held (free inside it), a rating for all four, or free with a range. **DECIDED: free, with a range, plus a guide:** each Attribute −1 to +3, no CV; a level 1 creature's four usually add up to +3 or +4, like a PC's. [Claude's assumption: the range −1 to +3, the example given with the option.] Later Stages: to be decided (they must match the PCs' Stage increases).

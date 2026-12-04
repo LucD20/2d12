@@ -9,7 +9,7 @@ Each enemy has a **Combat Value (CV)** by its rank: Minion 30, Grunt 50, Standar
 
 ### The Encounter Score
 
-Write each enemy's CV in hundreds (a Standard 1, an Elite 2, a Grunt ½, a Minion 0.3). **Past one Minion a PC, each further Minion counts 0.15:** more of them die before they act. Then:
+Write each enemy's own CV in hundreds (by default a Standard 1, an Elite 2, a Grunt ½, a Minion 0.3; a Grave Wisp, CV 55, is 0.55). **Past one Minion a PC, each further Minion counts 0.15:** more of them die before they act. Then:
 
 - **T:** add them up.
 - **Q:** square each one, and add the squares up.
@@ -27,7 +27,7 @@ Write each enemy's CV in hundreds (a Standard 1, an Elite 2, a Grunt ½, a Minio
 The score is about the share of the party's Health the fight takes, on average dice.
 
 > [!example]
-> Three Orc Warriors and two Grave Wisps against four PCs: T = 1 + 1 + 1 + ½ + ½ = 4; Q = 1 + 1 + 1 + ¼ + ¼ = 3½; the score is (16 + 3½) ÷ 32 × 100 = 61, a Deadly fight. Without the two wisps: T = 3, Q = 3, (9 + 3) ÷ 32 × 100 = 37½, rounded to 38: the normal fight.
+> Three Orc Warriors and two Grave Wisps against four PCs: T = 1 + 1 + 1 + 0.55 + 0.55 = 4.1; Q = 1 + 1 + 1 + 0.3 + 0.3 = 3.6; the score is (16.8 + 3.6) ÷ 32 × 100 = 64, a Deadly fight. Without the two wisps: T = 3, Q = 3, (9 + 3) ÷ 32 × 100 = 37½, rounded to 38: the normal fight.
 
 **Common line-ups against four PCs:**
 
@@ -137,28 +137,36 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 
 ## An NPC's numbers
 
-**A creature changes its rank's default inside the totals.** It can move Health between its Vigor and its Resolve, the total held (neither below a third of the total, as for a PC), and a point between its Armor Defense and its Ward Defense, the total held. Its Attributes are chosen for the creature. The one exception: a fast creature can give up a Defense point or some Health, and a slow one can gain Health (see [[Speed, Size and Steadiness]]).
+**A creature changes its rank's default inside the totals.** It can move Health between its Vigor and its Resolve, the total held (any split: a PC's floor of a third doesn't apply), and a point between its Armor Defense and its Ward Defense, the total held. Its Attributes are chosen for the creature. Beyond that, its [[Ratings|ratings]] move it off the default, and its CV with them.
 
 - **Its Health Pool** is its Vigor and Resolve added together.
-- **Its Attributes** (Body, Mind, Appeal, Instinct) are for its Checks, its Saves and its Attribute DCs (11 + the Attribute); they don't change its Health, its Defenses or its Modifiers.
+- **Its Attributes** (Body, Mind, Appeal, Instinct) are for its Checks, its Saves and its Attribute DCs (11 + the Attribute); they don't change its Health, its Defenses or its Modifiers. They are chosen freely, each from −1 to +3, and don't change its CV. **As a guide, a level 1 creature's four Attributes add up to +3 or +4**, like a PC's: higher everywhere, it shrugs off every Shove and Save for free; lower, it has no weak spot worth finding.
 - **Its Modifiers** are for its rolls and its DCs only: its damage is written whole on its cards, with nothing added.
 - **Its level says which PCs it is built for.** A higher level gives a creature options (more Actions, riders, Features), never a number on a roll, a Defense or a DC. The creatures in this chapter are level 1 ([[Stages|Stage]] 0).
 
 ### Ratings
 
-A creature can move off its rank's default with **ratings**: each of its Health, its damage, its Defenses and its Modifiers is **Low, Moderate or High**. Moderate is the rank's default.
+A creature can move off its rank's default with **ratings**: each property below is **Low, Moderate or High**. Moderate is the rank's default; leave Moderate whatever the creature's idea doesn't touch.
 
-| Rating | Health | Damage | Both Defenses | Both Modifiers |
+| Property | Low | Moderate | High | Its CV, a step |
 |---|---|---|---|---|
-| Low | ×0.8 | ×0.8 | −1 | −1 |
-| Moderate | the rank's | the rank's | the rank's | the rank's |
-| High | ×1.25 | ×1.25 | +1 | +1 |
-| **Its CV, for each step from Moderate** | **×1.12 up, ÷1.12 down** | **×1.12 up, ÷1.12 down** | **×1.045 up, ÷1.045 down** | **×1.065 up, ÷1.065 down** |
+| Health | ×0.8 | the rank's | ×1.25 | ±12% |
+| Damage | ×0.8 | the rank's | ×1.25 | ±12% |
+| Armor Defense | 12 | 13 | 14 | ±2% |
+| Ward Defense | 12 | 13 | 14 | ±2% |
+| Arms Modifier | +1 | +2 | +3 | ±3% |
+| Power Modifier | +1 | +2 | +3 | ±3% |
+| Speed | 4 | 5 | 6 | ±5% |
 
-- **Its CV follows its ratings:** the rank's CV multiplied by each step's price, rounded to 5. A creature with Health High and damage Low keeps its rank's CV: what it gains in staying power it loses in harm.
-- **One Defense or one Modifier moved alone** (a point on its Armor Defense only) is half a step.
-- **Damage ×** multiplies every damage line on its cards, its riders' damage included; round to whole numbers.
-- **A Minion** has ticks, not Health: it takes the damage, Defense and Modifier ratings only.
+- **Its CV follows its ratings:** add up the percentages of its steps (+ for a step up, − for a step down) and change the rank's CV by the total, rounded to 5. A creature with Health High and damage Low keeps its rank's CV: what it gains in staying power it loses in harm. Moving a point from one Defense to the other is +2% and −2%: nothing.
+- **Speed past High or under Low:** each point of Speed past 6 is another step up (Speed 7: +10%), each point under 4 another step down. **A creature's Speed is 3 to 8** (−10% to +15%); faster than that is a different way of moving, a Feature. Flying, climbing, burrowing and teleporting are not Speed: they are Features, priced as what a creature adds (below).
+- **Damage ×** multiplies the average of every damage line on its cards, its riders' damage included. Keep the line's dice and move its flat number by the difference, rounded (an exploding 1d10! averages about 6, a 1d12! about 7, a 1d10 5½, a 1d12 6½). Other dice are fine too, as long as the line's average lands on the number: a die a size smaller or larger, two dice for one, or dice alone with no flat number, which suits a [Power] Action (2d6 for 1 + 1d12).
+- **A Minion** has ticks, not Health: it takes the other ratings only.
+
+| A Standard's Basic attack | Low (×0.8) | Moderate | High (×1.25) |
+|---|---|---|---|
+| Tier 2 | 1d10! | 1 + 1d10! | 3 + 1d10! |
+| Tier 3 | 4 + 1d12! | 7 + 1d12! | 11 + 1d12! |
 
 ### Roles
 
@@ -168,7 +176,7 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 |---|---|---|
 | **Striker** | Hits hardest and drops fast | Damage High, Health Low |
 | **Soldier** | Holds its ground and punishes an enemy that moves | Health High, Defenses High, damage Low |
-| **Skirmisher** | Moves in, strikes, gets out | Defenses High, Health Low, more Speed |
+| **Skirmisher** | Moves in, strikes, gets out | Defenses High, Health Low, Speed High |
 | **Artillery** | Attacks from range; has an Area | Damage High, Health Low, Defenses Low |
 | **Controller** | Sets conditions that land | Modifiers High, damage Low |
 | **Leader** | Helps its allies | All Moderate; its Actions carry its worth |
@@ -177,11 +185,11 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 - **Mix roles in a fight:** enemies of one role make a flat fight.
 
 > [!tbd]
-> Not rebuilt yet: the numbers of Stages 1, 2 and 3; whether Speed gets a rating and a price.
+> Not rebuilt yet: the numbers of Stages 1, 2 and 3 (their Attributes' range and usual total included); how a creature of a higher level is priced (it has more Actions and Features, as a PC does, so what "Pricing what a creature adds" counts as extra changes with its level).
 
 ### Speed, Size and Steadiness
 
-An NPC has **Speed 5**, is **Medium** (3) and has **Steadiness 0** unless its entry says otherwise. Speed, [[Size]] and [[Steadiness]] are free, but balanced inside the creature: a fast creature (Speed 6 or more, or one that flies) chooses its fights, so it pays with a downside (less Vigor, a lower Armor Defense); a slow one (Speed 4 or less) gets an upside (more Health, Reach). A big or heavy creature can have a larger Size and Steadiness 1 or more.
+An NPC has **Speed 5**, is **Medium** (3) and has **Steadiness 0** unless its entry says otherwise. Its Speed is a [[Ratings|rating]] and moves its CV: a fast creature chooses its fights. [[Size]] and [[Steadiness]] are free: a big or heavy creature can have a larger Size and Steadiness 1 or more.
 
 ### NPCs and Health
 
@@ -242,7 +250,7 @@ One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] A
 - **Something that keeps it standing** (a Resistance, a Feature that heals it): Y more Health it is worth multiplies its CV by √(1 + Y ÷ its Health). One that costs it Health (a Weakness) divides it the same way.
 - Round the CV to 5.
 - **Resistances, Weaknesses and Immunities don't change the CV:** what they are worth depends on the party (a Weakness to Holy matters against Paladins, not against a party with none). A creature immune to the party's main damage type makes the fight harder than its score: the GM counts it by eye.
-- **For a closer count (optional):** a Resistance or Weakness N is worth about N × (its Health ÷ 7) × the share of the party's hits of that type, in Health; an Immunity counts as a Resistance of 7. A Grave Wisp (Health 24, Weakness Holy 3) against a party whose hits are a third Holy loses about 3½ Health: CV 50 × √(20½ ÷ 24), about 45.
+- **For a closer count (optional):** a Resistance or Weakness N is worth about N × (its Health ÷ 7) × the share of the party's hits of that type, in Health; an Immunity counts as a Resistance of 7. A Grave Wisp (Health 24, Weakness Holy 3) against a party whose hits are a third Holy loses about 3½ Health: CV 55 × √(20½ ÷ 24), about 50.
 
 > [!example]
 > A Minion (about 7 damage in a fight) is given a Round Action the size of a Grunt's: its one act deals about 12 instead of 7. X = 5: its CV is 30 × √(1 + 5 ÷ 7) = 39, rounded to 40.
@@ -271,6 +279,54 @@ One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] A
 
 A creature's **Tags** are on its stat block's "Tag:" line (see [[Tags]]). **A creature, an ally or an enemy named by a Tag is one with that Tag:** "a Goblin ally" is an ally with the Goblin Tag; "an Undead enemy" is an enemy with the Undead Tag.
 
+## Building a creature, step by step
+
+The steps below take a creature from an idea to its stat block. Each step is followed by a GM doing it, building a wolf.
+
+**1. Choose its rank.** The rank gives the creature's default numbers and its CV (see [[The ranks]]): Minion, Grunt, Standard or Elite. Every rank starts with Armor Defense 13, Ward Defense 13, Arms Modifier +2, Power Modifier +2 and Speed 5.
+
+> [!example]
+> I want a wolf for a forest road. A wolf is fast and slippery and goes down easily: not the main creature of a fight, but not fodder that dies to one stray arrow either. So it is a **Grunt**, and I note down its defaults: **CV 50, Health 24, 3 AP**, Armor Defense 13, Ward Defense 13, Modifiers +2, Speed 5, a Basic attack of 1d10 on a Tier 2 and 1 + 1d12 on a Tier 3, and a 2 AP Round Action of about 11½ / 18 to one creature.
+
+**2. Give it a role, if it has one.** A [[Roles|role]] is its job in a fight, not numbers: it tells you what its Actions should do and suggests its ratings.
+
+> [!example]
+> A wolf darts in, bites and is gone before the sword comes down: a **Skirmisher** (moves in, strikes, gets out; often Defenses High, Health Low, Speed High). I keep that in mind for its Actions.
+
+**3. Rate what makes it different.** Each of its Health, damage, Defenses, Modifiers and Speed is Low, Moderate or High (see [[Ratings]]). Leave Moderate whatever the idea doesn't touch: most creatures move two or three ratings, not all of them.
+
+> [!example]
+> Fast: **Speed 7**, two points past Moderate (two steps up). Slippery: **Defenses High**, 14 and 14. Goes down easily: **Health Low**, 24 × 0.8 = **19**. Its bite is a Grunt's bite and its aim an animal's: **damage and Modifiers Moderate**.
+
+**4. Make the free moves.** Split its Health between Vigor and Resolve, move a point between its Defenses if it fits, and choose its Attributes (each −1 to +3, usually +3 or +4 in all), Size, Reach and Steadiness. None of these changes its CV.
+
+> [!example]
+> A wolf is all body and little will: **Vigor 12, Resolve 7**. Its Defenses stay 14 and 14. Instinct +2, Body +1, Appeal 0, Mind −1; Medium, Reach 1, Steadiness 0.
+
+**5. Write its Actions.** Two Basic attacks at its rank's numbers, with its damage rating applied (see [[Basic attacks]]); a 2 AP Round Action at its rank's reference; and, if you want them, **one Reaction and one Feature, which are free**. Write its role's job into them, and give it an answer to the back line.
+
+> [!example]
+> Its bite is its melee Basic attack, the Grunt's numbers; on a Tier 3 it drags the target down (Prone is worth about 4, and lands about one time in five: under a point, so it costs nothing). For its second Basic attack I want something against Ward Defense: a howl, a [Power] Action, so I write it as dice alone, 2d6 on a Tier 3 (an average of 7, the Grunt's 1 + 1d12 is 7½). Its Round Action is the Skirmisher's job, a pounce that crosses the field: the Grunt's 11½ / 18. Its Feature, free, gets it out again. It gets no Reaction: I leave the free slot empty.
+
+**6. Price what it adds beyond that.** A second Reaction, a second Feature, a Round Action bigger than the reference, or a rider that lands often: see [[Pricing what a creature adds]]. Most creatures have nothing to price here.
+
+> [!example]
+> The wolf has one Feature and no Reaction, its Round Action is the reference and its rider rarely lands: nothing to add.
+
+**7. Work out its CV.** Add up its ratings' percentages and change the rank's CV by the total; then apply what step 6 added; round to 5.
+
+> [!example]
+> Health Low −12%, Armor Defense High +2%, Ward Defense High +2%, Speed 7 +10%: a total of +2%. 50 + 2% = 51: **CV 50**. What it gains in Speed and Defenses it gives back in Health: it costs a Grunt's place.
+
+**The wolf:**
+
+**Wolf** (Grunt, Skirmisher, CV 50, level 1). Health 19 (Vigor 12, Resolve 7). Armor Defense 14, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Instinct +2, Body +1, Appeal 0, Mind −1. Speed 7, Reach 1, Medium, Steadiness 0. 3 AP.
+
+- **Hit and Run** (Feature). *It is never quite where you swung.* After the wolf uses Bite, it can Evade 1.
+- **Bite** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *It goes for the leg, and the leg goes out from under you.* Tier 2: [V] 1d10 Pi. Tier 3: [V] 1 + 1d12 Pi; Prone. Critical: [V] 1d10! Pi.
+- **Howl** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *The sound comes from everywhere at once.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 2d6 Ps. Critical: [R] 1d10! Ps.
+- **Pounce** (Round, 2 AP; [Arms, Move, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *You see it gather itself, and then it is on you.* Setup: the wolf Advances up to its Speed in a straight line and ends adjacent to the target. Tier 2: [V] 5 + 1d12 Pi. Tier 3: [V] 11 + 1d12 Pi.
+
 ## The playtest creatures (Stage 0, level 1)
 
 The four creatures of the next playtest, one for each rank. **Their numbers are playtest values.** The Flavor line of each card is in italics.
@@ -282,11 +338,11 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 - **Shiv** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *A short, ugly blade, and it knows where the armor ends.* Tier 2: [V] 1d10 Pi. Tier 3: [V] 1 + 1d12 Pi. Critical: [V] 1d10! Pi.
 - **Jeer** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *It says something about your mother, in Goblin, and somehow you understand.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 1d10 Ps; Taunted by the goblin (1 round). Critical: [R] 1d10! Ps.
 - **Knife in the Back** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *You were looking at the other one.* Requirement: the goblin flanks the target. Tier 2: [V] 5 + 1d12 Pi. Tier 3: [V] 11 + 1d12 Pi.
-- **Goblin Shriek** (Reaction; Encounter, 1R; 6 sq.; the triggering creature). *One of them drops, and the rest remember how much they hate you.* Trigger: a Goblin ally goes Down. Effect: the goblin uses Jeer (1A) against the target.
+- **Goblin Shriek** (Reaction; Encounter, 1R; 6 sq.; the triggering creature). *One of them drops, and the rest remember how much they hate you.* Trigger: a Goblin ally goes Down. Effect: the goblin uses Jeer against the target.
 
 ### Grave Wisp
 
-**Grave Wisp** (Grunt, CV 50, level 1). Health 24 (Vigor 9, Resolve 15). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Mind +2, Instinct +1, Appeal 0, Body −1. Speed 6, Reach 1, Medium. 3 AP.
+**Grave Wisp** (Grunt, CV 55, level 1). Health 24 (Vigor 9, Resolve 15). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +2. Mind +2, Instinct +1, Appeal 0, Body −1. Speed 6, Reach 1, Medium. 3 AP.
 
 **Resistance** Psychic 3 · **Weakness** Holy 3 · **Immunity** Cold
 

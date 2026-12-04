@@ -4,15 +4,27 @@
 ## Building a Character
 
 1. **Attributes.** All four Attributes (Body, Mind, Appeal, Instinct) start at **0**.
-2. **Species.** Apply your species' Attribute changes (the species are in the [[Species]] document). It also gives you a **Vigor** and a **Resolve** bonus, a **Speed**, your **Reach** (1), your **Steadiness** and your **Size** (all current species are Medium (3)).
-3. **Class.** Apply your class' Attribute increases. It also gives you a **high** and a **low Health value** (and the steps they grow by at each Stage), a **Rally** value, a **Speed Modifier**, a **Arms Modifier** and a **Power Modifier**. Your Speed is your species' Speed plus your class' Speed Modifier.
-4. **Choices.** When a species or class says "or", pick one. A class's choices between two Attributes must be different from each other (see [[Distinct Choices]]). Choose which of your class's two Modifier values is your Arms Modifier and which your Power Modifier (see [[Arms, Power and Signature Modifiers]]). Choose which hand is your main hand (see [[Hands]]).
-5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your species' bonuses (neither can be under a third of the total). Your Health Pool is the two added together.
+2. **Folk.** Apply your folk's Attribute changes (each folk is in the [[Folk]] document). It also gives you a **Vigor** and a **Resolve** bonus, a **Speed**, your **Reach** (1), your **Steadiness** and your **Size** (every folk so far is Medium (3)). **Choose one of its three folk features.**
+3. **Class.** Apply your class' Attribute increases. It also gives you a **high** and a **low Health value** (and the steps they grow by at each Stage), a **Rally** value, a **Speed Modifier**, a **Arms Modifier** and a **Power Modifier**. Your Speed is your folk's Speed plus your class' Speed Modifier.
+4. **Choices.** When a folk or class says "or", pick one. A class's choices between two Attributes must be different from each other (see [[Distinct Choices]]). Choose which of your class's two Modifier values is your Arms Modifier and which your Power Modifier (see [[Arms, Power and Signature Modifiers]]). Choose which hand is your main hand (see [[Hands]]).
+5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses (neither can be under a third of the total). Your Health Pool is the two added together.
 6. **[[Rally Points]]** = your class' Rally value + 1 (it grows with your [[Stages|Stage]]).
 7. **Level 1.** Take what your class's level list gives at level 1: its Features, its **Hallmark Action** and **Hallmark Reaction** (a choice of two each) (see [[Leveling Up]]). Weapons and armor are in the [[Gear]] document.
+8. **Skills.** Spend your skill points and write your two Knowledge subjects (see [[Skill Points]]).
 
 > [!tbd]
 > Starting gear and prices are not written yet: for now the GM and the player agree on a new character's weapons and armor.
+
+### The Four Attributes
+
+| Attribute | What it is | Its Saves resist |
+|---|---|---|
+| **Body** | Strength, toughness and trained movement | what your body must endure: poison in the blood, a blow that would knock you down, cold, hunger, exhaustion |
+| **Instinct** | Reflexes, senses and gut feeling | what you can get out of the way of: a blast, a falling rock, a snapping trap, something forced down your throat |
+| **Mind** | Reason, memory, method and will | what attacks your thoughts and your nerve: fear, illusions, madness, magic that takes your will |
+| **Appeal** | Presence, and how others see you | what works on who you are: charm, shame, a curse on your name, a spirit that tries to take you over |
+
+Each [[The Skills|skill]] names two of them, the two ways of doing it. A card or the GM names the Attribute; this table is how the GM chooses one for a Save the rules don't name.
 
 ## Classes
 
@@ -30,6 +42,7 @@ Over its first levels, every class gives you the same kinds of things:
 - A **Hallmark Reaction**: a choice of two Reactions, the same way.
 - An **Encounter Pick**.
 - The **Apex**, at level 4 (see [[Escalation Abilities]]).
+- **Class upgrades**, at levels 4, 8 and 12: you choose two from your class's list. Each changes one of your class's own cards (a new Version, a wider reach, a second target), and some are spent with [[Surge]]: a martial class's Surge uses come this way.
 - Its **Features**.
 
 **A caster class** (the [[Sorcerer]]) gives no Hallmark Reaction: its Reactions are spells. It also gives no Power Basic attack (see [[Basic Attack]]).
@@ -44,45 +57,57 @@ The first three levels have the same shape for every class:
 
 | Level | You gain |
 |---|---|
-| **1** | Your class's Features, a Hallmark Action, a Hallmark Reaction, a Skill Talent |
+| **1** | Your class's Features, a Hallmark Action, a Hallmark Reaction, a Skill Talent, your skill points and two Knowledge subjects (your folk feature comes with your folk) |
 | **2** | Your class's Escalation hook, an Encounter Pick, a Talent |
-| **3** | A Skill Talent |
-| **4** | The Apex, a Stage Talent and the numbers of Stage 1 |
+| **3** | A Skill Talent, a skill point and an Art |
+| **4** | The Apex, two class upgrades, a Talent and the numbers of Stage 1 |
 
 ### Talents
 
-A **Talent** is a feature any character can take, apart from their class. The level list has two kinds of slots: **Talents** and **Skill Talents** (for skills, out of combat), and a **Stage Talent** at the first level of Stages 1, 2 and 3.
+A **Talent** is a feature any character can take, apart from their class. The level list has two kinds of slots, one at each level: **Skill Talents** (for skills, out of combat) at odd levels and **Talents** at even levels.
+
+**Skill Talents** change what your skill Checks can do outside a fight: how they work, and how they are written, is in [[Skill Talents]].
 
 > [!tbd]
-> The Talents are set aside for now: none is in the book while the first three levels of the classes are finished. **Every Talent slot stays empty** until they are written again (the Skill Talents come with the Skills rules).
+> The Talents are set aside for now: none is in the book while the first three levels of the classes are finished. **Every Talent slot stays empty** until they are written again. The first Skill Talents are in [[Skill Talents]].
 
 ### Swapping on a Rest
 
 When you complete a [[Rest]], you can change any of the choices your class's level list gave you: your Hallmark Action, your Hallmark Reaction, your Picks and your Talents. Each new choice must be one you could have made at that level.
 
-During Stage 0 you can also swap the order of your Modifiers on a Rest. From Stage 1 on, that order and the Modifier you raise at Stage 1 are permanent.
+During Stage 0 you can also swap the order of your Modifiers on a Rest, change your folk feature, move your skill points and rewrite your Knowledge subjects. From Stage 1 on, that order, your folk feature and the Modifier you raise at Stage 1 are permanent.
 
 **Optional rule.** If the GM allows it, on a Rest you can also change your class's Attribute choices and which of its two Health values is your Vigor.
 
 ### Stages
 
-The levels are grouped in **Stages**: **Stage 0** is levels 1 to 3, **Stage 1** levels 4 to 7, **Stage 2** levels 8 to 11 and **Stage 3** levels 12 to 15. Your numbers change only when you reach a new Stage, and the NPCs of the [[Bestiary]] follow them.
+The levels are grouped in **Stages**: **Stage 0** is levels 1 to 3, **Stage 1** levels 4 to 7, **Stage 2** levels 8 to 11 and **Stage 3** levels 12 to 15. Your numbers change only when you reach a new Stage (skill points are the exception: see [[Skill Points]]), and the NPCs of the [[Bestiary]] follow them.
 
 | | Stage 0 (levels 1-3) | Stage 1 (levels 4-7) | Stage 2 (levels 8-11) | Stage 3 (levels 12-15) |
 |---|---|---|---|---|
-| **Modifiers** | your class's values (+2 and +1) | +1 to your Weapon or Power Modifier | | +1 to your Arms and Power Modifiers |
+| **Modifiers** | your class's values (+2 and +1) | +1 to your Arms or Power Modifier | | +1 to your Arms and Power Modifiers |
 | **Health** | your class's values | + your class's Stage 1 steps | + your class's Stage 2 steps | + your class's Stage 3 steps |
 | **Rally Points** | Rally + 1 | Rally + 2 | Rally + 3 | Rally + 4 |
-| **Stage Talent** | | at level 4 | at level 8 | at level 12 |
+| **Class upgrades** | | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12 |
+| **Stage increases** | | +1 to two Attributes | | +1 to two Attributes |
 
-**Your Attributes don't grow with your level or your Stage.** A Modifier is never above +4.
+**Your Attributes don't grow with your level or your Stage**: from Stage 1, your [[Stage Increases]] raise them only for Saves, Attribute Actions and Attribute DCs. A Modifier is never above +4.
 
 > [!tbd]
 > Only Stage 0 is written so far: the classes' levels 4 and above, their Health steps for Stages 1, 2 and 3, and the Bestiary's later tables come after it.
 
+### Stage Increases
+
+At **Stage 1** (level 4) and again at **Stage 3** (level 12), choose **two different Attributes**: each gets a **Stage increase** of +1. You can choose the same Attribute at both Stages and become a specialist (two increases in it), or four different ones and become a generalist. The choice is permanent.
+
+**A Stage increase counts only on three things:** that Attribute's **Saves**, its **[[Rolls|Attribute Actions]]** (Shove, Trip) and its **[[Attribute DCs|Attribute DC]]**. It never counts on a Check (a skill Check, Initiative, the Wound rolls) or on the Dying and Shattered Tables. An Attribute with its Stage increases is never above +4. Write them beside the Attribute: "Body +2 (+3)".
+
+> [!example]
+> Jacob has Body +2. At level 4 he puts a Stage increase in Body and one in Mind, and at level 12 a second one in Body. From level 12 his Body Saves and his Shove roll +4 and his Body DC is 15, but climbing a wall is still an Athletics Check with Body +2 and his Athletics points.
+
 ### Distinct Choices
 
-Each of your class's Attribute increases goes to a different Attribute. A species' increase and a class's increase can go to the same Attribute.
+Each of your class's Attribute increases goes to a different Attribute. A folk's increase and a class's increase can go to the same Attribute.
 
 ### Arms, Power and Signature Modifiers
 
@@ -92,7 +117,7 @@ They grow with your [[Stages|Stage]]: at **Stage 1** (level 4) add +1 to the one
 
 Your **Signature Modifier** is the higher of your Arms Modifier and your Power Modifier. Actions with the [[Signature]] trait roll it.
 
-Your **Attributes** set your Checks (Initiative is one), your Saves, your Defenses against an Attribute, your rolls on the Dying and Shattered Tables and the Attribute Actions, such as Shove and Trip (see [[Rolls]]).
+Your **Attributes** set your Checks (Initiative is one), your Saves, your Defenses against an Attribute, your rolls on the Dying and Shattered Tables and the Attribute Actions, such as Shove and Trip (see [[Rolls]]). From Stage 1, your [[Stage Increases]] add to your Saves, Attribute Actions and Attribute DCs.
 
 > [!example]
 > Lonny's Paladin has Arms Modifier +1 and Power Modifier +2 (Ward Defense 13; his Signature Modifier is +2, from his Power Modifier). At level 4 he adds +1 to his Arms Modifier: +2 / +2. At level 12 both rise: +3 / +3.

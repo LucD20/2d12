@@ -320,3 +320,24 @@ The four PCs (Foundry's compendium, level 1 and level 4): **Aveline** (Human Pal
 **After the audit of the four (2026-11-20):** T17's first reading came from a turn Sylwen can't take (Quick Shots gives 1 AP only on a Critical). The anchor stays +6 as a placeholder; its reading is now Take Aim as revised (0 AP, 1 Boon: about +7 a turn). `cards/talents-playtest.md` sections 5 and 6.
 
 **The Talent groups (Lucas, 2026-11-30):** "This is placeholder until we actually go through talents. The only so far that I am sure will exist is Skill Talents, so technically it can be removed." Foundry's groups Combat, Mobility and Magic were removed in v0.0.590; Skill is the one left. Which groups Talents have (if any beyond Skill) is open for the Talents pass.
+
+## 10. The progression map (2026-12-03; Lucas: "Yes, start the progression map")
+
+**Why (Lucas, 2026-12-03):** "I am having a hard time visualizating the progression through talents, since the classes are easy to make at first and they fill the niche but we need custumization, what talents can actualy be?" Claude's answer: the five layers (class, class upgrades T3, martial Surge uses, Talents, Skill Talents) share one level-up schedule; plan its shape before writing any layer.
+
+**The reading page:** `book/progression-map/index.html` (the artifact "Progression Map", https://claude.ai/artifact/UYf3M1pJNQhyM8yAN1HPAN). Aveline (the voice of her god) and Durgan (the quiet one at range) from level 1 to 4, every gain marked by its layer; the five kinds of Talent (a new verb, a rule bent, a limit lifted, the field shaped, a trait key); the two at level 4 compared; what each carries into a fight (6, 9, 9, 12). **Every card on it marked "draft" is an example made for the map, nothing decided:** Oathbinder, Reader of Hearts, Quiet Hands, Stoneread (Skill Talents); Call to Yield and its rank II, Thrown Oath (Talents); Smite spread, Rebuke held (Surge uses as class upgrades), Lay On Hands sent (an upgrade). Judge on two is Lucas's own skeleton example (T3); Shared Burden is the playtest Talent.
+
+**Open, for Lucas (asked on the page):**
+- **P1, the schedule of class upgrades:** A, a set at each Stage (choose 2 at levels 4, 8, 12; Claude's pick) or B, one each level from 4.
+- **P2, where martial Surge comes in:** A, through class upgrades from level 4 (Claude's pick) or B, at level 2 with the Escalation hook.
+- **Then:** Skills and level 1's Skill Talent (D3); martial Surge uses and the class upgrades' list; level 2 combat Talents.
+- **Found:** Chapter 5's level list still says "a Stage Talent" at level 4; T6 made it an ordinary Talent (fixed in the book with P1).
+
+**Answered (Lucas, 2026-12-03: "P1 A, P2 A"):**
+
+| # | Decided | Lucas's words |
+|---|---|---|
+| T18 | **The schedule of class upgrades (P1, A): two at a time at levels 4, 8 and 12**, chosen from the class's list (T3). Level 4 is the Apex, two class upgrades, a Talent (T6: no more "Stage Talent") and Stage 1's numbers; the levels between give one pick each (a Skill Talent on odd levels, a Talent on even). **Martial Surge (P2, A): a martial class's Surge uses come as class upgrades, from level 4** (some upgrades are spent with Surge); Stage 0 has none. Settles magic decision 68's "the classes at their next pass". The book: Chapter 5 (the class list, the level list, Talents, the Stages table), the Glossary (Class upgrade; Stage Talent removed), Chapters 12 and 13's level 4 line. | "P1 A, P2 A" |
+| T19 | **No ability stops the dice or simply bypasses (Lucas's review of the map's drafts):** "the ideas are very good and flavorful, but some fall into the Draw Steel problem, having features that stop rolling dice completely or that bypasses stuff (like sense the supernatural from DS)." **A Skill Talent changes what a roll does (a wider result at a Tier, a softer failure, more from a Check anyone can make), never removes the roll or its cost;** no ability simply knows, senses or works. It is the "certainty" failure mode on record (`roleplay-skills.md`) and T2's "nothing simply lets you bypass", now a test for every Talent. **The drafts that broke it:** Oathbinder (you know when an oath breaks, anywhere), Quiet Hands (no sound, no roll), Stoneread (one look tells you); rewritten on the page to act on a Check (Reader of Hearts reworded the same way). | "some fall into the Draw Steel problem" |
+
+

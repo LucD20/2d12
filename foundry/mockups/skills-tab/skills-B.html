@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" class="theme-dark twod12-type">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills tab, variation B</title>
+<style>
+@font-face { font-family: "Source Sans 3"; src: url("../../twod12/fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Sans 3"; src: url("../../twod12/fonts/source-sans-3-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; }
+@font-face { font-family: "Source Serif 4"; src: url("../../twod12/fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("../../twod12/fonts/source-serif-4-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; }
+</style>
+<link rel="stylesheet" href="../../twod12/styles/system.css">
+<link rel="stylesheet" href="../../twod12/styles/theme.css">
+<link rel="stylesheet" href="../../twod12/styles/tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/primitives.css">
+<link rel="stylesheet" href="../../twod12/styles/cards-chat.css">
+<link rel="stylesheet" href="../../twod12/styles/items-dialogs.css">
+<link rel="stylesheet" href="../../twod12/styles/actor-sheets.css">
+<link rel="stylesheet" href="skills.css">
+</head>
+<body class="sk-page">
+<div class="sk-mk"><span><b>Skills tab, variation B</b> the skills under each Attribute; Move points opens a pick window</span><nav><a href="index.html">All</a><button type="button" id="theme">Light</button></nav></div>
+<div class="sk-win application twod12-actor">
+<div class="sk-wb"><span>Durgan (level 1)</span><button type="button" aria-label="Close">&times;</button></div>
+<div class="twod12 sheet pcs ps2">
+  <header class="ps2-plate rk-pc">
+    <span class="ps2-port sk-port" role="img" aria-label="Portrait of Durgan">D</span>
+    <div class="ps2-id">
+      <input class="ps-nameinput ps2-name" type="text" value="Durgan (level 1)" aria-label="Name">
+      <div class="ps2-l1"><span>Level 1</span> &middot; <span>Stage 0</span> &middot; <a>Dwarf</a> <a>Paladin</a> &middot; <span>Medium</span> &middot; <span>Sight, Hearing 10</span></div>
+    </div>
+    <div class="ps2-who"></div>
+    <span class="ps2-tools"><a role="button" aria-label="Senses"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg></a></span>
+  </header>
+  <div class="ps2-stats np">
+    <div class="ps2-l split"><span><span class="k">Health</span> <b class="big">50</b> / 50 <a class="ps2-guard np-guardbtn zero" role="button" aria-label="Guard"><span class="k">Guard</span> <b>0</b></a></span><span class="ps2-q">Dominant Damage: <b class="dom-Vigor">Vigor</b></span></div>
+    <div class="ps2-l two"><span class="ps2-gauge np-gauge v"><span class="k">Vigor</span> <a class="hpnum" role="button"><b>0</b> / 33</a><span class="ps2-track"></span></span><span class="ps2-gauge np-gauge r"><span class="k">Resolve</span> <a class="hpnum" role="button"><b>0</b> / 17</a><span class="ps2-track"></span></span></div>
+    <div class="ps2-l grid"><span><span class="k">AD</span> <b class="big">14</b></span><span><span class="k">WD</span> <b class="big">13</b></span><span><span class="k">Speed</span> <b class="big">4</b></span><span><span class="k">Reach</span> <b class="big">1</b></span><span><span class="k">Size</span> <b class="big">3</b></span><span><span class="k">Steady</span> <b class="big">1</b></span></div>
+    <div class="ps2-l split"><span><span class="k">Rally</span> <span class="ps2-rpips"><i class="on" role="button"></i><i class="on" role="button"></i><i class="on" role="button"></i><i class="on" role="button"></i><i class="on" role="button"></i><i class="on" role="button"></i><i class="on" role="button"></i></span> <b>7</b> / 7 <span class="ps2-q">&middot; each heals 13</span></span>
+      <span><span class="k">Wounds</span> Body <input class="ps2-in" type="number" value="0" aria-label="Body Wounds"> Mind <input class="ps2-in" type="number" value="0" aria-label="Mind Wounds"></span></div>
+  </div>
+  <div class="ps2-tiles m3">
+    <button type="button" class="ps2-tile"><span>Body</span><b>+2</b><small>Vs. 13</small></button><button type="button" class="ps2-tile"><span>Mind</span><b>+2</b><small>Vs. 13</small></button><button type="button" class="ps2-tile"><span>Appeal</span><b>&minus;1</b><small>Vs. 10</small></button><button type="button" class="ps2-tile"><span>Instinct</span><b>+1</b><small>Vs. 12</small></button>
+    <div class="ps2-tile mod gap"><span>Arms</span><b>+1</b><small>DC 12</small></div><div class="ps2-tile mod"><span>Power</span><b>+2</b><small>DC 13</small></div><div class="ps2-tile mod"><span>Signature</span><b>+2</b><small>DC 13</small></div>
+  </div>
+  <div class="ps2-combat out std"><div class="ps2-cell"></div><div class="ps2-cell ps2-outw"><span>Out of combat</span></div></div>
+  <div class="ps-body">
+    <section class="ps-main mn">
+      <nav class="ps-tabs" aria-label="Sheet tabs">
+        <a class="tabbtn" aria-label="Favorites" role="tab"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg></a>
+        <a class="tabbtn" role="tab">Actions</a><a class="tabbtn" role="tab">Effects</a><a class="tabbtn" role="tab">Inventory</a><a class="tabbtn" role="tab">Build</a><a class="tabbtn active" role="tab" aria-selected="true">Skills</a><a class="tabbtn" role="tab">Mastery</a><a class="tabbtn" role="tab">Upkeep</a><a class="tabbtn" role="tab">Notes</a>
+      </nav>
+      <div class="ps-scroll">
+      <div class="tab active" data-tab="skills">
+<div class="skt skB">
+  <div class="sk-top"><span class="sk-sum">Skill points <b><span data-spent>3</span> / 3</b><i>&middot;</i>Cap <b>+2</b></span><button type="button" class="sk-btn" data-edit aria-pressed="false">Move points</button></div>
+  <div class="sk-quad">
+    <section class="sk-q"><div class="ps2-band"><b>Body</b><span class="sk-am">+2</span></div>
+      <div class="sk-qr" data-row="athletics"><span class="sk-n">Athletics</span><span class="sk-pips" data-pips="athletics" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="athletics:body" aria-label="Roll Athletics with Body"><b data-tot="athletics:body">+2</b></button></div>
+      <div class="sk-qr" data-row="survival"><span class="sk-n">Survival</span><span class="sk-pips" data-pips="survival" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="survival:body" aria-label="Roll Survival with Body"><b data-tot="survival:body">+2</b></button></div>
+      <div class="sk-qr has" data-row="craft"><span class="sk-n">Craft</span><span class="sk-pips" data-pips="craft" role="img" aria-label="1 of 2"><i class="on"></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="craft:body" aria-label="Roll Craft with Body"><b data-tot="craft:body">+3</b></button></div>
+      <div class="sk-qr has" data-row="medicine"><span class="sk-n">Medicine</span><span class="sk-pips" data-pips="medicine" role="img" aria-label="2 of 2"><i class="on"></i><i class="on"></i></span><button type="button" class="sk-t num" data-roll="medicine:body" aria-label="Roll Medicine with Body"><b data-tot="medicine:body">+4</b></button></div>
+      <div class="sk-qr" data-row="intimidation"><span class="sk-n">Intimidation</span><span class="sk-pips" data-pips="intimidation" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="intimidation:body" aria-label="Roll Intimidation with Body"><b data-tot="intimidation:body">+2</b></button></div>
+      <div class="sk-qr" data-row="performance"><span class="sk-n">Performance</span><span class="sk-pips" data-pips="performance" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="performance:body" aria-label="Roll Performance with Body"><b data-tot="performance:body">+2</b></button></div></section>
+    <section class="sk-q"><div class="ps2-band"><b>Mind</b><span class="sk-am">+2</span></div>
+      <div class="sk-qr has" data-row="craft"><span class="sk-n">Craft</span><span class="sk-pips" data-pips="craft" role="img" aria-label="1 of 2"><i class="on"></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="craft:mind" aria-label="Roll Craft with Mind"><b data-tot="craft:mind">+3</b></button></div>
+      <div class="sk-qr has" data-row="medicine"><span class="sk-n">Medicine</span><span class="sk-pips" data-pips="medicine" role="img" aria-label="2 of 2"><i class="on"></i><i class="on"></i></span><button type="button" class="sk-t num" data-roll="medicine:mind" aria-label="Roll Medicine with Mind"><b data-tot="medicine:mind">+4</b></button></div>
+      <div class="sk-qr" data-row="perception"><span class="sk-n">Perception</span><span class="sk-pips" data-pips="perception" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="perception:mind" aria-label="Roll Perception with Mind"><b data-tot="perception:mind">+2</b></button></div>
+      <div class="sk-qr" data-row="arcana"><span class="sk-n">Arcana</span><span class="sk-pips" data-pips="arcana" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="arcana:mind" aria-label="Roll Arcana with Mind"><b data-tot="arcana:mind">+2</b></button></div>
+      <div class="sk-qr" data-row="religion"><span class="sk-n">Religion</span><span class="sk-pips" data-pips="religion" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="religion:mind" aria-label="Roll Religion with Mind"><b data-tot="religion:mind">+2</b></button></div>
+      <div class="sk-qr" data-row="persuasion"><span class="sk-n">Persuasion</span><span class="sk-pips" data-pips="persuasion" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="persuasion:mind" aria-label="Roll Persuasion with Mind"><b data-tot="persuasion:mind">+2</b></button></div></section>
+    <section class="sk-q"><div class="ps2-band"><b>Appeal</b><span class="sk-am">&minus;1</span></div>
+      <div class="sk-qr" data-row="intimidation"><span class="sk-n">Intimidation</span><span class="sk-pips" data-pips="intimidation" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="intimidation:appeal" aria-label="Roll Intimidation with Appeal"><b data-tot="intimidation:appeal">&minus;1</b></button></div>
+      <div class="sk-qr" data-row="performance"><span class="sk-n">Performance</span><span class="sk-pips" data-pips="performance" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="performance:appeal" aria-label="Roll Performance with Appeal"><b data-tot="performance:appeal">&minus;1</b></button></div>
+      <div class="sk-qr" data-row="religion"><span class="sk-n">Religion</span><span class="sk-pips" data-pips="religion" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="religion:appeal" aria-label="Roll Religion with Appeal"><b data-tot="religion:appeal">&minus;1</b></button></div>
+      <div class="sk-qr" data-row="persuasion"><span class="sk-n">Persuasion</span><span class="sk-pips" data-pips="persuasion" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="persuasion:appeal" aria-label="Roll Persuasion with Appeal"><b data-tot="persuasion:appeal">&minus;1</b></button></div>
+      <div class="sk-qr" data-row="insight"><span class="sk-n">Insight</span><span class="sk-pips" data-pips="insight" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="insight:appeal" aria-label="Roll Insight with Appeal"><b data-tot="insight:appeal">&minus;1</b></button></div>
+      <div class="sk-qr" data-row="stealth"><span class="sk-n">Stealth</span><span class="sk-pips" data-pips="stealth" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="stealth:appeal" aria-label="Roll Stealth with Appeal"><b data-tot="stealth:appeal">&minus;1</b></button></div></section>
+    <section class="sk-q"><div class="ps2-band"><b>Instinct</b><span class="sk-am">+1</span></div>
+      <div class="sk-qr" data-row="athletics"><span class="sk-n">Athletics</span><span class="sk-pips" data-pips="athletics" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="athletics:instinct" aria-label="Roll Athletics with Instinct"><b data-tot="athletics:instinct">+1</b></button></div>
+      <div class="sk-qr" data-row="survival"><span class="sk-n">Survival</span><span class="sk-pips" data-pips="survival" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="survival:instinct" aria-label="Roll Survival with Instinct"><b data-tot="survival:instinct">+1</b></button></div>
+      <div class="sk-qr" data-row="perception"><span class="sk-n">Perception</span><span class="sk-pips" data-pips="perception" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="perception:instinct" aria-label="Roll Perception with Instinct"><b data-tot="perception:instinct">+1</b></button></div>
+      <div class="sk-qr" data-row="arcana"><span class="sk-n">Arcana</span><span class="sk-pips" data-pips="arcana" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="arcana:instinct" aria-label="Roll Arcana with Instinct"><b data-tot="arcana:instinct">+1</b></button></div>
+      <div class="sk-qr" data-row="insight"><span class="sk-n">Insight</span><span class="sk-pips" data-pips="insight" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="insight:instinct" aria-label="Roll Insight with Instinct"><b data-tot="insight:instinct">+1</b></button></div>
+      <div class="sk-qr" data-row="stealth"><span class="sk-n">Stealth</span><span class="sk-pips" data-pips="stealth" role="img" aria-label="0 of 2"><i class=""></i><i class=""></i></span><button type="button" class="sk-t num" data-roll="stealth:instinct" aria-label="Roll Stealth with Instinct"><b data-tot="stealth:instinct">+1</b></button></div></section>
+  </div>
+  <div class="ps2-band"><b>Knowledge</b><span class="sk-pips" data-pips="knowledge" role="img" aria-label="2 of 2"><i class="on"></i><i class="on"></i></span></div>
+  <div class="sk-know">
+    <div class="sk-ks"><span data-know="0">Stonework and mines</span><span data-know="1">Dwarven clans</span></div>
+    <div class="sk-kt"><button type="button" class="sk-t" data-roll="knowledge:mind" aria-label="Roll Knowledge with Mind"><span>Mind</span><b data-tot="knowledge:mind">+4</b></button><button type="button" class="sk-t" data-roll="knowledge:instinct" aria-label="Roll Knowledge with Instinct"><span>Instinct</span><b data-tot="knowledge:instinct">+3</b></button></div>
+    <div class="sk-ks gk"><span>General knowledge</span></div>
+    <div class="sk-kt"><button type="button" class="sk-t" data-roll="general:mind" aria-label="Roll a Mind Check for general knowledge"><span>Mind</span><b>+2</b></button></div>
+  </div>
+  <div class="ps2-band"><b>Skill Talents</b></div>
+  <details class="sk-tal" open><summary><span class="sk-lv">Level 1</span><span class="sk-chev" aria-hidden="true">&#9656;</span><b>Strong Back</b></summary><div class="twod12 acard d2 st"><div class="st-flavor">Some backs were made to carry what others cannot.</div><div class="st-traits">Athletics<i class="st-dot">&middot;</i>Survival</div><div class="st-l"><span>When an ally on the same task as you would pay a cost from an Athletics or Survival Check, or from a Body Save, you may take that ally's cost instead of them, on top of your own.</span></div><div class="st-l"><span>A cost is whatever the roll would do to them: they would be Exhausted after the march, so you are instead; they would lose their pack on the climb, so you catch it and lose something of yours; they would take the fall, so you take it, grabbing them on the way down; they would go without food, so they eat your share. A cost that only makes sense on them (the poison already in their blood) stays theirs.</span></div></div></details>
+  <div class="sk-slot"><span class="sk-lv">Level 3</span><span></span></div>
+  <div class="ps2-band"><b>Arts</b><span class="ps2-bsub">to be decided</span></div>
+  <div class="sk-slot"><span class="sk-lv">Level 3</span><span></span></div>
+  <div class="sk-slot"><span class="sk-lv">Level 7</span><span></span></div>
+  <div class="sk-slot"><span class="sk-lv">Level 11</span><span></span></div>
+  <div class="sk-slot"><span class="sk-lv">Level 15</span><span></span></div>
+</div>
+      </div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="sk-over" hidden><div class="application twod12 classwin pickwin pw-compact sk-pw" role="dialog" aria-label="Skill points">
+  <div class="sk-wb"><span>Skill points: Durgan</span><button type="button" data-cancel aria-label="Close">&times;</button></div>
+  <div class="window-content"><div class="cw">
+    <header class="cw-head"><div class="cw-top"><div class="cw-ttl"><h1>Skill points</h1></div></div><div class="cw-stats"><span>Spent<b><span data-spent>3</span> / 3</b></span><span>Cap<b>+2</b></span><span>Stage<b>0</b></span></div></header>
+    <div class="cw-body"><div class="cw-col cw-slots">
+      <section class="cw-sec"><h2>Skills</h2><div class="sk-pl"><div class="sk-pr" data-row="athletics"><span class="sk-n">Athletics</span><span class="sk-of">Body, Instinct</span><span class="sk-step"><button type="button" data-step="athletics" data-d="-1" aria-label="1 less">&minus;</button><b data-val="athletics">0</b><button type="button" data-step="athletics" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="survival"><span class="sk-n">Survival</span><span class="sk-of">Body, Instinct</span><span class="sk-step"><button type="button" data-step="survival" data-d="-1" aria-label="1 less">&minus;</button><b data-val="survival">0</b><button type="button" data-step="survival" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="craft"><span class="sk-n">Craft</span><span class="sk-of">Mind, Body</span><span class="sk-step"><button type="button" data-step="craft" data-d="-1" aria-label="1 less">&minus;</button><b data-val="craft">1</b><button type="button" data-step="craft" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="medicine"><span class="sk-n">Medicine</span><span class="sk-of">Mind, Body</span><span class="sk-step"><button type="button" data-step="medicine" data-d="-1" aria-label="1 less">&minus;</button><b data-val="medicine">2</b><button type="button" data-step="medicine" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="intimidation"><span class="sk-n">Intimidation</span><span class="sk-of">Appeal, Body</span><span class="sk-step"><button type="button" data-step="intimidation" data-d="-1" aria-label="1 less">&minus;</button><b data-val="intimidation">0</b><button type="button" data-step="intimidation" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="performance"><span class="sk-n">Performance</span><span class="sk-of">Appeal, Body</span><span class="sk-step"><button type="button" data-step="performance" data-d="-1" aria-label="1 less">&minus;</button><b data-val="performance">0</b><button type="button" data-step="performance" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="perception"><span class="sk-n">Perception</span><span class="sk-of">Mind, Instinct</span><span class="sk-step"><button type="button" data-step="perception" data-d="-1" aria-label="1 less">&minus;</button><b data-val="perception">0</b><button type="button" data-step="perception" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="arcana"><span class="sk-n">Arcana</span><span class="sk-of">Mind, Instinct</span><span class="sk-step"><button type="button" data-step="arcana" data-d="-1" aria-label="1 less">&minus;</button><b data-val="arcana">0</b><button type="button" data-step="arcana" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="religion"><span class="sk-n">Religion</span><span class="sk-of">Mind, Appeal</span><span class="sk-step"><button type="button" data-step="religion" data-d="-1" aria-label="1 less">&minus;</button><b data-val="religion">0</b><button type="button" data-step="religion" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="persuasion"><span class="sk-n">Persuasion</span><span class="sk-of">Mind, Appeal</span><span class="sk-step"><button type="button" data-step="persuasion" data-d="-1" aria-label="1 less">&minus;</button><b data-val="persuasion">0</b><button type="button" data-step="persuasion" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="insight"><span class="sk-n">Insight</span><span class="sk-of">Instinct, Appeal</span><span class="sk-step"><button type="button" data-step="insight" data-d="-1" aria-label="1 less">&minus;</button><b data-val="insight">0</b><button type="button" data-step="insight" data-d="1" aria-label="1 more">+</button></span></div><div class="sk-pr" data-row="stealth"><span class="sk-n">Stealth</span><span class="sk-of">Instinct, Appeal</span><span class="sk-step"><button type="button" data-step="stealth" data-d="-1" aria-label="1 less">&minus;</button><b data-val="stealth">0</b><button type="button" data-step="stealth" data-d="1" aria-label="1 more">+</button></span></div></div></section>
+      <section class="cw-sec"><h2>Knowledge</h2><div class="sk-pl one"><div class="sk-pr" data-row="knowledge"><span class="sk-n">Knowledge</span><span class="sk-of">Mind, Instinct</span><span class="sk-step"><button type="button" data-step="knowledge" data-d="-1" aria-label="1 less">&minus;</button><b data-val="knowledge">2</b><button type="button" data-step="knowledge" data-d="1" aria-label="1 more">+</button></span></div></div>
+        <div class="sk-pk"><input type="text" value="Stonework and mines" data-knowin="0" aria-label="Knowledge subject 1"><input type="text" value="Dwarven clans" data-knowin="1" aria-label="Knowledge subject 2"></div></section>
+    </div></div>
+    <footer class="cw-foot"><span class="cw-msg"></span><span class="cw-btns"><button type="button" class="cw-btn" data-cancel>Cancel</button><button type="button" class="cw-btn primary" data-confirm>Confirm</button></span></footer>
+  </div></div>
+</div></div>
+</div>
+<script>
+// mockup only: the theme switch, the edit state and the steppers (points, totals and pips follow)
+const PC = {"cap":2,"avail":3,"attrs":{"body":2,"mind":2,"appeal":-1,"instinct":1},"pts":{"medicine":2,"craft":1},"knowBase":2};
+const SK = {"athletics":["body","instinct"],"survival":["body","instinct"],"craft":["mind","body"],"medicine":["mind","body"],"intimidation":["appeal","body"],"performance":["appeal","body"],"perception":["mind","instinct"],"arcana":["mind","instinct"],"religion":["mind","appeal"],"persuasion":["mind","appeal"],"insight":["instinct","appeal"],"stealth":["instinct","appeal"],"knowledge":["mind","instinct"]};
+const H = document.documentElement, T = document.getElementById("theme"), Q = new URLSearchParams(location.search);
+const setTheme = l => { H.classList.toggle("theme-light", l); H.classList.toggle("theme-dark", !l); T.textContent = l ? "Dark" : "Light"; };
+setTheme(Q.get("theme") === "light"); T.onclick = () => setTheme(!H.classList.contains("theme-light"));
+const sg = n => (n < 0 ? "\u2212" : "+") + Math.abs(n);
+const val = k => (k === "knowledge" ? PC.knowBase : 0) + (PC.pts[k] || 0);
+const draw = () => {
+  const spent = Object.values(PC.pts).reduce((a, b) => a + b, 0);
+  for (const e of document.querySelectorAll("[data-spent]")) e.textContent = spent;
+  for (const e of document.querySelectorAll("[data-val]")) { e.textContent = val(e.dataset.val); e.classList.toggle("z", !val(e.dataset.val)); }
+  for (const e of document.querySelectorAll("[data-tot]")) { const [k, a] = e.dataset.tot.split(":"); e.textContent = sg(val(k) + PC.attrs[a]); }
+  for (const e of document.querySelectorAll("[data-pips]")) [...e.children].forEach((i, n) => i.classList.toggle("on", n < val(e.dataset.pips)));
+  for (const e of document.querySelectorAll("[data-row]")) e.classList.toggle("has", !!val(e.dataset.row));
+  for (const b of document.querySelectorAll("[data-step]")) { const k = b.dataset.step, up = +b.dataset.d > 0; b.disabled = up ? (spent >= PC.avail || val(k) >= PC.cap) : !(PC.pts[k] > 0); }
+};
+for (const b of document.querySelectorAll("[data-step]")) b.onclick = () => { PC.pts[b.dataset.step] = (PC.pts[b.dataset.step] || 0) + +b.dataset.d; draw(); };
+const win = document.querySelector(".sk-win"), over = document.querySelector(".sk-over"), E = document.querySelector("[data-edit]");
+let saved = null;
+const edit = on => {
+  if (over) { over.hidden = !on; if (on) saved = JSON.stringify(PC.pts); return; }
+  win.classList.toggle("editing", on); E.setAttribute("aria-pressed", on); E.textContent = on ? "Done" : "Edit";
+};
+E.onclick = () => edit(over ? true : !win.classList.contains("editing"));
+for (const b of document.querySelectorAll("[data-cancel]")) b.onclick = () => { PC.pts = JSON.parse(saved); draw(); edit(false); };
+for (const b of document.querySelectorAll("[data-confirm]")) b.onclick = () => { for (const i of document.querySelectorAll("[data-knowin]")) document.querySelector('[data-know="' + i.dataset.knowin + '"]').textContent = i.value; edit(false); };
+draw(); if (Q.get("edit")) edit(true);
+</script>
+</body>
+</html>

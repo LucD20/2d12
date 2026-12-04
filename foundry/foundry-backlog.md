@@ -55,6 +55,51 @@ Lucas's answers (2026-12-04, all the plan's defaults): `checkwindow.mjs` later, 
 - [x] **(v0.0.642: built as Lucas's pick A on the HUD and the sheet, with only "Spells" and "Weapon" words; the rest has no word)** **The Actions as subsections, Weapon and Spells** (Lucas: "Might be worth to separate Weapon and Spells under the actions as subsections, in the token hud and sheet. [mockup]"): the mockup `mockups/pt26/action-groups/` (Fable), for his pick.
 - [ ] **An idea, from Dragon Age: Origins** (Lucas: "out of combat you can have a few 'actives' on"): noted as he wrote it, for the out-of-combat rules and magic (`book/magic-out-of-combat.md`); nothing decided.
 
+## THE NPC BUILDER, REMADE (2026-12-04; the mockup: `foundry/mockups/npc-builder/builder.html`, Lucas's answers in its `brief.md`; the book: Chapter 14 "An NPC's numbers", "Ratings", "Roles", "Building an encounter"; replaces the open item "The NPC Builder on the ratings and roles")
+
+- [ ] The NPC Builder tab redone in the dark printed style, form beside the live stat block: name, an editable CV (computed from the rank and ratings, overwritable, "Computed N" restores it), rank, role (a dropdown), the "Against 4 PCs" line; the ratings table where each property is a free number field plus Low / Moderate / High presets (a typed value lights no cell and moves the CV on the presets' slope); Health total and Vigor / Resolve fields (any split: the floor of a third is a PC's rule only); Damage as a Low / Moderate / High choice for the CV only (no dice: Actions are written by hand); the four Attributes (a quiet sum; outside −1 to +3 a small note, allowed), Size, Reach, Steadiness (Speed outside 3 to 8 a small note); Tags; Immunity / Resistance / Weakness as today (type dropdown, value, three buttons, chips with icon and color); Actions as a plain list (+ Add, drop line, Open, ×), never priced; Common knowledge as a Markdown field (formatted, click to edit); Assess with several skills and a custom DC.
+
+## THE CHARACTER CREATION WINDOW (2026-12-04; the mockup: `foundry/mockups/creation-window/`, variation A, Lucas's answers in its `brief.md`)
+
+- [ ] A step-by-step creation window (Folk · Class · Level 1 · Skills · Summary; a running-numbers line under the steps; Back / Next, Create on the Summary), pick-window style, no "final"/"Rest" markers: the folk and its feature (one of three), the Human's two Attributes and Health split; the class, its Attribute choices, the Health side (final), the Modifiers' order, main hand; the Hallmark Action and Reaction; the Skill Talent, 3 skill points and two Knowledge subjects. A "Quick build" button applies the chapter's suggested picks. Level-ups stay in the class window. Later: a sixth step for starting gear. Builds after the Folk and Class sheets and the Skills tab (`foundry/mockups/folk-class-sheets/foundry-plan.md`).
+- [ ] **The Health floor: PCs only (Lucas, 2026-12-04; the book: Chapter 4 step 4 for PCs, Chapter 14 "An NPC's numbers": any split):** `module/data.mjs` keeps the third-of-the-total floor for PCs (the creation window shows it: Durgan 33 / 17) and applies none to NPCs (check whether it does today; grep `third`, `floor` near Vigor / Resolve).
+
+## THE SKILLS TAB (2026-12-04; the mockup: `foundry/mockups/skills-tab/`, variation A, Lucas's answers in its `brief.md`; the book: Chapter 11 Skills)
+
+- [ ] A Skills tab on the PC sheet, after Build: the twelve skills as one ruled table (points, then the two totals as Check buttons that open the Check window), Knowledge (+2 start, two subjects, one pair of totals) and general knowledge (Mind), the Skill Talent card(s) and the four Art slots (also kept on Build). Points are moved only on a Rest during Stage 0 (Edit offered then), capped by Stage (+2 / +3 / +4); skills use the Attribute without Stage increases.
+
+## THE MAGICAL TRAIT ON EVERY SPELL CARD (2026-12-04; `book/rules-backlog.md`, same name)
+
+- [ ] [Magical] written on every spell card, book and compendium together (t260); a check (test or release-check) that no [Spell] card lacks it.
+
+## POINT OUT'S DURATION (2026-12-04; the book: Chapter 3 "Finding a hidden creature")
+
+- [ ] Point Out: Hidden by Hide → the ally's own senses (Hide ends for it); Unsensed for another reason → Hidden while the target stays in its square (built), and also ended when the target uses Hide or becomes Unsensed to that ally through a newer effect (`hide.mjs pointOut`). Sharp Eyes follows the same.
+
+## LINKED ACTIONS' NOTATION (2026-12-04; the book: Chapter 2 "Linked Actions"; `book/rules-backlog.md`, same name)
+
+- [ ] A Linked Action with one Version is written without "(1A)": the cards' text and the @Use labels (Charge's "Basic Attack (1A, 1 Boon)", Reload's "Regrip (1A)", the stage0 Archer's Basic Attack and Interact, the Goblin's Jeer), with `book/cards/basic-actions.json` and the stage0 files in the same commit (t260).
+
+## FOLK FEATURES AND THE FOLK ITEM SHEET (2026-12-04; the book: `book/rules-src/11-folk.md`; the record: `book/folk-design.md`)
+
+- [ ] With the Skills pass (Lucas, 2026-12-03: a skill tab, a Folk item sheet, a character creation window): the nine folk features as cards (book cards and Foundry together), the Folk item carrying its fixed line and its three features (one chosen; changed on a Rest only during Stage 0, Lucas 2026-12-04), the Species → Folk rename.
+
+## ASSESS (2026-12-04; the card and its rules: `book/rules-backlog.md`, the Assess item; with the Skills and Folk pass)
+
+- [ ] The Basic Action Assess (1 AP, At-will, [Instinct] [Mind] [Subtle]; a skill Check with Mind or Instinct vs DC 13 / 16; Tier 2 one group, Tier 3 two: Hurts, Guard, Weak spot, Danger) into the book's Chapter 6 and Foundry together; every NPC stat block gets an **Assess** line (its skill; "rare" for DC 16) and a **Common knowledge** line; what is learned shows to every player for every creature of the same name in the encounter (the NPC sheet or HUD reveals that group).
+
+## SENSES AND SLEEPING (2026-12-03; the book: Chapter 3 "Rules Every Sense Follows", Chapter 4 Unconscious; `book/rules-backlog.md`, "SENSES")
+
+- [ ] Check the senses code against the general rules: Tremorsense only for a creature on the same ground (not flying, climbing, swimming or carried; another elevation level is another ground), never ending a Hide; an Unconscious creature senses nothing. A sleeping creature is Unconscious (by hand, likely). With the Folk pass: the Dwarf's Stone-Sense is a Lesser Tremorsense (4 sq.): Obscured, not Clear. **Also (2026-12-03):** Dim-light Sight is a Folk Art of the Dwarf and the Elf (not on the fixed line; `book/folk-design.md`); every [Spell] Action counts as [Magical] (Chapter 7) for anything that checks the Magical trait.
+
+## BREAK FREE, TUMBLE AND AID (2026-12-03; the book: Chapter 1, Rolls; `book/rules-backlog.md`, same name)
+
+- [ ] Their rolls are Attribute Action rolls, not Checks (they count Stage increases once Stage 1 exists). Change the book's cards (`book/cards/basic-actions.json`: Break Free's `rollLabel` "Check", Tumble's `rules` and Aid's `notes` "make an Appeal or Instinct Check") and Foundry together: `module/cardmodel.mjs` line 32 labels a `vs: "action"` line "Check" (t260 parity), `gen.mjs convertEffects` makes the @Check buttons from "Appeal or Instinct Check" (t311), the roll's label in chat. Then remove the note under Break Free in Chapter 6.
+
+## STAGE INCREASES (2026-12-03; the book: Chapter 5 "Stage Increases"; `book/rules-backlog.md`, "STAGE INCREASES")
+
+- [ ] Only once Stage 1 is built (nothing at level 1 changes): a PC picks +1 for two different Attributes at level 4 and at level 12 (the same one allowed at both); the total counts on that Attribute's Saves, Attribute Actions (Shove, Trip) and Attribute DC only, never on Checks, skills, Initiative or the Dying and Shattered Tables; never above +4; the sheet shows "Body +2 (+3)".
+
 ## PLAYTEST 25 (2026-12-03, on v0.0.630; Lucas: "Dont make anything, organize the notes", then "Proceed with the rest": built in v0.0.631 but I4; the review and the causes: `book/playtest-25.md` section 3)
 - [x] **(v0.0.631: `move.mjs wholeCost`, a movement costs whole squares on a grid)** **B1 The Grave Wisp moved 6, then "not enough AP to move", a new movement started, and the strip read "Move 5.74 sq"** (his screenshot). The movement left is a fraction (`move.mjs stripMove`): a path measured in fractions (the token off the grid, a Small token's offset?), and a second Advance started with squares left.
 - [x] **(v0.0.631: `pickbar.mjs` `free`, the start's question takes no map click)** **B2 When initiative is rolled and he has to pick Judge, he can't select or target tokens until the Judge is done.** The start of the encounter's map pick holds every token click (`pickbar.mjs holdTokenClicks`); a waiting start-of-encounter question shouldn't (or should take only the clicks on the creatures it offers).
@@ -278,7 +323,11 @@ The 62 deterministic rules were run on the modular stylesheets, the templates an
 - [x] **(v0.0.600: `roundrules.mjs encounterScore` / `scoreBand`; the Combat tab's header shows the GM "Encounter Score 61 · Deadly" (`combat.mjs encounterScoreOf`: enemies = NPC combatants not Friendly, at their stored CV; PCs = character combatants owned by a player or Friendly); t350, checklist `enc-score`; unverified in Foundry)** **The combat tracker shows the Encounter Score and its band** once enemies are in the combat (Chapter 14, "The Encounter Score": (T² + Q) ÷ (2 × N²) × 100, CV in hundreds, past one Minion a PC each further Minion 0.15, N the PCs in the combat; Easy 25, Normal 45, Hard 55, Deadly above, 75 the most). A pure function in `roundrules.mjs` first (the ruler may read it).
 - [x] **(v0.0.600: it names the Encounter Score, the ranks' CV and "Three Standards against four PCs are the normal fight (37; ...)"; its Stage sentence kept; t148, t350)** **The NPC Builder's CV tooltip** (`npcbuilder.mjs cvTip`, v0.0.599: "A normal fight is CV 75 a PC ...") points to the score instead.
 
-- [ ] **The NPC Builder on the ratings and roles** (Chapter 14 "Ratings" and "Roles", 2026-12-01; MASTER-PLAN 2.6): three ratings (Low / Moderate / High) on Health, damage, Defenses, Modifiers; the six roles as labels with their hint (no presets, Lucas 2026-12-01); the CV computed (the rank's CV × 1.12 / 1.045 / 1.065 a step, rounded to 5) and stored in `system.cv`, which the Encounter Score reads. The old five-rating tables (`npcRoles`, `npcRatings`, Terrible to Extreme) go.
+- [ ] **Skills (Lucas, 2026-12-03; the book's Chapter 11, `book/rules-src/18-skills.md`).** The sheet shows the twelve skills (each with its two Attributes), skill points (3 at level 1, no skill above +2; 1 at each odd level from 3; the cap +2 / +3 / +4 from levels 1 / 4 / 12) and Knowledge (two written subjects); a skill Check rolls points + the chosen Attribute (the GM picks which of the two); Routine (11 + total meets the DC: Tier 2, no roll). **Tend** becomes a Medicine Check (Mind or Body + Medicine points) when the sheets show skills (Chapter 6's note; the book's card and t260 change together). The four Skill Talents are text only.
+- [ ] **The rough Rest** (Lucas, 2026-12-03; Chapter 4 "Rough Rest"): a Rest option that removes all damage, brings Rally Points up to half (rounded down), removes no Wounds and clears Momentum; the Rest button or the party sheet offers it.
+- [ ] **"Species" is now "Folk"** (Lucas, 2026-12-03; the book renamed: `book/rules-src/11-folk.md`). Every label a player sees (sheets, the Builder, the compendium's folder and item names, chat). The item type key `species` (one of the 8 rule hosts) may stay as it is behind the labels, or be renamed if the other chat prefers (old worlds don't matter).
+- [ ] **The Grave Wisp's CV is 55** (Lucas, 2026-12-03; Chapter 14): `tools/content.mjs`'s Grave Wisp (CV 50 today) and anything that reads it (the Encounter Score in the combat tracker).
+- [ ] **The NPC Builder on the ratings and roles** (Chapter 14 "Ratings" and "Roles", 2026-12-01; MASTER-PLAN 2.6): three ratings (Low / Moderate / High) on Health, damage, Defenses, Modifiers, and Speed (4 / 5 / 6, any value 3 to 8; added 2026-12-03); one row a property (each Defense, each Modifier its own); the six roles as labels with their hint (no presets, Lucas 2026-12-01); the CV computed (the rank's CV changed by the steps' percentages added up: ±12% Health or damage, ±2% each Defense, ±3% each Modifier, ±5% Speed, rounded to 5) and stored in `system.cv`, which the Encounter Score reads. The old five-rating tables (`npcRoles`, `npcRatings`, Terrible to Extreme) go.
 
 ## PLAYTEST 20 (2026-12-01, on v0.0.595; built in v0.0.597 (Lucas: "Run the bug fixing pass"); was NOT BUILT: Lucas, "Dont apply anything, organize the bugs and improvements"; the review: `book/playtest-20.md`; screenshots in `book/playtest-20/`)
 

@@ -5,7 +5,7 @@ Roll **2d12** and add the relevant **Modifier**. Compare the total to the **DC**
 
 Many other effects can add extra dice to the roll.
 
-There are four **Attributes**: **Body**, **Mind**, **Appeal** and **Instinct**. They start at 0, and your Species and Class change them when you [[Building a Character|build your character]].
+There are four **Attributes**: **Body**, **Mind**, **Appeal** and **Instinct**. They start at 0, and your Folk and Class change them when you [[Building a Character|build your character]].
 
 Your **Attribute Modifier** for an Attribute equals its value: with Body 2, your Body Modifier is +2. Weapon, Power and Signature rolls use their own Modifiers instead (see Chapter 5).
 
@@ -44,6 +44,7 @@ On a Critical you get the Tier 3 result, and:
 
 - **An Action with a Critical row** (written under Tier 3 and above the Effects, such as [[Trip]], [[Shove]] and the [[Basic Attack]]) gets that row. A Critical row that writes damage with no subtype (the Basic Attack's [V] 1d10!) deals it as one of the damage types the Action deals, its pool and subtype, chosen before you roll it: an Action that deals only [V] Piercing adds [V] 1d10! Pi; one that deals [V] Piercing and [R] Holy adds either, your choice.
 - **Any other Action:** a Critical is simply a Tier 3.
+- **A skill Check outside a fight:** see [[What a Skill Check's Tiers Mean]].
 
 **A Critical is always optional:** the creature that rolled it chooses whether to apply its Critical row; the result is a Tier 3 either way. Once an encounter, a Critical on one of your Actions also raises your Escalation by 1 (see [[Escalation]]), whether or not you apply its row.
 
@@ -100,12 +101,14 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 
 | Kind | What it is |
 |---|---|
-| **Check** | One Attribute Modifier against a DC: a "Body Check". A card can call for one inside an Action (Break Free, Tumble, Aid): that roll is a Check, not an Attribute Action. |
+| **Check** | One Attribute Modifier against a DC: a "Body Check"; a skill Check adds a skill to it (see [[Skill Checks]]). A Check is called for by the GM or by a rule (climbing, recalling, Initiative, the Wound rolls); **a roll a card makes with an Attribute is an Attribute Action roll**, even inside an Action (Break Free, Tumble, Aid), unless the card names a skill ("Medicine Check"). |
 | **Save** | A roll to resist something: an "Appeal Save" (see [[Saves]]). |
 | **Arms roll** | An Action with the Arms trait, and not the Signature or Save trait. It rolls your [[Arms, Power and Signature Modifiers\|Arms Modifier]]. |
 | **Power roll** | An Action with the Power trait, and not the Signature or Save trait. It rolls your Power Modifier. |
 | **Signature roll** | An Action with the Signature trait. It rolls your Signature Modifier. |
-| **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait. |
+| **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait, with its [[Stage Increases]]. A roll a card makes inside an Action with an Attribute (Break Free, Tumble, Aid) is one too. |
+
+**A Check, a Save or a DC.** A **Check** is something you try: you choose to act, and roll to see how it goes. A **Save** is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it; you never choose to make one. When another creature acts against you with a roll of its own (a Shove), you don't roll: it rolls against your [[Attribute DCs|Attribute DC]]. What each Attribute's Saves resist: [[The Four Attributes]].
 
 A [Save] Action doesn't roll: its targets roll Saves (see [[Save Actions]]). Damage dice and the [[Dying]] and [[Shattered]] Tables are **not Rolls**: nothing that changes a Roll (a Boon, Doomed, Unconscious) changes them.
 
@@ -124,7 +127,7 @@ An effect on Actions names their **trait**: "1 Boon on [Weapon] Actions" helps e
 
 ## Checks
 
-A **Check** is a roll of one Attribute Modifier against a DC, written "Body Check" or "Instinct Check". The default DC is 13 unless something says otherwise, like "DC 12 Body Check".
+A **Check** is a roll of one Attribute Modifier against a DC, written "Body Check" or "Instinct Check". The default DC is 13 unless something says otherwise, like "DC 12 Body Check". A Check can name a **skill** instead, like "Athletics Check": it adds your points in that skill to one of its two Attributes (see [[Skill Checks]]).
 
 ### Action DC
 
@@ -132,11 +135,11 @@ When a rule asks you to beat what an Action did to you (to [[Break Free]] of it,
 
 ### Attribute DCs
 
-Every DC is **11 + the number that sets it**, and is named by it. A creature's **Body DC** is 11 + its Body, and so are its **Mind DC**, **Appeal DC** and **Instinct DC**. Unless its card names another DC, an Action that rolls an Attribute against a creature rolls against that creature's DC of the same Attribute: [[Shove]] is Body against the target's Body DC; an Action that lets you roll Body or Instinct rolls against the target's DC of the Attribute you rolled (see [[Defenses]]).
+Every DC is **11 + the number that sets it**, and is named by it. A creature's **Body DC** is 11 + its Body (with its [[Stage Increases]]), and so are its **Mind DC**, **Appeal DC** and **Instinct DC**. Unless its card names another DC, an Action that rolls an Attribute against a creature rolls against that creature's DC of the same Attribute: [[Shove]] is Body against the target's Body DC; an Action that lets you roll Body or Instinct rolls against the target's DC of the Attribute you rolled (see [[Defenses]]).
 
 ## Saves
 
-Some effects make a creature roll a **Save**, written like "Appeal Save: [R] 1d6 / 1d4 / 0 Ho". The creature that must save rolls the named Attribute Modifier against the DC of the effect.
+Some effects make a creature roll a **Save**, written like "Appeal Save: [R] 1d6 / 1d4 / 0 Ho". The creature that must save rolls the named Attribute Modifier, with its [[Stage Increases]], against the DC of the effect.
 
 A Save Action's DC is 11 + the Modifier or the Attribute its traits name (see [[Save Actions]]). Any other Save rolls against the DC its effect writes; if it writes none, the DC is 13.
 
@@ -282,7 +285,7 @@ Target counts are spelled out in words; distances, areas and other mechanical va
 | [[Save Actions\|**Save: Instinct**]] | The Save each target rolls. |
 | [[Rounds\|**(1 round)**]] | After a condition or an effect: it lasts 1 round. |
 | [[0 AP Actions\|**0 AP**]] | An Action that costs no AP. You can use it only on your turn. |
-| [[Linked Actions\|**Basic Attack (1A)**, **(1A/2A)**]] | A Linked Action and the Version you use (or a choice of two). |
+| [[Linked Actions\|**Seek (1A)**, **(1A/2A)**]] | A Linked Action with more than one Version, and the Version you use (or a choice of two). |
 | [[Reactions\|**1R**, **0R**]] | A Reaction that uses 1 AP, or none (which AP can pay: see [[Reactions]]). |
 | [[Escalation\|**Escalation 4**]] | The Escalation an Action needs: you can use it only while your Escalation is at least that number. |
 | [[Escalation die\|**2dE**]] | Your Escalation die, rolled that many times: twice your Escalation's sides, at least a d4; it never explodes. |
@@ -307,7 +310,7 @@ A single creature is referred to as **they**: "the creature is Hindered until th
 
 When a rule names a trait before the word "Action," it means an Action with that trait. For example, a **Divine Action** is an Action with the Divine trait. The same goes for a Weapon Action, a Power Action or a Nonlethal Action.
 
-- Traits inside one pair of square brackets, such as **[Ranged, Strike, Weapon] Action**, mean an Action with **all** of those traits: [Trait A, Trait B] is Trait A **and** Trait B. The Action can have other traits too: a [Melee] Basic Attack (1A) is a Basic Attack at 1 AP that has the Melee trait, whatever else it has. A rule about it doesn't apply to a [Ranged] Basic Attack (1A), which lacks that trait.
+- Traits inside one pair of square brackets, such as **[Ranged, Strike, Weapon] Action**, mean an Action with **all** of those traits: [Trait A, Trait B] is Trait A **and** Trait B. The Action can have other traits too: a [Melee] Basic Attack is a Basic Attack that has the Melee trait, whatever else it has. A rule about it doesn't apply to a [Ranged] Basic Attack (1A), which lacks that trait.
 - Separate brackets joined by "and" mean **either**: "[Strike] and [Weapon] Actions" are Actions with the Strike trait, the Weapon trait, or both. Alternatives can also be written with "or" inside the brackets: [Melee or Ranged].
 - A **Body Action** is an Action with the Body trait, and so on; an Action can be more than one (Trip is both a Body and an Instinct Action).
 

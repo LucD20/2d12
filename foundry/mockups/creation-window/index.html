@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" class="theme-dark twod12-type">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character creation window</title>
+<link rel="stylesheet" href="../../twod12/styles/tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/primitives.css">
+<link rel="stylesheet" href="../../twod12/styles/items-dialogs.css">
+<link rel="stylesheet" href="create.css">
+</head>
+<body>
+<div class="mk"><span><b>Character creation window</b> </span><nav><button type="button" id="theme">Light</button></nav></div>
+<div class="idx">
+<h1>Character creation window</h1>
+<p>Two variations of one new window: folk, class, level 1, skills, then the character. Sample: Durgan, a Dwarf Paladin. Static mockups; the choices and the steppers work, nothing else does. The rule behind each element: <a href="brief.md">brief.md</a>.</p>
+<h2>A: step by step</h2>
+<ul><li><a href="create-A.html">create-A.html</a>: <a href="create-A.html?step=0">Folk</a>, <a href="create-A.html?step=0&folk=human">Folk (the Human)</a>, <a href="create-A.html?step=1">Class</a>, <a href="create-A.html?step=2">Level 1</a>, <a href="create-A.html?step=3">Skills</a>, <a href="create-A.html?step=4">Summary</a></li></ul>
+<h2>B: one window</h2>
+<ul><li><a href="create-B.html">create-B.html</a>: <a href="create-B.html?folk=human">the Human</a>, <a href="create-B.html?at=s-class">Class</a>, <a href="create-B.html?at=s-l1">Level 1</a>, <a href="create-B.html?at=s-skills">Skills</a></li></ul>
+<p>Add <code>?theme=light</code> for the light theme, <code>?cls=archer</code> or <code>?cls=sorcerer</code> for another class.</p>
+</div>
+<script>const H = document.documentElement, T = document.getElementById("theme"); const setTheme = l => { H.classList.toggle("theme-light", l); H.classList.toggle("theme-dark", !l); T.textContent = l ? "Dark" : "Light"; }; setTheme(new URLSearchParams(location.search).get("theme") === "light"); T.onclick = () => setTheme(!H.classList.contains("theme-light"));</script>
+</body>
+</html>

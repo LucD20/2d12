@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" class="theme-dark twod12-type">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folk sheet B</title>
+<link rel="stylesheet" href="../../twod12/styles/tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/primitives.css">
+<link rel="stylesheet" href="../../twod12/styles/items-dialogs.css">
+<link rel="stylesheet" href="sheets.css">
+</head>
+<body style="--w:700px">
+<div class="mk"><span><b>Folk sheet B</b> the Human, a header of numbers and tabs</span><nav><a href="index.html">All</a><button type="button" id="theme">Light</button></nav></div>
+<div class="win">
+<div class="win-bar"><span>Human (Mark's folk)</span><button type="button" aria-label="Close">&times;</button></div>
+<div class="plate"><div class="plate-top"><h1>Human</h1><span class="kind">Folk</span></div><p class="lead">The most varied of the folk: no two are built alike, and they are hard to wear down and harder to predict.</p></div>
+<div class="cells" style="--n:6">
+  <div><span>Attributes</span><b>+1, +1 <small>chosen</small></b></div>
+  <div><span>Health</span><b>+3, +2 <small>chosen</small></b></div>
+  <div><span>Speed</span><b>5</b></div>
+  <div><span>Reach</span><b>1</b></div>
+  <div><span>Steadiness</span><b>0</b></div>
+  <div><span>Size</span><b>Medium <small>(3)</small></b></div>
+</div>
+<div class="hline"><span><b>Mark's Attributes</b></span><span class="seg" data-max="2"><button type="button" aria-pressed="true">Body</button><button type="button" aria-pressed="false">Mind</button><button type="button" aria-pressed="false">Appeal</button><button type="button" aria-pressed="true">Instinct</button></span><span class="r">+1 to two different Attributes</span></div>
+<div class="hline"><span><b>Mark's Health</b></span><span class="seg"><button type="button" aria-pressed="true">Vigor +3, Resolve +2</button><button type="button" aria-pressed="false">Vigor +2, Resolve +3</button></span><span class="r">chosen at the build; never changed later</span></div>
+<div class="tabs" role="tablist" data-group="tab">
+  <button type="button" role="tab" data-show="features" aria-selected="true">Features</button>
+  <button type="button" role="tab" data-show="arts" aria-selected="false">Folk Arts</button>
+  <button type="button" role="tab" data-show="numbers" aria-selected="false">Numbers</button>
+  <button type="button" role="tab" data-show="notes" aria-selected="false">Description</button>
+</div>
+
+<div class="pane on" data-of="tab" data-id="features">
+<div class="cols" style="--left:300px">
+  <div class="left" data-group="feat">
+    <div class="cap">One of three. Stage 0: changed on a Rest. Stage 1 on: permanent.</div>
+    <button type="button" class="abar row fq-encounter" data-show="f0" aria-selected="false"><span class="cost">0 AP</span><span class="nm">Quick Study</span><span class="fq"><i></i>Encounter</span></button>
+    <button type="button" class="abar row fq-encounter sel" data-show="f1" aria-selected="true"><span class="cost">0R</span><span class="nm"><i class="mark" aria-label="Chosen"></i>Push Through</span><span class="fq"><i></i>Encounter</span></button>
+    <button type="button" class="abar row fq-encounter" data-show="f2" aria-selected="false"><span class="cost">0 AP</span><span class="nm">Never the Same Way Twice</span><span class="fq"><i></i>Encounter</span></button>
+    <p class="note"><i class="mark"></i>Mark's feature</p>
+  </div>
+  <div>
+    <div class="detail" data-of="feat" data-id="f0">
+      <div class="dh"><span style="color:var(--ui-mute)">Not chosen.</span><button type="button" class="btn">Take this one on a Rest&hellip;</button></div>
+      <div class="twod12 acard d2 st"><div class="ap-title"><b>Quick Study</b><span class="ap-tcost"><i class="ap-fq fq-encounter" aria-hidden="true"></i>Encounter · 0 AP</span></div><div class="st-flavor">You've seen enough of their kind to know where it gives.</div><div class="st-l"><b>Effect</b><span>You Assess one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against the lowest of its Defenses instead (its Armor Defense, its Ward Defense and its four Attribute DCs).</span></div><p class="warn"><b>Quick Study can't be used yet.</b> Assess is a new Basic Action (At-will, 1 AP); it enters Chapter 6 together with Foundry.</p></div>
+    </div>
+    <div class="detail on" data-of="feat" data-id="f1">
+      <div class="dh"><span style="color:var(--ui-mute)">Chosen at the build.</span><span class="state"><i class="mark"></i>Mark's feature</span></div>
+      <div class="twod12 acard d2 st"><div class="ap-title"><b>Push Through</b><span class="ap-tcost"><i class="ap-fq fq-encounter" aria-hidden="true"></i>Encounter · 0R</span></div><div class="st-flavor">You've been tired, scared and hurt before. You kept going then, too.</div><div class="st-grid"><span><b>Target:</b> You</span></div><div class="st-l"><b>Interrupt</b><span>You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed).</span></div><div class="st-l"><b>Effect</b><span>You don't gain that condition. If you would gain several of them at once, choose one.</span></div></div>
+    </div>
+    <div class="detail" data-of="feat" data-id="f2">
+      <div class="dh"><span style="color:var(--ui-mute)">Not chosen.</span><button type="button" class="btn">Take this one on a Rest&hellip;</button></div>
+      <div class="twod12 acard d2 st"><div class="ap-title"><b>Never the Same Way Twice</b><span class="ap-tcost"><i class="ap-fq fq-encounter" aria-hidden="true"></i>Encounter · 0 AP</span></div><div class="st-flavor">You never do it the way they expect.</div><div class="st-l"><b>Effect</b><span>Your next Action this turn doesn't trigger enemies' Reactions.</span></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="pane" data-of="tab" data-id="arts">
+<h2>Folk Arts <span class="aside">levels 3, 7, 11 and 15</span></h2>
+<p class="tbd"><b>To be decided.</b> The folk Art lists are not written yet. Each folk will have three or four Arts of its own; a character can pick one at an Art level in place of a skill's Art. No Art is named for the Human yet.</p>
+<div class="slot"><b>Level 3</b><span>an Art, from a skill's list or this folk's</span><span class="r">no list yet</span></div>
+<div class="slot"><b>Level 7</b><span>an Art</span><span class="r">no list yet</span></div>
+<div class="slot"><b>Level 11</b><span>an Art</span><span class="r">no list yet</span></div>
+<div class="slot"><b>Level 15</b><span>an Art</span><span class="r">no list yet</span></div>
+</div>
+
+<div class="pane" data-of="tab" data-id="numbers">
+<h2>The folk's fixed line <span class="aside">the same for every member of the folk</span></h2>
+<dl class="rl">
+  <div><dt>Attributes</dt><dd><label class="fld">Body <input class="in" type="number" value="0"></label> <label class="fld">Mind <input class="in" type="number" value="0"></label> <label class="fld">Appeal <input class="in" type="number" value="0"></label> <label class="fld">Instinct <input class="in" type="number" value="0"></label></dd></div>
+  <div><dt></dt><dd><label class="fld"><input type="checkbox" checked> The player chooses two different Attributes for +1</label></dd></div>
+  <div><dt>Health</dt><dd><label class="fld"><span class="vig">Vigor</span> <input class="in" type="number" value="3"></label> <label class="fld"><span class="res">Resolve</span> <input class="in" type="number" value="2"></label></dd></div>
+  <div><dt></dt><dd><label class="fld"><input type="checkbox" checked> The player chooses the side of the bigger bonus</label></dd></div>
+  <div><dt>Speed</dt><dd><span class="step"><button type="button" aria-label="Less">&minus;</button><span class="n">5</span><button type="button" aria-label="More">+</button></span></dd></div>
+  <div><dt>Reach</dt><dd><span class="step"><button type="button" aria-label="Less">&minus;</button><span class="n">1</span><button type="button" aria-label="More">+</button></span></dd></div>
+  <div><dt>Steadiness</dt><dd><span class="seg"><button type="button" aria-pressed="true">0</button><button type="button" aria-pressed="false">1</button><button type="button" aria-pressed="false">2</button></span></dd></div>
+  <div><dt>Size</dt><dd><span class="step"><button type="button" aria-label="Less">&minus;</button><span class="n">3</span><button type="button" aria-label="More">+</button></span> <small>Medium</small></dd></div>
+</dl>
+
+<h2>Its three features</h2>
+<div class="slot"><b>Quick Study</b><span>Encounter · 0 AP</span><span class="r"><button type="button" class="btn quiet" aria-label="Remove Quick Study">Remove</button></span></div>
+<div class="slot"><b>Push Through</b><span>Encounter · 0R</span><span class="r"><button type="button" class="btn quiet" aria-label="Remove Push Through">Remove</button></span></div>
+<div class="slot"><b>Never the Same Way Twice</b><span>Encounter · 0 AP</span><span class="r"><button type="button" class="btn quiet" aria-label="Remove Never the Same Way Twice">Remove</button></span></div>
+<div class="drop">Drop a Feature or an Action here (three in all)</div>
+</div>
+
+<div class="pane" data-of="tab" data-id="notes">
+<h2>Description</h2>
+<p><input class="in txt" type="text" value="The most varied of the folk: no two are built alike, and they are hard to wear down and harder to predict." aria-label="The one-line description"></p>
+<p class="note">One line, shown under the folk's name here and in the folk's pick window. Upbringing, lore and culture are not the folk's: they belong to the skills, Knowledge and Skill Talents.</p>
+</div>
+</div>
+<script>
+// mockup only: the theme switch, the Edit switch, tabs and the lists that show one detail
+const H = document.documentElement, T = document.getElementById("theme");
+const setTheme = l => { H.classList.toggle("theme-light", l); H.classList.toggle("theme-dark", !l); T.textContent = l ? "Dark" : "Light"; };
+setTheme(new URLSearchParams(location.search).get("theme") === "light");
+T.onclick = () => setTheme(!H.classList.contains("theme-light"));
+for (const b of document.querySelectorAll("[data-edit]")) b.onclick = () => { const on = b.closest(".win").classList.toggle("editing"); b.setAttribute("aria-pressed", on); b.textContent = on ? "Done" : "Edit"; };
+for (const g of document.querySelectorAll("[data-group]")) for (const b of g.querySelectorAll("[data-show]")) b.onclick = () => {
+  for (const x of g.querySelectorAll("[data-show]")) { x.setAttribute("aria-selected", x === b); x.classList.toggle("sel", x === b); }
+  for (const p of document.querySelectorAll('[data-of="' + g.dataset.group + '"]')) p.classList.toggle("on", p.dataset.id === b.dataset.show);
+};
+for (const s of document.querySelectorAll(".seg")) for (const b of s.children) b.onclick = () => {
+  if (s.dataset.max) { const on = [...s.children].filter(x => x.getAttribute("aria-pressed") === "true"); if (b.getAttribute("aria-pressed") === "true") b.setAttribute("aria-pressed", "false"); else if (on.length < +s.dataset.max) b.setAttribute("aria-pressed", "true"); return; }
+  for (const x of s.children) x.setAttribute("aria-pressed", x === b);
+};
+const tab = new URLSearchParams(location.search).get("tab"); if (tab) document.querySelector('[data-show="' + tab + '"]')?.click();
+if (new URLSearchParams(location.search).get("edit")) document.querySelector("[data-edit]")?.click();
+</script>
+</body>
+</html>

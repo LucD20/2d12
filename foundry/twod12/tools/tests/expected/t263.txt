@@ -12,5 +12,5 @@ Orc Warrior: Hamstringing Axe | Tier 2  | Tier 3 @Condition[hindered|eot] | Effe
 (old) Dirty Trick | Tier 2 @Boon[-1|bb:pressure|next:roll]{1 Pressure Bane} on its next roll. | Tier 3 @Boon[-1|bb:pressure|next:roll]{1 Pressure Bane} on its next roll. | Effect "" | after -
 (old) Club | Tier 2 @Move[pushed|distance:1] | Tier 3 @Move[pushed|distance:1] | Effect "" | after -
 (old) Overhead Smash | Tier 2 @Move[pushed|distance:2] | Tier 3 @Move[pushed|distance:2] | Effect "" | after -
-the book's bullets: 3 Pushed (archived) | 8 Reach (X)
+the book's bullets: 3 Pushed (archived) | 10 Reach (X)
 Foundry's Distance: an NPC's melee "Reach (X)": true
