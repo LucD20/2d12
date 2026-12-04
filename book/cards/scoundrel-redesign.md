@@ -52,6 +52,8 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S0b | **Its shape:** more skills, a bit less raw damage, damage that stacks through Boons. | "more skills, a bit less raw damage and needs to stack damage through boons" |
 | S0c | **Armor and defense:** Armor Training Medium; the armor rules stay as they are (no class AD, no points bought into AD or WD); the Scoundrel survives through its cards: a dodge that halves, debuffs on the attacker, Evade, maybe depth (Health or Rally). Nothing of its defense switches off when it is hit. | "Yes, begin" (to keep the armor rules and give its defense to its cards) |
 | S1 | **The engine: way C, trade Boons for dice.** Before you roll, you may give up any of your Boons: each one you give up is not added to the total and becomes +1d6! damage on a Tier 2 or 3, once a turn. Claude's five defaults stand until he changes one: once a turn; only on a Tier 2 or 3; only Boons that count after the limits and cancelling can be given up (2 Boons and 1 Bane leave 1 to give up); [Weapon] Actions only; the die explodes. | "I really like C, very tactical" |
+| S1b | **The engine's die: d4! on every Tier** (replaces "d6! on a Tier 2 or 3"). Each Boon given up deals [V] 1d4! more whatever the Tier, so a Tier 1 also gets the dice (rule 23: a PC's Action does something on a Tier 1). The averages barely move (2 Boons given up: 12.9 against 12.6; 4: 18.9 against 18.4); what changes is that giving up Boons no longer risks the dice on a miss: **its only cost is the Tier** (a Tier 3 rider lost, a Tier 2 effect lost), which is the choice the finding below wants. The other defaults stand (once a turn; Boons that count; [Weapon] Actions; the die explodes). | "Shouldnt it add to T1 as well? Maybe reducing to d4?" |
+| S2 | **The numbers:** Claude's defaults but two. Attributes Appeal or Instinct +1, Body or Mind +1; Health 28 / 14; Rally 6; **Speed Modifier +0** (its speed is in its cards); Modifiers +2 and +1, the player's choice; Armor Training Medium; **Starting Mastery 5 with one Light Melee weapon** of your choice (or a knives group of its own, see S9); skill points 5 at level 1, 2 a raise. | "Defaults except: Speed, Melee Light weapon (or from a knife/dagger group)" |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -72,13 +74,13 @@ The charter's sections 1 to 5 were archived on 2026-12-04 (`archive/old-notes/cl
 ## The order of the decisions
 
 1. **S1: the engine** (how Boons become damage). **Decided: C.** Taken before the numbers, as the Sorcerer's Fireblood was, because "a bit less raw damage" is measured against what the engine adds [Claude's order, to revert].
-2. S2: the numbers (Attributes, Health, Rally, Speed, Modifiers, Mastery, Armor Training Medium, the skill points of K3).
+2. S2: the numbers. **Decided.**
 3. S3: the two Features (the engine is one; the other).
 4. S4: the two Basic attack cards.
 5. S5: the Hallmark Actions (two): where its own Boons come from (a feint, a dirty trick) and its debuffs.
 6. S6: the Hallmark Reactions (two): the dodge that halves, then Evades (the research's best fit).
 7. S7: the Escalation hook. S8: the Encounter Picks (two).
-8. S9: the skills side (K3's 5 and 2; more Skill Talents: talents-design) and the weapons (only the Arming Sword is designed; the Dagger is a placeholder; a light blades group may be needed, the bows' way).
+8. S9: the skills side (K3's 5 and 2; more Skill Talents: talents-design) and **its weapons: a knives group** (Lucas: "or from a knife/dagger group"), redone the bows' way (a record, a reading page, one decision at a time). Until then its cards ask for a Light weapon and the playtest uses the placeholder Dagger (Chapter 15) [Claude's default].
 
 ## S1: the engine (decided 2026-12-04: C)
 
@@ -130,7 +132,7 @@ A Boon alone adds about 0.4 damage to this hit; the engine makes each one worth 
 
 **The finding that shapes the next cards:** on damage alone, giving up every Boon always wins (a Boon kept is worth about 0.4, a Boon given up about 3). So C's decision is only real when **keeping a Boon buys something the dice don't**: a Tier 3 rider (the debuff that is also the Scoundrel's defense, S0c), the hit itself when a miss costs a turn's plan, a Tier 3 against a creature with high Armor Defense. **So S5's Hallmark Actions put their debuffs on Tier 3** (or Tier 2 and 3), and the class's turn becomes: "do I need the debuff on this foe, or the damage?" [Claude's conclusion, to confirm at S5]. A die smaller than d6! doesn't fix it (any die beats 0.4), so the die stays d6! [Claude's default].
 
-## S2: the numbers (open, Claude's defaults; Lucas answers by exception)
+## S2: the numbers (decided 2026-12-04: the defaults but Speed +0 and a Light Melee weapon)
 
 | Line | Paladin / Archer / Sorcerer | **Scoundrel (default)** | Why | Other ways |
 |---|---|---|---|---|
@@ -145,3 +147,15 @@ A Boon alone adds about 0.4 damage to this hit; the engine makes each one worth 
 | Escalation hook | at level 2 | S7 | | |
 
 "A bit less raw damage" sits in its weapons and cards, not in these numbers: no Smite, a one-handed weapon (the free hand is the dirty trick's), and the engine's dice paid for by giving up accuracy [not priced until S5].
+
+**S1b and S2 in numbers** (the placeholder Dagger, [V] 0 / 2 + 1d4! / 4 + 1d4!, Arms +2, AD 13, d4! on every Tier [judgment]): no Boons 6.1 (the Arming Sword 6.9); 1 Boon kept 6.5, given up 9.1; 2 kept 6.9, given up 12.1; 4 kept 7.6, given up 18.1. With no Boons the Scoundrel is the weakest hitter at the table: "a bit less raw damage" holds.
+
+## S3: the second Feature (open)
+
+The first Feature is the engine (S1, "Dirty Fighting" as a sketch). The second is the class's other line. **Three ways:**
+
+- **A. Boons from where it stands (Claude's pick).** A Rule-bender: you flank a creature with any ally who threatens it, wherever the ally stands (Chapter 3's Flanking asks for opposite sides). Its everyday Boon comes from teamwork and position, which is the brief's "moving around"; it is a Field Boon, so it stacks only to 2 with Prone, Obscured and the rest.
+- **B. Boons from a trick.** A 0 or 1 AP everyday Action with the free hand (sand, a shove of the shield arm, a feint): the target gives you 1 Boon on your next [Weapon] Action against it this turn. Its Boon is its own, alone or not; it costs part of the turn.
+- **C. The skill monkey in the fight.** A Feature that lets one of its skills shape the fight (a feint read on Appeal, a weak spot on Mind) **without rolling the skill's number** (Skills A1's wall: more skill points never mean more combat power). The most "Scoundrel"; the hardest to keep inside the wall.
+
+The ones left for later cards: where its debuffs come from (S5), the dodge (S6).
