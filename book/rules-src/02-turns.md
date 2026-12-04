@@ -202,7 +202,7 @@ A **0 AP** Action costs no AP, but it is still an Action: you can use it only on
 
 ### Linked Actions
 
-An Action that another Action lets you use as part of it is a **Linked Action**. It is written with the AP of the Version you use, such as "Basic Attack (1A)", or "(1A/2A)" when you choose between two Versions.
+An Action that another Action lets you use as part of it is a **Linked Action**. When it has more than one Version, it is written with the AP of the Version you use, such as "Seek (1A)", or "(1A/2A)" when you choose between two. An Action with one Version is written by its name alone: "you make a Basic Attack".
 
 - It is part of the original Action, so it **costs no AP**.
 - It keeps its traits and requirements, unless the Action says otherwise: you must still be able to use it. If an Action lets you Evade (a Linked Action) while you are Immobilized, you can't.
@@ -214,7 +214,7 @@ An Action that another Action lets you use as part of it is a **Linked Action**.
 By default, you can't change the target of a Linked Action. For example, if a player asks to change the target from a creature to an object so they can continue the Action, the GM should probably accept it only if it makes sense, such as attacking a door on the way, and not "attacking the ground".
 
 > [!example]
-> A card lets you make a Basic Attack (1A) as part of it. If you then use Basic Attack as its own Action in the same turn, that is your first use: it isn't Doomed.
+> A card lets you make a Basic Attack as part of it. If you then use Basic Attack as its own Action in the same turn, that is your first use: it isn't Doomed.
 
 ### Targets of Effects
 

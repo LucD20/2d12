@@ -285,7 +285,7 @@ Target counts are spelled out in words; distances, areas and other mechanical va
 | [[Save Actions\|**Save: Instinct**]] | The Save each target rolls. |
 | [[Rounds\|**(1 round)**]] | After a condition or an effect: it lasts 1 round. |
 | [[0 AP Actions\|**0 AP**]] | An Action that costs no AP. You can use it only on your turn. |
-| [[Linked Actions\|**Basic Attack (1A)**, **(1A/2A)**]] | A Linked Action and the Version you use (or a choice of two). |
+| [[Linked Actions\|**Seek (1A)**, **(1A/2A)**]] | A Linked Action with more than one Version, and the Version you use (or a choice of two). |
 | [[Reactions\|**1R**, **0R**]] | A Reaction that uses 1 AP, or none (which AP can pay: see [[Reactions]]). |
 | [[Escalation\|**Escalation 4**]] | The Escalation an Action needs: you can use it only while your Escalation is at least that number. |
 | [[Escalation die\|**2dE**]] | Your Escalation die, rolled that many times: twice your Escalation's sides, at least a d4; it never explodes. |
@@ -310,7 +310,7 @@ A single creature is referred to as **they**: "the creature is Hindered until th
 
 When a rule names a trait before the word "Action," it means an Action with that trait. For example, a **Divine Action** is an Action with the Divine trait. The same goes for a Weapon Action, a Power Action or a Nonlethal Action.
 
-- Traits inside one pair of square brackets, such as **[Ranged, Strike, Weapon] Action**, mean an Action with **all** of those traits: [Trait A, Trait B] is Trait A **and** Trait B. The Action can have other traits too: a [Melee] Basic Attack (1A) is a Basic Attack at 1 AP that has the Melee trait, whatever else it has. A rule about it doesn't apply to a [Ranged] Basic Attack (1A), which lacks that trait.
+- Traits inside one pair of square brackets, such as **[Ranged, Strike, Weapon] Action**, mean an Action with **all** of those traits: [Trait A, Trait B] is Trait A **and** Trait B. The Action can have other traits too: a [Melee] Basic Attack is a Basic Attack that has the Melee trait, whatever else it has. A rule about it doesn't apply to a [Ranged] Basic Attack (1A), which lacks that trait.
 - Separate brackets joined by "and" mean **either**: "[Strike] and [Weapon] Actions" are Actions with the Strike trait, the Weapon trait, or both. Alternatives can also be written with "or" inside the brackets: [Melee or Ranged].
 - A **Body Action** is an Action with the Body trait, and so on; an Action can be more than one (Trip is both a Body and an Instinct Action).
 

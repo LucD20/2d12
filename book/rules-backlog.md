@@ -2,6 +2,11 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## LINKED ACTIONS' NOTATION (Lucas, 2026-12-04, in the Folk review: "it should only need to include the xAP when the action has multiple uses of the action. Change this in the book.")
+
+- [x] **(the book, 2026-12-04)** Chapter 2 "Linked Actions": the AP is written only for an Action with more than one Version ("Seek (1A)", "(1A/2A)"); one Version, its name alone. Updated: Chapter 1's notation table, the Linked Actions example, Chapter 3 (threatens, Advance), Chapter 4 (waking), the glossary (Linked Action, Threatens), the Goblin Shriek, Quick Study. Basic Actions with more than one Version: Crawl, Evade, Haul, Relocate, Shove, Steel Yourself, Trip, Tumble, Seek.
+- [ ] The cards still write "(1A)" on one-Version Linked Actions: `cards/basic-actions.json` (Charge's "Basic Attack (1A) with 1 Boon", Reload's "Regrip (1A)"), `cards/stage0/archer.json` (Basic Attack, Interact), `cards/stage0/bestiary.json` (Jeer). With Foundry (t260 parity; Foundry's labels): `foundry/foundry-backlog.md`, "LINKED ACTIONS' NOTATION".
+
 ## SENSES: RULES EVERY SENSE FOLLOWS, AND SLEEPING (Lucas, 2026-12-03, in the Folk pass: "3, with the sleeper line, NPCs follow it too", "Yes, write it all"; the record: `folk-design.md`, Stone-Sense)
 
 - [x] **(the book, 2026-12-03: Chapter 3 "Rules Every Sense Follows", Tremorsense and the Cave Worm example; Chapter 4 Sleep and Unconscious; the Glossary)** A sense is written in full where it is granted; a sense never ends Hide (only Sight does; use Seek); your ground (flying, climbing, swimming, carried: off it; another floor is another ground); walls; an Unconscious creature perceives nothing, and a sleeping creature is Unconscious (a quiet watch isn't sleeping; it wakes when damaged, shaken or at a loud noise).

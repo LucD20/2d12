@@ -28,14 +28,14 @@ You choose the two Attributes and the Health split when you build your character
 **Choose one feature.**
 
 - **Quick Study** (Encounter, 0 AP): you Assess a creature for no AP; on a Tier 2 or 3, your next roll against it uses its lowest Defense.
-- **Push Through** (Encounter, 0R): you ignore being Daunted, Dazed, Exhausted or Slowed for a turn.
+- **Push Through** (Encounter, 0R): a short Daunted, Dazed 1, Exhausted 1 or Slowed 1 never lands on you.
 - **Never the Same Way Twice** (Encounter, 0 AP): your next Action triggers no enemy's Reaction.
 
 ### Quick Study
 
 **Encounter · 0 AP** · *You've seen enough of their kind to know where it gives.*
 
-- **Effect:** You Assess one creature (1A). If that Assess is a Tier 2 or 3, the next Action you use this turn that rolls against one of that creature's Defenses rolls against its lowest instead: its Armor Defense, its Ward Defense or one of its four [[Attribute DCs]], whatever Defense the Action names. Only the roll against that creature changes.
+- **Effect:** You Assess one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against its lowest [[Defense]] instead, whichever Defense the Action names.
 
 > [!tbd]
 > **Quick Study can't be used yet.** Assess is a new Basic Action (At-will, 1 AP: a skill Check to learn one thing about a creature, such as its Defenses or what it resists). It enters [[Chapter 6: Basic Actions|Chapter 6]] together with Foundry.
@@ -45,12 +45,11 @@ You choose the two Attributes and the Health split when you build your character
 **Encounter · 0R** · *You've been tired, scared and hurt before. You kept going then, too.*
 
 - **Target:** You
-- **Interrupt:** You would gain Daunted, Dazed, Exhausted or Slowed.
-- **Effect:** You ignore that condition until the end of your next turn, through the AP you regain at its end (see [[Chapter 8: Conditions|Ignoring a condition]]). If you use this on your own turn, your next turn is the one after it. If you would gain several of these conditions at once, choose one.
-- **Special:** A condition that takes AP once and then ends (Dazed, or a Slowed with no duration) takes none from you and ends.
+- **Interrupt:** You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed).
+- **Effect:** You don't gain that condition. If you would gain several of them at once, choose one.
 
 > [!example]
-> A goblin's net would make Mark Slowed 1. He uses Push Through: at the end of his next turn he regains all 4 AP, and the Slowed ends.
+> A goblin's net would make Mark Slowed 1. He uses Push Through: he isn't Slowed, and at the end of his turn he regains all 4 AP.
 
 ### Never the Same Way Twice
 
@@ -89,7 +88,7 @@ You choose the two Attributes and the Health split when you build your character
 
 - **Target:** You and each ally within your Reach
 - **Interrupt:** A target would be moved by [[Forced Movement]].
-- **Effect:** Each target's [[Steadiness]] increases by 2 (1 round). It counts against the Forced Movement that set this off.
+- **Effect:** Each target's [[Steadiness]] increases by 2 (1 round).
 
 > [!example]
 > Drak, a Dwarf, stands beside Lana when an ogre's Shove would make her Pushed 3. Drak uses Rooted Line: for 1 round his Steadiness is 3 and Lana's is 2, and she is Pushed 1.
