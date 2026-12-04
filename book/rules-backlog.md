@@ -2,6 +2,11 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## THE HEALTH FLOOR DROPPED (Lucas, 2026-12-04: "I feel like we made this rule but I am not sure, take a look. but regardless, it shouldnt be, drop it.")
+
+- [x] **(the book, 2026-12-04)** Neither threshold has a floor of a third any more: Chapter 4 (step 4 and Steven's example: Vigor 13, Resolve 28), Chapter 5 step 5, Chapter 8 (Exhausted's note), Chapter 14 (the free moves, the Wolf). A PC's split is the class's high and low plus the folk's bonuses; an NPC's split is chosen, the total held.
+- [ ] Foundry: `foundry/foundry-backlog.md`, the creation window's item "The Health floor DROPPED".
+
 ## AN NPC'S ATTRIBUTES (Lucas, 2026-12-04: "3, but with guidance: usually the sum is 3-4 at stage 0 (later stages tbd)"; the record: `bestiary-design.md`, same name)
 
 - [x] **(the book, 2026-12-04)** Chapter 14: an NPC's Attributes are chosen freely, each −1 to +3, no CV; a level 1 creature's four usually add up to +3 or +4. The guide's step 4 says so; later Stages in the "not rebuilt yet" box.

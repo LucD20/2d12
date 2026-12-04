@@ -31,7 +31,7 @@ Exhausted always has a value, such as **Exhausted 2**. While you are Exhausted:
 - All your [[Rolls]] take as many **Banes** as the value.
 - Your Resolve is reduced by 4 times the value.
 
-A lower Resolve lowers your Health Pool, but not your Rally Points: they use your Health Pool as if you weren't Exhausted. The [[Health Pool|floor]] of a third doesn't apply to it.
+A lower Resolve lowers your Health Pool, but not your Rally Points: they use your Health Pool as if you weren't Exhausted.
 
 If your Resolve reaches 0, you must make a **Mind Save** (DC 13). Resolve cannot go below 0.
 

@@ -137,7 +137,7 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 
 ## An NPC's numbers
 
-**A creature changes its rank's default inside the totals.** It can move Health between its Vigor and its Resolve, the total held (neither below a third of the total, as for a PC), and a point between its Armor Defense and its Ward Defense, the total held. Its Attributes are chosen for the creature. Beyond that, its [[Ratings|ratings]] move it off the default, and its CV with them.
+**A creature changes its rank's default inside the totals.** It can move Health between its Vigor and its Resolve, the total held, and a point between its Armor Defense and its Ward Defense, the total held. Its Attributes are chosen for the creature. Beyond that, its [[Ratings|ratings]] move it off the default, and its CV with them.
 
 - **Its Health Pool** is its Vigor and Resolve added together.
 - **Its Attributes** (Body, Mind, Appeal, Instinct) are for its Checks, its Saves and its Attribute DCs (11 + the Attribute); they don't change its Health, its Defenses or its Modifiers. They are chosen freely, each from −1 to +3, and don't change its CV. **As a guide, a level 1 creature's four Attributes add up to +3 or +4**, like a PC's: higher everywhere, it shrugs off every Shove and Save for free; lower, it has no weak spot worth finding.
@@ -298,10 +298,10 @@ The steps below take a creature from an idea to its stat block. Each step is fol
 > [!example]
 > Fast: **Speed 7**, two points past Moderate (two steps up). Slippery: **Defenses High**, 14 and 14. Goes down easily: **Health Low**, 24 × 0.8 = **19**. Its bite is a Grunt's bite and its aim an animal's: **damage and Modifiers Moderate**.
 
-**4. Make the free moves.** Split its Health between Vigor and Resolve (neither below a third), move a point between its Defenses if it fits, and choose its Attributes (each −1 to +3, usually +3 or +4 in all), Size, Reach and Steadiness. None of these changes its CV.
+**4. Make the free moves.** Split its Health between Vigor and Resolve, move a point between its Defenses if it fits, and choose its Attributes (each −1 to +3, usually +3 or +4 in all), Size, Reach and Steadiness. None of these changes its CV.
 
 > [!example]
-> A wolf is all body and little will: **Vigor 12, Resolve 7** (7 is above a third of 19). Its Defenses stay 14 and 14. Instinct +2, Body +1, Appeal 0, Mind −1; Medium, Reach 1, Steadiness 0.
+> A wolf is all body and little will: **Vigor 12, Resolve 7**. Its Defenses stay 14 and 14. Instinct +2, Body +1, Appeal 0, Mind −1; Medium, Reach 1, Steadiness 0.
 
 **5. Write its Actions.** Two Basic attacks at its rank's numbers, with its damage rating applied (see [[Basic attacks]]); a 2 AP Round Action at its rank's reference; and, if you want them, **one Reaction and one Feature, which are free**. Write its role's job into them, and give it an answer to the back line.
 

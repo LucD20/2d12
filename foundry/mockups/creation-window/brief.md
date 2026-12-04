@@ -96,4 +96,4 @@ the footer of the pick window (why Create is off on the left, the buttons on the
 6. **Starting gear: a sixth step, later** (when starting gear is written).
 7. **Level-ups stay in the class window**; this window only creates.
 
-Still open: the Health floor (Foundry's `data.mjs` raises the low side to a third of the total: Durgan 34/16 shows 33/17); no rule in the book says so.
+Answered the same day: the Health floor is DROPPED (Lucas: "it shouldnt be, drop it"); Durgan is 34 / 16. Was: the Health floor (Foundry's `data.mjs` raises the low side to a third of the total: Durgan 34/16 shows 33/17); no rule in the book says so.
