@@ -23,6 +23,16 @@ differ):
 
 ## Characters and sheets
 
+### class-sheet · v0.0.659 · The Class item sheet as a stat block
+Rev: 1
+Do: Open the **Paladin** from the compendium "Classes and Folk" (locked); click level 2 on the rail, then a row; click the row again. Then open the **Archer** and the **Sorcerer: Fire Bloodline**.
+Expect: The plate with its Flavor; at a glance (Body or Appeal +1, Mind or Instinct +1; high 30, low 15; Rally 6; Heavy; Escalation hook "An ally becomes Bloodied or goes Down"); the Stage table (Health 30 / 15, "not written" for Stages 1 to 3, Rally Points 7 / 8 / 9 / 10); the rail of 15 with levels 3 and up dimmed. A row opens its card under it (Smite's equals the PC sheet's); a second click closes it. The Archer and the Sorcerer show their own numbers; the Sorcerer's levels 2 to 15 are dimmed. No Edit button on the locked class.
+
+### class-sheet-edit · v0.0.659 · Editing a Class on its sheet
+Rev: 1
+Do: Import the Paladin, open it, Edit: click Instinct in the first pair, set "the high one is" to Arms, Rally +1, type 6 in Stage 1's Health high step; Done. Then drop that class on a new character, and open the class on **Aveline (level 1)**.
+Expect: Each change shows at once and the sheet stays where it was: the first pair "Appeal or Instinct +1" (two different always), Modifiers "+2 Arms, +1 Power", Rally 7, Stage 1's Health high "+6 (36)". "Edit levels" opens the Levels window as before. The class window on the drop has no order to choose. Aveline's class shows the same sheet, nothing of her picks on it.
+
 ### folk-cards · v0.0.658 · The folk features are cards
 Rev: 1
 Do: Open the **Elf** from the compendium "Classes and Folk" and click each of its three rows; then open **Durgan (level 1)**'s sheet and find Stone Blood; use it from the sheet.

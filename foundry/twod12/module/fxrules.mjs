@@ -780,6 +780,8 @@ const MOMENT_TRIG = (r, who) => ({
   onReaction: "When it uses a Reaction",
   afterAction: `After it uses ${afterActionOne(r.filter)}${Number(r.minAp) > 0 ? ` that costs ${r.minAp} AP or more` : ""}${r.oncePerTurn ? " (once a turn)" : ""}`
 }[r.trigger] ?? "At the trigger");
+/** v0.0.659 (the Class sheet's Escalation hook line): a moment rule's trigger in words ("When an ally becomes Bloodied or goes Down"). */
+export const momentTrigText = r => MOMENT_TRIG(r ?? {}, "");
 /** "a [⟦t:Fire⟧, ⟦t:Spell⟧] Action" (the trait chips kept), "any Action". */
 const afterActionOne = f => {
   const t = (f ? filterMarked(f) : "").replace(/ Actions\b/, " Action").replace(/^Actions that are/, "Action that is").replace(/^Actions, not/, "Action, not");

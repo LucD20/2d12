@@ -1,0 +1,159 @@
+// v0.0.659 (the sheets pass, item 2, phase 4; foundry/mockups/folk-class-sheets/class.html, Lucas's answers 1, 3, 4, 6, 8 and 10; book, Chapter 5,
+// Levels and Stages): the Class item sheet as a printed stat block. Pure: the sheet (item-sheet.mjs) hands in the class's data and the infos of the cards
+// its levels hold. Read: the plate (the Flavor), "at a glance", "by Stage" (Chapter 5's table with the class's numbers), "by level" (a rail of the 15
+// levels by Stage beside the open level: its groups of cards, each row opening its card, then the rows every class shares, read-only). Edit: the plate,
+// the glance's numbers and the Stage table's Health steps; a level's groups are still edited in the Levels window until phase 5.
+import { TWOD12 } from "./config.mjs";
+import { esc } from "./util.mjs";
+import { momentTrigText } from "./fxrules.mjs";
+import { plateHtml, ruledHtml, stepHtml, numHtml, rowHtml, tbdHtml, signed } from "./itemview.mjs";
+
+export const LEVELS = 15;
+export const STAGES = [{ n: 0, from: 1, to: 3 }, { n: 1, from: 4, to: 7 }, { n: 2, from: 8, to: 11 }, { n: 3, from: 12, to: 15 }];
+export const stageOf = level => STAGES.find(s => level >= s.from && level <= s.to)?.n ?? 0;
+const ATTRS = ["body", "mind", "appeal", "instinct"];
+const A = k => TWOD12.attributes[k] ?? k;
+
+/** Pure: the Modifiers as the class gives them (pack MOD's modOrder: the player's choice, or the high one fixed). */
+export function modText(sys = {}) {
+  const hi = signed(sys.modHigh ?? 2), lo = signed(sys.modLow ?? 1);
+  if (sys.modOrder === "weapon") return `${hi} Arms, ${lo} Power`;
+  if (sys.modOrder === "power") return `${hi} Power, ${lo} Arms`;
+  return `${hi} and ${lo} chosen`;
+}
+
+/** Pure: the level 1 Attribute pairs ("Body or Appeal +1, Mind or Instinct +1"; level 1's attr section). */
+export const attrPairs = sys => (sys?.levels?.[0]?.sections ?? []).filter(s => s.kind === "attr").flatMap(s => s.pairs ?? []);
+export const attrText = sys => attrPairs(sys).map(p => `${A(p.a)} or ${A(p.b)} +1`).join(", ") || "none";
+
+/** Pure: a pair after a click on an Attribute: one already in it stays; another takes the place of the older one (two different, always). */
+export function pairClick(pair = {}, attr) {
+  const cur = [pair.a, pair.b].filter(Boolean);
+  if (cur.includes(attr) || !ATTRS.includes(attr)) return { a: cur[0] ?? attr, b: cur[1] ?? "" };
+  return cur.length < 2 ? { a: cur[0] ?? attr, b: cur[0] ? attr : "" } : { a: cur[1], b: attr };
+}
+
+/** Pure: Chapter 5's table by Stage, with the class's numbers. A Health step of 0 is "not written" (v0.0.408: 0 until the book writes it). */
+export function stageRows(sys = {}) {
+  const r = Number(sys.rallyMod) || 0, hh = Number(sys.healthHigh) || 0, hl = Number(sys.healthLow) || 0;
+  const step = (k, n) => Number(sys[`${k}${n}`]) || 0;
+  const hp = (base, k) => [String(base), ...[1, 2, 3].map(n => (step(k, n) ? `+${step(k, n)} (${base + [1, 2, 3].filter(x => x <= n).reduce((t, x) => t + step(k, x), 0)})` : "not written"))];
+  return [
+    { k: "Modifiers", cells: [modText(sys).replace(/ chosen$/, ""), "+1 to Arms or Power", "—", "+1 to Arms and Power"] },
+    { k: "Health, high", cells: hp(hh, "stepHigh"), field: "High" },
+    { k: "Health, low", cells: hp(hl, "stepLow"), field: "Low" },
+    { k: "Rally Points", cells: [1, 2, 3, 4].map(n => String(r + n)) },
+    { k: "Class upgrades", cells: ["—", "choose 2 at level 4", "choose 2 at level 8", "choose 2 at level 12"] },
+    { k: "Stage increases", cells: ["—", "+1 to two Attributes", "—", "+1 to two Attributes"] }
+  ];
+}
+
+/** Pure: the rows every class shares at a level (Chapter 5's level list; Chapter 18, Skill Points and Arts): the class's own Talent sections first, read-only. */
+export function sharedRows(sys = {}, level = 1) {
+  const secs = sys?.levels?.[level - 1]?.sections ?? [], rows = [];
+  const talents = secs.filter(s => s.kind === "talent");
+  for (const s of talents) rows.push({ k: s.title || "Talent", v: s.pick > 1 ? String(s.pick) : "one" });
+  if (!talents.length) rows.push(level % 2 ? { k: "Skill Talent", v: "one" } : { k: "Talent", v: "one" });
+  if (level === 1) rows.push({ k: "Skills", v: "3 skill points and two Knowledge subjects" });
+  else if (level % 2) rows.push({ k: "Skill point", v: "one" });
+  if ([3, 7, 11, 15].includes(level)) rows.push({ k: "Art", v: "one, from a skill's list or the folk's list" });
+  if (level === 4) rows.push({ k: "Apex", v: "the class's Escalation ability" });
+  if ([4, 8, 12].includes(level)) rows.push({ k: "Class upgrades", v: "choose two from the class's list" });
+  return rows;
+}
+
+/** Pure: a level's groups of cards (its "items" sections; Attribute and Talent sections are not groups). */
+export const groupsAt = (sys, level) => (sys?.levels?.[level - 1]?.sections ?? []).filter(s => s.kind === "items" || s.kind === "repertoire");
+export const modeWords = s => (s.mode === "granted" ? "every one" : `choose ${Number(s.pick) > 1 ? ({ 2: "two", 3: "three" }[s.pick] ?? s.pick) : "one"}`);
+
+/** Pure: the rail: 15 levels by Stage, each with its short line (its groups' names, else what every class gets) and written or not. */
+export function railRows(sys = {}) {
+  return STAGES.map(st => {
+    const levels = [];
+    for (let n = st.from; n <= st.to; n++) {
+      const gs = groupsAt(sys, n).filter(g => (g.items ?? []).length);
+      levels.push({ n, written: gs.length > 0, line: gs.length ? gs.map(g => g.title).join(", ") : sharedRows(sys, n).map(r => r.k).join(", ") });
+    }
+    return { ...st, written: levels.some(l => l.written), levels };
+  });
+}
+
+/** Pure: the Escalation hook's line: the trigger of a granted card's moment rule that raises the Escalation. cards: [{ rules }] of the class's levels. */
+export function hookLine(cards = []) {
+  for (const c of cards) for (const r of c?.rules ?? []) if (r?.kind === "moment" && r.do === "escalation") return momentTrigText(r).replace(/^When an?\b/, m => (m === "When a" ? "A" : "An")).replace(/ it has damaged/, " you damaged");
+  return "";
+}
+
+/**
+ * Pure: the sheet's model. opts: { name, edit, canEdit, level, open (the uuid of the open card), infos ({ uuid: info }), card (the open card's HTML),
+ * hookCards ([{ rules }]) }.
+ */
+export function classModel(sys = {}, { name = "", edit = false, canEdit = false, level = 1, open = "", infos = {}, card = "", hookCards = [] } = {}) {
+  edit = !!(edit && canEdit);
+  level = Math.min(LEVELS, Math.max(1, Math.trunc(Number(level) || 1)));
+  return { sys, name, edit, canEdit, level, open, infos, card, hook: hookLine(hookCards), flavor: String(sys.flavor ?? ""), rail: railRows(sys) };
+}
+
+const seg = (opts, act, extra = "") => `<span class="is-seg">${opts.map(o => `<button type="button" class="${o.on ? "on" : ""}" data-action="${act}" ${extra} data-value="${esc(o.k)}" aria-pressed="${!!o.on}">${esc(o.l)}</button>`).join("")}</span>`;
+
+function glanceHtml(m) {
+  const s = m.sys, cls = m.name || "class";
+  const armor = TWOD12.armorTrainings?.[s.armorTraining] ?? s.armorTraining ?? "";
+  if (!m.edit) return `<h2 class="is-h">The ${esc(cls)} at a glance</h2>` + ruledHtml([
+    { k: "Attributes", html: esc(attrText(s)) },
+    { k: "Health", html: `high ${Number(s.healthHigh) || 0}, low ${Number(s.healthLow) || 0}` },
+    { k: "Rally", html: String(Number(s.rallyMod) || 0) },
+    { k: "Speed Modifier", html: signed(s.speedMod) },
+    { k: "Modifiers", html: esc(modText(s)) },
+    { k: "Armor Training", html: esc(armor) },
+    ...(m.hook ? [{ k: "Escalation hook", html: esc(m.hook) }] : [])
+  ], { wide: true });
+  const pairs = attrPairs(s), pairSeg = i => seg(ATTRS.map(k => ({ k, l: A(k), on: [pairs[i]?.a, pairs[i]?.b].includes(k) })), "setPair", `data-pair="${i}"`);
+  const order = [{ k: "either", l: "the player's choice" }, { k: "weapon", l: "Arms" }, { k: "power", l: "Power" }].map(o => ({ ...o, on: (s.modOrder || "either") === o.k }));
+  const arm = Object.entries(TWOD12.armorTrainings ?? {}).map(([k, l]) => ({ k, l, on: s.armorTraining === k }));
+  return `<h2 class="is-h">The ${esc(cls)} at a glance</h2>` + ruledHtml([
+    { k: "Attributes", html: `<span class="is-e">${pairs.map((p, i) => `<span class="is-fld">${i ? "second" : "first"} ${pairSeg(i)}</span>`).join("")}</span>` },
+    { k: "Health", html: `<span class="is-e"><label class="is-fld">high ${numHtml("system.healthHigh", s.healthHigh, "High")}</label><label class="is-fld">low ${numHtml("system.healthLow", s.healthLow, "Low")}</label></span>` },
+    { k: "Rally", html: stepHtml("system.rallyMod", s.rallyMod, { min: -5, max: 20, label: "Rally" }) },
+    { k: "Speed Modifier", html: stepHtml("system.speedMod", s.speedMod, { min: -5, max: 5, label: "Speed Modifier" }) },
+    { k: "Modifiers", html: `<span class="is-e">${stepHtml("system.modHigh", s.modHigh, { min: 0, max: 4, label: "the high Modifier" })}${stepHtml("system.modLow", s.modLow, { min: 0, max: 4, label: "the low Modifier" })}<span class="is-fld">the high one is ${seg(order, "setField", `data-field="system.modOrder"`)}</span></span>` },
+    { k: "Armor Training", html: seg(arm, "setField", `data-field="system.armorTraining"`) },
+    ...(m.hook ? [{ k: "Escalation hook", html: esc(m.hook) }] : [])
+  ], { wide: true });
+}
+
+function stageHtml(m) {
+  const s = m.sys, rows = stageRows(s);
+  const head = `<tr><th></th>${STAGES.map(st => `<th>Stage ${st.n}<small>levels ${st.from} to ${st.to}</small></th>`).join("")}</tr>`;
+  const body = rows.map(r => {
+    if (m.edit && r.field) {
+      const k = r.field === "High" ? "High" : "Low", base = r.field === "High" ? "healthHigh" : "healthLow";
+      return `<tr><th>${esc(r.k)}</th><td>${numHtml(`system.${base}`, s[base], `Health, ${k.toLowerCase()}, Stage 0`)}</td>${[1, 2, 3].map(n => `<td><span class="is-mu">+</span> <input class="is-in" type="number" step="1" min="0" name="system.step${k}${n}" value="${Number(s[`step${k}${n}`]) || ""}" placeholder="?" aria-label="Health, ${k.toLowerCase()}, Stage ${n} step"></td>`).join("")}</tr>`;
+    }
+    return `<tr><th>${esc(r.k)}</th>${r.cells.map((c, i) => `<td class="${c === "not written" ? "nw" : ""}">${i === 0 && r.k !== "Class upgrades" && r.k !== "Stage increases" ? `<b>${esc(c)}</b>` : esc(c)}</td>`).join("")}</tr>`;
+  }).join("");
+  return `<h2 class="is-h">By Stage</h2><table class="is-st"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
+function railHtml(m) {
+  return `<nav class="is-rail" aria-label="Levels">${m.rail.map(st => `<div class="is-stg"><b>Stage ${st.n}</b><span>${st.written ? "written" : "not written"}</span></div>`
+    + st.levels.map(l => `<a class="is-lv${l.written ? "" : " nw"}${l.n === m.level ? " sel" : ""}" role="button" tabindex="0" aria-pressed="${l.n === m.level}" data-action="pickLevel" data-level="${l.n}"><b>${l.n}</b><span>${esc(l.line)}</span></a>`).join("")).join("")}</nav>`;
+}
+
+function levelHtml(m) {
+  const n = m.level, gs = groupsAt(m.sys, n).filter(g => (g.items ?? []).length || m.edit);
+  const groups = gs.map(g => `<p class="is-grp"><b>${esc(g.title)}</b> <span class="is-mu">${esc(modeWords(g))}</span></p><ul class="is-list">${(g.items ?? []).map((u, i) => {
+    const info = m.infos[u] ?? { uuid: u, name: "(missing item)", missing: true }, open = u === m.open;
+    return rowHtml(info, { index: i, sel: open, list: `level:${n}:${g.id}` }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`) + (open ? `<li class="is-open">${m.card}</li>` : "");
+  }).join("")}</ul>`).join("");
+  const empty = gs.length ? "" : tbdHtml("Not written yet.", `The ${m.name || "class"}'s own entry for level ${n} isn't written.`);
+  const shared = sharedRows(m.sys, n);
+  return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span>${m.edit ? `<span class="is-act"><button type="button" class="is-btn quiet" data-action="editLevels">Edit levels</button></span>` : ""}</div>${empty}${groups}`
+    + `<p class="is-grp"><b>From the rules every class shares</b></p><dl class="is-slots">${shared.map(r => `<div><dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd></div>`).join("")}</dl></div>`;
+}
+
+/** Pure: the sheet's HTML (in Edit mode the template adds the Description's editor under it). */
+export function classHtml(m) {
+  return `${plateHtml({ name: m.name, kind: "Class", lead: m.flavor, edit: m.edit, canEdit: m.canEdit })}<div class="is-pg">${glanceHtml(m)}${stageHtml(m)}`
+    + `<h2 class="is-h">By level</h2><div class="is-cols lv">${railHtml(m)}${levelHtml(m)}</div></div>`;
+}

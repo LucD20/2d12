@@ -1,6 +1,6 @@
 // The item sheet (every item type; the Details tab of an Effect is written as sentences: fxdetails.mjs).
 import { rollSource } from "./rollsource.mjs";
-import { TWOD12, categoryText, traitPicker, npcDamage, FREQ_COLORS, UI_HEX, highlightText } from "./config.mjs";
+import { TWOD12, categoryText, traitPicker, npcDamage } from "./config.mjs";
 import { npcSuggest } from "./npcbudget.mjs";
 /** v0.0.407 (the Bestiary, the turn budget): the Builder's suggestion for an NPC's Action (Stage 0: its points and damage; later Stages: pack R's averages). */
 export function npcActionSuggest(npc, s) {
@@ -16,11 +16,11 @@ import { openWeaponGenerator } from "./gen.mjs";
 import { openActionGenerator } from "./genaction.mjs";
 import { enableDragging } from "./drag.mjs";
 import { applyTab, dragData } from "./sheet-common.mjs";
-import { attrLine, choicesToMake, freqOf, SECTION_FREQS } from "./classlevels.mjs";
 import { itemInfo } from "./classwindow.mjs";
 import { openLevelsEditor } from "./classeditor.mjs";
 import { prereqText, prereqLine } from "./talents.mjs";
 import { folkModel, folkHtml, FOLK_FEATURES } from "./folksheet.mjs";
+import { classModel, classHtml, pairClick } from "./classsheet.mjs";
 import { costWords } from "./cardmodel.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -39,7 +39,8 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   _activeTab = "description";
   constructor(options = {}) {
     if (["effect", ...PASSIVE_HOSTS].includes(options.document?.type)) options.position = { ...(options.position ?? {}), width: 680 };
-    if (options.document?.type === "folk") options.position = { ...(options.position ?? {}), width: 720 };   // v0.0.657: the Folk sheet (the mockup's 700)
+    if (options.document?.type === "folk") options.position = { ...(options.position ?? {}), width: 720 };
+    if (options.document?.type === "class") options.position = { ...(options.position ?? {}), width: 760, height: 820 };   // v0.0.659: the Class sheet   // v0.0.657: the Folk sheet (the mockup's 700)
     if (options.document?.type === "action") options.position = { ...(options.position ?? {}), width: 900, height: 760 };
     super(options);
   }
@@ -64,7 +65,11 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       stepField: TwoD12ItemSheet.stepField,
       toggleEdit: TwoD12ItemSheet.toggleEdit,
       pickTab: TwoD12ItemSheet.pickTab,
-      pickRow: TwoD12ItemSheet.pickRow
+      pickRow: TwoD12ItemSheet.pickRow,
+      pickLevel: TwoD12ItemSheet.pickLevel,
+      openCard: TwoD12ItemSheet.openCard,
+      setPair: TwoD12ItemSheet.setPair,
+      setField: TwoD12ItemSheet.setClassField
     }
   };
   static PARTS = { main: { template: "systems/twod12/templates/item-sheet.hbs" } };
@@ -120,8 +125,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       talentTraits: t === "talent" ? Object.entries(TWOD12.actionTraits).map(([key, label]) => ({ key, label, checked: s.traits.has(key) })) : [],
       // v0.0.657 (the sheets pass, item 2): the Folk sheet is a printed stat block (folksheet.mjs); the template draws only its Description pane
       ...(t === "folk" ? await this._folkContext(s) : {}),
-      isClass: t === "class",
-      cls: t === "class" ? await this._classContext(s) : null,
+      ...(t === "class" ? await this._classBook(s) : {}),   // v0.0.659: the Class sheet is a printed stat block too (classsheet.mjs)
       defenseKindChoices: TWOD12.defenseKinds,
       armorTrainingChoices: TWOD12.armorTrainings,
       modPriorityChoices: { weapon: "the Arms Modifier keeps it", power: "the Power Modifier keeps it" },
@@ -139,23 +143,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       weaponThrown: t === "weapon" && !!it.system.traits?.has?.("thrown"),
       armorCategories: { light: "Light (Armor 12)", medium: "Medium (Armor 13)", heavy: "Heavy (Armor 14)" },
       attrValues: Object.entries(TWOD12.attributes).map(([k, label]) => ({ key: k, label, value: s.attributes?.[k] ?? 0 })),
-      featuresList:
-        t === "class"
-          ? (
-              await Promise.all(
-                s.features.map(async (f, index) => {
-                  const d = await fromUuid(f.uuid);
-                  return {
-                    uuid: f.uuid,
-                    index,
-                    name: d?.name ?? "(missing item)",
-                    level: Math.max(1, d?.system.level || 1),
-                    cat: d ? categoryText(d.system) : ""
-                  };
-                })
-              )
-            ).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
-          : [],
       choiceList: t === "talent" || t === "feature" ? await Promise.all(s.choiceOptions.map((u, index) => link(u, { index }))) : [],
       actionsList:
         t === "feature" || t === "weapon" || t === "talent" ? await Promise.all(s.actions.map((u, index) => link(u, { index }))) : [],
@@ -166,52 +153,23 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       ...(t === "weapon" ? await (async () => { const { weaponGroupOf } = await import("./mastery.mjs"); const auto = weaponGroupOf({ name: it.name, system: { ...it.system, weaponGroup: "" } }); return { weaponGroupChoices: { "": `From its name${auto && TWOD12.weaponGroups[auto] ? ` (${TWOD12.weaponGroups[auto]})` : ": none"}`, ...TWOD12.weaponGroups } }; })() : {}),   // v0.0.343
       versionCount: t === "action" ? s.versions.length : 0,
       versionRows: t === "action" ? this._versionRows() : [],
-      onActor: !!it.parent,
-      attrChecks:
-        t === "class"
-          ? Object.fromEntries(
-              ["choiceA", "choiceB", "weaponAttrs", "magicAttrs"].map(k => [
-                k,
-                Object.entries(TWOD12.attributes).map(([key, label]) => ({ key, label, checked: s[k].has(key) }))
-              ])
-            )
-          : {}
+      onActor: !!it.parent
     });
   }
 
-  /** v0.0.185: the Class's Details tab: the Modifier selects, the Attribute increases of level 1, the level rows, the Repertoire and Escalation chips. */
-  async _classContext(s) {
-    const infos = new Map();
-    for (const u of new Set([...(s.repertoire ?? []), ...(s.escPassives ?? []), ...(s.escActives ?? []), ...(s.levels ?? []).flatMap(l => l.sections.flatMap(x => x.items ?? []))])) {
-      let d = null; try { d = await fromUuid(u); } catch (e) { /* missing */ }
-      infos.set(u, itemInfo(d));
-    }
-    const info = u => infos.get(u) ?? null;
-    const chip = (u, index) => ({ uuid: u, index, name: info(u)?.name ?? "(missing item)", esc: info(u)?.escalation || 0 });
-    const freqs = ["passive", "turn", "round", "encounter", "daily"];
-    const rep = (s.repertoire ?? []).map(chip);
-    const repGroups = [...freqs.map(f => ({ label: SECTION_FREQS[f], fq: FREQ_COLORS[f] ?? FREQ_COLORS.none, list: rep.filter(c => freqOf(info(c.uuid)) === f) })), { label: "Other", fq: FREQ_COLORS.none, list: rep.filter(c => !freqs.includes(freqOf(info(c.uuid)))) }].filter((g, i) => g.list.length || i < freqs.length);
-    // v0.0.374 (STYLE-2): the redone Details tab's choices as buttons side by side, the steppers' texts, Health by Stage with its totals
-    const n = v => Number(v) || 0, sg = v => (n(v) > 0 ? `+${n(v)}` : String(n(v)));
-    const opts = (cur, list) => list.map(([k, l]) => ({ k, l, on: String(cur ?? "") === k }));
-    const seg = {
-      armor: opts(s.armorTraining, Object.entries(TWOD12.armorTrainings)), armorField: "system.armorTraining",
-      order: opts(s.modOrder, [["either", "the player's choice"], ["weapon", "Arms"], ["power", "Power"]]), orderField: "system.modOrder",
-      lead: opts(s.modPriority, [["weapon", "Arms"], ["power", "Power"]]), leadField: "system.modPriority",
-      stage2: opts(s.modStage2, [["", "the higher"], ["weapon", "Arms"], ["power", "Power"]]), stage2Field: "system.modStage2"
-    };
-    // v0.0.407 (Stage 0 in Foundry): Stages 0 to 3, a step at Stages 1, 2 and 3
-    const hp = { high1: n(s.healthHigh) + n(s.stepHigh1), high2: n(s.healthHigh) + n(s.stepHigh1) + n(s.stepHigh2), high3: n(s.healthHigh) + n(s.stepHigh1) + n(s.stepHigh2) + n(s.stepHigh3),
-      low1: n(s.healthLow) + n(s.stepLow1), low2: n(s.healthLow) + n(s.stepLow1) + n(s.stepLow2), low3: n(s.healthLow) + n(s.stepLow1) + n(s.stepLow2) + n(s.stepLow3) };
-    const w = [...(s.weaponAttrs ?? [])], p = [...(s.magicAttrs ?? [])];
-    const shared = w.filter(k => p.includes(k)).map(k => TWOD12.attributes[k]);
-    return {
-      weapon: [w[0] ?? "body", w[1] ?? w[0] ?? "body"], power: [p[0] ?? "mind", p[1] ?? p[0] ?? "mind"], attrLine: attrLine(s, 1), shared: shared.join(" or "),
-      oldMods: !(Number(s.modHigh) > 0 || Number(s.modLow) > 0) && (w.length || p.length) ? `${w.map(k => TWOD12.attributes[k]).join(" or ") || "-"} (Weapon) and ${p.map(k => TWOD12.attributes[k]).join(" or ") || "-"} (Power)` : "",
-      levels: (s.levels ?? []).map((l, i) => { const c = choicesToMake(s, i + 1, info); return { n: i + 1, sections: l.sections.length, one: l.sections.length === 1, choices: c, oneChoice: c === 1 }; }),
-      rep: repGroups, seg, hp, speedTxt: sg(s.speedMod), modHighTxt: sg(s.modHigh), modLowTxt: sg(s.modLow), attrLineHtml: highlightText(String(attrLine(s, 1) ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")),
-      esc: [{ key: "escPassives", label: "Passives", fq: UI_HEX.gold, list: (s.escPassives ?? []).map(chip) }, { key: "escActives", label: "Actives", fq: UI_HEX.gold, list: (s.escActives ?? []).map(chip) }]
-    };
+  /** v0.0.659: the Class sheet's context (classsheet.mjs): the rows of the cards its levels hold, the open one's card, the Escalation hook. */
+  async _classBook(s) {
+    const { buildSoloCard } = await import("./actioncard.mjs");
+    const canEdit = !!this.isEditable;
+    if (!canEdit) this._edit = false;
+    const docs = new Map();
+    for (const u of new Set((s.levels ?? []).flatMap(l => (l.sections ?? []).flatMap(x => x.items ?? [])))) docs.set(u, await fromUuid(u).catch(() => null));
+    const infos = Object.fromEntries([...docs].map(([u, d]) => [u, barInfo(d, u)]));
+    const openDoc = this._open ? docs.get(this._open) : null;
+    if (this._open && !openDoc) this._open = "";
+    const hookCards = [...docs.values()].filter(Boolean).map(d => ({ rules: [...(d.system?.rules ?? [])].map(r => (typeof r?.toObject === "function" ? r.toObject() : r)) }));
+    const m = classModel(s, { name: this.item.name, edit: this._edit, canEdit, level: this._level ?? 1, open: this._open ?? "", infos, card: openDoc ? await buildSoloCard(openDoc) : "", hookCards });
+    return { bookSheet: classHtml(m), bookDesc: m.edit, bookEdit: m.edit };
   }
 
   /** Canonical Details rules tab context for all 8 item hosts (fxsheet.mjs). */
@@ -541,6 +499,16 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static toggleEdit() { if (!this.isEditable) return; this._edit = !this._edit; if (!this._edit && this._tab === "rules") this._tab = "features"; this.render(); }
   static pickTab(event, target) { this._tab = target.dataset.pane; this.render(); }
   static pickRow(event, target) { this._sel = Number(target.dataset.index) || 0; this.render(); }
+  /** v0.0.659: the Class sheet's rail (a level opens), its rows (a card opens under its row; a second click closes it) and its Attribute pairs. */
+  static pickLevel(event, target) { this._level = Number(target.dataset.level) || 1; this._open = ""; this.render(); }
+  static openCard(event, target) { const u = target.dataset.uuid; this._open = this._open === u ? "" : u; this.render(); }
+  static async setPair(event, target) {
+    const i = Number(target.dataset.pair) || 0, levels = foundry.utils.deepClone(this.item.toObject().system.levels ?? []);
+    const pairs = (levels[0]?.sections ?? []).filter(x => x.kind === "attr").flatMap(x => x.pairs ?? []);
+    if (!pairs[i]) return;
+    Object.assign(pairs[i], pairClick(pairs[i], target.dataset.value));
+    await this.item.update({ "system.levels": levels });
+  }
 
 }
 
