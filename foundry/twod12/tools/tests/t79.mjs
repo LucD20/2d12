@@ -27,7 +27,7 @@ globalThis.foundry.data = { fields: new Proxy({}, { get: () => class { construct
 const { CharacterData } = await import(ROOTURL + "module/data.mjs");
 const mk = (type, system, name = "x") => ({ type, system, name });
 const make = ex => { const c = Object.create(CharacterData.prototype); c.level = 4; c.exhausted = ex; c.damage = { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }; c.bodyWounds = 0; c.mindWounds = 0; c.rallyUsed = 0;
-  c.parent = { items: [mk("species", { attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 }, pickTwo: true, chosen: ["body", "instinct"], walk: 5, speed: 5, bodyMod: 3, mindMod: 4 }, "Human"), mk("class", { chosenA: "body", chosenB: "mind", bodyMult: 4, mindMult: 3, rallyMod: 4, chosenWeapon: "body" }, "Paladin")] };
+  c.parent = { items: [mk("folk", { attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 }, pickTwo: true, chosen: ["body", "instinct"], walk: 5, speed: 5, vigor: 3, resolve: 4 }, "Human"), mk("class", { chosenA: "body", chosenB: "mind", bodyMult: 4, mindMult: 3, rallyMod: 4, chosenWeapon: "body" }, "Paladin")] };
   c.prepareDerivedData(); return c; };
 const a = make(0), b = make(3);
 console.log("Exhausted 0: Mind Damage Threshold", a.mdt, "| Health Pool", a.pool, "| Rally heal", a.rallyHeal, "| Rally Points", a.rallyMax);

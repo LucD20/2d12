@@ -52,8 +52,8 @@ guard summary: Allies · @origin.pow a turn | carries summary: Allies · Blessed
 --- 7. Details tab rendering (10 kinds, 8 hosts, Aura & Zone parity, lifecycle, data.mjs)
 all 10 kinds render pane: true
 all 8 hosts render: true
-weapon/armor/gear/species hints: true true true true
+weapon/armor/gear/folk hints: true true true true
 Guard & repeatable Carries on BOTH Aura & Zone: true true
 Effect tab has Stacking & Exclusivity (sustain hidden at 0): true | shown when > 0: true
 saveUpdate writes lifecycle: {"stacking":"perSubtype","exclusiveGroup":"grab","exclusiveMax":1,"sustainAp":0}
-data.mjs has rulesFields on Species/Weapon/Armor/Gear & lifecycle on Effect: true
+data.mjs has rulesFields on Folk/Weapon/Armor/Gear & lifecycle on Effect: true

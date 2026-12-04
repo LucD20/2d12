@@ -45,7 +45,7 @@
       <input class="ps-nameinput ps2-name" type="text" name="name" value="{{actor.name}}" placeholder="Name" aria-label="Name">
       <div class="ps2-l1"><span>Level {{system.level}}</span> &middot; <span>Stage {{system.stage}}</span>
         {{#if pc.npc}} &middot; <span>{{pc.head.size}}</span> &middot; <span>CV {{pc.head.cv}}</span>
-        {{else}} &middot; {{#if pc.head.species}}<a data-action="openItem" data-item-id="{{pc.head.species.id}}">{{pc.head.species.name}}</a>{{else}}<em>No species</em>{{/if}}
+        {{else}} &middot; {{#if pc.head.folk}}<a data-action="openItem" data-item-id="{{pc.head.folk.id}}">{{pc.head.folk.name}}</a>{{else}}<em>No folk</em>{{/if}}
         {{#if pc.head.cls}}<a data-action="openItem" data-item-id="{{pc.head.cls.id}}">{{pc.head.cls.name}}</a>{{else}}<em>No class</em>{{/if}} &middot; <span>{{pc.head.size}}</span>{{/if}}
         {{#if pc.head.senseWords}} &middot; <span>{{pc.head.senseWords}}</span>{{/if}}</div>
     </div>
@@ -192,7 +192,7 @@
       <div class="tab" data-tab="build">
         <div class="ps-stack">
           {{#if pc.build.banner}}<div class="ps-banner"><b>{{pc.build.banner.count}} card{{#unless pc.build.banner.one}}s{{/unless}} fill no slot:</b><span>{{pc.build.banner.names}}</span><button type="button" data-action="reviewSlots">Review</button></div>{{/if}}
-          {{!-- v0.0.455 (Lucas, group 3: "Stage A, Level B, Species and Class A"): the Stage as the tab's title band (its levels, when the next Stage
+          {{!-- v0.0.455 (Lucas, group 3: "Stage A, Level B, Folk and Class A"): the Stage as the tab's title band (its levels, when the next Stage
                 comes, the Level and Change level at the right, the 15 levels' ladder under); the Level changes only through Change level's window --}}
           {{#with pc.build.stageBand}}
           <div class="bt-stage"><div class="bt-st1"><div class="bt-stt"><span class="bt-stw">Stage</span> <span class="bt-stn">{{n}}</span></div>
@@ -201,13 +201,13 @@
             <div class="bt-ladder" role="img" aria-label="Level {{lv}} of 15">{{#each ladder}}<div class="bt-lg{{#if on}} on{{/if}}{{#if first}} first{{/if}}"><span class="bt-cells">{{#each cells}}<i class="{{cls}}">{{n}}</i>{{/each}}</span><small>{{label}}</small></div>{{/each}}</div>
           </div>
           {{/with}}
-          {{!-- Species and Class: two ruled entries (the kind at the left, the name, Choices at the right; two lines of what it gives) --}}
+          {{!-- Folk and Class: two ruled entries (the kind at the left, the name, Choices at the right; two lines of what it gives) --}}
           <div class="bt-origin">
             {{#each pc.build.origin}}
             <div class="bt-ent"><div class="bt-eh"><span class="bt-ek">{{kind}}</span><b class="bt-en">{{name}}</b><span class="bt-ebtns">{{#if swap}}<button type="button" class="bt-btn quiet" data-action="swapRest" aria-label="{{swap.tip}}"><i class="fa-solid fa-right-left"></i> Swap on a Rest</button>{{/if}}<button type="button" class="bt-btn quiet" data-action="{{action}}">Choices</button></span></div>
               {{#each lines}}<div class="bt-el">{{#each this}}<span class="bt-kv"><span class="bt-k">{{k}}</span> <b class="{{cls}}">{{v}}</b></span>{{/each}}</div>{{/each}}
             </div>
-            {{else}}<div class="ps-empty">Drop a Species and a Class on this sheet.</div>{{/each}}
+            {{else}}<div class="ps-empty">Drop a Folk and a Class on this sheet.</div>{{/each}}
           </div>
           {{#each pc.build.levels}}
           <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>{{title}}</b></div>

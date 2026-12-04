@@ -165,7 +165,7 @@ export function startMasteryOf(actor) {
   const picks = actor.getFlag?.(F, "startMastery") ?? {};
   const out = [];
   const t = actor.itemTypes;
-  const list = t ? [...(t.feature ?? []), ...(t.talent ?? []), ...(t.species ?? [])] : [...(actor.items ?? [])].filter(i => ["feature", "talent", "species"].includes(i?.type));
+  const list = t ? [...(t.feature ?? []), ...(t.talent ?? []), ...(t.folk ?? [])] : [...(actor.items ?? [])].filter(i => ["feature", "talent", "folk"].includes(i?.type));
   for (const it of list) {
     const rules = Array.isArray(it.system?.rules) && it.system.rules.length ? it.system.rules : [];
     for (const r of rules) {

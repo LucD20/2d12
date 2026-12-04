@@ -37,9 +37,6 @@ You choose the two Attributes and the Health split when you build your character
 
 - **Effect:** You Assess one creature. On a Tier 2 or 3, your next Action this turn that rolls against that creature rolls against the lowest of its [[Defense|Defenses]] instead (its Armor Defense, its Ward Defense and its four [[Attribute DCs]]).
 
-> [!tbd]
-> **Quick Study can't be used yet.** Assess is a new Basic Action (At-will, 1 AP: a skill Check to learn one thing about a creature, such as its Defenses or what it resists). It enters [[Chapter 6: Basic Actions|Chapter 6]] together with Foundry.
-
 ### Push Through
 
 **Encounter · 0R** · *You've been tired, scared and hurt before. You kept going then, too.*

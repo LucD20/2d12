@@ -1,4 +1,4 @@
-// Update from the compendium (v0.0.190, Lucas): the GM can bring every sheet's Features, Talents, Actions, Effects, Classes, Species,
+// Update from the compendium (v0.0.190, Lucas): the GM can bring every sheet's Features, Talents, Actions, Effects, Classes, Folk,
 // weapons and armor up to the system compendium's current versions. Optional (homebrew changes to a copy are replaced), asked once after
 // each system update, and always available from the system settings ("Update from the compendium") or a macro:
 // game.twod12.refreshFromCompendium().
@@ -11,7 +11,7 @@ const F = "twod12";
 /** What a copy keeps of its own system data, by item type. */
 export const KEEP = {
   class: ["chosenA", "chosenB", "chosenAttrs", "chosenWeapon", "chosenMagic", "modPriority", "modStage2"],
-  species: ["chosen"],
+  folk: ["chosen"],
   weapon: ["wielded", "dropped", "unloaded", "hands"],
   armor: ["worn", "dropped"],
   gear: ["quantity"]
@@ -24,7 +24,7 @@ export function mergedSystem(type, source, own) {
   return out;
 }
 
-const TYPES = new Set(["feature", "talent", "action", "effect", "class", "species", "weapon", "armor"]);
+const TYPES = new Set(["feature", "talent", "action", "effect", "class", "folk", "weapon", "armor"]);
 
 /** The system compendiums' items, by "type|name". */
 async function systemIndex() {
@@ -85,7 +85,7 @@ export async function askRefresh(reason = "") {
   const res = await pickWith({
     title: "Update from the compendium",
     model: () => ({ name: "Update from the compendium", icon: "fa-rotate",
-      sections: [{ title: "", sub: `${reason ? `${reason} ` : ""}Replace the Features, Talents, Actions, Effects, Classes, Species, weapons and armor on every sheet (and the world's items) with the system compendium's current versions? What each copy chose is kept (class picks, Talent slots, a weapon in hand, worn armor). Changes made by hand to a copy are lost: skip this if you homebrew the system's cards.`,
+      sections: [{ title: "", sub: `${reason ? `${reason} ` : ""}Replace the Features, Talents, Actions, Effects, Classes, Folk, weapons and armor on every sheet (and the world's items) with the system compendium's current versions? What each copy chose is kept (class picks, Talent slots, a weapon in hand, worn armor). Changes made by hand to a copy are lost: skip this if you homebrew the system's cards.`,
         rows: [{ key: "byName", label: "Also match items with the same type and name", opts: YN("byName") }, { key: "basics", label: "Replace the Basic Actions too", opts: YN("basics") }] }],
       message: "", confirm: "Update" }),
     pick: (r, k) => { st[r] = k; },

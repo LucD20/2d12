@@ -28,7 +28,7 @@ const mk = sys => { const m = Object.create(NpcData.prototype); Object.assign(m,
   weaponAttribute: "body", powerAttribute: "mind", speed: 5, reachBase: 1, armor: "medium", bodyWounds: 0, mindWounds: 0, role: "standard", ratings: {}, steadiness: 0, parent: { type: "npc", items: [], itemTypes: { armor: [] } }, ...sys }); m.prepareDerivedData(); return m; };
 console.log("an NPC's Steadiness:", [0, 1, 3, -1].map(v => `${v} -> ${mk({ steadiness: v }).steadiness}`).join(", "));
 const tpl = src("templates/item-sheet.hbs"), isj = src("module/item-sheet.mjs"), content = src("tools/content.mjs");
-console.log("species sheet buttons 0-4:", tpl.includes('data-action="setSteadiness"') && isj.includes("steadinessChoices: [0, 1, 2, 3, 4]"), "| Dwarf 1, the others 0:", /sp\("Dwarf"[^;]*4, 1\);/.test(content) && !/sp\("(Human|Elf)"[^;]*, 1\);/.test(content.replace(/sp\("Human"[^;]*;/, m => m.replace(/, 1\)/, ", 0)"))));
+console.log("folk sheet Steadiness any number (v0.0.657, Lucas):", src("module/folksheet.mjs").includes('numHtml("system.steadiness"') && !isj.includes("setSteadiness"), "| Dwarf 1, the others 0:", /sp\("Dwarf"[^\n]*4, 1, 4, 1, false/.test(content) && /sp\("Human"[^\n]*5, 0, true/.test(content) && /sp\("Elf"[^\n]*6, 0, false/.test(content));
 console.log("--- Fists are an ordinary weapon");
 const fi = fx.fistsItemData();
 console.log("the Fists item:", JSON.stringify({ traits: fi.system.traits, range: fi.system.range, damage: [fi.system.damage.t1.count, fi.system.damage.t2.mod, fi.system.damage.t3.die] }), "| a weapon property list has Non-threatening:", !!cf.TWOD12 && JSON.stringify(Object.keys(cf.TWOD12.traits ?? {})).includes("nonthreatening"));

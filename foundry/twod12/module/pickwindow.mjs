@@ -1,6 +1,6 @@
 // v0.0.244 (Lucas): a small window in the class window's format (classwindow.mjs, mockup granted-C2-ladder.html's look): a navy header with the
 // name and the stats, sections with a pill, a sub line and segmented selections (as the class window's Attribute increases), a footer with the
-// message and Cancel / Confirm. Nothing is applied before Confirm. The Species window and the Initiative window are built on it.
+// message and Cancel / Confirm. Nothing is applied before Confirm. The Folk window and the Initiative window are built on it.
 // A model (pure, from the window's owner) describes what is shown:
 //   { name, sub, img | icon, stats: [[label, value]], sections: [{ title, pill, done, sub, rows: [{ label, key, opts: [{ k, l, on, off, tip, cls }] }], html }],
 //     complete, message, confirm, cancel (v0.0.425: the Cancel button's word, "Close" for a window that only shows) }

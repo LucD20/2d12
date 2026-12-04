@@ -23,6 +23,21 @@ differ):
 
 ## Characters and sheets
 
+### folk-sheet-read · v0.0.657 · The Folk sheet reads like the book
+Rev: 1
+Do: Open the **Dwarf** from the compendium "Classes and Folk" (locked); switch its three tabs. Then open the Folk on **Durgan (level 1)**'s Build tab.
+Expect: A name plate (Dwarf, Folk, its italic Flavor line), the lines Attributes "Body +1, Mind +1, Instinct +1, Appeal −1", Health "Vigor +4, Resolve +1" in their colors, Speed 4, Reach 1, Steadiness 1, Size Medium (3); the tabs Features ("No feature yet."), Folk Arts (the "To be decided" box) and Description switch; no Edit button on the locked one. Durgan's copy shows the same sheet, with an Edit button.
+
+### folk-sheet-edit · v0.0.657 · Editing a Folk
+Rev: 1
+Do: Import the **Human** to the Items directory and open it; press Edit. Change Speed with its stepper, type a Flavor, set Steadiness to −1; drop Smite (Paladin) on the Features line, then three more Actions; drag a row's grip onto another row; press × on one; open the Rules tab; press Done. Then drag a row of the list onto **Aveline (level 1)**'s sheet.
+Expect: The lines become fields in place, the values are kept after Done and the cursor isn't lost while typing. Each dropped card is a row (cost, name, Frequency) and its card opens beside the list; the fourth is refused with a notice; the drag reorders; × removes; Rules shows the Passive Rules editor. Read mode reads "+1 to two different Attributes you choose" and "+3 to your Vigor or your Resolve, +2 to the other". The row dragged onto Aveline gives her that Action. Both of Foundry's color schemes are readable.
+
+### folk-rename · v0.0.656 · Species is now Folk
+Rev: 1
+Do: In a new world, open the compendium "Classes and Folk"; open **Durgan (level 1)**'s Build tab and click his Folk; then open **Aveline (level 1)**'s Folk window and check **Sylwen (level 1)**'s Health.
+Expect: The compendium holds the Dwarf, the Elf and the Human; nowhere does a sheet, window or chat card say "Species". Aveline's Folk window offers the Human's choices as before; Sylwen's Health is the same number as in v0.0.655.
+
 ## Hiding
 
 ## The HUD
@@ -30,6 +45,21 @@ differ):
 ## Starting a combat
 
 ## The roll dialog
+
+### assess-roll · v0.0.655 · Assess an enemy: the Check and the groups
+Rev: 1
+Do: With **Aveline (level 1)**, target an **Orc Warrior** and use Assess (Basic Actions, Utility). Roll; on a Tier 2 or 3, pick the group(s). Then use Assess on a **Grave Wisp**.
+Expect: The roll dialog reads "Survival Mind Check" (or Instinct, the higher; the other Roll button rolls the other) against DC 13 (Assess DC). On a Tier 2 a pick window offers Hurts, Guard, Weak spot and Danger (one pick; two on a Tier 3). An "Assess" card in the chat tells the table what was learned (the Orc's AD 13 and WD 13, its lowest Attribute DC Mind DC 10, or Danger: Cleaving Arc). Against the Grave Wisp the skill is Religion and Hurts reads "Resist 3 Psychic, Weak 3 Holy, Immune Cold". On a Tier 1: "No effect", no pick.
+
+### assess-known · v0.0.655 · What is known holds for every creature of that name
+Rev: 1
+Do: In a combat with two **Orc Warriors**, have **Aveline (level 1)** Assess the first and pick Guard; then have **Durgan (level 1)** Assess the second (as a player if you can).
+Expect: Guard isn't offered the second time. Danger, picked twice, names a different Action each time (Cleaving Arc, then the next; an Action the orcs already used in the encounter is skipped).
+
+### assess-statblock · v0.0.655 · The stat block's Assess and Common knowledge lines
+Rev: 1
+Do: Open the **Ogre Chieftain**'s sheet and post its stat block.
+Expect: The card has "Assess: Survival with Mind or Instinct, DC 13" and "Common knowledge: An ogre throws anything it can lift, its own goblins included."
 
 ### rd-line-click · v0.0.654 · Click anywhere on a line; an off line is struck
 Rev: 1

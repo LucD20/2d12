@@ -14,7 +14,7 @@ const { normRule, normEnds, normLifecycle } = await import("../module/fxrules.mj
 
 export const SYSTEM = "twod12";
 export const PACKS = {
-  classes: { label: "Classes and Species", types: ["species", "class"] },
+  classes: { label: "Classes and Folk", types: ["folk", "class"] },
   features: { label: "Features and Talents", types: ["feature", "talent"] },
   actions: { label: "Actions", types: ["action"] },
   weapons: { label: "Weapons and Armor", types: ["weapon", "armor"] },
@@ -356,12 +356,14 @@ armorDoc("Light Armor", "light", "Armor 12 (11 + 1). Needs Light Armor Training 
 armorDoc("Medium Armor", "medium", "Armor 13 (11 + 2). Needs Medium Armor Training or better.");
 armorDoc("Heavy Armor", "heavy", "Armor 14 (11 + 3). Rare. Needs Heavy Armor Training.");
 
-/* ------------------------------------------------------------------ Species, Classes, Archetypes */
-// Pack R (v0.0.243; book, Species): bodyMod / mindMod are the Vigor and Resolve bonuses (Dwarf +4 / +1, Elf +1 / +4; the Human's +3 / +2 go where the player chooses: pickHealth).
-const sp = (name, attrs, pickTwo, bodyMod, mindMod, speed, steadiness = 0, pickHealth = false) => add("classes", "species", name, "icons/svg/mystery-man.svg", { attributes: attrs, pickTwo, bodyMod, mindMod, pickHealth, speed, reach: 1, steadiness });   // no Ward value since v0.0.162 (Ward Defense = 11 + Power Modifier)
-sp("Human", { body: 0, mind: 0, appeal: 0, instinct: 0 }, true, 3, 2, 5, 0, true);
-sp("Dwarf", { body: 1, mind: 1, appeal: -1, instinct: 1 }, false, 4, 1, 4, 1);
-sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6);
+/* ------------------------------------------------------------------ Folk, Classes, Archetypes */
+// Pack R (v0.0.243; book, Folk): vigor / resolve are the Vigor and Resolve bonuses (Dwarf +4 / +1, Elf +1 / +4; the Human's +3 / +2 go where the player chooses: pickHealth).
+// v0.0.657 (the Folk sheet): each folk's Flavor line and Description from Chapter 11 (features: its three cards, once they are cards: phase 3)
+const sp = (name, attrs, pickTwo, vigor, resolve, speed, steadiness = 0, pickHealth = false, flavor = "", description = "") => add("classes", "folk", name, "icons/svg/mystery-man.svg", { attributes: attrs, pickTwo, vigor, resolve, pickHealth, speed, reach: 1, steadiness, flavor, description });   // no Ward value since v0.0.162 (Ward Defense = 11 + Power Modifier)
+sp("Human", { body: 0, mind: 0, appeal: 0, instinct: 0 }, true, 3, 2, 5, 0, true, "The most varied of the folk: no two are built alike, and they are hard to wear down and harder to predict.",
+  "<p>You choose the two Attributes and the Health split when you build your character. They can't be changed later.</p>");
+sp("Dwarf", { body: 1, mind: 1, appeal: -1, instinct: 1 }, false, 4, 1, 4, 1, false, "Broad, dense and close to the ground: slow to move, and slower to be moved.", "<p>A Dwarf is slow but hard to move.</p>");
+sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6, 0, false, "Light, quick and keen-eyed, with old magic in the blood: the body gives before the mind does.", "<p>An Elf is fast but frail.</p>");
 // v0.0.185 (pack C2): the classes' levels as sections (module/classlevels.mjs), from the book's "by Level" tables; the class window reads them.
 // v0.0.409 (pack F2): the Paladin's Stage 0 Features (book/cards/stage0/paladin.json); Reckoning is an Action now (its Escalation 6 Action)
 // v0.0.411 (pack F3): the Archer's Stage 0 Features (book/cards/stage0/archer.json)
@@ -467,7 +469,7 @@ const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "cus
   const n = "Goblin Sneak", shiv = npcWeapon(n, "shiv: melee, pierce, 0/1d4/1d6", "icons/svg/dagger.svg");
   npc({ name: n, img: "systems/twod12/art/npcs/goblin-sneak.png", role: "minion", weaponAttribute: "instinct", speed: 6, ratings: TYPED,
     custom: { body: 0, mind: 0, appeal: -1, instinct: 2, bodyHealth: 0, mindHealth: 0, weapon: 2, power: 2 }, armorDef: 13, wardDef: 12,
-    sys: { ticks: 3, tags: ["goblin"] }, extra: [shiv] });
+    sys: { ticks: 3, tags: ["goblin"], assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>Goblins come in packs, and one that goes down only makes the rest angrier.</p>" }, extra: [shiv] });
 }
 {
   const n = "Bandit Thug", club = npcWeapon(n, "cudgel: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
@@ -485,7 +487,7 @@ const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "cus
   npc({ name: n, img: "systems/twod12/art/npcs/orc-warrior.png", role: "standard", weaponAttribute: "body",
     ratings: TYPED,   // the Bestiary's rebuild: its Modifiers typed too (+2 / +2, every rank's)
     custom: { body: 2, mind: -1, appeal: 1, instinct: 1, bodyHealth: 31, mindHealth: 19, weapon: 2, power: 2 }, armorDef: 13, wardDef: 13,
-    extra: [axe, jav] });
+    extra: [axe, jav], sys: { assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>Orcs fight harder once they bleed.</p>" } });   // v0.0.655 (Assess): every stat block has an Assess and a Common knowledge line (book, Chapter 14)
 }
 // The Bestiary's rebuild (2026-11-25; book/cards/grave-wisp-redesign.md): the Grave Wisp, the first Grunt: Health 24 (Vigor 9, Resolve 15) since v0.0.542 (22: 8 / 14 from v0.0.527; 18: 6 / 12 before), Armor
 // Defense 12, Ward Defense 14, Weapon and Power +2, Mind +2, Instinct +1, Appeal 0, Body -1, Speed 6, Resistance Psychic 3, Weakness Holy 3,
@@ -493,7 +495,7 @@ const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "cus
 {
   npc({ name: "Grave Wisp", img: "systems/twod12/art/npcs/grave-wisp.png", role: "grunt", weaponAttribute: "instinct", powerAttribute: "mind", modLead: "power", speed: 6, ratings: TYPED,
     custom: { body: -1, mind: 2, appeal: 0, instinct: 1, bodyHealth: 9, mindHealth: 15, weapon: 2, power: 2 }, armorDef: 12, wardDef: 14,
-    sys: { dmgMods: "Resistance Psychic 3, Weakness Holy 3, Immunity Cold" } });
+    sys: { dmgMods: "Resistance Psychic 3, Weakness Holy 3, Immunity Cold", assess: { skills: ["religion"], dc: 13 }, commonKnowledge: "<p>Holy things burn the restless dead.</p>" } });
 }
 // The Bestiary's rebuild (2026-11-25; book/cards/ogre-chieftain-redesign.md): the Ogre Chieftain, the first Elite: Health 99 (Vigor 61, Resolve 38) since v0.0.542 (90: 55 / 35 from v0.0.527; 72: 44 / 28 before),
 // Armor Defense 14, Ward Defense 12, Weapon and Power +2, Body +3, Instinct +1, Appeal +1, Mind -1, Large (4), Reach 2, Steadiness 1, Speed 5, Tag
@@ -503,7 +505,7 @@ const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "cus
   const n = "Ogre Chieftain", club = npcWeapon(n, "club: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
   npc({ name: n, img: "systems/twod12/art/npcs/ogre-chieftain.png", role: "elite", weaponAttribute: "body", speed: 5, size: 4, ratings: TYPED,
     custom: { body: 3, mind: -1, appeal: 1, instinct: 1, bodyHealth: 61, mindHealth: 38, weapon: 2, power: 2 }, armorDef: 14, wardDef: 12,
-    sys: { reachBase: 2, steadiness: 1, tags: ["ogre"] }, extra: [club] });
+    sys: { reachBase: 2, steadiness: 1, tags: ["ogre"], assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>An ogre throws anything it can lift, its own goblins included.</p>" }, extra: [club] });
 }
 actors.forEach(a => { a.system.level = 1; });
 
@@ -761,7 +763,7 @@ const OLD = { "Paladin (old cards)": ["Aegis", "Mercy's Reward", "Divine Vigil",
 for (const [folder, names] of Object.entries(OLD)) for (const n of names) { const d = docs.filter(x => x.name === n); if (!d.length) throw new Error(`No item called ${n}`); d.forEach(x => { x.folder = folder; }); }
 
 /* ------------------------------------------------------------------ Player characters: ready to play, with their weapon in hand */
-const PACK_OF = { species: "classes", class: "classes", feature: "features", talent: "features", action: "actions", weapon: "weapons", armor: "weapons", effect: "effects" };
+const PACK_OF = { folk: "classes", class: "classes", feature: "features", talent: "features", action: "actions", weapon: "weapons", armor: "weapons", effect: "effects" };
 const docOf = (type, name) => { const d = docs.find(x => x.type === type && x.name === name); if (!d) throw new Error(`No ${type} called ${name}`); return d; };
 const byUuid = u => docs.find(d => uuidOf(PACK_OF[d.type], d.name) === u);
 const copyDoc = (who, type, name, flags = {}, extra = {}) => {
@@ -772,7 +774,7 @@ const pcs = [];
 // v0.0.185: built as the class window would: the class copy records the choices of level 1 (flags classPicks / classAttrs, chosenAttrs) and
 // every item the class gave carries classLevel and classSection (a Talent also its slot), so levelling and re-dropping the class work on them.
 // v0.0.189 (Lucas: "too similar"): picks by level ({ 1: {...}, 2: {...}, 3: {...} }), so a PC can be built at level 3 as the class window would.
-const pc = ({ name, token = "", img, species, chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon, armor = "", extras = [], health = "", start = "", choices = {}, talents = [] }) => {
+const pc = ({ name, token = "", img, folk, chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon, armor = "", extras = [], health = "", start = "", choices = {}, talents = [] }) => {
   const c = docOf("class", cls), lv1 = c.system.levels[0].sections, attrSec = lv1.find(x => x.kind === "attr");
   const byLevel0 = typeof Object.values(picks)[0] === "string" ? { 1: picks } : picks;
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): no Daily Pick in Stage 0 and the Talents set aside: the builds keep their other picks
@@ -780,7 +782,7 @@ const pc = ({ name, token = "", img, species, chosen, cls, attrs, picks, level =
   const byLevel = Object.fromEntries(Object.entries(byLevel0).map(([L, m]) => [L, Object.fromEntries(Object.entries(m).filter(([id]) => kindAt(Number(L), id) && !(TWOD12.talentsSetAside && kindAt(Number(L), id) === "talent")))]));
   const pickedAt = L => Object.fromEntries(Object.entries(byLevel[L] ?? {}).map(([id, n]) => [id, [n].flat().map(x => uuidOf(PACK_OF[docOf(lv1Type(x), x).type], x))]));   // v0.0.604: a section of two picks (the Sorcerer's spells) takes a list
   const classPicks = Object.fromEntries(Array.from({ length: level }, (_, i) => [i + 1, pickedAt(i + 1)]));
-  const items = [copyDoc(name, "species", species, {}, chosen ? { chosen } : {}),
+  const items = [copyDoc(name, "folk", folk, {}, chosen ? { chosen } : {}),
     copyDoc(name, "class", cls, { classPicks, classAttrs: { 1: attrs } }, { chosenA: attrs[0], chosenB: attrs[1], chosenAttrs: attrs, chosenWeapon: "", chosenMagic: "", modPriority: lead })];
   if (!attrSec) throw new Error(`${cls}: no Attribute section at level 1`);
   const give = (n, section, kind, L) => {
@@ -810,35 +812,35 @@ const pc = ({ name, token = "", img, species, chosen, cls, attrs, picks, level =
   const startSys = start ? docOf("feature", start).system : null;
   const startValue = startSys ? ((startSys.rules ?? []).find(r => r.kind === "modact" && r.mode === "mastery")?.mval ?? (startSys.settings ?? []).find(x => x.type === "mastery")?.mstValue ?? 0) : 0;
   const flags = { twod12: { mastery: { [mkey]: { name: weapon, value: startValue } }, ...(start ? { startMastery: { [idOf("Item", `${name}:feature:${start}`)]: weapon } } : {}) } };
-  // the class's high Health value on Vigor or Resolve (the character's healthHigh; a Human's +3 goes with it: speciesHigh "")
-  pcs.push({ name, token, img, system: { level, ...(health ? { healthHigh: health, speciesHigh: "" } : {}) }, items, flags });
+  // the class's high Health value on Vigor or Resolve (the character's healthHigh; a Human's +3 goes with it: folkHigh "")
+  pcs.push({ name, token, img, system: { level, ...(health ? { healthHigh: health, folkHigh: "" } : {}) }, items, flags });
 };
 // The type of an item by its name (a Feature, a Talent or an Action), for the picks above.
 // v0.0.188: a Talent before the Action it grants (Aim).
 function lv1Type(n) { const d = ["talent", "feature", "action"].map(t => docs.find(x => x.name === n && x.type === t)).find(Boolean); if (!d) throw new Error(`No item called ${n}`); return d.type; }
 const ART = n => `systems/twod12/art/pcs/${n}`;
 // v0.0.630 (Lucas, 2026-12-03: "delete the level 4 PCs, just name them by their name and level, and change their sheets a bit, make sure to give them
-// different features, but keep species and class the same"): four level 1 PCs, named "<name> (level 1)". Each keeps its species and class; the two
+// different features, but keep folk and class the same"): four level 1 PCs, named "<name> (level 1)". Each keeps its folk and class; the two
 // Paladins split the Hallmarks the other way than before (each still has its own Action and Reaction), Sylwen takes Slip Away and the Recurve Bow,
 // and the Attribute increases change. The cards playtest 25 tests stay on a sheet (Binding Light, Quick Shots, Heartfire, Smite).
 // The judging Paladin: Binding Light and Shield of Faith, Appeal and Instinct, Power first; a Longsword and Heavy Armor.
-pc({ name: "Aveline (level 1)", token: "Aveline", img: ART("aveline.png"), species: "Human", chosen: ["body", "appeal"], cls: "Paladin", attrs: ["appeal", "instinct"], lead: "power", health: "vigor",
+pc({ name: "Aveline (level 1)", token: "Aveline", img: ART("aveline.png"), folk: "Human", chosen: ["body", "appeal"], cls: "Paladin", attrs: ["appeal", "instinct"], lead: "power", health: "vigor",
   picks: { 1: { pal1hall: "Binding Light", pal1react: "Shield of Faith" } }, weapon: "Longsword", armor: "Heavy Armor" });
 // The mending Paladin: Lay On Hands and Rebuke, Body and Mind, Power first; an Arming Sword and Heavy Armor.
-pc({ name: "Durgan (level 1)", token: "Durgan", img: ART("durgan.png"), species: "Dwarf", cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
+pc({ name: "Durgan (level 1)", token: "Durgan", img: ART("durgan.png"), folk: "Dwarf", cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
   picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Rebuke" } }, weapon: "Arming Sword", armor: "Heavy Armor" });
 // The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dagger, Light Armor.
-pc({ name: "Sylwen (level 1)", token: "Sylwen", img: ART("sylwen.webp"), species: "Elf", cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
+pc({ name: "Sylwen (level 1)", token: "Sylwen", img: ART("sylwen.webp"), folk: "Elf", cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
   picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dagger"]], weapon: "Recurve Bow", armor: "Light Armor" });
 // v0.0.604 (magic's playtest kit, the Sorcerer's record S1 to S21): Kaela, a Human Sorcerer of the Fire Bloodline (only level 1 is written): Heartfire
 // (playtest 25 tests its 1d6!), Fire Bolt and Burning Ground (the only two spells); v0.0.630: Appeal and Body (was Instinct), a Dagger, Light Armor.
 // v0.0.635 (Lucas, the checklist on v0.0.634: "Kaela has more abilities than she should. Change to: Mind/Instinct, Resolve is highest value, Blood
 // Bloom, Fire Bolt, Cinder Stride"): Blood Bloom as her Hallmark, Fire Bolt her one spell pick, Cinder Stride outside the class's list (it is not one of
 // the level 1 picks yet: the class window waits for its remake, Paths and Schools)
-pc({ name: "Kaela (level 1)", token: "Kaela", img: ART("kaela.webp"), species: "Human", chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
+pc({ name: "Kaela (level 1)", token: "Kaela", img: ART("kaela.webp"), folk: "Human", chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
   picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt"] } }, extras: [["action", "Cinder Stride"]], weapon: "Dagger", armor: "Light Armor" });
 
-const FOLDER_OF = { species: "Species", class: "Class", feature: "Feature", talent: "Talent" };
+const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;
 
 // the cleanup audit (2026-11-26, Lucas: "Remove them"): the FLAVOR, AUTO and AUTO_NOTE lists are gone (they named only old cards: every card
@@ -888,7 +890,7 @@ for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.c
 }
 
 // v0.0.413 (Lucas, 2026-11-17: "anything that we haven't done, either delete or put into a deprecated folder for future reference, including NPCs. I
-// want just thing we worked on to matter"): what the redesigns didn't touch leaves the packs. Kept: the Basic Actions, the conditions, the species, the
+// want just thing we worked on to matter"): what the redesigns didn't touch leaves the packs. Kept: the Basic Actions, the conditions, the folk, the
 // armor, the redesigned Paladin and Archer (their cards, effects and classes), the four designed weapons and their Techniques, the Dagger (the Archer's
 // cards need a Light weapon), the Bestiary's four Stage 0 example NPCs, the pregenerated PCs. Out: pack R's class cards and their effects (the "old
 // cards" folders), the Talents (set aside in the book) and what they grant, the placeholder weapons and their Techniques, the test Zone, Divine

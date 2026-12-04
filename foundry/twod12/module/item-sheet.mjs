@@ -20,23 +20,26 @@ import { attrLine, choicesToMake, freqOf, SECTION_FREQS } from "./classlevels.mj
 import { itemInfo } from "./classwindow.mjs";
 import { openLevelsEditor } from "./classeditor.mjs";
 import { prereqText, prereqLine } from "./talents.mjs";
+import { folkModel, folkHtml, FOLK_FEATURES } from "./folksheet.mjs";
+import { costWords } from "./cardmodel.mjs";
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
-const PASSIVE_HOSTS = ["feature", "talent", "weapon", "armor", "gear", "species"];
+const PASSIVE_HOSTS = ["feature", "talent", "weapon", "armor", "gear", "folk"];
 const PASSIVE_HOST_HINTS = {
   feature: "Active while owned. Each rule can also set when it works.",
   talent: "Active while owned. Each rule can also set when it works.",
   weapon: "Active while this weapon is wielded. Each rule can also set when it works.",
   armor: "Active while this armor is worn. Each rule can also set when it works.",
   gear: "Active while carried (quantity > 0). Each rule can also set when it works.",
-  species: "Active for creatures of this species. Each rule can also set when it works."
+  folk: "Active for creatures of this folk. Each rule can also set when it works."
 };
 
 export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   _activeTab = "description";
   constructor(options = {}) {
     if (["effect", ...PASSIVE_HOSTS].includes(options.document?.type)) options.position = { ...(options.position ?? {}), width: 680 };
+    if (options.document?.type === "folk") options.position = { ...(options.position ?? {}), width: 720 };   // v0.0.657: the Folk sheet (the mockup's 700)
     if (options.document?.type === "action") options.position = { ...(options.position ?? {}), width: 900, height: 760 };
     super(options);
   }
@@ -49,7 +52,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       switchTab: TwoD12ItemSheet.switchTab,
       removeLink: TwoD12ItemSheet.removeLink,
       openLinked: TwoD12ItemSheet.openLinked,
-      setSteadiness: TwoD12ItemSheet.setSteadiness,
       openGenerator: TwoD12ItemSheet.openGenerator,
       generateWeapon: TwoD12ItemSheet.generateWeapon,
       createTechnique: TwoD12ItemSheet.createTechnique,
@@ -58,7 +60,11 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       removePrereq: TwoD12ItemSheet.removePrereq,
       editLevels: TwoD12ItemSheet.editLevels,
       setClassField: TwoD12ItemSheet.setClassField,
-      stepClassField: TwoD12ItemSheet.stepClassField
+      stepClassField: TwoD12ItemSheet.stepField,
+      stepField: TwoD12ItemSheet.stepField,
+      toggleEdit: TwoD12ItemSheet.toggleEdit,
+      pickTab: TwoD12ItemSheet.pickTab,
+      pickRow: TwoD12ItemSheet.pickRow
     }
   };
   static PARTS = { main: { template: "systems/twod12/templates/item-sheet.hbs" } };
@@ -112,8 +118,8 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         talentNames: [...new Set([...(game.items ?? [])].filter(i => i.type === "talent").map(i => i.name))].sort()
       } : {}),
       talentTraits: t === "talent" ? Object.entries(TWOD12.actionTraits).map(([key, label]) => ({ key, label, checked: s.traits.has(key) })) : [],
-      isSpecies: t === "species",
-      steadinessChoices: [0, 1, 2, 3, 4].map(v => ({ v, on: Number(s.steadiness ?? 0) === v })),
+      // v0.0.657 (the sheets pass, item 2): the Folk sheet is a printed stat block (folksheet.mjs); the template draws only its Description pane
+      ...(t === "folk" ? await this._folkContext(s) : {}),
       isClass: t === "class",
       cls: t === "class" ? await this._classContext(s) : null,
       defenseKindChoices: TWOD12.defenseKinds,
@@ -124,7 +130,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       modStage2Choices: { "": "the higher one (default)", weapon: "Arms Modifier", power: "Power Modifier" },
       isFeature: t === "feature",
       isEffect: t === "effect",
-      styled: t !== "species",   // v0.0.168: the sheet's look (parchment, dark text); v0.0.185: Class too, Species keeps the old one until it is redone
+      styled: true,   // v0.0.168: the sheet's look; v0.0.185: Class too; v0.0.657: Folk too (its own book look, folksheet.mjs)
       weaponUses: TWOD12.weaponUses,   // v0.0.207
       isAction: t === "action",
       isWeapon: t === "weapon",
@@ -209,6 +215,20 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   }
 
   /** Canonical Details rules tab context for all 8 item hosts (fxsheet.mjs). */
+  /** v0.0.657: the Folk sheet's context (folksheet.mjs): its linked cards' rows, the open one's card, the Rules tab in Edit mode. */
+  async _folkContext(s) {
+    const { buildSoloCard } = await import("./actioncard.mjs");
+    const canEdit = !!this.isEditable;
+    if (!canEdit) this._edit = false;
+    const infos = async list => Promise.all([...(list ?? [])].map(async u => { const d = await fromUuid(u).catch(() => null); return { info: barInfo(d, u), doc: d }; }));
+    const feats = await infos(s.features), arts = await infos(s.arts);
+    const m0 = folkModel(s, { name: this.item.name, edit: this._edit, canEdit, tab: this._tab ?? "features", sel: this._sel ?? 0, feats: feats.map(f => f.info), arts: arts.map(a => a.info) });
+    const open = m0.sel >= 0 ? feats[m0.sel]?.doc : null;
+    const m = folkModel(s, { name: m0.name, feats: m0.feats, arts: m0.arts, tab: m0.tab, sel: m0.sel, edit: m0.edit, canEdit,
+      card: m0.tab === "features" && open ? await buildSoloCard(open) : "", rules: m0.edit && m0.tab === "rules" ? await this._fxTab() : "", hint: PASSIVE_HOST_HINTS.folk });
+    return { bookSheet: folkHtml(m), bookDesc: m.tab === "description", bookEdit: m.edit };
+  }
+
   async _fxTab() {
     const it = this.item, s = it.system, host = it.type;
     const { fxTabHtml, dropInfo } = await import("./fxsheet.mjs");
@@ -303,14 +323,33 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // v0.0.190 (Lucas): a locked compendium's item (read-only) still opens its Details tab: Foundry disables every button of a read-only
     // sheet, so the tab buttons (and "Edit levels…", which only shows) are switched back on. The fields stay read-only.
     if (!this.isEditable) this.element.querySelectorAll(".tabbtn, [data-action='openLinked']").forEach(b => { b.disabled = false; });
-    this.element.classList.toggle("twod12-styled", this.item.type !== "species");   // v0.0.168 (system.css "Item sheets")
+    this.element.classList.add("twod12-styled");   // v0.0.168 (system.css "Item sheets"); v0.0.657: every type
+    // v0.0.657 (the Folk sheet): a row dropped on another row of its list moves there (the grip); a new card dropped on a row is put there
+    this.element.querySelectorAll(".is-row.edit").forEach(row => {
+      row.addEventListener("dragover", ev => ev.preventDefault());
+      row.addEventListener("drop", async ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        const data = dragData(ev), list = row.dataset.list, at = Number(row.dataset.index) || 0;
+        const doc = data?.uuid ? await fromUuid(data.uuid).catch(() => null) : null;
+        const uuid = doc?.uuid ?? data?.uuid;
+        if (!uuid) return;
+        const arr = foundry.utils.deepClone(this.item.toObject().system[list] ?? []), from = arr.indexOf(uuid);
+        if (from < 0) {
+          if (!doc || !["action", "feature"].includes(doc.type)) return ui.notifications.warn("Drop a Feature or an Action here.");
+          if (list === "features" && this.item.type === "folk" && arr.length >= FOLK_FEATURES) return ui.notifications.warn(`A folk has ${FOLK_FEATURES} features: remove one first.`);
+          arr.splice(at, 0, uuid);
+        } else { arr.splice(from, 1); arr.splice(at, 0, uuid); }
+        if (list === "features") this._sel = arr.indexOf(uuid);
+        await this.item.update({ [`system.${list}`]: arr });
+      });
+    });
     applyTab(this);
     enableDragging(this);
     // Unified canonical Details rules editor across all 8 item hosts
     const frTab = this.element.querySelector(".fr-tab");
     const asTab = this.element.querySelector(".as-tab");
     if (asTab) { import("./actionsheet.mjs").then(m => m.wireActionTab(this, this.element)); const inner = this.element.querySelector(".as-rules"); if (inner?.querySelector(".fr-tab")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, inner)); }
-    else if (frTab && !frTab.classList.contains("cls2")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, this.element));
+    else if (frTab && this.element.querySelector(".fr-tab:not(.cls2)")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, this.element));
     this.element.querySelector("[data-fr-q]")?.addEventListener("click", async ev => {
       ev.preventDefault();
       const on = !this.element.querySelector(".fr-tab")?.classList.contains("fr-helpon");
@@ -363,8 +402,11 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
           return ui.notifications.warn(`Drop a ${zone.dataset.accept.replace(/,/g, " or ")} here.`);
         const list = zone.dataset.list === "escalation" ? (doc.type === "feature" ? "escPassives" : "escActives") : zone.dataset.list;
         const arr = foundry.utils.deepClone(this.item.toObject().system[list]);
-        if (["repertoire", "escPassives", "escActives"].includes(list) && arr.includes(doc.uuid)) return ui.notifications.info(`${doc.name} is already in the list.`);
-        arr.push(list === "features" ? { uuid: doc.uuid, level: 1 } : doc.uuid);
+        const folk = this.item.type === "folk";
+        if ((folk || ["repertoire", "escPassives", "escActives"].includes(list)) && arr.includes(doc.uuid)) return ui.notifications.info(`${doc.name} is already in the list.`);
+        if (Number(zone.dataset.max) && arr.length >= Number(zone.dataset.max)) return ui.notifications.warn(`A folk has ${zone.dataset.max} features: remove one first.`);   // v0.0.657
+        arr.push(list === "features" && !folk ? { uuid: doc.uuid, level: 1 } : doc.uuid);
+        if (folk && list === "features") this._sel = arr.length - 1;
         await this.item.update({ [`system.${list}`]: arr });
       });
     });
@@ -452,6 +494,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const list = target.dataset.list;
     const arr = foundry.utils.deepClone(this.item.toObject().system[list]);
     arr.splice(Number(target.dataset.index), 1);
+    if (list === "features" && this.item.type === "folk") this._sel = Math.max(0, Math.min(this._sel ?? 0, arr.length - 1));
     await this.item.update({ [`system.${list}`]: arr });
   }
   /** v0.0.185: the Class's Levels window. */
@@ -460,8 +503,8 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const f = target.dataset.field;
     if (f?.startsWith("system.")) await this.item.update({ [f]: target.dataset.value ?? "" });
   }
-  /** v0.0.374: the Class sheet's steppers (Rally, Speed, the two Modifiers). */
-  static async stepClassField(event, target) {
+  /** v0.0.374: the Class sheet's steppers (Rally, Speed, the two Modifiers); v0.0.657: the Folk sheet's (Speed, Reach, Size) too. */
+  static async stepField(event, target) {
     const f = target.dataset.field;
     if (!f?.startsWith("system.")) return;
     const cur = Number(foundry.utils.getProperty(this.item, f)) || 0, v = Math.min(Number(target.dataset.max ?? 99), Math.max(Number(target.dataset.min ?? -99), cur + Number(target.dataset.d)));
@@ -494,7 +537,19 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     a?.sheet.render(true);
     if (a) await openActionGenerator({ item: a });
   }
-  /** The Steadiness buttons of a species (0 to 4). */
-  static async setSteadiness(event, target) { await this.item.update({ "system.steadiness": Number(target.dataset.v) || 0 }); }
+  /** v0.0.657 (the book-look sheets): Edit / Done (never on a sheet that can't be edited), the tabs, the selected row (its card opens beside the list). */
+  static toggleEdit() { if (!this.isEditable) return; this._edit = !this._edit; if (!this._edit && this._tab === "rules") this._tab = "features"; this.render(); }
+  static pickTab(event, target) { this._tab = target.dataset.pane; this.render(); }
+  static pickRow(event, target) { this._sel = Number(target.dataset.index) || 0; this.render(); }
 
+}
+
+/** v0.0.657: a linked card's row for the book-look sheets (its cost, name and Frequency); a missing one keeps its place, named so. */
+function barInfo(doc, uuid = "") {
+  if (!doc) return { uuid, name: "(missing item)", cost: "", fq: "", fqWord: "", missing: true };
+  const info = itemInfo(doc), s = doc.system ?? {};
+  if (doc.type !== "action") return { uuid: doc.uuid, name: doc.name, cost: "Passive", fq: "", fqWord: "" };
+  const aps = [...new Set((s.versions ?? []).map(v => Number(v.ap) || 0))].sort((a, b) => a - b);
+  const fq = info.frequency && !["none", ""].includes(info.frequency) ? info.frequency : "";
+  return { uuid: doc.uuid, name: doc.name, cost: costWords(aps.map(a => `${a}${s.reaction ? "R" : " AP"}`)), fq, fqWord: fq ? (TWOD12.frequencies[fq] ?? "") : "" };
 }

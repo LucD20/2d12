@@ -297,7 +297,7 @@ export function rulesOfKind(actor, kind, opts = {}) {
  * One entry an Action, whatever offers it: [{ key, uuid, name, causes: [{ name, kind }] }], in the order first offered. Pure over the actor.
  */
 export const causeName = e => String(e?.name ?? "").replace(/^\s*Effect:\s*/i, "").replace(/\s*\([^)]*\)\s*$/, "").trim();
-const causeKind = e => (e?.passive ? ({ feature: "Feature", talent: "Talent", action: "Action", species: "Species", weapon: "Weapon", armor: "Armor", gear: "Gear" }[e.itemType] ?? "Feature")
+const causeKind = e => (e?.passive ? ({ feature: "Feature", talent: "Talent", action: "Action", folk: "Folk", weapon: "Weapon", armor: "Armor", gear: "Gear" }[e.itemType] ?? "Feature")
   : (e?.statuses?.size || flagOf(e, "source")?.isCondition || e?.system?.isCondition ? "Condition" : "Effect"));
 export function offersOf(actor, opts = {}) {
   const out = new Map();

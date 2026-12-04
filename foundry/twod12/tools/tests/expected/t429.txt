@@ -1,0 +1,20 @@
+--- the Check
+orc (Survival): Survival Mind Check +3 (skill survival 1, mind) vs DC 13
+two skills (Religion, Arcana) the best: Arcana Mind Check +5 (skill arcana 3, mind) vs DC 16 rare
+Instinct chosen: Arcana Instinct Check +4 (skill arcana 3, instinct) vs DC 13
+no skill: Mind Check +2 (skill none 0, mind) vs DC 13 | no target: Mind Check +2 (skill none 0, mind) vs DC 13
+higher Instinct: Survival Instinct Check +2 (skill survival 0, instinct) vs DC 14 | an unknown skill ignored: true
+--- the groups
+all: hurts, guard, weak, danger | Hurts and Guard known: weak, danger | no Danger left: hurts, guard
+Danger's order: Crack the Ground > Great Sweep > Hurled Goblin > Crushing Grip > Backhand | Crack the Ground used: Great Sweep
+kind: Orc Warrior | Goblin Sneak | key: orc-warrior
+Hurts: Resist 3 Psychic, Weak 3 Holy, Immune Cold | none: no Resistance, Weakness or Immunity
+Weak spot: Body DC 10
+--- the stat block, the book and Foundry
+Assess: Survival or Religion with Mind or Instinct, DC 16 (rare) | Common knowledge: Orcs fight harder once they bleed. || Assess: Mind or Instinct, DC 13
+skills: Athletics B/I, Survival B/I, Craft M/B, Medicine M/B, Intimidation A/B, Performance A/B, Perception M/I, Arcana M/I, Religion M/A, Persuasion M/A, Insight I/A, Stealth I/A
+book card: At-will instinct/mind/subtle Assess DC No effect. / You learn one group of your choice. / You learn two groups of your choice.
+Foundry: assess instinct/mind/subtle | groups: utility utility
+Chapter 6 shows it: true | Quick Study's box gone: true
+compendium lines: true true true true 4
+wiring: true true true true true

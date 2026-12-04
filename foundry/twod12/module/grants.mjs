@@ -92,16 +92,16 @@ async function grantWeapon(actor, weapon) {
   ui.notifications.info(`${weapon.name} added with ${n} action(s).`);
 }
 
-async function dropSpecies(actor, item) {
-  // v0.0.244: the Species window (specieswindow.mjs), in the class window's format: the two Attributes, the side of the bigger Health bonus, what it grants.
-  const { chooseSpecies } = await import("./specieswindow.mjs");
-  const res = await chooseSpecies({ item, actor, adding: true });
+async function dropFolk(actor, item) {
+  // v0.0.244: the Folk window (folkwindow.mjs), in the class window's format: the two Attributes, the side of the bigger Health bonus, what it grants.
+  const { chooseFolk } = await import("./folkwindow.mjs");
+  const res = await chooseFolk({ item, actor, adding: true });
   if (!res) return;
-  for (const old of actor.itemTypes.species) await old.delete();
+  for (const old of actor.itemTypes.folk) await old.delete();
   const d = copyData(item, { sourceUuid: item.uuid });
   d.system.chosen = res.chosen;
   await actor.createEmbeddedDocuments("Item", [d]);
-  if (actor.type === "character" && (actor.system.speciesHigh ?? "") !== res.side) await actor.update({ "system.speciesHigh": res.side });
+  if (actor.type === "character" && (actor.system.folkHigh ?? "") !== res.side) await actor.update({ "system.folkHigh": res.side });
 }
 
 async function dropClass(actor, item) {
@@ -125,7 +125,7 @@ export async function grantTalent(actor, talent, slot = "", extra = {}, preset =
 
 export async function handleDrop(actor, item, { slot = "" } = {}) {
   switch (item.type) {
-    case "species": return dropSpecies(actor, item);
+    case "folk": return dropFolk(actor, item);
     case "class": return dropClass(actor, item);
     case "feature": return grantFeature(actor, item, "manual");
     case "talent": return grantTalent(actor, item, slot);

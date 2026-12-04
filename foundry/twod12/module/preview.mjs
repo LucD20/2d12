@@ -142,7 +142,7 @@ export const actionOnlyTalent = s => (s?.actions ?? []).filter(Boolean).length =
 export async function sendItemToChat(item, actor = null) {
   // v0.0.334 (Lucas: "sending a Feature to the chat is still sending the old card"): a Feature or a Talent goes as the new card (buildSoloCard)
   // v0.0.340 (Lucas: "Send to chat" on an Action still sent the old card): an Action goes as the new card too
-  // v0.0.439 (CARD-ONE step 7): a weapon its own card; every other kind (a Species, a Class too) the new card
+  // v0.0.439 (CARD-ONE step 7): a weapon its own card; every other kind (a Folk, a Class too) the new card
   const content = item.type === "weapon" ? await buildWeaponCard(item) : await (await import("./actioncard.mjs")).buildSoloCard(item, { actor });
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content });
 }

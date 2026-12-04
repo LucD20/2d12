@@ -29,7 +29,7 @@ export function rollLine(it, vs) {
   // "Body or Instinct" (the one used to roll) against "the same Attribute's DC"; Break Free's Check against the Action DC
   const ATTR = /^(Body|Mind|Appeal|Instinct)$/;
   const def = DEF[vs] ?? (ATTR.test(vs) ? `${vs} DC` : / or /.test(vs ?? "") && it.vs === "roll" ? "the same Attribute's DC" : vs);
-  return def ? { label: it.vs === "action" ? "Check" : "Attack", text: `${words.length ? `${words.join(" or ")} ` : ""}vs. ${def}` } : null;
+  return def ? { label: it.vs === "action" || it.vs === "assess" ? "Check" : "Attack",   /* v0.0.655: Assess */ text: `${words.length ? `${words.join(" or ")} ` : ""}vs. ${def}` } : null;
 }
 /** Pure: how a Version's three Tier texts are written: one line ("Tier 1 or 2" / "Tier 2 or 3" / "Tiers 1–3") or three. cells: [t1, t2, t3]. */
 export function tierLines(cells, save, noDamage, orTiers = "", written = "") {

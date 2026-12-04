@@ -72,6 +72,51 @@
   "after": [],
   "passive": true
  },
+ "Assess": {
+  "name": "Assess",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "You watch how it moves and remember what you've heard of its kind.",
+  "distance": null,
+  "area": null,
+  "target": "One creature you perceive",
+  "traits": [
+   "instinct",
+   "mind",
+   "subtle"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Special",
+    "text": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its Assess DC is 13, or 16 if it is marked rare."
+   },
+   {
+    "label": "Check",
+    "text": "Instinct or Mind vs. Assess DC"
+   },
+   {
+    "label": "Tier 1",
+    "text": "No effect."
+   },
+   {
+    "label": "Tier 2",
+    "text": "You learn one group of your choice."
+   },
+   {
+    "label": "Tier 3",
+    "text": "You learn two groups of your choice."
+   },
+   {
+    "label": "Special",
+    "text": "The groups: Hurts (its Resistances, Weaknesses and Immunities), Guard (its Armor Defense and Ward Defense), Weak spot (its lowest Attribute DC, which one and its number), Danger (one Action or Reaction it hasn't used yet: its strongest, an Encounter Action first, then the highest AP cost). A group already known can't be picked again (Danger gives the next card). What you learn holds for every creature of the same name in the encounter, and you tell the whole table."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Avenge Kin": {
   "name": "Avenge Kin",
   "ranks": null,

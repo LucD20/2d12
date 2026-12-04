@@ -19,7 +19,7 @@ for (const a of C.pcs) {
   const sys = { ...a.system, parent: actor, rallyUsed: 0, bodyWounds: 0, mindWounds: 0, exhausted: 0, bodyDamage: 0, mindDamage: 0, damage: {}, guard: 0 };
   try { Char.prototype.prepareDerivedData.call(sys); } catch (e) { console.log(a.name, "ERROR", e.message, e.stack.split("\n")[1]); }
   const s = sys;
-  console.log(`${a.token}: ${s.speciesName} ${s.className} L${s.level} stage ${s.stage} | attrs ${JSON.stringify(s.attributes)} | Vigor ${s.bdt} Resolve ${s.mdt} Health ${s.healthLine?.pool} | Rally ${s.rallyMax} (heal ${s.rallyHeal}) | Speed ${s.speed} move ${s.moveSpeed} | Weapon +${s.weaponMod} Power +${s.powerMod} Sig +${s.signatureMod} | AD ${s.armorDC} (${s.armorLabel}${s.armorUntrained ? ", UNTRAINED" : ""}) WD ${s.wardDC} | armor ${s.armorTraining} | steadiness ${s.steadiness} reach ${s.reach}`);
+  console.log(`${a.token}: ${s.folkName} ${s.className} L${s.level} stage ${s.stage} | attrs ${JSON.stringify(s.attributes)} | Vigor ${s.bdt} Resolve ${s.mdt} Health ${s.healthLine?.pool} | Rally ${s.rallyMax} (heal ${s.rallyHeal}) | Speed ${s.speed} move ${s.moveSpeed} | Weapon +${s.weaponMod} Power +${s.powerMod} Sig +${s.signatureMod} | AD ${s.armorDC} (${s.armorLabel}${s.armorUntrained ? ", UNTRAINED" : ""}) WD ${s.wardDC} | armor ${s.armorTraining} | steadiness ${s.steadiness} reach ${s.reach}`);
 }
 for (const a of C.pcs) {
   const names = t => a.items.filter(i => i.type === t).map(i => i.name);
