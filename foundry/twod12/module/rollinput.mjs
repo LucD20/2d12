@@ -151,6 +151,24 @@ export async function rollDialogInput(c) {
   try { hideDef = !game.user.isGM && game.settings.get("twod12", "hideEnemyDefenses") === true; designer = game.settings.get("twod12", "designerMode") === true; stats = game.settings.get("twod12", "rollDialogStats") ?? "all"; } catch (e) { /* settings not ready */ }
   const showStats = stats === "all" || (stats === "gm" && !!game.user?.isGM);
   if (hideDef && creatures.every(x => x.owned)) hideDef = false;   // your own creatures' Defenses are yours to see
+  // v0.0.650 (the roll dialog, option D, step 6): a Save Action: what each target's Save starts with before it rolls (inline.mjs saveStartMods, the
+  // one the Save card reads): its Attribute, its own Effects on a Save, Vulnerable and Cover from the area; the user's side is added in the dialog
+  let saveTargets = null;
+  if (c.saveAct) {
+    try {
+      const I = await import("./inline.mjs"), attr = it.vs && it.vs !== "roll" ? it.vs : "body";
+      const toks = c.multi ? (c.perT ?? []).map(p => ({ uuid: p.actorUuid, tk: p.token })) : c.targetToken?.actor ? [{ uuid: c.targetToken.actor.uuid, tk: c.targetToken }] : [];
+      const ex = I.saveAreaIds(toks.map(x => ({ uuid: x.tk?.document?.uuid ?? x.tk?.uuid })), actor.uuid), point = c.areaOutcome?.point ?? null;
+      saveTargets = {};
+      for (const { uuid, tk } of toks) {
+        const doc = tk?.document ?? tk, ta = doc?.actor;
+        if (!ta) continue;
+        const row = I.saveRowFor(doc, point, ex), m = I.saveStartMods(ta, { attr, traits: [] }, row, new Set(c.useTraits));
+        saveTargets[uuid] = { attr: TWOD12.attributes[attr] ?? attr, mod: Number(ta.system?.attributes?.[attr]) || 0,
+          mods: [...m.fx, ...m.extra].filter(x => x.match !== false && (x.boons || x.banes || x.favored || x.doomed)).map(x => ({ id: x.id, name: x.name, boons: Number(x.boons) || 0, banes: Number(x.banes) || 0, favored: !!x.favored, doomed: !!x.doomed, bb: x.bb ?? "", match: x.match !== false, why: x.naWhy || x.predicate || "", text: x.text ?? "" })) };
+      }
+    } catch (e) { console.warn("twod12 | the targets' Saves", e); saveTargets = null; }
+  }
   const rm = rollModes();
   const fl = TWOD12.frequencies?.[freq] ?? "";
   return {
@@ -163,7 +181,7 @@ export async function rollDialogInput(c) {
       noPlace: !(globalThis.canvas?.ready && globalThis.canvas?.grid?.isSquare) } : null,
     nonlethalAction: it.traits.has("nonlethal"), chips, creatures, hideDef, designer, canForce: !!game.user?.isGM, blocked, rollMode: rm.cur, rollModes: rm.list, showAvg: showStats, showOdds: showStats,
     // v0.0.293: a Save Action: the targets roll the Save named on its Vs. line against your DC (11 + your Modifier)
-    save: c.saveAct ? { label: vsText(it, { src, rolls: true }) || "Save", dc: saveDcOf(src, actor.system?.attributes) } : null,
+    save: c.saveAct ? { label: vsText(it, { src, rolls: true }) || "Save", dc: saveDcOf(src, actor.system?.attributes), targets: saveTargets } : null,
     setupPending: !!c.setupPending,
     notices: (c.notices ?? []).filter(n => !n.for || n.showInDialog).map(n => ({ text: n.text, why: n.why ?? "", active: !!n.active, tone: n.tone ?? "" }))
   };

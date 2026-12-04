@@ -1420,6 +1420,19 @@ export function saveExtraMods(cfg = {}, row = {}) {
   return out;
 }
 
+/**
+ * v0.0.650 (the roll dialog, option D, step 6): what a creature's Save starts with: its own Effects on a Save (modifierList with the Save's traits)
+ * and the card's row (Vulnerable, Cover from the area, the user's side in cfg). Read by the Save card's "Roll all" and by the roll dialog's "Their
+ * Saves" (rollinput.mjs, before the roll; the user's side is added there live), so the two can't disagree.
+ */
+export function saveStartMods(actor, cfg = {}, row = {}, fromSet = null) {
+  const traits = new Set([...(cfg.traits ?? []), cfg.attr, "__save"]);
+  return { traits, fx: modifierList(actor, traits, [], fromSet), extra: saveExtraMods(cfg, row) };
+}
+/** v0.0.650: a target's row for the dialog (saveRowMods, kept private as before). */
+export const saveRowFor = (tokenDoc, point, exclude = []) => saveRowMods(tokenDoc, point, exclude);
+export { areaIds as saveAreaIds };
+
 /** v0.0.556: Roll all pending owned targets on a Save card in one click (no N modal dialogs). */
 export async function saveRollAll(msg) {
   const st0 = msg.getFlag("twod12", "saveCard");
@@ -1427,7 +1440,6 @@ export async function saveRollAll(msg) {
   const cfg = st0.cfg, key = cfg.attr;
   const fromList = msg.getFlag?.("twod12", "action")?.traits ?? cfg.fromTraits ?? [];
   const fromSet = fromList.length ? new Set(fromList) : null;
-  const traits = new Set([...(cfg.traits ?? []), key, "__save"]);
   const allRolls = [];
   let rolledAny = false;
   for (let idx = 0; idx < st0.rows.length; idx++) {
@@ -1439,8 +1451,7 @@ export async function saveRollAll(msg) {
     rolledAny = true;
     const mod = actor.system.attributes[key] ?? 0;
     const doomed = unconsciousDoom(actor, key, "Save");
-    const extraMods = saveExtraMods(cfg, row);
-    const fxList = modifierList(actor, traits, [], fromSet);
+    const { fx: fxList, extra: extraMods } = saveStartMods(actor, cfg, row, fromSet);   // v0.0.650: the one the roll dialog reads too
     const fxm = resolveModifiers(actor, [...fxList, ...extraMods].filter(x => x.match).map(x => x.id), extraMods);
     const isDoom = !!(doomed || fxm.doomed);
     const stSrc = stateSources(fxm.favored ? (fxm.favBy ?? []) : [], isDoom ? [...(fxm.doomBy ?? []), ...(doomed ? [doomStatus(actor) || "Unconscious"] : [])] : []);

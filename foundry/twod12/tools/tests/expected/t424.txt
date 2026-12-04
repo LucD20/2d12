@@ -1,0 +1,9 @@
+as it opens: orc 1/1/ card 1/1/ | gob 2/0/ card 2/0/ | equal: true
+3 Banes by hand: orc 4/1/ card 4/1/ | gob 5/0/ card 5/0/ | equal: true
+Doomed by hand: orc 1/1/favored card 1/1/favored | gob 2/0/favored card 2/0/favored | equal: true
+Nonlethal switched: orc 2/1/ card 2/1/ | gob 3/0/ card 3/0/ | equal: true
+2 Boons (they don't count): orc 0/1/ card 0/1/ | gob 1/0/ card 1/0/ | equal: true
+Their Saves: Orc Warrior: Body +2, 3 Boons − 1 Bane · Goblin Sneak: Body +1, 4 Boons − 0 Banes
+  Orc Warrior [Body +2 vs DC 14]: +2 Body | ▲3 Your Banes, turned around | ▼1 Vulnerable 1
+  Goblin Sneak [Body +1 vs DC 14]: +1 Body | ▲3 Your Banes, turned around | ▲1 Low cover
+Roll all reads saveStartMods: true | rollinput too: true

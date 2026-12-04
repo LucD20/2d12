@@ -36,6 +36,11 @@ Expect: The Charge's box shows its title with "3 to 4 sq., then 1A", then the ta
 
 ## The roll dialog
 
+### rd-save-targets · v0.0.650 · A Save Action shows each target's Save
+Rev: 1
+Do: With **Kaela (level 1)**, Exhausted 1, open Blood Bloom on an **Orc Warrior** (Vulnerable 1) and a **Goblin Sneak** behind Low cover from the area's center. Open "Their Saves"; then press Use and roll each Save.
+Expect: A block for each: its Body Save and DC, "▲1 Your Banes, turned around" (from Kaela's Exhausted Bane), the orc's "▼1 Vulnerable 1" and the goblin's "▲1 Low cover". Each Save window starts with the same Boons and Banes.
+
 ### rd-why-not · v0.0.649 · An Effect that doesn't apply says why
 Rev: 1
 Do: With **Aveline (level 1)** Daunted of an **Ogre Chieftain** standing where she can't see it, open Smite on an **Orc Warrior** and open "The roll". Then move the Ogre Chieftain into sight and press Target.

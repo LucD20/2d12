@@ -109,6 +109,7 @@ export function tally(chips, st) {
   const t = { boons: 0, banes: 0, flat: 0, fav: false, doom: false, emp: 0, enf: 0, boonSrc: [], baneSrc: [], flatSrc: [], favBy: [], doomBy: [], empSrc: [], enfSrc: [] };
   for (const c of chips) {
     if (!chipOn(c, st)) continue;
+    if (c.special === "nl" && c.row === "damage") continue;   // v0.0.650: a Save Action's Nonlethal switch is a Boon on the targets' Saves, never the user's own (actions.mjs: cfg.nlSwitched)
     const n = Number(c.n) || 0, name = c.manual ? "Situational" : c.label;
     if (c.kind === "boon") t.boonSrc.push({ name, n, scope: c.scope ?? "shared", bb: c.bb ?? "" });
     else if (c.kind === "bane") t.baneSrc.push({ name, n, scope: c.scope ?? "shared", bb: c.bb ?? "" });
@@ -596,6 +597,32 @@ export const saveTranslation = dl => {
 };
 /* ------------------------------------------------------------------ the ledger (v0.0.647, option D, step 3) */
 /**
+ * v0.0.650 (step 6): one target's Save as it will start: { attr, mod, boons, banes, favored, doomed, lines, sum }. Your side as actions.mjs puts it in
+ * the Save card's cfg (calc.mjs saveTurned: the Banes you have left, your Doomed; the Nonlethal switch's Boon), then the target's own (rollinput.mjs,
+ * from inline.mjs saveStartMods: its Effects on a Save, Vulnerable, Cover). The Boons and Banes after their names' limits (bbCount).
+ */
+export function theirSave(inp, st, uuid) {
+  const T = inp.save?.targets?.[uuid] ?? { attr: String(inp.save?.label ?? "Save").replace(/\s*Save$/i, ""), mod: 0, mods: [] };
+  const dl = diceLine(inp, st), you = saveTurned(dl.boons ?? 0, dl.banes ?? 0, dl.state === "favored", dl.state === "doomed");
+  const nl = chipsOf(inp, st, "shared").some(c => c.special === "nl" && chipOn(c, st));
+  const name = inp.creatures?.find(c => c.uuid === uuid)?.name ?? "it";
+  const src = [], lines = [{ id: `sv:${uuid}:attr`, state: "fixed", amount: `${T.mod < 0 ? "−" : "+"}${Math.abs(T.mod)}`, cls: "", name: T.attr, where: `${name}'s`, lasts: "", text: "" }];
+  if (nl) { src.push({ boons: 1 }); lines.push({ id: `sv:${uuid}:nl`, state: "fixed", amount: "▲1", cls: "up", name: "Nonlethal", where: "your choice", lasts: "", text: "You switched the damage: every creature gains 1 Boon on its Save." }); }
+  if (you.boons) { src.push({ boons: you.boons }); lines.push({ id: `sv:${uuid}:ub`, state: "fixed", amount: `▲${you.boons}`, cls: "up", name: "Your Banes, turned around", where: "your side", lasts: "", text: "Each Bane you have left gives every target 1 Boon on its Save." }); }
+  let fav = you.favored, doom = false;
+  if (you.favored) lines.push({ id: `sv:${uuid}:ud`, state: "fixed", amount: "Favored", cls: "up", name: "Your roll would be Doomed", where: "your side", lasts: "", text: "If your roll would be Doomed, their Saves are Favored." });
+  for (const m of T.mods ?? []) {
+    if (m.favored && !m.boons && !m.banes) fav = true;
+    if (m.doomed && !m.boons && !m.banes) doom = true;
+    if (m.boons || m.banes) src.push({ boons: m.boons, banes: m.banes, bb: m.bb });
+    const amt = m.boons ? [`▲${m.boons}`, "up"] : m.banes ? [`▼${m.banes}`, "down"] : m.favored ? ["Favored", "up"] : ["Doomed", "down"];
+    lines.push({ id: `sv:${uuid}:${m.id}`, state: "fixed", amount: amt[0], cls: amt[1], name: m.name, where: `on ${name}`, lasts: "", text: m.text || m.why || "" });
+  }
+  const n = bbCount(src), r = bbResolve(n.boons, n.banes, fav, doom);
+  const sum = [`${T.attr} ${T.mod < 0 ? "−" : "+"}${Math.abs(T.mod)}`, n.boons || n.banes ? `${plural(n.boons, "Boon")} − ${plural(n.banes, "Bane")}` : "", r.cancel ? "Favored and Doomed cancel" : r.state === "favored" ? "Favored" : r.state === "doomed" ? "Doomed" : ""].filter(Boolean).join(", ");
+  return { attr: T.attr, mod: T.mod, boons: n.boons, banes: n.banes, favored: fav, doomed: doom, state: r.state, add: r.add, lines, sum };
+}
+/**
  * Lucas, 2026-12-04 ("All default, go"): the chips, the "+N off" drawer and the creature lines are gone; the roll's sources are lines under groups
  * that fold (all folded at first), a line a rule: a tick, what it adds, its name, where it sits and how long it lasts, then its own sentence. Five
  * states: On, Off, Your choice (a price the player may pay), Doesn't apply (with the reason), Counted for less (a name past its limit, Favored and
@@ -669,12 +696,16 @@ export function ledger(inp, st) {
   else out.push({ id: "roll", title: "The roll", openText: `${dice} ${sgn(Number(inp.roll?.mod) || 0)} ${inp.roll?.name ?? ""}${multi ? ", on every target" : single && !["none", "self"].includes(single.uuid) ? `, against ${single.name}` : ""}`,
     foldText: `${multi ? "on every target: " : ""}${bbShort(k)}`, add: addRow(st, "shared", multi ? ["boon", "bane", "plus", "minus"] : ["boon", "bane", "fav", "doom", "plus", "minus"]), lines: rollLines });
   const named = live.filter(c => !["none", "self"].includes(c.uuid));
-  if (multi && named.length) {
+  if (multi && named.length && !save) {
     const subs = named.map(c => { const mine = chipsOf(inp, st, c.uuid), lc = lessOf([...shared, ...mine], st);
       return { uuid: c.uuid, name: c.name, img: c.img ?? "", def: save ? `${inp.save.label} ${inp.save.dc}` : inp.hideDef ? c.def : `${c.def} ${c.dc}`, add: addRow(st, c.uuid, ["boon", "bane", "fav", "doom"]), lines: mine.filter(rollOk).map(x => lineOf(x, st, lc, save)), fold: `${c.name}: ${bbShort(creatureCalc(inp, st, c.uuid))}` }; });
     out.push({ id: "each", title: save ? "Their Saves" : "Each target", openText: save ? `each rolls ${inp.save.label} against ${inp.save.dc}` : "what only counts against it", foldText: subs.map(s => s.fold).join(" · "), lines: [], subs });
-  } else if (save && named.length) out.push({ id: "each", title: "Their Saves", openText: "", foldText: named.map(c => `${c.name}: ${inp.save.label} ${inp.save.dc}`).join(" · "), lines: [],
-    subs: named.map(c => ({ uuid: c.uuid, name: c.name, img: c.img ?? "", def: `${inp.save.label} ${inp.save.dc}`, lines: [] })) });
+  } else if (save && named.length) {
+    // v0.0.650 (step 6): each target's Save before it rolls: its Attribute, what your side gives it, its own Effects, Vulnerable and Cover
+    const subs = named.map(c => { const t = theirSave(inp, st, c.uuid);
+      return { uuid: c.uuid, name: c.name, img: c.img ?? "", def: `${t.attr} ${t.mod < 0 ? "−" : "+"}${Math.abs(t.mod)} vs DC ${inp.save.dc}`, lines: t.lines, fold: `${c.name}: ${t.sum}` }; });
+    out.push({ id: "each", title: "Their Saves", openText: `each rolls ${inp.save.label} against ${inp.save.dc}`, foldText: subs.map(x => x.fold).join(" · "), lines: [], subs });
+  }
   const dmg = all.filter(inDamage).map(c => lineOf(c, st, less, save)), emp = !!st.manual?.shared?.emp;
   // v0.0.648 (step 4): a dice rule that really changes the dice here (actions.mjs partsFor compares them): a fixed line, and a tag on its Tiers
   const by = v?.diceBy;
