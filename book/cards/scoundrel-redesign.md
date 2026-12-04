@@ -58,8 +58,10 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S1c | **The engine's dice are [R] Psychic:** each Boon given up deals [R] 1d4! Ps more (not the weapon's Vigor subtype). The cut is ordinary; the damage it adds is to the foe's nerve. The Scoundrel's [Weapon] Actions so deal two pools, as Smite does ([V] and [R]); the engine's dice drive a foe toward **Strained**, which the class's Strained lines read. | "I think scouldrels extra damage should be [R] psychic as well" |
 | S4a | **The Power Basic attack: a word that opens a gap** (way A). The card: **Needling Word**, below. | "Power: A" |
 | S4b | **Every card has Bloodied or Strained entries where they fit** (a reminder of the class rule: the other classes' cards carry them; Chapter 2, Effect Timing: written above the Tiers, the target must already be Bloodied or Strained; after them, it counts once the damage lands). | "And remember, cards should have some strained/bloodied entries." |
-| S4c | **The line on the Basic Attack: kick them while they're down** (way A). Sketch: **Low Blow** (Scoundrel Feature, Passive): "Your [[Basic Attack]] gains, above its Attack line: **Bloodied or Strained:** Dirty Fighting works on this Action even if you have used it this turn." Flavor: "Once they stagger, you stop pretending this is a fair fight." | "A" |
+| S4c | **The line on the Basic Attack: kick them while they're down** (way A). Sketch: **Low Blow** (Scoundrel Feature, Passive), limited by S4e Flavor: "Once they stagger, you stop pretending this is a fair fight." | "A" |
 | S4d | **Needling Word drops [Ranged]** (no Special line; no new trait) and **rolls against the target's Appeal DC** instead of its Ward Defense: "Power vs. Appeal". | "Needling word: Drop it. Also, we might have been underusing a interesting mechanic: why not target the target's Appeal DC with it instead?" |
+| S4e | **Low Blow is limited:** once per creature, at most twice a turn. The line: "**Bloodied or Strained:** you can use Dirty Fighting a second time this turn on this Action, if its target isn't the creature you used it on first." (Dirty Fighting's own once a turn plus this second use: twice at most, never twice on one creature.) | "I think we should limit of once per creature, twice at most per turn. THe way its written, it feels like it can be used non stop." |
+| S5a | **The Hallmark Actions' brief:** the Scoundrel is an annoying foe that makes the enemy angry and distracted, not a slip-and-strike skirmisher (B "stay or slip" set aside). | "Scoundrel in my eyes is more like an annoying foe than a quick slip and attack, one that makes you agry, distracted." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -220,3 +222,30 @@ The card with it: traits **Power, Strike, Scoundrel**; no Special line.
 - **The numbers at level 1** [judgment]: the Bestiary's creatures choose each Attribute from −1 to +3, usually +3 or +4 in all, so most Appeal DCs are 10 to 12 (the Goblin Sneak 10, the Wolf, the Grave Wisp 11, the Orc Warrior and the Ogre Chieftain 12) against Ward Defenses of 12 to 14 (the Standard's 13). At Power +1: vs. Ward Defense 13, a Tier 2 or 3 (the Boon) 65% and 4.9 damage; vs. Appeal DC 11, 78% and 5.5. **A little better at Stage 0: about +10% on the Boon, +0.5 damage**; no dice changed.
 - **The risk to watch, at later Stages:** a PC's Power Modifier grows (to +4), a Ward Defense grows with the creature's Power Modifier, but an Attribute DC grows only by Stage increases (Chapter 5; Skills' "Saves and Stage increases"). Unless the Bestiary's higher-Stage creatures raise their Attributes (open: `bestiary-design.md`, "Not rebuilt yet: the numbers of Stages 1, 2 and 3 (their Attributes' range ...)"), an attack against an Attribute DC gets easier each Stage. To settle with Stage 1's numbers, not now.
 - **Lucas's wider point ("we might have been underusing"):** other Actions could target an Attribute DC the same way (a Power attack vs. Body to knock back, vs. Mind for an illusion). Not taken up for other classes; noted here.
+
+## S5: the Hallmark Actions (brief decided, S5a; the pairing open)
+
+Lucas: "an annoying foe [...] one that makes you agry, distracted." Two shapes of one role (rule 19: a pair differs in shape, not in role, the same size), each putting its debuff on Tier 3 (or 2 and 3) so keeping Boons buys it (S1's finding), each with a Bloodied or Strained line (S4b).
+
+**Claude's pairing: Anger or Distraction.**
+- **Anger (it wants you):** the foe's attention is dragged to the Scoundrel; it is Taunted by you, and its anger makes it careless against you. The frontline answer to playtest 25 (the Orcs went past everyone to the Archer).
+- **Distraction (it loses its grip):** the foe stops watching the fight; it can't react, or can't use its best move, and its allies' plan falls apart. The party gains, not only the Scoundrel. A first use for the research's "which Actions" lever (`research/conditions-coverage.md`, candidate 1) if Lucas takes it.
+
+**Every candidate the rules offer for an annoying foe, with Claude's reading:**
+
+| Candidate (Chapter 8 and the rest) | Anger | Distraction | Note |
+|---|---|---|---|
+| Taunted (by you) | yes, the core | | its Actions against others take 1 Bane |
+| Staggered (no Reactions) | | yes | allies move and cast past it freely |
+| Pressed N (Pressure Banes on its Strikes) | | yes | weaker than Taunted, but against everyone |
+| A Bane on its next attack against you | yes, its rider | | careless anger; it protects the Scoundrel (S0c) |
+| Pulled toward you (forced movement) | yes | | it lunges at the one jeering |
+| Dazed N (AP lost) | | possible | strong; Encounter-sized, not a Hallmark |
+| "Which Actions" (not in the book) | | possible | needs the rule first (research candidate 1) |
+| Vulnerable N | | | Demoralize's; Boons for everyone |
+| Daunted of you | no | | it pushes the foe away from a frontliner |
+| Hindered, Slowed, Immobilized | | | movement locks: off the brief ("didn't fit") |
+| Prone, Grabbed | | | Trip's and a grab's; not "annoying" |
+| Blinded, Half-Blinded | | possible | sand in the eyes; strong, a later card |
+| Sickened | | | Saves only; off the brief |
+| Guard, Boons for allies | | possible | a Distraction's rider: allies gain from its lapse |

@@ -2,6 +2,20 @@
 
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
+## ATTACKS AGAINST AN ATTRIBUTE DC, NOT ONLY A DEFENSE (Lucas, 2026-12-04, on the Scoundrel's Needling Word: "we might have been underusing a interesting mechanic: why not target the target's Appeal DC"; then "i feel the archer's power could target instinct instead too. We have been sleeping on this I would say.")
+
+- [x] **(the Scoundrel's record, 2026-12-04, S4d)** Needling Word rolls Power vs. Appeal. Written as a rule of card-making in `book/cards/creating-features.md`, "Which Defense a card targets".
+- [ ] **The Archer's Harrying Shot vs. Instinct** instead of Ward Defense ("a shot meant to rattle, close enough that they flinch"): open, Lucas's "could". A book and card change (`cards/stage0/archer.json`, Chapter 13) and Foundry's card; not applied until he says so.
+- [ ] **The Stage risk:** a Power or Arms Modifier grows to +4, an Attribute DC only by Stage increases; the Bestiary's later Stages must raise creatures' Attributes or these attacks get easier each Stage (`bestiary-design.md`, "Not rebuilt yet").
+
+## CONDITIONS: THE RESEARCH AND LUCAS'S ANSWERS (2026-12-04; `research/conditions-coverage.md`)
+
+- [ ] **Deafened, or a lost voice** (Lucas: "This is a good one"): open, to draft. In 2d12 Hearing is what makes an unseen creature Hidden rather than Unsensed, and [Incanted] needs a voice.
+- [ ] **A limit on which Actions a creature can use** (the research's first candidate): Lucas asked for examples (given 2026-12-04); open.
+- [x] **Not a gap: a Save Action user's debuffs.** Lucas: "Doesnt it apply to the save roll?" Yes: Chapter 1, Save Actions, "your own Banes do, turned around" (each Bane left gives every target 1 Boon; a Doomed roll makes their Saves Favored). Pressed, Daunted, Taunted and Blinded already reach a Save Action user.
+- [ ] **A Mind and Appeal twin of Sickened:** open (Lucas asked what Sickened does).
+- [x] **Left out (Lucas):** a cost on acting, Draw Steel's Bleeding ("it kinda overlaps" Lingering); healing lowered or blocked ("better leave it out").
+
 ## A REACTION TO YOUR OWN FALL IS AN INTERRUPT (Lucas, 2026-12-03, the checklist on v0.0.638: "dying flare has to be an interrupt, otherwise it dies before it cant use actions, a dead creature cant use actions at all"; the book and Foundry v0.0.639)
 - [x] **(the book: Chapter 2, Reactions, "Your own fall" and Lonny's example; Chapter 14, Dying Flare "Interrupt: the wisp's damage would reach its Health Pool"; Foundry v0.0.639, the wisp's card on the moment `selfDown`)** A creature that is dead or Unconscious can't use Actions, Reactions included, so a Reaction to its own fall is an Interrupt: it happens while the creature still stands, then the damage lands and it goes Down. Reverses 2026-11-27's "Trigger: the wisp's damage reaches its Health Pool".
 - [x] **(Lucas, 2026-12-03: "The killing blow should land anyway. Exception of the rule so it should be noted down in the Dying Flare"; the book: Chapter 14, Dying Flare's Special; Foundry v0.0.640, the Reaction's Damage setting "lands")** If the Flare takes the attacker Down first, the damage that triggered it still lands: an exception to Chapter 2's "then the Action goes on with what it has left, if it still can", written on the card.
