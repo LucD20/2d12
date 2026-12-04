@@ -129,12 +129,13 @@ export async function improve(pairs, why) {
 /**
  * v0.0.525 (B2-030): Point Out's result: each ally (observer) perceives the target 1 step better, whatever made it Unsensed (Hide, Darkness, a wall),
  * never better than the creature that pointed it out perceives it (pointOutStep). An Unsensed for another reason is kept on the target as
- * twod12.pointedOut = { <observer token id>: { x, y } } (senses.mjs perceive: Hidden at least, until the target uses Hide again: v0.0.526).
+ * twod12.pointedOut = { <observer token id>: { x, y, fx } } (senses.mjs perceive: Hidden at least until the target leaves its square, uses Hide,
+ * or becomes Unsensed to that ally through a newer effect: v0.0.666).
  */
 export async function pointOut(hiderUuid, observers, pointerTok, why) {
   let hider = null, hiderTok = null; try { const d = await fromUuid(hiderUuid); hider = d?.actor ?? d ?? null; hiderTok = d?.object ?? tokenOf(hider); } catch (e) { hider = null; }
   if (!hider?.getFlag || !hiderTok) return 0;
-  const { perceive } = await import("./senses.mjs"), { coverBetween } = await import("./cover.mjs");
+  const { perceive, unsensingFx } = await import("./senses.mjs"), { coverBetween } = await import("./cover.mjs");
   const loe = (a, b) => !coverBetween(a, b)?.noLoE;
   const mine = pointerTok ? perceive(pointerTok, hiderTok, { loe: loe(pointerTok, hiderTok) }).level : "clear";
   const map = hideMap(hider), floors = foundry.utils.deepClone(hider.getFlag(F, "pointedOut") ?? {}), lines = [];
@@ -142,7 +143,8 @@ export async function pointOut(hiderUuid, observers, pointerTok, why) {
     const r = pointOutStep({ hide: hideStateOf(map, o.id), senses: perceive(o, hiderTok, { loe: loe(o, hiderTok), noHide: true }).level, mine });
     if (!r.changed) continue;
     map[o.id] = r.hide;
-    if (r.floor) floors[o.id] = { x: hiderTok.document?.x, y: hiderTok.document?.y };
+    // v0.0.666: kept with the square and the Unsensed effects there are now (senses.mjs pointedOutHolds: a newer one ends it)
+    if (r.floor) floors[o.id] = { x: hiderTok.document?.x, y: hiderTok.document?.y, fx: unsensingFx(o.actor, hider) };
     lines.push([o.name, hider.name, r.floor || r.hide ? "as Hidden (was Unsensed)" : "with its own senses again"]);
   }
   if (!lines.length) return 0;
@@ -181,7 +183,13 @@ export function registerHide() {
     clearTimeout(pending);
     pending = setTimeout(() => { for (const t of canvas.tokens?.placeables ?? []) if (t.actor?.getFlag?.(F, "hide")) reviewHide(t.actor).catch(e => console.warn("twod12 | Hide", e)); }, 300);
   };
-  Hooks.on("updateToken", (doc, ch) => { if ("x" in (ch ?? {}) || "y" in (ch ?? {})) reviewAll(); });
+  Hooks.on("updateToken", (doc, ch) => {
+    if (!("x" in (ch ?? {}) || "y" in (ch ?? {}))) return;
+    reviewAll();
+    // v0.0.666 (book, Chapter 3: Point Out's Hidden lasts "until the target leaves its square"): what Point Out gave against it ends when it moves
+    const a = doc?.actor;
+    if (game.user?.isActiveGM && a?.getFlag?.(F, "pointedOut")) a.unsetFlag(F, "pointedOut").catch(() => {});
+  });
   Hooks.on("combatTurnChange", (combat, prior) => {
     if (!game.user?.isActiveGM) return;
     const was = combat?.combatants?.get?.(prior?.combatantId);

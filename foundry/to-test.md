@@ -90,6 +90,11 @@ Expect: The compendium holds the Dwarf, the Elf and the Human; nowhere does a sh
 
 ## Hiding
 
+### pointout-ends · v0.0.666 · What Point Out gave ends when the target moves
+Rev: 1
+Do: In a new world, put **Sylwen** and **Durgan** on the map with an **Orc Warrior** in Darkness 6 squares from them (Sylwen perceives it, Durgan doesn't: give Durgan the Blinded status if they both see it). As Sylwen, use Point Out on the Orc for Durgan (Tier 2). Then give Durgan the Blinded status (if he didn't have it) and check Durgan's view; remove it, Point Out again, then move the Orc one square.
+Expect: After Point Out, Durgan perceives the Orc as Hidden (the ripple; a "Pointed out" row in the Orc's Hiding entry). A Blinded status added after it ends it (Durgan no longer has the ripple from Point Out). After the second Point Out, the Orc's move ends it too: the "Pointed out" row is gone.
+
 ## The HUD
 
 ## Starting a combat

@@ -1,6 +1,6 @@
 # twod12 (Foundry V14): what is left
 
-Current version: **v0.0.665** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.666** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtest 24's fixes and the cards of 2026-12-02; v0.0.614 to v0.0.630: Lucas's checklists (v0.0.616, pack 614: the checklist on v0.0.615, C1 to C22; v0.0.617: the checklist on v0.0.616); v0.0.612 merged the Sorcerer line and the Effects Unification line: the sections below). Tests: `node tools/tests/run.mjs` (392 tests, see the README; the next new test is t407). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 ## LUCAS'S NOTES AFTER THE CHECKLIST ON v0.0.653 (2026-12-04; 5 passed, 2 notes)
@@ -74,7 +74,7 @@ Lucas's answers (2026-12-04, all the plan's defaults): `checkwindow.mjs` later, 
 
 ## POINT OUT'S DURATION (2026-12-04; the book: Chapter 3 "Finding a hidden creature")
 
-- [ ] Point Out: Hidden by Hide → the ally's own senses (Hide ends for it); Unsensed for another reason → Hidden while the target stays in its square (built), and also ended when the target uses Hide or becomes Unsensed to that ally through a newer effect (`hide.mjs pointOut`). Sharp Eyes follows the same.
+- [x] **(v0.0.666: `senses.mjs pointedOutHolds(entry, now)` / `unsensingFx`, `hide.mjs pointOut` keeps the square and the Unsensed effects, a move clears it; t323)** Point Out: Hidden by Hide → the ally's own senses (Hide ends for it); Unsensed for another reason → Hidden while the target stays in its square (built), and also ended when the target uses Hide or becomes Unsensed to that ally through a newer effect (`hide.mjs pointOut`). Sharp Eyes follows the same.
 
 ## LINKED ACTIONS' NOTATION (2026-12-04; the book: Chapter 2 "Linked Actions"; `book/rules-backlog.md`, same name)
 
