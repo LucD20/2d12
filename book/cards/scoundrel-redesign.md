@@ -51,6 +51,7 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S0a | **The class:** a frontline, skill-monkey class of the "Rogue family"; named the Scoundrel; its own side is social. The Rogue (traps and gadgets, mid-line) is a later class. | "social for scoundrel if it fits the name" |
 | S0b | **Its shape:** more skills, a bit less raw damage, damage that stacks through Boons. | "more skills, a bit less raw damage and needs to stack damage through boons" |
 | S0c | **Armor and defense:** Armor Training Medium; the armor rules stay as they are (no class AD, no points bought into AD or WD); the Scoundrel survives through its cards: a dodge that halves, debuffs on the attacker, Evade, maybe depth (Health or Rally). Nothing of its defense switches off when it is hit. | "Yes, begin" (to keep the armor rules and give its defense to its cards) |
+| S1 | **The engine: way C, trade Boons for dice.** Before you roll, you may give up any of your Boons: each one you give up is not added to the total and becomes +1d6! damage on a Tier 2 or 3, once a turn. Claude's five defaults stand until he changes one: once a turn; only on a Tier 2 or 3; only Boons that count after the limits and cancelling can be given up (2 Boons and 1 Bane leave 1 to give up); [Weapon] Actions only; the die explodes. | "I really like C, very tactical" |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -70,7 +71,7 @@ The charter's sections 1 to 5 were archived on 2026-12-04 (`archive/old-notes/cl
 
 ## The order of the decisions
 
-1. **S1: the engine** (how Boons become damage). **Open now.** Taken before the numbers, as the Sorcerer's Fireblood was, because "a bit less raw damage" is measured against what the engine adds [Claude's order, to revert].
+1. **S1: the engine** (how Boons become damage). **Decided: C.** Taken before the numbers, as the Sorcerer's Fireblood was, because "a bit less raw damage" is measured against what the engine adds [Claude's order, to revert].
 2. S2: the numbers (Attributes, Health, Rally, Speed, Modifiers, Mastery, Armor Training Medium, the skill points of K3).
 3. S3: the two Features (the engine is one; the other).
 4. S4: the two Basic attack cards.
@@ -79,7 +80,7 @@ The charter's sections 1 to 5 were archived on 2026-12-04 (`archive/old-notes/cl
 7. S7: the Escalation hook. S8: the Encounter Picks (two).
 8. S9: the skills side (K3's 5 and 2; more Skill Talents: talents-design) and the weapons (only the Arming Sword is designed; the Dagger is a placeholder; a light blades group may be needed, the bows' way).
 
-## S1: the engine (open)
+## S1: the engine (decided 2026-12-04: C)
 
 **The question:** how does a Boon on the Scoundrel's attack become damage?
 
@@ -117,3 +118,30 @@ A Boon alone adds about 0.4 damage to this hit; the engine makes each one worth 
 **Details that come with A or C, Claude's defaults to revert:** once a turn (a turn, not a round: it never fires on a Reaction outside its own turn unless a card says so); only on a Tier 2 or 3 (a Tier 1 keeps the Basic Attack's [Mod]); only Boons that count (after the limits and cancelling: Banes are the enemy's answer); [Weapon] Actions only (not a Save Action, which takes no Boons of its own); the die explodes like the weapon's.
 
 **Not priced yet:** how often the Scoundrel has 1, 2 or more Boons (it depends on S5's cards and the party); the SIM has no Boon source but Flanking [not priced].
+
+**What C does to the numbers** (Claude's calculation [judgment], the same sword, Arms +2, AD 13; each Boon given up is +1d6!, about 4):
+
+| Boons | Keep all | Give up 1 | Give up 2 | Give up 3 | Give up 4 |
+|---:|---|---|---|---|---|
+| 1 | 78% hit, 7.3 | 72%, 9.8 | | | |
+| 2 | 83%, 7.7 | 78%, 10.4 | 72%, 12.6 | | |
+| 3 | 87%, 8.1 | 83%, 11.1 | 78%, 13.5 | 72%, 15.5 | |
+| 4 | 92%, 8.5 | 87%, 11.6 | 83%, 14.4 | 78%, 16.6 | 72%, 18.4 |
+
+**The finding that shapes the next cards:** on damage alone, giving up every Boon always wins (a Boon kept is worth about 0.4, a Boon given up about 3). So C's decision is only real when **keeping a Boon buys something the dice don't**: a Tier 3 rider (the debuff that is also the Scoundrel's defense, S0c), the hit itself when a miss costs a turn's plan, a Tier 3 against a creature with high Armor Defense. **So S5's Hallmark Actions put their debuffs on Tier 3** (or Tier 2 and 3), and the class's turn becomes: "do I need the debuff on this foe, or the damage?" [Claude's conclusion, to confirm at S5]. A die smaller than d6! doesn't fix it (any die beats 0.4), so the die stays d6! [Claude's default].
+
+## S2: the numbers (open, Claude's defaults; Lucas answers by exception)
+
+| Line | Paladin / Archer / Sorcerer | **Scoundrel (default)** | Why | Other ways |
+|---|---|---|---|---|
+| Attributes | Body or Appeal +1, Mind or Instinct +1 / Body or Instinct +1, Mind or Appeal +1 / Appeal or Mind +1, Body or Instinct +1 | **Appeal or Instinct +1, Body or Mind +1** | social (Appeal) or dodging and senses (Instinct) first; the second pair lets a Strength Scoundrel exist (Body) | Appeal +1 fixed, any other +1 |
+| Health | 30 / 15; 24 / 12; 24 / 12 | **28 / 14** | a frontliner at AD 13 without a protector's tools; below the Paladin, above the back line | 24 / 12 with Rally 7 (all depth in Rally); 30 / 15 |
+| Rally | 6 / 5 / 5 | **6** | the research's "depth, not height": a bad roll costs a Rally Point, not the fight | 5 |
+| Speed Modifier | +0 / +1 / +0 | **+1** | "moving around, dodging" | +0, the speed in its cards |
+| Modifiers | +2 and +1, the player's choice (all three) | **the same** | the class's damage comes from the engine, not a bigger Modifier | |
+| Armor Training | Heavy / Light / Light | **Medium** (S0c) | | |
+| Starting Mastery | none / 5 with one Projectile weapon / none | **5 with one Melee weapon of your choice** | its tricks need one weapon it knows well, as the Archer's bow | none |
+| Skill points | 3 at level 1, 1 a raise (Skills K3) | **5 at level 1, 2 a raise** (K3's skill monkey) | "more skills" | |
+| Escalation hook | at level 2 | S7 | | |
+
+"A bit less raw damage" sits in its weapons and cards, not in these numbers: no Smite, a one-handed weapon (the free hand is the dirty trick's), and the engine's dice paid for by giving up accuracy [not priced until S5].

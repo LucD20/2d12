@@ -87,6 +87,7 @@ body{margin:0;overflow-x:clip}
 <p class="sub">The fourth playtest class: a frontliner who fights dirty, knows more skills than anyone, and turns every Boon into damage. Started 2026-12-04. The record: <code>book/cards/scoundrel-redesign.md</code>.</p>
 <nav>
   <a href="#need">What I need</a>
+  <a href="#numbers">S2: the numbers</a>
   <a href="#engine">S1: the engine</a>
   <a href="#math">What a Boon is worth</a>
   <a href="#others">Other candidates</a>
@@ -100,25 +101,42 @@ body{margin:0;overflow-x:clip}
 <h2>What I need from you now</h2>
 <div class="need">
 <ol>
-<li><strong>S1, the engine:</strong> A, B or C (below). My pick is A.</li>
-<li><strong>Its five defaults</strong>, if you take A or C: once a turn; only on a Tier 2 or 3; only the Boons that count after cancelling; [Weapon] Actions only; the die explodes. Say which to change.</li>
+<li><strong>S2, the numbers</strong> (next section): my defaults; say only what to change.</li>
+<li><strong>S1's five defaults</strong> stand unless you change one: once a turn; only on a Tier 2 or 3; only the Boons that count after cancelling can be given up; [Weapon] Actions only; the d6! explodes.</li>
 </ol>
 </div>
 </section>
 
+<section id="numbers">
+<h2>S2: the numbers, my defaults</h2>
+<div class="scroll"><table class="stack">
+<tr><th>Line</th><th>Scoundrel</th><th>Why</th><th>Or</th></tr>
+<tr><td>Attributes</td><td>Appeal or Instinct +1, Body or Mind +1</td><td>social or dodging first; Body lets a Strength Scoundrel exist</td><td>Appeal +1 fixed, any other +1</td></tr>
+<tr><td>Health</td><td>28 / 14</td><td>a frontliner at AD 13: below the Paladin's 30, above the back line's 24</td><td>24 / 12 with Rally 7; 30 / 15</td></tr>
+<tr><td>Rally</td><td>6</td><td>depth, not height: a bad roll costs a Rally Point, not the fight</td><td>5</td></tr>
+<tr><td>Speed Modifier</td><td>+1</td><td>"moving around, dodging"</td><td>+0, speed in its cards</td></tr>
+<tr><td>Modifiers</td><td>+2 and +1, your choice</td><td>as every class: its damage comes from the engine</td><td></td></tr>
+<tr><td>Armor Training</td><td>Medium</td><td>decided (S0c)</td><td></td></tr>
+<tr><td>Starting Mastery</td><td>5 with one Melee weapon</td><td>its tricks need one weapon it knows well</td><td>none</td></tr>
+<tr><td>Skill points</td><td>5 at level 1, 2 a raise</td><td>"more skills" (Skills K3)</td><td></td></tr>
+</table></div>
+<p class="small">"A bit less raw damage" sits in its weapons and cards: no Smite, a one-handed weapon (the free hand is the dirty trick's), and the engine's dice paid for with accuracy.</p>
+</section>
+
 <section id="engine">
-<h2>S1: how a Boon becomes damage</h2>
+<h2>S1: how a Boon becomes damage (decided: C)</h2>
+<p><span class="tag ok">Decided</span> "I really like C, very tactical." Before you roll, give up any of your Boons: each one becomes +1d6! damage on a Tier 2 or 3, once a turn.</p>
 <p>Your brief: "stack damage through boons and such (like famous sneak attack)". Every Boon is already +1 to the roll; the engine makes it count a second time, as damage. Allies feed it (Flanking, a Support Boon), and enemies answer with Banes, which cancel.</p>
 
-<div class="opt"><b>A</b><div><strong>A die for each Boon (my pick).</strong> Once a turn, when your [Weapon] Action gets a Tier 2 or 3, it deals +1d4! for each Boon that counts on the roll. Exactly what you asked for: it stacks, from one to four, and there is nothing new to track.</div></div>
+<div class="opt"><b>A</b><div><strong>A die for each Boon.</strong> Once a turn, when your [Weapon] Action gets a Tier 2 or 3, it deals +1d4! for each Boon that counts on the roll. Exactly what you asked for: it stacks, from one to four, and there is nothing new to track.</div></div>
 <div class="opt"><b>B</b><div><strong>A gate.</strong> Once a turn, a Tier 2 or 3 with at least 1 Boon deals a fixed +Xd6!. The simplest to run, as D&D's Sneak Attack. A second, third and fourth Boon add nothing: it does not stack.</div></div>
 <div class="opt"><b>C</b><div><strong>Trade Boons for dice.</strong> Before you roll, give up any of your Boons: each one is not added to the total and becomes +1d6! damage on a Tier 2 or 3 (once a turn). A choice on every attack, accuracy or damage: the most tactical, and one more step at the table.</div></div>
 
-<h3>Way A as a card (a sketch: the name and the words come later, at S3)</h3>
+<h3>Way C as a card (a sketch: the name and the words come at S3)</h3>
 <div class="hc">
   <div class="bar"><span>Dirty Fighting</span><span>Scoundrel Feature</span></div>
-  <div class="row fine">You strike where the foe is already hurting, already off balance, already looking the wrong way.</div>
-  <div class="row">Once a turn, when a [Weapon] Action of yours gets a Tier 2 or 3, it deals [V] 1d4! more for each Boon that counts on its roll.</div>
+  <div class="row fine">You stop aiming for the clean hit and go for the eyes, the knee, the gap in the mail.</div>
+  <div class="row">Once a turn, before you roll a [Weapon] Action, you can give up any of the Boons that count on it. Each Boon you give up is not added to the total, and the Action deals [V] 1d6! more on a Tier 2 or 3.</div>
 </div>
 </section>
 
@@ -133,6 +151,14 @@ body{margin:0;overflow-x:clip}
 <tr><td class="num">3</td><td>13% / 44% / 43%</td><td class="num">8.1</td><td class="num">+7.9</td><td class="num">16.0</td></tr>
 <tr><td class="num">4</td><td>8% / 42% / 49%</td><td class="num">8.5</td><td class="num">+11.0</td><td class="num">19.5</td></tr>
 </table></div>
+<h3>Way C in numbers: giving up every Boon always wins on damage</h3>
+<div class="scroll"><table>
+<tr><th class="num">Boons</th><th>Keep all</th><th>Give up 1</th><th>Give up 2</th><th>Give up 4</th></tr>
+<tr><td class="num">1</td><td>78% hit, 7.3</td><td>72%, 9.8</td><td></td><td></td></tr>
+<tr><td class="num">2</td><td>83%, 7.7</td><td>78%, 10.4</td><td>72%, 12.6</td><td></td></tr>
+<tr><td class="num">4</td><td>92%, 8.5</td><td>87%, 11.6</td><td>83%, 14.4</td><td>72%, 18.4</td></tr>
+</table></div>
+<p>So the choice is only real when a kept Boon buys what dice can't: <strong>a Tier 3 debuff</strong> (which is also the Scoundrel's defense), or the hit itself when a miss ruins the plan. The Hallmark Actions (S5) will put their debuffs on Tier 3, and the turn becomes "the debuff on this foe, or the damage?"</p>
 <p class="small">For scale: in playtest 25 the party dealt about 16 a PC turn. How often the Scoundrel has 1, 2 or more Boons depends on its own cards (S5) and is not priced yet. With no Boons it does 6.9: "a bit less raw damage" is real.</p>
 </section>
 
@@ -190,8 +216,8 @@ body{margin:0;overflow-x:clip}
 <section id="next">
 <h2>What is left, in order</h2>
 <ol>
-<li><span class="tag open">S1</span> the engine (now)</li>
-<li><span class="tag open">S2</span> the numbers: Attributes, Health, Rally, Speed, Modifiers, Mastery, skill points</li>
+<li><span class="tag ok">S1</span> the engine: C</li>
+<li><span class="tag open">S2</span> the numbers (now): Attributes, Health, Rally, Speed, Modifiers, Mastery, skill points</li>
 <li><span class="tag open">S3</span> the two Features</li>
 <li><span class="tag open">S4</span> the two Basic attack cards</li>
 <li><span class="tag open">S5</span> the Hallmark Actions: where its own Boons come from, its debuffs</li>
