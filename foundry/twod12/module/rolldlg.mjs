@@ -16,7 +16,7 @@
 import { EMPOWERED_DIE } from "./roundrules.mjs";   // v0.0.407
 import { esc } from "./util.mjs";
 import { subStyle } from "./chatcards.mjs";   // v0.0.588 (playtest 19: "Ps damage is showing as gold"): each damage type in its own color, as on the chat card
-import { tierProbs, bbCount, bbResolve, saveTurned, BB_NAMES, BB_LIMIT } from "./calc.mjs";
+import { tierProbs, bbCount, bbResolve, bbKey, saveTurned, BB_NAMES, BB_LIMIT } from "./calc.mjs";
 
 /* ------------------------------------------------------------------ chips */
 /** v0.0.478 (Lucas's checklist, attribute-dc: the dialog read "Body +2 vs Body"; book, Chapter 1, Attribute DCs): an Attribute is rolled against
@@ -400,7 +400,6 @@ export function rowsHtml(chips, st, scope, rows = ROWS, ctxChips = null) {
 const ladderHtml = (dc, crit, odds = null, short = false) => `<div class="rd-ladder one${short ? " short" : ""}${crit ? " crit" : ""}">${ladder(dc, crit).map((s, i) => `<span class="rd-lseg ${s.k}"><span>${esc(short ? s.label.replace(/^Tier /, "T").replace(" · ", " ") : s.label).replace("≤", '<span class="rd-le">≤</span>')}${odds ? `${short ? " " : " · "}<b class="rd-lpct">${odds[i]}%</b>` : ""}</span></span>`).join("")}</div>`;
 /** A creature's chances for its ladder: null when the setting hides them (or the player view hides the Defenses: no ladder then anyway). */
 const ladderOdds = (inp, st, c, crit) => (inp.showOdds && !inp.hideDef && !inp.save ? oddsOf(creatureCalc(inp, st, c.uuid), crit) : null);
-const defBadge = (c, hide) => `<span class="rd-def" ${hide ? 'aria-label="Hidden by the GM"' : ""}>${esc(c.def ?? "DC")}${hide ? "" : ` ${Number(c.dc) || 13}`}</span>`;
 const counts = (b, n) => `<span class="rd-cnt"><span class="up" aria-label="${b} Boons">▲${b}</span> <span class="down" aria-label="${n} Banes">▼${n}</span></span>`;
 
 /** v0.0.293 (Lucas): the small line under each Tier: its average damage (with everything that is on) and each creature's chance of it. */
@@ -425,21 +424,12 @@ const targetBtn = (inp, compact = false) => (inp.area || inp.self ? "" : `<butto
 // v0.0.370 (Lucas): the target's token image before its name (none for "No target" and "Your roll")
 const cImg = c => (c.img ? `<img class="rd-cimg" src="${esc(c.img)}" alt="">` : "");
 function creaturesHtml(inp, st, v) {
-  const live = liveCreatures(inp, st), hide = !!inp.hideDef;
+  const live = liveCreatures(inp, st).filter(c => !inp.save || (c.uuid !== "none" && c.uuid !== "self"));
   if (inp.area && !inp.area.placed) return `<button type="button" class="rd-placebig" data-act="place"><span aria-hidden="true">◇</span> Place ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label ?? "the area")}</button>`;
-  if (inp.save) return live.filter(c => c.uuid !== "none" && c.uuid !== "self").map(c => `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span><span class="rd-c1sp"></span><span class="rd-def">${esc(inp.save.label)} ${inp.save.dc}</span></div></div>`).join("") || `<div class="rd-none">No target. Target a creature on the map.${targetBtn(inp, true)}</div>`;
   if (!live.length) return `<div class="rd-none">${inp.area && !inp.area.placed ? "Place the area to choose the creatures." : "No target. Target a creature on the map, then press Target."}</div>`;
   if (!inp.multi && live.length > 1) return live.map(c => `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span></div></div>`).join("");
-  // v0.0.646 (option D, step 2): one target has no line of its own: its sum row and its Tiers are in the result box, its name in the bottom bar
-  if (!inp.multi) return "";
-  const three = anyThree(inp, st), shared = chipsOf(inp, st, "shared");
-  return live.map(c => {
-    const k = creatureCalc(inp, st, c.uuid), open = !!st.open?.[c.uuid], own = chipsOf(inp, st, c.uuid);
-    const head = `<div class="rd-cline"><button type="button" class="rd-copen" data-act="open" data-uuid="${esc(c.uuid)}" aria-expanded="${open}">${rdChevSvg}${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}<span class="rd-cdice">${esc(creatureDice(k, three))}</span><span class="rd-cmod">${k.mod >= 0 ? "+" : "−"}${Math.abs(k.mod)}</span>${counts(k.boons, k.banes)}${bbNotes(k).length ? `<span class="rd-dnote rd-bbcap">${esc(bbNotes(k).join(" · "))}</span>` : ""}</button>${defBadge(c, hide)}<button type="button" class="rd-cx rm" data-act="untarget" data-uuid="${esc(c.uuid)}" aria-label="Remove ${esc(c.name)}">×</button></div>`;
-    if (!open) return `<div class="rd-cbox multi" data-uuid="${esc(c.uuid)}">${head}</div>`;
-    const add = `<div class="rd-row"><span class="rd-rlabel">Add here:</span><span class="rd-chips">${["boon", "bane", "fav", "doom"].map(kd => `<button type="button" class="rd-addhere" data-act="quick" data-scope="${esc(c.uuid)}" data-k="${kd}">${pip({ kind: kd })}${QUICK_LABEL[kd]}</button>`).join("")}</span></div>`;
-    return `<div class="rd-cbox multi open" data-uuid="${esc(c.uuid)}">${head}${rowsHtml(own, st, c.uuid, ROWS.filter(r => r[0] !== "passives" && r[0] !== "damage"), [...shared, ...own])}${add}</div>`;
-  }).join("");
+  // v0.0.647 (option D, step 3): no creature lines: what counts against each target is the ledger's "Each target" ("Their Saves"), its sum the result box
+  return "";
 }
 
 /**
@@ -476,7 +466,7 @@ export function resultHtml(inp, st, v) {
   const live = liveCreatures(inp, st).filter(c => c.uuid !== "self" || !inp.multi), crit = !!v?.crit, hide = !!inp.hideDef;
   if (!live.length || (!inp.multi && live.length > 1)) return "";
   const many = inp.multi && live.length > 1;
-  return `<div class="rd-res">${live.map(c => `<div class="rd-rline">${many ? `<div class="rd-who">${cImg(c)}<b>${esc(c.name)}</b></div>` : ""}${sumRowHtml(inp, st, c)}${hide ? "" : ladderHtml(c.dc, crit, ladderOdds(inp, st, c, crit))}</div>`).join("")}</div>`;
+  return `<div class="rd-res">${live.map(c => `<div class="rd-rline">${many ? `<div class="rd-who">${cImg(c)}<b>${esc(c.name)}</b><button type="button" class="rd-cx rm" data-act="untarget" data-uuid="${esc(c.uuid)}" aria-label="Remove ${esc(c.name)} from the roll">×</button></div>` : ""}${sumRowHtml(inp, st, c)}${hide ? "" : ladderHtml(c.dc, crit, ladderOdds(inp, st, c, crit))}</div>`).join("")}</div>`;
 }
 
 /**
@@ -604,6 +594,115 @@ export const saveTranslation = dl => {
   const bits = [t.favored ? "are Favored" : "", t.boons ? `gain ${t.boons} Boon${t.boons === 1 ? "" : "s"}` : ""].filter(Boolean);
   return bits.length ? `→ Targets ${bits.join(" and ")}` : "";
 };
+/* ------------------------------------------------------------------ the ledger (v0.0.647, option D, step 3) */
+/**
+ * Lucas, 2026-12-04 ("All default, go"): the chips, the "+N off" drawer and the creature lines are gone; the roll's sources are lines under groups
+ * that fold (all folded at first), a line a rule: a tick, what it adds, its name, where it sits and how long it lasts, then its own sentence. Five
+ * states: On, Off, Your choice (a price the player may pay), Doesn't apply (with the reason), Counted for less (a name past its limit, Favored and
+ * Doomed together). Under each heading a fixed row of buttons for what is added by hand: the counts are on the buttons, so no click moves anything.
+ */
+const ROLL_KINDS = new Set(["boon", "bane", "fav", "doom", "plus", "minus"]);
+const SPENDERS = new Set(["syn:smite", "syn:steadyde"]);
+const inRoll = c => !c.manual && !SPENDERS.has(c.id) && ROLL_KINDS.has(c.kind) && c.special !== "reload" && c.row !== "damage";
+const inDamage = c => !c.manual && !SPENDERS.has(c.id) && (c.row === "passives" || c.row === "damage" || c.special === "reload");
+/**
+ * What each source that is on was counted for, when less than it gives: { id: { kept, n, why } }. A named Boon or Bane past 2 of its name and
+ * side (Chapter 1; the earlier ones keep theirs, as bbCount counts), Favored and Doomed together (they cancel). The kept Boons and Banes add up to
+ * bbCount's.
+ */
+export function lessOf(chips, st) {
+  const out = {}, used = {}, on = (chips ?? []).filter(c => chipOn(c, st));
+  for (const c of on) {
+    if (c.kind !== "boon" && c.kind !== "bane") continue;
+    const k = bbKey(c.bb), n = Math.max(0, Number(c.n) || 0);
+    if (!k) continue;
+    const key = `${c.kind}|${k}`, have = used[key] ?? 0, kept = Math.max(0, Math.min(n, BB_LIMIT - have));
+    used[key] = have + n;
+    if (kept < n) out[c.id] = { kept, n, why: `${BB_NAMES[k]} ${c.kind === "boon" ? "Boons" : "Banes"} count 2 at most` };
+  }
+  if (on.some(c => c.kind === "fav") && on.some(c => c.kind === "doom")) for (const c of on) if (c.kind === "fav" || c.kind === "doom") out[c.id] = { kept: 0, n: 1, why: "Favored and Doomed cancel: a normal roll" };
+  return out;
+}
+const AMOUNT = {
+  boon: c => [`▲${c.n}`, "up"], bane: c => [`▼${c.n}`, "down"], fav: () => ["Favored", "up"], doom: () => ["Doomed", "down"],
+  plus: c => [`+${c.n}`, "up"], minus: c => [`−${c.n}`, "down"], emp: () => [`+1${EMPOWERED_DIE}!`, "dmg"], pass: c => [c.tag ?? "", "dmg"]
+};
+/** One line's data; the HTML never decides a state. */
+export function lineOf(c, st, less = {}, save = false) {
+  const on = chipOn(c, st), na = c.start === "na";
+  const state = na ? "na" : on ? (less[c.id] ? "less" : "on") : (c.pinned || c.special) ? "choice" : "off";
+  let [amount, cls] = (AMOUNT[c.kind] ?? (() => ["", ""]))(c);
+  if (c.special === "reload") [amount, cls] = ["Favored, +1[D]", "up"];
+  if (c.special === "nl") [amount, cls] = save ? ["▲1 each Save", "up"] : ["▼1", "down"];
+  const name = String(c.special === "nl" ? c.label.split(":")[0] : (c.srcName ?? c.label)).replace(/ ×\d+$/, "").replace(/ [−+]\d+$/, "");
+  const l = less[c.id], text = na ? `Doesn't apply: ${c.why || "not this time"}` : [String(c.text || c.tip || "").replace(/([^.!?:])$/, "$1."), l ? (l.kept ? `Counted for ${l.kept} of ${l.n}: ${l.why}.` : `Counts for nothing: ${l.why}.`) : ""].filter(Boolean).join(" ");
+  return { id: c.id, state, amount, cls, name, where: c.where ?? "", lasts: c.lasts ?? "", text };
+}
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+/** A folded group's sum: "2 Boons − 1 Bane = +1, Flat −1, Favored". */
+const bbShort = k => [k.boons || k.banes ? `${plural(k.boons, "Boon")} − ${plural(k.banes, "Bane")} = ${k.bbAdd < 0 ? "−" : "+"}${Math.abs(k.bbAdd)}` : "no Boons or Banes",
+  k.flat ? `Flat ${k.flat < 0 ? "−" : "+"}${Math.abs(k.flat)}` : "", k.cancel ? "Favored and Doomed cancel" : k.state === "favored" ? "Favored" : k.state === "doomed" ? "Doomed" : ""].filter(Boolean).join(", ");
+/** The fixed row's buttons for a scope: { k, label, n (a count), pressed (a switch), net (+1 / −1's sum) }. */
+const addRow = (st, scope, kinds) => { const m = st.manual?.[scope] ?? {};
+  return { scope, buttons: kinds.map(k => (k === "boon" || k === "bane" ? { k, label: QUICK_LABEL[k], n: Number(m[k]) || 0 } : k === "plus" || k === "minus" ? { k, label: QUICK_LABEL[k], net: (Number(m.plus) || 0) - (Number(m.minus) || 0) } : { k, label: QUICK_LABEL[k], pressed: !!m[k] })) }; };
+/**
+ * The ledger: the groups in order, each { id, title, open, openText, foldText, right, add, lines, subs: [{ uuid, name, img, def, add, lines }] }.
+ * A group is open when st.fold["g:<id>"] is set (folded at first; the state is kept across a restart as the rest of st).
+ */
+export function ledger(inp, st) {
+  const v = versionOf(inp, st), live = liveCreatures(inp, st), save = !!inp.save, multi = !!inp.multi;
+  if (v?.noTiers) return [];
+  const drop = c => inp.dual && ["syn:hand", "syn:onehand"].includes(c.id);   // two weapons: each column has its own hand Bane
+  const shared = chipsOf(inp, st, "shared").filter(c => !drop(c));
+  const single = !multi && live.length === 1 && !save ? live[0] : null, own = single ? chipsOf(inp, st, single.uuid) : [];
+  const all = [...shared, ...own], less = lessOf(all, st);
+  const rollOk = c => inRoll(c) && (!save || (c.kind !== "plus" && c.kind !== "minus"));
+  const opened = id => !!st.fold?.[`g:${id}`];
+  const out = [];
+  const notices = (inp.notices ?? []).map((n, i) => ({ id: `note:${i}`, state: n.active ? "fixed" : "na", amount: "", cls: "", name: n.text, where: "", lasts: "", text: n.active ? (n.why ?? "") : `Doesn't apply: ${n.why || "not this time"}` }));
+  const rollLines = [...all.filter(rollOk).map(c => lineOf(c, st, less, save)), ...notices];
+  const k = single ? creatureCalc(inp, st, single.uuid) : (() => { const t = tally(shared, st); return { ...t, ...bbState(t), bbAdd: bbState(t).add }; })();
+  const dice = (multi && anyThree(inp, st)) || k.state ? "3d12" : "2d12";
+  if (save) out.push({ id: "roll", title: "Your side", openText: "your Boons don't count; each Bane left is 1 Boon on every Save", foldText: saveTranslation(diceLine(inp, st)).replace(/^→ /, "") || "nothing for the targets",
+    add: addRow(st, "shared", ["boon", "bane", "fav", "doom"]), lines: rollLines });
+  else out.push({ id: "roll", title: "The roll", openText: `${dice} ${sgn(Number(inp.roll?.mod) || 0)} ${inp.roll?.name ?? ""}${multi ? ", on every target" : single && !["none", "self"].includes(single.uuid) ? `, against ${single.name}` : ""}`,
+    foldText: `${multi ? "on every target: " : ""}${bbShort(k)}`, add: addRow(st, "shared", multi ? ["boon", "bane", "plus", "minus"] : ["boon", "bane", "fav", "doom", "plus", "minus"]), lines: rollLines });
+  const named = live.filter(c => !["none", "self"].includes(c.uuid));
+  if (multi && named.length) {
+    const subs = named.map(c => { const mine = chipsOf(inp, st, c.uuid), lc = lessOf([...shared, ...mine], st);
+      return { uuid: c.uuid, name: c.name, img: c.img ?? "", def: save ? `${inp.save.label} ${inp.save.dc}` : inp.hideDef ? c.def : `${c.def} ${c.dc}`, add: addRow(st, c.uuid, ["boon", "bane", "fav", "doom"]), lines: mine.filter(rollOk).map(x => lineOf(x, st, lc, save)), fold: `${c.name}: ${bbShort(creatureCalc(inp, st, c.uuid))}` }; });
+    out.push({ id: "each", title: save ? "Their Saves" : "Each target", openText: save ? `each rolls ${inp.save.label} against ${inp.save.dc}` : "what only counts against it", foldText: subs.map(s => s.fold).join(" · "), lines: [], subs });
+  } else if (save && named.length) out.push({ id: "each", title: "Their Saves", openText: "", foldText: named.map(c => `${c.name}: ${inp.save.label} ${inp.save.dc}`).join(" · "), lines: [],
+    subs: named.map(c => ({ uuid: c.uuid, name: c.name, img: c.img ?? "", def: `${inp.save.label} ${inp.save.dc}`, lines: [] })) });
+  const dmg = all.filter(inDamage).map(c => lineOf(c, st, less, save)), emp = !!st.manual?.shared?.emp;
+  const dmgOn = dmg.filter(l => l.state === "on").map(l => `${l.amount ? `${l.amount} ` : ""}${l.name}`);
+  out.push({ id: "dmg", title: "The damage", openText: "", foldText: [...dmgOn, ...(emp ? ["Empowered, by hand"] : [])].join(", ") || "nothing changes it", add: addRow(st, "shared", ["emp"]), lines: dmg, empty: "Nothing changes the damage." });
+  if (!save && named.length) out.push({ id: "def", title: named.length === 1 ? `${named[0].name}'s ${DEF_NAME[named[0].def] ?? named[0].def}` : "The targets' Defenses", openText: "",
+    foldText: named.length === 1 ? "no Effect changes it" : "no Effect changes them", right: inp.hideDef ? "?" : named.length === 1 ? String(named[0].dc) : named.map(c => `${c.name} ${c.dc}`).join(" · "), lines: [], empty: `No Effect changes ${named.length === 1 ? "it" : "them"}.` });
+  for (const g of out) g.open = opened(g.id);
+  return out;
+}
+const addRowHtml = a => (a ? `<div class="rd-addrow" role="group" aria-label="Add by hand">${a.buttons.map(b => {
+  const at = `data-scope="${esc(a.scope)}" data-k="${b.k}"`;
+  if ("n" in b) return `<span class="rd-step"><button type="button" class="rd-qb" data-act="quick" ${at} aria-label="Add 1 ${b.label} by hand (${b.n} added)">${pip({ kind: b.k })}${b.label}<span class="rd-n${b.n ? "" : " z"}">${b.n}</span></button><button type="button" class="rd-qb rd-mn" data-act="unq" ${at} aria-label="Take 1 ${b.label} away"${b.n ? "" : " disabled"}>−</button></span>`;
+  if ("net" in b) return `<button type="button" class="rd-qb rd-qb-num" data-act="quick" ${at}>${b.label}</button>${b.k === "minus" ? `<span class="rd-n flat${b.net ? "" : " z"}" aria-label="Added by hand">${b.net < 0 ? "−" : "+"}${Math.abs(b.net)}</span>` : ""}`;
+  return `<button type="button" class="rd-qb" data-act="qtog" ${at} aria-pressed="${b.pressed}">${pip({ kind: b.k })}${b.label}</button>`;
+}).join("")}</div>` : "");
+const lineHtml = l => {
+  const live = ["on", "off", "choice", "less"].includes(l.state), tag = live ? "button" : "div", word = l.state === "choice" ? " · your choice" : l.state === "off" ? " · off" : "";
+  const where = [l.where, l.lasts].filter(Boolean).join(" · ");
+  return `<div class="rd-line ${l.state}"><${tag}${live ? ` type="button" data-act="chip" data-id="${esc(l.id)}" aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2">${esc(l.text)}</span>` : ""}</div>`;
+};
+export function ledgerHtml(inp, st) {
+  return ledger(inp, st).map(g => {
+    const head = `<button type="button" class="rd-gh" data-act="grp" data-key="g:${g.id}" aria-expanded="${g.open}">${rdChevSvg}<b>${esc(g.title)}</b><span class="rd-gd">${esc(g.open ? g.openText : g.foldText ? `· ${g.foldText}` : "")}</span>${g.right ? `<span class="rd-gr">${esc(g.right)}</span>` : ""}</button>`;
+    if (!g.open) return `<div class="rd-grp">${head}</div>`;
+    const subs = (g.subs ?? []).map(s => `<div class="rd-gsub"><div class="rd-gsubh">${cImg(s)}<b>${esc(s.name)}</b><span>${esc(s.def)}</span></div>${addRowHtml(s.add)}${s.lines.map(lineHtml).join("")}</div>`).join("");
+    const body = `${addRowHtml(g.add)}${g.lines.map(lineHtml).join("")}${subs}${!g.lines.length && !subs && g.empty ? `<div class="rd-lnone">${esc(g.empty)}</div>` : ""}`;
+    return `<div class="rd-grp open">${head}${body}</div>`;
+  }).join("");
+}
+
 /** The whole dialog's inner HTML: header (fixed), body (scrolls), Designer footer, bottom bar (fixed). */
 export function dialogHtml(inp, st) {
   const v = versionOf(inp, st), dl = diceLine(inp, st), why = blockedReason(inp, st), noRoll = !!v?.noTiers;
@@ -611,28 +710,12 @@ export function dialogHtml(inp, st) {
   const live = liveCreatures(inp, st), named = live.filter(c => !["self", "none"].includes(c.uuid));
   const allShared = chipsOf(inp, st, "shared").filter(c => !inp.dual || !["syn:hand", "syn:onehand"].includes(c.id));
   const spenders = allShared.filter(c => c.id === "syn:smite" || c.id === "syn:steadyde");
-  const sharedChips = allShared.filter(c => c.id !== "syn:smite" && c.id !== "syn:steadyde");
-  const singleOwn = !inp.multi && live.length === 1 && !inp.save ? chipsOf(inp, st, live[0].uuid) : [];
-  const poolChips = inp.save ? sharedChips.filter(c => ["passives", "boons", "banes", "damage"].includes(c.row)) : [...sharedChips, ...singleOwn];
-  const meta = chipMeta(poolChips, st);
-  // Active chips sorted: passives/specials first -> damage/Empowered -> Boons/Banes/Favored/Doomed
-  const rankOf = c => (c.row === "passives" ? 0 : c.row === "damage" || c.kind === "emp" ? 1 : 2);
-  const activeChips = poolChips.filter(c => c.start !== "na" && chipOn(c, st)).sort((a, b) => rankOf(a) - rankOf(b));
-  const hiddenChips = poolChips.filter(c => c.start === "na" || !chipOn(c, st));
-  const drawerKey = "shared|all|off", drawerOpen = !!st.fold?.[drawerKey];
-  const offToggle = hiddenChips.length ? `<button type="button" class="rd-offtog${drawerOpen ? " open" : ""}" data-act="fold" data-key="${drawerKey}" aria-expanded="${drawerOpen}"><span>+${hiddenChips.length} off</span>${rdChevSvg}</button>` : "";
-  const quick = `<div class="rd-quick tight">${(inp.save ? ["boon", "bane", "fav", "doom", "emp"] : quickKinds(inp.multi)).map(k => `<button type="button" class="rd-qb${["plus", "minus"].includes(k) ? " rd-qb-num" : ""}" data-act="quick" data-scope="shared" data-k="${k}">${["plus", "minus"].includes(k) ? "" : pip({ kind: k })}${QUICK_LABEL[k]}</button>`).join("")}${offToggle}</div>`;
-  const noticeHtml = n => `<span class="rd-note ${n.active ? "active" : "na"}${n.tone ? ` ${esc(n.tone)}` : ""}"${n.why ? ` data-tooltip="${esc(n.why)}"` : ""}>${esc(n.text)}</span>`;
-  const activeNotices = (inp.notices ?? []).filter(n => n.active).map(noticeHtml).join("");
-  const inactiveNotices = (inp.notices ?? []).filter(n => !n.active).map(noticeHtml).join("");
-  const chipStrip = activeNotices || activeChips.length ? `<div class="rd-chipwrap">${activeNotices}${activeChips.map(c => chipHtml(c, st, meta)).join("")}</div>` : "";
-  const offDrawer = drawerOpen && (hiddenChips.length || inactiveNotices) ? `<div class="rd-offdrawer open">${hiddenChips.map(c => chipHtml(c, st, meta)).join("")}${inactiveNotices}</div>` : "";
   const spenderHtml = spenders.map(c => {
     const on = chipOn(c, st);
     return `<button type="button" class="rd-spend${on ? " on" : ""}" data-act="chip" data-id="${esc(c.id)}" aria-pressed="${on}">${pip(c)}<span>${esc(c.label)}</span></button>`;
   }).join("");
   const panel = noRoll ? (named.length ? `<div class="rd-tline">→ ${esc(named.map(c => c.name).join(", "))}</div>` : "")
-    : `<section class="rd-roll">${quick}${chipStrip}${offDrawer}<div class="rd-creatures">${creaturesHtml(inp, st, v)}</div></section>${resultHtml(inp, st, v)}`;
+    : `<section class="rd-roll rd-ledger">${ledgerHtml(inp, st)}<div class="rd-creatures">${creaturesHtml(inp, st, v)}</div></section>${resultHtml(inp, st, v)}`;
   const designer = inp.designer && v && !v.noTiers && !inp.save ? `<div class="rd-designer"><div>${inp.showOdds && !inp.hideDef ? "" : liveCreatures(inp, st).map(c => `<div>${cImg(c)}<b>${esc(c.name)}</b>: ${oddsLine(oddsOf(creatureCalc(inp, st, c.uuid), !!v.crit))}</div>`).join("")}</div><div class="rd-force" role="group" aria-label="Force a Tier">Force a Tier: ${[1, 2, 3].map(n => `<button type="button" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">T${n}</button>`).join("")}</div></div>` : "";
   const modes = (inp.rollModes ?? []).length ? `<select class="rd-mode" data-field="rollMode" aria-label="Roll mode">${inp.rollModes.map(([k, l]) => `<option value="${esc(k)}"${k === st.rollMode ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "";
   const goBtns = inp.dual && !noRoll && !inp.save ? inp.dual.weapons.map(w => `<button type="button" class="rd-go rd-gow${w.out ? " out" : ""}" data-act="roll" data-weapon="${esc(w.id)}"${why ? " disabled" : ""}>Roll \u00b7 ${esc(w.name)}${w.thrown ? " (thrown)" : ""}</button>`).join("")

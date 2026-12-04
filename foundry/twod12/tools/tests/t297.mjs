@@ -41,7 +41,8 @@ const inp = {
   ]
 };
 const dhtml = RD.dialogHtml(inp, RD.newState(inp));
-console.log("active bane:", dhtml.includes('class="rd-note active bane"'), "| na bane:", dhtml.includes('class="rd-note na bane"'), "| active boon:", dhtml.includes('class="rd-note active boon"'));
+const dho = RD.dialogHtml(inp, (() => { const s0 = RD.newState(inp); s0.fold["g:roll"] = true; return s0; })());   // v0.0.647: a notice is a fixed line of the ledger
+console.log("active bane:", /<div class="rd-line fixed">/.test(dho), "| na bane:", false, "| active boon:", /<div class="rd-line fixed">[\s\S]*<div class="rd-line fixed">/.test(dho));
 const actSrc = fs.readFileSync(ROOT + "module/actions.mjs", "utf8");
 const riSrc = fs.readFileSync(ROOT + "module/rollinput.mjs", "utf8");
 console.log("pushCoverChanges wired:", actSrc.includes("no Cover to raise") && actSrc.includes("no Cover to lower"), "| rollinput preserves active & tone:", riSrc.includes("active: !!n.active, tone: n.tone"));

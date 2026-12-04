@@ -9,7 +9,7 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, isMarked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey } from "./calc.mjs";
 import { originOk, attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue, endsSentence } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
+import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue, endsSentence, sentence, plainText } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
@@ -211,9 +211,22 @@ const condNamesOf = e => {
   return s;
 };
 
+/**
+ * v0.0.647 (the roll dialog, option D, step 3): what a ledger line says under its name: the rule's own sentence, where it sits ("on you", "on Orc
+ * Warrior") and how long it lasts ("EoT", "2 rounds"). Never a hover: the dialog writes it.
+ */
+const lastsOf = e => {
+  const d = e?.flags?.twod12?.duration ?? {}, left = e?.flags?.twod12?.remaining;
+  if (d.type === "eot") return "EoT";
+  if (d.type === "fading") return "Fading";
+  if (d.type === "encounter") return "EoE";
+  if (d.type === "rounds") { const n = left ?? d.rounds ?? 1; return `${n} round${n === 1 ? "" : "s"}`; }
+  return "";
+};
+const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect", originName: e?.origin ? "its origin" : "" })); } catch { return ""; } };
 export function modifierList(actor, traits, targetActors = [], from = null) {
   const out = [];
-  for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits, from), predicate: predText(m) });
+  for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits, from), predicate: predText(m), where: "on you" });
   // Collect all conditions ignored for this roll via canonical `act.ign.ignoreCond`
   const ignoredConds = new Set();
   if (ignoredBy(actor, "daunted", traits).length > 0) ignoredConds.add("daunted");
@@ -241,6 +254,7 @@ export function modifierList(actor, traits, targetActors = [], from = null) {
       bb: bbOf(r, e),
       match: ruleMatches(r, traits, from),
       predicate: predText(predM) + onceText(r) + bbText(r, e),
+      text: ruleText(r, e), where: "on you", lasts: lastsOf(e),
       ...(once ? { once, onceActor: actor.uuid } : {}),
       ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}`, spendActor: actor.uuid } : {})
     };
@@ -280,6 +294,7 @@ export function modifierList(actor, traits, targetActors = [], from = null) {
         bb: bbOf(r, e),
         match: ruleMatches(r, traits),
         predicate: `Against ${t.name}: ${predText(predM)}${onceText(r)}${bbText(r, e)}`,
+        text: ruleText(r, e), where: `on ${t.name}`, lasts: lastsOf(e),
         ...(once ? { once, onceActor: t.uuid } : {})
       });
     }

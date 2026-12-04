@@ -62,8 +62,8 @@ badge 'AD' only: true | ladder: false | footer: true | Tier table stays: false |
 Designer: odds and force a Tier: true | off: false
 forced Tier 3 sent: 3
 --- accessibility: real buttons, aria
-chip body aria-pressed: true | fold aria-expanded: false | no div with data-act: true
-creature lines aria-expanded: 3 | remove labels: true | n/a body disabled: false
+chip body aria-pressed: true | fold aria-expanded: true | no div with data-act: true
+creature lines aria-expanded: 3 | remove labels: true | n/a body disabled: true
 no radius above 6px in the block: true
 one tooltip only (no title attributes): true
 --- v0.0.293: averages and chances under each Tier (the setting: everyone / GM only / hidden)
@@ -79,8 +79,8 @@ no chances in the ladder when the setting hides them: true
 Word of Radiance, the expanded creatures' ladders: Tier 1 · ≤ 12 · 35% Tier 2 · 13–19 · 42% Tier 3 · 20–32 · 20% Crit · 33+ · 3% || Tier 1 · ≤ 12 · 7% Tier 2 · 13–19 · 41% Tier 3 · 20–32 · 39% Crit · 33+ · 13% || Tier 1 · ≤ 13 · 78% Tier 2 · 14–20 · 20% Tier 3 · 21–33 · 2% Crit · 34+ · 0%
 Word of Radiance, under each Tier: avg 7 | avg 11 | avg 13.5
 --- v0.0.293: Favored / Doomed as a d12, right-click a hand-added chip
-Favored chip: d12 F: false | Doomed: d12 D: false | Boon keeps the triangle: false | quick buttons too: true
-hand-added chips carry data-manual (right-click): 3 | an auto chip doesn't: true
+Favored pressed: true | Doomed pressed: true | Boon counted on its button: true | its − on: true
+no hand-added lines (the counts are on the buttons): true | the folded heading sums them: true
 --- v0.0.293: a Save Action (Rebuke) and a Version with no roll (Opportunity Attack) in the new dialog
 Rebuke: their roll line: Appeal Save · DC 13 | quick buttons: boon,bane,fav,doom,emp | creature badge: true | no ladder: true | button: Use | averages: avg 8.5 | avg 7.5
 Opportunity Attack: Effects row: true | no roll panel: true | target line: → Bandit Thug | button: Use | can use: "" | no target needed: ""

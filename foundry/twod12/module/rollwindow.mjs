@@ -80,6 +80,10 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     const a = b.dataset.act, st = this.st;
     if (a === "ver") st.ap = Number(b.dataset.ap);
     else if (a === "quick") RD.addManual(st, b.dataset.scope, b.dataset.k);
+    // v0.0.647 (option D, step 3): the fixed row: "−" takes one Boon or Bane away; Favored, Doomed and Empowered are switches; a group's heading folds it
+    else if (a === "unq") RD.stepManual(st, b.dataset.scope, b.dataset.k);
+    else if (a === "qtog") { if (st.manual?.[b.dataset.scope]?.[b.dataset.k]) RD.removeManual(st, b.dataset.scope, b.dataset.k); else RD.addManual(st, b.dataset.scope, b.dataset.k); }
+    else if (a === "grp") st.fold[b.dataset.key] = !st.fold[b.dataset.key];
     else if (a === "chip") RD.toggleChip(st, this._chip(b.dataset.id));
     else if (a === "dualbane" && b.dataset.id) st.toggled[b.dataset.id] = st.toggled[b.dataset.id] === false;   // v0.0.449: a weapon column's hand Bane, off or on again
     else if (a === "rm") { const [, scope, kind] = /^man:(.*):([a-z]+)$/.exec(b.dataset.id) ?? []; if (kind) RD.removeManual(st, scope, kind); }

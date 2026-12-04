@@ -155,10 +155,13 @@ st = RD.newState(smite); st.forceTier = 3;
 console.log("forced Tier 3 sent:", RD.result(smite, st).forceTier);
 
 console.log("--- accessibility: real buttons, aria");
-console.log("chip body aria-pressed:", /class="rd-cbody" data-act="chip" data-id="fr:0" aria-pressed="true"/.test(nd), "| fold aria-expanded:", /data-act="fold"[^>]*aria-expanded="false">\+1 off/.test(nd), "| no div with data-act:", !/<(div|span)[^>]*data-act=/.test(nd));
+const opn = st0 => { for (const g of ["roll", "each", "dmg", "def"]) st0.fold[`g:${g}`] = true; return st0; };
+const ndo = RD.dialogHtml(smite, opn(RD.newState(smite)));   // v0.0.647: the ledger, its groups opened
+console.log("chip body aria-pressed:", /data-act="chip" data-id="fr:0" aria-pressed="true"/.test(ndo), "| fold aria-expanded:", /data-act="grp" data-key="g:roll" aria-expanded="false"/.test(nd), "| no div with data-act:", !/<(div|span)[^>]*data-act=/.test(ndo));
 const wst = RD.newState(wor); wst.fold["shared|passives|na"] = true;
 const wv = RD.dialogHtml(wor, wst);
-console.log("creature lines aria-expanded:", (wv.match(/data-act="open"[^>]*aria-expanded="false"/g) ?? []).length, "| remove labels:", /aria-label="Remove Bandit Thug"/.test(wv), "| n/a body disabled:", /data-id="passna:Radiant Zeal" aria-disabled="true"/.test(wv));
+const wvo = RD.dialogHtml(wor, opn(RD.newState(wor)));
+console.log("creature lines aria-expanded:", (wvo.match(/class="rd-gsub"/g) ?? []).length, "| remove labels:", /aria-label="Remove Bandit Thug from the roll"/.test(wv), "| n/a body disabled:", /<div class="rd-line na"><div class="rd-ltog">/.test(RD.dialogHtml(wor, opn(RD.newState(wor)))));
 console.log("no radius above 6px in the block:", (() => { const css = fs.readFileSync(new URL("../../styles/system.css", import.meta.url), "utf8"); const blk = css.slice(css.indexOf("v0.0.292 PACK ROLL-DIALOG")); return !/border-radius:\s*(?:[7-9]|\d{2,})px/.test(blk); })());
 console.log("one tooltip only (no title attributes):", !/ title="/.test(nd + wv + dv + hv));
 
@@ -186,8 +189,9 @@ console.log("Word of Radiance, under each Tier:", (RD.dialogHtml({ ...wor, showA
 console.log("--- v0.0.293: Favored / Doomed as a d12, right-click a hand-added chip");
 st = RD.newState(smite); RD.addManual(st, "shared", "fav"); RD.addManual(st, "shared", "doom"); RD.addManual(st, "shared", "boon");
 const hp = RD.dialogHtml(smite, st);
-console.log("Favored chip: d12 F:", /data-id="man:shared:fav"[^>]*><svg class="rd-pip d12 fav"[\s\S]*?>F<\/text>/.test(hp), "| Doomed: d12 D:", /data-id="man:shared:doom"[^>]*><svg class="rd-pip d12 doom"/.test(hp), "| Boon keeps the triangle:", /data-id="man:shared:boon"[^>]*><span class="rd-pip up"/.test(hp), "| quick buttons too:", /data-k="fav"><svg/.test(hp));
-console.log("hand-added chips carry data-manual (right-click):", (hp.match(/data-manual="/g) ?? []).length, "| an auto chip doesn't:", !/data-manual="fr:0"/.test(hp));
+const hpo = RD.dialogHtml(smite, opn(st));
+console.log("Favored pressed:", /data-act="qtog" data-scope="shared" data-k="fav" aria-pressed="true"/.test(hpo), "| Doomed pressed:", /data-k="doom" aria-pressed="true"/.test(hpo), "| Boon counted on its button:", /data-k="boon" aria-label="Add 1 Boon by hand \(1 added\)">[\s\S]*?<span class="rd-n">1<\/span>/.test(hpo), "| its − on:", /data-act="unq" data-scope="shared" data-k="boon" aria-label="Take 1 Boon away">/.test(hpo));
+console.log("no hand-added lines (the counts are on the buttons):", !/data-id="man:/.test(hpo), "| the folded heading sums them:", /data-key="g:roll" aria-expanded="false">[^]*?<span class="rd-gd">· [^<]*Favored and Doomed cancel/.test(hp));
 
 console.log("--- v0.0.293: a Save Action (Rebuke) and a Version with no roll (Opportunity Attack) in the new dialog");
 const rebuke = { name: "Rebuke", freqLabel: "Turn", ap: 1, reaction: true, save: { label: "Appeal Save", dc: 13 }, showAvg: true, showOdds: true,
@@ -195,7 +199,7 @@ const rebuke = { name: "Rebuke", freqLabel: "Turn", ap: 1, reaction: true, save:
     tiers: { 1: { parts: [{ pool: "M", t: "1d8", sub: "Ho" }], riders: ["Pushed 2, and Frightened of you for 1 round"] }, 2: { parts: [{ pool: "M", t: "1d6", sub: "Ho" }], riders: ["Pushed 1"] }, 3: { parts: [] } } }],
   roll: { mod: 2, name: "Power" }, chips: [{ id: "syn:emp:0", scope: "shared", row: "damage", kind: "emp", n: 1, label: "Empowered 1", start: "on" }], creatures: [{ uuid: "thug", name: "Bandit Thug", def: "DC", dc: 13 }] };
 const hr = RD.dialogHtml(rebuke, RD.newState(rebuke));
-console.log("Rebuke: their roll line:", (hr.match(/<span class="rd-foot-live"[^>]*>([\s\S]*?)<\/span>/) ?? [])[1].replace(/<[^>]+>/g, ""), "| quick buttons:", (hr.match(/data-act="quick"[^>]*data-k="\w+"/g) ?? []).map(x => x.match(/data-k="(\w+)"/)[1]).join(","), "| creature badge:", /<span class="rd-def">Appeal Save 13<\/span>/.test(hr), "| no ladder:", !hr.includes("rd-ladder"), "| button:", (hr.match(/data-act="roll"[^>]*>(\w+)</) ?? [])[1], "| averages:", (hr.match(/<span class="rdc-avg">[^<]*<\/span>/g) ?? []).map(x => x.replace(/<[^>]+>/g, "")).join(" | "));
+console.log("Rebuke: their roll line:", (hr.match(/<span class="rd-foot-live"[^>]*>([\s\S]*?)<\/span>/) ?? [])[1].replace(/<[^>]+>/g, ""), "| quick buttons:", (RD.dialogHtml(rebuke, opn(RD.newState(rebuke))).match(/data-act="(?:quick|qtog)"[^>]*data-k="\w+"/g) ?? []).map(x => x.match(/data-k="(\w+)"/)[1]).join(","), "| creature badge:", /Their Saves[\s\S]*Bandit Thug: Appeal Save 13/.test(hr), "| no ladder:", !hr.includes("rd-ladder"), "| button:", (hr.match(/data-act="roll"[^>]*>(\w+)</) ?? [])[1], "| averages:", (hr.match(/<span class="rdc-avg">[^<]*<\/span>/g) ?? []).map(x => x.replace(/<[^>]+>/g, "")).join(" | "));
 const oa = { name: "Opportunity Attack", freqLabel: "At-will", ap: 1, reaction: true, versions: [{ ap: 1, cost: "1R", noTiers: true, traits: [], meta: { targets: "The triggering creature", trigger: "A creature within 1 square would leave a square during a Move Action.", triggerKind: "interrupt" }, effects: "You can make a Weapon Attack (1A) against the triggering creature." }],
   roll: { mod: 0, name: "" }, chips: [], creatures: [{ uuid: "thug", name: "Bandit Thug", def: "AD", dc: 11 }] };
 const ho = RD.dialogHtml(oa, RD.newState(oa));

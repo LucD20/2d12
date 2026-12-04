@@ -1,0 +1,14 @@
+groups: roll- dmg- def- | all folded at first: true
+  The roll: 1 Boon − 2 Banes = −1
+  The damage: +1d6 Ho Radiant Zeal
+  Orc Warrior's Armor Defense: no Effect changes it [13]
+states: Daunted=na, Steady=off, Nonlethal=choice, Prone=on, Medium cover=on, Long range=less, Find the Gap: Low cover ignored=fixed
+damage: +1d6 Ho Radiant Zeal=on
+the less line says why: Range 10. Counts for nothing: Field Banes count 2 at most.
+the n/a line says why: Doesn't apply: you don't see Ogre Chieftain now
+a switched line keeps its place: true
+the buttons never change: true | counted on them: true | the +1 / −1 sum: −1
+− to zero: true | still the same buttons: true
+lessOf: {"rng":{"kept":0,"n":1,"why":"Field Banes count 2 at most"}} | kept = bbCount: true
+Favored and Doomed: {"man:shared:fav":{"kept":0,"n":1,"why":"Favored and Doomed cancel: a normal roll"},"man:shared:doom":{"kept":0,"n":1,"why":"Favored and Doomed cancel: a normal roll"}}
+n/a not a button: true | notice fixed: true | no data-tooltip: true | no chip: true

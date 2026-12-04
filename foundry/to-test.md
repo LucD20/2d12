@@ -36,6 +36,26 @@ Expect: The Charge's box shows its title with "3 to 4 sq., then 1A", then the ta
 
 ## The roll dialog
 
+### rd-ledger · v0.0.647 · The ledger: groups that fold, a line a rule
+Rev: 1
+Do: With **Sylwen (level 1)**, knock an **Orc Warrior** Prone behind Medium cover at long range, then open Quick Shots on it. Open "The roll".
+Expect: Every group starts folded, each on one line with its sum. Open, Prone and the cover are lines with what they add, "on Orc Warrior" and their sentence; the range's Field Bane is ticked but says "Counts for nothing: Field Banes count 2 at most." Untick Prone: the line stays in its place, struck through, and the result box's row follows. Roll: the card counts exactly the lines that were ticked.
+
+### rd-add-row · v0.0.647 · The buttons for what is added by hand never move
+Rev: 1
+Do: With **Durgan (level 1)**, open a Basic Attack on a **Grave Wisp**, open "The roll" and press Boon, Bane, Favored, +1 and −1 several times, then "−" beside Boon.
+Expect: No button moves and no line is added: the counts are on Boon and Bane, Favored is pressed, the +1 / −1 sum sits after −1; "−" takes one Boon away and is greyed at 0. The result box names "by hand" under the Boons and Banes it added.
+
+### rd-fold-size · v0.0.647 · The window follows the groups
+Rev: 1
+Do: With **Aveline (level 1)**, open Smite on an **Ogre Chieftain**, open every group, then fold them again.
+Expect: The window grows and shrinks with its content and never gets wider; the bottom bar stays in view; when it is taller than the screen, the middle scrolls.
+
+### rd-multi · v0.0.647 · Several targets: a block a creature
+Rev: 1
+Do: With **Kaela (level 1)**, open an Action on a **Goblin Sneak** and an **Orc Warrior** (one of them Vulnerable 1). Open "Each target"; press Favored in the Goblin Sneak's block; then press × beside the Orc Warrior's name in the result box.
+Expect: "Each target" has a block a creature with its own buttons and lines (Vulnerable in its own block). The result box has a row a creature; the Goblin Sneak's reads 3d12, the Orc Warrior's "First 2d12". The × takes the Orc Warrior out of the roll.
+
 ### rd-sum-row · v0.0.646 · The sum on one row, with the Tiers under it
 Rev: 1
 Do: With **Aveline (level 1)**, Feint an **Orc Warrior**, knock it Prone, then open Smite on it. Then press Bane ten times.

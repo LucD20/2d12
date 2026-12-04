@@ -20,4 +20,5 @@ const v = ap => ({ ap, cost: `${ap} AP`, traits: [], meta: {}, tiers: { 1: { par
 const inp = { name: "Smite", versions: [v(2), v(3)], ap: 2, chips: [], creatures: [{ uuid: "a", name: "Orc", def: "AD", dc: 14, owned: false }] };
 const h = RD.dialogHtml(inp, RD.newState(inp));
 console.log("the Versions in the bottom bar:", /<footer class="rd-bar">[\s\S]*class="rd-vers"[\s\S]*class="rd-go"/.test(h), "| not in the header:", !/<header class="rd-head">[\s\S]*?rd-vers[\s\S]*?<\/header>/.test(h));
-console.log("quick buttons tight, +1 / −1 without a sign icon:", h.includes('class="rd-quick tight"') && !/data-k="plus"><span class="rd-pip/.test(h), "| no Doubles tooltip on the ladder:", !h.includes("Doubles raise one Tier"));
+const ho = RD.dialogHtml(inp, (() => { const s0 = RD.newState(inp); s0.fold["g:roll"] = true; return s0; })());
+console.log("quick buttons tight, +1 / −1 without a sign icon:", ho.includes('class="rd-addrow"') && !/data-k="plus"><span class="rd-pip/.test(ho), "| no Doubles tooltip on the ladder:", !h.includes("Doubles raise one Tier"));

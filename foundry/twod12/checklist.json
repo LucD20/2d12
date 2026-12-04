@@ -17,6 +17,38 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "rd-ledger",
+     "v": "v0.0.647",
+     "title": "The ledger: groups that fold, a line a rule",
+     "do": "With **Sylwen (level 1)**, knock an **Orc Warrior** Prone behind Medium cover at long range, then open Quick Shots on it. Open \"The roll\".",
+     "expect": "Every group starts folded, each on one line with its sum. Open, Prone and the cover are lines with what they add, \"on Orc Warrior\" and their sentence; the range's Field Bane is ticked but says \"Counts for nothing: Field Banes count 2 at most.\" Untick Prone: the line stays in its place, struck through, and the result box's row follows. Roll: the card counts exactly the lines that were ticked.",
+     "rev": 1
+    },
+    {
+     "id": "rd-add-row",
+     "v": "v0.0.647",
+     "title": "The buttons for what is added by hand never move",
+     "do": "With **Durgan (level 1)**, open a Basic Attack on a **Grave Wisp**, open \"The roll\" and press Boon, Bane, Favored, +1 and −1 several times, then \"−\" beside Boon.",
+     "expect": "No button moves and no line is added: the counts are on Boon and Bane, Favored is pressed, the +1 / −1 sum sits after −1; \"−\" takes one Boon away and is greyed at 0. The result box names \"by hand\" under the Boons and Banes it added.",
+     "rev": 1
+    },
+    {
+     "id": "rd-fold-size",
+     "v": "v0.0.647",
+     "title": "The window follows the groups",
+     "do": "With **Aveline (level 1)**, open Smite on an **Ogre Chieftain**, open every group, then fold them again.",
+     "expect": "The window grows and shrinks with its content and never gets wider; the bottom bar stays in view; when it is taller than the screen, the middle scrolls.",
+     "rev": 1
+    },
+    {
+     "id": "rd-multi",
+     "v": "v0.0.647",
+     "title": "Several targets: a block a creature",
+     "do": "With **Kaela (level 1)**, open an Action on a **Goblin Sneak** and an **Orc Warrior** (one of them Vulnerable 1). Open \"Each target\"; press Favored in the Goblin Sneak's block; then press × beside the Orc Warrior's name in the result box.",
+     "expect": "\"Each target\" has a block a creature with its own buttons and lines (Vulnerable in its own block). The result box has a row a creature; the Goblin Sneak's reads 3d12, the Orc Warrior's \"First 2d12\". The × takes the Orc Warrior out of the roll.",
+     "rev": 1
+    },
+    {
      "id": "rd-sum-row",
      "v": "v0.0.646",
      "title": "The sum on one row, with the Tiers under it",

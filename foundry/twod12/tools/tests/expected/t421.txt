@@ -1,0 +1,4 @@
+one target : the lines shown On are the ones sent, in every switch: true
+two targets : the lines shown On are the ones sent, in every switch: true
+cases: 128 | mismatches: none
+n/a never sent: true
