@@ -62,6 +62,7 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S4d | **Needling Word drops [Ranged]** (no Special line; no new trait) and **rolls against the target's Appeal DC** instead of its Ward Defense: "Power vs. Appeal". | "Needling word: Drop it. Also, we might have been underusing a interesting mechanic: why not target the target's Appeal DC with it instead?" |
 | S4e | **Low Blow is limited:** once per creature, at most twice a turn. The line: "**Bloodied or Strained:** you can use Dirty Fighting a second time this turn on this Action, if its target isn't the creature you used it on first." (Dirty Fighting's own once a turn plus this second use: twice at most, never twice on one creature.) | "I think we should limit of once per creature, twice at most per turn. THe way its written, it feels like it can be used non stop." |
 | S5a | **The Hallmark Actions' brief:** the Scoundrel is an annoying foe that makes the enemy angry and distracted, not a slip-and-strike skirmisher (B "stay or slip" set aside). | "Scoundrel in my eyes is more like an annoying foe than a quick slip and attack, one that makes you agry, distracted." |
+| S5b | **The pairing: Anger and Distraction.** Anger's tool is **Taunted with a value** (Taunted 2 or 3, or Taunted 3 Fading), a rule change proposed for Chapter 8 (`rules-backlog.md`, "CONDITIONS"); Distraction's is **Staggered** (no Reactions), and perhaps the "which Actions" condition if he takes it. | "I think Taunted should have a value, so we can give Taunted 2-3, Taunted 3 that ticks down (forgot the name). Staggered is also good.." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
 
@@ -223,7 +224,7 @@ The card with it: traits **Power, Strike, Scoundrel**; no Special line.
 - **The risk to watch, at later Stages:** a PC's Power Modifier grows (to +4), a Ward Defense grows with the creature's Power Modifier, but an Attribute DC grows only by Stage increases (Chapter 5; Skills' "Saves and Stage increases"). Unless the Bestiary's higher-Stage creatures raise their Attributes (open: `bestiary-design.md`, "Not rebuilt yet: the numbers of Stages 1, 2 and 3 (their Attributes' range ...)"), an attack against an Attribute DC gets easier each Stage. To settle with Stage 1's numbers, not now.
 - **Lucas's wider point ("we might have been underusing"):** other Actions could target an Attribute DC the same way (a Power attack vs. Body to knock back, vs. Mind for an illusion). Not taken up for other classes; noted here.
 
-## S5: the Hallmark Actions (brief decided, S5a; the pairing open)
+## S5: the Hallmark Actions (brief and pairing decided, S5a and S5b; the cards wait on Taunted's value)
 
 Lucas: "an annoying foe [...] one that makes you agry, distracted." Two shapes of one role (rule 19: a pair differs in shape, not in role, the same size), each putting its debuff on Tier 3 (or 2 and 3) so keeping Boons buys it (S1's finding), each with a Bloodied or Strained line (S4b).
 
