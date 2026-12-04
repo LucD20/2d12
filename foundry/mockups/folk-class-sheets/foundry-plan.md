@@ -301,3 +301,20 @@ The changelog entry in `docs/reference.md` (copied), `foundry/to-test.md` + `bui
 - Read mode renders no form field; Edit is per window, off on open, absent on a read-only document.
 - The class window, the PC sheet's Build tab and the character's data are untouched but for the rename.
 - The folk feature cards ship as text first; their automation is card-by-card work after these phases.
+
+## Lucas's answers (2026-12-04)
+
+1. Helper texts: **removed** (only "levels 1 to 3" under each Stage and "Medium" beside Size stay). ("Those are fine.")
+2. Steadiness in Edit: **any number, negatives included** ("it should be any number to be honest, negative included"): a plain number field, not the 0-4 buttons.
+3. The Class plate's line: **the Flavor**.
+4. The one-line summary on a choice's row: **dropped**.
+5. The folk's own Rules: a fourth "Rules" tab in Edit only: **yes**.
+6. "From the rules every class shares": read-only rows: **yes**.
+7. Folk Arts tab: empty list, drop line, "to be decided": **yes**.
+8. Repertoire and Escalation lists gone from the sheet: **yes**.
+9. Quick Study: **"Create Assess then create this"**: the Assess Basic Action is built first (book Chapter 6 + Foundry together; its card and rules: `book/rules-backlog.md`, the Assess item; `foundry/foundry-backlog.md`, "ASSESS"), then Quick Study as a working card, without the "can't be used yet" note. Phase 3 waits on Assess.
+10. Class upgrades: only the Stage table's line: **yes**.
+11. Rename `bodyMod` / `mindMod` to `vigor` / `resolve`: **yes, "make sure to not break anything"** (every reader grepped; its own test).
+12. Phase 6 (the Folk window asks for one of three; the Stage 0 Rest swap offers it): **yes**.
+13. A count stepper beside "choose" for groups with more than one pick: **yes**.
+14. The compendium PCs' folk features (Durgan Stone Blood, Sylwen Light Step, Aveline Push Through, Kaela Never the Same Way Twice): **yes**.
