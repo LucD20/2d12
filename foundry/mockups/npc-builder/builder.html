@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en" class="theme-dark twod12-type">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPC Builder</title>
+<link rel="stylesheet" href="../../twod12/styles/tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/primitives.css">
+<link rel="stylesheet" href="../../twod12/styles/items-dialogs.css">
+<link rel="stylesheet" href="remake.css">
+</head>
+<body>
+<div class="mk"><span><b>NPC Builder</b> the Orc Warrior</span><nav><a href="index.html">All</a><button type="button" id="theme">Light</button></nav></div>
+<div id="app"></div>
+<script>window.NB = {"items":[{"name":"Hamstringing Axe","kind":"basic","flavor":"The orc cuts low, at the leg that would carry you away.","frequency":"At-will","cost":"1 AP","traits":["arms","weapon","melee","strike"],"distance":"Reach (1)","target":"One creature","body":[{"label":"Attack","text":"Arms vs. Armor Defense"},{"label":"Tier 2","text":"[V] {0} Sl.","refs":["b2"]},{"label":"Tier 3","text":"[V] {0} Sl; Hindered (EoT).","refs":["b3"]},{"label":"Critical","text":"[V] {0} Sl.","refs":["crit"]}]},{"name":"Barbed Javelin","kind":"basic","flavor":"The orc throws a short spear that stays in the wound.","frequency":"At-will","cost":"1 AP","traits":["arms","weapon","ranged","strike"],"distance":"6 sq.","target":"One creature","body":[{"label":"Setup","text":"The orc draws a javelin."},{"label":"Attack","text":"Arms vs. Armor Defense"},{"label":"Tier 2","text":"[V] {0} Pi.","refs":["b2"]},{"label":"Tier 3","text":"[V] {0} Pi; [[Lingering]] {1} Pi (Bo/In).","refs":["b2","ling"]},{"label":"Critical","text":"[V] {0} Pi.","refs":["crit"]}]},{"name":"Cleaving Arc","kind":"action","flavor":"The axe goes through the first and doesn't stop.","frequency":"Round","cost":"2 AP","traits":["arms","weapon","melee","strike"],"distance":"Reach (1)","target":"Up to two creatures","body":[{"label":"Requirement","text":"The second target is adjacent to the first."},{"label":"Attack","text":"Arms vs. Armor Defense"},{"label":"Tier 2","text":"[V] {0} Sl.","refs":["two2"]},{"label":"Tier 3","text":"[V] {0} Sl; Hindered (EoT).","refs":["two3"]}]},{"name":"Blood for Blood","kind":"reaction","flavor":"The wound only makes it angrier.","frequency":"Round","cost":"1R","traits":[],"distance":"2 sq.","target":"The triggering creature","body":[{"label":"Requirement","text":"The orc is Bloodied."},{"label":"Trigger","text":"The target deals Vigor damage to the orc (the blow that makes it Bloodied counts)."},{"label":"Effect","text":"The orc Advances up to 2 toward the target, then makes a Basic attack against it with 1 Bane."}]},{"name":"Cornered","kind":"feature","flavor":"Hurt, it stops fencing and starts throwing its weight around.","cost":"Passive","body":[{"label":"Passive","text":"While the orc is Bloodied, its [[Shove]] gains 1 Boon."}]}],"subtypes":{"Ac":["Acid","#8bc34a","#3f7a12"],"Bl":["Blunt","#b9a58c","#5a4a36"],"Co":["Cold","#4fc3e8","#136f8f"],"El":["Electricity","#e3cf3b","#7d6a00"],"Fi":["Fire","#ef6a3a","#a63a17"],"Fo":["Force","#a77ce8","#6a35b8"],"Ho":["Holy","#e0a83a","#8a5a08"],"Pi":["Pierce","#a9b8a4","#44513f"],"Ps":["Psychic","#e07a9e","#a3335c"],"Sl":["Slash","#c3c9d1","#4a5058"],"Th":["Thunder","#6f95c8","#1f4f8a"],"Un":["Unholy","#c06ac0","#6e2a6e"]},"icons":{"Ac":[384,512,"M192 512C86 512 0 426 0 320 0 228.8 130.2 45.9 166.6-3.5 172.5-11.5 181.8-16 191.8-16l.4 0c10 0 19.3 4.5 25.2 12.5 36.4 49.4 166.6 232.3 166.6 323.5 0 106-86 192-192 192zM112 312c0-13.3-10.7-24-24-24s-24 10.7-24 24c0 75.1 60.9 136 136 136 13.3 0 24-10.7 24-24s-10.7-24-24-24c-48.6 0-88-39.4-88-88z"],"Bl":[640,512,"M246.9 18.3L271 3.8c21.6-13 46.3-19.8 71.5-19.8 36.8 0 72.2 14.6 98.2 40.7l63.9 63.9c15 15 23.4 35.4 23.4 56.6l0 30.9 19.7 19.7 0 0c15.6-15.6 40.9-15.6 56.6 0s15.6 40.9 0 56.6l-64 64c-15.6 15.6-40.9 15.6-56.6 0s-15.6-40.9 0-56.6L464 240 433.1 240c-21.2 0-41.6-8.4-56.6-23.4l-49.1-49.1c-15-15-23.4-35.4-23.4-56.6l0-12.7c0-11.2-5.9-21.7-15.5-27.4l-41.6-25c-10.4-6.2-10.4-21.2 0-27.4zM50.7 402.7l222.1-222.1 90.5 90.5-222.1 222.1c-25 25-65.5 25-90.5 0s-25-65.5 0-90.5z"],"Co":[512,512,"M288.2 0c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 62.1-15-15c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l49 49 0 70.6-61.2-35.3-17.9-66.9c-3.4-12.8-16.6-20.4-29.4-17S95.3 98 98.7 110.8l5.5 20.5-53.7-31C35.2 91.5 15.6 96.7 6.8 112s-3.6 34.9 11.7 43.7l53.7 31-20.5 5.5c-12.8 3.4-20.4 16.6-17 29.4s16.6 20.4 29.4 17l66.9-17.9 61.2 35.3-61.2 35.3-66.9-17.9c-12.8-3.4-26 4.2-29.4 17s4.2 26 17 29.4l20.5 5.5-53.7 31C3.2 365.1-2 384.7 6.8 400s28.4 20.6 43.7 11.7l53.7-31-5.5 20.5c-3.4 12.8 4.2 26 17 29.4s26-4.2 29.4-17l17.9-66.9 61.2-35.3 0 70.6-49 49c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l15-15 0 62.1c0 17.7 14.3 32 32 32s32-14.3 32-32l0-62.1 15 15c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-49-49 0-70.6 61.2 35.3 17.9 66.9c3.4 12.8 16.6 20.4 29.4 17s20.4-16.6 17-29.4l-5.5-20.5 53.7 31c15.3 8.8 34.9 3.6 43.7-11.7s3.6-34.9-11.7-43.7l-53.7-31 20.5-5.5c12.8-3.4 20.4-16.6 17-29.4s-16.6-20.4-29.4-17l-66.9 17.9-61.2-35.3 61.2-35.3 66.9 17.9c12.8 3.4 26-4.2 29.4-17s-4.2-26-17-29.4l-20.5-5.5 53.7-31c15.3-8.8 20.6-28.4 11.7-43.7s-28.4-20.5-43.7-11.7l-53.7 31 5.5-20.5c3.4-12.8-4.2-26-17-29.4s-26 4.2-29.4 17l-17.9 66.9-61.2 35.3 0-70.6 49-49c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-15 15 0-62.1z"],"El":[448,512,"M338.8-9.9c11.9 8.6 16.3 24.2 10.9 37.8L271.3 224 416 224c13.5 0 25.5 8.4 30.1 21.1s.7 26.9-9.6 35.5l-288 240c-11.3 9.4-27.4 9.9-39.3 1.3s-16.3-24.2-10.9-37.8L176.7 288 32 288c-13.5 0-25.5-8.4-30.1-21.1s-.7-26.9 9.6-35.5l288-240c11.3-9.4 27.4-9.9 39.3-1.3z"],"Fi":[448,512,"M160.5-26.4c9.3-7.8 23-7.5 31.9 .9 12.3 11.6 23.3 24.4 33.9 37.4 13.5 16.5 29.7 38.3 45.3 64.2 5.2-6.8 10-12.8 14.2-17.9 1.1-1.3 2.2-2.7 3.3-4.1 7.9-9.8 17.7-22.1 30.8-22.1 13.4 0 22.8 11.9 30.8 22.1 1.3 1.7 2.6 3.3 3.9 4.8 10.3 12.4 24 30.3 37.7 52.4 27.2 43.9 55.6 106.4 55.6 176.6 0 123.7-100.3 224-224 224S0 411.7 0 288c0-91.1 41.1-170 80.5-225 19.9-27.7 39.7-49.9 54.6-65.1 8.2-8.4 16.5-16.7 25.5-24.2zM225.7 416c25.3 0 47.7-7 68.8-21 42.1-29.4 53.4-88.2 28.1-134.4-4.5-9-16-9.6-22.5-2l-25.2 29.3c-6.6 7.6-18.5 7.4-24.7-.5-17.3-22.1-49.1-62.4-65.3-83-5.4-6.9-15.2-8-21.5-1.9-18.3 17.8-51.5 56.8-51.5 104.3 0 68.6 50.6 109.2 113.7 109.2z"],"Fo":[448,512,"M224 398.8c-11.8 5.1-23.4 9.7-34.9 13.5 16.7 33.8 31 35.7 34.9 35.7s18.1-1.9 34.9-35.7c-11.4-3.9-23.1-8.4-34.9-13.5zM414 256c33 45.2 44.3 90.9 23.6 128-20.2 36.3-62.5 49.3-115.2 43.2-22 52.1-55.7 84.8-98.4 84.8s-76.4-32.7-98.4-84.8C72.9 433.3 30.6 420.3 10.4 384-10.3 346.9 1 301.2 34 256 1 210.8-10.3 165.1 10.4 128 30.6 91.7 72.9 78.7 125.6 84.8 147.6 32.7 181.2 0 224 0s76.4 32.7 98.4 84.8c52.7-6.1 95 6.8 115.2 43.2 20.7 37.1 9.4 82.8-23.6 128zm-65.8 67.4c-1.7 14.2-3.9 28-6.7 41.2 31.8 1.4 38.6-8.7 40.2-11.7 2.3-4.2 7-17.9-11.9-48.1-6.8 6.3-14 12.5-21.6 18.6zm-6.7-175.9c2.8 13.1 5 26.9 6.7 41.2 7.6 6.1 14.8 12.3 21.6 18.6 18.9-30.2 14.2-44 11.9-48.1-1.6-2.9-8.4-13-40.2-11.7zM258.9 99.7C242.1 65.9 227.9 64 224 64s-18.1 1.9-34.9 35.7c11.4 3.9 23.1 8.4 34.9 13.5 11.8-5.1 23.4-9.7 34.9-13.5zm-159 88.9c1.7-14.3 3.9-28 6.7-41.2-31.8-1.4-38.6 8.7-40.2 11.7-2.3 4.2-7 17.9 11.9 48.1 6.8-6.3 14-12.5 21.6-18.6zM78.2 304.8c-18.9 30.2-14.2 44-11.9 48.1 1.6 2.9 8.4 13 40.2 11.7-2.8-13.1-5-26.9-6.7-41.2-7.6-6.1-14.8-12.3-21.6-18.6zM304 256a80 80 0 1 0 -160 0 80 80 0 1 0 160 0zm-80-32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"],"Ho":[576,512,"M288-32c8.4 0 16.3 4.4 20.6 11.7L364.1 72.3 468.9 46c8.2-2 16.9 .4 22.8 6.3S500 67 498 75.1l-26.3 104.7 92.7 55.5c7.2 4.3 11.7 12.2 11.7 20.6s-4.4 16.3-11.7 20.6L471.7 332.1 498 436.8c2 8.2-.4 16.9-6.3 22.8S477 468 468.9 466l-104.7-26.3-55.5 92.7c-4.3 7.2-12.2 11.7-20.6 11.7s-16.3-4.4-20.6-11.7L211.9 439.7 107.2 466c-8.2 2-16.8-.4-22.8-6.3S76 445 78 436.8l26.2-104.7-92.6-55.5C4.4 272.2 0 264.4 0 256s4.4-16.3 11.7-20.6L104.3 179.9 78 75.1c-2-8.2 .3-16.8 6.3-22.8S99 44 107.2 46l104.7 26.2 55.5-92.6 1.8-2.6c4.5-5.7 11.4-9.1 18.8-9.1zm0 144a144 144 0 1 0 0 288 144 144 0 1 0 0-288zm0 240a96 96 0 1 1 0-192 96 96 0 1 1 0 192z"],"Pi":[512,512,"M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-105.4 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"],"Ps":[384,512,"M0 208C0 104.4 75.7 18.5 174.9 2.6 184 1.2 192 8.6 192 17.9l0 63.3c0 8.4 6.5 15.3 14.7 16.5 100.3 14.9 177.3 101.3 177.3 205.7 0 103.6-75.7 189.5-174.9 205.4-9.2 1.5-17.1-5.9-17.1-15.2l0-63.3C192 421.9 185.5 415 177.3 413.7 77 398.9 0 312.4 0 208zm288 48a96 96 0 1 0 -192 0 96 96 0 1 0 192 0zm-96-32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"],"Sl":[576,512,"M7-25c9.4-9.4 24.6-9.4 33.9 0L569 503c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0L7 9C-2.3-.4-2.3-15.6 7-25z"],"Th":[640,512,"M533.6 32.5c-10.3-8.4-25.4-6.8-33.8 3.5s-6.8 25.4 3.5 33.8C557.5 113.8 592 180.8 592 256s-34.5 142.2-88.7 186.3c-10.3 8.4-11.8 23.5-3.5 33.8s23.5 11.8 33.8 3.5C598.5 426.7 640 346.2 640 256S598.5 85.2 533.6 32.5zM473.1 107c-10.3-8.4-25.4-6.8-33.8 3.5s-6.8 25.4 3.5 33.8C475.3 170.7 496 210.9 496 256s-20.7 85.3-53.2 111.8c-10.3 8.4-11.8 23.5-3.5 33.8s23.5 11.8 33.8 3.5c43.2-35.2 70.9-88.9 70.9-149s-27.7-113.8-70.9-149zm-60.5 74.5c-10.3-8.4-25.4-6.8-33.8 3.5s-6.8 25.4 3.5 33.8C393.1 227.6 400 241 400 256s-6.9 28.4-17.7 37.3c-10.3 8.4-11.8 23.5-3.5 33.8s23.5 11.8 33.8 3.5C434.1 312.9 448 286.1 448 256s-13.9-56.9-35.4-74.5zM80 352l48 0 134.1 119.2c6.4 5.7 14.6 8.8 23.1 8.8 19.2 0 34.8-15.6 34.8-34.8l0-378.4c0-19.2-15.6-34.8-34.8-34.8-8.5 0-16.7 3.1-23.1 8.8L128 160 80 160c-26.5 0-48 21.5-48 48l0 96c0 26.5 21.5 48 48 48z"],"Un":[512,512,"M416 427.4c58.5-44 96-111.6 96-187.4 0-132.5-114.6-240-256-240S0 107.5 0 240c0 75.8 37.5 143.4 96 187.4L96 464c0 26.5 21.5 48 48 48l32 0 0-40c0-13.3 10.7-24 24-24s24 10.7 24 24l0 40 64 0 0-40c0-13.3 10.7-24 24-24s24 10.7 24 24l0 40 32 0c26.5 0 48-21.5 48-48l0-36.6zM96 256a64 64 0 1 1 128 0 64 64 0 1 1 -128 0zm256-64a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"]},"tags":["Aberration","Beast","Celestial","Construct","Dragon","Elemental","Fey","Fiend","Giant","Goblin","Holy","Humanoid","Ogre","Ooze","Plant","Profane","Undead","Unholy"],"skills":["Athletics","Survival","Craft","Medicine","Intimidation","Performance","Perception","Arcana","Religion","Persuasion","Insight","Stealth"]};
+// NPC Builder mockup, the remake (builder.html): the page's script. Mockup only; nothing here is loaded by the system.
+// A rating is a preset, never a lock: every property is a plain field, and Low / Moderate / High are cells that fill it.
+// The numbers are Chapter 14's (book/rules-src/14-bestiary.md): the ranks, "An NPC's numbers", "Ratings", "The Encounter Score".
+(() => {
+const NB = window.NB, Q = new URLSearchParams(location.search), H = document.documentElement, $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const sg = n => (n < 0 ? "−" : "+") + Math.abs(n);
+const r5 = n => Math.floor(n / 5 + 0.5) * 5, rnd = n => Math.floor(n + 0.5);
+const num = v => { const n = parseInt(String(v).replace(/−/g, "-").replace(/[^\d-]/g, ""), 10); return Number.isNaN(n) ? null : n; };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+// ---- Chapter 14 ----
+const RANKS = {
+  minion: { label: "Minion", cv: 30, ap: 3, ref: "lo" },
+  grunt: { label: "Grunt", cv: 50, health: 24, ap: 3, ref: "lo" },
+  standard: { label: "Standard", cv: 100, health: 50, ap: 4, ref: "hi" },
+  elite: { label: "Elite", cv: 200, health: 99, ap: 4, ref: "hi" }
+};
+// a damage line: [flat, die, exploding]; the rank's Basic attack (Tier 2, Tier 3, Critical) and the sample's other lines
+const REF = {
+  lo: { b2: [0, 10, 0], b3: [1, 12, 0], crit: [0, 10, 1], two2: [0, 10, 0], two3: [3, 12, 0], ling: [0, 10, 0] },
+  hi: { b2: [1, 10, 1], b3: [7, 12, 1], crit: [0, 10, 1], two2: [5, 12, 0], two3: [11, 12, 0], ling: [0, 10, 0] }
+};
+const FAC = [0.8, 1, 1.25], RN = ["Low", "Moderate", "High"];
+const ROLES = { striker: "Striker", soldier: "Soldier", skirmisher: "Skirmisher", artillery: "Artillery", controller: "Controller", leader: "Leader" };
+const ATTR = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" };
+const SIZES = ["", "Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan", "Titanic"];
+const KIND = { basic: "Basic attack", action: "Action", reaction: "Reaction", feature: "Feature" };
+const RW = [["immune", "Immunity"], ["resist", "Resistance"], ["weak", "Weakness"]];   // the system's words today (sheetmodel.mjs dmgModLines)
+const SUB = NB.subtypes, TAGS = NB.tags, SKILLS = NB.skills;
+const dAvg = (d, x) => (x ? ({ 4: 3.3, 6: 4.2, 8: 5.1, 10: 6, 12: 7 }[d] ?? (d + 1) / 2 * d / (d - 1)) : (d + 1) / 2);   // the book: 1d10! about 6, 1d12! about 7
+const rate = ([flat, d, x], f) => {   // "Damage x": the dice kept, the flat number moved, rounded
+  const t = (flat + dAvg(d, x)) * f; let dd = d, nf = rnd(t - dAvg(dd, x));
+  while (nf < 0 && dd > 4) { dd -= 2; nf = rnd(t - dAvg(dd, x)); }
+  return (nf > 0 ? nf + " + " : "") + "1d" + dd + (x ? "!" : "");
+};
+// the average of a damage line as typed ("7 + 1d12!", "2d6 + 5"); null when it is not dice and numbers
+const avg = t => {
+  const s = String(t).replace(/\s+/g, "").replace(/−/g, "-");
+  if (!/^[+-]?(\d*d\d+!?|\d+)([+-](\d*d\d+!?|\d+))*$/i.test(s)) return null;
+  let tot = 0;
+  for (const m of s.matchAll(/([+-]?)(?:(\d*)d(\d+)(!?)|(\d+))/gi)) tot += (m[1] === "-" ? -1 : 1) * (m[3] ? (+m[2] || 1) * dAvg(+m[3], !!m[4]) : +m[5]);
+  return tot;
+};
+const tight = s => String(s).replace(/\s+/g, "").toLowerCase();
+// the presets a rank gives, Low / Moderate / High
+const PRE = rank => {
+  const R = RANKS[rank], ref = REF[R.ref];
+  return { health: R.health ? FAC.map(f => rnd(R.health * f)) : null, dmg: FAC.map(f => [rate(ref.b2, f), rate(ref.b3, f)]),
+    ad: [12, 13, 14], wd: [12, 13, 14], arms: [1, 2, 3], power: [1, 2, 3], speed: [4, 5, 6] };
+};
+
+// ---- the creature (the Orc Warrior) ----
+const rank0 = RANKS[Q.get("rank")] ? Q.get("rank") : "standard", P0 = PRE(rank0), qn = (k, d) => num(Q.get(k) ?? "") ?? d;
+const S = {
+  name: "Orc Warrior", rank: rank0, role: Q.get("role") ?? "soldier",
+  health: qn("health", P0.health?.[1] ?? 0), share: 31 / 50, ticks: 3, t2: Q.get("t2") ?? P0.dmg[1][0], t3: Q.get("t3") ?? P0.dmg[1][1], dmgR: 1,
+  ad: qn("ad", 13), wd: qn("wd", 13), arms: qn("arms", 2), power: qn("power", 2), speed: qn("speed", 5),
+  attrs: { body: 2, mind: -1, appeal: 1, instinct: 1 }, size: 3, reach: 1, steady: 0,
+  tags: Q.get("tags") ? Q.get("tags").split(",") : [], rw: [], rwT: Q.get("rwT") ?? "Ac", rwN: 3,
+  items: NB.items.map((c, i) => ({ id: "i" + i, ...c })), open: "",
+  ck: "Orcs fight harder once they bleed.", skill: "Survival", rare: false,
+  cv: Q.has("cv") ? num(Q.get("cv")) : null, pick: Q.get("pick") === "1", seq: 0
+};
+S.vigor = qn("vigor", Math.round(S.health * S.share)); S.resolve = qn("resolve", S.health - S.vigor);
+if (Q.has("vigor") || Q.has("resolve")) { S.health = S.vigor + S.resolve; S.share = S.health ? S.vigor / S.health : 0.5; }
+if (Q.get("rw")) S.rw = [{ k: "resist", t: "Ps", n: 3 }, { k: "weak", t: "Ho", n: 3 }, { k: "immune", t: "Co" }];
+
+// ---- everything worked out from it ----
+const idx = (k, P) => (k === "dmg" ? P.dmg.findIndex(p => tight(p[0]) === tight(S.t2) && tight(p[1]) === tight(S.t3)) : k === "health" ? (P.health ?? []).indexOf(S.health) : P[k].indexOf(S[k]));
+const LN = Math.log(1.25);
+function derive() {
+  const R = RANKS[S.rank], minion = S.rank === "minion", P = PRE(S.rank), on = Object.fromEntries(["health", "dmg", "ad", "wd", "arms", "power", "speed"].map(k => [k, minion && k === "health" ? -1 : idx(k, P)]));
+  // what each property moves the CV by: a preset its step; a value between or past them, the same slope
+  const a2 = avg(S.t2), a3 = avg(S.t3), m = avg(P.dmg[1][0]) + avg(P.dmg[1][1]);
+  const pct = {
+    health: minion ? 0 : on.health >= 0 ? (on.health - 1) * 12 : S.health > 0 ? rnd(12 * Math.log(S.health / R.health) / LN) : 0,
+    dmg: on.dmg >= 0 ? (on.dmg - 1) * 12 : a2 !== null && a3 !== null && a2 + a3 > 0 ? rnd(12 * Math.log((a2 + a3) / m) / LN) : 0,
+    ad: (S.ad - 13) * 2, wd: (S.wd - 13) * 2, arms: (S.arms - 2) * 3, power: (S.power - 2) * 3, speed: (S.speed - 5) * 5
+  };
+  const total = Object.values(pct).reduce((t, v) => t + v, 0), cvCalc = r5(R.cv * (1 + total / 100)), cv = S.cv ?? cvCalc, c = cv / 100;
+  if (on.dmg >= 0) S.dmgR = on.dmg;
+  const ref = REF[R.ref], dice = k => (k === "b2" ? S.t2 : k === "b3" ? S.t3 : rate(ref[k], FAC[S.dmgR]));
+  const score = n => {   // (T^2 + Q) / (2 N^2) x 100, four PCs; past one Minion a PC, each further Minion counts half
+    const full = minion ? Math.min(n, 4) : n, rest = n - full, T = full * c + rest * c / 2, Qs = full * c * c + rest * c * c / 4;
+    return rnd((T * T + Qs) / 32 * 100);
+  };
+  const band = s => (s <= 25 ? "Easy" : s <= 45 ? "Normal" : s <= 55 ? "Hard" : "Deadly");
+  const counts = { minion: [4, 6, 8, 12], grunt: [2, 3, 4, 6], standard: [1, 2, 3, 4], elite: [1, 2, 3] }[S.rank];
+  const low = Object.entries(S.attrs).sort((a, b) => a[1] - b[1])[0];
+  const danger = S.items.filter(i => i.kind !== "feature" && !i.fresh).map((i, n) => ({ i, n, enc: i.frequency === "Encounter" ? 1 : 0, ap: parseInt(i.cost) || 0 })).sort((a, b) => b.enc - a.enc || b.ap - a.ap || a.n - b.n).map(x => x.i.name);
+  return { R, minion, P, on, pct, cvCalc, cv, dice, score, band, counts, low, danger, sum: Object.values(S.attrs).reduce((t, v) => t + v, 0) };
+}
+
+// ---- pieces ----
+const pc = p => (p ? `${sg(p)}%` : "");
+const subStyle = t => `style="--sc-d:${SUB[t][1]};--sc-l:${SUB[t][2]}"`;
+const icon = t => { const [w, h, d] = NB.icons[t]; return `<svg class="ico" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}"/></svg>`; };
+const fmt = s => esc(s).replace(/\[\[([^\]]*)\]\]/g, "$1")
+  .replace(/\[(V|R)\] ([^;.]*?)(?= (?:Sl|Pi|Bl)\b)/g, (m, p, x) => `<span class="pool-${p === "V" ? "b" : "m"}">[${p}] ${x}</span>`)
+  .replace(/ (Sl|Pi|Bl)\b/g, (m, k) => ` <span class="dcode" ${subStyle(k)}>${k}</span>`);
+const fqKey = c => ({ "At-will": "atwill", Round: "round", Turn: "turn", Encounter: "encounter" })[c.frequency] ?? "passive";
+const dots = a => a.map(esc).join(`<i class="st-dot">&middot;</i>`);
+function card(c, D) {   // the system's Action card body (.twod12.acard.d2.st) under a header bar in its Frequency's color
+  const hl = S.open === c.id ? " hl" : "";
+  if (c.fresh) return `<div class="fcard fq-passive${hl}" data-card="${c.id}"><div class="fbar plain"><span class="nm">${esc(c.name)}</span><span class="fc">${KIND[c.kind]}</span></div><div class="drop">Not written yet</div></div>`;
+  let out = "", open = false;
+  for (const l of c.body) {
+    const text = l.refs ? l.text.replace(/\{(\d)\}/g, (m, i) => D.dice(l.refs[i])) : l.text;
+    const t = /^Tier (\d)/.exec(l.label), cls = t ? ` st-tier t${t[1]}` : l.label === "Critical" ? " st-tier crit" : "";
+    if (cls && !open) { out += `<div class="st-tiers">`; open = true; } if (!cls && open) { out += `</div>`; open = false; }
+    out += `<div class="st-l${cls}"><b>${esc(l.label)}</b><span>${fmt(text)}</span></div>`;
+  }
+  if (open) out += "</div>";
+  const grid = [["Distance", c.distance], ["Target", c.target]].filter(x => x[1]).map(([k, v]) => `<span><b>${k}:</b> ${esc(v)}</span>`).join("");
+  return `<div class="fcard fq-${fqKey(c)}${hl}" data-card="${c.id}"><div class="fbar${c.frequency ? "" : " plain"}"><span class="nm">${esc(c.name)}</span><span class="fc">${esc(c.frequency ? `${c.frequency} · ${c.cost}` : "Feature")}</span></div>
+<div class="twod12 acard d2 st"><div class="st-flavor">${esc(c.flavor)}</div>${(c.traits ?? []).length ? `<div class="st-traits">${dots(c.traits.map(cap))}</div>` : ""}${grid ? `<div class="st-grid">${grid}</div>` : ""}${out}</div></div>`;
+}
+const chip = (x, i, edit, word) => `<span class="rwc" ${subStyle(x.t)}>${icon(x.t)}<i>${SUB[x.t][0]}</i>${x.n ? `<b>${x.n}</b>` : ""}${edit ? `<button type="button" data-a="rwDel" data-v="${i}" aria-label="Remove ${word} ${SUB[x.t][0]}">&times;</button>` : ""}</span>`;
+const rwLines = edit => RW.map(([k, l]) => {
+  const chips = S.rw.map((x, i) => [x, i]).filter(([x]) => x.k === k).map(([x, i]) => chip(x, i, edit, l)).join("");
+  return !chips && !edit ? "" : `<div><dt>${l}</dt><dd class="chips">${chips || `<span class="mu">&mdash;</span>`}</dd></div>`;
+}).join("");
+const hurts = () => (S.rw.length ? RW.flatMap(([k, l]) => S.rw.filter(x => x.k === k).map(x => `${l} ${SUB[x.t][0]}${x.n ? " " + x.n : ""}`)).join(" &middot; ") : "no Immunity, Resistance or Weakness");
+const fights = D => `<span class="lab">Against 4 PCs</span>${D.counts.map(n => { const s = D.score(n), b = D.band(s); return `<span class="ft${b === "Normal" ? " nrm" : ""}"><b>${n}</b> <i>${s}</i> ${b}</span>`; }).join("")}`;
+const attrSum = D => `${D.sum ? sg(D.sum) : "0"} in all`;
+const cvAuto = D => `Computed ${D.cvCalc}`;
+
+// the stat block, as the players' side reads it (read only)
+const preview = D => `<header class="plate rk" style="--rk:var(--ui-rk-${S.rank})"><h1>${esc(S.name) || "&nbsp;"}</h1><div class="pr"><b>${D.R.label}${ROLES[S.role] ? " " + ROLES[S.role] : ""}</b><span>Level 1 &middot; CV ${D.cv}</span></div></header>
+<div class="pg"><dl class="rl">
+<div><dt>${D.minion ? "Ticks" : "Health"}</dt><dd>${D.minion ? `<b>${S.ticks}</b>` : `<b>${S.health}</b> &middot; <span class="vig">Vigor ${S.vigor}</span> &middot; <span class="res">Resolve ${S.resolve}</span>`}</dd></div>
+<div><dt>Defenses</dt><dd>Armor Defense <b>${S.ad}</b> &middot; Ward Defense <b>${S.wd}</b></dd></div>
+<div><dt>Modifiers</dt><dd>Arms <b>${sg(S.arms)}</b> &middot; Power <b>${sg(S.power)}</b></dd></div>
+<div><dt>Attributes</dt><dd>${Object.keys(ATTR).map(k => `${ATTR[k]} ${sg(S.attrs[k])}`).join(" &middot; ")}</dd></div>
+<div><dt>Frame</dt><dd>Speed ${S.speed} &middot; Reach ${S.reach} &middot; ${SIZES[S.size]} (${S.size}) &middot; Steadiness ${S.steady} &middot; ${D.R.ap} AP</dd></div>
+${rwLines(false)}${S.tags.length ? `<div><dt>Tags</dt><dd>${S.tags.map(esc).join(", ")}</dd></div>` : ""}
+<div><dt>Common knowledge</dt><dd>${esc(S.ck) || "&mdash;"}</dd></div>
+<div class="as"><dt>Assess</dt><dd>${S.skill ? esc(S.skill) + " with " : ""}Mind or Instinct &middot; <b>DC ${S.rare ? 16 : 13}</b>${S.rare ? " (rare)" : ""}</dd></div>
+<div class="sub"><dt>Hurts</dt><dd>${hurts()}</dd></div>
+<div class="sub"><dt>Guard</dt><dd>Armor Defense ${S.ad} &middot; Ward Defense ${S.wd}</dd></div>
+<div class="sub"><dt>Weak spot</dt><dd>${ATTR[D.low[0]]} DC ${11 + D.low[1]}</dd></div>
+<div class="sub"><dt>Danger</dt><dd>${D.danger.length ? `${esc(D.danger[0])}${D.danger.length > 1 ? ` <span class="mu">then ${D.danger.slice(1).map(esc).join(", ")}</span>` : ""}` : "&mdash;"}</dd></div>
+</dl><h2>Actions</h2>${S.items.map(it => card(it, D)).join("")}</div>`;
+
+// what each field shows
+const vals = D => ({ cv: D.cv, health: S.health, vigor: S.vigor, resolve: S.resolve, ticks: S.ticks, ad: S.ad, wd: S.wd, arms: sg(S.arms), power: sg(S.power), speed: S.speed,
+  reach: S.reach, steady: S.steady, rwN: S.rwN, ...Object.fromEntries(Object.keys(ATTR).map(k => [k, S.attrs[k] ? sg(S.attrs[k]) : "0"])) });
+const F = (k, D, label, cls = "") => `<input class="f ${cls}" data-f="${k}" inputmode="numeric" autocomplete="off" value="${vals(D)[k]}" aria-label="${label}">`;
+const sel = (k, opts, on, label) => `<select data-s="${k}" aria-label="${label}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(on) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+
+function form(D) {
+  const P = D.P;
+  const cells = (k, label, show, span = "") => [0, 1, 2].map(i => `<td${span}><button type="button" class="cellb" data-a="cell" data-k="${k}" data-v="${i}" aria-pressed="${D.on[k] === i}" aria-label="${label} ${RN[i]}"${show ? "" : " disabled"}>${show ? show(i) : "&mdash;"}</button></td>`).join("");
+  const row = (k, label, field, show) => `<tr><th>${label}</th><td class="fc">${field}</td>${cells(k, label, show)}<td class="pc" data-o="pct-${k}">${pc(D.pct[k])}</td></tr>`;
+  const table = `<table class="rt"><thead><tr><th></th><th></th><th>Low</th><th>Moderate</th><th>High</th><th class="pc">CV</th></tr></thead><tbody>
+${D.minion ? `<tr><th>Ticks</th><td class="fc">${F("ticks", D, "Ticks")}</td><td colspan="3"></td><td class="pc"></td></tr>`
+    : row("health", "Health", F("health", D, "Health"), i => P.health[i]) + `<tr class="under"><th><span class="vig">Vigor</span> &middot; <span class="res">Resolve</span></th><td class="fc two">${F("vigor", D, "Vigor", "vg")}${F("resolve", D, "Resolve", "rs")}</td><td colspan="3"></td><td class="pc"></td></tr>`}
+<tr><th>Basic attack, Tier 2</th><td class="fc"><input class="f txt" data-t="t2" autocomplete="off" value="${esc(S.t2)}" aria-label="Basic attack, Tier 2"></td>${cells("dmg", "Damage", i => `${P.dmg[i][0]}<br>${P.dmg[i][1]}`, ` rowspan="2"`)}<td class="pc" rowspan="2" data-o="pct-dmg">${pc(D.pct.dmg)}</td></tr>
+<tr><th>Basic attack, Tier 3</th><td class="fc"><input class="f txt" data-t="t3" autocomplete="off" value="${esc(S.t3)}" aria-label="Basic attack, Tier 3"></td></tr>
+${row("ad", "Armor Defense", F("ad", D, "Armor Defense"), i => P.ad[i])}
+${row("wd", "Ward Defense", F("wd", D, "Ward Defense"), i => P.wd[i])}
+${row("arms", "Arms Modifier", F("arms", D, "Arms Modifier"), i => sg(P.arms[i]))}
+${row("power", "Power Modifier", F("power", D, "Power Modifier"), i => sg(P.power[i]))}
+${row("speed", "Speed", F("speed", D, "Speed"), i => P.speed[i])}
+</tbody></table>`;
+  const rows = S.items.map(it => `<div class="arow"><span class="cost">${esc(it.fresh || it.kind === "feature" ? "" : it.cost)}</span><b>${esc(it.name)}</b><span class="mu">${KIND[it.kind]}${it.frequency ? ` &middot; ${esc(it.frequency)}` : ""}</span><span class="r"><button type="button" class="btn quiet" data-a="open" data-v="${it.id}">Open</button><button type="button" class="x" data-a="del" data-v="${it.id}" aria-label="Remove ${esc(it.name)}">&times;</button></span></div>`).join("");
+  return `<div class="top"><input class="nm-in" data-t="name" autocomplete="off" value="${esc(S.name)}" aria-label="Name"><button type="button" class="btn quiet" data-a="cvAuto" data-o="cvAuto"${S.cv === null ? " hidden" : ""}>${cvAuto(D)}</button><label class="cvbig">CV ${F("cv", D, "Combat Value", "big")}</label></div>
+<div class="ln"><span class="seg" role="group" aria-label="Rank">${Object.entries(RANKS).map(([k, v]) => `<button type="button" data-a="rank" data-v="${k}" aria-pressed="${k === S.rank}">${v.label}</button>`).join("")}</span><label class="fld r">Role ${sel("role", [["", "None"], ...Object.entries(ROLES)], S.role, "Role")}</label></div>
+<div class="fights" data-o="fights">${fights(D)}</div>
+<h2>Ratings</h2>${table}
+<h2>Attributes and frame</h2>
+<dl class="rl ed">
+<div><dt>Attributes</dt><dd class="flds">${Object.keys(ATTR).map(k => `<label class="fld">${ATTR[k]} ${F(k, D, ATTR[k])}</label>`).join("")}<span class="mu r" data-o="attrSum">${attrSum(D)}</span></dd></div>
+<div><dt>Frame</dt><dd class="flds"><label class="fld">Size ${sel("size", SIZES.slice(1).map((s, i) => [i + 1, s]), S.size, "Size")}</label><label class="fld">Reach ${F("reach", D, "Reach")}</label><label class="fld">Steadiness ${F("steady", D, "Steadiness")}</label></dd></div>
+<div><dt>Tags</dt><dd class="chips">${S.tags.map(t => `<span class="rwc tag"><i>${esc(t)}</i><button type="button" data-a="tagDel" data-v="${esc(t)}" aria-label="Remove ${esc(t)}">&times;</button></span>`).join("")}${sel("tagAdd", [["", "Add a Tag"], ...TAGS.filter(t => !S.tags.includes(t)).map(t => [t, t])], "", "Add a Tag")}</dd></div>
+</dl>
+<h2>Immunity, Resistance, Weakness</h2>
+<dl class="rl ed">${rwLines(true)}</dl>
+<div class="rwadd">${sel("rwT", Object.entries(SUB).map(([k, v]) => [k, v[0]]), S.rwT, "Damage type")}${F("rwN", D, "Value")}<button type="button" class="btn" data-a="rwAdd" data-v="resist">Resistance</button><button type="button" class="btn" data-a="rwAdd" data-v="weak">Weakness</button><button type="button" class="btn" data-a="rwAdd" data-v="immune">Immunity</button></div>
+<h2>Actions<button type="button" class="btn aside" data-a="pick">+ Add</button></h2>
+${rows}<div class="drop wide">Drop an Action, a Reaction or a Feature here</div>
+<h2>Knowledge</h2>
+<dl class="rl ed"><div><dt>Common knowledge</dt><dd><input class="f txt full" data-t="ck" autocomplete="off" value="${esc(S.ck)}" aria-label="Common knowledge"></dd></div>
+<div><dt>Assess</dt><dd class="flds">${sel("skill", [["", "No skill"], ...SKILLS.map(s => [s, s])], S.skill, "Assess skill")}<span class="seg" role="group" aria-label="Assess DC"><button type="button" data-a="rare" data-v="0" aria-pressed="${!S.rare}">DC 13</button><button type="button" data-a="rare" data-v="1" aria-pressed="${S.rare}">DC 16, rare</button></span></dd></div></dl>`;
+}
+const pickWin = () => (S.pick ? `<div class="ovl" data-a="pickClose"><div class="pwin" role="dialog" aria-label="Add to the creature"><div class="cw-head"><h1>Add to ${esc(S.name)}</h1></div><div class="cw-body">${[["action", "A new Action"], ["reaction", "A new Reaction"], ["feature", "A new Feature"]].map(([k, t]) => `<button type="button" class="pw-opt" data-a="pickAdd" data-v="${k}">${t}</button>`).join("")}</div><div class="cw-foot"><button type="button" class="btn" data-a="pickClose">Cancel</button></div></div></div>` : "");
+
+// ---- the page ----
+const root = $("#app");
+function render() {
+  const y = scrollY, D = derive();
+  root.innerHTML = `<div class="win" style="--w:1180px"><div class="win-bar"><span>${esc(S.name)} &middot; NPC &middot; Builder</span><button type="button" aria-label="Close">&times;</button></div>
+<div class="bcols"><div class="form">${form(D)}</div><div class="prev">${preview(D)}</div></div></div>${pickWin()}`;
+  scrollTo(0, y);
+}
+// a value typed: nothing is rebuilt under the cursor; the stat block, the lit cells, the CV and the other fields follow
+function patch(all = false) {
+  const D = derive(), v = vals(D), outs = { fights: fights(D), attrSum: attrSum(D), cvAuto: cvAuto(D), ...Object.fromEntries(Object.entries(D.pct).map(([k, p]) => ["pct-" + k, pc(p)])) };
+  root.querySelector(".prev").innerHTML = preview(D);
+  for (const e of root.querySelectorAll("[data-o]")) e.innerHTML = outs[e.dataset.o];
+  root.querySelector('[data-o="cvAuto"]').hidden = S.cv === null;
+  for (const e of root.querySelectorAll("[data-f]")) if (all || e !== document.activeElement) e.value = v[e.dataset.f];
+  for (const e of root.querySelectorAll("[data-t]")) if (e !== document.activeElement) e.value = S[e.dataset.t];
+  for (const e of root.querySelectorAll(".cellb")) e.setAttribute("aria-pressed", D.on[e.dataset.k] === +e.dataset.v);
+}
+function setField(k, raw) {
+  const n = num(raw);
+  if (k === "cv") { S.cv = String(raw).trim() === "" ? null : n ?? S.cv; return; }
+  if (n === null) return;
+  if (k in S.attrs) S.attrs[k] = n;
+  else if (k === "health") { S.health = Math.max(0, n); S.vigor = Math.round(S.health * S.share); S.resolve = S.health - S.vigor; }
+  else if (k === "vigor" || k === "resolve") { S[k] = Math.max(0, n); S.health = S.vigor + S.resolve; S.share = S.health ? S.vigor / S.health : 0.5; }
+  else S[k] = n;
+}
+function setRank(v) {
+  const A = PRE(S.rank), B = PRE(v), ih = idx("health", A), id = idx("dmg", A), was = RANKS[S.rank].health;
+  if (B.health) { S.health = !was ? B.health[1] : ih >= 0 ? B.health[ih] : rnd(S.health * RANKS[v].health / was); S.vigor = Math.round(S.health * S.share); S.resolve = S.health - S.vigor; }
+  if (id >= 0) [S.t2, S.t3] = B.dmg[id];
+  S.rank = v;
+}
+root.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-a]"); if (!b || b.disabled) return;
+  if (b.dataset.a === "pickClose" && ev.target !== b && !ev.target.closest("button")) return;
+  const { a, v, k } = b.dataset, P = PRE(S.rank);
+  ({
+    rank: () => setRank(v),
+    cell: () => { if (k === "dmg") [S.t2, S.t3] = P.dmg[+v]; else if (k === "health") setField("health", P.health[+v]); else S[k] = P[k][+v]; },
+    cvAuto: () => { S.cv = null; }, rare: () => { S.rare = v === "1"; },
+    rwAdd: () => { if (v !== "immune" && S.rwN < 1) return; S.rw = S.rw.filter(x => !(x.t === S.rwT && x.k === v)); S.rw.push(v === "immune" ? { k: v, t: S.rwT } : { k: v, t: S.rwT, n: S.rwN }); },
+    rwDel: () => { S.rw.splice(+v, 1); }, tagDel: () => { S.tags = S.tags.filter(t => t !== v); },
+    del: () => { S.items = S.items.filter(i => i.id !== v); }, open: () => { S.open = S.open === v ? "" : v; },
+    pick: () => { S.pick = true; }, pickClose: () => { S.pick = false; },
+    pickAdd: () => { S.items.push({ id: "n" + (++S.seq), kind: v, name: "New " + KIND[v], fresh: true }); S.pick = false; }
+  })[a]?.();
+  render();
+  if (a === "open" && S.open) root.querySelector(`[data-card="${S.open}"]`)?.scrollIntoView({ block: "nearest" });
+});
+root.addEventListener("input", ev => {
+  const d = ev.target.dataset;
+  if (d.f) setField(d.f, ev.target.value); else if (d.t) S[d.t] = ev.target.value; else return;
+  patch();
+});
+root.addEventListener("change", ev => {
+  const d = ev.target.dataset;
+  if (d.s) {
+    const v = ev.target.value;
+    if (d.s === "tagAdd") { if (v) S.tags.push(v); } else if (d.s === "size") S.size = +v; else S[d.s] = v;
+    return d.s === "rwT" ? undefined : render();
+  }
+  if (d.f === "cv" && S.cv === derive().cvCalc) S.cv = null;
+  if (d.f || d.t) patch(true);
+});
+root.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.matches("input")) ev.target.blur(); });
+const T = $("#theme"), setTheme = l => { H.classList.toggle("theme-light", l); H.classList.toggle("theme-dark", !l); T.textContent = l ? "Dark" : "Light"; };
+setTheme(Q.get("theme") === "light"); T.onclick = () => setTheme(!H.classList.contains("theme-light"));
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,53 @@
-# NPC Builder on the new Bestiary rules: two mockups (2026-12-04)
+# NPC Builder on the new Bestiary rules: mockups (2026-12-04)
 
 Static mockups, nothing is loaded by the system. Sample: the **Orc Warrior** (Standard, CV 100), its cards read from `book/cards/stage0/bestiary.json`. The rules are Chapter 14's (`book/rules-src/14-bestiary.md`); the Assess and Common knowledge lines are `book/rules-backlog.md`'s Assess item; the Builder item is `foundry/foundry-backlog.md`, "The NPC Builder on the ratings and roles".
+
+**The current mockup is the remake, `builder.html` (the section just below).** A and B are the earlier variations, kept as they were; everything under "What differs" describes them.
+
+## Remake (Lucas's feedback, 2026-12-04)
+
+His words: "None really seemed good, because the ratings are a guidance, so it needs to allow the GM to click to set a predetermined one OR manually change it. I liked how B was better organized with the tables and all. HP needs to be editable as well and you can remove the +/- buttons, they clutter too much. Resistance immunity and weakness have old names and it should be similar dropdown menu from how it is currently to manually apply those. Rating actions is hard because i expect many to be rules-bending and a guess only. Here just leave it so we can create actions. So remake one that allows freedom, less cluttered, much more intuitive."
+
+- Files: `builder.html` (linked), `standalone/builder.html` (self-contained, 420 KB, no outside request), `remake.js`, `remake.css` (no color literal), `shoot-builder.mjs` (`shots/builder-*.png`; `--standalone` checks the copy). `node build.mjs` builds all three pages.
+- URL states: `?theme=light`, `?rank=`, `?role=`, `?health=56`, `?vigor=`, `?resolve=`, `?t2=2d6&t3=2d6 + 5`, `?ad=15&wd=&arms=&power=&speed=`, `?cv=120`, `?rw=1`, `?rwT=Fi`, `?tags=Humanoid`, `?pick=1`.
+
+**What it is.** B's layout: the form on the left, the stat block the players' side reads on the right, live. The form, top to bottom: the name and the CV; the rank (four buttons) and the role (a dropdown, a label only); "Against 4 PCs"; **Ratings**; **Attributes and frame**; **Immunity, Resistance, Weakness**; **Actions**; **Knowledge**.
+
+| Element | How it works | Rule |
+|---|---|---|
+| Ratings table | One row a property: its **field** (the value the creature has), then the Low / Moderate / High **cells** showing the number each gives. A click on a cell fills the field; any value can be typed. The cell that equals the field is lit; none is lit on a value of the GM's own. | Chapter 14, "Ratings" |
+| Health | The total is a field; Vigor and Resolve are fields under it. Typing the total keeps the split; typing Vigor or Resolve changes the total. No floor of a third is enforced. A Minion has one field, Ticks, and no presets. | "An NPC's numbers", "Ticks" |
+| Damage | The Basic attack's Tier 2 and Tier 3 lines are two text fields; a cell fills both. The stat block's Basic attacks print what the fields say. | "Ratings", the Standard's Basic attack table |
+| Defenses, Modifiers, Speed | A field and three cells each. Nothing is clamped (Speed too). | "Ratings" |
+| CV | A field. Computed by default: the rank's CV, moved by the ratings' percentages, rounded to 5. Typing a number overwrites it; a "Computed N" button then appears beside it and gives it back. The fights line and the stat block use the number in the field. | "Ratings", "The Encounter Score" |
+| The CV column | What each row moves the computed CV by. Quiet text, no total. | "Ratings" |
+| Attributes | Four fields, any number, no CV; their sum is shown quietly ("+3 in all"), with no warning. | "An NPC's numbers" (each from -1 to +3; a level 1 creature's four usually add up to +3 or +4) |
+| Frame | Size (a dropdown of the seven names), Reach, Steadiness: fields. | "Speed, Size and Steadiness" |
+| Tags | Chips with a cross; a dropdown "Add a Tag" (the system's starting Tags). | |
+| Immunity, Resistance, Weakness | **Today's system, restyled:** three lines named Immunity / Resistance / Weakness (`sheetmodel.mjs dmgModLines`), each entry a chip with the damage type's icon and color (`config.mjs subtypeIcons`, `subtypeColors`, `subtypeInk`), its number, a cross (`removeDmgMod`). Under them one add line, as the Builder's row that `actor-sheets.mjs addDmgMod` reads: a dropdown of the twelve types, the value, then Resistance / Weakness / Immunity. A new Resistance or Weakness of a type replaces the old one; no CV. | Chapter 1; Chapter 14, "Resistances, Weaknesses and Immunities don't change the CV" |
+| Actions | A plain list: cost, name, kind and Frequency, Open, a cross. "+ Add" opens the pick window (a new Action / Reaction / Feature); a dashed line under the list is the place to drop one. **Nothing is priced:** no count, no damage / Health switch, no margin, no Round Action reference, no Elite's Encounter Action line. | |
+| Knowledge | Common knowledge (a text field); Assess: its skill, DC 13 or DC 16 rare. The four groups (Hurts, Guard, Weak spot, Danger) are worked out on the stat block. | `rules-backlog.md`, the Assess item |
+
+**Removed from B:** every stepper, the step numbers on the sections, the role's job and "Often" lines, the rank's summary line, the Combat Value table (rank, ratings, what it adds), the ratings' total row, everything about what an Action adds.
+
+**How I read the feedback (interpretations).**
+- **A value off the presets still moves the computed CV**, on the same slope as the presets: Health and damage by 12% for each ×1.25 (Health 56 on a Standard: +6%; damage read as the average of the two typed lines against Moderate's, dice and flat numbers only, 0% when a line is not dice); a Defense 2% a point, a Modifier 3%, Speed 5%. The book only prices whole steps; this is the mockup's guess, and the CV field can be typed over anyway.
+- **Vigor or Resolve typed changes the total** (the pool is the two added), instead of taking from the other.
+- **Changing the rank** keeps a value that sits on a preset on the same rating (Health High stays High), scales a Health of the GM's own by the two ranks' Health, and leaves a damage line of the GM's own as typed.
+- **The damage cells still rewrite the sample's other damage lines** (Critical, Cleaving Arc, the Lingering) at the last rating clicked, as in A and B; a typed Basic attack line changes only the Basic attacks. In the system the cards are the creature's own items: whether a preset should touch them at all is question 2 below.
+- **"Old names"** read as the labels (Immune / Resist / Weak, now Immunity / Resistance / Weakness) and the missing icons; the twelve types' names were already the system's.
+- **"Similar dropdown menu from how it is currently"** read as the Builder's inline add line (type, value, three buttons), not the pick window that "+ Add" opens on the sheet today (`dmglines.mjs pickDamageLine`: Kind, Damage type, Value).
+- **Open** on an Action would open its item sheet; here it outlines the card in the stat block.
+
+**Open questions (the remake).**
+1. Should a value of the GM's own move the computed CV as above, or should only the presets move it (a custom value counting as the nearest rating, or as Moderate)?
+2. Should a click on a damage preset rewrite the creature's Basic attack cards (and its other damage lines), or only fill the two fields as a note of what to write?
+3. Vigor / Resolve: is the floor of a third to be enforced, shown, or left to the GM (left here)?
+4. Attributes outside -1 to +3 and a Speed outside 3 to 8 can be typed. Keep free, or stop at the rule's ends?
+5. The add line for Immunity / Resistance / Weakness, or today's pick window?
+6. With the Actions unpriced, the computed CV is the rank and the ratings only: is a typed CV the only way to count what a creature's Actions add?
+
+## The two earlier variations (A and B)
 
 - `builder-A.html`, `builder-B.html`, `index.html` (linked pages: they read `../../twod12/styles`); `standalone/` (self-contained, 420 KB each: tokens, primitives, only the Action card's rules of `items-dialogs.css`, three font faces cut to Latin; checked with no outside request).
 - `node build.mjs` builds them (`builder.js` is the page's script, `builder.css` its styles, no color literal); `node shoot.mjs` shoots `shots/` (dark and light, scale 1); `node shoot.mjs --standalone` checks the standalone copies.

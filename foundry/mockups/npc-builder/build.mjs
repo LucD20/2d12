@@ -1,4 +1,5 @@
-// Builds the NPC Builder mockups (builder-A.html, builder-B.html, index.html) and their self-contained copies (standalone/).
+// Builds the NPC Builder mockups (builder.html, the remake of 2026-12-04; builder-A.html and builder-B.html, the earlier variations;
+// index.html) and their self-contained copies (standalone/).
 // Mockup only: nothing here is loaded by the system.
 //   node foundry/mockups/npc-builder/build.mjs [--styles <a twod12 folder>]
 // The linked pages read ../../twod12/styles; the standalone copies inline tokens.css, primitives.css, only the Action card's rules of
@@ -42,6 +43,12 @@ const tags = ["Aberration", "Beast", "Celestial", "Construct", "Dragon", "Elemen
 const skills = ["Athletics", "Survival", "Craft", "Medicine", "Intimidation", "Performance", "Perception", "Arcana", "Religion", "Persuasion", "Insight", "Stealth"];
 const JS = fs.readFileSync(path.join(here, "builder.js"), "utf8");
 const script = v => `window.NB = ${JSON.stringify({ variant: v, items, subtypes, tags, skills })};\n${JS}`;
+// the remake (builder.html): its own script and styles; the damage types' icons are the system's (Font Awesome, config.mjs subtypeIcons),
+// read from the book's copy of the same twelve paths (book/rules-assets/dtype-icons.json) so the page opens offline
+const DT = JSON.parse(fs.readFileSync(path.join(root, "book/rules-assets/dtype-icons.json"), "utf8"));
+const icons = Object.fromEntries(Object.entries(subtypes).map(([k, [name]]) => { const i = DT[name]; if (!i) throw new Error("no icon for " + name); return [k, [i.w, i.h, i.d]]; }));
+const JS2 = fs.readFileSync(path.join(here, "remake.js"), "utf8");
+const script2 = `window.NB = ${JSON.stringify({ items: items.map(({ margin, ...c }) => c), subtypes, icons, tags, skills })};\n${JS2}`;
 
 // ---------- the pages ----------
 const page = (title, note, body, { css, js, nav = `<a href="index.html">All</a>` }) => `<!doctype html>
@@ -60,20 +67,22 @@ ${body}
 </html>
 `;
 const CSS = ["tokens", "primitives", "items-dialogs"];
-const LINKS = CSS.map(c => `<link rel="stylesheet" href="../../twod12/styles/${c}.css">`).join("\n") + `\n<link rel="stylesheet" href="builder.css">`;
+const SYSL = CSS.map(c => `<link rel="stylesheet" href="../../twod12/styles/${c}.css">`).join("\n");
+const LINKS = SYSL + `\n<link rel="stylesheet" href="builder.css">`, LINKS2 = SYSL + `\n<link rel="stylesheet" href="remake.css">`;
 const THEME_ONLY = `const H = document.documentElement, T = document.getElementById("theme"); const setTheme = l => { H.classList.toggle("theme-light", l); H.classList.toggle("theme-dark", !l); T.textContent = l ? "Dark" : "Light"; }; setTheme(new URLSearchParams(location.search).get("theme") === "light"); T.onclick = () => setTheme(!H.classList.contains("theme-light"));`;
 const APP = `<div id="app"></div>`;
 const index = `<div class="idx">
 <h1>NPC Builder</h1>
-<p>Two variations of the NPC Builder on Chapter 14's ranks, ratings, roles and pricing. Sample: the Orc Warrior. Static mockups: the rank, the ratings, Speed, the free moves, Immune / Resist / Weak, Tags and what an Action adds all work and move the CV; nothing else does. The rule behind each element: <a href="brief.md">brief.md</a>.</p>
-<h2>A: the stat block edits in place</h2>
-<ul><li><a href="builder-A.html">builder-A.html</a>: <a href="builder-A.html?edit=0">read</a>, <a href="builder-A.html?health=1&damage=-1&ad=1&speed=4">a wall (Health High, damage Low, Armor Defense High, Speed 4)</a>, <a href="builder-A.html?rank=elite">as an Elite</a>, <a href="builder-A.html?rank=minion">as a Minion</a>, <a href="builder-A.html?x=14&rw=1&tags=Humanoid">a second Reaction, Resist and Weak, a Tag</a>, <a href="builder-A.html?pick=1">+ Add</a></li></ul>
-<h2>B: the form beside the stat block</h2>
-<ul><li><a href="builder-B.html">builder-B.html</a>: <a href="builder-B.html?health=1&damage=-1&ad=1&speed=4">a wall</a>, <a href="builder-B.html?rank=elite">as an Elite</a>, <a href="builder-B.html?rank=minion">as a Minion</a>, <a href="builder-B.html?x=14&rw=1&tags=Humanoid">a second Reaction, Resist and Weak, a Tag</a></li></ul>
+<p>The NPC Builder on Chapter 14's ranks and ratings. Sample: the Orc Warrior. A static mockup. The rule behind each element: <a href="brief.md">brief.md</a>.</p>
+<h2>The remake (2026-12-04)</h2>
+<ul><li><a href="builder.html">builder.html</a>: <a href="builder.html?health=56&ad=15&t2=2d6&t3=2d6%20%2B%205">values off the presets</a>, <a href="builder.html?rw=1&tags=Humanoid">Resistance, Weakness, Immunity and a Tag</a>, <a href="builder.html?cv=120">a CV typed over</a>, <a href="builder.html?rank=elite">as an Elite</a>, <a href="builder.html?rank=minion">as a Minion</a>, <a href="builder.html?pick=1">+ Add</a></li></ul>
+<h2>Earlier variations</h2>
+<ul><li><a href="builder-A.html">builder-A.html</a>: the stat block edits in place</li><li><a href="builder-B.html">builder-B.html</a>: the form beside the stat block</li></ul>
 <p>Add <code>?theme=light</code> for the light theme.</p>
 </div>`;
 const VARS = [["builder-A.html", "NPC Builder A", "the stat block edits in place", "A"], ["builder-B.html", "NPC Builder B", "the form beside the stat block", "B"]];
 for (const [f, t, n, v] of VARS) fs.writeFileSync(path.join(here, f), page(t, n, APP, { css: LINKS, js: script(v) }));
+fs.writeFileSync(path.join(here, "builder.html"), page("NPC Builder", "the Orc Warrior", APP, { css: LINKS2, js: script2 }));
 fs.writeFileSync(path.join(here, "index.html"), page("NPC Builder", "", index, { css: LINKS, js: THEME_ONLY, nav: "" }));
 
 // ---------- the self-contained copies ----------
@@ -85,8 +94,9 @@ for (const f of Object.keys(FONTS)) {
   catch (e) { console.log("fontTools not used for", f, "(the whole face is inlined)"); FONTS[f] = fs.readFileSync(src); }
 }
 fs.rmSync(tmp, { recursive: true, force: true });
-const own = fs.readFileSync(path.join(here, "builder.css"), "utf8").replace(/url\("\.\.\/\.\.\/twod12\/fonts\/([^"]+)"\)/g, (m, f) => `url(data:font/woff2;base64,${FONTS[f].toString("base64")})`);
-if (/url\("\.\.\//.test(own)) throw new Error("a font face of builder.css is not inlined");
+const ownCss = f => fs.readFileSync(path.join(here, f), "utf8").replace(/url\("\.\.\/\.\.\/twod12\/fonts\/([^"]+)"\)/g, (m, f) => `url(data:font/woff2;base64,${FONTS[f].toString("base64")})`);
+const own = ownCss("builder.css"), own2 = ownCss("remake.css");
+if (/url\("\.\.\//.test(own + own2)) throw new Error("a font face is not inlined");
 const read = c => fs.readFileSync(path.join(SYS, "styles", `${c}.css`), "utf8");
 // only the Action card's rules of items-dialogs.css: every top-level rule whose selector names .acard.d2.st
 const acard = (read("items-dialogs").replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+\{[^{}]*\}/g) ?? []).filter(r => r.slice(0, r.indexOf("{")).includes(".acard.d2.st")).map(r => r.trim()).join("\n");
@@ -97,5 +107,10 @@ for (const [f, t, n, v] of VARS) {
   const html = page(t, n, APP, { css: INLINE, js: script(v), nav: `<a href="builder-${v === "A" ? "B" : "A"}.html">${v === "A" ? "B" : "A"}</a>` });
   fs.writeFileSync(path.join(here, "standalone", f), html);
   console.log("standalone/" + f, Math.round(html.length / 1024) + " KB");
+}
+{
+  const html = page("NPC Builder", "the Orc Warrior", APP, { css: `<style>${read("tokens")}\n${read("primitives")}\n${acard}\n${own2}</style>`, js: script2, nav: "" });
+  fs.writeFileSync(path.join(here, "standalone", "builder.html"), html);
+  console.log("standalone/builder.html", Math.round(Buffer.byteLength(html) / 1024) + " KB");
 }
 console.log("built");
