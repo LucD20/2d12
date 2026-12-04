@@ -172,6 +172,14 @@ Checked again in a headless browser (Playwright): the four cases, dark and light
 line one row, no label on two lines, the Modifier's name whole, every unopened description at most 34 px (2 lines), the tick, the amount and
 the name on one line, no console errors. Under the worst load (Strafe, "4 count" present) the names read "Shifting …", "Nonleth…", "of 9 Ban…".
 
+**The window grew wider when a group opened (Lucas, 2026-12-04, on the cloud page): the mockup page's bug, fixed.** On a page 820 px wide or
+less, the page's own rule set the window to `width:100%` inside a column that takes its content's width (`.stage .col`, `flex:none`), so the
+window was as wide as its longest unwrapped line: 540 to 587 px folded, up to the page's width once a group with long sentences opened. The
+rule is gone: the window is 580 px (C: 700) on every page width, as Foundry's, and the stage scrolls sideways on a narrow page. Checked in a
+headless browser at 1400, 820, 760, 700, 600, 420 and 400 px, dark and light, the four cases, every option: each group opened alone and all
+together, the long descriptions opened, 9 Boons and 9 Banes by hand on every row, Favored and Doomed, Empowered, Smite's 3 AP Version: the
+window's width never changes and nothing passes its right edge. Nothing in D's own rules was the cause. The plan for Foundry: `build-plan.md`.
+
 Why under the heading and not at the foot (B's place): at the foot, a line above can still grow (a "Favored and Doomed cancel" note wrapping
 onto a second line) and push the row; under the heading nothing above it reacts. One thing still can move the damage row: Empowered writes
 "+ 1d6!" on the card's Tiers, and on a card whose Tier line is already full that tag would wrap. It doesn't in the four cases.
