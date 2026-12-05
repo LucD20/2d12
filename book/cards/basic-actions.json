@@ -476,13 +476,17 @@
             "You gain 1 Boon on your next [Strike] Action against the target this turn.",
             "You gain 2 Boons on your next [Strike] Action against the target this turn."
           ],
-          "critical": "Until the end of your turn, the target can't use a Reaction for which you are the triggering creature."
+          "critical": "Until the end of your turn, the target can't use a Reaction for which you are the triggering creature.",
+          "foundry": {
+            "x2": "You gain @Effect[{{fx:Feint (Boon)}}|who:targets]{1 Boon} on your next [Strike] Action against the target this turn.",
+            "x3": "You gain @Effect[{{fx:Feint (Boon)}}|who:targets|value:2]{2 Boons} on your next [Strike] Action against the target this turn."
+          }
         }
       ],
       "foundry": {
         "basic": "feint",
         "automation": "gold",
-        "automationNote": "applies 1 Boon (Tier 2) or 2 Boons (Tier 3) on your next [Strike] Action against the target this turn, and blocks its Reactions against you until EoT on a Critical.",
+        "automationNote": "applies the Effect Feint (Boon): 1 Boon (Tier 2) or 2 Boons (Tier 3) on your next [Strike] Action against the target this turn; blocks its Reactions against you until EoT on a Critical.",
         "img": "icons/svg/daze.svg"
       }
     },

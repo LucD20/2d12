@@ -30,12 +30,11 @@ Chapter 14: the fight lasts 3 to 4 rounds: true | the ranks' Health: true | the 
 the card: Judged is not a condition: it ends only when the creature goes Down, when you Judge another creature, or with the encounter. A creature Judged by you counts as Profane for you. Multiple Paladins can Judge the same creature: it is Judged by each of them. | its Flavor: You pronounce a foe guilty before your god, and holy light marks it for your blows.
 Foundry: no reduction before the damage: true | Profane kept: true | Chapter 2 and 4 say nothing of it: true
 --- 4. Feint: 1 Boon on a Tier 2, 2 Boons on a Tier 3
-Tier 2: You gain 1 Boon on your next [Strike] Action against Orc Warrior this turn. | Boons 1 | Favored false
-Tier 3: You gain 2 Boons on your next [Strike] Action against Orc Warrior this turn. | Boons 2 | Favored false
-the card: You gain 1 Boon on your next [Strike] Action against the target this turn. | You gain 2 Boons on your next [Strike] Action against the target this turn.
+the Effect: Your next [Strike] Action against the creature you feinted this turn has 1 Boon (2 Boons on a Tier 3: the value). | Boons 1, by its value true | Favored false | vs target
+the card: You gain @Effect[Compendium.twod12.effects.Item.96FO9dDvLmvb3Ndh|who:targets]{1 Boon} on your next [Strike] Action against the target this turn. | You gain @Effect[Compendium.twod12.effects.Item.96FO9dDvLmvb3Ndh|who:targets|value:2]{2 Boons} on your next [Strike] Action against the target this turn.
 --- 5. an NPC has no Rally Points (Lucas: "Lets remove this rule")
 its Rally Point heal: true | refused: true | the book: true
 --- 6. the one-time migrations before v0.0.519 gone (F-033)
 files gone: migrater.mjs true, fxmigrate.mjs true, fixrules.mjs true
 settings left: none (of 20) | settingsmigrate.mjs retired in Pack 3: true | the new-world defaults: true
-the version: 0.0.682 | its changelog entry: true
+the version: 0.0.683 | its changelog entry: true

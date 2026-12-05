@@ -116,6 +116,9 @@ export async function applyToActor(actor, a, opts = {}) {
   // "while Bloodied", the blow that Bloodies it counting); a Minion's from its ticks
   const nowOf = k => Number(upd[`system.damage.${k}`] ?? d[k]) || 0, sys0 = actor.system ?? {};
   const stateAfter = sys0.isMinion ? null : { bloodied: sys0.bdt > 0 && nowOf("bodyLethal") + nowOf("bodyNonlethal") >= sys0.bdt, strained: sys0.mdt > 0 && nowOf("mindLethal") + nowOf("mindNonlethal") >= sys0.mdt };
+  // v0.0.683 (E6, Take the Opening: "An ally's [Strike] Action makes the target Bloodied or Strained"): its state before this damage too (d is read
+  // before anything is written), so a Reaction can ask that this blow made it so
+  const stateBefore = sys0.isMinion ? null : { bloodied: sys0.bdt > 0 && (Number(d.bodyLethal) || 0) + (Number(d.bodyNonlethal) || 0) >= sys0.bdt, strained: sys0.mdt > 0 && (Number(d.mindLethal) || 0) + (Number(d.mindNonlethal) || 0) >= sys0.mdt };
   const poolsDealt = { B: a.B.l + a.B.n, M: a.M.l + a.M.n };
   if (g.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s Guard takes <b>${g.taken}</b> damage${a.guardLeft ? ` (Guard ${a.guardLeft} left)` : " and ends"}.`) });
   // v0.0.411 (pack F3, Thrill of the Kill: "an enemy you have damaged goes Down"): who damaged this creature in this combat (mark.mjs reads it)
@@ -125,7 +128,7 @@ export async function applyToActor(actor, a, opts = {}) {
   // v0.0.275: the result into the Reactions message(s): the final damage, and what the Reactions' protection took off (a reduction, a Guard)
   if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { final, blocked: Math.min(rxGained, (Number(a.reduced) || 0) + (Number(g.taken) || 0)) }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final, cut: a.momentCut || 0 }); } catch (e) { console.warn("twod12 | moment", e); } }
   // v0.0.272: the damage landed: the Triggers of these moments are offered now (they hold nothing)
-  try { M?.landedMoment(actor, a.B.l + a.B.n + a.M.l + a.M.n, from, downing, { pools: poolsDealt, state: stateAfter }); } catch (e) { console.warn("twod12 | moment", e); }
+  try { M?.landedMoment(actor, a.B.l + a.B.n + a.M.l + a.M.n, from, downing, { pools: poolsDealt, state: stateAfter, before: stateBefore }); } catch (e) { console.warn("twod12 | moment", e); }
   // v0.0.294 (brief section 13): a held damage landed: the Reactions' cards on this creature unlock their "After the damage" step (Bulwark of Faith's Slide)
   if (rxIds[0]) { try { const { afterLanded } = await import("./noroll.mjs"); await afterLanded(actor); } catch (e) { console.warn("twod12 | After the damage", e); } }
   return g.taken;

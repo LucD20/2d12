@@ -262,9 +262,9 @@ export function talentSystem(c, resolve = s => s) {
 }
 
 /** A Basic Action as basic.mjs keeps it (the entry of BASIC_ACTIONS): the item's fields plus the key, flat. */
-export function basicEntry(c) {
+export function basicEntry(c, resolve = s => s) {   // v0.0.683: resolve, {{fx:Name}} (Feint's Boon)
   if (!c.foundry?.basic) throw new Error(`${c.name}: a Basic Action needs foundry.basic (its key)`);
-  const s = cardSystem(c);
+  const s = cardSystem(c, resolve);
   const e = { name: c.name, img: c.foundry.img ?? "icons/svg/sword.svg", frequency: s.frequency, traits: s.traits, targets: s.targets, vs: s.vs ?? "", distance: s.distance };
   if (s.requirements) e.requirements = s.requirements;
   if (s.weaponUse) e.weaponUse = s.weaponUse;

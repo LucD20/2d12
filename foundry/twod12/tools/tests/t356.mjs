@@ -139,7 +139,8 @@ console.log("--- 7. Dynamic ActiveEffect creators write canonical rules[] & ends
   const created = [];
   const a = { uuid: "Actor.a", name: "Aveline", isOwner: true, effects: [], createEmbeddedDocuments: async (t, docs) => { created.push(...docs); return docs; }, deleteEmbeddedDocuments: async () => {} };
   await FX.applyBoonEffect(a, { n: 2, bb: "support", traits: ["strike"], rounds: 1 }, { actorUuid: "Actor.a" });
-  await FX.applyFeintEffect(a, { uuid: "Actor.o", name: "Orc" }, 3);
+  { const fs = await import("node:fs"); const F0 = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feint-boon.effect.json", ROOTURL), "utf8"));   // v0.0.683: Feint's Boon an Effect item
+    a.effects = { filter: () => [] }; await FX.createEffect(a, { ...F0, uuid: `Compendium.twod12.effects.Item.${F0._id}` }, { actorUuid: "Actor.a" }, { vsTarget: "Actor.o", value: 2 }); a.effects = []; }
   await FX.applyFeintNoReactions(a, { uuid: "Actor.o", name: "Orc" });
   console.log("Boon AE:", created[0].flags.twod12.rules[0].kind, created[0].flags.twod12.rules[0].bb.boons, created[0].flags.twod12.rules[0].bb.name, "| ends.time:", created[0].flags.twod12.ends.time.mode);
   console.log("Feint AE:", created[1].flags.twod12.rules[0].kind, created[1].flags.twod12.rules[0].bb.boons, created[1].flags.twod12.rules[0].targetUuid, "| ends.action:", created[1].flags.twod12.ends.action.targetUuid);

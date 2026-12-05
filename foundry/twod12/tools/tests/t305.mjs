@@ -50,6 +50,10 @@ const FX = await import(ROOTURL + "module/effects.mjs");
 const BN = await import(ROOTURL + "module/bonus.mjs");
 const CR = await import(ROOTURL + "module/condrules.mjs");
 const MM = await import(ROOTURL + "module/moment.mjs");
+// v0.0.683: Feint's Boon is the Effect item "Feint (Boon)" (the Tier's @Effect chip applies it: value 2 on a Tier 3, the creature from the target)
+const FEINT_FX = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feint-boon.effect.json", ROOTURL), "utf8"));
+const feintItem = { ...FEINT_FX, uuid: `Compendium.twod12.effects.Item.${FEINT_FX._id}` };
+const applyFeint = (a, t, tier) => FX.createEffect(a, feintItem, { actorUuid: a.uuid }, { vsTarget: t.uuid, value: tier >= 3 ? 2 : 1 });
 
 let effSeq = 0;
 function makeActor(uuid, name, items = []) {
@@ -87,7 +91,7 @@ const actorMap = new Map([[syl.uuid, syl], [orcA.uuid, orcA], [orcB.uuid, orcB]]
 globalThis.fromUuidSync = u => actorMap.get(u) ?? null;
 
 // Feint Tier 2 -> +2 Boons on next Strike vs Orc A only
-await FX.applyFeintEffect(syl, orcA, 2);
+await applyFeint(syl, orcA, 2);
 const mVsA = FX.modifierList(syl, new Set(["strike"]), [orcA]);
 const mVsB = FX.modifierList(syl, new Set(["strike"]), [orcB]);
 console.log("Feint T2 mods vs Orc A / vs Orc B:",
@@ -102,7 +106,7 @@ const leftAfterA = syl.effects.length;
 console.log("Feint target-scoped expireOnUse (after Orc B / after Orc A):", leftAfterB, "/", leftAfterA);
 
 // Feint Tier 3 -> 2 Boons on next Strike vs Orc A (v0.0.527; Favored before)
-await FX.applyFeintEffect(syl, orcA, 3);
+await applyFeint(syl, orcA, 3);
 const mT3 = FX.modifierList(syl, new Set(["strike"]), [orcA]);
 const rT3 = FX.resolveModifiers(syl, mT3.map(m => m.id));
 console.log("Feint T3 (v0.0.527: 2 Boons, not Favored):", `${mT3[0]?.name}:+${mT3[0]?.boons}`, "| favored:", !!mT3[0]?.favored, "| resolveModifiers favored:", rT3.favored);

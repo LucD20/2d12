@@ -22,7 +22,7 @@ import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";
 import { effectWhat } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, doomStatus } from "./config.mjs";
 import { collectBonuses, expireOnUse, countedBoons } from "./bonus.mjs";
-import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList, applyFeintEffect, applyFeintNoReactions } from "./effects.mjs";
+import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList, applyFeintNoReactions } from "./effects.mjs";
 import { spendAP, combatantOf } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, grantMatches, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
@@ -1758,8 +1758,9 @@ export async function useAction(actor, item, opts = {}) {
     }
     // v0.0.421 (the audit: Trip's Prone, Thwart Cut's Tier 1 Pressed, Trick Shots' Pin and Startle never applied): a condition written in a Tier
     // that deals no damage applies now, to each creature that got that Tier (a damaging Tier's conditions wait for its damage to land: ccdamage.mjs)
-    const { tierConditionChips } = await import("./inline.mjs");
-    const tierConds = t => (ridesOn(t) ? [] : tierConditionChips(expandAsText(version[`x${t}`], item.system.versions, version, t)));
+    const { tierConditionChips, tierEffectChips } = await import("./inline.mjs");
+    // v0.0.683 (Feint's Boon an Effect item, Lucas): an Effect written in a no-damage Tier applies the same way (@Effect[...|who:targets])
+    const tierConds = t => { if (ridesOn(t)) return []; const x = expandAsText(version[`x${t}`], item.system.versions, version, t); return [...tierConditionChips(x), ...tierEffectChips(x)]; };
     const giveConds = async (t, uuids, crit) => {
       const chips = t >= 1 ? [...tierConds(t)] : [];
       // the core rework batch 2: a Critical on a Tier with no damage (Shove's Prone, Trip's 1 AP [V] 1d6! Bl): its row is asked here (optional); its
@@ -1853,19 +1854,7 @@ export async function useAction(actor, item, opts = {}) {
       }
     } catch (e) { console.warn("twod12 | Hide", e); }
   }
-  // v0.0.498 (Pass 3): Feint T2 / T3: Boons on the next Strike vs the target this turn (v0.0.527: 1 Boon on a Tier 2, 2 Boons on a Tier 3; Favored before)
-  if (basicKey === "feint" && !version.noTiers) {
-    const hits = mres ? mres.filter(r => r.chk.tier >= 2).map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier })) : (tier >= 2 ? targets.map(t => ({ uuid: t.uuid, name: t.name, tier })) : []);
-    for (const h of hits) {
-      try {
-        const d = await fromUuid(h.uuid), ta = d?.actor ?? (d?.documentName === "Actor" ? d : null);
-        if (!ta) continue;
-        await applyFeintEffect(actor, ta, h.tier, originInfo(actor.uuid));
-        const what = `<b>${h.tier >= 3 ? "+2 Boons" : "+1 Boon"}</b> on next <b>[Strike]</b> against <b>${esc(h.name)}</b> this turn`;
-        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-masks-theater", `<b>Feint</b> (Tier ${h.tier}): <b>${esc(actor.name)}</b> — ${what}.`, "fxm") });
-      } catch (e) { console.warn("twod12 | Feint", e); }
-    }
-  }
+  // v0.0.683: Feint's Tier 2 / 3 Boon is the Effect item "Feint (Boon)", written in its Tiers (it applies as a no-damage Tier's Effect, above)
   // v0.0.655 (Assess): a Tier 2 or 3 picks the groups; the card goes to the whole table and the encounter keeps what is known (assess.mjs)
   if (basicKey === "assess" && chk) {
     try {

@@ -1,6 +1,5 @@
 // The content of the system compendiums, in one place. Run `node tools/build-packs.mjs` to write packs/_source/*.json and compile packs/*.
 // Text such as "1WB,1d4BH" and "greatsword: two-handed, melee, slash, 0/1d8/2d6" is read by the same code as the Action and Weapon generators.
-import crypto from "node:crypto";
 
 // The generators read Foundry globals when they load: give them stand-ins.
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
@@ -24,13 +23,9 @@ export const PACKS = {
   pcs: { label: "Player Characters", documentName: "Actor", types: ["character"] }
 };
 
-const B62 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-/** A stable 16 character id from a name, so the content keeps the same ids every time it is built. */
-export const idOf = (kind, name) => {
-  const h = crypto.createHash("sha1").update(`${kind}:${name}`).digest();
-  return Array.from({ length: 16 }, (_, i) => B62[h[i] % 62]).join("");
-};
-const uuidOf = (pack, name) => `Compendium.${SYSTEM}.${pack}.Item.${idOf("Item", name)}`;
+// v0.0.683: the ids in tools/ids.mjs (gen-basic.mjs reads them too)
+import { idOf, uuidOf } from "./ids.mjs";
+export { idOf };
 
 const docs = [];       // { pack, type, name, img, folder, system, flags }
 const folders = [];    // { pack, name }
@@ -104,6 +99,13 @@ add("effects", "effect", "Hide (Tier 3)", "icons/svg/mystery-man.svg", fxSys(
   [rBy(0, 1, { any: ["__name:seek", "__name:point-out"] }, { vs: "origin" })],
   { ends: timeEnds("rounds", 1), hover: "1 Bane on your Seek and Point Out against the creature that hid (1 round)." }
 ), "Hiding");
+// v0.0.683 (the Scoundrel's Foundry pass, version 3; Lucas approved): Feint's Tier 2 / 3 Boon as an Effect item, Needling Word's shape (was built in
+// code, effects.mjs applyFeintEffect): self-applied, valued (1 Boon on a Tier 2, value 2 on a Tier 3), "vs. the target" from the Action's target.
+add("effects", "effect", "Feint (Boon)", "icons/svg/daze.svg", fxSys(
+  "<p>Your next [Strike] Action against the creature you feinted this turn has 1 Boon (2 Boons on a Tier 3: the value).</p>",
+  [rBy(1, 0, { all: ["strike"] }, { vs: "target", bb: { byValue: true } })],
+  { selfApplied: true, valued: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["strike"] } } }), hover: "Boons equal to its value on your next [Strike] Action against the target (EoT)." }
+), "Basic Action Effects");
 // OT (book 2026-10-30): Rimebrand is a turn buff with no roll.
 add("effects", "effect", "Rimebrand", "icons/svg/frozen.svg", fxSys(
   "<p>Until the end of your turn, your [Weapon] Actions deal an extra [R] 1d4 Co, and the first one that deals damage on a Tier 3 makes the target Hindered (EoT).</p>",

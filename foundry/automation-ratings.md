@@ -34,7 +34,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Haul | Gold | |
 | Aid | Silver | Quickened 1 on the target (its next turn's AP); the Check against Daunted: by hand. |
 | Demoralize | Gold |  |
-| Feint | Gold | (v0.0.527: 1 Boon on a Tier 2, 2 Boons on a Tier 3, as an Effect on your next [Strike] against the target this turn) |
+| Feint | Gold | (v0.0.527: 1 Boon on a Tier 2, 2 Boons on a Tier 3, as an Effect on your next [Strike] against the target this turn; v0.0.683: the Effect item "Feint (Boon)", from its Tier text) |
 | Tend (was Heal, v0.0.520) | Silver | the Check against DC 13 and the Rally Point button on the card; standing from Prone on Tier 3 by hand. |
 | Tumble | Silver | the movement (the Advance or the Evade) passes enemies' spaces and the diagonal between two of them (never ending in one); the card posts first: its Appeal and Instinct Checks roll against the targeted creatures' DC (v0.0.510). |
 | Hide | Gold | v0.0.513: the roll against each targeted creature's Instinct DC; Tier 2 or 3: Unsensed (it can't see you) or Hidden (your High Cover) to it, per creature; v0.0.631: Tier 3's Bane on its Seek and Point Out, the Effect Hide (Tier 3) on each of those creatures (1 round). |
@@ -150,10 +150,10 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Dirty Fighting (Feature) | Gold | (its checkbox in the roll dialog, once a round, [R] 1d4! Ps per Boon that counts on each target; off with none; Starting Mastery 5 with the Light weapon) |
 | Gang Up (Feature) | Gold | |
 | Low Blow (Feature) | Gold | (the line on the Basic Attack; Dirty Fighting's second use on another target) |
-| Needling Word | Gold | its Boon ends on your next [Weapon] Action, whatever its target (the card: the next one against the target) |
+| Needling Word | Gold | (v0.0.683: its Boon ends on your next [Weapon] Action against the target, as the card says) |
 | Get Under Its Skin | Silver | the Strained line's Provoked 1 higher (at most 3) |
 | Cheap Distraction | Gold | |
-| Take the Opening | Bronze | its trigger (an ally's [Strike] makes the target Bloodied or Strained): the Reactions version (E6) |
+| Take the Opening | Gold | (v0.0.683: offered when an ally's [Strike] makes a creature you threaten Bloodied or Strained, this blow and not before; its 1 Boon on the roll) |
 | Heckle | Bronze | its Interrupt and the Doomed: the Reactions version (E7); Riled 1 from the card |
 | Swing and a Miss (Feature, level 2) | Bronze | the Escalation +1 (deferred, plan section 3) |
 
@@ -168,8 +168,8 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Sorcerer: Fire Bloodline and the first spells (7; v0.0.604) | 5 | 2 | 0 |
 | Folk features (9; v0.0.658) | 0 | 0 | 9 |
 | Skill Talents (4; v0.0.663) | 0 | 0 | 4 |
-| Scoundrel (9; v0.0.678) | 5 | 1 | 3 |
-| **All (97)** | **54** | **23** | **20** |
+| Scoundrel (9; v0.0.678; v0.0.683: Take the Opening Gold) | 6 | 1 | 2 |
+| **All (97)** | **55** | **23** | **19** |
 
 **The Bronze ones, the first to raise:** Opening Shot (the ally's 1R Weapon Attack as a
 button on the line), Weight of Judgment (a Speed −2 effect on the Judged creature), Interact (the draw / stow / swap as its choices), Hide (waits

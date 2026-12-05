@@ -19,5 +19,5 @@ bare toggles allowed ONLY for non-Condition statuses: ["bloodied","hidden"] | ap
 appliedflags.mjs deleted: true | TWOD12.effectSettings removed: true | runtime imports: 0
 --- 7. Dynamic ActiveEffect creators write canonical rules[] & ends
 Boon AE: act 2 support | ends.time: rounds
-Feint AE: act 2 Actor.o | ends.action: Actor.o
+Feint AE: act 1 Actor.o | ends.action: Actor.o
 Feint No-Reactions AE: limit vsOrigin Actor.o

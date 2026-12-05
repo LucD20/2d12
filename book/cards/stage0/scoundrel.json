@@ -352,8 +352,13 @@
    "foundry": {
     "img": "icons/svg/sword.svg",
     "folder": "Scoundrel",
-    "automation": "bronze",
-    "automationNote": "the attack and its Boon from the card; the trigger (an ally's [Strike] makes the target Bloodied or Strained): by hand until the Reactions version."
+    "moment": "allyStrikeState",
+    "momentRange": 0,
+    "momentThreat": true,
+    "momentTarget": "subject",
+    "rules": [{"kind": "act", "dir": "by", "filter": {"all": ["__name:take-the-opening"]}, "bb": {"on": true, "boons": 1}}],
+    "automation": "gold",
+    "automationNote": "offered as a Reaction when an ally's [Strike] Action makes a creature you threaten Bloodied or Strained (this blow, not before), against that creature; its Special's 1 Boon on the roll."
    }
   },
   {

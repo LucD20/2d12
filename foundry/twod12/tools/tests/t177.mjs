@@ -28,7 +28,8 @@ const basics = cards.filter(c => c.foundry?.basic && !setAside.has(c.name));
 console.log("set aside, not a Basic Action:", cards.filter(c => c.foundry?.basic && setAside.has(c.name)).map(c => c.name).join(", "));
 console.log("Basic Action cards:", basics.length, "| keys in basic-data.mjs:", Object.keys(BASIC_ACTIONS).length, "| the same set:", JSON.stringify(basics.map(c => c.foundry.basic).sort()) === JSON.stringify(Object.keys(BASIC_ACTIONS).sort()));
 console.log("every Basic Action card is a Basic Action:", basics.every(c => c.category === "Basic Action"), "| every card in basic-actions.json has a key:", cards.filter(c => c._file === "basic-actions.json").every(c => c.foundry?.basic));
-console.log("the generator gives the data of the file:", basics.every(c => JSON.stringify(basicEntry(c)) === JSON.stringify(BASIC_ACTIONS[c.foundry.basic])));
+const { resolveFx } = await import("../ids.mjs");   // v0.0.683: {{fx:Name}} in a Basic Action (Feint's Boon)
+console.log("the generator gives the data of the file:", basics.every(c => JSON.stringify(basicEntry(c, resolveFx)) === JSON.stringify(BASIC_ACTIONS[c.foundry.basic])));
 
 console.log("--- the book places every card it shows");
 const srcDir = ROOT + "../../book/rules-src/";

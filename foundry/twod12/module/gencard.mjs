@@ -17,6 +17,7 @@ const ATTRS = ["body", "mind", "appeal", "instinct"];
 export function momentOf(text) {
   const t = norm(text);
   if (/would (go|be reduced to) down|would go unconscious/.test(t)) return "wouldDown";
+  if (/strike\]? action makes .*(bloodied|strained)/.test(t)) return "allyStrikeState";   // v0.0.683 (E6): Take the Opening
   if (/strike\]? action against|makes? a .*strike.* against|attacks? (you or )?an ally/.test(t)) return /would (deal )?damage|damage(s)? (you or )?an ally/.test(t) ? "strikeDamage" : "strikeAgainst";
   if (/would (deal )?damage|would be damaged|strike would damage/.test(t)) return "strikeDamage";
   if (/takes? damage/.test(t)) return "allyDamage";

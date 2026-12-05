@@ -1116,6 +1116,9 @@ export async function dropChip(kind, cfg, tokenDoc, message = null) {
 /** Pure (v0.0.421, the audit): the conditions a Tier's text gives by itself: its @Condition chips, but not one written after a movement ("Slid 1,
  *  then Grabbed": it waits for that movement, a button to click after it, or the movement would meet the condition's Immobilized). */
 export const tierConditionChips = text => { const s = String(text ?? ""), mi = s.search(/@Move\[/); return (mi < 0 ? s : s.slice(0, mi)).match(/@(?:Condition|Boon)\[[^\]]*\]/g) ?? []; };
+/** Pure (v0.0.683, Feint's Boon an Effect item): the Effects written in a Tier's text (@Effect[...]), before any movement, which apply by themselves
+ *  when that Tier lands with no damage, as its conditions do (a damaging Tier's run from its damage card). */
+export const tierEffectChips = text => { const s = String(text ?? ""), mi = s.search(/@Move\[/); return (mi < 0 ? s : s.slice(0, mi)).match(/@Effect\[[^\]]*\]/g) ?? []; };
 /** Pure (v0.0.440, Lucas, checklist: Seizing Cut "didn't slide automatically"): a Tier's movement (Pushed, Pulled, Slid, Repositioned, Evade) and
  *  the conditions/boons written after it ("Slid 1, then Grabbed"), which run by themselves, in that order, when the Tier lands. null: none. */
 export const tierMoveThen = text => {
@@ -1134,6 +1137,8 @@ export async function runTierMove(text, ctx = {}) {
 export async function applyConditionChip(chip, ctx = {}) {
   const b = String(chip).match(/^@Boon\[([^\]]*)\]/);
   if (b) return handleInline("Boon", parseInline("Boon", b[1]), ctx);
+  const ef = String(chip).match(/^@Effect\[([^\]]*)\]/);   // v0.0.683: a no-damage Tier's Effect (Feint's Boon)
+  if (ef) return handleInline("Effect", parseInline("Effect", ef[1]), ctx);
   const m = String(chip).match(/^@Condition\[([^\]]*)\]/);
   if (!m) return;
   return handleInline("Condition", parseInline("Condition", m[1]), ctx);   // v0.0.421: with its formula options worked out

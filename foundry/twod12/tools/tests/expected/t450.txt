@@ -1,0 +1,12 @@
+--- E6, Take the Opening
+  the moment: {"who":"enemy","damage":true,"strike":true,"sourceSide":"ally","became":true} | its words: An ally's [Strike] makes an enemy within N Bloodied or Strained (State: which; this blow, not before)
+  became Bloodied: true | Strained: true | already Bloodied, now Strained: true | already Bloodied, still: false | nothing: false
+  State Bloodied only: Strained false | Bloodied true | a Minion (no state): false
+  wiring: damage passes the state before true | the moment opens on a Strike that made it so true | the Reaction reads it true | the source is the owner's ally true
+  sides: an ally's source true | an enemy's false | the subject an enemy true
+  the card: allyStrikeState subject threat true | its 1 Boon: __name:take-the-opening 1 | automation gold
+--- Feint (Boon), an Effect item
+  self true | valued true | vs target | byValue true | needs strike | ends eot strike
+  its Tiers carry it: 1 true | none on a Tier 1: 0 | a chip after a movement waits: 0
+  no code builds it: true | a no-damage Tier's Effect applies: true
+  its end against the same creature: true

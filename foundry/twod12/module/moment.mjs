@@ -53,8 +53,19 @@ export const MOMENTS = {
   selfDowned: { who: "self", downOk: true },
   // v0.0.633 (I4 slice 2, Lucas's step 4: Judge's 0R "Trigger: the creature you Judged goes Down"): the creature this one marked goes Down (a Trigger;
   // mark.mjs opens it for the marker alone, after the mark ended); on either side
-  markedDown: { who: "any" }
+  markedDown: { who: "any" },
+  // v0.0.683 (E6, the Scoundrel's Take the Opening: "An ally's [Strike] Action makes the target Bloodied or Strained"): an enemy within N takes damage
+  // from an ally's [Strike] and this damage makes it Bloodied or Strained (it wasn't before: becameState); momentState says which ("" either). A
+  // Trigger; the subject is the enemy, the source the ally (sourceSide)
+  allyStrikeState: { who: "enemy", damage: true, strike: true, sourceSide: "ally", became: true }
 };
+/** Pure (v0.0.683, E6): did this damage make the creature Bloodied / Strained? before, after: { bloodied, strained } (damage.mjs); which: "bloodied",
+ *  "strained", "either" or "" (either). A creature with no state (a Minion: null) never becomes one. */
+export function becameState(before, after, which = "") {
+  if (!before || !after) return false;
+  const b = k => !before[k] && !!after[k];
+  return which === "bloodied" ? b("bloodied") : which === "strained" ? b("strained") : b("bloodied") || b("strained");
+}
 
 /* ------------------------------------------------------------------ pure pieces (tests) */
 /** Pure: would this damage (after the Guard) take the creature to its Health Pool? */
@@ -422,7 +433,10 @@ export async function collectReactions(ev) {
       // the Bestiary's rebuild (2026-11-25): the pool that took damage, the owner's state after it, the subject's Tag (settings on the Reaction)
       const P = item.system.momentPool, S = item.system.momentState, T = String(item.system.momentTag ?? "").trim();
       if (P && !((Number(ev.pools?.[P]) || 0) > 0)) continue;
-      if (S && !(ev.state ? ev.state[S] : actor.system?.[S])) continue;
+      // v0.0.683 (E6): a moment that asks that the damage made its subject so (allyStrikeState) reads the subject's state before and after; the others
+      // the owner's state after
+      if (def.became) { if (!becameState(ev.before, ev.state, S)) continue; }
+      else if (S && !(ev.state ? ev.state[S] : actor.system?.[S])) continue;
       if (T && def.tag) { const { hasTag } = await import("./config.mjs"); if (!(ev.subjects ?? []).some(sj => hasTag(sj?.actor, T))) continue; }
       if (def.adjacent && ev.adjacent && !ev.adjacent(tk)) continue;   // v0.0.411: entered a square adjacent to this creature   // v0.0.409: moved away from this creature
       // v0.0.339 (the review of the Mithril cards, section 2): a Reaction an effect with an Aura brings (Beacon's Step) reaches as far as that Aura
@@ -461,6 +475,8 @@ export async function collectReactions(ev) {
       if (!hit) continue;
       // v0.0.426 (the audit; book, Shield of Faith, Bulwark of Faith: "An enemy's [Strike] Action would damage the target"): not an ally's Strike
       if (k === "strikeDamage" && ev.source?.actor && !sideOk("enemy", tk.document?.disposition, ev.source.token?.document?.disposition ?? ev.source.disposition, false)) continue;
+      // v0.0.683 (E6, Take the Opening: "An ally's [Strike] Action"): the source must be on that side of the owner (never the owner: skipped above)
+      if (def.sourceSide && !(ev.source?.actor && sideOk(def.sourceSide, tk.document?.disposition, ev.source.token?.document?.disposition ?? ev.source.disposition, false))) continue;
       // v0.0.535 (Shield of Faith: "The creature you Judged would damage the target"): the triggering creature must be the one this creature marked
       const MK = String(item.system.momentMarked ?? "").trim();
       if (MK) {
@@ -1299,7 +1315,8 @@ export function sourceLanded(actorUuid) {
 export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
   // the Bestiary's rebuild (2026-11-25): "you take damage" (selfDamage, with the pools it took and the state after: extra.pools, extra.state) and
   // "an ally goes Down" (allyDown)
-  const kinds = [...(dealt > 0 && from?.strike ? ["strikeDamage"] : []), ...(dealt > 0 ? ["allyDamage", "selfDamage"] : []), ...(wentDown ? ["wouldDown", "allyDown"] : [])];
+  const kinds = [...(dealt > 0 && from?.strike ? ["strikeDamage"] : []), ...(dealt > 0 ? ["allyDamage", "selfDamage"] : []), ...(wentDown ? ["wouldDown", "allyDown"] : []),
+    ...(dealt > 0 && from?.strike && becameState(extra.before, extra.state) ? ["allyStrikeState"] : [])];   // v0.0.683 (E6): this blow made it Bloodied or Strained
   (async () => { try { const s = await sourceOf(from); if (s?.actor?.uuid) sourceLanded(s.actor.uuid); } catch (e) { /* no source */ } })();   // v0.0.639: even 0 (all of it stopped)
   if (!kinds.length) return;
   // v0.0.638: a Down opens one stack (selfDowned and the landed Triggers share its key); any other damage opens the landed Triggers alone.
@@ -1316,13 +1333,13 @@ export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
       const base = { kind: "landed", label: "Down", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
       await Promise.all([
         openMoment({ kinds: ["selfDowned"], subjects: [subject], source, only: "trigger", plain: downPlain, lead: downPlain, base: downBase, key }),
-        openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, key })
+        openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null, key })
       ]);
       return;
     }
     const plain = `<b>${nameOf(subject)}</b> takes <b>${dealt}</b> damage${source ? ` from <b>${nameOf(source)}</b>` : ""}`;
     const base = { kind: "landed", label: from?.strike ? "Strike" : "Damage", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
-    await openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null });
+    await openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
 /**

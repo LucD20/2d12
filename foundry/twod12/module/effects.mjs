@@ -126,32 +126,6 @@ export async function applyBoonEffect(actor, cfg, origin) {
 }
 
 /**
- * v0.0.498 (Pass 3): Feint Tier 2 / Tier 3 automation: grants Boons on the caster's next [Strike] Action against `targetActor` this turn.
- */
-export async function applyFeintEffect(actor, targetActor, tier, origin = null) {
-  if (!actor || !targetActor || tier < 2) return false;
-  if (!actor.isOwner) return false;
-  const boons = tier >= 3 ? 2 : 1;
-  const own = combatantOf(actor);
-  const o = origin ?? originInfo(actor.uuid);
-  const name = `Feint (${targetActor.name})`;
-  const rules = [normRule({ id: "feint", kind: "act", dir: "by", filter: { all: ["strike"] }, vs: "target", targetUuid: targetActor.uuid, bb: { on: true, boons } })];
-  const ends = normEnds({ time: { on: true, mode: "eot", rounds: 1 }, action: { on: true, filter: { all: ["strike"] }, targetUuid: targetActor.uuid } });
-  await actor.createEmbeddedDocuments("ActiveEffect", [{
-    name, img: "icons/svg/daze.svg", origin: o?.actorUuid ?? actor.uuid, showIcon: 2,
-    flags: { [F]: {
-      duration: { type: "eot", rounds: 1 }, remaining: 1, slotInit: own?.initiative ?? null,
-      originSlot: o?.slot ?? null, originCombatantId: o?.combatantId ?? "",
-      anchorSlot: o?.anchorSlot ?? own?.initiative ?? null, anchorCombatantId: o?.anchorCombatantId ?? own?.id ?? "",
-      appliedRound: o?.round ?? null, appliedTurn: o?.turn ?? null,
-      description: `You gain ${boons === 1 ? "1 Boon" : `${boons} Boons`} on your next [Strike] Action against ${targetActor.name} this turn.`,
-      rules, ends, lifecycle: normLifecycle({}), spent: []
-    } }
-  }]);
-  return true;
-}
-
-/**
  * v0.0.498 (Pass 3): Feint Critical automation — prevents `targetActor` from using Reactions against `feinter` until the end of `feinter`'s turn.
  */
 export async function applyFeintNoReactions(targetActor, feinter, origin = null) {
@@ -429,6 +403,9 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   rules = chosen.rules;
   // v0.0.678 (E10, Needling Word): a "vs. the target" rule on a self-applied Effect takes its creature from the Action's target (over.vsTarget)
   if (over?.vsTarget) rules = withVsTarget(rules, over.vsTarget);
+  // v0.0.683 (Feint's Boon an Effect item; the open item on Needling Word: it ended on any [Weapon] Action): its "They use an Action" end is that
+  // Action against the same creature (bonus.mjs expireOnUse reads ends.action.targetUuid), as the code-built Feint's was
+  if (over?.vsTarget && ends.action?.on && !ends.action.targetUuid && rules.some(r => r?.vs === "target")) ends = normEnds({ ...ends, action: { ...ends.action, targetUuid: over.vsTarget } });
 
   let olds = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid);
   if (chosen.label) olds = olds.filter(e => (e.getFlag(F, "chosenLabel") ?? "Reactions") === chosen.label);

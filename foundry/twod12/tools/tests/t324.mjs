@@ -37,7 +37,9 @@ console.log("--- 4. Feint: 1 Boon on a Tier 2, 2 Boons on a Tier 3");
 const FX = await import(ROOTURL + "module/effects.mjs");
 const made = [];
 const pc = { uuid: "A.d", name: "Durgan", isOwner: true, effects: [], createEmbeddedDocuments: async (t, docs) => { made.push(...docs); return docs; } };
-for (const tier of [2, 3]) { made.length = 0; await FX.applyFeintEffect(pc, { uuid: "A.o", name: "Orc Warrior" }, tier); const bb = made[0]?.flags?.twod12?.rules?.[0]?.bb ?? {}; console.log(`Tier ${tier}: ${made[0]?.flags?.twod12?.description} | Boons ${bb.boons} | Favored ${!!bb.favored}`); }
+// v0.0.683: Feint's Boon is the Effect item "Feint (Boon)": 1 Boon, Boons by its value (the Tier 3's chip gives value 2)
+{ const fs = await import("node:fs"); const F0 = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feint-boon.effect.json", ROOTURL), "utf8")); const r0 = F0.system.rules[0];
+  console.log(`the Effect: ${F0.system.description.replace(/<[^>]+>/g, "")} | Boons ${r0.bb.boons}, by its value ${r0.bb.byValue} | Favored ${!!r0.bb.favored} | vs ${r0.vs}`); }
 const BD = (await import(ROOTURL + "module/basic-data.mjs")).BASIC_ACTIONS.feint.versions[0];
 console.log("the card:", BD.x2, "|", BD.x3);
 
