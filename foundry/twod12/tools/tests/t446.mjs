@@ -1,0 +1,41 @@
+// Run with: node tools/tests/run.mjs (or node tools/tests/t446.mjs)
+// v0.0.678, the Scoundrel's Foundry pass, version 2 (foundry/scoundrel-foundry-plan.md section 4; Lucas: "1. Yes 2. Now 3. First one"): the extensions
+// E3 ([Boons] in a Bonus Damage: Dirty Fighting), E4 (__light: "with a Light weapon"), E5 (ign.flankAny: Gang Up), E8 (againOf: Low Blow's second use),
+// E9 (the Bloodied/Strained target state and card line), E10 (a self-applied "vs. the target" rule takes the Action's target: Needling Word).
+const ROOTURL = new URL("../../", import.meta.url).href;
+const deep = () => new Proxy(function () {}, { get: (t, k) => (k in t ? t[k] : k === "then" ? undefined : deep()), construct: () => deep(), apply: () => deep() });
+globalThis.foundry = deep();
+Object.assign(globalThis.foundry, { utils: { deepClone: o => JSON.parse(JSON.stringify(o ?? null)), escapeHTML: s => String(s), mergeObject: (a, b) => ({ ...a, ...b }) } });
+for (const n of ["Combat", "Combatant", "Actor", "Item", "ChatMessage", "TokenDocument", "Token", "Roll", "ActiveEffect", "Region", "JournalEntry", "Scene", "Application", "TextEditor"]) globalThis[n] ??= class { static create() {} };
+globalThis.Hooks = { on() {}, once() {} };
+globalThis.CONFIG = { Canvas: {}, TextEditor: { enrichers: [] }, statusEffects: [], specialStatusEffects: { BLIND: "blind" } };
+globalThis.game = { settings: { get: () => false }, user: { isGM: true, id: "u", targets: new Set() }, items: [], packs: [], actors: [], combat: null };
+globalThis.ui = { notifications: { info() {}, warn() {} } };
+const { TWOD12 } = await import(ROOTURL + "module/config.mjs");
+CONFIG.TWOD12 = TWOD12;
+const B = await import(ROOTURL + "module/bonus.mjs"), R = await import(ROOTURL + "module/fxrules.mjs"), RR = await import(ROOTURL + "module/roundrules.mjs");
+const A = await import(ROOTURL + "module/automation.mjs"), SL = await import(ROOTURL + "module/statelines.mjs"), E = await import(ROOTURL + "module/effects.mjs");
+console.log("--- E3, [Boons]");
+for (const n of [undefined, 0, 1, 2, 4]) console.log(`  [Boons]d4! with ${n === undefined ? "no roll yet" : `${n} Boons`}:`, JSON.stringify(B.boonsDamage("[Boons]d4!", n)));
+console.log("  not a [Boons] damage:", B.boonsDamage("1d6", 3), "| [Mod] gone first:", B.boonsDamage(null, 2));
+console.log("  counted Boons: 3 Boons 1 Bane", B.countedBoons({ bo: 3, ba: 1 }), "| 1 Boon 2 Banes", B.countedBoons({ bo: 1, ba: 2 }), "| none", B.countedBoons({}));
+console.log("--- E4, a Light weapon");
+console.log("  roll kind:", TWOD12.rollKinds.__light, "| its group:", R.traitGroup("__light"), "| offered in Requires:", R.filterGroups().find(g => g.key === "requires")?.traits.includes("__light"));
+console.log("--- E5, Gang Up");
+const C = (i, j) => [{ i, j }], T0 = C(5, 5);
+const ally = [{ name: "across from you", cells: C(5, 6) }, { name: "beside it", cells: C(3, 5) }];
+console.log("  partners, normal:", RR.flankPartners(C(5, 4), T0, ally).map(x => x.name).join(", ") || "none", "| with Gang Up:", RR.flankPartners(C(5, 4), T0, ally, true).map(x => x.name).join(", "));
+const gu = R.normRule({ kind: "act", ign: { on: true, flankAny: true } });
+console.log("  the rule keeps it:", gu.ign.flankAny, "| its sentence:", R.sentence(gu));
+console.log("--- E8, Low Blow");
+const names = new Set(["dirty fighting"]);
+for (const [w, o] of [["another target, Strained", { targetUuid: "B", targetHurt: true, firstTargets: ["A"] }], ["the first target again", { targetUuid: "A", targetHurt: true, firstTargets: ["A"] }], ["another target, unhurt", { targetUuid: "B", targetHurt: false, firstTargets: ["A"] }], ["the second use spent", { targetUuid: "B", targetHurt: true, firstTargets: ["A"], secondUsed: true }], ["another Feature", { name: "Smite", targetUuid: "B", targetHurt: true }]])
+  console.log(`  ${w}:`, A.againAllowed({ againNames: names, name: "Dirty Fighting", ...o }));
+const lb = R.normRule({ kind: "modact", mode: "basicLine", againOf: "Dirty Fighting", lineText: "You can use Dirty Fighting a second time this round on this Action.", gate: { targetState: "eitherBefore" } });
+console.log("  the rule:", lb.againOf, "| its card line:", R.lineState(lb), "| summary:", R.sentence(lb));
+console.log("--- E9, Bloodied/Strained");
+console.log("  states:", R.TARGET_STATES.either, "/", R.TARGET_STATES.eitherBefore);
+for (const [w, ctx] of [["Bloodied", { targetBloodied: true }], ["Strained", { targetStrained: true }], ["neither", {}]]) console.log(`  a target ${w}:`, R.gateWhyNot({ kind: "act", gate: { targetState: "either" } }, ctx) || "works");
+console.log("  the lines that count:", SL.stateLinesFor({ eitherBefore: "BEFORE", either: "AFTER" }, { s: true }, { b: true }).join(", "), "| none:", SL.stateLinesFor({ eitherBefore: "BEFORE" }, {}, {}).length);
+console.log("--- E10, vs. the target");
+console.log("  filled:", JSON.stringify(E.withVsTarget([{ kind: "act", vs: "target", targetUuid: "" }, { kind: "act", vs: "any" }, { kind: "act", vs: "target", targetUuid: "X" }], "Actor.t").map(r => r.targetUuid ?? "")));

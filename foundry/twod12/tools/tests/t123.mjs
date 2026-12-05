@@ -30,6 +30,6 @@ const content = fs.readFileSync(ROOT + "tools/content.mjs", "utf8");
 console.log("Rimebrand (v0.0.188, OT: a turn buff, no roll): [M] 1d4 Co on every Tier:", content.includes('{ dice: "1d4", pool: "M", sub: "Co", tiers: [1, 2, 3] }'), "| Hindered on a Tier 3:", content.includes('{ dice: "", pool: "M", sub: "Co", tiers: [3], text: "Hindered (EoT)"'));
 console.log("folk have no Ward value (v0.0.162):", /true, 3, 2, 5, 0, true, "/.test(content) && /false, 4, 1, 4, 1, false, "/.test(content) && /false, 1, 4, 6, 0, false, "/.test(content) && !/reach: 1, ward/.test(content));
 const src = fs.readFileSync(ROOT + "module/actions.mjs", "utf8") + fs.readFileSync(ROOT + "module/inline.mjs", "utf8");
-console.log("damage rolled once per Tier (actions, Save cards):", src.includes("byTier.set(r.tier, d)") && src.includes("st.tierDmg?.[`t${chk.tier}`]"));
+console.log("damage rolled once per Tier (actions, Save cards):", src.includes("byKey.set(tk, { t: r.tier, d })")   /* v0.0.678 (E3): grouped by Tier, a per-target [Boons] damage its own group */ && src.includes("st.tierDmg?.[`t${chk.tier}`]"));
 const css = fs.readFileSync(ROOT + "styles/system.css", "utf8");
 console.log("shorter title bar:", css.includes(".application.twod12.twod12-actor { --header-height: 28px; }"));

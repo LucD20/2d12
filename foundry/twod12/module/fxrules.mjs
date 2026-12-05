@@ -429,6 +429,7 @@ export function normRule(r) {
     x.mode = ["basicLine", "apCost", "evadeMore", "weaponProp", "mastery", "actionText"].includes(x.mode) ? x.mode : "mastery";
     x.targetBasic = String(x.targetBasic ?? "basicWeaponAttack");
     delete x.state;   // v0.0.614: moved to the gate's Target state (normGate reads an old one)
+    x.againOf = String(x.againOf ?? "").trim();   // v0.0.678 (E8, Low Blow): a Feature whose once-a-round extra damage can be used a second time, on another target
     x.lineText = String(x.lineText ?? ""); x.extraD = clamp(x.extraD, 0, 4); x.extraDTier = clamp(x.extraDTier || 3, 1, 3);
     x.spendAp = clamp(x.spendAp, 0, 4); x.spendPer = x.spendPer === "round" ? "round" : "encounter";
     x.spendDice = String(x.spendDice ?? ""); x.spendTiers = tiersOf(x.spendTiers ?? [2, 3]);
@@ -936,7 +937,7 @@ export function sentence(rIn, ctx = {}) {
       else if (r.mode === "apCost") s = `⟦a:${r.spec || basicLabel(r.targetBasic)}⟧${r.markKind ? ` (${r.markKind})` : ""} costs ${r.toAp} AP instead of ${r.fromAp} AP`;
       else if (r.mode === "basicLine") {
         const line = String(r.lineText ?? "").replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
-        const bits = [line, r.extraD ? `+${r.extraD}[D] on T${r.extraDTier}` : "", r.spendAp ? `spend ${r.spendAp} AP (1/${r.spendPer}) for +${r.spendDice || "dice"}` : ""].filter(Boolean);
+        const bits = [line, r.againOf && !line ? `${r.againOf} a second time this round, against another target` : "", r.extraD ? `+${r.extraD}[D] on T${r.extraDTier}` : "", r.spendAp ? `spend ${r.spendAp} AP (1/${r.spendPer}) for +${r.spendDice || "dice"}` : ""].filter(Boolean);
         s = `Adds to ⟦a:${basicLabel(r.targetBasic)}⟧: ${bits.join("; ") || "…"}`;   // v0.0.614: its state is the gate's clause
       } else {
         const bits = [r.critical ? `Critical: ${r.critical}` : "", r.effects].filter(Boolean);

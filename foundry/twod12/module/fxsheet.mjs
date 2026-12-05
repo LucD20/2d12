@@ -315,6 +315,7 @@ function modactPane(r) {
     // v0.0.614 (Lucas: "Yes, move State to the gate"): which line of the card it writes into is the gate's Target state (When it works)
     rows.push(["Card line", `<span class="fr-m">${esc(R.TARGET_STATES[R.lineState(r)] ?? "None")}: set in When it works, Target state</span>`]);
     rows.push(["Line text", text("lineText", r.lineText, "Shown on the Basic Action card", "wide")]);
+    rows.push(["Second use", text("againOf", r.againOf, "A Feature's name: its once-a-round extra damage again, on another target", "wide")]);   // v0.0.678 (E8)
     rows.push(["Extra [D]", `${step("extraD", r.extraD, 0, 4)} <span class="fr-m">extra dice on Tier</span> ${step("extraDTier", r.extraDTier, 1, 3)}`]);
     rows.push(["Spend AP", `${step("spendAp", r.spendAp, 0, 4)} <span class="fr-m">AP per</span> ${seg("spendPer", r.spendPer, [["encounter", "Encounter"], ["round", "Round"]])}`]);
     if (r.spendAp > 0) {

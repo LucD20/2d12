@@ -19,14 +19,16 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
     if (r.dir !== "by" || !r.dmg?.on) continue;
     if (!filterMatches(r.filter, traits)) continue;
     if (r.vs === "marked" && !isMarked(actor, opts.target ?? null)) continue;
-    const once = r.uses === "round" ? onceKey(e, "b", i) : "";
-    if (once && onceBlocked(actor, once)) continue;
+    let once = r.uses === "round" ? onceKey(e, "b", i) : "";
+    // v0.0.678 (E8, Low Blow): a once-a-round bonus already used may be used a second time when opts.again(once, name) says so (its own key, #2)
+    if (once && onceBlocked(actor, once)) { if (opts.again?.(once, shortName(e.name))) once = `${once}#2`; else continue; }
     for (const d of r.dmg.list ?? []) {
       if (!tierList(d.tiers).includes(tier)) continue;
-      const dmg = modDamage(d.dice || "", opts.mod);
+      const perBoon = hasBoonsToken(d.dice);
+      const dmg = boonsDamage(modDamage(d.dice || "", opts.mod), opts.boons);
       if (dmg === null) continue;
       out.push({
-        ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}` } : {}),
+        ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}` } : {}), ...(perBoon ? { perBoon: true, dmgKey: d.dice } : {}),
         effectId: e.id, effect: shortName(e.name), dmg, pool: d.pool || "B", sub: d.sub || "", text: d.text || "", fxUuid: d.fx || "",
         hover: hoverOf(flagOf(e, "hover"), flagOf(e, "description")), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "",
         ...(once ? { once } : {})
@@ -89,6 +91,23 @@ export function bonusesNotNow(actor, traits, { label = k => k, name = "this Acti
   return out;
 }
 
+/**
+ * v0.0.678 (E3; Lucas: "a [Boons] token in the dice string"; the Scoundrel's Dirty Fighting: "[R] 1d4! Ps more for each Boon that counts on its roll
+ * (against each target, its own Boons). With no Boon that counts, you can't use it."): "[Boons]" in a Bonus Damage is the number of Boons that count
+ * on this target's roll (its Boons left after the Banes cancel them). "[Boons]d4!" with 2 is "2d4!"; with 0 (or less) it is null (not dealt, and a
+ * once-a-round use isn't spent). boons undefined (the dialog, before the roll): the words "1d4! a Boon".
+ */
+export const hasBoonsToken = dmg => /\[boons\]/i.test(String(dmg ?? ""));
+export function boonsDamage(dmg, boons) {
+  if (dmg === null) return null;
+  const s = String(dmg ?? "");
+  if (!hasBoonsToken(s)) return s;
+  if (boons === undefined || boons === null) return s.replace(/\[boons\]\s*(d\d+!?)/gi, "1$1 a Boon").replace(/\[boons\]/gi, "1 a Boon");
+  const n = Math.trunc(Number(boons)) || 0;
+  return n > 0 ? s.replace(/\[boons\]/gi, String(n)) : null;
+}
+/** Pure (v0.0.678, E3): the Boons that count on a roll (its own Boons left after the Banes; a check result's bo / ba). */
+export const countedBoons = chk => Math.max(0, (Number(chk?.bo) || 0) - (Number(chk?.ba) || 0));
 /** "[Mod]" in a Bonus Damage is the Action's Modifier: "[Mod]" with +3 is "3", "1d6 + [Mod]" is "1d6 + 3". null: it is only [Mod] and the Modifier is 0 or less (no damage). */
 export function modDamage(dmg, mod) {
   const s = String(dmg ?? "");

@@ -1,0 +1,28 @@
+--- E3, [Boons]
+  [Boons]d4! with no roll yet: "1d4! a Boon"
+  [Boons]d4! with 0 Boons: null
+  [Boons]d4! with 1 Boons: "1d4!"
+  [Boons]d4! with 2 Boons: "2d4!"
+  [Boons]d4! with 4 Boons: "4d4!"
+  not a [Boons] damage: 1d6 | [Mod] gone first: null
+  counted Boons: 3 Boons 1 Bane 2 | 1 Boon 2 Banes 0 | none 0
+--- E4, a Light weapon
+  roll kind: Light weapon | its group: requires | offered in Requires: true
+--- E5, Gang Up
+  partners, normal: across from you | with Gang Up: across from you, beside it
+  the rule keeps it: true | its sentence: Their Rolls: flank a creature with any ally who threatens it, wherever the ally stands (you must threaten it too).
+--- E8, Low Blow
+  another target, Strained: true
+  the first target again: false
+  another target, unhurt: false
+  the second use spent: false
+  another Feature: false
+  the rule: Dirty Fighting | its card line: eitherBefore | summary: Adds to ⟦a:Basic Attack⟧: You can use Dirty Fighting a second time this round on this Action, against a target already Bloodied or Strained when you roll.
+--- E9, Bloodied/Strained
+  states: Bloodied/Strained / Bloodied/Strained before the roll
+  a target Bloodied: works
+  a target Strained: works
+  a target neither: the target isn't Bloodied or Strained
+  the lines that count: BEFORE, AFTER | none: 0
+--- E10, vs. the target
+  filled: ["Actor.t","","X"]

@@ -1,7 +1,7 @@
 import { triggerNotices } from "./triggers.mjs";
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from "./mastery.mjs";
 import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
-import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover } from "./automation.mjs";
+import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { basicLineRules, lineState, spendDeCount, reactionGuardRules, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
@@ -21,7 +21,7 @@ import { performCheck, performMultiCheck, multiCheckHtml, collapseNames, uniqueL
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, doomStatus } from "./config.mjs";
-import { collectBonuses, expireOnUse } from "./bonus.mjs";
+import { collectBonuses, expireOnUse, countedBoons } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList, applyFeintEffect, applyFeintNoReactions } from "./effects.mjs";
 import { spendAP, combatantOf } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
@@ -1002,14 +1002,18 @@ export async function useAction(actor, item, opts = {}) {
   if (opts.empowered) steps.empowered.push({ name: opts.label ?? "this Action", n: stepOf(opts.empowered) });
   const stepSources = [...steps.empowered.map(x => `${x.name}: Empowered ${x.n}`), ...steps.enfeebled.map(x => `${x.name}: Enfeebled ${x.n}`)];
   // What will add to this roll's damage or trigger when it lands, shown in the dialog so the player knows: effects with bonus damage ("Divine Surge: +1d8 Holy") and abilities that trigger ("Profane Judgment").
+  // core rework batch 3: class lines on Basic Attack (Sworn Blade, Steady Draw)
+  const basicLineHooks = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" ? basicLineRules(actor) : [];
+  // v0.0.678 (E8, Low Blow): a basicLine rule's againOf: that Feature's once-a-round damage again on this Basic Action, on another target that was
+  // Bloodied or Strained before the roll (its state now: the damage isn't dealt yet)
+  const againNames = new Set(basicLineHooks.map(h => String(h.rule.againOf ?? "").toLowerCase()).filter(Boolean));
+  const againFor = ta => (againNames.size && ta ? (once, name) => againAllowed({ againNames, name, targetUuid: ta.uuid, targetHurt: !!(ta.system?.bloodied || ta.system?.strained), firstTargets: onceTargets(actor, once), secondUsed: onceBlocked(actor, `${once}#2`) }) : null);
   const dlgTraits = rollTraits(rollUse, src, item.name), bonusSeen = new Map();
-  for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod })) { const bk = `${b.effect}|${b.dmg}|${b.sub}|${b.text}`; if (!bonusSeen.has(bk)) bonusSeen.set(bk, { b, tiers: [] }); bonusSeen.get(bk).tiers.push(t); }
+  for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, again: againFor(rollsAtOthers ? aimed[0]?.actor : null) })) { const bk = `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`; if (!bonusSeen.has(bk)) bonusSeen.set(bk, { b, tiers: [] }); bonusSeen.get(bk).tiers.push(t); }
   const dmgSubs = new Set();
   for (const v of versions) for (const tk of ["t1", "t2", "t3"]) for (const inst of v[tk] ?? []) { if ((inst.useW || inst.useD) && previewWeapon?.system?.subtype) dmgSubs.add(previewWeapon.system.subtype); if (inst.subtype) dmgSubs.add(inst.subtype); }
   for (const { b } of bonusSeen.values()) if (b.sub && b.sub !== "W") dmgSubs.add(b.sub);
   const bonusChips = [...bonusSeen.entries()].map(([key, { b, tiers }]) => ({ key, text: `${b.effect}: ${b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""}` : b.text}${tiers.length < 3 ? ` (Tier ${tiers.join(", ")})` : ""}`, why: `${b.hover || "This effect adds to the damage of this roll."} Untick it to leave it out (its effect isn't used up).` }));
-  // core rework batch 3: class lines on Basic Attack (Sworn Blade, Steady Draw)
-  const basicLineHooks = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" ? basicLineRules(actor) : [];
   const aimedStrained = aimed.some(t => t.actor?.system?.strained);
   // playtest 24 (heartfire-heat): the stacks' heat dice this Action will take (blood.mjs bloodOnUse runs after the card), for the Tier lines
   let bloodPv = { release: 0, heat: 0 };
@@ -1143,7 +1147,7 @@ export async function useAction(actor, item, opts = {}) {
     withReload: usesReload,
     bonusChips
   });
-  const bonusKey = b => `${b.effect}|${b.dmg}|${b.sub}|${b.text}`;
+  const bonusKey = b => `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`;   // v0.0.678 (E3): a [Boons] damage keyed by its written dice
   const bonusOff = new Set(bonusChips.map(c => c.key).filter(k => !(data?.bonusOn ?? []).includes(k)));
   if (!data) return;
   // v0.0.215: targets removed in the dialog are left out (and untargeted).
@@ -1290,11 +1294,15 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.186: effects' and passives' Bonus Damage, each with its own target (only against my marked target) and the Action's Modifier ([Mod]).
   // A "once per round" bonus (Killer's Focus, Radiant Zeal) only lands on a Tier that deals damage, and is then used for this turn-cycle.
   const rt = rollTraits(rollUse, src, item.name);
-  const dealsAt = t => t > 0 && !version.noTiers && (version[`t${t}`] ?? []).length > 0;
-  const keepOnce = (list, t) => list.filter(b => (!b.once || dealsAt(t)) && !bonusOff.has(bonusKey(b)));   // v0.0.187: and not unticked in the dialog
-  if (mres) for (const r of mres) r.bonuses = keepOnce(collectBonuses(actor, rt, r.chk.tier, { target: r.token?.actor ?? null, mod: src.mod }), r.chk.tier);
-  const bonuses = mres ? [...new Map(mres.flatMap(r => r.bonuses).map(b => [`${b.effect}|${b.dmg}|${b.text}`, b])).values()] : (tier && !version.noTiers ? keepOnce(collectBonuses(actor, rt, tier, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod }), tier) : []);
-  { const used = bonuses.filter(b => b.once).map(b => b.once); if (used.length && (chk || mres)) await markOnce(actor, used); }
+  // v0.0.678 (Lucas, S12a; book, Chapter 2, "More damage": an extra damage is dealt on every Tier unless it names its Tiers, a Tier with no damage of
+  // its own included): a once-a-round bonus lands on any landed Tier (was: only a Tier that deals damage)
+  const keepOnce = (list, t) => list.filter(b => (!b.once || (t > 0 && !version.noTiers)) && !bonusOff.has(bonusKey(b)));   // v0.0.187: and not unticked in the dialog
+  if (mres) for (const r of mres) r.bonuses = keepOnce(collectBonuses(actor, rt, r.chk.tier, { target: r.token?.actor ?? null, mod: src.mod, boons: countedBoons(r.chk), again: againFor(r.token?.actor) }), r.chk.tier);   // v0.0.678 (E3): each target's own Boons
+  const bonuses = mres ? [...new Map(mres.flatMap(r => r.bonuses).map(b => [`${b.effect}|${b.dmg}|${b.text}`, b])).values()] : (tier && !version.noTiers ? keepOnce(collectBonuses(actor, rt, tier, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, boons: countedBoons(chk), again: againFor(rollsAtOthers ? aimed[0]?.actor : null) }), tier) : []);
+  // v0.0.678 (E8): each use keeps the creatures it was against (Low Blow's "a target that isn't the creature you used it on first")
+  { const used = bonuses.filter(b => b.once).map(b => b.once), vs = {};
+    for (const [list, ta] of mres ? mres.map(r => [r.bonuses ?? [], r.token?.actor]) : [[bonuses, rollsAtOthers ? aimed[0]?.actor : null]]) for (const b of list) if (b.once && ta?.uuid) (vs[b.once] ??= []).push(ta.uuid);
+    if (used.length && (chk || mres)) await markOnce(actor, used, vs); }
   // v0.0.323 (PACK EFFECT-SHEET, "Next one only"): the bonus damage and the Empowered / Enfeebled it used are spent
   if (chk || mres) { const sp = [...bonuses.filter(b => b.spend).map(b => b.spend), ...[...steps.empowered, ...steps.enfeebled].filter(x => x.spend).map(x => x.spend)]; if (sp.length) { try { await markSpent(actor, sp); } catch (e) { console.warn("twod12 | spent", e); } } }
   // The "once per round" Boons and Banes that were in the roll (Elusive on the target) are used too.
@@ -2164,19 +2172,21 @@ export async function rollDamage(message, { again = false, fresh = false } = {})
   };
   if (f.results?.length) {
     // Several targets: the damage is rolled once per Tier and dealt to every creature on that Tier (Several Targets), posted in one card.
-    const rows = [], all = [], byTier = new Map(), byExtra = new Map();
+    const rows = [], all = [], byKey = new Map();
     empLater = true;
     for (const r of f.results) {
       if (!(r.tier >= 1)) continue;
       const hasExtra = strainedExtraD(basicLines, r.tier, [r], preStrained).length > 0 || (Number(f.blood?.release) > 0 && r.uuid === f.targets?.[0]?.uuid);   // v0.0.604: Stoke's dice are the first target's own
-      const map = hasExtra ? byExtra : byTier;
-      if (!map.has(r.tier)) { const d = await rollFor(r.tier, r.bonuses ?? [], [{ uuid: r.uuid, name: r.name }], r.name, r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit)); if (hasExtra) byExtra.set(r.tier, d); else byTier.set(r.tier, d); all.push(...d.rolls); }
-      const d = map.get(r.tier);
-      rows.push({ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: d.comps.map(c => ({ ...c })), fx: d.fx, tk: hasExtra ? `${r.tier}:s` : String(r.tier) });
+      // v0.0.678 (E3, Dirty Fighting): a damage counted from each target's own Boons ([Boons]) differs per target: its own group when it does
+      const bsig = (r.bonuses ?? []).filter(b => b.perBoon).map(b => b.dmg).join(",");
+      const tk = hasExtra ? `${r.tier}:s` : bsig ? `${r.tier}:b${bsig}` : String(r.tier);
+      if (!byKey.has(tk)) { const d = await rollFor(r.tier, r.bonuses ?? [], [{ uuid: r.uuid, name: r.name }], r.name, r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit)); byKey.set(tk, { t: r.tier, d }); all.push(...d.rolls); }
+      const d = byKey.get(tk).d;
+      rows.push({ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: d.comps.map(c => ({ ...c })), fx: d.fx, tk });
     }
     if (rows.length) {
       const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283: one group per Tier (damage rolled once per Tier), the rider written once under it
-      const entries = [...[...byTier.entries()].map(([t, d]) => [String(t), t, d]), ...[...byExtra.entries()].map(([t, d]) => [`${t}:s`, t, d])].sort((a, b) => b[1] - a[1]);
+      const entries = [...byKey.entries()].map(([k, { t, d }]) => [k, t, d]).sort((a, b) => b[1] - a[1]);
       const keys = entries.map(e => e[0]);
       const groups = entries.map(([, t, d]) => ({ tier: t, crit: false, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }));
       const gOf = rows.map(r => keys.indexOf(r.tk));

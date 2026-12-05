@@ -23,14 +23,29 @@ export function onceBlocked(actor, key) {
   const at = (actor.getFlag?.(F, "fxOnce") ?? {})[key];
   return turnCycleBlocked(c.round, c.turn, ownIndex(c, actor), at);
 }
+/** v0.0.678 (E8): the creatures a once-a-round use was against this turn-cycle ([] when unused or unknown). */
+export function onceTargets(actor, key) {
+  if (!onceBlocked(actor, key)) return [];
+  const at = (actor.getFlag?.(F, "fxOnce") ?? {})[key];
+  return Array.isArray(at) ? at.slice(2).filter(Boolean) : [];
+}
+/**
+ * Pure (v0.0.678, E8; the Scoundrel's Low Blow: "You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature
+ * you used it on first", on a Bloodied/Strained target): may a once-a-round bonus already used be used again on this target? againNames: the
+ * Features a basicLine rule names (againOf, lower case); name: the bonus's Feature; targetHurt: the target Bloodied or Strained before the roll;
+ * firstTargets: the creatures the first use was against; secondUsed: the second use already spent.
+ */
+export const againAllowed = ({ againNames, name, targetUuid, targetHurt, firstTargets = [], secondUsed = false }) =>
+  !!againNames?.has?.(String(name ?? "").toLowerCase()) && !!targetUuid && !!targetHurt && !secondUsed && !(firstTargets ?? []).includes(targetUuid);
 /** Remember that these settings were used now (only in combat; only an owner can write it). */
-export async function markOnce(actor, keys) {
+// v0.0.678 (E8, Low Blow): vs { key: [target uuids] }: the creatures each use was against, kept after the round and turn ([round, turn, ...uuids])
+export async function markOnce(actor, keys, vs = {}) {
   const c = globalThis.game?.combat;
   const list = [...new Set(keys ?? [])];
   if (!c?.started || !actor || !list.length) return;
-  if (!actor.isOwner) return game.socket?.emit("system.twod12", { type: "markOnce", actorUuid: actor.uuid, keys: list });   // the GM writes it (damage.mjs)
+  if (!actor.isOwner) return game.socket?.emit("system.twod12", { type: "markOnce", actorUuid: actor.uuid, keys: list, vs });   // the GM writes it (damage.mjs)
   const now = foundry.utils.deepClone(actor.getFlag(F, "fxOnce") ?? {});
-  for (const k of list) now[k] = [c.round, c.turn];
+  for (const k of list) now[k] = [c.round, c.turn, ...((vs ?? {})[k] ?? [])];
   await actor.setFlag(F, "fxOnce", now);
 }
 
