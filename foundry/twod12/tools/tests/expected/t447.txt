@@ -7,5 +7,5 @@ Deaf: 0 | unticked, back to: 8
 an unnamed line: the footer says "A sense without a name isn't saved."
 saved: {"dimlight":true,"darksight":true,"noHeat":true,"hearing":8,"list":[{"name":"Blindsense","range":0,"gives":"obscured","needs":"heat"},{"name":"Tremorsense","range":6,"gives":"clear","needs":"ground"}]}
 removed the first: Tremorsense, (empty)
-empty: the pill none | the line: true | a remove button has an aria-label: true | no hover text: true
+v0.0.682, the mockup's markup: one block 1 true | empty: none true | the line: true | the box beside its word: true | Sight a choice that picks: true | a fixed table: true | a remove button has an aria-label: true | no hover text: true
 wiring: the sheet opens it: true | the pick window redraws on an action / input that asks: true true

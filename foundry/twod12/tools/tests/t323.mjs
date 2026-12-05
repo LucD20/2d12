@@ -85,7 +85,7 @@ const p = (x, y) => ({ x, y });
 console.log("crossing:", SN.segmentsCross(p(0, 0), p(10, 0), p(5, -5), p(5, 5)), "| not:", SN.segmentsCross(p(0, 0), p(10, 0), p(15, -5), p(15, 5)), "| touching at an end:", SN.segmentsCross(p(0, 0), p(10, 0), p(10, -5), p(10, 5)));
 const walls = [{ c: [50, -100, 50, 100], thick: true }, { c: [150, -100, 150, 100], thick: false }];
 console.log("a thick wall between:", SN.thickBetween(p(0, 0), p(100, 0), walls), "| a thin one only:", SN.thickBetween(p(100, 0), p(200, 0), walls), "| the flag:", SN.isThickWall({ flags: { twod12: { thick: true } } }), SN.isThickWall({ flags: {} }));
-console.log("Hearing and Tremorsense read it:", src("module/senses.mjs").includes("<= hearingRange(observer.actor) && !thickWallBetween(observer, target);"), src("module/senses.mjs").includes('if (s.needs === "ground" && thickWallBetween(observer, target)) continue;'), "| the Wall settings' checkbox:", src("module/twod12.mjs").includes('Hooks.on("renderWallConfig"'));
+console.log("Hearing and Tremorsense read it:", src("module/senses.mjs").includes("<= hearingRange(observer.actor) && !thickWallBetween(observer, target);"), (src("module/senseneeds.mjs").includes("c.sameGround() && !c.thickWall()") && src("module/senses.mjs").includes("thickWall: () => thickWallBetween(observer, target)")), "| the Wall settings' checkbox:", src("module/twod12.mjs").includes('Hooks.on("renderWallConfig"'));
 
 console.log("--- 8. Shifting Aim off the Archer's turn (B3-026)");
 const HK = await import(ROOTURL + "module/hooks.mjs");

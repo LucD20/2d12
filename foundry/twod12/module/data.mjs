@@ -4,6 +4,7 @@ import { classModifiers, classTrack } from "./modifiers.mjs";
 
 import { applySpeedMods } from "./speedmods.mjs";
 import { applyAttrDeltas, attrMods } from "./attrmods.mjs";   // E2: Riled, Winded
+import { needChoices } from "./senseneeds.mjs";   // v0.0.682: a sense's needs, one list
 import { rankAp, rankReactionAp } from "./npcbudget.mjs";
 import { NPC_RANKS, NPC_ROLES, RATING_LABELS, rankOf, cvParts, computedCv, npcCvOf } from "./npcnumbers.mjs";
 import { MINION_TICKS, minionState } from "./roundrules.mjs";   // the Bestiary's rebuild (2026-11-25): a Minion's ticks   // v0.0.407: the Bestiary's Stage 0 numbers
@@ -48,7 +49,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       // Senses beyond Sight and Hearing (see Senses): Sight Senses as switches, and other senses with a range and a condition.
       senses: new SchemaField({
         dimlight: bool(), darksight: bool(), noHeat: bool(), hearing: int(10, 0),   // Hearing range in squares (0: deaf)
-        list: new ArrayField(new SchemaField({ name: str(), range: int(6, 0), gives: choice({ clear: "Clear", obscured: "Obscured", hidden: "Hidden" }, "clear"), needs: choice({ none: "Nothing", heat: "Heat", ground: "Same ground" }, "none") }))
+        list: new ArrayField(new SchemaField({ name: str(), range: int(6, 0), gives: choice({ clear: "Clear", obscured: "Obscured", hidden: "Hidden" }, "clear"), needs: choice(needChoices(), "none") }))
       })
     };
   }

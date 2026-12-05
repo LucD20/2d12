@@ -23,9 +23,10 @@ differ):
 
 ## Characters and sheets
 
-### senses-window · v0.0.680 · The Senses window
-Do: Open the **Orc Warrior**'s sheet (an NPC from the compendium) and its Senses window. Pick Dark Sight; tick Deaf, then untick it. Click "+ Add a sense", type Tremorsense in the new line's name and leave the field; add another line and leave it without a name; remove one line with its ×. Tick "Gives off no heat". Save, then open the window again. Then do the same on **Tobin (level 1)**.
-Expect: The window: Sight as three choices with a sentence under them, Hearing with its squares and a Deaf box (ticked: the range goes to 0 and can't be typed; unticked: the old range comes back), "Other senses" with a count, a table of lines, each with a remove ×, "+ Add a sense", and "How others sense it". Typing Tremorsense fills 6 squares, Clear, On its ground. The unnamed line makes the footer say it isn't saved, and it is gone after Save. Reopened, everything is as saved; with no other senses it says so in a line.
+### senses-window · v0.0.682 · The Senses window
+Rev: 2
+Do: Hold the window beside the mockup (`foundry/mockups/senses-window/shot.png`, option B). Open the **Orc Warrior**'s sheet (an NPC from the compendium) and its Senses window. Pick Dark Sight; tick Deaf, then untick it. Click "+ Add a sense", type Tremorsense in the new line's name and leave the field; add another line and leave it without a name; remove one line with its ×. Tick "Gives off no heat". Save, then open the window again. Then do the same on **Tobin (level 1)**.
+Expect: It looks like the mockup: ruled lines with the names in a column, Sight as three joined buttons with its sentence beside them, the boxes beside their words (Deaf, Gives off no heat), the gold small-caps headings, the table of fields with grey column names and no stripes. The window: Sight as three choices, Hearing with its squares and a Deaf box (ticked: the range goes to 0 and can't be typed; unticked: the old range comes back), "Other senses" with a count, a table of lines, each with a remove ×, "+ Add a sense", and "How others sense it". Typing Tremorsense fills 6 squares, Clear, On its ground. The unnamed line makes the footer say it isn't saved, and it is gone after Save. Reopened, everything is as saved; with no other senses it says so in a line.
 
 ## Hiding
 

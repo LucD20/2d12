@@ -13,7 +13,7 @@ console.log("--- your ground");
 const g = (elevation, movement = "walk") => ({ elevation, movement });
 console.log("both walking on the floor:", SN.onSameGround(g(0), g(0)), "| crawling:", SN.onSameGround(g(0), g(0, "crawl")), "| a floor above:", SN.onSameGround(g(0), g(10)));
 console.log("flying:", SN.onSameGround(g(0), g(0, "fly")), "| climbing:", SN.onSameGround(g(0), g(0, "climb")), "| swimming:", SN.onSameGround(g(0, "swim"), g(0)));
-console.log("perceive reads it:", src("module/senses.mjs").includes('s.needs === "ground" && !onSameGround(groundOf(observer), groundOf(target))'));
+console.log("perceive reads it:", (src("module/senseneeds.mjs").includes("c.sameGround() && !c.thickWall()") && src("module/senses.mjs").includes("sameGround: () => onSameGround(groundOf(observer), groundOf(target))")));
 
 console.log("--- Unconscious and Hide");
 const tok = (statuses = []) => ({ actor: { statuses: new Set(statuses), system: { senses: {} } }, document: { id: "o" } });

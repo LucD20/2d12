@@ -2,6 +2,7 @@ import { tokenLight, seenLight, tokenDistance, LIGHT_NAMES } from "./light.mjs";
 import { registerSightGate, registerSightRefresh } from "./sightgate.mjs";
 import { modeList, withMode } from "./modes.mjs";
 import { rulesOfKind, shortName } from "./rulequery.mjs";
+import { meetsNeed, needMode } from "./senseneeds.mjs";
 
 // Perception statuses the GM puts on a token, for how the other side perceives it (see Senses in the rules):
 //   Obscured: Actions against it take 1 bane; its Actions against others gain 1 boon.
@@ -316,15 +317,21 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
  * The observer's other senses (its Senses list) that reach this target: within range, and their condition met (Heat: the target has heat;
  * Same ground: on the observer's ground with no thick wall between). v0.0.677: also read by the senses' detection modes (the map's look).
  */
+/** v0.0.682: what a need's test reads (senseneeds.mjs): the two tokens, the target's actor, and the checks that ask Foundry, run only when asked. */
+export const needContext = (observer, target, targetActor = target?.actor) => ({
+  observer, target, targetActor,
+  sameGround: () => onSameGround(groundOf(observer), groundOf(target)),
+  thickWall: () => thickWallBetween(observer, target)
+});
 export function sensesReaching(observer, target) {
   if (!observer || !target) return [];
   const os = observer.actor?.system?.senses ?? {}, t = target.actor;
   const dist = tokenDistance(observer, target), out = [];
+  let ctx;
   for (const s of os.list ?? []) {
     if (!s?.name || !RANK[s.gives] || dist > (Number(s.range) || 0)) continue;
-    if (s.needs === "heat" && t?.system?.senses?.noHeat) continue;
-    if (s.needs === "ground" && !onSameGround(groundOf(observer), groundOf(target))) continue;   // v0.0.669: "your ground" (Rules Every Sense Follows)
-    if (s.needs === "ground" && thickWallBetween(observer, target)) continue;   // v0.0.525 (B3-077): Tremorsense, no thick wall between
+    // v0.0.682 (Lucas: "Do your proposal"): the sense's need is one test of senseneeds.mjs (heat, ground, and each new one as its sense is made)
+    if (!meetsNeed(s.needs, ctx ??= needContext(observer, target, t))) continue;
     out.push(s);
   }
   return out;
@@ -349,7 +356,7 @@ export function senseModeDetects(needs, observer, target) {
   const actor = target.document?.actor ?? target.actor;
   if (!actor || actor.statuses?.has?.("unsensed")) return false;
   if (actor.getFlag?.("twod12", "hide")?.[observer.document?.id ?? observer.id] === "unsensed") return false;
-  return sensesReaching(observer, target).some(s => (s.needs || "none") === needs);
+  return sensesReaching(observer, target).some(s => needMode(s.needs) === needs);   // v0.0.682: a need gives its look (senseneeds.mjs mode)
 }
 
 /**

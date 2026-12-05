@@ -1,0 +1,7 @@
+the needs: none, heat, ground | the window's list is theirs: true | the schema's: {"none":"Nothing","heat":"Heat","ground":"Same ground"}
+heat: warm true | no heat false
+ground: same true | flying false | a thick wall false
+a need asks only its own checks: true
+any creature: true true | an unknown need perceives nothing: false | a failing test: false
+looks: none none, heat heat, ground ground, thought none
+wiring: the rules read it true | the map's looks true | the schema true | no need written in senses.mjs: true
