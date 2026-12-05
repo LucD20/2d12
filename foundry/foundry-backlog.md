@@ -6,6 +6,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## THE SCOUNDREL AND THE NEW CONDITIONS (2026-12-05; the book: `rules-src/16-scoundrel.md`, Chapter 8; `book/rules-backlog.md`, "THE SCOUNDREL IN THE BOOK")
 
+**The plan (audit, data vs. extensions E1 to E7, the order of the versions, the questions): `foundry/scoundrel-foundry-plan.md`. The extensions wait for Lucas's yes.**
+
 - [ ] **The conditions:** "taunted" becomes **Provoked** with a value (its Banes = the value; the HUD's origin question "by whom"; roundrules' `rollerConditionMods` counts the value); **Staggered (X)** (Reactions, a trait or a Frequency; the `limit` kind's `blockActions` by trait, plus Frequency and Reactions); **Riled N** and **Winded N** (Mind and Appeal / Body and Instinct lower by N for Checks, Saves, Attribute DCs, Attribute Actions); **Sickened** leaves (fxsheet's COMMON_CONDS, statuspal, gen.mjs). Until then the stage0 cards write "Provoked 1" and "Staggered (Reactions)" while Foundry applies its old taunted and staggered (Shield of Faith's and the Goblin Sneak's links keep working through their `sub`; Commandment's Challenge applies through its `after`, its text has no link).
 - [ ] **The Scoundrel's cards:** add `scoundrel.json` to `load.mjs` FOUNDRY_STRUCTURE with each card's `foundry` block (Dirty Fighting: dice per counted Boon once a round with a Light weapon; Gang Up: flanking with any threatening ally; Low Blow: a second Dirty Fighting on a hurt second target; Heckle: Doomed against one target + Riled 1; Take the Opening's trigger; Swing and a Miss's hook), a Scoundrel PC, and the to-test list. The class trait key `scoundrel` is in `config.mjs` already (2026-12-05, test t146).
 
