@@ -1412,7 +1412,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     if (res) {
       await this.actor.update({ "system.senses": res });
-      if (this.actor.type === "character") { const { syncVisionOf } = await import("./vision.mjs"); const n = await syncVisionOf(this.actor); if (n) ui.notifications.info(`${this.actor.name}: token vision follows the Senses (${res.darksight ? "Dark Sight: darkvision" : "sees what is lit"}).`); }
+      if (this.actor.type === "character" || this.actor.type === "npc") { const { syncVisionOf } = await import("./vision.mjs"); const n = await syncVisionOf(this.actor); if (n) ui.notifications.info(`${this.actor.name}: token vision follows the Senses (${res.darksight ? "Dark Sight: darkvision" : "sees what is lit"}).`); }
     }
   }
   static async rollTable(event, target) { await rollTable(this.actor, target.dataset.kind); }

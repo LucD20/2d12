@@ -21,7 +21,7 @@ console.log("--- syncing the characters of a world");
 const kai = mkActor("a1", "Kai", "character", {}, mkSight(60, "basic"));           // a vision range somebody typed in
 const nari = mkActor("a2", "Nari", "character", { darksight: true }, mkSight(0, "basic"));
 const ok = mkActor("a3", "Mara", "character", {}, mkSight(0, "basic"));            // already right
-const orc = mkActor("a4", "Orc", "npc", { darksight: true }, mkSight(0, "basic"));   // an NPC: not touched
+const orc = mkActor("a4", "Orc", "npc", { darksight: true }, mkSight(0, "basic"));   // an NPC: its vision follows its Senses too (v0.0.679)
 const tokens1 = [mkToken("k1", "a1", mkSight(60, "basic")), mkToken("n1", "a2", mkSight(0, "basic")), mkToken("m1", "a3", mkSight(0, "basic")), mkToken("o1", "a4", mkSight(0, "basic"))];
 const tokens2 = [mkToken("k2", "a1", mkSight(null, "basic"))];
 globalThis.game = { actors: [kai, nari, ok, orc], scenes: [mkScene("Cave", tokens1, true), mkScene("Hall", tokens2, false)] };
@@ -29,7 +29,7 @@ updates.length = 0; notes.length = 0;
 const n = await V.syncVision();
 console.log("changed:", n, "|", notes.pop());
 console.log(updates.join("\n"));
-console.log("the NPC and the right one were left alone:", !updates.some(u => /Orc|Mara|o1|m1/.test(u)));
+console.log("the right one was left alone:", !updates.some(u => /Mara|m1/.test(u)), "| the NPC follows its Senses (v0.0.679):", updates.some(u => /^Orc/.test(u)));
 updates.length = 0; const again = await V.syncVision(); console.log("a second time:", again, "|", notes.pop(), "|", updates.length, "updates");
 console.log("--- the Senses dialog (one character)");
 nari.system.senses.darksight = false; updates.length = 0; console.log("Dark Sight taken away from Nari:", await V.syncVisionOf(nari), "|", updates.join(" ; "));

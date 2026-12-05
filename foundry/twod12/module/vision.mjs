@@ -5,8 +5,10 @@ import { modeList } from "./modes.mjs";
 
 /** The vision a token should have for its creature's Senses. */
 export const visionFor = senses => (senses?.darksight ? { range: 1000, visionMode: "darkvision" } : { range: 0, visionMode: "basic" });
-const same = (sight, v) => Number(sight?.range ?? 0) === v.range && (sight?.visionMode ?? "basic") === v.visionMode;
-const data = (v, prefix = "") => ({ [`${prefix}sight.range`]: v.range, [`${prefix}sight.visionMode`]: v.visionMode });
+// v0.0.679 (Lucas on v0.0.678, senses-look: "turning off global illumination and having a token selected still sees tokens in dark"): an NPC's
+// token had no vision, so a GM who selected it saw the whole map (and no sense's look); every creature's token has vision now (sight.enabled)
+const same = (sight, v) => sight?.enabled !== false && Number(sight?.range ?? 0) === v.range && (sight?.visionMode ?? "basic") === v.visionMode;
+const data = (v, prefix = "") => ({ [`${prefix}sight.enabled`]: true, [`${prefix}sight.range`]: v.range, [`${prefix}sight.visionMode`]: v.visionMode });
 
 /** A new character: its prototype token gets the vision of its Senses (called while it is being created). */
 export function giveVision(actor) {
@@ -26,11 +28,11 @@ export async function syncVisionOf(actor) {
   return n;
 }
 
-/** game.twod12.syncVision(): every character's tokens get the vision of their Senses. */
+/** game.twod12.syncVision(): every creature's tokens (characters and NPCs, v0.0.679) get the vision of their Senses. */
 export async function syncVision() {
   let n = 0, who = 0;
-  for (const actor of game.actors.filter(a => a.type === "character")) { const k = await syncVisionOf(actor); if (k) who++; n += k; }
-  ui.notifications.info(n ? `Token vision updated for ${who} character${who === 1 ? "" : "s"} (${n} token setting${n === 1 ? "" : "s"}: their prototype tokens and the tokens on the scenes).` : "Every character's token vision already follows its Senses.");
+  for (const actor of game.actors.filter(a => a.type === "character" || a.type === "npc")) { const k = await syncVisionOf(actor); if (k) who++; n += k; }
+  ui.notifications.info(n ? `Token vision updated for ${who} creature${who === 1 ? "" : "s"} (${n} token setting${n === 1 ? "" : "s"}: their prototype tokens and the tokens on the scenes).` : "Every creature's token vision already follows its Senses.");
   return n;
 }
 

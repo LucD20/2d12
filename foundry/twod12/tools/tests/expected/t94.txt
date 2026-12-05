@@ -1,18 +1,20 @@
 --- what the vision should be
 no Dark Sight: {"range":0,"visionMode":"basic"} | undefined: {"range":0,"visionMode":"basic"} | Dim-light Sight only: {"range":0,"visionMode":"basic"} | Dark Sight: {"range":1000,"visionMode":"darkvision"}
 --- a new character
-a normal one: {"prototypeToken.sight.range":0,"prototypeToken.sight.visionMode":"basic"}
-with Dark Sight: {"prototypeToken.sight.range":1000,"prototypeToken.sight.visionMode":"darkvision"}
+a normal one: {"prototypeToken.sight.enabled":true,"prototypeToken.sight.range":0,"prototypeToken.sight.visionMode":"basic"}
+with Dark Sight: {"prototypeToken.sight.enabled":true,"prototypeToken.sight.range":1000,"prototypeToken.sight.visionMode":"darkvision"}
 --- syncing the characters of a world
-changed: 4 | Token vision updated for 2 characters (4 token settings: their prototype tokens and the tokens on the scenes).
-Kai: {"prototypeToken.sight.range":0,"prototypeToken.sight.visionMode":"basic"}
+changed: 6 | Token vision updated for 3 creatures (6 token settings: their prototype tokens and the tokens on the scenes).
+Kai: {"prototypeToken.sight.enabled":true,"prototypeToken.sight.range":0,"prototypeToken.sight.visionMode":"basic"}
 Cave scene tokens: k1 0/basic
-Nari: {"prototypeToken.sight.range":1000,"prototypeToken.sight.visionMode":"darkvision"}
+Nari: {"prototypeToken.sight.enabled":true,"prototypeToken.sight.range":1000,"prototypeToken.sight.visionMode":"darkvision"}
 Cave scene tokens: n1 1000/darkvision
-the NPC and the right one were left alone: true
-a second time: 0 | Every character's token vision already follows its Senses. | 0 updates
+Orc: {"prototypeToken.sight.enabled":true,"prototypeToken.sight.range":1000,"prototypeToken.sight.visionMode":"darkvision"}
+Cave scene tokens: o1 1000/darkvision
+the right one was left alone: true | the NPC follows its Senses (v0.0.679): true
+a second time: 0 | Every creature's token vision already follows its Senses. | 0 updates
 --- the Senses dialog (one character)
-Dark Sight taken away from Nari: 2 | Nari: {"prototypeToken.sight.range":0,"prototypeToken.sight.visionMode":"basic"} ; Cave scene tokens: n1 0/basic
+Dark Sight taken away from Nari: 2 | Nari: {"prototypeToken.sight.enabled":true,"prototypeToken.sight.range":0,"prototypeToken.sight.visionMode":"basic"} ; Cave scene tokens: n1 0/basic
 --- Global Illumination
 this scene off: 1 | Global Illumination off in 1 scene. | Cave: {"environment.globalLight.enabled":false}
 every scene off: 1 | Global Illumination off in 1 scene. | Hall: {"environment.globalLight.enabled":false}

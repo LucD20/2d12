@@ -60,3 +60,8 @@ console.log("--- the Scoundrel's data (v0.0.678)");
   const m = b => ({ rows: [{ preB: b, preS: false }] });
   console.log("  chat: a Bloodied/Strained line shows on a Bloodied target:", CC.showStateLine(m(true), "Bloodied/Strained"), "| on a target neither:", CC.showStateLine(m(false), "Bloodied/Strained"));
 }
+{
+  const fs = await import("node:fs"), src = n => fs.readFileSync(new URL(n, ROOTURL), "utf8");
+  console.log("v0.0.679: a once-a-round extra damage starts unticked (the roll dialog, the old dialog):", /start: b\.once \? "off" : "on"/.test(src("module/rollinput.mjs")), /\$\{b\.once \? "" : " checked"\}/.test(src("module/actions.mjs")));
+  console.log("v0.0.679: an NPC's token has vision (the packs, a new NPC):", /disposition: -1, actorLink: false, sight: \{ enabled: true/.test(src("tools/build-packs.mjs")), /giveHearing\(actor\); giveVision\(actor\); \}   \/\/ v0\.0\.679/.test(src("module/twod12.mjs")));
+}

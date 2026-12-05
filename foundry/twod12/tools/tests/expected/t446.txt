@@ -36,3 +36,5 @@
   the class: 28 14 6 medium | level 1: sco1attr,sco1core,sco1hall,sco1react,sco1skill
   Tobin: Mastery {"dagger":{"name":"Dagger","value":5}} | items: Quick Study, Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle
   chat: a Bloodied/Strained line shows on a Bloodied target: true | on a target neither: false
+v0.0.679: a once-a-round extra damage starts unticked (the roll dialog, the old dialog): true true
+v0.0.679: an NPC's token has vision (the packs, a new NPC): true true

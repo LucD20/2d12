@@ -632,7 +632,7 @@ Hooks.on("preCreateActor", (actor, data) => {
 });
 Hooks.on("preCreateActor", actor => {
   if (actor.type === "character") { actor.updateSource({ "prototypeToken.disposition": 1, "prototypeToken.actorLink": true }); giveHearing(actor); giveVision(actor); }
-  else if (actor.type === "npc") { actor.updateSource({ "prototypeToken.disposition": -1 }); giveHearing(actor); }   // v0.0.318 (Lucas): NPCs hear too (a Blinded Grave Wisp)
+  else if (actor.type === "npc") { actor.updateSource({ "prototypeToken.disposition": -1 }); giveHearing(actor); giveVision(actor); }   // v0.0.679: and vision (vision.mjs)   // v0.0.318 (Lucas): NPCs hear too (a Blinded Grave Wisp)
 });
 // v0.0.318: a token placed from an actor made before (or from the compendium) gets the Hearing mode too
 Hooks.on("preCreateToken", doc => {
