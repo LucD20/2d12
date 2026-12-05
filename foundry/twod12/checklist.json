@@ -34,6 +34,14 @@
      "do": "**Tobin (level 1)** uses Needling Word on a Strained **Orc Warrior** until a Tier 2 or 3.",
      "expect": "Tobin's \"Needling Word (Boon)\" has value 2 (2 Boons on his next [Weapon] Action against the Orc), not 1. (Feint's Tier 3, in feint-boon, gives value 2 the same way.)",
      "rev": 1
+    },
+    {
+     "id": "guis-strained",
+     "v": "v0.0.685",
+     "title": "Get Under Its Skin on a Strained creature",
+     "do": "**Tobin (level 1)** uses Get Under Its Skin (2 AP) on a Strained **Orc Warrior** until a Tier 1, then a Tier 2; then the 3 AP Version on a new Strained Orc until a Tier 2. Then once on an Orc that isn't Strained.",
+     "expect": "On the Strained Orc, the Tier 1 gives Provoked 2 by Tobin (1 round), the Tier 2 Provoked 3 (1 round), the 3 AP Version Provoked 3 (Fading, 3 rounds of fading); the Strained line's \"1 higher\" button shows on the card. The Orc that isn't Strained keeps the Tier's own value (Provoked 1 / 2).",
+     "rev": 1
     }
    ]
   }

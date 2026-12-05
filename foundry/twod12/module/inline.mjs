@@ -113,6 +113,10 @@ export function parseInline(kind, inner) {
       else if (/^on\s*:/i.test(s)) cfg.onTiers = s.replace(/^on\s*:\s*/i, "").split(",").map(x => Number(x.trim())).filter(n => [1, 2, 3].includes(n));   // v0.0.358: exactly these Tiers (on:2)
       else if (/^(value|rounds?)\s*:\s*(?!eot$)(?=.*[a-z@(])/i.test(s.trim())) (cfg.exprs ??= {})[/^value/i.test(s.trim()) ? "value" : "rounds"] = s.replace(/^[a-z]+\s*:\s*/i, "").toLowerCase().replace(/\s+/g, "");   // v0.0.358: a formula (value:pow, rounds:stage)
       else if (/^value\s*:/i.test(s)) cfg.value = Math.max(1, Math.trunc(Number(s.replace(/^value\s*:\s*/i, ""))) || 1);   // v0.0.250: Enfeebled 1, Vulnerable 2
+      // v0.0.685 (the Scoundrel's Get Under Its Skin, its Strained line: "The Provoked's value is 1 higher (at most 3)"): add:N raises the value
+      // of that condition the creature has from you by N, max:M at most M (raisedValue); nothing when it has none
+      else if (/^add\s*:/i.test(s)) cfg.add = Math.max(1, Math.trunc(Number(s.replace(/^add\s*:\s*/i, ""))) || 1);
+      else if (/^max\s*:/i.test(s)) cfg.max = Math.max(1, Math.trunc(Number(s.replace(/^max\s*:\s*/i, ""))) || 1);
       else if (/^x\s*:/i.test(s)) cfg.x = s.replace(/^x\s*:\s*/i, "").trim().toLowerCase();   // Staggered (X): what it names (reactions, round, encounter, a trait)
       else if (/^side\s*:/i.test(s)) cfg.side = s.replace(/^side\s*:\s*/i, "").toLowerCase();
       else if (/^quiet\s*:/i.test(s)) cfg.quiet = yes(s.replace(/^quiet\s*:\s*/i, ""));
@@ -1198,10 +1202,30 @@ async function handleCondition(cfg, ctx = {}) {
       src = await fromUuid(u);
     }
   }
+  if (cfg.add) return raiseCondition(cfg, actors, src);
   const dur = cfg.dur === "eot" ? { type: "eot" } : cfg.dur === "fading" ? { type: "fading", rounds: cfg.value ?? 1 } : (cfg.dur === "rounds" ? { type: "rounds", rounds: cfg.rounds } : null);
   const extra = { ...(cfg.bleed ? { bleed: cfg.bleed } : {}), ...(cfg.threaten ? { endWhenUnthreatened: true } : {}), ...(cfg.x ? { x: cfg.x } : {}) };
   const found = await applyCondition(cfg.cond, actors, dur, { ...originInfo(src?.uuid ?? ""), ...(Number.isFinite(ctx.attrVal) ? { mod: ctx.attrVal } : Number.isFinite(f?.attrVal ?? f?.originMod) ? { mod: f.attrVal ?? f.originMod } : {}) }, cfg.value ?? null, extra);
   ui.notifications.info(`${cfg.cond.charAt(0).toUpperCase() + cfg.cond.slice(1)}${cfg.value ? ` ${cfg.value}` : ""} applied to ${actors.map(a => a.name).join(", ")}${found ? "" : " (as a status: there is no Effect item with that name)"}.`);
+}
+
+/** Pure (v0.0.685): a condition's value raised by add, at most max (0: no cap); 0 when the creature doesn't have it (cur 0), cur when it can't rise. */
+export const raisedValue = (cur, add, max = 0) => { const c = Math.max(0, Math.trunc(Number(cur)) || 0); if (!c) return 0; const n = c + Math.max(0, Number(add) || 0); return max > 0 ? Math.max(c, Math.min(max, n)) : n; };
+/** v0.0.685: @Condition[provoked|add:1|max:3]: the condition each creature has from src (or from anyone, for one that needs no origin) gets a higher
+ *  value, its duration kept (applied again: effects.mjs stackValued keeps the higher value and the longer duration; a Fading one's value is its time). */
+async function raiseCondition(cfg, actors, src) {
+  const done = [];
+  for (const a of actors) {
+    const mine = [...(a?.effects ?? [])].filter(e => !e.disabled && e.statuses?.has?.(cfg.cond) && (!e.origin || !src?.uuid || String(e.origin) === String(src.uuid)));
+    const e = mine.sort((x, y) => (Number(y.getFlag?.("twod12", "value")) || 0) - (Number(x.getFlag?.("twod12", "value")) || 0))[0];
+    const cur = Number(e?.getFlag?.("twod12", "value")) || 0, next = raisedValue(cur, cfg.add, cfg.max ?? 0);
+    if (!next || next === cur) continue;
+    const d0 = e.getFlag?.("twod12", "duration") ?? {}, rem = Number(e.getFlag?.("twod12", "remaining")) || Number(d0.rounds) || 1;
+    const dur = d0.type === "fading" ? { type: "fading", rounds: next } : d0.type === "rounds" ? { type: "rounds", rounds: rem } : d0.type ? { type: d0.type } : null;
+    await applyCondition(cfg.cond, [a], dur, originInfo(src?.uuid ?? ""), next);
+    done.push(`${a.name} ${cur} → ${next}`);
+  }
+  if (done.length) ui.notifications.info(`${cfg.cond.charAt(0).toUpperCase() + cfg.cond.slice(1)} raised: ${done.join(", ")}.`);
 }
 
 /* ---- Save card: one row per targeted token: name | check result | damage taken ---- */

@@ -79,7 +79,7 @@ Every one is an option on an existing kind or list; none is a new `core` behavio
 
 1. **Built: v0.0.672.** **The conditions** (the condition window, its mockup first; the Staggered fix in `gen.mjs`; the `after` gate; E1, E2; Provoked, Staggered (X), Riled, Winded; Sickened out). **It breaks old worlds** three ways: `taunted` is gone, Sickened is gone, the Staggered item is renamed. A new world.
 2. **Built: v0.0.678.** **The Scoundrel's cards, class, Mastery Feature and PC** (the Mastery: Dirty Fighting's rule; the PC: Tobin (level 1); Needling Word's Boon an `after` step, not a per-Tier slot; Get Under Its Skin Silver) (E3, E4, E5, E8, E9, E10, the Version block's state line; the data cards; Heckle Bronze if E7 waits).
-3. **The Reactions** (E6, then E7 as its own version). **E6 built: v0.0.683** (with Feint's Boon as the Effect item "Feint (Boon)"). **E7 built: v0.0.684** (Heckle Gold). Left: Get Under Its Skin's Strained +1 (Silver).
+3. **The Reactions** (E6, then E7 as its own version). **E6 built: v0.0.683** (with Feint's Boon as the Effect item "Feint (Boon)"). **E7 built: v0.0.684** (Heckle Gold). **Get Under Its Skin's Strained +1 built: v0.0.685** (Gold). The Foundry pass is done; next: the playtest.
 
 Each version: a test per extension; the full suite (expected to change: t220, t224, t255, t256, t267, t300, t328, t330, t351, t353, t354, t427, t260; expected-only t101, t112, t189, t193, t334; flanking t217, t246, t309); `spec.mjs --check`; `guard.sh check`; the gallery (three Paladin and goblin cards change); the version bump; the changelog in `docs/reference.md` + `foundry/reference.md`; `foundry/to-test.md` (each Do names the Scoundrel PC or an NPC) + `build-checklist.mjs`; the backlog ticked in the same commit.
 

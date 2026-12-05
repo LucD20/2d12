@@ -1,0 +1,6 @@
+the chip: cond provoked | add 1 | max 3 | no value of its own true
+raisedValue: 1 ->  2 | 2 -> 3 | 3 stays 3 | none: nothing 0 | no cap 5 | above the cap already stays 4
+wiring: the chip raises true | only the one from you true | a Fading one's time is its value true
+the card: Strained line The Provoked's value is @Condition[provoked|add:1|max:3]{1 higher} (at most 3). | automation gold
+it counts on a Strained target, any Tier: 1 1 | not otherwise: 0
+after the Tier's own Provoked (applyRow, then the chain): true

@@ -232,8 +232,11 @@
    "foundry": {
     "img": "icons/svg/terror.svg",
     "folder": "Scoundrel",
-    "automation": "silver",
-    "automationNote": "the damage and Provoked by you (1 round, or Fading on a Tier 3), the 3 AP Version's Fading Provoked one higher; the Strained line's 1 higher (at most 3): by hand."
+    "stateLines": {
+     "strained": "The Provoked's value is @Condition[provoked|add:1|max:3]{1 higher} (at most 3)."
+    },
+    "automation": "gold",
+    "automationNote": "the damage and Provoked by you (1 round, or Fading on a Tier 3), the 3 AP Version's Fading Provoked one higher; on a Strained target, once the damage lands, its Provoked by you is raised 1 (at most 3), its duration kept."
    }
   },
   {
