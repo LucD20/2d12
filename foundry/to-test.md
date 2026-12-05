@@ -23,6 +23,10 @@ differ):
 
 ## Characters and sheets
 
+### senses-window · v0.0.680 · The Senses window
+Do: Open the **Orc Warrior**'s sheet (an NPC from the compendium) and its Senses window. Pick Dark Sight; tick Deaf, then untick it. Click "+ Add a sense", type Tremorsense in the new line's name and leave the field; add another line and leave it without a name; remove one line with its ×. Tick "Gives off no heat". Save, then open the window again. Then do the same on **Tobin (level 1)**.
+Expect: The window: Sight as three choices with a sentence under them, Hearing with its squares and a Deaf box (ticked: the range goes to 0 and can't be typed; unticked: the old range comes back), "Other senses" with a count, a table of lines, each with a remove ×, "+ Add a sense", and "How others sense it". Typing Tremorsense fills 6 squares, Clear, On its ground. The unnamed line makes the footer say it isn't saved, and it is gone after Save. Reopened, everything is as saved; with no other senses it says so in a line.
+
 ## Hiding
 
 ### senses-look · v0.0.679 · A sense's look on the map
@@ -36,10 +40,10 @@ Expect: At 5 squares Durgan shows as pink waves (Tremorsense); at 3 and next to 
 
 ## The roll dialog
 
-### dirty-fighting · v0.0.679 · Dirty Fighting: a d4 for each Boon, when you choose
-Rev: 1
+### dirty-fighting · v0.0.680 · Dirty Fighting: a d4 for each Boon, when you choose
+Rev: 2
 Do: Put **Tobin (level 1)** and **Durgan (level 1)** next to the **Orc Warrior** (Gang Up gives Tobin the Flanking Boon). Tobin uses his Basic Attack with the Dagger twice in a round: the first without ticking Dirty Fighting, the second ticking it. Next round, attack with no Boon (Durgan moved away), and once with Fists.
-Expect: Dirty Fighting starts unticked in the roll dialog: the first attack deals no extra damage and leaves it unused; ticked on the second, it adds [R] 1d4! Ps per Boon that counts (2 Boons: 2d4!) on any landed Tier, then isn't offered again that round. With no Boon that counts (or as many Banes), or with Fists (not Light), it isn't offered.
+Expect: Its Damage line in the roll dialog reads "once a round" (not "the first each round"). Dirty Fighting starts unticked in the roll dialog: the first attack deals no extra damage and leaves it unused; ticked on the second, it adds [R] 1d4! Ps per Boon that counts (2 Boons: 2d4!) on any landed Tier, then isn't offered again that round. With no Boon that counts (or as many Banes), or with Fists (not Light), it isn't offered.
 ## Chat cards
 
 ## Conditions and their Tiers

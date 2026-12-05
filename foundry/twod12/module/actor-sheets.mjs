@@ -1382,33 +1382,17 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** Senses beyond Sight and Hearing: Sight Senses, "no heat" for Heatsight, and other senses with a range and a condition. */
   static async editSenses() {
-    const s = this.actor.system.senses ?? {};
-    const rows = [...(s.list ?? []).map(x => ({ ...x })), { name: "", range: 6, gives: "clear", needs: "none" }, { name: "", range: 6, gives: "clear", needs: "none" }];
-    const opts = (choices, v) => Object.entries(choices).map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${l}</option>`).join("");
-    const G = { clear: "Clear", obscured: "Obscured", hidden: "Hidden" }, N = { none: "No condition", heat: "Gives off heat", ground: "Same ground" };
-    const esc2 = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const content = `<div class="twod12-senses">
-      <p class="hint">Every creature has Sight and Hearing. The best sense decides how a creature is perceived: Clear, Obscured or Hidden.</p>
-      <label>Hearing range (squares; 0 is deaf): <input type="number" data-field="hearing" value="${Number.isFinite(Number(s.hearing)) ? s.hearing : 10}" min="0" style="width:4em"></label><br>
-      <label><input type="checkbox" data-field="dimlight"${s.dimlight ? " checked" : ""}> Dim-light Sight: Dim light counts as Bright</label><br>
-      <label><input type="checkbox" data-field="darksight"${s.darksight ? " checked" : ""}> Dark Sight: Dim light and Darkness count as Bright</label><br>
-      <label><input type="checkbox" data-field="noHeat"${s.noHeat ? " checked" : ""}> Gives off no heat (Heatsight doesn't sense it)</label>
-      <table style="margin-top:8px"><tr><th>Other sense</th><th>Range</th><th>Perceives as</th><th>Only</th></tr>
-      ${rows.map((r, k) => `<tr><td><input type="text" data-field="n${k}" value="${esc2(r.name)}" placeholder="Tremorsense"></td><td><input type="number" data-field="r${k}" value="${r.range}" min="0" style="width:4em"></td><td><select data-field="g${k}">${opts(G, r.gives)}</select></td><td><select data-field="c${k}">${opts(N, r.needs)}</select></td></tr>`).join("")}
-      </table></div>`;
-    // v0.0.415 (pack CL): the pick window (was a DialogV2); the fields keep their values in vals
-    const vals = { hearing: Number.isFinite(Number(s.hearing)) ? s.hearing : 10, dimlight: !!s.dimlight, darksight: !!s.darksight, noHeat: !!s.noHeat };
-    rows.forEach((r, k) => Object.assign(vals, { [`n${k}`]: r.name, [`r${k}`]: r.range, [`g${k}`]: r.gives, [`c${k}`]: r.needs }));
+    // v0.0.680 (Lucas, the mockup's option B): the Senses window (sensewindow.mjs: Sight as one choice, Hearing and Deaf, the other senses as
+    // lines to edit, add and remove, "Gives off no heat"); the pick window (was a bare table that always showed two empty lines)
+    const SW = await import("./sensewindow.mjs"), st = SW.senseState(this.actor.system.senses ?? {});
     const { pickWith } = await import("./pickwindow.mjs");
     const res = await pickWith({
-      title: `Senses: ${this.actor.name}`,
-      model: () => ({ name: "Senses", sub: this.actor.name, icon: "fa-eye", sections: [{ title: "", html: content }], message: "", confirm: "Save" }),
-      input: (k, v) => { vals[k] = v; },
-      result: () => {
-        const val = n => String(vals[n] ?? ""), on = n => vals[n] === true;
-        const list = rows.map((r, k) => ({ name: val(`n${k}`).trim(), range: Math.max(0, Number(val(`r${k}`)) || 0), gives: val(`g${k}`) || "clear", needs: val(`c${k}`) || "none" })).filter(x => x.name);
-        return { dimlight: on("dimlight"), darksight: on("darksight"), noHeat: on("noHeat"), hearing: val("hearing") === "" ? 10 : Math.max(0, Math.round(Number(val("hearing")) || 0)), list };
-      }
+      title: `Senses: ${this.actor.name}`, width: 680,
+      model: () => SW.senseModel(st, this.actor.name),
+      pick: (row, k) => { if (row === "sight") st.sight = k; },
+      input: (k, v) => { const filled = SW.setField(st, k, v); return !!filled || k === "deaf"; },
+      action: a => { if (a === "add") SW.addRow(st); else if (a.startsWith("del:")) SW.removeRow(st, a.slice(4)); return true; },
+      result: () => SW.senseResult(st)
     });
     if (res) {
       await this.actor.update({ "system.senses": res });

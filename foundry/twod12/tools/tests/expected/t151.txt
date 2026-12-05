@@ -35,8 +35,8 @@ formulas: power + 2 = 5 | signature = 3 | ceil(level/2) = 1 | 3 = 3 | alert(1) =
 a Paladin without Font of Mercy, Escalation 1: null | Escalation 0: null
 Font of Mercy, Escalation 1: {"name":"Ivo","source":"Font of Mercy","bonus":5}
 --- the editor's sentences
-Their Rolls with [Projectile, Strike] Actions against the creature it marked, the first each round: an extra 1d6 [V] Pierce damage.
-Rolls against them with [Strike] Actions, the first each round: 1 Bane.
+Their Rolls with [Projectile, Strike] Actions against the creature it marked, once a round: an extra 1d6 [V] Pierce damage.
+Rolls against them with [Strike] Actions, once a round: 1 Bane.
 Their Rolls with [Projectile] Actions: ignore the Bane for a target Engaged with someone else.
 Each Rally Point heals power + 2 more, for this creature and its allies within 5 squares.
 editor: once true | marked true | ignore true | rally true | Action: Marks the target true

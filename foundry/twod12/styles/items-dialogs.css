@@ -1657,3 +1657,21 @@
    label rules say: a two-column grid (the hidden input out of the flow) */
 .twod12-type .application .is-sheet label.is-chk { display: grid !important; grid-template-columns: 14px auto; justify-content: start; align-items: center; flex-direction: row; position: relative; }
 .twod12-type .application .is-sheet label.is-chk > span { min-width: 0; }
+
+/* v0.0.680: the Senses window (sensewindow.mjs; the mockup foundry/mockups/senses-window/, option B) */
+.twod12-type .application.pickwin .sw-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 5px 0; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .application.pickwin .sw-lbl { flex: none; min-width: 5.5rem; font-weight: 700; }
+.twod12-type .application.pickwin .sw-note { color: var(--ui-mute); }
+.twod12-type .application.pickwin .sw-sight { margin: 2px 0 4px 6.1rem; }
+.twod12-type .application.pickwin .sw-line input[type="number"] { width: 4em; text-align: center; }
+.twod12-type .application.pickwin .sw-chk { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.twod12-type .application.pickwin .sw-tab { width: 100%; border-collapse: collapse; margin: 2px 0 6px; }
+.twod12-type .application.pickwin .sw-tab th { text-align: left; font-weight: 600; color: var(--ui-mute); padding: 2px 4px; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .application.pickwin .sw-tab td { padding: 3px 4px; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .application.pickwin .sw-tab td:nth-child(1) input { width: 100%; font-weight: 700; }
+.twod12-type .application.pickwin .sw-tab td:nth-child(2) input { width: 3.5em; text-align: center; }
+.twod12-type .application.pickwin .sw-tab td:last-child { width: 28px; text-align: center; }
+.twod12-type .application.pickwin button.sw-del { width: 24px; height: 24px; padding: 0; margin: 0; border: 0; background: transparent; color: var(--ui-mute); }
+.twod12-type .application.pickwin button.sw-del:hover { color: var(--ui-ink); background: var(--ui-hover); }
+.twod12-type .application.pickwin .sw-none { color: var(--ui-mute); margin: 4px 0 6px; }
+.twod12-type .application.pickwin .sw-add { display: flex; align-items: center; gap: 10px; padding: 4px 0; }

@@ -194,7 +194,7 @@ export function derivedMods(actor) {
   return out;
 }
 
-const onceText = r => (r.uses === "round" || r.oncePerRound ? " (the first one each round)" : "");
+const onceText = r => (r.uses === "round" || r.oncePerRound ? " (once a round)" : "");
 export const bbOf = (m, e) => bbKey(m?.bb?.name ?? m?.bb) || (e?.statuses?.has?.("prone") || /^prone$/i.test(shortName(flagOf(e, "baseName") ?? e?.name ?? "").trim()) ? "field" : "");
 const BBW = { field: "Field", pressure: "Pressure", support: "Support" };
 const bbText = (m, e) => { const k = bbOf(m, e); return k ? ` (${BBW[k]})` : ""; };

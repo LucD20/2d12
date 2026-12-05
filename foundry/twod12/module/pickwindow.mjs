@@ -72,7 +72,8 @@ export class PickWindow extends (ApplicationV2 ?? class {}) {
   _onFirstRender(context, options) {
     super._onFirstRender?.(context, options);
     this.element.addEventListener("click", ev => this._click(ev));
-    this.element.addEventListener("change", ev => { const f = ev.target.closest("[data-field]"); if (f) { this.o.input?.(f.dataset.field, f.type === "checkbox" ? f.checked : f.value); } });
+    // v0.0.680 (the Senses window): an owner's input() that returns true redraws the window (a choice that changes other fields)
+    this.element.addEventListener("change", ev => { const f = ev.target.closest("[data-field]"); if (f) { if (this.o.input?.(f.dataset.field, f.type === "checkbox" ? f.checked : f.value) === true) this.render(); } });
     // Always sync typed values on input (prevents lost edits if user hits Confirm/Enter before blur); call live preview hook when present.
     this.element.addEventListener("input", ev => {
       const f = ev.target.closest("[data-field]");
@@ -106,7 +107,7 @@ export class PickWindow extends (ApplicationV2 ?? class {}) {
   _click(ev) {
     const b = ev.target.closest("button");
     if (!b || b.disabled) return;
-    if (b.dataset.pwact) return this.o.action?.(b.dataset.pwact, b);
+    if (b.dataset.pwact) { const r = this.o.action?.(b.dataset.pwact, b); if (r === true) this.render(); return r; }   // v0.0.680: an action that returns true redraws (the Senses window's Add and remove)
     if (b.dataset.pwstep) { this.o.step?.(b.dataset.pwstep, Number(b.dataset.d) || 0); return this.render(); }   // v0.0.377: a − / + stepper in a section's html
     if (b.dataset.row) {
       this.o.pick?.(b.dataset.row, b.dataset.k);

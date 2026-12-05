@@ -835,7 +835,7 @@ export function sentence(rIn, ctx = {}) {
       if (!p.length) return "Does nothing yet: switch on a part below.";
       let sc = actScope(r);
       if (r.vs !== "any") sc += `${r.dir === "by" ? " against " : " made by "}${VS_WORD(r.vs, who, nm(r.targetUuid))}`;
-      if (r.uses === "round") sc += ", the first each round";
+      if (r.uses === "round") sc += ", once a round";   // v0.0.680 (Lucas on Dirty Fighting: the player picks when): was "the first each round"
       if (r.sees) sc += `, while they see ⟦a:${who}⟧`;
       let s = `${sc}${gc}${esc0}: ${andJoin(p)}`;
       if (r.dmg.on) for (const d of r.dmg.list) { if (d.fx) s += `; the target gains ⟦a:${nm(d.fx) || d.fxName || "an Effect"}⟧${tiersT(d.tiers)}`; if (d.text) s += `; ${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}`; }
@@ -1366,7 +1366,7 @@ export function hoverCardText(rulesIn, endsIn, ctx = {}) {
         const mv = r.kind === "move" ? r : { dirm: r.moveDir, how: r.moveHow };
         return mv.how === "difficult" ? `${lowFirst(moveWords(mv, "it"))} for them` : `they ${lowFirst(moveWords(mv, "it"))}`;
       }
-      return `${andJoin(payload(r).map(plainText))} on ${actScope(r, true)}${r.vs !== "any" ? `${r.dir === "by" ? " against " : " made by "}${plainText(VS_WORD(r.vs, who))}` : ""}${r.uses === "round" ? ", the first each round" : ""}`;
+      return `${andJoin(payload(r).map(plainText))} on ${actScope(r, true)}${r.vs !== "any" ? `${r.dir === "by" ? " against " : " made by "}${plainText(VS_WORD(r.vs, who))}` : ""}${r.uses === "round" ? ", once a round" : ""}`;
     });
     return `While they see ${who}: ${andJoin(lite)}.`;
   });

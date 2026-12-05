@@ -113,7 +113,7 @@ function actPane(r, m) {
     ["With", filterBox(m, "filter", r.filter, showFrom ? r.from : null)],
     ["Basic Action", sel("filter.basic", r.filter.basic ?? "", BASIC_OPTS, "Basic Action")],
     [r.dir === "by" ? "Against" : "Made by", seg("vs", r.vs, VS, "g")],
-    ["Uses", seg("uses", r.uses, [["every", "Every time"], ["round", "First each round"], ["next", "Next one only"]], "w")],
+    ["Uses", seg("uses", r.uses, [["every", "Every time"], ["round", "Once a round"], ["next", "Next one only"]], "w")],
     ["Only", tog("sees", r.sees, "While they see the origin")],
     (r.vs === "origin" || r.vs === "notorigin" || r.sees) ? ["Origin", originChip(m, "origin", r.origin)] : null
   ];

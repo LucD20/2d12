@@ -116,4 +116,4 @@ console.log(S({ type: "boonbane", against: true, banes: 1, all: ["strike"], once
 console.log(S({ type: "ignore", ignoreRule: "engagedTarget", all: ["projectile"] }));
 console.log(S({ type: "rally", rallyBonus: "power + 2", rallyRange: 5 }));
 const fxs = src("module/fxsheet.mjs"), ihbs = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs"));
-console.log("editor: once", fxs.includes('["round", "First each round"]'), "| marked", fxs.includes('["marked", "the marked one"]'), "| ignore", fxs.includes('part("ign",'), "| rally", fxs.includes('["rally", "Rally Points"]'), "| Action: Marks the target", ihbs.includes('tog("system.marksTarget"'));
+console.log("editor: once", fxs.includes('["round", "Once a round"]'), "| marked", fxs.includes('["marked", "the marked one"]'), "| ignore", fxs.includes('part("ign",'), "| rally", fxs.includes('["rally", "Rally Points"]'), "| Action: Marks the target", ihbs.includes('tog("system.marksTarget"'));

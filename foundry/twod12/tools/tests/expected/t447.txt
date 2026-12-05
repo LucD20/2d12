@@ -1,0 +1,11 @@
+from the actor: dim 10 1 | Dark Sight read: dark | none: sight 10
++ Add a sense: {"name":"","range":6,"gives":"clear","needs":"none"}
+a book name fills its line: {"name":"Tremorsense","range":6,"gives":"clear","needs":"ground"} | redraw: true
+another name doesn't: null {"name":"Blindsense","range":4,"gives":"obscured","needs":"heat"}
+range kept at 0 or more, a bad choice ignored: 0 obscured
+Deaf: 0 | unticked, back to: 8
+an unnamed line: the footer says "A sense without a name isn't saved."
+saved: {"dimlight":true,"darksight":true,"noHeat":true,"hearing":8,"list":[{"name":"Blindsense","range":0,"gives":"obscured","needs":"heat"},{"name":"Tremorsense","range":6,"gives":"clear","needs":"ground"}]}
+removed the first: Tremorsense, (empty)
+empty: the pill none | the line: true | a remove button has an aria-label: true | no hover text: true
+wiring: the sheet opens it: true | the pick window redraws on an action / input that asks: true true
