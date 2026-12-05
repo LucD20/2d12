@@ -980,6 +980,9 @@ function renderPanel() {
       // v0.0.616 (Lucas, checklist v0.0.615 fx-guard-effects / pt24-mantle: "on the dock (next to the chat), the number still not there"): a Guard
       // Effect shows its Guard left, as the HUD and the Turn dock do (v0.0.614)
       else { const gl = effectGuardLeft(e); if (gl > 0) el.innerHTML = `${condGlyphHtml(img)}<span class="fx-val">${gl}</span>`; }
+      // v0.0.673 (Lucas's checklist on v0.0.672: "put what is between () in the effect dock, like the value, a bigger box"): Staggered's type
+      const tag = e.getFlag(F, "chosenLabel");
+      if (tag) el.insertAdjacentHTML("beforeend", `<span class="fx-val fx-tag">${esc(String(tag).replace(/^\[|\]$/g, ""))}</span>`);
       el.setAttribute("aria-label", e.name);   // v0.0.421 (the audit): a picture only: its name for screen readers (the hover card went in v0.0.420)
       panel.appendChild(el);
     }

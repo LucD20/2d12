@@ -274,7 +274,10 @@ export class NpcData extends CharacterData {
     this.bdt = Math.max(0, Math.trunc(Number(this.vigor)) || 0); this.mdt = Math.max(0, Math.trunc(Number(this.resolve)) || 0);
     this.speed = Math.max(0, Math.trunc(Number(this.speed)) || 0); this.roleLabel = NPC_RANKS[rank].label; this.stage = stageOf(this.level);
     this.apPerTurn = rankAp(rank); this.reactionApMax = rankReactionAp(rank);
-    this.cvParts = cvParts(rank, this); this.cvComputed = computedCv(rank, this); this.cv = npcCvOf(rank, this);
+    // v0.0.673 (Lucas's checklist on v0.0.672: "CV for damage, ad and wd shows no +%"): the CV reads ad / wd / damage, the actor keeps armorDef /
+    // wardDef / damageRating (its own `damage` is the damage it took), so they always counted 0: hand it the names it reads
+    const cvIn = { vigor: this.vigor, resolve: this.resolve, damage: this.damageRating, ad: this.armorDef, wd: this.wardDef, arms: this.arms, power: this.power, speed: this.speed, cvTyped: this.cvTyped };
+    this.cvParts = cvParts(rank, cvIn); this.cvComputed = computedCv(rank, cvIn); this.cv = npcCvOf(rank, cvIn);
     this.npcRoleLabel = NPC_ROLES[this.npcRole]?.label ?? "";
     // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks are its Health Pool (its damage record counts the ticks it
     // lost); with 1 tick left it counts as Bloodied or Strained by the pools of the damage that left it there (tickBy)

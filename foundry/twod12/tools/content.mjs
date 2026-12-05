@@ -800,7 +800,9 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   for (const [type, n] of extras) items.push(copyDoc(name, type, n, {}));
   // pack TALENTS-PT (book/cards/talents-playtest.md): the playtest Talent, outside the class's slots (the sheet's "Extra" row: the Talents are set
   // aside in the class window), and the Actions it gives
-  if (skillTalent) items.push(copyDoc(name, "talent", skillTalent));   // v0.0.663: the level 1 Skill Talent (book/skills-design.md), shown on the Skills and Build tabs
+  // v0.0.663: the level 1 Skill Talent (book/skills-design.md), shown on the Skills and Build tabs; v0.0.673 (Lucas's checklist on v0.0.672: it
+  // showed under "Other"): in its class section's slot, as the class window and the creation window give it
+  if (skillTalent) { const sk = lv1.find(x => x.kind === "talent" && /skill/i.test(x.title ?? "")); if (sk) give(skillTalent, sk.id, "talent", 1); else items.push(copyDoc(name, "talent", skillTalent)); }
   for (const n of talents) { const it = copyDoc(name, "talent", n, { playtest: true }); items.push(it); for (const u of (it.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { talentId: it._id })); } }
   const w = copyDoc(name, "weapon", weapon, {}, { wielded: true });
   items.push(w);

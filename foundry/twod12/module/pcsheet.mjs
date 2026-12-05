@@ -568,9 +568,13 @@ export async function pcModel(sheet, ctx) {
 async function skillsTab(sheet, a) {
   const lock = skillEditLock({ gm: !!game.user?.isGM, hasClass: !!a.itemTypes.class?.length, stage: a.system.stage, rested: !!a.getFlag?.("twod12", "restSwap") });
   if (lock) sheet._skillsEdit = false;
-  const { buildSoloCard } = await import("./actioncard.mjs");
+  // v0.0.673 (Lucas's checklist on v0.0.672: "The skill talent should be collapsed by default"): each Skill Talent a row (the Build tab's), its card
+  // opened under it with a click (toggleCard; the sheet remembers it open)
   const talents = [];
-  for (const t of a.itemTypes.talent.filter(i => i.system?.group === "skill")) talents.push(await buildSoloCard(t).catch(() => `<p>${esc(t.name)}</p>`));
+  for (const t of a.itemTypes.talent.filter(i => i.system?.group === "skill")) {
+    const open = !!sheet._open?.has(t.id);
+    talents.push(`<div class="ar ps-brw${open ? " open" : ""}" data-item-id="${esc(t.id)}"><div class="ps-brow" data-action="toggleCard"><span class="ps-slot">Skill Talent</span><span class="ps-bname"><b class="ps-nm" role="button" tabindex="0">${esc(t.name)}</b><span class="ps-bctl"><a data-action="openItem" aria-label="Edit ${esc(t.name)}"><i class="fa-solid fa-pen-to-square"></i></a></span></span><span></span><span class="ps-bfreq">—</span></div><div class="ar-card"></div></div>`);
+  }
   const arts = a.items.filter(i => /\bArt\b/.test(String(i.system?.category ?? ""))).map(i => ({ level: Number(i.getFlag?.("twod12", "classLevel") ?? i.system?.level) || 0, name: i.name }));
   return skillsHtml(skillsModel(a.system, { edit: !!sheet._skillsEdit, lock, talents, arts }));
 }

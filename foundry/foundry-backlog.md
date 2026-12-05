@@ -10,6 +10,20 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.0.672: Provoked N, Staggered (X) with its type chosen when applied, Riled, Winded, Sickened out; the condition window; the `after` gate on every landed Tier; E1, E2)** **The conditions:** "taunted" becomes **Provoked** with a value (its Banes = the value; the HUD's origin question "by whom"; roundrules' `rollerConditionMods` counts the value); **Staggered (X)** (Reactions, a trait or a Frequency; the `limit` kind's `blockActions` by trait, plus Frequency and Reactions); **Riled N** and **Winded N** (Mind and Appeal / Body and Instinct lower by N for Checks, Saves, Attribute DCs, Attribute Actions); **Sickened** leaves (fxsheet's COMMON_CONDS, statuspal, gen.mjs). Until then the stage0 cards write "Provoked 1" and "Staggered (Reactions)" while Foundry applies its old taunted and staggered (Shield of Faith's and the Goblin Sneak's links keep working through their `sub`; Commandment's Challenge applies through its `after`, its text has no link).
 - [ ] **The Scoundrel's cards:** add `scoundrel.json` to `load.mjs` FOUNDRY_STRUCTURE with each card's `foundry` block (Dirty Fighting: dice per counted Boon once a round with a Light weapon; Gang Up: flanking with any threatening ally; Low Blow: a second Dirty Fighting on a hurt second target; Heckle: Doomed against one target + Riled 1; Take the Opening's trigger; Swing and a Miss's hook), a Scoundrel PC, and the to-test list. The class trait key `scoundrel` is in `config.mjs` already (2026-12-05, test t146).
+## THE CHECKLIST ON v0.0.672 (2026-12-05; Lucas: 19 passed, 11 failed, his notes)
+
+- [ ] **(v0.0.673: `themeInfo()` prints each sheet's classes and colors as text; the cause not found: the CSS draws a `theme-dark` window dark, checked in a browser)** **sheet-dark** still fails; `themeInfo()` says every setting and the body are dark ("applicationsSetting: 'dark', interfaceSetting: 'dark', browserPrefers: 'dark', body: 'dark', interfaceUsed: 'dark', …").
+- [ ] **(v0.0.673: the CV's +% for Damage, AD and WD fixed; the layout waits for a mockup)** **npc-builder:** "CV for damage, ad and wd shows no +%, boxes are too big, the attributes and frame part is not organized."
+- [ ] **npc-builder-2:** "Works but it is very disorganized."
+- [x] **(v0.0.673: Create always answers, naming what is missing and going to that step)** **creation-window:** "I couldnt click on create."
+- [x] **(v0.0.673: in its Level 1 slot on Build; a closed row on Skills)** **skill-talents:** "The skill talent should be collapsed by default and it is showing as 'others' in the build tab."
+- [ ] **folk-feature-choice:** "Works but cant see the actual actions, just the name in a selection box."
+- [ ] **folk-sheet-edit:** "Works but the toggles can look a bit nicer and the number boxes are too big."
+- [ ] **senses-ground:** "Works but the map looks the same, foundry has some cool effects for that, I think there is one thats pink, one that seems like there is waves leaving your token etc" (Foundry's vision modes / detection filters).
+- [x] **(v0.0.673: the line removed)** **assess-roll:** "remove the 'It holds for every Orc Warrior in this encounter.' entry."
+- [x] **(v0.0.673: the type in a box along the dock icon's foot)** **cond-staggered:** "would be good to put what is between () in the effect dock, like how you see the value of a condition, a bigger box to show the name."
+- [x] **(v0.0.673: a thin gold line, ring and plate to its origin, `fearline.mjs`)** **cond-provoked:** "could have a subtle hud cover like Daunted, flanked etc have, to show who you are provoked by."
+
 ## THE CHECKLIST ON v0.0.670 (2026-12-04; Lucas: 2 passed, 2 failed, his notes)
 
 - [x] **(v0.0.671: `content.mjs`: Cinder Stride on the Sorcerer's spell list, Kaela's second pick)** "Kaela's build is wrong, she has Cinder Stride as an extra Action."

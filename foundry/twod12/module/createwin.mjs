@@ -232,7 +232,7 @@ export function crHtml(src, st) {
   const n = crNumbers(src, st), miss = crMissing(src, st);
   const pane = [folkPane, classPane, levelPane, skillsPane, summaryPane][st.step](src, st, n);
   const last = st.step === 4;
-  const foot = `<footer class="foot"><span class="msg">${esc(last ? miss.map(x => x[1]).join(" · ") : (miss.find(x => x[0] === st.step)?.[1] ?? ""))}</span><span class="btns"><button type="button" class="cw-btn" data-cr="quick">Quick build</button><button type="button" class="cw-btn" data-cr="back"${st.step ? "" : " disabled"}>Back</button>${last ? `<button type="button" class="cw-btn primary" data-cr="create"${miss.length ? " disabled" : ""}>Create</button>` : `<button type="button" class="cw-btn primary" data-cr="next">Next</button>`}</span></footer>`;
+  const foot = `<footer class="foot"><span class="msg">${esc(last ? miss.map(x => x[1]).join(" · ") : (miss.find(x => x[0] === st.step)?.[1] ?? ""))}</span><span class="btns"><button type="button" class="cw-btn" data-cr="quick">Quick build</button><button type="button" class="cw-btn" data-cr="back"${st.step ? "" : " disabled"}>Back</button>${last ? `<button type="button" class="cw-btn primary" data-cr="create"${miss.length ? ' aria-disabled="true"' : ""}>Create</button>` : `<button type="button" class="cw-btn primary" data-cr="next">Next</button>`}</span></footer>`;
   return `<div class="crw">${stepsHtml(src, st, miss)}${last ? "" : tallyHtml(n)}<div class="stage${last ? " last" : ""}">${pane}</div>${foot}</div>`;
 }
 
@@ -308,14 +308,16 @@ export class CreateWindow extends (ApplicationV2 ?? class {}) {
       // the footer and the step line follow without a redraw that would lose the caret
       const miss = crMissing(this.src, this.st), msg = this.element.querySelector(".foot .msg");
       if (msg) msg.textContent = this.st.step === 4 ? miss.map(x => x[1]).join(" · ") : (miss.find(x => x[0] === this.st.step)?.[1] ?? "");
-      const cr = this.element.querySelector('[data-cr="create"]'); if (cr) cr.disabled = miss.length > 0;
+      const cr = this.element.querySelector('[data-cr="create"]'); if (cr) cr.setAttribute("aria-disabled", String(miss.length > 0));
     });
   }
   async _click(ev) {
     const b = ev.target.closest("[data-cr]");
     if (!b || b.disabled || this.busy) return;
     if (b.dataset.cr === "create") {
-      if (crMissing(this.src, this.st).length) return;
+      // v0.0.673 (Lucas's checklist on v0.0.672: "I couldn't click on create"): Create always answers; incomplete, it goes to the first step left and says what
+      const miss = crMissing(this.src, this.st);
+      if (miss.length) { ui.notifications.warn(`Not yet: ${miss.map(x => x[1]).join(", ")}.`); this.st = { ...this.st, step: miss[0][0] }; this.render(); return; }
       this.busy = true;
       try { const a = await createFromWindow(this.src, this.st); if (a) { ui.notifications.info(`${a.name} created.`); a.sheet?.render(true); } await this.close(); }
       catch (e) { console.error("twod12 | the creation window", e); ui.notifications.error(`The character could not be created: ${e.message}`); }

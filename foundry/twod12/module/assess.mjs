@@ -128,7 +128,7 @@ export async function assessAfterRoll(actor, targetActor, tier, check) {
   const lines = [];
   for (const g of picks) lines.push(await groupText(g, targetActor, known, used));
   const lead = `<b>${esc(actor.name)}</b> Assesses the <b>${esc(name)}</b>: ${esc(check?.label ?? "Check")} <b>${Number(check?.total) || 0}</b> vs. DC ${Number(check?.dc) || 13}: <b>Tier ${tier}</b>`;
-  const text = tier < 2 ? "No effect." : lines.length ? `${lines.join("<br>")}<br>It holds for every ${esc(name)} in this encounter.` : "Nothing left to learn about it.";
+  const text = tier < 2 ? "No effect." : lines.length ? lines.join("<br>") : "Nothing left to learn about it.";
   let rich = text;
   try { rich = await foundry.applications.ux.TextEditor.implementation.enrichHTML(text); } catch (e) { /* the link stays plain */ }
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysCard({ title: "Assess", lead, text: rich, cls: "assess" }) });

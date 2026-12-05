@@ -81,6 +81,18 @@
   font-variant-numeric: tabular-nums;
   z-index: 1;
 }
+/* v0.0.673: Staggered's type (Round, Reactions, Strike) in a wider box along the icon's foot */
+#twod12-effects .fx-val.fx-tag {
+  left: -4px;
+  right: -4px;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 #twod12-effects .fx-chain {
   width: 36px;
   height: 14px;

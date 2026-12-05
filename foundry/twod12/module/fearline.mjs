@@ -6,7 +6,7 @@ import { seesOrigin } from "./escalation.mjs";
 import { normGate } from "./fxrules.mjs";
 import { activeEntries, effectRules } from "./rulequery.mjs";
 import * as MK from "./mapmark.mjs";
-const NAME = "twod12-fearline", PURPLE = 0xb06ad8;
+const NAME = "twod12-fearline", PURPLE = 0xb06ad8, GOLD = MK.GOLD;
 
 /** Pure: the label for one limit. how: "difficult" | "cant"; dir: "closer" | "away". */
 export function fearLabel({ name, source, how, dir, seen }) {
@@ -21,13 +21,17 @@ export function fearSources(tok) {
   const gm = !!globalThis.game?.user?.isGM;
   for (const e of activeEntries(actor)) {
     for (const r of effectRules(e)) {
-      if (r.kind !== "limit" || !r.moveDir) continue;
+      // v0.0.673 (Lucas's checklist on v0.0.672: "a subtle cover to show who you are provoked by"): a rule with Banes on every target but its origin
+      // (Provoked) draws a thinner gold line to it, read from the rule, not the name
+      const provoke = r.kind === "act" && r.vs === "notorigin";
+      if (!provoke && (r.kind !== "limit" || !r.moveDir)) continue;
       const g = normGate(r.gate, r);
       const o = g.origin || e.origin || "", src = (canvas?.tokens?.placeables ?? []).find(t => t.document?.uuid === o || (t.actor && t.actor.uuid === o));
       if (!src || src.id === tok.id) continue;
       // Never leak a GM-hidden or non-visible token's coordinates to a player
       if (!gm && (src.document?.hidden || src.visible === false)) continue;
       let seen = true; if (g.sees) { try { seen = seesOrigin(actor, g.origin ? { origin: g.origin } : e); } catch (err) { seen = true; } }
+      if (provoke) { const v = Number(e.getFlag?.("twod12", "value")) || 0, n = (Number(r.bb?.banes) || 1) * (r.bb?.byValue ? Math.max(1, v) : 1); out.push({ kind: "act", name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), source: src.name, token: src, banes: n, seen }); continue; }
       out.push({ name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), source: src.name, token: src, how: r.moveHow === "difficult" ? "difficult" : "cant", dir: r.moveDir === "away" ? "away" : "closer", seen });
     }
   }
@@ -47,13 +51,19 @@ function draw() {
     const list = fearSources(tok);
     let topY = (tok.y ?? center(tok).y) - 6;
     for (const f of list) {
-      const a = center(tok), b = center(f.token), alpha = f.seen ? 0.95 : 0.4;
-      const g = new PIXI.Graphics(), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, dash = 14, gap = 9;
-      g.lineStyle(4, PURPLE, alpha);
+      const act = f.kind === "act", col = act ? GOLD : PURPLE, wd = act ? 2.5 : 4;
+      const a = center(tok), b = center(f.token), alpha = f.seen ? (act ? 0.75 : 0.95) : 0.4;
+      const g = new PIXI.Graphics(), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, dash = act ? 8 : 14, gap = act ? 8 : 9;
+      g.lineStyle(wd, col, alpha);
       for (let s = 0; s < len; s += dash + gap) { const e = Math.min(len, s + dash); g.moveTo(a.x + (dx * s) / len, a.y + (dy * s) / len).lineTo(a.x + (dx * e) / len, a.y + (dy * e) / len); }
       const r = Math.max(f.token.w, f.token.h) / 2 + 6;
-      g.lineStyle(4, PURPLE, alpha).drawCircle(b.x, b.y, r);
+      g.lineStyle(wd, col, alpha).drawCircle(b.x, b.y, r);
       box.addChild(g);
+      if (act) {
+        const pl = MK.plate([`${f.name} by ${f.source}`, `${f.banes} Bane${f.banes === 1 ? "" : "s"} against any other creature`], { fs: Math.max(11, fs - 2) });
+        pl.position.set(a.x, topY); topY -= (pl.height || 32) + 4; box.addChild(pl);
+        continue;
+      }
       const what = f.how === "difficult" ? `Moving ${f.dir === "away" ? "away" : "closer"} is Difficult Terrain` : `Can't move ${f.dir === "away" ? "away" : "closer"}`;
       const pl = MK.plate([`${f.name} of ${f.source}`, f.seen ? what : "Not seen (no effect now)"], { fs, color: f.seen ? 0xecd6fb : 0xbfb3c8 });
       pl.position.set(a.x, topY);

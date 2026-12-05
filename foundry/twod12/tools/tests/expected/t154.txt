@@ -10,7 +10,7 @@ wired (v0.0.392: no prompt; the roll dialog's 'No target' DC and its Target butt
 swap shown with no ally left (the click warns): true | a creature added mid-combat is shown: true | Mastery only in combat: true
 --- cards
 Pinning Shot and Twin Shot grant the Weapon Attack: true true | Vanish for 1 round: <p>+1 Defense for 1 round (Vanish).</p>
-Aveline (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith
-Durgan (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke
-Sylwen (level 1) (level 1): Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away
-Kaela (level 1) (level 1): Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride
+Aveline (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Sworn Before the Gods
+Durgan (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Strong Back
+Sylwen (level 1) (level 1): Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Hidden Ways
+Kaela (level 1) (level 1): Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride, Look at Me

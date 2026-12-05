@@ -1535,6 +1535,7 @@
 .twod12-type .application.crwin .cw-btn:hover:not(:disabled) { background: var(--ui-hover); }
 .twod12-type .application.crwin .cw-btn.primary { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
 .twod12-type .application.crwin .cw-btn:disabled { opacity: .45; cursor: default; }
+.twod12-type .application.crwin .cw-btn[aria-disabled="true"] { opacity: .6; }
 /* a part's head, a section's head */
 .twod12-type .application.crwin .hd { padding: 0 0 6px; }
 .twod12-type .application.crwin .hd h2 { margin: 0; border: 0; font: 700 23px/1.15 var(--ui-font-display); color: var(--ui-ink); }

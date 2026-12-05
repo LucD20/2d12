@@ -74,9 +74,15 @@ export function themeChatCards(root, theme = interfaceTheme()) {
 export function themeInfo() {
   let cs = {}; try { cs = game.settings.get("core", "uiConfig")?.colorScheme ?? {}; } catch (e) { cs = {}; }
   const scheme = el => (el?.classList?.contains("theme-dark") ? "dark" : el?.classList?.contains("theme-light") ? "light" : "none (inherits)");
-  const sheets = [...(globalThis.foundry?.applications?.instances?.values?.() ?? [])].filter(a => a?.element?.classList?.contains?.("twod12-actor")).map(a => `${a.title}: ${scheme(a.element)}`);
+  // v0.0.673 (Lucas's checklist on v0.0.672: the console folded the object, so the sheets were cut off): each open sheet's classes, the
+  // nearest theme class above it, and the colors it really draws; printed as one line of text
+  const bg = el => { try { const c = getComputedStyle(el); return `${c.backgroundColor} / ${c.color} / --ui-bg ${c.getPropertyValue("--ui-bg").trim() || "unset"}`; } catch (e) { return "?"; } };
+  const sheets = [...(globalThis.foundry?.applications?.instances?.values?.() ?? [])].filter(a => a?.element?.classList?.contains?.("twod12-actor")).map(a => {
+    const el = a.element, inner = el.querySelector?.(".twod12.sheet") ?? el.querySelector?.(".window-content");
+    return `${a.title}: ${scheme(el)} [${[...el.classList].join(" ")}] nearest above: ${el.parentElement?.closest?.(".theme-dark, .theme-light")?.className ?? "none"} | window ${bg(el)} | sheet ${inner ? bg(inner) : "none"} | theme flag ${a.document?.getFlag?.("core", "sheetTheme") ?? "none"}`;
+  });
   const info = { applicationsSetting: cs.applications || "default (the browser's)", interfaceSetting: cs.interface || "default (the browser's)", browserPrefers: globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light", body: scheme(globalThis.document?.body), interfaceUsed: interfaceTheme(), sheets };
-  console.log("twod12 | themes:", info);
+  console.log("twod12 | themes:", JSON.stringify(info, null, 1));
   return info;
 }
 /** Phase 2.5: sync Foundry's Interface theme onto body-mounted HUD/Stack/Carousel/Toolbox portals. */
