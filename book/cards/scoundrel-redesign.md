@@ -448,3 +448,18 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 10. **Stale numbers above** (kept as history): the Dagger Basic Attack is 7.5 (not 6.1), Take the Opening 5.2 (not 4.7), Heckle's Doomed about 6 on the Standard (not 2.8 to 4.2); the "1R Reaction 10 to 15" anchor is superseded by `book/reactions-design.md`.
 11. ~~"Low Blow" is also a deprecated Bandit Thug card.~~ **Withdrawn (S10e):** the Bandit Thug doesn't exist anymore.
 
+## The second price check, with Dirty Fighting C (2026-12-05, Fable; full report: `scoundrel-price-check-2.md`)
+
+- **C itself is small:** a Boon on the round's Dirty Fighting Action is worth 3.6 damage (the die plus the +1 kept) against 3.0 before; about +3 on the index. Take the Opening's Boon adds about +4 to its builds (it now deals about 8.1 a use and pays for itself). A Charge Boon missed in the first check adds about +5 to every build under either engine.
+- **The four builds (×1.5, ±10):** Get Under Its Skin + Take the Opening 147 (151 with Charge), + Heckle 155 (163); Cheap Distraction + Take the Opening 158 (162), + Heckle 167 (172). The Paladin 128 to 142, the Archer 131 to 149. A little over; the Heckle builds' excess is Heckle's.
+- **Buying Boons with AP doesn't beat attacking** (Needling Word level with a Basic Attack, ahead or behind by the target's Appeal DC against its Armor Defense; Feint behind).
+- **A party feeding Boons:** linear to the cap of 4 (index 136 with none, 213 with 4 every round). In damage the fully fed Scoundrel reaches a fed Longsword turn (40.7 against 41.7) and doesn't pass it. **A rule for later cards:** a Boon given to an ally is worth about 3.6 damage whenever a Scoundrel can take it.
+- **Trims, priced (only if wanted):** a plain d4 (no explosion) takes back exactly what C added (−2 to −3); at most 3 dice cuts the fed ceiling 213 to 196, at most 2 to 179, costing nothing in ordinary play.
+- **Claude's pick: keep C as decided.** It is +3 inside a ±10 ruler, and a fed Scoundrel stays at a fed heavy weapon's damage. If a later Boon-giving class makes it run away, "at most 3 dice" is the step (it keeps the stacking). Two wording points for the card: "you can" choose which [Weapon] Action carries it in the round; for an Action with several targets, each target's own Boons count and it takes its own dice (Chapter 1, Several Targets).
+- **Unchanged:** the 3 AP Versions are still worth a little less than an AP (no fix proposed); Cheap Distraction's lock lands more often now that Boons are kept (Tier 3 27% with none, 49% with four), on the watch list.
+
+**Dirty Fighting as C (the card, Claude's wording):**
+> **Dirty Fighting** · Scoundrel Feature · Passive
+> *You stop aiming for the clean hit and go for the eyes, the knee, the gap in the mail.*
+> Once per round, when you use a [Weapon] Action with a Light weapon, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons).
+
