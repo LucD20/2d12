@@ -1182,6 +1182,22 @@ export async function useAction(actor, item, opts = {}) {
     }
   }
   if (apCost > 0 && !(await spendAP(actor, apCost, item.name, { quiet: moveQuiet, reaction: !!(it.reaction || opts.asReaction), force: !!rdData, kind: basicKey ?? "" }))) return;   // v0.0.293: the roll dialog already warned about the AP
+  // v0.0.684 (E7, the Scoundrel's Heckle; book, Chapter 2, Interrupts: "The target would use a Round or Encounter Action"): in a started combat, an
+  // Action that isn't a Reaction is held here, its AP paid, before its roll: the "would use an Action" Interrupts (moment.mjs wouldUse) answer it,
+  // and the effects they put on its user for this roll (Heckle's Doomed against one of its targets) join the roll's modifiers
+  if (game.combat?.started && !it.reaction && !opts.asReaction && !opts.noHold) {
+    try {
+      const M = await import("./moment.mjs");
+      const heldToks = (multi ? perT.map(p => p.token) : aimed).filter(t => t && (t.actor?.uuid ?? "") !== actor.uuid);
+      const heldTargets = heldToks.map(t => ({ uuid: t.document?.uuid ?? t.uuid, actorUuid: t.actor?.uuid ?? "", name: t.name }));
+      const tActors = heldToks.map(t => t.actor).filter(Boolean), mtraits = rollTraits(rollUse, src, item.name);
+      const idsNow = () => new Set(modifierList(actor, mtraits, tActors).filter(m => m.match).map(m => String(m.id)));
+      const before = idsNow();
+      await M.useMoment(actor, item, { freq: effectiveFrequency(it), heldTargets });
+      const gained = [...idsNow()].filter(id => !before.has(id) && !(data.fx ?? []).includes(id));
+      if (gained.length) data.fx = [...(data.fx ?? []), ...gained];
+    } catch (e) { console.warn("twod12 | the would-use moment", e); }
+  }
   // v0.0.409 (pack F2; book, Smite): the Reaction Point spent for 1 more Smite die (the roll dialog's chip); without one, no extra die
   let smiteMore = false;
   if (data.smiteMore === "on") {
@@ -1543,6 +1559,7 @@ export async function useAction(actor, item, opts = {}) {
           thrown: !!wUse?.thrown,   // v0.0.407 (book, Chapter 15, Thrown): thrown, its [W] deals 1 less on Tiers 2 and 3
           mode: opts.splitMode ?? "",
           triggerUuid: opts.triggerUuid ?? "",   // v0.0.409: a Reaction's triggering creature (@Condition[...|to:trigger])
+          heldTargets: opts.heldTargets ?? [],   // v0.0.684 (E7): an Interrupt on "would use an Action": that Action's targets (an @Effect chip's vs:held)
           smiteMore,   // v0.0.409 (Smite): the Reaction Point spent for 1 more Smite die
           steadyDE,   // v0.0.510 (Steady Draw): n dE on Tiers 2 and 3 (the Reaction Point spent)
           blood,   // v0.0.604: { release (stacks released: 1d8! each to the first target; v0.0.613), heat (stacks held: Heartfire's heat dice), escalation, name, source (the releasing Action's name) }
@@ -1674,7 +1691,7 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.421 (the audit: Reckoning gave every target Frightened before the Save): a chip that is also written in a Tier is that Tier's (it applies
     // with the Tier, to the creatures that get it), so the chain run on use leaves it out
     const inTier = c => { const key = String(c).replace(/\{[^}]*\}$/, ""); return saveNoDamage && [1, 2, 3].some(n => String(version[`x${n}`] ?? "").includes(key)); };
-    try { await runAfter((chainSteps(version.after)[0]?.chips ?? []).filter(c => !inTier(c)).join(" "), { actor, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })), attrVal: src.kind ? (Number(src.mod) || 0) : null, message: cmsg, source: item.name }); } catch (e) { console.warn("twod12 | moment chain", e); }
+    try { await runAfter((chainSteps(version.after)[0]?.chips ?? []).filter(c => !inTier(c)).join(" "), { actor, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })), attrVal: src.kind ? (Number(src.mod) || 0) : null, message: cmsg, source: item.name, heldTargets: opts.heldTargets ?? [] }); } catch (e) { console.warn("twod12 | moment chain", e); }
   }
   // v0.0.631 (playtest 25, I2: Lucas, "The Shake Off card should automatically roll the save"): a chip of a no-roll Version written with the option
   // onuse runs by itself once the card is posted (Shake Off's @ShakeOff[save|onuse]: its Save opens at once); the card keeps the chip to click again

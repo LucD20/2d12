@@ -386,8 +386,16 @@
    "foundry": {
     "img": "icons/svg/sound.svg",
     "folder": "Scoundrel",
-    "automation": "bronze",
-    "automationNote": "the Riled 1 (1 round) from the card; the Interrupt and the Doomed on one of the Action's targets: by hand until the Reactions version."
+    "moment": "wouldUse",
+    "momentRange": 5,
+    "momentTarget": "subject",
+    "momentFreq": ["round", "encounter"],
+    "momentHears": true,
+    "version": {
+     "after": "@Effect[{{fx:Heckle (Doomed)}}|who:targets|vs:held] @Condition[riled|value:1|rounds:1]"
+    },
+    "automation": "gold",
+    "automationNote": "offered as an Interrupt when an enemy within 5 squares that can hear you would use a Round or Encounter Action (held after its AP are paid, before its roll); used, you pick one of that Action's targets: the Action is Doomed against it (the Effect Heckle (Doomed)), and the creature is Riled 1 (1 round). Riled lowers its Mind and Appeal from its next roll: the held Action's Modifier is already set."
    }
   },
   {

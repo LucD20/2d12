@@ -186,6 +186,10 @@ export function parseInline(kind, inner) {
     // v0.0.246 (cards 1, Smite): who:pick asks "you or one ally" (a picker); area:N looks in an N Emanation around the card's target; pick:yes on a
     // Pushed / Pulled / Slid lists the creatures to move one by one; from:target makes the card's target the origin of the Forced Movement.
     else if (key === "who") cfg.who = val.toLowerCase();
+    // v0.0.684: an @Effect chip's value (value:2; Feint's and Needling Word's Tier 3 lost it: only @Condition read it), and vs:held (Heckle: the
+    // Effect is about one of the held Action's targets, picked when more than one)
+    else if (key === "value" && kind === "Effect") { if (/[a-z@(]/i.test(val)) (cfg.exprs ??= {}).value = val.toLowerCase().replace(/\s+/g, ""); else cfg.value = Math.max(1, Math.trunc(Number(val)) || 1); }
+    else if (key === "vs") cfg.vs = val.toLowerCase();
     // v0.0.358 (Lucas: "most number fields should allow a formula"): area, near, count and min read a formula too (refs.mjs evalExpr: pow, mod, stage, speed/2...),
     // worked out for the creature when the chip is used (handleInline)
     else if (["area", "near", "count", "min"].includes(key) && /[a-z@(]/i.test(val)) (cfg.exprs ??= {})[key] = val.toLowerCase().replace(/\s+/g, "");
@@ -683,8 +687,22 @@ async function allyRecipients(cfg, ctx, what = "the effect") {
 /** The @Effect[uuid] button (v0.0.181): applies an Effect item to you or the targeted allies ("you or one ally gain +1 Defense"). */
 async function handleEffect(cfg, ctx) {
   let what = "the effect";
-  const over = cfg.value ? { value: cfg.value } : null;   // v0.0.678 (Needling Word's Strained line): a valued Effect's value ("value:2")
+  let over = cfg.value ? { value: cfg.value } : null;   // v0.0.678 (Needling Word's Strained line): a valued Effect's value ("value:2")
   try { what = (await fromUuid(cfg.uuid))?.name ?? what; } catch (e) { /* not loaded */ }
+  // v0.0.684 (E7, Heckle: "That Action is Doomed against one of its targets, your choice"): vs:held: the Effect's "vs. the target" rules are about
+  // one of the held Action's targets (the Reaction's use carries them: moment.mjs heldTargets), picked when there are several; none: not applied
+  if (cfg.vs === "held") {
+    const held = (ctx.heldTargets ?? ctx.message?.getFlag?.("twod12", "action")?.heldTargets ?? []).filter(t => t?.actorUuid);
+    if (!held.length) return;
+    let one = held[0];
+    if (held.length > 1) {
+      const { pickOne } = await import("./pickwindow.mjs");
+      const k = await pickOne({ title: what, name: what, icon: "fa-crosshairs", text: "Against which of its targets?", options: held.map((t, i) => ({ k: String(i), l: t.name })) });
+      if (k === null || k === undefined) return;
+      one = held[Number(k)] ?? held[0];
+    }
+    over = { ...(over ?? {}), vsTarget: one.actorUuid };
+  }
   // v0.0.250: a chain's chip for a side (side:enemies) goes to those creatures, no question asked (Hallowed Dawn's light on the enemies)
   if (ctx.targets?.length && (cfg.side || cfg.who === "targets")) {
     const origin = originActor(ctx), mod = Number.isFinite(ctx.attrVal) ? ctx.attrVal : null;

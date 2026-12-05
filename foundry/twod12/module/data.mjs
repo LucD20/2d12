@@ -462,6 +462,8 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       engagedOk: bool(),   // v0.0.520 (the cleanup audit, B3-025): its [Ranged] roll isn't Doomed for being Engaged (the card says so: Drawing Light)
       reqFlank: bool(),   // the Bestiary's rebuild: its Requirement "it flanks the target" (actions.mjs; flanking.mjs flankingFor)
       momentPool: choice({ "": "Any", B: "Vigor", M: "Resolve" }, ""), momentState: choice({ "": "Any", bloodied: "Bloodied", strained: "Strained" }, ""), momentTag: str(),
+      // v0.0.684 (E7, Heckle): the Frequencies of the Action a "would use an Action" moment answers (none: any), and "its target must hear you"
+      momentFreq: new ArrayField(new StringField({ initial: "", blank: true })), momentHears: bool(),
       flavor: str(),
       area: str(),
       setup: str(),

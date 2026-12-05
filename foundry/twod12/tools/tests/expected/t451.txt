@@ -1,0 +1,14 @@
+--- the moment
+  wouldUse: {"who":"enemy","use":true} | its words: An enemy within N would use an Action (held before its roll; Of: which Frequencies)
+  Frequencies [round, encounter]: round true | encounter true | at-will false | none set false | no list: any true true
+  the Reaction filters on it: true | hears you: true | an Interrupt held: true
+  the targets carried: the row true | the run true | the use true | the card's flag true | the chain true
+  useAction holds after the AP and before the roll: true | not a Reaction: true | what it gained joins the roll: true
+--- the chips
+  value:2 2 | vs:held held | a formula {"value":"pow"} | a Condition's value still 1
+  vs:held picks one of the held targets: true
+--- the cards
+  Heckle: interrupt wouldUse within 5 | of round,encounter | hears true | on subject | automation gold
+  its chain: @Effect[…|who:targets|vs:held] @Condition[riled|value:1|rounds:1]
+  Heckle (Doomed): doomed true | vs target | any Action: true | ends eot __roll | self false
+  Feint's Tier 3 carries its value: 2

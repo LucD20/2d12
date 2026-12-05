@@ -189,7 +189,8 @@ export const TWOD12 = {
     selfDamage: "You take damage (of a pool, while in a state)", selfDown: "You would go Down", allyDown: "An ally within N goes Down (with a Tag)", enemyEnters: "An enemy within N enters a square adjacent to you (it isn't moved back)",
     // v0.0.535 (the Reactions rebuilt, Lucas 2026-11-27): Slip Away and Backhand; Dying Flare as a Trigger
     enemyEndsTurn: "An enemy within N ends its turn (after everything at its end)", selfDowned: "Your damage reaches your Health Pool (you go Down)",
-    allyStrikeState: "An ally's [Strike] makes an enemy within N Bloodied or Strained (State: which; this blow, not before)" },   // v0.0.683 (E6): Take the Opening   // pack TALENTS-PT: Bear the Blow
+    allyStrikeState: "An ally's [Strike] makes an enemy within N Bloodied or Strained (State: which; this blow, not before)",
+    wouldUse: "An enemy within N would use an Action (held before its roll; Of: which Frequencies)" },   // v0.0.684 (E7): Heckle   // v0.0.683 (E6): Take the Opening   // pack TALENTS-PT: Bear the Blow
   // v0.0.272: whom the Reaction is used on when its moment comes ("the triggering creature" of the card)
   momentTargets: { subject: "The creature of the moment (the ally, the enemy who moves)", source: "The creature that caused it (the attacker)", pick: "A creature you pick (an Action that marks one: Judge)" },   // v0.0.633: pick
   // v0.0.264 (Lucas): a Grant's "On [a result], [what happens]": the result, and what happens (the target's next damage halved, or a line on the card)

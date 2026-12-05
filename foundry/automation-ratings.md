@@ -154,7 +154,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Get Under Its Skin | Silver | the Strained line's Provoked 1 higher (at most 3) |
 | Cheap Distraction | Gold | |
 | Take the Opening | Gold | (v0.0.683: offered when an ally's [Strike] makes a creature you threaten Bloodied or Strained, this blow and not before; its 1 Boon on the roll) |
-| Heckle | Bronze | its Interrupt and the Doomed: the Reactions version (E7); Riled 1 from the card |
+| Heckle | Gold | v0.0.684 (E7): offered as an Interrupt when an enemy within 5 squares that can hear you would use a Round or Encounter Action (held before its roll); you pick one of its targets: the Action is Doomed against it (Heckle (Doomed)), and Riled 1. Riled counts from the creature's next roll (the held Action's Modifier is already set) |
 | Swing and a Miss (Feature, level 2) | Bronze | the Escalation +1 (deferred, plan section 3) |
 
 ## Totals
@@ -168,8 +168,8 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Sorcerer: Fire Bloodline and the first spells (7; v0.0.604) | 5 | 2 | 0 |
 | Folk features (9; v0.0.658) | 0 | 0 | 9 |
 | Skill Talents (4; v0.0.663) | 0 | 0 | 4 |
-| Scoundrel (9; v0.0.678; v0.0.683: Take the Opening Gold) | 6 | 1 | 2 |
-| **All (97)** | **55** | **23** | **19** |
+| Scoundrel (9; v0.0.678; v0.0.683: Take the Opening Gold; v0.0.684: Heckle Gold) | 7 | 1 | 1 |
+| **All (97)** | **56** | **23** | **18** |
 
 **The Bronze ones, the first to raise:** Opening Shot (the ally's 1R Weapon Attack as a
 button on the line), Weight of Judgment (a Speed −2 effect on the Judged creature), Interact (the draw / stow / swap as its choices), Hide (waits

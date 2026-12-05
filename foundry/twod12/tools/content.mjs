@@ -232,6 +232,14 @@ add("effects", "effect", "Needling Word (Boon)", "icons/svg/sound.svg", fxSys(
   [rBy(1, 0, { all: ["weapon"] }, { vs: "target", bb: { byValue: true } })],
   { selfApplied: true, valued: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["weapon"] } } }), hover: "Boons equal to its value on your next [Weapon] Action against the target (EoT)." }
 ), "Scoundrel");
+// v0.0.684 (E7, the Scoundrel's Heckle: "That Action is Doomed against one of its targets, your choice"): on the heckled creature, its held Action is
+// Doomed against the target the Heckler picked (the chip's vs:held fills the rule's target); it ends when that Action rolls against it, or at the end of
+// the turn. EFFECTS-PROTOCOL step 1: an `act` rule (doomed, vs. the target), nothing new.
+add("effects", "effect", "Heckle (Doomed)", "icons/svg/sound.svg", fxSys(
+  "<p>The Action you were about to use is Doomed against the creature the heckler chose.</p>",
+  [rBy(0, 0, {}, { vs: "target", bb: { doomed: true } })],
+  { ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["__roll"] } } }), hover: "Your held Action's roll is Doomed against that target (it ends once that roll is made, or at the end of the turn)." }
+), "Scoundrel");
 add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fxSys(
   "<p>Your next [Strike] Action deals an extra [R] 0/2d8/2d8 Ho (Tier 2 and 3).</p>",
   [rDmg([{ dice: "2d8", pool: "M", sub: "Ho", tiers: [2, 3] }], { all: ["strike"] })],

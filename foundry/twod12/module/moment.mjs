@@ -57,8 +57,14 @@ export const MOMENTS = {
   // v0.0.683 (E6, the Scoundrel's Take the Opening: "An ally's [Strike] Action makes the target Bloodied or Strained"): an enemy within N takes damage
   // from an ally's [Strike] and this damage makes it Bloodied or Strained (it wasn't before: becameState); momentState says which ("" either). A
   // Trigger; the subject is the enemy, the source the ally (sourceSide)
-  allyStrikeState: { who: "enemy", damage: true, strike: true, sourceSide: "ally", became: true }
+  allyStrikeState: { who: "enemy", damage: true, strike: true, sourceSide: "ally", became: true },
+  // v0.0.684 (E7, the Scoundrel's Heckle: "The target would use a Round or Encounter Action (not a Reaction)"): an enemy within N would use an
+  // Action (an Interrupt: actions.mjs useAction holds it after its AP are paid, before its roll). The Reaction's momentFreq lists the Frequencies
+  // it answers (none: any); the held Action's targets go to the Reaction's use (heldTargets: an @Effect chip's vs:held)
+  wouldUse: { who: "enemy", use: true }
 };
+/** Pure (v0.0.684, E7): does a Reaction that lists these Frequencies (momentFreq; empty: any) answer an Action of this one? */
+export const freqOk = (list, freq) => !(Array.isArray(list) && list.length) || list.includes(String(freq ?? ""));
 /** Pure (v0.0.683, E6): did this damage make the creature Bloodied / Strained? before, after: { bloodied, strained } (damage.mjs); which: "bloodied",
  *  "strained", "either" or "" (either). A creature with no state (a Minion: null) never becomes one. */
 export function becameState(before, after, which = "") {
@@ -438,6 +444,7 @@ export async function collectReactions(ev) {
       if (def.became) { if (!becameState(ev.before, ev.state, S)) continue; }
       else if (S && !(ev.state ? ev.state[S] : actor.system?.[S])) continue;
       if (T && def.tag) { const { hasTag } = await import("./config.mjs"); if (!(ev.subjects ?? []).some(sj => hasTag(sj?.actor, T))) continue; }
+      if (def.use && !freqOk(item.system.momentFreq, ev.freq)) continue;   // v0.0.684 (E7): a Round or Encounter Action only (Heckle)
       if (def.adjacent && ev.adjacent && !ev.adjacent(tk)) continue;   // v0.0.411: entered a square adjacent to this creature   // v0.0.409: moved away from this creature
       // v0.0.339 (the review of the Mithril cards, section 2): a Reaction an effect with an Aura brings (Beacon's Step) reaches as far as that Aura
       const auraOf = await (async () => {
@@ -498,7 +505,11 @@ export async function collectReactions(ev) {
       const feintBy = trig?.uuid && reactionsOffVs(actor, trig.uuid) ? trig : null;
       // v0.0.410 (book, A Reaction's Target): Line of Effect to the target, and the target and the triggering creature perceived (Hidden is enough)
       const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (await reactionSight(tk, item.system.momentTarget === "pick" ? null : (target.token ?? null), def.downOk ? null : (ev.source?.token ?? null))) || await blockedWhy(actor, item, { downOk: !!def.downOk });
-      if (why) blocked.push({ ...row, why }); else rows.push(row);
+      // v0.0.684 (E7, Heckle's "One creature that can hear you"): the Reaction's target must hear its user (senses.mjs hears: its Hearing range, not
+      // Deaf, no thick wall); a setting of the Reaction (momentHears), never its name
+      let deafWhy = "";
+      if (!why && item.system.momentHears && target.token && target.token !== tk) { try { if (!(await import("./senses.mjs")).hears(target.token, tk)) deafWhy = `${cleanName(target.token.name)} can't hear you`; } catch (e) { deafWhy = ""; } }
+      if (why || deafWhy) blocked.push({ ...row, why: why || deafWhy }); else rows.push(row);
     }
   }
   rows.sort((x, y) => (kindRank(x) - kindRank(y)) || (x.dist - y.dist));
@@ -595,6 +606,7 @@ function rowState(r, i, ev) {
     sourceUuid: ev.source?.token?.document?.uuid ?? ev.source?.actor?.uuid ?? "",   // v0.0.409: the triggering creature (Shield of Faith's Provoked)
     targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: cleanName(r.target.token?.name ?? r.target.actor.name), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,
     turn: turnIndex(globalThis.game?.combat?.turns, f.uuid ?? r.token?.document?.uuid, r.actor.uuid),   // v0.0.638: the turn order
+    heldTargets: ev.heldTargets ?? [],   // v0.0.684 (E7): the held Action's targets ({ uuid, actorUuid, name }), for the Reaction's vs:held chip
     answerer: answererFor(r.actor)?.id ?? game.user.id, state: "wait", order: 0, result: "", color: "", out: null
   };
 }
@@ -725,7 +737,7 @@ async function resolveStack(L) {
     const who = game.users.get(r.answerer)?.active ? r.answerer : (answererFor(fromUuidSync(r.actorUuid))?.id ?? game.user.id);
     // v0.0.428 (the audit: a Snap Shot rolled before Move back was Doomed by the mover itself): "would enter a square adjacent to you" is answered
     // before the mover enters, so the mover doesn't Engage the reactor for that roll
-    const data = { actorUuid: r.actorUuid, itemId: r.itemId, targetUuid: r.targetUuid, targetName: r.targetName, sourceUuid: r.sourceUuid ?? "", notEngagedBy: r.moment === "enemyAdjacent" ? r.targetUuid : "" };
+    const data = { actorUuid: r.actorUuid, itemId: r.itemId, targetUuid: r.targetUuid, targetName: r.targetName, sourceUuid: r.sourceUuid ?? "", notEngagedBy: r.moment === "enemyAdjacent" ? r.targetUuid : "", heldTargets: r.heldTargets ?? [] };
     // v0.0.275 (the book, Chapter 2): the triggering creature dropped before this one resolved: its Reaction is spent (the AP lost), nothing is rolled
     // v0.0.637 (Fable's reading of the stack, 2026-12-03): not when the moment is about a creature that went Down on purpose (base.keepDown: the mark
     // fell, Judge's 0R; a Dying Flare with no attacker): its "triggering creature" is the fallen one, and the Reaction was spent with nothing asked
@@ -944,7 +956,7 @@ export async function runHere(data) {
   let ok = false;
   try {
     const { useAction } = await import("./actions.mjs");
-    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
+    ok = (await useAction(actor, item, { triggerUuid: data.sourceUuid || "", notEngagedBy: data.notEngagedBy || "", heldTargets: data.heldTargets ?? [], ...(rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {}) })) === true;
     if (ok) {
       const card = game.messages.contents.slice(-8).reverse().find(m => !before.has(m.id) && m.getFlag?.(F, "grantCard")?.actorUuid === actor.uuid);   // the card this use just posted
       const g = card?.getFlag(F, "grantCard")?.effects?.[0];
@@ -1387,6 +1399,16 @@ export function strikeMoment(actor, targets) {
     const tf = faceOf(subjects[0]), base = { kind: "against", msgId: lastCardId(m => m.getFlag?.(F, "action")?.actorUuid === actor.uuid), label: "Strike", face: faceOf(source), target: subjects.length > 1 ? { ...tf, name: subjects.map(s => cleanName(s.token?.name ?? s.actor.name)).join(", ") } : tf };
     await openMoment({ kinds: ["strikeAgainst"], subjects, source, plain, lead: plain, base });
   })().catch(e => console.warn("twod12 | Reactions", e));
+}
+/** v0.0.684 (E7, Heckle): an Action would be used (actions.mjs useAction, its AP paid, before its roll): the "would use an Action" Interrupts of
+ *  the creatures around its user (wouldUse), held until answered. freq: the Action's Frequency (a Reaction's momentFreq filters on it);
+ *  heldTargets: its targets ({ uuid, actorUuid, name }), carried to the Reaction's use. Resolves to openMoment's result ({ used: [] } with none). */
+export async function useMoment(actor, item, { freq = "", heldTargets = [] } = {}) {
+  const subject = party(actor);
+  if (!subject) return { used: [] };
+  const plain = `<b>${nameOf(subject)}</b> would use <b>${esc(item?.name ?? "an Action")}</b>`;
+  const t0 = heldTargets[0], base = { kind: "use", label: item?.name ?? "Action", face: faceOf(subject), target: t0 ? { name: heldTargets.length > 1 ? heldTargets.map(t => cleanName(t.name)).join(", ") : cleanName(t0.name) } : null };
+  return openMoment({ kinds: ["wouldUse"], subjects: [subject], source: subject, only: "interrupt", hold: true, freq, heldTargets, plain, lead: plain, base });
 }
 /** Pure: did the mover come closer to any of these creatures (each { from, to }: its distance before and after)? */
 export const cameCloser = pairs => pairs.some(p => p.to < p.from);

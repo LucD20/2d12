@@ -70,7 +70,9 @@ function whenSec(m) {
     ["Moment", sel('name="system.moment"', s.moment ?? "", moments, "Moment")],
     // v0.0.359 (Lucas): a number or a formula
     ["Within", `${field("@within", s.momentRangeExpr || String(s.momentRange ?? 0), "0", "amt")} <span class="fr-m">squares to the creature of the moment; a number or a formula (<code>pow+2</code>, <code>stage</code>, <code>speed/2</code>); 0: the Action's Distance${s.distance ? ` (${esc(s.distance)})` : ""}, or anywhere</span>`],
-    ["Counts", tog("system.momentSelf", s.momentSelf, "You too (\"you or an ally\")")],
+    ["Counts", `${tog("system.momentSelf", s.momentSelf, "You too (\"you or an ally\")")}${tog("system.momentHears", s.momentHears, "Its target must hear you")}`],
+    // v0.0.684 (E7, Heckle): the Frequencies of the Action a "would use an Action" moment answers (none ticked: any)
+    s.moment === "wouldUse" ? ["Of", `${["atwill", "turn", "round", "encounter", "daily"].map(k => tog(`@freq.${k}`, (s.momentFreq ?? []).includes(k), TWOD12.frequencies[k])).join("")} <span class="fr-m">the held Action's Frequency; none: any</span>`] : null,
     // the Bestiary's rebuild (2026-11-25): what the moment needs (a pool of the damage, your state after it, the creature's Tag)
     ["Needs", `${sel('name="system.momentPool"', s.momentPool ?? "", [["", "Any damage"], ["B", "Vigor damage"], ["M", "Resolve damage"]], "Pool")}${sel('name="system.momentState"', s.momentState ?? "", [["", "In any state"], ["bloodied", "While you are Bloodied"], ["strained", "While you are Strained"]], "State")}${field("system.momentTag", s.momentTag ?? "", "Tag (goblin)", "amt")}`],
     // pack TALENTS-PT (Bear the Blow): used, the held damage is split with you (share.mjs)
@@ -235,6 +237,7 @@ export function wireActionTab(sheet, root) {
     if (f === "@area") { const on = (Number(sys().areaCfg?.size) || 0) > 0; return upd({ "system.areaCfg.size": on ? 0 : 1 }); }
     if (f === "@placed") { const v = fn(""); return upd(v === "weapon" ? { "system.areaCfg.withinRange": sys().areaCfg?.withinRange || "normal", "system.areaCfg.within": 0 } : v === "sq" ? { "system.areaCfg.withinRange": "", "system.areaCfg.within": Math.max(1, Number(sys().areaCfg?.within) || 5) } : { "system.areaCfg.withinRange": "", "system.areaCfg.within": 0 }); }
     if (f === "@within") { const v = String(fn("")).trim(); return /^\d*$/.test(v) ? upd({ "system.momentRange": Number(v) || 0, "system.momentRangeExpr": "" }) : upd({ "system.momentRangeExpr": v.toLowerCase().replace(/\s+/g, ""), "system.momentRange": 0 }); }
+    if (f.startsWith("@freq.")) { const k = f.slice(6), cur = new Set(sys().momentFreq ?? []); if (cur.has(k)) cur.delete(k); else cur.add(k); return upd({ "system.momentFreq": [...cur] }); }   // v0.0.684 (E7)
     if (f.startsWith("system.")) { const cur = getP(item, f); return upd({ [f]: fn(cur) }); }
     if (f.startsWith("v.")) {
       const k = f.slice(2);

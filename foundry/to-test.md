@@ -45,6 +45,14 @@ Expect: When the hit that makes the Orc Bloodied lands, Tobin is offered Take th
 Do: **Tobin (level 1)** uses Feint on the **Orc Warrior** (roll until a Tier 2, then until a Tier 3), then a Basic Attack on another creature, then on the Orc.
 Expect: On a Tier 2 Tobin gains the Effect "Feint (Boon)" (in his dock, value 1), on a Tier 3 the value 2; the card's Tier text shows the Effect as a button. His Basic Attack on the other creature shows no Feint Boon and keeps the Effect; on the Orc it shows 1 (or 2) Boons, then the Effect ends. Needling Word's Boon now behaves the same (it stays through a [Weapon] Action against another creature).
 
+### heckle · v0.0.684 · Heckle: an Interrupt on an enemy's Round or Encounter Action
+Do: In a combat, put **Tobin (level 1)** within 5 squares of the **Orc Warrior**, and **Durgan (level 1)** next to the Orc. On the Orc's turn, it uses a Round Action against Durgan; Tobin uses Heckle when offered. Then let the Orc use an At-will Action (Tobin isn't offered Heckle), and once more a Round Action with Tobin 6 squares away. Then give the Orc an Action with two targets (Durgan and Tobin) and Heckle it again.
+Expect: After the Orc's AP are paid and before its roll, the Reactions stack offers Tobin Heckle ("would use [the Action]"). Used: the Orc gains the Effect "Heckle (Doomed)" and Riled 1 (1 round); the Orc's roll against Durgan is Doomed (the card names Heckle (Doomed)), then the Effect ends. Not offered for an At-will Action, nor at 6 squares. With two targets, a window asks Tobin which one: only the roll against that one is Doomed.
+
+### effect-value · v0.0.684 · An Effect chip's value
+Do: **Tobin (level 1)** uses Needling Word on a Strained **Orc Warrior** until a Tier 2 or 3.
+Expect: Tobin's "Needling Word (Boon)" has value 2 (2 Boons on his next [Weapon] Action against the Orc), not 1. (Feint's Tier 3, in feint-boon, gives value 2 the same way.)
+
 ## Areas, light and Cover
 
 ## Ending an encounter and resting
