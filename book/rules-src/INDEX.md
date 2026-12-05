@@ -4,8 +4,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.7 | 327 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 38.5 | 391 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.8 | 327 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 38.8 | 392 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 53.2 | 538 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.3 | 132 |
@@ -82,28 +82,28 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 204:   ### Linked Actions
 - 220:   ### Targets of Effects
 - 228:   ### Effect Timing
-- 236:   ### Buffs
-- 244:     #### Stacking
-- 264:   ### Frequency
-- 270:     #### At-will
-- 278:     #### Turn
-- 282:     #### Round
-- 286:     #### Encounter
-- 290:     #### Daily
-- 294: ## Versus
-- 298:   ### Defenses
-- 313: ## Rounds and Durations
-- 317:   ### Until
-- 321:   ### Your Next Action
-- 327:   ### Rounds
-- 336:   ### Fading
-- 345:   ### End of Turn
-- 351:   ### End of Encounter
-- 357: ## Escalation
-- 373:     #### Escalation Die
-- 377:   ### Momentum
+- 237:   ### Buffs
+- 245:     #### Stacking
+- 265:   ### Frequency
+- 271:     #### At-will
+- 279:     #### Turn
+- 283:     #### Round
+- 287:     #### Encounter
+- 291:     #### Daily
+- 295: ## Versus
+- 299:   ### Defenses
+- 314: ## Rounds and Durations
+- 318:   ### Until
+- 322:   ### Your Next Action
+- 328:   ### Rounds
+- 337:   ### Fading
+- 346:   ### End of Turn
+- 352:   ### End of Encounter
+- 358: ## Escalation
+- 374:     #### Escalation Die
+- 378:   ### Momentum
 
-Open (to be decided) boxes: 338: "A trial rule (Lucas, 2026-12-01), for the next playtests."
+Open (to be decided) boxes: 339: "A trial rule (Lucas, 2026-12-01), for the next playtests."
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 

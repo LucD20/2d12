@@ -229,7 +229,8 @@ An effect on one creature that others gain or lose from (Vulnerable, Provoked, a
 
 Every line of a card says when it happens (see [[Reading an Action]]). Two cases need more:
 
-- A **Bloodied** or **Strained** line happens only against a target that is [[Bloodied]] or [[Strained]]. **Where it is written decides when it counts:** above the Tiers, the target must already be Bloodied (Strained) when the Action is used; after the Tiers, it counts too if this Action's damage makes the target Bloodied (Strained). Like an Effect line, it happens whatever the roll unless it names the Tiers it needs ("on a Tier 2 or 3, ...").
+- A **Bloodied** or **Strained** line happens only against a target that is [[Bloodied]] or [[Strained]]. **Where it is written decides when it counts:** above the Tiers, the target must already be Bloodied (Strained) when the Action is used; after the Tiers, it counts too if this Action's damage makes the target Bloodied (Strained). Like an Effect line, it happens whatever the roll unless it names the Tiers it needs ("on a Tier 2 or 3, ..."). A **Bloodied/Strained** line counts against a target that is either.
+- **More damage.** An effect that makes an Action deal more damage (Dirty Fighting's Psychic dice) adds it on every Tier unless it names the Tiers it needs, a Tier whose own line deals no damage included: the damage is dealt whatever the Tier.
 
 Inside a Tier's line, the damage is written first and applied first; what follows the semicolon happens after the damage is applied ("[V] 1[W] + [Mod]; Prone").
 

@@ -114,7 +114,7 @@ Slowed always has a value, such as **Slowed 2**. You decrease the AP you regain 
 
 ### Staggered
 
-Staggered always names what you can't use, such as **Staggered (Reactions)**: you can't use [[Reactions]]. It can name Reactions, a trait (**Staggered ([Spell])**: your [Spell] Actions) or a [[Frequency]] (**Staggered (Round)**: your Round Actions), nothing else. A Staggered that names something else is a separate condition, with its own duration; several are written together, such as **Staggered (Reactions, Round)**.
+Staggered always names what you can't use, such as **Staggered (Reactions)**: you can't use [[Reactions]]. It can name Reactions, a trait (**Staggered ([Spell])**: your [Spell] Actions) or a [[Frequency]] (**Staggered (Round)**: your Round Actions, a Reaction whose Frequency is Round included), nothing else. A Staggered that names something else is a separate condition, with its own duration; several are written together, such as **Staggered (Reactions, Round)**.
 
 ### Vulnerable
 

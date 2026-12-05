@@ -672,8 +672,8 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>What happens when the card is used, whatever the roll. Before the roll's line, it happens before the roll; after the Tiers, after them.</td>
 </tr>
 <tr>
-<td><strong>Bloodied</strong>, <strong>Strained</strong></td>
-<td>What happens only against a target that is Bloodied or Strained (see <a class="xref" href="#effect-timing">Effect Timing</a>).</td>
+<td><strong>Bloodied</strong>, <strong>Strained</strong>, <strong>Bloodied/Strained</strong></td>
+<td>What happens only against a target that is Bloodied, Strained, or either (see <a class="xref" href="#effect-timing">Effect Timing</a>).</td>
 </tr>
 <tr>
 <td><strong>Critical</strong></td>
@@ -954,7 +954,8 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h3 id="effect-timing">Effect Timing</h3>
 <p>Every line of a card says when it happens (see <a class="xref" href="#reading-an-action">Reading an Action</a>). Two cases need more:</p>
 <ul>
-<li>A <strong>Bloodied</strong> or <strong>Strained</strong> line happens only against a target that is <a class="xref" href="#bloodied">Bloodied</a> or <a class="xref" href="#strained">Strained</a>. <strong>Where it is written decides when it counts:</strong> above the Tiers, the target must already be Bloodied (Strained) when the Action is used; after the Tiers, it counts too if this Action's damage makes the target Bloodied (Strained). Like an Effect line, it happens whatever the roll unless it names the Tiers it needs ("on a Tier 2 or 3, ...").</li>
+<li>A <strong>Bloodied</strong> or <strong>Strained</strong> line happens only against a target that is <a class="xref" href="#bloodied">Bloodied</a> or <a class="xref" href="#strained">Strained</a>. <strong>Where it is written decides when it counts:</strong> above the Tiers, the target must already be Bloodied (Strained) when the Action is used; after the Tiers, it counts too if this Action's damage makes the target Bloodied (Strained). Like an Effect line, it happens whatever the roll unless it names the Tiers it needs ("on a Tier 2 or 3, ..."). A <strong>Bloodied/Strained</strong> line counts against a target that is either.</li>
+<li><strong>More damage.</strong> An effect that makes an Action deal more damage (Dirty Fighting's <span class="dmgword" style="--dc:#a3335c;--dcd:#e07a9e">Psychic</span> dice) adds it on every Tier unless it names the Tiers it needs, a Tier whose own line deals no damage included: the damage is dealt whatever the Tier.</li>
 </ul>
 <p>Inside a Tier's line, the damage is written first and applied first; what follows the semicolon happens after the damage is applied ("<span class="pool-b">[V] 1[W] + [Mod]</span>; Prone").</p>
 <h3 id="buffs">Buffs</h3>
@@ -2182,7 +2183,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>Slowed always has a value, such as <strong>Slowed 2</strong>. You decrease the AP you regain at the end of your turn by the value: if you are Slowed 2 then, you regain only <span class="kw-ap">2 AP</span>. You also reduce your maximum AP by the value while you are Slowed. You don't lose AP when you become Slowed, only the next time you regain AP. <strong>A card's Slowed with no other duration ends once it has cost you those AP:</strong> Slowed 1 costs exactly <span class="kw-ap">1 AP</span>, once. A Slowed that lasts while something is true (a Desperate creature's) costs its AP each time you regain AP while it lasts.</p>
 <p><strong>Slowed and Quickened</strong> happen at different moments and don't reduce each other's value: Quickened adds AP when your turn starts, Slowed takes them when you regain AP at its end. Your maximum AP counts both: Quickened 2 and Slowed 1 make it 5.</p>
 <h3 id="staggered">Staggered</h3>
-<p>Staggered always names what you can't use, such as <strong>Staggered (Reactions)</strong>: you can't use <a class="xref" href="#reactions">Reactions</a>. It can name Reactions, a trait (<strong>Staggered ([Spell])</strong>: your [Spell] Actions) or a <a class="xref" href="#frequency">Frequency</a> (<strong>Staggered (Round)</strong>: your Round Actions), nothing else. A Staggered that names something else is a separate condition, with its own duration; several are written together, such as <strong>Staggered (Reactions, Round)</strong>.</p>
+<p>Staggered always names what you can't use, such as <strong>Staggered (Reactions)</strong>: you can't use <a class="xref" href="#reactions">Reactions</a>. It can name Reactions, a trait (<strong>Staggered ([Spell])</strong>: your [Spell] Actions) or a <a class="xref" href="#frequency">Frequency</a> (<strong>Staggered (Round)</strong>: your Round Actions, a Reaction whose Frequency is Round included), nothing else. A Staggered that names something else is a separate condition, with its own duration; several are written together, such as <strong>Staggered (Reactions, Round)</strong>.</p>
 <h3 id="vulnerable">Vulnerable</h3>
 <p><span class="kw-neg">Vulnerable</span> always has a value, such as <strong><span class="kw-neg">Vulnerable 3</span></strong>. Actions against you gain a number of <span class="kw-boon">Boons</span> equal to that value.</p>
 <h3 id="winded">Winded</h3>

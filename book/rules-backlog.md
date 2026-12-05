@@ -6,6 +6,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## THE SCOUNDREL IN THE BOOK (2026-12-05; Lucas: "Go for it"; the record `book/cards/scoundrel-redesign.md`, the cards `book/cards/stage0/scoundrel.json`)
 
 - [x] **The Scoundrel, level 1 (and level 2's hook), a playtest trial:** `rules-src/16-scoundrel.md`, its own document `scoundrel.html`; the class trait Scoundrel (Chapter 7, the Glossary, `build_rules.py` GROUPS). Cards: Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Cheap Distraction, Take the Opening, Heckle, Swing and a Miss.
+- [x] **The Foundry plan's open rules (2026-12-05, record S12a):** Chapter 2, Effect Timing: **More damage** (an effect's extra damage is dealt on every Tier unless it names Tiers, a Tier with no damage of its own included) and the **Bloodied/Strained** line (either state); Chapter 1's labels table; Chapter 8: Staggered (Round) blocks a Round Reaction too; Dirty Fighting: "With no Boon that counts, you can't use it"; Low Blow's label **Bloodied/Strained:**.
 - [x] **Chapter 8:** Provoked N (was Taunted), Staggered (X) (Reactions, a trait or a Frequency), Riled N and Winded N (an Attribute pair lower by the value), Sickened removed (its unique return is open above). The cards that wrote Taunted or Staggered now write Provoked 1 or Staggered (Reactions): Shield of Faith, Commandment's Challenge, Darting Blade, the Goblin Sneak's Jeer, the Ogre's Roar, Chapter 14's price table.
 - [ ] **Foundry:** `foundry/foundry-backlog.md`, "THE SCOUNDREL AND THE NEW CONDITIONS".
 

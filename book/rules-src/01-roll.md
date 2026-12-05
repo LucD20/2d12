@@ -249,7 +249,7 @@ Actions are written as cards. Every card has the same structure, from top to bot
 | **Setup** | What happens before the rest of the Action (see [[Setup]]). |
 | A word in bold (**Smite dice**, **Judged**) | A word the card defines for its own text. |
 | **Effect** | What happens when the card is used, whatever the roll. Before the roll's line, it happens before the roll; after the Tiers, after them. |
-| **Bloodied**, **Strained** | What happens only against a target that is Bloodied or Strained (see [[Effect Timing]]). |
+| **Bloodied**, **Strained**, **Bloodied/Strained** | What happens only against a target that is Bloodied, Strained, or either (see [[Effect Timing]]). |
 | **Critical** | An extra result on a [[Critical]], under Tier 3. |
 | **Special** | A rule about the card itself: a limit, an exception, an extra cost. |
 | **Passive** | What a card with no cost does. It works on its own. |
