@@ -31,7 +31,8 @@ export function nbModel(s = {}, o = {}) {
     row("ad", "Armor Defense", x => x), row("wd", "Ward Defense", x => x), row("arms", "Arms Modifier", sg), row("power", "Power Modifier", sg), row("speed", "Speed", x => x)
   ];
   const cv = int(s.cv) || int(s.cvComputed), fights = (FIGHT_COUNTS[rank] ?? []).map(n => { const e = encounterScore(Array.from({ length: n }, () => ({ cv, minion })), 4); return { n, score: e?.score ?? 0, band: e?.band ?? "" }; });
-  const at = s.attributes ?? {}, sum = Object.keys(TWOD12.attributes).reduce((t, k) => t + int(at[k]), 0);
+  const at = s.attributesBase ?? s.attributes ?? {},   // E2: the typed numbers, not Riled's or Winded's
+    sum = Object.keys(TWOD12.attributes).reduce((t, k) => t + int(at[k]), 0);
   const items = o.items ?? [], acts = items.filter(i => i.kind !== "feature");
   const danger = []; for (let left = acts; ;) { const d = dangerNext(left.map(i => ({ name: i.name, frequency: i.frequency, ap: i.ap }))); if (!d) break; danger.push(d.name); left = left.filter(i => i.name !== d.name); }
   const dcs = Object.fromEntries(Object.keys(TWOD12.attributes).map(k => [k, 11 + int(at[k])]));

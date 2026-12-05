@@ -390,10 +390,10 @@ async function multiApply(msg, button, factor, only = null) {
     if (only != null && i !== only) continue;
     if (r.applied || (only == null && r.blocked)) continue;
     const res = await applyRow(f, r, factor, kind === "nonlethal");
-    if (res) { r.applied = res.text; if (r.tier >= 2) done.push(r); }
+    if (res) { r.applied = res.text; done.push(r); }   // every landed Tier (Chapter 2: an Effect line happens whatever the roll; a chip names its Tiers)
   }
   await updateMulti(msg, f, rows, kind);
-  if (f.after && done.length) await runAfterDamage(f, done);   // v0.0.246: once, for the creatures just damaged on Tier 2 or 3
+  if (f.after && done.length) await runAfterDamage(f, done);   // v0.0.246: once, for the creatures just damaged (any Tier since the Scoundrel's Foundry pass)
 }
 
 async function multiBlock(msg, button) {

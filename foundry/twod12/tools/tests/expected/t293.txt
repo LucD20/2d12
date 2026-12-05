@@ -21,7 +21,7 @@ the Requirement is the one Foundry checks (hooks.mjs needsStayed): true
 leaving the square ends it (hooks.mjs), not a still movement: true
 --- Rime Strike
 traits: divine,melee,split,strike | modes: weapon weapon T2 [["W","Co"],["Mod","Co"]] | power reach T2 [["2d6!","Co"]]
-the chain: @Place[Compendium.twod12.npcs.Actor.hjLV2tR1thpOOASR|adjacent:yes|one:yes|eoe:yes|defense:action]{Ice Pillar}
+the chain: @Place[Compendium.twod12.npcs.Actor.hjLV2tR1thpOOASR|adjacent:yes|one:yes|eoe:yes|defense:action|tier:2]{Ice Pillar}
 [W] with a type: tokens 1WBCo,ModBCo | read back: [[true,"Co"]] | plain [W] keeps none: true
 the card's lines: Ice Pillar | # Weapon mode | Attack | Tier 1 | Tier 2 | Tier 3 | # Power mode | Attack | Tier 1 | Tier 2 | Tier 3 | rolls: Arms vs. Armor Defense / Power vs. Ward Defense
 the Ice Pillar actor: {"solid":true,"breakAt":5,"saveTier":1} | token neutral: true
@@ -39,7 +39,7 @@ with Half first: [3,2,1] | buckets: {"first":{"B":{"l":3,"n":0},"M":{"l":0,"n":2
 buckets keep Nonlethal: {"B":{"l":4,"n":4},"M":{"l":0,"n":0}}
 the split is before the reduction and the Guard (damage.mjs): true | an Action's damage only: true | the card's components reach it: true
 --- Ricochet
-Setup: You must @Move[advance|distance:2|must:yes|still:yes]{Advance 2}. This Advance doesn't count as leaving your square for other cards. | chain: @Bounce[2|half]{Ricochet}
+Setup: You must @Move[advance|distance:2|must:yes|still:yes]{Advance 2}. This Advance doesn't count as leaving your square for other cards. | chain: @Bounce[2|half|tier:2]{Ricochet}
 the Setup's options: {"kind":"advance","must":true,"still":true,"distance":2} | squares left: 1 0
 the bounce chip: {"dc":13,"adj":0,"boon":0,"bane":0,"traits":[],"tiers":{},"range":2,"half":true} | half by type: [5]
 who it can reach (2 squares, Line of Effect from the target, not the user or an object): A,B

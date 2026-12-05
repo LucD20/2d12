@@ -1,0 +1,48 @@
+// Run with: node tools/tests/run.mjs (or node tools/tests/t442.mjs)
+// The Scoundrel's Foundry pass, version 1 (foundry/scoundrel-foundry-plan.md; book, Chapter 8, Staggered (X), Riled, Winded; Chapter 2, Effect Timing):
+// E1, a `limit` rule that blocks a Frequency (a Round Reaction too); E2, a `value` rule that changes Attributes (read where they are worked out);
+// a card's Effect after the roll runs on every landed Tier (the old Tier 2+ gate gone; a chip names its Tiers with tier:N).
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
+globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, statusEffects: [] };
+globalThis.Hooks = { on() {}, once() {} }; globalThis.ui = { notifications: { info() {}, warn() {} } };
+globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), mergeObject: (a, b) => ({ ...a, ...b }) } };
+globalThis.game = { settings: { get: () => false }, user: { id: "u" }, combat: null, items: [], packs: new Map(), actors: [] };
+const FX = await import(ROOTURL + "module/fxrules.mjs"), CR = await import(ROOTURL + "module/condrules.mjs"), AM = await import(ROOTURL + "module/attrmods.mjs");
+const Q = await import(ROOTURL + "module/rulequery.mjs");
+const plain = s => String(s).replace(/⟦\w:([^⟧]*)⟧/g, "$1");
+
+console.log("--- E1: a limit rule blocks a Frequency");
+const st = FX.normRule({ kind: "limit", blockActions: { on: true, freqs: ["round", "daily", "round"] } });
+console.log("normalized freqs (unknown and repeated dropped):", JSON.stringify(st.blockActions.freqs));
+console.log("sentence:", plain(FX.sentence(st, {})));
+const fx = (name, rules, value = 1) => ({ name, flags: { twod12: { rules: rules.map(FX.normRule), value } }, statuses: new Set() });
+const actor = effects => ({ name: "Brakka", effects, items: [], statuses: new Set(), system: {}, itemTypes: {} });
+const a1 = actor([fx("Staggered (Round)", [{ kind: "limit", blockActions: { on: true, freqs: ["round"] } }])]);
+const use = (freq, traits = []) => CR.blockingEffect(a1, { traits: new Set(traits), freq })?.name ?? "free";
+console.log("a Round Action:", use("round"), "| a Round Reaction (Take the Opening):", use("round", ["weapon"]), "| an At-will Action:", use("atwill"), "| an Encounter Action:", use("encounter"));
+const a2 = actor([fx("Staggered ([Spell])", [{ kind: "limit", blockActions: { on: true, traits: ["spell"] } }])]);
+console.log("Staggered ([Spell]): a [Spell] Action:", CR.blockingEffect(a2, { traits: new Set(["spell"]) })?.name ?? "free", "| a [Weapon] Action:", CR.blockingEffect(a2, { traits: new Set(["weapon"]) })?.name ?? "free");
+console.log("its polarity:", Q.effectPolarity?.({ rules: [st] }) ?? "(n/a)");
+console.log("the readers: on use", src("module/actions.mjs").includes("blockingEffect(actor, { traits: it.traits, basicKey, name: item.name, freq: it.frequency })"), "| the Reactions prompt", src("module/moment.mjs").includes("blockingEffect(actor, { traits: item.system?.traits"));
+console.log("the editor offers Frequencies:", src("module/fxsheet.mjs").includes('chipRow("blockActions.freqs"'));
+
+console.log("--- E2: a value rule changes Attributes");
+const riled = FX.normRule({ kind: "value", stat: "attribute", attrs: ["mind", "appeal", "luck"], val: "-1", byValue: true });
+console.log("normalized:", riled.stat, JSON.stringify(riled.attrs), riled.val, riled.byValue, "| another stat keeps no attrs:", "attrs" in FX.normRule({ kind: "value", stat: "speed", attrs: ["mind"] }));
+console.log("sentence:", plain(FX.sentence(riled, {})));
+console.log("Winded's:", plain(FX.sentence(FX.normRule({ kind: "value", stat: "attribute", attrs: ["body", "instinct"], val: "-1", byValue: true }), {})));
+const a3 = actor([fx("Riled 2", [riled], 2), fx("Winded 1", [{ kind: "value", stat: "attribute", attrs: ["body", "instinct"], val: "-1", byValue: true }], 1)]);
+const mods = AM.attrMods(a3);
+console.log("its changes:", JSON.stringify(mods.map(m => [m.name, m.attrs, m.delta])));
+console.log("Attributes +1/+2/0/+1 become:", JSON.stringify(AM.applyAttrDeltas({ body: 1, mind: 2, appeal: 0, instinct: 1 }, mods)));
+console.log("polarity: Riled harmful", Q.effectPolarity?.({ rules: [riled] }) ?? "(n/a)");
+const dm = src("module/data.mjs");
+console.log("read where the Attributes are worked out: PC", dm.includes("this.attributesBase = a; this.attributes = applyAttrDeltas(a, attrMods(this.parent));"), "| NPC", dm.includes("this.attributes = applyAttrDeltas(this.attributesBase, attrMods(this.parent));"), "| the Builder shows the typed ones", src("module/npcbuildertab.mjs").includes("s.attributesBase ?? s.attributes"));
+console.log("the editor offers Attributes:", src("module/fxsheet.mjs").includes('["attribute", "Attributes"]'));
+
+console.log("--- a card's Effect after the roll: every landed Tier");
+console.log("ccdamage:", src("module/ccdamage.mjs").includes("const afterList = landed;"), "| damage.mjs (the several-creature card):", src("module/damage.mjs").includes("done.push(r); }   // every landed Tier"));
+const tp = src("../../book/cards/stage0/talents-pt.json");
+console.log("the cards that name Tier 2 or 3 say so: Rime Strike", (tp.match(/defense:action\|tier:2\]\{Ice Pillar\}/g) ?? []).length, "| Ricochet", tp.includes("@Bounce[2|half|tier:2]{Ricochet}"));

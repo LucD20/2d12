@@ -301,7 +301,8 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   r.applied = { took, mods: rwi, state: (down || (bl && st)) ? "down" : bl ? "bloodied" : st ? "strained" : "", post: { b: bl, s: st }, logId: dmgLogId, factor, undo, ...(guardFx.length ? { guardFx } : {}), landed, ridersDone: true, chainDone: r.applied?.chainDone ?? false };
   return true;
 }
-/** The "After the damage" chain, once, for the rows just applied whose damage landed (s.lines on any landed Tier, gated by stateLinesFor; s.after on Tier 2+ or Saves). */
+/** The "After the damage" chain, once, for the rows just applied whose damage landed (s.lines on any landed Tier, gated by stateLinesFor; s.after on any landed
+ *  Tier too: the Scoundrel's Foundry pass, the book's Chapter 2, an Effect line happens whatever the roll unless it names its Tiers (a chip's tier:N). */
 async function runChain(s, idx, msg = null) {   // v0.0.404: msg, the card (the chain's lines go into it)
   // the Bestiary's rebuild (2026-11-25): the chain's Pushes are this Action's (a Minion it ticked loses no second tick to their Collision)
   const D = await import("./damage.mjs");
@@ -309,7 +310,7 @@ async function runChain(s, idx, msg = null) {   // v0.0.404: msg, the card (the 
 }
 async function runChainIn(s, idx, msg = null) {
   const landed = idx.map(i => s.rows[i]).filter(r => r?.applied?.landed && !r.applied.chainDone);
-  const afterList = landed.filter(r => (s.save || (r.tier ?? 0) >= 2));
+  const afterList = landed;   // was Tier 2+ (the old "General Effects only on Tier 2 and 3"); a card names its Tiers with tier:N
   if ((!s.lines || !landed.length) && (!s.after || !afterList.length)) return;
   for (const r of landed) r.applied.chainDone = true;
   let actor = null; try { actor = s.originUuid ? await fromUuid(s.originUuid) : null; } catch (e) { actor = null; }

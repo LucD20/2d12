@@ -62,7 +62,7 @@
       { "label": "Tier 2", "text": "[V] 1[W] + [Mod] Co; an Ice Pillar." },
       { "label": "Tier 3", "text": "[V] 1[W] + [Mod] Co; an Ice Pillar." }
      ],
-     "foundry": { "after": "@Place[{{npc:Ice Pillar}}|adjacent:yes|one:yes|eoe:yes|defense:action]{Ice Pillar}" }
+     "foundry": { "after": "@Place[{{npc:Ice Pillar}}|adjacent:yes|one:yes|eoe:yes|defense:action|tier:2]{Ice Pillar}" }
     },
     {
      "heading": "Power mode",
@@ -73,7 +73,7 @@
       { "label": "Tier 2", "text": "[V] 2d6! Co; an Ice Pillar." },
       { "label": "Tier 3", "text": "[V] 2d8! + 1d4! Co; an Ice Pillar." }
      ],
-     "foundry": { "after": "@Place[{{npc:Ice Pillar}}|adjacent:yes|one:yes|eoe:yes|defense:action]{Ice Pillar}" }
+     "foundry": { "after": "@Place[{{npc:Ice Pillar}}|adjacent:yes|one:yes|eoe:yes|defense:action|tier:2]{Ice Pillar}" }
     }
    ],
    "foundry": {
@@ -170,7 +170,7 @@
     "setup": "You must @Move[advance|distance:2|must:yes|still:yes]{Advance 2}. This Advance doesn't count as leaving your square for other cards.",
     "automation": "gold",
     "automationNote": "the Setup's Advance 2 before the roll (a warning if you Continue with squares left; it doesn't end Take Aim), the shot, then on a Tier 2 or 3 after the damage the bounce: a pick of the creatures within 2 squares of the target that it has Line of Effect to, and half of each damage type the target was dealt (rounded up) as a plain damage card on the one you pick, which applies its own Resistance, Weakness, Immunity and Guard (no riders, no Tier).",
-    "version": { "after": "@Bounce[2|half]{Ricochet}" }
+    "version": { "after": "@Bounce[2|half|tier:2]{Ricochet}" }
    }
   }
  ]

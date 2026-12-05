@@ -33,7 +33,7 @@ import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empowere
 import { squaresBetween, rangeBand } from "./move.mjs";
 import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
-import { reactionsOff } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
+import { reactionsOff, blockingEffect } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
 import { hasCore, effectRules, rulesOfKind, shortName } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
@@ -650,12 +650,9 @@ export async function useAction(actor, item, opts = {}) {
   // Canonical limit rules: blockActions (e.g. Prone/Immobilized custom action gates) & noConsumables (Sickened)
   for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
     if (r.noConsumables && it.traits.has("consumable") && refuse(`${actor.name} can't use Consumables (${shortName(fx.name)}).`)) return;
-    if (!r.blockActions?.on) continue;
-    const tr = r.blockActions.traits ?? [], bs = r.blockActions.basic ?? [], ex = r.blockActions.exceptBasic ?? [];
-    const hit = (tr.length && tr.some(t => it.traits.has(t))) || (bs.length && bs.includes(basicKey));
-    const allowed = ex.includes(basicKey) || ex.includes(item.name);
-    if (hit && !allowed && refuse(`${actor.name} can't use ${item.name} (${shortName(fx.name)}).`)) return;
   }
+  { const fx = blockingEffect(actor, { traits: it.traits, basicKey, name: item.name, freq: it.frequency });   // E1: a trait, a Basic Action or a Frequency
+    if (fx && refuse(`${actor.name} can't use ${item.name} (${shortName(fx.name)}).`)) return; }
   if ((basicKey === "rally" && (s.atZero || actor.statuses?.has?.("unconscious"))) && refuse(`${actor.name} can't use Steel Yourself while Down or Unconscious.`)) return;
   if (basicKey === "interact") await offerWake(actor, [...game.user.targets]);   // v0.0.176: waking an Unconscious creature (not one that is Down)
   // Setup: what happens before the dice are rolled. Its movement is made first, so the range, cover and Engaged of the roll come from where the creature ends.

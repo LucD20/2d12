@@ -406,6 +406,7 @@ export function effectPolarity(effect) {
       case "value":
         if (r.stat === "rally" || r.stat === "uses" || r.stat === "guard") buff++;
         else if (r.stat === "resist") { if (r.rw === "weak") debuff++; else buff++; }
+        else if (r.stat === "attribute") { if ((Number(r.val) || 0) < 0) debuff++; else buff++; }   // E2: Riled, Winded
         else if (r.stat === "defense" || r.stat === "speed") {
           const n = Number(r.val);
           if (r.mode === "set" && r.stat === "speed") {

@@ -3,6 +3,7 @@ import { evalExpr } from "./refs.mjs";
 import { classModifiers, classTrack } from "./modifiers.mjs";
 
 import { applySpeedMods } from "./speedmods.mjs";
+import { applyAttrDeltas, attrMods } from "./attrmods.mjs";   // E2: Riled, Winded
 import { rankAp, rankReactionAp } from "./npcbudget.mjs";
 import { NPC_RANKS, NPC_ROLES, RATING_LABELS, rankOf, cvParts, computedCv, npcCvOf } from "./npcnumbers.mjs";
 import { MINION_TICKS, minionState } from "./roundrules.mjs";   // the Bestiary's rebuild (2026-11-25): a Minion's ticks   // v0.0.407: the Bestiary's Stage 0 numbers
@@ -67,7 +68,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       if (folk.system.pickTwo) for (const k of folk.system.chosen) if (k in a) a[k] += 1;
     }
     if (cls) for (const k of (cls.system.chosenAttrs?.length ? cls.system.chosenAttrs : [cls.system.chosenA, cls.system.chosenB])) if (k in a) a[k] += 1;
-    this.attributes = a;
+    this.attributesBase = a; this.attributes = applyAttrDeltas(a, attrMods(this.parent));   // E2: Riled, Winded lower them for everything they set
     this.folkName = folk?.name ?? "None";
     this.className = cls?.name ?? "None";
     this.speed = (folk?.system.speed ?? 0) + (cls?.system.speedMod ?? 0);
@@ -288,6 +289,7 @@ export class NpcData extends CharacterData {
     this.wounds = 0;
     this.reach = Math.max(1, Number(this.reachBase) || 1);   // the stat block's Reach (edited in the sidebar)
     this.steadiness = Math.max(0, Number(this.steadiness) || 0);
+    this.attributesBase = { ...(this.attributes ?? {}) }; this.attributes = applyAttrDeltas(this.attributesBase, attrMods(this.parent));   // E2: Riled, Winded (the typed numbers stay in attributesBase: the Builder)
     this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: this.strained ? 2 : 0 });   // v0.0.535: Strained, Speed −2 (minimum 1); Bloodied no longer
     // NPCs do not use the Dying and Shattered tables: at 0 HP they die with more lethal damage, or fall unconscious with more nonlethal.
     if (this.atZero) this.zeroState = this.lethal > this.nonlethal ? "Dead (more Lethal damage)" : (this.nonlethal > this.lethal ? "Unconscious (more Nonlethal damage)" : "Dead or Unconscious (the GM chooses)");

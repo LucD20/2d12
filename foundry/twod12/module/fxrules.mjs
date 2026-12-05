@@ -198,6 +198,8 @@ export const GATE_STATES = { "": "Any state", bloodied: "Bloodied", strained: "S
 export const GATE_TURN_MOVES = { "": "Any turn state", movedSinceStrike: "Moved since last Strike this turn", stayedThisTurn: "Hasn't left square this turn", alternatedStrike: "Alternated Melee / Ranged Strike" };
 
 /** v0.0.614: the gate's Target state options (the Basic Action line's State moved here). */
+/** E1: the Frequencies a `limit` rule's blockActions can name (book, Chapter 8, Staggered (X)). */
+export const BLOCK_FREQS = { round: "Round", encounter: "Encounter" };
 export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll" };
 const TARGET_CLAUSE = { bloodied: "against a Bloodied target", strained: "against a Strained target", bloodiedBefore: "against a target already Bloodied when you roll", strainedBefore: "against a target already Strained when you roll" };
 /** v0.0.614: the card line a Basic Action line rule writes into ("strained", "strainedBefore", ...): its gate's Target state. */
@@ -316,7 +318,7 @@ const DEFAULTS = {
     riders: [], pool: "any", sub: "", tag: "", msg: { on: false, to: "owners", text: "" } }),
   modact: () => ({ mode: "mastery", targetBasic: "basicWeaponAttack", lineText: "", extraD: 0, extraDTier: 3, spendAp: 0, spendPer: "encounter", spendDice: "", spendTiers: [2, 3],
     markKind: "", fromAp: 1, toAp: 0, squares: 1, weapon: "fists", gl: "loses", prop: "nonthreatening", mprop: "projectile", mval: 3, spec: "", whenUse: "always", critical: "", effects: "" }),
-  limit: () => ({ noReactions: "", blockActions: { on: false, traits: [], basic: [], exceptBasic: [] }, blockDrag: false, moveDir: "", moveHow: "difficult", allTerrainDifficult: false, passCreatures: false, noCreatureDt: false, noConsumables: false, sees: false, origin: "" }),
+  limit: () => ({ noReactions: "", blockActions: { on: false, traits: [], basic: [], exceptBasic: [], freqs: [] }, blockDrag: false, moveDir: "", moveHow: "difficult", allTerrainDifficult: false, passCreatures: false, noCreatureDt: false, noConsumables: false, sees: false, origin: "" }),
   sense: () => ({ sight: "", perceiveShift: 0, shiftWho: "enemies", shiftExcludeOrigin: true, light: { on: false, bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 } }),
   aura: () => ({ size: "2", inside: insideDefault({ carry: { on: true, self: true } }), show: true, outline: "", fill: "" }),   // v0.0.327 (PACK ZONE): per-row Who
   core: () => ({ behavior: "lowPosture" }),
@@ -360,7 +362,9 @@ export function normRule(r) {
     if (x.ign.daunted && !ic.includes("daunted")) ic.push("daunted");
     x.ign.ignoreCond = ic; x.ign.daunted = ic.includes("daunted");
   } else if (kind === "value") {
-    x.stat = ["defense", "speed", "rally", "resist", "uses", "guard"].includes(x.stat) ? x.stat : "defense"; x.mode = ["bonus", "inc", "set"].includes(x.mode) ? x.mode : "bonus";
+    x.stat = ["defense", "speed", "rally", "resist", "uses", "guard", "attribute"].includes(x.stat) ? x.stat : "defense";
+    // the Scoundrel's Foundry pass (E2; Chapter 8, Riled, Winded): the Attributes it changes; kept on the rule only for that stat
+    if (x.stat === "attribute") x.attrs = [...new Set((r?.attrs ?? []).filter(a => a in (T().attributes ?? {})))]; else delete x.attrs; x.mode = ["bonus", "inc", "set"].includes(x.mode) ? x.mode : "bonus";
     x.name = ["field", "pressure", "support"].includes(x.name) ? x.name : ""; x.which = x.which in T().defenseKinds ? x.which : "all";
     x.vs = ["any", "origin", "marked"].includes(x.vs) ? x.vs : "any"; x.val = String(x.val ?? "0");
     x.tags = [...new Set((x.tags ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
@@ -419,7 +423,9 @@ export function normRule(r) {
       on: !!x.blockActions?.on,
       traits: [...new Set((x.blockActions?.traits ?? []).filter(known))],
       basic: [...new Set((x.blockActions?.basic ?? []).map(String).filter(Boolean))],
-      exceptBasic: [...new Set((x.blockActions?.exceptBasic ?? []).map(String).filter(Boolean))]
+      exceptBasic: [...new Set((x.blockActions?.exceptBasic ?? []).map(String).filter(Boolean))],
+      // the Scoundrel's Foundry pass (E1; book, Chapter 8, Staggered (Round)): the Frequencies it blocks, a Reaction of that Frequency included
+      freqs: [...new Set((x.blockActions?.freqs ?? []).map(String).filter(f => BLOCK_FREQS[f]))]
     };
     x.blockDrag = !!x.blockDrag;
     x.moveDir = ["", "closer", "away"].includes(x.moveDir) ? x.moveDir : "";
@@ -810,6 +816,11 @@ export function sentence(rIn, ctx = {}) {
     }
     case "move": return `${moveWords(r, `⟦a:${who}⟧`)}${r.sees ? `, while they see ⟦a:${who}⟧` : ""}${gc}.`;
     case "value": {
+      if (r.stat === "attribute") {   // E2 (Chapter 8, Riled): "Mind and Appeal are 1 lower (times its value)"
+        const n = Math.trunc(Number(r.val)) || 0, names = (r.attrs ?? []).map(a => T().attributes?.[a] ?? a);
+        if (!names.length) return "Choose the Attributes below.";
+        return `${andJoin(names)} ${names.length > 1 ? "are" : "is"} ${Math.abs(n)} ${n < 0 ? "lower" : "higher"}${r.byValue ? " (times its value)" : ""}, for everything ${names.length > 1 ? "they set" : "it sets"}${gc}${esc0}.`;
+      }
       if (r.stat === "guard") return isNum(r.val) ? `Grants ⟦a:Guard ${r.val}⟧${gc}${esc0}.` : `Grants ⟦a:Guard⟧ equal to ${formulaWords(r.val)}${gc}${esc0}.`;
       if (r.stat === "uses") return `${cap(T().freqMore?.[r.freqWhich] ?? "")}${gc}${esc0}.`;
       if (r.stat === "rally") return `Each Rally Point heals ${formulaWords(r.rally)} more${r.rallyRange ? `, for this creature and its allies within ${r.rallyRange} squares` : ""}${gc}${esc0}.`;
@@ -912,7 +923,7 @@ export function sentence(rIn, ctx = {}) {
       if (r.noReactions === "all") parts.push("Can't use Reactions");
       else if (r.noReactions === "vsOrigin") parts.push(`Can't use Reactions triggered by ⟦a:${who}⟧`);
       if (r.blockActions.on) {
-        const what = [...r.blockActions.traits.map(k => `[⟦t:${traitLabel(k)}⟧]`), ...r.blockActions.basic.map(k => `⟦a:${basicLabel(k)}⟧`)];
+        const what = [...(r.blockActions.freqs ?? []).map(k => BLOCK_FREQS[k]), ...r.blockActions.traits.map(k => `[⟦t:${traitLabel(k)}⟧]`), ...r.blockActions.basic.map(k => `⟦a:${basicLabel(k)}⟧`)];
         const exc = r.blockActions.exceptBasic.length ? ` (except ${orJoin(r.blockActions.exceptBasic.map(k => `⟦a:${basicLabel(k)}⟧`))})` : "";
         parts.push(`Can't use ${what.length ? `${orJoin(what)} Actions` : "Actions"}${exc}`);
       }

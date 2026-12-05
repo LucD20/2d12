@@ -149,7 +149,7 @@ function actPane(r, m) {
 
 const DEF = () => [["all", "every Defense"], ["armor", "Armor (AD)"], ["ward", "Ward (WD)"], ["body", "Vs. Body"], ["mind", "Vs. Mind"], ["appeal", "Vs. Appeal"], ["instinct", "Vs. Instinct"], ["steadiness", "Steadiness (being moved)"]];
 function valuePane(r, m) {
-  const rows = [["Changes", seg("stat", r.stat, [["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resist", "Resistance / Weakness"], ["uses", "Frequency Uses"]], "g")]];
+  const rows = [["Changes", seg("stat", r.stat, [["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resist", "Resistance / Weakness"], ["uses", "Frequency Uses"], ["attribute", "Attributes"]], "g")]];
   if (r.stat === "defense") {
     rows.push(["Amount", `${amount("val", r.val, -4, 4)} ${sel("which", r.which, DEF(), "Which Defense")}`]);
     rows.push(["Counts as", seg("mode", r.mode, [["bonus", "A bonus"], ["inc", "An increase"], ["set", "Set to"]], "w")]);
@@ -166,6 +166,10 @@ function valuePane(r, m) {
     rows.push(["Minimum", `${text("min", r.min === "" ? "" : String(r.min), "none", "dice")} <span class="fr-m">squares (optional floor)</span>`]);
     rows.push(["Only", tog("sees", r.sees, "While they see the origin")]);
     if (r.sees) rows.push(["Origin", originChip(m, "origin", r.origin)]);
+  } else if (r.stat === "attribute") {   // E2: Riled, Winded
+    rows.push(["Attributes", chipRow("attrs", r.attrs ?? [], Object.entries(TWOD12.attributes), "+ Attribute")]);
+    rows.push(["Amount", amount("val", r.val, -4, 4, "-1")]);
+    rows.push(["Options", tog("byValue", r.byValue, "Times the condition's value")]);
   } else if (r.stat === "guard") {
     rows.push(["Guard", `${amount("val", r.val, 1, 30, "2 + @origin.pow")}${fhelp()}`]);
   } else if (r.stat === "rally") {
@@ -348,7 +352,8 @@ function limitPane(r, m) {
     (r.moveDir || r.noReactions === "vsOrigin" || r.sees) ? ["Origin", originChip(m, "origin", r.origin)] : null,
     ["Items", tog("noConsumables", r.noConsumables, "Can't use consumables")]
   ];
-  const blockPart = part("blockActions", r.blockActions.on, "Blocks Actions", r.blockActions.on ? (r.blockActions.traits.length || r.blockActions.basic.length ? "active" : "all") : "off", grid([
+  const blockPart = part("blockActions", r.blockActions.on, "Blocks Actions", r.blockActions.on ? (r.blockActions.traits.length || r.blockActions.basic.length || r.blockActions.freqs?.length ? "active" : "all") : "off", grid([
+    ["Frequencies", chipRow("blockActions.freqs", r.blockActions.freqs, Object.entries(R.BLOCK_FREQS), "+ Frequency")],
     ["Traits", chipRow("blockActions.traits", r.blockActions.traits, traitOpts, "+ trait")],
     ["Basic Actions", chipRow("blockActions.basic", r.blockActions.basic, BASIC_OPTS.slice(1), "+ Basic Action")],
     ["Except", chipRow("blockActions.exceptBasic", r.blockActions.exceptBasic, BASIC_OPTS.slice(1), "+ exception")]

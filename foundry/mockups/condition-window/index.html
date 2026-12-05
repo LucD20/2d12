@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condition Window</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* A mockup: the system doesn't load this file. The two blocks below copy the system's --ui-* tokens (twod12/styles/tokens.css);
+   every rule after them uses the tokens only. */
+.theme-dark {
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e; --ui-border: #56432c;
+  --ui-hairline: rgba(168,133,64,.28); --ui-rule-gold: #a88540; --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #98866c; --ui-gold: #d1ad62;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-ink: #f5ecd8; --ui-btn-secondary-border: #665036; --ui-hover: rgba(239,230,213,.06);
+  --ui-bane: #e0968f; --ui-radius-sm: 2px; --mock-shadow: rgba(0,0,0,.45);
+  color-scheme: dark;
+}
+.theme-light {
+  --ui-bg: #e8ddc6; --ui-panel: #f4ebd8; --ui-panel-2: #e7d9ba; --ui-band: #dacaa1; --ui-border: #9c814c;
+  --ui-hairline: rgba(125,91,31,.28); --ui-rule-gold: #78571e; --ui-ink: #24190f; --ui-mute: #594631; --ui-faint: #715c44; --ui-gold: #735016;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-ink: #f7f0e0; --ui-btn-secondary-border: #8c703c; --ui-hover: rgba(36,25,15,.06);
+  --ui-bane: #852b25; --ui-radius-sm: 2px; --mock-shadow: rgba(0,0,0,.25);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 24px 60px; background: var(--ui-bg); color: var(--ui-ink); font: 15px/1.45 "Source Sans 3", system-ui, sans-serif; }
+.page-h, .opt, .after { max-width: 1680px; margin: 0 auto; }
+.page-h h1 { margin: 0 0 6px; font: 700 30px/1.15 "Source Serif 4", Georgia, serif; }
+.page-h p { margin: 0 0 8px; max-width: 92ch; color: var(--ui-mute); }
+.page-h p b { color: var(--ui-ink); font-weight: 600; }
+.opt, .after { margin-top: 34px; }
+.opt > h2, .after > h2 { margin: 0; font: 700 19px/1.2 "Source Sans 3", sans-serif; padding-bottom: 6px; border-bottom: 1px solid var(--ui-rule-gold); }
+.opt > h2 span { font-weight: 400; color: var(--ui-mute); }
+.opt > .note, .after > .note { margin: 8px 0 16px; color: var(--ui-mute); max-width: 92ch; }
+.row { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 22px 24px; align-items: start; }
+.cap { margin: 0 0 6px; font-size: 13px; color: var(--ui-faint); }
+.light-strip { margin-top: 22px; padding: 14px 16px 18px; background: var(--ui-bg); border: 1px solid var(--ui-border); width: fit-content; max-width: 100%; }
+
+/* The Foundry window around the compact pick window (pickwindow.mjs, compact) */
+.win { width: 400px; max-width: 100%; border: 1px solid var(--ui-border); background: var(--ui-panel); color: var(--ui-ink); box-shadow: 0 6px 22px var(--mock-shadow); font-size: 14px; line-height: 1.4; }
+.win-bar { display: flex; justify-content: space-between; align-items: center; height: 30px; padding: 0 10px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-border); font-size: 13px; color: var(--ui-mute); }
+.win-bar span:last-child { font-size: 15px; }
+.cw-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--ui-band); border-top: 1px solid var(--ui-rule-gold); border-bottom: 1px solid var(--ui-border); }
+.cw-head svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--ui-gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cw-head h3 { margin: 0; font: 600 20px/1.1 "Source Serif 4", Georgia, serif; font-variant: small-caps; letter-spacing: .04em; }
+.cw-head small { font: 400 14px "Source Sans 3", sans-serif; font-variant: normal; letter-spacing: 0; color: var(--ui-mute); margin-left: 6px; }
+.cw-body { padding: 10px 12px 12px; }
+.cw-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; background: var(--ui-panel-2); border-top: 1px solid var(--ui-rule-gold); }
+.cw-msg { color: var(--ui-mute); font-size: 13.5px; min-width: 0; font-variant-numeric: tabular-nums; }
+.cw-btns { display: flex; gap: 6px; flex: none; }
+.btn { height: 28px; padding: 0 14px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-ink); font: 600 14px "Source Sans 3", sans-serif; cursor: pointer; }
+.btn:hover { background: var(--ui-hover); }
+.btn.primary { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+input, select { font: 600 14px "Source Sans 3", sans-serif; color: var(--ui-ink); background: var(--ui-panel-2); border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); height: 28px; padding: 0 7px; }
+select option, select optgroup { color: var(--ui-ink); background: var(--ui-panel); }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 1px; }
+input[type="number"] { width: 3.4em; }
+.how { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--ui-hairline); color: var(--ui-mute); font-size: 13.5px; line-height: 1.4; }
+.how .next { display: block; margin-top: 3px; color: var(--ui-ink); }
+
+/* A: the sentence (the Lingering window's .bw-sent) */
+.a-sent { margin: 0; font-size: 15px; line-height: 2.2; }
+.a-sent b { font-weight: 600; }
+.a-sent .nw { white-space: nowrap; }
+.a-sent input, .a-sent select { height: 26px; font-size: 15px; border: 0; border-bottom: 1px solid var(--ui-rule-gold); border-radius: 0; padding: 0 5px; vertical-align: baseline; }
+.a-sent .later { white-space: nowrap; border-bottom: 1px dashed var(--ui-rule-gold); color: var(--ui-mute); padding: 0 2px 1px; }
+
+/* B: the labeled grid */
+.b-lines { margin: -10px -12px -12px; }
+.b-line { display: grid; grid-template-columns: 4.6rem 1fr; align-items: center; gap: 10px; padding: 7px 12px; }
+.b-line + .b-line { border-top: 1px solid var(--ui-hairline); }
+.b-line > label, .b-line > .lab { font-weight: 600; }
+.b-line .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; }
+.b-line .later { color: var(--ui-mute); }
+.b-how { margin: 0; padding: 7px 12px 9px; border-top: 1px solid var(--ui-hairline); color: var(--ui-mute); font-size: 13.5px; }
+.b-how .next { display: block; margin-top: 3px; color: var(--ui-ink); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { min-height: 28px; padding: 0 9px; border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-ink); font: 400 14px "Source Sans 3", sans-serif; cursor: pointer; white-space: nowrap; }
+.seg button:hover { background: var(--ui-hover); }
+.seg button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 600; }
+
+/* The bar at the bottom of the map (pickbar.mjs), as it is today */
+.bar { display: flex; align-items: center; gap: 10px; width: min(760px, 100%); padding: 7px 12px; background: var(--ui-panel); border: 1px solid var(--ui-border); border-top-color: var(--ui-rule-gold); font-size: 14px; box-shadow: 0 6px 22px var(--mock-shadow); }
+.bar svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--ui-gold); stroke-width: 2; stroke-linecap: round; }
+.bar .txt { flex: 1 1 auto; min-width: 0; }
+.bar .txt b { font-weight: 600; }
+.bar .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.bar .opts .btn { height: 26px; padding: 0 10px; font-weight: 400; font-size: 13px; }
+</style>
+</head>
+<body class="theme-dark">
+<header class="page-h">
+  <h1>Condition window</h1>
+  <p>The small window that opens when a condition the creature <b>doesn't have yet</b> is clicked on a token's status palette. It asks only what that condition needs: a value (a valued condition), a duration, a type (Staggered), then Apply. Four conditions, each in two layouts; the windows are live (type or click, the text follows). Lingering keeps its own window.</p>
+  <p><b>Recommended: A, the sentence.</b> It is the Lingering window Lucas picked, so the two windows a GM meets from the same palette read the same way; what is read is the condition as the book writes it ("Vulnerable 2 until EoT", "Staggered (Reactions)", "Provoked 1 by …"), so nothing has to be put together from labels; the origin fits as one more blank of the sentence; and it is the shorter window (one or two lines of sentence, whatever the condition). B's one gain: the duration is one click (four buttons) where A's list is two.</p>
+  <p>Not drawn: clicking a condition the creature <b>already has</b> opens no window and raises its value by 1, as today (a condition with no value does nothing more). A second Staggered that names something else is a separate condition (the book: "Staggered (Reactions, Round)"), so clicking Staggered on a Staggered creature would open the window again for the other type: a question for Lucas, see the report.</p>
+</header>
+
+<section class="opt"><h2>A. The sentence <span>(recommended)</span></h2>
+  <p class="note">One sentence with the inputs as its blanks, on the Lingering window's frame. Under a hairline, one quiet line says in the book's words when it ends; the footer keeps the book's shorthand. "for … rounds" shows its number only when chosen.</p>
+  <div class="row">
+    <div><p class="cap">Vulnerable (a value)</p><div class="win theme-dark" data-alt="A" data-c="vulnerable" data-st='{"v":1,"dur":"eot"}'></div></div>
+    <div><p class="cap">Staggered (a type: Reactions, a Frequency, or a trait)</p><div class="win theme-dark" data-alt="A" data-c="staggered" data-st='{"dur":"eot","type":"reactions"}'></div></div>
+    <div><p class="cap">Prone (no value: the duration only)</p><div class="win theme-dark" data-alt="A" data-c="prone" data-st='{"dur":"own"}'></div></div>
+    <div><p class="cap">Provoked (a value and an origin)</p><div class="win theme-dark" data-alt="A" data-c="provoked" data-st='{"v":1,"dur":"rounds","n":1}'></div></div>
+  </div>
+  <div class="light-strip theme-light"><div class="row" style="grid-template-columns: repeat(2, 400px);">
+    <div><p class="cap">Light: Vulnerable 3, Fading</p><div class="win theme-light" data-alt="A" data-c="vulnerable" data-st='{"v":3,"dur":"fading"}'></div></div>
+    <div><p class="cap">Light: Staggered, a trait, for 2 rounds</p><div class="win theme-light" data-alt="A" data-c="staggered" data-st='{"dur":"rounds","n":2,"type":"t:Spell"}'></div></div>
+  </div></div>
+</section>
+
+<section class="opt"><h2>B. The labeled grid</h2>
+  <p class="note">One ruled line per input, the label at the left; the duration and the type are rows of buttons (the one chosen is filled). The same quiet line and the same footer. Taller, and its height changes with the condition (two to four lines).</p>
+  <div class="row">
+    <div><p class="cap">Vulnerable</p><div class="win theme-dark" data-alt="B" data-c="vulnerable" data-st='{"v":1,"dur":"eot"}'></div></div>
+    <div><p class="cap">Staggered</p><div class="win theme-dark" data-alt="B" data-c="staggered" data-st='{"dur":"eot","type":"reactions"}'></div></div>
+    <div><p class="cap">Prone</p><div class="win theme-dark" data-alt="B" data-c="prone" data-st='{"dur":"own"}'></div></div>
+    <div><p class="cap">Provoked</p><div class="win theme-dark" data-alt="B" data-c="provoked" data-st='{"v":1,"dur":"rounds","n":1}'></div></div>
+  </div>
+  <div class="light-strip theme-light"><div class="row" style="grid-template-columns: repeat(2, 400px);">
+    <div><p class="cap">Light: Vulnerable 3, Fading</p><div class="win theme-light" data-alt="B" data-c="vulnerable" data-st='{"v":3,"dur":"fading"}'></div></div>
+    <div><p class="cap">Light: Staggered, a trait, for 2 rounds</p><div class="win theme-light" data-alt="B" data-c="staggered" data-st='{"dur":"rounds","n":2,"type":"t:Spell"}'></div></div>
+  </div></div>
+</section>
+
+<section class="after"><h2>After Apply, a condition with an origin</h2>
+  <p class="note">Provoked by, Daunted of and Grabbed (held by) keep today's flow: the window closes and the bar at the bottom of the map asks for the origin's token (a click on the map or on a name). Cancel there applies nothing. The bar is today's; its text would take the value and the duration just chosen (drawn here) and read "by whom" for Provoked (today it falls back to "from whom").</p>
+  <div class="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
+    <span class="txt"><b>Provoked 1</b> on Brakka (1 round): by whom?</span>
+    <span class="opts"><button class="btn" type="button">Durgan</button><button class="btn" type="button">Kaela</button><button class="btn" type="button">Orc Warrior</button><button class="btn" type="button">Cancel</button></span></div>
+</section>
+
+<script>
+const NAME = "Brakka";
+const ICON = {
+  vulnerable: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
+  staggered: '<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
+  prone: '<path d="M12 4v10M8 10l4 4 4-4M4 20h16"/>',
+  provoked: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M12 8v3.5M12 13.8v.2"/>'
+};
+// own: the condition's own end, where the book gives one (Prone lasts until you Stand)
+const CONDS = {
+  vulnerable: { name: "Vulnerable", valued: true },
+  staggered: { name: "Staggered", type: true },
+  prone: { name: "Prone", own: { opt: "until it Stands", short: "Until it Stands", how: `Ends when ${NAME} Stands.` } },
+  provoked: { name: "Provoked", valued: true, origin: { word: "by", blank: "a creature, clicked next", next: `Next: click the creature that provoked ${NAME}.` } }
+};
+const TRAITS = ["Spell", "Strike", "Move", "Weapon", "Power", "Save", "Area"];
+const TYPES = { reactions: ["Reactions", "Can't use Reactions."], round: ["Round", "Can't use its Round Actions (a Reaction whose Frequency is Round included)."], encounter: ["Encounter", "Can't use its Encounter Actions."] };
+const typeWord = t => (t.startsWith("t:") ? `[${t.slice(2)}]` : TYPES[t][0]);
+const typeHow = t => (t.startsWith("t:") ? `Can't use its [${t.slice(2)}] Actions.` : TYPES[t][1]);
+const num = (x, d = 1) => Math.max(1, Math.trunc(Number(x)) || d);
+const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const durShort = (c, st) => ({ eot: "EoT", eoe: "EoE", fading: "Fading", rounds: pl(st.n, "round"), own: "" }[st.dur]);
+function durHow(c, st) {
+  if (st.dur === "own") return c.own.how;
+  if (st.dur === "eot") return `Ends at the end of ${NAME}'s turn: this one if it is ${NAME}'s turn, else its next.`;
+  if (st.dur === "eoe") return "Ends when the encounter ends.";
+  if (st.dur === "rounds") return `Lasts ${pl(st.n, "round")}, counted at the end of this initiative slot; this turn's end doesn't count.`;
+  const seq = []; for (let v = st.v; v >= 1 && seq.length < 4; v--) seq.push(v);
+  return `Counts down each round: ${seq.join(", then ")}${st.v > 4 ? ", …" : ""}, then it ends.`;
+}
+const shorthand = (c, st) => {
+  const d = durShort(c, st);
+  return `${c.name}${c.valued ? ` ${st.v}` : ""}${c.type ? ` (${typeWord(st.type)})` : ""}${c.origin ? ` ${c.origin.word} …` : ""}${d ? ` (${d})` : ""}`;
+};
+const how = (c, st) => `${c.type ? typeHow(st.type) + " " : ""}${durHow(c, st)}${c.origin ? `<span class="next">${c.origin.next}</span>` : ""}`;
+const durs = c => [...(c.own ? [["own", c.own.opt, c.own.short]] : []), ["eot", "until EoT", "EoT"], ["eoe", "until EoE", "EoE"], ...(c.valued ? [["fading", "Fading", "Fading"]] : []), ["rounds", "for … rounds", "Rounds"]];
+const opt = (k, l, now) => `<option value="${k}"${k === now ? " selected" : ""}>${l}</option>`;
+const typeOpts = st => `${opt("reactions", "Reactions", st.type)}<optgroup label="A Frequency">${opt("round", "Round", st.type)}${opt("encounter", "Encounter", st.type)}</optgroup><optgroup label="A trait">${TRAITS.map(t => opt(`t:${t}`, `[${t}]`, st.type)).join("")}</optgroup>`;
+const traitSel = st => `<select data-field="trait" aria-label="Trait">${TRAITS.map(t => opt(`t:${t}`, `[${t}]`, st.type)).join("")}</select>`;
+const valIn = st => `<input type="number" min="1" data-field="v" value="${st.v}" aria-label="Value">`;
+const nIn = st => `<input type="number" min="1" data-field="n" value="${st.n}" aria-label="Rounds">`;
+const seg = (row, opts, now) => `<div class="seg">${opts.map(([k, l]) => `<button type="button" data-row="${row}" data-k="${k}" aria-pressed="${k === now}">${l}</button>`).join("")}</div>`;
+const frame = (key, c, body) => `<div class="win-bar"><span>${c.name}: ${NAME}</span><span aria-hidden="true">&times;</span></div>
+  <div class="cw-head"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[key]}</svg><h3>${c.name} <small>${NAME}</small></h3></div>
+  <div class="cw-body">${body}</div>
+  <div class="cw-foot"><span class="cw-msg" data-out="msg"></span><span class="cw-btns"><button type="button" class="btn">Cancel</button><button type="button" class="btn primary">Apply</button></span></div>`;
+
+const BUILD = {
+  A: (key, c, st) => frame(key, c, `<p class="a-sent">${NAME} is <b>${c.name}</b>${c.valued ? ` ${valIn(st)}` : ""}${c.type ? ` <span class="nw">(<select data-field="type" aria-label="What it can't use">${typeOpts(st)}</select>)</span>` : ""}${c.origin ? ` ${c.origin.word} <span class="later">${c.origin.blank}</span>` : ""} <span class="nw"><select data-field="dur" aria-label="Duration"${st.dur === "rounds" ? ' style="width:3.6em"' : ""}>${durs(c).map(([k, l]) => opt(k, k === "rounds" && st.dur === "rounds" ? "for" : l, st.dur)).join("")}</select>${st.dur === "rounds" ? ` ${nIn(st)} <span data-out="rw"></span>` : ""}.</span></p>
+    <p class="how" data-out="how"></p>`),
+  B: (key, c, st) => frame(key, c, `<div class="b-lines">
+      ${c.valued ? `<div class="b-line"><label>Value</label><div class="ctl">${valIn(st)}</div></div>` : ""}
+      ${c.type ? `<div class="b-line"><span class="lab">Can't use</span><div class="ctl">${seg("type", [["reactions", "Reactions"], ["round", "Round"], ["encounter", "Encounter"], ["trait", "A trait"]], st.type.startsWith("t:") ? "trait" : st.type)}${st.type.startsWith("t:") ? traitSel(st) : ""}</div></div>` : ""}
+      ${c.origin ? `<div class="b-line"><span class="lab" style="text-transform:capitalize">${c.origin.word}</span><div class="ctl later">${c.origin.blank}</div></div>` : ""}
+      <div class="b-line"><span class="lab">Duration</span><div class="ctl">${seg("dur", durs(c).map(([k, , s]) => [k, s]), st.dur)}${st.dur === "rounds" ? nIn(st) : ""}</div></div>
+      <p class="b-how" data-out="how"></p>
+    </div>`)
+};
+
+function refresh(win, c, st) {
+  const set = (k, html) => win.querySelectorAll(`[data-out="${k}"]`).forEach(e => { e.innerHTML = html; });
+  set("msg", shorthand(c, st)); set("how", how(c, st)); set("rw", st.n === 1 ? "round" : "rounds");
+}
+document.querySelectorAll(".win[data-alt]").forEach(win => {
+  const key = win.dataset.c, c = CONDS[key];
+  const st = { v: 1, n: 2, dur: "eot", type: "reactions", ...JSON.parse(win.dataset.st) };
+  const draw = () => { win.innerHTML = BUILD[win.dataset.alt](key, c, st); refresh(win, c, st); };
+  const onField = ev => {
+    const f = ev.target.closest("[data-field]"); if (!f) return;
+    const k = f.dataset.field;
+    if (k === "v" || k === "n") { if (ev.type === "change") f.value = num(f.value, st[k]); st[k] = num(f.value, st[k]); return refresh(win, c, st); }
+    if (k === "trait") st.type = f.value; else st[k] = f.value;
+    if (k === "dur") draw(); else refresh(win, c, st);
+  };
+  win.addEventListener("input", onField); win.addEventListener("change", onField);
+  win.addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-row]"); if (!b) return;
+    if (b.dataset.row === "type") st.type = b.dataset.k === "trait" ? (st.type.startsWith("t:") ? st.type : "t:Spell") : b.dataset.k; else st[b.dataset.row] = b.dataset.k;
+    draw();
+  });
+  draw();
+});
+</script>
+</body>
+</html>

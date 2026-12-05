@@ -37,6 +37,20 @@ export function reactionsOffVs(actor, targetUuid) {
   return rulesOfKind(actor, "limit").some(x => x.rule.noReactions === "vsOrigin" && x.origin === targetUuid);
 }
 
+/**
+ * The Scoundrel's Foundry pass (E1): the Effect whose `limit` rule blocks this use, or null. A use is { traits (a Set), basicKey, name, freq }:
+ * blocked by one of its traits, its Basic Action or its Frequency (Staggered (Round): a Round Reaction too), unless the rule excepts it.
+ */
+export function blockingEffect(actor, { traits = new Set(), basicKey = "", name = "", freq = "" } = {}) {
+  for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
+    const b = r.blockActions;
+    if (!b?.on) continue;
+    const hit = (b.traits?.length && b.traits.some(t => traits.has?.(t))) || (b.basic?.length && b.basic.includes(basicKey)) || (b.freqs?.length && b.freqs.includes(freq));
+    if (hit && !((b.exceptBasic ?? []).includes(basicKey) || (b.exceptBasic ?? []).includes(name))) return fx;
+  }
+  return null;
+}
+
 /** Bleed's pool: the one it writes, else Vigor for Body / Instinct and Resolve for Mind / Appeal (both kinds: Vigor). */
 export function bleedPool(pool, attrs = []) {
   if (pool === "B" || pool === "M") return pool;

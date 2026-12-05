@@ -8,7 +8,7 @@
 // The moments are settings of each Reaction (Moment, Within, You too, Used on): no code here names a card.
 // v0.0.275 (pack RX-2, Lucas's design): the message is a stack card (faces, "pick one" groups, slabs in their map colors), a map overlay shows
 // it while it is open (rxoverlay.mjs), and once resolved the same message is edited in place into one line that unfolds (a snapshot, the frozen stack).
-import { reactionsOff, reactionsOffVs } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
+import { reactionsOff, reactionsOffVs, blockingEffect } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
 import { tokenDistance } from "./light.mjs";
 import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you threaten" (Opportunity Attack)
 import { isFaded } from "./usage.mjs";
@@ -318,6 +318,8 @@ export async function blockedWhy(actor, item, { downOk = false } = {}) {
   if (f?.faded) return f.why || "spent";
   if (isDown(actor) && !downOk) return "Down";
   if (reactionsOff(actor)) return "Staggered: no Reactions";   // v0.0.314 (pack AU; book, Ch. 8): the Reaction Point waits
+  { const fx = blockingEffect(actor, { traits: item.system?.traits ?? new Set(), name: item.name, freq: item.system?.frequency ?? "" });   // E1: Staggered (Round) blocks a Round Reaction
+    if (fx) return `${fx.name}: can't use it`; }
   try {
     const C = await import("./combat.mjs"), c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;
     if (c) {

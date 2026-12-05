@@ -1,0 +1,20 @@
+--- E1: a limit rule blocks a Frequency
+normalized freqs (unknown and repeated dropped): ["round"]
+sentence: Can't use Round Actions.
+a Round Action: Staggered (Round) | a Round Reaction (Take the Opening): Staggered (Round) | an At-will Action: free | an Encounter Action: free
+Staggered ([Spell]): a [Spell] Action: Staggered ([Spell]) | a [Weapon] Action: free
+its polarity: debuff
+the readers: on use true | the Reactions prompt true
+the editor offers Frequencies: true
+--- E2: a value rule changes Attributes
+normalized: attribute ["mind","appeal"] -1 true | another stat keeps no attrs: false
+sentence: Mind and Appeal are 1 lower (times its value), for everything they set.
+Winded's: Body and Instinct are 1 lower (times its value), for everything they set.
+its changes: [["Riled 2",["mind","appeal"],-2],["Winded 1",["body","instinct"],-1]]
+Attributes +1/+2/0/+1 become: {"body":0,"mind":0,"appeal":-2,"instinct":0}
+polarity: Riled harmful debuff
+read where the Attributes are worked out: PC true | NPC true | the Builder shows the typed ones true
+the editor offers Attributes: true
+--- a card's Effect after the roll: every landed Tier
+ccdamage: true | damage.mjs (the several-creature card): true
+the cards that name Tier 2 or 3 say so: Rime Strike 2 | Ricochet true
