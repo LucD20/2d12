@@ -1,23 +1,15 @@
 {
  "groups": [
   {
-   "name": "Characters and sheets",
+   "name": "Hiding",
    "items": [
     {
-     "id": "sheet-dark",
-     "v": "v0.0.676",
-     "title": "The sheets open dark",
-     "do": "In a new world with Interface and Applications on Dark, open **Aveline (level 1)**'s sheet and the **Orc Warrior**'s; then open the console (F12).",
-     "expect": "Both sheets dark from the first frame. If the console shows a line \"twod12 | theme: … came drawn light; set to dark\", paste it (it says where the light came from). If a sheet is still light, paste the text `await game.twod12.themeInfo()` prints.",
-     "rev": 4
-    },
-    {
-     "id": "folk-sheet-edit",
-     "v": "v0.0.676",
-     "title": "Editing a Folk",
-     "do": "Import the **Human** to the Items directory and open it; press Edit. Uncheck and check \"+1 to two different Attributes you choose\" and the Health choice; set Steadiness to −1 and Vigor to 4; press Done.",
-     "expect": "Each choice is a small bronze square on the same line as its words (not above them), checked with its whole sentence beside it (a click on the words toggles it too). The number fields are as wide as two digits, not big boxes. The values are kept after Done; read mode reads \"+1 to two different Attributes you choose\" and \"+3 to your Vigor or your Resolve, +2 to the other\". Both of Foundry's color schemes are readable.",
-     "rev": 3
+     "id": "senses-look",
+     "v": "v0.0.677",
+     "title": "A sense's look on the map",
+     "do": "In a new world with a dark scene (Global Illumination off, or a Darkness region), give the **Orc Warrior** three senses on its Senses: Tremorsense 6 (Gives Clear, Needs Same ground), Heat Sense 4 (Gives Obscured, Needs Heat), Blindsense 2 (Gives Hidden, Needs Nothing). Put **Durgan (level 1)** in the dark 5 squares from it, then 3, then next to it; look from the Orc's view each time (select the Orc as the GM with token vision on). Then set Durgan's movement to Fly.",
+     "expect": "At 5 squares Durgan shows as pink waves (Tremorsense); at 3 and next to it still the pink waves (the first sense that reaches him gives the look). Flying, the waves go (only Hearing's white ripple, in a combat). With only the Heat Sense on the Orc, Durgan glows orange within 4 squares; with only Blindsense, a pale blue outline within 2. A creature the Orc sees by light shows plain.",
+     "rev": 1
     }
    ]
   }

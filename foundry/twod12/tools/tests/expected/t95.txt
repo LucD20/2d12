@@ -49,7 +49,7 @@ after it: Global Illumination is on | by any sight mode the hero sees the goblin
 the goblin out of the combat: the ripple is gone too: false
 --- lightInfo
 the line to copy starts: twod12 | light {"sightGate":["basicSight","lightPerception",... | the notice: Foundry's sight (basicSight, lightPerception, seeInvisibility) follows the rules of Light; 1 region ...
-{"sightGate":["basicSight","lightPerception","seeInvisibility"],"detectionModes":{"basicSight":0,"lightPerception":0,"seeInvisibility":0,"feelTremor":1,"hearing":1},"sceneDarkness":0,"globalLight":true,"foundryHasDarknessAt":false,"darknessRegions":[{"region":"Darkness","type":"adjustDarknessLevel","disabled":false,"system":{"mode":0,"modifier":1}}]}
+{"sightGate":["basicSight","lightPerception","seeInvisibility"],"detectionModes":{"basicSight":0,"lightPerception":0,"seeInvisibility":0,"feelTremor":1,"hearing":1,"twod12Ground":3,"twod12Heat":3,"twod12Sense":3},"sceneDarkness":0,"globalLight":true,"foundryHasDarknessAt":false,"darknessRegions":[{"region":"Darkness","type":"adjustDarknessLevel","disabled":false,"system":{"mode":0,"modifier":1}}]}
 the tokens listed (the characters when none is controlled): t23 Bright | sight {"enabled":true,"range":0,"visionMode":"basic"} | detection basicSight:0, hearing:-
 a controlled token is listed whoever it is: t25 darkness 0.5 via regions adjusted by [{"region":"Gloom","mode":2,"modifier":0.5}]
 --- the detection modes of a token (lightInfo failed on a shape that is not an array)

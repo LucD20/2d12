@@ -103,6 +103,17 @@ export function registerSenses() {
       }
     }
     CONFIG.Canvas.detectionModes[MODE_ID] = new HearingMode({ id: MODE_ID, label: "Hearing (Hidden)", type: Base.DETECTION_TYPES?.SOUND ?? 1, walls: false });
+    // v0.0.677: the senses' looks on the map (SENSE_MODES)
+    const Glow = foundry.canvas?.rendering?.filters?.GlowOverlayFilter ?? globalThis.GlowOverlayFilter;
+    for (const m of SENSE_MODES) {
+      class SenseMode extends Base {
+        static getDetectionFilter() {
+          return this._detectionFilter ??= (m.look.filter === "glow" && Glow ? Glow.create({ glowColor: m.look.color }) : Outline.create({ outlineColor: m.look.color, knockout: true, wave: !!m.look.wave }));
+        }
+        _canDetect(visionSource, target) { return senseModeDetects(m.needs, visionSource?.object, target); }
+      }
+      CONFIG.Canvas.detectionModes[m.id] = new SenseMode({ id: m.id, label: m.label, type: Base.DETECTION_TYPES?.[m.type] ?? 3, walls: false });
+    }
   } catch (e) { console.warn("twod12 | could not register the Hearing detection mode", e); }
   registerSightGate();      // what Foundry shows as seen follows the rules of Light
   registerSightRefresh();   // and it is refreshed when a region, the combat, a status or the Senses change
@@ -129,8 +140,14 @@ export function hearingOnPrepare() {
     const r = inner.apply(this, args);
     try {
       if (["character", "npc"].includes(this.actor?.type)) {
-        const raw = this.detectionModes, w = withMode(raw, MODE_ID);
-        if (w.changed) { if (Array.isArray(raw)) raw.push(w.value.at(-1)); else if (raw && typeof raw === "object" && !raw.contents) raw[MODE_ID] = w.value[MODE_ID]; else this.detectionModes = w.value; }
+        // v0.0.677: the senses' modes too, put before Hearing (the first mode that detects gives the look: Tremorsense's waves before Hearing's)
+        for (const id of [...SENSE_MODES.map(m => m.id), MODE_ID]) {
+          const raw = this.detectionModes, w = withMode(raw, id);
+          if (!w.changed) continue;
+          if (Array.isArray(raw)) { const at = id === MODE_ID ? -1 : raw.findIndex(m => m?.id === MODE_ID); const e = w.value.at(-1); if (at < 0) raw.push(e); else raw.splice(at, 0, e); }
+          else if (raw && typeof raw === "object" && !raw.contents) raw[id] = w.value[id];
+          else this.detectionModes = w.value;
+        }
       }
     } catch (e) { /* the stored modes stay */ }
     return r;
@@ -250,16 +267,7 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
   }
   if (hears(observer, target)) options.push(["hidden", "Hearing"]);
   else if (t?.statuses?.has?.("hidden")) options.push(["hidden", "the GM's Hidden status"]);   // the GM says it is heard
-  if (observer && target) {
-    const dist = tokenDistance(observer, target);
-    for (const s of os.list ?? []) {
-      if (!s?.name || !RANK[s.gives] || dist > (Number(s.range) || 0)) continue;
-      if (s.needs === "heat" && t?.system?.senses?.noHeat) continue;
-      if (s.needs === "ground" && !onSameGround(groundOf(observer), groundOf(target))) continue;   // v0.0.669: "your ground" (Rules Every Sense Follows)
-      if (s.needs === "ground" && thickWallBetween(observer, target)) continue;   // v0.0.525 (B3-077): Tremorsense, no thick wall between
-      options.push([s.gives, `${s.name} (${s.range} sq.)`]);
-    }
-  }
+  for (const s of sensesReaching(observer, target)) options.push([s.gives, `${s.name} (${s.range} sq.)`]);
   let best = options.reduce((a, c) => (!a || RANK[c[0]] > RANK[a[0]] ? c : a), null) ?? ["unsensed", "no sense reaches it"];
   // v0.0.525 (the cleanup audit, B2-030; book, Point Out: "Unsensed becomes Hidden, whatever the reason"): an ally's Point Out makes this observer
   // perceive the target as Hidden at least, while the target stays in the square it was pointed out in (hide.mjs pointOut)
@@ -289,6 +297,46 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
   // v0.0.513 (the Hide package; book, Chapter 3, Hiding): Hidden or Unsensed from Hide, against this observer only; the worse of it and the senses
   if (!noHide && observer?.document?.id) { const hs = t?.getFlag?.("twod12", "hide")?.[observer.document.id]; if ((hs === "hidden" || hs === "unsensed") && RANK[hs] < RANK[best[0]]) best = [hs, `${CAP[hs]} (Hide)`]; }
   return { level: best[0], why: best[1], name: CAP[best[0]] };
+}
+
+/**
+ * The observer's other senses (its Senses list) that reach this target: within range, and their condition met (Heat: the target has heat;
+ * Same ground: on the observer's ground with no thick wall between). v0.0.677: also read by the senses' detection modes (the map's look).
+ */
+export function sensesReaching(observer, target) {
+  if (!observer || !target) return [];
+  const os = observer.actor?.system?.senses ?? {}, t = target.actor;
+  const dist = tokenDistance(observer, target), out = [];
+  for (const s of os.list ?? []) {
+    if (!s?.name || !RANK[s.gives] || dist > (Number(s.range) || 0)) continue;
+    if (s.needs === "heat" && t?.system?.senses?.noHeat) continue;
+    if (s.needs === "ground" && !onSameGround(groundOf(observer), groundOf(target))) continue;   // v0.0.669: "your ground" (Rules Every Sense Follows)
+    if (s.needs === "ground" && thickWallBetween(observer, target)) continue;   // v0.0.525 (B3-077): Tremorsense, no thick wall between
+    out.push(s);
+  }
+  return out;
+}
+
+/**
+ * v0.0.677 (Lucas on v0.0.672, senses-ground: "the map looks the same, foundry has some cool effects for that, I think there is one thats pink,
+ * one that seems like there is waves leaving your token"): a creature perceived only by one of the observer's other senses shows on the map in
+ * that sense's own look, Foundry's detection filters: Same ground (Tremorsense) the pink waves (Foundry's Feel Tremor), Heat an orange glow,
+ * any other a pale blue outline (Foundry's Sense All). One detection mode each; what they detect is sensesReaching's, by the sense's condition.
+ */
+export const SENSE_MODES = [
+  { id: "twod12Ground", needs: "ground", label: "Senses: same ground", type: "MOVE", look: { filter: "outline", color: [1, 0, 1, 1], wave: true } },
+  { id: "twod12Heat", needs: "heat", label: "Senses: heat", type: "OTHER", look: { filter: "glow", color: [1, 0.45, 0.1, 1] } },
+  { id: "twod12Sense", needs: "none", label: "Senses: other", type: "OTHER", look: { filter: "outline", color: [0.6, 0.8, 1, 1], wave: false } }
+];
+
+/** Pure: does a sense of this kind (needs) let the observer detect the target on the map? Unconscious perceives nothing; Unsensed is never shown. */
+export function senseModeDetects(needs, observer, target) {
+  if (!observer || !target || observer === target) return false;
+  if (observer.actor?.statuses?.has?.("unconscious")) return false;
+  const actor = target.document?.actor ?? target.actor;
+  if (!actor || actor.statuses?.has?.("unsensed")) return false;
+  if (actor.getFlag?.("twod12", "hide")?.[observer.document?.id ?? observer.id] === "unsensed") return false;
+  return sensesReaching(observer, target).some(s => (s.needs || "none") === needs);
 }
 
 /**

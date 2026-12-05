@@ -71,4 +71,4 @@ the name with its origin: Daunted (Ogre) | no origin: Daunted | its own: Daunted
 --- v0.0.319 (Lucas: the Blinded Grave Wisp still had no Hearing mode)
 Hearing added to a list: [{"id":"basicSight","enabled":true,"range":0},{"id":"hearing","enabled":true,"range":null}] | to a record: {"basicSight":{"enabled":true,"range":0},"hearing":{"id":"hearing","enabled":true,"range":null}} | to nothing: [{"id":"hearing","enabled":true,"range":null}] | already there: false false
 the token's data preparation wrapped: _prepareDetectionModes
-an NPC token, a list: basicSight, hearing | a record: basicSight, hearing | the original ran: true
+an NPC token, a list: basicSight, twod12Ground, twod12Heat, twod12Sense, hearing | a record: basicSight, twod12Ground, twod12Heat, twod12Sense, hearing | the original ran: true

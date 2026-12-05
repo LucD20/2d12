@@ -1,0 +1,11 @@
+next to it                                   ground: shown | heat: shown | none: shown
+3 squares away                               ground: shown | heat: shown | none: -
+5 squares away                               ground: shown | heat: - | none: -
+5 squares away, flying                       ground: - | heat: - | none: -
+3 squares away, no heat                      ground: shown | heat: - | none: -
+7 squares away                               ground: - | heat: - | none: -
+next to it, Unsensed                         ground: - | heat: - | none: -
+next to it, the Orc Unconscious              ground: - | heat: - | none: -
+the modes registered: twod12Ground, twod12Heat, twod12Sense
+in CONFIG: hearing, twod12Ground, twod12Heat, twod12Sense | types: 2, 3, 3
+their looks: outline [1,0,1,1] wave / glow [1,0.45,0.1,1] / outline [0.6,0.8,1,1]
