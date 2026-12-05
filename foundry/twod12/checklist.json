@@ -5,48 +5,19 @@
    "items": [
     {
      "id": "sheet-dark",
-     "v": "v0.0.674",
-     "title": "The sheets open dark (a diagnostic)",
-     "do": "With Interface and Applications on Dark, open **Aveline**'s sheet and the **Orc Warrior**'s and leave both open; then run `await game.twod12.themeInfo()` in the console.",
-     "expect": "Both sheets dark. If one looks light, say which part (the whole window, a tab, a box) and paste the whole text it prints: it now lists every open window from the page itself (its title, classes and colors), not only Foundry's list, which came back empty.",
-     "rev": 3
-    },
-    {
-     "id": "npc-builder-2",
-     "v": "v0.0.675",
-     "title": "The Builder's layout",
-     "do": "Open the **Orc Warrior**'s Builder tab. Set Damage to High, AD to Low and Power to High; type 7 in Vigor; set Size to Large and Steadiness to 1; add a Resistance Fire 5 with the add line and the Tag Undead.",
-     "expect": "The ratings sit in two columns (Health, Damage, Speed left; AD, WD, Arms, Power right), the fields and buttons as wide as their numbers, each row's CV % at its end. The Attributes and the frame are one band (a header line, one line of fields, \"In all\" beside them). Tags and Immunity sit left, Resistance and Weakness right. Each change shows on the stat block at once and the CV changes with Damage, AD and Power.",
-     "rev": 3
-    },
-    {
-     "id": "folk-feature-choice",
-     "v": "v0.0.675",
-     "title": "A character's folk feature",
-     "do": "Drop the **Dwarf** from \"Classes and Folk\" on a new character: look at the window, then click Rooted Line, then Stone-Sense, Confirm. Then complete a Rest with **Durgan (level 1)**, open his Folk: Choices, change Stone Blood to Rooted Line. Then, as a player, try the same on **Durgan** without a Rest.",
-     "expect": "The window shows three rows, each with a square, its cost, its name, the first line of its Effect and its Frequency; Confirm waits for one. A click checks that row and unfolds its whole card under it (one open at a time); the footer reads \"Folk feature: Stone-Sense.\" Stone-Sense is on the new character's sheet. After the Rest, Durgan's Stone Blood is gone and Rooted Line is on his sheet. Without a Rest the other rows are off and the reason is shown; a GM can always change it.",
-     "rev": 2
+     "v": "v0.0.676",
+     "title": "The sheets open dark",
+     "do": "In a new world with Interface and Applications on Dark, open **Aveline (level 1)**'s sheet and the **Orc Warrior**'s; then open the console (F12).",
+     "expect": "Both sheets dark from the first frame. If the console shows a line \"twod12 | theme: … came drawn light; set to dark\", paste it (it says where the light came from). If a sheet is still light, paste the text `await game.twod12.themeInfo()` prints.",
+     "rev": 4
     },
     {
      "id": "folk-sheet-edit",
-     "v": "v0.0.675",
+     "v": "v0.0.676",
      "title": "Editing a Folk",
      "do": "Import the **Human** to the Items directory and open it; press Edit. Uncheck and check \"+1 to two different Attributes you choose\" and the Health choice; set Steadiness to −1 and Vigor to 4; press Done.",
-     "expect": "Each choice is a small bronze square, checked with its whole sentence beside it (a click on the words toggles it too). The number fields are as wide as two digits, not big boxes. The values are kept after Done; read mode reads \"+1 to two different Attributes you choose\" and \"+3 to your Vigor or your Resolve, +2 to the other\". Both of Foundry's color schemes are readable.",
-     "rev": 2
-    }
-   ]
-  },
-  {
-   "name": "Hiding",
-   "items": [
-    {
-     "id": "senses-ground",
-     "v": "v0.0.669",
-     "title": "Tremorsense only on your ground; Unconscious hears nothing",
-     "do": "In a new world, give the **Orc Warrior** a sense on its Senses (Tremorsense, 6, Gives Clear, Needs ground) and put it in Darkness 4 squares from **Durgan**; with Durgan selected, set his movement to Fly (the token's movement action), then back to Walk; then give the Orc the Unconscious status and look from the Orc's view.",
-     "expect": "Walking, the Orc perceives Durgan Clear by Tremorsense; flying, only by Hearing (Hidden). Unconscious, the Orc perceives nothing: no ripple for Durgan from the Orc's view.",
-     "rev": 1
+     "expect": "Each choice is a small bronze square on the same line as its words (not above them), checked with its whole sentence beside it (a click on the words toggles it too). The number fields are as wide as two digits, not big boxes. The values are kept after Done; read mode reads \"+1 to two different Attributes you choose\" and \"+3 to your Vigor or your Resolve, +2 to the other\". Both of Foundry's color schemes are readable.",
+     "rev": 3
     }
    ]
   }

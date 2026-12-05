@@ -1652,3 +1652,8 @@
 .twod12-type .application.pickwin .ff-r[aria-pressed="true"] .ff-gist { visibility: hidden; }
 .twod12-type .application.pickwin .ff-fq { flex: none; color: var(--ui-mute); font-size: .92em; }
 .twod12-type .application.pickwin .ff-o { padding: 0 8px 8px 31px; background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); border-bottom: 1px solid var(--ui-hairline); }
+
+/* v0.0.676 (Lucas on v0.0.675, folk-sheet-edit: "The toggle box is above the text"): the square and its words on one line whatever Foundry's own
+   label rules say: a two-column grid (the hidden input out of the flow) */
+.twod12-type .application .is-sheet label.is-chk { display: grid !important; grid-template-columns: 14px auto; justify-content: start; align-items: center; flex-direction: row; position: relative; }
+.twod12-type .application .is-sheet label.is-chk > span { min-width: 0; }

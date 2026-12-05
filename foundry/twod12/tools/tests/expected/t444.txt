@@ -1,0 +1,9 @@
+Applications Dark: dark
+Applications Light: light
+Default, Interface dark: dark
+Default, Interface light: light
+its own Light under Dark: light
+nothing known: dark
+a PC sheet drawn light on Dark: dark themed,theme-dark | the console names it: true
+the checkbox: <label class="is-chk"><input type="checkbox" name="system.pickTwo" checked><i aria-hidden="true"></i><span>The player chooses</span></label>
+the sheets use it: true

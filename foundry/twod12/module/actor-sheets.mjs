@@ -35,7 +35,8 @@ import { healthView, donutPoolAt } from "./healthview.mjs";
 import { applySpeedMods } from "./speedmods.mjs";
 import { unloadedWeapon, costText, frequencyText, costGroup, groupRows, GROUP_BY, SORT_BY, sortKeyOf } from "./actionrows.mjs";
 import { buildActionCard, buildFeatureCard, buildSoloCard } from "./actioncard.mjs";
-import { versionCant, dmgModsEdit, dmgModsText, cleanLevel, rallyAfterClick, ensureWindowTheme, fitList, fitName } from "./sheetmodel.mjs";
+import { versionCant, dmgModsEdit, dmgModsText, cleanLevel, rallyAfterClick, fitList, fitName } from "./sheetmodel.mjs";
+import { forceSheetTheme } from "./theme.mjs";
 import { parseDmgMods, SUBS } from "./chatcards.mjs";
 import { enableDragging, dropEffect } from "./drag.mjs";
 import { isFaded, grantMatches, activeGrants } from "./usage.mjs";
@@ -702,7 +703,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v0.0.418 (Lucas, playtest 5, E5: "the PC sheet in the light mode still shows dark in Foundry's dark mode"): rendered outside Foundry, the
     // system's light set wins inside a light-themed window under a dark interface (@scope); so a window drawn with no scheme of its own took the
     // interface's dark. It gets the Applications scheme (Foundry's setting) when it has none.
-    try { ensureWindowTheme(this.element); } catch (e) { /* Foundry's own classes stay */ }
+    // v0.0.676 (sheet-dark: the PC sheets opened light on Dark): forced on each render, the document's own theme first (theme.mjs forceSheetTheme)
+    try { forceSheetTheme(this.element, this); } catch (e) { /* Foundry's own classes stay */ }
     this.element.style.setProperty("padding", "0", "important");   // the window itself had the 8px (v0.0.138)
     // Whatever stylesheet adds room around the content, the sheet fills the window (an inline !important wins over all of them).
     const wc = this.element.querySelector(".window-content");

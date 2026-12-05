@@ -87,6 +87,32 @@ export function themeInfo() {
   console.log("twod12 | themes:", JSON.stringify(info, null, 1));
   return info;
 }
+/**
+ * v0.0.676 (Lucas on v0.0.675, sheet-dark: "All of the PCs sheets begin light, while NPCs are dark", a new world, Interface and Applications on
+ * Dark): an actor sheet's scheme, forced on each render: the document's own sheet theme when it has one, else Foundry's Applications setting,
+ * else the Interface's (interfaceTheme). A window that came drawn with the other scheme is switched, and the console says once what it carried
+ * (the cause is still unknown: the PC and NPC sheets share their classes, template and code).
+ */
+const told = new Set();
+export function sheetSchemeOf({ docTheme = "", applications = "", iface = "dark" } = {}) {
+  if (docTheme === "light" || docTheme === "dark") return docTheme;
+  if (applications === "light" || applications === "dark") return applications;
+  return iface === "light" ? "light" : "dark";
+}
+export function forceSheetTheme(el, app = null) {
+  if (!el?.classList) return "";
+  let applications = ""; try { applications = game.settings.get("core", "uiConfig")?.colorScheme?.applications ?? ""; } catch (e) { applications = ""; }
+  let docTheme = ""; try { docTheme = app?.document?.getFlag?.("core", "sheetTheme") ?? ""; } catch (e) { docTheme = ""; }
+  const target = sheetSchemeOf({ docTheme, applications, iface: interfaceTheme() });
+  const had = el.classList.contains("theme-light") ? "light" : el.classList.contains("theme-dark") ? "dark" : "";
+  if (had !== target) {
+    const key = `${app?.document?.uuid ?? app?.id ?? "?"}|${had}`;
+    if (had && !told.has(key)) { told.add(key); console.log(`twod12 | theme: ${app?.document?.name ?? app?.title ?? "a sheet"} came drawn ${had}; set to ${target}. Applications "${applications}", its own theme "${docTheme}", the window's option "${app?.options?.theme ?? app?.options?.window?.theme ?? ""}", classes [${[...el.classList].join(" ")}].`); }
+    el.classList.remove("theme-light", "theme-dark");
+    el.classList.add("themed", `theme-${target}`);
+  }
+  return target;
+}
 /** Phase 2.5: sync Foundry's Interface theme onto body-mounted HUD/Stack/Carousel/Toolbox portals. */
 export function themePortals(root = globalThis.document, theme = interfaceTheme()) {
   const nodes = root?.matches?.(PORTAL_SEL) ? [root] : [...(root?.querySelectorAll?.(PORTAL_SEL) ?? [])];

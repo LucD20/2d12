@@ -33,7 +33,7 @@ export const numHtml = (field, value, label) => `<input class="is-in" type="numb
 
 /** Pure: a checkbox with its words (Edit mode). */
 // v0.0.675 (Lucas picked mockup B, foundry/mockups/checklist-673/folk-B.html): a bronze square with its words (the checkbox kept for the form)
-export const checkHtml = (field, on, words) => `<label class="is-chk"><input type="checkbox" name="${field}"${on ? " checked" : ""}><i aria-hidden="true"></i>${esc(words)}</label>`;
+export const checkHtml = (field, on, words) => `<label class="is-chk"><input type="checkbox" name="${field}"${on ? " checked" : ""}><i aria-hidden="true"></i><span>${esc(words)}</span></label>`;
 
 /** Pure: the tabs. tabs: [{ k, l }]; links, not buttons (a locked compendium's sheet disables its buttons, v0.0.191). */
 export function tabsHtml(tabs, active) {
