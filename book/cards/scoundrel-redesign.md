@@ -81,6 +81,9 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S10c | **The 3 AP Versions:** Get Under Its Skin, "the target's [Strike] Actions against you take 1 Bane (1 round)"; Cheap Distraction, "each ally's next attack against the target this round has 1 Boon". | "Go with the fix." |
 | S10d | **Staggered (Round) is watched at the playtest;** Cheap Distraction's Tier 2 reads "Staggered (Reactions)". **Dirty Fighting needs a Light weapon** ("with a Light weapon", as Darting Blade; kept into its remodel). **Gang Up doesn't lift Flanking's Example 5** (a flanker an enemy threatens gains no Boon). | "Ok.", "Yes.", "Ok." |
 | S10e | **Withdrawn: the finding "Strained lines rarely fire"** and the note on the Bandit Thug's "Low Blow": both argued from today's creatures, a playtest, or a deprecated card. Price against the whole game. | "again you are taking into consideration only the current enemies and playtest, dont. This should take a higher priorty since it keeps happening (using old examples, taking into consideration only the current classes and monsters, bandi thug doesnt exist anymore etc)" |
+| S11a | **Get Under Its Skin's 3 AP Version: longer anger (B):** "As the 2 AP Version, and its Provoked is Fading, 1 higher (at most 3)." About 3 to 4 [judgment], a little under an AP's 5.1; Binding Light's way. Replaces S10c's Bane. | "Get under: B." |
+| S11b | **Cheap Distraction's 3 AP Version: Vulnerable 1 (1 round)** (A). About 5 [judgment]; Smite's Afterglow rider. Replaces S10c's ally Boons. | "Cheap Distraction: Thats good." |
+| S11c | **Staggered (Round) becomes Dazed 1** (A): Cheap Distraction's Tier 3 "Staggered (Reactions) and Dazed 1 (1 round)"; its Bloodied line "On a Tier 2, it is Dazed 1 too." Staggered (Round) leaves the class. | "Staggered: A is good." |
 | S6a | **The Hallmark Reactions' brief:** no hit-and-Evade (that is the later Rogue's). The Scoundrel takes the opening when someone else hits the target, and taunts a foe as it acts; the taunt can lower the foe's Mind and Appeal DCs and the rolls it makes with them ("because they are angry"). | "lets not do hit and evade, thats the rogue, scoundrel is more someone hits the target, you take the opening opportunity to attack them, you taunt them as they do something, etc. Taunt I dont mean the condition only, we can do something that reduces their Mind and Appeal [...] plus any abilities they use with those." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
@@ -287,7 +290,7 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | 2 AP: Tier 2 | [V] 1[W] + [Mod] + [R] 1d6 Ps; Provoked 2 by you (1 round). |
 | 2 AP: Tier 3 | [V] 1[W] + [Mod] + [R] 1d10 Ps; Provoked 2 by you (Fading). |
 | Strained (after the Tiers) | The Provoked's value is 1 higher (at most 3). |
-| 3 AP | As the 2 AP Version, and the target's [Strike] Actions against you take 1 Bane (1 round): blind with anger. (S10c) |
+| 3 AP | As the 2 AP Version, and its Provoked is Fading, 1 higher (at most 3): blind with anger. (S11a) |
 
 **Cheap Distraction (Distraction)**
 
@@ -300,9 +303,9 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | Attack | Arms vs. Armor Defense |
 | 2 AP: Tier 1 | [V] 1d4! + [Mod]. |
 | 2 AP: Tier 2 | [V] 1[W] + 1[D] + [Mod]; Staggered (Reactions) (1 round). |
-| 2 AP: Tier 3 | [V] 2[W] + [Mod]; Staggered (Reactions, Round) (1 round). |
-| Bloodied (above the Tiers, S5e) | On a Tier 2, it is Staggered (Round) too. |
-| 3 AP | As the 2 AP Version, and each ally's next attack against the target this round has 1 Boon. (S10c) |
+| 2 AP: Tier 3 | [V] 2[W] + [Mod]; Staggered (Reactions) and Dazed 1 (1 round). (S11c) |
+| Bloodied (above the Tiers, S5e) | On a Tier 2, it is Dazed 1 too. (S11c) |
+| 3 AP | As the 2 AP Version, and the target is Vulnerable 1 (1 round). (S11b) |
 
 **Their damage** [judgment] (the placeholder Dagger, Arms +2, AD 13): Get Under Its Skin about 9.6 (part Resolve), Cheap Distraction about 10.2 (all Vigor).
 
@@ -463,7 +466,7 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 > *You stop aiming for the clean hit and go for the eyes, the knee, the gap in the mail.*
 > Once per round, when you use a [Weapon] Action with a Light weapon, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons).
 
-## Fixes for the 3 AP Versions and Staggered (Round) (Claude's, 2026-12-05; waiting for Lucas)
+## Fixes for the 3 AP Versions and Staggered (Round) (decided 2026-12-05: B, A, A; S11a to S11c)
 
 The yardsticks: an AP otherwise deals about 5.1 (a Doomed Basic Attack, Dagger); rule 10 lets a 3 AP Version add at most half the 2 AP Version's worth (about 6 here); the Standard's turn deals about 17 (Chapter 14), its 2 AP Round Action 13.1 on average against AD 13 [computed]. The book's own 3 AP Versions: Smite adds a die and Afterglow (Vulnerable 1); Binding Light makes its Immobilized last until the target Breaks Free.
 
