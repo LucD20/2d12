@@ -15,7 +15,7 @@
 | [[Advance\|**Advance**]] | Normal movement, up to the given distance, in one piece: the movement left is lost; one Interact can fit inside the Advance Action. |
 | [[Rules Language\|**Ally**]] | A creature on your side. You are never your own ally. |
 | [[Escalation\|**Apex**]] | A class's big Encounter Action that needs Escalation 6; you choose one at level 4. |
-| [[Archer, Paladin and Sorcerer\|**Archer Action**]] | An Action with the Archer trait: one the Archer class gives you. The trait has no rules of its own: other rules and features refer to it. |
+| [[Archer, Paladin, Scoundrel and Sorcerer\|**Archer Action**]] | An Action with the Archer trait: one the Archer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
 | [[Defenses\|**Armor**]] | Armor Defense (AD) — 11 + Armor value + other items + bonuses − penalties. The Defense an Arms Action usually attacks. |
 | [[Armor Training\|**Armor Training**]] | The heaviest armor a class can wear (it includes the lighter ones). Untrained: your Rolls are Doomed, Actions against your Armor or Ward are Favored. |
@@ -149,7 +149,7 @@
 | [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Field Bane; its Actions against you gain 1 Field Boon when it perceives you better than you perceive it. |
 | [[Rules Language\|**Origin**]] | The creature that uses an Action, or the Point of Origin of an Area. |
 | [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, its own): each needs a rank above the spell's own and costs Surge. A playtest trial. |
-| [[Archer, Paladin and Sorcerer\|**Paladin Action**]] | An Action with the Paladin trait: one the Paladin class gives you. The trait has no rules of its own: other rules and features refer to it. |
+| [[Archer, Paladin, Scoundrel and Sorcerer\|**Paladin Action**]] | An Action with the Paladin trait: one the Paladin class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Glamour): a trait on every spell, with a rank you need. |
 | [[Hallmarks and Picks\|**Pick**]] | One choice from the other Actions a class offers; the level list says how many you take and of which kind. |
 | [[Areas\|**Point of Origin**]] | The place an area spreads from: an Emanation's target, your square for a Line, the tip of a cone. Line of Effect and Cover for the area are checked from it. |
@@ -161,6 +161,7 @@
 | [[Projectile\|**Projectile**]] | A trait and a weapon property: the weapon shoots (a bow), and a Projectile Action needs one. |
 | [[Prone\|**Prone**]] | A condition: Melee Actions against you gain 1 Field Boon and Ranged Actions against you take 1 Field Bane; you can't Evade, and your only [Move] Actions are Crawl, Stand and Break Free. |
 | [[Properties\|**Properties**]] | The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening. |
+| [[Provoked\|**Provoked**]] | A condition with a value, by a creature: that many Banes on your Actions against anyone else; none on an Action whose targets include it. |
 | [[Pulled\|**Pulled**]] | Forced Movement toward the origin, up to its value, inside a 45° cone. |
 | [[Pushed\|**Pushed**]] | Forced Movement away from the origin, up to its value, inside a 45° cone. |
 | [[Quickened\|**Quickened**]] | A condition with a value: you gain that many AP when your turn starts, and can hold that many more; a card's Quickened lasts that one turn. |
@@ -183,6 +184,7 @@
 | [[Health Pool\|**Resolve, Vigor**]] | The two thresholds of your Health Pool: your class's high and low Health values (you choose which is which), your folk's bonuses, and the Stage steps. |
 | [[Rest\|**Rest**]] | A day in a safe place. It includes a Sleep. |
 | [[Riders\|**Rider**]] | What follows the damage on a Tier line ("; Prone"): it happens on that Tier whatever damage is dealt (a Resistance, an Immunity, a reduction or Guard don't stop it). |
+| [[Riled\|**Riled**]] | A condition with a value: your Mind and Appeal are that much lower, for everything they set. |
 | [[Roles\|**Role**]] | An NPC's job in a fight, written into its Actions: Striker, Soldier, Skirmisher, Artillery, Controller, Leader. A label, not numbers. |
 | [[Rolls\|**Roll**]] | Anything you roll: a Check, a Save, a Weapon, Power or Signature roll, or an Attribute Action. |
 | [[Rough Rest\|**Rough Rest**]] | A day anywhere the party stays undisturbed, far from safety: all damage removed, Rally Points back up to half, no Wounds removed, Momentum cleared; disturbed, it gives nothing. |
@@ -199,7 +201,6 @@
 | [[Several Targets\|**Several Targets**]] | One roll for every target of an Action, each calculated separately. |
 | [[Shake Off\|**Shake Off**]] | The Basic Action (1 AP, Handle) that ends Lingering: on yourself or a Lingering creature within your Reach, it makes a Save. |
 | [[Shattered\|**Shattered**]] | Down with Resolve as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Shattered Table, then give up or keep fighting. |
-| [[Sickened\|**Sickened**]] | A condition with a value: that many Banes on your Body and Instinct Saves, and you can't swallow anything. |
 | [[Arms, Power and Signature Modifiers\|**Signature Modifier**]] | The higher of your Arms Modifier and Power Modifier. Signature Actions roll it. |
 | [[Rolls\|**Signature roll**]] | An Action with the Signature trait. |
 | [[Size\|**Size**]] | A creature's rank from 1 to 7, and how many squares it occupies. |
@@ -209,7 +210,8 @@
 | [[Slid\|**Slid**]] | Forced Movement along a path the origin chooses (it can curve); the origin needs Line of Effect. |
 | [[Slowed\|**Slowed**]] | A condition with a value: you regain that many fewer AP at the end of your turn, and your maximum AP is that much lower; a card's Slowed ends once it has cost you those AP. Desperate, Dying and Shattered give Slowed 1 (or 1 more, to at most 3). |
 | [[Sneak\|**Sneak**]] | A Basic Action (Round, 1 AP, [Subtle]): an Advance of half your Speed that keeps Hide, as its card says. |
-| [[Archer, Paladin and Sorcerer\|**Sorcerer Action**]] | An Action with the Sorcerer trait: one the Sorcerer class gives you. The trait has no rules of its own: other rules and features refer to it. |
+| [[Archer, Paladin, Scoundrel and Sorcerer\|**Scoundrel Action**]] | An Action with the Scoundrel trait: one the Scoundrel class gives you. The trait has no rules of its own: other rules and features refer to it. |
+| [[Archer, Paladin, Scoundrel and Sorcerer\|**Sorcerer Action**]] | An Action with the Sorcerer trait: one the Sorcerer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Reading an Action\|**Special**]] | A card's line that is a rule about the card itself. |
 | [[Rules Language\|**Specific beats general**]] | A card or feature that says something different from a general rule wins for that case. |
 | [[Building a Character\|**Speed**]] | How far a creature can move with an Advance: your folk's Speed plus your class's Speed Modifier. |
@@ -220,7 +222,7 @@
 | [[Stacking\|**Stacking**]] | Bonuses don't add up: for each value (Guard included) use the highest bonus and the highest penalty. "Increase by N", Boons and Banes (up to the limit of their name), named bonuses (Field, Pressure, Support: different names add, the same name keeps the highest), Slowed increases and damage reductions do add up. |
 | [[Stages\|**Stage**]] | A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, Rally Points, Stage increases; never your Attributes). |
 | [[Stage Increases\|**Stage increase**]] | +1 to an Attribute for its Saves, Attribute Actions and Attribute DC only (never its Checks); two at Stage 1 and two at Stage 3, on different Attributes each time, the same one allowed at both. |
-| [[Staggered\|**Staggered**]] | You can't use Reactions. |
+| [[Staggered\|**Staggered**]] | A condition that names what you can't use: Reactions, a trait or a Frequency (Staggered (Reactions)). |
 | [[Standards\|**Standard**]] | An NPC rank with CV 100, the unit: one PC's worth (a normal fight has three for every four PCs); Health 50 by default. |
 | [[The Start of the Encounter\|**Start of the encounter**]] | After Initiative and before the first turn: abilities that happen then resolve one at a time, in turn order, which the GM can change. It lasts until the first creature uses an Action or ends its turn. |
 | [[Steadiness\|**Steadiness**]] | A creature's resistance to being moved: it reduces the value of Forced Movement and Reposition. Normally 0. |
@@ -235,7 +237,6 @@
 | [[Swapping Places\|**Swap squares**]] | Two creatures each enter the square the other left; a Reposition for each. |
 | [[Tags\|**Tag**]] | A word on a creature (not an Action) that other rules refer to, such as Profane. A creature, ally or enemy named by a Tag is one with that Tag: "a Goblin ally" is an ally with the Goblin Tag (see [[Tags in a card]]). |
 | [[Talents\|**Talent**]] | A feature any character can take, apart from their class, in the Talent slots of the level list. None is written yet. |
-| [[Taunted\|**Taunted**]] | By a creature: 1 Bane on your Actions against anyone else; none on an Action whose targets include it. |
 | [[Senses\|**Thick wall**]] | A wall at least 1 square thick: it usually blocks Hearing and Tremorsense. |
 | [[Flanking\|**Threatens**]] | A creature threatens every enemy within the normal range of a Melee weapon, for as long as it qualifies to use that weapon's Basic Attack; a Non-threatening weapon doesn't (not adjacent ones with a Long weapon). |
 | [[Thrown\|**Thrown**]] | A weapon property: the weapon can be used in hand or thrown, with a Range for each. A thrown weapon leaves your hand and lands in the target's space; Interact picks it up. |
@@ -258,4 +259,5 @@
 | [[Weapon Groups\|**Weapon Group**]] | Swords, Daggers, Axes, Hammers, Polearms, Bows, Crossbows, Firearms, Unarmed. Your Mastery with a weapon is never lower than half your best in its group. |
 | [[Weapons\|**Weapon Technique**]] | A weapon's own Action, unlocked with Mastery; used only with that weapon, while you wield it. |
 | [[Willing and Unwilling\|**Willing, Unwilling**]] | Willing: a creature that accepts the effect (an Unconscious creature counts as willing). Unwilling: one that doesn't. |
+| [[Winded\|**Winded**]] | A condition with a value: your Body and Instinct are that much lower, for everything they set. |
 | [[Wounds and the Tables\|**Wound**]] | A result of the Dying or Shattered Table (Body or Mind). |

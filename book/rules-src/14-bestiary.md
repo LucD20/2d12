@@ -92,7 +92,7 @@ A Minion has **ticks** instead of Health: 3 by default (its entry can give it an
 2. **A Save Action** removes ticks by the Minion's own Save, turned over: its Tier 1 removes 3, its Tier 2 removes 2, its Tier 3 removes 1, each only if that Tier deals it damage.
 3. **An Area:** each Minion in it is its own target, with its own Tier (see [[Several Targets]]).
 4. **Damage with no Tier removes 1 tick each time it lands:** a [[Lingering]] at the end of its turn, a hazard, a zone, a [[Collision]] from an Action that dealt it no damage (a Shove). **An Action removes ticks only once:** if its Tier removed ticks, its own Forced Movement's Collision removes no more.
-5. **A rider with no damage removes none.** The rider still applies: a Minion can be Prone, Hindered or Taunted.
+5. **A rider with no damage removes none.** The rider still applies: a Minion can be Prone, Hindered or Provoked.
 6. **A heal** of any size restores 1 tick, up to its ticks.
 7. **With 1 tick left, a Minion counts as Bloodied or Strained, by the damage that left it there:** Vigor damage makes it Bloodied, Resolve damage Strained, damage to both pools both. It stops counting so when a heal gives it a tick back.
 
@@ -273,9 +273,9 @@ One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] A
 | Grabbed | 6 |
 | Prone | 4 |
 | Immobilized | 2½ |
-| Staggered (EoT) | 1 |
+| Staggered (Reactions) (EoT) | 1 |
 | Half-Blinded (EoT) | 1 |
-| Taunted (1 round) | 1 |
+| Provoked 1 (1 round) | 1 |
 | Lingering 1d10 | 9 |
 | Dazed or Slowed (each point) | 3 |
 
@@ -345,7 +345,7 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 **Goblin Sneak** (Minion, CV 30, level 1). **3 ticks.** Armor Defense 13, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Instinct +2, Body 0, Mind 0, Appeal −1. Speed 6, Reach 1, Medium. 3 AP. It acts in squads of 2. Tag: Goblin. A short blade in its hand. Assess: Survival, DC 13. Common knowledge: goblins come in packs, and one that goes down only makes the rest angrier.
 
 - **Shiv** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *A short, ugly blade, and it knows where the armor ends.* Tier 2: [V] 1d10 Pi. Tier 3: [V] 1 + 1d12 Pi. Critical: [V] 1d10! Pi.
-- **Jeer** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *It says something about your mother, in Goblin, and somehow you understand.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 1d10 Ps; Taunted by the goblin (1 round). Critical: [R] 1d10! Ps.
+- **Jeer** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *It says something about your mother, in Goblin, and somehow you understand.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 1d10 Ps; Provoked 1 by the goblin (1 round). Critical: [R] 1d10! Ps.
 - **Knife in the Back** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *You were looking at the other one.* Requirement: the goblin flanks the target. Tier 2: [V] 5 + 1d12 Pi. Tier 3: [V] 11 + 1d12 Pi.
 - **Goblin Shriek** (Reaction; Encounter, 1R; 6 sq.; the triggering creature). *One of them drops, and the rest remember how much they hate you.* Trigger: a Goblin ally goes Down. Effect: the goblin uses Jeer against the target.
 
@@ -376,7 +376,7 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 **Ogre Chieftain** (Elite, CV 200, level 1). Health 99 (Vigor 61, Resolve 38). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +3, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 2, Large (4), Steadiness 1. 4 AP. A club in one hand, the other free. Tag: Ogre. Assess: Survival, DC 13. Common knowledge: an ogre throws anything it can lift, its own goblins included.
 
 - **Crushing Grip** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *A hand closes round you like a door shutting.* Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 7 + 1d12! Bl; Grabbed. Critical: [V] 1d10! Bl. The ogre holds one creature at a time: a new Grab lets the first go.
-- **Roar** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *It turns its whole face toward you and bellows.* Tier 2: [R] 1 + 1d10! Ps. Tier 3: [R] 1 + 1d10! Ps; Staggered (EoT). Critical: [R] 1d10! Ps.
+- **Roar** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *It turns its whole face toward you and bellows.* Tier 2: [R] 1 + 1d10! Ps. Tier 3: [R] 1 + 1d10! Ps; Staggered (Reactions) (EoT). Critical: [R] 1d10! Ps.
 - **Great Sweep** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); up to two creatures; Arms vs. Armor Defense). *The club goes round at chest height.* Tier 2: [V] 5 + 1d12 Bl. Tier 3: [V] 11 + 1d12 Bl.
 - **Hurled Goblin** (Round, 2 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *The goblin has time to look surprised.* Requirement: a willing Minion ally is within the ogre's Reach. Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 4 + 1d12! Bl. Effect: the ogre places the Minion in an empty square adjacent to the target (hit or miss); it takes no damage and triggers no Reactions.
 - **Crack the Ground** (its Encounter Action; Encounter, 2 AP; [Arms, Weapon, Save, Area]; Area: Line 3; all creatures in the Area; Instinct Save against its Arms DC, 13). *It brings the club down two-handed, and the floor gives.* Tier 1: [V] 17 + 2d12 Bl. Tier 2: [V] 9 + 1d12 Bl. Tier 3: no effect. Effect: the squares of the Line are Difficult Terrain for every creature (EoE).

@@ -15,7 +15,7 @@ const E = await import(ROOTURL + "module/effects.mjs");
 const book = f => fs.readFileSync(ROOT + "../../book/" + f, "utf8");
 
 console.log("--- the book");
-console.log("Chapter 8:", book("rules-src/08-conditions.md").includes("**A condition with a source**, such as Daunted of a creature, Taunted by one or Grabbed by one, comes from one source at a time: if you gain it from a different source, the new one replaces the old one, with its own duration."),
+console.log("Chapter 8:", book("rules-src/08-conditions.md").includes("**A condition with a source**, such as Daunted of a creature, Provoked by one or Grabbed by one, comes from one source at a time: if you gain it from a different source, the new one replaces the old one, with its own duration."),
   "| Chapter 2 points to it:", book("rules-src/02-turns.md").includes("A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]])."));
 
 console.log("--- sameSourceKeeps (pure)");

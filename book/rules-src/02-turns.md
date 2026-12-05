@@ -111,7 +111,7 @@ A Reaction can also do something to the triggering creature when it isn't the ta
 A feature that says "when..." waits for a moment: you must perceive the creatures it names. What it then does to a creature needs Line of Effect like anything else.
 
 > [!example]
-> Zack, a Paladin, has Shield of Faith: "Target: One ally. Interrupt: The creature you Judged would damage the target with a [Strike] Action." The orc Zack Judged, around a corner from him, shoots Nari, who stands 3 squares from Zack in the open. Zack has Line of Effect to Nari and hears the orc: he uses Shield of Faith, and Nari takes half of the damage. He has no Line of Effect to the orc, so the orc isn't Taunted. Had Nari been the one behind the wall, Zack couldn't have used it at all.
+> Zack, a Paladin, has Shield of Faith: "Target: One ally. Interrupt: The creature you Judged would damage the target with a [Strike] Action." The orc Zack Judged, around a corner from him, shoots Nari, who stands 3 squares from Zack in the open. Zack has Line of Effect to Nari and hears the orc: he uses Shield of Faith, and Nari takes half of the damage. He has no Line of Effect to the orc, so the orc isn't Provoked. Had Nari been the one behind the wall, Zack couldn't have used it at all.
 
 > [!example]
 > Zack has Rebuke: "Trigger: An enemy within 3 squares of you moves. Target: The triggering creature." A goblin 2 squares from him, on the other side of a wall, runs off. Zack hears it, but Rebuke targets the goblin and he has no Line of Effect to it: he can't use Rebuke.
@@ -223,7 +223,7 @@ Unless something says otherwise, the effects of an Action, and the Actions it le
 
 **Line of Effect, always.** Whatever a card or a feature does to a creature (damages it, moves it, heals it, gives it a condition, Guard, a Boon or a Bane, or lets it act), you need [[Line of Effect]] to that creature at that moment, whether the creature is on the Target line or named in the text. In an Area, the line is from the Point of Origin. A creature you have no Line of Effect to isn't affected; the rest of the card still happens. A card that works without it says so: "(no Line of Effect needed)".
 
-An effect on one creature that others gain or lose from (Vulnerable, Taunted, a creature made easier to perceive) is done to that creature alone: you need no Line of Effect to the others.
+An effect on one creature that others gain or lose from (Vulnerable, Provoked, a creature made easier to perceive) is done to that creature alone: you need no Line of Effect to the others.
 
 ### Effect Timing
 
@@ -328,7 +328,7 @@ When an effect gives **another creature** its next roll or its next Action ("its
 
 A **round** is one full cycle of turns. It starts with the first creature's turn and ends when the last creature ends their turn.
 
-An effect that lasts a number of rounds counts down by 1 at the end of the initiative slot in which it was applied (the origin's own slot when it was applied on its turn, the current slot when it was applied as a Reaction or out of turn), starting with that slot's next turn: the end of the turn in which it was applied doesn't count. An effect that lasts 2 rounds is written "for 2 rounds", or with the rounds in parentheses after it: "Taunted by you (1 round)". A duration is one of these: [[End of Turn|EoT]]; a number of rounds; [[End of Encounter|EoE]] (until the encounter ends); or a condition's own end (Prone lasts until you Stand). Nothing else lasts until the start of your next turn.
+An effect that lasts a number of rounds counts down by 1 at the end of the initiative slot in which it was applied (the origin's own slot when it was applied on its turn, the current slot when it was applied as a Reaction or out of turn), starting with that slot's next turn: the end of the turn in which it was applied doesn't count. An effect that lasts 2 rounds is written "for 2 rounds", or with the rounds in parentheses after it: "Provoked 1 by you (1 round)". A duration is one of these: [[End of Turn|EoT]]; a number of rounds; [[End of Encounter|EoE]] (until the encounter ends); or a condition's own end (Prone lasts until you Stand). Nothing else lasts until the start of your next turn.
 
 > [!example]
 > On the first round of combat, Victor (the first creature in the turn order) causes an effect on Wes that lasts 2 rounds. The effect ends at the end of Victor's turn on the third round.

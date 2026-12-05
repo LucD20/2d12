@@ -286,7 +286,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[R] 1d10 Ps; Taunted by the goblin (1 round)."
+     "text": "[R] 1d10 Ps; Provoked 1 by the goblin (1 round)."
     },
     {
      "label": "Critical",
@@ -300,8 +300,8 @@
     "version": {
      "sub": [
       [
-       "Taunted by the goblin (1 round)",
-       "@Condition[taunted|rounds:1]{Taunted} by the goblin (1 round)"
+       "Provoked 1 by the goblin (1 round)",
+       "@Condition[taunted|rounds:1]{Provoked 1} by the goblin (1 round)"
       ]
      ]
     }
@@ -667,7 +667,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[R] 1 + 1d10! Ps; Staggered (EoT)."
+     "text": "[R] 1 + 1d10! Ps; Staggered (Reactions) (EoT)."
     },
     {
      "label": "Critical",

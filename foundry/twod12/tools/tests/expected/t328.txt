@@ -37,4 +37,4 @@ its riders: [["Vulnerable",1]] | linked: Immobilized | ends with its holder: tru
 its text says it: true
 a rider is created linked to it (it ends with Grabbed): true
 --- the book
-Chapter 3: true | Chapter 8, Taunted: true | Grabbed: true | Charge: true
+Chapter 3: true | Chapter 8, Provoked (was Taunted, 2026-12-05): true | Grabbed: true | Charge: true

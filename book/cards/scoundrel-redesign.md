@@ -484,3 +484,8 @@ The yardsticks: an AP otherwise deals about 5.1 (a Doomed Basic Attack, Dagger);
 - **A (Claude's pick): Dazed 1 instead.** Tier 3: "Staggered (Reactions) and Dazed 1 (1 round)"; the Bloodied line: "on a Tier 2, it is Dazed 1 too". Dazed takes 1 AP at once (from its next turn's AP when used off its turn): about a quarter of any creature's turn, about 4 against a Standard [judgment], the same against every creature (one with no Round Action, an Elite, a Boss), never a lock. Fiction: it loses a beat. Steady where Staggered (Round) swings between 0 and 10.
 - B: Staggered (Round) on Tier 3 only; the Bloodied line goes. Keeps the lock, cuts how often it lands (27% with no Boon to 49% with four, not 72%); still 0 or 6 to 10.
 - C: "its Round Actions take 2 Banes (1 round)". Saves about 2.7 on a Standard's Round Action [computed]; still nothing against a creature with no Round Action, and close to Heckle.
+
+## Applied to the book (2026-12-05; Lucas: "Go for it")
+
+Level 1 and level 2's hook are in the book as a trial: `rules-src/16-scoundrel.md` (its own document, `scoundrel.html`), the cards in `stage0/scoundrel.json`, the class trait in Chapter 7 and the Glossary. Chapter 8 has Provoked N, Staggered (X), Riled N and Winded N; Sickened left (its unique return is open). The cards that wrote Taunted or Staggered write Provoked 1 or Staggered (Reactions). Foundry waits for its pass (`foundry/foundry-backlog.md`, "THE SCOUNDREL AND THE NEW CONDITIONS").
+

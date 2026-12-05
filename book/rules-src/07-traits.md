@@ -3,9 +3,9 @@
 
 An Action's traits are the words under its Flavor. Each trait below has a rule of its own, or is a word other rules and features refer to.
 
-### Archer, Paladin and Sorcerer
+### Archer, Paladin, Scoundrel and Sorcerer
 
-These are class traits. An Action with the Paladin trait is a **Paladin Action**: one the Paladin class gives you. An Action with the Archer trait is an **Archer Action**: one the Archer class gives you. An Action with the Sorcerer trait is a **Sorcerer Action**: one the Sorcerer class gives you. A class trait has no rules of its own: other rules, Features and Talents refer to it.
+These are class traits. An Action with the Paladin trait is a **Paladin Action**: one the Paladin class gives you. An Action with the Archer trait is an **Archer Action**: one the Archer class gives you. An Action with the Scoundrel trait is a **Scoundrel Action**: one the Scoundrel class gives you. An Action with the Sorcerer trait is a **Sorcerer Action**: one the Sorcerer class gives you. A class trait has no rules of its own: other rules, Features and Talents refer to it.
 
 ### Area
 

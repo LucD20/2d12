@@ -76,7 +76,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; Staggered (EoT)."
+     "text": "[V] 1[W] + [Mod]; Staggered (Reactions) (EoT)."
     },
     {
      "label": "Effect",
@@ -130,7 +130,9 @@
       "kind": "modact",
       "mode": "basicLine",
       "targetBasic": "basicWeaponAttack",
-      "gate": { "targetState": "strainedBefore" },
+      "gate": {
+       "targetState": "strainedBefore"
+      },
       "extraD": 1,
       "extraDTier": 3,
       "spendAp": 1,

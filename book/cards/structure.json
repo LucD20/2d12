@@ -684,6 +684,64 @@
   "after": [],
   "passive": false
  },
+ "Cheap Distraction": {
+  "name": "Cheap Distraction",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "A feint at the eyes, a kicked bucket, a shout of its name from the wrong side: it looks, and the moment is gone.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "melee",
+   "strike",
+   "weapon",
+   "scoundrel"
+  ],
+  "cost": "2 or 3 AP",
+  "body": [
+   {
+    "label": "Bloodied",
+    "text": "On a Tier 2, it is Dazed 1 too."
+   },
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   }
+  ],
+  "blocks": [
+   {
+    "heading": "2 AP",
+    "body": [
+     {
+      "label": "Tier 1",
+      "text": "[V] 1d4! + [Mod]."
+     },
+     {
+      "label": "Tier 2",
+      "text": "[V] 1[W] + 1[D] + [Mod]; Staggered (Reactions) (1 round)."
+     },
+     {
+      "label": "Tier 3",
+      "text": "[V] 2[W] + [Mod]; Staggered (Reactions) and Dazed 1 (1 round)."
+     }
+    ]
+   },
+   {
+    "heading": "3 AP",
+    "body": [
+     {
+      "label": "",
+      "text": "As the 2 AP Version, and the target is Vulnerable 1 (1 round)."
+     }
+    ]
+   }
+  ],
+  "after": [],
+  "passive": false
+ },
  "Chilling Touch": {
   "name": "Chilling Touch",
   "ranks": null,
@@ -966,7 +1024,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "The target is Taunted by you (1 round)."
+      "text": "The target is Provoked 1 by you (1 round)."
      }
     ],
     "distance": "5 sq.",
@@ -1328,7 +1386,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod]; Staggered (EoT)."
+    "text": "[V] 1[W] + [Mod]; Staggered (Reactions) (EoT)."
    },
    {
     "label": "Effect",
@@ -1465,6 +1523,27 @@
   "blocks": [],
   "after": [],
   "passive": false
+ },
+ "Dirty Fighting": {
+  "name": "Dirty Fighting",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "You stop aiming for the clean hit and go for the eyes, the knee, the gap in the mail.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Once per round, when you use a [Weapon] Action with a [[Light (property)|Light]] weapon, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
  },
  "Dirty Trick": {
   "name": "Dirty Trick",
@@ -2134,6 +2213,85 @@
   "after": [],
   "passive": false
  },
+ "Gang Up": {
+  "name": "Gang Up",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "While a friend holds its eye, you go for whatever it isn't watching.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "You [[Flanking|flank]] a creature with any ally who threatens it, wherever the ally stands. Only you gain the Boon (the ally gains it only if the two of you also stand on opposite sides), and you must threaten the creature too."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
+ "Get Under Its Skin": {
+  "name": "Get Under Its Skin",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You laugh at its best swing and cut it where it can see you coming, until it wants nothing but you.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "melee",
+   "strike",
+   "weapon",
+   "scoundrel"
+  ],
+  "cost": "2 or 3 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   }
+  ],
+  "blocks": [
+   {
+    "heading": "2 AP",
+    "body": [
+     {
+      "label": "Tier 1",
+      "text": "[R] 1d6 Ps; Provoked 1 by you (1 round)."
+     },
+     {
+      "label": "Tier 2",
+      "text": "[V] 1[W] + [Mod] + [R] 1d6 Ps; Provoked 2 by you (1 round)."
+     },
+     {
+      "label": "Tier 3",
+      "text": "[V] 1[W] + [Mod] + [R] 1d10 Ps; Provoked 2 by you (Fading)."
+     },
+     {
+      "label": "Strained",
+      "text": "The Provoked's value is 1 higher (at most 3)."
+     }
+    ]
+   },
+   {
+    "heading": "3 AP",
+    "body": [
+     {
+      "label": "",
+      "text": "As the 2 AP Version, and its Provoked is Fading, 1 higher (at most 3)."
+     }
+    ]
+   }
+  ],
+  "after": [],
+  "passive": false
+ },
  "Goblin Shriek": {
   "name": "Goblin Shriek",
   "ranks": null,
@@ -2553,6 +2711,33 @@
   "after": [],
   "passive": false
  },
+ "Heckle": {
+  "name": "Heckle",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You call out its mother, its master and its aim, just as it swings.",
+  "distance": "5 sq.",
+  "area": null,
+  "target": "One creature that can hear you",
+  "traits": [
+   "scoundrel"
+  ],
+  "cost": "1R",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "The target would use a Round or Encounter Action (not a Reaction)."
+   },
+   {
+    "label": "Effect",
+    "text": "That Action is Doomed against one of its targets, your choice, and the target is Riled 1 (1 round)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Hidden Ways": {
   "name": "Hidden Ways",
   "ranks": null,
@@ -2879,7 +3064,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[R] 1d10 Ps; Taunted by the goblin (1 round)."
+    "text": "[R] 1d10 Ps; Provoked 1 by the goblin (1 round)."
    },
    {
     "label": "Critical",
@@ -3241,38 +3426,22 @@
   "name": "Low Blow",
   "ranks": null,
   "escalation": null,
-  "frequency": "Round",
-  "flavor": "No rules in a back alley.",
-  "distance": "Weapon",
+  "frequency": null,
+  "flavor": "Once they stagger, you stop pretending this is a fair fight.",
+  "distance": null,
   "area": null,
-  "target": "One creature",
-  "traits": [
-   "melee",
-   "strike",
-   "weapon"
-  ],
-  "cost": "2 AP",
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
   "body": [
    {
-    "label": "Attack",
-    "text": "Weapon vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "0"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 4 + 1d6 Bl; Staggered (EoT)."
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 8 + 1d6 Bl; Staggered (EoT)."
+    "label": "Passive",
+    "text": "Your [[Basic Attack]] gains, above its Attack line: **Bloodied or Strained:** You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature you used it on first."
    }
   ],
   "blocks": [],
   "after": [],
-  "passive": false
+  "passive": true
  },
  "Mark Quarry": {
   "name": "Mark Quarry",
@@ -3435,6 +3604,51 @@
     ]
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Needling Word": {
+  "name": "Needling Word",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "You find the sore spot (a debt, a dead brother, a bad knee) and lean on it.",
+  "distance": "5 sq.",
+  "area": null,
+  "target": "One creature that can hear you",
+  "traits": [
+   "power",
+   "strike",
+   "scoundrel"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Power vs. Appeal"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[R] 1d4! Ps."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[R] 1d8! Ps; your next [Weapon] Action against the target this turn has 1 Boon."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[R] 2d6! Ps; your next [Weapon] Action against the target this turn has 1 Boon."
+   },
+   {
+    "label": "Critical",
+    "text": "[R] 1d10! Ps."
+   },
+   {
+    "label": "Strained",
+    "text": "On a Tier 2 or 3, it has 2 Boons instead."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },
@@ -4307,7 +4521,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[R] 1 + 1d10! Ps; Staggered (EoT)."
+    "text": "[R] 1 + 1d10! Ps; Staggered (Reactions) (EoT)."
    },
    {
     "label": "Critical",
@@ -4676,7 +4890,7 @@
    },
    {
     "label": "Effect",
-    "text": "The target takes half of that damage, and the triggering creature is Taunted by you (1 round)."
+    "text": "The target takes half of that damage, and the triggering creature is Provoked 1 by you (1 round)."
    }
   ],
   "blocks": [],
@@ -5380,6 +5594,27 @@
   "after": [],
   "passive": true
  },
+ "Swing and a Miss": {
+  "name": "Swing and a Miss",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "It swings wild, and you are already laughing.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Once an encounter, when a creature's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Sworn Before the Gods": {
   "name": "Sworn Before the Gods",
   "ranks": null,
@@ -5453,6 +5688,53 @@
    {
     "label": "Effect",
     "text": "Until the end of your turn (EoT), your [Ranged, Strike] Actions gain 1 Boon and take no Bane for the far range (Chapter 15). This ends when you leave your square."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Take the Opening": {
+  "name": "Take the Opening",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Your friend's blow turns it half around, and you are already in the gap it left.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "The triggering creature",
+  "traits": [
+   "arms",
+   "melee",
+   "strike",
+   "weapon",
+   "scoundrel"
+  ],
+  "cost": "1R",
+  "body": [
+   {
+    "label": "Trigger",
+    "text": "An ally's [Strike] Action makes the target Bloodied or Strained."
+   },
+   {
+    "label": "Special",
+    "text": "This Action has 1 Boon."
+   },
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] [Mod]."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1[W]."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1[W] + [Mod]."
    }
   ],
   "blocks": [],

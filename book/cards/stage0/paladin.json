@@ -176,7 +176,9 @@
       "kind": "modact",
       "mode": "basicLine",
       "targetBasic": "basicWeaponAttack",
-      "gate": { "targetState": "strained" },
+      "gate": {
+       "targetState": "strained"
+      },
       "lineText": "You can @Move[slid|distance:1]{Slide the target 1}."
      }
     ],
@@ -371,7 +373,7 @@
     },
     {
      "label": "Effect",
-     "text": "The target takes half of that damage, and the triggering creature is Taunted by you (1 round)."
+     "text": "The target takes half of that damage, and the triggering creature is Provoked 1 by you (1 round)."
     }
    ],
    "traits": [
@@ -392,8 +394,8 @@
      "after": "@Condition[taunted|rounds:1|to:trigger]",
      "sub": [
       [
-       "@Condition[taunted|rounds:1]",
-       "@Condition[taunted|rounds:1|to:trigger]"
+       "Provoked 1 by you (1 round)",
+       "@Condition[taunted|rounds:1|to:trigger]{Provoked 1} by you (1 round)"
       ]
      ]
     },
@@ -589,7 +591,7 @@
      "body": [
       {
        "label": "Effect",
-       "text": "The target is Taunted by you (1 round)."
+       "text": "The target is Provoked 1 by you (1 round)."
       }
      ],
      "distance": "5 sq.",

@@ -1,7 +1,7 @@
 <!-- part: Part III: Reference -->
 # Chapter 8: Conditions
 
-Some conditions are not on any card yet. Unless a card says otherwise, a creature can't have the same condition twice: if they would gain a condition they already have, keep the longer duration, and for a condition with a value, such as Vulnerable 3, the highest value (see [[Stacking]]). **A condition with a source**, such as Daunted of a creature, Taunted by one or Grabbed by one, comes from one source at a time: if you gain it from a different source, the new one replaces the old one, with its own duration. **It ends when its source goes Down or is Unconscious** (an object that is a source: when it is destroyed). The effect that gives a condition says how long it lasts (EoT or a number of rounds: see [[Rounds and Durations]]); a condition written with no duration lasts until the encounter ends (EoE), unless its entry says how it ends. **Ignoring a condition.** A creature that ignores a condition keeps it, but the condition does nothing to it; its duration still runs, and it works again when the creature stops ignoring it. The conditions that come from damage (Bloodied, Strained, Desperate, Dying, Shattered and Unconscious) are in [[Health States]].
+Some conditions are not on any card yet. Unless a card says otherwise, a creature can't have the same condition twice: if they would gain a condition they already have, keep the longer duration, and for a condition with a value, such as Vulnerable 3, the highest value (see [[Stacking]]). **A condition with a source**, such as Daunted of a creature, Provoked by one or Grabbed by one, comes from one source at a time: if you gain it from a different source, the new one replaces the old one, with its own duration. **It ends when its source goes Down or is Unconscious** (an object that is a source: when it is destroyed). The effect that gives a condition says how long it lasts (EoT or a number of rounds: see [[Rounds and Durations]]); a condition written with no duration lasts until the encounter ends (EoE), unless its entry says how it ends. **Ignoring a condition.** A creature that ignores a condition keeps it, but the condition does nothing to it; its duration still runs, and it works again when the creature stops ignoring it. The conditions that come from damage (Bloodied, Strained, Desperate, Dying, Shattered and Unconscious) are in [[Health States]].
 
 ### Blinded
 
@@ -86,6 +86,10 @@ The [[Shake Off]] Action can end it; its Save is against DC 13, or the DC the Li
 
 Pressed always has a value, such as **Pressed 1**. Your [Strike] Actions take that many **Pressure Banes** (see [[Named Boons and Banes]]: at most 2 count).
 
+### Provoked
+
+Provoked always has a value and is always **by** a creature, such as **Provoked 2** by the goblin. Your Actions against any creature other than it take that many **Banes**. An Action whose targets include that creature takes no Bane from Provoked, whatever its other targets.
+
 ### Prone
 
 - Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane.
@@ -98,9 +102,9 @@ Pressed always has a value, such as **Pressed 1**. Your [Strike] Actions take th
 
 Quickened always has a value, such as **Quickened 2**. **When your turn starts**, you gain that many AP, and your maximum AP is higher by the value while you are Quickened: if you start your turn with 4 AP and Quickened 2, you have 6. You don't gain AP when you become Quickened, only when your next turn starts. A card's Quickened with no other duration (Aid's "Quickened 1 on its next turn") lasts that one turn and ends at its end. The extra AP you don't spend are lost with the others when you regain AP ([[Unspent AP]]).
 
-### Sickened
+### Riled
 
-Sickened always has a value, such as **Sickened 1**. Your Body and Instinct Saves take that many Banes, and you can't eat, drink or swallow anything: no potions.
+Riled always has a value, such as **Riled 1**. Your Mind and Appeal are lower by that value, for everything they set (see [[The Four Attributes]]): your Checks and Saves with them, your Mind DC and Appeal DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables. Its twin, for Body and Instinct, is [[Winded]].
 
 ### Slowed
 
@@ -110,12 +114,12 @@ Slowed always has a value, such as **Slowed 2**. You decrease the AP you regain 
 
 ### Staggered
 
-You can't use [[Reactions]].
-
-### Taunted
-
-Taunted is always **by** a creature. Your Actions against any creature other than it take **1 Bane**. An Action whose targets include that creature takes no Bane from Taunted, whatever its other targets.
+Staggered always names what you can't use, such as **Staggered (Reactions)**: you can't use [[Reactions]]. It can name Reactions, a trait (**Staggered ([Spell])**: your [Spell] Actions) or a [[Frequency]] (**Staggered (Round)**: your Round Actions), nothing else. A Staggered that names something else is a separate condition, with its own duration; several are written together, such as **Staggered (Reactions, Round)**.
 
 ### Vulnerable
 
 Vulnerable always has a value, such as **Vulnerable 3**. Actions against you gain a number of Boons equal to that value.
+
+### Winded
+
+Winded always has a value, such as **Winded 1**. Your Body and Instinct are lower by that value, for everything they set (see [[The Four Attributes]]): your Checks and Saves with them, your Body DC and Instinct DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables. Its twin, for Mind and Appeal, is [[Riled]].

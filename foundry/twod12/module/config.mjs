@@ -30,7 +30,7 @@ const actionTraits = sortObj({
   unfailing: "Unfailing",   // v0.0.453 (playtest 6; the book, Chapter 7): a Tier 1 doesn't spend its Frequency
   weapon: "Weapon",
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer): keys only for now; the Sorcerer's Foundry version uses them
-  evocation: "Evocation", fire: "Fire", innate: "Innate", sorcerer: "Sorcerer", spell: "Spell"
+  evocation: "Evocation", fire: "Fire", innate: "Innate", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell"
 });
 const weaponTraits = sortObj({ barehanded: "Barehanded", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", ranged: "Ranged", reload: "Reload", thrown: "Thrown", twohanded: "Two-handed" });
 
@@ -164,6 +164,7 @@ export const TWOD12 = {
     fear: "No rules of its own: other features refer to it.",
     archer: "A class trait: an Archer Action, one the Archer class gives. No rules of its own: other rules, Features and Talents refer to it.",   // v0.0.522
     paladin: "A class trait: a Paladin Action, one the Paladin class gives. No rules of its own: other rules, Features and Talents refer to it.",
+    scoundrel: "A class trait: a Scoundrel Action, one the Scoundrel class gives. No rules of its own: other rules, Features and Talents refer to it.",   // the book, 2026-12-05 (a playtest trial)
     sorcerer: "A class trait: a Sorcerer Action, one the Sorcerer class gives. No rules of its own: other rules, Features and Talents refer to it.",   // the book, 2026-12-01 (a playtest trial)
     spell: "A spell (Chapter 10, a playtest trial): a Power Action with a Path and a School; its bar writes the ranks it needs.",
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
@@ -257,7 +258,7 @@ export const TWOD12 = {
     { key: "requires", label: "Requires", traits: ["firearm", "handle", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal"] },
-    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "sorcerer", "spell", "subtle", "unfailing"] }   // v0.0.522: archer, paladin (the class traits)
+    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing"] }   // v0.0.522: archer, paladin (the class traits)
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.
   //   attr: the Medium Attribute; hb: the Health Base; defense: the Medium Defense; cv: the Combat Value at the party's Stage, one Stage below, two Stages below

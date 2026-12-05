@@ -11,7 +11,7 @@ const C = await import(ROOTURL + "tools/content.mjs");   // first: it sets up wh
 const K = await import(ROOTURL + "module/config.mjs"), E = await import(ROOTURL + "module/effects.mjs");
 const tr = d => new Set(d?.system?.traits ?? []);
 console.log("labels:", K.TWOD12.actionTraits.paladin, K.TWOD12.actionTraits.archer, "| group:", K.traitGroupOf("paladin"), K.traitGroupOf("archer"), "| help:", !!K.TWOD12.traitHelp.paladin, !!K.TWOD12.traitHelp.archer);
-console.log("the book's GROUPS has them as Keywords:", /\("keywords", "Keywords", \[[^\]]*"archer"[^\]]*"paladin"/.test(fs.readFileSync(ROOT + "../../book/build_rules.py", "utf8")), "| Chapter 7's rule:", fs.readFileSync(ROOT + "../../book/rules-src/07-traits.md", "utf8").includes("### Archer, Paladin and Sorcerer"));   // 2026-12-01: the Sorcerer joined the heading
+console.log("the book's GROUPS has them as Keywords:", /\("keywords", "Keywords", \[[^\]]*"archer"[^\]]*"paladin"/.test(fs.readFileSync(ROOT + "../../book/build_rules.py", "utf8")), "| Chapter 7's rule:", fs.readFileSync(ROOT + "../../book/rules-src/07-traits.md", "utf8").includes("### Archer, Paladin, Scoundrel and Sorcerer"));   // 2026-12-01: the Sorcerer joined the heading; 2026-12-05: the Scoundrel
 for (const cls of ["Paladin", "Archer"]) {
   const k = cls.toLowerCase(), mine = C.docs.filter(d => String(d.system?.category ?? "").startsWith(cls + " "));
   const acts = mine.filter(d => d.type === "action"), feats = mine.filter(d => d.type !== "action");
