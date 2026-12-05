@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NPC Builder A</title>
+<style>/* The checklist on v0.0.673: mockups of three surfaces. The colors are the system's tokens (foundry/twod12/styles/tokens.css), copied here
+   so a page stands alone; nothing else carries a color of its own but the damage types' (module/config.mjs subtypeColors / subtypeInk). */
+@font-face { font-family: "Source Sans 3"; src: url("../../twod12/fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Sans 3"; src: url("../../twod12/fonts/source-sans-3-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; }
+@font-face { font-family: "Source Serif 4"; src: url("../../twod12/fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("../../twod12/fonts/source-serif-4-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; }
+:root, .theme-dark {
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e; --ui-hover: rgba(239, 230, 213, 0.06);
+  --ui-border: #56432c; --ui-hairline: rgba(168, 133, 64, 0.28); --ui-rule-gold: #a88540;
+  --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #98866c; --ui-gold: #d1ad62;
+  --ui-warn-border: #b87a38; --ui-warn-bg: rgba(184, 122, 56, 0.12); --ui-warn-ink: #e8c391;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-hover: #916a24; --ui-btn-primary-ink: #f5ecd8; --ui-btn-ink-light: #f5ecd8;
+  --ui-vig-ink: #e0968f; --ui-res-ink: #b2c8ed;
+  --ui-t1-bg: #9a5d1c; --ui-t2-bg: #21634a; --ui-t3-bg: #275585; --ui-crit-border: #c9a14a; --ui-crit-tint: rgba(133, 97, 26, 0.24);
+  --ui-fq-atwill: #4f7d32; --ui-fq-round: #356496; --ui-fq-turn: #247878; --ui-fq-encounter: #943b36; --ui-fq-daily: #5b4387; --ui-btn-rx-bg: #523466;
+  --ui-rk-standard: #75271b;
+  --ui-font-display: "Source Serif 4", Georgia, "Palatino Linotype", serif;
+  --ui-font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-radius-sm: 2px;
+}
+.theme-light {
+  --ui-bg: #e8ddc6; --ui-panel: #f4ebd8; --ui-panel-2: #e7d9ba; --ui-band: #dacaa1; --ui-hover: rgba(36, 25, 15, 0.06);
+  --ui-border: #9c814c; --ui-hairline: rgba(125, 91, 31, 0.28); --ui-rule-gold: #78571e;
+  --ui-ink: #24190f; --ui-mute: #594631; --ui-faint: #715c44; --ui-gold: #735016;
+  --ui-warn-border: #9e5c14; --ui-warn-bg: rgba(158, 92, 20, 0.12); --ui-warn-ink: #6e3c09;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-hover: #916a24; --ui-btn-primary-ink: #f7f0e0; --ui-btn-ink-light: #f4ebd8;
+  --ui-vig-ink: #7d2923; --ui-res-ink: #2a4473;
+  --ui-t1-bg: #9e5c14; --ui-t2-bg: #1e5e44; --ui-t3-bg: #214e7d; --ui-crit-border: #b88a28; --ui-crit-tint: rgba(138, 98, 20, 0.18);
+  --ui-fq-atwill: #3f6626; --ui-fq-round: #265280; --ui-fq-turn: #1b6363; --ui-fq-encounter: #852e29; --ui-fq-daily: #563e8a; --ui-btn-rx-bg: #4d2f61;
+}
+* { box-sizing: border-box; }
+html { background: var(--ui-bg); }
+body { margin: 0; padding: 18px 20px 40px; font: 13px/1.45 var(--ui-font-body); color: var(--ui-ink); font-variant-numeric: lining-nums tabular-nums; }
+.cap { max-width: 1000px; margin: 0 auto 12px; color: var(--ui-mute); font-size: 12.5px; display: flex; gap: 14px; align-items: baseline; }
+.cap b { color: var(--ui-ink); font-size: 14px; white-space: nowrap; }
+.cap a { color: var(--ui-gold); margin-left: auto; white-space: nowrap; }
+.cap a + a { margin-left: 0; }
+.win { margin: 0 auto; background: var(--ui-panel); border: 1px solid var(--ui-border); }
+.win > .bar { display: flex; align-items: center; height: 28px; padding: 0 10px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-border); color: var(--ui-mute); font-size: 12.5px; }
+.win > .bar span { margin-left: auto; color: var(--ui-faint); }
+.mu { color: var(--ui-mute); }
+.vig { color: var(--ui-vig-ink); font-weight: 600; }
+.res { color: var(--ui-res-ink); font-weight: 600; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 1px; }
+
+/* ---- the shared small controls ---- */
+/* a number field: as wide as two or three digits, as tall as its line */
+input.f { width: 2.6rem; height: 22px; margin: 0; padding: 0 3px; background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); text-align: center; font-weight: 700; color: var(--ui-ink); -moz-appearance: textfield; appearance: textfield; }
+input.f::-webkit-outer-spin-button, input.f::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input.f:hover, select:hover { border-color: var(--ui-rule-gold); }
+input.f.w3 { width: 3rem; }
+input.f.vg { color: var(--ui-vig-ink); } input.f.rs { color: var(--ui-res-ink); }
+input.t { height: 24px; margin: 0; padding: 0 6px; background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); min-width: 0; }
+select { height: 22px; margin: 0; padding: 0 2px; background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); }
+.btn { height: 22px; margin: 0; padding: 0 10px; background: transparent; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); font-size: 12.5px; font-weight: 600; color: var(--ui-ink); white-space: nowrap; }
+.btn:hover { background: var(--ui-hover); }
+.btn.quiet { border-color: var(--ui-border); font-weight: 500; }
+.btn.on, .btn.primary { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+.btn.big { height: 28px; min-width: 84px; padding: 0 14px; font-size: 13px; }
+.x { width: 20px; height: 20px; padding: 0; border: 0; background: transparent; color: var(--ui-faint); font-size: 15px; line-height: 1; }
+.x:hover { color: var(--ui-ink); }
+/* a joined set of cells, one filled: the thing chosen */
+.seg { display: inline-flex; }
+.seg button { height: 22px; margin: 0 0 0 -1px; padding: 0 10px; background: transparent; border: 1px solid var(--ui-border); border-radius: 0; color: var(--ui-ink); white-space: nowrap; font-size: 12.5px; }
+.seg button:first-child { margin-left: 0; border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm); }
+.seg button:last-child { border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0; }
+.seg button:hover:not([aria-pressed="true"]) { background: var(--ui-hover); }
+.seg button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 600; position: relative; }
+h2.h { margin: 14px 0 0; padding: 0 0 2px; display: flex; align-items: baseline; gap: 8px; font: 700 15px/1.25 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.03em; color: var(--ui-gold); border-bottom: 1px solid var(--ui-rule-gold); }
+h2.h .aside { margin-left: auto; font-family: var(--ui-font-body); font-variant: normal; letter-spacing: 0; align-self: center; margin-bottom: 3px; }
+h2.h small { font: 400 12.5px/1.2 var(--ui-font-body); font-variant: normal; letter-spacing: 0; color: var(--ui-mute); }
+.chip { --sc: var(--sc-d, var(--ui-mute)); display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 2px 0 6px; border: 1px solid color-mix(in srgb, var(--sc) 60%, transparent); border-radius: var(--ui-radius-sm); white-space: nowrap; font-size: 12.5px; }
+.theme-light .chip { --sc: var(--sc-l, var(--ui-mute)); }
+.chip i { font-style: normal; font-weight: 700; color: var(--sc); }
+.chip.tag { border-color: var(--ui-border); } .chip.tag i { color: var(--ui-ink); font-weight: 600; }
+.chip.ro { padding-right: 6px; }
+.demo { display: none; } .is-demo .demo { display: inline-flex; } .is-demo .nodemo { display: none; }
+
+/* ---- the Action card (the system's .twod12.acard.d2.st, its look copied) ---- */
+.acard { background: var(--ui-panel); border-top: 2px solid var(--ui-rule-gold); border-bottom: 2px solid var(--ui-rule-gold); padding: 7px 10px 8px; font-size: 12.5px; line-height: 1.35; }
+.acard .ap-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.acard .ap-title > b { font: 700 15px/1.15 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.025em; }
+.acard .ap-tcost { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--ui-mute); white-space: nowrap; }
+.ap-fq { display: inline-block; width: 6.5px; height: 6.5px; border-radius: 1px; transform: rotate(45deg); flex: none; background: var(--ui-faint); }
+.fq-atwill { background: var(--ui-fq-atwill); } .fq-round { background: var(--ui-fq-round); } .fq-turn { background: var(--ui-fq-turn); } .fq-encounter { background: var(--ui-fq-encounter); } .fq-daily { background: var(--ui-fq-daily); }
+.acard .st-flavor { font: italic 400 12px/1.32 var(--ui-font-display); color: var(--ui-mute); margin: 0 0 3px; }
+.acard .st-traits { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--ui-faint); padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--ui-rule-gold); }
+.acard .st-dot { font-style: normal; margin: 0 0.35em; font-weight: 400; }
+.acard .st-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 12px; margin-bottom: 3px; }
+.acard .st-grid b, .acard .st-l > b { color: var(--ui-gold); font-weight: 700; }
+.acard .st-l { margin: 2px 0; font-size: 12px; }
+.acard .st-l > b::after { content: ": "; }
+.acard .st-tiers { margin: 4px 0; border-top: 1px solid var(--ui-hairline); border-bottom: 1px solid var(--ui-hairline); }
+.acard .st-l.st-tier { display: grid; grid-template-columns: 5.1rem minmax(0, 1fr); align-items: center; gap: 0.5rem; margin: 0; padding: 3px 6px 3px 8px; border-left: 3px solid transparent; }
+.acard .st-l.st-tier + .st-tier { border-top: 1px solid var(--ui-hairline); }
+.acard .st-l.st-tier > b { font: 700 12px/1.2 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.03em; color: var(--ui-ink); }
+.acard .st-l.st-tier > b::after { content: none; }
+.acard .st-tier.t1 { border-left-color: var(--ui-t1-bg); } .acard .st-tier.t2 { border-left-color: var(--ui-t2-bg); } .acard .st-tier.t3 { border-left-color: var(--ui-t3-bg); }
+.acard .st-tier.crit { border-left-color: var(--ui-crit-border); background: var(--ui-crit-tint); } .acard .st-tier.crit > b { color: var(--ui-gold); }
+.acard .pool-b { color: var(--ui-vig-ink); font-weight: 600; } .acard .pool-m { color: var(--ui-res-ink); font-weight: 600; }
+
+/* ================= 1. the NPC Builder tab ================= */
+.nb { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 0 16px; padding: 10px 0 0 12px; }
+.nb-form { padding: 0 0 16px; min-width: 0; }
+.nb-prev { border-left: 1px solid var(--ui-border); min-width: 0; }
+.nb-top { display: flex; align-items: center; gap: 10px; }
+.nb-top input.name { flex: 1; min-width: 0; height: 30px; padding: 0 8px; font: 700 21px/1.15 var(--ui-font-display); background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); }
+.nb-top label { display: inline-flex; align-items: center; gap: 6px; color: var(--ui-mute); }
+.nb-top input.f.cv { width: 3.9rem; height: 30px; font: 700 21px/1.15 var(--ui-font-display); color: var(--ui-gold); }
+.nb-ln { display: flex; align-items: center; gap: 12px; padding: 8px 0 6px; }
+.nb-ln label { display: inline-flex; align-items: center; gap: 6px; color: var(--ui-mute); margin-left: auto; }
+.nb-fights { display: flex; gap: 3px 18px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--ui-hairline); border-bottom: 1px solid var(--ui-hairline); }
+.nb-fights .lab { color: var(--ui-mute); margin-right: 4px; }
+.nb-fights .ft { white-space: nowrap; color: var(--ui-mute); } .nb-fights .ft b { color: var(--ui-ink); } .nb-fights .ft b::after { content: " \00d7"; font-weight: 400; color: var(--ui-faint); }
+.nb-fights .ft i { font-style: normal; color: var(--ui-ink); margin: 0 2px 0 4px; } .nb-fights .ft.nrm { color: var(--ui-ink); font-weight: 700; }
+/* the grid every line of the form shares: the names' column, the field's, the three cells', the rest, the CV's */
+.nb { --lab: 8.4rem; --fld: 3rem; --cell: 4.7rem; --pct: 3rem; }
+table.rt { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.rt col.c-lab { width: var(--lab); } table.rt col.c-fld { width: calc(var(--fld) + 10px); } table.rt col.c-cell { width: var(--cell); } table.rt col.c-pct { width: var(--pct); }
+table.rt th, table.rt td { padding: 2px 0; height: 27px; border-bottom: 1px solid var(--ui-hairline); vertical-align: middle; text-align: left; }
+table.rt thead th { height: 22px; padding: 3px 0 1px; font-weight: 600; font-size: 12.5px; color: var(--ui-mute); text-align: center; }
+table.rt tbody th { font-weight: 700; }
+table.rt .pc { text-align: right; color: var(--ui-mute); white-space: nowrap; }
+table.rt input.f { width: var(--fld); }
+table.rt button.cell { display: block; width: 100%; height: 22px; margin: 0 0 0 -1px; padding: 0 4px; background: transparent; border: 1px solid var(--ui-border); border-radius: 0; color: var(--ui-ink); }
+table.rt td.c1 button.cell { margin-left: 0; border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm); } table.rt td.c3 button.cell { border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0; }
+table.rt button.cell:hover:not([aria-pressed="true"]) { background: var(--ui-hover); }
+table.rt button.cell[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 700; position: relative; }
+table.rt tr.under th { font-weight: 600; padding-left: 14px; }
+table.rt tr.under label { display: inline-flex; align-items: center; gap: 6px; }
+table.rt tr:has(+ tr.under) > * { border-bottom-style: dotted; }
+/* ruled lines on the same names' column */
+dl.rl { margin: 0; }
+dl.rl > div { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); align-items: center; min-height: 27px; padding: 2px 0; border-bottom: 1px solid var(--ui-hairline); }
+dl.rl dt { font-weight: 700; } dl.rl dd { margin: 0; min-width: 0; }
+dl.rl .chips { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+/* A: the four Attributes in four equal columns, the total in the CV's column; the frame on the same columns */
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) var(--pct); align-items: center; }
+.g4 label { display: inline-flex; align-items: center; gap: 5px; color: var(--ui-mute); white-space: nowrap; }
+.g4 .tot { text-align: right; color: var(--ui-mute); white-space: nowrap; grid-column: 5; }
+.g4 .s2 { grid-column: span 2; } .g4 .s2e { grid-column: 4 / 6; }
+.nb-note { margin: 4px 0 0; font-size: 12px; font-style: italic; color: var(--ui-mute); }
+.rwadd { display: flex; gap: 6px; align-items: center; padding: 6px 0 0; }
+.rwadd .lab { width: calc(var(--lab) - 6px); color: var(--ui-mute); flex: none; }
+.rwadd select { width: 7.5rem; }
+.arow { display: flex; align-items: center; gap: 10px; min-height: 27px; border-bottom: 1px solid var(--ui-hairline); }
+.arow .cost { flex: none; width: 2.8rem; min-width: 0; padding: 0; border: 0; text-align: left; font-size: 13px; font-weight: 700; color: var(--ui-gold); white-space: nowrap; }
+.arow b { font-size: 13.5px; } .arow .r { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.drop { margin-top: 6px; padding: 4px 10px; border: 1px dashed var(--ui-border); color: var(--ui-mute); font-size: 12.5px; text-align: center; }
+.ck { min-height: 44px; padding: 4px 8px; background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); }
+.sk { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; } .sk label, .as label { display: inline-flex; align-items: center; gap: 5px; color: var(--ui-mute); }
+.as { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+/* B: the numbers in two columns; the cells hold the presets, small */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; }
+.nbB { --lab: 6.2rem; --fld: 2.3rem; --pct: 2.4rem; }
+.nbB table.rt tr.under label { gap: 4px; }
+.nbB table.rt thead th { font-size: 12px; font-weight: 500; }
+.nbB table.rt button.cell { padding: 0; font-size: 12.5px; }
+.dseg { display: flex; margin-left: calc(var(--fld) + 10px); } .dseg button.cell { flex: 1 1 auto; padding: 0 3px; } .dseg button.cell:first-child { margin-left: 0; }
+.nbB .dseg { margin-left: 0; }
+/* B: a band of fields, each under its name */
+.band { display: grid; grid-template-columns: repeat(4, 3rem) 3rem 1px minmax(5.5rem, 1fr) 3rem 4.2rem; column-gap: 10px; align-items: center; padding: 3px 0 5px; border-bottom: 1px solid var(--ui-hairline); }
+.band .hd { color: var(--ui-mute); font-size: 12.5px; padding-bottom: 2px; }
+.band .sep { grid-column: 6; grid-row: 1 / 3; align-self: stretch; background: var(--ui-hairline); }
+.band .tot { font-weight: 700; }
+.band select { width: 100%; min-width: 0; }
+/* the stat block beside the form */
+.plate { display: flex; align-items: center; gap: 12px; padding: 8px 14px; color: var(--ui-btn-ink-light); background: var(--ui-rk-standard); }
+.plate h1 { margin: 0; font: 700 23px/1.1 var(--ui-font-display); }
+.plate .pr { margin-left: auto; text-align: right; line-height: 1.3; white-space: nowrap; } .plate .pr b { display: block; font-size: 13.5px; } .plate .pr span { font-size: 12.5px; }
+.pg { padding: 4px 12px 16px; }
+.pg dl.rl > div { grid-template-columns: 8.2rem minmax(0, 1fr); column-gap: 10px; align-items: baseline; min-height: 0; padding: 4px 0; }
+.pg dl.rl > .sub { padding: 2px 0; border-bottom-style: dotted; } .pg dl.rl > .sub dt { font-weight: 600; color: var(--ui-mute); padding-left: 14px; }
+.pg .acard { margin-top: 10px; }
+
+/* ================= 2. the Folk item sheet, Edit mode ================= */
+.is-plate { background: var(--ui-band); border-top: 2px solid var(--ui-rule-gold); border-bottom: 1px solid var(--ui-border); padding: 9px 14px; }
+.is-plate-top { display: flex; align-items: center; gap: 10px; }
+.is-plate input.name { width: 16rem; height: 30px; padding: 0 6px; font: 700 22px/1.2 var(--ui-font-display); background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); }
+.is-plate .kind { color: var(--ui-mute); } .is-plate .act { margin-left: auto; }
+.is-plate input.t { display: block; width: 100%; margin-top: 6px; font-style: italic; }
+.is-pg { padding: 4px 14px 10px; }
+.is-rl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+.is-rl > div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 10px; align-items: center; min-height: 29px; padding: 3px 0; border-bottom: 1px solid var(--ui-hairline); }
+.is-rl > .wide { grid-column: 1 / -1; }
+.is-rl > .nx { border-bottom: 0; padding-bottom: 0; } .is-rl > .nx + .wide { min-height: 27px; padding-top: 1px; }
+.is-rl dt { font-weight: 700; } .is-rl dd { margin: 0; min-width: 0; }
+.is-e { display: flex; align-items: center; gap: 4px 14px; }
+.is-e label.fld { display: inline-flex; align-items: center; gap: 5px; color: var(--ui-mute); white-space: nowrap; }
+.is-e .end { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+.is-e .end .q { color: var(--ui-mute); }
+/* B: a square that is checked, with its words */
+label.chk { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+label.chk input { position: absolute; opacity: 0; width: 0; height: 0; }
+label.chk i { flex: none; width: 14px; height: 14px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: var(--ui-panel-2); position: relative; }
+label.chk input:checked + i { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); }
+label.chk input:checked + i::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--ui-btn-primary-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+label.chk input:focus-visible + i { outline: 2px solid var(--ui-gold); outline-offset: 1px; }
+label.chk:hover i { border-color: var(--ui-gold); }
+.is-step { display: inline-flex; align-items: center; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); vertical-align: middle; }
+.is-step button { width: 20px; height: 20px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ui-mute); font-size: 14px; line-height: 20px; }
+.is-step button:hover { color: var(--ui-ink); background: var(--ui-hover); }
+.is-step .n { min-width: 1.9rem; text-align: center; font-weight: 700; border-left: 1px solid var(--ui-border); border-right: 1px solid var(--ui-border); line-height: 20px; }
+.is-tabs { display: flex; gap: 2px; padding: 0 14px; border-bottom: 1px solid var(--ui-rule-gold); }
+.is-tab { padding: 5px 12px; color: var(--ui-mute); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.is-tab.on { color: var(--ui-ink); border-bottom-color: var(--ui-gold); }
+.is-pane { padding: 10px 14px 16px; display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 16px; }
+.is-detail { border-left: 1px solid var(--ui-border); padding-left: 16px; min-width: 0; }
+.is-dh { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.is-row { display: flex; align-items: center; gap: 4px; }
+.is-grip { flex: none; width: 10px; align-self: stretch; cursor: grab; background: radial-gradient(circle, var(--ui-faint) 1px, transparent 1.5px) 0 50% / 5px 5px; }
+.bar-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 4px 6px 4px 0; border-bottom: 1px solid var(--ui-hairline); }
+.bar-row.sel { background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); padding-left: 8px; }
+.cost { flex: none; min-width: 3.3rem; text-align: center; padding: 0 5px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); font-size: 12px; font-weight: 700; line-height: 19px; white-space: nowrap; }
+.nm { font-weight: 700; font-size: 13.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fq { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; }
+.fq i { width: 8px; height: 8px; display: inline-block; background: var(--ui-faint); }
+.fq i.fq-encounter { background: var(--ui-fq-encounter); }
+
+/* ================= 3. the folk feature choice (the Folk window) ================= */
+.cw-head { padding: 10px 14px 8px; background: var(--ui-band); border-top: 2px solid var(--ui-rule-gold); border-bottom: 1px solid var(--ui-border); }
+.cw-head h1 { margin: 0; font: 700 23px/1.1 var(--ui-font-display); } .cw-head h1 small { font: 400 13px/1 var(--ui-font-body); color: var(--ui-mute); margin-left: 6px; }
+.cw-stats { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 5px; color: var(--ui-mute); } .cw-stats b { color: var(--ui-ink); margin-left: 5px; }
+.cw-body { padding: 2px 14px 12px; }
+.cw-sub { margin: 4px 0 6px; color: var(--ui-mute); }
+.cw-grant { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 4px 0; }
+.cw-foot { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--ui-border); background: var(--ui-panel-2); }
+.cw-foot .msg { color: var(--ui-mute); } .cw-foot .btns { margin-left: auto; display: flex; gap: 8px; }
+/* the mark of a choice: a square, filled when chosen (no round radio) */
+.mark { flex: none; width: 14px; height: 14px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: var(--ui-panel-2); position: relative; }
+[aria-pressed="true"] .mark { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); }
+[aria-pressed="true"] .mark::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--ui-btn-primary-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* A: three cards side by side; the whole card is the button */
+.ff3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.ffc { display: flex; flex-direction: column; margin: 0; padding: 0; text-align: left; background: transparent; border: 0; border-radius: 0; font: inherit; color: inherit; }
+.ffc .pick { display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 2px; color: var(--ui-mute); font-weight: 600; }
+.ffc[aria-pressed="true"] .pick { color: var(--ui-ink); }
+.ffc .acard { flex: 1; width: 100%; }
+.ffc:hover .acard { background: var(--ui-panel-2); }
+.ffc[aria-pressed="true"] .acard { background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); padding-left: 13px; }
+.ffc:not([aria-pressed="true"]) .acard { border-top-color: var(--ui-border); border-bottom-color: var(--ui-border); }
+/* B: a list of rows; the chosen one unfolds its card */
+.ffl { border-top: 1px solid var(--ui-hairline); }
+.ffr { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 30px; margin: 0; padding: 4px 8px; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--ui-hairline); border-radius: 0; font: inherit; color: inherit; }
+.ffr:hover { background: var(--ui-hover); }
+.ffr[aria-pressed="true"] { background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); border-bottom-color: transparent; }
+.ffr .gist { color: var(--ui-mute); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.ffr[aria-pressed="true"] .gist { visibility: hidden; }
+.ffo { display: none; padding: 0 8px 8px 31px; background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); border-bottom: 1px solid var(--ui-hairline); }
+.ffr[aria-pressed="true"] + .ffo { display: block; }
+.ffo .acard { background: transparent; border-top-width: 1px; border-bottom: 0; padding: 6px 0 0; }
+.ffo .acard .ap-title, .ffo .acard .ap-title + .st-flavor { }
+/* the index */
+.idx { max-width: 760px; margin: 0 auto; }
+.idx h1 { font: 700 26px/1.2 var(--ui-font-display); margin: 6px 0 4px; }
+.idx h2 { font: 700 16px/1.25 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.03em; color: var(--ui-gold); border-bottom: 1px solid var(--ui-rule-gold); margin: 20px 0 6px; padding-bottom: 2px; }
+.idx a { color: var(--ui-gold); font-weight: 600; } .idx p { margin: 4px 0; max-width: 68ch; } .idx li { margin: 3px 0; }
+</style></head><body>
+<p class="cap" style="max-width:1000px"><b>NPC Builder A</b><span>One grid: every line on the same names' column, a field as wide as its number. <code>?demo</code> changes a few numbers.</span><a href="index.html">All six</a><a href="#" id="th">Light / dark</a></p>
+<div class="win" style="width:1000px"><div class="bar">Orc Warrior<span>the sheet's Builder tab</span></div><div class="nb"><div class="nb-form"><div class="nb-top"><input type="text" class="name" value="Orc Warrior" aria-label="Name"><label>CV <input type="number" class="f cv" id="cv" value="100" aria-label="Combat Value"></label></div>
+<div class="nb-ln"><span class="seg" role="group" aria-label="Rank"><button type="button" aria-pressed="false">Minion</button><button type="button" aria-pressed="false">Grunt</button><button type="button" aria-pressed="true">Standard</button><button type="button" aria-pressed="false">Elite</button></span>
+<label>Role <select aria-label="Role"><option selected>None</option><option>Striker</option><option>Soldier</option><option>Skirmisher</option><option>Artillery</option><option>Controller</option><option>Leader</option></select></label></div>
+<div class="nb-fights"><span class="lab">Against 4 PCs</span><span class="ft"><b>1</b> <i>6</i> Easy</span><span class="ft"><b>2</b> <i>19</i> Easy</span><span class="ft nrm"><b>3</b> <i>38</i> Normal</span><span class="ft"><b>4</b> <i>63</i> Deadly</span></div><h2 class="h">Ratings</h2><table class="rt"><colgroup><col class="c-lab"><col class="c-fld"><col><col><col><col class="c-pct"></colgroup>
+<thead><tr><th></th><th></th><th>Low</th><th>Moderate</th><th>High</th><th class="pc">CV</th></tr></thead><tbody><tr data-row="health"><th>Health</th><td><input type="number" class="f" value="50" aria-label="Health" data-k="health"></td><td class="c1"><button type="button" class="cell" data-k="health" data-i="0" aria-pressed="false" aria-label="Health Low">40</button></td><td class="c2"><button type="button" class="cell" data-k="health" data-i="1" aria-pressed="true" aria-label="Health Moderate">50</button></td><td class="c3"><button type="button" class="cell" data-k="health" data-i="2" aria-pressed="false" aria-label="Health High">63</button></td><td class="pc" data-pc="health"></td></tr><tr class="under"><th><span class="vig">Vigor</span></th><td><input type="number" class="f vg" value="31" aria-label="Vigor"></td><td colspan="3"><label><span class="res">Resolve</span> <input type="number" class="f rs" value="19" aria-label="Resolve"></label></td><td class="pc"></td></tr><tr data-row="damage"><th>Damage</th><td></td><td class="c1"><button type="button" class="cell" data-k="damage" data-i="0" aria-pressed="false" aria-label="Damage Low">Low</button></td><td class="c2"><button type="button" class="cell" data-k="damage" data-i="1" aria-pressed="true" aria-label="Damage Moderate">Moderate</button></td><td class="c3"><button type="button" class="cell" data-k="damage" data-i="2" aria-pressed="false" aria-label="Damage High">High</button></td><td class="pc" data-pc="damage"></td></tr><tr data-row="ad"><th>Armor Defense</th><td><input type="number" class="f" value="13" aria-label="Armor Defense" data-k="ad"></td><td class="c1"><button type="button" class="cell" data-k="ad" data-i="0" aria-pressed="false" aria-label="Armor Defense Low">12</button></td><td class="c2"><button type="button" class="cell" data-k="ad" data-i="1" aria-pressed="true" aria-label="Armor Defense Moderate">13</button></td><td class="c3"><button type="button" class="cell" data-k="ad" data-i="2" aria-pressed="false" aria-label="Armor Defense High">14</button></td><td class="pc" data-pc="ad"></td></tr><tr data-row="wd"><th>Ward Defense</th><td><input type="number" class="f" value="13" aria-label="Ward Defense" data-k="wd"></td><td class="c1"><button type="button" class="cell" data-k="wd" data-i="0" aria-pressed="false" aria-label="Ward Defense Low">12</button></td><td class="c2"><button type="button" class="cell" data-k="wd" data-i="1" aria-pressed="true" aria-label="Ward Defense Moderate">13</button></td><td class="c3"><button type="button" class="cell" data-k="wd" data-i="2" aria-pressed="false" aria-label="Ward Defense High">14</button></td><td class="pc" data-pc="wd"></td></tr><tr data-row="arms"><th>Arms Modifier</th><td><input type="number" class="f" value="2" aria-label="Arms Modifier" data-k="arms"></td><td class="c1"><button type="button" class="cell" data-k="arms" data-i="0" aria-pressed="false" aria-label="Arms Modifier Low">+1</button></td><td class="c2"><button type="button" class="cell" data-k="arms" data-i="1" aria-pressed="true" aria-label="Arms Modifier Moderate">+2</button></td><td class="c3"><button type="button" class="cell" data-k="arms" data-i="2" aria-pressed="false" aria-label="Arms Modifier High">+3</button></td><td class="pc" data-pc="arms"></td></tr><tr data-row="power"><th>Power Modifier</th><td><input type="number" class="f" value="2" aria-label="Power Modifier" data-k="power"></td><td class="c1"><button type="button" class="cell" data-k="power" data-i="0" aria-pressed="false" aria-label="Power Modifier Low">+1</button></td><td class="c2"><button type="button" class="cell" data-k="power" data-i="1" aria-pressed="true" aria-label="Power Modifier Moderate">+2</button></td><td class="c3"><button type="button" class="cell" data-k="power" data-i="2" aria-pressed="false" aria-label="Power Modifier High">+3</button></td><td class="pc" data-pc="power"></td></tr><tr data-row="speed"><th>Speed</th><td><input type="number" class="f" value="5" aria-label="Speed" data-k="speed"></td><td class="c1"><button type="button" class="cell" data-k="speed" data-i="0" aria-pressed="false" aria-label="Speed Low">4</button></td><td class="c2"><button type="button" class="cell" data-k="speed" data-i="1" aria-pressed="true" aria-label="Speed Moderate">5</button></td><td class="c3"><button type="button" class="cell" data-k="speed" data-i="2" aria-pressed="false" aria-label="Speed High">6</button></td><td class="pc" data-pc="speed"></td></tr></tbody></table>
+<h2 class="h">Attributes and frame</h2><dl class="rl">
+<div><dt>Attributes</dt><dd class="g4"><label>Body <input type="number" class="f" value="2" aria-label="Body" data-at></label><label>Mind <input type="number" class="f" value="-1" aria-label="Mind" data-at></label><label>Appeal <input type="number" class="f" value="1" aria-label="Appeal" data-at></label><label>Instinct <input type="number" class="f" value="1" aria-label="Instinct" data-at></label><span class="tot"><span id="sum">+3</span> in all</span></dd></div>
+<div><dt>Frame</dt><dd class="g4"><label class="s2">Size <select aria-label="Size"><option>Tiny</option><option>Small</option><option selected>Medium</option><option>Large</option><option>Huge</option><option>Gargantuan</option><option>Colossal</option></select></label><label>Reach <input type="number" class="f" value="1" aria-label="Reach"></label><label class="s2e">Steadiness <input type="number" class="f" value="0" aria-label="Steadiness"></label></dd></div>
+<div><dt>Tags</dt><dd class="chips"><select aria-label="Add a Tag"><option>Add a Tag</option></select></dd></div></dl>
+<h2 class="h">Immunity, Resistance, Weakness</h2><dl class="rl">
+<div><dt>Immunity</dt><dd class="chips"><span class="mu">&mdash;</span></dd></div><div><dt>Resistance</dt><dd class="chips"><span class="chip demo" style="--sc-d:#ef6a3a;--sc-l:#a63a17"><i>Fire</i><b>3</b><button type="button" class="x" aria-label="Remove Resistance Fire">&times;</button></span><span class="nodemo"><span class="mu">&mdash;</span></span></dd></div><div><dt>Weakness</dt><dd class="chips"><span class="mu">&mdash;</span></dd></div></dl><div class="rwadd"><span class="lab">Add</span><select aria-label="Damage type"><option selected>Acid</option><option>Bludgeon</option><option>Cold</option><option>Fire</option></select><input type="number" class="f" value="3" aria-label="Value"><button type="button" class="btn">Resistance</button><button type="button" class="btn">Weakness</button><button type="button" class="btn">Immunity</button></div>
+<h2 class="h">Actions<button type="button" class="btn aside">+ Add</button></h2><div class="arow"><span class="cost">1 AP</span><b>Hamstringing Axe</b><span class="mu">Basic attack &middot; At-will</span><span class="r"><button type="button" class="btn quiet">Open</button><button type="button" class="x" aria-label="Remove Hamstringing Axe">&times;</button></span></div><div class="arow"><span class="cost">1 AP</span><b>Barbed Javelin</b><span class="mu">Basic attack &middot; At-will</span><span class="r"><button type="button" class="btn quiet">Open</button><button type="button" class="x" aria-label="Remove Barbed Javelin">&times;</button></span></div><div class="arow"><span class="cost">2 AP</span><b>Cleaving Arc</b><span class="mu">Action &middot; Round</span><span class="r"><button type="button" class="btn quiet">Open</button><button type="button" class="x" aria-label="Remove Cleaving Arc">&times;</button></span></div><div class="arow"><span class="cost">1R</span><b>Blood for Blood</b><span class="mu">Reaction &middot; Round</span><span class="r"><button type="button" class="btn quiet">Open</button><button type="button" class="x" aria-label="Remove Blood for Blood">&times;</button></span></div><div class="arow"><span class="cost"></span><b>Cornered</b><span class="mu">Feature</span><span class="r"><button type="button" class="btn quiet">Open</button><button type="button" class="x" aria-label="Remove Cornered">&times;</button></span></div><div class="drop">Drop an Action, a Reaction or a Feature here</div><h2 class="h">Knowledge</h2><dl class="rl"><div><dt>Assess</dt><dd class="as"><span class="sk"><span class="chip tag"><i>Survival</i><button type="button" class="x" aria-label="Remove Survival">&times;</button></span><label>DC <input type="number" class="f" value="13" aria-label="Survival DC"></label></span><select aria-label="Add a skill"><option>Add a skill</option></select><span class="mu">13; 16 where it is rare</span></dd></div>
+<div style="align-items:start"><dt style="padding-top:3px">Common knowledge</dt><dd><div class="ck">Orcs fight harder once they bleed.</div></dd></div></dl></div><div class="nb-prev"><header class="plate"><h1>Orc Warrior</h1><div class="pr"><b>Standard</b><span>Level 1 &middot; CV <span data-o="cv">100</span></span></div></header><div class="pg"><dl class="rl">
+<div><dt>Health</dt><dd><b data-o="health">50</b> &middot; <span class="vig">Vigor 31</span> &middot; <span class="res">Resolve 19</span></dd></div><div><dt>Defenses</dt><dd>Armor Defense <b data-o="ad">13</b> &middot; Ward Defense <b data-o="wd">13</b></dd></div>
+<div><dt>Modifiers</dt><dd>Arms <b data-o="arms">+2</b> &middot; Power <b data-o="power">+2</b></dd></div><div><dt>Attributes</dt><dd>Body +2 &middot; Mind −1 &middot; Appeal +1 &middot; Instinct +1</dd></div>
+<div><dt>Frame</dt><dd>Speed <span data-o="speed">5</span> &middot; Reach 1 &middot; Medium (3) &middot; Steadiness 0 &middot; 4 AP</dd></div>
+<div><dt>Common knowledge</dt><dd>Orcs fight harder once they bleed.</dd></div><div><dt>Assess</dt><dd>Survival <b>DC 13</b> &middot; with Mind or Instinct</dd></div>
+<div class="sub"><dt>Hurts</dt><dd>no Resistance, Weakness or Immunity</dd></div><div class="sub"><dt>Guard</dt><dd>Armor Defense 13 &middot; Ward Defense 13</dd></div><div class="sub"><dt>Weak spot</dt><dd>Mind DC 10</dd></div><div class="sub"><dt>Danger</dt><dd>Cleaving Arc <span class="mu">then Hamstringing Axe, Barbed Javelin, Blood for Blood</span></dd></div>
+</dl><h2 class="h">Actions</h2><div class="acard"><div class="ap-title"><b>Hamstringing Axe</b><span class="ap-tcost"><i class="ap-fq fq-atwill" aria-hidden="true"></i>At-will · 1 AP</span></div><div class="st-flavor">The orc cuts low, at the leg that would carry you away.</div><div class="st-traits">Arms<i class="st-dot">&middot;</i>Weapon<i class="st-dot">&middot;</i>Melee<i class="st-dot">&middot;</i>Strike</div><div class="st-grid"><span><b>Distance:</b> Reach (1)</span><span><b>Target:</b> One creature</span></div><div class="st-l"><b>Attack</b><span>Arms vs. Armor Defense</span></div><div class="st-tiers"><div class="st-l st-tier t2"><b>Tier 2</b><span><span class="pool-b">[V] 1 + 1d10! Sl</span>.</span></div><div class="st-l st-tier t3"><b>Tier 3</b><span><span class="pool-b">[V] 7 + 1d12! Sl</span>; Hindered (EoT).</span></div><div class="st-l st-tier crit"><b>Critical</b><span><span class="pool-b">[V] 1d10! Sl</span>.</span></div></div></div><div class="acard"><div class="ap-title"><b>Barbed Javelin</b><span class="ap-tcost"><i class="ap-fq fq-atwill" aria-hidden="true"></i>At-will · 1 AP</span></div><div class="st-flavor">The orc throws a short spear that stays in the wound.</div><div class="st-traits">Arms<i class="st-dot">&middot;</i>Weapon<i class="st-dot">&middot;</i>Ranged<i class="st-dot">&middot;</i>Strike</div><div class="st-grid"><span><b>Distance:</b> 6 sq.</span><span><b>Target:</b> One creature</span></div><div class="st-l"><b>Setup</b><span>The orc draws a javelin.</span></div><div class="st-l"><b>Attack</b><span>Arms vs. Armor Defense</span></div><div class="st-tiers"><div class="st-l st-tier t2"><b>Tier 2</b><span><span class="pool-b">[V] 1 + 1d10! Pi</span>.</span></div><div class="st-l st-tier t3"><b>Tier 3</b><span><span class="pool-b">[V] 1 + 1d10! Pi</span>; Lingering 1d10 Pi (Bo/In).</span></div><div class="st-l st-tier crit"><b>Critical</b><span><span class="pool-b">[V] 1d10! Pi</span>.</span></div></div></div><div class="acard"><div class="ap-title"><b>Cleaving Arc</b><span class="ap-tcost"><i class="ap-fq fq-round" aria-hidden="true"></i>Round · 2 AP</span></div><div class="st-flavor">The axe goes through the first and doesn't stop.</div><div class="st-traits">Arms<i class="st-dot">&middot;</i>Weapon<i class="st-dot">&middot;</i>Melee<i class="st-dot">&middot;</i>Strike</div><div class="st-grid"><span><b>Distance:</b> Reach (1)</span><span><b>Target:</b> Up to two creatures</span></div><div class="st-l"><b>Requirement</b><span>The second target is adjacent to the first.</span></div><div class="st-l"><b>Attack</b><span>Arms vs. Armor Defense</span></div><div class="st-tiers"><div class="st-l st-tier t2"><b>Tier 2</b><span><span class="pool-b">[V] 5 + 1d12 Sl</span>.</span></div><div class="st-l st-tier t3"><b>Tier 3</b><span><span class="pool-b">[V] 11 + 1d12 Sl</span>; Hindered (EoT).</span></div></div></div><div class="acard"><div class="ap-title"><b>Blood for Blood</b><span class="ap-tcost"><i class="ap-fq fq-round" aria-hidden="true"></i>Round · 1R</span></div><div class="st-flavor">The wound only makes it angrier.</div><div class="st-grid"><span><b>Distance:</b> 2 sq.</span><span><b>Target:</b> The triggering creature</span></div><div class="st-l"><b>Requirement</b><span>The orc is Bloodied.</span></div><div class="st-l"><b>Trigger</b><span>The target deals Vigor damage to the orc (the blow that makes it Bloodied counts).</span></div><div class="st-l"><b>Effect</b><span>The orc Advances up to 2 toward the target, then makes a Basic attack against it with 1 Bane.</span></div></div><div class="acard"><div class="ap-title"><b>Cornered</b><span class="ap-tcost"><i class="ap-fq fq-passive" aria-hidden="true"></i>Passive</span></div><div class="st-flavor">Hurt, it stops fencing and starts throwing its weight around.</div><div class="st-l"><b>Passive</b><span>While the orc is Bloodied, its Shove gains 1 Boon.</span></div></div></div></div></div></div>
+<script>
+const Q = new URLSearchParams(location.search), H = document.documentElement;
+if (Q.get("theme") === "light") H.className = "theme-light";
+document.getElementById("th").onclick = e => { e.preventDefault(); H.className = H.className === "theme-light" ? "theme-dark" : "theme-light"; };
+
+const R = {"health":{"label":"Health","value":50,"presets":[40,50,63],"step":12},"damage":{"label":"Damage","value":1,"presets":["Low","Moderate","High"],"step":12},"ad":{"label":"Armor Defense","value":13,"presets":[12,13,14],"step":2,"base":13},"wd":{"label":"Ward Defense","value":13,"presets":[12,13,14],"step":2,"base":13},"arms":{"label":"Arms Modifier","value":2,"presets":[1,2,3],"step":3,"base":2,"signed":true},"power":{"label":"Power Modifier","value":2,"presets":[1,2,3],"step":3,"base":2,"signed":true},"speed":{"label":"Speed","value":5,"presets":[4,5,6],"step":5,"base":5}}, val = {}; for (const k in R) val[k] = R[k].value;
+const sgn = n => (n < 0 ? "−" : "+") + Math.abs(n), pc = v => (v = Math.round(v)) ? (v > 0 ? "+" : "−") + Math.abs(v) + "%" : "";
+function part(k) { const r = R[k]; if (k === "damage") return 12 * (val[k] - 1); if (k === "health") { const i = r.presets.indexOf(val[k]); return i >= 0 ? 12 * (i - 1) : val[k] <= 0 ? -100 : Math.floor(12 * Math.log(val[k] / 50) / Math.log(1.25) + .5); } return r.step * (val[k] - r.base); }
+function draw() { let t = 0;
+  for (const k in R) { const p = part(k); t += p; document.querySelector('[data-pc="' + k + '"]').textContent = pc(p);
+    document.querySelectorAll('.cell[data-k="' + k + '"]').forEach(b => b.setAttribute("aria-pressed", k === "damage" ? +b.dataset.i === val[k] : R[k].presets[+b.dataset.i] === val[k]));
+    const f = document.querySelector('input[data-k="' + k + '"]'); if (f && +f.value !== val[k]) f.value = val[k];
+    const o = document.querySelector('[data-o="' + k + '"]'); if (o) o.textContent = R[k].signed ? sgn(val[k]) : val[k]; }
+  const cv = Math.max(0, Math.floor(100 * (1 + t / 100) / 5 + .5) * 5); document.getElementById("cv").value = cv; document.querySelector('[data-o="cv"]').textContent = cv;
+  let s = 0; document.querySelectorAll("[data-at]").forEach(i => s += Math.trunc(+i.value) || 0); document.getElementById("sum").textContent = s ? sgn(s) : "0"; }
+document.addEventListener("click", e => { const b = e.target.closest(".cell"); if (!b) return; val[b.dataset.k] = b.dataset.k === "damage" ? +b.dataset.i : R[b.dataset.k].presets[+b.dataset.i]; draw(); });
+document.addEventListener("input", e => { const k = e.target.dataset?.k; if (k) val[k] = Math.trunc(+e.target.value) || 0; draw(); });
+if (Q.has("demo")) { H.classList.add("is-demo"); Object.assign(val, { health: 63, arms: 3, speed: 7, damage: 2 }); }
+draw();
+</script></body></html>
