@@ -29,7 +29,7 @@ sheetmodel.mjs takes payReaction from it: true
 combat.mjs takes the turn's AP from roundrules (regainAP at the end of the turn, turnAP for the most): true
 regainAP 4 / Slowed 1 / Slowed 9: 4 3 0 | the encounter's first AP (4, a Minion 3): 4 3 | a repeated At-will Strike / another At-will: {"doomed":true,"banes":0} {"doomed":false,"banes":2} {"doomed":false,"banes":0}
 escalation.mjs takes the start and the raise from it (v0.0.407: the 1-to-6 ladder): true
-flanking.mjs takes the rule from it (batch 4: flankBoon, oppositeSides; the frozen SIM keeps flankBoons): true
+flanking.mjs takes the rule from it (batch 4: flankBoon, flankPartners with oppositeSides; the frozen SIM keeps flankBoons): true
 pure (it imports only config, calc and guard): ./config.mjs ./calc.mjs ./guard.mjs | no Foundry global: true
 the old names still work: sheetmodel.payReaction: {"fromRap":1,"fromAp":1}
 the environment imports it: core.mjs true | the engine uses it: true | the map uses it: true

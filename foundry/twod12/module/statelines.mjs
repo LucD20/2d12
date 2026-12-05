@@ -16,6 +16,8 @@ export function stateLinesFor(lines, pre = {}, now = {}, tier = 0) {
   if (pre.s) add("strainedBefore");
   if (now.b) add("bloodied");
   if (now.s) add("strained");
+  if (pre.b || pre.s) add("eitherBefore");   // v0.0.678 (E9): one "Bloodied/Strained:" line, either state
+  if (now.b || now.s) add("either");
   return out;
 }
 /** Pure (core rework batch 3, Drawing Light): if an active Bloodied / Strained line offers Sliding instead of Pulling (or Pushing), return "slid", else "". */

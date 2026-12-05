@@ -93,7 +93,7 @@ export const TWOD12 = {
   frequencies: { "": "Default", none: "None", atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" },
   // The kind of a roll, for effects (Round 10): checks and saves are marked when they are rolled, and an Action that rolls an Attribute
   // directly (not a Weapon, Power or Signature roll) is an Attribute Action. Weapon, Power and Signature rolls are their traits.
-  rollKinds: { __check: "Check", __save: "Save", __attr: "Attribute Action", __twohanded: "Two-handed weapon", __attack: "Attack" },   // v0.0.320: Attack = an Action that rolls against another creature (the Elite ladder's first attack)   // v0.0.188: Two-handed weapon (Heavy Blows)
+  rollKinds: { __check: "Check", __save: "Save", __attr: "Attribute Action", __twohanded: "Two-handed weapon", __light: "Light weapon", __attack: "Attack" },   // v0.0.320: Attack = an Action that rolls against another creature (the Elite ladder's first attack)   // v0.0.188: Two-handed weapon (Heavy Blows)
   pools: { "": "None", B: "Vigor [V]", M: "Resolve [R]", C: "Choice [C]" },   // v0.0.234 (pack R-core): the labels; the keys stay B / M
   // Damage types: one icon each (Slash also has Foundry's sword image on cards), bright colors for dark backgrounds,
   // and dark "ink" colors for the parchment cards.

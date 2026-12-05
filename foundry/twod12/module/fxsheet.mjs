@@ -140,7 +140,8 @@ function actPane(r, m) {
       ["Cover", ["low", "medium", "high"].map(k => tog(`ign.${k}`, r.ign[k], k[0].toUpperCase() + k.slice(1))).join("") + tog("ign.coverLower", r.ign.coverLower, "1 level lower") + tog("ign.coverHigher", r.ign.coverHigher, "Your cover +1 (to High)")],
       ["Range Banes", seg("ign.range", r.ign.range, [["none", "None"], ["one", "One"], ["all", "All"]], "w")],
       ["Engaged", tog("ign.engaged", r.ign.engaged, "The Engaged Bane") + tog("ign.engagedTarget", r.ign.engagedTarget, "Target Engaged with another")],
-      ["Conditions", chipRow("ign.ignoreCond", r.ign.ignoreCond, condOpts, "+ condition")]
+      ["Conditions", chipRow("ign.ignoreCond", r.ign.ignoreCond, condOpts, "+ condition")],
+      ["Flanking", tog("ign.flankAny", r.ign.flankAny, "With any ally who threatens it")]   // v0.0.678 (E5, Gang Up)
     ]));
   }
   parts += part("note", r.note.on, "Shows a note", R.partSummary(r, "note"), grid([["Title", text("note.title", r.note.title, "Title", "wide")], ["Text", `<textarea class="fr-ta" data-fr-in="note.text" placeholder="Shown in the roll dialog of matching Rolls" aria-label="Note text">${esc(r.note.text)}</textarea>`]]));

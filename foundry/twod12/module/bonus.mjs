@@ -68,7 +68,7 @@ export function againstOk(m, traits, tier, origin, by) {
  */
 export function bonusesNotNow(actor, traits, { label = k => k, name = "this Action" } = {}) {
   const out = [];
-  const tl = k => (k === "__twohanded" ? "Two-handed weapon" : label(k));
+  const tl = k => (k === "__twohanded" ? "Two-handed weapon" : k === "__light" ? "Light weapon" : label(k));
   for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act")) {
     if (r.dir !== "by" || !r.dmg?.on) continue;
     const f = r.filter ?? { all: [], any: [], not: [] };
@@ -77,7 +77,7 @@ export function bonusesNotNow(actor, traits, { label = k => k, name = "this Acti
     for (const d of r.dmg.list ?? []) {
       const base = { effect: shortName(e.name), dmg: d.dice || "", sub: d.sub || "", pool: d.pool || "B", tiers: tierList(d.tiers), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "" };
       if (miss.length || anyMiss || bad.length) {
-        const why = miss.includes("__twohanded") ? "it needs a Two-handed weapon"
+        const why = miss.includes("__twohanded") ? "it needs a Two-handed weapon" : miss.includes("__light") ? "it needs a Light weapon"
           : miss.length ? `${name} is not ${miss.filter(t => !String(t).startsWith("__")).map(t => `a ${tl(t)}`).join(" or ") || "the right kind of Action"}`
             : anyMiss ? `${name} is not ${f.any.map(t => `a ${tl(t)}`).join(" or ")}` : `${name} is a ${bad.map(tl).join(", ")}`;
         out.push({ ...base, why });

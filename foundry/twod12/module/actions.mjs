@@ -827,7 +827,7 @@ export async function useAction(actor, item, opts = {}) {
   if (useTraits.has("strike") && it.traits.has("weapon") && previewWeapon) {
     try { const hb = handBanes(actor.itemTypes?.weapon ?? [], previewWeapon, isFists(previewWeapon)); if (hb.banes) handMods.push({ id: "syn:hand", name: hb.banes === 3 ? "Strung, the other hand full" : hb.banes === 2 ? "Off hand" : hb.why.startsWith("Fists") ? "Fists, off hand" : "Off hand (Light)", boons: 0, banes: hb.banes, match: true, predicate: hb.why }); } catch (e) { console.warn("twod12 | hands", e); }
   }
-  const rollUse = new Set([...useTraits, ...(it.traits.has("weapon") && hasProp(previewWeapon, "twohanded") ? ["__twohanded"] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
+  const rollUse = new Set([...useTraits, ...(it.traits.has("weapon") && hasProp(previewWeapon, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(previewWeapon, "light") ? ["__light"] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
   // A ranged weapon: the distance to the target decides the banes (far range 1, maximum range 2).
   let extraMods = [...handMods];
   const coverNotices = [];   // v0.0.267 (Lucas): a cover level the Action ignores is a notice (the small chip), not a chip to untick
@@ -2021,7 +2021,7 @@ export function mergeBasicStateLines(base, hooks = []) {
       const r = h.rule;
       const st = lineState(r); if (st && r.lineText && !r.spendDice) out[st] = out[st] ? `${out[st]} ${r.lineText}` : r.lineText;
     } else if (h?.hook) {
-      for (const k of ["bloodied", "strained", "bloodiedBefore", "strainedBefore"]) {
+      for (const k of ["bloodied", "strained", "bloodiedBefore", "strainedBefore", "either", "eitherBefore"]) {
         if (h.hook[k]) out[k] = out[k] ? `${out[k]} ${h.hook[k]}` : h.hook[k];
       }
     }

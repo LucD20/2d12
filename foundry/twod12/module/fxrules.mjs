@@ -73,7 +73,7 @@ export function filterGroups() {
   return tg.map(g => {
     let keys = g.traits.filter(k => k !== "save");
     if (g.key === "roll") keys = [...keys, "__save", "__check", "__attack", "__attr"];
-    if (g.key === "requires") keys = [...keys, "__twohanded"];
+    if (g.key === "requires") keys = [...keys, "__twohanded", "__light"];   // v0.0.678 (E4, Dirty Fighting): "with a Light weapon"
     return { key: g.key, label: g.label, traits: keys.sort((a, b) => traitLabel(a).localeCompare(traitLabel(b))) };
   });
 }
@@ -90,7 +90,7 @@ export function traitLabel(k) {
 export function traitGroup(k) {
   const s = String(k ?? "");
   if (["__save", "__check", "__attack", "__attr"].includes(s)) return "roll";
-  if (s === "__twohanded") return "requires";
+  if (s === "__twohanded" || s === "__light") return "requires";
   return (T().traitGroups ?? []).find(g => g.traits.includes(s))?.key ?? "keywords";
 }
 // pack TALENTS-PT: "__leave" (it ends when the creature leaves its square: stillness.mjs) and "__roll" (its next roll of any kind, v0.0.458) are kept too
@@ -219,8 +219,9 @@ export const chosenOptions = () => [["reactions", "Reactions"], ...Object.entrie
 
 /** E1: the Frequencies a `limit` rule's blockActions can name (book, Chapter 8, Staggered (X)). */
 export const BLOCK_FREQS = { round: "Round", encounter: "Encounter" };
-export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll" };
-const TARGET_CLAUSE = { bloodied: "against a Bloodied target", strained: "against a Strained target", bloodiedBefore: "against a target already Bloodied when you roll", strainedBefore: "against a target already Strained when you roll" };
+// v0.0.678 (E9, Low Blow; book, Chapter 2: one "Bloodied/Strained:" line): either state, after the roll or before it
+export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll", either: "Bloodied/Strained", eitherBefore: "Bloodied/Strained before the roll" };
+const TARGET_CLAUSE = { bloodied: "against a Bloodied target", strained: "against a Strained target", bloodiedBefore: "against a target already Bloodied when you roll", strainedBefore: "against a target already Strained when you roll", either: "against a Bloodied or Strained target", eitherBefore: "against a target already Bloodied or Strained when you roll" };
 /** v0.0.614: the card line a Basic Action line rule writes into ("strained", "strainedBefore", ...): its gate's Target state. */
 export const lineState = r => normGate(r?.gate, r ?? {}).targetState;
 /** Shared optional "When it works" conditional gate on every rule. Syncs with legacy top-level minEsc / sees / origin. */
@@ -286,6 +287,7 @@ export function gateWhyNot(ruleIn, ctx = {}) {
   // v0.0.614: a Basic Action line's Target state is the card line it writes (the card says "Strained: ..."), not a test: its query passes targetAsLine
   if (!ctx.targetAsLine && /^bloodied/.test(g.targetState) && !ctx.targetBloodied) return "the target isn't Bloodied";
   if (!ctx.targetAsLine && /^strained/.test(g.targetState) && !ctx.targetStrained) return "the target isn't Strained";
+  if (!ctx.targetAsLine && /^either/.test(g.targetState) && !ctx.targetBloodied && !ctx.targetStrained) return "the target isn't Bloodied or Strained";
   if (g.turnMove === "movedSinceStrike" && !ctx.movedSinceStrike) return "you haven't moved since your last Strike this turn";
   if (g.turnMove === "stayedThisTurn" && !ctx.stayedThisTurn) return "you left your square this turn";
   if (g.turnMove === "alternatedStrike" && !ctx.alternatedStrike) return "you haven't alternated Melee and Ranged Strikes this turn";
@@ -324,7 +326,7 @@ const dmgEntry = (o = {}) => ({ dice: "1d4", pool: "B", sub: "", tiers: [1, 2, 3
 const DEFAULTS = {
   act: () => ({ dir: "by", filter: { all: [], any: [], not: [] }, attrs: [], from: [], vs: "any", targetUuid: "", uses: "every", sees: false, origin: "",
     bb: { on: false, boons: 0, banes: 0, favored: false, doomed: false, name: "", byValue: false }, emp: { on: false, mode: "set", emp: 1, enf: 0 },
-    dmg: { on: false, list: [dmgEntry()] }, ign: { on: false, low: false, medium: false, high: false, range: "none", engaged: false, engagedTarget: false, coverLower: false, coverHigher: false, daunted: false, ignoreCond: [] },
+    dmg: { on: false, list: [dmgEntry()] }, ign: { on: false, low: false, medium: false, high: false, range: "none", engaged: false, engagedTarget: false, coverLower: false, coverHigher: false, daunted: false, ignoreCond: [], flankAny: false },
     note: { on: false, title: "", text: "" } }),
   value: () => ({ stat: "defense", which: "all", val: "1", stype: "all", mode: "bonus", name: "", vs: "any", tags: [], byValue: false, min: "", sees: false, origin: "", rally: "@origin.pow + 2", rallyRange: 0, rw: "resist", rwSub: "", rwVal: 1, freqWhich: "round" }),
   ap: () => ({ mode: "turnStart", amount: "1", byValue: false, maxDelta: true, carryToRegain: false, endAfterSpend: false }),
@@ -380,6 +382,7 @@ export function normRule(r) {
     const ic = [...new Set((x.ign.ignoreCond ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
     if (x.ign.daunted && !ic.includes("daunted")) ic.push("daunted");
     x.ign.ignoreCond = ic; x.ign.daunted = ic.includes("daunted");
+    x.ign.flankAny = !!x.ign.flankAny;   // v0.0.678 (E5, Gang Up): you flank with any ally who threatens the creature (flanking.mjs)
   } else if (kind === "value") {
     x.stat = ["defense", "speed", "rally", "resist", "uses", "guard", "attribute"].includes(x.stat) ? x.stat : "defense";
     // the Scoundrel's Foundry pass (E2; Chapter 8, Riled, Winded): the Attributes it changes; kept on the rule only for that stat
@@ -781,6 +784,7 @@ function payload(r, withDmg = true) {
     for (const cn of conds) x.push(`the ${cap(cn)} condition`);
     if (x.length) p.push(`ignore ${andJoin(x)}`);
     if (r.ign.coverHigher) p.push("raise your Cover by one level, up to High");
+    if (r.ign.flankAny) p.push("flank a creature with any ally who threatens it, wherever the ally stands (you must threaten it too)");
   }
   if (r.note.on && r.note.title) p.push(`show the note ⟦a:${r.note.title}⟧`);
   if (withDmg && r.dmg.on && r.dmg.list.some(d => String(d.dice).trim())) p.push(`an extra ${andJoin(r.dmg.list.map(dmgPhrase).filter(Boolean))}`);

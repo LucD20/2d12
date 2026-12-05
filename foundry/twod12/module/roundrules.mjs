@@ -269,6 +269,11 @@ export function oppositeSides(aCells, bCells, tCells) {
   return false;
 }
 /** Flanking (batch 4): a flat 1 Field Boon with a partner opposite, none when an ally of the enemy threatens you (the cancel). { raw, boons }. */
+/**
+ * Pure (v0.0.678, E5; book, the Scoundrel's Gang Up): who flanks a creature with the attacker. others: [{ cells, ... }] (the other creatures that
+ * threaten it); anyAlly: the attacker flanks with any of them, wherever they stand (only the attacker gains the Boon from that). Returns the partners.
+ */
+export const flankPartners = (aCells, tCells, others = [], anyAlly = false) => (others ?? []).filter(o => anyAlly || oppositeSides(aCells, o.cells, tCells));
 export const flankBoon = (opposite, cancels) => { const raw = opposite ? 1 : 0; return { raw, boons: raw && !(Number(cancels) > 0) ? 1 : 0 }; };
 export const flankBoons = (others, cancels) => { const raw = Math.max(0, (Number(others) || 0) - (Number(cancels) || 0)); return { raw, boons: Math.min(BB_LIMIT, raw) }; };
 /**

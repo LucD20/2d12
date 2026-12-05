@@ -91,6 +91,7 @@ export function readBody(lines = []) {
     else if (l === "Critical") o.critical = t;   // v0.0.411 (Quick Shots, Volley): the Version's Critical
     else if (l === "Bloodied") o[rollAt >= 0 && i < rollAt ? "bloodiedBefore" : "bloodied"] = t;   // core rework batch 3: Structure cards' Bloodied / Strained lines
     else if (l === "Strained") o[rollAt >= 0 && i < rollAt ? "strainedBefore" : "strained"] = t;
+    else if (l === "Bloodied/Strained") o[rollAt >= 0 && i < rollAt ? "eitherBefore" : "either"] = t;   // v0.0.678 (E9, Low Blow)
     else if (l === "Effect") { o.effects.push(t); o.seq.push(t); }
     else if (l === "Interrupt") o.interrupt = t;
     else if (l === "Trigger") o.trigger = t;
@@ -121,7 +122,7 @@ export function fromStructure(c) {
   const top = readBody([...(c.body ?? []), ...(c.after ?? [])]), passive = String(c.cost ?? "").trim() === "Passive";
   const out = { name: c.name, category: c.category, level: c.level, flavor: c.flavor, traits: c.traits ?? [], structure: 2, _file: c._file };
   for (const k of ["frequency", "escalation", "ranks", "distance", "area", "target", "foundry", "ruler", "book", "weapon", "mastery", "talent", "npc"]) if (c[k] !== undefined) out[k] = c[k];   // v0.0.412: a Technique's weapon
-  for (const k of ["vs", "interrupt", "trigger", "setup", "requirements", "prerequisites", "bloodied", "strained", "bloodiedBefore", "strainedBefore"]) if (top[k] !== undefined) out[k] = top[k];
+  for (const k of ["vs", "interrupt", "trigger", "setup", "requirements", "prerequisites", "bloodied", "strained", "bloodiedBefore", "strainedBefore", "either", "eitherBefore"]) if (top[k] !== undefined) out[k] = top[k];
   if (top.rules.length) out.rules = top.rules.join(" ");
   if (top.lines?.length) out.lines = top.lines;   // v0.0.411: the card's own labeled lines before the roll (Judged, Smite dice)
   if (top.notes.length) out.notes = top.notes.join(" ");

@@ -480,7 +480,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       vs: choice(TWOD12.vsChoices),
       // the core rework batch 2 (book, Chapter 2, Effect Timing): the card's Bloodied and Strained lines: after the Tiers (this Action's damage counts)
       // or above the roll ("Before": the target must already be so); their buttons run after the damage lands on a target in that state (ccdamage.mjs)
-      stateLines: new SchemaField({ bloodied: str(), strained: str(), bloodiedBefore: str(), strainedBefore: str() }),
+      stateLines: new SchemaField({ bloodied: str(), strained: str(), bloodiedBefore: str(), strainedBefore: str(), either: str(), eitherBefore: str() }),   // v0.0.678 (E9): Bloodied/Strained
       frequency: choice(TWOD12.frequencies),
       escalation: int(0, 0),   // the Escalation it costs on top of its AP (an Escalation Action); 0: none
       ranks: str(),   // v0.0.604 (the book, Chapter 10, a trial): a spell's minimum ranks, printed on its bar ("Fire 1 • Evocation 1")

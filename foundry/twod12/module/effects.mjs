@@ -427,6 +427,8 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   // each type is a separate condition, with its own duration
   const chosen = chosenBlock(rules, over?.x);
   rules = chosen.rules;
+  // v0.0.678 (E10, Needling Word): a "vs. the target" rule on a self-applied Effect takes its creature from the Action's target (over.vsTarget)
+  if (over?.vsTarget) rules = withVsTarget(rules, over.vsTarget);
 
   let olds = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid);
   if (chosen.label) olds = olds.filter(e => (e.getFlag(F, "chosenLabel") ?? "Reactions") === chosen.label);
@@ -667,6 +669,8 @@ async function createLinked(actor, item, parent, origin, duration, rulesIn = nul
 /** Apply effect items to target tokens (through the GM when the user does not own the target). */
 /** Pure: an Effect whose Where is "On the map" (a Zone's): it goes on the floor, not on a creature. */
 export const isMapEffect = item => item?.type === "effect" && item?.system?.where === "map";
+/** Pure (v0.0.678, E10): rules with "vs. the target" and no creature yet take this one. */
+export const withVsTarget = (rules, uuid) => (rules ?? []).map(r => (r?.vs === "target" && !r.targetUuid && uuid ? { ...r, targetUuid: uuid } : r));
 export async function applyEffects(effectUuids, targetUuids, origin, over = null) {
   const toActor = async uuid => { const d = await fromUuid(uuid); return d?.documentName === "Actor" ? d : d?.actor; };
   for (const eu of effectUuids) {
@@ -675,6 +679,8 @@ export async function applyEffects(effectUuids, targetUuids, origin, over = null
     // v0.0.613 (playtest 24, B12: Crack the Ground's floor landed on Durgan): an Effect placed on the map is the area's (its Zone), never a creature's
     if (isMapEffect(item)) continue;
     const targets = item.system.selfApplied ? (origin?.actorUuid ? [origin.actorUuid] : []) : targetUuids;
+    // v0.0.678 (E10): a self-applied Effect whose rule is "vs. the target" is against the Action's (first) target
+    if (item.system.selfApplied && targetUuids?.length && !over?.vsTarget) { const t0 = await toActor(targetUuids[0]).catch(() => null); if (t0?.uuid && t0.uuid !== origin?.actorUuid) over = { ...(over ?? {}), vsTarget: t0.uuid }; }
     for (const tu of targets) {
       const actor = await toActor(tu);
       if (!actor) continue;

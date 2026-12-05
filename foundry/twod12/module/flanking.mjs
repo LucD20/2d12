@@ -6,11 +6,14 @@
 //    of it (roundrules.mjs oppositeSides: within 45° of the line from one through the enemy's center). A flanker gains a flat 1 Field Boon on its [Melee]
 //    Actions against that enemy; an ally of that enemy that threatens the flanker cancels it (roundrules.mjs flankBoon). Was: 1 per other flanker, up to 2.
 import { tokenDistance } from "./light.mjs";
-import { flankBoon, oppositeSides } from "./roundrules.mjs";
+import { flankBoon, flankPartners } from "./roundrules.mjs";
 import { activeWeapons, hasProp, weaponThreatens } from "./fists.mjs";
 import { weaponRanges, rangeEnds } from "./weaponrange.mjs";
+import { rulesOfKind } from "./rulequery.mjs";
 
 const num = v => Number(v) || 0;
+/** v0.0.678 (E5): does this creature flank with any ally that threatens the creature (an act rule's ign.flankAny: Gang Up)? */
+export const flanksWithAny = actor => { try { return !!actor && rulesOfKind(actor, "act").some(x => x.rule.dir === "by" && x.rule.ign?.flankAny); } catch (e) { return false; } };
 /** A token's squares ({ i, j }), from its position and size (no canvas needed: the tests' tokens work). */
 export function cellsOf(t) {
   const d = t?.document ?? t, gs = globalThis.canvas?.grid?.size ?? 100, i0 = Math.round((Number(d?.y) || 0) / gs), j0 = Math.round((Number(d?.x) || 0) / gs);
@@ -77,7 +80,9 @@ export function flankingFor(attacker, target, tokens = canvas.tokens?.placeables
   const all = live.filter(a => threatens(a, target));
   if (!attacker || !threatens(attacker, target)) return { boons: 0, raw: 0, flankers: [], cancelledBy: [], threatenedBy: all.map(t => t.name), flankerTokens: [], cancelTokens: [], attackerThreatens: false };
   const others = all.filter(a => a.id !== attacker.id);
-  const ac = cellsOf(attacker), tc = cellsOf(target), partners = others.filter(o => oppositeSides(ac, cellsOf(o), tc));
+  // v0.0.678 (E5, Gang Up): an attacker whose rule says so flanks with any ally that threatens the target (roundrules.mjs flankPartners)
+  const ac = cellsOf(attacker), tc = cellsOf(target), anyAlly = flanksWithAny(attacker.actor);
+  const partners = flankPartners(ac, tc, others.map(o => ({ o, cells: cellsOf(o) })), anyAlly).map(x => x.o);
   const cancelledBy = live.filter(y => y.id !== target.id && threatens(y, attacker));
   const { raw, boons } = flankBoon(partners.length > 0, cancelledBy.length);   // the rule itself is in roundrules.mjs
   return { boons, raw, flankers: partners.map(t => t.name), others: others.map(t => t.name), cancelledBy: cancelledBy.map(t => t.name), threatenedBy: all.map(t => t.name), flankerTokens: partners, cancelTokens: cancelledBy, attackerThreatens: true };
