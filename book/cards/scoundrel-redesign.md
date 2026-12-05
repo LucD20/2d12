@@ -75,6 +75,11 @@ Claude's reading of the last two branches and playtest 25, which Lucas took ("Ye
 | S6e | **Taunted is renamed Provoked** (with its value: Provoked 2, Provoked 3 Fading; Chapter 8 with these cards). Get Under Its Skin and the drafts read "Provoked" from now on. Staggered (X) and Heckle's one-target guard confirmed. | "Lets go with Provoked", "Good", "Good, I like it." |
 | S7 | **The Escalation hook is Lucas's I: Swing and a Miss** (level 2): "Once an encounter, when a creature's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1." Flavor: "It swings wild, and you are already laughing." | "What about: A Strike action against you gets a T1?", then "Yes, good." |
 | S8 | **Deferred: no Encounter Picks, level 1 only.** The work stops at level 1; the hook (S7) is kept for when level 2 comes. | "No encounter picks yet, remember, just level 1 [...] lets stop here unless there is anything else left for level 1." |
+| S10a | **Dirty Fighting is reopened** (the price check's finding 1: giving a Boon up wins about 4 to 1, so the choice is mostly false; Claude's fix, a line on each Hallmark, rejected as confusing in play). The Feature can be remodelled. | "That is a confusing to write in game. Other options that isnt accepting it? We can remodel the feature, no need to keep locked on how it is." |
+| S10b | **Take the Opening has 1 Boon** (Special line). | "Go with the fix." |
+| S10c | **The 3 AP Versions:** Get Under Its Skin, "the target's [Strike] Actions against you take 1 Bane (1 round)"; Cheap Distraction, "each ally's next attack against the target this round has 1 Boon". | "Go with the fix." |
+| S10d | **Staggered (Round) is watched at the playtest;** Cheap Distraction's Tier 2 reads "Staggered (Reactions)". **Dirty Fighting needs a Light weapon** ("with a Light weapon", as Darting Blade; kept into its remodel). **Gang Up doesn't lift Flanking's Example 5** (a flanker an enemy threatens gains no Boon). | "Ok.", "Yes.", "Ok." |
+| S10e | **Withdrawn: the finding "Strained lines rarely fire"** and the note on the Bandit Thug's "Low Blow": both argued from today's creatures, a playtest, or a deprecated card. Price against the whole game. | "again you are taking into consideration only the current enemies and playtest, dont. This should take a higher priorty since it keeps happening (using old examples, taking into consideration only the current classes and monsters, bandi thug doesnt exist anymore etc)" |
 | S6a | **The Hallmark Reactions' brief:** no hit-and-Evade (that is the later Rogue's). The Scoundrel takes the opening when someone else hits the target, and taunts a foe as it acts; the taunt can lower the foe's Mind and Appeal DCs and the rolls it makes with them ("because they are angry"). | "lets not do hit and evade, thats the rogue, scoundrel is more someone hits the target, you take the opening opportunity to attack them, you taunt them as they do something, etc. Taunt I dont mean the condition only, we can do something that reduces their Mind and Appeal [...] plus any abilities they use with those." |
 
 ## The shape of a class today (rebuilt 2026-12-04 from the book, as CLAUDE.md asks)
@@ -281,7 +286,7 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | 2 AP: Tier 2 | [V] 1[W] + [Mod] + [R] 1d6 Ps; Provoked 2 by you (1 round). |
 | 2 AP: Tier 3 | [V] 1[W] + [Mod] + [R] 1d10 Ps; Provoked 2 by you (Fading). |
 | Strained (after the Tiers) | The Provoked's value is 1 higher (at most 3). |
-| 3 AP | As the 2 AP Version, and the target's next [Strike] Action against you takes 1 Bane (1 round): blind with anger. |
+| 3 AP | As the 2 AP Version, and the target's [Strike] Actions against you take 1 Bane (1 round): blind with anger. (S10c) |
 
 **Cheap Distraction (Distraction)**
 
@@ -293,10 +298,10 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | Distance, target | Weapon; one creature |
 | Attack | Arms vs. Armor Defense |
 | 2 AP: Tier 1 | [V] 1d4! + [Mod]. |
-| 2 AP: Tier 2 | [V] 1[W] + 1[D] + [Mod]; Staggered (1 round). |
+| 2 AP: Tier 2 | [V] 1[W] + 1[D] + [Mod]; Staggered (Reactions) (1 round). |
 | 2 AP: Tier 3 | [V] 2[W] + [Mod]; Staggered (Reactions, Round) (1 round). |
 | Bloodied (above the Tiers, S5e) | On a Tier 2, it is Staggered (Round) too. |
-| 3 AP | As the 2 AP Version, and the next attack an ally makes against the target this round has 1 Boon. |
+| 3 AP | As the 2 AP Version, and each ally's next attack against the target this round has 1 Boon. (S10c) |
 
 **Their damage** [judgment] (the placeholder Dagger, Arms +2, AD 13): Get Under Its Skin about 9.6 (part Resolve), Cheap Distraction about 10.2 (all Vigor).
 
@@ -343,6 +348,7 @@ Sized on the Paladin's Binding Light (Round, 2 or 3 AP: one weapon hit, a small 
 | Traits | Arms, Melee, Strike, Weapon, Scoundrel |
 | Trigger | An ally's [Strike] Action makes the target Bloodied or Strained. |
 | Distance, target | Weapon; the triggering creature |
+| Special | This Action has 1 Boon. (S10b) |
 | Attack | Arms vs. Armor Defense |
 | Tier 1 | [V] [Mod]. |
 | Tier 2 | [V] 1[W]. |
@@ -428,7 +434,7 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 
 **Verdict: on budget, on the high side.** On one ruler (a build's round against its own plain PC's turn, ×100; prevention ×1.5 [judgment]): Get Under Its Skin + Take the Opening 140, Cheap Distraction + Take the Opening 150, the Heckle builds 152 and 163; the Paladin 128 to 142, the Archer 131 to 149. Every total ±10 at least. "A bit less raw damage" holds: 22 dealt a round against the Longsword Paladin's 28 to 30, level with the Archer's 21. Claude checked the claims it rests on: the Standard's +2 and its 2 AP Round Action of 15 / 23½ (Chapter 14), Flanking's Example 5 (an enemy-threatened flanker gains no Boon), Line of Effect "always" (Chapter 2: only "(no Line of Effect needed)" lifts it), and the Bandit Thug's deprecated "Low Blow".
 
-**The findings, with Claude's pick for each (waiting for Lucas):**
+**The findings, with Claude's pick for each (Lucas's answers: S10a to S10e):**
 1. **Dirty Fighting has little choice in it:** a Boon given up is +3.0 damage, a Boon kept +0.5 to 0.6 and a little rider: giving up wins about 4 to 1 on every card. A: accept ("a die a Boon"). B: on each Hallmark, "If you gave up no Boons on this Action, its condition lasts 1 more round." **Pick: B**, so the tactical choice S1 was taken for is real.
 2. **The Reactions run the other way from the record:** priced on the Standard's real numbers, Heckle keeps off about 6 a use and fires most rounds; Take the Opening deals 5.2 about once a fight, adding about nothing. **Pick: Take the Opening gains "This Action has 1 Boon"** (it also feeds Dirty Fighting); **Heckle stays, watched** (3 Banes, 4.0, is the step down if it must).
 3. **Both 3 AP Versions are never worth the AP** (about 0.7 for an AP worth 5 or more). **Pick:** Get Under Its Skin: "the target's [Strike] Actions against you take 1 Bane (1 round)"; Cheap Distraction: "each ally's next attack against the target this round has 1 Boon".
@@ -436,8 +442,8 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 5. **No card asks for a Light weapon:** with a Longsword a standing turn outdoes the Paladin's. **Pick:** Dirty Fighting says "with a Light weapon" (as Darting Blade does), as S2 meant.
 6. **Gang Up and Example 5:** say whether it lifts "an enemy-threatened flanker gains no Boon" (about +5 on the index). **Pick: it doesn't** (the card reads Flanking's other rules as they are).
 7. Needling Word then a Basic Attack makes the Basic Doomed (one At-will [Strike] count): the Boon belongs on the Hallmark. No fix.
-8. Strained lines seldom fire against a 25 / 25 creature in a mixed party (Bloodied comes first). Watched.
+8. ~~Strained lines seldom fire against a 25 / 25 creature in a mixed party.~~ **Withdrawn (S10e):** argued from one creature's split and one party; across the game's creatures and parties it says nothing.
 9. **Heckle's and Needling Word's Line of Effect:** "can hear you" is an extra need, not an exemption: both need Line of Effect as usual (Claude's earlier note, "Heckle needs no Line of Effect by sight", was wrong). Heckle's Interrupt: "a Round or Encounter Action (not a Reaction)"; an Action with no roll gets only Riled.
 10. **Stale numbers above** (kept as history): the Dagger Basic Attack is 7.5 (not 6.1), Take the Opening 5.2 (not 4.7), Heckle's Doomed about 6 on the Standard (not 2.8 to 4.2); the "1R Reaction 10 to 15" anchor is superseded by `book/reactions-design.md`.
-11. "Low Blow" is also a deprecated Bandit Thug card (`bestiary.json`, not in the book): harmless; noted for the apply step.
+11. ~~"Low Blow" is also a deprecated Bandit Thug card.~~ **Withdrawn (S10e):** the Bandit Thug doesn't exist anymore.
 

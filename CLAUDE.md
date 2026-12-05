@@ -2,6 +2,8 @@
 
 Read first, in this order: **HANDOFF.md** (state), **MASTER-PLAN.md** (the order of all open work), then the pack you were asked to run.
 
+**Price and judge against the whole game, never today's content (Lucas, 2026-12-02, raised to the top 2026-12-05 because it "keeps happening"):** a card, a class or a rule is judged against the Standard and every creature, class, party and situation the game will have. Never argue from today's four classes, today's creatures, one creature's numbers (its Vigor / Resolve split), the last playtest, an old example or a deprecated card (the Bandit Thug and everything in `foundry/deprecated/` don't exist). They are a margin, never the measure. Before writing a finding, ask: "would this still hold with every creature and class the game will have?"; if not, drop it.
+
 **The system's purpose (Lucas, 2026-11-15):** fun, engaging, tactical, and **with the least ambiguity possible** (ambiguity is what caused the most problems in the games he has played). When a card needs a word the rules don't define, the rule gets written, not left to the table.
 
 ## TOP PRIORITY — Adding or Extending Effects (`v0.0.608+`, Mandatory Gate)

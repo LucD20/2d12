@@ -54,3 +54,8 @@ Lucas: "Normally, an action shouldnt have the strained if its main damage (the h
   1. **Where it is written.** After the Tiers, the line fires when this hit makes the target Bloodied or Strained (Chapter 2, Effect Timing), so the card feeds itself in one roll. Above the Tiers, the target must already be Bloodied or Strained: the card feeds the next use, not this one. A self-feeding line goes above the Tiers unless the analysis shows the same-hit case is fine.
   2. **How often it fires.** When in the fight the target crosses the threshold, and whether the card's damage alone gets it there.
   3. **What it adds over the line it replaces,** priced as any line; never more than the class's other cards' Bloodied and Strained lines by default.
+
+## Price against the whole game (Lucas, 2026-12-05)
+
+A card's worth, and every finding about it, is judged against the Standard and every creature, class, party and situation the game will have, never today's roster, one creature's numbers, the last playtest, an old example or a deprecated card. "Strained lines rarely fire because a Standard is Bloodied first" was withdrawn for this: across the game's creatures and parties it says nothing. Before writing a finding, ask whether it would still hold with everything the game will have.
+
