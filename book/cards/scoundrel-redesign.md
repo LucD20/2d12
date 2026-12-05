@@ -463,3 +463,20 @@ Heckle fires more often (a foe with a Round Action uses it most rounds) [not mea
 > *You stop aiming for the clean hit and go for the eyes, the knee, the gap in the mail.*
 > Once per round, when you use a [Weapon] Action with a Light weapon, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons).
 
+## Fixes for the 3 AP Versions and Staggered (Round) (Claude's, 2026-12-05; waiting for Lucas)
+
+The yardsticks: an AP otherwise deals about 5.1 (a Doomed Basic Attack, Dagger); rule 10 lets a 3 AP Version add at most half the 2 AP Version's worth (about 6 here); the Standard's turn deals about 17 (Chapter 14), its 2 AP Round Action 13.1 on average against AD 13 [computed]. The book's own 3 AP Versions: Smite adds a die and Afterglow (Vulnerable 1); Binding Light makes its Immobilized last until the target Breaks Free.
+
+**Get Under Its Skin, 3 AP** (today: its [Strike] Actions against you take 1 Bane, about 1.5 to 2.0):
+- **A (Claude's pick): add damage.** "As the 2 AP Version, it deals [R] 1d6! Ps more, and the target's [Strike] Actions against you take 1 Bane (1 round)." About 4.2 + 1.5 to 2.0 = about 6, at rule 10's limit; the die is Resolve, so the card's Strained line fires more. Smite's way.
+- B: a longer anger. "As the 2 AP Version, and its Provoked is Fading, 1 higher (at most 3)." About 3 to 4 [judgment]: Banes on its attacks away from you for 2 or 3 rounds. Binding Light's way; no new number.
+- C: Riled 1 as well. Too small: it only pays against Mind and Appeal rolls.
+
+**Cheap Distraction, 3 AP** (today: each ally's next attack has 1 Boon, about 1.3):
+- **A (Claude's pick): Vulnerable 1 (1 round).** "As the 2 AP Version, and the target is Vulnerable 1 (1 round)." Every Action against it has 1 Boon, yours included: your next turn's Dirty Fighting takes it (3.6) and each ally's attack gains about 0.6: about 5 [judgment]. Smite's Afterglow is the same rider; shorter to read than today's.
+- B: add damage, 1[W] more. About 3 with a Dagger: too small, and the card's siblings already split damage from debuff.
+
+**Staggered (Round)** (Tier 3, and Tier 2 on a Bloodied target; takes 30 to 40% of a Standard's turn, 6.1 to 9.6 [first price check], nothing against a creature with no Round Action; on a Bloodied target it lands 72% of the time):
+- **A (Claude's pick): Dazed 1 instead.** Tier 3: "Staggered (Reactions) and Dazed 1 (1 round)"; the Bloodied line: "on a Tier 2, it is Dazed 1 too". Dazed takes 1 AP at once (from its next turn's AP when used off its turn): about a quarter of any creature's turn, about 4 against a Standard [judgment], the same against every creature (one with no Round Action, an Elite, a Boss), never a lock. Fiction: it loses a beat. Steady where Staggered (Round) swings between 0 and 10.
+- B: Staggered (Round) on Tier 3 only; the Bloodied line goes. Keeps the lock, cuts how often it lands (27% with no Boon to 49% with four, not 72%); still 0 or 6 to 10.
+- C: "its Round Actions take 2 Banes (1 round)". Saves about 2.7 on a Standard's Round Action [computed]; still nothing against a creature with no Round Action, and close to Heckle.
