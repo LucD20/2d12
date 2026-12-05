@@ -66,9 +66,9 @@ export const FOUNDRY_OVERLAY = { "set-aside/gear.json": { file: "gear.json", dro
   // the Bestiary's rebuild (2026-11-25, book/bestiary-design.md): a rebuilt creature's cards (stage0/bestiary.json, each with its `npc`); its old cards
   // leave Foundry and stay in ../bestiary.json as the fixtures of the tests that exercised their machinery (content.mjs OLD_CLASS_DOCS)
   // (the Goblin Sneak's, the Grave Wisp's and the Ogre Chieftain's old cards too, 2026-11-25: the Foundry pass of the four playtest creatures)
-  "bestiary.json": { file: "bestiary.json", drop: ["Cleaver", "Brutal Swing", "Avenge Kin", "Rusty Knife", "Dirty Trick", "Chilling Touch", "Dread Whisper", "Club", "Overhead Smash", "Ground Slam", "Rally the Tribe"] } };
+  "bestiary.json": { file: "bestiary.json", drop: ["Cleaver", "Brutal Swing", "Avenge Kin", "Rusty Knife", "Dirty Trick", "Chilling Touch", "Dread Whisper", "Club", "Overhead Smash", "Ground Slam", "Rally the Tribe", "Low Blow"] } };   // v0.0.678: Low Blow, the deprecated Bandit Thug's card, leaves for the Scoundrel's
 /** The Structure files Foundry reads in the place of the old file's cards (the whole old file leaves Foundry). */
-export const FOUNDRY_STRUCTURE = { "paladin.json": "paladin.json", "archer.json": "archer.json", "sorcerer.json": "sorcerer.json", "spells.json": "spells.json", "folk.json": "folk.json", "skill-talents.json": "skill-talents.json" };   // v0.0.663: the four Skill Talents (book, Chapter 11)   // v0.0.658: the folk features (book, Chapter 11)   // v0.0.604: the Sorcerer (Fire Bloodline) and the first spells (new files: no old file to replace)   // v0.0.411 (pack F3): the Archer too
+export const FOUNDRY_STRUCTURE = { "paladin.json": "paladin.json", "archer.json": "archer.json", "sorcerer.json": "sorcerer.json", "spells.json": "spells.json", "folk.json": "folk.json", "skill-talents.json": "skill-talents.json", "scoundrel.json": "scoundrel.json" };   // v0.0.678: the Scoundrel (its Foundry pass, version 2)   // v0.0.663: the four Skill Talents (book, Chapter 11)   // v0.0.658: the folk features (book, Chapter 11)   // v0.0.604: the Sorcerer (Fire Bloodline) and the first spells (new files: no old file to replace)   // v0.0.411 (pack F3): the Archer too
 const costAp = cost => { const m = String(cost ?? "").match(/(\d+)/); return m ? Number(m[1]) : 0; };
 /** The lines of a body ([{ label, text }]) sorted into the old card's fields (pure). */
 export function readBody(lines = []) {
@@ -161,6 +161,10 @@ export function fromStructure(c) {
   // v0.0.613: an Area that changes with the cost sits on each block (Burning Ground's 1 / 2 Burst): the card's Area is the blocks' sizes
   if (!out.area && blocks.some(bl => bl.area)) { const am = blocks.map(bl => String(bl.area ?? "").match(/^(\d+)\s+(.+)$/)); if (am.every(Boolean) && new Set(am.map(x => x[2])).size === 1) out.area = `${am.map(x => x[1]).join(" / ")} ${am[0][2]}`; }
   const parsed = blocks.map(bl => readBody(bl.body));
+  const STATE_KEYS = ["bloodied", "strained", "bloodiedBefore", "strainedBefore", "either", "eitherBefore"];
+  // v0.0.678 (Lucas: "Teach foundry"; Get Under Its Skin's Strained line sits in its 2 AP block): a Version block's own Bloodied / Strained line is the
+  // card's (a costlier block "As the N AP Version" has it too); a card's own line wins
+  for (const b of parsed) for (const k of STATE_KEYS) if (b[k] !== undefined && out[k] === undefined) out[k] = b[k];
   out.versions = blocks.map((bl, bi) => {
     let b = parsed[bi]; const h = String(bl.heading ?? "").trim(), m = h.match(/^(\d+)\s*(AP|R)$/i);
     // v0.0.613: "As the N AP Version, ...": the N AP block's roll, Tiers, Critical and Effects are this one's too (its own lines added; its
@@ -193,6 +197,7 @@ export function fromStructure(c) {
     if (b.setup) v.setup = b.setup;
     if (face) { v.adds = b.adds; v.base = b.base; v.face = face; if (extraLines.length) v.extraLines = extraLines; }
     else if ((b.lines ?? []).some(x => x.label)) v.extraLines = b.lines.filter(x => x.label);   // a block's own labeled line (not Tier / Effect / Special)
+    { const own = STATE_KEYS.filter(k => parsed[bi][k] !== undefined && !face); if (own.length) v.ownState = own; }   // v0.0.678: the lines this block writes (drawn in it)
     return v;
   });
   return out;

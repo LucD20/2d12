@@ -683,11 +683,12 @@ async function allyRecipients(cfg, ctx, what = "the effect") {
 /** The @Effect[uuid] button (v0.0.181): applies an Effect item to you or the targeted allies ("you or one ally gain +1 Defense"). */
 async function handleEffect(cfg, ctx) {
   let what = "the effect";
+  const over = cfg.value ? { value: cfg.value } : null;   // v0.0.678 (Needling Word's Strained line): a valued Effect's value ("value:2")
   try { what = (await fromUuid(cfg.uuid))?.name ?? what; } catch (e) { /* not loaded */ }
   // v0.0.250: a chain's chip for a side (side:enemies) goes to those creatures, no question asked (Hallowed Dawn's light on the enemies)
   if (ctx.targets?.length && (cfg.side || cfg.who === "targets")) {
     const origin = originActor(ctx), mod = Number.isFinite(ctx.attrVal) ? ctx.attrVal : null;
-    await applyEffects([cfg.uuid], ctx.targets.map(t => t.uuid), { ...originInfo(origin?.uuid ?? ""), ...(mod !== null ? { mod } : {}) });
+    await applyEffects([cfg.uuid], ctx.targets.map(t => t.uuid), { ...originInfo(origin?.uuid ?? ""), ...(mod !== null ? { mod } : {}) }, over);
     return;
   }
   const { origin, who, cancelled } = await allyRecipients(cfg, ctx, what);
@@ -696,7 +697,7 @@ async function handleEffect(cfg, ctx) {
   const act = ctx.message?.getFlag?.("twod12", "action");
   const mod = Number.isFinite(ctx.attrVal) ? ctx.attrVal : (Number.isFinite(act?.attrVal) ? act.attrVal : null);
   const uuids = who.map(a => a.getActiveTokens?.()[0]?.document?.uuid ?? a.uuid);
-  await applyEffects([cfg.uuid], uuids, { ...originInfo(origin?.uuid ?? ""), ...(mod !== null ? { mod } : {}) });
+  await applyEffects([cfg.uuid], uuids, { ...originInfo(origin?.uuid ?? ""), ...(mod !== null ? { mod } : {}) }, over);
 }
 
 /** "1d8+mod" -> "1d8 + [Mod]"; "rally" -> "a Rally Point's heal". */

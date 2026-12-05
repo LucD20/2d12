@@ -10,3 +10,4 @@ Aveline (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1reac
 Durgan (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Stone Blood, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Seizing Cut
 Sylwen (level 1): level 1 | nothing removed: true | picks: 1: arc1hall,arc1react | Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot
 Kaela (level 1): level 1 | nothing removed: true | picks: 1: sor1hall,sor1spells | Never the Same Way Twice, Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride
+Tobin (level 1): level 1 | nothing removed: true | picks: 1: sco1hall,sco1react | Quick Study, Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle

@@ -345,6 +345,7 @@ const critLine = (m, rows, hide) => {
 };
 /** Pure (v0.0.489, Lucas): show Bloodied / Strained lines on targeted cards only when a target is actually Bloodied / Strained (before roll or after Apply). */
 export function showStateLine(m, label) {
+  if (label === "Bloodied/Strained") return showStateLine(m, "Bloodied") || showStateLine(m, "Strained");   // v0.0.678 (E9): one line, either state
   if (label !== "Bloodied" && label !== "Strained") return true;
   const rows = m?.rows ?? [], drows = m?.dmg?.rows ?? [];
   const tracked = rows.some(r => r && ("preB" in r || "preS" in r)) || drows.length > 0;
@@ -352,6 +353,9 @@ export function showStateLine(m, label) {
   if (label === "Bloodied") return rows.some(r => !!r?.preB) || drows.some(d => !!d?.pre?.b || !!d?.applied?.post?.b || ["bloodied", "both", "down"].includes(d?.applied?.state));
   return rows.some(r => !!r?.preS) || drows.some(d => !!d?.pre?.s || !!d?.applied?.post?.s || ["strained", "both", "down"].includes(d?.applied?.state));
 }
+
+/** v0.0.678: a Bloodied / Strained line (E9: "Bloodied/Strained" too). */
+const isStateLine = l => l.label === "Bloodied" || l.label === "Strained" || l.label === "Bloodied/Strained";
 
 export function attackCardHtml(m, view = FULL_VIEW) {
   const hide = view.hideDef, rows = m.rows ?? [], one = rows.length <= 1;
@@ -361,9 +365,10 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   const btns = inMain ? dmgFootHtml(din, view) : footHtml(m, view, din ? { hasDamage: false, locked: true } : {});
   const dpart = din && !inMain ? din.part : "";
   // v0.0.561: Attack chat cards keep ONLY Effect, Setup (before applying), triggered Bloodied/Strained, and interactive Area button
-  const topLines = m.card ? (m.card.top ?? []).filter(l => l.label === "Effect" || (!settled && l.label === "Setup")) : [];
-  const beforeLines = m.card ? (m.card.before ?? []).filter(l => (l.label === "Bloodied" || l.label === "Strained") && showStateLine(m, l.label)) : [];
-  const stateAfter = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => (l.label === "Bloodied" || l.label === "Strained") && showStateLine(m, l.label))) : "";
+  // v0.0.678 (Cheap Distraction, Low Blow): a Bloodied / Strained line written above the roll (the card's top) shows too, as the ones after
+  const topLines = m.card ? (m.card.top ?? []).filter(l => l.label === "Effect" || (!settled && l.label === "Setup") || (isStateLine(l) && showStateLine(m, l.label))) : [];
+  const beforeLines = m.card ? (m.card.before ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label)) : [];
+  const stateAfter = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label))) : "";
   const effects = m.effectsHtml && rows.some(r => r.tier >= (m.effectsFrom ?? 1)) && !topLines.some(l => l.label === "Effect") ? `<div class="cc-effect">${m.effectsHtml}</div>` : "";
   const special = "";
   const des = designerFoot([...(m.designer?.odds ?? []).map(o => `Odds${o.name ? ` (${esc(o.name)})` : ""}: ${esc(o.text)}`), m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
@@ -522,10 +527,10 @@ export function saveCardHtml(m, view = FULL_VIEW) {
     body = `${quiet}${waitRow}`;
   }
   const topLines = m.card ? cardLinesHtml((m.card.top ?? []).filter(l => l.label === "Effect" || l.label === "Trigger" || l.label === "Interrupt" || (!settled && l.label === "Setup"))) : "";
-  const trig = m.card ? cardLinesHtml((m.card.before ?? []).filter(l => (l.label === "Bloodied" || l.label === "Strained") && showStateLine(m, l.label))) : triggerLineHtml(m);
+  const trig = m.card ? cardLinesHtml((m.card.before ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label))) : triggerLineHtml(m);
   const special = "";
   const des = designerFoot([m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
-  const after = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => (l.label === "Effect" || l.label === "Bloodied" || l.label === "Strained") && showStateLine(m, l.label))) : "";
+  const after = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => (l.label === "Effect" || isStateLine(l)) && showStateLine(m, l.label))) : "";
   const bestTier = rolled.length ? Math.min(...rolled.map(c => c.result.tier)) : 0;
   const mCls = bestTier ? marginClsOf(bestTier, false) : "cc-m-gold";
   const foldChips = () => {

@@ -129,7 +129,9 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
     if (chipT) chipT.forEach((t, n) => lines.push(L(`Tier ${n + 1}`, t, "rich")));
     else if (String(v.effects ?? "").trim()) lines.push(L(it.structure || v.noTiers ? "Effect" : save ? "Tier 1 or 2" : "Tier 2 or 3", v.effects, "rich"));
     // the core rework batch 2: a Bloodied / Strained line after the Tiers (this Action's damage counts); on the last Version's block when there are several
-    if (v === versions[versions.length - 1]) for (const [k, label] of [["bloodied", "Bloodied"], ["strained", "Strained"], ["either", "Bloodied/Strained"]]) if (String(SL[k] ?? "").trim()) lines.push(L(label, SL[k], "rich"));
+    // v0.0.678 (Get Under Its Skin): a line its block writes itself (ownState) is drawn in that block, not on the last one
+    const ownedBy = k => versions.find(o => (o.ownState ?? []).includes(k));
+    for (const [k, label] of [["bloodied", "Bloodied"], ["strained", "Strained"], ["either", "Bloodied/Strained"]]) if (String(SL[k] ?? "").trim() && v === (ownedBy(k) ?? versions[versions.length - 1])) lines.push(L(label, SL[k], "rich"));
     for (const x of v.extraLines ?? []) lines.push(L(x.label, x.text, "rich"));   // v0.0.613: a block's own labeled line (Smite's Afterglow)
     // v0.0.613 (card-structure part 3 revised, I9 C): a costlier Version that writes what it adds: the card draws its face (the book's lines:
     // "As the 2 AP Version, with ..." and its own lines); `resolved` keeps its lines in full for the faces that show a chosen Version (the roll

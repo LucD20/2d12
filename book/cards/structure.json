@@ -738,7 +738,14 @@
       "label": "",
       "text": "As the 2 AP Version, and the target is Vulnerable 1 (1 round)."
      }
-    ]
+    ],
+    "foundry": {
+     "tiers": [
+      "[V] 1d4! + [Mod]; Vulnerable 1 (1 round).",
+      "[V] 1[W] + 1[D] + [Mod]; Staggered (Reactions) (1 round); Vulnerable 1 (1 round).",
+      "[V] 2[W] + [Mod]; Staggered (Reactions) and Dazed 1 (1 round); Vulnerable 1 (1 round)."
+     ]
+    }
    }
   ],
   "after": [],
@@ -1033,7 +1040,7 @@
     "distance": "5 sq.",
     "target": "One enemy",
     "foundry": {
-     "after": "@Condition[taunted|rounds:1]"
+     "after": "@Condition[provoked|value:1|rounds:1]"
     }
    },
    {
@@ -2290,7 +2297,14 @@
       "label": "",
       "text": "As the 2 AP Version, and its Provoked is Fading, 1 higher (at most 3)."
      }
-    ]
+    ],
+    "foundry": {
+     "tiers": [
+      "[R] 1d6 Ps; Provoked 2 by you (Fading).",
+      "[V] 1[W] + [Mod] + [R] 1d6 Ps; Provoked 3 by you (Fading).",
+      "[V] 1[W] + [Mod] + [R] 1d10 Ps; Provoked 3 by you (Fading)."
+     ]
+    }
    }
   ],
   "after": [],
@@ -4467,7 +4481,7 @@
      }
     ],
     "foundry": {
-     "after": "@Place[{{npc:Ice Pillar}}|adjacent:yes|one:yes|eoe:yes|defense:action]{Ice Pillar}"
+     "after": "@Place[{{npc:Ice Pillar}}|adjacent:yes|one:yes|eoe:yes|defense:action|tier:2]{Ice Pillar}"
     }
    },
    {
@@ -4492,7 +4506,7 @@
      }
     ],
     "foundry": {
-     "after": "@Place[{{npc:Ice Pillar}}|adjacent:yes|one:yes|eoe:yes|defense:action]{Ice Pillar}"
+     "after": "@Place[{{npc:Ice Pillar}}|adjacent:yes|one:yes|eoe:yes|defense:action|tier:2]{Ice Pillar}"
     }
    }
   ],

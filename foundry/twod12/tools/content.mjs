@@ -222,6 +222,14 @@ add("effects", "effect", "Afterglow", "icons/svg/light.svg", fxSys(
   [rLight(2, 2), { kind: "grant", itemType: "effect", item: uuidOf("conditions", "Vulnerable"), itemName: "Vulnerable", valued: true, val: 1, valMode: "set", when: "lasts" }],
   { ends: timeEnds("rounds", 1) }
 ), "Paladin");
+// v0.0.678 (the Scoundrel's Foundry pass, version 2; book/cards/stage0/scoundrel.json): Needling Word's Tier 2 / 3 Boon on your next [Weapon] Action
+// against the target this turn. Self-applied, valued (the Strained line's chip gives it value 2; the higher value is kept), "vs. the target" (E10: the
+// Action's target fills it in). EFFECTS-PROTOCOL step 1: an `act` rule with byValue, nothing new.
+add("effects", "effect", "Needling Word (Boon)", "icons/svg/sound.svg", fxSys(
+  "<p>Your next [Weapon] Action against the creature you needled this turn has 1 Boon (2 Boons if it was Strained: the value).</p>",
+  [rBy(1, 0, { all: ["weapon"] }, { vs: "target", bb: { byValue: true } })],
+  { selfApplied: true, valued: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["weapon"] } } }), hover: "Boons equal to its value on your next [Weapon] Action against the target (EoT)." }
+), "Scoundrel");
 add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fxSys(
   "<p>Your next [Strike] Action deals an extra [R] 0/2d8/2d8 Ho (Tier 2 and 3).</p>",
   [rDmg([{ dice: "2d8", pool: "M", sub: "Ho", tiers: [2, 3] }], { all: ["strike"] })],
@@ -371,7 +379,8 @@ sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6, 0, fals
 // v0.0.185 (pack C2): the classes' levels as sections (module/classlevels.mjs), from the book's "by Level" tables; the class window reads them.
 // v0.0.409 (pack F2): the Paladin's Stage 0 Features (book/cards/stage0/paladin.json); Reckoning is an Action now (its Escalation 6 Action)
 // v0.0.411 (pack F3): the Archer's Stage 0 Features (book/cards/stage0/archer.json)
-const U = names => names.map(n => uuidOf(/^(Fireblood|Unburnt|Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
+// v0.0.678: the Scoundrel's Features too (Dirty Fighting, Gang Up, Low Blow, Swing and a Miss); the cards are made later (cardgen), so a list
+const U = names => names.map(n => uuidOf(/^(Dirty Fighting|Gang Up|Low Blow|Swing and a Miss|Fireblood|Unburnt|Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
 const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "", quick: o.quick ?? [] });   // v0.0.664: quick, the chapter's Quick build
 // OT (book 2026-10-30): the Repertoire and Escalation lists with their options.
 // Pack R-classes (book 2026-11-04): the Paladin rebuilt for pack R: a Hallmark Reaction (Shield of Faith or Bulwark of Faith), an Encounter Pick, one Escalation Passive per
@@ -422,6 +431,24 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
       sec("arc2tal", "Talent", "talent")] },
     { sections: [sec("arc3skill", "Skill Talent", "talent")] },
     { sections: [sec("arc4tal", "Stage Talent", "talent")] }   // level 4 (the Apex, Stage 1) is not written yet
+  ]
+});
+
+// v0.0.678 (the Scoundrel's Foundry pass, version 2; book, 16-scoundrel.md, a playtest trial): level 1 Dirty Fighting, Gang Up, Low Blow and Needling
+// Word, a Hallmark Action (Get Under Its Skin or Cheap Distraction), a Hallmark Reaction (Take the Opening or Heckle), a Skill Talent; level 2 Swing and
+// a Miss (the Escalation hook, Bronze) and a Talent (its Encounter Pick is not written yet). Starting Mastery 5 with a Light weapon: Dirty Fighting's
+// modact mastery rule (the Archer's Shifting Aim precedent), so pc() takes start: "Dirty Fighting".
+add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
+  description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock it until it swings wild, and cut it wherever it isn't looking. (A playtest trial: only level 1 is written, with level 2's Escalation hook.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
+  choiceA: ["appeal", "instinct"], choiceB: ["body", "mind"], healthHigh: 28, healthLow: 14, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6,
+  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "medium", speedMod: 0, features: [],
+  repertoire: [], escPassives: [], escActives: [],
+  levels: [
+    { sections: [sec("sco1attr", "Attribute increases", "attr", { pairs: [["appeal", "instinct"], ["body", "mind"]] }), sec("sco1core", "Features", "items", { mode: "granted", items: U(["Dirty Fighting", "Gang Up", "Low Blow", "Needling Word"]) }),
+      sec("sco1hall", "Hallmark Action", "items", { items: U(["Get Under Its Skin", "Cheap Distraction"]), quick: U(["Get Under Its Skin"]) }), sec("sco1react", "Hallmark Reaction", "items", { items: U(["Take the Opening", "Heckle"]), quick: U(["Heckle"]) }),
+      sec("sco1skill", "Skill Talent", "talent")] },
+    { sections: [sec("sco2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Swing and a Miss"]) }), sec("sco2tal", "Talent", "talent")] },
+    { sections: [] }, { sections: [] }   // levels 3 and 4 are not written yet
   ]
 });
 
@@ -794,7 +821,7 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   };
   for (let L = 1; L <= level; L++) {
     const secs = c.system.levels[L - 1]?.sections ?? [];
-    for (const x of secs.filter(x => x.kind === "items" && x.mode === "granted")) for (const u of x.items) give(byUuid(u).name, x.id, x.kind, L);
+    for (const x of secs.filter(x => x.kind === "items" && x.mode === "granted")) for (const u of x.items) { if (!byUuid(u)) throw new Error(`${cls} level ${L}: no item ${u}`); give(byUuid(u).name, x.id, x.kind, L); }
     for (const [id, n] of Object.entries(byLevel[L] ?? {})) { const sec = secs.find(x => x.id === id); if (!sec) throw new Error(`${cls} level ${L}: no section ${id}`); for (const x of [n].flat()) give(x, id, sec.kind, L); }
   }
   for (const [type, n] of extras) items.push(copyDoc(name, type, n, {}));
@@ -845,6 +872,10 @@ pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img:
 // Cinder Stride as an extra Action"): Cinder Stride is on the Sorcerer's spell list (the book's three first spells) and her second spell pick
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire and its spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
   picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dagger", armor: "Light Armor" });
+// v0.0.678 (the Scoundrel's Foundry pass, version 2; plan section 3): Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms
+// first; a Dagger (Light: Dirty Fighting, Starting Mastery 5) and Medium Armor.
+pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: "icons/svg/daze.svg", folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
+  picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dagger", armor: "Medium Armor" });
 
 const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;

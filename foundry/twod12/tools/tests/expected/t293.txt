@@ -14,6 +14,7 @@ the old Talents still set aside: true | the old Ricochet replaced: true
   Durgan (level 1)                                 - | - | as planned: true
   Sylwen (level 1)                                 - | - | as planned: true
   Kaela (level 1)                                  - | - | as planned: true
+  Tobin (level 1)                                  - | - | as planned: true
 --- Take Aim
 self, EoT: true eot | ends on leaving the square: true | rules: act 1b [ranged,strike]; act ign [ranged,strike]
 its Ends read: Lasts until the end of their turn, or until they leave their square.

@@ -2,4 +2,4 @@ files read: true | with species, bodyMod or mindMod: none
 type folk in the manifest: true | label: Folk | the pack's label: Classes and Folk
 FolkData registered: true | its fields: true | the character reads them: true
 the window: true true | the rule host: true true
-the three Folk in content: true true true | PCs name their folk: 4
+the three Folk in content: true true true | PCs name their folk: 5

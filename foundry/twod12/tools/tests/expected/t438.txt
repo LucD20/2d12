@@ -1,5 +1,5 @@
 folks: Human (Quick Study, Push Through, Never the Same Way Twice) | Dwarf (Stone Blood, Rooted Line, Stone-Sense) | Elf (Light Step, Sharp Eyes, Unbound Mind)
-classes: Paladin, Archer, Sorcerer: Fire Bloodline | Skill Talents: Hidden Ways (Survival), Look at Me (Intimidation), Strong Back (Athletics, Survival), Sworn Before the Gods (Religion)
+classes: Paladin, Archer, Scoundrel, Sorcerer: Fire Bloodline | Skill Talents: Hidden Ways (Survival), Look at Me (Intimidation), Strong Back (Athletics, Survival), Sworn Before the Gods (Religion)
 --- new window: 1:Choose a folk; 2:Choose a class; 4:Skill points 0 / 3; 4:Knowledge: two subjects; 5:Name
 Dwarf, Stone Blood: 2:Choose a class; 4:Skill points 0 / 3; 4:Knowledge: two subjects; 5:Name
 Paladin: 2:Paladin: Attribute increases; 2:Health: which side is high; 2:Modifiers: which is Arms; 3:Hallmark Action: 0 / 1; 3:Hallmark Reaction: 0 / 1; 4:Skill Talent; 4:Skill points 0 / 3; 4:Knowledge: two subjects; 5:Name

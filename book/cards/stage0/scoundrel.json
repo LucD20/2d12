@@ -1,5 +1,5 @@
 {
- "_about": "The Scoundrel's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-12-04 and 05 (book/cards/scoundrel-redesign.md). THE BOOK reads these (a new file: no old file to replace); Foundry doesn't yet (load.mjs FOUNDRY_STRUCTURE lists it once its Foundry pass is done; the `foundry` blocks come then). Format: see paladin.json.",
+ "_about": "The Scoundrel's Stage 0 cards in the card Structure (book/cards/card-structure.md), decided with Lucas on 2026-12-04 and 05 (book/cards/scoundrel-redesign.md). THE BOOK reads these (a new file: no old file to replace); Foundry reads them too since v0.0.678 (load.mjs FOUNDRY_STRUCTURE; each card's `foundry` block). Format: see paladin.json.",
  "structure": 2,
  "cards": [
   {
@@ -13,7 +13,46 @@
      "label": "Passive",
      "text": "Once per round, when you use a [Weapon] Action with a [[Light (property)|Light]] weapon, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons). With no Boon that counts, you can't use it."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/blood.svg",
+    "automation": "gold",
+    "rules": [
+     {
+      "kind": "act",
+      "dir": "by",
+      "filter": {
+       "all": [
+        "weapon",
+        "__light"
+       ]
+      },
+      "uses": "round",
+      "dmg": {
+       "on": true,
+       "list": [
+        {
+         "dice": "[Boons]d4!",
+         "pool": "M",
+         "sub": "Ps",
+         "tiers": [
+          1,
+          2,
+          3
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "kind": "modact",
+      "mode": "mastery",
+      "mprop": "light",
+      "mval": 5
+     }
+    ],
+    "automationNote": "a checkbox in the roll dialog of a [Weapon] Action with a Light weapon, once a round: [R] 1d4! Ps for each Boon that counts against each target (its own Boons less its Banes); off with no Boon that counts. Starting Mastery 5 with your Light weapon (the class's, on this Feature)."
+   }
   },
   {
    "name": "Gang Up",
@@ -26,7 +65,22 @@
      "label": "Passive",
      "text": "You [[Flanking|flank]] a creature with any ally who threatens it, wherever the ally stands. Only you gain the Boon (the ally gains it only if the two of you also stand on opposite sides), and you must threaten the creature too."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/combat.svg",
+    "automation": "gold",
+    "rules": [
+     {
+      "kind": "act",
+      "dir": "by",
+      "ign": {
+       "on": true,
+       "flankAny": true
+      }
+     }
+    ],
+    "automationNote": "you flank a creature with any ally who threatens it, wherever the ally stands, while you threaten it too (the Flanking Boon on your roll only)."
+   }
   },
   {
    "name": "Low Blow",
@@ -40,7 +94,24 @@
      "label": "Passive",
      "text": "Your [[Basic Attack]] gains, above its Attack line: **Bloodied/Strained:** You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature you used it on first."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/downgrade.svg",
+    "automation": "gold",
+    "rules": [
+     {
+      "kind": "modact",
+      "mode": "basicLine",
+      "targetBasic": "basicWeaponAttack",
+      "gate": {
+       "targetState": "eitherBefore"
+      },
+      "againOf": "Dirty Fighting",
+      "lineText": "You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature you used it on first."
+     }
+    ],
+    "automationNote": "the Bloodied/Strained line on your Basic Attack; against a Bloodied or Strained target, Dirty Fighting's checkbox comes back for a second use this round if the target isn't the one you used it on first."
+   }
   },
   {
    "name": "Needling Word",
@@ -82,7 +153,20 @@
      "label": "Strained",
      "text": "On a Tier 2 or 3, it has 2 Boons instead."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/sound.svg",
+    "folder": "Scoundrel",
+    "automation": "gold",
+    "basicAttack": true,
+    "stateLines": {
+     "strained": "On a Tier 2 or 3, @Effect[{{fx:Needling Word (Boon)}}|who:targets|value:2]{it has 2 Boons instead}."
+    },
+    "version": {
+     "after": "@Effect[{{fx:Needling Word (Boon)}}|who:targets|on:2,3]"
+    },
+    "automationNote": "the damage and its Critical row's 1d10!; on a Tier 2 or 3 you gain Needling Word (Boon): 1 Boon on your next [Weapon] Action against the target this turn (2 Boons on a Strained target). It ends on your next [Weapon] Action, whatever its target."
+   }
   },
   {
    "name": "Get Under Its Skin",
@@ -135,9 +219,22 @@
        "label": "",
        "text": "As the 2 AP Version, and its Provoked is Fading, 1 higher (at most 3)."
       }
-     ]
+     ],
+     "foundry": {
+      "tiers": [
+       "[R] 1d6 Ps; Provoked 2 by you (Fading).",
+       "[V] 1[W] + [Mod] + [R] 1d6 Ps; Provoked 3 by you (Fading).",
+       "[V] 1[W] + [Mod] + [R] 1d10 Ps; Provoked 3 by you (Fading)."
+      ]
+     }
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/terror.svg",
+    "folder": "Scoundrel",
+    "automation": "silver",
+    "automationNote": "the damage and Provoked by you (1 round, or Fading on a Tier 3), the 3 AP Version's Fading Provoked one higher; the Strained line's 1 higher (at most 3): by hand."
+   }
   },
   {
    "name": "Cheap Distraction",
@@ -190,9 +287,25 @@
        "label": "",
        "text": "As the 2 AP Version, and the target is Vulnerable 1 (1 round)."
       }
-     ]
+     ],
+     "foundry": {
+      "tiers": [
+       "[V] 1d4! + [Mod]; Vulnerable 1 (1 round).",
+       "[V] 1[W] + 1[D] + [Mod]; Staggered (Reactions) (1 round); Vulnerable 1 (1 round).",
+       "[V] 2[W] + [Mod]; Staggered (Reactions) and Dazed 1 (1 round); Vulnerable 1 (1 round)."
+      ]
+     }
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/daze.svg",
+    "folder": "Scoundrel",
+    "automation": "gold",
+    "stateLines": {
+     "bloodiedBefore": "On a Tier 2, it is @Condition[dazed|value:1|rounds:1]{Dazed 1} too."
+    },
+    "automationNote": "the damage, Staggered (Reactions) and Dazed 1 by Tier (1 round), the Bloodied line's Dazed 1 on a Tier 2; the 3 AP Version's Vulnerable 1 (1 round)."
+   }
   },
   {
    "name": "Take the Opening",
@@ -235,7 +348,13 @@
      "label": "Tier 3",
      "text": "[V] 1[W] + [Mod]."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/sword.svg",
+    "folder": "Scoundrel",
+    "automation": "bronze",
+    "automationNote": "the attack and its Boon from the card; the trigger (an ally's [Strike] makes the target Bloodied or Strained): by hand until the Reactions version."
+   }
   },
   {
    "name": "Heckle",
@@ -258,7 +377,13 @@
      "label": "Effect",
      "text": "That Action is Doomed against one of its targets, your choice, and the target is Riled 1 (1 round)."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/sound.svg",
+    "folder": "Scoundrel",
+    "automation": "bronze",
+    "automationNote": "the Riled 1 (1 round) from the card; the Interrupt and the Doomed on one of the Action's targets: by hand until the Reactions version."
+   }
   },
   {
    "name": "Swing and a Miss",
@@ -271,7 +396,12 @@
      "label": "Passive",
      "text": "Once an encounter, when a creature's [Strike] Action gets a Tier 1 against you, your Escalation increases by 1."
     }
-   ]
+   ],
+   "foundry": {
+    "img": "icons/svg/upgrade.svg",
+    "automation": "bronze",
+    "automationNote": "the Escalation +1 when a [Strike] gets a Tier 1 against you, once an encounter: by hand."
+   }
   }
  ]
 }

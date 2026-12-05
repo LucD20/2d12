@@ -141,6 +141,7 @@ export function versionData(c, v, resolve = s => s) {
   // the face's words stay words (no condition buttons: the Version's own Effects apply them, I7's one button for each thing)
   const faceText = t => resolve(boldHtml(foundryLinks(t ?? "")));
   if (v.adds) { out.adds = faceText(v.adds); out.base = Number(v.base) || 0; out.face = (v.face ?? []).map(l => ({ label: l.label ?? "", text: faceText(l.text) })); }
+  if (v.ownState?.length) out.ownState = v.ownState;   // v0.0.678: the Bloodied / Strained lines its block writes (the card model draws them there)
   if (v.extraLines?.length) out.extraLines = v.extraLines.map(l => ({ label: l.label, text: faceText(l.text) }));
   if (v.foundry?.areaSize) out.areaSize = v.foundry.areaSize;
   if (v.foundry?.areaRounds) out.areaRounds = v.foundry.areaRounds;   // v0.0.261 (Consecrated Ground): this version's rounds for the kept area
@@ -191,7 +192,12 @@ export function cardSystem(c, resolve = s => s) {
   if (c.requirements) sys.requirements = stripLinks(c.requirements);
   if (c.prerequisites) sys.prerequisites = stripLinks(c.prerequisites);
   // the core rework batch 2: the Bloodied and Strained lines (their words become buttons, as an Effect's)
-  for (const k of ["bloodied", "strained", "bloodiedBefore", "strainedBefore"]) if (c[k]) { sys.stateLines ??= {}; sys.stateLines[k] = resolve(fxText(c[k])); }
+  // v0.0.678 (E9): Bloodied/Strained too; a card's foundry.stateLines.<k> is that line's Foundry text as it is (Needling Word's Strained line)
+  for (const k of ["bloodied", "strained", "bloodiedBefore", "strainedBefore", "either", "eitherBefore"]) {
+    const fx = c.foundry?.stateLines?.[k];
+    if (typeof fx === "string") { sys.stateLines ??= {}; sys.stateLines[k] = resolve(fx); }
+    else if (c[k]) { sys.stateLines ??= {}; sys.stateLines[k] = resolve(fxText(c[k])); }
+  }
   if (c.setup) sys.setup = typeof c.foundry?.setup === "string" ? resolve(c.foundry.setup) : resolve(fxText(c.setup, c.foundry?.appendSetup));   // pack TALENTS-PT: a Setup's Foundry text written in full (Ricochet's must / still movement)
   const prose = [c.rules, c.notes, ...(c.placeholder ? [c.text] : [])].filter(Boolean).map(t => `<p>${boldHtml(foundryLinks(t))}</p>`).join("");
   if (prose) sys.description = resolve(prose);

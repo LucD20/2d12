@@ -2,7 +2,7 @@ the compendium Paladin's class copy: appeal, instinct | picks: pal1hall, pal1rea
 Class tab, level 1: granted Sworn Blade | picks Features: Judge, Smite, Drawing Light | Hallmark Action: Binding Light | Hallmark Reaction: Shield of Faith | not reached Escalation Hook (2), Encounter Pick (2), Talent (2), Skill Talent (3), Stage Talent (4)
 Talent slots at level 1: [{"key":"class:1:pal1skill:0","feature":"Skill Talent (Level 1)"}] | Heavy Blows is in it: undefined
 at level 3 (nothing chosen yet): slots Skill Talent (Level 1), Talent (Level 2), Skill Talent (Level 3) | not reached: 1
-hasLevels: the compendium classes Paladin true, Archer true, Sorcerer: Fire Bloodline true | a class without levels: false
+hasLevels: the compendium classes Paladin true, Archer true, Scoundrel true, Sorcerer: Fire Bloodline true | a class without levels: false
 --- the tiles' meta lines
 Smite: 2 or 3 AP · Encounter
 Bulwark of Faith: 1R · Encounter

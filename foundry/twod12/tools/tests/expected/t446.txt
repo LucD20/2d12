@@ -26,3 +26,13 @@
   the lines that count: BEFORE, AFTER | none: 0
 --- E10, vs. the target
   filled: ["Actor.t","","X"]
+--- the Scoundrel's data (v0.0.678)
+  Dirty Fighting: act [Boons]d4! Ps round + modact mastery light 5 | needs: weapon,__light
+  Gang Up flanks with any ally: true | Low Blow: eitherBefore Dirty Fighting
+  Needling Word: after @Effect[…|who:targets|on:2,3] | Strained: On a Tier 2 or 3, @Effect[…|who:targets|value:2]{it has 2 Boons instead}. | no per-Tier slot: true
+  Needling Word (Boon): self true | valued true | vs target | byValue true
+  Get Under Its Skin: the Strained line drawn in the block of 2 AP | 3 AP Tiers: 2 fading / 3 fading / 3 fading
+  Cheap Distraction: Bloodied before: On a Tier 2, it is @Condition[dazed|value:1|rounds:1]{Dazed 1} too. | 3 AP Vulnerable on every Tier: true
+  the class: 28 14 6 medium | level 1: sco1attr,sco1core,sco1hall,sco1react,sco1skill
+  Tobin: Mastery {"dagger":{"name":"Dagger","value":5}} | items: Quick Study, Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle
+  chat: a Bloodied/Strained line shows on a Bloodied target: true | on a target neither: false

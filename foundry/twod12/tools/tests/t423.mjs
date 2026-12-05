@@ -18,6 +18,7 @@ function oldActive(ruleIn, ctx = {}) {
   if (g.selfState === "strained" && !ctx.selfStrained) return false;
   if (!ctx.targetAsLine && /^bloodied/.test(g.targetState) && !ctx.targetBloodied) return false;
   if (!ctx.targetAsLine && /^strained/.test(g.targetState) && !ctx.targetStrained) return false;
+  if (!ctx.targetAsLine && /^either/.test(g.targetState) && !ctx.targetBloodied && !ctx.targetStrained) return false;   // v0.0.678 (E9): either state
   if (g.turnMove === "movedSinceStrike" && !ctx.movedSinceStrike) return false;
   if (g.turnMove === "stayedThisTurn" && !ctx.stayedThisTurn) return false;
   if (g.turnMove === "alternatedStrike" && !ctx.alternatedStrike) return false;

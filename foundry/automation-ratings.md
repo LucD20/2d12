@@ -144,6 +144,19 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Strong Back (Athletics, Survival; Durgan) | Bronze | the ally's cost taken by hand (a Condition, an item, the damage) |
 | Sworn Before the Gods (Religion; Aveline) | Bronze | the Religion Check from the Skills tab; the oath ruled by the GM |
 
+## The Scoundrel (v0.0.678, a playtest trial; `book/cards/stage0/scoundrel.json`; foundry/scoundrel-foundry-plan.md)
+| Card | Rating | What is by hand |
+|---|---|---|
+| Dirty Fighting (Feature) | Gold | (its checkbox in the roll dialog, once a round, [R] 1d4! Ps per Boon that counts on each target; off with none; Starting Mastery 5 with the Light weapon) |
+| Gang Up (Feature) | Gold | |
+| Low Blow (Feature) | Gold | (the line on the Basic Attack; Dirty Fighting's second use on another target) |
+| Needling Word | Gold | its Boon ends on your next [Weapon] Action, whatever its target (the card: the next one against the target) |
+| Get Under Its Skin | Silver | the Strained line's Provoked 1 higher (at most 3) |
+| Cheap Distraction | Gold | |
+| Take the Opening | Bronze | its trigger (an ally's [Strike] makes the target Bloodied or Strained): the Reactions version (E6) |
+| Heckle | Bronze | its Interrupt and the Doomed: the Reactions version (E7); Riled 1 from the card |
+| Swing and a Miss (Feature, level 2) | Bronze | the Escalation +1 (deferred, plan section 3) |
+
 ## Totals
 | | Gold | Silver | Bronze |
 |---|---|---|---|
@@ -155,7 +168,8 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Sorcerer: Fire Bloodline and the first spells (7; v0.0.604) | 5 | 2 | 0 |
 | Folk features (9; v0.0.658) | 0 | 0 | 9 |
 | Skill Talents (4; v0.0.663) | 0 | 0 | 4 |
-| **All (88)** | **49** | **22** | **17** |
+| Scoundrel (9; v0.0.678) | 5 | 1 | 3 |
+| **All (97)** | **54** | **23** | **20** |
 
 **The Bronze ones, the first to raise:** Opening Shot (the ally's 1R Weapon Attack as a
 button on the line), Weight of Judgment (a Speed −2 effect on the Judged creature), Interact (the draw / stow / swap as its choices), Hide (waits

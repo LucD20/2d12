@@ -39,3 +39,24 @@ for (const [w, ctx] of [["Bloodied", { targetBloodied: true }], ["Strained", { t
 console.log("  the lines that count:", SL.stateLinesFor({ eitherBefore: "BEFORE", either: "AFTER" }, { s: true }, { b: true }).join(", "), "| none:", SL.stateLinesFor({ eitherBefore: "BEFORE" }, {}, {}).length);
 console.log("--- E10, vs. the target");
 console.log("  filled:", JSON.stringify(E.withVsTarget([{ kind: "act", vs: "target", targetUuid: "" }, { kind: "act", vs: "any" }, { kind: "act", vs: "target", targetUuid: "X" }], "Actor.t").map(r => r.targetUuid ?? "")));
+console.log("--- the Scoundrel's data (v0.0.678)");
+{
+  const C = await import(ROOTURL + "tools/content.mjs"), doc = n => C.docs.find(d => d.name === n);
+  const df = doc("Dirty Fighting").system.rules, nw = doc("Needling Word").system, gu = doc("Get Under Its Skin").system, cd = doc("Cheap Distraction").system;
+  console.log("  Dirty Fighting:", df.map(r => `${r.kind}${r.dmg?.on ? ` ${r.dmg.list[0].dice} ${r.dmg.list[0].sub} ${r.uses}` : ""}${r.mode === "mastery" ? ` mastery ${r.mprop} ${r.mval}` : ""}`).join(" + "), "| needs:", df[0].filter.all.join(","));
+  console.log("  Gang Up flanks with any ally:", doc("Gang Up").system.rules[0].ign.flankAny, "| Low Blow:", doc("Low Blow").system.rules[0].gate.targetState, doc("Low Blow").system.rules[0].againOf);
+  console.log("  Needling Word: after", nw.versions[0].after.replace(/Compendium\.[\w.]+/, "…"), "| Strained:", nw.stateLines.strained.replace(/Compendium\.[\w.]+/, "…"), "| no per-Tier slot:", ["t1", "t2", "t3"].every(k => !nw.versions[0].fx?.[k]?.length));
+  const nb = doc("Needling Word (Boon)").system;
+  console.log("  Needling Word (Boon): self", nb.selfApplied, "| valued", nb.valued, "| vs", nb.rules[0].vs, "| byValue", nb.rules[0].bb.byValue);
+  console.log("  Get Under Its Skin: the Strained line drawn in the block of", gu.versions.filter(v => (v.ownState ?? []).includes("strained")).map(v => `${v.ap} AP`).join(", "), "| 3 AP Tiers:", [gu.versions[1].x1, gu.versions[1].x2, gu.versions[1].x3].map(x => x.match(/value:(\d)\|(\w+)/)?.slice(1).join(" ")).join(" / "));
+  console.log("  Cheap Distraction: Bloodied before:", cd.stateLines.bloodiedBefore, "| 3 AP Vulnerable on every Tier:", [1, 2, 3].every(n => /vulnerable\|value:1\|rounds:1/.test(cd.versions[1][`x${n}`])));
+  const sc = C.docs.find(d => d.type === "class" && d.name === "Scoundrel").system;
+  console.log("  the class:", sc.healthHigh, sc.healthLow, sc.rallyMod, sc.armorTraining, "| level 1:", sc.levels[0].sections.map(x => x.id).join(","));
+  const tb = C.pcs.find(p => p.name === "Tobin (level 1)");
+  console.log("  Tobin: Mastery", JSON.stringify(tb.flags.twod12.mastery), "| items:", tb.items.filter(i => ["feature", "action"].includes(i.type) && !i.flags?.twod12?.basic).map(i => i.name).join(", "));
+}
+{
+  const CC = await import(ROOTURL + "module/chatcards.mjs");
+  const m = b => ({ rows: [{ preB: b, preS: false }] });
+  console.log("  chat: a Bloodied/Strained line shows on a Bloodied target:", CC.showStateLine(m(true), "Bloodied/Strained"), "| on a target neither:", CC.showStateLine(m(false), "Bloodied/Strained"));
+}
