@@ -77,9 +77,11 @@ export function themeInfo() {
   // v0.0.673 (Lucas's checklist on v0.0.672: the console folded the object, so the sheets were cut off): each open sheet's classes, the
   // nearest theme class above it, and the colors it really draws; printed as one line of text
   const bg = el => { try { const c = getComputedStyle(el); return `${c.backgroundColor} / ${c.color} / --ui-bg ${c.getPropertyValue("--ui-bg").trim() || "unset"}`; } catch (e) { return "?"; } };
-  const sheets = [...(globalThis.foundry?.applications?.instances?.values?.() ?? [])].filter(a => a?.element?.classList?.contains?.("twod12-actor")).map(a => {
-    const el = a.element, inner = el.querySelector?.(".twod12.sheet") ?? el.querySelector?.(".window-content");
-    return `${a.title}: ${scheme(el)} [${[...el.classList].join(" ")}] nearest above: ${el.parentElement?.closest?.(".theme-dark, .theme-light")?.className ?? "none"} | window ${bg(el)} | sheet ${inner ? bg(inner) : "none"} | theme flag ${a.document?.getFlag?.("core", "sheetTheme") ?? "none"}`;
+  // v0.0.674 (Lucas on v0.0.673: "sheets": [] with the sheets open): every open window on the page, read from the page itself (not Foundry's list)
+  const sheets = [...(globalThis.document?.querySelectorAll?.(".application") ?? [])].map(el => {
+    const inner = el.querySelector?.(".twod12.sheet") ?? el.querySelector?.(".window-content");
+    const title = el.querySelector?.(".window-title")?.textContent?.trim() || el.id || "?";
+    return `${title}: ${scheme(el)} [${[...el.classList].join(" ")}] nearest above: ${el.parentElement?.closest?.(".theme-dark, .theme-light")?.className ?? "none"} | window ${bg(el)} | content ${inner ? bg(inner) : "none"}`;
   });
   const info = { applicationsSetting: cs.applications || "default (the browser's)", interfaceSetting: cs.interface || "default (the browser's)", browserPrefers: globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light", body: scheme(globalThis.document?.body), interfaceUsed: interfaceTheme(), sheets };
   console.log("twod12 | themes:", JSON.stringify(info, null, 1));

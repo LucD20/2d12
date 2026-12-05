@@ -23,30 +23,15 @@ differ):
 
 ## Characters and sheets
 
-### sheet-dark · v0.0.673 · The sheets open dark (a diagnostic)
-Rev: 2
-Do: With Applications on Dark, open **Aveline**'s sheet and the **Orc Warrior**'s, leave them open, and run `await game.twod12.themeInfo()` in the console.
-Expect: Both sheets dark. If one is light, paste the whole text it prints (now one block of text, each open sheet on its own line with its classes and colors): it says what makes it light.
-
-### npc-builder · v0.0.673 · The Builder's CV moves with Damage and the Defenses
+### sheet-dark · v0.0.674 · The sheets open dark (a diagnostic)
 Rev: 3
-Do: On the **Orc Warrior**'s Builder tab click Damage High, then Low; set Armor Defense 14, then Ward Defense 12.
-Expect: Damage High shows +12% and Low −12% in the CV column, AD 14 +2%, WD 12 −2%, and the CV follows each (the Orc's CV is now its numbers', so it may differ from before). The layout's notes (box sizes, the Attributes and frame) wait for a mockup.
+Do: With Interface and Applications on Dark, open **Aveline**'s sheet and the **Orc Warrior**'s and leave both open; then run `await game.twod12.themeInfo()` in the console.
+Expect: Both sheets dark. If one looks light, say which part (the whole window, a tab, a box) and paste the whole text it prints: it now lists every open window from the page itself (its title, classes and colors), not only Foundry's list, which came back empty.
 
 ### npc-builder-2 · v0.0.671 · The Builder's lists and Knowledge
 Rev: 2
 Do: On the **Grave Wisp**'s Builder tab: add a Resistance Fire 5 with the add line, remove it with its cross; add the Tag Undead; press "+ Add" and choose A new Reaction; press Open on Pass Through, then the cross on the new Reaction; click Common knowledge's edit button and write a second line in bold; add the skill Arcana to Assess and set its DC to 16.
 Expect: The Immunity / Resistance / Weakness add line is one line (type, number, the three buttons). Each change saves and shows on the stat block at once. "+ Add" opens the system's pick window and the new card's sheet; Open opens Pass Through's sheet; the cross deletes the Reaction. Common knowledge shows formatted. Each Assess skill has its own DC field; the stat block reads "Religion DC 13, Arcana DC 16 · with Mind or Instinct".
-
-### creation-window · v0.0.673 · The creation window's Create
-Rev: 2
-Do: Press New character in the Actors directory, choose a folk and a class, then go to the Summary and press Create without the Knowledge subjects. Then fill them, name the character and press Create again.
-Expect: The first Create is clickable (only dimmer): it says what is missing ("Not yet: Knowledge: two subjects") and goes to that step. The second makes the character and opens its sheet. If Create still does nothing, open the console (F12) and paste any red line.
-
-### skill-talents · v0.0.673 · The Skill Talent collapsed, in its Level 1 slot
-Rev: 2
-Do: In a new world, open **Durgan (level 1)**'s Skills tab, click the Strong Back row, then his Build tab.
-Expect: On Skills, Strong Back is one row ("Skill Talent", its name) and its card opens under it with a click, closed at first. On Build, it is under Level 1 (its slot "Skill Talent"), no longer under "Other". The same for Aveline, Sylwen and Kaela.
 
 ### folk-feature-choice · v0.0.661 · A character's folk feature
 Rev: 1
@@ -71,24 +56,9 @@ Expect: Walking, the Orc perceives Durgan Clear by Tremorsense; flying, only by 
 
 ## The roll dialog
 
-### assess-roll · v0.0.673 · Assess without the "holds for every" line
-Rev: 2
-Do: With **Aveline (level 1)**, target an **Orc Warrior**, use Assess and roll a Tier 2 or 3; pick a group.
-Expect: The Assess card lists what was learned, with no "It holds for every Orc Warrior in this encounter." line.
-
 ## Chat cards
 
 ## Conditions and their Tiers
-
-### cond-staggered · v0.0.673 · Staggered shows its type on the dock
-Rev: 2
-Do: On the **Goblin Sneak**'s HUD click Staggered, pick Round, Apply; click Staggered again, pick Reactions; look at the Effect dock beside the chat with the Goblin selected.
-Expect: Two Staggered icons, each with a box along its foot naming its type ("Round", "Reactions"), like a value's box but wider.
-
-### cond-provoked · v0.0.673 · Provoked draws a line to its origin
-Rev: 2
-Do: On **Aveline**'s HUD click Provoked, set 2, Apply, then click the **Orc Warrior** in the bar. Select Aveline's token.
-Expect: A thin dashed gold line from Aveline to the Orc, a gold ring on the Orc and a small plate "Provoked 2 by Orc Warrior · 2 Banes against any other creature". It goes when Aveline isn't selected or the condition ends.
 
 ## Movement
 
