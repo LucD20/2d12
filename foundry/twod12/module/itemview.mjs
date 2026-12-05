@@ -32,7 +32,8 @@ export function stepHtml(field, value, { min = -99, max = 99, label = "" } = {})
 export const numHtml = (field, value, label) => `<input class="is-in" type="number" step="1" name="${field}" value="${Math.trunc(Number(value) || 0)}" aria-label="${esc(label)}">`;
 
 /** Pure: a checkbox with its words (Edit mode). */
-export const checkHtml = (field, on, words) => `<label class="is-chk"><input type="checkbox" name="${field}"${on ? " checked" : ""}> ${esc(words)}</label>`;
+// v0.0.675 (Lucas picked mockup B, foundry/mockups/checklist-673/folk-B.html): a bronze square with its words (the checkbox kept for the form)
+export const checkHtml = (field, on, words) => `<label class="is-chk"><input type="checkbox" name="${field}"${on ? " checked" : ""}><i aria-hidden="true"></i>${esc(words)}</label>`;
 
 /** Pure: the tabs. tabs: [{ k, l }]; links, not buttons (a locked compendium's sheet disables its buttons, v0.0.191). */
 export function tabsHtml(tabs, active) {

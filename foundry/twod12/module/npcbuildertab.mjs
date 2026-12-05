@@ -64,23 +64,34 @@ export function nbFormHtml(m) {
   const NAME = { health: null, ad: "system.armorDef", wd: "system.wardDef", arms: "system.arms", power: "system.power", speed: "system.speed" };
   const field = r => (r.k === "health" ? `<input type="number" class="nb-f" data-nbf="health" value="${r.value}" aria-label="Health">`
     : r.k === "damage" ? `<span class="nb-dv">${esc(r.value)}</span>` : num(NAME[r.k], r.value, r.label));
-  const tr = r => `<tr><th>${esc(r.label)}</th><td class="fc">${field(r)}</td>${r.cells.map(c => `<td><button type="button" class="nb-cell" data-action="nbCell" data-k="${r.k}" data-v="${c.i}" aria-pressed="${c.on}" aria-label="${esc(r.label)} ${RATING_LABELS[c.r]}">${esc(c.text)}</button></td>`).join("")}<td class="pc">${r.pct}</td></tr>`;
-  const under = `<tr class="under"><th><span class="vig">Vigor</span> &middot; <span class="res">Resolve</span></th><td class="fc two">${num("system.vigor", m.vigor, "Vigor", "vg")}${num("system.resolve", m.resolve, "Resolve", "rs")}</td><td colspan="3"></td><td class="pc"></td></tr>`;
+  // v0.0.675 (Lucas picked mockup B, foundry/mockups/checklist-673/npc-B.html): the ratings in two tables side by side (Health, Damage, Speed |
+  // the Defenses and Modifiers), fields as wide as their numbers; the Attributes and the frame one band, each field under its name
+  const cellsOf = r => r.cells.map(c => `<button type="button" class="nb-cell" data-action="nbCell" data-k="${r.k}" data-v="${c.i}" aria-pressed="${c.on}" aria-label="${esc(r.label)} ${RATING_LABELS[c.r]}">${esc(c.text)}</button>`);
+  const tr = r => (r.k === "damage"
+    ? `<tr><th>${esc(r.label)}</th><td colspan="4"><span class="nb-dseg">${cellsOf(r).join("")}</span></td><td class="pc">${r.pct}</td></tr>`
+    : `<tr><th>${esc(r.label)}</th><td class="fc">${field(r)}</td>${cellsOf(r).map(c => `<td>${c}</td>`).join("")}<td class="pc">${r.pct}</td></tr>`);
+  const under = `<tr class="under"><th><span class="vig">Vigor</span></th><td class="fc">${num("system.vigor", m.vigor, "Vigor", "vg")}</td><td colspan="3"><label class="nb-fld"><span class="res">Resolve</span> ${num("system.resolve", m.resolve, "Resolve", "rs")}</label></td><td class="pc"></td></tr>`;
   const ticks = `<tr><th>Ticks</th><td class="fc">${num("system.ticks", m.ticks, "Ticks")}</td><td colspan="3"></td><td class="pc"></td></tr>`;
-  const table = `<table class="nb-rt"><thead><tr><th></th><th></th><th>Low</th><th>Moderate</th><th>High</th><th class="pc">CV</th></tr></thead><tbody>${m.minion ? ticks : tr(m.rows[0]) + under}${m.rows.slice(m.minion ? 0 : 1).map(tr).join("")}</tbody></table>`;
-  const attrs = `<div><dt>Attributes</dt><dd class="flds">${m.attrs.map(a => `<label class="nb-fld">${esc(a.label)} ${num(`system.attributes.${a.k}`, a.v, a.label)}</label>`).join("")}<span class="mu r">${m.sum ? sg(m.sum) : "0"} in all</span></dd></div>`;
-  const frame = `<div><dt>Frame</dt><dd class="flds"><label class="nb-fld">Size <select name="system.size" aria-label="Size">${SIZE_NAMES.slice(1).map((n, i) => opt(i + 1, n, i + 1 === m.size)).join("")}</select></label><label class="nb-fld">Reach ${num("system.reachBase", m.reach, "Reach")}</label><label class="nb-fld">Steadiness ${num("system.steadiness", m.steadiness, "Steadiness")}</label></dd></div>`;
+  const by = k => m.rows.find(r => r.k === k);
+  const rt = body => `<table class="nb-rt"><colgroup><col class="c-lab"><col class="c-fld"><col><col><col><col class="c-pct"></colgroup><thead><tr><th></th><th></th><th>Low</th><th>Mod.</th><th>High</th><th class="pc">CV</th></tr></thead><tbody>${body}</tbody></table>`;
+  const left = (m.minion ? ticks : tr(by("health")) + under) + tr(by("damage")) + tr(by("speed"));
+  const right = ["ad", "wd", "arms", "power"].map(k => tr(by(k))).join("");
+  const table = `<div class="nb-two">${rt(left)}${rt(right)}</div>`;
+  const band = `<div class="nb-band">${m.attrs.map(a => `<span class="hd">${esc(a.label)}</span>`).join("")}<span class="hd">In all</span><span class="sep"></span><span class="hd">Size</span><span class="hd">Reach</span><span class="hd">Steadiness</span>`
+    + `${m.attrs.map(a => `<span>${num(`system.attributes.${a.k}`, a.v, a.label)}</span>`).join("")}<span class="tot">${m.sum ? sg(m.sum) : "0"}</span>`
+    + `<span><select name="system.size" aria-label="Size">${SIZE_NAMES.slice(1).map((n, i) => opt(i + 1, n, i + 1 === m.size)).join("")}</select></span><span>${num("system.reachBase", m.reach, "Reach")}</span><span>${num("system.steadiness", m.steadiness, "Steadiness")}</span></div>`;
   const tags = `<div><dt>Tags</dt><dd class="chips">${m.tags.have.map(t => `<span class="nb-chip tag"><i>${esc(t.label)}</i><button type="button" data-action="removeTag" data-tag="${esc(t.key)}" aria-label="Remove ${esc(t.label)}">&times;</button></span>`).join("")}${m.tags.add.length ? `<select class="tagadd" aria-label="Add a Tag">${opt("", "Add a Tag", true)}${m.tags.add.map(t => opt(t.key, t.label, false)).join("")}</select>` : ""}</dd></div>`;
   const notes = m.notes.length ? `<p class="nb-note">${m.notes.map(esc).join(" ")}</p>` : "";
   const chip = (c, label) => `<span class="nb-chip" style="${esc(c.style)}">${c.icon ? `<i class="${esc(c.icon)} ico" aria-hidden="true"></i>` : ""}<i>${esc(c.name)}</i>${c.n ? `<b>${esc(c.n)}</b>` : ""}<button type="button" data-action="removeDmgMod" data-kind="${c.kind}" data-sub="${esc(c.sub)}" aria-label="Remove ${esc(label)} ${esc(c.name)}">&times;</button></span>`;
-  const rw = `<dl class="nb-rl ed">${m.rw.map(l => `<div><dt>${esc(l.label)}</dt><dd class="chips">${l.chips.map(c => chip(c, l.label)).join("") || `<span class="mu">&mdash;</span>`}</dd></div>`).join("")}</dl>`
+  const rwLine = l => `<div><dt>${esc(l.label)}</dt><dd class="chips">${l.chips.map(c => chip(c, l.label)).join("") || `<span class="mu">&mdash;</span>`}</dd></div>`;
+  const rw = `<div class="nb-two"><dl class="nb-rl ed">${tags}${m.rw.slice(0, 1).map(rwLine).join("")}</dl><dl class="nb-rl ed">${m.rw.slice(1).map(rwLine).join("")}</dl></div>`
     + `<div class="nb-rwadd"><select class="nb-rwtype" aria-label="Damage type">${m.rwTypes.map((t, i) => opt(t.key, t.label, i === 0)).join("")}</select><input type="number" class="nb-f nb-rwn" value="3" min="1" aria-label="Value">`
     + `<button type="button" class="nb-btn" data-action="addDmgMod" data-kind="resist">Resistance</button><button type="button" class="nb-btn" data-action="addDmgMod" data-kind="weak">Weakness</button><button type="button" class="nb-btn" data-action="addDmgMod" data-kind="immune">Immunity</button></div>`;
   const KIND = { action: "Action", reaction: "Reaction", feature: "Feature", basic: "Basic attack" };
   const acts = m.items.map(i => `<div class="nb-arow"><span class="cost">${esc(i.kind === "feature" ? "" : i.cost)}</span><b>${esc(i.name)}</b><span class="mu">${KIND[i.kind] ?? ""}${i.freqLabel ? ` &middot; ${esc(i.freqLabel)}` : ""}</span><span class="r"><button type="button" class="nb-btn quiet" data-action="nbOpen" data-id="${i.id}">Open</button><button type="button" class="nb-x" data-action="nbDel" data-id="${i.id}" aria-label="Remove ${esc(i.name)}">&times;</button></span></div>`).join("")
     || `<p class="mu nb-none">No Actions yet.</p>`;
-  return `${top}${ln}${fights}<h2 class="nb-h">Ratings</h2>${table}<h2 class="nb-h">Attributes and frame</h2><dl class="nb-rl ed">${attrs}${frame}${tags}</dl>${notes}`
-    + `<h2 class="nb-h">Immunity, Resistance, Weakness</h2>${rw}<h2 class="nb-h">Actions<button type="button" class="nb-btn aside" data-action="nbAdd">+ Add</button></h2>${acts}<div class="nb-drop">Drop an Action, a Reaction or a Feature here</div>`;
+  return `${top}${ln}${fights}<h2 class="nb-h">Ratings</h2>${table}<h2 class="nb-h">Attributes and frame</h2>${band}${notes}`
+    + `<h2 class="nb-h">Tags, Immunity, Resistance, Weakness</h2>${rw}<h2 class="nb-h">Actions<button type="button" class="nb-btn aside" data-action="nbAdd">+ Add</button></h2>${acts}<div class="nb-drop">Drop an Action, a Reaction or a Feature here</div>`;
 }
 
 /** Pure: Assess's line of the form (several skills: Lucas's answer; v0.0.671, the checklist on v0.0.670: a DC for each skill). With no skill, the

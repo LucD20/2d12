@@ -1,5 +1,5 @@
-the Dwarf, nothing chosen: 0 / 1 | complete: false | Choose a folk feature. | rows: Stone Blood (0R · Encounter), Rooted Line (0R · Encounter), Stone-Sense (Passive)
-Stone Blood chosen: 1 / 1 true | complete: true | on: Stone Blood | confirm: Add Dwarf to sheet
+the Dwarf, nothing chosen: 0 / 1 | complete: false | Choose a folk feature. | rows: Stone Blood: Reduce the damage by 3. / Rooted Line: You aren't moved. / Stone-Sense: You sense stone. | cards unfolded: 0
+Stone Blood chosen: 1 / 1 true | complete: true | on: Stone Blood (chosen): Reduce the damage by 3. | its card unfolded: true | the others folded: true | confirm: Add Dwarf to sheet | Folk feature: Stone Blood.
 the Human with one Attribute and a feature: false | 1 Attribute left to choose.
 the Human with two Attributes and no feature: false | Choose a folk feature.
 a folk with no features asks nothing: true true
@@ -11,6 +11,7 @@ drawn as a list of choices: true | no hover text: true
   Stage 1, after a Rest: Locked: the folk feature can only change during Stage 0.
   the GM at Stage 1: free
   an NPC: free
-locked: the others off, the reason shown: Stone Blood, Rooted Line off, Stone-Sense off | Locked: the folk feature can only change during Stage 0.
+locked: the others off, the reason shown: Stone Blood (chosen): Reduce the damage by 3. / Rooted Line off: You aren't moved. / Stone-Sense off: You sense stone. | Locked: the folk feature can only change during Stage 0.
 the Attributes locked but the feature free (after a Rest): a confirm: true | both locked: Close only: true
 --- wiring: the dropped folk grants the chosen one: true | the old one goes first (and what it granted): true | a Feature through grantFeature, an Action as a copy: true | the sheet's Choices changes it unless locked: true | the Rest swap offers it during Stage 0: true
+the first line read from a card: Reduce it by 3 & stand. | You sense stone.

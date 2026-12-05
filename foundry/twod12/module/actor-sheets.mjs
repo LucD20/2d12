@@ -1184,7 +1184,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v0.0.665 (the NPC Builder remade): the Builder is the form beside the stat block: the window widens to hold both (and goes back after)
     if (this.actor?.type !== "npc") return;
     const w = Number(this.position?.width) || 0;
-    if (this._activeTab === "builder" && w < 900) { this._nbWidth = w; this.setPosition({ width: Math.min(920, (window.innerWidth || 920) - 40) }); }   // v0.0.671: 920 (it was 1080: "widens the screen too much")
+    if (this._activeTab === "builder" && w < 900) { this._nbWidth = w; this.setPosition({ width: Math.min(1000, (window.innerWidth || 1000) - 40) }); }   // v0.0.671: 920 (it was 1080: "widens the screen too much"); v0.0.675: 1000, mockup B (checklist-673) is drawn at it
     else if (this._activeTab !== "builder" && this._nbWidth) { this.setPosition({ width: this._nbWidth }); this._nbWidth = 0; }
   }
   static async rollAttr(event, target) {

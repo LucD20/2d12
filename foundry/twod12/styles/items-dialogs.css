@@ -869,9 +869,15 @@
 .twod12-type .is-sheet .is-e { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 .twod12-type .is-sheet .is-fld { display: inline-flex; align-items: center; gap: 5px; color: var(--ui-mute); }
 .twod12-type .is-sheet .is-chk { display: flex; flex: 1 0 100%; align-items: center; gap: 6px; color: var(--ui-ink); }
-.twod12-type .is-sheet .is-chk input { margin: 0; width: auto; height: auto; }
-.twod12-type .is-sheet input.is-in { box-sizing: border-box; width: 3.4rem; height: auto; background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); padding: 1px 4px; text-align: center; color: var(--ui-ink); }
-.twod12-type .is-sheet input.is-in.is-txt { width: 100%; text-align: left; padding: 2px 6px; }
+.twod12-type .is-sheet .is-chk { gap: 7px; cursor: pointer; }
+.twod12-type .is-sheet .is-chk input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+.twod12-type .is-sheet .is-chk i { flex: none; width: 14px; height: 14px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: var(--ui-panel-2); position: relative; }
+.twod12-type .is-sheet .is-chk input:checked + i { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); }
+.twod12-type .is-sheet .is-chk input:checked + i::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--ui-btn-primary-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.twod12-type .is-sheet .is-chk input:focus-visible + i { outline: 2px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .is-sheet .is-chk:hover i { border-color: var(--ui-gold); }
+.twod12-type .is-sheet input.is-in { box-sizing: border-box; width: 2.6rem; height: 22px; min-height: 0; line-height: 20px; font-weight: 700; background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); padding: 1px 4px; text-align: center; color: var(--ui-ink); }
+.twod12-type .is-sheet input.is-in.is-txt { width: 100%; height: auto; min-height: 24px; text-align: left; padding: 2px 6px; font-weight: 400; }
 .twod12-type .is-sheet .is-step { display: inline-flex; align-items: center; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); }
 .twod12-type .is-sheet .is-step button.is-sb { width: 22px; height: 20px; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ui-mute); font-size: 14px; line-height: 20px; cursor: pointer; box-shadow: none; }
 .twod12-type .is-sheet .is-step button.is-sb:hover { color: var(--ui-ink); background: var(--ui-hover); }
@@ -1629,3 +1635,20 @@
 .twod12-type .application.crwin .sum .rl dd { align-items: baseline; }
 /* the Actors directory's button */
 .twod12-type .twod12-newchar, #actors .twod12-newchar { flex: 1 1 100%; }
+
+/* v0.0.675 (Lucas on v0.0.673, folk-feature-choice; mockup checklist-673 feature-B, "All B"): the folk feature as three rows, the chosen row
+   unfolds its card (folkwindow.mjs featRowsHtml) */
+.twod12-type .application.pickwin .ff-l { border-top: 1px solid var(--ui-hairline); margin-top: 6px; }
+.twod12-type .application.pickwin button.ff-r { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 30px; margin: 0; padding: 4px 8px; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--ui-hairline); border-radius: 0; box-shadow: none; font: inherit; color: var(--ui-ink); cursor: pointer; }
+.twod12-type .application.pickwin button.ff-r:hover:not([disabled]) { background: var(--ui-hover); }
+.twod12-type .application.pickwin button.ff-r[disabled] { opacity: .55; cursor: default; }
+.twod12-type .application.pickwin button.ff-r[aria-pressed="true"] { background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); border-bottom-color: transparent; }
+.twod12-type .application.pickwin .ff-mk { flex: none; width: 14px; height: 14px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); background: var(--ui-panel-2); position: relative; }
+.twod12-type .application.pickwin .ff-r[aria-pressed="true"] .ff-mk { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); }
+.twod12-type .application.pickwin .ff-r[aria-pressed="true"] .ff-mk::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid var(--ui-btn-primary-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.twod12-type .application.pickwin .ff-cost { flex: none; min-width: 3.6rem; color: var(--ui-mute); font-size: .92em; }
+.twod12-type .application.pickwin .ff-nm { flex: none; font-weight: 700; }
+.twod12-type .application.pickwin .ff-gist { flex: 1; min-width: 0; color: var(--ui-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.twod12-type .application.pickwin .ff-r[aria-pressed="true"] .ff-gist { visibility: hidden; }
+.twod12-type .application.pickwin .ff-fq { flex: none; color: var(--ui-mute); font-size: .92em; }
+.twod12-type .application.pickwin .ff-o { padding: 0 8px 8px 31px; background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); border-bottom: 1px solid var(--ui-hairline); }

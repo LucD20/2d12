@@ -784,3 +784,33 @@
 @container (min-width: 840px) { .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr { grid-template-columns: minmax(0, 1fr) 390px; gap: 0 16px; } .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nbr-prev { border-top: 0; border-left: 1px solid var(--ui-border); margin-top: 0; align-self: stretch; } }
 .theme-light .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-chip { --sc: var(--sc-l, var(--ui-mute)); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr dl.nb-rl .flds .nb-fld input.nb-f { width: 3rem; }
+
+/* v0.0.675 (Lucas picked mockup B, foundry/mockups/checklist-673/npc-B.html): the Builder's ratings in two tables side by side, fields as wide as
+   their numbers (2-3 digits), small rating cells; the Attributes and frame one band, each field under its name; Tags and Immunity /
+   Resistance / Weakness one two-column section */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt { table-layout: fixed; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt col.c-lab { width: 6.4rem; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt col.c-fld { width: 3.1rem; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt col.c-pct { width: 2.6rem; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt th, .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt td { padding: 2px 0; height: 27px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt thead th { height: 20px; font-size: 12px; font-weight: 500; padding: 2px 0 1px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt tbody th { width: auto; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt td.fc { width: auto; padding-right: 8px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt td.fc input.nb-f { width: 2.3rem; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt .pc { width: auto; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt tr.under th { font-weight: 600; padding-left: 14px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt tr.under .nb-fld { gap: 4px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two button.nb-cell { min-height: 22px; height: 22px; padding: 0; font-size: 12.5px; line-height: 20px; text-align: center; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-dseg { display: flex; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-dseg button.nb-cell { flex: 1 1 auto; width: auto; padding: 0 3px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-dseg button.nb-cell:first-child { margin-left: 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr input.nb-f { height: 22px; padding: 0 3px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band { display: grid; grid-template-columns: repeat(4, 3rem) 3rem 1px minmax(5.5rem, 1fr) 3rem 4.2rem; column-gap: 10px; align-items: center; padding: 3px 0 5px; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band .hd { color: var(--ui-mute); font-size: 12.5px; padding-bottom: 2px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band .sep { grid-column: 6; grid-row: 1 / 3; align-self: stretch; background: var(--ui-hairline); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band .tot { font-weight: 700; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band input.nb-f { width: 2.6rem; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band select { width: 100%; min-width: 0; height: 24px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two dl.nb-rl.ed > div { grid-template-columns: 6.4rem minmax(0, 1fr); min-height: 30px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt tr.under .nb-fld input.nb-f { width: 2.3rem; }

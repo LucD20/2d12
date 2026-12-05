@@ -27,15 +27,42 @@ export function folkPickModel(sp, state, { adding = true, className = "", locked
     sections.push({ title: "Health", pill: "Chosen", done: true, sub: `${sgn(big)} to one threshold and ${sgn(small)} to the other: you choose. "With the high value" follows where the class's high Health value goes.`,
       rows: [{ key: "side", label: `${sgn(big)} on`, opts: [{ k: "", l: className ? `the ${className}'s high value` : "the class's high value", on: side === "" }, { k: "vigor", l: "Vigor", on: side === "vigor" }, { k: "resolve", l: "Resolve", on: side === "resolve" }].map(lk) }] });
   } else sections.push({ title: "Health", pill: "Granted", done: true, html: `<div class="cw-grant"><span><b>Vigor</b> ${sgn(s.vigor ?? 0)}</span><span><b>Resolve</b> ${sgn(s.resolve ?? 0)}</span></div>` });
-  // v0.0.661 (the sheets pass, item 2, phase 6; Chapter 11: a character has one of its folk's three features): feats: [{ uuid, name, sub }]
-  if (feats.length) sections.push({ title: "Folk feature", pill: `${feature ? 1 : 0} / 1`, done: !!feature, sub: featLocked || "Choose one. During Stage 0 it can be changed on a Rest (Build tab, Swap on a Rest).", richChoices: true,
-    rows: [{ key: "feat", opts: feats.map(f => ({ k: f.uuid, l: f.name, sub: f.sub ?? "", on: f.uuid === feature, off: !!featLocked && f.uuid !== feature })) }] });
+  // v0.0.661 (the sheets pass, item 2, phase 6; Chapter 11: a character has one of its folk's three features): feats: [{ uuid, name, sub, gist, card }]
+  // v0.0.675 (Lucas on v0.0.673, folk-feature-choice: "cant see the actual actions, just the name"; mockup checklist-673 feature-B, "All B"):
+  // three rows (a square, the cost, the name, the Effect's first line, the Frequency); the chosen row unfolds its card (featRowsHtml)
+  if (feats.length) sections.push({ title: "Folk feature", pill: `${feature ? 1 : 0} / 1`, done: !!feature, sub: featLocked || "Choose one. During Stage 0 it can be changed on a Rest (Build tab, Swap on a Rest).",
+    html: featRowsHtml(feats, feature, featLocked) });
   sections.push({ title: "What it grants", pill: "Granted", done: true, html: `<div class="cw-grant"><span><b>Speed</b> ${s.speed ?? 5}</span><span><b>Reach</b> ${s.reach ?? 1}</span><span><b>Size</b> ${SIZE[s.size ?? 3] ?? ""} (${s.size ?? 3})</span><span><b>Steadiness</b> ${s.steadiness ?? 0}</span></div>` });
   const complete = (!s.pickTwo || chosen.length === 2) && (!feats.length || !!feature);
   const stats = [["Speed", String(s.speed ?? 5)], ["Reach", String(s.reach ?? 1)], ["Size", `${SIZE[s.size ?? 3] ?? ""} (${s.size ?? 3})`], ["Steadiness", String(s.steadiness ?? 0)], ["Health", s.pickHealth ? `${sgn(big)} / ${sgn(small)}, your choice` : `Vigor ${sgn(s.vigor ?? 0)}, Resolve ${sgn(s.resolve ?? 0)}`]];
-  const message = s.pickTwo && chosen.length < 2 ? `${2 - chosen.length} Attribute${2 - chosen.length === 1 ? "" : "s"} left to choose.` : !complete ? "Choose a folk feature." : (s.pickTwo || s.pickHealth ? "Everything is chosen. You can change it from the sheet (Folk: Choices) until your level 1 is confirmed." : "Nothing to choose: this folk grants everything.");
+  const message = s.pickTwo && chosen.length < 2 ? `${2 - chosen.length} Attribute${2 - chosen.length === 1 ? "" : "s"} left to choose.` : !complete ? "Choose a folk feature." : (s.pickTwo || s.pickHealth ? "Everything is chosen. You can change it from the sheet (Folk: Choices) until your level 1 is confirmed." : feats.length ? `Folk feature: ${feats.find(f => f.uuid === feature)?.name ?? ""}.` : "Nothing to choose: this folk grants everything.");
   if (locked && (featLocked || !feats.length)) return { name: sp.name ?? "Folk", sub: "Folk", img: sp.img ?? "", stats, sections, complete: false, message: locked, confirm: false, cancel: "Close" };
   return { name: sp.name ?? "Folk", sub: "Folk", img: sp.img ?? "", stats, sections, complete, message, confirm: adding ? `Add ${sp.name ?? "the folk"} to sheet` : "Save choices" };
+}
+
+const fesc = x => String(x ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/**
+ * Pure (v0.0.675, feature-B): the folk feature rows. feats: [{ uuid, name, cost, freq, gist, card }] (card: the card's HTML, built by
+ * folkFeatureInfos); feature: the chosen uuid; locked: why it can't change ("" = it can). A row is a pick button (data-row "feat"); the chosen
+ * row is followed by its card, unfolded.
+ */
+export function featRowsHtml(feats, feature = "", locked = "") {
+  const row = f => {
+    const on = f.uuid === feature, off = !!locked && !on;
+    const btn = `<button type="button" class="ff-r" data-key="pick:feat:${fesc(f.uuid)}" data-row="feat" data-k="${fesc(f.uuid)}" aria-pressed="${on}" aria-expanded="${on}"${off ? " disabled" : ""}>`
+      + `<i class="ff-mk" aria-hidden="true"></i><span class="ff-cost">${fesc(f.cost ?? "")}</span><span class="ff-nm">${fesc(f.name)}</span><span class="ff-gist">${fesc(f.gist ?? "")}</span>`
+      + `${f.freq ? `<span class="ff-fq">${fesc(f.freq)}</span>` : ""}</button>`;
+    return btn + (on && f.card ? `<div class="ff-o">${f.card}</div>` : "");
+  };
+  return `<div class="ff-l" role="group" aria-label="Folk feature">${feats.map(row).join("")}</div>`;
+}
+
+/** Pure (v0.0.675): a card's first line of text (its Effect or Passive line, else its first labeled line), from the card's HTML. */
+export function cardGist(html) {
+  const h = String(html ?? "");
+  const m = /<b>(?:Effect|Passive)<\/b>([\s\S]*?)(?=<div class="st-l|$)/.exec(h) ?? /<div class="st-l[^"]*">(?:<b>[^<]*<\/b>)?([\s\S]*?)(?=<div class="st-l|$)/.exec(h);
+  return m ? m[1].replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim() : "";
 }
 
 /**
@@ -65,15 +92,18 @@ export async function chooseFolk({ item, actor = null, adding = true, locked = "
     pick: (row, k) => { if (row === "feat" ? !featLocked : !locked) state = folkPick(state, row, k); }, result: () => ({ chosen: state.chosen, side: state.side, feature: state.feature }) });
 }
 
-/** v0.0.661: the folk's three features as the window lists them (the card's cost and Frequency under its name). */
+/** v0.0.661: the folk's three features as the window lists them. v0.0.675 (feature-B): the cost, the Frequency, the card and its first line. */
 export async function folkFeatureInfos(item) {
-  const out = [];
+  const out = [], { buildActionCard, buildFeatureCard } = await import("./actioncard.mjs");
   for (const u of item?.system?.features ?? []) {
     const d = await fromUuid(u).catch(() => null);
     if (!d) continue;
     const s = d.system ?? {}, ap = [...new Set((s.versions ?? []).map(v => Number(v.ap) || 0))].sort((a, b) => a - b);
     const cost = d.type === "action" ? ap.map(a => `${a}${s.reaction ? "R" : " AP"}`).join(" / ") : "Passive";
-    out.push({ uuid: d.uuid, name: d.name, sub: [cost, s.frequency && s.frequency !== "none" ? TWOD12.frequencies?.[s.frequency] : ""].filter(Boolean).join(" · ") });
+    const freq = s.frequency && s.frequency !== "none" ? TWOD12.frequencies?.[s.frequency] ?? "" : "";
+    let card = "";
+    try { card = d.type === "action" ? await buildActionCard(d, { use: false, short: true }) : await buildFeatureCard(d); } catch (e) { card = ""; }
+    out.push({ uuid: d.uuid, name: d.name, cost, freq, sub: [cost, freq].filter(Boolean).join(" · "), gist: cardGist(card), card });
   }
   return out;
 }

@@ -28,21 +28,18 @@ Rev: 3
 Do: With Interface and Applications on Dark, open **Aveline**'s sheet and the **Orc Warrior**'s and leave both open; then run `await game.twod12.themeInfo()` in the console.
 Expect: Both sheets dark. If one looks light, say which part (the whole window, a tab, a box) and paste the whole text it prints: it now lists every open window from the page itself (its title, classes and colors), not only Foundry's list, which came back empty.
 
-### npc-builder-2 · v0.0.671 · The Builder's lists and Knowledge
+### npc-builder-2 · v0.0.675 · The Builder's layout
+Rev: 3
+Do: Open the **Orc Warrior**'s Builder tab. Set Damage to High, AD to Low and Power to High; type 7 in Vigor; set Size to Large and Steadiness to 1; add a Resistance Fire 5 with the add line and the Tag Undead.
+Expect: The ratings sit in two columns (Health, Damage, Speed left; AD, WD, Arms, Power right), the fields and buttons as wide as their numbers, each row's CV % at its end. The Attributes and the frame are one band (a header line, one line of fields, "In all" beside them). Tags and Immunity sit left, Resistance and Weakness right. Each change shows on the stat block at once and the CV changes with Damage, AD and Power.
+### folk-feature-choice · v0.0.675 · A character's folk feature
 Rev: 2
-Do: On the **Grave Wisp**'s Builder tab: add a Resistance Fire 5 with the add line, remove it with its cross; add the Tag Undead; press "+ Add" and choose A new Reaction; press Open on Pass Through, then the cross on the new Reaction; click Common knowledge's edit button and write a second line in bold; add the skill Arcana to Assess and set its DC to 16.
-Expect: The Immunity / Resistance / Weakness add line is one line (type, number, the three buttons). Each change saves and shows on the stat block at once. "+ Add" opens the system's pick window and the new card's sheet; Open opens Pass Through's sheet; the cross deletes the Reaction. Common knowledge shows formatted. Each Assess skill has its own DC field; the stat block reads "Religion DC 13, Arcana DC 16 · with Mind or Instinct".
-
-### folk-feature-choice · v0.0.661 · A character's folk feature
-Rev: 1
-Do: Drop the **Dwarf** from "Classes and Folk" on a new character; choose nothing, then Stone-Sense, Confirm. Then complete a Rest with **Durgan (level 1)**, press Swap on a Rest on his Build tab, pick "Folk feature", change Stone Blood to Rooted Line. Then, as a player, try the same on **Durgan** without a Rest.
-Expect: The window lists Stone Blood, Rooted Line and Stone-Sense, and its Confirm waits for one; Stone-Sense is on the new character's sheet. After the Rest, Durgan's Stone Blood is gone and Rooted Line is on his sheet. Without a Rest a player is told to complete one first (Swap on a Rest is refused); a GM can always change it. At Stage 1 the folk feature is no longer offered.
-
-### folk-sheet-edit · v0.0.657 · Editing a Folk
-Rev: 1
-Do: Import the **Human** to the Items directory and open it; press Edit. Change Speed with its stepper, type a Flavor, set Steadiness to −1; drop Smite (Paladin) on the Features line, then three more Actions; drag a row's grip onto another row; press × on one; open the Rules tab; press Done. Then drag a row of the list onto **Aveline (level 1)**'s sheet.
-Expect: The lines become fields in place, the values are kept after Done and the cursor isn't lost while typing. Each dropped card is a row (cost, name, Frequency) and its card opens beside the list; the fourth is refused with a notice; the drag reorders; × removes; Rules shows the Passive Rules editor. Read mode reads "+1 to two different Attributes you choose" and "+3 to your Vigor or your Resolve, +2 to the other". The row dragged onto Aveline gives her that Action. Both of Foundry's color schemes are readable.
-
+Do: Drop the **Dwarf** from "Classes and Folk" on a new character: look at the window, then click Rooted Line, then Stone-Sense, Confirm. Then complete a Rest with **Durgan (level 1)**, open his Folk: Choices, change Stone Blood to Rooted Line. Then, as a player, try the same on **Durgan** without a Rest.
+Expect: The window shows three rows, each with a square, its cost, its name, the first line of its Effect and its Frequency; Confirm waits for one. A click checks that row and unfolds its whole card under it (one open at a time); the footer reads "Folk feature: Stone-Sense." Stone-Sense is on the new character's sheet. After the Rest, Durgan's Stone Blood is gone and Rooted Line is on his sheet. Without a Rest the other rows are off and the reason is shown; a GM can always change it.
+### folk-sheet-edit · v0.0.675 · Editing a Folk
+Rev: 2
+Do: Import the **Human** to the Items directory and open it; press Edit. Uncheck and check "+1 to two different Attributes you choose" and the Health choice; set Steadiness to −1 and Vigor to 4; press Done.
+Expect: Each choice is a small bronze square, checked with its whole sentence beside it (a click on the words toggles it too). The number fields are as wide as two digits, not big boxes. The values are kept after Done; read mode reads "+1 to two different Attributes you choose" and "+3 to your Vigor or your Resolve, +2 to the other". Both of Foundry's color schemes are readable.
 ## Hiding
 
 ### senses-ground · v0.0.669 · Tremorsense only on your ground; Unconscious hears nothing
