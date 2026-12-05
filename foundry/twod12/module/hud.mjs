@@ -388,7 +388,7 @@ async function barModel(actor, token = null) {
     hiding = H.hidingModel(map, { names, targets: [...(game.user?.targets ?? [])].map(t => ({ id: t.id, name: t.name })), hidThisTurn, selfId: selfTok?.id ?? "", pointed: actor.getFlag?.(F, "pointedOut") ?? {} });   // v0.0.530: Point Out's rows
     if (hiding) { let folded = []; try { folded = JSON.parse(localStorage.getItem("twod12.hideFold") ?? "[]"); } catch (e) { folded = []; } hiding.folded = folded.includes(actor.uuid); }   // v0.0.518: folded by this viewer
   } catch (e) { hiding = null; }
-  // v0.0.532 (Lucas, playtest 11): the marks this creature placed (Judged, a Bound Ally) and the conditions with a source it gave (Taunted, Daunted,
+  // v0.0.532 (Lucas, playtest 11): the marks this creature placed (Judged, a Bound Ally) and the conditions with a source it gave (Provoked, Daunted,
   // Grabbed), each with a remove (marks.mjs)
   let placedMarks = null, carriedMarks = null;
   try {

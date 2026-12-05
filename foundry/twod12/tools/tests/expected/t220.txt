@@ -4,13 +4,14 @@ Blinded     item | valued: false | flags: - | linked: - | rules: sense
 Dazed       item | valued: true | flags: loseAp | linked: - | rules: ap
 Daunted     item | valued: false | flags: whileSeen, endsWithOrigin | linked: - | rules: act, limit
 Grabbed     item | valued: false | flags: endsWithOrigin | linked: Immobilized, Vulnerable | rules: grant, grant, grant, core
-Sickened    item | valued: true | flags: - | linked: - | rules: act, limit
-Staggered   item | valued: false | flags: noReactions | linked: - | rules: limit
-Taunted     item | valued: false | flags: endsWithOrigin | linked: - | rules: act(notorigin)
+Provoked    item | valued: true | flags: endsWithOrigin | linked: - | rules: act(notorigin)
+Riled       item | valued: true | flags: - | linked: - | rules: value
+Staggered   item | valued: false | flags: - | linked: - | rules: limit
+Winded      item | valued: true | flags: - | linked: - | rules: value
 --- what the canonical rules carry on the creature
 Daunted     sees true noReactions false loseAp false endsWithOrigin true | acts [{"banes":1,"all":[],"any":[],"vs":"any","byValue":false}] | bleeds []
-Taunted     sees false noReactions false loseAp false endsWithOrigin true | acts [{"banes":1,"all":[],"any":[],"vs":"notorigin","byValue":false}] | bleeds []
-Sickened    sees false noReactions false loseAp false endsWithOrigin false | acts [{"banes":1,"all":["__save"],"any":[],"vs":"any","byValue":true}] | bleeds []
+Provoked    sees false noReactions false loseAp false endsWithOrigin true | acts [{"banes":1,"all":[],"any":[],"vs":"notorigin","byValue":true}] | bleeds []
+Riled       sees false noReactions false loseAp false endsWithOrigin false | acts [] | bleeds []
 Staggered   sees false noReactions true loseAp false endsWithOrigin false | acts [] | bleeds []
 Dazed       sees false noReactions false loseAp true endsWithOrigin false | acts [] | bleeds []
 Grabbed     sees false noReactions false loseAp false endsWithOrigin true | acts [] | bleeds []
@@ -19,8 +20,8 @@ Lingering   sees false noReactions false loseAp false endsWithOrigin false | act
 Daunted of the Ogre, an attack on the Goblin: Daunted 1 | a Body Save: Daunted 1
 the Ogre out of Kai's Sight (a wall): the Bane stops: none
 seen again: Daunted 1
-Taunted by the Ogre: vs the Goblin: Taunted 1 | vs the Ogre: none | vs both: none | a Check (no target): none
-Sickened 2: a Body Save: Sickened 2 2 | an Instinct Save: Sickened 2 2 | a Mind Save: none | a Body Check: none | an attack: none
+Provoked 1 by the Ogre: vs the Goblin: Provoked 1 1 | vs the Ogre: none | vs both: none | a Check (no target): none
+Provoked 2 by the Ogre: vs the Goblin: Provoked 2 2 | vs the Ogre: none
 Challenged keeps its [Strike] and counts only against others: []
 --- the pure rules (condrules.mjs)
 originOk not: false true false | only: true false | none: true
@@ -36,9 +37,11 @@ a card's Bleed over the condition's: {"dmg":"1d6","pool":"M","sub":"Ho","attrs":
 "they are Dazed 1 and Hindered (EoT)." -> they are @Condition[dazed|value:1]{Dazed 1} and @Condition[hindered|eot].
 "The target is Blinded (EoT)." -> The target is @Condition[blinded|eot]{Blinded (EoT)}.
 "The target is Blinded for 1 round." -> The target is @Condition[blinded|rounds:1]{Blinded} for 1 round.
-"Sickened 2." -> @Condition[sickened|value:2]{Sickened 2}.
-"Taunted by you (EoT)." -> @Condition[taunted|eot]{Taunted} by you (EoT).
-"Staggered (EoT)." -> @Condition[staggered|eot]{Staggered (EoT)}.
+"Provoked 1 (EoT)." -> @Condition[provoked|value:1|eot]{Provoked 1} (EoT).
+"Provoked 2 (1 round)." -> @Condition[provoked|value:2|rounds:1]{Provoked 2} (1 round).
+"Staggered (Reactions) (EoT)." -> @Condition[staggered|x:reactions|eot]{Staggered (Reactions) (EoT)}.
+"Staggered (Round, Encounter) and Dazed 1 (1 round)." -> Staggered (@Condition[staggered|x:round|rounds:1]{Round}, @Condition[staggered|x:encounter|rounds:1]{Encounter}) and @Condition[dazed|value:1|rounds:1]{Dazed 1} (1 round).
+"Riled 1 (Fading)." -> @Condition[riled|value:1|fading]{Riled 1} (Fading).
 "Grabbed." -> @Condition[grabbed]{Grabbed}.
 "a Daunted creature flees; no longer Staggered." -> a Daunted creature flees; no longer Staggered.
 @Condition[bleed|...] parsed: {"dmg":"1d6","pool":"M","sub":"Ho","attrs":["mind","appeal"],"dc":15} | the cond: bleed
@@ -52,14 +55,14 @@ what it posted: Ogre Chieftain becomes Bloodied (Elite phase): Ogre Chieftain's 
 "AD"=ad "WD"=wd "AD 13"=ad "WD 14"=wd "AD/WD"=adwd "Body Save"=body "App Save"=appeal "Inst"=instinct "Bo"=body "Mi"=mind "DC"=- ""=-
 the roll's badge: none
 --- v0.0.315 (Lucas on v0.0.314)
-needs an origin (the HUD asks): Lingering false, Blinded false, Dazed false, Daunted true, Grabbed true, Sickened false, Staggered false, Taunted true
+needs an origin (the HUD asks): Lingering false, Blinded false, Dazed false, Daunted true, Grabbed true, Provoked true, Riled false, Staggered false, Winded false
 asks its damage (Bleed's window): Lingering
 Bleed's window: Lingering | Goblin | sentence: At the end of each of its turns, Goblin takes … damage to … ([R] Resolve) . A Shake Off ends it with a … Save against DC . | chosen: type Ho save mi/ap pool "" | the pool it gives: M B B | confirm: Apply true | empty: false
 a card's Bleed goes into the applied effect's own rule (seen and editable): {"dmg":"1d6","pool":"M","sub":"Ho","dc":15,"attr":"mindappeal"}
 Bleed's card: no ↳ box: true | no Lethal tag: true | the note: Ends with Interact (1 AP) and a Bo/In Save, DC 13.
 an origin on the Details tab: {"name":"Grave Wisp","token":"AjaXvWGAPxEypR0a","uuid":"Scene.s1.Token.AjaXvWGAPxEypR0a.Actor.a1"} | none: {"name":"","token":"","uuid":""}
 --- v0.0.316 (Lucas on v0.0.315)
-the origin is the Action's user (else it asks): Daunted true, Grabbed true, Taunted true
+the origin is the Action's user (else it asks): Daunted true, Grabbed true, Provoked true
 a Blinded observer sees no creature by sight (Hearing is another mode): false
 --- v0.0.317 (Lucas on v0.0.316)
 a rider with buttons flows after the arrow: <div class="cc-rider cc-rflow"><span class="cc-rtext"><span class="cc-rarrow" aria-hidden="true">↳</span> [Pushed 2], and [Daunted] of you for 1 round.</span></div> | plain words keep the chip: <div class="cc-rider"><span class="cc-rarrow" aria-hidden="true">↳</span> <span class="cc-rchip">Pushed 2</span></div>

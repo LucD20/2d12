@@ -151,16 +151,20 @@ cond("Pressed", CI("pressed"), "<p>Pressed always has a value, such as Pressed 1
 cond("Half-Blinded", CI("half-blinded"), "<p>Your Sight perceives no creature better than Obscured: a creature that would be Clear to you is Obscured (see Senses). Your other senses aren't affected.</p>", [
   { kind: "sense", sight: "obscured" }
 ]);
-cond("Taunted", CI("taunted"), "<p>Taunted is always <b>by</b> a creature (the one that applied it). Your Actions against any creature other than it take 1 Bane. An Action whose targets include it takes no Bane from Taunted.</p>", [
-  rBy(0, 1, {}, { vs: "notorigin" })
-], { originFromUser: true, ends: { originState: { on: true, states: ["down"] } }, hover: "1 Bane on your Actions against anyone but the creature that taunted you." });
-cond("Sickened", CI("sickened"), "<p>Sickened always has a value, such as Sickened 1. Your Body and Instinct Saves take that many Banes, and you can't eat, drink or swallow anything: no potions.</p>", [
-  rBy(0, 1, { all: ["__save"] }, { attrs: ["body", "instinct"], bb: { byValue: true } }),
-  { kind: "limit", noConsumables: true }
-], { valued: true });
-cond("Staggered", CI("staggered"), "<p>You can't use Reactions.</p>", [
-  { kind: "limit", noReactions: "all" }
-]);
+cond("Provoked", CI("provoked"), "<p>Provoked always has a value and is always <b>by</b> a creature, such as Provoked 2 by the goblin. Your Actions against any creature other than it take that many Banes. An Action whose targets include that creature takes no Bane from Provoked, whatever its other targets.</p>", [
+  rBy(0, 1, {}, { vs: "notorigin", bb: { byValue: true } })
+], { valued: true, originFromUser: true, ends: { originState: { on: true, states: ["down"] } }, hover: "Banes equal to its value on your Actions against anyone but the creature that provoked you." });   // the Scoundrel's Foundry pass (Chapter 8): was Taunted (1 Bane)
+// the Scoundrel's Foundry pass (Chapter 8, Riled and Winded): an Attribute pair lower by the value, for everything it sets (E2, value stat "attribute")
+cond("Riled", CI("riled"), "<p>Riled always has a value, such as Riled 1. Your Mind and Appeal are lower by that value, for everything they set: your Checks and Saves with them, your Mind DC and Appeal DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables. Its twin, for Body and Instinct, is Winded.</p>", [
+  { kind: "value", stat: "attribute", attrs: ["mind", "appeal"], val: "-1", byValue: true }
+], { valued: true, hover: "Mind and Appeal lower by its value, for everything they set." });
+cond("Winded", CI("winded"), "<p>Winded always has a value, such as Winded 1. Your Body and Instinct are lower by that value, for everything they set: your Checks and Saves with them, your Body DC and Instinct DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables. Its twin, for Mind and Appeal, is Riled.</p>", [
+  { kind: "value", stat: "attribute", attrs: ["body", "instinct"], val: "-1", byValue: true }
+], { valued: true, hover: "Body and Instinct lower by its value, for everything they set." });
+// Chapter 8, Staggered (X): one condition; what it names is chosen when it is applied (the condition window's type, a card's x:), each its own
+cond("Staggered", CI("staggered"), "<p>Staggered always names what you can't use, such as Staggered (Reactions): you can't use Reactions. It can name Reactions, a trait (Staggered ([Spell]): your [Spell] Actions) or a Frequency (Staggered (Round): your Round Actions, a Reaction whose Frequency is Round included), nothing else. A Staggered that names something else is a separate condition, with its own duration.</p>", [
+  { kind: "limit", chosen: true }
+], { hover: "You can't use what it names: Reactions, a Frequency or a trait." });
 cond("Dazed", CI("dazed"), "<p>Dazed always has a value, such as Dazed 1. When you become Dazed, you lose that many AP right away (on another creature's turn, from the AP you regained for your next turn). If you have fewer AP than the value, you lose the AP you have, and the rest is taken from the AP you regain at the end of your turn; then Dazed ends.</p>", [
   { kind: "ap", mode: "loseNow", amount: "1", byValue: true, maxDelta: false, carryToRegain: true }
 ], { valued: true });

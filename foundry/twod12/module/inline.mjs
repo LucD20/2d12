@@ -113,6 +113,7 @@ export function parseInline(kind, inner) {
       else if (/^on\s*:/i.test(s)) cfg.onTiers = s.replace(/^on\s*:\s*/i, "").split(",").map(x => Number(x.trim())).filter(n => [1, 2, 3].includes(n));   // v0.0.358: exactly these Tiers (on:2)
       else if (/^(value|rounds?)\s*:\s*(?!eot$)(?=.*[a-z@(])/i.test(s.trim())) (cfg.exprs ??= {})[/^value/i.test(s.trim()) ? "value" : "rounds"] = s.replace(/^[a-z]+\s*:\s*/i, "").toLowerCase().replace(/\s+/g, "");   // v0.0.358: a formula (value:pow, rounds:stage)
       else if (/^value\s*:/i.test(s)) cfg.value = Math.max(1, Math.trunc(Number(s.replace(/^value\s*:\s*/i, ""))) || 1);   // v0.0.250: Enfeebled 1, Vulnerable 2
+      else if (/^x\s*:/i.test(s)) cfg.x = s.replace(/^x\s*:\s*/i, "").trim().toLowerCase();   // Staggered (X): what it names (reactions, round, encounter, a trait)
       else if (/^side\s*:/i.test(s)) cfg.side = s.replace(/^side\s*:\s*/i, "").toLowerCase();
       else if (/^quiet\s*:/i.test(s)) cfg.quiet = yes(s.replace(/^quiet\s*:\s*/i, ""));
       else if (/^threaten\s*:/i.test(s)) cfg.threaten = yes(s.replace(/^threaten\s*:\s*/i, ""));
@@ -1160,7 +1161,7 @@ async function handleCondition(cfg, ctx = {}) {
   actors = actors.filter(Boolean);
   if (!actors.length) return cfg.crit && ctx.targets?.length ? ui.notifications.info("No Critical: nothing to apply.") : ui.notifications.warn("Target or select a token first.");
   let src = ctx.actor ?? (f?.actorUuid ? await fromUuid(f.actorUuid) : (game.combat?.combatant?.actor ?? null));
-  // v0.0.316 (Lucas): a condition that needs an origin (Frightened, Taunted, Grabbed) takes the Action's user only when its Effect says so and an
+  // v0.0.316 (Lucas): a condition that needs an origin (Daunted, Provoked, Grabbed) takes the Action's user only when its Effect says so and an
   // Action is behind the chip; otherwise it always asks (click a token)
   const condIt = await conditionItem(cfg.cond);
   if (condIt && needsOrigin(condIt.system)) {
@@ -1174,7 +1175,7 @@ async function handleCondition(cfg, ctx = {}) {
     }
   }
   const dur = cfg.dur === "eot" ? { type: "eot" } : cfg.dur === "fading" ? { type: "fading", rounds: cfg.value ?? 1 } : (cfg.dur === "rounds" ? { type: "rounds", rounds: cfg.rounds } : null);
-  const extra = { ...(cfg.bleed ? { bleed: cfg.bleed } : {}), ...(cfg.threaten ? { endWhenUnthreatened: true } : {}) };
+  const extra = { ...(cfg.bleed ? { bleed: cfg.bleed } : {}), ...(cfg.threaten ? { endWhenUnthreatened: true } : {}), ...(cfg.x ? { x: cfg.x } : {}) };
   const found = await applyCondition(cfg.cond, actors, dur, { ...originInfo(src?.uuid ?? ""), ...(Number.isFinite(ctx.attrVal) ? { mod: ctx.attrVal } : Number.isFinite(f?.attrVal ?? f?.originMod) ? { mod: f.attrVal ?? f.originMod } : {}) }, cfg.value ?? null, extra);
   ui.notifications.info(`${cfg.cond.charAt(0).toUpperCase() + cfg.cond.slice(1)}${cfg.value ? ` ${cfg.value}` : ""} applied to ${actors.map(a => a.name).join(", ")}${found ? "" : " (as a status: there is no Effect item with that name)"}.`);
 }

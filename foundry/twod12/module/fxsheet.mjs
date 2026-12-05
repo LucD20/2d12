@@ -65,7 +65,7 @@ const BASIC_OPTS = [
   ["steelYourself", "Steel Yourself"], ["tend", "Tend"], ["aid", "Aid"], ["hide", "Hide"], ["seek", "Seek"], ["pointOut", "Point Out"],
   ["interact", "Interact"], ["shakeOff", "Shake Off"], ["regrip", "Regrip"], ["release", "Release"], ["lean", "Lean"]
 ];
-const COMMON_CONDS = ["daunted", "frightened", "hindered", "rattled", "pressed", "sickened", "slowed", "staggered", "taunted", "vulnerable", "prone", "blinded", "half-blinded", "dazed", "grabbed", "immobilized", "exhausted", "imperiled", "lingering"];
+const COMMON_CONDS = ["daunted", "frightened", "hindered", "rattled", "pressed", "provoked", "riled", "slowed", "staggered", "vulnerable", "winded", "prone", "blinded", "half-blinded", "dazed", "grabbed", "immobilized", "exhausted", "imperiled", "lingering"];
 const HOST_HINTS = {
   feature: "Works while this Feature is on the sheet",
   talent: "Works while this Talent is on the sheet",

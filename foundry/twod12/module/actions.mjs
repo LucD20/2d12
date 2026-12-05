@@ -647,7 +647,7 @@ export async function useAction(actor, item, opts = {}) {
     // playtest 7 (Prone + Break Free; book, Chapter 8, Prone since v0.0.431): Break Free is allowed too
     if ((it.traits.has("move") && !["crawl", "stand", "breakFree"].includes(basicKey)) && refuse(`${actor.name} is Prone: the only Move Actions it can use are Crawl, Stand and Break Free.`)) return;
   }
-  // Canonical limit rules: blockActions (e.g. Prone/Immobilized custom action gates) & noConsumables (Sickened)
+  // Canonical limit rules: blockActions (e.g. Prone/Immobilized custom action gates) & noConsumables (a later "can't eat or drink" condition)
   for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
     if (r.noConsumables && it.traits.has("consumable") && refuse(`${actor.name} can't use Consumables (${shortName(fx.name)}).`)) return;
   }

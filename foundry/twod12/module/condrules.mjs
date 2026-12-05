@@ -12,7 +12,7 @@ export function originOk(m, originUuid, targetUuids = []) {
   const v = m?.vsOrigin || (m?.vs === "origin" ? "only" : m?.vs === "notorigin" ? "not" : "");
   if (!v) return true;
   const list = (targetUuids ?? []).filter(Boolean);
-  if (!list.length) return false;   // no target (a Check, a Save): Taunted's Bane is on Actions against a creature
+  if (!list.length) return false;   // no target (a Check, a Save): Provoked's Banes are on Actions against a creature
   if (!originUuid) return v === "not";
   return v === "not" ? !list.includes(originUuid) : list.includes(originUuid);
 }
@@ -104,7 +104,7 @@ export function parseAttrs(s) {
   return String(s ?? "").toLowerCase().split(/[\/,\s]+/).map(x => map[x]).filter(Boolean);
 }
 
-/** Does an Effect item need an origin to work (Daunted, Taunted, Grabbed, etc.)? Read directly from canonical rules & ends. */
+/** Does an Effect item need an origin to work (Daunted, Provoked, Grabbed, etc.)? Read directly from canonical rules & ends. */
 export function needsOrigin(sys) {
   if (sys?.whileSeen || sys?.originFromUser || sys?.endsWithOrigin) return true;
   const rs = itemRules(sys, "effect"), en = itemEnds(sys);

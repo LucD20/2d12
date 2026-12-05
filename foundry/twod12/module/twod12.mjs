@@ -323,9 +323,10 @@ Hooks.once("init", () => {
     ["dazed", CI("dazed")],
     ["pressed", CI("pressed")],   // v0.0.412 (Thwart Cut)
     ["grabbed", CI("grabbed")],
-    ["sickened", CI("sickened")],
+    ["provoked", CI("provoked")],   // the Scoundrel's Foundry pass (Chapter 8): was Taunted
+    ["riled", CI("riled")],
     ["staggered", CI("staggered")],
-    ["taunted", CI("taunted")],
+    ["winded", CI("winded")],
     ["dead", CI("dead")]
   ].map(([id, img]) => ({ id, name: STATUS_NAME[id] ?? id.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join("-"), img }));
   // v0.0.314: Blinded took Foundry's blind status; v0.0.316 (Lucas: the Hearing ripple went with it): it is the system's own status, and the sight

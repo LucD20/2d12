@@ -324,7 +324,7 @@ export function fight(party, npcs, R, { maxRounds = 12, map = MP.MAP, immortal =
       },
       move: (p, step) => pcMove(p, step),
       // The Bestiary's turn budget: the PC's own conditions on its rolls (roundrules.mjs rollerConditionMods), and the enemies' Reactions to its Strikes.
-      selfMods: (p, t) => { const c = p.cond; if (!c) return null; const o = RR.rollerConditionMods({ frightened: !!c.frightened, taunted: !!p.taunt, againstTaunter: p.taunt?.by === t, blinded: !!c.blinded, nextBanes: c.nextBane, nextDoomed: c.nextDoomed });
+      selfMods: (p, t) => { const c = p.cond; if (!c) return null; const o = RR.rollerConditionMods({ frightened: !!c.frightened, provoked: p.taunt ? (Number(p.taunt.value) || 1) : 0, againstProvoker: p.taunt?.by === t, blinded: !!c.blinded, nextBanes: c.nextBane, nextDoomed: c.nextDoomed });
         c.nextBane = 0; c.nextDoomed = false; return o.banes || o.doomed || c.enf ? { ...o, enf: c.enf ?? 0 } : null; },
       beforeStrike: (p, t) => { for (const f of alive()) if (f.reaction?.trigger === "allyStruck" && f !== t && MP.dist(f.pos, t.pos) <= (f.reaction.range ?? 1) && npcCanReact(f)) { npcReactPay(f); return { def: f.reaction.def ?? 2 }; } return null; },
       afterStrike: (p, t, tier) => {

@@ -90,7 +90,7 @@ export function unifiedCreatures(combat, overrides = null) {
 }
 
 /* ------------------------------------------------------------------ pure: lines, turns, classic export */
-/** Strip nested parenthetical actor build subtitles from condition labels ("Taunted (Durgan (Dwarf Paladin, Lay On Hands))" -> "Taunted (Durgan)"). */
+/** Strip nested parenthetical actor build subtitles from condition labels ("Provoked 1 (Durgan (Dwarf Paladin, Lay On Hands))" -> "Provoked 1 (Durgan)"). */
 export function cleanEffectName(name) {
   let s = String(name ?? "").trim(), prev;
   do { prev = s; s = s.replace(/\(([^()]*?)\s*\([^()]*\)\s*\)/g, "($1)"); } while (s !== prev);

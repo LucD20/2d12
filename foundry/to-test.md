@@ -155,6 +155,36 @@ Expect: No Use window: the Shake Off card is posted and the Save window opens (n
 
 ## Conditions and their Tiers
 
+### cond-window · v0.0.672 · A condition from the HUD opens its window
+Rev: 1
+Do: In a new world, on the map, open the **Orc Warrior**'s token HUD and click Vulnerable; set 2, "for 2 rounds", Apply. Then click Vulnerable again. Then click Prone.
+Expect: The window reads "Orc is Vulnerable [2] [for] [2] rounds." with the footer "Vulnerable 2 (2 rounds)"; the rounds field shows only when "for" is picked. Applied, it is Vulnerable 2 for 2 rounds; the second click raises it to 3 with no window. Prone's window offers "until it Stands" first and picks it.
+
+### cond-staggered · v0.0.672 · Staggered names its type
+Rev: 1
+Do: On the **Goblin Sneak**'s HUD click Staggered, pick Round, until EoT, Apply; click Staggered again and pick Reactions. Then try a Round Action and a Reaction with it.
+Expect: Two effects, "Staggered (Round)" and "Staggered (Reactions)"; its Round Actions and its Reactions are refused with the reason. Each ends at the end of its turn.
+
+### cond-provoked · v0.0.672 · Provoked N, by a creature
+Rev: 1
+Do: On **Aveline**'s HUD click Provoked; set 2, Apply, then click the **Orc Warrior**'s token in the bar. Attack the **Goblin Sneak**, then the Orc.
+Expect: The bar reads "Provoked 2 on Aveline (until removed): by whom?". Against the Goblin her roll has 2 Banes from Provoked; against the Orc, none. It ends if the Orc goes Down.
+
+### cond-riled · v0.0.672 · Riled and Winded lower Attributes
+Rev: 1
+Do: Give **Aveline** Riled 1 and Winded 1 from her HUD; open her sheet and roll a Mind Check and a Body Save.
+Expect: Mind and Appeal show 1 lower, Body and Instinct 1 lower; the rolls and her Attribute DCs use the lowered numbers. Removing them restores them.
+
+### cond-card-chips · v0.0.672 · Card buttons for the new conditions
+Rev: 1
+Do: Use **Aveline**'s Shield of Faith on the **Orc Warrior**'s Strike, and her Commandment's Challenge on the **Goblin Sneak**.
+Expect: The card shows "Provoked 1" buttons; Shield of Faith's puts Provoked 1 (1 round) on the Orc by Aveline, Challenge on the Goblin, with no origin bar.
+
+### after-every-tier · v0.0.672 · An Effect after the roll runs on every Tier that landed
+Rev: 1
+Do: Have **Aveline** hit the **Orc Warrior** with an Action whose Effect gives a condition and roll a Tier 1.
+Expect: The condition is applied on Tier 1 too (unless the card names its Tiers).
+
 ## Movement
 
 ## Reactions and Judge

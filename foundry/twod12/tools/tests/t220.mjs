@@ -1,7 +1,7 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t220.mjs)
 // (the core rework E1, 2026-11-21: Frightened is Daunted) v0.0.314 PACK AU, part 1 (R-Foundry 2's list): the conditions as items (Daunted first), the Elite's Bloodied / Strained phases, Vs. WD and the
 // AD / WD coloring. The pure rules (module/condrules.mjs), what the items' settings become on a creature (appliedflags.mjs), the roll's Boons and
-// Banes from them (effects.mjs modifierList: Daunted, Taunted, Sickened), the card text that becomes their buttons (gen.mjs convertEffects),
+// Banes from them (effects.mjs modifierList: Daunted, Provoked; v0.0.672: Taunted became Provoked N, Sickened left, Staggered names its type), the card text that becomes their buttons (gen.mjs convertEffects),
 // the Elite's rungs and phases (escalation.mjs) and the Vs. colors (util.mjs vsKind, chatcards.mjs badges).
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href;
@@ -17,11 +17,12 @@ const E = await import(ROOTURL + "module/effects.mjs");
 const ESC = await import(ROOTURL + "module/escalation.mjs");
 const G = await import(ROOTURL + "module/gen.mjs");
 const U = await import(ROOTURL + "module/util.mjs");
+const FR0 = await import(ROOTURL + "module/fxrules.mjs");
 const { docs } = await import(ROOTURL + "tools/content.mjs").catch(() => ({ docs: null }));
 
 console.log("--- the conditions pass's eight, as items (tools/content.mjs, the conditions pack)");
 const conds = (docs ?? []).filter(d => d.pack === "conditions" || d.system?.isCondition);
-const want = ["Lingering", "Blinded", "Dazed", "Daunted", "Grabbed", "Sickened", "Staggered", "Taunted"];
+const want = ["Lingering", "Blinded", "Dazed", "Daunted", "Grabbed", "Provoked", "Riled", "Staggered", "Winded"];
 for (const n of want) {
   const d = conds.find(x => x.name === n), s = d?.system ?? {}, rs = itemRules(s, "effect"), en = itemEnds(s);
   const flags = [
@@ -35,9 +36,9 @@ for (const n of want) {
 }
 
 console.log("--- what the canonical rules carry on the creature");
-const flagsOf = n => { const d = conds.find(x => x.name === n); return { rules: itemRules(d.system, "effect"), ends: itemEnds(d.system) }; };
-for (const n of ["Daunted", "Taunted", "Sickened", "Staggered", "Dazed", "Grabbed", "Lingering"]) {
-  const f = flagsOf(n);
+const flagsOf = (n, x) => { const d = conds.find(x => x.name === n); const rules = itemRules(d.system, "effect"); return { rules: x ? FR0.chosenBlock(rules, x).rules : rules, ends: itemEnds(d.system) }; };
+for (const n of ["Daunted", "Provoked", "Riled", "Staggered", "Dazed", "Grabbed", "Lingering"]) {
+  const f = flagsOf(n, n === "Staggered" ? "reactions" : undefined);
   const acts = f.rules.filter(r => r.kind === "act").map(r => ({ banes: r.bb?.banes ?? 0, all: r.filter?.all ?? [], any: r.filter?.any ?? [], vs: r.vs, byValue: !!r.bb?.byValue }));
   const bleeds = f.rules.filter(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage").map(r => ({ dmg: r.dmg, pool: r.pool, sub: r.sub }));
   console.log(`${n.padEnd(11)} sees ${f.rules.some(r => r.sees)} noReactions ${f.rules.some(r => r.kind === "limit" && r.noReactions === "all")} loseAp ${f.rules.some(r => r.kind === "ap" && r.mode === "loseNow")} endsWithOrigin ${!!f.ends.down?.on} | acts ${JSON.stringify(acts)} | bleeds ${JSON.stringify(bleeds)}`);
@@ -56,16 +57,16 @@ console.log("the Ogre out of Kai's Sight (a wall): the Bane stops:", banes(kai, 
 ESC.setSeenGate(() => true);
 console.log("seen again:", banes(kai, ["strike"], [goblin]));
 ESC.setSeenGate(null);
-const jared = creature("Jared", [applied("t1", "Taunted", flagsOf("Taunted"))]);
-console.log("Taunted by the Ogre: vs the Goblin:", banes(jared, ["strike"], [goblin]), "| vs the Ogre:", banes(jared, ["strike"], [ogre]), "| vs both:", banes(jared, ["strike"], [ogre, goblin]), "| a Check (no target):", banes(jared, ["mind", "__check"], []));
-const rin = creature("Rin", [applied("s1", "Sickened 2", flagsOf("Sickened"), "", 2)]);
-console.log("Sickened 2: a Body Save:", banes(rin, ["body", "__save"], []), "| an Instinct Save:", banes(rin, ["instinct", "__save"], []), "| a Mind Save:", banes(rin, ["mind", "__save"], []), "| a Body Check:", banes(rin, ["body", "__check"], []), "| an attack:", banes(rin, ["strike"], [goblin]));
+const jared = creature("Jared", [applied("t1", "Provoked 1", flagsOf("Provoked"), "Actor.Ogre", 1)]);
+console.log("Provoked 1 by the Ogre: vs the Goblin:", banes(jared, ["strike"], [goblin]), "| vs the Ogre:", banes(jared, ["strike"], [ogre]), "| vs both:", banes(jared, ["strike"], [ogre, goblin]), "| a Check (no target):", banes(jared, ["mind", "__check"], []));
+const rin = creature("Rin", [applied("s1", "Provoked 2", flagsOf("Provoked"), "Actor.Ogre", 2)]);
+console.log("Provoked 2 by the Ogre: vs the Goblin:", banes(rin, ["strike"], [goblin]), "| vs the Ogre:", banes(rin, ["strike"], [ogre]));
 console.log("Challenged keeps its [Strike] and counts only against others:", JSON.stringify(itemRules((docs ?? []).find(d => d.name === "Challenged")?.system, "effect").filter(r => r.kind === "act").map(r => ({ all: r.filter.all, vs: r.vs }))));
 
 console.log("--- the pure rules (condrules.mjs)");
 console.log("originOk not:", R.originOk({ vsOrigin: "not" }, "A", ["A"]), R.originOk({ vsOrigin: "not" }, "A", ["B"]), R.originOk({ vsOrigin: "not" }, "A", []), "| only:", R.originOk({ vsOrigin: "only" }, "A", ["A", "B"]), R.originOk({ vsOrigin: "only" }, "A", ["B"]), "| none:", R.originOk({}, "A", []));
 console.log("Dazed 1 with 3 AP:", JSON.stringify(R.dazeSplit(3, 1)), "| Dazed 2 with 1 AP:", JSON.stringify(R.dazeSplit(1, 2)), "| Dazed 1 with 0 AP:", JSON.stringify(R.dazeSplit(0, 1)));
-const stag = { effects: [applied("g1", "Staggered", flagsOf("Staggered"))] };
+const stag = { effects: [applied("g1", "Staggered (Reactions)", flagsOf("Staggered", "reactions"))] };
 console.log("Staggered: Reactions off:", R.reactionsOff(stag), "| nothing on:", R.reactionsOff({ effects: [] }), "| a disabled one:", R.reactionsOff({ effects: [{ ...stag.effects[0], disabled: true }] }));
 console.log("Bleed's pool: Bo/In", R.bleedPool("", ["body", "instinct"]), "| Mi/Ap", R.bleedPool("", ["mind", "appeal"]), "| [V] (Ap)", R.bleedPool("B", ["appeal"]), "| attrs 'mi/ap':", R.parseAttrs("mi/ap").join(","));
 const bl = applied("b1", "Bleed", { ...flagsOf("Lingering"), bleed: { dmg: "1d6", pool: "M", sub: "Ho", attrs: ["mind", "appeal"] } });
@@ -73,7 +74,7 @@ console.log("a card's Bleed over the condition's:", JSON.stringify(R.bleedOf(bl)
 
 console.log("--- card text that becomes the buttons (gen.mjs convertEffects)");
 for (const t of ["[R] 1d8 Ho; Pushed 2, and Daunted of you for 1 round.", "Daunted of the Grave Wisp (EoT).", "A Strained target also gains Bleed [R] 1d6 Ho (Mi/Ap).", "Bleed 2 (Bo/In; DC 15).",
-  "they are Dazed 1 and Hindered (EoT).", "The target is Blinded (EoT).", "The target is Blinded for 1 round.", "Sickened 2.", "Taunted by you (EoT).", "Staggered (EoT).", "Grabbed.", "a Daunted creature flees; no longer Staggered."]) console.log(JSON.stringify(t), "->", G.convertEffects(t));
+  "they are Dazed 1 and Hindered (EoT).", "The target is Blinded (EoT).", "The target is Blinded for 1 round.", "Provoked 1 (EoT).", "Provoked 2 (1 round).", "Staggered (Reactions) (EoT).", "Staggered (Round, Encounter) and Dazed 1 (1 round).", "Riled 1 (Fading).", "Grabbed.", "a Daunted creature flees; no longer Staggered."]) console.log(JSON.stringify(t), "->", G.convertEffects(t));
 const parsed = (await import(ROOTURL + "module/inline.mjs")).parseInline("Condition", "bleed|dmg:1d6|pool:R|sub:Ho|attrs:mi/ap|dc:15");
 console.log("@Condition[bleed|...] parsed:", JSON.stringify(parsed.bleed), "| the cond:", parsed.cond);
 

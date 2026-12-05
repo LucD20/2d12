@@ -2,7 +2,7 @@
 // to Hiding, so we can remove it manually. And the chat card of these marks should have a 'Apply effect', so we can also do it manually."): the
 // HUD's Marks entry. The creature selected sees what it has placed on others, each with a remove (its owner or the GM):
 //   - its marks (mark.mjs: the quarry flag, kind "" or "judge", and flags.twod12.marks.<kind>, a Bound Ally), named by their kind, not by a card;
-//   - the conditions with a source it gave (an effect on another creature whose origin is it and that carries the "endsWithOrigin" rule: Taunted
+//   - the conditions with a source it gave (an effect on another creature whose origin is it and that carries the "endsWithOrigin" rule: Provoked
 //     by, Daunted of, Grabbed by), read from the effect's own data.
 // Built like the Hiding entry (hudview.mjs hidingHtml; v0.0.529's frame: a title, then one row a mark, the remove at the row's right end).
 // v0.0.534 (Lucas on v0.0.533, pt-marks: "add the situational on the target of the mark as well 'Marked by'"): the mirror, "Marked by", on the

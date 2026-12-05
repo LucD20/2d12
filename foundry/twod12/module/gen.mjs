@@ -73,7 +73,7 @@ const tierDmg = (val, pool, sub) => (val === "0" || (!pool && !sub) ? val : `${v
 export function convertEffects(text) {
   let s = String(text ?? "");
   // v0.0.412 (the Structure's links, pack F3): a book link on a word the converter makes a button is that word ("[[Bleed]] 1 (Bo/In)" is Bleed's button)
-  s = s.replace(/@Book\[(Bleed|Lingering|Pressed|Reposition|Slid|Pushed|Pulled|Grabbed|Hindered|Immobilized|Prone|Daunted|Frightened|Taunted|Dazed|Staggered|Blinded|Sickened|Vulnerable|Quickened)\]\{\1\}/g, "$1");
+  s = s.replace(/@Book\[(Bleed|Lingering|Pressed|Reposition|Slid|Pushed|Pulled|Grabbed|Hindered|Immobilized|Prone|Daunted|Frightened|Provoked|Dazed|Staggered|Blinded|Riled|Winded|Vulnerable|Quickened)\]\{\1\}/g, "$1");
   s = s.replace(/\b(uses?)\s+up\s+to\s+(\d+)\s+Rally\s+Points?\b/gi, "$1 up to @Rally[$2|upto:yes]");
   // v0.0.250 (cards 3, Lay On Hands): "use 1 Rally Point, healing 1d6 + your Power Modifier more" -> the chip rolls the extra too (Pow: the card's creature's Power Modifier)
   const POW = "(?:your\\s+)?Power\\s+Modifier";
@@ -132,23 +132,35 @@ export function convertEffects(text) {
   // v0.0.601 (Chapter 2, Fading, a trial): "Vulnerable 2 (Fading)" counts down on the rounds clock, its value -1 at each count
   s = s.replace(/(?<!\b(?:no longer|not|a|an|the|any|every|while|being)\s)\b(Enfeebled|Empowered|Vulnerable)\s+(\d+)\b(?:\s*\((EoT|Fading|\d+\s*rounds?)\))?(?=\s*(?:[.;,()]|and\b|$))/g, (m, c, v, d) => `@Condition[${c.toLowerCase()}|value:${v}${d ? (/eot/i.test(d) ? "|eot" : /fading/i.test(d) ? "|fading" : `|rounds:${parseInt(d, 10)}`) : ""}]`);
   // v0.0.314 (pack AU, the conditions as items): the conditions pass's conditions are buttons too. "Frightened of you for 1 round",
-  // "Frightened of the Grave Wisp (EoT)", "Taunted by you (EoT)": the source is the card's user (the effect's origin). v0.0.315 (Lucas): only the
+  // "Frightened of the Grave Wisp (EoT)", "Provoked 1 by you (EoT)": the source is the card's user (the effect's origin). v0.0.315 (Lucas): only the
   // condition's name is the button ("Frightened" of you for 1 round; "Dazed 1"; "Bleed" [R] 1d6 Ho (Mi/Ap)): the rest stays text.
   {
-    const DUR = "(?:\\s+for\\s+(\\d+)\\s+rounds?|\\s*\\((EoT|\\d+\\s*rounds?)\\))?";
-    const durOf = (n, p) => (n ? `|rounds:${n}` : (p ? (/eot/i.test(p) ? "|eot" : `|rounds:${parseInt(p, 10)}`) : ""));
+    const DUR = "(?:\\s+for\\s+(\\d+)\\s+rounds?|\\s*\\((EoT|Fading|\\d+\\s*rounds?)\\))?";   // the Scoundrel's Foundry pass: (Fading) too
+    const durOf = (n, p) => (n ? `|rounds:${n}` : (p ? (/eot/i.test(p) ? "|eot" : /fading/i.test(p) ? "|fading" : `|rounds:${parseInt(p, 10)}`) : ""));
     const NOT = "(?<!\\b(?:no longer|not|a|an|the|any|every|while|being)\\s)";
-    const END = "(?=\\s*(?:[.;,()]|and\\b|$))";
-    s = s.replace(new RegExp(`${NOT}\\b(Daunted|Frightened|Taunted)((?:\\s+(?:of|by)\\s+(?:you|it|them|the\\s+[A-Z][\\w'-]*(?:\\s+[A-Z][\\w'-]*)*|[A-Z][\\w'-]*(?:\\s+[A-Z][\\w'-]*)*))?)${DUR}${END}`, "g"),
+    const END = "(?=\\s*(?:[.;,()]|and\\b|too\\b|$))";   // "it is Dazed 1 too" (Cheap Distraction)
+    s = s.replace(new RegExp(`${NOT}\\b(Daunted|Frightened)((?:\\s+(?:of|by)\\s+(?:you|it|them|the\\s+[A-Z][\\w'-]*(?:\\s+[A-Z][\\w'-]*)*|[A-Z][\\w'-]*(?:\\s+[A-Z][\\w'-]*)*))?)${DUR}${END}`, "g"),
       (m, c, src, n, p) => `@Condition[${c.toLowerCase()}${durOf(n, p)}]{${c}}${m.slice(c.length)}`);
+    // the Scoundrel's Foundry pass (Chapter 8): "Provoked 2 by you (Fading)": a value and an origin (the card's user)
+    s = s.replace(new RegExp(`${NOT}\\bProvoked\\s+(\\d+)((?:\\s+by\\s+(?:you|it|them|the\\s+[A-Z]?[\\w'-]*(?:\\s+[A-Z][\\w'-]*)*|[A-Z][\\w'-]*(?:\\s+[A-Z][\\w'-]*)*))?)${DUR}${END}`, "g"),
+      (m, v, src, n, p) => { const nm = `Provoked ${v}`; return `@Condition[provoked|value:${v}${durOf(n, p)}]{${nm}}${m.slice(nm.length)}`; });
+    // Chapter 8, Staggered (X): one button for each thing it names, its type as x: ("Staggered (Reactions, Round) (1 round)"); a duration written
+    // once after "and" another condition counts for it too ("Staggered (Reactions) and Dazed 1 (1 round)")
+    s = s.replace(new RegExp(`${NOT}\\bStaggered\\s*\\(([^()]+)\\)${DUR}(?=(?:\\s+and\\s+[A-Z][\\w-]*(?:\\s+\\d+)?\\s*\\((EoT|Fading|\\d+\\s*rounds?)\\))?)${END}`, "g"), (m, xs, n, p, shared) => {
+      const names = xs.split(",").map(x => x.trim()).filter(Boolean), dur = durOf(n, p || shared);
+      const key = x => x.replace(/^\[|\]$/g, "").trim().toLowerCase().replace(/\s+/g, "");
+      const tail = m.slice(`Staggered (${xs})`.length);
+      if (names.length === 1) return `@Condition[staggered|x:${key(names[0])}${dur}]{Staggered (${names[0]})${p ? ` (${p})` : ""}}${p ? tail.replace(/^\s*\([^)]*\)/, "") : tail}`;
+      return `Staggered (${names.map(x => `@Condition[staggered|x:${key(x)}${dur}]{${x}}`).join(", ")})${tail}`;
+    });
     // v0.0.336 (Lucas, Marksman's Shot: "Blinded (EoT) fully as a button, as Vulnerable does"): a duration in parentheses is part of the button
     // v0.0.409 (pack F2, Glare): Half-Blinded (a condition of its own, Chapter 8), before Blinded
     s = s.replace(new RegExp(`(?:@Book\\[Half-Blinded\\]\\{Half-Blinded\\}|\\{\\{link:Half-Blinded\\|Half-Blinded\\}\\}|\\bHalf-Blinded)${DUR}${END}`, "g"), (m, n, p) => `@Condition[half-blinded${durOf(n, p)}]{Half-Blinded${p ? ` (${p})` : ""}}`);
-    s = s.replace(new RegExp(`${NOT}(?<!Half-)\\b(Blinded|Staggered|Grabbed)${DUR}${END}`, "g"), (m, c, n, p) => { const lab = p ? m.match(/^\w+\s*\([^)]*\)/)[0] : c; return `@Condition[${c.toLowerCase()}${durOf(n, p)}]{${lab}}${m.slice(lab.length)}`; });
+    s = s.replace(new RegExp(`${NOT}(?<!Half-)\\b(Blinded|Grabbed)${DUR}${END}`, "g"), (m, c, n, p) => { const lab = p ? m.match(/^\w+\s*\([^)]*\)/)[0] : c; return `@Condition[${c.toLowerCase()}${durOf(n, p)}]{${lab}}${m.slice(lab.length)}`; });
     // core rework batch 3 (Aid): "Quickened 1 on its next turn" applies Quickened 1 (EoT) to the ally
     s = s.replace(new RegExp(`${NOT}\\bQuickened\\s+(\\d+)\\s+on\\s+its\\s+next\\s+turn${END}`, "g"), (m, v) => `@Condition[quickened|value:${v}|eot]{Quickened ${v}} on its next turn`);
     // v0.0.412: Pressed N (Thwart Cut) is a valued condition button too; core rework batch 3: Quickened N
-    s = s.replace(new RegExp(`${NOT}\\b(Dazed|Sickened|Pressed|Quickened)\\s+(\\d+)${DUR}${END}`, "g"), (m, c, v, n, p) => { const nm = m.match(/^\w+\s+\d+/)[0]; return `@Condition[${c.toLowerCase()}|value:${v}${durOf(n, p)}]{${nm}}${m.slice(nm.length)}`; });
+    s = s.replace(new RegExp(`${NOT}\\b(Dazed|Riled|Winded|Pressed|Quickened)\\s+(\\d+)${DUR}${END}`, "g"), (m, c, v, n, p) => { const nm = m.match(/^\w+\s+\d+/)[0]; return `@Condition[${c.toLowerCase()}|value:${v}${durOf(n, p)}]{${nm}}${m.slice(nm.length)}`; });
     // "Bleed [R] 1d6 Ho (Mi/Ap)", "Bleed 2 (Bo/In; DC 15)": the card's own dice, pool, type, Attributes and DC
     // v0.0.414: the book writes Lingering (Bleed is still read); the key stays bleed
     s = s.replace(/\b(Bleed|Lingering)\s+(?:\[([VRBM])\]\s*)?(\d+d\d+(?:[+-]\d+)?|\d+)(?:\s+([A-Z][a-z]))?\s*\(((?:Bo|Mi|Ap|In)(?:\/(?:Bo|Mi|Ap|In))*)(?:;\s*DC\s*(\d+))?\)/g,

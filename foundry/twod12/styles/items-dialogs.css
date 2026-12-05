@@ -1299,6 +1299,17 @@
 .twod12-type .application.classwin .bw-sent .bw-auto {
   color: var(--ui-mute);
 }
+/* v0.0.672: the condition window (the Scoundrel's pass): a value and a rounds count are short numbers; the origin clicked next is muted */
+.twod12-type .application.classwin .bw-sent input[data-field="value"],
+.twod12-type .application.classwin .bw-sent input[data-field="rounds"] {
+  width: 3.2em;
+}
+.twod12-type .application.classwin .bw-sent .cw-next {
+  color: var(--ui-mute);
+}
+.twod12-type .application.classwin .bw-sent .cw-rounds[hidden] {
+  display: none;
+}
 /* v0.0.646: the Target button sits in the bottom bar, as tall as the roll mode and Roll */
 .twod12-type .twod12.rolldlg .rd-bar .rd-tgtbtn { height: 27px; flex: none; }
 .twod12-type .twod12.rolldlg .rd-bar .rd-foot-live { flex: 1; overflow: hidden; text-overflow: ellipsis; color: var(--ui-mute); }

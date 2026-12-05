@@ -101,7 +101,7 @@ export function versionData(c, v, resolve = s => s) {
   if (v.foundry?.after) out.after = resolve(v.foundry.after);
   if (chip) { out.chipRoll = resolve([fxText(chip.vs), chip.btn].filter(Boolean).join(" ")); out.chipTiers = chip.tiers.map(t => resolve(fxText(t))); }
   if (v.requirements) out.requirements = stripLinks(v.requirements);   // v0.0.520 (the cleanup audit, B2-015): a Version's own Requirement (Crawl's 2 AP)
-  // v0.0.409 (pack F2, Shield of Faith): replacements in the converted text (a button the book's words can't say: Taunted on the triggering creature)
+  // v0.0.409 (pack F2, Shield of Faith): replacements in the converted text (a button the book's words can't say: Provoked on the triggering creature)
   for (const [a, b] of v.foundry?.sub ?? []) out.effects = out.effects.split(a).join(b);
   // v0.0.254 (Lucas): a card's inline Actions are written on its last Version's Foundry text (a link to the item and its line), so the sheet's preview shows them after "you gain the following Action:"
   if (c.inline?.length && v === (c.versions ?? [])[(c.versions ?? []).length - 1]) out.effects += " " + c.inline.map(a => resolve(`{{link:${a.name}|${a.name}}} \u2014 ${[a.cost, a.frequency, a.traits?.length ? `[${a.traits.join(", ")}]` : "", a.interrupt ? `Interrupt: ${a.interrupt}` : "", a.trigger ? `Trigger: ${a.trigger}` : "", a.target ? `Target: ${a.target}` : "", a.effects ? `Effects: ${convertEffects(stripBold(foundryLinks(a.effects)))}` : ""].filter(Boolean).join(" | ")}`)).join(" ");

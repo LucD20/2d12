@@ -12,6 +12,6 @@ HUD negative overflow: true true true
 --- Heraldic Portrait Seal Marks
 3 seals on 100px token: true step >= 2.8*r (no overlap): true judge + quarry in mark.mjs: true
 --- 32 Condition SVG Icons & Status Cleanup
-SVG count: 31 all valid SVGs: true | frightened removed from statusEffects: true | called-out removed from statusEffects: true | daunted registered: true | dead uses custom overlay (not giant skull): true
+SVG count: 32 all valid SVGs: true | frightened removed from statusEffects: true | called-out removed from statusEffects: true | daunted registered: true | dead uses custom overlay (not giant skull): true
 --- System Gap Audit saved for later
 audit exists: true

@@ -77,7 +77,7 @@ Every one is an option on an existing kind or list; none is a new `core` behavio
 
 ## 5. The order of the versions (from 0.0.672, tests from t442, after pack-613 is merged in)
 
-1. **The conditions** (the condition window, its mockup first; the Staggered fix in `gen.mjs`; the `after` gate; E1, E2; Provoked, Staggered (X), Riled, Winded; Sickened out). **It breaks old worlds** three ways: `taunted` is gone, Sickened is gone, the Staggered item is renamed. A new world.
+1. **Built: v0.0.672.** **The conditions** (the condition window, its mockup first; the Staggered fix in `gen.mjs`; the `after` gate; E1, E2; Provoked, Staggered (X), Riled, Winded; Sickened out). **It breaks old worlds** three ways: `taunted` is gone, Sickened is gone, the Staggered item is renamed. A new world.
 2. **The Scoundrel's cards, class, Mastery Feature and PC** (E3, E4, E5, E8, E9, E10, the Version block's state line; the data cards; Heckle Bronze if E7 waits).
 3. **The Reactions** (E6, then E7 as its own version).
 

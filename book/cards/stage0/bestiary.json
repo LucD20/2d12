@@ -296,15 +296,7 @@
    "foundry": {
     "img": "icons/svg/sound.svg",
     "automation": "gold",
-    "automationNote": "a Basic attack (it shares the At-will count with Shiv); Taunted by the goblin (1 round) when a Tier 3 lands (it ends when the goblin goes Down).",
-    "version": {
-     "sub": [
-      [
-       "Provoked 1 by the goblin (1 round)",
-       "@Condition[taunted|rounds:1]{Provoked 1} by the goblin (1 round)"
-      ]
-     ]
-    }
+    "automationNote": "a Basic attack (it shares the At-will count with Shiv); Provoked 1 by the goblin (1 round) when a Tier 3 lands (it ends when the goblin goes Down)."
    }
   },
   {

@@ -7,8 +7,8 @@
 // The pure parts are in condrules.mjs & rulequery.mjs.
 import { setSeenGate } from "./escalation.mjs";
 import { dazeSplit, bleedOf, bleedPool, bleedText, needsOrigin, hasBleed } from "./condrules.mjs";
-import { effectRules, effectEnds, itemRules } from "./rulequery.mjs";
-import { evalFormula, refValues } from "./fxrules.mjs";
+import { effectRules, effectEnds, itemRules, itemEnds } from "./rulequery.mjs";
+import { evalFormula, refValues, chosenOptions } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
 import { esc } from "./roll.mjs";
 import { TWOD12 } from "./config.mjs";
@@ -183,32 +183,107 @@ export function registerConditionRules() {
 }
 
 /**
- * v0.0.315 (Lucas): a condition put on from the token's HUD (no Action, so no origin): Daunted, Taunted and Grabbed ask who their origin is,
+ * v0.0.315 (Lucas): a condition put on from the token's HUD (no Action, so no origin): Daunted, Provoked and Grabbed ask who their origin is,
  * Lingering asks its damage (a pick window). Resolves { origin: actor uuid | null, over: { bleed } } or null (cancelled).
  */
 export async function askApply(item, actor) {
   const out = { origin: null, over: {} };
   const sys = item?.system ?? {};
-  if (needsOrigin(sys)) {
-    out.origin = await askOrigin(item, [actor]);
-    if (!out.origin) return null;
-  }
   if (hasBleed(sys)) {
     const b = await bleedWindow(item, actor);
     if (!b) return null;
     out.over.bleed = b;
+  } else {
+    // the Scoundrel's Foundry pass (Lucas, 2026-12-05; mockup condition-window, layout A): value, duration and type, then the origin
+    const c = await condWindow(item, actor);
+    if (!c) return null;
+    Object.assign(out.over, c.over);
+    out.note = c.note;
+  }
+  if (needsOrigin(sys)) {
+    out.origin = await askOrigin(item, [actor], out.note);
+    if (!out.origin) return null;
   }
   return out;
 }
 
+/* ------------------------------------------------------------------ the condition window */
+const DUR_WORDS = { eot: "until EoT", encounter: "until EoE", fading: "Fading", rounds: "for" };
+/** Pure: what a condition item lets the window choose: { valued, chosen, own (its own end's words, "until it Stands"), dur (its default) }. */
+export function condChoices(sys = {}) {
+  const rules = itemRules(sys, "effect"), ends = itemEnds(sys);
+  const chosen = rules.some(r => r.kind === "limit" && r.chosen);
+  const offer = rules.find(r => r.kind === "grant" && r.itemType === "action" && r.amode === "offers")?.itemName ?? "";
+  const verb = offer ? offer.replace(/^(\w+)/, w => (/[sxz]$|sh$|ch$/.test(w) ? `${w}es` : `${w}s`)) : "";
+  // no timed end of its own: its own end is offered first and is the default (Prone "until it Stands", Grabbed or Daunted "until removed")
+  const own = ends.time?.on ? "" : (verb ? `until it ${verb}` : "until removed");
+  const dur = ends.time?.on ? (ends.time.mode === "rounds" ? "rounds" : ends.time.mode || "eot") : "own";
+  return { valued: !!sys.valued, chosen, own, dur, rounds: Math.max(1, Number(ends.time?.rounds) || 1) };
+}
+/** Pure: the book's shorthand for the footer ("Vulnerable 1 (EoT)", "Staggered (Round) (2 rounds)", "Prone"). */
+export function condShort(name, st, ch) {
+  const typ = ch.chosen ? ` (${(chosenOptions().find(([k]) => k === st.x)?.[1]) ?? "Reactions"})` : "";
+  const dur = st.dur === "eot" ? " (EoT)" : st.dur === "encounter" ? " (EoE)" : st.dur === "fading" ? " (Fading)" : st.dur === "rounds" ? ` (${st.rounds} round${st.rounds === 1 ? "" : "s"})` : "";
+  return `${name}${typ}${ch.valued ? ` ${st.value}` : ""}${dur}`.replace(`${name}${typ} ${st.value}`, `${name} ${st.value}${typ}`);
+}
+/** Pure: the window's model (pickwindow.mjs), one sentence with its blanks: "Brakka is Vulnerable [1] [until EoT]." */
+export function condModel(item, st, who = "", originNext = "") {
+  const sys = item?.system ?? {}, ch = condChoices(sys), name = item?.name ?? "";
+  const opt = (k, l, now) => `<option value="${esc(k)}"${k === now ? " selected" : ""}>${esc(l)}</option>`;
+  const durs = [...(ch.own ? [["own", ch.own]] : []), ["eot", DUR_WORDS.eot], ["encounter", DUR_WORDS.encounter], ...(ch.valued ? [["fading", "Fading"]] : []), ["rounds", "for"]];
+  const durSel = `<select data-field="dur" aria-label="Duration">${durs.map(([k, l]) => opt(k, l, st.dur)).join("")}</select>`;
+  const rounds = ` <span class="cw-rounds"${st.dur === "rounds" ? "" : " hidden"}><input type="number" data-field="rounds" min="1" max="20" value="${esc(st.rounds)}" aria-label="Rounds"> <span class="cw-rw">round${st.rounds === 1 ? "" : "s"}</span></span>`;
+  const val = ch.valued ? ` <input type="number" data-field="value" min="1" max="20" value="${esc(st.value)}" aria-label="Value">` : "";
+  const typ = ch.chosen ? ` (<select data-field="x" aria-label="What it names">${chosenOptions().map(([k, l]) => opt(k, l, st.x)).join("")}</select>)` : "";
+  const by = originNext ? ` by <span class="cw-next">${esc(originNext)}</span>` : "";
+  const html = `<p class="bw-sent">${esc(who || "It")} is <b>${esc(name)}</b>${val}${typ}${by} <span class="nw">${durSel}${rounds}</span>.</p>`;
+  return { name, sub: who, icon: "fa-triangle-exclamation", sections: [{ title: "", rows: [], html }], complete: true, message: condShort(name, st, ch), confirm: "Apply" };
+}
+async function condWindow(item, actor) {
+  const sys = item?.system ?? {}, ch = condChoices(sys), who = firstName(actor?.name ?? "");
+  const st = { value: 1, dur: ch.dur, rounds: ch.rounds, x: "reactions" };
+  const originNext = needsOrigin(sys) ? "a creature, clicked next" : "";
+  if (typeof globalThis.foundry?.applications?.api?.ApplicationV2?.prototype?.render !== "function") return { over: overOf(st, ch), note: condShort(item.name, st, ch) };   // no window (a test): the defaults
+  const { pickWith } = await import("./pickwindow.mjs");
+  const got = await pickWith({
+    title: `${item.name}: ${who}`, compact: true,
+    model: () => condModel(item, st, who, originNext),
+    input: (field, value) => {
+      if (field === "value") st.value = Math.max(1, Math.min(20, Math.trunc(Number(value)) || 1));
+      if (field === "rounds") st.rounds = Math.max(1, Math.min(20, Math.trunc(Number(value)) || 1));
+      if (field === "dur") st.dur = value; if (field === "x") st.x = value;
+    },
+    live: (field, value, el) => {
+      const msg = el?.querySelector?.(".cw-msg"), rs = el?.querySelector?.(".cw-rounds"), rw = el?.querySelector?.(".cw-rw");
+      if (rs) rs.hidden = st.dur !== "rounds";
+      if (rw) rw.textContent = `round${st.rounds === 1 ? "" : "s"}`;
+      if (msg) msg.textContent = condShort(item.name, st, ch);
+    },
+    result: () => ({ ...st })
+  });
+  return got ? { over: overOf(got, ch), note: condShort(item.name, got, ch) } : null;
+}
+/** Pure: the window's answer as createEffect's overrides. "own": no duration (its own end, Prone's Stand). */
+export function overOf(st, ch) {
+  const over = {};
+  if (ch.valued) over.value = st.value;
+  if (ch.chosen) over.x = st.x;
+  if (st.dur === "eot") over.duration = { type: "eot", rounds: 1 };
+  else if (st.dur === "encounter") over.duration = { type: "encounter", rounds: 1 };
+  else if (st.dur === "fading") over.duration = { type: "fading", rounds: st.value };
+  else if (st.dur === "rounds") over.duration = { type: "rounds", rounds: st.rounds };
+  else if (st.dur === "own") over.duration = { type: "", rounds: 1 };
+  return over;
+}
+
 /** v0.0.316 (Lucas): who is the origin of this condition (Daunted of whom...)? The bar at the bottom: click its token. Resolves an actor uuid, or null. */
-export async function askOrigin(item, actors = []) {
+export async function askOrigin(item, actors = [], what = "") {
   const { pickBar } = await import("./pickbar.mjs");
   const mine = new Set(actors.flatMap(a => a?.getActiveTokens?.() ?? []).map(t => t.id));
   const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && !mine.has(t.id) && t.visible !== false);
   if (!toks.length) { ui.notifications.warn(`${item.name} needs an origin: no other token on the map.`); return null; }
-  const word = { Daunted: "of whom", Frightened: "of whom", Taunted: "by whom", Grabbed: "held by whom" }[item.name] ?? "from whom";
-  const id = await pickBar({ icon: "fa-crosshairs", text: `<b>${esc(item.name)}</b> on ${esc(actors.map(a => a?.name).filter(Boolean).join(", "))}: ${word}?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })) });
+  const word = { Daunted: "of whom", Frightened: "of whom", Provoked: "by whom", Grabbed: "held by whom" }[item.name] ?? "from whom";
+  const id = await pickBar({ icon: "fa-crosshairs", text: `<b>${esc(what || item.name)}</b> on ${esc(actors.map(a => a?.name).filter(Boolean).join(", "))}: ${word}?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })) });
   if (!id || id === "done") return null;
   return toks.find(t => t.id === id)?.actor?.uuid ?? null;
 }

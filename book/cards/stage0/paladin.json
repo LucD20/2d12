@@ -391,11 +391,11 @@
     "momentRange": 5,
     "automationNote": "offered by itself in the Reactions message when the creature you Judged would damage an ally within 5 squares with a Strike (the damage waits); Use: the ally takes half of it, rounded up (after its Resistance, before reductions and Guard), and the attacker is Taunted by you (1 round).",
     "version": {
-     "after": "@Condition[taunted|rounds:1|to:trigger]",
+     "after": "@Condition[provoked|value:1|rounds:1|to:trigger]",
      "sub": [
       [
-       "Provoked 1 by you (1 round)",
-       "@Condition[taunted|rounds:1|to:trigger]{Provoked 1} by you (1 round)"
+       "@Condition[provoked|value:1|rounds:1]{Provoked 1}",
+       "@Condition[provoked|value:1|rounds:1|to:trigger]{Provoked 1}"
       ]
      ]
     },
@@ -597,7 +597,7 @@
      "distance": "5 sq.",
      "target": "One enemy",
      "foundry": {
-      "after": "@Condition[taunted|rounds:1]"
+      "after": "@Condition[provoked|value:1|rounds:1]"
      }
     },
     {
@@ -644,7 +644,7 @@
     "img": "icons/svg/sound.svg",
     "folder": "Paladin",
     "automation": "gold",
-    "automationNote": "the Mode's pick; Challenge's Taunted (1 round); Kneel's Appeal Save (Prone on Tier 1, Hindered on Tier 2); Courage Aura 3 (1 round) ignoring Daunted's Banes and movement limit."
+    "automationNote": "the Mode's pick; Challenge's Provoked 1 (1 round); Kneel's Appeal Save (Prone on Tier 1, Hindered on Tier 2); Courage Aura 3 (1 round) ignoring Daunted's Banes and movement limit."
    },
    "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): Kneel's Prone only on a Tier 1 (it landed 77 to 81%), Hindered (EoT) on a Tier 2."
   },

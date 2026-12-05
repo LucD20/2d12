@@ -9,7 +9,7 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, isMarked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey } from "./calc.mjs";
 import { originOk, attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue, endsSentence, sentence, plainText } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
+import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue, chosenBlock, endsSentence, sentence, plainText } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
@@ -63,7 +63,7 @@ export const matches = (m, traits, from = null) => (m.all ?? []).every(t => trai
   && (!(m.any?.length) || m.any.some(t => traits.has(t)))
   && !(m.none ?? m.not ?? []).some(t => traits.has(t))
   && (!(m.from?.length) || (!!from && m.from.some(t => from.has(t))))   // "from": traits of the Action that caused a Save
-  && attrsOk(m, traits);   // v0.0.314 (pack AU): only rolls with one of its Attributes (Sickened: Body and Instinct Saves)
+  && attrsOk(m, traits);   // v0.0.314 (pack AU): only rolls with one of its Attributes (a Save of some Attributes)
 
 const ruleMatches = (r, traits, from = null) => matches({ all: r.filter?.all ?? [], any: r.filter?.any ?? [], none: r.filter?.not ?? [], from: r.from ?? [], attrs: r.attrs ?? [] }, traits, from);
 
@@ -423,8 +423,13 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const lifecycle = normLifecycle(s.lifecycle);
   if (over?.bleed) ({ rules, ends } = applyBleedOverride(rules, ends, over.bleed));
   if (over?.endWhenUnthreatened) ends = normEnds({ ...ends, unthreatened: { on: true } });
+  // the Scoundrel's Foundry pass (Chapter 8, Staggered (X)): a limit "chosen when applied" takes its type (over.x; Reactions when none is given);
+  // each type is a separate condition, with its own duration
+  const chosen = chosenBlock(rules, over?.x);
+  rules = chosen.rules;
 
   let olds = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid);
+  if (chosen.label) olds = olds.filter(e => (e.getFlag(F, "chosenLabel") ?? "Reactions") === chosen.label);
   const isBleed = hasBleed(s) || !!over?.bleed;
   const newBleed = isBleed ? bleedOf({ flags: { [F]: { rules, ends } } }) : null;
   if (newBleed && (lifecycle.stacking === "perSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
@@ -487,9 +492,9 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   }
   const sourceCopy = { rules, ends, lifecycle, description: s.description ?? "", hover: s.hover ?? "", autoHover: s.autoHover ?? "", valued: !!s.valued, isCondition: !!s.isCondition, selfApplied: !!s.selfApplied, where: s.where || "creature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
-    name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(newBleed) : withOriginName(item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
+    name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(newBleed) : withOriginName(chosen.label ? `${item.name} (${chosen.label})` : item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
     flags: { [F]: {
-      ...extra, effectUuid: item.uuid, duration: d, remaining: d.rounds, ...(value !== undefined ? { value, baseName: item.name, ...(Number(s.valueMax) > 0 ? { valueMax: Math.trunc(Number(s.valueMax)) } : {}) } : {}),
+      ...extra, effectUuid: item.uuid, ...(chosen.label ? { chosenLabel: chosen.label } : {}), duration: d, remaining: d.rounds, ...(value !== undefined ? { value, baseName: item.name, ...(Number(s.valueMax) > 0 ? { valueMax: Math.trunc(Number(s.valueMax)) } : {}) } : {}),
       ...(guardLeft !== undefined ? { guardLeft, guardMax: guardLeft } : {}),
       slotInit, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
@@ -1086,7 +1091,7 @@ export async function applyCondition(cond, actors, dur, origin, value = null, ex
   const item = await conditionItem(id);
   for (const actor of actors) {
     if (item) {
-      await applyEffects([item.uuid], [actor.uuid], origin, dur || value || extra?.bleed || extra?.endWhenUnthreatened ? { ...(dur ? { duration: dur } : {}), ...(value ? { value } : {}), ...(extra?.bleed ? { bleed: extra.bleed } : {}), ...(extra?.endWhenUnthreatened ? { endWhenUnthreatened: true } : {}) } : null);   // v0.0.250: a value (Enfeebled 1)
+      await applyEffects([item.uuid], [actor.uuid], origin, dur || value || extra?.bleed || extra?.endWhenUnthreatened || extra?.x ? { ...(dur ? { duration: dur } : {}), ...(value ? { value } : {}), ...(extra?.bleed ? { bleed: extra.bleed } : {}), ...(extra?.endWhenUnthreatened ? { endWhenUnthreatened: true } : {}), ...(extra?.x ? { x: extra.x } : {}) } : null);   // v0.0.250: a value (Enfeebled 1)
     } else if (!BARE_STATUSES.has(id)) {
       ui.notifications?.warn?.(`No Condition item found for "${cond}" (world or Conditions compendium).`);
     } else if (actor.isOwner) {
@@ -1119,6 +1124,9 @@ export function wrapConditions(proto, deps = {}) {
       return this.effects.find(x => x.statuses?.has?.(statusId)) ?? false;
     }
     const has = !!this.statuses?.has?.(statusId);
+    // the Scoundrel's Foundry pass (Lucas, 2026-12-05): a condition whose type is chosen (Staggered (X)) already on: a click adds another type (the
+    // window again), a right-click takes them off
+    if (has && !options?.overlay && options?.active !== false) { const it0 = await find(statusId); if (itemRules(it0?.system, "effect").some(r => r.kind === "limit" && r.chosen)) options = { ...options, twod12Add: true }; }
     const want = options?.active ?? !has;
     // switching off, or already on: Foundry's own; v0.0.530 (hq-lingering): twod12Add applies the Effect again (a second Lingering)
     if (!want || (has && !options?.twod12Add)) return inner.call(this, statusId, options);
@@ -1129,9 +1137,9 @@ export function wrapConditions(proto, deps = {}) {
       return false;
     }
     if (item.system?.valued && options?.overlay) return false;             // a right-click on a condition it doesn't have: nothing to lower
-    // v0.0.315 (Lucas): Frightened, Taunted, Grabbed ask their origin (a token on the map); Bleed asks its damage (a window). Cancel: nothing.
+    // v0.0.315 (Lucas): Daunted, Provoked, Grabbed ask their origin (a token on the map); Bleed asks its damage (a window). Cancel: nothing.
     const ask = deps.ask ?? (async (it, a) => (await import("./conditions.mjs")).askApply(it, a));
-    const asked = (needsOrigin(item.system) || hasBleed(item.system)) ? await ask(item, this) : { origin: null, over: {} };
+    const asked = await ask(item, this);   // the Scoundrel's Foundry pass: every condition asks (the condition window; Lingering's own)
     if (!asked) return false;
     const over = { ...(item.system?.valued ? { value: 1 } : {}), ...(asked.over ?? {}) };
     await apply([item.uuid], [this.uuid], originInfo(asked.origin ?? this.uuid), Object.keys(over).length ? over : null);   // a condition with a value starts at 1

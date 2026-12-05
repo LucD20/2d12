@@ -229,11 +229,11 @@ export const BASIC_OPPORTUNITY_ATTACK = false;
 /* ---- Conditions on a roll (Ch. 8; pack "The Bestiary's turn budget", 2026-11-12) ---- */
 /**
  * What a creature's own conditions do to a roll it makes (Ch. 8): Frightened 1 Bane on all its Rolls (while it sees the source: the ruler counts
- * it always), Taunted 1 Bane on its Actions against anyone but the taunter, Blinded makes its Actions Doomed (against a creature it only hears:
+ * it always), Provoked N: N Banes on its Actions against anyone but the creature that provoked it (the Scoundrel's Foundry pass; was Taunted, 1 Bane), Blinded makes its Actions Doomed (against a creature it only hears:
  * the ruler counts every Strike), and the "next roll" riders of the Bestiary (1 Pressure Bane, Doomed) on the next roll it makes. { banes, doomed }.
  */
-export function rollerConditionMods({ frightened = false, taunted = false, againstTaunter = false, blinded = false, nextBanes = 0, nextDoomed = false } = {}) {
-  const banes = (frightened ? 1 : 0) + (taunted && !againstTaunter ? 1 : 0) + Math.max(0, Math.trunc(Number(nextBanes)) || 0);
+export function rollerConditionMods({ frightened = false, provoked = 0, againstProvoker = false, blinded = false, nextBanes = 0, nextDoomed = false } = {}) {
+  const banes = (frightened ? 1 : 0) + (againstProvoker ? 0 : Math.max(0, Math.trunc(Number(provoked)) || 0)) + Math.max(0, Math.trunc(Number(nextBanes)) || 0);
   return { banes, doomed: !!blinded || !!nextDoomed };
 }
 /**

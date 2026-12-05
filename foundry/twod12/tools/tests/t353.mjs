@@ -35,9 +35,9 @@ const docOf = (pack, name) => docs.find(d => d.pack === pack && d.name === name)
 
 // Build a realistic ActiveEffect stand-in from a compendium Effect/Condition doc (canonical Pack 2 flags)
 let fxSeq = 0;
-function makeEffect(doc, { value = null, statusId = null, origin = null, disabled = false, duration = null, bleed = null } = {}) {
+function makeEffect(doc, { value = null, statusId = null, origin = null, disabled = false, duration = null, bleed = null, x = null } = {}) {
   const sys = foundry.utils.deepClone(doc.system ?? {});
-  const rules = RQ.itemRules(sys, "effect");
+  const rules = x ? FR.chosenBlock(RQ.itemRules(sys, "effect"), x).rules : RQ.itemRules(sys, "effect");
   const ends = RQ.itemEnds(sys);
   if (duration) ends.time = { on: !!duration.type, mode: duration.type || "rounds", rounds: duration.rounds || 1 };
   const lc = FR.normLifecycle(sys.lifecycle ?? {});
@@ -113,11 +113,12 @@ byUuid.set(goblin.uuid, goblin);
   console.log("Pressed 2 strike:", sumMods(a, ["strike"]), "| check:", sumMods(a, ["body", "__check"]));
 }
 
-// Sickened 2
+// Riled 2, Winded 1 (v0.0.672: an Attribute lower, for everything it sets)
 {
-  const sick = docOf("conditions", "Sickened");
-  const a = makeActor("A", { effects: [makeEffect(sick, { value: 2, statusId: "sickened" })] });
-  console.log("Sickened 2 body save:", sumMods(a, ["body", "__save"]), "| mind save:", sumMods(a, ["mind", "__save"]));
+  const AM = await import(ROOTURL + "module/attrmods.mjs");
+  const base = { body: 2, mind: 1, appeal: 0, instinct: 1 };
+  const a = makeActor("A", { effects: [makeEffect(docOf("conditions", "Riled"), { value: 2, statusId: "riled" }), makeEffect(docOf("conditions", "Winded"), { value: 1, statusId: "winded" })] });
+  console.log("Riled 2 + Winded 1 on", JSON.stringify(base), "->", JSON.stringify(AM.applyAttrDeltas(base, AM.attrMods(a))));
 }
 
 // Daunted (seen vs unseen)
@@ -131,11 +132,11 @@ byUuid.set(goblin.uuid, goblin);
   ES.setSeenGate(() => true);
 }
 
-// Taunted (vs other, vs origin, vs both)
+// Provoked 2 (vs other, vs origin, vs both)
 {
-  const tnt = docOf("conditions", "Taunted");
-  const a = makeActor("A", { effects: [makeEffect(tnt, { statusId: "taunted", origin: ogre.uuid })] });
-  console.log("Taunted vs other:", sumMods(a, ["strike"], [goblin]), "| vs origin:", sumMods(a, ["strike"], [ogre]), "| vs both:", sumMods(a, ["strike"], [ogre, goblin]));
+  const tnt = docOf("conditions", "Provoked");
+  const a = makeActor("A", { effects: [makeEffect(tnt, { value: 2, statusId: "provoked", origin: ogre.uuid })] });
+  console.log("Provoked 2 vs other:", sumMods(a, ["strike"], [goblin]), "| vs origin:", sumMods(a, ["strike"], [ogre]), "| vs both:", sumMods(a, ["strike"], [ogre, goblin]));
 }
 
 // Prone
@@ -172,7 +173,7 @@ byUuid.set(goblin.uuid, goblin);
   const imp = docOf("conditions", "Imperiled");
   const aQ = makeActor("AQ", { effects: [makeEffect(qck, { value: 2, statusId: "quickened" })] });
   const aS = makeActor("AS", { effects: [makeEffect(slw, { value: 2, statusId: "slowed" })] });
-  const aStg = makeActor("AStg", { effects: [makeEffect(stg, { statusId: "staggered" })] });
+  const aStg = makeActor("AStg", { effects: [makeEffect(stg, { statusId: "staggered", x: "reactions" })] });
   const aImp = makeActor("AImp", { effects: [makeEffect(imp, { statusId: "imperiled" })] });
   const aExh = makeActor("AExh", { exhausted: 2 });
   console.log("Quickened 2 apMax/regain:", CB.apMax({ actor: aQ }), CB.apPerTurn({ actor: aQ }));

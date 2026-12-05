@@ -17,7 +17,7 @@ export const STATUS_GROUPS = [
   { key: "health", label: "Health", ids: ["bloodied", "dead", "desperate", "dying", "shattered", "strained", "unconscious"] },
   { key: "movement", label: "Movement", ids: ["grabbed", "hindered", "immobilized", "leaning", "prone", "slowed", "squeezing"] },
   { key: "senses", label: "Senses", ids: ["blinded", "half-blinded", "hidden", "obscured", "unsensed"] },
-  { key: "harmful", label: "Harmful", ids: ["daunted", "dazed", "exhausted", "imperiled", "bleed", "pressed", "sickened", "staggered", "taunted", "vulnerable"] },
+  { key: "harmful", label: "Harmful", ids: ["daunted", "dazed", "exhausted", "imperiled", "bleed", "pressed", "provoked", "riled", "staggered", "vulnerable", "winded"] },
   { key: "helpful", label: "Helpful", ids: ["empowered", "quickened"] }
 ];
 

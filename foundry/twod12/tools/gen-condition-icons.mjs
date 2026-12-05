@@ -34,12 +34,14 @@ export const ICONS = {
   "prone": "<circle cx=\"5\" cy=\"15.5\" r=\"2.2\"/><path d=\"M8 16h12.5M2.5 20h19M13.5 4v6.5M10.5 8l3 3 3-3\"/>",   // v0.0.624 (Lucas: "fix the prone picture"): a figure lying flat, an arrow down to the ground
   "quickened": "<path d=\"M12 3.5l8.5 8.5-8.5 8.5L3.5 12z\"/><path d=\"M8.5 12h7M12 8.5v7\"/>",
   "shattered": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M11 11l1.6-3.6-1.2-3.8M11 11l4.2 1.6 5.2-1.2M11 11l-2.4 3.2.8 6M11 11l-3.6-1.6-3.8.8M15.2 12.6l1.6 5.4\"/>",
-  "sickened": "<path d=\"M10 3h4M10.5 3v5l-4.7 9.2A2 2 0 0 0 7.6 20h8.8a2 2 0 0 0 1.8-2.8L13.5 8V3M4 20.5l16-17\"/>",
+  // the Scoundrel's Foundry pass (2026-12-05; Chapter 8): Riled (a burst of temper) and Winded (the breath knocked out)
+  "riled": "<path d=\"M12 3.5l1.9 4.3 4.6-.9-2.9 3.7 3.6 3-4.7.4.5 4.7L12 16.3l-3 2.4.5-4.7-4.7-.4 3.6-3-2.9-3.7 4.6.9z\"/>",
   "slowed": "<path d=\"M12 3.5l8.5 8.5-8.5 8.5L3.5 12z\"/><path d=\"M8.5 12h7\"/>",
   "squeezing": "<path d=\"M4 3v18M20 3v18\"/><circle cx=\"12\" cy=\"6.5\" r=\"2\"/><path d=\"M12 9v11M6.5 9.5l2.2 2.5-2.2 2.5M17.5 9.5L15.3 12l2.2 2.5\"/>",
+  "winded": "<path d=\"M3 8.5h10a3 3 0 1 0-3-3M3 12.5h14.5a3 3 0 1 1-3 3M3 16.5h6\"/>",
   "staggered": "<path d=\"M9.5 13.5L5 9l4.5-4.5M5 9h8.5a5.5 5.5 0 0 1 0 11H11M4 21L20.5 3.5\"/>",
   "strained": "<path d=\"M8.5 10.3H4.2a1.7 1.7 0 0 0 0 3.4h4.3M15.5 10.3h4.3a1.7 1.7 0 0 1 0 3.4h-4.3M8.5 12h7M8.5 10.3l2.2-2.6M8.5 13.7l2 2.4M15.5 10.3l-1.8-2.4M15.5 13.7l-2.2 2.6\"/>",
-  "taunted": "<circle cx=\"12\" cy=\"12\" r=\"6\"/><path d=\"M12 2.5v4.5M12 17v4.5M2.5 12H7M17 12h4.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>",
+  "provoked": "<circle cx=\"12\" cy=\"12\" r=\"6\"/><path d=\"M12 2.5v4.5M12 17v4.5M2.5 12H7M17 12h4.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>",
   "unconscious": "<path d=\"M4 6h8l-8 11h8M15 11h5.5L15 18.5h5.5\"/>",
   "unsensed": "<circle cx=\"12\" cy=\"12\" r=\"8.5\" stroke-dasharray=\"0.1 3.460\"/><path d=\"M9.6 9.7a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9M12 16.7v.1\"/>",
   "vulnerable": "<path d=\"M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z\"/><path d=\"M13 7l-3 4 3 2-2 4\"/>",

@@ -198,6 +198,25 @@ export const GATE_STATES = { "": "Any state", bloodied: "Bloodied", strained: "S
 export const GATE_TURN_MOVES = { "": "Any turn state", movedSinceStrike: "Moved since last Strike this turn", stayedThisTurn: "Hasn't left square this turn", alternatedStrike: "Alternated Melee / Ranged Strike" };
 
 /** v0.0.614: the gate's Target state options (the Basic Action line's State moved here). */
+/**
+ * Pure (Chapter 8, Staggered (X)): a "chosen when applied" limit filled in: x is "reactions", a Frequency ("round", "encounter") or a trait key.
+ * Returns { rules, label } ("Reactions", "Round", "[Spell]"); rules without a chosen limit come back as they are (label "").
+ */
+export function chosenBlock(rules = [], x = "reactions") {
+  const k = String(x ?? "").trim().toLowerCase() || "reactions";
+  if (!rules.some(r => r.kind === "limit" && r.chosen)) return { rules, label: "" };
+  const label = k === "reactions" ? "Reactions" : BLOCK_FREQS[k] ?? `[${traitLabel(k)}]`;
+  const out = rules.map(r => {
+    if (r.kind !== "limit" || !r.chosen) return r;
+    const b = { ...(r.blockActions ?? {}), on: k !== "reactions", traits: [], basic: [], exceptBasic: [], freqs: [] };
+    if (BLOCK_FREQS[k]) b.freqs = [k]; else if (k !== "reactions") b.traits = [k];
+    return normRule({ ...r, chosen: false, chosenX: k, noReactions: k === "reactions" ? "all" : "", blockActions: b });
+  });
+  return { rules: out, label };
+}
+/** The types a chosen limit offers (the condition window): Reactions, the Frequencies, then the traits. */
+export const chosenOptions = () => [["reactions", "Reactions"], ...Object.entries(BLOCK_FREQS), ...Object.entries(T().traits ?? {}).filter(([k]) => !k.startsWith("__")).map(([k, l]) => [k, `[${l}]`])];
+
 /** E1: the Frequencies a `limit` rule's blockActions can name (book, Chapter 8, Staggered (X)). */
 export const BLOCK_FREQS = { round: "Round", encounter: "Encounter" };
 export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll" };
@@ -318,7 +337,7 @@ const DEFAULTS = {
     riders: [], pool: "any", sub: "", tag: "", msg: { on: false, to: "owners", text: "" } }),
   modact: () => ({ mode: "mastery", targetBasic: "basicWeaponAttack", lineText: "", extraD: 0, extraDTier: 3, spendAp: 0, spendPer: "encounter", spendDice: "", spendTiers: [2, 3],
     markKind: "", fromAp: 1, toAp: 0, squares: 1, weapon: "fists", gl: "loses", prop: "nonthreatening", mprop: "projectile", mval: 3, spec: "", whenUse: "always", critical: "", effects: "" }),
-  limit: () => ({ noReactions: "", blockActions: { on: false, traits: [], basic: [], exceptBasic: [], freqs: [] }, blockDrag: false, moveDir: "", moveHow: "difficult", allTerrainDifficult: false, passCreatures: false, noCreatureDt: false, noConsumables: false, sees: false, origin: "" }),
+  limit: () => ({ chosen: false, noReactions: "", blockActions: { on: false, traits: [], basic: [], exceptBasic: [], freqs: [] }, blockDrag: false, moveDir: "", moveHow: "difficult", allTerrainDifficult: false, passCreatures: false, noCreatureDt: false, noConsumables: false, sees: false, origin: "" }),
   sense: () => ({ sight: "", perceiveShift: 0, shiftWho: "enemies", shiftExcludeOrigin: true, light: { on: false, bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 } }),
   aura: () => ({ size: "2", inside: insideDefault({ carry: { on: true, self: true } }), show: true, outline: "", fill: "" }),   // v0.0.327 (PACK ZONE): per-row Who
   core: () => ({ behavior: "lowPosture" }),
@@ -419,6 +438,9 @@ export function normRule(r) {
     x.critical = String(x.critical ?? ""); x.effects = String(x.effects ?? "");
   } else if (kind === "limit") {
     x.noReactions = ["", "all", "vsOrigin"].includes(x.noReactions) ? x.noReactions : "";
+    // the Scoundrel's Foundry pass (Chapter 8, Staggered (X)): what it blocks is chosen when it is applied (Reactions, a Frequency or a trait):
+    // createEffect fills it in with chosenBlock (the condition window's type, a card's x:)
+    x.chosen = !!x.chosen; if (x.chosenX) x.chosenX = String(x.chosenX); else delete x.chosenX;
     x.blockActions = {
       on: !!x.blockActions?.on,
       traits: [...new Set((x.blockActions?.traits ?? []).filter(known))],
@@ -920,6 +942,7 @@ export function sentence(rIn, ctx = {}) {
     }
     case "limit": {
       const parts = [];
+      if (r.chosen) parts.push("Can't use what it names, chosen when it is applied: Reactions, a Frequency or a trait");
       if (r.noReactions === "all") parts.push("Can't use Reactions");
       else if (r.noReactions === "vsOrigin") parts.push(`Can't use Reactions triggered by ⟦a:${who}⟧`);
       if (r.blockActions.on) {
@@ -1317,7 +1340,7 @@ export function isEmptyRule(rIn) {
   if (r.kind === "grant") return !(r.item || r.itemName || r.msg.on);
   if (r.kind === "value") return (r.stat === "resist" && !r.rwSub) || (r.stat === "guard" && !String(r.val ?? "").trim());
   if (r.kind === "aura") return !insideActive(r.inside);
-  if (r.kind === "limit") return !(r.noReactions || r.blockActions.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.passCreatures || r.noCreatureDt || r.noConsumables);
+  if (r.kind === "limit") return !(r.chosen || r.noReactions || r.blockActions.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.passCreatures || r.noCreatureDt || r.noConsumables);
   if (r.kind === "sense") return !(r.sight || r.perceiveShift || r.light.on);
   if (r.kind === "moment") return r.do === "grantEffect" && !r.fx && !r.fxName;
   return r.kind === "raw";
