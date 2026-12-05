@@ -55,7 +55,7 @@ export function cornerInLos(visionSource, mode, target, modeId = "") {
 // The modes of Foundry's sight that can make a token visible: Basic Sight (what the creature's vision reaches), Light Perception (anything in a lit area: this is the one
 // Global Illumination feeds) and See Invisibility. All of them must also be allowed by the rules.
 const SIGHT_MODES = ["basicSight", "lightPerception", "seeInvisibility"];
-let installed = [];
+let installed = [], warned = false;
 
 /** Each of Foundry's sight modes also asks the rules: what it shows as seen must be allowed by canSeeByRules. Returns the modes it was put on. */
 export function registerSightGate() {
@@ -72,9 +72,10 @@ export function registerSightGate() {
         if (!seen) {
           if (id === "seeInvisibility" || !target?.actor || !visionSource?.object) return seen;
           try {
-            if (typeof this?._canDetect === "function" && !this._canDetect(visionSource, target)) return false;
+            // v0.0.681 (the darkness audit): V14's _canDetect takes the level too; a failure is logged once, not silent
+            if (typeof this?._canDetect === "function" && !this._canDetect(visionSource, target, config?.level)) return false;
             return canSeeByRules(visionSource.object, target) && cornerInLos(visionSource, m, target, id);
-          } catch (e) { return seen; }
+          } catch (e) { if (!warned) { warned = true; console.warn("twod12 | the rules' sight check failed; Foundry's answer is kept", e); } return seen; }
         }
         try { return target?.actor ? canSeeByRules(visionSource?.object, target) : seen; } catch (e) { return seen; }
       };

@@ -26,6 +26,11 @@ export function levelFromDarkness(darkness) {
   return "dark";
 }
 
+/** v0.0.681: is the scene's Global Illumination switched off (Foundry then lights only the light sources)? */
+export const globalLightOff = (scene = globalThis.canvas?.scene) => (scene?.environment?.globalLight?.enabled ?? scene?.globalLight) === false;
+/** v0.0.681: the Darkness level above which Foundry turns Global Illumination off by itself, so the map goes dark where the rules' Darkness starts. */
+export const globalLightMax = () => Math.max(0, Math.min(1, 1 - setting("lightDarkBelow", 0.4)));
+
 /** The scene's own Darkness level (0 to 1). */
 export const sceneDarkness = () => canvas?.environment?.darknessLevel ?? canvas?.scene?.environment?.darknessLevel ?? canvas?.scene?.darkness ?? 0;
 
@@ -84,7 +89,9 @@ export function lightAt(p, elevation = 0) {
   try {
     for (const src of canvas.effects?.darknessSources ?? []) if (src?.active && inside(src, p)) return "dark";
   } catch (e) { /* no darkness sources */ }
-  let best = levelFromDarkness(darknessAt(p, elevation));   // the scene's Darkness, adjusted by the regions that adjust it
+  // v0.0.681 (Lucas on v0.0.679: "GI off doesn't work for anyone [...] it makes all black"; the audit): the map and the rules agree. With the scene's
+  // Global Illumination off, Foundry lights nothing but the light sources, so by the rules the scene's own light is Darkness too (was: GI was never read)
+  let best = globalLightOff() ? "dark" : levelFromDarkness(darknessAt(p, elevation));   // the scene's Darkness, adjusted by the regions that adjust it
   if (best === "bright") return best;
   try {
     const global = canvas.environment?.globalLightSource;

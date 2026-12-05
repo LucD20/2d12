@@ -1,0 +1,4 @@
+GI off: true | on: false | no scene: false | GI turns off past: 0.6
+lightAt reads it: true | new scenes set it: true
+order: basicSight, lightPerception, tremorsense, hearing | added range: Infinity | kept: true
+sight gate passes the level: true | logs a failure: true

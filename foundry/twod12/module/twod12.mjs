@@ -39,7 +39,7 @@ import { registerStatusPalette } from "./statuspal.mjs";   // v0.0.500: the stat
 import { registerTokenFx } from "./tokenfx.mjs";
 import { registerTokenHalo } from "./tokenhalo.mjs";   // v0.0.629: the condition icons as discs round the token (the setting conditionDiscs)   // v0.0.626: the token's condition icons (Lucas's mockup D with A)
 import { registerCondLine } from "./condline.mjs";   // v0.0.504: every token's conditions (v0.0.621: the "Show conditions" button, no longer Alt)
-import { registerLight } from "./light.mjs";
+import { registerLight, globalLightMax } from "./light.mjs";
 import { registerLightOverlay } from "./lightoverlay.mjs";
 import { CharacterData, NpcData, FolkData, ClassData, FeatureData, ActionData, WeaponData, EffectData, TalentData, ArmorData, GearData } from "./data.mjs";
 import { registerEffectHooks, setupPanel, wrapConditions, shadowedEffects, pendingSteps } from "./effects.mjs";
@@ -666,6 +666,8 @@ registerLightTool();   // the light level button of the lighting controls (befor
 // Scenes are made with Global Illumination on, unless the scene's data says otherwise.
 Hooks.on("preCreateScene", (scene, data) => {
   if (foundry.utils.getProperty(data, "environment.globalLight.enabled") === undefined) scene.updateSource({ "environment.globalLight.enabled": true });
+  // v0.0.681 (the darkness audit): it goes off by itself where the rules' Darkness starts (the Darkness slider past 1 - "Darkness below", 0.6)
+  if (foundry.utils.getProperty(data, "environment.globalLight.darkness.max") === undefined) scene.updateSource({ "environment.globalLight.darkness.max": globalLightMax() });
 });
 Hooks.once("ready", async () => {
   if (!game.user.isActiveGM) return;

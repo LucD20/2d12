@@ -127,6 +127,14 @@ export function giveHearing(actor) {
   } catch (e) { console.warn("twod12 | could not add Hearing", e); }
 }
 
+/** v0.0.681: a record of detection modes in order: the other modes as they were, then the ids (each kept if there, else the entry added). Pure. */
+export function orderModes(raw, ids, entry = { enabled: true, range: Infinity }) {
+  const out = {};
+  for (const [k, v] of Object.entries(raw ?? {})) if (!ids.includes(k)) out[k] = v;
+  for (const id of ids) out[id] = raw?.[id] ?? { id, ...entry };
+  return out;
+}
+
 /**
  * v0.0.319: every token has Hearing when Foundry prepares its data (nothing written to the world), whatever is stored: Foundry tests only the
  * modes a token lists, and NPC tokens had none (the book: "Every creature has Sight and Hearing").
@@ -141,13 +149,18 @@ export function hearingOnPrepare() {
     try {
       if (["character", "npc"].includes(this.actor?.type)) {
         // v0.0.677: the senses' modes too, put before Hearing (the first mode that detects gives the look: Tremorsense's waves before Hearing's)
-        for (const id of [...SENSE_MODES.map(m => m.id), MODE_ID]) {
-          const raw = this.detectionModes, w = withMode(raw, id);
-          if (!w.changed) continue;
-          if (Array.isArray(raw)) { const at = id === MODE_ID ? -1 : raw.findIndex(m => m?.id === MODE_ID); const e = w.value.at(-1); if (at < 0) raw.push(e); else raw.splice(at, 0, e); }
-          else if (raw && typeof raw === "object" && !raw.contents) raw[id] = w.value[id];
-          else this.detectionModes = w.value;
-        }
+        // v0.0.681 (the darkness audit): in memory a range is Infinity (Foundry's own prepared value; null only in the stored data), and on a record
+        // (V14) the order is rebuilt: Foundry's modes, the senses', then Hearing (was: Hearing could come first, so it gave the look)
+        const ids = [...SENSE_MODES.map(m => m.id), MODE_ID], entry = { enabled: true, range: Infinity };
+        const raw = this.detectionModes;
+        if (Array.isArray(raw)) {
+          for (const id of ids) {
+            const w = withMode(raw, id, entry);
+            if (!w.changed) continue;
+            const at = id === MODE_ID ? -1 : raw.findIndex(m => m?.id === MODE_ID); const e = w.value.at(-1); if (at < 0) raw.push(e); else raw.splice(at, 0, e);
+          }
+        } else if (raw && typeof raw === "object" && !raw.contents) this.detectionModes = orderModes(raw, ids, entry);
+        else for (const id of ids) { const w = withMode(this.detectionModes, id, entry); if (w.changed) this.detectionModes = w.value; }
       }
     } catch (e) { /* the stored modes stay */ }
     return r;

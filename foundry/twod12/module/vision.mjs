@@ -62,7 +62,7 @@ export function visionInfo() {
   };
   console.log("twod12 | vision " + JSON.stringify(info));
   ui.notifications.info(info.scene.globalLight
-    ? "Global Illumination is ON in this scene (new scenes start with it, v0.0.164): the map is lit, and the rules of Light still hide creatures in Darkness (the sight gate). game.twod12.globalLight(false) turns it off."
-    : "Global Illumination is off. Copy the console line that starts with \"twod12 | vision\" to see the vision of each token.");
+    ? "Global Illumination is ON in this scene: the map is lit up to the rules' Darkness (it goes off by itself when the Darkness slider passes 0.6, v0.0.681). game.twod12.globalLight(false) turns it off."
+    : "Global Illumination is off: by the rules the whole scene is Darkness but for its light sources, so only Dark Sight sees past them (v0.0.681). Copy the console line that starts with \"twod12 | vision\" to see the vision of each token.");
   return info;
 }

@@ -29,9 +29,9 @@ Expect: The window: Sight as three choices with a sentence under them, Hearing w
 
 ## Hiding
 
-### senses-look · v0.0.679 · A sense's look on the map
-Rev: 2
-Do: In a new world (an NPC's token has vision since v0.0.679; before, a GM who selected the Orc saw the whole map). In a new world with a dark scene (Global Illumination off, or a Darkness region), give the **Orc Warrior** three senses on its Senses: Tremorsense 6 (Gives Clear, Needs Same ground), Heat Sense 4 (Gives Obscured, Needs Heat), Blindsense 2 (Gives Hidden, Needs Nothing). Put **Durgan (level 1)** in the dark 5 squares from it, then 3, then next to it; look from the Orc's view each time (select the Orc as the GM with token vision on). Then set Durgan's movement to Fly.
+### senses-look · v0.0.681 · A sense's look on the map
+Rev: 3
+Do: In a new world, make a dark scene: drag the scene's Darkness slider past 0.6 (Global Illumination now turns off by itself there, v0.0.681), or place a Darkness region. Give **Durgan (level 1)** Dark Sight and leave **Sylwen (level 1)** with plain Sight; select each in turn: Sylwen sees nothing but lit areas, Durgan sees the scene. Then give the **Orc Warrior** three senses on its Senses: Tremorsense 6 (Gives Clear, Needs Same ground), Heat Sense 4 (Gives Obscured, Needs Heat), Blindsense 2 (Gives Hidden, Needs Nothing). Put **Durgan (level 1)** in the dark 5 squares from it, then 3, then next to it; look from the Orc's view each time (select the Orc as the GM with token vision on). Then set Durgan's movement to Fly.
 Expect: At 5 squares Durgan shows as pink waves (Tremorsense); at 3 and next to it still the pink waves (the first sense that reaches him gives the look). Flying, the waves go (only Hearing's white ripple, in a combat). With only the Heat Sense on the Orc, Durgan glows orange within 4 squares; with only Blindsense, a pale blue outline within 2. A creature the Orc sees by light shows plain.
 
 ## The HUD
