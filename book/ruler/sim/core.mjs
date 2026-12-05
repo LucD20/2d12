@@ -9,7 +9,7 @@ export const FT = await import(new URL("./tables.mjs", import.meta.url).href);
 export const TW = FT.TW;
 export const RR = await import(new URL("../../../foundry/twod12/module/roundrules.mjs", import.meta.url).href);   // SIM-1: the rules of a round, the system's own (v0.0.365)
 export const GD = await import(new URL("../../../foundry/twod12/module/guard.mjs", import.meta.url).href);   // the catch-up: the unused AP's Guard by Stage (guardPerAP), the system's own
-export const DM = await import(new URL("../../../foundry/twod12/module/data.mjs", import.meta.url).href);   // the catch-up: the NPC Modifier ratings (npcModRatings, npcModValue), the system's own
+export const DM = await import(new URL("../../../foundry/twod12/module/data.mjs", import.meta.url).href);   // the catch-up: the NPC Modifier ratings (npcModRatings, npcModValue), the system's own (v0.0.665: npcModRatings is the frozen copy's, tables.mjs)
 export const BT = await import(new URL("../bestiary-today.mjs", import.meta.url).href);   // pack R-bestiary: the pre-R tables (RULES.bestiary "today")
 export const bHm = (...a) => (RULES.bestiary === "r" ? FT.npcHm : BT.npcHm)(...a); export const bDmg = (...a) => (RULES.bestiary === "r" ? FT.npcDamage : BT.npcDamage)(...a);   // "r": the frozen copy (tables.mjs) of config.mjs's
 export const MP = await import(new URL("../map.mjs", import.meta.url).href);   // the map model (pack E2)
@@ -196,7 +196,7 @@ export function npcOf(role, rating = "medium", level = 1, opts = {}) {
   // The catch-up: an NPC's Modifiers are ratings of its role's table (the Bestiary, Attributes and Modifiers; the system's npcModRatings / npcModValue):
   // by default the lead one Medium and the other Low (a Standard's Medium too); a `power` NPC leads with Power. fights.txt: `wmod-high`, `pmod-low`.
   // `mod` is the Modifier of its Basic attack (Weapon; Power for a `power` NPC). Before: ceil(Body / 2 + 1), the same numbers at the defaults.
-  const mr = DM.npcModRatings({ role, modLead: opts.power ? "power" : "weapon", ratings: { wmod: opts.wmod ?? "", pmod: opts.pmod ?? "" } });
+  const mr = FT.npcModRatings({ role, modLead: opts.power ? "power" : "weapon", ratings: { wmod: opts.wmod ?? "", pmod: opts.pmod ?? "" } });
   const weaponMod = FT.npcModValue(role, mr.weapon), powerMod = FT.npcModValue(role, mr.power), mod = opts.power ? powerMod : weaponMod;
   const kit = RULES.npcSpecials ? npcKit(role) : undefined;
   return { role, rating, name: opts.name ?? r.label, pool: hp(body) + hp(mind), ad: Math.max(TW.defenseBase, r.defense), wd: Math.max(TW.defenseBase, r.defense), mod, weaponMod, powerMod, modRatings: mr, ...(kit ? { kit } : {}),

@@ -44,7 +44,7 @@
    },
    {
     "label": "Special",
-    "text": "If the target is Daunted, you also make an Appeal or Instinct Check against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted."
+    "text": "If the target is Daunted, you also make an Appeal or Instinct roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted."
    }
   ],
   "blocks": [],
@@ -90,7 +90,7 @@
   "body": [
    {
     "label": "Special",
-    "text": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its Assess DC is 13, or 16 if it is marked rare."
+    "text": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its DC is the one the Assess line gives that skill (13, or 16 where it is rare); with no skill, 13, or 16 if it is marked rare. With several skills, you choose one."
    },
    {
     "label": "Check",
@@ -427,6 +427,7 @@
    "fire",
    "focus",
    "innate",
+   "magical",
    "sorcerer",
    "spell"
   ],
@@ -507,7 +508,7 @@
     "text": "You are Immobilized."
    },
    {
-    "label": "Check",
+    "label": "Roll",
     "text": "Body or Instinct vs. Action DC"
    },
    {
@@ -604,6 +605,7 @@
    "evocation",
    "fire",
    "focus",
+   "magical",
    "spell"
   ],
   "cost": "2 or 3 AP",
@@ -677,7 +679,7 @@
    },
    {
     "label": "Effect",
-    "text": "Advance in a [[Straight Line|straight line]] toward the target, at least 3 squares and up to your Speed, and stop on the first square from which the target is within the melee Range of the Melee weapon you attack with (a [[Thrown]] weapon used in hand). You can't Charge through Difficult Terrain (an ally's space is Difficult Terrain) or an enemy's space, even if you have movement left: the Charge ends in the last **empty** square where the line is legal. At the end of your movement, make a Basic Attack (1A) with 1 Boon against the target, with that weapon."
+    "text": "Advance in a [[Straight Line|straight line]] toward the target, at least 3 squares and up to your Speed, and stop on the first square from which the target is within the melee Range of the Melee weapon you attack with (a [[Thrown]] weapon used in hand). You can't Charge through Difficult Terrain (an ally's space is Difficult Terrain) or an enemy's space, even if you have movement left: the Charge ends in the last **empty** square where the line is legal. At the end of your movement, make a Basic Attack with 1 Boon against the target, with that weapon."
    }
   ],
   "blocks": [],
@@ -793,6 +795,7 @@
    "evocation",
    "fire",
    "focus",
+   "magical",
    "move",
    "spell"
   ],
@@ -2001,6 +2004,7 @@
    "evocation",
    "fire",
    "focus",
+   "magical",
    "spell"
   ],
   "cost": "1 AP",
@@ -2193,7 +2197,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "You Evade 1, and before or after it you use the Interact or Reload Action (1A)."
+      "text": "You Evade 1, and before or after it you use the Interact or Reload Action."
      }
     ],
     "foundry": {
@@ -2310,7 +2314,7 @@
    },
    {
     "label": "Effect",
-    "text": "The goblin uses Jeer (1A) against the target."
+    "text": "The goblin uses Jeer against the target."
    }
   ],
   "blocks": [],
@@ -2677,6 +2681,7 @@
    "fire",
    "focus",
    "innate",
+   "magical",
    "sorcerer",
    "spell"
   ],
@@ -3758,7 +3763,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens it can spend 1R to make a Basic Attack (1A) against it."
+    "text": "Once a round, when you get a Tier 3 with a [Ranged, Strike] Action against a creature, one ally who threatens it can spend 1R to make a Basic Attack against it."
    }
   ],
   "blocks": [],
@@ -4006,11 +4011,11 @@
      },
      {
       "label": "Critical",
-      "text": "You make a [Projectile, Ranged] [[Basic Attack]] (1A)."
+      "text": "You make a [Projectile, Ranged] [[Basic Attack]]."
      }
     ],
     "foundry": {
-     "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack] (1A)."
+     "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack]."
     }
    },
    {
@@ -4026,7 +4031,7 @@
      }
     ],
     "foundry": {
-     "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack] (1A).",
+     "critical": "You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack].",
      "tiers": [
       "[V] 1d6! + [Mod]; Hindered (EoT)",
       "[V] 3[W] + [Mod]; Hindered (EoT)",
@@ -4278,11 +4283,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "You Reload the weapon. Then you can Regrip (1A) to hold the weapon with two hands, or the ally can."
+    "text": "You Reload the weapon. Then you can Regrip to hold the weapon with two hands, or the ally can."
    },
    {
     "label": "Tier 3",
-    "text": "You Reload the weapon and its wielder can Evade 1. Then you can Regrip (1A) to hold the weapon with two hands, or the ally can."
+    "text": "You Reload the weapon and its wielder can Evade 1. Then you can Regrip to hold the weapon with two hands, or the ally can."
    }
   ],
   "blocks": [],
@@ -5047,7 +5052,7 @@
    },
    {
     "label": "Effect",
-    "text": "You Evade 1. Then you can use [[Interact]] (1A) to swap the weapon you hold for another you carry."
+    "text": "You Evade 1. Then you can use [[Interact]] to swap the weapon you hold for another you carry."
    }
   ],
   "blocks": [],
@@ -6015,7 +6020,7 @@
    },
    {
     "label": "Special",
-    "text": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way costs 1 square. Before you move, make an Appeal or Instinct Check against the same Attribute's DC of the creatures whose spaces your path crosses (the highest), with 1 Bane for each creature beyond the first: on a Tier 1 you stop in the last square before the first enemy's space and your movement ends; on a Tier 2 or 3 you pass. Passing diagonally between two enemies corner to corner counts as crossing one creature: the higher of their DCs, no Bane for the second."
+    "text": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way costs 1 square. Before you move, make an Appeal or Instinct roll against the same Attribute's DC of the creatures whose spaces your path crosses (the highest), with 1 Bane for each creature beyond the first: on a Tier 1 you stop in the last square before the first enemy's space and your movement ends; on a Tier 2 or 3 you pass. Passing diagonally between two enemies corner to corner counts as crossing one creature: the higher of their DCs, no Bane for the second."
    }
   ],
   "blocks": [

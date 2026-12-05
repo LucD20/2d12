@@ -17,6 +17,7 @@
     "evocation",
     "fire",
     "focus",
+    "magical",
     "spell"
    ],
    "distance": "6 / 12 / 18 sq.",
@@ -72,6 +73,7 @@
     "evocation",
     "fire",
     "focus",
+    "magical",
     "spell"
    ],
    "distance": "6 sq.",
@@ -146,6 +148,7 @@
     "evocation",
     "fire",
     "focus",
+    "magical",
     "move",
     "spell"
    ],

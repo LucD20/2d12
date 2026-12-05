@@ -32,6 +32,9 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
   5. **Winded sits close to Exhausted** in fiction (both tiredness), but they don't overlap: Exhausted is long (Resolve, 12-hour Saves), Winded a fight's. Keep.
   6. **Overlaps by design, kept:** Dazed and Slowed (AP now or at the next regain, already written side by side); Pressed N and Taunted N (both Banes on your attacks: Pressed on every [Strike], at most 2 as Pressure; Taunted only away from its source, unnamed: together up to 4); Riled's Boons are a Vulnerable narrowed to Mind and Appeal.
 - [x] **Left out (Lucas):** a cost on acting, Draw Steel's Bleeding ("it kinda overlaps" Lingering); healing lowered or blocked ("better leave it out").
+## ASSESS: A DC FOR EACH SKILL (Lucas, 2026-12-04, the checklist on v0.0.670: "Knowledge should be DC per skill.")
+
+- [x] **(the book, 2026-12-04: Chapter 14's Assess line, the Assess card; Foundry v0.0.671)** Each skill on a creature's Assess line has its own DC (13, or 16 where the creature is rare or strange to that skill: "Survival DC 13, Arcana DC 16"); with no skill, Mind or Instinct against 13 (16 if rare). With several skills, the user chooses one (Foundry takes the best chance by default).
 
 ## A REACTION TO YOUR OWN FALL IS AN INTERRUPT (Lucas, 2026-12-03, the checklist on v0.0.638: "dying flare has to be an interrupt, otherwise it dies before it cant use actions, a dead creature cant use actions at all"; the book and Foundry v0.0.639)
 - [x] **(the book: Chapter 2, Reactions, "Your own fall" and Lonny's example; Chapter 14, Dying Flare "Interrupt: the wisp's damage would reach its Health Pool"; Foundry v0.0.639, the wisp's card on the moment `selfDown`)** A creature that is dead or Unconscious can't use Actions, Reactions included, so a Reaction to its own fall is an Interrupt: it happens while the creature still stands, then the damage lands and it goes Down. Reverses 2026-11-27's "Trigger: the wisp's damage reaches its Health Pool".
@@ -48,17 +51,17 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## THE MAGICAL TRAIT ON EVERY SPELL CARD (Lucas, 2026-12-04: "magic trait: Yes", to Claude's proposal from the audit, R-074: write [Magical] on every spell card, with Foundry, plus a build check)
 
-- [ ] Every spell card writes [Magical] in its traits (`book/cards/stage0/spells.json`, the Sorcerer's), and `build_rules.py` fails a [Spell] card without it. Then Chapter 7's "counts as having the Magical trait, whether or not its card writes it" becomes "every spell card writes it". With Foundry (`foundry/foundry-backlog.md`, same name).
+- [x] **(v0.0.668: the five cards, Chapter 7 reworded, the build's check in `rules_tools.py report_cards`, Foundry's t440)** Every spell card writes [Magical] in its traits (`book/cards/stage0/spells.json`, the Sorcerer's), and `build_rules.py` fails a [Spell] card without it. Then Chapter 7's "counts as having the Magical trait, whether or not its card writes it" becomes "every spell card writes it". With Foundry (`foundry/foundry-backlog.md`, same name).
 
 ## LINKED ACTIONS' NOTATION (Lucas, 2026-12-04, in the Folk review: "it should only need to include the xAP when the action has multiple uses of the action. Change this in the book.")
 
 - [x] **(the book, 2026-12-04)** Chapter 2 "Linked Actions": the AP is written only for an Action with more than one Version ("Seek (1A)", "(1A/2A)"); one Version, its name alone. Updated: Chapter 1's notation table, the Linked Actions example, Chapter 3 (threatens, Advance), Chapter 4 (waking), the glossary (Linked Action, Threatens), the Goblin Shriek, Quick Study. Basic Actions with more than one Version: Crawl, Evade, Haul, Relocate, Shove, Steel Yourself, Trip, Tumble, Seek.
-- [ ] The cards still write "(1A)" on one-Version Linked Actions: `cards/basic-actions.json` (Charge's "Basic Attack (1A) with 1 Boon", Reload's "Regrip (1A)"), `cards/stage0/archer.json` (Basic Attack, Interact), `cards/stage0/bestiary.json` (Jeer). With Foundry (t260 parity; Foundry's labels): `foundry/foundry-backlog.md`, "LINKED ACTIONS' NOTATION".
+- [x] **(v0.0.667, with Chapter 1's [Ranged] example and Chapter 2's required Linked Action example)** The cards still write "(1A)" on one-Version Linked Actions: `cards/basic-actions.json` (Charge's "Basic Attack (1A) with 1 Boon", Reload's "Regrip (1A)"), `cards/stage0/archer.json` (Basic Attack, Interact), `cards/stage0/bestiary.json` (Jeer). With Foundry (t260 parity; Foundry's labels): `foundry/foundry-backlog.md`, "LINKED ACTIONS' NOTATION".
 
 ## SENSES: RULES EVERY SENSE FOLLOWS, AND SLEEPING (Lucas, 2026-12-03, in the Folk pass: "3, with the sleeper line, NPCs follow it too", "Yes, write it all"; the record: `folk-design.md`, Stone-Sense)
 
 - [x] **(the book, 2026-12-03: Chapter 3 "Rules Every Sense Follows", Tremorsense and the Cave Worm example; Chapter 4 Sleep and Unconscious; the Glossary)** A sense is written in full where it is granted; a sense never ends Hide (only Sight does; use Seek); your ground (flying, climbing, swimming, carried: off it; another floor is another ground); walls; an Unconscious creature perceives nothing, and a sleeping creature is Unconscious (a quiet watch isn't sleeping; it wakes when damaged, shaken or at a loud noise).
-- [ ] **Foundry** (`foundry/foundry-backlog.md`, "SENSES AND SLEEPING").
+- [x] **(v0.0.669)** **Foundry** (`foundry/foundry-backlog.md`, "SENSES AND SLEEPING").
 
 ## THE SKILLS' DESCRIPTIONS (Lucas, 2026-12-03: "for later, when chapters are actually being written to be read by others")
 
@@ -67,7 +70,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## BREAK FREE, TUMBLE AND AID ROLL AS ATTRIBUTE ACTIONS (Lucas, 2026-12-03: "Should we make break free a Attribute action? I believe we should", then "Yes, write it for all three")
 
 - [x] **(the book, 2026-12-03: Chapter 1's Rolls table, Chapter 5's Stage Increases, the Glossary's Grabbed, Immobilized and Action DC, a note in Chapter 6)** A roll a card makes with an Attribute is an Attribute Action roll, even inside an Action (Break Free, Tumble, Aid's roll against Daunted), so it counts Stage increases; a Check is what the GM or a rule calls for (climbing, recalling, Initiative, the Wound rolls) or a card that names a skill ("Medicine Check"). Why: Break Free and Aid roll against an Action DC and Tumble against Attribute DCs, which grow by Stage; as Checks they would fall behind.
-- [ ] **The three cards' words** ("Check" on Break Free's line, "make an Appeal or Instinct Check" on Tumble and Aid) change with Foundry: `foundry/foundry-backlog.md`, "BREAK FREE, TUMBLE AND AID".
+- [x] **(v0.0.670: Break Free's line "Roll: Body or Instinct vs. Action DC", Tumble and Aid "make an Appeal or Instinct roll"; Chapter 6's note removed)** **The three cards' words** ("Check" on Break Free's line, "make an Appeal or Instinct Check" on Tumble and Aid) change with Foundry: `foundry/foundry-backlog.md`, "BREAK FREE, TUMBLE AND AID".
 
 ## STAGE INCREASES (2026-12-03; Lucas, 2026-12-03: on the Save gap (the Arms and Power Modifiers grow, so Save DCs go 13 to 15, while Attributes never grow): "maybe we can give Save increases per Stage?"; "it must be a choice: You get, for example, a +1 on Stage 1 to two attribute"; "I think A is alright. You can be a specialist or a generalist"; the Attribute DC is 11 + the same number ("save is the defense"); then, on Shove never above +2 ("players wont enjoy always using abilities at a maximum of +2"), and skills or a Shove modifier rejected ("shoving at +6 is too much"; "the sheet fill with modifiers"), Claude proposed that the increases count on Attribute Actions too: "Perfect idea. Write it")
 

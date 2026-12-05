@@ -35,6 +35,14 @@ export function hears(observer, target) {
   return makesNoise(target) && tokenDistance(observer, target) <= hearingRange(observer.actor) && !thickWallBetween(observer, target);
 }
 
+/* ---- v0.0.669 (book, Chapter 3, "Rules Every Sense Follows": "A creature is on your ground when it stands, crawls or lies on the same ground or
+   floor as you. A creature that flies, climbs, swims or is carried by something else isn't on your ground, and a floor above or below you is another
+   ground"). A token's elevation is its floor; its movement action (Foundry's Fly, Climb, Swim) says it is off the ground. Carried: by the GM. */
+const OFF_GROUND = new Set(["fly", "climb", "swim"]);
+/** Pure: two creatures on the same ground? a, b: { elevation, movement } (groundOf). */
+export const onSameGround = (a = {}, b = {}) => (Number(a.elevation) || 0) === (Number(b.elevation) || 0) && !OFF_GROUND.has(a.movement) && !OFF_GROUND.has(b.movement);
+export const groundOf = tok => ({ elevation: tok?.document?.elevation ?? 0, movement: tok?.document?.movementAction ?? "walk" });
+
 /* ---- v0.0.525 (the cleanup audit, B3-077; book, Chapter 3, Senses: "A thick wall is a wall at least 1 square thick. A thick wall usually blocks
    Hearing and Tremorsense; the GM can rule otherwise"). A wall drawn in Foundry has no thickness, so the GM marks a thick one: the Wall settings'
    "Thick wall (2d12)" checkbox (the flag twod12.thick, as a Tile's "Solid (2d12)"). Foundry's own Sound restriction is not used: every new wall
@@ -81,6 +89,8 @@ export function registerSenses() {
       static getDetectionFilter() { return this._detectionFilter ??= Outline.create({ outlineColor: [1, 1, 1, 1], knockout: true, wave: true }); }
       _canDetect(visionSource, target) {
         // v0.0.315 (Lucas): a Blinded creature still hears (the ripple stays); only its Sight is gone
+        // v0.0.669 (book, Chapter 4, Unconscious: "an Unconscious creature perceives nothing"; a sleeping creature is Unconscious): nor does it hear
+        if (visionSource?.object?.actor?.statuses?.has?.("unconscious")) return false;
         const actor = target?.document?.actor ?? target?.actor;
         if (actor?.statuses?.has?.("unsensed")) return false;   // nobody perceives it: not even by its noise
         // v0.0.514 (Lucas on v0.0.513: "Kaela unsensed vs the goblin still allow the goblin to see the ripples"): Unsensed to this viewer from Hide
@@ -88,7 +98,7 @@ export function registerSenses() {
         if (actor?.statuses?.has?.("hidden")) return true;   // the GM's Hidden status
         // v0.0.530 (Lucas on v0.0.529, ox-pointout: "Blinded in Foundry is not even showing the ripples so cant target tokens"): a creature an ally
         // pointed out is Hidden to this viewer (perceive), out of Hearing's range or not, so it shows as the ripple and can be targeted
-        if (pointedOutHolds(actor?.getFlag?.("twod12", "pointedOut")?.[visionSource?.object?.document?.id ?? visionSource?.object?.id])) return true;
+        if (pointedOutHolds(actor?.getFlag?.("twod12", "pointedOut")?.[visionSource?.object?.document?.id ?? visionSource?.object?.id], pointedOutNow(visionSource?.object, target))) return true;
         return !!visionSource?.object && !!target && visionSource.object !== target && hears(visionSource.object, target);   // a creature in combat within range
       }
     }
@@ -161,8 +171,31 @@ export function perceptionOf(actor) {
 
 const RANK = { unsensed: 0, hidden: 1, obscured: 2, clear: 3 };
 /** v0.0.525 (B2-030): a Point Out kept for one observer ({ x, y }: where the target was) holds while the target is still there (pure). */
-// v0.0.526 (Lucas, 2026-11-26; book, Chapter 3, Hiding): what Point Out gives lasts until the target uses Hide again (hide.mjs applyHide clears it); it no longer ends when the target leaves its square
-export const pointedOutHolds = entry => !!entry;
+// v0.0.666 (Lucas, 2026-12-04; book, Chapter 3, "Finding a hidden creature"): a target Unsensed for another reason is Hidden to the ally "until the
+// target leaves its square, uses Hide, or becomes Unsensed to it again through a newer effect". entry: { x, y, fx } kept by hide.mjs pointOut (fx: the
+// Unsensed effects there were then, unsensingFx); now: { x, y, fx } today. Hide clears the flag (hide.mjs applyHide). Pure.
+export function pointedOutHolds(entry, now = null) {
+  if (!entry) return false;
+  if (!now) return true;
+  if (entry.x != null && (Number(now.x) !== Number(entry.x) || Number(now.y) !== Number(entry.y))) return false;
+  const had = new Set(entry.fx ?? []);
+  return !(now.fx ?? []).some(id => !had.has(id));
+}
+const BLIND_IDS = () => ["blinded", CONFIG.specialStatusEffects?.BLIND ?? "blind"];
+/** The effects that make the target Unsensed to this observer: on the target, an effect with the Unsensed status; on the observer, one that Blinds it
+ *  (the Blinded status or a sense rule with no Sight). Ids "<actor id>.<effect id>". */
+export function unsensingFx(observerActor, targetActor) {
+  const out = [];
+  for (const e of targetActor?.effects ?? []) if (!e.disabled && e.statuses?.has?.("unsensed")) out.push(`${targetActor.id}.${e.id}`);
+  for (const e of observerActor?.effects ?? []) {
+    if (e.disabled) continue;
+    const blinds = BLIND_IDS().some(s => e.statuses?.has?.(s)) || (e.system?.rules ?? []).some(r => r?.kind === "sense" && r.sight === "none");
+    if (blinds) out.push(`${observerActor.id}.${e.id}`);
+  }
+  return out;
+}
+/** Where the target stands and the Unsensed effects now (pointedOutHolds' now). */
+export const pointedOutNow = (observerTok, targetTok) => ({ x: targetTok?.document?.x, y: targetTok?.document?.y, fx: unsensingFx(observerTok?.actor, targetTok?.actor ?? targetTok?.document?.actor) });
 /**
  * v0.0.410 (pack F2; book, Senses: the two questions): what you gain from how the target perceives you ("boon": 1 Field Boon, "favored", or "").
  * Only when it perceives you worse than you perceive it, and never against a creature that is Hidden (or Unsensed) to you. seen: how you perceive
@@ -222,7 +255,7 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
     for (const s of os.list ?? []) {
       if (!s?.name || !RANK[s.gives] || dist > (Number(s.range) || 0)) continue;
       if (s.needs === "heat" && t?.system?.senses?.noHeat) continue;
-      if (s.needs === "ground" && (observer.document?.elevation ?? 0) !== (target.document?.elevation ?? 0)) continue;
+      if (s.needs === "ground" && !onSameGround(groundOf(observer), groundOf(target))) continue;   // v0.0.669: "your ground" (Rules Every Sense Follows)
       if (s.needs === "ground" && thickWallBetween(observer, target)) continue;   // v0.0.525 (B3-077): Tremorsense, no thick wall between
       options.push([s.gives, `${s.name} (${s.range} sq.)`]);
     }
@@ -230,7 +263,7 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
   let best = options.reduce((a, c) => (!a || RANK[c[0]] > RANK[a[0]] ? c : a), null) ?? ["unsensed", "no sense reaches it"];
   // v0.0.525 (the cleanup audit, B2-030; book, Point Out: "Unsensed becomes Hidden, whatever the reason"): an ally's Point Out makes this observer
   // perceive the target as Hidden at least, while the target stays in the square it was pointed out in (hide.mjs pointOut)
-  if (observer?.document?.id && target?.document && RANK[best[0]] < RANK.hidden && pointedOutHolds(t?.getFlag?.("twod12", "pointedOut")?.[observer.document.id])) best = ["hidden", "Point Out"];
+  if (observer?.document?.id && target?.document && RANK[best[0]] < RANK.hidden && pointedOutHolds(t?.getFlag?.("twod12", "pointedOut")?.[observer.document.id], pointedOutNow(observer, target))) best = ["hidden", "Point Out"];
   // General sense rule: perception shift on the target (e.g. -1 = perceived one step better, +1 = one step worse), filtered by observer side & optional excludeOrigin
   if (t && observer?.document && target?.document) {
     const sameSide = Number(observer.document.disposition) === Number(target.document.disposition);

@@ -46,11 +46,13 @@ export function registerTheme() {
  * carries the Interface's theme itself (read from the class Foundry puts on <body>, or the browser's when there is none). A popped-out message
  * stays as Foundry draws it (light).
  */
-export function interfaceTheme(body = globalThis.document?.body, prefersLight = () => !!globalThis.matchMedia?.("(prefers-color-scheme: light)")?.matches) {
+// v0.0.671 (Lucas on v0.0.670: "Still opening the PCs sheet in light mode"): with no theme class on <body> (Foundry's Interface on Default), the
+// theme is dark (the system's direction: dark by default), no longer the browser's preference, which made the sheets light on a light OS while
+// Foundry drew its own interface dark. prefersLight is kept for old callers and ignored.
+export function interfaceTheme(body = globalThis.document?.body, _prefersLight = null) {
   const c = body?.classList;
   if (c?.contains("theme-light")) return "light";
-  if (c?.contains("theme-dark")) return "dark";
-  return prefersLight() ? "light" : "dark";
+  return "dark";
 }
 // v0.0.597 (playtest 20, 4-triggered.png: a white "Triggered" line in dark mode): the Reaction chain is written after a card, outside it
 // (moment.mjs attachReactionChain), so it carries the Interface's theme itself, as the cards do

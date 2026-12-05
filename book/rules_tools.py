@@ -185,6 +185,9 @@ def report_cards(cards, placed, problems, parsed):
     for name in sorted(aside - set(cards) - set(aside_cards)): out.append(f'cards/set-aside.txt: no card is named "{name}"')
     for name in sorted(aside & placed): out.append(f'cards/set-aside.txt: "{name}" is set aside but a chapter places it')
     for name, c in cards.items():
+        # 2026-12-04 (Lucas, "magic trait: Yes"; Chapter 7, Keywords): every spell card writes [Magical]
+        tr = [str(t).lower() for t in c.get('traits') or []]
+        if 'spell' in tr and 'magical' not in tr: out.append(f'{c.get("_file", "cards")}: the spell card "{name}" doesn\'t write [Magical] (every spell card writes it)')
         if c.get('book') is False or name in aside: continue
         if name not in placed: out.append(f'{c["_file"]}: the card "{name}" is placed in no chapter (write @@CARD:{name}@@ where it goes)')
     for fn, d in parsed.items():

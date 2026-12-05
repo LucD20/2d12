@@ -23,6 +23,36 @@ differ):
 
 ## Characters and sheets
 
+### kaela-spells · v0.0.671 · Kaela's spells are her picks
+Rev: 1
+Do: In a new world, open **Kaela**'s sheet and her class window (the Sorcerer's level 1 Spells).
+Expect: Fire Bolt and Cinder Stride are her two spell picks (Cinder Stride among the Sorcerer's spells, beside Fire Bolt and Burning Ground); no extra Action outside the class.
+
+### sheet-dark · v0.0.671 · The sheets open dark
+Rev: 1
+Do: With Foundry's Interface and Applications color schemes both on Default, open **Aveline**'s sheet and the **Orc Warrior**'s; then set Applications to Light and open them again.
+Expect: On Default both open dark; on Light both open light. If one still opens light on Default, run `await game.twod12.themeInfo()` in the console and paste what it prints.
+
+### npc-power · v0.0.671 · An NPC shows Power beside Arms
+Rev: 1
+Do: Open the **Orc Warrior**'s sheet (its main tab).
+Expect: The Modifiers at the top show Arms +2 and Power +2, each with its DC.
+
+### npc-builder · v0.0.671 · The NPC Builder, remade
+Rev: 2
+Do: Open the **Orc Warrior** (from the compendium, in a new world) and go to its Builder tab. Click Health High, then type Health 56, then type Vigor 40; click Damage High, then Low; type the name "Orc Brute" in the Builder's name field, then Vigor 30; click the four rank buttons in turn (Elite, Grunt, Minion, Standard); type a CV of 130, then press "Computed N"; type Body 5 and Speed 9.
+Expect: The window widens to about 920 (no more), the form beside the stat block. Health High fills 63 (39 / 24, the split kept) and lights High; 56 lights no cell and the CV column shows +6%; Vigor 40 makes the total 61. Damage High: the CV column +12% and the CV goes up; Low: −12%. The name stays "Orc Brute" after every later change (never "Orc Brute,Orc Brute"). Elite: Health on a preset keeps its rating, one of your own scales; Minion: a Ticks row, no Health presets; the CV follows each time. A typed CV stays until "Computed N"; Body 5 and Speed 9 are kept, with a small note under the Attributes. The stat block follows every change.
+
+### npc-builder-2 · v0.0.671 · The Builder's lists and Knowledge
+Rev: 2
+Do: On the **Grave Wisp**'s Builder tab: add a Resistance Fire 5 with the add line, remove it with its cross; add the Tag Undead; press "+ Add" and choose A new Reaction; press Open on Pass Through, then the cross on the new Reaction; click Common knowledge's edit button and write a second line in bold; add the skill Arcana to Assess and set its DC to 16.
+Expect: The Immunity / Resistance / Weakness add line is one line (type, number, the three buttons). Each change saves and shows on the stat block at once. "+ Add" opens the system's pick window and the new card's sheet; Open opens Pass Through's sheet; the cross deletes the Reaction. Common knowledge shows formatted. Each Assess skill has its own DC field; the stat block reads "Religion DC 13, Arcana DC 16 · with Mind or Instinct".
+
+### creation-window · v0.0.664 · The character creation window
+Rev: 1
+Do: In the Actors directory, press the New character button (no PC needed: it makes a new one). Make **Durgan** again: Dwarf, Stone Blood; Paladin, Body and Mind, Vigor high, "Arms +1, Power +2", Right; Binding Light and Shield of Faith; Medicine 2, Craft 1, Strong Back, the subjects "Stonework and mines" and "Dwarven clans"; name him on the Summary; Create. Then open the window again and press Quick build on the first step.
+Expect: The window as the mockup (dark and light): the step line shows each step's choices, the numbers line follows every click (Body +2, Mind +2, Appeal −1, Instinct +1, Vigor 33, Resolve 17, Speed 4, Arms +1, Power +2), the footer names what is missing and Create is off until all is chosen. Created: a sheet equal to **Durgan (level 1)**'s for Attributes, Health 33 / 17, Rally 7, Speed 4, Modifiers, the Paladin's Features, both Hallmarks, Stone Blood, the Skills tab and Strong Back. Quick build fills every choice but the subjects and the name.
+
 ### skill-talents · v0.0.663 · The Skill Talents
 Rev: 1
 Do: Open **Durgan (level 1)**, the Skills tab, then the Build tab; then open **Sylwen (level 1)**'s Skills tab and click the card's name or open the Talent from the Build tab.
@@ -75,11 +105,26 @@ Expect: The compendium holds the Dwarf, the Elf and the Human; nowhere does a sh
 
 ## Hiding
 
+### senses-ground · v0.0.669 · Tremorsense only on your ground; Unconscious hears nothing
+Rev: 1
+Do: In a new world, give the **Orc Warrior** a sense on its Senses (Tremorsense, 6, Gives Clear, Needs ground) and put it in Darkness 4 squares from **Durgan**; with Durgan selected, set his movement to Fly (the token's movement action), then back to Walk; then give the Orc the Unconscious status and look from the Orc's view.
+Expect: Walking, the Orc perceives Durgan Clear by Tremorsense; flying, only by Hearing (Hidden). Unconscious, the Orc perceives nothing: no ripple for Durgan from the Orc's view.
+
+### pointout-ends · v0.0.666 · What Point Out gave ends when the target moves
+Rev: 1
+Do: In a new world, put **Sylwen** and **Durgan** on the map with an **Orc Warrior** in Darkness 6 squares from them (Sylwen perceives it, Durgan doesn't: give Durgan the Blinded status if they both see it). As Sylwen, use Point Out on the Orc for Durgan (Tier 2). Then give Durgan the Blinded status (if he didn't have it) and check Durgan's view; remove it, Point Out again, then move the Orc one square.
+Expect: After Point Out, Durgan perceives the Orc as Hidden (the ripple; a "Pointed out" row in the Orc's Hiding entry). A Blinded status added after it ends it (Durgan no longer has the ripple from Point Out). After the second Point Out, the Orc's move ends it too: the "Pointed out" row is gone.
+
 ## The HUD
 
 ## Starting a combat
 
 ## The roll dialog
+
+### attr-rolls · v0.0.670 · Break Free, Tumble and Aid roll as Attribute Actions
+Rev: 1
+Do: In a new world, give **Aveline** the Immobilized status and use Break Free; with **Sylwen**, target an **Orc Warrior** and use Tumble (1 AP); with Aveline, use Shove on the Orc.
+Expect: Break Free's card reads "Roll: Body or Instinct vs. Action DC" and the roll dialog says "Body roll" (or Instinct); Tumble's card has two buttons, "Appeal roll" and "Instinct roll", and the chat card names the roll "Appeal roll" (or Instinct); Shove's roll dialog says "Body roll". Nowhere "Check" on these three.
 
 ### assess-roll · v0.0.655 · Assess an enemy: the Check and the groups
 Rev: 1

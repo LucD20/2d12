@@ -35,7 +35,7 @@ Unburnt's rule: [{"kind":"value","val":"1","stat":"resist","rw":"immune","rwSub"
 the Fireblood Effect: valued true | rules 0 | folder Sorcerer | hover: Lasts until EoE, or until {origin} goes Down.
 Stoke: bloodRelease true turn 1 AP sorcerer
 Heartfire: Fire 1 • Evocation 1 | dice rule heat | Overcast after: [{"label":"Overcast","text":"Carry. +2 Surge: on a Tier 3, the target also gains @Condition[bleed|dmg:1d4|pool:V|sub:Fi|attrs:bo/in]{Lingering} [V] 1d4 Fi (Bo/In)."}] | lines: Heat dice
-Blood Bloom: Fire 1 • Evocation 1 area,evocation,fire,focus,innate,power,ranged,save,sorcerer,spell | Fire Bolt: Fire 1 • Evocation 1 atwill | Burning Ground: {"size":1,"shape":"burst","within":6,"targets":"all","center":false,"keep":true,"rounds":2}
+Blood Bloom: Fire 1 • Evocation 1 area,evocation,fire,focus,innate,magical,power,ranged,save,sorcerer,spell | Fire Bolt: Fire 1 • Evocation 1 atwill | Burning Ground: {"size":1,"shape":"burst","within":6,"targets":"all","center":false,"keep":true,"rounds":2}
 Burning Ground's Zone: ht [{"dice":"2 + 1d6!","pool":"B","sub":"Fi"}] all | ends: 2 rounds, recast true
 its Ends sentence: Lasts 2 rounds, or until Kaela places it again.
 Kaela (level 1) | level 1 | items: Sorcerer: Fire Bloodline, Never the Same Way Twice, Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride, Dagger, Light Armor

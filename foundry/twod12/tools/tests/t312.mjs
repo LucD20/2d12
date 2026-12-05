@@ -17,7 +17,7 @@ console.log("the roll dialog's chip:", /special: "steadyde"/.test(src("module/ro
 console.log("targetsCheckDc:", JSON.stringify(I.targetsCheckDc("appeal", [{ name: "Goblin", system: { attributes: { appeal: 1 } } }, { name: "Orc", system: { attributes: { appeal: 3 } } }])), "| none:", I.targetsCheckDc("appeal", []));
 console.log("parsed dc:targets:", JSON.stringify((({ dcTargets, dc }) => ({ dcTargets, dc }))(I.parseInline("Check", "instinct|dc:targets"))));
 const { BASIC_ACTIONS: B } = await import(ROOTURL + "module/basic-data.mjs");
-console.log("Tumble's line:", B.tumble.lines.map(l => l.text).join(" ").includes("@Check[appeal|dc:targets]{Appeal Check} or @Check[instinct|dc:targets]{Instinct Check}"), "| Aid keeps its own DC:", !JSON.stringify(B.aid).includes("dc:targets"));
+console.log("Tumble's line:", B.tumble.lines.map(l => l.text).join(" ").includes("@Check[appeal|roll:action|dc:targets]{Appeal roll} or @Check[instinct|roll:action|dc:targets]{Instinct roll}"), "| Aid keeps its own DC:", !JSON.stringify(B.aid).includes("dc:targets"));
 const sd = C.docs.find(d => d.name === "Steady Draw" && d.type === "feature");
 console.log("Steady Draw's rule:", (sd?.system?.rules ?? []).map(r => `${r.kind}/${r.mode}: extraD ${r.extraD}, spendDice ${r.spendDice}, lineText: ${r.lineText}`).join("; "));
 console.log("the card model draws it:", src("module/cardmodel.mjs").includes('top.push(L("Special", r.lineText, "rich"))'), "| the book: dE in Chapter 2:", src("../../book/rules-src/02-turns.md").includes("#### Escalation Die"), "| Steady Draw's text:", src("../../book/cards/stage0/archer.json").includes("you can spend 1 AP to deal [[Escalation die|2dE]] more"));

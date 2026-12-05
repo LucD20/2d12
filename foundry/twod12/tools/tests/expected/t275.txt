@@ -8,8 +8,8 @@ another creature now alone at that initiative does not end it (v0.0.613, B7: by 
 --- the rest
 an NPC Down on more Nonlethal falls Unconscious; equal, the GM picks: true
 Avenge Kin offered by itself: strikeDamage 2
-the Elite rank no longer turns Escalation on: true
-the Builder at Stage 0: the old notes hidden, the best turn labelled: true
+the Elite rank no longer turns Escalation on (leaving it turns it off): true
+v0.0.665: the Builder's turn budget and its notes are gone (Chapter 14 prices no Action): true
 --- v0.0.434: Lucas's answers to questions 4, 7, 10 and 12
 (10) an NPC has a level; no set list of Actions: true
 (4) a Reaction written with its Frequency: true

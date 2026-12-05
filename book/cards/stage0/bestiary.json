@@ -369,7 +369,7 @@
     },
     {
      "label": "Effect",
-     "text": "The goblin uses Jeer (1A) against the target."
+     "text": "The goblin uses Jeer against the target."
     }
    ],
    "foundry": {
@@ -382,8 +382,8 @@
     "version": {
      "sub": [
       [
-       "uses Jeer (1A)",
-       "uses @Use[Jeer|label:Jeer (1A)]"
+       "uses Jeer",
+       "uses @Use[Jeer|label:Jeer]"
       ]
      ]
     },

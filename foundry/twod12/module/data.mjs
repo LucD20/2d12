@@ -1,9 +1,10 @@
-import { TWOD12, migrateTags, npcHm, npcCv, stageOf, stageMod, rallyPointsOf } from "./config.mjs";
+import { TWOD12, migrateTags, stageOf, stageMod, rallyPointsOf } from "./config.mjs";
 import { evalExpr } from "./refs.mjs";
 import { classModifiers, classTrack } from "./modifiers.mjs";
 
 import { applySpeedMods } from "./speedmods.mjs";
-import { s0Health, npcDefenseOf, rankAp, rankReactionAp, cvSteps, cvWithSteps, ROLE_PRESETS } from "./npcbudget.mjs";
+import { rankAp, rankReactionAp } from "./npcbudget.mjs";
+import { NPC_RANKS, NPC_ROLES, RATING_LABELS, rankOf, cvParts, computedCv, npcCvOf } from "./npcnumbers.mjs";
 import { MINION_TICKS, minionState } from "./roundrules.mjs";   // the Bestiary's rebuild (2026-11-25): a Minion's ticks   // v0.0.407: the Bestiary's Stage 0 numbers
 const { SchemaField, NumberField, StringField, BooleanField, ArrayField, SetField, HTMLField, ObjectField } = foundry.data.fields;
 const int = (initial = 0, min = 0) => new NumberField({ required: true, nullable: false, integer: true, initial, min });
@@ -41,7 +42,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       escalation: int(1, 0),   // v0.0.243 (pack R): a level, never spent (1 to 6 since v0.0.407): 1 + the party's Momentum at the start of an encounter, +1 a round, +1 on a Critical and on the class hook once an encounter (escalation.mjs)
       // v0.0.243 (pack R; book, Health Pool): the class's high Health value goes to Vigor or to Resolve (the player's choice, Vigor by default); a folk that lets
       // the player choose the side of its bigger bonus (Human +3 / +2) puts it with the high value unless folkHigh says a side.
-      healthHigh: choice({ vigor: "Vigor", resolve: "Resolve" }, "vigor"), folkHigh: choice({ "": "With the high value", vigor: "Vigor", resolve: "Resolve" }, ""),
+      healthHigh: choice({ vigor: "Vigor", resolve: "Resolve" }, "vigor"), folkHigh: choice({ "": "With the high value", vigor: "Vigor", resolve: "Resolve" }, ""), mainHand: choice({ right: "Right", left: "Left" }, "right"),   // v0.0.664 (Chapter 5 step 4; the creation window): which hand is the main hand
       tags: new SetField(new StringField({ required: true, blank: false })),   // Tags of the creature (a selection: the list is the world setting "Tags"); other rules refer to them
       // Senses beyond Sight and Hearing (see Senses): Sight Senses as switches, and other senses with a range and a condition.
       senses: new SchemaField({
@@ -234,96 +235,46 @@ function deriveHealth(m) {
   m.zeroState = st;
 }
 
-/**
- * The Bestiary (v0.0.163): an NPC's numbers from its role and its ratings. A rating can be "custom": then the typed number is used
- * (custom.<attribute>, custom.bodyHealth / mindHealth, armorDef / wardDef). Health uses the row of the NPC's Stage (v0.0.181).
- * Returns { role, rating(key), attributes, bodyHm, mindHm, bdt, mdt, armorDef, wardDef } (hm null when custom).
- */
-export function npcBuild(sys) {
-  const role = TWOD12.npcRoles[sys.role] ?? TWOD12.npcRoles.standard, R = TWOD12.npcRatings;
-  const rating = k => { let r = sys.ratings?.[k] || "medium"; if (r !== "custom" && !R[r]) r = "medium"; if (r === "extreme" && !role.extreme) r = "high"; return r; };
-  const attributes = {};
-  for (const k of Object.keys(TWOD12.attributes)) attributes[k] = rating(k) === "custom" ? (Number(sys.custom?.[k]) || 0) : role.attr + R[rating(k)].off;
-  const hmOf = r => npcHm(sys.role, r, sys.level);   // v0.0.181: the row of the level's Stage
-  // v0.0.407 (Stage 0 in Foundry; the Bestiary, Health): at Stage 0 an NPC's Vigor and Resolve are each its rating's ready number (no Attribute, no
-  // multiplier: hm null); the later Stages keep pack R's rows until the book writes them
-  const s0 = stageOf(sys.level) === 0, rank = TWOD12.npcRoles[sys.role] ? sys.role : "standard";
-  const health = (key, attr) => { const r = rating(`${key}Hm`); if (r === "custom") return { hm: null, v: Number(sys.custom?.[`${key}Health`]) || 0 };
-    if (s0) return { hm: null, v: s0Health(rank, r) };
-    const hm = hmOf(r); return { hm, v: Math.max(0, Math.ceil((attr + 2) * hm + role.hb - 1e-9)) }; };
-  const b = health("body", attributes.body), m = health("mind", attributes.mind);
-  // A Custom number is used as typed, even outside the tables (the Builder tab warns). v0.0.407 (the Bestiary, Defenses): two points a rating
-  // going up, from the rank's table (config.mjs npcDefense; a Minion's one point), at every Stage
-  const def = (k, typed) => (rating(k) === "custom" ? (Number(typed) || 0) : npcDefenseOf(rank, rating(k)));
-  const sr = String(sys.ratings?.speed ?? "5"), speed = sr === "custom" ? Math.max(0, Number(sys.speed) || 0) : (Number(sr) || 5);
-  return { role, rating, attributes, bodyHm: b.hm, mindHm: m.hm, bdt: b.v, mdt: m.v, armorDef: def("ad", sys.armorDef), wardDef: def("wd", sys.wardDef), speed, speedCustom: sr === "custom" };
-}
-
-/** Pack MOD: an NPC's lead Modifier: its modLead, or, for an NPC from before (""), the old Weapon / Power Attribute that is higher (Weapon on a tie). */
-export function npcLead(sys) {
-  if (sys?.modLead === "weapon" || sys?.modLead === "power") return sys.modLead;
-  const at = sys?.attributes ?? {}, w = Number(at[sys?.weaponAttribute ?? "body"]) || 0, p = Number(at[sys?.powerAttribute ?? "mind"]) || 0;
-  return p > w ? "power" : "weapon";
-}
-
-/** v0.0.307 (Lucas; the Bestiary): an NPC's Weapon and Power Modifier ratings. A rating left at "" is the default: the lead Modifier
- *  (npcLead) Medium, the other Low (a Standard's Medium too). Returns { weapon, power } rating keys. */
-export function npcModRatings(sys) {
-  const lead = npcLead(sys), other = sys?.role === "standard" ? "medium" : "low", r = sys?.ratings ?? {};
-  return { weapon: r.wmod || (lead === "weapon" ? "medium" : other), power: r.pmod || (lead === "power" ? "medium" : other) };
-}
-/** The Modifier of a rating for a role (the book's table; a Minion's Extreme is its High). */
-export function npcModValue(roleKey, rating) {
-  const role = TWOD12.npcRoles[roleKey] ?? TWOD12.npcRoles.standard, i = TWOD12.npcRatings[rating]?.i ?? 2;
-  return Math.min(TWOD12.modCap, role.modBy[Math.min(i, role.modBy.length - 1)]);
-}
+// v0.0.665 (the NPC Builder remade): npcBuild, npcLead, npcModRatings and npcModValue (an NPC's numbers from the old ratings tables) are gone: its
+// numbers are typed (NpcData; npcnumbers.mjs). The SIM keeps its frozen copy (book/ruler/sim/tables.mjs).
 
 export class NpcData extends CharacterData {
   static defineSchema() {
     return {
       ...super.defineSchema(),
       attributes: new SchemaField({ body: sint(), mind: sint(), appeal: sint(), instinct: sint() }),
-      speed: int(5), weaponAttribute: choice(TWOD12.attributes, "body"), powerAttribute: choice(TWOD12.attributes, "mind"),   // before pack MOD: only read when modLead is ""
-      modLead: choice({ "": "Default", weapon: "Arms Modifier", power: "Power Modifier" }, ""),   // v0.0.307: only read for a rating left at its default   // v0.0.305 (pack MOD): which of the role's Modifiers is the higher one
-      // The Bestiary (v0.0.163): its role and a rating for each number ("custom": the typed number below is used).
-      // v0.0.407 (the Bestiary, Lucas 2026-11-12): "role" is the rank (Minion, Grunt, Standard, Elite; the key kept); npcRole is the new optional role,
-      // a preset of ratings (Striker...: npcbudget.mjs ROLE_PRESETS), no rules of its own
-      role: choice(Object.fromEntries(Object.entries(TWOD12.npcRoles).map(([k, v]) => [k, v.label])), "standard"),
-      npcRole: choice({ "": "None", ...Object.fromEntries(Object.entries(ROLE_PRESETS).map(([k, v]) => [k, v.label])) }, ""),
-      ratings: new SchemaField(Object.fromEntries([["body", "high"], ["mind", "medium"], ["appeal", "low"], ["instinct", "medium"], ["bodyHm", "medium"], ["mindHm", "medium"], ["ad", "medium"], ["wd", "medium"], ["damage", "medium"]]
-        .map(([k, d]) => [k, choice({ terrible: "Terrible", low: "Low", medium: "Medium", high: "High", extreme: "Extreme", custom: "Custom" }, d)])
-        .concat([["speed", choice({ 3: "3", 4: "4", 5: "5", 6: "6", 7: "7", custom: "Custom" }, "5")]])
-        // v0.0.307 (Lucas): the Weapon and Power Modifiers as ratings ("" = the default: npcModRatings)
-        // the Bestiary's rebuild (2026-11-25): "custom", a typed Modifier (custom.weapon / custom.power), as the new creatures' numbers are typed
-        .concat(["wmod", "pmod"].map(k => [k, choice({ "": "Default", terrible: "Terrible", low: "Low", medium: "Medium", high: "High", extreme: "Extreme", custom: "Custom" }, "")])))),   // speed: Custom uses system.speed
-      custom: new SchemaField({ body: sint(), mind: sint(), appeal: sint(), instinct: sint(), bodyHealth: sint(10), mindHealth: sint(10), weapon: sint(2), power: sint(2) }),
+      // v0.0.665 (the sheets pass, item 5: the NPC Builder remade; book, Chapter 14): every number typed. "role" is the rank (the key kept); npcRole a
+      // label only (Chapter 14, Roles: npcnumbers.mjs NPC_ROLES). Vigor and Resolve any split (no floor); Arms and Power its Modifiers; damageRating
+      // counts for the CV only (no dice: Lucas's answer 2); cvTyped: a CV the GM typed (0: computed, npcnumbers.mjs computedCv).
+      role: choice(Object.fromEntries(Object.entries(NPC_RANKS).map(([k, v]) => [k, v.label])), "standard"),
+      npcRole: choice({ "": "None", ...Object.fromEntries(Object.entries(NPC_ROLES).map(([k, v]) => [k, v.label])) }, ""),
+      vigor: int(25, 0), resolve: int(25, 0), armorDef: sint(13), wardDef: sint(13), arms: sint(2), power: sint(2), speed: int(5, 0),
+      damageRating: choice(RATING_LABELS, "moderate"), cvTyped: int(0, 0),
       // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion has ticks instead of Health (a typed number, 3 by default since v0.0.585); its damage
       // record holds the ticks it lost (one point each, in the pool and kind of the damage that removed it: roundrules.mjs tickBuckets); tickBy: the
       // pools of the damage that left it at 1 tick ("B", "M", "BM"), so it counts as Bloodied or Strained
       ticks: int(MINION_TICKS, 0), tickBy: str(""),
       armor: choice(Object.fromEntries(Object.entries(TWOD12.armors).map(([k, v]) => [k, v.label])), "medium"),   // its Armor type (for rules and Talents that ask); medium: a typical enemy
-      armorDef: sint(13), wardDef: sint(13),   // its typed Armor Defense and Ward Defense, used when that rating is Custom (any number)
       useEscalation: bool(false),   // an NPC can have Escalation too (an elite foe): off by default. The cleanup audit (2026-11-26): its default Elite ladder (eliteLadder) is gone; a world's saved eliteLadder is dropped on load
       reachBase: int(1, 1),   // the creature's Reach (most are 1; a big creature or a long-limbed one more)
       steadiness: int(0, 0),   // v0.0.169: resistance to being moved: 0 unless its description says otherwise (Builder tab: 0 to 4)
       // v0.0.655 (the sheets pass, Assess; rules-backlog, the Assess item; the NPC Builder's answers: several skills and a custom DC): the skills an
       // Assess of it uses (none: a plain Mind or Instinct Check) and its DC (13; 16 for a creature marked rare; any number); what everyone knows of it
-      assess: new SchemaField({ skills: new ArrayField(new StringField({ required: true, blank: false })), dc: int(13, 1) }),
+      // v0.0.671 (Lucas, the checklist on v0.0.670: "Knowledge should be DC per skill"; book, Chapter 14): each skill with its own DC; dc: with no skill
+      assess: new SchemaField({ skills: new ArrayField(new SchemaField({ key: new StringField({ required: true, blank: false }), dc: int(13, 1) })), dc: int(13, 1) }),
       commonKnowledge: new HTMLField()
     };
   }
 
   prepareDerivedData() {
-    // The Bestiary: Attributes, Health and Defenses come from the role and the ratings (npcBuild). AP a turn: 3 for a Minion, 4 for the others (pack R), and the Reaction Point for every NPC.
-    const nb = npcBuild(this);
-    Object.assign(this.attributes, nb.attributes);
-    this.bdt = Math.max(0, nb.bdt); this.mdt = Math.max(0, nb.mdt); this.armorDef = nb.armorDef; this.wardDef = nb.wardDef; this.speed = nb.speed;
-    this.bodyHm = nb.bodyHm; this.mindHm = nb.mindHm; this.roleLabel = nb.role.label; this.stage = stageOf(this.level);
-    // v0.0.407 (the Bestiary): a Minion's and a Grunt's 3 AP, a Minion's no Reaction Point; the CV moves with its ratings (npcbudget.mjs cvSteps)
-    const rank = TWOD12.npcRoles[this.role] ? this.role : "standard";
+    // v0.0.665 (the NPC Builder remade; Chapter 14): its numbers are typed (Attributes, Vigor, Resolve, Defenses, Speed: as saved). AP a turn: 3 for a
+    // Minor enemy, 4 for the others, and the Reaction Point (a Minion none). The CV: the typed one, or the rank's moved by its numbers (npcnumbers.mjs).
+    const rank = rankOf(this.role);
+    this.bdt = Math.max(0, Math.trunc(Number(this.vigor)) || 0); this.mdt = Math.max(0, Math.trunc(Number(this.resolve)) || 0);
+    this.speed = Math.max(0, Math.trunc(Number(this.speed)) || 0); this.roleLabel = NPC_RANKS[rank].label; this.stage = stageOf(this.level);
     this.apPerTurn = rankAp(rank); this.reactionApMax = rankReactionAp(rank);
-    this.cvBase = npcCv(this.role, this.level); this.cvSteps = cvSteps(rank, this.ratings ?? {}, npcModRatings(this)); this.cv = cvWithSteps(rank, this.cvBase, this.cvSteps);
-    this.npcRoleLabel = ROLE_PRESETS[this.npcRole]?.label ?? "";
+    this.cvParts = cvParts(rank, this); this.cvComputed = computedCv(rank, this); this.cv = npcCvOf(rank, this);
+    this.npcRoleLabel = NPC_ROLES[this.npcRole]?.label ?? "";
     // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks are its Health Pool (its damage record counts the ticks it
     // lost); with 1 tick left it counts as Bloodied or Strained by the pools of the damage that left it there (tickBy)
     this.isMinion = rank === "minion" && !(this.parent?.flags?.twod12?.object);   // a placed object (the Ice Pillar) keeps its Health
@@ -343,15 +294,10 @@ export class NpcData extends CharacterData {
     // v0.0.527 (Lucas, 2026-11-26: "Lets remove this rule"; book, Rally Points: "NPCs have no Rally Points"): none, and none an Action can let it
     // use (v0.0.340 to v0.0.526: one removed a quarter of its Health Pool; a Guard RP on an NPC is 0 now)
     this.rallyHeal = 0; this.rallyMax = 0; this.rallyLeft = 0;
-    // v0.0.305 (pack MOD; the Bestiary, Attributes and Modifiers): the role's two Modifiers (Minion and Grunt +2 / +1, Standard +2 / +2, Elite +3 / +2),
-    // the lead one chosen (modLead; "" = the old Weapon / Power Attribute that is higher, Weapon on a tie). No Stage step; Signature: the higher.
-    // v0.0.307 (Lucas): each Modifier is a rating of the role's table (npcModRatings, npcModValue).
-    this.modLeadKey = npcLead(this);
-    const mr = npcModRatings(this);
-    this.modRatings = mr;
-    this.modSource = "role";
-    const typedMod = k => Math.min(TWOD12.modCap, Math.trunc(Number(this.custom?.[k])) || 0);   // the Bestiary's rebuild: a typed Modifier
-    this.weaponAttrValue = 0; this.weaponMod = mr.weapon === "custom" ? typedMod("weapon") : npcModValue(this.role, mr.weapon); this.powerAttrValue = 0; this.powerMod = mr.power === "custom" ? typedMod("power") : npcModValue(this.role, mr.power);
+    // v0.0.665: its two Modifiers are typed (Arms, Power; every rank's +2 by default; the cap kept). No Attribute behind them.
+    this.weaponAttribute = ""; this.powerAttribute = ""; this.weaponAttrValue = 0; this.powerAttrValue = 0;
+    this.weaponMod = Math.min(TWOD12.modCap, Math.trunc(Number(this.arms)) || 0); this.powerMod = Math.min(TWOD12.modCap, Math.trunc(Number(this.power)) || 0);
+    this.modSource = "typed";
     const sigP = this.powerMod > this.weaponMod;
     this.signatureAttribute = ""; this.signatureAttrValue = 0; this.signatureMod = sigP ? this.powerMod : this.weaponMod; this.signatureFrom = sigP ? "power" : "weapon";
     this.modConflict = false;
@@ -418,7 +364,8 @@ export class ClassData extends foundry.abstract.TypeDataModel {
         id: str(), title: str(), kind: choice({ items: "Items I drop", attr: "Attribute increase", repertoire: "From the Repertoire", talent: "Talent" }, "items"),
         mode: choice({ granted: "Granted", choice: "Choice" }, "choice"), pick: int(1, 0), items: new ArrayField(str()),
         pairs: new ArrayField(new SchemaField({ a: str(), b: str() })),
-        freq: choice({ any: "Any", passive: "Passive", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" }, "any"), category: str()
+        freq: choice({ any: "Any", passive: "Passive", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" }, "any"), category: str(),
+        quick: new ArrayField(str())   // v0.0.664 (the creation window's Quick build): the chapter's "Quick build" pick(s) of a choice (uuids)
       })) })),
       chosenAttrs: new ArrayField(str())   // on a character's copy: every Attribute increase chosen in the class window, level by level
     };

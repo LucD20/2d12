@@ -27,11 +27,11 @@
       "versions": [
         {
           "ap": 2,
-          "effects": "Advance in a [[Straight Line|straight line]] toward the target, at least 3 squares and up to your Speed, and stop on the first square from which the target is within the melee Range of the Melee weapon you attack with (a [[Thrown]] weapon used in hand). You can't Charge through Difficult Terrain (an ally's space is Difficult Terrain) or an enemy's space, even if you have movement left: the Charge ends in the last **empty** square where the line is legal. At the end of your movement, make a Basic Attack (1A) with 1 Boon against the target, with that weapon.",
+          "effects": "Advance in a [[Straight Line|straight line]] toward the target, at least 3 squares and up to your Speed, and stop on the first square from which the target is within the melee Range of the Melee weapon you attack with (a [[Thrown]] weapon used in hand). You can't Charge through Difficult Terrain (an ally's space is Difficult Terrain) or an enemy's space, even if you have movement left: the Charge ends in the last **empty** square where the line is legal. At the end of your movement, make a Basic Attack with 1 Boon against the target, with that weapon.",
           "foundry": {
             "sub": [
               ["Advance in a", "@Move[charge|distance:speed+2*has(Battering Charge)|min:3|uncapped:yes|label:Charge] in a"],
-              ["Basic Attack (1A) with 1 Boon", "@Use[Basic Attack|boons:1|empowered:has(Battering Charge)|label:Basic Attack (1A, 1 Boon)]"]
+              ["Basic Attack with 1 Boon", "@Use[Basic Attack|boons:1|empowered:has(Battering Charge)|label:Basic Attack (1 Boon)]"]
             ]
           }
         }
@@ -209,8 +209,8 @@
       "rules": "With a ranged weapon Reload is a [Ranged] Action: its roll is Doomed while you are Engaged.",
       "versions": [
         { "ap": 1,
-          "tiers": ["Your next Reload attempt gains 2 Boons.", "You Reload the weapon. Then you can Regrip (1A) to hold the weapon with two hands, or the ally can.", "You Reload the weapon and its wielder can Evade 1. Then you can Regrip (1A) to hold the weapon with two hands, or the ally can."],
-          "foundry": { "sub": [["You Reload the weapon", "You @Reload[weapon]{Reload} the weapon"], ["Regrip (1A)", "@Regrip[weapon|label:Regrip (1A)]"]] } }
+          "tiers": ["Your next Reload attempt gains 2 Boons.", "You Reload the weapon. Then you can Regrip to hold the weapon with two hands, or the ally can.", "You Reload the weapon and its wielder can Evade 1. Then you can Regrip to hold the weapon with two hands, or the ally can."],
+          "foundry": { "sub": [["You Reload the weapon", "You @Reload[weapon]{Reload} the weapon"], ["Regrip", "@Regrip[weapon|label:Regrip]"]] } }
       ],
       "foundry": { "basic": "reload", "automation": "silver", "img": "icons/svg/upgrade.svg" }
     },
@@ -391,12 +391,12 @@
       "frequency": "At-will",
       "distance": "Self",
       "requirements": "You are Immobilized.",
-      "rollLabel": "Check",
+      "rollLabel": "Roll",
       "vs": "Action DC",
       "versions": [
         { "ap": 1, "tiers": ["No effect: you stay Immobilized."], "effects": "You are no longer Immobilized, and no longer Grabbed if you were.", "foundry": { "x1": "No effect: you stay Immobilized." } }
       ],
-      "foundry": { "basic": "breakFree", "automation": "gold", "automationNote": "the core rework B11: using it rolls the Body or Instinct Check (you choose: the roll dialog has a Roll button for each, the higher first) against the Action DC of what holds you (the highest on your Immobilized conditions; 13 with no Action behind it); a Tier 2 or 3 (Doubles count) ends Immobilized and Grabbed.", "img": "icons/svg/net.svg" }
+      "foundry": { "basic": "breakFree", "automation": "gold", "automationNote": "the core rework B11: using it rolls Body or Instinct (an Attribute Action roll; you choose: the roll dialog has a Roll button for each, the higher first) against the Action DC of what holds you (the highest on your Immobilized conditions; 13 with no Action behind it); a Tier 2 or 3 (Doubles count) ends Immobilized and Grabbed.", "img": "icons/svg/net.svg" }
     },
     {
       "name": "Aid",
@@ -417,11 +417,11 @@
           "effects": "The target is Quickened 1 on its next turn."
         }
       ],
-      "notes": "If the target is Daunted, you also make an Appeal or Instinct Check against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted.",
+      "notes": "If the target is Daunted, you also make an Appeal or Instinct roll against the Action DC of the Action that Daunted it: on a Tier 2 or 3, the target is no longer Daunted.",
       "foundry": {
         "basic": "aid",
         "automation": "silver",
-        "automationNote": "Quickened 1 on the target (its next turn's AP); the Check against Daunted: by hand.",
+        "automationNote": "Quickened 1 on the target (its next turn's AP); the roll against Daunted: by hand.",
         "img": "icons/svg/regen.svg"
       }
     },
@@ -529,7 +529,7 @@
       ],
       "frequency": "At-will",
       "requirements": "Your Speed is at least 4.",
-      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way costs 1 square. Before you move, make an Appeal or Instinct Check against the same Attribute's DC of the creatures whose spaces your path crosses (the highest), with 1 Bane for each creature beyond the first: on a Tier 1 you stop in the last square before the first enemy's space and your movement ends; on a Tier 2 or 3 you pass. Passing diagonally between two enemies corner to corner counts as crossing one creature: the higher of their DCs, no Bane for the second.",
+      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way costs 1 square. Before you move, make an Appeal or Instinct roll against the same Attribute's DC of the creatures whose spaces your path crosses (the highest), with 1 Bane for each creature beyond the first: on a Tier 1 you stop in the last square before the first enemy's space and your movement ends; on a Tier 2 or 3 you pass. Passing diagonally between two enemies corner to corner counts as crossing one creature: the higher of their DCs, no Bane for the second.",
       "versions": [
         {
           "ap": 1,
@@ -546,7 +546,7 @@
         "basic": "tumble",
         "checkDc": "targets",
         "automation": "silver",
-        "automationNote": "the movement (the Advance or the Evade) passes enemies' spaces and the diagonal between two of them (never ending in one); the card posts first: its Appeal Check and Instinct Check roll against the targeted creatures' DC of that Attribute (the highest, 1 Bane for each creature beyond the first; no target: DC 13), then its Move button.",
+        "automationNote": "the movement (the Advance or the Evade) passes enemies' spaces and the diagonal between two of them (never ending in one); the card posts first: its Appeal roll and Instinct roll buttons roll against the targeted creatures' DC of that Attribute (the highest, 1 Bane for each creature beyond the first; no target: DC 13), then its Move button.",
         "img": "icons/svg/wingfoot.svg"
       }
     },
@@ -627,7 +627,7 @@
       "target": "One creature you perceive",
       "rollLabel": "Check",
       "vs": "Assess DC",
-      "rules": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its Assess DC is 13, or 16 if it is marked rare.",
+      "rules": "The Check is the skill on the creature's Assess line, with Mind or Instinct: a plain Mind or Instinct Check if it has none, or your Knowledge instead if one of your subjects covers it. Its DC is the one the Assess line gives that skill (13, or 16 where it is rare); with no skill, 13, or 16 if it is marked rare. With several skills, you choose one.",
       "versions": [
         {
           "ap": 1,

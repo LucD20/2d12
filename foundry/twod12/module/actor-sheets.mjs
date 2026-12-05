@@ -1,5 +1,4 @@
 // The character and NPC sheets.
-import { MINION_TICKS } from "./roundrules.mjs";   // v0.0.585: a Minion's default ticks
 import { prereqLine } from "./talents.mjs";
 import { escalationModel, grantBadges } from "./escblock.mjs";
 
@@ -51,7 +50,7 @@ import { ensureHandsFor, releaseOptions, applyRelease, applyRegrip } from "./han
 import { passiveSources } from "./passives.mjs";
 import { weaponsFor, weaponCandidates, heldFirst, fistsOf, hasProp } from "./fists.mjs";
 import { effectOff } from "./escalation.mjs";
-import { ratingUpdate, cvTip } from "./npcbuilder.mjs";
+import { cvTip } from "./npcbuilder.mjs";
 import { pcModel, handMenu, applyHandPick } from "./pcsheet.mjs";   // v0.0.289 (PACK SHEET): the character sheet's new layout
 import { pickConfirm, pickKeepRemove } from "./pickwindow.mjs";
 import { sysLine } from "./sysmsg.mjs";
@@ -79,6 +78,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const v = cleanLevel(o["system.level"]);
         if (v === null) delete o["system.level"]; else o["system.level"] = v;
       }
+      // v0.0.665 (the NPC Builder remade): a number field left empty keeps its value (its schema field is not nullable)
+      if (o) for (const k of Object.keys(o)) if (/^system\.(attributes\.\w+|vigor|resolve|armorDef|wardDef|arms|power|speed|reachBase|steadiness|ticks|assess\.dc)$/.test(k) && (o[k] === null || o[k] === "" || Number.isNaN(Number(o[k])))) delete o[k];
     } catch (e) { /* the form as it is */ }
     return super._prepareSubmitData(event, form, formData, updateData);
   }
@@ -134,7 +135,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         classTab: await this._classTab(),
         // The Notes tab (v0.0.134): Appearance, Background, Notes, and GM notes (only the GM sees them).
         notesFields: s.schema?.fields ?? {},
-        notesEnriched: Object.fromEntries(await Promise.all(["appearance", "background", "notes", "gmNotes"].map(async k => [k, await foundry.applications.ux.TextEditor.implementation.enrichHTML(s[k] ?? "", { relativeTo: a, secrets: a.isOwner })]))),
+        notesEnriched: Object.fromEntries(await Promise.all(["appearance", "background", "notes", "gmNotes", "commonKnowledge"].map(async k => [k, await foundry.applications.ux.TextEditor.implementation.enrichHTML(s[k] ?? "", { relativeTo: a, secrets: a.isOwner })]))),
         isGM: !!game.user?.isGM,
         weapons: a.itemTypes.weapon.map(w => ({
           ...row(w),
@@ -1178,7 +1179,14 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         sections: [{ title: "", html: `<div class="pw-nums"><label>Lethal <input type="number" min="0" data-field="l" value="${v.l}"></label><label>Nonlethal <input type="number" min="0" data-field="n" value="${v.n}"></label></div>` }] }) });
     if (res) await this.actor.update({ [`system.damage.${L}`]: Math.max(0, res.l), [`system.damage.${N}`]: Math.max(0, res.n) });
   }
-  static switchTab(event, target) { this._activeTab = target.dataset.tabTarget; applyTab(this); }
+  static switchTab(event, target) {
+    this._activeTab = target.dataset.tabTarget; applyTab(this);
+    // v0.0.665 (the NPC Builder remade): the Builder is the form beside the stat block: the window widens to hold both (and goes back after)
+    if (this.actor?.type !== "npc") return;
+    const w = Number(this.position?.width) || 0;
+    if (this._activeTab === "builder" && w < 900) { this._nbWidth = w; this.setPosition({ width: Math.min(920, (window.innerWidth || 920) - 40) }); }   // v0.0.671: 920 (it was 1080: "widens the screen too much")
+    else if (this._activeTab !== "builder" && this._nbWidth) { this.setPosition({ width: this._nbWidth }); this._nbWidth = 0; }
+  }
   static async rollAttr(event, target) {
     if (event?.target?.closest?.("input")) return;
     const key = target.dataset.key, kind = event?.shiftKey ? "Save" : "Check";   // v0.0.289 (PACK SHEET): Shift-click rolls the Save
@@ -1641,7 +1649,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
 
 export class NpcSheet extends CharacterSheet {
-  static DEFAULT_OPTIONS = { position: { width: 540, height: 760 }, actions: { postStatBlock: NpcSheet.postStatBlock, giveLoot: NpcSheet.giveLoot, newAction: NpcSheet.newAction, newWeapon: NpcSheet.newWeapon, setRole: NpcSheet.setRole, setNpcPreset: NpcSheet.setNpcPreset, setRating: NpcSheet.setRating, setSteadiness: NpcSheet.setSteadiness, levelStep: NpcSheet.levelStep, removeTag: NpcSheet.removeTag, setFrame: NpcSheet.setFrame, addDmgMod: NpcSheet.addDmgMod, setNbVs: NpcSheet.setNbVs, removeDmgMod: NpcSheet.removeDmgMod, generateAction: NpcSheet.generateAction, browseCompendium: NpcSheet.browseCompendium } };
+  static DEFAULT_OPTIONS = { position: { width: 540, height: 760 }, actions: { postStatBlock: NpcSheet.postStatBlock, giveLoot: NpcSheet.giveLoot, newAction: NpcSheet.newAction, newWeapon: NpcSheet.newWeapon, nbRank: NpcSheet.nbRank, nbCell: NpcSheet.nbCell, nbCvAuto: NpcSheet.nbCvAuto, nbAdd: NpcSheet.nbAdd, nbOpen: NpcSheet.nbOpen, nbDel: NpcSheet.nbDel, nbSkillDel: NpcSheet.nbSkillDel, levelStep: NpcSheet.levelStep, removeTag: NpcSheet.removeTag, addDmgMod: NpcSheet.addDmgMod, removeDmgMod: NpcSheet.removeDmgMod, generateAction: NpcSheet.generateAction, browseCompendium: NpcSheet.browseCompendium } };
   static PARTS = { main: { template: "systems/twod12/templates/actor-sheet-pc.hbs" } };   // v0.0.291 (PACK NPC-SHEET): one template for both sheets
   _groupLabels = ["Actions", "Features", "Items", "Basic"];
   _groupOf(i) {
@@ -1667,17 +1675,8 @@ export class NpcSheet extends CharacterSheet {
     await this.actor.update({ "system.tags": [...tags] });
   }
 
-  /** v0.0.308 (Lucas): the Frame rows (Armor type, Reach, Size) of the Builder tab. */
-  static async setFrame(event, target) {
-    const k = target.dataset.key, v = target.dataset.v;
-    if (k === "armor" && v in TWOD12.armors) return this.actor.update({ "system.armor": v });
-    if (k === "reachBase" || k === "size") return this.actor.update({ [`system.${k}`]: Math.max(1, Number(v) || 1) });
-    if (k === "ticks") return this.actor.update({ "system.ticks": Math.max(1, Number(v) || MINION_TICKS), "system.tickBy": "" });   // the Bestiary's rebuild: a Minion's ticks (typed, 3 by default since v0.0.585)
-  }
 
   /** v0.0.308 (Lucas): Resist / Weak / Immune from the Builder's row: the damage type and the number beside the button. */
-  /** v0.0.314 (pack AU, Vs. WD): the Builder's Attack damage table for a Vs. AD or a Vs. WD attack (a view: nothing else reads it). */
-  static async setNbVs(event, target) { await this.document.setFlag("twod12", "nbVs", target.dataset.vs === "wd" ? "wd" : "ad"); }
   static async addDmgMod(event, target) {
     const row = target.closest(".nb-rwadd"), sub = row?.querySelector(".rw-sub.on")?.dataset.sub ?? row?.querySelector(".nb-rwtype")?.value, n = Number(row?.querySelector(".nb-rwn")?.value) || 0, kind = target.dataset.kind;
     if (!sub || !(sub in SUBS)) return;
@@ -1704,10 +1703,34 @@ export class NpcSheet extends CharacterSheet {
 
   _onRender(context, options) {
     super._onRender(context, options);
-    this.element.querySelector("select.tagadd")?.addEventListener("change", async ev => {
+    this.element.querySelectorAll("select.tagadd").forEach(el => el.addEventListener("change", async ev => {
       const k = ev.target.value;
       if (!k) return;
       await this.actor.update({ "system.tags": [...new Set([...(this.actor.system.tags ?? []), k])] });
+    }));
+    // v0.0.665 (the NPC Builder remade): the fields that do more than save themselves: Health (the split kept), the CV (typed, or its computed
+    // number / empty: computed again), Assess's skills
+    const nb = this.element.querySelector(".nbr");
+    if (!nb) return;
+    nb.querySelectorAll("input[data-nbf]").forEach(i => i.addEventListener("change", async ev => {
+      ev.stopPropagation();
+      const s = this.actor.system, raw = String(ev.target.value).trim(), n = Math.trunc(Number(raw));
+      // v0.0.671 (the checklist on v0.0.670: "Orc Warrior,Orc Warrior"): the Builder's name is its own field, not a second "name" in the form
+      if (ev.target.dataset.nbf === "name") return raw ? this.actor.update({ name: raw }) : this.render();
+      if (ev.target.dataset.nbf === "cv") return this.actor.update({ "system.cvTyped": !raw || !Number.isFinite(n) || n <= 0 || n === s.cvComputed ? 0 : n });
+      if (ev.target.dataset.nbf === "skilldc") {   // v0.0.671: a DC for each Assess skill
+        const { assessSkills } = await import("./assess.mjs"), k = ev.target.dataset.k;
+        return this.actor.update({ "system.assess.skills": assessSkills(s.assess).map(x => (x.key === k ? { key: k, dc: Math.max(1, n || 13) } : x)) });
+      }
+      if (!Number.isFinite(n)) return this.render();
+      const { splitHealth } = await import("./npcnumbers.mjs"), h = splitHealth(n, s.vigor, s.resolve);
+      await this.actor.update({ "system.vigor": h.vigor, "system.resolve": h.resolve });
+    }));
+    nb.querySelector("select.nb-skilladd")?.addEventListener("change", async ev => {
+      ev.stopPropagation();
+      const k = ev.target.value; if (!k) return;
+      const { assessSkills } = await import("./assess.mjs"), list = assessSkills(this.actor.system.assess);
+      if (!list.some(x => x.key === k)) await this.actor.update({ "system.assess.skills": [...list, { key: k, dc: Number(this.actor.system.assess?.dc) || 13 }] });
     });
   }
 
@@ -1721,30 +1744,41 @@ export class NpcSheet extends CharacterSheet {
     const [w] = await this.actor.createEmbeddedDocuments("Item", [{ name: "New Weapon", type: "weapon", img: "icons/svg/sword.svg", system: { wielded: true } }]);
     w?.sheet.render(true);
   }
-  /** The Builder tab: the role buttons and the rating chips. A chip set to Custom keeps the number it showed. */
-  /** v0.0.291: the role switch; ratings above the new role's last step are clamped to it (a Minion has no Extreme). */
-  static async setRole(event, target) {
-    const role = TWOD12.npcRoles[target.dataset.role];
-    if (!role) return;
-    const { clampRatings } = await import("./sheetmodel.mjs");
-    const r = clampRatings({ ...(this.actor.system.ratings ?? {}) }, role, TWOD12.npcRatings);
-    // v0.0.433 (the Bestiary audit; book: "An Elite has Escalation; no other NPC does"): the rank sets the switch (becoming an Elite turns it on,
-    // leaving Elite turns it off; the GM can still change it on the sheet)
-    // the Bestiary's rebuild (2026-11-25; book: "No NPC has Escalation"): the rank no longer turns Escalation on (Elite Escalation is deprecated;
-    // the switch stays on the sheet for the GM); leaving Elite still turns it off
-    const was = this.actor.system.role, now = target.dataset.role, esc = was === "elite" && now !== "elite" ? { "system.useEscalation": false } : {};
-    await this.actor.update({ "system.role": now, ...esc, ...Object.fromEntries(Object.entries(r).map(([k, v]) => [`system.ratings.${k}`, v])) });
+  /* v0.0.665 (the sheets pass, item 5: the NPC Builder remade; npcnumbers.mjs, npcbuildertab.mjs): the Builder tab's controls. A plain field saves
+     itself (the sheet's form); these are the ones that do more. */
+  /** A rank: its defaults where the creature sits on them (a Health on a preset keeps its rating, one of the GM's own scales: npcnumbers.mjs rankChange). */
+  static async nbRank(event, target) {
+    const { NPC_RANKS, rankChange } = await import("./npcnumbers.mjs"), to = target.dataset.v, s = this.actor.system;
+    if (!NPC_RANKS[to] || to === s.role) return;
+    const h = rankChange(s.role, to, s), esc = s.role === "elite" ? { "system.useEscalation": false } : {};
+    await this.actor.update({ "system.role": to, "system.vigor": h.vigor, "system.resolve": h.resolve, ...esc, ...(to === "minion" ? { "system.ticks": Number(s.ticks) || NPC_RANKS.minion.ticks, "system.tickBy": "" } : {}) });
   }
-  /** v0.0.407 (the Bestiary, Roles): a role's ratings in one click (Health, Defenses, damage, the Modifiers; Speed for a Skirmisher); clicked again, no role. */
-  static async setNpcPreset(event, target) {
-    const key = target.dataset.preset, s = this.actor.system;
-    if (s.npcRole === key) return this.actor.update({ "system.npcRole": "" });
-    const { presetRatings } = await import("./npcbudget.mjs"), p = presetRatings(key, s.role);
-    if (!p) return;
-    const upd = { "system.npcRole": key, ...Object.fromEntries(Object.entries(p.ratings).map(([k, v]) => [`system.ratings.${k}`, v])), "system.ratings.wmod": p.mods.weapon, "system.ratings.pmod": p.mods.power };
-    if (p.speed) upd["system.ratings.speed"] = String(p.speed);
-    await this.actor.update(upd);
+  /** A Low / Moderate / High cell: its number fills the field (Health keeps the Vigor / Resolve split). */
+  static async nbCell(event, target) {
+    const { npcPresets, splitHealth, RATING_KEYS } = await import("./npcnumbers.mjs"), s = this.actor.system, k = target.dataset.k, i = Number(target.dataset.v) || 0, P = npcPresets(s.role);
+    if (k === "damage") return this.actor.update({ "system.damageRating": RATING_KEYS[i] });
+    if (k === "health") { if (!P.health) return; const h = splitHealth(P.health[i], s.vigor, s.resolve); return this.actor.update({ "system.vigor": h.vigor, "system.resolve": h.resolve }); }
+    const path = { ad: "armorDef", wd: "wardDef", arms: "arms", power: "power", speed: "speed" }[k];
+    if (path && P[k]) await this.actor.update({ [`system.${path}`]: P[k][i] });
   }
+  /** "Computed N": the CV is worked out again (a typed one dropped). */
+  static async nbCvAuto() { await this.actor.update({ "system.cvTyped": 0 }); }
+  /** "+ Add": a new Action, Reaction or Feature (the system's pick window), opened for writing. */
+  static async nbAdd() {
+    const { pickWith } = await import("./pickwindow.mjs"), st = { k: "" };
+    const k = await pickWith({ title: `Add to ${this.actor.name}`, instant: true,
+      model: () => ({ name: `Add to ${this.actor.name}`, sub: "a new card", icon: "fa-plus", sections: [{ title: "", rows: [{ key: "k", label: "", opts: [["action", "A new Action"], ["reaction", "A new Reaction"], ["feature", "A new Feature"]].map(([x, l]) => ({ k: x, l, on: st.k === x })) }] }], complete: !!st.k, message: "", confirm: false }),
+      pick: (row, x) => { st.k = x; }, result: () => st.k });
+    if (!k) return;
+    const empty = { ap: 1, noTiers: k === "reaction", t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", fx: { all: [], t1: [], t2: [], t3: [] } };
+    const data = k === "feature" ? { name: "New Feature", type: "feature", img: "icons/svg/aura.svg" }
+      : { name: k === "reaction" ? "New Reaction" : "New Action", type: "action", img: k === "reaction" ? "icons/svg/lightning.svg" : "icons/svg/sword.svg", system: { versions: [empty], ...(k === "reaction" ? { reaction: true } : {}) } };
+    const [it] = await this.actor.createEmbeddedDocuments("Item", [data]);
+    it?.sheet.render(true);
+  }
+  static async nbOpen(event, target) { this.actor.items.get(target.dataset.id)?.sheet.render(true); }
+  static async nbDel(event, target) { await this.actor.items.get(target.dataset.id)?.delete(); }
+  static async nbSkillDel(event, target) { const { assessSkills } = await import("./assess.mjs"); await this.actor.update({ "system.assess.skills": assessSkills(this.actor.system.assess).filter(x => x.key !== target.dataset.v) }); }
   /** v0.0.291: Post stat block (GM): a system card with the NPC's numbers and its Actions in one line each. */
   static async postStatBlock() {
     if (!game.user.isGM) return;
@@ -1777,12 +1811,6 @@ export class NpcSheet extends CharacterSheet {
     await pc.createEmbeddedDocuments("Item", [data]);
     if (left > 0) await item.update({ "system.quantity": left }); else await item.delete();
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), content: sysLine("fa-hand-holding", `<b>${esc(pc.name)}</b> takes <b>${n > 1 || max > 1 ? `${n} ` : ""}${esc(item.name)}</b> from ${esc(this.actor.name)}${left > 0 ? ` (${left} left)` : ""}.`) });
-  }
-  static async setRating(event, target) { await this.actor.update(ratingUpdate(this.actor, target.dataset.key, target.dataset.rating)); }
-  /** A Steadiness button of the Builder tab: a number, or "custom" (clicking the button that is on): then the number is typed (v0.0.172). */
-  static async setSteadiness(event, target) {
-    if (target.dataset.rating === "custom") return this.actor.setFlag("twod12", "steadyCustom", true);
-    await this.actor.update({ "system.steadiness": Math.max(0, Number(target.dataset.v) || 0), "flags.twod12.steadyCustom": false });
   }
   static async levelStep(event, target) { await this.actor.update({ "system.level": Math.max(0, (Number(this.actor.system.level) || 0) + (Number(target.dataset.d) || 0)) }); }
 }

@@ -224,7 +224,7 @@ add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fx
   { selfApplied: true, ends: { action: { on: true, filter: { all: ["strike"] } } } }
 ), "Paladin");
 add("effects", "effect", "Slip Away (Interact)", "icons/svg/wing.svg", fxSys(
-  "<p>One Interact (1A), free, to swap the weapon you hold for another you carry (Slip Away). Skip it with the HUD's Cancel.</p>",
+  "<p>One Interact, free, to swap the weapon you hold for another you carry (Slip Away). Skip it with the HUD's Cancel.</p>",
   [rGrantUse("Interact", 1, { wait: true })],
   { selfApplied: true, ends: timeEnds("rounds", 1) }
 ), "Archer");
@@ -368,7 +368,7 @@ sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6, 0, fals
 // v0.0.409 (pack F2): the Paladin's Stage 0 Features (book/cards/stage0/paladin.json); Reckoning is an Action now (its Escalation 6 Action)
 // v0.0.411 (pack F3): the Archer's Stage 0 Features (book/cards/stage0/archer.json)
 const U = names => names.map(n => uuidOf(/^(Fireblood|Unburnt|Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
-const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "" });
+const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "", quick: o.quick ?? [] });   // v0.0.664: quick, the chapter's Quick build
 // OT (book 2026-10-30): the Repertoire and Escalation lists with their options.
 // Pack R-classes (book 2026-11-04): the Paladin rebuilt for pack R: a Hallmark Reaction (Shield of Faith or Bulwark of Faith), an Encounter Pick, one Escalation Passive per
 // level (1, 2, 3) and an Apex (an Encounter Action that needs Escalation 3) at level 1, a Talent every level; Font of Mercy is an Escalation 1 Passive, Divine Surge too,
@@ -389,9 +389,9 @@ add("classes", "class", "Paladin", "icons/svg/angel.svg", {
   repertoire: U(PAL_ENC), escPassives: [], escActives: [],
   levels: [
     { sections: [sec("pal1attr", "Attribute increases", "attr", { pairs: [["body", "appeal"], ["mind", "instinct"]] }), sec("pal1core", "Features", "items", { mode: "granted", items: U(["Judge", "Smite", "Sworn Blade", "Drawing Light"]) }),
-      sec("pal1hall", "Hallmark Action", "items", { items: U(["Binding Light", "Lay On Hands"]) }), sec("pal1react", "Hallmark Reaction", "items", { items: U(["Shield of Faith", "Rebuke"]) }),
+      sec("pal1hall", "Hallmark Action", "items", { items: U(["Binding Light", "Lay On Hands"]), quick: U(["Binding Light"]) }), sec("pal1react", "Hallmark Reaction", "items", { items: U(["Shield of Faith", "Rebuke"]), quick: U(["Shield of Faith"]) }),
       sec("pal1skill", "Skill Talent", "talent")] },
-    { sections: [sec("pal2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Kindled Wrath"]) }), sec("pal2enc", "Encounter Pick", "items", { items: U(PAL_ENC) }),
+    { sections: [sec("pal2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Kindled Wrath"]) }), sec("pal2enc", "Encounter Pick", "items", { items: U(PAL_ENC), quick: U(["Bulwark of Faith"]) }),
       sec("pal2tal", "Talent", "talent")] },
     { sections: [sec("pal3skill", "Skill Talent", "talent")] },
     { sections: [sec("pal4tal", "Stage Talent", "talent")] }   // level 4 (the Apex, Stage 1) is not written yet
@@ -412,9 +412,9 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
   repertoire: U(ARC_ENC), escPassives: [], escActives: [],
   levels: [
     { sections: [sec("arc1attr", "Attribute increases", "attr", { pairs: [["body", "instinct"], ["mind", "appeal"]] }), sec("arc1core", "Features", "items", { mode: "granted", items: U(["Shifting Aim", "Darting Blade", "Steady Draw", "Harrying Shot"]) }),
-      sec("arc1hall", "Hallmark Action", "items", { items: U(["Quick Shots", "Strafe"]) }), sec("arc1react", "Hallmark Reaction", "items", { items: U(["Slip Away", "Snap Shot"]) }),
+      sec("arc1hall", "Hallmark Action", "items", { items: U(["Quick Shots", "Strafe"]), quick: U(["Quick Shots"]) }), sec("arc1react", "Hallmark Reaction", "items", { items: U(["Slip Away", "Snap Shot"]), quick: U(["Snap Shot"]) }),
       sec("arc1skill", "Skill Talent", "talent")] },
-    { sections: [sec("arc2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Thrill of the Kill"]) }), sec("arc2enc", "Encounter Pick", "items", { items: U(ARC_ENC) }),
+    { sections: [sec("arc2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Thrill of the Kill"]) }), sec("arc2enc", "Encounter Pick", "items", { items: U(ARC_ENC), quick: U(["Volley"]) }),
       sec("arc2tal", "Talent", "talent")] },
     { sections: [sec("arc3skill", "Skill Talent", "talent")] },
     { sections: [sec("arc4tal", "Stage Talent", "talent")] }   // level 4 (the Apex, Stage 1) is not written yet
@@ -432,7 +432,7 @@ add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
   repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),
-      sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]) }), sec("sor1spells", "Spells", "items", { pick: 2, items: U(["Fire Bolt", "Burning Ground"]) }),
+      sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]), quick: U(["Heartfire"]) }), sec("sor1spells", "Spells", "items", { pick: 2, items: U(["Fire Bolt", "Burning Ground", "Cinder Stride"]), quick: U(["Fire Bolt", "Burning Ground"]) }),
       sec("sor1skill", "Skill Talent", "talent")] },
     { sections: [] }, { sections: [] }, { sections: [] }   // levels 2 to 4 are not written yet
   ]
@@ -444,18 +444,17 @@ const { basicItemData, BASIC_ACTIONS, wanted } = await import("../module/basic.m
 // basic flag, so one dragged onto a creature works as the built-in one (a creature already has them all: this is for reading, the GM's own NPCs, a world copy)
 for (const k of Object.keys(BASIC_ACTIONS)) { const d = basicItemData(k); docs.push({ pack: "actions", type: "action", name: d.name, img: d.img, folder: "Basic Actions", system: d.system, flags: d.flags }); }
 const { fistsItemData } = await import("../module/fists.mjs");
+const { NPC_RANKS } = await import("../module/npcnumbers.mjs");   // v0.0.665: the ranks' defaults
 const actors = [];
 // v0.0.184: the id includes the type, so a weapon and its Basic attack can share a name ("Cudgel"); a duplicate id stopped the whole build.
 const embedded = (actorName, type, name, img, system, flags = {}) => ({ _id: idOf("Item", type === "action" ? `${actorName}:${name}` : `${actorName}:${type}:${name}`), name, type, img, system, flags, effects: [], folder: null, sort: 0, ownership: { default: 0 } });
 const npcWeapon = (actorName, text, img) => { const w = parseWeaponText(text); if (w.problems.length) throw new Error(`${text}: ${w.problems.join("; ")}`); return embedded(actorName, "weapon", w.name, img, { ...weaponSystemData(w), wielded: true }); };
 const npcAction = (actorName, name, img, system, flags = {}) => embedded(actorName, "action", name, img, system, flags);
-// The Bestiary (v0.0.163): a role and ratings. By default its Weapon Attribute is High, the others Medium, Appeal Low (Appeal Medium when Appeal is its Weapon Attribute).
-const npc = ({ name, img, role, weaponAttribute, powerAttribute = "mind", modLead = "weapon", ratings = {}, speed = 5, extra = [], npcRole = "", size = 3, custom = null, armorDef = null, wardDef = null, sys = {} }) => {   // the Bestiary's rebuild: sys, more typed fields (ticks, tags, Reach, Steadiness, its damage line)
-  const r = { body: "medium", mind: "medium", appeal: "low", instinct: "medium", bodyHm: "medium", mindHm: "medium", ad: "medium", wd: "medium", damage: "medium", [weaponAttribute]: "high", ...ratings };
-  const basics = Object.keys(BASIC_ACTIONS).filter(k => wanted({ type: "npc" }, k)).map(k => { const d = basicItemData(k); return embedded(name, "action", d.name, d.img, d.system, d.flags); });
-  // v0.0.184: the Speed is a rating (3 to 7, or Custom with system.speed), as the Builder sets it
-  r.speed = [3, 4, 5, 6, 7].includes(speed) ? String(speed) : "custom";
-  actors.push({ name, img, system: { level: 1, size, role, npcRole, speed, weaponAttribute, powerAttribute, modLead, ratings: r, useEscalation: false,   /* the Bestiary's rebuild (2026-11-25): Elite Escalation is deprecated (no NPC has Escalation) */ ...(custom ? { custom } : {}), ...(armorDef != null ? { armorDef } : {}), ...(wardDef != null ? { wardDef } : {}), ...sys }, items: [...extra, ...basics, (() => { const f = fistsItemData(), e = embedded(name, "weapon", f.name, f.img, f.system, f.flags); e._id = idOf("Item", `${name}:weapon:Fists`); return e; })()] });
+// v0.0.665 (the NPC Builder remade; book, Chapter 14): an NPC's numbers are typed: its rank's defaults (npcnumbers.mjs NPC_RANKS) unless given.
+const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) => {
+  const R = NPC_RANKS[role], basics = Object.keys(BASIC_ACTIONS).filter(k => wanted({ type: "npc" }, k)).map(k => { const d = basicItemData(k); return embedded(name, "action", d.name, d.img, d.system, d.flags); });
+  actors.push({ name, img, system: { level: 1, size, role, npcRole, vigor: R.vigor, resolve: R.resolve, armorDef: 13, wardDef: 13, arms: 2, power: 2, speed: 5, damageRating: "moderate", cvTyped: 0, useEscalation: false, ...sys },
+    items: [...extra, ...basics, (() => { const f = fistsItemData(), e = embedded(name, "weapon", f.name, f.img, f.system, f.flags); e._id = idOf("Item", `${name}:weapon:Fists`); return e; })()] });
 };
 // v0.0.333 (Lucas): the portraits (art/npcs/; the Grave Wisp's since 2026-11-25).
 // v0.0.183 (Lucas: a complete rebuild, simple NPCs to test with): one NPC for each rank, at level 1. v0.0.407 (Stage 0 in Foundry): the Bestiary's
@@ -464,17 +463,14 @@ const npc = ({ name, img, role, weaponAttribute, powerAttribute = "mind", modLea
 // The Bestiary's rebuild (2026-11-25; book, Bestiary, The playtest creatures; book/cards/goblin-sneak-redesign.md): the Goblin Sneak, the first Minion:
 // 3 ticks (no Health; v0.0.585, it was 2), Armor Defense 13, Ward Defense 12, Weapon and Power +2 (typed), Instinct +2, Body 0, Mind 0, Appeal -1, Speed 6, Tag Goblin;
 // 3 AP and no Reaction Point (its rank). Its cards: book/cards/stage0/bestiary.json; its old cards (Rusty Knife, Dirty Trick) left Foundry.
-const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "custom", bodyHm: "custom", mindHm: "custom", ad: "custom", wd: "custom", wmod: "custom", pmod: "custom" };
 {
   const n = "Goblin Sneak", shiv = npcWeapon(n, "shiv: melee, pierce, 0/1d4/1d6", "icons/svg/dagger.svg");
-  npc({ name: n, img: "systems/twod12/art/npcs/goblin-sneak.png", role: "minion", weaponAttribute: "instinct", speed: 6, ratings: TYPED,
-    custom: { body: 0, mind: 0, appeal: -1, instinct: 2, bodyHealth: 0, mindHealth: 0, weapon: 2, power: 2 }, armorDef: 13, wardDef: 12,
-    sys: { ticks: 3, tags: ["goblin"], assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>Goblins come in packs, and one that goes down only makes the rest angrier.</p>" }, extra: [shiv] });
+  npc({ name: n, img: "systems/twod12/art/npcs/goblin-sneak.png", role: "minion",
+    sys: { attributes: { body: 0, mind: 0, appeal: -1, instinct: 2 }, wardDef: 12, speed: 6, ticks: 3, tags: ["goblin"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Goblins come in packs, and one that goes down only makes the rest angrier.</p>" }, extra: [shiv] });
 }
 {
   const n = "Bandit Thug", club = npcWeapon(n, "cudgel: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
-  npc({ name: n, img: "systems/twod12/art/npcs/bandit-thug.png", role: "grunt", weaponAttribute: "body",
-    extra: [club] });
+  npc({ name: n, img: "systems/twod12/art/npcs/bandit-thug.png", role: "grunt", sys: { attributes: { body: 1, mind: 0, appeal: -1, instinct: 0 } }, extra: [club] });   // v0.0.665: the Attributes it had (Body High), the rank's other defaults
 }
 // The Bestiary's rebuild (2026-11-25; book/bestiary-design.md, decisions 12 to 15; book/cards/orc-warrior-redesign.md): the Orc Warrior is the first
 // Default Standard, built from the ground up: its numbers are typed (Custom), not read from the old tables: Health 50 since v0.0.542 (Vigor 31, Resolve 19; Lucas, 2026-11-28, after playtest 12: Health x1.1; 45: 28 / 17 from v0.0.527, Vigor 28,
@@ -484,18 +480,15 @@ const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "cus
 {
   const n = "Orc Warrior", axe = npcWeapon(n, "war axe: melee, slash, 0/1d4/1d6", "icons/svg/sword.svg"), jav = npcWeapon(n, "javelin: melee, thrown 6, pierce, 0/1d4/1d4", "icons/svg/thrust.svg");
   jav.system.wielded = false;   // on its back: the Barbed Javelin's Setup draws it
-  npc({ name: n, img: "systems/twod12/art/npcs/orc-warrior.png", role: "standard", weaponAttribute: "body",
-    ratings: TYPED,   // the Bestiary's rebuild: its Modifiers typed too (+2 / +2, every rank's)
-    custom: { body: 2, mind: -1, appeal: 1, instinct: 1, bodyHealth: 31, mindHealth: 19, weapon: 2, power: 2 }, armorDef: 13, wardDef: 13,
-    extra: [axe, jav], sys: { assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>Orcs fight harder once they bleed.</p>" } });   // v0.0.655 (Assess): every stat block has an Assess and a Common knowledge line (book, Chapter 14)
+  npc({ name: n, img: "systems/twod12/art/npcs/orc-warrior.png", role: "standard",
+    extra: [axe, jav], sys: { attributes: { body: 2, mind: -1, appeal: 1, instinct: 1 }, vigor: 31, resolve: 19, assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Orcs fight harder once they bleed.</p>" } });   // v0.0.655 (Assess): every stat block has an Assess and a Common knowledge line (book, Chapter 14)
 }
 // The Bestiary's rebuild (2026-11-25; book/cards/grave-wisp-redesign.md): the Grave Wisp, the first Grunt: Health 24 (Vigor 9, Resolve 15) since v0.0.542 (22: 8 / 14 from v0.0.527; 18: 6 / 12 before), Armor
 // Defense 12, Ward Defense 14, Weapon and Power +2, Mind +2, Instinct +1, Appeal 0, Body -1, Speed 6, Resistance Psychic 3, Weakness Holy 3,
 // Immunity Cold; 3 AP and the Reaction Point (its rank); no weapon (its Actions are Power Actions). Its portrait: art/npcs/grave-wisp.png (Lucas).
 {
-  npc({ name: "Grave Wisp", img: "systems/twod12/art/npcs/grave-wisp.png", role: "grunt", weaponAttribute: "instinct", powerAttribute: "mind", modLead: "power", speed: 6, ratings: TYPED,
-    custom: { body: -1, mind: 2, appeal: 0, instinct: 1, bodyHealth: 9, mindHealth: 15, weapon: 2, power: 2 }, armorDef: 12, wardDef: 14,
-    sys: { dmgMods: "Resistance Psychic 3, Weakness Holy 3, Immunity Cold", assess: { skills: ["religion"], dc: 13 }, commonKnowledge: "<p>Holy things burn the restless dead.</p>" } });
+  npc({ name: "Grave Wisp", img: "systems/twod12/art/npcs/grave-wisp.png", role: "grunt",
+    sys: { attributes: { body: -1, mind: 2, appeal: 0, instinct: 1 }, vigor: 9, resolve: 15, armorDef: 12, wardDef: 14, speed: 6, dmgMods: "Resistance Psychic 3, Weakness Holy 3, Immunity Cold", assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Holy things burn the restless dead.</p>" } });
 }
 // The Bestiary's rebuild (2026-11-25; book/cards/ogre-chieftain-redesign.md): the Ogre Chieftain, the first Elite: Health 99 (Vigor 61, Resolve 38) since v0.0.542 (90: 55 / 35 from v0.0.527; 72: 44 / 28 before),
 // Armor Defense 14, Ward Defense 12, Weapon and Power +2, Body +3, Instinct +1, Appeal +1, Mind -1, Large (4), Reach 2, Steadiness 1, Speed 5, Tag
@@ -503,9 +496,8 @@ const TYPED = { body: "custom", mind: "custom", appeal: "custom", instinct: "cus
 // one hand, the other free (Crushing Grip). Its old cards (Club, Overhead Smash, Ground Slam, Rally the Tribe) left Foundry.
 {
   const n = "Ogre Chieftain", club = npcWeapon(n, "club: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
-  npc({ name: n, img: "systems/twod12/art/npcs/ogre-chieftain.png", role: "elite", weaponAttribute: "body", speed: 5, size: 4, ratings: TYPED,
-    custom: { body: 3, mind: -1, appeal: 1, instinct: 1, bodyHealth: 61, mindHealth: 38, weapon: 2, power: 2 }, armorDef: 14, wardDef: 12,
-    sys: { reachBase: 2, steadiness: 1, tags: ["ogre"], assess: { skills: ["survival"], dc: 13 }, commonKnowledge: "<p>An ogre throws anything it can lift, its own goblins included.</p>" }, extra: [club] });
+  npc({ name: n, img: "systems/twod12/art/npcs/ogre-chieftain.png", role: "elite", size: 4,
+    sys: { attributes: { body: 3, mind: -1, appeal: 1, instinct: 1 }, vigor: 61, resolve: 38, armorDef: 14, wardDef: 12, reachBase: 2, steadiness: 1, tags: ["ogre"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>An ogre throws anything it can lift, its own goblins included.</p>" }, extra: [club] });
 }
 actors.forEach(a => { a.system.level = 1; });
 
@@ -701,9 +693,8 @@ add("effects", "effect", "Take Aim", "icons/svg/target.svg", fxSys(
 // around its square block movement and Line of Effect: pillar.mjs), object.breakAt (one Action's damage of at least this breaks it; less does nothing:
 // damage.mjs), object.saveTier (its Tier against a Save; by hand for now). Its Defenses are set to the Action DC when it is placed.
 actors.push({ name: "Ice Pillar", img: "icons/svg/frozen.svg", tokenExtra: { disposition: 0, displayBars: 0 }, flags: { twod12: { object: { solid: true, breakAt: 5, saveTier: 1 } } },
-  system: { level: 1, size: 3, role: "minion", npcRole: "", speed: 0, weaponAttribute: "body", powerAttribute: "mind", modLead: "weapon", reachBase: 1,
-    ratings: { body: "custom", mind: "custom", appeal: "custom", instinct: "custom", bodyHm: "custom", mindHm: "custom", ad: "custom", wd: "custom", damage: "low", speed: "custom" },
-    custom: { body: 0, mind: 0, appeal: 0, instinct: 0, bodyHealth: 5, mindHealth: 5 }, armorDef: 13, wardDef: 13, useEscalation: false }, items: [] });
+  system: { level: 1, size: 3, role: "minion", npcRole: "", speed: 0, reachBase: 1, attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 },
+    vigor: 5, resolve: 5, armorDef: 13, wardDef: 13, arms: 2, power: 2, damageRating: "low", useEscalation: false }, items: [] });
 
 /* ------------------------------------------------------------------ the cards of book/cards/*.json (pack CS, 2026-11-03): one source for the book, Foundry and the ruler.
    A card with Versions is an Action item, one without is a Feature; {{fx:Name}} and {{action:Name}} in a card are the compendium uuids. The Basic Actions
@@ -844,9 +835,10 @@ pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img:
 // (playtest 25 tests its 1d6!), Fire Bolt and Burning Ground (the only two spells); v0.0.630: Appeal and Body (was Instinct), a Dagger, Light Armor.
 // v0.0.635 (Lucas, the checklist on v0.0.634: "Kaela has more abilities than she should. Change to: Mind/Instinct, Resolve is highest value, Blood
 // Bloom, Fire Bolt, Cinder Stride"): Blood Bloom as her Hallmark, Fire Bolt her one spell pick, Cinder Stride outside the class's list (it is not one of
-// the level 1 picks yet: the class window waits for its remake, Paths and Schools)
+// the level 1 picks yet: the class window waits for its remake, Paths and Schools). v0.0.671 (Lucas on v0.0.670: "Kaela's build is wrong, she has
+// Cinder Stride as an extra Action"): Cinder Stride is on the Sorcerer's spell list (the book's three first spells) and her second spell pick
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire and its spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
-  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt"] } }, extras: [["action", "Cinder Stride"]], weapon: "Dagger", armor: "Light Armor" });
+  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dagger", armor: "Light Armor" });
 
 const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;

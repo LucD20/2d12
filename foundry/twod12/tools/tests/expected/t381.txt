@@ -8,7 +8,7 @@ undo to 0,2: 0,0 0,1 0,2 | to 0,0: 0,0 | off the way: true
 @Move[advance|distance:speed|trail:<uuid>]: advance speed Compendium.twod12.effects.Item.AbC123
 a Zone of the shape trail: trail | The Trail (the squares its origin left during its movement) | preview squares: 5
 --- 3. the compendium
-Cinder Stride: 2 AP | its Advance arms the Trail: true | applied on use: Cinder Mantle only: [true] | traits: evocation,fire,focus,move,spell
+Cinder Stride: 2 AP | its Advance arms the Trail: true | applied on use: Cinder Mantle only: [true] | traits: evocation,fire,focus,magical,move,spell
 the Trail's Zone: map trail | HT: true all true true true false [{"dice":"2","pool":"B","sub":"Fi"}] | ends: rounds 2
 Cinder Mantle: Guard 2 + @origin.pow | Resist resist Fi 2 + @origin.pow | on its user: true | ends: rounds 1 | higher Guard: true
 --- 4. the wiring

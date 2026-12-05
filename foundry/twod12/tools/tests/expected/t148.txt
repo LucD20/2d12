@@ -1,11 +1,6 @@
 --- Stages (v0.0.407: levels 1-3, 4-7, 8-11, 12-15)
 0:0 1:0 3:0 4:1 7:1 8:2 11:2 12:3 15:3 16:3 | Stage 0 (levels 1-3) | Stage 1 (levels 4-7) | Stage 2 (levels 8-11) | Stage 3 (levels 12-15)
 --- every rating Medium, by Stage (the book since pack R-bestiary: Minion 6/8/10, Grunt 24/26/38, Standard 56/62/98, Elite 118/136/216)
-minion    12 / 6 / 8 / 10
-grunt     26 / 24 / 26 / 38
-standard  60 / 56 / 62 / 98
-elite     130 / 118 / 136 / 216
-the same at every level of a Stage: true (Stage 0: 30, a ready number) | above level 15: Stage 3: true
 --- every row of the book's tables (Health Multiplier; Basic attack Tier 2 / Tier 3)
 minion    Stage 1: x0 1/2.5 | x0.75 1.5/3.5 | x1 2/4 | x1.25 2.5/5
 minion    Stage 2: x0 1.5/3.5 | x1 2/5 | x1.25 3/5.5 | x1.5 3.5/7
@@ -35,7 +30,7 @@ level  4: BDT 23 MDT 12 Pool 35 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 
 level  8: BDT 35 MDT 18 Pool 53 | Weapon 2 Power 2 Signature 2 (weapon) | Stage 2
 level 12: BDT 49 MDT 25 Pool 74 | Weapon 3 Power 3 Signature 3 (weapon) | Stage 3
 never above +4: 3 at 1 -> 3, 3 at 5 -> 3, 3 at 8 -> 3, 4 at 8 -> 4, 5 at 8 -> 5, 1 at 8 -> 1
-NPCs: no step (pack MOD: the role's values, no Stage): true
+NPCs: no step (v0.0.665: the Modifiers are typed): true
 --- Guard (Chapter 4: Zack has Guard 6 and takes 8 Body damage: 6 to the Guard, 2 Body)
 Guard 6 vs {"B":{"l":8,"n":0},"M":{"l":0,"n":0}} -> takes 6, Guard 0 left, Health gets {"B":{"l":2,"n":0},"M":{"l":0,"n":0}}
 Guard 10 vs {"B":{"l":4,"n":0},"M":{"l":3,"n":0}} -> takes 7, Guard 3 left, Health gets {"B":{"l":0,"n":0},"M":{"l":0,"n":0}}

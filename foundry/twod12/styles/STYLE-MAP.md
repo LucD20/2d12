@@ -30,11 +30,12 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 |---|---|---|
 | **Global Palette, Fonts & Radii** | `module/theme.mjs`, `module/config.mjs` (`UI_HEX`) | `styles/tokens.css` |
 | **Shared Buttons, Frames & Pips** | — | `styles/primitives.css` |
-| **PC & NPC Actor Sheets** | `templates/actor-sheet-pc.hbs`, `module/actor-sheets.mjs`, `module/pcsheet.mjs`, `module/statsyms.mjs`, `module/skillstab.mjs` (v0.0.662: the Skills tab, section 6b) | `styles/actor-sheets.css` |
+| **PC & NPC Actor Sheets** | `templates/actor-sheet-pc.hbs`, `module/actor-sheets.mjs`, `module/pcsheet.mjs`, `module/statsyms.mjs`, `module/skillstab.mjs` (v0.0.662: the Skills tab, section 6b), `module/npcbuildertab.mjs` (v0.0.665: the NPC Builder tab, section 6c) | `styles/actor-sheets.css` |
 | **Unified Action / Feature / Weapon Cards** | `module/cardmodel.mjs`, `module/actioncard.mjs`, `module/cardlines.mjs`, `module/preview.mjs` | `styles/items-dialogs.css` (`.twod12.acard.d2.st`) |
 | **Attack & Save Roll Dialogs** | `module/rollwindow.mjs`, `module/rolldlg.mjs`, `module/rollinput.mjs` | `styles/items-dialogs.css` (`.twod12.rolldlg`) |
 | **Check / Save / Shake Off Window** | `module/checkwindow.mjs` | `styles/items-dialogs.css` (`.twod12.rolldlg.ckd`: the roll dialog's `.rd-*` rules, section 2 its own few) |
 | **Pick, Confirm, Split, Hands, Class & Folk Windows** | `module/pickwindow.mjs`, `module/classwindow.mjs`, `module/classeditor.mjs`, `module/folkwindow.mjs`, `module/split.mjs`, `module/hands.mjs` | `styles/items-dialogs.css` (`.application.pickwin`, `.classwin`) |
+| **The character creation window** (v0.0.664) | `module/createwin.mjs` | `styles/items-dialogs.css` (section 7, `.application.crwin`) |
 | **Item Sheets (9 Item Types)** | `templates/item-sheet.hbs`, `module/item-sheet.mjs`, `module/actionsheet.mjs`, `module/fxsheet.mjs`; the book-look sheets (v0.0.657: Folk; v0.0.659: Class): `module/itemview.mjs`, `module/folksheet.mjs`, `module/classsheet.mjs` (section 4b, `.is-*`) | `styles/items-dialogs.css` (+ structural grids in `system.css`) |
 | **Utility Windows (Initiative, Encounter Log, Damage Log, Clock, Cover/Height)** | `module/initwindow.mjs`, `module/enclog.mjs`, `module/damagelog.mjs`, `module/clock.mjs`, `module/heightcover.mjs`, `module/areaheight.mjs` | `styles/items-dialogs.css` |
 | **Chat Cards (Attack, Multi-Target, Save, Non-Roll, Damage)** | `module/chatcards.mjs`, `module/ccdamage.mjs`, `module/inline.mjs`, `module/twod12.mjs` | `styles/cards-chat.css` (`.twod12.chat.cc`) |

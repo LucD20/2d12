@@ -9,15 +9,15 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 53.2 | 538 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.3 | 132 |
-| 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.2 | 69 |
-| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.5 | 103 |
+| 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.0 | 66 |
+| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.4 | 103 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.8 | 126 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 40.4 | 264 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.3 | 82 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 3.7 | 94 |
 | 13-archer.md | Archer | archer |  | 4.0 | 94 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 33.9 | 384 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 34.1 | 384 |
 | 15-gear.md | Gear | gear |  | 13.5 | 201 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 3.4 | 76 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
@@ -203,9 +203,9 @@ Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: f
 ## 06-basic-actions.md: Chapter 6: Basic Actions
 
 
-Action cards: Advance (6, Basic Action, At-will); Aid (8, Basic Action, Round); Assess (10, Basic Action, At-will); Basic Attack (12, Basic Action, At-will); Break Free (14, Basic Action, At-will); Charge (19, Basic Action, Round); Crawl (21, Basic Action, At-will); Demoralize (23, Basic Action, Round); Evade (25, Basic Action, At-will); Feint (27, Basic Action, Round); Fists (29, Basic Action, At-will); Haul (31, Basic Action, Round); Hide (33, Basic Action, Turn); Interact (35, Basic Action, At-will); Lean (37, Basic Action, At-will); Point Out (39, Basic Action, At-will); Regrip (41, Basic Action, At-will); Release (43, Basic Action, At-will); Reload (45, Basic Action, At-will); Relocate (47, Basic Action, At-will); Seek (49, Basic Action, At-will); Shake Off (51, Basic Action, At-will); Shove (53, Basic Action, Round); Sneak (55, Basic Action, Round); Stand (57, Basic Action, At-will); Steel Yourself (59, Basic Action, Round); Tend (61, Basic Action, At-will); Trip (66, Basic Action, Round); Tumble (68, Basic Action, At-will)
+Action cards: Advance (6, Basic Action, At-will); Aid (8, Basic Action, Round); Assess (10, Basic Action, At-will); Basic Attack (12, Basic Action, At-will); Break Free (14, Basic Action, At-will); Charge (16, Basic Action, Round); Crawl (18, Basic Action, At-will); Demoralize (20, Basic Action, Round); Evade (22, Basic Action, At-will); Feint (24, Basic Action, Round); Fists (26, Basic Action, At-will); Haul (28, Basic Action, Round); Hide (30, Basic Action, Turn); Interact (32, Basic Action, At-will); Lean (34, Basic Action, At-will); Point Out (36, Basic Action, At-will); Regrip (38, Basic Action, At-will); Release (40, Basic Action, At-will); Reload (42, Basic Action, At-will); Relocate (44, Basic Action, At-will); Seek (46, Basic Action, At-will); Shake Off (48, Basic Action, At-will); Shove (50, Basic Action, Round); Sneak (52, Basic Action, Round); Stand (54, Basic Action, At-will); Steel Yourself (56, Basic Action, Round); Tend (58, Basic Action, At-will); Trip (63, Basic Action, Round); Tumble (65, Basic Action, At-will)
 
-Open (to be decided) boxes: 16: "Break Free, Tumble and Aid still write "Check" on their cards. Their r"; 63: "Tend is a playtest version (2026-11-21): it rolls Mind or Appeal again"
+Open (to be decided) boxes: 60: "Tend is a playtest version (2026-11-21): it rolls Mind or Appeal again"
 
 ## 07-traits.md: Chapter 7: Traits
 

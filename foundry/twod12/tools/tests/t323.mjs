@@ -70,8 +70,9 @@ console.log("Unsensed from Hide and in Darkness:", po({ hide: "unsensed", senses
 console.log("Hidden from Hide, you perceive it Clear:", po({ hide: "hidden", senses: "clear", mine: "clear" }), "| you perceive it Hidden:", po({ hide: "hidden", senses: "clear", mine: "hidden" }));
 console.log("Hidden by Hearing only:", po({ hide: "", senses: "hidden", mine: "clear" }));
 const SN = await import(ROOTURL + "module/senses.mjs");
-console.log("kept until it Hides again (v0.0.526):", SN.pointedOutHolds({ x: 100, y: 200 }), "| none:", SN.pointedOutHolds(undefined), "| Hide clears it:", src("module/hide.mjs").includes('unsetFlag(F, "pointedOut")'));
-console.log("perceive reads it:", src("module/senses.mjs").includes('pointedOutHolds(t?.getFlag?.("twod12", "pointedOut")?.[observer.document.id])) best = ["hidden", "Point Out"];'), "| Point Out uses it:", src("module/actions.mjs").includes("await H.pointOut(r0.uuid, who, selfToken,"));
+const E0 = { x: 100, y: 200, fx: ["t.e1"] };
+console.log("v0.0.666 kept while it stays:", SN.pointedOutHolds(E0, { x: 100, y: 200, fx: ["t.e1"] }), "| it left its square:", SN.pointedOutHolds(E0, { x: 150, y: 200, fx: ["t.e1"] }), "| a newer Unsensed effect:", SN.pointedOutHolds(E0, { x: 100, y: 200, fx: ["t.e1", "o.e2"] }), "| the old one ended:", SN.pointedOutHolds(E0, { x: 100, y: 200, fx: [] }), "| none:", SN.pointedOutHolds(undefined), "| Hide clears it:", src("module/hide.mjs").includes('unsetFlag(F, "pointedOut")'), "| a move clears it:", src("module/hide.mjs").includes('a?.getFlag?.(F, "pointedOut")) a.unsetFlag(F, "pointedOut")'));
+console.log("perceive reads it:", src("module/senses.mjs").includes('pointedOutHolds(t?.getFlag?.("twod12", "pointedOut")?.[observer.document.id], pointedOutNow(observer, target))) best = ["hidden", "Point Out"];'), "| Point Out uses it:", src("module/actions.mjs").includes("await H.pointOut(r0.uuid, who, selfToken,"));
 
 console.log("--- 6. Empowered's pool and subtype chosen (B2-061)");
 const EX = await import(ROOTURL + "module/explode.mjs");

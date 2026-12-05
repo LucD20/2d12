@@ -8,7 +8,7 @@ class F { constructor(o) { this.o = o; } }
 globalThis.foundry = { abstract: { TypeDataModel: class { static migrateData(s) { return s; } } }, data: { fields: { SchemaField: F, NumberField: F, StringField: F, BooleanField: F, ArrayField: F, SetField: F, HTMLField: F } }, utils: {} };
 globalThis.game = { combat: null };
 const cf = await import(ROOTURL + "module/config.mjs"), { TWOD12 } = cf;
-const { CharacterData, npcBuild } = await import(ROOTURL + "module/data.mjs");
+const { CharacterData } = await import(ROOTURL + "module/data.mjs");
 const { cvTip, stageLabel } = await import(ROOTURL + "module/npcbuilder.mjs");   // the cleanup audit (2026-11-26): npcBuilderContext (the old Builder model) removed, and its line here
 const G = await import(ROOTURL + "module/guard.mjs"), D = await import(ROOTURL + "module/defense.mjs");
 const src = f => fs.readFileSync(ROOT + f, "utf8");
@@ -17,8 +17,7 @@ console.log("--- Stages (v0.0.407: levels 1-3, 4-7, 8-11, 12-15)");
 console.log([0, 1, 3, 4, 7, 8, 11, 12, 15, 16].map(l => `${l}:${cf.stageOf(l)}`).join(" "), "|", [0, 1, 2, 3].map(stageLabel).join(" | "));
 console.log("--- every rating Medium, by Stage (the book since pack R-bestiary: Minion 6/8/10, Grunt 24/26/38, Standard 56/62/98, Elite 118/136/216)");
 const all = r => ({ body: r, mind: r, appeal: r, instinct: r, bodyHm: r, mindHm: r, ad: r, wd: r });
-for (const role of Object.keys(TWOD12.npcRoles)) console.log(role.padEnd(9), [1, 4, 8, 12].map(level => { const b = npcBuild({ role, level, ratings: all("medium") }); return b.bdt + b.mdt; }).join(" / "));
-console.log("the same at every level of a Stage:", [1, 2, 3].every(level => npcBuild({ role: "standard", level, ratings: all("medium") }).bdt === 30), "(Stage 0: 30, a ready number) | above level 15: Stage 3:", npcBuild({ role: "elite", level: 16, ratings: all("medium") }).bdt === npcBuild({ role: "elite", level: 12, ratings: all("medium") }).bdt);
+// v0.0.665 (the NPC Builder remade): an NPC's Health is typed (npcBuild is gone; t17 checks the typed model)
 console.log("--- every row of the book's tables (Health Multiplier; Basic attack Tier 2 / Tier 3)");
 for (const [role, r] of Object.entries(TWOD12.npcRoles)) for (const st of [1, 2, 3]) {
   const lv = [4, 8, 12][st - 1], ks = r.extreme ? ["terrible", "low", "medium", "high", "extreme"] : ["terrible", "low", "medium", "high"];
@@ -44,7 +43,7 @@ const pcAt = (lv, mods = {}) => {
 };
 for (const lv of [1, 3, 4, 8, 12]) { const s = pcAt(lv); console.log(`level ${String(lv).padStart(2)}: BDT ${s.bdt} MDT ${s.mdt} Pool ${s.pool} | Weapon ${s.weaponMod} Power ${s.powerMod} Signature ${s.signatureMod} (${s.signatureFrom}) | Stage ${s.stage}`); }
 console.log("never above +4:", [[3, 1], [3, 5], [3, 8], [4, 8], [5, 8], [1, 8]].map(([m, l]) => `${m} at ${l} -> ${cf.stageMod(m, l)}`).join(", "));
-console.log("NPCs: no step (pack MOD: the role's values, no Stage):", src("module/data.mjs").includes(": npcModValue(this.role, mr.weapon);"));   // the Bestiary's rebuild (2026-11-25): a typed ("custom") Modifier comes first
+console.log("NPCs: no step (v0.0.665: the Modifiers are typed):", src("module/data.mjs").includes("this.weaponMod = Math.min(TWOD12.modCap, Math.trunc(Number(this.arms)) || 0);"));
 
 console.log("--- Guard (Chapter 4: Zack has Guard 6 and takes 8 Body damage: 6 to the Guard, 2 Body)");
 const dm = (bl, bn, ml, mn) => ({ B: { l: bl, n: bn }, M: { l: ml, n: mn } });

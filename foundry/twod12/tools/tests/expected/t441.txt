@@ -1,0 +1,11 @@
+--- your ground
+both walking on the floor: true | crawling: true | a floor above: false
+flying: false | climbing: false | swimming: false
+perceive reads it: true
+--- Unconscious and Hide
+Unconscious perceives nothing: "unsensed"
+nor hears (the Hearing ripple): true
+only Sight ends Hide: true
+--- the chips
+{"label":"Tremorsense 6","tip":"Tremorsense: creatures within range on your ground (not flying, climbing, swimming or carried; the same floor), with no thick wall between, are Clear to you. It never ends Hide."}
+{"label":"Lesser Tremorsense 4","tip":"Lesser Tremorsense: creatures within range on your ground (not flying, climbing, swimming or carried; the same floor), with no thick wall between, are Obscured to you. It never ends Hide."}

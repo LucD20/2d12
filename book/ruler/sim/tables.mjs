@@ -29,6 +29,18 @@ export function npcModValue(roleKey, rating) {
   const role = TABLES.npcRoles[roleKey] ?? TABLES.npcRoles.standard, i = TABLES.npcRatings[rating]?.i ?? 2;
   return Math.min(CF.TWOD12.modCap, role.modBy[Math.min(i, role.modBy.length - 1)]);
 }
+// data.mjs's npcLead and npcModRatings of v0.0.664 (v0.0.665, the NPC Builder remade: the system types an NPC's Modifiers; the SIM is frozen on the
+// ratings): an NPC's lead Modifier (modLead, or the higher of the old Weapon / Power Attributes), then each Modifier's rating ("" = the lead Medium,
+// the other Low, a Standard's Medium too).
+export function npcLead(sys) {
+  if (sys?.modLead === "weapon" || sys?.modLead === "power") return sys.modLead;
+  const at = sys?.attributes ?? {}, w = Number(at[sys?.weaponAttribute ?? "body"]) || 0, p = Number(at[sys?.powerAttribute ?? "mind"]) || 0;
+  return p > w ? "power" : "weapon";
+}
+export function npcModRatings(sys) {
+  const lead = npcLead(sys), other = sys?.role === "standard" ? "medium" : "low", r = sys?.ratings ?? {};
+  return { weapon: r.wmod || (lead === "weapon" ? "medium" : other), power: r.pmod || (lead === "power" ? "medium" : other) };
+}
 // roundrules.mjs's Elite Escalation ladder of v0.0.520 (the cleanup audit removed it from the system, Lucas: "Remove the Default ladder"; the SIM
 // is frozen on it). An Elite's first [Strike] Action each turn-cycle has 1 Boon (Pressing), its Round Specials twice per turn-cycle, its Encounter
 // Special back, once. rungs: the Escalation each of the three starts at: [1, 2, 3] (pack R), or ELITE_RUNGS_LADDER on the 1-to-6 ladder.

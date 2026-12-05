@@ -193,6 +193,7 @@ Hooks.once("init", () => {
     solidTiles: (on = true) => solidTiles(on),
     time: s => moveClock(Number(s) || 0),
     tokenIcons: t => import("./tokenfx.mjs").then(m => m.tokenIconsInfo(t)),   // v0.0.628: what is drawn on the selected token's icons
+    newCharacter: () => import("./createwin.mjs").then(m => m.openCreateWindow()),   // v0.0.664: the character creation window
     exhausted: (delta = 1, actor = canvas.tokens?.controlled[0]?.actor ?? game.user.character) => bumpExhausted(actor, Number(delta) || 0)
   };
   for (const g of GROUPS)
@@ -342,6 +343,19 @@ function collapsibleCards(msg, html) {
   head?.classList.add("clickable");
   head?.addEventListener("click", () => root.classList.toggle("collapsed"));
 }
+// v0.0.664 (the sheets pass, item 4): the Actors directory's "New character" button opens the creation window (createwin.mjs)
+Hooks.on("renderActorDirectory", (app, html) => {
+  try {
+    const el = html?.[0] ?? html ?? app.element;
+    if (!game.user?.can?.("ACTOR_CREATE") || el.querySelector(".twod12-newchar")) return;
+    const bar = el.querySelector(".header-actions") ?? el.querySelector(".directory-header");
+    if (!bar) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "twod12-newchar"; b.innerHTML = '<i class="fa-solid fa-user-plus" aria-hidden="true"></i> New character';
+    b.addEventListener("click", () => import("./createwin.mjs").then(m => m.openCreateWindow()));
+    bar.append(b);
+  } catch (e) { console.warn("twod12 | the New character button", e); }
+});
 Hooks.on("renderChatMessageHTML", collapsibleCards);
 // v0.0.358 (Lucas: "just the message by itself; no title, no time, no trash bin"): a message that is only one of the system's lines shows no header
 // (the right-click menu still deletes it)

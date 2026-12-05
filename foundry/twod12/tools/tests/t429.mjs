@@ -13,11 +13,11 @@ const src = f => fs.readFileSync(new URL(f, ROOTURL), "utf8");
 console.log("--- the Check");
 const pc = { attributes: { body: 1, mind: 2, appeal: 0, instinct: 1 }, skills: { survival: 1, arcana: 3, religion: 2 } };
 const show = c => `${c.label} ${c.mod >= 0 ? "+" : ""}${c.mod} (skill ${c.skill || "none"} ${c.pts}, ${c.attr}) vs DC ${c.dc}${c.rare ? " rare" : ""}`;
-console.log("orc (Survival):", show(A.assessCheck(pc, { assess: { skills: ["survival"], dc: 13 } })));
-console.log("two skills (Religion, Arcana) the best:", show(A.assessCheck(pc, { assess: { skills: ["religion", "arcana"], dc: 16 } })));
-console.log("Instinct chosen:", show(A.assessCheck(pc, { assess: { skills: ["arcana"], dc: 13 } }, "instinct")));
+console.log("orc (Survival):", show(A.assessCheck(pc, { assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 } })));
+console.log("two skills (Religion, Arcana) the best:", show(A.assessCheck(pc, { assess: { skills: [{ key: "religion", dc: 13 }, { key: "arcana", dc: 16 }], dc: 13 } })));
+console.log("Instinct chosen:", show(A.assessCheck(pc, { assess: { skills: [{ key: "arcana", dc: 13 }], dc: 13 } }, "instinct")));
 console.log("no skill:", show(A.assessCheck(pc, { assess: { skills: [], dc: 13 } })), "| no target:", show(A.assessCheck(pc, null)));
-console.log("higher Instinct:", show(A.assessCheck({ attributes: { mind: 0, instinct: 2 }, skills: {} }, { assess: { skills: ["survival"], dc: 14 } })), "| an unknown skill ignored:", A.assessCheck(pc, { assess: { skills: ["cooking"] } }).skill === "");
+console.log("higher Instinct:", show(A.assessCheck({ attributes: { mind: 0, instinct: 2 }, skills: {} }, { assess: { skills: [{ key: "survival", dc: 14 }], dc: 13 } })), "| an unknown skill ignored:", A.assessCheck(pc, { assess: { skills: ["cooking"] } }).skill === "");
 
 console.log("--- the groups");
 const ks = list => list.map(g => g.k).join(", ");
@@ -33,7 +33,7 @@ console.log("Weak spot:", A.weakSpot({ body: 10, mind: 12, appeal: 11, instinct:
 
 console.log("--- the stat block, the book and Foundry");
 const { assessLines } = A;
-console.log(assessLines({ assess: { skills: ["survival", "religion"], dc: 16 }, commonKnowledge: "<p>Orcs fight <b>harder</b> once they bleed.</p>" }).join(" | "), "||", assessLines({}).join(" | "));
+console.log(assessLines({ assess: { skills: [{ key: "survival", dc: 13 }, { key: "religion", dc: 16 }], dc: 13 }, commonKnowledge: "<p>Orcs fight <b>harder</b> once they bleed.</p>" }).join(" | "), "||", assessLines({}).join(" | "));
 console.log("skills:", Object.values(TWOD12.skills).map(s => `${s.label} ${s.attrs.map(a => a[0].toUpperCase()).join("/")}`).join(", "));
 const book = JSON.parse(fs.readFileSync(new URL("../../book/cards/basic-actions.json", ROOTURL), "utf8")).cards.find(c => c.name === "Assess");
 console.log("book card:", book.frequency, book.traits.join("/"), book.vs, book.versions[0].tiers.join(" / "));
@@ -42,7 +42,7 @@ console.log("Foundry:", BASIC_ACTIONS.assess?.vs, BASIC_ACTIONS.assess?.traits?.
 const ch6 = fs.readFileSync(new URL("../../book/rules-src/06-basic-actions.md", ROOTURL), "utf8"), ch11 = fs.readFileSync(new URL("../../book/rules-src/11-folk.md", ROOTURL), "utf8");
 console.log("Chapter 6 shows it:", /@@CARD:Aid@@\n\n@@CARD:Assess@@/.test(ch6), "| Quick Study's box gone:", !/Quick Study can't be used yet/.test(ch11));
 const C = src("tools/content.mjs");
-console.log("compendium lines:", ["goblins come|Goblins come", "Holy things", "Orcs fight", "An ogre throws"].map(t => new RegExp(t).test(C)).join(" "), (C.match(/assess: \{ skills: \["(\w+)"\], dc: 13 \}/g) ?? []).length);
+console.log("compendium lines:", ["goblins come|Goblins come", "Holy things", "Orcs fight", "An ogre throws"].map(t => new RegExp(t).test(C)).join(" "), (C.match(/assess: \{ skills: \[\{ key: "(\w+)", dc: 13 \}\], dc: 13 \}/g) ?? []).length);
 const ACT = src("module/actions.mjs");
 console.log("wiring:", /basicKey === "assess"\) \{\s*const \{ assessCheck \}/.test(ACT), /assessAfterRoll\(actor, tA/.test(ACT), /vs === "assess"\) return null/.test(src("module/defense.mjs")),
   /it\?\.vs === "assess" \? \{ check: true \}/.test(src("module/rollsource.mjs")), /registerAssessSocket\(\)/.test(src("module/twod12.mjs")));

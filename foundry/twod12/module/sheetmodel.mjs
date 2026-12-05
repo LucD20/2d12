@@ -335,7 +335,8 @@ export const SENSE_RULES = {
   hearing: n => `Hearing: creatures that make noise within ${n} squares are Hidden to you, even through walls.`,
   heatsight: "Heatsight: creatures within range that give off heat (or are much colder) are Clear to you.",
   "lesser heatsight": "Lesser Heatsight: creatures within range that give off heat (or are much colder) are Obscured to you.",
-  tremorsense: "Tremorsense: creatures within range that touch the same ground, with no thick wall between, are Clear to you."
+  tremorsense: "Tremorsense: creatures within range on your ground (not flying, climbing, swimming or carried; the same floor), with no thick wall between, are Clear to you. It never ends Hide.",
+  "lesser tremorsense": "Lesser Tremorsense: creatures within range on your ground (not flying, climbing, swimming or carried; the same floor), with no thick wall between, are Obscured to you. It never ends Hide."   // v0.0.669: the Dwarf's Stone-Sense (4 sq.)
 };
 export function senseChips(senses = {}) {
   const out = [];

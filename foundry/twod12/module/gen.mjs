@@ -100,6 +100,10 @@ export function convertEffects(text) {
   s = s.replace(new RegExp(`\\b(${ATTRS})\\s+Save\\b(?![\\w\\[])`, "g"), (m, a) => `@Save[${a.toLowerCase()}]`);
   s = s.replace(new RegExp(`\\bDC\\s*(\\d+)\\s*(${ATTRS})\\s*Check\\b`, "gi"), (m, dc, a) => `@Check[${a.toLowerCase()}|dc:${dc}]`);
   // v0.0.508 (Lucas on v0.0.507: Tumble's "Appeal or Instinct Check" made only the Instinct button): "A or B Check" is a button for each
+  // v0.0.670 (book, Chapter 1, Rolls: a roll a card makes with an Attribute is an Attribute Action roll; Tumble, Aid): "make an A or B roll" is a
+  // button for each, rolled as an Attribute Action (roll:action: its label "Appeal roll"; it will count Stage increases)
+  s = s.replace(new RegExp(`\\b(make an?)\\s+(${ATTRS})\\s+or\\s+(${ATTRS})\\s+roll\\b(?![\\w\\[])`, "g"), (m, w, a, b) => `${w} @Check[${a.toLowerCase()}|roll:action]{${a} roll} or @Check[${b.toLowerCase()}|roll:action]{${b} roll}`);
+  s = s.replace(new RegExp(`\\b(make an?)\\s+(${ATTRS})\\s+roll\\b(?![\\w\\[])`, "g"), (m, w, a) => `${w} @Check[${a.toLowerCase()}|roll:action]{${a} roll}`);
   s = s.replace(new RegExp(`\\b(${ATTRS})\\s+or\\s+(${ATTRS})\\s+Check\\b(?![\\w\\[])`, "g"), (m, a, b) => `@Check[${a.toLowerCase()}]{${a} Check} or @Check[${b.toLowerCase()}]{${b} Check}`);
   s = s.replace(new RegExp(`(?<!\\{)\\b(${ATTRS})\\s+Check\\b(?![\\w\\[])`, "g"), (m, a) => `@Check[${a.toLowerCase()}]`);   // (?<!{): not inside a label just written
   const REF = "(?:\\d+|speed|walk|move|body|mind|appeal|instinct|level|weapon|hp|rally)";

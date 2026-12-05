@@ -403,7 +403,7 @@ async function barModel(actor, token = null) {
     // v0.0.514 (Lucas on v0.0.513: "Charge from it needs to have the blinking as well and a cancel button"): an urgent entry (it pulses, as a Reaction does)
     // v0.0.592 (R8): its name opens its card
     const fa = cmsg?.getFlag?.(F, "action"), cu2 = fa?.actorUuid && fa?.itemId ? `${fa.actorUuid}.Item.${fa.itemId}` : "";
-    if (cmsg) chargeSit = { pulse: true, lead: "Charge", leadHtml: cardLink("Charge", cu2), tag: "Strike", text: "", btns: [{ label: "Basic Attack (1A)", hud: "chargeuse", data: { msg: cmsg.id } }, { label: "Cancel", q: true, hud: "chargecancel", data: { msg: cmsg.id } }] };
+    if (cmsg) chargeSit = { pulse: true, lead: "Charge", leadHtml: cardLink("Charge", cu2), tag: "Strike", text: "", btns: [{ label: "Basic Attack", hud: "chargeuse", data: { msg: cmsg.id } }, { label: "Cancel", q: true, hud: "chargecancel", data: { msg: cmsg.id } }] };
   } catch (e) { /* no Charge waiting */ }
   let tiles = null;
   try { if (!npc && actor.itemTypes.weapon?.length) { const { handTiles } = await import("./pcsheet.mjs"); tiles = handTiles(actor.itemTypes.weapon, !!cb); } } catch (e) { tiles = null; }

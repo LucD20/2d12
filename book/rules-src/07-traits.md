@@ -23,7 +23,7 @@ When an Action has more than one of these traits, you choose which of them to ro
 
 ### Divine, Fear, Focus and Magical
 
-These traits have no rules of their own. Other rules and features refer to them. **Every [[Spells|spell]] is Magical:** an Action with the Spell trait counts as having the Magical trait, whether or not its card writes it.
+These traits have no rules of their own. Other rules and features refer to them. **Every [[Spells|spell]] is Magical:** every spell card writes the Magical trait beside the Spell trait.
 
 ### Firearm
 
