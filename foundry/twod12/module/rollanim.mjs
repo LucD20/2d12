@@ -155,24 +155,72 @@ function projectMeshToScreen(mesh) {
 
 /** Read the rolled face value of a Dice So Nice die mesh, if available. */
 function meshFaceValue(mesh) {
-  const v = mesh?.resultReason ?? mesh?.result?.value ?? mesh?.dices?.result ?? mesh?.userData?.result;
-  const n = Number(v);
-  return Number.isFinite(n) && n > 0 ? n : null;
+  const candidates = [mesh?.resultReason, mesh?.result?.value, mesh?.result, mesh?.dices?.result, mesh?.userData?.result];
+  for (const v of candidates) {
+    const n = Number(v);
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  return null;
 }
 
-/** True when a Dice So Nice die mesh has stopped moving (or has no physics body). */
-function meshIsSettled(mesh) {
-  const b = mesh?.body;
-  if (!b) return true;
-  const v = b.velocity, av = b.angularVelocity;
-  if (!v || !av) return true;
-  const speedSq = (v.x * v.x + v.y * v.y + v.z * v.z);
-  const spinSq = (av.x * av.x + av.y * av.y + av.z * av.z);
-  return speedSq < 0.08 && spinSq < 0.08;
+/**
+ * Track a Dice So Nice 3D mesh's actual frame-to-frame motion (position + quaternion).
+ * Works across both live-physics and pre-simulated playback (where mesh.body is absent or static).
+ */
+function updateMeshMotion(mesh, motionMap, now) {
+  const p = mesh?.position;
+  const q = mesh?.quaternion;
+  if (!p) return { settled: false };
+  let st = motionMap.get(mesh);
+  if (!st) {
+    st = {
+      firstSeen: now,
+      px: p.x, py: p.y, pz: p.z,
+      qx: q?.x ?? 0, qy: q?.y ?? 0, qz: q?.z ?? 0, qw: q?.w ?? 1,
+      moved: false,
+      stillFrames: 0
+    };
+    motionMap.set(mesh, st);
+    return { settled: false };
+  }
+  const dx = p.x - st.px, dy = p.y - st.py, dz = p.z - st.pz;
+  const posDelta = Math.hypot(dx, dy, dz);
+  const quatDelta = q
+    ? Math.abs(q.x - st.qx) + Math.abs(q.y - st.qy) + Math.abs(q.z - st.qz) + Math.abs(q.w - st.qw)
+    : 0;
+  st.px = p.x; st.py = p.y; st.pz = p.z;
+  if (q) { st.qx = q.x; st.qy = q.y; st.qz = q.z; st.qw = q.w; }
+
+  if (posDelta > 0.015 || quatDelta > 0.008) {
+    st.moved = true;
+    st.stillFrames = 0;
+  } else if (st.moved || now - st.firstSeen > 1200) {
+    st.stillFrames++;
+  }
+  const elapsed = now - st.firstSeen;
+  return { settled: st.moved ? (elapsed >= 450 && st.stillFrames >= 10) : (elapsed >= 1500 && st.stillFrames >= 10) };
+}
+
+/** Measure the live bottom HUD height so the tally bar always floats cleanly above it. */
+function computeAnchorBottom() {
+  try {
+    let highestTop = window.innerHeight;
+    const els = document.querySelectorAll(".twod12-hud:not([hidden]), #twod12-hud:not([hidden]), #hotbar");
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.width > 0 && r.top > 120 && r.top < highestTop) {
+        highestTop = r.top;
+      }
+    }
+    if (highestTop < window.innerHeight) {
+      return Math.max(140, Math.round(window.innerHeight - highestTop + 22));
+    }
+  } catch (e) { /* no DOM */ }
+  return 180;
 }
 
 function centerFallbackPoint() {
-  return { x: window.innerWidth * 0.5, y: window.innerHeight * 0.44 };
+  return { x: window.innerWidth * 0.5, y: window.innerHeight * 0.42 };
 }
 
 function ensureLayer() {
@@ -266,9 +314,10 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
   window.addEventListener("pointerdown", onSkipClick, { capture: true });
   window.addEventListener("keydown", onSkipKey, { capture: true });
 
-  // Build bottom-center Tactical HUD bar (above the action HUD)
+  // Build bottom-center Tactical HUD bar (dynamically positioned above the live action HUD)
   const anchor = document.createElement("div");
   anchor.className = "ra-anchor";
+  anchor.style.bottom = `${computeAnchorBottom()}px`;
 
   if (anim.state) {
     const tag = document.createElement("div");
@@ -324,24 +373,33 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
   exprRow.appendChild(rightSlot);
   slots.left = leftSlot; slots.mid = midSlot; slots.right = rightSlot;
 
-  // Track DSN 3D dice meshes as they settle
+  // Snapshot meshes already on the table before this throw so we only track this roll's dice
+  const preExistingMeshes = new WeakSet();
+  const initialList = game.dice3d?.box?.diceList;
+  if (waitForDsn && Array.isArray(initialList)) {
+    for (const m of initialList) if (m) preExistingMeshes.add(m);
+  }
   const claimedMeshes = new WeakSet();
-  const settleFrames = new WeakMap();
+  const meshMotion = new WeakMap();
 
-  function pollSettledMesh(expectedFace) {
+  function pollSettledMesh(expectedFace, now) {
     const list = game.dice3d?.box?.diceList;
     if (!Array.isArray(list) || !list.length) return null;
+    // Update motion tracking for all current non-claimed meshes every frame
+    const candidates = [];
     for (const mesh of list) {
       if (!mesh || claimedMeshes.has(mesh)) continue;
-      const val = meshFaceValue(mesh);
+      const isNew = !preExistingMeshes.has(mesh);
+      const { settled } = updateMeshMotion(mesh, meshMotion, now);
+      if (isNew || run.dsnComplete) candidates.push({ mesh, isNew, settled });
+    }
+    // Prefer exact face match on a newly spawned settled die
+    for (const c of candidates) {
+      const val = meshFaceValue(c.mesh);
       if (val != null && val !== expectedFace) continue;
-      const settled = run.dsnComplete || meshIsSettled(mesh);
-      if (!settled) { settleFrames.set(mesh, 0); continue; }
-      const frames = (settleFrames.get(mesh) ?? 0) + 1;
-      settleFrames.set(mesh, frames);
-      if (run.dsnComplete || frames >= 4) {
-        claimedMeshes.add(mesh);
-        return projectMeshToScreen(mesh) ?? centerFallbackPoint();
+      if (run.dsnComplete || c.settled) {
+        claimedMeshes.add(c.mesh);
+        return projectMeshToScreen(c.mesh) ?? centerFallbackPoint();
       }
     }
     return null;
@@ -354,10 +412,10 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
     }
     return new Promise((resolve) => {
       const started = performance.now();
-      const maxWait = 4800;
+      const maxWait = 9000;
       function check(now) {
         if (run.skip || run.cancelled) return resolve(centerFallbackPoint());
-        const pt = pollSettledMesh(expectedFace);
+        const pt = pollSettledMesh(expectedFace, now);
         if (pt) return resolve(pt);
         if (run.dsnComplete || now - started > maxWait) return resolve(centerFallbackPoint());
         requestAnimationFrame(check);
@@ -556,7 +614,7 @@ export function registerRollAnim() {
     const id = msg.id;
     pendingMessages.add(id);
     // Failsafe so a chat card can never remain hidden
-    setTimeout(() => revealMessage(id), 9500);
+    setTimeout(() => revealMessage(id), 14000);
 
     const hasDsn = !!(game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()) && msg.rolls?.length);
     if (!hasDsn) {
@@ -564,7 +622,7 @@ export function registerRollAnim() {
       return;
     }
 
-    // Wait briefly for diceSoNiceRollStart; if DSN doesn't fire (e.g. client turned off 3D dice), fall back cleanly.
+    // Wait for diceSoNiceRollStart; if DSN doesn't fire (e.g. client turned off 3D dice), fall back cleanly.
     let started = false;
     const startWithDsn = () => {
       if (started) return;
@@ -578,7 +636,7 @@ export function registerRollAnim() {
         started = true;
         playRollAnim(anim, id, { waitForDsn: false });
       }
-    }, 350);
+    }, 1200);
   });
 
   Hooks.on("diceSoNiceRollStart", (messageId) => {

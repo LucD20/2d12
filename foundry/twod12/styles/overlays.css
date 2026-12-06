@@ -629,7 +629,7 @@
 .twod12-rollanim-layer .ra-anchor {
   position: fixed;
   left: 50%;
-  bottom: 112px;
+  bottom: 180px;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
