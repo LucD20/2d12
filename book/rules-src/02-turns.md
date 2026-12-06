@@ -355,6 +355,10 @@ When an effect lasts until the encounter ends, it is marked **EoE**.
 
 **When an encounter ends, every effect measured in turns or rounds ends with it** (EoT, a number of rounds, [[Fading]], EoE), and so do [[Guard]] and [[Lingering]]. An effect that lasts beyond a fight says so in time outside an encounter (minutes, hours, until a Rest).
 
+### When a Creature Dies
+
+**An effect on a creature that dies continues**, for its duration as written, unless the effect says otherwise. Light shed by an effect on a slain creature (Smite's Afterglow) still lights the squares around its body.
+
 ## Escalation
 
 **Escalation** is a character's adrenaline: a level from **1 to 6** that rises as a fight goes on. Each PC has their own. It is never spent: the cards that need it or grow with it read it.

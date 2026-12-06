@@ -411,7 +411,7 @@ async function multiFx(msg, button) {
 const holding = new Set();
 export async function damageButton(kind, button, msg) {
   if (["rowApply", "allApply", "applyDouble", "applyDamage", "applyHalf"].includes(kind)) {
-    if (holding.has(msg.id)) return ui.notifications.info("This damage waits for the Reactions message: answer it (or skip it) first.");
+    if (holding.has(msg.id)) { console.warn(`[twod12 busy] ${kind} on a held damage message (playtest 26, Heckle / Slip Away)`, new Error().stack); return ui.notifications.info("This damage waits for the Reactions message: answer it (or skip it) first."); }
     holding.add(msg.id);
     try { return await damageClick(kind, button, msg); } finally { holding.delete(msg.id); }
   }

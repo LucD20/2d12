@@ -376,7 +376,7 @@ async function autoApplyDamageCard(msg) {
 }
 
 export async function ccDamageClick(kind, button, msg) {
-  if (busy.has(msg.id)) return ui.notifications.info("This damage is being applied (or waits for a Reactions message or a choice).");
+  if (busy.has(msg.id)) { console.warn(`[twod12 busy] ${kind} on a damage card already being applied (playtest 26, Heckle / Slip Away)`, new Error().stack); return ui.notifications.info("This damage is being applied (or waits for a Reactions message or a choice)."); }
   const s0 = msg.getFlag(F, "ccDmg");
   if (!s0) return;
   if (!msg.isAuthor && !game.user.isGM) return ui.notifications.warn("Only the author of this card or the GM can apply it.");

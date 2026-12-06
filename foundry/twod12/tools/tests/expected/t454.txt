@@ -1,0 +1,3 @@
+2 AP: Strained in full 1 | on its face 1
+3 AP: Strained in full 1 | on its face 0
+an NPC's typed Modifiers need no Class: true

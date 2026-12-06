@@ -4,6 +4,14 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## PLAYTEST 26 (2026-12-06, on v0.0.686 / v0.0.687; the Scoundrel's first fight; the review and the causes: `book/playtest-26.md` section 3)
+
+- [x] **(v0.0.688: `modSource` "typed" exempted)** **B1** An NPC's attack warned "No Arms Modifier: add a Class to this character." (Power too).
+- [x] **(v0.0.688: `cardmodel.mjs`, a Version built on the line's owner draws it in full)** **B2** Get Under Its Skin's 3 AP Version didn't show its Strained line.
+- [ ] **(v0.0.688: a `[twod12 busy]` console line, the cause waits for it)** **B3** Heckle / Slip Away: "the damage waits for the Reactions message" shown though it worked.
+- [ ] **(v0.0.688: a `[twod12 EoT]` console line, the cause waits for it)** **B4** Hindered (EoT) on Orc Warrior 3 (from Quick Shots 3 AP, round 1) didn't end at the end of its turns.
+- [ ] **I1 Pathfinding** (Lucas: "we need to make the pathfinding because this is confusing. It shows as 11 squares, but [...] it can be 7 squares if you go straight left then diagonal then down"): a move's cost is the cheapest path to the square, not the path dragged (`move.mjs`, `canvas.grid.measurePath`): Chapter 3's 1-2-1 diagonals, Difficult Terrain, walls, creatures one can't pass. Its own pack, a short plan first (the strip, the Encounter Log and the AP a move costs read it).
+
 ## THE CHECKLIST ON v0.0.686 (2026-12-06; 6 passed: take-the-opening, feint-boon, effect-value, guis-strained, feint-two, chosen-switch; 1 failed)
 
 - [x] **(v0.0.687: Heckle 2R, the book first, record S13)** **heckle** worked, but Lucas: "I think this is a veeeeery strong ability, lets make it 2 or 3 AP." Claude's pick 2R (the record, S13); 3R is a one-word change if Lucas prefers it.

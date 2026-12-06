@@ -821,6 +821,9 @@ export function pendingSteps(combat, ended, prior) {
         let cid = ""; try { cid = combatantOf(actor, combat)?.id ?? ""; } catch (err) { /* no combatant */ }
         const step = durationStep(fl, endInfo, prior, { uuid: actor.uuid ?? "", tokenId: actor.isToken ? actor.token?.id ?? "" : "", combatantId: cid, ref: actor });
         if (step) out.push({ doc: e, name: e.name, on: short(actor.name), step, rem: step === "tick" ? leftAfterTick(fl) : 0, ...(fl.duration?.type === "fading" ? { fading: true } : {}) });
+        // v0.0.688 (playtest 26: OW3's Hindered (EoT) outlived its turns): an EoT effect on the creature whose turn ended that doesn't end says why
+        else if (fl.duration?.type === "eot" && (actor === endInfo.ref || (actor.isToken && actor.token?.id === endInfo.tokenId))) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} did not end: its combatant ${cid || "(none)"}, the turn ${endInfo.id}${endInfo.frozen ? " (frozen)" : ""}, slotInit ${fl.slotInit ?? "-"}`);
+        else if (!fl.duration?.type && /\(EoT\)/.test(e.name ?? "") && actor === endInfo.ref) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} has no duration flag`);
       } catch (err) { console.warn(`twod12 | the duration of ${e?.name} on ${actor?.name}`, err); }
     }
   }

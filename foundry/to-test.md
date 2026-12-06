@@ -41,6 +41,18 @@ differ):
 Do: In a combat, put **Tobin (level 1)** within 5 squares of the **Orc Warrior**, and **Durgan (level 1)** next to the Orc. After Tobin's turn, on the Orc's turn, it uses a Round Action against Durgan; Tobin uses Heckle when offered.
 Expect: Heckle's card and the Reactions stack read 2R; the Orc's roll against Durgan is Doomed and the Orc is Riled 1, as before; Tobin's next turn begins with 2 AP of 4 (the console's "began its turn with 2 AP"), not 3.
 Rev: 2
+### guis-3ap-strained · v0.0.688 · Get Under Its Skin's 3 AP Version shows its Strained line
+Do: **Tobin (level 1)** picks Get Under Its Skin's 3 AP Version in the roll dialog against a Strained **Orc Warrior**, and rolls it.
+Expect: The roll dialog and the chat card show the Strained line ("The Provoked's value is 1 higher (at most 3)") under the 3 AP Version, as they do under the 2 AP one; the card on the sheet still reads "As the 2 AP Version, and ...".
+
+### npc-no-class-warning · v0.0.688 · An NPC's attack names no missing Class
+Do: In a combat, the **Orc Warrior** attacks Durgan with Hamstringing Axe; the **Grave Wisp** uses Guttering Glance.
+Expect: No warning "No Arms Modifier: add a Class to this character." (nor Power); the roll uses the NPC's own Modifier.
+
+### eot-and-busy-console · v0.0.688 · Two console lines for the bugs not reproduced
+Do: Play a few rounds as in playtest 26: **Sylwen (level 1)** uses Quick Shots 3 AP on an **Orc Warrior**; **Tobin (level 1)** Heckles; Sylwen uses Slip Away.
+Expect: The Orc's Hindered (EoT) ends at the end of its next turn. If it doesn't, or "the damage waits" shows again, Fail and paste the console's `[twod12 EoT]` or `[twod12 busy]` line.
+
 ## Areas, light and Cover
 
 ## Ending an encounter and resting
