@@ -9,3 +9,7 @@ a Large creature and a 1-square gap: no route (it doesn't fit)
 a Medium one through it: true
 an Evade can't enter Difficult Terrain (Infinity):  none
 diagonals counted: 3 | simplified: 0,0 0,2 3,5
+--- v0.0.691: the line you drag is kept when it is legal and costs no more
+a diagonal drag: 0,3 1,2 2,1 3,0 | costs 4 | the route costs 4
+through a wall: Infinity? Infinity
+through Difficult Terrain: 9 | around: 7

@@ -4,6 +4,13 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE CHECKLIST ON v0.0.690 AND LUCAS'S FIGHT WITH THE OGRE CHIEFTAIN (2026-12-06; 4 passed: pathfinding-fog, heckle, guis-3ap-strained, npc-no-class-warning; eot-and-busy-console failed: the lines were typed on the console's command line, the test reworded)
+
+- [x] **(v0.0.691: the dragged line kept when legal and no dearer)** **Cinder Stride** "i went diagonally down": the trail came out as an L.
+- [x] **(v0.0.691: the fog limit only for a token a player owns)** **Pathfinding with large tokens** "doesnt do well": one cause found (the GM's drag of an NPC was limited to the GM's empty fog record); anything left waits on Lucas's description (to-test drag-line).
+- [x] **(v0.0.691: `vs:held` with no target known applies to the held Action's roll)** **Heckle** round 1 on the Ogre Chieftain: Riled 1, but Crushing Grip not Doomed. Round 2's Great Sweep: the log shows Heckle offered and passed (not used), so nothing applied.
+- [ ] **The Charge "pathfinding problem"** (the Ogre's Charge at Kaela: "Stops after 3, Kaela not in Reach: disrupted"): the Charge's line is straight by the book (Chapter 3) and doesn't use the router; the screenshot shows its line stopped by a creature in the way. What looked wrong waits on Lucas.
+
 ## THE CHECKLIST ON v0.0.689 (2026-12-06; pathfinding: "works")
 
 - [x] **(v0.0.690: only explored or seen squares, while the view is limited)** **pathfinding** "technically allows to see through walls if you move the token into dark areas, you will see the token path [...] Needs to not allow movement in non discovered areas, except caused by the blinded condition, darkness, and any other system-specific thing that removes vision."

@@ -35,26 +35,20 @@ differ):
 
 ## Movement
 
-### pathfinding-fog · v0.0.690 · A route never goes through undiscovered squares
-Do: On a scene with fog, log in as a player (or, as GM, select **Sylwen (level 1)** so you see through her eyes). Drag her toward a square past a wall, into an area not yet discovered, and into a dark room already explored. Then give her Blinded and drag her through squares she explored before.
-Expect: The ruler never draws a route through undiscovered squares (into them, the drag is Foundry's own straight line, as before v0.0.689); through explored squares it routes, also in Darkness and while Blinded. The GM with no token selected routes anywhere.
+### drag-line · v0.0.691 · Your drag's line is kept when it is no dearer
+Do: **Kaela (level 1)** uses Cinder Stride and drags diagonally (as in the playtest: down and to the left) with nothing in the way. Then drag her across a wall's end so the straight line is blocked. As GM, drag the **Ogre Chieftain** (Large, an NPC) a few squares past the PCs.
+Expect: Kaela goes along the diagonal you dragged (the trail is diagonal, not an L); past the wall the ruler routes around it. The Ogre routes by the same rules (around the PCs' spaces, which it can't cross), with no fog limit for an NPC the GM drags. If the Ogre's route still looks wrong, Fail and say what it drew.
+
 ## Reactions and Judge
 
-### heckle · v0.0.687 · Heckle costs 2R
-Do: In a combat, put **Tobin (level 1)** within 5 squares of the **Orc Warrior**, and **Durgan (level 1)** next to the Orc. After Tobin's turn, on the Orc's turn, it uses a Round Action against Durgan; Tobin uses Heckle when offered.
-Expect: Heckle's card and the Reactions stack read 2R; the Orc's roll against Durgan is Doomed and the Orc is Riled 1, as before; Tobin's next turn begins with 2 AP of 4 (the console's "began its turn with 2 AP"), not 3.
-Rev: 2
-### guis-3ap-strained · v0.0.688 · Get Under Its Skin's 3 AP Version shows its Strained line
-Do: **Tobin (level 1)** picks Get Under Its Skin's 3 AP Version in the roll dialog against a Strained **Orc Warrior**, and rolls it.
-Expect: The roll dialog and the chat card show the Strained line ("The Provoked's value is 1 higher (at most 3)") under the 3 AP Version, as they do under the 2 AP one; the card on the sheet still reads "As the 2 AP Version, and ...".
-
-### npc-no-class-warning · v0.0.688 · An NPC's attack names no missing Class
-Do: In a combat, the **Orc Warrior** attacks Durgan with Hamstringing Axe; the **Grave Wisp** uses Guttering Glance.
-Expect: No warning "No Arms Modifier: add a Class to this character." (nor Power); the roll uses the NPC's own Modifier.
+### heckle-held · v0.0.691 · Heckle Dooms the held Action even with no target known
+Do: In a combat, **Tobin (level 1)** within 5 squares of the **Ogre Chieftain**; as GM, use its Crushing Grip on **Kaela (level 1)**, first with Kaela targeted before clicking, then without targeting anyone first. Tobin uses Heckle each time.
+Expect: Both times the Ogre's roll is Doomed (3 dice, the two lowest kept) and it is Riled 1. The second time, the console has a line starting "[twod12 held]".
 
 ### eot-and-busy-console · v0.0.688 · Two console lines for the bugs not reproduced
-Do: Play a few rounds as in playtest 26: **Sylwen (level 1)** uses Quick Shots 3 AP on an **Orc Warrior**; **Tobin (level 1)** Heckles; Sylwen uses Slip Away.
-Expect: The Orc's Hindered (EoT) ends at the end of its next turn. If it doesn't, or "the damage waits" shows again, Fail and paste the console's `[twod12 EoT]` or `[twod12 busy]` line.
+Do: Open the browser console (F12) and type EoT, then busy, in its Filter box (not on the command line). Play a few rounds: **Sylwen (level 1)** uses Quick Shots 3 AP on an **Orc Warrior**; **Tobin (level 1)** Heckles; Sylwen uses Slip Away.
+Expect: The Orc's Hindered (EoT) ends at the end of its next turn and no "the damage waits" notice shows. If either happens, Fail and paste the console line the filter shows ("[twod12 EoT] ..." or "[twod12 busy] ..."); if neither happens, Pass.
+Rev: 2
 
 ## Areas, light and Cover
 

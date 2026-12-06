@@ -697,7 +697,9 @@ async function handleEffect(cfg, ctx) {
   // one of the held Action's targets (the Reaction's use carries them: moment.mjs heldTargets), picked when there are several; none: not applied
   if (cfg.vs === "held") {
     const held = (ctx.heldTargets ?? ctx.message?.getFlag?.("twod12", "action")?.heldTargets ?? []).filter(t => t?.actorUuid);
-    if (!held.length) return;
+    // v0.0.691 (Lucas's playtest on v0.0.690: Heckle on the Ogre Chieftain gave Riled, its Crushing Grip wasn't Doomed): no target known for the
+    // held Action (none targeted yet when it was held): the Effect goes on with no creature named, so it works on the held Action's roll itself
+    if (!held.length) console.warn(`[twod12 held] ${what}: the held Action named no target; its Effect works on that Action's next roll`);
     let one = held[0];
     if (held.length > 1) {
       const { pickOne } = await import("./pickwindow.mjs");
@@ -705,7 +707,7 @@ async function handleEffect(cfg, ctx) {
       if (k === null || k === undefined) return;
       one = held[Number(k)] ?? held[0];
     }
-    over = { ...(over ?? {}), vsTarget: one.actorUuid };
+    if (one) over = { ...(over ?? {}), vsTarget: one.actorUuid };
   }
   // v0.0.250: a chain's chip for a side (side:enemies) goes to those creatures, no question asked (Hallowed Dawn's light on the enemies)
   if (ctx.targets?.length && (cfg.side || cfg.who === "targets")) {

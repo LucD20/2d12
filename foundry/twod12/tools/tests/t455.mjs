@@ -48,3 +48,9 @@ const small = P.findRoute({ from: { i: 0, j: 0 }, to: { i: 0, j: 7 }, bounds: B,
 console.log("a Medium one through it:", small.some(c => c.i === 6 && c.j === 5));
 console.log("an Evade can't enter Difficult Terrain (Infinity): ", show(P.findRoute({ from: { i: 3, j: 0 }, to: { i: 3, j: 2 }, bounds: { minI: 3, minJ: 0, maxI: 3, maxJ: 9 }, enterCost: c => (c.j === 1 ? Infinity : 0) })));
 console.log("diagonals counted:", P.routeDiagonals(open), "| simplified:", show(P.simplifyRoute(open)));
+
+console.log("--- v0.0.691: the line you drag is kept when it is legal and costs no more");
+const diagLine = P.straightCells({ i: 0, j: 3 }, { i: 3, j: 0 });
+console.log("a diagonal drag:", show(diagLine), "| costs", P.pathCost(diagLine), "| the route costs", P.pathCost(P.findRoute({ from: { i: 0, j: 3 }, to: { i: 3, j: 0 }, bounds: B })));
+console.log("through a wall: Infinity?", P.pathCost(P.straightCells({ i: 0, j: 0 }, { i: 0, j: 5 }), { blocked: wall }));
+console.log("through Difficult Terrain:", P.pathCost(P.straightCells({ i: 5, j: 0 }, { i: 1, j: 4 }), { enterCost }), "| around:", P.pathCost(around, { enterCost }));

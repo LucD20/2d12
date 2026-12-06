@@ -85,6 +85,39 @@ export function findRoute({ from, to, w = 1, h = 1, bounds, par0 = 0, blocked = 
   return null;
 }
 
+/** Pure (v0.0.691): the squares of a straight drag from a to b (8-connected, as Foundry steps a line on a square grid). */
+export function straightCells(a, b) {
+  const out = []; let x = a.j, y = a.i;
+  const dx = Math.abs(b.j - x), dy = -Math.abs(b.i - y), sx = x < b.j ? 1 : -1, sy = y < b.i ? 1 : -1;
+  let err = dx + dy;
+  for (let guard = 0; guard < 2000; guard++) {
+    out.push({ i: y, j: x });
+    if (x === b.j && y === b.i) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x += sx; }
+    if (e2 <= dx) { err += dx; y += sy; }
+  }
+  return out;
+}
+
+/**
+ * Pure (v0.0.691): what a path of squares costs by the same rules as findRoute (every second diagonal 2 from par0, a square's enterCost once a
+ * step), Infinity when a step is blocked. The goal square is the last one.
+ */
+export function pathCost(cells, { w = 1, h = 1, par0 = 0, blocked = () => false, enterCost = () => 0 } = {}) {
+  let cost = 0, par = par0 ? 1 : 0;
+  const foot = (i, j) => { const o = []; for (let a = 0; a < h; a++) for (let b = 0; b < w; b++) o.push({ i: i + a, j: j + b }); return o; };
+  for (let k = 1; k < (cells?.length ?? 0); k++) {
+    const p = cells[k - 1], q = cells[k], di = q.i - p.i, dj = q.j - p.j, goal = k === cells.length - 1;
+    const mine = new Set(foot(p.i, p.j).map(c => `${c.i},${c.j}`)), next = foot(q.i, q.j);
+    if (next.some(c => blocked({ i: c.i - di, j: c.j - dj }, c, goal))) return Infinity;
+    let more = 0; for (const c of next) if (!mine.has(`${c.i},${c.j}`)) more = Math.max(more, enterCost(c) || 0);
+    if (!Number.isFinite(more)) return Infinity;
+    const diag = di !== 0 && dj !== 0; cost += (diag ? (par ? 2 : 1) : 1) + more; if (diag) par = 1 - par;
+  }
+  return cost;
+}
+
 /** Pure: only the squares where the direction changes (both ends kept). */
 export function simplifyRoute(path) {
   if ((path?.length ?? 0) <= 2) return path ?? [];
@@ -120,11 +153,12 @@ function moduleRoutes() {
  * whose state can't be read counts as undiscovered. Read once a moment (Foundry asks for the path on every move of the mouse).
  */
 const view = { key: "", time: 0, test: null };
-function limitedView() {
+function limitedView(token) {
   const tv = canvas.scene?.tokenVision ?? canvas.visibility?.tokenVision ?? true;
   if (!tv) return false;
   if (!game.user.isGM) return true;
-  return (canvas.tokens?.controlled ?? []).some(t => t.document?.sight?.enabled || t.hasSight);   // the GM sees through a token's eyes
+  // v0.0.691: the GM, only for a token a player owns (a PC the players watch); an NPC the GM drags routes anywhere (the GM's own fog is empty)
+  return !!(token?.document?.hasPlayerOwner ?? token?.actor?.hasPlayerOwner);
 }
 function exploredTest() {
   const fog = canvas.fog;
@@ -146,8 +180,8 @@ function exploredTest() {
     };
   } catch (e) { console.warn("twod12 | Pathfinding: the explored areas can't be read; only what is seen now is routed through", e); return () => false; }
 }
-function seenTester() {
-  if (!limitedView()) return () => true;
+function seenTester(token) {
+  if (!limitedView(token)) return () => true;
   const key = `${canvas.scene?.id}|${game.user.id}`, now = Date.now();
   if (view.key !== key || now - view.time > 1000 || !view.test) { view.key = key; view.time = now; view.test = exploredTest(); }
   const explored = view.test;
@@ -170,7 +204,7 @@ function solve(token, waypoints) {
   const bounds = { minI: tl.i, minJ: tl.j, maxI: br.i - h + 1, maxJ: br.j - w + 1 };
   let comb = null; try { comb = game.combat?.started ? combatantOf(doc.actor ?? token.actor) : null; } catch (e) { comb = null; }
   let par = comb && game.combat?.combatant?.id === comb.id ? (Number(comb.getFlag?.(F, "diagPar")) || 0) % 2 : 0;
-  const seen = seenTester(), center = c => canvas.grid.getCenterPoint(c);
+  const seen = seenTester(token), center = c => canvas.grid.getCenterPoint(c);
   const full = fullWaypoints(doc, waypoints), out = [{ ...full[0], ...waypoints[0] }];
   for (let k = 1; k < full.length; k++) {
     const a = full[k - 1], b = full[k];
@@ -184,9 +218,13 @@ function solve(token, waypoints) {
       return memo.get(k);
     };
     const enterCost = q => { const k = `${q.i},${q.j}`; if (!costs.has(k)) costs.set(k, rules.enterCost(q)); return costs.get(k); };
-    const cells = findRoute({ from: off(a), to: off(b), w, h, bounds, par0: par, blocked, enterCost });
-    if (!cells) return null;
-    for (const c of simplifyRoute(cells).slice(1, -1)) { const p = canvas.grid.getTopLeftPoint(c); out.push({ ...a, x: p.x, y: p.y, snapped: true, explicit: false, checkpoint: true }); }
+    const routed = findRoute({ from: off(a), to: off(b), w, h, bounds, par0: par, blocked, enterCost });
+    if (!routed) return null;
+    // v0.0.691 (Lucas, v0.0.690: "Cinder Stride too, i went diagonally down"): the line you drag is kept when it is legal and costs no more than
+    // the route (a route only where the straight line is blocked or dearer); a tie keeps your line
+    const line = straightCells(off(a), off(b)), opts = { w, h, par0: par, blocked, enterCost };
+    const cells = pathCost(line, opts) <= pathCost(routed, opts) + 1e-9 ? line : routed;
+    if (cells !== line) for (const c of simplifyRoute(cells).slice(1, -1)) { const p = canvas.grid.getTopLeftPoint(c); out.push({ ...a, x: p.x, y: p.y, snapped: true, explicit: false, checkpoint: true }); }
     out.push({ ...b, ...waypoints[k] });
     par = (par + routeDiagonals(cells)) % 2;
   }
