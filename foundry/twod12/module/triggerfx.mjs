@@ -4,6 +4,7 @@
 
 import { effectWhat, effectPolarity } from "./rulequery.mjs";
 import { motionOn } from "./mapmark.mjs";
+import { playRollCue } from "./rollaudio.mjs";
 
 const F = "twod12";
 const SOCKET = "system.twod12";
@@ -191,6 +192,7 @@ export function renderTokenPings({ pingUuids = [], tether = null, kind = "gold" 
 export function showTriggerCallout(payload) {
   if (!payload?.title || !triggerCalloutsOn()) return;
   try {
+    playRollCue("trigger");
     renderTokenPings(payload);
     const { feed } = ensureLayers();
     while (feed.children.length >= MAX_CARDS) feed.firstElementChild?.remove();

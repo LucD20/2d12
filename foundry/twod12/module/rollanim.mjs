@@ -9,6 +9,7 @@
 
 import { TWOD12 } from "./config.mjs";
 import { renderTokenPings } from "./triggerfx.mjs";
+import { playRollCue } from "./rollaudio.mjs";
 
 const F = "twod12";
 const SOCKET = "system.twod12";
@@ -117,6 +118,34 @@ export function finalTierClass(anim) {
   if (anim.tier === 2) return "tier-2";
   if (anim.tier === 3) return "tier-3";
   return "";
+}
+
+/**
+ * Pure: trim a Roll's Die terms to only the Wave 1 initial faces (`expectedInitialFaces`),
+ * removing exploding follow-up dice so Dice So Nice rolls only the initial 2d12/3d12 first
+ * and lets playRollAnim throw each exploding follow-up die as a second wave after the 12 lands.
+ */
+export function trimRollToInitialWave(roll, expectedInitialFaces) {
+  if (!roll || !Array.isArray(roll.terms) || !Array.isArray(expectedInitialFaces) || !expectedInitialFaces.length) return false;
+  const remaining = [...expectedInitialFaces.map(Number)];
+  let trimmed = false;
+  for (const term of roll.terms) {
+    if (!Array.isArray(term?.results)) continue;
+    const kept = [];
+    for (const res of term.results) {
+      const val = Number(res?.result);
+      const idx = remaining.indexOf(val);
+      if (idx >= 0) {
+        remaining.splice(idx, 1);
+        kept.push(res);
+      } else {
+        trimmed = true;
+      }
+    }
+    term.results = kept;
+    if (typeof term.number === "number") term.number = kept.length;
+  }
+  return trimmed;
 }
 
 /**
@@ -358,7 +387,7 @@ function sleep(ms, run) {
  * Play the Tactical HUD roll animation for a ChatMessage.
  * `waitForDsn`: when true, watches `game.dice3d.box.diceList` so each die detaches as it settles on the 3D table.
  */
-async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
+async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExplode = false } = {}) {
   if (typeof globalThis.document === "undefined") return;
   // Fast-forward any previous active run so rolls never pile up
   if (currentRun) {
@@ -370,7 +399,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
   const layer = ensureLayer();
   layer.innerHTML = "";
 
-  const run = { messageId, skip: false, cancelled: false, dsnComplete: !waitForDsn };
+  const run = { messageId, skip: false, cancelled: false, dsnComplete: !waitForDsn, sequentialExplode: !!sequentialExplode };
   currentRun = run;
 
   // Allow clicking anywhere or pressing Space to skip
@@ -507,7 +536,10 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
     if (run.cancelled) return;
 
     const isExploding = faces.length > 1;
-    if (!run.skip) spawnGlowRing(firstPt.x, firstPt.y, isExploding);
+    if (!run.skip) {
+      spawnGlowRing(firstPt.x, firstPt.y, isExploding);
+      playRollCue("detach");
+    }
     await sleep(110, run);
     if (run.cancelled) return;
 
@@ -527,17 +559,40 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
     dieChipMap.set(idx, chip);
     pulseShell(false);
 
-    // Exploding 12: flip 12 -> 11, then track & detach each exploding follow-up die from DSN!
+    // Exploding 12: flip 12 -> 11, then throw & track each exploding follow-up die as a second wave on DSN!
     if (isExploding) {
       await sleep(170, run);
       if (run.cancelled) return;
       chip.classList.add("chain", "flip-11");
       chip.textContent = "11";
+      if (!run.skip) playRollCue("explode");
 
       for (let k = 1; k < faces.length; k++) {
+        // Trigger local Wave 2+ 3D die throw on Dice So Nice if trimmed from Wave 1
+        if (run.sequentialExplode && waitForDsn && !run.skip && globalThis.game?.dice3d?.showForRoll) {
+          try {
+            const listNow = game.dice3d?.box?.diceList;
+            if (Array.isArray(listNow)) for (const m of listNow) if (m) preExistingMeshes.add(m);
+            const DieTerm = foundry.dice?.terms?.Die;
+            if (DieTerm && typeof Roll?.fromTerms === "function") {
+              const dt = new DieTerm({ faces: 12, number: 1, results: [{ result: faces[k], active: true }] });
+              dt._evaluated = true;
+              const waveRoll = Roll.fromTerms([dt]);
+              waveRoll._evaluated = true;
+              waveRoll._total = faces[k];
+              run.dsnComplete = false;
+              game.dice3d.showForRoll(waveRoll, game.user, false).then(() => { run.dsnComplete = true; }).catch(() => { run.dsnComplete = true; });
+            }
+          } catch (e) { /* fallback to normal wait */ }
+        }
+
         const bonusPt = await waitForDieLanding(faces[k], 240);
         if (run.cancelled) return;
-        if (!run.skip) spawnGlowRing(bonusPt.x, bonusPt.y, faces[k] === 12 && k < faces.length - 1);
+        const moreBoom = faces[k] === 12 && k < faces.length - 1;
+        if (!run.skip) {
+          spawnGlowRing(bonusPt.x, bonusPt.y, moreBoom);
+          playRollCue(moreBoom ? "explode" : "detach");
+        }
         await sleep(90, run);
         if (run.cancelled) return;
 
@@ -552,7 +607,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
 
         const cChip = document.createElement("span");
         cChip.className = "ra-num chain";
-        cChip.textContent = String(faces[k] === 12 && k < faces.length - 1 ? 11 : faces[k]);
+        cChip.textContent = String(moreBoom ? 11 : faces[k]);
         slotEl.appendChild(cChip);
         pulseShell(false);
       }
@@ -584,6 +639,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
       if (d.kept === false) chip.classList.add("rejected");
       else chip.classList.add("locked-keep", anim.state);
     });
+    if (!run.skip) playRollCue("lock");
     pulseShell(false);
     await sleep(420, run);
     if (run.cancelled) { cleanup(); return; }
@@ -610,9 +666,11 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
   };
   updateDc();
   exprRow.appendChild(totalChip);
+  if (!run.skip) playRollCue("merge");
   pulseShell(false);
 
   // Pump base modifier + Boons + Banes via CoD killstreak feed
+  let boonStep = 0;
   for (const m of (anim.mods ?? [])) {
     await sleep(230, run);
     if (run.cancelled) { cleanup(); return; }
@@ -625,6 +683,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
       toast.textContent = text;
       boonFeed.appendChild(toast);
       setTimeout(() => toast.remove(), 1000);
+      playRollCue(m.val < 0 ? "bane" : "boon", { step: m.val >= 0 ? boonStep++ : 0 });
       if ((m.kind === "boon" || m.kind === "bane") && (anim.actorUuid || anim.targetUuid)) {
         const pings = [anim.targetUuid, anim.actorUuid].filter(Boolean);
         const tether = anim.actorUuid && anim.targetUuid ? [anim.actorUuid, anim.targetUuid] : null;
@@ -646,6 +705,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
   const tCls = finalTierClass(anim);
   if (tCls) totalChip.classList.add(tCls);
   if (dcPill && anim.dc != null) dcPill.classList.toggle("beaten", anim.total >= anim.dc);
+  if (!run.skip && anim.crit) playRollCue("crit");
   pulseShell(!!anim.crit);
 
   // Reveal the chat card now that the tally is complete
@@ -807,6 +867,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false } = {}) {
           if (run.cancelled) return;
           t.running += val;
           t.num.textContent = String(t.running);
+          if (!run.skip) playRollCue(isBoom ? "explode" : "slam");
           pulseTile(t, isBoom);
         }
       })());
@@ -827,6 +888,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false } = {}) {
       toast.textContent = `${t.flat > 0 ? "+" : "\u2212"}${Math.abs(t.flat)} ${t.subName}`;
       modFeed.appendChild(toast);
       setTimeout(() => toast.remove(), 800);
+      playRollCue(t.flat < 0 ? "bane" : "boon", { step: 0 });
     }
     t.running += t.flat;
     t.num.textContent = String(t.total);
@@ -920,10 +982,14 @@ export function registerRollAnim() {
 
     // Wait for diceSoNiceRollStart; if DSN doesn't fire (e.g. client turned off 3D dice), fall back cleanly.
     let started = false;
-    const startWithDsn = () => {
+    const startWithDsn = (context) => {
       if (started) return;
       started = true;
-      playRollAnim(anim, id, { waitForDsn: true });
+      let sequentialExplode = false;
+      if (anim.dice?.some(d => (d.faces?.length ?? 0) > 1) && context?.roll) {
+        sequentialExplode = trimRollToInitialWave(context.roll, anim.dice.map(d => d.faces[0]));
+      }
+      playRollAnim(anim, id, { waitForDsn: true, sequentialExplode });
     };
     activeWatchers.set(`start:${id}`, startWithDsn);
     setTimeout(() => {
@@ -935,9 +1001,9 @@ export function registerRollAnim() {
     }, 1200);
   });
 
-  Hooks.on("diceSoNiceRollStart", (messageId) => {
+  Hooks.on("diceSoNiceRollStart", (messageId, context) => {
     const fn = activeWatchers.get(`start:${messageId}`);
-    if (fn) { activeWatchers.delete(`start:${messageId}`); fn(); }
+    if (fn) { activeWatchers.delete(`start:${messageId}`); fn(context); }
   });
 
   Hooks.on("diceSoNiceRollComplete", (messageId) => {

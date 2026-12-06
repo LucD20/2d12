@@ -689,7 +689,7 @@ export async function syncAppliedLight(actor, fx, light) {
  */
 const DUR_KEYS = ["duration", "remaining", "value", "slotInit", "originSlot", "originCombatantId", "anchorSlot", "anchorCombatantId", "appliedRound", "appliedTurn", "lastTick"];
 export function durationStep(flags, ended, prior, me) {
-  const dur = flags?.duration;
+  const dur = flags?.duration?.type ? flags.duration : (/\(EoT\)\s*$/i.test(String(flags?.effectName ?? "")) ? { type: "eot" } : null);
   if (!dur?.type || !ended) return null;
   const has = v => v !== null && v !== undefined && v !== "";
   if (dur.type === "eot") {
@@ -817,7 +817,7 @@ export function pendingSteps(combat, ended, prior) {
     for (const e of [...actor.effects]) {
       if (typeof actor.effects.has === "function" && !actor.effects.has(e.id)) continue;   // gone with its parent (a linked condition)
       try {
-        const fl = Object.fromEntries(DUR_KEYS.map(k => [k, e.getFlag(F, k)]));
+        const fl = { ...Object.fromEntries(DUR_KEYS.map(k => [k, e.getFlag(F, k)])), effectName: e.name };
         let cid = ""; try { cid = combatantOf(actor, combat)?.id ?? ""; } catch (err) { /* no combatant */ }
         const step = durationStep(fl, endInfo, prior, { uuid: actor.uuid ?? "", tokenId: actor.isToken ? actor.token?.id ?? "" : "", combatantId: cid, ref: actor });
         if (step) out.push({ doc: e, name: e.name, on: short(actor.name), step, rem: step === "tick" ? leftAfterTick(fl) : 0, ...(fl.duration?.type === "fading" ? { fading: true } : {}) });

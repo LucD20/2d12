@@ -370,6 +370,7 @@ async function autoApplyDamageCard(msg) {
     if (!done.length) return;
     await save(msg, s);
     await lockSource(s);
+    busy.delete(msg.id);   // v0.0.700 (B3): damage is committed; don't block the card while runChain waits on Reactions
     await runChain(s, done, msg);
     await save(msg, s);
   } catch (e) {
@@ -393,7 +394,7 @@ export async function ccDamageClick(kind, button, msg) {
       s.rows = toks.map(t => { const p = rowPreview(s.groups[0]?.comps ?? [], t.actor, { originUuid: s.originUuid ?? "", traits: s.traits ?? [] }); return { uuid: t.document.uuid, name: t.name, tier: s.groups[0]?.tier ?? 0, crit: !!s.groups[0]?.crit, g: 0, mods: p.mods, choice: p.choice, applied: null }; });
       s.groups.forEach((g, gi) => { g.rows = gi === 0 ? s.rows.map((r, k) => k) : []; });
       await save(msg, s);
-    } else if (kind === "ccApply") { if (await applyRow(s, i, f)) { await save(msg, s); await lockSource(s); await runChain(s, [i], msg); await save(msg, s); } }
+    } else if (kind === "ccApply") { if (await applyRow(s, i, f)) { await save(msg, s); await lockSource(s); busy.delete(msg.id); await runChain(s, [i], msg); await save(msg, s); } }
     else if (kind === "ccApplyAll") {
       const done = [];
       // v0.0.398: the multi-target card's Apply all is a Tier's (data-group): only that group's rows
@@ -401,7 +402,7 @@ export async function ccDamageClick(kind, button, msg) {
       const gsel = button?.dataset?.group, inGroup = k => (only ? only.includes(k) : true) && (gsel === undefined || gsel === "" || (Number.isInteger(s.rows[k]?.g) ? s.rows[k].g === Number(gsel) : (s.groups?.[Number(gsel)]?.rows ?? []).includes(k)));
       for (const k of CC.applyAllRows(s.rows).filter(inGroup)) if (await applyRow(s, k, 1, { ask: false })) done.push(k);
       if (!done.length) ui.notifications.info("Every row left has a choice to make: apply them one by one.");
-      await save(msg, s); if (done.length) await lockSource(s); await runChain(s, done, msg); await save(msg, s);
+      await save(msg, s); if (done.length) await lockSource(s); busy.delete(msg.id); await runChain(s, done, msg); await save(msg, s);
     } else if (kind === "ccUndo" || kind === "ccAdjust") {
       const r = s.rows[i];
       if (!r?.applied) return;
