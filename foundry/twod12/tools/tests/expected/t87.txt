@@ -106,7 +106,7 @@ Charge's expression: 7 | the Evade button: 2
 things it must refuse: null null null null null null null
 Evade in the Basic Actions: @Move[evade|distance:1] || @Move[evade|distance:floor(speed/2)] | traits: 
 
-the Prone effect: Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane. You can't Evade. The only [Move] Actions you can use are Crawl and Stand. | Hindered linked: "" | rules: act 1b 0n, act 0b 1n
+the Prone effect: Your [Melee] Actions take 1 Field Bane. Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane. You can't Evade. The only [Move] Actions you can use are Crawl and Stand. | Hindered linked: "" | rules: act 0b 1n, act 1b 0n, act 0b 1n
 
 --- the new roll dialog (v0.0.292): the same rolls through it, and its named sources on the card
 OLD Shoot Nari (the same world, the old dialog)  card | chips: syn:cover*(0b/1n) syn:engaged*(0b/0n) syn:engaged-target*(0b/1n) | bane dice - | total 7

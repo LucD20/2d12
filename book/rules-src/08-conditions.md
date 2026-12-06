@@ -92,6 +92,7 @@ Provoked always has a value and is always **by** a creature, such as **Provoked 
 
 ### Prone
 
+- Your [Melee] Actions take 1 Field Bane.
 - Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane.
 - You can't [[Evade]].
 - The only [Move] Actions you can use are [[Crawl|Crawl]], [[Stand|Stand]] and [[Break Free]].

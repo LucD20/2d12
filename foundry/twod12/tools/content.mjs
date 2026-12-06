@@ -78,7 +78,8 @@ cond("Immobilized", CI("immobilized"), "<p>You can't use Move Actions or Evade. 
 cond("Leaning", CI("leaning"), "<p>You calculate cover from one of your corners instead of the center, and your own cover is reduced by 1 level (Total → High → Medium → Low → none: leaning out of Total cover, you can be targeted). Click a corner of your square on the map to lean toward it: your token peeks out a little past it, unless a wall is in the way. It ends at the end of your turn, or when you stop Leaning (at any time on your turn, at no cost).</p>", [
   { kind: "core", behavior: "cornerPeek" }
 ], { ends: { leave: { on: true } } });
-cond("Prone", CI("prone"), "<p>Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane. You can't Evade. The only [Move] Actions you can use are Crawl and Stand.</p>", [
+cond("Prone", CI("prone"), "<p>Your [Melee] Actions take 1 Field Bane. Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane. You can't Evade. The only [Move] Actions you can use are Crawl and Stand.</p>", [
+  rBy(0, 1, { any: ["melee"] }, { bb: { name: "field" } }),
   rAgainst(1, 0, ["melee"], "field"),
   rAgainst(0, 1, ["ranged"], "field"),
   { kind: "limit", blockActions: { on: true, traits: ["move"], basic: ["safeMovement"], exceptBasic: ["crawl", "stand", "breakFree"] } },
