@@ -1,5 +1,6 @@
 import { esc } from "./util.mjs";
 import { bbResolve, keepThree, tierOf } from "./calc.mjs";
+import { buildRollAnim } from "./rollanim.mjs";
 
 /** v0.0.653: a chat message's data for a roll mode ("gmroll", "blindroll"...): V14's applyMode first (applyRollMode is deprecated); {} for none. */
 export function rollModeData(mode) {
@@ -216,7 +217,9 @@ export async function rollCheck({ actor, label, mod = 0, boons = 0, banes = 0, d
       .replace(/(?:<hr class="cc-hr">)?<div class="cc-foot">(?:(?!<div)[\s\S])*?<\/div>/, "").replace(/<div class="cc-outcome">\s*<\/div>/, "");
   } catch (e) { console.warn("twod12 | the Check card", e); }
   if (!content) content = `<div class="twod12 chat">${checkHtml(label, r, [...(chips ?? (mod ? [`Modifier ${sgn(mod)}`] : [])), `DC ${dc}`], { showTier: true })}</div>`;
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: r.rolls, content, ...rollModeData(rollMode) });
+  const modLabel = String(chips?.[0] ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
+  const rollAnim = buildRollAnim(r, { title: label, modLabel, dc });
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: r.rolls, content, ...rollModeData(rollMode), ...(rollAnim ? { flags: { twod12: { rollAnim } } } : {}) });
   return r;
 }
 

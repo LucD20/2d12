@@ -18,6 +18,7 @@ import { isEngaged, engagedWith, engagedWithOther, areEnemies } from "./engaged.
 import { flankingMod } from "./flanking.mjs";
 import { offerWake } from "./down.mjs";
 import { performCheck, performMultiCheck, multiCheckHtml, collapseNames, uniqueLabels, checkHtml, esc, sgn, rollModeData } from "./roll.mjs";
+import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, doomStatus } from "./config.mjs";
@@ -1529,6 +1530,10 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.612 (Sorcerer S31; fxrules.mjs, a `moment` rule's trigger "afterAction"): "after you use a [Fire, Spell] Action of 2 AP or more, once a turn"
   try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, { released: Number(blood?.release) > 0 }); } catch (e) { console.warn("twod12 | after an Action", e); }
   const logId = foundry.utils?.randomID?.() ?? "";   // v0.0.597: the Encounter Log's line of this use (a retarget renames its targets)
+  const animModLabel = String(src?.chip ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
+  const rollAnim = mres
+    ? buildSharedRollAnim(multiRoll?.dice, { title: item.name, mod: mod + (Number(data.mod) || 0), modLabel: animModLabel })
+    : (chk ? buildRollAnim(chk, { title: item.name, modLabel: animModLabel }) : null);
   const cmsg = bannerMove ? null : await ChatMessage.create({
     ...rdMode,
     speaker: ChatMessage.getSpeaker({ actor }),
@@ -1536,6 +1541,7 @@ export async function useAction(actor, item, opts = {}) {
     rolls: mres ? multiRoll.rolls : (chk?.rolls ?? []),
     flags: {
       twod12: {
+        ...(rollAnim ? { rollAnim } : {}),
         ...(ccModel ? { cc: ccModel, ccRoll } : {}),   // v0.0.283: the new card's model (drawn for each viewer) and the dice, for the retarget
         ...(data.rd ? { rd: data.rd } : {}),   // v0.0.292 (PACK ROLL-DIALOG): the roll dialog's named sources (on chips only), per creature and shared
         action: {

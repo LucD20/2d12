@@ -1,0 +1,5 @@
+recommends: quick-insert, dice-so-nice
+normal: 13 tier-2 mods: 5
+favored: 23 tier-3 dropped: 3
+crit: 37 tier-crit exploding: 12->6 + 12->4
+init: 17 dc: null | shared: 19

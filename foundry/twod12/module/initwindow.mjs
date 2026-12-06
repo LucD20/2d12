@@ -8,6 +8,7 @@
 import { gmModel, playerModel, applyClick, squadMove, squadGroupsForRoll, squadJoin, squadCreate, squadRemove, squadDissolve, squadAutoMinions, squadUngroupSide, rollOf, whoOf, goesLast, isRolled, attrOf, sideOf, sideDisp } from "./initmodel.mjs";
 import { gmHtml, playerHtml } from "./initview.mjs";
 import { performCheck, combineRolls } from "./roll.mjs";
+import { buildRollAnim } from "./rollanim.mjs";
 import { modifierList, resolveModifiers } from "./effects.mjs";
 import { unconsciousDoom, doomStatus } from "./config.mjs";
 import { initCardData, initCardHtml } from "./initcard.mjs";
@@ -108,7 +109,8 @@ export async function rollCreatures(combat, ids, by = "GM") {
   await combat.updateEmbeddedDocuments("Combatant", updates);
   const all = combineRolls(rolls);
   const data = initCardData(rows, (combat.turns ?? []).map(c => c.id));
-  await ChatMessage.create({ rolls: all ? [all] : [], content: initCardHtml(data), flags: { [F]: { initiative: rows.map(x => ({ id: x.id, attr: x.attr, mod: x.mod, total: x.r.total })) } } });
+  const rollAnim = rows.length === 1 ? buildRollAnim(rows[0].r, { title: `${rows[0].name} · Initiative`, modLabel: TWOD12.attributes[rows[0].attr] ?? "Modifier", dc: null }) : null;
+  await ChatMessage.create({ rolls: all ? [all] : [], content: initCardHtml(data), flags: { [F]: { ...(rollAnim ? { rollAnim } : {}), initiative: rows.map(x => ({ id: x.id, attr: x.attr, mod: x.mod, total: x.r.total })) } } });
   // Keep the creature whose turn it is as the current one when the order changes (the GM only can move the turn).
   if (curId && game.user.isGM) { const idx = combat.turns.findIndex(c => c.id === curId); if (idx >= 0 && idx !== combat.turn) await combat.update({ turn: idx }); }
   return updates.length;

@@ -87,6 +87,7 @@ export const SETTINGS_GROUPS = [
       "areaFx",
       "floatText",
       "floatStyle",
+      "rollAnim",
       "combatSfx",
       "mapMotion",
       "auraOutlines",

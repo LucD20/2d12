@@ -7,6 +7,7 @@ import { rollSource, saveDcOf } from "./rollsource.mjs";
 import { coverFromPoint } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { performCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
+import { buildRollAnim } from "./rollanim.mjs";
 import { traitChevrons } from "./config.mjs";
 import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources } from "./actions.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards): the one-target Save card
@@ -599,10 +600,13 @@ async function doCheck(kind, cfg, ctx = {}) {
         content = CC.cardContent({ kind: "attack", name: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, freq: "", cost: "", traitsHtml: "", flavor: "", hasDamage: false, outcomes: {}, rows: [row], locked: true })
           .replace(/<hr class="cc-hr"><div class="cc-foot">[\s\S]*?<\/div>(?=(?:<div class="cc-des|<div class="cc-pfoot|<\/div>\s*$))/, "");
       } catch (e) { console.warn("twod12 | the Check card", e); content = ""; }
-      if (content) { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: all ? [all] : [], content, ...mode }); continue; }
+      const rollAnim = buildRollAnim(chk, { title: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, modLabel: TWOD12.attributes[key] ?? "Modifier", dc });
+      if (content) { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: all ? [all] : [], content, ...mode, ...(rollAnim ? { flags: { twod12: { rollAnim } } } : {}) }); continue; }
     }
+    const rollAnim = buildRollAnim(chk, { title: label, modLabel: TWOD12.attributes[key] ?? "Modifier", dc });
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }), rolls: all ? [all] : [], ...mode,
+      ...(rollAnim ? { flags: { twod12: { rollAnim } } } : {}),
       content: `<div class="twod12 chat action"><div class="ahead"><b>${esc(label)}</b><span>DC ${dc}</span></div>${checkHtml(`${TWOD12.attributes[key]} ${sgn(mod)}`, chk, [])}<table class="tiers">${rows.join("")}</table></div>`
     });
     if (kind !== "Save") continue;
@@ -928,8 +932,9 @@ async function handleShakeOff(cfg, ctx) {
       // v0.0.654 (Lucas on v0.0.653: "delete the 'shake off X: body save lingering etc' chat message, make the result inside the Shake Off
       // message"): the Save's result is written on the card its button sits on (a card with no roll: its model's results); a card that can't take
       // it (none, or not yours to change) gets the old card as before
+      const rollAnim = buildRollAnim(chk, { title: "Shake Off", modLabel: TWOD12.attributes[key] ?? "Modifier", dc: dcUsed });
       if (!(await writeOnCard(ctx.message, { tier: chk.tier, ...parts, lead: parts.lead.replace(/: <b>Tier \d<\/b>$/, "") }, chk.rolls)))
-        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: chk.rolls, ...rollModeData(data.rollMode), content: sysCard({ title: "Shake Off", ...parts, cls: "shakeoff" }) });
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: chk.rolls, ...rollModeData(data.rollMode), ...(rollAnim ? { flags: { twod12: { rollAnim } } } : {}), content: sysCard({ title: "Shake Off", ...parts, cls: "shakeoff" }) });
     }
   }
 }

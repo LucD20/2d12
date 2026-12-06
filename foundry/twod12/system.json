@@ -2,7 +2,7 @@
   "id": "twod12",
   "title": "2d12 System (Draft)",
   "description": "Draft system for testing the 2d12 tier-based rules.",
-  "version": "0.0.695",
+  "version": "0.0.696",
   "manifest": "https://github.com/LucD20/2d12/releases/latest/download/system.json",
   "download": "https://github.com/LucD20/2d12/releases/latest/download/twod12.zip",
   "url": "https://github.com/LucD20/2d12",
@@ -161,6 +161,12 @@
         "type": "module",
         "manifest": "https://gitlab.com/fvtt-modules-lab/quick-insert/-/releases/permalink/latest/downloads/module.json",
         "reason": "The 2d12 system switches it on in each world (Ctrl + Space to find and insert anything)."
+      },
+      {
+        "id": "dice-so-nice",
+        "type": "module",
+        "manifest": "https://gitlab.com/riccisi/foundryvtt-dice-so-nice/raw/master/module/module.json",
+        "reason": "The 2d12 system switches it on in each world for 3D dice rolls and roll animations."
       }
     ]
   }

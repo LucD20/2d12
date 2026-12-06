@@ -1,0 +1,593 @@
+// Tactical 2d12 roll animation overlay (CoD-inspired HUD, muted twod12 palette):
+//   - Watches 2d12 check ChatMessages carrying `flags.twod12.rollAnim`.
+//   - Hides the chat card while rolling/tallying so chat doesn't spoil the result.
+//   - Projects Dice So Nice 3D dice landing positions to screen space (with a center-screen fallback when DSN is off),
+//     detaches each die as it lands, flips exploding 12s to 11 + chains exploding dice, locks/purges Favored/Doomed,
+//     merges into the running total, pumps base mod + Boons/Banes via a vertical tactical feed, and tints the final
+//     number in twod12's muted tier color (no "Tier X" text stamp).
+//   - Click anywhere or press Space to skip; a new roll fast-forwards the current one.
+
+const F = "twod12";
+
+/** Pure: sum of one die's face chain (each exploding 12 counts as 11 plus the next roll). */
+export function chainSum(faces) {
+  const list = Array.isArray(faces) ? faces : [];
+  let sum = 0;
+  for (let i = 0; i < list.length; i++) {
+    const f = Number(list[i]) || 0;
+    sum += (f === 12 && i < list.length - 1) ? 11 : f;
+  }
+  return sum;
+}
+
+/**
+ * Pure: build the serializable `flags.twod12.rollAnim` payload from a `performCheck` result.
+ * Guarantees that `keptDiceSum + sum(mods) === chk.total`.
+ */
+export function buildRollAnim(chk, { title = "", modLabel = "Modifier", dc = undefined } = {}) {
+  if (!chk || !Array.isArray(chk.d1) || !Array.isArray(chk.d2)) return null;
+  const dice = [
+    { faces: [...chk.d1], kept: true },
+    { faces: [...chk.d2], kept: true }
+  ];
+  if (Array.isArray(chk.dropped) && chk.dropped.length) {
+    dice.splice(1, 0, { faces: [...chk.dropped], kept: false });
+  }
+
+  const mods = [];
+  const mod = Number(chk.mod) || 0;
+  if (mod !== 0) mods.push({ val: mod, label: String(modLabel || "Modifier"), kind: "mod" });
+
+  const adj = Number(chk.adj) || 0;
+  if (adj !== 0) mods.push({ val: adj, label: String(chk.adjLabel || "Adjustment"), kind: adj > 0 ? "boon" : "bane" });
+
+  // Expand named Boon/Bane sources up to the effective bo/ba counts so the running tally matches chk.total.
+  let boLeft = Math.max(0, Number(chk.bo) || 0);
+  let baLeft = Math.max(0, Number(chk.ba) || 0);
+  for (const src of (chk.sources ?? [])) {
+    const name = String(src?.name || "").trim();
+    for (let i = 0; i < (Number(src?.boons) || 0) && boLeft > 0; i++) {
+      mods.push({ val: 1, label: name || "Boon", kind: "boon" });
+      boLeft--;
+    }
+    for (let i = 0; i < (Number(src?.banes) || 0) && baLeft > 0; i++) {
+      mods.push({ val: -1, label: name || "Bane", kind: "bane" });
+      baLeft--;
+    }
+  }
+  while (boLeft > 0) { mods.push({ val: 1, label: "Boon", kind: "boon" }); boLeft--; }
+  while (baLeft > 0) { mods.push({ val: -1, label: "Bane", kind: "bane" }); baLeft--; }
+
+  // Safety invariant: keep the running tally mathematically exact with chk.total.
+  const diceSum = chainSum(chk.d1) + chainSum(chk.d2);
+  const modsSum = mods.reduce((a, m) => a + m.val, 0);
+  const total = Number(chk.total);
+  if (Number.isFinite(total) && diceSum + modsSum !== total) {
+    const diff = total - (diceSum + modsSum);
+    mods.push({ val: diff, label: "Modifier", kind: diff > 0 ? "boon" : "bane" });
+  }
+
+  const resolvedDc = dc === undefined ? (Number(chk.dc) || null) : (dc == null ? null : Number(dc));
+  return {
+    title: String(title || ""),
+    dc: resolvedDc,
+    state: String(chk.state || ""),
+    dice,
+    mods,
+    total: Number.isFinite(total) ? total : diceSum + modsSum,
+    tier: resolvedDc ? (Number(chk.tier) || 0) : 0,
+    crit: !!chk.crit,
+    doubles: !!chk.doubles
+  };
+}
+
+/** Pure: build a shared-dice animation payload for multi-target checks (no single DC or per-target boons). */
+export function buildSharedRollAnim(shared, { title = "", mod = 0, modLabel = "Modifier" } = {}) {
+  const list = shared?.d;
+  if (!Array.isArray(list) || list.length < 2) return null;
+  const dice = list.map((d, idx) => ({ faces: [...(d.faces ?? [])], kept: idx < 2 || list.length === 2 }));
+  const mods = [];
+  const m = Number(mod) || 0;
+  if (m !== 0) mods.push({ val: m, label: String(modLabel || "Modifier"), kind: "mod" });
+  const total = chainSum(dice[0].faces) + chainSum(dice[1].faces) + m;
+  return {
+    title: String(title || ""),
+    dc: null,
+    state: "",
+    dice: dice.slice(0, 2),
+    mods,
+    total,
+    tier: 0,
+    crit: false,
+    doubles: false
+  };
+}
+
+/** Pure: CSS class for the final muted tier color on the total number. */
+export function finalTierClass(anim) {
+  if (!anim) return "";
+  if (anim.crit) return "tier-crit";
+  if (anim.tier === 1) return "tier-1";
+  if (anim.tier === 2) return "tier-2";
+  if (anim.tier === 3) return "tier-3";
+  return "";
+}
+
+/* ------------------------------------------------------------------ runtime (Foundry browser client) */
+
+const pendingMessages = new Set();
+const activeWatchers = new Map();
+let currentRun = null;
+
+const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ?? d; } catch (e) { return d; } };
+const isEnabled = () => !!setting("rollAnim", true);
+
+function revealMessage(messageId) {
+  if (!messageId) return;
+  pendingMessages.delete(messageId);
+  try {
+    const nodes = document.querySelectorAll(`.chat-message[data-message-id="${CSS.escape(messageId)}"], li.message[data-message-id="${CSS.escape(messageId)}"]`);
+    for (const el of nodes) el.classList.remove("twod12-anim-pending");
+    const log = document.querySelector("#chat-log, .chat-log");
+    if (log && log.scrollHeight - log.scrollTop - log.clientHeight < 220) {
+      log.scrollTop = log.scrollHeight;
+    }
+  } catch (e) { /* no DOM */ }
+}
+
+/** Project a Dice So Nice 3D mesh's world position into viewport pixel coordinates. */
+function projectMeshToScreen(mesh) {
+  try {
+    const box = game.dice3d?.box;
+    const cam = box?.camera;
+    const canvas = box?.renderer?.domElement ?? document.querySelector("#dice-box-canvas, canvas.dice-so-nice");
+    if (!mesh?.position || !cam || !canvas) return null;
+    const v = mesh.position.clone().project(cam);
+    const rect = canvas.getBoundingClientRect();
+    const x = rect.left + (v.x * 0.5 + 0.5) * rect.width;
+    const y = rect.top + (-v.y * 0.5 + 0.5) * rect.height;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return { x, y };
+  } catch (e) {
+    return null;
+  }
+}
+
+/** Read the rolled face value of a Dice So Nice die mesh, if available. */
+function meshFaceValue(mesh) {
+  const v = mesh?.resultReason ?? mesh?.result?.value ?? mesh?.dices?.result ?? mesh?.userData?.result;
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** True when a Dice So Nice die mesh has stopped moving (or has no physics body). */
+function meshIsSettled(mesh) {
+  const b = mesh?.body;
+  if (!b) return true;
+  const v = b.velocity, av = b.angularVelocity;
+  if (!v || !av) return true;
+  const speedSq = (v.x * v.x + v.y * v.y + v.z * v.z);
+  const spinSq = (av.x * av.x + av.y * av.y + av.z * av.z);
+  return speedSq < 0.08 && spinSq < 0.08;
+}
+
+function centerFallbackPoint() {
+  return { x: window.innerWidth * 0.5, y: window.innerHeight * 0.44 };
+}
+
+function ensureLayer() {
+  let root = document.getElementById("twod12-rollanim-layer");
+  if (!root) {
+    root = document.createElement("div");
+    root.id = "twod12-rollanim-layer";
+    root.className = "twod12-rollanim-layer";
+    document.body.appendChild(root);
+  }
+  return root;
+}
+
+function spawnGlowRing(x, y, exploding = false) {
+  const layer = ensureLayer();
+  const ring = document.createElement("div");
+  ring.className = `ra-glow-ring${exploding ? " explode" : ""}`;
+  ring.style.left = `${x}px`;
+  ring.style.top = `${y}px`;
+  layer.appendChild(ring);
+  setTimeout(() => ring.remove(), 420);
+}
+
+function spawnFlyingNumber(fromPt, toRect, text, run) {
+  if (run.skip) return Promise.resolve();
+  const layer = ensureLayer();
+  const el = document.createElement("div");
+  el.className = "ra-flying-num";
+  el.textContent = String(text);
+  el.style.left = `${fromPt.x}px`;
+  el.style.top = `${fromPt.y}px`;
+  el.style.transform = "translate(-50%, -50%) scale(1.15)";
+  layer.appendChild(el);
+
+  const dx = (toRect.left + toRect.width / 2) - fromPt.x;
+  const dy = (toRect.top + toRect.height / 2) - fromPt.y;
+  const dur = 240;
+
+  return new Promise((resolve) => {
+    const start = performance.now();
+    function frame(now) {
+      if (run.skip || run.cancelled) { el.remove(); return resolve(); }
+      const p = Math.min(1, (now - start) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const arc = Math.sin(p * Math.PI) * -20;
+      el.style.transform = `translate(calc(-50% + ${dx * ease}px), calc(-50% + ${dy * ease + arc}px)) scale(${1.15 - 0.15 * p})`;
+      if (p < 1) requestAnimationFrame(frame);
+      else { el.remove(); resolve(); }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+function sleep(ms, run) {
+  if (run.skip || run.cancelled) return Promise.resolve();
+  return new Promise((resolve) => {
+    const start = performance.now();
+    function tick(now) {
+      if (run.skip || run.cancelled || now - start >= ms) return resolve();
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/**
+ * Play the Tactical HUD roll animation for a ChatMessage.
+ * `waitForDsn`: when true, watches `game.dice3d.box.diceList` so each die detaches as it settles on the 3D table.
+ */
+async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
+  // Fast-forward any previous active run so rolls never pile up
+  if (currentRun) {
+    currentRun.skip = true;
+    currentRun.cancelled = true;
+    revealMessage(currentRun.messageId);
+  }
+
+  const layer = ensureLayer();
+  layer.innerHTML = "";
+
+  const run = { messageId, skip: false, cancelled: false, dsnComplete: !waitForDsn };
+  currentRun = run;
+
+  // Allow clicking anywhere or pressing Space to skip
+  const onSkipClick = () => { run.skip = true; };
+  const onSkipKey = (e) => {
+    if (e.code === "Space" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName ?? "")) {
+      run.skip = true;
+    }
+  };
+  window.addEventListener("pointerdown", onSkipClick, { capture: true });
+  window.addEventListener("keydown", onSkipKey, { capture: true });
+
+  // Build bottom-center Tactical HUD bar (above the action HUD)
+  const anchor = document.createElement("div");
+  anchor.className = "ra-anchor";
+
+  if (anim.state) {
+    const tag = document.createElement("div");
+    tag.className = `ra-state-tag ${anim.state}`;
+    tag.textContent = anim.state === "favored" ? "Favored · Keep 2 Highest" : "Doomed · Keep 2 Lowest";
+    anchor.appendChild(tag);
+  }
+
+  const boonFeed = document.createElement("div");
+  boonFeed.className = "ra-boon-feed";
+  anchor.appendChild(boonFeed);
+
+  const shell = document.createElement("div");
+  shell.className = "ra-shell";
+
+  const exprRow = document.createElement("div");
+  exprRow.className = "ra-expr";
+  shell.appendChild(exprRow);
+
+  let dcPill = null;
+  if (anim.dc != null) {
+    dcPill = document.createElement("div");
+    dcPill.className = "ra-dc";
+    dcPill.innerHTML = `<span>DC</span><b>${anim.dc}</b>`;
+    shell.appendChild(dcPill);
+  }
+
+  anchor.appendChild(shell);
+  layer.appendChild(anchor);
+
+  const pulseShell = (crit = false) => {
+    shell.classList.remove("pop", "crit-pop");
+    void shell.offsetWidth;
+    shell.classList.add(crit ? "crit-pop" : "pop");
+  };
+
+  // Pre-create slots for the dice so a second-slot die landing first reveals '+' right before it
+  const isThree = anim.dice.length >= 3;
+  const slotNames = isThree ? ["left", "mid", "right"] : ["left", "right"];
+  const slots = {};
+  const plusEl = document.createElement("span");
+  plusEl.className = "ra-plus";
+  plusEl.textContent = "+";
+  plusEl.style.display = "none";
+
+  const leftSlot = document.createElement("span"); leftSlot.className = "ra-slot";
+  const midSlot = document.createElement("span"); midSlot.className = "ra-slot";
+  const rightSlot = document.createElement("span"); rightSlot.className = "ra-slot";
+
+  exprRow.appendChild(leftSlot);
+  if (isThree) exprRow.appendChild(midSlot);
+  exprRow.appendChild(plusEl);
+  exprRow.appendChild(rightSlot);
+  slots.left = leftSlot; slots.mid = midSlot; slots.right = rightSlot;
+
+  // Track DSN 3D dice meshes as they settle
+  const claimedMeshes = new WeakSet();
+  const settleFrames = new WeakMap();
+
+  function pollSettledMesh(expectedFace) {
+    const list = game.dice3d?.box?.diceList;
+    if (!Array.isArray(list) || !list.length) return null;
+    for (const mesh of list) {
+      if (!mesh || claimedMeshes.has(mesh)) continue;
+      const val = meshFaceValue(mesh);
+      if (val != null && val !== expectedFace) continue;
+      const settled = run.dsnComplete || meshIsSettled(mesh);
+      if (!settled) { settleFrames.set(mesh, 0); continue; }
+      const frames = (settleFrames.get(mesh) ?? 0) + 1;
+      settleFrames.set(mesh, frames);
+      if (run.dsnComplete || frames >= 4) {
+        claimedMeshes.add(mesh);
+        return projectMeshToScreen(mesh) ?? centerFallbackPoint();
+      }
+    }
+    return null;
+  }
+
+  function waitForDieLanding(expectedFace, fallbackDelayMs) {
+    if (run.skip || run.cancelled) return Promise.resolve(centerFallbackPoint());
+    if (!waitForDsn) {
+      return sleep(fallbackDelayMs, run).then(() => centerFallbackPoint());
+    }
+    return new Promise((resolve) => {
+      const started = performance.now();
+      const maxWait = 4800;
+      function check(now) {
+        if (run.skip || run.cancelled) return resolve(centerFallbackPoint());
+        const pt = pollSettledMesh(expectedFace);
+        if (pt) return resolve(pt);
+        if (run.dsnComplete || now - started > maxWait) return resolve(centerFallbackPoint());
+        requestAnimationFrame(check);
+      }
+      requestAnimationFrame(check);
+    });
+  }
+
+  // Launch independent landing -> glow -> detach -> float tasks for each die!
+  const dieChipMap = new Map();
+  let landedCount = 0;
+
+  const dieTasks = anim.dice.map((die, idx) => (async () => {
+    const slotKey = slotNames[idx] ?? "right";
+    const slotEl = slots[slotKey];
+    const faces = die.faces ?? [];
+    if (!faces.length) return;
+
+    const firstPt = await waitForDieLanding(faces[0], 140 + idx * 170);
+    if (run.cancelled) return;
+
+    const isExploding = faces.length > 1;
+    if (!run.skip) spawnGlowRing(firstPt.x, firstPt.y, isExploding);
+    await sleep(110, run);
+    if (run.cancelled) return;
+
+    landedCount++;
+    if (!isThree && (slotKey === "right" || landedCount >= 2)) {
+      plusEl.style.display = "inline";
+    }
+
+    const toRect = slotEl.getBoundingClientRect();
+    await spawnFlyingNumber(firstPt, toRect, faces[0], run);
+    if (run.cancelled) return;
+
+    const chip = document.createElement("span");
+    chip.className = "ra-num";
+    chip.textContent = String(faces[0]);
+    slotEl.appendChild(chip);
+    dieChipMap.set(idx, chip);
+    pulseShell(false);
+
+    // Exploding 12: flip 12 -> 11, then track & detach each exploding follow-up die from DSN!
+    if (isExploding) {
+      await sleep(170, run);
+      if (run.cancelled) return;
+      chip.classList.add("chain", "flip-11");
+      chip.textContent = "11";
+
+      for (let k = 1; k < faces.length; k++) {
+        const bonusPt = await waitForDieLanding(faces[k], 240);
+        if (run.cancelled) return;
+        if (!run.skip) spawnGlowRing(bonusPt.x, bonusPt.y, faces[k] === 12 && k < faces.length - 1);
+        await sleep(90, run);
+        if (run.cancelled) return;
+
+        const cPlus = document.createElement("span");
+        cPlus.className = "ra-plus small";
+        cPlus.textContent = "+";
+        slotEl.appendChild(cPlus);
+
+        const cRect = cPlus.getBoundingClientRect();
+        await spawnFlyingNumber(bonusPt, { left: cRect.right + 14, top: cRect.top, width: 30, height: cRect.height }, faces[k], run);
+        if (run.cancelled) return;
+
+        const cChip = document.createElement("span");
+        cChip.className = "ra-num chain";
+        cChip.textContent = String(faces[k] === 12 && k < faces.length - 1 ? 11 : faces[k]);
+        slotEl.appendChild(cChip);
+        pulseShell(false);
+      }
+    }
+  })());
+
+  // Watch for DSN completion signal
+  if (waitForDsn && messageId) {
+    activeWatchers.set(messageId, () => { run.dsnComplete = true; });
+  }
+
+  await Promise.all(dieTasks);
+  activeWatchers.delete(messageId);
+  if (run.cancelled) { cleanup(); return; }
+
+  // High-impact tactical Favored / Doomed lock-on & slash purge
+  const droppedIdx = anim.dice.findIndex(d => d.kept === false);
+  if (droppedIdx >= 0) {
+    const sweep = document.createElement("div");
+    sweep.className = `ra-scan ${anim.state}`;
+    shell.appendChild(sweep);
+    await sleep(200, run);
+    if (run.cancelled) { cleanup(); return; }
+    sweep.remove();
+
+    anim.dice.forEach((d, idx) => {
+      const chip = dieChipMap.get(idx);
+      if (!chip) return;
+      if (d.kept === false) chip.classList.add("rejected");
+      else chip.classList.add("locked-keep", anim.state);
+    });
+    pulseShell(false);
+    await sleep(420, run);
+    if (run.cancelled) { cleanup(); return; }
+
+    midSlot.remove();
+    plusEl.style.display = "inline";
+    await sleep(140, run);
+    if (run.cancelled) { cleanup(); return; }
+  } else {
+    plusEl.style.display = "inline";
+  }
+
+  // Merge kept dice into running total
+  await sleep(190, run);
+  if (run.cancelled) { cleanup(); return; }
+
+  let running = anim.dice.filter(d => d.kept !== false).reduce((a, d) => a + chainSum(d.faces), 0);
+  exprRow.innerHTML = "";
+  const totalChip = document.createElement("span");
+  totalChip.className = "ra-num total";
+  totalChip.textContent = String(running);
+  const updateDc = () => {
+    if (dcPill && anim.dc != null) dcPill.classList.toggle("beaten", running >= anim.dc);
+  };
+  updateDc();
+  exprRow.appendChild(totalChip);
+  pulseShell(false);
+
+  // Pump base modifier + Boons + Banes via CoD killstreak feed
+  for (const m of (anim.mods ?? [])) {
+    await sleep(230, run);
+    if (run.cancelled) { cleanup(); return; }
+    const sign = m.val >= 0 ? "+" : "\u2212";
+    const text = `${sign}${Math.abs(m.val)}  ${m.label}`;
+
+    if (!run.skip) {
+      const toast = document.createElement("div");
+      toast.className = `ra-boon ${m.kind || "mod"}`;
+      toast.textContent = text;
+      boonFeed.appendChild(toast);
+      setTimeout(() => toast.remove(), 1000);
+    }
+
+    running += m.val;
+    totalChip.textContent = String(running);
+    updateDc();
+    pulseShell(false);
+  }
+
+  // Final settle: apply muted 2d12 tier color (no "Tier X" text stamp!)
+  await sleep(160, run);
+  if (run.cancelled) { cleanup(); return; }
+
+  totalChip.textContent = String(anim.total);
+  const tCls = finalTierClass(anim);
+  if (tCls) totalChip.classList.add(tCls);
+  if (dcPill && anim.dc != null) dcPill.classList.toggle("beaten", anim.total >= anim.dc);
+  pulseShell(!!anim.crit);
+
+  // Reveal the chat card now that the tally is complete
+  revealMessage(messageId);
+
+  // Hold briefly so the player can read the final colored total, then fade out cleanly
+  await sleep(1250, run);
+  if (!run.cancelled) {
+    anchor.classList.add("fade-out");
+    await sleep(260, run);
+    if (!run.cancelled && currentRun === run) {
+      layer.innerHTML = "";
+      currentRun = null;
+    }
+  }
+  cleanup();
+
+  function cleanup() {
+    window.removeEventListener("pointerdown", onSkipClick, { capture: true });
+    window.removeEventListener("keydown", onSkipKey, { capture: true });
+    revealMessage(messageId);
+  }
+}
+
+/** Register Foundry & Dice So Nice hooks for the 2d12 roll animation. */
+export function registerRollAnim() {
+  if (typeof globalThis.Hooks?.on !== "function") return;
+
+  // Hide pending chat cards on render until their roll animation finishes
+  Hooks.on("renderChatMessageHTML", (msg, html) => {
+    if (pendingMessages.has(msg?.id)) html?.classList?.add("twod12-anim-pending");
+  });
+
+  // Trigger animation when a new 2d12 check message is created
+  Hooks.on("createChatMessage", (msg) => {
+    const anim = msg?.flags?.[F]?.rollAnim;
+    if (!anim || !isEnabled()) return;
+    if (msg.visible === false || (msg.blind && !game.user?.isGM)) return;
+
+    const id = msg.id;
+    pendingMessages.add(id);
+    // Failsafe so a chat card can never remain hidden
+    setTimeout(() => revealMessage(id), 9500);
+
+    const hasDsn = !!(game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()) && msg.rolls?.length);
+    if (!hasDsn) {
+      playRollAnim(anim, id, { waitForDsn: false });
+      return;
+    }
+
+    // Wait briefly for diceSoNiceRollStart; if DSN doesn't fire (e.g. client turned off 3D dice), fall back cleanly.
+    let started = false;
+    const startWithDsn = () => {
+      if (started) return;
+      started = true;
+      playRollAnim(anim, id, { waitForDsn: true });
+    };
+    activeWatchers.set(`start:${id}`, startWithDsn);
+    setTimeout(() => {
+      activeWatchers.delete(`start:${id}`);
+      if (!started) {
+        started = true;
+        playRollAnim(anim, id, { waitForDsn: false });
+      }
+    }, 350);
+  });
+
+  Hooks.on("diceSoNiceRollStart", (messageId) => {
+    const fn = activeWatchers.get(`start:${messageId}`);
+    if (fn) { activeWatchers.delete(`start:${messageId}`); fn(); }
+  });
+
+  Hooks.on("diceSoNiceRollComplete", (messageId) => {
+    const done = activeWatchers.get(messageId);
+    if (done) { activeWatchers.delete(messageId); done(); }
+  });
+}

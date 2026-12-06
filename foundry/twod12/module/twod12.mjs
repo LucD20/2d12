@@ -28,6 +28,7 @@ import { registerBloodHooks } from "./blood.mjs";   // v0.0.604: a bloodline's s
 import { registerInitiativeSettings, registerInitiativeSocket } from "./initwindow.mjs";
 import { registerArmorHooks } from "./armor.mjs";
 import { registerFloatText } from "./floattext.mjs";
+import { registerRollAnim } from "./rollanim.mjs";
 import { registerImpactFx } from "./impactfx.mjs";
 import { registerAreaVisuals } from "./areavisuals.mjs";
 import { registerEffectEditor } from "./fxeditor.mjs";
@@ -135,6 +136,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "conditionDiscs", { name: "Conditions as discs round the token", hint: "On: a token's conditions are round discs in a ring just outside it, above the tokens. Off: square plates down the token's left and right sides. Reloads the page.", scope: "client", config: true, type: Boolean, default: true, requiresReload: true });   // v0.0.629 (Lucas: "the discs as an optional setting, on by default")
   game.settings.register("twod12", "auraOutlines", { name: "Show Aura outlines in combat", hint: "Keeps all active Aura perimeters visible during combat. Hovering a token always shows its Aura.", scope: "client", config: true, type: Boolean, default: true });
   registerFloatText();
+  registerRollAnim();
   registerImpactFx();
   registerAreaVisuals();
   wrapConditions(CONFIG.Actor.documentClass?.prototype);   // after registerSleep: it wraps the Exhausted rule
@@ -287,6 +289,8 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "tagList", { name: "Creature tags list", hint: "Comma-separated tags available on creatures for ability targeting (e.g. \"if target has Unholy\").", scope: "world", config: true, type: String, default: TWOD12.defaultTags.join(", ") });
   game.settings.register("twod12", "defaultSceneMade", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: a new world gets one plain scene, once
   game.settings.register("twod12", "quickInsertOffered", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: Quick Insert switched on once per world
+  game.settings.register("twod12", "diceSoNiceOffered", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.696: Dice So Nice switched on once per world alongside Quick Insert
+  game.settings.register("twod12", "rollAnim", { name: "2d12 Roll Animation", hint: "Animate 2d12 check dice detaching into a bottom-center tally bar with Boons and Banes (holds the chat card until the tally finishes; click or press Space to skip).", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register("twod12", "diagonalsApplied", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register("twod12", "unlockPacks", { name: "Keep system compendiums unlocked", hint: "Allows GM/Assistants to inspect and edit system packs without unlocking first (note: system updates rebuild packs).", scope: "world", config: true, type: Boolean, default: true, onChange: () => import("./basic.mjs").then(m => m.unlockSystemPacks()) });   // v0.0.191
   game.settings.register("twod12", "tokenDefaultsV215", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.215: core token rotation off, once
@@ -680,18 +684,30 @@ Hooks.once("ready", async () => {
       await game.settings.set("twod12", "defaultSceneMade", true);
     }
   } catch (e) { console.warn("twod12 | default scene", e); }
-  // Quick Insert (recommended in system.json): switched on once per world when it is installed, with the modules it needs. Switching it off later is respected.
+  // Recommended modules (system.json): switched on once per world when installed, with the modules they need. Switching them off later is respected.
   try {
-    if (game.settings.get("twod12", "quickInsertOffered")) return;
-    const qi = game.modules.get("quick-insert");
-    if (!qi) return;   // not installed: nothing to do (system.json recommends it)
-    await game.settings.set("twod12", "quickInsertOffered", true);
-    if (qi.active) return;
-    const config = foundry.utils.deepClone(game.settings.get("core", "moduleConfiguration") ?? {});
-    const needs = [...(qi.relationships?.requires ?? [])].map(r => r.id).filter(id => game.modules.get(id));
-    for (const id of ["quick-insert", ...needs]) config[id] = true;
-    await game.settings.set("core", "moduleConfiguration", config);
-    ui.notifications.info("2d12: Quick Insert is now on for this world (Ctrl + Space). Reloading...");
-    foundry.utils.debouncedReload();
-  } catch (e) { console.warn("twod12 | Quick Insert", e); }
+    const recommended = [
+      { id: "quick-insert", flag: "quickInsertOffered", label: "Quick Insert (Ctrl + Space)" },
+      { id: "dice-so-nice", flag: "diceSoNiceOffered", label: "Dice So Nice!" }
+    ];
+    const toEnable = [];
+    for (const r of recommended) {
+      if (game.settings.get("twod12", r.flag)) continue;
+      const mod = game.modules.get(r.id);
+      if (!mod) continue;   // not installed: nothing to do (system.json recommends it)
+      await game.settings.set("twod12", r.flag, true);
+      if (!mod.active) toEnable.push({ ...r, mod });
+    }
+    if (toEnable.length) {
+      const config = foundry.utils.deepClone(game.settings.get("core", "moduleConfiguration") ?? {});
+      for (const { id, mod } of toEnable) {
+        const needs = [...(mod.relationships?.requires ?? [])].map(r => r.id).filter(dep => game.modules.get(dep));
+        for (const dep of [id, ...needs]) config[dep] = true;
+      }
+      await game.settings.set("core", "moduleConfiguration", config);
+      const names = toEnable.map(x => x.label).join(" and ");
+      ui.notifications.info(`2d12: ${names} ${toEnable.length > 1 ? "are" : "is"} now on for this world. Reloading...`);
+      foundry.utils.debouncedReload();
+    }
+  } catch (e) { console.warn("twod12 | recommended modules", e); }
 });
