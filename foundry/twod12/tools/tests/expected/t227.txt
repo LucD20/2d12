@@ -3,9 +3,11 @@ Durgan: Dwarf Paladin L1 stage 0 | attrs {"body":2,"mind":2,"appeal":-1,"instinc
 Sylwen: Elf Archer L1 stage 0 | attrs {"body":-1,"mind":1,"appeal":2,"instinct":2} | Vigor 25 Resolve 16 Health 41 | Rally 6 (heal 14) | Speed 7 move 7 | Weapon +2 Power +1 Sig +2 | AD 12 (Light Armor) WD 12 | armor light | steadiness 0 reach 1
 Kaela: Human Sorcerer: Fire Bloodline L1 stage 0 | attrs {"body":0,"mind":2,"appeal":0,"instinct":2} | Vigor 14 Resolve 27 Health 41 | Rally 6 (heal 14) | Speed 5 move 5 | Weapon +1 Power +2 Sig +2 | AD 12 (Light Armor) WD 13 | armor light | steadiness 0 reach 1
 Tobin: Human Scoundrel L1 stage 0 | attrs {"body":1,"mind":0,"appeal":2,"instinct":1} | Vigor 31 Resolve 16 Health 47 | Rally 7 (heal 16) | Speed 5 move 5 | Weapon +2 Power +1 Sig +2 | AD 13 (Medium Armor) WD 12 | armor medium | steadiness 0 reach 1
+Tobin: Human Scoundrel L1 stage 0 | attrs {"body":1,"mind":0,"appeal":2,"instinct":1} | Vigor 31 Resolve 16 Health 47 | Rally 7 (heal 16) | Speed 5 move 5 | Weapon +2 Power +1 Sig +2 | AD 13 (Medium Armor) WD 12 | armor medium | steadiness 0 reach 1
 Aveline: systems/twod12/art/pcs/aveline.png | Longsword (Mastery 0: Technique locked) | Talents: Sworn Before the Gods
 Durgan: systems/twod12/art/pcs/durgan.png | Arming Sword (Mastery 0: Technique locked) | Talents: Strong Back
 Sylwen: systems/twod12/art/pcs/sylwen.webp | Dagger (Mastery 5: Technique open) | Talents: Hidden Ways
 Kaela: systems/twod12/art/pcs/kaela.webp | Dagger (Mastery 0: Technique locked) | Talents: Look at Me
-Tobin: icons/svg/daze.svg | Dagger (Mastery 5: Technique open) | Talents: Look at Me
-level 1 versions: Aveline (level 1): Sworn Before the Gods; Daily: none; Longsword | Durgan (level 1): Strong Back; Daily: none; Arming Sword | Sylwen (level 1): Hidden Ways; Daily: none; Dagger | Kaela (level 1): Look at Me; Daily: none; Dagger | Tobin (level 1): Look at Me; Daily: none; Dagger
+Tobin: systems/twod12/art/pcs/tobin.png | Dagger (Mastery 5: Technique open) | Talents: Look at Me
+Tobin: systems/twod12/art/pcs/tobin.png | Dagger (Mastery 5: Technique open) | Talents: Look at Me
+level 1 versions: Aveline (level 1): Sworn Before the Gods; Daily: none; Longsword | Durgan (level 1): Strong Back; Daily: none; Arming Sword | Sylwen (level 1): Hidden Ways; Daily: none; Dagger | Kaela (level 1): Look at Me; Daily: none; Dagger | Tobin (level 1): Look at Me; Daily: none; Dagger | Tobin (level 1, Cheap Distraction): Look at Me; Daily: none; Dagger

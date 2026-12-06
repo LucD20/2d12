@@ -12,6 +12,14 @@
      "rev": 1
     },
     {
+     "id": "tobin-two",
+     "v": "v0.0.695",
+     "title": "Tobin's picture and the second Tobin",
+     "do": "Open **Tobin (level 1)** and **Tobin (level 1, Cheap Distraction)** from the compendium and put both on a map.",
+     "expect": "Both show Tobin's picture (sheet and token). The second has Cheap Distraction and Take the Opening where the first has Get Under Its Skin and Heckle; everything else (Dirty Fighting, Gang Up, Low Blow, Needling Word, the Dagger, Medium Armor, Look at Me) is the same.",
+     "rev": 1
+    },
+    {
      "id": "large-area",
      "v": "v0.0.692",
      "title": "A Large creature's movement area fits its whole space",

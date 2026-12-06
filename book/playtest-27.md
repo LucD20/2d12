@@ -36,6 +36,10 @@ Dying Flare hurt the Ogre (10) more than the party (1 on Durgan).
 round 1's Doomed didn't land (a bug, fixed in v0.0.691). **Durgan** drew the fight as a front line should (80% taken); Rebuke was offered seven
 times and used once, which is a lot of prompts for one use.
 
-## 3. Questions for Lucas
+## 3. Next
+
+**Playtest 28: Tobin (level 1, Cheap Distraction)** (Foundry v0.0.695): Cheap Distraction and Take the Opening, the Scoundrel's two level 1 picks never played. Then, if needed, the Heckle Tobin against enemies with big Round Actions (Heckle's Doomed hasn't landed in a fight yet).
+
+## 4. Questions for Lucas
 
 None needed. Two things to watch in the next fights: the Elite's damage (10 a round here), and Rebuke's offers (seven for one use).

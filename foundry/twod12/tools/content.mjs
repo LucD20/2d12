@@ -891,8 +891,12 @@ pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: AR
   picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dagger", armor: "Light Armor" });
 // v0.0.678 (the Scoundrel's Foundry pass, version 2; plan section 3): Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms
 // first; a Dagger (Light: Dirty Fighting, Starting Mastery 5) and Medium Armor.
-pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: "icons/svg/daze.svg", folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
+pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
   picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dagger", armor: "Medium Armor" });
+// v0.0.695 (Lucas, 2026-12-06: "yes, rebuild what needs to rebuilt"; the next playtest, book/playtest-27.md): the same Tobin with the Scoundrel's
+// other two level 1 picks, never played yet: Cheap Distraction (its Staggered (Round), the record's "watch it at the playtest") and Take the Opening
+pc({ name: "Tobin (level 1, Cheap Distraction)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
+  picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dagger", armor: "Medium Armor" });
 
 const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;

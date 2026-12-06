@@ -39,6 +39,10 @@ differ):
 Do: **Kaela (level 1)** uses Cinder Stride and drags diagonally (as in the playtest: down and to the left) with nothing in the way. Then drag her across a wall's end so the straight line is blocked. As GM, drag the **Ogre Chieftain** (Large, an NPC) a few squares past the PCs.
 Expect: Kaela goes along the diagonal you dragged (the trail is diagonal, not an L); past the wall the ruler routes around it. The Ogre routes by the same rules (around the PCs' spaces, which it can't cross), with no fog limit for an NPC the GM drags. If the Ogre's route still looks wrong, Fail and say what it drew.
 
+### tobin-two · v0.0.695 · Tobin's picture and the second Tobin
+Do: Open **Tobin (level 1)** and **Tobin (level 1, Cheap Distraction)** from the compendium and put both on a map.
+Expect: Both show Tobin's picture (sheet and token). The second has Cheap Distraction and Take the Opening where the first has Get Under Its Skin and Heckle; everything else (Dirty Fighting, Gang Up, Low Blow, Needling Word, the Dagger, Medium Armor, Look at Me) is the same.
+
 ### large-area · v0.0.692 · A Large creature's movement area fits its whole space
 Do: As GM, in a combat, place the **Ogre Chieftain** (Large) above a 1-square gap between walls, then beside a strip of Difficult Terrain 1 square wide under only one of its columns; drag it (and Advance) each time.
 Expect: The area never goes down the 1-square gap (its space doesn't fit; the route goes around if there is a way); over the strip, the area is 1 square shorter, as if all of it were Difficult. If the area still goes where the Ogre can't, Fail and say where.

@@ -3,6 +3,7 @@ Durgan (level 1): skills {"medicine":2,"craft":1} | Knowledge +2 (Stonework and 
 Kaela (level 1): skills {"arcana":2,"intimidation":1} | Knowledge +2 (Fire and its spirits; City streets)
 Sylwen (level 1): skills {"survival":2,"perception":1} | Knowledge +2 (The old forests; Beasts of the wild)
 Tobin (level 1): skills {"intimidation":2,"stealth":1} | Knowledge +2 (Taverns and gambling dens; City streets)
+Tobin (level 1, Cheap Distraction): skills {"intimidation":2,"stealth":1} | Knowledge +2 (Taverns and gambling dens; City streets)
 --- Durgan, read: Skills Skill points 3 / 3 · Cap +2 Edit Skill Points Check 
   Athletics: 0 | Body 2, Instinct 1
   Survival: 0 | Body 2, Instinct 1

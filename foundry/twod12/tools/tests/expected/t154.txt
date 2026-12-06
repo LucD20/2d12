@@ -15,3 +15,4 @@ Durgan (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Lay On Han
 Sylwen (level 1) (level 1): Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Hidden Ways
 Kaela (level 1) (level 1): Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride, Look at Me
 Tobin (level 1) (level 1): Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle, Look at Me
+Tobin (level 1, Cheap Distraction) (level 1): Dirty Fighting, Gang Up, Low Blow, Needling Word, Cheap Distraction, Take the Opening, Look at Me
