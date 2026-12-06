@@ -43,9 +43,13 @@ Expect: Kaela goes along the diagonal you dragged (the trail is diagonal, not an
 Do: As GM, in a combat, place the **Ogre Chieftain** (Large) above a 1-square gap between walls, then beside a strip of Difficult Terrain 1 square wide under only one of its columns; drag it (and Advance) each time.
 Expect: The area never goes down the 1-square gap (its space doesn't fit; the route goes around if there is a way); over the strip, the area is 1 square shorter, as if all of it were Difficult. If the area still goes where the Ogre can't, Fail and say where.
 
-### large-charge · v0.0.693 · A Large creature's Charge goes straight at a target level with it
-Do: As GM, in a combat, put the **Ogre Chieftain** (Large) 6 squares to the right of **Kaela (level 1)**, with Kaela level with the Ogre's lower row and **Tobin (level 1)** just below that row, between them; target Kaela and use Charge. Then put Kaela level with its upper row.
-Expect: Both times the line runs straight right to left along the Ogre's rows and stops with Kaela in Reach (not at Tobin), and the Charge's Basic Attack is offered.
+### large-charge · v0.0.694 · A Large creature's Charge takes the nearest line that works
+Do: As GM, in a combat, put the **Ogre Chieftain** (Large) 6 squares to the right of **Kaela (level 1)**, with Kaela level with the Ogre's lower row and **Tobin (level 1)** just below that row, between them; target Kaela and use Charge. Then put Kaela level with its upper row. Then put **Durgan (level 1)** in the straight line between them (on the row level with Kaela) and Charge again.
+Expect: The first two times the line runs straight right to left along the Ogre's rows and stops with Kaela in Reach (not at Tobin), and the Charge's Basic Attack is offered. With Durgan in the straight line, the Charge takes another line that reaches Kaela if there is one; if none does, it shows where it stops and why.
+
+### backhand-source · v0.0.694 · Backhand's damage is the Ogre's
+Do: As GM, end **Durgan (level 1)**'s turn adjacent to the **Ogre Chieftain**; use its Backhand and click its damage button.
+Expect: The damage card is titled Backhand, the Encounter Log writes it as the Ogre's (not "?"), and the console has no "[twod12 B14]" line.
 
 ## Reactions and Judge
 

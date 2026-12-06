@@ -3,3 +3,6 @@ level with its upper row (4,2): 4,2
 to its right (5,18): 4,17 | below it (12,11): 11,10
 one square, as before: 7,9
 one square at a Large target (rows 6-7, columns 0-1), the straightest of its nearest squares: 7,1
+--- v0.0.694: every aim, nearest first (the Charge takes the first whose line reaches the target)
+a Large creature at a target level with its lower row: 4,2 5,2 4,1 5,1
+one square at one square: 7,9

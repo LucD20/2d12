@@ -4,7 +4,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 
 ## A LARGE CREATURE'S STRAIGHT LINE (Lucas, 2026-12-06, the Ogre Chieftain's Charge at Kaela: "It should simply be a straight right to left right? It is stopping at Tobin for some reason")
-- [x] **Written (Chapter 3, Straight-Line Movement; Foundry v0.0.693):** a creature that occupies several squares draws the line from the square of its space nearest the destination (the straightest of those equally near), and its whole space moves along with that square. The book only said "the creature's square"; Foundry drew it from the top-left square, so the Ogre level with Kaela slanted and its other row hit Tobin.
+- [x] **Written (Chapter 3, Straight-Line Movement; Foundry v0.0.693, v0.0.694):** a creature that occupies several squares draws the line from a square of its space to a square of the destination's space, the nearest pair whose line is a legal move (Lucas: "not necessarily nearest, but the nearest legal square"; of pairs equally near, the straightest), and its whole space moves along with its square. The book only said "the creature's square"; Foundry drew it from the top-left square, so the Ogre level with Kaela slanted and its other row hit Tobin.
 
 ## THE SCOUNDREL IN THE BOOK (2026-12-05; Lucas: "Go for it"; the record `book/cards/scoundrel-redesign.md`, the cards `book/cards/stage0/scoundrel.json`)
 

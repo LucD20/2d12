@@ -17,3 +17,6 @@ console.log("level with its upper row (4,2):", s(M.chargeAim({ i: 4, j: 10 }, 2,
 console.log("to its right (5,18):", s(M.chargeAim({ i: 4, j: 10 }, 2, 2, [{ i: 5, j: 18 }])), "| below it (12,11):", s(M.chargeAim({ i: 4, j: 10 }, 2, 2, [{ i: 12, j: 11 }])));
 console.log("one square, as before:", s(M.chargeAim({ i: 3, j: 3 }, 1, 1, [{ i: 7, j: 9 }])));
 console.log("one square at a Large target (rows 6-7, columns 0-1), the straightest of its nearest squares:", s(M.chargeAim({ i: 7, j: 8 }, 1, 1, [{ i: 6, j: 0 }, { i: 6, j: 1 }, { i: 7, j: 0 }, { i: 7, j: 1 }])));
+console.log("--- v0.0.694: every aim, nearest first (the Charge takes the first whose line reaches the target)");
+console.log("a Large creature at a target level with its lower row:", M.chargeAims({ i: 4, j: 10 }, 2, 2, [{ i: 5, j: 2 }]).map(s).join(" "));
+console.log("one square at one square:", M.chargeAims({ i: 3, j: 3 }, 1, 1, [{ i: 7, j: 9 }]).map(s).join(" "));

@@ -2722,19 +2722,21 @@ export function rangeBand(squares, rangeText) {
 /** The Charge's squares from cell a to cell b (top-left cells of the space), side: { cells (a first), ties, bad (first illegal index or -1), problem, sq }. */
 /**
  * v0.0.693 (Lucas on the Ogre Chieftain's Charge at Kaela: "It should simply be a straight right to left right? It is stopping at Tobin"): where a
- * Charge's line aims the top-left square of a w x h creature at a. The line starts at the square of its space nearest the target (Chapter 3) and
- * goes to the target's square nearest it, so the top-left aims at that square less the same offset; between pairs equally near, the straightest
- * line (the least sideways). Before, the top-left square aimed at the target, so a Large creature level with its target slanted and its other
- * row ran into a creature beside the line. One square: the target's square nearest it, as before.
+ * Charge's line may aim the top-left square of a w x h creature at a. The line starts at a square of its space and goes to a square of the
+ * target's space, so the top-left aims at that square less the same offset. v0.0.694 (Lucas: "not necessarily nearest, but the nearest legal
+ * square"): every pair, nearest first (between pairs equally near, the straightest line, the least sideways); the Charge takes the first whose
+ * line reaches the target (openChargePicker). One square at one square: one aim, as before.
  */
-export function chargeAim(a, w, h, targetCells) {
-  let best = null;
+export function chargeAims(a, w, h, targetCells) {
+  const all = [], seen = new Set();
   for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) for (const t of targetCells) {
-    const ri = t.i - (a.i + di), rj = t.j - (a.j + dj), d = Math.max(Math.abs(ri), Math.abs(rj)), side = Math.min(Math.abs(ri), Math.abs(rj));
-    if (!best || d < best.d || (d === best.d && side < best.side)) best = { d, side, i: t.i - di, j: t.j - dj };
+    const ri = t.i - (a.i + di), rj = t.j - (a.j + dj);
+    all.push({ d: Math.max(Math.abs(ri), Math.abs(rj)), side: Math.min(Math.abs(ri), Math.abs(rj)), i: t.i - di, j: t.j - dj });
   }
-  return best ? { i: best.i, j: best.j } : { i: a.i, j: a.j };
+  all.sort((x, y) => x.d - y.d || x.side - y.side);
+  return all.filter(x => { const k = `${x.i},${x.j}`; if (seen.has(k)) return false; seen.add(k); return true; }).map(x => ({ i: x.i, j: x.j }));
 }
+export const chargeAim = (a, w, h, targetCells) => chargeAims(a, w, h, targetCells)[0] ?? { i: a.i, j: a.j };
 
 export function chargePath(doc, a, b, side = "left") {
   const w = Math.max(1, Math.round(doc.width ?? 1)), h = Math.max(1, Math.round(doc.height ?? 1));
@@ -2817,8 +2819,19 @@ export function openChargePicker(c, token) {
   const tl0 = cell => canvas.grid.getTopLeftPoint({ i: cell.i, j: cell.j });
   const virtAt = cell => { const t = tl0(cell); return { id: doc.id, document: { id: doc.id, x: t.x, y: t.y, width: doc.width, height: doc.height, elevation: doc.elevation, disposition: doc.disposition } }; };
   // the line toward a creature on one tie side: the default end (where it is in Range, or where it is blocked / runs out), and every square it may end on
+  // v0.0.694 (Lucas: "the nearest legal square"): the lines from each square of its space to each square of the target's, nearest first; the
+  // first that reaches the target (not blocked, not too far, the target in Reach where it stops); none: the nearest, to show why it fails
   const computeFor = (tgt, sd) => {
-    const aim = chargeAim(a, W, H, tokenCells(tgt));   // v0.0.693: a Large creature's square nearest the target leads the line
+    const aims = chargeAims(a, W, H, tokenCells(tgt));
+    let first = null;
+    for (const aim of aims) {
+      const r = computeAim(tgt, sd, aim);
+      if (!r.def.path || r.def.path.bad >= 0 || r.def.tooFar || !r.def.inReach.some(t => t.id === tgt.id)) { first ??= r; continue; }
+      return r;
+    }
+    return first ?? computeAim(tgt, sd, { i: a.i, j: a.j });
+  };
+  const computeAim = (tgt, sd, aim) => {
     const full = chargePath(doc, a, aim, sd);
     const sqs = full.cells.map(c => measureSquares(tl0(a), tl0(c)));
     let reachAt = -1;

@@ -616,9 +616,13 @@ async function doDamage(cfg, ctx = {}) {
   // v0.0.541 (Lucas, playtest 12: "Rebuke targeted Aveline instead of the triggering creature"): a chip run in a chain (a Reaction's Use, an Action's
   // "after") deals its damage to the chain's targets, and names its user as the damage's origin; a button clicked by hand: the selected tokens first
   const chainT = (ctx?.targets ?? []).filter(t => t?.uuid);
-  const actor = ctx?.actor?.documentName === "Actor" ? ctx.actor : null;
+  // v0.0.694 (Lucas's fight with the Ogre Chieftain: Backhand's damage on Durgan logged as "?", "[twod12 B14] ... originUuid: \"\""): a chip
+  // clicked on an Action's card is that card's creature's damage, named by its card, as a chain's is
+  const card = ctx?.message?.documentName === "ChatMessage" ? ctx.message : null, cardF = card?.getFlag?.("twod12", "action") ?? null;
+  const actor = ctx?.actor?.documentName === "Actor" ? ctx.actor : (card ? actorOfDoc(card) : null);
+  const cardName = cardF?.itemId ? (actor?.items?.get?.(cardF.itemId)?.name ?? "") : "";
   await postDamageCard({
-    actor, title: ctx?.source || "Damage", comps, rolls, texts: await Promise.all(cfg.parts.texts.map(t => enrich(t))),
+    actor, title: ctx?.source || cardName || "Damage", comps, rolls, texts: await Promise.all(cfg.parts.texts.map(t => enrich(t))),
     fx: cfg.parts.uuids.map(u => ({ uuid: u, mode: "auto" })), originUuid: actor?.uuid ?? "",
     targets: chainT.length ? chainT.map(t => ({ uuid: t.uuid, name: t.name ?? "" })) : (reactionCardTokens(ctx).length ? reactionCardTokens(ctx) : handTargetTokens({})).map(t => ({ uuid: t.document.uuid, name: t.name }))   // v0.0.252: the selected tokens first (v0.0.543: a Reaction's card: its target)
   });
