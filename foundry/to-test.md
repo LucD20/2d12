@@ -35,10 +35,9 @@ differ):
 
 ## Movement
 
-### pathfinding · v0.0.689 · A drag takes the cheapest route
-Do: On the playtest 26 map, in a combat, drag **Sylwen (level 1)** to a square on the far side of the green Difficult Terrain area (as in the playtest: left, then diagonal, then down is shorter). Then drag **Tobin (level 1)** to a square behind an **Orc Warrior** (its square in the straight line), and to a square behind a wall. As GM, Alt-drag the Orc Warrior.
-Expect: While dragging, the ruler draws the cheapest route (around the green area when that is cheaper: 7, not 11 (+11)), around the Orc's square (an enemy's space can't be crossed) and around the wall; dropped, the token follows that route and the move strip, the Encounter Log and the AP count the route's squares (every second diagonal 2). Your own waypoints are kept, each leg routed. The Alt drag (Forced Movement) still goes straight. Configure Settings, "Pathfinding" off: the straight line, as before.
-
+### pathfinding-fog · v0.0.690 · A route never goes through undiscovered squares
+Do: On a scene with fog, log in as a player (or, as GM, select **Sylwen (level 1)** so you see through her eyes). Drag her toward a square past a wall, into an area not yet discovered, and into a dark room already explored. Then give her Blinded and drag her through squares she explored before.
+Expect: The ruler never draws a route through undiscovered squares (into them, the drag is Foundry's own straight line, as before v0.0.689); through explored squares it routes, also in Darkness and while Blinded. The GM with no token selected routes anywhere.
 ## Reactions and Judge
 
 ### heckle · v0.0.687 · Heckle costs 2R

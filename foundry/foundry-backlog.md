@@ -4,6 +4,10 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE CHECKLIST ON v0.0.689 (2026-12-06; pathfinding: "works")
+
+- [x] **(v0.0.690: only explored or seen squares, while the view is limited)** **pathfinding** "technically allows to see through walls if you move the token into dark areas, you will see the token path [...] Needs to not allow movement in non discovered areas, except caused by the blinded condition, darkness, and any other system-specific thing that removes vision."
+
 ## PLAYTEST 26 (2026-12-06, on v0.0.686 / v0.0.687; the Scoundrel's first fight; the review and the causes: `book/playtest-26.md` section 3)
 
 - [x] **(v0.0.688: `modSource` "typed" exempted)** **B1** An NPC's attack warned "No Arms Modifier: add a Class to this character." (Power too).

@@ -112,11 +112,47 @@ function moduleRoutes() {
     return keys.some(k => game.settings.get("lucd20-automations", k.slice("lucd20-automations.".length)) === true);
   } catch (e) { return false; }
 }
-/** A player routes only through squares explored or seen (no route reveals a corridor); the GM anywhere. */
-function seenTester() {
-  if (game.user.isGM || !canvas.visibility?.tokenVision) return () => true;
+/**
+ * v0.0.690 (Lucas, v0.0.689: "it technically allows to see through walls if you move the token into dark areas [...] Needs to not allow movement in
+ * non discovered areas, except caused by the blinded condition, darkness, and any other system-specific thing that removes vision"): while the view
+ * is limited (token vision on the scene, and a player, or the GM looking through a token), a route goes only through squares explored (the fog's
+ * record) or seen now: a Blinded creature or one in Darkness still routes through what was discovered; nothing undiscovered is drawn. A square
+ * whose state can't be read counts as undiscovered. Read once a moment (Foundry asks for the path on every move of the mouse).
+ */
+const view = { key: "", time: 0, test: null };
+function limitedView() {
+  const tv = canvas.scene?.tokenVision ?? canvas.visibility?.tokenVision ?? true;
+  if (!tv) return false;
+  if (!game.user.isGM) return true;
+  return (canvas.tokens?.controlled ?? []).some(t => t.document?.sight?.enabled || t.hasSight);   // the GM sees through a token's eyes
+}
+function exploredTest() {
   const fog = canvas.fog;
-  return p => { try { return (typeof fog?.isPointExplored === "function" && fog.isPointExplored(p)) || !!canvas.visibility.testVisibility(p, { tolerance: 2 }); } catch (e) { return true; } };
+  if (typeof fog?.isPointExplored === "function") return p => { try { return !!fog.isPointExplored(p); } catch (e) { return false; } };
+  // the explored texture, read once (lucd20-automations, after Wayfinder)
+  try {
+    const sprite = fog?.sprite, renderer = canvas.app.renderer;
+    if (!sprite || !renderer) return () => false;
+    const Cv = foundry.canvas?.Canvas;
+    const rt = Cv?.getRenderTexture ? Cv.getRenderTexture({ clearColor: [0, 0, 0, 1], textureConfiguration: fog.textureConfiguration }) : PIXI.RenderTexture.create({ width: sprite.width, height: sprite.height });
+    renderer.render(sprite, { renderTexture: rt, transform: new PIXI.Matrix(1, 0, 0, 1, -sprite.x, -sprite.y) });
+    const px = renderer.extract.pixels(rt), w = rt.realWidth ?? Math.round(rt.width * rt.resolution), h = rt.realHeight ?? Math.round(rt.height * rt.resolution);
+    rt.destroy(true);
+    const rect = canvas.dimensions.sceneRect, res = w / rect.width;
+    return p => {
+      const x = Math.floor((p.x - rect.x) * res), y = Math.floor((p.y - rect.y) * res);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h && px[(yy * w + xx) * 4] > 0) return true; }
+      return false;
+    };
+  } catch (e) { console.warn("twod12 | Pathfinding: the explored areas can't be read; only what is seen now is routed through", e); return () => false; }
+}
+function seenTester() {
+  if (!limitedView()) return () => true;
+  const key = `${canvas.scene?.id}|${game.user.id}`, now = Date.now();
+  if (view.key !== key || now - view.time > 1000 || !view.test) { view.key = key; view.time = now; view.test = exploredTest(); }
+  const explored = view.test;
+  const visible = p => { try { return !!canvas.visibility?.testVisibility?.(p, { tolerance: 2 }); } catch (e) { return false; } };
+  return p => explored(p) || visible(p);
 }
 
 function fullWaypoints(doc, waypoints) {
@@ -144,7 +180,7 @@ function solve(token, waypoints) {
     // each step's answer kept for this search (Foundry asks for the path on every move of the mouse)
     const blocked = (p, q, goal) => {
       const k = `${p.i},${p.j}>${q.i},${q.j}|${goal ? 1 : 0}`;
-      if (!memo.has(k)) memo.set(k, (rules.own.has(`${q.i},${q.j}`) ? false : goal && whoAt(q) ? false : rules.blocked(p, q)) || (!goal && !seen(center(q))));
+      if (!memo.has(k)) memo.set(k, (rules.own.has(`${q.i},${q.j}`) ? false : goal && whoAt(q) ? false : rules.blocked(p, q)) || !seen(center(q)));
       return memo.get(k);
     };
     const enterCost = q => { const k = `${q.i},${q.j}`; if (!costs.has(k)) costs.set(k, rules.enterCost(q)); return costs.get(k); };
