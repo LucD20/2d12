@@ -31,9 +31,7 @@ to Durgan), and his rolls never failed (Tiers 0 / 4 / 1 / 0).
 - **Feint then a Basic Attack** (round 1): Feint (Boon) 1, spent on the Basic's roll, the Effect ended as it should.
 - **Low Blow's second Dirty Fighting** fired on the killing blow (round 3).
 - **Dirty Fighting:** 4 of 8 of his dice exploded (+9).
-- **Take the Opening was never offered**, correctly: the creatures made Bloodied by an ally's [Strike] weren't threatened by Tobin
-  (Orc Warrior 1 was Durgan's; Orc Warrior 2 was made Bloodied by Kaela's Blood Bloom, not a [Strike]).
-- **Heckle (2R):** offered four times, used once (round 2, on Grave Wisp 1's Charge at Kaela): Doomed, the wisp still rolled a Tier 2
+- **Heckle (2R)**, his one Hallmark Reaction (Take the Opening is the other choice, not on Tobin): offered four times, used once (round 2, on Grave Wisp 1's Charge at Kaela): Doomed, the wisp still rolled a Tier 2
   (11 and 5 were the two lowest of its three dice), then a Tier 1. Passed three times in rounds 1 and 2 on the Orcs' Charges. At 2R he
   weighs each one, as meant (S13); one fight is too little to say more.
 
@@ -58,7 +56,7 @@ The list with check-boxes: `foundry/foundry-backlog.md`, "PLAYTEST 26".
 
 | # | Note | Where |
 |---|---|---|
-| I1 | **Pathfinding:** a move shows "11 sq (+11)", though going straight left, then diagonal, then down costs 7 | the move's cost is measured along the path dragged (`move.mjs`, `canvas.grid.measurePath` with the terrain's cost); it should find the cheapest path to the square (Chapter 3's 1-2-1 diagonals, Difficult Terrain, walls, creatures). Its own pack: the plan in the backlog |
+| I1 | **Pathfinding:** a move shows "11 sq (+11)", though going straight left, then diagonal, then down costs 7 | the route drawn is the straight line dragged. Port lucd20-automations' Pathfinding (a wrap of Foundry's `findMovementPath`, an A* around walls); the move strip, the Encounter Log and the AP already measure the path the token takes, so they follow it. Priced by the system's own `hardStep` and Chapter 3 |
 
 ### Rules (the book; `rules-backlog.md`)
 
@@ -68,5 +66,4 @@ The list with check-boxes: `foundry/foundry-backlog.md`, "PLAYTEST 26".
 
 ## 4. Questions for Lucas
 
-1. **Pathfinding (I1):** a pack of its own, next? It changes how every move is counted on the map (the strip, the Encounter Log, the AP
-   a move costs), so it would come with a short plan first.
+None open (pathfinding: Lucas, "It just shows the best direction the token can take"; the port is the backlog's I1).
