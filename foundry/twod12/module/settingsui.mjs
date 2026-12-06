@@ -20,6 +20,7 @@ export const SETTINGS_GROUPS = [
       "ownMoveCorners",
       "regionSnapCorners",
       "wallTolerance",
+      "pathfinding",
       "momentum",
       "restSwapAttributes"
     ]

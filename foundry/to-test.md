@@ -35,6 +35,10 @@ differ):
 
 ## Movement
 
+### pathfinding · v0.0.689 · A drag takes the cheapest route
+Do: On the playtest 26 map, in a combat, drag **Sylwen (level 1)** to a square on the far side of the green Difficult Terrain area (as in the playtest: left, then diagonal, then down is shorter). Then drag **Tobin (level 1)** to a square behind an **Orc Warrior** (its square in the straight line), and to a square behind a wall. As GM, Alt-drag the Orc Warrior.
+Expect: While dragging, the ruler draws the cheapest route (around the green area when that is cheaper: 7, not 11 (+11)), around the Orc's square (an enemy's space can't be crossed) and around the wall; dropped, the token follows that route and the move strip, the Encounter Log and the AP count the route's squares (every second diagonal 2). Your own waypoints are kept, each leg routed. The Alt drag (Forced Movement) still goes straight. Configure Settings, "Pathfinding" off: the straight line, as before.
+
 ## Reactions and Judge
 
 ### heckle · v0.0.687 · Heckle costs 2R

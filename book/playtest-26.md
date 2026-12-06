@@ -56,7 +56,7 @@ The list with check-boxes: `foundry/foundry-backlog.md`, "PLAYTEST 26".
 
 | # | Note | Where |
 |---|---|---|
-| I1 | **Pathfinding:** a move shows "11 sq (+11)", though going straight left, then diagonal, then down costs 7 | the route drawn is the straight line dragged. Port lucd20-automations' Pathfinding (a wrap of Foundry's `findMovementPath`, an A* around walls); the move strip, the Encounter Log and the AP already measure the path the token takes, so they follow it. Priced by the system's own `hardStep` and Chapter 3 |
+| I1 | **Pathfinding:** a move shows "11 sq (+11)", though going straight left, then diagonal, then down costs 7 | the route drawn is the straight line dragged. Port lucd20-automations' Pathfinding (a wrap of Foundry's `findMovementPath`, an A* around walls); the move strip, the Encounter Log and the AP already measure the path the token takes, so they follow it. Priced by the system's own `hardStep` and Chapter 3  Built in v0.0.689 |
 
 ### Rules (the book; `rules-backlog.md`)
 

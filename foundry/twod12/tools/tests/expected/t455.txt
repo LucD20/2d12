@@ -1,0 +1,11 @@
+open ground 0,0 to 3,5: 6 squares (3 diagonals 1-2-1 + 2 straight = 6)
+  par0 1 (a second diagonal next): 2 for one diagonal (2)
+around Difficult Terrain: 7 squares, entering 0 Difficult squares | the route: 5,0 2,0 1,1 1,4
+  the same without terrain: 6 squares
+around a wall: 18 squares | crosses it: false
+past an enemy: 6 squares | through its square: false
+  onto its square (the goal is never refused for a creature in it): 0,0 1,1 1,2 2,2
+a Large creature and a 1-square gap: no route (it doesn't fit)
+a Medium one through it: true
+an Evade can't enter Difficult Terrain (Infinity):  none
+diagonals counted: 3 | simplified: 0,0 0,2 3,5

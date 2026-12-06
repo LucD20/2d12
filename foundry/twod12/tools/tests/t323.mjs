@@ -59,7 +59,7 @@ const IL = await import(ROOTURL + "module/inline.mjs"), P = t => IL.parseInline(
 console.log("@Move dt:ignore:", JSON.stringify(P("advance|distance:1|dt:ignore")), "| terrain:ignore (Cut Through):", P("evade|distance:2|terrain:ignore"), "| both:", P("evade|distance:2|terrain:ignore|dt:ignore"), "| none:", P("advance|distance:1"));
 console.log("Crawl's two movements:", B.crawl.versions.map(v => /@Move\[advance\|distance:\d\|dt:ignore\|/.test(v.effects)).join(), "| its Special:", B.crawl.special, "| the book:", src("../../book/rules-src/03-movement.md").includes("A movement that **ignores Difficult Terrain**, such as a [[Crawl]], counts each of those squares as a normal square."));
 const mvs = src("module/move.mjs");
-console.log("a \"dt\" movement doesn't pass creatures:", mvs.includes('cutThrough = ignoring && it !== "dt"'), mvs.includes("{ ignoring: cutThrough }"), mvs.includes('(ignoring && it !== "dt") || !!c.getFlag?.(F, "passEnemies")'), "| the flag kept:", mvs.includes('cfg.ignoreTerrain === "dt" ? "dt" : true'));
+console.log("a \"dt\" movement doesn't pass creatures:", mvs.includes('cutThrough = ignoring && it !== "dt"'), mvs.includes("{ ignoring: cutThrough }"), mvs.includes('(ignoring && it !== "dt") || !!c?.getFlag?.(F, "passEnemies")'), "| the flag kept:", mvs.includes('cfg.ignoreTerrain === "dt" ? "dt" : true'));
 
 console.log("--- 5. Point Out on any Unsensed creature (B2-030)");
 const H = await import(ROOTURL + "module/hide.mjs");

@@ -2561,6 +2561,52 @@ export function rangeStops(area, kindAt, own = new Set()) {
   return { stops, through };
 }
 
+/**
+ * v0.0.689 (pathfinding; Lucas, playtest 26): the rules of a movement area, shared by the drawn area (showRange) and the route a drag takes
+ * (pathfind.mjs), so both say the same: where a step is blocked (a wall, an enemy's space, two enemies corner to corner, a "can't" Movement limit)
+ * and what entering a square costs more (Difficult Terrain: Darkness, a region, a Zone, an ally's space). tok: the token; c: its combatant or null;
+ * o: its top-left square. Returns { cells, own, blocked(a, b), enterCost(cell), whoAt(cell) }.
+ */
+export function moveRulesFor(tok, c, o) {
+  const w = Math.max(1, Math.round(tok.document.width)), h = Math.max(1, Math.round(tok.document.height));
+  const cells = [];
+  for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) cells.push({ i: o.i + i, j: o.j + j });
+  const pt = ({ i, j }) => cellCenter(i, j);
+  // v0.0.224: Difficult Terrain for this creature (Darkness it can't see in, a Difficult Terrain area, an unwilling creature's space): an Advance
+  // pays 1 more to enter it, an Evade can't enter it (unless it ignores terrain, Cut Through).
+  const evading = num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", it = c?.getFlag?.(F, "ignoreTerrain"), ignoring = !!it;
+  const passing = (ignoring && it !== "dt") || !!c?.getFlag?.(F, "passEnemies");   // batch 4: Tumble passes enemies' spaces; v0.0.528: a "dt" movement (Crawl) doesn't
+  const senses = sightSenses(tok.actor), memo = new Map();
+  // the core rework batch 4: a creature's square: an enemy's blocks (unless it passes), an ally's or a Down creature's is Difficult Terrain (an Evade can cross it)
+  const whoAt = cell => { const o2 = creatureIn(cell, [tok.id]); return o2 ? wayKind(o2, tok.document) : ""; };
+  let regions = [];
+  try { regions = (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { /* none */ }
+  const own = new Set(cells.map(x => `${x.i},${x.j}`));
+  const limits = readMoveLimits(tok.document).map(l => ({ ...l, d0: limitSquares(o, l.token) }));
+  const cantLimits = limits.filter(l => l.how !== "difficult");
+  const diffLimits = limits.filter(l => l.how === "difficult");
+  const cantCell = cell => cantLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
+  const difficult = cell => {
+    const k = `${cell.i},${cell.j}`;
+    if (memo.has(k)) return memo.get(k);
+    let d = false;
+    try {
+      const p = pt(cell);
+      d = seenLight(lightAt(p), senses) === "dark" || regions.some(r => regionHasPoint(r.document, p, tok.document.elevation ?? 0))
+        || areaDifficult(tok.document, [cell])
+        || diffLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
+    } catch (e) { d = false; }
+    memo.set(k, d);
+    return d;
+  };
+  // v0.0.582: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's)
+  const evadeShut = cell => { const o2 = creatureIn(cell, [tok.id]); return !!o2 && !evadeCanCross({ way: wayKind(o2, tok.document), unwilling: unwillingTo(o2, tok.document) }); };
+  const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? Infinity : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" ? (evading ? (evadeShut(cell) ? (passing ? 1 : Infinity) : 0) : 1) : 0));   // v0.0.589: an ally's space costs an Evade nothing
+  const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
+  const blocked = (a, b) => wallBetween(pt(a), pt(b)) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
+  return { cells, own, blocked, enterCost, whoAt, difficult, cantCell, cantLimits, evading, ignoring };
+}
+
 /** Draw the area around the combatant's token (or around a position it is about to be at). */
 /** v0.0.588 (playtest 14: "Diagonals are not counting for the whole turn except for the foundry ruler"): the turn's diagonal count, for an area drawn
  *  for a granted movement (a Setup's, an Evade's); the drag itself already priced it (diagPar). */
@@ -2570,43 +2616,8 @@ export function showRange(c, squares, dest = null, par = 0) {
   try {
     const tok = c.token?.object;
     if (!tok || !canvas.grid?.isSquare || squares <= 0) return;
-    const w = Math.max(1, Math.round(tok.document.width)), h = Math.max(1, Math.round(tok.document.height));
     const hp = homePos(tok.document), o = canvas.grid.getOffset({ x: dest?.x ?? hp.x, y: dest?.y ?? hp.y });
-    const cells = [];
-    for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) cells.push({ i: o.i + i, j: o.j + j });
-    const pt = ({ i, j }) => cellCenter(i, j);
-    // v0.0.224: Difficult Terrain for this creature (Darkness it can't see in, a Difficult Terrain area, an unwilling creature's space): an Advance
-    // pays 1 more to enter it, an Evade can't enter it (unless it ignores terrain, Cut Through).
-    const evading = num(c.getFlag?.(F, "evadeMove")) > 0 || c.kind === "evade", it = c.getFlag?.(F, "ignoreTerrain"), ignoring = !!it;
-    const passing = (ignoring && it !== "dt") || !!c.getFlag?.(F, "passEnemies");   // batch 4: Tumble passes enemies' spaces; v0.0.528: a "dt" movement (Crawl) doesn't
-    const senses = sightSenses(tok.actor), memo = new Map();
-    // the core rework batch 4: a creature's square: an enemy's blocks (unless it passes), an ally's or a Down creature's is Difficult Terrain (an Evade can cross it)
-    const whoAt = cell => { const o2 = creatureIn(cell, [tok.id]); return o2 ? wayKind(o2, tok.document) : ""; };
-    let regions = [];
-    try { regions = (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { /* none */ }
-    const own = new Set(cells.map(x => `${x.i},${x.j}`));
-    const limits = readMoveLimits(tok.document).map(l => ({ ...l, d0: limitSquares(o, l.token) }));
-    const cantLimits = limits.filter(l => l.how !== "difficult");
-    const diffLimits = limits.filter(l => l.how === "difficult");
-    const cantCell = cell => cantLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
-    const difficult = cell => {
-      const k = `${cell.i},${cell.j}`;
-      if (memo.has(k)) return memo.get(k);
-      let d = false;
-      try {
-        const p = pt(cell);
-        d = seenLight(lightAt(p), senses) === "dark" || regions.some(r => regionHasPoint(r.document, p, tok.document.elevation ?? 0))
-          || areaDifficult(tok.document, [cell])
-          || diffLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
-      } catch (e) { d = false; }
-      memo.set(k, d);
-      return d;
-    };
-    // v0.0.582: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's)
-    const evadeShut = cell => { const o2 = creatureIn(cell, [tok.id]); return !!o2 && !evadeCanCross({ way: wayKind(o2, tok.document), unwilling: unwillingTo(o2, tok.document) }); };
-    const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? Infinity : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" ? (evading ? (evadeShut(cell) ? (passing ? 1 : Infinity) : 0) : 1) : 0));   // v0.0.589: an ally's space costs an Evade nothing
-    const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
-    const blocked = (a, b) => wallBetween(pt(a), pt(b)) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
+    const { cells, blocked, enterCost, whoAt, own, difficult, cantCell, cantLimits, evading, ignoring } = moveRulesFor(tok, c, o);
     const area0 = reachableCells(cells, squares, blocked, par, enterCost);
     // v0.0.532 (Lucas, playtest 11: "The Advance area isn't clear anymore, I think its because it isnt taking into account allies being difficult
     // terrain"): an ally's (or an Unconscious creature's) space is crossed at 1 more a step (v0.0.533; it said double) but never ended in: it is left out of the area where the
