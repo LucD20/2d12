@@ -359,6 +359,7 @@ function sleep(ms, run) {
  * `waitForDsn`: when true, watches `game.dice3d.box.diceList` so each die detaches as it settles on the 3D table.
  */
 async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
+  if (typeof globalThis.document === "undefined") return;
   // Fast-forward any previous active run so rolls never pile up
   if (currentRun) {
     currentRun.skip = true;
@@ -674,7 +675,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
  * Each (pool, subtype) gets its own compact tile; landed dice slam directly into its live counter.
  */
 async function playDamageAnim(dmgAnim, { waitForDsn = false } = {}) {
-  if (!dmgAnim?.components?.length || !isEnabled()) return;
+  if (typeof globalThis.document === "undefined" || !dmgAnim?.components?.length || !isEnabled()) return;
   if (currentRun) {
     currentRun.skip = true;
     currentRun.cancelled = true;
