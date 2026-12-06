@@ -73,7 +73,7 @@ const tierDmg = (val, pool, sub) => (val === "0" || (!pool && !sub) ? val : `${v
 export function convertEffects(text) {
   let s = String(text ?? "");
   // v0.0.412 (the Structure's links, pack F3): a book link on a word the converter makes a button is that word ("[[Bleed]] 1 (Bo/In)" is Bleed's button)
-  s = s.replace(/@Book\[(Bleed|Lingering|Pressed|Reposition|Slid|Pushed|Pulled|Grabbed|Hindered|Immobilized|Prone|Daunted|Frightened|Provoked|Dazed|Staggered|Blinded|Riled|Winded|Vulnerable|Quickened)\]\{\1\}/g, "$1");
+  s = s.replace(/@Book\[(Bleed|Lingering|Pressed|Reposition|Slid|Pushed|Pulled|Grabbed|Hindered|Immobilized|Prone|Daunted|Provoked|Dazed|Staggered|Blinded|Riled|Winded|Vulnerable|Quickened)\]\{\1\}/g, "$1");
   s = s.replace(/\b(uses?)\s+up\s+to\s+(\d+)\s+Rally\s+Points?\b/gi, "$1 up to @Rally[$2|upto:yes]");
   // v0.0.250 (cards 3, Lay On Hands): "use 1 Rally Point, healing 1d6 + your Power Modifier more" -> the chip rolls the extra too (Pow: the card's creature's Power Modifier)
   const POW = "(?:your\\s+)?Power\\s+Modifier";
@@ -131,15 +131,15 @@ export function convertEffects(text) {
   // v0.0.250 (cards 3, Hallowed Dawn): a condition with a value ("Enfeebled 1", "Vulnerable 2 (1 round)") is a button that applies it with that value
   // v0.0.601 (Chapter 2, Fading, a trial): "Vulnerable 2 (Fading)" counts down on the rounds clock, its value -1 at each count
   s = s.replace(/(?<!\b(?:no longer|not|a|an|the|any|every|while|being)\s)\b(Enfeebled|Empowered|Vulnerable)\s+(\d+)\b(?:\s*\((EoT|Fading|\d+\s*rounds?)\))?(?=\s*(?:[.;,()]|and\b|$))/g, (m, c, v, d) => `@Condition[${c.toLowerCase()}|value:${v}${d ? (/eot/i.test(d) ? "|eot" : /fading/i.test(d) ? "|fading" : `|rounds:${parseInt(d, 10)}`) : ""}]`);
-  // v0.0.314 (pack AU, the conditions as items): the conditions pass's conditions are buttons too. "Frightened of you for 1 round",
-  // "Frightened of the Grave Wisp (EoT)", "Provoked 1 by you (EoT)": the source is the card's user (the effect's origin). v0.0.315 (Lucas): only the
-  // condition's name is the button ("Frightened" of you for 1 round; "Dazed 1"; "Bleed" [R] 1d6 Ho (Mi/Ap)): the rest stays text.
+  // v0.0.314 (pack AU, the conditions as items): the conditions pass's conditions are buttons too. "Daunted of you for 1 round",
+  // "Daunted of the Grave Wisp (EoT)" (v0.0.686: Frightened is gone, Chapter 8), "Provoked 1 by you (EoT)": the source is the card's user (the effect's origin). v0.0.315 (Lucas): only the
+  // condition's name is the button ("Daunted" of you for 1 round; "Dazed 1"; "Bleed" [R] 1d6 Ho (Mi/Ap)): the rest stays text.
   {
     const DUR = "(?:\\s+for\\s+(\\d+)\\s+rounds?|\\s*\\((EoT|Fading|\\d+\\s*rounds?)\\))?";   // the Scoundrel's Foundry pass: (Fading) too
     const durOf = (n, p) => (n ? `|rounds:${n}` : (p ? (/eot/i.test(p) ? "|eot" : /fading/i.test(p) ? "|fading" : `|rounds:${parseInt(p, 10)}`) : ""));
     const NOT = "(?<!\\b(?:no longer|not|a|an|the|any|every|while|being)\\s)";
     const END = "(?=\\s*(?:[.;,()]|and\\b|too\\b|$))";   // "it is Dazed 1 too" (Cheap Distraction)
-    s = s.replace(new RegExp(`${NOT}\\b(Daunted|Frightened)((?:\\s+(?:of|by)\\s+(?:you|it|them|the\\s+[A-Z][\\w'-]*(?:\\s+[A-Z][\\w'-]*)*|[A-Z][\\w'-]*(?:\\s+[A-Z][\\w'-]*)*))?)${DUR}${END}`, "g"),
+    s = s.replace(new RegExp(`${NOT}\\b(Daunted)((?:\\s+(?:of|by)\\s+(?:you|it|them|the\\s+[A-Z][\\w'-]*(?:\\s+[A-Z][\\w'-]*)*|[A-Z][\\w'-]*(?:\\s+[A-Z][\\w'-]*)*))?)${DUR}${END}`, "g"),
       (m, c, src, n, p) => `@Condition[${c.toLowerCase()}${durOf(n, p)}]{${c}}${m.slice(c.length)}`);
     // the Scoundrel's Foundry pass (Chapter 8): "Provoked 2 by you (Fading)": a value and an origin (the card's user)
     s = s.replace(new RegExp(`${NOT}\\bProvoked\\s+(\\d+)((?:\\s+by\\s+(?:you|it|them|the\\s+[A-Z]?[\\w'-]*(?:\\s+[A-Z][\\w'-]*)*|[A-Z][\\w'-]*(?:\\s+[A-Z][\\w'-]*)*))?)${DUR}${END}`, "g"),

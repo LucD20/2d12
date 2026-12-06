@@ -2,7 +2,7 @@
 
 The audit (2026-12-05, an Opus agent, read-only; every finding below checked in the code by Claude) covered the Scoundrel's Foundry pass and the
 senses work. **One bug, three gaps, one missing editor control, and cleanup.** No new feature was found unnecessary. This plan orders the fixes;
-nothing is built until Lucas says go.
+**Built in v0.0.686** (Lucas: "Default for all": Q1 (a), Q2 one version).
 
 ## 1. What was found (grouped)
 

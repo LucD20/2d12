@@ -34,7 +34,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Haul | Gold | |
 | Aid | Silver | Quickened 1 on the target (its next turn's AP); the Check against Daunted: by hand. |
 | Demoralize | Gold |  |
-| Feint | Gold | (v0.0.527: 1 Boon on a Tier 2, 2 Boons on a Tier 3, as an Effect on your next [Strike] against the target this turn; v0.0.683: the Effect item "Feint (Boon)", from its Tier text) |
+| Feint | Gold | (v0.0.527: 1 Boon on a Tier 2, 2 Boons on a Tier 3, as an Effect on your next [Strike] against the target this turn; v0.0.683: the Effect item "Feint (Boon)", from its Tier text; v0.0.686: its Critical is the Effect item "Feinted (Critical)", a button in its Critical row) |
 | Tend (was Heal, v0.0.520) | Silver | the Check against DC 13 and the Rally Point button on the card; standing from Prone on Tier 3 by hand. |
 | Tumble | Silver | the movement (the Advance or the Evade) passes enemies' spaces and the diagonal between two of them (never ending in one); the card posts first: its Appeal and Instinct Checks roll against the targeted creatures' DC (v0.0.510). |
 | Hide | Gold | v0.0.513: the roll against each targeted creature's Instinct DC; Tier 2 or 3: Unsensed (it can't see you) or Hidden (your High Cover) to it, per creature; v0.0.631: Tier 3's Bane on its Seek and Point Out, the Effect Hide (Tier 3) on each of those creatures (1 round). |

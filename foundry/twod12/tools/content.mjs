@@ -106,6 +106,13 @@ add("effects", "effect", "Feint (Boon)", "icons/svg/daze.svg", fxSys(
   [rBy(1, 0, { all: ["strike"] }, { vs: "target", bb: { byValue: true } })],
   { selfApplied: true, valued: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["strike"] } } }), hover: "Boons equal to its value on your next [Strike] Action against the target (EoT)." }
 ), "Basic Action Effects");
+// v0.0.686 (the audit, B1): Feint's Critical as an Effect item (was built in code, effects.mjs applyFeintNoReactions): on the target, a `limit` rule
+// "no Reactions against its origin" (the feinter), until the end of the feinter's turn. EFFECTS-PROTOCOL step 1: an existing kind and option.
+add("effects", "effect", "Feinted (Critical)", "icons/svg/daze.svg", fxSys(
+  "<p>Until the end of its turn, you can't use a Reaction for which the creature that feinted you is the triggering creature.</p>",
+  [{ kind: "limit", noReactions: "vsOrigin" }],
+  { ends: timeEnds("eot", 1), hover: "No Reactions against the creature that feinted it, until the end of that creature's turn." }
+), "Basic Action Effects");
 // OT (book 2026-10-30): Rimebrand is a turn buff with no roll.
 add("effects", "effect", "Rimebrand", "icons/svg/frozen.svg", fxSys(
   "<p>Until the end of your turn, your [Weapon] Actions deal an extra [R] 1d4 Co, and the first one that deals damage on a Tier 3 makes the target Hindered (EoT).</p>",

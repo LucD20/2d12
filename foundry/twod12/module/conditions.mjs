@@ -282,8 +282,8 @@ export async function askOrigin(item, actors = [], what = "") {
   const mine = new Set(actors.flatMap(a => a?.getActiveTokens?.() ?? []).map(t => t.id));
   const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && !mine.has(t.id) && t.visible !== false);
   if (!toks.length) { ui.notifications.warn(`${item.name} needs an origin: no other token on the map.`); return null; }
-  const word = { Daunted: "of whom", Frightened: "of whom", Provoked: "by whom", Grabbed: "held by whom" }[item.name] ?? "from whom";
-  const id = await pickBar({ icon: "fa-crosshairs", text: `<b>${esc(what || item.name)}</b> on ${esc(actors.map(a => a?.name).filter(Boolean).join(", "))}: ${word}?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })) });
+  // v0.0.686 (the audit, B2; Lucas: the default, one question for every condition): no word per condition name
+  const id = await pickBar({ icon: "fa-crosshairs", text: `<b>${esc(what || item.name)}</b> on ${esc(actors.map(a => a?.name).filter(Boolean).join(", "))}: caused by whom?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })) });
   if (!id || id === "done") return null;
   return toks.find(t => t.id === id)?.actor?.uuid ?? null;
 }

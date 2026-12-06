@@ -1,0 +1,19 @@
+--- A1: a vs.-the-target Effect is kept per target
+  Feint T3 on A, then T2 on B: Actor.orcA=2, Actor.orcB=1
+  a Strike vs A has 2 Boons | vs B 1
+  T2 on A again keeps the higher: Actor.orcB=1, Actor.orcA=2
+  two Hecklers on one creature, two targets: 2 Effects: Actor.dur, Actor.tob
+--- A2: Gang Up flanks only with its Ignore part on
+  on: true | off: false | no rule: false
+--- A3 and B1: Feint's Critical, an Effect item in its Critical row
+  the row's Effect chips: 1 | its conditions: 0
+  Feinted (Critical): no Reactions vs Tobin true | vs Durgan false | ends eot
+  no code builds it: true
+--- A4: a second use reads its rule's target state
+  eitherBefore: Bloodied true | Strained true | neither false
+  bloodiedBefore: Bloodied true | Strained false | neither false
+  strainedBefore: Bloodied false | Strained true | neither false
+  (none): Bloodied true | Strained true | neither true
+  Low Blow's rule asks: eitherBefore
+--- C1: the editor's Chosen switch
+  a switch for chosen: true | Staggered's item has it: true

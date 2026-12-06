@@ -53,6 +53,9 @@ const MM = await import(ROOTURL + "module/moment.mjs");
 // v0.0.683: Feint's Boon is the Effect item "Feint (Boon)" (the Tier's @Effect chip applies it: value 2 on a Tier 3, the creature from the target)
 const FEINT_FX = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feint-boon.effect.json", ROOTURL), "utf8"));
 const feintItem = { ...FEINT_FX, uuid: `Compendium.twod12.effects.Item.${FEINT_FX._id}` };
+// v0.0.686 (the audit, B1): Feint's Critical an Effect item too, "Feinted (Critical)" on the target, its origin the feinter
+const NORX = JSON.parse((await import("node:fs")).readFileSync(new URL("packs/_source/effects/feinted-critical.effect.json", ROOTURL), "utf8"));
+const applyFeintCrit = (t, feinter) => FX.createEffect(t, { ...NORX, uuid: `Compendium.twod12.effects.Item.${NORX._id}` }, { actorUuid: feinter.uuid }, null);
 const applyFeint = (a, t, tier) => FX.createEffect(a, feintItem, { actorUuid: a.uuid }, { vsTarget: t.uuid, value: tier >= 3 ? 2 : 1 });
 
 let effSeq = 0;
@@ -112,12 +115,12 @@ const rT3 = FX.resolveModifiers(syl, mT3.map(m => m.id));
 console.log("Feint T3 (v0.0.527: 2 Boons, not Favored):", `${mT3[0]?.name}:+${mT3[0]?.boons}`, "| favored:", !!mT3[0]?.favored, "| resolveModifiers favored:", rT3.favored);
 
 // Feint Critical -> Orc A can't use Reactions against Sylwen, CAN still use Reactions against other PC
-await FX.applyFeintNoReactions(orcA, syl);
+await applyFeintCrit(orcA, syl);
 console.log("reactionsOffVs (vs Sylwen / vs Orc B):", CR.reactionsOffVs(orcA, syl.uuid), "/", CR.reactionsOffVs(orcA, orcB.uuid));
 
 const oa = { id: "oa1", name: "Opportunity Attack", system: { reaction: true, reactionKind: "interrupt", moment: "enemyAway", momentRange: 1, versions: [{ ap: 1 }] } };
 const orcWithRx = makeActor("Actor.orcRx", "Orc Warrior", [oa]);
-await FX.applyFeintNoReactions(orcWithRx, syl);
+await applyFeintCrit(orcWithRx, syl);
 const kaela = makeActor("Actor.kaela", "Kaela");
 const mkTok = (id, actor, x, y, disp) => ({ id, name: actor.name, actor, document: { id, uuid: `Scene.s.Token.${id}`, x, y, width: 1, height: 1, disposition: disp } });
 const tkOrc = mkTok("tOrc", orcWithRx, 100, 100, -1);

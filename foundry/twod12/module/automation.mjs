@@ -35,6 +35,9 @@ export function onceTargets(actor, key) {
  * Features a basicLine rule names (againOf, lower case); name: the bonus's Feature; targetHurt: the target Bloodied or Strained before the roll;
  * firstTargets: the creatures the first use was against; secondUsed: the second use already spent.
  */
+/** Pure (v0.0.686, the audit A4): does a target in this state meet a rule's target state ("bloodied...", "strained...", "either...", "": no
+ *  requirement)? st: { bloodied, strained }. */
+export const stateMet = (state, st = {}) => { const g = String(state ?? ""); return /^bloodied/.test(g) ? !!st.bloodied : /^strained/.test(g) ? !!st.strained : /^either/.test(g) ? !!(st.bloodied || st.strained) : true; };
 export const againAllowed = ({ againNames, name, targetUuid, targetHurt, firstTargets = [], secondUsed = false }) =>
   !!againNames?.has?.(String(name ?? "").toLowerCase()) && !!targetUuid && !!targetHurt && !secondUsed && !(firstTargets ?? []).includes(targetUuid);
 /** Remember that these settings were used now (only in combat; only an owner can write it). */

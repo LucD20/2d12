@@ -65,7 +65,7 @@ const BASIC_OPTS = [
   ["steelYourself", "Steel Yourself"], ["tend", "Tend"], ["aid", "Aid"], ["hide", "Hide"], ["seek", "Seek"], ["pointOut", "Point Out"],
   ["interact", "Interact"], ["shakeOff", "Shake Off"], ["regrip", "Regrip"], ["release", "Release"], ["lean", "Lean"]
 ];
-const COMMON_CONDS = ["daunted", "frightened", "hindered", "rattled", "pressed", "provoked", "riled", "slowed", "staggered", "vulnerable", "winded", "prone", "blinded", "half-blinded", "dazed", "grabbed", "immobilized", "exhausted", "imperiled", "lingering"];
+const COMMON_CONDS = ["daunted", "hindered", "rattled", "pressed", "provoked", "riled", "slowed", "staggered", "vulnerable", "winded", "prone", "blinded", "half-blinded", "dazed", "grabbed", "immobilized", "exhausted", "imperiled", "lingering"];
 const HOST_HINTS = {
   feature: "Works while this Feature is on the sheet",
   talent: "Works while this Talent is on the sheet",
@@ -346,7 +346,10 @@ function modactPane(r) {
 function limitPane(r, m) {
   const traitOpts = R.filterGroups().flatMap(g => g.traits.map(k => [k, R.traitLabel(k)]));
   const rows = [
-    ["Reactions", seg("noReactions", r.noReactions, [["", "Allowed"], ["all", "No Reactions"], ["vsOrigin", "None triggered by origin"]], "w")],
+    // v0.0.686 (the audit, C1; Chapter 8, Staggered (X)): the type is chosen when the condition is applied (the condition window); then the
+    // Reactions and the blocked Frequency or trait below are filled in for that one (fxrules.mjs chosenBlock)
+    ["Chosen", tog("chosen", r.chosen, "Chosen when applied: Reactions, a Frequency or a trait (the condition window asks; each is its own condition)")],
+    r.chosen ? null : ["Reactions", seg("noReactions", r.noReactions, [["", "Allowed"], ["all", "No Reactions"], ["vsOrigin", "None triggered by origin"]], "w")],
     ["Movement", tog("blockDrag", r.blockDrag, "Can't willingly move") + tog("allTerrainDifficult", r.allTerrainDifficult, "All terrain is Difficult Terrain")],
     ["Creatures", tog("passCreatures", r.passCreatures, "Pass through creatures without Collision") + tog("noCreatureDt", r.noCreatureDt, "Creatures aren't Difficult Terrain")],
     ["Direction", seg("moveDir", r.moveDir, [["", "None"], ["closer", "Closer to origin"], ["away", "Away from origin"]], "w")],
@@ -468,7 +471,7 @@ function legacyPane(r, m) {
     return grid([["Damage", `${text("setting.dmg", b.dmg ?? "1", "1d6", "dice")}${sel("setting.dmgPool", b.dmgPool ?? "", [["", "by the Attributes"], ["B", "[V]"], ["M", "[R]"]], "Pool")}${sel("setting.dmgSub", b.dmgSub ?? "", SUBS(), "Subtype")}`], ["DC", step("setting.bleedDc", b.bleedDc ?? 13, 5, 30)]])
       + help("Lingering (Chapter 8; the key bleed) keeps its own setting: a damage card at the end of each of the creature's turns; Shake Off and a Save end it. A card's chip can set its own values.");
   }
-  if (r.kind === "builtin") return help(r.which === "noReactions" ? "Staggered's own rule: the creature can't use Reactions (its Reaction Point waits)." : "Dazed's own rule: its value in AP is lost now, the rest from its next turn's AP; then it ends.") + `<p class="fr-m">This condition's own rule.</p>`;
+  if (r.kind === "builtin") return help(r.which === "noReactions" ? "An old built-in rule: the creature can't use Reactions (Staggered's is now a Limit rule, its type chosen when applied)." : "Dazed's own rule: its value in AP is lost now, the rest from its next turn's AP; then it ends.") + `<p class="fr-m">This condition's own rule.</p>`;
   return `<p class="fr-m">An older setting (${esc(r.setting?.type ?? "?")}) kept as it was; it still works. Edit it in the JSON tab, or remove it.</p>`;
 }
 const PANES = {
@@ -629,7 +632,7 @@ export async function dropInfo(doc) {
   if (doc.type === "effect") {
     const rs = (s.rules ?? []).map(R.normRule), en = R.normEnds(s.ends ?? {});
     const usesOrigin = rs.some(r => r.gate?.sees || r.vs === "origin" || r.vs === "notorigin" || r.moveDir || (r.kind === "core" && r.behavior === "heldInReach") || (r.kind === "limit" && r.noReactions === "vsOrigin")) || en.originState.on || en.down.on;
-    const src = s.isCondition && usesOrigin ? (/^(frightened|daunted)/i.test(doc.name) ? "of" : "by") : "";
+    const src = s.isCondition && usesOrigin ? "by"   /* v0.0.686 (the audit): one word, no condition name in code */ : "";
     return { name: doc.name, type: "effect", valued: !!s.valued, src };
   }
   return null;

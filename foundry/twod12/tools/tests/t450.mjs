@@ -21,9 +21,10 @@ console.log("  the moment:", JSON.stringify(M.MOMENTS.allyStrikeState), "| its w
 const no = { bloodied: false, strained: false }, bl = { bloodied: true, strained: false }, st = { bloodied: false, strained: true }, both = { bloodied: true, strained: true };
 console.log("  became Bloodied:", M.becameState(no, bl), "| Strained:", M.becameState(no, st), "| already Bloodied, now Strained:", M.becameState(bl, both), "| already Bloodied, still:", M.becameState(bl, bl), "| nothing:", M.becameState(no, no));
 console.log("  State Bloodied only: Strained", M.becameState(no, st, "bloodied"), "| Bloodied", M.becameState(no, bl, "bloodied"), "| a Minion (no state):", M.becameState(null, bl));
+const has = (text, ...bits) => { let i = 0; for (const b of bits) { i = text.indexOf(b, i); if (i < 0) return false; i += b.length; } return true; };   // v0.0.686 (the audit, E1): key names in order, not exact lines
 const mo = src("module/moment.mjs"), dm = src("module/damage.mjs");
-console.log("  wiring: damage passes the state before", dm.includes("state: stateAfter, before: stateBefore"), "| the moment opens on a Strike that made it so", mo.includes('dealt > 0 && from?.strike && becameState(extra.before, extra.state) ? ["allyStrikeState"]'),
-  "| the Reaction reads it", mo.includes("if (def.became) { if (!becameState(ev.before, ev.state, S)) continue; }"), "| the source is the owner's ally", mo.includes("if (def.sourceSide && !(ev.source?.actor && sideOk(def.sourceSide,"));
+console.log("  wiring: damage passes the state before", has(dm, "stateBefore", "landedMoment", "before: stateBefore"), "| the moment opens on a Strike that made it so", has(mo, "from?.strike", "becameState(extra.before, extra.state)", '"allyStrikeState"'),
+  "| the Reaction reads it", has(mo, "def.became", "becameState(ev.before, ev.state, S)"), "| the source is the owner's ally", has(mo, "def.sourceSide", "sideOk(def.sourceSide"));
 console.log("  sides: an ally's source", M.sideOk("ally", 1, 1, false), "| an enemy's", M.sideOk("ally", 1, -1, false), "| the subject an enemy", M.sideOk("enemy", 1, -1, false));
 const to = JSON.parse(src("packs/_source/actions/take-the-opening.action.json")).system;
 console.log("  the card:", to.moment, to.momentTarget, "threat", to.momentThreat, "| its 1 Boon:", to.rules[0].filter.all.join(), to.rules[0].bb.boons, "| automation", to.automation);
@@ -33,5 +34,5 @@ console.log("  self", fb.selfApplied, "| valued", fb.valued, "| vs", fb.rules[0]
 const I = await import(ROOTURL + "module/inline.mjs"), { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");
 const v = BASIC_ACTIONS.feint.versions[0];
 console.log("  its Tiers carry it:", I.tierEffectChips(v.x2).length, I.tierEffectChips(v.x3)[0]?.includes("value:2"), "| none on a Tier 1:", I.tierEffectChips(v.x1).length, "| a chip after a movement waits:", I.tierEffectChips("@Move[pushed|distance:1] then @Effect[X]").length);
-console.log("  no code builds it:", !src("module/effects.mjs").includes("applyFeintEffect") && !src("module/actions.mjs").includes("applyFeintEffect"), "| a no-damage Tier's Effect applies:", src("module/inline.mjs").includes('if (ef) return handleInline("Effect", parseInline("Effect", ef[1]), ctx);'));
-console.log("  its end against the same creature:", src("module/effects.mjs").includes("ends = normEnds({ ...ends, action: { ...ends.action, targetUuid: over.vsTarget } })"));
+console.log("  no code builds it:", !src("module/effects.mjs").includes("applyFeintEffect") && !src("module/actions.mjs").includes("applyFeintEffect"), "| a no-damage Tier's Effect applies:", has(src("module/inline.mjs"), "@Effect", 'handleInline("Effect", parseInline("Effect"'));
+console.log("  its end against the same creature: by behaviour in t453 (A1)");

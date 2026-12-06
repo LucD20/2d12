@@ -22,7 +22,7 @@ const REBUKE = `Rebuke                         Divine Power 1 · Turn · 1R
 Trigger: An enemy within 5 squares makes a [Strike] Action against an ally.
 Targets: The triggering creature
 Distance: 5 sq. · Vs. Appeal Save
-Tier 1: [R] 1d8 Ho; Pushed 2, and Frightened of you for 1 round.
+Tier 1: [R] 1d8 Ho; Pushed 2, and Daunted of you for 1 round.
 Tier 2: [R] 1d6 Ho; Pushed 1.
 Tier 3: No effect.
 Strike my friends, and feel why you should not have.`;

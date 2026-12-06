@@ -12,8 +12,8 @@ import { weaponRanges, rangeEnds } from "./weaponrange.mjs";
 import { rulesOfKind } from "./rulequery.mjs";
 
 const num = v => Number(v) || 0;
-/** v0.0.678 (E5): does this creature flank with any ally that threatens the creature (an act rule's ign.flankAny: Gang Up)? */
-export const flanksWithAny = actor => { try { return !!actor && rulesOfKind(actor, "act").some(x => x.rule.dir === "by" && x.rule.ign?.flankAny); } catch (e) { return false; } };
+/** v0.0.678 (E5): does this creature flank with any ally that threatens the creature (an act rule's ign.flankAny, its Ignore part on: Gang Up; v0.0.686)? */
+export const flanksWithAny = actor => { try { return !!actor && rulesOfKind(actor, "act").some(x => x.rule.dir === "by" && x.rule.ign?.on && x.rule.ign?.flankAny); } catch (e) { return false; } };
 /** A token's squares ({ i, j }), from its position and size (no canvas needed: the tests' tokens work). */
 export function cellsOf(t) {
   const d = t?.document ?? t, gs = globalThis.canvas?.grid?.size ?? 100, i0 = Math.round((Number(d?.y) || 0) / gs), j0 = Math.round((Number(d?.x) || 0) / gs);

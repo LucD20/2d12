@@ -20,16 +20,17 @@ const M = await import(ROOTURL + "module/moment.mjs"), I = await import(ROOTURL 
 console.log("--- the moment");
 console.log("  wouldUse:", JSON.stringify(M.MOMENTS.wouldUse), "| its words:", TWOD12.moments.wouldUse);
 console.log("  Frequencies [round, encounter]: round", M.freqOk(["round", "encounter"], "round"), "| encounter", M.freqOk(["round", "encounter"], "encounter"), "| at-will", M.freqOk(["round", "encounter"], "atwill"), "| none set", M.freqOk(["round", "encounter"], ""), "| no list: any", M.freqOk([], "atwill"), M.freqOk(undefined, ""));
+const has = (text, ...bits) => { let i = 0; for (const b of bits) { i = text.indexOf(b, i); if (i < 0) return false; i += b.length; } return true; };   // v0.0.686 (the audit, E1): key names in order, not exact lines
 const mo = src("module/moment.mjs"), ac = src("module/actions.mjs"), il = src("module/inline.mjs");
-console.log("  the Reaction filters on it:", mo.includes("if (def.use && !freqOk(item.system.momentFreq, ev.freq)) continue;"), "| hears you:", mo.includes('item.system.momentHears && target.token && target.token !== tk') && mo.includes("can't hear you"),
-  "| an Interrupt held:", mo.includes('openMoment({ kinds: ["wouldUse"], subjects: [subject], source: subject, only: "interrupt", hold: true, freq, heldTargets'));
-console.log("  the targets carried: the row", mo.includes("heldTargets: ev.heldTargets ?? []"), "| the run", mo.includes("heldTargets: r.heldTargets ?? [] }"), "| the use", mo.includes("heldTargets: data.heldTargets ?? []"), "| the card's flag", ac.includes("heldTargets: opts.heldTargets ?? [],"), "| the chain", ac.includes("source: item.name, heldTargets: opts.heldTargets ?? [] }"));
+console.log("  the Reaction filters on it:", has(mo, "def.use", "freqOk(item.system.momentFreq, ev.freq)"), "| hears you:", has(mo, "item.system.momentHears", "hears(", "can't hear you"),
+  "| an Interrupt held:", has(mo, "export async function useMoment", 'kinds: ["wouldUse"]', 'only: "interrupt"', "hold: true", "heldTargets"));
+console.log("  the targets carried: the row", has(mo, "function rowState", "heldTargets: ev.heldTargets"), "| the run", has(mo, "async function resolveStack", "heldTargets: r.heldTargets"), "| the use", has(mo, "export async function runHere", "heldTargets: data.heldTargets"), "| the card's flag", has(ac, "triggerUuid: opts.triggerUuid", "heldTargets: opts.heldTargets"), "| the chain", has(ac, "runAfter(", "heldTargets: opts.heldTargets"));
 const hold = ac.indexOf("await M.useMoment(actor, item,"), spend = ac.indexOf("if (apCost > 0 && !(await spendAP("), roll = ac.indexOf("const fxm = resolveModifiers(actor, data.fx");
-console.log("  useAction holds after the AP and before the roll:", spend > 0 && hold > spend && roll > hold, "| not a Reaction:", ac.includes("if (game.combat?.started && !it.reaction && !opts.asReaction && !opts.noHold)"), "| what it gained joins the roll:", ac.includes("if (gained.length) data.fx = [...(data.fx ?? []), ...gained];"));
+console.log("  useAction holds after the AP and before the roll:", spend > 0 && hold > spend && roll > hold, "| not a Reaction:", has(ac, "game.combat?.started", "!it.reaction", "!opts.asReaction", "M.useMoment("), "| what it gained joins the roll:", has(ac, "M.useMoment(", "gained", "data.fx = ["));
 console.log("--- the chips");
 const e1 = I.parseInline("Effect", "x|who:targets|value:2"), e2 = I.parseInline("Effect", "x|who:targets|vs:held"), e3 = I.parseInline("Effect", "x|value:pow");
 console.log("  value:2", e1.value, "| vs:held", e2.vs, "| a formula", JSON.stringify(e3.exprs), "| a Condition's value still", I.parseInline("Condition", "riled|value:1|rounds:1").value);
-console.log("  vs:held picks one of the held targets:", il.includes('if (cfg.vs === "held") {') && il.includes("over = { ...(over ?? {}), vsTarget: one.actorUuid };"));
+console.log("  vs:held picks one of the held targets:", has(il, 'cfg.vs === "held"', "heldTargets", "vsTarget: one.actorUuid"));
 console.log("--- the cards");
 const hk = JSON.parse(src("packs/_source/actions/heckle.action.json")).system, hd = JSON.parse(src("packs/_source/effects/heckle-doomed.effect.json")).system;
 console.log("  Heckle:", hk.reactionKind, hk.moment, "within", hk.momentRange, "| of", hk.momentFreq.join(), "| hears", hk.momentHears, "| on", hk.momentTarget, "| automation", hk.automation);

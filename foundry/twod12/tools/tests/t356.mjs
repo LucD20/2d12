@@ -7,7 +7,7 @@
 //   4. General sense.perceiveShift rule (-1 better, +1 worse, shiftExcludeOrigin) in senses.mjs
 //   5. Strict Condition item enforcement in wrapConditions & applyCondition (no bare-status fallback for real Conditions)
 //   6. appliedflags.mjs deleted, TWOD12.effectSettings removed, zero runtime imports of appliedflags.mjs
-//   7. Dynamic ActiveEffect creators emit canonical rules[] + ends (applyBoonEffect, applyFeintEffect, applyFeintNoReactions, createEffect)
+//   7. Dynamic ActiveEffect creators emit canonical rules[] + ends (applyBoonEffect, applyFeintEffect (v0.0.683: an Effect item), applyFeintNoReactions (v0.0.686: an Effect item), createEffect)
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -141,8 +141,9 @@ console.log("--- 7. Dynamic ActiveEffect creators write canonical rules[] & ends
   await FX.applyBoonEffect(a, { n: 2, bb: "support", traits: ["strike"], rounds: 1 }, { actorUuid: "Actor.a" });
   { const fs = await import("node:fs"); const F0 = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feint-boon.effect.json", ROOTURL), "utf8"));   // v0.0.683: Feint's Boon an Effect item
     a.effects = { filter: () => [] }; await FX.createEffect(a, { ...F0, uuid: `Compendium.twod12.effects.Item.${F0._id}` }, { actorUuid: "Actor.a" }, { vsTarget: "Actor.o", value: 2 }); a.effects = []; }
-  await FX.applyFeintNoReactions(a, { uuid: "Actor.o", name: "Orc" });
+  { const fs = await import("node:fs"); const N0 = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feinted-critical.effect.json", ROOTURL), "utf8"));   // v0.0.686: Feint's Critical an Effect item
+    a.effects = { filter: () => [] }; await FX.createEffect(a, { ...N0, uuid: `Compendium.twod12.effects.Item.${N0._id}` }, { actorUuid: "Actor.o" }, null); a.effects = []; }
   console.log("Boon AE:", created[0].flags.twod12.rules[0].kind, created[0].flags.twod12.rules[0].bb.boons, created[0].flags.twod12.rules[0].bb.name, "| ends.time:", created[0].flags.twod12.ends.time.mode);
   console.log("Feint AE:", created[1].flags.twod12.rules[0].kind, created[1].flags.twod12.rules[0].bb.boons, created[1].flags.twod12.rules[0].targetUuid, "| ends.action:", created[1].flags.twod12.ends.action.targetUuid);
-  console.log("Feint No-Reactions AE:", created[2].flags.twod12.rules[0].kind, created[2].flags.twod12.rules[0].noReactions, created[2].flags.twod12.rules[0].origin);
+  console.log("Feint No-Reactions AE:", created[2].flags.twod12.rules[0].kind, created[2].flags.twod12.rules[0].noReactions, created[2].origin);   // v0.0.686: the Effect's origin (the feinter), not a rule field
 }

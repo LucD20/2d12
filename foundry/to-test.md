@@ -57,7 +57,15 @@ Expect: Tobin's "Needling Word (Boon)" has value 2 (2 Boons on his next [Weapon]
 Do: **Tobin (level 1)** uses Get Under Its Skin (2 AP) on a Strained **Orc Warrior** until a Tier 1, then a Tier 2; then the 3 AP Version on a new Strained Orc until a Tier 2. Then once on an Orc that isn't Strained.
 Expect: On the Strained Orc, the Tier 1 gives Provoked 2 by Tobin (1 round), the Tier 2 Provoked 3 (1 round), the 3 AP Version Provoked 3 (Fading, 3 rounds of fading); the Strained line's "1 higher" button shows on the card. The Orc that isn't Strained keeps the Tier's own value (Provoked 1 / 2).
 
+### feint-two · v0.0.686 · Feint on two creatures, and its Critical
+Do: **Tobin (level 1)** uses Feint on one **Orc Warrior** until a Tier 3, then on a second Orc Warrior until a Tier 2; then a Basic Attack on each. Then Feint once more until a Critical.
+Expect: Tobin has two "Feint (Boon)" Effects (value 2 against the first Orc, 1 against the second); the Basic Attack on the first Orc shows 2 Boons, on the second 1, each Effect ending on its own. On the Critical the card's Critical row shows a button "can't use a Reaction"; the Orc gains "Feinted (Critical)": until the end of Tobin's turn it isn't offered a Reaction against Tobin (it still is against **Durgan (level 1)**).
+
 ## Areas, light and Cover
+
+### chosen-switch · v0.0.686 · The Limit rule's Chosen switch, and "caused by whom?"
+Do: Open the condition **Staggered** in the Effect editor (Rules tab, its Limit rule). Then apply Daunted to the **Orc Warrior** from the condition window with **Tobin (level 1)** and another PC on the map.
+Expect: Staggered's Limit rule shows "Chosen" switched on, and no "Reactions: Allowed" row. The condition window asks "Daunted: caused by whom?" (the same words for Provoked and Grabbed).
 
 ## Ending an encounter and resting
 

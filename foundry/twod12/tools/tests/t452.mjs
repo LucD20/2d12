@@ -18,8 +18,9 @@ const I = await import(ROOTURL + "module/inline.mjs"), SL = await import(ROOTURL
 const c = I.parseInline("Condition", "provoked|add:1|max:3");
 console.log("the chip: cond", c.cond, "| add", c.add, "| max", c.max, "| no value of its own", c.value === undefined);
 console.log("raisedValue: 1 -> ", I.raisedValue(1, 1, 3), "| 2 ->", I.raisedValue(2, 1, 3), "| 3 stays", I.raisedValue(3, 1, 3), "| none: nothing", I.raisedValue(0, 1, 3), "| no cap", I.raisedValue(3, 2, 0), "| above the cap already stays", I.raisedValue(4, 1, 3));
+const has = (text, ...bits) => { let i = 0; for (const b of bits) { i = text.indexOf(b, i); if (i < 0) return false; i += b.length; } return true; };   // v0.0.686 (the audit, E1): key names in order, not exact lines
 const il = src("module/inline.mjs");
-console.log("wiring: the chip raises", il.includes("if (cfg.add) return raiseCondition(cfg, actors, src);"), "| only the one from you", il.includes("String(e.origin) === String(src.uuid)"), "| a Fading one's time is its value", il.includes('d0.type === "fading" ? { type: "fading", rounds: next }'));
+console.log("wiring: the chip raises", has(il, "cfg.add", "raiseCondition(cfg, actors, src)"), "| only the one from you", has(il, "async function raiseCondition", "e.origin", "src.uuid"), "| a Fading one's time is its value", has(il, "async function raiseCondition", '"fading"', "rounds: next"));
 const g = JSON.parse(src("packs/_source/actions/get-under-its-skin.action.json")).system;
 console.log("the card: Strained line", g.stateLines.strained, "| automation", g.automation);
 console.log("it counts on a Strained target, any Tier:", SL.stateLinesFor(g.stateLines, {}, { s: true }, 1).length, SL.stateLinesFor(g.stateLines, {}, { s: true }, 3).length, "| not otherwise:", SL.stateLinesFor(g.stateLines, {}, { b: true }, 2).length);

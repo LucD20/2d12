@@ -11,6 +11,7 @@ globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class
 globalThis.game = { settings: { get: () => false }, user: { id: "u" }, combat: null, items: [], packs: new Map(), actors: [] };
 const FX = await import(ROOTURL + "module/fxrules.mjs"), CR = await import(ROOTURL + "module/condrules.mjs"), AM = await import(ROOTURL + "module/attrmods.mjs");
 const Q = await import(ROOTURL + "module/rulequery.mjs");
+const has = (text, ...bits) => { let i = 0; for (const b of bits) { i = text.indexOf(b, i); if (i < 0) return false; i += b.length; } return true; };   // v0.0.686 (the audit, E1): key names in order, not exact lines
 const plain = s => String(s).replace(/⟦\w:([^⟧]*)⟧/g, "$1");
 
 console.log("--- E1: a limit rule blocks a Frequency");
@@ -25,7 +26,7 @@ console.log("a Round Action:", use("round"), "| a Round Reaction (Take the Openi
 const a2 = actor([fx("Staggered ([Spell])", [{ kind: "limit", blockActions: { on: true, traits: ["spell"] } }])]);
 console.log("Staggered ([Spell]): a [Spell] Action:", CR.blockingEffect(a2, { traits: new Set(["spell"]) })?.name ?? "free", "| a [Weapon] Action:", CR.blockingEffect(a2, { traits: new Set(["weapon"]) })?.name ?? "free");
 console.log("its polarity:", Q.effectPolarity?.({ rules: [st] }) ?? "(n/a)");
-console.log("the readers: on use", src("module/actions.mjs").includes("blockingEffect(actor, { traits: it.traits, basicKey, name: item.name, freq: it.frequency })"), "| the Reactions prompt", src("module/moment.mjs").includes("blockingEffect(actor, { traits: item.system?.traits"));
+console.log("the readers: on use", has(src("module/actions.mjs"), "blockingEffect(actor,", "freq: it.frequency"), "| the Reactions prompt", src("module/moment.mjs").includes("blockingEffect(actor,"));
 console.log("the editor offers Frequencies:", src("module/fxsheet.mjs").includes('chipRow("blockActions.freqs"'));
 
 console.log("--- E2: a value rule changes Attributes");
@@ -39,10 +40,10 @@ console.log("its changes:", JSON.stringify(mods.map(m => [m.name, m.attrs, m.del
 console.log("Attributes +1/+2/0/+1 become:", JSON.stringify(AM.applyAttrDeltas({ body: 1, mind: 2, appeal: 0, instinct: 1 }, mods)));
 console.log("polarity: Riled harmful", Q.effectPolarity?.({ rules: [riled] }) ?? "(n/a)");
 const dm = src("module/data.mjs");
-console.log("read where the Attributes are worked out: PC", dm.includes("this.attributesBase = a; this.attributes = applyAttrDeltas(a, attrMods(this.parent));"), "| NPC", dm.includes("this.attributes = applyAttrDeltas(this.attributesBase, attrMods(this.parent));"), "| the Builder shows the typed ones", src("module/npcbuildertab.mjs").includes("s.attributesBase ?? s.attributes"));
+console.log("read where the Attributes are worked out: PC", has(dm, "this.attributesBase = a", "applyAttrDeltas(a, attrMods(this.parent))"), "| NPC", dm.includes("applyAttrDeltas(this.attributesBase, attrMods(this.parent))"), "| the Builder shows the typed ones", src("module/npcbuildertab.mjs").includes("s.attributesBase ?? s.attributes"));
 console.log("the editor offers Attributes:", src("module/fxsheet.mjs").includes('["attribute", "Attributes"]'));
 
 console.log("--- a card's Effect after the roll: every landed Tier");
-console.log("ccdamage:", src("module/ccdamage.mjs").includes("const afterList = landed;"), "| damage.mjs (the several-creature card):", src("module/damage.mjs").includes("done.push(r); }   // every landed Tier"));
+console.log("ccdamage:", src("module/ccdamage.mjs").includes("const afterList = landed;"), "| damage.mjs (the several-creature card):", src("module/damage.mjs").includes("// every landed Tier"));
 const tp = src("../../book/cards/stage0/talents-pt.json");
 console.log("the cards that name Tier 2 or 3 say so: Rime Strike", (tp.match(/defense:action\|tier:2\]\{Ice Pillar\}/g) ?? []).length, "| Ricochet", tp.includes("@Bounce[2|half|tier:2]{Ricochet}"));

@@ -57,7 +57,7 @@ export const MOMENTS = {
   // v0.0.683 (E6, the Scoundrel's Take the Opening: "An ally's [Strike] Action makes the target Bloodied or Strained"): an enemy within N takes damage
   // from an ally's [Strike] and this damage makes it Bloodied or Strained (it wasn't before: becameState); momentState says which ("" either). A
   // Trigger; the subject is the enemy, the source the ally (sourceSide)
-  allyStrikeState: { who: "enemy", damage: true, strike: true, sourceSide: "ally", became: true },
+  allyStrikeState: { who: "enemy", damage: true, sourceSide: "ally", became: true },
   // v0.0.684 (E7, the Scoundrel's Heckle: "The target would use a Round or Encounter Action (not a Reaction)"): an enemy within N would use an
   // Action (an Interrupt: actions.mjs useAction holds it after its AP are paid, before its roll). The Reaction's momentFreq lists the Frequencies
   // it answers (none: any); the held Action's targets go to the Reaction's use (heldTargets: an @Effect chip's vs:held)
@@ -334,7 +334,7 @@ export async function blockedWhy(actor, item, { downOk = false } = {}) {
   const f = isFaded(actor, item);
   if (f?.faded) return f.why || "spent";
   if (isDown(actor) && !downOk) return "Down";
-  if (reactionsOff(actor)) return "Staggered: no Reactions";   // v0.0.314 (pack AU; book, Ch. 8): the Reaction Point waits
+  if (reactionsOff(actor)) return "Staggered: no Reactions";   // v0.0.314 (pack AU; book, Ch. 8, Staggered (Reactions))
   { const fx = blockingEffect(actor, { traits: item.system?.traits ?? new Set(), name: item.name, freq: item.system?.frequency ?? "" });   // E1: Staggered (Round) blocks a Round Reaction
     if (fx) return `${fx.name}: can't use it`; }
   try {

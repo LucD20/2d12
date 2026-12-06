@@ -2,8 +2,8 @@
 every line read: true 9 | the name / the traits / a Reaction (a Trigger), the moment: A Strike is made against an ally / the Targets / the Distance and Vs. / Tier 1 / Tier 2 / Tier 3 / the Flavor
 name: Rebuke | category: Divine Power 1 | frequency: turn | traits: power,save,divine | a Reaction: true trigger | moment: strikeAgainst
 system: vs appeal | distance 5 sq. | used on source | flavor: Strike my friends, and feel why you should not have.
-its Version: 1 AP | tiers: M 1d8 Ho / M 1d6 Ho / none | the steps: @Move[pushed|t1:2|t2:1] @Condition[frightened|rounds:1|tier:1]
-the Tier text stays words (no button twice): Pushed 2, and Frightened of you for 1 round. | Pushed 1. | No effect.
+its Version: 1 AP | tiers: M 1d8 Ho / M 1d6 Ho / none | the steps: @Move[pushed|t1:2|t2:1] @Condition[daunted|rounds:1|tier:1]
+the Tier text stays words (no button twice): Pushed 2, and Daunted of you for 1 round. | Pushed 1. | No effect.
 --- several Versions, and a line that isn't read
 3 Versions from 1/2/3 AP: 1,2,3 | a row across them: B 1W + M 1d8 Ho / B 1W + M 2d10 Ho / B 1W + M 3d8 Ho | Effects (3 AP): --yes
 the unread line: something the reader doesn't know | the Flavor: Your weapon blazes with holy light.

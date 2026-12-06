@@ -4,9 +4,20 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE AUDIT OF v0.0.672 TO v0.0.685 (2026-12-05; an Opus agent, checked by Claude; the plan: `foundry/audit-686-plan.md`)
+
+- [x] **(v0.0.686: `createEffect` keeps one "vs. the target" Effect per target, `vsTargetOf`; t453)** **A1** Feint, Needling Word, Heckle on two creatures kept only the second.
+- [x] **(v0.0.686: `flanksWithAny` reads `ign.on`)** **A2** Gang Up flanked with its Ignore part off.
+- [x] **(v0.0.686: the Critical row takes `@Effect` chips; "Feinted (Critical)", a `limit` rule `noReactions: vsOrigin`; `applyFeintNoReactions` and its socket case removed)** **A3, B1** Feint's Critical built in code.
+- [x] **(v0.0.686: `automation.mjs stateMet` reads the rule's own target state)** **A4** Low Blow's second use read "Bloodied or Strained" from code.
+- [x] **(v0.0.686: the condition window asks "caused by whom?")** **B2** the origin's word from a list of names in code.
+- [x] **(v0.0.686: the Limit rule's "Chosen" switch; the help line)** **C1, C2** Staggered's chosen type had no editor control.
+- [x] **(v0.0.686)** **D1 to D5** Frightened, "Reaction Point", `allyStrikeState.strike`, Needling Word's note, a stale backlog line.
+- [x] **(v0.0.686: t442, t450, t451, t452 check key names in order; t453 the behaviour)** **E1, E2** the tests.
+
 ## THE SCOUNDREL AND THE NEW CONDITIONS (2026-12-05; the book: `rules-src/16-scoundrel.md`, Chapter 8; `book/rules-backlog.md`, "THE SCOUNDREL IN THE BOOK")
 
-**The plan (audit, data vs. extensions E1 to E7, the order of the versions, the questions): `foundry/scoundrel-foundry-plan.md`. The extensions wait for Lucas's yes.**
+**The plan (audit, data vs. extensions E1 to E7, the order of the versions, the questions): `foundry/scoundrel-foundry-plan.md`. The extensions E1 to E10 are built (v0.0.672 to v0.0.685); the audit's fixes: `foundry/audit-686-plan.md` (v0.0.686).**
 
 - [x] **(v0.0.672: Provoked N, Staggered (X) with its type chosen when applied, Riled, Winded, Sickened out; the condition window; the `after` gate on every landed Tier; E1, E2)** **The conditions:** "taunted" becomes **Provoked** with a value (its Banes = the value; the HUD's origin question "by whom"; roundrules' `rollerConditionMods` counts the value); **Staggered (X)** (Reactions, a trait or a Frequency; the `limit` kind's `blockActions` by trait, plus Frequency and Reactions); **Riled N** and **Winded N** (Mind and Appeal / Body and Instinct lower by N for Checks, Saves, Attribute DCs, Attribute Actions); **Sickened** leaves (fxsheet's COMMON_CONDS, statuspal, gen.mjs). Until then the stage0 cards write "Provoked 1" and "Staggered (Reactions)" while Foundry applies its old taunted and staggered (Shield of Faith's and the Goblin Sneak's links keep working through their `sub`; Commandment's Challenge applies through its `after`, its text has no link).
 - [x] **(v0.0.678: `scoundrel.json` in FOUNDRY_STRUCTURE with its `foundry` blocks; E3, E4, E5, E8, E9, E10; the class, "Needling Word (Boon)", Tobin (level 1), the to-test list; Take the Opening and Heckle Bronze, Swing and a Miss Bronze (deferred))** **The Scoundrel's cards:** add `scoundrel.json` to `load.mjs` FOUNDRY_STRUCTURE with each card's `foundry` block (Dirty Fighting: dice per counted Boon once a round with a Light weapon; Gang Up: flanking with any threatening ally; Low Blow: a second Dirty Fighting on a hurt second target; Heckle: Doomed against one target + Riled 1; Take the Opening's trigger; Swing and a Miss's hook), a Scoundrel PC, and the to-test list. The class trait key `scoundrel` is in `config.mjs` already (2026-12-05, test t146).

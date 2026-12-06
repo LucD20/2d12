@@ -125,32 +125,6 @@ export async function applyBoonEffect(actor, cfg, origin) {
   }]);
 }
 
-/**
- * v0.0.498 (Pass 3): Feint Critical automation — prevents `targetActor` from using Reactions against `feinter` until the end of `feinter`'s turn.
- */
-export async function applyFeintNoReactions(targetActor, feinter, origin = null) {
-  if (!targetActor || !feinter) return false;
-  const o = origin ?? originInfo(feinter.uuid);
-  if (!targetActor.isOwner) {
-    game.socket?.emit?.(SOCKET, { type: "applyFeintNoRx", targetUuid: targetActor.uuid, feinterUuid: feinter.uuid, feinterName: feinter.name, origin: o });
-    return true;
-  }
-  const own = combatantOf(feinter);
-  const rules = [normRule({ id: "feint-norx", kind: "limit", noReactions: "vsOrigin", gate: { origin: feinter.uuid } })];
-  const ends = normEnds({ time: { on: true, mode: "eot", rounds: 1 } });
-  await targetActor.createEmbeddedDocuments("ActiveEffect", [{
-    name: `Feinted (no Reactions vs. ${feinter.name})`, img: "icons/svg/daze.svg", origin: feinter.uuid, showIcon: 2,
-    flags: { [F]: {
-      duration: { type: "eot", rounds: 1 }, remaining: 1, slotInit: own?.initiative ?? null,
-      originSlot: o?.slot ?? null, originCombatantId: o?.combatantId ?? own?.id ?? "",
-      anchorSlot: o?.anchorSlot ?? own?.initiative ?? null, anchorCombatantId: o?.anchorCombatantId ?? own?.id ?? "",
-      appliedRound: o?.round ?? null, appliedTurn: o?.turn ?? null,
-      description: `Can't use Reactions against ${feinter.name} until the end of ${feinter.name}'s turn.`,
-      rules, ends, lifecycle: normLifecycle({}), spent: []
-    } }
-  }]);
-  return true;
-}
 
 /** Effects are often named "Effect: Name" in the world; cards and dialogs show just "Name". */
 export const shortName = n => String(n ?? "").replace(/^\s*Effect:\s*/i, "");
@@ -409,6 +383,9 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
 
   let olds = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid);
   if (chosen.label) olds = olds.filter(e => (e.getFlag(F, "chosenLabel") ?? "Reactions") === chosen.label);
+  // v0.0.686 (the audit, A1: Feint on A then on B took A's Boon away): a "vs. the target" Effect is the same one again only against the same creature
+  const vsNow = vsTargetOf(rules);
+  if (vsNow) olds = olds.filter(e => vsTargetOf(effectRules(e)) === vsNow);
   const isBleed = hasBleed(s) || !!over?.bleed;
   const newBleed = isBleed ? bleedOf({ flags: { [F]: { rules, ends } } }) : null;
   if (newBleed && (lifecycle.stacking === "perSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
@@ -647,6 +624,8 @@ async function createLinked(actor, item, parent, origin, duration, rulesIn = nul
 /** Pure: an Effect whose Where is "On the map" (a Zone's): it goes on the floor, not on a creature. */
 export const isMapEffect = item => item?.type === "effect" && item?.system?.where === "map";
 /** Pure (v0.0.678, E10): rules with "vs. the target" and no creature yet take this one. */
+/** Pure (v0.0.686): the creature a "vs. the target" rule is about ("": none). */
+export const vsTargetOf = rules => (rules ?? []).find(r => r?.vs === "target" && r.targetUuid)?.targetUuid ?? "";
 export const withVsTarget = (rules, uuid) => (rules ?? []).map(r => (r?.vs === "target" && !r.targetUuid && uuid ? { ...r, targetUuid: uuid } : r));
 export async function applyEffects(effectUuids, targetUuids, origin, over = null) {
   const toActor = async uuid => { const d = await fromUuid(uuid); return d?.documentName === "Actor" ? d : d?.actor; };

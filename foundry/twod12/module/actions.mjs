@@ -1,7 +1,7 @@
 import { triggerNotices } from "./triggers.mjs";
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from "./mastery.mjs";
 import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
-import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed } from "./automation.mjs";
+import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { basicLineRules, lineState, spendDeCount, reactionGuardRules, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
@@ -22,7 +22,7 @@ import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";
 import { effectWhat } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, doomStatus } from "./config.mjs";
 import { collectBonuses, expireOnUse, countedBoons } from "./bonus.mjs";
-import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList, applyFeintNoReactions } from "./effects.mjs";
+import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, grantMatches, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
@@ -537,7 +537,7 @@ export async function useAction(actor, item, opts = {}) {
   // warnings (dlgWarns), not a Foundry notification; a use that skips the dialog still gets the notification (below)
   const earlyWarns = opts._earlyWarns ?? [];
   const warnOnly = msg => { earlyWarns.push(`${msg} Used anyway.`); return false; };
-  // v0.0.314 (pack AU; book, Ch. 8): a Staggered creature can't use Reactions (its Reaction Point waits until Staggered ends)
+  // v0.0.314 (pack AU; book, Ch. 8): a Staggered (Reactions) creature can't use Reactions until Staggered ends
   // v0.0.525 (B3-022): a use made as a Reaction (opts.asReaction: Judge's 0R from its "went Down" message) too
   if ((item.system?.reaction || opts.asReaction) && reactionsOff(actor) && warnOnly(`${actor.name} is Staggered: no Reactions until it ends.`)) return;
   // v0.0.412 (book, Wounding Shot): "You haven't left your square this turn": its Requirement, checked on its turn in a combat (hooks.mjs leftThisTurn)
@@ -1007,7 +1007,9 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.678 (E8, Low Blow): a basicLine rule's againOf: that Feature's once-a-round damage again on this Basic Action, on another target that was
   // Bloodied or Strained before the roll (its state now: the damage isn't dealt yet)
   const againNames = new Set(basicLineHooks.map(h => String(h.rule.againOf ?? "").toLowerCase()).filter(Boolean));
-  const againFor = ta => (againNames.size && ta ? (once, name) => againAllowed({ againNames, name, targetUuid: ta.uuid, targetHurt: !!(ta.system?.bloodied || ta.system?.strained), firstTargets: onceTargets(actor, once), secondUsed: onceBlocked(actor, `${once}#2`) }) : null);
+  // v0.0.686 (the audit, A4): the target's state each rule asks (its gate's target state: Low Blow's "Bloodied or Strained before"), not a fixed one
+  const againState = new Map(basicLineHooks.filter(h => h.rule.againOf).map(h => [String(h.rule.againOf).toLowerCase(), lineState(h.rule)]));
+  const againFor = ta => (againNames.size && ta ? (once, name) => againAllowed({ againNames, name, targetUuid: ta.uuid, targetHurt: stateMet(againState.get(String(name ?? "").toLowerCase()), ta.system ?? {}), firstTargets: onceTargets(actor, once), secondUsed: onceBlocked(actor, `${once}#2`) }) : null);
   const dlgTraits = rollTraits(rollUse, src, item.name), bonusSeen = new Map();
   for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, again: againFor(rollsAtOthers ? aimed[0]?.actor : null) })) { const bk = `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`; if (!bonusSeen.has(bk)) bonusSeen.set(bk, { b, tiers: [] }); bonusSeen.get(bk).tiers.push(t); }
   const dmgSubs = new Set();
@@ -1787,7 +1789,7 @@ export async function useAction(actor, item, opts = {}) {
           const C = await import("./critical.mjs"), rowText = String(version.critical).trim();
           const ans = await C.askCritical({ actor, item, rowText });
           if (ans.apply) {
-            chips.push(...tierConditionChips(rowText));
+            chips.push(...tierConditionChips(rowText), ...tierEffectChips(rowText));   // v0.0.686 (A3): its Effects too (Feint's Critical)
             C.runCritUses(rowText, actor);   // v0.0.539
             const gainAp = C.critRowAp(rowText);
             if (gainAp > 0 && game.combat?.started) {
@@ -1806,16 +1808,7 @@ export async function useAction(actor, item, opts = {}) {
               const { postCcDamage } = await import("./ccdamage.mjs");
               await postCcDamage({ actor, title: `${item.name}: Critical`, groups: [{ tier: 3, crit: true, comps, fx: [], riders: [] }], targets: uuids.map(u => ({ uuid: u, name: targets.find(x => x.uuid === u)?.name ?? "", tier: 3, g: 0 })), rolls, originUuid: actor.uuid, strike: !!item.system.traits?.has?.("strike"), note: "The Critical row's damage." });
             }
-            if (basicKey === "feint") {
-              for (const u of uuids) {
-                try {
-                  const d = await fromUuid(u), ta = d?.actor ?? (d?.documentName === "Actor" ? d : null);
-                  if (ta) await applyFeintNoReactions(ta, actor, how);
-                } catch (e) { console.warn("twod12 | Feint Critical", e); }
-              }
-              const names = uuids.map(u => targets.find(x => x.uuid === u)?.name ?? "").filter(Boolean).join(", ");
-              if (names) await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-star", `<b>Feint</b> (Critical): <b>${esc(names)}</b> can't use Reactions against <b>${esc(actor.name)}</b> until the end of your turn.`, "fxm") });
-            }
+            // v0.0.686 (the audit, B1): Feint's Critical is its row's @Effect (Feinted (Critical)), applied with the row's other chips above
           }
         } catch (e) { console.warn("twod12 | the Critical row", e); }
       }

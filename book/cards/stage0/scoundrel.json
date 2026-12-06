@@ -165,7 +165,7 @@
     "version": {
      "after": "@Effect[{{fx:Needling Word (Boon)}}|who:targets|on:2,3]"
     },
-    "automationNote": "the damage and its Critical row's 1d10!; on a Tier 2 or 3 you gain Needling Word (Boon): 1 Boon on your next [Weapon] Action against the target this turn (2 Boons on a Strained target). It ends on your next [Weapon] Action, whatever its target."
+    "automationNote": "the damage and its Critical row's 1d10!; on a Tier 2 or 3 you gain Needling Word (Boon): 1 Boon on your next [Weapon] Action against the target this turn (2 Boons on a Strained target). It ends on your next [Weapon] Action against that target."
    }
   },
   {
