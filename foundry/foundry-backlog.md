@@ -4,6 +4,10 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE CHECKLIST ON v0.0.686 (2026-12-06; 6 passed: take-the-opening, feint-boon, effect-value, guis-strained, feint-two, chosen-switch; 1 failed)
+
+- [x] **(v0.0.687: Heckle 2R, the book first, record S13)** **heckle** worked, but Lucas: "I think this is a veeeeery strong ability, lets make it 2 or 3 AP." Claude's pick 2R (the record, S13); 3R is a one-word change if Lucas prefers it.
+
 ## THE AUDIT OF v0.0.672 TO v0.0.685 (2026-12-05; an Opus agent, checked by Claude; the plan: `foundry/audit-686-plan.md`)
 
 - [x] **(v0.0.686: `createEffect` keeps one "vs. the target" Effect per target, `vsTargetOf`; t453)** **A1** Feint, Needling Word, Heckle on two creatures kept only the second.

@@ -2742,7 +2742,7 @@
   "traits": [
    "scoundrel"
   ],
-  "cost": "1R",
+  "cost": "2R",
   "body": [
    {
     "label": "Interrupt",

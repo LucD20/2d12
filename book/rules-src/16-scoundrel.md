@@ -60,7 +60,7 @@ Every Scoundrel has these four. **Dirty Fighting** turns every Boon you have int
 **Choose one.** *Quick build: Heckle.*
 
 - **Take the Opening** (Round, 1R): when an ally's blow leaves the foe Bloodied or Strained, you strike at the gap.
-- **Heckle** (Round, 1R): as the foe makes its big move, you spoil it.
+- **Heckle** (Round, 2R): as the foe makes its big move, you spoil it.
 
 @@CARD:Take the Opening@@
 

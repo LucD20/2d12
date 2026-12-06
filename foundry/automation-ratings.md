@@ -154,7 +154,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Get Under Its Skin | Gold | v0.0.685: the Strained line raises the Provoked by you 1 (at most 3), its duration kept (`@Condition[provoked|add:1|max:3]`) |
 | Cheap Distraction | Gold | |
 | Take the Opening | Gold | (v0.0.683: offered when an ally's [Strike] makes a creature you threaten Bloodied or Strained, this blow and not before; its 1 Boon on the roll) |
-| Heckle | Gold | v0.0.684 (E7): offered as an Interrupt when an enemy within 5 squares that can hear you would use a Round or Encounter Action (held before its roll); you pick one of its targets: the Action is Doomed against it (Heckle (Doomed)), and Riled 1. Riled counts from the creature's next roll (the held Action's Modifier is already set) |
+| Heckle | Gold | v0.0.687: 2R. v0.0.684 (E7): offered as an Interrupt when an enemy within 5 squares that can hear you would use a Round or Encounter Action (held before its roll); you pick one of its targets: the Action is Doomed against it (Heckle (Doomed)), and Riled 1. Riled counts from the creature's next roll (the held Action's Modifier is already set) |
 | Swing and a Miss (Feature, level 2) | Bronze | the Escalation +1 (deferred, plan section 3) |
 
 ## Totals
