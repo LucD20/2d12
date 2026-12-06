@@ -1,0 +1,6 @@
+a Large creature at 0,1 with 6 squares: down the lane to row 5? false | a Medium one: true
+3 squares straight down, Difficult under one column: reaches rows 3-4? false | rows 2-3 (enters it once): true
+  without it: rows 3-4? true
+one square: the same as reachableCells? true 21
+the drag route of the Large creature astride the lane's wall (5,1): none
+  beside it (5,3): a route, never astride: true

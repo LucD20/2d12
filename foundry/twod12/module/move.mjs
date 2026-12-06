@@ -2519,6 +2519,49 @@ export function diagonalStep(prevPar, diagonals) {
   return { extra: p === 1 && d % 2 === 1 ? 1 : 0, par: (p + d) % 2 };
 }
 
+/**
+ * v0.0.692 (Lucas, the Ogre Chieftain's fight: "only one square was difficult terrain but there was another on the side there wasnt, but since the
+ * token was large, it said it could go all the way down [...] even though it couldnt since its large"): a creature bigger than one square moves as
+ * its whole space. cells: its space (h rows x w columns). Each step of the space is blocked if any of its squares' steps is, and costs once the
+ * most any square it enters costs (Difficult Terrain under any part of it), as the route a drag takes (pathfind.mjs). Returns the squares of every
+ * space it can reach; one square: reachableCells as before.
+ */
+/** v0.0.692: a space of several squares can't straddle a wall: true if a step between two of its own side-by-side squares is blocked. */
+export function spaceSplit(foot, blocked, goal) {
+  const at = new Set(foot.map(c => `${c.i},${c.j}`));
+  return foot.some(c => (at.has(`${c.i},${c.j + 1}`) && blocked(c, { i: c.i, j: c.j + 1 }, goal)) || (at.has(`${c.i + 1},${c.j}`) && blocked(c, { i: c.i + 1, j: c.j }, goal)));
+}
+
+export function reachableSpace(cells, n, blocked = () => false, par0 = 0, enterCost = () => 0) {
+  const is = cells.map(c => c.i), js = cells.map(c => c.j);
+  const i0 = Math.min(...is), j0 = Math.min(...js), h = Math.max(...is) - i0 + 1, w = Math.max(...js) - j0 + 1;
+  if (w * h <= 1 || cells.length !== w * h) return reachableCells(cells, n, blocked, par0, enterCost);
+  const foot = (i, j) => { const o = []; for (let a = 0; a < h; a++) for (let b = 0; b < w; b++) o.push({ i: i + a, j: j + b }); return o; };
+  const seen = new Map(), queue = [{ i: i0, j: j0, cost: 0, par: par0 ? 1 : 0 }];
+  while (queue.length) {
+    queue.sort((a, b) => a.cost - b.cost);
+    const cur = queue.shift(), k = `${cur.i},${cur.j}|${cur.par}`;
+    if (seen.has(k) && seen.get(k) <= cur.cost) continue;
+    seen.set(k, cur.cost);
+    const mine = new Set(foot(cur.i, cur.j).map(c => `${c.i},${c.j}`));
+    for (const [a, b] of NEIGH) {
+      const diag = a !== 0 && b !== 0, nc = cur.cost + (diag ? (cur.par === 0 ? 1 : 2) : 1);
+      if (nc > n) continue;
+      const ni = cur.i + a, nj = cur.j + b, next = foot(ni, nj);
+      if (next.some(c => blocked({ i: c.i - a, j: c.j - b }, c)) || spaceSplit(next, blocked)) continue;
+      let more = 0; for (const c of next) if (!mine.has(`${c.i},${c.j}`)) more = Math.max(more, enterCost(c));
+      const tc = nc + (Number.isFinite(more) ? more : Infinity);
+      if (tc > n) continue;
+      const par = diag ? 1 - cur.par : cur.par, nk = `${ni},${nj}|${par}`;
+      if (seen.has(nk) && seen.get(nk) <= tc) continue;
+      queue.push({ i: ni, j: nj, cost: tc, par });
+    }
+  }
+  const out = new Map();
+  for (const k of seen.keys()) { const [i, j] = k.split("|")[0].split(",").map(Number); for (const c of foot(i, j)) out.set(`${c.i},${c.j}`, c); }
+  return [...out.values()];
+}
+
 /** Squares within N of the token (every second diagonal costs 2), not through walls. */
 export function reachableCells(cells, n, blocked = () => false, par0 = 0, enterCost = () => 0) {
   const best = new Map(), key = (i, j) => `${i},${j}`;
@@ -2618,7 +2661,7 @@ export function showRange(c, squares, dest = null, par = 0) {
     if (!tok || !canvas.grid?.isSquare || squares <= 0) return;
     const hp = homePos(tok.document), o = canvas.grid.getOffset({ x: dest?.x ?? hp.x, y: dest?.y ?? hp.y });
     const { cells, blocked, enterCost, whoAt, own, difficult, cantCell, cantLimits, evading, ignoring } = moveRulesFor(tok, c, o);
-    const area0 = reachableCells(cells, squares, blocked, par, enterCost);
+    const area0 = reachableSpace(cells, squares, blocked, par, enterCost);   // v0.0.692: a Large creature's whole space
     // v0.0.532 (Lucas, playtest 11: "The Advance area isn't clear anymore, I think its because it isnt taking into account allies being difficult
     // terrain"): an ally's (or an Unconscious creature's) space is crossed at 1 more a step (v0.0.533; it said double) but never ended in: it is left out of the area where the
     // creature can stop, and hatched as the Difficult Terrain it is (rangeStops)

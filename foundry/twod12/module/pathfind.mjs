@@ -9,7 +9,7 @@
 // Off: the client setting "Pathfinding", a gridless or hex scene, Foundry asking to ignore walls, the Alt drag (Forced Movement), and while the
 // lucd20-automations module's own Pathfinding is on (it routes instead).
 
-import { moveRulesFor } from "./move.mjs";
+import { moveRulesFor, spaceSplit } from "./move.mjs";
 import { combatantOf } from "./combat.mjs";
 
 const F = "twod12";
@@ -71,7 +71,7 @@ export function findRoute({ from, to, w = 1, h = 1, bounds, par0 = 0, blocked = 
       if (!inside(i, j)) continue;
       const goal = i === to.i && j === to.j;
       const next = foot(i, j);
-      if (next.some(c => blocked({ i: c.i - di, j: c.j - dj }, c, goal))) continue;
+      if (next.some(c => blocked({ i: c.i - di, j: c.j - dj }, c, goal)) || (w * h > 1 && spaceSplit(next, blocked, goal))) continue;   // v0.0.692: not astride a wall
       let more = 0;
       for (const c of next) if (!mine.has(`${c.i},${c.j}`)) more = Math.max(more, enterCost(c) || 0);
       if (!Number.isFinite(more)) continue;
@@ -110,7 +110,7 @@ export function pathCost(cells, { w = 1, h = 1, par0 = 0, blocked = () => false,
   for (let k = 1; k < (cells?.length ?? 0); k++) {
     const p = cells[k - 1], q = cells[k], di = q.i - p.i, dj = q.j - p.j, goal = k === cells.length - 1;
     const mine = new Set(foot(p.i, p.j).map(c => `${c.i},${c.j}`)), next = foot(q.i, q.j);
-    if (next.some(c => blocked({ i: c.i - di, j: c.j - dj }, c, goal))) return Infinity;
+    if (next.some(c => blocked({ i: c.i - di, j: c.j - dj }, c, goal)) || (w * h > 1 && spaceSplit(next, blocked, goal))) return Infinity;
     let more = 0; for (const c of next) if (!mine.has(`${c.i},${c.j}`)) more = Math.max(more, enterCost(c) || 0);
     if (!Number.isFinite(more)) return Infinity;
     const diag = di !== 0 && dj !== 0; cost += (diag ? (par ? 2 : 1) : 1) + more; if (diag) par = 1 - par;
