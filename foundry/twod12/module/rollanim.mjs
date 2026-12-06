@@ -7,7 +7,11 @@
 //     number in twod12's muted tier color (no "Tier X" text stamp).
 //   - Click anywhere or press Space to skip; a new roll fast-forwards the current one.
 
+import { TWOD12 } from "./config.mjs";
+import { renderTokenPings } from "./triggerfx.mjs";
+
 const F = "twod12";
+const SOCKET = "system.twod12";
 
 /** Pure: sum of one die's face chain (each exploding 12 counts as 11 plus the next roll). */
 export function chainSum(faces) {
@@ -24,7 +28,7 @@ export function chainSum(faces) {
  * Pure: build the serializable `flags.twod12.rollAnim` payload from a `performCheck` result.
  * Guarantees that `keptDiceSum + sum(mods) === chk.total`.
  */
-export function buildRollAnim(chk, { title = "", modLabel = "Modifier", dc = undefined } = {}) {
+export function buildRollAnim(chk, { title = "", modLabel = "Modifier", dc = undefined, actorUuid = "", targetUuid = "" } = {}) {
   if (!chk || !Array.isArray(chk.d1) || !Array.isArray(chk.d2)) return null;
   const dice = [
     { faces: [...chk.d1], kept: true },
@@ -77,7 +81,9 @@ export function buildRollAnim(chk, { title = "", modLabel = "Modifier", dc = und
     total: Number.isFinite(total) ? total : diceSum + modsSum,
     tier: resolvedDc ? (Number(chk.tier) || 0) : 0,
     crit: !!chk.crit,
-    doubles: !!chk.doubles
+    doubles: !!chk.doubles,
+    ...(actorUuid ? { actorUuid: String(actorUuid) } : {}),
+    ...(targetUuid ? { targetUuid: String(targetUuid) } : {})
   };
 }
 
@@ -111,6 +117,68 @@ export function finalTierClass(anim) {
   if (anim.tier === 2) return "tier-2";
   if (anim.tier === 3) return "tier-3";
   return "";
+}
+
+/**
+ * Pure: build a serializable Damage Dice Tactical HUD payload (Split Component Tiles + Direct Counter Slam)
+ * from damage components `[{ pool, sub, total, dice, formula, label }]`.
+ * Groups components by `(pool, sub)` and guarantees `sum(dice faces) + flat === total`.
+ */
+export function buildDamageAnim(comps, { title = "Damage" } = {}) {
+  const list = Array.isArray(comps) ? comps.filter(c => (Number(c?.total) || 0) > 0) : [];
+  if (!list.length) return null;
+
+  const byKey = new Map();
+  for (const c of list) {
+    const pool = (c.pool === "M" || c.pool === "R") ? "R" : "V";
+    const sub = String(c.sub || "").trim();
+    const key = `${pool}|${sub}`;
+    let entry = byKey.get(key);
+    if (!entry) {
+      entry = {
+        pool,
+        sub,
+        subName: TWOD12.subtypes?.[sub] ?? (sub || (pool === "R" ? "Resolve" : "Vigor")),
+        color: TWOD12.subtypeColors?.[sub] ?? (pool === "R" ? "#b2c8ed" : "#e0968f"),
+        dice: [],
+        flat: 0,
+        total: 0
+      };
+      byKey.set(key, entry);
+    }
+
+    const compTotal = Math.max(0, Number(c.total) || 0);
+    let diceSum = 0;
+    const rawDice = Array.isArray(c.dice) ? c.dice : [];
+    for (const d of rawDice) {
+      if (Array.isArray(d)) {
+        const faces = d.map(Number).filter(n => Number.isFinite(n) && n > 0);
+        if (faces.length) { entry.dice.push({ faces }); diceSum += faces.reduce((a, b) => a + b, 0); }
+      } else if (d && typeof d === "object") {
+        const faces = Array.isArray(d.faces)
+          ? d.faces.map(Number).filter(n => Number.isFinite(n) && n > 0)
+          : (Array.isArray(d.results) ? d.results.map(r => Number(r?.result ?? r)).filter(n => Number.isFinite(n) && n > 0) : []);
+        if (faces.length) {
+          entry.dice.push({ faces, boom: !!d.exploded || faces.length > 1 });
+          diceSum += faces.reduce((a, b) => a + b, 0);
+        } else if (Number.isFinite(Number(d.result ?? d.v ?? d.value)) && Number(d.result ?? d.v ?? d.value) > 0) {
+          const v = Number(d.result ?? d.v ?? d.value);
+          entry.dice.push({ faces: [v], boom: !!d.exploded });
+          diceSum += v;
+        }
+      } else if (Number.isFinite(Number(d)) && Number(d) > 0) {
+        const v = Number(d);
+        entry.dice.push({ faces: [v] });
+        diceSum += v;
+      }
+    }
+    entry.flat += (compTotal - diceSum);
+    entry.total += compTotal;
+  }
+
+  const components = [...byKey.values()].filter(e => e.total > 0);
+  if (!components.length) return null;
+  return { title: String(title || "Damage"), components };
 }
 
 /* ------------------------------------------------------------------ runtime (Foundry browser client) */
@@ -556,6 +624,11 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
       toast.textContent = text;
       boonFeed.appendChild(toast);
       setTimeout(() => toast.remove(), 1000);
+      if ((m.kind === "boon" || m.kind === "bane") && (anim.actorUuid || anim.targetUuid)) {
+        const pings = [anim.targetUuid, anim.actorUuid].filter(Boolean);
+        const tether = anim.actorUuid && anim.targetUuid ? [anim.actorUuid, anim.targetUuid] : null;
+        renderTokenPings({ pingUuids: pings, tether, kind: m.kind });
+      }
     }
 
     running += m.val;
@@ -596,9 +669,231 @@ async function playRollAnim(anim, messageId, { waitForDsn = false } = {}) {
   }
 }
 
-/** Register Foundry & Dice So Nice hooks for the 2d12 roll animation. */
+/**
+ * Play the fast Damage Dice Tactical HUD (Direct Counter Slam + Split Component Tiles).
+ * Each (pool, subtype) gets its own compact tile; landed dice slam directly into its live counter.
+ */
+async function playDamageAnim(dmgAnim, { waitForDsn = false } = {}) {
+  if (!dmgAnim?.components?.length || !isEnabled()) return;
+  if (currentRun) {
+    currentRun.skip = true;
+    currentRun.cancelled = true;
+    revealMessage(currentRun.messageId);
+  }
+
+  const layer = ensureLayer();
+  layer.innerHTML = "";
+
+  const run = { messageId: null, skip: false, cancelled: false, dsnComplete: !waitForDsn };
+  currentRun = run;
+
+  const onSkipClick = () => { run.skip = true; };
+  const onSkipKey = (e) => {
+    if (e.code === "Space" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName ?? "")) run.skip = true;
+  };
+  window.addEventListener("pointerdown", onSkipClick, { capture: true });
+  window.addEventListener("keydown", onSkipKey, { capture: true });
+
+  const anchor = document.createElement("div");
+  anchor.className = "ra-anchor";
+  anchor.style.bottom = `${computeAnchorBottom()}px`;
+
+  if (dmgAnim.title) {
+    const tag = document.createElement("div");
+    tag.className = "ra-state-tag dmg";
+    tag.textContent = dmgAnim.title;
+    anchor.appendChild(tag);
+  }
+
+  const modFeed = document.createElement("div");
+  modFeed.className = "ra-mod-feed";
+  anchor.appendChild(modFeed);
+
+  const row = document.createElement("div");
+  row.className = "ra-dmg-row";
+
+  const tiles = dmgAnim.components.map((c) => {
+    const tile = document.createElement("div");
+    tile.className = "ra-dmg-tile";
+    tile.style.setProperty("--dc", c.color || "#efe6d5");
+    const poolIcon = c.pool === "R" ? "\u25C8" : "\u2665";
+    const poolColor = c.pool === "R" ? "var(--ui-res-ink)" : "var(--ui-vig-ink)";
+
+    const head = document.createElement("div");
+    head.className = "ra-dmg-head";
+    head.innerHTML = `<span style="color:${poolColor}">${poolIcon}</span><span>${c.subName}</span>`;
+
+    const num = document.createElement("div");
+    num.className = "ra-dmg-num";
+    num.textContent = c.dice.length ? "0" : String(c.total);
+
+    tile.appendChild(head);
+    tile.appendChild(num);
+    row.appendChild(tile);
+    return { ...c, tile, num, running: c.dice.length ? 0 : c.total };
+  });
+
+  anchor.appendChild(row);
+  layer.appendChild(anchor);
+
+  const preExistingMeshes = new WeakSet();
+  const initialList = game.dice3d?.box?.diceList;
+  if (waitForDsn && Array.isArray(initialList)) {
+    for (const m of initialList) if (m) preExistingMeshes.add(m);
+  }
+  const claimedMeshes = new WeakSet();
+  const meshMotion = new WeakMap();
+
+  function pollSettled(expectedFace, now) {
+    const list = game.dice3d?.box?.diceList;
+    if (!Array.isArray(list) || !list.length) return null;
+    for (const mesh of list) {
+      if (!mesh || claimedMeshes.has(mesh)) continue;
+      const isNew = !preExistingMeshes.has(mesh);
+      const { settled } = updateMeshMotion(mesh, meshMotion, now);
+      if (!isNew && !run.dsnComplete) continue;
+      const val = meshFaceValue(mesh);
+      if (val != null && val !== expectedFace) continue;
+      if (run.dsnComplete || settled) {
+        claimedMeshes.add(mesh);
+        return projectMeshToScreen(mesh) ?? centerFallbackPoint();
+      }
+    }
+    return null;
+  }
+
+  function waitDie(expectedFace, fallbackMs) {
+    if (run.skip || run.cancelled) return Promise.resolve(centerFallbackPoint());
+    if (!waitForDsn) return sleep(fallbackMs, run).then(() => centerFallbackPoint());
+    return new Promise((resolve) => {
+      const started = performance.now();
+      function check(now) {
+        if (run.skip || run.cancelled) return resolve(centerFallbackPoint());
+        const pt = pollSettled(expectedFace, now);
+        if (pt) return resolve(pt);
+        if (run.dsnComplete || now - started > 7500) return resolve(centerFallbackPoint());
+        requestAnimationFrame(check);
+      }
+      requestAnimationFrame(check);
+    });
+  }
+
+  const pulseTile = (t, boom = false) => {
+    t.tile.classList.remove("pop", "boom");
+    t.num.classList.remove("slam");
+    void t.tile.offsetWidth;
+    t.tile.classList.add(boom ? "boom" : "pop");
+    t.num.classList.add("slam");
+  };
+
+  let dieOrder = 0;
+  const tasks = [];
+  for (const t of tiles) {
+    for (const d of (t.dice ?? [])) {
+      const myIdx = dieOrder++;
+      tasks.push((async () => {
+        const faces = d.faces ?? [];
+        for (let k = 0; k < faces.length; k++) {
+          const val = faces[k];
+          const isBoom = d.boom || k > 0 || faces.length > 1;
+          const pt = await waitDie(val, 110 + myIdx * 95 + k * 150);
+          if (run.cancelled) return;
+          if (!run.skip) spawnGlowRing(pt.x, pt.y, isBoom);
+          await sleep(70, run);
+          if (run.cancelled) return;
+          const toRect = t.num.getBoundingClientRect();
+          await spawnFlyingNumber(pt, toRect, val, run);
+          if (run.cancelled) return;
+          t.running += val;
+          t.num.textContent = String(t.running);
+          pulseTile(t, isBoom);
+        }
+      })());
+    }
+  }
+
+  await Promise.all(tasks);
+  if (run.cancelled) { cleanup(); return; }
+
+  // Apply flat modifiers per tile cleanly
+  for (const t of tiles) {
+    if (!t.flat || !t.dice.length) continue;
+    await sleep(140, run);
+    if (run.cancelled) { cleanup(); return; }
+    if (!run.skip) {
+      const toast = document.createElement("div");
+      toast.className = "ra-mod-toast";
+      toast.textContent = `${t.flat > 0 ? "+" : "\u2212"}${Math.abs(t.flat)} ${t.subName}`;
+      modFeed.appendChild(toast);
+      setTimeout(() => toast.remove(), 800);
+    }
+    t.running += t.flat;
+    t.num.textContent = String(t.total);
+    pulseTile(t, false);
+  }
+
+  // Ensure exact totals
+  for (const t of tiles) t.num.textContent = String(t.total);
+
+  await sleep(1100, run);
+  if (!run.cancelled) {
+    anchor.classList.add("fade-out");
+    await sleep(240, run);
+    if (!run.cancelled && currentRun === run) {
+      layer.innerHTML = "";
+      currentRun = null;
+    }
+  }
+  cleanup();
+
+  function cleanup() {
+    window.removeEventListener("pointerdown", onSkipClick, { capture: true });
+    window.removeEventListener("keydown", onSkipKey, { capture: true });
+  }
+}
+
+/** Play a 2d12 check animation locally and broadcast to other clients (for card-updated rolls like Save Cards). */
+export function emitRollAnim(anim, { blind = false } = {}) {
+  if (!anim) return;
+  const hasDsn = !!(globalThis.game?.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
+  if (isEnabled() && (!blind || globalThis.game?.user?.isGM)) {
+    playRollAnim(anim, null, { waitForDsn: hasDsn });
+  }
+  try {
+    globalThis.game?.socket?.emit?.(SOCKET, { type: "rollAnim", anim, blind: !!blind });
+  } catch (e) { /* no socket */ }
+}
+
+/** Play a Damage Dice Tactical HUD animation locally and broadcast to other clients. */
+export function emitDamageAnim(dmgAnim) {
+  if (!dmgAnim?.components?.length) return;
+  const hasDsn = !!(globalThis.game?.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
+  if (isEnabled()) {
+    playDamageAnim(dmgAnim, { waitForDsn: hasDsn });
+  }
+  try {
+    globalThis.game?.socket?.emit?.(SOCKET, { type: "damageAnim", dmgAnim });
+  } catch (e) { /* no socket */ }
+}
+
+/** Register Foundry, Dice So Nice, and socket hooks for 2d12 check & damage roll animations. */
 export function registerRollAnim() {
   if (typeof globalThis.Hooks?.on !== "function") return;
+
+  Hooks.once("ready", () => {
+    try {
+      game.socket?.on?.(SOCKET, (data) => {
+        if (!isEnabled()) return;
+        const hasDsn = !!(game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
+        if (data?.type === "rollAnim" && data.anim) {
+          if (data.blind && !game.user?.isGM) return;
+          playRollAnim(data.anim, null, { waitForDsn: hasDsn });
+        } else if (data?.type === "damageAnim" && data.dmgAnim) {
+          playDamageAnim(data.dmgAnim, { waitForDsn: hasDsn });
+        }
+      });
+    } catch (e) { /* no socket */ }
+  });
 
   // Hide pending chat cards on render until their roll animation finishes
   Hooks.on("renderChatMessageHTML", (msg, html) => {

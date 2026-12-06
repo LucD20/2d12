@@ -1,0 +1,3 @@
+damage tiles: V:Slash=23(flat:4,dice:2) | V:Holy=9(flat:0,dice:2) | R:Psychic=5(flat:0,dice:1)
+callout long: Aura of Unyielding Retribution and Mercy | compact: true | sub: Whenever an ally within 3 squares takes damage, they gain Guard 2.
+callout rx: Take the Opening | kind: rx | tether: Actor.tobin->Actor.orc

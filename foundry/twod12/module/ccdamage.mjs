@@ -11,6 +11,7 @@ import { resistRulesFor } from "./rulequery.mjs";
 import { evalFormula, refValues } from "./fxrules.mjs";
 import { damageLinesFrom, damageLinesMods } from "./sheetmodel.mjs";
 import { TWOD12 } from "./config.mjs";
+import { buildDamageAnim, emitDamageAnim } from "./rollanim.mjs";
 const F = "twod12", SOCKET = "system.twod12";
 
 const actorOf = uuid => { try { const d = fromUuidSync(uuid); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
@@ -97,6 +98,9 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
   const gs = groups.map((g, i) => ({ conds: g.conds ?? [], move: g.move ?? "", tier: g.tier ?? 0, crit: !!g.crit, comps: g.comps.map(c => ({ pool: c.pool || "B", sub: c.sub ?? "", nl: c.nl, total: Number(c.total) || 0, formula: c.formula ?? "", dice: c.dice ?? [], kind: c.kind ?? "", src: c.src ?? "", emp: c.emp ?? 0, label: c.label ?? "" })), fx: g.fx ?? [], riders: g.riders ?? [], rows: rows.map((r, k) => (r.g === i ? k : -1)).filter(k => k >= 0) }));
   const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], ...(logAt ? { logAt } : {}), lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
   const first = gs[0];
+  if (rolls?.length && first?.comps?.length) {
+    try { const da = buildDamageAnim(first.comps, { title }); if (da) emitDamageAnim(da); } catch (e) { /* no anim */ }
+  }
   // v0.0.388: into a card that draws its damage (an attack or Save card); an old card (no card model) still gets a damage message
   // v0.0.597 (fresh, a retarget's damage): the old rows go as with replace, the card's rolls stay (its attack roll among them)
   let msg = null;

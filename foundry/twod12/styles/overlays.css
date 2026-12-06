@@ -942,3 +942,268 @@
   100% { transform: translate(-50%, -50%) scale(1.55); opacity: 0; }
 }
 
+/* ============================================================================
+   7. DAMAGE SPLIT COMPONENT TILES (Direct Counter Slam) & TRIGGER CALLOUTS
+   ============================================================================ */
+.twod12-rollanim-layer .ra-state-tag.dmg {
+  border-left-color: var(--ui-vig);
+  color: var(--ui-mute);
+}
+.twod12-rollanim-layer .ra-dmg-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.twod12-rollanim-layer .ra-dmg-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 112px;
+  padding: 8px 18px 9px;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--ui-panel) 96%, transparent),
+    color-mix(in srgb, var(--ui-bg) 96%, transparent));
+  border-top: 2px solid var(--dc, var(--ui-rule-gold));
+  border-bottom: 1px solid var(--ui-hairline);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.twod12-rollanim-layer .ra-dmg-tile.pop { animation: raPulse 170ms ease-out; }
+.twod12-rollanim-layer .ra-dmg-tile.boom {
+  border-top-color: var(--ui-crit-border);
+  box-shadow: 0 0 20px rgba(168, 133, 64, 0.34), 0 10px 24px rgba(0, 0, 0, 0.72);
+}
+.twod12-rollanim-layer .ra-dmg-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dc, var(--ui-mute));
+  white-space: nowrap;
+}
+.twod12-rollanim-layer .ra-dmg-num {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--dc, var(--ui-ink));
+}
+.twod12-rollanim-layer .ra-dmg-num.slam { animation: raSlam 160ms cubic-bezier(.16, 1, .3, 1); }
+
+.twod12-rollanim-layer .ra-mod-feed {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.twod12-rollanim-layer .ra-mod-toast {
+  padding: 2px 10px;
+  background: color-mix(in srgb, var(--ui-bg) 94%, transparent);
+  border-left: 2.5px solid var(--ui-rule-gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-ink);
+  white-space: nowrap;
+  animation: raKillFeed 780ms cubic-bezier(.16, 1, .3, 1) forwards;
+}
+
+@keyframes raSlam {
+  0% { transform: scale(1.24); }
+  100% { transform: scale(1); }
+}
+
+/* Left-Edge Tactical Trigger Feed (MTG/Hearthstone — Serious Muted Palette) */
+.twod12-trig-feed {
+  position: fixed;
+  left: 16px;
+  top: 96px;
+  z-index: 1180;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 288px;
+  pointer-events: none;
+  font-family: var(--ui-font-body);
+}
+.twod12-trig-feed .tf-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 9px 11px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--ui-bg) 96%, transparent),
+    color-mix(in srgb, var(--ui-panel) 94%, transparent) 74%,
+    color-mix(in srgb, var(--ui-bg) 78%, transparent));
+  border-top: 1px solid var(--ui-hairline);
+  border-bottom: 1px solid var(--ui-hairline);
+  border-left: 3px solid var(--ui-rule-gold);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: tfSlideIn 210ms cubic-bezier(.16, 1, .3, 1);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+.twod12-trig-feed .tf-card.leaving {
+  opacity: 0;
+  transform: translateX(-18px);
+}
+.twod12-trig-feed .tf-card.boon { border-left-color: var(--ui-res); }
+.twod12-trig-feed .tf-card.bane { border-left-color: var(--ui-vig); }
+.twod12-trig-feed .tf-card.rx   { border-left-color: var(--ui-btn-rx-border); }
+.twod12-trig-feed .tf-card.gold { border-left-color: var(--ui-crit-border); }
+
+.twod12-trig-feed .tf-icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ui-bg) 88%, transparent);
+  border: 1px solid var(--ui-hairline);
+  color: var(--ui-gold);
+  font-size: 14px;
+  overflow: hidden;
+}
+.twod12-trig-feed .tf-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}
+.twod12-trig-feed .tf-card.boon .tf-icon { border-color: color-mix(in srgb, var(--ui-boon) 45%, transparent); color: var(--ui-boon); }
+.twod12-trig-feed .tf-card.bane .tf-icon { border-color: color-mix(in srgb, var(--ui-bane) 45%, transparent); color: var(--ui-bane); }
+.twod12-trig-feed .tf-card.rx   .tf-icon { border-color: color-mix(in srgb, var(--ui-btn-rx-border) 60%, transparent); color: #c7a6e3; }
+
+.twod12-trig-feed .tf-body {
+  min-width: 0;
+  flex: 1;
+}
+.twod12-trig-feed .tf-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ui-faint);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twod12-trig-feed .tf-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ui-ink);
+  line-height: 1.2;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twod12-trig-feed .tf-title.compact {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.twod12-trig-feed .tf-card.boon .tf-title { color: #c7dcf5; }
+.twod12-trig-feed .tf-card.bane .tf-title { color: #ebb7b2; }
+.twod12-trig-feed .tf-card.rx   .tf-title { color: #dec9f0; }
+.twod12-trig-feed .tf-card.gold .tf-title { color: #e5cc93; }
+
+.twod12-trig-feed .tf-sub {
+  font-size: 12px;
+  color: var(--ui-mute);
+  line-height: 1.25;
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.twod12-trig-feed .tf-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--ui-rule-gold);
+  opacity: 0.45;
+  transform-origin: left center;
+  animation: tfBarDrain var(--dur, 2300ms) linear forwards;
+}
+.twod12-trig-feed .tf-card.boon .tf-bar { background: var(--ui-boon); }
+.twod12-trig-feed .tf-card.bane .tf-bar { background: var(--ui-bane); }
+.twod12-trig-feed .tf-card.rx   .tf-bar { background: #b48cd4; }
+
+/* Canvas-projected Token Pings & Tactical Tethers */
+.twod12-trig-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 1170;
+  pointer-events: none;
+  overflow: hidden;
+}
+.twod12-trig-fx .tf-tether-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.twod12-trig-fx .tf-tether {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 7 5;
+  animation: tfTether 1200ms ease-out forwards;
+}
+.twod12-trig-fx .tf-ping {
+  position: fixed;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  border: 2.5px solid var(--ui-gold);
+  box-shadow: 0 0 18px rgba(209, 173, 98, 0.55), inset 0 0 12px rgba(209, 173, 98, 0.22);
+  pointer-events: none;
+  animation: tfPing 940ms cubic-bezier(.16, 1, .3, 1) forwards;
+}
+.twod12-trig-fx .tf-ping.boon { border-color: var(--ui-boon); box-shadow: 0 0 18px rgba(158, 190, 232, 0.55); }
+.twod12-trig-fx .tf-ping.bane { border-color: var(--ui-bane); box-shadow: 0 0 18px rgba(224, 150, 143, 0.55); }
+.twod12-trig-fx .tf-ping.rx   { border-color: #b48cd4; box-shadow: 0 0 20px rgba(180, 140, 212, 0.6); }
+
+@keyframes tfSlideIn {
+  0% { transform: translateX(-28px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+@keyframes tfBarDrain {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+@keyframes tfPing {
+  0% { transform: translate(-50%, -50%) scale(0.85); opacity: 0.95; }
+  30% { transform: translate(-50%, -50%) scale(1.16); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(1.58); opacity: 0; }
+}
+@keyframes tfTether {
+  0% { opacity: 0; stroke-dashoffset: 36; }
+  18% { opacity: 0.9; stroke-dashoffset: 10; }
+  72% { opacity: 0.85; stroke-dashoffset: 0; }
+  100% { opacity: 0; stroke-dashoffset: -12; }
+}
+
+

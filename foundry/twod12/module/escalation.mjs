@@ -172,6 +172,21 @@ export async function raiseEscalation(actor, why = "gm", { combat = globalThis.g
     const { esc } = await import("./util.mjs");
     const what = why === "crit" ? "A Critical" : why === "hook" ? (label || "The class hook") : (label || "The GM");
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-fire", `${esc(what)}: <b>${esc(actor.name)}</b>'s Escalation rises to <b>${to}</b>${once ? " (once an encounter)" : ""}.`, "escmsg") });
+    try {
+      const { emitTriggerCallout } = await import("./triggerfx.mjs");
+      emitTriggerCallout({
+        title: `Escalation ${to}`,
+        compactTitle: false,
+        kicker: `${actor.name} · Escalation`,
+        sub: what,
+        kind: "gold",
+        img: actor.img || "",
+        icon: "fa-solid fa-fire",
+        pingUuids: [actor.uuid].filter(Boolean),
+        tether: null,
+        dur: 2200
+      });
+    } catch (e) { /* no fx */ }
   } catch (e) { console.warn("twod12 | Escalation line", e); }
   return to;
 }

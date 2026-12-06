@@ -44,6 +44,24 @@ function allyWithin(hooked, other, range) {
 /** A creature became Bloodied or Strained, or went Down: run origin-state expiries and Escalation hooks. */
 export async function onStateChange(actor, words) {
   if (!words.length) return;
+  try {
+    const { emitTriggerCallout } = await import("./triggerfx.mjs");
+    for (const w of words) {
+      if (!["Bloodied", "Strained", "Down"].includes(w)) continue;
+      emitTriggerCallout({
+        title: w,
+        compactTitle: false,
+        kicker: `${actor.name} · State`,
+        sub: w === "Bloodied" ? "Half Vigor — Steadiness −1, space open" : (w === "Strained" ? "Half Resolve — Speed −2" : "Dropped to 0 Health"),
+        kind: "bane",
+        img: actor.img || "",
+        icon: "fa-solid fa-heart-crack",
+        pingUuids: [actor.uuid].filter(Boolean),
+        tether: null,
+        dur: 2200
+      });
+    }
+  } catch (e) { /* no fx */ }
   for (const w of words) {
     if (["Down", "Bloodied", "Strained"].includes(w)) {
       try { const { endHeldBy } = await import("./conditions.mjs"); await endHeldBy(actor, w.toLowerCase()); } catch (e) { console.warn("twod12 | origin state end", e); }

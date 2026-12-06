@@ -29,6 +29,7 @@ import { registerInitiativeSettings, registerInitiativeSocket } from "./initwind
 import { registerArmorHooks } from "./armor.mjs";
 import { registerFloatText } from "./floattext.mjs";
 import { registerRollAnim } from "./rollanim.mjs";
+import { registerTriggerFx } from "./triggerfx.mjs";
 import { registerImpactFx } from "./impactfx.mjs";
 import { registerAreaVisuals } from "./areavisuals.mjs";
 import { registerEffectEditor } from "./fxeditor.mjs";
@@ -137,6 +138,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "auraOutlines", { name: "Show Aura outlines in combat", hint: "Keeps all active Aura perimeters visible during combat. Hovering a token always shows its Aura.", scope: "client", config: true, type: Boolean, default: true });
   registerFloatText();
   registerRollAnim();
+  registerTriggerFx();
   registerImpactFx();
   registerAreaVisuals();
   wrapConditions(CONFIG.Actor.documentClass?.prototype);   // after registerSleep: it wraps the Exhausted rule
@@ -291,6 +293,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "quickInsertOffered", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: Quick Insert switched on once per world
   game.settings.register("twod12", "diceSoNiceOffered", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.696: Dice So Nice switched on once per world alongside Quick Insert
   game.settings.register("twod12", "rollAnim", { name: "2d12 Roll Animation", hint: "Animate 2d12 check dice detaching into a bottom-center tally bar with Boons and Banes (holds the chat card until the tally finishes; click or press Space to skip).", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register("twod12", "triggerCallouts", { name: "Tactical Trigger Callouts & Token Pings", hint: "Show left-edge callout cards and subtle token pings/tethers when Reactions, Passives, States, Escalation, or tactical modifiers trigger.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register("twod12", "diagonalsApplied", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register("twod12", "unlockPacks", { name: "Keep system compendiums unlocked", hint: "Allows GM/Assistants to inspect and edit system packs without unlocking first (note: system updates rebuild packs).", scope: "world", config: true, type: Boolean, default: true, onChange: () => import("./basic.mjs").then(m => m.unlockSystemPacks()) });   // v0.0.191
   game.settings.register("twod12", "tokenDefaultsV215", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.215: core token rotation off, once

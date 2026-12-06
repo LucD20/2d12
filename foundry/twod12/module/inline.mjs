@@ -7,7 +7,7 @@ import { rollSource, saveDcOf } from "./rollsource.mjs";
 import { coverFromPoint } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { performCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
-import { buildRollAnim } from "./rollanim.mjs";
+import { buildRollAnim, emitRollAnim } from "./rollanim.mjs";
 import { traitChevrons } from "./config.mjs";
 import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources } from "./actions.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards): the one-target Save card
@@ -932,9 +932,12 @@ async function handleShakeOff(cfg, ctx) {
       // v0.0.654 (Lucas on v0.0.653: "delete the 'shake off X: body save lingering etc' chat message, make the result inside the Shake Off
       // message"): the Save's result is written on the card its button sits on (a card with no roll: its model's results); a card that can't take
       // it (none, or not yours to change) gets the old card as before
-      const rollAnim = buildRollAnim(chk, { title: "Shake Off", modLabel: TWOD12.attributes[key] ?? "Modifier", dc: dcUsed });
-      if (!(await writeOnCard(ctx.message, { tier: chk.tier, ...parts, lead: parts.lead.replace(/: <b>Tier \d<\/b>$/, "") }, chk.rolls)))
+      const rollAnim = buildRollAnim(chk, { title: "Shake Off", modLabel: TWOD12.attributes[key] ?? "Modifier", dc: dcUsed, actorUuid: actor?.uuid ?? "" });
+      if (await writeOnCard(ctx.message, { tier: chk.tier, ...parts, lead: parts.lead.replace(/: <b>Tier \d<\/b>$/, "") }, chk.rolls)) {
+        if (rollAnim) emitRollAnim(rollAnim, { blind: data.rollMode === "blindroll" });
+      } else {
         await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: chk.rolls, ...rollModeData(data.rollMode), ...(rollAnim ? { flags: { twod12: { rollAnim } } } : {}), content: sysCard({ title: "Shake Off", ...parts, cls: "shakeoff" }) });
+      }
     }
   }
 }
@@ -1608,6 +1611,8 @@ export async function saveRoll(msg, idx) {
   // Several Targets: the damage of a Tier is rolled once, by the first creature on that Tier, and every other creature on it takes the same.
   const shared = st.tierDmg?.[`t${chk.tier}`] ?? null;
   const { comps, rolls } = shared ? { comps: shared.map(c => ({ ...c })), rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);
+  const saveAnim = buildRollAnim(chk, { title: `${TWOD12.attributes[key]} Save`, modLabel: TWOD12.attributes[key] ?? "Modifier", dc, actorUuid: actor?.uuid ?? "" });
+  if (saveAnim) emitRollAnim(saveAnim);
   await showDice([...chk.rolls, ...rolls]);
   if (st.cc) {   // v0.0.283: the new Save card: the result is drawn on the card; the damage waits for its Damage button (effects with no damage land now)
     chk.dcLabel = "DC";

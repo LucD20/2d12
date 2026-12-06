@@ -581,6 +581,21 @@ export async function openMoment(ev) {
       rows: rows.map((r, i) => rowState(r, i, ev))
     };
     const msg = await ChatMessage.create({ content: rxCardHtml(st), flags: { [F]: { rx: st } } });
+    try {
+      const { calloutFromDoc, emitTriggerCallout } = await import("./triggerfx.mjs");
+      for (const r of rows.slice(0, 3)) {
+        const reactUuid = r.actor?.uuid ?? "";
+        const doc = r.item ?? { name: r.name, img: r.img, type: "action", system: { description: "" } };
+        const p = calloutFromDoc(doc, {
+          kind: "rx",
+          kicker: `${r.actor?.name ?? "Creature"} · Reaction`,
+          actorUuid: reactUuid,
+          targetUuid: srcU,
+          tether: reactUuid && srcU && reactUuid !== srcU ? [reactUuid, srcU] : null
+        });
+        if (p) emitTriggerCallout(p);
+      }
+    } catch (e) { /* no fx */ }
     if (st.parent) tellParent(st, "open");
     return await new Promise(resolve => {
       const L = { st, msg, resolve, timer: null };

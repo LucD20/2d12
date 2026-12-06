@@ -1533,7 +1533,7 @@ export async function useAction(actor, item, opts = {}) {
   const animModLabel = String(src?.chip ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
   const rollAnim = mres
     ? buildSharedRollAnim(multiRoll?.dice, { title: item.name, mod: mod + (Number(data.mod) || 0), modLabel: animModLabel })
-    : (chk ? buildRollAnim(chk, { title: item.name, modLabel: animModLabel }) : null);
+    : (chk ? buildRollAnim(chk, { title: item.name, modLabel: animModLabel, actorUuid: actor?.uuid ?? "", targetUuid: targetActorUuids[0] ?? "" }) : null);
   const cmsg = bannerMove ? null : await ChatMessage.create({
     ...rdMode,
     speaker: ChatMessage.getSpeaker({ actor }),
@@ -1723,6 +1723,7 @@ export async function useAction(actor, item, opts = {}) {
         const tot = Math.max(0, Math.floor(Number(ev.value) || 0)), now = Number(actor.system?.guard) || 0, next = Math.max(now, tot);
         if (tot > 0) { const { grantGuardEffect } = await import("./effects.mjs"); await grantGuardEffect(actor, tot, { name: h.item.name, originUuid: actor.uuid }); }
         await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-heart", `<b>${srcLink(h.item.name, h.item.uuid)}</b> (${esc(actor.name)}'s Passive, for using ${srcLink(item.name, item.uuid)}): <b>${esc(actor.name)}</b> ${next > now ? `gains <b>Guard ${next}</b>` : `keeps Guard ${now} (the higher; the new Guard was ${tot})`}.`, "fxm") });
+        try { const { calloutFromDoc, emitTriggerCallout } = await import("./triggerfx.mjs"); emitTriggerCallout(calloutFromDoc(h.item, { kind: "gold", kicker: `${actor.name} · Passive`, sub: next > now ? `Gains Guard ${next}` : `Keeps Guard ${now}`, actorUuid: actor.uuid })); } catch (e) { /* no fx */ }
       } catch (e) { console.warn("twod12 | Reaction Guard", e); }
     }
   }
@@ -1837,7 +1838,10 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.453 (playtest 6; the book, Chapter 7): an Unfailing Action that gets a Tier 1 (every target) keeps its Frequency; its Strike still counts
   const unfailed = useTraits.has("unfailing") && !!(mres ? mres.length && mres.every(r => r.chk.tier === 1) : chk && tier === 1);
   if (!opts.free) await markUsed(actor, item, { keepFrequency: unfailed });
-  if (unfailed && !opts.free) { try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-rotate-left", `<b>Unfailing</b>: a Tier 1, so ${srcLink(item.name, item.uuid)} isn't spent. ${esc(actor.name)} can use it again.`, "fxm") }); } catch (e) { console.warn("twod12 | Unfailing", e); } }
+  if (unfailed && !opts.free) {
+    try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-rotate-left", `<b>Unfailing</b>: a Tier 1, so ${srcLink(item.name, item.uuid)} isn't spent. ${esc(actor.name)} can use it again.`, "fxm") }); } catch (e) { console.warn("twod12 | Unfailing", e); }
+    try { const { calloutFromDoc, emitTriggerCallout } = await import("./triggerfx.mjs"); emitTriggerCallout(calloutFromDoc(item, { kind: "gold", kicker: `${actor.name} · Unfailing`, sub: `Tier 1 — ${item.name} is not spent`, actorUuid: actor.uuid })); } catch (e) { /* no fx */ }
+  }
   else if (opts.countAtWill) { const { markAtWill } = await import("./usage.mjs"); await markAtWill(actor, item); }
   // v0.0.494 (Playtest 8 Pass 1): target becomes immune to your Demoralize (EoE)
   if (basicKey === "demoralize" && !opts.free) {
