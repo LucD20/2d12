@@ -3,6 +3,9 @@
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## A LARGE CREATURE'S STRAIGHT LINE (Lucas, 2026-12-06, the Ogre Chieftain's Charge at Kaela: "It should simply be a straight right to left right? It is stopping at Tobin for some reason")
+- [x] **Written (Chapter 3, Straight-Line Movement; Foundry v0.0.693):** a creature that occupies several squares draws the line from the square of its space nearest the destination (the straightest of those equally near), and its whole space moves along with that square. The book only said "the creature's square"; Foundry drew it from the top-left square, so the Ogre level with Kaela slanted and its other row hit Tobin.
+
 ## THE SCOUNDREL IN THE BOOK (2026-12-05; Lucas: "Go for it"; the record `book/cards/scoundrel-redesign.md`, the cards `book/cards/stage0/scoundrel.json`)
 
 - [x] **The Scoundrel, level 1 (and level 2's hook), a playtest trial:** `rules-src/16-scoundrel.md`, its own document `scoundrel.html`; the class trait Scoundrel (Chapter 7, the Glossary, `build_rules.py` GROUPS). Cards: Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Cheap Distraction, Take the Opening, Heckle, Swing and a Miss.

@@ -1,0 +1,5 @@
+a Large creature at rows 4-5 (top-left 4,10), the target at 5,2 (level with its lower row): 4,2 (row 4: a straight line; it was 5,2, a slant)
+level with its upper row (4,2): 4,2
+to its right (5,18): 4,17 | below it (12,11): 11,10
+one square, as before: 7,9
+one square at a Large target (rows 6-7, columns 0-1), the straightest of its nearest squares: 7,1

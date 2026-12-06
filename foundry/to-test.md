@@ -43,6 +43,10 @@ Expect: Kaela goes along the diagonal you dragged (the trail is diagonal, not an
 Do: As GM, in a combat, place the **Ogre Chieftain** (Large) above a 1-square gap between walls, then beside a strip of Difficult Terrain 1 square wide under only one of its columns; drag it (and Advance) each time.
 Expect: The area never goes down the 1-square gap (its space doesn't fit; the route goes around if there is a way); over the strip, the area is 1 square shorter, as if all of it were Difficult. If the area still goes where the Ogre can't, Fail and say where.
 
+### large-charge · v0.0.693 · A Large creature's Charge goes straight at a target level with it
+Do: As GM, in a combat, put the **Ogre Chieftain** (Large) 6 squares to the right of **Kaela (level 1)**, with Kaela level with the Ogre's lower row and **Tobin (level 1)** just below that row, between them; target Kaela and use Charge. Then put Kaela level with its upper row.
+Expect: Both times the line runs straight right to left along the Ogre's rows and stops with Kaela in Reach (not at Tobin), and the Charge's Basic Attack is offered.
+
 ## Reactions and Judge
 
 ### heckle-held · v0.0.691 · Heckle Dooms the held Action even with no target known

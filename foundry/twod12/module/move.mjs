@@ -2720,6 +2720,22 @@ export function rangeBand(squares, rangeText) {
 /* square clicked (the destination), with the Line's squares and one tie side; it moves the token there itself (no dragging).            */
 
 /** The Charge's squares from cell a to cell b (top-left cells of the space), side: { cells (a first), ties, bad (first illegal index or -1), problem, sq }. */
+/**
+ * v0.0.693 (Lucas on the Ogre Chieftain's Charge at Kaela: "It should simply be a straight right to left right? It is stopping at Tobin"): where a
+ * Charge's line aims the top-left square of a w x h creature at a. The line starts at the square of its space nearest the target (Chapter 3) and
+ * goes to the target's square nearest it, so the top-left aims at that square less the same offset; between pairs equally near, the straightest
+ * line (the least sideways). Before, the top-left square aimed at the target, so a Large creature level with its target slanted and its other
+ * row ran into a creature beside the line. One square: the target's square nearest it, as before.
+ */
+export function chargeAim(a, w, h, targetCells) {
+  let best = null;
+  for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) for (const t of targetCells) {
+    const ri = t.i - (a.i + di), rj = t.j - (a.j + dj), d = Math.max(Math.abs(ri), Math.abs(rj)), side = Math.min(Math.abs(ri), Math.abs(rj));
+    if (!best || d < best.d || (d === best.d && side < best.side)) best = { d, side, i: t.i - di, j: t.j - dj };
+  }
+  return best ? { i: best.i, j: best.j } : { i: a.i, j: a.j };
+}
+
 export function chargePath(doc, a, b, side = "left") {
   const w = Math.max(1, Math.round(doc.width ?? 1)), h = Math.max(1, Math.round(doc.height ?? 1));
   const steps = lineSteps({ x: a.j, y: a.i }, { x: b.j, y: b.i }, side);
@@ -2802,8 +2818,8 @@ export function openChargePicker(c, token) {
   const virtAt = cell => { const t = tl0(cell); return { id: doc.id, document: { id: doc.id, x: t.x, y: t.y, width: doc.width, height: doc.height, elevation: doc.elevation, disposition: doc.disposition } }; };
   // the line toward a creature on one tie side: the default end (where it is in Range, or where it is blocked / runs out), and every square it may end on
   const computeFor = (tgt, sd) => {
-    const tc = tokenCells(tgt).reduce((best, x) => { const d = Math.max(Math.abs(x.i - a.i), Math.abs(x.j - a.j)); return !best || d < best.d ? { ...x, d } : best; }, null);
-    const full = chargePath(doc, a, { i: tc.i, j: tc.j }, sd);
+    const aim = chargeAim(a, W, H, tokenCells(tgt));   // v0.0.693: a Large creature's square nearest the target leads the line
+    const full = chargePath(doc, a, aim, sd);
     const sqs = full.cells.map(c => measureSquares(tl0(a), tl0(c)));
     let reachAt = -1;
     for (let n = 1; n < full.cells.length; n++) { if (tokenDistance(virtAt(full.cells[n]), tgt) <= reach) { reachAt = n; break; } }
