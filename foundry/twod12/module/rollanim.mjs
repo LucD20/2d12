@@ -215,7 +215,9 @@ export function buildDamageAnim(comps, { title = "Damage" } = {}) {
 
 const pendingMessages = new Set();
 const activeWatchers = new Map();
+const startedDsn = new Map();
 const completedDsnIds = new Set();
+const settledDsnPositions = new Map();
 let currentRun = null;
 
 const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ?? d; } catch (e) { return d; } };
@@ -539,8 +541,19 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
     for (const m of allDiceMeshes()) preExistingMeshes.add(m);
   }
   const claimedMeshes = new WeakSet();
+  const claimedSnap = new Set();
 
   function findRestingMesh(expectedFace) {
+    const snap = messageId ? settledDsnPositions.get(messageId) : null;
+    if (Array.isArray(snap) && snap.length) {
+      let pick = snap.find((e, i) => !claimedSnap.has(i) && e.face === expectedFace);
+      let pickIdx = pick ? snap.indexOf(pick) : -1;
+      if (pickIdx < 0) pickIdx = snap.findIndex((_, i) => !claimedSnap.has(i));
+      if (pickIdx >= 0) {
+        claimedSnap.add(pickIdx);
+        return snap[pickIdx].pt;
+      }
+    }
     const list = allDiceMeshes().reverse();
     if (!list.length) return centerFallbackPoint();
     const passes = [
@@ -862,8 +875,18 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
     for (const m of allDiceMeshes()) preExistingMeshes.add(m);
   }
   const claimedMeshes = new WeakSet();
+  const claimedSnap = new Set();
 
   function findResting(expectedFace) {
+    const snap = messageId ? settledDsnPositions.get(messageId) : null;
+    if (Array.isArray(snap) && snap.length) {
+      let pickIdx = snap.findIndex((e, i) => !claimedSnap.has(i) && e.face === expectedFace);
+      if (pickIdx < 0) pickIdx = snap.findIndex((_, i) => !claimedSnap.has(i));
+      if (pickIdx >= 0) {
+        claimedSnap.add(pickIdx);
+        return snap[pickIdx].pt;
+      }
+    }
     const list = allDiceMeshes().reverse();
     if (!list.length) return centerFallbackPoint();
     const passes = [
@@ -1068,18 +1091,26 @@ export function registerRollAnim() {
         playDamageAnim(dmgAnim, { waitForDsn: true, messageId: id });
       }
     };
+    if (startedDsn.has(id) || completedDsnIds.has(id)) {
+      startWithDsn(startedDsn.get(id));
+      return;
+    }
     activeWatchers.set(`start:${id}`, startWithDsn);
     setTimeout(() => {
       activeWatchers.delete(`start:${id}`);
       if (!started) {
         started = true;
-        if (anim) playRollAnim(anim, id, { waitForDsn: false });
-        else playDamageAnim(dmgAnim, { waitForDsn: false, messageId: id });
+        if (anim) playRollAnim(anim, id, { waitForDsn: false, useRestingMeshes: hasDsn });
+        else playDamageAnim(dmgAnim, { waitForDsn: false, messageId: id, useRestingMeshes: hasDsn });
       }
     }, 2500);
   });
 
   Hooks.on("diceSoNiceRollStart", (messageId, context) => {
+    if (messageId) {
+      startedDsn.set(messageId, context ?? null);
+      setTimeout(() => startedDsn.delete(messageId), 15000);
+    }
     const fn = activeWatchers.get(`start:${messageId}`);
     if (fn) { activeWatchers.delete(`start:${messageId}`); fn(context); }
   });
@@ -1087,6 +1118,11 @@ export function registerRollAnim() {
   Hooks.on("diceSoNiceRollComplete", (messageId) => {
     if (messageId) {
       completedDsnIds.add(messageId);
+      const snap = allDiceMeshes().reverse().map(m => ({ face: meshFaceValue(m), pt: projectMeshToScreen(m) })).filter(x => x.pt);
+      if (snap.length) {
+        settledDsnPositions.set(messageId, snap);
+        setTimeout(() => settledDsnPositions.delete(messageId), 15000);
+      }
       setTimeout(() => completedDsnIds.delete(messageId), 15000);
     }
     const done = activeWatchers.get(messageId);
