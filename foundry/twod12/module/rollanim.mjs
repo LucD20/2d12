@@ -260,10 +260,12 @@ function allDiceMeshes() {
   };
   const d3 = globalThis.game?.dice3d;
   const box = dsnBox();
-  for (const col of [box?.diceList, box?.meshList, box?.dice, box?.meshes, box?.activeDice, box?.rollingDice, box?.settledDice, d3?.diceList]) {
+  const te = box?.throwEngine;
+  for (const col of [te?.diceList, te?.deadDiceList, box?.diceList, box?.meshList, box?.dice, box?.meshes, d3?.diceList]) {
     addIter(col);
   }
-  if (!out.length && box?.scene) {
+  const scene = box?.diceScene?.scene ?? box?.scene;
+  if (!out.length && scene) {
     const visit = (ch) => {
       if (!ch || ch.isLight || ch.isCamera || ch.visible === false) return;
       if (/Light$|Camera$|Plane/i.test(ch.type ?? "")) return;
@@ -273,8 +275,8 @@ function allDiceMeshes() {
         add(ch);
       }
     };
-    if (typeof box.scene.traverse === "function") box.scene.traverse(visit);
-    else if (Array.isArray(box.scene.children)) for (const ch of box.scene.children) visit(ch);
+    if (typeof scene.traverse === "function") scene.traverse(visit);
+    else if (Array.isArray(scene.children)) for (const ch of scene.children) visit(ch);
   }
   return out;
 }
@@ -289,8 +291,9 @@ function projectMeshToScreen(mesh) {
       if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y)) return { x: pos.x, y: pos.y };
     }
     const box = dsnBox();
-    const cam = box?.camera;
-    const canvas = box?.renderer?.domElement ?? document.querySelector("#dice-box-canvas, canvas.dice-so-nice");
+    const ds = box?.diceScene ?? box;
+    const cam = ds?.camera;
+    const canvas = ds?.renderer?.domElement ?? document.querySelector("#dice-box-canvas, canvas.dice-so-nice");
     if (!mesh?.position || !cam || !canvas) return null;
     if (typeof cam.updateMatrixWorld === "function") cam.updateMatrixWorld();
     const v = typeof mesh.getWorldPosition === "function" ? mesh.getWorldPosition(mesh.position.clone()) : mesh.position.clone();
