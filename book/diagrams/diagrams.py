@@ -578,6 +578,21 @@ def away_diagrams():
     c = away_panel(3, 7, (1, 3), [(1, 0), (1, 1), (1, 2), (0, 3), (1, 4), (1, 5), (1, 6)], 'G starts 3 squares from you and runs past: it comes closer (to 1), then the orange square is the first one farther than the square before it. It moves away from there')
     return [a[0], b[0], c[0]], [a[1], b[1], c[1]]
 
+# ------------------------------------------------------------------ Forced Movement and height (Lucas 2026-12-07: measured on the map, along what the creature stands on)
+def forced_height_diagram():
+    rows, cols = 6, 8
+    a = Svg(rows, cols, 30, 'Side view. G stands on a ledge 1 square higher than you, diagonal from you. Pushed 3: G is pushed along its ledge, never up into the air')
+    for (i, j) in {(5, j) for j in range(cols)} | {(4, j) for j in range(4)}: a.cell(i, j, 'gobj')
+    for k, j in enumerate((2, 1, 0), 1): a.cell(3, j, 'greach'); a.text(3, j, k)
+    a.token(4, 4, 'Y', 'ally'); a.token(3, 3, 'G', 'enemy'); a.mark(0.5, 0.5, 'x')
+    b = Svg(6, 6, 30, 'The same, on the map. G is 1 square west of you: the push is measured here, as on flat ground')
+    r = push_reach((3, 4), (3, 3), 3)
+    for (di, dj), step in r.items():
+        i, j = 3 + di, 3 + dj
+        if step and 0 <= i < 6 and 0 <= j < 6: b.cell(i, j, 'greach'); b.text(i, j, step)
+    b.token(3, 4, 'Y', 'ally'); b.token(3, 3, 'G', 'enemy')
+    return [a.figure(), b.figure()], r
+
 def wrap(figs, desc=''):
     """Figures side by side: their diagrams share one height (the tallest), so the captions under them start on the same line."""
     hh = max([int(h) for f in figs for h in re.findall(r'data-h="(\d+)"', f)] or [0])
@@ -628,6 +643,8 @@ def book_diagram(name):
         figs, _ = senses_diagrams(); return wrap(figs, 'Y is you; G is a goblin. Both have only Sight and Hearing. Yellow square: Bright light; pale: Dim light; dark: Darkness. A curved dashed arrow is how one perceives the other; a straight arrow is what that gives its Actions. Green is good for the one acting, orange is bad.')
     if name == 'movingaway':
         figs, _ = away_diagrams(); return wrap(figs, 'Y is you. Blue and orange squares are the squares G enters, in order from G; the number in each is its distance from you.')
+    if name == 'forced-height':
+        figs, _ = forced_height_diagram(); return wrap(figs, 'Left: the side view (up is height; brown is solid ground). Right: the map, seen from above. The numbered squares are where G can end, and the number is how many steps it takes. The red X is where a straight push of 3 "up and away" would end: without Vertical, it can\'t go there.')
     if name == 'difficult':
         fig, _ = difficult_diagram(); return wrap([fig])
     raise KeyError(f'no diagram called {name}')

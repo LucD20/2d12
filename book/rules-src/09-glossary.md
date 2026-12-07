@@ -94,7 +94,7 @@
 | [[Folk\|**Folk feature**]] | One of a folk's three features, chosen when you build your character (changed on a Rest); its Action or Reaction is once an encounter unless it says otherwise. |
 | [[Flanking\|**Flanking**]] | Two creatures that threaten the same enemy from opposite sides of it (within 45° of the line through its center): each gets 1 Field Boon on [Melee] Actions against it, none if an ally of the enemy threatens it. |
 | [[Divine, Fear, Focus and Magical\|**Focus**]] | A trait with no rules of its own: other rules and features refer to it. |
-| [[Forced Movement\|**Forced Movement**]] | Movement you impose on another creature (Pushed, Pulled or Slid): no Reactions from movement, ignores Difficult Terrain, each square counts 1. |
+| [[Forced Movement\|**Forced Movement**]] | Movement you impose on another creature (Pushed, Pulled or Slid): no Reactions from movement, ignores Difficult Terrain, each square counts 1, along what the creature stands on (never up or down unless Vertical). |
 | [[Frequency\|**Frequency**]] | How often an Action can be used. |
 | [[Grabbed\|**Grabbed**]] | Held by a creature within its Reach: Immobilized and Vulnerable 1, and only the holder can move you; it ends when the holder lets go or you Break Free (a Body or Instinct roll against the Action DC of the Action that grabbed you). |
 | [[Grunts\|**Grunt**]] | An NPC rank with CV 50: half a Standard (Health 24), 3 AP a turn. |
@@ -253,6 +253,7 @@
 | [[Senses\|**Unsensed**]] | You can't target the creature; its Actions against you are Favored. |
 | [[Reading an Action\|**Version**]] | The same Action at another cost. |
 | [[Defenses\|**Vs.**]] | What an Action rolls against: a Defense (Armor Defense, Ward Defense), an Attribute DC of the target ("Body vs. Body DC") or a set DC. |
+| [[Forced Movement and Height\|**Vertical**]] | Before a Forced Movement ("Vertical Pushed 2"): it can move the creature up or down as well. Without it, Forced Movement and Reposition move a creature along what it stands on, measured on the map. |
 | [[Vulnerable\|**Vulnerable**]] | A condition with a value: Actions against you gain that many Boons. |
 | [[Defenses\|**Ward**]] | Ward Defense (WD) — 11 + Power Modifier + Ward value + other items + bonuses − penalties. The Defense a Power Action usually attacks. |
 | [[Resistance, Weakness and Immunity\|**Weakness**]] | Weakness (subtype) N: each Action's damage of that subtype, both pools together, is increased by N once. |

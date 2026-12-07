@@ -4,6 +4,10 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## FORCED MOVEMENT AND HEIGHT (the book, 2026-12-07; `book/rules-src/03-movement.md` "Forced Movement and Height")
+
+- [ ] **Check and follow:** a Pushed, Pulled, Slid or Reposition keeps the token's elevation and is measured on the map (the code moves x and y; not checked against a token on a raised level or a Scene Level); straight above or below (same square on the map, another elevation), a Pushed or a Pulled doesn't move it; the word Vertical on a card (none uses it yet) moves in height too. Falling waits on the book.
+
 ## PLAYTEST 28 AND THE CHECKLIST ON v0.0.702 (2026-12-07; the review: `book/playtest-28.md`; 6 passed: drag-line, tobin-two, large-charge, backhand-source, heckle-held, eot-and-busy-console; large-area failed)
 
 - [x] **(v0.0.704: `pathfind.mjs` prices Difficult Terrain across the whole space and breaks ties away from it; to-test large-area Rev 2, merged with large-dt)** **large-area** "Works but it doesnt go around difficult terrain if it would be a faster route" (his Image 1 was not in the report Claude read).

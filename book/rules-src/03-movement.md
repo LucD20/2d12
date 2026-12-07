@@ -122,12 +122,27 @@ Forced Movement is movement you impose on another creature, choosing where it go
 - It ignores Difficult Terrain.
 - It can move a creature into [[Hazardous Terrain]] or a Deadly Hazard.
 - It doesn't use the creature's Speed, and each square counts as 1, even when it is diagonal.
+- It moves the creature along what it stands on, never up or down (see [[Forced Movement and Height]]).
 - Its value is reduced by the creature's [[Steadiness]].
 - The **origin** of Forced Movement is the creature using the Action, unless the effect names another creature or a point as its origin ("Pushed 1, away from the target", "Pushed 2 from the Burst's center"): the direction is then taken from there, and the creature using the Action still chooses the destinations.
 - **A creature as the origin is measured from its square nearest the creature it moves.** For Pushed and Pulled, the distances and the cone are taken from that square, not from the center of a larger creature's space: a Large creature pushes straight away from the side it touches. When several of its squares are equally near, use the one whose center is nearest the moved creature's center.
 - **A larger creature being moved is measured from its squares nearest the origin.** For Pushed and Pulled, each of its squares nearest the origin gives its own straight line and cone, and the creature can move within any of them; "farther" and "closer" are the distance from the origin to the creature's nearest square. A Large creature pushed from its side can go straight away or diagonally to either side, as a Medium one can.
 - **A creature the Action just killed is still moved.** When an Action deals damage and then moves its target, the movement happens even if that damage put the target Down or killed it: the body is moved, and it collides as anyone does (a creature it hits takes the Collision's damage).
 - Its value is a maximum: you can always move the creature less, down to 0. **Choosing** to move a creature 0 squares is no movement and no Forced Movement on it: nothing that happens when a creature is moved, enters or leaves a square happens. A creature aimed farther but stopped before its first square (a wall right behind it) is different: see [[Collision]]. It can never make a creature end its movement inside another creature or an object: this is [[Collision]], and it only happens when the destination you chose is blocked.
+
+### Forced Movement and Height
+
+**Forced Movement and [[Reposition]] move a creature along what it stands on, measured on the map as seen from above: they never lift it into the air or press it into the ground, unless the Action says Vertical.** The directions and distances of a Pushed, a Pulled or a Slid are taken on the map, whatever the height of the origin and the creature. The creature's height changes only as its ground does, where it could walk (a slope, stairs); anything it would have to climb stops it as a wall would (see [[Collision]]). Straight above or below the creature, a Pushed or a Pulled doesn't move it.
+
+**Vertical** before a Forced Movement ("Vertical Pushed 2") lets it move the creature up or down as well: its path is taken in height too, each square up or down counting as 1.
+
+> [!example]
+> A goblin stands on a ledge 1 square higher than you, diagonal from you. On the map it is 1 square west of you, so you push it as on flat ground: Pushed 3 moves it along its ledge, never up and away into the air.
+
+@@DIAGRAM:forced-height@@
+
+> [!tbd]
+> Falling isn't written yet: what a creature moved over an edge does, and a Pulled that brings a creature down an edge toward you. Until it is, a chasm is a [[Deadly Hazards|Deadly Hazard]], and a creature that flies follows [[Flying]].
 
 ### Pushed
 
@@ -192,6 +207,7 @@ Reposition moves a creature of your choice along a path, but it isn't Forced Mov
 
 - It doesn't trigger Reactions from movement.
 - It ignores Difficult Terrain.
+- It moves the creature along what it stands on, never up or down (see [[Forced Movement and Height]]).
 - Its value is reduced by the creature's [[Steadiness]].
 - It can't move a creature into Hazardous Terrain or a Deadly Hazard, though it can move the creature to a less advantageous position, for example into a flanked square.
 - It can't pass through creatures (a Prone, an Unconscious or a dead creature excepted: see [[Collision]]) or objects: it stops in the last legal square before one, without Collision damage. It can never make a creature end its movement inside another creature or an object.
