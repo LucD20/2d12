@@ -169,6 +169,19 @@
    ]
   },
   {
+   "name": "Reactions and Judge",
+   "items": [
+    {
+     "id": "df-after-roll",
+     "v": "v0.0.710",
+     "title": "Dirty Fighting is a button on the card, after the roll",
+     "do": "In a combat, **Tobin (level 1, Cheap Distraction)** attacks an **Orc Warrior** with the Dagger while flanking it (a Boon that counts). Look at the roll window, then the card; click \"+ Dirty Fighting\". Attack again the same round. Next round, attack with no Boon. Then attack two Orc Warriors at once with a Boon (if an Action allows it, or retarget the card to two).",
+     "expect": "The roll window shows Dirty Fighting as a note (\"Chosen after the roll\"), not a tick box. The card shows Damage as before and, on a line under it, \"+ Dirty Fighting\" (nothing cut or wrapped, in the chat and popped out). The button rolls the damage with [R] 1d4! Ps per Boon; the line goes. The second attack that round has no button. With no Boon, no button. Plain Damage leaves it unused (the next attack still offers it). If it looks off anywhere, Fail and say where.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Ending an encounter and resting",
    "items": [
     {

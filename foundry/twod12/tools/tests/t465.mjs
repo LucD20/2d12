@@ -23,3 +23,8 @@ const other = { effect: "Never the Same Way Twice", dmg: "1d6", once: "fx9~b0" }
 console.log("two extras:", B.extraChoices([{ held: [df, other] }]).map(c => c.label).join(" | "));
 const r = { bonuses: [zeal], held: [df] };
 console.log("damage, nothing chosen:", B.withChosen(r).map(b => b.effect).join(","), "| with it:", B.withChosen(r, ["fx1~b0"]).map(b => b.effect).join(","));
+// v0.0.710: the damage rolled with the card's button gets the same bonuses the roll used to add when the chip was ticked (v0.0.679), only the order differs
+const rolled = [zeal, df], sp = B.splitOnce(rolled), viaButton = B.withChosen({ bonuses: sp.now, held: sp.held }, sp.held.map(b => b.once));
+const key = b => JSON.stringify(b);
+console.log("the button's damage = the ticked chip's:", JSON.stringify(viaButton.map(key).sort()) === JSON.stringify(rolled.map(key).sort()));
+console.log("plain Damage = the unticked chip's:", JSON.stringify(B.withChosen({ bonuses: sp.now, held: sp.held }).map(key)) === JSON.stringify([zeal].map(key)));

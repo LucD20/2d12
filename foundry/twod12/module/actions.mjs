@@ -22,7 +22,7 @@ import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, doomStatus } from "./config.mjs";
-import { collectBonuses, expireOnUse, countedBoons } from "./bonus.mjs";
+import { collectBonuses, expireOnUse, countedBoons, splitOnce, extraChoices, withChosen } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
@@ -1027,7 +1027,8 @@ export async function useAction(actor, item, opts = {}) {
   const dmgSubs = new Set();
   for (const v of versions) for (const tk of ["t1", "t2", "t3"]) for (const inst of v[tk] ?? []) { if ((inst.useW || inst.useD) && previewWeapon?.system?.subtype) dmgSubs.add(previewWeapon.system.subtype); if (inst.subtype) dmgSubs.add(inst.subtype); }
   for (const { b } of bonusSeen.values()) if (b.sub && b.sub !== "W") dmgSubs.add(b.sub);
-  const bonusChips = [...bonusSeen.entries()].map(([key, { b, tiers }]) => ({ key, text: `${b.effect}: ${b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""}` : b.text}${tiers.length < 3 ? ` (Tier ${tiers.join(", ")})` : ""}`, why: `${b.hover || "This effect adds to the damage of this roll."} Untick it to leave it out (its effect isn't used up).`, once: !!b.once }));   // v0.0.679: a once-a-round one starts unticked
+  const bonusChips = [...bonusSeen.entries()].filter(([, { b }]) => !b.once).map(   // v0.0.710: a once-a-round extra is chosen after the roll, on the card
+    ([key, { b, tiers }]) => ({ key, text: `${b.effect}: ${b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""}` : b.text}${tiers.length < 3 ? ` (Tier ${tiers.join(", ")})` : ""}`, why: `${b.hover || "This effect adds to the damage of this roll."} Untick it to leave it out (its effect isn't used up).`, once: !!b.once }));   // v0.0.679: a once-a-round one starts unticked
   const aimedStrained = aimed.some(t => t.actor?.system?.strained);
   // playtest 24 (heartfire-heat): the stacks' heat dice this Action will take (blood.mjs bloodOnUse runs after the card), for the Tier lines
   let bloodPv = { release: 0, heat: 0 };
@@ -1343,9 +1344,15 @@ export async function useAction(actor, item, opts = {}) {
   const rt = rollTraits(rollUse, src, item.name);
   // v0.0.678 (Lucas, S12a; book, Chapter 2, "More damage": an extra damage is dealt on every Tier unless it names its Tiers, a Tier with no damage of
   // its own included): a once-a-round bonus lands on any landed Tier (was: only a Tier that deals damage)
-  const keepOnce = (list, t) => list.filter(b => (!b.once || (t > 0 && !version.noTiers)) && !bonusOff.has(bonusKey(b)));   // v0.0.187: and not unticked in the dialog
-  if (mres) for (const r of mres) r.bonuses = keepOnce(collectBonuses(actor, rt, r.chk.tier, { target: r.token?.actor ?? null, mod: src.mod, boons: countedBoons(r.chk), again: againFor(r.token?.actor) }), r.chk.tier);   // v0.0.678 (E3): each target's own Boons
-  const bonuses = mres ? [...new Map(mres.flatMap(r => r.bonuses).map(b => [`${b.effect}|${b.dmg}|${b.text}`, b])).values()] : (tier && !version.noTiers ? keepOnce(collectBonuses(actor, rt, tier, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, boons: countedBoons(chk), again: againFor(rollsAtOthers ? aimed[0]?.actor : null) }), tier) : []);
+  // v0.0.710 (Lucas, 2026-12-07, "After the roll, proceed"; book, Dirty Fighting, record S14): a once-a-round bonus is chosen after the roll, before
+  // its damage: the roll holds it apart (held, on the card's flags) instead of adding it, and the card offers it as a button (bonus.mjs splitOnce,
+  // extraChoices); its use is spent when that button rolls the damage (rollDamage). It lands on any landed Tier (v0.0.678, S12a).
+  const keepNow = list => splitOnce(list).now.filter(b => !bonusOff.has(bonusKey(b)));   // v0.0.187: and not unticked in the dialog
+  const keepHeld = (list, t) => (t > 0 && !version.noTiers ? splitOnce(list).held : []);
+  if (mres) for (const r of mres) { const all = collectBonuses(actor, rt, r.chk.tier, { target: r.token?.actor ?? null, mod: src.mod, boons: countedBoons(r.chk), again: againFor(r.token?.actor) }); r.bonuses = keepNow(all); r.held = keepHeld(all, r.chk.tier); }   // v0.0.678 (E3): each target's own Boons
+  const allOne = !mres && tier && !version.noTiers ? collectBonuses(actor, rt, tier, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, boons: countedBoons(chk), again: againFor(rollsAtOthers ? aimed[0]?.actor : null) }) : [];
+  const bonuses = mres ? [...new Map(mres.flatMap(r => r.bonuses).map(b => [`${b.effect}|${b.dmg}|${b.text}`, b])).values()] : keepNow(allOne);
+  const held = mres ? [] : keepHeld(allOne, tier);
   // v0.0.678 (E8): each use keeps the creatures it was against (Low Blow's "a target that isn't the creature you used it on first")
   { const used = bonuses.filter(b => b.once).map(b => b.once), vs = {};
     for (const [list, ta] of mres ? mres.map(r => [r.bonuses ?? [], r.token?.actor]) : [[bonuses, rollsAtOthers ? aimed[0]?.actor : null]]) for (const b of list) if (b.once && ta?.uuid) (vs[b.once] ??= []).push(ta.uuid);
@@ -1433,7 +1440,7 @@ export async function useAction(actor, item, opts = {}) {
           ].filter(x => x.mode !== "auto")   // automatic effects are applied when the Action is used (below)
         : []
     );
-  const btn = (mres ? mres.some(r => dmgNeeded(r.chk.tier, r.bonuses)) : dmgNeeded(tier, bonuses))
+  const btn = (mres ? mres.some(r => dmgNeeded(r.chk.tier, [...r.bonuses, ...(r.held ?? [])])) : dmgNeeded(tier, [...bonuses, ...held]))
     ? `<div class="dmgbtn"><button type="button" data-twod12="rollDamage"><i class="fa-solid fa-dice"></i> Roll Damage${mres ? " (per Tier)" : ""}</button></div>` : "";
   const color = cardColorFor(it);
   const trow = metaRowHtml({ escalation: it.escalation ?? 0, frequency: effectiveFrequency(it), targetText: it.targets, distance: distanceText(it, weapon), distanceTip: distanceNote(it, weapon), area: areaText(it), vs: vsText(it, { src, fists: item.getFlag?.("twod12", "basic") === "fists", rolls: !version.noTiers }), requirements: it.requirements, trigger: it.trigger, reactionKind: it.reactionKind, self: isSelf });
@@ -1459,7 +1466,7 @@ export async function useAction(actor, item, opts = {}) {
       v: 1, kind: "attack", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
       tline: { targets: it.targets ?? "", dist: mk.dist, area: mk.areaHtml, names: targets.map(t => t.name) },
       rows: rowsM, outcomes: mk.outcomes, effectsHtml: mk.effectsHtml, effectsFrom: 1, critHtml: version.critical ? await enrich(version.critical, item) : "", flavor: it.flavor ?? "",
-      setupHtml: setupRow, hasDamage: !!btn, card: cardLines,
+      setupHtml: setupRow, hasDamage: !!btn, card: cardLines, extras: extraChoices(mres ? mres.map(r => ({ held: r.held })) : [{ held }]),   // v0.0.710
       shared: mres ? { d: multiRoll.dice.d.map(x => x.faces), mod: mod + (Number(data.mod) || 0) } : null,
       designer: { odds: (mres ? mres.map(r => ({ name: r.label ?? r.name, text: oddsText(r.chk).text })) : [{ name: "", text: oddsText(chk).text }]), mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}${it.automationNote ? ` (by hand: ${it.automationNote})` : ""}` : "" },
       sources: bonuses.map(b => `${b.effect}: ${b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : ""}${b.text ? ` ${b.text}` : ""}`),
@@ -1577,6 +1584,7 @@ export async function useAction(actor, item, opts = {}) {
           traits: [...useTraits],
           color,
           bonuses,
+          held,   // v0.0.710: the once-a-round bonuses chosen after the roll (the card's extra damage buttons)
           weaponSub: weapon?.system?.subtype ?? "",
           empowered: damageStep,
           reloadShot,   // v0.0.582 (Lucas, 2026-11-29, B3-011: "Yes"; book, Chapter 15, Reload): its damage adds 1[D] (reloadExtraD)
@@ -1587,7 +1595,7 @@ export async function useAction(actor, item, opts = {}) {
           apPaid: apCost,   // v0.0.219: what was really spent (a granted use: its own cost), for a Charge given up
           tier,
           total: chk?.total ?? null,   // v0.0.174: the roll's result (Forced Movement against an Immobilized creature compares it with the Action DC of what holds it)
-          results: mres ? mres.map(r => ({ uuid: r.uuid, name: r.label, tier: r.chk.tier, crit: r.chk.crit, bonuses: r.bonuses, total: r.chk.total })) : undefined,
+          results: mres ? mres.map(r => ({ uuid: r.uuid, name: r.label, tier: r.chk.tier, crit: r.chk.crit, bonuses: r.bonuses, held: r.held ?? [], total: r.chk.total })) : undefined,
           crit: !!chk?.crit, areaPoint: areaOutcome?.point ?? null,   // v0.0.249: the chain after the damage reads them (Prone on a Critical, a Push from the area's center)
           after: version.after ?? "", noTiers: !!version.noTiers,   // v0.0.250: a no-damage Version's chain runs from the card's Apply buttons
           weaponId: weapon?.id ?? "",
@@ -2129,11 +2137,19 @@ export const reloadExtraD = (on, base = null) => {
 };
 
 /** Roll the damage for the tier rolled on an action card; v0.0.388 (pack ONE): written into that card (again: the GM's "Roll the damage again"). */
-export async function rollDamage(message, { again = false, fresh = false } = {}) {   // v0.0.597: fresh (a retarget): the damage starts over, as "again", but is rolled as a first roll
+export async function rollDamage(message, { again = false, fresh = false, extras = [] } = {}) {   // v0.0.597: fresh (a retarget): the damage starts over, as "again", but is rolled as a first roll
   const f = message.getFlag("twod12", "action");
   if (!f || !f.tier) return;
   const actor = await fromUuid(f.actorUuid);
   if (!actor?.isOwner) return ui.notifications.warn("Only the owner of this character can roll its damage.");
+  // v0.0.710 (book, Dirty Fighting, S14: chosen after the roll): extras, the once-a-round bonuses the card's extra button picked (their once keys);
+  // a damage rolled again keeps the ones first chosen and doesn't spend them twice
+  const reuse = again || fresh, chosen = reuse ? (f.chosen ?? []) : extras;
+  if (!reuse && chosen.length) {
+    const spent = chosen.filter(k => onceBlocked(actor, k)), heldAll = [...(f.held ?? []), ...(f.results ?? []).flatMap(r => r.held ?? [])];
+    if (spent.length) return ui.notifications.warn(`${heldAll.find(b => b.once === spent[0])?.effect ?? "That extra damage"} was already used this round.`);
+  }
+  const oneR = { bonuses: f.bonuses ?? [], held: f.held ?? [] };
   const item = actor.items.get(f.itemId);
   const version = item?.system.versions.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode));
   if (!version) return ui.notifications.warn("The action or version no longer exists.");
@@ -2234,9 +2250,10 @@ export async function rollDamage(message, { again = false, fresh = false } = {})
       if (!(r.tier >= 1)) continue;
       const hasExtra = strainedExtraD(basicLines, r.tier, [r], preStrained).length > 0 || (Number(f.blood?.release) > 0 && r.uuid === f.targets?.[0]?.uuid);   // v0.0.604: Stoke's dice are the first target's own
       // v0.0.678 (E3, Dirty Fighting): a damage counted from each target's own Boons ([Boons]) differs per target: its own group when it does
-      const bsig = (r.bonuses ?? []).filter(b => b.perBoon).map(b => b.dmg).join(",");
+      const rb = withChosen(r, chosen);   // v0.0.710: and the extras chosen on the card
+      const bsig = rb.filter(b => b.perBoon).map(b => b.dmg).join(",");
       const tk = hasExtra ? `${r.tier}:s` : bsig ? `${r.tier}:b${bsig}` : String(r.tier);
-      if (!byKey.has(tk)) { const d = await rollFor(r.tier, r.bonuses ?? [], [{ uuid: r.uuid, name: r.name }], r.name, r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit)); byKey.set(tk, { t: r.tier, d }); all.push(...d.rolls); }
+      if (!byKey.has(tk)) { const d = await rollFor(r.tier, rb, [{ uuid: r.uuid, name: r.name }], r.name, r.tier === 3 && f.results.filter(x => x.tier === 3).every(x => x.crit)); byKey.set(tk, { t: r.tier, d }); all.push(...d.rolls); }
       const d = byKey.get(tk).d;
       rows.push({ uuid: r.uuid, name: r.name, tier: r.tier, crit: !!r.crit, comps: d.comps.map(c => ({ ...c })), fx: d.fx, tk });
     }
@@ -2274,12 +2291,19 @@ export async function rollDamage(message, { again = false, fresh = false } = {})
       await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups, targets: rows.map((r, i) => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: r.crit, g: gOf[i] })), rolls: all, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: rows.some(r => r.tier >= 2) ? chainOf(f, version) : "", areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), traits: f.traits ?? [], srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation });
     }
   } else {
-    const d = await rollFor(f.tier, f.bonuses ?? [], f.targets ?? [], "", !!f.crit);
+    const d = await rollFor(f.tier, withChosen(oneR, chosen), f.targets ?? [], "", !!f.crit);
     // v0.0.246: the Version's "After the damage" chips run once the damage is applied (an Effects row: on Tier 2 or 3)
     const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283 (pack chat-cards): the new damage message
     await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), traits: f.traits ?? [], srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
   }
   if (empUsed && !hadEmp) await markEmpoweredUsed(actor);
+  // v0.0.710: the extras chosen are spent now (each kept with the creatures it was against, for Low Blow's second use), and kept on the card
+  if (!reuse && chosen.length) {
+    const vs = {};
+    for (const k of chosen) vs[k] = f.results?.length ? f.results.filter(r => r.tier >= 1 && (r.held ?? []).some(b => b.once === k)).map(r => r.uuid) : (f.targets ?? []).map(t => t.uuid).filter(Boolean);
+    try { await markOnce(actor, chosen, vs); } catch (e) { console.warn("twod12 | once per round", e); }
+    try { await message.setFlag("twod12", "action.chosen", chosen); } catch (e) { /* not the author: the re-roll won't add them again */ }
+  }
   // (the card is no longer collapsed: v0.0.388, the damage is on it)
 }
 
@@ -2360,8 +2384,10 @@ async function retargetCc(msg, toks) {
   const targets = toks.map(t => ({ uuid: t.document.uuid, name: t.name, disposition: t.document.disposition }));
   const preStrained = toks.filter(t => !!t.actor?.system?.strained).map(t => t.document.uuid);
   const tier = Math.max(...res.map(r => r.chk.tier));
+  const heldAll = (f.held ?? []).length ? f.held : (f.results?.[0]?.held ?? []);   // v0.0.710: the once-a-round extras stay offered (as the bonuses, kept from the roll)
   const upd = { content: CC.replaceCard(msg.content, old, model), ...(hadDmg ? unset("flags.twod12.ccDmg") : {}), "flags.twod12.cc": model, "flags.twod12.ccRoll": roll, "flags.twod12.action.targets": targets, "flags.twod12.action.preStrained": preStrained, "flags.twod12.action.tier": tier, "flags.twod12.action.crit": res.length === 1 && !!res[0].chk.crit, "flags.twod12.action.total": res.length === 1 ? res[0].chk.total : null,
-    "flags.twod12.action.results": res.length > 1 ? res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: r.chk.crit, bonuses: f.bonuses ?? [], total: r.chk.total })) : null };
+    "flags.twod12.action.results": res.length > 1 ? res.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier, crit: r.chk.crit, bonuses: f.bonuses ?? [], held: heldAll, total: r.chk.total })) : null,
+    "flags.twod12.action.held": res.length > 1 ? [] : heldAll };
   try { await msg.update(upd); } catch (e) { return ui.notifications.warn("Only the author of this card or the GM can change its targets."); }
   // v0.0.597 (playtest 20: the new card listed the old target and the new one, had no target button and a stray name at its bottom): the damage
   // rolled for the new rows replaces the old (fresh), it isn't added to it

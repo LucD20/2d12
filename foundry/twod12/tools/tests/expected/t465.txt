@@ -6,3 +6,5 @@ Low Blow's second use (its own key) while the first is spent: [{"once":"fx1~b0#2
 two targets with the same extra: one button: 1
 two extras: + Dirty Fighting | + Never the Same Way Twice
 damage, nothing chosen: Radiant Zeal | with it: Radiant Zeal,Dirty Fighting
+the button's damage = the ticked chip's: true
+plain Damage = the unticked chip's: true

@@ -311,13 +311,19 @@ export function metaLineHtml(m, { areaOnly = false } = {}) {
   const right = !t.area && t.targets ? `<span class="cc-mlr"><b class="cc-ml">Target:</b> ${esc(t.targets)}</span>` : "";
   return left || right ? `<div class="cc-tline meta"><span class="cc-mll">${left}</span>${right}</div>` : "";
 }
+/** v0.0.710 (Lucas, 2026-12-07: option C of foundry/mockups/df-button/; book, Dirty Fighting: chosen after the roll, before its damage): a line under
+ *  the Damage button with one button per once-a-round extra damage still unspent (m.extras, from bonus.mjs extraChoices). Nothing without an extra,
+ *  so the card is unchanged then. The click rolls the damage with that extra (twod12.mjs, data-twod12="rollDamageExtra"). */
+export const extrasRowHtml = (m, hasDamage = m.hasDamage) => (hasDamage && (m.extras ?? []).length
+  ? `<div class="cc-foot cc-dfoot"><span class="cc-ftgt"></span>${m.extras.map(x => `<button type="button" class="cc-btn small" data-twod12="rollDamageExtra" data-once="${esc(x.once)}">${esc(x.label)}</button>`).join("")}</div>`
+  : "");
 export function footHtml(m, view = FULL_VIEW, { damage = "rollDamage", hasDamage = m.hasDamage, locked = m.locked, target = true } = {}) {   // v0.0.287: the Save card's too
   if (!target) return hasDamage ? `<div class="cc-foot">${`<button type="button" class="cc-btn small primary" data-twod12="${damage}"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>`}</div>` : "";
   const t = m.tline ?? {}, n = t.names ?? [];
   const names = n.length === 1 ? `<b class="cc-tname">${esc(n[0])}</b>` : n.length ? `<b class="cc-tname">${n.length} targets</b>` : '<span class="cc-muted">No target</span>';
   const re = view.author && !locked && t.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="${esc(t.retargetKind ?? "retargetAction")}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
   const dmg = hasDamage ? `<button type="button" class="cc-btn small primary" data-twod12="${damage}"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>` : "";
-  return `<div class="cc-foot">${re}<span class="cc-ftgt">${names}</span>${dmg}</div>`;
+  return `<div class="cc-foot">${re}<span class="cc-ftgt">${names}</span>${dmg}</div>${extrasRowHtml(m, hasDamage)}`;
 }
 const noTargetFoot = view => `${view.author ? '<button type="button" class="cc-icon" data-twod12="ccDmgTarget" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>' : ""}<span class="cc-ftgt"><span class="cc-muted">No target</span></span>`;
 export const dmgFootHtml = (din, view = FULL_VIEW) => `<div class="cc-foot cc-dfoot">${din.row || noTargetFoot(view)}</div>${din.extra ?? ""}`;
@@ -385,7 +391,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   // several targets: zero-footer layout (⊕ Retarget + Damage / Apply all on the Shared Roll bar)
   const sh = m.shared ?? {};
   const reBtn = view.author && !m.locked && !(m.dmg?.rows ?? []).some(x => x.applied) && m.tline?.retarget !== false ?   /* v0.0.588: also after the damage, until a row is applied */ `<button type="button" class="cc-icon" data-twod12="${esc(m.tline?.retargetKind ?? "retargetAction")}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
-  const sharedBar = actHtml => `<div class="cc-shared"><span class="cc-shl">${(sh.d ?? []).map(dieGroup).join("")}${sh.mod ? `<span class="cc-shmod">${sg(sh.mod)}</span>` : ""}</span><span class="cc-shr">${reBtn}${actHtml}</span></div>${(m.applied ?? []).length ? `<div class="cc-applied-row"><span class="cc-bl">Applied</span> ${m.applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}"><i class="fa-solid fa-sparkles"></i>${esc(a.name)}</a>` : esc(a.name))).join(" ")}</div>` : ""}`;
+  const sharedBar = (actHtml, extra = "") => `<div class="cc-shared"><span class="cc-shl">${(sh.d ?? []).map(dieGroup).join("")}${sh.mod ? `<span class="cc-shmod">${sg(sh.mod)}</span>` : ""}</span><span class="cc-shr">${reBtn}${actHtml}</span></div>${extra}${(m.applied ?? []).length ? `<div class="cc-applied-row"><span class="cc-bl">Applied</span> ${m.applied.map(a => (a.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(a.uuid)}"><i class="fa-solid fa-sparkles"></i>${esc(a.name)}</a>` : esc(a.name))).join(" ")}</div>` : ""}`;
   const isNoEffect = rs => !rs.length || (rs.length === 1 && /^no effect\.?$/i.test(String(rs[0]).replace(/<[^>]+>/g, "").trim()));
   if (m.dmg) {
     const d = dmgParts(m.dmg, view, { riders: false, idp: "d" });
@@ -451,7 +457,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
     const headRight = noEff ? '<span class="cc-tg2d"><span class="cc-noeff">No effect.</span></span>' : dline ? `<span class="cc-tg2d"><span class="cc-dmgline">${dline}</span></span>` : "";
     return `<div class="cc-tg2"><div class="cc-tg2h">${tierPill(t, anyCrit, true, anyDbl)}${headRight}</div>${riders}${t === 3 ? critLine(m, who.map(x => x.r), hide) : ""}<div class="cc-trows">${lines}</div></div>`;
   }).join("");
-  return `<div class="cc-card cc-attack many ${mCls}">${head}${special}${sharedBar(dmgTop)}<div class="cc-groups2">${preGroups}</div>${stateAfter}${effects}${dpart}${m.extraHtml ?? ""}${des}${pf}</div>`;
+  return `<div class="cc-card cc-attack many ${mCls}">${head}${special}${sharedBar(dmgTop, extrasRowHtml(m))}<div class="cc-groups2">${preGroups}</div>${stateAfter}${effects}${dpart}${m.extraHtml ?? ""}${des}${pf}</div>`;
 }
 
 /* ------------------------------------------------------------------ the Save card */

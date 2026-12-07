@@ -51,7 +51,7 @@
       "mval": 5
      }
     ],
-    "automationNote": "a checkbox in the roll dialog of a [Weapon] Action with a Light weapon, once a round: [R] 1d4! Ps for each Boon that counts against each target (its own Boons less its Banes); off with no Boon that counts. Starting Mastery 5 with your Light weapon (the class's, on this Feature)."
+    "automationNote": "after the roll of a [Weapon] Action with a Light weapon, a \"+ Dirty Fighting\" button under the card's Damage button, once a round (it rolls the damage with it): [R] 1d4! Ps for each Boon that counts against each target (its own Boons less its Banes); off with no Boon that counts. Starting Mastery 5 with your Light weapon (the class's, on this Feature)."
    }
   },
   {
@@ -110,7 +110,7 @@
       "lineText": "You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature you used it on first."
      }
     ],
-    "automationNote": "the Bloodied/Strained line on your Basic Attack; against a Bloodied or Strained target, Dirty Fighting's checkbox comes back for a second use this round if the target isn't the one you used it on first."
+    "automationNote": "the Bloodied/Strained line on your Basic Attack; against a Bloodied or Strained target, Dirty Fighting's button comes back for a second use this round if the target isn't the one you used it on first."
    }
   },
   {

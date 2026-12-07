@@ -62,6 +62,7 @@ console.log("--- the Scoundrel's data (v0.0.678)");
 }
 {
   const fs = await import("node:fs"), src = n => fs.readFileSync(new URL(n, ROOTURL), "utf8");
-  console.log("v0.0.679: a once-a-round extra damage starts unticked (the roll dialog, the old dialog):", /start: b\.once \? "off" : "on"/.test(src("module/rollinput.mjs")), /\$\{b\.once \? "" : " checked"\}/.test(src("module/actions.mjs")));
+  // v0.0.710 (book, Dirty Fighting, S14: chosen after the roll): the roll dialog shows it as a note, the old dialog leaves it out (the card's button picks it)
+  console.log("v0.0.710: a once-a-round extra damage is not picked before the roll (the roll dialog's note, the old dialog):", /start: b\.once \? "na" : "on"/.test(src("module/rollinput.mjs")), /filter\(\(\[, \{ b \}\]\) => !b\.once\)/.test(src("module/actions.mjs")));
   console.log("v0.0.679: an NPC's token has vision (the packs, a new NPC):", /disposition: -1, actorLink: false, sight: \{ enabled: true/.test(src("tools/build-packs.mjs")), /giveHearing\(actor\); giveVision\(actor\); \}   \/\/ v0\.0\.679/.test(src("module/twod12.mjs")));
 }

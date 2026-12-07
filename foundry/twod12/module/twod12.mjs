@@ -507,6 +507,7 @@ function bindDocumentHandlers(doc) {
     else if (b.dataset.twod12 === "useGrant") await useGrant(msg, b.dataset.effectId, Number(b.dataset.index) || 0, b.dataset.target ?? "");
     else if (b.dataset.twod12 === "cancelGrant") await (await import("./freeuse.mjs")).cancelGrant(msg, b.dataset.effectId);
     else if (b.dataset.twod12 === "rollDamage") await rollDamage(msg);
+    else if (b.dataset.twod12 === "rollDamageExtra") await rollDamage(msg, { extras: [b.dataset.once].filter(Boolean) });   // v0.0.710: the card's extra damage button
     else if (/^cc(Apply|ApplyAll|Undo|Adjust|DmgTarget)$/.test(b.dataset.twod12)) await (await import("./ccdamage.mjs")).ccDamageClick(b.dataset.twod12, b, msg);
     else if (b.dataset.twod12 === "ccCard") await (await import("./ccdamage.mjs")).openCardWindow(msg);
     else if (b.dataset.twod12 === "zoneEnd") await (await import("./areafx.mjs")).zoneEndClick(b);
