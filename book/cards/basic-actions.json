@@ -525,7 +525,7 @@
     {
       "name": "Tumble",
       "category": "Basic Action",
-      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): Lucas's shape; Appeal or Instinct; no Difficult Terrain on a Tier 2 (Claude).",
+      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): Lucas's shape; Appeal or Instinct; no Difficult Terrain on a Tier 2 (Claude). 2026-12-07 (Lucas, playtest 28: \"Correct\"): an enemy's space a normal square, a Bloodied one's included; its terrain and the diagonals count.",
       "flavor": "You duck, roll and slip past them.",
       "traits": [
         "appeal",
@@ -534,7 +534,7 @@
       ],
       "frequency": "At-will",
       "requirements": "Your Speed is at least 4.",
-      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way costs 1 square. Before you move, make an Appeal or Instinct roll against the same Attribute's DC of the creatures whose spaces your path crosses (the highest), with 1 Bane for each creature beyond the first: on a Tier 1 you stop in the last square before the first enemy's space and your movement ends; on a Tier 2 or 3 you pass. Passing diagonally between two enemies corner to corner counts as crossing one creature: the higher of their DCs, no Bane for the second.",
+      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, make an Appeal or Instinct roll against the same Attribute's DC of the creatures whose spaces your path crosses (the highest), with 1 Bane for each creature beyond the first: on a Tier 1 you stop in the last square before the first enemy's space and your movement ends; on a Tier 2 or 3 you pass. Passing diagonally between two enemies corner to corner counts as crossing one creature: the higher of their DCs, no Bane for the second.",
       "versions": [
         {
           "ap": 1,

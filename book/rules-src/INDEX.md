@@ -5,23 +5,23 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.8 | 327 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 39.0 | 396 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 39.2 | 396 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 53.5 | 538 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.3 | 132 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.0 | 66 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.4 | 103 |
-| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.8 | 126 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 40.4 | 264 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.3 | 82 |
+| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 40.5 | 264 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.4 | 82 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 3.7 | 94 |
 | 13-archer.md | Archer | archer |  | 4.0 | 94 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 34.1 | 384 |
-| 15-gear.md | Gear | gear |  | 13.5 | 201 |
+| 15-gear.md | Gear | gear |  | 13.6 | 201 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 3.4 | 76 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
-| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
+| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.3 | 149 |
 
 ## 01-roll.md: Chapter 1: The Roll
 
@@ -250,12 +250,12 @@ Open (to be decided) boxes: 100: "The list of Tags (Profane, Beast, Undead...) a
 - 85:   ### Pressed
 - 89:   ### Provoked
 - 93:   ### Prone
-- 101:   ### Quickened
-- 105:   ### Riled
-- 109:   ### Slowed
-- 115:   ### Staggered
-- 119:   ### Vulnerable
-- 123:   ### Winded
+- 102:   ### Quickened
+- 106:   ### Riled
+- 110:   ### Slowed
+- 116:   ### Staggered
+- 120:   ### Vulnerable
+- 124:   ### Winded
 
 Open (to be decided) boxes: 23: "The die grows at later Stages (with those Stages' numbers)."
 

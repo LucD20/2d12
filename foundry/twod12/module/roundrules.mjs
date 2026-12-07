@@ -138,6 +138,11 @@ export const creatureWay = ({ drifting = false, passCreatures = false, noCreatur
  *  creature's space of this kind (creatureWay): a "dt" space only if the creature is willing (an ally); a Bloodied or Unconscious enemy's is not. */
 export const evadeCanCross = ({ way = "", unwilling = false } = {}) => way === "none" || way === "pass" || (way === "dt" && !unwilling);
 
+/** v0.0.709 (Lucas, playtest 28, on Tumble's "costs 1 square": "Correct"; book, Tumble): during a Tumble an enemy's space counts as a normal square, so a
+ *  Bloodied enemy's space (Difficult Terrain for anyone else) adds nothing; its terrain and the diagonals still count. A Down or an Unconscious
+ *  creature's space keeps its own rule (Chapter 3), and an ally's stays Difficult Terrain. */
+export const tumbleNormal = ({ tumbling = false, unwilling = false, down = false, bloodied = false } = {}) => tumbling && unwilling && bloodied && !down;
+
 /* ---- Minion ticks (the Bestiary's rebuild, 2026-11-25; book, Bestiary, Ticks; book/cards/goblin-sneak-redesign.md) ---- */
 /** A Minion's ticks when its entry names no other number. */
 export const MINION_TICKS = 3;   // v0.0.585 (Lucas, 2026-11-30, after playtests 17 and 18): 3 by default (it was 2)

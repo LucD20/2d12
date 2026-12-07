@@ -96,6 +96,10 @@ Do: As GM, in a combat, place the **Ogre Chieftain** (Large) above a 1-square ga
 Expect: The area never goes down the 1-square gap; over the strip, the area is 1 square shorter, as if all of it were Difficult. Past the patch, the route takes the clear path when it is no dearer (v0.0.704; Lucas on v0.0.702: "it doesnt go around difficult terrain if it would be a faster route"). If it still wades through, Fail and say where.
 Rev: 2
 
+### tumble-bloodied · v0.0.709 · Tumble through a Bloodied enemy costs a normal square
+Do: In a combat, damage an **Orc Warrior** until it is Bloodied. **Tobin (level 1)** uses Tumble (1 AP) and drags through the Orc's space; then through an unhurt Orc Warrior's space diagonally; then an ordinary Advance through the Bloodied Orc.
+Expect: The Tumble pays 1 square for the Bloodied Orc's space (not 2), and the diagonal follows the usual 1, 2 count. The plain Advance still pays 2 for the Bloodied Orc's space. The Tumble card reads "counts as a normal square for you (its terrain still counts, and diagonals count as usual)".
+
 ## Reactions and Judge
 
 ## Areas, light and Cover

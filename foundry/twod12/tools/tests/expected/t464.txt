@@ -1,0 +1,5 @@
+Tumble through a Bloodied enemy: normal square? true
+Advance (no Tumble) through a Bloodied enemy: normal? false
+Tumble through an ally: normal? false
+Tumble through an Unconscious enemy: normal? false
+Tumble through an enemy not Bloodied (blocks otherwise, passes as a normal square): handled by passing, tumbleNormal: false

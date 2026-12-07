@@ -29,9 +29,8 @@ its own Backhand left the Ogre 2 AP on its turn: Crack the Ground and nothing el
 card is for.
 
 **Dirty Fighting landed once in three attacks.** Round 1 had a net Bane (most likely Half-Blinded, from Grave Wisp 2's Glance just before), round 2's flank was
-cancelled, round 3 had one Boon (flanked): [R] 1d4! Ps, 4 Resolve. The engine needs Boons and this fight gave few; Tobin's 12.3 a round is
-close to playtest 27's 8 plus the hotter dice. Not a finding yet: one fight. Why round 2's flank was cancelled is not in the log (Lucas's
-question below).
+cancelled (a Grave Wisp threatened the flanker, Lucas), round 3 had one Boon (flanked): [R] 1d4! Ps, 4 Resolve. The engine needs Boons and this fight gave few; Tobin's 12.3 a round is
+close to playtest 27's 8 plus the hotter dice. Not a finding yet: one fight.
 
 **Take the Opening was never offered,** so it is still unplayed. The log shows why: an ally's [Strike] made a creature Bloodied or Strained
 only once (Sylwen's Quick Shots on Grave Wisp 1 in round 1, far from Tobin). Kaela's Blood Bloom Bloodied the Ogre in round 3, but it is a
@@ -63,7 +62,8 @@ beside him), then, if needed, the Heckle Tobin against big Round Actions. Lucas'
 
 ## 5. Questions for Lucas
 
-1. **Round 2's "flank cancelled"** on Cheap Distraction against the Ogre: did you see why (a Bane that cancelled it, or Gang Up's Example 5,
-   a flanker the Ogre threatened)? If you don't know, it can be checked next fight.
+1. **Round 2's "flank cancelled"** on Cheap Distraction against the Ogre. **Lucas: "I think GW was in range with him"**: a Grave Wisp
+   threatened the flanker, so Flanking's Example 5 (kept by Gang Up, record S10d) took the Boon away. By the rules, not a bug. To watch: in a
+   crowded fight the Scoundrel's flank Boons, his engine's fuel, are the first thing a second enemy takes away.
 2. His two rules questions (Dirty Fighting's timing, Tumble's cost) are answered in the chat and logged in `book/rules-backlog.md`,
-   "PLAYTEST 28": they wait on his pick.
+   "PLAYTEST 28". Tumble: answered "Correct", built in v0.0.709. Dirty Fighting's timing still waits on his pick.
