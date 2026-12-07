@@ -12,7 +12,7 @@ FILES=(
   research/dominions-*.md research/ars-magica.md research/magic-schools.md research/caster-class-shape.md
   research/charm-confusion-summons.md research/progression-feel.md research/cones.md research/resources-and-recovery.md
   research/revival.md research/crucible.md research/out-of-combat-magic.md research/magic-vs-skills.md
-  research/roleplay-and-utility-magic.md research/skills-or-magic-first.md research/helping.md research/talents.md
+  research/roleplay-and-utility-magic.md research/shared-use-pools.md research/skills-or-magic-first.md research/helping.md research/talents.md
   research/bypass-and-repeat.md research/retries.md research/party-retries.md research/famous-picks.md
   research/divinity-original-sin-2.md research/pillars-of-eternity.md research/shadow-traditions.md research/sorcerer-bloodline.md research/vagabond-casting.md research/spell-names-ogl.md
   research/raw/2026-11-18-* research/raw/2026-11-19-* research/raw/2026-11-20-* research/raw/tools/*.py
