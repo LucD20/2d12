@@ -93,6 +93,10 @@ export function checkState(st) {
   return rst;
 }
 const sgnSp = n => (n < 0 ? `− ${-n}` : `+ ${n}`);
+/** Pure (Ch. 18 Routine): 11 + total >= DC, not Doomed, and not a Skill Talent Check. */
+export function canTakeRoutine({ total = 0, dc = 13, doomed = false, isSkillTalent = false } = {}) {
+  return !doomed && !isSkillTalent && (11 + (Number(total) || 0) >= (Number(dc) || 13));
+}
 /** Pure: the window's HTML. */
 export function checkRollHtml(st, rst = checkState(st)) {
   const inp = checkInput(st), attr = TWOD12.attributes?.[st.attrKey] ?? "";
@@ -117,8 +121,10 @@ export function checkRollHtml(st, rst = checkState(st)) {
   const res = RD.resultHtml(inp, rst, {});
   const modes = (st.rollModes ?? []).length ? `<select class="rd-mode" data-field="rollMode" aria-label="Roll mode">${st.rollModes.map(([v, l]) => `<option value="${esc(v)}"${v === rst.rollMode ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "";
   const tgt = st.canTarget ? `<button type="button" class="rd-tgtbtn" data-act="targetmode" aria-label="Retarget selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Target</button>` : "";
+  const routineOk = !!st.allowRoutine && canTakeRoutine({ total: k.total ?? ((Number(st.baseMod) || 0) + (Number(st.adj) || 0) + (Number(k.net) || 0)), dc, doomed: k.state === "doom" && !k.cancel, isSkillTalent: !!st.isSkillTalent });
+  const routineBtn = routineOk ? `<button type="button" class="rd-tgtbtn" data-act="routine" aria-label="11 + total ≥ DC: succeed with Tier 2 without rolling (Ch. 18)">Routine (Tier 2)</button>` : "";
   const live = `<span class="rd-foot-live" role="status">One roll against <b>DC ${dc}</b></span>`;
-  const bar = `<footer class="rd-bar">${modes}${tgt}${live}<span class="rd-bar-act"><button type="button" class="rd-go" data-act="roll">Roll</button></span></footer>`;
+  const bar = `<footer class="rd-bar">${modes}${tgt}${live}<span class="rd-bar-act">${routineBtn}<button type="button" class="rd-go" data-act="roll">Roll</button></span></footer>`;
   return `<div class="rd-body rd-cardbody">${card}${ledger}${res}</div>${bar}`;
 }
 /** Pure: what the window answers (askRoll's result as before, and the roll mode, vs, extraMods). */
@@ -184,10 +190,10 @@ export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
     this.render();
   }
 
-  _submit() {
+  _submit(routine = false) {
     if (this.done) return;
     this.done = true;
-    this.resolve(checkResult(this.st, this.rst));
+    this.resolve({ ...checkResult(this.st, this.rst), ...(routine ? { routine: true } : {}) });
     return this.close();
   }
 
@@ -201,7 +207,8 @@ export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
       if (!b || b.disabled) return;
       ev.preventDefault();
       const a = b.dataset.act;
-      if (a === "roll") return this._submit();
+      if (a === "roll") return this._submit(false);
+      if (a === "routine") return this._submit(true);
       if (a === "targetmode") return this._retarget();
       if (a === "quick") RD.addManual(rst, "shared", b.dataset.k);
       else if (a === "unq") RD.stepManual(rst, "shared", b.dataset.k);

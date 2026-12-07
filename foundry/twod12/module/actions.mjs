@@ -325,7 +325,9 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
       mods,
       notices: generalNotices,
       notes,
-      tiers
+      tiers,
+      allowRoutine: !!defaults.allowRoutine,
+      isSkillTalent: !!defaults.isSkillTalent
     });
   }
   const notesHtml = notes.length ? `<aside class="usenotes"><div class="unhead">Effects</div><ul>${notes.map(n => `<li><b>${esc(n.title)}</b>${n.title !== n.name ? ` <small>(${esc(n.name)})</small>` : ""}${n.text ? `<div>${esc(n.text)}</div>` : ""}</li>`).join("")}</ul></aside>` : "";

@@ -4,6 +4,7 @@
 
 import { homePos, leanOf, pickPeek, CORNERS, CORNER_LABEL } from "./lean.mjs";
 import { hasCore } from "./rulequery.mjs";
+import { sameLevel } from "./levels.mjs";
 
 export const COVER_LABELS = ["No cover", "Low cover", "Medium cover", "High cover", "Total cover"];
 // v0.0.616 (Lucas: "a wall problem, for non-grid aware walls"): the corners are taken this far inside the square (the world setting wallTolerance,
@@ -89,7 +90,7 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
   const chosen = leaning ? (leanOf(attacker.document)?.corner ?? "") : "";   // the corner picked on the map, if any
   const peek = k => { const p = pickPeek(ar, k, canvas.grid.size, blockedFn); return { x: p.x + ar.w / 2, y: p.y + ar.h / 2 }; };
   const origins = leaning ? (chosen ? [peek(chosen)] : Object.keys(CORNERS).map(peek)) : squareCenters(ar);
-  const crowd = others ?? (canvas.tokens?.placeables ?? []).filter(t => t.id !== attacker.id && t.id !== target.id && !t.document.hidden && !liesLow(t));
+  const crowd = others ?? (canvas.tokens?.placeables ?? []).filter(t => t.id !== attacker.id && t.id !== target.id && !t.document.hidden && !liesLow(t) && sameLevel(t, target));
   let best = null;
   for (const origin of origins) {
     for (const sq of targetSquares) {
@@ -124,7 +125,7 @@ export function coverFromPoint(point, target, { blockedFn: bf = wallBlocks, othe
   if (!point || !target || !canvas?.grid?.isSquare) return null;
   const tr = rectOf(target);
   const blockedFn = bf;
-  const crowd = others ?? (canvas.tokens?.placeables ?? []).filter(t => t.id !== target.id && !exclude.includes(t.id) && !t.document.hidden && !liesLow(t));
+  const crowd = others ?? (canvas.tokens?.placeables ?? []).filter(t => t.id !== target.id && !exclude.includes(t.id) && !t.document.hidden && !liesLow(t) && sameLevel(t, target));
   let best = null;
   for (const sq of squareRects(tr)) {
     const blocked = cornersOf(inset(sq, cornerInset())).filter(c => blockedFn(point, c)).length;

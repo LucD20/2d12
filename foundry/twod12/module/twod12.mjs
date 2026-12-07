@@ -431,76 +431,59 @@ Hooks.once("ready", () => { try { registerInitiativeSocket(); } catch (e) { cons
  *  v0.0.440 (Lucas, checklist: "left-click or right-click Grabbed opened the book page"): a condition is applied wherever it is clicked; a
  *  right-click opens its rule. */
 const NAMES_ITEM = new Set(["Effect", "Use"]);
-Hooks.once("ready", async () => {
-  // v0.0.418 (playtest 5, C12): a right-click on a chip opens its rule (a movement, Heal, Guard...) or the item it names
-  // v0.0.421 (the audit): caught on the way down and stopped, so Foundry's own chat-message menu (or a sheet row's) doesn't open over the rule
-  // v0.0.454 (Lucas, playtest 6, D2: "Rightclick on apply"): a right-click on a damage row's Apply (or Undo, once applied) opens a small menu,
-  // Apply full / half / double, inside the card so its buttons go through the click handler below (ccApply / ccAdjust with their factor)
-  document.addEventListener("contextmenu", ev => {
+const BOUND_DOCS = new WeakSet();
+function bindDocumentHandlers(doc) {
+  if (!doc || BOUND_DOCS.has(doc)) return;
+  BOUND_DOCS.add(doc);
+  const win = doc.defaultView ?? globalThis.window;
+  doc.addEventListener("contextmenu", ev => {
     const b = ev.target.closest?.("[data-ctx][data-row]");
     if (!b || !b.closest(".cc-card")) return;
     ev.preventDefault(); ev.stopPropagation();
-    document.querySelectorAll(".cc-ctxmenu").forEach(x => x.remove());
+    doc.querySelectorAll(".cc-ctxmenu").forEach(x => x.remove());
     const kind = b.dataset.ctx === "adjust" ? "ccAdjust" : "ccApply", row = b.dataset.row;
-    const menu = document.createElement("div");
+    const menu = doc.createElement("div");
     menu.className = "cc-ctxmenu"; menu.setAttribute("role", "menu");
     menu.innerHTML = [["1", "Apply full"], ["0.5", "Apply half", "rounded up"], ["2", "Apply double"]].map(([f, l, note]) => `<button type="button" role="menuitem" data-twod12="${kind}" data-row="${row}" data-factor="${f}">${l}${note ? ` <small>${note}</small>` : ""}</button>`).join("");
-    // v0.0.460 (Lucas, checklist v0.0.459: "opens ... all the way down and cant be clicked, since its covered by the chat"): the menu floats over
-    // the page at the button (above it when there is no room below); it carries the message's id so its buttons still reach the click handler
     menu.dataset.messageId = b.closest("[data-message-id]")?.dataset.messageId ?? "";
     menu.classList.add("floating");
-    document.body.append(menu);
-    menu.addEventListener("click", () => setTimeout(() => menu.remove(), 0));   // a pick closes it (the click handler below has read it)
+    doc.body.append(menu);
+    menu.addEventListener("click", () => setTimeout(() => menu.remove(), 0));
     const r = b.getBoundingClientRect(), mh = menu.offsetHeight, mw = menu.offsetWidth;
-    const below = r.bottom + 2 + mh <= window.innerHeight - 8;
+    const below = r.bottom + 2 + mh <= (win?.innerHeight ?? 800) - 8;
     menu.style.top = `${Math.round(below ? r.bottom + 2 : Math.max(8, r.top - 2 - mh))}px`;
-    menu.style.left = `${Math.round(Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8)))}px`;
-    setTimeout(() => document.addEventListener("pointerdown", function away(e) { if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener("pointerdown", away, true); } }, true), 0);
+    menu.style.left = `${Math.round(Math.max(8, Math.min(r.right - mw, (win?.innerWidth ?? 1200) - mw - 8)))}px`;
+    setTimeout(() => doc.addEventListener("pointerdown", function away(e) { if (!menu.contains(e.target)) { menu.remove(); doc.removeEventListener("pointerdown", away, true); } }, true), 0);
   }, true);
-  document.addEventListener("contextmenu", async ev => {
+  doc.addEventListener("contextmenu", async ev => {
     const inl = ev.target.closest?.("[data-twod12-inline]");
     if (!inl || ["Book", "Pause"].includes(inl.dataset.twod12Inline)) return;
     ev.preventDefault(); ev.stopPropagation();
     try { const { openChip } = await import("./inline.mjs"); await openChip(inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg), { message: game.messages.get(inl.closest("[data-message-id]")?.dataset.messageId) ?? null }); } catch (err) { console.warn("twod12 | chip's rule", err); }
   }, true);
-  // v0.0.418 (playtest 5, G1: "it couldn't be dragged from the chat to the token"): a condition or effect chip dragged onto a token applies to it
-  document.addEventListener("dragstart", ev => {
+  doc.addEventListener("dragstart", ev => {
     const inl = ev.target.closest?.("[data-twod12-inline]");
     if (!inl || !["Condition", "Effect"].includes(inl.dataset.twod12Inline)) return;
-    if (!inl.closest?.(".chat-message, .message, #chat-log")) return;   // v0.0.421 (the audit): from the chat only (a sheet row keeps its own drag)
+    if (!inl.closest?.(".chat-message, .message, #chat-log")) return;
     try { ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "twod12Chip", kind: inl.dataset.twod12Inline, cfg: JSON.parse(inl.dataset.cfg), messageId: inl.closest("[data-message-id]")?.dataset.messageId ?? "" })); } catch (err) { /* no data */ }
   });
-  Hooks.on("dropCanvasData", (cv, data) => {
-    if (data?.type !== "twod12Chip") return;
-    const hits = canvas.tokens.placeables.filter(t => t.visible && t.actor && t.bounds.contains(data.x, data.y)), token = hits[hits.length - 1];
-    if (!token) { ui.notifications.warn("Drop it on a token."); return false; }
-    import("./inline.mjs").then(m => m.dropChip(data.kind, data.cfg, token.document, game.messages.get(data.messageId) ?? null)).catch(err => console.warn("twod12 | a dropped chip", err));
-    return false;
-  });
-  document.addEventListener("click", async ev => {
+  doc.addEventListener("click", async ev => {
     const inl = ev.target.closest?.("[data-twod12-inline]");
-    // v0.0.462 (Lucas, checklist v0.0.459, pushed-button: "Button is not clickable in the chat card"): a diagnostic: a click on a card's Tier line
-    // or rider that holds no button says so in the console, with what is there
     if (!inl) { const rd = ev.target.closest?.(".cc-rider, .cc-srow, .cc-tier, .cc-out"); if (rd && /Pushed|Pulled|Slid|Reposition/.test(rd.textContent ?? "")) console.warn(`twod12 | pushed-button diagnostic: a click on "${(rd.textContent ?? "").trim().slice(0, 80)}" found no button; its HTML:`, rd.innerHTML.slice(0, 400)); }
     if (inl) {
       ev.preventDefault();
-      // v0.0.352 (Lucas, Step 6): the icon uses the chip, the name opens what it names. v0.0.418 (Lucas, playtest 5, C12: "Clicking Heal ... is
-      // just opening the Rally Points book entry"): only a chip that names an item opens it on its name (a condition, an effect, an Action to
-      // use); every other chip (Heal, Rally, Guard, a movement, Damage...) is used wherever it is clicked; a right-click opens its rule or item
       if (NAMES_ITEM.has(inl.dataset.twod12Inline) && !ev.target.closest?.("i, img, svg, .ti-use")) {
         try { const { openChip } = await import("./inline.mjs"); if (await openChip(inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg), { message: game.messages.get(inl.closest("[data-message-id]")?.dataset.messageId) ?? null })) return; } catch (err) { console.warn("twod12 | chip name", err); }
       }
       try { await handleInline(inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg), { message: game.messages.get(inl.closest("[data-message-id]")?.dataset.messageId) ?? null }); } catch (err) { console.error("twod12 | inline roll failed", err); }
       return;
     }
-    // v0.0.556: fade-to-expand long prose blocks on chat cards (Effect / Special)
     const fd = ev.target.closest?.(".cc-fade");
     if (fd && !ev.target.closest?.("a, button")) {
       ev.preventDefault();
       fd.classList.toggle("open");
       return;
     }
-    // v0.0.283: a new card's ladder, result row and pool lines open their breakdown (a class: chat content drops the hidden attribute)
     const tg = ev.target.closest?.("[data-cc-toggle], [data-cc-more]");
     if (tg) {
       ev.preventDefault();
@@ -522,17 +505,29 @@ Hooks.once("ready", async () => {
     else if (b.dataset.twod12 === "retargetSave") await retargetSave(msg);
     else if (b.dataset.twod12 === "retargetAction") await retargetAction(msg);
     else if (b.dataset.twod12 === "useGrant") await useGrant(msg, b.dataset.effectId, Number(b.dataset.index) || 0, b.dataset.target ?? "");
-    else if (b.dataset.twod12 === "cancelGrant") await (await import("./freeuse.mjs")).cancelGrant(msg, b.dataset.effectId);   // v0.0.351   // v0.0.260: a granted use from the card
+    else if (b.dataset.twod12 === "cancelGrant") await (await import("./freeuse.mjs")).cancelGrant(msg, b.dataset.effectId);
     else if (b.dataset.twod12 === "rollDamage") await rollDamage(msg);
-    else if (/^cc(Apply|ApplyAll|Undo|Adjust|DmgTarget)$/.test(b.dataset.twod12)) await (await import("./ccdamage.mjs")).ccDamageClick(b.dataset.twod12, b, msg);   // v0.0.283
+    else if (/^cc(Apply|ApplyAll|Undo|Adjust|DmgTarget)$/.test(b.dataset.twod12)) await (await import("./ccdamage.mjs")).ccDamageClick(b.dataset.twod12, b, msg);
     else if (b.dataset.twod12 === "ccCard") await (await import("./ccdamage.mjs")).openCardWindow(msg);
-    else if (b.dataset.twod12 === "zoneEnd") await (await import("./areafx.mjs")).zoneEndClick(b);   // v0.0.327: a Zone's "Someone uses an Action"
-    else if (b.dataset.twod12 === "fxEnd") { const fx = await fromUuid(b.dataset.fx); if (!fx) ui.notifications.info("It has already ended."); else if (fx.isOwner) await fx.delete(); else ui.notifications.warn("Only its owner or the GM can end it."); }   // v0.0.323: Ends, a Save
+    else if (b.dataset.twod12 === "zoneEnd") await (await import("./areafx.mjs")).zoneEndClick(b);
+    else if (b.dataset.twod12 === "fxEnd") { const fx = await fromUuid(b.dataset.fx); if (!fx) ui.notifications.info("It has already ended."); else if (fx.isOwner) await fx.delete(); else ui.notifications.warn("Only its owner or the GM can end it."); }
     else if (b.dataset.twod12 === "ccOpenSrc") (await import("./ccdamage.mjs")).openSource(msg);
     else if (b.dataset.twod12 === "ccSaveDamage") await (await import("./inline.mjs")).saveDamage(msg);
-    else if (/^rx[A-Z]/.test(b.dataset.twod12)) await rxClick(msg, b, ev);   // v0.0.272: the Reactions message (v0.0.273: its order, clock, Resolve, Move back, the Action's sheet)
-    else if (b.dataset.twod12 === "applyAfter") { const { applyAfter } = await import("./actions.mjs"); await applyAfter(msg, b.dataset.side ?? "", Number(b.dataset.step) || 0); }   // v0.0.250; v0.0.254: the step
+    else if (/^rx[A-Z]/.test(b.dataset.twod12)) await rxClick(msg, b, ev);
+    else if (b.dataset.twod12 === "applyAfter") { const { applyAfter } = await import("./actions.mjs"); await applyAfter(msg, b.dataset.side ?? "", Number(b.dataset.step) || 0); }
     else await damageButton(b.dataset.twod12, b, msg);
+  });
+}
+Hooks.once("ready", async () => {
+  bindDocumentHandlers(document);
+  Hooks.on("renderApplicationV2", (_app, el) => { if (el?.ownerDocument && el.ownerDocument !== document) bindDocumentHandlers(el.ownerDocument); });
+  try { (await import("./hotbar.mjs")).registerHotbarDrop(); } catch (e) { console.warn("twod12 | hotbarDrop", e); }
+  Hooks.on("dropCanvasData", (cv, data) => {
+    if (data?.type !== "twod12Chip") return;
+    const hits = canvas.tokens.placeables.filter(t => t.visible && t.actor && t.bounds.contains(data.x, data.y)), token = hits[hits.length - 1];
+    if (!token) { ui.notifications.warn("Drop it on a token."); return false; }
+    import("./inline.mjs").then(m => m.dropChip(data.kind, data.cfg, token.document, game.messages.get(data.messageId) ?? null)).catch(err => console.warn("twod12 | a dropped chip", err));
+    return false;
   });
   registerSocket();
   registerInlineSocket();

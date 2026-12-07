@@ -106,10 +106,18 @@ export async function refreshZones() {
   running = true;
   try {
     const { createEffect, originInfo } = await import("./effects.mjs");
-    const regions = zonesOf(canvas.scene).map(r => ({ id: r.id, zone: r.getFlag(F, "zone") }));
+    const { sameLevel } = await import("./levels.mjs");
+    const regions = zonesOf(canvas.scene).map(r => ({ id: r.id, doc: r, zone: r.getFlag(F, "zone") }));
     const toks = (canvas.scene.tokens ?? []).filter(td => td.actor && !td.actor.statuses?.has?.("dead") && !td.combatant?.isDefeated).map(td => ({ id: td.id, doc: td, actorUuid: td.actor.uuid, disposition: td.disposition, cells: tokenCells(landing.get(td.id) ?? td) }));
     landing.clear();
     const want = zonePlan(regions, toks);
+    for (const [tid, map] of want) {
+      const td = toks.find(x => x.id === tid)?.doc;
+      for (const [k, v] of map) {
+        const reg = regions.find(r => r.id === v.regionId)?.doc;
+        if (td && reg && !sameLevel(td, reg)) map.delete(k);
+      }
+    }
     const done = new Set();
     for (const t of toks) {
       const actor = t.doc.actor;

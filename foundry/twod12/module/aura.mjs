@@ -7,6 +7,7 @@ import { homePos } from "./lean.mjs";
 import { TWOD12 } from "./config.mjs";
 import { perFrame, logOnlyChange, deleteEffects } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
+import { sameLevel } from "./levels.mjs";
 import { rulesOfKind, flagOf } from "./rulequery.mjs";
 import { addOnTop, Z } from "./mapmark.mjs";
 const F = "twod12";
@@ -68,7 +69,7 @@ export async function refreshAuras() {
   try {
     const { createEffect, originInfo } = await import("./effects.mjs");
     const tokens = (canvas.tokens?.placeables ?? []).filter(t => t.actor && !t.actor.statuses?.has?.("dead") && !t.combatant?.isDefeated);
-    const want = auraPlan(sourcesOf(tokens), tokens, tokenDistance, t => Number(t.document?.disposition ?? 0));
+    const want = auraPlan(sourcesOf(tokens), tokens, (a, b) => (sameLevel(a, b) ? tokenDistance(a, b) : Infinity), t => Number(t.document?.disposition ?? 0));
     const items = new Map();
     const itemOf = async uuid => { if (!items.has(uuid)) items.set(uuid, await fromUuid(uuid)); return items.get(uuid); };
     const done = new Set();

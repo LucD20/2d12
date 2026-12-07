@@ -134,24 +134,56 @@ export async function masteryAtEncounterEnd(combat, { picker = null } = {}) {   
     options: [{ k: "yes", l: "Normal or harder", tip: "1 Mastery each" }, { k: "no", l: "Easier", tip: "No Mastery" }] });
   if (diff !== "yes") return;
   const { sysLine } = await import("./sysmsg.mjs"), { esc } = await import("./util.mjs");
-  for (const { a, list } of who) {
-    let pick = list[0];
-    if (list.length > 1) { const k = await pickOne({ title: "Mastery", name: a.name, sub: "1 Mastery with one weapon", icon: "fa-medal", text: `${a.name} made Strikes with several weapons: which one gains 1 Mastery?`, options: list.map(x => ({ k: x.key, l: x.name })) }); pick = list.find(x => x.key === k) ?? null; }
-    if (!pick) continue;
+  const award = async (a, pick) => {
+    if (!pick) return;
     const before = masteryValue(a, pick.name), after = before + 1;
     await setMastery(a, pick.key, after, pick.name);
     const reached = MASTERY_STEPS.filter(s => before < s && after >= s).map(s => `<b>${STEP_TEXT[s]}</b> unlocked`).join(", ");
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-medal", `<b>${esc(a.name)}</b> gains 1 ${esc(pick.name)} Mastery (${after})${reached ? `: ${reached}!` : "."}`) });
+  };
+  for (const { a, list } of who) {
+    let pick = list[0];
+    if (list.length > 1) {
+      const owner = !picker && game.users?.find?.(u => u.active && !u.isGM && a.testUserPermission?.(u, "OWNER"));
+      if (owner && game.socket?.emit) {
+        game.socket.emit("system.twod12", { type: "masteryPick", userId: owner.id, actorUuid: a.uuid, actorName: a.name, list });
+        continue;
+      }
+      const k = await pickOne({ title: "Mastery", name: a.name, sub: "1 Mastery with one weapon", icon: "fa-medal", text: `${a.name} made Strikes with several weapons: which one gains 1 Mastery?`, options: list.map(x => ({ k: x.key, l: x.name })) });
+      pick = list.find(x => x.key === k) ?? null;
+    }
+    await award(a, pick);
   }
 }
 /** Pure (v0.0.412): an old stored Mastery (Technique at 3, Expert 8, Master 15) on the new scale: an unlocked Technique stays unlocked. */
 export const migrateMasteryValue = v => { const n = Math.max(0, Math.trunc(Number(v)) || 0); return n >= 3 ? 10 + (n - 3) : n * 3; };
 
+let masterySocketOn = false;
 export function registerMasteryHooks() {
   // A weapon given to a character opens its Mastery entry (once, by the user who added it).
   Hooks.on("createItem", async (item, options, userId) => {
     if (userId !== game.user.id || item.type !== "weapon" || item.parent?.type !== "character") return;
     try { await ensureEntry(item.parent, item); } catch (e) { console.warn("twod12 | Mastery entry", e); }
+  });
+  Hooks.once("ready", () => {
+    if (masterySocketOn || !game.socket?.on) return;
+    masterySocketOn = true;
+    game.socket.on("system.twod12", async msg => {
+      if (msg?.type === "masteryPick" && msg.userId === game.user?.id) {
+        const { pickOne } = await import("./pickwindow.mjs");
+        const k = await pickOne({ title: "Mastery", name: msg.actorName, sub: "1 Mastery with one weapon", icon: "fa-medal", text: `Choose which weapon gains 1 Mastery for ${msg.actorName}:`, options: (msg.list ?? []).map(x => ({ k: x.key, l: x.name })) });
+        const chosen = (msg.list ?? []).find(x => x.key === k);
+        if (chosen) game.socket.emit("system.twod12", { type: "masteryChosen", actorUuid: msg.actorUuid, pick: chosen });
+      } else if (msg?.type === "masteryChosen" && game.user?.isActiveGM) {
+        const a = await fromUuid(msg.actorUuid).catch(() => null);
+        if (!a || !msg.pick) return;
+        const { sysLine } = await import("./sysmsg.mjs"), { esc } = await import("./util.mjs");
+        const before = masteryValue(a, msg.pick.name), after = before + 1;
+        await setMastery(a, msg.pick.key, after, msg.pick.name);
+        const reached = MASTERY_STEPS.filter(s => before < s && after >= s).map(s => `<b>${STEP_TEXT[s]}</b> unlocked`).join(", ");
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-medal", `<b>${esc(a.name)}</b> gains 1 ${esc(msg.pick.name)} Mastery (${after})${reached ? `: ${reached}!` : "."}`) });
+      }
+    });
   });
 }
 

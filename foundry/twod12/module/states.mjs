@@ -52,7 +52,7 @@ export async function onStateChange(actor, words) {
         title: w,
         compactTitle: false,
         kicker: `${actor.name} · State`,
-        sub: w === "Bloodied" ? "Half Vigor — Steadiness −1, space open" : (w === "Strained" ? "Half Resolve — Speed −2" : "Dropped to 0 Health"),
+        sub: w === "Bloodied" ? "Vigor threshold — Steadiness −1, space open" : (w === "Strained" ? "Resolve threshold — Speed −2" : "Dropped to 0 Health"),
         kind: "bane",
         img: actor.img || "",
         icon: "fa-solid fa-heart-crack",

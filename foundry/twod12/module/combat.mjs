@@ -748,6 +748,14 @@ export function registerCombatHooks() {
     // v0.0.600 (Ch. 14): the GM's one line, "Encounter Score 61 · Deadly", while the combat has PCs and enemies; Foundry renders the tracker
     // again when a combatant is added, removed or changed (a token's side, an NPC's rank, level or ratings, which move its CV: the two hooks below)
     el.querySelector(".twod12-escore")?.remove();
+    el.querySelector(".twod12-ebtn")?.remove();
+    if (game.user.isGM) {
+      const eb = document.createElement("button");
+      eb.type = "button"; eb.className = "twod12-ebtn";
+      eb.innerHTML = '<i class="fa-solid fa-scale-balanced"></i> Builder';
+      eb.addEventListener("click", () => import("./encounterbuilder.mjs").then(m => m.openEncounterBuilder()));
+      (el.querySelector("header") ?? el).append(eb);
+    }
     const es = game.user.isGM ? encounterScoreOf(combat) : null;
     if (es) {
       const line = document.createElement("div");

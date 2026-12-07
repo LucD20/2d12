@@ -27,6 +27,9 @@ export function registerTheme() {
     // v0.0.606 (playtest 23: PC sheet opened in Light mode when Interface was Dark and Applications was Default): fall back to interfaceTheme()
     Hooks.on("renderApplicationV2", (app, el) => {
       try {
+        if (el?.ownerDocument && el.ownerDocument !== globalThis.document) {
+          applyTheme(null, el.ownerDocument.documentElement);
+        }
         if (el?.matches?.(WIN_SEL)) {
           ensureWindowTheme(el);
           syncDefaultAppTheme(el, app);

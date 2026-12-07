@@ -1,0 +1,1 @@
+levels: ok | roughRest(6,5->used): 3 | uncHeal: 15 wake: true | lead: Lana | encScore: 38 Normal | macro: game.twod12.useItem("Smite");

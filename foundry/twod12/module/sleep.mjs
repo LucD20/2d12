@@ -50,7 +50,7 @@ export async function setExhausted(actor, n) {
         showIcon: 2,
         flags: { [F]: { counter: "exhausted", value: n, baseName: "Exhausted", rules } },
         description:
-          "<p>Speed reduced by the value (minimum 1); the value as a penalty on all Rolls; Mind Damage Threshold reduced by 4 times the value. Each Sleep reduces it by 2.</p>"
+          "<p>Speed reduced by the value (minimum 1); the value as a penalty on all Rolls; Resolve reduced by 4 times the value. Each Sleep reduces it by 2.</p>"
       }
     ]);
   }
@@ -88,7 +88,7 @@ export async function completeSleep(actor, { force = false, ask = false } = {}) 
   return true;
 }
 
-/** With Exhausted and the Mind Damage Threshold at 0: ask for a Mind Save now (or when it is due), then again every 12 hours. */
+/** With Exhausted and Resolve at 0: ask for a Mind Save now (or when it is due), then again every 12 hours. */
 async function checkExhaustSave(actor, changed = false) {
   const s = actor.system;
   if (!(s.exhausted > 0) || s.mdt > 0) { if (actor.getFlag(F, "exhaustSaveAt") != null) await actor.unsetFlag(F, "exhaustSaveAt"); return; }
@@ -96,8 +96,8 @@ async function checkExhaustSave(actor, changed = false) {
   if (due != null && now() < due && !changed) return;
   if (due != null && changed && now() < due) return;   // already asked; the next Save is on its timer
   await actor.setFlag(F, "exhaustSaveAt", now() + 12 * HOUR);
-  await post(actor, `<b>${esc(actor.name)}</b> is Exhausted ${s.exhausted} and its Mind Damage Threshold is 0: it must make a <b>Mind Save</b> @Check[mind|label:Mind Save].<br>
-    <b>Tier 1:</b> Unconscious, and a Sleep starts; it can't wake up while its Mind Damage Threshold is 0.<br>
+  await post(actor, `<b>${esc(actor.name)}</b> is Exhausted ${s.exhausted} and its Resolve is 0: it must make a <b>Mind Save</b> @Check[mind|label:Mind Save].<br>
+    <b>Tier 1:</b> Unconscious, and a Sleep starts; it can't wake up while its Resolve is 0.<br>
     <b>Tier 2:</b> Exhausted +1, and this Save again in 12 hours.<br>
     <b>Tier 3:</b> this Save again in 12 hours.`);
 }
@@ -176,11 +176,50 @@ export function wrapToggleStatus(proto) {
   return true;
 }
 
-/** The world clock moved: count the days without a Sleep, and the Mind Saves due. Only the active GM does this. */
+/** Pure (Ch. 4 Unconscious): remove ceil(pool / 3) damage per full hour while Unconscious and not Dying/Shattered (Nonlethal first). */
+export function unconsciousHourlyHeal(sys, elapsedSeconds) {
+  const hours = Math.floor(Math.max(0, Number(elapsedSeconds) || 0) / HOUR);
+  const pool = Math.max(0, Number(sys?.pool) || 0);
+  const d = {
+    bodyNonlethal: Math.max(0, Number(sys?.damage?.bodyNonlethal) || 0),
+    mindNonlethal: Math.max(0, Number(sys?.damage?.mindNonlethal) || 0),
+    bodyLethal: Math.max(0, Number(sys?.damage?.bodyLethal) || 0),
+    mindLethal: Math.max(0, Number(sys?.damage?.mindLethal) || 0)
+  };
+  const total0 = d.bodyNonlethal + d.mindNonlethal + d.bodyLethal + d.mindLethal;
+  if (!hours || !pool || !total0) return { hours, healed: 0, damage: d, wake: false };
+  let budget = hours * Math.ceil(pool / 3), healed = 0;
+  for (const k of ["bodyNonlethal", "mindNonlethal", "bodyLethal", "mindLethal"]) {
+    const take = Math.min(d[k], budget);
+    d[k] -= take; budget -= take; healed += take;
+  }
+  const rem = d.bodyNonlethal + d.mindNonlethal + d.bodyLethal + d.mindLethal;
+  return { hours, healed, damage: d, wake: total0 >= pool && rem < pool };
+}
+
+/** The world clock moved: count the days without a Sleep, hourly Unconscious recovery, and Mind Saves due. Active GM only. */
 async function onWorldTime(worldTime) {
-  if (!game.user?.isActiveGM || !trackingExhaustion()) return;
+  if (!game.user?.isActiveGM) return;
   for (const actor of game.actors?.filter?.(a => a.type === "character") ?? []) {
     try {
+      // Ch. 4 Unconscious: hourly rallyHeal recovery while Unconscious and not Dying nor Shattered
+      const st = actor.statuses;
+      if (st?.has?.("unconscious") && !st.has("dying") && !st.has("shattered")) {
+        const since = actor.getFlag(F, "unconsciousAt");
+        if (since == null) await actor.setFlag(F, "unconsciousAt", worldTime);
+        else {
+          const r = unconsciousHourlyHeal(actor.system, worldTime - since);
+          if (r.hours > 0) {
+            await actor.setFlag(F, "unconsciousAt", since + r.hours * HOUR);
+            if (r.healed > 0) {
+              await actor.update({ "system.damage": r.damage });
+              if (r.wake) await actor.toggleStatusEffect("unconscious", { active: false });
+              await post(actor, `<b>${esc(actor.name)}</b> recovers <b>${r.healed}</b> damage over ${r.hours} hour${r.hours === 1 ? "" : "s"} while Unconscious${r.wake ? " and wakes up" : ""}.`);
+            }
+          }
+        }
+      }
+      if (!trackingExhaustion()) continue;
       const last = actor.getFlag(F, "lastSleep");
       if (last == null) { await actor.setFlag(F, "lastSleep", worldTime); continue; }   // start counting from now
       const days = Math.floor((worldTime - last) / DAY), applied = Number(actor.getFlag(F, "awakeDays") ?? 0);

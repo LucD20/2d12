@@ -3,6 +3,7 @@
 // and any light source whose shape reaches it (inside its bright radius: Bright; inside its dim radius: Dim).
 // Darkness sources make a square Darkness. A creature bigger than one square is in the brightest light of its squares.
 import { homePos } from "./lean.mjs";
+import { sameLevel, levelOf } from "./levels.mjs";
 
 export const LIGHT = { bright: 2, dim: 1, dark: 0 };
 export const LIGHT_NAMES = { bright: "Bright", dim: "Dim", dark: "Darkness" };
@@ -84,10 +85,10 @@ const inside = (src, p) => {
   } catch (e) { return false; }
 };
 
-/** Bright, Dim or Darkness at a point on the canvas (pixels), respecting elevation-bounded Darkness Regions. */
-export function lightAt(p, elevation = 0) {
+/** Bright, Dim or Darkness at a point on the canvas (pixels), respecting elevation-bounded Darkness Regions and V14 Scene Levels. */
+export function lightAt(p, elevation = 0, level = null) {
   try {
-    for (const src of canvas.effects?.darknessSources ?? []) if (src?.active && inside(src, p)) return "dark";
+    for (const src of canvas.effects?.darknessSources ?? []) if (src?.active && sameLevel(src.object ?? src, level) && inside(src, p)) return "dark";
   } catch (e) { /* no darkness sources */ }
   // v0.0.681 (Lucas on v0.0.679: "GI off doesn't work for anyone [...] it makes all black"; the audit): the map and the rules agree. With the scene's
   // Global Illumination off, Foundry lights nothing but the light sources, so by the rules the scene's own light is Darkness too (was: GI was never read)
@@ -97,6 +98,7 @@ export function lightAt(p, elevation = 0) {
     const global = canvas.environment?.globalLightSource;
     for (const src of canvas.effects?.lightSources ?? []) {
       if (!src?.active || src === global || src.constructor?.name === "GlobalLightSource") continue;
+      if (!sameLevel(src.object ?? src, level)) continue;
       if (!inside(src, p)) continue;
       const d = Math.hypot(p.x - (src.data?.x ?? src.x ?? 0), p.y - (src.data?.y ?? src.y ?? 0));
       const bright = Math.abs(src.data?.bright ?? 0), dim = Math.abs(src.data?.dim ?? 0);
@@ -118,12 +120,13 @@ export function tokenSquares(token) {
   return out;
 }
 
-/** The light a creature is in: the brightest of its squares, at its elevation. */
+/** The light a creature is in: the brightest of its squares, at its elevation and Scene Level. */
 export function tokenLight(token) {
   let best = "dark";
   const elev = Number((token?.document ?? token)?.elevation) || 0;
+  const lv = levelOf(token);
   for (const p of tokenSquares(token)) {
-    const l = lightAt(p, elev);
+    const l = lightAt(p, elev, lv);
     if (LIGHT[l] > LIGHT[best]) best = l;
     if (best === "bright") break;
   }

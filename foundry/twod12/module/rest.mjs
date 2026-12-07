@@ -37,7 +37,32 @@ export async function completeRest(actor) {
   return true;
 }
 
-/** The recovery button: pick a Sleep or a Rest (v0.0.582: the Breather is deleted, magic decision 56; a Sleep removes Nonlethal damage). */
+/** Pure: rallyUsed after a Rough Rest (Ch. 4: Rally Points return up to floor(max / 2), never lowered if already above half). */
+export function roughRestRallyUsed(rallyMax, rallyUsed) {
+  const max = Math.max(0, Math.trunc(Number(rallyMax) || 0));
+  const used = Math.max(0, Math.min(max, Math.trunc(Number(rallyUsed) || 0)));
+  const targetLeft = Math.floor(max / 2);
+  return Math.min(used, Math.max(0, max - targetLeft));
+}
+
+export async function completeRoughRest(actor) {
+  const s = actor.system;
+  const ok = await pickConfirm({ title: `Rough Rest: ${actor.name}`, name: "Rough Rest", sub: "24 hours, undisturbed", icon: "fa-tent", confirm: "Rough Rest",
+    text: "A Rough Rest is 24 undisturbed hours outside a safe place (includes a Sleep). Remove all damage, restore Rally Points up to half your maximum (rounded down), keep all Wounds, and clear party Momentum. Complete the Rough Rest?" });
+  if (!ok) return false;
+  const maxR = Number(s.rallyMax) || 0, prevUsed = Number(s.rallyUsed) || 0, nextUsed = roughRestRallyUsed(maxR, prevUsed);
+  await actor.update({ "system.damage": { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }, "system.rallyUsed": nextUsed });
+  try { const { momentumEvent, momentumRequest } = await import("./escalation.mjs"); if (game.user.isGM) await momentumEvent({ rest: true }, "the party took a rough Rest"); else momentumRequest({ rest: true }, "the party took a rough Rest"); } catch (e) { /* no setting */ }
+  const slept = await sleepEffects(actor);
+  const left = Math.max(0, maxR - nextUsed);
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: sysCard({ title: "Rough Rest", lead: `${esc(actor.name)} completes a Rough Rest`, text: `All damage is removed, Rally Points are at <b>${left} / ${maxR}</b> (up to half), Wounds remain, and Daily Actions are renewed (includes a Sleep)${slept.before ? `; Exhausted goes from ${slept.before} to ${slept.after}` : ""}.` })
+  });
+  return true;
+}
+
+/** The recovery button: pick a Sleep, Rough Rest, or Rest (Ch. 4). */
 export async function chooseRecovery(actor) {
   const last = actor.getFlag("twod12", "lastSleep"), exh = Number(actor.system.exhausted ?? 0);
   const st = { k: null };
@@ -51,6 +76,7 @@ export async function chooseRecovery(actor) {
         { title: "", html: `<div class="cw-attr">${pwStepHtml("exhausted", setTo, "Exhausted")}</div>` },
         { title: "", choiceKey: "how", choices: [
           { k: "sleep", l: "Sleep", sub: "Remove all Nonlethal damage · renew Daily Actions · Exhausted −2 (max once per 16h)", tag: "8 hours", icon: "fa-moon" },
+          { k: "rough", l: "Rough Rest", sub: "Clear all damage, Rally Points up to half, keep Wounds (includes Sleep)", tag: "24 hours", icon: "fa-tent" },
           { k: "rest", l: "Rest", sub: "Clear all damage, restore Rally Points, roll Wounds (includes Sleep)", tag: "24 hours", icon: "fa-campground" },
           { k: "none", l: "Only update Exhausted", sub: "Apply the Exhausted value above without resting", tag: "Save", icon: "fa-check" }
         ] }
@@ -62,6 +88,7 @@ export async function chooseRecovery(actor) {
   });
   if (pick && setTo !== exh) await setExhausted(actor, setTo);
   if (pick === "sleep") return completeSleep(actor);
+  if (pick === "rough") return completeRoughRest(actor);
   if (pick === "rest") return completeRest(actor);
   return false;
 }
