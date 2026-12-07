@@ -10,6 +10,7 @@
 import { TWOD12 } from "./config.mjs";
 import { renderTokenPings } from "./triggerfx.mjs";
 import { playRollCue } from "./rollaudio.mjs";
+import { trace } from "./trace.mjs";
 
 const F = "twod12";
 const SOCKET = "system.twod12";
@@ -233,22 +234,47 @@ function revealMessage(messageId) {
   } catch (e) { /* no DOM */ }
 }
 
+/** Locate the active Dice So Nice box/renderer object across v5 and v6. */
+function dsnBox() {
+  const d3 = globalThis.game?.dice3d;
+  if (!d3) return null;
+  if (d3.box) return d3.box;
+  if (d3.diceBox) return d3.diceBox;
+  if (d3._box) return d3._box;
+  for (const k of Object.keys(d3)) {
+    const v = d3[k];
+    if (v && typeof v === "object" && (v.scene || v.diceList || v.camera)) return v;
+  }
+  return null;
+}
+
 /** Collect active/resting Dice So Nice 3D die meshes across DSN v5 and v6 internals. */
 function allDiceMeshes() {
   const out = [];
   const seen = new Set();
   const add = (m) => { if (m && typeof m === "object" && !seen.has(m)) { seen.add(m); out.push(m); } };
-  const box = game.dice3d?.box;
-  for (const list of [box?.diceList, box?.meshList, box?.dice, box?.meshes, game.dice3d?.diceList]) {
-    if (Array.isArray(list)) for (const m of list) add(m?.mesh ?? m?.dicemesh ?? m);
+  const addIter = (col) => {
+    if (!col) return;
+    if (Array.isArray(col) || col instanceof Set) { for (const m of col) add(m?.mesh ?? m?.dicemesh ?? m); }
+    else if (col instanceof Map) { for (const m of col.values()) add(m?.mesh ?? m?.dicemesh ?? m); }
+  };
+  const d3 = globalThis.game?.dice3d;
+  const box = dsnBox();
+  for (const col of [box?.diceList, box?.meshList, box?.dice, box?.meshes, box?.activeDice, box?.rollingDice, box?.settledDice, d3?.diceList]) {
+    addIter(col);
   }
-  if (!out.length && Array.isArray(box?.scene?.children)) {
-    for (const ch of box.scene.children) {
-      if (!ch || ch.isLight || ch.isCamera || ch.type === "AmbientLight" || ch.type === "DirectionalLight" || ch.type === "PointLight") continue;
-      if (ch.diceObject || ch.result != null || ch.resultReason != null || ch.dsnDie || ch.userData?.result != null || (ch.isMesh && ch.geometry?.type !== "PlaneGeometry")) {
+  if (!out.length && box?.scene) {
+    const visit = (ch) => {
+      if (!ch || ch.isLight || ch.isCamera || ch.visible === false) return;
+      if (/Light$|Camera$|Plane/i.test(ch.type ?? "")) return;
+      const gType = ch.geometry?.type ?? "";
+      if (ch.diceObject || ch.result != null || ch.resultReason != null || ch.dsnDie || ch.userData?.result != null
+        || (ch.isMesh && gType && !/Plane|Sky/i.test(gType) && !ch.material?.isShadowMaterial)) {
         add(ch);
       }
-    }
+    };
+    if (typeof box.scene.traverse === "function") box.scene.traverse(visit);
+    else if (Array.isArray(box.scene.children)) for (const ch of box.scene.children) visit(ch);
   }
   return out;
 }
@@ -262,7 +288,7 @@ function projectMeshToScreen(mesh) {
       const pos = game.dice3d.getScreenPosition(mesh);
       if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y)) return { x: pos.x, y: pos.y };
     }
-    const box = game.dice3d?.box;
+    const box = dsnBox();
     const cam = box?.camera;
     const canvas = box?.renderer?.domElement ?? document.querySelector("#dice-box-canvas, canvas.dice-so-nice");
     if (!mesh?.position || !cam || !canvas) return null;
@@ -531,6 +557,8 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
         }
       }
     }
+    const box = dsnBox();
+    trace("rollanim", { op: "fallbackCenter", face: expectedFace, meshes: list.length, hasGetPos: typeof globalThis.game?.dice3d?.getScreenPosition === "function", d3Keys: Object.keys(globalThis.game?.dice3d ?? {}).slice(0, 12).join(","), boxKeys: Object.keys(box ?? {}).slice(0, 12).join(",") });
     return centerFallbackPoint();
   }
 

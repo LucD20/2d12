@@ -451,7 +451,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       }
       if (src.kind) {
         ctx.attrVal = Number(src.mod) || 0;   // [Mod]: the Modifier used on the roll
-        ctx.mod = src.kind === "attribute" ? ctx.attrVal : (src.attrKey || ["class", "role"].includes(actor.system?.modSource) ? src.mod : null);   // pack MOD: a class value has no Attribute
+        ctx.mod = src.kind === "attribute" ? ctx.attrVal : (src.attrKey || ["class", "role", "typed"].includes(actor.system?.modSource) ? src.mod : null);   // pack MOD: a class/NPC value has no Attribute
         ctx.attrMode = src.attrMode;
       }
     }

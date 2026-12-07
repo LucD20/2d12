@@ -547,7 +547,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const wornName = s.armorItemId ? s.armorLabel : "";
         const speedNow = s.moveSpeed ?? s.speed ?? 0, speedRef = s.speed === undefined ? speedNow : applySpeedMods(a, s.speed, { baseOnly: true });
         const pw = s.powerAttribute ?? s.magicAttribute;
-        const vals = s.modSource === "class" || s.modSource === "role", from = k => (vals ? (npc ? "its role" : "your class") : TWOD12.attributes[k]);   // pack MOD
+        const vals = s.modSource === "class" || s.modSource === "role" || s.modSource === "typed", from = k => (vals ? (npc ? "its role" : "your class") : TWOD12.attributes[k]);   // pack MOD
         const modTile = (label, attr, mod, tip) => ({ label, value: attr || vals ? sgnTxt(mod) : "\u2014", tip: attr || vals ? tip : "" });
         return [
           { key: "defs", title: "Defenses", cols: 2, tiles: [

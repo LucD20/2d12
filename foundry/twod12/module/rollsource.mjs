@@ -11,14 +11,14 @@ export function rollSource(s, it, pref = "") {   // pref (v0.0.520, B2-046): the
   const src = rollSourceOf(s, it, pref);
   // v0.0.426 (the audit): a Structure card writes its [Mod] where it counts (cardgen keeps it), so nothing is added by the kind of roll; an NPC's
   // damage is written whole (the Bestiary; actions.mjs rollDamage adds nothing for an NPC), so its roll dialog and card show no Modifier either
-  return (it?.structure || s?.modSource === "role") && src.kind ? { ...src, attrMode: "none" } : src;
+  return (it?.structure || s?.modSource === "role" || s?.modSource === "typed") && src.kind ? { ...src, attrMode: "none" } : src;
 }
 function rollSourceOf(s, it, pref = "") {
   const traits = it?.traits ?? new Set(), has = k => traits.has?.(k) ?? false;
   const ca = checkAttr(it, s?.attributes ?? null, pref);
   const L = k => TWOD12.attributes[k] ?? "?";
-  // v0.0.305 (pack MOD): a class's or a role's Modifiers come from no Attribute (modSource "class" / "role"): no attrKey, so "Body Rolls" don't reach them.
-  const vals = s?.modSource === "class" || s?.modSource === "role";
+  // v0.0.305 (pack MOD): a class's, role's or typed NPC's Modifiers come from no Attribute: no attrKey, so "Body Rolls" don't reach them.
+  const vals = s?.modSource === "class" || s?.modSource === "role" || s?.modSource === "typed";
   const pAttr = s?.powerAttribute ?? s?.magicAttribute ?? "";
   const pick = (key, mod) => vals ? { attrKey: "", mod: Number(mod) || 0, tail: "" } : { attrKey: key ?? "", mod: key ? mod : 0, tail: ` • ${L(key)}` };
   if (has("signature")) { const x = pick(s.signatureAttribute, s.signatureMod); return { kind: "signature", attrKey: x.attrKey, mod: x.mod, label: `Signature Modifier${x.tail}`, chip: "Signature Modifier", attrMode: "none", from: s.signatureFrom === "power" ? "power" : "weapon" }; }
