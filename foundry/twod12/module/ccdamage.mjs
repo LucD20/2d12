@@ -140,11 +140,14 @@ export function mergeDamage(old, add) {
 async function writeInto(msg, state, rolls = [], { replace = false, keepRolls = false } = {}) {
   const prev = replace ? null : msg.getFlag(F, "ccDmg"), old = Array.isArray(prev?.rows) && Array.isArray(prev?.groups) ? prev : null;
   const s = mergeDamage(old, { ...state, srcId: msg.id });
-  try { if (game.dice3d && rolls.length) await Promise.all(rolls.map(r => game.dice3d.showForRoll(r, game.user, true))); } catch (e) { console.warn("twod12 | Dice So Nice", e); }
   const cc = msg.getFlag(F, "cc"), next = { ...cc, dmg: dmgModel(s) }, first = s.groups[0];
   const keep = (msg.rolls ?? []).map(r => JSON.stringify(r.toJSON ? r.toJSON() : r)), added = rolls.map(r => JSON.stringify(r.toJSON ? r.toJSON() : r));
   await msg.update({ content: CC.replaceCard(msg.content, cc, next), rolls: replace && !keepRolls ? added : [...keep, ...added], [`flags.${F}.ccDmg`]: s, [`flags.${F}.cc`]: next,
     [`flags.${F}.damage`]: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl })) });
+  // Dice So Nice v6 animates newly added rolls automatically on updateChatMessage; wait for that single throw to finish
+  if (game.dice3d && rolls.length && typeof game.dice3d.waitFor3DAnimationByMessageID === "function") {
+    try { await game.dice3d.waitFor3DAnimationByMessageID(msg.id); } catch (e) { /* no DSN */ }
+  }
   return msg;
 }
 /** Is this message a card holding its own damage (pack ONE) rather than a damage message? */

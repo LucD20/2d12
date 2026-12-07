@@ -949,7 +949,9 @@ async function writeOnCard(msg, row, rolls = []) {
   try {
     const roll = [...(msg.rolls ?? []), ...rolls].map(r => (typeof r === "string" ? r : JSON.stringify(r)));
     await msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.cc": m, rolls: roll });
-    for (const r of rolls) { try { await game.dice3d?.showForRoll?.(r, game.user, true); } catch (e) { /* no Dice So Nice */ } }
+    if (game.dice3d && rolls.length && typeof game.dice3d.waitFor3DAnimationByMessageID === "function") {
+      try { await game.dice3d.waitFor3DAnimationByMessageID(msg.id); } catch (e) { /* no Dice So Nice */ }
+    }
     return true;
   } catch (e) { console.warn("twod12 | Shake Off on its card", e); return false; }
 }

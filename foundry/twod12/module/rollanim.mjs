@@ -233,14 +233,42 @@ function revealMessage(messageId) {
   } catch (e) { /* no DOM */ }
 }
 
+/** Collect active/resting Dice So Nice 3D die meshes across DSN v5 and v6 internals. */
+function allDiceMeshes() {
+  const out = [];
+  const seen = new Set();
+  const add = (m) => { if (m && typeof m === "object" && !seen.has(m)) { seen.add(m); out.push(m); } };
+  const box = game.dice3d?.box;
+  for (const list of [box?.diceList, box?.meshList, box?.dice, box?.meshes, game.dice3d?.diceList]) {
+    if (Array.isArray(list)) for (const m of list) add(m?.mesh ?? m?.dicemesh ?? m);
+  }
+  if (!out.length && Array.isArray(box?.scene?.children)) {
+    for (const ch of box.scene.children) {
+      if (!ch || ch.isLight || ch.isCamera || ch.type === "AmbientLight" || ch.type === "DirectionalLight" || ch.type === "PointLight") continue;
+      if (ch.diceObject || ch.result != null || ch.resultReason != null || ch.dsnDie || ch.userData?.result != null || (ch.isMesh && ch.geometry?.type !== "PlaneGeometry")) {
+        add(ch);
+      }
+    }
+  }
+  return out;
+}
+
 /** Project a Dice So Nice 3D mesh's world position into viewport pixel coordinates. */
 function projectMeshToScreen(mesh) {
   try {
+    if (!mesh) return null;
+    // Official Dice So Nice v6 API: returns { x, y } in CSS viewport pixels
+    if (typeof game.dice3d?.getScreenPosition === "function") {
+      const pos = game.dice3d.getScreenPosition(mesh);
+      if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y)) return { x: pos.x, y: pos.y };
+    }
     const box = game.dice3d?.box;
     const cam = box?.camera;
     const canvas = box?.renderer?.domElement ?? document.querySelector("#dice-box-canvas, canvas.dice-so-nice");
     if (!mesh?.position || !cam || !canvas) return null;
-    const v = mesh.position.clone().project(cam);
+    if (typeof cam.updateMatrixWorld === "function") cam.updateMatrixWorld();
+    const v = typeof mesh.getWorldPosition === "function" ? mesh.getWorldPosition(mesh.position.clone()) : mesh.position.clone();
+    v.project(cam);
     const rect = canvas.getBoundingClientRect();
     const x = rect.left + (v.x * 0.5 + 0.5) * rect.width;
     const y = rect.top + (-v.y * 0.5 + 0.5) * rect.height;
@@ -253,7 +281,7 @@ function projectMeshToScreen(mesh) {
 
 /** Read the rolled face value of a Dice So Nice die mesh, if available. */
 function meshFaceValue(mesh) {
-  const candidates = [mesh?.resultReason, mesh?.result?.value, mesh?.result, mesh?.dices?.result, mesh?.userData?.result];
+  const candidates = [mesh?.resultReason, mesh?.result?.value, mesh?.result, mesh?.dices?.result, mesh?.userData?.result, mesh?.dsnDie?.result, mesh?.diceObject?.result];
   for (const v of candidates) {
     const n = Number(v);
     if (Number.isFinite(n) && n > 0) return n;
@@ -478,15 +506,14 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
 
   // Snapshot meshes already on the table before this throw so we only track this roll's dice
   const preExistingMeshes = new WeakSet();
-  const initialList = game.dice3d?.box?.diceList;
-  if (waitForDsn && Array.isArray(initialList)) {
-    for (const m of initialList) if (m) preExistingMeshes.add(m);
+  if (waitForDsn) {
+    for (const m of allDiceMeshes()) preExistingMeshes.add(m);
   }
   const claimedMeshes = new WeakSet();
 
   function findRestingMesh(expectedFace) {
-    const list = game.dice3d?.box?.diceList;
-    if (!Array.isArray(list) || !list.length) return centerFallbackPoint();
+    const list = allDiceMeshes().reverse();
+    if (!list.length) return centerFallbackPoint();
     const passes = [
       m => !preExistingMeshes.has(m) && meshFaceValue(m) === expectedFace,
       m => meshFaceValue(m) === expectedFace,
@@ -574,8 +601,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
         let threwWave = false;
         if (run.sequentialExplode && waitForDsn && !run.skip && globalThis.game?.dice3d?.showForRoll) {
           try {
-            const listNow = game.dice3d?.box?.diceList;
-            if (Array.isArray(listNow)) for (const m of listNow) if (m) preExistingMeshes.add(m);
+            for (const m of allDiceMeshes()) preExistingMeshes.add(m);
             const DieTerm = foundry.dice?.terms?.Die;
             if (DieTerm && typeof Roll?.fromTerms === "function") {
               const dt = new DieTerm({ faces: 12, number: 1, results: [{ result: faces[k], active: true }] });
@@ -801,15 +827,14 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
   layer.appendChild(anchor);
 
   const preExistingMeshes = new WeakSet();
-  const initialList = game.dice3d?.box?.diceList;
-  if (waitForDsn && Array.isArray(initialList)) {
-    for (const m of initialList) if (m) preExistingMeshes.add(m);
+  if (waitForDsn) {
+    for (const m of allDiceMeshes()) preExistingMeshes.add(m);
   }
   const claimedMeshes = new WeakSet();
 
   function findResting(expectedFace) {
-    const list = game.dice3d?.box?.diceList;
-    if (!Array.isArray(list) || !list.length) return centerFallbackPoint();
+    const list = allDiceMeshes().reverse();
+    if (!list.length) return centerFallbackPoint();
     const passes = [
       m => !preExistingMeshes.has(m) && meshFaceValue(m) === expectedFace,
       m => meshFaceValue(m) === expectedFace,
