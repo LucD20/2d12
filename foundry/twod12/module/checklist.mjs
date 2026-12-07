@@ -6,6 +6,7 @@
 // happened and keeps the console's errors seen since the test was shown, and the version: the diagnostic Claude can't get without Foundry.
 // Shift+K shows or hides the bar.
 import { esc } from "./util.mjs";
+import { debugSnapshot } from "./trace.mjs";
 const F = "twod12";
 const ITEM = /^###\s+(\S+)\s+·\s+(v[\d.]+)\s+·\s+(.+?)\s*$/;
 
@@ -114,6 +115,7 @@ export function reportText(list, res, o = {}) {
     if (r.note) out.push(`  note: ${r.note}`);
     if (r.ver && r.ver !== o.version) out.push(`  answered on v${r.ver}`);
     for (const e of r.errors ?? []) out.push(`  console: ${e.t}`);
+    if (r.snapshot) { out.push("  snapshot:"); for (const ln of String(r.snapshot).split("\n")) out.push(`    ${ln}`); }
   }
   const ids = k => all.filter(x => stateOf(x, res) === k).map(x => x.id);
   if (c.open) out.push("", `OPEN: ${ids("open").join(", ")}`);
@@ -198,9 +200,12 @@ async function answer(id, r, note = "") {
   const res = { ...results() };
   if (!r) delete res[id];
   else {
-    let errors = [];
-    if (r === "fail") { errors = errs.filter(e => e.at >= shownAt); if (!errors.length) errors = errs.slice(-3); errors = errors.slice(-8).map(e => ({ t: e.t })); }
-    res[id] = { r, rev: it.rev ?? 1, note: String(note ?? "").trim(), ver: game.system.version, at: Date.now(), ...(errors.length ? { errors } : {}) };
+    let errors = [], snapshot = "";
+    if (r === "fail") {
+      errors = errs.filter(e => e.at >= shownAt); if (!errors.length) errors = errs.slice(-3); errors = errors.slice(-8).map(e => ({ t: e.t }));
+      snapshot = debugSnapshot({ limit: 35 });
+    }
+    res[id] = { r, rev: it.rev ?? 1, note: String(note ?? "").trim(), ver: game.system.version, at: Date.now(), ...(errors.length ? { errors } : {}), ...(snapshot ? { snapshot } : {}) };
   }
   await game.settings.set(F, "testResults", res);
 }

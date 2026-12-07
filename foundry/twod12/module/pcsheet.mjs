@@ -2,7 +2,8 @@
 // pcModel(sheet, ctx) reads the actor and the context the sheet already built (_sheetModel: granted tickets, conditions, effects, gear) and returns
 // the template's `pc` object. The pure rules (sections, Defenses, Save DCs, Down state...) are in sheetmodel.mjs (tests t212).
 import { assessLines } from "./assess.mjs";
-import { skillsModel, skillsHtml, skillEditLock } from "./skillstab.mjs";
+import { skillsModel, skillsHtml, skillEditLock, pointsSpent, skillPoints } from "./skillstab.mjs";
+const isFists = w => w?.getFlag?.("twod12", "basic") === "fists" || (w?.system?.traits?.has?.("barehanded") && String(w?.name ?? "").trim().toLowerCase() === "fists");
 import { nbModel, nbFormHtml, nbAssessHtml, nbPreviewHtml } from "./npcbuildertab.mjs";   // v0.0.665: the NPC Builder remade   // v0.0.662 (the sheets pass, item 3): the Skills tab   // v0.0.655: the stat block's Assess and Common knowledge lines
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
@@ -523,7 +524,7 @@ export async function pcModel(sheet, ctx) {
 
   // ---- Mastery tab
   const mastery = (masteryRows(a) ?? []).map(m => {
-    const owned = a.itemTypes.weapon.filter(w => !w.system?.traits?.has?.("barehanded") && groupOf(w).toLowerCase() === m.name.toLowerCase());
+    const owned = a.itemTypes.weapon.filter(w => !isFists(w) && groupOf(w).toLowerCase() === m.name.toLowerCase());
     // v0.0.412 (book, Mastery): the unlocks at 10 (the Technique), 20, 30, 45 and 60
     const marks = [[TECHNIQUE_AT, "Technique"], [20, ""], [30, ""], [45, ""], [60, ""]].map(([v, t]) => ({ at: Math.round((v / 60) * 1000) / 10, l: `${v}${t ? ` ${t}` : ""}`, t: `${v}: ${t || "to be decided"}` }));
     const nextV = [TECHNIQUE_AT, 20, 30, 45, 60].find(v => v > m.value) ?? 60;
@@ -566,7 +567,8 @@ export async function pcModel(sheet, ctx) {
 /** The hand tiles' menu applied: Regrip (1 AP), Release (0 AP), Interact (1 AP: draw, pick up, stow). Says it in the chat (sysLine). */
 /** v0.0.662 (the sheets pass, item 3): the Skills tab (skillstab.mjs): the Skill Talents' cards (Talents of the group Skill) and the lock on Edit. */
 async function skillsTab(sheet, a) {
-  const lock = skillEditLock({ gm: !!game.user?.isGM, hasClass: !!a.itemTypes.class?.length, stage: a.system.stage, rested: !!a.getFlag?.("twod12", "restSwap") });
+  const unspent = pointsSpent(a.system) < skillPoints(a.system.level);
+  const lock = skillEditLock({ gm: !!game.user?.isGM, hasClass: !!a.itemTypes.class?.length, stage: a.system.stage, rested: !!a.getFlag?.("twod12", "restSwap"), unspent });
   if (lock) sheet._skillsEdit = false;
   // v0.0.673 (Lucas's checklist on v0.0.672: "The skill talent should be collapsed by default"): each Skill Talent a row (the Build tab's), its card
   // opened under it with a click (toggleCard; the sheet remembers it open)
@@ -648,7 +650,7 @@ export async function npcBuilderTab(a, ck = "") {
 
 /** The Loot tab: the NPC's items (flavor and loot). */
 export function lootRows(a) {
-  return [...(a.itemTypes.weapon ?? []), ...(a.itemTypes.armor ?? []), ...(a.itemTypes.gear ?? [])].filter(i => !i.system?.traits?.has?.("barehanded"))
+  return [...(a.itemTypes.weapon ?? []), ...(a.itemTypes.armor ?? []), ...(a.itemTypes.gear ?? [])].filter(i => !isFists(i))
     .map(i => ({ id: i.id, name: i.name, qty: i.type === "gear" ? (Number(i.system.quantity) || 1) : 1, note: i.type === "gear" ? (i.system.cost ? `${i.system.cost} each` : "") : "flavor" }));
 }
 

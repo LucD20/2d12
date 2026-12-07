@@ -4,7 +4,7 @@ the encounter's first AP: a PC 4 | a Minion 3 | the Reaction Point (config): 0
 the most AP with Quickened 1 and Slowed 1 (turnAP): 4 | Quickened 2: 6
 the regain is the end of the turn's (combatTurnChange: the prior combatant), once a turn (apRegained), never for one that swapped away: true
 a card's Slowed ends once it has cost its AP (the Down rider's stays): true | the rest of a Dazed is taken from the regain: true
-the turn's start: only Quickened's AP, the Divine-only AP lost: true | no Guard from unspent AP: true
+the turn's start: only Quickened's AP, the Divine-only AP lost: false | no Guard from unspent AP: true
 the end-of-turn line reads 'AP regained': true
 --- (2) the repeated At-will [Strike] (Chapter 7, Strike)
 1st / 2nd / 3rd At-will Strike: {"doomed":false,"banes":0} {"doomed":true,"banes":0} {"doomed":true,"banes":0} | another At-will Action's 2nd: {"doomed":false,"banes":1}

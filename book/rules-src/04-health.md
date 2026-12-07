@@ -43,8 +43,8 @@ A Nonlethal Action can deal Lethal damage by taking a Bane, and any other Action
 When your total damage equals or goes above your Health Pool, you are **Down**. Follow these steps in order:
 
 1. **Nonlethal damage ≥ 50% of your Health Pool:** you fall **Unconscious**.
-2. **Some Nonlethal damage, but under 50%, and the damage that took you Down was Nonlethal:** choose to fall **Unconscious** or keep fighting as **Desperate**.
-3. **Otherwise** (no Nonlethal damage, or a Lethal blow took you Down): check your **Dominant Damage** and become **Dying** or **Shattered**.
+2. **Some Nonlethal damage, but under 50%, and the damage that took you Down was Nonlethal** (no Lethal component in that blow): choose to fall **Unconscious** or keep fighting as **Desperate**.
+3. **Otherwise** (no Nonlethal damage, or any Lethal component took you Down): check your **Dominant Damage** and become **Dying** or **Shattered**.
 
 ### Getting Back Up
 

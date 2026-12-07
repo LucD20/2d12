@@ -199,7 +199,9 @@ Hooks.once("init", () => {
     time: s => moveClock(Number(s) || 0),
     tokenIcons: t => import("./tokenfx.mjs").then(m => m.tokenIconsInfo(t)),   // v0.0.628: what is drawn on the selected token's icons
     newCharacter: () => import("./createwin.mjs").then(m => m.openCreateWindow()),   // v0.0.664: the character creation window
-    exhausted: (delta = 1, actor = canvas.tokens?.controlled[0]?.actor ?? game.user.character) => bumpExhausted(actor, Number(delta) || 0)
+    exhausted: (delta = 1, actor = canvas.tokens?.controlled[0]?.actor ?? game.user.character) => bumpExhausted(actor, Number(delta) || 0),
+    trace: (tag, data) => import("./trace.mjs").then(m => m.trace(tag, data)),
+    debugSnapshot: opts => import("./trace.mjs").then(m => m.debugSnapshot(opts))
   };
   for (const g of GROUPS)
     game.settings.register("twod12", `group_${g.key}`, {
@@ -228,7 +230,7 @@ Hooks.once("init", () => {
     scope: "world",
     config: true,
     type: Boolean,
-    default: false
+    default: true
   });
   game.settings.register("twod12", "regionSnapCorners", { name: "Snap hand-drawn Regions to grid", hint: "Snaps new Regions to whole squares: circles convert to 2d12 Emanations/Bursts; rectangles and polygons snap corners to the grid.", scope: "world", config: true, type: Boolean, default: true });
   // v0.0.616 (Lucas, checklist v0.0.615 save-rollall-mods, image 1: "a wall problem, for non-grid aware walls"): how far in a target's corners are

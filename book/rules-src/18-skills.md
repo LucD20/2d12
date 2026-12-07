@@ -68,7 +68,7 @@ The GM sets the DC of a skill Check by the situation, never by the party's level
 
 ### Routine
 
-When **11 + your total is at least the DC**, and nothing threatens you and no time is pressing, you do it **without rolling**: a plain yes, a Tier 2 whose only cost is the time it takes, and never a Tier 3. Count your Boons and Banes in the total; a Doomed Check is never Routine. You can roll instead, for the chance of a Tier 3 and the risk of a Tier 1. **A Skill Talent's Check is always rolled.**
+When **11 + your total is at least the DC**, and nothing threatens you and no time is pressing, you do it **without rolling**: a plain yes, a Tier 2 whose only cost is the time it takes, and never a Tier 3. Count your Boons and Banes in the total; a Doomed Check is never Routine, and Favored doesn't change the Routine threshold (though it makes rolling safer). A [[The Lead Check|Lead Check]] can be taken as Routine when the leading PC meets the threshold. You can roll instead, for the chance of a Tier 3 and the risk of a Tier 1. **A Skill Talent's Check is always rolled.**
 
 > [!example]
 > Mark picks a lock with Craft: Mind +1 and 2 Craft points, a total of +3. The lock is normal, DC 13, and 11 + 3 is 14: with nobody coming, it opens without a roll. With guards on the stairs, he rolls.

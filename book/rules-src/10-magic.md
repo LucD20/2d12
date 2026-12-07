@@ -49,7 +49,7 @@ A spell with the **Innate** trait can be used without its ranks. It still counts
 
 A spell follows the rules for [Ranged] Actions (Doomed while [[Engaged]], the Prone target's Bane) only when its card has the Ranged trait. A spell without Ranged or Melee is used freely while you are Engaged. Neither needs a weapon.
 
-**Range bands.** A spell meant to reach far prints its Distance in three numbers, as a ranged weapon does: **Distance: 6 / 12 / 18 sq.** is a normal range of 6, a far range of 12 (1 Bane) and a maximum range of 18 (2 Banes) (see [[Weapon Range]]). A spell that prints one number has only a normal range. The bands matter only on a [Ranged] spell; on a [Ranged] Save spell they change the DC as a weapon's would. [[Overcast|Carry]] adds 2 squares to each band.
+**Range bands.** A spell meant to reach far prints its Distance in three numbers, as a ranged weapon does: **Distance: 6 / 12 / 18 sq.** is a normal range of 6, a far range of 12 (1 Bane) and a maximum range of 18 (2 Banes) (see [[Weapon Range]]). A spell that prints one number has only a normal range. The bands matter only on a [Ranged] spell; on a [Ranged] Save spell, those Banes become Boons on the target's Save (1 Boon at far range, 2 Boons at maximum range). [[Overcast|Carry]] adds 2 squares to each band.
 
 ## Surge
 

@@ -2,12 +2,21 @@
 import { rollSource } from "./rollsource.mjs";
 import { TWOD12, categoryText, traitPicker, npcDamage } from "./config.mjs";
 import { npcSuggest } from "./npcbudget.mjs";
-/** v0.0.407 (the Bestiary, the turn budget): the Builder's suggestion for an NPC's Action (Stage 0: its points and damage; later Stages: pack R's averages). */
+const CH14_BASIC = {
+  minion: { low: "1d8 / 1d10", medium: "1d10 / 1 + 1d12", high: "1 + 1d12 / 4 + 1d12" },
+  grunt: { low: "1d8 / 1d10", medium: "1d10 / 1 + 1d12", high: "1 + 1d12 / 4 + 1d12" },
+  standard: { low: "1d10! / 4 + 1d12!", medium: "1 + 1d10! / 7 + 1d12!", high: "4 + 1d10! / 10 + 1d12!" },
+  elite: { low: "1d10! / 4 + 1d12!", medium: "1 + 1d10! / 7 + 1d12!", high: "4 + 1d10! / 10 + 1d12!" }
+};
+/** v0.0.701 (Ch. 14 rank defaults): suggested NPC Action damage (Low / Moderate / High). */
 export function npcActionSuggest(npc, s) {
   const rank = TWOD12.npcRoles[npc?.role] ? npc.role : "standard";
   if ((Number(npc?.stage) || 0) > 0) return npcDamage(rank, s.basicRating || "medium", npc.level).join(" / ");
+  const raw = s.basicAttack ? (s.basicRating || "medium") : ({ low: "low", moderate: "medium", high: "high" }[npc?.damageRating] || "medium");
+  const band = raw === "low" || raw === "extremeLow" ? "low" : (raw === "high" || raw === "extreme" ? "high" : "medium");
+  if (s.basicAttack) return `${CH14_BASIC[rank][band]} (${band === "medium" ? "Moderate" : band === "low" ? "Low" : "High"})`;
   const ap = Math.max(1, ...(s.versions ?? []).map(v => Number(v.ap) || 0)), d = Number(String(s.distance ?? "").match(/\d+/)?.[0] ?? 0);
-  return npcSuggest({ rank, rating: s.basicAttack ? (s.basicRating || "medium") : ({ low: "low", moderate: "medium", high: "high" }[npc?.damageRating] || "medium"), ap, freq: s.basicAttack ? "atwill" : s.frequency, basic: !!s.basicAttack, ranged: d > 2 || [...(s.traits ?? [])].includes("ranged") }).text;
+  return npcSuggest({ rank, rating: band, ap, freq: s.frequency, basic: false, ranged: d > 2 || [...(s.traits ?? [])].includes("ranged") }).text;
 }
 import { versionRow } from "./actions.mjs";
 import { versionStats, fmt } from "./calc.mjs";

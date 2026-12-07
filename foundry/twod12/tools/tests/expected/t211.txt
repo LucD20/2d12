@@ -42,7 +42,7 @@ parsed: {"resist":{"Fi":5},"weak":{"Ho":2},"immune":["Co"]}
 Fire Imp: ♥ 6 Sl + 4 Fi, 🧠 10 Ho: -4 Resistance Fire, +2 Weakness Holy → {"B":6,"M":12}
 [V] 3 Fi + [R] 5 Fi vs Resist 5 Fire: one reduction: {"B":3,"M":0} | the creature chooses Vigor first: {"B":0,"M":3} | a choice: resist
 Holy from two sources is one subtype (Weak once): {"B":0,"M":12} | Immunity Cold: {"B":0,"M":0}
-Half first, then Resist: {"B":3,"M":0}
+Half first, then Resist: {"B":4,"M":0}
 --- Guard, the choices, Apply all
 Guard 8 over ♥ 13 and 🧠 3: a choice: guard | Vigor first: {"B":5,"M":3,"taken":8,"left":0} | Resolve first: {"B":8,"M":0,"taken":8,"left":0}
 no choice: one pool, or a Guard that takes it all: true

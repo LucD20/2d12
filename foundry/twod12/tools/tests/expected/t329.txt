@@ -14,7 +14,7 @@ after a count of 0, a drag with 0 diagonals: {"extra":0,"par":0}
 after a count of 1, a drag with 0 diagonals: {"extra":0,"par":1}
 two drags of 1 diagonal each: 1 + 2 = 3 squares (one drag of 2: 3)
 every drag of the creature's own movement: true | kept on each drag: true
-from 0 at the start of a turn: 2 | off its turn: true
+from 0 at the start of a turn: 1 | off its turn: true
 --- 4. The card names the creature the Action was resolved against
 same: false | changed: true | one more: true | none to one: true
 run again on the new targets when Roll is pressed: true

@@ -506,7 +506,8 @@ function hardStep(doc, to, step, cost, from = null) {
     const at = shift(c0);
     const cells = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) cells.push({ i: at.i + di, j: at.j + dj });
     const senses = sightSenses(doc.actor);   // v0.0.459: Blinded too
-    let hard = cells.some(c => seenLight(lightAt(canvas.grid.getCenterPoint(c)), senses) === "dark");
+    const allDiff = rulesOfKind(doc.actor, "limit").some(x => x.rule.allTerrainDifficult) || !!doc.actor?.statuses?.has?.("blinded") || !!doc.actor?.statuses?.has?.("squeezing");
+    let hard = allDiff || cells.some(c => seenLight(lightAt(canvas.grid.getCenterPoint(c), doc.elevation ?? 0), senses) === "dark");
     if (!hard) {
       // the core rework batch 4: an ally's or a Down creature's square is Difficult Terrain; an enemy's blocks (the move hook refuses it; Tumble passes at no extra cost)
       // v0.0.589 (Lucas, 2026-11-30: an Evade "should ignore difficult terrain through allies"; book, Chapter 3): an Evade pays nothing for an ally's space
@@ -2629,13 +2630,15 @@ export function moveRulesFor(tok, c, o) {
   const cantLimits = limits.filter(l => l.how !== "difficult");
   const diffLimits = limits.filter(l => l.how === "difficult");
   const cantCell = cell => cantLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
+  const allDiff = rulesOfKind(tok.actor, "limit").some(x => x.rule.allTerrainDifficult) || !!tok.actor?.statuses?.has?.("blinded") || !!tok.actor?.statuses?.has?.("squeezing");
   const difficult = cell => {
+    if (allDiff) return true;
     const k = `${cell.i},${cell.j}`;
     if (memo.has(k)) return memo.get(k);
     let d = false;
     try {
       const p = pt(cell);
-      d = seenLight(lightAt(p), senses) === "dark" || regions.some(r => regionHasPoint(r.document, p, tok.document.elevation ?? 0))
+      d = seenLight(lightAt(p, tok.document.elevation ?? 0), senses) === "dark" || regions.some(r => regionHasPoint(r.document, p, tok.document.elevation ?? 0))
         || areaDifficult(tok.document, [cell])
         || diffLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
     } catch (e) { d = false; }
@@ -2646,7 +2649,8 @@ export function moveRulesFor(tok, c, o) {
   const evadeShut = cell => { const o2 = creatureIn(cell, [tok.id]); return !!o2 && !evadeCanCross({ way: wayKind(o2, tok.document), unwilling: unwillingTo(o2, tok.document) }); };
   const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? Infinity : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" ? (evading ? (evadeShut(cell) ? (passing ? 1 : Infinity) : 0) : 1) : 0));   // v0.0.589: an ally's space costs an Evade nothing
   const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
-  const blocked = (a, b) => wallBetween(pt(a), pt(b)) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
+  const cornerShut = (a, b) => ownCorners() && a.i !== b.i && a.j !== b.j && solidCorner(a, b);
+  const blocked = (a, b) => wallBetween(pt(a), pt(b)) || cornerShut(a, b) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
   return { cells, own, blocked, enterCost, whoAt, difficult, cantCell, cantLimits, evading, ignoring };
 }
 

@@ -31,13 +31,18 @@ const load = async u => { try { return await fromUuid(u); } catch (e) { return n
 
 /** Every Talent the character could take at this level: the Talent items and the Actions that are Talents (world and system compendiums). */
 export async function talentPool(level) {
-  if (TWOD12.talentsSetAside) return [];   // v0.0.407 (book, Chapter 5, Talents): set aside for now; every Talent slot stays empty
+  const onlySkill = !!TWOD12.talentsSetAside;   // v0.0.701: Combat Talents are set aside, but Skill Talents remain pickable at Level 1/3 and Rest swaps
   const out = new Map();
-  const ok = d => (d.type === "talent" || (d.type === "action" && /^talent/i.test(String(d.system?.category ?? "")))) && (Number(d.system?.level) || 0) <= level;
+  const ok = d => {
+    const isTalent = d.type === "talent" || (d.type === "action" && /^talent/i.test(String(d.system?.category ?? "")));
+    if (!isTalent || (Number(d.system?.level) || 0) > level) return false;
+    if (onlySkill) return d.type === "talent" && (String(d.system?.group ?? "").toLowerCase() === "skill" || /skill/i.test(String(d.system?.category ?? "")));
+    return true;
+  };
   for (const i of game.items ?? []) if (ok(i)) out.set(i.uuid, i);
   for (const pack of game.packs ?? []) {
     if (pack.metadata?.packageName !== F || pack.documentName !== "Item") continue;
-    const index = await pack.getIndex({ fields: ["system.category", "system.level"] });
+    const index = await pack.getIndex({ fields: ["system.category", "system.group", "system.level"] });
     for (const e of index) if (ok(e)) { const d = await load(e.uuid); if (d) out.set(d.uuid, d); }
   }
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));

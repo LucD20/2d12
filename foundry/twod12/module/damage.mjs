@@ -115,10 +115,19 @@ export async function applyToActor(actor, a, opts = {}) {
   // the Bestiary's rebuild (2026-11-25): the creature's state once this damage is written (a "you take damage" Reaction reads it: Blood for Blood's
   // "while Bloodied", the blow that Bloodies it counting); a Minion's from its ticks
   const nowOf = k => Number(upd[`system.damage.${k}`] ?? d[k]) || 0, sys0 = actor.system ?? {};
-  const stateAfter = sys0.isMinion ? null : { bloodied: sys0.bdt > 0 && nowOf("bodyLethal") + nowOf("bodyNonlethal") >= sys0.bdt, strained: sys0.mdt > 0 && nowOf("mindLethal") + nowOf("mindNonlethal") >= sys0.mdt };
+  const minionState = (ticksLeft, tickBy) => {
+    if (ticksLeft !== 1) return { bloodied: false, strained: false };
+    const last = Array.isArray(tickBy) && tickBy.length ? tickBy[tickBy.length - 1] : null;
+    const pool = typeof last === "object" ? last?.pool : "";
+    return { bloodied: pool === "B" || pool === "BM" || !pool, strained: pool === "M" || pool === "BM" };
+  };
+  const beforeTicks = Math.max(0, (Number(sys0.ticksMax) || 3) - (Array.isArray(sys0.tickBy) ? sys0.tickBy.length : 0));
+  const afterTickBy = upd["system.tickBy"] ?? sys0.tickBy ?? [];
+  const afterTicks = Math.max(0, (Number(sys0.ticksMax) || 3) - (Array.isArray(afterTickBy) ? afterTickBy.length : 0));
+  const stateAfter = sys0.isMinion ? minionState(afterTicks, afterTickBy) : { bloodied: sys0.bdt > 0 && nowOf("bodyLethal") + nowOf("bodyNonlethal") >= sys0.bdt, strained: sys0.mdt > 0 && nowOf("mindLethal") + nowOf("mindNonlethal") >= sys0.mdt };
   // v0.0.683 (E6, Take the Opening: "An ally's [Strike] Action makes the target Bloodied or Strained"): its state before this damage too (d is read
   // before anything is written), so a Reaction can ask that this blow made it so
-  const stateBefore = sys0.isMinion ? null : { bloodied: sys0.bdt > 0 && (Number(d.bodyLethal) || 0) + (Number(d.bodyNonlethal) || 0) >= sys0.bdt, strained: sys0.mdt > 0 && (Number(d.mindLethal) || 0) + (Number(d.mindNonlethal) || 0) >= sys0.mdt };
+  const stateBefore = sys0.isMinion ? minionState(beforeTicks, sys0.tickBy) : { bloodied: sys0.bdt > 0 && (Number(d.bodyLethal) || 0) + (Number(d.bodyNonlethal) || 0) >= sys0.bdt, strained: sys0.mdt > 0 && (Number(d.mindLethal) || 0) + (Number(d.mindNonlethal) || 0) >= sys0.mdt };
   const poolsDealt = { B: a.B.l + a.B.n, M: a.M.l + a.M.n };
   if (g.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s Guard takes <b>${g.taken}</b> damage${a.guardLeft ? ` (Guard ${a.guardLeft} left)` : " and ends"}.`) });
   // v0.0.411 (pack F3, Thrill of the Kill: "an enemy you have damaged goes Down"): who damaged this creature in this combat (mark.mjs reads it)

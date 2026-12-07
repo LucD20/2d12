@@ -34,7 +34,7 @@ Some abilities happen **at the start of an encounter**, such as the Paladin's [[
 
 On your turn, if you haven't taken any Actions yet and aren't Down, you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round. The ally takes the turn now, at your place in the order, and gains its AP as normal.
 
-You act at the ally's old place. Your turn doesn't end when you swap: it waits, so you don't regain AP until your new turn ends. Until then, the AP you had left are **frozen**: they pay for nothing, not even a Reaction. When your new turn arrives, you carry on with those AP, and you regain AP at its end as usual. You can't swap again that round.
+You act at the ally's old place. Your turn doesn't end when you swap: it waits, so you don't regain AP until your new turn ends, and your EoT effects wait with your turn and end when your new turn ends. Until then, the AP you had left are **frozen**: they pay for nothing, not even a Reaction. When your new turn arrives, you carry on with those AP, and you regain AP at its end as usual. You can't swap again that round.
 
 > [!example]
 > PC1 (first in the order) swaps with PC3 and keeps 3 AP. The order becomes PC3, NPC1, PC2, NPC2, PC1. When PC1's turn comes, PC1 has 3 AP.
@@ -60,7 +60,7 @@ AP you haven't spent when your turn ends are lost: you regain up to 4, never 4 m
 
 ### A Turn With 0 AP
 
-If you have 0 AP when your turn starts, the turn still starts and ends as usual (what happens at its start and at its end still happens, and you regain your AP at its end), but you can't take an Action in it.
+If you have 0 AP when your turn starts (after any [[Quickened]] AP gained at the start of the turn), the turn still starts and ends as usual (what happens at its start and at its end still happens, and you regain your AP at its end), but you are tapped out and can't take any Action in it — not even a 0 AP Action.
 
 ### Losing and Gaining Action Points
 

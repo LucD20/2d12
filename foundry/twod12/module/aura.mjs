@@ -67,7 +67,7 @@ export async function refreshAuras() {
   running = true;
   try {
     const { createEffect, originInfo } = await import("./effects.mjs");
-    const tokens = (canvas.tokens?.placeables ?? []).filter(t => t.actor);
+    const tokens = (canvas.tokens?.placeables ?? []).filter(t => t.actor && !t.actor.statuses?.has?.("dead") && !t.combatant?.isDefeated);
     const want = auraPlan(sourcesOf(tokens), tokens, tokenDistance, t => Number(t.document?.disposition ?? 0));
     const items = new Map();
     const itemOf = async uuid => { if (!items.has(uuid)) items.set(uuid, await fromUuid(uuid)); return items.get(uuid); };
@@ -174,7 +174,7 @@ export function registerAuraHooks() {
   const hoverDraw = perFrame(redrawAuras);
   Hooks.on("hoverToken", (token, hovered) => { hoveredId = hovered ? token.id : (hoveredId === token.id ? null : hoveredId); hoverDraw(); });
   Hooks.on("canvasTearDown", () => { clearTimeout(drawTimer); clearAura(); });
-  Hooks.on("updateToken", (doc, ch) => { if (["x", "y", "width", "height", "hidden", "disposition"].some(k => k in ch)) poke(); });
+  Hooks.on("updateToken", (doc, ch) => { if (["x", "y", "elevation", "width", "height", "hidden", "disposition"].some(k => k in ch)) poke(); });
   for (const h of ["createToken", "deleteToken", "canvasReady", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "createCombat", "deleteCombat", "combatStart", "createItem", "deleteItem", "updateItem"]) Hooks.on(h, poke);
   Hooks.on("updateCombat", (combat, ch) => { if (!logOnlyChange(ch)) poke(); });   // D40: not on a log line
   Hooks.on("sightRefresh", scheduleAuraDraw);

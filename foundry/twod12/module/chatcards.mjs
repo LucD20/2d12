@@ -678,8 +678,7 @@ export function dmgModsFor(comps, mods) {
  * (weakTo: { [sub]: "B" | "M" }, v0.0.320), else to the pool with more of it.
  */
 export function afterResist(comps, mods, { factor = 1, choices = {}, weakTo = {} } = {}) {
-  const scaled = (comps ?? []).map(c => ({ ...c, total: factor === 1 ? Number(c.total) || 0 : Math.ceil((Number(c.total) || 0) * factor) }));
-  const st = subTotals(scaled), out = { B: 0, M: 0 };
+  const st = subTotals(comps ?? []), out = { B: 0, M: 0 };
   for (const [s, t] of Object.entries(st)) {
     let B = t.B, M = t.M;
     if (s && mods.immune?.includes(s)) { B = 0; M = 0; }
@@ -691,6 +690,10 @@ export function afterResist(comps, mods, { factor = 1, choices = {}, weakTo = {}
       if (w) { const to = weakTo[s] ?? (M > B ? "M" : "B"); if (to === "M") M += w; else B += w; }
     }
     out.B += B; out.M += M;
+  }
+  if (factor !== 1) {
+    out.B = Math.ceil(out.B * factor);
+    out.M = Math.ceil(out.M * factor);
   }
   return out;
 }

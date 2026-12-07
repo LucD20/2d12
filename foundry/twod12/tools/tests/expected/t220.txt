@@ -1,6 +1,6 @@
 --- the conditions pass's eight, as items (tools/content.mjs, the conditions pack)
 Lingering   item | valued: false | flags: - | linked: - | rules: moment
-Blinded     item | valued: false | flags: - | linked: - | rules: sense
+Blinded     item | valued: false | flags: - | linked: - | rules: sense, limit
 Dazed       item | valued: true | flags: loseAp | linked: - | rules: ap
 Daunted     item | valued: false | flags: whileSeen, endsWithOrigin | linked: - | rules: act, limit
 Grabbed     item | valued: false | flags: endsWithOrigin | linked: Immobilized, Vulnerable | rules: grant, grant, grant, core

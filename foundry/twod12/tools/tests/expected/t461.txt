@@ -1,0 +1,1 @@
+trace/snapshot: ok | afterResist(10 Fi, Resist 4, half): 3 | Imperiled+Slowed1: 2 | showOdds: true | heightcover: High cover: 3 blocked (Doomed, put on the roll by hand)

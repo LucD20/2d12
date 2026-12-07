@@ -119,7 +119,8 @@ export async function afterDamage(actor, before) {
   if (!before.down) {
     // Going Down now.
     if (s.nonlethal >= pool / 2) return setStatus(actor, "unconscious", true);
-    if (s.nonlethal > 0) {
+    const lethalHit = (s.lethal ?? 0) > (before.lethal ?? 0);
+    if (s.nonlethal > 0 && !lethalHit) {
       const c = await ask(actor, "You are <b>Down</b> with some Nonlethal damage. Keep fighting as Desperate, or fall Unconscious?", [["desperate", "Keep fighting (Desperate)"], ["unconscious", "Fall Unconscious"]]);
       return setStatus(actor, c, true);
     }
@@ -144,8 +145,10 @@ export async function afterDamage(actor, before) {
   const kind = has(actor, "dying") ? "dying" : (has(actor, "shattered") ? "shattered" : "");
   if (!kind) return;
   if (actor.getFlag(F, "downChoice") === "fighting" && !has(actor, "unconscious")) {
-    const bodyHit = (s.bodyDamage ?? 0) > (before.body ?? 0);
-    const tier = await downCheck(actor, bodyHit ? "body" : "mind", `${bodyHit ? "Body" : "Mind"} Check (${kind === "dying" ? "Dying" : "Shattered"}, damage)`);
+    const bodyDelta = (s.bodyDamage ?? 0) - (before.body ?? 0);
+    const mindDelta = (s.mindDamage ?? 0) - (before.mind ?? 0);
+    const useBody = bodyDelta > mindDelta || (bodyDelta === mindDelta && kind === "dying");
+    const tier = await downCheck(actor, useBody ? "body" : "mind", `${useBody ? "Body" : "Mind"} Check (${kind === "dying" ? "Dying" : "Shattered"}, damage)`);
     if (tier <= 2) await rollTable(actor, kind);
     await chooseFight(actor, kind);
   }

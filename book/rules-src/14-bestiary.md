@@ -48,7 +48,7 @@ The score is about the share of the party's Health the fight takes, on average d
 
 - **Why it isn't the CV added up:** every enemy more hits the party *and* keeps the others alive longer, so a fight's cost grows with the square of its enemies. One more Standard turns a normal fight into a Deadly one; a Grunt more makes it Hard.
 - **One big enemy counts more than its CV split in two** (Q): its Health can't be worn down a piece at a time. An Elite and a Standard score 44, three Standards 38, for the same CV.
-- **The party's size is in N:** four Standards are Deadly against four PCs (62) and Normal against five (40).
+- **The party's size is in N:** four Standards are Deadly against four PCs (63) and Normal against five (40).
 - **Minions:** the first one a PC counts 0.3 and the rest 0.15 each, so a horde costs what it does at the table: eight Minions alone against four PCs score 12 (an easy fight), twelve score 20. A [[Strike]] against several targets sweeps Minions, so a party built for it finds them easier still.
 - **What the score doesn't see:** the dice (the same fight can take a third of the party's Health one night and all of it the next), Reactions, terrain, focus fire, and enemy Actions that hit several PCs at once. Treat it as the average fight, and the bands as wide.
 
@@ -86,9 +86,9 @@ An NPC has one of four ranks. Each has a **default**: the numbers to build it wi
 
 ### Ticks
 
-A Minion has **ticks** instead of Health: 3 by default (its entry can give it another number). Damage removes ticks; when it has none left, it goes Down.
+A Minion has **ticks** instead of Health: 3 by default (its entry can give it another number, adjusting its CV accordingly). Damage removes ticks; when it has none left, it goes Down.
 
-1. **An Action that damages a Minion removes ticks equal to its Tier against that Minion** (Tier 1 removes 1, Tier 2 removes 2, Tier 3 removes 3), **once an Action, whatever the Action does.** A Tier that deals it no damage removes none: a Tier 1 that deals nothing, or damage that its [[Resistance, Weakness and Immunity|Resistance or Immunity]] takes to 0.
+1. **An Action that damages a Minion removes ticks equal to its Tier against that Minion** (Tier 1 removes 1, Tier 2 removes 2, Tier 3 removes 3), **once an Action, whatever the Action does.** A Tier that deals it no damage removes none: a Tier 1 that deals nothing, or damage that its [[Resistance, Weakness and Immunity|Resistance, Immunity]], [[Guard]], or damage reductions take to 0.
 2. **A Save Action** removes ticks by the Minion's own Save, turned over: its Tier 1 removes 3, its Tier 2 removes 2, its Tier 3 removes 1, each only if that Tier deals it damage.
 3. **An Area:** each Minion in it is its own target, with its own Tier (see [[Several Targets]]).
 4. **Damage with no Tier removes 1 tick each time it lands:** a [[Lingering]] at the end of its turn, a hazard, a zone, a [[Collision]] from an Action that dealt it no damage (a Shove). **An Action removes ticks only once:** if its Tier removed ticks, its own Forced Movement's Collision removes no more.

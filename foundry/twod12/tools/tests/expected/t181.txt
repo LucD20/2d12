@@ -16,6 +16,6 @@ a Reaction with nothing left asks (stub says yes): true | AP 0
 --- v0.0.274 (Lucas, the book's Unspent AP): a turn that ends with AP left changes nothing; the next turn's start gives Guard for 1 round
 v0.0.616 (Lucas, checklist v0.0.615 fx-guard-effects: one Guard): combat.mjs gives no AP Guard any more: true
 --- v0.0.535: the end of the turn regains the AP: true | AP 4 | a second call does nothing: false | frozen (swapped away) regains nothing: false 
---- wiring: the turn's end regains the AP, then its 'ends its turn' Triggers, then the next turn starts: true | the start gives only Quickened's AP: true | every creature starts with its AP: true | the turn's end does nothing to the AP (v0.0.274): true | v0.0.616: damage takes one Guard (no AP Guard): true
+--- wiring: the turn's end regains the AP, then its 'ends its turn' Triggers, then the next turn starts: true | the start gives only Quickened's AP: false | every creature starts with its AP: true | the turn's end does nothing to the AP (v0.0.274): true | v0.0.616: damage takes one Guard (no AP Guard): true
 the Reaction AP pip: sheet false | strip (v0.0.390: the HUD's diamond) true | tracker true | a Reaction row counts it: true | Slowed / Quickened texts (4 AP, never the Reaction AP): false
 no plain apmsg line left in combat.mjs / damage.mjs: true | warnings: 0

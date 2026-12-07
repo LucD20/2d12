@@ -10,6 +10,7 @@ import { join } from "node:path";
 const dir = fileURLToPath(new URL(".", import.meta.url));
 const root = fileURLToPath(new URL("../../", import.meta.url));   // printed paths become <root>/, so outputs match on any machine
 const update = process.argv.includes("--update");
+const strict = process.argv.includes("--strict");
 const only = process.argv.slice(2).filter(a => !a.startsWith("--"));
 const num = f => parseInt(f.slice(1), 10);
 const files = readdirSync(dir).filter(f => /^t\d+[a-z]?\.mjs$/.test(f))
@@ -27,4 +28,4 @@ for (const f of files) {
   if (existsSync(exp) && readFileSync(exp, "utf8") !== out) { changed++; console.log(`CHANGED  ${name}  (compare with expected/${name}.txt; accept with --update ${name})`); }
 }
 console.log(`${files.length} tests: ${files.length - fail - changed} ok, ${changed} changed, ${fail} failed${update ? " (expected outputs saved)" : ""}`);
-process.exit(fail ? 1 : 0);
+process.exit(fail || (strict && changed) ? 1 : 0);

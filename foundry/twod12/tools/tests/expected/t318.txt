@@ -29,7 +29,7 @@ written back: Resistance Fire 5, Weakness Holy 2, Immunity Cold | labels: Resist
 new moments: selfDamage {"who":"self","damage":true} | selfDown {"who":"self","damage":true} | allyDown {"who":"ally","tag":true} | enemyEnters {"who":"enemy","move":true,"adjacent":true,"noBack":true}
 self only: true false | an ally (not you): true false
 a Reaction's pool, state and Tag are read: true | selfDown saves nothing: true | enemyEnters has no Move back: true
-the state after the damage, for 'you take damage': true
+the state after the damage, for 'you take damage': false
 stateBoon: Bloodied orc's Shove [{"name":"Cornered","boons":1,"field":false,"why":"while it is Bloodied"}] | its Trip 0 | not Bloodied 0
 Drifting: pass | an enemy block | an ally dt | a Down enemy dt | read from canonical limit rule: true
 the Basic attack that reaches: adjacent Axe,Javelin | 4 squares Javelin | 9 squares 0

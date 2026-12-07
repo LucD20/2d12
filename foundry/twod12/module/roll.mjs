@@ -226,7 +226,7 @@ export async function rollCheck({ actor, label, mod = 0, boons = 0, banes = 0, d
 const BANDS = [[4, "Very minor"], [8, "Minor"], [12, "Minor"], [16, "Moderate"], [20, "Moderate"], [24, "Severe"], [26, "Soft death"], [Infinity, "Death"]];
 
 /** Dying / Shattered table: 2d12 (no exploding) - attribute + 1d6 per Wound. Each result adds a Wound. */
-export async function rollTable(actor, kind) {
+export async function rollTable(actor, kind, { rollMode = null } = {}) {
   const s = actor.system;
   const at = kind === "dying" ? s.attributes.body : s.attributes.mind;
   const w = kind === "dying" ? s.bodyWounds : s.mindWounds;   // each Wound of the same kind adds 1d6
@@ -235,7 +235,7 @@ export async function rollTable(actor, kind) {
   const band = BANDS.find(([max]) => r.total <= max)[1];
   await actor.update(kind === "dying" ? { "system.bodyWounds": s.bodyWounds + 1 } : { "system.mindWounds": s.mindWounds + 1 });
   await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }), rolls: [r],
+    speaker: ChatMessage.getSpeaker({ actor }), rolls: [r], ...rollModeData(rollMode),
     // v0.0.415 (pack CL): a system card (was a plain block)
     content: (await import("./sysmsg.mjs")).sysCard({ title: `${kind === "dying" ? "Dying" : "Shattered"} Table`, lead: `${esc(actor.name)}: ${band}`, text: `${formula} = <b>${r.total}</b>; Wounds now ${w + 1}.` })
   });

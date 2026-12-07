@@ -103,9 +103,10 @@ const LINK = {
   add: `<a data-action="newGear" role="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> New Item</a>`
 };
 
+const isFists = w => w?.getFlag?.("twod12", "basic") === "fists" || (w?.system?.traits?.has?.("barehanded") && String(w?.name ?? "").trim().toLowerCase() === "fists");
 /** The PC's Inventory tab. weapons: in the tab's order; open: the ids whose detail is open. */
 export function inventoryHtml(a, { weapons = null, open = new Set() } = {}) {
-  const s = a.system ?? {}, ws = (weapons ?? a.itemTypes?.weapon ?? []).filter(w => weaponWhere(w) !== "none" && !w.system?.traits?.has?.("barehanded"));
+  const s = a.system ?? {}, ws = (weapons ?? a.itemTypes?.weapon ?? []).filter(w => weaponWhere(w) !== "none" && !isFists(w));
   const all = weapons ?? a.itemTypes?.weapon ?? [], armor = a.itemTypes?.armor ?? [], gear = a.itemTypes?.gear ?? [];
   const weight = fmtN(gear.reduce((n, x) => n + (Number(x.system?.weight) || 0) * (Number(x.system?.quantity) || 0), 0));
   const training = TWOD12.armors?.[s.armorTraining]?.rank ?? 3;
@@ -120,7 +121,7 @@ export function inventoryHtml(a, { weapons = null, open = new Set() } = {}) {
 
 /** The NPC's Loot tab: the same lines, a quantity on gear, one Give… a line. */
 export function lootHtml(a, { open = new Set() } = {}) {
-  const rows = [...(a.itemTypes?.weapon ?? []), ...(a.itemTypes?.armor ?? []), ...(a.itemTypes?.gear ?? [])].filter(i => !i.system?.traits?.has?.("barehanded") && i.getFlag?.("twod12", "basic") !== "fists");
+  const rows = [...(a.itemTypes?.weapon ?? []), ...(a.itemTypes?.armor ?? []), ...(a.itemTypes?.gear ?? [])].filter(i => !isFists(i));
   const note = i => (i.type === "gear" ? (Number(i.system?.cost) ? `${fmtN(Number(i.system.cost))} each` : "") : `${i.type}, flavor`);
   const row = i => {
     const qn = i.type === "gear" ? (Number(i.system?.quantity) || 1) : 1, op = open.has(i.id);

@@ -183,11 +183,17 @@ export function registerHide() {
     clearTimeout(pending);
     pending = setTimeout(() => { for (const t of canvas.tokens?.placeables ?? []) if (t.actor?.getFlag?.(F, "hide")) reviewHide(t.actor).catch(e => console.warn("twod12 | Hide", e)); }, 300);
   };
-  Hooks.on("updateToken", (doc, ch) => {
-    if (!("x" in (ch ?? {}) || "y" in (ch ?? {}))) return;
+  Hooks.on("updateToken", (doc, ch, opts) => {
+    if (!("x" in (ch ?? {}) || "y" in (ch ?? {}) || "elevation" in (ch ?? {}))) return;
+    const a = doc?.actor;
+    if (game.user?.isActiveGM && a?.getFlag?.(F, "hide") && !opts?.twod12Forced) {
+      const cb = game.combat?.started ? game.combat.combatants.find(c => c.tokenId === doc.id) : null;
+      if (!cb?.getFlag?.(F, "sneaking")) {
+        setHide(a, {}).then(() => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysCard({ title: "Hide", lead: esc(a.name), text: "Moved without Sneak: no longer Hidden.", cls: "rowsmsg" }) })).catch(e => console.warn("twod12 | Hide", e));
+      }
+    }
     reviewAll();
     // v0.0.666 (book, Chapter 3: Point Out's Hidden lasts "until the target leaves its square"): what Point Out gave against it ends when it moves
-    const a = doc?.actor;
     if (game.user?.isActiveGM && a?.getFlag?.(F, "pointedOut")) a.unsetFlag(F, "pointedOut").catch(() => {});
   });
   Hooks.on("combatTurnChange", (combat, prior) => {

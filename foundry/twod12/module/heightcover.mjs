@@ -49,7 +49,8 @@ export function heightCover(st) {
 /** The text under the view. */
 export function heightLabel(c) {
   const leanNote = c.exposed ? " · Target Leaning (−1)" : "";
-  return c.noLoE ? "No Line of Effect: 4 of 4 blocked" : `${c.label}: ${c.blocked} blocked${leanNote}${c.level ? ` (${c.level} Bane${c.level > 1 ? "s" : ""}, put on the roll by hand)` : ""}`;
+  const effectNote = c.level === 3 ? " (Doomed, put on the roll by hand)" : c.level ? ` (${c.level} Bane${c.level > 1 ? "s" : ""}, put on the roll by hand)` : "";
+  return c.noLoE ? "No Line of Effect: 4 of 4 blocked" : `${c.label}: ${c.blocked} blocked${leanNote}${effectNote}`;
 }
 
 /** Squares between two tokens on the map, without heights (the book's count: every second diagonal counts 2). */

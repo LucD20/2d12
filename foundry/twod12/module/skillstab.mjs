@@ -21,8 +21,8 @@ export const pointsSpent = sys => Object.keys(TWOD12.skills).reduce((n, k) => n 
  * Pure (Lucas's answer 2: points move only on a Rest during Stage 0): why the points can't be moved now, or "". Free before the class is taken (the
  * build); then only during Stage 0 after a Rest; a GM always can.
  */
-export function skillEditLock({ gm = false, hasClass = true, stage = 0, rested = false } = {}) {
-  if (gm || !hasClass) return "";
+export function skillEditLock({ gm = false, hasClass = true, stage = 0, rested = false, unspent = false } = {}) {
+  if (gm || !hasClass || unspent) return "";
   if ((Math.trunc(Number(stage)) || 0) > 0) return "Skill points can only move during Stage 0.";
   return rested ? "" : "Skill points move on a Rest: complete a Rest first.";
 }
@@ -68,7 +68,7 @@ export function skillsHtml(m) {
   const kn = `<div class="sk-r sk-kn has"><span class="sk-n">Knowledge</span><span class="sk-p">${pts("knowledge", k.v, k.up, k.down, "Knowledge")}</span>${k.totals.map(t => total("knowledge", t, "Knowledge")).join("")}${subj}</div>`;
   const gk = `<div class="sk-r sk-gk"><span class="sk-n">General knowledge</span><span class="sk-p"></span>${total("general", m.general, "general knowledge")}<span></span></div>`;
   const table = `<div class="sk-tbl skA"><div class="sk-r sk-hd"><span>Skill</span><span class="sk-p">Points</span><span class="sk-c">Check</span></div>${rows}${kn}${gk}</div>`;
-  const tal = `<div class="ps2-band"><b>Skill Talent${m.talents.length > 1 ? "s" : ""}</b><span class="ps2-bsub">Level 1</span></div>${m.talents.length ? m.talents.join("") : `<p class="sk-none">No Skill Talent yet.</p>`}`;
+  const tal = `<div class="ps2-band"><b>Skill Talent${m.talents.length > 1 ? "s" : ""}</b><span class="ps2-bsub">${m.level >= 3 ? "Levels 1 & 3" : "Level 1"}</span></div>${m.talents.length ? m.talents.join("") : `<p class="sk-none">No Skill Talent yet.</p>`}`;
   const arts = `<div class="ps2-band"><b>Arts</b><span class="ps2-bsub">to be decided</span></div><div class="sk-arts">${m.arts.map(a => `<div class="sk-art"><b>Level ${a.level}</b><span>${esc(a.name)}</span></div>`).join("")}</div>`;
   return `<div class="skt${m.edit ? " editing" : ""}">${head}${table}${tal}${arts}</div>`;
 }

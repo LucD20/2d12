@@ -120,7 +120,7 @@ A **Projectile** weapon shoots something, such as a bow or a crossbow, instead o
 
 #### Strung
 
-You hold a **Strung** weapon in one hand and draw it with the other: **[Strike, Weapon] Actions with it take 3 Banes while your other hand holds something.** A Strung weapon never takes the off-hand Banes (see [[Hands]]): either hand can hold it. Every bow is Strung.
+You hold a **Strung** weapon in one hand and draw it with the other: **[Strike, Weapon] Actions with it take 3 Banes while your other hand holds something.** Between shots, that drawing hand counts as free for [[Handle]] Actions. A Strung weapon never takes the off-hand Banes (see [[Hands]]): either hand can hold it. Every bow is Strung.
 
 #### Thrown
 

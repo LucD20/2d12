@@ -14,6 +14,7 @@ import { unset, deleteEffects } from "./util.mjs";   // v0.0.277: removing a key
 import { payReaction } from "./sheetmodel.mjs";
 import { rulesOfKind, effectRules } from "./rulequery.mjs";
 import { evalFormula, refValues } from "./fxrules.mjs";
+import { trace } from "./trace.mjs";
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
 
@@ -31,7 +32,7 @@ function apRuleAmount(actor, r, val) {
   return r.byValue ? n * val : n;
 }
 /** Slowed: highest negative `ap` (`regain`) penalty across active effects/passives, plus any additive Slowed (e.g. Imperiled's Slowed 1). */
-export function slowedOf(actor) {
+export function slowedOf(actor, combatant = null) {
   let maxNeg = 0, extra = 0;
   const apRules = rulesOfKind(actor, "ap").filter(x => x.rule.mode === "regain");
   for (const { rule, value } of apRules) {
@@ -41,10 +42,10 @@ export function slowedOf(actor) {
       else extra += -amt;
     }
   }
-  if (!apRules.length) {
-    maxNeg = conditionValue(actor, "slowed");
-    if (actor?.statuses?.has?.("imperiled")) extra += 1;
-  }
+  if (!apRules.length) maxNeg = conditionValue(actor, "slowed");
+  const round = combatant?.combat?.round ?? globalThis.game?.combat?.round;
+  const imperiledThisTurn = !!(combatant && round != null && combatant.getFlag?.(F, "imperiledTurn") === `${round}:${combatant.id}`);
+  if (actor?.statuses?.has?.("imperiled") || imperiledThisTurn) extra += 1;
   return maxNeg + extra;
 }
 /** Quickened: highest positive `ap` (`turnStart`) bonus across active effects/passives. */
@@ -60,10 +61,10 @@ export function quickenedOf(actor) {
 /** The most AP a creature can have: 4 + Quickened - Slowed (Slowed also lowers the most AP, so Quickened 1 and Slowed 2 make it 3). */
 /** A creature's AP a turn before conditions: 4, or its own (a Minion has 3: the Bestiary). The Reaction Point is apart. */
 export const baseAP = actor => Number(actor?.system?.apPerTurn) || AP_PER_TURN;
-export const apMax = combatant => turnAP(baseAP(combatant?.actor), { quickened: quickenedOf(combatant?.actor), slowed: slowedOf(combatant?.actor) });   // v0.0.365: roundrules.mjs turnAP
+export const apMax = combatant => turnAP(baseAP(combatant?.actor), { quickened: quickenedOf(combatant?.actor), slowed: slowedOf(combatant?.actor, combatant) });   // v0.0.365: roundrules.mjs turnAP
 /** v0.0.535 (the action economy, Lucas 2026-11-27; book, Chapter 2, Action Points): the AP a creature regains at the END of its turn: 4 (a Minion 3)
  *  - Slowed. Quickened no longer counts here: it gives its AP when the turn starts (quickenAtTurnStart). */
-export const apPerTurn = combatant => regainAP(baseAP(combatant?.actor), slowedOf(combatant?.actor));
+export const apPerTurn = combatant => regainAP(baseAP(combatant?.actor), slowedOf(combatant?.actor, combatant));
 /** The Reaction Point a creature has (0 or 1): regained with its AP, spent only on Reactions. */
 /** v0.0.407 (the Bestiary): a creature's Reaction Point (1; a Minion none: its data's reactionApMax). */
 const rapMaxBase = c => { const v = c?.actor?.system?.reactionApMax; return v === undefined || v === null || !Number.isFinite(Number(v)) ? REACTION_AP : Math.max(0, Number(v)); };
@@ -82,8 +83,10 @@ export async function climbUp(c) {
   const a = c?.actor;
   const ids = (a?.effects ?? []).filter(e => !e.disabled && (effectRules(e).some(r => r.kind === "core" && r.behavior === "hazardRescue") || e.statuses?.has?.("imperiled"))).map(e => e.id);
   if (!ids.length) return;
+  const round = c.combat?.round ?? globalThis.game?.combat?.round;
+  if (round != null && typeof c.setFlag === "function") await c.setFlag(F, "imperiledTurn", `${round}:${c.id}`);
   await deleteEffects(a, ids);
-  await ChatMessage.create({ content: sysLine("fa-person-falling-burst", `<b>${esc(c.name)}</b> gets back to safety. Imperiled ends (they were Slowed 1 for this turn).`) });
+  await ChatMessage.create({ content: sysLine("fa-person-falling-burst", `<b>${esc(c.name)}</b> gets back to safety. Imperiled ends (Slowed 1 when regaining AP at the end of this turn).`) });
 }
 export const getAP = c => Number(c?.getFlag(F, "ap")) || 0;
 
@@ -490,8 +493,10 @@ async function startTurn(combat) {
   const fresh = { [`flags.${F}.apTurn`]: key, [`flags.${F}.acted`]: false, [`flags.${F}.diagPar`]: 0, [`flags.${F}.moveLeft`]: 0, [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.thenMove`), ...unset(`flags.${F}.chargeUse`) };
   if (c.getFlag(F, "frozen")) {
     // It swapped initiative earlier: it carries on with the AP it had left.
-    await c.update({ ...fresh, [`flags.${F}.frozen`]: false, [`flags.${F}.thawed`]: key });   // v0.0.205: a thawed turn can't swap again
-    await ChatMessage.create({ content: thawLineHtml(c.name, getAP(c)) });
+    const curAp = getAP(c);
+    await c.update({ ...fresh, [`flags.${F}.frozen`]: false, [`flags.${F}.thawed`]: key, [`flags.${F}.startedAtZeroAp`]: curAp <= 0 });   // v0.0.205: a thawed turn can't swap again
+    trace("turn", { op: "thaw", who: c.name, round: combat.round, ap: curAp });
+    await ChatMessage.create({ content: thawLineHtml(c.name, curAp) });
   } else {
     // v0.0.535 (the action economy, Lucas 2026-11-27; book, Chapter 2): nothing is regained here: the AP were regained at the end of the last turn
     // (regainAtTurnEnd), and what the creature spent on Reactions since is already gone. Quickened gives its AP now; the AP only for [Divine]
@@ -502,7 +507,9 @@ async function startTurn(combat) {
       try { if (await regainAtTurnEnd(combat, c)) console.warn(`twod12 | ${c.name}: the AP of the end of its last turn were regained late (at its turn's start)`); } catch (e) { console.warn("twod12 | the late regain", e); }
     }
     const q = quickenedOf(c.actor), have = c.getFlag(F, "ap") === undefined ? baseAP(c.actor) : getAP(c);   // v0.0.541: a creature with no AP yet has its encounter's 4
-    await setAP(c, have + q, "start of turn", { rap: { b: getRAP(c), a: 0 }, patch: { ...fresh, [`flags.${F}.rap`]: 0 }, extra: { q, full: baseAP(c.actor) } });
+    const startAp = have + q;
+    await setAP(c, startAp, "start of turn", { rap: { b: getRAP(c), a: 0 }, patch: { ...fresh, [`flags.${F}.rap`]: 0, [`flags.${F}.startedAtZeroAp`]: startAp <= 0 }, extra: { q, full: baseAP(c.actor) } });
+    trace("turn", { op: "start", who: c.name, round: combat.round, ap: startAp, q });
     await climbUp(c);
     // v0.0.187: the Effects its Features give at the start of each turn (Killer's Focus, Radiant Zeal); not when it carries on after a swap.
     try { const { applyTurnStartEffects } = await import("./automation.mjs"); await applyTurnStartEffects(c.actor); } catch (e) { console.warn("twod12 | Effect each turn", e); }
@@ -607,6 +614,7 @@ export async function performSwap(combat, aId, bId, userId = null) {
   if (!A || !B || A.id === B.id) return;
   if (userId && !A.testUserPermission(game.users.get(userId), "OWNER")) return;
   if (combat.combatant?.id !== A.id) return warn("It is not that creature's turn.");
+  if (A.actor?.system?.atZero) return warn(`${A.name} is Down and can't swap initiative.`);
   if (thawedNow(combat, A)) return warn(`${A.name} already swapped this round and can't swap again.`);
   if (A.getFlag(F, "acted")) return warn(`${A.name} has already taken an action this turn.`);
   if (!swapCandidates(combat, A).some(b => b.id === B.id)) return warn(`${B.name} cannot be swapped with.`);
@@ -617,14 +625,12 @@ export async function performSwap(combat, aId, bId, userId = null) {
   await combat.updateEmbeddedDocuments("Combatant", [{ _id: A.id, initiative: aNew }, { _id: B.id, initiative: ia }]);
   // v0.0.582: A is frozen before the turn moves, so the turn change doesn't take its swap for the end of its turn (no regain, no "ends its turn")
   await A.update({ [`flags.${F}.frozen`]: true });
+  await setAP(A, left - 1, `swap with ${B.name}`, { kind: "act" });
   const idx = combat.turns.findIndex(c => c.id === B.id);
+  // v0.0.701: let startTurn(combat) own B's turn start once (no duplicate Quickened AP or skipped turn-start effects/snapshot).
   if (idx >= 0 && idx !== combat.turn) await combat.update({ turn: idx });
-  await setAP(A, left - 1, `swap with ${B.name}`, { kind: "act" });   // its own turn, though the turn has already moved to B
-  const bLeft = B.getFlag(F, "ap") === undefined ? baseAP(B.actor) : getAP(B);   // v0.0.535: its AP (4 at the start of the encounter)   // v0.0.274: B's unused AP from its last turn
-  await B.update({ [`flags.${F}.apTurn`]: `${combat.round}:${B.id}`, [`flags.${F}.acted`]: false, [`flags.${F}.diagPar`]: 0, [`flags.${F}.frozen`]: false, [`flags.${F}.moveLeft`]: 0, [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.ignoreTerrain`), [`flags.${F}.rap`]: 0 });
-  // v0.0.535 (the action economy): B starts its turn with the AP it regained at the end of its last one (and its Quickened's)
-  await setAP(B, bLeft + quickenedOf(B.actor), "swapped in: start of turn", { rap: { b: getRAP(B), a: 0 }, extra: { q: quickenedOf(B.actor), full: baseAP(B.actor) } });
-  await climbUp(B);
+  else await startTurn(combat);
+  trace("swap", { a: A.name, b: B.name, aAp: left - 1, bAp: getAP(B), round: combat.round });
   // v0.0.203: the system card (sysmsg.mjs); the slot is where A acts now (B's old place), counted from 1.
   const slot = combat.turns.findIndex(c => c.id === A.id) + 1;
   await ChatMessage.create({ content: swapCardHtml(A.name, B.name, getAP(B), getAP(A), slot), flags: { [F]: { swap: { a: A.id, b: B.id, slot, round: combat.round } } } });
@@ -700,7 +706,7 @@ export function registerCombatHooks() {
       const box = document.createElement("label");
       box.className = "twod12-ap";
       box.setAttribute("aria-label", "Action Points");
-      const canSwap = combat.started && combat.combatant?.id === c.id && c.isOwner && !c.getFlag(F, "acted") && getAP(c) >= 1;
+      const canSwap = combat.started && combat.combatant?.id === c.id && c.isOwner && !c.getFlag(F, "acted") && !thawedNow(combat, c) && !c.actor?.system?.atZero && getAP(c) >= 1;
       box.innerHTML = `<span>AP</span><input type="number" min="0" value="${getAP(c)}" ${c.isOwner ? "" : "disabled"}>${rapMaxOf(c) > 0 ? `<span class="hsep"></span><a class="twod12-rap${getRAP(c) ? " on" : ""}" aria-label="AP only for [Divine] Reactions: ${getRAP(c) ? "ready (click to spend it by hand)" : "spent (back at the end of its turn; click to give it back)"}"></a>` : ""}${canSwap ? '<button type="button" class="twod12-swap" aria-label="Swap initiative with an ally (1 AP)"><i class="fa-solid fa-right-left"></i></button>' : ""}`;
       box.querySelector(".twod12-swap")?.addEventListener("click", () => requestSwap(combat, c));
       box.querySelector(".twod12-rap")?.addEventListener("click", () => { if (c.isOwner) setRAP(c, getRAP(c) ? 0 : rapMaxOf(c)); });
@@ -752,7 +758,7 @@ export function registerCombatHooks() {
   });
   const inCombat = id => !!game.combat?.combatants?.some(c => c.tokenId === id || c.actorId === id);
   Hooks.on("updateToken", (doc, ch) => { if (game.user.isGM && "disposition" in (ch ?? {}) && inCombat(doc.id)) ui.combat?.render(); });
-  Hooks.on("updateActor", (a, ch) => { if (game.user.isGM && ch?.system && ["role", "level", "ratings"].some(k => k in ch.system) && inCombat(a.id)) ui.combat?.render(); });
+  Hooks.on("updateActor", (a, ch) => { if (game.user.isGM && ch?.system && ["role", "level", "ratings", "vigor", "resolve", "armorDef", "wardDef", "arms", "power", "speed", "damageRating", "cvTyped"].some(k => k in ch.system) && inCombat(a.id)) ui.combat?.render(); });
 }
 
 

@@ -72,7 +72,7 @@ You barely avoided a [[Deadly Hazards|Deadly Hazard]]: you are hanging from a le
 - All your [[Rolls]] are Doomed.
 - You are Vulnerable 3.
 
-At the start of your turn you get back to safety, to a legal square next to the hazard, and stop being Imperiled. This takes no Action, so nothing can stop it. On that turn you regain 1 AP less, as if Slowed 1 (it adds to a Slowed value you already have). A creature can help you get to safety with the Interact Action (1 AP, Handle).
+At the start of your turn you get back to safety, to a legal square next to the hazard, and stop being Imperiled. This takes no Action, so nothing can stop it. At the end of that turn you regain 1 AP less, as if Slowed 1 (it adds to a Slowed value you already have). A creature can help you get to safety with the Interact Action (1 AP, Handle).
 
 ### Lingering
 

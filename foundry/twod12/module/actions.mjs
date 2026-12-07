@@ -29,7 +29,7 @@ import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, grantMatches, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
 import { tierProbs, topStep, bbCount, saveTurned } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat } from "./roundrules.mjs";
-import { bloodOnUse, bloodPreview, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
+import { bloodOnUse, bloodPreview, bloodStacks, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
 import { squaresBetween, rangeBand } from "./move.mjs";
 import { setupFor } from "./setup.mjs";
@@ -906,7 +906,7 @@ export async function useAction(actor, item, opts = {}) {
         if (wUse.long && band?.squares <= 1) extraMods.push({ id: `syn:long|${a.uuid}`, name: `Long weapon, adjacent (${tk.name})`, boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Field Bane against adjacent creatures` });
       }
       if (useTraits.has("melee") && selfToken) { const fm = flankingMod(selfToken, tk, { tag: a.uuid, na: true }); if (fm) extraMods.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
-      if (useTraits.has("weapon") && useTraits.has("ranged") && !isAreaAction && !noEngagedTarget.length && engagedWithOther(tk, selfToken))   // v0.0.584 (Lucas): an Area Action takes no Bane for a target Engaged with another
+      if (useTraits.has("ranged") && !isAreaAction && !noEngagedTarget.length && engagedWithOther(tk, selfToken))   // v0.0.584 (Lucas): an Area Action takes no Bane for a target Engaged with another
         extraMods.push({
           id: `syn:engaged-target|${a.uuid}`,
           name: `Engaged with ${engagedWith(tk).filter(t => (t.document?.id ?? t.id) !== (selfToken.document?.id ?? selfToken.id)).map(t => t.name).join(", ") || "another"} (${tk.name}, 1 Field Bane)`,
@@ -1183,6 +1183,17 @@ export async function useAction(actor, item, opts = {}) {
       const ok = await pickConfirm({ title: "3 Strikes made", name: "3 Strikes made", sub: item.name, icon: "fa-hand-fist", confirm: "Use it anyway", text: `<b>${esc(actor.name)}</b> already made 3 Strikes this turn (the most a creature can make in a turn).` });
       if (!ok) return;
     }
+  }
+  if (item.system?.bloodRelease && game.combat?.started && !(bloodStacks(actor) > 0)) {
+    return ui.notifications.warn(`${actor.name} has no stacks to release.`);
+  }
+  if (game.combat?.started && !it.reaction && !opts.asReaction && !opts.free) {
+    try {
+      const C = await import("./combat.mjs"), cb = C.combatantOf(actor);
+      if (cb && game.combat.combatant?.id === cb.id && cb.getFlag?.("twod12", "startedAtZeroAp") && C.getAP(cb) <= 0) {
+        return ui.notifications.warn(`${actor.name} started this turn with 0 AP and can't take an Action.`);
+      }
+    } catch (e) { /* headless */ }
   }
   if (apCost > 0 && !(await spendAP(actor, apCost, item.name, { quiet: moveQuiet, reaction: !!(it.reaction || opts.asReaction), force: !!rdData, kind: basicKey ?? "" }))) return;   // v0.0.293: the roll dialog already warned about the AP
   // v0.0.684 (E7, the Scoundrel's Heckle; book, Chapter 2, Interrupts: "The target would use a Round or Encounter Action"): in a started combat, an

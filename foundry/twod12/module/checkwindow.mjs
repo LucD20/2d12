@@ -11,7 +11,7 @@ import * as RD from "./rolldlg.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 
 export function showOddsEnabled() {
-  try { return !!game.settings?.get?.("twod12", "showOdds"); } catch (e) { return false; }
+  try { return !!game.settings?.get?.("twod12", "rollDialogStats"); } catch (e) { return false; }
 }
 
 /**
