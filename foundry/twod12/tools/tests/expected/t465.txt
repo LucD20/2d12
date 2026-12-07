@@ -1,0 +1,8 @@
+split: now Radiant Zeal | held Dirty Fighting
+no held bonus: buttons []
+one target, unspent: [{"once":"fx1~b0","effect":"Dirty Fighting","label":"+ Dirty Fighting"}]
+spent this round: []
+Low Blow's second use (its own key) while the first is spent: [{"once":"fx1~b0#2","effect":"Dirty Fighting","label":"+ Dirty Fighting"}]
+two targets with the same extra: one button: 1
+two extras: + Dirty Fighting | + Never the Same Way Twice
+damage, nothing chosen: Radiant Zeal | with it: Radiant Zeal,Dirty Fighting

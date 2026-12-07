@@ -117,6 +117,27 @@ export function modDamage(dmg, mod) {
   return s.replace(/\[mod\]/gi, String(m)).replace(/\+\s*-/g, "- ");
 }
 
+/**
+ * Pure (Lucas, 2026-12-07, playtest 28: "After the roll, proceed"; book, Dirty Fighting, record S14): a once-a-round extra damage is chosen after
+ * the roll, before its damage is rolled. The roll keeps those bonuses apart (held) instead of adding them: list -> { now, held }.
+ */
+export function splitOnce(list) {
+  const now = [], held = [];
+  for (const b of list ?? []) (b?.once ? held : now).push(b);
+  return { now, held };
+}
+/**
+ * Pure: the card's extra damage buttons, one per once-a-round bonus held on any target and still unspent (spent(onceKey) says it is),
+ * in the order first seen; its label is the rule's source name ("+ Dirty Fighting"). results: [{ held: [bonus] }].
+ */
+export function extraChoices(results, spent = () => false) {
+  const out = new Map();
+  for (const r of results ?? []) for (const b of r?.held ?? []) if (b?.once && !out.has(b.once) && !spent(b.once)) out.set(b.once, { once: b.once, effect: b.effect, label: `+ ${b.effect}` });
+  return [...out.values()];
+}
+/** Pure: one target's bonuses for a damage roll made with the extras chosen (the once keys picked). */
+export const withChosen = (r, chosen = []) => [...(r?.bonuses ?? []), ...(r?.held ?? []).filter(b => chosen.includes(b.once))];
+
 /** "(T2/T3)" for a list of tiers; nothing when it is all of them. */
 
 /** Delete the effects that end when an action with one of these traits is used. */

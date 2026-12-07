@@ -1548,7 +1548,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Once per round, when you use a [Weapon] Action with a [[Light (property)|Light]] weapon, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons). With no Boon that counts, you can't use it."
+    "text": "Once per round, after you roll a [Weapon] Action with a [[Light (property)|Light]] weapon and before you roll its damage, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons). With no Boon that counts, you can't use it."
    }
   ],
   "blocks": [],
