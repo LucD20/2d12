@@ -10,7 +10,7 @@ import { gmHtml, playerHtml } from "./initview.mjs";
 import { performCheck, combineRolls } from "./roll.mjs";
 import { buildRollAnim } from "./rollanim.mjs";
 import { modifierList, resolveModifiers } from "./effects.mjs";
-import { unconsciousDoom, doomStatus } from "./config.mjs";
+import { TWOD12, unconsciousDoom, doomStatus } from "./config.mjs";
 import { initCardData, initCardHtml } from "./initcard.mjs";
 import { cleanName } from "./moment.mjs";
 import { logOnlyChange } from "./util.mjs";

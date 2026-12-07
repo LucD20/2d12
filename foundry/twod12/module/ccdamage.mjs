@@ -98,18 +98,20 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
   const gs = groups.map((g, i) => ({ conds: g.conds ?? [], move: g.move ?? "", tier: g.tier ?? 0, crit: !!g.crit, comps: g.comps.map(c => ({ pool: c.pool || "B", sub: c.sub ?? "", nl: c.nl, total: Number(c.total) || 0, formula: c.formula ?? "", dice: c.dice ?? [], kind: c.kind ?? "", src: c.src ?? "", emp: c.emp ?? 0, label: c.label ?? "" })), fx: g.fx ?? [], riders: g.riders ?? [], rows: rows.map((r, k) => (r.g === i ? k : -1)).filter(k => k >= 0) }));
   const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], ...(logAt ? { logAt } : {}), lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
   const first = gs[0];
+  let da = null;
   if (rolls?.length && first?.comps?.length) {
-    try { const da = buildDamageAnim(first.comps, { title }); if (da) emitDamageAnim(da); } catch (e) { /* no anim */ }
+    try { da = buildDamageAnim(first.comps, { title }); } catch (e) { /* no anim */ }
   }
   // v0.0.388: into a card that draws its damage (an attack or Save card); an old card (no card model) still gets a damage message
   // v0.0.597 (fresh, a retarget's damage): the old rows go as with replace, the card's rolls stay (its attack roll among them)
   let msg = null;
   if (into && ["attack", "save"].includes(into.getFlag?.(F, "cc")?.kind) && typeof into.update === "function") {
     msg = await writeInto(into, state, rolls, { replace: replace || fresh, keepRolls: fresh && !replace });
+    if (da) try { emitDamageAnim(da); } catch (e) { /* no anim */ }
   } else {
     msg = await ChatMessage.create({
       speaker: ChatMessage.getSpeaker(actor ? { actor } : {}), rolls, content: CC.cardContent(dmgModel(state)),
-      flags: { [F]: { ccDmg: state, cc: dmgModel(state), damage: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl })),
+      flags: { [F]: { ...(da ? { dmgAnim: da } : {}), ccDmg: state, cc: dmgModel(state), damage: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl })),
         dmgCard: { comps: first?.comps ?? [], targets: targets.map(t => ({ uuid: t.uuid, name: t.name, tier: t.tier, crit: !!t.crit })), name: title, fx: first?.fx ?? [], originUuid, originMod, after, areaPoint, strike: !!strike } } }
     });
   }

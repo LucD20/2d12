@@ -214,6 +214,7 @@ export function buildDamageAnim(comps, { title = "Damage" } = {}) {
 
 const pendingMessages = new Set();
 const activeWatchers = new Map();
+const completedDsnIds = new Set();
 let currentRun = null;
 
 const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ?? d; } catch (e) { return d; } };
@@ -387,7 +388,7 @@ function sleep(ms, run) {
  * Play the Tactical HUD roll animation for a ChatMessage.
  * `waitForDsn`: when true, watches `game.dice3d.box.diceList` so each die detaches as it settles on the 3D table.
  */
-async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExplode = false } = {}) {
+async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExplode = false, useRestingMeshes = false } = {}) {
   if (typeof globalThis.document === "undefined") return;
   // Fast-forward any previous active run so rolls never pile up
   if (currentRun) {
@@ -399,8 +400,12 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
   const layer = ensureLayer();
   layer.innerHTML = "";
 
-  const run = { messageId, skip: false, cancelled: false, dsnComplete: !waitForDsn, sequentialExplode: !!sequentialExplode };
+  const alreadyDone = !!(messageId && completedDsnIds.has(messageId));
+  const run = { messageId, skip: false, cancelled: false, dsnComplete: !waitForDsn || alreadyDone, sequentialExplode: !!sequentialExplode };
   currentRun = run;
+  if (waitForDsn && messageId && !run.dsnComplete) {
+    activeWatchers.set(messageId, () => { run.dsnComplete = true; });
+  }
 
   // Allow clicking anywhere or pressing Space to skip
   const onSkipClick = () => { run.skip = true; };
@@ -478,51 +483,47 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
     for (const m of initialList) if (m) preExistingMeshes.add(m);
   }
   const claimedMeshes = new WeakSet();
-  const meshMotion = new WeakMap();
 
-  function pollSettledMesh(expectedFace, now) {
+  function findRestingMesh(expectedFace) {
     const list = game.dice3d?.box?.diceList;
-    if (!Array.isArray(list) || !list.length) return null;
-    // Update motion tracking for all current non-claimed meshes every frame
-    const candidates = [];
-    for (const mesh of list) {
-      if (!mesh || claimedMeshes.has(mesh)) continue;
-      const isNew = !preExistingMeshes.has(mesh);
-      const { settled } = updateMeshMotion(mesh, meshMotion, now);
-      if (isNew || run.dsnComplete) candidates.push({ mesh, isNew, settled });
-    }
-    // Prefer exact face match on a newly spawned settled die
-    for (const c of candidates) {
-      const val = meshFaceValue(c.mesh);
-      if (val != null && val !== expectedFace) continue;
-      if (run.dsnComplete || c.settled) {
-        claimedMeshes.add(c.mesh);
-        return projectMeshToScreen(c.mesh) ?? centerFallbackPoint();
+    if (!Array.isArray(list) || !list.length) return centerFallbackPoint();
+    const passes = [
+      m => !preExistingMeshes.has(m) && meshFaceValue(m) === expectedFace,
+      m => meshFaceValue(m) === expectedFace,
+      m => !preExistingMeshes.has(m),
+      () => true
+    ];
+    for (const pred of passes) {
+      for (const mesh of list) {
+        if (!mesh || claimedMeshes.has(mesh)) continue;
+        if (!pred(mesh)) continue;
+        const pt = projectMeshToScreen(mesh);
+        if (pt) {
+          claimedMeshes.add(mesh);
+          return pt;
+        }
       }
     }
-    return null;
+    return centerFallbackPoint();
   }
 
-  function waitForDieLanding(expectedFace, fallbackDelayMs) {
-    if (run.skip || run.cancelled) return Promise.resolve(centerFallbackPoint());
-    if (!waitForDsn) {
-      return sleep(fallbackDelayMs, run).then(() => centerFallbackPoint());
-    }
+  function waitForDsnFinish(maxWaitMs = 10000) {
+    if (!waitForDsn || run.dsnComplete || run.skip || run.cancelled) return Promise.resolve();
     return new Promise((resolve) => {
       const started = performance.now();
-      const maxWait = 9000;
       function check(now) {
-        if (run.skip || run.cancelled) return resolve(centerFallbackPoint());
-        const pt = pollSettledMesh(expectedFace, now);
-        if (pt) return resolve(pt);
-        if (run.dsnComplete || now - started > maxWait) return resolve(centerFallbackPoint());
+        if (run.dsnComplete || run.skip || run.cancelled || now - started > maxWaitMs) return resolve();
         requestAnimationFrame(check);
       }
       requestAnimationFrame(check);
     });
   }
 
-  // Launch independent landing -> glow -> detach -> float tasks for each die!
+  // Wait for Dice So Nice to finish rolling completely before ANY number detaches
+  await waitForDsnFinish(10000);
+  if (run.cancelled) { cleanup(); return; }
+
+  // Launch staggered glow -> detach -> float tasks from the resting 3D dice!
   const dieChipMap = new Map();
   let landedCount = 0;
 
@@ -532,8 +533,10 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
     const faces = die.faces ?? [];
     if (!faces.length) return;
 
-    const firstPt = await waitForDieLanding(faces[0], 140 + idx * 170);
+    await sleep((waitForDsn || useRestingMeshes) ? idx * 95 : 140 + idx * 170, run);
     if (run.cancelled) return;
+
+    const firstPt = (waitForDsn || useRestingMeshes) ? findRestingMesh(faces[0]) : centerFallbackPoint();
 
     const isExploding = faces.length > 1;
     if (!run.skip) {
@@ -559,7 +562,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
     dieChipMap.set(idx, chip);
     pulseShell(false);
 
-    // Exploding 12: flip 12 -> 11, then throw & track each exploding follow-up die as a second wave on DSN!
+    // Exploding 12: flip 12 -> 11, then throw & await each exploding follow-up die as a second wave on DSN!
     if (isExploding) {
       await sleep(170, run);
       if (run.cancelled) return;
@@ -568,7 +571,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
       if (!run.skip) playRollCue("explode");
 
       for (let k = 1; k < faces.length; k++) {
-        // Trigger local Wave 2+ 3D die throw on Dice So Nice if trimmed from Wave 1
+        let threwWave = false;
         if (run.sequentialExplode && waitForDsn && !run.skip && globalThis.game?.dice3d?.showForRoll) {
           try {
             const listNow = game.dice3d?.box?.diceList;
@@ -580,14 +583,15 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
               const waveRoll = Roll.fromTerms([dt]);
               waveRoll._evaluated = true;
               waveRoll._total = faces[k];
-              run.dsnComplete = false;
-              game.dice3d.showForRoll(waveRoll, game.user, false).then(() => { run.dsnComplete = true; }).catch(() => { run.dsnComplete = true; });
+              threwWave = true;
+              await game.dice3d.showForRoll(waveRoll, game.user, false).catch(() => {});
             }
           } catch (e) { /* fallback to normal wait */ }
         }
-
-        const bonusPt = await waitForDieLanding(faces[k], 240);
+        if (!threwWave) await sleep(220, run);
         if (run.cancelled) return;
+
+        const bonusPt = (waitForDsn || useRestingMeshes) ? findRestingMesh(faces[k]) : centerFallbackPoint();
         const moreBoom = faces[k] === 12 && k < faces.length - 1;
         if (!run.skip) {
           spawnGlowRing(bonusPt.x, bonusPt.y, moreBoom);
@@ -613,11 +617,6 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
       }
     }
   })());
-
-  // Watch for DSN completion signal
-  if (waitForDsn && messageId) {
-    activeWatchers.set(messageId, () => { run.dsnComplete = true; });
-  }
 
   await Promise.all(dieTasks);
   activeWatchers.delete(messageId);
@@ -734,7 +733,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
  * Play the fast Damage Dice Tactical HUD (Direct Counter Slam + Split Component Tiles).
  * Each (pool, subtype) gets its own compact tile; landed dice slam directly into its live counter.
  */
-async function playDamageAnim(dmgAnim, { waitForDsn = false } = {}) {
+async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, useRestingMeshes = false } = {}) {
   if (typeof globalThis.document === "undefined" || !dmgAnim?.components?.length || !isEnabled()) return;
   if (currentRun) {
     currentRun.skip = true;
@@ -745,8 +744,12 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false } = {}) {
   const layer = ensureLayer();
   layer.innerHTML = "";
 
-  const run = { messageId: null, skip: false, cancelled: false, dsnComplete: !waitForDsn };
+  const alreadyDone = !!(messageId && completedDsnIds.has(messageId));
+  const run = { messageId, skip: false, cancelled: false, dsnComplete: !waitForDsn || alreadyDone };
   currentRun = run;
+  if (waitForDsn && messageId && !run.dsnComplete) {
+    activeWatchers.set(messageId, () => { run.dsnComplete = true; });
+  }
 
   const onSkipClick = () => { run.skip = true; };
   const onSkipKey = (e) => {
@@ -803,40 +806,47 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false } = {}) {
     for (const m of initialList) if (m) preExistingMeshes.add(m);
   }
   const claimedMeshes = new WeakSet();
-  const meshMotion = new WeakMap();
 
-  function pollSettled(expectedFace, now) {
+  function findResting(expectedFace) {
     const list = game.dice3d?.box?.diceList;
-    if (!Array.isArray(list) || !list.length) return null;
-    for (const mesh of list) {
-      if (!mesh || claimedMeshes.has(mesh)) continue;
-      const isNew = !preExistingMeshes.has(mesh);
-      const { settled } = updateMeshMotion(mesh, meshMotion, now);
-      if (!isNew && !run.dsnComplete) continue;
-      const val = meshFaceValue(mesh);
-      if (val != null && val !== expectedFace) continue;
-      if (run.dsnComplete || settled) {
-        claimedMeshes.add(mesh);
-        return projectMeshToScreen(mesh) ?? centerFallbackPoint();
+    if (!Array.isArray(list) || !list.length) return centerFallbackPoint();
+    const passes = [
+      m => !preExistingMeshes.has(m) && meshFaceValue(m) === expectedFace,
+      m => meshFaceValue(m) === expectedFace,
+      m => !preExistingMeshes.has(m),
+      () => true
+    ];
+    for (const pred of passes) {
+      for (const mesh of list) {
+        if (!mesh || claimedMeshes.has(mesh)) continue;
+        if (!pred(mesh)) continue;
+        const pt = projectMeshToScreen(mesh);
+        if (pt) {
+          claimedMeshes.add(mesh);
+          return pt;
+        }
       }
     }
-    return null;
+    return centerFallbackPoint();
   }
 
-  function waitDie(expectedFace, fallbackMs) {
-    if (run.skip || run.cancelled) return Promise.resolve(centerFallbackPoint());
-    if (!waitForDsn) return sleep(fallbackMs, run).then(() => centerFallbackPoint());
-    return new Promise((resolve) => {
+  if (waitForDsn && !run.dsnComplete && !run.skip && !run.cancelled) {
+    await new Promise((resolve) => {
       const started = performance.now();
       function check(now) {
-        if (run.skip || run.cancelled) return resolve(centerFallbackPoint());
-        const pt = pollSettled(expectedFace, now);
-        if (pt) return resolve(pt);
-        if (run.dsnComplete || now - started > 7500) return resolve(centerFallbackPoint());
+        if (run.dsnComplete || run.skip || run.cancelled || now - started > 9000) return resolve();
         requestAnimationFrame(check);
       }
       requestAnimationFrame(check);
     });
+  }
+  if (run.cancelled) {
+    window.removeEventListener("pointerdown", onSkipClick, { capture: true });
+    window.removeEventListener("keydown", onSkipKey, { capture: true });
+    if (messageId) activeWatchers.delete(messageId);
+    if (currentRun === run) currentRun = null;
+    revealMessage(messageId);
+    return;
   }
 
   const pulseTile = (t, boom = false) => {
@@ -857,7 +867,9 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false } = {}) {
         for (let k = 0; k < faces.length; k++) {
           const val = faces[k];
           const isBoom = d.boom || k > 0 || faces.length > 1;
-          const pt = await waitDie(val, 110 + myIdx * 95 + k * 150);
+          await sleep((waitForDsn || useRestingMeshes) ? myIdx * 80 + k * 140 : 110 + myIdx * 95 + k * 150, run);
+          if (run.cancelled) return;
+          const pt = (waitForDsn || useRestingMeshes) ? findResting(val) : centerFallbackPoint();
           if (run.cancelled) return;
           if (!run.skip) spawnGlowRing(pt.x, pt.y, isBoom);
           await sleep(70, run);
@@ -912,27 +924,30 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false } = {}) {
   function cleanup() {
     window.removeEventListener("pointerdown", onSkipClick, { capture: true });
     window.removeEventListener("keydown", onSkipKey, { capture: true });
+    if (messageId) activeWatchers.delete(messageId);
+    if (currentRun === run) currentRun = null;
+    revealMessage(messageId);
   }
 }
 
-/** Play a 2d12 check animation locally and broadcast to other clients (for card-updated rolls like Save Cards). */
+/** Play a 2d12 check animation locally and broadcast to other clients (called after showDice finishes). */
 export function emitRollAnim(anim, { blind = false } = {}) {
   if (!anim) return;
   const hasDsn = !!(globalThis.game?.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
   if (isEnabled() && (!blind || globalThis.game?.user?.isGM)) {
-    playRollAnim(anim, null, { waitForDsn: hasDsn });
+    playRollAnim(anim, null, { waitForDsn: false, useRestingMeshes: hasDsn });
   }
   try {
     globalThis.game?.socket?.emit?.(SOCKET, { type: "rollAnim", anim, blind: !!blind });
   } catch (e) { /* no socket */ }
 }
 
-/** Play a Damage Dice Tactical HUD animation locally and broadcast to other clients. */
+/** Play a Damage Dice Tactical HUD animation locally and broadcast to other clients (called after showForRoll finishes). */
 export function emitDamageAnim(dmgAnim) {
   if (!dmgAnim?.components?.length) return;
   const hasDsn = !!(globalThis.game?.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
   if (isEnabled()) {
-    playDamageAnim(dmgAnim, { waitForDsn: hasDsn });
+    playDamageAnim(dmgAnim, { waitForDsn: false, useRestingMeshes: hasDsn });
   }
   try {
     globalThis.game?.socket?.emit?.(SOCKET, { type: "damageAnim", dmgAnim });
@@ -950,9 +965,9 @@ export function registerRollAnim() {
         const hasDsn = !!(game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
         if (data?.type === "rollAnim" && data.anim) {
           if (data.blind && !game.user?.isGM) return;
-          playRollAnim(data.anim, null, { waitForDsn: hasDsn });
+          playRollAnim(data.anim, null, { waitForDsn: false, useRestingMeshes: hasDsn });
         } else if (data?.type === "damageAnim" && data.dmgAnim) {
-          playDamageAnim(data.dmgAnim, { waitForDsn: hasDsn });
+          playDamageAnim(data.dmgAnim, { waitForDsn: false, useRestingMeshes: hasDsn });
         }
       });
     } catch (e) { /* no socket */ }
@@ -963,10 +978,11 @@ export function registerRollAnim() {
     if (pendingMessages.has(msg?.id)) html?.classList?.add("twod12-anim-pending");
   });
 
-  // Trigger animation when a new 2d12 check message is created
+  // Trigger animation when a new 2d12 check or standalone damage message is created
   Hooks.on("createChatMessage", (msg) => {
     const anim = msg?.flags?.[F]?.rollAnim;
-    if (!anim || !isEnabled()) return;
+    const dmgAnim = !anim ? msg?.flags?.[F]?.dmgAnim : null;
+    if ((!anim && !dmgAnim) || !isEnabled()) return;
     if (msg.visible === false || (msg.blind && !game.user?.isGM)) return;
 
     const id = msg.id;
@@ -976,7 +992,8 @@ export function registerRollAnim() {
 
     const hasDsn = !!(game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()) && msg.rolls?.length);
     if (!hasDsn) {
-      playRollAnim(anim, id, { waitForDsn: false });
+      if (anim) playRollAnim(anim, id, { waitForDsn: false });
+      else playDamageAnim(dmgAnim, { waitForDsn: false, messageId: id });
       return;
     }
 
@@ -985,20 +1002,25 @@ export function registerRollAnim() {
     const startWithDsn = (context) => {
       if (started) return;
       started = true;
-      let sequentialExplode = false;
-      if (anim.dice?.some(d => (d.faces?.length ?? 0) > 1) && context?.roll) {
-        sequentialExplode = trimRollToInitialWave(context.roll, anim.dice.map(d => d.faces[0]));
+      if (anim) {
+        let sequentialExplode = false;
+        if (anim.dice?.some(d => (d.faces?.length ?? 0) > 1) && context?.roll) {
+          sequentialExplode = trimRollToInitialWave(context.roll, anim.dice.map(d => d.faces[0]));
+        }
+        playRollAnim(anim, id, { waitForDsn: true, sequentialExplode });
+      } else {
+        playDamageAnim(dmgAnim, { waitForDsn: true, messageId: id });
       }
-      playRollAnim(anim, id, { waitForDsn: true, sequentialExplode });
     };
     activeWatchers.set(`start:${id}`, startWithDsn);
     setTimeout(() => {
       activeWatchers.delete(`start:${id}`);
       if (!started) {
         started = true;
-        playRollAnim(anim, id, { waitForDsn: false });
+        if (anim) playRollAnim(anim, id, { waitForDsn: false });
+        else playDamageAnim(dmgAnim, { waitForDsn: false, messageId: id });
       }
-    }, 1200);
+    }, 2500);
   });
 
   Hooks.on("diceSoNiceRollStart", (messageId, context) => {
@@ -1007,6 +1029,10 @@ export function registerRollAnim() {
   });
 
   Hooks.on("diceSoNiceRollComplete", (messageId) => {
+    if (messageId) {
+      completedDsnIds.add(messageId);
+      setTimeout(() => completedDsnIds.delete(messageId), 15000);
+    }
     const done = activeWatchers.get(messageId);
     if (done) { activeWatchers.delete(messageId); done(); }
   });

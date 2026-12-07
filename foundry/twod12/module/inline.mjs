@@ -1614,8 +1614,8 @@ export async function saveRoll(msg, idx) {
   const shared = st.tierDmg?.[`t${chk.tier}`] ?? null;
   const { comps, rolls } = shared ? { comps: shared.map(c => ({ ...c })), rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);
   const saveAnim = buildRollAnim(chk, { title: `${TWOD12.attributes[key]} Save`, modLabel: TWOD12.attributes[key] ?? "Modifier", dc, actorUuid: actor?.uuid ?? "" });
-  if (saveAnim) emitRollAnim(saveAnim);
   await showDice([...chk.rolls, ...rolls]);
+  if (saveAnim) emitRollAnim(saveAnim);
   if (st.cc) {   // v0.0.283: the new Save card: the result is drawn on the card; the damage waits for its Damage button (effects with no damage land now)
     chk.dcLabel = "DC";
     const r = ccRowOf(chk, actor.name, row.uuid, TWOD12.attributes[key]);

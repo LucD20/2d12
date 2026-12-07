@@ -73,7 +73,7 @@ export function findRoute({ from, to, w = 1, h = 1, bounds, par0 = 0, blocked = 
       const next = foot(i, j);
       if (next.some(c => blocked({ i: c.i - di, j: c.j - dj }, c, goal)) || (w * h > 1 && spaceSplit(next, blocked, goal))) continue;   // v0.0.692: not astride a wall
       let more = 0;
-      for (const c of next) if (!mine.has(`${c.i},${c.j}`)) more = Math.max(more, enterCost(c) || 0);
+      for (const c of next) more = Math.max(more, enterCost(c) || 0);
       if (!Number.isFinite(more)) continue;
       const diag = di !== 0 && dj !== 0, step = (diag ? (par ? 2 : 1) : 1) + more + (more > 0 ? AVOID_DT : 0);
       const ns = idx(i, j) * 2 + (diag ? 1 - par : par), ng = g[s] + step;
@@ -104,16 +104,16 @@ export function straightCells(a, b) {
  * Pure (v0.0.691): what a path of squares costs by the same rules as findRoute (every second diagonal 2 from par0, a square's enterCost once a
  * step), Infinity when a step is blocked. The goal square is the last one.
  */
-export function pathCost(cells, { w = 1, h = 1, par0 = 0, blocked = () => false, enterCost = () => 0 } = {}) {
+export function pathCost(cells, { w = 1, h = 1, par0 = 0, blocked = () => false, enterCost = () => 0, avoidDt = false } = {}) {
   let cost = 0, par = par0 ? 1 : 0;
   const foot = (i, j) => { const o = []; for (let a = 0; a < h; a++) for (let b = 0; b < w; b++) o.push({ i: i + a, j: j + b }); return o; };
   for (let k = 1; k < (cells?.length ?? 0); k++) {
     const p = cells[k - 1], q = cells[k], di = q.i - p.i, dj = q.j - p.j, goal = k === cells.length - 1;
-    const mine = new Set(foot(p.i, p.j).map(c => `${c.i},${c.j}`)), next = foot(q.i, q.j);
+    const next = foot(q.i, q.j);
     if (next.some(c => blocked({ i: c.i - di, j: c.j - dj }, c, goal)) || (w * h > 1 && spaceSplit(next, blocked, goal))) return Infinity;
-    let more = 0; for (const c of next) if (!mine.has(`${c.i},${c.j}`)) more = Math.max(more, enterCost(c) || 0);
+    let more = 0; for (const c of next) more = Math.max(more, enterCost(c) || 0);
     if (!Number.isFinite(more)) return Infinity;
-    const diag = di !== 0 && dj !== 0; cost += (diag ? (par ? 2 : 1) : 1) + more; if (diag) par = 1 - par;
+    const diag = di !== 0 && dj !== 0; cost += (diag ? (par ? 2 : 1) : 1) + more + (avoidDt && more > 0 ? AVOID_DT : 0); if (diag) par = 1 - par;
   }
   return cost;
 }
@@ -222,7 +222,7 @@ function solve(token, waypoints) {
     if (!routed) return null;
     // v0.0.691 (Lucas, v0.0.690: "Cinder Stride too, i went diagonally down"): the line you drag is kept when it is legal and costs no more than
     // the route (a route only where the straight line is blocked or dearer); a tie keeps your line
-    const line = straightCells(off(a), off(b)), opts = { w, h, par0: par, blocked, enterCost };
+    const line = straightCells(off(a), off(b)), opts = { w, h, par0: par, blocked, enterCost, avoidDt: true };
     const cells = pathCost(line, opts) <= pathCost(routed, opts) + 1e-9 ? line : routed;
     if (cells !== line) for (const c of simplifyRoute(cells).slice(1, -1)) { const p = canvas.grid.getTopLeftPoint(c); out.push({ ...a, x: p.x, y: p.y, snapped: true, explicit: false, checkpoint: true }); }
     out.push({ ...b, ...waypoints[k] });
