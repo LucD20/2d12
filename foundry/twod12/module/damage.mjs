@@ -163,8 +163,9 @@ export async function noteHurtBy(actor, by) {
   if (!list.includes(by)) await actor.setFlag("twod12", "hurtBy", { combat, by: [...list, by] });
 }
 export function registerSocket() {
-  game.socket.on(SOCKET, async data => {
-    if (data?.type === "impactFx") return (await import("./impactfx.mjs")).onImpactSocket(data);
+  import("./socket.mjs").then(({ registerSocketHandler }) => {
+    registerSocketHandler("*", async data => {
+      if (data?.type === "impactFx") return (await import("./impactfx.mjs")).onImpactSocket(data);
     // v0.0.250 (cards 3): prompts addressed to one user (the creature's answerer): the Heal window and the "end one effect" window
     if (data?.userId && data.userId === game.user.id) {
       if (String(data.type).startsWith("rx")) return (await import("./moment.mjs")).onSocket(data);
@@ -209,7 +210,8 @@ export function registerSocket() {
     const actor = await fromUuid(data.actorUuid);
     const upd = Object.fromEntries(Object.entries(data.upd).filter(([k]) => k.startsWith("system.damage.") || k === "system.guard" || k === "system.reduceNext" || k === "system.reduceFrom" || k === "flags.twod12.reduceByUuid" || k === "system.tickBy" || k === "flags.twod12.tickedBy"));   // the Bestiary's rebuild: a Minion's ticks
     if (actor && Object.keys(upd).length) await actor.update(upd, data.updateOpts ?? {});
-  });
+    });
+  }).catch(() => {});
 }
 
 export const summaryText = a => (Number.isFinite(a?.ticks) ? `${a.ticks} tick${a.ticks === 1 ? "" : "s"}` : null) ?? [[a.B.l, "Vigor"], [a.B.n, "Vigor Nonlethal"], [a.M.l, "Resolve"], [a.M.n, "Resolve Nonlethal"]].filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(", ");

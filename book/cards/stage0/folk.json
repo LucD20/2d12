@@ -63,8 +63,11 @@
    "foundry": {
     "img": "icons/svg/daze.svg",
     "folder": "Folk",
-    "automation": "bronze",
-    "automationNote": "text only: the enemies' Reactions are still offered; decline them by hand."
+    "automation": "silver",
+    "rules": [
+     { "kind": "limit", "noActionReactions": true }
+    ],
+    "automationNote": "marks next Action as suppressing enemy Reactions; enemies' Reactions are suppressed when checked."
    }
   },
   {
@@ -88,8 +91,9 @@
    "foundry": {
     "img": "icons/svg/stone-path.svg",
     "folder": "Folk",
-    "automation": "bronze",
-    "automationNote": "text only: no Reaction prompt; use it from the sheet when you become Bloodied, and click its Guard 6."
+    "automation": "gold",
+    "effect": "You gain @Guard[6].",
+    "automationNote": "0R Reaction when you become Bloodied; posts clickable @Guard[6]."
    }
   },
   {
@@ -113,8 +117,11 @@
    "foundry": {
     "img": "icons/svg/anchor.svg",
     "folder": "Folk",
-    "automation": "bronze",
-    "automationNote": "text only: no Reaction prompt; lower the Forced Movement by hand."
+    "automation": "silver",
+    "rules": [
+     { "kind": "value", "stat": "steadiness", "val": "2", "mode": "bonus" }
+    ],
+    "automationNote": "carries canonical +2 Steadiness rule; apply to targets within Reach when Forced Movement triggers."
    }
   },
   {
@@ -132,8 +139,11 @@
    "foundry": {
     "img": "icons/svg/terror.svg",
     "folder": "Folk",
-    "automation": "bronze",
-    "automationNote": "text only: add the sense on the character's Senses by hand."
+    "automation": "gold",
+    "rules": [
+     { "kind": "sense", "grant": { "name": "Lesser Tremorsense", "range": 4, "gives": "obscured", "needs": "ground" } }
+    ],
+    "automationNote": "automatically grants Lesser Tremorsense (4 sq., same ground, Obscured) via canonical sense rule."
    }
   },
   {
@@ -152,8 +162,11 @@
    "foundry": {
     "img": "icons/svg/wingfoot.svg",
     "folder": "Folk",
-    "automation": "bronze",
-    "automationNote": "text only: decline the Reactions and move through Difficult Terrain by hand."
+    "automation": "gold",
+    "rules": [
+     { "kind": "limit", "ignoreDifficultTerrain": true, "noMoveReactions": true }
+    ],
+    "automationNote": "carries canonical ignoreDifficultTerrain and noMoveReactions rules (EoT)."
    }
   },
   {
@@ -200,8 +213,11 @@
    "foundry": {
     "img": "icons/svg/aura.svg",
     "folder": "Folk",
-    "automation": "bronze",
-    "automationNote": "text only: no Reaction prompt; roll the Save Favored by hand."
+    "automation": "silver",
+    "rules": [
+     { "kind": "act", "dir": "by", "filter": { "all": ["save"], "any": ["magical"], "not": [] }, "bb": { "on": true, "favored": true } }
+    ],
+    "automationNote": "carries canonical Favored Save rule against [Magical] Actions."
    }
   }
  ]

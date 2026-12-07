@@ -165,25 +165,26 @@ export function registerMasteryHooks() {
     if (userId !== game.user.id || item.type !== "weapon" || item.parent?.type !== "character") return;
     try { await ensureEntry(item.parent, item); } catch (e) { console.warn("twod12 | Mastery entry", e); }
   });
-  Hooks.once("ready", () => {
-    if (masterySocketOn || !game.socket?.on) return;
+  Hooks.once("ready", async () => {
+    if (masterySocketOn) return;
     masterySocketOn = true;
-    game.socket.on("system.twod12", async msg => {
-      if (msg?.type === "masteryPick" && msg.userId === game.user?.id) {
-        const { pickOne } = await import("./pickwindow.mjs");
-        const k = await pickOne({ title: "Mastery", name: msg.actorName, sub: "1 Mastery with one weapon", icon: "fa-medal", text: `Choose which weapon gains 1 Mastery for ${msg.actorName}:`, options: (msg.list ?? []).map(x => ({ k: x.key, l: x.name })) });
-        const chosen = (msg.list ?? []).find(x => x.key === k);
-        if (chosen) game.socket.emit("system.twod12", { type: "masteryChosen", actorUuid: msg.actorUuid, pick: chosen });
-      } else if (msg?.type === "masteryChosen" && game.user?.isActiveGM) {
-        const a = await fromUuid(msg.actorUuid).catch(() => null);
-        if (!a || !msg.pick) return;
-        const { sysLine } = await import("./sysmsg.mjs"), { esc } = await import("./util.mjs");
-        const before = masteryValue(a, msg.pick.name), after = before + 1;
-        await setMastery(a, msg.pick.key, after, msg.pick.name);
-        const reached = MASTERY_STEPS.filter(s => before < s && after >= s).map(s => `<b>${STEP_TEXT[s]}</b> unlocked`).join(", ");
-        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-medal", `<b>${esc(a.name)}</b> gains 1 ${esc(msg.pick.name)} Mastery (${after})${reached ? `: ${reached}!` : "."}`) });
-      }
+    const { registerSocketHandler, emitSocket } = await import("./socket.mjs");
+    registerSocketHandler("masteryPick", async msg => {
+      if (msg.userId !== game.user?.id) return;
+      const { pickOne } = await import("./pickwindow.mjs");
+      const k = await pickOne({ title: "Mastery", name: msg.actorName, sub: "1 Mastery with one weapon", icon: "fa-medal", text: `Choose which weapon gains 1 Mastery for ${msg.actorName}:`, options: (msg.list ?? []).map(x => ({ k: x.key, l: x.name })) });
+      const chosen = (msg.list ?? []).find(x => x.key === k);
+      if (chosen) emitSocket("masteryChosen", { actorUuid: msg.actorUuid, pick: chosen }, { requireGm: true });
     });
+    registerSocketHandler("masteryChosen", async msg => {
+      const a = await fromUuid(msg.actorUuid).catch(() => null);
+      if (!a || !msg.pick) return;
+      const { sysLine } = await import("./sysmsg.mjs"), { esc } = await import("./util.mjs");
+      const before = masteryValue(a, msg.pick.name), after = before + 1;
+      await setMastery(a, msg.pick.key, after, msg.pick.name);
+      const reached = MASTERY_STEPS.filter(s => before < s && after >= s).map(s => `<b>${STEP_TEXT[s]}</b> unlocked`).join(", ");
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-medal", `<b>${esc(a.name)}</b> gains 1 ${esc(msg.pick.name)} Mastery (${after})${reached ? `: ${reached}!` : "."}`) });
+    }, { gmOnly: true });
   });
 }
 

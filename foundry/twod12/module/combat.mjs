@@ -677,17 +677,17 @@ export function encounterScoreOf(combat) {
 }
 
 export function registerCombatHooks() {
-  game.socket.on("system.twod12", async data => {
-    if (data?.type === "nextTurn" && game.user.isActiveGM) {
+  import("./socket.mjs").then(({ registerSocketHandler }) => {
+    registerSocketHandler("nextTurn", async data => {
       const cb = game.combats.get(data.combatId);
       const cur = cb?.combatant;
       if (cb?.started && cur?.testUserPermission(game.users.get(data.userId), "OWNER")) await cb.nextTurn();
-      return;
-    }
-    if (data?.type !== "swapInit" || !game.user.isActiveGM) return;
-    const combat = game.combats.get(data.combatId);
-    if (combat) await performSwap(combat, data.aId, data.bId, data.userId);
-  });
+    }, { gmOnly: true });
+    registerSocketHandler("swapInit", async data => {
+      const combat = game.combats.get(data.combatId);
+      if (combat) await performSwap(combat, data.aId, data.bId, data.userId);
+    }, { gmOnly: true });
+  }).catch(() => {});
   Hooks.on("combatStart", async combat => { await startTurn(combat); });   // v0.0.541: the AP are given in startCombat, before this
   Hooks.on("combatTurnChange", async (combat, prior) => {
     // v0.0.595 (playtest 19): the durations hook waits for this turn's end (turnEndSettled) before it posts the End of Turn line

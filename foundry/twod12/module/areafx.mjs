@@ -170,7 +170,8 @@ async function htHitMany(area, docs, pattern) {
     return hit;
   }
   const { rollParts, parseParts } = await import("./inline.mjs");
-  const text = (ht.list ?? []).map(d => { const f = evalFormula(d.dice, vals, { dice: true }); return f.ok && String(f.value).trim() ? `[${d.pool === "M" ? "R" : "V"}] ${f.value}${d.sub ? ` ${d.sub}` : ""}` : ""; }).filter(Boolean).join(" + ");
+  const wSub = origin?.items?.find?.(i => i.type === "weapon" && i.system?.wielded)?.system?.damageSubtype || "";
+  const text = (ht.list ?? []).map(d => { const f = evalFormula(d.dice, vals, { dice: true }); const sub = d.sub === "W" ? wSub : d.sub; return f.ok && String(f.value).trim() ? `[${d.pool === "M" ? "R" : "V"}] ${f.value}${sub ? ` ${sub}` : ""}` : ""; }).filter(Boolean).join(" + ");
   if (text) {
     const parts = parseParts(text);
     const { comps, rolls } = await rollParts(parts.damage, false);   // one roll for every creature it affects now (R2)

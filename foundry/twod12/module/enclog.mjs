@@ -513,11 +513,12 @@ function send(op, combat = game.combat) {
   game.socket.emit(SOCKET, { type: "encLog", combatId: combat.id, op });
 }
 export function registerEncLogSocket() {
-  game.socket.on(SOCKET, data => {
-    if (data?.type !== "encLog" || !game.user.isActiveGM) return;
-    const combat = game.combats.get(data.combatId);
-    if (combat) chain = chain.then(() => apply(combat, data.op)).catch(e => console.warn("twod12 | encounter log", e));
-  });
+  import("./socket.mjs").then(({ registerSocketHandler }) => {
+    registerSocketHandler("encLog", data => {
+      const combat = game.combats.get(data.combatId);
+      if (combat) chain = chain.then(() => apply(combat, data.op)).catch(e => console.warn("twod12 | encounter log", e));
+    }, { gmOnly: true });
+  }).catch(() => {});
 }
 
 export const refOf = (actorOrToken, name = null) => {

@@ -403,13 +403,14 @@ export function normRule(r) {
     x.amount = String(x.amount ?? "1");
     x.byValue = !!x.byValue; x.maxDelta = !!x.maxDelta; x.carryToRegain = !!x.carryToRegain; x.endAfterSpend = !!x.endAfterSpend;
   } else if (kind === "moment") {
-    x.trigger = ["turnStart", "turnEnd", "encStart", "onDamage", "markDown", "allyState", "damagedDown", "onReaction", "afterAction"].includes(x.trigger) ? x.trigger : "turnEnd";
+    x.trigger = ["turnStart", "turnEnd", "encStart", "onDamage", "markDown", "allyState", "damagedDown", "onReaction", "afterAction", "enemyStrikeMiss"].includes(x.trigger) ? x.trigger : "turnEnd";
     x.do = ["damage", "heal", "guard", "grantEffect", "message", "escalation"].includes(x.do) ? x.do : "damage";
     x.dmg = String(x.dmg ?? "1d6"); x.pool = ["", "B", "M"].includes(x.pool) ? x.pool : "B"; x.sub = subOk(x.sub);
     x.formula = String(x.formula ?? "1d4"); x.fx = String(x.fx ?? ""); x.fxName = String(x.fxName ?? "");
     x.range = clamp(x.range, 0, 30);
     x.dmgPool = ["any", "B", "M"].includes(x.dmgPool) ? x.dmgPool : "any"; x.dmgSub = subOk(x.dmgSub); x.dmgTag = String(x.dmgTag ?? "").trim();
     x.msg = { to: x.msg?.to === "all" ? "all" : "owners", text: String(x.msg?.text ?? "") };   // v0.0.634 (I4 slice 3): no Action button
+    if (r?.once) x.once = String(r.once); else delete x.once;
     if (x.trigger === "afterAction") {   // v0.0.612 (Sorcerer S31): "after it uses a [Fire, Spell] Action of 2 AP or more, once a turn"
       x.filter = normFilter(x.filter); x.minAp = clamp(x.minAp, 0, 4); x.oncePerTurn = !!x.oncePerTurn;
       x.valMode = x.valMode === "increase" ? "increase" : "set"; x.val = clamp(x.val || 1, 1, 20); x.valMax = clamp(x.valMax, 0, 20); x.notOnRelease = !!x.notOnRelease;
@@ -457,6 +458,9 @@ export function normRule(r) {
     x.moveDir = ["", "closer", "away"].includes(x.moveDir) ? x.moveDir : "";
     x.moveHow = x.moveHow === "cant" ? "cant" : "difficult";
     x.allTerrainDifficult = !!x.allTerrainDifficult; x.passCreatures = !!x.passCreatures; x.noCreatureDt = !!x.noCreatureDt; x.noConsumables = !!x.noConsumables;
+    if (r?.ignoreDifficultTerrain) x.ignoreDifficultTerrain = true; else delete x.ignoreDifficultTerrain;
+    if (r?.noMoveReactions) x.noMoveReactions = true; else delete x.noMoveReactions;
+    if (r?.noActionReactions) x.noActionReactions = true; else delete x.noActionReactions;
   } else if (kind === "sense") {
     x.sight = ["", "none", "obscured"].includes(x.sight) ? x.sight : "";
     x.perceiveShift = clamp(x.perceiveShift, -1, 1);
@@ -464,6 +468,7 @@ export function normRule(r) {
     x.shiftExcludeOrigin = x.shiftExcludeOrigin !== false;
     const lt = x.light ?? {};
     x.light = { on: !!lt.on, bright: clamp(lt.bright ?? 1, 0, 30), dim: clamp(lt.dim ?? 2, 0, 30), color: String(lt.color || "#ffd27a"), alpha: Math.min(1, Math.max(0, Number(lt.alpha ?? 0.5) || 0)), anim: String(lt.anim ?? ""), aspeed: clamp(lt.aspeed ?? 5, 0, 10), aint: clamp(lt.aint ?? 5, 0, 10) };
+    if (r?.grant?.name && r?.grant?.gives) x.grant = { name: String(r.grant.name), gives: String(r.grant.gives), range: clamp(r.grant.range, 0, 99), note: String(r.grant.note ?? "") }; else delete x.grant;
   } else if (kind === "core") {
     x.behavior = x.behavior in CORE_BEHAVIORS ? x.behavior : "lowPosture";
   } else if (kind === "weap") {
@@ -1032,7 +1037,7 @@ export function ruleLabel(rIn, ctx = {}) {
       break;
     }
     case "moment": {
-      const tr = { turnStart: "Turn start", turnEnd: "Turn end", encStart: "Encounter", onDamage: "On damage", markDown: "Mark Down", allyState: "Ally Bloodied/Down", damagedDown: "Damaged Down", onReaction: "On Reaction", afterAction: "After an Action" }[r.trigger] ?? r.trigger;
+      const tr = { turnStart: "Turn start", turnEnd: "Turn end", encStart: "Encounter", onDamage: "On damage", markDown: "Mark Down", allyState: "Ally Bloodied/Down", damagedDown: "Damaged Down", onReaction: "On Reaction", afterAction: "After an Action", enemyStrikeMiss: "Enemy Strike miss" }[r.trigger] ?? r.trigger;
       const up = r.trigger === "afterAction" && r.do === "grantEffect" ? (r.valMode === "increase" ? ` +${r.val}` : r.val > 1 ? ` ${r.val}` : "") : "";
       const act = r.do === "damage" ? `${r.dmg}${r.sub ? ` ${SUB(r.sub)}` : ""}` : r.do === "heal" ? `Heal ${r.formula}` : r.do === "guard" ? `Guard ${r.formula}` : r.do === "grantEffect" ? `${nm(r.fx) || r.fxName || "(empty)"}${up}` : r.do === "escalation" ? "Escalation +1" : "Message";
       t = `${tr}: ${act}`;
@@ -1053,9 +1058,12 @@ export function ruleLabel(rIn, ctx = {}) {
       if (r.blockDrag) bits.push("Can't move");
       if (r.moveDir) bits.push(r.moveHow === "difficult" ? `${cap(r.moveDir)}: Difficult Terrain` : `Can't move ${r.moveDir}`);
       if (r.allTerrainDifficult) bits.push("All Difficult Terrain");
+      if (r.ignoreDifficultTerrain) bits.push("Ignores Difficult Terrain");
       if (r.passCreatures) bits.push("Pass through creatures");
       if (r.noCreatureDt) bits.push("No creature DT");
       if (r.noConsumables) bits.push("No consumables");
+      if (r.noMoveReactions) bits.push("No Move Reactions");
+      if (r.noActionReactions) bits.push("No Action Reactions");
       t = bits.join(", ") || "(empty)";
       break;
     }
@@ -1065,6 +1073,7 @@ export function ruleLabel(rIn, ctx = {}) {
       else if (r.sight === "obscured") bits.push("Sight Obscured");
       if (r.perceiveShift) bits.push(`Perceived ${r.perceiveShift > 0 ? "+1" : "-1"} step`);
       if (r.light.on) bits.push(`Light ${r.light.bright} / ${r.light.dim}`);
+      if (r.grant?.name) bits.push(`${r.grant.name}${r.grant.range ? ` ${r.grant.range} sq` : ""}`);
       t = bits.join(", ") || "(empty)";
       break;
     }
@@ -1165,7 +1174,7 @@ export function normInside(x0) {
   x.heal.who = whoOk(x.heal.who); x.ht.who = ["allies", "enemies", "all"].includes(x.ht.who) ? x.ht.who : "all"; x.diff.who = ["allies", "enemies", "all"].includes(x.diff.who) ? x.diff.who : "all";
   x.heal.formula = String(x.heal.formula ?? "1d4");
   const rawList = Array.isArray(raw.ht?.list) ? raw.ht.list : (raw.ht?.note || raw.ht?.save ? [] : [{ dice: "1d6", pool: "B", sub: "" }]);
-  x.ht.list = rawList.map(d => ({ dice: String(d.dice ?? "1"), pool: d.pool === "M" ? "M" : "B", sub: subOk(d.sub) }));
+  x.ht.list = rawList.map(d => ({ dice: String(d.dice ?? "1"), pool: d.pool === "M" ? "M" : "B", sub: d.sub === "W" ? "W" : subOk(d.sub) }));
   if (raw.ht?.note) x.ht.note = String(raw.ht.note);
   if (raw.ht?.save) x.ht.save = raw.ht.save;
   if (raw.ht?.point) x.ht.point = raw.ht.point;
@@ -1345,8 +1354,8 @@ export function isEmptyRule(rIn) {
   if (r.kind === "grant") return !(r.item || r.itemName || r.msg.on);
   if (r.kind === "value") return (r.stat === "resist" && !r.rwSub) || (r.stat === "guard" && !String(r.val ?? "").trim());
   if (r.kind === "aura") return !insideActive(r.inside);
-  if (r.kind === "limit") return !(r.chosen || r.noReactions || r.blockActions.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.passCreatures || r.noCreatureDt || r.noConsumables);
-  if (r.kind === "sense") return !(r.sight || r.perceiveShift || r.light.on);
+  if (r.kind === "limit") return !(r.chosen || r.noReactions || r.blockActions.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.ignoreDifficultTerrain || r.passCreatures || r.noCreatureDt || r.noConsumables || r.noMoveReactions || r.noActionReactions);
+  if (r.kind === "sense") return !(r.sight || r.perceiveShift || r.light.on || r.grant?.name);
   if (r.kind === "moment") return r.do === "grantEffect" && !r.fx && !r.fxName;
   return r.kind === "raw";
 }

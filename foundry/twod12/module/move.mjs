@@ -506,8 +506,9 @@ function hardStep(doc, to, step, cost, from = null) {
     const at = shift(c0);
     const cells = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) cells.push({ i: at.i + di, j: at.j + dj });
     const senses = sightSenses(doc.actor);   // v0.0.459: Blinded too
-    const allDiff = rulesOfKind(doc.actor, "limit").some(x => x.rule.allTerrainDifficult) || !!doc.actor?.statuses?.has?.("blinded") || !!doc.actor?.statuses?.has?.("squeezing");
-    let hard = allDiff || cells.some(c => seenLight(lightAt(canvas.grid.getCenterPoint(c), doc.elevation ?? 0), senses) === "dark");
+    const ignoreDt = rulesOfKind(doc.actor, "limit").some(x => x.rule.ignoreDifficultTerrain);
+    const allDiff = !ignoreDt && (rulesOfKind(doc.actor, "limit").some(x => x.rule.allTerrainDifficult) || !!doc.actor?.statuses?.has?.("blinded") || !!doc.actor?.statuses?.has?.("squeezing"));
+    let hard = !ignoreDt && (allDiff || cells.some(c => seenLight(lightAt(canvas.grid.getCenterPoint(c), doc.elevation ?? 0), senses) === "dark"));
     if (!hard) {
       // the core rework batch 4: an ally's or a Down creature's square is Difficult Terrain; an enemy's blocks (the move hook refuses it; Tumble passes at no extra cost)
       // v0.0.589 (Lucas, 2026-11-30: an Evade "should ignore difficult terrain through allies"; book, Chapter 3): an Evade pays nothing for an ally's space
@@ -2486,13 +2487,14 @@ export function registerMovement() {
       }, 300);
     } catch (e) { console.error("twod12 | movement tracking failed", e); }
   });
-  game.socket.on(SOCKET, async data => {
-    if (data?.type === "reloadWeapon" && game.user.isActiveGM) { const w = await fromUuid(data.uuid); if (w) await w.update({ "system.unloaded": false }); return; }   // v0.0.221: an ally's weapon
-    if (data?.type === "pushPath" && game.user.isActiveGM) { const d = await fromUuid(data.tokenUuid); if (d) await moveThrough(d, data.points ?? []); return; }
-    if (data?.type !== "pushMove" || !game.user.isActiveGM) return;
-    const doc = await fromUuid(data.tokenUuid);
-    if (doc) await doc.update({ x: data.x, y: data.y }, { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } });
-  });
+  import("./socket.mjs").then(({ registerSocketHandler }) => {
+    registerSocketHandler("reloadWeapon", async data => { const w = await fromUuid(data.uuid); if (w) await w.update({ "system.unloaded": false }); }, { gmOnly: true });
+    registerSocketHandler("pushPath", async data => { const d = await fromUuid(data.tokenUuid); if (d) await moveThrough(d, data.points ?? []); }, { gmOnly: true });
+    registerSocketHandler("pushMove", async data => {
+      const doc = await fromUuid(data.tokenUuid);
+      if (doc) await doc.update({ x: data.x, y: data.y }, { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } });
+    }, { gmOnly: true });
+  }).catch(() => {});
 }
 
 
@@ -2630,8 +2632,10 @@ export function moveRulesFor(tok, c, o) {
   const cantLimits = limits.filter(l => l.how !== "difficult");
   const diffLimits = limits.filter(l => l.how === "difficult");
   const cantCell = cell => cantLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
-  const allDiff = rulesOfKind(tok.actor, "limit").some(x => x.rule.allTerrainDifficult) || !!tok.actor?.statuses?.has?.("blinded") || !!tok.actor?.statuses?.has?.("squeezing");
+  const ignoreDt = ignoring || rulesOfKind(tok.actor, "limit").some(x => x.rule.ignoreDifficultTerrain);
+  const allDiff = !ignoreDt && (rulesOfKind(tok.actor, "limit").some(x => x.rule.allTerrainDifficult) || !!tok.actor?.statuses?.has?.("blinded") || !!tok.actor?.statuses?.has?.("squeezing"));
   const difficult = cell => {
+    if (ignoreDt) return false;
     if (allDiff) return true;
     const k = `${cell.i},${cell.j}`;
     if (memo.has(k)) return memo.get(k);

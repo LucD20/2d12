@@ -161,14 +161,17 @@ async function save(msg, s) {
 /* ---- the choices, asked of the creature's owner (here, or through the socket) ---- */
 const waiting = new Map();
 export function registerCcSocket() {
-  game.socket.on(SOCKET, async d => {
-    if (d?.type === "ccAsk" && d.userId === game.user.id) {
+  import("./socket.mjs").then(({ registerSocketHandler, emitSocket }) => {
+    registerSocketHandler("ccAsk", async d => {
+      if (d.userId !== game.user.id) return;
       const { pickBar } = await import("./pickbar.mjs");
       const id = await pickBar({ icon: "fa-shield-halved", text: d.text, options: d.options, cancel: false });   // v0.0.591 (R11 / P7 C): no way-out button (one of the options is the answer)
-      game.socket.emit(SOCKET, { type: "ccAnswer", reqId: d.reqId, id: id ?? d.options?.[0]?.id ?? "" });
-    }
-    if (d?.type === "ccAnswer" && waiting.has(d.reqId)) { waiting.get(d.reqId)(d.id); waiting.delete(d.reqId); }
-  });
+      emitSocket("ccAnswer", { reqId: d.reqId, id: id ?? d.options?.[0]?.id ?? "" });
+    });
+    registerSocketHandler("ccAnswer", d => {
+      if (waiting.has(d.reqId)) { waiting.get(d.reqId)(d.id); waiting.delete(d.reqId); }
+    });
+  }).catch(() => {});
 }
 /** Ask the creature's answerer (an active owner who is a player, else the GM): resolves to an option's id (the first after 2 minutes). */
 export async function askOwner(actor, text, options) {

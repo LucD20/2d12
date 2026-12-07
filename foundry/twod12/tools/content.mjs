@@ -311,7 +311,7 @@ add("effects", "effect", "Covering Fire (+1 Defense)", "icons/svg/shield.svg", f
   [{ kind: "value", stat: "defense", which: "all", val: "1", mode: "bonus" }]
 ), "Archer");
 add("effects", "effect", "Covering Fire", "icons/svg/target.svg", { rulesOn: true, description: "<p>The covered ground (2 rounds): Difficult Terrain and Hazardous Terrain for enemies (Entering, Turn, Movement): [V] 2 + the origin's Weapon Modifier.</p>",
-  where: "map", zone: { src: "action", inside: { carry: { on: false }, diff: { on: true, who: "enemies" }, ht: { on: true, who: "enemies", entering: true, turn: true, movement: true, list: [{ dice: "2 + @origin.wpn", pool: "B", sub: "Pi" }] } }, show: true, outline: "#c0603a", fill: "#c0603a" },
+  where: "map", zone: { src: "action", inside: { carry: { on: false }, diff: { on: true, who: "enemies" }, ht: { on: true, who: "enemies", entering: true, turn: true, movement: true, list: [{ dice: "2 + @origin.wpn", pool: "B", sub: "W" }] } }, show: true, outline: "#c0603a", fill: "#c0603a" },
   ends: timeEnds("rounds", 2), lifecycle: LC() }, "Archer");
 // Leftover Spotter effects (moved to DEPRECATED in Pack 2; kept in deprecatedDocs for machinery tests, authored with canonical rules)
 add("effects", "effect", "Called-Out", "icons/svg/eye.svg", fxSys(

@@ -51,6 +51,7 @@ jobs:
         run: |
           node tools/tests/run.mjs --strict
           node tools/release-check.mjs
+          node tools/tests/ui-smoke.mjs
 
       - name: Make the zip
         if: steps.v.outputs.exists == 'false'

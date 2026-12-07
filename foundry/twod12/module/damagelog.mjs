@@ -41,11 +41,12 @@ async function writeEntry(combat, entry) {
   await combat.update({ [`flags.${F}.dmgl.${id}`]: entry });
 }
 export function registerDamageLogSocket() {
-  game.socket.on(SOCKET, async data => {
-    if (data?.type !== "logDamage" || !game.user.isActiveGM) return;
-    const combat = game.combats.get(data.combatId);
-    if (combat) await writeEntry(combat, data.entry);
-  });
+  import("./socket.mjs").then(({ registerSocketHandler }) => {
+    registerSocketHandler("logDamage", async data => {
+      const combat = game.combats.get(data.combatId);
+      if (combat) await writeEntry(combat, data.entry);
+    }, { gmOnly: true });
+  }).catch(() => {});
 }
 
 /** The rows of the report: one per creature that dealt damage. */

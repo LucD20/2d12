@@ -28,11 +28,13 @@ export function registerInitiativeSettings() {
 const setting = (k, d) => { try { return game.settings.get(F, k); } catch (e) { return d; } };
 
 export function registerInitiativeSocket() {
-  game.socket.on(SOCKET, data => {
-    if (data?.type !== "initOpen" || game.user.isGM || !setting("initPlayersOpen", true)) return;
-    const combat = game.combats.get(data.combatId);
-    if (combat && [...combat.combatants].some(c => c.isOwner && c.actor)) PlayerInitWindow.show(combat);
-  });
+  import("./socket.mjs").then(({ registerSocketHandler }) => {
+    registerSocketHandler("initOpen", data => {
+      if (game.user.isGM || !setting("initPlayersOpen", true)) return;
+      const combat = game.combats.get(data.combatId);
+      if (combat && [...combat.combatants].some(c => c.isOwner && c.actor)) PlayerInitWindow.show(combat);
+    });
+  }).catch(() => {});
 }
 
 /* ---------------------------------------------------------------- the creatures */

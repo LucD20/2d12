@@ -28,8 +28,17 @@ import { spendAP, combatantOf } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
 import { markUsed, activeGrants, atWillUses, grantMatches, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
 import { tierProbs, topStep, bbCount, saveTurned } from "./calc.mjs";
-import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat } from "./roundrules.mjs";
+import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat, surgeSpend } from "./roundrules.mjs";
 import { bloodOnUse, bloodPreview, bloodStacks, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
+/** Pure (v0.0.703): canonical `{ kind: "moment", trigger: "enemyStrikeMiss", do: "escalation" }` hooks not yet used this combat. */
+export function enemyStrikeMissHooks(targetActor, combatId = "") {
+  if (!targetActor) return [];
+  const used = targetActor.getFlag?.("twod12", "onceUsed") ?? {};
+  return rulesOfKind(targetActor, "moment")
+    .filter(x => x.rule?.trigger === "enemyStrikeMiss" && x.rule?.do === "escalation")
+    .map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` }))
+    .filter(x => !(x.rule.once === "encounter" && combatId && used[x.key] === combatId));
+}
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
 import { squaresBetween, rangeBand } from "./move.mjs";
 import { setupFor } from "./setup.mjs";
@@ -1197,6 +1206,12 @@ export async function useAction(actor, item, opts = {}) {
       }
     } catch (e) { /* headless */ }
   }
+  const surgeCost = Math.max(0, Math.trunc(Number(version?.surge ?? it.surgeCost ?? 0)) || 0);
+  if (surgeCost > 0 && game.combat?.started) {
+    const leftSurge = surgeSpend(actor.system?.surge, surgeCost);
+    if (leftSurge === null) return ui.notifications.warn(`${actor.name} needs ${surgeCost} Surge (has ${Number(actor.system?.surge) || 0}).`);
+    await actor.update({ "system.surge": leftSurge });
+  }
   if (apCost > 0 && !(await spendAP(actor, apCost, item.name, { quiet: moveQuiet, reaction: !!(it.reaction || opts.asReaction), force: !!rdData, kind: basicKey ?? "" }))) return;   // v0.0.293: the roll dialog already warned about the AP
   // v0.0.684 (E7, the Scoundrel's Heckle; book, Chapter 2, Interrupts: "The target would use a Round or Encounter Action"): in a started combat, an
   // Action that isn't a Reaction is held here, its AP paid, before its roll: the "would use an Action" Interrupts (moment.mjs wouldUse) answer it,
@@ -1599,6 +1614,25 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
   });
+  // v0.0.703: canonical enemyStrikeMiss escalation hooks (e.g. Scoundrel's Swing and a Miss) when an enemy's [Strike] gets Tier 1
+  if (useTraits.has("strike") && game.combat?.started) {
+    try {
+      const missUuids = mres ? mres.filter(r => r.chk?.tier === 1).map(r => r.uuid) : (tier === 1 ? targets.map(t => t.uuid) : []);
+      if (missUuids.length) {
+        const { raiseEscalation } = await import("./escalation.mjs");
+        for (const u of missUuids) {
+          const doc = await fromUuid(u).catch(() => null);
+          const tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
+          if (!tActor || tActor.uuid === actor.uuid) continue;
+          const hooks = enemyStrikeMissHooks(tActor, game.combat.id);
+          for (const h of hooks) {
+            if (h.rule?.once === "encounter") await tActor.setFlag("twod12", "onceUsed", { ...(tActor.getFlag("twod12", "onceUsed") ?? {}), [h.key]: game.combat.id });
+            await raiseEscalation(tActor, "hook", { combat: game.combat, label: `${tActor.name}: ${h.effect?.name ?? "Miss hook"}` });
+          }
+        }
+      }
+    } catch (e) { console.warn("twod12 | enemyStrikeMiss hook", e); }
+  }
   // v0.0.613 (playtest 24, B14: "OC: Vulnerable 1; Demoralize vs OC"): written as soon as the card is posted, before the effects it applies
   // (the log keeps the order lines arrive in). v0.0.223: the Encounter Log (enclog.mjs): the Action, its AP, each target with its tier (a Save: who saves). A movement-only Action logs its movement instead.
   if (!bannerMove) {

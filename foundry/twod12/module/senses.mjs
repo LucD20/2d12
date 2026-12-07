@@ -323,12 +323,19 @@ export const needContext = (observer, target, targetActor = target?.actor) => ({
   sameGround: () => onSameGround(groundOf(observer), groundOf(target)),
   thickWall: () => thickWallBetween(observer, target)
 });
+/** Pure: combine an actor's explicit Senses list with any canonical `{ kind: "sense", grant }` rules from active effects/passives. */
+export function actorOtherSenses(actor) {
+  const base = Array.isArray(actor?.system?.senses?.list) ? actor.system.senses.list : [];
+  const granted = rulesOfKind(actor, "sense").map(x => x.rule?.grant).filter(g => g?.name && g?.gives);
+  return granted.length ? [...base, ...granted] : base;
+}
+
 export function sensesReaching(observer, target) {
   if (!observer || !target) return [];
-  const os = observer.actor?.system?.senses ?? {}, t = target.actor;
+  const t = target.actor;
   const dist = tokenDistance(observer, target), out = [];
   let ctx;
-  for (const s of os.list ?? []) {
+  for (const s of actorOtherSenses(observer.actor)) {
     if (!s?.name || !RANK[s.gives] || dist > (Number(s.range) || 0)) continue;
     // v0.0.682 (Lucas: "Do your proposal"): the sense's need is one test of senseneeds.mjs (heat, ground, and each new one as its sense is made)
     if (!meetsNeed(s.needs, ctx ??= needContext(observer, target, t))) continue;

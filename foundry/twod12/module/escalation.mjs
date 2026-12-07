@@ -291,11 +291,15 @@ export async function escalationAll(delta = 1, actors = null) {
 
 export function registerEscalationHooks() {
   // v0.0.407: a player's Rest or Sleep (momentumRequest); only these two events are accepted from a player
-  Hooks.once("ready", () => { try { game.socket.on("system.twod12", data => {
-    if (data?.type !== "momentum" || !game.user?.isActiveGM) return;
-    if (data.ev?.rest) momentumEvent({ rest: true }, "the party rested");
-    else if (data.ev?.sleeps) momentumAfterSleep();
-  }); } catch (e) { /* no socket */ } });
+  Hooks.once("ready", async () => {
+    try {
+      const { registerSocketHandler } = await import("./socket.mjs");
+      registerSocketHandler("momentum", data => {
+        if (data.ev?.rest) momentumEvent({ rest: true }, "the party rested");
+        else if (data.ev?.sleeps) momentumAfterSleep();
+      }, { gmOnly: true });
+    } catch (e) { /* no socket */ }
+  });
   Hooks.on("combatStart", combat => startAtOne(combat));
   Hooks.on("updateCombat", (combat, changes) => { if ("round" in changes) gainForRound(combat); });
   Hooks.on("deleteCombat", combat => {

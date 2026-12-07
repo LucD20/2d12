@@ -1479,9 +1479,11 @@ export async function retargetSave(msg) {
 }
 
 export function registerInlineSocket() {
-  game.socket.on("system.twod12", async data => {
-    if (game.user.isActiveGM && data?.type === "saveResult") await storeSaveResult(data.messageId, data.idx, data.result);
-  });
+  import("./socket.mjs").then(({ registerSocketHandler }) => {
+    registerSocketHandler("saveResult", async data => {
+      await storeSaveResult(data.messageId, data.idx, data.result);
+    }, { gmOnly: true });
+  }).catch(() => {});
 }
 
 /** Pure (v0.0.498, Pass 3): convert a Save card's cfg + row modifiers into named toggleable chips for the Save Roll Dialog instead of anonymous counters. */

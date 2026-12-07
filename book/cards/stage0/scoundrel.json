@@ -415,8 +415,11 @@
    ],
    "foundry": {
     "img": "icons/svg/upgrade.svg",
-    "automation": "bronze",
-    "automationNote": "the Escalation +1 when a [Strike] gets a Tier 1 against you, once an encounter: by hand."
+    "automation": "gold",
+    "rules": [
+     { "kind": "moment", "trigger": "enemyStrikeMiss", "do": "escalation", "once": "encounter" }
+    ],
+    "automationNote": "automatically raises Escalation +1 (once per encounter) when an enemy's [Strike] gets a Tier 1 against you."
    }
   }
  ]

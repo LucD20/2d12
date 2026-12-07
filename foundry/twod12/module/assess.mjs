@@ -141,12 +141,12 @@ export async function assessAfterRoll(actor, targetActor, tier, check) {
 }
 
 export function registerAssessSocket() {
-  Hooks.once("ready", () => {
+  Hooks.once("ready", async () => {
     try {
-      game.socket.on("system.twod12", async data => {
-        if (data?.type !== "assessKnown" || !game.user?.isActiveGM) return;
+      const { registerSocketHandler } = await import("./socket.mjs");
+      registerSocketHandler("assessKnown", async data => {
         const c = game.combats?.get(data.combatId); if (c) await c.setFlag(F, `assess.${data.key}`, data.known);
-      });
+      }, { gmOnly: true });
     } catch (e) { console.warn("twod12 | Assess socket", e); }
   });
 }

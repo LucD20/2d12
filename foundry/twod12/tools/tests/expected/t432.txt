@@ -2,13 +2,13 @@
 structure 2: true | cards: 9
 Quick Study (Human Feature): Encounter · 0 AP | Foundry action encounter 0 AP | bronze | rules: 0 | in the chapter once: true
 Push Through (Human Feature): Encounter · 0R | Foundry action encounter interrupt 0 AP | bronze | rules: 0 | in the chapter once: true
-Never the Same Way Twice (Human Feature): Encounter · 0 AP | Foundry action encounter 0 AP | bronze | rules: 0 | in the chapter once: true
-Stone Blood (Dwarf Feature): Encounter · 0R | Foundry action encounter trigger 0 AP | bronze | rules: 0 | in the chapter once: true
-Rooted Line (Dwarf Feature): Encounter · 0R | Foundry action encounter interrupt 0 AP | bronze | rules: 0 | in the chapter once: true
-Stone-Sense (Dwarf Feature): - · Passive | Foundry feature  | bronze | rules: 0 | in the chapter once: true
-Light Step (Elf Feature): Encounter · 0 AP | Foundry action encounter 0 AP | bronze | rules: 0 | in the chapter once: true
+Never the Same Way Twice (Human Feature): Encounter · 0 AP | Foundry action encounter 0 AP | silver | rules: 1 | in the chapter once: true
+Stone Blood (Dwarf Feature): Encounter · 0R | Foundry action encounter trigger 0 AP | gold | rules: 0 | in the chapter once: true
+Rooted Line (Dwarf Feature): Encounter · 0R | Foundry action encounter interrupt 0 AP | silver | rules: 1 | in the chapter once: true
+Stone-Sense (Dwarf Feature): - · Passive | Foundry feature  | gold | rules: 1 | in the chapter once: true
+Light Step (Elf Feature): Encounter · 0 AP | Foundry action encounter 0 AP | gold | rules: 1 | in the chapter once: true
 Sharp Eyes (Elf Feature): Encounter · 1 AP | Foundry action encounter 1 AP | bronze | rules: 0 | in the chapter once: true
-Unbound Mind (Elf Feature): Encounter · 0R | Foundry action encounter interrupt 0 AP | bronze | rules: 0 | in the chapter once: true
+Unbound Mind (Elf Feature): Encounter · 0R | Foundry action encounter interrupt 0 AP | silver | rules: 1 | in the chapter once: true
 Foundry reads folk.json: true | no prose card left in the chapter: true
 --- each folk's three
 Human: Quick Study, Push Through, Never the Same Way Twice | Flavor: true
