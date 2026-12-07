@@ -24,7 +24,7 @@ rail: S0 written: 1 2 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8�
 level 1: Features every one AP Judge atwill CARD AP Smite encounter Passive Sworn Blade AP Drawing Light atwill Hallmark Action choose one AP Binding Light round AP Lay On Hands round Hallmark Reaction choose one AP Shield of Faith turn AP Rebuke turn
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Scoundrel
-glance: Attributes Appeal or Instinct +1, Body or Mind +1 Health high 28, low 14 Rally 6 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Medium
+glance: Attributes Appeal or Instinct +1, Body or Mind +1 Health high 28, low 14 Rally 6 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Medium Escalation hook An enemy misses you with a Strike
 by Stage:
   Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 28 | not written | not written | not written

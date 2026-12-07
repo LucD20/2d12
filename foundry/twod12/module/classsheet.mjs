@@ -80,7 +80,7 @@ export function railRows(sys = {}) {
 
 /** Pure: the Escalation hook's line: the trigger of a granted card's moment rule that raises the Escalation. cards: [{ rules }] of the class's levels. */
 export function hookLine(cards = []) {
-  for (const c of cards) for (const r of c?.rules ?? []) if (r?.kind === "moment" && r.do === "escalation") return momentTrigText(r).replace(/^When an?\b/, m => (m === "When a" ? "A" : "An")).replace(/ it has damaged/, " you damaged");
+  for (const c of cards) for (const r of c?.rules ?? []) if (r?.kind === "moment" && r.do === "escalation") return momentTrigText(r).replace(/^When an?\b/, m => (m === "When a" ? "A" : "An")).replace(/ it has damaged/, " you damaged").replace(/ misses it\b/, " misses you");
   return "";
 }
 

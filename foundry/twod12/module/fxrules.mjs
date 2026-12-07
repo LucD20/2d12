@@ -816,7 +816,8 @@ const MOMENT_TRIG = (r, who) => ({
   allyState: `When an ally${Number(r.range) > 0 ? ` within ${r.range} squares` : ""} becomes Bloodied or goes Down`,
   damagedDown: "When an enemy it has damaged goes Down",
   onReaction: "When it uses a Reaction",
-  afterAction: `After it uses ${afterActionOne(r.filter)}${Number(r.minAp) > 0 ? ` that costs ${r.minAp} AP or more` : ""}${r.oncePerTurn ? " (once a turn)" : ""}`
+  afterAction: `After it uses ${afterActionOne(r.filter)}${Number(r.minAp) > 0 ? ` that costs ${r.minAp} AP or more` : ""}${r.oncePerTurn ? " (once a turn)" : ""}`,
+  enemyStrikeMiss: "When an enemy misses it with a Strike"
 }[r.trigger] ?? "At the trigger");
 /** v0.0.659 (the Class sheet's Escalation hook line): a moment rule's trigger in words ("When an ally becomes Bloodied or goes Down"). */
 export const momentTrigText = r => MOMENT_TRIG(r ?? {}, "");
