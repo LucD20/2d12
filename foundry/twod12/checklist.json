@@ -151,73 +151,12 @@
    "name": "Movement",
    "items": [
     {
-     "id": "large-dt",
-     "v": "v0.0.704",
-     "title": "A Large creature routes around Difficult Terrain",
-     "do": "As GM, drag the **Ogre Chieftain** (Large) to a square past a patch of Difficult Terrain that a clear path of the same length goes around.",
-     "expect": "The route takes the clear path; through a strip under only one of its columns it prices the whole space as Difficult (as large-area does).",
-     "rev": 1
-    },
-    {
-     "id": "drag-line",
-     "v": "v0.0.691",
-     "title": "Your drag's line is kept when it is no dearer",
-     "do": "**Kaela (level 1)** uses Cinder Stride and drags diagonally (as in the playtest: down and to the left) with nothing in the way. Then drag her across a wall's end so the straight line is blocked. As GM, drag the **Ogre Chieftain** (Large, an NPC) a few squares past the PCs.",
-     "expect": "Kaela goes along the diagonal you dragged (the trail is diagonal, not an L); past the wall the ruler routes around it. The Ogre routes by the same rules (around the PCs' spaces, which it can't cross), with no fog limit for an NPC the GM drags. If the Ogre's route still looks wrong, Fail and say what it drew.",
-     "rev": 1
-    },
-    {
-     "id": "tobin-two",
-     "v": "v0.0.695",
-     "title": "Tobin's picture and the second Tobin",
-     "do": "Open **Tobin (level 1)** and **Tobin (level 1, Cheap Distraction)** from the compendium and put both on a map.",
-     "expect": "Both show Tobin's picture (sheet and token). The second has Cheap Distraction and Take the Opening where the first has Get Under Its Skin and Heckle; everything else (Dirty Fighting, Gang Up, Low Blow, Needling Word, the Dagger, Medium Armor, Look at Me) is the same.",
-     "rev": 1
-    },
-    {
      "id": "large-area",
-     "v": "v0.0.692",
-     "title": "A Large creature's movement area fits its whole space",
-     "do": "As GM, in a combat, place the **Ogre Chieftain** (Large) above a 1-square gap between walls, then beside a strip of Difficult Terrain 1 square wide under only one of its columns; drag it (and Advance) each time.",
-     "expect": "The area never goes down the 1-square gap (its space doesn't fit; the route goes around if there is a way); over the strip, the area is 1 square shorter, as if all of it were Difficult. If the area still goes where the Ogre can't, Fail and say where.",
-     "rev": 1
-    },
-    {
-     "id": "large-charge",
-     "v": "v0.0.694",
-     "title": "A Large creature's Charge takes the nearest line that works",
-     "do": "As GM, in a combat, put the **Ogre Chieftain** (Large) 6 squares to the right of **Kaela (level 1)**, with Kaela level with the Ogre's lower row and **Tobin (level 1)** just below that row, between them; target Kaela and use Charge. Then put Kaela level with its upper row. Then put **Durgan (level 1)** in the straight line between them (on the row level with Kaela) and Charge again.",
-     "expect": "The first two times the line runs straight right to left along the Ogre's rows and stops with Kaela in Reach (not at Tobin), and the Charge's Basic Attack is offered. With Durgan in the straight line, the Charge takes another line that reaches Kaela if there is one; if none does, it shows where it stops and why.",
-     "rev": 1
-    },
-    {
-     "id": "backhand-source",
-     "v": "v0.0.694",
-     "title": "Backhand's damage is the Ogre's",
-     "do": "As GM, end **Durgan (level 1)**'s turn adjacent to the **Ogre Chieftain**; use its Backhand and click its damage button.",
-     "expect": "The damage card is titled Backhand, the Encounter Log writes it as the Ogre's (not \"?\"), and the console has no \"[twod12 B14]\" line.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Reactions and Judge",
-   "items": [
-    {
-     "id": "heckle-held",
-     "v": "v0.0.691",
-     "title": "Heckle Dooms the held Action even with no target known",
-     "do": "In a combat, **Tobin (level 1)** within 5 squares of the **Ogre Chieftain**; as GM, use its Crushing Grip on **Kaela (level 1)**, first with Kaela targeted before clicking, then without targeting anyone first. Tobin uses Heckle each time.",
-     "expect": "Both times the Ogre's roll is Doomed (3 dice, the two lowest kept) and it is Riled 1. The second time, the console has a line starting \"[twod12 held]\".",
-     "rev": 1
-    },
-    {
-     "id": "eot-and-busy-console",
-     "v": "v0.0.700",
-     "title": "Hindered (EoT) ends and no false \"the damage waits\"",
-     "do": "Open the browser console (F12) and type EoT, then busy, in its Filter box (not on the command line). Play a few rounds: **Sylwen (level 1)** uses Quick Shots 3 AP on an **Orc Warrior**; **Tobin (level 1)** Heckles; Sylwen uses Slip Away.",
-     "expect": "Fixed in v0.0.700 (B3, B4): the Orc's Hindered (EoT) ends at the end of its next turn, and no \"the damage waits\" notice shows when the Reactions worked. If either still happens, Fail and paste the console line the filter shows (\"[twod12 EoT] ...\" or \"[twod12 busy] ...\").",
-     "rev": 3
+     "v": "v0.0.704",
+     "title": "A Large creature's area fits its space and goes around Difficult Terrain",
+     "do": "As GM, in a combat, place the **Ogre Chieftain** (Large) above a 1-square gap between walls, then beside a strip of Difficult Terrain 1 square wide under only one of its columns; drag it (and Advance) each time. Then drag it to a square past a patch of Difficult Terrain that a clear path of the same length or shorter goes around.",
+     "expect": "The area never goes down the 1-square gap; over the strip, the area is 1 square shorter, as if all of it were Difficult. Past the patch, the route takes the clear path when it is no dearer (v0.0.704; Lucas on v0.0.702: \"it doesnt go around difficult terrain if it would be a faster route\"). If it still wades through, Fail and say where.",
+     "rev": 2
     }
    ]
   },

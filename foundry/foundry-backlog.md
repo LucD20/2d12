@@ -4,6 +4,13 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## PLAYTEST 28 AND THE CHECKLIST ON v0.0.702 (2026-12-07; the review: `book/playtest-28.md`; 6 passed: drag-line, tobin-two, large-charge, backhand-source, heckle-held, eot-and-busy-console; large-area failed)
+
+- [x] **(v0.0.704: `pathfind.mjs` prices Difficult Terrain across the whole space and breaks ties away from it; to-test large-area Rev 2, merged with large-dt)** **large-area** "Works but it doesnt go around difficult terrain if it would be a faster route" (his Image 1 was not in the report Claude read).
+- [x] **(v0.0.704: `initwindow.mjs` imports `TWOD12`; to-test roll-anim checks the Initiative window)** The Initiative window's "ReferenceError: TWOD12 is not defined" (`rollCreatures`), in the large-area Fail's console.
+- [ ] **Dirty Fighting takes two clicks to turn on** (Lucas: "quite annoying"). Waits on his pick of when it is chosen (`book/rules-backlog.md`, "PLAYTEST 28"): if after the roll, a button on the attack's card beside the damage (one click, at the moment he decides); if before, the roll window's chip starts ticked on the round's first eligible attack (one click to take it off).
+- [ ] **The Encounter Log writes a dragged Advance in pieces:** the Ogre's round 1 shows five Advances (1, 4, 3, 5, 2) and Crushing Grip on 4 AP; it should write one Advance per AP spent.
+
 ## THE CHECKLIST ON v0.0.690 AND LUCAS'S FIGHT WITH THE OGRE CHIEFTAIN (2026-12-06; 4 passed: pathfinding-fog, heckle, guis-3ap-strained, npc-no-class-warning; eot-and-busy-console failed: the lines were typed on the console's command line, the test reworded)
 
 - [x] **(v0.0.691: the dragged line kept when legal and no dearer)** **Cinder Stride** "i went diagonally down": the trail came out as an L.
