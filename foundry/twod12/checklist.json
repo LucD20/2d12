@@ -1,8 +1,163 @@
 {
  "groups": [
   {
+   "name": "The Test checklist",
+   "items": [
+    {
+     "id": "fail-snapshot",
+     "v": "v0.0.701",
+     "title": "A Fail keeps a Debug Snapshot",
+     "do": "Fail any test on this bar (Skip it back afterward if it passed) and write a word; open the List and Copy report.",
+     "expect": "The pasted report has the failed test with a Debug Snapshot attached under it (recent [twod12 ...] trace lines), not only the console's errors.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Characters and sheets",
+   "items": [
+    {
+     "id": "npc-typed-mods",
+     "v": "v0.0.706",
+     "title": "A typed NPC adds its Arms and Power to its attacks",
+     "do": "As GM, make an NPC in the NPC Builder with its Arms and Power typed in (not from a role), give it a weapon, then attack **Durgan (level 1)** with it. Open its weapon's sheet too.",
+     "expect": "The roll and the weapon's preview add its Arms (or Power) and Signature Modifiers, not +0.",
+     "rev": 1
+    },
+    {
+     "id": "folk-gold",
+     "v": "v0.0.703",
+     "title": "Stone Blood, Light Step and Never the Same Way Twice run",
+     "do": "In a combat: damage **Durgan (level 1)** until he is Bloodied. **Sylwen (level 1)** uses Light Step and Advances through Difficult Terrain past an **Orc Warrior**. **Kaela (level 1)** uses Never the Same Way Twice, then an Action next to an Orc Warrior that would offer it a Reaction.",
+     "expect": "Durgan is offered Stone Blood (0R) and its card gives Guard 6 on a click. Sylwen's Advance costs no extra for the Difficult Terrain and offers the Orc no Reaction. Kaela's next Action offers the Orc no Reaction; the one after it does.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Hiding",
+   "items": [
+    {
+     "id": "hide-drag",
+     "v": "v0.0.701",
+     "title": "A drag that isn't a Sneak ends Hide",
+     "do": "**Sylwen (level 1)** Hides, then is dragged a few squares (not with Sneak); Hide again, then Sneak.",
+     "expect": "The plain drag ends her Hidden; the Sneak keeps it.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "The HUD",
+   "items": [
+    {
+     "id": "roll-anim",
+     "v": "v0.0.708",
+     "title": "The 2d12 roll animation starts from the dice and waits for them",
+     "do": "In a new world with Dice So Nice installed, reload once. In a combat, **Sylwen (level 1)** uses Quick Shots on an **Orc Warrior**; **Aveline (level 1)** makes a Save; roll Initiative for one creature in the Initiative window. Then turn off the client setting \"2d12 Roll Animation\" and roll again.",
+     "expect": "Dice So Nice and Quick Insert are on after the one reload. Each number leaves its own 3D die where it lands (not the screen's center), only after the dice stop, into a tally bar above the HUD (not over it); the Boons and Banes feed in, the total takes the Tier's color, the chat card waits for it; a click or Space skips it. The Initiative window rolls with no error. With the setting off, no tally bar.",
+     "rev": 1
+    },
+    {
+     "id": "explode-seq",
+     "v": "v0.0.700",
+     "title": "Exploding 12s roll one after another",
+     "do": "With Dice So Nice, roll **Tobin (level 1)**'s Dagger attacks until a die shows 12.",
+     "expect": "The 12 lands, flips to 11 in the tally bar, then one more d12 is thrown on its own and added; a second 12 chains again.",
+     "rev": 1
+    },
+    {
+     "id": "damage-slam",
+     "v": "v0.0.705",
+     "title": "The damage dice roll once and slam into their tiles",
+     "do": "**Kaela (level 1)** hits an **Orc Warrior** with Heartfire and clicks the damage button; then **Tobin (level 1)** hits one with the Dagger and clicks its damage.",
+     "expect": "The damage dice are thrown once (not twice); a tile per pool and damage type above the HUD, each die slams into its tile's count, an exploding die flashes gold, the flat Modifier is added last.",
+     "rev": 1
+    },
+    {
+     "id": "sounds",
+     "v": "v0.0.700",
+     "title": "The Steel and Leather sounds",
+     "do": "Play the rolls above with the sound up, then lower Foundry's Interface volume, then turn off the combat sounds setting.",
+     "expect": "Rim clicks for dice and Boons, low thuds for Banes and slams, an iron strike for Favored, Doomed, an Exploding 12 and a Critical; no synth or cymbal. They follow the Interface volume and stop with the setting off.",
+     "rev": 1
+    },
+    {
+     "id": "trigger-callouts",
+     "v": "v0.0.699",
+     "title": "Trigger callouts and token pings",
+     "do": "In a combat, **Tobin (level 1)** Heckles the **Ogre Chieftain**'s Crushing Grip; damage an **Orc Warrior** until it is Bloodied. Then turn off the client setting \"Tactical Trigger Callouts & Token Pings\" and do it again.",
+     "expect": "A card slides in on the left edge (Heckle's icon, one-line name, a short summary from the card) with a ping on Tobin's token and a dashed line to the Ogre; Bloodied gets its own. Nothing shows with the setting off. If a callout's text reads wrong or crowds the screen, Fail and say which.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Starting a combat",
+   "items": [
+    {
+     "id": "encounter-builder",
+     "v": "v0.0.702",
+     "title": "The Encounter Builder",
+     "do": "As GM, click Builder on the Combat Tracker; add the four level 1 PCs and three **Orc Warrior**s and two **Grave Wisp**s; change the party to 3.",
+     "expect": "A window in the system's style gives the Encounter Score and its band (Chapter 14), the same as the tracker shows for that fight, and it changes with the party's size.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "The roll dialog",
+   "items": [
+    {
+     "id": "routine-check",
+     "v": "v0.0.702",
+     "title": "Routine (Tier 2) and the Lead Check",
+     "do": "**Sylwen (level 1)** rolls a Survival check at a DC her 11 + total meets, then at one it doesn't. As GM, type `game.twod12.leadCheck()` in the console and ask for a Perception Lead Check, then a Group Check.",
+     "expect": "A Routine button shows only when 11 + her total meets the DC (and she isn't Doomed) and gives Tier 2 without a roll. The Lead / Group Check window names the PC with the highest total and posts a clickable check card in the system's style.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Conditions and their Tiers",
+   "items": [
+    {
+     "id": "prone-melee",
+     "v": "v0.0.698",
+     "title": "Prone gives your own [Melee] Actions 1 Field Bane",
+     "do": "Make **Tobin (level 1)** Prone and attack an **Orc Warrior** with the Dagger; then an Orc Warrior attacks Tobin.",
+     "expect": "Tobin's roll has 1 Field Bane from Prone; the Orc's melee attack against him has 1 Field Boon, as before.",
+     "rev": 1
+    },
+    {
+     "id": "imperiled",
+     "v": "v0.0.701",
+     "title": "Imperiled Dooms all Rolls and slows the turn after",
+     "do": "Make **Durgan (level 1)** Imperiled; roll an attack and a Save; start and end his turn.",
+     "expect": "Both rolls are Doomed. At the start of his turn he stops being Imperiled; at the end of that turn he regains 1 AP less (Slowed 1 shown).",
+     "rev": 1
+    },
+    {
+     "id": "unconscious",
+     "v": "v0.0.702",
+     "title": "Going Unconscious drops Prone and the weapons",
+     "do": "Give **Tobin (level 1)** Nonlethal damage to half his Health Pool; then advance the world time by 2 hours.",
+     "expect": "Unconscious adds Prone and unequips the Dagger, with a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Movement",
    "items": [
+    {
+     "id": "large-dt",
+     "v": "v0.0.704",
+     "title": "A Large creature routes around Difficult Terrain",
+     "do": "As GM, drag the **Ogre Chieftain** (Large) to a square past a patch of Difficult Terrain that a clear path of the same length goes around.",
+     "expect": "The route takes the clear path; through a strip under only one of its columns it prices the whole space as Difficult (as large-area does).",
+     "rev": 1
+    },
     {
      "id": "drag-line",
      "v": "v0.0.691",
@@ -58,11 +213,53 @@
     },
     {
      "id": "eot-and-busy-console",
-     "v": "v0.0.688",
-     "title": "Two console lines for the bugs not reproduced",
+     "v": "v0.0.700",
+     "title": "Hindered (EoT) ends and no false \"the damage waits\"",
      "do": "Open the browser console (F12) and type EoT, then busy, in its Filter box (not on the command line). Play a few rounds: **Sylwen (level 1)** uses Quick Shots 3 AP on an **Orc Warrior**; **Tobin (level 1)** Heckles; Sylwen uses Slip Away.",
-     "expect": "The Orc's Hindered (EoT) ends at the end of its next turn and no \"the damage waits\" notice shows. If either happens, Fail and paste the console line the filter shows (\"[twod12 EoT] ...\" or \"[twod12 busy] ...\"); if neither happens, Pass.",
-     "rev": 2
+     "expect": "Fixed in v0.0.700 (B3, B4): the Orc's Hindered (EoT) ends at the end of its next turn, and no \"the damage waits\" notice shows when the Reactions worked. If either still happens, Fail and paste the console line the filter shows (\"[twod12 EoT] ...\" or \"[twod12 busy] ...\").",
+     "rev": 3
+    }
+   ]
+  },
+  {
+   "name": "Ending an encounter and resting",
+   "items": [
+    {
+     "id": "rough-rest",
+     "v": "v0.0.702",
+     "title": "The Rough Rest",
+     "do": "Damage **Durgan (level 1)**, spend 2 of his Rally Points, give him a Wound; click Rest on his sheet and pick Rough Rest.",
+     "expect": "The pick window offers Sleep, Rough Rest and Rest; Rough Rest removes the damage, brings Rally Points back up to half his maximum (rounded down), keeps the Wound, and posts a card in the system's style.",
+     "rev": 1
+    },
+    {
+     "id": "mastery-player",
+     "v": "v0.0.702",
+     "title": "A player picks their own Mastery",
+     "do": "With a player logged in as **Sylwen (level 1)**, win a Normal or harder encounter where she used both the Recurve Bow and the Dagger.",
+     "expect": "The pick of which weapon gets +1 Mastery opens on the player's screen, not the GM's.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Windows",
+   "items": [
+    {
+     "id": "popout",
+     "v": "v0.0.702",
+     "title": "Popped-out windows keep the system's look and buttons",
+     "do": "Pop out the chat log and **Tobin (level 1)**'s sheet; click a damage button and a condition chip in a chat card there.",
+     "expect": "The popped-out windows have the system's styling, and the buttons and chips work as in the main window.",
+     "rev": 1
+    },
+    {
+     "id": "hotbar",
+     "v": "v0.0.702",
+     "title": "Drag to the hotbar",
+     "do": "Drag **Tobin (level 1)**'s Needling Word, his Dagger and the Prone condition to the hotbar; click each.",
+     "expect": "Each makes a macro; Needling Word and the Dagger are used as from the sheet; Prone toggles on Tobin's token.",
+     "rev": 1
     }
    ]
   }
