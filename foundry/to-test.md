@@ -102,9 +102,10 @@ Expect: The Tumble pays 1 square for the Bloodied Orc's space (not 2), and the d
 
 ## Reactions and Judge
 
-### df-after-roll · v0.0.710 · Dirty Fighting is a button on the card, after the roll
+### df-after-roll · v0.0.711 · Dirty Fighting is a button on the card, after the roll
 Do: In a combat, **Tobin (level 1, Cheap Distraction)** attacks an **Orc Warrior** with the Dagger while flanking it (a Boon that counts). Look at the roll window, then the card; click "+ Dirty Fighting". Attack again the same round. Next round, attack with no Boon. Then attack two Orc Warriors at once with a Boon (if an Action allows it, or retarget the card to two).
-Expect: The roll window shows Dirty Fighting as a note ("Chosen after the roll"), not a tick box. The card shows Damage as before and, on a line under it, "+ Dirty Fighting" (nothing cut or wrapped, in the chat and popped out). The button rolls the damage with [R] 1d4! Ps per Boon; the line goes. The second attack that round has no button. With no Boon, no button. Plain Damage leaves it unused (the next attack still offers it). If it looks off anywhere, Fail and say where.
+Expect: The roll window shows Dirty Fighting as a note ("Chosen after the roll"), not a tick box. The card shows "+ Dirty Fighting" as an outline the height of Damage, just left of it: on Damage's row when it fits, otherwise both drop under the target's name as a pair with Damage in the right corner (nothing cut or wrapped, in the chat and popped out). The button rolls the damage with [R] 1d4! Ps per Boon; the line goes. The second attack that round has no button. With no Boon, no button. Plain Damage leaves it unused (the next attack still offers it). If it looks off anywhere, Fail and say where.
+Rev: 2
 
 ## Areas, light and Cover
 

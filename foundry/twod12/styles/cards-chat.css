@@ -702,9 +702,17 @@
   margin-top: 0;
   border-top: 0;
 }
-/* v0.0.710 (Lucas: option C of foundry/mockups/df-button/): the extra damage line right under a card's shared bar draws the rule the bar loses to
-   the :has(+ .cc-foot) rule above (a card of one target needs nothing) */
-.twod12-type .twod12.chat.cc .cc-card .cc-shared + .cc-foot.cc-dfoot { padding-bottom: 5px; border-bottom: 1px solid var(--ui-hairline); }
+/* v0.0.711 (Lucas: "A", round 2 of foundry/mockups/df-button/): a card's once-a-round extra damage buttons (Dirty Fighting) sit left of Damage in one
+   group that stays on Damage's row while it fits and otherwise wraps under the target's name, Damage keeping the right corner; the name keeps its
+   width (the buttons wrap rather than cut it). Only a card with an extra has these classes. */
+.twod12-type .twod12.chat.cc .cc-card .cc-foot.cc-xfoot { flex-wrap: wrap; row-gap: 4px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-foot.cc-xfoot .cc-ftgt { flex: 0 0 auto; max-width: calc(100% - 27px); }
+.twod12-type .twod12.chat.cc .cc-card .cc-fbtns { flex: 0 1 auto; margin-left: auto; min-width: 0; display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 4px 5px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-shared.cc-xshared { flex-wrap: wrap; row-gap: 4px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-shared.cc-xshared .cc-shr { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+.twod12-type .twod12.chat.cc .cc-card .cc-shared.cc-xshared .cc-shr > * { margin-left: 0; }
+.twod12-type .twod12.chat.cc .cc-card .cc-btn.cc-xbtn { background: transparent; }
+.twod12-type .twod12.chat.cc .cc-card .cc-btn.cc-xbtn:hover { background: var(--ui-btn-secondary-hover); }
 .twod12-type .twod12.chat.cc .cc-card .cc-foot.cc-dfoot .cc-trow { width: 100%; border-top: 0; padding: 0; }
 .twod12-type .twod12.chat.cc .cc-card .cc-ftgt { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--ui-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

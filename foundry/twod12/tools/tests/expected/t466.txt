@@ -2,8 +2,8 @@ no extra, one target (GM): 974eea83c3bd
 no extra, one target (player): 974eea83c3bd
 no extra, several targets (GM): 14b3f40fca27
 no extra, several targets (player): 14b3f40fca27
-one target, one extra: the line right after the footer: true
+one target, one extra: the extra left of Damage in the footer's group: true
   the rest of the card unchanged: true
-several targets, two extras: the line right after the shared bar: true | two buttons: 2 | the name escaped: true
-no Damage button (a Tier with nothing to roll): no line: true
+several targets, two extras: in the shared bar's group: true | two buttons: 2 | the name escaped: true
+no Damage button (a Tier with nothing to roll): no extra: true
 the player sees it too: true

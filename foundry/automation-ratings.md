@@ -147,7 +147,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 ## The Scoundrel (v0.0.678, a playtest trial; `book/cards/stage0/scoundrel.json`; foundry/scoundrel-foundry-plan.md)
 | Card | Rating | What is by hand |
 |---|---|---|
-| Dirty Fighting (Feature) | Gold | (v0.0.710: chosen after the roll, a "+ Dirty Fighting" button under the card's Damage, once a round, [R] 1d4! Ps per Boon that counts on each target; off with none; Starting Mastery 5 with the Light weapon) |
+| Dirty Fighting (Feature) | Gold | (v0.0.711: chosen after the roll, a "+ Dirty Fighting" button left of the card's Damage (v0.0.710 put it on a line under it), once a round, [R] 1d4! Ps per Boon that counts on each target; off with none; Starting Mastery 5 with the Light weapon) |
 | Gang Up (Feature) | Gold | |
 | Low Blow (Feature) | Gold | (the line on the Basic Attack; Dirty Fighting's second use on another target) |
 | Needling Word | Gold | (v0.0.683: its Boon ends on your next [Weapon] Action against the target, as the card says) |

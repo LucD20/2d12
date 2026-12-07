@@ -66,4 +66,4 @@ beside him), then, if needed, the Heckle Tobin against big Round Actions. Lucas'
    threatened the flanker, so Flanking's Example 5 (kept by Gang Up, record S10d) took the Boon away. By the rules, not a bug. To watch: in a
    crowded fight the Scoundrel's flank Boons, his engine's fuel, are the first thing a second enemy takes away.
 2. His two rules questions (Dirty Fighting's timing, Tumble's cost) are answered in the chat and logged in `book/rules-backlog.md`,
-   "PLAYTEST 28". Tumble: answered "Correct", built in v0.0.709. Dirty Fighting's timing still waits on his pick.
+   "PLAYTEST 28". Tumble: answered "Correct", built in v0.0.709. Dirty Fighting's timing: "After the roll", built in v0.0.710 (the button beside Damage, v0.0.711).

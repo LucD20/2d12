@@ -21,12 +21,12 @@ console.log("no extra, one target (GM):", h(single("Orc Warrior")));
 console.log("no extra, one target (player):", h(single("Orc Warrior", {}, P)));
 console.log("no extra, several targets (GM):", h(many()));
 console.log("no extra, several targets (player):", h(many({}, P)));
-// with extras (v0.0.710)
+// with extras (v0.0.711, option A of round 2: the extras left of Damage in one group, cc-fbtns; the footer cc-xfoot, the shared bar cc-xshared)
 const ex = [{ once: "fx1~b0", effect: "Dirty Fighting", label: "+ Dirty Fighting" }], ex2 = [...ex, { once: "fx9~b0", effect: "A <b>name</b>", label: "+ A <b>name</b>" }];
 const one = single("Orc Warrior", { extras: ex });
-console.log("one target, one extra: the line right after the footer:", /<div class="cc-foot">[\s\S]*?<\/div><div class="cc-foot cc-dfoot"><span class="cc-ftgt"><\/span><button type="button" class="cc-btn small" data-twod12="rollDamageExtra" data-once="fx1~b0">\+ Dirty Fighting<\/button><\/div>/.test(one));
-console.log("  the rest of the card unchanged:", h(one.replace(/<div class="cc-foot cc-dfoot">[\s\S]*?<\/div>/, "")) === h(single("Orc Warrior")));
+console.log("one target, one extra: the extra left of Damage in the footer's group:", /<div class="cc-foot cc-xfoot">[\s\S]*?<span class="cc-ftgt">[\s\S]*?<\/span><span class="cc-fbtns"><button type="button" class="cc-btn small cc-xbtn" data-twod12="rollDamageExtra" data-once="fx1~b0">\+ Dirty Fighting<\/button><button type="button" class="cc-btn small primary" data-twod12="rollDamage">/.test(one));
+console.log("  the rest of the card unchanged:", h(one.replace('<div class="cc-foot cc-xfoot">', '<div class="cc-foot">').replace(/<span class="cc-fbtns"><button[^>]*cc-xbtn[^>]*>[^<]*<\/button>([\s\S]*?)<\/span><\/div>/, "$1</div>")) === h(single("Orc Warrior")));
 const m2 = many({ extras: ex2 });
-console.log("several targets, two extras: the line right after the shared bar:", /<div class="cc-shared">[\s\S]*?<\/span><\/div><div class="cc-foot cc-dfoot">/.test(m2), "| two buttons:", (m2.match(/rollDamageExtra/g) ?? []).length, "| the name escaped:", m2.includes("+ A &lt;b&gt;name&lt;/b&gt;"));
-console.log("no Damage button (a Tier with nothing to roll): no line:", !single("Orc Warrior", { extras: ex, hasDamage: false }).includes("cc-dfoot"));
+console.log("several targets, two extras: in the shared bar's group:", /<div class="cc-shared cc-xshared">[\s\S]*?<span class="cc-fbtns">(<button[^>]*cc-xbtn[^>]*>[^<]*<\/button>){2}<button type="button" class="cc-btn small primary" data-twod12="rollDamage">/.test(m2), "| two buttons:", (m2.match(/rollDamageExtra/g) ?? []).length, "| the name escaped:", m2.includes("+ A &lt;b&gt;name&lt;/b&gt;"));
+console.log("no Damage button (a Tier with nothing to roll): no extra:", !single("Orc Warrior", { extras: ex, hasDamage: false }).includes("rollDamageExtra"));
 console.log("the player sees it too:", single("Orc Warrior", { extras: ex }, P).includes("rollDamageExtra"));
