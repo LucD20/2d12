@@ -68,7 +68,7 @@ Do: Have **Tobin (level 1)** roll Tier 3 **Dagger** damage (or force/repeat unti
 Expect: "Dagger 2[W]" stays readable in its column (never crushed to one letter per line), and the explosion chains and "3 + 3 + ..." counts wrap cleanly inside their cell.
 
 ### dmg-anim-wait · v0.0.715 · Damage card waits for 3D dice and damage animation
-Do: Have **Aveline (level 1)** hit an **Orc Warrior** with **Smite** and click **Damage** (with Dice So Nice and roll animations enabled).
+Do: Have **Aveline (level 1)** hit an **Orc Warrior** with **Smite** and click "Damage" (with Dice So Nice and roll animations enabled).
 Expect: The 3D damage dice roll and the damage tile animation finish before the damage breakdown appears on the chat card (and the dice roll only once).
 
 ### explode-plus-timing · v0.0.715 · Explosion "+" waits until the follow-up die lands
@@ -92,7 +92,7 @@ Do: Give **Tobin (level 1)** Nonlethal damage to half his Health Pool (while wie
 Expect: Unconscious applies Prone immediately without asking when Prone ends, drops the Dagger to the ground ("Dropped", not "On you"), and posts a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.
 
 ### unconscious-view · v0.0.717 · Unconscious dims and desaturates the map instead of hiding it
-Do: As a player controlling **Tobin (level 1)** (or as GM selecting **Tobin (level 1)**), apply **Unconscious** to him, then wake him up.
+Do: As a player controlling **Tobin (level 1)** (or as GM selecting **Tobin (level 1)**), apply Unconscious to him, then wake him up.
 Expect: Other tokens and the map remain visible through a dim, desaturated vignette veil while Tobin is Unconscious, and the view returns to normal when he wakes up or you select another awake token.
 
 ## Movement
@@ -134,7 +134,7 @@ Expect: The pick of which weapon gets +1 Mastery opens on the player's screen, n
 ## The Encounter Log
 
 ### enclog-dirty-fighting · v0.0.716 · Dirty Fighting is visibly logged in the Encounter Log and Report
-Do: In combat, have **Tobin (level 1)** attack an **Orc Warrior** with a Boon, click **+ Dirty Fighting** on the attack card, apply damage, then open the Encounter Log and copy the Report.
+Do: In combat, have **Tobin (level 1)** attack an **Orc Warrior** with a Boon, click "+ Dirty Fighting" on the attack card, apply damage, then open the Encounter Log and copy the Report.
 Expect: The damage line in both the Encounter Log and the Encounter Report visibly notes `(Dirty Fighting)`.
 
 ## Windows

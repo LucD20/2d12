@@ -104,7 +104,7 @@
      "id": "dmg-anim-wait",
      "v": "v0.0.715",
      "title": "Damage card waits for 3D dice and damage animation",
-     "do": "Have **Aveline (level 1)** hit an **Orc Warrior** with **Smite** and click **Damage** (with Dice So Nice and roll animations enabled).",
+     "do": "Have **Aveline (level 1)** hit an **Orc Warrior** with **Smite** and click \"Damage\" (with Dice So Nice and roll animations enabled).",
      "expect": "The 3D damage dice roll and the damage tile animation finish before the damage breakdown appears on the chat card (and the dice roll only once).",
      "rev": 1
     },
@@ -149,7 +149,7 @@
      "id": "unconscious-view",
      "v": "v0.0.717",
      "title": "Unconscious dims and desaturates the map instead of hiding it",
-     "do": "As a player controlling **Tobin (level 1)** (or as GM selecting **Tobin (level 1)**), apply **Unconscious** to him, then wake him up.",
+     "do": "As a player controlling **Tobin (level 1)** (or as GM selecting **Tobin (level 1)**), apply Unconscious to him, then wake him up.",
      "expect": "Other tokens and the map remain visible through a dim, desaturated vignette veil while Tobin is Unconscious, and the view returns to normal when he wakes up or you select another awake token.",
      "rev": 1
     }
@@ -233,7 +233,7 @@
      "id": "enclog-dirty-fighting",
      "v": "v0.0.716",
      "title": "Dirty Fighting is visibly logged in the Encounter Log and Report",
-     "do": "In combat, have **Tobin (level 1)** attack an **Orc Warrior** with a Boon, click **+ Dirty Fighting** on the attack card, apply damage, then open the Encounter Log and copy the Report.",
+     "do": "In combat, have **Tobin (level 1)** attack an **Orc Warrior** with a Boon, click \"+ Dirty Fighting\" on the attack card, apply damage, then open the Encounter Log and copy the Report.",
      "expect": "The damage line in both the Encounter Log and the Encounter Report visibly notes `(Dirty Fighting)`.",
      "rev": 1
     }
