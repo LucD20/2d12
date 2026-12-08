@@ -3,7 +3,7 @@ hover texts left: 29
   module/actions.mjs: data-tooltip="${esc(m.why ?? "")}"><i class="fa-solid ${esc(m.icon ?? 
   module/actions.mjs: data-tooltip="${esc(n.why ?? "")}"><i class="fa-solid ${esc(n.icon ?? 
   module/carousel.mjs: data-tooltip="${esc(st.swapWhy)}"` : ` aria-label="${st.swapping ? "Cl
-  module/carousel.mjs: data-tooltip="${tip}"` : label ? "" : ` aria-label="${tip}"`}><i class
+  module/carousel.mjs: data-tooltip="${tip}"` : ` aria-label="${tip}"`}><i class="fa-solid ${
   module/chatcards.mjs: data-tooltip="${esc(s.why)}"` : ""}>${esc(st.btn)}</button>` : "";
   module/classsheet.mjs: title="${esc(g.id)}" aria-label="The group's name">${mode}${pick}`
   module/classwindow.mjs: data-tooltip="${esc(`Not yet: ${tal.reasons.join("; ")}`)}"`}` : ""}><

@@ -57,9 +57,22 @@ Expect: The callout banner appears directly above the Situational HUD pane on th
 
 ## Starting a combat
 
-### encounter-builder · v0.0.702 · The Encounter Builder
-Do: As GM, click Builder on the Combat Tracker; add the four level 1 PCs and three **Orc Warrior**s and two **Grave Wisp**s; change the party to 3.
-Expect: A window in the system's style gives the Encounter Score and its band (Chapter 14), the same as the tracker shows for that fight, and it changes with the party's size.
+### encounter-builder · v0.0.718 · The Encounter Builder
+Rev: 2
+Do: As GM, click Builder on the Combat Tracker; add three **Orc Warrior**s and two **Grave Wisp**s using the World NPCs list and Generic Rank buttons; change Party (PCs) from 4 to 3.
+Expect: A clean two-column window in the system's illuminated ledger style shows the Encounter Score, Difficulty Band pill, and Difficulty Meter needle; Roster rows show rank color strips and subtotals, and the score updates live with party size.
+
+### initiative-bookend · v0.0.718 · Initiative strip without top bar and HUD Momentum pill
+Do: Start an encounter with **Aveline (level 1)**, **Tobin (level 1)**, and an **Orc Warrior**; advance a turn with the active card's "Next" button, then use the left bookend card's Previous and Reset buttons; left/right-click the Momentum pill above the bottom HUD.
+Expect: There is no top bar above the initiative strip; Round and GM Prev/Reset/End sit in the slim left bookend card; "Next" sits beside "Swap" on the acting card; Momentum stays visible in and out of combat above the bottom HUD's right edge.
+
+### dmg-tick-sounds · v0.0.718 · Damage uses crisp tally ticks without heavy hit/heal/push sounds
+Do: Have **Tobin (level 1)** hit an **Orc Warrior** with his **Dagger** and roll damage, then have **Aveline (level 1)** heal with **Lay On Hands** and **Durgan (level 1)** **Shove** an enemy into a wall.
+Expect: 3D dice sounds, roll/boon ticks, and all visual animations still play; heavy weapon-slash, heal chime, and stone-crash sounds are gone, and each damage die/total plays crisp tally ticks.
+
+### rebuke-2sq · v0.0.718 · Rebuke triggers within 2 squares for [R] 2 + 1d6! and Pressed 1 (EoT)
+Do: In combat, move an **Orc Warrior** 3 squares away from **Aveline (level 1)**, then move another **Orc Warrior** within 2 squares of her and use **Rebuke**.
+Expect: The move at 3 squares does not prompt Rebuke; the move within 2 squares offers Rebuke, dealing `[R] 2 + 1d6! Ho` and applying Pressed 1 (EoT).
 
 ## The roll dialog
 

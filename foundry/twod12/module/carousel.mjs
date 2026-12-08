@@ -6,7 +6,6 @@ import { groupColor } from "./config.mjs";
 import { esc, perFrame, logOnlyChange } from "./util.mjs";
 import { strikesUsed } from "./usage.mjs";
 import { marksHtml } from "./hudview.mjs";
-import { momentumNow, setMomentum } from "./escalation.mjs";
 const F = "twod12", ID = "twod12-carousel";
 let stripHovered = null;
 const clearStripHover = () => {
@@ -65,7 +64,8 @@ function card(combat, c, st) {
       ? `<div class="tp-move${m.evade ? " evade" : ""}" data-tc="endmove"><span>${m.evade ? "Evade" : "Move"}</span> <b>${m.n}</b> sq${m.evade && st.canAct ? ' <a class="tp-adv" data-tc="evadeadv" aria-label="Use the Evade as an Advance (it can trigger Reactions)"><i class="fa-solid fa-person-running"></i></a>' : ""}</div>`
       : `<div class="tp-move none">No move</div>`;
     const swap = `<button type="button" class="tp-swap${st.swapping ? " on" : ""}" data-tc="swap"${st.swapWhy ? ` disabled data-tooltip="${esc(st.swapWhy)}"` : ` aria-label="${st.swapping ? "Click an ally with the swap badge, or here to cancel" : "Swap initiative with an ally who hasn't had a turn this round (1 AP)"}"`}><i class="fa-solid fa-right-left"></i> Swap</button>`;   // v0.0.394: the cost in the tooltip (it was cut off)
-    extra = move + swap;
+    const next = st.canAct ? `<button type="button" class="tp-next" data-tc="next" aria-label="End this turn">Next <i class="fa-solid fa-forward-step"></i></button>` : "";
+    extra = move + `<div class="tp-act-btns">${swap}${next}</div>`;
   }
   const tip = current ? "" : `${noInit ? "Click to roll initiative · " : ""}${swapOk ? "Click to swap with this ally · " : ""}${esc(c.name)}`;
   const xCls = [acted ? "acted" : "", c.hidden ? "gmhid" : "", isTarget ? "targeted" : "", st.squadPos || ""].filter(Boolean).join(" ");
@@ -164,31 +164,16 @@ export function renderCarousel() {
     return prev && next ? "sq-mid" : prev ? "sq-end" : "sq-start";
   };
   const baseSt = { swapWhy, swapping: !!swapping, swapIds: new Set(swapping ? cands.map(x => x.id) : []), canAct: mine || gm, gm, curIdx, targetIds, rxActors };
-  const btn = (k, icon, label, tip, off = false) => `<button type="button" class="tc-btn" data-tc="${k}"${off ? ` disabled data-tooltip="${tip}"` : label ? "" : ` aria-label="${tip}"`}><i class="fa-solid ${icon}"></i>${label ? ` ${label}` : ""}</button>`;   // v0.0.421 (the audit): off: its reason on hover (C); an icon only: its name
+  const btn = (k, icon, label, tip, off = false, extraCls = "") => `<button type="button" class="tc-btn${extraCls ? ` ${extraCls}` : ""}" data-tc="${k}"${off ? ` disabled data-tooltip="${tip}"` : ` aria-label="${tip}"`}><i class="fa-solid ${icon}"></i>${label ? ` ${label}` : ""}</button>`;
   const unrolled = list.filter(c => c.initiative === null || c.initiative === undefined).length;
   const hasSnap = started && !!turnSnapshot(combat);
-  const left = gm ? (started
-    ? `${btn("prev", "fa-backward-step", "Previous turn", "Go back one turn")}${btn("reset", "fa-rotate-left", "", hasSnap ? "Reset this turn to how it started" : "No turn snapshot available", !hasSnap)}`
-    : btn("init", "fa-dice-d20", unrolled ? `Initiative (${unrolled})` : "Initiative", "Roll initiative for the creatures that haven't rolled (the window says who skips)")) : "";
-  // v0.0.397 (Lucas: "Momentum isn't showing in the combat strip"); v0.0.407 (Stage 0 in Foundry): the party's Momentum, 0 to 4, always shown (it is
-  // no longer used up when an encounter starts); the GM clicks it: left +1, right -1
-  let mom = 0; try { mom = momentumNow(); } catch (e) { mom = 0; }
-  const momHtml = ` <span class="tc-mom${gm ? " gm" : ""}" data-tc-mom="1">· Momentum <b>${mom}</b></span>`;
-  const middle = swapping
-    ? `<span class="tc-round tc-swapmsg"><i class="fa-solid fa-right-left"></i> Pick an ally to swap with <button type="button" class="tc-btn" data-tc="swap">Cancel</button></span>`
-    : started ? `<span class="tc-round">Round <b>${combat.round}</b>${momHtml}</span>` : `<span class="tc-round tc-prep">Preparing the encounter${momHtml}</span>`;   // v0.0.405: Momentum shows before the start too
-  const moving = cur ? stripMove(cur).n > 0 : false;
-  const right = [
-    // v0.0.199 (Lucas): End move stays in the bar (greyed when there is nothing to end, so it doesn't come and go); the MOVE row ends it too.
-    started && (mine || gm) ? btn("endmove", "fa-flag-checkered", "End move", moving ? "End the movement: the squares left are lost" : "No movement under way", !moving) : "",
-    started && (mine || gm) ? btn("next", "fa-forward-step", "Next turn", "End this turn") : "",
-    gm && !started ? btn("begin", "fa-play", "Begin", "Begin the combat") : "",
-    gm ? `<span class="tc-sep"></span>${btn("end", "fa-power-off", "End", "End the encounter")}` : ""
-  ].join("");
-  const head = `${left ? `<div class="tc-side left">${left}</div>` : ""}${middle}${right ? `<div class="tc-side right">${right}</div>` : ""}`;
+  // v0.0.718 (E1 Option A): top .tc-head bar removed to reclaim canvas height; Round + GM controls live in a slim left bookend card.
+  const bookend = started
+    ? `<div class="tp-bookend"><div class="tp-bk-rnd"><small>Round</small><b>${combat.round}</b></div>${gm ? `<div class="tp-bk-btns">${btn("prev", "fa-backward-step", "", "Previous turn")}${btn("reset", "fa-rotate-left", "", hasSnap ? "Reset this turn to how it started" : "No turn snapshot available", !hasSnap)}${btn("end", "fa-power-off", "End", "End the encounter", false, "wide")}</div>` : ""}</div>`
+    : `<div class="tp-bookend prep"><div class="tp-bk-rnd"><small>Prep</small><b>&mdash;</b></div>${gm ? `<div class="tp-bk-btns">${btn("init", "fa-dice-d20", unrolled ? `${unrolled}` : "Init", "Roll initiative for creatures that haven't rolled", false, "wide")}${btn("begin", "fa-play", "Begin", "Begin the combat", false, "wide pri")}${btn("end", "fa-power-off", "End", "End the encounter", false, "wide")}</div>` : ""}</div>`;
   clearStripHover();
   const oldScroll = el.querySelector(".tp-list")?.scrollLeft ?? 0;
-  el.innerHTML = `<div class="tc-head tc-bar">${head}</div><div class="tp-wrap"><button type="button" class="tc-nav prev" aria-label="Scroll left" hidden><i class="fa-solid fa-chevron-left"></i></button><div class="tc-list tp-list">${list.map((c, idx) => card(combat, c, { ...baseSt, idx, squadPos: squadPosAt(idx) })).join("")}</div><button type="button" class="tc-nav next" aria-label="Scroll right" hidden><i class="fa-solid fa-chevron-right"></i></button></div>`;
+  el.innerHTML = `<div class="tp-wrap"><button type="button" class="tc-nav prev" aria-label="Scroll left" hidden><i class="fa-solid fa-chevron-left"></i></button><div class="tc-list tp-list">${bookend}${list.map((c, idx) => card(combat, c, { ...baseSt, idx, squadPos: squadPosAt(idx) })).join("")}</div><button type="button" class="tc-nav next" aria-label="Scroll right" hidden><i class="fa-solid fa-chevron-right"></i></button></div>`;
   el.onmouseleave = () => { clearStripHover(); if (gm) hideApButtons(); };
   el.querySelectorAll(".tp").forEach(div => {
     div.addEventListener("click", async ev => {
@@ -270,10 +255,6 @@ export function renderCarousel() {
     updateScrollChevrons(el);
   }
   // v0.0.201 (Lucas): the GM can set the movement left by hand (right-click the MOVE row).
-  // v0.0.407: the GM's Momentum (left +1, right -1)
-  const momEl = gm ? el.querySelector("[data-tc-mom]") : null;
-  momEl?.addEventListener("click", async ev => { ev.stopPropagation(); await setMomentum(momentumNow() + 1, "set by the GM"); });
-  momEl?.addEventListener("contextmenu", async ev => { ev.preventDefault(); ev.stopPropagation(); await setMomentum(momentumNow() - 1, "set by the GM"); });
   if (gm && cur) el.querySelector(".tp-move")?.addEventListener("contextmenu", async ev => { ev.preventDefault(); ev.stopPropagation(); await setMoveLeft(cur); });
 }
 

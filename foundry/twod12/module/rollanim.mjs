@@ -959,7 +959,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
           if (run.cancelled) return;
           t.running += val;
           t.num.textContent = String(t.running);
-          if (!run.skip) playRollCue(isBoom ? "explode" : "slam");
+          if (!run.skip) playRollCue(isBoom ? "dmgExplode" : "dmgTick", { step: myIdx + k, pool: t.pool });
           pulseTile(t, isBoom);
         }
       })());
@@ -980,7 +980,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
       toast.textContent = `${t.flat > 0 ? "+" : "\u2212"}${Math.abs(t.flat)} ${t.subName}`;
       modFeed.appendChild(toast);
       setTimeout(() => toast.remove(), 800);
-      playRollCue(t.flat < 0 ? "bane" : "boon", { step: 0 });
+      playRollCue("dmgTick", { step: 0, pool: t.pool });
     }
     t.running += t.flat;
     t.num.textContent = String(t.total);
@@ -989,6 +989,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
 
   // Ensure exact totals
   for (const t of tiles) t.num.textContent = String(t.total);
+  if (!run.skip && tiles.length) playRollCue("dmgTotal");
 
   await sleep(1100, run);
   if (!run.cancelled) {

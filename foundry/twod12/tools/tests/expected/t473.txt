@@ -1,0 +1,11 @@
+--- E1 Option A: carousel bookend card & HUD Momentum pill
+no .tc-head bar: true | .tp-bookend card: true | Next on active card: true
+HUD Momentum pill: true
+--- E2 Option A: impactfx audio removed & rollaudio crisp damage ticks
+impactfx sounds silenced: true
+rollaudio dmgTick/dmgExplode/dmgTotal: true
+rollanim uses dmgTick/dmgExplode/dmgTotal: true
+--- E3 Option A: two-column Encounter Builder
+EncounterBuilder classes & meter: true
+--- Rebuke (book & compendium): 2 sq, 2 + 1d6!, Pressed 1 (EoT)
+Rebuke trigger: An enemy within 2 squares of you moves. | effect: [R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT). | momentRange: 2

@@ -413,11 +413,11 @@
    "body": [
     {
      "label": "Trigger",
-     "text": "An enemy within 3 squares of you moves."
+     "text": "An enemy within 2 squares of you moves."
     },
     {
      "label": "Effect",
-     "text": "[R] 1d6! Ho, and the target is Pressed 1 until it makes a [Strike] Action (EoT)."
+     "text": "[R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT)."
     }
    ],
    "traits": [
@@ -431,18 +431,18 @@
     "folder": "Paladin",
     "automation": "gold",
     "moment": "enemyMoves",
-    "momentRange": 3,
-    "automationNote": "offered by itself in the Reactions message when an enemy within 3 squares moves (it leaves a square within 3 with its own Move Action; standing up doesn't count); Use: [R] 1d6! Holy on it and 1 Pressure Bane on its next Strike (EoT).",
+    "momentRange": 2,
+    "automationNote": "offered by itself in the Reactions message when an enemy within 2 squares moves (it leaves a square within 2 with its own Move Action; standing up doesn't count); Use: [R] 2 + 1d6! Holy on it and Pressed 1 (EoT).",
     "version": {
-     "after": "@Damage[1d6![mind,holy]] @Boon[-1|bb:pressure|traits:strike]",
+     "after": "@Damage[2+1d6![mind,holy]] @Condition[pressed|value:1|eot]",
      "sub": [
       [
-       "[R] 1d6! Ho",
-       "@Damage[1d6![mind,holy]]{[R] 1d6! Ho}"
+       "[R] 2 + 1d6! Ho",
+       "@Damage[2+1d6![mind,holy]]{[R] 2 + 1d6! Ho}"
       ],
       [
-       "Pressed 1 until it makes a [Strike] Action (EoT)",
-       "@Boon[-1|bb:pressure|traits:strike]{Pressed 1} until it makes a [Strike] Action (EoT)"
+       "Pressed 1 (EoT)",
+       "@Condition[pressed|value:1|eot]{Pressed 1 (EoT)}"
       ]
      ]
     },

@@ -21,13 +21,13 @@ a Bloodied enemy's space: passable as Difficult Terrain: dt | a healthy enemy's:
 Speed -2 from Strained (not Bloodied), PC and NPC: true
 --- (5) the cards
 Shield of Faith: turn interrupt strikeDamage 5 marked:judge halve | 1R | The creature you Judged would damage the target with a [Strike] Action.
-Rebuke: turn trigger enemyMoves 3 | 1R | An enemy within 3 squares of you moves.
+Rebuke: turn trigger enemyMoves 2 | 1R | An enemy within 2 squares of you moves.
 Snap Shot: round interrupt enemyAdjacent 0 | 1R | The target would enter a square adjacent to you.
 Slip Away: turn trigger enemyEndsTurn 1 on:source | 1R | An enemy ends its turn adjacent to you.
 Backhand: turn trigger enemyEndsTurn 1 on:source | 1R | An enemy ends its turn adjacent to the ogre.
 Blood for Blood: round trigger selfDamage  on:source | 1R | The target deals Vigor damage to the orc (the blow that makes it Bloodied counts).
 Dying Flare: encounter interrupt selfDown  lands | 0R | The wisp's damage would reach its Health Pool.
 Goblin Shriek: encounter trigger allyDown 6 on:source | 1R | A Goblin ally goes Down.
-Rebuke's chain: @Damage[1d6![mind,holy]] @Boon[-1|bb:pressure|traits:strike] | Shield of Faith's: @Condition[provoked|value:1|rounds:1|to:trigger]
+Rebuke's chain: @Damage[2+1d6![mind,holy]] @Condition[pressed|value:1|eot] | Shield of Faith's: @Condition[provoked|value:1|rounds:1|to:trigger]
 Hit and Run is gone from the compendium and the pregens: true | Shriek and Scatter renamed: true
 Smite's and Steady Draw's chips cost AP: false

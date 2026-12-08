@@ -1,15 +1,17 @@
-// v0.0.702 (Ch. 14 Encounter Score): Standalone Mixed Encounter Builder ApplicationV2.
+// v0.0.702 (Ch. 14 Encounter Score), redesigned v0.0.718 (E3 Option A: Two-Column Illuminated Ledger Studio).
 import { encounterScore } from "./roundrules.mjs";
 import { esc } from "./util.mjs";
 
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 
 export const GENERIC_RANKS = [
-  { key: "minion", name: "Minion (30 CV)", cv: 30, minion: true },
-  { key: "grunt", name: "Grunt (50 CV)", cv: 50, minion: false },
-  { key: "standard", name: "Standard (100 CV)", cv: 100, minion: false },
-  { key: "elite", name: "Elite (200 CV)", cv: 200, minion: false }
+  { key: "minion", name: "Minion (30 CV)", short: "Minion", cv: 30, rank: "minion", minion: true },
+  { key: "grunt", name: "Grunt (50 CV)", short: "Grunt", cv: 50, rank: "grunt", minion: false },
+  { key: "standard", name: "Standard (100 CV)", short: "Standard", cv: 100, rank: "standard", minion: false },
+  { key: "elite", name: "Elite (200 CV)", short: "Elite", cv: 200, rank: "elite", minion: false }
 ];
+
+const rankOf = (cv, minion) => (minion || cv <= 35 ? "minion" : cv <= 70 ? "grunt" : cv >= 170 ? "elite" : "standard");
 
 /** Pure: summarize a mixed encounter roster for `nPcs` PCs using `roundrules.mjs encounterScore`. */
 export function buildEncounterSummary(entries = [], nPcs = 4) {
@@ -32,9 +34,9 @@ export function buildEncounterSummary(entries = [], nPcs = 4) {
 export class EncounterBuilderWindow extends (ApplicationV2 ?? class {}) {
   static DEFAULT_OPTIONS = {
     id: "twod12-encounter-builder",
-    classes: ["twod12", "twod12-styled", "pickwin"],
+    classes: ["twod12", "twod12-styled", "pickwin", "twod12-eb"],
     window: { title: "2d12 Encounter Builder", resizable: true },
-    position: { width: 560, height: "auto" }
+    position: { width: 680, height: "auto" }
   };
 
   constructor() {
@@ -48,24 +50,62 @@ export class EncounterBuilderWindow extends (ApplicationV2 ?? class {}) {
   async _renderHTML() {
     const sum = buildEncounterSummary(this.entries, this.nPcs);
     const npcs = (game.actors ?? []).filter(a => a.type === "npc").sort((a, b) => a.name.localeCompare(b.name));
-    const head = sum.score
-      ? `<div class="pw-head"><b>Encounter Score ${sum.score.score}</b> · <span class="es-band is-${sum.score.cls}">${esc(sum.score.band)}</span> <small>(T=${sum.score.T.toFixed(2)}, Q=${sum.score.Q.toFixed(2)}${sum.halfPriceMinions ? `, ${sum.halfPriceMinions} half-price Minion${sum.halfPriceMinions === 1 ? "" : "s"}` : ""})</small></div>`
-      : `<div class="pw-head">Add enemies below to calculate the Ch. 14 Encounter Score.</div>`;
-    const npcOpts = [
-      ...GENERIC_RANKS.map(r => `<option value="gen:${r.key}">${esc(r.name)}</option>`),
-      ...npcs.map(a => `<option value="act:${a.id}">${esc(a.name)} (${a.system?.cv ?? 100} CV${a.system?.isMinion ? ", Minion" : ""})</option>`)
-    ].join("");
-    const rows = this.entries.length
-      ? this.entries.map((e, i) => `<div class="cw-attr"><span><b>${esc(e.name)}</b> <small>${e.cv} CV${e.minion ? " · Minion" : ""}</small></span><span class="sk-step"><button type="button" data-eb="dec" data-i="${i}">−</button><b>${e.qty}</b><button type="button" data-eb="inc" data-i="${i}">+</button></span></div>`).join("")
-      : `<p class="sk-none">No enemies in this encounter yet.</p>`;
+    const sc = sum.score;
+    const pct = sc ? Math.max(4, Math.min(97, (Number(sc.score) / 135) * 100)) : 0;
+
+    const hero = `<div class="eb-hero">
+      <div class="eb-score">
+        <span class="eb-num">${sc ? sc.score : "&mdash;"}</span>
+        ${sc ? `<span class="eb-band is-${esc(sc.cls)}">${esc(sc.band)}</span>` : `<span class="eb-empty-note">Add creatures to score</span>`}
+        ${sc ? `<span class="eb-meta">T=${sc.T.toFixed(2)} &middot; Q=${sc.Q.toFixed(2)}${sum.halfPriceMinions ? ` &middot; ${sum.halfPriceMinions} half-price Minion${sum.halfPriceMinions === 1 ? "" : "s"}` : ""}</span>` : ""}
+      </div>
+      <div class="eb-party">
+        <span>Party (PCs)</span>
+        <span class="eb-step"><button type="button" data-eb="pc-dec" aria-label="Remove PC">&minus;</button><b>${this.nPcs}</b><button type="button" data-eb="pc-inc" aria-label="Add PC">+</button></span>
+      </div>
+    </div>
+    <div class="eb-meter-wrap">
+      <div class="eb-meter">${sc ? `<div class="eb-needle" style="left:${pct.toFixed(1)}%"></div>` : ""}</div>
+      <div class="eb-ticks"><span>Easy</span><span>Normal</span><span>Hard</span><span>Deadly</span></div>
+    </div>`;
+
+    const rosterRows = this.entries.length
+      ? this.entries.map((e, i) => {
+        const rk = e.rank ?? rankOf(Number(e.cv) || 100, !!e.minion);
+        return `<div class="eb-row rk-${rk}">
+          <div class="eb-row-info"><b>${esc(e.name)}</b><small>${e.cv} CV${e.minion ? " &middot; Minion" : ""} &middot; Subtotal ${e.cv * e.qty} CV</small></div>
+          <span class="eb-step"><button type="button" data-eb="dec" data-i="${i}" aria-label="Remove one">&minus;</button><b>${e.qty}</b><button type="button" data-eb="inc" data-i="${i}" aria-label="Add one">+</button></span>
+        </div>`;
+      }).join("")
+      : `<div class="eb-none">No enemies in this encounter yet.</div>`;
+
+    const genericBtns = GENERIC_RANKS.map(r => `<button type="button" class="eb-rk rk-${r.rank}" data-eb="add-gen" data-k="${r.key}"><span>+ ${esc(r.short)}</span><small>${r.cv}</small></button>`).join("");
+    const npcList = npcs.length
+      ? npcs.map(a => {
+        const cv = Number(a.system?.cv) || 100, minion = !!a.system?.isMinion;
+        return `<div class="eb-npc"><span><b>${esc(a.name)}</b> <small>${cv} CV${minion ? " &middot; Minion" : ""}</small></span><button type="button" data-eb="add-act" data-id="${esc(a.id)}" aria-label="Add ${esc(a.name)}">+</button></div>`;
+      }).join("")
+      : `<div class="eb-none">No NPC actors in this world yet.</div>`;
+
     const div = document.createElement("div");
-    div.className = "pw-body";
-    div.style.padding = "12px";
-    div.innerHTML = `${head}
-      <div class="cw-attr"><span>Party size (PCs)</span><span class="sk-step"><button type="button" data-eb="pc-dec">−</button><b>${this.nPcs}</b><button type="button" data-eb="pc-inc">+</button></span></div>
-      <div class="cw-attr"><select data-eb-pick style="flex:1">${npcOpts}</select><button type="button" data-eb="add" style="margin-left:8px">+ Add</button></div>
-      <div style="margin:10px 0">${rows}</div>
-      <div class="cw-attr"><span></span><span><button type="button" data-eb="clear">Clear</button></span></div>`;
+    div.className = "eb-wrap";
+    div.innerHTML = `${hero}
+      <div class="eb-cols">
+        <div class="eb-col">
+          <h4>Encounter Roster (${sum.totalEnemies})</h4>
+          <div class="eb-roster">${rosterRows}</div>
+        </div>
+        <div class="eb-col eb-add-col">
+          <h4>Generic Ranks</h4>
+          <div class="eb-ranks">${genericBtns}</div>
+          <h4>World NPCs</h4>
+          <div class="eb-npcs">${npcList}</div>
+        </div>
+      </div>
+      <div class="eb-foot">
+        <span>${sum.totalEnemies} ${sum.totalEnemies === 1 ? "enemy" : "enemies"} &middot; ${this.nPcs} PCs</span>
+        <button type="button" class="eb-clear" data-eb="clear"${this.entries.length ? "" : " disabled"}>Clear</button>
+      </div>`;
     return div;
   }
 
@@ -78,20 +118,18 @@ export class EncounterBuilderWindow extends (ApplicationV2 ?? class {}) {
       else if (act === "inc" && this.entries[i]) this.entries[i].qty++;
       else if (act === "dec" && this.entries[i]) { this.entries[i].qty--; if (this.entries[i].qty <= 0) this.entries.splice(i, 1); }
       else if (act === "clear") this.entries = [];
-      else if (act === "add") {
-        const val = content.querySelector("[data-eb-pick]")?.value ?? "";
-        if (val.startsWith("gen:")) {
-          const g = GENERIC_RANKS.find(r => r.key === val.slice(4));
-          if (g) {
-            const ex = this.entries.find(x => x.key === val);
-            if (ex) ex.qty++; else this.entries.push({ key: val, name: g.name, cv: g.cv, minion: g.minion, qty: 1 });
-          }
-        } else if (val.startsWith("act:")) {
-          const a = game.actors?.get(val.slice(4));
-          if (a) {
-            const ex = this.entries.find(x => x.key === val);
-            if (ex) ex.qty++; else this.entries.push({ key: val, name: a.name, cv: Number(a.system?.cv) || 100, minion: !!a.system?.isMinion, qty: 1 });
-          }
+      else if (act === "add-gen") {
+        const g = GENERIC_RANKS.find(r => r.key === b.dataset.k);
+        if (g) {
+          const key = `gen:${g.key}`, ex = this.entries.find(x => x.key === key);
+          if (ex) ex.qty++; else this.entries.push({ key, name: g.short, cv: g.cv, rank: g.rank, minion: g.minion, qty: 1 });
+        }
+      } else if (act === "add-act") {
+        const a = game.actors?.get(b.dataset.id);
+        if (a) {
+          const key = `act:${a.id}`, cv = Number(a.system?.cv) || 100, minion = !!a.system?.isMinion;
+          const ex = this.entries.find(x => x.key === key);
+          if (ex) ex.qty++; else this.entries.push({ key, name: a.name, cv, rank: rankOf(cv, minion), minion, qty: 1 });
         }
       }
       this.render();

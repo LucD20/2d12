@@ -32,7 +32,7 @@ the HUD's cost buttons on hover only: false | the names fitted: true | the card'
 the granted uses under the hands: true | one header for a Frequency's two columns: false | Regrip and Cancel on hover: false | the card's grid (no star): true | long names on two lines: true
 --- v0.0.397 (Lucas: "Go, build it")
 the roll dialog's card part: false | the ladder one line: true | a square with its picture: true
-the question in the HUD's side panel: false | the area after the dialog: true | Momentum: the party's number (v0.0.407, it isn't used up): true
+the question in the HUD's side panel: false | the area after the dialog: true | Momentum: the party's number (v0.0.407, it isn't used up): false
 --- v0.0.398 (Lucas, on the multi-target mockup and v0.0.397)
 a group a Tier, each creature once: false | the Guard in the on-demand ledger (v0.0.454): true | a Tier's Apply all: true
 the creature on one line with Target: true | the dialog not live: true | the hotbar at the bottom with the party strip: false
@@ -47,6 +47,6 @@ a right-click doesn't cancel an area (it pans): true | no release during a pick 
 --- v0.0.404 (Lucas, testing v0.0.403)
 the forced movement's bar in the HUD: true | one line, 'X was Pushed Y by Z': true | into the card: true | the HUD in the same place: false
 --- v0.0.405 (Lucas, testing v0.0.404)
-Momentum redraws the strip, shown before the start: true | the hotbar where the bar puts it: false
+Momentum redraws the strip, shown before the start: false | the hotbar where the bar puts it: false
 --- v0.0.406 (Lucas, testing v0.0.405)
 the party strip as tall as the bar: false | redraws gathered, an unchanged one skipped: true

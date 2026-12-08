@@ -90,9 +90,9 @@ function steelStrike(c, master, { base = 620, dur = 0.24, delay = 0, gain = 0.18
 
 /**
  * Play a B2 (Steel & Leather) procedural cue.
- * cue: "detach" | "merge" | "boon" | "bane" | "lock" | "explode" | "crit" | "slam" | "trigger"
+ * cue: "detach" | "merge" | "boon" | "bane" | "lock" | "explode" | "crit" | "slam" | "dmgTick" | "dmgExplode" | "dmgTotal" | "trigger"
  */
-export function playRollCue(cue, { step = 0 } = {}) {
+export function playRollCue(cue, { step = 0, pool = "body" } = {}) {
   const c = getCtx();
   if (!c) return;
   const vol = interfaceVolume() * 0.85;
@@ -123,8 +123,16 @@ export function playRollCue(cue, { step = 0 } = {}) {
       drumHit(c, master, { delay: 0.0, f0: 135, f1: 54, dur: 0.15, gain: 0.42, snap: 0.16 });
       drumHit(c, master, { delay: 0.14, f0: 106, f1: 35, dur: 0.42, gain: 0.62, snap: 0.2 });
       steelStrike(c, master, { base: 420, dur: 0.52, delay: 0.14, gain: 0.24 });
-    } else if (cue === "slam") {
-      drumHit(c, master, { f0: 138, f1: 46, dur: 0.16, gain: 0.5, snap: 0.16, snapHz: 1350 });
+    } else if (cue === "dmgTick" || cue === "slam") {
+      // v0.0.718 (E2 Option A): crisp tally tick matching the calculation's rimClick family, pitch-stepped by pool
+      const mind = pool === "mind" || pool === "resolve";
+      rimClick(c, master, { freq: (mind ? 2150 : 1380) + Math.min(step, 5) * (mind ? 140 : 130), q: mind ? 4.2 : 3.6, dur: mind ? 0.022 : 0.024, gain: mind ? 0.26 : 0.28 });
+    } else if (cue === "dmgExplode") {
+      rimClick(c, master, { freq: 1950, dur: 0.02, gain: 0.28 });
+      rimClick(c, master, { freq: 2480, dur: 0.022, delay: 0.055, gain: 0.3 });
+    } else if (cue === "dmgTotal") {
+      rimClick(c, master, { freq: 1600, dur: 0.022, gain: 0.26 });
+      rimClick(c, master, { freq: 2100, dur: 0.026, delay: 0.06, gain: 0.3 });
     } else if (cue === "trigger") {
       steelStrike(c, master, { base: 680, dur: 0.18, gain: 0.16 });
       drumHit(c, master, { delay: 0.06, f0: 135, f1: 55, dur: 0.16, gain: 0.36, snap: 0.1 });

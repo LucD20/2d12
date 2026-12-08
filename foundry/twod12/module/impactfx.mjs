@@ -8,103 +8,14 @@ import { motionOn, Z, addOnTop } from "./mapmark.mjs";
 
 const F = "twod12";
 const SOCKET = "system.twod12";
-let audioCtx = null;
-
 export const sfxOn = () => {
   try { return globalThis.game?.settings?.get?.(F, "combatSfx") !== false; }
   catch (e) { return true; }
 };
 
-function interfaceVol() {
-  try {
-    const v = Number(globalThis.game?.settings?.get?.("core", "globalInterfaceVolume"));
-    return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5;
-  } catch (e) { return 0.5; }
-}
+/** v0.0.718 (E2 Option A): heavy forced-movement / impact sounds removed; visual animations remain untouched. */
+export function playStoneCrash() {}
 
-function getAudio() {
-  if (!sfxOn()) return null;
-  const AC = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-  if (!AC) return null;
-  try {
-    if (!audioCtx || audioCtx.state === "closed") audioCtx = new AC();
-    if (audioCtx.state === "suspended") audioCtx.resume?.().catch(() => {});
-    return audioCtx;
-  } catch (e) { return null; }
-}
-
-function makeNoiseBuf(ac, sec, power = 1.8) {
-  const buf = ac.createBuffer(1, Math.max(1, Math.floor(ac.sampleRate * sec)), ac.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, power);
-  return buf;
-}
-
-/** Realistic layered stone crash (heavy = wall slam with falling pebbles; light = creature slam / crit weight). */
-export function playStoneCrash(heavy = true) {
-  const ac = getAudio();
-  if (!ac) return;
-  const vol = interfaceVol();
-  if (vol <= 0) return;
-  const now = ac.currentTime;
-  const master = ac.createGain();
-  master.gain.value = vol;
-  master.connect(ac.destination);
-
-  // 1. Brief sub-bass impact impulse
-  const osc = ac.createOscillator(), og = ac.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(heavy ? 78 : 95, now);
-  osc.frequency.exponentialRampToValueAtTime(24, now + 0.11);
-  og.gain.setValueAtTime(heavy ? 0.55 : 0.35, now);
-  og.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-  osc.connect(og); og.connect(master);
-  osc.start(now); osc.stop(now + 0.13);
-
-  // 2. Bandpass mid-low rock crunch
-  const n1 = ac.createBufferSource();
-  n1.buffer = makeNoiseBuf(ac, heavy ? 0.24 : 0.14, 1.9);
-  const bp = ac.createBiquadFilter();
-  bp.type = "bandpass"; bp.frequency.setValueAtTime(heavy ? 420 : 580, now); bp.Q.value = 0.7;
-  const g1 = ac.createGain();
-  g1.gain.setValueAtTime(heavy ? 0.72 : 0.45, now);
-  g1.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.24 : 0.14));
-  n1.connect(bp); bp.connect(g1); g1.connect(master);
-  n1.start(now);
-
-  // 3. Sharp stone crack transient
-  const n2 = ac.createBufferSource();
-  n2.buffer = makeNoiseBuf(ac, 0.045, 2.8);
-  const hp = ac.createBiquadFilter();
-  hp.type = "highpass"; hp.frequency.value = 1400;
-  const g2 = ac.createGain();
-  g2.gain.setValueAtTime(heavy ? 0.45 : 0.25, now);
-  g2.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-  n2.connect(hp); hp.connect(g2); g2.connect(master);
-  n2.start(now);
-
-  // 4. Staggered falling pebbles (wall slam only)
-  if (heavy) {
-    [0.055, 0.105, 0.165].forEach((delay, idx) => {
-      const p = ac.createBufferSource();
-      p.buffer = makeNoiseBuf(ac, 0.025, 3.2);
-      const f = ac.createBiquadFilter();
-      f.type = "bandpass"; f.frequency.value = 1800 + idx * 550; f.Q.value = 2.2;
-      const pg = ac.createGain();
-      pg.gain.setValueAtTime(0.16 - idx * 0.035, now + delay);
-      pg.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.025);
-      p.connect(f); f.connect(pg); pg.connect(master);
-      p.start(now + delay);
-    });
-  }
-}
-
-/**
- * v0.0.613 (playtest 24, I6: "The taking damage noise is too subtle, and it needs a few different variations"; the audition page
- * foundry/mockups/pt24/sound, set B "the cut with weight", Lucas's pick): five variants, each a low body (a sine falling in pitch and a quieter
- * partial), the cut (bandpassed noise sweeping down) and a click at the start; one picked at random per hit, never the one just before, and each
- * play shifts the pitch by up to 3% and the loudness by up to 5%. HIT_GAIN tunes them all at once. A Critical: longer and lower, plus the stone crash.
- */
 export const HIT_GAIN = 1;
 export const HIT_SET = [
   { id: "B1", body: { f0: 150, f1: 62, gain: 0.50, dur: 0.11 }, noise: { f0: 2600, f1: 520, q: 1.1, gain: 0.55, dur: 0.13 }, click: { hp: 3000, gain: 0.22, dur: 0.012 } },
@@ -122,88 +33,12 @@ export function pickVariant(n, memo = hitMemo, rnd = Math.random) {
   memo.last = i;
   return i;
 }
-let hitBus = null;
-function hitOut(ac) {
-  if (hitBus && hitBus.context === ac) return hitBus;
-  // a safety limiter (the page's): it only acts above -3 dB, so several tokens hit by one area don't clip
-  const lim = ac.createDynamicsCompressor();
-  lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
-  lim.connect(ac.destination);
-  hitBus = lim;
-  return lim;
-}
-export function playSlashHit({ crit = false } = {}) {
-  const ac = getAudio();
-  if (!ac) return;
-  const vol = interfaceVol();
-  if (vol <= 0) return;
-  const v = HIT_SET[pickVariant(HIT_SET.length)];
-  const jit = r => 1 + (Math.random() * 2 - 1) * r;
-  const P = (crit ? 0.86 : 1) * jit(0.03), D = crit ? 1.3 : 1, G = (crit ? 1.08 : 1) * jit(0.05) * HIT_GAIN;
-  const now = ac.currentTime + 0.005;
-  const master = ac.createGain();
-  master.gain.value = vol;
-  master.connect(hitOut(ac));
-  const env = (g, peak, dur) => { g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(peak * G, now + 0.003); g.gain.exponentialRampToValueAtTime(0.001, now + dur); };
-  const b = v.body, bd = b.dur * D;
-  for (const [ratio, peak] of [[1, b.gain], [2, b.gain * 0.3]]) {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(b.f0 * P * ratio, now);
-    o.frequency.exponentialRampToValueAtTime(b.f1 * P * ratio, now + bd * 0.8);
-    env(g, peak, bd);
-    o.connect(g); g.connect(master); o.start(now); o.stop(now + bd + 0.02);
-  }
-  const nz = v.noise, nd = nz.dur * D, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = makeNoiseBuf(ac, nd, 2);
-  f.type = "bandpass"; f.Q.value = nz.q;
-  f.frequency.setValueAtTime(nz.f0 * P, now);
-  f.frequency.exponentialRampToValueAtTime(nz.f1 * P, now + nd * 0.9);
-  g.gain.setValueAtTime(nz.gain * G, now);
-  g.gain.exponentialRampToValueAtTime(0.001, now + nd);
-  s.connect(f); f.connect(g); g.connect(master); s.start(now);
-  const c = v.click, cs = ac.createBufferSource(), cf = ac.createBiquadFilter(), cg = ac.createGain();
-  cs.buffer = makeNoiseBuf(ac, c.dur, 3);
-  cf.type = "highpass"; cf.frequency.value = c.hp;
-  cg.gain.setValueAtTime(c.gain * G, now);
-  cg.gain.exponentialRampToValueAtTime(0.001, now + c.dur);
-  cs.connect(cf); cf.connect(cg); cg.connect(master); cs.start(now);
-  if (crit) playStoneCrash(false);
-}
 
-/** Organic non-gamey heal: soft warm breathy air swell + damped wooden harp fifth. */
-export function playHealSwell() {
-  const ac = getAudio();
-  if (!ac) return;
-  const vol = interfaceVol();
-  if (vol <= 0) return;
-  const now = ac.currentTime;
-  const master = ac.createGain();
-  master.gain.value = vol;
-  master.connect(ac.destination);
+/** v0.0.718 (E2 Option A): weapon hit sound removed (damage uses rollaudio.mjs crisp tally ticks); visual slash & recoil remain. */
+export function playSlashHit() {}
 
-  const air = ac.createBufferSource();
-  air.buffer = makeNoiseBuf(ac, 0.45, 0.8);
-  const bp = ac.createBiquadFilter();
-  bp.type = "bandpass"; bp.frequency.setValueAtTime(520, now); bp.frequency.linearRampToValueAtTime(780, now + 0.25); bp.Q.value = 1.4;
-  const ag = ac.createGain();
-  ag.gain.setValueAtTime(0.001, now);
-  ag.gain.linearRampToValueAtTime(0.14, now + 0.14);
-  ag.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
-  air.connect(bp); bp.connect(ag); ag.connect(master);
-  air.start(now);
-
-  [293.66, 440].forEach((freq, idx) => {
-    const o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
-    o.type = "triangle"; o.frequency.setValueAtTime(freq, now + idx * 0.06);
-    lp.type = "lowpass"; lp.frequency.setValueAtTime(900, now + idx * 0.06); lp.frequency.exponentialRampToValueAtTime(280, now + 0.5);
-    g.gain.setValueAtTime(0.001, now + idx * 0.06);
-    g.gain.linearRampToValueAtTime(0.075 / (idx + 1), now + idx * 0.06 + 0.025);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
-    o.connect(lp); lp.connect(g); g.connect(master);
-    o.start(now + idx * 0.06); o.stop(now + 0.55);
-  });
-}
+/** v0.0.718 (E2 Option A): heal sound removed; visual heal swirl remains. */
+export function playHealSwell() {}
 
 /* ------------------------------------------------------------------ Canvas impact animations (PIXI 7/8 on canvas.interface, Z.ACTIVE) */
 const hexNum = c => (typeof c === "number" ? c : parseInt(String(c ?? "#e0968f").replace("#", ""), 16) || 0xe0968f);

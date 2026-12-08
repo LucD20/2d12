@@ -4177,11 +4177,11 @@
   "body": [
    {
     "label": "Trigger",
-    "text": "An enemy within 3 squares of you moves."
+    "text": "An enemy within 2 squares of you moves."
    },
    {
     "label": "Effect",
-    "text": "[R] 1d6! Ho, and the target is Pressed 1 until it makes a [Strike] Action (EoT)."
+    "text": "[R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT)."
    }
   ],
   "blocks": [],

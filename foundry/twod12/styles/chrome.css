@@ -202,6 +202,87 @@
   align-items: stretch;
   filter: drop-shadow(0 3px 5px color-mix(in srgb, var(--ui-bg) 70%, transparent));
 }
+/* v0.0.718 (E1 Option A): Slim Round & GM Controls Bookend Card on left end of strip */
+#twod12-carousel .tp-bookend {
+  flex: none;
+  width: 62px;
+  align-self: stretch;
+  margin-top: 26px;
+  padding: 5px 4px;
+  background: color-mix(in srgb, var(--ui-panel) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--ui-rule-gold);
+  border-radius: var(--ui-radius-md);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--ui-bg) 55%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+#twod12-carousel .tp-bk-rnd {
+  text-align: center;
+  line-height: 1.05;
+}
+#twod12-carousel .tp-bk-rnd small {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-mute);
+}
+#twod12-carousel .tp-bk-rnd b {
+  font: 700 18px/1.1 var(--ui-font-display);
+  color: var(--ui-gold);
+}
+#twod12-carousel .tp-bk-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  width: 100%;
+}
+#twod12-carousel .tp-bk-btns .tc-btn {
+  width: 100%;
+  height: 22px;
+  min-height: 0;
+  padding: 0 3px;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-btn-secondary-border);
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  font: 600 10.5px/20px var(--ui-font-body);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+#twod12-carousel .tp-bk-btns .tc-btn.wide { grid-column: span 2; }
+#twod12-carousel .tp-bk-btns .tc-btn.pri {
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+  border-color: var(--ui-rule-gold);
+}
+#twod12-carousel .tp-bk-btns .tc-btn:hover:not([disabled]) {
+  border-color: var(--ui-rule-gold);
+  background: var(--ui-btn-secondary-hover);
+}
+#twod12-carousel .tp-bk-btns .tc-btn.pri:hover:not([disabled]) {
+  background: var(--ui-btn-primary-hover);
+}
+#twod12-carousel .tp-bk-btns .tc-btn[data-tc="end"]:hover:not([disabled]) {
+  border-color: var(--ui-bane);
+  color: var(--ui-bane);
+}
+#twod12-carousel .tp-bk-btns .tc-btn[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
 #twod12-carousel .tp.act {
   width: 148px;
   flex-direction: row;
@@ -210,22 +291,46 @@
 #twod12-carousel .tp.act > * { flex: 0 0 100%; }
 #twod12-carousel .tp.act > .tp-por { flex: 0 0 auto; }
 #twod12-carousel .tp.act > .tp-move {
-  flex: 0 1 auto;
+  flex: 0 0 100%;
   min-width: 0;
   padding: 2px 6px;
   white-space: nowrap;
 }
-#twod12-carousel .tp.act > .tp-swap {
+#twod12-carousel .tp.act > .tp-act-btns {
+  order: 7;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border-top: 1px solid var(--ui-hairline);
+}
+#twod12-carousel .tp.act .tp-act-btns > .tp-swap,
+#twod12-carousel .tp.act .tp-act-btns > .tp-next {
   flex: 1 1 0;
   min-width: 0;
-  height: auto;
-  line-height: 18px;
+  height: 24px;
+  min-height: 0;
+  line-height: 22px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 11px;
-  padding: 0 3px;
+  font: 600 11px/22px var(--ui-font-body);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+#twod12-carousel .tp.act .tp-act-btns > .tp-next {
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
   border-left: 1px solid var(--ui-hairline);
+}
+#twod12-carousel .tp.act .tp-act-btns > .tp-next:hover {
+  background: var(--ui-btn-primary-hover);
 }
 
 #twod12-carousel .tp-por {

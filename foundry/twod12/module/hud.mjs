@@ -11,6 +11,7 @@ import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
 import { UI_HEX } from "./config.mjs";
 import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules, offersOf } from "./rulequery.mjs";
+import { momentumNow, setMomentum } from "./escalation.mjs";
 
 const F = "twod12";
 const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "", targetIdx: 0 };   // v0.0.446: the right column's tab
@@ -516,7 +517,7 @@ function ensureRoot() {
   root = document.createElement("div");
   root.id = "twod12-hud";
   root.className = "twod12-hud";
-  root.innerHTML = '<div class="hud-players"></div><div class="hud-main"></div><div class="hud-ask"></div><div class="hud-hot"></div>';
+  root.innerHTML = '<div class="hud-players"></div><div class="hud-mom"></div><div class="hud-main"></div><div class="hud-ask"></div><div class="hud-hot"></div>';
   // v0.0.379 (Lucas: "still not right placed"): the HUD is placed on the screen itself, from the scene controls' right edge to the sidebar's left
   // edge, not inside Foundry's middle column (whose width Foundry sets); measured again when the window, the sidebar or the controls change
   root.classList.add("floating");
@@ -620,6 +621,23 @@ function placePlayers() {
   if (!pl || !slot) return;
   if (pl.parentElement !== slot) slot.append(pl);
 }
+/** v0.0.718 (E1 Option A): Persistent Momentum pill above HUD right edge (visible in & out of combat; GM left +1 / right -1). */
+function placeMomentum() {
+  const slot = root?.querySelector(".hud-mom");
+  if (!slot) return;
+  let mom = 0; try { mom = momentumNow(); } catch (e) { mom = 0; }
+  const gm = !!globalThis.game?.user?.isGM;
+  const dots = [0, 1, 2, 3].map(i => `<i${i < mom ? ' class="on"' : ""}></i>`).join("");
+  const html = `<span class="hud-mom-pill${gm ? " gm" : ""}" data-hud-mom="1" aria-label="Party Momentum ${mom}${gm ? " (left-click +1, right-click −1)" : ""}">Momentum <b>${mom}</b><span class="hud-mom-dots" aria-hidden="true">${dots}</span></span>`;
+  if (slot.__momHtml === html) return;
+  slot.__momHtml = html;
+  slot.innerHTML = html;
+  if (gm) {
+    const pill = slot.querySelector("[data-hud-mom]");
+    pill?.addEventListener("click", async ev => { ev.stopPropagation(); await setMomentum(momentumNow() + 1, "set by the GM"); placeMomentum(); });
+    pill?.addEventListener("contextmenu", async ev => { ev.preventDefault(); ev.stopPropagation(); await setMomentum(momentumNow() - 1, "set by the GM"); placeMomentum(); });
+  }
+}
 /* ------------------------------------------------------------------ v0.0.613 (playtest 24, I2; mockup pt24/hud, option B): Surge's change
  * The badge is drawn with the whole HUD, so its change is found here: the value against the last one drawn for the same creature. The
  * amount (several changes in the same moment summed) shows for SURGE_MS; a redraw in that time continues it where it was. */
@@ -675,7 +693,7 @@ function renderHudNow() {
 async function drawHud() {
   const show = setting("hudShow", true);
   if (!show) { if (root) root.hidden = true; return; }
-  ensureRoot(); root.hidden = false; placeHotbar(); placePlayers(); placeRoot();
+  ensureRoot(); root.hidden = false; placeHotbar(); placePlayers(); placeMomentum(); placeRoot();
   const main = root.querySelector(".hud-main"), cur = current();
   // v0.0.616 (Lucas, checklist v0.0.615 surge-change: "after clicking on the + or -, the surge window closes, it should be kept open"): the
   // change redraws the HUD; the Surge editor open for this creature is opened again on the new bar
@@ -1198,4 +1216,5 @@ export function registerHud() {
   for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => trackPlace(450, 220));
   for (const h of ["renderPlayers", "renderPlayerList"]) Hooks.on(h, () => { if (root && !root.hidden) placePlayers(); });
   Hooks.on("updateUser", (u, ch) => { if (u.isSelf && "character" in (ch ?? {})) renderHud(); });
+  Hooks.on("updateSetting", s => { if (s?.key === `${F}.momentum` && root && !root.hidden) placeMomentum(); });
 }
