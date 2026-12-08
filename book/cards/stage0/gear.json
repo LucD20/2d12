@@ -374,6 +374,79 @@
     "automation": "bronze",
     "automationNote": "text only until the Armor Foundry pass."
    }
+  },
+  {
+   "name": "Boss Punch",
+   "category": "Weapon Technique",
+   "weapon": "Buckler",
+   "mastery": 10,
+   "flavor": "You punch forward with the iron boss to hide your sword hand and open a line for your next strike.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "weapon",
+    "melee",
+    "strike"
+   ],
+   "distance": "Weapon",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "Your next [Strike] Action against the target this turn gains 1 Boon."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1[W]; your next [Strike] Action against the target this turn gains 1 Boon."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1[W] + [Mod]; your next [Strike] Action against the target this turn gains 2 Boons."
+    },
+    {
+     "label": "Special",
+     "text": "You don't take the off-hand Bane on this Strike."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "automation": "bronze",
+    "automationNote": "text only until the Shields Foundry pass."
+   }
+  },
+  {
+   "name": "Shield Wall",
+   "category": "Weapon Technique",
+   "weapon": "Round Shield",
+   "mastery": 10,
+   "flavor": "You swing the broad rim across your companion's shoulder, catching the blow before it can bite home.",
+   "frequency": "Round",
+   "cost": "1R",
+   "traits": [
+    "weapon"
+   ],
+   "distance": "Reach",
+   "target": "One ally",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "A [Strike] Action targets the target while your shield is raised."
+    },
+    {
+     "label": "Effect",
+     "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to it by 2."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "automation": "bronze",
+    "automationNote": "text only until the Shields Foundry pass."
+   }
   }
  ]
 }

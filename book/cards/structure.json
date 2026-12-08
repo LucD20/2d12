@@ -487,6 +487,48 @@
   "after": [],
   "passive": false
  },
+ "Boss Punch": {
+  "name": "Boss Punch",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You punch forward with the iron boss to hide your sword hand and open a line for your next strike.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "weapon",
+   "melee",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "Your next [Strike] Action against the target this turn gains 1 Boon."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1[W]; your next [Strike] Action against the target this turn gains 1 Boon."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1[W] + [Mod]; your next [Strike] Action against the target this turn gains 2 Boons."
+   },
+   {
+    "label": "Special",
+    "text": "You don't take the off-hand Bane on this Strike."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Break Free": {
   "name": "Break Free",
   "ranks": null,
@@ -4267,6 +4309,29 @@
   "after": [],
   "passive": false
  },
+ "Raise Shield": {
+  "name": "Raise Shield",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Turn",
+  "flavor": "You bring the shield up into the line of steel and hold it there.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [
+   "weapon"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "Your Armor Defense increases by your shield's Shield value for 1 round. This bonus ends early if you stop wielding the shield."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Rally the Tribe": {
   "name": "Rally the Tribe",
   "ranks": null,
@@ -5015,6 +5080,33 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Shield Wall": {
+  "name": "Shield Wall",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You swing the broad rim across your companion's shoulder, catching the blow before it can bite home.",
+  "distance": "Reach",
+  "area": null,
+  "target": "One ally",
+  "traits": [
+   "weapon"
+  ],
+  "cost": "1R",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "A [Strike] Action targets the target while your shield is raised."
+   },
+   {
+    "label": "Effect",
+    "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to it by 2."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Shield of Faith": {
   "name": "Shield of Faith",

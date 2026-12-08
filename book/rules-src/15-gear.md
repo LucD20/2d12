@@ -25,7 +25,7 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 - **Rung:** Basic, Advanced or Exotic (see [[Mastery]]). Only Basic weapons are written so far.
 
 > [!tbd]
-> **Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Hunting Bow and the Recurve Bow is a placeholder**, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those six are the model.
+> **Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Buckler, the Round Shield, the Hunting Bow and the Recurve Bow is a placeholder**, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those eight are the model.
 
 ### Melee
 
@@ -35,6 +35,8 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 | Longsword | Swords | Melee, Two-handed | Slash / Pierce | 1 | [V] 0 / 6 + 1d4! / 9 + 1d6! | Basic |
 | Kukri | Knives | Light, Melee, Tool | Slash | 1 | [V] 0 / 2 + 1d4! / 3 + 1d6! | Basic |
 | Dirk | Knives | Light, Melee, Thrown, Concealable | Pierce / Slash | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 4 + 1d4! | Basic |
+| Buckler | Shields | Light, Melee, Shield 1 | Blunt | 1 | [V] 0 / 1d4! / 1 + 1d4! | Basic |
+| Round Shield | Shields | Melee, Shield 1 | Blunt | 1 | [V] 0 / 1 + 1d4! / 2 + 1d4! | Basic |
 | Handaxe | Axes | Light, Melee, Thrown | Slash | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 2 + 1d8! | Basic (placeholder) |
 | Greataxe | Axes | Melee, Two-handed | Slash | 1 | [V] 0 / 4 + 1d6! / 10 + 1d8! | Basic (placeholder) |
 | Mace | Hammers | Melee | Blunt | 1 | [V] 0 / 3 + 1d4! / 5 + 1d4! | Basic (placeholder) |
@@ -64,6 +66,16 @@ The two knives split cut and thrust. The **Kukri** is a heavy, inward-curved cho
 **Dirk:**
 
 @@CARD:Gap Thrust@@
+
+The two shields split dueling and line-holding. The **Buckler** is a light fist-shield whose iron boss punches forward to open a line for your main hand. The **Round Shield** is a broad battlefield shield whose rim swings across to shelter an adjacent ally.
+
+**Buckler:**
+
+@@CARD:Boss Punch@@
+
+**Round Shield:**
+
+@@CARD:Shield Wall@@
 
 ### Ranged
 
@@ -103,7 +115,7 @@ Actions with the [[Handle]] trait need a free hand; [[Release]] and [[Regrip]] c
 
 ### Properties
 
-Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable and Tool. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
+Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool and Shield. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
 
 An Action with the Weapon trait and the Melee or Ranged trait needs a weapon with that property.
 
@@ -156,15 +168,19 @@ A weapon with the Reload property (placeholder rule) doesn't need to be reloaded
 
 Before you roll a Weapon Strike with the weapon, you can choose to make a **Reload Shot**: the Strike is **[[Favored and Doomed Rolls|Favored]]**, and its damage adds **1[D]**: your weapon's die on that Tier, rolled once more (see [[Weapon Damage]]; a Tier whose weapon damage has no die adds nothing). It has nothing to do with [[Empowered]]. After the shot, you must Reload before you can use that weapon again. See the Reload Action in [[Chapter 6: Basic Actions]].
 
+#### Shield (property)
+
+A weapon with the **Shield** property has a value, such as **Shield 1**. While you wield it, you can use the [[Raise Shield]] Basic Action (`Turn, 1 AP`) to increase your Armor Defense by that value for 1 round (the bonus ends early if you stop wielding the shield). Because Raise Shield is not a [Strike], holding a shield in your off hand takes no Bane to raise it. Shields are held like any other one-handed weapon (drawn with Interact, dropped with Release, occupying one hand).
+
 ### Weapon Groups
 
-Every weapon belongs to one of nine **Weapon Groups**: **Swords**, **Knives**, **Axes**, **Hammers**, **Polearms**, **Bows**, **Crossbows**, **Firearms** and **Unarmed** (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see [[Mastery]].
+Every weapon belongs to one of ten **Weapon Groups**: **Swords**, **Knives**, **Shields**, **Axes**, **Hammers**, **Polearms**, **Bows**, **Crossbows**, **Firearms** and **Unarmed** (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see [[Mastery]].
 
 ### Mastery
 
 Anyone can use any weapon; you get better with the ones you use. You have a **Mastery** with each weapon, starting at 0.
 
-**When your side wins an encounter that was normal or harder, you gain 1 Mastery with one weapon you made a [Strike] Action with in it.** Your side wins when the encounter ends with every enemy Down, fled or surrendered. The difficulty is the one the encounter was built with (see [[Building an encounter]]): the GM says it when the fight ends. You gain 1 Mastery an encounter, with one weapon: if you made Strikes with several, you choose.
+**When your side wins an encounter that was normal or harder, you gain 1 Mastery with one weapon you made a [Strike] or [[Raise Shield]] Action with in it.** Your side wins when the encounter ends with every enemy Down, fled or surrendered. The difficulty is the one the encounter was built with (see [[Building an encounter]]): the GM says it when the fight ends. You gain 1 Mastery an encounter, with one weapon: if you used several, you choose.
 
 Mastery belongs to you, not to the weapon you hold: it is for a kind of weapon (a Hunting Bow, a Longsword), so a better or different Hunting Bow uses the same Mastery, and you keep it when you lose the weapon.
 
@@ -183,7 +199,7 @@ Mastery belongs to you, not to the weapon you hold: it is for a kind of weapon (
 **Basic, Advanced and Exotic weapons.** Every weapon is on one of three rungs. Anyone can use a **Basic** weapon. [Strike] Actions with an **Advanced** weapon are [[Favored and Doomed Rolls|Doomed]] while your Mastery with it is below 10, and with an **Exotic** weapon while it is below 20: you reach them by using the simpler weapons of the group. An Advanced weapon's Technique is unlocked at 10 like any other, an Exotic weapon's at 20.
 
 > [!tbd]
-> Only the two Basic swords, the two Basic knives and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).
+> Only the two Basic swords, the two Basic knives, the two Basic shields and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).
 
 ### Fists (the weapon)
 
@@ -200,7 +216,7 @@ Fists are used with the [[Chapter 6: Basic Actions|Fists Basic Action]], and wit
 Your **Base Armor Defense** comes from your class (see [[Defenses]]): it applies even when you wear no armor. **Any character can wear any armor**—there is no Armor Training gate. Instead, each suit gives you a passive benefit and an Encounter Reaction (`0R`) while you wear it, balanced against its drawbacks. You can wear only one suit of armor at a time.
 
 > [!tbd]
-> Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now. Armor prices, donning/doffing times, shields, and Special Materials come in later passes.
+> Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now. Armor prices, donning/doffing times, and Special Materials come in later passes.
 
 ### Armor Categories and Drawbacks
 

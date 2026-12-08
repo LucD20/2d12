@@ -35,6 +35,8 @@ Every creature can use these Actions, except that an NPC has no Basic Attack car
 
 @@CARD:Point Out@@
 
+@@CARD:Raise Shield@@
+
 @@CARD:Regrip@@
 
 @@CARD:Release@@

@@ -4,6 +4,12 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE SHIELDS PASS (in the book 2026-12-08; `book/cards/shields-redesign.md`)
+
+- [ ] **Weapon group `Shields` & `Shield X` property:** add `shields` weapon group, `Shield X` property, and **Buckler** (`Light, Melee, Shield 1`, `[V] 0 / 1d4! / 1 + 1d4!` Blunt) + **Round Shield** (`Melee, Shield 1`, `[V] 0 / 1 + 1d4! / 2 + 1d4!` Blunt) to the Melee weapons.
+- [ ] **`Raise Shield` Basic Action (`Turn, 1 AP`):** increases Armor Defense by the shield's `Shield` value for 1 round (ends early if you stop wielding the shield); counts toward earning Shield Mastery at encounter end.
+- [ ] **Shield Weapon Techniques in compendiums:** **Boss Punch** (Buckler, Mastery 10: no off-hand Bane, next `[Strike]` gains 1 / 1 / 2 Boons) and **Shield Wall** (Round Shield, Mastery 10: `1R, Round` Interrupt on adjacent ally while shield is raised → ally gains shield's AD bonus and reduces Vigor damage by 2).
+
 ## THE ARMOR PASS (in the book 2026-12-08; `book/cards/armor-redesign.md`)
 
 - [ ] **Class Base Armor Defense & remove Armor Training gate:** Base AD comes from the class (Paladin 14, Scoundrel 13, Archer 12, Sorcerer 12) and applies even Unarmored; remove untrained-armor Doomed/Favored penalties.
