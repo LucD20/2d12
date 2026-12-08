@@ -195,6 +195,89 @@
      ]
     }
    }
+  },
+  {
+   "name": "Hacking Draw",
+   "category": "Weapon Technique",
+   "weapon": "Kukri",
+   "mastery": 10,
+   "flavor": "You bring the Kukri's heavy belly down and drag the curved edge through the cut, leaving your foe gasping and off-balance.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "weapon",
+    "melee",
+    "strike"
+   ],
+   "distance": "Weapon",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[[Winded]] 1 (EoT)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1[W]; [[Winded]] 1 (EoT)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1[W] + [Mod]; [[Winded]] 2 (EoT)."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/sword.svg",
+    "automation": "gold",
+    "automationNote": "Winded 1 / 1 / 2 (EoT) by Tier."
+   }
+  },
+  {
+   "name": "Gap Thrust",
+   "category": "Weapon Technique",
+   "weapon": "Dirk",
+   "mastery": 10,
+   "flavor": "You drive the dirk's point straight through a seam in your foe's guard, where shields and steel can't follow.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "weapon",
+    "strike"
+   ],
+   "distance": "Weapon",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] [Mod]."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1[W]."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1[W] + [Mod]; add 1[D]."
+    },
+    {
+     "label": "Special",
+     "text": "This Strike's damage ignores Guard."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/sword.svg",
+    "automation": "bronze",
+    "automationNote": "damage by Tier runs; ignoring Guard is applied by hand until the Knives Foundry pass."
+   }
   }
  ]
 }

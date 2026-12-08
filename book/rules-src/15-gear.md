@@ -10,7 +10,7 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 
 ### Weapon Damage [W]
 
-**[W]** is the damage of your weapon: on each Tier, **a flat number plus at most one small die**. **A weapon's die explodes**, so it is written with **!** (see [[Exploding Dice]]): on its highest face, count it as one less and roll it again. An Action that deals 1[W] adds one instance of the weapon's damage. 2[W] is two instances: the flat number twice and two dice. A weapon's damage has its own pool and subtype, written in its table.
+**[W]** is the damage of your weapon: on each Tier, **a flat number plus at most one small die**. **A weapon's die explodes**, so it is written with **!** (see [[Exploding Dice]]): on its highest face, count it as one less and roll it again. An Action that deals 1[W] adds one instance of the weapon's damage. 2[W] is two instances: the flat number twice and two dice. A weapon's damage has its own pool and subtype, written in its table. When a weapon lists more than one subtype (such as **Slash / Pierce**), the first is its default, and you may choose any listed subtype when you make a Strike with it.
 
 *Example:* an Action that deals 2[W] deals [V] 0 / 12 + 2d4! / 18 + 2d6! with a Longsword, and [V] 0 / 2 + 2d4! / 4 + 2d4! with a Hunting Bow.
 
@@ -19,20 +19,22 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 ### Reading the Weapon Tables
 
 - **Group:** its [[Weapon Groups|Weapon Group]].
+- **Subtype:** the damage subtype of its Strikes. Where more than one is listed (such as **Slash / Pierce**), the first is the default and you may choose any of them when you Strike.
 - **Range:** in squares. Melee weapons have a [[Weapon Range|Range]] too: 1 for most of them. For a ranged weapon, the first number is the normal range, the second the far range (1 Bane) and the third the maximum range (2 Banes).
 - **Damage:** Tier 1 / Tier 2 / Tier 3, all [V]. Tier 1 is 0 for every weapon. A [[Thrown]] weapon's damage is for the weapon in hand.
 - **Rung:** Basic, Advanced or Exotic (see [[Mastery]]). Only Basic weapons are written so far.
 
 > [!tbd]
-> **Every weapon in these tables except the Arming Sword, the Longsword, the Hunting Bow and the Recurve Bow is a placeholder**, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those four are the model.
+> **Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Hunting Bow and the Recurve Bow is a placeholder**, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those six are the model.
 
 ### Melee
 
 | Name | Group | Properties | Subtype | Range | Damage | Rung |
 |---|---|---|---|---|---|---|
-| Arming Sword | Swords | Melee | Slash | 1 | [V] 0 / 3 + 1d4! / 4 + 1d6! | Basic |
-| Longsword | Swords | Melee, Two-handed | Slash | 1 | [V] 0 / 6 + 1d4! / 9 + 1d6! | Basic |
-| Dagger | Daggers | Light, Melee, Thrown | Pierce | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 4 + 1d4! | Basic (placeholder) |
+| Arming Sword | Swords | Melee | Slash / Pierce | 1 | [V] 0 / 3 + 1d4! / 4 + 1d6! | Basic |
+| Longsword | Swords | Melee, Two-handed | Slash / Pierce | 1 | [V] 0 / 6 + 1d4! / 9 + 1d6! | Basic |
+| Kukri | Knives | Light, Melee, Tool | Slash | 1 | [V] 0 / 2 + 1d4! / 3 + 1d6! | Basic |
+| Dirk | Knives | Light, Melee, Thrown, Concealable | Pierce / Slash | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 4 + 1d4! | Basic |
 | Handaxe | Axes | Light, Melee, Thrown | Slash | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 2 + 1d8! | Basic (placeholder) |
 | Greataxe | Axes | Melee, Two-handed | Slash | 1 | [V] 0 / 4 + 1d6! / 10 + 1d8! | Basic (placeholder) |
 | Mace | Hammers | Melee | Blunt | 1 | [V] 0 / 3 + 1d4! / 5 + 1d4! | Basic (placeholder) |
@@ -52,6 +54,16 @@ The two swords are the two ways to hold one. The **Arming Sword** leaves a hand 
 **Longsword:**
 
 @@CARD:Thwart Cut@@
+
+The two knives split cut and thrust. The **Kukri** is a heavy, inward-curved chopping blade whose draw-cut saps the foe's footing and breath. The **Dirk** is a sleek, concealable, throwable blade whose point slips straight past a foe's Guard.
+
+**Kukri:**
+
+@@CARD:Hacking Draw@@
+
+**Dirk:**
+
+@@CARD:Gap Thrust@@
 
 ### Ranged
 
@@ -91,7 +103,7 @@ Actions with the [[Handle]] trait need a free hand; [[Release]] and [[Regrip]] c
 
 ### Properties
 
-Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded and Non-threatening. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
+Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable and Tool. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
 
 An Action with the Weapon trait and the Melee or Ranged trait needs a weapon with that property.
 
@@ -101,6 +113,10 @@ A **Barehanded** weapon can't be disarmed and doesn't occupy a hand (or a simila
 
 > [!tbd]
 > How a creature is disarmed, or a weapon broken, is not written yet.
+
+#### Concealable
+
+Stealth Checks to hide a **Concealable** weapon on your person are Favored.
 
 #### Firearm
 
@@ -126,6 +142,10 @@ You hold a **Strung** weapon in one hand and draw it with the other: **[Strike, 
 
 A weapon with the **Thrown** property (placeholder rule) can be used in hand or thrown, and it has a Range for each, written like "Range 1, Thrown 4 / 8 / 12". Used in hand, a Weapon Action with it is a Melee Action; thrown, it is a Ranged Action, uses the thrown Range and **deals 1 less damage on Tiers 2 and 3**. **A thrown weapon leaves your hand** and lands in the target's space, whatever the Tier (in a square of that space the thrower chooses, for a target larger than 1 square). It lies there until a creature picks it up with the [[Interact|Interact Action]] (grab an object within Reach).
 
+#### Tool
+
+Survival and Craft Checks that use a **Tool** weapon for chopping, clearing brush, dressing game, and similar activities are Favored.
+
 #### Non-threatening
 
 A weapon with the **Non-threatening** property doesn't threaten: you can't flank with it (see [[Flanking]]), unless a feature says otherwise. Fists have it.
@@ -138,7 +158,7 @@ Before you roll a Weapon Strike with the weapon, you can choose to make a **Relo
 
 ### Weapon Groups
 
-Every weapon belongs to one of nine **Weapon Groups**: **Swords**, **Daggers**, **Axes**, **Hammers**, **Polearms**, **Bows**, **Crossbows**, **Firearms** and **Unarmed** (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see [[Mastery]].
+Every weapon belongs to one of nine **Weapon Groups**: **Swords**, **Knives**, **Axes**, **Hammers**, **Polearms**, **Bows**, **Crossbows**, **Firearms** and **Unarmed** (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see [[Mastery]].
 
 ### Mastery
 
@@ -163,7 +183,7 @@ Mastery belongs to you, not to the weapon you hold: it is for a kind of weapon (
 **Basic, Advanced and Exotic weapons.** Every weapon is on one of three rungs. Anyone can use a **Basic** weapon. [Strike] Actions with an **Advanced** weapon are [[Favored and Doomed Rolls|Doomed]] while your Mastery with it is below 10, and with an **Exotic** weapon while it is below 20: you reach them by using the simpler weapons of the group. An Advanced weapon's Technique is unlocked at 10 like any other, an Exotic weapon's at 20.
 
 > [!tbd]
-> Only the two Basic swords and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).
+> Only the two Basic swords, the two Basic knives and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).
 
 ### Fists (the weapon)
 

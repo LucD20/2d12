@@ -76,4 +76,4 @@ section, check the work against the backlog and the tests, and merge `pack-713` 
 
 ### Gemini's log
 
-(empty)
+- **Book pass (Knives, no Foundry version bump yet; 2026-12-07, branch `pack-713`):** researched and applied the Knives weapon group (was Daggers: Kukri, Dirk, Navaja, Main-Gauche, Karambit, Katar), two Basic knives (**Kukri** + `Hacking Draw`, **Dirk** + `Gap Thrust`), new Properties (`Tool`, `Concealable`), and multi-subtype weapons (`Slash / Pierce`, `Pierce / Slash` on Arming Sword, Longsword, Dirk). Files: `book/research/knives.md`, `book/research/README.md`, `book/cards/knives-redesign.md`, `book/cards/stage0/gear.json`, `book/rules-src/15-gear.md`, `book/rules-src/09-glossary.md`, `book/rules-src/16-scoundrel.md`, rebuilt HTML + `structure.json`, `book/rules-backlog.md`, `foundry/foundry-backlog.md`, `MASTER-PLAN.md`, `t177`/`t260` snapshots. Foundry follow-up logged under `foundry/foundry-backlog.md` ("THE KNIVES PASS"); full Foundry test suite not run because packs were not built in this fresh clone (`t177` and `t260` passed).

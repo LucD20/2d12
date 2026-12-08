@@ -2245,6 +2245,47 @@
   "after": [],
   "passive": true
  },
+ "Gap Thrust": {
+  "name": "Gap Thrust",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You drive the dirk's point straight through a seam in your foe's guard, where shields and steel can't follow.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "weapon",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] [Mod]."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1[W]."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1[W] + [Mod]; add 1[D]."
+   },
+   {
+    "label": "Special",
+    "text": "This Strike's damage ignores Guard."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Get Under Its Skin": {
   "name": "Get Under Its Skin",
   "ranks": null,
@@ -2437,6 +2478,44 @@
    {
     "label": "Critical",
     "text": "[R] 1d10! Ps."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Hacking Draw": {
+  "name": "Hacking Draw",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You bring the Kukri's heavy belly down and drag the curved edge through the cut, leaving your foe gasping and off-balance.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "weapon",
+   "melee",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[[Winded]] 1 (EoT)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1[W]; [[Winded]] 1 (EoT)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1[W] + [Mod]; [[Winded]] 2 (EoT)."
    }
   ],
   "blocks": [],

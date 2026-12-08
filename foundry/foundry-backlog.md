@@ -4,6 +4,12 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE KNIVES PASS (in the book 2026-12-07; `book/cards/knives-redesign.md`)
+
+- [ ] **Weapon group `Knives`** (rename `daggers` → `knives` in `config.mjs` / `content.mjs`), add the two Basic knives (**Kukri** and **Dirk**) replacing the placeholder Dagger, and add the **`Tool`** and **`Concealable`** weapon properties.
+- [ ] **Weapon Techniques in compendiums:** **Hacking Draw** (Kukri, Mastery 10: Winded 1 / 1 / 2 EoT) and **Gap Thrust** (Dirk, Mastery 10: `[V] [Mod]` / `1[W]` / `1[W] + [Mod] + 1[D]`, ignores Guard — needs "ignores Guard" automation for Gold).
+- [ ] **Multiple damage subtypes** (`Slash / Pierce` on Arming Sword & Longsword, `Pierce / Slash` on Dirk): allow choosing among a weapon's listed damage subtypes on a Strike.
+
 ## PLAYTEST 29 AND THE CHECKLIST ON v0.0.712 (Lucas, 2026-12-08; "Dont apply anything. Organize it, in order to most critical to least necessary", then "Yes" to logging it; the review: `book/playtest-29.md`; 11 passed: npc-typed-mods, roll-anim, explode-seq, damage-slam, sounds, trigger-callouts, prone-melee, large-area, df-after-roll, enclog-positions, popout; 6 failed; 5 open)
 
 In Claude's order, most critical first. Nothing built yet. His rules questions (Rebuke, Take the Opening, Shove): `book/rules-backlog.md`, "PLAYTEST 29".
