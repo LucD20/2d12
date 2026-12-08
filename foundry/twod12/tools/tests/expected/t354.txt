@@ -10,6 +10,6 @@ fxOnce recorded: true | spend deleted effect: true
 pushPicker calls checkImmobilizedPush: true
 registerHide gates on isActiveGM: true
 HUD effect click calls openEffectSheet: true
---- 5. sightgate blocks unconscious & BLIND; sheet-common shows EoE
-canSeeByRules blinded/unconscious/BLIND: false false false
+--- 5. sightgate blocks blinded & BLIND (v0.0.717 C4: unconscious stays visible with veil); sheet-common shows EoE
+canSeeByRules blinded/unconscious/BLIND: false true false
 durationText EoE/Fading: EoE | Fading

@@ -99,9 +99,10 @@ console.log("--- 4. pushPicker checks Immobilized & hide.mjs gates on isActiveGM
   console.log("HUD effect click calls openEffectSheet:", /if \(kind === "effect"\)[\s\S]*?openEffectSheet\(fx\)/.test(hu));
 }
 
-console.log("--- 5. sightgate blocks unconscious & BLIND; sheet-common shows EoE");
+console.log("--- 5. sightgate blocks blinded & BLIND (v0.0.717 C4: unconscious stays visible with veil); sheet-common shows EoE");
 {
-  const tok = (id, statuses) => ({ id, actor: { statuses: new Set(statuses), system: { senses: {} } } });
+  globalThis.canvas = { scene: { environment: { darknessLevel: 0 } }, lighting: { placeables: [] }, regions: { placeables: [] }, grid: { size: 100 } };
+  const tok = (id, statuses) => ({ id, actor: { statuses: new Set(statuses), system: { senses: {} } }, document: { x: 0, y: 0, width: 1, height: 1 } });
   const tgt = tok("t", []);
   console.log("canSeeByRules blinded/unconscious/BLIND:", SG.canSeeByRules(tok("o1", ["blinded"]), tgt), SG.canSeeByRules(tok("o2", ["unconscious"]), tgt), SG.canSeeByRules(tok("o3", ["blind"]), tgt));
   const fxEoE = mkFx("x1", "Crack the Ground", { duration: { type: "encounter", rounds: 1 } });

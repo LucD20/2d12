@@ -1,0 +1,8 @@
+--- B7: hotbar stays in frame & ResizeObservers defer via rAF
+h3-wrap minmax tracks: true | #hotbar clamped: true
+renderHotbar rAF re-dock: true
+ResizeObservers deferred (hud/chips/carousel/effects/sheets): true true true true true
+--- C4: Unconscious keeps map visible & shows dim desaturated vignette veil
+canSeeByRules awake/unconscious/blinded/BLIND: true true false false
+shouldShowUnconsciousVeil: ctrl unconscious: true | ctrl awake: false | ctrl mixed: false | player no-ctrl unconscious char: true | GM no-ctrl unconscious char: false
+overlays.css veil tokens (no hex): true

@@ -964,7 +964,7 @@ export function setupPanel() {
   for (const h of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) Hooks.on(h, effect => { if (panelShows(effect)) draw(); });
   window.addEventListener("resize", positionPanel);
   const sb = document.getElementById("sidebar");
-  if (sb && window.ResizeObserver) new ResizeObserver(positionPanel).observe(sb);
+  if (sb && window.ResizeObserver) new ResizeObserver(perFrame(positionPanel)).observe(sb);
   // (v0.0.421: the hover card on pointerover went with the tooltip review; v0.0.621: back as Lucas's mockup B, asked for: dockTipHtml)
   panel.addEventListener("pointerover", ev => { const el = ev.target.closest?.(".fx-icon[data-effect-id]"); if (el) showDockTip(el); });
   panel.addEventListener("pointerout", ev => { const el = ev.target.closest?.(".fx-icon[data-effect-id]"); if (el && !el.contains(ev.relatedTarget)) hideDockTip(); });

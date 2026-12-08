@@ -144,6 +144,14 @@
      "do": "Give **Tobin (level 1)** Nonlethal damage to half his Health Pool (while wielding his Dagger); then advance the world time by 2 hours.",
      "expect": "Unconscious applies Prone immediately without asking when Prone ends, drops the Dagger to the ground (\"Dropped\", not \"On you\"), and posts a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.",
      "rev": 2
+    },
+    {
+     "id": "unconscious-view",
+     "v": "v0.0.717",
+     "title": "Unconscious dims and desaturates the map instead of hiding it",
+     "do": "As a player controlling **Tobin (level 1)** (or as GM selecting **Tobin (level 1)**), apply **Unconscious** to him, then wake him up.",
+     "expect": "Other tokens and the map remain visible through a dim, desaturated vignette veil while Tobin is Unconscious, and the view returns to normal when he wakes up or you select another awake token.",
+     "rev": 1
     }
    ]
   },
@@ -236,11 +244,11 @@
    "items": [
     {
      "id": "hotbar",
-     "v": "v0.0.702",
+     "v": "v0.0.717",
      "title": "Drag to the hotbar",
-     "do": "Drag **Tobin (level 1)**'s Needling Word, his Dagger and the Prone condition to the hotbar; click each.",
-     "expect": "Each makes a macro; Needling Word and the Dagger are used as from the sheet; Prone toggles on Tobin's token.",
-     "rev": 1
+     "do": "Drag **Tobin (level 1)**'s Needling Word, his Dagger and the Prone condition to the hotbar; click each; resize the window or toggle the sidebar.",
+     "expect": "Each makes a macro; Needling Word and the Dagger are used as from the sheet; Prone toggles on Tobin's token; the hotbar stays cleanly inside its HUD frame with no `ResizeObserver loop` console warnings.",
+     "rev": 2
     }
    ]
   }

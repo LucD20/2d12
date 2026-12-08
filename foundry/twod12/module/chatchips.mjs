@@ -24,8 +24,17 @@ export function fixRow(row) {
   for (const n of edgeSeparators(items)) kids[n].classList.add("edge");
 }
 
-const watched = new WeakSet();
-const observer = typeof ResizeObserver === "function" ? new ResizeObserver(entries => { for (const e of entries) fixRow(e.target); }) : null;
+const watched = new WeakSet(), pending = new Set();
+let rafId = 0;
+const observer = typeof ResizeObserver === "function" ? new ResizeObserver(entries => {
+  for (const e of entries) pending.add(e.target);
+  if (rafId || typeof requestAnimationFrame !== "function") return;
+  rafId = requestAnimationFrame(() => {
+    rafId = 0;
+    const rows = [...pending]; pending.clear();
+    for (const row of rows) if (row.isConnected) fixRow(row);
+  });
+}) : null;
 
 /** A chat message was drawn: watch its chip rows. */
 export function chatChips(msg, html) {

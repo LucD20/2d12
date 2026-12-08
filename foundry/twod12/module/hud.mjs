@@ -548,7 +548,14 @@ function ensureRoot() {
     game.settings.set(F, "hudOrder", all);
   });
   window.addEventListener("resize", () => trackPlace(200));
-  try { const ro = new ResizeObserver(() => trackPlace(320)); for (const id of ["ui-right", "sidebar", "sidebar-content", "chat-notifications", "scene-controls", "ui-left"]) { const el = document.getElementById(id); if (el) ro.observe(el); } } catch (e) { /* no observer */ }
+  try {
+    let roRaf = 0;
+    const ro = new ResizeObserver(() => {
+      if (roRaf) return;
+      roRaf = requestAnimationFrame(() => { roRaf = 0; trackPlace(320); });
+    });
+    for (const id of ["ui-right", "sidebar", "sidebar-content", "chat-notifications", "scene-controls", "ui-left"]) { const el = document.getElementById(id); if (el) ro.observe(el); }
+  } catch (e) { /* no observer */ }
   return root;
 }
 /** Pure: the HUD's left, right and bottom offsets (px) from the edges it sits between. */
@@ -1183,7 +1190,11 @@ export function registerHud() {
     if (rangeMoveRedraws(doc?.id, ch, { selfIds, targetIds, actorMine: doc?.actor?.uuid === st.actorUuid })) renderHud();
   });   // v0.0.517: the Hiding entry's Add follows your targets   // v0.0.512: the Charge's Basic Attack waits in Situational
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, i => { if (mine(i.parent)) renderHud(); });
-  Hooks.on("renderHotbar", () => { if (root) placeHotbar(); });
+  Hooks.on("renderHotbar", () => {
+    if (!root) return;
+    placeHotbar();
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => { if (root) { placeHotbar(); placeRoot(); } });
+  });
   for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => trackPlace(450, 220));
   for (const h of ["renderPlayers", "renderPlayerList"]) Hooks.on(h, () => { if (root && !root.hidden) placePlayers(); });
   Hooks.on("updateUser", (u, ch) => { if (u.isSelf && "character" in (ch ?? {})) renderHud(); });

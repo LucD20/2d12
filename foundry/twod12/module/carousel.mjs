@@ -384,7 +384,10 @@ export function registerCarousel() {
   for (const h of ["collapseSidebar", "renderSidebar", "renderSceneControls", "renderSceneNavigation", "collapseSceneNavigation"]) Hooks.on(h, () => { setTimeout(placeCarousel, 0); setTimeout(placeCarousel, 450); });   // again once the sidebar's slide has ended
   // v0.0.205 (Lucas): collapsing the sidebar didn't re-fit the strip; follow its size and its slide.
   const sb = document.getElementById("sidebar");
-  if (sb && typeof ResizeObserver !== "undefined") new ResizeObserver(() => placeCarousel()).observe(sb);
+  if (sb && typeof ResizeObserver !== "undefined") {
+    let cRaf = 0;
+    new ResizeObserver(() => { if (!cRaf) cRaf = requestAnimationFrame(() => { cRaf = 0; placeCarousel(); }); }).observe(sb);
+  }
   sb?.addEventListener("transitionend", () => placeCarousel());
   window.addEventListener("resize", placeCarousel);
 }

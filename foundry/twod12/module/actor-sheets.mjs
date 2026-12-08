@@ -831,9 +831,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _fitLists() {
     const el = this.element;
     if (!el?.querySelector) return;
-    const fit = () => { el.querySelectorAll(".ps2-combat .ps2-ls").forEach(l => fitList(l)); el.querySelectorAll('.ps2-bxn[data-fit]').forEach(n => fitName(n)); };
-    fit();
-    requestAnimationFrame?.(fit);   // once the fonts and the window's size are settled
+    const doFit = () => { el.querySelectorAll(".ps2-combat .ps2-ls").forEach(l => fitList(l)); el.querySelectorAll('.ps2-bxn[data-fit]').forEach(n => fitName(n)); };
+    let raf = 0;
+    const fit = () => { if (typeof requestAnimationFrame !== "function") { doFit(); return; } if (!raf) raf = requestAnimationFrame(() => { raf = 0; doFit(); }); };
+    doFit();
+    fit();   // once the fonts and the window's size are settled
     // v0.0.447: again only when the sheet's width changes (not for every change of its height or content)
     try { this._fitRO?.disconnect(); let w = 0; this._fitRO = new ResizeObserver(en => { const nw = Math.round(en[0]?.contentRect?.width ?? 0); if (nw && nw !== w) { w = nw; fit(); } }); const t = el.querySelector(".twod12.sheet"); if (t) this._fitRO.observe(t); } catch (e) { /* no observer */ }
   }

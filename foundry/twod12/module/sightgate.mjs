@@ -10,9 +10,10 @@ export function canSeeByRules(observer, target) {
   if (!observer?.actor || !target?.actor || observer === target || (observer.id && observer.id === target.id)) return true;
   // v0.0.316 (Lucas: Blinded hid the Hearing ripple too): Blinded is the system's own status, not Foundry's blind one; it only stops these
   // sight modes here, so the Hearing mode (senses.mjs) still shows what the creature hears
+  // v0.0.717 (C4): Unconscious no longer hides tokens on the canvas (perceive() still treats all creatures as Unsensed by rules); instead a dim desaturated vignette veil marks the view.
   const st = observer.actor.statuses, blindId = globalThis.CONFIG?.specialStatusEffects?.BLIND;
   const noSight = rulesOfKind(observer.actor, "sense").some(x => x.rule.sight === "none");
-  if (noSight || st?.has?.("blinded") || st?.has?.("unconscious") || (blindId && st?.has?.(blindId))) return false;
+  if (noSight || st?.has?.("blinded") || (blindId && st?.has?.(blindId))) return false;
   return seenLight(tokenLight(target), observer.actor.system?.senses ?? {}) !== "dark";
 }
 
@@ -98,11 +99,38 @@ const CHANGES = {
   createWall: () => true, deleteWall: () => true, updateWall: (d, ch) => !!ch?.flags?.twod12 || "c" in (ch ?? {})   // v0.0.525: a thick wall blocks Hearing
 };
 const hasPerception = e => ["unsensed", "hidden", "obscured", "unconscious", "blinded", "half-blinded"].some(s => e?.statuses?.has?.(s)) || effectRules(e).some(r => r.kind === "sense" && (r.sight || r.perceiveShift));
+/** Pure (v0.0.717, C4): should the dim, desaturated Unconscious vignette veil show for this client? */
+export function shouldShowUnconsciousVeil({ controlled = [], character = null, isGM = false } = {}) {
+  const list = [...(controlled ?? [])].filter(t => t?.actor);
+  if (list.length) return list.every(t => !!t.actor.statuses?.has?.("unconscious"));
+  return !isGM && !!character?.statuses?.has?.("unconscious");
+}
+function syncUnconsciousVeil() {
+  if (typeof document === "undefined") return;
+  const on = shouldShowUnconsciousVeil({
+    controlled: globalThis.canvas?.tokens?.controlled ?? [],
+    character: globalThis.game?.user?.character ?? null,
+    isGM: !!globalThis.game?.user?.isGM
+  });
+  let el = document.getElementById("twod12-unconscious-veil");
+  if (on && !el) {
+    el = document.createElement("div");
+    el.id = "twod12-unconscious-veil";
+    el.className = "twod12-unconscious-veil";
+    el.setAttribute("aria-hidden", "true");
+    document.body.appendChild(el);
+  }
+  if (el) el.classList.toggle("is-on", on);
+}
 export function registerSightRefresh() {
   if (typeof Hooks === "undefined") return null;
   let timer = null;
   const refresh = () => { clearTimeout(timer); timer = setTimeout(() => { try { canvas?.perception?.update?.({ refreshVision: true }); } catch (e) { /* no canvas */ } }, 120); };
   for (const [hook, wants] of Object.entries(CHANGES)) Hooks.on(hook, (doc, changes) => { try { if (wants(doc, changes)) refresh(); } catch (e) { /* ignore */ } });
+  for (const h of ["controlToken", "canvasReady", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "updateActor", "updateUser"]) {
+    Hooks.on(h, () => { try { syncUnconsciousVeil(); } catch (e) { /* ignore */ } });
+  }
+  try { syncUnconsciousVeil(); } catch (e) { /* ignore */ }
   return refresh;
 }
 
