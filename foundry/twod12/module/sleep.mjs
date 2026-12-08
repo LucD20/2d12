@@ -1,5 +1,5 @@
 import { openEffectSheet } from "./fxopen.mjs";
-import { esc, unset } from "./util.mjs";
+import { esc, unset, deleteEffects } from "./util.mjs";
 import { sysLine } from "./sysmsg.mjs";   // v0.0.415
 // Sleep and Exhausted (see Resting and Exhausted in the rules), driven by the world clock (game.time.worldTime, in seconds).
 //   A Sleep renews Daily Actions and reduces Exhausted by 2; at most once every 16 hours. A Rest includes a Sleep.
@@ -28,14 +28,19 @@ export async function setExhausted(actor, n) {
   await actor.update({ "system.exhausted": n });
   const fx = actor.effects.find(isExhaustedFx);
   if (!n) {
-    if (fx) await fx.delete();
-  } else if (fx) {
+    if (fx) {
+      if (fx.id && typeof actor.deleteEmbeddedDocuments === "function") await deleteEffects(actor, [fx.id]);
+      else { try { await fx.delete(); } catch (e) { if (!/does not exist/i.test(String(e?.message ?? e))) throw e; } }
+    }
+  } else if (fx && (!actor.effects.has || actor.effects.has(fx.id))) {
     const ch = {};
     if (fx.name !== `Exhausted ${n}`) ch.name = `Exhausted ${n}`;
     if (Number(fx.getFlag?.(F, "value")) !== n) ch[`flags.${F}.value`] = n;
     if (fx.showIcon !== 2) ch.showIcon = 2;
     if (fx.img === "icons/svg/sleep.svg") ch.img = "systems/twod12/icons/conditions/token/exhausted.svg";
-    if (Object.keys(ch).length) await fx.update(ch);
+    if (Object.keys(ch).length) {
+      try { if (!actor.effects.has || actor.effects.has(fx.id)) await fx.update(ch); } catch (e) { if (!/does not exist/i.test(String(e?.message ?? e))) throw e; }
+    }
   } else {
     const rules = [
       { id: "exh-core", kind: "core", behavior: "exhaustedSleep" },

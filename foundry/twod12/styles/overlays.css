@@ -1025,14 +1025,14 @@
   100% { transform: scale(1); }
 }
 
-/* Left-Edge Tactical Trigger Feed (MTG/Hearthstone — Serious Muted Palette) */
+/* Tactical Trigger Feed — positioned above the Situational HUD (v0.0.716, D1) */
 .twod12-trig-feed {
   position: fixed;
-  left: 16px;
-  top: 96px;
+  right: 320px;
+  bottom: 184px;
   z-index: 1180;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   gap: 8px;
   width: 288px;
   pointer-events: none;

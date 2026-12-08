@@ -1,0 +1,12 @@
+--- B4: deadTok includes defeated combatants; moveRulesFor skips dead tokens
+defeated combatant is dead: true | alive: false
+whoAt uses creaturesIn & skips none: true | pathfind skips none: true
+--- B6: sleep.mjs setExhausted guards deleted ActiveEffect
+deleteEffects used: true | update guarded: true
+--- D1: trigger callouts above Situational HUD
+css bottom/column-reverse: true | aligns to .h3-sit: true
+--- D2: Demoralize immunity pill in HUD targetGlance
+demoralizedTarget pill: true
+--- D4: Dirty Fighting / extra damage logged on dmg line
+plain dmg: Orc takes 10 Vigor
+with Dirty Fighting: Orc takes 10 Vigor, 6 Resolve (Dirty Fighting) (+3 from 1 exploded)

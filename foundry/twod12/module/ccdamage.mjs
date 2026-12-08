@@ -84,7 +84,7 @@ export function dmgModel(s) {
  * Post a damage message. groups: [{ tier, crit, comps, fx, riders (HTML) }]; targets: [{ uuid, name, tier, crit, g (its group) }].
  * comps: [{ pool, sub, nl, total, formula, dice, kind, src, emp, label }]. The old flags (dmgCard / damage) stay for the modules that read them.
  */
-export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null, traits = [], logAt = null }) {
+export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null, traits = [], logAt = null, extras = [] }) {
   // v0.0.613 (playtest 24, B14: "? 0/1" in the Encounter Log's exploding dice, a damage line with no creature): a card posted for a creature
   // with no origin uuid of its own (a Save card whose chip named no actor, a Lingering or a Zone whose origin was not kept) takes that creature's
   if (!originUuid && actor?.uuid) originUuid = actor.uuid;   // v0.0.604: traits, the source Action's (Unburnt; v0.0.612: a `value` rule's `own`, rulequery.mjs resistRulesFor)   // v0.0.315: note (a short line, no ↳ box: Bleed's Save), noNl (no Lethal tag)
@@ -96,7 +96,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
     return { uuid: t.uuid, name: t.name, tier: t.tier ?? groups[g]?.tier ?? 0, crit: !!t.crit, g, mods: p.mods, choice: p.choice, applied: null, pre };
   });
   const gs = groups.map((g, i) => ({ conds: g.conds ?? [], move: g.move ?? "", tier: g.tier ?? 0, crit: !!g.crit, comps: g.comps.map(c => ({ pool: c.pool || "B", sub: c.sub ?? "", nl: c.nl, total: Number(c.total) || 0, formula: c.formula ?? "", dice: c.dice ?? [], kind: c.kind ?? "", src: c.src ?? "", emp: c.emp ?? 0, label: c.label ?? "" })), fx: g.fx ?? [], riders: g.riders ?? [], rows: rows.map((r, k) => (r.g === i ? k : -1)).filter(k => k >= 0) }));
-  const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], ...(logAt ? { logAt } : {}), lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
+  const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], ...(extras?.length ? { extras: [...extras] } : {}), ...(logAt ? { logAt } : {}), lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
   const first = gs[0];
   let da = null;
   if (rolls?.length && first?.comps?.length) {
@@ -283,7 +283,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
     const isAlly = !!src && ((src?.actor ?? src)?.uuid === actor.uuid || sameSideCheck(srcTok?.disposition, tgtTok?.disposition));
     const enclog = await import("./enclog.mjs");
     if (!src) console.warn(`[twod12 B14] a damage line with no source creature: "${s.name}" on ${actor.name} (originUuid: "${s.originUuid ?? ""}"); the Encounter Log writes it as "?"`);
-    try { dmgLogId = (await enclog.logDamageCard({ origin: src, target: actor, v: took.B, r: took.M, raw: rawLog, reducedBy: redBy, reducedSource: protActor, reducedNote: redParts.join(", "), ally: isAlly, note: g.crit ? "Critical" : "", mods: report.mods ?? [], ...(minion ? { ticks: took.ticks, ticksFrom: Math.max(rawPre, a.B + a.M) } : {}), ...enclog.explodedOf(g.comps), countDice: s.rows.findIndex(x => x.g === r.g) === i, at: s.logAt ?? null })) || "";   /* v0.0.631: logAt, a Lingering's turn */ } catch (e) { console.warn("twod12 | encounter dmg log", e); }
+    try { dmgLogId = (await enclog.logDamageCard({ origin: src, target: actor, v: took.B, r: took.M, raw: rawLog, reducedBy: redBy, reducedSource: protActor, reducedNote: redParts.join(", "), ally: isAlly, note: g.crit ? "Critical" : "", extras: s.extras ?? [], mods: report.mods ?? [], ...(minion ? { ticks: took.ticks, ticksFrom: Math.max(rawPre, a.B + a.M) } : {}), ...enclog.explodedOf(g.comps), countDice: s.rows.findIndex(x => x.g === r.g) === i, at: s.logAt ?? null })) || "";   /* v0.0.631: logAt, a Lingering's turn */ } catch (e) { console.warn("twod12 | encounter dmg log", e); }
     if (netTot > 0) {
       try { await (await import("./damagelog.mjs")).logDamage({ originUuid: s.originUuid ?? "", originName: src?.name ?? s.name ?? "", targetName: r.name, targetUuid: r.uuid ?? "", amount: netTot }); } catch (e) { console.warn("twod12 | damage log", e); }
       try { (await import("./halfhint.mjs")).clearHalfHint(s.originUuid); } catch (e) { /* none */ }

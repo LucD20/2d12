@@ -18,9 +18,9 @@ In Claude's order, most critical first. Nothing built yet. His rules questions (
 - [x] **(v0.0.715: `inline.mjs` `saveDamage` re-reads live `msg` and `saveCard` flag after `postCcDamage` so concurrent Save rolls are never overwritten back to "Roll", and `saveRoll` guards against double-click re-entry; t470; dying-flare-save)** **B1 Dying Flare's card still reads "Roll"** after its damage was dealt (Grave Wisp 1 died in round 1): a dying creature's card doesn't update; it invites a second roll.
 - [x] **(v0.0.715: `ccdamage.mjs` `writeInto` writes `rolls` first, awaits Dice So Nice and `emitDamageAnim`, and only then updates card `content`; `rollanim.mjs` `emitDamageAnim` returns `playDamageAnim`'s Promise; t470; dmg-anim-wait)** **B2 The damage dice post to the chat without waiting** for their animation.
 - [x] **(v0.0.713: `down.mjs` sets `"system.dropped": true` along with `"system.wielded": false` when Unconscious drops held weapons; t468; unconscious Rev 2)** **B3 Unconscious leaves the weapon "on you"** (unconscious Fail).
-- [ ] **B4 Pathfinding** (his Image 2, Kaela's drag between two DEAD tokens): the reading "8 sq (+8)" for about 5 squares, and the highlighted squares don't follow the drawn line through the 2-square gap. Likely the dead creatures' squares block or cost more; a dead creature occupies no square for movement. To confirm.
+- [x] **(v0.0.716: `move.mjs` `deadTok` includes defeated combatants, `corners.mjs` `creaturesIn` + `moveRulesFor` `whoAt` ignore dead `"none"` tokens, `pathfind.mjs` ignores `"none"` at goal; t471; pathfind-dead)** **B4 Pathfinding** (his Image 2, Kaela's drag between two DEAD tokens): the reading "8 sq (+8)" for about 5 squares, and the highlighted squares don't follow the drawn line through the 2-square gap. Likely the dead creatures' squares block or cost more; a dead creature occupies no square for movement. To confirm.
 - [x] **(v0.0.713: `twod12.mjs` exposes `game.twod12.leadCheck` calling `leadcheck.mjs` `openLeadCheck`; t468; routine-check Rev 2)** **B5 `game.twod12.leadCheck is not a function`** (routine-check Fail; Routine passed): `module/leadcheck.mjs` exports `openLeadCheck` but no file imports it, so the console call was never set up.
-- [ ] **B6 "ActiveEffect TupOH1Y4a5KTNWra does not exist"** in a clock check on Durgan (rough-rest Fail's console): code reads an effect already deleted.
+- [x] **(v0.0.716: `sleep.mjs` `setExhausted` uses `deleteEffects` and guards `fx.update` against missing ActiveEffect races; t471)** **B6 "ActiveEffect TupOH1Y4a5KTNWra does not exist"** in a clock check on Durgan (rough-rest Fail's console): code reads an effect already deleted.
 - [ ] **B7 The hotbar moved out of frame** (hotbar Fail; console: ResizeObserver loop warnings).
 
 **C. Broken looks**
@@ -30,10 +30,10 @@ In Claude's order, most critical first. Nothing built yet. His rules questions (
 - [ ] **C4 Unconscious hides the map from its player.** Lucas: "Either we do a cool effect that still allows the player to see around (suggested) or just dont mess with it." Claude's pick: his suggestion, a dim, desaturated view with a vignette.
 
 **D. Convenience**
-- [ ] **D1 The trigger callouts could show above the Situational HUD.**
-- [ ] **D2 A sign that the target is immune to your Demoralize** (and later Actions like it: "you can't use it on that creature again this encounter"), likely in the HUD's target tab. Foundry already knows it (the roll window warns).
+- [x] **(v0.0.716: `styles/overlays.css` and `triggerfx.mjs` anchor `.twod12-trig-feed` above `.twod12-hud .h3-sit` growing upward; t471; trigger-above-hud)** **D1 The trigger callouts could show above the Situational HUD.**
+- [x] **(v0.0.716: `hud.mjs` `targetGlance` checks `demoralizedTarget` and shows an "Immune to Demoralize" pill; t471; hud-demoralize-immune)** **D2 A sign that the target is immune to your Demoralize** (and later Actions like it: "you can't use it on that creature again this encounter"), likely in the HUD's target tab. Foundry already knows it (the roll window warns).
 - [x] **(v0.0.713: `TWOD12.skills` sorted alphabetically in `config.mjs`; t468; skills-alpha)** **D3 Skills in alphabetical order.**
-- [ ] **D4 Dirty Fighting isn't visibly logged** in the Encounter Report (the review couldn't tell whether it was used).
+- [x] **(v0.0.716: `actions.mjs` passes chosen once-a-round extra damage names to `ccdamage.mjs` and `enclog.mjs` `logDamageCard`, printing `(Dirty Fighting)` on the damage line in the Encounter Log and Report; t471; enclog-dirty-fighting)** **D4 Dirty Fighting isn't visibly logged** in the Encounter Report (the review couldn't tell whether it was used).
 
 **E. A mockup first (Fable, medium; its limit resets 2026-12-09)**
 - [ ] **E1 Remove the bar above the initiative** (its buttons, "Round X - Momentum") to save height: the round number, next turn, previous turn and undo go into the turn cards; Momentum is shown elsewhere.

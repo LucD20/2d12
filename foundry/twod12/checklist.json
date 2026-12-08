@@ -57,6 +57,22 @@
      "do": "Select **Tobin (level 1)** (the second Tobin with Take the Opening) and click **Take the Opening** on the HUD to open its card.",
      "expect": "The \"Your roll\" line separates Arms +2, Take the Opening, and Dirty Fighting with middots and spacing instead of pasting them together.",
      "rev": 1
+    },
+    {
+     "id": "hud-demoralize-immune",
+     "v": "v0.0.716",
+     "title": "Target HUD shows Demoralize immunity",
+     "do": "In combat, have **Tobin (level 1)** use **Demoralize** on an **Orc Warrior**, then keep the Orc targeted and check the HUD's Target tab.",
+     "expect": "An \"Immune to Demoralize\" pill appears on the Target Glance for that Orc Warrior for the rest of the encounter.",
+     "rev": 1
+    },
+    {
+     "id": "trigger-above-hud",
+     "v": "v0.0.716",
+     "title": "Trigger callouts show above the Situational HUD",
+     "do": "In combat, trigger a Passive or Reaction callout (such as **Durgan (level 1)** using **Shield of Faith** or **Kaela (level 1)** gaining Fireblood).",
+     "expect": "The callout banner appears directly above the Situational HUD pane on the bottom-right, stacking upward.",
+     "rev": 1
     }
    ]
   },
@@ -135,6 +151,14 @@
    "name": "Movement",
    "items": [
     {
+     "id": "pathfind-dead",
+     "v": "v0.0.716",
+     "title": "Pathfinding ignores dead / defeated tokens",
+     "do": "In combat, kill two **Goblin Sneak**s (marked Dead / Defeated) with a gap between them; drag **Kaela (level 1)** straight through or past their squares.",
+     "expect": "Dead tokens do not block movement or add Difficult Terrain cost, and the route follows the direct path with the true square count.",
+     "rev": 1
+    },
+    {
      "id": "loh-straight-line",
      "v": "v0.0.714",
      "title": "Lay on Hands moves in a straight line toward the target",
@@ -190,6 +214,19 @@
      "title": "A player picks their own Mastery",
      "do": "With a player logged in as **Sylwen (level 1)**, win a Normal or harder encounter where she used both the Recurve Bow and the Dagger.",
      "expect": "The pick of which weapon gets +1 Mastery opens on the player's screen, not the GM's.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "The Encounter Log",
+   "items": [
+    {
+     "id": "enclog-dirty-fighting",
+     "v": "v0.0.716",
+     "title": "Dirty Fighting is visibly logged in the Encounter Log and Report",
+     "do": "In combat, have **Tobin (level 1)** attack an **Orc Warrior** with a Boon, click **+ Dirty Fighting** on the attack card, apply damage, then open the Encounter Log and copy the Report.",
+     "expect": "The damage line in both the Encounter Log and the Encounter Report visibly notes `(Dirty Fighting)`.",
      "rev": 1
     }
    ]

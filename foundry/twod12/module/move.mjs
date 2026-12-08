@@ -14,7 +14,7 @@ import { applyToActor } from "./damage.mjs";
 import { getAP, setAP, combatantOf, apMax } from "./combat.mjs";
 import { expireOnUse } from "./bonus.mjs";
 import { evalExpr } from "./refs.mjs";
-import { stepCorners, solidCorner, creatureIn, straightCells } from "./corners.mjs";
+import { stepCorners, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { coverFromPoint } from "./cover.mjs";
 import { hazardIn } from "./areafx.mjs";
@@ -657,7 +657,7 @@ const unwillingIn = (cell, doc) => { const t = creatureIn(cell, [doc.id]); retur
 // Unconscious by Chapter 4's NPCs Going Down, which the GM decides).
 // v0.0.525 (book, Chapter 3: an Unconscious creature is Difficult Terrain, a dead one doesn't affect movement): deadTok, a creature with the Dead status,
 // or an NPC at 0 with no Unconscious status (Lucas: an NPC at 0 that isn't Unconscious counts as dead); downTok, an Unconscious one that isn't dead.
-export const deadTok = t => { const a = t?.actor; return !!(a?.statuses?.has?.("dead") || (a?.type === "npc" && a?.system?.atZero && !a?.statuses?.has?.("unconscious"))); };
+export const deadTok = t => { const a = t?.actor; return !!(t?.combatant?.defeated || a?.statuses?.has?.("dead") || (a?.type === "npc" && a?.system?.atZero && !a?.statuses?.has?.("unconscious"))); };
 export const downTok = t => !deadTok(t) && !!t?.actor?.statuses?.has?.("unconscious");
 /**
  * The Bestiary's rebuild (2026-11-25; the Grave Wisp's Drifting: "its own movement can pass through creatures' spaces (it can't end in one), and a
@@ -2632,8 +2632,11 @@ export function moveRulesFor(tok, c, o) {
   const evading = num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", it = c?.getFlag?.(F, "ignoreTerrain"), ignoring = !!it;
   const passing = (ignoring && it !== "dt") || !!c?.getFlag?.(F, "passEnemies");   // batch 4: Tumble passes enemies' spaces; v0.0.528: a "dt" movement (Crawl) doesn't
   const senses = sightSenses(tok.actor), memo = new Map();
-  // the core rework batch 4: a creature's square: an enemy's blocks (unless it passes), an ally's or a Down creature's is Difficult Terrain (an Evade can cross it)
-  const whoAt = cell => { const o2 = creatureIn(cell, [tok.id]); return o2 ? wayKind(o2, tok.document) : ""; };
+  // the core rework batch 4: a creature's square: an enemy's blocks (unless it passes), an ally's or a Down creature's is Difficult Terrain (an Evade can cross it); dead ("none") tokens occupy no square
+  const whoAt = cell => {
+    const ks = creaturesIn(cell, [tok.id]).map(o2 => wayKind(o2, tok.document)).filter(k => k && k !== "none");
+    return ks.includes("block") ? "block" : ks.includes("dt") ? "dt" : "";
+  };
   let regions = [];
   try { regions = (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { /* none */ }
   const own = new Set(cells.map(x => `${x.i},${x.j}`));

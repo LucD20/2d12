@@ -47,6 +47,14 @@ Expect: The plain drag ends her Hidden; the Sneak keeps it.
 Do: Select **Tobin (level 1)** (the second Tobin with Take the Opening) and click **Take the Opening** on the HUD to open its card.
 Expect: The "Your roll" line separates Arms +2, Take the Opening, and Dirty Fighting with middots and spacing instead of pasting them together.
 
+### hud-demoralize-immune · v0.0.716 · Target HUD shows Demoralize immunity
+Do: In combat, have **Tobin (level 1)** use **Demoralize** on an **Orc Warrior**, then keep the Orc targeted and check the HUD's Target tab.
+Expect: An "Immune to Demoralize" pill appears on the Target Glance for that Orc Warrior for the rest of the encounter.
+
+### trigger-above-hud · v0.0.716 · Trigger callouts show above the Situational HUD
+Do: In combat, trigger a Passive or Reaction callout (such as **Durgan (level 1)** using **Shield of Faith** or **Kaela (level 1)** gaining Fireblood).
+Expect: The callout banner appears directly above the Situational HUD pane on the bottom-right, stacking upward.
+
 ## Starting a combat
 
 ### encounter-builder · v0.0.702 · The Encounter Builder
@@ -85,6 +93,10 @@ Expect: Unconscious applies Prone immediately without asking when Prone ends, dr
 
 ## Movement
 
+### pathfind-dead · v0.0.716 · Pathfinding ignores dead / defeated tokens
+Do: In combat, kill two **Goblin Sneak**s (marked Dead / Defeated) with a gap between them; drag **Kaela (level 1)** straight through or past their squares.
+Expect: Dead tokens do not block movement or add Difficult Terrain cost, and the route follows the direct path with the true square count.
+
 ### loh-straight-line · v0.0.714 · Lay on Hands moves in a straight line toward the target
 Do: Place **Durgan (level 1)** 4 squares from **Tobin (level 1)** (target Tobin) and use **Lay On Hands**; click another square along the straight line, flip Tie if available, then confirm.
 Expect: The Charge-style straight-line picker opens in the Situational HUD, draws the straight line toward Tobin, and only lets Durgan stop on legal squares along that line (not dragged anywhere off-line).
@@ -116,6 +128,10 @@ Do: With a player logged in as **Sylwen (level 1)**, win a Normal or harder enco
 Expect: The pick of which weapon gets +1 Mastery opens on the player's screen, not the GM's.
 
 ## The Encounter Log
+
+### enclog-dirty-fighting · v0.0.716 · Dirty Fighting is visibly logged in the Encounter Log and Report
+Do: In combat, have **Tobin (level 1)** attack an **Orc Warrior** with a Boon, click **+ Dirty Fighting** on the attack card, apply damage, then open the Encounter Log and copy the Report.
+Expect: The damage line in both the Encounter Log and the Encounter Report visibly notes `(Dirty Fighting)`.
 
 ## Windows
 

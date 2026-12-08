@@ -426,6 +426,10 @@ async function barModel(actor, token = null) {
     }
     const hideMap = actor.getFlag?.(F, "hide") ?? {};
     if (hideMap[tt.id] === "hidden" || hideMap[tt.id] === "unsensed") pushPill(hideMap[tt.id] === "unsensed" ? "Unsensed by Target" : "Hidden from Target", "ok");
+    try {
+      const { demoralizedTarget } = await import("./usage.mjs");
+      if (demoralizedTarget(actor, tt.document?.uuid ?? ta.uuid)) pushPill("Immune to Demoralize", "bane");
+    } catch (e) { /* no usage */ }
     for (const c of condsOf(ta, durationText).slice(0, 6)) pushPill(c.name, c.pol === "buff" ? "boon" : c.pol === "debuff" ? "bane" : "");
     let dist = "";
     try {

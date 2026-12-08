@@ -108,6 +108,16 @@ function ensureLayers() {
     feed.className = "twod12-trig-feed";
     document.body.appendChild(feed);
   }
+  try {
+    const sit = document.querySelector(".twod12-hud:not([hidden]) .h3-sit") ?? document.querySelector(".twod12-hud:not([hidden])");
+    const r = sit?.getBoundingClientRect?.();
+    if (r && r.width > 0 && r.height > 0) {
+      feed.style.left = "auto";
+      feed.style.top = "auto";
+      feed.style.right = `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;
+      feed.style.bottom = `${Math.max(12, Math.round(window.innerHeight - r.top + 10))}px`;
+    }
+  } catch (e) { /* headless */ }
   let fx = document.getElementById("twod12-trig-fx");
   if (!fx) {
     fx = document.createElement("div");

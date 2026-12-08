@@ -114,17 +114,20 @@ export function solidCorner(corner, { walls = null, tiles = null } = {}) {
   return false;
 }
 
-/** The creature (token) in a square, leaving out some tokens (the mover). Hidden tokens are left out, as for the rest of movement. */
-export function creatureIn(cell, exclude = []) {
+/** All non-hidden tokens with actors in a square, leaving out some tokens (the mover). */
+export function creaturesIn(cell, exclude = []) {
   const ids = new Set(exclude.map(t => t?.id ?? t?.document?.id ?? t).filter(Boolean));
+  const out = [];
   for (const t of globalThis.canvas?.tokens?.placeables ?? []) {
     if (ids.has(t.id) || !t.actor || t.document?.hidden) continue;
     const d = t.document, w = Math.max(1, Math.round(d.width ?? 1)), h = Math.max(1, Math.round(d.height ?? 1));
     const o = canvas.grid.getOffset({ x: d.x + 2, y: d.y + 2 });
-    if (cell.i >= o.i && cell.i < o.i + h && cell.j >= o.j && cell.j < o.j + w) return t;
+    if (cell.i >= o.i && cell.i < o.i + h && cell.j >= o.j && cell.j < o.j + w) out.push(t);
   }
-  return null;
+  return out;
 }
+/** The creature (token) in a square, leaving out some tokens (the mover). Hidden tokens are left out, as for the rest of movement. */
+export const creatureIn = (cell, exclude = []) => creaturesIn(cell, exclude)[0] ?? null;
 
 /** Mark the selected Tiles as solid (or not): they then block the corners they cover. */
 export async function solidTiles(on = true) {

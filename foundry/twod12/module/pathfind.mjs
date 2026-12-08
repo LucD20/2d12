@@ -214,7 +214,7 @@ function solve(token, waypoints) {
     // each step's answer kept for this search (Foundry asks for the path on every move of the mouse)
     const blocked = (p, q, goal) => {
       const k = `${p.i},${p.j}>${q.i},${q.j}|${goal ? 1 : 0}`;
-      if (!memo.has(k)) memo.set(k, (rules.own.has(`${q.i},${q.j}`) ? false : goal && whoAt(q) ? false : rules.blocked(p, q)) || !seen(center(q)));
+      if (!memo.has(k)) memo.set(k, (rules.own.has(`${q.i},${q.j}`) ? false : goal && whoAt(q) && whoAt(q) !== "none" ? false : rules.blocked(p, q)) || !seen(center(q)));
       return memo.get(k);
     };
     const enterCost = q => { const k = `${q.i},${q.j}`; if (!costs.has(k)) costs.set(k, rules.enterCost(q)); return costs.get(k); };

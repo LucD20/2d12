@@ -136,10 +136,11 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
     case "dmg": {
       const tgt = d.target ? nm(d.target) : nm(e.who);
       const red = d.reducedBy ? ` (raw ${d.raw ?? (Number(d.n) + Number(d.reducedBy))}${d.reducedNote ? `, ${cleanEffectName(d.reducedNote)}` : `, −${d.reducedBy}`})` : "";
+      const extraNote = d.extras?.length ? ` (${d.extras.join(", ")})` : "";
       const exNote = Number(d.ex) > 0
         ? (Number(d.exDmg) > 0 ? ` (+${Number(d.exDmg)} from ${Number(d.ex)} exploded)` : ` (${Number(d.ex)} exploded)`)
         : "";
-      return `${tgt} takes ${d.text}${red}${d.ally ? " (ally)" : ""}${exNote}`;
+      return `${tgt} takes ${d.text}${red}${d.ally ? " (ally)" : ""}${extraNote}${exNote}`;
     }
     case "heal": return `${nm(d.target ?? e.who)} heals ${d.n}${d.rp ? ` (${d.rp} RP)` : ""}`;
     case "cond": return d.zone ? `${nm(e.who)} is in ${cleanEffectName(d.name)} (a Zone)` : `${nm(e.who)}: ${cleanEffectName(d.name)}`;
@@ -656,7 +657,7 @@ export function explodedOf(comps = []) {
 }
 
 /** v0.0.488: rich card-damage entry (raw, net Vigor/Resolve, reducedBy, protector source, ally flag, collision, explosions). Returns the entry id for Undo voiding. */
-export async function logDamageCard({ at = null, origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", mods = [], ticks = null, ticksFrom = null, exploded = 0, dice = 0, exDmg = 0, exFaces = null, countDice = false } = {}) {
+export async function logDamageCard({ at = null, origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", extras = [], mods = [], ticks = null, ticksFrom = null, exploded = 0, dice = 0, exDmg = 0, exFaces = null, countDice = false } = {}) {
   const n = (Number(v) || 0) + (Number(r) || 0);
   if (n <= 0 && !(Number(raw) > 0)) return "";
   const tgtRef = refOf(target);
@@ -684,6 +685,7 @@ export async function logDamageCard({ at = null, origin = null, target = null, v
     ...(ally ? { ally: true } : {}),
     ...(collision ? { collision: true } : {}),
     ...(note ? { note } : {}),
+    ...(extras?.length ? { extras: [...extras] } : {}),
     ...(Number.isFinite(ticks) ? { ticks } : {}),
     ...(Number(exploded) > 0 ? { ex: Number(exploded) } : {}),
     ...(Number(exDmg) > 0 ? { exDmg: Number(exDmg) } : {}),
