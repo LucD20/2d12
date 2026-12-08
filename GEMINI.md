@@ -14,9 +14,18 @@ Lucas is out of Claude usage for a while. You (Gemini) carry on until it comes b
 
 ## The branch
 
-Work on a new branch **`pack-713`**, made from `pack-710` (`git checkout -b pack-713 origin/pack-710`). The `pack-` prefix matters: pushing
-a branch whose `system.json` version has no release yet publishes it (`.github/workflows/release.yml`), and that is how Lucas's Foundry gets
-the update. Don't push to `main` or rewrite `pack-710`'s history. Don't commit `node_modules`, package files or zips.
+**First thing, before any edit: create your own new branch and work only on it.** `main` and `pack-710` are the same commit (2026-12-08):
+
+```bash
+git fetch origin main
+git checkout -b pack-713 origin/main
+git push -u origin pack-713
+```
+
+Commit and push only to `pack-713`. The `pack-` prefix matters: pushing a branch whose `system.json` version has no release yet publishes it
+(`.github/workflows/release.yml`), and that is how Lucas's Foundry gets the update. **Never push to `main`, `pack-710` or any `claude/...`
+branch**, and never rewrite history (no force-push, no rebase of pushed commits): Claude merges `pack-713` back. Don't commit
+`node_modules`, package files or zips.
 
 ## The task: the Foundry fixes, from the top of the section down
 
