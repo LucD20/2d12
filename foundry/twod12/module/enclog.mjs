@@ -97,6 +97,30 @@ export function cleanEffectName(name) {
   return s.replace(/\s{2,}/g, " ").trim();
 }
 
+/* ------------------------------------------------------------------ v0.0.712 (Lucas, 2026-12-08: "Does the encounter log, log positions?" "Yes, do that now"):
+ * positions. A square is named as the book's diagrams name it, a column letter and a row number ("E4"), counted from the scene's top-left corner;
+ * a creature larger than 1 square writes its corners ("F6-G7"); a height other than 0 is written in squares ("(2 up)"). */
+const colLetters = n => { let s = "", k = Math.max(0, Math.floor(n)); do { s = String.fromCharCode(65 + (k % 26)) + s; k = Math.floor(k / 26) - 1; } while (k >= 0); return s; };
+/** Pure: the square of a token's top-left corner p { x, y, w, h, elevation } on a grid g { size, sceneX, sceneY, distance, gridless }; "" gridless. */
+export function squareName(p, g) {
+  if (!g || g.gridless || !(Number(g.size) > 0) || !p) return "";
+  const col = Math.round(((Number(p.x) || 0) - (Number(g.sceneX) || 0)) / g.size), row = Math.round(((Number(p.y) || 0) - (Number(g.sceneY) || 0)) / g.size);
+  const w = Math.max(1, Math.round(Number(p.w) || 1)), h = Math.max(1, Math.round(Number(p.h) || 1));
+  let s = `${colLetters(col)}${Math.max(0, row) + 1}`;
+  if (w > 1 || h > 1) s += `-${colLetters(col + w - 1)}${Math.max(0, row) + h}`;
+  const up = Number(g.distance) > 0 ? Math.round((Number(p.elevation) || 0) / Number(g.distance)) : 0;
+  if (up) s += ` (${Math.abs(up)} ${up > 0 ? "up" : "down"})`;
+  return s;
+}
+/** The scene's grid, as squareName reads it. */
+export const gridGeo = () => { const cv = globalThis.canvas, dm = cv?.dimensions; return dm ? { size: dm.size, sceneX: dm.sceneX, sceneY: dm.sceneY, distance: dm.distance, gridless: !!cv?.grid?.isGridless } : null; };
+/** A token's square (at: another position { x, y, elevation } of the same token, such as where a movement started). */
+export function tokenSquare(doc, at = null) {
+  try { return squareName({ x: at?.x ?? doc?.x, y: at?.y ?? doc?.y, w: doc?.width, h: doc?.height, elevation: at?.elevation ?? doc?.elevation }, gridGeo()); } catch (e) { return ""; }
+}
+/** Pure: " (E4 to G7)" for a line that carries its squares. */
+export const fromTo = d => (d?.from && d?.to && d.from !== d.to ? ` (${d.from} to ${d.to})` : d?.to && !d?.from ? ` (to ${d.to})` : "");
+
 export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
   if (e.txt) return e.txt;
   const d = e.d ?? {};
@@ -106,8 +130,9 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
       const vs = tg.length ? ` vs ${tg.join(", ")}${d.save ? ` (${d.save} Save)` : ""}` : "";
       return `${an(d.name)}${d.multiAp ? ` ${d.ap}${d.react ? "R" : "A"}` : ""}${vs}`;
     }
-    case "move": return `${d.mode} ${wholeSquares(d.n)}${d.ap > 1 ? ` (${d.ap}A)` : ""}${d.vs ? ` vs ${d.vs}` : ""}`;   // v0.0.631 (playtest 25, B6): a drag that spent 2 AP says so
-    case "push": return `${nm(d.target)} ${d.mode} ${d.n}${d.note ? ` (${d.note})` : ""}`;
+    case "move": return `${d.mode} ${wholeSquares(d.n)}${d.ap > 1 ? ` (${d.ap}A)` : ""}${d.vs ? ` vs ${d.vs}` : ""}${fromTo(d)}`;   // v0.0.631 (playtest 25, B6): a drag that spent 2 AP says so; v0.0.712: its squares
+    case "push": return `${nm(d.target)} ${d.mode} ${d.n}${d.note ? ` (${d.note})` : ""}${fromTo(d)}`;
+    case "pos": return `Positions: ${(d.list ?? []).map(p => `${nm(p.who)} ${p.sq}`).join(", ")}`;   // v0.0.712: every creature's square at the start of a round
     case "dmg": {
       const tgt = d.target ? nm(d.target) : nm(e.who);
       const red = d.reducedBy ? ` (raw ${d.raw ?? (Number(d.n) + Number(d.reducedBy))}${d.reducedNote ? `, ${cleanEffectName(d.reducedNote)}` : `, −${d.reducedBy}`})` : "";
@@ -156,10 +181,10 @@ export function turnText(turn, nm, an, { details = false } = {}) {
     let txt = lineText(e, nm, an);
     if (!mine) txt = `${nm(e.who)} ${txt}`;
     const last = parts[parts.length - 1];
-    if (e.k === "move" && last && last.k === "move" && last.mode === e.d.mode && last.mine === mine && !e.txt && (last.setup ?? "") === (e.d.setup ?? "")) { last.n += wholeSquares(e.d.n); last.ap = (last.ap ?? 0) + (Number(e.d.ap) || 0); last.txt = `${mine ? "" : `${nm(e.who)} `}${e.d.mode} ${last.n}${last.ap > 1 ? ` (${last.ap}A)` : ""}`; continue; }
+    if (e.k === "move" && last && last.k === "move" && last.mode === e.d.mode && last.mine === mine && !e.txt && (last.setup ?? "") === (e.d.setup ?? "")) { last.n += wholeSquares(e.d.n); last.ap = (last.ap ?? 0) + (Number(e.d.ap) || 0); if (e.d.to) last.to = e.d.to; last.txt = `${mine ? "" : `${nm(e.who)} `}${e.d.mode} ${last.n}${last.ap > 1 ? ` (${last.ap}A)` : ""}${fromTo({ from: last.from, to: last.to })}`; continue; }
     if (e.k === "move" && e.d.mode === "Charge" && last?.k === "act" && last.name === "Charge" && last.mine === mine) { last.txt = `${last.txt.replace(/Charge( 2A)?$/, "Charge")} ${e.d.n}${e.d.vs ? ` vs ${e.d.vs}` : ""}`; last.k = "charge"; continue; }
     if (e.k === "act" && last?.k === "move" && last.setup && last.setup === e.d?.name && last.mine === mine) { parts.pop(); txt = `${txt} (Setup: ${last.mode} ${last.n})`; }
-    const part = { k: e.k, mode: e.d?.mode, n: e.k === "move" ? wholeSquares(e.d?.n) : (e.d?.n ?? 0), ap: e.k === "move" ? (Number(e.d?.ap) || 0) : 0, name: e.d?.name, mine, txt, free: !!e.d?.free, setup: e.d?.setup ?? "" };
+    const part = { k: e.k, mode: e.d?.mode, n: e.k === "move" ? wholeSquares(e.d?.n) : (e.d?.n ?? 0), ap: e.k === "move" ? (Number(e.d?.ap) || 0) : 0, name: e.d?.name, mine, txt, free: !!e.d?.free, setup: e.d?.setup ?? "", from: e.d?.from ?? "", to: e.d?.to ?? "" };
     if (part.free && last) { last.txt += `, ${txt}`; continue; }
     parts.push(part);
   }
@@ -176,6 +201,7 @@ export function exportText(log, { abbr = {}, short = true, details = false, full
   let round = null;
   for (const turn of turnsOf(log)) {
     if (turn.r !== round) { round = turn.r; out.push("", round > 0 ? `Round ${round}` : "Before the first round"); }
+    if (turn.own?.id === ROUND_TURN.own.id) { const pos = turn.items.find(x => x.k === "pos"); if (pos) out.push(`${lineText(pos, nm, an)}.`); continue; }   // v0.0.712
     out.push(turnText(turn, nm, an, { details }));
   }
   const legend = [...used].map(([s, n]) => `${s} - ${n}`).concat([...usedAct].map(([s, n]) => `${s} - ${n}`));
@@ -413,6 +439,7 @@ export function exportAnalysis(log, creatures = [], { title = "Encounter", outco
   let lastR = null;
   for (const turn of turnsOf(log)) {
     if (turn.r !== lastR) { lastR = turn.r; lines.push("", turn.r > 0 ? `### Round ${turn.r}` : "### Start of the encounter"); }
+    if (turn.own?.id === ROUND_TURN.own.id) { const pos = turn.items.find(x => x.k === "pos"); if (pos) lines.push(`- ${lineText(pos, nm, n => n)}.`); continue; }   // v0.0.712: the round's positions
     const turnMeta = turn.items.find(x => x.k === "turn")?.d;
     const rxActKeys = new Set();
     for (const x of turn.items) {
@@ -423,10 +450,17 @@ export function exportAnalysis(log, creatures = [], { title = "Encounter", outco
       }
     }
     const parts = [];
+    let mv = null;   // v0.0.712 (playtest 28: "the Ogre's round 1 shows five Advances (1 + 4 + 3 + 5 + 2)"): one dragged movement in pieces is one line
     for (const e of turn.items) {
       if (e.k === "turn") continue;
       const d = e.d ?? {};
       const offTurn = !!(e.who?.id && turn.own?.id && e.who.id !== turn.own.id);
+      if (e.k === "move" && !e.txt && mv && mv.idx === parts.length - 1 && mv.who === (e.who?.id ?? "") && mv.mode === d.mode && mv.setup === (d.setup ?? "")) {
+        mv.n += wholeSquares(d.n); mv.ap += Number(d.ap) || 0; if (d.to) mv.to = d.to;
+        parts[mv.idx] = `${mv.pre}${lineText({ k: "move", d: { mode: d.mode, n: mv.n, ap: mv.ap, vs: d.vs, from: mv.from, to: mv.to } }, nm, n => n)}`;
+        continue;
+      }
+      if (e.k === "move" && !e.txt) mv = { idx: parts.length, who: e.who?.id ?? "", mode: d.mode, setup: d.setup ?? "", n: wholeSquares(d.n), ap: Number(d.ap) || 0, from: d.from ?? "", to: d.to ?? "", pre: offTurn ? `${nm(e.who)} ` : "" };
       if (e.k === "act") {
         let s = lineText(e, nm, n => n);
         if (d.react) s = `${nm(e.who)} Rx ${s}`;
@@ -555,10 +589,24 @@ export function logAction(actor, item, { ap = 0, targets = [], save = "", free =
   logLine("act", refOf(actor), payload, id || null, start ? START_TURN : null);
 }
 // v0.0.601 (playtest 21: "Advance 5.2"): a movement is logged in whole squares (wholeSquares)
-export const logMove = (actor, mode, n, setup = "", vs = "", ap = 0) => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: wholeSquares(n), ...(setup ? { setup } : {}), ...(vs ? { vs } : {}), ...(ap > 0 ? { ap } : {}) }, id); return id; };   // v0.0.617: vs, the Charge's enemy
+export const logMove = (actor, mode, n, setup = "", vs = "", ap = 0, at = null) => { if (!(n > 0)) return ""; const id = newId(); logLine("move", refOf(actor), { mode, n: wholeSquares(n), ...(setup ? { setup } : {}), ...(vs ? { vs } : {}), ...(ap > 0 ? { ap } : {}), ...(at?.from ? { from: at.from } : {}), ...(at?.to ? { to: at.to } : {}) }, id); return id; };   // v0.0.712: at, its squares   // v0.0.617: vs, the Charge's enemy
 /** v0.0.601: a distance the log writes, in whole squares (a piece measured with a fraction is still at least 1 square). Pure. */
 export const wholeSquares = n => (Number(n) > 0 ? Math.max(1, Math.round(Number(n))) : 0);
-export const logPush = (origin, target, mode, n, note = "") => logLine("push", refOf(origin), { target: refOf(target), mode, n, note });
+export const logPush = (origin, target, mode, n, note = "", at = null) => logLine("push", refOf(origin), { target: refOf(target), mode, n, note, ...(at?.from ? { from: at.from } : {}), ...(at?.to ? { to: at.to } : {}) });   // v0.0.712: at, its squares
+/** v0.0.712: the "turn" that holds a round's positions, before the round's first turn. */
+export const ROUND_TURN = { t: -1, own: { id: "round", name: "Start of the round" } };
+const posDone = new Set();
+/** v0.0.712: every combatant's square at the start of a round (the active GM writes it once a round). */
+export async function logPositions(combat) {
+  if (!game.user?.isActiveGM || !combat?.started) return;
+  const r = Number(combat.round) || 0, key = `${combat.id}:${r}`;
+  if (r < 1 || posDone.has(key) || logOf(combat).some(e => e.k === "pos" && e.r === r)) return;
+  posDone.add(key);
+  const list = [];
+  for (const c of combat.turns ?? []) { const doc = c.token; const sq = doc ? tokenSquare(doc) : ""; if (sq) list.push({ who: { id: doc.id, name: cleanCreatureName(doc.name) }, sq }); }
+  if (!list.length) return;
+  return logLine("pos", { id: "", name: "" }, { list }, null, { r, ...ROUND_TURN });
+}
 export const voidTurn = (combat, r, t, why) => send({ type: "voidTurn", r, t, why }, combat);
 export const voidLastAction = (actor, name, why) => { const c = game.combat; if (c?.started) send({ type: "voidLast", r: c.round, t: c.turn, who: refOf(actor).id, name, why }, c); };
 export const patchLine = (id, changes) => send({ type: "patch", id, changes });
@@ -881,7 +929,7 @@ export function registerEncLogHooks() {
 
 /* ------------------------------------------------------------------ the STYLE-3 window */
 const { ApplicationV2 } = foundry.applications?.api ?? {};
-const ICON = { save: "fa-shield-halved", act: "fa-dice", move: "fa-shoe-prints", push: "fa-hand", dmg: "fa-heart-crack", heal: "fa-heart-pulse", cond: "fa-triangle-exclamation", state: "fa-bolt", rx: "fa-shield", turn: "fa-flag-checkered", down: "fa-skull", up: "fa-person-rays", note: "fa-note-sticky" };
+const ICON = { save: "fa-shield-halved", act: "fa-dice", move: "fa-shoe-prints", push: "fa-hand", dmg: "fa-heart-crack", heal: "fa-heart-pulse", cond: "fa-triangle-exclamation", state: "fa-bolt", rx: "fa-shield", turn: "fa-flag-checkered", down: "fa-skull", up: "fa-person-rays", note: "fa-note-sticky", pos: "fa-location-dot" };
 
 export class EncounterLog extends (ApplicationV2 ?? class {}) {
   static DEFAULT_OPTIONS = { id: "twod12-encounter-log", window: { title: "Encounter Log", icon: "fa-solid fa-book-open", resizable: true }, position: { width: 860, height: 680 }, classes: ["twod12", "enclog-app"] };
@@ -1071,8 +1119,9 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
           const ctrls = isLive ? `<a data-el="edit" aria-label="Edit the text"><i class="fa-solid fa-pen-to-square"></i></a><a data-el="${e.off ? "restore" : "remove"}" aria-label="${e.off ? "Put it back" : "Remove (a misclick)"}"><i class="fa-solid ${e.off ? "fa-rotate-left" : "fa-xmark"}"></i></a>` : "";
           return `<div class="el-line k-${e.k}${e.off ? " off" : ""}" data-id="${e.id}"${e.why ? ` data-tooltip="${esc(e.why)}"` : ""}><i class="fa-solid ${ICON[e.k] ?? "fa-circle"}"></i><div class="el-txt">${who}${esc(lineText(e, r => fn[r?.id] ?? r?.name ?? "?"))}${e.txt ? ' <i class="fa-solid fa-pen el-edited" aria-label="Edited by hand"></i>' : ""}${rollSub}</div>${ctrls}</div>`;
         }).join("");
-        const noteBtn = isLive ? `<a data-el="note" aria-label="Add a note to this turn"><i class="fa-solid fa-plus"></i> note</a>` : "";
-        rows.push(`<div class="el-turn" data-r="${turn.r}" data-t="${turn.t}"><div class="el-own"><b>${nm(turn.own)}</b> <span class="el-ab">(${esc(ab[turn.own?.id] ?? "")})</span>${apChip}${noteBtn}</div>${lines || '<div class="el-line empty">(nothing)</div>'}</div>`);
+        const isRound = turn.own?.id === ROUND_TURN.own.id;   // v0.0.712: the round's positions take no note and no short name
+        const noteBtn = isLive && !isRound ? `<a data-el="note" aria-label="Add a note to this turn"><i class="fa-solid fa-plus"></i> note</a>` : "";
+        rows.push(`<div class="el-turn" data-r="${turn.r}" data-t="${turn.t}"><div class="el-own"><b>${nm(turn.own)}</b>${isRound ? "" : ` <span class="el-ab">(${esc(ab[turn.own?.id] ?? "")})</span>`}${apChip}${noteBtn}</div>${lines || '<div class="el-line empty">(nothing)</div>'}</div>`);
       }
       const abbrBox = isLive ? `<details class="el-abbr"><summary>Short names</summary><div class="el-abgrid">${creatures.map(c => `<label>${esc(c.fullName)} <input type="text" data-abbr="${esc(c.id)}" value="${esc(c.abbr)}"></label>`).join("")}</div></details>` : "";
       body = `${fbar}${abbrBox}<div class="el-body">${rows.join("") || '<p class="el-hint">Nothing logged yet.</p>'}</div>`;
@@ -1178,6 +1227,7 @@ export function registerEncounterLog() {
   registerEncLogSocket();
   registerEncLogHooks();
   Hooks.on("combatStart", combat => { snapshotCombat(combat).catch(e => console.warn("twod12 | encSnap", e)); });
+  Hooks.on("updateCombat", (combat, changes) => { if ("round" in (changes ?? {})) logPositions(combat).catch(e => console.warn("twod12 | positions", e)); });   // v0.0.712
   Hooks.on("createCombatant", c => { if (c?.parent?.started) snapshotCombat(c.parent).catch(e => console.warn("twod12 | encSnap", e)); });
   import("./combat.mjs").then(m => { CBmod = m; }).catch(() => {});
   Hooks.on("preDeleteCombat", combat => { try { if (combat?.id) atEnd.set(combat.id, openTurnNow(combat)); } catch (e) { /* nothing to keep */ } });

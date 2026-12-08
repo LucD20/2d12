@@ -18,7 +18,7 @@ console.log("every map pick uses it:", ["module/pickbar.mjs", "module/move.mjs",
 
 console.log("--- the Charge's enemy in the Encounter Log");
 const E = await import(ROOTURL + "module/enclog.mjs");
-console.log("a move line:", E.lineText({ k: "move", d: { mode: "Charge", n: 4, vs: "Orc Warrior" } }), "| without one:", E.lineText({ k: "move", d: { mode: "Advance", n: 3 } }), "| the Charge reads its target:", src("module/move.mjs").includes('{ logMode: "Charge", logVs: chargeVs }'));
+console.log("a move line:", E.lineText({ k: "move", d: { mode: "Charge", n: 4, vs: "Orc Warrior" } }), "| without one:", E.lineText({ k: "move", d: { mode: "Advance", n: 3 } }), "| the Charge reads its target:", src("module/move.mjs").includes('{ logMode: "Charge", logVs: chargeVs, at: '));
 
 console.log("--- the rest, wired");
 console.log("a trigger card used or skipped is a bare line:", src("module/twod12.mjs").includes('c.firstElementChild.classList.contains("cc-trigger-settled")'),

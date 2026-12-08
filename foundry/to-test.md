@@ -121,6 +121,10 @@ Expect: The pick of which weapon gets +1 Mastery opens on the player's screen, n
 
 ## The Encounter Log
 
+### enclog-positions · v0.0.712 · The log writes squares, and every creature's square each round
+Do: As GM, start a combat with **Durgan (level 1)** and the **Ogre Chieftain** (Large). On Durgan's turn drag him 3 squares, then 2 more; click Undo movement once; drag him 1 square. Push the Ogre or a goblin with **Durgan**'s Shove. Go to round 2. Open the Encounter Log and Copy the report.
+Expect: Round 1 and round 2 each open with "Positions: ..." naming every creature's square (the Ogre as two corners, like "F6-G7"). Durgan's line reads one Advance with its squares, "Advance 4 (C3 to F3)", from where he started to where he ended; the undone piece is struck (shown under Removed) and not counted. The Shove's line ends with its squares. In the report, a drag in pieces is one Advance line (playtest 28's "five Advances").
+
 ## Windows
 
 ### popout · v0.0.702 · Popped-out windows keep the system's look and buttons

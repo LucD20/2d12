@@ -16,7 +16,7 @@ const act = src("module/actions.mjs");
 console.log("B5 Judge's pick and target take only an enemy:", act.includes("const enemyOnly = /\\benem(y|ies)\\b/i.test(String(it.targets ?? \"\")) && !!selfTok;") && act.includes("[...game.user.targets].find(markOk)") && act.includes("!t.document?.hidden && markOk(t));"));
 console.log("B6 the marked creature is the log line's target:", act.includes("await setQuarry(actor, markTok, it.markKind ?? \"\"); await logMark(markTok);"));
 const EL = src("module/enclog.mjs");
-console.log("B6 a drag that spent 2 AP says so:", EL.includes("${d.ap > 1 ? ` (${d.ap}A)` : \"\"}") && src("module/move.mjs").includes("cost, setupLogName, logVs, useEvade ? 0 : spent)"));
+console.log("B6 a drag that spent 2 AP says so:", EL.includes("${d.ap > 1 ? ` (${d.ap}A)` : \"\"}") && src("module/move.mjs").includes("cost, setupLogName, logVs, useEvade ? 0 : spent, sqs)"));
 console.log("B6 a Lingering's tick is logged in the turn that ended:", src("module/conditions.mjs").includes("await bleedAtTurnEnd(ended.actor, { logAt });") && src("module/ccdamage.mjs").includes("at: s.logAt ?? null"));
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");
 console.log("I1 Hide's Tier 3 chip:", BASIC_ACTIONS.hide.versions[0].x3.match(/@Condition\[[^\]]*\]/)?.[0], "| no card name in hide.mjs:", !src("module/hide.mjs").includes("Hide (Tier 3)"));

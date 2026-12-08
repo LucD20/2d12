@@ -203,6 +203,19 @@
    ]
   },
   {
+   "name": "The Encounter Log",
+   "items": [
+    {
+     "id": "enclog-positions",
+     "v": "v0.0.712",
+     "title": "The log writes squares, and every creature's square each round",
+     "do": "As GM, start a combat with **Durgan (level 1)** and the **Ogre Chieftain** (Large). On Durgan's turn drag him 3 squares, then 2 more; click Undo movement once; drag him 1 square. Push the Ogre or a goblin with **Durgan**'s Shove. Go to round 2. Open the Encounter Log and Copy the report.",
+     "expect": "Round 1 and round 2 each open with \"Positions: ...\" naming every creature's square (the Ogre as two corners, like \"F6-G7\"). Durgan's line reads one Advance with its squares, \"Advance 4 (C3 to F3)\", from where he started to where he ended; the undone piece is struck (shown under Removed) and not counted. The Shove's line ends with its squares. In the report, a drag in pieces is one Advance line (playtest 28's \"five Advances\").",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Windows",
    "items": [
     {

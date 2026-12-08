@@ -5,7 +5,7 @@ import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint, vertica
 // and Pushed and Pulled with collision: @Move[pushed|distance:N] (@Move[pulled|distance:N]) lets the clicking player drag the target away from (toward) the origin.
 import { esc } from "./roll.mjs";
 import { sysCard, sysLine, apText } from "./sysmsg.mjs";
-import { logMove, logPush, voidLastAction, patchLine, logBlocked, logDamageCard } from "./enclog.mjs";   // v0.0.223: the Encounter Log
+import { logMove, logPush, voidLastAction, patchLine, logBlocked, logDamageCard, tokenSquare } from "./enclog.mjs";   // v0.0.223: the Encounter Log
 import { tokenCells, fillCells, outlineCells, cellCenter, cellAt, emanationCells, tokensInEmanation } from "./template.mjs";
 import * as MK from "./mapmark.mjs";   // v0.0.461 (the map notes' redesign)
 import { tierDistance } from "./inline.mjs";
@@ -337,7 +337,7 @@ export const setSetupLog = name => { setupLogName = String(name ?? ""); };
 /** Pure (v0.0.631): a movement's cost on a square grid, in whole squares (the nearest, at least 1); gridless, as measured. */
 export const wholeCost = (cost, grid = true) => { const n = Number(cost) || 0; return grid && n > 0 ? Math.max(1, Math.round(n)) : n; };
 /** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414). */
-export async function chargeMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "" } = {}) {
+export async function chargeMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "", at = null } = {}) {
   // v0.0.631 (playtest 25, B1: a Grave Wisp's strip read "Move 5.74 sq", and its next drag paid an AP with squares left): on a square grid a
   // movement costs whole squares (Foundry's measure can carry a fraction: a flying creature's elevation, a token off the grid)
   cost = wholeCost(cost, !globalThis.canvas?.grid?.isGridless);
@@ -356,7 +356,9 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
     else { while (need > left + 1e-9) { left += walk; spent++; } left -= need; }
   }
   // v0.0.223: the Encounter Log; v0.0.631 (playtest 25, B6: "Advance 10" with Speed 5): with the AP the drag spent
-  try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName, logVs, useEvade ? 0 : spent) || ""; } catch (e) { /* no log */ }
+  // v0.0.712: the squares it moved from and to (an undone movement's line is struck, its squares with it)
+  const sqs = at ?? (undoCtx?.doc ? { from: tokenSquare(undoCtx.doc, undoCtx.from), to: tokenSquare(undoCtx.doc, undoCtx.to) } : null);
+  try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName, logVs, useEvade ? 0 : spent, sqs) || ""; } catch (e) { /* no log */ }
   if (snap) snap.enclogId = enclogId;
   if (spent && !useEvade) newMoveAction(c.id);   // v0.0.274: a drag that spends AP is a new Advance (a new Move Action for the Reactions); before any await
   const evadeEnded = useEvade > 0 && evade <= 0;
@@ -1603,6 +1605,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   // v0.0.461 (choice 5A): Escape or "Don't move it": it moves 0 and the line says so (Escape was silent)
   if (!pick || pick.ended) { await postFollow(opts.msg, "fa-hand", `<b>${esc(target.name)}</b> was ${mode === "reposition" ? "Repositioned" : label} 0 by <b>${byName}</b>.`, { cls: "pushmsg" }); return; }
   const { result } = pick, f = result.final;
+  const pushFrom = tokenSquare(target.document);   // v0.0.712
   if (pathTool) await moveAlong(target.document, pick.path.slice(0, result.done + 1));   // one movement along the path (v0.0.175)
   else if (f.di || f.dj) await moveToken(target.document, f.dj, f.di);
   // v0.0.247 (Lucas): when the origin is another creature (a Push away from the target), the line names who pushes and whom it is away from
@@ -1629,7 +1632,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
     }
   }
   await postFollow(opts.msg, "fa-hand", lines.join(" "), { cls: "pushmsg" });
-  try { logPush(origin, target, mode === "reposition" ? "Repositioned" : label, result.done, result.block ? (result.block.type === "wall" ? "hits a wall" : result.block.type === "loe" ? "stops" : `hits ${result.block.token?.name ?? "a creature"}`) : ""); } catch (e) { /* no log */ }
+  try { logPush(origin, target, mode === "reposition" ? "Repositioned" : label, result.done, result.block ? (result.block.type === "wall" ? "hits a wall" : result.block.type === "loe" ? "stops" : `hits ${result.block.token?.name ?? "a creature"}`) : "", { from: pushFrom, to: tokenSquare(target.document) }); } catch (e) { /* no log */ }
 }
 
 /**
@@ -3028,9 +3031,10 @@ async function runCharge(c, doc, go, reach) {
   const chargeVs = (() => { try { return canvas.tokens?.get?.(c.getFlag(F, "charge")?.targetId)?.name ?? ""; } catch (e) { return ""; } })();
   await c.unsetFlag(F, "charge").catch(() => {});
   if (r.bad >= 0) await postCard("Charge", `${esc(c.name)}'s Charge stops early`, `${esc(r.problem[0].toUpperCase() + r.problem.slice(1))}: it ends on the last legal square (${go.stopSq} squares).`, "chargemsg");
+  const chargeFrom = tokenSquare(doc);   // v0.0.712
   await moveThrough(doc, points);
   // The Charge is one movement: its free squares are spent (the rest is dropped).
-  await chargeMovement(c, go.stopSq, null, { logMode: "Charge", logVs: chargeVs });
+  await chargeMovement(c, go.stopSq, null, { logMode: "Charge", logVs: chargeVs, at: { from: chargeFrom, to: tokenSquare(doc) } });
   await c.update({ [`flags.${F}.freeMove`]: 0 });
   clearRange();
   chargeFollowUp(c, doc, reach, go.stopTl, chargeMsgId, chargeWith);
