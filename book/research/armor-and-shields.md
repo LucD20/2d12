@@ -177,3 +177,46 @@ Your existing TBD note in `15-gear.md` L222 already lists *"Resist by damage sub
 - `[lead]` 13th Age SRD, Fighter / Commander armor and shield features (search extracts): https://www.13thagesrd.com/classes/fighter/
 - `[lead]` Community design & reception threads (Reddit blocks automated readers): `r/RPGdesign` ("Designing 'Interesting' Armor", "Looking for advantage for medium armor", "What are your favorite shield mechanics?", "Should armor reduce damage or reduce hit-chance?"), `r/Pathfinder2e` (Sturdy Shield vs. Reinforcing Rune, Armor Specialization reception), `r/daggerheart` (Armor Slots vs. Evasion feedback), `r/onednd` (Armor/Shield Masteries), `r/dndnext` (historical Padded/Gambeson/Brigandine critiques).
 - `[memory]` D&D 5e armor table & static `+2 AC` shield rules; Mythras/BRP hit-location DR; 13th Age class-fixed base AC.
+
+---
+
+## 9. 2026-12-08 Addendum: Defense-by-Numbers + Armor-for-Features, Point-Buy Armor, and 2d12 Gap Audit
+
+**Asked by Lucas (2026-12-07):** *"Should armor be just extra passives? Should it grow? Should we do armor as points you distribute? ... Armor training just gates armor, but they decide the starting point plus your dex, or no dex necessary if you have heavy armor, it even has dex limits etc this is almost just choosing the number with extra steps, in disguise. I need alternative armor systems and if any game does defense by numbers and armor for features."*
+
+**New sources checked:**
+- `[read]` **Cosmere RPG (Stormlight)** *Deflect* rules (Demiplane Nexus); **Nimble TTRPG** *Core Rules, GMG & Heroes Full Changelog* (Oct 2026 reprint); **Blades in the Dark** SRD *Resistance & Armor*.
+- `[checked]` **ICON (Massif Press)** first-impressions review (Fool's Pyrite, 2024); **Fabula Ultima** character creation & armor summary (StartPlaying, 2025); **Optional Rule** essay *"Decoding D&D — The Enigma of Armor Class"* (2023).
+- `[lead]` **DC20** Beta 0.9–0.10 armor/PD/AD/PDR & modular Armor Points reception (`r/DC20`, `r/nimble5e`, `homebrewcreation.com` extracts); **Worlds Without Number** Shock vs. AC (`r/WWN`, `r/rpg`, GitP extracts); **Shadow of the Weird Wizard** & **BEACON** armor extracts (`r/rpg`, Scribd extracts).
+
+### 9.1 Alternative systems that decouple Defense from Armor (or replace static AC)
+
+| System | How Defense is set | What Armor actually does | Takeaway for 2d12 |
+|---|---|---|---|
+| **Cosmere RPG (Stormlight)** `[read]` | Physical / Cognitive / Spiritual Defenses are set strictly by **Attributes** (armor never adds to Physical Defense) | Grants **Deflect** (flat DR vs. impact/keen/energy + injury protection) and traits; Shardplate adds expendable charges for spike Deflect | Cleanest modern example of "numbers on character, armor = mitigation/features" — though flat universal DR still skews multi-hit vs. big-hit in 2d12 |
+| **Nimble 2e (2026 reprint)** `[read]` | Hero stat renamed from "Armor" to **Defense** (`DEX + armor`); attacks always hit | Spending 1 Action on the **Defend** Reaction subtracts your Defense from incoming damage. **Crits ignore Defense on both sides.** Monster Medium/Heavy armor is flat `-10` / `-20` specifically *"to get players to change their tactics"* | Shows how an AP-shared Reaction (`Defend`) makes armor an active choice, and how **Crits bypassing armor** creates counterplay |
+| **Blades in the Dark** `[read]` | No AC stat; threats inflict Harm levels (1–4) | **Expendable boxes** (1 for Armor, 2 for Heavy Armor, reset between scores): mark a box to **downgrade incoming Harm by 1 severity step** with zero rolls | Translates directly to 2d12's **Tiers**: an expendable 1/Encounter "downgrade a Tier 3 Strike to Tier 2" is high-drama, zero-math armor |
+| **ICON (Massif Press)** `[checked]` | Class/Job sets low Defense (`6–10`); most attacks land or deal glancing Fray | Armor/gear is abstracted into class stats and tactical abilities rather than AC shopping | Validates Lucas's critique: honest class-set defense removes the AC shell game without hurting tactics |
+| **Worlds Without Number** `[lead]` | Traditional AC | Heavy armor & shields **block Shock damage** (automatic partial/glancing damage on a miss or low roll) | Analogous to 2d12 armor negating **Tier 1 chip damage** (`[Mod]` floors) or small riders |
+| **Fabula Ultima** `[checked]` | Base Defense = DEX die, Magic Defense = INS die | Non-martial armor adds `+1` to Def/MDef; martial armor replaces DEX with a fixed high Defense at an Initiative penalty | Ultra-clean 3-column table; zero subsystem bloat |
+| **DC20 (0.8–0.10)** `[lead]` | `PD` (Precision Defense) + `AD` (Area Defense) + `PDR` / `EDR` / `MDR` (damage reductions; Heavy Hits bypass PDR) | **Modular Armor Customization Points:** players spend points to buy properties on armor/shields | **Cautionary tale:** 2025–2026 playtesters repeatedly complained of *"so many points"*, *"the absolute glut of 'points' and the armor split"*, and *"crunching numbers ALL the time"* — even PF2e veterans called it too fiddly at a live table |
+
+### 9.2 Internal 2d12 Audit (2026-12-08)
+1. **Hidden Stage-scaling asymmetry:** In `02-turns.md` and `05-characters.md`, **Ward Defense** (`11 + Power Mod + Ward`) and **Attribute DCs** (`11 + Attr + Stage`) scale at Stage 1 and Stage 3 (up to 14–15), while **Armor Defense** (`11 + Armor value`) is flat `11/12/13/14` forever. If Stage 1–3 NPCs gain `+1/+2` Arms Modifier, PC AD will fall behind unless AD scales by Stage/class or NPC Arms Mod stays flat.
+2. **Level 1 cognitive load is already high:** A Level 1 PC already tracks 4 Attributes, 12 Skills, 2 Knowledge subjects, 1 Folk Feature, 1 Skill Talent, 2–5 Class Features, 1 Hallmark Action (often with 2–3 AP Versions), 1 Hallmark Reaction, 1 Weapon Technique (at Mastery 10), Basic Actions, Escalation, Surge, Vigor/Resolve thresholds, Guard, and 4 AP shared with Reactions. **Budget for armor:** at most **1 crisp passive + 1 situational/active hook** per suit; no new point-tracking currency.
+3. **Genuine unused mechanical gaps in 2d12 that Armor can own (without crowding Guard, Evade, Pressed, or Shield of Faith):**
+   - **Tiers & Criticals:** Nothing on the defender's side currently downgrades a Critical or a Tier 3 → Tier 2, or blocks Tier 1 chip damage.
+   - **Steadiness (Forced Movement & Collision):** Already in `03-movement.md`, currently `0` on every PC. Plate giving **Steadiness +1** is 100% unambiguous and tactically felt on the grid.
+   - **Damage Subtypes (`Slash / Pierce / Blunt`):** With the Knives pass adding multi-subtype weapons (`Slash / Pierce` on Arming Sword/Longsword, `Pierce / Slash` on Dirk), narrow subtype Resistance or Crit-dampening on armor immediately makes subtype choice matter.
+   - **Vigor vs. Resolve split:** Armor protecting Vigor/Bloodied while Wards/Robes protect Resolve/Strained is a uniquely 2d12 axis.
+   - **Surge / Stealth / Speed:** Already decided in `magic-design.md` (Medium/Heavy Surge cost) and `15-gear.md` (`Bulky`, `Noisy`).
+
+### 9.3 Sources added (2026-12-08)
+- `[read]` Cosmere RPG Nexus (Demiplane), *Deflect*: https://app.demiplane.com/nexus/cosmererpg/rules/deflect
+- `[read]` Nimble TTRPG, *Core Rules, GMG & Heroes Full Changelog* (2026-10-02): https://nimblerpg.com/blogs/news/core-rules-gmg-heroes-full-changelog
+- `[read]` Blades in the Dark SRD, *Resistance & Armor*: https://bladesinthedark.com/resistance-armor
+- `[checked]` Fool's Pyrite, *First Impressions: ICON* (2024-03-21): https://fools-pyrite.com/posts/icon-first-impressions
+- `[checked]` StartPlaying, *How To Create A Character for Fabula Ultima* (2025-04-22): https://startplaying.games/blog/posts/how-do-you-make-character-fabula-ultima-rpg
+- `[checked]` Optional Rule, *Decoding D&D — The Enigma of Armor Class* (2023-06-16): https://www.optionalrule.com/2023/06/16/abstract-nature-of-ac/
+- `[lead]` DC20 armor/points reception: `r/DC20` ("So many Points", Mar 2026; "The Damage Reduction 0.9.5 Experience", Jun 2025; "New Armor/Shield System", May 2025), `r/nimble5e` ("Nimble vs DC20 Action system", Dec 2025), `homebrewcreation.com` ("DC20 has some serious problems", Jun 2025); `r/WWN` / `r/rpg` Shock vs. AC discussions.
+

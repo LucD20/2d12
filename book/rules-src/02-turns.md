@@ -307,7 +307,7 @@ An Action against a creature rolls against one of its three **Defenses**; some A
 | **An Attribute DC** | 11 + the target's Attribute, with its [[Stage Increases]]: its Body DC, Mind DC, Appeal DC or Instinct DC (see [[Attribute DCs]]) |
 | **Vs. DC** | A set DC, such as "Vs. DC 13": some Actions have a set DC, and others target something that has no Defenses, such as a stationary object. |
 
-- **Armor value** is the value provided by the [[Armor|armor]] a creature wears. **Armor Defense** is 11 + Armor value + other items + bonuses − penalties.
+- **Armor Defense (AD)** is your class's **Base Armor Defense** (or a creature's printed Armor Defense) + items + bonuses − penalties. It applies even when you wear no [[Armor|armor]]; armor gives features rather than Armor Defense.
 - **Ward value** is the value provided by the ward a creature carries or is, such as a holy symbol, a charm, a ring or a feature. **Ward Defense** is 11 + your [[Arms, Power and Signature Modifiers|Power Modifier]] + Ward value + other items + bonuses − penalties. A creature without a ward normally has Ward value 0; items and features can increase this value.
 
 

@@ -17,8 +17,7 @@
 | [[Escalation\|**Apex**]] | A class's big Encounter Action that needs Escalation 6; you choose one at level 4. |
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Archer Action**]] | An Action with the Archer trait: one the Archer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
-| [[Defenses\|**Armor**]] | Armor Defense (AD) — 11 + Armor value + other items + bonuses − penalties. The Defense an Arms Action usually attacks. |
-| [[Armor Training\|**Armor Training**]] | The heaviest armor a class can wear (it includes the lighter ones). Untrained: your Rolls are Doomed, Actions against your Armor or Ward are Favored. |
+| [[Defenses\|**Armor**]] | Armor Defense (AD) — your class's Base Armor Defense + items + bonuses − penalties. The Defense an Arms Action usually attacks. Armor worn gives features and drawbacks, not Armor Defense. |
 | [[Save Actions\|**Arms DC, Power DC**]] | The DC of your [Save] Action: 11 + the Modifier its other traits name (Arms, Power or Signature). |
 | [[Arms, Power and Signature Modifiers\|**Arms Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). Arms Actions roll it. |
 | [[Rolls\|**Arms roll**]] | An Action with the Arms trait. |
@@ -34,6 +33,7 @@
 | [[Bloodied\|**Bloodied, Strained**]] | You have Vigor damage at least equal to your Vigor (Bloodied), or Resolve damage at least equal to your Resolve (Strained). Bloodied: Steadiness −1, and any creature can pass through your space (Difficult Terrain for it; it can't end there). Strained: Speed −2 (minimum 1). Actions and features use them too. |
 | [[Rules Language\|**Body Action, Mind Action**]] | An Action with the Body or the Mind trait, even when it rolls another Attribute Modifier. |
 | [[Buffs\|**Buff**]] | An effect that modifies another Action, such as the 2 Boons that Feint's Tier 3 gives your next [Strike] Action against its target. |
+| [[Armor Categories and Drawbacks\|**Bulky**]] | An armor drawback: your Speed is reduced by 1. |
 | [[Areas\|**Burst**]] | An area centered on a corner, where four squares meet: a 2 Burst affects every square whose center is within 2 squares of that corner. |
 | [[Overcast\|**Carry**]] | An Overcast stretch: +2 squares to a spell's Distance, for 1 Surge and a School rank above the spell's own. |
 | [[Charge\|**Charge**]] | A Basic Action (2 AP, Round): Advance in a straight line at least 3 squares toward a creature, then make a Basic Attack against it with a Melee weapon. |
@@ -54,7 +54,7 @@
 | [[Escalation die\|**dE**]] | The Escalation die: twice your Escalation's sides, at least a d4 (d4, d4, d6, d8, d10, d12 at Escalation 1 to 6); it never explodes. |
 | [[Deadly Hazards\|**Deadly Hazard**]] | A hazard that kills Minor enemies at once and leaves anyone else Imperiled. |
 | [[Buffs\|**Debuff**]] | A Buff that harms the Action it modifies. |
-| [[Defenses\|**Defense**]] | Armor Defense (11 + Armor value + items + bonuses − penalties), Ward Defense (11 + Power Modifier + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute with its Stage increases). "+1 Defense" raises all of them. |
+| [[Defenses\|**Defense**]] | Armor Defense (your class's Base Armor Defense + items + bonuses − penalties), Ward Defense (11 + Power Modifier + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute with its Stage increases). "+1 Defense" raises all of them. |
 | [[Desperate\|**Desperate**]] | You are Down and still fighting (some Nonlethal damage, and a Nonlethal blow took you Down): Slowed 1, or your Slowed value + 1 (at most 3). |
 | [[Difficult Terrain\|**Difficult Terrain**]] | Each square counts 1 more (2, or 3 for a second diagonal). An ally's space and an Unconscious creature's are Difficult Terrain; an enemy's space blocks your movement; a dead creature's doesn't affect it. |
 | [[Sight Senses\|**Dim-light Sight**]] | A Sight Sense: Dim light counts as Bright for you. |
@@ -146,6 +146,7 @@
 | [[Moving Away\|**Moving away**]] | It enters a square farther from you than the square it came from. |
 | [[Named Boons and Banes\|**Named Boons and Banes**]] | Field, Pressure and Support: up to 2 Boons and 2 Banes of each name. Unnamed ones always add up. |
 | [[Your Next Action\|**Next Action**]] | An effect on your next Action with no duration must be used before the end of your turn, or it is wasted. |
+| [[Armor Categories and Drawbacks\|**Noisy**]] | An armor drawback: your Stealth Checks to move silently take 1 Bane. |
 | [[Non-threatening\|**Non-threatening**]] | A weapon property: the weapon doesn't threaten, so you can't flank with it, unless a feature says otherwise. Fists have it. |
 | [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Field Bane; its Actions against you gain 1 Field Boon when it perceives you better than you perceive it. |
 | [[Rules Language\|**Origin**]] | The creature that uses an Action, or the Point of Origin of an Area. |

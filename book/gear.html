@@ -625,44 +625,80 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </table></div>
 <p>Fists are used with the <a class="xref" href="core-rules.html#chapter-6-basic-actions">Fists Basic Action</a>, and with a <span class="trhl" style="--tc:var(--g-requires)">Weapon</span> Action that isn't the Basic Attack.</p>
 <h2 id="armor">Armor</h2>
-<p>The armor a creature wears gives its <strong>Armor value</strong>, and its Armor Defense is <strong>11 + that value</strong> (see <a class="xref" href="core-rules.html#defenses">Defenses</a>).</p>
+<p>Your <strong>Base Armor Defense</strong> comes from your class (see <a class="xref" href="core-rules.html#defenses">Defenses</a>): it applies even when you wear no armor. <strong>Any character can wear any armor</strong>—there is no Armor Training gate. Instead, each suit gives you a passive benefit and an Encounter Reaction (<code><span class="kw-ap">0R</span></code>) while you wear it, balanced against its drawbacks. You can wear only one suit of armor at a time.</p>
+<div class="callout tbd"><div class="ctitle">To be decided</div><p>Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now. Armor prices, donning/doffing times, shields, and Special Materials come in later passes.</p></div>
+<h3 id="armor-categories-and-drawbacks">Armor Categories and Drawbacks</h3>
+<p>Every suit of armor is <strong>Light</strong>, <strong>Medium</strong> or <strong>Heavy</strong>, and may carry one or both of the drawbacks below:</p>
+<ul>
+<li><strong>Light:</strong> no Surge penalty.</li>
+<li><strong>Medium:</strong> your starting <a class="xref" href="core-rules.html#surge">Surge</a> in each encounter is reduced by 1 (to a minimum of 0).</li>
+<li><strong>Heavy:</strong> your starting <a class="xref" href="core-rules.html#surge">Surge</a> in each encounter is reduced by 1 (to a minimum of 0), and the first <a class="xref" href="core-rules.html#spells">spell</a> you cast on each of your turns costs 1 more Surge.</li>
+<li><strong>Bulky:</strong> your <a class="xref" href="bestiary.html#speed-size-and-steadiness">Speed</a> is reduced by 1.</li>
+<li><strong>Noisy:</strong> your Stealth Checks to move silently take <span class="kw-bane">1 Bane</span>.</li>
+</ul>
+<h3 id="the-armors">The Armors</h3>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th>Armor</th>
-<th>Armor value</th>
-<th>Armor Defense</th>
+<th>Name</th>
+<th>Category</th>
+<th>Drawbacks</th>
+<th>Passive</th>
+<th>Reaction (<span class="kw-ap">0R</span>, Encounter)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Unarmored</td>
-<td>0</td>
-<td>11</td>
-</tr>
-<tr>
+<td><strong>Gambeson</strong></td>
 <td>Light</td>
-<td>1</td>
-<td>12</td>
+<td>—</td>
+<td>Resistance <span class="dmgword" style="--dc:#5a4a36;--dcd:#b9a58c">Blunt</span> 2</td>
+<td>Drop &amp; Absorb</td>
 </tr>
 <tr>
+<td><strong>Buff Coat</strong></td>
+<td>Light</td>
+<td>—</td>
+<td>Resistance <span class="dmgword" style="--dc:#4a5058;--dcd:#c3c9d1">Slash</span> 1; <span class="kw-boon">1 Boon</span> on Break Free and Tumble</td>
+<td>Slip Aside</td>
+</tr>
+<tr>
+<td><strong>Brigandine</strong></td>
 <td>Medium</td>
-<td>2</td>
-<td>13</td>
+<td>—</td>
+<td>Resistance <span class="dmgword" style="--dc:#44513f;--dcd:#a9b8a4">Pierce</span> 2</td>
+<td>Catch the Blade</td>
 </tr>
 <tr>
+<td><strong>Gothic Harness</strong></td>
 <td>Heavy</td>
-<td>3</td>
-<td>14</td>
+<td>Bulky, Noisy</td>
+<td>Steadiness +1; Resistance <span class="dmgword" style="--dc:#4a5058;--dcd:#c3c9d1">Slash</span> 1</td>
+<td>Steel Rebound</td>
 </tr>
 </tbody>
 </table></div>
-<div class="callout tbd"><div class="ctitle">To be decided</div><p>Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now.</p></div>
-<h3 id="armor-training">Armor Training</h3>
-<p>Each class has an <strong>Armor Training</strong>: Light, Medium or Heavy. Each one includes the lighter ones (Heavy covers Medium and Light), and every creature is trained in Unarmored. The Paladin has Heavy and the Archer Light.</p>
-<p>If you wear armor you are not trained in, <strong>all your Rolls are <span class="kw-neg">Doomed</span></strong>, and <strong>Actions that roll against your Armor Defense or Ward Defense are <span class="kw-pos">Favored</span></strong>.</p>
-<div class="callout tbd"><div class="ctitle">To be decided</div><p>Armor properties and named armors are not written yet: Resistance by damage subtype (padded, mail, plate), drawbacks (Bulky −1 Speed, Noisy for stealth), Warded (+1 WD), shields (a Block Reaction), and an unarmored Talent tree.</p></div></div></details></section>
-<section class="chapter"><details open><summary><h1 id="open-items">Appendix: Open Items</h1></summary><div class="cbody"><p>Rules that are not decided or not written yet. They are collected from the "To be decided" boxes in the chapters.</p><ol class="openitems"><li><a href="#reading-the-weapon-tables">Reading the Weapon Tables</a>: <strong>Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Hunting Bow and the Recurve Bow is a placeholder</strong>, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those six are the model.</li><li><a href="#barehanded">Barehanded</a>: How a creature is disarmed, or a weapon broken, is not written yet.</li><li><a href="#mastery">Mastery</a>: Only the two Basic swords, the two Basic knives and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).</li><li><a href="#armor">Armor</a>: Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now.</li><li><a href="#armor-training">Armor Training</a>: Armor properties and named armors are not written yet: Resistance by damage subtype (padded, mail, plate), drawbacks (Bulky −1 Speed, Noisy for stealth), Warded (+1 WD), shields (a Block Reaction), and an unarmored Talent tree.</li></ol></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
+<h4 id="gambeson">Gambeson</h4>
+<p><em>Multi-layer quilted linen or wool: cheap, quiet, and built to drink blunt force.</em>
+- <strong>Category:</strong> Light
+- <strong>Passive:</strong> <a class="xref" href="core-rules.html#resistance-weakness-and-immunity">Resistance</a> <span class="dmgword" style="--dc:#5a4a36;--dcd:#b9a58c">Blunt</span> 2.</p>
+<div class="acard" id="card-drop-absorb" style="--fq:#A32D2D;--fqt:#FCEBEB"><div class="ahead"><b>Drop & Absorb</b><span class="ameta">Encounter &middot; 0R</span></div><div class="abody"><div class="flavor">You throw yourself down onto the thick quilting, letting the layers drink the worst of the blow.</div><div class="cgrid"><span class="tgt"><b>Target:</b> You</span></div><div class="cl"><b>Interrupt</b><span>A [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action would deal Vigor damage to you while you aren't <a class="xref" href="core-rules.html#prone">Prone</a>.</span></div><div class="cl"><b>Effect</b><span>You fall <a class="xref" href="core-rules.html#prone">Prone</a> and take half of that Vigor damage (rounded up).</span></div></div></div>
+<h4 id="buff-coat">Buff Coat</h4>
+<p><em>Thick oil-tanned ox or elk hide: supple, weather-proof, and favored by scouts and officers for turning sword cuts without slowing them down.</em>
+- <strong>Category:</strong> Light
+- <strong>Passive:</strong> <a class="xref" href="core-rules.html#resistance-weakness-and-immunity">Resistance</a> <span class="dmgword" style="--dc:#4a5058;--dcd:#c3c9d1">Slash</span> 1; your <a class="xref" href="core-rules.html#card-break-free">Break Free</a> and <a class="xref" href="core-rules.html#card-tumble">Tumble</a> Actions gain <span class="kw-boon">1 Boon</span>.</p>
+<div class="acard" id="card-slip-aside" style="--fq:#A32D2D;--fqt:#FCEBEB"><div class="ahead"><b>Slip Aside</b><span class="ameta">Encounter &middot; 0R</span></div><div class="abody"><div class="flavor">The oil-tanned hide turns the grazing edge as you glide a step out of the line.</div><div class="cgrid"><span class="tgt"><b>Target:</b> You</span></div><div class="cl"><b>Trigger</b><span>A [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action against you gets a Tier 1 or Tier 2.</span></div><div class="cl"><b>Effect</b><span>After the Strike resolves, you <a class="xref" href="core-rules.html#evade">Evade</a> 1.</span></div></div></div>
+<h4 id="brigandine">Brigandine</h4>
+<p><em>Small overlapping steel plates riveted inside heavy cloth or velvet: flexible and quiet, worn from archers to men-at-arms.</em>
+- <strong>Category:</strong> Medium
+- <strong>Passive:</strong> <a class="xref" href="core-rules.html#resistance-weakness-and-immunity">Resistance</a> <span class="dmgword" style="--dc:#44513f;--dcd:#a9b8a4">Pierce</span> 2.</p>
+<div class="acard" id="card-catch-the-blade" style="--fq:#A32D2D;--fqt:#FCEBEB"><div class="ahead"><b>Catch the Blade</b><span class="ameta">Encounter &middot; 0R</span></div><div class="abody"><div class="flavor">Your foe's point bites between overlapping plates and sticks just long enough to spoil their next swing.</div><div class="cgrid"><span class="tgt"><b>Target:</b> The triggering creature</span></div><div class="cl"><b>Trigger</b><span>A Melee [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action hits you.</span></div><div class="cl"><b>Effect</b><span>After the Strike resolves, the target is <a class="xref" href="core-rules.html#pressed">Pressed</a> 1 (1 round).</span></div></div></div>
+<h4 id="gothic-harness">Gothic Harness</h4>
+<p><em>Articulated full steel plate sculpted with ridges and fluting to stiffen the metal and glance blows off-line.</em>
+- <strong>Category:</strong> Heavy (<strong>Bulky</strong>, <strong>Noisy</strong>)
+- <strong>Passive:</strong> <a class="xref" href="core-rules.html#steadiness">Steadiness</a> +1; <a class="xref" href="core-rules.html#resistance-weakness-and-immunity">Resistance</a> <span class="dmgword" style="--dc:#4a5058;--dcd:#c3c9d1">Slash</span> 1.</p>
+<div class="acard" id="card-steel-rebound" style="--fq:#A32D2D;--fqt:#FCEBEB"><div class="ahead"><b>Steel Rebound</b><span class="ameta">Encounter &middot; 0R</span></div><div class="abody"><div class="flavor">The fluted steel turns the blow hard off-line, jolting your attacker back off their stance.</div><div class="cgrid"><span class="tgt"><b>Target:</b> The triggering creature</span></div><div class="cl"><b>Trigger</b><span>A Melee [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action hits you.</span></div><div class="cl"><b>Effect</b><span>After the Strike resolves, the target is <a class="xref" href="core-rules.html#pushed">Pushed</a> 1 and <a class="xref" href="core-rules.html#winded">Winded</a> 1 (1 round).</span></div></div></div></div></details></section>
+<section class="chapter"><details open><summary><h1 id="open-items">Appendix: Open Items</h1></summary><div class="cbody"><p>Rules that are not decided or not written yet. They are collected from the "To be decided" boxes in the chapters.</p><ol class="openitems"><li><a href="#reading-the-weapon-tables">Reading the Weapon Tables</a>: <strong>Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Hunting Bow and the Recurve Bow is a placeholder</strong>, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those six are the model.</li><li><a href="#barehanded">Barehanded</a>: How a creature is disarmed, or a weapon broken, is not written yet.</li><li><a href="#mastery">Mastery</a>: Only the two Basic swords, the two Basic knives and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).</li><li><a href="#armor">Armor</a>: Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now. Armor prices, donning/doffing times, shields, and Special Materials come in later passes.</li></ol></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
 function openUp(el){let d=el&&el.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details');}}
 // v0.0.427 (Lucas: "the links in the book are broken"): shown inside another page's frame (the Claude app, a published page), a "#..." link
 // resolved against that page and reloaded the frame instead of scrolling. A link to a place in this document (written "#id", or with this

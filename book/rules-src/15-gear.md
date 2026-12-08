@@ -197,24 +197,56 @@ Fists are used with the [[Chapter 6: Basic Actions|Fists Basic Action]], and wit
 
 ## Armor
 
-The armor a creature wears gives its **Armor value**, and its Armor Defense is **11 + that value** (see [[Defenses]]).
-
-| Armor | Armor value | Armor Defense |
-|---|---|---|
-| Unarmored | 0 | 11 |
-| Light | 1 | 12 |
-| Medium | 2 | 13 |
-| Heavy | 3 | 14 |
+Your **Base Armor Defense** comes from your class (see [[Defenses]]): it applies even when you wear no armor. **Any character can wear any armor**—there is no Armor Training gate. Instead, each suit gives you a passive benefit and an Encounter Reaction (`0R`) while you wear it, balanced against its drawbacks. You can wear only one suit of armor at a time.
 
 > [!tbd]
-> Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now.
+> Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now. Armor prices, donning/doffing times, shields, and Special Materials come in later passes.
 
-### Armor Training
+### Armor Categories and Drawbacks
 
-Each class has an **Armor Training**: Light, Medium or Heavy. Each one includes the lighter ones (Heavy covers Medium and Light), and every creature is trained in Unarmored. The Paladin has Heavy and the Archer Light.
+Every suit of armor is **Light**, **Medium** or **Heavy**, and may carry one or both of the drawbacks below:
 
-If you wear armor you are not trained in, **all your Rolls are Doomed**, and **Actions that roll against your Armor Defense or Ward Defense are Favored**.
+- **Light:** no Surge penalty.
+- **Medium:** your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0).
+- **Heavy:** your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0), and the first [[Spells|spell]] you cast on each of your turns costs 1 more Surge.
+- **Bulky:** your [[Speed]] is reduced by 1.
+- **Noisy:** your Stealth Checks to move silently take 1 Bane.
 
-> [!tbd]
-> Armor properties and named armors are not written yet: Resistance by damage subtype (padded, mail, plate), drawbacks (Bulky −1 Speed, Noisy for stealth), Warded (+1 WD), shields (a Block Reaction), and an unarmored Talent tree.
+### The Armors
+
+| Name | Category | Drawbacks | Passive | Reaction (0R, Encounter) |
+|---|---|---|---|---|
+| **Gambeson** | Light | — | Resistance Blunt 2 | Drop & Absorb |
+| **Buff Coat** | Light | — | Resistance Slash 1; 1 Boon on Break Free and Tumble | Slip Aside |
+| **Brigandine** | Medium | — | Resistance Pierce 2 | Catch the Blade |
+| **Gothic Harness** | Heavy | Bulky, Noisy | Steadiness +1; Resistance Slash 1 | Steel Rebound |
+
+#### Gambeson
+*Multi-layer quilted linen or wool: cheap, quiet, and built to drink blunt force.*
+- **Category:** Light
+- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Blunt 2.
+
+@@CARD:Drop & Absorb@@
+
+#### Buff Coat
+*Thick oil-tanned ox or elk hide: supple, weather-proof, and favored by scouts and officers for turning sword cuts without slowing them down.*
+- **Category:** Light
+- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Slash 1; your [[Break Free]] and [[Tumble]] Actions gain 1 Boon.
+
+@@CARD:Slip Aside@@
+
+#### Brigandine
+*Small overlapping steel plates riveted inside heavy cloth or velvet: flexible and quiet, worn from archers to men-at-arms.*
+- **Category:** Medium
+- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Pierce 2.
+
+@@CARD:Catch the Blade@@
+
+#### Gothic Harness
+*Articulated full steel plate sculpted with ridges and fluting to stiffen the metal and glance blows off-line.*
+- **Category:** Heavy (**Bulky**, **Noisy**)
+- **Passive:** [[Steadiness]] +1; [[Resistance, Weakness and Immunity|Resistance]] Slash 1.
+
+@@CARD:Steel Rebound@@
+
 

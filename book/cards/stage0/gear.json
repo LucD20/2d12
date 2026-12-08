@@ -278,6 +278,102 @@
     "automation": "bronze",
     "automationNote": "damage by Tier runs; ignoring Guard is applied by hand until the Knives Foundry pass."
    }
+  },
+  {
+   "name": "Drop & Absorb",
+   "category": "Armor Reaction",
+   "armor": "Gambeson",
+   "flavor": "You throw yourself down onto the thick quilting, letting the layers drink the worst of the blow.",
+   "frequency": "Encounter",
+   "cost": "0R",
+   "target": "You",
+   "body": [
+    {
+     "label": "Interrupt",
+     "text": "A [Strike] Action would deal Vigor damage to you while you aren't [[Prone]]."
+    },
+    {
+     "label": "Effect",
+     "text": "You fall [[Prone]] and take half of that Vigor damage (rounded up)."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "automation": "bronze",
+    "automationNote": "text only until the Armor Foundry pass."
+   }
+  },
+  {
+   "name": "Slip Aside",
+   "category": "Armor Reaction",
+   "armor": "Buff Coat",
+   "flavor": "The oil-tanned hide turns the grazing edge as you glide a step out of the line.",
+   "frequency": "Encounter",
+   "cost": "0R",
+   "target": "You",
+   "body": [
+    {
+     "label": "Trigger",
+     "text": "A [Strike] Action against you gets a Tier 1 or Tier 2."
+    },
+    {
+     "label": "Effect",
+     "text": "After the Strike resolves, you [[Evade]] 1."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "automation": "bronze",
+    "automationNote": "text only until the Armor Foundry pass."
+   }
+  },
+  {
+   "name": "Catch the Blade",
+   "category": "Armor Reaction",
+   "armor": "Brigandine",
+   "flavor": "Your foe's point bites between overlapping plates and sticks just long enough to spoil their next swing.",
+   "frequency": "Encounter",
+   "cost": "0R",
+   "target": "The triggering creature",
+   "body": [
+    {
+     "label": "Trigger",
+     "text": "A Melee [Strike] Action hits you."
+    },
+    {
+     "label": "Effect",
+     "text": "After the Strike resolves, the target is [[Pressed]] 1 (1 round)."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "automation": "bronze",
+    "automationNote": "text only until the Armor Foundry pass."
+   }
+  },
+  {
+   "name": "Steel Rebound",
+   "category": "Armor Reaction",
+   "armor": "Gothic Harness",
+   "flavor": "The fluted steel turns the blow hard off-line, jolting your attacker back off their stance.",
+   "frequency": "Encounter",
+   "cost": "0R",
+   "target": "The triggering creature",
+   "body": [
+    {
+     "label": "Trigger",
+     "text": "A Melee [Strike] Action hits you."
+    },
+    {
+     "label": "Effect",
+     "text": "After the Strike resolves, the target is [[Pushed]] 1 and [[Winded]] 1 (1 round)."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "automation": "bronze",
+    "automationNote": "text only until the Armor Foundry pass."
+   }
   }
  ]
 }

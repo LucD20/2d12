@@ -658,6 +658,31 @@
   ],
   "passive": false
  },
+ "Catch the Blade": {
+  "name": "Catch the Blade",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "Your foe's point bites between overlapping plates and sticks just long enough to spoil their next swing.",
+  "distance": null,
+  "area": null,
+  "target": "The triggering creature",
+  "traits": [],
+  "cost": "0R",
+  "body": [
+   {
+    "label": "Trigger",
+    "text": "A Melee [Strike] Action hits you."
+   },
+   {
+    "label": "Effect",
+    "text": "After the Strike resolves, the target is [[Pressed]] 1 (1 round)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Charge": {
   "name": "Charge",
   "ranks": null,
@@ -1809,6 +1834,31 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Drop & Absorb": {
+  "name": "Drop & Absorb",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "You throw yourself down onto the thick quilting, letting the layers drink the worst of the blow.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [],
+  "cost": "0R",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "A [Strike] Action would deal Vigor damage to you while you aren't [[Prone]]."
+   },
+   {
+    "label": "Effect",
+    "text": "You fall [[Prone]] and take half of that Vigor damage (rounded up)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Dying Flare": {
   "name": "Dying Flare",
@@ -5125,6 +5175,31 @@
   "after": [],
   "passive": false
  },
+ "Slip Aside": {
+  "name": "Slip Aside",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "The oil-tanned hide turns the grazing edge as you glide a step out of the line.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [],
+  "cost": "0R",
+  "body": [
+   {
+    "label": "Trigger",
+    "text": "A [Strike] Action against you gets a Tier 1 or Tier 2."
+   },
+   {
+    "label": "Effect",
+    "text": "After the Strike resolves, you [[Evade]] 1."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Slip Away": {
   "name": "Slip Away",
   "ranks": null,
@@ -5488,6 +5563,31 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Steel Rebound": {
+  "name": "Steel Rebound",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "The fluted steel turns the blow hard off-line, jolting your attacker back off their stance.",
+  "distance": null,
+  "area": null,
+  "target": "The triggering creature",
+  "traits": [],
+  "cost": "0R",
+  "body": [
+   {
+    "label": "Trigger",
+    "text": "A Melee [Strike] Action hits you."
+   },
+   {
+    "label": "Effect",
+    "text": "After the Strike resolves, the target is [[Pushed]] 1 and [[Winded]] 1 (1 round)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Steel Yourself": {
   "name": "Steel Yourself",

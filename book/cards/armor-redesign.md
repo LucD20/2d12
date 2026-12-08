@@ -1,0 +1,71 @@
+# Armor (Architecture A + C): the record
+
+**STARTED 2026-12-08 (Lucas: Armor Architecture A + C — Class sets Base Defenses, Armor gives crisp traits + active encounter defense).** One decision at a time, each waiting for Lucas. **Nothing goes into `rules-src/` or Foundry until he says so.**
+
+## The brief (Lucas, 2026-12-07 to 12-08)
+
+- Research in `book/research/armor-and-shields.md` (2026-11-24 + 2026-12-08 addendum) and `book/research/dodge-frontliner-and-defenses.md` (2026-12-04).
+- **Direction chosen:** **Architecture A + C** — Class sets base Defense numbers cleanly (no "Armor Training + Dex cap" shell game), and **Armor** differentiates itself through crisp tactical traits and active encounter defense (zero extra AP bloat on your turn, zero new Armor Points currency).
+- **Scope decision (2026-12-08):** Keep the 4 playtested classes intact (no class teardown); Armor adds **at most 1 crisp passive + 1 active/situational hook** per suit; growth comes from Talents, Special Materials, and 1 Bind Enchantment (no parallel "Armor Mastery" track).
+
+## What armor inherits (already in the book / decided)
+
+- **Tight math:** `+1 AD` cuts party Health loss by ~14%; Bestiary assumes current PC ADs (**Paladin 14, Scoundrel 13, Archer 12, Sorcerer 12**).
+- **Ward Defense:** `11 + Power Modifier + Ward value + bonuses − penalties`.
+- **Multi-subtype weapons (Knives pass, 2026-12-07):** Arming Sword & Longsword (`Slash / Pierce`), Dirk (`Pierce / Slash`), Kukri (`Slash`), Bows (`Pierce`). Narrow subtype interactions on armor make choosing Slash vs. Pierce matter immediately.
+- **Unused mechanical gaps available for armor:** Tiers & Criticals (canceling Critical rows, downgrading Tier 3 → Tier 2, blocking Tier 1 chip damage), **Steadiness** (currently 0 on every PC), narrow **Damage Subtype** Resistance, and **Vigor vs. Resolve** protection.
+- **Magic Surge rules (`magic-design.md`):** Medium armor costs `-1` starting Surge; Heavy armor costs `-1` starting Surge and `+1` Surge on your first spell each turn.
+- **Economy (`items-economy.md`):** Mundane armor sits in one price band (10 / 25 / 40 SC); 1 Bind Enchantment per suit (Unarmored clothing/robes can hold one too).
+
+---
+
+## Decision 1: Base Defenses (AD / WD) & Armor Training (DECIDED 2026-12-08)
+
+**Lucas's answer (2026-12-08):** *"If we keep the gate, it makes almost no difference than how it currently is right?"* → *"Yes, lets proceed with that. Lets focus on making for the currently classes. Paladin heavy, Archer and Rogue medium or light, Sorc light. So three to four armors."*
+
+**DECIDED:**
+- **Class sets Base Armor Defense (AD):** Paladin **14**, Scoundrel **13**, Archer **12**, Sorcerer **12**.
+- **Ward Defense (WD):** unchanged (`11 + Power Modifier + Ward value`).
+- **No `Armor Training` gate:** any class can wear any armor; armors are balanced horizontally by **features vs. drawbacks** (`Bulky`, `Noisy`, `Surge`).
+- **Base AD always applies** (even Unarmored / in cloth; being caught unprepared simply means you have no armor feature).
+
+---
+
+## Decision 2: the four armors & item format (DECIDED 2026-12-08)
+
+**Lucas's answers (2026-12-08):**
+- **Gambeson** name locked; **Drop & Absorb** (Interrupt: fall Prone to halve a Vigor Strike) locked.
+- **Drop one-off positive properties** (`Cushioned`, `Supple`, `Layered`, `Fluted`): write each armor's passive directly on the armor item entry; keep only shared category/drawback tags (`Light / Medium / Heavy`, `Bulky`, `Noisy`).
+- **No pricing yet** (item economy not fleshed out yet).
+- **Ruler check passed:** every suit sits around / slightly above a Folk feature (`0R`/`0 AP`, Encounter) and clearly below Class Hallmark Reactions (`1R`, Turn/Round) and Talents.
+
+| Armor | Category | Drawbacks | Passive | Reaction (`0R, Encounter`) |
+|---|---|---|---|---|
+| **Gambeson** | Light | — | Resistance Blunt 2 | **Drop & Absorb** *(Interrupt: Vigor `[Strike]` while not Prone → fall Prone, take half Vigor damage rounded up)* |
+| **Buff Coat** | Light | — | Resistance Slash 1; +1 Boon on `Break Free` and `Tumble` | **Slip Aside** *(Trigger: `[Strike]` gets Tier 1 or 2 → after Strike resolves, Evade 1)* |
+| **Brigandine** | Medium | — *(−1 starting Surge)* | Resistance Pierce 2 | **Catch the Blade** *(Trigger: Melee `[Strike]` hits you → after Strike resolves, attacker Pressed 1, 1 round)* |
+| **Gothic Harness** | Heavy | Bulky (−1 Speed), Noisy (1 Bane Stealth), Heavy Surge | Steadiness +1; Resistance Slash 1 | **Steel Rebound** *(Trigger: Melee `[Strike]` hits you → after Strike resolves, attacker Pushed 1 and Winded 1, 1 round)* |
+
+---
+
+## Decision 3: default starting armor per class (DECIDED 2026-12-08)
+
+**Lucas's answer (2026-12-08):** *"Buff coat to archer and brigandine to scoundrel."*
+
+- **Paladin:** Gothic Harness (Base AD 14)
+- **Scoundrel:** Brigandine (Base AD 13)
+- **Archer:** Buff Coat (Base AD 12)
+- **Sorcerer:** Gambeson (Base AD 12)
+
+---
+
+## Applied to the book (2026-12-08)
+
+- `book/rules-src/15-gear.md`: replaced `## Armor` & `### Armor Training` with Architecture A + C rules, Categories & Drawbacks (`Light`, `Medium`, `Heavy`, `Bulky`, `Noisy`), and the 4 self-contained Armor items.
+- `book/cards/stage0/gear.json`: added the 4 `Armor Reaction` cards (`Drop & Absorb`, `Slip Aside`, `Catch the Blade`, `Steel Rebound`).
+- `book/rules-src/02-turns.md`, `05-characters.md`, `09-glossary.md`, `10-magic.md`, `12-paladin.md`, `13-archer.md`, `16-scoundrel.md`, `17-sorcerer.md`: updated Armor Defense to class Base AD, removed `Armor Training`, added `Bulky`/`Noisy`, and added Base AD + Starting Armor to all 4 classes.
+- Foundry follow-up logged in `foundry/foundry-backlog.md` ("THE ARMOR PASS").
+
+
+
+

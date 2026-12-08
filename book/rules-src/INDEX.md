@@ -5,22 +5,22 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 29.8 | 327 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 39.2 | 396 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 39.3 | 396 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 55.0 | 554 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
-| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.3 | 132 |
+| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.4 | 132 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.0 | 66 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.4 | 103 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 41.1 | 267 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 41.2 | 268 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.4 | 82 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
-| 12-paladin.md | Paladin | paladin |  | 3.7 | 94 |
-| 13-archer.md | Archer | archer |  | 4.0 | 94 |
+| 12-paladin.md | Paladin | paladin |  | 3.8 | 95 |
+| 13-archer.md | Archer | archer |  | 4.1 | 95 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 34.1 | 384 |
-| 15-gear.md | Gear | gear |  | 14.7 | 221 |
-| 16-scoundrel.md | Scoundrel | scoundrel |  | 3.4 | 76 |
-| 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.3 | 65 |
+| 15-gear.md | Gear | gear |  | 16.3 | 253 |
+| 16-scoundrel.md | Scoundrel | scoundrel |  | 3.5 | 77 |
+| 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.4 | 66 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.3 | 149 |
 
 ## 01-roll.md: Chapter 1: The Roll
@@ -263,7 +263,7 @@ Open (to be decided) boxes: 23: "The die grows at later Stages (with those Stage
 ## 09-glossary.md: Chapter 9: Glossary
 
 
-Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait]; 11: 0 AP; 12: 0R; 13: Action DC; 14: Action Points (AP); 15: Advance; 16: Ally; 17: Apex; 18: Archer Action; 19: Area; 20: Armor; 21: Armor Training; 22: Arms DC, Power DC; 23: Arms Modifier; 24: Arms roll; 25: At-will; 26: Attribute Action; 27: Attribute DC; 28: Aura; 29: Bane, Boon; 30: Basic Attack; 31: Barehanded; 32: Basic attack; 33: Blinded; 34: Bloodied, Strained; 35: Body Action, Mind Action; 36: Buff; 37: Burst; 38: Carry; 39: Charge; 40: Check; 41: Class upgrade; 42: Clear; 43: Collision; 44: Combat Value (CV); 45: Concealable; 46: Corners; 47: Cover; 48: Crawl; 49: Critical; 50: Daily; 51: Dark Sight; 52: Daunted; 53: Dazed; 54: dE; 55: Deadly Hazard; 56: Debuff; 57: Defense; 58: Desperate; 59: Difficult Terrain; 60: Dim-light Sight; 61: Disrupted; 62: Distinct Choices; 63: Divine; 64: Dominant Damage; 65: Doomed; 66: Doubles; 67: Down; 68: Dying; 69: Echo; 70: Effect; 71: Elevation; 72: Elite; 73: Emanation; 74: Empowered; 75: Encounter; 76: Encounter; 77: Enemy; 78: Encounter Score; 79: Ends its turn; 80: Engaged; 81: EoE; 82: EoT; 83: Enters a square; 84: Escalation; 85: Escalation hook; 86: Evade; 87: Exhausted; 88: Exploding; 89: Fading; 90: Favored; 91: Fear; 92: Field; 93: Firearm; 94: Fists; 95: Folk feature; 96: Flanking; 97: Focus; 98: Forced Movement; 99: Frequency; 100: Grabbed; 101: Grunt; 102: Guard; 103: Half-Blinded; 104: Hallmark Action; 105: Hallmark Reaction; 106: Hands; 107: Hazardous Terrain [HT]; 108: Heal; 109: Health Pool; 110: Hearing; 111: Hidden; 112: Hide; 113: Hidden or Unsensed from Hide; 114: Hindered; 115: Immobilized; 116: Immunity; 117: Imperiled; 118: Initiative; 119: Initiative slot; 120: Innate; 121: Instance of damage; 122: Interact; 123: Interrupt; 124: Knowledge; 125: Lead Check; 126: Leaning; 127: Left your square; 128: Lethal, Nonlethal; 129: Light; 130: Line; 131: Line of Effect; 132: Lingering; 133: Linked Action; 134: Long; 135: Magical; 136: Main hand, off hand; 137: Mastery; 138: Minion; 139: Minor enemies; 140: Mode; 141: Momentum; 142: Move; 143: Moved; 144: Moves closer; 145: Moves within N squares; 146: Moving away; 147: Named Boons and Banes; 148: Next Action; 149: Non-threatening; 150: Obscured; 151: Origin; 152: Overcast; 153: Paladin Action; 154: Path; 155: Pick; 156: Point of Origin; 157: Point Out; 158: Power Modifier; 159: Power roll; 160: Pressed; 161: Pressure; 162: Projectile; 163: Prone; 164: Properties; 165: Provoked; 166: Pulled; 167: Pushed; 168: Quickened; 169: Rally Point; 170: Range; 171: Ranged Combat While Engaged; 172: Rank; 173: Rank; 174: Rating; 175: Reach; 176: Reaction; 177: Recovery; 178: Regrip; 179: Release; 180: Reload; 181: Reload Shot; 182: Reposition; 183: Requirements; 184: Resistance; 185: Resolve, Vigor; 186: Rest; 187: Rider; 188: Riled; 189: Role; 190: Roll; 191: Rough Rest; 192: Round; 193: Round; 194: Routine; 195: Save; 196: Safe; 197: Save Action; 198: School; 199: Seek; 200: Sense; 201: Setup; 202: Several Targets; 203: Shake Off; 204: Shattered; 205: Signature Modifier; 206: Signature roll; 207: Size; 208: Skill; 209: Skill Talent; 210: Sleep; 211: Slid; 212: Slowed; 213: Sneak; 214: Scoundrel Action; 215: Sorcerer Action; 216: Special; 217: Specific beats general; 218: Speed; 219: Spell; 220: Squad; 221: Squeezing; 222: SR; 223: Stacking; 224: Stage; 225: Stage increase; 226: Staggered; 227: Standard; 228: Start of the encounter; 229: Steadiness; 230: Steel Yourself; 231: Stretch; 232: Strike; 233: Strung; 234: Subtle; 235: Success; 236: Support; 237: Surge; 238: Swap squares; 239: Tag; 240: Talent; 241: Thick wall; 242: Threatens; 243: Thrown; 244: Ticks; 245: Tier; 246: Tool; 247: Trail; 248: Trigger; 249: Triggering creature; 250: Turn; 251: Turn; 252: Turn-cycle; 253: Unconscious; 254: Unfailing; 255: Unsensed; 256: Version; 257: Vs.; 258: Vertical; 259: Vulnerable; 260: Ward; 261: Weakness; 262: Weapon Group; 263: Weapon Technique; 264: Willing, Unwilling; 265: Winded; 266: Wound
+Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait]; 11: 0 AP; 12: 0R; 13: Action DC; 14: Action Points (AP); 15: Advance; 16: Ally; 17: Apex; 18: Archer Action; 19: Area; 20: Armor; 21: Arms DC, Power DC; 22: Arms Modifier; 23: Arms roll; 24: At-will; 25: Attribute Action; 26: Attribute DC; 27: Aura; 28: Bane, Boon; 29: Basic Attack; 30: Barehanded; 31: Basic attack; 32: Blinded; 33: Bloodied, Strained; 34: Body Action, Mind Action; 35: Buff; 36: Bulky; 37: Burst; 38: Carry; 39: Charge; 40: Check; 41: Class upgrade; 42: Clear; 43: Collision; 44: Combat Value (CV); 45: Concealable; 46: Corners; 47: Cover; 48: Crawl; 49: Critical; 50: Daily; 51: Dark Sight; 52: Daunted; 53: Dazed; 54: dE; 55: Deadly Hazard; 56: Debuff; 57: Defense; 58: Desperate; 59: Difficult Terrain; 60: Dim-light Sight; 61: Disrupted; 62: Distinct Choices; 63: Divine; 64: Dominant Damage; 65: Doomed; 66: Doubles; 67: Down; 68: Dying; 69: Echo; 70: Effect; 71: Elevation; 72: Elite; 73: Emanation; 74: Empowered; 75: Encounter; 76: Encounter; 77: Enemy; 78: Encounter Score; 79: Ends its turn; 80: Engaged; 81: EoE; 82: EoT; 83: Enters a square; 84: Escalation; 85: Escalation hook; 86: Evade; 87: Exhausted; 88: Exploding; 89: Fading; 90: Favored; 91: Fear; 92: Field; 93: Firearm; 94: Fists; 95: Folk feature; 96: Flanking; 97: Focus; 98: Forced Movement; 99: Frequency; 100: Grabbed; 101: Grunt; 102: Guard; 103: Half-Blinded; 104: Hallmark Action; 105: Hallmark Reaction; 106: Hands; 107: Hazardous Terrain [HT]; 108: Heal; 109: Health Pool; 110: Hearing; 111: Hidden; 112: Hide; 113: Hidden or Unsensed from Hide; 114: Hindered; 115: Immobilized; 116: Immunity; 117: Imperiled; 118: Initiative; 119: Initiative slot; 120: Innate; 121: Instance of damage; 122: Interact; 123: Interrupt; 124: Knowledge; 125: Lead Check; 126: Leaning; 127: Left your square; 128: Lethal, Nonlethal; 129: Light; 130: Line; 131: Line of Effect; 132: Lingering; 133: Linked Action; 134: Long; 135: Magical; 136: Main hand, off hand; 137: Mastery; 138: Minion; 139: Minor enemies; 140: Mode; 141: Momentum; 142: Move; 143: Moved; 144: Moves closer; 145: Moves within N squares; 146: Moving away; 147: Named Boons and Banes; 148: Next Action; 149: Noisy; 150: Non-threatening; 151: Obscured; 152: Origin; 153: Overcast; 154: Paladin Action; 155: Path; 156: Pick; 157: Point of Origin; 158: Point Out; 159: Power Modifier; 160: Power roll; 161: Pressed; 162: Pressure; 163: Projectile; 164: Prone; 165: Properties; 166: Provoked; 167: Pulled; 168: Pushed; 169: Quickened; 170: Rally Point; 171: Range; 172: Ranged Combat While Engaged; 173: Rank; 174: Rank; 175: Rating; 176: Reach; 177: Reaction; 178: Recovery; 179: Regrip; 180: Release; 181: Reload; 182: Reload Shot; 183: Reposition; 184: Requirements; 185: Resistance; 186: Resolve, Vigor; 187: Rest; 188: Rider; 189: Riled; 190: Role; 191: Roll; 192: Rough Rest; 193: Round; 194: Round; 195: Routine; 196: Save; 197: Safe; 198: Save Action; 199: School; 200: Seek; 201: Sense; 202: Setup; 203: Several Targets; 204: Shake Off; 205: Shattered; 206: Signature Modifier; 207: Signature roll; 208: Size; 209: Skill; 210: Skill Talent; 211: Sleep; 212: Slid; 213: Slowed; 214: Sneak; 215: Scoundrel Action; 216: Sorcerer Action; 217: Special; 218: Specific beats general; 219: Speed; 220: Spell; 221: Squad; 222: Squeezing; 223: SR; 224: Stacking; 225: Stage; 226: Stage increase; 227: Staggered; 228: Standard; 229: Start of the encounter; 230: Steadiness; 231: Steel Yourself; 232: Stretch; 233: Strike; 234: Strung; 235: Subtle; 236: Success; 237: Support; 238: Surge; 239: Swap squares; 240: Tag; 241: Talent; 242: Thick wall; 243: Threatens; 244: Thrown; 245: Ticks; 246: Tier; 247: Tool; 248: Trail; 249: Trigger; 250: Triggering creature; 251: Turn; 252: Turn; 253: Turn-cycle; 254: Unconscious; 255: Unfailing; 256: Unsensed; 257: Version; 258: Vs.; 259: Vertical; 260: Vulnerable; 261: Ward; 262: Weakness; 263: Weapon Group; 264: Weapon Technique; 265: Willing, Unwilling; 266: Winded; 267: Wound
 
 ## 10-magic.md: Chapter 10: Magic
 
@@ -279,7 +279,7 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 
 Action cards: Fire Bolt (77, Spell 1, At-will); Burning Ground (79, Spell 1, Round); Cinder Stride (81, Spell 1, Round)
 
-Open (to be decided) boxes: 28: "Nature's Poison subtype and Glamour's false damage are decided for mag"; 41: "How a rank rises (Mastery in a Path or a School) and how you learn mor"; 63: "Surge outside an encounter, and what armor heavier than Light costs a "; 70: "Overcast can't be used at rank 1, so its full rules (how many stretche"
+Open (to be decided) boxes: 28: "Nature's Poison subtype and Glamour's false damage are decided for mag"; 41: "How a rank rises (Mastery in a Path or a School) and how you learn mor"; 63: "Surge outside an encounter is not written yet. What Medium and Heavy a"; 70: "Overcast can't be used at rank 1, so its full rules (how many stretche"
 
 ## 11-folk.md: Folk
 
@@ -294,35 +294,35 @@ Open (to be decided) boxes: 94: "The folk Art lists are not written yet. Each fo
 
 ## 12-paladin.md: Paladin
 
-- 21: ## The Paladin by Level
-- 31: ## Level 1
-- 33:   ### Level 1: Features
-- 47:   ### Level 1: Hallmark Action
-- 58:   ### Level 1: Hallmark Reaction
-- 69: ## Level 2
-- 71:   ### Level 2: Escalation Hook
-- 77:   ### Level 2: Encounter Pick
-- 91: ## Level 3
+- 22: ## The Paladin by Level
+- 32: ## Level 1
+- 34:   ### Level 1: Features
+- 48:   ### Level 1: Hallmark Action
+- 59:   ### Level 1: Hallmark Reaction
+- 70: ## Level 2
+- 72:   ### Level 2: Escalation Hook
+- 78:   ### Level 2: Encounter Pick
+- 92: ## Level 3
 
-Action cards: Judge (37, Paladin Feature 1, At-will); Smite (39, Paladin Feature 1, Encounter); Sworn Blade (43, Paladin Feature 1); Drawing Light (45, Paladin Feature 1, At-will); Binding Light (54, Paladin Hallmark Action 1, Round); Lay On Hands (56, Paladin Hallmark Action 1, Round); Shield of Faith (65, Paladin Hallmark Reaction 1, Turn); Rebuke (67, Paladin Hallmark Reaction 1, Turn); Kindled Wrath (75, Paladin Feature 2); Bulwark of Faith (85, Paladin Encounter Action 2, Encounter); Consecrated Ground (87, Paladin Encounter Action 2, Encounter); Word of Radiance (89, Paladin Encounter Action 2, Encounter)
+Action cards: Judge (38, Paladin Feature 1, At-will); Smite (40, Paladin Feature 1, Encounter); Sworn Blade (44, Paladin Feature 1); Drawing Light (46, Paladin Feature 1, At-will); Binding Light (55, Paladin Hallmark Action 1, Round); Lay On Hands (57, Paladin Hallmark Action 1, Round); Shield of Faith (66, Paladin Hallmark Reaction 1, Turn); Rebuke (68, Paladin Hallmark Reaction 1, Turn); Kindled Wrath (76, Paladin Feature 2); Bulwark of Faith (86, Paladin Encounter Action 2, Encounter); Consecrated Ground (88, Paladin Encounter Action 2, Encounter); Word of Radiance (90, Paladin Encounter Action 2, Encounter)
 
-Open (to be decided) boxes: 18: "Levels 1 to 3 are written. Level 4 (the Apex and the numbers of Stage "
+Open (to be decided) boxes: 19: "Levels 1 to 3 are written. Level 4 (the Apex and the numbers of Stage "
 
 ## 13-archer.md: Archer
 
-- 22: ## The Archer by Level
-- 32: ## Level 1
-- 34:   ### Level 1: Features
-- 50:   ### Level 1: Hallmark Action
-- 61:   ### Level 1: Hallmark Reaction
-- 72: ## Level 2
-- 74:   ### Level 2: Escalation Hook
-- 80:   ### Level 2: Encounter Pick
-- 91: ## Level 3
+- 23: ## The Archer by Level
+- 33: ## Level 1
+- 35:   ### Level 1: Features
+- 51:   ### Level 1: Hallmark Action
+- 62:   ### Level 1: Hallmark Reaction
+- 73: ## Level 2
+- 75:   ### Level 2: Escalation Hook
+- 81:   ### Level 2: Encounter Pick
+- 92: ## Level 3
 
-Action cards: Shifting Aim (40, Archer Feature 1); Darting Blade (42, Archer Feature 1, Round); Steady Draw (46, Archer Feature 1); Harrying Shot (48, Archer Feature 1, At-will); Quick Shots (57, Archer Hallmark Action 1, Round); Strafe (59, Archer Hallmark Action 1, Round); Slip Away (68, Archer Hallmark Reaction 1, Turn); Snap Shot (70, Archer Hallmark Reaction 1, Round); Thrill of the Kill (78, Archer Feature 2); Volley (87, Archer Encounter Action 2, Encounter); Covering Fire (89, Archer Encounter Action 2, Encounter)
+Action cards: Shifting Aim (41, Archer Feature 1); Darting Blade (43, Archer Feature 1, Round); Steady Draw (47, Archer Feature 1); Harrying Shot (49, Archer Feature 1, At-will); Quick Shots (58, Archer Hallmark Action 1, Round); Strafe (60, Archer Hallmark Action 1, Round); Slip Away (69, Archer Hallmark Reaction 1, Turn); Snap Shot (71, Archer Hallmark Reaction 1, Round); Thrill of the Kill (79, Archer Feature 2); Volley (88, Archer Encounter Action 2, Encounter); Covering Fire (90, Archer Encounter Action 2, Encounter)
 
-Open (to be decided) boxes: 19: "Levels 1 to 3 are written. Level 4 (the Apex and the numbers of Stage "
+Open (to be decided) boxes: 20: "Levels 1 to 3 are written. Level 4 (the Apex and the numbers of Stage "
 
 ## 14-bestiary.md: Bestiary: Building NPCs
 
@@ -387,34 +387,39 @@ Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss
 - 163:   ### Mastery
 - 188:   ### Fists (the weapon)
 - 198: ## Armor
-- 212:   ### Armor Training
+- 205:   ### Armor Categories and Drawbacks
+- 215:   ### The Armors
+- 224:     #### Gambeson
+- 231:     #### Buff Coat
+- 238:     #### Brigandine
+- 245:     #### Gothic Harness
 
-Action cards: Seizing Cut (52, Weapon Technique, Round); Thwart Cut (56, Weapon Technique, Round); Hacking Draw (62, Weapon Technique, Round); Gap Thrust (66, Weapon Technique, Round); Wounding Shot (85, Weapon Technique, Round); Circling Shot (89, Weapon Technique, Round)
+Action cards: Seizing Cut (52, Weapon Technique, Round); Thwart Cut (56, Weapon Technique, Round); Hacking Draw (62, Weapon Technique, Round); Gap Thrust (66, Weapon Technique, Round); Wounding Shot (85, Weapon Technique, Round); Circling Shot (89, Weapon Technique, Round); Drop & Absorb (229, Armor Reaction, Encounter); Slip Aside (236, Armor Reaction, Encounter); Catch the Blade (243, Armor Reaction, Encounter); Steel Rebound (250, Armor Reaction, Encounter)
 
-Open (to be decided) boxes: 27: "Every weapon in these tables except the Arming Sword, the Longsword, t"; 114: "How a creature is disarmed, or a weapon broken, is not written yet."; 185: "Only the two Basic swords, the two Basic knives and the two Basic bows"; 209: "Wards (a holy symbol, a charm, a ring) and their Ward values are not w"; 218: "Armor properties and named armors are not written yet: Resistance by d"
+Open (to be decided) boxes: 27: "Every weapon in these tables except the Arming Sword, the Longsword, t"; 114: "How a creature is disarmed, or a weapon broken, is not written yet."; 185: "Only the two Basic swords, the two Basic knives and the two Basic bows"; 202: "Wards (a holy symbol, a charm, a ring) and their Ward values are not w"
 
 ## 16-scoundrel.md: Scoundrel
 
-- 22: ## The Scoundrel by Level
-- 31: ## Level 1
-- 33:   ### Level 1: Features
-- 47:   ### Level 1: Hallmark Action
-- 58:   ### Level 1: Hallmark Reaction
-- 69: ## Level 2
-- 71:   ### Level 2: Escalation Hook
+- 23: ## The Scoundrel by Level
+- 32: ## Level 1
+- 34:   ### Level 1: Features
+- 48:   ### Level 1: Hallmark Action
+- 59:   ### Level 1: Hallmark Reaction
+- 70: ## Level 2
+- 72:   ### Level 2: Escalation Hook
 
-Action cards: Dirty Fighting (37, Scoundrel Feature 1); Gang Up (39, Scoundrel Feature 1); Low Blow (43, Scoundrel Feature 1); Needling Word (45, Scoundrel Feature 1, At-will); Get Under Its Skin (54, Scoundrel Hallmark Action 1, Round); Cheap Distraction (56, Scoundrel Hallmark Action 1, Round); Take the Opening (65, Scoundrel Hallmark Reaction 1, Round); Heckle (67, Scoundrel Hallmark Reaction 1, Round); Swing and a Miss (75, Scoundrel Feature 2)
+Action cards: Dirty Fighting (38, Scoundrel Feature 1); Gang Up (40, Scoundrel Feature 1); Low Blow (44, Scoundrel Feature 1); Needling Word (46, Scoundrel Feature 1, At-will); Get Under Its Skin (55, Scoundrel Hallmark Action 1, Round); Cheap Distraction (57, Scoundrel Hallmark Action 1, Round); Take the Opening (66, Scoundrel Hallmark Reaction 1, Round); Heckle (68, Scoundrel Hallmark Reaction 1, Round); Swing and a Miss (76, Scoundrel Feature 2)
 
 ## 17-sorcerer.md: Sorcerer: Fire Bloodline
 
 - 10: ## Sorcerers
-- 31: ## The Fire Bloodline by Level
-- 39: ## Level 1
-- 41:   ### Level 1: Features
-- 51:   ### Level 1: Hallmark Action
-- 62:   ### Level 1: Spells
+- 32: ## The Fire Bloodline by Level
+- 40: ## Level 1
+- 42:   ### Level 1: Features
+- 52:   ### Level 1: Hallmark Action
+- 63:   ### Level 1: Spells
 
-Action cards: Fireblood (45, Sorcerer Feature 1); Stoke (47, Sorcerer Feature 1, Turn); Unburnt (49, Sorcerer Feature 1); Heartfire (58, Sorcerer Hallmark Action 1, Round); Blood Bloom (60, Sorcerer Hallmark Action 1, Round)
+Action cards: Fireblood (46, Sorcerer Feature 1); Stoke (48, Sorcerer Feature 1, Turn); Unburnt (50, Sorcerer Feature 1); Heartfire (59, Sorcerer Hallmark Action 1, Round); Blood Bloom (61, Sorcerer Hallmark Action 1, Round)
 
 ## 18-skills.md: Chapter 11: Skills
 

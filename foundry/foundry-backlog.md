@@ -4,6 +4,12 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE ARMOR PASS (in the book 2026-12-08; `book/cards/armor-redesign.md`)
+
+- [ ] **Class Base Armor Defense & remove Armor Training gate:** Base AD comes from the class (Paladin 14, Scoundrel 13, Archer 12, Sorcerer 12) and applies even Unarmored; remove untrained-armor Doomed/Favored penalties.
+- [ ] **Four Armor items & drawbacks (`Bulky`, `Noisy`, Medium/Heavy Surge):** **Gambeson** (Light: Resistance Blunt 2), **Buff Coat** (Light: Resistance Slash 1; +1 Boon on Break Free & Tumble), **Brigandine** (Medium: Resistance Pierce 2, −1 starting Surge), **Gothic Harness** (Heavy: Bulky −1 Speed, Noisy 1 Bane Stealth, Heavy Surge, Steadiness +1, Resistance Slash 1). Default starting armor: Paladin → Gothic Harness, Scoundrel → Brigandine, Archer → Buff Coat, Sorcerer → Gambeson.
+- [ ] **Four Armor Reactions (`0R, Encounter`) in compendiums:** **Drop & Absorb** (Gambeson), **Slip Aside** (Buff Coat), **Catch the Blade** (Brigandine), **Steel Rebound** (Gothic Harness).
+
 ## THE KNIVES PASS (in the book 2026-12-07; `book/cards/knives-redesign.md`)
 
 - [ ] **Weapon group `Knives`** (rename `daggers` → `knives` in `config.mjs` / `content.mjs`), add the two Basic knives (**Kukri** and **Dirk**) replacing the placeholder Dagger, and add the **`Tool`** and **`Concealable`** weapon properties.
