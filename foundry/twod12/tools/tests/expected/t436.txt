@@ -4,19 +4,19 @@ Kaela (level 1): skills {"arcana":2,"intimidation":1} | Knowledge +2 (Fire and i
 Sylwen (level 1): skills {"survival":2,"perception":1} | Knowledge +2 (The old forests; Beasts of the wild)
 Tobin (level 1): skills {"intimidation":2,"stealth":1} | Knowledge +2 (Taverns and gambling dens; City streets)
 Tobin (level 1, Cheap Distraction): skills {"intimidation":2,"stealth":1} | Knowledge +2 (Taverns and gambling dens; City streets)
---- Durgan, read: Skills Skill points 3 / 3 · Cap +2 Edit Skill Points Check 
-  Athletics: 0 | Body 2, Instinct 1
-  Survival: 0 | Body 2, Instinct 1
-  Craft: 1 | Mind 3, Body 3
-  Medicine: 2 | Mind 4, Body 4
-  Intimidation: 0 | Appeal -1, Body 2
-  Performance: 0 | Appeal -1, Body 2
-  Perception: 0 | Mind 2, Instinct 1
+--- Durgan, read: Skills Skill points 3 / 3 · Cap +2 Edit Skill Points Check Arcana 0 Mind +2 Instinct +1 
   Arcana: 0 | Mind 2, Instinct 1
-  Religion: 0 | Mind 2, Appeal -1
-  Persuasion: 0 | Mind 2, Appeal -1
+  Athletics: 0 | Body 2, Instinct 1
+  Craft: 1 | Mind 3, Body 3
   Insight: 0 | Instinct 1, Appeal -1
+  Intimidation: 0 | Appeal -1, Body 2
+  Medicine: 2 | Mind 4, Body 4
+  Perception: 0 | Mind 2, Instinct 1
+  Performance: 0 | Appeal -1, Body 2
+  Persuasion: 0 | Mind 2, Appeal -1
+  Religion: 0 | Mind 2, Appeal -1
   Stealth: 0 | Instinct 1, Appeal -1
+  Survival: 0 | Body 2, Instinct 1
   Knowledge: 2 Mind 4, Instinct 3 | Stonework and mines · Dwarven clans | general knowledge: Mind 2
 totals are Check buttons: 27 | read mode has no stepper or field: true | no hover text: true | no hex: true | arts: 3 7 11 15 | no Skill Talent yet: true
 --- Edit: steppers 26 | + off with every point spent: 13 of 13 | subjects as fields: 2 | Done: true

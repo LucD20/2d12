@@ -27,6 +27,10 @@ Expect: The pasted report has the failed test with a Debug Snapshot attached und
 
 ## Characters and sheets
 
+### skills-alpha · v0.0.713 · Skills sorted alphabetically
+Do: Open **Sylwen (level 1)**'s sheet to the Skills tab, and open New character → Skills.
+Expect: The twelve skills are listed in alphabetical order (Arcana through Survival).
+
 ### folk-gold · v0.0.703 · Stone Blood, Light Step and Never the Same Way Twice run
 Do: In a combat: damage **Durgan (level 1)** until he is Bloodied. **Sylwen (level 1)** uses Light Step and Advances through Difficult Terrain past an **Orc Warrior**. **Kaela (level 1)** uses Never the Same Way Twice, then an Action next to an Orc Warrior that would offer it a Reaction.
 Expect: Durgan is offered Stone Blood (0R) and its card gives Guard 6 on a click. Sylwen's Advance costs no extra for the Difficult Terrain and offers the Orc no Reaction. Kaela's next Action offers the Orc no Reaction; the one after it does.
@@ -39,6 +43,10 @@ Expect: The plain drag ends her Hidden; the Sneak keeps it.
 
 ## The HUD
 
+### hud-your-roll-sep · v0.0.713 · Action card "Your roll" separates labels
+Do: Select **Tobin (level 1)** (the second Tobin with Take the Opening) and click **Take the Opening** on the HUD to open its card.
+Expect: The "Your roll" line separates Arms +2, Take the Opening, and Dirty Fighting with middots and spacing instead of pasting them together.
+
 ## Starting a combat
 
 ### encounter-builder · v0.0.702 · The Encounter Builder
@@ -47,9 +55,10 @@ Expect: A window in the system's style gives the Encounter Score and its band (C
 
 ## The roll dialog
 
-### routine-check · v0.0.702 · Routine (Tier 2) and the Lead Check
+### routine-check · v0.0.713 · Routine (Tier 2) and the Lead Check
+Rev: 2
 Do: **Sylwen (level 1)** rolls a Survival check at a DC her 11 + total meets, then at one it doesn't. As GM, type `game.twod12.leadCheck()` in the console and ask for a Perception Lead Check, then a Group Check.
-Expect: A Routine button shows only when 11 + her total meets the DC (and she isn't Doomed) and gives Tier 2 without a roll. The Lead / Group Check window names the PC with the highest total and posts a clickable check card in the system's style.
+Expect: A Routine button shows only when 11 + her total meets the DC (and she isn't Doomed) and gives Tier 2 without a roll. `game.twod12.leadCheck()` opens the Lead / Group Check window, names the PC with the highest total, and posts a clickable check card in the system's style.
 
 ## Conditions and their Tiers
 
@@ -57,9 +66,10 @@ Expect: A Routine button shows only when 11 + her total meets the DC (and she is
 Do: Make **Durgan (level 1)** Imperiled; roll an attack and a Save; start and end his turn.
 Expect: Both rolls are Doomed. At the start of his turn he stops being Imperiled; at the end of that turn he regains 1 AP less (Slowed 1 shown).
 
-### unconscious · v0.0.702 · Going Unconscious drops Prone and the weapons
-Do: Give **Tobin (level 1)** Nonlethal damage to half his Health Pool; then advance the world time by 2 hours.
-Expect: Unconscious adds Prone and unequips the Dagger, with a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.
+### unconscious · v0.0.713 · Going Unconscious drops Prone and the weapons
+Rev: 2
+Do: Give **Tobin (level 1)** Nonlethal damage to half his Health Pool (while wielding his Dagger); then advance the world time by 2 hours.
+Expect: Unconscious applies Prone immediately without asking when Prone ends, drops the Dagger to the ground ("Dropped", not "On you"), and posts a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.
 
 ## Movement
 

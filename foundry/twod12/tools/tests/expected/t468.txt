@@ -1,0 +1,9 @@
+--- B5: game.twod12.leadCheck
+leadCheck wired: true
+--- A4 & B3: Unconscious Prone without prompt, weapons dropped
+Prone via applyCondition: true | no toggleStatusEffect prone: true | weapon dropped: true: true
+--- D3: skills alphabetical
+skills: Arcana, Athletics, Craft, Insight, Intimidation, Medicine, Perception, Performance, Persuasion, Religion, Stealth, Survival
+alphabetical: true
+--- C2: Your roll separators and CSS specificity
+actioncard middot join: true | css .st-l > .st-roll: true

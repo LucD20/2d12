@@ -12,27 +12,27 @@ In Claude's order, most critical first. Nothing built yet. His rules questions (
 - [ ] **A1 Judge targets through walls.** Every effect needs Line of Effect; audit every targeted Action's check, not only Judge's.
 - [ ] **A2 Lay on Hands' straight line can be dragged anywhere.** Its Setup: "You Advance 5 squares in a straight line toward the target": use the Charge's straight-line tool (`move.mjs runCharge` / `chargeAims`).
 - [ ] **A3 The damage of a long explosion chain may be wrong** (his Image 1: 2d4!, the faces 4!, 4!, 3 and 4!, 4!, 4!, 4!, 3 add to 30, the card says 32, with "8 +", "3+3+3" and "3+3+3+3+3" beside the chains). To check first: a display bug in how the card prints each explosion, or a sum bug.
-- [ ] **A4 Prone from Unconscious asks when it ends** (unconscious Fail): it ends when the creature stands (Chapter 8), no question.
+- [x] **(v0.0.713: `down.mjs` applies Prone via `applyCondition("prone", [actor], null, originInfo(actor.uuid))` instead of `toggleStatusEffect`, so it uses Prone's own end with no prompt; t468; unconscious Rev 2)** **A4 Prone from Unconscious asks when it ends** (unconscious Fail): it ends when the creature stands (Chapter 8), no question.
 
 **B. Wrong or misleading state**
 - [ ] **B1 Dying Flare's card still reads "Roll"** after its damage was dealt (Grave Wisp 1 died in round 1): a dying creature's card doesn't update; it invites a second roll.
 - [ ] **B2 The damage dice post to the chat without waiting** for their animation.
-- [ ] **B3 Unconscious leaves the weapon "on you"** (unconscious Fail).
+- [x] **(v0.0.713: `down.mjs` sets `"system.dropped": true` along with `"system.wielded": false` when Unconscious drops held weapons; t468; unconscious Rev 2)** **B3 Unconscious leaves the weapon "on you"** (unconscious Fail).
 - [ ] **B4 Pathfinding** (his Image 2, Kaela's drag between two DEAD tokens): the reading "8 sq (+8)" for about 5 squares, and the highlighted squares don't follow the drawn line through the 2-square gap. Likely the dead creatures' squares block or cost more; a dead creature occupies no square for movement. To confirm.
-- [ ] **B5 `game.twod12.leadCheck is not a function`** (routine-check Fail; Routine passed): `module/leadcheck.mjs` exports `openLeadCheck` but no file imports it, so the console call was never set up.
+- [x] **(v0.0.713: `twod12.mjs` exposes `game.twod12.leadCheck` calling `leadcheck.mjs` `openLeadCheck`; t468; routine-check Rev 2)** **B5 `game.twod12.leadCheck is not a function`** (routine-check Fail; Routine passed): `module/leadcheck.mjs` exports `openLeadCheck` but no file imports it, so the console call was never set up.
 - [ ] **B6 "ActiveEffect TupOH1Y4a5KTNWra does not exist"** in a clock check on Durgan (rough-rest Fail's console): code reads an effect already deleted.
 - [ ] **B7 The hotbar moved out of frame** (hotbar Fail; console: ResizeObserver loop warnings).
 
 **C. Broken looks**
 - [ ] **C1 The chat card breaks with many explosions** (his Image 1): the chains don't wrap, so the label column shrinks to one letter ("Dagger" written down the side). A minimum label width and the chain wrapping in its own cell.
-- [ ] **C2 The Take the Opening HUD card reads "Your roll: Arms +2Take the OpeningDirty Fighting"**: labels pasted together.
+- [x] **(v0.0.713: `actioncard.mjs` joins the Modifier and chips in "Your roll" with `.st-dot` middots, and `items-dialogs.css` raises `.st-l > .st-roll` specificity over `.st-l > span` so inline-flex spacing applies; t468; hud-your-roll-sep)** **C2 The Take the Opening HUD card reads "Your roll: Arms +2Take the OpeningDirty Fighting"**: labels pasted together.
 - [ ] **C3 The "+" of the calculation animation shows too early when a die explodes.**
 - [ ] **C4 Unconscious hides the map from its player.** Lucas: "Either we do a cool effect that still allows the player to see around (suggested) or just dont mess with it." Claude's pick: his suggestion, a dim, desaturated view with a vignette.
 
 **D. Convenience**
 - [ ] **D1 The trigger callouts could show above the Situational HUD.**
 - [ ] **D2 A sign that the target is immune to your Demoralize** (and later Actions like it: "you can't use it on that creature again this encounter"), likely in the HUD's target tab. Foundry already knows it (the roll window warns).
-- [ ] **D3 Skills in alphabetical order.**
+- [x] **(v0.0.713: `TWOD12.skills` sorted alphabetically in `config.mjs`; t468; skills-alpha)** **D3 Skills in alphabetical order.**
 - [ ] **D4 Dirty Fighting isn't visibly logged** in the Encounter Report (the review couldn't tell whether it was used).
 
 **E. A mockup first (Fable, medium; its limit resets 2026-12-09)**

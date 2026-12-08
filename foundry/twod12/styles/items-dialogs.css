@@ -1222,11 +1222,11 @@
   padding-top: 5px;
   border-top: 1px solid var(--ui-hairline);
 }
-.twod12-type .twod12.acard.d2.st .st-roll {
+.twod12-type .twod12.acard.d2.st .st-l > .st-roll {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 2px 5px;
 }
 .twod12-type .twod12.acard.d2.st .st-m {
   font-weight: 700;

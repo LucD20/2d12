@@ -36,14 +36,20 @@ const weaponTraits = sortObj({ barehanded: "Barehanded", firearm: "Firearm", lig
 
 export const TWOD12 = {
   attributes: { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
-  // v0.0.655 (the sheets pass, Assess; book, Chapter 11, The Skills): the twelve skills, each with its two Attributes (the book's order)
+  // v0.0.655 (the sheets pass, Assess; book, Chapter 11, The Skills); v0.0.713 (D3): sorted alphabetically
   skills: {
-    athletics: { label: "Athletics", attrs: ["body", "instinct"] }, survival: { label: "Survival", attrs: ["body", "instinct"] },
-    craft: { label: "Craft", attrs: ["mind", "body"] }, medicine: { label: "Medicine", attrs: ["mind", "body"] },
-    intimidation: { label: "Intimidation", attrs: ["appeal", "body"] }, performance: { label: "Performance", attrs: ["appeal", "body"] },
-    perception: { label: "Perception", attrs: ["mind", "instinct"] }, arcana: { label: "Arcana", attrs: ["mind", "instinct"] },
-    religion: { label: "Religion", attrs: ["mind", "appeal"] }, persuasion: { label: "Persuasion", attrs: ["mind", "appeal"] },
-    insight: { label: "Insight", attrs: ["instinct", "appeal"] }, stealth: { label: "Stealth", attrs: ["instinct", "appeal"] }
+    arcana: { label: "Arcana", attrs: ["mind", "instinct"] },
+    athletics: { label: "Athletics", attrs: ["body", "instinct"] },
+    craft: { label: "Craft", attrs: ["mind", "body"] },
+    insight: { label: "Insight", attrs: ["instinct", "appeal"] },
+    intimidation: { label: "Intimidation", attrs: ["appeal", "body"] },
+    medicine: { label: "Medicine", attrs: ["mind", "body"] },
+    perception: { label: "Perception", attrs: ["mind", "instinct"] },
+    performance: { label: "Performance", attrs: ["appeal", "body"] },
+    persuasion: { label: "Persuasion", attrs: ["mind", "appeal"] },
+    religion: { label: "Religion", attrs: ["mind", "appeal"] },
+    stealth: { label: "Stealth", attrs: ["instinct", "appeal"] },
+    survival: { label: "Survival", attrs: ["body", "instinct"] }
   },
   actionTraits,
   weaponTraits,

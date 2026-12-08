@@ -174,8 +174,9 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
       const { src, chips } = rollStripSources(actor, item);
       const out = unloadedWeapon(actor, item);
       if (out) chips.push({ kind: "bane", label: "Unloaded", applies: true, why: `${out.name} must be reloaded first (Reload, 1 AP)` });
+      const dot = `<span class="st-dot" aria-hidden="true">&middot;</span>`;
       const word = c => { const bad = ["bane", "doom", "enf", "flat"].includes(c.kind); return `<span class="st-rc ${bad ? "b" : "g"}${c.applies ? "" : " na"}">${esc(c.label)}</span>`; };
-      live = `<div class="st-live"><div class="st-l"><b>Your roll</b><span class="st-roll"><span class="st-m">${esc(modText(src.chip, src.mod))}</span>${chips.map(word).join("")}${oneBtn}</span></div></div>`;
+      live = `<div class="st-live"><div class="st-l"><b>Your roll</b><span class="st-roll">${[`<span class="st-m">${esc(modText(src.chip, src.mod))}</span>`, ...chips.map(word)].join(dot)}${oneBtn}</span></div></div>`;
     } catch (e) { console.warn("twod12 | Your roll", e); }
   }
   if (!live && oneBtn) live = `<div class="st-live st-only">${oneBtn}</div>`;

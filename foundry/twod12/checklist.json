@@ -17,6 +17,14 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "skills-alpha",
+     "v": "v0.0.713",
+     "title": "Skills sorted alphabetically",
+     "do": "Open **Sylwen (level 1)**'s sheet to the Skills tab, and open New character → Skills.",
+     "expect": "The twelve skills are listed in alphabetical order (Arcana through Survival).",
+     "rev": 1
+    },
+    {
      "id": "folk-gold",
      "v": "v0.0.703",
      "title": "Stone Blood, Light Step and Never the Same Way Twice run",
@@ -40,6 +48,19 @@
    ]
   },
   {
+   "name": "The HUD",
+   "items": [
+    {
+     "id": "hud-your-roll-sep",
+     "v": "v0.0.713",
+     "title": "Action card \"Your roll\" separates labels",
+     "do": "Select **Tobin (level 1)** (the second Tobin with Take the Opening) and click **Take the Opening** on the HUD to open its card.",
+     "expect": "The \"Your roll\" line separates Arms +2, Take the Opening, and Dirty Fighting with middots and spacing instead of pasting them together.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Starting a combat",
    "items": [
     {
@@ -57,11 +78,11 @@
    "items": [
     {
      "id": "routine-check",
-     "v": "v0.0.702",
+     "v": "v0.0.713",
      "title": "Routine (Tier 2) and the Lead Check",
      "do": "**Sylwen (level 1)** rolls a Survival check at a DC her 11 + total meets, then at one it doesn't. As GM, type `game.twod12.leadCheck()` in the console and ask for a Perception Lead Check, then a Group Check.",
-     "expect": "A Routine button shows only when 11 + her total meets the DC (and she isn't Doomed) and gives Tier 2 without a roll. The Lead / Group Check window names the PC with the highest total and posts a clickable check card in the system's style.",
-     "rev": 1
+     "expect": "A Routine button shows only when 11 + her total meets the DC (and she isn't Doomed) and gives Tier 2 without a roll. `game.twod12.leadCheck()` opens the Lead / Group Check window, names the PC with the highest total, and posts a clickable check card in the system's style.",
+     "rev": 2
     }
    ]
   },
@@ -78,11 +99,11 @@
     },
     {
      "id": "unconscious",
-     "v": "v0.0.702",
+     "v": "v0.0.713",
      "title": "Going Unconscious drops Prone and the weapons",
-     "do": "Give **Tobin (level 1)** Nonlethal damage to half his Health Pool; then advance the world time by 2 hours.",
-     "expect": "Unconscious adds Prone and unequips the Dagger, with a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.",
-     "rev": 1
+     "do": "Give **Tobin (level 1)** Nonlethal damage to half his Health Pool (while wielding his Dagger); then advance the world time by 2 hours.",
+     "expect": "Unconscious applies Prone immediately without asking when Prone ends, drops the Dagger to the ground (\"Dropped\", not \"On you\"), and posts a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.",
+     "rev": 2
     }
    ]
   },

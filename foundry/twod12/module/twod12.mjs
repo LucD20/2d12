@@ -201,7 +201,8 @@ Hooks.once("init", () => {
     newCharacter: () => import("./createwin.mjs").then(m => m.openCreateWindow()),   // v0.0.664: the character creation window
     exhausted: (delta = 1, actor = canvas.tokens?.controlled[0]?.actor ?? game.user.character) => bumpExhausted(actor, Number(delta) || 0),
     trace: (tag, data) => import("./trace.mjs").then(m => m.trace(tag, data)),
-    debugSnapshot: opts => import("./trace.mjs").then(m => m.debugSnapshot(opts))
+    debugSnapshot: opts => import("./trace.mjs").then(m => m.debugSnapshot(opts)),
+    leadCheck: () => import("./leadcheck.mjs").then(m => m.openLeadCheck())
   };
   for (const g of GROUPS)
     game.settings.register("twod12", `group_${g.key}`, {

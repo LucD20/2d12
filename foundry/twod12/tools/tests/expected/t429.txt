@@ -12,7 +12,7 @@ Hurts: Resist 3 Psychic, Weak 3 Holy, Immune Cold | none: no Resistance, Weaknes
 Weak spot: Body DC 10
 --- the stat block, the book and Foundry
 Assess: Survival DC 13, Religion DC 16, with Mind or Instinct | Common knowledge: Orcs fight harder once they bleed. || Assess: Mind or Instinct, DC 13
-skills: Athletics B/I, Survival B/I, Craft M/B, Medicine M/B, Intimidation A/B, Performance A/B, Perception M/I, Arcana M/I, Religion M/A, Persuasion M/A, Insight I/A, Stealth I/A
+skills: Arcana M/I, Athletics B/I, Craft M/B, Insight I/A, Intimidation A/B, Medicine M/B, Perception M/I, Performance A/B, Persuasion M/A, Religion M/A, Stealth I/A, Survival B/I
 book card: At-will instinct/mind/subtle Assess DC No effect. / You learn one group of your choice. / You learn two groups of your choice.
 Foundry: assess instinct/mind/subtle | groups: utility utility
 Chapter 6 shows it: true | Quick Study's box gone: true

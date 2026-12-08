@@ -196,10 +196,13 @@ export function registerDownHooks() {
     if (!game.user.isActiveGM || actor?.documentName !== "Actor" || effect.getFlag?.(F, "rider") === "down") return;
     if (h === "createActiveEffect" && effect.statuses?.has?.("unconscious")) {
       try {
-        if (!actor.statuses?.has?.("prone")) await actor.toggleStatusEffect("prone", { active: true });
+        if (!actor.statuses?.has?.("prone")) {
+          const { applyCondition, originInfo } = await import("./effects.mjs");
+          await applyCondition("prone", [actor], null, originInfo(actor.uuid));
+        }
         const held = (actor.itemTypes?.weapon ?? []).filter(w => w.system?.wielded && w.getFlag?.(F, "basic") !== "fists" && !(w.system?.traits?.has?.("barehanded") && String(w.name ?? "").trim().toLowerCase() === "fists"));
         if (held.length) {
-          await actor.updateEmbeddedDocuments("Item", held.map(w => ({ _id: w.id, "system.wielded": false, "system.hand": "" })));
+          await actor.updateEmbeddedDocuments("Item", held.map(w => ({ _id: w.id, "system.wielded": false, "system.dropped": true, "system.hand": "" })));
           const { sysLine } = await import("./sysmsg.mjs");
           await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-person-falling", `<b>${esc(actor.name)}</b> falls Unconscious (Prone) and drops ${held.map(w => `<b>${esc(w.name)}</b>`).join(", ")}.`) });
         }
