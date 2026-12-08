@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>2d12 · Playtest 29 Mockups (E1, E2, E3)</title>
+<style>
+  /* 2d12 Direction 3 — Rich Illuminated Fantasy tokens (from styles/tokens.css) */
+  .theme-dark {
+    --ui-bg: #16110e;
+    --ui-panel: #1f1813;
+    --ui-panel-2: #282019;
+    --ui-band: #32271e;
+    --ui-hover: rgba(239, 230, 213, 0.06);
+    --ui-border: #56432c;
+    --ui-hairline: rgba(168, 133, 64, 0.28);
+    --ui-rule-gold: #a88540;
+    --ui-rule-inner: rgba(168, 133, 64, 0.24);
+    --ui-ink: #efe6d5;
+    --ui-mute: #b8a589;
+    --ui-faint: #98866c;
+    --ui-gold: #d1ad62;
+    --ui-ok-ink: #8fd1a8;
+    --ui-warn-ink: #e8c391;
+    --ui-btn-primary-bg: #7d5b1f;
+    --ui-btn-primary-hover: #916a24;
+    --ui-btn-primary-ink: #f5ecd8;
+    --ui-btn-secondary-bg: #32271e;
+    --ui-btn-secondary-hover: #3f3126;
+    --ui-btn-secondary-border: #665036;
+    --ui-btn-danger-bg: #8c332d;
+    --ui-ap: #3b6396;
+    --ui-ap-ink: #9ebee8;
+    --ui-pip-empty-bg: #130e0b;
+    --ui-pip-empty-border: #8a7558;
+    --ui-strike-bg: #b55447;
+    --ui-vig: #9e423c;
+    --ui-vig-ink: #e0968f;
+    --ui-res: #5976a8;
+    --ui-res-ink: #b2c8ed;
+    --ui-t1-bg: #9a5d1c;
+    --ui-t2-bg: #21634a;
+    --ui-t3-bg: #275585;
+    --ui-crit-bg: #85611a;
+    --ui-rk-minion: #4d545c;
+    --ui-rk-grunt: #4b5a26;
+    --ui-rk-standard: #75271b;
+    --ui-rk-elite: #523466;
+    --canvas-bg: radial-gradient(circle at 50% 40%, #24211e 0%, #141210 100%);
+  }
+  .theme-light {
+    --ui-bg: #ebe2d2;
+    --ui-panel: #f7f1e6;
+    --ui-panel-2: #efe7d8;
+    --ui-band: #e4d8c3;
+    --ui-hover: rgba(45, 32, 18, 0.06);
+    --ui-border: #b8a382;
+    --ui-hairline: rgba(122, 92, 38, 0.25);
+    --ui-rule-gold: #8c6b2a;
+    --ui-rule-inner: rgba(140, 107, 42, 0.22);
+    --ui-ink: #241a10;
+    --ui-mute: #5c4b37;
+    --ui-faint: #7a6852;
+    --ui-gold: #87631b;
+    --ui-ok-ink: #1e6b40;
+    --ui-warn-ink: #8f5610;
+    --ui-btn-primary-bg: #7d5b1f;
+    --ui-btn-primary-hover: #916a24;
+    --ui-btn-primary-ink: #f9f4ea;
+    --ui-btn-secondary-bg: #e7dcc8;
+    --ui-btn-secondary-hover: #dcd0b8;
+    --ui-btn-secondary-border: #b59d79;
+    --ui-btn-danger-bg: #9e3832;
+    --ui-ap: #2e5585;
+    --ui-ap-ink: #22446e;
+    --ui-pip-empty-bg: #dfd3be;
+    --ui-pip-empty-border: #968062;
+    --ui-strike-bg: #a8483c;
+    --ui-vig: #9e423c;
+    --ui-vig-ink: #8c2e28;
+    --ui-res: #3c5b8c;
+    --ui-res-ink: #2c4a78;
+    --ui-t1-bg: #a3621c;
+    --ui-t2-bg: #1f694c;
+    --ui-t3-bg: #255485;
+    --ui-crit-bg: #8a6419;
+    --ui-rk-minion: #5a626b;
+    --ui-rk-grunt: #526329;
+    --ui-rk-standard: #852f22;
+    --ui-rk-elite: #5c3a73;
+    --canvas-bg: radial-gradient(circle at 50% 40%, #3a342e 0%, #221e1a 100%);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ui-bg);
+    color: var(--ui-ink);
+    font: 14px/1.45 "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .serif { font-family: "Source Serif 4", Georgia, "Palatino Linotype", serif; }
+
+  /* Top Navigation Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 18px;
+    background: var(--ui-panel);
+    border-bottom: 2px solid var(--ui-rule-gold);
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand h1 { margin: 0; font: 700 17px/1.2 "Source Serif 4", Georgia, serif; color: var(--ui-gold); letter-spacing: 0.02em; }
+  .brand span { font-size: 12px; color: var(--ui-mute); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    border: 1px solid var(--ui-border);
+    background: var(--ui-btn-secondary-bg);
+    color: var(--ui-ink);
+    padding: 6px 12px;
+    border-radius: 3px;
+    font: 600 13px/1.2 inherit;
+    cursor: pointer;
+  }
+  .tab:hover { background: var(--ui-btn-secondary-hover); border-color: var(--ui-rule-gold); }
+  .tab.active {
+    background: var(--ui-btn-primary-bg);
+    color: var(--ui-btn-primary-ink);
+    border-color: var(--ui-rule-gold);
+  }
+  .theme-btn {
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel-2);
+    color: var(--ui-mute);
+    padding: 5px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .theme-btn:hover { color: var(--ui-ink); border-color: var(--ui-rule-gold); }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 18px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .intro {
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-border);
+    border-left: 3px solid var(--ui-rule-gold);
+    border-radius: 3px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+  .intro h2 { margin: 0 0 4px; font: 700 18px/1.2 "Source Serif 4", Georgia, serif; color: var(--ui-gold); }
+  .intro p { margin: 0; color: var(--ui-mute); font-size: 13px; }
+
+  .opt-card {
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-border);
+    border-top: 2px solid var(--ui-rule-gold);
+    border-radius: 3px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .opt-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--ui-panel-2);
+    border-bottom: 1px solid var(--ui-hairline);
+  }
+  .opt-title { display: flex; align-items: center; gap: 8px; }
+  .opt-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: var(--ui-btn-primary-bg);
+    color: var(--ui-btn-primary-ink);
+  }
+  .opt-badge.rec { background: var(--ui-t2-bg); }
+  .opt-title h3 { margin: 0; font: 700 15px/1.2 "Source Serif 4", Georgia, serif; }
+  .opt-note { font-size: 12px; color: var(--ui-mute); }
+  .opt-body { padding: 14px; }
+  .pros-cons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ui-hairline);
+    font-size: 12px;
+    color: var(--ui-mute);
+  }
+  .pros-cons b { color: var(--ui-ink); }
+
+  /* ==================== E1: INITIATIVE CAROUSEL ==================== */
+  .canvas-stage {
+    background: var(--canvas-bg);
+    border: 1px solid var(--ui-border);
+    border-radius: 3px;
+    padding: 14px 14px 18px;
+    position: relative;
+    overflow-x: auto;
+  }
+  .stage-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #98866c;
+    margin-bottom: 8px;
+  }
+  .strip-row {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 6px;
+    min-width: max-content;
+  }
+  .tp {
+    width: 92px;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-border);
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 6px;
+    position: relative;
+    flex: none;
+  }
+  .tp.act {
+    width: 128px;
+    border-color: var(--ui-rule-gold);
+    box-shadow: 0 0 0 1px var(--ui-rule-gold), 0 4px 14px rgba(0,0,0,0.45);
+    background: var(--ui-panel-2);
+  }
+  .tp.acted { opacity: 0.62; }
+  .tp-band {
+    width: 100%;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 2px 4px;
+    background: var(--ui-band);
+    color: var(--ui-mute);
+    border-bottom: 1px solid var(--ui-hairline);
+  }
+  .tp.ally .tp-band { border-top: 2px solid #4d8a5c; color: var(--ui-ok-ink); }
+  .tp.foe .tp-band { border-top: 2px solid #a8483c; color: var(--ui-vig-ink); }
+  .tp.act .tp-band { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-top: 0; }
+  .tp-por {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    margin: 6px 0 4px;
+    background: var(--ui-band);
+    border: 2px solid var(--ui-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 15px "Source Serif 4", Georgia, serif;
+    color: var(--ui-gold);
+    position: relative;
+  }
+  .tp.act .tp-por { border-color: var(--ui-rule-gold); width: 48px; height: 48px; }
+  .tp-seal {
+    position: absolute;
+    right: -5px;
+    bottom: -3px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-rule-gold);
+    color: var(--ui-gold);
+    font: 700 10px/14px inherit;
+    min-width: 18px;
+    height: 16px;
+    text-align: center;
+    border-radius: 2px;
+    padding: 0 3px;
+  }
+  .tp-name {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+    padding: 0 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .tp-pips {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 4px;
+  }
+  .pip { width: 8px; height: 8px; border-radius: 1px; background: var(--ui-ap); border: 1px solid var(--ui-ap-ink); }
+  .pip.off { background: var(--ui-pip-empty-bg); border-color: var(--ui-pip-empty-border); }
+  .pip.sl { width: 2px; height: 9px; background: var(--ui-strike-bg); border: 0; transform: skewX(-18deg); }
+  .tp-ctrl-row {
+    display: flex;
+    gap: 3px;
+    margin-top: 6px;
+    padding: 0 5px;
+    width: 100%;
+  }
+  .mini-btn {
+    flex: 1;
+    border: 1px solid var(--ui-btn-secondary-border);
+    background: var(--ui-btn-secondary-bg);
+    color: var(--ui-ink);
+    font: 600 10.5px/1.2 inherit;
+    padding: 3px 5px;
+    border-radius: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mini-btn:hover { background: var(--ui-btn-secondary-hover); border-color: var(--ui-rule-gold); }
+  .mini-btn.pri { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-rule-gold); }
+  .mini-btn.pri:hover { background: var(--ui-btn-primary-hover); }
+  .mini-btn.danger { background: var(--ui-btn-danger-bg); color: #f5ecd8; border-color: transparent; }
+
+  /* Bookend cards */
+  .bookend {
+    width: 58px;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-rule-gold);
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 4px;
+    flex: none;
+  }
+  .bookend-rnd {
+    text-align: center;
+    line-height: 1.05;
+  }
+  .bookend-rnd small { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ui-mute); }
+  .bookend-rnd b { font: 700 18px/1.1 "Source Serif 4", Georgia, serif; color: var(--ui-gold); }
+  .bookend-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    width: 100%;
+  }
+  .ic-btn {
+    border: 1px solid var(--ui-btn-secondary-border);
+    background: var(--ui-btn-secondary-bg);
+    color: var(--ui-ink);
+    font-size: 11px;
+    height: 22px;
+    border-radius: 2px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .ic-btn:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+  .ic-btn.wide { grid-column: span 2; font-size: 10px; font-weight: 700; gap: 3px; }
+  .ic-btn.pri { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-rule-gold); }
+
+  /* HUD Momentum pill preview */
+  .hud-pill-preview {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-border);
+    border-top: 2px solid var(--ui-rule-gold);
+    border-radius: 3px;
+    font-size: 12px;
+  }
+  .mom-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 2px;
+    background: var(--ui-panel-2);
+    border: 1px solid var(--ui-rule-gold);
+    color: var(--ui-gold);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mom-dots { display: inline-flex; gap: 3px; }
+  .mom-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ui-rule-gold); background: transparent; }
+  .mom-dot.on { background: var(--ui-gold); }
+
+  /* ==================== E2: SOUNDBOARD ==================== */
+  .sfx-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .sfx-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--ui-panel-2);
+    border: 1px solid var(--ui-border);
+    border-radius: 3px;
+    color: var(--ui-ink);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 120ms, background 120ms;
+  }
+  .sfx-btn:hover { border-color: var(--ui-rule-gold); background: var(--ui-band); }
+  .sfx-btn.playing { border-color: var(--ui-gold); box-shadow: 0 0 0 1px var(--ui-gold); }
+  .sfx-btn .lbl { font-weight: 700; font-size: 13px; display: block; }
+  .sfx-btn .sub { font-size: 11.5px; color: var(--ui-mute); display: block; }
+  .sfx-play {
+    flex: none;
+    padding: 4px 8px;
+    border-radius: 2px;
+    background: var(--ui-btn-primary-bg);
+    color: var(--ui-btn-primary-ink);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .sfx-demo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 9px 12px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-hairline);
+    border-radius: 3px;
+  }
+  .demo-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .dchip {
+    padding: 2px 7px;
+    border-radius: 2px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel);
+    font-size: 12px;
+    font-weight: 700;
+    transition: transform 90ms, border-color 90ms, background 90ms;
+  }
+  .dchip.lit {
+    transform: scale(1.14);
+    border-color: var(--ui-gold);
+    background: var(--ui-btn-primary-bg);
+    color: var(--ui-btn-primary-ink);
+  }
+  .removed-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .pill-off {
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    background: var(--ui-panel-2);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-faint);
+    text-decoration: line-through;
+  }
+  .pill-on {
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    background: var(--ui-panel-2);
+    border: 1px solid var(--ui-ok-ink);
+    color: var(--ui-ok-ink);
+  }
+
+  /* ==================== E3: ENCOUNTER BUILDER ==================== */
+  .eb-win {
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-rule-gold);
+    border-radius: 4px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    overflow: hidden;
+  }
+  .eb-win.w-wide { max-width: 680px; }
+  .eb-win.w-narrow { max-width: 460px; }
+  .eb-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    background: var(--ui-bg);
+    border-bottom: 1px solid var(--ui-rule-gold);
+    font: 700 13px "Source Serif 4", Georgia, serif;
+    color: var(--ui-gold);
+  }
+  .eb-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--ui-panel-2);
+    border-bottom: 1px solid var(--ui-hairline);
+  }
+  .eb-score-block { display: flex; align-items: baseline; gap: 10px; }
+  .eb-score-num { font: 700 28px/1 "Source Serif 4", Georgia, serif; color: var(--ui-gold); }
+  .band-pill {
+    padding: 3px 9px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #f5ecd8;
+  }
+  .band-easy { background: var(--ui-t2-bg); }
+  .band-normal { background: var(--ui-t3-bg); }
+  .band-hard { background: var(--ui-t1-bg); }
+  .band-deadly { background: var(--ui-btn-danger-bg); }
+  .eb-meter-wrap { padding: 8px 14px 10px; background: var(--ui-panel-2); border-bottom: 1px solid var(--ui-hairline); }
+  .eb-meter {
+    height: 7px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--ui-t2-bg) 0% 25%, var(--ui-t3-bg) 25% 52%, var(--ui-t1-bg) 52% 76%, var(--ui-btn-danger-bg) 76% 100%);
+    position: relative;
+  }
+  .eb-needle {
+    position: absolute;
+    top: -4px;
+    width: 4px;
+    height: 15px;
+    background: var(--ui-ink);
+    border: 1px solid var(--ui-bg);
+    border-radius: 1px;
+    transform: translateX(-50%);
+    transition: left 180ms ease;
+  }
+  .eb-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    font-size: 10.5px;
+    color: var(--ui-faint);
+  }
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--ui-border);
+    border-radius: 2px;
+    background: var(--ui-bg);
+  }
+  .stepper button {
+    border: 0;
+    background: transparent;
+    color: var(--ui-ink);
+    width: 24px;
+    height: 24px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .stepper button:hover { background: var(--ui-hover); color: var(--ui-gold); }
+  .stepper b { min-width: 24px; text-align: center; font-size: 13px; }
+
+  .eb-cols {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 0;
+  }
+  @media (max-width: 620px) { .eb-cols { grid-template-columns: 1fr; } }
+  .eb-col { padding: 12px 14px; }
+  .eb-col + .eb-col { border-left: 1px solid var(--ui-hairline); background: color-mix(in srgb, var(--ui-panel-2) 45%, transparent); }
+  .eb-col h4 {
+    margin: 0 0 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ui-mute);
+  }
+  .eb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--ui-hairline);
+    border-left: 3px solid var(--ui-rk-standard);
+    border-radius: 2px;
+    background: var(--ui-panel-2);
+    margin-bottom: 6px;
+  }
+  .eb-row.rk-minion { border-left-color: var(--ui-rk-minion); }
+  .eb-row.rk-grunt { border-left-color: var(--ui-rk-grunt); }
+  .eb-row.rk-standard { border-left-color: var(--ui-rk-standard); }
+  .eb-row.rk-elite { border-left-color: var(--ui-rk-elite); }
+  .eb-row-info b { font-size: 13px; display: block; }
+  .eb-row-info small { font-size: 11px; color: var(--ui-mute); }
+
+  .rank-pills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .rk-btn {
+    border: 1px solid var(--ui-border);
+    border-left: 3px solid var(--ui-rk-standard);
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    padding: 5px 7px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+  }
+  .rk-btn:hover { border-color: var(--ui-rule-gold); background: var(--ui-band); }
+  .rk-btn.m { border-left-color: var(--ui-rk-minion); }
+  .rk-btn.g { border-left-color: var(--ui-rk-grunt); }
+  .rk-btn.s { border-left-color: var(--ui-rk-standard); }
+  .rk-btn.e { border-left-color: var(--ui-rk-elite); }
+
+  .npc-list { display: flex; flex-direction: column; gap: 4px; }
+  .npc-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 7px;
+    border-radius: 2px;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-hairline);
+    font-size: 12px;
+  }
+  .npc-item button {
+    border: 1px solid var(--ui-btn-secondary-border);
+    background: var(--ui-btn-secondary-bg);
+    color: var(--ui-gold);
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .npc-item button:hover { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+
+  .eb-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: var(--ui-panel-2);
+    border-top: 1px solid var(--ui-hairline);
+    font-size: 12px;
+    color: var(--ui-mute);
+  }
+  .whatif-strip {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    background: var(--ui-bg);
+    border-top: 1px solid var(--ui-hairline);
+    font-size: 11.5px;
+  }
+  .wi-chip {
+    padding: 3px 8px;
+    border-radius: 2px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel);
+    color: var(--ui-mute);
+  }
+  .wi-chip.cur { border-color: var(--ui-rule-gold); color: var(--ui-ink); font-weight: 700; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>2d12 · Playtest 29 Mockups</h1>
+      <span>E1 Initiative Strip · E2 Damage Ticks · E3 Encounter Builder</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="e1">E1 · Initiative Strip</button>
+      <button class="tab" data-tab="e2">E2 · Damage Sounds</button>
+      <button class="tab" data-tab="e3">E3 · Encounter Builder</button>
+    </nav>
+    <button class="theme-btn" id="themeToggle">Switch to Light</button>
+  </header>
+
+  <main>
+    <!-- ==================== E1: INITIATIVE STRIP ==================== -->
+    <section id="sec-e1" class="section active">
+      <div class="intro">
+        <h2>E1 · Remove the Top Bar Above the Initiative Strip</h2>
+        <p>Goal: delete the 34px <code>.tc-head</code> bar (<code>Round X · Momentum</code>, Prev/Undo/End move/Next/End) to reclaim top canvas height. Put Round, Next, Prev, and Undo into/beside the turn cards, and show Momentum elsewhere.</p>
+      </div>
+
+      <!-- Option A -->
+      <article class="opt-card">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="opt-badge rec">Option A · Recommended</span>
+            <h3>Round Bookend Card + Active Card Controls + HUD Momentum Pill</h3>
+          </div>
+          <span class="opt-note">Saves ~36px height · Zero extra chrome above strip</span>
+        </div>
+        <div class="opt-body">
+          <div class="canvas-stage">
+            <div class="stage-label">Top of Canvas (single row, same height as creature cards)</div>
+            <div class="strip-row">
+              <div class="bookend" title="GM Round & Combat Controls">
+                <div class="bookend-rnd"><small>Round</small><b>2</b></div>
+                <div class="bookend-btns">
+                  <button class="ic-btn" title="Previous turn">◀</button>
+                  <button class="ic-btn" title="Undo / Reset turn">↺</button>
+                  <button class="ic-btn wide" title="End encounter">⏻ End</button>
+                </div>
+              </div>
+              <div class="tp ally acted">
+                <div class="tp-band">Ally</div>
+                <div class="tp-por">AV<span class="tp-seal">19</span></div>
+                <div class="tp-name">Aveline</div>
+                <div class="tp-pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+              </div>
+              <div class="tp ally act">
+                <div class="tp-band">Acting</div>
+                <div class="tp-por">TB<span class="tp-seal">16</span></div>
+                <div class="tp-name">Tobin</div>
+                <div class="tp-pips"><span class="pip"></span><span class="pip"></span><span class="pip off"></span><span class="pip off"></span><span class="pip sl"></span></div>
+                <div class="tp-ctrl-row">
+                  <button class="mini-btn" title="Swap initiative (1 AP)">⇄ Swap</button>
+                  <button class="mini-btn pri" title="End turn">Next ▶</button>
+                </div>
+              </div>
+              <div class="tp foe">
+                <div class="tp-band">Foe</div>
+                <div class="tp-por">OW<span class="tp-seal">14</span></div>
+                <div class="tp-name">Orc Warrior</div>
+                <div class="tp-pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+              </div>
+              <div class="tp ally">
+                <div class="tp-band">Ally</div>
+                <div class="tp-por">KL<span class="tp-seal">11</span></div>
+                <div class="tp-name">Kaela</div>
+                <div class="tp-pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="hud-pill-preview">
+            <span style="color:var(--ui-mute)">Momentum lives as a persistent pill above the bottom HUD (visible in &amp; out of combat; GM left-click +1 / right-click −1):</span>
+            <span class="mom-chip" id="momDemo" title="Click to cycle Momentum">
+              Momentum <span id="momVal">2</span>
+              <span class="mom-dots" id="momDots">
+                <span class="mom-dot on"></span><span class="mom-dot on"></span><span class="mom-dot"></span><span class="mom-dot"></span>
+              </span>
+            </span>
+          </div>
+          <div class="pros-cons">
+            <span><b>Pros:</b> Reclaims full 36px top bar; Next Turn is right where your eyes already are (on the acting portrait); Momentum stays visible between encounters.</span>
+            <span><b>Cons:</b> Active card is slightly wider (128px) to hold Swap + Next side by side.</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Option B -->
+      <article class="opt-card">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="opt-badge">Option B</span>
+            <h3>All Turn Controls Inside the Active Card + Slim Round Tag</h3>
+          </div>
+          <span class="opt-note">Most compact horizontally · Active card holds ◀ ↺ ▶</span>
+        </div>
+        <div class="opt-body">
+          <div class="canvas-stage">
+            <div class="stage-label">Top of Canvas (no bookend; active card carries Prev / Undo / Next)</div>
+            <div class="strip-row">
+              <div class="tp ally acted">
+                <div class="tp-band">Ally · R2</div>
+                <div class="tp-por">AV<span class="tp-seal">19</span></div>
+                <div class="tp-name">Aveline</div>
+                <div class="tp-pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+              </div>
+              <div class="tp ally act" style="width:146px">
+                <div class="tp-band">Round 2 · Acting</div>
+                <div class="tp-por">TB<span class="tp-seal">16</span></div>
+                <div class="tp-name">Tobin</div>
+                <div class="tp-pips"><span class="pip"></span><span class="pip"></span><span class="pip off"></span><span class="pip off"></span></div>
+                <div class="tp-ctrl-row">
+                  <button class="mini-btn" title="Previous turn" style="flex:0 0 24px">◀</button>
+                  <button class="mini-btn" title="Reset turn" style="flex:0 0 24px">↺</button>
+                  <button class="mini-btn pri">Next ▶</button>
+                </div>
+              </div>
+              <div class="tp foe">
+                <div class="tp-band">Foe</div>
+                <div class="tp-por">OW<span class="tp-seal">14</span></div>
+                <div class="tp-name">Orc Warrior</div>
+                <div class="tp-pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="pros-cons">
+            <span><b>Pros:</b> Zero extra cards on the strip; Round number is right on the Acting banner.</span>
+            <span><b>Cons:</b> Prev/Undo move horizontally every time the turn changes; Swap &amp; End Combat need a second row or Combat Tracker.</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Option C -->
+      <article class="opt-card">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="opt-badge">Option C</span>
+            <h3>Twin Wing Bookends (Left: Round + Mom + Prev/Undo · Right: Next + End)</h3>
+          </div>
+          <span class="opt-note">Fixed muscle-memory buttons · Creature cards untouched</span>
+        </div>
+        <div class="opt-body">
+          <div class="canvas-stage">
+            <div class="stage-label">Top of Canvas (bookends anchor left &amp; right; creature cards stay slim)</div>
+            <div class="strip-row">
+              <div class="bookend" style="width:66px">
+                <div class="bookend-rnd"><small>Round</small><b>2</b></div>
+                <div style="font-size:10px;color:var(--ui-gold);font-weight:700">Mom 2</div>
+                <div class="bookend-btns">
+                  <button class="ic-btn" title="Previous turn">◀</button>
+                  <button class="ic-btn" title="Reset turn">↺</button>
+                </div>
+              </div>
+              <div class="tp ally acted">
+                <div class="tp-band">Ally</div>
+                <div class="tp-por">AV<span class="tp-seal">19</span></div>
+                <div class="tp-name">Aveline</div>
+                <div class="tp-pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+              </div>
+              <div class="tp ally act" style="width:104px">
+                <div class="tp-band">Acting</div>
+                <div class="tp-por">TB<span class="tp-seal">16</span></div>
+                <div class="tp-name">Tobin</div>
+                <div class="tp-pips"><span class="pip"></span><span class="pip"></span><span class="pip off"></span><span class="pip off"></span></div>
+                <div class="tp-ctrl-row"><button class="mini-btn">⇄ Swap</button></div>
+              </div>
+              <div class="tp foe">
+                <div class="tp-band">Foe</div>
+                <div class="tp-por">OW<span class="tp-seal">14</span></div>
+                <div class="tp-name">Orc Warrior</div>
+                <div class="tp-pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+              </div>
+              <div class="bookend" style="width:66px">
+                <button class="ic-btn wide pri" style="height:36px">Next ▶</button>
+                <button class="ic-btn wide" title="End move">⚑ Move</button>
+                <button class="ic-btn wide" title="End encounter">⏻ End</button>
+              </div>
+            </div>
+          </div>
+          <div class="pros-cons">
+            <span><b>Pros:</b> Every button stays in one fixed spot regardless of whose turn it is; Momentum stays visible in the left wing.</span>
+            <span><b>Cons:</b> Uses 132px of horizontal width across the two bookends.</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== E2: SOUNDS ==================== -->
+    <section id="sec-e2" class="section">
+      <div class="intro">
+        <h2>E2 · Damage Sounds Like the Calculation Ticks (Live WebAudio Soundboard)</h2>
+        <p>Click any button below to hear the live WebAudio synthesis in your browser. All heavy hit/heal/forced-movement impact sounds are removed; dice sounds, animations, and calculation ticks stay. Also fixes the missing <code>sounds/dice.wav</code> path.</p>
+        <div class="removed-list">
+          <span class="pill-on">Keep: 3D Dice sounds</span>
+          <span class="pill-on">Keep: Roll &amp; Boon ticks</span>
+          <span class="pill-on">Keep: All animations</span>
+          <span class="pill-off">Remove: Weapon hit / slash / blunt</span>
+          <span class="pill-off">Remove: Heal chime</span>
+          <span class="pill-off">Remove: Forced movement whoosh</span>
+          <span class="pill-off">Remove: Heavy damage slam boom</span>
+        </div>
+      </div>
+
+      <!-- Reference -->
+      <article class="opt-card">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="opt-badge" style="background:var(--ui-band);color:var(--ui-gold)">Reference</span>
+            <h3>Current Calculation Ticks (from <code>rollaudio.mjs</code>)</h3>
+          </div>
+          <span class="opt-note">Your "sweet spot" baseline</span>
+        </div>
+        <div class="opt-body">
+          <div class="sfx-grid">
+            <button class="sfx-btn" onclick="playRef('boon',0,this)">
+              <div><span class="lbl">Boon Tick #1</span><span class="sub">rimClick · 1620 Hz · 25ms</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playRef('boon',2,this)">
+              <div><span class="lbl">Boon Tick #3</span><span class="sub">rimClick · 1960 Hz · 25ms</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playRef('detach',0,this)">
+              <div><span class="lbl">Die Detach Tick</span><span class="sub">rimClick · 1750 Hz · 25ms</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Sound Option A -->
+      <article class="opt-card">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="opt-badge rec">Option A · Recommended</span>
+            <h3>Crisp Tally Ticks (Same <code>rimClick</code> Family, Pitch-Stepped by Pool)</h3>
+          </div>
+          <span class="opt-note">Zero thuds · Direct sibling of the Boon ticks</span>
+        </div>
+        <div class="opt-body">
+          <div class="sfx-grid">
+            <button class="sfx-btn" onclick="playOpt('A','vigor',this)">
+              <div><span class="lbl">Vigor Die Tick</span><span class="sub">Warm dry click · 1380 Hz</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playOpt('A','resolve',this)">
+              <div><span class="lbl">Resolve Die Tick</span><span class="sub">Bright glass click · 2150 Hz</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playOpt('A','explode',this)">
+              <div><span class="lbl">Exploding Die Double-Tick</span><span class="sub">Crisp 1950 → 2450 Hz snap</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playOpt('A','total',this)">
+              <div><span class="lbl">Total Lock Tick</span><span class="sub">Clean double-click settle</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+          </div>
+          <div class="sfx-demo-bar">
+            <div class="demo-chips" id="demo-A">
+              <span class="dchip">8</span><span class="dchip">4!</span><span class="dchip">3</span><span class="dchip">4!</span><span class="dchip">4!</span><span class="dchip">3</span><span class="dchip" style="border-color:var(--ui-rule-gold)">= 23 Vigor</span>
+            </div>
+            <button class="tab active" onclick="runDemo('A')">▶ Play Full Tally Sequence</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Sound Option B -->
+      <article class="opt-card">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="opt-badge">Option B</span>
+            <h3>Soft Wood / Abacus Bead Clicks</h3>
+          </div>
+          <span class="opt-note">Tactile 10ms wooden pip · Very gentle</span>
+        </div>
+        <div class="opt-body">
+          <div class="sfx-grid">
+            <button class="sfx-btn" onclick="playOpt('B','vigor',this)">
+              <div><span class="lbl">Vigor Bead Click</span><span class="sub">Warm wood pip · 920 Hz</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playOpt('B','resolve',this)">
+              <div><span class="lbl">Resolve Bead Click</span><span class="sub">Higher wood pip · 1420 Hz</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playOpt('B','explode',this)">
+              <div><span class="lbl">Exploding Bead Flick</span><span class="sub">Quick rising pair</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playOpt('B','total',this)">
+              <div><span class="lbl">Total Settle</span><span class="sub">Two-tone wooden tap</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+          </div>
+          <div class="sfx-demo-bar">
+            <div class="demo-chips" id="demo-B">
+              <span class="dchip">8</span><span class="dchip">4!</span><span class="dchip">3</span><span class="dchip">4!</span><span class="dchip">4!</span><span class="dchip">3</span><span class="dchip" style="border-color:var(--ui-rule-gold)">= 23 Vigor</span>
+            </div>
+            <button class="tab active" onclick="runDemo('B')">▶ Play Full Tally Sequence</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Sound Option C -->
+      <article class="opt-card">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="opt-badge">Option C</span>
+            <h3>Clockwork Counter Ticks + Subtle Leather Tap on Final Total</h3>
+          </div>
+          <span class="opt-note">Crisp high ticks + faint low settle on total only</span>
+        </div>
+        <div class="opt-body">
+          <div class="sfx-grid">
+            <button class="sfx-btn" onclick="playOpt('C','vigor',this)">
+              <div><span class="lbl">Vigor Counter Tick</span><span class="sub">Tight 15ms click · 1850 Hz</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playOpt('C','resolve',this)">
+              <div><span class="lbl">Resolve Counter Tick</span><span class="sub">Tight 15ms click · 2550 Hz</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playOpt('C','explode',this)">
+              <div><span class="lbl">Exploding Ratchet</span><span class="sub">Fast triple-tick spark</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+            <button class="sfx-btn" onclick="playOpt('C','total',this)">
+              <div><span class="lbl">Soft Leather Settle</span><span class="sub">Gentle low tap (18% gain)</span></div>
+              <span class="sfx-play">▶ Play</span>
+            </button>
+          </div>
+          <div class="sfx-demo-bar">
+            <div class="demo-chips" id="demo-C">
+              <span class="dchip">8</span><span class="dchip">4!</span><span class="dchip">3</span><span class="dchip">4!</span><span class="dchip">4!</span><span class="dchip">3</span><span class="dchip" style="border-color:var(--ui-rule-gold)">= 23 Vigor</span>
+            </div>
+            <button class="tab active" onclick="runDemo('C')">▶ Play Full Tally Sequence</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== E3: ENCOUNTER BUILDER ==================== -->
+    <section id="sec-e3" class="section">
+      <div class="intro">
+        <h2>E3 · Encounter Builder Redesign (Interactive)</h2>
+        <p>All three options use the real Ch. 14 Encounter Score formula <code>(T² + Q) ÷ 2N²</code> with half-price Minions past <code>N</code>. Click the steppers and add buttons below to test how each layout feels live.</p>
+      </div>
+
+      <!-- Builder Option A -->
+      <article class="opt-card">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="opt-badge rec">Option A · Recommended</span>
+            <h3>Two-Column Ledger Studio (Roster Left · Quick-Add &amp; World NPCs Right)</h3>
+          </div>
+          <span class="opt-note">680px wide · Visual difficulty meter · Zero dropdown hunting</span>
+        </div>
+        <div class="opt-body">
+          <div class="eb-win w-wide" id="ebA"></div>
+          <div class="pros-cons">
+            <span><b>Pros:</b> One-click generic rank buttons + visible world NPCs; difficulty meter makes tuning instant; rank color strips match the NPC sheets.</span>
+            <span><b>Cons:</b> Wider window (680px) than the current 560px dialog.</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Builder Option B -->
+      <article class="opt-card">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="opt-badge">Option B</span>
+            <h3>Compact Single-Column Ledger</h3>
+          </div>
+          <span class="opt-note">460px wide · Sits neatly beside the Combat Tracker</span>
+        </div>
+        <div class="opt-body">
+          <div class="eb-win w-narrow" id="ebB"></div>
+          <div class="pros-cons">
+            <span><b>Pros:</b> Minimal screen footprint; fast vertical scan.</span>
+            <span><b>Cons:</b> World NPCs stay inside a dropdown instead of a one-click list.</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Builder Option C -->
+      <article class="opt-card">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="opt-badge">Option C</span>
+            <h3>Two-Column Ledger + Live Party-Size "What-If" Strip</h3>
+          </div>
+          <span class="opt-note">Shows 3 / 4 / 5 PC difficulty bands simultaneously</span>
+        </div>
+        <div class="opt-body">
+          <div class="eb-win w-wide" id="ebC"></div>
+          <div class="pros-cons">
+            <span><b>Pros:</b> Instantly see if a fight turns Deadly when one player is absent without clicking the stepper.</span>
+            <span><b>Cons:</b> Slightly taller footer strip.</span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+<script>
+  // ---- Tab & Theme Switching ----
+  document.querySelectorAll(".tab[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab[data-tab]").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("sec-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+  const htmlEl = document.documentElement;
+  const themeBtn = document.getElementById("themeToggle");
+  themeBtn.addEventListener("click", () => {
+    const dark = htmlEl.classList.toggle("theme-dark");
+    htmlEl.classList.toggle("theme-light", !dark);
+    themeBtn.textContent = dark ? "Switch to Light" : "Switch to Dark";
+  });
+
+  // ---- E1 Momentum demo ----
+  let mom = 2;
+  const momDemo = document.getElementById("momDemo");
+  if (momDemo) momDemo.addEventListener("click", () => {
+    mom = (mom + 1) % 5;
+    document.getElementById("momVal").textContent = mom;
+    document.getElementById("momDots").innerHTML = [0,1,2,3].map(i => `<span class="mom-dot${i < mom ? " on" : ""}"></span>`).join("");
+  });
+
+  // ---- E2 WebAudio Soundboard ----
+  let actx = null;
+  function ctx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!actx || actx.state === "closed") actx = new AC();
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function noiseBuf(c, sec, power = 2.6) {
+    const b = c.createBuffer(1, Math.max(1, Math.floor(c.sampleRate * sec)), c.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, power);
+    return b;
+  }
+  function rimClick(c, master, { freq = 1700, q = 3.4, dur = 0.025, delay = 0, gain = 0.3 } = {}) {
+    const t = c.currentTime + delay;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf(c, dur, 3.0);
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(bp); bp.connect(g); g.connect(master);
+    src.start(t);
+  }
+  function beadPip(c, master, { freq = 1000, dur = 0.018, delay = 0, gain = 0.24 } = {}) {
+    const t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(freq * 0.62, t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.01);
+  }
+  function softTap(c, master, { f0 = 125, f1 = 54, dur = 0.11, delay = 0, gain = 0.18 } = {}) {
+    const t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.01);
+  }
+  function flashBtn(el) {
+    if (!el) return;
+    el.classList.add("playing");
+    setTimeout(() => el.classList.remove("playing"), 220);
+  }
+  window.playRef = function(kind, step, el) {
+    flashBtn(el);
+    const c = ctx(), m = c.createGain(); m.gain.value = 0.65; m.connect(c.destination);
+    if (kind === "boon") rimClick(c, m, { freq: 1620 + step * 170, gain: 0.28 });
+    else rimClick(c, m, { freq: 1750, gain: 0.28 });
+  };
+  window.playOpt = function(opt, kind, el, step = 0) {
+    flashBtn(el);
+    const c = ctx(), m = c.createGain(); m.gain.value = 0.7; m.connect(c.destination);
+    if (opt === "A") {
+      if (kind === "vigor") rimClick(c, m, { freq: 1380 + step * 130, q: 3.6, dur: 0.024, gain: 0.28 });
+      if (kind === "resolve") rimClick(c, m, { freq: 2150 + step * 140, q: 4.2, dur: 0.022, gain: 0.26 });
+      if (kind === "explode") { rimClick(c, m, { freq: 1950, dur: 0.02, gain: 0.28 }); rimClick(c, m, { freq: 2480, dur: 0.022, delay: 0.055, gain: 0.3 }); }
+      if (kind === "total") { rimClick(c, m, { freq: 1600, dur: 0.022, gain: 0.26 }); rimClick(c, m, { freq: 2100, dur: 0.026, delay: 0.06, gain: 0.3 }); }
+    } else if (opt === "B") {
+      if (kind === "vigor") beadPip(c, m, { freq: 920 + step * 85, dur: 0.018, gain: 0.24 });
+      if (kind === "resolve") beadPip(c, m, { freq: 1420 + step * 95, dur: 0.016, gain: 0.22 });
+      if (kind === "explode") { beadPip(c, m, { freq: 1220, dur: 0.016, gain: 0.24 }); beadPip(c, m, { freq: 1640, dur: 0.018, delay: 0.05, gain: 0.26 }); }
+      if (kind === "total") { beadPip(c, m, { freq: 1050, dur: 0.02, gain: 0.22 }); beadPip(c, m, { freq: 1380, dur: 0.022, delay: 0.065, gain: 0.25 }); }
+    } else if (opt === "C") {
+      if (kind === "vigor") rimClick(c, m, { freq: 1850 + step * 120, q: 5.0, dur: 0.015, gain: 0.27 });
+      if (kind === "resolve") rimClick(c, m, { freq: 2550 + step * 120, q: 5.2, dur: 0.014, gain: 0.25 });
+      if (kind === "explode") { [0, 0.04, 0.08].forEach((d, i) => rimClick(c, m, { freq: 2050 + i * 320, q: 4.8, dur: 0.014, delay: d, gain: 0.26 })); }
+      if (kind === "total") { rimClick(c, m, { freq: 1900, q: 4.5, dur: 0.015, gain: 0.22 }); softTap(c, m, { delay: 0.02, gain: 0.18 }); }
+    }
+  };
+  window.runDemo = function(opt) {
+    const chips = [...document.querySelectorAll(`#demo-${opt} .dchip`)];
+    const seq = ["vigor", "explode", "vigor", "explode", "explode", "vigor", "total"];
+    seq.forEach((kind, i) => {
+      setTimeout(() => {
+        chips.forEach(x => x.classList.remove("lit"));
+        chips[i]?.classList.add("lit");
+        playOpt(opt, kind, null, i);
+        if (i === seq.length - 1) setTimeout(() => chips[i]?.classList.remove("lit"), 360);
+      }, i * 165);
+    });
+  };
+
+  // ---- E3 Encounter Builder (Real Ch. 14 Formula) ----
+  const WORLD_NPCS = [
+    { key: "act:gob", name: "Goblin Sneak", cv: 50, rank: "grunt", minion: false },
+    { key: "act:orc", name: "Orc Warrior", cv: 100, rank: "standard", minion: false },
+    { key: "act:wisp", name: "Grave Wisp", cv: 50, rank: "grunt", minion: false },
+    { key: "act:ogre", name: "Ogre Chieftain", cv: 200, rank: "elite", minion: false },
+    { key: "act:skel", name: "Skeleton Minion", cv: 30, rank: "minion", minion: true }
+  ];
+  const GENERICS = [
+    { key: "gen:minion", name: "Minion", cv: 30, rank: "minion", minion: true, cls: "m" },
+    { key: "gen:grunt", name: "Grunt", cv: 50, rank: "grunt", minion: false, cls: "g" },
+    { key: "gen:standard", name: "Standard", cv: 100, rank: "standard", minion: false, cls: "s" },
+    { key: "gen:elite", name: "Elite", cv: 200, rank: "elite", minion: false, cls: "e" }
+  ];
+  const state = {
+    nPcs: 4,
+    entries: [
+      { key: "act:orc", name: "Orc Warrior", cv: 100, rank: "standard", minion: false, qty: 3 },
+      { key: "act:wisp", name: "Grave Wisp", cv: 50, rank: "grunt", minion: false, qty: 2 }
+    ]
+  };
+  function calcScore(entries, nPcs) {
+    const n = Math.max(1, nPcs);
+    let mSeen = 0, T = 0, Q = 0, total = 0;
+    for (const e of entries) {
+      for (let i = 0; i < e.qty; i++) {
+        total++;
+        let w = e.cv / 100;
+        if (e.minion) { mSeen++; if (mSeen > n) w = 0.15; }
+        T += w; Q += w * w;
+      }
+    }
+    const raw = total ? ((T * T + Q) / (2 * n * n)) * 100 : 0;
+    const score = Math.round(raw);
+    const band = score < 38 ? ["Easy", "easy"] : score < 68 ? ["Normal", "normal"] : score < 105 ? ["Hard", "hard"] : ["Deadly", "deadly"];
+    const pct = Math.max(4, Math.min(97, (score / 135) * 100));
+    return { score, band: band[0], cls: band[1], T, Q, total, halfMinions: Math.max(0, mSeen - n), pct };
+  }
+  function addEntry(item) {
+    const ex = state.entries.find(e => e.key === item.key);
+    if (ex) ex.qty++;
+    else state.entries.push({ ...item, qty: 1 });
+    renderAllBuilders();
+  }
+  function stepEntry(i, d) {
+    state.entries[i].qty += d;
+    if (state.entries[i].qty <= 0) state.entries.splice(i, 1);
+    renderAllBuilders();
+  }
+  function stepPcs(d) {
+    state.nPcs = Math.max(1, Math.min(8, state.nPcs + d));
+    renderAllBuilders();
+  }
+  function clearAll() { state.entries = []; renderAllBuilders(); }
+
+  function renderBuilder(id, mode) {
+    const el = document.getElementById(id);
+    const s = calcScore(state.entries, state.nPcs);
+    const rosterHtml = state.entries.length ? state.entries.map((e, i) => `
+      <div class="eb-row rk-${e.rank}">
+        <div class="eb-row-info">
+          <b>${e.name}</b>
+          <small>${e.cv} CV${e.minion ? " · Minion" : ""} · Subtotal ${e.cv * e.qty} CV</small>
+        </div>
+        <span class="stepper">
+          <button onclick="stepEntry(${i},-1)">−</button>
+          <b>${e.qty}</b>
+          <button onclick="stepEntry(${i},1)">+</button>
+        </span>
+      </div>`).join("") : `<div style="padding:14px;text-align:center;color:var(--ui-faint);font-size:12.5px">No enemies yet — add from the right.</div>`;
+
+    const quickBtns = GENERICS.map(g => `<button class="rk-btn ${g.cls}" onclick='addEntry(${JSON.stringify(g)})'><span>+ ${g.name}</span><span style="color:var(--ui-mute)">${g.cv}</span></button>`).join("");
+    const npcRows = WORLD_NPCS.map(n => `<div class="npc-item"><span><b>${n.name}</b> <small style="color:var(--ui-mute)">${n.cv} CV</small></span><button onclick='addEntry(${JSON.stringify(n)})'>+</button></div>`).join("");
+
+    const hero = `
+      <div class="eb-titlebar"><span>2d12 Encounter Builder</span><span style="font-size:11px;color:var(--ui-mute)">Ch. 14 Budget</span></div>
+      <div class="eb-hero">
+        <div class="eb-score-block">
+          <span class="eb-score-num">${s.total ? s.score : "—"}</span>
+          ${s.total ? `<span class="band-pill band-${s.cls}">${s.band}</span>` : `<span style="color:var(--ui-mute);font-size:12px">Add creatures</span>`}
+          ${s.total ? `<span style="font-size:11.5px;color:var(--ui-mute)">T=${s.T.toFixed(2)} · Q=${s.Q.toFixed(2)}${s.halfMinions ? ` · ${s.halfMinions} half-price Minion${s.halfMinions===1?"":"s"}` : ""}</span>` : ""}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+          <span style="color:var(--ui-mute)">Party (PCs)</span>
+          <span class="stepper">
+            <button onclick="stepPcs(-1)">−</button>
+            <b>${state.nPcs}</b>
+            <button onclick="stepPcs(1)">+</button>
+          </span>
+        </div>
+      </div>
+      <div class="eb-meter-wrap">
+        <div class="eb-meter">${s.total ? `<div class="eb-needle" style="left:${s.pct}%"></div>` : ""}</div>
+        <div class="eb-ticks"><span>Easy (&lt;38)</span><span>Normal (38–67)</span><span>Hard (68–104)</span><span>Deadly (105+)</span></div>
+      </div>`;
+
+    let body = "";
+    if (mode === "B") {
+      body = `
+        <div class="eb-col">
+          <h4>Quick Add</h4>
+          <div class="rank-pills">${quickBtns}</div>
+          <div style="display:flex;gap:6px;margin-bottom:12px">
+            <select id="ebB-sel" style="flex:1;background:var(--ui-bg);color:var(--ui-ink);border:1px solid var(--ui-border);border-radius:2px;padding:4px 6px;font-size:12.5px">
+              ${WORLD_NPCS.map((n, idx) => `<option value="${idx}">${n.name} (${n.cv} CV)</option>`).join("")}
+            </select>
+            <button class="mini-btn pri" style="flex:none;padding:4px 10px" onclick="addEntry(WORLD_NPCS[document.getElementById('ebB-sel').value])">+ Add NPC</button>
+          </div>
+          <h4>Roster (${s.total} creature${s.total===1?"":"s"})</h4>
+          ${rosterHtml}
+        </div>`;
+    } else {
+      body = `
+        <div class="eb-cols">
+          <div class="eb-col">
+            <h4>Encounter Roster (${s.total} creature${s.total===1?"":"s"})</h4>
+            ${rosterHtml}
+          </div>
+          <div class="eb-col">
+            <h4>Generic Ranks</h4>
+            <div class="rank-pills">${quickBtns}</div>
+            <h4>World NPCs</h4>
+            <div class="npc-list">${npcRows}</div>
+          </div>
+        </div>`;
+    }
+
+    const whatIf = mode === "C" ? `
+      <div class="whatif-strip">
+        <span style="color:var(--ui-mute);align-self:center">What-if party size:</span>
+        ${[3,4,5].map(n => {
+          const w = calcScore(state.entries, n);
+          return `<span class="wi-chip${n===state.nPcs?" cur":""}">${n} PCs: <b>${w.total ? `${w.score} (${w.band})` : "—"}</b></span>`;
+        }).join("")}
+      </div>` : "";
+
+    const foot = `
+      <div class="eb-foot">
+        <span>${s.total} enemies · ${state.nPcs} PCs</span>
+        <div style="display:flex;gap:6px">
+          <button class="mini-btn" onclick="clearAll()">Clear</button>
+          <button class="mini-btn pri" onclick="alert('Preview: would add roster to active Combat Tracker')">Add to Combat</button>
+        </div>
+      </div>`;
+
+    el.innerHTML = hero + body + whatIf + foot;
+  }
+  function renderAllBuilders() {
+    renderBuilder("ebA", "A");
+    renderBuilder("ebB", "B");
+    renderBuilder("ebC", "C");
+  }
+  window.addEntry = addEntry;
+  window.stepEntry = stepEntry;
+  window.stepPcs = stepPcs;
+  window.clearAll = clearAll;
+  window.WORLD_NPCS = WORLD_NPCS;
+  renderAllBuilders();
+</script>
+</body>
+</html>
