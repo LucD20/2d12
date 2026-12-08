@@ -248,7 +248,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks by this row's Tier (a Save card's: its own Save, turned over; Tier 0:
   // damage with no Tier, a zone's, a Lingering's), once for this Action (its card: srcId)
   const tick = { tier: Number(r.tier) || 0, save: !!s.save, action: s.srcId || "" };
-  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike }, guardFirst, report, comps, factor, nl: !!s.nl, tick });   // pack TALENTS-PT: the components (a split, share.mjs)
+  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0 }, guardFirst, report, comps, factor, nl: !!s.nl, tick });   // pack TALENTS-PT: the components (a split, share.mjs)
   const took = { B: buckets.B.l + buckets.B.n, M: buckets.M.l + buckets.M.n, ...(Number.isFinite(buckets.ticks) ? { ticks: buckets.ticks } : {}) };
   const bd = (Number(undo["system.damage.bodyLethal"]) || 0) + (Number(undo["system.damage.bodyNonlethal"]) || 0) + took.B, md = (Number(undo["system.damage.mindLethal"]) || 0) + (Number(undo["system.damage.mindNonlethal"]) || 0) + took.M;
   let bl = sys.bdt > 0 && bd >= sys.bdt, st = sys.mdt > 0 && md >= sys.mdt;

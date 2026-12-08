@@ -1,0 +1,3 @@
+Take the Opening trigger: An ally's [Strike] Action makes the target Bloodied or Strained, or is a Tier 3.
+ccdamage passes tier: true
+moment.mjs allows tier >= 3 on allyStrikeState: true

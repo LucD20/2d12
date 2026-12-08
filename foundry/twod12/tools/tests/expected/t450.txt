@@ -1,5 +1,5 @@
 --- E6, Take the Opening
-  the moment: {"who":"enemy","damage":true,"sourceSide":"ally","became":true} | its words: An ally's [Strike] makes an enemy within N Bloodied or Strained (State: which; this blow, not before)
+  the moment: {"who":"enemy","damage":true,"sourceSide":"ally","became":true} | its words: An ally's [Strike] makes an enemy within N Bloodied or Strained (this blow), or is a Tier 3
   became Bloodied: true | Strained: true | already Bloodied, now Strained: true | already Bloodied, still: false | nothing: false
   State Bloodied only: Strained false | Bloodied true | a Minion (no state): false
   wiring: damage passes the state before true | the moment opens on a Strike that made it so true | the Reaction reads it true | the source is the owner's ally true

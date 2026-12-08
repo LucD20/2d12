@@ -329,7 +329,7 @@
    "body": [
     {
      "label": "Trigger",
-     "text": "An ally's [Strike] Action makes the target Bloodied or Strained."
+     "text": "An ally's [Strike] Action makes the target Bloodied or Strained, or is a Tier 3."
     },
     {
      "label": "Special",
@@ -361,7 +361,7 @@
     "momentTarget": "subject",
     "rules": [{"kind": "act", "dir": "by", "filter": {"all": ["__name:take-the-opening"]}, "bb": {"on": true, "boons": 1}}],
     "automation": "gold",
-    "automationNote": "offered as a Reaction when an ally's [Strike] Action makes a creature you threaten Bloodied or Strained (this blow, not before), against that creature; its Special's 1 Boon on the roll."
+    "automationNote": "offered as a Reaction when an ally's [Strike] Action makes a creature you threaten Bloodied or Strained (this blow, not before) or is a Tier 3, against that creature; its Special's 1 Boon on the roll."
    }
   },
   {

@@ -74,6 +74,10 @@ Expect: 3D dice sounds, roll/boon ticks, and all visual animations still play; h
 Do: In combat, move an **Orc Warrior** 3 squares away from **Aveline (level 1)**, then move another **Orc Warrior** within 2 squares of her and use **Rebuke**.
 Expect: The move at 3 squares does not prompt Rebuke; the move within 2 squares offers Rebuke, dealing `[R] 2 + 1d6! Ho` and applying Pressed 1 (EoT).
 
+### take-the-opening-t3 · v0.0.719 · Take the Opening triggers on an ally's Tier 3 Strike
+Do: In combat, place **Tobin (level 1)** threatening an **Orc Warrior**, and have **Aveline (level 1)** land a Tier 3 Strike on that **Orc Warrior** (even if it is not yet Bloodied or Strained) and apply damage.
+Expect: **Take the Opening** is offered to Tobin as a Reaction against the Orc Warrior.
+
 ## The roll dialog
 
 ### explode-wrap · v0.0.715 · Long explosion chains wrap cleanly on the damage card

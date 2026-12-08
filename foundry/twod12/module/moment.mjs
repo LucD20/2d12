@@ -439,9 +439,8 @@ export async function collectReactions(ev) {
       // the Bestiary's rebuild (2026-11-25): the pool that took damage, the owner's state after it, the subject's Tag (settings on the Reaction)
       const P = item.system.momentPool, S = item.system.momentState, T = String(item.system.momentTag ?? "").trim();
       if (P && !((Number(ev.pools?.[P]) || 0) > 0)) continue;
-      // v0.0.683 (E6): a moment that asks that the damage made its subject so (allyStrikeState) reads the subject's state before and after; the others
-      // the owner's state after
-      if (def.became) { if (!becameState(ev.before, ev.state, S)) continue; }
+      // v0.0.683 (E6), v0.0.719 (Take the Opening): a moment that asks that the damage made its subject Bloodied/Strained, or was a Tier 3 Strike
+      if (def.became) { if (!becameState(ev.before, ev.state, S) && !(Number(ev.tier) >= 3)) continue; }
       else if (S && !(ev.state ? ev.state[S] : actor.system?.[S])) continue;
       if (T && def.tag) { const { hasTag } = await import("./config.mjs"); if (!(ev.subjects ?? []).some(sj => hasTag(sj?.actor, T))) continue; }
       if (def.use && !freqOk(item.system.momentFreq, ev.freq)) continue;   // v0.0.684 (E7): a Round or Encounter Action only (Heckle)
@@ -1342,8 +1341,9 @@ export function sourceLanded(actorUuid) {
 export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
   // the Bestiary's rebuild (2026-11-25): "you take damage" (selfDamage, with the pools it took and the state after: extra.pools, extra.state) and
   // "an ally goes Down" (allyDown)
+  const tier = Number(from?.tier) || 0;
   const kinds = [...(dealt > 0 && from?.strike ? ["strikeDamage"] : []), ...(dealt > 0 ? ["allyDamage", "selfDamage"] : []), ...(wentDown ? ["wouldDown", "allyDown"] : []),
-    ...(dealt > 0 && from?.strike && becameState(extra.before, extra.state) ? ["allyStrikeState"] : [])];   // v0.0.683 (E6): this blow made it Bloodied or Strained
+    ...(from?.strike && ((dealt > 0 && becameState(extra.before, extra.state)) || tier >= 3) ? ["allyStrikeState"] : [])];   // v0.0.683 (E6), v0.0.719 (Take the Opening): made Bloodied/Strained or Tier 3
   (async () => { try { const s = await sourceOf(from); if (s?.actor?.uuid) sourceLanded(s.actor.uuid); } catch (e) { /* no source */ } })();   // v0.0.639: even 0 (all of it stopped)
   if (!kinds.length) return;
   // v0.0.638: a Down opens one stack (selfDowned and the landed Triggers share its key); any other damage opens the landed Triggers alone.
@@ -1360,13 +1360,13 @@ export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
       const base = { kind: "landed", label: "Down", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
       await Promise.all([
         openMoment({ kinds: ["selfDowned"], subjects: [subject], source, only: "trigger", plain: downPlain, lead: downPlain, base: downBase, key }),
-        openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null, key })
+        openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null, tier, key })
       ]);
       return;
     }
     const plain = `<b>${nameOf(subject)}</b> takes <b>${dealt}</b> damage${source ? ` from <b>${nameOf(source)}</b>` : ""}`;
     const base = { kind: "landed", label: from?.strike ? "Strike" : "Damage", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
-    await openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null });
+    await openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null, tier });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
 /**

@@ -5733,7 +5733,7 @@
   "body": [
    {
     "label": "Trigger",
-    "text": "An ally's [Strike] Action makes the target Bloodied or Strained."
+    "text": "An ally's [Strike] Action makes the target Bloodied or Strained, or is a Tier 3."
    },
    {
     "label": "Special",
