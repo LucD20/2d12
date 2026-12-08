@@ -17,14 +17,6 @@
    "name": "Characters and sheets",
    "items": [
     {
-     "id": "npc-typed-mods",
-     "v": "v0.0.706",
-     "title": "A typed NPC adds its Arms and Power to its attacks",
-     "do": "As GM, make an NPC in the NPC Builder with its Arms and Power typed in (not from a role), give it a weapon, then attack **Durgan (level 1)** with it. Open its weapon's sheet too.",
-     "expect": "The roll and the weapon's preview add its Arms (or Power) and Signature Modifiers, not +0.",
-     "rev": 1
-    },
-    {
      "id": "folk-gold",
      "v": "v0.0.703",
      "title": "Stone Blood, Light Step and Never the Same Way Twice run",
@@ -43,51 +35,6 @@
      "title": "A drag that isn't a Sneak ends Hide",
      "do": "**Sylwen (level 1)** Hides, then is dragged a few squares (not with Sneak); Hide again, then Sneak.",
      "expect": "The plain drag ends her Hidden; the Sneak keeps it.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "The HUD",
-   "items": [
-    {
-     "id": "roll-anim",
-     "v": "v0.0.708",
-     "title": "The 2d12 roll animation starts from the dice and waits for them",
-     "do": "In a new world with Dice So Nice installed, reload once. In a combat, **Sylwen (level 1)** uses Quick Shots on an **Orc Warrior**; **Aveline (level 1)** makes a Save; roll Initiative for one creature in the Initiative window. Then turn off the client setting \"2d12 Roll Animation\" and roll again.",
-     "expect": "Dice So Nice and Quick Insert are on after the one reload. Each number leaves its own 3D die where it lands (not the screen's center), only after the dice stop, into a tally bar above the HUD (not over it); the Boons and Banes feed in, the total takes the Tier's color, the chat card waits for it; a click or Space skips it. The Initiative window rolls with no error. With the setting off, no tally bar.",
-     "rev": 1
-    },
-    {
-     "id": "explode-seq",
-     "v": "v0.0.700",
-     "title": "Exploding 12s roll one after another",
-     "do": "With Dice So Nice, roll **Tobin (level 1)**'s Dagger attacks until a die shows 12.",
-     "expect": "The 12 lands, flips to 11 in the tally bar, then one more d12 is thrown on its own and added; a second 12 chains again.",
-     "rev": 1
-    },
-    {
-     "id": "damage-slam",
-     "v": "v0.0.705",
-     "title": "The damage dice roll once and slam into their tiles",
-     "do": "**Kaela (level 1)** hits an **Orc Warrior** with Heartfire and clicks the damage button; then **Tobin (level 1)** hits one with the Dagger and clicks its damage.",
-     "expect": "The damage dice are thrown once (not twice); a tile per pool and damage type above the HUD, each die slams into its tile's count, an exploding die flashes gold, the flat Modifier is added last.",
-     "rev": 1
-    },
-    {
-     "id": "sounds",
-     "v": "v0.0.700",
-     "title": "The Steel and Leather sounds",
-     "do": "Play the rolls above with the sound up, then lower Foundry's Interface volume, then turn off the combat sounds setting.",
-     "expect": "Rim clicks for dice and Boons, low thuds for Banes and slams, an iron strike for Favored, Doomed, an Exploding 12 and a Critical; no synth or cymbal. They follow the Interface volume and stop with the setting off.",
-     "rev": 1
-    },
-    {
-     "id": "trigger-callouts",
-     "v": "v0.0.699",
-     "title": "Trigger callouts and token pings",
-     "do": "In a combat, **Tobin (level 1)** Heckles the **Ogre Chieftain**'s Crushing Grip; damage an **Orc Warrior** until it is Bloodied. Then turn off the client setting \"Tactical Trigger Callouts & Token Pings\" and do it again.",
-     "expect": "A card slides in on the left edge (Heckle's icon, one-line name, a short summary from the card) with a ping on Tobin's token and a dashed line to the Ogre; Bloodied gets its own. Nothing shows with the setting off. If a callout's text reads wrong or crowds the screen, Fail and say which.",
      "rev": 1
     }
    ]
@@ -122,14 +69,6 @@
    "name": "Conditions and their Tiers",
    "items": [
     {
-     "id": "prone-melee",
-     "v": "v0.0.698",
-     "title": "Prone gives your own [Melee] Actions 1 Field Bane",
-     "do": "Make **Tobin (level 1)** Prone and attack an **Orc Warrior** with the Dagger; then an Orc Warrior attacks Tobin.",
-     "expect": "Tobin's roll has 1 Field Bane from Prone; the Orc's melee attack against him has 1 Field Boon, as before.",
-     "rev": 1
-    },
-    {
      "id": "imperiled",
      "v": "v0.0.701",
      "title": "Imperiled Dooms all Rolls and slows the turn after",
@@ -151,33 +90,12 @@
    "name": "Movement",
    "items": [
     {
-     "id": "large-area",
-     "v": "v0.0.704",
-     "title": "A Large creature's area fits its space and goes around Difficult Terrain",
-     "do": "As GM, in a combat, place the **Ogre Chieftain** (Large) above a 1-square gap between walls, then beside a strip of Difficult Terrain 1 square wide under only one of its columns; drag it (and Advance) each time. Then drag it to a square past a patch of Difficult Terrain that a clear path of the same length or shorter goes around.",
-     "expect": "The area never goes down the 1-square gap; over the strip, the area is 1 square shorter, as if all of it were Difficult. Past the patch, the route takes the clear path when it is no dearer (v0.0.704; Lucas on v0.0.702: \"it doesnt go around difficult terrain if it would be a faster route\"). If it still wades through, Fail and say where.",
-     "rev": 2
-    },
-    {
      "id": "tumble-bloodied",
      "v": "v0.0.709",
      "title": "Tumble through a Bloodied enemy costs a normal square",
      "do": "In a combat, damage an **Orc Warrior** until it is Bloodied. **Tobin (level 1)** uses Tumble (1 AP) and drags through the Orc's space; then through an unhurt Orc Warrior's space diagonally; then an ordinary Advance through the Bloodied Orc.",
      "expect": "The Tumble pays 1 square for the Bloodied Orc's space (not 2), and the diagonal follows the usual 1, 2 count. The plain Advance still pays 2 for the Bloodied Orc's space. The Tumble card reads \"counts as a normal square for you (its terrain still counts, and diagonals count as usual)\".",
      "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Reactions and Judge",
-   "items": [
-    {
-     "id": "df-after-roll",
-     "v": "v0.0.711",
-     "title": "Dirty Fighting is a button on the card, after the roll",
-     "do": "In a combat, **Tobin (level 1, Cheap Distraction)** attacks an **Orc Warrior** with the Dagger while flanking it (a Boon that counts). Look at the roll window, then the card; click \"+ Dirty Fighting\". Attack again the same round. Next round, attack with no Boon. Then attack two Orc Warriors at once with a Boon (if an Action allows it, or retarget the card to two).",
-     "expect": "The roll window shows Dirty Fighting as a note (\"Chosen after the roll\"), not a tick box. The card shows \"+ Dirty Fighting\" as an outline the height of Damage, just left of it: on Damage's row when it fits, otherwise both drop under the target's name as a pair with Damage in the right corner (nothing cut or wrapped, in the chat and popped out). The button rolls the damage with [R] 1d4! Ps per Boon; the line goes. The second attack that round has no button. With no Boon, no button. Plain Damage leaves it unused (the next attack still offers it). If it looks off anywhere, Fail and say where.",
-     "rev": 2
     }
    ]
   },
@@ -203,29 +121,8 @@
    ]
   },
   {
-   "name": "The Encounter Log",
-   "items": [
-    {
-     "id": "enclog-positions",
-     "v": "v0.0.712",
-     "title": "The log writes squares, and every creature's square each round",
-     "do": "As GM, start a combat with **Durgan (level 1)** and the **Ogre Chieftain** (Large). On Durgan's turn drag him 3 squares, then 2 more; click Undo movement once; drag him 1 square. Push the Ogre or a goblin with **Durgan**'s Shove. Go to round 2. Open the Encounter Log and Copy the report.",
-     "expect": "Round 1 and round 2 each open with \"Positions: ...\" naming every creature's square (the Ogre as two corners, like \"F6-G7\"). Durgan's line reads one Advance with its squares, \"Advance 4 (C3 to F3)\", from where he started to where he ended; the undone piece is struck (shown under Removed) and not counted. The Shove's line ends with its squares. In the report, a drag in pieces is one Advance line (playtest 28's \"five Advances\").",
-     "rev": 1
-    }
-   ]
-  },
-  {
    "name": "Windows",
    "items": [
-    {
-     "id": "popout",
-     "v": "v0.0.702",
-     "title": "Popped-out windows keep the system's look and buttons",
-     "do": "Pop out the chat log and **Tobin (level 1)**'s sheet; click a damage button and a condition chip in a chat card there.",
-     "expect": "The popped-out windows have the system's styling, and the buttons and chips work as in the main window.",
-     "rev": 1
-    },
     {
      "id": "hotbar",
      "v": "v0.0.702",

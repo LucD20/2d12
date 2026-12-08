@@ -4,6 +4,46 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## PLAYTEST 29 AND THE CHECKLIST ON v0.0.712 (Lucas, 2026-12-08; "Dont apply anything. Organize it, in order to most critical to least necessary", then "Yes" to logging it; the review: `book/playtest-29.md`; 11 passed: npc-typed-mods, roll-anim, explode-seq, damage-slam, sounds, trigger-callouts, prone-melee, large-area, df-after-roll, enclog-positions, popout; 6 failed; 5 open)
+
+In Claude's order, most critical first. Nothing built yet. His rules questions (Rebuke, Take the Opening, Shove): `book/rules-backlog.md`, "PLAYTEST 29".
+
+**A. Wrong by the rules**
+- [ ] **A1 Judge targets through walls.** Every effect needs Line of Effect; audit every targeted Action's check, not only Judge's.
+- [ ] **A2 Lay on Hands' straight line can be dragged anywhere.** Its Setup: "You Advance 5 squares in a straight line toward the target": use the Charge's straight-line tool (`move.mjs runCharge` / `chargeAims`).
+- [ ] **A3 The damage of a long explosion chain may be wrong** (his Image 1: 2d4!, the faces 4!, 4!, 3 and 4!, 4!, 4!, 4!, 3 add to 30, the card says 32, with "8 +", "3+3+3" and "3+3+3+3+3" beside the chains). To check first: a display bug in how the card prints each explosion, or a sum bug.
+- [ ] **A4 Prone from Unconscious asks when it ends** (unconscious Fail): it ends when the creature stands (Chapter 8), no question.
+
+**B. Wrong or misleading state**
+- [ ] **B1 Dying Flare's card still reads "Roll"** after its damage was dealt (Grave Wisp 1 died in round 1): a dying creature's card doesn't update; it invites a second roll.
+- [ ] **B2 The damage dice post to the chat without waiting** for their animation.
+- [ ] **B3 Unconscious leaves the weapon "on you"** (unconscious Fail).
+- [ ] **B4 Pathfinding** (his Image 2, Kaela's drag between two DEAD tokens): the reading "8 sq (+8)" for about 5 squares, and the highlighted squares don't follow the drawn line through the 2-square gap. Likely the dead creatures' squares block or cost more; a dead creature occupies no square for movement. To confirm.
+- [ ] **B5 `game.twod12.leadCheck is not a function`** (routine-check Fail; Routine passed): `module/leadcheck.mjs` exports `openLeadCheck` but no file imports it, so the console call was never set up.
+- [ ] **B6 "ActiveEffect TupOH1Y4a5KTNWra does not exist"** in a clock check on Durgan (rough-rest Fail's console): code reads an effect already deleted.
+- [ ] **B7 The hotbar moved out of frame** (hotbar Fail; console: ResizeObserver loop warnings).
+
+**C. Broken looks**
+- [ ] **C1 The chat card breaks with many explosions** (his Image 1): the chains don't wrap, so the label column shrinks to one letter ("Dagger" written down the side). A minimum label width and the chain wrapping in its own cell.
+- [ ] **C2 The Take the Opening HUD card reads "Your roll: Arms +2Take the OpeningDirty Fighting"**: labels pasted together.
+- [ ] **C3 The "+" of the calculation animation shows too early when a die explodes.**
+- [ ] **C4 Unconscious hides the map from its player.** Lucas: "Either we do a cool effect that still allows the player to see around (suggested) or just dont mess with it." Claude's pick: his suggestion, a dim, desaturated view with a vignette.
+
+**D. Convenience**
+- [ ] **D1 The trigger callouts could show above the Situational HUD.**
+- [ ] **D2 A sign that the target is immune to your Demoralize** (and later Actions like it: "you can't use it on that creature again this encounter"), likely in the HUD's target tab. Foundry already knows it (the roll window warns).
+- [ ] **D3 Skills in alphabetical order.**
+- [ ] **D4 Dirty Fighting isn't visibly logged** in the Encounter Report (the review couldn't tell whether it was used).
+
+**E. A mockup first (Fable, medium; its limit resets 2026-12-09)**
+- [ ] **E1 Remove the bar above the initiative** (its buttons, "Round X - Momentum") to save height: the round number, next turn, previous turn and undo go into the turn cards; Momentum is shown elsewhere.
+- [ ] **E2 The sounds:** remove the damage sounds (hitting, healing, forced movement and so on), keep the dice sounds and every animation; damage gets a sound like the calculation's ticks (Lucas: "The little ticks when applying boons and such are the sweet spot").
+- [ ] **E3 The Encounter Builder** (encounter-builder Fail: "Works but it is very bad formated. Will need a mockup"). Its console: "Failed to load audio element sounds/dice.wav" (a wrong path to the dice sound).
+
+**F. Later**
+- [ ] **F1 The Rough Rest pass** (rough-rest Fail: "I dont see a rough rest button, but this isnt important for now, save whatever changes you already made to Rest, note down what has been done for when we make this actual pass"). What is done: the item "The rough Rest" below. mastery-player failed with it ("Same as Test 18": a won encounter's Mastery pick wasn't reached).
+
+
 ## THE ENCOUNTER LOG'S POSITIONS (Lucas, 2026-12-08: "Does the encounter log, log positions?" "Yes, do that now. Remember to take into account undo movement button clicks.")
 
 - [x] **(v0.0.712: a movement's and a forced movement's squares on its line, every creature's square at the start of each round, an undone movement struck with its squares; test enclog-positions)** Not logged: a token moved by hand outside its own movement (a GM's drag of another creature, a height changed in the token HUD) shows only in the next round's positions.
@@ -428,6 +468,7 @@ The 62 deterministic rules were run on the modular stylesheets, the templates an
 
 - [ ] **Skills (Lucas, 2026-12-03; the book's Chapter 11, `book/rules-src/18-skills.md`).** The sheet shows the twelve skills (each with its two Attributes), skill points (3 at level 1, no skill above +2; 1 at each odd level from 3; the cap +2 / +3 / +4 from levels 1 / 4 / 12) and Knowledge (two written subjects); a skill Check rolls points + the chosen Attribute (the GM picks which of the two); Routine (11 + total meets the DC: Tier 2, no roll). **Tend** becomes a Medicine Check (Mind or Body + Medicine points) when the sheets show skills (Chapter 6's note; the book's card and t260 change together). The four Skill Talents are text only.
 - [ ] **The rough Rest** (Lucas, 2026-12-03; Chapter 4 "Rough Rest"): a Rest option that removes all damage, brings Rally Points up to half (rounded down), removes no Wounds and clears Momentum; the Rest button or the party sheet offers it.
+  **What is built (v0.0.702, recorded 2026-12-08 for the Rest pass):** `module/rest.mjs` `completeRoughRest` (a confirm window, all damage removed, Rally Points up to half by `roughRestRallyUsed`, Wounds kept, Momentum's rest event, a `sysCard`) and a "Rough Rest" choice in `chooseRecovery`, the Recovery pick window (Sleep, Rough Rest, Rest, Only update Exhausted) opened from the character sheet (`actor-sheets.mjs`). Lucas didn't find it (rough-rest Fail, 2026-12-08): the pass should check where the sheet's Recovery button is and whether it reads as Rest. Not built: a party-wide Rest. Waits for the Rest pass (Lucas: "this isnt important for now").
 - [x] **(v0.0.656: the type key renamed too, `folk`; every label, the compendium, `folkwindow.mjs`; t430)** **"Species" is now "Folk"** (Lucas, 2026-12-03; the book renamed: `book/rules-src/11-folk.md`). Every label a player sees (sheets, the Builder, the compendium's folder and item names, chat). The item type key `species` (one of the 8 rule hosts) may stay as it is behind the labels, or be renamed if the other chat prefers (old worlds don't matter).
 - [ ] **The Grave Wisp's CV is 55** (Lucas, 2026-12-03; Chapter 14): `tools/content.mjs`'s Grave Wisp (CV 50 today) and anything that reads it (the Encounter Score in the combat tracker).
 - [x] **(v0.0.665: replaced by "THE NPC BUILDER, REMADE": typed numbers with the ratings as presets, the roles as labels, the CV computed into `system.cv`; the old `npcRatings` tables stay in config.mjs only for the item sheet's damage suggestion and the SIM)** **The NPC Builder on the ratings and roles** (Chapter 14 "Ratings" and "Roles", 2026-12-01; MASTER-PLAN 2.6): three ratings (Low / Moderate / High) on Health, damage, Defenses, Modifiers, and Speed (4 / 5 / 6, any value 3 to 8; added 2026-12-03); one row a property (each Defense, each Modifier its own); the six roles as labels with their hint (no presets, Lucas 2026-12-01); the CV computed (the rank's CV changed by the steps' percentages added up: ±12% Health or damage, ±2% each Defense, ±3% each Modifier, ±5% Speed, rounded to 5) and stored in `system.cv`, which the Encounter Score reads. The old five-rating tables (`npcRoles`, `npcRatings`, Terrible to Extreme) go.
