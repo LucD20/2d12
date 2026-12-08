@@ -1,0 +1,70 @@
+# For Gemini: taking over from Claude (2026-12-08)
+
+Lucas is out of Claude usage for a while. You (Gemini) carry on until it comes back; Claude then merges your work. **Every rule in
+`CLAUDE.md` applies to you as written** (it says so: "This applies to every AI working in this repository"). Read, in this order:
+`CLAUDE.md`, `HANDOFF.md`, `MASTER-PLAN.md`, then this file's task.
+
+## Where things stand
+
+- Foundry **v0.0.712** is released (from branch `pack-710`). Playtest 29 and the checklist on v0.0.712 are reviewed and logged; nothing from
+  them is built yet. The review: `book/playtest-29.md`.
+- The open work, in priority order: `foundry/foundry-backlog.md`, section **"PLAYTEST 29 AND THE CHECKLIST ON v0.0.712"** (items A1 to F1).
+- Lucas's three rules questions (Rebuke, Take the Opening's trigger, Shove's follow): `book/rules-backlog.md`, **"PLAYTEST 29"**. These are
+  his decisions, one at a time; don't change a card until he decides.
+
+## The branch
+
+Work on a new branch **`pack-713`**, made from `pack-710` (`git checkout -b pack-713 origin/pack-710`). The `pack-` prefix matters: pushing
+a branch whose `system.json` version has no release yet publishes it (`.github/workflows/release.yml`), and that is how Lucas's Foundry gets
+the update. Don't push to `main` or rewrite `pack-710`'s history. Don't commit `node_modules`, package files or zips.
+
+## The task: the Foundry fixes, from the top of the section down
+
+A suggested order (quick and certain first, inside the backlog's priorities):
+
+1. **B5** `game.twod12.leadCheck`: `module/leadcheck.mjs` exports `openLeadCheck`, but no file imports it. Expose it on `game.twod12`
+   where the other console helpers are set (`module/twod12.mjs`, the `game.twod12 = {` object).
+2. **A4** Prone from Unconscious asks when it ends: it should end when the creature stands, no question.
+3. **B3** Unconscious leaves the weapon "on you".
+4. **D3** Skills sorted alphabetically.
+5. **C2** The Take the Opening HUD card's "Your roll: Arms +2Take the OpeningDirty Fighting" (separators missing).
+6. **A2** Lay on Hands' straight line: reuse the Charge's straight-line tool (`move.mjs runCharge`, `chargeAims`).
+7. **A1** Judge through walls: Line of Effect; check every targeted Action, not only Judge.
+8. **A3 then C1** The explosion chain: first find whether the total is wrong (2d4!, faces 4!,4!,3 and 4!,4!,4!,4!,3 = 30, the card said 32)
+   or only its display; then the layout (the label column shrinks to one letter; chains must wrap in their cell).
+9. **B1, B2, C3** Dying Flare's card left at "Roll"; damage dice posting before their animation; the explosion "+" showing too early.
+10. **B4** Pathfinding past DEAD tokens (likely their squares block or cost more; a dead creature occupies no square for movement).
+11. **B6, B7, D1, D2, D4, C4** as time allows.
+
+**Don't do E1 to E3** (the initiative bar, the sounds, the Encounter Builder): `CLAUDE.md` says mockups are made by Claude's Fable model, and
+Lucas approves a mockup before anything is built. **Don't do F1** (the Rest pass waits). Lucas's images for A3/C1 and B4 are not in the
+repository; the backlog describes them.
+
+Before any Effect, Condition or rule change: `foundry/twod12/docs/EFFECTS-PROTOCOL.md` (the mandatory gate in `CLAUDE.md`). Before any CSS or
+UI change: `foundry/twod12/styles/STYLE-MAP.md`.
+
+## Each version (from `CLAUDE.md`, "Commands")
+
+1. Bump `version` in `foundry/twod12/system.json` (0.0.713, 0.0.714, ...).
+2. Changelog entry at the top of `foundry/twod12/docs/reference.md`, copied to `foundry/reference.md`.
+3. Its tests in `foundry/to-test.md` (Do / Expect, the group where they are met, **each Do names the PC or NPC**; a fixed failed test gets
+   `Rev: N+1`), then `cd foundry/twod12 && node tools/build-checklist.mjs`.
+4. A unit test for the fix where possible (`tools/tests/tNNN.mjs`; the last one is t467; check the number is free).
+5. `cd foundry/twod12 && node tools/tests/run.mjs`: all must pass. Snapshot tests change on purpose with a version bump: `--update t183`,
+   `--update t324` (only for a change you meant). Lint: `npx -y eslint@8 --no-eslintrc -c tools/eslint.json --ext .mjs module` (6 warnings
+   are already there).
+6. **Tick the backlog item in the same commit**: `- [x] **(v0.0.713: what was built)** ...` in `foundry/foundry-backlog.md`.
+7. Commit with a clear message, push `pack-713`, and check the release appeared
+   (`https://github.com/LucD20/2d12/releases/latest/download/system.json` shows the new version).
+
+You can't run Foundry: say in each report what you could not try.
+
+## For the merge back (keep this up to date)
+
+When you stop, write here, under "Gemini's log", one line per version: the version, the items ticked, the files touched, anything left half
+done, and every assumption you made. Update `HANDOFF.md`'s lead line and `MASTER-PLAN.md` as `CLAUDE.md` says. Claude will read this
+section, check the work against the backlog and the tests, and merge `pack-713` into its own branch.
+
+### Gemini's log
+
+(empty)
