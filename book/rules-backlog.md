@@ -3,13 +3,21 @@
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## WEAPON PROPERTIES TOOLBOX (Lucas, 2026-12-08; approved for upcoming weapon group passes)
+
+Approved weapon properties ready to be written into `rules-src/15-gear.md` and Foundry as the weapon groups that use them are designed (each should appear on at least 2–3 weapons; one-offs stay in Weapon Techniques):
+
+- [ ] **Grip & Maneuver:** **`Strapped`** (forearm-strapped: can't be disarmed/dropped when Unconscious, hand free for `[Handle]` Actions, can't hold another weapon — Advanced shields, Katar), **`Dual-Grip`** (can be held 1H or 2H; held 2H upgrades `[W]` — Bastard Sword, Warhammer, Spear, Quarterstaff), **`Grapple`** (use Grab/Haul without a free hand, using weapon Reach — Whip, Net, Mancatcher, Trident), **`Paired`** (wielding two of this weapon and having struck with one this turn waives off-hand Bane or grants 1 Boon on the other — Main-Gauche, Karambit, Katar).
+- [ ] **Combat:** **`Nonlethal`** (Strikes default to Nonlethal; switching to Lethal takes 1 Bane — Sap, Quarterstaff, Cudgel, Whip), **`Sundering`** (deals extra/double damage to Guard only — Axes, Hammers/Mauls), **`Sweep`** (1 Boon on a Strike against a target you haven't struck yet this turn — Greataxe, Glaive, Halberd, Flail), **`Backswing`** (after a Tier 1 Strike, next Strike with this weapon this turn gains 1 Boon — Flail, Maul, Greataxe), **`Hooked`** (1 Boon on Trip/Shove against a creature you hit with this weapon this turn — Billhook, Bearded Axe, Karambit, Halberd), **`Brace`** (used as a Reaction against a creature moving into Reach: +1[D] or 1 Boon — Spear, Pike, Halberd), **`Vicious`** (on a Critical, add +1[D] — War Pick, Scythe, Katar, Longbow).
+- [ ] **Ranged & Shields:** **`Scatter`** (splash chip damage to creatures adjacent to the target — Blunderbuss, Alchemical Bombs), **`Cover X`** (grants Low/Medium Cover while raised/planted — Pavise, Tower Shield).
+
 ## THE KNIVES PASS IN THE BOOK (2026-12-07; Lucas: "In a new branch, go for it"; the record `book/cards/knives-redesign.md`, research `book/research/knives.md`, cards `book/cards/stage0/gear.json`)
 
 - [x] **Weapon group renamed `Knives`** (was `Daggers`), six knives in two lines: Cutting (**Kukri** Basic, Navaja Advanced, Karambit Exotic) and Thrusting (**Dirk** Basic, Main-Gauche Advanced, Katar Exotic). Only the two Basic knives have mechanics now (`rules-src/15-gear.md`, `09-glossary.md`, `16-scoundrel.md`).
 - [x] **Two Basic knives and their Weapon Techniques (Mastery 10):** **Kukri** (`Light, Melee, Tool`, Slash, 1, `[V] 0 / 2 + 1d4! / 3 + 1d6!`; **Hacking Draw**: Winded 1 / 1 / 2 EoT) and **Dirk** (`Light, Melee, Thrown, Concealable`, Pierce / Slash, 1, Thrown 4 / 8 / 12, `[V] 0 / 2 + 1d4! / 4 + 1d4!`; **Gap Thrust**: `[V] [Mod]` / `1[W]` / `1[W] + [Mod] + 1[D]`, ignores Guard). Replaces the placeholder Dagger.
 - [x] **New Weapon Properties:** **Tool** (Survival and Craft Checks using it for chopping, clearing brush, dressing game, and similar activities are Favored) and **Concealable** (Stealth Checks to hide it on your person are Favored).
 - [x] **Multiple damage subtypes (Option A):** weapons that deal more than one damage subtype list them in the `Subtype` column (`Slash / Pierce`, `Pierce / Slash`); the first is default and the wielder may choose any listed subtype when making a Strike (applied to Arming Sword, Longsword, and Dirk).
-- [ ] **Foundry:** `foundry/foundry-backlog.md`, "THE KNIVES PASS".
+- [x] **Foundry (v0.0.721):** `foundry/foundry-backlog.md`, "THE KNIVES PASS" (plus **Shove** & **Trip** properties in v0.0.722).
 
 ## PLAYTEST 29 (Lucas, 2026-12-08; `book/playtest-29.md`; his Foundry notes: `foundry/foundry-backlog.md`, same heading)
 
