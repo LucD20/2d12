@@ -162,7 +162,7 @@
 | [[Named Boons and Banes\|**Pressure**]] | A named Bane an effect of another creature puts on you. Up to 2. |
 | [[Projectile\|**Projectile**]] | A trait and a weapon property: the weapon shoots (a bow), and a Projectile Action needs one. |
 | [[Prone\|**Prone**]] | A condition: your [Melee] Actions take 1 Field Bane; Melee Actions against you gain 1 Field Boon and Ranged Actions against you take 1 Field Bane; you can't Evade, and your only [Move] Actions are Crawl, Stand and Break Free. |
-| [[Properties\|**Properties**]] | The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield. |
+| [[Properties\|**Properties**]] | The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip. |
 | [[Provoked\|**Provoked**]] | A condition with a value, by a creature: that many Banes on your Actions against anyone else; none on an Action whose targets include it. |
 | [[Pulled\|**Pulled**]] | Forced Movement toward the origin, up to its value, inside a 45° cone. |
 | [[Pushed\|**Pushed**]] | Forced Movement away from the origin, up to its value, inside a 45° cone. |
@@ -205,6 +205,8 @@
 | [[Shake Off\|**Shake Off**]] | The Basic Action (1 AP, Handle) that ends Lingering: on yourself or a Lingering creature within your Reach, it makes a Save. |
 | [[Shattered\|**Shattered**]] | Down with Resolve as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Shattered Table, then give up or keep fighting. |
 | [[Shield (property)\|**Shield**]] | A weapon property with a value (Shield 1): while you wield it, you can use the Raise Shield Basic Action to add that value to your Armor Defense for 1 round. |
+| [[Shove (property)\|**Shove (property)**]] | A weapon property: you can use the Shove Basic Action while wielding this weapon without needing a free hand. |
+| [[Trip (property)\|**Trip (property)**]] | A weapon property: you can use the Trip Basic Action while wielding this weapon without needing a free hand. |
 | [[Arms, Power and Signature Modifiers\|**Signature Modifier**]] | The higher of your Arms Modifier and Power Modifier. Signature Actions roll it. |
 | [[Rolls\|**Signature roll**]] | An Action with the Signature trait. |
 | [[Size\|**Size**]] | A creature's rank from 1 to 7, and how many squares it occupies. |

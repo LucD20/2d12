@@ -32,7 +32,7 @@ const actionTraits = sortObj({
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer): keys only for now; the Sorcerer's Foundry version uses them
   evocation: "Evocation", fire: "Fire", innate: "Innate", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell"
 });
-const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", ranged: "Ranged", reload: "Reload", shield: "Shield", thrown: "Thrown", tool: "Tool", twohanded: "Two-handed" });
+const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", ranged: "Ranged", reload: "Reload", shield: "Shield", shove: "Shove", thrown: "Thrown", tool: "Tool", trip: "Trip", twohanded: "Two-handed" });
 
 export const TWOD12 = {
   attributes: { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
@@ -188,6 +188,8 @@ export const TWOD12 = {
     concealable: "Stealth Checks to hide this weapon on your person are Favored.",
     tool: "Survival and Craft Checks that use this weapon for chopping, clearing brush, dressing game, and similar activities are Favored.",
     shield: "While you wield this weapon, you can use Raise Shield (Turn, 1 AP) to increase your Armor Defense by its Shield value for 1 round.",
+    shove: "You can use the Shove Basic Action while wielding this weapon without needing a free hand.",
+    trip: "You can use the Trip Basic Action while wielding this weapon without needing a free hand.",
     nonthreatening: "Doesn't threaten: you can't flank with it, unless a feature says otherwise (Fists have it).",
     move: "You must have a Speed of at least 1."
   },

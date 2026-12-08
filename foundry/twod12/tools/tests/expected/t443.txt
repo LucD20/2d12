@@ -16,7 +16,7 @@ its sentence: (no sentence fn)
 ""           -> label "Reactions" | noReactions "all" | blocks false freqs [] traits [] | chosen false chosenX reactions
 "nonsense"   -> label "[nonsense]" | noReactions "" | blocks true freqs [] traits [] | chosen false chosenX nonsense
 a rule list with no chosen limit is left as it is: ""
-the window offers: Reactions, Round, Encounter, [Appeal] ... ( 47 in all; no __ traits: true )
+the window offers: Reactions, Round, Encounter, [Appeal] ... ( 49 in all; no __ traits: true )
 --- the window: its sentence, footer and answer
 Vulnerable 2 (EoT) | <p class="bw-sent">Brakka is <b>Vulnerable</b> <input type="number" data-field="value" min="1" max="20" value="2" aria-label="Value"> <span class="nw"><select data-field="dur" aria-label="Duration"></select> <span class="cw-rounds" hidden><input type="number" data-field="rounds" min="1" max="20" value="1" aria-label="Rounds"> <span class="cw-rw">round</span></span></span>.</p>
 Staggered (Round) (2 rounds) | <p class="bw-sent">Brakka is <b>Staggered</b> (<select data-field="x" aria-label="What it names"></select>) <span class="nw"><select data-field="dur" aria-label="Duration"></select> <span class="cw-rounds"><input type="number" data-field="rounds" min="1" max="20" value="2" aria-label="Rounds"> <span class="cw-rw">rounds</span></span></span>.</p>

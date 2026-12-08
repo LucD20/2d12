@@ -78,9 +78,16 @@ export async function ensureHandsFor(actor, weapon, need) {
   return true;
 }
 
+/** v0.0.722 (Shove / Trip properties): a wielded weapon with the Shove or Trip property satisfies the free-hand requirement for that Basic Action. */
+export function hasWeaponManeuverProp(actor, item) {
+  const basic = item?.getFlag?.("twod12", "basic");
+  if (basic !== "shove" && basic !== "trip") return false;
+  return (actor?.itemTypes?.weapon ?? []).some(w => w.system?.wielded && (w.system?.traits?.has?.(basic) || (Array.isArray(w.system?.traits) && w.system.traits.includes(basic))));
+}
+
 /** Before an Action that needs a free hand: true to go on, false to stop. Both hands full: offer Release (or, not enforced, only warn). */
 export async function ensureFreeHand(actor, item) {
-  if (!needsFreeHand(item) || handsUsed(actor) < 2) return true;
+  if (!needsFreeHand(item) || handsUsed(actor) < 2 || hasWeaponManeuverProp(actor, item)) return true;
   if (!enforce()) { ui.notifications.warn(`${actor.name} has no free hand for ${item.name} (the hand requirement isn't enforced: it is used anyway).`); return true; }
   const pick = await pickButtons({ title: `${item.name}: no free hand`, name: "No free hand", sub: item.name, icon: "fa-hand",
     text: `${actor.name} doesn't have a free hand for ${item.name}. Use the Release Action first (0 AP)? Pick what to let go of:`, buttons: releaseOptions(actor) });

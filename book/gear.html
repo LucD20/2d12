@@ -395,7 +395,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td>Round Shield</td>
 <td>Shields</td>
-<td>Melee, Shield 1</td>
+<td>Melee, Shield 1, Shove</td>
 <td><span class="dmgword" style="--dc:#5a4a36;--dcd:#b9a58c">Blunt</span></td>
 <td>1</td>
 <td><span class="pool-b">[V] 0 / 1 + 1d4! / 2 + 1d4!</span></td>
@@ -565,7 +565,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>A weapon with the <strong>Two-handed</strong> property must be held with both hands: [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Actions with it held in one hand <strong>take <span class="kw-bane">3 Banes</span>, and the off-hand <span class="kw-bane">Banes</span> too if that hand is your off hand</strong>. A weapon or your Fists in the other hand don't take them.</p>
 <p>Actions with the <a class="xref" href="core-rules.html#handle">Handle</a> trait need a free hand; <a class="xref" href="core-rules.html#card-release">Release</a> and <a class="xref" href="core-rules.html#card-regrip">Regrip</a> change what your hands hold.</p>
 <h3 id="properties">Properties</h3>
-<p>Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool and Shield. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.</p>
+<p>Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove and Trip. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.</p>
 <p>An Action with the <span class="trhl" style="--tc:var(--g-requires)">Weapon</span> trait and the <span class="trhl" style="--tc:var(--g-requires)">Melee</span> or <span class="trhl" style="--tc:var(--g-requires)">Ranged</span> trait needs a weapon with that property.</p>
 <h4 id="barehanded">Barehanded</h4>
 <p>A <strong>Barehanded</strong> weapon can't be disarmed and doesn't occupy a hand (or a similar appendage), but you must still have a free hand to use it. Fists are Barehanded. A hidden blade, a Knuckle Dagger or a spiked buckle could be too.</p>
@@ -593,6 +593,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>Before you roll a Weapon Strike with the weapon, you can choose to make a <strong>Reload Shot</strong>: the Strike is <strong><a class="xref" href="core-rules.html#favored-and-doomed-rolls"><span class="kw-pos">Favored</span></a></strong>, and its damage adds <strong>1[D]</strong>: your weapon's die on that Tier, rolled once more (see <a class="xref" href="#weapon-damage-w">Weapon Damage</a>; a Tier whose weapon damage has no die adds nothing). It has nothing to do with <a class="xref" href="core-rules.html#empowered"><span class="kw-pos">Empowered</span></a>. After the shot, you must Reload before you can use that weapon again. See the Reload Action in <a class="xref" href="core-rules.html#chapter-6-basic-actions">Chapter 6: Basic Actions</a>.</p>
 <h4 id="shield-property">Shield (property)</h4>
 <p>A weapon with the <strong>Shield</strong> property has a value, such as <strong>Shield 1</strong>. While you wield it, you can use the <a class="xref" href="core-rules.html#card-raise-shield">Raise Shield</a> Basic Action (<code>Turn, <span class="kw-ap">1 AP</span></code>) to increase your Armor Defense by that value for 1 round (the bonus ends early if you stop wielding the shield). Because Raise Shield is not a [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>], holding a shield in your off hand takes no <span class="kw-bane">Bane</span> to raise it. Shields are held like any other one-handed weapon (drawn with Interact, dropped with Release, occupying one hand).</p>
+<h4 id="shove-property">Shove (property)</h4>
+<p>You can use the <a class="xref" href="core-rules.html#card-shove">Shove</a> Basic Action while wielding a weapon with the <strong>Shove</strong> property without needing a free hand (using the weapon's Reach if it is greater than yours).</p>
+<h4 id="trip-property">Trip (property)</h4>
+<p>You can use the <a class="xref" href="core-rules.html#card-trip">Trip</a> Basic Action while wielding a weapon with the <strong>Trip</strong> property without needing a free hand (using the weapon's Reach if it is greater than yours).</p>
 <h3 id="weapon-groups">Weapon Groups</h3>
 <p>Every weapon belongs to one of ten <strong>Weapon Groups</strong>: <strong>Swords</strong>, <strong>Knives</strong>, <strong>Shields</strong>, <strong>Axes</strong>, <strong>Hammers</strong>, <strong>Polearms</strong>, <strong>Bows</strong>, <strong>Crossbows</strong>, <strong>Firearms</strong> and <strong>Unarmed</strong> (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see <a class="xref" href="#mastery">Mastery</a>.</p>
 <h3 id="mastery">Mastery</h3>

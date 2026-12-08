@@ -27,9 +27,10 @@ Expect: The pasted report has the failed test with a Debug Snapshot attached und
 
 ## Characters and sheets
 
-### gear-knives-armor-shields · v0.0.721 · Knives, new Armors, Shields and rebuilt pregens
-Do: Import fresh copies of **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, and **Tobin (level 1)** from Player Characters. On **Aveline (level 1)**, open a **Basic Attack** roll dialog with her **Longsword**, toggle between "Slash" and "Pierce", and take off **Gothic Harness** to check her AD. On **Durgan (level 1)**, drop a **Round Shield** from Weapons, wield it, and use **Raise Shield**, then unwield it.
-Expect: Each pregen wears its new armor (**Gothic Harness**, **Buff Coat**, **Gambeson**, **Brigandine**) with its Armor Reaction and **Dirk** where applicable; **Aveline (level 1)** stays AD 14 even Unarmored with no untrained warning, and her **Longsword** roll dialog lets her pick Slash or Pierce; **Raise Shield** grants +1 AD for 1 round and ends immediately when the **Round Shield** is unwielded.
+### gear-knives-armor-shields · v0.0.722 · Knives, new Armors, Shields (with Shove) and rebuilt pregens
+Rev: 2
+Do: Import fresh copies of **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, and **Tobin (level 1)** from Player Characters. On **Aveline (level 1)**, open a **Basic Attack** roll dialog with her **Longsword**, toggle between "Slash" and "Pierce", and take off **Gothic Harness** to check her AD. On **Durgan (level 1)**, drop a **Round Shield** from Weapons, wield it alongside his **Arming Sword**, use **Shove** (both hands full), then use **Raise Shield** and unwield it.
+Expect: Each pregen wears its new armor (**Gothic Harness**, **Buff Coat**, **Gambeson**, **Brigandine**) with its Armor Reaction and **Dirk** where applicable; **Aveline (level 1)** stays AD 14 even Unarmored with no untrained warning, and her **Longsword** roll dialog lets her pick Slash or Pierce; **Durgan (level 1)** can **Shove** while holding both **Arming Sword** and **Round Shield** without a free-hand prompt; **Raise Shield** grants +1 AD for 1 round and ends immediately when the **Round Shield** is unwielded.
 
 ### skills-alpha · v0.0.713 · Skills sorted alphabetically
 Do: Open **Sylwen (level 1)**'s sheet to the Skills tab, and open New character → Skills.

@@ -36,7 +36,7 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 | Kukri | Knives | Light, Melee, Tool | Slash | 1 | [V] 0 / 2 + 1d4! / 3 + 1d6! | Basic |
 | Dirk | Knives | Light, Melee, Thrown, Concealable | Pierce / Slash | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 4 + 1d4! | Basic |
 | Buckler | Shields | Light, Melee, Shield 1 | Blunt | 1 | [V] 0 / 1d4! / 1 + 1d4! | Basic |
-| Round Shield | Shields | Melee, Shield 1 | Blunt | 1 | [V] 0 / 1 + 1d4! / 2 + 1d4! | Basic |
+| Round Shield | Shields | Melee, Shield 1, Shove | Blunt | 1 | [V] 0 / 1 + 1d4! / 2 + 1d4! | Basic |
 | Handaxe | Axes | Light, Melee, Thrown | Slash | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 2 + 1d8! | Basic (placeholder) |
 | Greataxe | Axes | Melee, Two-handed | Slash | 1 | [V] 0 / 4 + 1d6! / 10 + 1d8! | Basic (placeholder) |
 | Mace | Hammers | Melee | Blunt | 1 | [V] 0 / 3 + 1d4! / 5 + 1d4! | Basic (placeholder) |
@@ -115,7 +115,7 @@ Actions with the [[Handle]] trait need a free hand; [[Release]] and [[Regrip]] c
 
 ### Properties
 
-Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool and Shield. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
+Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove and Trip. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
 
 An Action with the Weapon trait and the Melee or Ranged trait needs a weapon with that property.
 
@@ -171,6 +171,14 @@ Before you roll a Weapon Strike with the weapon, you can choose to make a **Relo
 #### Shield (property)
 
 A weapon with the **Shield** property has a value, such as **Shield 1**. While you wield it, you can use the [[Raise Shield]] Basic Action (`Turn, 1 AP`) to increase your Armor Defense by that value for 1 round (the bonus ends early if you stop wielding the shield). Because Raise Shield is not a [Strike], holding a shield in your off hand takes no Bane to raise it. Shields are held like any other one-handed weapon (drawn with Interact, dropped with Release, occupying one hand).
+
+#### Shove (property)
+
+You can use the [[Shove]] Basic Action while wielding a weapon with the **Shove** property without needing a free hand (using the weapon's Reach if it is greater than yours).
+
+#### Trip (property)
+
+You can use the [[Trip]] Basic Action while wielding a weapon with the **Trip** property without needing a free hand (using the weapon's Reach if it is greater than yours).
 
 ### Weapon Groups
 

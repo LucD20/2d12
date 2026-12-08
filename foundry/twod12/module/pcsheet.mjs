@@ -435,7 +435,7 @@ export async function pcModel(sheet, ctx) {
   }
 
   // ---- Items tab
-  const PROPS = ["light", "melee", "ranged", "thrown", "long", "reload", "twohanded", "nonthreatening", "projectile", "concealable", "tool", "shield"];
+  const PROPS = ["light", "melee", "ranged", "thrown", "long", "reload", "twohanded", "nonthreatening", "projectile", "concealable", "tool", "shield", "shove", "trip"];
   const weaponRows = (ctx.weaponRows ?? []).map(r => {
     const w = a.items.get(r.id), t = w.system.traits, where = r.where, mv = masteryValue(a, groupOf(w));
     const props = PROPS.filter(p => t.has(p)).map(p => p === "shield" && w.system.shieldValue ? `Shield ${w.system.shieldValue}` : (TWOD12.weaponTraits?.[p] ?? p));

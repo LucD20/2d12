@@ -41,7 +41,7 @@
 - **Raise Shield** *(Basic Action; Turn, 1 AP; `[Weapon]`)*: Your Armor Defense increases by your shield's **Shield** value for **1 round**. This bonus ends early if you stop wielding the shield.
 - **The two Basic shields:**
   - **Buckler** (`Shields`, `Light, Melee, Shield 1`, `Blunt`, Range `1`, `[V] 0 / 1d4! / 1 + 1d4!`, Basic) + **Boss Punch** (`Round, 1 AP`; no off-hand Bane; Tier 1/2/3: next `[Strike]` against target this turn gains 1 / 1 / 2 Boons).
-  - **Round Shield** (`Shields`, `Melee, Shield 1`, `Blunt`, Range `1`, `[V] 0 / 1 + 1d4! / 2 + 1d4!`, Basic) + **Shield Wall** (`Round, 1R` Reaction, Reach; Interrupt: a `[Strike]` targets an ally within Reach while your shield is raised → ally gains your shield's `Shield` bonus to AD against that Strike and reduces its Vigor damage to it by 2; no Guard).
+  - **Round Shield** (`Shields`, `Melee, Shield 1, Shove`, `Blunt`, Range `1`, `[V] 0 / 1 + 1d4! / 2 + 1d4!`, Basic) + **Shield Wall** (`Round, 1R` Reaction, Reach; Interrupt: a `[Strike]` targets an ally within Reach while your shield is raised → ally gains your shield's `Shield` bonus to AD against that Strike and reduces its Vigor damage to it by 2; no Guard).
 
 ---
 

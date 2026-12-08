@@ -1,0 +1,6 @@
+weaponTraits: Shove Trip | help: true true
+Round Shield traits: melee, shield, shove | Buckler has shove: false
+shove prop: true | trip with shove shield: false
+trip prop: true | shove with trip weapon: false
+ensureFreeHand (both hands full + Round Shield Shove): true
+ensureFreeHand (both hands full + Trip weapon Trip): true
