@@ -9,7 +9,7 @@ Snap Shot and Slip Away: Snap Shot interrupt enemyAdjacent | Slip Away trigger e
 the Arts' Modes: Footwork: Sidestep/Weave/Hands Busy | Trick Shots: Pin/Startle/Knock Back | Spotter: Call Out/Find the Gap/Keep Low | Weave ignores terrain: true
 the canonical rules: Shifting Aim act,modact:mastery | Lean and Loose modact:apCost | Blade and Bow act | Clear Lines  | Opening Shot  | One More Arrow  | Fleet modact:evadeMore | Thrill of the Kill: [["moment","damagedDown","escalation"]]
 Covering Fire's Zone: [{"dice":"2 + @origin.wpn","pool":"B","sub":"W"}] 2 rounds | Spotter's effects: true
-no quarry in the compendium (but the old cards' folder): true | the pregens: Sylwen: Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot
+no quarry in the compendium (but the old cards' folder): true | the pregens: Sylwen: Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot, Slip Aside
 Projectile and Firearm (the keys are projectile and firearm since v0.0.594): Projectile Firearm
 --- the turn's Strike state (hooks.mjs)
 a fresh turn: {"key":"k","moved":false,"left":false,"last":"","altUsed":false} | another turn's state is fresh: true

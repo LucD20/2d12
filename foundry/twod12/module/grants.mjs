@@ -146,8 +146,9 @@ export async function handleDrop(actor, item, { slot = "" } = {}) {
     case "armor": {
       const d = copyData(item, { sourceUuid: item.uuid });
       d.system.worn = false;
-      await actor.createEmbeddedDocuments("Item", [d]);
-      return ui.notifications.info(`${item.name} added: wear it from the Items tab.`);
+      const [copy] = await actor.createEmbeddedDocuments("Item", [d]);
+      const n = copy && item.system.actions?.length ? await grantActions(actor, item.system.actions, "armorId", copy.id) : 0;
+      return ui.notifications.info(`${item.name} added${n ? ` (with ${n} Reaction${n > 1 ? "s" : ""})` : ""}: wear it from the Items tab.`);
     }
     case "gear": {
       // The same gear again adds to its quantity instead of a second row.

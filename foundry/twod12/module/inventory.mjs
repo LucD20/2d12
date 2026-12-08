@@ -5,7 +5,7 @@
 // place menu below; the top line: Coins and Weight, then Generate Weapon · Browse compendium · New Item (the NPC sheet's links). Pure HTML from the
 // actor (the sheet wires the clicks: actor-sheets.mjs).
 import { esc } from "./util.mjs";
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, weaponSubtypes } from "./config.mjs";
 import { weaponWhere, armorWhere, handSlots, handOf, HAND_LABEL, ARMOR_WHERE, oneHandedTwoHander } from "./loadout.mjs";
 import { masteryValue, groupOf, weaponGroupOf, TECHNIQUE_AT } from "./mastery.mjs";
 import { weaponTierText } from "./explode.mjs";
@@ -51,7 +51,7 @@ export const whereMenuHtml = m => {
 
 const dmgLine = w => [1, 2, 3].map(n => weaponTierText(w.system?.damage?.[`t${n}`]) || "0").join(" / ");
 const rangeShort = w => { const t = w.system.traits, r = String(w.system.range ?? "").split("/").map(x => x.trim()).join(" / "); return t.has("ranged") ? r : [t.has("melee") ? (Number(w.system.range) > 1 ? `Melee ${w.system.range}` : "Melee") : "", t.has("thrown") ? "Thrown" : ""].filter(Boolean).join(", "); };
-const subtypeWord = w => { const k = w.system?.subtype; return k ? `<span class="inv-dt" style="--sc-d:${TWOD12.subtypeColors?.[k] ?? "inherit"}">${esc(TWOD12.subtypes?.[k] ?? k)}</span>` : ""; };
+const subtypeWord = w => { const ks = weaponSubtypes(w); return ks.map(k => `<span class="inv-dt" style="--sc-d:${TWOD12.subtypeColors?.[k] ?? "inherit"}">${esc(TWOD12.subtypes?.[k] ?? k)}</span>`).join(" / "); };
 const links = `<a data-action="sendItem" role="button">Send to chat</a><a data-action="openItem" role="button">Edit</a><a data-action="confirmDelete" role="button">Remove</a>`;
 const nameLink = (i, open) => `<a class="inv-nm" data-action="toggleItem" role="button" aria-expanded="${open}">${esc(i.name)}</a>`;
 const qtyHtml = (i, n) => `<span class="inv-qty"><button type="button" data-action="qtyStep" data-d="-1" aria-label="One less ${esc(i.name)}">&minus;</button><input class="gq inv-qn" type="number" min="0" value="${n}" data-item-id="${i.id}" aria-label="Quantity of ${esc(i.name)}"><button type="button" data-action="qtyStep" data-d="1" aria-label="One more ${esc(i.name)}">+</button></span>`;
@@ -76,14 +76,14 @@ function weaponRow(a, weapons, w, open) {
     ${flags ? `<div class="inv-flagl">${flags}</div>` : ""}${detail}</div>`;
 }
 function armorRow(a, ar, open) {
-  const s = a.system, training = TWOD12.armors?.[s.armorTraining]?.rank ?? 3, cat = TWOD12.armors?.[ar.system.category] ?? { value: 0, rank: 0, label: "" };
-  const value = (cat.value ?? 0) + (Number(ar.system.bonus) || 0), where = armorWhere(ar), trained = (cat.rank ?? 0) <= training;
-  const tr = TWOD12.armorTrainings?.[s.armorTraining] ?? "", ad = (TWOD12.defenseBase ?? 11) + value, ward = Number(ar.system.ward) || 0;
-  const detail = `<div class="inv-detail"><div class="inv-dl"><b>${esc(cat.label)} armor</b> <i>·</i> Armor value ${value} &rarr; AD ${ad} <i>·</i> Ward +${ward}</div>
-    <div class="inv-dl">${trained ? `Trained (${esc(tr)} Armor Training).` : `<span class="inv-warn">Untrained: beyond your ${esc(tr)} training.</span>`}</div>${plain(ar.system.description) ? `<div class="inv-dl inv-desc">${esc(plain(ar.system.description))}</div>` : ""}
+  const s = a.system, cat = TWOD12.armors?.[ar.system.category] ?? { value: 0, rank: 0, label: "" };
+  const where = armorWhere(ar), bonus = Number(ar.system.bonus) || 0, ad = (Number(s.armorBase) || (TWOD12.defenseBase ?? 11)) + bonus, ward = Number(ar.system.ward) || 0;
+  const tags = [cat.label, ar.system.bulky ? "Bulky" : "", ar.system.noisy ? "Noisy" : ""].filter(Boolean).join(" · ");
+  const detail = `<div class="inv-detail"><div class="inv-dl"><b>${esc(cat.label)} armor</b> <i>·</i> AD ${ad}${bonus ? ` (Base +${bonus})` : ""} <i>·</i> Ward +${ward}</div>
+    ${plain(ar.system.description) ? `<div class="inv-dl inv-desc">${esc(plain(ar.system.description))}</div>` : ""}
     <div class="inv-dlinks">${links}</div></div>`;
   return `<div class="inv-r${open ? " open" : ""}${where === "dropped" ? " dropped" : ""}" data-item-id="${ar.id}"><div class="inv-row a lrow" data-item-id="${ar.id}">
-    <span class="inv-n">${nameLink(ar, open)}<span class="inv-sub${trained ? "" : " bad"}">${esc(cat.label)}${trained ? "" : " · Untrained"}</span></span>
+    <span class="inv-n">${nameLink(ar, open)}<span class="inv-sub">${esc(tags)}</span></span>
     <span class="inv-dmg">AD ${ad} · Ward +${ward}</span><span class="inv-mst"></span>
     <span class="inv-wc"><button type="button" class="inv-where" data-action="whereMenu" aria-haspopup="menu" aria-expanded="false">${esc(ARMOR_WHERE[where] ?? "")}<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button></span></div>${detail}</div>`;
 }
@@ -109,8 +109,7 @@ export function inventoryHtml(a, { weapons = null, open = new Set() } = {}) {
   const s = a.system ?? {}, ws = (weapons ?? a.itemTypes?.weapon ?? []).filter(w => weaponWhere(w) !== "none" && !isFists(w));
   const all = weapons ?? a.itemTypes?.weapon ?? [], armor = a.itemTypes?.armor ?? [], gear = a.itemTypes?.gear ?? [];
   const weight = fmtN(gear.reduce((n, x) => n + (Number(x.system?.weight) || 0) * (Number(x.system?.quantity) || 0), 0));
-  const training = TWOD12.armors?.[s.armorTraining]?.rank ?? 3;
-  const untrained = armor.some(ar => armorWhere(ar) === "worn" && (TWOD12.armors?.[ar.system.category]?.rank ?? 0) > training);
+  const untrained = false;
   const top = `<div class="inv-top"><span class="inv-coins"><label>Coins <input type="number" min="0" name="system.coins" value="${Number(s.coins) || 0}" aria-label="Coins"></label> <i>·</i> Weight <b>${weight}</b></span><span class="ps2-links">${LINK.gen}${LINK.browse}${LINK.add}</span></div>`;
   return `<div class="inv">${top}
     <div class="ps2-sec inv-sec">${band("Weapons", ["Damage", "Mastery", "Where"], "w")}<div class="olist" data-order-flag="itemOrder">${ws.map(w => weaponRow(a, all, w, open.has(w.id))).join("") || '<div class="inv-empty">No weapons. Drag one onto the sheet, or Generate Weapon.</div>'}</div></div>

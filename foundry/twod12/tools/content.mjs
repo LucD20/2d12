@@ -372,7 +372,9 @@ const weapon = (text, img, actions = []) => {
 // Strung, one hand) replace the Shortbow and the Longbow; the Arming Sword replaces the one-handed Longsword, and the Longsword is the two-handed sword
 // in the Greatsword's place; Light on the Dagger and the Handaxe. The other weapons are the book's placeholders (their numbers as written).
 for (const [text, img] of [
-  ["arming sword: melee, slash, 0/1d4+3/1d6+4", "icons/svg/sword.svg"], ["longsword: melee, two-handed, slash, 0/1d4+6/1d6+9", "icons/svg/sword.svg"],
+  ["arming sword: melee, slash/pierce, 0/1d4+3/1d6+4", "icons/svg/sword.svg"], ["longsword: melee, two-handed, slash/pierce, 0/1d4+6/1d6+9", "icons/svg/sword.svg"],
+  ["kukri: light, melee, tool, slash, 0/1d4+2/1d6+3", "icons/svg/sword.svg"], ["dirk: light, melee, thrown 4/8/12, concealable, pierce/slash, 0/1d4+2/1d4+4", "icons/svg/sword.svg"],
+  ["buckler: light, melee, shield 1, blunt, 0/1d4/1d4+1", "icons/svg/shield.svg"], ["round shield: melee, shield 1, blunt, 0/1d4+1/1d4+2", "icons/svg/shield.svg"],
   ["dagger: light, melee, pierce, thrown 4/8/12, 0/1d4+2/1d4+4", "icons/svg/sword.svg"], ["handaxe: light, melee, slash, thrown 4/8/12, 0/1d4+2/1d8+2", "icons/svg/sword.svg"],
   ["greataxe: melee, two-handed, slash, 0/1d6+4/1d8+10", "icons/svg/sword.svg"], ["mace: melee, blunt, 0/1d4+3/1d4+5", "icons/svg/sword.svg"], ["maul: melee, two-handed, blunt, 0/1d4+6/1d6+9", "icons/svg/sword.svg"],
   ["spear: melee, pierce, thrown 4/8/12, 0/1d4+2/1d4+4", "icons/svg/sword.svg"], ["pike: long, melee, two-handed, pierce, range 3, 0/1d6+4/1d8+6", "icons/svg/sword.svg"],
@@ -381,11 +383,24 @@ for (const [text, img] of [
   ["hand crossbow: projectile, reload, pierce, ranges 6/12/24, 0/1d4/1d4+1", "icons/svg/target.svg"], ["crossbow: projectile, reload, two-handed, pierce, ranges 10/20/40, 0/1d4+2/1d4+4", "icons/svg/target.svg"],
   ["pistol: firearm, reload, pierce, ranges 5/10/20, 0/1d4/1d8+2", "icons/svg/target.svg"], ["musket: firearm, reload, two-handed, pierce, ranges 10/20/40, 0/1d4/1d8+4", "icons/svg/target.svg"]]) weapon(text, img);
 
-/* ------------------------------------------------------------------ Armor (generic for now: named armors and properties are still open in the book) */
-const armorDoc = (name, category, description) => add("weapons", "armor", name, "icons/svg/shield.svg", { description: `<p>${description}</p>`, category, bonus: 0, ward: 0, properties: "", worn: false }, "Armor");
-armorDoc("Light Armor", "light", "Armor 12 (11 + 1). Needs Light Armor Training or better.");
-armorDoc("Medium Armor", "medium", "Armor 13 (11 + 2). Needs Medium Armor Training or better.");
-armorDoc("Heavy Armor", "heavy", "Armor 14 (11 + 3). Rare. Needs Heavy Armor Training.");
+/* ------------------------------------------------------------------ Armor (v0.0.721, Architecture A + C: Base AD on class; 4 self-contained suits + 0R Encounter Reactions) */
+const armorDoc = (name, category, description, extra = {}) => add("weapons", "armor", name, "icons/svg/shield.svg", { description: `<p>${description}</p>`, category, bonus: 0, ward: 0, bulky: false, noisy: false, actions: [], worn: false, ...extra }, "Armor");
+armorDoc("Gambeson", "light", "Multi-layer quilted linen or wool: cheap, quiet, and built to drink blunt force. <b>Light.</b> <b>Passive:</b> Resistance Blunt 2. <b>Reaction:</b> Drop &amp; Absorb (0R, Encounter).", {
+  rulesOn: true, rules: [{ kind: "value", stat: "resist", rw: "resist", rwSub: "Bl", rwVal: 2 }]
+});
+armorDoc("Buff Coat", "light", "Thick oil-tanned ox or elk hide: supple, weather-proof, and favored by scouts and officers. <b>Light.</b> <b>Passive:</b> Resistance Slash 1; +1 Boon on Break Free and Tumble. <b>Reaction:</b> Slip Aside (0R, Encounter).", {
+  rulesOn: true, rules: [{ kind: "value", stat: "resist", rw: "resist", rwSub: "Sl", rwVal: 1 }, rBy(1, 0, { any: ["__name:break-free", "__name:tumble"] })]
+});
+armorDoc("Brigandine", "medium", "Small overlapping steel plates riveted inside heavy cloth or velvet: flexible and quiet. <b>Medium</b> (−1 starting Surge). <b>Passive:</b> Resistance Pierce 2. <b>Reaction:</b> Catch the Blade (0R, Encounter).", {
+  rulesOn: true, rules: [{ kind: "value", stat: "resist", rw: "resist", rwSub: "Pi", rwVal: 2 }]
+});
+armorDoc("Gothic Harness", "heavy", "Articulated full steel plate sculpted with ridges and fluting. <b>Heavy</b> (Bulky: −1 Speed; Noisy: 1 Bane Stealth; −1 starting Surge, +1 Surge on first spell each turn). <b>Passive:</b> Steadiness +1; Resistance Slash 1. <b>Reaction:</b> Steel Rebound (0R, Encounter).", {
+  bulky: true, noisy: true, rulesOn: true,
+  rules: [{ kind: "value", stat: "steadiness", val: "1" }, { kind: "value", stat: "resist", rw: "resist", rwSub: "Sl", rwVal: 1 }, { kind: "value", stat: "speed", mode: "inc", val: "-1" }, rBy(0, 1, { any: ["__skill:stealth"] })]
+});
+armorDoc("Light Armor", "light", "Retired generic Light Armor (replaced by Gambeson and Buff Coat).");
+armorDoc("Medium Armor", "medium", "Retired generic Medium Armor (replaced by Brigandine).");
+armorDoc("Heavy Armor", "heavy", "Retired generic Heavy Armor (replaced by Gothic Harness).");
 
 /* ------------------------------------------------------------------ Folk, Classes, Archetypes */
 // Pack R (v0.0.243; book, Folk): vigor / resolve are the Vigor and Resolve bonuses (Dwarf +4 / +1, Elf +1 / +4; the Human's +3 / +2 go where the player chooses: pickHealth).
@@ -416,7 +431,7 @@ add("classes", "class", "Paladin", "icons/svg/angel.svg", {
   // Pack R (v0.0.243; book, Chapter 4 and the class stat block): high 20 / low 10; v0.0.527 (Lucas, 2026-11-26: "Health +½"): high 30 / low 15; v0.0.408: the Stage steps 0 until the book writes them; Rally 6 (+ 1 / 2 / 3 / 4 by Stage).
   choiceA: ["body", "appeal"], choiceB: ["mind", "instinct"], healthHigh: 30, healthLow: 15, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6, speedMod: 0,
   // core rework batch 3 (H1, book, Chapter 5): every class chooses its Modifier order (+2 / +1 either way).
-  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "heavy", features: [],
+  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "heavy", baseAd: 14, features: [],
   // batch 5 (Lucas, 2026-11-25): the Arts and the Escalation abilities (Passives and Reckoning) left the class; level 3 keeps only its Skill Talent.
   repertoire: U(PAL_ENC), escPassives: [], escActives: [],
   levels: [
@@ -439,7 +454,7 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
   // Pack R (v0.0.243): high 16 / low 8; v0.0.527 (Lucas, 2026-11-26: "Health +½"): high 24 / low 12; v0.0.408: the Stage steps 0 until the book writes them; Rally 5 (+ 1 / 2 / 3 / 4 by Stage).
   choiceA: ["body", "instinct"], choiceB: ["mind", "appeal"], healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
   // core rework batch 3 (H1, book, Chapter 5): every class chooses its Modifier order (+2 / +1 either way). v0.0.411: Light Armor Training.
-  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "light", speedMod: 1, features: [],
+  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "light", baseAd: 12, speedMod: 1, features: [],
   // batch 5 (Lucas, 2026-11-25): the Arts and the Escalation Passives left the class; level 3 keeps only its Skill Talent.
   repertoire: U(ARC_ENC), escPassives: [], escActives: [],
   levels: [
@@ -460,7 +475,7 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
 add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
   description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock it until it swings wild, and cut it wherever it isn't looking. (A playtest trial: only level 1 is written, with level 2's Escalation hook.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
   choiceA: ["appeal", "instinct"], choiceB: ["body", "mind"], healthHigh: 28, healthLow: 14, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6,
-  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "medium", speedMod: 0, features: [],
+  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "medium", baseAd: 13, speedMod: 0, features: [],
   repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("sco1attr", "Attribute increases", "attr", { pairs: [["appeal", "instinct"], ["body", "mind"]] }), sec("sco1core", "Features", "items", { mode: "granted", items: U(["Dirty Fighting", "Gang Up", "Low Blow", "Needling Word"]) }),
@@ -478,7 +493,7 @@ add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
 add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
   description: "<p>You didn't learn magic: you were born with it. A dragon's fire runs in your veins; every flame you cast leaves its heat in you, and you choose when to let it all out. Your own fire can't burn you. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "The heat in your blood is yours to spend.",
   choiceA: ["appeal", "mind"], choiceB: ["body", "instinct"], healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
-  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "light", speedMod: 0, features: [],
+  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "light", baseAd: 12, speedMod: 0, features: [],
   repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),
@@ -776,6 +791,7 @@ for (const c of ALL_CARDS) {
   if (c.talent) add("features", "talent", c.name, img, talentSystem(c, resolveRefs), null);   // a Talent (and, with Versions, the Action it grants, above)
   else if (!isAction(c)) add("features", "feature", c.name, img, featureSystem(c, resolveRefs), folder);
   if (c.weapon) { const w = docs.find(d => d.type === "weapon" && d.name.toLowerCase() === c.weapon.toLowerCase()); if (w) (w.system.actions ??= []).push(uuidOf("actions", c.name)); }   // a Technique on its weapon (when the weapon is in the compendium)
+  if (c.armor) { const ar = docs.find(d => d.type === "armor" && d.name.toLowerCase() === c.armor.toLowerCase()); if (ar) (ar.system.actions ??= []).push(uuidOf("actions", c.name)); }   // an Armor Reaction on its armor
   for (const a of inlineCards(c)) add("actions", "action", a.name, a.foundry.img ?? "icons/svg/sword.svg", cardSystem(a, resolveRefs), "Inline");   // v0.0.249: the card's inline Actions (Beacon's Step)
 }
 
@@ -855,7 +871,11 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   for (const u of (w.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { weaponId: w._id })); }
   for (const k of Object.keys(BASIC_ACTIONS)) { const d = basicItemData(k); items.push({ _id: idOf("Item", `${name}:basic:${d.name}`), name: d.name, type: "action", img: d.img, system: d.system, flags: d.flags, effects: [], folder: null, sort: 0, ownership: { default: 0 } }); }
   { const f = fistsItemData(); items.push({ _id: idOf("Item", `${name}:Fists`), name: f.name, type: "weapon", img: f.img, system: f.system, flags: f.flags, effects: [], folder: null, sort: 0, ownership: { default: 0 } }); }
-  if (armor) items.push(copyDoc(name, "armor", armor, {}, { worn: true }));
+  if (armor) {
+    const ar = copyDoc(name, "armor", armor, {}, { worn: true });
+    items.push(ar);
+    for (const u of (ar.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { armorId: ar._id })); }
+  }
   // v0.0.331: the Mastery tab's entry for the weapon (mastery.mjs: flags twod12.mastery by kind), and a Starting Mastery already chosen (Sharpshooter: 3)
   const mkey = String(weapon).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const startSys = start ? docOf("feature", start).system : null;
@@ -870,35 +890,26 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
 // v0.0.188: a Talent before the Action it grants (Aim).
 function lv1Type(n) { const d = ["talent", "feature", "action"].map(t => docs.find(x => x.name === n && x.type === t)).find(Boolean); if (!d) throw new Error(`No item called ${n}`); return d.type; }
 const ART = n => `systems/twod12/art/pcs/${n}`;
-// v0.0.630 (Lucas, 2026-12-03: "delete the level 4 PCs, just name them by their name and level, and change their sheets a bit, make sure to give them
-// different features, but keep folk and class the same"): four level 1 PCs, named "<name> (level 1)". Each keeps its folk and class; the two
-// Paladins split the Hallmarks the other way than before (each still has its own Action and Reaction), Sylwen takes Slip Away and the Recurve Bow,
-// and the Attribute increases change. The cards playtest 25 tests stay on a sheet (Binding Light, Quick Shots, Heartfire, Smite).
-// The judging Paladin: Binding Light and Shield of Faith, Appeal and Instinct, Power first; a Longsword and Heavy Armor.
+// v0.0.630 (Lucas, 2026-12-03): four level 1 PCs, named "<name> (level 1)".
+// v0.0.721 (Knives + Armor passes): pregens rebuilt with Gothic Harness / Buff Coat / Gambeson / Brigandine and Dirk.
+// The judging Paladin: Binding Light and Shield of Faith, Appeal and Instinct, Power first; a Longsword and Gothic Harness.
 pc({ name: "Aveline (level 1)", token: "Aveline", skillTalent: "Sworn Before the Gods", img: ART("aveline.png"), folk: "Human", folkFeature: "Push Through", skills: { religion: 2, persuasion: 1 }, knowledge: ["Her order's history", "Noble courts"], chosen: ["body", "appeal"], cls: "Paladin", attrs: ["appeal", "instinct"], lead: "power", health: "vigor",
-  picks: { 1: { pal1hall: "Binding Light", pal1react: "Shield of Faith" } }, weapon: "Longsword", armor: "Heavy Armor" });
-// The mending Paladin: Lay On Hands and Rebuke, Body and Mind, Power first; an Arming Sword and Heavy Armor.
+  picks: { 1: { pal1hall: "Binding Light", pal1react: "Shield of Faith" } }, weapon: "Longsword", armor: "Gothic Harness" });
+// The mending Paladin: Lay On Hands and Rebuke, Body and Mind, Power first; an Arming Sword and Gothic Harness.
 pc({ name: "Durgan (level 1)", token: "Durgan", skillTalent: "Strong Back", img: ART("durgan.png"), folk: "Dwarf", folkFeature: "Stone Blood", skills: { medicine: 2, craft: 1 }, knowledge: ["Stonework and mines", "Dwarven clans"], cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
-  picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Rebuke" } }, weapon: "Arming Sword", armor: "Heavy Armor" });
-// The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dagger, Light Armor.
+  picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Rebuke" } }, weapon: "Arming Sword", armor: "Gothic Harness" });
+// The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dirk, Buff Coat.
 pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img: ART("sylwen.webp"), folk: "Elf", folkFeature: "Light Step", skills: { survival: 2, perception: 1 }, knowledge: ["The old forests", "Beasts of the wild"], cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
-  picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dagger"]], weapon: "Recurve Bow", armor: "Light Armor" });
-// v0.0.604 (magic's playtest kit, the Sorcerer's record S1 to S21): Kaela, a Human Sorcerer of the Fire Bloodline (only level 1 is written): Heartfire
-// (playtest 25 tests its 1d6!), Fire Bolt and Burning Ground (the only two spells); v0.0.630: Appeal and Body (was Instinct), a Dagger, Light Armor.
-// v0.0.635 (Lucas, the checklist on v0.0.634: "Kaela has more abilities than she should. Change to: Mind/Instinct, Resolve is highest value, Blood
-// Bloom, Fire Bolt, Cinder Stride"): Blood Bloom as her Hallmark, Fire Bolt her one spell pick, Cinder Stride outside the class's list (it is not one of
-// the level 1 picks yet: the class window waits for its remake, Paths and Schools). v0.0.671 (Lucas on v0.0.670: "Kaela's build is wrong, she has
-// Cinder Stride as an extra Action"): Cinder Stride is on the Sorcerer's spell list (the book's three first spells) and her second spell pick
+  picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dirk"]], weapon: "Recurve Bow", armor: "Buff Coat" });
+// Kaela, a Human Sorcerer of the Fire Bloodline: Blood Bloom, Fire Bolt, Cinder Stride; a Dirk, Gambeson.
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire and its spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
-  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dagger", armor: "Light Armor" });
-// v0.0.678 (the Scoundrel's Foundry pass, version 2; plan section 3): Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms
-// first; a Dagger (Light: Dirty Fighting, Starting Mastery 5) and Medium Armor.
+  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dirk", armor: "Gambeson" });
+// Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5) and Brigandine.
 pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
-  picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dagger", armor: "Medium Armor" });
-// v0.0.695 (Lucas, 2026-12-06: "yes, rebuild what needs to rebuilt"; the next playtest, book/playtest-27.md): the same Tobin with the Scoundrel's
-// other two level 1 picks, never played yet: Cheap Distraction (its Staggered (Round), the record's "watch it at the playtest") and Take the Opening
+  picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dirk", armor: "Brigandine" });
+// Tobin (Cheap Distraction & Take the Opening): Dirk and Brigandine.
 pc({ name: "Tobin (level 1, Cheap Distraction)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
-  picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dagger", armor: "Medium Armor" });
+  picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dirk", armor: "Brigandine" });
 
 const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;
@@ -966,7 +977,7 @@ export const DEPRECATED = {
   types: ["talent"],
   // batch 5 (Lucas, 2026-11-25: "Remove arts, remove escalation passives"): the six Arts, their effects, the Escalation Passives and Reckoning
   // (an Apex candidate: rules-backlog.md). Their cards stay in book/cards/stage0/ (unprinted) for a later return.
-  names: [...REMOVED_B5, "Divine Connection", "Hindered (until Move)", "Handaxe", "Greataxe", "Mace", "Maul", "Spear", "Pike", "Knuckle Dagger", "Hand Crossbow", "Crossbow", "Pistol", "Musket"],
+  names: [...REMOVED_B5, "Divine Connection", "Hindered (until Move)", "Dagger", "Light Armor", "Medium Armor", "Heavy Armor", "Handaxe", "Greataxe", "Mace", "Maul", "Spear", "Pike", "Knuckle Dagger", "Hand Crossbow", "Crossbow", "Pistol", "Musket"],
   actors: ["Bandit Thug"]
 };
 // pack TALENTS-PT: the playtest Talents (book/cards/stage0/talents-pt.json) stay; every other Talent is still set aside

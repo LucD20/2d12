@@ -121,7 +121,7 @@ const tierCells = b => {
 export function fromStructure(c) {
   const top = readBody([...(c.body ?? []), ...(c.after ?? [])]), passive = String(c.cost ?? "").trim() === "Passive";
   const out = { name: c.name, category: c.category, level: c.level, flavor: c.flavor, traits: c.traits ?? [], structure: 2, _file: c._file };
-  for (const k of ["frequency", "escalation", "ranks", "distance", "area", "target", "foundry", "ruler", "book", "weapon", "mastery", "talent", "npc"]) if (c[k] !== undefined) out[k] = c[k];   // v0.0.412: a Technique's weapon
+  for (const k of ["frequency", "escalation", "ranks", "distance", "area", "target", "foundry", "ruler", "book", "weapon", "armor", "mastery", "talent", "npc"]) if (c[k] !== undefined) out[k] = c[k];   // v0.0.412: a Technique's weapon; v0.0.721: an Armor Reaction's armor
   for (const k of ["vs", "interrupt", "trigger", "setup", "requirements", "prerequisites", "bloodied", "strained", "bloodiedBefore", "strainedBefore", "either", "eitherBefore"]) if (top[k] !== undefined) out[k] = top[k];
   if (top.rules.length) out.rules = top.rules.join(" ");
   if (top.lines?.length) out.lines = top.lines;   // v0.0.411: the card's own labeled lines before the roll (Judged, Smite dice)

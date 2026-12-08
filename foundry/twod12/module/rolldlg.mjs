@@ -317,6 +317,7 @@ export function result(inp, st) {
   const empChip = onIds(all).some(c => c.special === "reload");
   return {
     ap: String(v?.ap ?? st.ap ?? ""), fx, bonusOn: onIds(shared).filter(c => c.bonusKey).map(c => c.bonusKey),
+    weaponSub: st.weaponSub || inp.weaponSubs?.[0]?.key || "",
     boons: manB, banes: manN, mod: t.flat, adjLabel: flatNames, adjDefault: t.flat,
     dc: single?.dc ?? 13, favored: (multi ? sh.fav : t.fav) ? "on" : undefined, doomed: (multi ? sh.doom : t.doom) ? "on" : undefined,
     reloadshot: empChip ? "on" : undefined,
@@ -737,5 +738,7 @@ export function dialogHtml(inp, st) {
   const ws = [...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
   const warnHtml = ws.length ? `<div class="rd-warns" role="status">${ws.map(w => `<div class="rd-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>${esc(w)}</div>`).join("")}</div>` : "";
   const setupNote = inp.setupPending && !noRoll ? '<div class="rd-setup-note" role="note"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><span><b>Setup movement runs after Roll:</b> set any manual modifiers now — range, Cover, and Flanking update automatically after you move.</span></div>' : "";
-  return `<div class="rd-body rd-cardbody">${cardHtml(inp, st, v, { versHtml: vers })}${panel}</div>${designer}${setupNote}${warnHtml}${bar}`;
+  const subCur = st.weaponSub || inp.weaponSubs?.[0]?.key || "";
+  const wsub = (inp.weaponSubs ?? []).length > 1 ? `<div class="rd-vers" role="group" aria-label="Damage subtype">${inp.weaponSubs.map(x => `<button type="button" data-act="wsub" data-sub="${esc(x.key)}" aria-pressed="${x.key === subCur}">${esc(x.label)}</button>`).join("")}</div>` : "";
+  return `<div class="rd-body rd-cardbody">${cardHtml(inp, st, v, { versHtml: `${vers}${wsub}` })}${panel}</div>${designer}${setupNote}${warnHtml}${bar}`;
 }

@@ -16,5 +16,5 @@
   -> Spear |  |  |  | {"count":0,"die":"","mod":0} {"count":1,"die":"d6","mod":0} {"count":1,"die":"d10","mod":0} | "sharp" is not a weapon property or a damage type
 "flail: blunt, 0/1d7/2d6"
   -> Flail |  | Bl |  | - | "0/1d7/2d6" is not a weapon property or a damage type; Damage looks like 0/1d8/2d6 (Tier 1 / 2 / 3)
-{"traits":["reload","twohanded","ranged"],"hands":2,"subtype":"Pi","range":"10/20/40","thrownRange":"","damage":{"t1":{"pool":"B","count":0,"die":"","mod":0},"t2":{"pool":"B","count":1,"die":"d4","mod":2},"t3":{"pool":"B","count":1,"die":"d10","mod":2}}}
+{"traits":["reload","twohanded","ranged"],"hands":2,"subtype":"Pi","subtypes":["Pi"],"shieldValue":0,"range":"10/20/40","thrownRange":"","damage":{"t1":{"pool":"B","count":0,"die":"","mod":0},"t2":{"pool":"B","count":1,"die":"d4","mod":2},"t3":{"pool":"B","count":1,"die":"d10","mod":2}}}
 "@Condition[prone]. @Move[pushed|distance:2]" 2 | 1WB,1d4BHo,"@Condition[prone]. @Move[pushed|distance:2]"

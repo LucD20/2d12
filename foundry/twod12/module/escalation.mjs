@@ -226,9 +226,11 @@ export async function startAtOne(combat, { momentum = momentumNow() } = {}) {
     const upd = {};
     if (escalationOf(a) !== to) upd["system.escalation"] = to;
     if (hasSurge(a)) {
-      const sTo = surgeStart(to);
-      upd["system.surge"] = sTo;   // v0.0.604 (the book, Chapter 10): you start with Surge equal to your Escalation
-      upd[`flags.${F}.surgeLog`] = pushSurgeLog([], { from: 0, to: sTo, why: "Encounter start", round: combat?.round ?? 1 });
+      const armorCat = (a.itemTypes?.armor ?? []).find(x => x.system?.worn)?.system?.category ?? "";
+      const armorPen = (armorCat === "medium" || armorCat === "heavy") ? 1 : 0;
+      const sTo = Math.max(0, surgeStart(to) - armorPen);
+      upd["system.surge"] = sTo;   // v0.0.604: Surge = Escalation; v0.0.721: Medium/Heavy armor −1 starting Surge (min 0)
+      upd[`flags.${F}.surgeLog`] = pushSurgeLog([], { from: 0, to: sTo, why: armorPen ? `Encounter start (−1 ${armorCat} armor)` : "Encounter start", round: combat?.round ?? 1 });
     }
     if (a.getFlag?.(F, "escUsed")) Object.assign(upd, unset(`flags.${F}.escUsed`));
     if (Object.keys(upd).length) await a.update(upd);

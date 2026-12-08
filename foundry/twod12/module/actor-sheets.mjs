@@ -1218,7 +1218,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const label = what ? `${what} Check (${TWOD12.attributes[attr]})` : `${TWOD12.attributes[attr]} Check`;
     const mod = s.attributes[attr];
     const doomed = unconsciousDoom(this.actor, attr);
-    const data = await askRoll(this.actor, { title: label, attrKey: attr, traits: new Set([attr, "__check"]), defaults: { mod: pts, adjDefault: pts, adjLabel: what ? `${what} ${sgn(pts)}` : "", allowRoutine: !game.combat?.started, doomed, doomedWhy: `${doomStatus(this.actor) || "Unconscious"}: all your Rolls are Doomed`, doomedLabel: `${doomStatus(this.actor) || "Unconscious"} (Doomed)` } });
+    const data = await askRoll(this.actor, { title: label, attrKey: attr, traits: new Set([attr, "__check", ...(skill ? [`__skill:${skill}`] : [])]), defaults: { mod: pts, adjDefault: pts, adjLabel: what ? `${what} ${sgn(pts)}` : "", allowRoutine: !game.combat?.started, doomed, doomedWhy: `${doomStatus(this.actor) || "Unconscious"}: all your Rolls are Doomed`, doomedLabel: `${doomStatus(this.actor) || "Unconscious"} (Doomed)` } });
     if (!data) return;
     if (data.routine) {
       const { sysCard } = await import("./sysmsg.mjs");

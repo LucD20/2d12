@@ -117,18 +117,19 @@ async function evalFormula(formula, rolls) {
 
 export async function resolveInstance(inst, ctx) {
   const comps = [];
+  const wSub = ctx.weaponSub || ctx.weapon?.system?.subtype || "";
   if (inst.useW && ctx.weapon) {
     const d0 = ctx.weapon.system.damage[`t${ctx.tier}`];
     const d = d0 && ctx.thrown && ctx.tier >= 2 ? { ...d0, mod: (Number(d0.mod) || 0) - THROWN_LESS } : d0;   // v0.0.407: a Thrown weapon thrown, 1 less a [W]
     const f = d ? weaponFormula(d, inst.wCount) : null;
     const res = await evalFormula(f, ctx.rolls, ctx.empowered);
-    comps.push({ kind: "W", formula: f ? res.shown : "0", total: res.total, dice: res.dice, emp: res.emp ?? 0, src: ctx.weapon.name, sub: ctx.weapon.system.subtype ?? "", term: `${Number(inst.wCount) || 1}[W]` });   // I4 (playtest 24): the term the card writes, for the breakdown's line
+    comps.push({ kind: "W", formula: f ? res.shown : "0", total: res.total, dice: res.dice, emp: res.emp ?? 0, src: ctx.weapon.name, sub: wSub, term: `${Number(inst.wCount) || 1}[W]` });   // I4 (playtest 24): the term the card writes, for the breakdown's line
   }
   if (inst.useD && ctx.weapon) {
     const d0 = ctx.weapon.system.damage[`t${ctx.tier}`];
     const f = d0 ? weaponDieOnlyFormula(d0, inst.dCount) : null;
     const res = await evalFormula(f, ctx.rolls, ctx.empowered);
-    comps.push({ kind: "D", formula: f ? res.shown : "0", total: res.total, dice: res.dice, emp: res.emp ?? 0, src: ctx.weapon.name, sub: ctx.weapon.system.subtype ?? "", term: `${Number(inst.dCount) || 1}[D]`, own: true });
+    comps.push({ kind: "D", formula: f ? res.shown : "0", total: res.total, dice: res.dice, emp: res.emp ?? 0, src: ctx.weapon.name, sub: wSub, term: `${Number(inst.dCount) || 1}[D]`, own: true });
   }
   if (inst.dice || inst.useAt) {
     // v0.0.409 (pack F2): a Version's dice rule (Smite's dice by Escalation, d8s against a Profane creature: judge.mjs ruledDice); not a bonus's dice
@@ -137,7 +138,7 @@ export async function resolveInstance(inst, ctx) {
     const res = await evalFormula(f, ctx.rolls, ctx.empowered);
     // v0.0.321 (Lucas: Smite's "[W] + 2 Sl" didn't count as Slash): a written [Mod] (or untyped Vigor dice on a Weapon Action like Basic Attack T1) takes the weapon's subtype
     const bareWeaponDie = !inst.subtype && !inst.useW && !inst.useD && !inst.useAt && (inst.pool || "B") !== "M";
-    comps.push({ kind: "D", formula: res.shown, total: res.total, dice: res.dice, emp: res.emp ?? 0, sub: inst.subtype || (inst.useW || inst.useD || (inst.useAt && !inst.dice) ? (ctx.weapon?.system?.subtype ?? "") : bareWeaponDie ? (ctx.weapon?.system?.subtype ?? "") : ""), ...(bareWeaponDie && ctx.weapon ? { src: ctx.weapon.name } : {}), ...(!inst.dice && inst.useAt ? { label: "Modifier" } : {}), ...(inst.dice ? { term: String(dice), own: true } : {}), ...(inst.dice && inst.useAt ? { at: Number(ctx.attrVal) || 0 } : {}) });   // v0.0.326: a written [Mod] is named on the card; I4: the dice's term, and a [Mod] written with them (at) is its own line
+    comps.push({ kind: "D", formula: res.shown, total: res.total, dice: res.dice, emp: res.emp ?? 0, sub: inst.subtype || (inst.useW || inst.useD || (inst.useAt && !inst.dice) ? wSub : bareWeaponDie ? wSub : ""), ...(bareWeaponDie && ctx.weapon ? { src: ctx.weapon.name } : {}), ...(!inst.dice && inst.useAt ? { label: "Modifier" } : {}), ...(inst.dice ? { term: String(dice), own: true } : {}), ...(inst.dice && inst.useAt ? { at: Number(ctx.attrVal) || 0 } : {}) });   // v0.0.326: a written [Mod] is named on the card; I4: the dice's term, and a [Mod] written with them (at) is its own line
   }
   return { inst, comps };
 }
@@ -835,8 +836,8 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.426 (the audit: any Setup skipped the range check, even after its movement ran or with no movement at all: Darting Blade stabbed 8 squares
   // away): the Distance waits only for a Setup movement still to come (one not run before the dialog, or Hallowed Stance's Advance)
   const withSetup = String(it.setup ?? "").includes("@Move") && !setupDone, setupNotices = [];
-  // v0.0.412 (pack F3 part 2; book, Hands, Strung): the Banes of the hand the weapon is in (loadout.mjs handBanes)
-  if (useTraits.has("strike") && it.traits.has("weapon") && previewWeapon) {
+  // v0.0.412 (pack F3 part 2; book, Hands, Strung): the Banes of the hand the weapon is in (loadout.mjs handBanes); v0.0.721: Boss Punch skips off-hand Bane
+  if (useTraits.has("strike") && it.traits.has("weapon") && previewWeapon && !it.noOffhandBane) {
     try { const hb = handBanes(actor.itemTypes?.weapon ?? [], previewWeapon, isFists(previewWeapon)); if (hb.banes) handMods.push({ id: "syn:hand", name: hb.banes === 3 ? "Strung, the other hand full" : hb.banes === 2 ? "Off hand" : hb.why.startsWith("Fists") ? "Fists, off hand" : "Off hand (Light)", boons: 0, banes: hb.banes, match: true, predicate: hb.why }); } catch (e) { console.warn("twod12 | hands", e); }
   }
   const rollUse = new Set([...useTraits, ...(it.traits.has("weapon") && hasProp(previewWeapon, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(previewWeapon, "light") ? ["__light"] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
@@ -1213,11 +1214,16 @@ export async function useAction(actor, item, opts = {}) {
       }
     } catch (e) { /* headless */ }
   }
-  const surgeCost = Math.max(0, Math.trunc(Number(version?.surge ?? it.surgeCost ?? 0)) || 0);
+  let surgeCost = Math.max(0, Math.trunc(Number(version?.surge ?? it.surgeCost ?? 0)) || 0);
+  // v0.0.721 (Armor redesign): Heavy armor increases the Surge cost of the first spell you cast each turn by 1
+  const wornHeavy = (actor.itemTypes?.armor ?? []).some(a => a.system?.worn && a.system?.category === "heavy");
+  const turnTag = game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : "";
+  const heavySpellTax = wornHeavy && it.traits.has("spell") && !!turnTag && actor.getFlag?.("twod12", "heavySpellTurn") !== turnTag;
+  if (heavySpellTax) surgeCost += 1;
   if (surgeCost > 0 && game.combat?.started) {
     const leftSurge = surgeSpend(actor.system?.surge, surgeCost);
-    if (leftSurge === null) return ui.notifications.warn(`${actor.name} needs ${surgeCost} Surge (has ${Number(actor.system?.surge) || 0}).`);
-    await actor.update({ "system.surge": leftSurge });
+    if (leftSurge === null) return ui.notifications.warn(`${actor.name} needs ${surgeCost} Surge${heavySpellTax ? " (+1 Heavy armor)" : ""} (has ${Number(actor.system?.surge) || 0}).`);
+    await actor.update({ "system.surge": leftSurge, ...(heavySpellTax ? { "flags.twod12.heavySpellTurn": turnTag } : {}) });
   }
   if (apCost > 0 && !(await spendAP(actor, apCost, item.name, { quiet: moveQuiet, reaction: !!(it.reaction || opts.asReaction), force: !!rdData, kind: basicKey ?? "" }))) return;   // v0.0.293: the roll dialog already warned about the AP
   // v0.0.684 (E7, the Scoundrel's Heckle; book, Chapter 2, Interrupts: "The target would use a Round or Encounter Action"): in a started combat, an
@@ -1591,7 +1597,8 @@ export async function useAction(actor, item, opts = {}) {
           color,
           bonuses,
           held,   // v0.0.710: the once-a-round bonuses chosen after the roll (the card's extra damage buttons)
-          weaponSub: weapon?.system?.subtype ?? "",
+          weaponSub: data.weaponSub || weapon?.system?.subtype || "",
+          ignoresGuard: !!it.ignoresGuard,
           empowered: damageStep,
           reloadShot,   // v0.0.582 (Lucas, 2026-11-29, B3-011: "Yes"; book, Chapter 15, Reload): its damage adds 1[D] (reloadExtraD)
           actorUuid: actor.uuid,
@@ -1971,6 +1978,31 @@ export async function useAction(actor, item, opts = {}) {
     const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "lowPosture") || e.statuses?.has?.("prone")).map(e => e.id);
     if (prone.length) await deleteEffects(actor, prone);
   }
+  // v0.0.721 (Shields pass): Raise Shield increases AD by the wielded shield's Shield X value for 1 round (ends early if unwielded) and counts toward Mastery.
+  if (basicKey === "raiseShield") {
+    const shieldW = (weapon && hasProp(weapon, "shield") ? weapon : null) ?? (actor.itemTypes?.weapon ?? []).find(w => w.system?.wielded && hasProp(w, "shield"));
+    const sval = Math.max(1, Number(shieldW?.system?.shieldValue) || 1);
+    if (!shieldW) {
+      ui.notifications.warn(`${actor.name} isn't wielding a shield with the Shield property.`);
+    } else {
+      const old = [...(actor.effects ?? [])].filter(e => e.getFlag?.("twod12", "raisedShield")).map(e => e.id);
+      if (old.length) await deleteEffects(actor, old);
+      const { createEffects } = await import("./effects.mjs");
+      await createEffects(actor, [{
+        name: `Raised Shield (+${sval} AD)`,
+        img: shieldW.img || "icons/svg/shield.svg",
+        flags: { twod12: {
+          raisedShield: { weaponId: shieldW.id, value: sval },
+          rulesOn: true,
+          rules: [{ kind: "value", stat: "defense", which: "armor", val: String(sval), mode: "bonus", name: "Shield" }],
+          ends: { time: { on: true, mode: "rounds", rounds: 1 } },
+          hover: `Armor Defense +${sval} for 1 round (ends early if you stop wielding ${shieldW.name}).`
+        } }
+      }]);
+      try { const { masteryAfterRoll } = await import("./mastery.mjs"); await masteryAfterRoll(actor, shieldW, true); } catch (e) { /* no mastery hook */ }
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield", `<b>${esc(actor.name)}</b> raises <b>${esc(shieldW.name)}</b>: <b>+${sval} Armor Defense</b> for 1 round.`, "fxm") });
+    }
+  }
   if (data.reloadshot === "on") { const w = weapon ?? previewWeapon; if (w) await w.update({ "system.unloaded": true }); }
   // v0.0.582 (Lucas, 2026-11-29, B3-015: "dropping on the square of the target"; book, Chapter 15, Thrown): a thrown weapon leaves your hand and lands
   // in the target's space, whatever the Tier; it is Dropped on the sheet, and Interact picks it up (grab objects within Reach)
@@ -2186,12 +2218,13 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const bloodSub = tierSubtype(version[`t${tier}`]);   // v0.0.612: the stacks' dice take the subtype of the Tier they are added to (a [Fire, Spell]'s Fi)
     if (version.diceRule === "heat") extraD.push(...heatDice(Number(f.blood?.heat) || 0, tier, bloodSub, "Heat dice"));
     if (!releaseDone && Number(f.blood?.release) > 0 && (version[`t${tier}`] ?? []).length && (!f.targets?.[0]?.uuid || (targets ?? []).some(t => t.uuid === f.targets[0].uuid))) { extraD.push(...releaseDice(Number(f.blood.release), f.blood.escalation, bloodSub, `${f.blood.source || "Release"} (${Number(f.blood.release)}d8!)`)); releaseDone = true; }
-    const insts = [...(version[`t${tier}`] ?? []), ...extraD, ...bonus.filter(b => b.dmg).map(b => ({ pool: b.pool, useW: false, wCount: 1, dice: b.dmg, useAt: false, subtype: b.sub === "W" ? (weapon?.system?.subtype ?? "") : b.sub, source: b.effect, srcUuid: b.srcUuid ?? "" }))];
+    const wSub = f.weaponSub || weapon?.system?.subtype || "";
+    const insts = [...(version[`t${tier}`] ?? []), ...extraD, ...bonus.filter(b => b.dmg).map(b => ({ pool: b.pool, useW: false, wCount: 1, dice: b.dmg, useAt: false, subtype: b.sub === "W" ? wSub : b.sub, source: b.effect, srcUuid: b.srcUuid ?? "" }))];
     const riders = f.ridersOnDamage && version[`t${tier}`]?.some(i => i.useW || i.useD || i.dice || i.useAt) ? (version.fx?.[`t${tier}`] ?? []).filter(x => x.mode === "auto").map(x => ({ ...x, rider: true })) : [];
     const fx = [...[...(version.fx?.all ?? []), ...(version.fx?.[`t${tier}`] ?? []), ...bonus.filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
       .filter(x => !f.fxOnUse || x.mode !== "auto"), ...riders];   // cards from v0.0.144 on applied their automatic effects when the Action was used (v0.0.283: riders wait for the damage)
     const rolls = [];
-    const ctx = { weapon, tier: tier, attrVal: f.attrVal, rolls, empowered: stepOf(f.empowered), thrown: !!f.thrown };
+    const ctx = { weapon, weaponSub: wSub, tier: tier, attrVal: f.attrVal, rolls, empowered: stepOf(f.empowered), thrown: !!f.thrown };
     // v0.0.409 (pack F2): Smite's dice (the Escalation, 1 more with the Reaction Point spent) and d8s against a Profane creature (Judged, or the Tag)
     if (version.diceRule) {
       let tDoc = null; try { tDoc = targets?.[0]?.uuid ? await fromUuid(targets[0].uuid) : null; } catch (e) { tDoc = null; }
@@ -2210,7 +2243,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     if (tier >= attrFrom && !insts.some(i => i.useAt) && dmgRes.length) {
       const wInst = (f.attrMode === "all" ? null : dmgRes.find(r => r.inst.useW || r.inst.useD)) ?? dmgRes.find(r => r.comps.length) ?? dmgRes[0];
       const pool = wInst.inst.pool || "B";
-      const sub = wInst.inst.useW || wInst.inst.useD ? (weapon?.system?.subtype ?? "") : (wInst.inst.subtype ?? "");   // v0.0.284: the Modifier keeps the damage's subtype (Ch. 1), whatever its attrMode
+      const sub = wInst.inst.useW || wInst.inst.useD ? wSub : (wInst.inst.subtype ?? "");   // v0.0.284: the Modifier keeps the damage's subtype (Ch. 1), whatever its attrMode
       comps.push({ pool, sub, kind: "A", formula: "", total: f.attrVal, dice: [], hidden: true, label: "Modifier" });   // v0.0.283: a visible line of the damage breakdown; I4 (playtest 24): one name for [Mod] everywhere, "Modifier" (was the Attribute's: "Arms")
       chip = `<div class="chips"><span class="chip">${esc(f.attrLabel || "Modifier")} +${f.attrVal}</span></div>`;
     }
@@ -2304,14 +2337,14 @@ export async function rollDamage(message, { again = false, fresh = false, extras
         }
       }
       const chosenNames = chosen.length ? [...new Set((f.results?.flatMap?.(r => r.held ?? []) ?? f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
-      await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups, targets: rows.map((r, i) => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: r.crit, g: gOf[i] })), rolls: all, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: rows.some(r => r.tier >= 2) ? chainOf(f, version) : "", areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), traits: f.traits ?? [], srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: chosenNames });
+      await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups, targets: rows.map((r, i) => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: r.crit, g: gOf[i] })), rolls: all, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: rows.some(r => r.tier >= 2) ? chainOf(f, version) : "", areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), ignoresGuard: !!f.ignoresGuard, traits: f.traits ?? [], srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: chosenNames });
     }
   } else {
     const d = await rollFor(f.tier, withChosen(oneR, chosen), f.targets ?? [], "", !!f.crit);
     const chosenNames = chosen.length ? [...new Set((f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
     // v0.0.246: the Version's "After the damage" chips run once the damage is applied (an Effects row: on Tier 2 or 3)
     const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283 (pack chat-cards): the new damage message
-    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), traits: f.traits ?? [], srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: chosenNames });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
+    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), ignoresGuard: !!f.ignoresGuard, traits: f.traits ?? [], srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: chosenNames });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
   }
   if (empUsed && !hadEmp) await markEmpoweredUsed(actor);
   // v0.0.710: the extras chosen are spent now (each kept with the creatures it was against, for Low Blow's second use), and kept on the card

@@ -219,21 +219,31 @@ export function parseWeaponText(text) {
   if (colon >= 0) { name = raw.slice(0, colon).trim(); rest = raw.slice(colon + 1); }
   const parts = rest.split(",").map(s => s.trim()).filter(Boolean);
   if (colon < 0 && parts.length) name = parts.shift();
-  const out = { name: titleCase(name), traits: new Set(), subtype: "", range: "", damage: null, problems: [] };
+  const out = { name: titleCase(name), traits: new Set(), subtype: "", subtypes: [], shieldValue: 0, range: "", damage: null, problems: [] };
   for (const part of parts) {
     let m = part.match(/^ranges?\s+(\d+(?:\s*\/\s*\d+)*)$/i);
     // "ranges 10/20/40" (a ranged weapon); "range 1/2" on a melee weapon is its melee Range; "thrown 4/8/12" a Thrown Range
     if (m) { out.range = m[1].replace(/\s+/g, ""); if (/^ranges/i.test(part) || !out.traits.has("melee")) out.traits.add("ranged"); continue; }
     m = part.match(/^thrown\s+(\d+(?:\s*\/\s*\d+)*)$/i);
     if (m) { out.thrownRange = m[1].replace(/\s+/g, ""); out.traits.add("thrown"); continue; }
+    m = part.match(/^shield\s+(\d+)$/i);
+    if (m) { out.traits.add("shield"); out.shieldValue = Number(m[1]) || 0; continue; }
     m = part.match(/^(\S+?)\s*\/\s*(\S+?)\s*\/\s*(\S+)$/);
     if (m) {
       const tiers = [m[1], m[2], m[3]].map(weaponTier);
       if (tiers.every(Boolean)) { out.damage = { t1: tiers[0], t2: tiers[1], t3: tiers[2] }; continue; }
     }
+    if (/\//.test(part)) {
+      const subs = part.toLowerCase().split("/").map(s => s.trim()).filter(Boolean);
+      if (subs.length >= 2 && subs.every(w => w in WEAPON_SUBTYPES)) {
+        out.subtypes = [...new Set(subs.map(w => WEAPON_SUBTYPES[w]))];
+        out.subtype = out.subtypes[0];
+        continue;
+      }
+    }
     for (const word of part.toLowerCase().replace(/two[\s-]*handed/g, "twohanded").split(/\s+/)) {
       if (word in TWOD12.weaponTraits) out.traits.add(word);
-      else if (word in WEAPON_SUBTYPES) out.subtype = WEAPON_SUBTYPES[word];
+      else if (word in WEAPON_SUBTYPES) { out.subtype = WEAPON_SUBTYPES[word]; if (!out.subtypes.includes(out.subtype)) out.subtypes.push(out.subtype); }
       else out.problems.push(`"${word}" is not a weapon property or a damage type`);
     }
   }
@@ -247,7 +257,8 @@ const dmgText = d => weaponTierText(d);   // v0.0.407: "3 + 1d4!" (a weapon's di
 /** The data a parsed weapon puts on a Weapon item. */
 export function weaponSystemData(w) {
   const dmg = t => ({ pool: "B", count: t.count, die: t.die, mod: t.mod });
-  return { traits: [...w.traits], hands: w.traits.has("twohanded") ? 2 : 1, subtype: w.subtype, range: w.range || (w.traits.has("melee") ? "1" : ""), thrownRange: w.thrownRange ?? "", damage: { t1: dmg(w.damage.t1), t2: dmg(w.damage.t2), t3: dmg(w.damage.t3) } };
+  const subs = w.subtypes?.length ? w.subtypes : (w.subtype ? [w.subtype] : []);
+  return { traits: [...w.traits], hands: w.traits.has("twohanded") ? 2 : 1, subtype: w.subtype, subtypes: subs, shieldValue: w.shieldValue ?? 0, range: w.range || (w.traits.has("melee") ? "1" : ""), thrownRange: w.thrownRange ?? "", damage: { t1: dmg(w.damage.t1), t2: dmg(w.damage.t2), t3: dmg(w.damage.t3) } };
 }
 
 /** What the generator understood, for its green chips, and the weapon card it would make (v0.0.136). */

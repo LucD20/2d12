@@ -275,8 +275,9 @@
    ],
    "foundry": {
     "img": "icons/svg/sword.svg",
-    "automation": "bronze",
-    "automationNote": "damage by Tier runs; ignoring Guard is applied by hand until the Knives Foundry pass."
+    "ignoresGuard": true,
+    "automation": "gold",
+    "automationNote": "damage by Tier runs; ignores Guard automatically."
    }
   },
   {
@@ -299,8 +300,12 @@
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "automation": "bronze",
-    "automationNote": "text only until the Armor Foundry pass."
+    "moment": "strikeDamage",
+    "momentSelf": true,
+    "momentPool": "B",
+    "momentSplit": "halve",
+    "automation": "silver",
+    "automationNote": "offered when a Strike would deal Vigor damage to you and halves the damage; Prone applied from the card chip."
    }
   },
   {
@@ -323,8 +328,10 @@
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "automation": "bronze",
-    "automationNote": "text only until the Armor Foundry pass."
+    "moment": "strikeTier12",
+    "momentSelf": true,
+    "automation": "silver",
+    "automationNote": "Evade 1 chip runs from the card."
    }
   },
   {
@@ -347,8 +354,11 @@
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "automation": "bronze",
-    "automationNote": "text only until the Armor Foundry pass."
+    "moment": "meleeStrikeHit",
+    "momentSelf": true,
+    "momentTarget": "source",
+    "automation": "silver",
+    "automationNote": "Pressed 1 (1 round) chip runs from the card."
    }
   },
   {
@@ -371,8 +381,11 @@
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "automation": "bronze",
-    "automationNote": "text only until the Armor Foundry pass."
+    "moment": "meleeStrikeHit",
+    "momentSelf": true,
+    "momentTarget": "source",
+    "automation": "silver",
+    "automationNote": "Push 1 and Winded 1 (1 round) chips run from the card."
    }
   },
   {
@@ -415,8 +428,9 @@
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "automation": "bronze",
-    "automationNote": "text only until the Shields Foundry pass."
+    "noOffhandBane": true,
+    "automation": "silver",
+    "automationNote": "damage by Tier runs with no off-hand Bane; next Strike Boon (1 / 1 / 2) is applied by hand."
    }
   },
   {
@@ -444,8 +458,10 @@
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "automation": "bronze",
-    "automationNote": "text only until the Shields Foundry pass."
+    "moment": "strikeAgainst",
+    "momentRange": 1,
+    "automation": "silver",
+    "automationNote": "offered when a Strike targets an adjacent ally; AD bonus and 2 Vigor damage reduction applied from the card."
    }
   }
  ]

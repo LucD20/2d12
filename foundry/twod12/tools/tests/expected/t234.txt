@@ -12,4 +12,4 @@ the Daunted condition: {"moveDir":"closer","moveHow":"difficult","sees":true} | 
 the cost counts it: true | no refusal for it: true
 the line's label: Daunted of Ogre Chieftain: moving closer is Difficult Terrain | Daunted of Ogre Chieftain: not seen (no effect now)
 pool line: 9 Pi | two subtypes: 6 Sl + 4 Fi
-Marked Quarry's damage: [Mod] W | the roll resolves W to the weapon: true | the sheet offers it: true
+Marked Quarry's damage: [Mod] W | the roll resolves W to the weapon: false | the sheet offers it: true

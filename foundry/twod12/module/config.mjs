@@ -32,7 +32,7 @@ const actionTraits = sortObj({
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer): keys only for now; the Sorcerer's Foundry version uses them
   evocation: "Evocation", fire: "Fire", innate: "Innate", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell"
 });
-const weaponTraits = sortObj({ barehanded: "Barehanded", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", ranged: "Ranged", reload: "Reload", thrown: "Thrown", twohanded: "Two-handed" });
+const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", ranged: "Ranged", reload: "Reload", shield: "Shield", thrown: "Thrown", tool: "Tool", twohanded: "Two-handed" });
 
 export const TWOD12 = {
   attributes: { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
@@ -53,10 +53,10 @@ export const TWOD12 = {
   },
   actionTraits,
   weaponTraits,
-  // v0.0.343 (book, Chapter 15, Weapon Groups): the eight groups, and each weapon of the book's tables in its group (Mastery: 1 per group an encounter)
-  // v0.0.412 (pack F3 part 2; book, Weapon Groups, 2026-11-16): Swords and Daggers in the place of Blades (an old "blades" weapon reads Swords)
-  weaponGroups: { swords: "Swords", daggers: "Daggers", blades: "Swords", axes: "Axes", hammers: "Hammers", polearms: "Polearms", bows: "Bows", crossbows: "Crossbows", firearms: "Firearms", unarmed: "Unarmed" },
-  weaponGroupOf: { "arming sword": "swords", dagger: "daggers", longsword: "swords", greatsword: "swords", "hunting bow": "bows", "recurve bow": "bows", handaxe: "axes", greataxe: "axes", mace: "hammers", maul: "hammers", spear: "polearms", pike: "polearms", "knuckle dagger": "unarmed", fists: "unarmed", fist: "unarmed", unarmed: "unarmed", shortbow: "bows", longbow: "bows", "hand crossbow": "crossbows", crossbow: "crossbows", pistol: "firearms", musket: "firearms" },
+  // v0.0.343 (book, Chapter 15, Weapon Groups): the groups, and each weapon of the book's tables in its group (Mastery: 1 per group an encounter)
+  // v0.0.412: Swords and Daggers in the place of Blades; v0.0.721 (Knives & Shields passes): Knives replaces Daggers (old "daggers" reads Knives) and Shields added
+  weaponGroups: { swords: "Swords", knives: "Knives", daggers: "Knives", blades: "Swords", shields: "Shields", axes: "Axes", hammers: "Hammers", polearms: "Polearms", bows: "Bows", crossbows: "Crossbows", firearms: "Firearms", unarmed: "Unarmed" },
+  weaponGroupOf: { "arming sword": "swords", kukri: "knives", dirk: "knives", dagger: "knives", buckler: "shields", "round shield": "shields", longsword: "swords", greatsword: "swords", "hunting bow": "bows", "recurve bow": "bows", handaxe: "axes", greataxe: "axes", mace: "hammers", maul: "hammers", spear: "polearms", pike: "polearms", "knuckle dagger": "unarmed", fists: "unarmed", fist: "unarmed", unarmed: "unarmed", shortbow: "bows", longbow: "bows", "hand crossbow": "crossbows", crossbow: "crossbows", pistol: "firearms", musket: "firearms" },
   traits: { ...actionTraits, ...weaponTraits },
   dice: { "": "None", d4: "d4", d6: "d6", d8: "d8", d10: "d10", d12: "d12", d20: "d20" },
   // Damage subtypes use two letters, so they never look like the pools [B] [M] [C].
@@ -185,6 +185,9 @@ export const TWOD12 = {
     melee: "These Actions target creatures in close combat. Normally uses your Reach as the Distance.",   // pack TALENTS-PT (book, Chapter 7, 2026-11-19): [Melee] no longer asks for a weapon (the [Weapon] trait does)
     ranged: "Requires a Ranged weapon. The weapon defines the Distance.",
     barehanded: "Can't be disarmed and uses no hand, but you need a free hand to use it.",
+    concealable: "Stealth Checks to hide this weapon on your person are Favored.",
+    tool: "Survival and Craft Checks that use this weapon for chopping, clearing brush, dressing game, and similar activities are Favored.",
+    shield: "While you wield this weapon, you can use Raise Shield (Turn, 1 AP) to increase your Armor Defense by its Shield value for 1 round.",
     nonthreatening: "Doesn't threaten: you can't flank with it, unless a feature says otherwise (Fists have it).",
     move: "You must have a Speed of at least 1."
   },
@@ -196,7 +199,9 @@ export const TWOD12 = {
     // v0.0.535 (the Reactions rebuilt, Lucas 2026-11-27): Slip Away and Backhand; Dying Flare as a Trigger
     enemyEndsTurn: "An enemy within N ends its turn (after everything at its end)", selfDowned: "Your damage reaches your Health Pool (you go Down)",
     allyStrikeState: "An ally's [Strike] makes an enemy within N Bloodied or Strained (this blow), or is a Tier 3",
-    wouldUse: "An enemy within N would use an Action (held before its roll; Of: which Frequencies)" },   // v0.0.684 (E7): Heckle   // v0.0.683 (E6): Take the Opening   // pack TALENTS-PT: Bear the Blow
+    wouldUse: "An enemy within N would use an Action (held before its roll; Of: which Frequencies)",
+    strikeTier12: "A [Strike] Action against you gets a Tier 1 or Tier 2",
+    meleeStrikeHit: "A Melee [Strike] Action hits you" },
   // v0.0.272: whom the Reaction is used on when its moment comes ("the triggering creature" of the card)
   momentTargets: { subject: "The creature of the moment (the ally, the enemy who moves)", source: "The creature that caused it (the attacker)", pick: "A creature you pick (an Action that marks one: Judge)" },   // v0.0.633: pick
   // v0.0.264 (Lucas): a Grant's "On [a result], [what happens]": the result, and what happens (the target's next damage halved, or a line on the card)
@@ -220,7 +225,7 @@ export const TWOD12 = {
   // Movement | Utility), each in this order. By name: the Kind traits don't separate them. The items and the compendium don't change.
   basicGroups: [
     // v0.0.289 (PACK SHEET, Lucas's design): four columns, Attack | Movement | Control | Utility; core rework batch 3: Basic Attack + Aid, Demoralize, Feint, Heal, Tumble
-    { key: "attack", label: "Attack", names: ["Basic Attack", "Weapon Attack", "Charge", "Fists", "Reload"] },
+    { key: "attack", label: "Attack", names: ["Basic Attack", "Weapon Attack", "Charge", "Fists", "Raise Shield", "Reload"] },
     { key: "movement", label: "Movement", names: ["Advance", "Evade", "Tumble", "Sneak", "Crawl", "Stand", "Break Free"] },
     { key: "control", label: "Control", names: ["Shove", "Trip", "Haul", "Relocate", "Demoralize", "Feint"] },
     { key: "utility", label: "Utility", names: ["Steel Yourself", "Tend", "Aid", "Hide", "Seek", "Point Out", "Assess", "Interact", "Shake Off", "Regrip", "Release", "Lean", "Leaning"] }   // v0.0.513: the Hide package
@@ -228,7 +233,7 @@ export const TWOD12 = {
   // v0.0.514 (Lucas on v0.0.513: "The Basic tab on the HUD is very cluttered, lets try to make 5 columns ... aiming to keep the same amount of actions per
   // column"): the HUD's Basic tab in five groups of five or six (the sheet keeps basicGroups); a Basic Action in none goes to the last one
   hudBasicGroups: [
-    { key: "attack", label: "Attack", names: ["Basic Attack", "Weapon Attack", "Charge", "Fists", "Reload", "Regrip", "Release"] },
+    { key: "attack", label: "Attack", names: ["Basic Attack", "Weapon Attack", "Charge", "Fists", "Raise Shield", "Reload", "Regrip", "Release"] },
     { key: "movement", label: "Movement", names: ["Advance", "Evade", "Tumble", "Crawl", "Stand", "Break Free"] },
     { key: "control", label: "Control", names: ["Shove", "Trip", "Haul", "Relocate", "Demoralize", "Feint"] },
     { key: "stealth", label: "Stealth", names: ["Hide", "Sneak", "Seek", "Point Out", "Lean", "Leaning"] },
@@ -255,7 +260,7 @@ export const TWOD12 = {
   removableProps: { nonthreatening: "Non-threatening" },
   propWeapons: { fists: "Fists", all: "weapons" },
   // v0.0.444 (Lucas, group 2: a card's requirement counts when choosing the weapon): the weapon property a [Weapon] Action needs (Darting Blade: Light)
-  weaponNeeds: { "": "Any weapon that fits", light: "A Light weapon", twohanded: "A Two-handed weapon", thrown: "A Thrown weapon", long: "A Long weapon" },
+  weaponNeeds: { "": "Any weapon that fits", light: "A Light weapon", twohanded: "A Two-handed weapon", thrown: "A Thrown weapon", long: "A Long weapon", shield: "A Shield weapon" },
   weaponUses: { "": "Its weapon (any weapon it can use)", fists: "Only the Fists (needs a free hand)", kick: "The Fists, even with no free hand (a kick)" },
   ignoreRules: { rangeBane: "one of their range Banes (far range none, maximum range 1)", engagedSelf: "the Banes for a [Ranged] Action while you are Engaged", engagedTarget: "the Bane for targeting a creature Engaged with a creature other than you", coverLower: "one level of each target's Cover (Total stays Total)", coverHigher: "raises your Cover against others by one level, up to High (when you have Cover)", daunted: "the Daunted condition" },
   durationTypes: { "": "None", eot: "End of Turn (EoT)", rounds: "Rounds", fading: "Fading", encounter: "End of Encounter (EoE)" },   // v0.0.602: Fading (Chapter 2), picked on an Effect   // v0.0.323: This encounter (Ends: Time)
@@ -919,3 +924,16 @@ export function expandAsText(text, versions, version, tier, depth = 0) {
   if (!rest) return target;
   return `${target.replace(/[.\s]+$/, "")}, ${rest.replace(/^and\b/i, "and")}`;
 }
+
+/** v0.0.721 (Knives pass): all damage subtypes a weapon can deal (first is default). */
+export function weaponSubtypes(w) {
+  const list = Array.isArray(w?.system?.subtypes) ? w.system.subtypes.filter(Boolean) : [];
+  if (list.length) return [...new Set(list)];
+  return w?.system?.subtype ? [w.system.subtype] : [];
+}
+
+/** Display string for a weapon's damage subtype(s), e.g. "Slash / Pierce". */
+export function weaponSubtypeLabel(w) {
+  return weaponSubtypes(w).map(k => TWOD12.subtypes[k] ?? k).join(" / ");
+}
+

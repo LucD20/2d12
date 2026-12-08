@@ -17,11 +17,17 @@ export function registerArmorHooks() {
     const sys = changes?.system ?? {};
     if (sys.wielded === true || sys.worn === true || changes?.["system.wielded"] === true || changes?.["system.worn"] === true) foundry.utils.setProperty(changes, "system.dropped", false);
   });
-  // Ticking Worn on an armor's own sheet: take the others off.
+  // Ticking Worn on an armor's own sheet: take the others off. Unwielding a shield ends Raised Shield early.
   Hooks.on("updateItem", (item, changes, options, userId) => {
-    if (userId !== game.user.id || item.type !== "armor" || !item.parent || changes?.system?.worn !== true) return;
-    const others = item.parent.itemTypes.armor.filter(a => a.id !== item.id && a.system.worn).map(a => ({ _id: a.id, "system.worn": false }));
-    if (others.length) item.parent.updateEmbeddedDocuments("Item", others);
+    if (userId !== game.user.id || !item.parent) return;
+    if (item.type === "armor" && changes?.system?.worn === true) {
+      const others = item.parent.itemTypes.armor.filter(a => a.id !== item.id && a.system.worn).map(a => ({ _id: a.id, "system.worn": false }));
+      if (others.length) item.parent.updateEmbeddedDocuments("Item", others);
+    }
+    if (item.type === "weapon" && (changes?.system?.wielded === false || changes?.["system.wielded"] === false)) {
+      const raised = [...(item.parent.effects ?? [])].filter(e => e.getFlag?.(F, "raisedShield")?.weaponId === item.id).map(e => e.id);
+      if (raised.length) item.parent.deleteEmbeddedDocuments?.("ActiveEffect", raised);
+    }
   });
 }
 export { F };

@@ -118,7 +118,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       this.signatureAttribute = ""; this.signatureAttrValue = 0; this.signatureMod = t.signature; this.signatureFrom = t.from;
       this.modConflict = false;
       this.armorTraining = cs.armorTraining || "light";
-      deriveDefenses(this, this.armorTraining);
+      const baseAd = Number(cs.baseAd) > 11 ? Number(cs.baseAd) : (TWOD12.defenseBase + (TWOD12.armors[this.armorTraining]?.value ?? 1));
+      deriveDefenses(this, this.armorTraining, baseAd);
       this.magicAttribute = ""; this.magicAttrValue = 0; this.magicMod = this.powerMod;
       return;
     }
@@ -135,19 +136,20 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.powerAttribute = cm.power.key; this.powerAttrValue = cm.power.value; this.powerMod = cm.power.mod;
     this.signatureAttribute = cm.signature.key; this.signatureAttrValue = cm.signature.value; this.signatureMod = cm.signature.mod; this.signatureFrom = cm.signature.from;
     this.modConflict = cm.conflict;
-    // Armor Training: the class's (Light by default without a class); Unarmored is always trained. Untrained: Rolls Doomed, Actions against Armor or Ward Favored.
+    // v0.0.721 (Armor redesign, Architecture A + C): Base AD comes from the class (applies even Unarmored); no Armor Training gate.
     this.armorTraining = cs?.armorTraining || "light";
-    deriveDefenses(this, this.armorTraining);
+    const baseAd = cs ? (Number(cs.baseAd) > 11 ? Number(cs.baseAd) : (TWOD12.defenseBase + (TWOD12.armors[this.armorTraining]?.value ?? 1))) : TWOD12.defenseBase;
+    deriveDefenses(this, this.armorTraining, baseAd);
     this.magicAttribute = this.powerAttribute; this.magicAttrValue = this.powerAttrValue; this.magicMod = this.powerMod;   // the old names (Magic is Power now)
   }
 }
 
 /**
- * Armor and Ward: their values and DCs, and whether the armor worn is beyond the creature's training.
- * The worn Armor item decides (its category, plus its bonus; its Ward adds to the creature's). Without one, a character is Unarmored
- * and an NPC uses the armor of its stat block (the Armor choice on its sheet).
+ * Armor and Ward: their values and DCs.
+ * v0.0.721 (Armor redesign, Architecture A + C): a PC's Base Armor Defense comes from its class (applies even Unarmored) plus any worn armor's bonus;
+ * no Armor Training gate (armorUntrained is always false). An NPC uses the typed Defenses of its stat block.
  */
-export function deriveDefenses(m, training) {   // exported for the tests (t135)
+export function deriveDefenses(m, training, baseAd = null) {   // exported for the tests (t135)
   const npc = m.parent?.type === "npc", B = TWOD12.defenseBase;
   const worn = npc ? null : ((m.parent?.itemTypes?.armor ?? []).find(i => i.system.worn) ?? null);   // an NPC's items are loot: its Defenses are its stat block's
   const key = worn ? worn.system.category : (npc ? m.armor : "unarmored");
@@ -161,16 +163,18 @@ export function deriveDefenses(m, training) {   // exported for the tests (t135)
     m.armorParts = [`${m.armorDC}`]; m.wardParts = [`${m.wardDC}`];
     m.armorUntrained = false;
   } else {
-    m.armorValue = a.value + (worn ? Number(worn.system.bonus) || 0 : 0);
-    m.armorDC = B + m.armorValue;
+    const adBase = Number.isFinite(Number(baseAd)) && Number(baseAd) > 0 ? Number(baseAd) : (B + (TWOD12.armors[training]?.value ?? a.value));
+    const wornBonus = worn ? Number(worn.system.bonus) || 0 : 0;
+    m.armorBase = adBase;
+    m.armorValue = (adBase - B) + wornBonus;
+    m.armorDC = adBase + wornBonus;
     // Ward Defense = 11 + Power Modifier + Ward value (items and features; folk give none since v0.0.162).
     const pm = Number(m.powerMod) || 0;
     m.wardValue = Math.max(0, (Number(m.ward) || 0) + (worn ? Number(worn.system.ward) || 0 : 0));
     m.wardDC = B + pm + m.wardValue;
-    m.armorParts = [`${B}`, `${sgn(m.armorValue)} (${m.armorLabel})`];
+    m.armorParts = [`${adBase} (Base AD)`, ...(wornBonus ? [`${sgn(wornBonus)} (${m.armorLabel})`] : [])];
     m.wardParts = [`${B}`, `${sgn(pm)} (Power Modifier)`, ...(m.wardValue ? [`${sgn(m.wardValue)} (Ward value)`] : [])];
-    const need = a.rank, have = TWOD12.armors[training]?.rank ?? 3;
-    m.armorUntrained = need > 0 && need > have;
+    m.armorUntrained = false;
   }
   // The DCs of the Saves this creature makes others roll (Saves in the rules): 11 + the Weapon, Power or Signature Modifier,
   // or 11 + the Attribute (the core rework A7: the Attribute DC; was 11 + half the Attribute, rounded up, + 1). Cards write them as @Save[body|dc:@weapon.dc].
@@ -363,6 +367,7 @@ export class ClassData extends foundry.abstract.TypeDataModel {
       modHigh: sint(0), modLow: sint(0), modOrder: choice({ either: "Either way (the player chooses)", weapon: "Arms Modifier first", power: "Power Modifier first" }, "either"),
       modStage2: choice({ "": "The higher one", weapon: "Arms Modifier", power: "Power Modifier" }, ""),
       armorTraining: choice(TWOD12.armorTrainings, "light"),
+      baseAd: int(12, 11),   // v0.0.721 (Armor redesign): class Base Armor Defense (Paladin 14, Scoundrel 13, Archer 12, Sorcerer 12)
       // v0.0.185 (pack C2): the class sheet's new fields, the Repertoire and Escalation lists, and the levels as sections (classlevels.mjs).
       category: new StringField({ required: true, blank: true, initial: "Class" }), flavor: str(),
       repertoire: new ArrayField(str()), escPassives: new ArrayField(str()), escActives: new ArrayField(str()),
@@ -501,6 +506,8 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       basicRating: choice({ terrible: "Terrible", low: "Low", medium: "Medium", high: "High", extreme: "Extreme" }, "medium"),   // v0.0.291 (PACK NPC-SHEET): the Basic attack's rating (the Bestiary's suggested average; the dice stay the GM's)
       weaponUse: choice(TWOD12.weaponUses, ""),
       weaponNeeds: choice(TWOD12.weaponNeeds, ""),   // v0.0.444: the property its weapon must have (Darting Blade: Light)   // v0.0.207: which weapon a Weapon Action uses (Pummel: only the Fists; Leg Sweep: a kick)
+      ignoresGuard: bool(),   // v0.0.721 (Knives pass, Gap Thrust): this Strike's damage ignores Guard
+      noOffhandBane: bool(),   // v0.0.721 (Shields pass, Boss Punch): no off-hand Bane on this Strike
       automation: choice(TWOD12.automationRanks, ""), automationNote: str(),   // v0.0.215: what is done by hand (the diamond tooltip)
       ...rulesFields(),
       versions: new ArrayField(
@@ -552,6 +559,8 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       description: new HTMLField(),
       traits: traitsField(TWOD12.weaponTraits),
       subtype: choice(TWOD12.subtypes, "Sl"),
+      subtypes: new ArrayField(choice(TWOD12.subtypes, "Sl")),   // v0.0.721 (Knives pass): multi-subtype weapons (e.g. Slash / Pierce)
+      shieldValue: int(0, 0),   // v0.0.721 (Shields pass): Shield X value (e.g. 1 for Buckler & Round Shield)
       range: str(), reach: int(0),   // range: every weapon's Range ("1", "1/2", "10/20/40"); reach: the old extra Reach (a melee weapon without a Range uses 1 + it)
       thrownRange: str(),   // a Thrown weapon's Range when thrown ("4/8/12")
       weaponGroup: str(),   // v0.0.343: its Weapon Group (blades, axes...; empty: from its name, the book's table)
@@ -567,13 +576,15 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
   }
 }
 
-/** Armor (Round 12): its category gives the Armor value (Light 1, Medium 2, Heavy 3), a rare armor adds a bonus, a Warded one adds Ward. Worn: the one in use. */
+/** Armor (v0.0.721, Architecture A + C): category (Light / Medium / Heavy) sets Surge drawback; bulky/noisy/rules carry passive benefits; actions holds its 0R Encounter Reaction. */
 export class ArmorData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       description: new HTMLField(),
       category: choice({ light: "Light", medium: "Medium", heavy: "Heavy" }, "light"),
       bonus: sint(0), ward: int(0, 0),
+      bulky: bool(), noisy: bool(),
+      actions: new ArrayField(str()),   // v0.0.721: Armor Reaction (0R, Encounter) granted while worn
       worn: bool(),
       dropped: bool(),   // v0.0.139: on the ground; not worn and not dropped = Carried
       ...rulesFields()

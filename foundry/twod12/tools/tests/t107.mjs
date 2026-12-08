@@ -21,7 +21,7 @@ console.log("sheet: armor cards with a Worn switch:", tpl.includes('{{#each armo
 const sh = src("module/actor-sheets.mjs");
 console.log("cells: current vs base colored:", sh.includes('cls: now < ref ? "down" : now > ref ? "up" : ""'), "| what each edit saves:", ['speed: { "system.speed"', 'size: { "system.size"', 'reach: { "system.reachBase"'].every(k => sh.includes(k)) && !sh.includes('"system.armorDef": Math.max') && ['speed: { "system.speed"'].every(k => sh.includes(k)), "| bonuses from effects shown:", sh.includes('defenseBonus(a, "armor", none)'));
 const arm = n => JSON.parse(src(`packs/_source/weapons/${n}.armor.json`)).system;
-console.log("compendium:", ["light-armor", "medium-armor", "heavy-armor"].map(n => `${n} ${arm(n).category}`).join(", "));
+console.log("compendium:", ["gambeson", "buff-coat", "brigandine", "gothic-harness"].map(n => `${n} ${arm(n).category}`).join(", "));
 const pcs = n => JSON.parse(src(`packs/_source/pcs/${n}.pc.json`));
 for (const n of ["aveline-level-1", "durgan-level-1", "sylwen-level-1", "kaela-level-1"]) { const a = pcs(n); const w = a.items.filter(i => i.type === "armor"); console.log(`${a.name} wears:`, w.map(i => `${i.name} (worn ${i.system.worn})`).join(", ")); }
 console.log("v0.0.121: titled groups:", tpl.includes('<h3>{{title}}{{#if note}}') && ['title: "Movement"', 'title: "Modifiers"', 'title: "Defenses"'].every(k => sh.includes(k)), "| Enter with the same number closes the box:", sh.includes("if (upd && v !== Number(cell.dataset.base)) await this.actor.update(upd);") && sh.includes("this.render();   // an unchanged number"));

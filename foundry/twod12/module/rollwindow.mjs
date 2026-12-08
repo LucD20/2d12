@@ -85,6 +85,7 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     ev.preventDefault();
     const a = b.dataset.act, st = this.st;
     if (a === "ver") st.ap = Number(b.dataset.ap);
+    else if (a === "wsub") st.weaponSub = b.dataset.sub;
     else if (a === "quick") RD.addManual(st, b.dataset.scope, b.dataset.k);
     // v0.0.647 (option D, step 3): the fixed row: "−" takes one Boon or Bane away; Favored, Doomed and Empowered are switches; a group's heading folds it
     else if (a === "unq") RD.stepManual(st, b.dataset.scope, b.dataset.k);

@@ -67,9 +67,9 @@ export function rowPreview(comps, actor, src = null) {
   // v0.0.454 (Lucas, playtest 6, D2: "2 Pi − 3 Guard = 0" read as Guard): a waiting reduction (Shield of Faith) is its own step, named, before the Guard
   const redAll = Math.max(0, Number(actor?.system?.reduceNext) || 0), red = Math.min(redAll, a.B + a.M);   // spent whole: its full value is shown
   if (redAll > 0) mods.push({ v: -redAll, label: String(actor?.system?.reduceFrom || "") || "Reduction", kind: "reduce" });
-  const g = Math.min(Number(actor?.system?.guard) || 0, a.B + a.M - red);
+  const g = src?.ignoresGuard ? 0 : Math.min(Number(actor?.system?.guard) || 0, a.B + a.M - red);
   if (g > 0) mods.push({ v: -g, label: "Guard", kind: "guard" });
-  return { mods, choice: CC.choiceOf(comps, dm, guardOf(actor)) };
+  return { mods, choice: CC.choiceOf(comps, dm, src?.ignoresGuard ? (Number(actor?.system?.reduceNext) || 0) : guardOf(actor)) };
 }
 
 /** The card's model from its stored state. */
@@ -84,19 +84,19 @@ export function dmgModel(s) {
  * Post a damage message. groups: [{ tier, crit, comps, fx, riders (HTML) }]; targets: [{ uuid, name, tier, crit, g (its group) }].
  * comps: [{ pool, sub, nl, total, formula, dice, kind, src, emp, label }]. The old flags (dmgCard / damage) stay for the modules that read them.
  */
-export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null, traits = [], logAt = null, extras = [] }) {
+export async function postCcDamage({ actor = null, title, groups, targets = [], nl = false, originUuid = "", originMod = null, after = "", areaPoint = null, strike = false, ignoresGuard = false, srcId = "", rolls = [], escalation = false, note = "", noNl = false, save = false, into = null, replace = false, fresh = false, lines = null, traits = [], logAt = null, extras = [] }) {
   // v0.0.613 (playtest 24, B14: "? 0/1" in the Encounter Log's exploding dice, a damage line with no creature): a card posted for a creature
   // with no origin uuid of its own (a Save card whose chip named no actor, a Lingering or a Zone whose origin was not kept) takes that creature's
   if (!originUuid && actor?.uuid) originUuid = actor.uuid;   // v0.0.604: traits, the source Action's (Unburnt; v0.0.612: a `value` rule's `own`, rulequery.mjs resistRulesFor)   // v0.0.315: note (a short line, no ↳ box: Bleed's Save), noNl (no Lethal tag)
   const rows = targets.map(t => {
     const g = Number.isInteger(t.g) ? t.g : Math.max(0, groups.findIndex(x => x.tier === t.tier));
-    const p = rowPreview(groups[g]?.comps ?? [], actorOf(t.uuid), { originUuid, traits });   // v0.0.612: the source and its Action's traits (Unburnt)
+    const p = rowPreview(groups[g]?.comps ?? [], actorOf(t.uuid), { originUuid, traits, ignoresGuard: !!ignoresGuard });   // v0.0.612: the source and its Action's traits (Unburnt)
     // the core rework batch 2: the target's Bloodied / Strained before this Action's damage (a card's "Bloodied" line written above the roll reads it)
     const ta = actorOf(t.uuid), pre = { b: !!ta?.system?.bloodied, s: !!ta?.system?.strained };
     return { uuid: t.uuid, name: t.name, tier: t.tier ?? groups[g]?.tier ?? 0, crit: !!t.crit, g, mods: p.mods, choice: p.choice, applied: null, pre };
   });
   const gs = groups.map((g, i) => ({ conds: g.conds ?? [], move: g.move ?? "", tier: g.tier ?? 0, crit: !!g.crit, comps: g.comps.map(c => ({ pool: c.pool || "B", sub: c.sub ?? "", nl: c.nl, total: Number(c.total) || 0, formula: c.formula ?? "", dice: c.dice ?? [], kind: c.kind ?? "", src: c.src ?? "", emp: c.emp ?? 0, label: c.label ?? "" })), fx: g.fx ?? [], riders: g.riders ?? [], rows: rows.map((r, k) => (r.g === i ? k : -1)).filter(k => k >= 0) }));
-  const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], ...(extras?.length ? { extras: [...extras] } : {}), ...(logAt ? { logAt } : {}), lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
+  const state = { name: title, nl: !!nl, groups: gs, rows, originUuid, originMod, after, areaPoint, strike: !!strike, ignoresGuard: !!ignoresGuard, srcId, escalation: !!escalation, note, noNl: !!noNl, save: !!save, traits: [...(traits ?? [])], ...(extras?.length ? { extras: [...extras] } : {}), ...(logAt ? { logAt } : {}), lines: lines && Object.values(lines).some(x => String(x ?? "").trim()) ? { ...lines } : null };   // v0.0.334: save: from a Save Action (its chain runs on the Tiers the damage landed: 1 and 2)
   const first = gs[0];
   let da = null;
   if (rolls?.length && first?.comps?.length) {
@@ -227,7 +227,8 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   // v0.0.612 (the book, Sorcerer: Fire Bloodline, Unburnt; S31): the damage's source and its Action's traits go with the question, so an Immunity
   // limited to the creature's own [Fire, Spell] Actions (a `value` rule's `own`) counts for this damage only
   const dm = modsOf(actor, { originUuid: s.originUuid ?? "", traits: s.traits ?? [] });
-  const choice = CC.choiceOf(comps, dm, guardOf(actor), factor);
+  const effGuard = s.ignoresGuard ? (Number(actor?.system?.reduceNext) || 0) : guardOf(actor);
+  const choice = CC.choiceOf(comps, dm, effGuard, factor);
   if (choice && !ask) return false;
   const choices = {};
   for (const x of CC.dmgModsFor(comps, dm).filter(x => x.split)) choices[x.sub] = await askOwner(actor, `<b>${esc(actor.name)}</b>: Resistance ${esc(CC.subName(x.sub))} reduces which part first?`, POOLS);
@@ -236,7 +237,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   for (const sub of src0 ? CC.weakSplits(comps, dm) : []) weakTo[sub] = await askOwner(src0, `<b>${esc(src0.name)}</b>: Weakness ${esc(CC.subName(sub))} on <b>${esc(actor.name)}</b>: the extra damage goes to`, [{ id: "B", label: "Vigor" }, { id: "M", label: "Resolve" }]);
   const a = CC.afterResist(comps, dm, { factor, choices, weakTo });
   let guardFirst = "B";
-  if (guardOf(actor) > 0 && a.B > 0 && a.M > 0 && guardOf(actor) < a.B + a.M) guardFirst = await askOwner(actor, `<b>${esc(actor.name)}</b>: the Guard takes which damage first?`, POOLS);
+  if (effGuard > 0 && a.B > 0 && a.M > 0 && effGuard < a.B + a.M) guardFirst = await askOwner(actor, `<b>${esc(actor.name)}</b>: the Guard takes which damage first?`, POOLS);
   // Lethal / Nonlethal: a component's own, else the card's
   const nlShare = p => { const all = comps.filter(c => (c.pool === "M" ? "M" : "B") === p), tot = all.reduce((x, c) => x + c.total, 0), n = all.filter(c => c.nl ?? s.nl).reduce((x, c) => x + c.total, 0); return tot ? n / tot : (s.nl ? 1 : 0); };
   const split = (n, p) => { const k = Math.round(n * nlShare(p)); return { l: n - k, n: k }; };
@@ -248,7 +249,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks by this row's Tier (a Save card's: its own Save, turned over; Tier 0:
   // damage with no Tier, a zone's, a Lingering's), once for this Action (its card: srcId)
   const tick = { tier: Number(r.tier) || 0, save: !!s.save, action: s.srcId || "" };
-  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0 }, guardFirst, report, comps, factor, nl: !!s.nl, tick });   // pack TALENTS-PT: the components (a split, share.mjs)
+  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0 }, guardFirst, ignoresGuard: !!s.ignoresGuard, report, comps, factor, nl: !!s.nl, tick });   // pack TALENTS-PT: the components (a split, share.mjs)
   const took = { B: buckets.B.l + buckets.B.n, M: buckets.M.l + buckets.M.n, ...(Number.isFinite(buckets.ticks) ? { ticks: buckets.ticks } : {}) };
   const bd = (Number(undo["system.damage.bodyLethal"]) || 0) + (Number(undo["system.damage.bodyNonlethal"]) || 0) + took.B, md = (Number(undo["system.damage.mindLethal"]) || 0) + (Number(undo["system.damage.mindNonlethal"]) || 0) + took.M;
   let bl = sys.bdt > 0 && bd >= sys.bdt, st = sys.mdt > 0 && md >= sys.mdt;
@@ -412,7 +413,7 @@ export async function ccDamageClick(kind, button, msg) {
     if (kind === "ccDmgTarget") {
       const toks = game.user.targets.size ? [...game.user.targets] : (canvas.tokens?.controlled ?? []);
       if (!toks.length) return ui.notifications.warn("Target or select a token first.");
-      s.rows = toks.map(t => { const p = rowPreview(s.groups[0]?.comps ?? [], t.actor, { originUuid: s.originUuid ?? "", traits: s.traits ?? [] }); return { uuid: t.document.uuid, name: t.name, tier: s.groups[0]?.tier ?? 0, crit: !!s.groups[0]?.crit, g: 0, mods: p.mods, choice: p.choice, applied: null }; });
+      s.rows = toks.map(t => { const p = rowPreview(s.groups[0]?.comps ?? [], t.actor, { originUuid: s.originUuid ?? "", traits: s.traits ?? [], ignoresGuard: !!s.ignoresGuard }); return { uuid: t.document.uuid, name: t.name, tier: s.groups[0]?.tier ?? 0, crit: !!s.groups[0]?.crit, g: 0, mods: p.mods, choice: p.choice, applied: null }; });
       s.groups.forEach((g, gi) => { g.rows = gi === 0 ? s.rows.map((r, k) => k) : []; });
       await save(msg, s);
     } else if (kind === "ccApply") { if (await applyRow(s, i, f)) { await save(msg, s); await lockSource(s); busy.delete(msg.id); await runChain(s, [i], msg); await save(msg, s); } }

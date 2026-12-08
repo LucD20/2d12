@@ -435,24 +435,22 @@ export async function pcModel(sheet, ctx) {
   }
 
   // ---- Items tab
-  const PROPS = ["melee", "ranged", "thrown", "long", "reload", "twohanded", "nonthreatening", "projectile"];
+  const PROPS = ["light", "melee", "ranged", "thrown", "long", "reload", "twohanded", "nonthreatening", "projectile", "concealable", "tool", "shield"];
   const weaponRows = (ctx.weaponRows ?? []).map(r => {
     const w = a.items.get(r.id), t = w.system.traits, where = r.where, mv = masteryValue(a, groupOf(w));
-    const props = PROPS.filter(p => t.has(p)).map(p => TWOD12.weaponTraits?.[p] ?? p);
+    const props = PROPS.filter(p => t.has(p)).map(p => p === "shield" && w.system.shieldValue ? `Shield ${w.system.shieldValue}` : (TWOD12.weaponTraits?.[p] ?? p));
     const inHand = where === "1h" || where === "2h";
-    return { ...r, sub: [w.system.masteryGroup, props.join(", "), TWOD12.subtypes[w.system.subtype] ?? "", w.system.range ? `Range ${w.system.range}` : ""].filter(Boolean).join(" · "),
+    const subTxt = (Array.isArray(w.system.subtypes) && w.system.subtypes.length ? w.system.subtypes : (w.system.subtype ? [w.system.subtype] : [])).map(k => TWOD12.subtypes[k] ?? k).join(" / ");
+    return { ...r, sub: [w.system.masteryGroup, props.join(", "), subTxt, w.system.range ? `Range ${w.system.range}` : ""].filter(Boolean).join(" · "),
       mastery: `${mv} / ${TECHNIQUE_AT}`, techOn: mv >= TECHNIQUE_AT,
       seg: [{ v: "dropped", l: "Dropped", tip: "On the ground", on: where === "dropped" }, { v: "worn", l: "On you", tip: "On you, ready to draw", on: where === "worn" },
         { v: t.has("twohanded") ? "2h" : "1h", l: inHand ? `In hand ${where === "2h" ? "2H" : "1H"}` : "In hand", tip: "In hand (the Hands tiles change the grip)", on: inHand }] };
   });
-  const training = TWOD12.armors[s.armorTraining]?.rank ?? 3;
   const armorRows = (ctx.armorRows ?? []).map(r => {
-    const ar = a.items.get(r.id), cat = TWOD12.armors[ar.system.category] ?? { value: 0, rank: 0 }, value = (cat.value ?? 0) + (Number(ar.system.bonus) || 0);
-    const trained = (cat.rank ?? 0) <= training;
-    return { ...r, value, ad: TWOD12.defenseBase + value, ward: `+${Number(ar.system.ward) || 0}`, trained,
-      trainText: trained ? `Trained (${TWOD12.armorTrainings[s.armorTraining] ?? ""})` : `Untrained: beyond your ${TWOD12.armorTrainings[s.armorTraining] ?? ""} training` };
+    const ar = a.items.get(r.id), bonus = Number(ar.system.bonus) || 0, ad = (Number(s.armorBase) || TWOD12.defenseBase) + bonus;
+    return { ...r, value: ad - TWOD12.defenseBase, ad, ward: `+${Number(ar.system.ward) || 0}`, trained: true, trainText: "" };
   });
-  const untrained = s.armorUntrained ? "Untrained: all your Rolls Doomed; Actions against your AD and WD Favored." : "";
+  const untrained = "";
 
   // ---- Build tab
   const levels = cls?.system?.levels ?? [], lv = Math.max(1, Number(s.level) || 1);

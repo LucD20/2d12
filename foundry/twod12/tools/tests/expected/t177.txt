@@ -12,7 +12,7 @@ cards of the files still written by hand in a chapter: none
 a card the book does not show (book: false): Cudgel, Hamstringing Axe, Barbed Javelin, Cleaving Arc, Blood for Blood, Cornered, Shiv, Jeer, Knife in the Back, Goblin Shriek, Drifting, Slipping Touch, Guttering Glance, Pass Through, Dying Flare, Crushing Grip, Roar, Great Sweep, Hurled Goblin, Crack the Ground, Backhand, Hidden Ways, Look at Me, Strong Back, Sworn Before the Gods
 --- the compendium items are the cards (content.mjs reads book/cards)
 compendium cards: 141 | one item each, equal to the card: all | CARDS exported: true
-Techniques whose weapon is not in the compendium yet (information, for pack X): 4 (Hacking Draw (Kukri), Gap Thrust (Dirk), Boss Punch (Buckler)...)
+Techniques whose weapon is not in the compendium yet (information, for pack X): 0 
 --- every card reads for Foundry and the ruler
 ruler lines: 84 | they parse: true
 problems: none

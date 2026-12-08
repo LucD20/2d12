@@ -1,7 +1,7 @@
 // v0.0.292 (PACK ROLL-DIALOG): what the roll dialog shows, built from what useAction (actions.mjs) already computed: the Versions (traits, meta line,
 // Tier table), the Modifier chips (each source by name, its scope: shared, or one creature's), the creatures and their Defenses, the blocked states.
 // The dialog itself is rolldlg.mjs (pure) and rollwindow.mjs (the window).
-import { TWOD12, traitGroupOf, orderTraits, effectiveFrequency, FREQ_COLORS, distanceText, vsText, doomStatus, highlightText } from "./config.mjs";
+import { TWOD12, traitGroupOf, orderTraits, effectiveFrequency, FREQ_COLORS, distanceText, vsText, doomStatus, highlightText, weaponSubtypes } from "./config.mjs";
 import { modifierList } from "./effects.mjs";
 import { bonusesNotNow } from "./bonus.mjs";
 import { isFaded } from "./usage.mjs";
@@ -184,6 +184,7 @@ export async function rollDialogInput(c) {
     // v0.0.293: a Save Action: the targets roll the Save named on its Vs. line against your DC (11 + your Modifier)
     save: c.saveAct ? { label: vsText(it, { src, rolls: true }) || "Save", dc: saveDcOf(src, actor.system?.attributes), targets: saveTargets } : null,
     setupPending: !!c.setupPending,
+    weaponSubs: (it.traits.has("weapon") && c.previewWeapon && weaponSubtypes(c.previewWeapon).length > 1) ? weaponSubtypes(c.previewWeapon).map(k => ({ key: k, label: TWOD12.subtypes[k] ?? k })) : [],
     notices: (c.notices ?? []).filter(n => !n.for || n.showInDialog).map(n => ({ text: n.text, why: n.why ?? "", active: !!n.active, tone: n.tone ?? "" }))
   };
 }

@@ -17,6 +17,14 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "gear-knives-armor-shields",
+     "v": "v0.0.721",
+     "title": "Knives, new Armors, Shields and rebuilt pregens",
+     "do": "Import fresh copies of **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, and **Tobin (level 1)** from Player Characters. On **Aveline (level 1)**, open a **Basic Attack** roll dialog with her **Longsword**, toggle between \"Slash\" and \"Pierce\", and take off **Gothic Harness** to check her AD. On **Durgan (level 1)**, drop a **Round Shield** from Weapons, wield it, and use **Raise Shield**, then unwield it.",
+     "expect": "Each pregen wears its new armor (**Gothic Harness**, **Buff Coat**, **Gambeson**, **Brigandine**) with its Armor Reaction and **Dirk** where applicable; **Aveline (level 1)** stays AD 14 even Unarmored with no untrained warning, and her **Longsword** roll dialog lets her pick Slash or Pierce; **Raise Shield** grants +1 AD for 1 round and ends immediately when the **Round Shield** is unwielded.",
+     "rev": 1
+    },
+    {
      "id": "skills-alpha",
      "v": "v0.0.713",
      "title": "Skills sorted alphabetically",
@@ -99,7 +107,7 @@
      "id": "dmg-tick-sounds",
      "v": "v0.0.718",
      "title": "Damage uses crisp tally ticks without heavy hit/heal/push sounds",
-     "do": "Have **Tobin (level 1)** hit an **Orc Warrior** with his **Dagger** and roll damage, then have **Aveline (level 1)** heal with **Lay On Hands** and **Durgan (level 1)** **Shove** an enemy into a wall.",
+     "do": "Have **Tobin (level 1)** hit an **Orc Warrior** with his **Dirk** and roll damage, then have **Aveline (level 1)** heal with **Lay On Hands** and **Durgan (level 1)** **Shove** an enemy into a wall.",
      "expect": "3D dice sounds, roll/boon ticks, and all visual animations still play; heavy weapon-slash, heal chime, and stone-crash sounds are gone, and each damage die/total plays crisp tally ticks.",
      "rev": 1
     },
@@ -128,8 +136,8 @@
      "id": "explode-wrap",
      "v": "v0.0.715",
      "title": "Long explosion chains wrap cleanly on the damage card",
-     "do": "Have **Tobin (level 1)** roll Tier 3 **Dagger** damage (or force/repeat until several d4! explosions occur) and expand the damage breakdown.",
-     "expect": "\"Dagger 2[W]\" stays readable in its column (never crushed to one letter per line), and the explosion chains and \"3 + 3 + ...\" counts wrap cleanly inside their cell.",
+     "do": "Have **Tobin (level 1)** roll Tier 3 **Dirk** damage (or force/repeat until several d4! explosions occur) and expand the damage breakdown.",
+     "expect": "\"Dirk 2[W]\" stays readable in its column (never crushed to one letter per line), and the explosion chains and \"3 + 3 + ...\" counts wrap cleanly inside their cell.",
      "rev": 1
     },
     {
@@ -173,8 +181,8 @@
      "id": "unconscious",
      "v": "v0.0.713",
      "title": "Going Unconscious drops Prone and the weapons",
-     "do": "Give **Tobin (level 1)** Nonlethal damage to half his Health Pool (while wielding his Dagger); then advance the world time by 2 hours.",
-     "expect": "Unconscious applies Prone immediately without asking when Prone ends, drops the Dagger to the ground (\"Dropped\", not \"On you\"), and posts a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.",
+     "do": "Give **Tobin (level 1)** Nonlethal damage to half his Health Pool (while wielding his Dirk); then advance the world time by 2 hours.",
+     "expect": "Unconscious applies Prone immediately without asking when Prone ends, drops the Dirk to the ground (\"Dropped\", not \"On you\"), and posts a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.",
      "rev": 2
     },
     {
@@ -260,7 +268,7 @@
      "id": "mastery-player",
      "v": "v0.0.702",
      "title": "A player picks their own Mastery",
-     "do": "With a player logged in as **Sylwen (level 1)**, win a Normal or harder encounter where she used both the Recurve Bow and the Dagger.",
+     "do": "With a player logged in as **Sylwen (level 1)**, win a Normal or harder encounter where she used both the Recurve Bow and the Dirk.",
      "expect": "The pick of which weapon gets +1 Mastery opens on the player's screen, not the GM's.",
      "rev": 1
     }
@@ -286,8 +294,8 @@
      "id": "hotbar",
      "v": "v0.0.717",
      "title": "Drag to the hotbar",
-     "do": "Drag **Tobin (level 1)**'s Needling Word, his Dagger and the Prone condition to the hotbar; click each; resize the window or toggle the sidebar.",
-     "expect": "Each makes a macro; Needling Word and the Dagger are used as from the sheet; Prone toggles on Tobin's token; the hotbar stays cleanly inside its HUD frame with no `ResizeObserver loop` console warnings.",
+     "do": "Drag **Tobin (level 1)**'s Needling Word, his Dirk and the Prone condition to the hotbar; click each; resize the window or toggle the sidebar.",
+     "expect": "Each makes a macro; Needling Word and the Dirk are used as from the sheet; Prone toggles on Tobin's token; the hotbar stays cleanly inside its HUD frame with no `ResizeObserver loop` console warnings.",
      "rev": 2
     }
    ]

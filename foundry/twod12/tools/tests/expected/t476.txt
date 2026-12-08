@@ -1,0 +1,16 @@
+weapon groups: Knives Shields | traits: Concealable Tool Shield
+knives: Kukri Slash | Dirk Pierce / Slash | swords: Slash / Pierce / Slash / Pierce
+knife techniques: Hacking Draw gold | Gap Thrust gold ignoresGuard: true
+ignoresGuard preview: true -> false
+class baseAd: Paladin:14, Scoundrel:13, Archer:12, Sorcerer: Fire Bloodline:12
+unarmored Paladin: 14 untrained: false
+armors: Gambeson(light, rules:1, acts:1, bulky:false, noisy:false) | Buff Coat(light, rules:2, acts:1, bulky:false, noisy:false) | Brigandine(medium, rules:1, acts:1, bulky:false, noisy:false) | Gothic Harness(heavy, rules:4, acts:1, bulky:true, noisy:true)
+pregen: Aveline (level 1) | weapon: Longsword | armor: Gothic Harness | reaction: Steel Rebound
+pregen: Durgan (level 1) | weapon: Arming Sword | armor: Gothic Harness | reaction: Steel Rebound
+pregen: Sylwen (level 1) | weapon: Recurve Bow | armor: Buff Coat | reaction: Slip Aside
+pregen: Kaela (level 1) | weapon: Dirk | armor: Gambeson | reaction: Drop & Absorb
+pregen: Tobin (level 1) | weapon: Dirk | armor: Brigandine | reaction: Catch the Blade
+pregen: Tobin (level 1, Cheap Distraction) | weapon: Dirk | armor: Brigandine | reaction: Catch the Blade
+shields: Buckler shieldValue: 1 | Round Shield shieldValue: 1
+shield techniques: Boss Punch noOffhandBane: true | Shield Wall moment: strikeAgainst
+Raise Shield basic: true Raise Shield | parsed shield: 1 | subtypes: Pi/Sl

@@ -27,6 +27,10 @@ Expect: The pasted report has the failed test with a Debug Snapshot attached und
 
 ## Characters and sheets
 
+### gear-knives-armor-shields · v0.0.721 · Knives, new Armors, Shields and rebuilt pregens
+Do: Import fresh copies of **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, and **Tobin (level 1)** from Player Characters. On **Aveline (level 1)**, open a **Basic Attack** roll dialog with her **Longsword**, toggle between "Slash" and "Pierce", and take off **Gothic Harness** to check her AD. On **Durgan (level 1)**, drop a **Round Shield** from Weapons, wield it, and use **Raise Shield**, then unwield it.
+Expect: Each pregen wears its new armor (**Gothic Harness**, **Buff Coat**, **Gambeson**, **Brigandine**) with its Armor Reaction and **Dirk** where applicable; **Aveline (level 1)** stays AD 14 even Unarmored with no untrained warning, and her **Longsword** roll dialog lets her pick Slash or Pierce; **Raise Shield** grants +1 AD for 1 round and ends immediately when the **Round Shield** is unwielded.
+
 ### skills-alpha · v0.0.713 · Skills sorted alphabetically
 Do: Open **Sylwen (level 1)**'s sheet to the Skills tab, and open New character → Skills.
 Expect: The twelve skills are listed in alphabetical order (Arcana through Survival).
@@ -67,7 +71,7 @@ Do: Start an encounter with **Aveline (level 1)**, **Tobin (level 1)**, and an *
 Expect: There is no top bar above the initiative strip; Round and GM Prev/Reset/End sit in the slim left bookend card; "Next" sits beside "Swap" on the acting card; Momentum stays visible in and out of combat above the bottom HUD's right edge.
 
 ### dmg-tick-sounds · v0.0.718 · Damage uses crisp tally ticks without heavy hit/heal/push sounds
-Do: Have **Tobin (level 1)** hit an **Orc Warrior** with his **Dagger** and roll damage, then have **Aveline (level 1)** heal with **Lay On Hands** and **Durgan (level 1)** **Shove** an enemy into a wall.
+Do: Have **Tobin (level 1)** hit an **Orc Warrior** with his **Dirk** and roll damage, then have **Aveline (level 1)** heal with **Lay On Hands** and **Durgan (level 1)** **Shove** an enemy into a wall.
 Expect: 3D dice sounds, roll/boon ticks, and all visual animations still play; heavy weapon-slash, heal chime, and stone-crash sounds are gone, and each damage die/total plays crisp tally ticks.
 
 ### rebuke-2sq · v0.0.718 · Rebuke triggers within 2 squares for [R] 2 + 1d6! and Pressed 1 (EoT)
@@ -81,8 +85,8 @@ Expect: **Take the Opening** is offered to Tobin as a Reaction against the Orc W
 ## The roll dialog
 
 ### explode-wrap · v0.0.715 · Long explosion chains wrap cleanly on the damage card
-Do: Have **Tobin (level 1)** roll Tier 3 **Dagger** damage (or force/repeat until several d4! explosions occur) and expand the damage breakdown.
-Expect: "Dagger 2[W]" stays readable in its column (never crushed to one letter per line), and the explosion chains and "3 + 3 + ..." counts wrap cleanly inside their cell.
+Do: Have **Tobin (level 1)** roll Tier 3 **Dirk** damage (or force/repeat until several d4! explosions occur) and expand the damage breakdown.
+Expect: "Dirk 2[W]" stays readable in its column (never crushed to one letter per line), and the explosion chains and "3 + 3 + ..." counts wrap cleanly inside their cell.
 
 ### dmg-anim-wait · v0.0.715 · Damage card waits for 3D dice and damage animation
 Do: Have **Aveline (level 1)** hit an **Orc Warrior** with **Smite** and click "Damage" (with Dice So Nice and roll animations enabled).
@@ -105,8 +109,8 @@ Expect: Both rolls are Doomed. At the start of his turn he stops being Imperiled
 
 ### unconscious · v0.0.713 · Going Unconscious drops Prone and the weapons
 Rev: 2
-Do: Give **Tobin (level 1)** Nonlethal damage to half his Health Pool (while wielding his Dagger); then advance the world time by 2 hours.
-Expect: Unconscious applies Prone immediately without asking when Prone ends, drops the Dagger to the ground ("Dropped", not "On you"), and posts a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.
+Do: Give **Tobin (level 1)** Nonlethal damage to half his Health Pool (while wielding his Dirk); then advance the world time by 2 hours.
+Expect: Unconscious applies Prone immediately without asking when Prone ends, drops the Dirk to the ground ("Dropped", not "On you"), and posts a chat notice in the system's style. Each hour he recovers a third of his pool while not Dying.
 
 ### unconscious-view · v0.0.717 · Unconscious dims and desaturates the map instead of hiding it
 Do: As a player controlling **Tobin (level 1)** (or as GM selecting **Tobin (level 1)**), apply Unconscious to him, then wake him up.
@@ -149,7 +153,7 @@ Do: Damage **Durgan (level 1)**, spend 2 of his Rally Points, give him a Wound; 
 Expect: The pick window offers Sleep, Rough Rest and Rest; Rough Rest removes the damage, brings Rally Points back up to half his maximum (rounded down), keeps the Wound, and posts a card in the system's style.
 
 ### mastery-player · v0.0.702 · A player picks their own Mastery
-Do: With a player logged in as **Sylwen (level 1)**, win a Normal or harder encounter where she used both the Recurve Bow and the Dagger.
+Do: With a player logged in as **Sylwen (level 1)**, win a Normal or harder encounter where she used both the Recurve Bow and the Dirk.
 Expect: The pick of which weapon gets +1 Mastery opens on the player's screen, not the GM's.
 
 ## The Encounter Log
@@ -162,6 +166,6 @@ Expect: The damage line in both the Encounter Log and the Encounter Report visib
 
 ### hotbar · v0.0.717 · Drag to the hotbar
 Rev: 2
-Do: Drag **Tobin (level 1)**'s Needling Word, his Dagger and the Prone condition to the hotbar; click each; resize the window or toggle the sidebar.
-Expect: Each makes a macro; Needling Word and the Dagger are used as from the sheet; Prone toggles on Tobin's token; the hotbar stays cleanly inside its HUD frame with no `ResizeObserver loop` console warnings.
+Do: Drag **Tobin (level 1)**'s Needling Word, his Dirk and the Prone condition to the hotbar; click each; resize the window or toggle the sidebar.
+Expect: Each makes a macro; Needling Word and the Dirk are used as from the sheet; Prone toggles on Tobin's token; the hotbar stays cleanly inside its HUD frame with no `ResizeObserver loop` console warnings.
 

@@ -3,7 +3,7 @@ Smite: 1d6! Ho / 1W + Mod + 1d6! Ho / 1W + Mod + 2d6! Ho | Trick Shots (Pin): - 
 the Basic Attack writes its own [Mod] on all three Tiers (core rework batch 3): 1d4! / 1W / 1W + 1D
 attrMode: a Structure card none | an old card t2 | an NPC's none
 a subtype is its pool's ([V] 1[W] + [Mod] + [R] 1d6! Ho): 1WB,ModB,1d6!MH
-a written [Mod] takes the weapon's type: true
+a written [Mod] takes the weapon's type: false
 --- the card's own "Tier 2 or 3" / "Tier 1 or 2"
 written 23, damage: [["Tier 2 or 3","Mod | Hindered"]] | written 12, a Save: [["Tier 1 or 2","a"]]
 Trick Shots' Pin carries it: 23 | not written: three lines: 3

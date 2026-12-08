@@ -80,7 +80,8 @@ export async function applyToActor(actor, a, opts = {}) {
   if (red) { const byUuid = actor.getFlag?.("twod12", "reduceByUuid") ?? ""; const r = absorbGuard(red, a, 0); if (rep && r.taken) rep.push({ kind: "reduce", label: String(actor.system.reduceFrom || "Reduction"), v: red, ...(byUuid ? { byUuid } : {}) }); a.B = r.a.B; a.M = r.a.M; a.reduced = r.taken; a.reduceLeft = 0; early["system.reduceNext"] = 0; early["system.reduceFrom"] = ""; early["flags.twod12.reduceByUuid"] = ""; if (r.taken && announce) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b>'s damage is reduced by <b>${r.taken}</b>${red > r.taken ? ` (of ${red}; the rest is spent)` : ""}.`, "guardmsg") }); }
   // v0.0.527 (Lucas, 2026-11-26: "I will remove the flat judged reduction"): Judge no longer reduces damage (v0.0.409 to v0.0.526 took the judge's
   // Power Modifier off the Judged creature's first damage each round to an ally within 5 squares, here)
-  const g = absorbGuard(actor.system.guard, a, 0, opts.guardFirst === "M" ? "M" : "B");   // v0.0.283: the creature's choice of pool
+  // v0.0.721 (Knives pass, Gap Thrust): ignoresGuard skips Guard absorption
+  const g = opts.ignoresGuard ? { taken: 0, guard: actor.system.guard, a } : absorbGuard(actor.system.guard, a, 0, opts.guardFirst === "M" ? "M" : "B");   // v0.0.283: the creature's choice of pool
   if (g.taken && rep) rep.push({ kind: "guard", label: "Guard", v: g.taken });
   if (g.taken) {
     a.B = g.a.B; a.M = g.a.M;
