@@ -1,0 +1,16 @@
+// Run with: node tools/tests/run.mjs (or node tools/tests/t475.mjs)
+// v0.0.720 (Playtest 29 Rules Q3: Shove follow-up Advance into squares the target left, up to post-Steadiness distance).
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath as rootPath } from "node:url";
+
+const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
+const src = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
+
+const ba = JSON.parse(fs.readFileSync(path.join(ROOT, "../../book/cards/basic-actions.json"), "utf8"));
+const shove = ba.cards.find(c => c.name === "Shove");
+console.log("Shove notes:", shove.notes);
+const mv = src("module/move.mjs");
+console.log("move.mjs Shove follow chip:",
+  mv.includes('item?.getFlag?.(F, "basic") === "shove"') &&
+  mv.includes('@Move[advance|distance:${result.done}]{Follow (Advance ${result.done})}'));

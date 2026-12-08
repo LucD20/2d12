@@ -1631,6 +1631,12 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
       if (o.actor && d.other) await collisionDamage(o.actor, d.other, origin);
     }
   }
+  if (mode === "push" && result.done > 0 && opts.follow) {
+    try {
+      const chip = await foundry.applications.ux.TextEditor.implementation.enrichHTML(`@Move[advance|distance:${result.done}]{Follow (Advance ${result.done})}`);
+      lines.push(chip);
+    } catch (e) { /* no enricher */ }
+  }
   await postFollow(opts.msg, "fa-hand", lines.join(" "), { cls: "pushmsg" });
   try { logPush(origin, target, mode === "reposition" ? "Repositioned" : label, result.done, result.block ? (result.block.type === "wall" ? "hits a wall" : result.block.type === "loe" ? "stops" : `hits ${result.block.token?.name ?? "a creature"}`) : "", { from: pushFrom, to: tokenSquare(target.document) }); } catch (e) { /* no log */ }
 }
@@ -1684,10 +1690,12 @@ async function pushFlow(cfg, ctx, mode = "push") {
   // Immobilized (v0.0.174): checked before Steadiness. The card says whether the Action rolled (its result, per target) or is a Save Action
   // (then the origin rolls 2d12 + its Modifier once, for every Immobilized creature it would move).
   const f = ctx?.message?.getFlag?.(F, "action") ?? null;
+  const item = f?.itemId ? actor?.items?.get?.(f.itemId) : null;
+  const follow = !!cfg.follow || item?.getFlag?.(F, "basic") === "shove";
   const immState = { saveTotal: null };
   for (const t of targets) {
     if (!(await checkImmobilizedPush(origin, t, mode, f, immState))) continue;
-    await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
+    await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null, follow });
   }
 }
 

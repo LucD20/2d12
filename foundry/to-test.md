@@ -118,6 +118,10 @@ Expect: Other tokens and the map remain visible through a dim, desaturated vigne
 Do: In combat, kill two **Goblin Sneak**s (marked Dead / Defeated) with a gap between them; drag **Kaela (level 1)** straight through or past their squares.
 Expect: Dead tokens do not block movement or add Difficult Terrain cost, and the route follows the direct path with the true square count.
 
+### shove-follow · v0.0.720 · Shove offers a Follow (Advance N) chip for the post-Steadiness push distance
+Do: Have **Durgan (level 1)** use **Shove** on an **Orc Warrior** and push it 2 squares; click the "Follow (Advance 2)" chip on the Shove follow-up line.
+Expect: Shove's card shows the follow-up Advance Special line, and clicking "Follow (Advance 2)" lets Durgan Advance up to 2 squares (the distance actually pushed after Steadiness) into the squares the Orc Warrior left.
+
 ### loh-straight-line · v0.0.714 · Lay on Hands moves in a straight line toward the target
 Do: Place **Durgan (level 1)** 4 squares from **Tobin (level 1)** (target Tobin) and use **Lay On Hands**; click another square along the straight line, flip Tie if available, then confirm.
 Expect: The Charge-style straight-line picker opens in the Situational HUD, draws the straight line toward Tobin, and only lets Durgan stop on legal squares along that line (not dragged anywhere off-line).

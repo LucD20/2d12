@@ -199,6 +199,14 @@
      "rev": 1
     },
     {
+     "id": "shove-follow",
+     "v": "v0.0.720",
+     "title": "Shove offers a Follow (Advance N) chip for the post-Steadiness push distance",
+     "do": "Have **Durgan (level 1)** use **Shove** on an **Orc Warrior** and push it 2 squares; click the \"Follow (Advance 2)\" chip on the Shove follow-up line.",
+     "expect": "Shove's card shows the follow-up Advance Special line, and clicking \"Follow (Advance 2)\" lets Durgan Advance up to 2 squares (the distance actually pushed after Steadiness) into the squares the Orc Warrior left.",
+     "rev": 1
+    },
+    {
      "id": "loh-straight-line",
      "v": "v0.0.714",
      "title": "Lay on Hands moves in a straight line toward the target",
