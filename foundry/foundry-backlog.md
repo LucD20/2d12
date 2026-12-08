@@ -4,6 +4,24 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE SHIELDS PASS (in the book 2026-12-08; `book/cards/shields-redesign.md`)
+
+- [ ] **Weapon group `Shields` & `Shield X` property:** add `shields` weapon group, `Shield X` property, and **Buckler** (`Light, Melee, Shield 1`, `[V] 0 / 1d4! / 1 + 1d4!` Blunt) + **Round Shield** (`Melee, Shield 1`, `[V] 0 / 1 + 1d4! / 2 + 1d4!` Blunt) to the Melee weapons.
+- [ ] **`Raise Shield` Basic Action (`Turn, 1 AP`):** increases Armor Defense by the shield's `Shield` value for 1 round (ends early if you stop wielding the shield); counts toward earning Shield Mastery at encounter end.
+- [ ] **Shield Weapon Techniques in compendiums:** **Boss Punch** (Buckler, Mastery 10: no off-hand Bane, next `[Strike]` gains 1 / 1 / 2 Boons) and **Shield Wall** (Round Shield, Mastery 10: `1R, Round` Interrupt on adjacent ally while shield is raised → ally gains shield's AD bonus and reduces Vigor damage by 2).
+
+## THE ARMOR PASS (in the book 2026-12-08; `book/cards/armor-redesign.md`)
+
+- [ ] **Class Base Armor Defense & remove Armor Training gate:** Base AD comes from the class (Paladin 14, Scoundrel 13, Archer 12, Sorcerer 12) and applies even Unarmored; remove untrained-armor Doomed/Favored penalties.
+- [ ] **Four Armor items & drawbacks (`Bulky`, `Noisy`, Medium/Heavy Surge):** **Gambeson** (Light: Resistance Blunt 2), **Buff Coat** (Light: Resistance Slash 1; +1 Boon on Break Free & Tumble), **Brigandine** (Medium: Resistance Pierce 2, −1 starting Surge), **Gothic Harness** (Heavy: Bulky −1 Speed, Noisy 1 Bane Stealth, Heavy Surge, Steadiness +1, Resistance Slash 1). Default starting armor: Paladin → Gothic Harness, Scoundrel → Brigandine, Archer → Buff Coat, Sorcerer → Gambeson.
+- [ ] **Four Armor Reactions (`0R, Encounter`) in compendiums:** **Drop & Absorb** (Gambeson), **Slip Aside** (Buff Coat), **Catch the Blade** (Brigandine), **Steel Rebound** (Gothic Harness).
+
+## THE KNIVES PASS (in the book 2026-12-07; `book/cards/knives-redesign.md`)
+
+- [ ] **Weapon group `Knives`** (rename `daggers` → `knives` in `config.mjs` / `content.mjs`), add the two Basic knives (**Kukri** and **Dirk**) replacing the placeholder Dagger, and add the **`Tool`** and **`Concealable`** weapon properties.
+- [ ] **Weapon Techniques in compendiums:** **Hacking Draw** (Kukri, Mastery 10: Winded 1 / 1 / 2 EoT) and **Gap Thrust** (Dirk, Mastery 10: `[V] [Mod]` / `1[W]` / `1[W] + [Mod] + 1[D]`, ignores Guard — needs "ignores Guard" automation for Gold).
+- [ ] **Multiple damage subtypes** (`Slash / Pierce` on Arming Sword & Longsword, `Pierce / Slash` on Dirk): allow choosing among a weapon's listed damage subtypes on a Strike.
+
 ## PLAYTEST 29 AND THE CHECKLIST ON v0.0.712 (Lucas, 2026-12-08; "Dont apply anything. Organize it, in order to most critical to least necessary", then "Yes" to logging it; the review: `book/playtest-29.md`; 11 passed: npc-typed-mods, roll-anim, explode-seq, damage-slam, sounds, trigger-callouts, prone-melee, large-area, df-after-roll, enclog-positions, popout; 6 failed; 5 open)
 
 In Claude's order, most critical first. Nothing built yet. His rules questions (Rebuke, Take the Opening, Shove): `book/rules-backlog.md`, "PLAYTEST 29".

@@ -28,7 +28,7 @@ Each [[The Skills|skill]] names two of them, the two ways of doing it. A card or
 
 ## Classes
 
-Your class gives you Attribute increases, a **high** and a **low Health value** with their Stage steps (used for your Health Pool), a **Rally** value (used for Rally Points), a **Speed Modifier**, a **Arms Modifier** and a **Power Modifier**, and an **[[Armor Training]]**.
+Your class gives you Attribute increases, a **high** and a **low Health value** with their Stage steps (used for your Health Pool), a **Rally** value (used for Rally Points), a **Speed Modifier**, a **Arms Modifier** and a **Power Modifier**, a **Base Armor Defense**, and your starting [[Armor|armor]].
 
 When you pick your class, you choose its Attribute increases when they say "or", and the order of its Modifiers. The Attribute choices can't be changed later; the rest can, for a while (see [[Swapping on a Rest]]).
 

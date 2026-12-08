@@ -61,7 +61,7 @@ A spell follows the rules for [Ranged] Actions (Doomed while [[Engaged]], the Pr
 - **The end:** your Surge is gone when the encounter ends.
 
 > [!tbd]
-> Surge outside an encounter, and what armor heavier than Light costs a caster in Surge, are not written yet: the playtest's Sorcerer wears Light armor.
+> Surge outside an encounter is not written yet. What Medium and Heavy [[Armor|armor]] cost a caster in Surge is in [[Armor Categories and Drawbacks]].
 
 ## Overcast
 

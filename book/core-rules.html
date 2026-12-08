@@ -1023,7 +1023,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tbody>
 </table></div>
 <ul>
-<li><strong>Armor value</strong> is the value provided by the <a class="xref" href="gear.html#armor">armor</a> a creature wears. <strong>Armor Defense</strong> is 11 + Armor value + other items + bonuses − penalties.</li>
+<li><strong>Armor Defense (AD)</strong> is your class's <strong>Base Armor Defense</strong> (or a creature's printed Armor Defense) + items + bonuses − penalties. It applies even when you wear no <a class="xref" href="gear.html#armor">armor</a>; armor gives features rather than Armor Defense.</li>
 <li><strong>Ward value</strong> is the value provided by the ward a creature carries or is, such as a holy symbol, a charm, a ring or a feature. <strong>Ward Defense</strong> is 11 + your <a class="xref" href="#arms-power-and-signature-modifiers"><span class="mod-power">Power Modifier</span></a> + Ward value + other items + bonuses − penalties. A creature without a ward normally has Ward value 0; items and features can increase this value.</li>
 </ul>
 <h2 id="rounds-and-durations">Rounds and Durations</h2>
@@ -1906,7 +1906,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </table></div>
 <p>Each <a class="xref" href="#the-skills">skill</a> names two of them, the two ways of doing it. A card or the GM names the Attribute; this table is how the GM chooses one for a Save the rules don't name.</p>
 <h2 id="classes">Classes</h2>
-<p>Your class gives you Attribute increases, a <strong>high</strong> and a <strong>low Health value</strong> with their Stage steps (used for your Health Pool), a <strong>Rally</strong> value (used for <span class="kw-rally">Rally Points</span>), a <strong>Speed Modifier</strong>, a <strong>Arms Modifier</strong> and a <strong><span class="mod-power">Power Modifier</span></strong>, and an <strong><a class="xref" href="gear.html#armor-training">Armor Training</a></strong>.</p>
+<p>Your class gives you Attribute increases, a <strong>high</strong> and a <strong>low Health value</strong> with their Stage steps (used for your Health Pool), a <strong>Rally</strong> value (used for <span class="kw-rally">Rally Points</span>), a <strong>Speed Modifier</strong>, a <strong>Arms Modifier</strong> and a <strong><span class="mod-power">Power Modifier</span></strong>, a <strong>Base Armor Defense</strong>, and your starting <a class="xref" href="gear.html#armor">armor</a>.</p>
 <p>When you pick your class, you choose its Attribute increases when they say "or", and the order of its Modifiers. The Attribute choices can't be changed later; the rest can, for a while (see <a class="xref" href="#swapping-on-a-rest">Swapping on a Rest</a>).</p>
 <p>Each class is written in its own document: <a class="xref" href="paladin.html#paladin">Paladin</a>, <a class="xref" href="archer.html#archer">Archer</a> and, as a playtest trial, the <a class="xref" href="sorcerer.html#sorcerer-fire-bloodline">Sorcerer</a> (its Fire Bloodline).</p>
 <h3 id="hallmarks-and-picks">Hallmarks and Picks</h3>
@@ -2044,6 +2044,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <div class="acard" id="card-interact" style="--fq:#3B6D11;--fqt:#EAF3DE"><div class="ahead"><b>Interact</b><span class="ameta">At-will &middot; 1 AP</span></div><div class="abody"><div class="flavor">You pull the lever, open the door, grab what you need.</div><div class="traits"><span class="tchip" style="--tg:var(--g-requires)" title="Requires">Handle</span></div><div class="cgrid"><span><b>Distance:</b> Reach</span></div><div class="cl"><b>Effect</b><span>You do one of the following: draw an object you carry into a free hand; stow an object you hold (put it away on your person, such as sheathing a sword); swap two objects (stow the one you hold and draw another, in the same Action; stowing and swapping need no free hand); grab objects within Reach, as many as you have free hands; help a Prone creature within Reach stand up; help an Imperiled creature within Reach get to safety; wake an Unconscious creature within Reach; open a door, chest or something similar. This Action is broader than most: it can be used for similar things in the world. You can use it once during an Advance Action without ending the Advance (see <a class="xref" href="#advance">Advance</a>).</span></div><div class="cl"><b>Special</b><span>While you are Hidden or Unsensed, a quiet use (taking an item you carry, opening a door slowly) is Subtle if the GM agrees; the GM can call for a Check.</span></div></div></div>
 <div class="acard" id="card-lean" style="--fq:#3B6D11;--fqt:#EAF3DE"><div class="ahead"><b>Lean</b><span class="ameta">At-will &middot; 1 AP</span></div><div class="abody"><div class="flavor">You lean out from cover, just enough to see.</div><div class="traits"><span class="tchip" style="--tg:var(--g-keywords)" title="Keywords">Subtle</span></div><div class="cl"><b>Effect</b><span>Until the end of your turn, or until you leave your square (any movement: an Advance, an Evade, a Forced Movement), you are Leaning: you count Line of Effect and Cover from one of your corners instead of the center of your square, and your own cover against other creatures' Actions is reduced by 1 level (Total → High → Medium → Low → none). A creature leaning out of Total cover becomes High cover (still targetable). You can stop Leaning at any time on your turn, at no cost.</span></div></div></div>
 <div class="acard" id="card-point-out" style="--fq:#3B6D11;--fqt:#EAF3DE"><div class="ahead"><b>Point Out</b><span class="ameta">At-will &middot; 1 AP</span></div><div class="abody"><div class="flavor">A sharp shout and a pointed glance, and now everyone knows where they are.</div><div class="traits"><span class="tchip" style="--tg:var(--g-roll)" title="Roll">Appeal</span><i class="dot">&middot;</i><span class="tchip" style="--tg:var(--g-roll)" title="Roll">Instinct</span></div><div class="cgrid"><span class="tgt"><b>Target:</b> One creature you perceive (no Line of Effect needed)</span></div><div class="cl"><b>Requirement</b><span>You perceive the target better than at least one ally does.</span></div><div class="cl"><b>Attack</b><span><span class="at-appeal">Appeal</span> or <span class="at-instinct">Instinct</span> vs. <span class="at-instinct">Instinct</span> DC</span></div><div class="cl cl-tier t1"><b>Tier 1</b><span>No effect.</span></div><div class="cl cl-tier t2"><b>Tier 2</b><span>One ally within 10 squares who can see or hear you perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it.</span></div><div class="cl cl-tier t3"><b>Tier 3</b><span>Every ally within 10 squares who can see or hear you perceives the target 1 step better: Unsensed becomes Hidden, whatever the reason; Hidden from Hide goes back to what its own senses give. Never better than you perceive it.</span></div></div></div>
+<div class="acard" id="card-raise-shield" style="--fq:#0F6E6E;--fqt:#E1F3F2"><div class="ahead"><b>Raise Shield</b><span class="ameta">Turn &middot; 1 AP</span></div><div class="abody"><div class="flavor">You bring the shield up into the line of steel and hold it there.</div><div class="traits"><span class="tchip" style="--tg:var(--g-requires)" title="Requires">Weapon</span></div><div class="cgrid"><span class="tgt"><b>Target:</b> You</span></div><div class="cl"><b>Effect</b><span>Your Armor Defense increases by your shield's Shield value for 1 round. This bonus ends early if you stop wielding the shield.</span></div></div></div>
 <div class="acard" id="card-regrip" style="--fq:#3B6D11;--fqt:#EAF3DE"><div class="ahead"><b>Regrip</b><span class="ameta">At-will &middot; 1 AP</span></div><div class="abody"><div class="flavor">You shift your hands on the grip, and the weapon sits where you want it.</div><div class="cl"><b>Effect</b><span>You do one of the following: hold a weapon you hold in one hand with both hands (your other hand must be free); move a weapon from one hand to the other; or swap the weapons in your two hands.</span></div></div></div>
 <div class="acard" id="card-release" style="--fq:#3B6D11;--fqt:#EAF3DE"><div class="ahead"><b>Release</b><span class="ameta">At-will &middot; 0 AP</span></div><div class="abody"><div class="flavor">You let it go.</div><div class="cl"><b>Effect</b><span>You drop an object you hold, in your square, or take one hand off an object you hold with both hands (a Two-handed weapon is then held in one hand).</span></div></div></div>
 <div class="acard" id="card-reload" style="--fq:#3B6D11;--fqt:#EAF3DE"><div class="ahead"><b>Reload</b><span class="ameta">At-will &middot; 1 AP</span></div><div class="abody"><div class="flavor">You work the mechanism and seat a fresh bolt.</div><div class="traits"><span class="tchip" style="--tg:var(--g-requires)" title="Requires">Handle</span><i class="dot">&middot;</i><span class="tchip" style="--tg:var(--g-requires)" title="Requires">Weapon</span></div><div class="cgrid"><span><b>Distance:</b> Reach</span><span class="tgt"><b>Target:</b> You, or one ally within Reach, holding a weapon that must be Reloaded</span></div><div class="cl"><b>Special</b><span>With a ranged weapon Reload is a [<span class="trhl" style="--tc:var(--g-requires)">Ranged</span>] Action: its roll is <span class="kw-neg">Doomed</span> while you are Engaged.</span></div><div class="cl"><b>Attack</b><span>Weapon vs. DC 13</span></div><div class="cl cl-tier t1"><b>Tier 1</b><span>Your next Reload attempt gains <span class="kw-boon">2 Boons</span>.</span></div><div class="cl cl-tier t2"><b>Tier 2</b><span>You Reload the weapon. Then you can Regrip to hold the weapon with two hands, or the ally can.</span></div><div class="cl cl-tier t3"><b>Tier 3</b><span>You Reload the weapon and its wielder can <span class="kw-mv">Evade 1</span>. Then you can Regrip to hold the weapon with two hands, or the ally can.</span></div></div></div>
@@ -2265,11 +2266,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#defenses"><strong>Armor</strong></a></td>
-<td>Armor Defense (AD) — 11 + Armor value + other items + bonuses − penalties. The Defense an <span class="trhl" style="--tc:var(--g-roll)">Arms</span> Action usually attacks.</td>
-</tr>
-<tr>
-<td><a class="xref" href="gear.html#armor-training"><strong>Armor Training</strong></a></td>
-<td>The heaviest armor a class can wear (it includes the lighter ones). Untrained: your Rolls are <span class="kw-neg">Doomed</span>, Actions against your Armor or Ward are <span class="kw-pos">Favored</span>.</td>
+<td>Armor Defense (AD) — your class's Base Armor Defense + items + bonuses − penalties. The Defense an <span class="trhl" style="--tc:var(--g-roll)">Arms</span> Action usually attacks. Armor worn gives features and drawbacks, not Armor Defense.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#save-actions"><strong>Arms DC, Power DC</strong></a></td>
@@ -2332,6 +2329,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>An effect that modifies another Action, such as the <span class="kw-boon">2 Boons</span> that Feint's Tier 3 gives your next [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action against its target.</td>
 </tr>
 <tr>
+<td><a class="xref" href="gear.html#armor-categories-and-drawbacks"><strong>Bulky</strong></a></td>
+<td>An armor drawback: your Speed is reduced by 1.</td>
+</tr>
+<tr>
 <td><a class="xref" href="#areas"><strong>Burst</strong></a></td>
 <td>An area centered on a corner, where four squares meet: a 2 Burst affects every square whose center is within 2 squares of that corner.</td>
 </tr>
@@ -2362,6 +2363,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td><a class="xref" href="bestiary.html#building-an-encounter"><strong>Combat Value (CV)</strong></a></td>
 <td>What an NPC counts for in an encounter: Minion 30, Grunt 50, Standard 100, Elite 200. The <a class="xref" href="bestiary.html#the-encounter-score">Encounter Score</a> turns it into a fight's difficulty.</td>
+</tr>
+<tr>
+<td><a class="xref" href="gear.html#concealable"><strong>Concealable</strong></a></td>
+<td>A weapon property: Stealth Checks to hide this weapon on your person are <span class="kw-pos">Favored</span>.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#corners"><strong>Corners</strong></a></td>
@@ -2409,7 +2414,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#defenses"><strong>Defense</strong></a></td>
-<td>Armor Defense (11 + Armor value + items + bonuses − penalties), Ward Defense (11 + <span class="mod-power">Power Modifier</span> + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute with its Stage increases). "+1 Defense" raises all of them.</td>
+<td>Armor Defense (your class's Base Armor Defense + items + bonuses − penalties), Ward Defense (11 + <span class="mod-power">Power Modifier</span> + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute with its Stage increases). "+1 Defense" raises all of them.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#desperate"><strong>Desperate</strong></a></td>
@@ -2776,6 +2781,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>An effect on your next Action with no duration must be used before the end of your turn, or it is wasted.</td>
 </tr>
 <tr>
+<td><a class="xref" href="gear.html#armor-categories-and-drawbacks"><strong>Noisy</strong></a></td>
+<td>An armor drawback: your Stealth Checks to move silently take <span class="kw-bane">1 Bane</span>.</td>
+</tr>
+<tr>
 <td><a class="xref" href="gear.html#non-threatening"><strong>Non-threatening</strong></a></td>
 <td>A weapon property: the weapon doesn't threaten, so you can't flank with it, unless a feature says otherwise. Fists have it.</td>
 </tr>
@@ -2837,7 +2846,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="gear.html#properties"><strong>Properties</strong></a></td>
-<td>The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening.</td>
+<td>The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#provoked"><strong>Provoked</strong></a></td>
@@ -2854,6 +2863,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td><a class="xref" href="#quickened"><strong>Quickened</strong></a></td>
 <td>A condition with a value: you gain that many AP when your turn starts, and can hold that many more; a card's Quickened lasts that one turn.</td>
+</tr>
+<tr>
+<td><a class="xref" href="#card-raise-shield"><strong>Raise Shield</strong></a></td>
+<td>A Basic Action (Turn, <span class="kw-ap">1 AP</span>, [<span class="trhl" style="--tc:var(--g-requires)">Weapon</span>]): while wielding a Shield weapon, increase your Armor Defense by its Shield value for 1 round (ends early if you stop wielding it).</td>
 </tr>
 <tr>
 <td><a class="xref" href="#rally-points"><strong><span class="kw-rally">Rally Point</span></strong></a></td>
@@ -2998,6 +3011,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td><a class="xref" href="#shattered"><strong>Shattered</strong></a></td>
 <td><span class="kw-neg">Down</span> with Resolve as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Shattered Table, then give up or keep fighting.</td>
+</tr>
+<tr>
+<td><a class="xref" href="gear.html#shield-property"><strong>Shield</strong></a></td>
+<td>A weapon property with a value (Shield 1): while you wield it, you can use the Raise Shield Basic Action to add that value to your Armor Defense for 1 round.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#arms-power-and-signature-modifiers"><strong><span class="mod-signature">Signature Modifier</span></strong></a></td>
@@ -3164,6 +3181,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>The outcome of a roll: 1, 2 or 3.</td>
 </tr>
 <tr>
+<td><a class="xref" href="gear.html#tool"><strong>Tool</strong></a></td>
+<td>A weapon property: Survival and Craft Checks that use this weapon for chopping, clearing brush, dressing game, and similar activities are <span class="kw-pos">Favored</span>.</td>
+</tr>
+<tr>
 <td><a class="xref" href="#trail"><strong>Trail</strong></a></td>
 <td>An area: the squares a creature leaves during one movement (the starting square and those it passed through, not the last). One area, with no Point of Origin.</td>
 </tr>
@@ -3225,7 +3246,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="gear.html#weapon-groups"><strong>Weapon Group</strong></a></td>
-<td>Swords, Daggers, Axes, Hammers, Polearms, Bows, Crossbows, Firearms, Unarmed. Your Mastery with a weapon is never lower than half your best in its group.</td>
+<td>Swords, Knives, Axes, Hammers, Polearms, Bows, Crossbows, Firearms, Unarmed. Your Mastery with a weapon is never lower than half your best in its group.</td>
 </tr>
 <tr>
 <td><a class="xref" href="gear.html#weapons"><strong>Weapon Technique</strong></a></td>
@@ -3324,7 +3345,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Spending:</strong> spending Surge doesn't lower your Escalation. A card that costs Surge writes it beside its AP ("<span class="kw-ap">2 AP</span> · 1 Surge"), or on its Overcast line.</li>
 <li><strong>The end:</strong> your Surge is gone when the encounter ends.</li>
 </ul>
-<div class="callout tbd"><div class="ctitle">To be decided</div><p>Surge outside an encounter, and what armor heavier than Light costs a caster in Surge, are not written yet: the playtest's Sorcerer wears Light armor.</p></div>
+<div class="callout tbd"><div class="ctitle">To be decided</div><p>Surge outside an encounter is not written yet. What Medium and Heavy <a class="xref" href="gear.html#armor">armor</a> cost a caster in Surge is in <a class="xref" href="gear.html#armor-categories-and-drawbacks">Armor Categories and Drawbacks</a>.</p></div>
 <h2 id="overcast">Overcast</h2>
 <p>A spell's <strong>Overcast</strong> line says how a caster with ranks above the spell's own can stretch it: each thing bought on it is a <strong>stretch</strong>. <strong>Carry</strong> adds 2 squares to the spell's Distance, and <strong>Echo</strong> 1 round to its duration, for 1 Surge each; <strong>Safe</strong> (see <a class="xref" href="#rules-language">Safe</a>) makes the spell's damage spare you and your allies, for 1 Surge, and is listed only on the cards where it fits; a spell's own stretches write their price ("+2 Surge: ..."). <strong>Each stretch needs a rank above the spell's own:</strong> one in its School for Carry, Echo and Safe, one in its Path for its own stretches, a separate rank for each stretch.</p>
 <div class="callout tbd"><div class="ctitle">To be decided</div><p>Overcast can't be used at rank 1, so its full rules (how many stretches a casting holds, the Surge it can spend) come with the ranks.</p></div>
@@ -3524,7 +3545,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Tier 3:</strong> As Tier 2, and you get a sign or a gut feeling about whether each side means it. It is never certain; the GM decides what it shows.</li>
 </ul></div></details></section>
 <div class="part">Appendix</div>
-<section class="chapter"><details open><summary><h1 id="open-items">Appendix: Open Items</h1></summary><div class="cbody"><p>Rules that are not decided or not written yet. They are collected from the "To be decided" boxes in the chapters.</p><ol class="openitems"><li><a href="#fading">Fading</a>: A trial rule (Lucas, 2026-12-01), for the next playtests.</li><li><a href="#flying">Flying</a>: Flying isn't written yet: going up and down, ending a turn in the air, falling when knocked Prone or Immobilized. Until it is, a creature that flies hovers just above the ground: it moves as on the ground, and the GM rules where flying matters.</li><li><a href="#forced-movement-and-height">Forced Movement and Height</a>: Falling isn't written yet: what a creature moved over an edge does, and a Pulled that brings a creature down an edge toward you. Until it is, a chasm is a <a class="xref" href="#deadly-hazards">Deadly Hazard</a>, and a creature that flies follows <a class="xref" href="#flying">Flying</a>.</li><li><a href="#line-of-effect">Line of Effect</a>: Targeting walls and objects (and the Breach trait, to hit a creature behind a wall you break) is not written yet.</li><li><a href="#other-areas">Other areas</a>: Cones are not written yet (and Lines wider than 1 square).</li><li><a href="#wounds-and-the-tables">Wounds and the Tables</a>: The entries of the Dying and Shattered Tables are placeholders.</li><li><a href="#building-a-character">Building a Character</a>: Starting gear and prices are not written yet: for now the GM and the player agree on a new character's weapons and armor.</li><li><a href="#talents">Talents</a>: The Talents are set aside for now: none is in the book while the first three levels of the classes are finished. <strong>Every Talent slot stays empty</strong> until they are written again. The first Skill Talents are in <a class="xref" href="#skill-talents">Skill Talents</a>.</li><li><a href="#stages">Stages</a>: Only Stage 0 is written so far: the classes' levels 4 and above, their Health steps for Stages 1, 2 and 3, and the Bestiary's later tables come after it.</li><li><a href="#escalation-abilities">Escalation Abilities</a>: No class has an Escalation ability at levels 1 to 3 now; the Escalation abilities of levels 2 and 4 are being redesigned.</li><li><a href="#chapter-6-basic-actions">Chapter 6: Basic Actions</a>: <strong>Tend is a playtest version</strong> (2026-11-21): it rolls Mind or Appeal against DC 13. It will become a <strong>Medicine Check</strong> (Mind or Body, plus your Medicine points; see <a class="xref" href="#skill-checks">Skill Checks</a>) when the sheets show skills. Its job is the ally who can't Steel Yourself: one who is Down.</li><li><a href="#tags">Tags</a>: The list of Tags (Profane, Beast, Undead...) and what each one covers is not written yet.</li><li><a href="#empowered">Empowered</a>: The die grows at later Stages (with those Stages' numbers).</li><li><a href="#paths">Paths</a>: Nature's Poison subtype and Glamour's false damage are decided for magic but not written: they come with their first spells.</li><li><a href="#ranks">Ranks</a>: How a rank rises (Mastery in a Path or a School) and how you learn more spells are not written yet.</li><li><a href="#surge">Surge</a>: Surge outside an encounter, and what armor heavier than Light costs a caster in Surge, are not written yet: the playtest's Sorcerer wears Light armor.</li><li><a href="#overcast">Overcast</a>: Overcast can't be used at rank 1, so its full rules (how many stretches a casting holds, the Surge it can spend) come with the ranks.</li><li><a href="#skill-points">Skill Points</a>: <strong>Arts</strong> are a level's feature: at levels 3, 7, 11 and 15 you pick an <strong>Art</strong> (a small Action or passive) from any skill's list or from your folk's list. An Art can have <strong>requirements</strong>: a skill's Art can ask for points you have put in that skill ("Athletics 2": two skill points, whatever your Attribute), so you can't take a high Athletics Art without having put points in Athletics; a folk's Art asks for that folk. Knowledge has no Art list. An Art never rolls the skill's number. The lists are not written yet.</li></ol></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
+<section class="chapter"><details open><summary><h1 id="open-items">Appendix: Open Items</h1></summary><div class="cbody"><p>Rules that are not decided or not written yet. They are collected from the "To be decided" boxes in the chapters.</p><ol class="openitems"><li><a href="#fading">Fading</a>: A trial rule (Lucas, 2026-12-01), for the next playtests.</li><li><a href="#flying">Flying</a>: Flying isn't written yet: going up and down, ending a turn in the air, falling when knocked Prone or Immobilized. Until it is, a creature that flies hovers just above the ground: it moves as on the ground, and the GM rules where flying matters.</li><li><a href="#forced-movement-and-height">Forced Movement and Height</a>: Falling isn't written yet: what a creature moved over an edge does, and a Pulled that brings a creature down an edge toward you. Until it is, a chasm is a <a class="xref" href="#deadly-hazards">Deadly Hazard</a>, and a creature that flies follows <a class="xref" href="#flying">Flying</a>.</li><li><a href="#line-of-effect">Line of Effect</a>: Targeting walls and objects (and the Breach trait, to hit a creature behind a wall you break) is not written yet.</li><li><a href="#other-areas">Other areas</a>: Cones are not written yet (and Lines wider than 1 square).</li><li><a href="#wounds-and-the-tables">Wounds and the Tables</a>: The entries of the Dying and Shattered Tables are placeholders.</li><li><a href="#building-a-character">Building a Character</a>: Starting gear and prices are not written yet: for now the GM and the player agree on a new character's weapons and armor.</li><li><a href="#talents">Talents</a>: The Talents are set aside for now: none is in the book while the first three levels of the classes are finished. <strong>Every Talent slot stays empty</strong> until they are written again. The first Skill Talents are in <a class="xref" href="#skill-talents">Skill Talents</a>.</li><li><a href="#stages">Stages</a>: Only Stage 0 is written so far: the classes' levels 4 and above, their Health steps for Stages 1, 2 and 3, and the Bestiary's later tables come after it.</li><li><a href="#escalation-abilities">Escalation Abilities</a>: No class has an Escalation ability at levels 1 to 3 now; the Escalation abilities of levels 2 and 4 are being redesigned.</li><li><a href="#chapter-6-basic-actions">Chapter 6: Basic Actions</a>: <strong>Tend is a playtest version</strong> (2026-11-21): it rolls Mind or Appeal against DC 13. It will become a <strong>Medicine Check</strong> (Mind or Body, plus your Medicine points; see <a class="xref" href="#skill-checks">Skill Checks</a>) when the sheets show skills. Its job is the ally who can't Steel Yourself: one who is Down.</li><li><a href="#tags">Tags</a>: The list of Tags (Profane, Beast, Undead...) and what each one covers is not written yet.</li><li><a href="#empowered">Empowered</a>: The die grows at later Stages (with those Stages' numbers).</li><li><a href="#paths">Paths</a>: Nature's Poison subtype and Glamour's false damage are decided for magic but not written: they come with their first spells.</li><li><a href="#ranks">Ranks</a>: How a rank rises (Mastery in a Path or a School) and how you learn more spells are not written yet.</li><li><a href="#surge">Surge</a>: Surge outside an encounter is not written yet. What Medium and Heavy <a class="xref" href="gear.html#armor">armor</a> cost a caster in Surge is in <a class="xref" href="gear.html#armor-categories-and-drawbacks">Armor Categories and Drawbacks</a>.</li><li><a href="#overcast">Overcast</a>: Overcast can't be used at rank 1, so its full rules (how many stretches a casting holds, the Surge it can spend) come with the ranks.</li><li><a href="#skill-points">Skill Points</a>: <strong>Arts</strong> are a level's feature: at levels 3, 7, 11 and 15 you pick an <strong>Art</strong> (a small Action or passive) from any skill's list or from your folk's list. An Art can have <strong>requirements</strong>: a skill's Art can ask for points you have put in that skill ("Athletics 2": two skill points, whatever your Attribute), so you can't take a high Athletics Art without having put points in Athletics; a folk's Art asks for that folk. Knowledge has no Art list. An Art never rolls the skill's number. The lists are not written yet.</li></ol></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
 function openUp(el){let d=el&&el.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details');}}
 // v0.0.427 (Lucas: "the links in the book are broken"): shown inside another page's frame (the Claude app, a published page), a "#..." link
 // resolved against that page and reloaded the frame instead of scrolling. A link to a place in this document (written "#id", or with this

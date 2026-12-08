@@ -5,7 +5,7 @@
 <p class="intro">You don't fight fair, and you don't fight quiet. The Scoundrel is a frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock it until it swings wild, and cut it wherever it isn't looking. Every edge your friends give you, a flank, a feint, an opening, becomes another wound.</p>
 
 > [!note]
-> **A playtest trial:** only level 1 is written, with level 2's Escalation hook. The Scoundrel's cards need a [[Light (property)|Light]] weapon for [[Dirty Fighting]]: the [[Weapons|Dagger]] is a placeholder until the Daggers group is redone.
+> **A playtest trial:** only level 1 is written, with level 2's Escalation hook. The Scoundrel's cards need a [[Light (property)|Light]] weapon for [[Dirty Fighting]]: the [[Weapons|Kukri]] and the [[Weapons|Dirk]] are the Basic [[Weapon Groups|Knives]].
 
 <div class="statblock">
 <div class="sbt">The Scoundrel at a glance</div>
@@ -14,7 +14,8 @@
 <div class="sbr"><span class="lbl">Rally</span><span>6</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
 <div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1: you choose which is your Arms Modifier and which your Power Modifier</span></div>
-<div class="sbr"><span class="lbl">Armor Training</span><span>Medium</span></div>
+<div class="sbr"><span class="lbl">Base Armor Defense</span><span>13</span></div>
+<div class="sbr"><span class="lbl">Starting Armor</span><span>[[The Armors|Brigandine]]</span></div>
 <div class="sbr"><span class="lbl">Starting Mastery</span><span>5 with one Light Melee weapon of your choice (see [[Mastery]])</span></div>
 <div class="sbr"><span class="lbl">Escalation hook</span><span>A creature's [Strike] Action gets a Tier 1 against you (Swing and a Miss, level 2)</span></div>
 </div>

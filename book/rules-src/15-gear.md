@@ -10,7 +10,7 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 
 ### Weapon Damage [W]
 
-**[W]** is the damage of your weapon: on each Tier, **a flat number plus at most one small die**. **A weapon's die explodes**, so it is written with **!** (see [[Exploding Dice]]): on its highest face, count it as one less and roll it again. An Action that deals 1[W] adds one instance of the weapon's damage. 2[W] is two instances: the flat number twice and two dice. A weapon's damage has its own pool and subtype, written in its table.
+**[W]** is the damage of your weapon: on each Tier, **a flat number plus at most one small die**. **A weapon's die explodes**, so it is written with **!** (see [[Exploding Dice]]): on its highest face, count it as one less and roll it again. An Action that deals 1[W] adds one instance of the weapon's damage. 2[W] is two instances: the flat number twice and two dice. A weapon's damage has its own pool and subtype, written in its table. When a weapon lists more than one subtype (such as **Slash / Pierce**), the first is its default, and you may choose any listed subtype when you make a Strike with it.
 
 *Example:* an Action that deals 2[W] deals [V] 0 / 12 + 2d4! / 18 + 2d6! with a Longsword, and [V] 0 / 2 + 2d4! / 4 + 2d4! with a Hunting Bow.
 
@@ -19,20 +19,24 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 ### Reading the Weapon Tables
 
 - **Group:** its [[Weapon Groups|Weapon Group]].
+- **Subtype:** the damage subtype of its Strikes. Where more than one is listed (such as **Slash / Pierce**), the first is the default and you may choose any of them when you Strike.
 - **Range:** in squares. Melee weapons have a [[Weapon Range|Range]] too: 1 for most of them. For a ranged weapon, the first number is the normal range, the second the far range (1 Bane) and the third the maximum range (2 Banes).
 - **Damage:** Tier 1 / Tier 2 / Tier 3, all [V]. Tier 1 is 0 for every weapon. A [[Thrown]] weapon's damage is for the weapon in hand.
 - **Rung:** Basic, Advanced or Exotic (see [[Mastery]]). Only Basic weapons are written so far.
 
 > [!tbd]
-> **Every weapon in these tables except the Arming Sword, the Longsword, the Hunting Bow and the Recurve Bow is a placeholder**, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those four are the model.
+> **Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Buckler, the Round Shield, the Hunting Bow and the Recurve Bow is a placeholder**, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those eight are the model.
 
 ### Melee
 
 | Name | Group | Properties | Subtype | Range | Damage | Rung |
 |---|---|---|---|---|---|---|
-| Arming Sword | Swords | Melee | Slash | 1 | [V] 0 / 3 + 1d4! / 4 + 1d6! | Basic |
-| Longsword | Swords | Melee, Two-handed | Slash | 1 | [V] 0 / 6 + 1d4! / 9 + 1d6! | Basic |
-| Dagger | Daggers | Light, Melee, Thrown | Pierce | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 4 + 1d4! | Basic (placeholder) |
+| Arming Sword | Swords | Melee | Slash / Pierce | 1 | [V] 0 / 3 + 1d4! / 4 + 1d6! | Basic |
+| Longsword | Swords | Melee, Two-handed | Slash / Pierce | 1 | [V] 0 / 6 + 1d4! / 9 + 1d6! | Basic |
+| Kukri | Knives | Light, Melee, Tool | Slash | 1 | [V] 0 / 2 + 1d4! / 3 + 1d6! | Basic |
+| Dirk | Knives | Light, Melee, Thrown, Concealable | Pierce / Slash | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 4 + 1d4! | Basic |
+| Buckler | Shields | Light, Melee, Shield 1 | Blunt | 1 | [V] 0 / 1d4! / 1 + 1d4! | Basic |
+| Round Shield | Shields | Melee, Shield 1 | Blunt | 1 | [V] 0 / 1 + 1d4! / 2 + 1d4! | Basic |
 | Handaxe | Axes | Light, Melee, Thrown | Slash | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 2 + 1d8! | Basic (placeholder) |
 | Greataxe | Axes | Melee, Two-handed | Slash | 1 | [V] 0 / 4 + 1d6! / 10 + 1d8! | Basic (placeholder) |
 | Mace | Hammers | Melee | Blunt | 1 | [V] 0 / 3 + 1d4! / 5 + 1d4! | Basic (placeholder) |
@@ -52,6 +56,26 @@ The two swords are the two ways to hold one. The **Arming Sword** leaves a hand 
 **Longsword:**
 
 @@CARD:Thwart Cut@@
+
+The two knives split cut and thrust. The **Kukri** is a heavy, inward-curved chopping blade whose draw-cut saps the foe's footing and breath. The **Dirk** is a sleek, concealable, throwable blade whose point slips straight past a foe's Guard.
+
+**Kukri:**
+
+@@CARD:Hacking Draw@@
+
+**Dirk:**
+
+@@CARD:Gap Thrust@@
+
+The two shields split dueling and line-holding. The **Buckler** is a light fist-shield whose iron boss punches forward to open a line for your main hand. The **Round Shield** is a broad battlefield shield whose rim swings across to shelter an adjacent ally.
+
+**Buckler:**
+
+@@CARD:Boss Punch@@
+
+**Round Shield:**
+
+@@CARD:Shield Wall@@
 
 ### Ranged
 
@@ -91,7 +115,7 @@ Actions with the [[Handle]] trait need a free hand; [[Release]] and [[Regrip]] c
 
 ### Properties
 
-Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded and Non-threatening. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
+Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool and Shield. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
 
 An Action with the Weapon trait and the Melee or Ranged trait needs a weapon with that property.
 
@@ -101,6 +125,10 @@ A **Barehanded** weapon can't be disarmed and doesn't occupy a hand (or a simila
 
 > [!tbd]
 > How a creature is disarmed, or a weapon broken, is not written yet.
+
+#### Concealable
+
+Stealth Checks to hide a **Concealable** weapon on your person are Favored.
 
 #### Firearm
 
@@ -126,6 +154,10 @@ You hold a **Strung** weapon in one hand and draw it with the other: **[Strike, 
 
 A weapon with the **Thrown** property (placeholder rule) can be used in hand or thrown, and it has a Range for each, written like "Range 1, Thrown 4 / 8 / 12". Used in hand, a Weapon Action with it is a Melee Action; thrown, it is a Ranged Action, uses the thrown Range and **deals 1 less damage on Tiers 2 and 3**. **A thrown weapon leaves your hand** and lands in the target's space, whatever the Tier (in a square of that space the thrower chooses, for a target larger than 1 square). It lies there until a creature picks it up with the [[Interact|Interact Action]] (grab an object within Reach).
 
+#### Tool
+
+Survival and Craft Checks that use a **Tool** weapon for chopping, clearing brush, dressing game, and similar activities are Favored.
+
 #### Non-threatening
 
 A weapon with the **Non-threatening** property doesn't threaten: you can't flank with it (see [[Flanking]]), unless a feature says otherwise. Fists have it.
@@ -136,15 +168,19 @@ A weapon with the Reload property (placeholder rule) doesn't need to be reloaded
 
 Before you roll a Weapon Strike with the weapon, you can choose to make a **Reload Shot**: the Strike is **[[Favored and Doomed Rolls|Favored]]**, and its damage adds **1[D]**: your weapon's die on that Tier, rolled once more (see [[Weapon Damage]]; a Tier whose weapon damage has no die adds nothing). It has nothing to do with [[Empowered]]. After the shot, you must Reload before you can use that weapon again. See the Reload Action in [[Chapter 6: Basic Actions]].
 
+#### Shield (property)
+
+A weapon with the **Shield** property has a value, such as **Shield 1**. While you wield it, you can use the [[Raise Shield]] Basic Action (`Turn, 1 AP`) to increase your Armor Defense by that value for 1 round (the bonus ends early if you stop wielding the shield). Because Raise Shield is not a [Strike], holding a shield in your off hand takes no Bane to raise it. Shields are held like any other one-handed weapon (drawn with Interact, dropped with Release, occupying one hand).
+
 ### Weapon Groups
 
-Every weapon belongs to one of nine **Weapon Groups**: **Swords**, **Daggers**, **Axes**, **Hammers**, **Polearms**, **Bows**, **Crossbows**, **Firearms** and **Unarmed** (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see [[Mastery]].
+Every weapon belongs to one of ten **Weapon Groups**: **Swords**, **Knives**, **Shields**, **Axes**, **Hammers**, **Polearms**, **Bows**, **Crossbows**, **Firearms** and **Unarmed** (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see [[Mastery]].
 
 ### Mastery
 
 Anyone can use any weapon; you get better with the ones you use. You have a **Mastery** with each weapon, starting at 0.
 
-**When your side wins an encounter that was normal or harder, you gain 1 Mastery with one weapon you made a [Strike] Action with in it.** Your side wins when the encounter ends with every enemy Down, fled or surrendered. The difficulty is the one the encounter was built with (see [[Building an encounter]]): the GM says it when the fight ends. You gain 1 Mastery an encounter, with one weapon: if you made Strikes with several, you choose.
+**When your side wins an encounter that was normal or harder, you gain 1 Mastery with one weapon you made a [Strike] or [[Raise Shield]] Action with in it.** Your side wins when the encounter ends with every enemy Down, fled or surrendered. The difficulty is the one the encounter was built with (see [[Building an encounter]]): the GM says it when the fight ends. You gain 1 Mastery an encounter, with one weapon: if you used several, you choose.
 
 Mastery belongs to you, not to the weapon you hold: it is for a kind of weapon (a Hunting Bow, a Longsword), so a better or different Hunting Bow uses the same Mastery, and you keep it when you lose the weapon.
 
@@ -163,7 +199,7 @@ Mastery belongs to you, not to the weapon you hold: it is for a kind of weapon (
 **Basic, Advanced and Exotic weapons.** Every weapon is on one of three rungs. Anyone can use a **Basic** weapon. [Strike] Actions with an **Advanced** weapon are [[Favored and Doomed Rolls|Doomed]] while your Mastery with it is below 10, and with an **Exotic** weapon while it is below 20: you reach them by using the simpler weapons of the group. An Advanced weapon's Technique is unlocked at 10 like any other, an Exotic weapon's at 20.
 
 > [!tbd]
-> Only the two Basic swords and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).
+> Only the two Basic swords, the two Basic knives, the two Basic shields and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).
 
 ### Fists (the weapon)
 
@@ -177,24 +213,56 @@ Fists are used with the [[Chapter 6: Basic Actions|Fists Basic Action]], and wit
 
 ## Armor
 
-The armor a creature wears gives its **Armor value**, and its Armor Defense is **11 + that value** (see [[Defenses]]).
-
-| Armor | Armor value | Armor Defense |
-|---|---|---|
-| Unarmored | 0 | 11 |
-| Light | 1 | 12 |
-| Medium | 2 | 13 |
-| Heavy | 3 | 14 |
+Your **Base Armor Defense** comes from your class (see [[Defenses]]): it applies even when you wear no armor. **Any character can wear any armor**—there is no Armor Training gate. Instead, each suit gives you a passive benefit and an Encounter Reaction (`0R`) while you wear it, balanced against its drawbacks. You can wear only one suit of armor at a time.
 
 > [!tbd]
-> Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now.
+> Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now. Armor prices, donning/doffing times, and Special Materials come in later passes.
 
-### Armor Training
+### Armor Categories and Drawbacks
 
-Each class has an **Armor Training**: Light, Medium or Heavy. Each one includes the lighter ones (Heavy covers Medium and Light), and every creature is trained in Unarmored. The Paladin has Heavy and the Archer Light.
+Every suit of armor is **Light**, **Medium** or **Heavy**, and may carry one or both of the drawbacks below:
 
-If you wear armor you are not trained in, **all your Rolls are Doomed**, and **Actions that roll against your Armor Defense or Ward Defense are Favored**.
+- **Light:** no Surge penalty.
+- **Medium:** your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0).
+- **Heavy:** your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0), and the first [[Spells|spell]] you cast on each of your turns costs 1 more Surge.
+- **Bulky:** your [[Speed]] is reduced by 1.
+- **Noisy:** your Stealth Checks to move silently take 1 Bane.
 
-> [!tbd]
-> Armor properties and named armors are not written yet: Resistance by damage subtype (padded, mail, plate), drawbacks (Bulky −1 Speed, Noisy for stealth), Warded (+1 WD), shields (a Block Reaction), and an unarmored Talent tree.
+### The Armors
+
+| Name | Category | Drawbacks | Passive | Reaction (0R, Encounter) |
+|---|---|---|---|---|
+| **Gambeson** | Light | — | Resistance Blunt 2 | Drop & Absorb |
+| **Buff Coat** | Light | — | Resistance Slash 1; 1 Boon on Break Free and Tumble | Slip Aside |
+| **Brigandine** | Medium | — | Resistance Pierce 2 | Catch the Blade |
+| **Gothic Harness** | Heavy | Bulky, Noisy | Steadiness +1; Resistance Slash 1 | Steel Rebound |
+
+#### Gambeson
+*Multi-layer quilted linen or wool: cheap, quiet, and built to drink blunt force.*
+- **Category:** Light
+- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Blunt 2.
+
+@@CARD:Drop & Absorb@@
+
+#### Buff Coat
+*Thick oil-tanned ox or elk hide: supple, weather-proof, and favored by scouts and officers for turning sword cuts without slowing them down.*
+- **Category:** Light
+- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Slash 1; your [[Break Free]] and [[Tumble]] Actions gain 1 Boon.
+
+@@CARD:Slip Aside@@
+
+#### Brigandine
+*Small overlapping steel plates riveted inside heavy cloth or velvet: flexible and quiet, worn from archers to men-at-arms.*
+- **Category:** Medium
+- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Pierce 2.
+
+@@CARD:Catch the Blade@@
+
+#### Gothic Harness
+*Articulated full steel plate sculpted with ridges and fluting to stiffen the metal and glance blows off-line.*
+- **Category:** Heavy (**Bulky**, **Noisy**)
+- **Passive:** [[Steadiness]] +1; [[Resistance, Weakness and Immunity|Resistance]] Slash 1.
+
+@@CARD:Steel Rebound@@
+
 

@@ -174,6 +174,19 @@
       "foundry": { "basic": "leaning", "automation": "gold", "img": "icons/svg/eye.svg" }
     },
     {
+      "name": "Raise Shield",
+      "category": "Basic Action",
+      "flavor": "You bring the shield up into the line of steel and hold it there.",
+      "traits": ["weapon"],
+      "frequency": "Turn",
+      "target": "You",
+      "requirement": "You are wielding a weapon with the [[Shield (property)|Shield]] property.",
+      "versions": [
+        { "ap": 1, "effects": "Your Armor Defense increases by your shield's Shield value for 1 round. This bonus ends early if you stop wielding the shield." }
+      ],
+      "foundry": { "basic": "raiseShield", "automation": "bronze", "img": "icons/svg/shield.svg" }
+    },
+    {
       "name": "Regrip",
       "category": "Basic Action",
       "flavor": "You shift your hands on the grip, and the weapon sits where you want it.",

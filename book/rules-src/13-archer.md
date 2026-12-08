@@ -11,7 +11,8 @@
 <div class="sbr"><span class="lbl">Rally</span><span>5</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+1</span></div>
 <div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1: you choose which is your Arms Modifier and which your Power Modifier</span></div>
-<div class="sbr"><span class="lbl">Armor Training</span><span>Light</span></div>
+<div class="sbr"><span class="lbl">Base Armor Defense</span><span>12</span></div>
+<div class="sbr"><span class="lbl">Starting Armor</span><span>[[The Armors|Buff Coat]]</span></div>
 <div class="sbr"><span class="lbl">Starting Mastery</span><span>5 with one Projectile weapon of your choice (see [[Mastery]])</span></div>
 <div class="sbr"><span class="lbl">Escalation hook</span><span>An enemy you have damaged goes Down (Thrill of the Kill, level 2)</span></div>
 </div>

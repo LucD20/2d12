@@ -3,6 +3,14 @@
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE KNIVES PASS IN THE BOOK (2026-12-07; Lucas: "In a new branch, go for it"; the record `book/cards/knives-redesign.md`, research `book/research/knives.md`, cards `book/cards/stage0/gear.json`)
+
+- [x] **Weapon group renamed `Knives`** (was `Daggers`), six knives in two lines: Cutting (**Kukri** Basic, Navaja Advanced, Karambit Exotic) and Thrusting (**Dirk** Basic, Main-Gauche Advanced, Katar Exotic). Only the two Basic knives have mechanics now (`rules-src/15-gear.md`, `09-glossary.md`, `16-scoundrel.md`).
+- [x] **Two Basic knives and their Weapon Techniques (Mastery 10):** **Kukri** (`Light, Melee, Tool`, Slash, 1, `[V] 0 / 2 + 1d4! / 3 + 1d6!`; **Hacking Draw**: Winded 1 / 1 / 2 EoT) and **Dirk** (`Light, Melee, Thrown, Concealable`, Pierce / Slash, 1, Thrown 4 / 8 / 12, `[V] 0 / 2 + 1d4! / 4 + 1d4!`; **Gap Thrust**: `[V] [Mod]` / `1[W]` / `1[W] + [Mod] + 1[D]`, ignores Guard). Replaces the placeholder Dagger.
+- [x] **New Weapon Properties:** **Tool** (Survival and Craft Checks using it for chopping, clearing brush, dressing game, and similar activities are Favored) and **Concealable** (Stealth Checks to hide it on your person are Favored).
+- [x] **Multiple damage subtypes (Option A):** weapons that deal more than one damage subtype list them in the `Subtype` column (`Slash / Pierce`, `Pierce / Slash`); the first is default and the wielder may choose any listed subtype when making a Strike (applied to Arming Sword, Longsword, and Dirk).
+- [ ] **Foundry:** `foundry/foundry-backlog.md`, "THE KNIVES PASS".
+
 ## PLAYTEST 29 (Lucas, 2026-12-08; `book/playtest-29.md`; his Foundry notes: `foundry/foundry-backlog.md`, same heading)
 
 - [x] **(the book & Foundry v0.0.718, 2026-12-08; Lucas: "reduce the original trigger to 2 squares and increase damage to 1d6 or 1d6+2, whichever is more balanced", plus Option A's Pressed 1 (EoT))** **Rebuke "triggers too much and feels like a bad Reaction"** (Lucas: "Is it just me, or is it actually underperforming?"). Updated `book/cards/stage0/paladin.json`: Trigger `"An enemy within 2 squares of you moves."` (`momentRange: 2`), Effect `"[R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT)."` (6.0 avg auto-hit Resolve + Pressed 1 for the turn, right on target for a 1R Turn Hallmark Reaction at 2 squares).
