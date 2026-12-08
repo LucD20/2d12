@@ -15,7 +15,7 @@ the Hearing ripple shows a pointed-out creature: true | vision refreshed on the 
 --- 3. sf-area: the hover ignores the mouse off the map
 on the map: false | on #board: false | on the HUD's Cancel: true | no native event: false | PIXI's data.originalEvent: true
 module/template.mjs uses it: 1
-module/move.mjs uses it: 4
+module/move.mjs uses it: 6
 module/pickbar.mjs uses it: 1
 --- 4. sf-forced: a sentence of its own; the bands in the box outside the tab
 the texts start with a capital: true true true true

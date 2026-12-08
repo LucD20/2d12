@@ -1915,16 +1915,20 @@ export function chargeLine(doc, from, to, via = []) {
   return { cells: best.cells, ties: raw.filter(c => c.alt).length, side: best.side };
 }
 
-/** Why the Charge can't go from square a into square b (the top-left squares of its space): "" when it can. */
-function chargeSquareProblem(doc, a, b, w = 1, h = 1) {
+/** Why the Charge (or straight-line Advance, allowDt: true) can't go from square a into square b (the top-left squares of its space): "" when it can. */
+function chargeSquareProblem(doc, a, b, w = 1, h = 1, { allowDt = false } = {}) {
   const foot = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) foot.push({ i: b.i + di, j: b.j + dj });
-  // the core rework batch 4 (book, Chapter 3): an enemy's space blocks; an ally's or a Down creature's is Difficult Terrain, which a Charge can't cross either
-  const other = foot.map(c => creatureIn(c, [doc.id])).find(t => t && wayKind(t, doc) !== "none");   // v0.0.525: a dead creature isn't in the way
+  // the core rework batch 4 (book, Chapter 3): an enemy's space blocks; an ally's or a Down creature's is Difficult Terrain (blocked for Charge, +1 sq for Advance)
+  const other = allowDt
+    ? foot.map(c => creatureIn(c, [doc.id])).find(t => t && wayKind(t, doc) === "block")
+    : foot.map(c => creatureIn(c, [doc.id])).find(t => t && wayKind(t, doc) !== "none");   // v0.0.525: a dead creature isn't in the way
   if (other) return wayKind(other, doc) === "block" ? `the straight line passes through ${other.name} (an unwilling creature's space blocks movement)` : `the straight line passes through ${other.name} (an ally's or an Unconscious creature's space is Difficult Terrain)`;
   const corner = a ? stepCorners(a, b, { w, h, solidAt: ownSolid(), creatureAt: c => blockerIn(c, doc) }) : { kind: "" };
   if (corner.kind === "solid") return "the straight line cuts a solid corner";
   if (corner.kind === "creatures") return `the straight line passes diagonally between ${corner.creatures.map(t => t.name).join(" and ")} (two enemies corner to corner block it)`;
-  try { if (foot.some(c => seenLight(lightAt(cellCenter(c.i, c.j)), sightSenses(doc.actor)) === "dark")) return "the straight line crosses Darkness, which is Difficult Terrain for a creature that can't see in it"; } catch (e) { /* no light to read */ }
+  if (!allowDt) {
+    try { if (foot.some(c => seenLight(lightAt(cellCenter(c.i, c.j)), sightSenses(doc.actor)) === "dark")) return "the straight line crosses Darkness, which is Difficult Terrain for a creature that can't see in it"; } catch (e) { /* no light to read */ }
+  }
   return "";
 }
 
@@ -2754,7 +2758,21 @@ export function chargeAims(a, w, h, targetCells) {
 }
 export const chargeAim = (a, w, h, targetCells) => chargeAims(a, w, h, targetCells)[0] ?? { i: a.i, j: a.j };
 
-export function chargePath(doc, a, b, side = "left") {
+/** Pure (v0.0.714, A2): cumulative movement cost along a straight line of cells (1-2-1 diagonals from par0, +1 for Difficult Terrain). */
+export function straightLineCosts(cells, { par0 = 0, dtAt = () => false } = {}) {
+  const sqs = [0];
+  let par = par0 ? 1 : 0;
+  for (let n = 1; n < (cells?.length ?? 0); n++) {
+    const prev = cells[n - 1], cur = cells[n];
+    const diag = cur.i !== prev.i && cur.j !== prev.j;
+    const base = diag ? (par ? 2 : 1) : 1;
+    if (diag) par = 1 - par;
+    sqs.push(sqs[n - 1] + base + (dtAt(cur) ? 1 : 0));
+  }
+  return sqs;
+}
+
+export function chargePath(doc, a, b, side = "left", { allowDt = false, par0 = 0 } = {}) {
   const w = Math.max(1, Math.round(doc.width ?? 1)), h = Math.max(1, Math.round(doc.height ?? 1));
   const steps = lineSteps({ x: a.j, y: a.i }, { x: b.j, y: b.i }, side);
   const cells = [{ i: a.i, j: a.j }, ...steps.map(c => ({ i: c.y, j: c.x }))];
@@ -2762,15 +2780,23 @@ export function chargePath(doc, a, b, side = "left") {
   let regions = [];
   try { regions = (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { /* no regions */ }
   const foot = c => { const out = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) out.push({ i: c.i + di, j: c.j + dj }); return out; };
+  const isDt = c => {
+    const f = foot(c);
+    if (f.some(x => { const o = creatureIn(x, [doc.id]); return o && wayKind(o, doc) === "dt"; })) return true;
+    if (regions.some(r => f.some(x => regionHasPoint(r.document, cellCenter(x.i, x.j), doc.elevation ?? 0)))) return true;
+    try { if (f.some(x => seenLight(lightAt(cellCenter(x.i, x.j)), sightSenses(doc.actor)) === "dark")) return true; } catch (e) { /* no light */ }
+    return false;
+  };
   let bad = -1, problem = "";
   for (let n = 1; n < cells.length && bad < 0; n++) {
     const prev = cells[n - 1], cur = cells[n];
-    let p = wallBetween(mid(prev), mid(cur)) ? "a wall is in the way" : chargeSquareProblem(doc, prev, cur, w, h);
-    if (!p && regions.some(r => foot(cur).some(f => regionHasPoint(r.document, cellCenter(f.i, f.j), doc.elevation ?? 0)))) p = "Difficult Terrain";
+    let p = wallBetween(mid(prev), mid(cur)) ? "a wall is in the way" : (allowDt ? chargeSquareProblem(doc, prev, cur, w, h, { allowDt }) : chargeSquareProblem(doc, prev, cur, w, h));
+    if (!p && !allowDt && regions.some(r => foot(cur).some(f => regionHasPoint(r.document, cellCenter(f.i, f.j), doc.elevation ?? 0)))) p = "Difficult Terrain";
     if (p) { bad = n; problem = p; }
   }
   const tl = c => canvas.grid.getTopLeftPoint({ i: c.i, j: c.j });
-  return { cells, ties: steps.filter(s => s.tie).length, bad, problem, sq: measureSquares(tl(a), tl(b)), tl };
+  const sqs = allowDt ? straightLineCosts(cells, { par0, dtAt: isDt }) : null;
+  return { cells, ties: steps.filter(s => s.tie).length, bad, problem, sq: allowDt ? (sqs.at(-1) ?? 0) : measureSquares(tl(a), tl(b)), sqs, tl };
 }
 
 let chargePick = null;
@@ -3039,3 +3065,186 @@ async function runCharge(c, doc, go, reach) {
   clearRange();
   chargeFollowUp(c, doc, reach, go.stopTl, chargeMsgId, chargeWith);
 }
+
+/**
+ * v0.0.714 (A2, Lay on Hands' Setup: "You Advance 5 squares in a straight line toward the target"):
+ * Reuses Charge's straight-line tool (chargeAims, chargePath with allowDt, chargeEndAt, moveThrough, chargeMovement)
+ * so a straight-line Advance cannot be dragged off-line. Resolves true on confirm (moving along the line), false on cancel.
+ */
+export async function pickStraightLine(actor, token, { max = 5, target = null, title = "Advance", text = "", item = null } = {}) {
+  const doc = token?.document ?? token;
+  if (!doc || !canvas?.ready) return true;
+  if (chargePick) chargePick.close(false);
+  const c = game.combat?.started ? combatantOf(actor, game.combat) : null;
+  const par0 = c ? diagParOf(c) : 0;
+  const a = cellAt({ x: doc.x + 2, y: doc.y + 2 });
+  const W = Math.max(1, Math.round(doc.width ?? 1)), H = Math.max(1, Math.round(doc.height ?? 1));
+  const footOf = cell => { const out = []; for (let di = 0; di < H; di++) for (let dj = 0; dj < W; dj++) out.push(`${cell.i + di},${cell.j + dj}`); return out; };
+  const taken = () => { const set = new Set(); for (const t of canvas.tokens?.placeables ?? []) { if (t.id === doc.id || t.document?.hidden || wayKind(t, doc) === "none") continue; for (const x of tokenCells(t)) set.add(`${x.i},${x.j}`); } return set; };
+  const tl0 = cell => canvas.grid.getTopLeftPoint({ i: cell.i, j: cell.j });
+  const limit = emanationCells(tokenCells(doc), Math.max(0, Math.floor(num(max))));
+  const cands = (canvas.tokens?.placeables ?? []).filter(t => t.id !== doc.id && t.actor && !t.document?.hidden && t.visible !== false && wayKind(t, doc) !== "none");
+  let tgt = target && target.id !== doc.id ? target : (cands.length === 1 ? cands[0] : null);
+  let side = "left", info = null, cur = null, endAt = -1;
+
+  const computeAim = (t, sd, aim) => {
+    const full = chargePath(doc, a, aim, sd, { allowDt: true, par0 });
+    const sqs = full.sqs ?? full.cells.map(cl => measureSquares(tl0(a), tl0(cl)));
+    const tCells = new Set(tokenCells(t).map(x => `${x.i},${x.j}`));
+    let last = full.bad >= 0 ? full.bad - 1 : full.cells.length - 1;
+    while (last > 0 && (sqs[last] > max + 1e-6 || footOf(full.cells[last]).some(k => tCells.has(k)))) last--;
+    const occ = taken();
+    const ends = [0];
+    for (let n = 1; n <= last; n++) if (!footOf(full.cells[n]).some(k => occ.has(k))) ends.push(n);
+    const defIdx = ends.at(-1) ?? 0;
+    return { full, sqs, ends, defIdx };
+  };
+  const computeFor = (t, sd) => {
+    const aims = chargeAims(a, W, H, tokenCells(t));
+    let best = null;
+    for (const aim of aims) {
+      const r = computeAim(t, sd, aim);
+      if (!best || r.defIdx > best.defIdx) best = r;
+      if (r.full.bad < 0 && r.defIdx > 0) return r;
+    }
+    return best ?? computeAim(t, sd, { i: a.i, j: a.j });
+  };
+  const pickAt = (inf, n) => {
+    const cells = inf.full.cells.slice(0, n + 1), stop = cells[n], stopSq = inf.sqs[n] ?? 0;
+    return { cells, stop, stopSq, ties: inf.full.ties, bad: inf.full.bad, problem: inf.full.problem, chosen: n, tl: tl0 };
+  };
+  const computeTarget = () => {
+    if (!tgt) return null;
+    info = computeFor(tgt, side);
+    const n = endAt >= 0 && info.ends.includes(endAt) ? endAt : info.defIdx;
+    return pickAt(info, n);
+  };
+
+  let back = async () => {};
+  try { back = await (await import("./template.mjs")).stepAside(); } catch (e) { /* nothing to minimize */ }
+
+  const res = await new Promise(resolve => {
+    const gfx = new PIXI.Graphics(); gfx.eventMode = "none"; MK.addOnTop(gfx);
+    const marks = new PIXI.Container(); marks.eventMode = "none"; MK.addOnTop(marks);
+    const gsz = () => canvas.grid?.size ?? 100;
+    const bar = document.createElement("div");
+    bar.className = "twod12-linebar twod12-chargebar";
+    bar.innerHTML = askHtml({
+      icon: "fa-person-running", head: esc(title), text: esc(text || `Advance up to ${max} squares in a straight line toward the target.`), lines: 2,
+      opts: "", optsCls: "lb-cl lb-chg", keys: "",
+      left: `<button type="button" class="lb-w-go fill" disabled>Advance</button>${tieFlipHtml(false)}`,
+      give: `<button type="button" class="lb-give">Cancel the Action</button>`
+    });
+    const hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null, inSide = !!slot?.classList?.contains("hb-ask");
+    if (slot) { bar.classList.add("in-hud"); bar.classList.toggle("in-side", inSide); slot.append(bar); hud.hudAsking(true, inSide); } else document.body.append(bar);
+    const hd = bar.querySelector(".lb-head");
+    if (hd) hd.innerHTML = `<b>${item?.uuid ? cardLink(title, item.uuid) : esc(title)}</b> <span class="lb-tag">Straight line &middot; up to ${max} sq</span>`;
+
+    const draw = () => {
+      gfx.clear();
+      for (const ch2 of marks.removeChildren()) ch2.destroy?.({ children: true });
+      const gs = gsz(), fs = Math.max(13, Math.round(gs * 0.18));
+      outlineCells(gfx, limit, { color: MK.INK, width: 2, alpha: 0.7 });
+      const go = bar.querySelector(".lb-w-go"), keys = bar.querySelector(".lb-keys");
+      setTieFlip(bar.querySelector(".lb-tie"), !!cur?.ties, side);
+      const pickEl = bar.querySelector(".lb-opts");
+      if (pickEl) {
+        pickEl.innerHTML = tgt ? "" : cands.map((t, k) => creatureRowHtml({ id: t.id, label: t.name, img: t.document?.texture?.src || t.actor?.img || "", num: String(k + 1), hideName: !tokenNameShown(t), on: false, off: false })).join("");
+      }
+      if (!tgt || !cur) {
+        go.disabled = true; go.textContent = "Advance";
+        keys.innerHTML = "<kbd>Esc</kbd> Cancel";
+        return;
+      }
+      const ctr = cl => { const t = tl0(cl); return { x: t.x + (W * gs) / 2, y: t.y + (H * gs) / 2 }; };
+      for (const n of info?.ends ?? []) {
+        if (n === cur.chosen) continue;
+        const t = tl0(info.full.cells[n]);
+        gfx.lineStyle(1.5, MK.GOLD, 0.6); gfx.drawRect(t.x + 6, t.y + 6, W * gs - 12, H * gs - 12);
+      }
+      if (cur.cells.length > 1) {
+        gfx.lineStyle(5, MK.INK, 1);
+        cur.cells.forEach((cl, k) => { const p = ctr(cl); if (k) gfx.lineTo(p.x, p.y); else gfx.moveTo(p.x, p.y); });
+        gfx.lineStyle(0);
+        cur.cells.slice(1).forEach(cl => { const p = ctr(cl); gfx.beginFill(MK.INK, 1).drawCircle(p.x, p.y, Math.max(4, gs * 0.07)).endFill(); });
+      }
+      if (cur.bad >= 0 && info.full.cells[cur.bad]) {
+        const x0 = ctr(info.full.cells[cur.bad]), k = gs * 0.18;
+        gfx.lineStyle(4, MK.RED, 1).moveTo(x0.x - k, x0.y - k).lineTo(x0.x + k, x0.y + k).moveTo(x0.x + k, x0.y - k).lineTo(x0.x - k, x0.y + k);
+      }
+      if (cur.stop) {
+        try { const src = doc.texture?.src; if (src && cur.chosen > 0) { const sp = PIXI.Sprite.from(src), t = tl0(cur.stop); sp.alpha = 0.35; sp.width = W * gs; sp.height = H * gs; sp.position.set(t.x, t.y); marks.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
+        const t = tl0(cur.stop);
+        gfx.lineStyle(3, MK.GOLD, 1); gfx.drawRect(t.x + 2, t.y + 2, W * gs - 4, H * gs - 4);
+        const p = ctr(cur.stop);
+        const pl = MK.plate([cur.stopSq ? `${cur.stopSq} square${cur.stopSq === 1 ? "" : "s"} toward ${tgt.name}` : `Stay (0 squares)`], { fs, warn: false });
+        pl.position.set(p.x, p.y - (H * gs) / 2 - 4);
+        marks.addChild(pl);
+      }
+      go.disabled = false;
+      go.textContent = cur.stopSq ? `Advance ${cur.stopSq} sq` : "Continue";
+      keys.innerHTML = "<kbd>Enter</kbd> Confirm &middot; <kbd>Tab</kbd> Tie &middot; <kbd>Esc</kbd> Cancel";
+    };
+
+    const pickEl = bar.querySelector(".lb-opts");
+    pickEl?.addEventListener("click", ev => {
+      const b = ev.target.closest(".lb-opt[data-id]"); if (!b || b.disabled) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const t = canvas.tokens?.get?.(b.dataset.id); if (t && t.id !== doc.id) { tgt = t; endAt = -1; cur = computeTarget(); draw(); }
+    });
+    const onTarget = (user, tok, on) => { if (user !== game.user || !on || !tok || tok.id === doc.id) return; tgt = tok; endAt = -1; cur = computeTarget(); draw(); };
+    const targetHook = Hooks.on("targetToken", onTarget);
+    const flip = () => { side = side === "left" ? "right" : "left"; endAt = -1; if (tgt) cur = computeTarget(); draw(); };
+    bar.querySelector(".lb-tie").addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (cur?.ties) flip(); });
+    const confirm = async () => {
+      if (!tgt || !cur) return;
+      const go = cur;
+      close(null);
+      const points = go.cells.slice(1).map(cl => tl0(cl));
+      if (points.length) {
+        const fromSq = tokenSquare(doc);
+        if (c) newMoveAction(c.id);
+        await moveThrough(doc, points);
+        if (c) await chargeMovement(c, go.stopSq, null, { logMode: "Advance", at: { from: fromSq, to: tokenSquare(doc) } });
+      }
+      resolve(true);
+    };
+    const close = cancelVal => {
+      try { Hooks.off("targetToken", targetHook); } catch (e) { /* gone */ }
+      try { canvas.stage.off("pointerdown", down); canvas.stage.off("pointermove", move_); } catch (e) { /* gone */ }
+      window.removeEventListener("keydown", key_, true);
+      try { gfx.destroy(); marks.destroy({ children: true }); } catch (e) { /* gone */ }
+      try { canvas.app.view.style.cursor = ""; } catch (e) { /* gone */ }
+      bar.remove();
+      try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ }
+      if (chargePick?.bar === bar) chargePick = null;
+      if (cancelVal !== null) resolve(cancelVal);
+    };
+    bar.querySelector(".lb-give").addEventListener("click", ev => { ev.preventDefault(); close(false); });
+    bar.querySelector(".lb-w-go").addEventListener("click", async ev => { ev.preventDefault(); ev.stopPropagation(); await confirm(); });
+    const down = ev => {
+      if (ev.button !== 0 || !tgt || !info || offMap(ev, canvas.app?.view)) return;
+      const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage);
+      const n = chargeEndAt(info.full.cells, info.ends, cellAt(p), W, H);
+      if (n < 0) return;
+      if (cur?.chosen === n) { confirm(); return; }
+      endAt = n; cur = computeTarget(); draw();
+    };
+    const move_ = ev => { if (!info || !tgt || offMap(ev, canvas.app?.view)) return; const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage); try { canvas.app.view.style.cursor = chargeEndAt(info.full.cells, info.ends, cellAt(p), W, H) >= 0 ? "pointer" : ""; } catch (e) { /* gone */ } };
+    canvas.stage.on("pointerdown", down);
+    canvas.stage.on("pointermove", move_);
+    const key_ = ev => {
+      if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); close(false); }
+      if (ev.key === "Enter" && !/input|textarea/i.test(ev.target?.tagName ?? "")) { ev.preventDefault(); ev.stopImmediatePropagation(); confirm(); }
+      if (ev.key === "Tab") { ev.preventDefault(); ev.stopImmediatePropagation(); if (cur?.ties) flip(); }
+    };
+    window.addEventListener("keydown", key_, true);
+    chargePick = { c, close: () => close(false), bar };
+    cur = computeTarget();
+    draw();
+  });
+
+  await back();
+  return res;
+}
+

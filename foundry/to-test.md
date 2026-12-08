@@ -73,11 +73,19 @@ Expect: Unconscious applies Prone immediately without asking when Prone ends, dr
 
 ## Movement
 
+### loh-straight-line · v0.0.714 · Lay on Hands moves in a straight line toward the target
+Do: Place **Durgan (level 1)** 4 squares from **Tobin (level 1)** (target Tobin) and use **Lay On Hands**; click another square along the straight line, flip Tie if available, then confirm.
+Expect: The Charge-style straight-line picker opens in the Situational HUD, draws the straight line toward Tobin, and only lets Durgan stop on legal squares along that line (not dragged anywhere off-line).
+
 ### tumble-bloodied · v0.0.709 · Tumble through a Bloodied enemy costs a normal square
 Do: In a combat, damage an **Orc Warrior** until it is Bloodied. **Tobin (level 1)** uses Tumble (1 AP) and drags through the Orc's space; then through an unhurt Orc Warrior's space diagonally; then an ordinary Advance through the Bloodied Orc.
 Expect: The Tumble pays 1 square for the Bloodied Orc's space (not 2), and the diagonal follows the usual 1, 2 count. The plain Advance still pays 2 for the Bloodied Orc's space. The Tumble card reads "counts as a normal square for you (its terrain still counts, and diagonals count as usual)".
 
 ## Reactions and Judge
+
+### judge-loe · v0.0.714 · Judge cannot target enemies through walls
+Do: Put an **Orc Warrior** behind a solid wall within 10 squares of **Aveline (level 1)** and another in the open; start combat (0 AP Judge in the Situational tab), and also test 1 AP **Judge** with no target.
+Expect: The Orc behind the wall is disabled with "No Line of Effect" in both pickers and cannot be Judged through the wall; the Orc in the open can be Judged.
 
 ## Areas, light and Cover
 

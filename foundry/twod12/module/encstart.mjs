@@ -30,7 +30,7 @@ export const endsStart = (ch = {}) => Number(ch.turn) > 0 || Number(ch.round) > 
 export function startPickOptions(me, toks, within = 0) {
   const mine = Math.sign(Number(me?.disp) || 0) || 1;
   return (toks ?? []).filter(t => Math.sign(Number(t.disp) || 0) === -mine).map(t => {
-    const why = within && Number(t.dist) > within ? "Too far" : t.seen === false ? "Not seen" : "";
+    const why = within && Number(t.dist) > within ? "Too far" : t.loe === false ? "No Line of Effect" : t.seen === false ? "Not seen" : "";
     return { id: t.id, label: t.name, token: t.token, off: !!why, why };
   });
 }
@@ -76,11 +76,15 @@ async function askOne(actor, item, { when = "start", ap = 0, asR = null } = {}) 
     const me = actor.getActiveTokens?.()[0] ?? null;
     const { tokenDistance } = await import("./light.mjs");
     const { canSeeByRules } = await import("./sightgate.mjs");
+    const { coverBetween } = await import("./cover.mjs");
     const within = Number(item.system?.distance) || 0;
+    const noLoENeeded = /\(no Line of Effect needed\)/i.test(String(item.system?.targets ?? ""));
     const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && t.actor !== actor && !t.document?.hidden && !t.actor.system?.atZero && !t.actor.statuses?.has?.("dead")).map(   // v0.0.631: not a creature that is Down (the one that just fell)
       t => ({
       id: t.id, name: t.name, disp: t.document?.disposition ?? 0, token: t,
-      dist: me ? tokenDistance(me, t) : 0, seen: me ? (t.visible !== false && canSeeByRules(me, t)) : true }));
+      dist: me ? tokenDistance(me, t) : 0,
+      loe: me && !noLoENeeded ? !coverBetween(me, t)?.noLoE : true,
+      seen: me ? (t.visible !== false && canSeeByRules(me, t)) : true }));
     options = startPickOptions({ disp: me?.document?.disposition ?? (actor.type === "character" ? 1 : -1) }, toks, within);
     if (!options.length) return false;
   } else options = [{ id: "use", label: `Use ${item.name}` }];

@@ -957,6 +957,12 @@ export async function useAction(actor, item, opts = {}) {
       if (lv && lv !== "clear") extraMods.push({ id: `syn:${lv === "obscured" ? "obscured" : "hidden"}-na`, name: lv === "hidden" ? "Hidden" : lv === "unsensed" ? "Unsensed" : "Obscured", boons: 0, banes: 1, ...(lv === "obscured" ? { bb: "field" } : {}), match: false, naWhy: "an Area ignores Senses", predicate: `You perceive ${targetToken.name} as ${lv}` }); }
     if (seen === "unsensed") dlgWarns.push(`${targetToken.name} is Unsensed: it can't be targeted (the roll is Doomed)`);   // v0.0.453 (R3)
     if (seen === "obscured") extraMods.push({ id: "syn:obscured", name: "Target is Obscured (1 Field Bane)", full: true, boons: 0, banes: 1, bb: "field", match: true, predicate: `You perceive the target as Obscured: ${seenWhy}` });
+    if (aimed.length > 1 && !noLoENeeded) {
+      for (const tk of aimed.slice(1)) {
+        const c2 = areaOutcome?.cover?.[tk.id] ?? coverBetween(selfToken, tk);
+        if (c2?.noLoE) dlgWarns.push(`No Line of Effect to ${tk.name}: all four corners are blocked`);
+      }
+    }
   }
   // How your target perceives you: Obscured gives 1 boon; Hidden or Unsensed make the Action Empowered.
   let mine = "", mineWhy = "";
@@ -1803,10 +1809,19 @@ export async function useAction(actor, item, opts = {}) {
   else if (it.marksTarget) {
     try {
       const { pickBar } = await import("./pickbar.mjs"), mine = new Set(actor.getActiveTokens?.().map(t => t.id) ?? []);
+      const { tokenDistance } = await import("./light.mjs"), { canSeeByRules } = await import("./sightgate.mjs");
+      const within = Number(it.distance) || 0, needSee = /\bsee\b/i.test(String(it.targets ?? ""));
       const toks = (canvas?.tokens?.placeables ?? []).filter(t => t.actor && !mine.has(t.id) && t.visible !== false && !t.document?.hidden && markOk(t));
+      const optsMark = toks.map(t => {
+        const dist = selfTok ? tokenDistance(selfTok, t) : 0;
+        const loe = selfTok && !noLoENeeded ? !coverBetween(selfTok, t)?.noLoE : true;
+        const seen = !needSee || !selfTok ? true : (t.visible !== false && canSeeByRules(selfTok, t));
+        const why = within && dist > within ? "Too far" : !loe ? "No Line of Effect" : !seen ? "Not seen" : "";
+        return { id: t.id, label: t.name, token: t, off: !!why, why };
+      });
       const { cardLink } = await import("./sitnames.mjs");   // v0.0.592 (R8): the Action's name opens its card; R7: the creatures as pictures (pickbar.mjs)
-      const id = toks.length ? await pickBar({ icon: "fa-crosshairs", text: `<b>${cardLink(item.name, item.uuid)}</b>: Which creature?`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })), cancel: "Cancel" }) : null;   // v0.0.591 (the Situational tab, R6, R11 / P2: Lucas, "Judge: Change from later to Cancel"): no "Click its token."
-      const tok = id && id !== "done" ? toks.find(t => t.id === id) : null;
+      const id = optsMark.length ? await pickBar({ icon: "fa-crosshairs", text: `<b>${cardLink(item.name, item.uuid)}</b>: Which creature?`, options: optsMark, cancel: "Cancel" }) : null;   // v0.0.591 (the Situational tab, R6, R11 / P2: Lucas, "Judge: Change from later to Cancel"): no "Click its token."
+      const tok = id && id !== "done" ? optsMark.find(o => o.id === id && !o.off)?.token ?? null : null;
       const { postFollow } = await import("./followup.mjs");
       if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); await logMark(tok); if (cmsg) await postFollow(cmsg, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); }
       // v0.0.613 (playtest 24, B6: "Skipping Judge fills the chat: one line, not a message per step"): a free use (its 0 AP use at the start of

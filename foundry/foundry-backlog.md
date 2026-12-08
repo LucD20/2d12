@@ -9,8 +9,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 In Claude's order, most critical first. Nothing built yet. His rules questions (Rebuke, Take the Opening, Shove): `book/rules-backlog.md`, "PLAYTEST 29".
 
 **A. Wrong by the rules**
-- [ ] **A1 Judge targets through walls.** Every effect needs Line of Effect; audit every targeted Action's check, not only Judge's.
-- [ ] **A2 Lay on Hands' straight line can be dragged anywhere.** Its Setup: "You Advance 5 squares in a straight line toward the target": use the Charge's straight-line tool (`move.mjs runCharge` / `chargeAims`).
+- [x] **(v0.0.714: `encstart.mjs` checks `coverBetween` Line of Effect in `askOne`/`startPickOptions`; `actions.mjs` checks LoE/distance/sight in the no-target mark picker and LoE on extra targets of no-roll/Save Actions; `inline.mjs` `handleMark` checks LoE; t469; judge-loe)** **A1 Judge targets through walls.** Every effect needs Line of Effect; audit every targeted Action's check, not only Judge's.
+- [x] **(v0.0.714: `move.mjs` `straightLineCosts`, `chargePath`/`chargeSquareProblem` `allowDt`, and `pickStraightLine` reusing Charge's straight-line tool; `setup.mjs` routes `line:target` through it; t469; loh-straight-line)** **A2 Lay on Hands' straight line can be dragged anywhere.** Its Setup: "You Advance 5 squares in a straight line toward the target": use the Charge's straight-line tool (`move.mjs runCharge` / `chargeAims`).
 - [ ] **A3 The damage of a long explosion chain may be wrong** (his Image 1: 2d4!, the faces 4!, 4!, 3 and 4!, 4!, 4!, 4!, 3 add to 30, the card says 32, with "8 +", "3+3+3" and "3+3+3+3+3" beside the chains). To check first: a display bug in how the card prints each explosion, or a sum bug.
 - [x] **(v0.0.713: `down.mjs` applies Prone via `applyCondition("prone", [actor], null, originInfo(actor.uuid))` instead of `toggleStatusEffect`, so it uses Prone's own end with no prompt; t468; unconscious Rev 2)** **A4 Prone from Unconscious asks when it ends** (unconscious Fail): it ends when the creature stands (Chapter 8), no question.
 

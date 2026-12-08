@@ -36,5 +36,5 @@ Undo move: true
 Take back a step: true
 the Charge: true
 the Push of several keeps the moved ones: true
-every bar in the frame: template.mjs 2, move.mjs 3, setup.mjs 1, pickbar.mjs 2 | the Setup's squares their own line: true
+every bar in the frame: template.mjs 2, move.mjs 4, setup.mjs 1, pickbar.mjs 2 | the Setup's squares their own line: true
 the CSS block: the tab a size container with its gutter: false | a question the tab's height: false | one row of buttons, the way out at its right end: false | colors only from the theme's tokens (dark and light; a hex only as a fallback): true

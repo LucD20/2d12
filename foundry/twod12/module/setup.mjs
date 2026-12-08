@@ -106,6 +106,15 @@ export async function runSetup(actor, item, token, deps = {}) {
     const still = deps.still ?? (async on => { try { if (on) await actor.setFlag("twod12", "stillMove", true); else if (actor.getFlag?.("twod12", "stillMove")) await actor.unsetFlag("twod12", "stillMove"); } catch (e) { console.warn("twod12 | still movement", e); } });
     if (cfg.still) await still(true);
     try {
+      // v0.0.714 (A2, Lay on Hands): a straight-line Advance toward the target uses Charge's straight-line tool instead of a free drag
+      if (cfg.line === "target" && !deps.dialog && !deps.handleMove && token && globalThis.canvas?.ready) {
+        const { pickStraightLine, moveDistance } = await import("./move.mjs");
+        const tgt = [...(game.user?.targets ?? [])].find(t => t.id !== token.id) ?? null;
+        const ok = await pickStraightLine(actor, token, { max: moveDistance(actor, cfg), target: tgt, title: item.name, text: plainSetup(text), item });
+        if (!ok) return { ok: false, done: false };
+        done = true;
+        continue;
+      }
       granted = await handleMove(cfg, { actor, token });
       if (!granted) continue;   // it said why (not in combat, Immobilized...): the Action goes on without this movement
       // v0.0.456: the squares this movement gives (the combatant's free or Evade squares, just granted), for the bar's "N of M squares left"

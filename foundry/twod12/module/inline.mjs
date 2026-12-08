@@ -1042,6 +1042,11 @@ async function handleMark(cfg, ctx = {}) {
   let cardTok = null; try { const u = f?.targets?.[0]?.uuid; const d = u ? await fromUuid(u) : null; cardTok = d?.object ?? null; } catch (e) { cardTok = null; }
   const tok = [...(game.user?.targets ?? [])].find(t => t.actor && !mine.has(t.id)) ?? (cardTok && !mine.has(cardTok.id) ? cardTok : null) ?? (canvas.tokens?.controlled ?? []).find(t => t.actor && !mine.has(t.id));
   if (!tok) return ui.notifications.warn("Target the creature first, then click the button.");
+  const selfTok = user.getActiveTokens?.()[0] ?? null;
+  if (selfTok) {
+    const { coverBetween } = await import("./cover.mjs");
+    if (coverBetween(selfTok, tok)?.noLoE) return ui.notifications.warn(`No Line of Effect to ${tok.name}: all four corners are blocked.`);
+  }
   const { setQuarry, markWords } = await import("./mark.mjs");
   await setQuarry(user, tok, cfg.kind ?? "");
   const { postFollow } = await import("./followup.mjs");
