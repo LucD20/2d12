@@ -617,14 +617,14 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
     await sleep(110, run);
     if (run.cancelled) return;
 
+    const toRect = slotEl.getBoundingClientRect();
+    await spawnFlyingNumber(firstPt, toRect, faces[0], run);
+    if (run.cancelled) return;
+
     landedCount++;
     if (!isThree && (slotKey === "right" || landedCount >= 2)) {
       plusEl.style.display = "inline";
     }
-
-    const toRect = slotEl.getBoundingClientRect();
-    await spawnFlyingNumber(firstPt, toRect, faces[0], run);
-    if (run.cancelled) return;
 
     const chip = document.createElement("span");
     chip.className = "ra-num";
@@ -670,14 +670,15 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
         await sleep(90, run);
         if (run.cancelled) return;
 
+        // v0.0.715 (C3): fly toward the slot's right edge first, then append "+" and the landed chip together
+        const sRect = slotEl.getBoundingClientRect();
+        await spawnFlyingNumber(bonusPt, { left: sRect.right + 18, top: sRect.top, width: 30, height: sRect.height }, faces[k], run);
+        if (run.cancelled) return;
+
         const cPlus = document.createElement("span");
         cPlus.className = "ra-plus small";
         cPlus.textContent = "+";
         slotEl.appendChild(cPlus);
-
-        const cRect = cPlus.getBoundingClientRect();
-        await spawnFlyingNumber(bonusPt, { left: cRect.right + 14, top: cRect.top, width: 30, height: cRect.height }, faces[k], run);
-        if (run.cancelled) return;
 
         const cChip = document.createElement("span");
         cChip.className = "ra-num chain";
@@ -1023,14 +1024,15 @@ export function emitRollAnim(anim, { blind = false } = {}) {
 
 /** Play a Damage Dice Tactical HUD animation locally and broadcast to other clients (called after showForRoll finishes). */
 export function emitDamageAnim(dmgAnim) {
-  if (!dmgAnim?.components?.length) return;
+  if (!dmgAnim?.components?.length) return Promise.resolve();
   const hasDsn = !!(globalThis.game?.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
-  if (isEnabled()) {
-    playDamageAnim(dmgAnim, { waitForDsn: false, useRestingMeshes: hasDsn });
-  }
   try {
     globalThis.game?.socket?.emit?.(SOCKET, { type: "damageAnim", dmgAnim });
   } catch (e) { /* no socket */ }
+  if (isEnabled()) {
+    return playDamageAnim(dmgAnim, { waitForDsn: false, useRestingMeshes: hasDsn });
+  }
+  return Promise.resolve();
 }
 
 /** Register Foundry, Dice So Nice, and socket hooks for 2d12 check & damage roll animations. */

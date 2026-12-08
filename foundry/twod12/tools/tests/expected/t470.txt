@@ -1,0 +1,10 @@
+--- A3: Dagger Tier 3 2[W] (8 + 2d4!) with 6 explosions adds to 32 (8 + 3+3+3 + 3+3+3+3+3)
+flat: 8 | chains: 3+3+3 , 3+3+3+3+3 | total: 32 | pool total: 32
+--- C1: breakdown grid minimum label width & chain wrapping
+grid minmax label: true | schain wraps: true | scnt wraps: true
+--- B2: ccdamage awaits DSN and emitDamageAnim before updating card content
+order (rolls -> dsnWait -> dmgAnim -> content): true | emitDamageAnim returns promise: true
+--- C3: plus shown only after flying number lands
+die 2 plus after fly: true | explode plus after fly: true
+--- B1: saveDamage re-reads live saveCard flag & saveRoll guarded
+re-reads live msg/saveCard: true | saveRoll guard: true

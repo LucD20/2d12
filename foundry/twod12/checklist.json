@@ -77,6 +77,30 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "explode-wrap",
+     "v": "v0.0.715",
+     "title": "Long explosion chains wrap cleanly on the damage card",
+     "do": "Have **Tobin (level 1)** roll Tier 3 **Dagger** damage (or force/repeat until several d4! explosions occur) and expand the damage breakdown.",
+     "expect": "\"Dagger 2[W]\" stays readable in its column (never crushed to one letter per line), and the explosion chains and \"3 + 3 + ...\" counts wrap cleanly inside their cell.",
+     "rev": 1
+    },
+    {
+     "id": "dmg-anim-wait",
+     "v": "v0.0.715",
+     "title": "Damage card waits for 3D dice and damage animation",
+     "do": "Have **Aveline (level 1)** hit an **Orc Warrior** with **Smite** and click **Damage** (with Dice So Nice and roll animations enabled).",
+     "expect": "The 3D damage dice roll and the damage tile animation finish before the damage breakdown appears on the chat card (and the dice roll only once).",
+     "rev": 1
+    },
+    {
+     "id": "explode-plus-timing",
+     "v": "v0.0.715",
+     "title": "Explosion \"+\" waits until the follow-up die lands",
+     "do": "Have **Tobin (level 1)** roll an attack or check that explodes a 12 (with roll animations enabled).",
+     "expect": "The \"+\" before the second die and before each exploding follow-up die appears only when its flying number lands in the tally bar, never early.",
+     "rev": 1
+    },
+    {
      "id": "routine-check",
      "v": "v0.0.713",
      "title": "Routine (Tier 2) and the Lead Check",
@@ -137,6 +161,14 @@
      "title": "Judge cannot target enemies through walls",
      "do": "Put an **Orc Warrior** behind a solid wall within 10 squares of **Aveline (level 1)** and another in the open; start combat (0 AP Judge in the Situational tab), and also test 1 AP **Judge** with no target.",
      "expect": "The Orc behind the wall is disabled with \"No Line of Effect\" in both pickers and cannot be Judged through the wall; the Orc in the open can be Judged.",
+     "rev": 1
+    },
+    {
+     "id": "dying-flare-save",
+     "v": "v0.0.715",
+     "title": "Dying Flare's Save card updates after rolling and dealing damage",
+     "do": "With **Tobin (level 1)** and **Durgan (level 1)** adjacent to a **Grave Wisp**, kill the Grave Wisp so **Dying Flare** triggers; roll Tobin's Save and click Damage while Durgan rolls.",
+     "expect": "Each rolled target updates to its Tier result and never reverts to \"Roll\" after Damage is posted.",
      "rev": 1
     }
    ]

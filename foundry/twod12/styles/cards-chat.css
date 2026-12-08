@@ -559,7 +559,7 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-spool + .cc-spool { margin-top: 8px; }
 .twod12-type .twod12.chat.cc .cc-card .cc-sln {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 1.7rem;
+  grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) 1.7rem;
   column-gap: 8px;
   align-items: center;
   min-height: 25px;
@@ -567,12 +567,12 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-sname { font-weight: 600; min-width: 0; color: var(--ui-ink); }
 .twod12-type .twod12.chat.cc .cc-card .cc-sterm { font-weight: 400; color: var(--ui-mute); font-size: 11.5px; margin-left: 3px; white-space: nowrap; }
 .twod12-type .twod12.chat.cc .cc-card .cc-sln.crit .cc-sname { color: var(--ui-gold); }
-.twod12-type .twod12.chat.cc .cc-card .cc-sdice { display: flex; align-items: center; gap: 4px; justify-content: flex-end; flex-wrap: wrap; }
+.twod12-type .twod12.chat.cc .cc-card .cc-sdice { display: flex; align-items: center; gap: 3px 4px; justify-content: flex-end; flex-wrap: wrap; min-width: 0; }
 .twod12-type .twod12.chat.cc .cc-card .cc-sflat { color: var(--ui-mute); font-size: 12px; }
 .twod12-type .twod12.chat.cc .cc-card .cc-sv { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
-.twod12-type .twod12.chat.cc .cc-card .cc-schain { display: inline-flex; align-items: center; gap: 2px; padding-bottom: 2px; border-bottom: 1.5px solid var(--ui-crit-border); }
+.twod12-type .twod12.chat.cc .cc-card .cc-schain { display: inline-flex; align-items: center; flex-wrap: wrap; max-width: 100%; gap: 2px; padding-bottom: 2px; border-bottom: 1.5px solid var(--ui-crit-border); }
 .twod12-type .twod12.chat.cc .cc-card .cc-sarr { color: var(--ui-gold); font-size: 10px; font-weight: 700; }
-.twod12-type .twod12.chat.cc .cc-card .cc-scnt { color: var(--ui-mute); font-size: 11px; white-space: nowrap; }
+.twod12-type .twod12.chat.cc .cc-card .cc-scnt { color: var(--ui-mute); font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
 .twod12-type .twod12.chat.cc .cc-card .cc-ssum {
   display: flex;
   align-items: baseline;

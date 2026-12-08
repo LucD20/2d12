@@ -55,6 +55,18 @@ Expect: A window in the system's style gives the Encounter Score and its band (C
 
 ## The roll dialog
 
+### explode-wrap · v0.0.715 · Long explosion chains wrap cleanly on the damage card
+Do: Have **Tobin (level 1)** roll Tier 3 **Dagger** damage (or force/repeat until several d4! explosions occur) and expand the damage breakdown.
+Expect: "Dagger 2[W]" stays readable in its column (never crushed to one letter per line), and the explosion chains and "3 + 3 + ..." counts wrap cleanly inside their cell.
+
+### dmg-anim-wait · v0.0.715 · Damage card waits for 3D dice and damage animation
+Do: Have **Aveline (level 1)** hit an **Orc Warrior** with **Smite** and click **Damage** (with Dice So Nice and roll animations enabled).
+Expect: The 3D damage dice roll and the damage tile animation finish before the damage breakdown appears on the chat card (and the dice roll only once).
+
+### explode-plus-timing · v0.0.715 · Explosion "+" waits until the follow-up die lands
+Do: Have **Tobin (level 1)** roll an attack or check that explodes a 12 (with roll animations enabled).
+Expect: The "+" before the second die and before each exploding follow-up die appears only when its flying number lands in the tally bar, never early.
+
 ### routine-check · v0.0.713 · Routine (Tier 2) and the Lead Check
 Rev: 2
 Do: **Sylwen (level 1)** rolls a Survival check at a DC her 11 + total meets, then at one it doesn't. As GM, type `game.twod12.leadCheck()` in the console and ask for a Perception Lead Check, then a Group Check.
@@ -86,6 +98,10 @@ Expect: The Tumble pays 1 square for the Bloodied Orc's space (not 2), and the d
 ### judge-loe · v0.0.714 · Judge cannot target enemies through walls
 Do: Put an **Orc Warrior** behind a solid wall within 10 squares of **Aveline (level 1)** and another in the open; start combat (0 AP Judge in the Situational tab), and also test 1 AP **Judge** with no target.
 Expect: The Orc behind the wall is disabled with "No Line of Effect" in both pickers and cannot be Judged through the wall; the Orc in the open can be Judged.
+
+### dying-flare-save · v0.0.715 · Dying Flare's Save card updates after rolling and dealing damage
+Do: With **Tobin (level 1)** and **Durgan (level 1)** adjacent to a **Grave Wisp**, kill the Grave Wisp so **Dying Flare** triggers; roll Tobin's Save and click Damage while Durgan rolls.
+Expect: Each rolled target updates to its Tier result and never reverts to "Roll" after Damage is posted.
 
 ## Areas, light and Cover
 

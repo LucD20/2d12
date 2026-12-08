@@ -1451,8 +1451,12 @@ export async function saveDamage(msg) {
   { const used = [...new Set(gOf)].sort((x, y) => x - y), map = new Map(used.map((g, n) => [g, n])); if (used.length < groups.length) { const kept = used.map(g => groups[g]); groups.length = 0; groups.push(...kept); for (let j = 0; j < gOf.length; j++) gOf[j] = map.get(gOf[j]); } }
   const { postCcDamage } = await import("./ccdamage.mjs");
   await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", save: true });
-  for (const { i } of ready) st.rows[i].damageDone = true;
-  await writeSaveCard(msg, st);
+  // v0.0.715 (B1): re-read the live message and saveCard flag after postCcDamage so concurrent Save rolls are never overwritten back to "Roll"
+  const liveMsg = globalThis.game?.messages?.get?.(msg.id) ?? msg;
+  const stNow = foundry.utils.deepClone(liveMsg.getFlag("twod12", "saveCard")) ?? st;
+  if (st.empDone) stNow.empDone = true;
+  for (const { i } of ready) if (stNow.rows?.[i]) stNow.rows[i].damageDone = true;
+  await writeSaveCard(liveMsg, stNow);
 }
 
 async function storeSaveResult(messageId, idx, result) {
@@ -1578,7 +1582,14 @@ export async function saveRollAll(msg) {
   if (rolledAny && allRolls.length) await showDice(allRolls);
 }
 
+const saveRolling = new Set();
 export async function saveRoll(msg, idx) {
+  const rk = `${msg?.id ?? ""}:${idx}`;
+  if (saveRolling.has(rk)) return;
+  saveRolling.add(rk);
+  try { return await saveRollInner(msg, idx); } finally { saveRolling.delete(rk); }
+}
+async function saveRollInner(msg, idx) {
   const st = msg.getFlag("twod12", "saveCard");
   const row = st?.rows[idx];
   if (!row || row.result) return;

@@ -106,8 +106,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
   // v0.0.597 (fresh, a retarget's damage): the old rows go as with replace, the card's rolls stay (its attack roll among them)
   let msg = null;
   if (into && ["attack", "save"].includes(into.getFlag?.(F, "cc")?.kind) && typeof into.update === "function") {
-    msg = await writeInto(into, state, rolls, { replace: replace || fresh, keepRolls: fresh && !replace });
-    if (da) try { emitDamageAnim(da); } catch (e) { /* no anim */ }
+    msg = await writeInto(into, state, rolls, { replace: replace || fresh, keepRolls: fresh && !replace, da });
   } else {
     msg = await ChatMessage.create({
       speaker: ChatMessage.getSpeaker(actor ? { actor } : {}), rolls, content: CC.cardContent(dmgModel(state)),
@@ -137,18 +136,32 @@ export function mergeDamage(old, add) {
   });
   return s;
 }
-async function writeInto(msg, state, rolls = [], { replace = false, keepRolls = false } = {}) {
+async function writeInto(msg, state, rolls = [], { replace = false, keepRolls = false, da = null } = {}) {
   const prev = replace ? null : msg.getFlag(F, "ccDmg"), old = Array.isArray(prev?.rows) && Array.isArray(prev?.groups) ? prev : null;
   const s = mergeDamage(old, { ...state, srcId: msg.id });
-  const cc = msg.getFlag(F, "cc"), next = { ...cc, dmg: dmgModel(s) }, first = s.groups[0];
   const keep = (msg.rolls ?? []).map(r => JSON.stringify(r.toJSON ? r.toJSON() : r)), added = rolls.map(r => JSON.stringify(r.toJSON ? r.toJSON() : r));
-  await msg.update({ content: CC.replaceCard(msg.content, cc, next), rolls: replace && !keepRolls ? added : [...keep, ...added], [`flags.${F}.ccDmg`]: s, [`flags.${F}.cc`]: next,
-    [`flags.${F}.damage`]: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl })) });
-  // Dice So Nice v6 animates newly added rolls automatically on updateChatMessage; wait for that single throw to finish
-  if (game.dice3d && rolls.length && typeof game.dice3d.waitFor3DAnimationByMessageID === "function") {
-    try { await game.dice3d.waitFor3DAnimationByMessageID(msg.id); } catch (e) { /* no DSN */ }
+  const nextRolls = replace && !keepRolls ? added : [...keep, ...added];
+  const hasDsn = !!(globalThis.game?.dice3d && rolls.length && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
+  // v0.0.715 (B2): throw 3D dice and play damage animation BEFORE revealing the damage numbers on the chat card
+  let rollsWritten = false;
+  if (hasDsn) {
+    await msg.update({ rolls: nextRolls });
+    rollsWritten = true;
+    if (typeof game.dice3d.waitFor3DAnimationByMessageID === "function") {
+      try { await game.dice3d.waitFor3DAnimationByMessageID(msg.id); } catch (e) { /* no DSN */ }
+    }
   }
-  return msg;
+  if (da) { try { await emitDamageAnim(da); } catch (e) { /* no anim */ } }
+  const live = globalThis.game?.messages?.get?.(msg.id) ?? msg;
+  const cc = live.getFlag(F, "cc"), next = { ...cc, dmg: dmgModel(s) }, first = s.groups[0];
+  await live.update({
+    content: CC.replaceCard(live.content, cc, next),
+    ...(rollsWritten ? {} : { rolls: nextRolls }),
+    [`flags.${F}.ccDmg`]: s,
+    [`flags.${F}.cc`]: next,
+    [`flags.${F}.damage`]: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl }))
+  });
+  return live;
 }
 /** Is this message a card holding its own damage (pack ONE) rather than a damage message? */
 const holdsDamage = msg => { const k = msg.getFlag(F, "cc")?.kind; return k === "attack" || k === "save"; };
