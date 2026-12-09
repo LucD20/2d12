@@ -793,6 +793,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   if (cfg.ignoreTerrain) await c.setFlag(F, "ignoreTerrain", cfg.ignoreTerrain === "dt" ? "dt" : true);   // true: Cut Through; v0.0.528 "dt": Difficult Terrain only (Crawl)
   if (cfg.passEnemies) await c.setFlag(F, "passEnemies", true);   // batch 4: Tumble
   if (cfg.sneak) await c.setFlag(F, "sneaking", true);   // v0.0.513 (Sneak): Hide holds during this movement (hide.mjs reviewHide); cleared at the turn's end
+  else if (c.getFlag(F, "sneaking")) await c.unsetFlag(F, "sneaking");   // v0.0.726: another movement after a Sneak is not a Sneak
   const fAct = ctx?.message?.getFlag?.(F, "action");
   // v0.0.591 (the Situational tab, R1 / P29 A): the Action's name, the free movement's title (and the stow question's)
   const actName = actionNameOf(ctx, actor);
@@ -1531,8 +1532,8 @@ async function moveAlong(doc, path) {
   if (!doc.isOwner) { game.socket.emit(SOCKET, { type: "pushPath", tokenUuid: doc.uuid, points }); return; }
   await moveThrough(doc, points);
 }
-async function moveThrough(doc, points) {
-  const opts = { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed } };
+async function moveThrough(doc, points, extra = {}) {   // extra (v0.0.726): { twod12Willing: true } for the mover's own movement (Charge, a line move): it ends Hide
+  const opts = { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed }, ...extra };
   if (typeof doc.move === "function") {
     try { await doc.move(points.map(p => ({ ...p, snapped: true, explicit: true })), { ...opts, method: "api", constrainOptions: { ignoreWalls: true, ignoreCost: true } }); return; }
     catch (e) { console.warn("twod12 | TokenDocument#move failed, moving square by square", e); }
@@ -3071,7 +3072,7 @@ async function runCharge(c, doc, go, reach) {
   await c.unsetFlag(F, "charge").catch(() => {});
   if (r.bad >= 0) await postCard("Charge", `${esc(c.name)}'s Charge stops early`, `${esc(r.problem[0].toUpperCase() + r.problem.slice(1))}: it ends on the last legal square (${go.stopSq} squares).`, "chargemsg");
   const chargeFrom = tokenSquare(doc);   // v0.0.712
-  await moveThrough(doc, points);
+  await moveThrough(doc, points, { twod12Willing: true });
   // The Charge is one movement: its free squares are spent (the rest is dropped).
   await chargeMovement(c, go.stopSq, null, { logMode: "Charge", logVs: chargeVs, at: { from: chargeFrom, to: tokenSquare(doc) } });
   await c.update({ [`flags.${F}.freeMove`]: 0 });
@@ -3217,7 +3218,7 @@ export async function pickStraightLine(actor, token, { max = 5, target = null, t
       if (points.length) {
         const fromSq = tokenSquare(doc);
         if (c) newMoveAction(c.id);
-        await moveThrough(doc, points);
+        await moveThrough(doc, points, { twod12Willing: true });
         if (c) await chargeMovement(c, go.stopSq, null, { logMode: "Advance", at: { from: fromSq, to: tokenSquare(doc) } });
       }
       resolve(true);

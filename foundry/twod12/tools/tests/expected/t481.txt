@@ -1,0 +1,16 @@
+--- 1. hide-drag
+a move is a Sneak only while its free squares last: true | traced: true
+a willing system move ends Hide: true true
+another movement clears sneaking: true
+--- 2. Raise Shield and Sneak
+raiseShield: "No shield in hand" ""
+sneak: "Not Hidden" ""
+refused at use: true true
+--- 3. unequipped items' Actions
+grantHidden: true | sheet, HUD, NPC list: true true true
+--- 4. no Not enough AP reason
+no noApWhy in the reasons: true | the Basic grid still dims: true
+--- 5 and 6. notices
+one notice: true | dual note: true
+--- 7 and 8. placement
+feed on the HUD box: true | Round card stretches: true

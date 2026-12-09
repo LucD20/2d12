@@ -79,6 +79,14 @@ const isSpecial = item => !(item?.getFlag?.(F, "basic") ?? item?.flags?.[F]?.bas
 export const usesAllowed = (freq, more, special, reaction = false) => (special && ((freq === "round" && more.has("round") && !reaction) || (freq === "encounter" && more.has("encounter"))) ? 2 : 1);
 
 /** Is this Action unavailable right now? { faded, why } */
+/** v0.0.726 (Lucas, checklist v0.0.725: "When an item is not equipped, dont show the Action it grants"; Techniques too: "players can see them from"
+ *  the inventory and mastery tabs): an Action granted by armor not worn, or a Weapon Technique whose weapon isn't wielded (or still locked). */
+export function grantHidden(actor, item) {
+  const ts = techniqueState(actor, item);
+  if (ts === "unwielded" || ts === "locked") return true;
+  const armId = item?.getFlag?.(F, "armorId"), arm = armId ? actor?.items?.get?.(armId) : null;
+  return !!(arm && !arm.system?.worn);
+}
 export function isFaded(actor, item) {
   const lock = techniqueLock(actor, item);   // a Weapon Technique before 3 Mastery with its weapon (mastery.mjs)
   if (lock.locked) return { faded: true, why: `Locked: ${TECHNIQUE_AT} ${lock.group} Mastery unlocks it (now ${lock.value})` };

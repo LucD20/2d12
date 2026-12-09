@@ -53,7 +53,7 @@ const ally = tok(1), me = tok(1), foe = tok(-1);
 console.log("an enemy pushes you: applies, no question:", MV.asksSteadiness(foe, me), "| an ally:", MV.asksSteadiness(ally, me), "| yourself:", MV.asksSteadiness(me, me), "| no origin:", MV.asksSteadiness(null, me));
 
 console.log("--- D6 the HUD leaves out the Techniques not unlocked");
-console.log(hud.includes('actor.itemTypes.action.filter(i => techniqueState(actor, i) !== "locked").map(i => one(i))'));
+console.log(hud.includes('actor.itemTypes.action.filter(i => !grantHidden(actor, i)).map(i => one(i))'));
 
 console.log("--- V1.3 the chat");
 const CS = await import(ROOTURL + "module/chatscroll.mjs");

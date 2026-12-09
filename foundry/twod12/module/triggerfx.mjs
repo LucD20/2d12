@@ -116,11 +116,11 @@ function ensureLayers() {
     const sit = hud?.querySelector(".h3-sit") ?? hud;
     const r = sit?.getBoundingClientRect?.();
     if (r && r.width > 0 && r.height > 0) {
-      let top = r.top;
-      for (const el of hud.querySelectorAll(":scope, :scope > *, .h3-wrap > *")) {
-        const b = el.getBoundingClientRect?.();
-        if (b && b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== "hidden") top = Math.min(top, b.top);
-      }
+      // v0.0.726 (Lucas on v0.0.725: "too much above, it should show close to the hud, then goes up as new ones appear"): the HUD box's own top
+      // edge (.h3-wrap), not the highest of its parts (that counted its pop-ups and menus, which sit above it); the first callout sits 8px above
+      // it and later ones stack upward (column-reverse)
+      const box = hud.querySelector(".h3-wrap")?.getBoundingClientRect?.();
+      const top = box && box.height > 0 ? box.top : r.top;
       feed.style.left = "auto";
       feed.style.top = "auto";
       feed.style.right = `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;

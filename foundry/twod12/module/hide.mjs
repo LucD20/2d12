@@ -6,6 +6,7 @@
 import { sysLine, sysCard, sysRows, sceneShort } from "./sysmsg.mjs";
 import { esc } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
+import { trace } from "./trace.mjs";
 const F = "twod12";
 
 /* ------------------------------------------------------------------ pure */
@@ -186,9 +187,14 @@ export function registerHide() {
   Hooks.on("updateToken", (doc, ch, opts) => {
     if (!("x" in (ch ?? {}) || "y" in (ch ?? {}) || "elevation" in (ch ?? {}))) return;
     const a = doc?.actor;
-    if (game.user?.isActiveGM && a?.getFlag?.(F, "hide") && !opts?.twod12Forced) {
+    // v0.0.726 (Lucas, checklist hide-drag: "it didnt remove hidden when moving without sneak"): the "sneaking" mark lasted until the hider's own
+    // turn ended, so after a Sneak off its turn every later drag kept Hide. A move is a Sneak only while the Sneak's free squares are left (they are
+    // charged 300 ms after the move, so its own squares still count); a willing move made by the system (Charge, a line move) ends Hide too.
+    if (game.user?.isActiveGM && a?.getFlag?.(F, "hide") && (!opts?.twod12Forced || opts?.twod12Willing)) {
       const cb = game.combat?.started ? game.combat.combatants.find(c => c.tokenId === doc.id) : null;
-      if (!cb?.getFlag?.(F, "sneaking")) {
+      const sneakMove = !!cb?.getFlag?.(F, "sneaking") && Number(cb?.getFlag?.(F, "freeMove")) > 0;
+      trace("hide", { op: "moved", who: a.name, sneaking: !!cb?.getFlag?.(F, "sneaking"), freeMove: Number(cb?.getFlag?.(F, "freeMove")) || 0, forced: !!opts?.twod12Forced, ends: !sneakMove });
+      if (!sneakMove) {
         setHide(a, {}).then(() => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysCard({ title: "Hide", lead: esc(a.name), text: "Moved without Sneak: no longer Hidden.", cls: "rowsmsg" }) })).catch(e => console.warn("twod12 | Hide", e));
       }
     }

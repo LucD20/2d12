@@ -647,6 +647,9 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.224: Break Free is the one Move Action an Immobilized creature can use (and only then).
   const isImmob = hasCore(actor, "forcedMoveLock") || !!actor.statuses?.has?.("immobilized");
   if ((basicKey === "breakFree" && !isImmob) && refuse(`${actor.name} is not Immobilized.`)) return;
+  // v0.0.726 (Lucas, checklist v0.0.725): Raise Shield needs a shield in hand; Sneak needs Hide to be holding against someone (its Requirements)
+  if (basicKey === "raiseShield" && !(actor.itemTypes?.weapon ?? []).some(w => w.system?.wielded && hasProp(w, "shield")) && refuse(`${actor.name} has no shield in hand.`)) return;
+  if (basicKey === "sneak" && !Object.values(actor.getFlag?.("twod12", "hide") ?? {}).some(Boolean) && refuse(`${actor.name} is not Hidden from any creature: Hide first.`)) return;
   if (((it.traits.has("move") || basicKey === "safeMovement") && basicKey !== "breakFree" && isImmob) && refuse(`${actor.name} is Immobilized and can't move: Break Free (1 AP) first.`)) return;
   // v0.0.532 (Lucas, playtest 11: "Charge [...] should only be Melee"; book, Charge): its Basic Attack is made with a Melee weapon (an NPC: one of
   // its Melee Basic attacks); with none, it can't Charge (refused before its AP are paid)
@@ -934,8 +937,9 @@ export async function useAction(actor, item, opts = {}) {
     }
     const labels = uniqueLabels(perT.map(p => p.name));
     perT.forEach((p, n) => { p.label = labels[n]; });
+    // v0.0.726 (Lucas, Take the Opening against two Orcs out of Reach: "why ... an error?"): one notice, not two
+    if (!perT.length) return ui.notifications.warn(`${item.name} has no creature it can affect${skipped.length ? `: ${skipped.join("; ")}` : ""}.`);
     if (skipped.length) ui.notifications.warn(`Not affected: ${skipped.join("; ")}.`);
-    if (!perT.length) return ui.notifications.warn(`${item.name} has no creature it can affect.`);
   }
   // Line of Effect and Cover: lines from the center of your square to the four corners of the target's space.
   let seen = "", seenWhy = "", outOfRange = "";   // how you perceive the target (the GM's Obscured / Hidden / Unsensed statuses); [Area] Actions ignore Senses
@@ -1106,7 +1110,7 @@ export async function useAction(actor, item, opts = {}) {
         const cols = [];
         for (const w of ws) {
           const u = wu(w, it.traits, s.reach ?? 1, wpnSquares), max = u.range ? rangeEnds(String(u.range)).max : 0;
-          const out = !u.mode ? `${w.name} can't make this Action` : Number.isFinite(wpnSquares) && rollsAtOthers && !isAreaAction && max && wpnSquares > max ? `${targetToken?.name ?? "The target"} is ${wpnSquares} squares away: its Range is ${u.range}` : "";
+          const out = !u.mode ? `${w.name} can't make this Action` : Number.isFinite(wpnSquares) && rollsAtOthers && !isAreaAction && max && wpnSquares > max ? `${targetToken?.name ?? "The target"} out of range (${u.range})` : "";
           const banes = [];
           if (strike) {
             const hb = handBanes(all, w, isFists(w));

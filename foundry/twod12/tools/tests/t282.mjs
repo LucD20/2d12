@@ -13,7 +13,7 @@ const strip = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 console.log("--- the roll dialog's columns");
 const tiers = (a, b) => ({ 1: { pools: [] }, 2: { pools: [{ pool: "B", text: a }] }, 3: { pools: [{ pool: "B", text: b }] } });
 const inp = { name: "Weapon Attack", versions: [{ ap: 1, cost: "1 AP", tiers: tiers("x", "y") }], roll: { name: "Weapon", mod: 1 }, chips: [{ id: "syn:onehand", scope: "shared", row: "banes", kind: "bane", n: 3, label: "Two-handed weapon in one hand", start: "on" }], creatures: [],
-  dual: { current: "ls", weapons: [{ id: "ls", name: "Longsword", hand: "main hand", dist: "1", out: "Orc Warrior is 4 squares away: its Range is 1", banes: [{ id: "syn:onehand", n: 3, text: "Two-handed weapon in one hand" }], tiers: {} },
+  dual: { current: "ls", weapons: [{ id: "ls", name: "Longsword", hand: "main hand", dist: "1", out: "Orc Warrior out of range (1)", banes: [{ id: "syn:onehand", n: 3, text: "Two-handed weapon in one hand" }], tiers: {} },
     { id: "dg", name: "Dagger", hand: "off hand", dist: "thrown 4/8/12", thrown: true, out: "", banes: [{ id: "syn:hand", n: 1, text: "Off hand (Light)" }], tiers: {} }] } };
 const st = RD.newState(inp);
 const d = RD.dualHtml(inp, st, inp.versions[0]);

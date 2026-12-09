@@ -206,10 +206,12 @@
 #twod12-carousel .tp-bookend {
   flex: none;
   width: 62px;
-  /* v0.0.725 (Lucas on v0.0.724: "could be more up, currently it is following the one actions [...] It should be on the same margin as the
-     creatures not acted yet"): its top on a waiting creature's plate (a 46px portrait, the plate 10px under its bottom), its height its own */
-  align-self: flex-start;
-  margin-top: 36px;
+  /* v0.0.726 (Lucas on v0.0.725, his red rectangle: "It should fill around the red area, so it is closer to the top as well, a bit longer
+     vertically to fit the whole initiative"): from the portraits' top down to the acting card's Move line, stopping above its Next / Swap
+     row (24px buttons and a 1px rule); with no acting card, at least a waiting creature's height */
+  align-self: stretch;
+  margin: 0 0 25px;
+  min-height: 96px;
   padding: 5px 4px;
   background: color-mix(in srgb, var(--ui-panel) 88%, transparent);
   backdrop-filter: blur(8px);

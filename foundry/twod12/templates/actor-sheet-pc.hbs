@@ -143,8 +143,8 @@
             <div class="ps2-bcol"><span class="ps2-bgh">{{label}}</span>
               {{#each rows}}
               <div class="ar ps-bx ps2-bx{{#if off}} off{{/if}}{{#if open}} open{{/if}}" data-item-id="{{id}}">
-                <button type="button" class="ps2-bxbtn{{#if lines.strike}} strike{{/if}}" style="--lnf:{{#if off}}var(--s-faint){{else}}var(--s-fq-{{fq}}){{/if}}" {{#if off}}data-action="useAction" data-off="{{offWhy}}" data-tooltip="{{offWhy}} (click to use it anyway)"{{else}}{{#if weaponId}}data-action="useWith" data-weapon-id="{{weaponId}}"{{else}}data-action="useAction"{{/if}}{{/if}} aria-label="{{name}}{{#if off}}: {{offWhy}}{{/if}}">
-                  <span class="ps2-bxl"><span class="ps2-bxn" data-fit="1">{{name}}</span>{{#if next}}<small>{{next}}</small>{{/if}}{{#if off}}<small>{{offWhy}}</small>{{/if}}</span>
+                <button type="button" class="ps2-bxbtn{{#if lines.strike}} strike{{/if}}" style="--lnf:{{#if off}}var(--s-faint){{else}}var(--s-fq-{{fq}}){{/if}}" {{#if offWhy}}data-action="useAction" data-off="{{offWhy}}" data-tooltip="{{offWhy}} (click to use it anyway)"{{else}}{{#if weaponId}}data-action="useWith" data-weapon-id="{{weaponId}}"{{else}}data-action="useAction"{{/if}}{{/if}} aria-label="{{name}}{{#if offWhy}}: {{offWhy}}{{/if}}">
+                  <span class="ps2-bxl"><span class="ps2-bxn" data-fit="1">{{name}}</span>{{#if next}}<small>{{next}}</small>{{/if}}{{#if offWhy}}<small>{{offWhy}}</small>{{/if}}</span>
                   {{#unless off}}<b>{{cost}}</b>{{/unless}}
                 </button>
                 <div class="ar-card"></div>

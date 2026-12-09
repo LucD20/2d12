@@ -5,7 +5,7 @@
 // pick bar (pickbar.mjs) asks its question in the HUD's middle while a choice waits. Client settings: Show the HUD, Skip roll dialog, Hotbar in the HUD.
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
 import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL } from "./hudview.mjs";
-import { techniqueState } from "./mastery.mjs";   // v0.0.418 (D6)
+import { grantHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
@@ -90,7 +90,7 @@ async function actionsOf(actor) {
       basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
-  return { pc, list: actor.itemTypes.action.filter(i => techniqueState(actor, i) !== "locked").map(i => one(i)), one };
+  return { pc, list: actor.itemTypes.action.filter(i => !grantHidden(actor, i)).map(i => one(i)), one };
 }
 /* v0.0.390 (PACK HUD2): the models of the new HUD (module/hudview.mjs draws them). */
 const nn = v => Math.max(0, Math.trunc(Number(v)) || 0);

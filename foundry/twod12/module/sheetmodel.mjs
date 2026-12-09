@@ -92,7 +92,7 @@ export const distanceShort = d => { const t = String(d ?? "").trim(); return !t 
 
 /**
  * Why a Basic Action can't be used now ("" when it can). key: the Basic Action's key (its basic flag). c: { freeHand, reloadWeapon, prone,
- * immobilized, speed, reach, down, rallyLeft }. Only what the card's Requirements say and the system can check.
+ * immobilized, speed, reach, down, rallyLeft, shield, hidden }. Only what the card's Requirements say and the system can check.
  */
 export function basicUnavailable(key, c = {}) {
   switch (key) {
@@ -102,6 +102,8 @@ export function basicUnavailable(key, c = {}) {
     case "breakFree": return c.immobilized ? "" : "Not Immobilized";
     case "charge": return (Number(c.speed) || 0) >= 3 ? "" : "Speed under 3";
     case "haul": return (Number(c.reach) || 0) >= 2 ? "" : "Reach under 2";
+    case "raiseShield": return c.shield ? "" : "No shield in hand";   // v0.0.726
+    case "sneak": return c.hidden ? "" : "Not Hidden";   // v0.0.726: Hidden or Unsensed to someone from Hide
     case "rally": return c.npc ? "No Rally Points" : c.down ? "Not while Down" : ((Number(c.rallyLeft) || 0) > 0 ? "" : "No Rally Points left");
     default: return "";
   }

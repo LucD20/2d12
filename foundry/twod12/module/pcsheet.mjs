@@ -10,11 +10,11 @@ import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NP
 import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apPerTurn, quickenedOf, baseAP } from "./combat.mjs";
 import { defenseBonus } from "./defense.mjs";
-import { atWillUses, strikesUsed } from "./usage.mjs";
+import { atWillUses, strikesUsed, grantHidden } from "./usage.mjs";
 import { isEscPassive, passiveThreshold } from "./escblock.mjs";
 import { escHooksOf } from "./states.mjs";
 import { handSlots, oneHandedTwoHander, weaponWhere, weaponMove } from "./loadout.mjs";
-import { masteryRows, masteryValue, groupOf, TECHNIQUE_AT, techniqueState } from "./mastery.mjs";
+import { masteryRows, masteryValue, groupOf, TECHNIQUE_AT } from "./mastery.mjs";
 import { hoverOf, fxTipHtml, tipAttrs, esc, vsKind, isCondGlyph } from "./util.mjs";
 import { durationText } from "./sheet-common.mjs";
 import { firstTimeThisEncounter } from "./down.mjs";
@@ -303,7 +303,7 @@ export async function pcModel(sheet, ctx) {
     const r = sheet._actionRow(i), it = i.system, reaction = !!it.reaction;
     const esc = Number(it.escalation) || 0, escLock = esc > 0 && escNow < esc;
     const handsOff = !!r.hands?.length && r.hands.every(h => h.off) && !(it.weaponUse === "fists" || i.getFlag(F, "basic") === "fists");
-    const why = unconscious ? "Unconscious: you can't take Actions" : (r.unloaded ? "" : (r.fadedWhy || (escLock ? `Needs Escalation ${esc} (now ${escNow})` : "") || r.noApWhy || (r.strikeCap ? r.strikeWhy : "") || (handsOff ? "No hand holds a weapon this Action can use" : "")));
+    const why = unconscious ? "Unconscious: you can't take Actions" : (r.unloaded ? "" : (r.fadedWhy || (escLock ? `Needs Escalation ${esc} (now ${escNow})` : "") || (r.strikeCap ? r.strikeWhy : "") || (handsOff ? "No hand holds a weapon this Action can use" : "")));
     const gripOf = h => (h === "both" ? "2H" : "1H"), handWord = h => (h === "both" ? "two hands" : h === "main" ? "main hand" : "off hand");
     let handBtns = r.hands?.map(h => ({ ...h, grip: gripOf(h.hand), tip: h.off ? h.tip : `Use with ${h.name} (${handWord(h.hand)})${h.warn ? ": a Two-handed weapon in one hand, 3 Banes" : ""}` })) ?? null;
     if (!handBtns && r.solo) handBtns = [{ id: r.solo.id, name: r.solo.name, hand: r.solo.hand, grip: gripOf(r.solo.hand), tip: `Use with ${r.solo.name}${r.solo.hand ? ` (${handWord(r.solo.hand)})` : ""}` }];
@@ -325,7 +325,7 @@ export async function pcModel(sheet, ctx) {
       cost: pillTxt,   // v0.0.298: costPill already writes "AP" (an NPC's read "2 AP AP")
       fc: (SHEET_FREQ[reaction ? "reaction" : sec] ?? SHEET_FREQ[effectiveFrequency(it)] ?? SHEET_FREQ.atwill).color,   // v0.0.302: this line had been joined into the comment above (v0.0.298), so the pills had no color
       dist: area ? (String(it.areaDistance ?? "").trim() ? distanceShort(dist) : "—") : distanceShort(dist), distTip: distanceNote(it, r.weapon), vs: vsShort(vsText(it, { fists })), vsKind: vsKind(vsShort(vsText(it, { fists }))),   // v0.0.314: its color
-      off: !!why, offWhy: why, weapon: r.isWeapon && !npc, grip: handBtns?.[0]?.grip ?? "", unloaded: r.unloaded, reaction,
+      off: !!why, offWhy: why, weapon: r.isWeapon && !npc,   // v0.0.726 (Lucas): no "Not enough AP" reason on the row; its cost buttons still dim grip: handBtns?.[0]?.grip ?? "", unloaded: r.unloaded, reaction,
       grant: r.grant ? { tip: r.grant.tip } : null, handBtns: why || npc ? null : handBtns,   // v0.0.291: no Hands for NPCs (a plain Use)
       useTip: r.useTip || `Use ${i.name}`, open: r.open,   // v0.0.302: back out of the comment (lost in v0.0.291)
       // v0.0.302 (Lucas): a Reaction's row carries its Frequency line (Round, Encounter...), as the Basic Actions' buttons do
@@ -343,7 +343,7 @@ export async function pcModel(sheet, ctx) {
     const on = (hb ?? []).filter(h => !h.off);
     return { ...b, weaponId: on.length === 1 ? on[0].id : "", hands: null };
   }
-  const actions = a.itemTypes.action.filter(i => techniqueState(a, i) !== "locked");
+  const actions = a.itemTypes.action.filter(i => !grantHidden(a, i));   // v0.0.726: unequipped items' Actions are not listed
   const secRows = Object.fromEntries(SECTION_ORDER.map(k => [k, []]));
   for (const i of actions) {
     if (i.getFlag(F, "inlineOf")) continue;   // in the Granted section
@@ -385,16 +385,17 @@ export async function pcModel(sheet, ctx) {
   const held = weapons.filter(w => w.system?.wielded && !w.system?.traits?.has?.("barehanded"));
   const bctx = {
     freeHand: handSlots(weapons).some(x => x.free), reloadWeapon: held.some(w => w.system?.traits?.has?.("reload")), prone: statuses.has("prone"), immobilized: statuses.has("immobilized"),
-    speed: speedNow, reach: s.reach ?? 1, down: down.down || unconscious, rallyLeft: s.rallyLeft, npc
+    speed: speedNow, reach: s.reach ?? 1, down: down.down || unconscious, rallyLeft: s.rallyLeft, npc,
+    shield: held.some(w => w.system?.traits?.has?.("shield")), hidden: Object.values(a.getFlag(F, "hide") ?? {}).some(Boolean)   // v0.0.726
   };
   const basics = actions.filter(i => i.getFlag(F, "basic") && !["opportunityAttack", "basicWeaponAttack"].includes(i.getFlag(F, "basic")));
   const bRow = i => {
     const r = sheet._actionRow(i), key = i.getFlag(F, "basic"), f = effectiveFrequency(i.system);
-    const why = basicUnavailable(key, bctx) || (unconscious ? "Unconscious" : "") || r.fadedWhy || r.noApWhy || (r.strikeCap ? "Three Strikes this turn" : "");
+    const why = basicUnavailable(key, bctx) || (unconscious ? "Unconscious" : "") || r.fadedWhy || (r.strikeCap ? "Three Strikes this turn" : "");   // v0.0.726 (Lucas): no "Not enough AP" reason
     const one = r.hands?.filter(h => !h.off) ?? [];
     const c = costPill((i.system.versions ?? []).map(v => v.ap)).replace(/\s*AP$/, "");   // v0.0.443 (option A): every number in that place is AP
     return { id: i.id, name: i.name, cost: c, fq: f === "round" ? "round" : "atwill", fc: f === "round" ? SHEET_FREQ.round.color : SHEET_FREQ.atwill.color, lines: rowLines({ frequency: f, strike: !!i.system?.traits?.has?.("strike"), off: !!why }),
-      off: !!why, offWhy: why, next: key === "basicWeaponAttack" && atk ? nextBanes(atWillUses(a, i)) : "", open: r.open,
+      off: !!why || !!r.noAp, offWhy: why, next: key === "basicWeaponAttack" && atk ? nextBanes(atWillUses(a, i)) : "", open: r.open,
       weaponId: one.length === 1 ? one[0].id : (r.solo?.id ?? ""), tip: `${i.name}: ${r.useTip || "use it"}` };
   };
   const used2 = new Set();

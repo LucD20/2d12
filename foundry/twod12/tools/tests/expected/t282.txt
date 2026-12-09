@@ -1,5 +1,5 @@
 --- the roll dialog's columns
-Longsword main hand Dagger off hand Distance 1 thrown 4/8/12 Tier 1 &mdash; &mdash; Tier 2 &mdash; &mdash; Tier 3 &mdash; &mdash; Your roll 2d12 + 1 ▲0 ▼3 2d12 + 1 ▲0 ▼1 ▼3 Two-handed weapon in one hand Orc Warrior is 4 squares away: its Range is 1 ▼1 Off hand (Light)
+Longsword main hand Dagger off hand Distance 1 thrown 4/8/12 Tier 1 &mdash; &mdash; Tier 2 &mdash; &mdash; Tier 3 &mdash; &mdash; Your roll 2d12 + 1 ▲0 ▼3 2d12 + 1 ▲0 ▼1 ▼3 Two-handed weapon in one hand Orc Warrior out of range (1) ▼1 Off hand (Light)
 a column a weapon: true | the Banes on lines of their own: true | the reason a weapon can't reach: true
 a Roll for each weapon: true | the thrown one says so: true | the one out of reach struck: true
 the current weapon's hand Banes leave the shared rows: true
