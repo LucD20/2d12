@@ -184,7 +184,10 @@ export async function rollDialogInput(c) {
     // v0.0.293: a Save Action: the targets roll the Save named on its Vs. line against your DC (11 + your Modifier)
     save: c.saveAct ? { label: vsText(it, { src, rolls: true }) || "Save", dc: saveDcOf(src, actor.system?.attributes), targets: saveTargets } : null,
     setupPending: !!c.setupPending,
-    weaponSubs: (it.traits.has("weapon") && c.previewWeapon && weaponSubtypes(c.previewWeapon).length > 1) ? weaponSubtypes(c.previewWeapon).map(k => ({ key: k, label: TWOD12.subtypes[k] ?? k })) : [],
+    weaponSubs: (it.traits.has("weapon") && c.previewWeapon && weaponSubtypes(c.previewWeapon).length > 1
+      && !versions.every(v => v.noTiers)
+      && (it.traits.has("strike") || (it.versions ?? []).some(v => ["t1", "t2", "t3"].some(k => (v[k] ?? []).some(i => i.useW || i.useD)))))
+      ? weaponSubtypes(c.previewWeapon).map(k => ({ key: k, label: TWOD12.subtypes[k] ?? k })) : [],
     notices: (c.notices ?? []).filter(n => !n.for || n.showInDialog).map(n => ({ text: n.text, why: n.why ?? "", active: !!n.active, tone: n.tone ?? "" }))
   };
 }

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2d12 Mockup — Modified Stat Colors &amp; Click-to-See Breakdown</title>
+<style>
+  :root {
+    --bg: #171411;
+    --panel: #211d18;
+    --panel-2: #2a241d;
+    --hairline: #3b3228;
+    --border: #4a3f32;
+    --ink: #efe6d5;
+    --mute: #b8ab96;
+    --faint: #8a7d6a;
+    --gold: #c9a45c;
+    /* Muted green (above base) & muted red (below base) — Direction 3 Editorial Ledger */
+    --up-ink: #88b88a;
+    --up-bg: rgba(136, 184, 138, 0.10);
+    --up-bd: rgba(136, 184, 138, 0.34);
+    --dn-ink: #d4867e;
+    --dn-bg: rgba(212, 134, 126, 0.11);
+    --dn-bd: rgba(212, 134, 126, 0.36);
+    /* Old HUD yellow for Before comparison */
+    --old-yellow: #d9b65c;
+    --font-serif: Georgia, "Times New Roman", serif;
+    --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 28px 60px;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-sans); font-size: 13px; line-height: 1.45;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header {
+    border-bottom: 1px solid var(--hairline); padding-bottom: 14px; margin-bottom: 20px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+  }
+  h1 { margin: 0 0 4px; font-family: var(--font-serif); font-size: 21px; font-weight: 600; color: var(--gold); letter-spacing: 0.02em; }
+  .lead { margin: 0; color: var(--mute); font-size: 12.5px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px;
+    padding: 12px 14px; background: var(--panel); border: 1px solid var(--hairline); border-radius: 6px;
+    align-items: center;
+  }
+  .controls .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin-right: 4px; font-weight: 700; }
+  .tog {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px;
+    color: var(--mute); cursor: pointer; font-size: 12px; user-select: none; transition: 120ms;
+  }
+  .tog:hover { border-color: var(--gold); color: var(--ink); }
+  .tog.on { border-color: var(--gold); background: rgba(201, 164, 92, 0.14); color: var(--ink); }
+  .tog .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+  .tog.on.up .dot { background: var(--up-ink); }
+  .tog.on.dn .dot { background: var(--dn-ink); }
+
+  .section-title {
+    font-family: var(--font-serif); font-size: 15px; color: var(--gold);
+    margin: 22px 0 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title small { font-family: var(--font-sans); font-size: 11.5px; color: var(--faint); font-weight: 400; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--hairline); border-radius: 6px;
+    padding: 14px 16px; position: relative;
+  }
+  .card h3 {
+    margin: 0 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--mute); display: flex; justify-content: space-between; align-items: center;
+  }
+  .badge { font-size: 10px; padding: 2px 6px; border-radius: 3px; border: 1px solid var(--border); color: var(--faint); }
+  .badge.rec { border-color: var(--gold); color: var(--gold); background: rgba(201,164,92,0.1); }
+
+  /* Sheet Stat Strip */
+  .sheet-stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  }
+  .st-tile {
+    position: relative;
+    background: var(--panel-2); border: 1px solid var(--hairline); border-radius: 5px;
+    padding: 8px 8px 7px; text-align: center; cursor: pointer; transition: 120ms;
+    user-select: none;
+  }
+  .st-tile:hover { border-color: var(--gold); }
+  .st-tile .k { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--faint); margin-bottom: 2px; }
+  .st-tile .v { font-size: 20px; font-weight: 700; font-family: var(--font-serif); color: var(--ink); line-height: 1.1; }
+  .st-tile .sub { display: block; font-size: 10px; color: var(--faint); margin-top: 2px; min-height: 13px; }
+
+  .st-tile.up { border-color: var(--up-bd); background: linear-gradient(180deg, var(--up-bg), var(--panel-2)); }
+  .st-tile.up .v { color: var(--up-ink); }
+  .st-tile.up .sub { color: var(--up-ink); opacity: 0.85; }
+
+  .st-tile.dn { border-color: var(--dn-bd); background: linear-gradient(180deg, var(--dn-bg), var(--panel-2)); }
+  .st-tile.dn .v { color: var(--dn-ink); }
+  .st-tile.dn .sub { color: var(--dn-ink); opacity: 0.85; }
+
+  /* HUD Meta Strip */
+  .hud-bar {
+    display: inline-flex; align-items: stretch; gap: 2px;
+    background: #14110e; border: 1px solid var(--border); border-radius: 5px; padding: 4px;
+  }
+  .hud-mc {
+    position: relative; min-width: 56px; padding: 5px 10px; border-radius: 4px;
+    background: var(--panel-2); border: 1px solid transparent;
+    text-align: center; cursor: pointer; transition: 120ms;
+  }
+  .hud-mc:hover { border-color: var(--gold); }
+  .hud-mc .k { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--faint); }
+  .hud-mc b { font-size: 15px; font-family: var(--font-serif); color: var(--ink); }
+  .hud-mc.old-chg b { color: var(--old-yellow); }
+  .hud-mc.up { background: var(--up-bg); border-color: var(--up-bd); }
+  .hud-mc.up b { color: var(--up-ink); }
+  .hud-mc.dn { background: var(--dn-bg); border-color: var(--dn-bd); }
+  .hud-mc.dn b { color: var(--dn-ink); }
+
+  /* Popover — Option A: Editorial Ledger */
+  .pop {
+    position: absolute; z-index: 50; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
+    min-width: 215px; background: #1c1814; border: 1px solid var(--gold);
+    border-radius: 5px; box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+    padding: 9px 11px; text-align: left; display: none;
+  }
+  .pop.open { display: block; }
+  .pop::before {
+    content: ""; position: absolute; top: -5px; left: 50%; transform: translateX(-50%) rotate(45deg);
+    width: 8px; height: 8px; background: #1c1814; border-left: 1px solid var(--gold); border-top: 1px solid var(--gold);
+  }
+  .pop-hd {
+    font-family: var(--font-serif); font-size: 12.5px; color: var(--gold);
+    border-bottom: 1px solid var(--hairline); padding-bottom: 4px; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .pop-hd small { font-family: var(--font-sans); font-size: 10px; color: var(--faint); }
+  .pop-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    font-size: 12px; padding: 2px 0; color: var(--mute);
+  }
+  .pop-row .val { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .pop-row.up .val { color: var(--up-ink); }
+  .pop-row.dn .val { color: var(--dn-ink); }
+  .pop-tot {
+    margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--border);
+    display: flex; justify-content: space-between; font-weight: 700; font-size: 12.5px; color: var(--ink);
+  }
+  .pop-tot.up .val { color: var(--up-ink); }
+  .pop-tot.dn .val { color: var(--dn-ink); }
+
+  /* Option B variant: compact inline chips */
+  .opt-b .pop { border-color: var(--border); min-width: 190px; padding: 7px 9px; }
+  .opt-b .pop::before { border-color: var(--border); }
+  .opt-b .pop-row { font-size: 11.5px; }
+  .opt-b .st-tile { border-color: var(--hairline); background: var(--panel-2); } /* text color only, no tinted border */
+  .opt-b .hud-mc { background: var(--panel-2); border-color: transparent; }
+
+  .hint { margin-top: 10px; font-size: 11.5px; color: var(--faint); }
+  .cmp-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .cmp-col small { display: block; font-size: 10.5px; color: var(--faint); margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Modified Stat Colors &amp; Click-to-See Breakdown</h1>
+      <p class="lead">Click any stat tile (Sheet or HUD) to open its breakdown popover. Toggle buffs/penalties below to test muted green (above base) and muted red (below base).</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <span class="lbl">Durgan's Active Modifiers:</span>
+    <button class="tog up on" data-mod="shield"><span class="dot"></span>Raise Shield (+1 AD)</button>
+    <button class="tog up" data-mod="ward"><span class="dot"></span>Shield of Faith (+1 WD)</button>
+    <button class="tog dn on" data-mod="bulky"><span class="dot"></span>Gothic Harness: Bulky (&minus;1 Speed)</button>
+    <button class="tog dn" data-mod="strained"><span class="dot"></span>Strained (&minus;2 Speed)</button>
+    <button class="tog dn on" data-mod="bloodied"><span class="dot"></span>Bloodied (&minus;1 Steadiness)</button>
+  </div>
+
+  <div class="section-title">1. Character Sheet Stat Strip <small>Compare Option A (tinted border + muted text) vs Option B (muted text only)</small></div>
+  <div class="grid-2">
+    <div class="card" id="optA">
+      <h3>Option A &mdash; Muted Ink + Subtle Tint <span class="badge rec">Recommended</span></h3>
+      <div class="sheet-stats" data-surface="sheetA"></div>
+      <div class="hint">Click AD, WD, Speed, or Steady to open the breakdown popover. Subtle top tint makes modified stats scannable at a glance.</div>
+    </div>
+    <div class="card opt-b" id="optB">
+      <h3>Option B &mdash; Muted Ink Only (Minimal) <span class="badge">Cleanest</span></h3>
+      <div class="sheet-stats" data-surface="sheetB"></div>
+      <div class="hint">Same click-to-see breakdown popover, but tiles keep neutral borders &mdash; only the number changes to muted green or muted red.</div>
+    </div>
+  </div>
+
+  <div class="section-title">2. Token HUD Stat Strip <small>Fixing current yellow <code>.chg</code> &rarr; muted green / muted red + click breakdown</small></div>
+  <div class="card">
+    <div class="cmp-row">
+      <div class="cmp-col">
+        <small>Before (v0.0.722 &mdash; yellow <code>--ui-warn-ink</code> on Speed, AD/WD/Steady not colored, no click breakdown):</small>
+        <div class="hud-bar" id="hudBefore"></div>
+      </div>
+      <div class="cmp-col">
+        <small>After (Option A &mdash; muted green above base, muted red below base, click any stat for breakdown):</small>
+        <div class="hud-bar" id="hudAfter"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = { shield: true, ward: false, bulky: true, strained: false, bloodied: true };
+let openKey = "sheetA:ad";
+
+function computeStats() {
+  const adRows = [{ label: "Base (Paladin)", val: 14, kind: "base" }];
+  if (state.shield) adRows.push({ label: "Raise Shield", val: 1, kind: "up" });
+
+  const wdRows = [{ label: "Base (11 + Power +1)", val: 12, kind: "base" }];
+  if (state.ward) wdRows.push({ label: "Shield of Faith", val: 1, kind: "up" });
+
+  const spdRows = [{ label: "Base (Dwarf)", val: 4, kind: "base" }];
+  if (state.bulky) spdRows.push({ label: "Gothic Harness (Bulky)", val: -1, kind: "dn" });
+  if (state.strained) spdRows.push({ label: "Strained", val: -2, kind: "dn" });
+
+  const stRows = [
+    { label: "Base (Dwarf)", val: 1, kind: "base" },
+    { label: "Gothic Harness", val: 1, kind: "up" }
+  ];
+  if (state.bloodied) stRows.push({ label: "Bloodied", val: -1, kind: "dn" });
+
+  const summarize = (key, label, short, rows, baseRef) => {
+    const total = Math.max(key === "speed" ? 1 : -9, rows.reduce((s, r) => s + r.val, 0));
+    const cls = total > baseRef ? "up" : total < baseRef ? "dn" : "";
+    const delta = total - baseRef;
+    const sub = delta > 0 ? `+${delta} vs base` : delta < 0 ? `${delta} vs base` : "base";
+    return { key, label, short, total, baseRef, cls, sub, rows };
+  };
+
+  return [
+    summarize("ad", "Armor Defense", "AD", adRows, 14),
+    summarize("wd", "Ward Defense", "WD", wdRows, 12),
+    summarize("speed", "Speed", "Spd", spdRows, 4),
+    summarize("steady", "Steadiness", "Steady", stRows, 2) // 1 Dwarf + 1 Gothic Harness passive base
+  ];
+}
+
+const fmtVal = (v, isBase) => isBase ? String(v) : (v >= 0 ? `+${v}` : `\u2212${Math.abs(v)}`);
+
+function popHtml(st, isOpen) {
+  return `<div class="pop${isOpen ? " open" : ""}" onclick="event.stopPropagation()">
+    <div class="pop-hd"><span>${st.label}</span><small>Breakdown</small></div>
+    ${st.rows.map(r => `<div class="pop-row ${r.kind}"><span>${r.label}</span><span class="val">${fmtVal(r.val, r.kind === "base")}</span></div>`).join("")}
+    <div class="pop-tot ${st.cls}"><span>Total</span><span class="val">${st.total}</span></div>
+  </div>`;
+}
+
+function render() {
+  const stats = computeStats();
+  for (const surface of ["sheetA", "sheetB"]) {
+    const el = document.querySelector(`[data-surface="${surface}"]`);
+    el.innerHTML = stats.map(st => {
+      const k = `${surface}:${st.key}`;
+      return `<div class="st-tile ${st.cls}" data-pop="${k}">
+        <span class="k">${st.short}</span>
+        <span class="v">${st.total}</span>
+        <span class="sub">${st.sub}</span>
+        ${popHtml(st, openKey === k)}
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("hudBefore").innerHTML = stats.map(st => {
+    const oldChg = st.key === "speed" && st.total !== st.baseRef ? " old-chg" : "";
+    return `<div class="hud-mc${oldChg}"><span class="k">${st.short}</span><b>${st.total}</b></div>`;
+  }).join("");
+
+  document.getElementById("hudAfter").innerHTML = stats.map(st => {
+    const k = `hud:${st.key}`;
+    return `<div class="hud-mc ${st.cls}" data-pop="${k}">
+      <span class="k">${st.short}</span><b>${st.total}</b>
+      ${popHtml(st, openKey === k)}
+    </div>`;
+  }).join("");
+
+  document.querySelectorAll("[data-pop]").forEach(el => {
+    el.addEventListener("click", ev => {
+      ev.stopPropagation();
+      const k = el.dataset.pop;
+      openKey = openKey === k ? "" : k;
+      render();
+    });
+  });
+}
+
+document.querySelectorAll(".tog").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const m = btn.dataset.mod;
+    state[m] = !state[m];
+    btn.classList.toggle("on", state[m]);
+    render();
+  });
+});
+document.addEventListener("click", () => { if (openKey) { openKey = ""; render(); } });
+render();
+</script>
+</body>
+</html>

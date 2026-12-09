@@ -202,7 +202,7 @@ export function renderTokenPings({ pingUuids = [], tether = null, kind = "gold" 
 export function showTriggerCallout(payload) {
   if (!payload?.title || !triggerCalloutsOn()) return;
   try {
-    playRollCue("trigger");
+    if (!payload.silent) playRollCue("trigger");
     renderTokenPings(payload);
     const { feed } = ensureLayers();
     while (feed.children.length >= MAX_CARDS) feed.firstElementChild?.remove();

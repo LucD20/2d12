@@ -81,6 +81,7 @@ export function filterGroups() {
 export function traitLabel(k) {
   const s = String(k ?? "");
   if (s.startsWith("__name:")) return cap(s.slice(7).replace(/-/g, " "));
+  if (s.startsWith("__skill:")) return `${T().skills?.[s.slice(8)]?.label ?? cap(s.slice(8))} Checks`;
   if (s === "__leave") return "Leaving its square";   // pack TALENTS-PT
   if (s === "__roll") return "Any roll";
   if (s === "save") return "Save";
@@ -94,7 +95,7 @@ export function traitGroup(k) {
   return (T().traitGroups ?? []).find(g => g.traits.includes(s))?.key ?? "keywords";
 }
 // pack TALENTS-PT: "__leave" (it ends when the creature leaves its square: stillness.mjs) and "__roll" (its next roll of any kind, v0.0.458) are kept too
-const known = k => typeof k === "string" && k && (k in (T().traits ?? {}) || k in (T().rollKinds ?? {}) || k.startsWith("__name:") || k === "__leave" || k === "__roll");
+const known = k => typeof k === "string" && k && (k in (T().traits ?? {}) || k in (T().rollKinds ?? {}) || k.startsWith("__name:") || k.startsWith("__skill:") || k === "__leave" || k === "__roll");
 /** A filter with known traits only, each in one line (all wins over any, any over not). */
 export function normFilter(f = {}) {
   const all = [...new Set((f.all ?? []).filter(known))], any = [...new Set((f.any ?? []).filter(known))].filter(k => !all.includes(k));
@@ -384,10 +385,11 @@ export function normRule(r) {
     x.ign.ignoreCond = ic; x.ign.daunted = ic.includes("daunted");
     x.ign.flankAny = !!x.ign.flankAny;   // v0.0.678 (E5, Gang Up): you flank with any ally who threatens the creature (flanking.mjs)
   } else if (kind === "value") {
+    const legacySteady = r?.stat === "steadiness";
     x.stat = ["defense", "speed", "rally", "resist", "uses", "guard", "attribute"].includes(x.stat) ? x.stat : "defense";
     // the Scoundrel's Foundry pass (E2; Chapter 8, Riled, Winded): the Attributes it changes; kept on the rule only for that stat
     if (x.stat === "attribute") x.attrs = [...new Set((r?.attrs ?? []).filter(a => a in (T().attributes ?? {})))]; else delete x.attrs; x.mode = ["bonus", "inc", "set"].includes(x.mode) ? x.mode : "bonus";
-    x.name = ["field", "pressure", "support"].includes(x.name) ? x.name : ""; x.which = x.which in T().defenseKinds ? x.which : "all";
+    x.name = ["field", "pressure", "support"].includes(x.name) ? x.name : ""; x.which = legacySteady ? "steadiness" : (x.which in T().defenseKinds ? x.which : "all");
     x.vs = ["any", "origin", "marked"].includes(x.vs) ? x.vs : "any"; x.val = String(x.val ?? "0");
     x.tags = [...new Set((x.tags ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
     x.byValue = !!x.byValue; x.min = x.min === "" || x.min === null || x.min === undefined ? "" : clamp(x.min, 0, 30);

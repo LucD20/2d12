@@ -403,7 +403,7 @@ export async function pcModel(sheet, ctx) {
   // v0.0.460 (Lucas, checklist v0.0.459, npc-fists: "They have fists on the token hud but not in the sheet"): the Fists show, as on the HUD
   const NPC_HIDE = new Set(["basicWeaponAttack", "reload", "regrip", "release"]);
   if (npc) for (let k = basics.length - 1; k >= 0; k--) if (NPC_HIDE.has(basics[k].getFlag(F, "basic"))) basics.splice(k, 1);
-  const basic = TWOD12.basicGroups.map(g => ({ key: g.key, label: g.label, rows: g.names.map(n => basics.find(i => i.name === n)).filter(Boolean).map(i => { used2.add(i.id); return bRow(i); }) })).filter(g => g.rows.length);
+  const basic = (TWOD12.hudBasicGroups ?? TWOD12.basicGroups).map(g => ({ key: g.key, label: g.label, rows: g.names.map(n => basics.find(i => i.name === n)).filter(Boolean).map(i => { used2.add(i.id); return bRow(i); }) })).filter(g => g.rows.length);
   const restB = basics.filter(i => !used2.has(i.id)).map(bRow);
   if (restB.length) basic.push({ key: "other", label: "Other", rows: restB });
 
@@ -482,7 +482,7 @@ export async function pcModel(sheet, ctx) {
   for (const it of [...a.itemTypes.feature, ...a.itemTypes.talent, ...a.itemTypes.action.filter(isTalentAction)]) {
     if (placed.has(it.id) || badIds.has(it.id)) continue;
     const fl = it.flags?.twod12 ?? {};
-    if (fl.featureId || fl.talentId || fl.weaponId || fl.inlineOf || fl.basic) continue;
+    if (fl.featureId || fl.talentId || fl.weaponId || fl.armorId || fl.inlineOf || fl.basic) continue;
     if (fl.grantedBy === "class" && fl.classLevel) continue;
     other.push(await brow(it, it.type === "talent" && it.system?.group === "skill" ? "Skill Talent" : it.type === "talent" || isTalentAction(it) ? (fl.slot ? "Talent" : "Extra Talent") : fl.grantedBy === "folk" ? "Folk" : "Feature"));
   }

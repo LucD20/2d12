@@ -1987,15 +1987,23 @@ export async function useAction(actor, item, opts = {}) {
     } else {
       const old = [...(actor.effects ?? [])].filter(e => e.getFlag?.("twod12", "raisedShield")).map(e => e.id);
       if (old.length) await deleteEffects(actor, old);
-      const { createEffects } = await import("./effects.mjs");
-      await createEffects(actor, [{
+      const { originInfo } = await import("./effects.mjs");
+      const ori = originInfo(actor.uuid);
+      const dur = { type: "rounds", rounds: 1 };
+      const rules = [{ kind: "value", stat: "defense", which: "armor", val: String(sval), mode: "bonus", name: "" }];
+      const ends = { time: { on: true, mode: "rounds", rounds: 1 } };
+      await actor.createEmbeddedDocuments("ActiveEffect", [{
         name: `Raised Shield (+${sval} AD)`,
         img: shieldW.img || "icons/svg/shield.svg",
+        origin: actor.uuid,
+        showIcon: 2,
         flags: { twod12: {
           raisedShield: { weaponId: shieldW.id, value: sval },
-          rulesOn: true,
-          rules: [{ kind: "value", stat: "defense", which: "armor", val: String(sval), mode: "bonus", name: "Shield" }],
-          ends: { time: { on: true, mode: "rounds", rounds: 1 } },
+          duration: dur, remaining: 1,
+          originSlot: ori.slot ?? null, originCombatantId: ori.combatantId ?? "",
+          anchorSlot: ori.anchorSlot ?? null, anchorCombatantId: ori.anchorCombatantId ?? "",
+          appliedRound: ori.round ?? null, appliedTurn: ori.turn ?? null,
+          rules, ends,
           hover: `Armor Defense +${sval} for 1 round (ends early if you stop wielding ${shieldW.name}).`
         } }
       }]);

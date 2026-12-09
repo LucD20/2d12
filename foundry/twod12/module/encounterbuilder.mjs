@@ -31,6 +31,17 @@ export function buildEncounterSummary(entries = [], nPcs = 4) {
   return { n, totalEnemies: cvs.length, minionCount, halfPriceMinions, score: sc };
 }
 
+/** Pure: map an Encounter Score onto the 4 equal-width meter bands (Easy 0–25 -> 0–25%, Normal 25–45 -> 25–50%, Hard 45–55 -> 50–75%, Deadly 55–85+ -> 75–100%). */
+export function encounterMeterPct(score) {
+  const s = Math.max(0, Number(score) || 0);
+  let p;
+  if (s <= 25) p = (s / 25) * 25;
+  else if (s <= 45) p = 25 + ((s - 25) / 20) * 25;
+  else if (s <= 55) p = 50 + ((s - 45) / 10) * 25;
+  else p = 75 + Math.min(1, (s - 55) / 30) * 25;
+  return Math.max(3, Math.min(98, p));
+}
+
 export class EncounterBuilderWindow extends (ApplicationV2 ?? class {}) {
   static DEFAULT_OPTIONS = {
     id: "twod12-encounter-builder",
@@ -51,7 +62,7 @@ export class EncounterBuilderWindow extends (ApplicationV2 ?? class {}) {
     const sum = buildEncounterSummary(this.entries, this.nPcs);
     const npcs = (game.actors ?? []).filter(a => a.type === "npc").sort((a, b) => a.name.localeCompare(b.name));
     const sc = sum.score;
-    const pct = sc ? Math.max(4, Math.min(97, (Number(sc.score) / 135) * 100)) : 0;
+    const pct = sc ? encounterMeterPct(sc.score) : 0;
 
     const hero = `<div class="eb-hero">
       <div class="eb-score">

@@ -27,10 +27,10 @@ Expect: The pasted report has the failed test with a Debug Snapshot attached und
 
 ## Characters and sheets
 
-### gear-knives-armor-shields · v0.0.722 · Knives, new Armors, Shields (with Shove) and rebuilt pregens
-Rev: 2
-Do: Import fresh copies of **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, and **Tobin (level 1)** from Player Characters. On **Aveline (level 1)**, open a **Basic Attack** roll dialog with her **Longsword**, toggle between "Slash" and "Pierce", and take off **Gothic Harness** to check her AD. On **Durgan (level 1)**, drop a **Round Shield** from Weapons, wield it alongside his **Arming Sword**, use **Shove** (both hands full), then use **Raise Shield** and unwield it.
-Expect: Each pregen wears its new armor (**Gothic Harness**, **Buff Coat**, **Gambeson**, **Brigandine**) with its Armor Reaction and **Dirk** where applicable; **Aveline (level 1)** stays AD 14 even Unarmored with no untrained warning, and her **Longsword** roll dialog lets her pick Slash or Pierce; **Durgan (level 1)** can **Shove** while holding both **Arming Sword** and **Round Shield** without a free-hand prompt; **Raise Shield** grants +1 AD for 1 round and ends immediately when the **Round Shield** is unwielded.
+### gear-knives-armor-shields · v0.0.723 · Armor, Shields, Basic Actions 5-col, Raise Shield, Noisy & Encounter Builder fixes
+Rev: 3
+Do: Import fresh **Durgan (level 1)** from Player Characters. Check his AD, his Build tab, and his Basic Actions grid. Use **Demoralize** on an **Orc Warrior**, then roll a Stealth check. Drop a **Round Shield** on **Durgan (level 1)**, wield it with his **Arming Sword**, and open/use **Raise Shield** (then unwield it). Damage a **Goblin Sneak** to 0 HP. Open the Encounter Builder (4 PCs) and add 1 Elite + 2 Standards (Deadly).
+Expect: **Durgan (level 1)** has **14 AD** (and +1 Steadiness from Gothic Harness); **Steel Rebound** is in Actions only (not in Build); Basic Actions show **5 columns** matching the HUD; **Demoralize** has NO Gothic Harness Bane while **Stealth** gets 1 Bane; **Raise Shield** shows NO Slash/Pierce toggle, creates a 1-round **Raised Shield (+1 AD)** effect raising AD to 15, and ends when unwielded; dropping the **Goblin Sneak** to 0 HP plays no impact sound; the **Encounter Builder** needle moves cleanly into the **Deadly** segment as soon as the score crosses 55.
 
 ### skills-alpha · v0.0.713 · Skills sorted alphabetically
 Do: Open **Sylwen (level 1)**'s sheet to the Skills tab, and open New character → Skills.

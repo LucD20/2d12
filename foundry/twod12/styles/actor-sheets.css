@@ -649,7 +649,10 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-art b { font-weight: 600; white-space: nowrap; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-art span { flex: 1; }
 
-/* 7. Container-Responsive Ultra-Narrow Protection (<= 440px only; keeps 4-col Basic Actions at 540px) */
+/* 7. Basic Actions 5-column grid (matches HUD) + Container-Responsive Ultra-Narrow Protection (<= 440px) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bgrid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 @container (max-width: 440px) {
   .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

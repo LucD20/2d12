@@ -234,7 +234,7 @@ export function slotless(cards = [], sections = {}, hasItem = () => true) {
   const out = [], bySection = new Map();
   for (const c of cards) {
     const f = c.flags ?? {};
-    const parent = f.featureId || f.talentId || f.weaponId || f.inlineOf;
+    const parent = f.featureId || f.talentId || f.weaponId || f.armorId || f.inlineOf;
     if (parent) { if (!hasItem(parent)) out.push(c); continue; }
     if (f.basic || /weapon technique/i.test(String(c.category ?? ""))) continue;
     if (["class", "choice", "folk"].includes(f.grantedBy) && !f.classSection) continue;

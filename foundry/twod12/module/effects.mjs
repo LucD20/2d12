@@ -68,8 +68,12 @@ export const matches = (m, traits, from = null) => (m.all ?? []).every(t => trai
 const ruleMatches = (r, traits, from = null) => matches({ all: r.filter?.all ?? [], any: r.filter?.any ?? [], none: r.filter?.not ?? [], from: r.from ?? [], attrs: r.attrs ?? [] }, traits, from);
 
 // __action marks every Action and stays hidden; the roll kinds a player can pick (Check, Save, Attribute Action) are shown by name.
-const vis = list => (list ?? []).filter(t => !String(t).startsWith("__") || t in TWOD12.rollKinds);
-const tname = t => TWOD12.traits[t] ?? TWOD12.rollKinds[t] ?? t;
+const vis = list => (list ?? []).filter(t => !String(t).startsWith("__") || t in TWOD12.rollKinds || String(t).startsWith("__skill:"));
+const tname = t => {
+  const s = String(t ?? "");
+  if (s.startsWith("__skill:")) return `${TWOD12.skills?.[s.slice(8)]?.label ?? s.slice(8)} Checks`;
+  return TWOD12.traits[s] ?? TWOD12.rollKinds[s] ?? s;
+};
 const predText = m0 => { const m = { ...m0, all: vis(m0.all), any: vis(m0.any), none: vis(m0.none ?? m0.not) }; return [
   m.all?.length ? m.all.map(tname).join(" and ") : "",
   m.any?.length ? `any of ${m.any.map(tname).join(", ")}` : "",

@@ -5,7 +5,7 @@ import { escalationModel, grantBadges } from "./escblock.mjs";
 /** v0.0.198: the Basic Actions in their 4 groups (config basicGroups), each in its order; any other Basic Action goes in a fifth group. */
 export function basicGroupsOf(rows) {
   const used = new Set(), out = [];
-  for (const g of TWOD12.basicGroups) {
+  for (const g of TWOD12.hudBasicGroups ?? TWOD12.basicGroups) {
     // v0.0.289: the character sheet shows Opportunity Attack with the Reactions; the NPC sheet keeps it with the Attack group
     const list = [...g.names].map(n => rows.find(r => r.name === n)).filter(Boolean);
     list.forEach(r => used.add(r));

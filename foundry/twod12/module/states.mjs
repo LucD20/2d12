@@ -58,7 +58,8 @@ export async function onStateChange(actor, words) {
         icon: "fa-solid fa-heart-crack",
         pingUuids: [actor.uuid].filter(Boolean),
         tether: null,
-        dur: 2200
+        dur: 2200,
+        silent: true
       });
     }
   } catch (e) { /* no fx */ }

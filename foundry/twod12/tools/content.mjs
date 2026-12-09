@@ -396,7 +396,7 @@ armorDoc("Brigandine", "medium", "Small overlapping steel plates riveted inside 
 });
 armorDoc("Gothic Harness", "heavy", "Articulated full steel plate sculpted with ridges and fluting. <b>Heavy</b> (Bulky: −1 Speed; Noisy: 1 Bane Stealth; −1 starting Surge, +1 Surge on first spell each turn). <b>Passive:</b> Steadiness +1; Resistance Slash 1. <b>Reaction:</b> Steel Rebound (0R, Encounter).", {
   bulky: true, noisy: true, rulesOn: true,
-  rules: [{ kind: "value", stat: "steadiness", val: "1" }, { kind: "value", stat: "resist", rw: "resist", rwSub: "Sl", rwVal: 1 }, { kind: "value", stat: "speed", mode: "inc", val: "-1" }, rBy(0, 1, { any: ["__skill:stealth"] })]
+  rules: [{ kind: "value", stat: "defense", which: "steadiness", mode: "inc", val: "1" }, { kind: "value", stat: "resist", rw: "resist", rwSub: "Sl", rwVal: 1 }, { kind: "value", stat: "speed", mode: "inc", val: "-1" }, rBy(0, 1, { any: ["__skill:stealth"] })]
 });
 armorDoc("Light Armor", "light", "Retired generic Light Armor (replaced by Gambeson and Buff Coat).");
 armorDoc("Medium Armor", "medium", "Retired generic Medium Armor (replaced by Brigandine).");

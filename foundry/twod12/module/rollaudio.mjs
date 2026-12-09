@@ -134,8 +134,8 @@ export function playRollCue(cue, { step = 0, pool = "body" } = {}) {
       rimClick(c, master, { freq: 1600, dur: 0.022, gain: 0.26 });
       rimClick(c, master, { freq: 2100, dur: 0.026, delay: 0.06, gain: 0.3 });
     } else if (cue === "trigger") {
-      steelStrike(c, master, { base: 680, dur: 0.18, gain: 0.16 });
-      drumHit(c, master, { delay: 0.06, f0: 135, f1: 55, dur: 0.16, gain: 0.36, snap: 0.1 });
+      rimClick(c, master, { freq: 1850, dur: 0.022, gain: 0.24 });
+      rimClick(c, master, { freq: 2350, dur: 0.024, delay: 0.055, gain: 0.26 });
     }
   } catch (e) { /* audio failure never breaks gameplay */ }
 }
