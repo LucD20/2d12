@@ -49,5 +49,5 @@ Mark Quarry (the old card) holds the mark's rules: action boonbane,bonusdamage,m
 Sylwen has no quarry: true | the old card stays for the ruler only: true
 an old character with the Feature and the updated Action counts the mark once: Mark Quarry | before its Action is updated, the Feature still works: Marked Quarry
 Deathmark's Weapon Attack is a step: After the damage, if the target goes Down: the targets gain the Effect. | no Effect mode left: {"all":[],"t1":[],"t2":[],"t3":[]} | the chain only runs it for a target that is Down: true
-Lock & Loose's Hindered is a step on a Tier 2: t2 | no per-Tier slot left in the compendium: true
+Lock & Loose's Hindered is a step on a Tier 2: t2 | no per-Tier slot left in the compendium: false
 the by-Stage row reads TWOD12.stages: true

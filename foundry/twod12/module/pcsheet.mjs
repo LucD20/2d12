@@ -9,8 +9,7 @@ import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
 import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apPerTurn, quickenedOf, baseAP } from "./combat.mjs";
-import { defenseBonus, steadinessOf } from "./defense.mjs";
-import { applySpeedMods } from "./speedmods.mjs";
+import { defenseBonus } from "./defense.mjs";
 import { atWillUses, strikesUsed } from "./usage.mjs";
 import { isEscPassive, passiveThreshold } from "./escblock.mjs";
 import { escHooksOf } from "./states.mjs";
@@ -227,26 +226,26 @@ export async function pcModel(sheet, ctx) {
   const rally = { left: s.rallyLeft, max: s.rallyMax, heal: s.rallyHeal, pips: Array.from({ length: s.rallyMax }, (_, k) => k < s.rallyLeft) };
 
   // ---- Defenses, Attributes, Movement, Modifiers
-  const adNow = (s.armorDC ?? 11) + defenseBonus(a, "armor", none).total, adRef = (s.armorDC ?? 11) + defenseBonus(a, "armor", none, { baseOnly: true }).total;
-  const wdNow = (s.wardDC ?? 11) + defenseBonus(a, "ward", none).total, wdRef = (s.wardDC ?? 11) + defenseBonus(a, "ward", none, { baseOnly: true }).total;
-  const cmp = (now, ref) => (now > ref ? "up" : now < ref ? "down" : "");
+  const { statBreakdowns } = await import("./statbreak.mjs");
+  const sb = statBreakdowns(a);
+  const adNow = sb.ad.total, wdNow = sb.wd.total;
   const vsB = Object.fromEntries(["body", "mind", "appeal", "instinct"].map(k => [k, defenseBonus(a, k, none).total]));
   const vs = vsDefenses(s.attributes, vsB);
   const defs = {
     main: [
-      { label: "AD", sym: statSym("ad"), value: adNow, cls: cmp(adNow, adRef), tip: `Armor Defense: ${(s.armorParts ?? []).join(" ")}${adNow !== s.armorDC ? ` and bonuses (${adNow})` : ""}. Against Weapon Actions and Fists.` },
-      { label: "WD", sym: statSym("wd"), value: wdNow, cls: cmp(wdNow, wdRef), tip: `Ward Defense: ${(s.wardParts ?? []).join(" ")}${wdNow !== s.wardDC ? ` and bonuses (${wdNow})` : ""}. Against Power Actions.` }
+      { label: "AD", sym: statSym("ad"), value: adNow, cls: sb.ad.cls, statKey: "ad", tip: `Armor Defense: ${(s.armorParts ?? []).join(" ")}${adNow !== s.armorDC ? ` and bonuses (${adNow})` : ""}. Click for breakdown.` },
+      { label: "WD", sym: statSym("wd"), value: wdNow, cls: sb.wd.cls, statKey: "wd", tip: `Ward Defense: ${(s.wardParts ?? []).join(" ")}${wdNow !== s.wardDC ? ` and bonuses (${wdNow})` : ""}. Click for breakdown.` }
     ],
     vs: [["body", "Body DC"], ["mind", "Mind DC"], ["appeal", "Appeal DC"], ["instinct", "Inst. DC"]].map(([k, l]) => ({ label: l, value: vs[k], tip: `${TWOD12.attributes[k]} DC: 11 + your ${TWOD12.attributes[k]} (${sg(s.attributes?.[k] ?? 0)})${vsB[k] ? ` ${sg(vsB[k])} bonus` : ""}.` }))
   };
   const attrs = Object.entries(TWOD12.attributes).map(([key, label]) => ({ key, label, value: sg(s.attributes?.[key] ?? 0), vs: vs[key] }));   // v0.0.441: the tile's "Vs. N"
-  const speedNow = s.moveSpeed ?? s.speed ?? 0, speedRef = s.speed === undefined ? speedNow : applySpeedMods(a, s.speed, { baseOnly: true });
-  const steady = steadinessOf(a).total;
+  const speedNow = sb.speed.total, speedRef = sb.speed.baseRef;
+  const steady = sb.steady.total;
   const move = [
-    { label: "Speed", sym: statSym("speed"), value: speedNow, cls: cmp(speedNow, speedRef), tip: `Speed ${speedNow} (from your folk and class${speedNow !== speedRef ? `; base ${speedRef}` : ""}${s.exhausted ? `; Exhausted −${s.exhausted}` : ""})` },
+    { label: "Speed", sym: statSym("speed"), value: speedNow, cls: sb.speed.cls, statKey: "speed", tip: `Speed ${speedNow} (from your folk and class${speedNow !== speedRef ? `; base ${speedRef}` : ""}${s.exhausted ? `; Exhausted −${s.exhausted}` : ""}). Click for breakdown.` },
     { label: "Reach", sym: statSym("reach"), value: s.reach ?? 1, tip: "Reach: from your folk" },
     { label: "Size", sym: statSym("size"), value: `${SIZE_SHORT[s.size ?? 3] ?? ""} (${s.size ?? 3})`.trim() /* v0.0.456 (pack SHEETS-HUD's leftover): "Med. (3)" */, tip: `Size ${s.size ?? 3}: ${SIZE_NAMES[s.size ?? 3] ?? ""}` },
-    { label: "Steady", sym: statSym("steady"), value: steady, tip: `Steadiness ${steady}: reduces Forced Movement and Reposition against you (you can choose not to apply it)` }
+    { label: "Steady", sym: statSym("steady"), value: steady, cls: sb.steady.cls, statKey: "steady", tip: `Steadiness ${steady}: reduces Forced Movement and Reposition against you. Click for breakdown.` }
   ];
   const dcs = saveDCs({ weapon: s.weaponMod, power: s.powerMod, signature: s.signatureMod });
   const L = TWOD12.attributes;

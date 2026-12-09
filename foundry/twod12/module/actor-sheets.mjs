@@ -104,7 +104,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       changeLevel: CharacterSheet.changeLevel,
       toggleItem: CharacterSheet.toggleItem, whereMenu: CharacterSheet.whereMenu, qtyStep: CharacterSheet.qtyStep, browseItems: CharacterSheet.browseItems,   // v0.0.455 (group 4)   // v0.0.455 (group 3, Level B): the Level changes only through its window
       openFolk: CharacterSheet.openFolk,   // v0.0.244 (pack R): the Folk window (the Health line's high side is chosen in the class window at level 1, v0.0.245: no swap after that)
-      toggleCard: CharacterSheet.toggleCard, useVersion: CharacterSheet.useVersion, useStamp: CharacterSheet.useStamp, showInfo: CharacterSheet.showInfo, reloadFor: CharacterSheet.reloadFor, toggleBasic: CharacterSheet.toggleBasic,
+      toggleCard: CharacterSheet.toggleCard, useVersion: CharacterSheet.useVersion, useStamp: CharacterSheet.useStamp, showInfo: CharacterSheet.showInfo, statPop: CharacterSheet.statPop, reloadFor: CharacterSheet.reloadFor, toggleBasic: CharacterSheet.toggleBasic,
       toggleFeat: CharacterSheet.toggleFeat, foldAll: CharacterSheet.foldAll, newGear: CharacterSheet.newGear, reloadWeapon: CharacterSheet.reloadWeapon,
       setWhere: CharacterSheet.setWhere, toggleItemFold: CharacterSheet.toggleItemFold,
       // v0.0.289 (PACK SHEET): Down mode's buttons, the Upkeep tab's Recovery, the Build tab's Review and the class card's Choices
@@ -1451,6 +1451,33 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!html) return;
     await pickWith({ title: name, model: () => ({ name, sub, icon: "fa-shield-halved", stats: [], sections: [{ title: "", html: `<div class="cw-sub pw-text pw-info">${html}</div>` }], message: "", confirm: "Close" }), result: () => true });
   }
+  /** v0.0.724 (Option A): click-to-see breakdown popover for AD, WD, Speed, and Steadiness on the Actor Sheet. */
+  static async statPop(event, target) {
+    event?.stopPropagation?.();
+    const key = String(target?.dataset?.stat ?? "");
+    const host = this.element?.querySelector(".twod12.sheet.pcs.ps2") ?? this.element;
+    if (!key || !host) return;
+    const prev = host.querySelector(".twod12-sbpop");
+    const same = prev?.dataset?.stat === key;
+    prev?.remove();
+    if (same) return;
+    const { statBreakdowns, statBreakdownPopHtml } = await import("./statbreak.mjs");
+    const bd = statBreakdowns(this.actor)[key];
+    if (!bd) return;
+    const wrap = document.createElement("div");
+    wrap.innerHTML = statBreakdownPopHtml(bd);
+    const pop = wrap.firstElementChild;
+    pop.dataset.stat = key;
+    host.append(pop);
+    const r = target.getBoundingClientRect(), h = host.getBoundingClientRect();
+    pop.style.top = `${Math.round(r.bottom - h.top + 5)}px`;
+    pop.style.left = `${Math.round(Math.max(8, Math.min(r.left - h.left, h.width - pop.offsetWidth - 8)))}px`;
+    const close = () => { pop.remove(); document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", onKey, true); };
+    const away = e => { if (!pop.isConnected) return close(); if (!pop.contains(e.target) && !target.contains(e.target)) close(); };
+    const onKey = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", onKey, true);
+  }
   /** v0.0.297 (PACK ACTION-PREVIEW): a "Use · N AP" button of the open card: the row's Use with that Version chosen in the roll dialog. */
   static async useVersion(event, target) {
     event?.stopPropagation?.();
@@ -1648,7 +1675,7 @@ export class NpcSheet extends CharacterSheet {
   _groupLabels = ["Actions", "Features", "Items", "Basic"];
   _groupOf(i) {
     if (i.getFlag("twod12", "basic")) return "Basic";
-    if (i.getFlag("twod12", "weaponId")) return "Items";
+    if (i.getFlag("twod12", "weaponId") || i.getFlag("twod12", "armorId")) return "Items";
     return i.getFlag("twod12", "featureId") ? "Features" : "Actions";
   }
 

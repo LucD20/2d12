@@ -653,6 +653,72 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bgrid {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
+/* v0.0.724 (Option A): Modified stat colors (muted green above base, muted red below base) + click-to-see breakdown popover */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb {
+  cursor: pointer;
+  border-radius: var(--ui-radius-sm);
+  padding: 1px 5px;
+  border: 1px solid transparent;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb:hover {
+  border-color: var(--ui-gold);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-up {
+  border-color: color-mix(in srgb, var(--ui-t2-ink) 38%, transparent);
+  background: color-mix(in srgb, var(--ui-t2-ink) 10%, transparent);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-up b.big { color: var(--ui-t2-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-dn {
+  border-color: color-mix(in srgb, var(--ui-vig-ink) 40%, transparent);
+  background: color-mix(in srgb, var(--ui-vig-ink) 11%, transparent);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-dn b.big { color: var(--ui-vig-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop {
+  position: absolute;
+  z-index: 90;
+  min-width: 195px;
+  max-width: 260px;
+  padding: 8px 10px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-gold);
+  border-radius: var(--ui-radius-sm);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-bg) 75%, transparent);
+  color: var(--ui-ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 4px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid var(--ui-hairline);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-hd b { color: var(--ui-gold); font-size: 12px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-hd small { color: var(--ui-faint); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 1px 0;
+  color: var(--ui-mute);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-row .sb-v { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-row.up .sb-v { color: var(--ui-t2-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-row.dn .sb-v { color: var(--ui-vig-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-tot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--ui-border);
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-tot.up .sb-v { color: var(--ui-t2-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-tot.dn .sb-v { color: var(--ui-vig-ink); }
 @container (max-width: 440px) {
   .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

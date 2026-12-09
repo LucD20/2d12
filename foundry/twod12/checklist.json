@@ -17,6 +17,14 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "stat-breakdown-and-armor-audit",
+     "v": "v0.0.724",
+     "title": "Option A stat colors/breakdown popover, canonical Raised Shield & Armor Reactions",
+     "do": "On **Durgan (level 1)** (wearing **Gothic Harness** and wielding **Round Shield**), click Update Basic Actions, use **Raise Shield**, and click AD and Speed on both his sheet and Token HUD. Take off **Gothic Harness** and check **Steel Rebound**. Have an **Orc Warrior** hit **Durgan (level 1)** (with **Gothic Harness** worn) with a Melee Strike, and roll a Tier 1/2 Strike against **Sylwen (level 1)** (wearing **Buff Coat**).",
+     "expect": "**Raised Shield 1** appears as a real Effect (editable on click); AD shows **15** in muted green and Speed shows **3** in muted red on BOTH Sheet and Token HUD (no yellow); clicking either stat opens the breakdown popover (`Base: 14`, `Raised Shield: +1`, `Total: 15`; `Base: 4`, `Gothic Harness: −1`, `Total: 3`); unworn **Gothic Harness** fades **Steel Rebound**; **Steel Rebound** triggers on Melee Strike hits and **Slip Aside** triggers on Tier 1/2 Strikes with a clickable Evade 1 chip.",
+     "rev": 1
+    },
+    {
      "id": "gear-knives-armor-shields",
      "v": "v0.0.723",
      "title": "Armor, Shields, Basic Actions 5-col, Raise Shield, Noisy & Encounter Builder fixes",

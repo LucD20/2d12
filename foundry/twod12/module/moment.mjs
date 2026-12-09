@@ -61,7 +61,10 @@ export const MOMENTS = {
   // v0.0.684 (E7, the Scoundrel's Heckle: "The target would use a Round or Encounter Action (not a Reaction)"): an enemy within N would use an
   // Action (an Interrupt: actions.mjs useAction holds it after its AP are paid, before its roll). The Reaction's momentFreq lists the Frequencies
   // it answers (none: any); the held Action's targets go to the Reaction's use (heldTargets: an @Effect chip's vs:held)
-  wouldUse: { who: "enemy", use: true }
+  wouldUse: { who: "enemy", use: true },
+  // v0.0.724 (Armor pass audit): Armor Reactions triggered by Strike outcome on the wearer (Buff Coat: Slip Aside; Brigandine: Catch the Blade; Gothic Harness: Steel Rebound)
+  strikeTier12: { who: "self" },
+  meleeStrikeHit: { who: "self" }
 };
 /** Pure (v0.0.684, E7): does a Reaction that lists these Frequencies (momentFreq; empty: any) answer an Action of this one? */
 export const freqOk = (list, freq) => !(Array.isArray(list) && list.length) || list.includes(String(freq ?? ""));
@@ -1404,15 +1407,25 @@ export async function markedDownMoment(marker, fallen, { here = false } = {}) {
   const res = await openMoment({ kinds: ["markedDown"], subjects: [subject], source: null, only: "trigger", filter: keys, plain, lead: plain, base, key: `down:${subject.actor?.uuid ?? ""}` });   // v0.0.638: the Down's stack
   if (!(res?.used ?? []).some(u => u.ok)) { try { (await import("./mark.mjs")).clearMarkNudge(marker.uuid); } catch (e) { /* no canvas */ } }
 }
-/** A Strike was made (useAction, after its card): "a Strike is made against an ally". A Trigger: nothing waits. */
-export function strikeMoment(actor, targets) {
+/** A Strike was made (useAction, after its card): "a Strike is made against an ally" + Armor Reaction moments (strikeTier12, meleeStrikeHit). A Trigger: nothing waits. */
+export function strikeMoment(actor, targets, { melee = false, tiers = {} } = {}) {
   (async () => {
-    const subjects = [];
-    for (const t of targets ?? []) { let d = null; try { d = await fromUuid(t.uuid); } catch (e) { d = null; } const p = party(actorOf(d)); if (p && p.actor.uuid !== actor.uuid) subjects.push(p); }
+    const subjects = [], t12 = [], meleeHit = [];
+    for (const t of targets ?? []) {
+      let d = null; try { d = await fromUuid(t.uuid); } catch (e) { d = null; }
+      const p = party(actorOf(d));
+      if (!p || p.actor.uuid === actor.uuid) continue;
+      subjects.push(p);
+      const tr = Number(tiers[t.uuid] ?? tiers[p.actor.uuid] ?? 0);
+      if (tr === 1 || tr === 2) t12.push(p);
+      if (melee && (tr === 2 || tr === 3)) meleeHit.push(p);
+    }
     if (!subjects.length) return;
     const source = party(actor), plain = `<b>${nameOf(source)}</b> makes a Strike against <b>${subjects.map(nameOf).join(", ")}</b>`;
     const tf = faceOf(subjects[0]), base = { kind: "against", msgId: lastCardId(m => m.getFlag?.(F, "action")?.actorUuid === actor.uuid), label: "Strike", face: faceOf(source), target: subjects.length > 1 ? { ...tf, name: subjects.map(s => cleanName(s.token?.name ?? s.actor.name)).join(", ") } : tf };
     await openMoment({ kinds: ["strikeAgainst"], subjects, source, plain, lead: plain, base });
+    if (t12.length) await openMoment({ kinds: ["strikeTier12"], subjects: t12, source, plain, lead: plain, base });
+    if (meleeHit.length) await openMoment({ kinds: ["meleeStrikeHit"], subjects: meleeHit, source, plain, lead: plain, base });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
 /** v0.0.684 (E7, Heckle): an Action would be used (actions.mjs useAction, its AP paid, before its roll): the "would use an Action" Interrupts of

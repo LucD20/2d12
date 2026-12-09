@@ -102,7 +102,7 @@ export function versionData(c, v, resolve = s => s) {
   if (chip) { out.chipRoll = resolve([fxText(chip.vs), chip.btn].filter(Boolean).join(" ")); out.chipTiers = chip.tiers.map(t => resolve(fxText(t))); }
   if (v.requirements) out.requirements = stripLinks(v.requirements);   // v0.0.520 (the cleanup audit, B2-015): a Version's own Requirement (Crawl's 2 AP)
   // v0.0.409 (pack F2, Shield of Faith): replacements in the converted text (a button the book's words can't say: Provoked on the triggering creature)
-  for (const [a, b] of v.foundry?.sub ?? []) out.effects = out.effects.split(a).join(b);
+  for (const [a, b] of v.foundry?.sub ?? []) out.effects = out.effects.split(a).join(resolve(b));
   // v0.0.254 (Lucas): a card's inline Actions are written on its last Version's Foundry text (a link to the item and its line), so the sheet's preview shows them after "you gain the following Action:"
   if (c.inline?.length && v === (c.versions ?? [])[(c.versions ?? []).length - 1]) out.effects += " " + c.inline.map(a => resolve(`{{link:${a.name}|${a.name}}} \u2014 ${[a.cost, a.frequency, a.traits?.length ? `[${a.traits.join(", ")}]` : "", a.interrupt ? `Interrupt: ${a.interrupt}` : "", a.trigger ? `Trigger: ${a.trigger}` : "", a.target ? `Target: ${a.target}` : "", a.effects ? `Effects: ${convertEffects(stripBold(foundryLinks(a.effects)))}` : ""].filter(Boolean).join(" | ")}`)).join(" ");
   // the core rework B11 (Break Free): a book Version with only its Tier 1 and an Effects cell is "Tier 1" + "Tier 2 or 3" (cards.py's label): three tiers here
@@ -114,13 +114,15 @@ export function versionData(c, v, resolve = s => s) {
     if (v.tiers.length !== 3) throw new Error(`${c.name}: a Version needs three tiers`);
     v.tiers.forEach((cell, i) => {
       const [d, x] = splitTier(cell);
-      const dmg = isDamage(d) ? d : "", text = isDamage(d) ? x : cell.trim();
+      let dmg = isDamage(d) ? d : "", text = isDamage(d) ? x : cell.trim();
+      const addDM = text.match(/^add\s+(\d*)\[D\]\.?(?:\s*(.*))$/i);
+      if (addDM && dmg) { dmg = `${dmg} + ${addDM[1] || 1}[D]`; text = (addDM[2] ?? "").trim(); }
       const r = parseTierFull(tierTokens(dmg, weaponAction, i + 1));
       out[`t${i + 1}`] = r.insts;
       out[`x${i + 1}`] = resolve(fxText(text, appendOf(v, `x${i + 1}`)));
     });
   }
-  for (const [a, b] of v.foundry?.sub ?? []) for (const k of ["x1", "x2", "x3"]) if (out[k]) out[k] = out[k].split(a).join(b);
+  for (const [a, b] of v.foundry?.sub ?? []) for (const k of ["x1", "x2", "x3"]) if (out[k]) out[k] = out[k].split(a).join(resolve(b));
   // v0.0.334 (Lucas, Rebuke and Skirmish Shot): a Tier's Foundry text written in full (foundry.x1 / x2 / x3), as it is: no buttons made from it
   // (what it does runs by itself after the damage: the Version's foundry.after chain and its Effects by Tier)
   for (const n of [1, 2, 3]) if (typeof v.foundry?.[`x${n}`] === "string") out[`x${n}`] = resolve(v.foundry[`x${n}`]);

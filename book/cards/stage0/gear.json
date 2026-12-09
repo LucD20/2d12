@@ -304,8 +304,16 @@
     "momentSelf": true,
     "momentPool": "B",
     "momentSplit": "halve",
-    "automation": "silver",
-    "automationNote": "offered when a Strike would deal Vigor damage to you and halves the damage; Prone applied from the card chip."
+    "automation": "gold",
+    "automationNote": "offered when a Strike would deal Vigor damage to you, halves the damage, and provides a clickable self-Prone chip.",
+    "version": {
+     "sub": [
+      [
+       "Prone",
+       "@Condition[prone|self]{Prone}"
+      ]
+     ]
+    }
    }
   },
   {
@@ -330,8 +338,16 @@
     "img": "icons/svg/shield.svg",
     "moment": "strikeTier12",
     "momentSelf": true,
-    "automation": "silver",
-    "automationNote": "Evade 1 chip runs from the card."
+    "automation": "gold",
+    "automationNote": "offered when a Strike against you gets Tier 1 or Tier 2; Evade 1 chip runs from the card.",
+    "version": {
+     "sub": [
+      [
+       "@Book[Evade]{Evade} 1",
+       "@Move[evade|distance:1]{Evade 1}"
+      ]
+     ]
+    }
    }
   },
   {
@@ -357,8 +373,8 @@
     "moment": "meleeStrikeHit",
     "momentSelf": true,
     "momentTarget": "source",
-    "automation": "silver",
-    "automationNote": "Pressed 1 (1 round) chip runs from the card."
+    "automation": "gold",
+    "automationNote": "offered when a Melee Strike hits you (Tier 2 or 3); Pressed 1 (1 round) chip runs from the card."
    }
   },
   {
@@ -384,8 +400,8 @@
     "moment": "meleeStrikeHit",
     "momentSelf": true,
     "momentTarget": "source",
-    "automation": "silver",
-    "automationNote": "Push 1 and Winded 1 (1 round) chips run from the card."
+    "automation": "gold",
+    "automationNote": "offered when a Melee Strike hits you (Tier 2 or 3); Push 1 and Winded 1 (1 round) chips run from the card."
    }
   },
   {
@@ -429,8 +445,20 @@
    "foundry": {
     "img": "icons/svg/shield.svg",
     "noOffhandBane": true,
-    "automation": "silver",
-    "automationNote": "damage by Tier runs with no off-hand Bane; next Strike Boon (1 / 1 / 2) is applied by hand."
+    "automation": "gold",
+    "automationNote": "damage by Tier runs with no off-hand Bane; applies canonical Boss Punch (Boon) Effect (1 Boon on Tier 1/2, 2 Boons on Tier 3).",
+    "version": {
+     "sub": [
+      [
+       "gains 1 Boon.",
+       "@Effect[{{fx:Boss Punch (Boon)}}|who:targets|value:1]{gains 1 Boon}."
+      ],
+      [
+       "gains 2 Boons.",
+       "@Effect[{{fx:Boss Punch (Boon)}}|who:targets|value:2]{gains 2 Boons}."
+      ]
+     ]
+    }
    }
   },
   {

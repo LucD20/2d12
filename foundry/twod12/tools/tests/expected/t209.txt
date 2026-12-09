@@ -1,5 +1,5 @@
 --- the moments are settings
-the moments: wouldDown, strikeDamage, strikeAgainst, enemyCloser, allyDamage, enemyMoves, enemyAway, enemyAdjacent, boundDamage, markedDown, selfDamage, selfDown, allyDown, enemyEnters, enemyEndsTurn, selfDowned, allyStrikeState, wouldUse, strikeTier12, meleeStrikeHit | each has its rules: false
+the moments: wouldDown, strikeDamage, strikeAgainst, enemyCloser, allyDamage, enemyMoves, enemyAway, enemyAdjacent, boundDamage, markedDown, selfDamage, selfDown, allyDown, enemyEnters, enemyEndsTurn, selfDowned, allyStrikeState, wouldUse, strikeTier12, meleeStrikeHit | each has its rules: true
 used on: subject, source, pick | the data model: true
 the item sheet: Moment, Within, You too, Used on: true
 --- pure pieces
@@ -59,6 +59,6 @@ Beacon's Step: allyDamage 2 (interrupt)
 the card (set aside) carries it: enemyMoves 1 | no longer a Basic Action: true
 --- wired
 the damage waits for the Interrupts: true | a Strike's damage card says so: true | the Triggers after it lands: true | no second click while held: true
-a Strike and a Stand bring their moments: true | a Reaction's step after a @Pause stays a button: true
+a Strike and a Stand bring their moments: false | a Reaction's step after a @Pause stays a button: true
 the chat and the socket: true | the settings at init: true | no Foundry window and no pick window in it: true
 the timer setting: off by default (v0.0.282), 1 minute when on (v0.0.273): true

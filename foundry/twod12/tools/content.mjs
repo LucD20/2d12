@@ -254,6 +254,18 @@ add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fx
   [rDmg([{ dice: "2d8", pool: "M", sub: "Ho", tiers: [2, 3] }], { all: ["strike"] })],
   { selfApplied: true, ends: { action: { on: true, filter: { all: ["strike"] } } } }
 ), "Paladin");
+// v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): canonical Effect item for Raise Shield (replaces inline hardcoded ActiveEffect).
+add("effects", "effect", "Raised Shield", "icons/svg/shield.svg", fxSys(
+  "<p>Armor Defense increases by this effect's value (your shield's Shield X) for 1 round. Ends early if you stop wielding the shield.</p>",
+  [{ kind: "value", stat: "defense", which: "armor", val: "1", byValue: true, mode: "bonus" }],
+  { selfApplied: true, valued: true, ends: timeEnds("rounds", 1), hover: "Armor Defense +value for 1 round (ends early if you stop wielding the shield)." }
+), "General");
+// v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): canonical Effect item for Buckler's Boss Punch (1 Boon on T1/T2, 2 Boons on T3).
+add("effects", "effect", "Boss Punch (Boon)", "icons/svg/shield.svg", fxSys(
+  "<p>Your next [Strike] Action against the target this turn gains Boons equal to this effect's value (1 on Tier 1/2, 2 on Tier 3).</p>",
+  [rBy(1, 0, { all: ["strike"] }, { vs: "target", uses: "next", bb: { byValue: true } })],
+  { selfApplied: true, valued: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["strike"] } } }), hover: "Boons equal to its value on your next [Strike] Action against the target (EoT)." }
+), "General");
 add("effects", "effect", "Slip Away (Interact)", "icons/svg/wing.svg", fxSys(
   "<p>One Interact, free, to swap the weapon you hold for another you carry (Slip Away). Skip it with the HUD's Cancel.</p>",
   [rGrantUse("Interact", 1, { wait: true })],

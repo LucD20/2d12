@@ -29,5 +29,10 @@ export function registerArmorHooks() {
       if (raised.length) item.parent.deleteEmbeddedDocuments?.("ActiveEffect", raised);
     }
   });
+  Hooks.on("deleteItem", (item, options, userId) => {
+    if (userId !== game.user.id || !item.parent || item.type !== "weapon") return;
+    const raised = [...(item.parent.effects ?? [])].filter(e => e.getFlag?.(F, "raisedShield")?.weaponId === item.id).map(e => e.id);
+    if (raised.length) item.parent.deleteEmbeddedDocuments?.("ActiveEffect", raised);
+  });
 }
 export { F };

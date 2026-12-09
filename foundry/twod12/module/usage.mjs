@@ -83,6 +83,8 @@ export function isFaded(actor, item) {
   const lock = techniqueLock(actor, item);   // a Weapon Technique before 3 Mastery with its weapon (mastery.mjs)
   if (lock.locked) return { faded: true, why: `Locked: ${TECHNIQUE_AT} ${lock.group} Mastery unlocks it (now ${lock.value})` };
   if (techniqueState(actor, item) === "unwielded") return { faded: true, why: `Wield the ${actor.items.get(item.getFlag(F, "weaponId"))?.name ?? "weapon"} to use it` };
+  const armId = item?.getFlag?.(F, "armorId");
+  if (armId) { const arm = actor?.items?.get?.(armId); if (arm && !arm.system?.worn) return { faded: true, why: `Wear the ${arm.name} to use it` }; }
   if (item?.type === "action" && effectiveFrequency(item.system) === "daily" && (actor?.getFlag?.(F, "dailyUsed") ?? []).includes(item.id)) return { faded: true, why: "Used today: renews after a Sleep or a Rest" };
   const s = actor?.type && item?.type === "action" ? state(actor) : null;
   if (!s) return { faded: false, why: "" };

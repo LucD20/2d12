@@ -1,5 +1,5 @@
 // Speed changes from canonical `value` (`stat === "speed"`) rules: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
-import { rulesOfKind } from "./rulequery.mjs";
+import { rulesOfKind, shortName } from "./rulequery.mjs";
 import { bonusTotal, oldFormula } from "./fxrules.mjs";
 import { isExhaustedFx } from "./sleep.mjs";
 
@@ -10,6 +10,27 @@ export function evalSpeed(formula, speed) {
   const expr = src.replace(/\b(speed|walk|move)\b/g, `(${speed})`).replace(/\b(floor|ceil|round|min|max|abs)\(/g, "Math.$1(");
   if (!/^[0-9+\-*/().,Mathfloorceilroundminxabs]+$/.test(expr)) return null;
   try { const v = Function(`"use strict";return (${expr})`)(); return Number.isFinite(v) ? v : null; } catch (e) { return null; }
+}
+
+/** Named Speed modifiers active on `actor`, for Option A stat breakdown popovers: [{ name, delta, set }]. */
+export function speedModParts(actor, base, opts = {}) {
+  const base0 = Number(base) || 0, out = [], seen = new Set();
+  let hasExhSpeedRule = false;
+  for (const { rule: r, effect: e, value } of rulesOfKind(actor, "value", { baseOnly: opts.baseOnly })) {
+    if (r.stat !== "speed") continue;
+    const mode = r.mode === "set" ? "override" : "add";
+    const key = `${mode}|${String(r.val).replace(/\s+/g, "").toLowerCase()}|${r.byValue ? value : ""}|${r.min}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (isExhaustedFx(e)) hasExhSpeedRule = true;
+    const nm = shortName(e?.name ?? "Effect").replace(/\s*\(.*\)\s*$/, "");
+    const v = evalSpeed(r.val, base0);
+    if (v === null) continue;
+    if (mode === "override") out.push({ name: nm, set: Math.max(0, Math.ceil(v - 1e-9)) });
+    else { const d = Math.trunc(v * (r.byValue ? value : 1)); if (d) out.push({ name: nm, delta: d }); }
+  }
+  if (Number(opts.minus) > 0 && !hasExhSpeedRule) out.push({ name: "Exhausted", delta: -Number(opts.minus) });
+  return out;
 }
 
 /** The Speed after the actor's effects: increases first; then the lower of the Speed with its reductions (Exhausted, Strained: opts.minus) and the

@@ -288,7 +288,7 @@ export function surgePopHtml({ value = 0, log = [], canEdit = true } = {}) {
 /** Phase 5 Lean Left Identity Column: Portrait+Guard, Name, Surge badge, Vigor/Resolve bars, Framed AD/WD + BO/MI/AP/IN, Spd/Rch/Size/Stdy, Hands + Conditions footer. */
 function idHtml(m) {
   const d = Object.fromEntries((m.defs ?? []).filter(x => x.key).map(x => [x.key, x]));
-  const defCell = k => d[k] ? `<div class="h3-sc def${d[k].chg ? " chg" : ""}" aria-label="${esc(d[k].tip ?? d[k].word)}"><span class="k">${esc(d[k].word)}</span><b>${esc(d[k].value)}</b></div>` : "";
+  const defCell = k => d[k] ? `<button type="button" class="h3-sc def${d[k].cls ? ` is-${esc(d[k].cls)}` : ""}" data-hud="statpop" data-stat="${esc(k)}" aria-expanded="false" aria-label="${esc(d[k].tip ?? d[k].word)}"><span class="k">${esc(d[k].word)}</span><b>${esc(d[k].value)}</b></button>` : "";
   const attrBtn = x => `<button type="button" class="h3-sc at" data-hud="attr" data-key="${esc(x.data?.key ?? "")}" aria-label="${esc(`${x.word}: click a Check, Shift-click a Save`)}"><span class="k">${esc(x.label ?? x.word)}</span><b>${esc(x.value)}</b></button>`;
   const por = `<div class="hb-por" data-hud="sheet" data-tab="actions" aria-label="Open Sheet">${m.img ? `<img src="${esc(m.img)}" alt="">` : `<span>${esc((m.name ?? "?").slice(0, 2).toUpperCase())}</span>`}${n0(m.guard) > 0 ? `<span class="h3-guard" aria-label="Guard ${n0(m.guard)}">${n0(m.guard)}</span>` : ""}<button type="button" class="hb-fold" data-hud="fold" aria-label="Fold the HUD">&#9662;</button></div>`;
   const surgeHtml = m.surge ? (() => {
@@ -296,10 +296,10 @@ function idHtml(m) {
     return `<button type="button" class="h3-surge" data-hud="surgepop" aria-expanded="false" aria-label="${esc(`Surge ${n0(m.surge.value)}: click to edit and view history`)}"><span class="k">Surge</span><span class="v"><b>${n0(m.surge.value)}</b></span><span class="fx" aria-hidden="true"></span></button>`;
   })() : "";
   const metaHtml = m.meta ? `<div class="h3-meta">`
-    + `<div class="h3-mc${m.meta.speedChg ? " chg" : ""}" aria-label="${esc(m.meta.speedTip || `Speed ${m.meta.speed}`)}"><span class="k">Spd</span><b>${esc(m.meta.speed)}</b></div>`
+    + `<button type="button" class="h3-mc${m.meta.speedCls ? ` is-${esc(m.meta.speedCls)}` : ""}" data-hud="statpop" data-stat="speed" aria-expanded="false" aria-label="${esc(m.meta.speedTip || `Speed ${m.meta.speed}`)}"><span class="k">Spd</span><b>${esc(m.meta.speed)}</b></button>`
     + `<div class="h3-mc" aria-label="${esc(`Reach ${m.meta.reach}`)}"><span class="k">Rch</span><b>${esc(m.meta.reach)}</b></div>`
     + `<div class="h3-mc" aria-label="${esc(`Size: ${m.meta.sizeName} (${m.meta.sizeNum})`)}"><span class="k">Size</span><b>${esc(m.meta.sizeShort)}</b></div>`
-    + `<div class="h3-mc${m.meta.steadinessChg ? " chg" : ""}" aria-label="${esc(`Steadiness ${m.meta.steadiness}`)}"><span class="k">Stdy</span><b>${esc(m.meta.steadiness)}</b></div>`
+    + `<button type="button" class="h3-mc${m.meta.steadinessCls ? ` is-${esc(m.meta.steadinessCls)}` : ""}" data-hud="statpop" data-stat="steady" aria-expanded="false" aria-label="${esc(`Steadiness ${m.meta.steadiness}`)}"><span class="k">Stdy</span><b>${esc(m.meta.steadiness)}</b></button>`
     + `</div>` : "";
   const tiles = m.right?.tiles ?? [];
   const handsHtml = tiles.length

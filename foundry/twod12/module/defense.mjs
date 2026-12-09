@@ -44,7 +44,8 @@ export function defenseBonus(actor, kind, tags, opts = {}) {
     if (r.stat !== "defense") continue;
     if (r.which !== kind && r.which !== "all") continue;
     if (r.tags?.length && !r.tags.every(t => tags?.has?.(t))) continue;
-    const bonus = Math.trunc(Number(evalFormula(r.val, { origin: refValues(originOf(e) ?? actor), target: refValues(actor) }).value) || 0);
+    const mult = r.byValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
+    const bonus = Math.trunc(Number(evalFormula(r.val, { origin: refValues(originOf(e) ?? actor), target: refValues(actor) }).value) || 0) * mult;
     if (!bonus) continue;
     found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus, inc: r.mode === "inc", bb: r.mode === "bonus" ? (r.name || "") : "" });
   }
@@ -63,17 +64,18 @@ export function defenseBonus(actor, kind, tags, opts = {}) {
  * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus canonical `value` (`which === "steadiness"`) rules and legacy Feature defenses.
  * Bloodied lowers it by 1 (can go below 0). Returns { base, total, parts }.
  */
-export function steadinessOf(actor) {
+export function steadinessOf(actor, opts = {}) {
   const base = Math.max(0, Number(actor?.system?.steadiness) || 0), found = [];
   for (const f of actor?.itemTypes?.feature ?? []) for (const d of f.system.defenses ?? []) if (d.attr === "steadiness") found.push({ name: f.name, bonus: Number(d.bonus) || 0 });
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "value")) {
+  for (const { rule: r, effect: e } of rulesOfKind(actor, "value", { baseOnly: opts.baseOnly })) {
     if (r.stat !== "defense" || r.which !== "steadiness") continue;
-    const bonus = Math.trunc(Number(evalFormula(r.val, { origin: refValues(originOf(e) ?? actor), target: refValues(actor) }).value) || 0);
+    const mult = r.byValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
+    const bonus = Math.trunc(Number(evalFormula(r.val, { origin: refValues(originOf(e) ?? actor), target: refValues(actor) }).value) || 0) * mult;
     if (bonus) found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus });
   }
   const best = found.filter(x => x.bonus > 0).sort((a, b) => b.bonus - a.bonus)[0], worst = found.filter(x => x.bonus < 0).sort((a, b) => a.bonus - b.bonus)[0];
   const parts = [best, worst].filter(Boolean);
-  if (actor?.system?.bloodied) parts.push({ name: "Bloodied", bonus: -1 });
+  if (!opts.baseOnly && actor?.system?.bloodied) parts.push({ name: "Bloodied", bonus: -1 });
   const sum = base + parts.reduce((s, p) => s + p.bonus, 0);
   return { base, total: actor?.system?.bloodied ? sum : Math.max(0, sum), parts };
 }

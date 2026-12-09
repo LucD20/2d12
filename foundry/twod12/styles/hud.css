@@ -568,7 +568,75 @@
   color: var(--ui-ink);
   font-variant-numeric: tabular-nums;
 }
-.twod12-hud .h3-mc.chg b { color: var(--ui-warn-ink); }
+/* v0.0.724 (Option A): Muted green above base, muted red below base (replaces yellow .chg) + click-to-see breakdown popover */
+.twod12-hud button.h3-mc,
+.twod12-hud button.h3-sc.def {
+  cursor: pointer;
+  margin: 0;
+  box-shadow: none;
+  min-height: 0;
+}
+.twod12-hud button.h3-mc:hover,
+.twod12-hud button.h3-sc.def:hover { border-color: var(--ui-gold); }
+.twod12-hud .h3-mc.is-up,
+.twod12-hud .h3-sc.def.is-up {
+  border-color: color-mix(in srgb, var(--ui-t2-ink) 40%, transparent);
+  background: color-mix(in srgb, var(--ui-t2-ink) 12%, var(--ui-bg));
+}
+.twod12-hud .h3-mc.is-up b,
+.twod12-hud .h3-sc.def.is-up b { color: var(--ui-t2-ink); }
+.twod12-hud .h3-mc.is-dn,
+.twod12-hud .h3-sc.def.is-dn {
+  border-color: color-mix(in srgb, var(--ui-vig-ink) 42%, transparent);
+  background: color-mix(in srgb, var(--ui-vig-ink) 13%, var(--ui-bg));
+}
+.twod12-hud .h3-mc.is-dn b,
+.twod12-hud .h3-sc.def.is-dn b { color: var(--ui-vig-ink); }
+.twod12-hud .twod12-sbpop {
+  position: absolute;
+  z-index: 95;
+  min-width: 195px;
+  max-width: 260px;
+  padding: 8px 10px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-gold);
+  border-radius: var(--ui-radius-sm);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-bg) 75%, transparent);
+  color: var(--ui-ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.twod12-hud .twod12-sbpop .sb-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 4px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid var(--ui-hairline);
+}
+.twod12-hud .twod12-sbpop .sb-hd b { color: var(--ui-gold); font-size: 12px; }
+.twod12-hud .twod12-sbpop .sb-hd small { color: var(--ui-faint); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+.twod12-hud .twod12-sbpop .sb-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 1px 0;
+  color: var(--ui-mute);
+}
+.twod12-hud .twod12-sbpop .sb-row .sb-v { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
+.twod12-hud .twod12-sbpop .sb-row.up .sb-v { color: var(--ui-t2-ink); }
+.twod12-hud .twod12-sbpop .sb-row.dn .sb-v { color: var(--ui-vig-ink); }
+.twod12-hud .twod12-sbpop .sb-tot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--ui-border);
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.twod12-hud .twod12-sbpop .sb-tot.up .sb-v { color: var(--ui-t2-ink); }
+.twod12-hud .twod12-sbpop .sb-tot.dn .sb-v { color: var(--ui-vig-ink); }
 
 /* Left Footer: 1-box (2H) or 2-box (1H + Off) Hands + Conditions Popover Button (fixed height for PC/NPC parity) */
 .twod12-hud .h3-foot {

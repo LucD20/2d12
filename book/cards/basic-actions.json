@@ -182,9 +182,10 @@
       "target": "You",
       "requirement": "You are wielding a weapon with the [[Shield (property)|Shield]] property.",
       "versions": [
-        { "ap": 1, "effects": "Your Armor Defense increases by your shield's Shield value for 1 round. This bonus ends early if you stop wielding the shield." }
+        { "ap": 1, "effects": "Your Armor Defense increases by your shield's Shield value for 1 round. This bonus ends early if you stop wielding the shield.",
+          "foundry": { "fx": { "all": [{ "uuid": "{{fx:Raised Shield}}", "mode": "conditional" }] } } }
       ],
-      "foundry": { "basic": "raiseShield", "automation": "bronze", "img": "icons/svg/shield.svg" }
+      "foundry": { "basic": "raiseShield", "automation": "gold", "img": "icons/svg/shield.svg", "automationNote": "applies the canonical Raised Shield Effect (+Shield X AD for 1 round, ends early if unwielded) and records Shield Mastery." }
     },
     {
       "name": "Regrip",

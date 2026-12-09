@@ -578,7 +578,7 @@ Hooks.on("updateActor", (actor, changes, options, userId) => {
 // Removing a weapon or feature also removes the actions it granted.
 Hooks.on("deleteItem", (item, options, userId) => {
   if (userId !== game.user.id || !item.parent) return;
-  const key = item.type === "weapon" ? "weaponId" : (item.type === "feature" ? "featureId" : (item.type === "talent" ? "talentId" : null));
+  const key = item.type === "weapon" ? "weaponId" : (item.type === "armor" ? "armorId" : (item.type === "feature" ? "featureId" : (item.type === "talent" ? "talentId" : null)));
   if (!key) return;
   const ids = item.parent.items.filter(i => i.getFlag("twod12", key) === item.id).map(i => i.id);
   if (ids.length) item.parent.deleteEmbeddedDocuments("Item", ids);

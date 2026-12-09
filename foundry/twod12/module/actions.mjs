@@ -568,6 +568,8 @@ export async function useAction(actor, item, opts = {}) {
   if (lock.locked && warnOnly(`${item.name} is locked: ${TECHNIQUE_AT} ${lock.group} Mastery unlocks it (${actor.name} has ${lock.value}).`)) return;
   // v0.0.213 (Lucas): a Weapon Technique is used only with its own weapon, in hand (a Favorite or a macro can still call it).
   if (techniqueState(actor, item) === "unwielded" && refuse(`${item.name} is ${actor.items.get(item.getFlag("twod12", "weaponId"))?.name ?? "its weapon"}'s Weapon Technique: wield it first.`)) return;
+  const linkedArmor = item.getFlag("twod12", "armorId") ? actor.items.get(item.getFlag("twod12", "armorId")) : null;
+  if (linkedArmor && !linkedArmor.system?.worn && refuse(`${item.name} is ${linkedArmor.name}'s Armor Reaction: wear it first.`)) return;
   // A Split Action has two modes: choose one (Weapon needs a weapon, Power doesn't), then it is used as an Action of that mode (split.mjs).
   if (item.system.traits?.has?.("split") && !opts.splitMode) {
     const modes = splitModes(item);
@@ -1978,7 +1980,7 @@ export async function useAction(actor, item, opts = {}) {
     const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "lowPosture") || e.statuses?.has?.("prone")).map(e => e.id);
     if (prone.length) await deleteEffects(actor, prone);
   }
-  // v0.0.721 (Shields pass): Raise Shield increases AD by the wielded shield's Shield X value for 1 round (ends early if unwielded) and counts toward Mastery.
+  // v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): Raise Shield applies its canonical Effect item (version.fx.all[0]) with value = Shield X via createEffect (no hardcoded inline ActiveEffect).
   if (basicKey === "raiseShield") {
     const shieldW = (weapon && hasProp(weapon, "shield") ? weapon : null) ?? (actor.itemTypes?.weapon ?? []).find(w => w.system?.wielded && hasProp(w, "shield"));
     const sval = Math.max(1, Number(shieldW?.system?.shieldValue) || 1);
@@ -1987,26 +1989,14 @@ export async function useAction(actor, item, opts = {}) {
     } else {
       const old = [...(actor.effects ?? [])].filter(e => e.getFlag?.("twod12", "raisedShield")).map(e => e.id);
       if (old.length) await deleteEffects(actor, old);
-      const { originInfo } = await import("./effects.mjs");
-      const ori = originInfo(actor.uuid);
-      const dur = { type: "rounds", rounds: 1 };
-      const rules = [{ kind: "value", stat: "defense", which: "armor", val: String(sval), mode: "bonus", name: "" }];
-      const ends = { time: { on: true, mode: "rounds", rounds: 1 } };
-      await actor.createEmbeddedDocuments("ActiveEffect", [{
-        name: `Raised Shield (+${sval} AD)`,
-        img: shieldW.img || "icons/svg/shield.svg",
-        origin: actor.uuid,
-        showIcon: 2,
-        flags: { twod12: {
-          raisedShield: { weaponId: shieldW.id, value: sval },
-          duration: dur, remaining: 1,
-          originSlot: ori.slot ?? null, originCombatantId: ori.combatantId ?? "",
-          anchorSlot: ori.anchorSlot ?? null, anchorCombatantId: ori.anchorCombatantId ?? "",
-          appliedRound: ori.round ?? null, appliedTurn: ori.turn ?? null,
-          rules, ends,
-          hover: `Armor Defense +${sval} for 1 round (ends early if you stop wielding ${shieldW.name}).`
-        } }
-      }]);
+      const { createEffect, originInfo } = await import("./effects.mjs");
+      const fxUuid = version?.fx?.all?.[0]?.uuid ?? "";
+      const fxItem = fxUuid ? await fromUuid(fxUuid).catch(() => null) : null;
+      if (fxItem) {
+        await createEffect(actor, fxItem, { ...originInfo(actor.uuid), srcName: item.name }, { value: sval }, { raisedShield: { weaponId: shieldW.id, value: sval } });
+      } else {
+        ui.notifications.warn(`Raise Shield's Effect item (${fxUuid || "none"}) was not found. Click Update Basic Actions on the sheet.`);
+      }
       try { const { masteryAfterRoll } = await import("./mastery.mjs"); await masteryAfterRoll(actor, shieldW, true); } catch (e) { /* no mastery hook */ }
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield", `<b>${esc(actor.name)}</b> raises <b>${esc(shieldW.name)}</b>: <b>+${sval} Armor Defense</b> for 1 round.`, "fxm") });
     }
@@ -2027,10 +2017,15 @@ export async function useAction(actor, item, opts = {}) {
   const gg = opts.grant?.grant, halves = gg && ((gg.does === "half" && halfHits(gg.on, tier ?? 0, !!chk?.crit)) || (gg.does2 === "half" && halfHits(gg.on2, tier ?? 0, !!chk?.crit)));   // v0.0.266: either line
   if (halves && targets[0]?.uuid) { try { await setHalfHint(targets[0].uuid, { source: String(opts.grant.effect?.name ?? item.name).replace(/\s*\(.*\)\s*$/, ""), by: actor.name }); } catch (e) { console.warn("twod12 | half hint", e); } }
   opts.onUsed?.({ targets });
-  // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally" (a Trigger: offered after its card), "an enemy stands up"
+  // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally" + Armor Reaction moments (strikeTier12, meleeStrikeHit), "an enemy stands up"
   try {
     const M = await import("./moment.mjs");
-    if (useTraits.has("strike") && targets.length && rollsAtOthers) M.strikeMoment(actor, targets);
+    if (useTraits.has("strike") && targets.length && rollsAtOthers) {
+      const tiers = {};
+      if (mres) for (const r of mres) tiers[r.uuid] = Number(r.chk?.tier) || 0;
+      else if (targets[0]?.uuid) tiers[targets[0].uuid] = Number(tier) || 0;
+      M.strikeMoment(actor, targets, { melee: useTraits.has("melee"), tiers });
+    }
     if (basicKey === "stand" && selfToken?.document) M.moveMoment(selfToken.document, null, null, { stand: true });
   } catch (e) { console.warn("twod12 | Reactions", e); }
   // v0.0.513 (the Hide package; book, Chapter 3, Hiding): an Action that isn't [Subtle] ends Hide against every creature once it is resolved

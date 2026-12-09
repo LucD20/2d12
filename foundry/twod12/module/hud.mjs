@@ -259,10 +259,13 @@ async function barModel(actor, token = null) {
   const cols = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : colsOf(act, { grouped: true });
   // the identity column
   const sg = v => (Number(v) > 0 ? `+${Number(v)}` : Number(v) < 0 ? `−${-Number(v)}` : "0");
-  const speed = nn(s.moveSpeed ?? s.speed), base = nn(s.speed);
+  const { statBreakdowns } = await import("./statbreak.mjs");
+  const sb = statBreakdowns(actor);
+  const speed = sb.speed.total, base = sb.speed.baseRef;
   const defs = [
-    { key: "ad", word: "AD", label: "AD", value: nn(s.armorDC ?? 11), tip: "Armor Defense" }, { key: "wd", word: "WD", label: "WD", value: nn(s.wardDC ?? 11), tip: "Ward Defense" },
-    { key: "speed", word: "Speed", label: "Spd", value: speed, tip: speed !== base ? `Speed ${speed} (base ${base}${s.exhausted ? `; Exhausted ${s.exhausted}` : ""})` : "Speed", chg: speed !== base },
+    { key: "ad", word: "AD", label: "AD", value: sb.ad.total, cls: sb.ad.cls, tip: `Armor Defense ${sb.ad.total}: click for breakdown` },
+    { key: "wd", word: "WD", label: "WD", value: sb.wd.total, cls: sb.wd.cls, tip: `Ward Defense ${sb.wd.total}: click for breakdown` },
+    { key: "speed", word: "Speed", label: "Spd", value: speed, cls: sb.speed.cls, tip: speed !== base ? `Speed ${speed} (base ${base}${s.exhausted ? `; Exhausted ${s.exhausted}` : ""}): click for breakdown` : "Speed: click for breakdown" },
     // v0.0.418 (Lucas, playtest 5, D2): both Modifiers ("Weapon +2 · Power +1"; it showed only the Weapon one)
     { key: "weapon", word: "Arms", label: npc ? "Atk" : "Arm", value: sg(s.weaponMod ?? 0), tip: "Arms Modifier" }, { key: "power", word: "Power", label: "Pow", value: sg(s.powerMod ?? 0), tip: "Power Modifier" }, { gap: true },
     ...HUD_SAVES.map(([key, label, short]) => ({ word: label, label: short, value: sg(s.attributes?.[key] ?? 0), tip: `${label}: click a Check, Shift-click a Save`, hud: "attr", data: { key } }))
@@ -273,13 +276,11 @@ async function barModel(actor, token = null) {
   const SIZE_SHORT = { 1: "T", 2: "S", 3: "M", 4: "L", 5: "H", 6: "G", 7: "C" };
   const SIZE_NAME = { 1: "Tiny", 2: "Small", 3: "Medium", 4: "Large", 5: "Huge", 6: "Gargantuan", 7: "Colossal" };
   const sizeNum = Number(s.size) || 3;
-  let steady = Math.max(0, Number(s.steadiness) || 0), steadyBase = steady;
-  try { const { steadinessOf } = await import("./defense.mjs"); steady = steadinessOf(actor).total; } catch (e) { /* keep base */ }
   const meta = {
-    speed, speedChg: speed !== base, speedTip: speed !== base ? `Speed ${speed} (base ${base}${s.exhausted ? `; Exhausted ${s.exhausted}` : ""})` : `Speed ${speed}`,
+    speed, speedCls: sb.speed.cls, speedTip: speed !== base ? `Speed ${speed} (base ${base}${s.exhausted ? `; Exhausted ${s.exhausted}` : ""}): click for breakdown` : `Speed ${speed}: click for breakdown`,
     reach: Math.max(1, Number(s.reach ?? s.reachBase) || 1),
     sizeNum, sizeShort: SIZE_SHORT[sizeNum] ?? String(sizeNum), sizeName: SIZE_NAME[sizeNum] ?? `Size ${sizeNum}`,
-    steadiness: steady, steadinessChg: steady !== steadyBase
+    steadiness: sb.steady.total, steadinessCls: sb.steady.cls
   };
   const hands = actor.itemTypes.weapon?.length ? await handsOf(actor) : null;
   const conds = condsOf(actor, durationText);
@@ -772,7 +773,8 @@ if (typeof window !== "undefined") window.addEventListener?.("resize", () => { c
 
 /* ------------------------------------------------------------------ panels, the card, the menu */
 function closePop({ keepOpen = false, except = null } = {}) {
-  root?.querySelectorAll(".hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop").forEach(x => { if (x !== except) x.remove(); });
+  root?.querySelectorAll(".hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop, .twod12-sbpop").forEach(x => { if (x !== except) x.remove(); });
+  root?.querySelectorAll("[data-hud='statpop'][aria-expanded='true']").forEach(x => x.setAttribute("aria-expanded", "false"));
   root?.querySelectorAll(".h3-cmore[aria-expanded='true'], .h3-surge[aria-expanded='true']").forEach(x => x.setAttribute("aria-expanded", "false"));
   st.card?.remove(); st.card = null;
   // v0.0.382 (Lucas: "the button is still colored, so I have to click twice"): a closed panel's category is not lit any more
@@ -867,6 +869,28 @@ async function openCondPop(actor, btn) {
   btn.setAttribute("aria-expanded", "true");
   const r = btn.getBoundingClientRect(), h = root.getBoundingClientRect();
   pop.style.bottom = `${Math.round(h.bottom - r.top + 4)}px`;
+  pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
+  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
+  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
+  document.addEventListener("pointerdown", away, true);
+  pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
+}
+/** v0.0.724 (Option A): upward click-to-see breakdown popover for AD, WD, Speed, and Steadiness on the Token HUD. */
+async function openStatPop(actor, btn) {
+  const already = btn.getAttribute("aria-expanded") === "true";
+  closePop({ keepOpen: true });
+  if (already) return;
+  const key = String(btn.dataset.stat ?? "");
+  const { statBreakdowns, statBreakdownPopHtml } = await import("./statbreak.mjs");
+  const bd = statBreakdowns(actor)[key];
+  if (!bd) return;
+  const wrap = document.createElement("div");
+  wrap.innerHTML = statBreakdownPopHtml(bd);
+  const pop = wrap.firstElementChild;
+  root.append(pop);
+  btn.setAttribute("aria-expanded", "true");
+  const r = btn.getBoundingClientRect(), h = root.getBoundingClientRect();
+  pop.style.bottom = `${Math.round(h.bottom - r.top + 6)}px`;
   pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
   const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
   const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
@@ -1003,6 +1027,7 @@ async function onClick(ev) {
   if (kind === "more") return openPanel("more", st.moreIds ?? []);
   if (kind === "condpop") return openCondPop(actor, b);
   if (kind === "surgepop") return openSurgePop(actor, b);
+  if (kind === "statpop") return openStatPop(actor, b);
   if (kind === "openitem" && b.dataset.uuid) { try { const doc = await fromUuid(b.dataset.uuid); doc?.sheet?.render(true); } catch (e) { /* gone */ } return; }
   if (kind === "hands") return b.dataset.hand ? handMenu(actor, b) : openPanel("hands");   // v0.0.444 (group 2): the menu above the tile
   if (kind === "steel") { const basic = actor.itemTypes.action.find(i => /steel yourself/i.test(i.name)); if (basic) return use(actor, basic, Math.min(...(basic.system.versions ?? [{ ap: 2 }]).map(v => Number(v.ap) || 0)), ev.shiftKey); return ui.notifications.info("No Steel Yourself on this sheet."); }

@@ -27,6 +27,10 @@ Expect: The pasted report has the failed test with a Debug Snapshot attached und
 
 ## Characters and sheets
 
+### stat-breakdown-and-armor-audit · v0.0.724 · Option A stat colors/breakdown popover, canonical Raised Shield & Armor Reactions
+Do: On **Durgan (level 1)** (wearing **Gothic Harness** and wielding **Round Shield**), click Update Basic Actions, use **Raise Shield**, and click AD and Speed on both his sheet and Token HUD. Take off **Gothic Harness** and check **Steel Rebound**. Have an **Orc Warrior** hit **Durgan (level 1)** (with **Gothic Harness** worn) with a Melee Strike, and roll a Tier 1/2 Strike against **Sylwen (level 1)** (wearing **Buff Coat**).
+Expect: **Raised Shield 1** appears as a real Effect (editable on click); AD shows **15** in muted green and Speed shows **3** in muted red on BOTH Sheet and Token HUD (no yellow); clicking either stat opens the breakdown popover (`Base: 14`, `Raised Shield: +1`, `Total: 15`; `Base: 4`, `Gothic Harness: −1`, `Total: 3`); unworn **Gothic Harness** fades **Steel Rebound**; **Steel Rebound** triggers on Melee Strike hits and **Slip Aside** triggers on Tier 1/2 Strikes with a clickable Evade 1 chip.
+
 ### gear-knives-armor-shields · v0.0.723 · Armor, Shields, Basic Actions 5-col, Raise Shield, Noisy & Encounter Builder fixes
 Rev: 3
 Do: Import fresh **Durgan (level 1)** from Player Characters. Check his AD, his Build tab, and his Basic Actions grid. Use **Demoralize** on an **Orc Warrior**, then roll a Stealth check. Drop a **Round Shield** on **Durgan (level 1)**, wield it with his **Arming Sword**, and open/use **Raise Shield** (then unwield it). Damage a **Goblin Sneak** to 0 HP. Open the Encounter Builder (4 PCs) and add 1 Elite + 2 Standards (Deadly).
