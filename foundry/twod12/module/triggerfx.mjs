@@ -109,13 +109,22 @@ function ensureLayers() {
     document.body.appendChild(feed);
   }
   try {
-    const sit = document.querySelector(".twod12-hud:not([hidden]) .h3-sit") ?? document.querySelector(".twod12-hud:not([hidden])");
+    // v0.0.725 (Lucas on v0.0.724: "overlapping with the token hud. It needs to be aligned with the top of the hud, with a small margin, right
+    // margin aligned with the situational tab"): the bottom edge sits a small margin above the HUD's highest visible part (any zone, not only the
+    // Situational one), the right edge on the Situational zone's right edge
+    const hud = document.querySelector(".twod12-hud:not([hidden])");
+    const sit = hud?.querySelector(".h3-sit") ?? hud;
     const r = sit?.getBoundingClientRect?.();
     if (r && r.width > 0 && r.height > 0) {
+      let top = r.top;
+      for (const el of hud.querySelectorAll(":scope, :scope > *, .h3-wrap > *")) {
+        const b = el.getBoundingClientRect?.();
+        if (b && b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== "hidden") top = Math.min(top, b.top);
+      }
       feed.style.left = "auto";
       feed.style.top = "auto";
       feed.style.right = `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;
-      feed.style.bottom = `${Math.max(12, Math.round(window.innerHeight - r.top + 10))}px`;
+      feed.style.bottom = `${Math.max(12, Math.round(window.innerHeight - top + 8))}px`;
     }
   } catch (e) { /* headless */ }
   let fx = document.getElementById("twod12-trig-fx");

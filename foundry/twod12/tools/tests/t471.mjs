@@ -27,7 +27,7 @@ console.log("deleteEffects used:", sl.includes("await deleteEffects(actor, [fx.i
 console.log("--- D1: trigger callouts above Situational HUD");
 const ov = src("styles/overlays.css"), tf = src("module/triggerfx.mjs");
 console.log("css bottom/column-reverse:", ov.includes("bottom: 184px;") && ov.includes("flex-direction: column-reverse;"),
-  "| aligns to .h3-sit:", tf.includes('.twod12-hud:not([hidden]) .h3-sit'));
+  "| aligns to .h3-sit:", tf.includes('hud?.querySelector(".h3-sit")'), "| above the HUD's top (v0.0.725):", tf.includes("top = Math.min(top, b.top)"));
 
 console.log("--- D2: Demoralize immunity pill in HUD targetGlance");
 const hd = src("module/hud.mjs");

@@ -1,7 +1,7 @@
 --- 1. Canonical 10-kind taxonomy & 4 menu groups
 groups: Rolls & Combat (act,value,ap) | Triggers & Grants (moment,grant,modact) | Limits & Senses (limit,sense) | World & Core (aura,core)
 canonical count: 10 | all non-legacy: true
-core behaviors: heldInReach, forcedMoveLock, lowPosture, cornerPeek, hazardRescue, exhaustedSleep
+core behaviors: heldInReach, forcedMoveLock, lowPosture, cornerPeek, exhaustedSleep
 --- 2. Shared 'When it works' gate & ruleActive()
 hasGate: true | default hasGate: false | summary: Esc 2+ · while Bloodied · vs Strained · moved since Strike · has Hindered · not Prone
 all pass: true | low esc: false | not bloodied: false | target not strained: false | no move: false | missing cond: false | forbidden cond: false

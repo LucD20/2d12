@@ -58,41 +58,6 @@
   position: static;
   margin: 0;
 }
-/* v0.0.718 (E1 Option A): Persistent Momentum pill above HUD right edge (in & out of combat) */
-.twod12-hud .hud-mom {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 6px);
-  z-index: 62;
-  pointer-events: auto;
-}
-.twod12-hud .hud-mom-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 9px;
-  border-radius: var(--ui-radius-sm);
-  background: color-mix(in srgb, var(--ui-panel) 88%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid var(--ui-rule-gold);
-  color: var(--ui-gold);
-  font: 700 11.5px/1.2 var(--ui-font-body);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--ui-bg) 55%, transparent);
-  user-select: none;
-}
-.twod12-hud .hud-mom-pill.gm { cursor: pointer; }
-.twod12-hud .hud-mom-pill.gm:hover { background: var(--ui-panel-2); }
-.twod12-hud .hud-mom-dots { display: inline-flex; gap: 3px; align-items: center; }
-.twod12-hud .hud-mom-dots i {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 1px solid var(--ui-rule-gold);
-  background: transparent;
-}
-.twod12-hud .hud-mom-dots i.on { background: var(--ui-gold); }
 /* Permanent docked Situational pane when no token is selected (no floating window over the map) */
 .twod12-hud .hud-ask {
   display: none;

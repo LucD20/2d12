@@ -1,6 +1,6 @@
 --- E1 Option A: carousel bookend card & HUD Momentum pill
 no .tc-head bar: true | .tp-bookend card: true | Next on active card: true
-HUD Momentum pill: true
+HUD Momentum pill removed (v0.0.725): true
 --- E2 Option A: impactfx audio removed & rollaudio crisp damage ticks
 impactfx sounds silenced: true
 rollaudio dmgTick/dmgExplode/dmgTotal: true

@@ -31,7 +31,7 @@ function apRuleAmount(actor, r, val) {
   const n = Math.trunc(Number(evalFormula(r.amount, { origin: refValues(actor), target: refValues(actor) }).value) || 0);
   return r.byValue ? n * val : n;
 }
-/** Slowed: highest negative `ap` (`regain`) penalty across active effects/passives, plus any additive Slowed (e.g. Imperiled's Slowed 1). */
+/** Slowed: highest negative `ap` (`regain`) penalty across active effects/passives, plus any additive Slowed. v0.0.725: Imperiled no longer adds Slowed 1. */
 export function slowedOf(actor, combatant = null) {
   let maxNeg = 0, extra = 0;
   const apRules = rulesOfKind(actor, "ap").filter(x => x.rule.mode === "regain");
@@ -43,9 +43,6 @@ export function slowedOf(actor, combatant = null) {
     }
   }
   if (!apRules.length) maxNeg = conditionValue(actor, "slowed");
-  const round = combatant?.combat?.round ?? globalThis.game?.combat?.round;
-  const imperiledThisTurn = !!(combatant && round != null && combatant.getFlag?.(F, "imperiledTurn") === `${round}:${combatant.id}`);
-  if (actor?.statuses?.has?.("imperiled") || imperiledThisTurn) extra += 1;
   return maxNeg + extra;
 }
 /** Quickened: highest positive `ap` (`turnStart`) bonus across active effects/passives. */
@@ -78,16 +75,6 @@ export const rapAtRegain = c => rapMaxOf(c);
 /** Pure: how a Reaction's cost is paid: the Reaction Point first, then AP (kept from the turn, or the turn's own). { fromRap, fromAp } */
 export { payReaction };   // v0.0.297: the one AP rule lives in sheetmodel.mjs (pure), with versionCant
 
-/** Imperiled (`core: "hazardRescue"`) ends at the start of the creature's turn: it gets back to safety, to a legal square next to the hazard. */
-export async function climbUp(c) {
-  const a = c?.actor;
-  const ids = (a?.effects ?? []).filter(e => !e.disabled && (effectRules(e).some(r => r.kind === "core" && r.behavior === "hazardRescue") || e.statuses?.has?.("imperiled"))).map(e => e.id);
-  if (!ids.length) return;
-  const round = c.combat?.round ?? globalThis.game?.combat?.round;
-  if (round != null && typeof c.setFlag === "function") await c.setFlag(F, "imperiledTurn", `${round}:${c.id}`);
-  await deleteEffects(a, ids);
-  await ChatMessage.create({ content: sysLine("fa-person-falling-burst", `<b>${esc(c.name)}</b> gets back to safety. Imperiled ends (Slowed 1 when regaining AP at the end of this turn).`) });
-}
 export const getAP = c => Number(c?.getFlag(F, "ap")) || 0;
 
 export const initRollIds = combat => [...(combat?.combatants ?? [])].filter(c => c.initiative === null || c.initiative === undefined).map(c => c.id);
@@ -510,7 +497,6 @@ async function startTurn(combat) {
     const startAp = have + q;
     await setAP(c, startAp, "start of turn", { rap: { b: getRAP(c), a: 0 }, patch: { ...fresh, [`flags.${F}.rap`]: 0, [`flags.${F}.startedAtZeroAp`]: startAp <= 0 }, extra: { q, full: baseAP(c.actor) } });
     trace("turn", { op: "start", who: c.name, round: combat.round, ap: startAp, q });
-    await climbUp(c);
     // v0.0.187: the Effects its Features give at the start of each turn (Killer's Focus, Radiant Zeal); not when it carries on after a swap.
     try { const { applyTurnStartEffects } = await import("./automation.mjs"); await applyTurnStartEffects(c.actor); } catch (e) { console.warn("twod12 | Effect each turn", e); }
     // v0.0.207: its "At the start of each of its turns" Chat message settings.
@@ -699,6 +685,14 @@ export function registerCombatHooks() {
   Hooks.on("renderCombatTracker", (app, html) => {
     const el = html instanceof HTMLElement ? html : html?.[0];
     const combat = game.combat;
+    // v0.0.725 (Lucas on v0.0.724: "allow it to be opened without needing a combat started"): with no encounter the tracker still offers the Builder
+    if (el && !combat && game.user.isGM && !el.querySelector(".twod12-ebtn")) {
+      const eb = document.createElement("button");
+      eb.type = "button"; eb.className = "twod12-ebtn";
+      eb.innerHTML = '<i class="fa-solid fa-scale-balanced"></i> Builder';
+      eb.addEventListener("click", () => import("./encounterbuilder.mjs").then(m => m.openEncounterBuilder()));
+      (el.querySelector("header") ?? el).append(eb);
+    }
     if (!el || !combat) return;
     el.querySelectorAll("[data-combatant-id]").forEach(li => {
       const c = combat.combatants.get(li.dataset.combatantId);

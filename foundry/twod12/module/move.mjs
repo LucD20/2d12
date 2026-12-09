@@ -1631,9 +1631,11 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
       if (o.actor && d.other) await collisionDamage(o.actor, d.other, origin);
     }
   }
+  // v0.0.725 (Lucas on v0.0.720: "remove the 'on squares it left' [...] what if Reach is longer than 1 [...] just do in a straight line towards the
+  // last square of the Push"): the Follow goes in a straight line toward the target, which stands on the Push's last square (line:target)
   if (mode === "push" && result.done > 0 && opts.follow) {
     try {
-      const chip = await foundry.applications.ux.TextEditor.implementation.enrichHTML(`@Move[advance|distance:${result.done}]{Follow (Advance ${result.done})}`);
+      const chip = await foundry.applications.ux.TextEditor.implementation.enrichHTML(`@Move[advance|distance:${result.done}|line:target]{Follow (Advance ${result.done})}`);
       lines.push(chip);
     } catch (e) { /* no enricher */ }
   }

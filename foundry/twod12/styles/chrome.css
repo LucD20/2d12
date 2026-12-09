@@ -206,8 +206,10 @@
 #twod12-carousel .tp-bookend {
   flex: none;
   width: 62px;
-  align-self: stretch;
-  margin-top: 26px;
+  /* v0.0.725 (Lucas on v0.0.724: "could be more up, currently it is following the one actions [...] It should be on the same margin as the
+     creatures not acted yet"): its top on a waiting creature's plate (a 46px portrait, the plate 10px under its bottom), its height its own */
+  align-self: flex-start;
+  margin-top: 36px;
   padding: 5px 4px;
   background: color-mix(in srgb, var(--ui-panel) 88%, transparent);
   backdrop-filter: blur(8px);

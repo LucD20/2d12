@@ -13,7 +13,7 @@ const hud = src("module/hud.mjs"), hudCss = src("styles/hud.css");
 console.log("no .tc-head bar:", !car.includes('class="tc-head tc-bar"'),
   "| .tp-bookend card:", car.includes('class="tp-bookend"') && chCss.includes("#twod12-carousel .tp-bookend"),
   "| Next on active card:", car.includes('class="tp-next" data-tc="next"') && car.includes('class="tp-act-btns"'));
-console.log("HUD Momentum pill:", hud.includes('class="hud-mom"') && hud.includes("function placeMomentum()") && hudCss.includes(".twod12-hud .hud-mom-pill"));
+console.log("HUD Momentum pill removed (v0.0.725):", !hud.includes('class="hud-mom"') && !hud.includes("function placeMomentum()") && !hudCss.includes(".hud-mom-pill"));
 
 console.log("--- E2 Option A: impactfx audio removed & rollaudio crisp damage ticks");
 const ifx = src("module/impactfx.mjs"), ra = src("module/rollaudio.mjs"), ran = src("module/rollanim.mjs");

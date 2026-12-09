@@ -3,6 +3,12 @@
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE CHECKLIST ON v0.0.724: TWO RULES (Lucas, 2026-12-09)
+
+- [x] **(the book & Foundry v0.0.725; Lucas on imperiled: "I dont like this rule. Lets change it to: It ends when you are not longer in a deadly hazard.")** **Imperiled** (Chapter 8; the glossary): no longer ends by itself at the start of your turn, and no Slowed 1 after: you are Imperiled as long as you are in the Deadly Hazard; it ends when you leave your square, by your own movement (to a legal square next to the hazard) or by being moved; a creature within Reach can pull you out with Interact (1 AP, Handle). Foundry: the condition ends with `ends.leave` (Take Aim's); `core: hazardRescue` retired.
+- [x] **(the book & Foundry v0.0.725; Lucas on shove-follow: "remove the 'on squares it left' because what if Reach is longer than 1 and you want move forward? So lets just do in a straight line towards the last square of the Push")** **Shove's follow-up**: *"You can Advance up to the number of squares the target was Pushed (after Steadiness), in a straight line toward the last square of the Push, as part of this Shove."* Foundry: the Follow chip is `@Move[advance|distance:N|line:target]`.
+- [ ] **Open (asked in the v0.0.725 report):** leaving Imperiled now costs only a square of movement on your own turn; whether leaving should cost more (an Action, a Check) is Lucas's.
+
 ## WEAPON PROPERTIES TOOLBOX (Lucas, 2026-12-08; approved for upcoming weapon group passes)
 
 Approved weapon properties ready to be written into `rules-src/15-gear.md` and Foundry as the weapon groups that use them are designed (each should appear on at least 2–3 weapons; one-offs stay in Weapon Techniques):

@@ -202,7 +202,9 @@ Hooks.once("init", () => {
     exhausted: (delta = 1, actor = canvas.tokens?.controlled[0]?.actor ?? game.user.character) => bumpExhausted(actor, Number(delta) || 0),
     trace: (tag, data) => import("./trace.mjs").then(m => m.trace(tag, data)),
     debugSnapshot: opts => import("./trace.mjs").then(m => m.debugSnapshot(opts)),
-    leadCheck: () => import("./leadcheck.mjs").then(m => m.openLeadCheck())
+    leadCheck: () => import("./leadcheck.mjs").then(m => m.openLeadCheck()),
+    useItem: ref => import("./hotbar.mjs").then(m => m.useItem(ref)),   // v0.0.725: what the hotbar's macros call (they were never defined)
+    toggleCondition: id => import("./hotbar.mjs").then(m => m.toggleCondition(id))
   };
   for (const g of GROUPS)
     game.settings.register("twod12", `group_${g.key}`, {

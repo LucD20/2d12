@@ -5267,7 +5267,7 @@
   "after": [
    {
     "label": "Special",
-    "text": "You can Advance up to the number of squares the target was Pushed (after Steadiness), into squares the target left, as part of this Shove."
+    "text": "You can Advance up to the number of squares the target was Pushed (after Steadiness), in a straight line toward the last square of the Push, as part of this Shove."
    }
   ],
   "passive": false

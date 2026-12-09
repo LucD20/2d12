@@ -171,11 +171,14 @@ export function dashLine(g, a, b, { dash = 8, gap = 6, color = INK, alpha = 0.85
 export const Z = {
   FLOOR: 10,       // Light-level tint
   RINGS: 20,       // Weapon Range / Threat Rings floor perimeters
+  // v0.0.725 (Lucas on v0.0.724: "The canvas text boxes are under the canvas effects"): the Areas (their shapes, fills and particles) are the
+  // lowest upper tier, under every line and its plates; the conditions' text plates (condline.mjs) are LABELS, over every overlay
+  AREA: 8100,      // Active Area template shapes and the Area FX (areavisuals.mjs)
   FLANK: 8200,     // Flanking lines & STYLE-3 plates
   LOE: 8400,       // Line of Effect rays & 3D distance plates
-  AREA: 8500,      // Active Area template shapes
   RANGE_TAGS: 8600,// Range target badges (placed below target tokens)
   ACTIVE: 9000,    // Active Move / Charge / Reaction overlays
+  LABELS: 9200,    // v0.0.725: the "Show Conditions" text plates under each token
   FLOAT: 9500      // v0.0.613: the floating damage numbers and the impact flashes, over every overlay
 };
 
@@ -217,7 +220,7 @@ export function claimPlateSpot(group, x, y, w, h, { prefer = "up", pad = 4 } = {
  * Every map overlay goes through addOnTop, the one place that decides its layer. A tier is a name in Z. The floor tiers (FLOOR, RINGS: the light
  * tint, the range and aura perimeters) stay under the tokens on purpose; every other tier is drawn above the tokens. Foundry's interface group
  * sorts its layers by zIndex, and a layer's zIndex is not fixed (an active layer can be raised), so a fixed 9000 was not enough: an upper tier
- * is placed above the highest Foundry layer in the interface group, kept in its order (FLANK < LOE < AREA < RANGE_TAGS < ACTIVE), and every
+ * is placed above the highest Foundry layer in the interface group, kept in its order (AREA < FLANK < LOE < RANGE_TAGS < ACTIVE < LABELS < FLOAT), and every
  * overlay is placed again when a canvas layer is activated or the canvas is drawn. */
 export const FLOOR_MAX = Z.RINGS;
 /** Pure: the zIndex of an overlay of tier `tier`, given the zIndex of the host's own (Foundry) layers. Floor tiers keep their value; an upper
@@ -226,7 +229,7 @@ export function zAbove(tier, layerZs = []) {
   const t = Number(tier) || 0;
   if (t <= FLOOR_MAX) return t;
   const top = Math.max(0, ...layerZs.map(Number).filter(Number.isFinite));
-  return Math.max(t, top + 1 + Math.max(0, t - Z.FLANK));
+  return Math.max(t, top + 1 + Math.max(0, t - Z.AREA));
 }
 const isOurs = c => c?.twod12Tier != null;
 /** The zIndex of the host's other children (Foundry's layers and groups; not our overlays). */

@@ -56,13 +56,13 @@ export const ADD_MENU = [
   ["World & Core", ["aura", "core"]]
 ];
 
-/** The 6 irreducible spatial/subsystem engine behaviors attachable via the `core` rule kind. */
+/** The 5 irreducible spatial/subsystem engine behaviors attachable via the `core` rule kind (v0.0.725: hazardRescue retired; Imperiled ends when its
+ *  creature leaves its square, the `ends.leave` option). */
 export const CORE_BEHAVIORS = {
   heldInReach:    { label: "Held in Reach (Grabbed)", sentence: "Held by the origin (occupies one hand; ends if out of Reach; only the origin can Force Move or Reposition them).", help: "Used by Grabbed: tracks hand occupancy, adds Release grip, enforces Reach, and lets only the holder Force Move or Reposition the target." },
   forcedMoveLock: { label: "Forced-Move DC Contest (Immobilized)", sentence: "Hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.", help: "Used by Immobilized: stamps the applying Action's DC on creation, contests Forced Movement before Steadiness, and allows Break Free to end it." },
   lowPosture:     { label: "Low Posture (Prone)", sentence: "Gives no Cover to other creatures, can be passed through without Collision, and ends when they Stand.", help: "Used by Prone: removes creature Cover, allows pass-through without Collision, and lets Stand end the effect." },
   cornerPeek:     { label: "Corner Peek (Leaning)", sentence: "Calculates Cover from a chosen corner and lowers their own Cover by 1 level (Total becomes High).", help: "Used by Leaning: draws corner dots, nudges the token visually, and measures Cover from the chosen corner." },
-  hazardRescue:   { label: "Hazard Ledge Rescue (Imperiled)", sentence: "At the start of their turn, climbs back to safety and ends (Interact can rescue them early).", help: "Used by Imperiled: automatically removes itself at the start of the bearer's turn and allows Interact rescue." },
   exhaustedSleep: { label: "Resolve Drain & Sleep Loop (Exhausted)", sentence: "Lowers Resolve by 4 times its value (ignoring the 1/3 floor and Rally baseline); at 0 Resolve, triggers the 12-hour Mind Save and Sleep loop.", help: "Used by Exhausted: syncs with the character's Exhausted level, drains Resolve, and runs the 0-Resolve Sleep Save loop." }
 };
 

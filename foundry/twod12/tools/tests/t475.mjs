@@ -13,4 +13,4 @@ console.log("Shove notes:", shove.notes);
 const mv = src("module/move.mjs");
 console.log("move.mjs Shove follow chip:",
   mv.includes('item?.getFlag?.(F, "basic") === "shove"') &&
-  mv.includes('@Move[advance|distance:${result.done}]{Follow (Advance ${result.done})}'));
+  mv.includes('@Move[advance|distance:${result.done}|line:target]{Follow (Advance ${result.done})}'));   // v0.0.725: a straight line toward the Push's last square

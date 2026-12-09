@@ -43,7 +43,7 @@ Before proposing **any** code change for a new Effect, Condition, Feature, Talen
 | `limit` | `noReactions` (`all`/`vsOrigin`), `blockActions` (by traits, Basic Actions, or `exceptBasic`), `blockDrag`, `moveDir` (`closer`/`away` + `difficult`/`cant`), `allTerrainDifficult`, `passCreatures`, `noCreatureDt`, `noConsumables`. |
 | `sense` | `sight` (`none`/`obscured`), `perceiveShift` (`-1`/`+1`, `shiftWho`, `shiftExcludeOrigin`), `light` (`bright`/`dim`/`color`/`alpha`/animation — live-synced via `syncAppliedLight`). |
 | `aura` | Emanation of `size` with unified `inside`: repeatable `carries[]` (Effect UUIDs with per-row `who`/`self`), `heal`, `ht` (Hazardous Terrain), `diff` (Difficult Terrain), `guard` (Guard at turn start). |
-| `core` | The 6 irreducible engine behaviors (`CORE_BEHAVIORS`): `heldInReach` (Grabbed), `forcedMoveLock` (Immobilized), `lowPosture` (Prone), `cornerPeek` (Leaning), `hazardRescue` (Imperiled), `exhaustedSleep` (Exhausted). |
+| `core` | The 5 irreducible engine behaviors (`CORE_BEHAVIORS`): `heldInReach` (Grabbed), `forcedMoveLock` (Immobilized), `lowPosture` (Prone), `cornerPeek` (Leaning), `exhaustedSleep` (Exhausted). (v0.0.725: `hazardRescue` retired: Imperiled ends with `ends.leave`.) |
 
 ### 2. Shared Per-Rule Conditional Gate (`gate` / "When it works" in `fxrules.mjs`)
 Every rule on every host already supports `ruleActive(rule, ctx)` with:

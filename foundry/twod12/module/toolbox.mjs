@@ -40,6 +40,8 @@ export function toolboxGroups({ isGM = false, active = {} } = {}) {
     groups.push({
       title: "GM Tools",
       items: [
+        // v0.0.725 (Lucas on v0.0.724: "allow it to be opened without needing a combat started"): the Encounter Builder from the drawer too
+        { id: "ebuilder", label: "Encounter Builder", sub: "Plan an encounter's difficulty", icon: "fa-scale-balanced" },
         { id: "enclog", label: "Encounter Log", sub: "Turn-by-turn encounter history", icon: "fa-book-open" },
         { id: "report", label: "Damage Report", sub: "Per-creature damage totals", icon: "fa-chart-column" },
         { id: "button", label: "Create Chat Button", sub: "Build inline check/save/move chip", icon: "fa-square-plus" }
@@ -75,6 +77,7 @@ function runTool(id) {
   else if (id === "height") { heightShortcut(); closeToolbox(); return; }
   else if (id === "areaheight") { AreaHeightWindow.open(); closeToolbox(); return; }
   else if (id === "clock") { WorldClock.open(); closeToolbox(); return; }
+  else if (id === "ebuilder") { import("./encounterbuilder.mjs").then(m => m.openEncounterBuilder()); closeToolbox(); return; }
   else if (id === "enclog") { toggleEncounterLog(); closeToolbox(); return; }
   else if (id === "report") { toggleDamageReport(); closeToolbox(); return; }
   else if (id === "button") { openBuilder(); closeToolbox(); return; }

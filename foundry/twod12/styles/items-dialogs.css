@@ -1260,7 +1260,26 @@
 .twod12-type .twod12.rolldlg .rd-force button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: transparent; }
 .twod12-type .twod12.rolldlg .rd-why { flex: 0 0 auto; padding: 0 12px 6px; text-align: right; font-size: 12px; color: var(--ui-bane); }
 
-.twod12-type .twod12.rolldlg .rd-dual { margin: 2px 0 4px; }
+/* v0.0.725 (Lucas, playtest of v0.0.724: "Roll dialog with two weapons is completely broken"): the two-weapon block (rolldlg.mjs dualHtml)
+   is a table: a label column, then a column per held weapon; every row on one line, as v0.0.444 asked */
+.twod12-type .twod12.rolldlg .rd-dual { margin: 2px 0 4px; display: flex; flex-direction: column; }
+.twod12-type .twod12.rolldlg .rdd-r { display: grid; grid-template-columns: 4.6rem repeat(var(--n, 2), minmax(0, 1fr)); column-gap: 12px; align-items: baseline; padding: 2px 0; }
+.twod12-type .twod12.rolldlg .rdd-r + .rdd-r { border-top: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.rolldlg .rdd-r > b { font-weight: 700; color: var(--ui-gold); white-space: nowrap; }
+.twod12-type .twod12.rolldlg .rdd-r > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-type .twod12.rolldlg .rdd-h > span b { color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg .rdd-h > span small { color: var(--ui-faint); font-size: 11px; margin-left: 3px; }
+.twod12-type .twod12.rolldlg .rdd-r > b .rd-tforce { all: unset; font-family: var(--ui-font-display); font-variant: small-caps; font-weight: 700; letter-spacing: 0.03em; cursor: pointer; color: inherit; }
+.twod12-type .twod12.rolldlg .rdd-r > b .rd-tforce:hover,
+.twod12-type .twod12.rolldlg .rdd-r.forced > b .rd-tforce { color: var(--ui-gold); text-decoration: underline; }
+.twod12-type .twod12.rolldlg .rdd-r.rd-forcable { cursor: pointer; }
+.twod12-type .twod12.rolldlg .rdd-r.rd-forcable:hover { background: var(--ui-hover); }
+.twod12-type .twod12.rolldlg .rdd-roll .rdd-dice { font-weight: 700; margin-right: 4px; }
+.twod12-type .twod12.rolldlg .rdd-notes > span { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; white-space: normal; }
+.twod12-type .twod12.rolldlg .rdd-bane { all: unset; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--ui-bane); white-space: nowrap; }
+.twod12-type .twod12.rolldlg .rdd-bane:hover { text-decoration: underline; }
+.twod12-type .twod12.rolldlg .rdd-bane.off { color: var(--ui-faint); text-decoration: line-through; }
+.twod12-type .twod12.rolldlg .rdd-out { font-size: 12px; color: var(--ui-bane); }
 .twod12-type .twod12.rolldlg .rd-go.rd-gow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .twod12-type .twod12.rolldlg .rd-go.rd-gow.out { text-decoration: line-through; opacity: 0.6; }
 .twod12-type .twod12.rolldlg .rd-warns { margin: 4px 12px 0; border-top: 1px solid var(--ui-hairline); padding-top: 4px; }

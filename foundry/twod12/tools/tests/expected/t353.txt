@@ -14,7 +14,7 @@ Quickened 2 apMax/regain: 6 4
 Slowed 2 apMax/regain: 2 2
 Dazed 2 split(4)/(1): {"now":2,"rest":0} {"now":1,"rest":1}
 Staggered reactionsOff: true
-Imperiled doom/slowed: Imperiled 1
+Imperiled doom/slowed: Imperiled 0
 Exhausted 2 mods/speed(5): 0B/2N [Exhausted 2] | 3
 Lingering: 1d10 Pi B 13 | halve(7,2): 5,0
 Blinded perceive: unsensed | Half-Blinded perceive: obscured

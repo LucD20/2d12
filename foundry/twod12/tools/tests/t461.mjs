@@ -31,10 +31,10 @@ assert.ok(rep.includes("snapshot:") && rep.includes("who=Kaela"));
 const halved = afterResist([{ pool: "B", sub: "Fi", total: 10 }], { resist: { Fi: 4 } }, { factor: 0.5 });
 assert.deepEqual(halved, { B: 3, M: 0 });
 
-// 3. Imperiled Slowed 1 persists via imperiledTurn flag and stacks with Slowed
-const impActor = { statuses: new Set(), effects: [{ disabled: false, statuses: new Set(["slowed"]), flags: { twod12: { value: 1, rules: [{ kind: "ap", mode: "regain", amount: "-1", byValue: true }] } }, getFlag: (_ns, k) => (k === "value" ? 1 : undefined) }] };
-const impComb = { id: "c1", combat: { round: 2 }, getFlag: (_ns, k) => (k === "imperiledTurn" ? "2:c1" : undefined) };
-assert.equal(slowedOf(impActor, impComb), 2);
+// 3. v0.0.725: Imperiled no longer adds Slowed 1 (it ends when its creature leaves the Deadly Hazard): only the Slowed 1 itself counts
+const impActor = { statuses: new Set(["imperiled"]), effects: [{ disabled: false, statuses: new Set(["slowed"]), flags: { twod12: { value: 1, rules: [{ kind: "ap", mode: "regain", amount: "-1", byValue: true }] } }, getFlag: (_ns, k) => (k === "value" ? 1 : undefined) }] };
+const impComb = { id: "c1", combat: { round: 2 }, getFlag: () => undefined };
+assert.equal(slowedOf(impActor, impComb), 1);
 
 // 4. skillEditLock allows spending unspent points on level-up
 assert.equal(skillEditLock({ gm: false, hasClass: true, stage: 0, rested: false, unspent: true }), "");

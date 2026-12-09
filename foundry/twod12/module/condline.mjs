@@ -3,6 +3,7 @@
 // its conditions under it (and under its name): "Vulnerable 1 · Slowed 2 · Prone", the number of each valued one, on a dark plate. Nothing pops up
 // as the mouse moves (the tooltip rule); Foundry's own Alt shows the names at the same time. Pure helpers first (the tests load them).
 import { roundRectFill, roundRectStroke } from "./healthbar.mjs";
+import { addOnTop, Z } from "./mapmark.mjs";
 
 const F = "twod12";
 
@@ -22,10 +23,21 @@ export function condLine(effects = []) {
 
 let shown = false;
 const NAME = "twod12-condline";
-function clear() { for (const t of canvas?.tokens?.placeables ?? []) for (const c of (t.children ?? []).filter(c => c.name === NAME)) { t.removeChild(c); c.destroy({ children: true }); } }
+// v0.0.725 (Lucas on v0.0.724: "The canvas text boxes are under the canvas effects"): the plates were children of their token, so every map overlay
+// (an Area's particles, the lines) was drawn over them; they now live in one container on the overlay layer at the LABELS tier (mapmark.mjs), above
+// every overlay but the floating numbers, each placed under its token (and again as the token moves: refreshToken)
+let box = null;
+function holder() {
+  if (!globalThis.canvas?.ready || !globalThis.PIXI) return null;
+  if (!box || box.destroyed) { box = new PIXI.Container(); box.name = `${NAME}-box`; box.eventMode = "none"; addOnTop(box, Z.LABELS); }
+  return box;
+}
+const plateOf = t => (box && !box.destroyed ? box.children.find(c => c.twod12Tok === t.id) : null);
+function dropOne(t) { const c = plateOf(t); if (c) { box.removeChild(c); c.destroy({ children: true }); } }
+function clear() { if (box && !box.destroyed) box.destroy({ children: true }); box = null; }
 function drawOne(t) {
-  for (const c of (t.children ?? []).filter(c => c.name === NAME)) { t.removeChild(c); c.destroy({ children: true }); }
-  if (!t.visible || !t.actor) return;
+  dropOne(t);
+  if (!t.visible || !t.actor || t.destroyed) return;
   const text = condLine(t.actor.effects ?? []);
   if (!text) return;
   const size = canvas.dimensions?.size ?? 100, fontSize = Math.max(11, Math.round(size * 0.17));
@@ -34,15 +46,17 @@ function drawOne(t) {
   txt.anchor?.set?.(0.5, 0);
   const padX = Math.round(fontSize * 0.5), padY = Math.round(fontSize * 0.25), w = txt.width + padX * 2, h = txt.height + padY * 2;
   const plate = new PIXI.Container();
-  plate.name = NAME; plate.eventMode = "none"; plate.zIndex = 1000;
+  plate.name = NAME; plate.eventMode = "none"; plate.twod12Tok = t.id;
   const g = new PIXI.Graphics();
   roundRectFill(g, -w / 2, 0, w, h, 3, 0x16110e, 0.90);
   roundRectStroke(g, -w / 2, 0, w, h, 3, 1.5, 0xa88540, 0.90);
   txt.position.set(0, padY);
   plate.addChild(g, txt);
   const np = t.nameplate, below = np?.visible && np?.text ? np.y + np.height + 3 : t.h + 4;
-  plate.position.set(t.w / 2, below);
-  t.addChild(plate);
+  const host = holder();
+  if (!host) { plate.destroy({ children: true }); return; }
+  plate.position.set(t.x + t.w / 2, t.y + below);
+  host.addChild(plate);
 }
 function drawAll() { if (!shown || !canvas?.ready) return; for (const t of canvas.tokens?.placeables ?? []) { try { drawOne(t); } catch (e) { /* that token: none */ } } }
 const set = on => { if (on === shown) return; shown = on; if (on) drawAll(); else clear(); };
@@ -56,5 +70,6 @@ export function registerCondLine() {
   // while it is shown, a change redraws it
   for (const h of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) Hooks.on(h, () => { if (shown) queueMicrotask(drawAll); });
   Hooks.on("refreshToken", t => { if (shown) { try { drawOne(t); } catch (e) { /* none */ } } });   // that token only (its name plate may have moved)
-  Hooks.on("canvasReady", () => { if (shown) drawAll(); });   // a new scene: drawn again while the button is on
+  Hooks.on("canvasReady", () => { box = null; if (shown) drawAll(); });
+  Hooks.on("deleteToken", d => { if (box && !box.destroyed) { const c = box.children.find(x => x.twod12Tok === d.id); if (c) { box.removeChild(c); c.destroy({ children: true }); } } });   // a new scene: drawn again while the button is on
 }

@@ -125,14 +125,19 @@ export function playRollCue(cue, { step = 0, pool = "body" } = {}) {
       steelStrike(c, master, { base: 420, dur: 0.52, delay: 0.14, gain: 0.24 });
     } else if (cue === "dmgTick" || cue === "slam") {
       // v0.0.718 (E2 Option A): crisp tally tick matching the calculation's rimClick family, pitch-stepped by pool
+      // v0.0.725 (Lucas on v0.0.724: "I hear no damage dice sounds anymore"): the tick alone was too thin to hear under the 3D dice; each die
+      // landing on its tile is a short wooden knock (a light, quick drum, far under v0.0.717's slam) with the tick on top
       const mind = pool === "mind" || pool === "resolve";
-      rimClick(c, master, { freq: (mind ? 2150 : 1380) + Math.min(step, 5) * (mind ? 140 : 130), q: mind ? 4.2 : 3.6, dur: mind ? 0.022 : 0.024, gain: mind ? 0.26 : 0.28 });
+      drumHit(c, master, { f0: mind ? 210 : 165, f1: mind ? 120 : 90, dur: 0.07, gain: 0.34, snap: 0.14, snapHz: mind ? 2300 : 1700 });
+      rimClick(c, master, { freq: (mind ? 2150 : 1380) + Math.min(step, 5) * (mind ? 140 : 130), q: mind ? 4.2 : 3.6, dur: mind ? 0.03 : 0.032, gain: 0.4 });
     } else if (cue === "dmgExplode") {
-      rimClick(c, master, { freq: 1950, dur: 0.02, gain: 0.28 });
-      rimClick(c, master, { freq: 2480, dur: 0.022, delay: 0.055, gain: 0.3 });
+      drumHit(c, master, { f0: 190, f1: 100, dur: 0.08, gain: 0.36, snap: 0.16, snapHz: 2000 });
+      rimClick(c, master, { freq: 1950, dur: 0.028, gain: 0.4 });
+      rimClick(c, master, { freq: 2480, dur: 0.03, delay: 0.055, gain: 0.42 });
     } else if (cue === "dmgTotal") {
-      rimClick(c, master, { freq: 1600, dur: 0.022, gain: 0.26 });
-      rimClick(c, master, { freq: 2100, dur: 0.026, delay: 0.06, gain: 0.3 });
+      drumHit(c, master, { f0: 150, f1: 70, dur: 0.12, gain: 0.4, snap: 0.14, snapHz: 1500 });
+      rimClick(c, master, { freq: 1600, dur: 0.03, gain: 0.38 });
+      rimClick(c, master, { freq: 2100, dur: 0.034, delay: 0.06, gain: 0.42 });
     } else if (cue === "trigger") {
       rimClick(c, master, { freq: 1850, dur: 0.022, gain: 0.24 });
       rimClick(c, master, { freq: 2350, dur: 0.024, delay: 0.055, gain: 0.26 });

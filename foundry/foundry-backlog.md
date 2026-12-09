@@ -4,6 +4,18 @@ Current version: **v0.0.671** (v0.0.631: playtest 25\'s fixes; v0.0.613: playtes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE CHECKLIST ON v0.0.724 (Lucas, 2026-12-09; 16 passed, 6 failed, 9 open; plus four notes)
+
+- [x] **(v0.0.725: `styles/items-dialogs.css` gives `rolldlg.mjs dualHtml` its table: `.rdd-r` a grid of a label column and one per weapon, `.rdd-bane` buttons; t-gallery not rerun)** **The Roll dialog with two weapons "is completely broken"**: the block had no styles in the modular sheets (every row ran together).
+- [x] **(v0.0.725: `triggerfx.mjs ensureLayers` puts the feed's bottom 8px above the HUD's highest visible part, its right edge on `.h3-sit`'s; t471)** **The trigger callouts overlap the HUD.**
+- [x] **(v0.0.725: `styles/chrome.css` `.tp-bookend` `align-self: flex-start; margin-top: 36px`)** **The initiative strip's Round / controls card followed the acting card**; now level with the waiting creatures' plates.
+- [x] **(v0.0.725: `mapmark.mjs` Z.AREA 8100 under FLANK / LOE, new Z.LABELS 9200; `condline.mjs` draws its plates in one container on the overlay layer, placed under each token on `refreshToken`)** **"The canvas text boxes are under the canvas effects."**
+- [x] **(v0.0.725: `toolbox.mjs` GM Tools "Encounter Builder"; `combat.mjs` the tracker's Builder button with no encounter; t298)** **encounter-builder: open it without a combat.**
+- [x] **(v0.0.725: `hud.mjs` / `styles/hud.css` the `.hud-mom` pill removed; t473)** **initiative-bookend: "remove the momentum pill."**
+- [x] **(v0.0.725: `rollaudio.mjs` dmgTick / dmgExplode / dmgTotal add a short soft drum knock under a louder tick)** **dmg-tick-sounds: "I hear no damage dice sounds anymore."** Not tried in Foundry: if still silent, check the world setting Combat sounds and the interface volume.
+- [x] **(v0.0.725: `hotbar.mjs` `useItem` / `toggleCondition`, exposed on `game.twod12` (the v0.0.702 macros called them, they never existed); a condition dragged from a sheet (an ActiveEffect) makes a toggle macro; `trace("hotbar")` at each step)** **hotbar: "As soon as I put it there, it disappeared."** The disappearing itself could not be reproduced here: the next Fail note's snapshot shows where it stops.
+- [x] **(v0.0.725, the book first: Imperiled and Shove, see `book/rules-backlog.md`)** **imperiled** and **shove-follow** rule changes.
+
 ## THE SHIELDS PASS (in the book 2026-12-08; `book/cards/shields-redesign.md`)
 
 - [x] **(v0.0.721: `shields` group, `shield` trait + `shieldValue` on WeaponData/parseWeaponText, Buckler & Round Shield in packs/weapons; t476)** **Weapon group `Shields` & `Shield X` property:** add `shields` weapon group, `Shield X` property, and **Buckler** (`Light, Melee, Shield 1`, `[V] 0 / 1d4! / 1 + 1d4!` Blunt) + **Round Shield** (`Melee, Shield 1`, `[V] 0 / 1 + 1d4! / 2 + 1d4!` Blunt) to the Melee weapons.

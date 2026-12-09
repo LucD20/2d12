@@ -140,11 +140,10 @@ cond("Slowed", CI("slowed"), "<p>Slowed always has a value. You regain that many
 cond("Quickened", CI("quickened"), "<p>Quickened always has a value. When your turn starts, you gain that many AP, and your most AP is higher by the value while you are Quickened. You don't gain AP when you become Quickened, only when your next turn starts. A card's Quickened with no other duration lasts that one turn. The extra AP you don't spend are lost with the others when you regain AP at the end of the turn.</p>", [
   { kind: "ap", mode: "turnStart", amount: "1", byValue: true, maxDelta: true, endAfterSpend: true }
 ], { valued: true });
-cond("Imperiled", CI("imperiled"), "<p>You barely avoided a Deadly Hazard (hanging from a ledge, at the lip of a lava pit...). All your Rolls are Doomed, and you are Vulnerable 3. At the start of your turn you get back to safety, to a legal square next to the hazard, and stop being Imperiled; at the end of that turn you regain 1 AP less, as if Slowed 1. A creature can help you get to safety with the Interact Action (1 AP, Handle).</p>", [
+cond("Imperiled", CI("imperiled"), "<p>You barely avoided a Deadly Hazard (hanging from a ledge, at the lip of a lava pit...). All your Rolls are Doomed, and you are Vulnerable 3. You are Imperiled as long as you are in the Deadly Hazard: it ends when you leave your square, by your own movement (to a legal square next to the hazard) or by being moved. A creature within Reach can pull you out with the Interact Action (1 AP, Handle).</p>", [
   { kind: "act", dir: "by", bb: { on: true, doomed: true } },
-  { kind: "grant", itemType: "effect", item: uuidOf("conditions", "Vulnerable"), itemName: "Vulnerable", valued: true, val: 3, valMode: "set", when: "lasts" },
-  { kind: "core", behavior: "hazardRescue" }
-]);
+  { kind: "grant", itemType: "effect", item: uuidOf("conditions", "Vulnerable"), itemName: "Vulnerable", valued: true, val: 3, valMode: "set", when: "lasts" }
+], { ends: { leave: { on: true } } });   // v0.0.725 (Lucas on v0.0.701: "It ends when you are not longer in a deadly hazard"): no start-of-turn rescue, no Slowed 1
 cond("Squeezing", CI("squeezing"), "<p>You stopped moving while squeezing through a space one rank smaller than you: you don't fit completely in the space you are in. All your Rolls are Doomed and you are Vulnerable equal to half your level (rounded up) until you move to a space where you fit completely. Each square you move while squeezing counts as Difficult Terrain. The GM applies this condition (it is not detected on the map).</p>", [
   { kind: "act", dir: "by", bb: { on: true, doomed: true } },
   { kind: "limit", allTerrainDifficult: true },

@@ -339,7 +339,7 @@ export function resistRulesFor(actor, src = null) {
   return rulesOfKind(actor, "value").filter(x => x.rule.stat === "resist" && x.rule.rwSub && resistApplies(x.rule, s));
 }
 
-/** Does `actor` have an active `core` engine behavior (e.g. "heldInReach", "forcedMoveLock", "lowPosture", "cornerPeek", "hazardRescue", "exhaustedSleep")? */
+/** Does `actor` have an active `core` engine behavior (e.g. "heldInReach", "forcedMoveLock", "lowPosture", "cornerPeek", "exhaustedSleep")? */
 export function hasCore(actor, behavior) {
   return rulesOfKind(actor, "core").some(x => x.rule.behavior === behavior);
 }
@@ -445,7 +445,7 @@ export function effectPolarity(effect) {
         buff++;
         break;
       case "core":
-        if (["heldInReach", "forcedMoveLock", "lowPosture", "hazardRescue", "exhaustedSleep"].includes(r.behavior)) debuff++;
+        if (["heldInReach", "forcedMoveLock", "lowPosture", "exhaustedSleep"].includes(r.behavior)) debuff++;
         break;
     }
   }
