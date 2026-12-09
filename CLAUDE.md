@@ -33,7 +33,7 @@ Read first, in this order: **HANDOFF.md** (state), **MASTER-PLAN.md** (the order
 - Lint: `npx eslint@8 --no-eslintrc -c tools/eslint.json --ext .mjs module`.
 - Compendiums (first thing in a fresh clone): in `foundry/`, `npm install @foundryvtt/foundryvtt-cli`, then `node twod12/tools/build-packs.mjs`. **Never commit or ship node_modules or package files.**
 - **A Foundry version:** bump `version` in `system.json`; add the changelog entry at the top of the Changelog in `docs/reference.md` (one paragraph, at most 800 characters, Lucas 2026-12-09: find the line `## Changelog` with `grep -n`, never read the file from its top); run the tests; add its tests to `foundry/to-test.md` (Do / Expect; **each Do names the PC or NPC to test it with**; how the list is kept: the head of that file), then `node tools/build-checklist.mjs` (t268 checks it). The final report names the tests added; when Lucas pastes a report, delete the passed tests from the list.
-- **Releases:** a push to main or a `pack-*` branch whose `system.json` version has no release yet publishes it, and that is how Lucas's Foundry updates. So every Foundry version needs its bump, and a pack branch starts with `pack-`.
+- **Releases:** a push to main or a `pack-*` branch whose `system.json` version has no release yet publishes it, and that is how Lucas's Foundry updates. So every Foundry version needs its bump. **Every branch is a `pack-*` branch unless the session is research only** (Lucas, 2026-12-09: "From now on, unless it is a research session, all branches should be pack-"), even when the tool suggests another name.
 
 ## Where each area's rules are
 
