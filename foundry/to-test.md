@@ -27,15 +27,6 @@ Expect: The Orc's "Prone" plate under its token, and the Flanking / Line of Effe
 
 ## Characters and sheets
 
-### stat-breakdown-and-armor-audit · v0.0.724 · Option A stat colors/breakdown popover, canonical Raised Shield & Armor Reactions
-Do: On **Durgan (level 1)** (wearing **Gothic Harness** and wielding **Round Shield**), click Update Basic Actions, use **Raise Shield**, and click AD and Speed on both his sheet and Token HUD. Take off **Gothic Harness** and check **Steel Rebound**. Have an **Orc Warrior** hit **Durgan (level 1)** (with **Gothic Harness** worn) with a Melee Strike, and roll a Tier 1/2 Strike against **Sylwen (level 1)** (wearing **Buff Coat**).
-Expect: **Raised Shield 1** appears as a real Effect (editable on click); AD shows **15** in muted green and Speed shows **3** in muted red on BOTH Sheet and Token HUD (no yellow); clicking either stat opens the breakdown popover (`Base: 14`, `Raised Shield: +1`, `Total: 15`; `Base: 4`, `Gothic Harness: −1`, `Total: 3`); unworn **Gothic Harness** fades **Steel Rebound**; **Steel Rebound** triggers on Melee Strike hits and **Slip Aside** triggers on Tier 1/2 Strikes with a clickable Evade 1 chip.
-
-### gear-knives-armor-shields · v0.0.723 · Armor, Shields, Basic Actions 5-col, Raise Shield, Noisy & Encounter Builder fixes
-Rev: 3
-Do: Import fresh **Durgan (level 1)** from Player Characters. Check his AD, his Build tab, and his Basic Actions grid. Use **Demoralize** on an **Orc Warrior**, then roll a Stealth check. Drop a **Round Shield** on **Durgan (level 1)**, wield it with his **Arming Sword**, and open/use **Raise Shield** (then unwield it). Damage a **Goblin Sneak** to 0 HP. Open the Encounter Builder (4 PCs) and add 1 Elite + 2 Standards (Deadly).
-Expect: **Durgan (level 1)** has **14 AD** (and +1 Steadiness from Gothic Harness); **Steel Rebound** is in Actions only (not in Build); Basic Actions show **5 columns** matching the HUD; **Demoralize** has NO Gothic Harness Bane while **Stealth** gets 1 Bane; **Raise Shield** shows NO Slash/Pierce toggle, creates a 1-round **Raised Shield (+1 AD)** effect raising AD to 15, and ends when unwielded; dropping the **Goblin Sneak** to 0 HP plays no impact sound; the **Encounter Builder** needle moves cleanly into the **Deadly** segment as soon as the score crosses 55.
-
 ### folk-gold · v0.0.703 · Stone Blood, Light Step and Never the Same Way Twice run
 Do: In a combat: damage **Durgan (level 1)** until he is Bloodied. **Sylwen (level 1)** uses Light Step and Advances through Difficult Terrain past an **Orc Warrior**. **Kaela (level 1)** uses Never the Same Way Twice, then an Action next to an Orc Warrior that would offer it a Reaction.
 Expect: Durgan is offered Stone Blood (0R) and its card gives Guard 6 on a click. Sylwen's Advance costs no extra for the Difficult Terrain and offers the Orc no Reaction. Kaela's next Action offers the Orc no Reaction; the one after it does.
@@ -48,30 +39,11 @@ Expect: The plain drag ends her Hidden; the Sneak keeps it.
 
 ## The HUD
 
-### hud-your-roll-sep · v0.0.713 · Action card "Your roll" separates labels
-Do: Select **Tobin (level 1)** (the second Tobin with Take the Opening) and click **Take the Opening** on the HUD to open its card.
-Expect: The "Your roll" line separates Arms +2, Take the Opening, and Dirty Fighting with middots and spacing instead of pasting them together.
-
 ### trigger-feed-place · v0.0.725 · Trigger callouts sit above the HUD
 Do: With **Durgan (level 1)** selected, trigger a callout (**Shield of Faith**, or make him Bloodied).
 Expect: The callouts stack upward from a small gap above the HUD's top edge (never over the HUD), their right edge lined up with the Situational column's right edge.
 
 ## Starting a combat
-
-### encounter-builder · v0.0.725 · The Encounter Builder opens without a combat
-Rev: 3
-Do: As GM with no encounter on the scene, open the 2d12 Tools drawer and click Encounter Builder; close it, then open the Combat Tracker (no encounter) and click its Builder button. Add three **Orc Warrior**s and change Party (PCs) from 4 to 3.
-Expect: The Builder opens from both places with no combat started; the score and band update as before.
-
-### initiative-bookend · v0.0.725 · The Round card sits level with the waiting creatures; no Momentum pill
-Rev: 2
-Do: Start an encounter with **Aveline (level 1)**, **Tobin (level 1)** and an **Orc Warrior**; look at the strip on Aveline's turn and on Tobin's; look above the bottom HUD in and out of combat.
-Expect: The left Round / Prev / Reset / End card starts at the same height as the waiting creatures' plates (not stretched down to the acting card's buttons). There is no Momentum pill above the HUD (Momentum is still set in the Combat Tracker before the combat).
-
-### dmg-tick-sounds · v0.0.725 · Damage dice are heard as they land
-Rev: 2
-Do: Have **Tobin (level 1)** hit an **Orc Warrior** with his **Dirk** and roll damage (Dice So Nice and roll animations on; sound on).
-Expect: Each damage die landing on its tile plays a short soft knock with a tick (Resolve higher than Vigor), an exploding die a double tick, the total a final knock; no heavy slam.
 
 ## The roll dialog
 

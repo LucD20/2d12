@@ -6,6 +6,19 @@ Current version: **v0.0.725**. Tests: `node tools/tests/run.mjs` (466 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE CHECKLIST ON v0.0.725 (Lucas, 2026-12-09; 6 passed, 2 failed, 10 open; plus six notes; "Organize it, check best order to work on")
+
+In work order (correctness first, then the Actions tab as one batch, then wording, then the look). Nothing built yet.
+
+- [ ] **1. hide-drag FAIL (Sylwen): "it didnt remove hidden when moving without sneak".** The rule lives in `hide.mjs registerHide` (`updateToken`): it skips a move with `opts.twod12Forced` (every GM Alt-drag and push in `move.mjs`) and a combatant whose `sneaking` flag is set (cleared only at the next turn change, so a Sneak earlier in the turn covers a later plain drag). Fix: a plain drag ends Hide whatever came before; clear `sneaking` when Sneak's movement ends; add `trace("hide")` at the hook so a next Fail shows which branch ran.
+- [ ] **2. Raise Shield and Sneak can be used when they shouldn't.** Raise Shield: "No shield in hand" unless a wielded weapon has the `shield` trait. Sneak: "Not Hidden" unless the actor's Hide flag hides it from at least one creature (its Requirements already say so). Both in `sheetmodel.mjs basicUnavailable` (the Basic grid's reason) and refused at use (`config.mjs requirementProblem`, so the HUD and macros refuse too).
+- [ ] **3. "When an item is not equipped, don't show the Action it grants."** Today `usage.mjs isFaded` greys it ("Wear the Gothic Harness to use it"); instead leave it out of the Actions tab and the HUD: armor Reactions when the armor isn't worn. Weapon Techniques of a weapon carried but not wielded: see Assumptions in the report (default: hidden too, same rule).
+- [ ] **4. Remove the "Not enough AP: it costs 1, 0 left" reason** from the Basic grid (`pcsheet.mjs` bRow, `r.noApWhy`) and the Actions rows (`actor-sheets.mjs` `noApWhy`). The cost still dims; the requirement reasons (Not Prone, Reach under 2, No Reload weapon) stay.
+- [ ] **5. Take the Opening with two targets out of reach: "why an error?"** Not an error: both Orcs were 3 and 2 squares away, Reach 1, so the Action refused (`actions.mjs` ~937). The checklist logs every yellow warning, so it reads as one. Fix: one notice instead of two ("Take the Opening: no target in reach (Orc Warrior 3 sq., Orc Warrior 2 sq.; Reach 1)").
+- [ ] **6. Dual-weapon Roll dialog: shorten "Orc Warrior is 5 squares away: its Range is 1"** to "Orc Warrior out of range (1)" (`actions.mjs` ~1109).
+- [ ] **7. trigger-feed-place FAIL (Durgan): "too much above, it should show close to the hud, then goes up as new ones appear."** v0.0.725 put the feed's bottom 8px above the HUD's highest visible part (`triggerfx.mjs ensureLayers`); that part is likely a tall column, not the HUD's top edge under the callouts. Anchor to the top of `.h3-sit` (the column it lines up with), newest at the bottom, older pushed up.
+- [ ] **8. The initiative strip's Round card (the red rectangle in Lucas's screenshot): "thats what I meant".** initiative-bookend passed; what should change in that card is a question for Lucas (see the report).
+
 ## THE CHECKLIST ON v0.0.724 (Lucas, 2026-12-09; 16 passed, 6 failed, 9 open; plus four notes)
 
 - [x] **(v0.0.725: `styles/items-dialogs.css` gives `rolldlg.mjs dualHtml` its table: `.rdd-r` a grid of a label column and one per weapon, `.rdd-bane` buttons; t-gallery not rerun)** **The Roll dialog with two weapons "is completely broken"**: the block had no styles in the modular sheets (every row ran together).
