@@ -2,7 +2,7 @@
 
 Lucas is out of Claude usage for a while. You (Gemini) carry on until it comes back; Claude then merges your work. **Every rule in
 `CLAUDE.md` applies to you as written** (it says so: "This applies to every AI working in this repository"). Read, in this order:
-`CLAUDE.md`, `HANDOFF.md`, `MASTER-PLAN.md`, then this file's task.
+`CLAUDE.md`, `HANDOFF.md`, `MASTER-PLAN.md`, then this file's task. Since 2026-12-09 most of Claude's rules live in `.claude/rules/*.md`, one file per area (CLAUDE.md's table "Where each area's rules are" says which): read the one for your area by hand.
 
 ## Where things stand
 
@@ -55,7 +55,7 @@ UI change: `foundry/twod12/styles/STYLE-MAP.md`.
 ## Each version (from `CLAUDE.md`, "Commands")
 
 1. Bump `version` in `foundry/twod12/system.json` (0.0.713, 0.0.714, ...).
-2. Changelog entry at the top of `foundry/twod12/docs/reference.md`, copied to `foundry/reference.md`.
+2. Changelog entry at the top of `foundry/twod12/docs/reference.md` (one paragraph, at most 800 characters; the copy `foundry/reference.md` is gone).
 3. Its tests in `foundry/to-test.md` (Do / Expect, the group where they are met, **each Do names the PC or NPC**; a fixed failed test gets
    `Rev: N+1`), then `cd foundry/twod12 && node tools/build-checklist.mjs`.
 4. A unit test for the fix where possible (`tools/tests/tNNN.mjs`; the last one is t467; check the number is free).

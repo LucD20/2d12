@@ -119,7 +119,7 @@ Execute these steps **in order** so no layer is missed or left half-wired:
 6. **Tests & Verification:**
    - Add a dedicated unit test `tools/tests/tNNN.mjs` covering: `normRule` / sentence / hover card, `rulequery.mjs` evaluation (including `gate` + host gating), runtime behavior, and `fxsheet.mjs` render/save round-trip.
    - Run full verification: `node tools/tests/run.mjs` (0 changed, 0 failed — including `t164`, `t264`, `t337`, `t353`), `node book/ruler/spec.mjs --check`, `bash book/tools/guard.sh check`.
-   - Update `system.json`, `docs/reference.md` + `foundry/reference.md`, `foundry/to-test.md` + `node tools/build-checklist.mjs`, `foundry/foundry-backlog.md`, and `HANDOFF.md`.
+   - Update `system.json`, `docs/reference.md`, `foundry/to-test.md` + `node tools/build-checklist.mjs`, `foundry/foundry-backlog.md`, and `HANDOFF.md`.
 
 ---
 
@@ -139,7 +139,7 @@ When pulling `pack-effects-unify-4` (or `v0.0.606+`) into a parallel feature bra
 3. **Preserve BOTH branches' new features on shared files** (`tools/content.mjs`, `actions.mjs`, `hud.mjs`, `actor-sheets.mjs`, `to-test.md`, `docs/reference.md`, `HANDOFF.md`) — never blindly accept `ours` or `theirs`.
 4. **Convert any new Effects, Features, Passives, Auras, or Zones from the target branch** to canonical `rules[]` (`rulesOn: true`), `ends`, `lifecycle`, `zone` (`flags.twod12.zone` / `areafx.mjs`), and `rulequery.mjs` imports — and grep the merged repo to verify **zero** remaining imports of `appliedflags.mjs` or `hazard.mjs` and **zero** legacy `settings:`/`hooks:` on active items.
 5. **Post-merge sync & verification gate (must all pass before committing the merge):**
-   - Bump `foundry/twod12/system.json` to a version **higher than both branches** (above `0.0.609`), merge both branches' changelog entries into `docs/reference.md`, and copy to `foundry/reference.md`.
+   - Bump `foundry/twod12/system.json` to a version **higher than both branches** (above `0.0.609`), merge both branches' changelog entries into `docs/reference.md` (the copy `foundry/reference.md` is gone since 2026-12-09).
    - Merge `foundry/to-test.md` (keeping failed/open tests + new tests from both branches, without re-adding already-pruned passed tests) and run `node foundry/twod12/tools/build-checklist.mjs`.
    - Refresh local `packs/_source` (`node foundry/twod12/tools/build-packs.mjs || true`).
    - Run syntax check on all `foundry/twod12/module/*.mjs`, `node foundry/twod12/tools/tests/run.mjs` (0 failed; `t353` parity 100% matched; `t164`, `t264`, `t268`, `t337`, `t354`–`t358` all ok), `node book/ruler/spec.mjs --check` (`ok`), and `bash book/tools/guard.sh check` (`69 files OK`).

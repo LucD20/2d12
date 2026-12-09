@@ -176,3 +176,7 @@ The prototype (`archive/ruler-old/stage0-prototype/`) became the book's rules th
 `stage0lib.mjs` builds its parties from the R class files (`rework/*-r1.txt`) by editing their text: the level, the Passives' rungs moved to Escalation 2 / 4 / 6 and kept only from the level that gives them, no Apex, no hook and no Encounter Pick at level 1. **This is a stand-in until the class cards are written for Stage 0.**
 
 The switches the prototype added stay, off: `RULES.rangedOa` (a [Ranged] Action while Engaged draws an Opportunity Attack), `RULES.meleeGuard` (Guard for a melee PC that ends its turn Engaged), `pc.alt = { build, cost }` (a second weapon). `st.escHist` counts the PCs' turns by Escalation.
+
+## Known to be behind
+
+- The SIM still plays the old economy (the Reaction Point, the Guard of unspent AP, the 1 and 2 Banes of a repeat: it calls `roundrules.mjs atWillBanes`, left as it was); the new rules are `regainAP`, `atWillRepeat` there, for when it is unfrozen. It does read the new Favored / Doomed rule (`calc.mjs bbResolve`), so its reports would move if rerun. *(Moved from HANDOFF.md on 2026-12-09.)*

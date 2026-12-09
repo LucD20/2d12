@@ -1,0 +1,4 @@
+# Kept out of broad searches (ripgrep, so the Grep tool); search a path inside them by name when needed (2026-12-09, token-trim-plan.md 4.5)
+/archive/
+/foundry/deprecated/
+/book/*.html

@@ -1,7 +1,6 @@
 # Plan: fewer tokens per session in this repository
 
-Written 2026-12-09 for Lucas to approve. **Nothing here is applied.** The only files changed so far are the
-research note (`book/research/claude-code-token-usage.md`) and its line in `book/research/README.md`.
+Written 2026-12-09 for Lucas to approve. **Applied 2026-12-09** with his answers to section 6 (1, 2, 4, 6, 7: the recommended option; 3: yes, 800 characters; 5: `foundry/reference.md` deleted). Applied: 2.7 (the core CLAUDE.md, 9,056 bytes), 3.4 (HANDOFF.md), the ten `.claude/rules/*.md`, 4.4 (`archive/backlogs/`), 4.5 (`.claude/settings.json`, `.ignore`), 4.7 (t480, CLAUDE.md's limit set to 9,500 bytes), MASTER-PLAN's finished items archived. Not applied: 4.6 (splitting the changelog). Still to check by Lucas: that the rule files load by path (section 5).
 Sources and quotes for every "the docs say" below are in that note.
 
 A "token" is the unit Claude reads and is billed in: about 4 characters of English. A "request" is one

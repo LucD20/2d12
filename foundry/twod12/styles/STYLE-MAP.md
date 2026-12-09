@@ -142,5 +142,4 @@ Run all five checks from the repo root before bumping `system.json` and pushing:
    `node foundry/twod12/tools/tests/run.mjs` → `334 ok, 0 changed, 0 failed`.
 4. **Checklist Sync (`t268`):**
    `node foundry/twod12/tools/build-checklist.mjs --check` → clean.
-5. **Reference Doc Parity (`t183`):**
-   `cp foundry/twod12/docs/reference.md foundry/reference.md && diff -q foundry/reference.md foundry/twod12/docs/reference.md` → identical.
+5. **The changelog (`t183`):** the version's entry is at the top of `foundry/twod12/docs/reference.md` (the copy `foundry/reference.md` was removed on 2026-12-09).

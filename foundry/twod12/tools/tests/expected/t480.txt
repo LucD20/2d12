@@ -1,0 +1,2 @@
+rule files: 10 | changelog entries checked: true
+the doc budget holds
