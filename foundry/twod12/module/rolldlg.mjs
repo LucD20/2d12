@@ -732,7 +732,7 @@ export function dialogHtml(inp, st) {
   const others = live.filter(c => c.uuid !== "none" && c.uuid !== "self");
   const liveText = noRoll ? "" : inp.save ? `${esc(inp.save.label)} · DC ${inp.save.dc}${saveTranslation(dl) ? ` <b class="rd-svtr">${esc(saveTranslation(dl))}</b>` : ""}`
     : inp.multi && others.length > 1 ? `${anyThree(inp, st) ? "3d12" : "2d12"}, one roll for ${others.length} targets`
-    : others.length === 1 ? `One roll against <b>${esc(others[0].name)}</b>` : live.some(c => c.uuid === "none") ? "One roll against a DC" : "";
+    : "";   // v0.0.727 (Lucas, dual-weapon-dialog: "one roll against X ... doesnt really serve a purpose so it can be removed")
   const liveFormula = liveText ? `<span class="rd-foot-live" role="status">${liveText}</span>` : "";
   const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Player view · enemy Defenses hidden by the GM</div>' : ""}`;
   const ws = [...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];

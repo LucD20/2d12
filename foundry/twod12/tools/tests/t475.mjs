@@ -12,5 +12,5 @@ const shove = ba.cards.find(c => c.name === "Shove");
 console.log("Shove notes:", shove.notes);
 const mv = src("module/move.mjs");
 console.log("move.mjs Shove follow chip:",
-  mv.includes('item?.getFlag?.(F, "basic") === "shove"') &&
-  mv.includes('@Move[advance|distance:${result.done}|line:target]{Follow (Advance ${result.done})}'));   // v0.0.725: a straight line toward the Push's last square
+  mv.includes("const follow = !!cfg.follow;") &&
+  mv.includes('@Move[advance|distance:${result.done}|line:${target.id ?? target.document?.id ?? "target"}]{Follow (Advance ${result.done})}'));   // v0.0.725: a straight line toward the Push's last square; v0.0.727: follow:yes, the pushed token by id

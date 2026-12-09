@@ -2,9 +2,17 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.726**. Tests: `node tools/tests/run.mjs` (467 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.727**. Tests: `node tools/tests/run.mjs` (468 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE CHECKLIST ON v0.0.726 (Lucas, 2026-12-09; 9 passed, 4 failed, 5 open; plus one note; built in v0.0.727, not tried in Foundry)
+
+- [x] **(v0.0.727: `actions.mjs refuse` silent with `offWarned`, set by the sheet's used-anyway buttons)** **sneak-gate: "Works but it is giving me two warnings."**
+- [x] **(v0.0.727: `rolldlg.mjs` the bar's single-target line removed; t419)** **dual-weapon-dialog: "one roll against X ... can be removed".**
+- [x] **(v0.0.727: `@Move[pushed|...|follow:yes]` parsed in `inline.mjs`, set by `foundry.pushFollow` in `book/cards/basic-actions.json` through `tools/cardgen.mjs`; the card-name check removed; the Follow chip names the pushed token, `line:<id>`; a chip's line opens `pickStraightLine`; t475, t482)** **shove-follow: "It isnt triggering the straight line mechanic. Is this hard coded btw?"** It was half hard-coded (Shove's key); now any card's Push can offer the Follow.
+- [x] **(v0.0.727: `inline.mjs doCheck` `dc:targets` falls back to the card's targets; t482)** **Tumble's Appeal / Instinct rolls should use the target's DC** (`dc:targets` existed since v0.0.510 but read only the creatures targeted at the click).
+- [ ] **hotbar: "Still bugs, even creating a macro there causes it."** v0.0.727 docks Foundry's live hotbar element (`ui.hotbar.element`), removes stale copies and traces each redraw; not confirmed fixed. Needs: what vanishes (the icon or the bar) and the next snapshot.
 
 ## THE CHECKLIST ON v0.0.725 (Lucas, 2026-12-09; 6 passed, 2 failed, 10 open; plus six notes; "Organize it, check best order to work on")
 

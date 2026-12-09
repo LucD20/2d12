@@ -1411,7 +1411,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async useAction(event, target) {
     const gk = target?.dataset?.grantEffect ? { grantKey: { effectId: target.dataset.grantEffect, index: Number(target.dataset.grantIndex) || 0 } } : {};   // v0.0.269: a ticket's button names its grant
     // v0.0.293 (Lucas): a faded Action stays faded but can be used: a warning at the top says why it isn't normally allowed
-    const off = target?.dataset?.off ? { override: true } : {};
+    const off = target?.dataset?.off ? { override: true, offWarned: true } : {};
     if (off.override) ui.notifications.warn(`${this._item(target)?.name ?? "This Action"}: ${target.dataset.off}. Used anyway.`);
     await useAction(this.actor, this._item(target), { ...(event?.shiftKey ? { noGrant: true } : gk), ...off });
   }
@@ -1426,7 +1426,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const item = this._item(target);
     if (!item) return;
     const gk = target.dataset.grantEffect ? { grantKey: { effectId: target.dataset.grantEffect, index: Number(target.dataset.grantIndex) || 0 } } : {};
-    const off = target.dataset.off ? { override: true } : {};
+    const off = target.dataset.off ? { override: true, offWarned: true } : {};
     if (off.override) ui.notifications.warn(`${item.name}: ${target.dataset.off}. Used anyway.`);
     await useAction(this.actor, item, { ...(target.dataset.ap ? { rdState: { ap: Number(target.dataset.ap) || 0 } } : {}), ...(target.dataset.weaponId ? { weaponId: target.dataset.weaponId } : {}), ...(event?.shiftKey ? { noGrant: true } : gk), ...off });
   }

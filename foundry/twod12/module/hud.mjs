@@ -605,9 +605,13 @@ function placeRoot() {
   Object.assign(root.style, { left: `${b.left}px`, right: `${b.right}px`, bottom: `${b.bottom}px` });
 }
 /** The hotbar into the HUD's right end (a setting), and back out when the setting is off (a reload puts it back exactly). */
-function placeHotbar() {
+function placeHotbar(live = null) {
   // v0.0.441 (D3): a creature's bar takes the macro bar at the bottom of its right column (one row of ten); the party strip at the HUD's end
-  const hb = document.getElementById("hotbar"), inBar = root?.querySelector(".hud-main .h3-hot"), slot = inBar ?? root?.querySelector(".hud-hot");
+  // v0.0.727 (Lucas, hotbar: "even creating a macro there causes it"): Foundry's live hotbar element (ui.hotbar.element) is docked, and an older
+  // copy left in the HUD is removed, so a redraw can't leave the HUD showing a stale bar
+  const cur = live ?? globalThis.ui?.hotbar?.element ?? null;
+  if (cur instanceof HTMLElement) for (const old of document.querySelectorAll("#hotbar")) if (old !== cur) old.remove();
+  const hb = (cur instanceof HTMLElement ? cur : null) ?? document.getElementById("hotbar"), inBar = root?.querySelector(".hud-main .h3-hot"), slot = inBar ?? root?.querySelector(".hud-hot");
   if (!hb || !slot) return;
   if (setting("hudHotbar", true)) { if (hb.parentElement !== slot) slot.append(hb); root.classList.add("with-hot"); root.classList.toggle("hot-in-bar", !!inBar); }
   else root.classList.remove("with-hot", "hot-in-bar");
@@ -1217,9 +1221,11 @@ export function registerHud() {
     if (rangeMoveRedraws(doc?.id, ch, { selfIds, targetIds, actorMine: doc?.actor?.uuid === st.actorUuid })) renderHud();
   });   // v0.0.517: the Hiding entry's Add follows your targets   // v0.0.512: the Charge's Basic Attack waits in Situational
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, i => { if (mine(i.parent)) renderHud(); });
-  Hooks.on("renderHotbar", () => {
+  Hooks.on("renderHotbar", app => {
+    const el = app?.element instanceof HTMLElement ? app.element : null;
+    import("./trace.mjs").then(({ trace }) => trace("hotbar", { op: "render", copies: document.querySelectorAll("#hotbar").length, docked: !!(root && el && root.contains(el)), slots: el?.querySelectorAll?.("li.slot").length ?? 0, full: el?.querySelectorAll?.("li.slot.full").length ?? 0, page: app?.page ?? "-" })).catch(() => {});
     if (!root) return;
-    placeHotbar();
+    placeHotbar(el);
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => { if (root) { placeHotbar(); placeRoot(); } });
   });
   for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => trackPlace(450, 220));

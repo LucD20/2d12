@@ -542,7 +542,8 @@ export async function useAction(actor, item, opts = {}) {
   const lock = techniqueLock(actor, item);
   // v0.0.293 (Lucas: "allow use of actions even if they aren't normally allowed"): from a faded row of the sheet (opts.override) a rule
   // that would refuse the Action is only a warning; true = stop here
-  const refuse = msg => { ui.notifications.warn(opts.override ? `${msg} Used anyway.` : msg); return !opts.override; };
+  // v0.0.727 (Lucas, sneak-gate: "it is giving me two warnings"): a sheet button already warned ("X: why. Used anyway."), so no second one
+  const refuse = msg => { if (!opts.offWarned) ui.notifications.warn(opts.override ? `${msg} Used anyway.` : msg); return !opts.override; };
   // v0.0.440 (Lucas, checklist: Wounding Shot "only warning, never prevent these unless very necessary"): a Requirement, a Frequency-like rule or a
   // locked Technique warns and the Action goes on; only what can't happen at all (a movement while Immobilized or Prone, a Technique without its
   // weapon in hand) still stops it

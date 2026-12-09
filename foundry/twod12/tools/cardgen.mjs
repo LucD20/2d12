@@ -283,6 +283,9 @@ export function basicEntry(c, resolve = s => s) {   // v0.0.683: resolve, {{fx:N
   for (const k of ["moment", "momentRange", "momentSelf", "momentTarget", "momentThreat"]) if (s[k] !== undefined) e[k] = s[k];   // v0.0.272 (pack RX): its moment
   e.flavor = c.flavor ?? "";
   e.versions = s.versions;
+  // v0.0.727 (Lucas, shove-follow: "Is this hard coded btw? It will likely be used more times"): foundry.pushFollow: its Pushes offer the Follow
+  // (an Advance as far as the target went, in a straight line toward it: move.mjs pushFlow), as the chip's follow:yes, never by the card's name
+  if (c.foundry?.pushFollow) e.versions = e.versions.map(v => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === "string" ? x.replace(/@Move\[pushed((?:\|[^\]|]*)*)\]/g, "@Move[pushed$1|follow:yes]") : x])));
   if (s.automation) e.automation = s.automation;   // v0.0.418 (playtest 5, A5): the card's Bronze / Silver / Gold rating
   return e;
 }

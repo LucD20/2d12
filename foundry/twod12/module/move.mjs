@@ -1,5 +1,6 @@
 import { creatureWay, evadeCanCross, tumbleNormal } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.582: an Evade crosses only an ally's space
 import { homePos, leanOf } from "./lean.mjs";
+import { trace } from "./trace.mjs";
 import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint, verticalSquares, withHeight } from "./light.mjs";
 // Movement: AP tracking for the creature whose turn it is (v0.0.414: an Advance is one piece, combat.mjs advanceAfterAction; free movement from @Move[walk]),
 // and Pushed and Pulled with collision: @Move[pushed|distance:N] (@Move[pulled|distance:N]) lets the clicking player drag the target away from (toward) the origin.
@@ -813,12 +814,22 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     }
   }
   // v0.0.588 (Lay On Hands): @Move[...|line:target]: the movement goes in a straight line from where it starts toward its target
-  if (cfg.line === "target" && token) {
-    const tRef = (ctx?.targets ?? fAct?.targets ?? [])[0];
-    let tgtTok = null;
-    try { const d = tRef?.uuid ? fromUuidSync(tRef.uuid) : null; tgtTok = d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { tgtTok = null; }
-    tgtTok ??= [...(game.user.targets ?? [])].find(t => t.id !== token.id) ?? null;
+  if (cfg.line && token) {
+    // v0.0.727 (Lucas, shove-follow: "It isnt triggering the straight line"): a token id names the target (Shove's Follow); an empty list of
+    // targets on the chip no longer hides the card's own (?? kept [])
+    const tRef = [ctx?.targets, fAct?.targets].find(l => l?.length)?.[0];
+    let tgtTok = cfg.line !== "target" ? (canvas.tokens?.get?.(cfg.line) ?? null) : null;
+    if (!tgtTok && cfg.line === "target") { try { const d = tRef?.uuid ? fromUuidSync(tRef.uuid) : null; tgtTok = d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { tgtTok = null; } }
+    if (cfg.line === "target") tgtTok ??= [...(game.user.targets ?? [])].find(t => t.id !== token.id) ?? null;
+    trace("move", { op: "lineTo", who: token.name, line: cfg.line, target: tgtTok?.name ?? "" });
     if (tgtTok) { await c.setFlag(F, "lineTo", { targetId: tgtTok.id, targetName: tgtTok.name, x: token.document.x, y: token.document.y }); lineTo = tgtTok.name; }
+    // v0.0.727 (Lucas, shove-follow): a chip's straight line uses the straight-line picker (as Lay On Hands' Setup, v0.0.714), not a free drag;
+    // the free squares it doesn't use end with it
+    if (tgtTok && kind === "walk" && globalThis.canvas?.ready) {
+      const ok = await pickStraightLine(actor, token, { max: n, target: tgtTok, title: actName || "Advance" });
+      await endMoveFor(c.id);
+      return ok !== false;
+    }
   }
   if (kind === "charge") {
     // v0.0.219 (Lucas): giving up a Charge before it moves refunds the AP its Action cost (from its card).
@@ -1636,7 +1647,7 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   // last square of the Push"): the Follow goes in a straight line toward the target, which stands on the Push's last square (line:target)
   if (mode === "push" && result.done > 0 && opts.follow) {
     try {
-      const chip = await foundry.applications.ux.TextEditor.implementation.enrichHTML(`@Move[advance|distance:${result.done}|line:target]{Follow (Advance ${result.done})}`);
+      const chip = await foundry.applications.ux.TextEditor.implementation.enrichHTML(`@Move[advance|distance:${result.done}|line:${target.id ?? target.document?.id ?? "target"}]{Follow (Advance ${result.done})}`);
       lines.push(chip);
     } catch (e) { /* no enricher */ }
   }
@@ -1693,8 +1704,7 @@ async function pushFlow(cfg, ctx, mode = "push") {
   // Immobilized (v0.0.174): checked before Steadiness. The card says whether the Action rolled (its result, per target) or is a Save Action
   // (then the origin rolls 2d12 + its Modifier once, for every Immobilized creature it would move).
   const f = ctx?.message?.getFlag?.(F, "action") ?? null;
-  const item = f?.itemId ? actor?.items?.get?.(f.itemId) : null;
-  const follow = !!cfg.follow || item?.getFlag?.(F, "basic") === "shove";
+  const follow = !!cfg.follow;   // v0.0.727 (Lucas: "Is this hard coded btw? It will likely be used more times"): the chip's follow:yes, no card's name
   const immState = { saveTotal: null };
   for (const t of targets) {
     if (!(await checkImmobilizedPush(origin, t, mode, f, immState))) continue;

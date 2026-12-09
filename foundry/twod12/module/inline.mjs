@@ -217,7 +217,8 @@ export function parseInline(kind, inner) {
     else if (key === "stow") cfg.stow = val.toLowerCase();   // Darting Blade: prompt to stow the Setup-drawn weapon after Evade
     else if (key === "nofarther") cfg.noFarther = val.toLowerCase();   // Circling Shot: Evade must end no farther from the target
     else if (key === "trail") cfg.trail = val;   // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|distance:speed|trail:<Effect uuid>]: its Trail becomes that Effect's Zone (trail.mjs)
-    else if (key === "line") cfg.line = val.toLowerCase();   // v0.0.588 (Lay On Hands): @Move[advance|distance:5|line:target]: in a straight line toward the target
+    else if (key === "line") cfg.line = /^target$/i.test(val) ? "target" : val;   // v0.0.588 (Lay On Hands): @Move[advance|distance:5|line:target]: in a straight line toward the target; v0.0.727: or toward a token by its id (Shove's Follow)
+    else if (key === "follow") cfg.follow = yes(val);   // v0.0.727: @Move[pushed|distance:2|follow:yes]: the pusher may then Advance as far as the target went, in a straight line toward it (Shove)
     else if (key === "near") cfg.near = Math.max(0, Number(val) || 0);   // v0.0.254: the candidates within N squares of you (a Reaction's "an ally within 5 squares")
   }
   // A button always has the traits of what it is: Advance and Charge are Move. (Evade and Pushed have none.) A Save has its Attribute.
@@ -546,7 +547,14 @@ async function doCheck(kind, cfg, ctx = {}) {
     const tierPreview = kind === "Save" && cfg.tiers ? { t1: cfg.tiers.t1 ?? "", t2: cfg.tiers.t2 ?? "", t3: cfg.tiers.t3 ?? "" } : null;
     // v0.0.510 (Lucas on v0.0.508: Tumble's Check "should roll against their attribute"): dc:targets, the targeted creatures' DC of this Attribute
     // (the highest; 1 Bane for each creature beyond the first); with no target, the written DC
-    const vsOf = () => (cfg.dcTargets ? targetsCheckDc(key, [...(game.user?.targets ?? [])].map(t => t.actor).filter(a => a && a !== actor)) : null);
+    // v0.0.727 (Lucas: "Appeal roll and Instinct roll from Tumble should automatically target the target's roll"): with nobody targeted now, the
+    // creatures the Action's card was used against
+    const cardTargets = () => (ctx.message?.getFlag?.("twod12", "action")?.targets ?? []).map(t => { try { const d = t?.uuid ? fromUuidSync(t.uuid) : null; return d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { return null; } });
+    const vsOf = () => {
+      if (!cfg.dcTargets) return null;
+      const now = [...(game.user?.targets ?? [])].map(t => t.actor).filter(a => a && a !== actor);
+      return targetsCheckDc(key, now.length ? now : cardTargets().filter(a => a && a !== actor));
+    };
     const vs0 = vsOf();
     // v0.0.653 (Lucas, the Check window's mockup: Tumble's Bane named, an "Against" line, a Target button): the creatures past the first are a named
     // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (vsOf again)

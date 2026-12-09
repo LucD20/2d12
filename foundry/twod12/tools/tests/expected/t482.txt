@@ -1,0 +1,8 @@
+sneak-gate, one warning: true 2
+no One roll against: true
+follow is data: true true true
+Shove's pushes follow: 5
+Follow names its target: true true
+Tumble DC from the card: true
+hotbar live element: true true
+a chip's straight line opens the picker: true

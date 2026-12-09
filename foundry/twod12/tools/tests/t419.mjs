@@ -50,7 +50,7 @@ console.log("result(): Goblin Sneak favored:", r.perTarget.gob.favored, "| Orc n
 console.log("--- a typed DC (no target)");
 const none = { ...base, creatures: [{ uuid: "none", name: "No target", def: "DC", dc: 13, owned: true }] };
 st = RD.newState(none); st.noTargetDc = 17;
-console.log(row(none, st, "none"), "| the DC field in the row:", /class="rd-sum"[\s\S]*data-field="noTargetDc" value="17"/.test(RD.dialogHtml(none, st)), "| bar:", (RD.dialogHtml(none, st).match(/<span class="rd-foot-live"[^>]*>([\s\S]*?)<\/span>/) ?? [])[1]);
+console.log(row(none, st, "none"), "| the DC field in the row:", /class="rd-sum"[\s\S]*data-field="noTargetDc" value="17"/.test(RD.dialogHtml(none, st)), "| no \"One roll against\" line (v0.0.727):", !RD.dialogHtml(none, st).includes("One roll against"));
 
 console.log("--- the player view");
 const pv = { ...base, hideDef: true };
