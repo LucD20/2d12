@@ -4,7 +4,7 @@
 // right-click opens the Action card (a PC's menu also pins the Version to the Quick row). The hotbar becomes a row inside it (a setting), and the
 // pick bar (pickbar.mjs) asks its question in the HUD's middle while a choice waits. Client settings: Show the HUD, Skip roll dialog, Hotbar in the HUD.
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
-import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL } from "./hudview.mjs";
+import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL, rxLead } from "./hudview.mjs";
 import { grantHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
@@ -1159,7 +1159,7 @@ function syncSide() {
 export function waitingFor(stx, userId, isGM = false) {
   if (!stx || stx.done) return [];
   // v0.0.592 (R8): itemUuid (its name opens its card) and src (the triggering creature, whose name in the sentence pings its token)
-  return (stx.rows ?? []).filter(r => r.state === "wait" && (r.answerer === userId || (isGM && !r.answerer))).map(r => ({ row: r.i, actorUuid: r.actorUuid, itemId: r.itemId, itemUuid: r.actorUuid && r.itemId ? `${r.actorUuid}.Item.${r.itemId}` : "", src: r.sourceUuid ?? "", name: r.itemName, cost: `${Number(r.ap) || 0}R`, lead: String(stx.lead ?? "").replace(/<[^>]+>/g, "") }));
+  return (stx.rows ?? []).filter(r => r.state === "wait" && (r.answerer === userId || (isGM && !r.answerer))).map(r => ({ row: r.i, actorUuid: r.actorUuid, itemId: r.itemId, itemUuid: r.actorUuid && r.itemId ? `${r.actorUuid}.Item.${r.itemId}` : "", src: r.sourceUuid ?? "", name: r.itemName, cost: `${Number(r.ap) || 0}R`, lead: rxLead(r.trigger, stx.lead) }));
 }
 /** A soft two-note chime, made by the browser (no sound file), at Foundry's interface volume. */
 export function chime() {

@@ -622,7 +622,7 @@ function rowState(r, i, ev) {
   const f = faceOf({ actor: r.actor, token: r.token }) ?? {}, tf = faceOf(r.target) ?? {};
   return {
     i, moment: r.moment, actorUuid: r.actor.uuid, name: f.name ?? r.actor.name, img: f.img ?? "", ini: f.ini ?? initials(r.actor.name), disp: f.disp ?? 0, tokenUuid: f.uuid ?? "",
-    itemId: r.item.id, itemName: r.item.name, kind: r.kind, role: r.role ?? "other", lands: r.item.system.momentSplit === "lands",
+    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.trigger ?? ""), kind: r.kind, role: r.role ?? "other", lands: r.item.system.momentSplit === "lands",
     ap: Math.min(...(r.item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)),
     sourceUuid: ev.source?.token?.document?.uuid ?? ev.source?.actor?.uuid ?? "",   // v0.0.409: the triggering creature (Shield of Faith's Provoked)
     targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: cleanName(r.target.token?.name ?? r.target.actor.name), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,

@@ -27,6 +27,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.728: `chatcards.mjs cardLinesHtml` `.cc-chkrow`; t483)** **Check buttons hidden in the description**: a folded line's Check chips are repeated under it.
 - [x] **(v0.0.728: the book; folk-gold Rev 2)** **folk-gold FAIL**: Stone Blood's Trigger is "A [Melee, Strike] Action damages you".
 - [x] **(v0.0.729: `momentTraits`, `moment.mjs traitsOk`, the damage carries its traits; t484; Lucas: "Yes, add the melee trigger for Stone Blood")** Stone Blood is offered when a [Melee, Strike] Action damages you.
+- [x] **(v0.0.733: the offer reads the card Trigger, `rxLead`; t488)** folk-gold FAIL on v0.0.731 (Lucas: "Still triggering on the hits, change the trigger to be the same as Stone Blood", then "2, change the offer to read like Stone Blood"): Stone Blood's offer reads "A [Melee, Strike] Action damages you".
 - [x] **(v0.0.730: `hudhotbar.mjs`, the HUD draws its own ten slots from `getHotbarMacros`; Foundry's bar is never moved, hidden while docked; t485; Lucas: "Lets fix the hotbar", the slots gone after creating a macro)** **hotbar.**
 - [ ] **Open:** dying-flare-save, mastery-player.
 

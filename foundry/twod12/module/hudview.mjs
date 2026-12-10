@@ -202,6 +202,12 @@ export function targetGlanceHtml(t) {
  * Phase 5 Right Pane: Situational (Urgent prompts pinned above expandable trackers) + Current Target Glance.
  * Tabs show ONLY for whichever pane(s) have content; when both are empty the tab bar hides completely (zero layout shift).
  */
+/** v0.0.733 (Lucas: "change the offer to read like Stone Blood"): the offer's sentence is the Reaction's own card Trigger ("A [Melee, Strike] Action
+ *  damages you"); a Reaction with none keeps the moment's sentence. */
+export function rxLead(trigger, lead) {
+  const t = String(trigger ?? "").replace(/<[^>]+>/g, "").trim();
+  return / /.test(t) ? t.replace(/\.$/, "") : String(lead ?? "").replace(/<[^>]+>/g, "");
+}
 /** v0.0.593 (the Situational tab, G9 / P23 A). Pure: the waiting Reactions grouped by their moment (the same message and sentence), in order:
  *  [{ lead, srcName, src, rows: [r] }]: one sentence for the moment, a line per Reaction under it. */
 export function rxGroups(rxs = []) {

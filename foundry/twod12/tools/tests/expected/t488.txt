@@ -1,0 +1,5 @@
+Stone Blood: A [Melee, Strike] Action damages you
+no Trigger: Durgan takes 5 damage from Orc Warrior
+a rule key is not a Trigger: Durgan takes 5 damage from Orc Warrior
+offer: A [Melee, Strike] Action damages you
+the row carries the Trigger: true | the HUD reads it: true

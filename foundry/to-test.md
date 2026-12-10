@@ -23,16 +23,12 @@ differ):
 
 ## Characters and sheets
 
-### folk-gold · v0.0.729 · Stone Blood is offered on a melee Strike's damage
-Do: In a combat, an **Orc Warrior** hits **Durgan (level 1)** with a melee Strike that damages him; then a ranged Strike (or a spell) damages him.
-Expect: The melee Strike's damage offers Durgan Stone Blood (0R, "Trigger: A [Melee, Strike] Action damages you"); used, its Guard 6 chip gives him Guard 6. The ranged one doesn't offer it.
-Rev: 3
+### folk-gold · v0.0.733 · Stone Blood is offered on a melee Strike's damage, and reads its Trigger
+Do: In a combat, an **Orc Warrior** hits **Durgan (level 1)** with its Hamstringing Axe (melee Strike) that damages him; then its Barbed Javelin (ranged) damages him.
+Expect: The axe's damage offers Durgan Stone Blood in the HUD's Situational tab, whose sentence reads "A [Melee, Strike] Action damages you" (not "Durgan takes 5 damage from Orc Warrior"); used, its Guard 6 chip gives him Guard 6. The Javelin doesn't offer it.
+Rev: 4
 
 ## Hiding
-
-### hide-lines · v0.0.731 · The Hide lines only on the hider
-Do: **Sylwen (level 1)** is Hidden from an **Orc Warrior**. Hover Sylwen, then hover the Orc and another PC; select Sylwen and hover the Orc.
-Expect: Hovering Sylwen shows her lines to the Orc. Hovering another creature removes them (they don't show on any other token's hover). While Sylwen is selected, they stay.
 
 ## The HUD
 
@@ -43,15 +39,6 @@ Expect: Hovering Sylwen shows her lines to the Orc. Hovering another creature re
 ### no-narration · v0.0.732 · Only the card, no restating line
 Do: **Tobin (level 1)** uses Release on his Dirk, then Regrip (from the sheet and from the HUD), and stows a weapon. **Sylwen (level 1)** reloads, and throws a Dirk if she has one.
 Expect: Each does what it does with no chat line saying so (no "Release (0 AP): ...", "Regrip ...", "stows ...", "reloads ...", "is thrown and lands ..."). A skipped Action still posts its "skips" line.
-
-### shove-spoiler · v0.0.731 · Shove's push and Hide's states wait for the whole roll
-Rev: 2
-Do: **Aveline (level 1)** Shoves an **Orc Warrior** (dice animation on). Then **Sylwen (level 1)** Hides from the Orc behind a wall.
-Expect: The push squares appear only once the roll's whole animation has ended (the total gone from the screen), never during it. The Hide card and Sylwen's Hidden / Unsensed state come after her roll's animation too.
-
-### self-cards · v0.0.731 · An Action on its user names no target, and posts no extra line
-Do: **Durgan (level 1)**, with an Orc Warrior targeted, uses Raise Shield, then Steel Yourself. **Tobin (level 1)** targets the Orc and uses Tumble, then clicks its Appeal roll.
-Expect: Their cards show no Target line, no target names and no Retarget. No line "Durgan raises Round Shield..." after the card. Tumble's Appeal roll is against the Orc's Appeal DC (never Tobin); with nobody targeted, DC 13.
 
 ## Conditions and their Tiers
 
@@ -75,11 +62,3 @@ Expect: The pick of which weapon gets +1 Mastery opens on the player's screen, n
 
 ## Windows
 
-### sorcerer-folder · v0.0.731 · The Sorcerer's compendium folder
-Do: Open the compendium Actions, then Class.
-Expect: The folder reads "Sorcerer (Fire)" (Features and Effects too).
-
-### hotbar · v0.0.730 · The HUD's own macro bar
-Rev: 5
-Do: Select **Tobin (level 1)**'s token. Click an empty slot of the HUD's macro bar (a new macro opens: save it). Drag his Needling Word, his Dirk and the Prone condition (his sheet's conditions) to other slots; drag one slot onto another; page with ▲ ▼; right-click a macro, then Shift+right-click it; press a number key. Deselect every token.
-Expect: The ten slots stay after every step (no bar without slots). Each click works (Needling Word used, the Dirk's Basic Attack, Prone toggled); right-click opens the macro, Shift+right-click empties its slot; the number key runs its slot. With no token selected the HUD hides and Foundry's own bar shows the same macros.

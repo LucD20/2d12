@@ -5,24 +5,11 @@
    "items": [
     {
      "id": "folk-gold",
-     "v": "v0.0.729",
-     "title": "Stone Blood is offered on a melee Strike's damage",
-     "do": "In a combat, an **Orc Warrior** hits **Durgan (level 1)** with a melee Strike that damages him; then a ranged Strike (or a spell) damages him.",
-     "expect": "The melee Strike's damage offers Durgan Stone Blood (0R, \"Trigger: A [Melee, Strike] Action damages you\"); used, its Guard 6 chip gives him Guard 6. The ranged one doesn't offer it.",
-     "rev": 3
-    }
-   ]
-  },
-  {
-   "name": "Hiding",
-   "items": [
-    {
-     "id": "hide-lines",
-     "v": "v0.0.731",
-     "title": "The Hide lines only on the hider",
-     "do": "**Sylwen (level 1)** is Hidden from an **Orc Warrior**. Hover Sylwen, then hover the Orc and another PC; select Sylwen and hover the Orc.",
-     "expect": "Hovering Sylwen shows her lines to the Orc. Hovering another creature removes them (they don't show on any other token's hover). While Sylwen is selected, they stay.",
-     "rev": 1
+     "v": "v0.0.733",
+     "title": "Stone Blood is offered on a melee Strike's damage, and reads its Trigger",
+     "do": "In a combat, an **Orc Warrior** hits **Durgan (level 1)** with its Hamstringing Axe (melee Strike) that damages him; then its Barbed Javelin (ranged) damages him.",
+     "expect": "The axe's damage offers Durgan Stone Blood in the HUD's Situational tab, whose sentence reads \"A [Melee, Strike] Action damages you\" (not \"Durgan takes 5 damage from Orc Warrior\"); used, its Guard 6 chip gives him Guard 6. The Javelin doesn't offer it.",
+     "rev": 4
     }
    ]
   },
@@ -35,22 +22,6 @@
      "title": "Only the card, no restating line",
      "do": "**Tobin (level 1)** uses Release on his Dirk, then Regrip (from the sheet and from the HUD), and stows a weapon. **Sylwen (level 1)** reloads, and throws a Dirk if she has one.",
      "expect": "Each does what it does with no chat line saying so (no \"Release (0 AP): ...\", \"Regrip ...\", \"stows ...\", \"reloads ...\", \"is thrown and lands ...\"). A skipped Action still posts its \"skips\" line.",
-     "rev": 1
-    },
-    {
-     "id": "shove-spoiler",
-     "v": "v0.0.731",
-     "title": "Shove's push and Hide's states wait for the whole roll",
-     "do": "**Aveline (level 1)** Shoves an **Orc Warrior** (dice animation on). Then **Sylwen (level 1)** Hides from the Orc behind a wall.",
-     "expect": "The push squares appear only once the roll's whole animation has ended (the total gone from the screen), never during it. The Hide card and Sylwen's Hidden / Unsensed state come after her roll's animation too.",
-     "rev": 2
-    },
-    {
-     "id": "self-cards",
-     "v": "v0.0.731",
-     "title": "An Action on its user names no target, and posts no extra line",
-     "do": "**Durgan (level 1)**, with an Orc Warrior targeted, uses Raise Shield, then Steel Yourself. **Tobin (level 1)** targets the Orc and uses Tumble, then clicks its Appeal roll.",
-     "expect": "Their cards show no Target line, no target names and no Retarget. No line \"Durgan raises Round Shield...\" after the card. Tumble's Appeal roll is against the Orc's Appeal DC (never Tobin); with nobody targeted, DC 13.",
      "rev": 1
     }
    ]
@@ -78,27 +49,6 @@
      "do": "With a player logged in as **Sylwen (level 1)**, win a Normal or harder encounter where she used both the Recurve Bow and the Dirk.",
      "expect": "The pick of which weapon gets +1 Mastery opens on the player's screen, not the GM's.",
      "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Windows",
-   "items": [
-    {
-     "id": "sorcerer-folder",
-     "v": "v0.0.731",
-     "title": "The Sorcerer's compendium folder",
-     "do": "Open the compendium Actions, then Class.",
-     "expect": "The folder reads \"Sorcerer (Fire)\" (Features and Effects too).",
-     "rev": 1
-    },
-    {
-     "id": "hotbar",
-     "v": "v0.0.730",
-     "title": "The HUD's own macro bar",
-     "do": "Select **Tobin (level 1)**'s token. Click an empty slot of the HUD's macro bar (a new macro opens: save it). Drag his Needling Word, his Dirk and the Prone condition (his sheet's conditions) to other slots; drag one slot onto another; page with ▲ ▼; right-click a macro, then Shift+right-click it; press a number key. Deselect every token.",
-     "expect": "The ten slots stay after every step (no bar without slots). Each click works (Needling Word used, the Dirk's Basic Attack, Prone toggled); right-click opens the macro, Shift+right-click empties its slot; the number key runs its slot. With no token selected the HUD hides and Foundry's own bar shows the same macros.",
-     "rev": 5
     }
    ]
   }
