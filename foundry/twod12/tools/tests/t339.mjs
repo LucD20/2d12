@@ -15,10 +15,10 @@ const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");
 console.log("the trait is gone: in the traits", "self" in (TWOD12.actionTraits ?? TWOD12.traits ?? {}), "| in Kind", TWOD12.traitGroups.find(g => g.key === "kind").traits.join(", "));
 const allItems = JSON.stringify(C);
 console.log("no card carries it: the compendium", !/"traits":\[[^\]]*"self"/.test(allItems), "| the Basic Actions", !Object.values(BASIC_ACTIONS).some(b => (b.traits ?? []).includes("self")));
-console.log("the book: Chapter 7 has no Self", !src("../../book/rules-src/07-traits.md").includes("### Self"), "| Chapter 1's Target line:", src("../../book/rules-src/01-roll.md").includes("**A card with no Target affects only you**"));
+console.log("the book: Chapter 7 has no Self", !src("../../book/rules-src/07-traits.md").includes("### Self"), "| Chapter 1's Target line:", src("../../book/rules-src/01-roll.md").includes("Every Action names its Target: **You** means only you"));   // v0.0.728: Target: You
 console.log("a book card with no Target and no Distance gets Distance Self:", G.distanceKey({}), "| one with a Target:", JSON.stringify(G.distanceKey({ target: "One creature" })), "| Self written:", G.distanceKey({ distance: "Self" }));
 console.log("the Basic Actions on their user:", Object.values(BASIC_ACTIONS).filter(b => b.distance === "self").map(b => b.name).join(", "));
 const a = src("module/actions.mjs"), m = src("module/move.mjs");
-console.log("wired: an Action on its user from its Distance:", a.includes('const isSelf = String(it.distance ?? "").trim().toLowerCase() === "self" && !String(it.area ?? "").trim() && !String(it.targets ?? "").trim();'),
+console.log("wired: an Action on its user from its Distance:", a.includes("const isSelf = actsOnUser(it);") && /export function actsOnUser[\s\S]{0,260}\^you\$/.test(src("module/config.mjs")),   // v0.0.728: Target You, or the old Distance Self
   "| the mover from |who:self or the card's flag:", m.includes('const self = cfg.who === "self" || !!f?.self;'),
   "| no code adds the trait:", ![a, m, src("module/setup.mjs")].some(t => t.includes('"self"])]')));

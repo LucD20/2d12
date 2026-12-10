@@ -676,6 +676,13 @@ export function grabbedBy(actor) {
 /** Hands in use: every wielded weapon uses its hands, except Barehanded weapons (they use no hand), plus one hand per creature currently Grabbed by this actor. */
 export const handsUsed = actor => (actor?.itemTypes?.weapon ?? []).filter(w => w.system.wielded && !w.system.traits?.has?.("barehanded")).reduce((n, w) => n + (w.system.hands ?? 1), 0) + grabbedBy(actor).length;
 
+/** v0.0.728 (Lucas, 2026-12-10: "Target: You" on every Action that affects only you; book, Chapter 1): an Action on its user has no Area and its
+ *  Target is You (or, as before, its Distance is Self with no Target). One check for every place that asks. */
+export function actsOnUser(it) {
+  if (String(it?.area ?? "").trim()) return false;
+  const t = String(it?.targets ?? "").trim();
+  return /^you$/i.test(t) || (!t && String(it?.distance ?? "").trim().toLowerCase() === "self");
+}
 /** Requirements are checked before the Action is used. Understood: "Speed 3", "free hand", "SR is at most N higher than yours" (and the old "Size is at most N higher"). */
 export function requirementProblem(d, actor, target = null, opts = {}) {
   const req = String(d?.requirements ?? "");
@@ -770,7 +777,7 @@ export function vsText(d, { src = null, fists = false, rolls = null } = {}) {
   const has = k => d.traits?.has?.(k) ?? false;
   if (has("split") && !has("weapon") && !has("power")) return "AD (Weapon mode) or WD (Power mode)";
   if (has("handle") && !has("strike")) return "DC 13";   // handling things (Reload, Interact): no Defense to roll against
-  if (String(d.distance ?? "").toLowerCase() === "self" && !has("area")) return "DC 13";   // an Action on yourself that rolls (Rimebrand): no Defense either (Whirlwind's area rolls against each creature)
+  if (actsOnUser(d) && !has("area")) return "DC 13";   // an Action on yourself that rolls (Rimebrand): no Defense either (Whirlwind's area rolls against each creature)
   if (has("signature") && has("weapon")) return "AD";   // v0.0.181: a [Signature, Weapon] Action is a Weapon Action (the book's Smite)
   if (has("signature") && has("power")) return "WD";
   if (src?.kind === "signature") return src.from === "power" ? "WD" : "AD";

@@ -237,7 +237,7 @@ Actions are written as cards. Every card has the same structure, from top to bot
 3. **The Flavor:** one sentence that describes what is done and seen. It is not a rule.
 4. **The traits**, on a line of their own.
 5. **Distance and Area:** how far the Action reaches, and the area it affects.
-6. **Target:** whom it affects. **A card with no Target affects only you** (and an Area with no Distance is around you: see [[Areas]]).
+6. **Target:** whom it affects. Every Action names its Target: **You** means only you. Two kinds of card have none: a Feature or a Passive (it isn't used on anything), and an Action that only changes the ground, such as an Area that becomes Difficult Terrain (it affects squares, not creatures). An Area with no Distance is around you: see [[Areas]].
 7. **The roll**, as the first line of what the Action does: **Attack: Arms vs. Armor Defense** (you roll that Modifier against that [[Defenses|Defense]]) or **Save: Appeal** (each target rolls that [[Saves|Save]]).
 8. **The Tiers:** what happens on each result of the roll. A line can stand for two Tiers ("Tier 1 or 2"); a Tier that isn't written does nothing.
 9. **The other lines.** Every line of a card has a label that says what it is:

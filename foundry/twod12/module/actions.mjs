@@ -10,7 +10,7 @@ import { canPayEscalation, raiseEscalation } from "./escalation.mjs";
 import { weaponUse, weaponRanges } from "./weaponrange.mjs";
 import { rollSource, rollTraits, saveDcOf } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
-import { parseArea, TWOD12, poolTag, expandAsText, areaButton, isTalentAction, areaConfigOf, autoChip } from "./config.mjs";
+import { parseArea, actsOnUser, TWOD12, poolTag, expandAsText, areaButton, isTalentAction, areaConfigOf, autoChip } from "./config.mjs";
 import { weaponsFor, hasProp, heldFirst } from "./fists.mjs";
 import { handOf, HAND_LABEL, handBanes, weaponWhere, weaponMove } from "./loadout.mjs";
 import { isFists } from "./fists.mjs";   // v0.0.412: the hands' Banes
@@ -698,7 +698,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.582 (Lucas, 2026-11-29: the Self trait removed everywhere; book, Chapter 1: "A card with no Target affects only you"): an Action on its user is
   // one whose Distance field is Self, with no Targets and no Area (the book's cards with no Target and no Area get that Distance: cardgen.mjs distanceKey)
-  const isSelf = String(it.distance ?? "").trim().toLowerCase() === "self" && !String(it.area ?? "").trim() && !String(it.targets ?? "").trim();
+  const isSelf = actsOnUser(it);   // v0.0.728: Target You (config.mjs actsOnUser)
   const selfToken = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
   // An Action with an Area and a roll: the area is placed first, so the roll is made once for the creatures in it.
   let areaOutcome = null;
@@ -1912,6 +1912,7 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.440 (Lucas, checklist: Seizing Cut): a no-damage Tier's forced movement runs now too (Reposition 1 the target), then what follows it
     const moveNow = async (t, list) => {
       if (!(t >= 1) || ridesOn(t) || isSelf || !list.length) return;
+      await (await import("./rollanim.mjs")).whenRevealed(cmsg?.id);   // v0.0.728: the squares wait for the dice (Shove's Push gave its Tier away)
       const { runTierMove } = await import("./inline.mjs");
       try { await runTierMove(expandAsText(version[`x${t}`], item.system.versions, version, t), { targets: list, actor, message: cmsg, attrVal: src.kind ? (Number(src.mod) || 0) : null }); } catch (e) { console.warn("twod12 | a Tier's movement", e); }
     };

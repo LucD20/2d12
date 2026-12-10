@@ -605,8 +605,8 @@ async function doCheck(kind, cfg, ctx = {}) {
       try {
         const CC = await import("./chatcards.mjs"), { ccRowOf } = await import("./actions.mjs");
         const row = { ...ccRowOf({ ...chk, dcLabel: vsT ? `${TWOD12.attributes[key]} DC` : "DC" }, String(vsT?.names ?? actor?.name ?? ""), "", TWOD12.attributes[key] ?? "Modifier") };
-        content = CC.cardContent({ kind: "attack", name: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, freq: "", cost: "", traitsHtml: "", flavor: "", hasDamage: false, outcomes: {}, rows: [row], locked: true })
-          .replace(/<hr class="cc-hr"><div class="cc-foot">[\s\S]*?<\/div>(?=(?:<div class="cc-des|<div class="cc-pfoot|<\/div>\s*$))/, "");
+        content = CC.checkCardContent({ kind: "attack", name: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, freq: "", cost: "", traitsHtml: "", flavor: "", hasDamage: false, outcomes: {}, rows: [row], locked: true });   // v0.0.728: the same card as roll.mjs rollCheck
+
       } catch (e) { console.warn("twod12 | the Check card", e); content = ""; }
       const rollAnim = buildRollAnim(chk, { title: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, modLabel: TWOD12.attributes[key] ?? "Modifier", dc });
       if (content) { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: all ? [all] : [], content, ...mode, ...(rollAnim ? { flags: { twod12: { rollAnim } } } : {}) }); continue; }

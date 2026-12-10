@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE CHECKLIST ON v0.0.727: TARGET YOU, TUMBLE, STONE BLOOD (Lucas, 2026-12-10)
+
+- [x] **(the book & Foundry v0.0.728; Lucas: "Apply the target: you, book and foundry.")** **Target: You** (Chapter 1, the card's parts): every Action names its Target, **You** meaning only you; "a card with no Target affects only you" is gone. Only a Feature or Passive and an Action that only changes the ground have none. Added to every self card (Advance, Tumble, Sneak, Evade, Stand, the Archer's Sidestep, Weave, Keep Low, Kindle; Courage: "You and your allies in the Aura"); Break Free and Cinder Stride lose "Distance: Self".
+- [x] **(the book & Foundry v0.0.728; Lucas: "Tumble: 1 AP write 'minimum 2', otherwise advance 1 does nothing.")** **Tumble**, 1 AP: Advance half your Speed (rounded down, minimum 2).
+- [x] **(the book v0.0.728; Lucas on Stone Blood: "the trigger should likely change to 'A [Melee, Strike] Action damages you'")** **Stone Blood**'s Trigger: "A [Melee, Strike] Action damages you." (was: "You become Bloodied"). Foundry keeps it a Reaction used by hand until a moment can ask for the damage's traits (asked in the v0.0.728 report).
+
 ## THE CHECKLIST ON v0.0.724: TWO RULES (Lucas, 2026-12-09)
 
 - [x] **(the book & Foundry v0.0.725; Lucas on imperiled: "I dont like this rule. Lets change it to: It ends when you are not longer in a deadly hazard.")** **Imperiled** (Chapter 8; the glossary): no longer ends by itself at the start of your turn, and no Slowed 1 after: you are Imperiled as long as you are in the Deadly Hazard; it ends when you leave your square, by your own movement (to a legal square next to the hazard) or by being moved; a creature within Reach can pull you out with Interact (1 AP, Handle). Foundry: the condition ends with `ends.leave` (Take Aim's); `core: hazardRescue` retired.

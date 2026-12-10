@@ -223,9 +223,18 @@ let currentRun = null;
 const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ?? d; } catch (e) { return d; } };
 const isEnabled = () => !!setting("rollAnim", true);
 
+// v0.0.728 (Lucas on v0.0.727: "The psuhed area from shove shows on the map before the actions iresolves, 'spoiling' it"): what waits for a card's
+// roll to be shown (actions.mjs: a Tier's forced movement); a card with no animation, or one already shown, resolves at once
+const revealWaiters = new Map();
+export function whenRevealed(messageId, ms = 15000) {
+  if (!messageId || !pendingMessages.has(messageId)) return Promise.resolve();
+  return Promise.race([new Promise(res => { const l = revealWaiters.get(messageId) ?? []; l.push(res); revealWaiters.set(messageId, l); }), new Promise(res => setTimeout(res, ms))]);
+}
 function revealMessage(messageId) {
   if (!messageId) return;
   pendingMessages.delete(messageId);
+  for (const res of revealWaiters.get(messageId) ?? []) res();
+  revealWaiters.delete(messageId);
   try {
     const nodes = document.querySelectorAll(`.chat-message[data-message-id="${CSS.escape(messageId)}"], li.message[data-message-id="${CSS.escape(messageId)}"]`);
     for (const el of nodes) el.classList.remove("twod12-anim-pending");

@@ -555,6 +555,11 @@ export function saveCardHtml(m, view = FULL_VIEW) {
   return `<div class="cc-card cc-save ${mCls}${one ? "" : " many"}${settled ? " settled" : ""}">${headHtml(m)}${settled ? "" : metaLineHtml(m, { areaOnly: true })}${special}${content}${des}</div>`;
 }
 
+/** v0.0.728 (Lucas on v0.0.727: "The skill check on the chat has too horizontal lines at the bottom. I thought we solved this issue overall"):
+ * a Check's card (roll.mjs rollCheck, inline.mjs doCheck: one helper, the inline chip had kept the pre-v0.0.617 pattern): an Action's card without
+ * its foot ("No target", with or without the rule before it) and without the empty outcome box. */
+export const checkCardContent = opts => cardContent(opts)
+  .replace(/(?:<hr class="cc-hr">)?<div class="cc-foot">(?:(?!<div)[\s\S])*?<\/div>/, "").replace(/<div class="cc-outcome">\s*<\/div>/, "");
 /* ------------------------------------------------------------------ the Trigger line, the non-roll card (brief sections 12 and 13) */
 const plainLen = h => String(h ?? "").replace(/<[^>]*>/g, "").trim().length;
 const fadeWrap = (cls, html) => (plainLen(html) > 155 ? `<div class="${cls} cc-fade"><div class="cc-fade-in">${html}</div><span class="cc-fade-more" aria-hidden="true">more ▾</span></div>` : `<div class="${cls}">${html}</div>`);
@@ -565,9 +570,13 @@ const fadeWrap = (cls, html) => (plainLen(html) > 155 ? `<div class="${cls} cc-f
  */
 // v0.0.639 (Lucas, checklist on v0.0.638: "default long cards like Judge to also have the fade and click to expand, it is mostly rules things"):
 // every long line folds (its first lines, "more"), whatever its label; a short one is written whole
+// v0.0.728 (Lucas on v0.0.727: Tumble's Checks "doesnt have a button to roll and you need to open the description"): a folded line's Check chips
+// are repeated under it, always in view (checkRowHtml)
+export const checkChipsOf = html => String(html ?? "").match(/<a\b[^>]*data-twod12-inline="Check"[^>]*>[\s\S]*?<\/a>/g) ?? [];
+const checkRowHtml = html => { const c = checkChipsOf(html); return c.length ? `<div class="cc-chkrow">${c.join("")}</div>` : ""; };
 export const cardLinesHtml = (list, { fade = true } = {}) => (list ?? []).map(l => {
   const inner = `<b>${esc(l.label)}:</b> ${l.html}`;
-  return fade ? fadeWrap("cc-trigger plain cc-line", inner) : `<div class="cc-trigger plain cc-line">${inner}</div>`;
+  return fade ? fadeWrap("cc-trigger plain cc-line", inner) + (plainLen(inner) > 155 ? checkRowHtml(l.html) : "") : `<div class="cc-trigger plain cc-line">${inner}</div>`;
 }).join("");
 const cardSpecial = m => (m.card?.special ? cardLinesHtml([m.card.special], { fade: true }) : "");
 export const triggerLineHtml = m => (m.triggerHtml ? `<div class="cc-trigger plain"><b>${esc(m.triggerLabel || "Trigger")}:</b> ${m.triggerHtml}</div>` : "");

@@ -1,0 +1,3 @@
+the Check card: no foot: true | no empty outcome box: true | no rule at its end: true
+a long line folds: true | its Check chips under it: 2
+a short line (written whole) has no extra row: true

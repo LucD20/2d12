@@ -17,7 +17,7 @@ refused: an enemy's space and the diagonal between two: true true
 an Evade crosses an ally (its extra cost left out): true | the range preview blocks enemies, the diagonal too: true
 Charge: an ally's space stops it, an enemy's blocks it: true true
 --- Tumble passes them
-true | @Move[advance|distance:floor(speed/2)|pass:enemies] || @Move[evade|distance:2|pass:enemies] | silver
+true | @Move[advance|distance:max(2,floor(speed/2))|pass:enemies] || @Move[evade|distance:2|pass:enemies] | silver
 its rule: true
 Evade's card: true | Charge's: true
 --- the book

@@ -422,6 +422,7 @@
    "blocks": [
     {
      "heading": "Sidestep",
+     "target": "You",
      "body": [
       {
        "label": "Effect",
@@ -431,6 +432,7 @@
     },
     {
      "heading": "Weave",
+     "target": "You",
      "traits": [
       "move"
      ],
@@ -451,6 +453,7 @@
     },
     {
      "heading": "Hands Busy",
+     "target": "You",
      "body": [
       {
        "label": "Effect",
@@ -568,6 +571,7 @@
     },
     {
      "heading": "Find the Gap",
+     "target": "You",
      "body": [
       {
        "label": "Effect",
@@ -584,6 +588,7 @@
     },
     {
      "heading": "Keep Low",
+     "target": "You",
      "body": [
       {
        "label": "Effect",

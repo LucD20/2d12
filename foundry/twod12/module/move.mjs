@@ -2734,6 +2734,16 @@ export function showRange(c, squares, dest = null, par = 0) {
     if (cantLimits.length) {
       for (const k of nearBlocked()) { const [i, j] = k.split(",").map(Number); if (cantCell({ i, j })) hatch({ i, j }, MK.RED, 0.55); }
     }
+    // v0.0.728 (Lucas: Sneak's overlay): while it Sneaks, the squares where a creature it is Unsensed to would see it (Hidden to it there): a
+    // light gold square, drawn when known (hide.mjs sneakRevealCells), on this area's own Graphics (gone with it)
+    if (c?.getFlag?.(F, "sneaking")) {
+      const g = rangeGfx;
+      import("./hide.mjs").then(H => H.sneakRevealCells(tok, area)).then(list => {
+        if (g !== rangeGfx || g.destroyed || !list.length) return;
+        for (const x of list) { const t = canvas.grid.getTopLeftPoint({ i: x.i, j: x.j }); g.lineStyle(1.5, MK.GOLD, 0.55).beginFill(MK.GOLD, 0.14).drawRect(t.x + 3, t.y + 3, gs - 6, gs - 6).endFill(); }
+        trace("hide", { op: "sneakOverlay", who: tok.name, squares: list.length, of: area.length });
+      }).catch(e => console.warn("twod12 | Sneak's overlay", e));
+    }
   } catch (e) { console.warn("twod12 | could not draw the movement area", e); }
 }
 

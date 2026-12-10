@@ -238,6 +238,9 @@
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-fade:hover .cc-fade-more { opacity: 1; }
 .twod12-type .twod12.chat.cc .cc-card .cc-fade.open .cc-fade-more { display: none; }
+/* v0.0.728: a folded line's Check chips, repeated under it (chatcards.mjs checkRowHtml) */
+.twod12-type .twod12.chat.cc .cc-card .cc-chkrow { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 2px 0 4px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-fade.open + .cc-chkrow { display: none; }
 
 /* 4. Bright Expand Chevrons (SVG fill: currentColor!) */
 .twod12-type .twod12.chat.cc .cc-card .cc-chev {

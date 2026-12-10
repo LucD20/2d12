@@ -38,4 +38,4 @@ console.log(strip(SM.rungSymbol(0)).length > 0, strip(SM.rungSymbol(2)));
 console.log("--- v0.0.447");
 const tplS = src("templates/actor-sheet-pc.hbs");
 console.log("hooks and rungs open what they do:", tplS.includes('data-action="showInfo" data-info="{{info}}" role="button" tabindex="0">{{name}}') && tplS.includes('data-action="showInfo" data-info="{{info}}" role="button" tabindex="0">{{{sym}}}') && sh.includes("static async showInfo(event, target)"), "| the PC's rungs carry their cards:", pcs.includes("return { hooks, rungs: Object.fromEntries(Object.entries(rungs).map(([k, v]) => [k, `item:${v.join(\",\")}`])) };"), "| the book's words:", Object.keys(SM.ESC_RULES).join(", "));
-console.log("the Check and Save card:", src("module/roll.mjs").includes('content = CC.cardContent({ kind: "attack", name: label,'));
+console.log("the Check and Save card:", src("module/roll.mjs").includes('content = CC.checkCardContent({ kind: "attack", name: label,'));   // v0.0.728: through checkCardContent

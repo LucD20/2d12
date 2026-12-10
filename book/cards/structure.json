@@ -7,7 +7,7 @@
   "flavor": "You press forward, one deliberate step at a time.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "move"
   ],
@@ -535,9 +535,9 @@
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You tear loose from whatever holds you.",
-  "distance": "Self",
+  "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "body",
    "instinct",
@@ -862,9 +862,9 @@
   "escalation": null,
   "frequency": "Round",
   "flavor": "You run, and the ground catches where your feet leave it; the heat clings to you like a cloak.",
-  "distance": "Self",
+  "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "evocation",
    "fire",
@@ -1112,6 +1112,7 @@
    },
    {
     "heading": "Courage",
+    "target": "You and your allies in the Aura",
     "body": [
      {
       "label": "Effect",
@@ -1307,7 +1308,7 @@
   "flavor": "You drag yourself along the ground.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "move"
   ],
@@ -1955,7 +1956,7 @@
   "flavor": "You slip through the fray without giving anyone an opening.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [],
   "cost": "1 or 2 AP",
   "body": [],
@@ -2264,6 +2265,7 @@
   "blocks": [
    {
     "heading": "Sidestep",
+    "target": "You",
     "body": [
      {
       "label": "Effect",
@@ -2273,6 +2275,7 @@
    },
    {
     "heading": "Weave",
+    "target": "You",
     "traits": [
      "move"
     ],
@@ -2293,6 +2296,7 @@
    },
    {
     "heading": "Hands Busy",
+    "target": "You",
     "body": [
      {
       "label": "Effect",
@@ -3209,7 +3213,7 @@
   "flavor": "You pull the lever, open the door, grab what you need.",
   "distance": "Reach",
   "area": null,
-  "target": null,
+  "target": "You, or one object",
   "traits": [
    "handle"
   ],
@@ -3409,6 +3413,7 @@
   "blocks": [
    {
     "heading": "Kindle",
+    "target": "You",
     "body": [
      {
       "label": "Effect",
@@ -3522,7 +3527,7 @@
   "flavor": "You lean out from cover, just enough to see.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "subtle"
   ],
@@ -4428,7 +4433,7 @@
   "flavor": "You shift your hands on the grip, and the weapon sits where you want it.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [],
   "cost": "1 AP",
   "body": [
@@ -4449,7 +4454,7 @@
   "flavor": "You let it go.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [],
   "cost": "0 AP",
   "body": [
@@ -5505,7 +5510,7 @@
   "flavor": "You slip from shadow to shadow, careful where every foot falls.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "move",
    "subtle"
@@ -5562,6 +5567,7 @@
    },
    {
     "heading": "Find the Gap",
+    "target": "You",
     "body": [
      {
       "label": "Effect",
@@ -5578,6 +5584,7 @@
    },
    {
     "heading": "Keep Low",
+    "target": "You",
     "body": [
      {
       "label": "Effect",
@@ -5625,7 +5632,7 @@
   "flavor": "You get your feet back under you.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "move"
   ],
@@ -5694,7 +5701,7 @@
   "flavor": "You grit your teeth and find a little more to give.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [],
   "cost": "1 or 2 AP",
   "body": [],
@@ -5767,7 +5774,7 @@
   "body": [
    {
     "label": "Trigger",
-    "text": "You become [[Bloodied]]."
+    "text": "A [Melee, Strike] Action damages you."
    },
    {
     "label": "Effect",
@@ -6296,7 +6303,7 @@
   "flavor": "You duck, roll and slip past them.",
   "distance": null,
   "area": null,
-  "target": null,
+  "target": "You",
   "traits": [
    "appeal",
    "instinct",
@@ -6319,7 +6326,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "Advance half your Speed (rounded down)."
+      "text": "Advance half your Speed (rounded down, minimum 2)."
      }
     ]
    },

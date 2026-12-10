@@ -21,22 +21,26 @@ differ):
 
 ## The map
 
-### canvas-labels · v0.0.725 · Condition plates and lines over Area effects
-Do: Place a burning Area (**Kaela (level 1)**'s fire Area, or any Zone with particles) over an **Orc Warrior**; turn on Show Conditions and Show Flanking in the 2d12 Tools drawer; give the Orc Prone.
-Expect: The Orc's "Prone" plate under its token, and the Flanking / Line of Effect lines and their plates, draw over the Area's fill and particles; the plate follows the token as it moves and goes when the token is deleted.
-
 ## Characters and sheets
 
-### folk-gold · v0.0.703 · Stone Blood, Light Step and Never the Same Way Twice run
-Do: In a combat: damage **Durgan (level 1)** until he is Bloodied. **Sylwen (level 1)** uses Light Step and Advances through Difficult Terrain past an **Orc Warrior**. **Kaela (level 1)** uses Never the Same Way Twice, then an Action next to an Orc Warrior that would offer it a Reaction.
-Expect: Durgan is offered Stone Blood (0R) and its card gives Guard 6 on a click. Sylwen's Advance costs no extra for the Difficult Terrain and offers the Orc no Reaction. Kaela's next Action offers the Orc no Reaction; the one after it does.
+### folk-gold · v0.0.728 · Stone Blood's new Trigger
+Do: In a combat, an **Orc Warrior** hits **Durgan (level 1)** with a melee Strike that damages him. Durgan uses Stone Blood (0R) from his HUD.
+Expect: Stone Blood's card reads "Trigger: A [Melee, Strike] Action damages you." and its Guard 6 chip gives him Guard 6. (Nothing offers it by itself yet: it is used by hand.)
+Rev: 2
+
+### target-you · v0.0.728 · Actions on their user need no target
+Do: **Aveline (level 1)** with a creature targeted: uses Raise Shield, then Steel Yourself.
+Expect: Both apply to Aveline herself (not the targeted creature), once each; their cards read "Target: You".
+
+### compendium-folders · v0.0.728 · Nested, colored compendium folders
+Do: Open the compendiums Actions, Features and Talents, Weapons and Armor, Effects.
+Expect: Colored folders: Class (Archer, Paladin, Scoundrel, Sorcerer inside), Folk (Human, Dwarf, Elf), Spells (Evocation), Weapons (Bows, Knives, Shields, Swords), Basic Actions, Talents, Weapon Techniques, Armor Reactions. White text reads on every color.
 
 ## Hiding
 
-### sneak-gate · v0.0.727 · Sneak needs Hide
-Rev: 2
-Do: **Sylwen (level 1)**, not hidden: open the Actions tab and click Sneak; then Hide and click Sneak again.
-Expect: Before Hide, Sneak's button reads "Not Hidden"; clicking it anyway gives one warning ("Sneak: Not Hidden. Used anyway."), not two. After Hide it works with no warning.
+### sneak-overlay · v0.0.728 · Sneak shows where you would be seen
+Do: In a combat, **Sylwen (level 1)** is Unsensed to an **Orc Warrior** (Hide behind a wall, then mark Unsensed by hand if needed). Sylwen uses Sneak.
+Expect: Her movement area shows light gold squares where the Orc would see her (she would become Hidden to it there); squares behind the wall have none.
 
 ## The HUD
 
@@ -44,28 +48,17 @@ Expect: Before Hide, Sneak's button reads "Not Hidden"; clicking it anyway gives
 
 ## The roll dialog
 
-### routine-check · v0.0.713 · Routine (Tier 2) and the Lead Check
-Rev: 2
-Do: **Sylwen (level 1)** rolls a Survival check at a DC her 11 + total meets, then at one it doesn't. As GM, type `game.twod12.leadCheck()` in the console and ask for a Perception Lead Check, then a Group Check.
-Expect: A Routine button shows only when 11 + her total meets the DC (and she isn't Doomed) and gives Tier 2 without a roll. `game.twod12.leadCheck()` opens the Lead / Group Check window, names the PC with the highest total, and posts a clickable check card in the system's style.
+### check-buttons · v0.0.728 · A card's Check buttons in view, and its Check card's bottom
+Do: **Tobin (level 1)** targets an **Orc Warrior** and uses Tumble (1 AP). Click the Appeal roll button under the card's Special line.
+Expect: The Appeal roll and Instinct roll buttons show under the folded Special line without opening it (they hide when it is opened). The Appeal roll card ends on its result: no "No target" line, one rule at most.
 
-### dual-weapon-dialog · v0.0.727 · The Roll dialog with two weapons
-Rev: 3
-Do: Have **Durgan (level 1)** hold his Arming Sword and Round Shield and open **Basic Attack** at an **Orc Warrior**.
-Expect: The two-weapon block is a table: a column per weapon under its name and hand, rows Distance, Tier 1 to 3 and Your roll, each on one line; the off hand's "▼2 Off hand" is a small button under its column (click: crossed out, the column's Banes drop). Tier names still force a Tier. With the Orc 5 squares away, a column's note reads "Orc Warrior out of range (1)". The bar has no "One roll against ..." line.
+### shove-spoiler · v0.0.728 · Shove's push waits for the dice
+Do: **Aveline (level 1)** Shoves an **Orc Warrior** (dice animation on).
+Expect: The push squares appear only once the dice and the total are shown, never while they roll. Tumble 1 AP still Advances half Speed (at least 2).
 
 ## Conditions and their Tiers
 
 ## Movement
-
-### shove-follow · v0.0.727 · Shove's Follow goes in a straight line toward the Push's last square
-Rev: 3
-Do: Give **Durgan (level 1)** a Reach 2 weapon if you can (or use his own); **Shove** an **Orc Warrior** 2 squares; click "Follow (Advance 2)".
-Expect: The Follow opens the straight-line picker toward the Orc Warrior's new square (as Lay On Hands'); Durgan can stop on any legal square along that line, up to the squares the Orc went; it costs no AP. If not, the snapshot's "move" trace line names the target it found.
-
-### tumble-dc · v0.0.727 · Tumble's rolls use the enemy's DC
-Do: **Tobin (level 1)** targets an **Orc Warrior** and uses Tumble; clear your targets, then click the card's Appeal roll (and Instinct roll).
-Expect: The roll window reads "vs Orc Warrior" with DC 11 + the Orc's Appeal (or Instinct), not DC 13.
 
 ## Reactions and Judge
 

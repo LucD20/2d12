@@ -152,7 +152,7 @@
     "move",
     "spell"
    ],
-   "distance": "Self",
+   "target": "You",
    "body": [
     {
      "label": "Effect",

@@ -4,17 +4,17 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 **Keep this file to one screen: at most 55 lines and 4,500 characters.** Replace a line when it stops being true; never add a dated entry on top. What a version did is its changelog entry (`foundry/twod12/docs/reference.md`). This file as it stood until 2026-12-09, word for word: `archive/old-notes/HANDOFF-to-2026-12-09.md` (before that: `HANDOFF-to-2026-11-25.md`).
 
-## Now (2026-12-09)
+## Now (2026-12-10)
 
-- **Foundry v0.0.727** (2026-12-09, branch `pack-checklist-725`): the fixes from Lucas's checklists on v0.0.725 and v0.0.726 (Shove's Follow now data, `follow:yes`). 468 tests pass. Not tried in Foundry; the hotbar bug is still unconfirmed.
+- **Foundry v0.0.728** (2026-12-10, branch `pack-checklist-727`): Lucas's checklist on v0.0.727 (Target: You, compendium folders, Sneak's overlay, Check buttons, Shove waits for the dice). 469 tests pass. Not tried in Foundry; the hotbar bug is still unconfirmed.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md is a short core plus `.claude/rules/*.md` (loaded by path); finished backlog sections are in `archive/backlogs/`; the doc-budget test keeps the sizes.
-- **Next: Lucas's checklist on v0.0.727** (`foundry/to-test.md`, 10 tests).
+- **Next: Lucas's checklist on v0.0.728** (`foundry/to-test.md`, 9 tests).
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a playtest trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (Fire Bloodline, level 1 only), the Scoundrel, 14 Bestiary, 15 Gear (the Knives, Armor and Shields passes applied 2026-12-07 to 12-08). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; the Talents document is set aside. The build: 0 unresolved refs.
 - **Every number in the Bestiary is a playtest value.** The normal fight is about 3 rounds; a Rally Point heals a third of the Health Pool; a Minion has 3 ticks. The bands' edges wait on playtests (`book/bestiary-design.md`, "The bands after playtest 16").
 
 ## Waiting on Lucas
 
-- His checklist on v0.0.727.
+- His checklist on v0.0.728; whether Stone Blood should be offered by itself (a moment that reads the damage's traits: `foundry/foundry-backlog.md`, the top section).
 - Leaving Imperiled: should it cost more than a square of movement? (`book/rules-backlog.md`, the top section.)
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Much later (his words: "so specific"): an NPC losing its weapon (`book/bestiary-design.md`, "An NPC losing its weapon").

@@ -61,6 +61,28 @@ export async function highCoverAgainst(observerTok, hiderTok) {
   const { coverBetween } = await import("./cover.mjs");
   return (coverBetween(observerTok, hiderTok)?.level ?? 0) >= 3;
 }
+/**
+ * v0.0.728 (Lucas: "for creatures that are Hidden/Unsensed, show a canvas overlay when they use Sneak [...] light subtle squares mark where moving
+ * would take the creature from Unsensed to Hidden"): of these squares (top-left of the hider's space), those where a creature the hider is
+ * Unsensed to would see it by Sight without High Cover (afterView: Sneak makes it Hidden to that creature there). The hider is stood in each square (a stand-in
+ * token: its document's x and y moved, nothing written).
+ */
+export async function sneakRevealCells(hiderTok, cells = []) {
+  const map = hideMap(hiderTok?.actor), ids = Object.keys(map).filter(id => map[id] === "unsensed");
+  const observers = ids.map(id => canvas.tokens?.get?.(id)).filter(Boolean);
+  if (!observers.length || !cells.length) return [];
+  const out = [];
+  for (const cell of cells) {
+    const p = canvas.grid.getTopLeftPoint({ i: cell.i, j: cell.j });
+    const doc = new Proxy(hiderTok.document, { get: (t, k) => (k === "x" ? p.x : k === "y" ? p.y : Reflect.get(t, k)) });
+    const w = (Number(hiderTok.document.width) || 1) * canvas.grid.size, h = (Number(hiderTok.document.height) || 1) * canvas.grid.size;
+    const stand = new Proxy(hiderTok, { get: (t, k) => (k === "document" ? doc : k === "x" ? p.x : k === "y" ? p.y : k === "center" ? { x: p.x + w / 2, y: p.y + h / 2 } : Reflect.get(t, k)) });
+    for (const obs of observers) {
+      try { if (await seesBySight(obs, stand) && !(await highCoverAgainst(obs, stand))) { out.push(cell); break; } } catch (e) { /* this square unknown: not marked */ }
+    }
+  }
+  return out;
+}
 async function setHide(actor, map) {
   const clean = Object.fromEntries(Object.entries(map).filter(([, v]) => v));
   await actor.unsetFlag(F, "hide").catch(() => {});

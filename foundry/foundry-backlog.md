@@ -6,6 +6,19 @@ Current version: **v0.0.727**. Tests: `node tools/tests/run.mjs` (468 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE CHECKLIST ON v0.0.727 (Lucas, 2026-12-10; 6 passed, 1 failed, 3 open; plus seven asks; built in v0.0.728, not tried in Foundry)
+
+- [x] **(v0.0.728: `config.mjs actsOnUser`, `cardgen.mjs distanceKey`; the book Chapter 1)** **Target: You** ("Apply the target: you, book and foundry").
+- [x] **(v0.0.728: `build-packs.mjs folderPath`, colors per kind; weapon Groups read from Chapter 15's table)** **Compendium folders**: Class → the classes, Folk → the Folks, Spells → School, Weapons → Group.
+- [x] **(v0.0.728: `hide.mjs sneakRevealCells`, drawn in `move.mjs showRange`; `trace("hide", sneakOverlay)`)** **Sneak's overlay**: light gold squares where an Unsensed observer would see the hider (no mockup: Claude's call).
+- [x] **(v0.0.728: `chatcards.mjs checkCardContent`, used by `roll.mjs` and `inline.mjs`; t483)** **Two lines under a skill Check's card**: the inline chip had kept the pre-v0.0.617 pattern.
+- [x] **(v0.0.728: `rollanim.mjs whenRevealed`, awaited in `actions.mjs` moveNow)** **Shove's push squares spoiled the roll**: a Tier's forced movement waits for the dice. A Tier's Conditions still land at once (not asked).
+- [x] **(v0.0.728: the book)** **Tumble 1 AP: minimum 2.**
+- [x] **(v0.0.728: `chatcards.mjs cardLinesHtml` `.cc-chkrow`; t483)** **Check buttons hidden in the description**: a folded line's Check chips are repeated under it.
+- [x] **(v0.0.728: the book; folk-gold Rev 2)** **folk-gold FAIL**: Stone Blood's Trigger is "A [Melee, Strike] Action damages you".
+- [ ] **Open (asked):** offer Stone Blood by itself needs a moment that reads the damage's traits (`strikeDamage` + a new `momentTraits: ["melee"]`, `from.melee` carried by `damage.mjs`): the effects protocol's step 3, Lucas's call.
+- [ ] **Open:** dying-flare-save, mastery-player, hotbar (trace: `copies=1 docked=false`: the hotbar was outside the HUD at that render).
+
 ## THE CHECKLIST ON v0.0.726 (Lucas, 2026-12-09; 9 passed, 4 failed, 5 open; plus one note; built in v0.0.727, not tried in Foundry)
 
 - [x] **(v0.0.727: `actions.mjs refuse` silent with `offWarned`, set by the sheet's used-anyway buttons)** **sneak-gate: "Works but it is giving me two warnings."**

@@ -25,10 +25,10 @@ const ATTRS = ["body", "mind", "appeal", "instinct"];
 
 export const frequencyKey = f => { const k = FREQ[String(f ?? "").toLowerCase()]; if (k === undefined) throw new Error(`unknown Frequency "${f}"`); return k; };
 export const traitKeys = traits => [...new Set(traits ?? [])].sort();   // v0.0.594: the book's trait words are Foundry's keys (power, projectile, firearm; no map)
-/** The book's Distance to the item's: Weapon -> weapon, Reach -> reach, "5 sq." -> "5", none -> "self" for a card with no Target, else "". */
+/** The book's Distance to the item's: Weapon -> weapon, Reach -> reach, "5 sq." -> "5", none -> "self" for a card whose Target is You (or has none), else "". */
 export function distanceKey(c) {
   const t = String(c.distance ?? "").trim();
-  if (!t) return c.target ? "" : "self";
+  if (!t) return !c.target || /^you$/i.test(String(c.target).trim()) ? "self" : "";   // v0.0.728 (Lucas: "Target: You", book Chapter 1)
   if (/^weapon(\s*\((normal|far|maximum) range\))?$/i.test(t)) return "weapon";   // v0.0.427: "Weapon (Normal range)" (an area's placement, areaOf)
   if (/^reach(\s*\(\d+\))?$/i.test(t)) return "reach";   // v0.0.520 (the cleanup audit, B3-075): an NPC card writes its Reach "Reach (1)" / "Reach (2)": the creature's Reach
   if (/^self$/i.test(t)) return "self";

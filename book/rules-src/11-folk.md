@@ -53,7 +53,7 @@ You choose the two Attributes and the Health split when you build your character
 
 **Choose one feature.**
 
-- **Stone Blood** (Encounter, 0R): when you become Bloodied, you gain Guard.
+- **Stone Blood** (Encounter, 0R): when a [Melee, Strike] Action damages you, you gain Guard.
 - **Rooted Line** (Encounter, 0R): when you or an ally within your Reach would be moved by force, all of you are harder to move for a round.
 - **Stone-Sense** (Passive): you feel the creatures that stand on the ground near you, even the ones you can't see.
 

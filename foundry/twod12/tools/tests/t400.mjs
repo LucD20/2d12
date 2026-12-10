@@ -22,7 +22,7 @@ console.log("a move line:", E.lineText({ k: "move", d: { mode: "Charge", n: 4, v
 
 console.log("--- the rest, wired");
 console.log("a trigger card used or skipped is a bare line:", src("module/twod12.mjs").includes('c.firstElementChild.classList.contains("cc-trigger-settled")'),
-  "| the Check card drops its foot and empty outcome:", src("module/roll.mjs").includes('.replace(/<div class="cc-outcome">\\s*<\\/div>/, "")'),
+  "| the Check card drops its foot and empty outcome:", src("module/chatcards.mjs").includes('.replace(/<div class="cc-outcome">\\s*<\\/div>/, "")') && src("module/roll.mjs").includes("CC.checkCardContent("),   // v0.0.728: one helper
   "| the Turn dock shown at each load:", src("module/turndock.mjs").includes("let dockOn = true;") && !src("module/turndock.mjs").includes('register(F, "turnDockShown"'),
   "| the Surge editor kept across a redraw:", src("module/hud.mjs").includes("closePop({ keepOpen: true, except: surgeKept })"),
   "| the tolerance drawn on the LoE lines:", src("module/loe.mjs").includes("const d = cornerInset() * gs;"),

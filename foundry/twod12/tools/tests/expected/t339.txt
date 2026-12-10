@@ -2,5 +2,5 @@ the trait is gone: in the traits false | in Kind area, move, strike
 no card carries it: the compendium true | the Basic Actions true
 the book: Chapter 7 has no Self true | Chapter 1's Target line: true
 a book card with no Target and no Distance gets Distance Self: self | one with a Target: "" | Self written: self
-the Basic Actions on their user: Advance, Evade, Steel Yourself, Crawl, Regrip, Release, Stand, Break Free, Lean, Tumble, Sneak
+the Basic Actions on their user: Advance, Evade, Steel Yourself, Crawl, Regrip, Release, Stand, Break Free, Lean, Tumble, Sneak, Raise Shield
 wired: an Action on its user from its Distance: true | the mover from |who:self or the card's flag: true | no code adds the trait: true

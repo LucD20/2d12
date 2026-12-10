@@ -462,6 +462,7 @@
    "blocks": [
     {
      "heading": "Kindle",
+     "target": "You",
      "body": [
       {
        "label": "Effect",
@@ -602,6 +603,7 @@
     },
     {
      "heading": "Courage",
+     "target": "You and your allies in the Aura",
      "body": [
       {
        "label": "Effect",

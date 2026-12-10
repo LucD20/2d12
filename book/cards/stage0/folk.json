@@ -80,7 +80,7 @@
    "body": [
     {
      "label": "Trigger",
-     "text": "You become [[Bloodied]]."
+     "text": "A [Melee, Strike] Action damages you."
     },
     {
      "label": "Effect",
@@ -93,7 +93,7 @@
     "folder": "Folk",
     "automation": "gold",
     "effect": "You gain @Guard[6].",
-    "automationNote": "0R Reaction when you become Bloodied; posts clickable @Guard[6]."
+    "automationNote": "0R Reaction when a [Melee, Strike] Action damages you (used by hand: no moment yet); posts clickable @Guard[6]."
    }
   },
   {
