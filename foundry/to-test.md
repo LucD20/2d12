@@ -78,7 +78,7 @@ Expect: The pick of which weapon gets +1 Mastery opens on the player's screen, n
 
 ## Windows
 
-### hotbar · v0.0.727 · Drag to the hotbar
-Rev: 4
-Do: Drag **Tobin (level 1)**'s Needling Word, his Dirk, and the Prone condition (from his sheet's conditions) to the hotbar; select Tobin's token and click each.
-Expect: Each stays in its slot. Needling Word is used as from the sheet; the Dirk makes a Basic Attack with the Dirk; Prone toggles on Tobin's token. Also create a plain macro in an empty slot. If anything disappears, Fail it and say what vanished (the macro's icon, the whole bar, after which click): the snapshot's "hotbar" lines show each redraw (copies, docked, full slots, page).
+### hotbar · v0.0.730 · The HUD's own macro bar
+Rev: 5
+Do: Select **Tobin (level 1)**'s token. Click an empty slot of the HUD's macro bar (a new macro opens: save it). Drag his Needling Word, his Dirk and the Prone condition (his sheet's conditions) to other slots; drag one slot onto another; page with ▲ ▼; right-click a macro, then Shift+right-click it; press a number key. Deselect every token.
+Expect: The ten slots stay after every step (no bar without slots). Each click works (Needling Word used, the Dirk's Basic Attack, Prone toggled); right-click opens the macro, Shift+right-click empties its slot; the number key runs its slot. With no token selected the HUD hides and Foundry's own bar shows the same macros.

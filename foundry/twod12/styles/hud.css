@@ -42,7 +42,7 @@
   font-family: var(--ui-font-body);
 }
 .twod12-hud :is(.hud-main, .hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop) button[class*="fa-"],
-.twod12-hud #hotbar [class*="fa-"]::before {
+.twod12-hud .twod12-hotbar [class*="fa-"]::before {
   font-family: var(--font-awesome, "Font Awesome 6 Pro"), "Font Awesome 6 Pro", "Font Awesome 6 Free" !important;
 }
 
@@ -1676,7 +1676,7 @@
   box-sizing: border-box;
   overflow: hidden;
 }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar {
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar {
   position: static !important;
   inset: auto !important;
   transform: none !important;
@@ -1697,34 +1697,21 @@
   box-shadow: none !important;
   overflow: hidden !important;
 }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar > #hotbar-controls-left { display: none !important; }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar > #hotbar-controls-right {
-  order: 0;
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar .thb-page {
   display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  height: 18px !important;
-  margin: 0 !important;
-  padding: 0 0 3px !important;
-  border-bottom: 1px solid var(--ui-hairline) !important;
-  background: transparent !important;
-}
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar > #hotbar-controls-right > div.flexcol { display: none !important; }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar #hotbar-page-controls {
-  display: flex !important;
+  flex: 0 0 auto;
   flex-direction: row !important;
   align-items: center !important;
   justify-content: space-between !important;
   width: 100% !important;
-  height: 15px !important;
+  height: 18px !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0 0 3px !important;
   background: transparent !important;
   border: 0 !important;
+  border-bottom: 1px solid var(--ui-hairline) !important;
 }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar #hotbar-page-controls > button {
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar .thb-page > button {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1739,9 +1726,8 @@
   line-height: 15px !important;
   cursor: pointer;
 }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar #hotbar-page-controls > button:hover { color: var(--ui-gold) !important; }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar #hotbar-page-controls > .hotbar-page-number,
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar .page-number {
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar .thb-page > button:hover { color: var(--ui-gold) !important; }
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar .page-number {
   position: static !important;
   font-size: 10px !important;
   font-weight: 700 !important;
@@ -1754,8 +1740,7 @@
   margin: 0 !important;
   padding: 0 !important;
 }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar #action-bar,
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar ol#macro-list {
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar ol.thb-slots {
   order: 1;
   flex: 1 1 auto !important;
   display: grid !important;
@@ -1773,8 +1758,7 @@
   list-style: none !important;
   overflow: hidden !important;
 }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar li.slot,
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar .macro {
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot {
   width: 100% !important;
   height: 100% !important;
   min-width: 0 !important;
@@ -1787,13 +1771,15 @@
   position: relative;
   overflow: hidden;
 }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar li.slot.full {
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot.full {
   border-color: var(--ui-rule-gold) !important;
   background: var(--ui-panel-2) !important;
 }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar li.slot:hover { border-color: var(--ui-gold) !important; }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar li.slot img { width: 100%; height: 100%; object-fit: cover; border: 0; }
-.twod12-hud :is(.h3-hot, .hud-hot) #hotbar li.slot .key {
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot:hover { border-color: var(--ui-gold) !important; }
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot { cursor: pointer; }
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot .key {
+  position: absolute !important;
   font-size: 9px !important;
   color: var(--ui-faint) !important;
   top: 1px !important;
@@ -2104,3 +2090,6 @@
 .twod12-hud .hm-esc i:nth-child(even) { height: 11px; border-color: var(--ui-rule-gold); }
 .twod12-hud .hm-esc i.on { background: var(--ui-gold); border-color: var(--ui-gold); }
 .twod12-hud .hm-sep { width: 1px; height: 11px; background: var(--ui-hairline); display: inline-block; }
+
+/* v0.0.730 (Lucas: "Lets fix the hotbar"): while the HUD draws its own macro bar (hudhotbar.mjs), Foundry's bar stays hidden in its place */
+body.twod12-hot-docked #hotbar { display: none !important; }

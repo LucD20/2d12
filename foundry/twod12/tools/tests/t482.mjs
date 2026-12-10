@@ -15,5 +15,6 @@ const basic = src("module/basic-data.mjs").split("\n").find(l => l.startsWith(" 
 console.log("Shove's pushes follow:", (basic.match(/@Move\[pushed\|distance:\d\|follow:yes\]/g) ?? []).length);
 console.log("Follow names its target:", mv.includes("|line:${target.id ?? target.document?.id"), mv.includes("canvas.tokens?.get?.(cfg.line)"));
 console.log("Tumble DC from the card:", inl.includes("const cardTargets = () =>"));
-console.log("hotbar live element:", src("module/hud.mjs").includes("globalThis.ui?.hotbar?.element"), src("module/hud.mjs").includes('op: "render", copies'));
+// v0.0.730: the HUD draws its own bar from Foundry's data (hudhotbar.mjs) in place of docking the live element
+console.log("hotbar live element:", src("module/hudhotbar.mjs").includes("game.user?.getHotbarMacros?.(pageNow())"), src("module/hud.mjs").includes('op: "render", page'));
 console.log("a chip's straight line opens the picker:", mv.includes('const ok = await pickStraightLine(actor, token, { max: n, target: tgtTok, title: actName || "Advance" });'));

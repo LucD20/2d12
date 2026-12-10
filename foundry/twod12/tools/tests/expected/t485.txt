@@ -1,0 +1,4 @@
+page 2: 2 | slots: 11,12,13,14,15,16,17,18,19,20 | keys: 1234567890 | full: 12=Smite
+a page out of range: 5 1 | empty: true
+ten slots: 10 | one full, draggable, its picture: 1 true true | the page row: true | no hover text: true
+Foundry's element never moved: true | hidden while docked: true | shown with no HUD: true | no rule left on #hotbar in the HUD: true

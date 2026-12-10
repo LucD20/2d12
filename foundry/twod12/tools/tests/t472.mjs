@@ -18,7 +18,7 @@ const hudCss = src("styles/hud.css"), hudJs = src("module/hud.mjs"), chipsJs = s
 const carJs = src("module/carousel.mjs"), fxJs = src("module/effects.mjs"), asJs = src("module/actor-sheets.mjs");
 console.log("h3-wrap minmax tracks:", hudCss.includes("minmax(180px, 260px) minmax(0, 1fr) minmax(200px, 298px) 70px"),
   "| #hotbar clamped:", hudCss.includes("max-width: 100% !important;") && hudCss.includes("overflow: hidden !important;"));
-console.log("renderHotbar rAF re-dock:", hudJs.includes('Hooks.on("renderHotbar"') && hudJs.includes("placeHotbar(); placeRoot();"));
+console.log("renderHotbar rAF re-dock:", hudJs.includes('Hooks.on("renderHotbar"') && hudJs.includes("if (root) placeHotbar();"));
 console.log("ResizeObservers deferred (hud/chips/carousel/effects/sheets):",
   hudJs.includes("roRaf = requestAnimationFrame"),
   chipsJs.includes("rafId = requestAnimationFrame"),

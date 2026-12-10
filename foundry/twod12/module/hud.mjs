@@ -605,19 +605,22 @@ function placeRoot() {
   Object.assign(root.style, { left: `${b.left}px`, right: `${b.right}px`, bottom: `${b.bottom}px` });
 }
 /** The hotbar into the HUD's right end (a setting), and back out when the setting is off (a reload puts it back exactly). */
-function placeHotbar(live = null) {
+function placeHotbar() {
   // v0.0.441 (D3): a creature's bar takes the macro bar at the bottom of its right column (one row of ten); the party strip at the HUD's end
-  // v0.0.727 (Lucas, hotbar: "even creating a macro there causes it"): Foundry's live hotbar element (ui.hotbar.element) is docked, and an older
-  // copy left in the HUD is removed, so a redraw can't leave the HUD showing a stale bar
-  const cur = live ?? globalThis.ui?.hotbar?.element ?? null;
-  if (cur instanceof HTMLElement) for (const old of document.querySelectorAll("#hotbar")) if (old !== cur) old.remove();
-  const hb = (cur instanceof HTMLElement ? cur : null) ?? document.getElementById("hotbar"), inBar = root?.querySelector(".hud-main .h3-hot"), slot = inBar ?? root?.querySelector(".hud-hot");
-  if (!hb || !slot) return;
-  if (setting("hudHotbar", true)) { if (hb.parentElement !== slot) slot.append(hb); root.classList.add("with-hot"); root.classList.toggle("hot-in-bar", !!inBar); }
-  else root.classList.remove("with-hot", "hot-in-bar");
+  // v0.0.730 (Lucas: "Lets fix the hotbar"): the HUD's own bar (hudhotbar.mjs), drawn from Foundry's data; Foundry's element stays where
+  // Foundry renders it, hidden while docked (body.twod12-hot-docked), so no redraw of Foundry's can leave the HUD with a bar without slots
+  const inBar = root?.querySelector(".hud-main .h3-hot"), slot = inBar ?? root?.querySelector(".hud-hot");
+  const on = !!setting("hudHotbar", true);
+  document.body?.classList?.toggle("twod12-hot-docked", on && !!slot);
+  if (!slot) return;
+  if (!on) { root.classList.remove("with-hot", "hot-in-bar"); root.querySelector(".twod12-hotbar")?.remove(); return; }
+  let bar = root.querySelector(".twod12-hotbar");
+  if (!bar) { bar = document.createElement("div"); bar.className = "twod12-hotbar"; import("./hudhotbar.mjs").then(H => H.drawHudHotbar(bar)).catch(e => console.warn("twod12 | the HUD's hotbar", e)); }
+  if (bar.parentElement !== slot) slot.append(bar);
+  root.classList.add("with-hot"); root.classList.toggle("hot-in-bar", !!inBar);
 }
 /** Before the HUD's middle is drawn again, the macro bar goes back to its own slot (else it would be thrown away with the old HTML). */
-function parkHotbar() { const hb = document.getElementById("hotbar"), park = root?.querySelector(".hud-hot"); if (hb && park && root?.querySelector(".hud-main")?.contains(hb)) park.append(hb); }
+function parkHotbar() { const hb = root?.querySelector(".twod12-hotbar"), park = root?.querySelector(".hud-hot"); if (hb && park && root?.querySelector(".hud-main")?.contains(hb)) park.append(hb); }
 /** v0.0.378 (Lucas: "the collapsed pill over the HUD"): Foundry's players list sits above the HUD's left end (collapsed as Foundry keeps it, its own
  *  arrow opens it), which also frees the left column, so the HUD gets that width. Off with the HUD. */
 function placePlayers() {
@@ -681,7 +684,7 @@ function renderHudNow() {
 }
 async function drawHud() {
   const show = setting("hudShow", true);
-  if (!show) { if (root) root.hidden = true; return; }
+  if (!show) { if (root) root.hidden = true; document.body?.classList?.remove("twod12-hot-docked"); return; }   // v0.0.730: no HUD, Foundry's own bar shows
   ensureRoot(); root.hidden = false; placeHotbar(); placePlayers(); placeRoot();
   const main = root.querySelector(".hud-main"), cur = current();
   // v0.0.616 (Lucas, checklist v0.0.615 surge-change: "after clicking on the + or -, the surge window closes, it should be kept open"): the
@@ -1223,11 +1226,10 @@ export function registerHud() {
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, i => { if (mine(i.parent)) renderHud(); });
   Hooks.on("renderHotbar", app => {
     const el = app?.element instanceof HTMLElement ? app.element : null;
-    import("./trace.mjs").then(({ trace }) => trace("hotbar", { op: "render", copies: document.querySelectorAll("#hotbar").length, docked: !!(root && el && root.contains(el)), slots: el?.querySelectorAll?.("li.slot").length ?? 0, full: el?.querySelectorAll?.("li.slot.full").length ?? 0, page: app?.page ?? "-" })).catch(() => {});
-    if (!root) return;
-    placeHotbar(el);
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => { if (root) { placeHotbar(); placeRoot(); } });
+    import("./trace.mjs").then(({ trace }) => trace("hotbar", { op: "render", page: app?.page ?? 0, foundrySlots: el?.querySelectorAll?.("li.slot").length ?? 0, hud: document.querySelectorAll(".twod12-hotbar").length })).catch(() => {});
+    if (root) placeHotbar();
   });
+  import("./hudhotbar.mjs").then(H => H.registerHudHotbar()).catch(e => console.warn("twod12 | the HUD's hotbar", e));   // v0.0.730
   for (const h of ["collapseSidebar", "changeSidebarTab", "renderSceneControls", "renderChatLog", "renderSidebar"]) Hooks.on(h, () => trackPlace(450, 220));
   for (const h of ["renderPlayers", "renderPlayerList"]) Hooks.on(h, () => { if (root && !root.hidden) placePlayers(); });
   Hooks.on("updateUser", (u, ch) => { if (u.isSelf && "character" in (ch ?? {})) renderHud(); });
