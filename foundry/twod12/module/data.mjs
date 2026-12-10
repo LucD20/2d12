@@ -469,6 +469,8 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       momentPool: choice({ "": "Any", B: "Vigor", M: "Resolve" }, ""), momentState: choice({ "": "Any", bloodied: "Bloodied", strained: "Strained" }, ""), momentTag: str(),
       // v0.0.684 (E7, Heckle): the Frequencies of the Action a "would use an Action" moment answers (none: any), and "its target must hear you"
       momentFreq: new ArrayField(new StringField({ initial: "", blank: true })), momentHears: bool(),
+      // v0.0.729 (Lucas: "Yes, add the melee trigger for Stone Blood"): the traits the damaging Action must have (selfDamage, allyDamage, strikeDamage...; none: any)
+      momentTraits: new ArrayField(new StringField({ initial: "", blank: true })),
       flavor: str(),
       area: str(),
       setup: str(),

@@ -111,7 +111,7 @@ export async function postCcDamage({ actor = null, title, groups, targets = [], 
     msg = await ChatMessage.create({
       speaker: ChatMessage.getSpeaker(actor ? { actor } : {}), rolls, content: CC.cardContent(dmgModel(state)),
       flags: { [F]: { ...(da ? { dmgAnim: da } : {}), ccDmg: state, cc: dmgModel(state), damage: (first?.comps ?? []).map(c => ({ pool: c.pool, subtype: c.sub, total: c.total, formula: c.formula, nonlethal: c.nl })),
-        dmgCard: { comps: first?.comps ?? [], targets: targets.map(t => ({ uuid: t.uuid, name: t.name, tier: t.tier, crit: !!t.crit })), name: title, fx: first?.fx ?? [], originUuid, originMod, after, areaPoint, strike: !!strike } } }
+        dmgCard: { comps: first?.comps ?? [], targets: targets.map(t => ({ uuid: t.uuid, name: t.name, tier: t.tier, crit: !!t.crit })), name: title, fx: first?.fx ?? [], originUuid, originMod, after, areaPoint, strike: !!strike, traits: [...(traits ?? [])] } } }
     });
   }
   if (msg && autoApplyEnabled()) await autoApplyDamageCard(msg);
@@ -249,7 +249,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's ticks by this row's Tier (a Save card's: its own Save, turned over; Tier 0:
   // damage with no Tier, a zone's, a Lingering's), once for this Action (its card: srcId)
   const tick = { tier: Number(r.tier) || 0, save: !!s.save, action: s.srcId || "" };
-  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0 }, guardFirst, ignoresGuard: !!s.ignoresGuard, report, comps, factor, nl: !!s.nl, tick });   // pack TALENTS-PT: the components (a split, share.mjs)
+  if (a.B + a.M > 0) await D.applyToActor(actor, buckets, { announce: false, from: { uuid: s.originUuid ?? "", strike: !!s.strike, tier: Number(r.tier) || 0, traits: [...(s.traits ?? [])] }, guardFirst, ignoresGuard: !!s.ignoresGuard, report, comps, factor, nl: !!s.nl, tick });   // pack TALENTS-PT: the components (a split, share.mjs)
   const took = { B: buckets.B.l + buckets.B.n, M: buckets.M.l + buckets.M.n, ...(Number.isFinite(buckets.ticks) ? { ticks: buckets.ticks } : {}) };
   const bd = (Number(undo["system.damage.bodyLethal"]) || 0) + (Number(undo["system.damage.bodyNonlethal"]) || 0) + took.B, md = (Number(undo["system.damage.mindLethal"]) || 0) + (Number(undo["system.damage.mindNonlethal"]) || 0) + took.M;
   let bl = sys.bdt > 0 && bd >= sys.bdt, st = sys.mdt > 0 && md >= sys.mdt;

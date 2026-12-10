@@ -1897,7 +1897,7 @@ export async function useAction(actor, item, opts = {}) {
               const rolls = [], comps = [];
               for (const d of dice) comps.push(await C.critComponent(d, rolls));
               const { postCcDamage } = await import("./ccdamage.mjs");
-              await postCcDamage({ actor, title: `${item.name}: Critical`, groups: [{ tier: 3, crit: true, comps, fx: [], riders: [] }], targets: uuids.map(u => ({ uuid: u, name: targets.find(x => x.uuid === u)?.name ?? "", tier: 3, g: 0 })), rolls, originUuid: actor.uuid, strike: !!item.system.traits?.has?.("strike"), note: "The Critical row's damage." });
+              await postCcDamage({ actor, title: `${item.name}: Critical`, groups: [{ tier: 3, crit: true, comps, fx: [], riders: [] }], targets: uuids.map(u => ({ uuid: u, name: targets.find(x => x.uuid === u)?.name ?? "", tier: 3, g: 0 })), rolls, originUuid: actor.uuid, strike: !!item.system.traits?.has?.("strike"), traits: [...useTraits], note: "The Critical row's damage." });
             }
             // v0.0.686 (the audit, B1): Feint's Critical is its row's @Effect (Feinted (Critical)), applied with the row's other chips above
           }

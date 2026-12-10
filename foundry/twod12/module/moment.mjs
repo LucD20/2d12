@@ -67,6 +67,9 @@ export const MOMENTS = {
   meleeStrikeHit: { who: "self" }
 };
 /** Pure (v0.0.684, E7): does a Reaction that lists these Frequencies (momentFreq; empty: any) answer an Action of this one? */
+/** Pure (v0.0.729, Stone Blood): does the triggering Action have every trait the Reaction lists (momentTraits; empty: any)? An event that
+ *  names no traits (null: not an Action's damage) meets no list. */
+export const traitsOk = (list, traits) => !(Array.isArray(list) && list.filter(Boolean).length) || (Array.isArray(traits) && list.filter(Boolean).every(t => traits.includes(t)));
 export const freqOk = (list, freq) => !(Array.isArray(list) && list.length) || list.includes(String(freq ?? ""));
 /** Pure (v0.0.683, E6): did this damage make the creature Bloodied / Strained? before, after: { bloodied, strained } (damage.mjs); which: "bloodied",
  *  "strained", "either" or "" (either). A creature with no state (a Minion: null) never becomes one. */
@@ -446,7 +449,8 @@ export async function collectReactions(ev) {
       if (def.became) { if (!becameState(ev.before, ev.state, S) && !(Number(ev.tier) >= 3)) continue; }
       else if (S && !(ev.state ? ev.state[S] : actor.system?.[S])) continue;
       if (T && def.tag) { const { hasTag } = await import("./config.mjs"); if (!(ev.subjects ?? []).some(sj => hasTag(sj?.actor, T))) continue; }
-      if (def.use && !freqOk(item.system.momentFreq, ev.freq)) continue;   // v0.0.684 (E7): a Round or Encounter Action only (Heckle)
+      if (def.use && !freqOk(item.system.momentFreq, ev.freq)) continue;
+      if (!traitsOk(item.system.momentTraits, ev.traits)) continue;   // v0.0.729 (Stone Blood: "A [Melee, Strike] Action damages you")   // v0.0.684 (E7): a Round or Encounter Action only (Heckle)
       if (def.adjacent && ev.adjacent && !ev.adjacent(tk)) continue;   // v0.0.411: entered a square adjacent to this creature   // v0.0.409: moved away from this creature
       // v0.0.339 (the review of the Mithril cards, section 2): a Reaction an effect with an Aura brings (Beacon's Step) reaches as far as that Aura
       const auraOf = await (async () => {
@@ -1363,13 +1367,13 @@ export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
       const base = { kind: "landed", label: "Down", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
       await Promise.all([
         openMoment({ kinds: ["selfDowned"], subjects: [subject], source, only: "trigger", plain: downPlain, lead: downPlain, base: downBase, key }),
-        openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null, tier, key })
+        openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null, traits: from?.traits ?? null, tier, key })
       ]);
       return;
     }
     const plain = `<b>${nameOf(subject)}</b> takes <b>${dealt}</b> damage${source ? ` from <b>${nameOf(source)}</b>` : ""}`;
     const base = { kind: "landed", label: from?.strike ? "Strike" : "Damage", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
-    await openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null, tier });
+    await openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null, traits: from?.traits ?? null, tier });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
 /**

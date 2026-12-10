@@ -1,0 +1,3 @@
+a melee Strike: true | a ranged Strike: false | a melee Action, no Strike: false | damage from no Action: false | no list (any): true true
+wired: the moment filter: true | landed passes the traits: 2 | the card's damage carries them: true true | the schema: true | the sheet: true | cardgen: true
+Stone Blood: selfDamage ["melee","strike"] trigger | A [Melee, Strike] Action damages you.

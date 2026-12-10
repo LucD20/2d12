@@ -16,7 +16,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.728: the book)** **Tumble 1 AP: minimum 2.**
 - [x] **(v0.0.728: `chatcards.mjs cardLinesHtml` `.cc-chkrow`; t483)** **Check buttons hidden in the description**: a folded line's Check chips are repeated under it.
 - [x] **(v0.0.728: the book; folk-gold Rev 2)** **folk-gold FAIL**: Stone Blood's Trigger is "A [Melee, Strike] Action damages you".
-- [ ] **Open (asked):** offer Stone Blood by itself needs a moment that reads the damage's traits (`strikeDamage` + a new `momentTraits: ["melee"]`, `from.melee` carried by `damage.mjs`): the effects protocol's step 3, Lucas's call.
+- [x] **(v0.0.729: `momentTraits`, `moment.mjs traitsOk`, the damage carries its traits; t484; Lucas: "Yes, add the melee trigger for Stone Blood")** Stone Blood is offered when a [Melee, Strike] Action damages you.
 - [ ] **Open:** dying-flare-save, mastery-player, hotbar (trace: `copies=1 docked=false`: the hotbar was outside the HUD at that render).
 
 ## THE CHECKLIST ON v0.0.726 (Lucas, 2026-12-09; 9 passed, 4 failed, 5 open; plus one note; built in v0.0.727, not tried in Foundry)

@@ -93,7 +93,9 @@
     "folder": "Folk",
     "automation": "gold",
     "effect": "You gain @Guard[6].",
-    "automationNote": "0R Reaction when a [Melee, Strike] Action damages you (used by hand: no moment yet); posts clickable @Guard[6]."
+    "moment": "selfDamage",
+    "momentTraits": ["melee", "strike"],
+    "automationNote": "0R Reaction offered when a [Melee, Strike] Action damages you; posts clickable @Guard[6]."
    }
   },
   {

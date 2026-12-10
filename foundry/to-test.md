@@ -23,10 +23,10 @@ differ):
 
 ## Characters and sheets
 
-### folk-gold · v0.0.728 · Stone Blood's new Trigger
-Do: In a combat, an **Orc Warrior** hits **Durgan (level 1)** with a melee Strike that damages him. Durgan uses Stone Blood (0R) from his HUD.
-Expect: Stone Blood's card reads "Trigger: A [Melee, Strike] Action damages you." and its Guard 6 chip gives him Guard 6. (Nothing offers it by itself yet: it is used by hand.)
-Rev: 2
+### folk-gold · v0.0.729 · Stone Blood is offered on a melee Strike's damage
+Do: In a combat, an **Orc Warrior** hits **Durgan (level 1)** with a melee Strike that damages him; then a ranged Strike (or a spell) damages him.
+Expect: The melee Strike's damage offers Durgan Stone Blood (0R, "Trigger: A [Melee, Strike] Action damages you"); used, its Guard 6 chip gives him Guard 6. The ranged one doesn't offer it.
+Rev: 3
 
 ### target-you · v0.0.728 · Actions on their user need no target
 Do: **Aveline (level 1)** with a creature targeted: uses Raise Shield, then Steel Yourself.

@@ -283,7 +283,7 @@ async function apply(msg, button, factor) {
         const actor = (await fromUuid(t.uuid))?.actor;
         if (!actor) continue;
         const mine = { B: { ...a.B }, M: { ...a.M } };   // each target's Guard takes its own share (v0.0.181)
-        const before = mine.B.l + mine.B.n + mine.M.l + mine.M.n, taken = await applyToActor(actor, mine, { announce: false, from: { uuid: f.originUuid ?? "", strike: !!f.strike } });
+        const before = mine.B.l + mine.B.n + mine.M.l + mine.M.n, taken = await applyToActor(actor, mine, { announce: false, from: { uuid: f.originUuid ?? "", strike: !!f.strike, traits: f.traits ?? [] } });
         const dealt = mine.B.l + mine.B.n + mine.M.l + mine.M.n;
         // v0.0.182: one line per creature, the Guard in it: "12 − Guard 5 = 7 Body"
         lines.push(`${esc(t.name)} takes ${guardBefore(before, taken, mine.reduced)}<b>${summaryText(mine) || "no damage"}</b>${guardAfter(taken, mine.guardLeft, mine.reduced, mine.reduceLeft)}`);
@@ -357,7 +357,7 @@ async function applyRow(f, row, factor, selNl) {
   const actor = (await fromUuid(row.uuid))?.actor;
   if (!actor) return null;
   const before = a.B.l + a.B.n + a.M.l + a.M.n;
-  const taken = before > 0 ? await applyToActor(actor, a, { announce: false, from: { uuid: f.originUuid ?? "", strike: !!f.strike } }) : 0;   // v0.0.181: the Guard takes its part first, a is what is left
+  const taken = before > 0 ? await applyToActor(actor, a, { announce: false, from: { uuid: f.originUuid ?? "", strike: !!f.strike, traits: f.traits ?? [] } }) : 0;   // v0.0.181: the Guard takes its part first, a is what is left
   const dealt = a.B.l + a.B.n + a.M.l + a.M.n;
   if (dealt > 0) {
     const src = f.originUuid ? await fromUuid(f.originUuid) : null;

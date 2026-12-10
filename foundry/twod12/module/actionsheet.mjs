@@ -74,7 +74,7 @@ function whenSec(m) {
     // v0.0.684 (E7, Heckle): the Frequencies of the Action a "would use an Action" moment answers (none ticked: any)
     s.moment === "wouldUse" ? ["Of", `${["atwill", "turn", "round", "encounter", "daily"].map(k => tog(`@freq.${k}`, (s.momentFreq ?? []).includes(k), TWOD12.frequencies[k])).join("")} <span class="fr-m">the held Action's Frequency; none: any</span>`] : null,
     // the Bestiary's rebuild (2026-11-25): what the moment needs (a pool of the damage, your state after it, the creature's Tag)
-    ["Needs", `${sel('name="system.momentPool"', s.momentPool ?? "", [["", "Any damage"], ["B", "Vigor damage"], ["M", "Resolve damage"]], "Pool")}${sel('name="system.momentState"', s.momentState ?? "", [["", "In any state"], ["bloodied", "While you are Bloodied"], ["strained", "While you are Strained"]], "State")}${field("system.momentTag", s.momentTag ?? "", "Tag (goblin)", "amt")}`],
+    ["Needs", `${sel('name="system.momentPool"', s.momentPool ?? "", [["", "Any damage"], ["B", "Vigor damage"], ["M", "Resolve damage"]], "Pool")}${sel('name="system.momentState"', s.momentState ?? "", [["", "In any state"], ["bloodied", "While you are Bloodied"], ["strained", "While you are Strained"]], "State")}${field("system.momentTag", s.momentTag ?? "", "Tag (goblin)", "amt")}${field("system.momentTraits", (s.momentTraits ?? []).join(", "), "Traits (melee, strike)", "amt")}`],
     // pack TALENTS-PT (Bear the Blow): used, the held damage is split with you (share.mjs)
     ["Damage", sel('name="system.momentSplit"', s.momentSplit ?? "", [["", "As it is"], ["half", "Split: half to you (rounded up; your Resistance and Immunity don't count)"], ["halve", "The creature takes half (rounded up, after its Resistance and Weakness, before reductions and Guard)"], ["lands", "It lands even if the triggering creature goes Down first"]], "Damage")],
     // v0.0.535 (Shield of Faith): only when the triggering creature is the one you marked (Judged)
@@ -305,6 +305,7 @@ export function wireActionTab(sheet, root) {
       if (p.text || p.plain.length) ui.notifications.warn(`Not read as damage: ${p.plain.join("; ") || p.text}. Write it like the card ([V] 1[W] + [R] 1d6 Ho); a Tier's words go in the field under it.`);
       return mutV(v => { v[el.dataset.asDmg] = p.insts; });
     }
+    if (el.matches('[data-as-in="system.momentTraits"]')) { ev.stopPropagation(); return upd({ "system.momentTraits": [...new Set(el.value.split(/[,\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean))] }); }   // v0.0.729: "melee, strike"
     if (el.matches("[data-as-in]")) { ev.stopPropagation(); return change(el.dataset.asIn, () => el.value); }
   }, true);
   tab.querySelectorAll("details[data-as-open]").forEach(dt => dt.addEventListener("toggle", () => { if (dt.open) st.open.add(dt.dataset.asOpen); else st.open.delete(dt.dataset.asOpen); }));
