@@ -1,0 +1,7 @@
+Target: You: no Target line: true | no Retarget foot: true | One creature keeps both: true
+the card's names leave out its user: true 2 | Raise Shield's line gone: true
+the wait ends with the animation: true | not at the reveal: true | the failsafe: true | Hide waits: true
+the Hide lines leave on another creature's hover: true | kept while the hider is selected: true
+the Sorcerer's folder: true
+Tumble's Check: a self card has no creatures: true | the user left out by uuid: true
+the rule is written: true

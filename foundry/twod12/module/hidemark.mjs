@@ -69,7 +69,14 @@ export function registerHideMarks() {
   Hooks.on("canvasReady", () => { focusId = ""; clearLines(); redrawHideMarks(); });
   Hooks.on("canvasTearDown", () => { focusId = ""; clearLines(); });
   Hooks.on("controlToken", (t, on) => { if (on && t.actor?.getFlag?.(F, "hide")) { focus(t); MK.showLines(); } });
-  Hooks.on("hoverToken", (t, on) => { if (on && t.actor?.getFlag?.(F, "hide")) { focus(t); MK.showLines(); } });
+  Hooks.on("hoverToken", (t, on) => {
+    if (on && t.actor?.getFlag?.(F, "hide")) { focus(t); MK.showLines(); return; }
+    // v0.0.731 (Lucas on v0.0.729: "The hiding overlay is showing when hovering over any token, should be only on the one actively hiding"):
+    // hovering another creature (mapmark.mjs shows every tracked line on any hover) drops the hider's lines, unless the hider is selected
+    if (!focusId || canvas.tokens?.controlled?.some?.(x => x.id === focusId)) return;
+    if (on || t?.id === focusId) { focusId = ""; clearLines(); MK.untrackLines("hide"); }
+  });
+  Hooks.on("controlToken", (t, on) => { if (!on && t?.id === focusId) { focusId = ""; clearLines(); MK.untrackLines("hide"); } });
   // V14: an unset flag comes as a ForcedDeletion under its own key
   Hooks.on("updateActor", (actor, ch) => { const f = ch?.flags?.twod12; if (f && "hide" in f) redrawHideMarks(); });
   Hooks.on("updateToken", (doc, ch) => { if (focusId && ("x" in (ch ?? {}) || "y" in (ch ?? {}))) setTimeout(drawLines, 50); });

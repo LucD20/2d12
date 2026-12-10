@@ -6,6 +6,16 @@ Current version: **v0.0.727**. Tests: `node tools/tests/run.mjs` (468 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE CHECKLIST ON v0.0.729 (Lucas, 2026-12-10; 4 passed, 1 failed, 4 open; plus six notes; built in v0.0.731, not tried in Foundry)
+
+- [x] **(v0.0.731: `actions.mjs shownTargets`, `chatcards.mjs` no Target line or foot for You)** **"I dont think 'target: you' actions should have a target."**
+- [x] **(v0.0.731: Raise Shield's line removed; the rule in `.claude/rules/foundry.md`, "No narration lines")** **"No need for any of these [...] Keep the Hide one."** The other lines that restate an Action are listed in the v0.0.731 report, waiting on Lucas.
+- [x] **(v0.0.731: Hide, Seek, Point Out await `whenRevealed`)** **"The Hide message doesnt wait for the roll."**
+- [x] **(v0.0.731: `hidemark.mjs` drops the lines on another creature's hover)** **"The hiding overlay is showing when hovering over any token."**
+- [x] **(v0.0.731: `build-packs.mjs FOLDER_NAMES`)** **"Sorcerer (Fire)".**
+- [x] **(v0.0.731: `inline.mjs` a self card has no creatures; the user left out by uuid)** **"Tumble is always targeting the user instead of the target."** The cause wasn't found in the code: if it still happens, the Check card's "vs" names say whom.
+- [x] **(v0.0.731: `rollanim.mjs finishMessage` at the animation's cleanup; shove-spoiler Rev 2)** **shove-spoiler FAIL: "It should wait the calculation animation to finish."**
+
 ## THE CHECKLIST ON v0.0.727 (Lucas, 2026-12-10; 6 passed, 1 failed, 3 open; plus seven asks; built in v0.0.728, not tried in Foundry)
 
 - [x] **(v0.0.728: `config.mjs actsOnUser`, `cardgen.mjs distanceKey`; the book Chapter 1)** **Target: You** ("Apply the target: you, book and foundry").

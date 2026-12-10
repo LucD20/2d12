@@ -19,6 +19,8 @@ const SCHOOLS = ["conjuration", "abjuration", "enchantment", "evocation", "alter
 const TOP_ORDER = ["Basic Actions", "Class", "Folk", "Spells", "Weapons", "Weapon Techniques", "Armor", "Armor Reactions", "Talents", "General", "Hiding", "Bestiary"];
 const COLORS = { "Basic Actions": "#3e5560", Class: "#4f3b63", Folk: "#3f5a3a", Spells: "#2f4868", Weapons: "#6a4a2c", "Weapon Techniques": "#6a4a2c", Armor: "#4c4c52", "Armor Reactions": "#4c4c52", Talents: "#6b5a28", General: "#4a4f45", Hiding: "#35404a", Bestiary: "#5e2f2f",
   Archer: "#3f5e3a", Paladin: "#7a6326", Scoundrel: "#6a2f35", Sorcerer: "#8a4320" };
+// v0.0.731 (Lucas on v0.0.729: "The compenidum says Sorcerer but it should be 'Sorcerer (Fire)'"): a folder's shown name, where it isn't its key
+const FOLDER_NAMES = { Sorcerer: "Sorcerer (Fire)" };
 const colorOf = fp => COLORS[fp.at(-1)] ?? COLORS[fp[0]] ?? null;
 const GROUPS = (() => {
   const out = {};
@@ -59,7 +61,7 @@ for (const [pack, def] of Object.entries(PACKS)) {
   [...paths.values()].sort((a, b) => a.length - b.length || a.join("/").localeCompare(b.join("/"))).forEach((fp, i) => {
     const key = fp.join("/"), _id = idOf("Folder", `${pack}:${key}`), parent = fp.length > 1 ? idOf("Folder", `${pack}:${fp.slice(0, -1).join("/")}`) : null;
     const sort = (TOP_ORDER.indexOf(fp[0]) + 1 || TOP_ORDER.length + 1) * 1000000 + (i + 1) * 100;
-    fs.writeFileSync(path.join(dir, `_folder-${slug(key)}.json`), JSON.stringify({ _id, _key: `!folders!${_id}`, name: fp.at(-1), type: "Item", folder: parent, sorting: "a", sort, color: colorOf(fp), description: "", flags: {}, _stats: stats }, null, 2));
+    fs.writeFileSync(path.join(dir, `_folder-${slug(key)}.json`), JSON.stringify({ _id, _key: `!folders!${_id}`, name: FOLDER_NAMES[fp.at(-1)] ?? fp.at(-1), type: "Item", folder: parent, sorting: "a", sort, color: colorOf(fp), description: "", flags: {}, _stats: stats }, null, 2));
   });
   mine.forEach((d, i) => {
     const _id = idOf("Item", d.name);

@@ -10,22 +10,6 @@
      "do": "In a combat, an **Orc Warrior** hits **Durgan (level 1)** with a melee Strike that damages him; then a ranged Strike (or a spell) damages him.",
      "expect": "The melee Strike's damage offers Durgan Stone Blood (0R, \"Trigger: A [Melee, Strike] Action damages you\"); used, its Guard 6 chip gives him Guard 6. The ranged one doesn't offer it.",
      "rev": 3
-    },
-    {
-     "id": "target-you",
-     "v": "v0.0.728",
-     "title": "Actions on their user need no target",
-     "do": "**Aveline (level 1)** with a creature targeted: uses Raise Shield, then Steel Yourself.",
-     "expect": "Both apply to Aveline herself (not the targeted creature), once each; their cards read \"Target: You\".",
-     "rev": 1
-    },
-    {
-     "id": "compendium-folders",
-     "v": "v0.0.728",
-     "title": "Nested, colored compendium folders",
-     "do": "Open the compendiums Actions, Features and Talents, Weapons and Armor, Effects.",
-     "expect": "Colored folders: Class (Archer, Paladin, Scoundrel, Sorcerer inside), Folk (Human, Dwarf, Elf), Spells (Evocation), Weapons (Bows, Knives, Shields, Swords), Basic Actions, Talents, Weapon Techniques, Armor Reactions. White text reads on every color.",
-     "rev": 1
     }
    ]
   },
@@ -33,11 +17,11 @@
    "name": "Hiding",
    "items": [
     {
-     "id": "sneak-overlay",
-     "v": "v0.0.728",
-     "title": "Sneak shows where you would be seen",
-     "do": "In a combat, **Sylwen (level 1)** is Unsensed to an **Orc Warrior** (Hide behind a wall, then mark Unsensed by hand if needed). Sylwen uses Sneak.",
-     "expect": "Her movement area shows light gold squares where the Orc would see her (she would become Hidden to it there); squares behind the wall have none.",
+     "id": "hide-lines",
+     "v": "v0.0.731",
+     "title": "The Hide lines only on the hider",
+     "do": "**Sylwen (level 1)** is Hidden from an **Orc Warrior**. Hover Sylwen, then hover the Orc and another PC; select Sylwen and hover the Orc.",
+     "expect": "Hovering Sylwen shows her lines to the Orc. Hovering another creature removes them (they don't show on any other token's hover). While Sylwen is selected, they stay.",
      "rev": 1
     }
    ]
@@ -46,19 +30,19 @@
    "name": "The roll dialog",
    "items": [
     {
-     "id": "check-buttons",
-     "v": "v0.0.728",
-     "title": "A card's Check buttons in view, and its Check card's bottom",
-     "do": "**Tobin (level 1)** targets an **Orc Warrior** and uses Tumble (1 AP). Click the Appeal roll button under the card's Special line.",
-     "expect": "The Appeal roll and Instinct roll buttons show under the folded Special line without opening it (they hide when it is opened). The Appeal roll card ends on its result: no \"No target\" line, one rule at most.",
-     "rev": 1
+     "id": "shove-spoiler",
+     "v": "v0.0.731",
+     "title": "Shove's push and Hide's states wait for the whole roll",
+     "do": "**Aveline (level 1)** Shoves an **Orc Warrior** (dice animation on). Then **Sylwen (level 1)** Hides from the Orc behind a wall.",
+     "expect": "The push squares appear only once the roll's whole animation has ended (the total gone from the screen), never during it. The Hide card and Sylwen's Hidden / Unsensed state come after her roll's animation too.",
+     "rev": 2
     },
     {
-     "id": "shove-spoiler",
-     "v": "v0.0.728",
-     "title": "Shove's push waits for the dice",
-     "do": "**Aveline (level 1)** Shoves an **Orc Warrior** (dice animation on).",
-     "expect": "The push squares appear only once the dice and the total are shown, never while they roll. Tumble 1 AP still Advances half Speed (at least 2).",
+     "id": "self-cards",
+     "v": "v0.0.731",
+     "title": "An Action on its user names no target, and posts no extra line",
+     "do": "**Durgan (level 1)**, with an Orc Warrior targeted, uses Raise Shield, then Steel Yourself. **Tobin (level 1)** targets the Orc and uses Tumble, then clicks its Appeal roll.",
+     "expect": "Their cards show no Target line, no target names and no Retarget. No line \"Durgan raises Round Shield...\" after the card. Tumble's Appeal roll is against the Orc's Appeal DC (never Tobin); with nobody targeted, DC 13.",
      "rev": 1
     }
    ]
@@ -92,6 +76,14 @@
   {
    "name": "Windows",
    "items": [
+    {
+     "id": "sorcerer-folder",
+     "v": "v0.0.731",
+     "title": "The Sorcerer's compendium folder",
+     "do": "Open the compendium Actions, then Class.",
+     "expect": "The folder reads \"Sorcerer (Fire)\" (Features and Effects too).",
+     "rev": 1
+    },
     {
      "id": "hotbar",
      "v": "v0.0.730",

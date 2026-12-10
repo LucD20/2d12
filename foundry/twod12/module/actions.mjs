@@ -1386,6 +1386,9 @@ export async function useAction(actor, item, opts = {}) {
   { const kept = new Set(); for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, rt, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod })) if (bonusOff.has(bonusKey(b))) kept.add(b.effectId);
     await expireOnUse(actor, rollTraits(rollUse, src, item.name), kept, { rolled: !!(chk || mres), targetUuids: targetActorUuids }); }
   const targets = targetObjs.map(t => ({ uuid: t.document?.uuid ?? t.uuid, name: t.name, disposition: t.document?.disposition ?? t.disposition }));   // v0.0.250: the side, for the Apply buttons
+  // v0.0.731 (Lucas on v0.0.729: "I dont think 'target: you' actions should have a target", "Tumble is always targeting the user instead of the
+  // target"): a card on its user names no target (its user isn't listed as one, no Retarget)
+  const shownTargets = isSelf && !String(it.area ?? "").trim() ? [] : targets;
   const preStrained = targetObjs.filter(t => { if (t?.actor?.system?.strained) return true; try { const d = fromUuidSync(t.document?.uuid ?? t.uuid); return !!(d?.actor ?? d)?.system?.strained; } catch (e) { return false; } }).map(t => t.document?.uuid ?? t.uuid);   // core rework batch 3 (Steady Draw): targets already Strained when rolled
   // v0.0.243 (pack R; book, Chapter 1): once an encounter, a Critical on one of the creature's Actions raises its Escalation by 1 (at 3: nothing, not used up).
   if (game.combat?.started && (chk?.crit || mres?.some(r => r.chk?.crit))) { try { await raiseEscalation(actor, "crit"); } catch (e) { console.warn("twod12 | Escalation on a Critical", e); } }
@@ -1483,7 +1486,7 @@ export async function useAction(actor, item, opts = {}) {
     const steadyApplied = rowsM.some(r => r.tier === 3 && preStrained.includes(r.uuid)) ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ name: h.item.name, uuid: h.item.uuid ?? "" })) : [];
     ccModel = {
       v: 1, kind: "attack", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
-      tline: { targets: it.targets ?? "", dist: mk.dist, area: mk.areaHtml, names: targets.map(t => t.name) },
+      tline: { targets: it.targets ?? "", dist: mk.dist, area: mk.areaHtml, names: shownTargets.map(t => t.name) },
       rows: rowsM, outcomes: mk.outcomes, effectsHtml: mk.effectsHtml, effectsFrom: 1, critHtml: version.critical ? await enrich(version.critical, item) : "", flavor: it.flavor ?? "",
       setupHtml: setupRow, hasDamage: !!btn, card: cardLines, extras: extraChoices(mres ? mres.map(r => ({ held: r.held })) : [{ held }]),   // v0.0.710
       shared: mres ? { d: multiRoll.dice.d.map(x => x.faces), mod: mod + (Number(data.mod) || 0) } : null,
@@ -1521,7 +1524,7 @@ export async function useAction(actor, item, opts = {}) {
     }
     ccModel = {
       v: 1, kind: "noroll", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
-      tline: { distTip: distanceNote(it, weapon ?? previewWeapon ?? null), targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)) || (it.reaction && Number(it.momentRange) > 0 ? `${Number(it.momentRange)} sq.` : ""), area: "", names: targets.map(t => t.name) },
+      tline: { distTip: distanceNote(it, weapon ?? previewWeapon ?? null), targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)) || (it.reaction && Number(it.momentRange) > 0 ? `${Number(it.momentRange)} sq.` : ""), area: "", names: shownTargets.map(t => t.name) },
       triggerHtml: it.trigger ? await enrich(esc(it.trigger), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger",
       // v0.0.613 (playtest 24, I7): the granted Action's button stays in the text (no "Granted Action" row of its own: one button for one thing)
       effectHtml: NR.inlineUse(vHtml, { off: useOff, name: useName }), useHtml: "", useName, useOff, card: cardLines,
@@ -1939,6 +1942,7 @@ export async function useAction(actor, item, opts = {}) {
   if (["hide", "seek", "pointOut"].includes(basicKey) && !version.noTiers) {
     try {
       const H = await import("./hide.mjs");
+      await (await import("./rollanim.mjs")).whenRevealed(cmsg?.id);   // v0.0.731 (Lucas: "The Hide message doesnt wait for the roll")
       const rows = mres ? mres.map(r => ({ uuid: r.uuid, name: r.name, tier: r.chk.tier })) : targets.map(t => ({ uuid: t.uuid, name: t.name, tier }));
       const me = selfToken?.document?.id ?? "";
       if (basicKey === "hide") await H.applyHide(actor, rows);
@@ -2004,7 +2008,7 @@ export async function useAction(actor, item, opts = {}) {
         ui.notifications.warn(`Raise Shield's Effect item (${fxUuid || "none"}) was not found. Click Update Basic Actions on the sheet.`);
       }
       try { const { masteryAfterRoll } = await import("./mastery.mjs"); await masteryAfterRoll(actor, shieldW, true); } catch (e) { /* no mastery hook */ }
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield", `<b>${esc(actor.name)}</b> raises <b>${esc(shieldW.name)}</b>: <b>+${sval} Armor Defense</b> for 1 round.`, "fxm") });
+      // v0.0.731 (Lucas on v0.0.729: "Durgan raises Round Shield: +1 Armor Defense for 1 round." "No need for any of these"): no line after the card
     }
   }
   if (data.reloadshot === "on") { const w = weapon ?? previewWeapon; if (w) await w.update({ "system.unloaded": true }); }

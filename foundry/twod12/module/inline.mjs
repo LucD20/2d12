@@ -549,11 +549,14 @@ async function doCheck(kind, cfg, ctx = {}) {
     // (the highest; 1 Bane for each creature beyond the first); with no target, the written DC
     // v0.0.727 (Lucas: "Appeal roll and Instinct roll from Tumble should automatically target the target's roll"): with nobody targeted now, the
     // creatures the Action's card was used against
-    const cardTargets = () => (ctx.message?.getFlag?.("twod12", "action")?.targets ?? []).map(t => { try { const d = t?.uuid ? fromUuidSync(t.uuid) : null; return d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { return null; } });
+    // v0.0.731 (Lucas on v0.0.729: "Tumble is always targeting the user instead of the target"): a card on its user (Target: You, flag self) has
+    // no creatures of its own; the roller and the card's user are left out by uuid (a token's actor and the sheet's can be two objects)
+    const fa = ctx.message?.getFlag?.("twod12", "action") ?? null, notMe = a => a && a.uuid !== actor.uuid && a.uuid !== fa?.actorUuid && a.id !== actor.id;
+    const cardTargets = () => (fa?.self ? [] : (fa?.targets ?? [])).map(t => { try { const d = t?.uuid ? fromUuidSync(t.uuid) : null; return d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { return null; } });
     const vsOf = () => {
       if (!cfg.dcTargets) return null;
-      const now = [...(game.user?.targets ?? [])].map(t => t.actor).filter(a => a && a !== actor);
-      return targetsCheckDc(key, now.length ? now : cardTargets().filter(a => a && a !== actor));
+      const now = [...(game.user?.targets ?? [])].map(t => t.actor).filter(notMe);
+      return targetsCheckDc(key, now.length ? now : cardTargets().filter(notMe));
     };
     const vs0 = vsOf();
     // v0.0.653 (Lucas, the Check window's mockup: Tumble's Bane named, an "Against" line, a Target button): the creatures past the first are a named

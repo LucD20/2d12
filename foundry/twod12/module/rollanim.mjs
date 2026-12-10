@@ -224,17 +224,23 @@ const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ??
 const isEnabled = () => !!setting("rollAnim", true);
 
 // v0.0.728 (Lucas on v0.0.727: "The psuhed area from shove shows on the map before the actions iresolves, 'spoiling' it"): what waits for a card's
-// roll to be shown (actions.mjs: a Tier's forced movement); a card with no animation, or one already shown, resolves at once
-const revealWaiters = new Map();
+// roll to be shown (actions.mjs: a Tier's forced movement, Hide's states); a card with no animation, or one already done, resolves at once.
+// v0.0.731 (Lucas on v0.0.729: "It did wait a bit, but not fully. It should wait the calculation animation to finish"): it waits for the whole
+// animation (its cleanup, a skip or the failsafe), not for the card's reveal (which comes when the tally is complete, the total still on screen)
+const runningMessages = new Set(), revealWaiters = new Map();
 export function whenRevealed(messageId, ms = 15000) {
-  if (!messageId || !pendingMessages.has(messageId)) return Promise.resolve();
+  if (!messageId || !runningMessages.has(messageId)) return Promise.resolve();
   return Promise.race([new Promise(res => { const l = revealWaiters.get(messageId) ?? []; l.push(res); revealWaiters.set(messageId, l); }), new Promise(res => setTimeout(res, ms))]);
+}
+function finishMessage(messageId) {
+  if (!messageId) return;
+  runningMessages.delete(messageId);
+  for (const res of revealWaiters.get(messageId) ?? []) res();
+  revealWaiters.delete(messageId);
 }
 function revealMessage(messageId) {
   if (!messageId) return;
   pendingMessages.delete(messageId);
-  for (const res of revealWaiters.get(messageId) ?? []) res();
-  revealWaiters.delete(messageId);
   try {
     const nodes = document.querySelectorAll(`.chat-message[data-message-id="${CSS.escape(messageId)}"], li.message[data-message-id="${CSS.escape(messageId)}"]`);
     for (const el of nodes) el.classList.remove("twod12-anim-pending");
@@ -463,6 +469,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
     currentRun.skip = true;
     currentRun.cancelled = true;
     revealMessage(currentRun.messageId);
+    finishMessage(currentRun.messageId);
   }
 
   const layer = ensureLayer();
@@ -806,6 +813,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
     window.removeEventListener("pointerdown", onSkipClick, { capture: true });
     window.removeEventListener("keydown", onSkipKey, { capture: true });
     revealMessage(messageId);
+    finishMessage(messageId);
   }
 }
 
@@ -819,6 +827,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
     currentRun.skip = true;
     currentRun.cancelled = true;
     revealMessage(currentRun.messageId);
+    finishMessage(currentRun.messageId);
   }
 
   const layer = ensureLayer();
@@ -935,6 +944,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
     if (messageId) activeWatchers.delete(messageId);
     if (currentRun === run) currentRun = null;
     revealMessage(messageId);
+    finishMessage(messageId);
     return;
   }
 
@@ -1017,6 +1027,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
     if (messageId) activeWatchers.delete(messageId);
     if (currentRun === run) currentRun = null;
     revealMessage(messageId);
+    finishMessage(messageId);
   }
 }
 
@@ -1078,8 +1089,9 @@ export function registerRollAnim() {
 
     const id = msg.id;
     pendingMessages.add(id);
+    runningMessages.add(id);
     // Failsafe so a chat card can never remain hidden
-    setTimeout(() => revealMessage(id), 14000);
+    setTimeout(() => { revealMessage(id); finishMessage(id); }, 14000);
 
     const hasDsn = !!(game.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()) && msg.rolls?.length);
     if (!hasDsn) {

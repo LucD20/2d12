@@ -28,19 +28,11 @@ Do: In a combat, an **Orc Warrior** hits **Durgan (level 1)** with a melee Strik
 Expect: The melee Strike's damage offers Durgan Stone Blood (0R, "Trigger: A [Melee, Strike] Action damages you"); used, its Guard 6 chip gives him Guard 6. The ranged one doesn't offer it.
 Rev: 3
 
-### target-you · v0.0.728 · Actions on their user need no target
-Do: **Aveline (level 1)** with a creature targeted: uses Raise Shield, then Steel Yourself.
-Expect: Both apply to Aveline herself (not the targeted creature), once each; their cards read "Target: You".
-
-### compendium-folders · v0.0.728 · Nested, colored compendium folders
-Do: Open the compendiums Actions, Features and Talents, Weapons and Armor, Effects.
-Expect: Colored folders: Class (Archer, Paladin, Scoundrel, Sorcerer inside), Folk (Human, Dwarf, Elf), Spells (Evocation), Weapons (Bows, Knives, Shields, Swords), Basic Actions, Talents, Weapon Techniques, Armor Reactions. White text reads on every color.
-
 ## Hiding
 
-### sneak-overlay · v0.0.728 · Sneak shows where you would be seen
-Do: In a combat, **Sylwen (level 1)** is Unsensed to an **Orc Warrior** (Hide behind a wall, then mark Unsensed by hand if needed). Sylwen uses Sneak.
-Expect: Her movement area shows light gold squares where the Orc would see her (she would become Hidden to it there); squares behind the wall have none.
+### hide-lines · v0.0.731 · The Hide lines only on the hider
+Do: **Sylwen (level 1)** is Hidden from an **Orc Warrior**. Hover Sylwen, then hover the Orc and another PC; select Sylwen and hover the Orc.
+Expect: Hovering Sylwen shows her lines to the Orc. Hovering another creature removes them (they don't show on any other token's hover). While Sylwen is selected, they stay.
 
 ## The HUD
 
@@ -48,13 +40,14 @@ Expect: Her movement area shows light gold squares where the Orc would see her (
 
 ## The roll dialog
 
-### check-buttons · v0.0.728 · A card's Check buttons in view, and its Check card's bottom
-Do: **Tobin (level 1)** targets an **Orc Warrior** and uses Tumble (1 AP). Click the Appeal roll button under the card's Special line.
-Expect: The Appeal roll and Instinct roll buttons show under the folded Special line without opening it (they hide when it is opened). The Appeal roll card ends on its result: no "No target" line, one rule at most.
+### shove-spoiler · v0.0.731 · Shove's push and Hide's states wait for the whole roll
+Rev: 2
+Do: **Aveline (level 1)** Shoves an **Orc Warrior** (dice animation on). Then **Sylwen (level 1)** Hides from the Orc behind a wall.
+Expect: The push squares appear only once the roll's whole animation has ended (the total gone from the screen), never during it. The Hide card and Sylwen's Hidden / Unsensed state come after her roll's animation too.
 
-### shove-spoiler · v0.0.728 · Shove's push waits for the dice
-Do: **Aveline (level 1)** Shoves an **Orc Warrior** (dice animation on).
-Expect: The push squares appear only once the dice and the total are shown, never while they roll. Tumble 1 AP still Advances half Speed (at least 2).
+### self-cards · v0.0.731 · An Action on its user names no target, and posts no extra line
+Do: **Durgan (level 1)**, with an Orc Warrior targeted, uses Raise Shield, then Steel Yourself. **Tobin (level 1)** targets the Orc and uses Tumble, then clicks its Appeal roll.
+Expect: Their cards show no Target line, no target names and no Retarget. No line "Durgan raises Round Shield..." after the card. Tumble's Appeal roll is against the Orc's Appeal DC (never Tobin); with nobody targeted, DC 13.
 
 ## Conditions and their Tiers
 
@@ -77,6 +70,10 @@ Expect: The pick of which weapon gets +1 Mastery opens on the player's screen, n
 ## The Encounter Log
 
 ## Windows
+
+### sorcerer-folder · v0.0.731 · The Sorcerer's compendium folder
+Do: Open the compendium Actions, then Class.
+Expect: The folder reads "Sorcerer (Fire)" (Features and Effects too).
 
 ### hotbar · v0.0.730 · The HUD's own macro bar
 Rev: 5

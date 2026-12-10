@@ -308,7 +308,7 @@ export function metaLineHtml(m, { areaOnly = false } = {}) {
     t.dist ? `<span><b class="cc-ml">Distance:</b> ${esc(t.dist)}</span>` : "",
     t.area ? `<span><b class="cc-ml">Area:</b> ${t.area}</span>` : ""
   ].filter(Boolean).join("");
-  const right = !t.area && t.targets ? `<span class="cc-mlr"><b class="cc-ml">Target:</b> ${esc(t.targets)}</span>` : "";
+  const right = !t.area && t.targets && !/^(self|you)$/i.test(String(t.targets).trim()) ? `<span class="cc-mlr"><b class="cc-ml">Target:</b> ${esc(t.targets)}</span>` : "";
   return left || right ? `<div class="cc-tline meta"><span class="cc-mll">${left}</span>${right}</div>` : "";
 }
 /** v0.0.710 (book, Dirty Fighting: chosen after the roll, before its damage); v0.0.711 (Lucas, 2026-12-07, round 2 of foundry/mockups/df-button/, option A:
@@ -620,7 +620,7 @@ export function nonRollCardHtml(m, view = FULL_VIEW) {
   // handleShakeOff): one line each, its Tier, the roll and what happened (lead and text are HTML already escaped)
   const results = (m.results ?? []).length ? `<div class="cc-sres">${m.results.map(r => `<div class="cc-stier">${tierPill(r.tier, false, true)}<span class="cc-stxt">${r.lead}${r.text ? `<br>${r.text}` : ""}</span></div>`).join("")}</div>` : "";
   const mCls = isRxCost(m) ? "cc-m-rx" : "cc-m-gold";
-  const hasFoot = (m.tline?.names?.length ?? 0) > 0 || (view.author && !m.locked && m.tline?.retarget !== false && m.tline?.targets && !/^self$/i.test(m.tline.targets));
+  const hasFoot = (m.tline?.names?.length ?? 0) > 0 || (view.author && !m.locked && m.tline?.retarget !== false && m.tline?.targets && !/^(self|you)$/i.test(String(m.tline.targets).trim()));   // v0.0.731: Target You, no Retarget
   return `<div class="cc-card cc-noroll ${mCls}">${headHtml(m)}${metaLineHtml(m)}${m.card ? cardLinesHtml(m.card.top, { fade: true }) + cardLinesHtml(m.card.before, { fade: true }) + chipTiers : triggerLineHtml(m)}${effect}${results}${nextHtml(m, view)}${special}${hasFoot ? footHtml(m, view, { hasDamage: false }) : ""}${des}</div>`;
 }
 
