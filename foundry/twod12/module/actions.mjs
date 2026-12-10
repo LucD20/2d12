@@ -1270,7 +1270,7 @@ export async function useAction(actor, item, opts = {}) {
         const mainTaken = held.some(w => (w.system.hand || "main") === "main");
         await setupDraw.update(weaponMove("1h", mainTaken || both ? "off" : "main"));
         drawnWeaponId = setupDraw.id;
-        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand", `<b>${esc(actor.name)}</b> draws ${esc(setupDraw.name)}${both && used >= 2 ? `, ${esc(both.name)} in one hand` : ""} (${esc(item.name)}'s Setup).`) });
+        // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
       }
     } catch (e) { console.warn("twod12 | Setup draw", e); }
   }
@@ -1891,7 +1891,7 @@ export async function useAction(actor, item, opts = {}) {
                 const CB = await import("./combat.mjs"), cb = CB.combatantOf(actor);
                 if (cb) {
                   await CB.setAP(cb, CB.getAP(cb) + gainAp, `${item.name} (Critical)`, { quiet: true });
-                  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-star", `<b>${esc(item.name)}</b> (Critical): <b>${esc(actor.name)}</b> gains <b>${gainAp} AP</b>.`, "fxm") });
+                  // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
                 }
               } catch (e) { console.warn("twod12 | Critical AP", e); }
             }
@@ -1982,8 +1982,8 @@ export async function useAction(actor, item, opts = {}) {
     if ((Number(r?.tier) || 0) >= 2) {
       const held = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "forcedMoveLock") || e.statuses?.has?.("immobilized")).map(e => e.id);
       if (held.length) await deleteEffects(actor, held);
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-link-slash", `<b>${esc(actor.name)}</b> breaks free: Tier ${r.tier}${r.doubles ? " (Doubles)" : ""} against the Action DC ${bf.dc}. No longer Immobilized (nor Grabbed).`, "fxm") });
-    } else await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-link", `<b>${esc(actor.name)}</b> stays Immobilized: Tier 1 (${r?.total ?? "?"} against the Action DC ${bf.dc}).`, "fxm") });
+      // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
+    }   // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
   }
   // Stand: no longer Prone.
   if (item.getFlag?.("twod12", "basic") === "stand") {
@@ -2018,8 +2018,7 @@ export async function useAction(actor, item, opts = {}) {
     const w = weapon ?? previewWeapon;
     if (w && w.system?.wielded) {
       await w.update(weaponMove("dropped"));
-      const where = targets[0]?.name ? `in <b>${esc(targets[0].name)}</b>'s space` : "where it was thrown";
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-arrow-down", `<b>${esc(actor.name)}</b>'s ${esc(w.name)} is thrown and lands ${where}: Interact picks it up.`) });
+      // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
     }
   }
   if (opts.grant) await consumeGrant(actor, opts.grant, targets[0]?.uuid ?? "");
@@ -2280,7 +2279,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
               const CB = await import("./combat.mjs"), cb = CB.combatantOf(actor);
               if (cb) {
                 await CB.setAP(cb, CB.getAP(cb) + gainAp, `${item.name} (Critical)`, { quiet: true });
-                await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-star", `<b>${esc(item.name)}</b> (Critical): <b>${esc(actor.name)}</b> gains <b>${gainAp} AP</b>.`, "fxm") });
+                // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
               }
             } catch (e) { console.warn("twod12 | Critical AP", e); }
           }

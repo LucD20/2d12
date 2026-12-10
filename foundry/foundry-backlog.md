@@ -9,7 +9,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## THE CHECKLIST ON v0.0.729 (Lucas, 2026-12-10; 4 passed, 1 failed, 4 open; plus six notes; built in v0.0.731, not tried in Foundry)
 
 - [x] **(v0.0.731: `actions.mjs shownTargets`, `chatcards.mjs` no Target line or foot for You)** **"I dont think 'target: you' actions should have a target."**
-- [x] **(v0.0.731: Raise Shield's line removed; the rule in `.claude/rules/foundry.md`, "No narration lines")** **"No need for any of these [...] Keep the Hide one."** The other lines that restate an Action are listed in the v0.0.731 report, waiting on Lucas.
+- [x] **(v0.0.731: Raise Shield's line removed; the rule in `.claude/rules/foundry.md`, "No narration lines")** **"No need for any of these [...] Keep the Hide one."** The others: removed in v0.0.732 (Lucas: "Keep 'Skips' only").
 - [x] **(v0.0.731: Hide, Seek, Point Out await `whenRevealed`)** **"The Hide message doesnt wait for the roll."**
 - [x] **(v0.0.731: `hidemark.mjs` drops the lines on another creature's hover)** **"The hiding overlay is showing when hovering over any token."**
 - [x] **(v0.0.731: `build-packs.mjs FOLDER_NAMES`)** **"Sorcerer (Fire)".**

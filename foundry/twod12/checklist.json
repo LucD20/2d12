@@ -30,6 +30,14 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "no-narration",
+     "v": "v0.0.732",
+     "title": "Only the card, no restating line",
+     "do": "**Tobin (level 1)** uses Release on his Dirk, then Regrip (from the sheet and from the HUD), and stows a weapon. **Sylwen (level 1)** reloads, and throws a Dirk if she has one.",
+     "expect": "Each does what it does with no chat line saying so (no \"Release (0 AP): ...\", \"Regrip ...\", \"stows ...\", \"reloads ...\", \"is thrown and lands ...\"). A skipped Action still posts its \"skips\" line.",
+     "rev": 1
+    },
+    {
      "id": "shove-spoiler",
      "v": "v0.0.731",
      "title": "Shove's push and Hide's states wait for the whole roll",

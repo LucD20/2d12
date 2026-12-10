@@ -14,7 +14,8 @@ const a = src("module/actions.mjs");
 console.log("no Empowered step from it:", a.includes("const damageStep = (Math.trunc(Number(data.empowered)) || 0) > 0 ? 1 : 0;"), "| the book:", src("../../book/rules-src/15-gear.md").includes("and its damage adds **1[D]**"), "| the chip:", src("module/rollinput.mjs").includes("Favored, and its damage adds 1[D]"));
 
 console.log("--- (2) a thrown weapon");
-console.log("dropped after a thrown use, with a line:", /if \(wUse\?\.thrown\) \{[\s\S]{0,200}await w\.update\(weaponMove\("dropped"\)\)[\s\S]{0,300}lands \$\{where\}: Interact picks it up/.test(a), "| the book:", src("../../book/rules-src/15-gear.md").includes("**A thrown weapon leaves your hand** and lands in the target's space"));
+console.log("dropped after a thrown use, with a line:", /if \(wUse\?\.thrown\) \{[\s\S]{0,200}await w\.update\(weaponMove\("dropped"\)\)/.test(a) && !a.includes("is thrown and lands"),   // v0.0.732: no line (Lucas: "Keep 'Skips' only")
+  "| the book:", src("../../book/rules-src/15-gear.md").includes("**A thrown weapon leaves your hand** and lands in the target's space"));
 
 console.log("--- (3) Sleep and the Breather");
 const sl = src("module/sleep.mjs");

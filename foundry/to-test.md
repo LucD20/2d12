@@ -40,6 +40,10 @@ Expect: Hovering Sylwen shows her lines to the Orc. Hovering another creature re
 
 ## The roll dialog
 
+### no-narration · v0.0.732 · Only the card, no restating line
+Do: **Tobin (level 1)** uses Release on his Dirk, then Regrip (from the sheet and from the HUD), and stows a weapon. **Sylwen (level 1)** reloads, and throws a Dirk if she has one.
+Expect: Each does what it does with no chat line saying so (no "Release (0 AP): ...", "Regrip ...", "stows ...", "reloads ...", "is thrown and lands ..."). A skipped Action still posts its "skips" line.
+
 ### shove-spoiler · v0.0.731 · Shove's push and Hide's states wait for the whole roll
 Rev: 2
 Do: **Aveline (level 1)** Shoves an **Orc Warrior** (dice animation on). Then **Sylwen (level 1)** Hides from the Orc behind a wall.

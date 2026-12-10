@@ -1502,8 +1502,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (pick !== "anyway") {
         if (pick.startsWith("rel|")) await applyRelease(this.actor, pick.slice(4));
         if (!(await spendAP(this.actor, 1, "Regrip"))) return;
-        const text = await applyRegrip(this.actor, this._weaponsInOrder(), `two:${w.id}`);
-        if (text) await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), content: sysLine("fa-hands", `<b>Regrip</b> (1 AP): ${esc(this.actor.name)} ${text}.`) });
+        await applyRegrip(this.actor, this._weaponsInOrder(), `two:${w.id}`);
+        // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
       }
     }
     await useAction(this.actor, this._item(target), { weaponId: target.dataset.weaponId, ...(target.dataset.ap ? { rdState: { ap: Number(target.dataset.ap) || 0 } } : {}), ...(event?.shiftKey ? { noGrant: true } : {}) });   // v0.0.441: a stamp's Version

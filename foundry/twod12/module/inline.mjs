@@ -1152,8 +1152,7 @@ async function handleReloadWeapon(ctx = {}) {
   }
   if (pick.w.isOwner) await pick.w.update({ "system.unloaded": false });
   else game.socket.emit("system.twod12", { type: "reloadWeapon", uuid: pick.w.uuid });   // the GM reloads an ally's weapon you don't own
-  const { sysLine } = await import("./sysmsg.mjs");
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-bullseye", pick.who === actor ? `<b>${esc(actor.name)}</b> reloads ${esc(pick.w.name)}.` : `<b>${esc(actor.name)}</b> reloads <b>${esc(pick.who.name)}</b>'s ${esc(pick.w.name)}.`, "reloadmsg") });
+  // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
 }
 
 /** The condition goes on the targets of the card (or the targeted / selected tokens), with the duration written on the button. */

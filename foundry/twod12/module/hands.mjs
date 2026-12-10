@@ -25,16 +25,13 @@ export async function applyRelease(actor, pick) {
     if (!g) return false;
     if (g.actor.isOwner) await g.effect.delete();
     else game.socket?.emit("system.twod12", { type: "deleteEffect", actorUuid: g.actor.uuid, effectId: g.effect.id });
-    const { sysLine } = await import("./sysmsg.mjs");
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand", `<b>Release</b> (0 AP): ${esc(actor.name)} lets go of <b>${esc(g.token.name)}</b> (Grabbed ends).`) });
+    // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
     return true;
   }
   const w = actor.items.get(id);
   if (!w) return false;
   if (kind === "one") await w.update({ "system.hands": 1 }); else await w.update({ "system.wielded": false, "system.dropped": true });   // dropped on the ground (v0.0.139)
-  const text = kind === "one" ? `holds <b>${esc(w.name)}</b> with one hand` : `drops <b>${esc(w.name)}</b>`;
-  const { sysLine } = await import("./sysmsg.mjs");   // v0.0.289: the system's line (touched by the Hands tiles)
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand", `<b>Release</b> (0 AP): ${esc(actor.name)} ${text}.`) });
+  // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
   return true;
 }
 
@@ -132,6 +129,6 @@ export async function regripPrompt(actor, weapons, { ap = 0, only = null, spend 
   if (!pick || pick === "cancel") return false;
   if (ap && spend && !(await spend(actor, ap, "Regrip"))) return false;
   const text = await applyRegrip(actor, weapons, pick);
-  if (text) { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hands", `<b>Regrip</b>${ap ? ` (${ap} AP)` : ""}: ${esc(actor.name)} ${text}.`) }); }   // v0.0.415: a sysLine
+  // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
   return !!text;
 }

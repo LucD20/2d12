@@ -1,0 +1,2 @@
+gone: draws true | breaks free true | stays Immobilized true | thrown true | a Critical's AP true | Release true | Regrip true | stows true | reloads true
+skips stays: true

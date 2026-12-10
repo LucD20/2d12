@@ -743,7 +743,7 @@ async function stowPrompt(actor, stow) {
   if (pick !== "stow") return;
   const { weaponMove } = await import("./loadout.mjs");
   await w.update(weaponMove("worn"));
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand", `<b>${esc(actor.name)}</b> stows ${esc(w.name)}.`) });
+  // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
 }
 
 /**

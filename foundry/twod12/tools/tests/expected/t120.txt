@@ -6,8 +6,6 @@ enforced, Cancel -> false
 enforced, Drop -> true | wielded false
 not enforced -> true | no dialog true
 Smite with both hands full -> true
-chat: Release (0 AP): Elf Archer holds Crossbow with one hand.
-chat: Release (0 AP): Elf Archer drops Crossbow.
 warn: Elf Archer has no free hand for Reload (the hand requirement isn't enforced: it is used anyway).
 useAction asks first: true | requirements don't block twice: true | setting registered: true
 the 8px: the window itself had it: true
