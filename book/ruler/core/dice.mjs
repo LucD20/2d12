@@ -35,13 +35,17 @@ export function dieStats(sides, exploding = false) {
  * Evaluate a 2d12 damage formula string (e.g. "2 + 1d10!", "1d8! + 1dE", "3 + 2d6", "[W] + 1d6!")
  * into exact expected damage, base (non-exploding) damage, explosion bonus, and expected explosions.
  */
-export function formulaStats(expr, { esc = 1, weaponDie = "", mod = 0, step = 0 } = {}) {
+export function formulaStats(expr, { esc = 1, weaponDie = "", weaponTier = null, mod = 0, step = 0 } = {}) {
   let s = String(expr ?? "").trim();
   if (!s) return { total: 0, base: 0, explosionBonus: 0, explosionShare: 0, expectedExplosions: 0, diceCount: 0 };
 
-  if (weaponDie) {
-    s = s.replace(/\b1\s*\[W\]|\b1\s*\[D\]|\[W\]|\[D\]/gi, weaponDie);
-  }
+  // N[W] is N times the weapon's damage on that Tier and N[D] N times that Tier's die (Chapter 15, Weapon Damage).
+  // weaponTier: { w: "6 + 1d4!", d: "1d4!" } from core/weapons.mjs; weaponDie: a bare die used for both (a rough stand-in).
+  const W = weaponTier ? String(weaponTier.w || "0") : weaponDie;
+  const Dd = weaponTier ? String(weaponTier.d || "0") : weaponDie;
+  const times = (n, v) => Array.from({ length: Math.max(1, Number(n) || 1) }, () => v).join(" + ");
+  if (W) s = s.replace(/(\d*)\s*\[W\]/gi, (m, n) => times(n, W));
+  if (Dd) s = s.replace(/(\d*)\s*\[D\]/gi, (m, n) => times(n, Dd));
   s = withEscalationDie(s, esc);
   s = s.replace(/\[Mod\]|\b(Arms|Power|Signature|Mod|PMod|WMod)\b/gi, String(Number(mod) || 0));
 
@@ -92,7 +96,7 @@ export function formulaStats(expr, { esc = 1, weaponDie = "", mod = 0, step = 0 
  * Exact 2d12 roll Tier probabilities + Critical share for a given Modifier vs. Defense/DC.
  * Returns { p1, p2, p3, pCrit, pNonCritT3, probs }.
  */
-export function rollOdds({ mod = 3, dc = 13, boons = 0, banes = 0, state = "" } = {}) {
+export function rollOdds({ mod = 2, dc = 13, boons = 0, banes = 0, state = "" } = {}) {
   const probs = tierProbs(mod, dc, boons, banes, state);
   const p1 = probs[0] ?? 0;
   const p2 = probs[1] ?? 0;
@@ -111,25 +115,28 @@ export function rollOdds({ mod = 3, dc = 13, boons = 0, banes = 0, state = "" } 
 /**
  * Compute Tier-weighted expected damage (and explosion contribution) for an Action/Spell Version.
  * tiers: { t1: string|number, t2: string|number, t3: string|number, crit?: string|number }
- * If `crit` is omitted, Critical hits use 1.5× Tier 3 damage (2d12 default).
+ * A Critical is the Tier 3 result plus the Action's Critical row, if it has one (Chapter 1, Critical); with no row it is a Tier 3.
+ * opts.weapon: a weapon from core/weapons.mjs, so [W] and [D] take that weapon's value on each Tier.
  */
 export function expectedVersionDamage(tiers, opts = {}) {
-  const { mod = 3, dc = 13, boons = 0, banes = 0, state = "", save = false, targets = 1, ...fOpts } = opts;
-  const evalTier = v => (typeof v === "number"
+  const { mod = 2, dc = 13, boons = 0, banes = 0, state = "", save = false, targets = 1, weapon = null, ...fOpts } = opts;
+  const wt = idx => (weapon ? { w: weapon.tiers[idx] ?? "0", d: weapon.dice[idx] ?? "" } : null);
+  const evalTier = (v, idx) => (typeof v === "number"
     ? { total: v, base: v, explosionBonus: 0, explosionShare: 0, expectedExplosions: 0, diceCount: 0 }
-    : formulaStats(v, { mod, ...fOpts }));
+    : formulaStats(v, { mod, weaponTier: wt(idx), ...fOpts }));
 
-  const d1 = evalTier(tiers?.t1 ?? "");
-  const d2 = evalTier(tiers?.t2 ?? "");
-  const d3 = evalTier(tiers?.t3 ?? "");
-  const dCrit = tiers?.crit !== undefined && tiers.crit !== ""
-    ? evalTier(tiers.crit)
-    : {
-      total: d3.total * 1.5,
-      base: d3.base * 1.5,
-      explosionBonus: d3.explosionBonus * 1.5,
-      expectedExplosions: d3.expectedExplosions
-    };
+  const d1 = evalTier(tiers?.t1 ?? "", 0);
+  const d2 = evalTier(tiers?.t2 ?? "", 1);
+  const d3 = evalTier(tiers?.t3 ?? "", 2);
+  const row = tiers?.crit !== undefined && tiers.crit !== "" ? evalTier(tiers.crit, 2) : null;
+  const dCrit = row
+    ? {
+      total: d3.total + row.total,
+      base: d3.base + row.base,
+      explosionBonus: d3.explosionBonus + row.explosionBonus,
+      expectedExplosions: d3.expectedExplosions + row.expectedExplosions
+    }
+    : d3;
 
   // For a Save Action, the target rolls Save vs caster DC:
   // Target Tier 1 = worst for target (caster's Tier 3), Target Tier 3 = best for target (caster's Tier 1).

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Unified CLI for the live deterministic 2d12 Ruler.
 // Usage:
-//   node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 3] [--esc 1] [--weapon 1d8!]
-//   node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--extra-dmg 0] [--extra-hp 0]
-//   node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ...
+//   node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 2] [--esc 1] [--weapon "Longsword"]   (default weapon: the card's own, else its class's)
+//   node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5] [--extra-dmg 0] [--extra-hp 0]
+//   node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ...   (a Minion: its CV with an m, e.g. 30m or 40m)
 //   node book/ruler/cli.mjs report
 
 import fs from "node:fs";
@@ -34,27 +34,32 @@ function parseFlags(argv) {
   return { flags, pos };
 }
 
+/** The card table (CLI and report): weapon, EV for all targets, per target, per AP, and the At-will repeat. */
+function cardTable(rows) {
+  const out = ["| File | Card | Weapon | Ver | AP | EV | Per target | DE/AP | Ex% | Repeat (Doomed) |", "|---|---|---|---|---:|---:|---:|---:|---:|---:|"];
+  for (const c of rows) {
+    for (const v of c.versions) {
+      if (v.ev <= 0) continue;
+      const rep = v.repeatEv !== null ? `${num(v.repeatEv)} (${num(v.repeatDePerAp)}/AP)` : "—";
+      out.push(`| ${c.file} | ${c.name}${c.area ? " [Area×2]" : ""} | ${c.usesWeapon ? c.weapon : "—"} | ${v.label} | ${v.ap} | ${num(v.ev)} | ${num(v.perTarget)} | ${num(v.dePerAp)} | ${v.explosionShare}% | ${rep} |`);
+    }
+  }
+  return out;
+}
+
 function cmdCard(argv) {
   const { flags, pos } = parseFlags(argv);
   const opts = {
-    mod: Number(flags.mod ?? 3),
+    mod: Number(flags.mod ?? 2),
     dc: Number(flags.def ?? flags.dc ?? 13),
     esc: Number(flags.esc ?? 1),
-    weaponDie: String(flags.weapon ?? "1d8!"),
+    weapon: flags.weapon ? String(flags.weapon) : "",
     areaTargets: Number(flags.targets ?? 2)
   };
   if (flags.all || !pos.length) {
     const rows = evaluateAllCards(opts);
-    console.log(`Live Stage 0 cards (Mod +${opts.mod}, DC ${opts.dc}, Esc ${opts.esc}, Weapon ${opts.weaponDie}):\n`);
-    console.log("| File | Card | Ver | AP | EV | DE/AP | Ex% | Repeat (Doomed) |");
-    console.log("|---|---|---|---:|---:|---:|---:|---:|");
-    for (const c of rows) {
-      for (const v of c.versions) {
-        if (v.ev <= 0) continue;
-        const rep = v.repeatEv !== null ? `${num(v.repeatEv)} (${num(v.repeatDePerAp)}/AP)` : "—";
-        console.log(`| ${c.file} | ${c.name}${c.area ? " [Area×2]" : ""} | ${v.label} | ${v.ap} | ${num(v.ev)} | ${num(v.dePerAp)} | ${v.explosionShare}% | ${rep} |`);
-      }
-    }
+    console.log(`Live Stage 0 cards (Mod +${opts.mod}, DC ${opts.dc}, Esc ${opts.esc}, Weapon ${opts.weapon || "the card's or its class's"}):\n`);
+    for (const l of cardTable(rows)) console.log(l);
     return;
   }
   const q = pos.join(" ").toLowerCase();
@@ -65,7 +70,7 @@ function cmdCard(argv) {
     return;
   }
   const res = evaluateCard(match, opts);
-  console.log(`${res.name} (${res.file}) — ${res.frequency}${res.area ? " [Area]" : ""}${res.save ? " [Save]" : ""}`);
+  console.log(`${res.name} (${res.file}) — ${res.frequency}${res.area ? " [Area]" : ""}${res.save ? " [Save]" : ""}${res.usesWeapon ? ` · ${res.weapon}` : ""}`);
   for (const v of res.versions) {
     const o = v.odds;
     console.log(`  ${v.label} (${v.ap} AP): EV ${num(v.ev)} (${num(v.dePerAp)}/AP) | Ex +${num(v.explosionBonus)} (${v.explosionShare}%) | T1 ${pct(o.p1)} / T2 ${pct(o.p2)} / T3 ${pct(o.p3)} (Crit ${pct(o.pCrit)})`);
@@ -85,18 +90,21 @@ function cmdNpc(argv) {
     mod: flags.mod ?? "moderate",
     arms: flags.arms ?? null,
     power: flags.power ?? null,
+    speed: flags.speed ?? null,
     extraDmg: Number(flags["extra-dmg"] ?? 0),
     extraHp: Number(flags["extra-hp"] ?? 0)
   });
   console.log(`${res.rank} — CV ${res.cv} (raw ${res.rawCv}) | AP ${res.ap}`);
-  console.log(`  Health: ${res.hp !== null ? `${res.hp} HP` : `${res.ticks} Ticks`} | AD ${res.ad} / WD ${res.wd} | Arms +${res.arms} / Power +${res.power}`);
+  console.log(`  Health: ${res.hp !== null ? `${res.hp} HP` : `${res.ticks} Ticks`} | AD ${res.ad} / WD ${res.wd} | Arms +${res.arms} / Power +${res.power} | Speed ${res.speed}`);
   console.log(`  Damage target: ${res.dmgPerTurn}/turn (~${res.dmgPerFight}/fight)`);
 }
 
 function cmdEncounter(argv) {
   const { flags, pos } = parseFlags(argv);
   const nPcs = Number(flags.pcs ?? 4);
-  const cvs = pos.map(Number).filter(n => Number.isFinite(n) && n > 0);
+  // "30m" / "40m" marks a Minion of that CV; a bare 30 is a Minion too (as the system reads it).
+  const cvs = pos.map(t => { const m = /^(\d+(?:\.\d+)?)m$/i.exec(t); return m ? { cv: Number(m[1]), minion: true } : Number(t); })
+    .filter(x => (typeof x === "object" ? x.cv > 0 : Number.isFinite(x) && x > 0));
   if (!cvs.length) {
     console.error("Provide enemy CVs, e.g.: node book/ruler/cli.mjs encounter --pcs 4 100 100 100");
     process.exitCode = 1;
@@ -112,13 +120,13 @@ function buildReportMarkdown() {
   lines.push("# 2d12 Deterministic Ruler — Current Snapshot", "");
   lines.push("Generated by `node book/ruler/cli.mjs report` using Foundry's live `calc.mjs` and `roundrules.mjs` math (4 AP end-of-turn, 3-tick Minions, 1/3 Rally, Chapter 14 3-rating Bestiary & Encounter Score).", "");
 
-  lines.push("## 1. 2d12 Roll Odds (Mod +3 vs Defense)");
+  lines.push("## 1. 2d12 Roll Odds (Mod +2 vs Defense)");
   lines.push("| Defense | Tier 1 | Tier 2 | Tier 3 | Crit | Favored T3 | Doomed T3 |");
   lines.push("|---:|---:|---:|---:|---:|---:|---:|");
   for (const dc of [11, 12, 13, 14, 15, 16]) {
-    const n = rollOdds({ mod: 3, dc });
-    const f = rollOdds({ mod: 3, dc, state: "favored" });
-    const d = rollOdds({ mod: 3, dc, state: "doomed" });
+    const n = rollOdds({ mod: 2, dc });
+    const f = rollOdds({ mod: 2, dc, state: "favored" });
+    const d = rollOdds({ mod: 2, dc, state: "doomed" });
     lines.push(`| ${dc} | ${pct(n.p1)} | ${pct(n.p2)} | ${pct(n.p3)} | ${pct(n.pCrit)} | ${pct(f.p3)} | ${pct(d.p3)} |`);
   }
 
@@ -157,16 +165,9 @@ function buildReportMarkdown() {
   lines.push("|---|---:|");
   for (const [k, v] of Object.entries(RIDER_MARGINS)) lines.push(`| ${k} | ${v} |`);
 
-  lines.push("", "## 5. Live Stage 0 Action & Spell Cards (Mod +3, DC 13, Esc 1, 1d8! Weapon)");
-  lines.push("| File | Card | Ver | AP | EV | DE/AP | Ex% | Repeat (Doomed) |");
-  lines.push("|---|---|---|---:|---:|---:|---:|---:|");
-  for (const c of evaluateAllCards({ mod: 3, dc: 13, esc: 1, weaponDie: "1d8!" })) {
-    for (const v of c.versions) {
-      if (v.ev <= 0) continue;
-      const rep = v.repeatEv !== null ? `${num(v.repeatEv)} (${num(v.repeatDePerAp)}/AP)` : "—";
-      lines.push(`| ${c.file} | ${c.name}${c.area ? " [Area×2]" : ""} | ${v.label} | ${v.ap} | ${num(v.ev)} | ${num(v.dePerAp)} | ${v.explosionShare}% | ${rep} |`);
-    }
-  }
+  lines.push("", "## 5. Live Stage 0 Action & Spell Cards (Mod +2, DC 13, Esc 1; NPC Saves +2)");
+  lines.push("Weapon: a Technique's own, else its class's (Paladin Longsword, Archer Hunting Bow, Scoundrel Dirk), else the Arming Sword. A Critical is Tier 3 plus the card's Critical row, when the row deals damage. Riders (conditions, movement) are not counted. An Area card counts 2 targets (Chapter 14).", "");
+  lines.push(...cardTable(evaluateAllCards({ mod: 2, dc: 13, esc: 1 })));
   lines.push("");
   return lines.join("\n");
 }
@@ -204,9 +205,9 @@ else if (sub === "report") cmdReport();
 else if (sub === "analyze") cmdAnalyze(rest);
 else {
   console.log("2d12 Deterministic Ruler CLI");
-  console.log("  node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 3] [--esc 1]");
-  console.log("  node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod]");
-  console.log("  node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ...");
+  console.log("  node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 2] [--esc 1] [--weapon Longsword]");
+  console.log("  node book/ruler/cli.mjs npc --rank standard [--hp mod] [--dmg mod] [--def mod] [--mod mod] [--speed 5]");
+  console.log("  node book/ruler/cli.mjs encounter [--pcs 4] <cv1> <cv2> ... (a Minion: 30m, 40m)");
   console.log("  node book/ruler/cli.mjs analyze <log1.json|report1.md> [log2 ...] [--cvs 100,100,100] [--pcs 4]");
   console.log("  node book/ruler/cli.mjs report");
 }

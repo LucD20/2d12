@@ -3,6 +3,7 @@
 
 import { loadFoundryCards, hasVersions } from "../../cards/load.mjs";
 import { expectedVersionDamage, strikeRepeatComparison } from "./dice.mjs";
+import { weaponByName } from "./weapons.mjs";
 
 const AP_RE = /(\d+)\s*AP/i;
 
@@ -19,7 +20,8 @@ export function extractTierDamage(text) {
   const s = String(text ?? "").replace(/\u2212/g, "-");
   // Match expressions like "1 + 1d10!", "2d6 + 3", "1d8! + 1dE", "1[W] + [Mod] + [R] 1d6!", or plain "4 Vigor damage"
   const clean = s.replace(/\[(?:V|R|B|M|C)\]/g, " ");
-  const term = "(?:\\b\\d*d(?:\\d+|E)\\b!?|\\b\\d*\\s*\\[(?:W|D|Mod)\\]|\\b\\d+\\b)";
+  // A count before [W] / [D] is optional, and "[Mod]" has no word boundary before its bracket.
+  const term = "(?:\\b\\d*d(?:\\d+|E)\\b!?|(?:\\b\\d+\\s*)?\\[(?:W|D|Mod)\\]|\\b\\d+\\b)";
   const re = new RegExp(`(?:${term}(?:\\s*[+-]\\s*(?:${term}|Arms|Power|Signature))*)`, "g");
   const parts = [];
   for (const m of clean.matchAll(re)) {
@@ -55,29 +57,49 @@ function versionsOf(card) {
   return [];
 }
 
+/** The weapon a class is judged with when no weapon is named (the pregens' weapons); a Weapon Technique uses its own. */
+export const CLASS_WEAPON = { paladin: "Longsword", archer: "Hunting Bow", scoundrel: "Dirk" };
+const DEFAULT_WEAPON = "Arming Sword";
+
+/** The weapon a card is evaluated with: opts.weapon (a name, or a bare die like "1d8!"), else the card's own, else its class's. */
+export function weaponFor(card, opts = {}) {
+  const own = card?.weapon ?? card?.foundry?.weapon;
+  const cls = String(card?._file ?? "").split("/").pop().replace(/\.json$/, "").toLowerCase();
+  const name = opts.weapon || own || CLASS_WEAPON[cls] || DEFAULT_WEAPON;
+  return weaponByName(name) ?? (/^\d*d\d+!?$/.test(String(name)) ? { name, die: String(name) } : weaponByName(DEFAULT_WEAPON));
+}
+
+/** Smite dice (Paladin): the cards hold them at Escalation 1; at Escalation e each Tier has min(e, 4) of them, plus its extra ones. */
+const smiteAtEsc = (text, esc) => String(text ?? "").replace(/(\d+)d6!/, (m, n) => `${Math.min(Math.max(1, esc), 4) + Number(n) - 1}d6!`);
+
 /**
  * Evaluate all Versions of a card under standard Stage 0 assumptions.
- * opts: { mod (default 3), dc (default 13), esc (default 1), weaponDie (default "1d8!"), areaTargets (default 2) }
+ * opts: { mod (default 2), dc (default 13), esc (default 1), weapon (a name; default: the card's or its class's), areaTargets (default 2) }
  */
 export function evaluateCard(card, opts = {}) {
-  const { mod = 3, dc = 13, esc = 1, weaponDie = "1d8!", areaTargets = 2 } = opts;
+  const { mod = 2, dc = 13, esc = 1, areaTargets = 2 } = opts;
   const save = isSaveCard(card);
   const area = isAreaCard(card);
   const atWillStrike = isAtWillStrike(card);
   const targets = area ? areaTargets : 1;
+  const w = weaponFor(card, opts);
+  const wOpts = w.die ? { weaponDie: w.die } : { weapon: w };
 
   const versions = versionsOf(card).map((v, idx) => {
     const ap = apCostOf(v, card);
     const arr = Array.isArray(v.tiers) ? v.tiers : null;
+    const smite = v?.foundry?.diceRule === "smite";
+    const raw = i => { const t = arr ? arr[i] : (v[`t${i + 1}`] ?? v[`tier${i + 1}`] ?? ""); return smite ? smiteAtEsc(t, esc) : t; };
+    const critText = v.critical ?? v.crit ?? "";
     const tiers = {
-      t1: extractTierDamage(arr ? arr[0] : (v.t1 ?? v.tier1 ?? "")),
-      t2: extractTierDamage(arr ? arr[1] : (v.t2 ?? v.tier2 ?? "")),
-      t3: extractTierDamage(arr ? arr[2] : (v.t3 ?? v.tier3 ?? "")),
-      crit: v.crit ? extractTierDamage(v.crit) : ""
+      t1: extractTierDamage(raw(0)),
+      t2: extractTierDamage(raw(1)),
+      t3: extractTierDamage(raw(2)),
+      crit: critText ? extractTierDamage(critText) : ""
     };
-    const ev = expectedVersionDamage(tiers, { mod, dc, esc, weaponDie, save, targets });
+    const ev = expectedVersionDamage(tiers, { mod, dc, esc, save, targets, ...wOpts });
     const repeat = atWillStrike && !save
-      ? strikeRepeatComparison(tiers, { mod, dc, esc, weaponDie, targets })
+      ? strikeRepeatComparison(tiers, { mod, dc, esc, targets, ...wOpts })
       : null;
 
     return {
@@ -101,6 +123,8 @@ export function evaluateCard(card, opts = {}) {
     file: card._file ?? "",
     frequency: card.frequency ?? "",
     traits: card.traits ?? [],
+    weapon: w.name,
+    usesWeapon: versionsOf(card).some(v => /\[(?:W|D)\]/.test(JSON.stringify(v.tiers ?? ""))),
     save,
     area,
     atWillStrike,
