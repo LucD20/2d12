@@ -46,6 +46,26 @@ Expect: Each does what it does with no chat line saying so (no "Release (0 AP): 
 
 ## Reactions and Judge
 
+### light-step · v0.0.734 · Light Step is an Effect until the end of the turn
+Do: In a combat, set **Sylwen (level 1)**'s token Hostile. Before using anything, move her through Difficult Terrain and within reach of **Durgan (level 1)**. Next turn, use her Light Step, then move the same way. End her turn.
+Expect: Before: Difficult Terrain costs double and Durgan is offered Rebuke. After Light Step: the Effect Light Step is on her (its hover names what it does), Difficult Terrain costs normal, Rebuke shows as blocked "Light Step: triggers no Reactions". At the end of her turn the Effect is gone.
+
+### never-twice · v0.0.734 · Never the Same Way Twice blocks the next Action's Reactions
+Do: Set **Kaela (level 1)**'s token Hostile, within 5 squares of **Tobin (level 1)** and near **Durgan (level 1)**. Use her Never the Same Way Twice, then Advance near Durgan and use Blood Bloom. End the Effect by hand, then Advance again.
+Expect: While the Effect is on, Rebuke and Heckle show as blocked "Never the Same Way Twice: triggers no Reactions". Once it is ended, the Advance offers Rebuke.
+
+### rooted-line · v0.0.734 · Rooted Line gives each target +2 Steadiness for 1 round
+Do: Drag Rooted Line (Actions, Folk) onto **Durgan (level 1)**. Note his Steadiness. Target Durgan and **Aveline (level 1)**, use Rooted Line.
+Expect: Before use, his Steadiness is unchanged (no always-on bonus). After: both have the Effect Rooted Line and Steadiness +2; it ends after 1 round.
+
+### unbound-mind · v0.0.734 · Unbound Mind makes the next Save against a [Magical] Action Favored
+Do: Drag Unbound Mind (Actions, Folk) onto **Sylwen (level 1)**. Use it, then have **Kaela (level 1)** use Blood Bloom on her and roll Sylwen's Save.
+Expect: The Save is Favored, named in the roll dialog; the Effect is gone after that Save. A Save against a non-[Magical] Action is not Favored.
+
+### stone-sense · v0.0.734 · Stone-Sense's Tremorsense needs the same ground
+Do: Drag Stone-Sense (Features, Folk) onto **Durgan (level 1)**. Put a Hidden **Goblin Sneak** within 4 squares on his ground, then on a raised level (or behind a thick wall).
+Expect: On his ground, Durgan perceives the Goblin as Obscured (the ground look); raised or behind the wall, he doesn't. Its hover reads "Has Lesser Tremorsense (4 sq.): perceives creatures as Obscured (same ground)".
+
 ### dying-flare-save · v0.0.715 · Dying Flare's Save card updates after rolling and dealing damage
 Do: With **Tobin (level 1)** and **Durgan (level 1)** adjacent to a **Grave Wisp**, kill the Grave Wisp so **Dying Flare** triggers; roll Tobin's Save and click Damage while Durgan rolls.
 Expect: Each rolled target updates to its Tier result and never reverts to "Roll" after Damage is posted.

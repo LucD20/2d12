@@ -1,0 +1,48 @@
+// Run with: node tools/tests/run.mjs (or node tools/tests/t490.mjs)
+// v0.0.734 (the Effects audit, step 1): v0.0.703's options finished. Stone-Sense's sense keeps its need ("ground"); the limit and sense sentences
+// name what they do (the hover read "Does nothing yet"); Unbound Mind's rule matches a Save caused by a [Magical] Action (`from`); and the reader
+// that was missing: an enemy whose Effect sets noMoveReactions (Light Step) or noActionReactions (Never the Same Way Twice) triggers no Reactions;
+// each such Reaction is blocked with the reason, as Feint's.
+// setup copied from t209
+import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
+import fs from "node:fs";
+globalThis.Combat = class {}; globalThis.CONFIG = {};
+let ids = 0;
+globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), randomID: () => `id${++ids}`, escapeHTML: s => s } };
+const emitted = [], created = [];
+const users = [{ id: "gm", isGM: true, active: true }, { id: "p1", isGM: false, active: true }, { id: "p2", isGM: false, active: true }];
+globalThis.Hooks = { on() {} };
+globalThis.game = { settings: { get: (ns, k) => ({ reactionTimerOn: true, reactionTimer: 1 }[k] ?? true) }, user: users[0], users: Object.assign([...users], { get: id => users.find(u => u.id === id) }), socket: { emit: (ch, d) => emitted.push(d) }, combat: null, messages: { get contents() { return created; } } };
+const M = await import(ROOTURL + "module/moment.mjs");
+const R = await import(ROOTURL + "module/fxrules.mjs");
+const { matches } = await import(ROOTURL + "module/effects.mjs");
+
+console.log("--- the model and its sentences");
+const sense = R.normRule({ kind: "sense", grant: { name: "Lesser Tremorsense", range: 4, gives: "obscured", needs: "ground" } });
+console.log("Stone-Sense keeps its need:", sense.grant.needs, "| a sense with none:", R.normRule({ kind: "sense", grant: { name: "X", range: 2, gives: "obscured" } }).grant.needs);
+console.log("its sentence:", R.plainText(R.sentence(sense)));
+for (const r of [{ ignoreDifficultTerrain: true, noMoveReactions: true }, { noActionReactions: true }]) console.log("limit:", R.plainText(R.sentence(R.normRule({ kind: "limit", ...r }))));
+const um = R.normRule({ kind: "act", dir: "by", filter: { all: ["__save"] }, from: ["magical"], bb: { on: true, favored: true } });
+const m = { all: um.filter.all, any: um.filter.any, none: um.filter.not, from: um.from, attrs: um.attrs };
+console.log("Unbound Mind: a Save from a [Magical] Action", matches(m, new Set(["__save", "mind"]), new Set(["magical", "save"])), "| from another Action", matches(m, new Set(["__save", "mind"]), new Set(["save"])), "| no cause", matches(m, new Set(["__save", "mind"]), null));
+
+console.log("--- the reader: a quiet enemy triggers no Reactions");
+globalThis.canvas = { ready: true, grid: { size: 100, isSquare: true }, tokens: { placeables: [] } };
+const mkItem = (id, name, sys) => ({ id, name, type: "action", getFlag: () => undefined, system: { reaction: true, reactionKind: "trigger", momentRange: 0, momentSelf: false, momentTarget: "subject", distance: "", frequency: "atwill", traits: new Set(), versions: [{ ap: 0 }], ...sys } });
+const mkTok = (id, name, x, disp, items, effects = []) => { const t = { id, name, document: { id, uuid: `Scene.s.Token.${id}`, x: x * 100, y: 0, width: 1, height: 1, disposition: disp, hidden: false }, setTarget() {} }; t.actor = { documentName: "Actor", uuid: `Actor.${id}`, name, type: "character", system: {}, statuses: new Set(), effects, itemTypes: { action: items }, items: { get: i => items.find(x => x.id === i) }, getFlag: () => undefined, getActiveTokens: () => [t], testUserPermission: u => u.id === "gm" }; return t; };
+const fx = (name, rule) => ({ id: name, name, disabled: false, flags: { twod12: { rules: [R.normRule({ id: "r1", ...rule })] } } });
+const ogre = mkTok("ogr", "Ogre", 2, -1, [mkItem("bh", "Backhand", { moment: "enemyEnters", momentRange: 1 }), mkItem("hk", "Heckle", { moment: "wouldUse", momentRange: 5 }), mkItem("sa", "Slip", { moment: "enemyEndsTurn", momentRange: 1 })]);
+const plain = mkTok("syl", "Sylwen", 1, 1, []);
+const light = mkTok("sy2", "Sylwen 2", 1, 1, [], [fx("Light Step", { kind: "limit", ignoreDifficultTerrain: true, noMoveReactions: true })]);
+const ntswt = mkTok("kae", "Kaela", 1, 1, [], [fx("Never the Same Way Twice", { kind: "limit", noActionReactions: true })]);
+canvas.tokens.placeables = [ogre, plain, light, ntswt];
+globalThis.game.combat = { started: true, get combatants() { return canvas.tokens.placeables.map(t => ({ tokenId: t.id })); } };
+const P = t => ({ actor: t.actor, token: t, at: t });
+const show = o => `offered ${o.rows.map(r => r.item.name).join(",") || "none"}; blocked ${o.blocked.map(b => `${b.item.name} (${b.why})`).join(",") || "none"}`;
+for (const t of [plain, light, ntswt]) {
+  console.log(`${t.name} moves next to the Ogre:`, show(await M.collectReactions({ kinds: ["enemyEnters"], subjects: [P(t)], source: null })));
+  console.log(`${t.name} would use an Action:`, show(await M.collectReactions({ kinds: ["wouldUse"], subjects: [P(t)], source: P(t) })));
+  console.log(`${t.name} ends its turn next to it:`, show(await M.collectReactions({ kinds: ["enemyEndsTurn"], subjects: [P(t)], source: null })));
+}
+const { quietBy } = await import(ROOTURL + "module/condrules.mjs");
+console.log("quietBy: Light Step moving", quietBy(light.actor, true)?.name ?? null, "| not moving", quietBy(light.actor, false)?.name ?? null, "| Never the Same Way Twice", quietBy(ntswt.actor, false)?.name ?? null, "| no Effect", quietBy(plain.actor, true));

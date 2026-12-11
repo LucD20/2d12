@@ -40,8 +40,8 @@ Before proposing **any** code change for a new Effect, Condition, Feature, Talen
 | `moment` | Triggers (`turnStart`, `turnEnd`, `encStart`, `onDamage`, `markDown`, `allyState`, `damagedDown`, `onReaction`, **`afterAction`**) → Do (`damage`, `heal`, `guard`, `grantEffect`, `message` (text only since v0.0.634: never an Action button), `escalation`), with pool/subtype/tag/range filters. **`afterAction`** (v0.0.612; runs `grantEffect` only): after the bearer uses an Action matching `filter` (traits, Basic Action) that cost `minAp` AP or more, `oncePerTurn`; a valued Effect is `valMode: "set"` or `"increase"` by `val`, at most `valMax`, and `notOnRelease` skips an Action a release went into (`automation.mjs:applyAfterActionMoments`, `rulequery.mjs:afterActionRules`). |
 | `grant` | Grants a linked Effect (valued `set`/`increase`/`halfLevel`, `lasts`/`turn`/`enc`/`damage`/`markDown`, optional `wait` HUD prompt) or Action (`has`/`uses`/**`offers`**, AP override, b/b, tier riders, `asR`; see section 7 for an Action at a moment). |
 | `modact` | `basicLine` (modify Basic Action line/extra dice/spend AP for dice), `apCost` (change Action/mark AP cost), `evadeMore` (+squares), `weaponProp` (gain/lose property), `mastery` (starting Mastery), `actionText` (Critical/Effects text). |
-| `limit` | `noReactions` (`all`/`vsOrigin`), `blockActions` (by traits, Basic Actions, or `exceptBasic`), `blockDrag`, `moveDir` (`closer`/`away` + `difficult`/`cant`), `allTerrainDifficult`, `passCreatures`, `noCreatureDt`, `noConsumables`. |
-| `sense` | `sight` (`none`/`obscured`), `perceiveShift` (`-1`/`+1`, `shiftWho`, `shiftExcludeOrigin`), `light` (`bright`/`dim`/`color`/`alpha`/animation — live-synced via `syncAppliedLight`). |
+| `limit` | `noReactions` (`all`/`vsOrigin`), `blockActions` (by traits, Basic Actions, or `exceptBasic`), `blockDrag`, `moveDir` (`closer`/`away` + `difficult`/`cant`), `allTerrainDifficult`, `passCreatures`, `noCreatureDt`, `noConsumables`, `ignoreDifficultTerrain`, `noMoveReactions` / `noActionReactions` (v0.0.703; read since v0.0.734: the creature triggers no enemy Reactions with its movement / its Actions, `condrules.mjs quietBy`). |
+| `sense` | `sight` (`none`/`obscured`), `perceiveShift` (`-1`/`+1`, `shiftWho`, `shiftExcludeOrigin`), `light` (`bright`/`dim`/`color`/`alpha`/animation — live-synced via `syncAppliedLight`), `grant` (a sense: `name`, `range`, `gives`, `needs` from `senseneeds.mjs`; Stone-Sense). |
 | `aura` | Emanation of `size` with unified `inside`: repeatable `carries[]` (Effect UUIDs with per-row `who`/`self`), `heal`, `ht` (Hazardous Terrain), `diff` (Difficult Terrain), `guard` (Guard at turn start). |
 | `core` | The 5 irreducible engine behaviors (`CORE_BEHAVIORS`): `heldInReach` (Grabbed), `forcedMoveLock` (Immobilized), `lowPosture` (Prone), `cornerPeek` (Leaning), `exhaustedSleep` (Exhausted). (v0.0.725: `hazardRescue` retired: Imperiled ends with `ends.leave`.) |
 
@@ -83,6 +83,8 @@ Nothing in `hud.mjs` names a cause or an Action: the cause says what it offers, 
 ---
 
 ## Step 2 — Decision Gate (Stop & Confirm Before Extending)
+
+- **An Action's rules (v0.0.734, test t489):** an Action may hold only rules about itself: an `act` on its own roll (`__name:<its slug>`) or a `grant` of itself at a moment (Judge). What using it does is an Effect its Version applies (`fx`), never a rule on the Action (passives.mjs reads an Action's rules as always on).
 
 1. **If existing primitives express it cleanly:** compose the Effect/Item directly in data (`tools/content.mjs` or `book/cards/stage0/*.json`) using `rules[]` + `gate` + `ends` + `lifecycle` + `zone`. **Zero runtime code changes needed.**
 2. **If it is NOT cleanly possible with what we have:** **STOP. Do NOT hack around it with a flag, a card-name check, or a partial patch.** Present to Lucas:

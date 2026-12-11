@@ -10,6 +10,7 @@
 // A rule: { id, kind, ...its fields }. The view (fxsheet.mjs) draws them; the item sheet saves { rules, ends } and the compiled fields together.
 import { TWOD12 } from "./config.mjs";
 import { SUBS as SUB_INK } from "./chatcards.mjs";
+import { SENSE_NEEDS } from "./senseneeds.mjs";
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -470,7 +471,8 @@ export function normRule(r) {
     x.shiftExcludeOrigin = x.shiftExcludeOrigin !== false;
     const lt = x.light ?? {};
     x.light = { on: !!lt.on, bright: clamp(lt.bright ?? 1, 0, 30), dim: clamp(lt.dim ?? 2, 0, 30), color: String(lt.color || "#ffd27a"), alpha: Math.min(1, Math.max(0, Number(lt.alpha ?? 0.5) || 0)), anim: String(lt.anim ?? ""), aspeed: clamp(lt.aspeed ?? 5, 0, 10), aint: clamp(lt.aint ?? 5, 0, 10) };
-    if (r?.grant?.name && r?.grant?.gives) x.grant = { name: String(r.grant.name), gives: String(r.grant.gives), range: clamp(r.grant.range, 0, 99), note: String(r.grant.note ?? "") }; else delete x.grant;
+    // v0.0.734 (the Effects audit): the sense keeps its need (senseneeds.mjs: Stone-Sense's "ground"; none: any creature)
+    if (r?.grant?.name && r?.grant?.gives) x.grant = { name: String(r.grant.name), gives: String(r.grant.gives), range: clamp(r.grant.range, 0, 99), note: String(r.grant.note ?? ""), needs: String(r.grant.needs || "none") }; else delete x.grant;
   } else if (kind === "core") {
     x.behavior = x.behavior in CORE_BEHAVIORS ? x.behavior : "lowPosture";
   } else if (kind === "weap") {
@@ -969,6 +971,10 @@ export function sentence(rIn, ctx = {}) {
       if (r.passCreatures) parts.push("Can move through other creatures' spaces without Collision");
       if (r.noCreatureDt) parts.push("Moving through creatures' spaces is not Difficult Terrain");
       if (r.noConsumables) parts.push("Can't use consumables");
+      // v0.0.734 (the Effects audit): v0.0.703's options had no sentence (their hover read "Does nothing yet")
+      if (r.ignoreDifficultTerrain) parts.push("Ignores Difficult Terrain");
+      if (r.noMoveReactions) parts.push("Its movement doesn't trigger enemies' Reactions");
+      if (r.noActionReactions) parts.push("Its Actions don't trigger enemies' Reactions");
       if (!parts.length) return "Does nothing yet: switch on a limit below.";
       return `${parts.join("; ")}${r.sees ? `, while they see ⟦a:${who}⟧` : ""}${gc}${esc0}.`;
     }
@@ -977,6 +983,7 @@ export function sentence(rIn, ctx = {}) {
       if (r.sight === "none") parts.push("Can't see (all creatures are Unsensed by sight)");
       else if (r.sight === "obscured") parts.push("All creatures are at least Obscured to its sight");
       if (r.perceiveShift) parts.push(`${WHO[r.shiftWho] || "Enemies"}${r.shiftExcludeOrigin ? ` (except ⟦a:${who}⟧)` : ""} perceive it ${r.perceiveShift > 0 ? "1 step better" : "1 step worse"}`);
+      if (r.grant?.name) parts.push(`Has ⟦a:${r.grant.name}⟧ (${r.grant.range} sq.): perceives creatures as ${cap(r.grant.gives)}${r.grant.needs && r.grant.needs !== "none" ? ` (${String(SENSE_NEEDS[r.grant.needs]?.short ?? r.grant.needs).toLowerCase()})` : ""}`);   // v0.0.734
       if (r.light.on) parts.push(`Sheds Bright light in a ${r.light.bright} Emanation and Dim light ${r.light.dim} squares further`);
       if (!parts.length) return "Does nothing yet: switch on a sense or light setting below.";
       return `${parts.join("; ")}${gc}${esc0}.`;
@@ -1366,7 +1373,7 @@ export function hoverCardText(rulesIn, endsIn, ctx = {}) {
   const rules = (rulesIn ?? []).map(normRule).filter(r => !isEmptyRule(r));
   const groups = new Map(), out = [];
   for (const r of rules) {
-    const mergeMove = r.kind === "move" || (r.kind === "limit" && r.moveDir && !r.noReactions && !r.blockActions.on && !r.blockDrag && !r.allTerrainDifficult && !r.passCreatures && !r.noCreatureDt && !r.noConsumables);
+    const mergeMove = r.kind === "move" || (r.kind === "limit" && r.moveDir && !r.noReactions && !r.blockActions.on && !r.blockDrag && !r.allTerrainDifficult && !r.passCreatures && !r.noCreatureDt && !r.noConsumables && !r.ignoreDifficultTerrain && !r.noMoveReactions && !r.noActionReactions);
     if (r.sees && (r.kind === "act" || mergeMove)) { const k = r.origin || ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
     else out.push(plainText(sentence(r, ctx)));
   }

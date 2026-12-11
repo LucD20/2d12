@@ -2,9 +2,23 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.727**. Tests: `node tools/tests/run.mjs` (468 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.734**. Tests: `node tools/tests/run.mjs` (476 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE EFFECTS AUDIT (2026-12-10 to 12-11; Fable audit, the pf2e study, step 1 built in v0.0.734, not tried in Foundry)
+
+The order Lucas approved ("plan step 1 with fable, then start with opus"): step 1 the card bugs, then the legacy cleanup, then the engine changes (each needs his approval, protocol Step 2).
+
+- [x] **(v0.0.734: four Effects in folder Folk, applied from the Version's fx; t489)** Light Step, Never the Same Way Twice, Rooted Line and Unbound Mind held always-on rules on the Action (Light Step always ignored Difficult Terrain; Rooted Line gave its bearer +2 Steadiness forever).
+- [x] **(v0.0.734: `condrules.mjs quietBy`, read in `moment.mjs collectReactions`; t490)** `limit.noMoveReactions` / `noActionReactions` had no reader.
+- [x] **(v0.0.734)** Unbound Mind's filter could never match (now `__save` with `from: magical`). Stone-Sense lost `needs: "ground"` (`normRule` keeps it). The limit / sense sentences and editor toggles for v0.0.703's options (the hover read "Does nothing yet").
+- [ ] **Never the Same Way Twice ends by hand** (its Effect lasts to EoT). An automatic end ("once that Action is over") needs a new `ends.action` option: Lucas's approval (protocol Step 2). `ends.action` fires before the Reactions to that Action, so it can't be used as is.
+- [ ] **No Reaction prompt for Rooted Line ("would be moved by Forced Movement") and Unbound Mind ("would make a Save")**: two new `MOMENTS`; Lucas's approval.
+- [ ] **No editor control for `sense.grant`** (Stone-Sense's Tremorsense): data only.
+- [ ] **Still wrong (the audit):** `modact.spendPer` (Round) and `spendTiers` are ignored at runtime; the `ap` options `maxDelta`, Quickened's `endAfterSpend`, a positive `regain`, a negative `turnStart` have no reader; `gate.turnMove` opens only Boon chips on `act` rules, `stayedThisTurn` never opens; `originFromUser` is not in `EffectData`; Save `interact` has no handler; most `moment` trigger × do pairs have no handler (no `heal`).
+- [ ] **The cleanup pack (no approval needed):** remove `compile` / `blankSetting`, the nine legacy kinds and their panes, `migrate`, `legacyItemToRules`, `legacyFlagsToRules`, `rulesOn`, the readers of retired keys (Talent.modifiers, Feature.defenses, `bleeds`, `whileSeen`), `turnMove: alternatedStrike`, `onReaction → guard`, `chosenX`, `value.stype`, the `half` rider; `system.duration` beside `ends.time` (13 files carry both); the stale `migrateEffects` line in "EFFECTS" below.
+- [ ] **The engine (each needs Lucas's approval, from the pf2e study):** a kind registry (fields, defaults, sentence, pane and reader in one place, with a test that fails on an option with no reader); rules stored sparse (only non-default fields); one formula resolver with `@value` / `@origin` / `@target`; facts plus one predicate in place of the fixed gate and the ~117 `statuses.has` name checks; the applier passes context (origin, Action, Tier) onto the Effect.
 
 ## THE CHECKLIST ON v0.0.729 (Lucas, 2026-12-10; 4 passed, 1 failed, 4 open; plus six notes; built in v0.0.731, not tried in Foundry)
 

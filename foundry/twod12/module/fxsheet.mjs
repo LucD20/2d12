@@ -350,7 +350,9 @@ function limitPane(r, m) {
     // Reactions and the blocked Frequency or trait below are filled in for that one (fxrules.mjs chosenBlock)
     ["Chosen", tog("chosen", r.chosen, "Chosen when applied: Reactions, a Frequency or a trait (the condition window asks; each is its own condition)")],
     r.chosen ? null : ["Reactions", seg("noReactions", r.noReactions, [["", "Allowed"], ["all", "No Reactions"], ["vsOrigin", "None triggered by origin"]], "w")],
-    ["Movement", tog("blockDrag", r.blockDrag, "Can't willingly move") + tog("allTerrainDifficult", r.allTerrainDifficult, "All terrain is Difficult Terrain")],
+    ["Movement", tog("blockDrag", r.blockDrag, "Can't willingly move") + tog("allTerrainDifficult", r.allTerrainDifficult, "All terrain is Difficult Terrain") + tog("ignoreDifficultTerrain", r.ignoreDifficultTerrain, "Ignores Difficult Terrain")],
+    // v0.0.734 (the Effects audit): v0.0.703's two options had no control (Light Step, Never the Same Way Twice)
+    ["Triggers", tog("noMoveReactions", r.noMoveReactions, "Its movement triggers no enemy Reactions") + tog("noActionReactions", r.noActionReactions, "Its Actions trigger no enemy Reactions")],
     ["Creatures", tog("passCreatures", r.passCreatures, "Pass through creatures without Collision") + tog("noCreatureDt", r.noCreatureDt, "Creatures aren't Difficult Terrain")],
     ["Direction", seg("moveDir", r.moveDir, [["", "None"], ["closer", "Closer to origin"], ["away", "Away from origin"]], "w")],
     r.moveDir ? ["Rule", seg("moveHow", r.moveHow, [["difficult", "Is Difficult Terrain"], ["cant", "Not allowed"]], "w")] : null,

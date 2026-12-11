@@ -31,6 +31,13 @@ export function dazeSplit(have, value) {
 export function reactionsOff(actor) {
   return rulesOfKind(actor, "limit").some(x => x.rule.noReactions === "all");
 }
+/** v0.0.734 (the Effects audit; Light Step, Never the Same Way Twice): the active Effect that makes this creature trigger no enemy Reactions for this
+ *  moment, or null: `noActionReactions` silences every moment its Actions cause (an Advance is an Action, so its movement too), `noMoveReactions`
+ *  only its movement (`move`). */
+export function quietBy(actor, move = false) {
+  if (!actor) return null;
+  return rulesOfKind(actor, "limit").find(x => x.rule.noActionReactions || (move && x.rule.noMoveReactions))?.effect ?? null;
+}
 /** v0.0.498 (Pass 3, Feint Critical): is this creature blocked from using Reactions against `targetUuid` (until EoT)? */
 export function reactionsOffVs(actor, targetUuid) {
   if (!targetUuid) return false;

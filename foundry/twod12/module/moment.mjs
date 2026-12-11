@@ -8,7 +8,7 @@
 // The moments are settings of each Reaction (Moment, Within, You too, Used on): no code here names a card.
 // v0.0.275 (pack RX-2, Lucas's design): the message is a stack card (faces, "pick one" groups, slabs in their map colors), a map overlay shows
 // it while it is open (rxoverlay.mjs), and once resolved the same message is edited in place into one line that unfolds (a snapshot, the frozen stack).
-import { reactionsOff, reactionsOffVs, blockingEffect } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
+import { reactionsOff, reactionsOffVs, blockingEffect, quietBy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
 import { tokenDistance } from "./light.mjs";
 import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you threaten" (Opportunity Attack)
 import { isFaded } from "./usage.mjs";
@@ -47,7 +47,7 @@ export const MOMENTS = {
   enemyEnters: { who: "enemy", move: true, adjacent: true, noBack: true },
   // v0.0.535 (the Reactions rebuilt, Lucas 2026-11-27; book, Chapter 2, Ends Its Turn): an enemy ends its turn within momentRange (1: adjacent), after
   // everything at the end of that turn (its AP regained: combat.mjs regainAtTurnEnd calls endTurnMoment): Slip Away, Backhand
-  enemyEndsTurn: { who: "enemy" },
+  enemyEndsTurn: { who: "enemy", turnEnd: true },   // v0.0.734: turnEnd, a turn ending is no Action (Never the Same Way Twice can't silence it)
   // v0.0.535 (Dying Flare: "Trigger: The wisp's damage reaches its Health Pool"): the owner's own damage reached its Pool (a Trigger, after the
   // damage); the owner is Down then, and still offered it (downOk)
   selfDowned: { who: "self", downOk: true },
@@ -509,8 +509,12 @@ export async function collectReactions(ev) {
       // movement, the source of a Strike or a damage)
       const trig = def.move || !ev.source?.actor ? hit.sj?.actor : ev.source.actor;
       const feintBy = trig?.uuid && reactionsOffVs(actor, trig.uuid) ? trig : null;
+      // v0.0.734 (the Effects audit): an enemy whose Effect makes it trigger no Reactions (Light Step: its movement; Never the Same Way Twice: its
+      // Actions); a turn ending is no Action. The row is blocked with the reason, as Feint's
+      const trigSide = def.move || !ev.source?.actor ? hit.sj : ev.source;
+      const quiet = !def.turnEnd && trig?.uuid && trig.uuid !== actor.uuid && sideOk("enemy", tk.document?.disposition, trigSide?.token?.document?.disposition ?? trigSide?.disposition, false) ? quietBy(trig, !!def.move) : null;
       // v0.0.410 (book, A Reaction's Target): Line of Effect to the target, and the target and the triggering creature perceived (Hidden is enough)
-      const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (await reactionSight(tk, item.system.momentTarget === "pick" ? null : (target.token ?? null), def.downOk ? null : (ev.source?.token ?? null))) || await blockedWhy(actor, item, { downOk: !!def.downOk });
+      const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (quiet ? `${cleanName(quiet.name)}: triggers no Reactions` : "") || (await reactionSight(tk, item.system.momentTarget === "pick" ? null : (target.token ?? null), def.downOk ? null : (ev.source?.token ?? null))) || await blockedWhy(actor, item, { downOk: !!def.downOk });
       // v0.0.684 (E7, Heckle's "One creature that can hear you"): the Reaction's target must hear its user (senses.mjs hears: its Hearing range, not
       // Deaf, no thick wall); a setting of the Reaction (momentHears), never its name
       let deafWhy = "";

@@ -765,6 +765,29 @@ add("effects", "effect", "Take Aim", "icons/svg/target.svg", fxSys(
   { selfApplied: true, ends: timeEnds("eot", 1, { leave: { on: true } }) }
 ), "Talents (playtest)");
 
+// v0.0.734 (the Effects audit, step 1; Lucas: "plan step 1 with fable, then start with opus"): an Action never holds always-on rules for what its use
+// does. The four Folk Actions that did (Light Step, Never the Same Way Twice, Rooted Line, Unbound Mind) apply these Effects from their Version's fx.
+add("effects", "effect", "Light Step", "icons/svg/wingfoot.svg", fxSys(
+  "<p>Until the end of your turn (EoT), your movement doesn't trigger enemies' Reactions and ignores Difficult Terrain (Light Step).</p>",
+  [{ kind: "limit", ignoreDifficultTerrain: true, noMoveReactions: true }],
+  { selfApplied: true, ends: timeEnds("eot", 1) }
+), "Folk");
+add("effects", "effect", "Never the Same Way Twice", "icons/svg/daze.svg", fxSys(
+  "<p>Your next Action this turn doesn't trigger enemies' Reactions. End this once that Action is done; it ends at the end of your turn (Never the Same Way Twice).</p>",
+  [{ kind: "limit", noActionReactions: true }],
+  { selfApplied: true, ends: timeEnds("eot", 1) }
+), "Folk");
+add("effects", "effect", "Rooted Line", "icons/svg/anchor.svg", fxSys(
+  "<p>Steadiness increases by 2 (1 round; Rooted Line).</p>",
+  [{ kind: "value", stat: "defense", which: "steadiness", mode: "inc", val: "2" }],
+  { ends: timeEnds("rounds", 1) }
+), "Folk");
+add("effects", "effect", "Unbound Mind", "icons/svg/aura.svg", fxSys(
+  "<p>Your next Save against a [Magical] Action is Favored. It ends when you make a Save, or at the end of your turn (Unbound Mind).</p>",
+  [rBy(0, 0, { all: ["__save"] }, { from: ["magical"], bb: { favored: true } })],
+  { selfApplied: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["__save"] } } }) }
+), "Folk");
+
 // pack TALENTS-PT (Rime Strike's Ice Pillar): a placed object, not a creature. Its settings are flags anyone can edit on the actor: object.solid (walls
 // around its square block movement and Line of Effect: pillar.mjs), object.breakAt (one Action's damage of at least this breaks it; less does nothing:
 // damage.mjs), object.saveTier (its Tier against a Save; by hand for now). Its Defenses are set to the Action DC when it is placed.

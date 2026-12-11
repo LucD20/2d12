@@ -127,13 +127,13 @@ Text first (the plan's phase 3): each is raised one card at a time through EFFEC
 |---|---|---|
 | Quick Study (Human) | Bronze | the Assess without its AP; the next roll against the lowest Defense |
 | Push Through (Human) | Bronze | no Reaction prompt; the condition removed by hand |
-| Never the Same Way Twice (Human) | Bronze | the enemies' Reactions are still offered: declined by hand |
+| Never the Same Way Twice (Human) | Silver | v0.0.734: its Effect blocks the enemies' Reactions to your Actions; ended by hand once the next Action is done |
 | Stone Blood (Dwarf) | Bronze | no Reaction prompt when you become Bloodied; its Guard 6 is a chip on the card |
-| Rooted Line (Dwarf) | Bronze | no Reaction prompt; the Forced Movement lowered by hand |
-| Stone-Sense (Dwarf) | Bronze | the sense added on the Senses by hand |
-| Light Step (Elf) | Bronze | the Reactions declined and the Difficult Terrain ignored by hand |
+| Rooted Line (Dwarf) | Silver | v0.0.734: its Effect gives each target +2 Steadiness for 1 round; no Reaction prompt (target and use it by hand) |
+| Stone-Sense (Dwarf) | Gold | v0.0.734: Lesser Tremorsense granted with its need (same ground, no thick wall) |
+| Light Step (Elf) | Gold | v0.0.734: its Effect (until EoT) ignores Difficult Terrain and blocks the enemies' Reactions to your movement |
 | Sharp Eyes (Elf) | Bronze | Seek used from the Basic Actions; what it finds shared by hand |
-| Unbound Mind (Elf) | Bronze | no Reaction prompt; the Save rolled Favored by hand |
+| Unbound Mind (Elf) | Silver | v0.0.734: its Effect makes the next Save against a [Magical] Action Favored; no Reaction prompt (use it before the Save) |
 
 ## The Skill Talents (v0.0.663, the sheets pass; `book/cards/stage0/skill-talents.json`; Chapter 11)
 A Skill Talent changes what a Check can do outside a fight; the GM rules the outcome, so text is what they need: the Check is rolled from the Skills tab.

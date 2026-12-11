@@ -1,0 +1,3 @@
+Actions read: true | Actions that carry rules: Judge, Take the Opening
+every Action rule is about the Action itself: true 
+the four Folk Actions apply their Effect: Light Step true | Never the Same Way Twice true | Rooted Line true | Unbound Mind true

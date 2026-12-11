@@ -11,7 +11,7 @@ the end-of-turn line reads 'AP regained': true
 the roll dialog's chip is Doomed (5 Banes: Boons still meet it): true
 a Reaction in another creature's turn counts toward no repeats: true | on your own turn it counts: true | an Action that isn't a Reaction: true
 --- (3) the moments (moment.mjs)
-new moments: enemyEndsTurn {"who":"enemy"} "An enemy within N ends its turn (after everything at its end)" | selfDowned {"who":"self","downOk":true} "Your damage reaches your Health Pool (you go Down)"
+new moments: enemyEndsTurn {"who":"enemy","turnEnd":true} "An enemy within N ends its turn (after everything at its end)" | selfDowned {"who":"self","downOk":true} "Your damage reaches your Health Pool (you go Down)"
 standing up is not moving: true | 'moves within N' is measured on the squares it left: true
 the triggering creature must be the one you marked (momentMarked): true | momentSplit halve halves the held damage: true
 a Down creature is offered only its own 'reaches its Health Pool': true | the end of a turn opens 'ends its turn': true

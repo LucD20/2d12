@@ -1,0 +1,17 @@
+--- the model and its sentences
+Stone-Sense keeps its need: ground | a sense with none: none
+its sentence: Has Lesser Tremorsense (4 sq.): perceives creatures as Obscured (same ground).
+limit: Ignores Difficult Terrain; Its movement doesn't trigger enemies' Reactions.
+limit: Its Actions don't trigger enemies' Reactions.
+Unbound Mind: a Save from a [Magical] Action true | from another Action false | no cause false
+--- the reader: a quiet enemy triggers no Reactions
+Sylwen moves next to the Ogre: offered Backhand; blocked none
+Sylwen would use an Action: offered Heckle; blocked none
+Sylwen ends its turn next to it: offered Slip; blocked none
+Sylwen 2 moves next to the Ogre: offered none; blocked Backhand (Light Step: triggers no Reactions)
+Sylwen 2 would use an Action: offered Heckle; blocked none
+Sylwen 2 ends its turn next to it: offered Slip; blocked none
+Kaela moves next to the Ogre: offered none; blocked Backhand (Never the Same Way Twice: triggers no Reactions)
+Kaela would use an Action: offered none; blocked Heckle (Never the Same Way Twice: triggers no Reactions)
+Kaela ends its turn next to it: offered Slip; blocked none
+quietBy: Light Step moving Light Step | not moving null | Never the Same Way Twice Never the Same Way Twice | no Effect null

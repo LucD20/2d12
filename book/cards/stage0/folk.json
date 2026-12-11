@@ -64,10 +64,8 @@
     "img": "icons/svg/daze.svg",
     "folder": "Folk",
     "automation": "silver",
-    "rules": [
-     { "kind": "limit", "noActionReactions": true }
-    ],
-    "automationNote": "marks next Action as suppressing enemy Reactions; enemies' Reactions are suppressed when checked."
+    "version": { "fx": { "all": ["{{fx:Never the Same Way Twice}}"] } },
+    "automationNote": "Use: applies the Effect Never the Same Way Twice to you (until EoT); while you have it, your Actions trigger no enemy Reactions (offered ones show as blocked). End it by hand once your next Action is done."
    }
   },
   {
@@ -120,10 +118,8 @@
     "img": "icons/svg/anchor.svg",
     "folder": "Folk",
     "automation": "silver",
-    "rules": [
-     { "kind": "value", "stat": "steadiness", "val": "2", "mode": "bonus" }
-    ],
-    "automationNote": "carries canonical +2 Steadiness rule; apply to targets within Reach when Forced Movement triggers."
+    "version": { "fx": { "all": ["{{fx:Rooted Line}}"] } },
+    "automationNote": "no Reaction prompt: target yourself and each ally within your Reach, then use it; the Effect Rooted Line (Steadiness +2, 1 round) goes on each target."
    }
   },
   {
@@ -165,10 +161,8 @@
     "img": "icons/svg/wingfoot.svg",
     "folder": "Folk",
     "automation": "gold",
-    "rules": [
-     { "kind": "limit", "ignoreDifficultTerrain": true, "noMoveReactions": true }
-    ],
-    "automationNote": "carries canonical ignoreDifficultTerrain and noMoveReactions rules (EoT)."
+    "version": { "fx": { "all": ["{{fx:Light Step}}"] } },
+    "automationNote": "Use: applies the Effect Light Step to you until EoT: your movement ignores Difficult Terrain and triggers no enemy Reactions (offered ones show as blocked)."
    }
   },
   {
@@ -216,10 +210,8 @@
     "img": "icons/svg/aura.svg",
     "folder": "Folk",
     "automation": "silver",
-    "rules": [
-     { "kind": "act", "dir": "by", "filter": { "all": ["save"], "any": ["magical"], "not": [] }, "bb": { "on": true, "favored": true } }
-    ],
-    "automationNote": "carries canonical Favored Save rule against [Magical] Actions."
+    "version": { "fx": { "all": ["{{fx:Unbound Mind}}"] } },
+    "automationNote": "no Reaction prompt: use it before you roll the Save; the Effect Unbound Mind makes your next Save against a [Magical] Action Favored and ends on your next roll (or EoT)."
    }
   }
  ]

@@ -435,11 +435,11 @@ export function effectPolarity(effect) {
         break;
       case "limit":
         if (r.noReactions || r.blockActions?.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.noConsumables) debuff++;
-        if (r.passCreatures || r.noCreatureDt) buff++;
+        if (r.passCreatures || r.noCreatureDt || r.ignoreDifficultTerrain || r.noMoveReactions || r.noActionReactions) buff++;   // v0.0.734: v0.0.703's three
         break;
       case "sense":
         if (r.sight || r.perceiveShift > 0) debuff++;
-        if (r.perceiveShift < 0 || r.light?.on) buff++;
+        if (r.perceiveShift < 0 || r.light?.on || r.grant?.name) buff++;
         break;
       case "aura":
         buff++;
