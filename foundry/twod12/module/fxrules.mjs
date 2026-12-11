@@ -9,6 +9,7 @@ import { TWOD12 } from "./config.mjs";
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
 import { REFERENCES, resolve, diceText, valuesOf } from "./formula.mjs";
+import { toSlug, slugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): compileWhen writes the dictionary's facts
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -323,7 +324,11 @@ export function normGate(g = {}, r = {}) {
   const hasCond = String(src.hasCond ?? "").trim();
   const lacksCond = String(src.lacksCond ?? "").trim();
   const when = normWhen(src.when);   // v0.0.740: more terms, all must hold (facts and one predicate)
-  return { minEsc, sees, origin, selfState, targetState, turnMove, hasCond, lacksCond, when };
+  const out = { minEsc, sees, origin, selfState, targetState, turnMove, hasCond, lacksCond, when };
+  // v0.0.746: the terms normWhen drops (it can't read them) are kept aside, so compileWhen closes the rule (4.6 row 10) instead of opening it
+  const bad = Array.isArray(src.when) ? src.when.filter(t => !normTerm(t)) : [];
+  if (bad.length) DROPPED.set(out, bad);
+  return out;
 }
 export const hasGate = gIn => {
   const g = normGate(gIn);
@@ -395,6 +400,153 @@ export function gateWhyNot(ruleIn, ctx = {}) {
 }
 export const ruleActive = (ruleIn, ctx = {}) => !gateWhyNot(ruleIn, ctx);
 
+/* ------------------------------------------------------------------ compileWhen (v0.0.746, the Effect redesign, stage 2) */
+// Today's stored fields as the dictionary's terms (final-spec.md section 3; the 2.3 grammar), cached by the rule object. Stage 5 stores `when` and
+// deletes this. Each part is kept apart (the readers of stage 3 test the part they read: the gate when a rule is asked, the filter at a roll...):
+// { gate, filter, from, attrs, vs, own, minAp, block, reactions, when, off }. A term the dictionary has no fact for is { invalid, why }: its rule is off.
+const DROPPED = new WeakMap();
+const ATTRS = () => T().attributes ?? {};
+const bad = (raw, why) => ({ invalid: raw, why });
+/** One old filter trait as a term (a roll marker, a weapon property, an Action trait). */
+export function traitTerm(k, { asAction = false } = {}) {
+  const s = String(k ?? "");
+  if (s === "__save") return "roll:save";
+  if (s === "__check") return "roll:check";
+  if (s.startsWith("__skill:")) return `roll:skill:${toSlug("skill", s.slice(8))}`;
+  if (s.startsWith("__name:")) return `action:name:${slugOf(s.slice(7))}`;
+  if (s === "__light") return "weapon:property:light";
+  if (s === "__twohanded") return "weapon:property:two-handed";
+  if (s in ATTRS() && !asAction) return `roll:attribute:${toSlug("attribute", s)}`;   // an Action's use has no roll: its Body trait is an Action trait
+  if (s in (T().actionTraits ?? {})) return `action:trait:${toSlug("trait", s)}`;
+  if (s in (T().weaponTraits ?? {})) return `weapon:property:${toSlug("property", s)}`;
+  return bad(s, `the dictionary has no fact for "${traitLabel(s)}"`);
+}
+/** A Basic Action's key or an Action's name as its `action:name:` slug. */
+export const nameTerm = k => `action:name:${k in (globalThis.__basicKeys ??= null ?? {}) ? "" : ""}${basicSlug(k)}`;
+function basicSlug(k) { const s = toSlug("name", k); return s; }
+const orOf = list => (list.length === 1 ? list[0] : { or: list });
+const notOf = t => (t && typeof t === "object" && Array.isArray(t.or) ? { not: t } : t && typeof t === "object" && t.not !== undefined ? t.not : { not: t });
+/** A filter { all, any, not, basic } as terms (every listed key; all wins over any, any over not: normFilter). */
+export function filterTerms(f, o = {}) {
+  const { all, any, not, basic } = normFilter(f ?? {}), out = [], tt = k => traitTerm(k, o);
+  if (basic) out.push(`action:name:${basicSlug(basic)}`);
+  for (const k of all) out.push(tt(k));
+  if (any.length) out.push(orOf(any.map(tt)));
+  for (const k of not) out.push(notOf(tt(k)));
+  return out;
+}
+/** An old `gate.when` term (v0.0.740's facts) as the dictionary's. */
+export function oldTermToNew(t, inOr = false) {
+  if (typeof t === "string") {
+    const [a, b, ...rest] = t.split(":"), c = rest.join(":");
+    const key = `${a}:${b}`;
+    if (key === "self:state" || key === "target:state") return ["bloodied", "strained"].includes(c) ? `${a}:${c}` : bad(t, `"${t}" isn't a state`);
+    if (key === "self:cond" || key === "target:cond") return `${a}:condition:${toSlug("condition", c)}`;
+    if (key === "self:effect") return `self:effect:${slugOf(c)}`;
+    if (t === "self:sees:origin") return t;
+    if (t === "self:turn:movedSinceStrike") return "self:moved-since-strike";
+    if (t === "self:turn:stayed") return { not: "self:left-square" };
+    if (key === "action:trait") return traitTerm(c);
+    if (key === "action:basic") return `action:name:${basicSlug(c)}`;
+    if (key === "context:tier" || key === "context:ap") return { equals: [`cause:${b}`, Number(c)] };
+    if (key === "context:trait") return `cause:trait:${toSlug("trait", c) || slugOf(c)}`;
+    return bad(t, `the dictionary has no fact for "${t}"`);
+  }
+  if (!t || typeof t !== "object") return bad(t, "a term that can't be read");
+  if ("not" in t) { const n = oldTermToNew(t.not); return n && typeof n === "object" && n.and ? { or: n.and.map(notOf) } : notOf(n); }
+  if (Array.isArray(t.any)) return orOf(t.any.map(x => oldTermToNew(x, true)));
+  if (Array.isArray(t.all)) { const l = t.all.map(x => oldTermToNew(x)); return l.length === 1 ? l[0] : inOr ? { and: l } : { and: l }; }
+  for (const [o, n] of [["gte", "atLeast"], ["lte", "atMost"], ["eq", "equals"]]) if (Array.isArray(t[o])) {
+    const [k, v] = t[o];
+    if (k === "esc") return { [n]: ["self:escalation", Number(v)] };
+    return bad(t, `the dictionary has no number "${k}"`);
+  }
+  return bad(t, "a term that can't be read");
+}
+/** Flatten a list's top-level `and`s (a list is already and). */
+const flat = l => l.flatMap(t => (t && typeof t === "object" && Array.isArray(t.and) ? t.and : [t]));
+/** A gate's typed fields and its `when` as terms (asLine: a Basic Action line's Target state is its card line, not a test: v0.0.614). */
+export function gateToTerms(gIn, r = {}, { asLine = false } = {}) {
+  const g = gIn && "when" in gIn && Array.isArray(gIn.when) && "minEsc" in gIn ? gIn : normGate(gIn, r), out = [];
+  if (g.minEsc > 0) out.push({ atLeast: ["self:escalation", g.minEsc] });
+  if (g.sees) out.push("self:sees:origin");
+  if (g.selfState) out.push(`self:${g.selfState}`);
+  if (g.targetState && !asLine) {
+    if (/^bloodied/.test(g.targetState)) out.push("target:bloodied");
+    else if (/^strained/.test(g.targetState)) out.push("target:strained");
+    else if (/^either/.test(g.targetState)) out.push({ or: ["target:bloodied", "target:strained"] });
+  }
+  if (g.turnMove === "movedSinceStrike") out.push("self:moved-since-strike");
+  if (g.turnMove === "stayedThisTurn") out.push({ not: "self:left-square" });
+  // has / lacks a Condition: its status, or an applied Effect whose name starts with it (3.15: the effect's base name)
+  const cond = nm => { const s = slugOf(nm), c = toSlug("condition", toKeyOfCondition(s)); return c && isCondition(s) ? { or: [`self:condition:${c}`, `self:effect:${s}`] } : `self:effect:${s}`; };
+  if (g.hasCond) out.push(cond(g.hasCond));
+  if (g.lacksCond) out.push(notOf(cond(g.lacksCond)));
+  out.push(...flat(g.when.map(t => oldTermToNew(t))));
+  for (const t of DROPPED.get(g) ?? []) out.push(bad(t, `"${typeof t === "string" ? t : JSON.stringify(t)}" can't be read`));
+  return out;
+}
+const statusIds = () => new Set((globalThis.CONFIG?.statusEffects ?? []).map(s => s?.id).filter(Boolean));
+const toKeyOfCondition = s => { for (const x of globalThis.CONFIG?.statusEffects ?? []) if (x?.id && (x.id === s || slugOf(x.name) === s)) return x.id; return s; };
+const isCondition = s => statusIds().has(toKeyOfCondition(s));
+/** A Basic Action key, or an Action's name (exceptBasic takes both), as a name slug. */
+const blockName = k => `action:name:${basicSlug(k)}`;
+const CACHE = new WeakMap(), CACHE_LINE = new WeakMap();
+/**
+ * compileWhen(rule): the rule's stored fields as terms, by part. The rule is normalized first when it isn't (a raw rule: its gate's dropped terms are
+ * then seen). Cached by the rule object (a `when` is compiled once, when its rule is normalized, never at a read: final-spec 2.5).
+ */
+export function compileWhen(rIn, { asLine = false } = {}) {
+  if (!rIn || typeof rIn !== "object") return { gate: [], filter: [], from: [], attrs: [], vs: [], own: [], minAp: [], block: [], reactions: [], when: [], off: "" };
+  const cache = asLine ? CACHE_LINE : CACHE;
+  const hit = cache.get(rIn);
+  if (hit) return hit;
+  const r = rIn.gate && typeof rIn.gate === "object" && Array.isArray(rIn.gate.when) && "minEsc" in rIn.gate ? rIn : normRule(rIn);
+  const out = { gate: gateToTerms(r.gate, r, { asLine }), filter: [], from: [], attrs: [], vs: [], own: [], minAp: [], block: [], reactions: [], off: "" };
+  if (r.kind === "act") out.filter = filterTerms(r.filter);
+  if (r.kind === "moment") out.filter = filterTerms(r.filter, { asAction: true });   // afterAction: an Action's use (U2), no roll
+  if (r.kind === "act") {
+    if (r.from?.length) out.from = [orOf(r.from.map(k => `source:trait:${toSlug("trait", k)}`))];
+    if (r.attrs?.length) out.attrs = [orOf(r.attrs.map(k => `roll:attribute:${toSlug("attribute", k)}`))];
+    if (r.vs === "origin") out.vs = ["target:is:origin"];   // decision 6: tested on each target (Hide (Tier 3))
+    else if (r.vs === "notorigin") out.vs = [{ not: "action:targets:origin" }];
+    else if (r.vs === "marked") out.vs = ["target:mark:marked"];
+    else if (r.vs === "target") out.vs = ["target:is:aim"];
+  }
+  if (r.kind === "moment" && r.trigger === "afterAction" && Number(r.minAp) > 0) out.minAp = [{ atLeast: ["action:paid", Number(r.minAp)] }];
+  if (r.kind === "value" && r.stat === "resist" && r.own?.on) out.own = ["user:is:self", ...(r.own.traits ?? []).map(k => `source:trait:${toSlug("trait", k)}`)];
+  if (r.kind === "limit") {
+    const b = r.blockActions;
+    if (b?.on) {
+      const hit = [...(b.traits ?? []).map(k => traitTerm(k, { asAction: true })), ...(b.basic ?? []).map(blockName), ...(b.freqs ?? []).map(k => `action:frequency:${toSlug("frequency", k)}`)];
+      if (!hit.length) out.off = "it blocks no Action";
+      else {
+        out.block.push(orOf(hit));
+        const ex = [...new Set((b.exceptBasic ?? []).map(blockName))];
+        if (ex.length) out.block.push(notOf(orOf(ex)));
+      }
+    }
+    if (r.noReactions === "all") out.reactions = ["action:reaction"];
+  }
+  out.when = [...out.filter, ...out.from, ...out.attrs, ...out.minAp, ...out.block, ...out.vs, ...out.own, ...out.gate];
+  cache.set(rIn, out);
+  return out;
+}
+/**
+ * An Ends "they use an Action" (normalized ends.action) as { kind, when }: "use" (no filter: an Action's use, never a Save or a Check), "roll"
+ * (`__roll`: the next roll of any kind; the other keys aren't read then, as today), or "filter" (the filter's terms, whatever the use). A target
+ * (targetUuid, the creature the Effect is aimed at) is `action:targets:aim`. Pure.
+ */
+export function compileEndsAction(act) {
+  const f = act?.filter ?? {}, all = f.all ?? [], any = f.any ?? [], not = f.not ?? [];
+  if (!all.length && !any.length && !not.length) return { kind: "use", when: [] };
+  const aim = act.targetUuid ? ["action:targets:aim"] : [];
+  if (all.includes("__roll") || any.includes("__roll")) return { kind: "roll", when: aim };
+  if (all.includes("__leave")) return { kind: "leave", when: aim };
+  return { kind: "filter", when: [...filterTerms({ all, any, not }), ...aim] };
+}
+/** A Zone or Aura row's `when` (the old context facts) as the dictionary's cause facts. */
+export const compileRowWhen = row => flat((row?.when ?? []).map(t => oldTermToNew(t)));
 /** Effect lifecycle: stacking mode, exclusivity group + cap, and schema-ready sustainAp (Magic). */
 export const STACKING_MODES = { default: "Default (keep higher & longer)", perSubtype: "Separate per damage subtype (Lingering)", separate: "Stack separately", replace: "Always replace" };
 export function normLifecycle(lc = {}) {

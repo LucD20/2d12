@@ -1,0 +1,15 @@
+--- parity: the old matcher = the new test (189 rules, 39 endings, 10 row sets)
+ok   gateWhyNot: 3213 pairs answer as the old matcher
+ok   originOk: 900 pairs answer as the old matcher
+ok   filterMatches: 2652 pairs answer as the old matcher
+ok   matches: 2106 pairs answer as the old matcher
+ok   resistApplies: 50 pairs answer as the old matcher
+ok   afterActionMatches: 1170 pairs answer as the old matcher
+ok   actionEndMatches: 5568 pairs answer as the old matcher
+ok   blockingEffect: 208 pairs answer as the old matcher
+ok   insideFor: 78 pairs answer as the old matcher
+--- the named exceptions met
+  originOk: 4.6 row 1 (decision 8): a rule that names its origin and has none is off
+  gateWhyNot: 4.6 row 10: a term that can't be read closes its rule (today it is dropped and the rule is on)
+  insideFor: 2.6 (4.6 row 10): a number that isn't there (no AP, no context) makes the comparison unknown, so its not is too
+all ok

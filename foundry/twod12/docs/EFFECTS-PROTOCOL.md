@@ -7,7 +7,9 @@
 ## Architecture Map (Single Source of Truth)
 
 ```
-config.mjs ──► fxrules.mjs (pure 10-kind model, gate, ends, lifecycle, zone)
+config.mjs ──► facts.mjs (pure: the fact registry, the slug table, the three-answer test)
+   │              │
+   └─────────► fxrules.mjs (pure 10-kind model, gate, ends, lifecycle, zone; compileWhen)
                   │
                   ├──► passives.mjs (host gating across all 7 passive hosts)
                   │       │
@@ -19,6 +21,7 @@ config.mjs ──► fxrules.mjs (pure 10-kind model, gate, ends, lifecycle, zon
                   └──► fxsheet.mjs (unified STYLE-3 editor on all 8 hosts + AppliedEffect)
 ```
 
+- **The fact engine (v0.0.746, the redesign's stage 2; `foundry/mockups/fx-redesign/final-spec.md`):** `facts.mjs` is pure and imports no reader: the fact registry (section 3 as data), the term grammar (`termIssues`), the three-answer test (`testWhen`: holds, fails, unknown, with its miss) over a `FactSet`. `fxrules.mjs compileWhen` turns today's stored fields into terms (cached by the rule object); `rulequery.mjs` holds one fact builder a reading point (`rollFacts`, `againstFacts`, `useFacts`, `damageFacts`, `standingFacts`, `rowFacts`) and `hostFacts` (a rule's own Effect: origin, cause, aim, sees; lazy). t503 tests the engine, t504 its parity with the old matchers.
 - **8 Item Hosts:** `effect` (Effects & Conditions), `feature`, `talent`, `action`, `weapon`, `armor`, `gear`, `folk`.
   - Host gating is automatic in [`passives.mjs`](../module/passives.mjs): *active* Feature/Talent/Action, *wielded* Weapon, *worn* Armor, *carried (`quantity > 0`)* Gear, *owned* Folk, *enabled* ActiveEffect.
 - **Class resources ride on the model too (v0.0.612, the Sorcerer):** a stack counter is a valued Effect raised by an `afterAction` `moment` rule; `blood.mjs` only reads it for the two Action fields `bloodRelease` and `diceRule: "heat"` (no hook, no counter on the actor).

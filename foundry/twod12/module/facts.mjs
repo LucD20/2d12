@@ -1,0 +1,416 @@
+// v0.0.746 (the Effect redesign, stage 2: the fact engine; foundry/mockups/fx-redesign/final-spec.md 2.3 to 2.7 and section 3).
+// Pure: no Foundry here (the tests load it). Imported by fxrules.mjs (compileWhen) and rulequery.mjs (the fact builders); it imports no reader.
+//   - the slug table: each family's slug (the book's name, kebab-case) to the config's key and back, built from the config's labels;
+//   - the fact registry: every family of section 3 with its type, subjects, class, points and words;
+//   - the grammar check of a term (valid, or invalid with its issue);
+//   - the three-answer test (holds, fails, unknown) with its miss (the term, its class, its words), over a FactSet built by one point.
+import { TWOD12 } from "./config.mjs";
+import { BASIC_ACTIONS } from "./basic-data.mjs";
+
+/* ------------------------------------------------------------------ slugs */
+/** The slug of a name: lowercase, every run of other characters one "-" ("Two-handed" -> "two-handed", "Break Free" -> "break-free"). */
+export const slugOf = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const noBracket = s => String(s ?? "").replace(/\s*\[[^\]]*\]\s*/g, " ").trim();
+const statusNames = () => Object.fromEntries((globalThis.CONFIG?.statusEffects ?? []).filter(s => s?.id).map(s => [s.id, s.name && !/^[A-Z_]+\./.test(s.name) ? s.name : s.id]));
+/** Each family's keys and labels, read from the config (never written by hand). */
+const FAMILY_SOURCES = {
+  trait: () => TWOD12.actionTraits ?? {},
+  property: () => TWOD12.weaponTraits ?? {},
+  name: () => Object.fromEntries(Object.entries(BASIC_ACTIONS).map(([k, v]) => [k, v.name])),
+  frequency: () => Object.fromEntries(Object.entries(TWOD12.frequencies ?? {}).filter(([k]) => k && k !== "none")),
+  skill: () => Object.fromEntries(Object.entries(TWOD12.skills ?? {}).map(([k, v]) => [k, v?.label ?? k])),
+  attribute: () => TWOD12.attributes ?? {},
+  pool: () => Object.fromEntries(Object.entries(TWOD12.pools ?? {}).filter(([k]) => k).map(([k, v]) => [k, noBracket(v)])),
+  subtype: () => Object.fromEntries(Object.entries(TWOD12.subtypes ?? {}).filter(([k]) => k)),
+  condition: statusNames,
+  mark: () => ({ "": "marked", judge: "judge", bound: "bound" })   // mark.mjs: the plain mark (kind "") is `marked` (2.3 rule 5)
+};
+export const SLUG_FAMILIES = Object.keys(FAMILY_SOURCES);
+const tables = new Map();
+/** A family's table: { toSlug: Map key->slug, toKey: Map slug->key, label: Map slug->label }. Built once a session (conditions: once CONFIG has them). */
+export function slugTable(family) {
+  const src = FAMILY_SOURCES[family];
+  if (!src) return null;
+  const entries = Object.entries(src());
+  const t = tables.get(family);
+  if (t && t.size === entries.length) return t;
+  const out = { size: entries.length, toSlug: new Map(), toKey: new Map(), label: new Map() };
+  for (const [k, label] of entries) {
+    const s = slugOf(label) || slugOf(k);
+    out.toSlug.set(k, s); out.label.set(s, String(label));
+    if (!out.toKey.has(s)) out.toKey.set(s, k);
+  }
+  tables.set(family, out);
+  return out;
+}
+/** A config key to its slug ("safeMovement" -> "evade", "bleed" -> "lingering", "Fi" -> "fire"); an unknown key: its own slug. */
+export const toSlug = (family, key) => slugTable(family)?.toSlug.get(key) ?? slugOf(key);
+/** A slug back to the config's key, or "" when the family has none. */
+export const toKey = (family, slug) => slugTable(family)?.toKey.get(slug) ?? "";
+/** The book's name of a slug ("two-handed" -> "Two-handed"); an unknown slug: its words capitalized. */
+export const slugLabel = (family, slug) => slugTable(family)?.label.get(slug) ?? String(slug ?? "").split("-").map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
+
+/* ------------------------------------------------------------------ subjects, points, the registry */
+export const SUBJECTS = ["self", "target", "user", "origin", "action", "source", "roll", "weapon", "damage", "cause"];
+export const CREATURES = new Set(["self", "target", "user", "origin"]);
+export const ROLES = ["self", "origin", "target", "user", "aim"];
+const HOST = ["origin", "cause", "aim"];
+/** The reading points (2.5) and the subjects each can fill (2.4). A row (Z) has no `self`. */
+export const POINTS = {
+  R1: ["self", "target", "user", "action", "source", "roll", "weapon", ...HOST],
+  R2: ["self", "target", "user", "action", "source", "roll", "weapon", ...HOST],
+  D: ["self", "target", "user", "source", "damage", ...HOST],
+  C: ["self", "target", "user", "source", "damage", ...HOST],
+  U1: ["self", "user", "action", "weapon", ...HOST],
+  U2: ["self", "user", "action", "weapon", ...HOST],
+  T: ["self", ...HOST], N: ["self", ...HOST], S: ["self", ...HOST], A: ["self", ...HOST],
+  Z: ["target", ...HOST]
+};
+export const CLASS_ORDER = ["now", "roll", "target"];
+const classOfSubject = s => (s === "self" || s === "origin" || s === "cause" ? "now" : s === "target" || s === "user" || s === "aim" ? "target" : "roll");
+
+const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+const who = s => ({ self: "they", target: "the target", user: "the creature", origin: "its origin" }[s] ?? s);
+const theirs = s => ({ self: "they're", target: "the target is", user: "the creature is", origin: "its origin is" }[s] ?? `${s} is`);
+const isnt = s => ({ self: "they aren't", target: "the target isn't", user: "the creature isn't", origin: "its origin isn't" }[s] ?? `${s} isn't`);
+const W = (clause, not) => ({ clause, not });
+const ROLE_W = { self: "them", origin: "the origin", target: "the target", user: "the creature", aim: "the creature it is aimed at" };
+/**
+ * The fact registry (section 3 as data). One entry a family `subject:property`; X families are written once for each creature they allow.
+ * type: flag | number | relation; values: the slug family of its third part (null: a bare flag; "open": any slug; "roles": a role);
+ * points: where it can be read (null: wherever its subjects exist); class: forced (else by its subjects); marks: S W E R; words: clause and not.
+ */
+const R = [];
+const fam = (subject, property, o) => R.push({ subject, property, key: `${subject}:${property}`, type: "flag", values: null, points: null, marks: "", ...o });
+for (const X of ["self", "target", "user", "origin"]) {
+  fam(X, "bloodied", { marks: X === "self" ? "S" : "E", words: W(() => `while ${theirs(X)} Bloodied`, () => `while ${isnt(X)} Bloodied`) });
+  fam(X, "strained", { marks: "E", words: W(() => `while ${theirs(X)} Strained`, () => `while ${isnt(X)} Strained`) });
+  fam(X, "condition", { values: "condition", numeric: true, marks: "E", words: W(v => `while ${theirs(X)} ${slugLabel("condition", v)}`, v => `while ${isnt(X)} ${slugLabel("condition", v)}`) });
+  fam(X, "effect", { values: "open", marks: "E", words: W(v => `while ${who(X)} ${X === "self" ? "have" : "has"} ${slugLabel("", v)}`, v => `while ${who(X)} ${X === "self" ? "don't" : "doesn't"} have ${slugLabel("", v)}`) });
+}
+fam("self", "escalation", { type: "number", marks: "E W", words: W((op, n) => `while their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`, (op, n) => `unless their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`) });
+fam("self", "sees", { type: "relation", values: "roles", only: ["origin"], marks: "S", words: W(() => "while they see its origin", () => "while they don't see its origin") });
+fam("self", "moved-since-strike", { marks: "S", words: W(() => "after moving since their last Strike this turn", () => "while they haven't moved since their last Strike this turn") });
+fam("self", "left-square", { marks: "E", words: W(() => "once they have left their square this turn", () => "while they haven't left their square this turn") });
+fam("self", "own-turn", { marks: "E", words: W(() => "on their own turn", () => "outside their own turn") });
+fam("target", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C"], marks: "S", words: W(v => `against ${ROLE_W[v]}`, v => `against any creature but ${ROLE_W[v]}`) });
+fam("user", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C"], marks: "E S", words: W(v => (v === "self" ? "from their own Action" : `made by ${ROLE_W[v]}`), v => (v === "self" ? "from another creature's" : `made by any creature but ${ROLE_W[v]}`)) });
+fam("action", "targets", { type: "relation", values: "roles", only: ["origin", "aim"], points: ["R1", "R2", "U2"], class: "roll", marks: "S", words: W(v => `whose targets include ${ROLE_W[v]}`, v => `against any creature other than ${ROLE_W[v]}`) });
+for (const X of ["target", "user"]) {
+  fam(X, "mark", { values: "mark", points: ["R1", "R2", "D", "C"], marks: "W R", words: W(v => `against the creature they ${v === "marked" ? "marked" : `${cap(v)}${v.endsWith("e") ? "d" : ""}`}`, v => `against a creature they didn't ${v === "marked" ? "mark" : cap(v)}`) });
+  fam(X, "tag", { values: "open", points: ["R1", "R2", "D", "C"], marks: "W E R", words: W(v => `against a ${slugLabel("", v)} creature`, v => `against a creature that isn't ${slugLabel("", v)}`) });
+  fam(X, "distance", { type: "number", points: ["C"], marks: "W E R", words: W((op, n) => (op === "atMost" && n === 1 ? "adjacent to them" : `within ${n} squares`), (op, n) => `farther than ${n} squares`) });
+  fam(X, "ally", { points: [], marks: "R", words: W(() => "an ally", () => "not an ally") });
+  fam(X, "enemy", { points: [], marks: "R", words: W(() => "an enemy", () => "not an enemy") });
+}
+fam("user", "hears", { type: "relation", values: "roles", only: ["self"], points: [], marks: "R", words: W(() => "that can hear them", () => "that can't hear them") });
+fam("self", "threatens", { type: "relation", values: "roles", only: ["target"], points: [], marks: "R", words: W(() => "they threaten", () => "they don't threaten") });
+fam("target", "becomes", { values: "closed", closed: ["bloodied", "strained", "down"], points: ["D"], marks: "R", words: W(v => `that makes it ${cap(v)}`, v => `that doesn't make it ${cap(v)}`) });
+fam("action", "trait", { values: "trait", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with a [${slugLabel("trait", v)}] Action`, v => `, not [${slugLabel("trait", v)}]`) });
+fam("action", "name", { values: "open", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `their ${slugLabel("name", v)}`, v => `any Action but ${slugLabel("name", v)}`) });
+fam("action", "ap", { type: "number", points: ["R1", "R2", "U1", "U2"], marks: "W", words: W((op, n) => (op === "equals" ? `its ${n} AP Version` : `of ${n} AP or more`), (op, n) => `not of ${n} AP`) });
+fam("action", "paid", { type: "number", points: ["U2"], marks: "S", words: W((op, n) => `that costs ${n} AP or more`, (op, n) => `that costs less than ${n} AP`) });
+fam("action", "frequency", { values: "frequency", points: ["U1", "U2"], marks: "S R", words: W(v => `${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`, v => `not ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`) });
+fam("action", "reaction", { points: ["U1", "U2"], marks: "S R", words: W(() => "a Reaction", () => "that isn't a Reaction") });
+fam("action", "with-release", { points: ["U2"], marks: "S", words: W(() => "that a release went into", () => "unless a release went into it") });
+fam("action", "tier", { type: "number", points: [], class: "target", marks: "R", words: W((op, n) => `on a Tier ${n}${op === "atLeast" ? " or higher" : ""}`, (op, n) => `not on a Tier ${n}`) });
+fam("source", "trait", { values: "trait", points: ["R1", "R2", "D", "C"], marks: "S R", words: W(v => `against [${slugLabel("trait", v)}] Actions`, v => `, not from [${slugLabel("trait", v)}] Actions`) });
+fam("source", "tier", { type: "number", points: ["D", "C"], class: "target", marks: "R", words: W((op, n) => `from a Tier ${n}`, (op, n) => `not from a Tier ${n}`) });
+fam("roll", "save", { points: ["R1", "R2"], marks: "S", words: W(() => "their Saves", () => "rolls that aren't Saves") });
+fam("roll", "check", { points: ["R1", "R2"], marks: "E", words: W(() => "their Checks", () => "rolls that aren't Checks") });
+fam("roll", "attribute", { values: "attribute", points: ["R1", "R2"], marks: "E", words: W(v => `their ${slugLabel("attribute", v)} rolls`, v => `rolls not made with ${slugLabel("attribute", v)}`) });
+fam("roll", "skill", { values: "skill", points: ["R1", "R2"], marks: "S", words: W(v => `their ${slugLabel("skill", v)} Checks`, v => `rolls that aren't ${slugLabel("skill", v)} Checks`) });
+fam("weapon", "property", { values: "property", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("property", v)} weapon`, v => `not with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("property", v)} weapon`) });
+fam("damage", "pool", { values: "pool", points: ["D", "C"], marks: "E R", words: W(v => `that deals ${slugLabel("pool", v)} damage`, v => `that deals no ${slugLabel("pool", v)} damage`) });
+fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", words: W(v => `that deals ${slugLabel("subtype", v)} damage`, v => `that deals no ${slugLabel("subtype", v)} damage`) });
+fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => `from the ${n} AP Version`, (op, n) => `not from the ${n} AP Version`) });
+fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `from a Tier ${n}`, (op, n) => `not from a Tier ${n}`) });
+fam("cause", "trait", { values: "trait", marks: "E", words: W(v => `from a [${slugLabel("trait", v)}] Action`, v => `not from a [${slugLabel("trait", v)}] Action`) });
+export const REGISTRY = new Map(R.map(f => [f.key, f]));
+/** The words of each slug family that has no table (an Effect's or a Tag's name): its words capitalized. */
+
+/* ------------------------------------------------------------------ the grammar (2.3) */
+const PART = /^[a-z0-9-]+$/;
+const NUM_OPS = ["atLeast", "atMost", "equals"];
+/** A fact string's parts, or null: { subject, property, value, family }. */
+const parsed = new Map();
+export function parseFact(s) {
+  if (typeof s !== "string") return null;
+  if (parsed.has(s)) return parsed.get(s);
+  const out = parseFact0(s);
+  parsed.set(s, out);
+  return out;
+}
+function parseFact0(s) {
+  const p = s.split(":");
+  if (p.length < 2 || p.length > 3 || !p.every(x => PART.test(x))) return null;
+  const family = REGISTRY.get(`${p[0]}:${p[1]}`) ?? null;
+  return { subject: p[0], property: p[1], value: p[2] ?? "", family };
+}
+/** The subjects a fact names: its subject, and a relation's role. */
+const subjectsOfFact = f => (f.family?.type === "relation" ? [f.subject, f.value] : [f.subject]);
+/** The issue of one fact (as a bare fact, or as a comparison's first value: asNumber), or "". */
+function factIssue(s, { asNumber = false, point = "" } = {}) {
+  const f = parseFact(s);
+  if (!f) return `"${s}" isn't a fact (subject:property or subject:property:value, lowercase)`;
+  if (!SUBJECTS.includes(f.subject)) return `"${f.subject}" isn't a subject`;
+  const F = f.family;
+  if (!F) return `"${f.subject}:${f.property}" isn't in the dictionary`;
+  const numeric = F.type === "number" || (F.numeric && asNumber);
+  if (asNumber && !numeric) return `"${s}" isn't a number`;
+  if (!asNumber && F.type === "number") return `"${s}" is a number: write it in a comparison`;
+  if (F.type === "number" && f.value) return `"${s}": a number fact has no third part`;
+  if (F.values === null && f.value) return `"${s}" is a bare flag`;
+  if (F.values !== null && !f.value) return `"${s}" needs a value`;
+  if (F.values === "roles" && !(F.only ?? ROLES).includes(f.value)) return `"${s}": ${f.value} isn't a role it takes`;
+  if (F.values === "closed" && !F.closed.includes(f.value)) return `"${s}": ${f.value} isn't one of ${F.closed.join(", ")}`;
+  if (F.values && !["open", "roles", "closed", "condition"].includes(F.values) && !slugTable(F.values)?.toKey.has(f.value)) return `"${s}": ${f.value} isn't a ${F.values}`;
+  if (point) {
+    const can = POINTS[point] ?? [];
+    for (const sub of subjectsOfFact(f)) if (!can.includes(sub === "aim" ? "aim" : sub)) return `"${s}" can't be read here: this part has no ${sub}`;
+    if (F.points && !F.points.includes(point)) return `"${s}" can't be read here`;
+  }
+  return "";
+}
+/**
+ * The issues of a term (2.3), [] when it is valid. depth: how deep it sits (a `not` over an `or`, an `and` inside an `or`: two levels at most).
+ * point: the reading point of the part, when known (a term its point can't read is invalid: "split this rule").
+ */
+export function termIssues(t, { point = "", depth = 0, inOr = false } = {}) {
+  if (typeof t === "string") return (s => (s ? [s] : []))(factIssue(t, { point }));
+  if (!t || typeof t !== "object" || Array.isArray(t)) return [`${JSON.stringify(t)} isn't a term`];
+  if (t.invalid !== undefined) return [t.why || `${JSON.stringify(t.invalid)} can't be read`];
+  const keys = Object.keys(t);
+  if (keys.length !== 1) return [`${JSON.stringify(t)}: one key a term`];
+  const [k] = keys, v = t[k];
+  if (depth >= 2 && k !== "atLeast" && k !== "atMost" && k !== "equals") return [`${JSON.stringify(t)}: nesting stops at two levels`];
+  if (k === "not") {
+    if (v && typeof v === "object" && "not" in v) return ["a not of a not is refused"];
+    if (v && typeof v === "object" && "and" in v) return ["a not of an and is refused: write an or of nots"];
+    return termIssues(v, { point, depth: depth + 1 });
+  }
+  if (k === "or" || k === "and") {
+    if (!Array.isArray(v) || v.length < 2) return [`an ${k} has two terms or more`];
+    if (k === "and" && !inOr) return ["an and is only written inside an or (a list is already and)"];
+    return v.flatMap(x => termIssues(x, { point, depth: depth + 1, inOr: k === "or" }));
+  }
+  if (NUM_OPS.includes(k)) {
+    if (!Array.isArray(v) || v.length !== 2) return [`${k} takes [a number fact, a number or a formula]`];
+    const fi = factIssue(v[0], { asNumber: true, point });
+    if (fi) return [fi];
+    const f = parseFact(v[0]);
+    if (f.family?.numeric && k === "atLeast" && Number(v[1]) === 1) return [`{ atLeast: ["${v[0]}", 1] } is refused: write the flag`];
+    if (typeof v[1] === "number" ? !Number.isFinite(v[1]) : typeof v[1] !== "string" || !v[1].trim()) return [`${k}: the second value is a number or a formula`];
+    return [];
+  }
+  return [`"${k}" isn't a term (a fact, not, or, and, atLeast, atMost, equals)`];
+}
+/** The issues of a whole `when` (a list: all must hold). */
+export const whenIssues = (when, o = {}) => (Array.isArray(when) ? when.flatMap(t => termIssues(t, o)) : ["a when is a list of terms"]);
+
+/* ------------------------------------------------------------------ classes */
+/** The subjects a term names (its facts', its relations' roles). */
+export function termSubjects(t, out = new Set()) {
+  if (typeof t === "string") { const f = parseFact(t); if (f) for (const s of subjectsOfFact(f)) out.add(s); return out; }
+  if (!t || typeof t !== "object") return out;
+  if (t.not !== undefined) return termSubjects(t.not, out);
+  for (const k of ["or", "and"]) if (Array.isArray(t[k])) { for (const x of t[k]) termSubjects(x, out); return out; }
+  for (const k of NUM_OPS) if (Array.isArray(t[k])) return termSubjects(t[k][0], out);
+  return out;
+}
+const factClass = f => f.family?.class ?? subjectsOfFact(f).map(classOfSubject).reduce((a, c) => (CLASS_ORDER.indexOf(c) > CLASS_ORDER.indexOf(a) ? c : a), "now");
+/** A term's class (2.7): now (self, origin, cause), roll (the event's things), target (target or user); a compound takes the narrowest inside it. */
+export function termClass(t) {
+  if (typeof t === "string") { const f = parseFact(t); return f ? factClass(f) : "now"; }
+  if (!t || typeof t !== "object") return "now";
+  if (t.not !== undefined) return termClass(t.not);
+  for (const k of ["or", "and"]) if (Array.isArray(t[k])) return t[k].map(termClass).reduce((a, c) => (CLASS_ORDER.indexOf(c) > CLASS_ORDER.indexOf(a) ? c : a), "now");
+  for (const k of NUM_OPS) if (Array.isArray(t[k])) { const f = parseFact(t[k][0]); return f ? factClass(f) : "now"; }
+  return "now";
+}
+/** Does a term name this subject (or role)? */
+export const termNames = (t, subject) => termSubjects(t).has(subject);
+/** Every top-level term of a list split by class (now, roll, target). */
+export function byClass(when) {
+  const out = { now: [], roll: [], target: [] };
+  for (const t of when ?? []) out[termClass(t)].push(t);
+  return out;
+}
+
+/* ------------------------------------------------------------------ the fact sets (one point's facts) */
+/**
+ * What one point knows: each subject a value, null (this event has none) or a function (resolved once, on the first ask: lazy). A creature is a
+ * view { uuid, bloodied, strained, condition(slug) -> number|true|0, effect(slug), escalation (null: none), movedSinceStrike, leftSquare, ownTurn
+ * (null outside a turn), mark(slug), tag(slug), distance }; action { traits: Set, name, ap, paid, frequency, reaction, withRelease, targets: Set
+ * (uuids) }; source { traits: Set }; roll { save, check, attributes: Set, skill }; weapon { properties: Set }; damage { pools: Set, subtypes: Set };
+ * cause { ap, tier, traits: Set }; aim: { uuid }. rel: lazy relations by fact ("self:sees:origin" -> () => boolean).
+ * fills: the subjects the builder declares; asking one it left out (undefined) throws (strict) or answers unknown and logs once.
+ */
+export class FactSet {
+  constructor(point, subjects = {}, { fills = null, rel = {}, strict = false, formula = null, parent = null } = {}) {
+    this.point = point; this.s = { ...subjects }; this.rel = { ...rel }; this.strict = strict; this.formula = formula;
+    this.fills = new Set(fills ?? Object.keys(subjects)); this.parent = parent;
+  }
+  /** A subject's value (a lazy one resolved and kept). */
+  get(name) {
+    if (name in this.s) { let v = this.s[name]; if (typeof v === "function") { v = v(); this.s[name] = v ?? null; } return v; }
+    if (this.parent) return this.parent.get(name);
+    if (this.fills.has(name)) {
+      if (this.strict) throw new Error(`facts: the ${this.point} builder claims ${name} and left it out`);
+      warnOnce(`facts: the ${this.point} builder claims ${name} and left it out`);
+    }
+    return null;
+  }
+  relation(key) {
+    if (key in this.rel) { let v = this.rel[key]; if (typeof v === "function") { v = v(); this.rel[key] = v; } return v; }
+    return this.parent ? this.parent.relation(key) : undefined;
+  }
+  /** The same facts with more subjects (a target, the rule's own Effect): the base is shared, not copied. */
+  with(subjects = {}, { rel = {}, fills = null } = {}) {
+    return new FactSet(this.point, subjects, { fills: fills ?? Object.keys(subjects), rel, strict: this.strict, formula: this.formula, parent: this });
+  }
+}
+const warned = new Set();
+const warnOnce = m => { if (warned.has(m)) return; warned.add(m); try { console.warn(`twod12 | ${m}`); } catch { /* none */ } };
+
+/* ------------------------------------------------------------------ the three-answer test (2.6) */
+const H = "holds", FA = "fails", U = "unknown";
+const not3 = a => (a === H ? FA : a === FA ? H : a);
+const and3 = list => (list.includes(FA) ? FA : list.includes(U) ? U : list.includes("invalid") ? "invalid" : H);
+const or3 = list => (list.includes(H) ? H : list.includes(U) ? U : list.includes("invalid") ? "invalid" : FA);
+const has = (set, v) => !!set && (set instanceof Set ? set.has(v) : Array.isArray(set) ? set.includes(v) : false);
+const yes = b => (b === null || b === undefined ? U : b ? H : FA);
+const THING_FLAG = { action: 1, source: 1, roll: 1, weapon: 1, damage: 1, cause: 1 };
+/** A role's creature uuid, or null (none in this event). */
+function roleUuid(role, facts) {
+  const v = facts.get(role);
+  return v ? (v.uuid ?? null) : null;
+}
+/** One number fact's value, or null (not there: unknown). */
+export function numberOf(s, facts) {
+  const f = parseFact(s);
+  if (!f?.family) return null;
+  const v = facts.get(f.subject);
+  if (!v) return null;
+  if (CREATURES.has(f.subject) && f.subject !== "self" && facts.get("self")?.uuid && v.uuid === facts.get("self").uuid) return null;
+  switch (f.family.key) {
+    case "self:escalation": return v.escalation ?? null;
+    case "self:condition": case "target:condition": case "user:condition": case "origin:condition": { const c = v.condition?.(f.value); return c === true ? 1 : Number(c) || 0; }
+    case "target:distance": case "user:distance": return v.distance ?? null;
+    case "action:ap": return v.ap ?? null;
+    case "action:paid": return v.paid ?? null;
+    case "action:tier": case "source:tier": return v.tier ?? null;
+    case "cause:ap": return v.ap ?? null;
+    case "cause:tier": return v.tier ?? null;
+    default: return null;
+  }
+}
+const validFacts = new Map();
+const factOk = s => { let v = validFacts.get(s); if (v === undefined) { v = !factIssue(s); validFacts.set(s, v); } return v; };
+/** One fact: holds, fails or unknown. */
+function testFact(s, facts) {
+  if (!factOk(s)) return "invalid";
+  const f = parseFact(s);
+  const F = f.family;
+  if (F.type === "number") return "invalid";
+  if (F.type === "relation") {
+    if (f.property === "sees") { if (!facts.get("self") || !roleUuid(f.value, facts)) return U; return yes(facts.relation(s)); }
+    if (f.property === "is") { const a = roleUuid(f.subject, facts), b = roleUuid(f.value, facts); return a && b ? (a === b ? H : FA) : U; }
+    if (f.property === "targets") { const act = facts.get("action"), b = roleUuid(f.value, facts); if (!act?.targets?.size || !b) return U; return has(act.targets, b) ? H : FA; }
+    return yes(facts.relation(s));
+  }
+  const v = facts.get(f.subject);
+  if (!v) return CREATURES.has(f.subject) ? U : THING_FLAG[f.subject] ? FA : U;
+  // a property test on a role the bearer itself holds is unknown (2.4): ask it with self:
+  if (CREATURES.has(f.subject) && f.subject !== "self") { const me = facts.get("self"); if (me?.uuid && v.uuid === me.uuid) return U; }
+  const val = f.value;
+  switch (F.key.replace(/^(self|target|user|origin):/, "X:")) {
+    case "X:bloodied": return yes(v.bloodied);
+    case "X:strained": return yes(v.strained);
+    case "X:condition": return yes(!!v.condition?.(val));
+    case "X:effect": return yes(!!v.effect?.(val));
+    case "X:moved-since-strike": return yes(v.movedSinceStrike);
+    case "X:left-square": return yes(v.leftSquare);
+    case "X:own-turn": return yes(v.ownTurn);
+    case "X:mark": return yes(v.mark ? v.mark(val) : null);
+    case "X:tag": return yes(v.tag ? v.tag(val) : null);
+    case "X:ally": return yes(v.ally);
+    case "X:enemy": return yes(v.enemy);
+    case "X:becomes": return yes(v.becomes ? has(v.becomes, val) : null);
+    case "action:trait": return yes(has(v.traits, val));
+    case "action:name": return yes(v.name === val);
+    case "action:frequency": return yes(v.frequency === val);
+    case "action:reaction": return yes(!!v.reaction);
+    case "action:with-release": return yes(!!v.withRelease);
+    case "source:trait": return yes(has(v.traits, val));
+    case "roll:save": return yes(!!v.save);
+    case "roll:check": return yes(!!v.check);
+    case "roll:attribute": return yes(has(v.attributes, val));
+    case "roll:skill": return yes(v.skill === val);
+    case "weapon:property": return yes(has(v.properties, val));
+    case "damage:pool": return yes(has(v.pools, val));
+    case "damage:subtype": return yes(has(v.subtypes, val));
+    case "cause:trait": return yes(has(v.traits, val));
+    default: return U;
+  }
+}
+/** The answer of one term over one point's facts: "holds", "fails", "unknown" or "invalid" (it can't be read: its rule is off). */
+export function testTerm(t, facts) {
+  if (typeof t === "string") return testFact(t, facts);
+  if (!t || typeof t !== "object" || Array.isArray(t) || t.invalid !== undefined) return "invalid";
+  if (t.not !== undefined) return not3(testTerm(t.not, facts));
+  if (Array.isArray(t.or)) return or3(t.or.map(x => testTerm(x, facts)));
+  if (Array.isArray(t.and)) return and3(t.and.map(x => testTerm(x, facts)));
+  for (const op of NUM_OPS) if (Array.isArray(t[op])) {
+    const a = numberOf(t[op][0], facts);
+    const raw = t[op][1], b = typeof raw === "number" ? raw : /^\s*[+-]?\d+(\.\d+)?\s*$/.test(String(raw)) ? Number(raw) : (facts.formula?.(String(raw), facts) ?? null);
+    if (a === null || a === undefined || b === null || b === undefined || !Number.isFinite(Number(b))) return U;
+    return op === "atLeast" ? (a >= b ? H : FA) : op === "atMost" ? (a <= b ? H : FA) : (a === Number(b) ? H : FA);
+  }
+  return "invalid";
+}
+/** The words of a term: its clause ("while they're Bloodied"), or its not ("while they aren't Bloodied") when it is negated. */
+export function termWords(t, neg = false) {
+  if (typeof t === "string") {
+    const f = parseFact(t), w = f?.family?.words;
+    if (!w) return neg ? `not ${t}` : t;
+    return (neg ? w.not : w.clause)(f.value);
+  }
+  if (!t || typeof t !== "object" || t.invalid !== undefined) return "a term that can't be read";
+  if (t.not !== undefined) return termWords(t.not, !neg);
+  const j = (l, w) => (l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
+  if (Array.isArray(t.or)) return neg ? j(t.or.map(x => termWords(x, true)), "and") : j(t.or.map(x => termWords(x)), "or");
+  if (Array.isArray(t.and)) return neg ? j(t.and.map(x => termWords(x, true)), "or") : j(t.and.map(x => termWords(x)), "and");
+  for (const op of NUM_OPS) if (Array.isArray(t[op])) { const f = parseFact(t[op][0]), w = f?.family?.words; return w ? (neg ? w.not : w.clause)(op, t[op][1]) : `${t[op][0]} ${op} ${t[op][1]}`; }
+  return "";
+}
+/**
+ * The test of a whole `when` (2.6: a list fails when one term fails; else unknown when one is unknown; else it holds). { answer, miss }: miss is
+ * the first term that doesn't hold, in the order now, roll, target (2.7), with its class and words; null when it holds. An invalid term makes the
+ * whole answer "invalid" (its rule is off).
+ */
+const okObj = new WeakMap();
+/** Is a top-level term valid (2.3)? Kept for the term (a compiled `when` is checked once, never at each read). */
+export function termValid(t) {
+  if (typeof t === "string") return factOk(t);
+  if (!t || typeof t !== "object") return false;
+  let v = okObj.get(t);
+  if (v === undefined) { v = !termIssues(t).length; okObj.set(t, v); }
+  return v;
+}
+export function testWhen(when, facts, { classes = null } = {}) {
+  const list = Array.isArray(when) ? when : [];
+  const res = [];
+  for (const t of list) {
+    const c = termClass(t);
+    if (classes && !classes.includes(c)) continue;
+    res.push({ t, c, a: termValid(t) ? testTerm(t, facts) : "invalid" });
+  }
+  if (res.some(r => r.a === "invalid")) { const r = res.find(x => x.a === "invalid"); return { answer: "invalid", miss: { term: r.t, class: r.c, answer: "invalid", words: termIssues(r.t)[0] ?? "a term that can't be read" } }; }
+  const answer = res.some(r => r.a === FA) ? FA : res.some(r => r.a === U) ? U : H;
+  if (answer === H) return { answer, miss: null };
+  const bad = res.filter(r => r.a !== H).sort((a, b) => CLASS_ORDER.indexOf(a.c) - CLASS_ORDER.indexOf(b.c))[0];
+  return { answer, miss: { term: bad.t, class: bad.c, answer: bad.a, words: termWords(bad.t) } };
+}
+/** Does the whole `when` hold? */
+export const holds = (when, facts, o) => testWhen(when, facts, o).answer === H;

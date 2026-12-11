@@ -17,6 +17,14 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "fx-engine-load",
+     "v": "v0.0.746",
+     "title": "The fact engine loads and changes nothing",
+     "do": "Load the world on v0.0.746 and open the console (F12); open **Kaela**'s roll dialog for a Strike at the **Goblin Sneak** while she has Take Aim.",
+     "expect": "No error in the console; the dialog's chips are as on v0.0.745 (Take Aim's Boon counts). Nothing reads the new engine yet.",
+     "rev": 1
+    },
+    {
      "id": "gate-words",
      "v": "v0.0.740",
      "title": "Shifting Aim opens after a move, from the facts",

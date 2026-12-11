@@ -7,6 +7,9 @@ import { effectOff, escalationOf, seesOrigin, isSpent } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
+import { FactSet, slugOf, toSlug, toKey, testWhen } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
+import { compileWhen } from "./fxrules.mjs";
+import { TWOD12 } from "./config.mjs";
 
 const F = "twod12";
 
@@ -337,4 +340,169 @@ export function effectWhat(doc) {
   if (!rules.length) return "";
   const ends = doc.type ? itemEnds(doc.system) : effectEnds(doc);
   return plainText(hoverCardText(rules, ends, { host: doc.type || "effect" })).replace(/\.$/, "");
+}
+
+/* ------------------------------------------------------------------ the fact builders (v0.0.746, the Effect redesign, stage 2) */
+// One builder a reading point (final-spec.md 2.5), each declaring the subjects it fills (facts.mjs POINTS); a resolver for the facts of a rule's own
+// Effect (origin, cause, aim, self:sees:origin: lazy, kept for one use). Nothing here reads a rule: the readers (stage 3) ask facts.mjs testWhen.
+const ATTR_KEYS = () => Object.keys(TWOD12.attributes ?? {});
+const listOf = x => (x instanceof Set ? [...x] : Array.isArray(x) ? x : x && typeof x[Symbol.iterator] === "function" ? [...x] : []);
+const tokenUuidsOf = a => new Set([a?.uuid, ...(a?.isToken && a.token ? [a.token.uuid] : []), ...(a?.getActiveTokens?.() ?? []).map(t => t.document?.uuid)].filter(Boolean));
+/** The turn state of a creature: null outside a turn (facts.mjs: unknown), else { moved, left, own }. */
+function turnOf(actor, opts = {}) {
+  const combat = globalThis.game?.combat, now = turnNowKey(combat);
+  if (!now) return { moved: opts.movedSinceStrike ?? null, left: opts.stayedThisTurn === undefined ? null : !opts.stayedThisTurn, own: null };
+  const ms = moveStateNow(actor?.getFlag?.(F, "moveState") ?? actor?.flags?.[F]?.moveState, now);
+  const mine = [...(combat?.combatants ?? [])].find(c => c?.actor?.uuid === actor?.uuid);
+  return { moved: opts.movedSinceStrike ?? ms.moved, left: opts.stayedThisTurn === undefined ? ms.left : !opts.stayedThisTurn, own: mine ? combat.combatant?.id === mine.id : null };
+}
+/**
+ * A creature as the facts see it (facts.mjs FactSet): its Health State, its Conditions (a valued one answers its value), its applied Effects that
+ * aren't Conditions (by the slug of their name and of their base name: "Rimebrand (2)" is rimebrand-2 and rimebrand), its Escalation (null: none),
+ * its turn, and, seen from `bearer`, the bearer's marks on it. Every part is read when first asked.
+ */
+export function creatureView(actor, { bearer = null, turn = null } = {}) {
+  if (!actor) return null;
+  let conds = null, fx = null, tr = turn;
+  const condMap = () => {
+    if (conds) return conds;
+    conds = new Map();
+    for (const st of listOf(actor.statuses)) conds.set(String(st).toLowerCase(), true);
+    for (const e of actor.effects ?? []) {
+      if (e?.disabled) continue;
+      const v = Number(flagOf(e, "value"));
+      for (const st of listOf(e.statuses)) if (v > 0) conds.set(String(st).toLowerCase(), Math.max(Number(conds.get(st)) || 0, v));
+    }
+    return conds;
+  };
+  const fxSet = () => {
+    if (fx) return fx;
+    fx = new Set();
+    for (const e of actor.effects ?? []) {
+      if (e?.disabled || !e?.name || listOf(e.statuses).length) continue;
+      const n = shortName(e.name);
+      fx.add(slugOf(n)); fx.add(slugOf(n.replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+\d+\s*$/, "")));
+    }
+    return fx;
+  };
+  const turnNow = () => (tr ??= turnOf(actor));
+  const uuids = () => tokenUuidsOf(actor);
+  return {
+    actor, uuid: actor.uuid ?? null,
+    get bloodied() { return !!actor.system?.bloodied; },
+    get strained() { return !!actor.system?.strained; },
+    condition: slug => { const m = condMap(); return m.get(toKey("condition", slug) || slug) ?? m.get(slug) ?? 0; },
+    effect: slug => fxSet().has(slug),
+    get escalation() { return escalationOf(actor); },
+    get movedSinceStrike() { return turnNow().moved; },
+    get leftSquare() { return turnNow().left; },
+    get ownTurn() { return turnNow().own; },
+    mark: slug => {
+      if (!bearer) return null;
+      const q = bearer.getFlag?.(F, "quarry") ?? bearer.flags?.[F]?.quarry ?? null;
+      const m = slug === "marked" ? q : slug === "judge" ? (q?.kind === "judge" ? q : null) : (bearer.getFlag?.(F, "marks") ?? bearer.flags?.[F]?.marks ?? {})[slug] ?? null;
+      return !!m?.uuid && uuids().has(m.uuid);
+    },
+    tag: slug => { const t = actor.system?.tags; return !!t && listOf(t).some(x => slugOf(x) === slug); },
+    distance: null
+  };
+}
+/**
+ * The event's things from a roll's or a use's trait set (rollsource.mjs rollTraits, a Save's or a Check's markers): { action, roll, weapon, source }.
+ * A Save, or a Check that is no Action's, has no `action`; a use with no roll (use: true) has no `roll`. opts: basicKey, name (the Action's),
+ * from (the traits of the Action a Save comes from), ap (printed), paid, freq, reaction, released, targets (uuids).
+ */
+export function eventOf(traits, { basicKey = "", name = "", from = null, ap = null, paid = null, freq = "", reaction = false, released = false, targets = null, use = false } = {}) {
+  const set = traits instanceof Set ? traits : new Set(listOf(traits));
+  const save = set.has("__save"), check = set.has("__check"), isAction = set.has("__action") || (!save && !check);
+  const attrs = ATTR_KEYS(), aT = TWOD12.actionTraits ?? {}, wT = TWOD12.weaponTraits ?? {};
+  const atr = new Set(), props = new Set(), attributes = new Set();
+  let nm = basicKey ? toSlug("name", basicKey) : name ? slugOf(name) : "", skill = "";
+  for (const k of set) {
+    const s = String(k);
+    if (s.startsWith("__name:")) { if (!nm) nm = slugOf(s.slice(7)); continue; }
+    if (s.startsWith("__skill:")) { skill = toSlug("skill", s.slice(8)); continue; }
+    if (s === "__light") { props.add("light"); continue; }
+    if (s === "__twohanded") { props.add("two-handed"); continue; }
+    if (s.startsWith("__")) continue;
+    if (attrs.includes(s)) attributes.add(toSlug("attribute", s));
+    if (s in aT || attrs.includes(s)) atr.add(toSlug("trait", s));
+    else if (s in wT) props.add(toSlug("property", s));
+    else atr.add(slugOf(s));
+  }
+  const action = isAction ? { traits: atr, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null } : null;
+  const weapon = isAction && (set.has("weapon") || props.size) ? { properties: props } : null;
+  const roll = use ? null : { save, check, attributes, skill };
+  const source = from ? { traits: new Set(listOf(from).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", k))) } : null;
+  return { action, roll, weapon, source };
+}
+/**
+ * R1 / R2: a roll's facts. actor: who rolls (self and user for its own rules); the event from its trait set (eventOf). The target is added for
+ * each target by forTarget (2.7: a target term is tested once for each target).
+ */
+export function rollFacts(actor, traits, opts = {}) {
+  const ev = eventOf(traits, opts), me = creatureView(actor, { bearer: actor, turn: opts.turn ?? null });
+  return new FactSet(opts.point ?? "R1", { self: me, user: ev.roll?.save ? null : me, target: null, ...ev }, { fills: ["self", "user", "target", "action", "roll", "weapon", "source"], strict: !!opts.strict, formula: opts.formula ?? null });
+}
+/** The same roll's facts for one target (its view, seen from the roller). */
+export const forTarget = (facts, t) => facts.with({ target: t ? creatureView(t, { bearer: facts.get("self")?.actor ?? null }) : null });
+/**
+ * R1 seen from a target's side: `bearer` has the rules ("rolls against them"), `roller` makes the roll. self is the bearer, user the roller, and the
+ * bearer is the target (target:is:self holds; a property test on `target` is unknown: 2.4).
+ */
+export function againstFacts(bearer, roller, traits, opts = {}) {
+  const ev = eventOf(traits, opts), me = creatureView(bearer, { bearer });
+  return new FactSet(opts.point ?? "R1", { self: me, user: roller ? creatureView(roller, { bearer }) : null, target: me, ...ev }, { fills: ["self", "user", "target", "action", "roll", "weapon", "source"], strict: !!opts.strict });
+}
+/** U1 / U2: an Action's use (no roll). opts as eventOf, with use: true; U2 also knows what the use cost (paid) and its targets. */
+export function useFacts(actor, traits, opts = {}) {
+  const ev = eventOf(traits, { ...opts, use: true }), me = creatureView(actor, { bearer: actor });
+  return new FactSet(opts.point ?? "U1", { self: me, user: me, action: ev.action, weapon: ev.weapon }, { fills: ["self", "user", "action", "weapon"], strict: !!opts.strict });
+}
+/** D (and C, with point "C": a state change damage caused): damage the bearer takes. src: { originUuid (who deals it), traits (the Action behind it), pools, subtypes }. */
+export function damageFacts(actor, src = null, opts = {}) {
+  const me = creatureView(actor, { bearer: actor });
+  const user = src?.originUuid ? (src.originUuid === actor?.uuid ? me : { uuid: src.originUuid }) : null;
+  const source = src ? { traits: new Set(listOf(src.traits).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", String(k).toLowerCase()))) } : null;
+  const damage = src && (src.pools || src.subtypes) ? { pools: new Set(listOf(src.pools).map(p => toSlug("pool", p))), subtypes: new Set(listOf(src.subtypes).map(p => toSlug("subtype", p))) } : null;
+  return new FactSet(opts.point ?? "D", { self: me, target: src ? me : null, user, source, damage }, { fills: ["self", "target", "user", "source", "damage"], strict: !!opts.strict });
+}
+/** S, T, N, A: the bearer alone (the sheet's number, a turn's start or end, an encounter's start, an Effect applied). */
+export const standingFacts = (actor, point = "S", opts = {}) => new FactSet(point, { self: creatureView(actor, { bearer: actor, turn: opts.turn ?? null }) }, { fills: ["self"], strict: !!opts.strict });
+/** An applied Effect's context (effects.mjs createEffect) as the `cause` subject; null when nothing gave it (a passive). */
+export function causeOf(context) {
+  const c = context && typeof context === "object" ? context : null;
+  if (!c) return null;
+  const tier = Math.trunc(Number(c.tier)), ap = c.ap === null || c.ap === undefined || c.ap === "" ? NaN : Math.trunc(Number(c.ap));
+  const traits = listOf(c.traits).filter(Boolean).map(t => toSlug("trait", String(t).toLowerCase()));
+  if (!(tier > 0) && !Number.isFinite(ap) && !traits.length) return null;
+  return { tier: tier > 0 ? tier : null, ap: Number.isFinite(ap) ? ap : null, traits: new Set(traits) };
+}
+/** Z: a Zone's or an Aura's row: the creature it would affect (target) and what placed it (cause: zone.ctx or the Effect's context). */
+export const rowFacts = (context, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(context), origin: opts.origin ? { uuid: opts.origin } : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
+/**
+ * The facts of a rule's own Effect, over a point's facts: origin (its creature), cause (its context), aim (the creature it is aimed at) and
+ * self:sees:origin, each resolved when first asked and kept for this use (one entry a Effect and aim in the point's facts). On a passive host they
+ * don't exist (null). rule: for its aim (targetUuid) and a gate's own origin.
+ */
+export function hostFacts(facts, e, rule = null) {
+  if (!e) return facts;
+  const aimUuid = rule?.targetUuid || flagOf(e, "aimUuid") || "";
+  const originUuid = rule?.gate?.origin || e.origin || "";
+  const cache = (facts._hosts ??= new Map()), key = `${e.id ?? e.uuid ?? ""}|${aimUuid}|${originUuid}`;
+  if (cache.has(key)) return cache.get(key);
+  const self = facts.get("self");
+  const out = facts.with({
+    origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? { ...creatureView(a), uuid: originUuid } : { uuid: originUuid }; })()) : null),
+    cause: e.passive ? null : () => causeOf(contextOf(e)),
+    aim: aimUuid ? { uuid: aimUuid } : null
+  }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, rule?.gate?.origin ? { origin: rule.gate.origin } : e) : null) } });
+  cache.set(key, out);
+  return out;
+}
+/** The test of one part of a rule (compileWhen: gate, filter, from, attrs, vs, own, minAp, block, reactions) over a point's facts, with its Effect's. */
+export function testPart(rule, parts, facts, e = null, o = {}) {
+  const c = compileWhen(rule, o), list = (Array.isArray(parts) ? parts : [parts]).flatMap(p => c[p] ?? []);
+  if (c.off) return { answer: "fails", miss: { term: null, class: "now", answer: "fails", words: c.off } };
+  return testWhen(list, hostFacts(facts, e, rule), o);
 }

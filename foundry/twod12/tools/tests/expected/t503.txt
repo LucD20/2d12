@@ -1,0 +1,49 @@
+--- 1. the truth table (2.6)
+ok   each leaf answers as named
+ok   not: holds<->fails, unknown stays unknown
+ok   or, and, the list and not over or: every pair of answers
+ok   "either against a Prone target or while Bloodied" works with no target
+ok   { not: { or: [target:bloodied, self:bloodied] } } is closed with no target
+ok   a thing's flag with no thing fails, so its not holds (a spell has no weapon)
+ok   a number that isn't there is unknown (no Escalation)
+ok   a Condition's value without the Condition is 0
+--- 2. the registry (section 3)
+ok   57 families, each with subjects, a class, points and words
+ok   the ten subjects, each one word
+ok   no subject or number property holds a hyphen (2.3 rule 4)
+ok   each family's sample is a valid term
+ok   each family's words read
+--- 3. each point and each fact
+ok   every point's builder fills its subjects; every fact it can read answers there
+ok   a fact its point can't read is invalid there (target:bloodied on a standing number)
+ok   a subject the builder claims and left out throws (in the tests)
+ok   in play it answers unknown (its rule closes) instead
+ok   R1 reads its own roll: action:trait:melee, weapon, target:is:aim, action:targets:origin, cause:trait:fire, {equals cause:ap 2}
+ok   a Save: roll:save, source:trait:magical, roll:attribute:mind; no action (action:trait fails)
+ok   a property test on a role the bearer holds is unknown; target:is:self holds
+ok   damage: damage:pool:vigor, damage:subtype:fire, source:trait:fire, user:is:self fails (another's)
+--- 4. the slug table (2.3 rule 6)
+ok   10 families: every key goes to a slug and back, no two share one
+ok   the spec's examples: evade, lingering, fire, two-handed, at-will, vigor, basic-attack
+--- 5. the grammar: an invalid term closes its rule
+ok   15 invalid terms are refused
+ok   each closes its rule ("invalid": never holds, never opens a rule)
+ok   8 valid terms are taken
+ok   a gate.when term that can't be read compiles to an invalid term (4.6 row 10: today it is dropped)
+--- 6. the classes and the miss (2.7)
+ok   classes: self/origin/cause now; action/source/roll/weapon/damage roll; target/user target; action:targets roll; action:tier target
+ok   several misses: the first in the order now, roll, target, with its words
+ok   the words of a not
+--- 7. compileWhen
+ok   cached by the rule object
+ok   83 shipped rules compile to valid terms only
+ok   40 book/cards rules compile to valid terms only
+ok   Prone's block: [Move] or Evade, except Crawl, Stand and Break Free (4.1)
+ok   Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more; Unburnt: user:is:self
+ok   Burning Ground's row: { equals: [cause:ap, 3] }
+--- 8. the resolver of a rule's own Effect: lazy, kept for one use
+ok   nothing is resolved before it is asked
+ok   the origin is resolved once for its use
+ok   the same Effect in the same use is the same resolver
+all ok
+twod12 | facts: the R1 builder claims target and left it out

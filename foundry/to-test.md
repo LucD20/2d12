@@ -36,6 +36,10 @@ Rev: 4
 
 ## The roll dialog
 
+### fx-engine-load · v0.0.746 · The fact engine loads and changes nothing
+Do: Load the world on v0.0.746 and open the console (F12); open **Kaela**'s roll dialog for a Strike at the **Goblin Sneak** while she has Take Aim.
+Expect: No error in the console; the dialog's chips are as on v0.0.745 (Take Aim's Boon counts). Nothing reads the new engine yet.
+
 ### gate-words · v0.0.740 · Shifting Aim opens after a move, from the facts
 Do: In a combat, on her turn, **Sylwen (level 1)** opens a ranged Strike's roll dialog before moving; then moves one square and opens it again; then makes the Strike and opens another ranged Strike's dialog.
 Expect: Before moving and after the Strike, no Shifting Aim chip. After moving, the 1 Field Boon chip as before, once (not twice); her sheet's Actions tab may now show a green Shifting Aim chip on her ranged Strikes while it applies. No console error.
