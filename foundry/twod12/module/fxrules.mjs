@@ -301,27 +301,6 @@ export function lifecycleSummary(lcIn) {
 
 /* ------------------------------------------------------------------ defaults and the normalizer */
 const dmgEntry = (o = {}) => ({ dice: "1d4", pool: "B", sub: "", tiers: [1, 2, 3], fx: "", fxName: "", text: "", ...o });
-const DEFAULTS = {
-  act: () => ({ dir: "by", filter: { all: [], any: [], not: [] }, attrs: [], from: [], vs: "any", targetUuid: "", uses: "every", sees: false, origin: "",
-    bb: { on: false, boons: 0, banes: 0, favored: false, doomed: false, name: "", byValue: false }, emp: { on: false, mode: "set", emp: 1, enf: 0 },
-    dmg: { on: false, list: [dmgEntry()] }, ign: { on: false, low: false, medium: false, high: false, range: "none", engaged: false, engagedTarget: false, coverLower: false, coverHigher: false, daunted: false, ignoreCond: [], flankAny: false },
-    note: { on: false, title: "", text: "" } }),
-  value: () => ({ stat: "defense", which: "all", val: "1", mode: "bonus", name: "", vs: "any", tags: [], byValue: false, min: "", sees: false, origin: "", rally: "@origin.pow + 2", rallyRange: 0, rw: "resist", rwSub: "", rwVal: 1, freqWhich: "round" }),
-  ap: () => ({ mode: "turnStart", amount: "1", byValue: false, maxDelta: true, carryToRegain: false, endAfterSpend: false }),
-  moment: () => ({ trigger: "turnEnd", do: "damage", dmg: "1d6", pool: "B", sub: "", formula: "1d4", fx: "", fxName: "", range: 0, dmgPool: "any", dmgSub: "", dmgTag: "",
-    msg: { to: "owners", text: "" },   // v0.0.634 (I4 slice 3): a message is text only; an Action at a moment is a grant (its question) or a Reaction
-    // v0.0.612 (Sorcerer S31, the trigger "afterAction"; kept on a rule only while that is its trigger): the Action's filter, its least AP, once a turn,
-    // and how a valued Effect is granted (set / increase by `val`, at most `valMax`, 0 = no cap; not when a release went into the Action)
-    filter: { all: [], any: [], not: [] }, minAp: 0, oncePerTurn: false, valMode: "set", val: 1, valMax: 0, notOnRelease: false }),
-  grant: () => ({ item: "", itemName: "", itemType: "", valued: false, src: "", val: 1, valMode: "set", origin: "", when: "lasts", amode: "has", uses: 1, ap: 0, bbn: 0, bbk: "boons", distinct: false, wait: false, asR: false,
-    riders: [], pool: "any", sub: "", tag: "", msg: { on: false, to: "owners", text: "" } }),
-  modact: () => ({ mode: "mastery", targetBasic: "basicWeaponAttack", lineText: "", extraD: 0, extraDTier: 3, spendAp: 0, spendPer: "encounter", spendDice: "", spendTiers: [2, 3],
-    markKind: "", fromAp: 1, toAp: 0, squares: 1, weapon: "fists", gl: "loses", prop: "nonthreatening", mprop: "projectile", mval: 3, spec: "", whenUse: "always", critical: "", effects: "" }),
-  limit: () => ({ chosen: false, noReactions: "", blockActions: { on: false, traits: [], basic: [], exceptBasic: [], freqs: [] }, blockDrag: false, moveDir: "", moveHow: "difficult", allTerrainDifficult: false, passCreatures: false, noCreatureDt: false, noConsumables: false, sees: false, origin: "" }),
-  sense: () => ({ sight: "", perceiveShift: 0, shiftWho: "enemies", shiftExcludeOrigin: true, light: { on: false, bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 } }),
-  aura: () => ({ size: "2", inside: insideDefault({ carry: { on: true, self: true } }), show: true, outline: "", fill: "" }),   // v0.0.327 (PACK ZONE): per-row Who
-  core: () => ({ behavior: "lowPosture" })
-};
 const deepMerge = (base, o) => { const out = { ...base }; for (const [k, v] of Object.entries(o ?? {})) out[k] = v && typeof v === "object" && !Array.isArray(v) && base[k] && typeof base[k] === "object" && !Array.isArray(base[k]) ? deepMerge(base[k], v) : v; return out; };
 /** A new rule of a kind, with its defaults. */
 export const defaultRule = (kind, o = {}) => normRule({ id: newRuleId(), kind, ...o });
@@ -334,121 +313,14 @@ const warnedKinds = new Set();
 export function normRule(r) {
   const kindOk = !!RULE_KINDS[r?.kind], kind = kindOk ? r.kind : "act";
   if (!kindOk && !warnedKinds.has(String(r?.kind))) { warnedKinds.add(String(r?.kind)); console.warn(`twod12 | a rule of unknown kind "${r?.kind}" does nothing`); }
-  const x = kindOk ? deepMerge(DEFAULTS[kind](), r ?? {}) : DEFAULTS.act();
+  const x = kindOk ? deepMerge(KINDS[kind].defaults(), r ?? {}) : KINDS.act.defaults();
   x.kind = kind; x.id = String(r?.id || newRuleId());
   x.gate = normGate(r?.gate, r ?? {});
   // Keep top-level minEsc, sees, origin synced with gate for backward compatibility
   x.minEsc = x.gate.minEsc;
   if ("sees" in x) x.sees = x.gate.sees;
   if ("origin" in x) x.origin = x.gate.origin;
-  if (kind === "act") {
-    x.dir = x.dir === "against" ? "against" : "by"; x.filter = normFilter(x.filter); x.from = [...new Set((x.from ?? []).filter(known))]; x.attrs = (x.attrs ?? []).filter(a => a in T().attributes);
-    x.vs = ["any", "origin", "marked", "notorigin", "target"].includes(x.vs) ? x.vs : "any"; x.targetUuid = String(x.targetUuid ?? "");
-    x.uses = ["every", "round", "next"].includes(x.uses) ? x.uses : "every";
-    x.bb.boons = clamp(x.bb.boons, 0, 5); x.bb.banes = clamp(x.bb.banes, 0, 5); x.bb.favored = !!x.bb.favored; x.bb.doomed = !!x.bb.doomed;
-    x.bb.name = ["field", "pressure", "support"].includes(x.bb.name) ? x.bb.name : "";
-    x.emp.mode = x.emp.mode === "inc" ? "inc" : "set"; x.emp.emp = clamp(r?.emp?.emp ?? (x.emp.on ? 1 : 0), 0, 5); x.emp.enf = clamp(r?.emp?.enf ?? 0, 0, 5);
-    x.dmg.list = (x.dmg.list?.length ? x.dmg.list : [dmgEntry()]).map(d => ({ ...dmgEntry(d), pool: d.pool === "M" ? "M" : "B", sub: d.sub === "W" ? "W" : subOk(d.sub), tiers: tiersOf(d.tiers ?? [1, 2, 3]) }));   // v0.0.345: "W" = the weapon's subtype
-    x.ign.range = ["none", "one", "all"].includes(x.ign.range) ? x.ign.range : "none";
-    const ic = [...new Set((x.ign.ignoreCond ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
-    if (x.ign.daunted && !ic.includes("daunted")) ic.push("daunted");
-    x.ign.ignoreCond = ic; x.ign.daunted = ic.includes("daunted");
-    x.ign.flankAny = !!x.ign.flankAny;   // v0.0.678 (E5, Gang Up): you flank with any ally who threatens the creature (flanking.mjs)
-  } else if (kind === "value") {
-    x.stat = ["defense", "speed", "rally", "resist", "uses", "guard", "attribute"].includes(x.stat) ? x.stat : "defense";
-    // the Scoundrel's Foundry pass (E2; Chapter 8, Riled, Winded): the Attributes it changes; kept on the rule only for that stat
-    if (x.stat === "attribute") x.attrs = [...new Set((r?.attrs ?? []).filter(a => a in (T().attributes ?? {})))]; else delete x.attrs; x.mode = ["bonus", "inc", "set"].includes(x.mode) ? x.mode : "bonus";
-    x.name = ["field", "pressure", "support"].includes(x.name) ? x.name : ""; x.which = x.which in T().defenseKinds ? x.which : "all";
-    x.vs = ["any", "origin", "marked"].includes(x.vs) ? x.vs : "any"; x.val = String(x.val ?? "0");
-    x.tags = [...new Set((x.tags ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
-    x.byValue = !!x.byValue; x.min = x.min === "" || x.min === null || x.min === undefined ? "" : clamp(x.min, 0, 30);
-    x.rwVal = isNum(x.rwVal) ? clamp(x.rwVal, 0, 99) : String(x.rwVal ?? "1").trim() || 1; x.rwSub = subOk(x.rwSub);   // v0.0.324: a number or a formula
-    x.rw = ["resist", "weak", "immune"].includes(x.rw) ? x.rw : "resist"; x.rallyRange = clamp(x.rallyRange, 0, 99);
-    x.freqWhich = x.freqWhich === "encounter" ? "encounter" : "round";
-    // v0.0.612 (Sorcerer S31, Unburnt): a Resistance / Weakness / Immunity only against the damage of the bearer's own Actions with all of these traits
-    // (none: any of its Actions); the field stays on the rule only while it is on
-    const own = { on: !!r?.own?.on, traits: [...new Set((r?.own?.traits ?? []).filter(k => typeof k === "string" && k in (T().traits ?? {})))] };
-    if (x.stat === "resist" && own.on) x.own = own; else delete x.own;
-  } else if (kind === "ap") {
-    x.mode = ["turnStart", "regain", "loseNow"].includes(x.mode) ? x.mode : "turnStart";
-    x.amount = String(x.amount ?? "1");
-    x.byValue = !!x.byValue; x.maxDelta = !!x.maxDelta; x.carryToRegain = !!x.carryToRegain; x.endAfterSpend = !!x.endAfterSpend;
-  } else if (kind === "moment") {
-    x.trigger = ["turnStart", "turnEnd", "encStart", "onDamage", "markDown", "allyState", "damagedDown", "afterAction", "enemyStrikeMiss"].includes(x.trigger) ? x.trigger : "turnEnd";
-    x.do = ["damage", "heal", "guard", "grantEffect", "message", "escalation"].includes(x.do) ? x.do : "damage";
-    x.dmg = String(x.dmg ?? "1d6"); x.pool = ["", "B", "M"].includes(x.pool) ? x.pool : "B"; x.sub = subOk(x.sub);
-    x.formula = String(x.formula ?? "1d4"); x.fx = String(x.fx ?? ""); x.fxName = String(x.fxName ?? "");
-    x.range = clamp(x.range, 0, 30);
-    x.dmgPool = ["any", "B", "M"].includes(x.dmgPool) ? x.dmgPool : "any"; x.dmgSub = subOk(x.dmgSub); x.dmgTag = String(x.dmgTag ?? "").trim();
-    x.msg = { to: x.msg?.to === "all" ? "all" : "owners", text: String(x.msg?.text ?? "") };   // v0.0.634 (I4 slice 3): no Action button
-    if (r?.once) x.once = String(r.once); else delete x.once;
-    if (x.trigger === "afterAction") {   // v0.0.612 (Sorcerer S31): "after it uses a [Fire, Spell] Action of 2 AP or more, once a turn"
-      x.filter = normFilter(x.filter); x.minAp = clamp(x.minAp, 0, 4); x.oncePerTurn = !!x.oncePerTurn;
-      x.valMode = x.valMode === "increase" ? "increase" : "set"; x.val = clamp(x.val || 1, 1, 20); x.valMax = clamp(x.valMax, 0, 20); x.notOnRelease = !!x.notOnRelease;
-    } else for (const k of AFTER_ACTION_FIELDS) delete x[k];
-  } else if (kind === "grant") {
-    x.val = clamp(x.val, 0, 20); x.uses = clamp(x.uses, 1, 20); x.ap = clamp(x.ap, 0, 4); x.bbn = clamp(x.bbn, 0, 5); x.bbk = x.bbk === "banes" ? "banes" : "boons";
-    x.valMode = ["set", "increase", "halfLevel"].includes(x.valMode) ? x.valMode : "set";
-    const okWhen = x.itemType === "action" ? ["lasts", "turn", "enc", "markDown"] : ["lasts", "turn", "enc", "damage", "markDown"];
-    if (!okWhen.includes(x.when)) x.when = "lasts";
-    // v0.0.632 (I4, Lucas's steps 1 and 5): "offers", an Action the creature already has shown in the HUD's Situational tab while the rule works
-    // (Prone: Stand and Crawl); only "while it lasts" (a moment's offer is a grant of uses, which asks its question)
-    x.amode = x.amode === "uses" ? "uses" : (x.amode === "offers" && x.itemType === "action" && x.when === "lasts") ? "offers" : "has"; x.pool = ["any", "B", "M"].includes(x.pool) ? x.pool : "any"; x.sub = subOk(x.sub);
-    x.wait = !!x.wait; x.asR = !!x.asR;
-    x.riders = (x.riders ?? []).slice(0, 2).map(rd => ({ tiers: tiersOf(rd.tiers ?? [3]), text: String(rd.text ?? ""), crit: !!rd.crit }));
-    x.msg.to = ["owners", "all"].includes(x.msg.to) ? x.msg.to : "owners";
-  } else if (kind === "modact") {
-    x.mode = ["basicLine", "apCost", "evadeMore", "weaponProp", "mastery", "actionText"].includes(x.mode) ? x.mode : "mastery";
-    x.targetBasic = String(x.targetBasic ?? "basicWeaponAttack");
-    delete x.state;   // v0.0.614: moved to the gate's Target state (normGate reads an old one)
-    x.againOf = String(x.againOf ?? "").trim();   // v0.0.678 (E8, Low Blow): a Feature whose once-a-round extra damage can be used a second time, on another target
-    x.lineText = String(x.lineText ?? ""); x.extraD = clamp(x.extraD, 0, 4); x.extraDTier = clamp(x.extraDTier || 3, 1, 3);
-    x.spendAp = clamp(x.spendAp, 0, 4); x.spendPer = x.spendPer === "round" ? "round" : "encounter";
-    x.spendDice = String(x.spendDice ?? ""); x.spendTiers = tiersOf(x.spendTiers ?? [2, 3]);
-    x.markKind = String(x.markKind ?? ""); x.fromAp = clamp(x.fromAp, 0, 4); x.toAp = clamp(x.toAp, 0, 4);
-    x.squares = clamp(x.squares || 1, 1, 10);
-    x.weapon = ["fists", "all"].includes(x.weapon) ? x.weapon : "fists"; x.gl = x.gl === "gains" ? "gains" : "loses";
-    x.prop = x.prop in (T().removableProps ?? {}) || x.prop in (T().weaponTraits ?? {}) ? x.prop : "nonthreatening";
-    x.mprop = x.mprop in (T().weaponTraits ?? {}) ? x.mprop : "projectile"; x.mval = clamp(x.mval, 0, 15);
-    x.spec = String(x.spec ?? ""); x.whenUse = x.whenUse === "outOfTurn" ? "outOfTurn" : "always";
-    x.critical = String(x.critical ?? ""); x.effects = String(x.effects ?? "");
-  } else if (kind === "limit") {
-    x.noReactions = ["", "all", "vsOrigin"].includes(x.noReactions) ? x.noReactions : "";
-    // the Scoundrel's Foundry pass (Chapter 8, Staggered (X)): what it blocks is chosen when it is applied (Reactions, a Frequency or a trait):
-    // createEffect fills it in with chosenBlock (the condition window's type, a card's x:)
-    x.chosen = !!x.chosen;
-    x.blockActions = {
-      on: !!x.blockActions?.on,
-      traits: [...new Set((x.blockActions?.traits ?? []).filter(known))],
-      basic: [...new Set((x.blockActions?.basic ?? []).map(String).filter(Boolean))],
-      exceptBasic: [...new Set((x.blockActions?.exceptBasic ?? []).map(String).filter(Boolean))],
-      // the Scoundrel's Foundry pass (E1; book, Chapter 8, Staggered (Round)): the Frequencies it blocks, a Reaction of that Frequency included
-      freqs: [...new Set((x.blockActions?.freqs ?? []).map(String).filter(f => BLOCK_FREQS[f]))]
-    };
-    x.blockDrag = !!x.blockDrag;
-    x.moveDir = ["", "closer", "away"].includes(x.moveDir) ? x.moveDir : "";
-    x.moveHow = x.moveHow === "cant" ? "cant" : "difficult";
-    x.allTerrainDifficult = !!x.allTerrainDifficult; x.passCreatures = !!x.passCreatures; x.noCreatureDt = !!x.noCreatureDt; x.noConsumables = !!x.noConsumables;
-    if (r?.ignoreDifficultTerrain) x.ignoreDifficultTerrain = true; else delete x.ignoreDifficultTerrain;
-    if (r?.noMoveReactions) x.noMoveReactions = true; else delete x.noMoveReactions;
-    if (r?.noActionReactions) x.noActionReactions = true; else delete x.noActionReactions;
-  } else if (kind === "sense") {
-    x.sight = ["", "none", "obscured"].includes(x.sight) ? x.sight : "";
-    x.perceiveShift = clamp(x.perceiveShift, -1, 1);
-    x.shiftWho = ["enemies", "allies", "all"].includes(x.shiftWho) ? x.shiftWho : "enemies";
-    x.shiftExcludeOrigin = x.shiftExcludeOrigin !== false;
-    const lt = x.light ?? {};
-    x.light = { on: !!lt.on, bright: clamp(lt.bright ?? 1, 0, 30), dim: clamp(lt.dim ?? 2, 0, 30), color: String(lt.color || "#ffd27a"), alpha: Math.min(1, Math.max(0, Number(lt.alpha ?? 0.5) || 0)), anim: String(lt.anim ?? ""), aspeed: clamp(lt.aspeed ?? 5, 0, 10), aint: clamp(lt.aint ?? 5, 0, 10) };
-    // v0.0.734 (the Effects audit): the sense keeps its need (senseneeds.mjs: Stone-Sense's "ground"; none: any creature)
-    if (r?.grant?.name && r?.grant?.gives) x.grant = { name: String(r.grant.name), gives: String(r.grant.gives), range: clamp(r.grant.range, 0, 99), note: String(r.grant.note ?? ""), needs: String(r.grant.needs || "none") }; else delete x.grant;
-  } else if (kind === "core") {
-    x.behavior = x.behavior in CORE_BEHAVIORS ? x.behavior : "lowPosture";
-  } else if (kind === "aura") {
-    x.size = String(x.size ?? "1") || "1";
-    // v0.0.327 (PACK ZONE): the Aura's one Affects and "And this creature itself" became each row's Who (an older rule: its Carries row gets them)
-    if (!r?.inside) x.inside = insideDefault({ carry: { on: r?.carry?.on ?? true, who: ["allies", "enemies", "all"].includes(r?.aff) ? r.aff : "allies", self: r?.self ?? true, fx: r?.carry?.fx ?? "", fxName: r?.carry?.fxName ?? "" } });
-    x.inside = normInside(r?.inside ?? x.inside); delete x.aff; delete x.self; delete x.carry;
-  }
+  KINDS[kind].normalize(x, r);   // v0.0.737: the kind's own normalizer (the registry, below)
   return x;
 }
 
@@ -587,162 +459,7 @@ export function sentence(rIn, ctx = {}) {
   const nm = u => ctx.names?.[u] || "";
   const esc0 = r.minEsc && ctx.host && ctx.host !== "effect" ? ` (while its Escalation is ${r.minEsc} or more)` : "";
   const gc = gateClause(r.gate, ctx);
-  switch (r.kind) {
-    case "act": {
-      const p = payload(r);
-      if (!p.length) return "Does nothing yet: switch on a part below.";
-      let sc = actScope(r);
-      if (r.vs !== "any") sc += `${r.dir === "by" ? " against " : " made by "}${VS_WORD(r.vs, who, nm(r.targetUuid))}`;
-      if (r.uses === "round") sc += ", once a round";   // v0.0.680 (Lucas on Dirty Fighting: the player picks when): was "the first each round"
-      if (r.sees) sc += `, while they see ⟦a:${who}⟧`;
-      let s = `${sc}${gc}${esc0}: ${andJoin(p)}`;
-      if (r.dmg.on) for (const d of r.dmg.list) { if (d.fx) s += `; the target gains ⟦a:${nm(d.fx) || d.fxName || "an Effect"}⟧${tiersT(d.tiers)}`; if (d.text) s += `; ${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}`; }
-      return `${s}.`;
-    }
-    case "value": {
-      if (r.stat === "attribute") {   // E2 (Chapter 8, Riled): "Mind and Appeal are 1 lower (times its value)"
-        const n = Math.trunc(Number(r.val)) || 0, names = (r.attrs ?? []).map(a => T().attributes?.[a] ?? a);
-        if (!names.length) return "Choose the Attributes below.";
-        return `${andJoin(names)} ${names.length > 1 ? "are" : "is"} ${Math.abs(n)} ${n < 0 ? "lower" : "higher"}${r.byValue ? " (times its value)" : ""}, for everything ${names.length > 1 ? "they set" : "it sets"}${gc}${esc0}.`;
-      }
-      if (r.stat === "guard") return isNum(r.val) ? `Grants ⟦a:Guard ${r.val}⟧${gc}${esc0}.` : `Grants ⟦a:Guard⟧ equal to ${formulaWords(r.val)}${gc}${esc0}.`;
-      if (r.stat === "uses") return `${cap(T().freqMore?.[r.freqWhich] ?? "")}${gc}${esc0}.`;
-      if (r.stat === "rally") return `Each Rally Point heals ${formulaWords(r.rally)} more${r.rallyRange ? `, for this creature and its allies within ${r.rallyRange} squares` : ""}${gc}${esc0}.`;
-      if (r.stat === "resist") {   // v0.0.325: a formula reads "Resist N Fire, N equal to the origin's Power Modifier"
-        if (!r.rwSub) return "Choose a damage type below.";
-        // v0.0.612 (Unburnt): limited to the damage of the bearer's own Actions with these traits
-        const ownT = r.own?.on ? `, only against the damage of its own ${r.own.traits.length ? `[${trChips(r.own.traits).join(", ")}] ` : ""}Actions` : "";
-        if (r.rw === "immune") return `Has ⟦a:Immune ${SUB(r.rwSub)}⟧${ownT}${gc}${esc0}.`;
-        const w = r.rw === "weak" ? "Weak" : "Resist";
-        return isNum(r.rwVal) ? `Has ⟦a:${w} ${r.rwVal} ${SUB(r.rwSub)}⟧${ownT}${gc}${esc0}.` : `Has ⟦a:${w} N ${SUB(r.rwSub)}⟧, N equal to ${formulaWords(r.rwVal)}${ownT}${gc}${esc0}.`;
-      }
-      const what = r.stat === "defense" ? (r.which === "all" ? "every Defense" : ({ armor: "Armor Defense", ward: "Ward Defense", steadiness: "Steadiness" }[r.which] ?? `Defense ${T().defenseKinds[r.which]}`)) : "every Speed";
-      const amt = formulaWords(r.val), n = Number(r.val), sign = !isNum(r.val) || n >= 0 ? "+" : "";
-      let s = r.mode === "set" ? `${cap(what)} becomes ${amt}` : r.mode === "inc" ? `${isNum(r.val) && n < 0 ? `Decrease ${what} by ${Math.abs(n)}` : `Increase ${what} by ${amt}`}`
-        : isNum(r.val) ? `⟦o:${sign}${amt} ${r.name ? `${cap(r.name)} ` : ""}bonus⟧ to ${what}` : `⟦o:A ${r.name ? `${cap(r.name)} ` : ""}bonus⟧ to ${what} equal to ${formulaWords(r.val)}`;   // v0.0.325: a formula reads in words
-      if (r.mode === "bonus" && isNum(r.val) && n < 0) s = `⟦b:${amt} ${r.name ? `${cap(r.name)} ` : ""}penalty⟧ to ${what}`;
-      if (r.stat === "speed" && r.byValue) s += " (times its value)";
-      if (r.stat === "speed" && r.min !== "") s += ` (minimum ${r.min})`;
-      if (r.stat === "defense" && r.vs !== "any") s += ` against ${VS_WORD(r.vs, who)}`;
-      if (r.stat === "defense" && r.tags.length) s += ` against ${orJoin(r.tags.map(cap))} creatures`;
-      if (r.sees) s += `, while they see ⟦a:${who}⟧`;
-      return `${s}${gc}${esc0}.`;
-    }
-    case "ap": {
-      const amt = formulaWords(r.amount), n = Number(r.amount), neg = isNum(r.amount) && n < 0;
-      const signed = `${!neg && isNum(r.amount) && n > 0 ? "+" : ""}${amt} AP`;
-      const mark = neg ? `⟦b:${signed}⟧` : `⟦o:${signed}⟧`;
-      let s = "";
-      if (r.mode === "loseNow") s = `Loses ${r.byValue ? "its value in" : amt} AP immediately${r.carryToRegain ? " (any remainder reduces its next turn's AP)" : ""}; then it ends`;
-      else if (r.mode === "regain") s = `Regains ${mark}${r.byValue ? " (times its value)" : ""} at the end of its turn${r.maxDelta ? " (changes Max AP)" : ""}${r.endAfterSpend ? "; ends after it spends AP" : ""}`;
-      else s = `Starts each turn with ${mark}${r.byValue ? " (times its value)" : ""}${r.maxDelta ? " (changes Max AP)" : ""}`;
-      return `${s}${gc}${esc0}.`;
-    }
-    case "moment": {
-      const trig = MOMENT_TRIG(r, who);
-      let act = "";
-      if (r.do === "damage") {
-        const p = r.pool || "B";
-        act = `takes ⟦d:${POOL(p)}:${formulaWords(r.dmg)}${r.pool ? ` [${POOL(p)}]` : ""}⟧${r.sub ? ` ⟦s:${r.sub}⟧` : ""} damage`;
-      } else if (r.do === "heal") act = `heals ${formulaWords(r.formula)}`;
-      else if (r.do === "guard") act = `gains Guard equal to ${formulaWords(r.formula)}`;
-      else if (r.do === "grantEffect") {
-        const target = r.trigger === "onDamage" ? "that creature" : "it";
-        act = `${target} gains ⟦a:${nm(r.fx) || r.fxName || "an Effect"}⟧`;
-        if (r.trigger === "afterAction") {   // v0.0.612: a valued Effect's value, its cap, and "not when a release went into it"
-          if (r.valMode === "increase") act += `, its value raised by ${r.val}`; else if (r.val > 1) act += ` ${r.val}`;
-          if (r.valMax > 0) act += ` (at most ${r.valMax})`;
-          if (r.notOnRelease) act += ", unless a release went into that Action";
-        }
-      } else if (r.do === "message") {
-        act = `posts “${r.msg.text || "…"}” to ${r.msg.to === "all" ? "everyone" : "its owners and the GM"}`;
-      } else if (r.do === "escalation") act = "once an encounter, its Escalation rises by 1";
-      return `${trig}${gc}: ${act}${esc0}.`;
-    }
-    case "grant": {
-      const name = nm(r.item) || r.itemName || (r.item ? (r.itemType === "action" ? "an Action" : "an Effect") : "");
-      if (!name && !r.msg.on) return "Drop an Effect or an Action below.";
-      const W = { lasts: "", turn: "At the start of each of its turns, ", enc: "At the start of each encounter, ", markDown: "When the creature it marked goes Down, ", damage: "" }[r.when] ?? "";
-      let s = "";
-      if (!name) s = `${W}it posts a message`;
-      else if (r.itemType === "action") {
-        if (r.amode === "has" && r.when === "lasts") s = `Has the Action ⟦a:${name}⟧ while this effect lasts`;
-        else if (r.amode === "offers") s = `Offers ⟦a:${name}⟧ in the Situational tab while this effect lasts (an Action the creature has)`;
-        else {
-          s = `${W}${W ? "it can" : "Can"} use ⟦a:${name}⟧ ${r.uses === 1 ? "once" : `${r.uses} times`} for ${r.ap ? `${r.ap} AP` : "0 AP"}`;
-          if (r.bbn) s += `, with ${r.bbk === "boons" ? `⟦o:${plural(r.bbn, "Boon")}⟧` : `⟦b:${plural(r.bbn, "Bane")}⟧`}`;
-          if (r.distinct) s += ", a different creature each time";
-          if (r.wait) s += " (waits on HUD)";
-          for (const rd of r.riders) s += `; ${rd.crit ? "on a Critical" : (tiersT(rd.tiers).trim() || "on any tier")}, ${rd.text || "…"}`;
-        }
-      } else {
-        const label = `⟦a:${name}${r.valued ? ` ${r.val}` : ""}${r.src ? ` ${r.src} ${who}` : ""}⟧`;
-        if (r.when === "damage") s = `When it deals ${r.pool === "any" ? "" : `⟦d:${POOL(r.pool)}:[${POOL(r.pool)}]⟧ `}${r.sub ? `⟦s:${r.sub}⟧ ` : ""}damage to ${r.tag ? `a creature with the Tag ${r.tag}` : "a creature"}, that creature gains ${label}`;
-        else if (W) s = `${W}it gains ${label}`;
-        else s = `Is ${label}`;
-        if (r.valMode === "increase" && r.when === "lasts") s += " (raising the value it has)";
-        if (r.valMode === "halfLevel") s += " (half its level, rounded up)";
-      }
-      if (r.msg.on && r.when !== "lasts") s += `; posts “${r.msg.text || "…"}” to ${r.msg.to === "all" ? "everyone" : "its owners and the GM"}`;
-      return `${s}${gc}${esc0}.`;
-    }
-    case "modact": {
-      let s = "";
-      if (r.mode === "weaponProp") s = `${r.weapon === "fists" ? "Its Fists" : "Its weapons"} ${r.gl === "gains" ? "gain" : "don't have"} the property ⟦a:${T().removableProps?.[r.prop] ?? T().weaponTraits?.[r.prop] ?? r.prop}⟧`;
-      else if (r.mode === "mastery") s = `Choose one weapon with the property ⟦a:${T().weaponTraits?.[r.mprop] ?? r.mprop}⟧: it starts at ${r.mval} Mastery`;
-      else if (r.mode === "evadeMore") s = `Evade moves +${plural(r.squares, "square")}`;
-      else if (r.mode === "apCost") s = `⟦a:${r.spec || basicLabel(r.targetBasic)}⟧${r.markKind ? ` (${r.markKind})` : ""} costs ${r.toAp} AP instead of ${r.fromAp} AP`;
-      else if (r.mode === "basicLine") {
-        const line = String(r.lineText ?? "").replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
-        const bits = [line, r.againOf && !line ? `${r.againOf} a second time this round, against another target` : "", r.extraD ? `+${r.extraD}[D] on T${r.extraDTier}` : "", r.spendAp ? `spend ${r.spendAp} AP (1/${r.spendPer}) for +${r.spendDice || "dice"}` : ""].filter(Boolean);
-        s = `Adds to ⟦a:${basicLabel(r.targetBasic)}⟧: ${bits.join("; ") || "…"}`;   // v0.0.614: its state is the gate's clause
-      } else {
-        const bits = [r.critical ? `Critical: ${r.critical}` : "", r.effects].filter(Boolean);
-        s = `Modifies ⟦a:${r.spec || "matching Actions"}⟧${r.whenUse === "outOfTurn" ? " (out of turn)" : ""}: ${bits.join("; ") || "…"}`;
-      }
-      return `${s}${gc}${esc0}.`;
-    }
-    case "limit": {
-      const parts = [];
-      if (r.chosen) parts.push("Can't use what it names, chosen when it is applied: Reactions, a Frequency or a trait");
-      if (r.noReactions === "all") parts.push("Can't use Reactions");
-      else if (r.noReactions === "vsOrigin") parts.push(`Can't use Reactions triggered by ⟦a:${who}⟧`);
-      if (r.blockActions.on) {
-        const what = [...(r.blockActions.freqs ?? []).map(k => BLOCK_FREQS[k]), ...r.blockActions.traits.map(k => `[⟦t:${traitLabel(k)}⟧]`), ...r.blockActions.basic.map(k => `⟦a:${basicLabel(k)}⟧`)];
-        const exc = r.blockActions.exceptBasic.length ? ` (except ${orJoin(r.blockActions.exceptBasic.map(k => `⟦a:${basicLabel(k)}⟧`))})` : "";
-        parts.push(`Can't use ${what.length ? `${orJoin(what)} Actions` : "Actions"}${exc}`);
-      }
-      if (r.blockDrag) parts.push("Can't willingly move");
-      if (r.moveDir) parts.push(moveWords({ dirm: r.moveDir, how: r.moveHow }, `⟦a:${who}⟧`));
-      if (r.allTerrainDifficult) parts.push("All terrain is Difficult Terrain");
-      if (r.passCreatures) parts.push("Can move through other creatures' spaces without Collision");
-      if (r.noCreatureDt) parts.push("Moving through creatures' spaces is not Difficult Terrain");
-      if (r.noConsumables) parts.push("Can't use consumables");
-      // v0.0.734 (the Effects audit): v0.0.703's options had no sentence (their hover read "Does nothing yet")
-      if (r.ignoreDifficultTerrain) parts.push("Ignores Difficult Terrain");
-      if (r.noMoveReactions) parts.push("Its movement doesn't trigger enemies' Reactions");
-      if (r.noActionReactions) parts.push("Its Actions don't trigger enemies' Reactions");
-      if (!parts.length) return "Does nothing yet: switch on a limit below.";
-      return `${parts.join("; ")}${r.sees ? `, while they see ⟦a:${who}⟧` : ""}${gc}${esc0}.`;
-    }
-    case "sense": {
-      const parts = [];
-      if (r.sight === "none") parts.push("Can't see (all creatures are Unsensed by sight)");
-      else if (r.sight === "obscured") parts.push("All creatures are at least Obscured to its sight");
-      if (r.perceiveShift) parts.push(`${WHO[r.shiftWho] || "Enemies"}${r.shiftExcludeOrigin ? ` (except ⟦a:${who}⟧)` : ""} perceive it ${r.perceiveShift > 0 ? "1 step better" : "1 step worse"}`);
-      if (r.grant?.name) parts.push(`Has ⟦a:${r.grant.name}⟧ (${r.grant.range} sq.): perceives creatures as ${cap(r.grant.gives)}${r.grant.needs && r.grant.needs !== "none" ? ` (${String(SENSE_NEEDS[r.grant.needs]?.short ?? r.grant.needs).toLowerCase()})` : ""}`);   // v0.0.734
-      if (r.light.on) parts.push(`Sheds Bright light in a ${r.light.bright} Emanation and Dim light ${r.light.dim} squares further`);
-      if (!parts.length) return "Does nothing yet: switch on a sense or light setting below.";
-      return `${parts.join("; ")}${gc}${esc0}.`;
-    }
-    case "core": return `${CORE_BEHAVIORS[r.behavior]?.sentence ?? "Core behavior."}${gc ? ` (${gc.slice(2)})` : ""}${esc0}`;
-    case "aura": {
-      const sz = isNum(r.size) ? r.size.trim() : `(equal to ${formulaWords(r.size)})`;
-      const x = insideSentences(r.inside, { ...ctx, selfName: "this creature", names: ctx.names });
-      return `Aura ${sz}: ${x.join(" ") || "…"}${gc}${esc0}`.replace(/\.?$/, ".");
-    }
-  }
-  return "";
+  return KINDS[r.kind]?.sentence(r, ctx, { who, nm, esc0, gc }) ?? "";
 }
 /** The plain text (the hover card, the list labels): the marks stripped. */
 export const plainText = t => String(t ?? "").replace(/⟦h:([^⟧]+)⟧/g, "[$1]").replace(/⟦d:[VR]:([^⟧]+)⟧/g, "$1").replace(/⟦s:([^⟧]+)⟧/g, (m, s) => SUB(s)).replace(/⟦[a-z]:([^⟧]+)⟧/g, "$1").replace(/\s+/g, " ").trim();
@@ -762,77 +479,8 @@ const traitGroupByLabel = label => { for (const g of filterGroups()) for (const 
 
 /** The list's short label: "1 Bane", "1 Boon, Empowered +1", "+1d6 Holy, +1d4 Psychic", "Has Beacon's Step", "Aura 2: Beacon's Ward". */
 export function ruleLabel(rIn, ctx = {}) {
-  const r = normRule(rIn), nm = u => ctx.names?.[u] || "";
-  let t = "";
-  switch (r.kind) {
-    case "act": { const p = payload(r, false).map(plainText); if (r.dmg.on) p.push(...r.dmg.list.map(d => `+${formulaWords(d.dice).replace(/the origin's /g, "")}${d.sub ? ` ${SUB(d.sub)}` : ""}`)); t = p.join(", ") || "(empty)"; break; }
-    case "grant": {
-      const name = nm(r.item) || r.itemName;
-      if (!name) { t = r.msg.on ? "Message" : "Grants (empty)"; break; }
-      const w = { lasts: "", turn: "Each turn: ", enc: "Each encounter: ", damage: "On damage: ", markDown: "Mark Down: " }[r.when] ?? "";
-      t = r.itemType === "action" ? `${w}${r.amode === "offers" ? "Offers " : r.amode === "has" && r.when === "lasts" ? "Has " : "use of "}${name}` : `${w}${name}${r.valued ? ` ${r.val}` : ""}`;
-      break;
-    }
-    case "value":
-      if (r.stat === "guard") t = `Guard ${formulaWords(r.val).replace(/the origin's /g, "")}`;
-      else if (r.stat === "uses") t = r.freqWhich === "encounter" ? "Own Encounter Actions a second time" : "Own Round Actions twice per turn-cycle";
-      else t = r.stat === "rally" ? "Rally Points heal more" : plainText(sentence(r, ctx)).replace(/\.$/, "").replace(/, while.*/, "").replace(/, only against the damage of its own (.*)$/, " (own $1)").replace(/^Has /, "");
-      break;
-    case "ap": {
-      const n = Number(r.amount), sign = isNum(r.amount) && n > 0 ? "+" : "";
-      t = r.mode === "loseNow" ? `Lose ${r.byValue ? "value in" : r.amount} AP now` : `${r.mode === "regain" ? "Regain" : "Turn start"} ${sign}${r.amount} AP${r.byValue ? " × value" : ""}`;
-      break;
-    }
-    case "moment": {
-      const tr = { turnStart: "Turn start", turnEnd: "Turn end", encStart: "Encounter", onDamage: "On damage", markDown: "Mark Down", allyState: "Ally Bloodied/Down", damagedDown: "Damaged Down", afterAction: "After an Action", enemyStrikeMiss: "Enemy Strike miss" }[r.trigger] ?? r.trigger;
-      const up = r.trigger === "afterAction" && r.do === "grantEffect" ? (r.valMode === "increase" ? ` +${r.val}` : r.val > 1 ? ` ${r.val}` : "") : "";
-      const act = r.do === "damage" ? `${r.dmg}${r.sub ? ` ${SUB(r.sub)}` : ""}` : r.do === "heal" ? `Heal ${r.formula}` : r.do === "guard" ? `Guard ${r.formula}` : r.do === "grantEffect" ? `${nm(r.fx) || r.fxName || "(empty)"}${up}` : r.do === "escalation" ? "Escalation +1" : "Message";
-      t = `${tr}: ${act}`;
-      break;
-    }
-    case "modact":
-      if (r.mode === "weaponProp") t = `${r.weapon === "fists" ? "Fists" : "Weapons"} ${r.gl === "gains" ? "gain" : "lose"} ${T().removableProps?.[r.prop] ?? T().weaponTraits?.[r.prop] ?? r.prop}`;
-      else if (r.mode === "mastery") t = `Starting Mastery ${r.mval}`;
-      else if (r.mode === "evadeMore") t = `Evade +${plural(r.squares, "square")}`;
-      else if (r.mode === "apCost") t = `${r.spec || basicLabel(r.targetBasic)} (${r.toAp} AP)`;
-      else if (r.mode === "basicLine") t = `${basicLabel(r.targetBasic)}${lineState(r) ? ` (${TARGET_STATES[lineState(r)]})` : ""}`;
-      else t = `Modify ${r.spec || "Action"}`;
-      break;
-    case "limit": {
-      const bits = [];
-      if (r.noReactions) bits.push(r.noReactions === "vsOrigin" ? "No Reactions vs origin" : "No Reactions");
-      if (r.blockActions.on) bits.push("Blocks Actions");
-      if (r.blockDrag) bits.push("Can't move");
-      if (r.moveDir) bits.push(r.moveHow === "difficult" ? `${cap(r.moveDir)}: Difficult Terrain` : `Can't move ${r.moveDir}`);
-      if (r.allTerrainDifficult) bits.push("All Difficult Terrain");
-      if (r.ignoreDifficultTerrain) bits.push("Ignores Difficult Terrain");
-      if (r.passCreatures) bits.push("Pass through creatures");
-      if (r.noCreatureDt) bits.push("No creature DT");
-      if (r.noConsumables) bits.push("No consumables");
-      if (r.noMoveReactions) bits.push("No Move Reactions");
-      if (r.noActionReactions) bits.push("No Action Reactions");
-      t = bits.join(", ") || "(empty)";
-      break;
-    }
-    case "sense": {
-      const bits = [];
-      if (r.sight === "none") bits.push("Blinded (no sight)");
-      else if (r.sight === "obscured") bits.push("Sight Obscured");
-      if (r.perceiveShift) bits.push(`Perceived ${r.perceiveShift > 0 ? "+1" : "-1"} step`);
-      if (r.light.on) bits.push(`Light ${r.light.bright} / ${r.light.dim}`);
-      if (r.grant?.name) bits.push(`${r.grant.name}${r.grant.range ? ` ${r.grant.range} sq` : ""}`);
-      t = bits.join(", ") || "(empty)";
-      break;
-    }
-    case "core": t = CORE_BEHAVIORS[r.behavior]?.label ?? r.behavior; break;
-    case "aura": {
-      const carries = r.inside.carries.filter(c => c.on).map(c => nm(c.fx) || c.fxName || "(empty)");
-      const bits = [...carries, r.inside.heal.on ? `heal ${r.inside.heal.formula}` : "", r.inside.guard.on ? `guard ${r.inside.guard.formula}` : "", r.inside.ht.on ? `HT ${r.inside.ht.list.map(d => `${d.dice}${d.sub ? ` ${SUB(d.sub)}` : ""}`).join(" + ")}` : "", r.inside.diff.on ? "Difficult" : ""].filter(Boolean);
-      t = `Aura ${String(r.size).replace(/@origin\./g, "")}: ${bits.join(" + ") || "(empty)"}`;
-      break;
-    }
-  }
-  return cap(t);
+  const r = normRule(rIn);
+  return cap(KINDS[r.kind]?.label(r, ctx) ?? "");
 }
 /** A part row's summary (On matching Rolls): "1 Boon", "Empowered +1", "+1d6 Holy, +1d4 Psychic", "Low cover and one range Bane", the note's title. */
 export function partSummary(rIn, key) {
@@ -1063,6 +711,591 @@ export function previewCells(shape, size, k = 5) {
   return { n, cells, N };
 }
 
+/* ------------------------------------------------------------------ the options of each kind (v0.0.737) */
+// One entry per field a kind keeps (a dotted path; a path covers the fields under it): `readers`, the modules that read it at play time (fxrules.mjs:
+// the model itself reads it, as the gate, a sentence or a matcher); `match`, a pattern for the reader when the field's last name is too common;
+// `pane`, the editor pane shows it; `dead`, why nothing reads it (kept in data, hidden from the editor). Test t493 holds the list to the code.
+const o = (readers, x = {}) => ({ readers: readers.split(" ").filter(Boolean).map(f => `${f}.mjs`), ...x });
+const P = { pane: true };
+const dead = why => ({ readers: [], dead: why });
+const OPTIONS_act = {
+  dir: o("effects automation", P), filter: o("effects", P), attrs: o("effects actionrows"), from: o("effects actionrows", P),
+  vs: o("effects bonus", P), targetUuid: o("effects"), uses: o("effects rulequery", P), sees: o("fxrules", P), origin: o("fxrules", P),
+  "bb.on": o("effects", { ...P, match: "bb\\??\\.on" }), "bb.boons": o("effects", P), "bb.banes": o("effects", P), "bb.favored": o("effects", P), "bb.doomed": o("effects", P),
+  "bb.name": o("effects", { ...P, match: "bb\\??\\.name" }), "bb.byValue": o("effects", P),
+  "emp.on": o("effects", { ...P, match: "emp\\??\\.on" }), "emp.emp": o("effects", { match: "emp\\.emp" }),
+  "emp.mode": dead("never read: the Empowered part is always Empowered 1 (effects.mjs damageSteps)"),
+  "emp.enf": dead("never read: no rule makes Enfeebled (its roll-dialog button is gone since v0.0.407)"),
+  "dmg.on": o("bonus", { ...P, match: "dmg\\??\\.on" }), "dmg.list": o("bonus actionrows", P),
+  "ign.on": o("automation", { ...P, match: "ign\\??\\.on" }), "ign.low": o("automation", { ...P, match: "ign\\[" }), "ign.medium": o("automation", { ...P, match: "ign\\[" }),
+  "ign.high": o("automation", { ...P, match: "ign\\[" }), "ign.range": o("automation", P), "ign.engaged": o("automation", P), "ign.engagedTarget": o("automation", P),
+  "ign.coverLower": o("automation", P), "ign.coverHigher": o("automation", P), "ign.daunted": o("automation"), "ign.ignoreCond": o("automation", P), "ign.flankAny": o("flanking", P),
+  "note.on": o("effects", { ...P, match: "note\\??\\.on" }), "note.title": o("effects", P), "note.text": o("effects", P)
+};
+const OPTIONS_value = {
+  stat: o("defense speedmods attrmods", P), which: o("defense", P), val: o("defense speedmods attrmods", P), mode: o("defense speedmods", P),
+  name: o("defense speedmods", { ...P, match: "r\\.name" }), vs: o("defense", P), tags: o("defense", P), byValue: o("speedmods", P), min: o("speedmods", P),
+  sees: o("fxrules", P), origin: o("fxrules", P), rally: o("automation", P), rallyRange: o("automation"),
+  rw: o("ccdamage", P), rwSub: o("ccdamage", P), rwVal: o("ccdamage", P), freqWhich: o("usage", P), attrs: o("attrmods", P),
+  own: o("fxrules", { ...P, match: "own\\?\\.on" })   // only on a `resist` rule while it is on (resistApplies)
+};
+const OPTIONS_ap = {
+  mode: o("combat", P), amount: o("combat", P), byValue: o("combat", P), carryToRegain: o("conditions", P),
+  endAfterSpend: o("combat", P),   // read for `regain` only (Slowed ends at the end of the turn); the pane shows it for that mode only
+  maxDelta: dead("never read: Max AP always moves with Quickened and Slowed (combat.mjs apMax)")
+};
+const OPTIONS_moment = {
+  trigger: o("automation states triggers actions", P), do: o("automation states triggers actions", P),
+  dmg: o("condrules effects", P), pool: o("condrules", P), sub: o("condrules", P),
+  formula: dead("only heal and guard read it, and no trigger runs them (moment.pairs)"),
+  fx: o("automation triggers", P), fxName: o("blood"), range: o("states", P), dmgPool: o("triggers", P), dmgSub: o("triggers", P), dmgTag: o("triggers", P),
+  "msg.to": o("automation", P), "msg.text": o("automation", P),
+  // the trigger afterAction's own fields (kept on the rule only for it): fxrules.mjs afterActionMatches and grantedValue
+  filter: o("fxrules", P), minAp: o("fxrules", P), oncePerTurn: o("automation", P), valMode: o("fxrules blood", P), val: o("fxrules", P), valMax: o("fxrules automation", P),
+  notOnRelease: o("automation", P),
+  once: o("actions")   // kept only when set ("encounter": enemyStrikeMiss once an encounter)
+};
+const OPTIONS_grant = {
+  item: o("automation rulequery", P), itemName: o("automation rulequery"), itemType: o("automation rulequery"), valued: o("effects"),
+  src: o("fxrules"), val: o("effects", P), valMode: o("effects", P), origin: o("fxrules", P), when: o("automation", P), amode: o("automation rulequery", P),
+  uses: o("rulequery", P), ap: o("automation", P), bbn: o("rulequery", P), bbk: o("rulequery", P), distinct: o("rulequery", P), wait: o("hud", P), asR: o("automation"),
+  riders: o("rulequery", P), pool: o("triggers", P), sub: o("triggers", P), tag: o("triggers", P),
+  "msg.on": o("automation", { ...P, match: "msg\\?\\.on" }), "msg.to": o("automation", P), "msg.text": o("automation", P)
+};
+const OPTIONS_modact = {
+  mode: o("hooks fists mastery", P), targetBasic: o("hooks", P), lineText: o("actions cardmodel", P), againOf: o("actions", P),
+  extraD: o("actions", P), extraDTier: o("actions", P), spendAp: o("actions rollinput", P), spendDice: o("hooks", P), spendTiers: o("actions rollinput", P),
+  spendPer: dead("never read: the spend is once an encounter (actions.mjs onceUsed)"),
+  markKind: o("hooks", P), fromAp: o("hooks", P), toAp: o("hooks", P), squares: o("hooks", P), weapon: o("fists", P), gl: o("fists", P), prop: o("fists", P),
+  mprop: o("mastery", P), mval: o("mastery", P), spec: o("actions", P), whenUse: o("actions", P), critical: o("actions", P), effects: o("actions", P)
+};
+const OPTIONS_limit = {
+  chosen: o("effects", P), noReactions: o("condrules", P), blockActions: o("condrules", { ...P, match: "blockActions" }), blockDrag: o("move", P), moveDir: o("move", P), moveHow: o("move", P),
+  allTerrainDifficult: o("move", P), passCreatures: o("move", P), noCreatureDt: o("move", P), noConsumables: o("actions", P), sees: o("fxrules"), origin: o("fxrules", P),
+  ignoreDifficultTerrain: o("move", P), noMoveReactions: o("condrules", P), noActionReactions: o("condrules", P)   // the last three: kept only when true
+};
+const OPTIONS_sense = {
+  sight: o("senses", P), perceiveShift: o("senses", P), shiftWho: o("senses", P), shiftExcludeOrigin: o("senses", P),
+  "light.on": o("effects", { ...P, match: "light\\??\\.on" }), "light.bright": o("effects", P), "light.dim": o("effects", P), "light.color": o("effects", P), "light.alpha": o("effects", P),
+  "light.anim": o("effects", P), "light.aspeed": o("effects", P), "light.aint": o("effects", P),
+  grant: o("senses", { match: "rule\\?\\.grant" })   // a sense it gives (Stone-Sense); kept only when named; written in content, not the pane
+};
+const OPTIONS_aura = { size: o("aura", P), inside: o("aura areafx", P), show: o("areafx", P), outline: o("areafx", P), fill: o("areafx", P) };
+const OPTIONS_core = { behavior: o("rulequery", P) };
+const OPTIONS__gate = {
+  minEsc: o("fxrules", P), sees: o("fxrules", P), origin: o("fxrules", P), selfState: o("fxrules", P), targetState: o("fxrules", P),
+  turnMove: o("fxrules", P),   // stayedThisTurn has no source yet (hooks.mjs tracks only `moved`): the engine's Stage 4
+  hasCond: o("fxrules", P), lacksCond: o("fxrules", P)
+};
+/** The moment kind: which Do each trigger runs (the readers: automation, states, mark, triggers, actions, combat). A pair not here does nothing. */
+export const MOMENT_PAIRS = {
+  turnStart: ["grantEffect", "message"], turnEnd: ["damage"], encStart: ["grantEffect", "message"], onDamage: ["grantEffect"], markDown: ["escalation", "message"],
+  allyState: ["escalation"], damagedDown: ["escalation"], afterAction: ["grantEffect"], enemyStrikeMiss: ["escalation"]
+};
+
+/* ------------------------------------------------------------------ the kind registry (v0.0.737, the engine: Stage 1) */
+// Each of the 10 kinds in one place: its defaults, how it is normalized, its sentence, its list label, when it does nothing yet, which way it
+// leans (Buff / Debuff), and its options (each field: the modules that read it, whether the editor pane shows it, or why it is dead). normRule,
+// sentence, ruleLabel, isEmptyRule and rulequery.mjs effectPolarity dispatch here. `_gate` holds the options of the shared "When it works" gate.
+const nmOf = ctx => u => ctx?.names?.[u] || "";
+export const KINDS = {
+  act: {
+    defaults: () => ({ dir: "by", filter: { all: [], any: [], not: [] }, attrs: [], from: [], vs: "any", targetUuid: "", uses: "every", sees: false, origin: "",
+      bb: { on: false, boons: 0, banes: 0, favored: false, doomed: false, name: "", byValue: false }, emp: { on: false, mode: "set", emp: 1, enf: 0 },
+      dmg: { on: false, list: [dmgEntry()] }, ign: { on: false, low: false, medium: false, high: false, range: "none", engaged: false, engagedTarget: false, coverLower: false, coverHigher: false, daunted: false, ignoreCond: [], flankAny: false },
+      note: { on: false, title: "", text: "" } }),
+    normalize(x, r) {
+      x.dir = x.dir === "against" ? "against" : "by"; x.filter = normFilter(x.filter); x.from = [...new Set((x.from ?? []).filter(known))]; x.attrs = (x.attrs ?? []).filter(a => a in T().attributes);
+      x.vs = ["any", "origin", "marked", "notorigin", "target"].includes(x.vs) ? x.vs : "any"; x.targetUuid = String(x.targetUuid ?? "");
+      x.uses = ["every", "round", "next"].includes(x.uses) ? x.uses : "every";
+      x.bb.boons = clamp(x.bb.boons, 0, 5); x.bb.banes = clamp(x.bb.banes, 0, 5); x.bb.favored = !!x.bb.favored; x.bb.doomed = !!x.bb.doomed;
+      x.bb.name = ["field", "pressure", "support"].includes(x.bb.name) ? x.bb.name : "";
+      x.emp.mode = x.emp.mode === "inc" ? "inc" : "set"; x.emp.emp = clamp(r?.emp?.emp ?? (x.emp.on ? 1 : 0), 0, 5); x.emp.enf = clamp(r?.emp?.enf ?? 0, 0, 5);
+      x.dmg.list = (x.dmg.list?.length ? x.dmg.list : [dmgEntry()]).map(d => ({ ...dmgEntry(d), pool: d.pool === "M" ? "M" : "B", sub: d.sub === "W" ? "W" : subOk(d.sub), tiers: tiersOf(d.tiers ?? [1, 2, 3]) }));   // v0.0.345: "W" = the weapon's subtype
+      x.ign.range = ["none", "one", "all"].includes(x.ign.range) ? x.ign.range : "none";
+      const ic = [...new Set((x.ign.ignoreCond ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
+      if (x.ign.daunted && !ic.includes("daunted")) ic.push("daunted");
+      x.ign.ignoreCond = ic; x.ign.daunted = ic.includes("daunted");
+      x.ign.flankAny = !!x.ign.flankAny;   // v0.0.678 (E5, Gang Up): you flank with any ally who threatens the creature (flanking.mjs)
+    },
+    sentence(r, ctx, { who, nm, esc0, gc }) {
+      const p = payload(r);
+      if (!p.length) return "Does nothing yet: switch on a part below.";
+      let sc = actScope(r);
+      if (r.vs !== "any") sc += `${r.dir === "by" ? " against " : " made by "}${VS_WORD(r.vs, who, nm(r.targetUuid))}`;
+      if (r.uses === "round") sc += ", once a round";   // v0.0.680 (Lucas on Dirty Fighting: the player picks when): was "the first each round"
+      if (r.sees) sc += `, while they see ⟦a:${who}⟧`;
+      let s = `${sc}${gc}${esc0}: ${andJoin(p)}`;
+      if (r.dmg.on) for (const d of r.dmg.list) { if (d.fx) s += `; the target gains ⟦a:${nm(d.fx) || d.fxName || "an Effect"}⟧${tiersT(d.tiers)}`; if (d.text) s += `; ${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}`; }
+      return `${s}.`;
+    },
+    label(r, ctx) {
+      let t = "";
+      const p = payload(r, false).map(plainText); if (r.dmg.on) p.push(...r.dmg.list.map(d => `+${formulaWords(d.dice).replace(/the origin's /g, "")}${d.sub ? ` ${SUB(d.sub)}` : ""}`)); t = p.join(", ") || "(empty)"; return t;
+    },
+    isEmpty: r => !payload(r).length,
+    polarity(r) {
+      let buff = 0, debuff = 0;
+      if (r.bb.on) {
+        if (r.dir === "by") {
+          if (r.bb.boons || r.bb.favored) buff++;
+          if (r.bb.banes || r.bb.doomed) debuff++;
+        } else {
+          if (r.bb.boons || r.bb.favored) debuff++;
+          if (r.bb.banes || r.bb.doomed) buff++;
+        }
+      }
+      if (r.emp.on) buff++;
+      if (r.dmg.on) { if (r.dir === "by") buff++; else debuff++; }
+      if (r.ign.on) buff++;
+      return { buff, debuff };
+    },
+    options: OPTIONS_act
+  },
+  value: {
+    defaults: () => ({ stat: "defense", which: "all", val: "1", mode: "bonus", name: "", vs: "any", tags: [], byValue: false, min: "", sees: false, origin: "", rally: "@origin.pow + 2", rallyRange: 0, rw: "resist", rwSub: "", rwVal: 1, freqWhich: "round" }),
+    normalize(x, r) {
+      x.stat = ["defense", "speed", "rally", "resist", "uses", "guard", "attribute"].includes(x.stat) ? x.stat : "defense";
+      // the Scoundrel's Foundry pass (E2; Chapter 8, Riled, Winded): the Attributes it changes; kept on the rule only for that stat
+      if (x.stat === "attribute") x.attrs = [...new Set((r?.attrs ?? []).filter(a => a in (T().attributes ?? {})))]; else delete x.attrs; x.mode = ["bonus", "inc", "set"].includes(x.mode) ? x.mode : "bonus";
+      x.name = ["field", "pressure", "support"].includes(x.name) ? x.name : ""; x.which = x.which in T().defenseKinds ? x.which : "all";
+      x.vs = ["any", "origin", "marked"].includes(x.vs) ? x.vs : "any"; x.val = String(x.val ?? "0");
+      x.tags = [...new Set((x.tags ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
+      x.byValue = !!x.byValue; x.min = x.min === "" || x.min === null || x.min === undefined ? "" : clamp(x.min, 0, 30);
+      x.rwVal = isNum(x.rwVal) ? clamp(x.rwVal, 0, 99) : String(x.rwVal ?? "1").trim() || 1; x.rwSub = subOk(x.rwSub);   // v0.0.324: a number or a formula
+      x.rw = ["resist", "weak", "immune"].includes(x.rw) ? x.rw : "resist"; x.rallyRange = clamp(x.rallyRange, 0, 99);
+      x.freqWhich = x.freqWhich === "encounter" ? "encounter" : "round";
+      // v0.0.612 (Sorcerer S31, Unburnt): a Resistance / Weakness / Immunity only against the damage of the bearer's own Actions with all of these traits
+      // (none: any of its Actions); the field stays on the rule only while it is on
+      const own = { on: !!r?.own?.on, traits: [...new Set((r?.own?.traits ?? []).filter(k => typeof k === "string" && k in (T().traits ?? {})))] };
+      if (x.stat === "resist" && own.on) x.own = own; else delete x.own;
+    },
+    sentence(r, ctx, { who, nm, esc0, gc }) {
+      if (r.stat === "attribute") {   // E2 (Chapter 8, Riled): "Mind and Appeal are 1 lower (times its value)"
+        const n = Math.trunc(Number(r.val)) || 0, names = (r.attrs ?? []).map(a => T().attributes?.[a] ?? a);
+        if (!names.length) return "Choose the Attributes below.";
+        return `${andJoin(names)} ${names.length > 1 ? "are" : "is"} ${Math.abs(n)} ${n < 0 ? "lower" : "higher"}${r.byValue ? " (times its value)" : ""}, for everything ${names.length > 1 ? "they set" : "it sets"}${gc}${esc0}.`;
+      }
+      if (r.stat === "guard") return isNum(r.val) ? `Grants ⟦a:Guard ${r.val}⟧${gc}${esc0}.` : `Grants ⟦a:Guard⟧ equal to ${formulaWords(r.val)}${gc}${esc0}.`;
+      if (r.stat === "uses") return `${cap(T().freqMore?.[r.freqWhich] ?? "")}${gc}${esc0}.`;
+      if (r.stat === "rally") return `Each Rally Point heals ${formulaWords(r.rally)} more${r.rallyRange ? `, for this creature and its allies within ${r.rallyRange} squares` : ""}${gc}${esc0}.`;
+      if (r.stat === "resist") {   // v0.0.325: a formula reads "Resist N Fire, N equal to the origin's Power Modifier"
+        if (!r.rwSub) return "Choose a damage type below.";
+        // v0.0.612 (Unburnt): limited to the damage of the bearer's own Actions with these traits
+        const ownT = r.own?.on ? `, only against the damage of its own ${r.own.traits.length ? `[${trChips(r.own.traits).join(", ")}] ` : ""}Actions` : "";
+        if (r.rw === "immune") return `Has ⟦a:Immune ${SUB(r.rwSub)}⟧${ownT}${gc}${esc0}.`;
+        const w = r.rw === "weak" ? "Weak" : "Resist";
+        return isNum(r.rwVal) ? `Has ⟦a:${w} ${r.rwVal} ${SUB(r.rwSub)}⟧${ownT}${gc}${esc0}.` : `Has ⟦a:${w} N ${SUB(r.rwSub)}⟧, N equal to ${formulaWords(r.rwVal)}${ownT}${gc}${esc0}.`;
+      }
+      const what = r.stat === "defense" ? (r.which === "all" ? "every Defense" : ({ armor: "Armor Defense", ward: "Ward Defense", steadiness: "Steadiness" }[r.which] ?? `Defense ${T().defenseKinds[r.which]}`)) : "every Speed";
+      const amt = formulaWords(r.val), n = Number(r.val), sign = !isNum(r.val) || n >= 0 ? "+" : "";
+      let s = r.mode === "set" ? `${cap(what)} becomes ${amt}` : r.mode === "inc" ? `${isNum(r.val) && n < 0 ? `Decrease ${what} by ${Math.abs(n)}` : `Increase ${what} by ${amt}`}`
+        : isNum(r.val) ? `⟦o:${sign}${amt} ${r.name ? `${cap(r.name)} ` : ""}bonus⟧ to ${what}` : `⟦o:A ${r.name ? `${cap(r.name)} ` : ""}bonus⟧ to ${what} equal to ${formulaWords(r.val)}`;   // v0.0.325: a formula reads in words
+      if (r.mode === "bonus" && isNum(r.val) && n < 0) s = `⟦b:${amt} ${r.name ? `${cap(r.name)} ` : ""}penalty⟧ to ${what}`;
+      if (r.stat === "speed" && r.byValue) s += " (times its value)";
+      if (r.stat === "speed" && r.min !== "") s += ` (minimum ${r.min})`;
+      if (r.stat === "defense" && r.vs !== "any") s += ` against ${VS_WORD(r.vs, who)}`;
+      if (r.stat === "defense" && r.tags.length) s += ` against ${orJoin(r.tags.map(cap))} creatures`;
+      if (r.sees) s += `, while they see ⟦a:${who}⟧`;
+      return `${s}${gc}${esc0}.`;
+    },
+    label(r, ctx) {
+      let t = "";
+      if (r.stat === "guard") t = `Guard ${formulaWords(r.val).replace(/the origin's /g, "")}`;
+      else if (r.stat === "uses") t = r.freqWhich === "encounter" ? "Own Encounter Actions a second time" : "Own Round Actions twice per turn-cycle";
+      else t = r.stat === "rally" ? "Rally Points heal more" : plainText(sentence(r, ctx)).replace(/\.$/, "").replace(/, while.*/, "").replace(/, only against the damage of its own (.*)$/, " (own $1)").replace(/^Has /, "");
+      return t;
+    },
+    isEmpty: r => (r.stat === "resist" && !r.rwSub) || (r.stat === "guard" && !String(r.val ?? "").trim()),
+    polarity(r) {
+      let buff = 0, debuff = 0;
+      if (r.stat === "rally" || r.stat === "uses" || r.stat === "guard") buff++;
+      else if (r.stat === "resist") { if (r.rw === "weak") debuff++; else buff++; }
+      else if (r.stat === "attribute") { if ((Number(r.val) || 0) < 0) debuff++; else buff++; }   // E2: Riled, Winded
+      else if (r.stat === "defense" || r.stat === "speed") {
+        const n = Number(r.val);
+        if (r.mode === "set" && r.stat === "speed") {
+          if (String(r.val).includes("/") || (Number.isFinite(n) && n === 0)) debuff++; else buff++;
+        } else if (Number.isFinite(n)) {
+          if (n > 0) buff++; else if (n < 0) debuff++;
+        } else buff++;
+      }
+      return { buff, debuff };
+    },
+    options: OPTIONS_value
+  },
+  ap: {
+    defaults: () => ({ mode: "turnStart", amount: "1", byValue: false, maxDelta: true, carryToRegain: false, endAfterSpend: false }),
+    normalize(x, r) {
+      x.mode = ["turnStart", "regain", "loseNow"].includes(x.mode) ? x.mode : "turnStart";
+      x.amount = String(x.amount ?? "1");
+      x.byValue = !!x.byValue; x.maxDelta = !!x.maxDelta; x.carryToRegain = !!x.carryToRegain; x.endAfterSpend = !!x.endAfterSpend;
+    },
+    sentence(r, ctx, { who, nm, esc0, gc }) {
+      const amt = formulaWords(r.amount), n = Number(r.amount), neg = isNum(r.amount) && n < 0;
+      const signed = `${!neg && isNum(r.amount) && n > 0 ? "+" : ""}${amt} AP`;
+      const mark = neg ? `⟦b:${signed}⟧` : `⟦o:${signed}⟧`;
+      let s = "";
+      if (r.mode === "loseNow") s = `Loses ${r.byValue ? "its value in" : amt} AP immediately${r.carryToRegain ? " (any remainder reduces its next turn's AP)" : ""}; then it ends`;
+      else if (r.mode === "regain") s = `Regains ${mark}${r.byValue ? " (times its value)" : ""} at the end of its turn${r.maxDelta ? " (changes Max AP)" : ""}${r.endAfterSpend ? "; ends after it spends AP" : ""}`;
+      else s = `Starts each turn with ${mark}${r.byValue ? " (times its value)" : ""}${r.maxDelta ? " (changes Max AP)" : ""}`;
+      return `${s}${gc}${esc0}.`;
+    },
+    label(r, ctx) {
+      let t = "";
+      const n = Number(r.amount), sign = isNum(r.amount) && n > 0 ? "+" : "";
+      t = r.mode === "loseNow" ? `Lose ${r.byValue ? "value in" : r.amount} AP now` : `${r.mode === "regain" ? "Regain" : "Turn start"} ${sign}${r.amount} AP${r.byValue ? " × value" : ""}`;
+      return t;
+    },
+    isEmpty: r => false,
+    polarity(r) {
+      let buff = 0, debuff = 0;
+      const n = Number(r.amount);
+      if (r.mode === "loseNow") debuff++;
+      else if (Number.isFinite(n) && n < 0) debuff++;
+      else buff++;
+      return { buff, debuff };
+    },
+    options: OPTIONS_ap
+  },
+  moment: {
+    defaults: () => ({ trigger: "turnEnd", do: "damage", dmg: "1d6", pool: "B", sub: "", formula: "1d4", fx: "", fxName: "", range: 0, dmgPool: "any", dmgSub: "", dmgTag: "",
+      msg: { to: "owners", text: "" },   // v0.0.634 (I4 slice 3): a message is text only; an Action at a moment is a grant (its question) or a Reaction
+      // v0.0.612 (Sorcerer S31, the trigger "afterAction"; kept on a rule only while that is its trigger): the Action's filter, its least AP, once a turn,
+      // and how a valued Effect is granted (set / increase by `val`, at most `valMax`, 0 = no cap; not when a release went into the Action)
+      filter: { all: [], any: [], not: [] }, minAp: 0, oncePerTurn: false, valMode: "set", val: 1, valMax: 0, notOnRelease: false }),
+    normalize(x, r) {
+      x.trigger = ["turnStart", "turnEnd", "encStart", "onDamage", "markDown", "allyState", "damagedDown", "afterAction", "enemyStrikeMiss"].includes(x.trigger) ? x.trigger : "turnEnd";
+      x.do = ["damage", "heal", "guard", "grantEffect", "message", "escalation"].includes(x.do) ? x.do : "damage";
+      x.dmg = String(x.dmg ?? "1d6"); x.pool = ["", "B", "M"].includes(x.pool) ? x.pool : "B"; x.sub = subOk(x.sub);
+      x.formula = String(x.formula ?? "1d4"); x.fx = String(x.fx ?? ""); x.fxName = String(x.fxName ?? "");
+      x.range = clamp(x.range, 0, 30);
+      x.dmgPool = ["any", "B", "M"].includes(x.dmgPool) ? x.dmgPool : "any"; x.dmgSub = subOk(x.dmgSub); x.dmgTag = String(x.dmgTag ?? "").trim();
+      x.msg = { to: x.msg?.to === "all" ? "all" : "owners", text: String(x.msg?.text ?? "") };   // v0.0.634 (I4 slice 3): no Action button
+      if (r?.once) x.once = String(r.once); else delete x.once;
+      if (x.trigger === "afterAction") {   // v0.0.612 (Sorcerer S31): "after it uses a [Fire, Spell] Action of 2 AP or more, once a turn"
+        x.filter = normFilter(x.filter); x.minAp = clamp(x.minAp, 0, 4); x.oncePerTurn = !!x.oncePerTurn;
+        x.valMode = x.valMode === "increase" ? "increase" : "set"; x.val = clamp(x.val || 1, 1, 20); x.valMax = clamp(x.valMax, 0, 20); x.notOnRelease = !!x.notOnRelease;
+      } else for (const k of AFTER_ACTION_FIELDS) delete x[k];
+    },
+    sentence(r, ctx, { who, nm, esc0, gc }) {
+      const trig = MOMENT_TRIG(r, who);
+      let act = "";
+      if (r.do === "damage") {
+        const p = r.pool || "B";
+        act = `takes ⟦d:${POOL(p)}:${formulaWords(r.dmg)}${r.pool ? ` [${POOL(p)}]` : ""}⟧${r.sub ? ` ⟦s:${r.sub}⟧` : ""} damage`;
+      } else if (r.do === "heal") act = `heals ${formulaWords(r.formula)}`;
+      else if (r.do === "guard") act = `gains Guard equal to ${formulaWords(r.formula)}`;
+      else if (r.do === "grantEffect") {
+        const target = r.trigger === "onDamage" ? "that creature" : "it";
+        act = `${target} gains ⟦a:${nm(r.fx) || r.fxName || "an Effect"}⟧`;
+        if (r.trigger === "afterAction") {   // v0.0.612: a valued Effect's value, its cap, and "not when a release went into it"
+          if (r.valMode === "increase") act += `, its value raised by ${r.val}`; else if (r.val > 1) act += ` ${r.val}`;
+          if (r.valMax > 0) act += ` (at most ${r.valMax})`;
+          if (r.notOnRelease) act += ", unless a release went into that Action";
+        }
+      } else if (r.do === "message") {
+        act = `posts “${r.msg.text || "…"}” to ${r.msg.to === "all" ? "everyone" : "its owners and the GM"}`;
+      } else if (r.do === "escalation") act = "once an encounter, its Escalation rises by 1";
+      return `${trig}${gc}: ${act}${esc0}.`;
+    },
+    label(r, ctx) {
+      const nm = nmOf(ctx);
+      let t = "";
+      const tr = { turnStart: "Turn start", turnEnd: "Turn end", encStart: "Encounter", onDamage: "On damage", markDown: "Mark Down", allyState: "Ally Bloodied/Down", damagedDown: "Damaged Down", afterAction: "After an Action", enemyStrikeMiss: "Enemy Strike miss" }[r.trigger] ?? r.trigger;
+      const up = r.trigger === "afterAction" && r.do === "grantEffect" ? (r.valMode === "increase" ? ` +${r.val}` : r.val > 1 ? ` ${r.val}` : "") : "";
+      const act = r.do === "damage" ? `${r.dmg}${r.sub ? ` ${SUB(r.sub)}` : ""}` : r.do === "heal" ? `Heal ${r.formula}` : r.do === "guard" ? `Guard ${r.formula}` : r.do === "grantEffect" ? `${nm(r.fx) || r.fxName || "(empty)"}${up}` : r.do === "escalation" ? "Escalation +1" : "Message";
+      t = `${tr}: ${act}`;
+      return t;
+    },
+    isEmpty: r => r.do === "grantEffect" && !r.fx && !r.fxName,
+    polarity(r) {
+      let buff = 0, debuff = 0;
+      if (r.do === "damage") debuff++;
+      else if (["heal", "guard", "escalation"].includes(r.do)) buff++;
+      return { buff, debuff };
+    },
+    options: OPTIONS_moment,
+    pairs: MOMENT_PAIRS
+  },
+  grant: {
+    defaults: () => ({ item: "", itemName: "", itemType: "", valued: false, src: "", val: 1, valMode: "set", origin: "", when: "lasts", amode: "has", uses: 1, ap: 0, bbn: 0, bbk: "boons", distinct: false, wait: false, asR: false,
+      riders: [], pool: "any", sub: "", tag: "", msg: { on: false, to: "owners", text: "" } }),
+    normalize(x, r) {
+      x.val = clamp(x.val, 0, 20); x.uses = clamp(x.uses, 1, 20); x.ap = clamp(x.ap, 0, 4); x.bbn = clamp(x.bbn, 0, 5); x.bbk = x.bbk === "banes" ? "banes" : "boons";
+      x.valMode = ["set", "increase", "halfLevel"].includes(x.valMode) ? x.valMode : "set";
+      const okWhen = x.itemType === "action" ? ["lasts", "turn", "enc", "markDown"] : ["lasts", "turn", "enc", "damage", "markDown"];
+      if (!okWhen.includes(x.when)) x.when = "lasts";
+      // v0.0.632 (I4, Lucas's steps 1 and 5): "offers", an Action the creature already has shown in the HUD's Situational tab while the rule works
+      // (Prone: Stand and Crawl); only "while it lasts" (a moment's offer is a grant of uses, which asks its question)
+      x.amode = x.amode === "uses" ? "uses" : (x.amode === "offers" && x.itemType === "action" && x.when === "lasts") ? "offers" : "has"; x.pool = ["any", "B", "M"].includes(x.pool) ? x.pool : "any"; x.sub = subOk(x.sub);
+      x.wait = !!x.wait; x.asR = !!x.asR;
+      x.riders = (x.riders ?? []).slice(0, 2).map(rd => ({ tiers: tiersOf(rd.tiers ?? [3]), text: String(rd.text ?? ""), crit: !!rd.crit }));
+      x.msg.to = ["owners", "all"].includes(x.msg.to) ? x.msg.to : "owners";
+    },
+    sentence(r, ctx, { who, nm, esc0, gc }) {
+      const name = nm(r.item) || r.itemName || (r.item ? (r.itemType === "action" ? "an Action" : "an Effect") : "");
+      if (!name && !r.msg.on) return "Drop an Effect or an Action below.";
+      const W = { lasts: "", turn: "At the start of each of its turns, ", enc: "At the start of each encounter, ", markDown: "When the creature it marked goes Down, ", damage: "" }[r.when] ?? "";
+      let s = "";
+      if (!name) s = `${W}it posts a message`;
+      else if (r.itemType === "action") {
+        if (r.amode === "has" && r.when === "lasts") s = `Has the Action ⟦a:${name}⟧ while this effect lasts`;
+        else if (r.amode === "offers") s = `Offers ⟦a:${name}⟧ in the Situational tab while this effect lasts (an Action the creature has)`;
+        else {
+          s = `${W}${W ? "it can" : "Can"} use ⟦a:${name}⟧ ${r.uses === 1 ? "once" : `${r.uses} times`} for ${r.ap ? `${r.ap} AP` : "0 AP"}`;
+          if (r.bbn) s += `, with ${r.bbk === "boons" ? `⟦o:${plural(r.bbn, "Boon")}⟧` : `⟦b:${plural(r.bbn, "Bane")}⟧`}`;
+          if (r.distinct) s += ", a different creature each time";
+          if (r.wait) s += " (waits on HUD)";
+          for (const rd of r.riders) s += `; ${rd.crit ? "on a Critical" : (tiersT(rd.tiers).trim() || "on any tier")}, ${rd.text || "…"}`;
+        }
+      } else {
+        const label = `⟦a:${name}${r.valued ? ` ${r.val}` : ""}${r.src ? ` ${r.src} ${who}` : ""}⟧`;
+        if (r.when === "damage") s = `When it deals ${r.pool === "any" ? "" : `⟦d:${POOL(r.pool)}:[${POOL(r.pool)}]⟧ `}${r.sub ? `⟦s:${r.sub}⟧ ` : ""}damage to ${r.tag ? `a creature with the Tag ${r.tag}` : "a creature"}, that creature gains ${label}`;
+        else if (W) s = `${W}it gains ${label}`;
+        else s = `Is ${label}`;
+        if (r.valMode === "increase" && r.when === "lasts") s += " (raising the value it has)";
+        if (r.valMode === "halfLevel") s += " (half its level, rounded up)";
+      }
+      if (r.msg.on && r.when !== "lasts") s += `; posts “${r.msg.text || "…"}” to ${r.msg.to === "all" ? "everyone" : "its owners and the GM"}`;
+      return `${s}${gc}${esc0}.`;
+    },
+    label(r, ctx) {
+      const nm = nmOf(ctx);
+      let t = "";
+      const name = nm(r.item) || r.itemName;
+      if (!name) { t = r.msg.on ? "Message" : "Grants (empty)"; return t; }
+      const w = { lasts: "", turn: "Each turn: ", enc: "Each encounter: ", damage: "On damage: ", markDown: "Mark Down: " }[r.when] ?? "";
+      t = r.itemType === "action" ? `${w}${r.amode === "offers" ? "Offers " : r.amode === "has" && r.when === "lasts" ? "Has " : "use of "}${name}` : `${w}${name}${r.valued ? ` ${r.val}` : ""}`;
+      return t;
+    },
+    isEmpty: r => !(r.item || r.itemName || r.msg.on),
+    polarity(r) {
+      let buff = 0, debuff = 0;
+      if (r.itemType === "action" && r.amode !== "offers") buff++;   // v0.0.632: an offer is no buff (Prone stays a debuff)
+      return { buff, debuff };
+    },
+    options: OPTIONS_grant
+  },
+  modact: {
+    defaults: () => ({ mode: "mastery", targetBasic: "basicWeaponAttack", lineText: "", extraD: 0, extraDTier: 3, spendAp: 0, spendPer: "encounter", spendDice: "", spendTiers: [2, 3],
+      markKind: "", fromAp: 1, toAp: 0, squares: 1, weapon: "fists", gl: "loses", prop: "nonthreatening", mprop: "projectile", mval: 3, spec: "", whenUse: "always", critical: "", effects: "" }),
+    normalize(x, r) {
+      x.mode = ["basicLine", "apCost", "evadeMore", "weaponProp", "mastery", "actionText"].includes(x.mode) ? x.mode : "mastery";
+      x.targetBasic = String(x.targetBasic ?? "basicWeaponAttack");
+      delete x.state;   // v0.0.614: moved to the gate's Target state (normGate reads an old one)
+      x.againOf = String(x.againOf ?? "").trim();   // v0.0.678 (E8, Low Blow): a Feature whose once-a-round extra damage can be used a second time, on another target
+      x.lineText = String(x.lineText ?? ""); x.extraD = clamp(x.extraD, 0, 4); x.extraDTier = clamp(x.extraDTier || 3, 1, 3);
+      x.spendAp = clamp(x.spendAp, 0, 4); x.spendPer = x.spendPer === "round" ? "round" : "encounter";
+      x.spendDice = String(x.spendDice ?? ""); x.spendTiers = tiersOf(x.spendTiers ?? [2, 3]);
+      x.markKind = String(x.markKind ?? ""); x.fromAp = clamp(x.fromAp, 0, 4); x.toAp = clamp(x.toAp, 0, 4);
+      x.squares = clamp(x.squares || 1, 1, 10);
+      x.weapon = ["fists", "all"].includes(x.weapon) ? x.weapon : "fists"; x.gl = x.gl === "gains" ? "gains" : "loses";
+      x.prop = x.prop in (T().removableProps ?? {}) || x.prop in (T().weaponTraits ?? {}) ? x.prop : "nonthreatening";
+      x.mprop = x.mprop in (T().weaponTraits ?? {}) ? x.mprop : "projectile"; x.mval = clamp(x.mval, 0, 15);
+      x.spec = String(x.spec ?? ""); x.whenUse = x.whenUse === "outOfTurn" ? "outOfTurn" : "always";
+      x.critical = String(x.critical ?? ""); x.effects = String(x.effects ?? "");
+    },
+    sentence(r, ctx, { who, nm, esc0, gc }) {
+      let s = "";
+      if (r.mode === "weaponProp") s = `${r.weapon === "fists" ? "Its Fists" : "Its weapons"} ${r.gl === "gains" ? "gain" : "don't have"} the property ⟦a:${T().removableProps?.[r.prop] ?? T().weaponTraits?.[r.prop] ?? r.prop}⟧`;
+      else if (r.mode === "mastery") s = `Choose one weapon with the property ⟦a:${T().weaponTraits?.[r.mprop] ?? r.mprop}⟧: it starts at ${r.mval} Mastery`;
+      else if (r.mode === "evadeMore") s = `Evade moves +${plural(r.squares, "square")}`;
+      else if (r.mode === "apCost") s = `⟦a:${r.spec || basicLabel(r.targetBasic)}⟧${r.markKind ? ` (${r.markKind})` : ""} costs ${r.toAp} AP instead of ${r.fromAp} AP`;
+      else if (r.mode === "basicLine") {
+        const line = String(r.lineText ?? "").replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
+        const bits = [line, r.againOf && !line ? `${r.againOf} a second time this round, against another target` : "", r.extraD ? `+${r.extraD}[D] on T${r.extraDTier}` : "", r.spendAp ? `spend ${r.spendAp} AP (1/${r.spendPer}) for +${r.spendDice || "dice"}` : ""].filter(Boolean);
+        s = `Adds to ⟦a:${basicLabel(r.targetBasic)}⟧: ${bits.join("; ") || "…"}`;   // v0.0.614: its state is the gate's clause
+      } else {
+        const bits = [r.critical ? `Critical: ${r.critical}` : "", r.effects].filter(Boolean);
+        s = `Modifies ⟦a:${r.spec || "matching Actions"}⟧${r.whenUse === "outOfTurn" ? " (out of turn)" : ""}: ${bits.join("; ") || "…"}`;
+      }
+      return `${s}${gc}${esc0}.`;
+    },
+    label(r, ctx) {
+      let t = "";
+      if (r.mode === "weaponProp") t = `${r.weapon === "fists" ? "Fists" : "Weapons"} ${r.gl === "gains" ? "gain" : "lose"} ${T().removableProps?.[r.prop] ?? T().weaponTraits?.[r.prop] ?? r.prop}`;
+      else if (r.mode === "mastery") t = `Starting Mastery ${r.mval}`;
+      else if (r.mode === "evadeMore") t = `Evade +${plural(r.squares, "square")}`;
+      else if (r.mode === "apCost") t = `${r.spec || basicLabel(r.targetBasic)} (${r.toAp} AP)`;
+      else if (r.mode === "basicLine") t = `${basicLabel(r.targetBasic)}${lineState(r) ? ` (${TARGET_STATES[lineState(r)]})` : ""}`;
+      else t = `Modify ${r.spec || "Action"}`;
+      return t;
+    },
+    isEmpty: r => false,
+    polarity(r) {
+      let buff = 0, debuff = 0;
+      buff++;
+      return { buff, debuff };
+    },
+    options: OPTIONS_modact
+  },
+  limit: {
+    defaults: () => ({ chosen: false, noReactions: "", blockActions: { on: false, traits: [], basic: [], exceptBasic: [], freqs: [] }, blockDrag: false, moveDir: "", moveHow: "difficult", allTerrainDifficult: false, passCreatures: false, noCreatureDt: false, noConsumables: false, sees: false, origin: "" }),
+    normalize(x, r) {
+      x.noReactions = ["", "all", "vsOrigin"].includes(x.noReactions) ? x.noReactions : "";
+      // the Scoundrel's Foundry pass (Chapter 8, Staggered (X)): what it blocks is chosen when it is applied (Reactions, a Frequency or a trait):
+      // createEffect fills it in with chosenBlock (the condition window's type, a card's x:)
+      x.chosen = !!x.chosen;
+      x.blockActions = {
+        on: !!x.blockActions?.on,
+        traits: [...new Set((x.blockActions?.traits ?? []).filter(known))],
+        basic: [...new Set((x.blockActions?.basic ?? []).map(String).filter(Boolean))],
+        exceptBasic: [...new Set((x.blockActions?.exceptBasic ?? []).map(String).filter(Boolean))],
+        // the Scoundrel's Foundry pass (E1; book, Chapter 8, Staggered (Round)): the Frequencies it blocks, a Reaction of that Frequency included
+        freqs: [...new Set((x.blockActions?.freqs ?? []).map(String).filter(f => BLOCK_FREQS[f]))]
+      };
+      x.blockDrag = !!x.blockDrag;
+      x.moveDir = ["", "closer", "away"].includes(x.moveDir) ? x.moveDir : "";
+      x.moveHow = x.moveHow === "cant" ? "cant" : "difficult";
+      x.allTerrainDifficult = !!x.allTerrainDifficult; x.passCreatures = !!x.passCreatures; x.noCreatureDt = !!x.noCreatureDt; x.noConsumables = !!x.noConsumables;
+      if (r?.ignoreDifficultTerrain) x.ignoreDifficultTerrain = true; else delete x.ignoreDifficultTerrain;
+      if (r?.noMoveReactions) x.noMoveReactions = true; else delete x.noMoveReactions;
+      if (r?.noActionReactions) x.noActionReactions = true; else delete x.noActionReactions;
+    },
+    sentence(r, ctx, { who, nm, esc0, gc }) {
+      const parts = [];
+      if (r.chosen) parts.push("Can't use what it names, chosen when it is applied: Reactions, a Frequency or a trait");
+      if (r.noReactions === "all") parts.push("Can't use Reactions");
+      else if (r.noReactions === "vsOrigin") parts.push(`Can't use Reactions triggered by ⟦a:${who}⟧`);
+      if (r.blockActions.on) {
+        const what = [...(r.blockActions.freqs ?? []).map(k => BLOCK_FREQS[k]), ...r.blockActions.traits.map(k => `[⟦t:${traitLabel(k)}⟧]`), ...r.blockActions.basic.map(k => `⟦a:${basicLabel(k)}⟧`)];
+        const exc = r.blockActions.exceptBasic.length ? ` (except ${orJoin(r.blockActions.exceptBasic.map(k => `⟦a:${basicLabel(k)}⟧`))})` : "";
+        parts.push(`Can't use ${what.length ? `${orJoin(what)} Actions` : "Actions"}${exc}`);
+      }
+      if (r.blockDrag) parts.push("Can't willingly move");
+      if (r.moveDir) parts.push(moveWords({ dirm: r.moveDir, how: r.moveHow }, `⟦a:${who}⟧`));
+      if (r.allTerrainDifficult) parts.push("All terrain is Difficult Terrain");
+      if (r.passCreatures) parts.push("Can move through other creatures' spaces without Collision");
+      if (r.noCreatureDt) parts.push("Moving through creatures' spaces is not Difficult Terrain");
+      if (r.noConsumables) parts.push("Can't use consumables");
+      // v0.0.734 (the Effects audit): v0.0.703's options had no sentence (their hover read "Does nothing yet")
+      if (r.ignoreDifficultTerrain) parts.push("Ignores Difficult Terrain");
+      if (r.noMoveReactions) parts.push("Its movement doesn't trigger enemies' Reactions");
+      if (r.noActionReactions) parts.push("Its Actions don't trigger enemies' Reactions");
+      if (!parts.length) return "Does nothing yet: switch on a limit below.";
+      return `${parts.join("; ")}${r.sees ? `, while they see ⟦a:${who}⟧` : ""}${gc}${esc0}.`;
+    },
+    label(r, ctx) {
+      let t = "";
+      const bits = [];
+      if (r.noReactions) bits.push(r.noReactions === "vsOrigin" ? "No Reactions vs origin" : "No Reactions");
+      if (r.blockActions.on) bits.push("Blocks Actions");
+      if (r.blockDrag) bits.push("Can't move");
+      if (r.moveDir) bits.push(r.moveHow === "difficult" ? `${cap(r.moveDir)}: Difficult Terrain` : `Can't move ${r.moveDir}`);
+      if (r.allTerrainDifficult) bits.push("All Difficult Terrain");
+      if (r.ignoreDifficultTerrain) bits.push("Ignores Difficult Terrain");
+      if (r.passCreatures) bits.push("Pass through creatures");
+      if (r.noCreatureDt) bits.push("No creature DT");
+      if (r.noConsumables) bits.push("No consumables");
+      if (r.noMoveReactions) bits.push("No Move Reactions");
+      if (r.noActionReactions) bits.push("No Action Reactions");
+      t = bits.join(", ") || "(empty)";
+      return t;
+    },
+    isEmpty: r => !(r.chosen || r.noReactions || r.blockActions.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.ignoreDifficultTerrain || r.passCreatures || r.noCreatureDt || r.noConsumables || r.noMoveReactions || r.noActionReactions),
+    polarity(r) {
+      let buff = 0, debuff = 0;
+      if (r.noReactions || r.blockActions?.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.noConsumables) debuff++;
+      if (r.passCreatures || r.noCreatureDt || r.ignoreDifficultTerrain || r.noMoveReactions || r.noActionReactions) buff++;   // v0.0.734: v0.0.703's three
+      return { buff, debuff };
+    },
+    options: OPTIONS_limit
+  },
+  sense: {
+    defaults: () => ({ sight: "", perceiveShift: 0, shiftWho: "enemies", shiftExcludeOrigin: true, light: { on: false, bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 } }),
+    normalize(x, r) {
+      x.sight = ["", "none", "obscured"].includes(x.sight) ? x.sight : "";
+      x.perceiveShift = clamp(x.perceiveShift, -1, 1);
+      x.shiftWho = ["enemies", "allies", "all"].includes(x.shiftWho) ? x.shiftWho : "enemies";
+      x.shiftExcludeOrigin = x.shiftExcludeOrigin !== false;
+      const lt = x.light ?? {};
+      x.light = { on: !!lt.on, bright: clamp(lt.bright ?? 1, 0, 30), dim: clamp(lt.dim ?? 2, 0, 30), color: String(lt.color || "#ffd27a"), alpha: Math.min(1, Math.max(0, Number(lt.alpha ?? 0.5) || 0)), anim: String(lt.anim ?? ""), aspeed: clamp(lt.aspeed ?? 5, 0, 10), aint: clamp(lt.aint ?? 5, 0, 10) };
+      // v0.0.734 (the Effects audit): the sense keeps its need (senseneeds.mjs: Stone-Sense's "ground"; none: any creature)
+      if (r?.grant?.name && r?.grant?.gives) x.grant = { name: String(r.grant.name), gives: String(r.grant.gives), range: clamp(r.grant.range, 0, 99), note: String(r.grant.note ?? ""), needs: String(r.grant.needs || "none") }; else delete x.grant;
+    },
+    sentence(r, ctx, { who, nm, esc0, gc }) {
+      const parts = [];
+      if (r.sight === "none") parts.push("Can't see (all creatures are Unsensed by sight)");
+      else if (r.sight === "obscured") parts.push("All creatures are at least Obscured to its sight");
+      if (r.perceiveShift) parts.push(`${WHO[r.shiftWho] || "Enemies"}${r.shiftExcludeOrigin ? ` (except ⟦a:${who}⟧)` : ""} perceive it ${r.perceiveShift > 0 ? "1 step better" : "1 step worse"}`);
+      if (r.grant?.name) parts.push(`Has ⟦a:${r.grant.name}⟧ (${r.grant.range} sq.): perceives creatures as ${cap(r.grant.gives)}${r.grant.needs && r.grant.needs !== "none" ? ` (${String(SENSE_NEEDS[r.grant.needs]?.short ?? r.grant.needs).toLowerCase()})` : ""}`);   // v0.0.734
+      if (r.light.on) parts.push(`Sheds Bright light in a ${r.light.bright} Emanation and Dim light ${r.light.dim} squares further`);
+      if (!parts.length) return "Does nothing yet: switch on a sense or light setting below.";
+      return `${parts.join("; ")}${gc}${esc0}.`;
+    },
+    label(r, ctx) {
+      let t = "";
+      const bits = [];
+      if (r.sight === "none") bits.push("Blinded (no sight)");
+      else if (r.sight === "obscured") bits.push("Sight Obscured");
+      if (r.perceiveShift) bits.push(`Perceived ${r.perceiveShift > 0 ? "+1" : "-1"} step`);
+      if (r.light.on) bits.push(`Light ${r.light.bright} / ${r.light.dim}`);
+      if (r.grant?.name) bits.push(`${r.grant.name}${r.grant.range ? ` ${r.grant.range} sq` : ""}`);
+      t = bits.join(", ") || "(empty)";
+      return t;
+    },
+    isEmpty: r => !(r.sight || r.perceiveShift || r.light.on || r.grant?.name),
+    polarity(r) {
+      let buff = 0, debuff = 0;
+      if (r.sight || r.perceiveShift > 0) debuff++;
+      if (r.perceiveShift < 0 || r.light?.on || r.grant?.name) buff++;
+      return { buff, debuff };
+    },
+    options: OPTIONS_sense
+  },
+  aura: {
+    defaults: () => ({ size: "2", inside: insideDefault({ carry: { on: true, self: true } }), show: true, outline: "", fill: "" }),   // v0.0.327 (PACK ZONE): per-row Who,
+    normalize(x, r) {
+      x.size = String(x.size ?? "1") || "1";
+      // v0.0.327 (PACK ZONE): the Aura's one Affects and "And this creature itself" became each row's Who (an older rule: its Carries row gets them)
+      if (!r?.inside) x.inside = insideDefault({ carry: { on: r?.carry?.on ?? true, who: ["allies", "enemies", "all"].includes(r?.aff) ? r.aff : "allies", self: r?.self ?? true, fx: r?.carry?.fx ?? "", fxName: r?.carry?.fxName ?? "" } });
+      x.inside = normInside(r?.inside ?? x.inside); delete x.aff; delete x.self; delete x.carry;
+    },
+    sentence(r, ctx, { who, nm, esc0, gc }) {
+      const sz = isNum(r.size) ? r.size.trim() : `(equal to ${formulaWords(r.size)})`;
+      const x = insideSentences(r.inside, { ...ctx, selfName: "this creature", names: ctx.names });
+      return `Aura ${sz}: ${x.join(" ") || "…"}${gc}${esc0}`.replace(/\.?$/, ".");
+    },
+    label(r, ctx) {
+      const nm = nmOf(ctx);
+      let t = "";
+      const carries = r.inside.carries.filter(c => c.on).map(c => nm(c.fx) || c.fxName || "(empty)");
+      const bits = [...carries, r.inside.heal.on ? `heal ${r.inside.heal.formula}` : "", r.inside.guard.on ? `guard ${r.inside.guard.formula}` : "", r.inside.ht.on ? `HT ${r.inside.ht.list.map(d => `${d.dice}${d.sub ? ` ${SUB(d.sub)}` : ""}`).join(" + ")}` : "", r.inside.diff.on ? "Difficult" : ""].filter(Boolean);
+      t = `Aura ${String(r.size).replace(/@origin\./g, "")}: ${bits.join(" + ") || "(empty)"}`;
+      return t;
+    },
+    isEmpty: r => !insideActive(r.inside),
+    polarity(r) {
+      let buff = 0, debuff = 0;
+      buff++;
+      return { buff, debuff };
+    },
+    options: OPTIONS_aura
+  },
+  core: {
+    defaults: () => ({ behavior: "lowPosture" }),
+    normalize(x, r) {
+      x.behavior = x.behavior in CORE_BEHAVIORS ? x.behavior : "lowPosture";
+    },
+    sentence(r, ctx, { who, nm, esc0, gc }) {
+      return `${CORE_BEHAVIORS[r.behavior]?.sentence ?? "Core behavior."}${gc ? ` (${gc.slice(2)})` : ""}${esc0}`;
+    },
+    label(r, ctx) {
+      let t = "";
+      t = CORE_BEHAVIORS[r.behavior]?.label ?? r.behavior; return t;
+    },
+    isEmpty: r => false,
+    polarity(r) {
+      let buff = 0, debuff = 0;
+      if (["heldInReach", "forcedMoveLock", "lowPosture", "exhaustedSleep"].includes(r.behavior)) debuff++;
+      return { buff, debuff };
+    },
+    options: OPTIONS_core
+  },
+  _gate: { options: OPTIONS__gate }
+};
+
 /* ------------------------------------------------------------------ the hover card */
 /**
  * The hover card's text, built from the rules and Ends (plain, no colors). NEW: rules that share "While they see {origin}" with the same origin are
@@ -1071,14 +1304,7 @@ export function previewCells(shape, size, k = 5) {
 /** A rule that does nothing yet (a new one): left out of the hover card. */
 export function isEmptyRule(rIn) {
   const r = normRule(rIn);
-  if (r.kind === "act") return !payload(r).length;
-  if (r.kind === "grant") return !(r.item || r.itemName || r.msg.on);
-  if (r.kind === "value") return (r.stat === "resist" && !r.rwSub) || (r.stat === "guard" && !String(r.val ?? "").trim());
-  if (r.kind === "aura") return !insideActive(r.inside);
-  if (r.kind === "limit") return !(r.chosen || r.noReactions || r.blockActions.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.ignoreDifficultTerrain || r.passCreatures || r.noCreatureDt || r.noConsumables || r.noMoveReactions || r.noActionReactions);
-  if (r.kind === "sense") return !(r.sight || r.perceiveShift || r.light.on || r.grant?.name);
-  if (r.kind === "moment") return r.do === "grantEffect" && !r.fx && !r.fxName;
-  return false;
+  return !!KINDS[r.kind]?.isEmpty(r);
 }
 export function hoverCardText(rulesIn, endsIn, ctx = {}) {
   const rules = (rulesIn ?? []).map(normRule).filter(r => !isEmptyRule(r));

@@ -1,0 +1,21 @@
+KINDS has the 10 kinds and the gate: true 
+each kind has its seven parts: true 
+every field a kind keeps has an options entry: true 
+every options entry is a field the kind keeps: true 
+every live option names its readers: true 
+each reader reads it: true 
+every field a pane writes is a declared, live option: true 
+each option the pane shows is in it: true 
+every trigger has its pairs: true 
+the Do list per trigger: turnStart: grantEffect/message | turnEnd: damage | encStart: grantEffect/message | onDamage: grantEffect | markDown: message/escalation | allyState: escalation | damagedDown: escalation | afterAction: grantEffect | enemyStrikeMiss: escalation
+the Do list offers only handled pairs: true 
+an old unhandled pair shows, marked: true 
+AP amount ranges: regain -4..0 | turnStart 0..4 | loseNow -4..4
+Max AP and Spend per are not drawn: true 
+dispatch: +2 bonus to every Defense. | +2 bonus to every Defense | true | {"buff":1,"debuff":0}
+dead options (5):
+  act.emp.mode: never read: the Empowered part is always Empowered 1 (effects.mjs damageSteps)
+  act.emp.enf: never read: no rule makes Enfeebled (its roll-dialog button is gone since v0.0.407)
+  ap.maxDelta: never read: Max AP always moves with Quickened and Slowed (combat.mjs apMax)
+  moment.formula: only heal and guard read it, and no trigger runs them (moment.pairs)
+  modact.spendPer: never read: the spend is once an encounter (actions.mjs onceUsed)

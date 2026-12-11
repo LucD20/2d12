@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over canonical 10-kind `rules[]`,
 // `ends`, and `lifecycle`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { normRule, normEnds, normLifecycle, normGate, hasGate, ruleActive, gateWhyNot, hoverCardText, plainText, afterActionMatches, resistApplies } from "./fxrules.mjs";
+import { KINDS, normRule, normEnds, normLifecycle, normGate, hasGate, ruleActive, gateWhyNot, hoverCardText, plainText, afterActionMatches, resistApplies } from "./fxrules.mjs";
 import { allEffects, isBaseSource } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
@@ -217,67 +217,9 @@ export function endsWithEncounter(effect) {
 /** Pure Buff / Debuff / Neutral classifier computed directly from an effect's canonical `rules[]`. */
 export function effectPolarity(effect) {
   let buff = 0, debuff = 0;
-  for (const r of effectRules(effect)) {
-    switch (r.kind) {
-      case "act":
-        if (r.bb.on) {
-          if (r.dir === "by") {
-            if (r.bb.boons || r.bb.favored) buff++;
-            if (r.bb.banes || r.bb.doomed) debuff++;
-          } else {
-            if (r.bb.boons || r.bb.favored) debuff++;
-            if (r.bb.banes || r.bb.doomed) buff++;
-          }
-        }
-        if (r.emp.on) buff++;
-        if (r.dmg.on) { if (r.dir === "by") buff++; else debuff++; }
-        if (r.ign.on) buff++;
-        break;
-      case "value":
-        if (r.stat === "rally" || r.stat === "uses" || r.stat === "guard") buff++;
-        else if (r.stat === "resist") { if (r.rw === "weak") debuff++; else buff++; }
-        else if (r.stat === "attribute") { if ((Number(r.val) || 0) < 0) debuff++; else buff++; }   // E2: Riled, Winded
-        else if (r.stat === "defense" || r.stat === "speed") {
-          const n = Number(r.val);
-          if (r.mode === "set" && r.stat === "speed") {
-            if (String(r.val).includes("/") || (Number.isFinite(n) && n === 0)) debuff++; else buff++;
-          } else if (Number.isFinite(n)) {
-            if (n > 0) buff++; else if (n < 0) debuff++;
-          } else buff++;
-        }
-        break;
-      case "ap": {
-        const n = Number(r.amount);
-        if (r.mode === "loseNow") debuff++;
-        else if (Number.isFinite(n) && n < 0) debuff++;
-        else buff++;
-        break;
-      }
-      case "moment":
-        if (r.do === "damage") debuff++;
-        else if (["heal", "guard", "escalation"].includes(r.do)) buff++;
-        break;
-      case "grant":
-        if (r.itemType === "action" && r.amode !== "offers") buff++;   // v0.0.632: an offer is no buff (Prone stays a debuff)
-        break;
-      case "modact":
-        buff++;
-        break;
-      case "limit":
-        if (r.noReactions || r.blockActions?.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.noConsumables) debuff++;
-        if (r.passCreatures || r.noCreatureDt || r.ignoreDifficultTerrain || r.noMoveReactions || r.noActionReactions) buff++;   // v0.0.734: v0.0.703's three
-        break;
-      case "sense":
-        if (r.sight || r.perceiveShift > 0) debuff++;
-        if (r.perceiveShift < 0 || r.light?.on || r.grant?.name) buff++;
-        break;
-      case "aura":
-        buff++;
-        break;
-      case "core":
-        if (["heldInReach", "forcedMoveLock", "lowPosture", "exhaustedSleep"].includes(r.behavior)) debuff++;
-        break;
-    }
+  for (const r of effectRules(effect)) {   // v0.0.737: each kind says which way it leans (fxrules.mjs KINDS)
+    const p = KINDS[r?.kind]?.polarity(r);
+    if (p) { buff += p.buff; debuff += p.debuff; }
   }
   if (buff > 0 && debuff === 0) return "buff";
   if (debuff > 0 && buff === 0) return "debuff";

@@ -193,17 +193,19 @@ function valuePane(r, m) {
 }
 
 function apPane(r) {
+  // v0.0.737 (the kind registry): only what the readers do: AP regained at the end of the turn can only go down (Slowed), AP at the start of the turn
+  // only up (Quickened); Max AP always moves with them (`maxDelta` is never read: hidden)
+  const [lo, hi] = r.mode === "regain" ? [-4, 0] : r.mode === "turnStart" ? [0, 4] : [-4, 4];
   const rows = [
     ["Timing", seg("mode", r.mode, [["turnStart", "At turn start"], ["regain", "Regain at EoT"], ["loseNow", "Lose immediately"]], "w")],
-    ["Amount", `${amount("amount", r.amount, -4, 4, "1")} <span class="fr-m">AP</span>`],
+    ["Amount", `${amount("amount", r.amount, lo, hi, r.mode === "regain" ? "-1" : "1")} <span class="fr-m">AP</span>`],
     ["Scaling", tog("byValue", r.byValue, "Times the condition's value")],
-    r.mode !== "loseNow" ? ["Max AP", tog("maxDelta", r.maxDelta, "Changes Max AP too")] : null,
     r.mode === "regain" ? ["Spend", tog("endAfterSpend", r.endAfterSpend, "Ends after spending AP")] : null,
     r.mode === "loseNow" ? ["Overflow", tog("carryToRegain", r.carryToRegain, "Remainder carries to next turn")] : null
   ];
   const h = r.mode === "loseNow" ? "Immediately subtracts AP when applied (any remainder reduces the next turn's AP regain), then ends."
-    : r.mode === "regain" ? "Modifies AP regained at the end of the creature's turn (negative values reduce AP regained)."
-    : "Modifies AP gained at the start of each turn (positive values add AP; negative values reduce AP).";
+    : r.mode === "regain" ? "Lowers the AP regained at the end of the creature's turn (Slowed: a negative amount; the highest one counts). Max AP goes down with it."
+    : "Adds AP at the start of each of the creature's turns (Quickened: a positive amount; the highest one counts). Max AP goes up with it.";
   return grid(rows) + help(h);
 }
 
@@ -215,9 +217,15 @@ const MOMENT_TRIGS = [
   ["markDown", "When the creature it marked goes Down"],
   ["allyState", "When an ally becomes Bloodied or goes Down"],
   ["damagedDown", "When an enemy it damaged goes Down"],
-  ["afterAction", "After it uses an Action"]   // v0.0.612 (Sorcerer S31)
+  ["afterAction", "After it uses an Action"],   // v0.0.612 (Sorcerer S31)
+  ["enemyStrikeMiss", "When an enemy misses it with a Strike"]   // v0.0.737: the trigger the content uses (v0.0.703) had no option here
 ];
-const MOMENT_DOS = [["damage", "Damage"], ["heal", "Heal"], ["guard", "Guard"], ["grantEffect", "Grant Effect"], ["message", "Message"], ["escalation", "+1 Escalation"]];
+const MOMENT_DOS = [["damage", "Damage"], ["grantEffect", "Grant Effect"], ["message", "Message"], ["escalation", "+1 Escalation"]];
+// v0.0.737 (the kind registry): the Do list offers only what its trigger runs (R.KINDS.moment.pairs); a pair kept from older data shows, marked
+const momentDos = r => {
+  const ok = R.KINDS.moment.pairs[r.trigger] ?? [], list = MOMENT_DOS.filter(([k]) => ok.includes(k));
+  return ok.includes(r.do) ? list : [...list, [r.do, `${MOMENT_DOS.find(([k]) => k === r.do)?.[1] ?? r.do} (does nothing here)`]];
+};
 function momentPane(r, m) {
   const rows = [["Trigger", sel("trigger", r.trigger, MOMENT_TRIGS, "Trigger")]];
   if (r.trigger === "allyState") rows.push(["Within", `${step("range", r.range, 0, 12)} <span class="fr-m">squares (0 = any distance)</span>`]);
@@ -233,12 +241,10 @@ function momentPane(r, m) {
     rows.push(["Costs", `${step("minAp", r.minAp, 0, 4)} <span class="fr-m">AP or more (0 = any cost)</span>`]);
     rows.push(["Only", tog("oncePerTurn", r.oncePerTurn, "Once a turn (in an encounter)")]);
   }
-  rows.push(["Does", seg("do", r.do, MOMENT_DOS, "g")]);
+  rows.push(["Does", seg("do", r.do, momentDos(r), "g")]);
   let extra = "";
   if (r.do === "damage") {
     rows.push(["Damage", `${text("dmg", r.dmg, "1d6", "dice")}${seg("pool", r.pool, [["", "By Attr"], ["B", "[V]"], ["M", "[R]"]])}${sel("sub", r.sub, SUBS(), "Subtype")}`]);
-  } else if (r.do === "heal" || r.do === "guard") {
-    rows.push(["Amount", `${text("formula", r.formula, r.do === "guard" ? "@origin.pow" : "1d4", "wide")}`]);
   } else if (r.do === "grantEffect") {
     extra = dropped(m, "fx", r.fx, r.fxName, "Drop the Effect to grant", "from the Effects and Conditions compendiums");
     if (r.trigger === "afterAction") {   // v0.0.612: an Effect with a value: set or raised, its most, and "not when a release went into it"
@@ -252,7 +258,6 @@ function momentPane(r, m) {
   }
   const h = r.do === "escalation" ? "Once an encounter, raises the creature's Escalation by 1 when the trigger happens."
     : r.do === "damage" ? "Deals damage automatically at the chosen moment (e.g. turn-end lingering damage)."
-    : r.do === "guard" ? "Grants Guard (does not stack with existing Guard; keeps the higher value)."
     : r.trigger === "afterAction" ? (r.do === "grantEffect" ? "When the creature uses an Action the filter matches (and that cost enough AP), it gains the Effect; an Effect with a value is set or raised, up to the cap. Once a turn: the first matching use of the turn counts, even at the cap. A release (an Action that releases this Effect's value into the next matching one) gives nothing when the option is on." : "This trigger runs Grant Effect only.")
     : "Fires automatically at the selected moment.";
   return grid(rows) + extra + help(h);
@@ -315,7 +320,7 @@ function modactPane(r) {
     rows.push(["Line text", text("lineText", r.lineText, "Shown on the Basic Action card", "wide")]);
     rows.push(["Second use", text("againOf", r.againOf, "A Feature's name: its once-a-round extra damage again, on another target", "wide")]);   // v0.0.678 (E8)
     rows.push(["Extra [D]", `${step("extraD", r.extraD, 0, 4)} <span class="fr-m">extra dice on Tier</span> ${step("extraDTier", r.extraDTier, 1, 3)}`]);
-    rows.push(["Spend AP", `${step("spendAp", r.spendAp, 0, 4)} <span class="fr-m">AP per</span> ${seg("spendPer", r.spendPer, [["encounter", "Encounter"], ["round", "Round"]])}`]);
+    rows.push(["Spend AP", `${step("spendAp", r.spendAp, 0, 4)} <span class="fr-m">AP, once an encounter</span>`]);   // v0.0.737: spendPer is never read (hidden)
     if (r.spendAp > 0) {
       rows.push(["Spend bonus", text("spendDice", r.spendDice, "e.g. 2dE or 1d6", "dice")]);
       rows.push(["Spend tiers", [1, 2, 3].map(t => `<span class="fr-tog${r.spendTiers.includes(t) ? " on" : ""}" data-fr="tier" data-f="spendTiers" data-v="${t}" role="switch" aria-checked="${r.spendTiers.includes(t)}" tabindex="0"><span class="box"></span>T${t}</span>`).join("")]);
@@ -439,7 +444,7 @@ function auraPane(r, m) {
     + insideHtml("inside", r.inside, m, "And this creature itself")
     + `<div class="fr-addsh">On the map</div>${mapRow("", r, r.size)}`;
 }
-const PANES = {
+export const PANES = {   // v0.0.737: exported for test t493 (each field path it writes is a declared option of its kind)
   act: actPane, value: valuePane, ap: apPane, moment: momentPane, grant: grantPane, modact: modactPane, limit: limitPane, sense: sensePane, aura: auraPane, core: corePane
 };
 

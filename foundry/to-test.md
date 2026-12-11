@@ -36,6 +36,10 @@ Rev: 4
 
 ## The roll dialog
 
+### steady-draw-tiers · v0.0.737 · Steady Draw's chip pays on its Spend tiers
+Do: In a combat, **Sylwen (level 1)** makes a Basic Attack against an **Orc Warrior** with the roll dialog's Steady Draw chip (1 AP: 2dE more) on, once getting a Tier 1 and once a Tier 2 or 3 (two encounters, or reset it).
+Expect: The chip reads "on a Tier 2 or 3" as before. On a Tier 1 no AP is spent and no dE is added; on a Tier 2 or 3 she pays 1 AP and the damage gets 2dE more, once an encounter.
+
 ### no-narration · v0.0.732 · Only the card, no restating line
 Do: **Tobin (level 1)** uses Release on his Dirk, then Regrip (from the sheet and from the HUD), and stows a weapon. **Sylwen (level 1)** reloads, and throws a Dirk if she has one.
 Expect: Each does what it does with no chat line saying so (no "Release (0 AP): ...", "Regrip ...", "stows ...", "reloads ...", "is thrown and lands ..."). A skipped Action still posts its "skips" line.
@@ -81,6 +85,10 @@ Expect: The pick of which weapon gets +1 Mastery opens on the player's screen, n
 ## The Encounter Log
 
 ## Windows
+
+### fx-editor-kinds · v0.0.737 · Every rule pane draws from the kind registry
+Do: As GM, open **Kaela (level 1)**'s Feature Fireblood and the Condition **Slowed** (compendium Conditions), and an Effect of your own: add one rule of each kind (Add menu) and click each in the list. On a Moment rule, go through every Trigger; on an AP rule, every Timing.
+Expect: Each pane draws with its sentence, no console error. The Moment's Does row offers only what its trigger runs (turn end: Damage; start of turn and of encounter: Grant Effect and Message; Mark Down: Message and +1 Escalation; enemy Strike miss, new in the list: +1 Escalation); Heal and Guard are gone. AP: Regain's amount goes −4 to 0, Turn start's 0 to 4; no "Max AP" toggle; a Basic Action line has no "per Encounter / Round". Fireblood and Slowed read as before.
 
 ### effects-cleanup · v0.0.735 · Effects still work after the legacy code left
 Do: In a new world, open the Effect **Take Aim** (compendium Effects) and the Condition **Prone**: look at their Rules and Ends panes, change an end, save. Apply Take Aim to **Sylwen (level 1)** and Prone to an **Orc Warrior**. Hover both on the HUD and in the Effects catalog.

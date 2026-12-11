@@ -1569,7 +1569,7 @@ export async function useAction(actor, item, opts = {}) {
       const h = basicLineRules(actor).find(x => spendDeCount(x.rule) > 0), key = h?.item?.name ?? "deMore";
       const tiers = mres ? mres.map(r => Number(r.chk?.tier) || 0) : [Number(chk?.tier) || 0];
       const n = h ? spendDeCount(h.rule) : 0, cost = Number(h?.rule?.spendAp) || 1;
-      if (h && n > 0 && steadyPays(tiers)) {
+      if (h && n > 0 && steadyPays(tiers, h.rule.spendTiers)) {   // v0.0.737: on the rule's Spend tiers (shipped: 2 and 3)
         const C = await import("./combat.mjs"), cb = game.combat?.started ? C.combatantOf(actor) : null;
         if (cb && !(C.getAP(cb) >= cost)) ui.notifications.warn(`${actor.name} has no AP left: no ${key} dice.`);
         else {
@@ -2141,11 +2141,13 @@ export function mergeBasicStateLines(base, hooks = []) {
   }
   return Object.values(out).some(v => String(v ?? "").trim()) ? out : null;
 }
-/** Pure (v0.0.510, Steady Draw): does a roll with these Tiers (one per target) pay for the 2dE? Any Tier 2 or 3. */
-export const steadyPays = (tiers = []) => (tiers ?? []).some(t => Number(t) >= 2);
+/** Pure (v0.0.510, Steady Draw): does a roll with these Tiers (one per target) pay for the 2dE? Any Tier of the rule's Spend tiers (v0.0.737: the
+ *  `basicLine` rule's spendTiers; none set: 2 and 3). */
+const payTiers = pay => (Array.isArray(pay) && pay.length ? pay.map(Number) : [2, 3]);
+export const steadyPays = (tiers = [], pay = null) => (tiers ?? []).some(t => payTiers(pay).includes(Number(t)));
 /** Pure (v0.0.510, Steady Draw): the n dE on a Tier 2 or 3 as a damage instance (the weapon's subtype; dE: roundrules.mjs escalationDie). */
-export function steadyDice(n, tier, escalation, source = "", pool = "B") {
-  if (!(Number(n) > 0) || tier < 2) return [];
+export function steadyDice(n, tier, escalation, source = "", pool = "B", pay = null) {
+  if (!(Number(n) > 0) || !payTiers(pay).includes(Number(tier))) return [];
   return [{ pool: pool === "M" ? "M" : "B", useW: false, wCount: 1, useD: false, dCount: 1, dice: `${Number(n)}d${escalationDie(escalation)}`, useAt: false, subtype: "", source: source || `${Number(n)}dE` }];
 }
 /** Pure (core rework batch 3, Steady Draw): extra [D] instances on Tier 3 when a target was already Strained before the roll. */
@@ -2207,7 +2209,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   // One creature's damage: its tier, its bonuses, and only that creature as the target of the damage and its effects.
   const rollFor = async (tier, bonus, targets, who, crit = false) => {
     const wPool = weapon?.system?.damage?.[`t${tier}`]?.pool || "B";
-    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained, wPool), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => spendDeCount(h.rule) > 0)?.item?.name ?? "", wPool)];
+    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained, wPool), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => spendDeCount(h.rule) > 0)?.item?.name ?? "", wPool, basicLines.find(h => spendDeCount(h.rule) > 0)?.rule?.spendTiers)];
     // v0.0.604 (the Sorcerer: Fire Bloodline): Heartfire's heat dice on Tiers 2 and 3; Stoke's released dice to the first target, on a Tier that deals damage
     const bloodSub = tierSubtype(version[`t${tier}`]);   // v0.0.612: the stacks' dice take the subtype of the Tier they are added to (a [Fire, Spell]'s Fi)
     if (version.diceRule === "heat") extraD.push(...heatDice(Number(f.blood?.heat) || 0, tier, bloodSub, "Heat dice"));

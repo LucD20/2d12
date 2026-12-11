@@ -637,6 +637,7 @@ export class EffectData extends foundry.abstract.TypeDataModel {
       valued: bool(),   // a condition with a value (Vulnerable 2): the value is kept on the effect on the creature
       valueMax: int(0, 0),   // v0.0.616 (Lucas, 2026-12-03: "Value on details tab needs a limit"): the most its value can be (0: no cap; Fireblood 3)
       selfApplied: bool(),
+      originFromUser: bool(),   // v0.0.737: an Effect that always needs its origin (condrules.mjs needsOrigin); was read but not in the schema
       automation: choice(TWOD12.automationRanks, ""), automationNote: str(),
       ...rulesFields(), ends: new ObjectField(), lifecycle: new ObjectField(),
       where: choice({ creature: "On a creature", map: "On the map (a Zone)" }, "creature"), zone: new ObjectField()
