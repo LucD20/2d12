@@ -6,15 +6,15 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-11)
 
-- **Foundry v0.0.736** (2026-12-11, branch `pack-effects-extensions`): the Effects audit's steps 1 to 3 (v0.0.734 Folk Actions apply Effects; v0.0.735 legacy code removed; v0.0.736 `ends.action.after` and the would-be-pushed / would-Save Reactions). 478 tests pass. Not tried in Foundry. The rest: `foundry/foundry-backlog.md`, "THE EFFECTS AUDIT".
+- **Foundry v0.0.742** (2026-12-11, branch `pack-effects-engine`): the Effects audit is built: v0.0.734 to 736, then the engine (v0.0.737 kind registry, 738 sparse rules, 739 one formula resolver, 740 facts and `gate.when`, 741 name checks to rule queries, 742 applied context). 485 tests pass. Not tried in Foundry.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md is a short core plus `.claude/rules/*.md` (loaded by path); finished backlog sections are in `archive/backlogs/`; the doc-budget test keeps the sizes.
-- **Next: Lucas's checklist on v0.0.736** (`foundry/to-test.md`, 10 tests), then the Effects engine changes (each with his approval).
+- **Next: Lucas's checklist on v0.0.742** (`foundry/to-test.md`, 23 tests).
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a playtest trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (Fire Bloodline, level 1 only), the Scoundrel, 14 Bestiary, 15 Gear (the Knives, Armor and Shields passes applied 2026-12-07 to 12-08). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; the Talents document is set aside. The build: 0 unresolved refs.
 - **Every number in the Bestiary is a playtest value.** The normal fight is about 3 rounds; a Rally Point heals a third of the Health Pool; a Minion has 3 ticks. The bands' edges wait on playtests (`book/bestiary-design.md`, "The bands after playtest 16").
 
 ## Waiting on Lucas
 
-- His checklist on v0.0.736.
+- His checklist on v0.0.742; two engine questions (`foundry/foundry-backlog.md`, "Waiting on Lucas (the engine part)").
 - Leaving Imperiled: should it cost more than a square of movement? (`book/rules-backlog.md`, the top section.)
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Much later (his words: "so specific"): an NPC losing its weapon (`book/bestiary-design.md`, "An NPC losing its weapon").
