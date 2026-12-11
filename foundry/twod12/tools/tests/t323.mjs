@@ -92,7 +92,7 @@ const HK = await import(ROOTURL + "module/hooks.mjs");
 const cb = { started: true, id: "C", round: 2, turn: 3 };
 console.log("the turn in progress:", HK.turnNowKey(cb), "| no combat:", HK.turnNowKey(null), "| moved this turn:", HK.movedThisTurn({ key: "C:2:3", moved: true }, "C:2:3"), "| on an earlier turn:", HK.movedThisTurn({ key: "C:2:2", moved: true }, "C:2:3"), "| a Strike since:", HK.movedThisTurn({ key: "C:2:3", moved: false }, "C:2:3"));
 const hs = src("module/hooks.mjs");
-console.log("its chip off its turn:", hs.includes('rulesOfKind(actor, "act", { movedSinceStrike: movedNow })'), "| a Strike spends it on any turn:", hs.includes('await actor.setFlag(F, "moveState", { key: now, moved: false });'), "| a move marks it on any turn:", hs.includes('await actor.setFlag(F, "moveState", { key: now, moved: true });'));
+console.log("its chip off its turn:", hs.includes('rulesOfKind(actor, "act", { movedSinceStrike: movedNow })'), "| a Strike spends it on any turn:", hs.includes('await actor.setFlag(F, "moveState", { ...ms, key: now, moved: false });'), "| a move marks it on any turn:", hs.includes('await actor.setFlag(F, "moveState", { key: now, moved: true, left: true });'));
 
 console.log("--- 9. Judge's free re-Judge is a Reaction (B3-022)");
 const IN = await import(ROOTURL + "module/inline.mjs"), AU = await import(ROOTURL + "module/automation.mjs");

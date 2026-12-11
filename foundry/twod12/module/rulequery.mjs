@@ -80,23 +80,50 @@ export function grantsFromRules(rules) {
   return out;
 }
 
-/** Build pure gate evaluation context for an actor (and optional target / turn state). */
-export function actorGateCtx(actor, opts = {}) {
+/** The key of the turn in progress (null: no started combat). Pure. */
+export const turnNowKey = combat => (combat?.started ? `${combat.id}:${combat.round}:${combat.turn}` : null);
+/** The creature's movement this turn (flag moveState, hooks.mjs): { moved (since its last [Strike]), left (its square) }; a state of another turn is none. */
+export const moveStateNow = (ms, key) => ({ moved: !!key && ms?.key === key && !!ms.moved, left: !!key && ms?.key === key && !!ms.left });
+/** A fact set that reads self:core:* only when asked (the core rules, read without their own gates: a core rule's gate can't ask for a core fact). */
+class Facts extends Set {
+  constructor(items, lazy) { super(items); this.lazy = lazy; }
+  fill() { const l = this.lazy; this.lazy = null; if (l) for (const k of l()) super.add(k); }
+  has(k) { if (this.lazy && String(k).startsWith("self:core:")) this.fill(); return super.has(k); }
+  [Symbol.iterator]() { this.fill(); return super[Symbol.iterator](); }
+  values() { this.fill(); return super.values(); }
+}
+/**
+ * v0.0.740 (the Effects engine, Stage 4): the facts a rule's gate is tested against (fxrules.mjs gateTerms / predTest): { has, num } (the facts:
+ * fxrules.mjs, "facts and one predicate"). opts: target (its state and Conditions), seesOrigin (default true; rulesOfKind tests it per rule),
+ * movedSinceStrike / stayedThisTurn (default: the moveState flag in the turn in progress), traits and basic (the Action in hand), targetAsLine.
+ * The old context's keys (escalation, selfBloodied, statuses, effectNames...) stay readable on it.
+ */
+export function factsOf(actor, opts = {}) {
   const names = new Set();
   for (const x of actor?.effects ?? []) if (!x.disabled && x.name) names.add(shortName(x.name));
-  return {
-    escalation: escalationOf(actor) ?? 0,
-    seesOrigin: opts.seesOrigin ?? true,
-    selfBloodied: !!actor?.system?.bloodied,
-    selfStrained: !!actor?.system?.strained,
-    targetBloodied: !!opts.target?.system?.bloodied,
-    targetStrained: !!opts.target?.system?.strained,
-    movedSinceStrike: !!opts.movedSinceStrike,
-    stayedThisTurn: !!opts.stayedThisTurn,
-    targetAsLine: !!opts.targetAsLine,   // v0.0.614: a Basic Action line's Target state is the card line it writes, not a test
-    statuses: actor?.statuses,
-    effectNames: names
-  };
+  const now = turnNowKey(globalThis.game?.combat), ms = moveStateNow(actor?.getFlag?.(F, "moveState") ?? actor?.flags?.[F]?.moveState, now);
+  const moved = opts.movedSinceStrike ?? ms.moved, stayed = opts.stayedThisTurn ?? (!!now && !ms.left);
+  const has = [], add = (on, k) => { if (on) has.push(k); }, list = x => (typeof x?.[Symbol.iterator] === "function" ? x : []);
+  add(opts.seesOrigin !== false, "self:sees:origin");
+  add(!!actor?.system?.bloodied, "self:state:bloodied"); add(!!actor?.system?.strained, "self:state:strained");
+  add(!!opts.target?.system?.bloodied, "target:state:bloodied"); add(!!opts.target?.system?.strained, "target:state:strained");
+  add(!!moved, "self:turn:movedSinceStrike"); add(!!stayed, "self:turn:stayed");
+  for (const st of list(actor?.statuses)) has.push(`self:cond:${String(st).toLowerCase()}`);
+  for (const st of list(opts.target?.statuses)) has.push(`target:cond:${String(st).toLowerCase()}`);
+  for (const n of names) has.push(`self:effect:${n.toLowerCase()}`);
+  for (const t of list(opts.traits)) has.push(`action:trait:${t}`);
+  if (opts.basic) has.push(`action:basic:${opts.basic}`);
+  const core = () => activeEntries(actor).flatMap(e => effectRules(e).filter(r => r.kind === "core" && r.behavior).map(r => `self:core:${r.behavior}`));
+  const f = { has: new Facts(has, core), num: new Map([["esc", escalationOf(actor) ?? 0]]), targetAsLine: !!opts.targetAsLine };
+  const on = k => () => f.has.has(k);
+  return Object.defineProperties(f, {
+    escalation: { get: () => f.num.get("esc"), enumerable: true },
+    seesOrigin: { get: on("self:sees:origin"), enumerable: true },
+    selfBloodied: { get: on("self:state:bloodied"), enumerable: true }, selfStrained: { get: on("self:state:strained"), enumerable: true },
+    targetBloodied: { get: on("target:state:bloodied"), enumerable: true }, targetStrained: { get: on("target:state:strained"), enumerable: true },
+    movedSinceStrike: { get: on("self:turn:movedSinceStrike"), enumerable: true }, stayedThisTurn: { get: on("self:turn:stayed"), enumerable: true },
+    statuses: { get: () => actor?.statuses, enumerable: true }, effectNames: { get: () => names, enumerable: true }
+  });
 }
 
 /** All active sources (applied ActiveEffects + host-gated Item passives) for `actor`. */
@@ -118,7 +145,7 @@ export function activeEntries(actor, opts = {}) {
 /** A rule's origin's name for the words ("you don't see Ogre Chieftain now"); "" when it can't be read (no Foundry, a deleted creature). */
 const originNameOf = uuid => { try { const d = uuid && globalThis.fromUuidSync?.(uuid); return d?.name ?? d?.actor?.name ?? ""; } catch { return ""; } };
 export function rulesOfKind(actor, kind, opts = {}) {
-  const out = [], baseCtx = actorGateCtx(actor, opts);
+  const out = [], baseCtx = factsOf(actor, opts);
   for (const e of activeEntries(actor, opts)) {
     const rs = effectRules(e), val = effectValue(e), base = isBaseSource(e);
     rs.forEach((rule, index) => {

@@ -17,6 +17,22 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "gate-words",
+     "v": "v0.0.740",
+     "title": "Shifting Aim opens after a move, from the facts",
+     "do": "In a combat, on her turn, **Sylwen (level 1)** opens a ranged Strike's roll dialog before moving; then moves one square and opens it again; then makes the Strike and opens another ranged Strike's dialog.",
+     "expect": "Before moving and after the Strike, no Shifting Aim chip. After moving, the 1 Field Boon chip as before, once (not twice); her sheet's Actions tab may now show a green Shifting Aim chip on her ranged Strikes while it applies. No console error.",
+     "rev": 1
+    },
+    {
+     "id": "gate-when",
+     "v": "v0.0.740",
+     "title": "A gate's \"Also\" row: Target has Prone",
+     "do": "On **Tobin (level 1)**, the GM gives him an Effect with a Boon on rolls (any applied Effect with an \"On matching Rolls\" Boon), opens it, and in \"When it works\" clicks \"+ A condition\": Target · has · Prone. Tobin then targets a Prone **Goblin Sneak** and opens a Strike's roll dialog; then targets an **Orc Warrior** that isn't Prone.",
+     "expect": "The rule's summary reads \"target has Prone\" and its hover card \"against a target with Prone\". Against the Prone Goblin Sneak the Boon is in the dialog; against the Orc Warrior it isn't (its \"Doesn't apply\" line says \"the target doesn't have Prone\"). Changing the row to \"doesn't have\" swaps the two.",
+     "rev": 1
+    },
+    {
      "id": "steady-draw-tiers",
      "v": "v0.0.737",
      "title": "Steady Draw's chip pays on its Spend tiers",

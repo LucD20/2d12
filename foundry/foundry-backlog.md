@@ -25,6 +25,7 @@ The order Lucas approved ("plan step 1 with fable, then start with opus"): step 
   - [x] **(v0.0.737: the kind registry, `fxrules.mjs KINDS`: defaults, normalize, sentence, label, isEmpty, polarity and options per kind; each option names its readers or why it is dead, t493; the editor offers only what is read: `KINDS.moment.pairs`, AP amount ranges; Steady Draw reads `spendTiers`; `originFromUser` in the Effect schema)**
   - [x] **(v0.0.738: rules stored sparse: `fxrules.mjs sparseRule` / `sparseEnds` / `sparseLifecycle` / `sparseSystem`; the packs and the editor's save write them, applied effects and Zones stay full; the raw readers moved to `itemRules` / `effectRules`; t494 round trip, t495 no raw reads)**
   - [x] **(v0.0.739: one formula resolver, `module/formula.mjs resolve` (no `Function(`; @value, @self., @context., has( ), floor ceil round min max abs; one name table); evalFormula, evalSpeed, evalStat, evalExpr and the Rally heal are wrappers with the same numbers, t496 parity; `rulequery.mjs numberOf` serves every rule reader)**
+  - [x] **(v0.0.740: facts and one predicate: `rulequery.mjs factsOf` (was `actorGateCtx`); `fxrules.mjs gateTerms` / `predTest` / `FACT_WORDS`; typed gate fields compile to tests with the same words (t497 parity), new `gate.when` terms and the editor's Who · has / doesn't have · Condition rows; moveState tracks `left`, so turnMove opens for every rule)**
 
 ## THE CHECKLIST ON v0.0.729 (Lucas, 2026-12-10; 4 passed, 1 failed, 4 open; plus six notes; built in v0.0.731, not tried in Foundry)
 

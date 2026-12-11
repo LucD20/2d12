@@ -1,6 +1,6 @@
 // Pack 3 (v0.0.607, Effects Unification): retired FeatureData.hooks and activeHooks.
 // Queries canonical rules via rulequery.mjs (modact, act with gate.turnMove / filter.basic) and keeps turn/move state tracking.
-import { effectEnds, effectRules, rulesOfKind } from "./rulequery.mjs";
+import { effectEnds, effectRules, rulesOfKind, turnNowKey } from "./rulequery.mjs";
 import { filterMatches, lineState } from "./fxrules.mjs";
 export { lineState };   // v0.0.614: the card line a Basic Action line rule writes into (its gate's Target state)
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
@@ -42,9 +42,10 @@ const F = "twod12";
 export const stateNow = (st, key) => (st && st.key === key ? st : { key, moved: false, left: false });
 async function turnOf(actor) { try { const { turnKey } = await import("./explode.mjs"); return turnKey(game.combat, actor); } catch (e) { return null; } }
 /**
- * Pure: the key of the turn in progress (null: no started combat), and whether the creature moved during it with no [Strike] since (flag moveState).
+ * Pure: the key of the turn in progress (null: no started combat; rulequery.mjs), and whether the creature moved during it with no [Strike] since
+ * (flag moveState: { key, moved, left }; v0.0.740: `left`, it has left its square this turn, read by a gate's "stayed in square").
  */
-export const turnNowKey = combat => (combat?.started ? `${combat.id}:${combat.round}:${combat.turn}` : null);
+export { turnNowKey };
 export const movedThisTurn = (ms, key) => !!key && ms?.key === key && !!ms.moved;
 /** The roll dialog's chips for canonical `act` rules gated on `turnMove` `movedSinceStrike` (Shifting Aim). */
 export async function strikeHookChipsFor(actor, traits) {
@@ -82,7 +83,8 @@ export async function noteStrike(actor, traits) {
   try {
     if (!(traits?.has?.("strike") ?? (traits ?? []).includes?.("strike"))) return;
     const now = turnNowKey(globalThis.game?.combat);
-    if (now && actor?.isOwner && movedThisTurn(actor.getFlag(F, "moveState"), now)) await actor.setFlag(F, "moveState", { key: now, moved: false });
+    const ms = actor?.getFlag?.(F, "moveState");
+    if (now && actor?.isOwner && movedThisTurn(ms, now)) await actor.setFlag(F, "moveState", { ...ms, key: now, moved: false });   // it still left its square
     const key = await turnOf(actor); if (!key || !actor?.isOwner) return;
     const st = stateNow(actor.getFlag(F, "strikeState"), key);
     await actor.setFlag(F, "strikeState", { ...st, moved: false });
@@ -114,10 +116,11 @@ export function registerStrikeState() {
       // another creature, ends its effects that last until it leaves its square (Take Aim: expireOn "__leave")
       if (actor.getFlag(F, "stillMove")) return;
       await endLeaveEffects(actor);
+      // v0.0.525 (B3-026): Shifting Aim: it moved during the turn in progress, whoever's it is; v0.0.740: and it left its square (a gate's
+      // "stayed in square"), for every creature
+      const now = turnNowKey(game.combat), ms = actor.getFlag(F, "moveState");
+      if (now && !(ms?.key === now && ms.moved && ms.left)) await actor.setFlag(F, "moveState", { key: now, moved: true, left: true });
       if (actor.type !== "character") return;   // v0.0.412: every character (Wounding Shot's Requirement reads it too)
-      // v0.0.525 (B3-026): Shifting Aim: it moved during the turn in progress, whoever's it is
-      const now = turnNowKey(game.combat);
-      if (now && !movedThisTurn(actor.getFlag(F, "moveState"), now)) await actor.setFlag(F, "moveState", { key: now, moved: true });
       const key = await turnOf(actor); if (!key) return;
       const st = stateNow(actor.getFlag(F, "strikeState"), key);
       if (!st.moved || !st.left) await actor.setFlag(F, "strikeState", { ...st, moved: true, left: true });

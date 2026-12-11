@@ -1,0 +1,57 @@
+--- 1. parity with the gate before facts (frozen)
+rules: 28 | contexts: 49 | answers: 1372 | distinct reasons: 21
+ok   gateWhyNot from the old context: the same answer each time
+ok   gateWhyNot from the facts: the same answer each time
+ok   hasGate, gateSummary, gateClause: the same
+ok   ruleActive is still its negation
+--- 2. the predicate
+ok   "self:cond:prone" -> true
+ok   "self:cond:dazed" -> false
+ok   {"not":"self:cond:dazed"} -> true
+ok   {"not":"self:cond:prone"} -> false
+ok   {"any":["self:cond:dazed","target:state:bloodied"]} -> true
+ok   {"any":["self:cond:dazed","target:state:strained"]} -> false
+ok   {"all":["self:cond:prone","action:trait:strike"]} -> true
+ok   {"all":["self:cond:prone","action:trait:spell"]} -> false
+ok   {"gte":["esc",2]} -> true
+ok   {"gte":["esc",3]} -> false
+ok   {"lte":["esc",2]} -> true
+ok   {"lte":["esc",1]} -> false
+ok   {"eq":["esc",2]} -> true
+ok   {"eq":["zzz",0]} -> true
+ok   {"not":{"any":["self:cond:dazed",{"gte":["esc",3]}]}} -> true
+ok   ["self:cond:prone",{"gte":["esc",1]}] -> true
+ok   {"banana":1} -> false
+ok   null -> false
+normWhen: ["self:cond:prone",{"not":"target:cond:dazed"},{"gte":["esc",2]},{"all":["self:turn:stayed"]}]
+--- 3. gate.when: words, storage, editor sentence
+["self:cond:prone"] | why: it works while you have Prone | sum: has Prone | clause: ", while they have Prone"
+[{"not":"self:cond:half-blinded"}] | why:  | sum: not Half-Blinded | clause: ", while they don't have Half-Blinded"
+["target:cond:prone"] | why: the target doesn't have Prone | sum: target has Prone | clause: ", against a target with Prone"
+[{"not":"target:cond:prone"}] | why:  | sum: target not Prone | clause: ", against a target without Prone"
+[{"gte":["esc",3]}] | why: your Escalation is 1 (it works at 3 or more) | sum: Esc 3+ | clause: ", while Escalation is 3 or more"
+["self:turn:stayed"] | why: you left your square this turn | sum: stayed in square | clause: ", while they haven't left their square this turn"
+[{"any":["target:state:bloodied","target:state:strained"]}] | why: it needs one of: vs Bloodied; vs Strained | sum: vs Bloodied or vs Strained | clause: ", against a Bloodied target or against a Strained target"
+["action:trait:strike"] | why: it works only with a [Strike] Action | sum: [Strike] only | clause: ", on a [Strike] Action"
+["action:basic:shove"] | why: it works only with Shove | sum: Shove only | clause: ", on Shove"
+["self:core:lowPosture"] | why: it works while you have Low Posture (Prone) | sum: has Low Posture (Prone) | clause: ", while they have Low Posture (Prone)"
+["zzz:qq"] | why: it needs zzz:qq | sum: zzz:qq | clause: ", zzz:qq"
+sparse: {"bb":{"on":true,"boons":1},"id":"rw","kind":"act","gate":{"minEsc":1,"when":["target:cond:prone"]}} | reads back the same: true | a gate without when stores none: {"minEsc":2}
+ok   hasGate with only a when term
+ok   the typed fields are tested first, then when
+--- 4. factsOf and rulesOfKind (the moveState flag)
+facts: action:basic:weaponAttack action:trait:ranged action:trait:strike self:cond:prone self:core:lowPosture self:effect:grounded self:effect:hold ground self:effect:low self:effect:pounce self:effect:shifting aim self:sees:origin self:state:strained target:cond:prone target:state:bloodied | esc: 1
+old keys: {"escalation":1,"seesOrigin":true,"selfStrained":true,"targetBloodied":true,"movedSinceStrike":false,"stayedThisTurn":false,"statuses":["prone"],"effectNames":["Shifting Aim","Hold Ground","Pounce","Low","Grounded"]}
+no combat: Grounded | vs a Prone Goblin Sneak: Pounce, Grounded | vs an Ogre Chieftain: Grounded
+its turn, no move yet: Hold Ground, Grounded
+after moving: Shifting Aim, Grounded
+after a Strike since: Grounded
+moved on an earlier turn: Hold Ground, Grounded
+asked as before (movedSinceStrike: true): Shifting Aim, Hold Ground, Grounded
+a reason: Shifting Aim: you haven't moved since your last Strike this turn | Pounce: the target doesn't have Prone
+--- 5. the editor: one row a `when` term (Who · has / doesn't have · Condition), another shape as its words
+row 0: who=target has=yes cond=prone
+row 1: who=self has=no cond=half-blinded
+row 2: Esc 2+
+summary: target has Prone · not Half-Blinded · Esc 2+ | add button: true | remove buttons: 3
+all ok

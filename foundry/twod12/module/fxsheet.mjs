@@ -87,6 +87,20 @@ const worldTagOpts = () => {
   return Object.values(tags).map(n => [n.toLowerCase(), n]);
 };
 
+/** v0.0.740 (the engine, Stage 4): the gate's `when` terms, one row each: Who (You / Target) · has / doesn't have · a Condition. A term of
+ *  another shape (written in content) shows as its words, with only its remove button. */
+const WHEN_COND = /^(self|target):cond:(.+)$/;
+function whenRows(list) {
+  const condOpts = cur => [...COMMON_CONDS, ...(cur && !COMMON_CONDS.includes(cur) ? [cur] : [])].map(c => [c, c.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join("-")]);
+  const rm = i => `<button type="button" class="fr-addd" data-fr="splice" data-f="gate.when" data-i="${i}" aria-label="Remove this condition">×</button>`;
+  const rows = (list ?? []).map((t, i) => {
+    const neg = !!t?.not && typeof t.not === "string", m = WHEN_COND.exec(neg ? t.not : typeof t === "string" ? t : "");
+    if (!m) return `<div class="fr-dent"><span class="fr-psum">${esc(R.termWords(t, "sum"))}</span>${rm(i)}</div>`;
+    const pick = (part, cur, opts, label) => `<select class="fr-sel" data-fr-when="${i}" data-part="${part}" aria-label="${label}">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    return `<div class="fr-dent">${pick("who", m[1], [["self", "You"], ["target", "Target"]], "Who")}${pick("has", neg ? "no" : "yes", [["yes", "has"], ["no", "doesn't have"]], "Has or doesn't have")}${pick("cond", m[2], condOpts(m[2]), "Condition")}${rm(i)}</div>`;
+  });
+  return `${rows.join("")}<button type="button" class="fr-addd" data-fr="addWhen">+ A condition</button>`;
+}
 /** Compact collapsible "When it works" conditional gate shared across all 10 rule kinds. */
 function gateHtml(r, m, host) {
   const g = R.normGate(r.gate, r), maxEsc = Number(TWOD12.escalationMax) || 6;
@@ -100,7 +114,8 @@ function gateHtml(r, m, host) {
     ["Target state", seg("gate.targetState", g.targetState, [["", "Any"], ...Object.entries(R.TARGET_STATES)], "w")],   // v0.0.614: "before the roll" too
     ["Turn state", sel("gate.turnMove", g.turnMove, Object.entries(R.GATE_TURN_MOVES), "Turn state")],
     ["Has condition", text("gate.hasCond", g.hasCond, "Optional (e.g. Prone)", "wide")],
-    ["Lacks condition", text("gate.lacksCond", g.lacksCond, "Optional (e.g. Frightened)", "wide")]
+    ["Lacks condition", text("gate.lacksCond", g.lacksCond, "Optional (e.g. Frightened)", "wide")],
+    ["Also", whenRows(g.when)]
   ];
   return `<div class="fr-works"><details class="fr-adv fr-gate"${open ? " open" : ""}><summary>When it works <span class="fr-psum">${esc(R.gateSummary(g, m))}</span></summary>${grid(rows)}</details></div>`;
 }
@@ -732,6 +747,7 @@ export function wireFxTab(sheet, root) {
     if (a === "tier") return change(f, cur => { const t = Number(b.dataset.v), l = [...(cur ?? [])]; return (l.includes(t) ? l.filter(x => x !== t) : [...l, t]).sort(); });
     if (a === "untrait") return change(f, cur => (cur ?? []).filter(k => k !== b.dataset.v));
     if (a === "push") return change(f, cur => [...(cur ?? []), f.endsWith("riders") ? { tiers: [3], text: "", crit: false } : f.endsWith("ht.list") ? { dice: "1d4", pool: "B", sub: "" } : { dice: "1d4", pool: "B", sub: "", tiers: [1, 2, 3], fx: "", text: "" }]);
+    if (a === "addWhen") return change("gate.when", cur => [...(cur ?? []), "target:cond:prone"]);
     if (a === "splice") return change(f, cur => (cur ?? []).filter((x, i) => i !== Number(b.dataset.i)));
     if (a === "clr") return change(f, () => "");
     if (a === "placeZone") return sheet.placeZone?.();   // v0.0.327 (PACK ZONE): Set here, placed by hand
@@ -745,6 +761,11 @@ export function wireFxTab(sheet, root) {
       const w = work(), r = R.defaultRule(kind);
       w.rules.push(r); st.sel = r.id;
       return save(w);
+    }
+    if (el.matches("[data-fr-when]")) {   // v0.0.740: a `when` row: the term from its three picks
+      const i = Number(el.dataset.frWhen), row = el.parentElement, v = p => row.querySelector(`[data-part="${p}"]`)?.value;
+      const fact = `${v("who") === "target" ? "target" : "self"}:cond:${v("cond")}`;
+      return change("gate.when", cur => (cur ?? []).map((t, j) => (j === i ? (v("has") === "no" ? { not: fact } : fact) : t)));
     }
     if (el.matches("[data-fr-trait]")) { const v = el.value; el.value = ""; if (!v) return; return change(el.dataset.frTrait, cur => [...new Set([...(cur ?? []), v])]); }
     if (el.matches("[data-fr-in]")) {

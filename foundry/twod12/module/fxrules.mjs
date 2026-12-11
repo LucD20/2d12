@@ -189,6 +189,106 @@ export const BLOCK_FREQS = { round: "Round", encounter: "Encounter" };
 // v0.0.678 (E9, Low Blow; book, Chapter 2: one "Bloodied/Strained:" line): either state, after the roll or before it
 export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll", either: "Bloodied/Strained", eitherBefore: "Bloodied/Strained before the roll" };
 const TARGET_CLAUSE = { bloodied: "against a Bloodied target", strained: "against a Strained target", bloodiedBefore: "against a target already Bloodied when you roll", strainedBefore: "against a target already Strained when you roll", either: "against a Bloodied or Strained target", eitherBefore: "against a target already Bloodied or Strained when you roll" };
+/* ------------------------------------------------------------------ facts and one predicate (v0.0.740, the engine: Stage 4) */
+// A gate is tested against the bearer's facts: { has: Set<string>, num: Map<string, number> } (rulequery.mjs factsOf). The facts:
+// self:state:bloodied|strained, self:cond:<status id>, self:effect:<name, lowercase>, self:core:<behavior>, self:sees:origin, self:turn:movedSinceStrike,
+// self:turn:stayed, target:state:bloodied|strained, target:cond:<status id>, action:trait:<key>, action:basic:<key>; num: esc.
+// A term (gate.when holds a list of them, all must hold): a fact, { not: term }, { any: [terms] }, { all: [terms] }, { gte|lte|eq: [num fact, n] }.
+export const FACT_SEES = "self:sees:origin";
+const NUM_OPS = ["gte", "lte", "eq"];
+/** A gate term as stored, or null when it can't be read (a fact is "a:b" or "a:b:c"; a status id or an effect name is lowercase). */
+export function normTerm(t) {
+  if (typeof t === "string") { const s = t.trim(); return /^[a-z]+:[A-Za-z]+(:[^:]+)?$/.test(s) ? s : null; }
+  if (!t || typeof t !== "object" || Array.isArray(t)) return null;
+  if ("not" in t) { const n = normTerm(t.not); return n ? { not: n } : null; }
+  for (const k of ["any", "all"]) if (Array.isArray(t[k])) { const l = t[k].map(normTerm).filter(Boolean); return l.length ? { [k]: l } : null; }
+  for (const op of NUM_OPS) if (Array.isArray(t[op])) { const [f, n] = t[op]; const k = String(f ?? "").trim().toLowerCase(); return k && Number.isFinite(Number(n)) ? { [op]: [k, Number(n)] } : null; }
+  return null;
+}
+export const normWhen = list => (Array.isArray(list) ? list.map(normTerm).filter(Boolean) : []);
+/** Does a term hold for these facts? A term that can't be read holds never. */
+export function predTest(term, facts) {
+  if (typeof term === "string") return !!facts?.has?.has?.(term);
+  if (!term || typeof term !== "object") return false;
+  if (Array.isArray(term)) return term.every(t => predTest(t, facts));
+  if ("not" in term) return !predTest(term.not, facts);
+  if (Array.isArray(term.any)) return term.any.some(t => predTest(t, facts));
+  if (Array.isArray(term.all)) return term.all.every(t => predTest(t, facts));
+  for (const op of NUM_OPS) if (Array.isArray(term[op])) {
+    const v = Number(facts?.num?.get?.(term[op][0])) || 0, n = Number(term[op][1]) || 0;
+    return op === "gte" ? v >= n : op === "lte" ? v <= n : v === n;
+  }
+  return false;
+}
+/** The facts of a gate context written the old way ({ escalation, seesOrigin, selfBloodied, ..., statuses, effectNames }). */
+export function factsFromCtx(ctx = {}) {
+  const has = new Set(), num = new Map([["esc", Number(ctx.escalation) || 0]]);
+  const on = (k, f) => { if (ctx[k]) has.add(f); };
+  if (ctx.seesOrigin !== false) has.add(FACT_SEES);
+  on("selfBloodied", "self:state:bloodied"); on("selfStrained", "self:state:strained");
+  on("targetBloodied", "target:state:bloodied"); on("targetStrained", "target:state:strained");
+  on("movedSinceStrike", "self:turn:movedSinceStrike"); on("stayedThisTurn", "self:turn:stayed");
+  for (const s of ctx.statuses ?? []) has.add(`self:cond:${String(s).toLowerCase()}`);
+  for (const n of ctx.effectNames ?? []) has.add(`self:effect:${String(n).toLowerCase()}`);
+  return { has, num };
+}
+/** The facts a gate reads from a context: its own (rulequery.mjs factsOf) or built from the old keys; seesOrigin (per rule) always wins. */
+function factsFor(ctx = {}) {
+  const f = ctx?.has instanceof Set ? ctx : factsFromCtx(ctx), sees = ctx?.seesOrigin !== false;
+  if (f.has.has(FACT_SEES) === sees) return f;
+  const has = new Set(f.has); if (sees) has.add(FACT_SEES); else has.delete(FACT_SEES);
+  return { has, num: f.num };
+}
+const condLabel = id => {
+  const s = (globalThis.CONFIG?.statusEffects ?? []).find(x => x.id === id);
+  const n = s?.name ?? s?.label;
+  return n && !/^[A-Z_]+\./.test(n) ? n : String(id).split(/[-_ ]/).map(cap).join("-");
+};
+/** The words of each fact a `when` term names: why (it fails), sum (the gate's short summary), clause (the hover card), each with its negation. */
+const W = (why, whyNot, sum, sumNot, clause, clauseNot) => ({ why, whyNot, sum, sumNot, clause, clauseNot });
+export const FACT_WORDS = {
+  "self:cond": W(x => `it works while you have ${x}`, x => `it doesn't work while you have ${x}`, x => `has ${x}`, x => `not ${x}`, x => `while they have ${x}`, x => `while they don't have ${x}`),
+  "self:effect": W(x => `it works while you have ${x}`, x => `it doesn't work while you have ${x}`, x => `has ${x}`, x => `not ${x}`, x => `while they have ${x}`, x => `while they don't have ${x}`),
+  "self:state": W(x => `it works while you are ${x}`, x => `it doesn't work while you are ${x}`, x => `while ${x}`, x => `not ${x}`, x => `while ${x}`, x => `while not ${x}`),
+  "self:core": W(x => `it works while you have ${x}`, x => `it doesn't work while you have ${x}`, x => `has ${x}`, x => `not ${x}`, x => `while they have ${x}`, x => `while they don't have ${x}`),
+  "self:sees": W(() => "you don't see its origin now", () => "you see its origin now", () => "sees origin", () => "doesn't see origin", () => "while they see its origin", () => "while they don't see its origin"),
+  "self:turn": W(x => (x === "stayed" ? "you left your square this turn" : "you haven't moved since your last Strike this turn"),
+    x => (x === "stayed" ? "you haven't left your square this turn" : "you moved since your last Strike this turn"),
+    x => (x === "stayed" ? "stayed in square" : "moved since Strike"), x => (x === "stayed" ? "left square" : "no move since Strike"),
+    x => (x === "stayed" ? "while they haven't left their square this turn" : "after moving since their last Strike this turn"),
+    x => (x === "stayed" ? "once they have left their square this turn" : "while they haven't moved since their last Strike this turn")),
+  "target:state": W(x => `the target isn't ${x}`, x => `the target is ${x}`, x => `vs ${x}`, x => `vs not ${x}`, x => `against a ${x} target`, x => `against a target that isn't ${x}`),
+  "target:cond": W(x => `the target doesn't have ${x}`, x => `the target has ${x}`, x => `target has ${x}`, x => `target not ${x}`, x => `against a target with ${x}`, x => `against a target without ${x}`),
+  "action:trait": W(x => `it works only with a [${x}] Action`, x => `it doesn't work with a [${x}] Action`, x => `[${x}] only`, x => `not [${x}]`, x => `on a [${x}] Action`, x => `on an Action that isn't [${x}]`),
+  "action:basic": W(x => `it works only with ${x}`, x => `it doesn't work with ${x}`, x => `${x} only`, x => `not ${x}`, x => `on ${x}`, x => `on any Action but ${x}`)
+};
+const NUM_WORDS = { esc: "Escalation" };
+const factName = (pre, x) => (pre === "self:turn" || pre === "self:sees" ? x : pre.endsWith(":cond") ? condLabel(x) : pre === "self:core" ? (CORE_BEHAVIORS[x]?.label ?? x) : pre === "action:trait" ? (T().traits?.[x] ?? cap(x))
+  : pre === "action:basic" ? basicLabel(x) : pre === "self:effect" ? x.split(" ").map(cap).join(" ") : cap(x));
+/** The words of one term: mode "why" (it fails; facts given), "sum" or "clause". */
+export function termWords(term, mode = "why", facts = null) {
+  const neg = typeof term === "object" && term && "not" in term && typeof term.not === "string";
+  const f = neg ? term.not : term;
+  if (typeof f === "string") {
+    const i = f.lastIndexOf(":"), pre = f.slice(0, i), x = f.slice(i + 1), w = FACT_WORDS[pre];
+    if (!w) return mode === "why" ? `it needs ${neg ? "not " : ""}${f}` : `${neg ? "not " : ""}${f}`;
+    return w[`${mode}${neg ? "Not" : ""}`](factName(pre, x));
+  }
+  if (!f || typeof f !== "object") return "";
+  for (const op of NUM_OPS) if (Array.isArray(f[op])) {
+    const [k, n] = f[op], nm = NUM_WORDS[k] ?? k, at = op === "gte" ? `${n} or more` : op === "lte" ? `${n} or less` : `${n}`;
+    if (mode === "why") return `your ${nm} is ${Number(facts?.num?.get?.(k)) || 0} (it works at ${at})`;
+    return mode === "sum" ? `${nm === "Escalation" ? "Esc" : nm} ${op === "gte" ? `${n}+` : op === "lte" ? `${n}-` : n}` : `while ${nm} is ${at}`;
+  }
+  if (Array.isArray(f.any)) return mode === "why" ? `it needs one of: ${f.any.map(t => termWords(t, "sum")).join("; ")}` : (mode === "sum" ? f.any.map(t => termWords(t, "sum")).join(" or ") : orJoin(f.any.map(t => termWords(t, "clause"))));
+  if (Array.isArray(f.all)) {
+    if (mode === "why") { const bad = f.all.find(t => !predTest(t, facts)); return bad ? termWords(bad, "why", facts) : ""; }
+    return mode === "sum" ? f.all.map(t => termWords(t, "sum")).join(" · ") : andJoin(f.all.map(t => termWords(t, "clause")));
+  }
+  if ("not" in f) return mode === "why" ? `it doesn't work ${termWords(f.not, "clause")}` : `not (${termWords(f.not, mode)})`;
+  return "";
+}
+
 /** v0.0.614: the card line a Basic Action line rule writes into ("strained", "strainedBefore", ...): its gate's Target state. */
 export const lineState = r => normGate(r?.gate, r ?? {}).targetState;
 /** Shared optional "When it works" conditional gate on every rule. Syncs with legacy top-level minEsc / sees / origin. */
@@ -206,11 +306,12 @@ export function normGate(g = {}, r = {}) {
   const turnMove = ["", "movedSinceStrike", "stayedThisTurn"].includes(src.turnMove) ? src.turnMove : "";
   const hasCond = String(src.hasCond ?? "").trim();
   const lacksCond = String(src.lacksCond ?? "").trim();
-  return { minEsc, sees, origin, selfState, targetState, turnMove, hasCond, lacksCond };
+  const when = normWhen(src.when);   // v0.0.740: more terms, all must hold (facts and one predicate)
+  return { minEsc, sees, origin, selfState, targetState, turnMove, hasCond, lacksCond, when };
 }
 export const hasGate = gIn => {
   const g = normGate(gIn);
-  return !!(g.minEsc || g.sees || g.selfState || g.targetState || g.turnMove || g.hasCond || g.lacksCond);
+  return !!(g.minEsc || g.sees || g.selfState || g.targetState || g.turnMove || g.hasCond || g.lacksCond || g.when.length);
 };
 export function gateSummary(gIn, ctx = {}) {
   const g = normGate(gIn), bits = [];
@@ -221,6 +322,7 @@ export function gateSummary(gIn, ctx = {}) {
   if (g.turnMove) bits.push({ movedSinceStrike: "moved since Strike", stayedThisTurn: "stayed in square" }[g.turnMove]);
   if (g.hasCond) bits.push(`has ${g.hasCond}`);
   if (g.lacksCond) bits.push(`not ${g.lacksCond}`);
+  for (const t of g.when) bits.push(termWords(t, "sum"));
   return bits.join(" · ") || "Always";
 }
 export function gateClause(gIn, ctx = {}) {
@@ -231,39 +333,48 @@ export function gateClause(gIn, ctx = {}) {
   else if (g.turnMove === "stayedThisTurn") parts.push("while they haven't left their square this turn");
   if (g.hasCond) parts.push(`while they have ${g.hasCond}`);
   if (g.lacksCond) parts.push(`while they don't have ${g.lacksCond}`);
+  for (const t of g.when) parts.push(termWords(t, "clause"));
   return parts.length ? `, ${andJoin(parts)}` : "";
 }
 /**
- * Pure runtime evaluator for a rule's shared `gate`.
- * ctx: { escalation, seesOrigin (bool), selfBloodied, selfStrained, targetBloodied, targetStrained,
- *        movedSinceStrike, stayedThisTurn, statuses (Set<string>), effectNames (Set<string>) }
+ * v0.0.740 (the engine, Stage 4): a gate compiled to its tests, in the order they are checked: the typed fields first (today's order and words), then
+ * each `when` term. Each: { test(facts), why(facts, ctx) }; ctx gives originName and targetAsLine (a Basic Action line's Target state is the card
+ * line it writes, not a test: v0.0.614).
  */
-/**
- * v0.0.649 (the roll dialog, option D, step 5; Lucas, 2026-12-04: "All default, go", the form approved): why a rule's gate is closed now, in words, or
- * "" when it works. The same tests as ruleActive, in the same order (ruleActive is its negation, so the two can't drift). ctx as ruleActive's, plus
- * originName (the creature the rule's "sees" names) for the words.
- */
-export function gateWhyNot(ruleIn, ctx = {}) {
-  const r = ruleIn?.gate ? ruleIn : normRule(ruleIn);
-  const g = normGate(r.gate, r);
-  if (g.minEsc > 0 && (Number(ctx.escalation) || 0) < g.minEsc) return `your Escalation is ${Number(ctx.escalation) || 0} (it works at ${g.minEsc} or more)`;
-  if (g.sees && ctx.seesOrigin === false) return `you don't see ${ctx.originName || "its origin"} now`;
-  if (g.selfState === "bloodied" && !ctx.selfBloodied) return "it works while you are Bloodied";
-  if (g.selfState === "strained" && !ctx.selfStrained) return "it works while you are Strained";
-  // v0.0.614: a Basic Action line's Target state is the card line it writes (the card says "Strained: ..."), not a test: its query passes targetAsLine
-  if (!ctx.targetAsLine && /^bloodied/.test(g.targetState) && !ctx.targetBloodied) return "the target isn't Bloodied";
-  if (!ctx.targetAsLine && /^strained/.test(g.targetState) && !ctx.targetStrained) return "the target isn't Strained";
-  if (!ctx.targetAsLine && /^either/.test(g.targetState) && !ctx.targetBloodied && !ctx.targetStrained) return "the target isn't Bloodied or Strained";
-  if (g.turnMove === "movedSinceStrike" && !ctx.movedSinceStrike) return "you haven't moved since your last Strike this turn";
-  if (g.turnMove === "stayedThisTurn" && !ctx.stayedThisTurn) return "you left your square this turn";
-  const hasC = nm => {
+export function gateTerms(gIn, r = {}) {
+  const g = normGate(gIn, r), out = [], esc = f => Number(f.num?.get?.("esc")) || 0;
+  const add = (test, why) => out.push({ test, why });
+  if (g.minEsc > 0) add(f => esc(f) >= g.minEsc, f => `your Escalation is ${esc(f)} (it works at ${g.minEsc} or more)`);
+  if (g.sees) add(f => f.has.has(FACT_SEES), (f, ctx) => `you don't see ${ctx?.originName || "its origin"} now`);
+  if (g.selfState === "bloodied") add(f => f.has.has("self:state:bloodied"), () => "it works while you are Bloodied");
+  if (g.selfState === "strained") add(f => f.has.has("self:state:strained"), () => "it works while you are Strained");
+  const line = ctx => !!ctx?.targetAsLine, tb = f => f.has.has("target:state:bloodied"), ts = f => f.has.has("target:state:strained");
+  if (/^bloodied/.test(g.targetState)) add((f, ctx) => line(ctx) || tb(f), () => "the target isn't Bloodied");
+  if (/^strained/.test(g.targetState)) add((f, ctx) => line(ctx) || ts(f), () => "the target isn't Strained");
+  if (/^either/.test(g.targetState)) add((f, ctx) => line(ctx) || tb(f) || ts(f), () => "the target isn't Bloodied or Strained");
+  if (g.turnMove === "movedSinceStrike") add(f => f.has.has("self:turn:movedSinceStrike"), () => "you haven't moved since your last Strike this turn");
+  if (g.turnMove === "stayedThisTurn") add(f => f.has.has("self:turn:stayed"), () => "you left your square this turn");
+  // has / lacks a Condition: its status, or an applied effect whose name starts with it ("Rimebrand" matches "Rimebrand (2)")
+  const hasC = (f, nm) => {
     const k = nm.toLowerCase();
-    if (ctx.statuses?.has?.(k)) return true;
-    for (const n of ctx.effectNames ?? []) if (String(n).toLowerCase().startsWith(k)) return true;
+    if (f.has.has(`self:cond:${k}`)) return true;
+    for (const x of f.has) if (x.startsWith(`self:effect:${k}`)) return true;
     return false;
   };
-  if (g.hasCond && !hasC(g.hasCond)) return `it works while you have ${g.hasCond}`;
-  if (g.lacksCond && hasC(g.lacksCond)) return `it doesn't work while you have ${g.lacksCond}`;
+  if (g.hasCond) add(f => hasC(f, g.hasCond), () => `it works while you have ${g.hasCond}`);
+  if (g.lacksCond) add(f => !hasC(f, g.lacksCond), () => `it doesn't work while you have ${g.lacksCond}`);
+  for (const t of g.when) add(f => predTest(t, f), f => termWords(t, "why", f));
+  return out;
+}
+/**
+ * v0.0.649 (the roll dialog, option D, step 5; Lucas, 2026-12-04: "All default, go", the form approved): why a rule's gate is closed now, in words, or
+ * "" when it works. ruleActive is its negation, so the two can't drift. ctx: the bearer's facts (rulequery.mjs factsOf) or the old keys
+ * ({ escalation, seesOrigin, selfBloodied, selfStrained, targetBloodied, targetStrained, movedSinceStrike, stayedThisTurn, statuses, effectNames }),
+ * plus targetAsLine and originName (the creature the rule's "sees" names) for the words.
+ */
+export function gateWhyNot(ruleIn, ctx = {}) {
+  const r = ruleIn?.gate ? ruleIn : normRule(ruleIn), f = factsFor(ctx);
+  for (const t of gateTerms(r.gate, r)) if (!t.test(f, ctx)) return t.why(f, ctx);
   return "";
 }
 export const ruleActive = (ruleIn, ctx = {}) => !gateWhyNot(ruleIn, ctx);
@@ -823,8 +934,8 @@ const OPTIONS_aura = { size: o("aura", P), inside: o("aura areafx", P), show: o(
 const OPTIONS_core = { behavior: o("rulequery", P) };
 const OPTIONS__gate = {
   minEsc: o("fxrules", P), sees: o("fxrules", P), origin: o("fxrules", P), selfState: o("fxrules", P), targetState: o("fxrules", P),
-  turnMove: o("fxrules", P),   // stayedThisTurn has no source yet (hooks.mjs tracks only `moved`): the engine's Stage 4
-  hasCond: o("fxrules", P), lacksCond: o("fxrules", P)
+  turnMove: o("fxrules", P),   // both read since v0.0.740 (rulequery.mjs factsOf reads the moveState flag)
+  hasCond: o("fxrules", P), lacksCond: o("fxrules", P), when: o("fxrules", P)
 };
 /** The moment kind: which Do each trigger runs (the readers: automation, states, mark, triggers, actions, combat). A pair not here does nothing. */
 export const MOMENT_PAIRS = {

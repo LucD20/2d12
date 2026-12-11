@@ -36,6 +36,14 @@ Rev: 4
 
 ## The roll dialog
 
+### gate-words · v0.0.740 · Shifting Aim opens after a move, from the facts
+Do: In a combat, on her turn, **Sylwen (level 1)** opens a ranged Strike's roll dialog before moving; then moves one square and opens it again; then makes the Strike and opens another ranged Strike's dialog.
+Expect: Before moving and after the Strike, no Shifting Aim chip. After moving, the 1 Field Boon chip as before, once (not twice); her sheet's Actions tab may now show a green Shifting Aim chip on her ranged Strikes while it applies. No console error.
+
+### gate-when · v0.0.740 · A gate's "Also" row: Target has Prone
+Do: On **Tobin (level 1)**, the GM gives him an Effect with a Boon on rolls (any applied Effect with an "On matching Rolls" Boon), opens it, and in "When it works" clicks "+ A condition": Target · has · Prone. Tobin then targets a Prone **Goblin Sneak** and opens a Strike's roll dialog; then targets an **Orc Warrior** that isn't Prone.
+Expect: The rule's summary reads "target has Prone" and its hover card "against a target with Prone". Against the Prone Goblin Sneak the Boon is in the dialog; against the Orc Warrior it isn't (its "Doesn't apply" line says "the target doesn't have Prone"). Changing the row to "doesn't have" swaps the two.
+
 ### steady-draw-tiers · v0.0.737 · Steady Draw's chip pays on its Spend tiers
 Do: In a combat, **Sylwen (level 1)** makes a Basic Attack against an **Orc Warrior** with the roll dialog's Steady Draw chip (1 AP: 2dE more) on, once getting a Tier 1 and once a Tier 2 or 3 (two encounters, or reset it).
 Expect: The chip reads "on a Tier 2 or 3" as before. On a Tier 1 no AP is spent and no dE is added; on a Tier 2 or 3 she pays 1 AP and the damage gets 2dE more, once an encounter.
