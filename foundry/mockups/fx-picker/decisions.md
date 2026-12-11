@@ -5,4 +5,4 @@
 3. The grey fact hints always show ("Always show").
 4. The "Not offered on this rule" footer stays ("Footer").
 5. Draw the full list for a `rolls` rule too ("Yes").
-6. The Action-name picker can't list every Action: "there will be hundreds if not thousands of them". Redrawn as search-first (see state 5).
+6. The Action-name picker can't list every Action: "there will be hundreds if not thousands of them". Redrawn as search-first (states 3 and 3b); the full `rolls` list is state 5.
