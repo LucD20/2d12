@@ -74,5 +74,5 @@ console.log("a new Action ends the armed ones before the would-use moment:", iEn
 console.log("a new Advance:", mv.includes("if (spent && !useEvade) { newMoveAction(c.id); endArmed(c.actor).catch(() => {}); }"), "| a move's use:", mv.includes('expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true })'));
 console.log("the turn's end:", cb.includes('const { endArmed } = await import("./bonus.mjs"); await endArmed(a);'), "| Saves pass __save:", (inl.match(/expireOnUse\(actor, new Set\(\[[^\n]*?"__save"/g) ?? []).length);
 console.log("the sheet's switch:", sh.includes('tog("ends.action.after", !!e.action.after,'));
-const pk = JSON.parse(fs.readFileSync(ROOT + "packs/_source/effects/never-the-same-way-twice.effect.json", "utf8"));
+const pk0 = JSON.parse(fs.readFileSync(ROOT + "packs/_source/effects/never-the-same-way-twice.effect.json", "utf8")), pk = { system: { ends: R.normEnds(pk0.system.ends) } };   // v0.0.738: stored sparse
 console.log("the compendium Effect:", JSON.stringify(pk.system.ends.action), "| time:", pk.system.ends.time.mode);

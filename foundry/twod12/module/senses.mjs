@@ -1,7 +1,7 @@
 import { tokenLight, seenLight, tokenDistance, LIGHT_NAMES } from "./light.mjs";
 import { registerSightGate, registerSightRefresh } from "./sightgate.mjs";
 import { modeList, withMode } from "./modes.mjs";
-import { rulesOfKind, shortName } from "./rulequery.mjs";
+import { rulesOfKind, shortName, effectRules } from "./rulequery.mjs";
 import { meetsNeed, needMode } from "./senseneeds.mjs";
 
 // Perception statuses the GM puts on a token, for how the other side perceives it (see Senses in the rules):
@@ -220,7 +220,7 @@ export function unsensingFx(observerActor, targetActor) {
   for (const e of targetActor?.effects ?? []) if (!e.disabled && e.statuses?.has?.("unsensed")) out.push(`${targetActor.id}.${e.id}`);
   for (const e of observerActor?.effects ?? []) {
     if (e.disabled) continue;
-    const blinds = BLIND_IDS().some(s => e.statuses?.has?.(s)) || (e.system?.rules ?? []).some(r => r?.kind === "sense" && r.sight === "none");
+    const blinds = BLIND_IDS().some(s => e.statuses?.has?.(s)) || effectRules(e).some(r => r?.kind === "sense" && r.sight === "none");
     if (blinds) out.push(`${observerActor.id}.${e.id}`);
   }
   return out;

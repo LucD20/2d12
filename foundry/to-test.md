@@ -46,6 +46,10 @@ Expect: Each does what it does with no chat line saying so (no "Release (0 AP): 
 
 ## Conditions and their Tiers
 
+### sparse-conditions · v0.0.738 · Conditions from the sparse packs work as before
+Do: In a new world, in a combat, give an **Orc Warrior** Prone, Immobilized and Daunted from the token HUD (Daunted with **Durgan (level 1)** as its origin), and hover each; then **Durgan (level 1)** uses Raise Shield; open the **Grave Wisp**'s sheet and **Kaela (level 1)**'s Fireblood.
+Expect: Each Condition does what it did in v0.0.737: Prone's Banes and Boons on melee and ranged rolls, Immobilized can't be moved, Daunted names Durgan; the hover texts read the same; Raise Shield's Guard and its end. The sheets' rules show as before. No console error.
+
 ## Movement
 
 ## Reactions and Judge
@@ -85,6 +89,10 @@ Expect: The pick of which weapon gets +1 Mastery opens on the player's screen, n
 ## The Encounter Log
 
 ## Windows
+
+### sparse-edit · v0.0.738 · An Effect edited in its sheet saves and reopens
+Do: As GM, import the Condition **Hindered** (compendium Conditions) into the world, open it, change its rule (e.g. its value or a Boon), change its Ends, save, close and reopen it; then apply it to an **Orc Warrior** from the token HUD.
+Expect: The change is kept after reopening, the rest of the rule reads as before (no field reset), and the Orc Warrior's applied Hindered works with the change. No console error.
 
 ### fx-editor-kinds · v0.0.737 · Every rule pane draws from the kind registry
 Do: As GM, open **Kaela (level 1)**'s Feature Fireblood and the Condition **Slowed** (compendium Conditions), and an Effect of your own: add one rule of each kind (Add menu) and click each in the list. On a Moment rule, go through every Trigger; on an AP rule, every Timing.

@@ -31,6 +31,7 @@ import { folkModel, folkHtml, FOLK_FEATURES } from "./folksheet.mjs";
 import { classModel, classHtml, pairClick, addGroup, removeGroup, renameGroup, setGroupMode, setGroupPick, addToGroup, removeFromGroup, moveInGroup, moveGroup } from "./classsheet.mjs";
 import { newSection } from "./classlevels.mjs";
 import { costWords } from "./cardmodel.mjs";
+import { itemRules } from "./rulequery.mjs";   // v0.0.738: items store their rules sparse
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
@@ -180,7 +181,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const infos = Object.fromEntries([...docs].map(([u, d]) => [u, barInfo(d, u)]));
     const openDoc = this._open ? docs.get(this._open) : null;
     if (this._open && !openDoc) this._open = "";
-    const hookCards = [...docs.values()].filter(Boolean).map(d => ({ rules: [...(d.system?.rules ?? [])].map(r => (typeof r?.toObject === "function" ? r.toObject() : r)) }));
+    const hookCards = [...docs.values()].filter(Boolean).map(d => ({ rules: itemRules(d.system) }));
     const m = classModel(s, { name: this.item.name, edit: this._edit, canEdit, level: this._level ?? 1, open: this._open ?? "", infos, card: openDoc ? await buildSoloCard(openDoc) : "", hookCards });
     return { bookSheet: classHtml(m), bookDesc: m.edit, bookEdit: m.edit };
   }
@@ -203,8 +204,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   async _fxTab() {
     const it = this.item, s = it.system, host = it.type;
     const { fxTabHtml, dropInfo } = await import("./fxsheet.mjs");
-    const plain = r => (typeof r?.toObject === "function" ? r.toObject() : r);
-    const rules = (s.rules ?? []).map(plain);
+    const rules = itemRules(s);
     const refs = new Set();
     const addInsideRefs = ins => {
       if (!ins) return;

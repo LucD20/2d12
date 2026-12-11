@@ -1,0 +1,3 @@
+raw rule reads outside the query layer: 0
+allowed reads: 10 | each still in the code: true 
+passives.mjs normalizes what it extracts: true

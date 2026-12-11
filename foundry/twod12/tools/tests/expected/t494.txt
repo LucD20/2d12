@@ -1,0 +1,18 @@
+rules checked: true | items: true | items whose rules have no id (they keep none): Brigandine, Buff Coat, Gambeson, Gothic Harness
+every rule reads back the same: true 
+no rule is kept whole: true 
+every Ends reads back the same: true 
+every Lifecycle reads back the same: true 
+rules, Ends and Lifecycle bytes: 84690 -> 24245 (29%)
+--- the shapes
+Prone's first rule: {"filter":{"any":["melee"]},"bb":{"on":true,"banes":1,"name":"field"},"id":"r1","kind":"act"}
+a gated rule: {"bb":{"on":true,"boons":1},"id":"g","kind":"act","gate":{"minEsc":2,"sees":true}}
+no top-level minEsc / sees / origin: true
+an origin alone keeps the gate: {"origin":"r1"}
+an empty rule is its id and kind: {"id":"e","kind":"value"}
+Ends eot: {"time":{"on":true,"mode":"eot"}} | none: {}
+Lifecycle default: {} | a group: {"exclusiveGroup":"stance"}
+a Zone's Ends stay whole: true
+--- the editor's save (fxsheet.mjs saveUpdate)
+rules saved sparse: [{"bb":{"on":true,"banes":1},"id":"s1","kind":"act"}]
+Ends and the hover still whole: true | Their Rolls: 1 Bane. Lasts until the end of their turn.

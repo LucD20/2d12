@@ -35,6 +35,19 @@
    ]
   },
   {
+   "name": "Conditions and their Tiers",
+   "items": [
+    {
+     "id": "sparse-conditions",
+     "v": "v0.0.738",
+     "title": "Conditions from the sparse packs work as before",
+     "do": "In a new world, in a combat, give an **Orc Warrior** Prone, Immobilized and Daunted from the token HUD (Daunted with **Durgan (level 1)** as its origin), and hover each; then **Durgan (level 1)** uses Raise Shield; open the **Grave Wisp**'s sheet and **Kaela (level 1)**'s Fireblood.",
+     "expect": "Each Condition does what it did in v0.0.737: Prone's Banes and Boons on melee and ranged rolls, Immobilized can't be moved, Daunted names Durgan; the hover texts read the same; Raise Shield's Guard and its end. The sheets' rules show as before. No console error.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Reactions and Judge",
    "items": [
     {
@@ -103,6 +116,14 @@
   {
    "name": "Windows",
    "items": [
+    {
+     "id": "sparse-edit",
+     "v": "v0.0.738",
+     "title": "An Effect edited in its sheet saves and reopens",
+     "do": "As GM, import the Condition **Hindered** (compendium Conditions) into the world, open it, change its rule (e.g. its value or a Boon), change its Ends, save, close and reopen it; then apply it to an **Orc Warrior** from the token HUD.",
+     "expect": "The change is kept after reopening, the rest of the rule reads as before (no field reset), and the Orc Warrior's applied Hindered works with the change. No console error.",
+     "rev": 1
+    },
     {
      "id": "fx-editor-kinds",
      "v": "v0.0.737",

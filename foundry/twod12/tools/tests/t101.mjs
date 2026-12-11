@@ -40,7 +40,9 @@ console.log("the chosen modifier counts the value:", JSON.stringify(E.resolveMod
 // the compendium
 import fs from "node:fs";
 const pack = JSON.parse(fs.readFileSync(ROOT + "packs/_source/conditions/" + fs.readdirSync(ROOT + "packs/_source/conditions").find(f => /^vulnerable/i.test(f)), "utf8"));
-const imp = JSON.parse(fs.readFileSync(ROOT + "packs/_source/conditions/" + fs.readdirSync(ROOT + "packs/_source/conditions").find(f => /^imperiled/i.test(f)), "utf8"));
+const imp0 = JSON.parse(fs.readFileSync(ROOT + "packs/_source/conditions/" + fs.readdirSync(ROOT + "packs/_source/conditions").find(f => /^imperiled/i.test(f)), "utf8"));
+const { normRule: normR } = await import(ROOTURL + "module/fxrules.mjs");   // v0.0.738: the packs store rules sparse
+const imp = { ...imp0, system: { ...imp0.system, rules: (imp0.system.rules ?? []).map(normR) } };
 console.log("--- the compendium");
 console.log("Conditions:", fs.readdirSync(ROOT + "packs/_source/conditions").map(f => f.replace(/\..*/, "")).sort().join(", "));
 console.log("Vulnerable: valued", pack.system.valued, "| condition", pack.system.isCondition, "| modifier:", JSON.stringify((pack.system.rules ?? []).filter(r => r.kind === "act").map(r => ({ against: r.dir === "against", boons: r.bb?.boons ?? 0, byValue: !!r.bb?.byValue }))));

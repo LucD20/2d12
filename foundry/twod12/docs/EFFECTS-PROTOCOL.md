@@ -107,6 +107,7 @@ Execute these steps **in order** so no layer is missed or left half-wired:
 1. **Pure Model (`module/fxrules.mjs`):**
    - **The kind registry (v0.0.737):** a kind's field goes into its `KINDS` entry: `defaults`, `normalize`, `sentence`, `label`, `isEmpty`, `polarity` (`normRule`, `sentence`, `ruleLabel`, `isEmptyRule` and `rulequery.mjs effectPolarity` only dispatch). A gate field: `normGate` / `gateWhyNot` and `KINDS._gate.options`; Ends, lifecycle and inside keep `normEnds` / `normLifecycle` / `normInside`.
    - **Every field gets an options entry** in its kind's `OPTIONS_<kind>`: `readers` (the modules that read it; `match` when its name is common), `pane: true` when the editor shows it, or `dead: "why"` (kept in data, hidden from the editor). Test t493 fails on a field with no entry, a reader that doesn't read it, or a pane control for an undeclared or dead option.
+   - **Items store rules sparse (v0.0.738):** an item's `rules`, `ends` and `lifecycle` hold only what differs from the defaults (`sparseRule`, `sparseEnds`, `sparseLifecycle`; the packs and the editor's save). So a new field needs only its default in `KINDS`; a reader never reads `system.rules` raw (`itemRules` / `effectRules`, t495). Applied effects and Zones stay full.
    - **A moment trigger runs only its pairs** (`KINDS.moment.pairs`, e.g. turnEnd: damage); a new trigger or Do adds its pair with its reader, and the editor's Do list follows.
    - Add the hover-card text (`hoverCardText`) when the sentence alone isn't enough.
 2. **Runtime Query (`module/rulequery.mjs`):**

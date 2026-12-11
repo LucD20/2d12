@@ -4,6 +4,7 @@
 // Darkness sources make a square Darkness. A creature bigger than one square is in the brightest light of its squares.
 import { homePos } from "./lean.mjs";
 import { sameLevel, levelOf } from "./levels.mjs";
+import { effectRules } from "./rulequery.mjs";
 
 export const LIGHT = { bright: 2, dim: 1, dark: 0 };
 export const LIGHT_NAMES = { bright: "Bright", dim: "Dim", dark: "Darkness" };
@@ -135,7 +136,7 @@ export function tokenLight(token) {
 
 /** How light looks to a creature, after its Sight Senses (Dim-light Sight, Dark Sight); Blinded (senses.blind, sightSenses) sees Darkness everywhere. */
 export const sightSenses = actor => {
-  const noSight = [...(actor?.effects ?? [])].some(e => !e.disabled && (e.getFlag?.("twod12", "rules") ?? e.flags?.twod12?.rules ?? []).some(r => r?.kind === "sense" && r?.sight === "none"));
+  const noSight = [...(actor?.effects ?? [])].some(e => !e.disabled && effectRules(e).some(r => r?.kind === "sense" && r?.sight === "none"));
   return { ...(actor?.system?.senses ?? {}), blind: noSight || !!actor?.statuses?.has?.("blinded") };
 };
 export function seenLight(light, senses = {}) {

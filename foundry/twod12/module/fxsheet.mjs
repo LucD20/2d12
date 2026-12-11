@@ -570,7 +570,7 @@ const ITEM_FIELDS = { where: "s", hover: "s", automation: "s", automationNote: "
 export function saveUpdate(rules, ends, host = "effect", names = {}, zone = null, where = "creature", action = null, lifecycle = null) {
   const clean = rules.map(R.normRule), normE = R.normEnds(ends);
   const upd = {
-    "system.rules": clean,
+    "system.rules": clean.map(R.sparseRule),   // v0.0.738: stored sparse (Ends and Lifecycle stay whole: an object's update merges, so a key left out would stay)
     "system.autoHover": host === "effect"
       ? R.hoverCardText(clean, normE, { originName: "{origin}", names, host })
       : R.hoverCardText(clean, {}, { originName: "its origin", names, host }).replace(/\s*Lasts until removed\.$/, "")

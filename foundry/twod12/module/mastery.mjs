@@ -5,6 +5,7 @@
 //   and the entry stays when the weapon goes. Characters only (NPCs' items are flavor and loot).
 // Stored as the actor flag twod12.mastery = { key: { name, value } }.
 import { TWOD12 } from "./config.mjs";
+import { itemRules } from "./rulequery.mjs";   // v0.0.738: items store their rules sparse
 const F = "twod12";
 // v0.0.412 (pack F3 part 2; book, Chapter 15, Mastery, 2026-11-16): +1 with one weapon at the end of a won encounter that was normal or harder (the GM
 // says so: masteryAtEncounterEnd), not on a Tier 3; every weapon's unlocks at 10 (its Weapon Technique), 20, 30, 45, 60; a weapon's Mastery is never
@@ -200,7 +201,7 @@ export function startMasteryOf(actor) {
   const t = actor.itemTypes;
   const list = t ? [...(t.feature ?? []), ...(t.talent ?? []), ...(t.folk ?? [])] : [...(actor.items ?? [])].filter(i => ["feature", "talent", "folk"].includes(i?.type));
   for (const it of list) {
-    const rules = Array.isArray(it.system?.rules) && it.system.rules.length ? it.system.rules : [];
+    const rules = itemRules(it.system);
     for (const r of rules) {
       if (r?.kind !== "modact" || r.mode !== "mastery") continue;
       const trait = r.mprop || "projectile", value = Math.max(0, Math.trunc(Number(r.mval)) || 0);

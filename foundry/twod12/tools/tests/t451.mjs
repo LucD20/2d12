@@ -32,7 +32,8 @@ const e1 = I.parseInline("Effect", "x|who:targets|value:2"), e2 = I.parseInline(
 console.log("  value:2", e1.value, "| vs:held", e2.vs, "| a formula", JSON.stringify(e3.exprs), "| a Condition's value still", I.parseInline("Condition", "riled|value:1|rounds:1").value);
 console.log("  vs:held picks one of the held targets:", has(il, 'cfg.vs === "held"', "heldTargets", "vsTarget: one.actorUuid"));
 console.log("--- the cards");
-const hk = JSON.parse(src("packs/_source/actions/heckle.action.json")).system, hd = JSON.parse(src("packs/_source/effects/heckle-doomed.effect.json")).system;
+const hk = JSON.parse(src("packs/_source/actions/heckle.action.json")).system, hd0 = JSON.parse(src("packs/_source/effects/heckle-doomed.effect.json")).system;
+const FXR = await import(ROOTURL + "module/fxrules.mjs"), hd = { ...hd0, rules: hd0.rules.map(FXR.normRule), ends: FXR.normEnds(hd0.ends) };   // v0.0.738: stored sparse
 console.log("  Heckle:", hk.reactionKind, hk.moment, "within", hk.momentRange, "| of", hk.momentFreq.join(), "| hears", hk.momentHears, "| on", hk.momentTarget, "| automation", hk.automation);
 console.log("  its chain:", hk.versions[0].after.replace(/Compendium\.[\w.]+/, "…"));
 console.log("  Heckle (Doomed): doomed", hd.rules[0].bb.doomed, "| vs", hd.rules[0].vs, "| any Action:", !hd.rules[0].filter.all.length, "| ends", hd.ends.time.mode, hd.ends.action.filter.all.join(), "| self", !!hd.selfApplied);

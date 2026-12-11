@@ -368,6 +368,58 @@ export function normEnds(e = {}) {
   return x;
 }
 
+/* ------------------------------------------------------------------ sparse storage (v0.0.738) */
+// An item stores only what differs from its kind's defaults (the packs and the editor's save); every reader normalizes (normRule / normEnds /
+// normLifecycle fill the rest back). Applied effects (flags.twod12.rules / source) and Zones stay full.
+const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+/** Deep equality, key order ignored (arrays in order). */
+export const sameData = (a, b) => {
+  if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => sameData(v, b[i]));
+  if (isObj(a) || isObj(b)) { if (!isObj(a) || !isObj(b)) return false; const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(k => k in b && sameData(a[k], b[k])); }
+  return a === b;
+};
+const same = sameData;
+/** What of `x` differs from `base`: objects key by key, arrays and leaves whole; keys `base` hasn't are kept as they are. */
+function diffOf(x, base) {
+  const out = {};
+  for (const [k, v] of Object.entries(x ?? {})) {
+    if (!(k in (base ?? {}))) { out[k] = v; continue; }
+    const b = base[k];
+    if (isObj(v) && isObj(b)) { const d = diffOf(v, b); if (Object.keys(d).length) out[k] = d; }
+    else if (!same(v, b)) out[k] = v;
+  }
+  return out;
+}
+/** A rule as an item stores it: its id, its kind and what differs from a new rule of its kind (the gate only when it does something or names an
+ *  origin; the top-level minEsc / sees / origin the gate carries are dropped). normRule(sparseRule(r)) equals normRule(r); a rule that wouldn't
+ *  (none ships) is kept whole. */
+export function sparseRule(rIn) {
+  const n = normRule(rIn), base = normRule({ kind: n.kind, id: n.id });
+  const SYNCED = ["gate", "minEsc", "sees", "origin"], body = o => Object.fromEntries(Object.entries(o).filter(([k]) => !SYNCED.includes(k)));
+  const sparse = { ...diffOf(body(n), body(base)), id: n.id, kind: n.kind }, gate = n.gate;
+  if (hasGate(gate) || gate.origin) sparse.gate = diffOf(gate, normGate({}));
+  if (!rIn?.id) delete sparse.id;   // a rule written without an id keeps none (normRule gives it one each read, as before)
+  return same({ ...normRule(sparse), id: n.id }, n) ? sparse : n;
+}
+/** Ends as an item stores them: what differs from no Ends (kept whole when that wouldn't read back the same). */
+export function sparseEnds(eIn) {
+  const n = normEnds(eIn), d = diffOf(n, normEnds({}));
+  return same(normEnds(d), n) ? d : n;
+}
+/** Lifecycle as an item stores it: what differs from the default. */
+export function sparseLifecycle(lcIn) {
+  const n = normLifecycle(lcIn), d = diffOf(n, normLifecycle({}));
+  return same(normLifecycle(d), n) ? d : n;
+}
+/** An item's system data as the packs store it: its rules, Ends and Lifecycle sparse (a Zone's Ends stay whole, as its Zone). */
+export function sparseSystem(sys) {
+  const out = { ...sys };
+  if (Array.isArray(sys?.rules)) out.rules = sys.rules.map(sparseRule);
+  if (sys?.ends && typeof sys.ends === "object" && !sys.zone) out.ends = sparseEnds(sys.ends);
+  if (sys?.lifecycle && typeof sys.lifecycle === "object") out.lifecycle = sparseLifecycle(sys.lifecycle);
+  return out;
+}
+
 /* ------------------------------------------------------------------ the sentences */
 // The sentence is built with marks the pane colors and the hover card strips: ⟦b:1 Bane⟧ ⟦o:2 Boons⟧ ⟦e:Empowered 1⟧ ⟦n:Enfeebled 1⟧ ⟦t:Strike⟧ ⟦x:Divine⟧ (a "not"
 // trait) ⟦d:V:1d6 [V]⟧ ⟦s:Ho⟧ ⟦a:a name⟧ ⟦h:HT: Entering, Turn⟧.

@@ -15,3 +15,4 @@ an unknown item: nothing asked: true
 --- the editor's sentences
 Choose one weapon with the property Projectile: it starts at 3 Mastery.
 Choose one weapon with the property Thrown: it starts at 2 Mastery.
+twod12 | a rule of unknown kind "undefined" does nothing
