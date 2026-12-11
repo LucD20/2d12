@@ -7,6 +7,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## THE EFFECTS ENGINE (Lucas, 2026-12-11)
 
+- [x] **(the book, Chapter 1, Save Actions; Foundry follows in the redesign's stage 3)** **Effects on rolls against a target apply to its Save, turned around** (Lucas, 2026-12-11: "Yes to both"): each Boon is 1 Bane on its Save, each Bane 1 Boon; Favored against it is Doomed on its Save, and Doomed is Favored. Replaces the Vulnerable-only line (Vulnerable N still gives N Banes). Prone keeps both its Field Bane ([Melee, Save]) and Field Boon ([Ranged, Save]).
 - [x] **(the book, Chapter 8 and the glossary; Foundry v0.0.743: the Quickened Condition's text)** **"Quickened will always have a duration, so this rule isn't right."** The default "a card's Quickened with no other duration lasts that one turn" is removed: a card that makes you Quickened always says how long it lasts.
 
 ## THE CHECKLIST ON v0.0.727: TARGET YOU, TUMBLE, STONE BLOOD (Lucas, 2026-12-10)
