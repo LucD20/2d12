@@ -162,7 +162,7 @@ export function registerConditionRules() {
     if (!game.user.isActiveGM || options?.twod12Cascade) return;
     const pid = effect.getFlag?.(F, "linkedTo"), parent = pid ? effect.parent?.effects?.get?.(pid) : null;
     const isHolder = parent && (effectRules(parent).some(r => r.kind === "core" && r.behavior === "heldInReach") || effectEnds(parent).originState.on);
-    const isImmob = effectRules(effect).some(r => r.kind === "core" && r.behavior === "forcedMoveLock") || effect.statuses?.has?.("immobilized");
+    const isImmob = effectRules(effect).some(r => r.kind === "core" && r.behavior === "forcedMoveLock");
     if (isHolder && isImmob) {
       if (!effect.parent?.effects?.has?.(pid)) return;
       try {

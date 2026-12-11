@@ -28,7 +28,7 @@ import { parseDmgMods, SUBS } from "./chatcards.mjs";
 import { creatureDamageLines } from "./ccdamage.mjs";
 import { damageBlockModel, damageBlockHtml } from "./dmglines.mjs";
 import { damageLineName } from "./sheetmodel.mjs";
-import { effectPolarity, effectWhat } from "./rulequery.mjs";
+import { effectPolarity, effectWhat, hasCore } from "./rulequery.mjs";
 /** Pure (v0.0.597): a Minion's ticks as boxes, the ones left first: [{ on }], one a tick (at least 1, at most 12). */
 export const tickCells = (left, max) => { const m = Math.min(12, Math.max(1, Math.trunc(Number(max)) || 1)), l = Math.max(0, Math.min(m, Math.trunc(Number(left)) || 0)); return Array.from({ length: m }, (_, i) => ({ on: i < l })); };
 const FREQ_WORD = { atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" };   // v0.0.418 (E2)
@@ -384,7 +384,7 @@ export async function pcModel(sheet, ctx) {
   // Basic Actions: the four columns (config basicGroups), each button with its reason when it can't be used.
   const held = weapons.filter(w => w.system?.wielded && !w.system?.traits?.has?.("barehanded"));
   const bctx = {
-    freeHand: handSlots(weapons).some(x => x.free), reloadWeapon: held.some(w => w.system?.traits?.has?.("reload")), prone: statuses.has("prone"), immobilized: statuses.has("immobilized"),
+    freeHand: handSlots(weapons).some(x => x.free), reloadWeapon: held.some(w => w.system?.traits?.has?.("reload")), prone: hasCore(a, "lowPosture"), immobilized: hasCore(a, "forcedMoveLock"),
     speed: speedNow, reach: s.reach ?? 1, down: down.down || unconscious, rallyLeft: s.rallyLeft, npc,
     shield: held.some(w => w.system?.traits?.has?.("shield")), hidden: Object.values(a.getFlag(F, "hide") ?? {}).some(Boolean)   // v0.0.726
   };

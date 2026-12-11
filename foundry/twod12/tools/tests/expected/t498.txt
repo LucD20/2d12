@@ -1,0 +1,49 @@
+--- 1. parity with the readers before (frozen)
+ok   (none): slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Blinded: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind true collide block heldDc 13 | bb []
+ok   Daunted: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb [-]
+ok   Dazed: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Empowered: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Grabbed: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Half-Blinded: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Hindered: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Immobilized: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 15 | bb []
+ok   Imperiled: slowed 0 quickened 0 | doom "Imperiled" bodyCheck true mindSave true lead true | blind false collide block heldDc 13 | bb [-]
+ok   Leaning: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Lingering: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Pressed: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb [pressure]
+ok   Prone: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide pass heldDc 13 | bb [field,field,field]
+ok   Provoked: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb [-]
+ok   Quickened: slowed 0 quickened 2 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Riled: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Slowed: slowed 2 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Squeezing: slowed 0 quickened 0 | doom "Squeezing" bodyCheck true mindSave true lead true | blind false collide block heldDc 13 | bb [-]
+ok   Staggered: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Vulnerable: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb [-]
+ok   Winded: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Imperiled + Unconscious: slowed 0 quickened 0 | doom "Imperiled" bodyCheck true mindSave true lead true | blind false collide pass heldDc 13 | bb [-]
+ok   Squeezing + Unconscious: slowed 0 quickened 0 | doom "Squeezing" bodyCheck true mindSave true lead true | blind false collide pass heldDc 13 | bb [-]
+ok   Imperiled + Squeezing: slowed 0 quickened 0 | doom "Imperiled" bodyCheck true mindSave true lead true | blind false collide block heldDc 13 | bb [-,-]
+ok   Squeezing + Imperiled: slowed 0 quickened 0 | doom "Squeezing" bodyCheck true mindSave true lead true | blind false collide block heldDc 13 | bb [-,-]
+ok   Slowed 1 + Quickened 2: slowed 1 quickened 2 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Slowed 3 + Slowed 1: slowed 3 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
+ok   Unconscious + Dying: slowed 0 quickened 0 | doom "Unconscious" bodyCheck false mindSave true lead true | blind false collide pass heldDc 13 | bb []
+ok   Grabbed + Immobilized: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 15 | bb []
+ok   Prone + Leaning: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide pass heldDc 13 | bb [field,field,field]
+ok   the same creatures as frozen
+--- 2. each status check dropped is answered by the Condition's rule
+ok   Blinded: limit allTerrainDifficult, sense sight none
+ok   Squeezing: limit allTerrainDifficult, Doomed on every Roll
+ok   Imperiled: Doomed on every Roll
+ok   Half-Blinded: sense sight obscured
+ok   Immobilized: core forcedMoveLock, limit blockDrag
+ok   Grabbed: core heldInReach
+ok   Prone: core lowPosture, every b/b named Field
+ok   Leaning: core cornerPeek
+ok   Slowed: ap regain, endAfterSpend
+ok   Quickened: ap turnStart
+--- 3. the ratchet: status checks of a Condition that has rules
+ok   no status check of a ruled Condition outside the list
+ok   every listed one still exists (drop it from the list when it goes)
+remaining status checks of ruled Conditions: 12 in 11 places (11 allowed)
+all ok

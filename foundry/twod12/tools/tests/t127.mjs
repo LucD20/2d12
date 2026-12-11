@@ -9,7 +9,8 @@ globalThis.Hooks = { on() {} }; globalThis.game = { settings: { get: () => true 
 const I = await import(ROOTURL + "module/inline.mjs");
 console.log("Save damage:", ["1d8 Fi", "[B] 1d8 Fi", "[M] 2d6 Ho", "1d4 Fire", "1d8[body,fire]", "2d6"].map(t => { const d = I.parseParts(t).damage[0]; return `${t} -> ${d.formula}${d.pool ? " " + d.pool : ""}${d.sub ? " " + d.sub : ""}`; }).join(" | "));
 const cb = await import(ROOTURL + "module/combat.mjs");
-const fx = (id, value, rider) => ({ statuses: new Set([id]), getFlag: (s, k) => (k === "value" ? value : k === "rider" ? rider : undefined) });
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the applied Condition carries its rules (read by rule, not by status)
+const fx = (id, value, rider) => C.fx(id, { value, ...(rider ? { rider } : {}) });
 const a = (effects, statuses = []) => ({ effects, statuses: new Set(statuses) });
 console.log("Quickened 1 + Slowed 2: regain", cb.apPerTurn({ actor: a([fx("quickened", 1), fx("slowed", 2)]) }), "most", cb.apMax({ actor: a([fx("quickened", 1), fx("slowed", 2)]) }), "| Desperate rider Slowed 1: regain", cb.apPerTurn({ actor: a([fx("slowed", 1, "down")], ["desperate"]) }));
 // The rider: Slowed 1, or 1 more than the other Slowed (to at most 3).

@@ -668,7 +668,7 @@ export function grabbedBy(actor) {
     const a = t?.actor;
     if (!a || seen.has(a.uuid)) continue;
     for (const e of a.effects ?? []) {
-      const held = fxRulesRaw(e).some(r => r?.kind === "core" && r?.behavior === "heldInReach") || e.statuses?.has?.("grabbed");
+      const held = fxRulesRaw(e).some(r => r?.kind === "core" && r?.behavior === "heldInReach");
       if (!e.disabled && held && String(e.origin ?? "") === uuid) { out.push({ token: t, actor: a, effect: e }); seen.add(a.uuid); break; }
     }
   }
@@ -884,8 +884,6 @@ const doomedRuleEffect = (actor, forKind = "") => {
 /** The condition that makes all of a creature's Rolls Doomed ("Imperiled", "Squeezing", "Unconscious"), or "". */
 export function doomStatus(actor) {
   const st = k => !!actor?.statuses?.has?.(k);
-  if (st("imperiled")) return "Imperiled";
-  if (st("squeezing")) return "Squeezing";
   const fx = doomedRuleEffect(actor);
   if (fx) return String(fx.name ?? "").replace(/^\s*Effect:\s*/i, "").replace(/\s*\(.*\)\s*$/, "");
   return st("unconscious") ? "Unconscious" : "";
@@ -893,8 +891,6 @@ export function doomStatus(actor) {
 
 /** While Unconscious, Saves and Checks are Doomed, except the Body Check of a Dying creature and the Mind Check of a Shattered one. */
 export function unconsciousDoom(actor, attrKey, kind = "Check") {
-  if (actor?.statuses?.has?.("imperiled")) return true;   // Imperiled: all your Checks and Saves are Doomed
-  if (actor?.statuses?.has?.("squeezing")) return true;   // Squeezing (v0.0.170): all your Rolls are Doomed
   if (doomedRuleEffect(actor, kind === "Save" ? "save" : "check")) return true;
   if (!actor?.statuses?.has?.("unconscious")) return false;
   if (kind === "Check" && attrKey === "body" && actor.statuses.has("dying")) return false;

@@ -110,8 +110,8 @@ function dot(g, r, color, alpha) {
   if (typeof g.beginFill === "function") { g.lineStyle(2, 0xffffff, 0.95); g.beginFill(color, alpha); g.drawCircle(0, 0, r); g.endFill(); }   // Pixi
   else { g.circle(0, 0, r); g.fill({ color, alpha }); g.stroke({ width: 2, color: 0xffffff, alpha: 0.95 }); }   // PixiJS 8
 }
-const hasCornerPeek = a => hasCore(a, "cornerPeek") || !!a?.statuses?.has?.("leaning");
-const isCornerPeekFx = e => effectRules(e).some(r => r.kind === "core" && r.behavior === "cornerPeek") || !!e?.statuses?.has?.("leaning");
+const hasCornerPeek = a => hasCore(a, "cornerPeek");
+const isCornerPeekFx = e => effectRules(e).some(r => r.kind === "core" && r.behavior === "cornerPeek");
 
 function drawCorners() {
   if (!canvas?.ready || !canvas.grid?.isSquare) return;

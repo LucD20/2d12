@@ -33,7 +33,8 @@ await run("Advance again", { kind: "walk", distance: 3 });
 fire("updateToken", { id: "t2" }, { x: 100 }); console.log("another token moves: area stays:", live.size === 1);
 fire("updateToken", { id: "t1" }, { name: "X" }); console.log("this token changes its name: area stays:", live.size === 1);
 fire("updateToken", { id: "t1" }, { x: 100 }); console.log("this token moves: area gone:", live.size === 0);
-kai.statuses = new Set(["prone"]); await run("Prone Evade", { kind: "evade", distance: 2 }); kai.statuses = new Set(["immobilized"]); await run("Immobilized Advance", { kind: "walk", distance: 2 }); kai.statuses = new Set();
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the creature carries the Condition's Effect (its rules), not only the status
+kai.statuses = new Set(["prone"]); kai.effects = C.effects(["prone"]); await run("Prone Evade", { kind: "evade", distance: 2 }); kai.statuses = new Set(["immobilized"]); kai.effects = C.effects(["immobilized"]); await run("Immobilized Advance", { kind: "walk", distance: 2 }); kai.statuses = new Set(); kai.effects = [];
 tokens.controlled = []; await run("no token selected, no combat", { kind: "walk", distance: 2 }); tokens.controlled = [kaiTok];
 console.log("--- in combat");
 const flags = {}; const comb = { id: "c1", tokenId: "t1", actorId: "a1", actor: kai, token: { object: kaiTok }, isOwner: true, getFlag: (s, k) => flags[k], setFlag: async (s, k, v) => { flags[k] = v; }, update: async u => { for (const [k, v] of Object.entries(u)) flags[k.replace("flags.twod12.", "")] = v; } };

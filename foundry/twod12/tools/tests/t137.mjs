@@ -13,9 +13,10 @@ const H = await import(ROOTURL + "module/heightcover.mjs");
 console.log("--- (1) Leaning past a wall that ends at your corner");
 // your square: x 80..120, y 80..120; a wall along x = 120 from y = 0 down to y = 120 (it ends at your bottom-right corner); the target in the open to the right
 const wall = (a, b) => { const X = 120; if ((a.x - X) * (b.x - X) >= 0) return false; const t = (X - a.x) / (b.x - a.x); const y = a.y + t * (b.y - a.y); return y >= 0 && y <= 120; };
-const tok = (id, x, y, lean = null) => ({ id, actor: { statuses: new Set(lean ? ["leaning"] : []) }, document: { x: x * S, y: y * S, width: 1, height: 1, hidden: false, flags: lean ? { twod12: { lean: { corner: lean, home: { x: x * S, y: y * S } } } } : {} } });
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: a Leaning creature carries the Leaning Effect (its rules), not only the status
+const tok = (id, x, y, lean = null) => ({ id, actor: { statuses: new Set(lean ? ["leaning"] : []), effects: C.effects(lean ? ["leaning"] : []) }, document: { x: x * S, y: y * S, width: 1, height: 1, hidden: false, flags: lean ? { twod12: { lean: { corner: lean, home: { x: x * S, y: y * S } } } } : {} } });
 const T = tok("T", 6, 2);
-for (const [label, A] of [["not leaning", tok("A", 2, 2)], ["leaning to the bottom-right corner", tok("A", 2, 2, "br")], ["leaning, no corner picked (best of 4)", { ...tok("A", 2, 2), actor: { statuses: new Set(["leaning"]) } }]]) {
+for (const [label, A] of [["not leaning", tok("A", 2, 2)], ["leaning to the bottom-right corner", tok("A", 2, 2, "br")], ["leaning, no corner picked (best of 4)", { ...tok("A", 2, 2), actor: { statuses: new Set(["leaning"]), effects: C.effects(["leaning"]) } }]]) {
   const c = cv.coverBetween(A, T, { blockedFn: wall, others: [] });
   console.log(label.padEnd(40), `from (${Math.round(c.origin.x)}, ${Math.round(c.origin.y)}): ${c.blocked} blocked -> ${c.label}`);
 }

@@ -25,7 +25,8 @@ show("Slid 3, a wall before the 2nd square", { wallBetween: (a, c) => c.dj === -
 console.log("--- Immobilized");
 for (const [label, o] of [["no roll (a Setup, a Feature)", {}], ["rolled 15 vs DC 14", { rolls: true, total: 15, dc: 14 }], ["rolled 14 vs DC 14", { rolls: true, total: 14, dc: 14 }], ["rolled 12 vs DC 14", { rolls: true, total: 12, dc: 14 }], ["a Save Action, origin rolls 16 vs 15", { save: true, saveTotal: 16, dc: 15 }], ["a Save Action, origin rolls 9 vs 15", { save: true, saveTotal: 9, dc: 15 }]])
   console.log(label.padEnd(38), JSON.stringify(mv.heldMoveOutcome(o)));
-const eff = (st, dc) => ({ statuses: new Set(st), getFlag: (s, k) => (k === "actionDc" ? dc : undefined) });
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the applied Condition carries its rules (read by rule, not by status)
+const eff = (st, dc) => C.fx(st[0], { actionDc: dc });
 console.log("the Immobilized DC: two conditions 13 and 15:", mv.heldDc({ effects: [eff(["immobilized"], 13), eff(["immobilized"], 15), eff(["prone"], 20)] }), "| one with no DC stored:", mv.heldDc({ effects: [eff(["immobilized"], undefined)] }));
 console.log("stored when applied (11 + the origin's Modifier, 13 without):", src("module/effects.mjs").includes('actionDc: origin?.actorUuid && Number.isFinite(origin?.mod) ? 11 + origin.mod : TWOD12.baseDC'),
   "| the card keeps its result:", src("module/actions.mjs").includes("total: chk?.total ?? null,") && src("module/actions.mjs").includes("total: r.chk.total }))"),

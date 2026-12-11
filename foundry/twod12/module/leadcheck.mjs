@@ -1,6 +1,6 @@
 // v0.0.702 (Ch. 18 The Lead Check & Group Check): GM helper to identify the highest-total PC, check Routine eligibility,
 // and post a clickable Lead or Group Check prompt (with Blind GM option).
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, doomStatus } from "./config.mjs";
 import { esc } from "./util.mjs";
 import { canTakeRoutine } from "./checkwindow.mjs";
 
@@ -23,7 +23,7 @@ export function pickLeadPc(actors, skillKey, attrKey, dc = 13) {
         ? 0
         : Math.max(0, Math.trunc(Number(s.skills?.[skillKey]) || 0));
     const total = attr + pts;
-    const doomed = !!a.statuses?.has?.("unconscious") || !!a.statuses?.has?.("imperiled") || !!a.statuses?.has?.("squeezing");
+    const doomed = !!doomStatus(a);   // v0.0.741: Unconscious, or an Effect whose rules Doom every Roll (Imperiled, Squeezing)
     return { id: a.id ?? a.name, name: a.name ?? "PC", attr, pts, total, doomed, routine: canTakeRoutine({ total, dc, doomed }) };
   }).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
   const best = rows.length ? rows[0].total : null;

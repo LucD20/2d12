@@ -44,9 +44,10 @@ reach("... Nari herself never stands in the way (she is the origin)", { origin: 
 reach("an empty square as the origin: the creature there counts", { origin: null, point: { x: 2 * GS + 50, y: 5 * GS + 50 } }, [tgt]);
 reach("a Burst at a corner", { origin: null, point: { x: 5 * GS, y: 5 * GS } }, [tgt, mid]);
 const onIt = tok("On the origin", 8, 8); reach("the origin is inside the creature's own space", { origin: null, point: spaceCenter(onIt) }, [onIt], wallAt(850));
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: a Leaning creature carries the Leaning Effect (its rules), not only the status
 const between = tok("Between", 8, 5), lean = tok("Leaning", 9, 5);
 const plain = T.areaReach({ origin: null, point: { x: 7 * GS + 50, y: 5 * GS + 50 } }, [lean]).cover[lean.id];
-lean.actor.statuses.add("leaning"); const exposed = T.areaReach({ origin: null, point: { x: 7 * GS + 50, y: 5 * GS + 50 } }, [lean]).cover[lean.id];
+lean.actor.statuses.add("leaning"); lean.actor.effects = C.effects(["leaning"]); const exposed = T.areaReach({ origin: null, point: { x: 7 * GS + 50, y: 5 * GS + 50 } }, [lean]).cover[lean.id];
 console.log("a creature behind another, then Leaning (exposed: cover reduced by 1):", plain.label, "->", exposed.label, "| exposed:", exposed.exposed);
 canvas.grid.isSquare = false; const ns = T.areaReach(around, [mid]); canvas.grid.isSquare = true;
 console.log("on a grid that isn't square nobody is excluded and no cover is worked out:", ns.affected.length, "affected,", Object.keys(ns.cover).length, "covers");

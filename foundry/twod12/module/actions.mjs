@@ -642,7 +642,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.393 (Lucas: "Actions are still asking for Targets, and can't use them without targets"): no refusal; the roll dialog shows the creatures
   // targeted (or "No target" with its DC and a Target button)
   // v0.0.224: Break Free is the one Move Action an Immobilized creature can use (and only then).
-  const isImmob = hasCore(actor, "forcedMoveLock") || !!actor.statuses?.has?.("immobilized");
+  const isImmob = hasCore(actor, "forcedMoveLock");
   if ((basicKey === "breakFree" && !isImmob) && refuse(`${actor.name} is not Immobilized.`)) return;
   // v0.0.726 (Lucas, checklist v0.0.725): Raise Shield needs a shield in hand; Sneak needs Hide to be holding against someone (its Requirements)
   if (basicKey === "raiseShield" && !(actor.itemTypes?.weapon ?? []).some(w => w.system?.wielded && hasProp(w, "shield")) && refuse(`${actor.name} has no shield in hand.`)) return;
@@ -657,7 +657,7 @@ export async function useAction(actor, item, opts = {}) {
     if (why && refuse(why)) return;
   }
   // Prone: you can't Evade, and the only Move Actions you can use are Crawl and Stand.
-  if (hasCore(actor, "lowPosture") || actor.statuses?.has?.("prone")) {
+  if (hasCore(actor, "lowPosture")) {
     if ((basicKey === "safeMovement") && refuse(`${actor.name} is Prone and can't Evade.`)) return;
     // playtest 7 (Prone + Break Free; book, Chapter 8, Prone since v0.0.431): Break Free is allowed too
     if ((it.traits.has("move") && !["crawl", "stand", "breakFree"].includes(basicKey)) && refuse(`${actor.name} is Prone: the only Move Actions it can use are Crawl, Stand and Break Free.`)) return;
@@ -1965,14 +1965,14 @@ export async function useAction(actor, item, opts = {}) {
     const bf = breakFreeCheck(actor), name = TWOD12.attributes[bf.attr];
     const r = chk ?? await rollCheck({ actor, label: `Break Free: ${name} roll`, mod: bf.mod, dc: bf.dc, chips: [`${name} ${sgn(bf.mod)}`] });
     if ((Number(r?.tier) || 0) >= 2) {
-      const held = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "forcedMoveLock") || e.statuses?.has?.("immobilized")).map(e => e.id);
+      const held = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "forcedMoveLock")).map(e => e.id);
       if (held.length) await deleteEffects(actor, held);
       // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
     }   // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
   }
   // Stand: no longer Prone.
   if (item.getFlag?.("twod12", "basic") === "stand") {
-    const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "lowPosture") || e.statuses?.has?.("prone")).map(e => e.id);
+    const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "lowPosture")).map(e => e.id);
     if (prone.length) await deleteEffects(actor, prone);
   }
   // v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): Raise Shield applies its canonical Effect item (version.fx.all[0]) with value = Shield X via createEffect (no hardcoded inline ActiveEffect).
@@ -2022,7 +2022,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.513 (the Hide package; book, Chapter 3, Hiding): an Action that isn't [Subtle] ends Hide against every creature once it is resolved
   try { await (await import("./hide.mjs")).endHideAfterAction(actor, item); } catch (e) { console.warn("twod12 | Hide", e); }
   // v0.0.512 (playtest 7): a Reaction that only moves you (Slip Away: Evade 1, then Advance 2) runs its movements by itself, one after the other
-  const isLow = hasCore(actor, "lowPosture") || !!actor.statuses?.has?.("prone");
+  const isLow = hasCore(actor, "lowPosture");
   const chain = autoMoveChain(version, !!it.reaction);
   if (chain.length && selfToken && game.combat?.started && !isLow) {
     try {

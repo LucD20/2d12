@@ -14,7 +14,8 @@ const mv = await import(ROOTURL + "module/move.mjs"), WR = await import(ROOTURL 
 const CDOCS = (await import(ROOTURL + "tools/content.mjs")).allDocs;
 console.log("--- 1. Collision");
 const st = s => ({ has: k => s.includes(k) });
-const tok = (name, opts = {}) => ({ name, actor: { type: opts.npc ? "npc" : "character", statuses: st(opts.st ?? []), system: { atZero: !!opts.zero } } });
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the applied Condition carries its rules (read by rule, not by status)
+const tok = (name, opts = {}) => ({ name, actor: { type: opts.npc ? "npc" : "character", statuses: st(opts.st ?? []), effects: C.effects(opts.st ?? []), system: { atZero: !!opts.zero } } });
 for (const [label, t] of [["a standing orc", tok("Orc", { npc: true })], ["a Prone orc", tok("Orc", { npc: true, st: ["prone"] })], ["an Unconscious PC", tok("Aveline", { st: ["unconscious"] })], ["a dead orc (Dead status)", tok("Orc", { npc: true, st: ["dead"] })], ["an NPC at 0, not Unconscious", tok("Orc", { npc: true, zero: true })]]) console.log(`${label}: ${mv.collisionWay(t)}`);
 // a Pushed 4 along a line of 5 squares (di 0..4); a creature lies in square 2; a wall beyond square 3 in the second case
 const line = n => Array.from({ length: n + 1 }, (_, k) => ({ di: k, dj: 0 }));

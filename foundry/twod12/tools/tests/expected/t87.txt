@@ -86,9 +86,9 @@ a compact tab keeps the creature's name and DC for the caption: true | its name 
 Prone uses Advance                               no card | chips: (none) | bane dice - | total null | warn: Kai is Prone: the only Move Actions it can use are Crawl, Stand and Break Free.
 Prone uses Evade                                 no card | chips: (none) | bane dice - | total null | warn: Kai is Prone and can't Evade.
 Prone uses Charge                                no card | chips: (none) | bane dice - | total null | warn: Kai is Prone: the only Move Actions it can use are Crawl, Stand and Break Free.
-Prone uses Crawl                                 card | chips: (none) | bane dice - | total undefined
-Prone uses Stand                                 card | chips: (none) | bane dice - | total undefined
-Prone uses Basic Attack                          card | chips: (none) | bane dice - | total 15
+Prone uses Crawl                                 card | chips: cfx4:0(0b/1n) | bane dice - | total undefined
+Prone uses Stand                                 card | chips: cfx5:0(0b/1n) | bane dice - | total undefined
+Prone uses Basic Attack                          card | chips: cfx6:0*(0b/1n) | bane dice - | total 15
 not Prone, Advance: no Prone warning: true
 not Prone, Evade: no Prone warning: true
 not Prone, Charge: no Prone warning: true

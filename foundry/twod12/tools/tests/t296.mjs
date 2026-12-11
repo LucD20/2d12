@@ -61,7 +61,8 @@ const pcNoCourage = { uuid: "Actor.a", effects: [dauntFx], itemTypes: { weapon: 
 const pcWithCourage = { uuid: "Actor.a", effects: [dauntFx, courageFx], itemTypes: { weapon: [] }, system: {} };
 console.log("Daunted banes without/with Courage:", EF.modifierList(pcNoCourage, new Set(["strike"])).length, "/", EF.modifierList(pcWithCourage, new Set(["strike"])).length);
 console.log("stillThreatens reach 1 at dist 1/2/down:", MV.stillThreatens({ min: 1, max: 1 }, 1, false), MV.stillThreatens({ min: 1, max: 1 }, 2, false), MV.stillThreatens({ min: 1, max: 1 }, 1, true));
-globalThis.canvas = { tokens: { placeables: [{ id: "t2", name: "Orc", actor: { uuid: "Actor.orc", effects: [{ id: "g1", disabled: false, origin: "Actor.durgan", statuses: new Set(["grabbed"]) }] } }] } };
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the applied Condition carries its rules (read by rule, not by status)
+globalThis.canvas = { tokens: { placeables: [{ id: "t2", name: "Orc", actor: { uuid: "Actor.orc", effects: [C.fx("grabbed", {}, { id: "g1", origin: "Actor.durgan" })] } }] } };
 const durgan = { uuid: "Actor.durgan", itemTypes: { weapon: [{ id: "w1", name: "Arming Sword", system: { wielded: true, hands: 1, traits: new Set(["melee"]) } }] } };
 console.log("handsUsed with 1H sword + 1 Grabbed:", CF.handsUsed(durgan));
 delete globalThis.canvas;

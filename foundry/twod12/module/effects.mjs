@@ -147,7 +147,7 @@ export function derivedMods(actor) {
 }
 
 const onceText = r => (r.uses === "round" || r.oncePerRound ? " (once a round)" : "");
-export const bbOf = (m, e) => bbKey(m?.bb?.name ?? m?.bb) || (e?.statuses?.has?.("prone") || /^prone$/i.test(shortName(flagOf(e, "baseName") ?? e?.name ?? "").trim()) ? "field" : "");
+export const bbOf = m => bbKey(m?.bb?.name ?? m?.bb);   // v0.0.741: Prone's rules name their b/b Field (no name check)
 const BBW = { field: "Field", pressure: "Pressure", support: "Support" };
 const bbText = (m, e) => { const k = bbOf(m, e); return k ? ` (${BBW[k]})` : ""; };
 const kOf = (byValue, e) => (byValue ? effectValue(e) : 1);

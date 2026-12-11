@@ -11,7 +11,8 @@ globalThis.Hooks = { on() {} }; globalThis.CONST = { TOKEN_DISPOSITIONS: { FRIEN
 globalThis.ui = { notifications: { warn() {}, info() {} } };
 globalThis.game = { settings: { get: () => true }, user: { id: "u" }, combat: null };
 const cb = await import(ROOTURL + "module/combat.mjs");
-const fx = (id, value) => ({ statuses: new Set([id]), getFlag: (s, k) => (k === "value" ? value : undefined) });
+const C = await (await import("./condfx.mjs")).condKit();
+const fx = (id, value) => C.fx(id, { value });   // v0.0.741: the applied Condition with its rules (Slowed and Quickened are read from their ap rules)
 const actor = (effects = [], statuses = []) => ({ effects, statuses: new Set(statuses), system: {} });
 const c = a => ({ actor: a });
 const row = (label, a) => `${label}: regain ${cb.apPerTurn(c(a))}, most ${cb.apMax(c(a))}`;

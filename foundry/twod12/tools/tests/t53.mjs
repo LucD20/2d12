@@ -8,7 +8,8 @@ const cf = await import(ROOTURL + "module/config.mjs");
 console.log("AP badges:", cf.apIcon(2).replace(/<[^>]+>/g, ""), cf.apIcon(1, true).replace(/<[^>]+>/g, ""), "| classes:", /apmark/.test(cf.apIcon(1)), /rmark/.test(cf.apIcon(1, true)));
 // Leaning: a creature right behind a wall corner can shoot from its corner
 const cv = await import(ROOTURL + "module/cover.mjs");
-const tok = (id, x, y, status) => ({ id, document: { x: x * 40, y: y * 40, width: 1, height: 1, hidden: false }, actor: { statuses: new Set(status ? [status] : []) } });
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: a Leaning creature carries the Leaning Effect (its rules), not only the status
+const tok = (id, x, y, status) => ({ id, document: { x: x * 40, y: y * 40, width: 1, height: 1, hidden: false }, actor: { statuses: new Set(status ? [status] : []), effects: C.effects(status ? [status] : []) } });
 // the wall: a vertical segment at x=60 from y=0 to y=100, touching the attacker's square (attacker square x 0..40... wall at x=45)
 const wall = (a, b) => { const X = 45; if ((a.x - X) * (b.x - X) >= 0) return false; const t = (X - a.x) / (b.x - a.x); const y = a.y + t * (b.y - a.y); return y >= 125 && y <= 200; };
 const T = tok("T", 4, 4);   // target at x 160..200, y 160..200

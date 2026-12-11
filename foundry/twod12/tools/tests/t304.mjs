@@ -63,11 +63,12 @@ console.log("cornerInLos sliver hidden / quarter visible / square-center visible
 
 // 3. dragRangeSquares helper
 const MV = await import(ROOTURL + "module/move.mjs");
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the applied Condition carries its rules (read by rule, not by status)
 const makeCbt = ({ id = "c1", tokenId = "t1", name = "Sylwen", speed = 6, ap = 4, evadeMove = 0, freeMove = 0, moveLeft = 0, diagPar = 0, immob = false, turnLog = [] } = {}) => {
   const flags = { ap, evadeMove, freeMove, moveLeft, diagPar, advOwn: false, advInteract: false, turnLog };
   return {
     id, tokenId, name, isOwner: true,
-    actor: { name, system: { moveSpeed: speed, speed }, statuses: new Set(immob ? ["immobilized"] : []) },
+    actor: { name, system: { moveSpeed: speed, speed }, statuses: new Set(immob ? ["immobilized"] : []), effects: C.effects(immob ? ["immobilized"] : []) },
     getFlag: (ns, k) => flags[k],
     update: async patch => {
       for (const [k, v] of Object.entries(patch)) {

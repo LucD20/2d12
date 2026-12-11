@@ -20,12 +20,6 @@ const warn = m => ui.notifications.warn(m);
 // v0.0.243 (pack R; book, Chapter 2): 4 AP a turn and 1 Reaction Point (the combatant flag "rap"), which pays only for Reactions and lasts until the AP
 // are regained; losing or gaining AP, Slowed and Quickened touch the 4 only. (v0.0.274's Guard from unused AP: removed, v0.0.535 / v0.0.616.)
 export const AP_PER_TURN = TWOD12.apPerTurn, REACTION_AP = TWOD12.reactionAp;
-/** The value of a condition with a value on a creature (Slowed 2, Quickened 1): the highest of its effects, or 0. */
-export function conditionValue(actor, id) {
-  let v = 0;
-  for (const e of actor?.effects ?? []) if (!e.disabled && e.statuses?.has?.(id)) v = Math.max(v, Math.max(1, Math.trunc(Number(e.getFlag?.(F, "value"))) || 1));
-  return v;
-}
 function apRuleAmount(actor, r, val) {
   const n = numberOf(r.amount, { actor, origin: actor, value: val });
   return r.byValue ? n * val : n;
@@ -41,7 +35,6 @@ export function slowedOf(actor, combatant = null) {
       else extra += -amt;
     }
   }
-  if (!apRules.length) maxNeg = conditionValue(actor, "slowed");
   return maxNeg + extra;
 }
 /** Quickened: highest positive `ap` (`turnStart`) bonus across active effects/passives. */
@@ -52,7 +45,7 @@ export function quickenedOf(actor) {
     const amt = apRuleAmount(actor, rule, value);
     if (amt > 0) best = Math.max(best, amt);
   }
-  return best || (!apRules.length ? conditionValue(actor, "quickened") : 0);
+  return best;
 }
 /** The most AP a creature can have: 4 + Quickened - Slowed (Slowed also lowers the most AP, so Quickened 1 and Slowed 2 make it 3). */
 /** A creature's AP a turn before conditions: 4, or its own (a Minion has 3: the Bestiary). The Reaction Point is apart. */
@@ -398,7 +391,7 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   // v0.0.736 (Never the Same Way Twice): its turn ending is the end of its last Action: the Effects that lasted through it end (bonus.mjs endArmed)
   if (a?.isOwner) { try { const { endArmed } = await import("./bonus.mjs"); await endArmed(a); } catch (e) { console.warn("twod12 | end an armed Effect", e); } }
   if (slowed && a?.isOwner) {
-    const cardSlowed = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "rider") !== "down" && (effectRules(e).some(r => r.kind === "ap" && r.mode === "regain" && r.endAfterSpend) || e.statuses?.has?.("slowed"))).map(e => e.id);
+    const cardSlowed = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "rider") !== "down" && effectRules(e).some(r => r.kind === "ap" && r.mode === "regain" && r.endAfterSpend)).map(e => e.id);
     if (cardSlowed.length) await deleteEffects(a, cardSlowed);
   }
   return true;

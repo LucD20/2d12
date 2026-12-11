@@ -66,6 +66,18 @@ Expect: The Orc's Speed is halved, rounded down, and it regains 2 fewer AP; Durg
 Do: Drag Miraculous Recovery onto **Aveline (level 1)**, target **Durgan (level 1)** and use it; press its Heal chip.
 Expect: Durgan's heal window offers twice his Rally Point heal (rp*2), as before v0.0.739. No console error.
 
+### blinded-terrain · v0.0.741 · Blinded and Squeezing make every square Difficult, read from their rules
+Do: In a combat, give the **Grave Wisp** Blinded from the token HUD and drag it a few squares in bright light; then give **Durgan (level 1)** Squeezing and drag him; then make a Check for Durgan.
+Expect: Every square costs the Wisp double (as Darkness); Durgan's squares cost double too, and his Check is Doomed with "Squeezing" named as the reason, as before v0.0.741.
+
+### slowed-quickened · v0.0.741 · Slowed and Quickened are read from their AP rules
+Do: In a combat, give an **Orc Warrior** Slowed 2 and **Aveline (level 1)** Quickened 1 from the token HUD; end the Orc's turn, then start Aveline's.
+Expect: The Orc regains 2 AP (4 - 2) and its Slowed ends after it has cost; Aveline starts her turn with 5 AP. Same as v0.0.740.
+
+### prone-immobilized · v0.0.741 · Prone, Immobilized and Leaning are read from their core rules
+Do: Give a **Goblin Sneak** Prone and try Evade; give the **Ogre Chieftain** Immobilized and drag it in a combat; give **Sylwen (level 1)** Leaning at a wall corner and target the Goblin.
+Expect: The Goblin can't Evade ("is Prone and can't Evade"); the Ogre can't be dragged ("is Immobilized and can't move: Break Free first"), and Break Free shows in its Situational tab; Sylwen's cover is counted from her corner. Same as v0.0.740.
+
 ## Movement
 
 ## Reactions and Judge

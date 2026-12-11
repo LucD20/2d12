@@ -269,9 +269,9 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
   if (o?.statuses?.has?.("unconscious")) return { level: "unsensed", why: "Unconscious: every creature is Unsensed to you", name: CAP.unsensed };   // the Unconscious rule
   const options = [];
   const oSense = rulesOfKind(o, "sense");
-  const blind = oSense.some(x => x.rule.sight === "none") || !!o?.statuses?.has?.("blinded") || !!o?.statuses?.has?.(CONFIG.specialStatusEffects?.BLIND ?? "blind");   // v0.0.316: the system's Blinded
+  const blind = oSense.some(x => x.rule.sight === "none") || !!o?.statuses?.has?.(CONFIG.specialStatusEffects?.BLIND ?? "blind");   // v0.0.316: the system's Blinded
   const halfBlindRule = oSense.find(x => x.rule.sight === "obscured");
-  const halfBlind = !!halfBlindRule || !!o?.statuses?.has?.("half-blinded");
+  const halfBlind = !!halfBlindRule;
   if (loe && !blind && target) {
     const raw = tokenLight(target), light = seenLight(raw, os);
     const how = light === raw ? `Sight, ${LIGHT_NAMES[raw]} light` : `Sight (${os.darksight ? "Dark Sight" : "Dim-light Sight"}), ${LIGHT_NAMES[raw]} light`;

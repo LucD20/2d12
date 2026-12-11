@@ -137,7 +137,7 @@ export function tokenLight(token) {
 /** How light looks to a creature, after its Sight Senses (Dim-light Sight, Dark Sight); Blinded (senses.blind, sightSenses) sees Darkness everywhere. */
 export const sightSenses = actor => {
   const noSight = [...(actor?.effects ?? [])].some(e => !e.disabled && effectRules(e).some(r => r?.kind === "sense" && r?.sight === "none"));
-  return { ...(actor?.system?.senses ?? {}), blind: noSight || !!actor?.statuses?.has?.("blinded") };
+  return { ...(actor?.system?.senses ?? {}), blind: noSight };
 };
 export function seenLight(light, senses = {}) {
   if (senses.blind) return "dark";   // v0.0.459 (book, Blinded: "Every square is Difficult Terrain for you, as Darkness is"): everything is Darkness to it

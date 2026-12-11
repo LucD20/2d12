@@ -67,7 +67,7 @@ console.log("the old card shows counts, not dice:", !html.includes("die d3"), ht
 console.log("--- the sources' names (effects.mjs resolveModifiers)");
 const ef = await import(ROOTURL + "module/effects.mjs");
 const mkEffects = list => { list.get = id => list.find(e => e.id === id); return list; };
-const proneOld = { rules: [{ kind: "act", dir: "against", filter: { any: ["melee"] }, bb: { on: true, boons: 1 } }] };   // an applied Prone with no name on its Boon
+const proneOld = { rules: [{ kind: "act", dir: "against", filter: { any: ["melee"] }, bb: { on: true, boons: 1, name: "field" } }] };   // an applied Prone: its rules name the Boon Field (v0.0.741: no name fallback)
 const fxFlags = { rules: [{ kind: "act", bb: { on: true, banes: 3, name: "pressure" } }, { kind: "act", bb: { on: true, boons: 1 } }] };
 const target = { uuid: "Actor.t", name: "Orc", effects: mkEffects([{ id: "p", name: "Prone", statuses: new Set(["prone"]), getFlag: (s, k) => proneOld[k] }]) };
 const me = { uuid: "Actor.me", name: "Kai", effects: mkEffects([{ id: "z", name: "Effect: Zone", getFlag: (s, k) => fxFlags[k] }]), itemTypes: {} };

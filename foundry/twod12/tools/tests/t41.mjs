@@ -15,7 +15,7 @@ const eff = (mods, disabled = false) => { const rules = mods.map(m => ({ kind: "
 console.log("Hindered floor(speed/2) on 5:", sm.applySpeedMods({ effects: [eff([{ mode: "set", val: "floor(speed/2)" }])] }, 5), "| on 1:", sm.applySpeedMods({ effects: [eff([{ mode: "set", val: "floor(speed/2)" }])] }, 1), "| add 2:", sm.applySpeedMods({ effects: [eff([{ mode: "inc", val: "2" }])] }, 5), "| Hindered and +2 (halved last, v0.0.431):", sm.applySpeedMods({ effects: [eff([{ mode: "set", val: "floor(speed/2)" }]), eff([{ mode: "inc", val: "2" }])] }, 5), "| disabled:", sm.applySpeedMods({ effects: [eff([{ mode: "set", val: "0" }], true)] }, 5), "| bad formula:", sm.applySpeedMods({ effects: [eff([{ mode: "set", val: "hack()" }])] }, 5), "| -10 add:", sm.applySpeedMods({ effects: [eff([{ mode: "inc", val: "-10" }])] }, 5));
 // 2. effects on the target (Prone)
 const ef = await import(ROOTURL + "module/effects.mjs");
-const proneFlags = { rules: [{ kind: "act", dir: "against", filter: { any: ["melee"] }, bb: { on: true, boons: 1 } }, { kind: "act", dir: "against", filter: { any: ["ranged"] }, bb: { on: true, banes: 1 } }, { kind: "act", bb: { on: true, banes: 1 } }] };
+const proneFlags = { rules: [{ kind: "act", dir: "against", filter: { any: ["melee"] }, bb: { on: true, boons: 1, name: "field" } }, { kind: "act", dir: "against", filter: { any: ["ranged"] }, bb: { on: true, banes: 1, name: "field" } }, { kind: "act", bb: { on: true, banes: 1, name: "field" } }] };
 const mkEffects = list => { const l = list; l.get = id => l.find(e => e.id === id); return l; };
 const target = { uuid: "Actor.t", name: "Orc", effects: mkEffects([{ id: "e9", name: "Effect: Prone", getFlag: (s, k) => proneFlags[k] }]) };
 globalThis.__docs = { "Actor.t": target };

@@ -278,7 +278,7 @@ export function analyzePath(path, N, { wallBetween, creatureAt, cornerAt = null,
  * or a Reposition (pure): "none", a dead one (passed through and ended in: Creatures in your way); "pass", a Prone or Unconscious one (passed
  * through, never ended in); "block", any other (a Collision; a Reposition stops). The origin of a Pulled aimed at its own square is always "block".
  */
-export const collisionWay = t => (deadTok(t) ? "none" : (downTok(t) || hasCore(t?.actor, "lowPosture") || !!t?.actor?.statuses?.has?.("prone")) ? "pass" : "block");
+export const collisionWay = t => (deadTok(t) ? "none" : (downTok(t) || hasCore(t?.actor, "lowPosture")) ? "pass" : "block");
 /**
  * v0.0.533 (Lucas, 2026-11-27; book, Chapter 3, Forced Movement: "A creature the Action just killed is still moved"): the creatures a Forced
  * Movement can meet, with their way (collisionWay: "block", "pass" or "none"). The moved creature is never among them, whatever its state: a dead or
@@ -317,7 +317,7 @@ export function heldMoveOutcome({ rolls = false, total = null, save = false, sav
  */
 export function heldDc(actor) {
   const read = e => e.getFlag?.(F, "actionDc") ?? e.flags?.[F]?.actionDc ?? e.getFlag?.(F, "immobileDc") ?? e.flags?.[F]?.immobileDc;
-  const dcs = (actor?.effects ?? []).filter(e => !e.disabled && (effectRules(e).some(r => r.kind === "core" && r.behavior === "forcedMoveLock") || e.statuses?.has?.("immobilized"))).map(e => Number(read(e))).filter(Number.isFinite);
+  const dcs = (actor?.effects ?? []).filter(e => !e.disabled && effectRules(e).some(r => r.kind === "core" && r.behavior === "forcedMoveLock")).map(e => Number(read(e))).filter(Number.isFinite);
   return dcs.length ? Math.max(...dcs) : TWOD12.baseDC;
 }
 /**
@@ -512,7 +512,7 @@ function hardStep(doc, to, step, cost, from = null) {
     const cells = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) cells.push({ i: at.i + di, j: at.j + dj });
     const senses = sightSenses(doc.actor);   // v0.0.459: Blinded too
     const ignoreDt = rulesOfKind(doc.actor, "limit").some(x => x.rule.ignoreDifficultTerrain);
-    const allDiff = !ignoreDt && (rulesOfKind(doc.actor, "limit").some(x => x.rule.allTerrainDifficult) || !!doc.actor?.statuses?.has?.("blinded") || !!doc.actor?.statuses?.has?.("squeezing"));
+    const allDiff = !ignoreDt && (rulesOfKind(doc.actor, "limit").some(x => x.rule.allTerrainDifficult));
     let hard = !ignoreDt && (allDiff || cells.some(c => seenLight(lightAt(canvas.grid.getCenterPoint(c), doc.elevation ?? 0), senses) === "dark"));
     if (!hard) {
       // the core rework batch 4: an ally's or a Down creature's square is Difficult Terrain; an enemy's blocks (the move hook refuses it; Tumble passes at no extra cost)
@@ -777,8 +777,8 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   const inCombat = !!c && !!combat?.started;
   if (!inCombat && !movesOutsideCombat()) return refuse(`${token?.name ?? actor?.name ?? "That creature"} is not in a combat that has started, so its free movement can't be tracked. (The GM can allow it outside combat in the system settings.)`);
   if (!inCombat && !token) return refuse("Select a token to show where it can move.");
-  if (hasCore(actor, "forcedMoveLock") || rulesOfKind(actor, "limit").some(x => x.rule.blockDrag) || actor?.statuses?.has?.("immobilized")) return refuse(`${actor.name} is Immobilized and can't move.`);
-  if (kind === "evade" && (hasCore(actor, "lowPosture") || actor?.statuses?.has?.("prone"))) return refuse(`${actor.name} is Prone and can't Evade.`);
+  if (hasCore(actor, "forcedMoveLock") || rulesOfKind(actor, "limit").some(x => x.rule.blockDrag)) return refuse(`${actor.name} is Immobilized and can't move.`);
+  if (kind === "evade" && hasCore(actor, "lowPosture")) return refuse(`${actor.name} is Prone and can't Evade.`);
   // v0.0.411 (pack F3, Fleet: hooks.mjs evadeMore): each Evade of the creature moves it 1 more square (beyond its Speed: the ability says so)
   let fleet = 0;
   if (kind === "evade") { try { const { evadeBonus } = await import("./hooks.mjs"); fleet = evadeBonus(actor); } catch (e) { fleet = 0; } }
@@ -1675,7 +1675,7 @@ export function advanceBlockedBy(list) {
 }
 /** Immobilized (v0.0.174): checked before Steadiness in both pushFlow and pushPicker. Returns true if `t` may be moved. */
 async function checkImmobilizedPush(origin, t, mode, f, state) {
-  if (!hasCore(t?.actor, "forcedMoveLock") && !t?.actor?.statuses?.has?.("immobilized")) return true;
+  if (!hasCore(t?.actor, "forcedMoveLock")) return true;
   const dc = heldDc(t.actor), save = !!f?.traits?.includes?.("save");
   if (save && state.saveTotal === null) {
     // v0.0.616 (Lucas, checklist v0.0.615 pushpicker-immob, image 5: "the chat card is using foundry's default chat card"): the system's Check card
@@ -2109,7 +2109,7 @@ const clearDragRange = () => { if (!dragRangeId) return; dragRangeId = ""; clear
 /** Pure (v0.0.496): how many squares a token can move on a drag right now (for the live drag movement-limit preview). */
 export function dragRangeSquares(c, combat = globalThis.game?.combat) {
   if (!c || !combat?.started) return { squares: 0, par: 0, kind: "walk" };
-  if (hasCore(c.actor, "forcedMoveLock") || rulesOfKind(c.actor, "limit").some(x => x.rule.blockDrag) || c.actor?.statuses?.has?.("immobilized")) return { squares: 0, par: 0, kind: "walk" };
+  if (hasCore(c.actor, "forcedMoveLock") || rulesOfKind(c.actor, "limit").some(x => x.rule.blockDrag)) return { squares: 0, par: 0, kind: "walk" };
   const ev = num(c.getFlag?.(F, "evadeMove"));
   const par = num(c.getFlag?.(F, "diagPar")) % 2;   // v0.0.532: the diagonals' count of the turn, for every movement
   if (ev > 0) return { squares: ev, par, kind: "evade" };
@@ -2387,7 +2387,7 @@ export function registerMovement() {
       // the core rework I2 (Lucas, 2026-11-21: "some, not all"; playtest 7: the Immobilized Ogre Advanced): an Immobilized creature can't move by
       // itself, so its token isn't dragged during a combat, on its turn or not (v0.0.478: v0.0.477 checked only on its turn); Forced Movement and
       // the GM's Alt-drag still move it; Break Free first
-      if (game.combat?.started && (hasCore(doc.actor, "forcedMoveLock") || rulesOfKind(doc.actor, "limit").some(x => x.rule.blockDrag) || doc.actor?.statuses?.has?.("immobilized")) && game.combat.combatants.some(x => x.tokenId === doc.id)) {
+      if (game.combat?.started && (hasCore(doc.actor, "forcedMoveLock") || rulesOfKind(doc.actor, "limit").some(x => x.rule.blockDrag)) && game.combat.combatants.some(x => x.tokenId === doc.id)) {
         warn(`${doc.name} is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves it as Forced Movement.)`); return false;
       }
       // v0.0.616 (Lucas, checklist v0.0.615 fx-cond-unify: Prone "still allows you to drag your token to move"): a drag with no squares left to
@@ -2671,7 +2671,7 @@ export function moveRulesFor(tok, c, o) {
   const diffLimits = limits.filter(l => l.how === "difficult");
   const cantCell = cell => cantLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
   const ignoreDt = ignoring || rulesOfKind(tok.actor, "limit").some(x => x.rule.ignoreDifficultTerrain);
-  const allDiff = !ignoreDt && (rulesOfKind(tok.actor, "limit").some(x => x.rule.allTerrainDifficult) || !!tok.actor?.statuses?.has?.("blinded") || !!tok.actor?.statuses?.has?.("squeezing"));
+  const allDiff = !ignoreDt && (rulesOfKind(tok.actor, "limit").some(x => x.rule.allTerrainDifficult));
   const difficult = cell => {
     if (ignoreDt) return false;
     if (allDiff) return true;

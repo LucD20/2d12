@@ -18,7 +18,8 @@ const doc = (x, y, lean) => ({ x, y, width: 1, height: 1, hidden: false, getFlag
 console.log("homePos: not leaning", JSON.stringify(L.homePos(doc(80, 120))), "| nudged", JSON.stringify(L.homePos(doc(112, 88, { corner: "tr", home: { x: 80, y: 120 } }))), "| a plain object", JSON.stringify(L.homePos({ x: 5, y: 6 })));
 console.log("lean moves:", [{ twod12Lean: true }, { options: { twod12Lean: true } }, { operation: { twod12Lean: true } }, {}, undefined].map(a => L.isLeanMove(a)).join(" "), "(true true true false false)");
 // cover from the corner picked on the map
-const tok = (id, x, y, status, lean) => ({ id, document: doc(x * 40, y * 40, lean), actor: { statuses: new Set(status ? [status] : []) } });
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: a Leaning creature carries the Leaning Effect (its rules), not only the status
+const tok = (id, x, y, status, lean) => ({ id, document: doc(x * 40, y * 40, lean), actor: { statuses: new Set(status ? [status] : []), effects: C.effects(status ? [status] : []) } });
 const wall = (a, b) => { const X = 45; if ((a.x - X) * (b.x - X) >= 0) return false; const t = (X - a.x) / (b.x - a.x); const y = a.y + t * (b.y - a.y); return y >= 125 && y <= 200; };
 const T = tok("T", 4, 4);
 const best = cv.coverBetween(tok("A", 0, 3, "leaning"), T, { blockedFn: wall, others: [] });

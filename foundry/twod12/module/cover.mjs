@@ -86,7 +86,7 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
   const targetSquares = squareRects(tr);
   // Leaning: you calculate cover from your corner instead of the center of your square. v0.0.166: from the SAME point vision uses (lean.mjs pickPeek:
   // just past the corner, or nudged inside the square when walls don't allow it), so a wall that ends at the corner doesn't block every line.
-  const leaning = hasCore(attacker.actor, "cornerPeek") || !!attacker.actor?.statuses?.has?.("leaning");
+  const leaning = hasCore(attacker.actor, "cornerPeek");
   const chosen = leaning ? (leanOf(attacker.document)?.corner ?? "") : "";   // the corner picked on the map, if any
   const peek = k => { const p = pickPeek(ar, k, canvas.grid.size, blockedFn); return { x: p.x + ar.w / 2, y: p.y + ar.h / 2 }; };
   const origins = leaning ? (chosen ? [peek(chosen)] : Object.keys(CORNERS).map(peek)) : squareCenters(ar);
@@ -108,7 +108,7 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
   }
   let level = best.rawLevel;
   // A target that is Leaning is exposed: its cover is reduced by 1 level (Total -> High -> Medium -> Low -> none).
-  const exposed = (hasCore(target.actor, "cornerPeek") || !!target.actor?.statuses?.has?.("leaning")) && level >= 1;   // Total cover becomes High: a creature Leaning out of it can be targeted
+  const exposed = hasCore(target.actor, "cornerPeek") && level >= 1;   // Total cover becomes High: a creature Leaning out of it can be targeted
   if (exposed) level -= 1;
   // origin and corners: the lines the cover was counted with (the Line of Effect button draws them, v0.0.165).
   const corners = best.sqCorners.map(c => ({ x: c.x, y: c.y, blocked: !!blockedFn(best.origin, c) }));
@@ -136,7 +136,7 @@ export function coverFromPoint(point, target, { blockedFn: bf = wallBlocks, othe
     }
   }
   let level = best.rawLevel;
-  const exposed = (hasCore(target.actor, "cornerPeek") || !!target.actor?.statuses?.has?.("leaning")) && level >= 1;   // Total cover becomes High: a creature Leaning out of it can be targeted
+  const exposed = hasCore(target.actor, "cornerPeek") && level >= 1;   // Total cover becomes High: a creature Leaning out of it can be targeted
   if (exposed) level -= 1;
   return { blocked: best.blocked, level, banes: level >= 4 ? 0 : level, noLoE: level >= 4, inWay: best.inWay, leaning: false, exposed, label: COVER_LABELS[level] };
 }

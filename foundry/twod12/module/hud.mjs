@@ -333,8 +333,8 @@ async function barModel(actor, token = null) {
     });
     if (btns.length) extras.push({ lead: g.lead, tag: g.tag, text: "", btns });
   }
-  const isLowPosture = hasCore(actor, "lowPosture") || statuses.has?.("prone");
-  const isHeld = hasCore(actor, "heldInReach") || hasCore(actor, "forcedMoveLock") || statuses.has?.("grabbed") || statuses.has?.("immobilized");
+  const isLowPosture = hasCore(actor, "lowPosture");
+  const isHeld = hasCore(actor, "heldInReach") || hasCore(actor, "forcedMoveLock");
   const labelForCore = (cores, fallback) => {
     const hit = activeFx.find(e => effectRules(e).some(r => r.kind === "core" && cores.includes(r.behavior)));
     return hit ? String(hit.name ?? fallback).replace(/\s*\([^)]*\)\s*$/, "") : fallback;

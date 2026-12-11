@@ -5,7 +5,8 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
 const L = await import(ROOTURL + "module/light.mjs");
-const blind = { system: { senses: { darksight: true } }, statuses: new Set(["blinded"]) }, seeing = { system: { senses: { darksight: true } }, statuses: new Set() };
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the applied Condition carries its rules (read by rule, not by status)
+const blind = { system: { senses: { darksight: true } }, statuses: new Set(["blinded"]), effects: C.effects(["blinded"]) }, seeing = { system: { senses: { darksight: true } }, statuses: new Set() };
 console.log("bright light, Blinded:", L.seenLight("bright", L.sightSenses(blind)), "| Dark Sight, not Blinded, in darkness:", L.seenLight("dark", L.sightSenses(seeing)), "| no senses:", L.seenLight("dim", {}));
 const mv = src("module/move.mjs");
 console.log("every movement check reads sightSenses:", (mv.match(/sightSenses\((?:doc|tok)\.actor\)/g) ?? []).length, "| none left on raw senses:", !/seenLight\([^)]*\)[^)]*system\?\.senses/.test(mv) && !/const senses = (?:doc|tok)\.actor\??\.system\?\.senses/.test(mv));

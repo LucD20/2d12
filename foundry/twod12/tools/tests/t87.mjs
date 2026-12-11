@@ -222,9 +222,10 @@ const { BASIC_ACTIONS, basicItemData } = await import(ROOTURL + "module/basic.mj
 const mkBasic = key => { const d = basicItemData(key); return { id: "b_" + key, name: d.name, type: "action", img: "", getFlag: (s, k) => (s === "twod12" && k === "basic" ? key : undefined), system: { ...d.system, traits: new Set(d.system.traits), areaCfg: { size: 0 }, area: "", modifiers: d.system.modifiers ?? [] } }; };
 const basics = ["advance", "safeMovement", "charge", "crawl", "stand", "basicWeaponAttack"].map(mkBasic);
 kai.items = { get: id => [...allItems, ...basics].find(i => i.id === id), find: f => [...allItems, ...basics].find(f), filter: f => [...allItems, ...basics].filter(f), [Symbol.iterator]: function* () { yield* allItems; yield* basics; } };
-kai.statuses = new Set(["prone"]); kai.system.moveSpeed = 5; kai.system.speed = 5;
-for (const b of basics) { const c = await act(`Prone uses ${b.name}`, b, [], b.name === "Basic Attack" ? [6, 7] : []); if (b.name !== "Basic Attack" && !c && !notes.length) console.log("   (nothing posted and no warning)"); }
-kai.statuses = new Set();
+const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: a Prone creature carries the Prone Effect (its rules), not only the status
+kai.statuses = new Set(["prone"]); kai.effects = C.effects(["prone"]); kai.deleteEmbeddedDocuments = async (t, ids) => { kai.effects = kai.effects.filter(e => !ids.includes(e.id)); }; kai.system.moveSpeed = 5; kai.system.speed = 5;
+for (const b of basics) { const c = await act(`Prone uses ${b.name}`, b, [], b.name === "Basic Attack" ? [6, 7] : []); if (b.name !== "Basic Attack" && !c && !notes.length) console.log("   (nothing posted and no warning)"); kai.effects = C.effects(["prone"]); }
+kai.statuses = new Set(); kai.effects = [];
 for (const b of ["advance", "safeMovement", "charge"]) { const it = basics.find(x => x.getFlag("twod12", "basic") === b); chat.length = 0; notes.length = 0; await A.useAction(kai, it).catch(() => {}); console.log(`not Prone, ${it.name}: no Prone warning:`, !notes.some(n => /Prone/.test(n))); }
 // ------------------------------------------------------------------------------------------------ Crawl
 console.log("\n--- Crawl");

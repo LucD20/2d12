@@ -159,7 +159,7 @@ export class HeightCover extends ApplicationV2 {
     if (existing?.rendered) { existing.bringToFront?.(); return existing; }
     const st = { nameA: attacker.name, nameT: target.name, imgA: attacker.document.texture?.src ?? "", imgT: target.document.texture?.src ?? "",
       wA: attacker.document.width, wT: target.document.width, hA: (Number(attacker.document.elevation) || 0) / unit, hT: (Number(target.document.elevation) || 0) / unit,
-      dist: flatSquares(attacker, target, gs), blocks: {}, origin: "center", leaning: hasCore(target.actor, "cornerPeek") || !!target.actor?.statuses?.has?.("leaning"), flipped: false };
+      dist: flatSquares(attacker, target, gs), blocks: {}, origin: "center", leaning: hasCore(target.actor, "cornerPeek"), flipped: false };
     const app = new HeightCover({ id, window: { title: `Cover height: ${attacker.name} \u2192 ${target.name}` } });
     app.st = st;
     app._paint = null;
