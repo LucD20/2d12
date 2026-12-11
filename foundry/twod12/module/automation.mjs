@@ -320,7 +320,7 @@ export const endsWithEncounter = e => {
 const MSG_TRIG = { encounter: "encStart", enc: "encStart", turn: "turnStart", markDown: "markDown" };
 const MSG_GRANT = { encounter: "enc", enc: "enc", turn: "turn", markDown: "markDown" };
 /**
- * The "Chat message" settings of a creature's Features, Talents and effects that work now, for one moment (TWOD12.messageWhen):
+ * The "Chat message" settings of a creature's Features, Talents and effects that work now, for one moment (TWOD12.messageMoments; was messageWhen until v0.0.745):
  * [{ source, text, action, ap, to }]. Marked Quarry: "At the start of an encounter" and "When the creature it marked goes Down".
  */
 export function messagesFor(actor, when) {

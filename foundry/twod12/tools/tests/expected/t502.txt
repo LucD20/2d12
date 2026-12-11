@@ -1,0 +1,2 @@
+one roll: 5 targets, 20 rules on the roller and 5 Conditions on the targets; 34 entries in its lists
+ok   the same lists (34 entries) and no gross slowdown (under 5 times the frozen time)

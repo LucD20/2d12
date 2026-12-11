@@ -131,6 +131,30 @@
    "name": "Reactions and Judge",
    "items": [
     {
+     "id": "d7-drop-ally",
+     "v": "v0.0.745",
+     "title": "Decision 7: is Drop & Absorb offered when an ally is hit?",
+     "do": "In a combat, **Kaela (level 1)** (Drop & Absorb) stands beside **Aveline (level 1)**; an **Orc Warrior** hits Aveline with a [Strike] for Vigor damage.",
+     "expect": "Today's behavior, recorded for the redesign's stage 7: say in the report whether Drop & Absorb is offered to Kaela (the code says yes; the card says only for her own damage). Pass = offered, Fail = not offered.",
+     "rev": 1
+    },
+    {
+     "id": "d7-drop-prone",
+     "v": "v0.0.745",
+     "title": "Decision 7: is Drop & Absorb offered while Kaela is Prone?",
+     "do": "In a combat, make **Kaela (level 1)** Prone (token HUD); an **Orc Warrior** hits her with a [Strike] for Vigor damage.",
+     "expect": "Today's behavior, recorded for stage 7: say whether Drop & Absorb is offered to her (the code doesn't test Prone; the card says \"while you aren't Prone\"). Pass = offered, Fail = not offered.",
+     "rev": 1
+    },
+    {
+     "id": "d7-shield-wall",
+     "v": "v0.0.745",
+     "title": "Decision 7: is Shield Wall offered with no shield raised?",
+     "do": "In a combat, give **Aveline (level 1)** the Action Shield Wall (compendium Actions), with no Raised Shield on her; an **Orc Warrior** Strikes **Durgan (level 1)** beside her.",
+     "expect": "Today's behavior, recorded for stage 7: say whether Shield Wall is offered to Aveline (the code doesn't test the shield; the card says \"while your shield is raised\"). Pass = offered, Fail = not offered.",
+     "rev": 1
+    },
+    {
      "id": "light-step",
      "v": "v0.0.734",
      "title": "Light Step is an Effect until the end of the turn",

@@ -1346,7 +1346,7 @@ const areaIds = (targets, actorUuid = "") => {
  * The banes and boons a creature takes on a Save Action's Save: Vulnerable N gives N banes; Cover from the area's center gives Field Boons (Low 1,
  * Medium 2), and High cover makes the Save Favored (v0.0.301, PACK BB; book Ch. 1, Saves).
  */
-function saveRowMods(tokenDoc, point, exclude = []) {
+export function saveRowMods(tokenDoc, point, exclude = []) {   // exported in v0.0.745 for the freeze (t501), unchanged
   const out = { boon: 0, bane: 0, favored: false, why: [], mods: [] };
   const a = tokenDoc?.actor;
   let v = 0;

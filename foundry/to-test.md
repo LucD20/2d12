@@ -94,6 +94,18 @@ Expect: Durgan's Prone works as before; each Effect's From line names its Action
 
 ## Reactions and Judge
 
+### d7-drop-ally · v0.0.745 · Decision 7: is Drop & Absorb offered when an ally is hit?
+Do: In a combat, **Kaela (level 1)** (Drop & Absorb) stands beside **Aveline (level 1)**; an **Orc Warrior** hits Aveline with a [Strike] for Vigor damage.
+Expect: Today's behavior, recorded for the redesign's stage 7: say in the report whether Drop & Absorb is offered to Kaela (the code says yes; the card says only for her own damage). Pass = offered, Fail = not offered.
+
+### d7-drop-prone · v0.0.745 · Decision 7: is Drop & Absorb offered while Kaela is Prone?
+Do: In a combat, make **Kaela (level 1)** Prone (token HUD); an **Orc Warrior** hits her with a [Strike] for Vigor damage.
+Expect: Today's behavior, recorded for stage 7: say whether Drop & Absorb is offered to her (the code doesn't test Prone; the card says "while you aren't Prone"). Pass = offered, Fail = not offered.
+
+### d7-shield-wall · v0.0.745 · Decision 7: is Shield Wall offered with no shield raised?
+Do: In a combat, give **Aveline (level 1)** the Action Shield Wall (compendium Actions), with no Raised Shield on her; an **Orc Warrior** Strikes **Durgan (level 1)** beside her.
+Expect: Today's behavior, recorded for stage 7: say whether Shield Wall is offered to Aveline (the code doesn't test the shield; the card says "while your shield is raised"). Pass = offered, Fail = not offered.
+
 ### light-step · v0.0.734 · Light Step is an Effect until the end of the turn
 Do: In a combat, set **Sylwen (level 1)**'s token Hostile. Before using anything, move her through Difficult Terrain and within reach of **Durgan (level 1)**. Next turn, use her Light Step, then move the same way. End her turn.
 Expect: Before: Difficult Terrain costs double and Durgan is offered Rebuke. After Light Step: the Effect Light Step is on her (its hover names what it does), Difficult Terrain costs normal, Rebuke shows as blocked "Light Step: triggers no Reactions". At the end of her turn the Effect is gone.

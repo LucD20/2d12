@@ -258,7 +258,7 @@ export const TWOD12 = {
   prereqKinds: { talent: "A Talent", level: "A Level", trait: "An Action with a trait", attribute: "An Attribute", other: "Other (not checked)" },
   // v0.0.186: the Bane rules a setting can switch off for matching Actions (the "Ignore a Bane" setting).
   // v0.0.207 (editability sweep): the general settings that replaced the last hidden card rules (automation.mjs, fists.mjs, mastery.mjs).
-  messageWhen: { encounter: "At the start of an encounter", turn: "At the start of each of its turns", markDown: "When the creature it marked goes Down" },
+  messageMoments: { encounter: "At the start of an encounter", turn: "At the start of each of its turns", markDown: "When the creature it marked goes Down" },
   messageTo: { owners: "its owners (and the GM)", all: "everyone" },
   removableProps: { nonthreatening: "Non-threatening" },
   propWeapons: { fists: "Fists", all: "weapons" },

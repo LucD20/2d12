@@ -1,0 +1,30 @@
+--- answers
+--- lists
+corpus: 157 hosts and shapes, 191 rules, 39 endings, 10 row sets, 21 Reactions | 26 roll contexts | 54645 answers, 532 distinct
+shipped: 56 hosts with 83 rules; 39 ending parts on 28 hosts; 8 rows on 5 Zones
+--- parity with v0.0.744's readers (frozen)
+ok   gateWhyNot: 191 keys x 17 contexts answer as frozen
+ok   gateClause: 191 keys x 2 contexts answer as frozen
+ok   sentence: 191 keys x 3 contexts answer as frozen
+ok   originOk: 100 keys x 10 contexts answer as frozen
+ok   filterMatches: 102 keys x 26 contexts answer as frozen
+ok   matches: 81 keys x 26 contexts answer as frozen
+ok   resistApplies: 10 keys x 5 contexts answer as frozen
+ok   afterActionMatches: 9 keys x 130 contexts answer as frozen
+ok   endsSentence: 39 keys x 2 contexts answer as frozen
+ok   actionEndMatches: 16 keys x 348 contexts answer as frozen
+ok   insideFor: 10 keys x 6 contexts answer as frozen
+ok   saveRowMods: 21 keys x 3 contexts answer as frozen
+ok   blockingEffect: 19 keys x 26 contexts answer as frozen
+ok   offersOf: 157 keys x 2 contexts answer as frozen
+ok   hoverCardText: 157 keys x 2 contexts answer as frozen
+ok   modifierList: 58 keys x 260 contexts answer as frozen
+ok   modifierList:against: 58 keys x 260 contexts answer as frozen
+ok   ignoredBy: 9 keys x 182 contexts answer as frozen
+ok   collectBonuses: 9 keys x 234 contexts answer as frozen
+ok   collectBonuses:against: 9 keys x 234 contexts answer as frozen
+ok   bonusesNotNow: 9 keys x 26 contexts answer as frozen
+ok   basicLineRules: 19 keys x 6 contexts answer as frozen
+ok   effectiveAp: 19 keys x 12 contexts answer as frozen
+ok   reactionFields: 21 keys x 1 contexts answer as frozen
+all ok

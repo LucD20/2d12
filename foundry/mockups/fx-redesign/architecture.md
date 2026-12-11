@@ -39,7 +39,7 @@ A **part** is a named unit a rule can have or not have. It is what the user adds
 | `clear` | what "×" does. Default: every field back to its default, so `sparseRule` drops it |
 | `isSet(r)` | default: the sparse rule holds one of `fields`. Override only where a default does something |
 | `summary(r, m)` | short words on the part's head line. Today's `partSummary`, `endsSummaries` and `insideSummary` already give them |
-| `controls` | a list of control specs (data, no HTML): `{ f, c, label, opts, min, max, when }` |
+| `controls` | a list of control specs (data, no HTML): `{ f, c, label, opts, min, max, showIf }` (`showIf`: `"set"`, or a test `(r, m) => …`; it was `when` until v0.0.745, renamed so `when` means only the fact list) |
 | `parts` | at most one level of sub-parts (a Hazard's "Gives an Effect", an Extra damage row's "Then") |
 | `hosts` | where the part is offered (default: all). `_ends` is Effect only; an Action offers only an `act` on its own roll and a `grant` of itself (t489) |
 
@@ -70,7 +70,7 @@ Each kind's entry in `KINDS` gains `parts`. The pseudo-kinds `_gate`, `_ends`, `
     { f: "bb.banes", c: "step", label: "Banes", min: 0, max: 5 },
     { f: ["bb.favored", "bb.doomed"], c: "toggles", label: "Always" },
     { f: "bb.name", c: "seg", label: "Named", opts: "bbNames", showIf: "set" },   // drawn only when set; else in this part's own "+"
-    { f: "bb.byValue", c: "flag", label: "Times its value", when: (r, m) => m.valued }
+    { f: "bb.byValue", c: "flag", label: "Times its value", showIf: (r, m) => m.valued }
   ] }
 ```
 
@@ -115,7 +115,7 @@ A `modact basicLine` rule's Target state is its card line, not a test (v0.0.614)
 ```js
 _ends: { root: "ends", hosts: ["effect"], parts: [
   { key: "time", title: "After a time", fields: ["time.*"], summary: e => endsSummaries(e).time,
-    controls: [{ f: "time.mode", c: "seg", opts: "timeModes" }, { f: "time.rounds", c: "step", min: 1, max: 99, when: e => e.time.mode === "rounds" }] },
+    controls: [{ f: "time.mode", c: "seg", opts: "timeModes" }, { f: "time.rounds", c: "step", min: 1, max: 99, showIf: e => e.time.mode === "rounds" }] },
   { key: "leave", title: "When they leave their square", fields: ["leave.on"] },                  // a flag
   { key: "recast", title: "When its origin places it again", fields: ["recast.on"], applies: (e, m) => m.zoneMode } ] },
 _inside: { parts: [
