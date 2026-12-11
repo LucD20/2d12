@@ -1,4 +1,4 @@
-// Builds index.html and state-1.png … state-5.png (and state-3b.png): the `when` picker of fx-redesign/final-spec.md 2.10, drawn in layout D's opened rule.
+// Builds index.html and state-1.png … state-6.png (and state-3b.png, state-6c.png): the `when` picker of fx-redesign/final-spec.md 2.10, drawn in layout D's opened rule.
 // A mockup: nothing in foundry/twod12 is changed. Run: NODE_PATH=$(npm root -g) node build.mjs (needs Playwright).
 import fs from "node:fs";
 import path from "node:path";
@@ -87,7 +87,7 @@ ${res(m("", "Po", "ison the Blade"), "Scoundrel", "poison-the-blade")}
 ${res(m("", "Po", "learm Sweep"), "Weapon Technique", "polearm-sweep")}
 ${res(m("", "Po", "unce"), "Bestiary · this world", "pounce")}
 ${res(m("", "Po", "wer Draw"), "Archer", "power-draw")}
-${res(m("Fire ", "Po", "rtal"), "Spell", "fire-portal")}
+${res(m("Ash ", "Po", "rtal"), "Spell", "ash-portal")}
 ${res(m("Rally ", "Po", "int"), "this world", "rally-point")}
 ${res(m("Wea", "po", "n Bind"), "Weapon Technique", "weapon-bind")}
 </div><p class="fxp-more">15 more: keep typing to narrow them.</p>`, `Only a result can be picked. Enter adds the marked one: <code>action:name:point-out</code>`);
@@ -168,6 +168,35 @@ ${row("the Tier it got on them was…", "number ›", "cause:tier")}
 const dHead = grid([["On Rolls", seg(["made by them", "made against them"], "made by them")]]);
 const s5 = sheet(dTip, line("±", "bb", dSays, true) + opened("On matching Rolls", dHead + when(`while they see its origin`, [["While they…", chip("see its origin")]], pickRolls, true) + part("Boons and Banes", "1 Bane")) + dLine2);
 
+/* ---------------------------------------------------------------- state 6: writing the code (2.10, "Code beside the menus") */
+const whenC = (sentence, tag, body) => `<div class="fxl-part fxp-when"><header><b>Only when</b><span class="fxp-mode" role="group" aria-label="Edit with"><button type="button" aria-pressed="false">Menus</button><button type="button" class="on" aria-pressed="true">Code</button></span><button type="button" class="fxl-x" aria-label="Remove: Only when">×</button></header><div class="fxl-pb"><p class="fxp-reads">${sentence}${tag ? ` <span class="fxp-tag">${tag}</span>` : ""}</p>${body}</div></div>`;
+/* the box: lines of [html, class?]; class err | warn marks the line's number */
+const cbox = (lines, label, extra = "") => `<div class="fxp-code" role="textbox" aria-multiline="true" aria-label="${label}" tabindex="0" spellcheck="false">${lines.map(([t, c = ""], i) => `<div class="ln ${c}"><i>${i + 1}</i><span>${t}</span></div>`).join("")}${extra}</div>`;
+const q = s => `"${s}"`, bad = (s, k = "err") => `<u class="${k}">${s}</u>`, CARET = `<span class="fxp-caret"></span>`;
+const msg = (k, where, text, fix = "") => `<li class="${k}"><b>${k === "err" ? "Error" : "Warning"} · ${where}</b><span>${text}${fix ? ` <a role="button" tabindex="0">${fix}</a>` : ""}</span></li>`;
+const cfoot = (status, cls, canSave, canRevert = true) => `<div class="fxp-cfoot"><span class="st ${cls}">${status}</span><button type="button" class="fr-addd"${canRevert ? "" : " disabled"}>Revert</button><button type="button" class="fr-addd fxp-save"${canSave ? "" : " disabled"}>Save</button></div>`;
+const fbStored = `a ${T("Fire")} ${T("Spell")} Action that costs 2 AP or more, unless a release went into it`;
+const s6a = sheet(fbTip, line("T", "esc", fbSays, true) + opened("At a moment", fbHead + whenC(fbStored, "", cbox([
+  ["["], [`  ${q("action:trait:fire")},`], [`  ${q("action:trait:spell")},`], [`  { "atLeast": [${q("action:paid")}, 2] },`], [`  { "not": ${q("action:with-release")} }${CARET}`], ["]"],
+], "The conditions, as code") + cfoot("No changes. The same four terms as the chips.", "", false, false)) + fbParts));
+const s6b = sheet("", line("T", "esc", fbSays, true) + opened("At a moment", whenC(fbStored, "as stored", cbox([
+  ["["], [`  ${bad(q("action:trait:fiire"))},`, "err"], [`  ${q("action:trait:spell")}${bad("&nbsp;")}`, "err"], [`  ${bad(q("action:name:fire-portal"), "warn")},`, "warn"], [`  { "atLeast": [${q("action:paid")}, 2] },`], [`  { "not": ${q("action:with-release")} }`], ["]"],
+], "The conditions, as code") + `<ul class="fxp-msgs">
+${msg("err", "line 2", `<code>action:trait:fiire</code>: no trait is “fiire”. Did you mean <code>fire</code>?`, "Fix")}
+${msg("err", "line 3", `a comma is missing after <code>"action:trait:spell"</code>.`, "Fix")}
+${msg("warn", "line 4", `<code>action:name:fire-portal</code>: no Action in the world or the compendiums answers to “fire-portal”. It saves as written and matches nothing until one does.`)}
+</ul>` + cfoot("Not saved: 2 errors to fix. The rule keeps what it had.", "err", false))));
+const s6c = sheet(hideTip, line("±", "bb", hideSaysB, true) + `<div class="fxl-open"><header><b>On matching Rolls</b><button type="button" class="fxl-jb on" aria-pressed="true" aria-label="Show what is stored (JSON)">{ }</button><button type="button" class="fr-trash fxl-trash" aria-label="Remove this rule">${TRASH}</button></header>` + cbox([
+  ["{"], [`  "ruleType": "rolls",`], [`  "whoseRolls": "theirs",`], [`  ${bad(q("boonsAndBane"))}: { "banes": 1 },`, "err"], [`  "when": [`], [`    { "or": [${q("action:name:seek")}, ${q("action:name:point-out")}] },`], [`    ${q("target:is:origin")}`], ["  ]"], ["}"],
+], "The rule, as code") + `<ul class="fxp-msgs">${msg("err", "line 4", `<code>boonsAndBane</code> isn't a key of a rolls rule. Did you mean <code>boonsAndBanes</code>?`, "Fix")}</ul>` + cfoot("Not saved: 1 error to fix. The rule keeps what it had.", "err", false) + `</div>`);
+const comp = (fact, words, state = "") => `<button type="button" role="option" class="${state}" aria-selected="${state === "hover"}"><code>${fact}</code><span>${words}</span></button>`;
+const s6d = sheet("", opened("At a moment", whenC(fbStored, "as stored", cbox([
+  ["["], [`  ${q("action:trait:fire")},`], [`  ${q("action:trait:spell")},`], [`  "action:tr${CARET}`, "err"], [`  { "atLeast": [${q("action:paid")}, 2] },`], [`  { "not": ${q("action:with-release")} }`], ["]"],
+], "The conditions, as code", `<div class="fxp-comp" role="listbox" aria-label="Facts that start with action:tr">${comp(`action:<mark>tr</mark>ait:`, "has a trait…", "hover")}<p>Tab or Enter completes it, then lists the traits. Esc closes. Only the facts this rule can read are offered.</p></div>`) + cfoot("Not saved: line 4 isn't finished.", "err", false))));
+const s6e = sheet("", opened("At a moment", whenC(fbStored, "as stored", cbox([
+  ["["], [`  ${q("action:trait:fire")},`], [`  ${q("action:trait:spell")},`], [`  "action:${CARET}`, "err"], [`  { "atLeast": [${q("action:paid")}, 2] },`], [`  { "not": ${q("action:with-release")} }`], ["]"],
+], "The conditions, as code", `<div class="fxp-comp" role="listbox" aria-label="Facts that start with action:">${comp("action:trait:", "has a trait…", "hover")}${comp("action:name:", "is a named Action…")}${comp("action:ap", "its printed AP (a number)")}${comp("action:paid", "the AP it cost (a number) · set")}${comp("action:frequency:", "has a Frequency…")}${comp("action:reaction", "is a Reaction")}${comp("action:with-release", "a release went into it · set")}<p>The same families as “+ Add condition”, by their stored names.</p></div>`) + cfoot("Not saved: line 4 isn't finished.", "err", false))));
+
 const fig = (cap, html) => `<figure><figcaption>${cap}</figcaption>${html}</figure>`;
 const state = (n, title, what, figs, notes) => `<section class="mk-layout"><div class="mk-shot" data-shot="${n}"><h2><span class="mk-letter">${n}</span> ${title}</h2><p class="mk-what">${what}</p><div class="fxp-cols">${figs}${notes ? `<div class="fxp-notes"><ul>${notes.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}</div></div></section>`;
 
@@ -238,12 +267,42 @@ body.mk { width: 1330px; }
 .twod12-type .application.fxl .fr-tab .fxp-erow .fr-seg.g { flex: 0 0 auto; width: auto; flex-wrap: nowrap; } .twod12-type .application.fxl .fr-tab .fxp-erow .fr-seg.g button { flex: 0 0 auto; padding: 0 10px; }
 .twod12-type .application.fxl .fr-tab .fxp-dash { border-style: dashed; color: var(--fr-mut); }
 .twod12-type .application.fxl .fr-tab .fxp-means { margin: 6px 0 2px; font-size: 13px; color: var(--fr-mut); line-height: 1.4; } .twod12-type .application.fxl .fr-tab .fxp-means b { color: var(--fr-ink); }
+/* ---- state 6: the code beside the menus ---- */
+.twod12-type .application.fxl .fr-tab .fxp-when > header .fxp-mode { margin-left: auto; display: inline-flex; border: 1px solid var(--fr-fline); border-radius: 3px; overflow: hidden; }
+.twod12-type .application.fxl .fr-tab .fxp-when > header .fxp-mode + .fxl-x { margin-left: 6px; }
+.twod12-type .application.fxl.fxl .fr-tab .fxp-mode button { border: 0; border-radius: 0; background: none; color: var(--fr-mut); font-size: 12.5px; line-height: 20px; height: 20px; min-height: 0; padding: 0 9px; width: auto; cursor: pointer; }
+.twod12-type .application.fxl.fxl .fr-tab .fxp-mode button.on.on { background: var(--fr-navy); color: #221d16 !important; font-weight: 600; }
+.twod12-type .application.fxl .fr-tab .fxp-tag { color: var(--fr-mut); font-size: 12.5px; margin-left: 4px; white-space: nowrap; } .twod12-type .application.fxl .fr-tab .fxp-tag::before { content: "· "; }
+.twod12-type .application.fxl .fr-tab .fxp-code { position: relative; border: 1px solid var(--fr-fline); background: var(--fr-field); padding: 5px 0; font: 12.5px/19px ui-monospace, Menlo, Consolas, monospace; color: var(--fr-ink); cursor: text; }
+.twod12-type .application.fxl .fr-tab .fxl-open > .fxp-code { margin-top: 2px; }
+.twod12-type .application.fxl .fr-tab .fxp-code .ln { display: grid; grid-template-columns: 30px minmax(0, 1fr); white-space: pre-wrap; overflow-wrap: anywhere; }
+.twod12-type .application.fxl .fr-tab .fxp-code .ln > i { font-style: normal; text-align: right; padding-right: 8px; color: var(--fr-mut); opacity: .7; user-select: none; }
+.twod12-type .application.fxl .fr-tab .fxp-code .ln.err { box-shadow: inset 3px 0 0 var(--fr-bane); } .twod12-type .application.fxl .fr-tab .fxp-code .ln.err > i { color: var(--fr-bane); opacity: 1; }
+.twod12-type .application.fxl .fr-tab .fxp-code .ln.warn { box-shadow: inset 3px 0 0 var(--fr-gold); } .twod12-type .application.fxl .fr-tab .fxp-code .ln.warn > i { color: var(--fr-gold); opacity: 1; }
+.twod12-type .application.fxl .fr-tab .fxp-code u { text-decoration: underline wavy var(--fr-bane); text-underline-offset: 3px; } .twod12-type .application.fxl .fr-tab .fxp-code u.warn { text-decoration-color: var(--fr-gold); }
+.twod12-type .application.fxl .fr-tab .fxp-caret { display: inline-block; width: 1.5px; height: 15px; margin-left: 1px; vertical-align: -3px; background: var(--fr-ink); }
+.twod12-type .application.fxl .fr-tab .fxp-msgs { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; line-height: 1.4; }
+.twod12-type .application.fxl .fr-tab .fxp-msgs li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; padding-left: 8px; border-left: 3px solid var(--fr-bane); }
+.twod12-type .application.fxl .fr-tab .fxp-msgs li.warn { border-left-color: var(--fr-gold); }
+.twod12-type .application.fxl .fr-tab .fxp-msgs b { font-weight: 600; color: var(--fr-bane); } .twod12-type .application.fxl .fr-tab .fxp-msgs li.warn b { color: var(--fr-gold); }
+.twod12-type .application.fxl .fr-tab .fxp-msgs code { font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--fr-ink); }
+.twod12-type .application.fxl .fr-tab .fxp-msgs a { color: var(--fr-gold); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; margin-left: 4px; }
+.twod12-type .application.fxl .fr-tab .fxp-cfoot { display: flex; align-items: center; gap: 7px; margin-top: 7px; font-size: 13px; color: var(--fr-mut); }
+.twod12-type .application.fxl .fr-tab .fxp-cfoot .st { margin-right: auto; } .twod12-type .application.fxl .fr-tab .fxp-cfoot .st.err { color: var(--fr-bane); }
+.twod12-type .application.fxl .fr-tab .fxp-cfoot button[disabled] { opacity: .45; cursor: default; }
+.twod12-type .application.fxl .fr-tab .fxp-comp { position: absolute; left: 44px; top: 83px; width: 400px; border: 1px solid var(--fr-gold); background: var(--fr-par2); box-shadow: 0 4px 10px rgba(0,0,0,.45); z-index: 2; font-family: "Source Sans 3", sans-serif; }
+.twod12-type .application.fxl.fxl .fr-tab .fxp-comp button { display: grid; grid-template-columns: 158px minmax(0, 1fr); gap: 8px; align-items: baseline; width: 100%; border: 0; border-radius: 0; background: none; text-align: left; padding: 2px 8px; height: auto; min-height: 0; line-height: 1.4; color: var(--fr-mut); font-size: 12.5px; cursor: pointer; }
+.twod12-type .application.fxl.fxl .fr-tab .fxp-comp button.hover { background: var(--fr-field); box-shadow: inset 3px 0 0 var(--fr-gold); }
+.twod12-type .application.fxl .fr-tab .fxp-comp code { font: 12.5px ui-monospace, Menlo, Consolas, monospace; color: var(--fr-ink); background: none; padding: 0; border: 0; }
+.twod12-type .application.fxl .fr-tab .fxp-code:has(.fxp-comp) { padding-bottom: 36px; } .twod12-type .application.fxl .fr-tab .fxp-code:has(.fxp-comp button + button) { padding-bottom: 150px; } .twod12-type .application.fxl .fr-tab .fxp-comp mark { background: none; color: inherit; font-weight: 700; }
+.twod12-type .application.fxl .fr-tab .fxp-comp p { margin: 2px 0 0; padding: 4px 8px 5px; border-top: 1px solid var(--fr-line); font-size: 12px; line-height: 1.35; color: var(--fr-mut); }
+.fxp-cols figure + figure + .fxp-notes { grid-column: 1 / -1; padding-top: 0; }
 </style>
 </head>
 <body class="mk">
 <h1>The Effect editor: the “Only when” picker</h1>
 <p class="mk-sub">A mockup on system v${sysJson.version}, in layout D's opened rule. Nothing in the system is changed; the page is static. From <code>fx-redesign/final-spec.md</code>, 2.10. The key names and the sentences are the spec's; the wording of each sentence is stage 4's.</p>
-<div class="mk-intro"><p>A rule's conditions are one part of the opened rule, <b>Only when</b>: the sentence they make, then one row per slot of the sentence that holds something (Which Action · Against whom · The damage · While they… · Its origin · What gave it), each row its chips joined by “and”. One button adds. A chip's “×” removes its term; a click on a chip opens what it can change, under its row. The stored names show only as a small grey hint; the JSON stays behind the rule's <code>{ }</code> button, read-only.</p></div>
+<div class="mk-intro"><p>A rule's conditions are one part of the opened rule, <b>Only when</b>: the sentence they make, then one row per slot of the sentence that holds something (Which Action · Against whom · The damage · While they… · Its origin · What gave it), each row its chips joined by “and”. One button adds. A chip's “×” removes its term; a click on a chip opens what it can change, under its row. The stored names show only as a small grey hint. Whoever prefers the code can write it: “Menus | Code” on the part, and the rule's <code>{ }</code> button, both editable (state 6).</p></div>
 ${state(1, "At rest: the sentence and its chips", "Fireblood's second rule (a Feature). Four terms, all about the Action, so one row. An empty slot has no row.",
   fig("<b>Fireblood</b> · the rule opened", s1),
   ["“Only when” is a part like the others: set, it shows; “×” on its head clears every condition.", "A trait keeps its trait chip. Anything else is a plain chip in the sentence's own words (“costs 2 AP or more”).", "A <code>not</code> is the red-outlined chip the sheet already uses for “but not”, and it carries its word (“unless…”, “except…”), so it isn't told by color alone.", "The chips stand in the sentence's order (2.3 rule 11); the editor orders them, the user doesn't.", "No “Has all of / one of / But not” rows (2.10)."])}
@@ -259,6 +318,10 @@ ${state(4, "A number", "A click on a number's chip opens it under its row: the c
 ${state(5, "The whole list for a Rolls rule", "Daunted's first rule: 1 Bane on their Rolls while they see its origin. A Rolls rule on an applied Effect has every slot but the damage, so this is the longest the list gets. Same grammar as state 2: a group per slot in the sentence's order, a line per family, the stored name in grey.",
   fig("<b>Daunted</b> · rule 1 · “+ Add condition” open", s5),
   ["Seven groups: Which Action · The roll · The weapon · Against whom · While they… · Its origin · What gave it. The roll and the weapon are their own groups in the list; their chips still land on the “Which Action” row (one slot in 2.10).", "“is a named Action…” says “search ›”: it opens state 3's box, not a list.", "A family already set is grey with “set” (see its origin). It can't be added twice; its chip is where it changes.", "With “made against them” chosen, Against whom becomes “Made by…” (its origin, its aim, a marked or Tagged creature): the same rows on the creature that rolls.", "Its origin and What gave it show only on an applied Effect; a Feature's rule doesn't have them (state 2's footer).", "The list is long, so the search on top matters more here: “bl” leaves three lines (a Bloodied target, are Bloodied, its origin is Bloodied)."])}
+${state(6, "Writing the code", "For whoever knows the names: “Menus | Code” on the part's head swaps the chips for a box holding the same <code>when</code> list. The sentence stays above it and follows the text as it is typed. Back on “Menus”, the chips show what the code says: both edit the same stored terms.",
+  fig("<b>6a · Fireblood</b> · “Only when” switched to Code", s6a) + fig("<b>6b · With mistakes</b>: two errors stop the save, one warning doesn't", s6b),
+  ["The text is checked as it is typed. <b>Save</b> writes it; it is off while an error stands, and the rule keeps what it had (the sentence then says “as stored”). <b>Revert</b> puts the stored text back.", "An error names its line and what is wrong, in words, and offers the fix when there is one close name. Refused: text that doesn't parse, an unknown fact or value, a fact this rule can't read, a broken grammar rule (2.3).", "A warning saves: a name slug no Action answers to yet (the card may be written later). The chip then shows the slug with the same warning.", "“Menus” is off while an error stands, so nothing typed is lost by switching.", "Nothing is colored but the marks: an error is red with the word “Error”, a warning gold with “Warning”, each with a rule at its line."])}
+<section class="mk-layout"><div class="mk-shot" data-shot="6c"><h2><span class="mk-letter">6c</span> The whole rule as code, and completion</h2><p class="mk-what">The rule's <code>{ }</code> button was a read-only view; it is now the same kind of box for the whole rule, keys and all. Hide (Tier 3)'s rule, with one key misspelled. On the right, the optional help while typing a fact.</p><div class="fxp-cols">${fig("<b>6c · Hide (Tier 3)</b> · <code>{ }</code> on: the menus give way to the box", s6c)}<div class="fxp-stack">${fig("<b>Completion</b>: typed <code>action:tr</code>, one fact is left", s6d)}${fig("<b>Typed only <code>action:</code></b>: every family this rule can read", s6e)}</div><div class="fxp-notes" style="grid-column:1/-1;padding-top:0"><ul><li>An unknown key is refused, never dropped silently; so is a key of another rule type, a missing head (<code>whoseRolls</code>) and a value outside its list.</li><li>The rule's <code>id</code> isn't in the box: the editor keeps it. Changing <code>ruleType</code> is allowed when the other keys fit the new type.</li><li>The rule's line above keeps reading the stored rule until Save.</li><li>Completion offers only what this rule can read (state 2's list, by stored name), then the values of the family picked. An Action's name completes from the same search as state 3, after 2 letters.</li></ul></div></div></div></section>
 </body>
 </html>
 `;
@@ -266,6 +329,6 @@ fs.writeFileSync(path.join(HERE, "index.html"), html);
 const { chromium } = createRequire(import.meta.url)("playwright");
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1380, height: 1000 }, deviceScaleFactor: 2 });
 await p.goto("file://" + path.join(HERE, "index.html")); await p.waitForTimeout(400);
-for (const n of [1, 2, 3, "3b", 4, 5]) await p.locator(`[data-shot="${n}"]`).screenshot({ path: path.join(HERE, `state-${n}.png`) });
+for (const n of [1, 2, 3, "3b", 4, 5, 6, "6c"]) await p.locator(`[data-shot="${n}"]`).screenshot({ path: path.join(HERE, `state-${n}.png`) });
 await b.close();
 console.log("ok");
