@@ -1,0 +1,188 @@
+// Builds index.html and state-1.png … state-4.png: the `when` picker of fx-redesign/final-spec.md 2.10, drawn in layout D's opened rule.
+// A mockup: nothing in foundry/twod12 is changed. Run: NODE_PATH=$(npm root -g) node build.mjs (needs Playwright).
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+const HERE = path.dirname(fileURLToPath(import.meta.url)), SYS = path.resolve(HERE, "../../twod12") + "/";
+const sysJson = JSON.parse(fs.readFileSync(SYS + "system.json"));
+const links = sysJson.styles.map(f => `<link rel="stylesheet" href="../../twod12/${f}">`).join("\n");
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/* the sheet's own controls (as fx-layouts/build.mjs) */
+const seg = (opts, on, cls = "w") => `<span class="fr-seg ${cls}">${opts.map(o => `<button type="button" class="${o === on ? "on" : ""}" aria-pressed="${o === on}">${o}</button>`).join("")}</span>`;
+const step = (v, cls = "") => `<span class="fr-step ${cls}"><button type="button" aria-label="Less">−</button><span class="v">${v}</span><button type="button" aria-label="More">+</button></span>`;
+const chip = (label, g = "plain", extra = "") => `<span class="fr-chip ${g} ${extra}">${label}<button type="button" aria-label="Remove ${esc(label)}">×</button></span>`;
+const addb = (label, open = null, cls = "") => `<button type="button" class="fr-addd ${cls}"${open === null ? "" : ` aria-expanded="${open}"`}>${label}</button>`;
+const grid = (rows, cls = "") => `<div class="fr-pgrid ${cls}">${rows.filter(Boolean).map(([l, c]) => `<span class="fr-pl">${l}</span><div class="fr-pc">${c}</div>`).join("")}</div>`;
+const TRASH = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 4h10M6.5 4V2.5h3V4M4.5 4l.7 9.5h5.6l.7-9.5M7 6.5v5M9 6.5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const part = (title, sum, body = "") => `<div class="fxl-part"><header><b>${title}</b><span class="fr-psum">${sum}</span><button type="button" class="fxl-x" aria-label="Remove: ${esc(title)}">×</button></header>${body ? `<div class="fxl-pb">${body}</div>` : ""}</div>`;
+const line = (tile, cls, says, open) => `<div class="fxl-line${open ? " open" : ""}" role="button" tabindex="0" aria-expanded="${!!open}"><span class="fr-kind k-${cls}">${tile}</span><span class="fxl-says">${says}</span><span class="fxl-car" aria-hidden="true">${open ? "▾" : "▸"}</span></div>`;
+const opened = (title, body) => `<div class="fxl-open"><header><b>${title}</b><button type="button" class="fxl-jb" aria-pressed="false" aria-label="Show what is stored (JSON)">{ }</button><button type="button" class="fr-trash fxl-trash" aria-label="Remove this rule">${TRASH}</button></header>${body}</div>`;
+const sheet = (tip, body) => `<div class="application sheet twod12 item twod12-styled themed theme-dark fxl fxl-D"><section class="window-content"><div class="twod12 sheet item sk"><section class="tab active" data-tab="details"><div class="fr-tab" data-host="effect">${tip}<section class="fr-sec fxl-list"><h3>What it does</h3>${body}</section></div></section></div></section></div>`;
+const T = (l, g = "keywords") => `<span class="fr-chip g-${g}">${l}</span>`;
+const and = `<span class="fxp-j">and</span>`, or = `<span class="fxp-j">or</span>`;
+
+/* the new piece: the "Only when" part. slots: [[slot name, chips html]]; after: what is open under it */
+const when = (sentence, slots, after = "", addOpen = false) => `<div class="fxl-part fxp-when"><header><b>Only when</b><button type="button" class="fxl-x" aria-label="Remove: Only when">×</button></header><div class="fxl-pb"><p class="fxp-reads">${sentence}</p>${grid(slots, "fxp-slots")}${addOpen ? "" : after}<div class="fxp-add">${addb("+ Add condition", addOpen)}</div>${addOpen ? after : ""}</div></div>`;
+/* a picker row: words, what a click does, the family's fact (the one place a raw name shows) */
+const row = (words, next, fact, state = "") => `<button type="button" role="option" class="fxp-row ${state.split("|")[0]}"${state.startsWith("off") ? " disabled" : ""}><span class="w">${words}</span><span class="n">${state.split("|")[1] ?? next}</span><code>${fact}</code></button>`;
+const gh = (slot, about) => `<div class="fxp-gh"><b>${slot}</b><span>${about}</span></div>`;
+const search = (v, ph) => `<div class="fxp-search"><span aria-hidden="true">⌕</span><input type="text" class="fr-in wide" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="Search"></div>`;
+
+/* ---------------------------------------------------------------- Fireblood (the Feature), rule 2 */
+const fbTip = `<div class="fr-tip"><b>Fireblood</b> You start an encounter with 1 Fireblood stack. Once a turn, when you use a [Fire, Spell] Action that costs 2 AP or more, you gain 1 stack after it resolves, unless a release went into it. You hold at most 3.</div>`;
+const fbLine1 = line("T", "esc", `When an encounter starts: gives them <b>Fireblood</b>.`, false);
+const fbSays = `After they use a ${T("Fire")} ${T("Spell")} Action that costs <b>2 AP</b> or more, unless a release went into it: their <b>Fireblood</b> rises by 1 (3 at most). Once per turn.`;
+const fbHead = grid([["Moment", `<select class="fr-in fxp-sel"><option>after they use an Action</option></select>`], ["Does", `<select class="fr-in fxp-sel"><option>gives an Effect</option></select> <span class="fr-chip plain">Fireblood<button type="button" aria-label="Change">×</button></span>`]]);
+const fbParts = part("Its value", "rises by 1, up to 3") + part("Once per", "turn");
+const fbSentence = `a ${T("Fire")} ${T("Spell")} Action that costs 2 AP or more, unless a release went into it`;
+const fbChips = sel => [["Which Action", [chip("Fire", "g-keywords"), and, chip("Spell", "g-keywords"), and, chip("costs 2 AP or more", "plain", sel ? "fxp-sel-chip" : ""), and, chip("unless a release went into it", "no")].join("")]];
+const fbEnds = `<div class="fxl-addrow fxl-addrule">${addb("+ Add a rule")}</div>`;
+
+const s1 = sheet(fbTip, fbLine1 + line("T", "esc", fbSays, true) + opened("At a moment", fbHead + when(fbSentence, fbChips(false)) + fbParts) + fbEnds);
+
+/* ---------------------------------------------------------------- state 2: "+ Add condition" */
+const pickFb = `<div class="fxp-pick" role="listbox" aria-label="Add a condition">${search("", "Search: a trait, AP, Bloodied, a Condition's name…")}
+${gh("Which Action", "the Action they used")}
+${row("has a trait…", "list ›", "action:trait:…", "has|Fire, Spell · add ›")}
+${row("is a named Action…", "list ›", "action:name:…")}
+${row("its printed AP is…", "number ›", "action:ap")}
+${row("the AP it cost is…", "", "action:paid", "off|set: 2 or more")}
+${row("has a Frequency…", "list ›", "action:frequency:…")}
+${row("is a Reaction", "", "action:reaction")}
+${row("a release went into it", "", "action:with-release", "off|set: unless")}
+${row("its weapon has a property…", "list ›", "weapon:property:…")}
+${gh("While they…", "the creature that has this Feature")}
+${row("are Bloodied", "", "self:bloodied")}
+${row("are Strained", "", "self:strained")}
+${row("have a Condition…", "list ›", "self:condition:…")}
+${row("have an Effect…", "list ›", "self:effect:…")}
+${row("their Escalation is…", "number ›", "self:escalation")}
+${row("it is their own turn", "", "self:own-turn")}
+${row("have moved since their last Strike this turn", "", "self:moved-since-strike")}
+${row("have left their square this turn", "", "self:left-square")}
+<p class="fxp-foot"><b>Not offered on this rule.</b> Against whom, the roll, the damage: using an Action has no single target, no roll and no damage of its own. Its origin, what gave it: a Feature isn't an applied Effect.</p></div>`;
+const s2 = sheet(fbTip, line("T", "esc", fbSays, true) + opened("At a moment", fbHead + when(fbSentence, fbChips(false), pickFb, true)));
+const pickSearch = `<div class="fxp-pick" role="listbox" aria-label="Add a condition">${search("pro", "")}
+${gh("Which Action", "the Action they used")}
+${row(`has the trait ${T("Projectile", "requires")}`, "", "action:trait:projectile", "hover")}
+${gh("While they…", "the creature that has this Feature")}
+${row("are <b>Prone</b>", "", "self:condition:prone")}
+${row("are <b>Provoked</b>", "", "self:condition:provoked")}
+<p class="fxp-foot">A search also finds the values inside each list (a trait, a Condition, an Action's name), so one click adds the whole condition.</p></div>`;
+const s2b = sheet("", line("T", "esc", fbSays, true) + opened("At a moment", when(fbSentence, fbChips(false), pickSearch, true)));
+
+/* ---------------------------------------------------------------- state 3: Hide (Tier 3): an "or" group, the Action-name picker */
+const hideTip = `<div class="fr-tip"><b>Hide (Tier 3)</b> Seek and Point Out against its origin take 1 Bane. Lasts 1 round.</div>`;
+const BASIC = "Advance, Aid, Assess, Basic Attack, Break Free, Charge, Crawl, Demoralize, Evade, Feint, Fists, Haul, Hide, Interact, Lean, Point Out, Raise Shield, Regrip, Release, Reload, Relocate, Seek, Shake Off, Shove, Sneak, Stand, Steel Yourself, Tend, Trip, Tumble".split(", ");
+const names = `<div class="fxp-names">${BASIC.map(n => `<button type="button" role="option" class="${n === "Seek" ? "in" : n === "Point Out" ? "hover" : ""}"${n === "Seek" ? " disabled" : ""}>${n}${n === "Seek" ? " <i>✓</i>" : ""}</button>`).join("")}</div>`;
+const fold = (n, c) => `<button type="button" class="fxp-fold"><span aria-hidden="true">▸</span> ${n} <i>${c}</i></button>`;
+const pickName = `<div class="fxp-pick fxp-sub" role="listbox" aria-label="Or another Action"><div class="fxp-ph"><b>Seek, or…</b><span>another named Action</span><a role="button" tabindex="0">or a trait, a Frequency… instead</a></div>${search("", "Search the Actions by name…")}
+${gh("Basic Actions", "30")}${names}
+<div class="fxp-folds">${fold("Archer", 9)}${fold("Paladin", 12)}${fold("Scoundrel", 5)}${fold("Sorcerer (Fire)", 6)}${fold("Folk", 8)}${fold("Spells", 3)}${fold("Talents", 3)}${fold("Weapon Techniques", 8)}${fold("Armor Reactions", 4)}${fold("This world's own", 2)}</div>
+<p class="fxp-foot">The list is every Action in the world and the compendiums; a name can't be typed in. <code>action:name:point-out</code></p></div>`;
+const hideHead = grid([["On Rolls", seg(["made by them", "made against them"], "made by them")]]);
+const hideBB = part("Boons and Banes", "1 Bane", grid([["Banes", step(1, "bane")]]));
+const hideSaysA = `Their Rolls with <b>Seek</b> against its origin: <span class="fr-bn">1 Bane</span>.`;
+const hideSaysB = `Their Rolls with <b>Seek</b> or <b>Point Out</b> against its origin: <span class="fr-bn">1 Bane</span>.`;
+const s3 = sheet(hideTip, line("±", "bb", hideSaysA, true) + opened("On matching Rolls", hideHead + when(`Seek, against its origin`, [["Which Action", `<span class="fxp-grp">${chip("Seek")}${or}<span class="fxp-slot">choose an Action…</span></span>`], ["", pickName], ["Against whom", chip("its origin")]]) + hideBB));
+const bar = `<div class="fxp-bar"><span class="fxp-lead">Seek or Point Out</span><button type="button" class="fr-addd">or…</button><button type="button" class="fr-addd">make it “except”</button><button type="button" class="fr-addd">remove the group</button><code>or: action:name:seek, action:name:point-out</code></div>`;
+const s3b = sheet("", line("±", "bb", hideSaysB, true) + opened("On matching Rolls", when(`Seek or Point Out, against its origin`, [["Which Action", `<span class="fxp-grp on">${chip("Seek")}${or}${chip("Point Out")}</span>`], ["", bar], ["Against whom", chip("its origin")]])));
+
+/* ---------------------------------------------------------------- state 4: a number */
+const numEdit = `<div class="fxp-edit"><div class="fxp-erow"><span class="fxp-lead">The AP this use cost is</span>${seg(["at least", "at most", "exactly"], "at least", "g")}${step(2)}<button type="button" class="fr-addd fxp-dash">a formula instead</button><button type="button" class="fxl-x" aria-label="Close">×</button></div>
+<p class="fxp-means">Reads “that costs <b>2 AP</b> or more”. Counted after every cost change; a free use costs 0.</p><code>atLeast: action:paid, 2</code></div>`;
+const s4 = sheet(fbTip, line("T", "esc", fbSays, true) + opened("At a moment", fbHead + when(fbSentence, [...fbChips(true), ["", numEdit]]) + fbParts));
+const numForm = `<div class="fxp-edit"><div class="fxp-erow"><span class="fxp-lead">Their Escalation is</span>${seg(["at least", "at most", "exactly"], "at least", "g")}<input type="text" class="fr-in dice" value="@cause.ap" aria-label="Formula"><button type="button" class="fr-addd fxp-dash">a number instead</button><button type="button" class="fxl-x" aria-label="Close">×</button></div>
+<p class="fxp-means">Reads “while their Escalation is the Action's AP or more”. A formula uses the same names as every other formula field.</p><code>atLeast: self:escalation, "@cause.ap"</code></div>`;
+const s4b = sheet("", opened("…", when(`…, while their Escalation is the Action's AP or more`, [["While they…", chip("Escalation: the Action's AP or more", "plain", "fxp-sel-chip")], ["", numForm]])));
+
+const fig = (cap, html) => `<figure><figcaption>${cap}</figcaption>${html}</figure>`;
+const state = (n, title, what, figs, notes) => `<section class="mk-layout"><div class="mk-shot" data-shot="${n}"><h2><span class="mk-letter">${n}</span> ${title}</h2><p class="mk-what">${what}</p><div class="fxp-cols">${figs}${notes ? `<div class="fxp-notes"><ul>${notes.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}</div></div></section>`;
+
+const html = `<!doctype html>
+<html lang="en" class="twod12-type">
+<head>
+<meta charset="utf-8">
+<title>Effect editor: the "Only when" picker (mockup)</title>
+${links}
+<link rel="stylesheet" href="../fx-layouts/layouts.css">
+<style>
+body.mk { width: 1330px; }
+.fxp-cols { display: grid; grid-template-columns: 600px 600px; gap: 24px; align-items: start; }
+.fxp-cols figure { margin: 0; display: grid; gap: 8px; } .fxp-cols figcaption { font-size: 13.5px; color: #b3a68e; }
+.fxp-notes { color: #cfc3aa; font-size: 14px; padding-top: 26px; } .fxp-notes ul { margin: 0; padding-left: 18px; } .fxp-notes li { margin: 0 0 7px; }
+.mk .application.fxl .fr-tab > .fr-sec:first-child > h3 { margin-top: 0; }
+
+/* ---- what the editor would need (styles/items-dialogs.css), on the Effect tab's own --fr-* variables ---- */
+.twod12-type .application.fxl .fr-tab .fxp-sel { width: auto; max-width: 100%; }
+.twod12-type .application.fxl .fr-tab .fxp-when > header { align-items: center; } .twod12-type .application.fxl .fr-tab .fxp-when > header .fxl-x { margin-left: auto; }
+.twod12-type .application.fxl .fr-tab .fxp-reads { margin: 0 0 7px; line-height: 1.5; color: var(--fr-ink); }
+.twod12-type .application.fxl .fr-tab .fxp-slots { grid-template-columns: 92px minmax(0, 1fr); row-gap: 7px; align-items: baseline; margin-bottom: 0; }
+.twod12-type .application.fxl .fr-tab .fxp-slots .fr-pc { gap: 5px 5px; }
+.twod12-type .application.fxl .fr-tab .fxp-slots .fr-chip { margin: 0; font-size: 12.5px; }
+.twod12-type .application.fxl .fr-tab .fxp-j { color: var(--fr-mut); font-size: 12.5px; }
+.twod12-type .application.fxl .fr-tab .fxp-add { margin-top: 9px; }
+/* an "or" group: its chips over one rule, no box */
+.twod12-type .application.fxl .fr-tab .fxp-grp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; padding-bottom: 3px; border-bottom: 2px solid var(--fr-fline); }
+.twod12-type .application.fxl .fr-tab .fxp-grp.on, .twod12-type .application.fxl .fr-tab .fxp-grp:has(.fxp-slot) { border-bottom-color: var(--fr-gold); }
+.twod12-type .application.fxl .fr-tab .fxp-slot { border: 1px dashed var(--fr-gold); color: var(--fr-mut); font-size: 12.5px; line-height: 16px; padding: 0 7px; border-radius: 3px; }
+.twod12-type .application.fxl .fr-tab .fr-chip.fxp-sel-chip { border-color: var(--fr-gold); box-shadow: 0 0 0 1px var(--fr-gold); }
+/* the picker: a list in the sheet (it pushes what follows down; no dialog) */
+.twod12-type .application.fxl .fr-tab .fxp-pick { flex: 1 1 100%; margin-top: 4px; border: 1px solid var(--fr-fline); background: var(--fr-field); }
+.twod12-type .application.fxl .fr-tab .fxp-search { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-bottom: 1px solid var(--fr-line); color: var(--fr-mut); }
+.twod12-type .application.fxl .fr-tab .fxp-search input { flex: 1; width: auto; height: 24px; }
+.twod12-type .application.fxl .fr-tab .fxp-gh { display: flex; align-items: baseline; gap: 8px; padding: 6px 9px 2px; border-top: 1px solid var(--fr-line); font-size: 13px; }
+.twod12-type .application.fxl .fr-tab .fxp-search + .fxp-gh { border-top: 0; }
+.twod12-type .application.fxl .fr-tab .fxp-gh b { color: var(--fr-gold); font-weight: 600; } .twod12-type .application.fxl .fr-tab .fxp-gh span { color: var(--fr-mut); font-size: 12.5px; }
+.twod12-type .application.fxl .fr-tab button.fxp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 168px; gap: 10px; align-items: baseline; width: 100%; border: 0; border-radius: 0; background: none; text-align: left; padding: 3px 9px 3px 18px; min-height: 0; height: auto; font-size: 13.5px; line-height: 1.3; color: var(--fr-ink); cursor: pointer; white-space: normal; }
+.twod12-type .application.fxl .fr-tab button.fxp-row .n { color: var(--fr-mut); font-size: 12.5px; text-align: right; }
+.twod12-type .application.fxl .fr-tab .fxp-pick code, .twod12-type .application.fxl .fr-tab .fxp-edit code, .twod12-type .application.fxl .fr-tab .fxp-bar code { font: 11px ui-monospace, Menlo, Consolas, monospace; color: var(--fr-mut); opacity: .75; }
+.twod12-type .application.fxl .fr-tab button.fxp-row.off { cursor: default; } .twod12-type .application.fxl .fr-tab button.fxp-row.off .w { color: var(--fr-mut); }
+.twod12-type .application.fxl .fr-tab button.fxp-row.hover, .twod12-type .application.fxl .fr-tab .fxp-names button.hover { background: var(--fr-par2); box-shadow: inset 3px 0 0 var(--fr-gold); }
+.twod12-type .application.fxl .fr-tab .fxp-foot { margin: 5px 0 0; padding: 6px 9px 7px; border-top: 1px solid var(--fr-line); font-size: 12.5px; line-height: 1.4; color: var(--fr-mut); }
+.twod12-type .application.fxl .fr-tab .fxp-foot b { color: var(--fr-ink); font-weight: 600; }
+/* the Action-name list */
+.twod12-type .application.fxl .fr-tab .fxp-ph { display: flex; align-items: baseline; gap: 8px; padding: 5px 9px; border-bottom: 1px solid var(--fr-line); font-size: 13px; }
+.twod12-type .application.fxl .fr-tab .fxp-ph span { color: var(--fr-mut); } .twod12-type .application.fxl .fr-tab .fxp-ph a { margin-left: auto; color: var(--fr-mut); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; font-size: 12.5px; }
+.twod12-type .application.fxl .fr-tab .fxp-names { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 0 4px; }
+.twod12-type .application.fxl .fr-tab .fxp-names button, .twod12-type .application.fxl .fr-tab button.fxp-fold { border: 0; border-radius: 0; background: none; text-align: left; padding: 2px 9px 2px 18px; min-height: 0; height: auto; font-size: 13.5px; line-height: 1.35; color: var(--fr-ink); cursor: pointer; width: auto; }
+.twod12-type .application.fxl .fr-tab .fxp-names button.in { color: var(--fr-mut); cursor: default; } .twod12-type .application.fxl .fr-tab .fxp-names i, .twod12-type .application.fxl .fr-tab .fxp-fold i { font-style: normal; color: var(--fr-mut); font-size: 12px; }
+.twod12-type .application.fxl .fr-tab .fxp-folds { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--fr-line); padding: 4px 0 0; }
+.twod12-type .application.fxl .fr-tab button.fxp-fold { padding-left: 9px; color: var(--fr-gold); font-weight: 600; font-size: 13px; }
+/* a chip's own bar, and the number editor: under the chip's row, a gold rule at the left */
+.twod12-type .application.fxl .fr-tab .fxp-slots .fr-pl:empty { display: none; } .twod12-type .application.fxl .fr-tab .fxp-slots .fr-pl:empty + .fr-pc { grid-column: 1 / -1; margin-top: -3px; }
+.twod12-type .application.fxl .fr-tab .fxp-bar, .twod12-type .application.fxl .fr-tab .fxp-edit { flex: 1 1 100%; border-left: 3px solid var(--fr-gold); background: var(--fr-field); padding: 6px 9px 7px; }
+.twod12-type .application.fxl .fr-tab .fxp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; } .twod12-type .application.fxl .fr-tab .fxp-bar code { flex-basis: 100%; }
+.twod12-type .application.fxl .fr-tab .fxp-lead { font-weight: 600; margin-right: 3px; }
+.twod12-type .application.fxl .fr-tab .fxp-erow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; } .twod12-type .application.fxl .fr-tab .fxp-erow .fxl-x { margin-left: auto; }
+.twod12-type .application.fxl .fr-tab .fxp-erow .fr-seg.g { flex: 0 0 auto; width: auto; flex-wrap: nowrap; } .twod12-type .application.fxl .fr-tab .fxp-erow .fr-seg.g button { flex: 0 0 auto; padding: 0 10px; }
+.twod12-type .application.fxl .fr-tab button.fxp-fold { white-space: nowrap; font-size: 12.5px; }
+.twod12-type .application.fxl .fr-tab .fxp-dash { border-style: dashed; color: var(--fr-mut); }
+.twod12-type .application.fxl .fr-tab .fxp-means { margin: 6px 0 2px; font-size: 13px; color: var(--fr-mut); line-height: 1.4; } .twod12-type .application.fxl .fr-tab .fxp-means b { color: var(--fr-ink); }
+</style>
+</head>
+<body class="mk">
+<h1>The Effect editor: the “Only when” picker</h1>
+<p class="mk-sub">A mockup on system v${sysJson.version}, in layout D's opened rule. Nothing in the system is changed; the page is static. From <code>fx-redesign/final-spec.md</code>, 2.10. The key names and the sentences are the spec's; the wording of each sentence is stage 4's.</p>
+<div class="mk-intro"><p>A rule's conditions are one part of the opened rule, <b>Only when</b>: the sentence they make, then one row per slot of the sentence that holds something (Which Action · Against whom · The damage · While they… · Its origin · What gave it), each row its chips joined by “and”. One button adds. A chip's “×” removes its term; a click on a chip opens what it can change, under its row. The stored names show only as a small grey hint; the JSON stays behind the rule's <code>{ }</code> button, read-only.</p></div>
+${state(1, "At rest: the sentence and its chips", "Fireblood's second rule (a Feature). Four terms, all about the Action, so one row. An empty slot has no row.",
+  fig("<b>Fireblood</b> · the rule opened", s1),
+  ["“Only when” is a part like the others: set, it shows; “×” on its head clears every condition.", "A trait keeps its trait chip. Anything else is a plain chip in the sentence's own words (“costs 2 AP or more”).", "A <code>not</code> is the red-outlined chip the sheet already uses for “but not”, and it carries its word (“unless…”, “except…”), so it isn't told by color alone.", "The chips stand in the sentence's order (2.3 rule 11); the editor orders them, the user doesn't.", "No “Has all of / one of / But not” rows (2.10)."])}
+${state(2, "“+ Add condition”: the list, by slot", "The list opens in the sheet under the button. Its groups are the slots this rule can have, in the sentence's order; each line is one family of facts in plain words. “…” opens that family's own list; “number ›” opens the number editor (state 4); a line with neither is added at one click.",
+  fig("<b>The whole list</b> for this rule: an Action was used, on a Feature", s2) + fig("<b>Typing in the search</b>: it also looks inside the lists", s2b))}
+${state(3, "An “or” group, and the Action-name list", "Hide (Tier 3): 1 Bane on Seek or Point Out against its origin. “Seek” was added from “is a named Action…”; a click on the chip, then “or…”, opens the same list again for the alternative.",
+  fig("<b>Choosing the alternative</b> (Point Out is under the pointer)", s3) + fig("<b>After the pick</b>, the group selected: what a chip or a group can do", s3b))}
+${state(4, "A number", "A click on a number's chip opens it under its row: the comparison, then the number. Nothing else on the rule moves.",
+  fig("<b>Fireblood</b> · “costs 2 AP or more” opened", s4) + fig("<b>The same editor with a formula</b> (a made-up rule, to show the field)", s4b))}
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(HERE, "index.html"), html);
+const { chromium } = createRequire(import.meta.url)("playwright");
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1380, height: 1000 }, deviceScaleFactor: 2 });
+await p.goto("file://" + path.join(HERE, "index.html")); await p.waitForTimeout(400);
+for (const n of [1, 2, 3, 4]) await p.locator(`[data-shot="${n}"]`).screenshot({ path: path.join(HERE, `state-${n}.png`) });
+await b.close();
+console.log("ok");
