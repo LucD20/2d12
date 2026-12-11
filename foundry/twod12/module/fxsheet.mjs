@@ -101,6 +101,19 @@ function whenRows(list) {
   });
   return `${rows.join("")}<button type="button" class="fr-addd" data-fr="addWhen">+ A condition</button>`;
 }
+/** v0.0.744 (Lucas, Burning Ground: "Merge"): an inside row's `when` (p: its path, "zone.inside.diff.when"), one row per term: only / not · the N ·
+ *  AP Version / Tier of the Action that placed or gave it (contextFacts). A term of another shape shows as its words, with only its remove button. */
+const WHEN_CTX = /^context:(ap|tier):(\d+)$/;
+function insideWhenRows(p, list) {
+  const rm = i => `<button type="button" class="fr-addd" data-fr="splice" data-f="${p}" data-i="${i}" aria-label="Remove this condition">×</button>`;
+  const rows = (list ?? []).map((t, i) => {
+    const neg = !!t?.not && typeof t.not === "string", m = WHEN_CTX.exec(neg ? t.not : typeof t === "string" ? t : "");
+    if (!m) return `<div class="fr-dent"><span class="fr-psum">${esc(R.termWords(t, "sum"))}</span>${rm(i)}</div>`;
+    const pick = (part, cur, opts, label) => `<select class="fr-sel" data-fr-iwhen="${p}" data-i="${i}" data-part="${part}" aria-label="${label}">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    return `<div class="fr-dent">${pick("has", neg ? "no" : "yes", [["yes", "Only from"], ["no", "Not from"]], "Only or not")}${pick("n", m[2], ["0", "1", "2", "3", "4"].map(n => [n, n]), "Number")}${pick("what", m[1], [["ap", "AP Version"], ["tier", "Tier"]], "AP Version or Tier")}${rm(i)}</div>`;
+  });
+  return `${rows.join("")}<button type="button" class="fr-addd" data-fr="addWhen" data-f="${p}">+ Only from one Version</button>`;
+}
 /** Compact collapsible "When it works" conditional gate shared across all 10 rule kinds. */
 function gateHtml(r, m, host) {
   const g = R.normGate(r.gate, r), maxEsc = Number(TWOD12.escalationMax) || 6;
@@ -419,7 +432,8 @@ const colorRow = (f, v, sw) => `<span class="fr-colors"><input type="color" data
 const WHO_OPTS = [["allies", "Allies"], ["enemies", "Enemies"], ["all", "Everyone"]];
 function insideHtml(p, inIn, m, selfLabel, head = true) {
   const x = R.normInside(inIn), names = m.names ?? {}, sm = k => R.insideSummary(x, k, { names });
-  const whoAt = (base, row) => [["Who", seg(`${base}.who`, row.who, WHO_OPTS, "w")], ["", tog(`${base}.self`, row.self, selfLabel)]];
+  // v0.0.744: every row's Who, and its `when` ("Only": the Version of the Action that placed it, read from the Zone's or the Effect's context)
+  const whoAt = (base, row) => [["Who", seg(`${base}.who`, row.who, WHO_OPTS, "w")], ["", tog(`${base}.self`, row.self, selfLabel)], ["Only", insideWhenRows(`${base}.when`, row.when)]];
   const who = k => whoAt(`${p}.${k}`, x[k]);
   const ht = x.ht;
   const carryRows = [
@@ -747,7 +761,7 @@ export function wireFxTab(sheet, root) {
     if (a === "tier") return change(f, cur => { const t = Number(b.dataset.v), l = [...(cur ?? [])]; return (l.includes(t) ? l.filter(x => x !== t) : [...l, t]).sort(); });
     if (a === "untrait") return change(f, cur => (cur ?? []).filter(k => k !== b.dataset.v));
     if (a === "push") return change(f, cur => [...(cur ?? []), f.endsWith("riders") ? { tiers: [3], text: "", crit: false } : f.endsWith("ht.list") ? { dice: "1d4", pool: "B", sub: "" } : { dice: "1d4", pool: "B", sub: "", tiers: [1, 2, 3], fx: "", text: "" }]);
-    if (a === "addWhen") return change("gate.when", cur => [...(cur ?? []), "target:cond:prone"]);
+    if (a === "addWhen") return f ? change(f, cur => [...(cur ?? []), "context:ap:3"]) : change("gate.when", cur => [...(cur ?? []), "target:cond:prone"]);   // v0.0.744: an inside row's
     if (a === "splice") return change(f, cur => (cur ?? []).filter((x, i) => i !== Number(b.dataset.i)));
     if (a === "clr") return change(f, () => "");
     if (a === "placeZone") return sheet.placeZone?.();   // v0.0.327 (PACK ZONE): Set here, placed by hand
@@ -766,6 +780,11 @@ export function wireFxTab(sheet, root) {
       const i = Number(el.dataset.frWhen), row = el.parentElement, v = p => row.querySelector(`[data-part="${p}"]`)?.value;
       const fact = `${v("who") === "target" ? "target" : "self"}:cond:${v("cond")}`;
       return change("gate.when", cur => (cur ?? []).map((t, j) => (j === i ? (v("has") === "no" ? { not: fact } : fact) : t)));
+    }
+    if (el.matches("[data-fr-iwhen]")) {   // v0.0.744: an inside row's `when` term from its three picks
+      const f = el.dataset.frIwhen, i = Number(el.dataset.i), row = el.parentElement, v = p => row.querySelector(`[data-part="${p}"]`)?.value;
+      const fact = `context:${v("what") === "tier" ? "tier" : "ap"}:${Math.max(0, Math.trunc(Number(v("n"))) || 0)}`;
+      return change(f, cur => (cur ?? []).map((t, j) => (j === i ? (v("has") === "no" ? { not: fact } : fact) : t)));
     }
     if (el.matches("[data-fr-trait]")) { const v = el.value; el.value = ""; if (!v) return; return change(el.dataset.frTrait, cur => [...new Set([...(cur ?? []), v])]); }
     if (el.matches("[data-fr-in]")) {

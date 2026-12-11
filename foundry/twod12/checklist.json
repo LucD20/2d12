@@ -181,6 +181,19 @@
    ]
   },
   {
+   "name": "Areas, light and Cover",
+   "items": [
+    {
+     "id": "burning-ground-merge",
+     "v": "v0.0.744",
+     "title": "Burning Ground is one Effect; only the 3 AP cast is Difficult Terrain",
+     "do": "In a combat on a square grid, **Kaela (level 1)** casts Burning Ground with 2 AP near an **Orc Warrior**; on her next turn she casts it again with 3 AP; move the Orc through each and hover the area.",
+     "expect": "Both areas are labelled Burning Ground (no \"(3 AP)\"); the 2 AP one isn't Difficult Terrain, the 3 AP one is (movement costs double, its hover card says so); fire damage as before ([V] 2 + 1d6! Fi, [HT: Entering, Turn]), 2 rounds, and the recast ends the 2 AP area. No console error.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Ending an encounter and resting",
    "items": [
     {

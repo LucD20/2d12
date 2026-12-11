@@ -2,7 +2,7 @@
 // (the footprint of an Emanation around that creature) and moves with it. A creature inside gains the Aura's Effect as soon as it enters and
 // loses it when it leaves. The origin decides whether it is affected itself. The GM's client keeps the scene's Auras up to date.
 // An Aura is a setting of an Effect or of a passive (Feature or Talent): "Aura N around the creature: [who] inside gain [an Effect]".
-import { normInside } from "./fxrules.mjs";
+import { insideFor } from "./fxrules.mjs";
 import { homePos } from "./lean.mjs";
 import { TWOD12 } from "./config.mjs";
 import { perFrame, logOnlyChange, deleteEffects } from "./util.mjs";
@@ -37,12 +37,12 @@ export function auraPlan(sources, tokens, dist, side) {
 export function sourcesOf(tokens) {
   const out = [];
   for (const t of tokens) {
-    for (const { rule: r, effect: e, index: i } of rulesOfKind(t.actor, "aura")) {
+    for (const { rule: r, effect: e, index: i, context } of rulesOfKind(t.actor, "aura")) {
       if (flagOf(e, "auraFrom")) continue;
       let o = null; try { o = e.origin ? fromUuidSync(e.origin) : null; } catch (err) { o = null; }
       const oa = o?.documentName === "Actor" ? o : o?.actor ?? t.actor;
       const size = Math.max(1, numberOf(r.size || "1", { actor: t.actor, effect: e, origin: oa, fallback: 1 }));
-      const rows = normInside(r.inside);
+      const rows = insideFor(r.inside, context);   // v0.0.744: a row's `when` against its Effect's context
       const carries = (rows.carries?.length ? rows.carries : [rows.carry, rows.carry2]).filter(c => c?.on && c.fx);
       const base = { size, formula: String(r.size || "1"), show: r.show !== false, outline: r.outline || "", fill: r.fill || "", rows };
       if (carries.length) {

@@ -682,7 +682,7 @@
     "foundry": {
      "fx": {
       "all": [
-       "{{fx:Burning Ground (3 AP)}}"
+       "{{fx:Burning Ground}}"
       ]
      }
     }

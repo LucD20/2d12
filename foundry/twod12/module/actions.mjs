@@ -738,7 +738,9 @@ export async function useAction(actor, item, opts = {}) {
     }
     // v0.0.216 (Lucas): a damaging Action doesn't tick "Affect the creature it is around" by default (Ground Slam); the window still asks.
     const damaging = versions.some(v => ["t1", "t2", "t3"].some(t => (v[t] ?? []).length));
-    await startTemplate({ ...areaSet, self: areaSet.self && !damaging, quick: true, within, htSave: saveAct }, { token: selfToken, outcome, act: item.name, actUuid: item.uuid });   // v0.0.593 (G4): the bar's title
+    // v0.0.744 (Burning Ground's 3 AP Difficult Terrain): the Version's AP goes on the placed Zone's context (no card yet); a choice still open: none
+    const placeAp = versions.length === 1 ? versions[0].ap : versions.find(v => v.ap === Number(opts.rdState?.ap))?.ap ?? null;
+    await startTemplate({ ...areaSet, self: areaSet.self && !damaging, quick: true, within, htSave: saveAct }, { token: selfToken, outcome, act: item.name, actUuid: item.uuid, ap: placeAp });   // v0.0.593 (G4): the bar's title
     // v0.0.399 (Lucas: "Placing a burst is unselecting the token"): back on the token layer with the creature's token selected (the HUD follows it)
     try { if (selfToken && !selfToken.controlled) { if (canvas.tokens && canvas.tokens.active === false) canvas.tokens.activate?.(); selfToken.control?.({ releaseOthers: true }); } } catch (e) { console.warn("twod12 | reselect", e); }
     if (!outcome.ok) return;
@@ -1709,7 +1711,7 @@ export async function useAction(actor, item, opts = {}) {
           try {
             const { startTemplate } = await import("./template.mjs");
             const t = zn.zone.ends?.time, rounds = t?.on && t.mode === "rounds" ? t.rounds : 0;
-            await startTemplate({ shape: zn.zone.shape || "emanation", distance: Math.max(1, Number(zn.zone.size) || 1), at: "self", quick: true, auto: true, ring: !!zn.zone.ring, places: true, rounds, zone: zn.zone, source: item.name }, { token: selfToken });
+            await startTemplate({ shape: zn.zone.shape || "emanation", distance: Math.max(1, Number(zn.zone.size) || 1), at: "self", quick: true, auto: true, ring: !!zn.zone.ring, places: true, rounds, zone: zn.zone, source: item.name }, { token: selfToken, ap: version.ap });
           } catch (e) { console.warn("twod12 | self Zone", e); }
         }
       }

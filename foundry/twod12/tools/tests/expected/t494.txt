@@ -3,7 +3,7 @@ every rule reads back the same: true
 no rule is kept whole: true 
 every Ends reads back the same: true 
 every Lifecycle reads back the same: true 
-rules, Ends and Lifecycle bytes: about 86k -> 24k (28%)
+rules, Ends and Lifecycle bytes: about 85k -> 24k (28%)
 --- the shapes
 Prone's first rule: {"filter":{"any":["melee"]},"bb":{"on":true,"banes":1,"name":"field"},"id":"r1","kind":"act"}
 a gated rule: {"bb":{"on":true,"boons":1},"id":"g","kind":"act","gate":{"minEsc":2,"sees":true}}

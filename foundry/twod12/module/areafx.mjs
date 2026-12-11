@@ -4,7 +4,7 @@
 // Each row has its own Who, judged from the origin's side (a neutral counts as an enemy) and "self" (the origin, or the Aura's creature).
 // The rules: Chapter 3 (Areas, Aura, Hazardous Terrain: one hit per turn-cycle, whatever the patterns (v0.0.431; Movement was once per Movement); Difficult Terrain),
 // Chapter 4 (Heal: the creature chooses which damage, the Heal window), Chapter 2 (a duration in rounds counts down at its slot).
-import { normInside, rowReaches, htPatterns, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered } from "./fxrules.mjs";
+import { insideFor, rowReaches, htPatterns, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered } from "./fxrules.mjs";
 export { zoneRows, htMayHit, entered };
 import { tokenCells } from "./template.mjs";
 import { auraCells } from "./aura.mjs";
@@ -31,9 +31,9 @@ export function areasNow(scene = globalThis.canvas?.scene, { fresh = false } = {
     }
     for (const t of globalThis.canvas?.tokens?.placeables ?? []) {
       if (!t.actor) continue;
-      for (const { rule: r, effect: e, index: i } of rulesOfKind(t.actor, "aura")) {
+      for (const { rule: r, effect: e, index: i, context } of rulesOfKind(t.actor, "aura")) {
         if (flagOf(e, "auraFrom")) continue;
-        const rows = normInside(r.inside);
+        const rows = insideFor(r.inside, context);   // v0.0.744: a row's `when` against its Effect's context
         if (!(rows.heal.on || rows.guard.on || rows.ht.on || rows.diff.on)) continue;
         const o = actorOf(e.origin) ?? t.actor;
         const size = Math.max(1, numberOf(r.size || "1", { actor: t.actor, effect: e, origin: o, fallback: 1 }));

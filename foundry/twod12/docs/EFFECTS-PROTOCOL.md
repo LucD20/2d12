@@ -75,6 +75,7 @@ Every rule on every host already supports `ruleActive(rule, ctx)` with:
 - Shares the exact same `inside` structure as `aura` (`carries[]`, `heal`, `ht`, `diff`, `guard`) plus `shape`, `size`, `outline`, `fill`, and `ends` (a Zone's own: `time` in rounds or EoE, `originState`, `someone`, and **`recast`**: its origin placing it again ends the earlier one).
 - A placed Zone keeps the placing Action's traits (`flags.twod12.zone.srcTraits`): its Hazardous Terrain damage carries them and its origin, so a `resist` rule limited to the bearer's own Actions (`own`) answers it.
 - A placed Zone also keeps the placing Action's context (`flags.twod12.zone.ctx`: action, AP, traits; v0.0.742): the Effects it gives store it.
+- **A row's `when` (v0.0.744, Burning Ground):** any `inside` row (a carry, `heal`, `guard`, `ht`, `diff`) may hold `when`, terms over the context of the Action that placed or gave it (`context:ap:3`); kept only when it has terms. Read through `insideFor(inside, context)` (`zoneRows` with `zone.ctx`; an Aura with its Effect's context): a failing row is off. No context or AP: off. Editor: the row's "Only" control.
 
 ### 6. Compendium Conditions & Effects (`tools/content.mjs`)
 - Check whether an existing Condition or Effect already exists and can simply be referenced via `@Apply[...]` or a `grant` rule.

@@ -673,13 +673,11 @@ add("actions", "action", "Fire Patch (test)", "icons/svg/fire.svg", { category: 
 // v0.0.604 (the book, Chapter 10's first spells, a trial): Burning Ground's Zone, 2 rounds: Hazardous Terrain for every creature [HT: Entering, Turn],
 // [V] 1d8! Fi a hit (its origin too: Unburnt, an Immunity limited to its own [Fire, Spell] Actions, makes a Fire Sorcerer immune to it: the Zone keeps
 // the placing Action's traits); placing it again ends the earlier one (Ends: recast). v0.0.612: canonical (its rules, its Ends and lifecycle as written).
-add("effects", "effect", "Burning Ground", "icons/svg/fire.svg", { description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, once a turn-cycle. When its origin uses Burning Ground again, this one ends.</p>",
-  where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "2 + 1d6!", pool: "B", sub: "Fi" }] } }, show: true, outline: "#e8582a", fill: "#e8582a" },
-  ends: E({ time: { on: true, mode: "rounds", rounds: 2 }, recast: { on: true } }), lifecycle: LC() }, "Spells");
-// v0.0.613 (Sorcerer S23, S26): the 3 AP Version's Zone, a 2 Burst: the same fire, and Difficult Terrain for every creature while it burns
-// (EFFECTS-PROTOCOL step 1: a Zone's inside.ht and inside.diff; Safe, when it is bought, would be ht.who "enemies" with diff kept "all")
-add("effects", "effect", "Burning Ground (3 AP)", "icons/svg/fire.svg", { description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, once a turn-cycle, and Difficult Terrain for every creature while it burns. When its origin uses Burning Ground again, this one ends.</p>",
-  where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "2 + 1d6!", pool: "B", sub: "Fi" }] }, diff: { on: true, who: "all", self: true } }, show: true, outline: "#e8582a", fill: "#e8582a" },
+// v0.0.744 (Lucas: "Merge"): the 3 AP Version's Zone is this one too (its own Effect from v0.0.613 to 743, Sorcerer S23, S26): its Difficult Terrain
+// row works only when the 3 AP Version placed it (the row's `when`, the placed Zone's context; EFFECTS-PROTOCOL: a Zone's inside.ht and inside.diff;
+// Safe, when it is bought, would be ht.who "enemies" with diff kept "all")
+add("effects", "effect", "Burning Ground", "icons/svg/fire.svg", { description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, once a turn-cycle. From the 3 AP Version, it is also Difficult Terrain for every creature while it burns. When its origin uses Burning Ground again, this one ends.</p>",
+  where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "2 + 1d6!", pool: "B", sub: "Fi" }] }, diff: { on: true, who: "all", self: true, when: ["context:ap:3"] } }, show: true, outline: "#e8582a", fill: "#e8582a" },
   ends: E({ time: { on: true, mode: "rounds", rounds: 2 }, recast: { on: true } }), lifecycle: LC() }, "Spells");
 // v0.0.613 (Sorcerer S28 to S33; book, Chapter 3, Trail): Cinder Stride's Trail, a Zone of the shape "trail" (the squares its user left during the
 // Advance, one area): 2 rounds, Hazardous Terrain for every creature [HT] Entering and Turn, [V] 2 Fi (its user too: Unburnt makes a Fire Sorcerer immune,

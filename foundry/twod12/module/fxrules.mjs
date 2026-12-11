@@ -709,7 +709,10 @@ export function endsSentence(eIn, ctx = {}) {
 // or the Aura's creature: never its own ally, only through this switch). Repeatable carries[] synced bidirectionally with carry/carry2.
 export const WHO = { allies: "Allies", enemies: "Enemies", all: "Everyone" };
 const whoOk = w => (["allies", "enemies", "all"].includes(w) ? w : "allies");
-const normCarryEntry = (c = {}, fallbackWho = "allies") => ({ on: !!c?.on, who: whoOk(c?.who ?? fallbackWho), self: !!c?.self, fx: String(c?.fx ?? ""), fxName: String(c?.fxName ?? "") });
+// v0.0.744 (Lucas, Burning Ground: "Merge"): a row's `when`, the terms its placing Action's context must meet (contextFacts: context:ap:3), kept only when
+// it has some (a Zone stays full, its rows don't grow a key); insideFor turns a row whose `when` fails off
+const withWhen = (row, src) => { const w = normWhen(src?.when); if (w.length) row.when = w; else delete row.when; return row; };
+const normCarryEntry = (c = {}, fallbackWho = "allies") => withWhen({ on: !!c?.on, who: whoOk(c?.who ?? fallbackWho), self: !!c?.self, fx: String(c?.fx ?? ""), fxName: String(c?.fxName ?? "") }, c);
 export const insideDefault = (o = {}) => normInside(deepMerge({
   carry: { on: false, who: "allies", self: false, fx: "", fxName: "" },
   carry2: { on: false, who: "enemies", self: false, fx: "", fxName: "" },   // v0.0.351: a second Effect (Covering Fire: the enemies' Bane and the allies' Defense)
@@ -734,6 +737,7 @@ export function normInside(x0) {
   if (raw.ht?.appearHandled) x.ht.appearHandled = true;
   x.ht.gives = { on: !!x.ht.gives?.on, fx: String(x.ht.gives?.fx ?? ""), fxName: String(x.ht.gives?.fxName ?? "") };
   for (const k of ["entering", "turn", "movement"]) x.ht[k] = !!x.ht[k];
+  for (const k of ["heal", "ht", "diff", "guard"]) withWhen(x[k], x[k]);
   // Sync repeatable carries[] with carry (slot 0) and carry2 (slot 1)
   if (Array.isArray(raw.carries) && raw.carry === undefined && raw.carry2 === undefined) {
     const list = raw.carries.map((c, i) => normCarryEntry({ on: c?.on !== false, ...c }, i === 1 ? "enemies" : "allies"));
@@ -751,6 +755,20 @@ export function normInside(x0) {
   }
   return x;
 }
+/**
+ * v0.0.744 (Lucas, Burning Ground: "Merge"): the rows as they work for this context (a placed Zone's zone.ctx, an Aura's Effect's context: the
+ * Action, its AP and Tier and traits that placed or gave it): a row whose `when` fails (predTest on contextFacts) is off. No context, or an AP it
+ * doesn't name: a row that asks for one is off. Pure.
+ */
+export function insideFor(insideIn, context = null) {
+  const x = normInside(insideIn), facts = { has: new Set(contextFacts(context)), num: new Map() };
+  const off = row => { if (row?.when?.length && !row.when.every(t => predTest(t, facts))) row.on = false; };
+  for (const k of ["carry", "carry2", "heal", "ht", "diff", "guard"]) off(x[k]);
+  for (const c of x.carries) off(c);
+  return x;
+}
+/** v0.0.744: a row's `when` in words, " when its Action was used for 3 AP" (clause) or " · 3 AP" (sum); "" with none. */
+const rowWhen = (row, mode) => (row?.when?.length ? (mode === "sum" ? ` · ${row.when.map(t => termWords(t, "sum")).join(" · ")}` : ` ${andJoin(row.when.map(t => termWords(t, "clause")))}`) : "");
 export const insideActive = i => !!(i && ((i.carries ?? []).some(c => c?.on && c.fx) || (i.carry?.on && i.carry.fx) || (i.carry2?.on && i.carry2.fx) || i.heal?.on || i.ht?.on || i.diff?.on || i.guard?.on));
 /** The patterns of a Hazard row: none ticked = Entering and Turn (Chapter 3). */
 export const htPatterns = ht => { const l = ["entering", "turn", "movement"].filter(k => ht?.[k]); return l.length ? l : ["entering", "turn"]; };
@@ -772,19 +790,19 @@ const whoInside = (row, selfName) => `${{ allies: "Allies", enemies: "Enemies", 
 export function insideSentences(insideIn, ctx = {}) {
   const x = normInside(insideIn), me = ctx.selfName || ctx.originName || "the origin", nm = u => ctx.names?.[u] || "";
   const out = [];
-  for (const c of x.carries) if (c.on) out.push(`${whoInside(c, me)} gain ⟦a:${nm(c.fx) || c.fxName || "…"}⟧.`);
-  if (x.heal.on) out.push(`${whoInside(x.heal, me)} heal ${formulaWords(x.heal.formula)} at the start of each of their turns.`);
+  for (const c of x.carries) if (c.on) out.push(`${whoInside(c, me)} gain ⟦a:${nm(c.fx) || c.fxName || "…"}⟧${rowWhen(c)}.`);
+  if (x.heal.on) out.push(`${whoInside(x.heal, me)} heal ${formulaWords(x.heal.formula)} at the start of each of their turns${rowWhen(x.heal)}.`);
   if (x.ht.on) {
     const d = x.ht.list.filter(e => String(e.dice).trim()).map(e => `⟦d:${POOL(e.pool)}:${formulaWords(e.dice)} [${POOL(e.pool)}]⟧${e.sub ? ` ⟦s:${e.sub}⟧` : ""}`);
     const gives = x.ht.gives.on ? (nm(x.ht.gives.fx) || x.ht.gives.fxName) : "";
     const what = [d.length ? `take ${andJoin(d)} damage` : "", gives ? `gain ⟦a:${gives}⟧` : ""].filter(Boolean);
-    out.push(`⟦h:HT: ${htPatterns(x.ht).map(k => PAT[k]).join(", ")}⟧ ${whoInside(x.ht, me)} ${andJoin(what) || "…"}.`);
+    out.push(`⟦h:HT: ${htPatterns(x.ht).map(k => PAT[k]).join(", ")}⟧ ${whoInside(x.ht, me)} ${andJoin(what) || "…"}${rowWhen(x.ht)}.`);
   }
   if (x.diff.on) {
     const w = x.diff.who === "all" ? (x.diff.self ? "every creature" : `every creature but ${me}`) : `${x.diff.who}${x.diff.self ? ` and ${me}` : ""}`;
-    out.push(`Its squares are Difficult Terrain for ${w}.`);
+    out.push(`Its squares are Difficult Terrain for ${w}${rowWhen(x.diff)}.`);
   }
-  if (x.guard.on) out.push(`${whoInside(x.guard, me)} gain Guard equal to ${formulaWords(x.guard.formula)} at the start of each of their turns.`);
+  if (x.guard.on) out.push(`${whoInside(x.guard, me)} gain Guard equal to ${formulaWords(x.guard.formula)} at the start of each of their turns${rowWhen(x.guard)}.`);
   return out;
 }
 /** A part row's summary: "Enemies · Consecrated", "Allies · 1d4 (avg 2.5) a turn", "Everyone · Entering, Turn · 1d8 Fire", "Enemies". */
@@ -792,14 +810,14 @@ export function insideSummary(insideIn, key, ctx = {}) {
   const x = normInside(insideIn), r = x[key];
   if (key === "carries") {
     const on = x.carries.filter(c => c.on);
-    return on.length ? on.map(c => `${WHO[c.who]} · ${ctx.names?.[c.fx] || c.fxName || "(none dropped)"}`).join(" ; ") : "off";
+    return on.length ? on.map(c => `${WHO[c.who]} · ${ctx.names?.[c.fx] || c.fxName || "(none dropped)"}${rowWhen(c, "sum")}`).join(" ; ") : "off";
   }
   if (!r?.on) return "off";
-  const w = WHO[r.who];
-  if (key === "carry" || key === "carry2") return `${w} · ${ctx.names?.[r.fx] || r.fxName || "(none dropped)"}`;
-  if (key === "heal" || key === "guard") { const a = diceAvg(r.formula); return `${w} · ${r.formula}${a !== null ? ` (avg ${a})` : ""} a turn`; }
-  if (key === "ht") return `${w} · ${htPatterns(r).map(k => PAT[k]).join(", ")} · ${r.list.map(d => `${d.dice}${d.sub ? ` ${SUB(d.sub)}` : ""}`).join(" + ")}`;
-  return w;
+  const w = WHO[r.who], wn = rowWhen(r, "sum");
+  if (key === "carry" || key === "carry2") return `${w} · ${ctx.names?.[r.fx] || r.fxName || "(none dropped)"}${wn}`;
+  if (key === "heal" || key === "guard") { const a = diceAvg(r.formula); return `${w} · ${r.formula}${a !== null ? ` (avg ${a})` : ""} a turn${wn}`; }
+  if (key === "ht") return `${w} · ${htPatterns(r).map(k => PAT[k]).join(", ")} · ${r.list.map(d => `${d.dice}${d.sub ? ` ${SUB(d.sub)}` : ""}`).join(" + ")}${wn}`;
+  return `${w}${wn}`;
 }
 /** Pure: does a row reach this creature? side: the origin's disposition; me: is it the origin (the Aura's creature) itself. A neutral counts as an enemy. */
 export function rowReaches(row, { originDisposition = 1, disposition = 0, isOrigin = false } = {}) {
@@ -811,7 +829,7 @@ export function rowReaches(row, { originDisposition = 1, disposition = 0, isOrig
 
 /** A placed Zone's rows: its own (rows), or a v0.0.261 Zone's rules ([{ who, fxUuid, heal }]) read as rows. */
 export function zoneRows(zone) {
-  if (zone?.rows) return normInside(zone.rows);
+  if (zone?.rows) return insideFor(zone.rows, zone.ctx);   // v0.0.744: a row's `when` against the placing Action's context
   const carries = (zone?.rules ?? []).filter(r => r.fxUuid), carry = carries[0], carry2 = carries[1], heal = (zone?.rules ?? []).find(r => String(r.heal ?? "").trim());
   return normInside({ carry: carry ? { on: true, who: carry.who, self: false, fx: carry.fxUuid } : {}, carry2: carry2 ? { on: true, who: carry2.who, self: false, fx: carry2.fxUuid } : {}, heal: heal ? { on: true, who: heal.who, self: false, formula: heal.heal } : {} });
 }
