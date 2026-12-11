@@ -6,3 +6,4 @@
 4. The "Not offered on this rule" footer stays ("Footer").
 5. Draw the full list for a `rolls` rule too ("Yes").
 6. The Action-name picker can't list every Action: "there will be hundreds if not thousands of them". Redrawn as search-first (states 3 and 3b); the full `rolls` list is state 5.
+7. Experienced users can write the code instead of using the menus: "It should allow for manual editing as well, for experienced people so instead of menus, they can write the code down." (spec 2.10; mockup state 6).

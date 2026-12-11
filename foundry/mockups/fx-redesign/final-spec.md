@@ -241,6 +241,7 @@ A term **holds**, **fails** or is **unknown**. A rule works only when its whole 
 - **No "has all / one of / but not" rows.** A slot draws its top-level terms as chip groups joined by "and": a chip ("[Move]", "Evade", "a Round Action"), "A or B" as one group ("[Move] or Evade"), "not A" ("except Crawl, Stand and Break Free"). "+" adds a chip; "or" on a chip adds an alternative to it. So a chip never changes row after a save (the skeptic's B5).
 - **"+ Add › Only when…" lists the slots; a slot lists only the families approved for this part** (settled 25). Each family opens its own picker on its own list (traits without the weapon-only properties; Action names, Conditions and Effects from an index). Never one flat list of facts.
 - **t493 grows:** every family offered on a part has a reader test for that pair; every control's path is a declared key; a `when` control declares its families.
+- **Code beside the menus (Lucas, 2026-12-11: "It should allow for manual editing as well, for experienced people so instead of menus, they can write the code down").** Every `when` has a code toggle: the same terms as an editable JSON list, and a rule's `{ }` view is editable too (this replaces 'the JSON view is read-only'). The text is checked as typed: it saves only when it parses, every key is a declared key and every term is valid (unknown keys are refused, never dropped silently); a name slug nothing answers to saves with a warning. Menus and code edit the same stored terms, so either can follow the other.
 - **Before the editor is built:** one mockup of this picker (Fable, medium effort, reviewed), for the `rolls` part at R1.
 
 ## 3. The fact dictionary, final
@@ -572,6 +573,7 @@ Test numbers are checked for gaps before each is created.
 8. **Three small changes:** (a) an Effect that names its origin and has none is off and says so; (b) a rule that names an Action or a creature shows an n/a chip with its reason; (c) every sentence takes the dictionary's words, from the table read in stage 0.
 9. **One list of events** for a Reaction's trigger, `atMoment` and a grant's `moment`, built in stage 7; until then the nine rule moments keep their names.
 10. **The order of the build** is section 6: the engine first with nothing on screen, one breaking version, then layout D once, on the final shape. Between stages 5 and 6 a rule's conditions are read-only in the editor; one new world.
+11. **Code editing** (2.10): the `when` and the rule's JSON are editable as code beside the menus, checked as typed.
 
 ## Assumptions I made
 
