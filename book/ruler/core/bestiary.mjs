@@ -5,24 +5,27 @@ import { encounterScore, scoreBand, ENCOUNTER_BANDS, MINION_TICKS } from "../../
 
 export { encounterScore, scoreBand, ENCOUNTER_BANDS, MINION_TICKS };
 
-/** Stage 0 base rank baselines (post-v0.0.542 Health x1.1 / dmg x0.9 and v0.0.585 3-tick Minions). */
+/** Stage 0 base rank baselines (post-v0.0.542 Health x1.1 / dmg x0.9 and v0.0.585 3-tick Minions).
+ *  Chapter 14: every rank has Armor and Ward Defense 13 and Arms and Power +2; "a rank never moves its Defenses or its Modifiers". */
 export const RANKS = {
-  minion:   { label: "Minion",   cv: 30,  ap: 3, hp: null, ticks: MINION_TICKS, dmgPerFight: 7,  dmgPerTurn: 7,   def: 12, mod: 1 },
+  minion:   { label: "Minion",   cv: 30,  ap: 3, hp: null, ticks: MINION_TICKS, dmgPerFight: 7,  dmgPerTurn: 7,   def: 13, mod: 2 },
   grunt:    { label: "Grunt",    cv: 50,  ap: 3, hp: 24,   ticks: null,         dmgPerFight: 21, dmgPerTurn: 8.5, def: 13, mod: 2 },
-  standard: { label: "Standard", cv: 100, ap: 4, hp: 50,   ticks: null,         dmgPerFight: 42, dmgPerTurn: 17,  def: 13, mod: 3 },
-  elite:    { label: "Elite",    cv: 200, ap: 4, hp: 99,   ticks: null,         dmgPerFight: 85, dmgPerTurn: 17,  def: 14, mod: 4 }
+  standard: { label: "Standard", cv: 100, ap: 4, hp: 50,   ticks: null,         dmgPerFight: 42, dmgPerTurn: 17,  def: 13, mod: 2 },
+  elite:    { label: "Elite",    cv: 200, ap: 4, hp: 99,   ticks: null,         dmgPerFight: 85, dmgPerTurn: 17,  def: 13, mod: 2 }
 };
 
 /** Chapter 14 three-step ratings (Low / Moderate / High). */
 export const RATING_STEP = { low: -1, moderate: 0, mod: 0, high: 1 };
 export const RATING_MULT = { low: 0.8, moderate: 1.0, mod: 1.0, high: 1.25 };
 
-/** Chapter 14 CV multipliers per rating step. */
-export const CV_STEP_FACTOR = {
-  hp: 1.12,
-  dmg: 1.12,
-  def: 1.045,
-  mod: 1.065
+/** Chapter 14 Ratings table: the CV percentage of one step of each property. The steps' percentages are added up (not multiplied). */
+export const CV_STEP_PCT = { hp: 12, dmg: 12, ad: 2, wd: 2, arms: 3, power: 3, speed: 5 };
+
+/** Speed steps (Chapter 14): Low 4, Moderate 5, High 6; a number counts a step a point from 5 (Speed is 3 to 8). */
+const speedSteps = sp => {
+  if (sp === null || sp === undefined || sp === "") return 0;
+  if (Number.isFinite(Number(sp))) return Math.max(3, Math.min(8, Math.trunc(Number(sp)))) - 5;
+  return RATING_STEP[String(sp).toLowerCase()] ?? 0;
 };
 
 /** Chapter 14 six roles (label + tactical job hint, no stat presets). */
@@ -83,6 +86,7 @@ export function buildNpc({
   mod = "moderate",
   arms = null,
   power = null,
+  speed = null,
   extraDmg = 0,
   extraHp = 0,
   rwLines = []
@@ -100,18 +104,18 @@ export function buildNpc({
 
   const hpStep = RATING_STEP[rHp];
   const dmgStep = RATING_STEP[rDmg];
-  const defSteps = (RATING_STEP[rAd] + RATING_STEP[rWd]) / 2;
-  const modSteps = (RATING_STEP[rArms] + RATING_STEP[rPower]) / 2;
+  const spSteps = speedSteps(speed);
 
   const computedHp = base.hp === null ? null : Math.round(base.hp * RATING_MULT[rHp]);
   const computedDmgTurn = Math.round(base.dmgPerTurn * RATING_MULT[rDmg] * 10) / 10;
   const computedDmgFight = Math.round(base.dmgPerFight * RATING_MULT[rDmg] * 10) / 10;
 
-  let rawCv = base.cv
-    * (CV_STEP_FACTOR.hp ** hpStep)
-    * (CV_STEP_FACTOR.dmg ** dmgStep)
-    * (CV_STEP_FACTOR.def ** defSteps)
-    * (CV_STEP_FACTOR.mod ** modSteps);
+  // Minions take every rating but Health (they have ticks).
+  const pct = (base.hp === null ? 0 : hpStep * CV_STEP_PCT.hp) + dmgStep * CV_STEP_PCT.dmg
+    + RATING_STEP[rAd] * CV_STEP_PCT.ad + RATING_STEP[rWd] * CV_STEP_PCT.wd
+    + RATING_STEP[rArms] * CV_STEP_PCT.arms + RATING_STEP[rPower] * CV_STEP_PCT.power
+    + spSteps * CV_STEP_PCT.speed;
+  let rawCv = base.cv * (1 + pct / 100);
 
   // Extras: sqrt(1 + X / D) and sqrt(1 + Y / H)
   const xDmg = Math.max(0, Number(extraDmg) || 0);
@@ -139,6 +143,7 @@ export function buildNpc({
     wd: base.def + RATING_STEP[rWd],
     arms: base.mod + RATING_STEP[rArms],
     power: base.mod + RATING_STEP[rPower],
+    speed: 5 + spSteps,
     dmgPerTurn: computedDmgTurn,
     dmgPerFight: computedDmgFight,
     rawCv: Math.round(rawCv * 10) / 10,
@@ -164,7 +169,7 @@ export const areaTargetMultiplier = expectedTargets => {
 export function evaluateEncounter(cvs = [], nPcs = 4) {
   const r = encounterScore(cvs, nPcs);
   const score = r?.score ?? 0;
-  const totalCv = (cvs ?? []).reduce((s, v) => s + (Number(v) || 0), 0);
+  const totalCv = (cvs ?? []).reduce((s, v) => s + (Number(v && typeof v === "object" ? v.cv : v) || 0), 0);
   // Rough expected % party Health taken calibrated to Chapter 14 bands (Normal ~38 -> ~38% Health)
   const estHealthShare = Math.min(1, Math.round((score / 100) * 100) / 100);
   return {

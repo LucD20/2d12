@@ -6,12 +6,14 @@ Fast, exact math on today's finalized rules (4 AP end-of-turn, Doomed At-will St
 
 - **`core/dice.mjs`** — exact 2d12 Tier/Crit odds, closed-form exploding-die EV (`E[dN!] = (N+2)/2`, `+0.5/die`), `dE` Escalation 1–6, and repeat Strike decay.
 - **`core/bestiary.mjs`** — Chapter 14 3-rating (`Low / Moderate / High`) NPC stats, computed CV (`×1.12 / ×1.045 / ×1.065`), extra-ability `√(1 + X/D)` pricing, condition-rider margins, and Encounter Score.
-- **`core/cards.mjs`** — evaluates all live Stage 0 Action & Spell cards directly from `book/cards/` (zero hardcoded card names).
+- **`core/cards.mjs`** — evaluates all live Stage 0 Action & Spell cards directly from `book/cards/` (zero hardcoded card names). Mod +2, a Technique's own weapon else its class's (Paladin Longsword, Archer Hunting Bow, Scoundrel Dirk), Smite dice by Escalation; riders not counted.
+- **`core/weapons.mjs`** — [W] and [D] per Tier, read from Chapter 15's weapon tables (`N[W]` = N times that Tier's damage). A Critical is Tier 3 plus the card's Critical row (Chapter 1).
+- **The self-test (2026-12-11)** checks 13 card numbers worked out by hand (Basic Attack with each designed weapon, Smite, Quick Shots, Volley, Circling Shot, Fire Bolt, Word of Radiance): a parser error can't pass it unseen.
 - **`core/playtest.mjs`** — analyzes Foundry Encounter Log JSON or `Copy for Analysis` Markdown reports (Encounter Score vs. actual Health %, exploding-die bonus damage & threshold swings, anomaly flags, multi-playtest rollups).
 - **Commands:**
-  - `node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 3] [--esc 1]`
-  - `node book/ruler/cli.mjs npc --rank standard --hp high --dmg moderate`
-  - `node book/ruler/cli.mjs encounter --pcs 4 100 100 100`
+  - `node book/ruler/cli.mjs card [name|--all] [--def 13] [--mod 2] [--esc 1] [--weapon Longsword]`
+  - `node book/ruler/cli.mjs npc --rank standard --hp high --dmg moderate [--speed 6]` (CV: the Ratings table's percentages added, Chapter 14)
+  - `node book/ruler/cli.mjs encounter --pcs 4 100 100 100` (a Minion of another CV: `40m`)
   - `node book/ruler/cli.mjs analyze <log1.json|report1.md> [log2 ...] [--cvs 100,100,100] [--pcs 4]`
   - `node book/ruler/cli.mjs report` (regenerates `book/ruler/current-report.md`)
   - `node book/ruler/test.mjs` (fast self-test)
@@ -561,6 +563,6 @@ today's Bestiary; the refit is Health ×1.10, damage ×1.38 for a third; an Elit
 
 ## The benchmark PC turn (2026-11-25)
 
-`node book/ruler/benchmark.mjs [AD] [WD]`: what each level 1 pregen's turn deals on paper against a creature with those Defenses (default 13 13), by exact dice math on the current cards; no map, no movement, not the SIM. It is decision 4 of `book/bestiary-design.md`: what a monster's Health is counted against. Re-run it (and update the record) when a level 1 class card, the Basic Attack or a designed weapon changes.
+`node archive/ruler-old/legacy-2026-11/benchmark.mjs [AD] [WD]` (archived 2026-12-01; its pregens' Health 29 to 35 and Rally Point of Health ÷ 4 are from before the Health rework, its damage side still matches): what each level 1 pregen's turn deals on paper against a creature with those Defenses (default 13 13), by exact dice math on the current cards; no map, no movement, not the SIM. It is decision 4 of `book/bestiary-design.md`: what a monster's Health is counted against. Re-run it (and update the record) when a level 1 class card, the Basic Attack or a designed weapon changes.
 
-`node book/ruler/fight-identity.mjs [benchmark turn] [cost]`: a turn-by-turn count (not a simulation of the game: no map, no cards) of the round a fight ends in and the enemy turns that happen, for the Bestiary's decisions 13 and 14: an enemy's damage a turn = the fight's cost ÷ those turns.
+`node archive/ruler-old/legacy-2026-11/fight-identity.mjs [benchmark turn] [cost]` (archived): a turn-by-turn count (not a simulation of the game: no map, no cards) of the round a fight ends in and the enemy turns that happen, for the Bestiary's decisions 13 and 14: an enemy's damage a turn = the fight's cost ÷ those turns.
