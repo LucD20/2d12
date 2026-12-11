@@ -1,0 +1,8 @@
+# The `when` picker: Lucas's answers (2026-12-11)
+
+1. "or" / "except" stay behind a click on a chip ("Behind a click").
+2. One "+ Add condition" per rule ("Per rule is enough").
+3. The grey fact hints always show ("Always show").
+4. The "Not offered on this rule" footer stays ("Footer").
+5. Draw the full list for a `rolls` rule too ("Yes").
+6. The Action-name picker can't list every Action: "there will be hundreds if not thousands of them". Redrawn as search-first (see state 5).
