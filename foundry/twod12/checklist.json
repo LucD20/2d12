@@ -210,6 +210,14 @@
    "name": "Windows",
    "items": [
     {
+     "id": "probe-p",
+     "v": "v0.0.745",
+     "title": "Probe P: does saving an Ends or Zone object replace it or merge it?",
+     "do": "In a scene, with **Kaela (level 1)** in the world, as GM open the console (F12) and paste this, then Enter: `(async () => { const out = [], full = { time: { on: true, mode: \"eot\" }, leave: { on: true } }, cut = { time: { on: true, mode: \"eot\" } }; const OP = foundry.data.operators ?? {}; const WAYS = { \"1 forced replacement (==key)\": p => { const i = p.lastIndexOf(\".\"); return { [`${p.slice(0, i)}.==${p.slice(i + 1)}`]: cut }; }, \"1b ForcedReplacement operator\": p => ({ [p]: OP.ForcedReplacement.create(cut) }), \"2 deletion key (-=leave)\": p => ({ [p]: cut, [`${p}.-=leave`]: null }), \"2b ForcedDeletion operator\": p => ({ [p]: cut, [`${p}.leave`]: OP.ForcedDeletion.create() }), \"0 plain update\": p => ({ [p]: cut }) }; const kaela = game.actors.find(a => a.name.startsWith(\"Kaela\")); const MAKE = { \"Effect item (system.ends)\": [() => Item.create({ name: \"Probe P\", type: \"effect\", system: { ends: full } }), \"system.ends\"], \"applied Effect on Kaela (flags.twod12.ends)\": [async () => (await kaela.createEmbeddedDocuments(\"ActiveEffect\", [{ name: \"Probe P\", flags: { twod12: { ends: full } } }]))[0], \"flags.twod12.ends\"], \"placed Zone (flags.twod12.zone)\": [async () => (await canvas.scene.createEmbeddedDocuments(\"Region\", [{ name: \"Probe P\", shapes: [{ type: \"rectangle\", x: 0, y: 0, width: 200, height: 200 }], flags: { twod12: { zone: full } } }]))[0], \"flags.twod12.zone\"] }; for (const [what, [make, path]] of Object.entries(MAKE)) for (const [way, upd] of Object.entries(WAYS)) { let d = null; try { d = await make(); await d.update(upd(path)); const v = foundry.utils.getProperty(d._source, path); out.push(`${what} | way ${way}: ${v?.leave ? \"MERGED (leave kept)\" : \"REPLACED (leave gone)\"}${v?.time?.on ? \"\" : \" (time lost!)\"}`); } catch (e) { out.push(`${what} | way ${way}: ERROR ${e.message}`); } try { await d?.delete(); } catch (e) {} } console.log(`PROBE P (${game.release.version})\\n${out.join(\"\\n\")}`); })();`",
+     "expect": "It prints \"PROBE P\" and 15 lines (an Effect item, an applied Effect on Kaela, a placed Zone; each by five ways) and leaves no \"Probe P\" behind. Paste the lines in your report (they decide how the redesign's breaking version saves Ends and Zones, final-spec.md 2.9). \"0 plain update\" should say MERGED (today's problem); a way that says REPLACED with no \"time lost\" is the one to use.",
+     "rev": 1
+    },
+    {
      "id": "sparse-edit",
      "v": "v0.0.738",
      "title": "An Effect edited in its sheet saves and reopens",
