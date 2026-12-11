@@ -30,7 +30,7 @@ check("every rule reads back the same", !notBack.length, notBack);
 check("no rule is kept whole", !whole.length, whole);
 check("every Ends reads back the same", !endsBad.length, endsBad);
 check("every Lifecycle reads back the same", !lcBad.length, lcBad);
-console.log(`rules, Ends and Lifecycle bytes: ${before} -> ${after} (${Math.round(100 * after / before)}%)`);
+console.log(`rules, Ends and Lifecycle bytes: about ${Math.round(before / 1000)}k -> ${Math.round(after / 1000)}k (${Math.round(100 * after / before)}%)`);
 
 console.log("--- the shapes");
 const prone = C.docs.find(d => d.name === "Prone");
