@@ -10,20 +10,24 @@
    "foundry": {
     "img": "icons/svg/target.svg",
     "automation": "silver",
-    "settings": [
+    "rules": [
      {
-      "type": "ignore",
-      "ignoreRule": "engagedTarget",
-      "all": [
-       "projectile"
-      ],
-      "any": [],
-      "none": []
+      "kind": "act",
+      "filter": {
+       "all": [
+        "projectile"
+       ]
+      },
+      "ign": {
+       "on": true,
+       "engagedTarget": true
+      }
      },
      {
-      "type": "mastery",
-      "mstTrait": "projectile",
-      "mstValue": 3
+      "kind": "modact",
+      "mode": "mastery",
+      "mprop": "projectile",
+      "mval": 3
      }
     ]
    },
@@ -54,10 +58,12 @@
    "foundry": {
     "img": "icons/svg/blood.svg",
     "automation": "gold",
-    "settings": [
+    "rules": [
      {
-      "type": "eschook",
-      "hookWhen": "markDown"
+      "kind": "moment",
+      "trigger": "markDown",
+      "do": "escalation",
+      "range": 5
      }
     ],
     "_note": "Pack R-Foundry 1 (v0.0.243): the Escalation hook setting; the system raises the Escalation and says so in the chat."
@@ -542,11 +548,15 @@
     "img": "icons/svg/target.svg",
     "level": 1,
     "automation": "gold",
-    "settings": [
+    "rules": [
      {
-      "type": "turnstart",
-      "fxUuid": "{{fx:Killer's Focus}}",
-      "minEscalation": 1
+      "kind": "grant",
+      "item": "{{fx:Killer's Focus}}",
+      "itemType": "effect",
+      "when": "turn",
+      "gate": {
+       "minEsc": 1
+      }
      }
     ],
     "folder": "Archer"
@@ -753,52 +763,68 @@
     "folder": "Archer",
     "automation": "diamond",
     "marksTarget": true,
-    "settings": [
+    "rules": [
      {
-      "type": "boonbane",
-      "boons": 1,
-      "banes": 0,
-      "all": [
-       "projectile",
-       "strike"
-      ],
-      "any": [],
-      "none": [],
-      "vsMarked": true
+      "kind": "act",
+      "filter": {
+       "all": [
+        "projectile",
+        "strike"
+       ]
+      },
+      "vs": "marked",
+      "bb": {
+       "on": true,
+       "boons": 1
+      }
      },
      {
-      "type": "bonusdamage",
-      "dmg": "[Mod]",
-      "dmgPool": "B",
-      "dmgSub": "W",
-      "tiers": [
-       "t1"
-      ],
-      "text": "",
-      "fxUuid": "",
-      "all": [
-       "projectile",
-       "strike"
-      ],
-      "any": [],
-      "none": [],
-      "vsMarked": true
+      "kind": "act",
+      "filter": {
+       "all": [
+        "projectile",
+        "strike"
+       ]
+      },
+      "vs": "marked",
+      "dmg": {
+       "on": true,
+       "list": [
+        {
+         "dice": "[Mod]",
+         "pool": "B",
+         "sub": "W",
+         "tiers": [
+          1
+         ],
+         "fx": "",
+         "fxName": "",
+         "text": ""
+        }
+       ]
+      }
      },
      {
-      "type": "message",
-      "msgWhen": "encounter",
-      "text": "choose a creature to mark. Target it and use your marking Action:",
-      "msgAction": "Mark Quarry",
-      "msgAp": 0,
-      "msgTo": "owners"
+      "kind": "grant",
+      "itemName": "Mark Quarry",
+      "itemType": "action",
+      "when": "enc",
+      "amode": "uses",
+      "msg": {
+       "on": true,
+       "text": "choose a creature to mark. Target it and use your marking Action:"
+      }
      },
      {
-      "type": "message",
-      "msgWhen": "markDown",
-      "text": "your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:",
-      "msgAction": "Mark Quarry",
-      "msgAp": 0,
-      "msgTo": "owners"
+      "kind": "grant",
+      "itemName": "Mark Quarry",
+      "itemType": "action",
+      "when": "markDown",
+      "amode": "uses",
+      "msg": {
+       "on": true,
+       "text": "your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:"
+      }
      }
     ],
     "automationNote": "marking (the crosshair on the token), the Boon against the mark and the Tier 1 damage (this Action's own rules, on its sheet: While you have this Action), the reminders at the start of an encounter and when the mark goes Down; the choice of the creature by hand."

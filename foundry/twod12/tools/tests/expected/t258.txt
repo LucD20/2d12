@@ -22,7 +22,7 @@ dropped: none
 weapons point to them: Arming Sword: Seizing Cut | Longsword: Thwart Cut | Hunting Bow: Wounding Shot | Recurve Bow: Circling Shot
 Pressed: effect | valued true | [{"kind":"act","banes":1,"all":["strike"],"byValue":true,"name":"pressure"}]
 a hand free: true true false
-square not left: true false | stateNow keeps it: {"key":"k","moved":false,"left":false,"last":"","altUsed":false}
+square not left: true false | stateNow keeps it: {"key":"k","moved":false,"left":false}
 links unwrapped: true true true
 Shifting Aim's Starting Mastery: [["projectile",5]]
 Aveline carries: Longsword, Fists

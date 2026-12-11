@@ -11,11 +11,11 @@ globalThis.game = { settings: { get: () => true }, user: { id: "u", isActiveGM: 
 globalThis.fromUuidSync = u => globalThis.__docs?.[u];
 // 1. speed mods
 const sm = await import(ROOTURL + "module/speedmods.mjs");
-const eff = (mods, disabled = false) => ({ disabled, getFlag: () => mods });
-console.log("Hindered floor(speed/2) on 5:", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "floor(speed/2)" }])] }, 5), "| on 1:", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "floor(speed/2)" }])] }, 1), "| add 2:", sm.applySpeedMods({ effects: [eff([{ mode: "add", formula: "2" }])] }, 5), "| Hindered and +2 (halved last, v0.0.431):", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "floor(speed/2)" }]), eff([{ mode: "add", formula: "2" }])] }, 5), "| disabled:", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "0" }], true)] }, 5), "| bad formula:", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "hack()" }])] }, 5), "| -10 add:", sm.applySpeedMods({ effects: [eff([{ mode: "add", formula: "-10" }])] }, 5));
+const eff = (mods, disabled = false) => { const rules = mods.map(m => ({ kind: "value", stat: "speed", ...m })); return { disabled, getFlag: (s, k) => (k === "rules" ? rules : undefined) }; };
+console.log("Hindered floor(speed/2) on 5:", sm.applySpeedMods({ effects: [eff([{ mode: "set", val: "floor(speed/2)" }])] }, 5), "| on 1:", sm.applySpeedMods({ effects: [eff([{ mode: "set", val: "floor(speed/2)" }])] }, 1), "| add 2:", sm.applySpeedMods({ effects: [eff([{ mode: "inc", val: "2" }])] }, 5), "| Hindered and +2 (halved last, v0.0.431):", sm.applySpeedMods({ effects: [eff([{ mode: "set", val: "floor(speed/2)" }]), eff([{ mode: "inc", val: "2" }])] }, 5), "| disabled:", sm.applySpeedMods({ effects: [eff([{ mode: "set", val: "0" }], true)] }, 5), "| bad formula:", sm.applySpeedMods({ effects: [eff([{ mode: "set", val: "hack()" }])] }, 5), "| -10 add:", sm.applySpeedMods({ effects: [eff([{ mode: "inc", val: "-10" }])] }, 5));
 // 2. effects on the target (Prone)
 const ef = await import(ROOTURL + "module/effects.mjs");
-const proneFlags = { modifiers: [{ against: true, boons: 1, banes: 0, all: [], any: ["melee"], none: [] }, { against: true, boons: 0, banes: 1, all: [], any: ["ranged"], none: [] }, { against: false, boons: 0, banes: 1, all: [], any: [], none: [] }] };
+const proneFlags = { rules: [{ kind: "act", dir: "against", filter: { any: ["melee"] }, bb: { on: true, boons: 1 } }, { kind: "act", dir: "against", filter: { any: ["ranged"] }, bb: { on: true, banes: 1 } }, { kind: "act", bb: { on: true, banes: 1 } }] };
 const mkEffects = list => { const l = list; l.get = id => l.find(e => e.id === id); return l; };
 const target = { uuid: "Actor.t", name: "Orc", effects: mkEffects([{ id: "e9", name: "Effect: Prone", getFlag: (s, k) => proneFlags[k] }]) };
 globalThis.__docs = { "Actor.t": target };

@@ -20,7 +20,7 @@ for (const h of heads) {
   if (!t) { console.log(`  ${h.name}: MISSING`); continue; }
   const s = t.system, ok = s.group === h.group && (s.level ?? 1) === h.level;
   const pre = (s.prereqs ?? []).map(p => `${p.kind}:${p.name || p.value}`).join(s.prereqMode === "any" ? " or " : ", ");
-  console.log(`  ${h.name.padEnd(18)} ${ok ? "ok" : `WRONG (${s.group} ${s.level})`} ${h.group} ${h.level}${pre ? ` | needs ${pre}` : ""}${s.theme ? ` | ${s.theme}` : ""}${(s.actions ?? []).length ? ` | grants ${names(s.actions)}` : ""}${(s.settings ?? []).length ? ` | settings ${s.settings.map(x => x.type).join(", ")}` : ""}`);
+  console.log(`  ${h.name.padEnd(18)} ${ok ? "ok" : `WRONG (${s.group} ${s.level})`} ${h.group} ${h.level}${pre ? ` | needs ${pre}` : ""}${s.theme ? ` | ${s.theme}` : ""}${(s.actions ?? []).length ? ` | grants ${names(s.actions)}` : ""}${(s.rules ?? []).length ? ` | rules ${s.rules.map(x => x.kind).join(", ")}` : ""}`);
 }
 console.log("no Talent Action offered twice (an Action's category is not \"Talent...\"):", !C.allDocs.some(d => d.type === "action" && /^talent/i.test(d.system.category ?? "")));
 const leg = C.allDocs.find(d => d.type === "action" && d.name === "Leg Sweep");

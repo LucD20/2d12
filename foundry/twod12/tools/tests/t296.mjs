@@ -12,7 +12,6 @@ const IN = await import(ROOTURL + "module/inline.mjs");
 const SL = await import(ROOTURL + "module/statelines.mjs");
 const CR = await import(ROOTURL + "module/critical.mjs");
 const AU = await import(ROOTURL + "module/automation.mjs");
-const FR = await import(ROOTURL + "module/fxrules.mjs");
 const EF = await import(ROOTURL + "module/effects.mjs");
 const MV = await import(ROOTURL + "module/move.mjs");
 const CF = await import(ROOTURL + "module/config.mjs");
@@ -54,20 +53,10 @@ console.log("lower:", [1, 2, 3].map(n => AU.adjustCover(mkCov(n), { lower: 1 }).
   "| higher:", [0, 1, 2, 3].map(n => AU.adjustCover(mkCov(n), { higher: 1 }).banes).join("/"),
   "| both on Med:", AU.adjustCover(mkCov(2), { lower: 1, higher: 1 }).banes);
 
-console.log("--- 6. fxrules migrate/compile for coverLower, coverHigher, daunted, rangeAll");
-const mig = FR.migrate({ settings: [
-  { type: "ignore", ignoreRule: "rangeBane", rangeAll: true, all: ["ranged", "strike"] },
-  { type: "ignore", ignoreRule: "coverLower", all: ["ranged", "strike"] },
-  { type: "ignore", ignoreRule: "coverHigher", all: [] },
-  { type: "ignore", ignoreRule: "daunted", all: [] }
-] });
-const cmp = FR.compile(mig.rules, mig.ends);
-console.log("round-trip ignoreRules:", cmp.settings.map(s => `${s.ignoreRule}${s.rangeAll ? ":all" : ""}`).join(", "));
-
 console.log("--- 7. Courage ignores Daunted modifier + Thwart Cut stillThreatens + Seizing Cut grabbed hand");
 const mkFx = (id, name, statuses, flags) => ({ id, name, disabled: false, statuses: new Set(statuses), getFlag: (_f, k) => flags[k] });
-const dauntFx = mkFx("e1", "Daunted (Grave Wisp)", ["daunted"], { modifiers: [{ against: false, boons: 0, banes: 1, bb: "pressure", all: [], any: [], none: [] }] });
-const courageFx = mkFx("e2", "Courage (ignore Daunted)", [], { ignores: [{ rule: "daunted", all: [], any: [], none: [] }] });
+const dauntFx = mkFx("e1", "Daunted (Grave Wisp)", ["daunted"], { rules: [{ kind: "act", bb: { on: true, banes: 1, name: "pressure" } }] });
+const courageFx = mkFx("e2", "Courage (ignore Daunted)", [], { rules: [{ kind: "act", ign: { on: true, daunted: true, ignoreCond: ["daunted"] } }] });
 const pcNoCourage = { uuid: "Actor.a", effects: [dauntFx], itemTypes: { weapon: [] }, system: {} };
 const pcWithCourage = { uuid: "Actor.a", effects: [dauntFx, courageFx], itemTypes: { weapon: [] }, system: {} };
 console.log("Daunted banes without/with Courage:", EF.modifierList(pcNoCourage, new Set(["strike"])).length, "/", EF.modifierList(pcWithCourage, new Set(["strike"])).length);

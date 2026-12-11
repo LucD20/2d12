@@ -67,8 +67,8 @@ console.log("the old card shows counts, not dice:", !html.includes("die d3"), ht
 console.log("--- the sources' names (effects.mjs resolveModifiers)");
 const ef = await import(ROOTURL + "module/effects.mjs");
 const mkEffects = list => { list.get = id => list.find(e => e.id === id); return list; };
-const proneOld = { modifiers: [{ against: true, boons: 1, banes: 0, all: [], any: ["melee"], none: [] }] };   // an applied Prone from before v0.0.301 (no name)
-const fxFlags = { modifiers: [{ against: false, boons: 0, banes: 3, bb: "pressure", all: [], any: [], none: [] }, { against: false, boons: 1, banes: 0, all: [], any: [], none: [] }] };
+const proneOld = { rules: [{ kind: "act", dir: "against", filter: { any: ["melee"] }, bb: { on: true, boons: 1 } }] };   // an applied Prone with no name on its Boon
+const fxFlags = { rules: [{ kind: "act", bb: { on: true, banes: 3, name: "pressure" } }, { kind: "act", bb: { on: true, boons: 1 } }] };
 const target = { uuid: "Actor.t", name: "Orc", effects: mkEffects([{ id: "p", name: "Prone", statuses: new Set(["prone"]), getFlag: (s, k) => proneOld[k] }]) };
 const me = { uuid: "Actor.me", name: "Kai", effects: mkEffects([{ id: "z", name: "Effect: Zone", getFlag: (s, k) => fxFlags[k] }]), itemTypes: {} };
 globalThis.fromUuidSync = u => (u === "Actor.t" ? target : null);
@@ -112,7 +112,7 @@ console.log("Prone's are Field in the compendium:", cont.includes('rAgainst(1, 0
 const I = await import(ROOTURL + "module/inline.mjs");
 console.log("@Boon[-1|traits:strike|bb:pressure]:", JSON.stringify(I.parseInline("Boon", "-1|traits:strike|bb:pressure")).match(/"n":-1|"bb":"pressure"/g)?.join(" "));
 const RQ = await import(ROOTURL + "module/rulequery.mjs");
-const rqRules = RQ.itemRules({ settings: [{ type: "boonbane", boons: 0, banes: 1, bbName: "pressure", all: [], any: [], none: [], from: [] }] });
+const rqRules = RQ.itemRules({ rules: [{kind: "act", bb: {on: true, banes: 1, name: "pressure"}}] });
 console.log("an Effect's rule keeps its name on the creature:", rqRules[0].bb.name);
 
 console.log("--- v0.0.302 (Lucas tested v0.0.301: \"Flank is not showing up at all\"): why there is no Flanking, and the Show flanking overlay's model");

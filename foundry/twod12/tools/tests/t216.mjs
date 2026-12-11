@@ -42,10 +42,9 @@ const smite = asItem(load("actions/smite.action.json")), wor = asItem(load("acti
 // v0.0.407: Opportunity Attack is no longer a Basic Action (set aside): its card, built as a Basic Action would be
 const OAD = (await import("./oa-card.mjs")).OA;
 const oa = asItem({ _id: "oa", name: OAD.name, type: "action", flags: { twod12: { basic: "opportunityAttack" } }, system: { ...OAD, category: "Basic Action", level: 0 } });
-const blank = { attrs: [], all: [], any: [], none: [], from: [], tiers: [] };
 const fx = (name, flags) => ({ id: name, name, disabled: false, statuses: new Set(), flags: { twod12: flags }, getFlag: (s, k) => flags[k] });
 const actor = { id: "pal", uuid: "Actor.pal", name: "Paladin", type: "character", items: { get: () => null }, itemTypes: { weapon: [], feature: [], talent: [], action: [] }, statuses: new Set(), getFlag: () => undefined,
-  effects: [fx("Frightened", { modifiers: [{ ...blank, boons: 0, banes: 1 }] }), fx("Radiant Zeal", { bonuses: [{ ...blank, all: ["strike"], dmg: "1d6", dmgPool: "M", dmgSub: "Ho", tiers: ["t1", "t2", "t3"] }] })],
+  effects: [fx("Frightened", { rules: [{ kind: "act", bb: { on: true, banes: 1 } }] }), fx("Radiant Zeal", { rules: [{ kind: "act", filter: { all: ["strike"] }, dmg: { on: true, list: [{ dice: "1d6", pool: "M", sub: "Ho", tiers: [1, 2, 3] }] } }] })],
   system: { attributes: { body: 2, mind: 1, appeal: 1, instinct: 0 }, weaponAttribute: "body", weaponMod: 2, powerAttribute: "mind", powerMod: 2, signatureAttribute: "body", signatureMod: 2, signatureFrom: "weapon", escalation: 1 } };
 cbt.actor = actor;
 

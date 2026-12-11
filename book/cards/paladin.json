@@ -10,12 +10,14 @@
    "foundry": {
     "img": "icons/svg/angel.svg",
     "automation": "gold",
-    "settings": [
+    "rules": [
      {
-      "type": "ondamage",
-      "trigSub": "Ho",
-      "trigTag": "Profane",
-      "fxUuid": "{{fx:Divine Power (1 Bane)}}"
+      "kind": "grant",
+      "item": "{{fx:Divine Power (1 Bane)}}",
+      "itemType": "effect",
+      "when": "damage",
+      "sub": "Ho",
+      "tag": "Profane"
      }
     ]
    }
@@ -30,11 +32,12 @@
    "foundry": {
     "img": "icons/svg/fire.svg",
     "automation": "gold",
-    "settings": [
+    "rules": [
      {
-      "type": "eschook",
-      "hookWhen": "allyState",
-      "hookRange": 5
+      "kind": "moment",
+      "trigger": "allyState",
+      "do": "escalation",
+      "range": 5
      }
     ],
     "_note": "Pack R-Foundry 1 (v0.0.243): the Escalation hook setting; the system raises the Escalation and says so in the chat."
@@ -538,11 +541,15 @@
     "img": "icons/svg/sun.svg",
     "level": 1,
     "automation": "gold",
-    "settings": [
+    "rules": [
      {
-      "type": "turnstart",
-      "fxUuid": "{{fx:Radiant Zeal}}",
-      "minEscalation": 1
+      "kind": "grant",
+      "item": "{{fx:Radiant Zeal}}",
+      "itemType": "effect",
+      "when": "turn",
+      "gate": {
+       "minEsc": 1
+      }
      }
     ]
    },
@@ -579,12 +586,15 @@
     "level": 1,
     "automation": "gold",
     "escalationPassive": true,
-    "settings": [
+    "rules": [
      {
-      "type": "rally",
-      "rallyBonus": "power + 2",
+      "kind": "value",
+      "stat": "rally",
+      "rally": "power + 2",
       "rallyRange": 5,
-      "minEscalation": 1
+      "gate": {
+       "minEsc": 1
+      }
      }
     ]
    },

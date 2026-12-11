@@ -561,7 +561,7 @@ async function postNobody(plain, blocked) {
 /**
  * A moment comes: the message with its rows (or the note), and, once every row is answered or skipped, the stack resolved.
  * ev.base: the triggering Action's slab ({ kind: "strike" | "damage" | "down" | "landed" | "against" | "move" | "stand", label, face, target, held, dealt, squares, path, start }).
- * Resolves to { id, used: [{ moment, actorUuid, itemId, ok, half }], never } when the stack is done (an Interrupt's caller waits for it; a Trigger's doesn't).
+ * Resolves to { id, used: [{ moment, actorUuid, itemId, ok }], never } when the stack is done (an Interrupt's caller waits for it; a Trigger's doesn't).
  */
 export async function openMoment(ev) {
   if (!globalThis.canvas?.ready || !globalThis.game?.users) return { used: [] };
@@ -770,7 +770,7 @@ async function resolveStack(L) {
       if (st.hold && !landsAnyway(st)) st.base.never = true;
       let res = { ok: false }; try { res = who === game.user.id ? await runHere({ ...data, spend: true }) : await runRemote(who, { ...data, spend: true }); } catch (e) { console.warn("twod12 | Reaction", e); }
       r.result = "spent"; r.out = { spent: true, paid: !!res.ok };
-      used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: false, half: null, spent: true });
+      used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: false, spent: true });
       continue;
     }
     r.result = "run"; st.at = r.i; await redraw(L);
@@ -790,8 +790,8 @@ async function resolveStack(L) {
     r.result = res.skipped ? "skipped" : res.ok ? "done" : "failed";
     // v0.0.275: what it did, for the resolved message (the tier its roll card shows, a creature it took Down); nothing guessed
     const tgt = actorOf(docSync(r.targetUuid));
-    r.out = { tier: Number(res.tier) || 0, crit: !!res.crit, down: r.role === "attack" && isDown(tgt), half: !!res.half };
-    used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: !!res.ok, half: res.half ?? null });
+    r.out = { tier: Number(res.tier) || 0, crit: !!res.crit, down: r.role === "attack" && isDown(tgt) };
+    used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: !!res.ok });
   }
   if (st.hold && st.base?.face?.actorUuid && sourceDown(st) && !landsAnyway(st)) st.base.never = true;
   st.resolving = false; st.done = true; st.resolvedAt = Date.now(); st.at = -1;
@@ -951,11 +951,12 @@ export function linkedUseTag(item) {
   const first = /@(\w+)\[([^\]]*)\]/.exec(text);
   return first && first[1] === "Use" ? first[2] : "";
 }
+/** v0.0.272 (pack RX): on, while a Reaction runs for a held damage (runHere): an Action it uses that waits for that damage says so (actions.mjs). */
+export const heldRun = { on: false };
 /** On the owner's client: the Reaction is used as its card is, against the triggering creature; a Reaction whose card brings granted uses
- *  makes its first one at once (the Weapon Attack), so what it does to the held damage (a Tier 3's half) is known before it lands.
+ *  makes its first one at once (the Weapon Attack), before the held damage lands.
  *  v0.0.275: data.spend: only its AP is paid (the triggering creature dropped first); the tier of its roll is sent back. */
 export async function runHere(data) {
-  const H = await import("./halfhint.mjs");
   const actor = actorOf(await fromUuid(data.actorUuid)), item = actor?.items?.get(data.itemId), tdoc = await fromUuid(data.targetUuid);
   if (!actor || !item) return { ok: false };
   if (data.spend) {
@@ -976,8 +977,8 @@ export async function runHere(data) {
   const tok = selfRx ? null : (tdoc?.object ?? tokenOf(actorOf(tdoc)));
   if (tok) tok.setTarget(true, { user: game.user, releaseOthers: true, groupSelection: false });
   else if (selfRx) { try { for (const t of [...(game.user.targets ?? [])]) t.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: false }); } catch (e) { /* no map */ } }
-  const t0 = Date.now(), before = new Set((game.messages?.contents ?? []).slice(-30).map(m => m.id));
-  H.halfCtx.held = true;
+  const before = new Set((game.messages?.contents ?? []).slice(-30).map(m => m.id));
+  heldRun.on = true;
   let ok = false;
   try {
     const { useAction } = await import("./actions.mjs");
@@ -1005,13 +1006,12 @@ export async function runHere(data) {
         }
       }
     }
-  } finally { H.halfCtx.held = false; }
-  const half = H.halfCtx.last && H.halfCtx.last.at >= t0 ? { ...H.halfCtx.last } : null;
+  } finally { heldRun.on = false; }
   const fresh = (game.messages?.contents ?? []).slice(-12).filter(m => !before.has(m.id));
   // v0.0.281 (Lucas: two Opportunity Attacks read "not used"): its card was posted, so it was used, whatever useAction returned
   if (!ok && fresh.some(m => (m.getFlag?.(F, "action") ?? m.flags?.[F]?.action)?.actorUuid === actor.uuid)) ok = true;
   const { tier, crit } = tierFromCards(fresh, actor.uuid, tdoc?.uuid ?? "");
-  return { ok, half, tier, crit };
+  return { ok, tier, crit };
 }
 /** The socket (damage.mjs routes the rx messages here). */
 export async function onSocket(data) {
@@ -1019,8 +1019,8 @@ export async function onSocket(data) {
   if (data.type === "rxBackMark") return markBack(data.msgId, data.resume ?? null);
   if (data.type === "rxKid") return noteKid(data.id, data.row, data.kid ?? {});   // v0.0.638: a child moment opened or resolved
   if (data.type === "rxMarkDown") { const m = actorOf(await fromUuid(data.markerUuid)), f = actorOf(await fromUuid(data.fallenUuid)); if (m && f) await markedDownMoment(m, f, { here: true }); return; }
-  if (data.type === "rxRun") { let res = { ok: false }; try { res = await runHere(data.data); } catch (e) { console.warn("twod12 | Reaction", e); } game.socket.emit(SOCKET, { type: "rxRunDone", userId: data.from, reqId: data.reqId, ok: res.ok, half: res.half, tier: res.tier ?? 0, crit: !!res.crit }); return; }
-  if (data.type === "rxRunDone") { const r = pendingRuns.get(data.reqId); if (r) { pendingRuns.delete(data.reqId); r({ ok: !!data.ok, half: data.half ?? null, tier: Number(data.tier) || 0, crit: !!data.crit }); } }
+  if (data.type === "rxRun") { let res = { ok: false }; try { res = await runHere(data.data); } catch (e) { console.warn("twod12 | Reaction", e); } game.socket.emit(SOCKET, { type: "rxRunDone", userId: data.from, reqId: data.reqId, ok: res.ok, tier: res.tier ?? 0, crit: !!res.crit }); return; }
+  if (data.type === "rxRunDone") { const r = pendingRuns.get(data.reqId); if (r) { pendingRuns.delete(data.reqId); r({ ok: !!data.ok, tier: Number(data.tier) || 0, crit: !!data.crit }); } }
 }
 /** Sends a choice to the client that holds the moment (or answers it here). */
 function send(st, choice, row = -1, extra = {}) {
@@ -1292,7 +1292,7 @@ async function sourceOf(from) {
 export const protectionOf = actor => { const s = actor?.system ?? {}; return (Number(s.reduceNext) || 0) + (Number(s.guard) || 0); };
 /**
  * The damage is about to land (applyToActor): "a Strike would damage an ally" (a Strike's damage card) and "an ally takes damage" (when some of
- * it would reach the Health: the Guard and a reduction are counted). The Interrupts hold it; the answer may halve it (a Tier 3's half).
+ * it would reach the Health: the Guard and a reduction are counted). The Interrupts hold it; the answer may halve it (momentSplit "halve").
  * from: { uuid (the creature dealing it), strike }. Resolves to { half, halfBy, id, gained (what the Reactions added to the protection), never }.
  */
 export async function damageMoment(actor, a, from, reaches, { shared = false } = {}) {
@@ -1303,7 +1303,6 @@ export async function damageMoment(actor, a, from, reaches, { shared = false } =
   const plain = source ? `<b>${nameOf(source)}</b>'s ${from?.strike ? "Strike" : "damage"} would damage <b>${nameOf(subject)}</b>` : `<b>${nameOf(subject)}</b> would take damage`;
   const base = { kind: from?.strike ? "strike" : "damage", label: from?.strike ? "Strike" : "Damage", face: faceOf(source ?? subject), target: faceOf(subject), held: bTotal(a) };
   const res = await openMoment({ kinds, subjects: [subject], source, only: "interrupt", hold: true, plain, lead: plain, base });
-  const half = (res.used ?? []).find(u => u.ok && u.half && (!source || !u.half.targetUuid || [source.actor.uuid, source.token?.document?.uuid].includes(u.half.targetUuid)));
   // pack TALENTS-PT: a Reaction used whose setting momentSplit is "half" (Bear the Blow) splits the held damage with its user (share.mjs)
   // v0.0.535 (Shield of Faith: "The target takes half of that damage"): momentSplit "halve": the held damage is halved, rounded up (damage.mjs halveHeld,
   // before the reductions and the Guard; the Resistance is already counted in it)
@@ -1313,7 +1312,7 @@ export async function damageMoment(actor, a, from, reaches, { shared = false } =
     if (it?.system?.momentSplit === "halve" && !halveBy) halveBy = it.name;
     if (it?.system?.momentSplit === "half" && !split) split = { actorUuid: u.actorUuid, by: it.name, mode: "half" };
   }
-  return { half: !!half || !!halveBy, halfBy: halveBy || (half?.half?.source ?? ""), id: res.id ?? "", gained: res.id ? Math.max(0, protectionOf(actor) - before) : 0, never: !!res.never, split };
+  return { half: !!halveBy, halfBy: halveBy, id: res.id ?? "", gained: res.id ? Math.max(0, protectionOf(actor) - before) : 0, never: !!res.never, split };
 }
 /** The damage would take the creature to its Pool: the "would go Down" Interrupts. Resolves to { saved (one was used: the damage stops 1 under the Pool), id, never }. */
 export async function downMoment(actor, a, from) {

@@ -51,7 +51,6 @@ const sb = byName("Sworn Blade", "feature"), sd = byName("Steady Draw", "feature
 const dr = byName("Drifting", "feature"), co = byName("Cornered", "feature"), sa = byName("Shifting Aim", "feature"), kw = byName("Kindled Wrath", "feature"), tk = byName("Thrill of the Kill", "feature");
 console.log("effectiveAp Roving Judgment (Judge 1 AP -> 0):", HK.effectiveAp(mkActor([rv]), { system: { markKind: "judge" }, getFlag: () => "" }, { ap: 1 }),
   "| Lean and Loose (Leaning 1 AP -> 0):", HK.effectiveAp(mkActor([ll]), { system: {}, getFlag: () => "leaning" }, { ap: 1 }));
-console.log("reactionGuardRules Armor of Faith (divine / non-divine):", HK.reactionGuardRules(mkActor([af]), new Set(["divine"])).map(x => x.rule.formula).join(","), "/", HK.reactionGuardRules(mkActor([af]), new Set(["weapon"])).length);
 console.log("basicLineRules Sworn Blade + Steady Draw:", HK.basicLineRules(mkActor([sb, sd])).map(x => `${x.item.name}:${HK.lineState(x.rule)}:${HK.spendDeCount(x.rule)}`).join(", "));
 console.log("evadeBonus Fleet:", HK.evadeBonus(mkActor([fl])), "| isDrifting:", MV.isDrifting(mkActor([dr])), "| non-drifting:", MV.isDrifting(mkActor([])));
 console.log("stateBoonChips Cornered (bloodied Shove / healthy):", HK.stateBoonChips(mkActor([co], { bloodied: true }), { getFlag: () => "shove", system: { traits: new Set(["body"]) } }).map(c => `${c.name}+${c.boons}`).join(","), "/", HK.stateBoonChips(mkActor([co], { bloodied: false }), { getFlag: () => "shove", system: { traits: new Set(["body"]) } }).length);

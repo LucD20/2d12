@@ -7,7 +7,7 @@ globalThis.Hooks = { on() {}, once() {} }; globalThis.game = { settings: { get: 
 globalThis.ui = { notifications: { info: m => (globalThis.__info = m), warn: m => (globalThis.__warn = m) } };
 const T = (...t) => new Set(t);
 const cf = await import(ROOTURL + "module/config.mjs");
-const act = (name, category, flags = {}, extra = {}) => ({ id: name, name, type: "action", img: "i", uuid: `Compendium.x.${name}`, getFlag: (s, k) => flags[k], toObject: () => ({ name, type: "action", img: "i", system: { category, ...extra }, flags: {} }), system: { category, traits: T(), versions: [{ ap: 1 }], modifiers: [], frequency: "", ...extra } });
+const act = (name, category, flags = {}, extra = {}) => ({ id: name, name, type: "action", img: "i", uuid: `Compendium.x.${name}`, getFlag: (s, k) => flags[k], toObject: () => ({ name, type: "action", img: "i", system: { category, ...extra }, flags: {} }), system: { category, traits: T(), versions: [{ ap: 1 }], frequency: "", ...extra } });
 const aim = act("Aim", "Talent"), pummel = act("Pummel", "Brawler"), granted = act("Rimebrand", "Talent", { talentId: "t1" }), basic = act("Fists", "Basic Action", { basic: "fists" });
 console.log("isTalentAction:", [aim, pummel, granted, basic].map(i => `${i.name}=${cf.isTalentAction(i)}`).join(" "));
 // the sheet: slots and extras include Talent Actions
@@ -32,6 +32,6 @@ created = null; await handleDrop(pc, pummel, { slot: "dc:1" });
 console.log("a non-Talent Action keeps the old behavior (no slot):", JSON.stringify(created?.[0]?.flags?.twod12?.slot ?? null));
 // modifiers on a Talent Action are read too
 const { talentModsFor } = await import(ROOTURL + "module/actions.mjs");
-const oa = act("Opportunity Attack", "Talent", {}, { modifiers: [{ spec: "category:Weapon Technique", when: "always", critical: "You disrupt it.", effects: "" }] });
+const oa = act("Opportunity Attack", "Talent", {}, { rules: [{ kind: "modact", mode: "actionText", spec: "category:Weapon Technique", whenUse: "always", critical: "You disrupt it.", effects: "" }] });
 const tech = act("Reaping Sweep", "Weapon Technique");
 console.log("modifiers from a Talent Action:", talentModsFor({ itemTypes: { talent: [], action: [oa, tech] } }, tech).map(x => x.talent + ": " + x.critical).join(" | "));

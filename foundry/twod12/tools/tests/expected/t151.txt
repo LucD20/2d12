@@ -1,18 +1,18 @@
---- the cards carry settings (no code tests their names)
+--- the cards carry rules (no code tests their names)
 Font of Mercy   Each Rally Point heals power + 2 more, for this creature and its allies within 5 squares.
-Radiant Zeal    At the start of each of its turns: it gains an Effect.
-Killer's Focus  At the start of each of its turns: it gains an Effect.
+Radiant Zeal    At the start of each of its turns, it gains an Effect.
+Killer's Focus  At the start of each of its turns, it gains an Effect.
 Long Draw       Their Rolls with [Projectile] Actions: ignore one range Bane.
 Steady Nerves   Their Rolls with [Ranged] Actions: ignore the Engaged Bane.
 Sharpshooter    Their Rolls with [Projectile] Actions: ignore the Bane for a target Engaged with someone else. | Choose one weapon with the property Projectile: it starts at 3 Mastery.
-Marked Quarry   Their Rolls with [Projectile, Strike] Actions against the creature it marked: 1 Boon. | Their Rolls with [Projectile, Strike] Actions against the creature it marked: an extra [Mod] [V] damage (the same subtype as the weapon) on T1. | At the start of each encounter: posts “choose a creature to mark. Target it and use your marking Action:” to its owners and the GM. | At the start of each encounter, it can use Mark Quarry once for 0 AP. | When the creature it marked goes Down: posts “your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:” to its owners and the GM. | When the creature it marked goes Down, it can use Mark Quarry once for 0 AP.
+Marked Quarry   Their Rolls with [Projectile, Strike] Actions against the creature it marked: 1 Boon. | Their Rolls with [Projectile, Strike] Actions against the creature it marked: an extra [Mod] [V] damage (the same subtype as the weapon) on T1. | At the start of each encounter, it can use Mark Quarry once for 0 AP; posts “choose a creature to mark. Target it and use your marking Action:” to its owners and the GM. | When the creature it marked goes Down, it can use Mark Quarry once for 0 AP; posts “your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:” to its owners and the GM.
 Hunter's Focus  Their Rolls against the creature it marked: 1 Boon. | Their Rolls against the creature it marked: Empowered 1.
 no hasFeature(name) left: true | paladin.mjs gone: true | Mark Quarry marks by its box: true
 --- once per round (the engine; no compendium card uses it on its own bonus now)
 first: Test Focus +1d6 Pi [B] (once)
 used this turn-cycle: none | next round, before its turn: none | at its turn: Test Focus +1d6 Pi [B] (once)
 --- v0.0.187: Killer's Focus and Radiant Zeal give an Effect at the start of each turn, used up by the Action
-the Features: Killer's Focus: turnstart Escalation 1 | Escalation Passive true ; Radiant Zeal: turnstart Escalation 1 | Escalation Passive true
+the Features: Killer's Focus: grant when turn Escalation 1 | Escalation Passive true ; Radiant Zeal: grant when turn Escalation 1 | Escalation Passive true
 the Effects: Killer's Focus: ends after projectile + strike + weapon, works at Escalation 2 ; Radiant Zeal: ends after strike, works at Escalation 1
 its turn at Escalation 1: 1 Effect(s) [ "Killer's Focus" ]
 at Escalation 2: 1 | again next turn (replaced, not stacked): 1 [ "Killer's Focus" ] | from Escalation (ends with the encounter): true

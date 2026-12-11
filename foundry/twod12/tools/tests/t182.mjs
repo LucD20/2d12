@@ -32,10 +32,10 @@ await E.resetAfterCombat({ combatants: [{ actor: nari }, { actor: kai }] }); con
 console.log("--- the requirement: the Apex needs 3, nothing is spent");
 console.log(JSON.stringify([E.canPayEscalation(kai, 3), E.canPayEscalation(nari, 3).why, E.canPayEscalation({ name: "Goblin", type: "npc", system: {} }, 1).why]));
 console.log("--- the hook setting");
-const escRules = RQ.itemRules({ settings: [{ type: "eschook", hookWhen: "allyState", hookRange: 5, attrs: new Set(), all: new Set(), any: new Set(), none: new Set(), from: new Set(), tiers: new Set() }, { type: "eschook", hookWhen: "markDown", hookRange: 0, attrs: new Set(), all: new Set(), any: new Set(), none: new Set(), from: new Set(), tiers: new Set() }] });
+const escRules = RQ.itemRules({ rules: [{kind: "moment", trigger: "allyState", do: "escalation", range: 5}, {kind: "moment", trigger: "markDown", do: "escalation"}] });
 const escHooks = escRules.filter(r => r.kind === "moment" && r.do === "escalation").map(r => ({ when: r.trigger, range: r.range }));
 console.log("escHooks:", JSON.stringify(escHooks), "| sentences:", escRules.map(r => FX.plainText(FX.sentence(r))).join(" | "));
-const feat = { id: "f1", name: "Kindled Wrath", type: "feature", system: { settings: [{ type: "eschook", hookWhen: "allyState", hookRange: 5, minEscalation: 0, attrs: new Set(), all: new Set(), any: new Set(), none: new Set(), from: new Set(), tiers: new Set() }], description: "" }, getFlag: () => undefined, uuid: "Item.f1" };
+const feat = { id: "f1", name: "Kindled Wrath", type: "feature", system: { rules: [{kind: "moment", trigger: "allyState", do: "escalation", range: 5}], description: "" }, getFlag: () => undefined, uuid: "Item.f1" };
 const pal = pc("Drak", 1); pal.itemTypes = { feature: [feat], talent: [] };
 console.log("the hooks a creature has:", JSON.stringify(ST.escHooksOf(pal)));
 console.log("state changes:", JSON.stringify([ST.stateChanges({ bloodied: false, strained: false, down: false }, { bloodied: true, strained: false, down: false }), ST.stateChanges({ bloodied: true }, { bloodied: true, strained: true, down: true }), ST.stateChanges({ bloodied: true }, { bloodied: false })]));

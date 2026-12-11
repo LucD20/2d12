@@ -29,7 +29,7 @@ console.log(gen.convertEffects("Prone. Immobilized (EoT). Hindered (2 rounds). N
 const ef = await import(ROOTURL + "module/effects.mjs");
 const made = [];
 const actor = { documentName: "Actor", uuid: "Actor.a", name: "Orc", isOwner: true, effects: [], statuses: new Set(), items: [], getFlag() {}, createEmbeddedDocuments: async (t, d) => made.push(...d), deleteEmbeddedDocuments: async () => {}, toggleStatusEffect: async (id, o) => made.push({ status: id, ...o }) };
-const item = { type: "effect", name: "Effect: Immobilized", uuid: "Item.imm", img: "i.svg", system: { selfApplied: false, duration: { type: "", rounds: 1 }, settings: [{ type: "speed", speedMode: "override", speedFormula: "0", attrs: new Set(), all: new Set(), any: new Set(), none: new Set(), tiers: new Set() }], expireOn: new Set(), expireAll: false, description: "" }, toObject() { return { system: {} }; } };
+const item = { type: "effect", name: "Effect: Immobilized", uuid: "Item.imm", img: "i.svg", system: { selfApplied: false, rules: [{ kind: "value", stat: "speed", mode: "set", val: "0" }], ends: {}, description: "" }, toObject() { return { system: {} }; } };
 globalThis.__d = { "Item.imm": item, "Actor.a": actor }; game.items.push(item);
 const found = await ef.applyCondition("immobilized", [actor], { type: "eot" }, { actorUuid: "Actor.src" });
 const speedRules = (made[0]?.flags?.twod12?.rules ?? []).filter(r => r.kind === "value" && r.stat === "speed").map(r => ({ mode: r.mode, val: r.val }));

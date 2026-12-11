@@ -13,10 +13,10 @@ const { creatureDamageLines, dmgModsOf } = await import(ROOT + "module/ccdamage.
 const DL = await import(ROOT + "module/dmglines.mjs");
 const { itemRules } = await import(ROOT + "module/rulequery.mjs");
 
-const setting = (kind, sub, n) => ({ type: "resist", rwKind: kind, dmgSub: sub, rwValue: n, attrs: [], all: [], any: [], none: [], tiers: [], from: [] });
+const setting = (kind, sub, n) => ({ kind: "value", stat: "resist", rw: kind, rwSub: sub, rwVal: n });
 const item = (id, type, name, system) => ({ id, type, name, uuid: `Actor.a.Item.${id}`, system, getFlag: () => undefined });
 const effect = (id, name, settings, duration, remaining) => {
-  const flags = { rules: itemRules({ settings }), duration, remaining };
+  const flags = { rules: itemRules({ rules: settings }), duration, remaining };
   return { id, name, uuid: `Actor.a.ActiveEffect.${id}`, disabled: false, statuses: new Set(), flags: { twod12: flags }, getFlag: (s, k) => (s === "twod12" ? flags[k] : undefined) };
 };
 const actor = (o = {}) => {
@@ -31,7 +31,7 @@ const krag = actor({
   own: "Resist 1 Fire, Immune Psychic, Weak 5 Fire",
   items: [item("ar", "armor", "Dragonhide", { worn: true, dmgMods: "Resist 2 Fire" }), item("ar2", "armor", "Spare Plate", { worn: false, dmgMods: "Resist 9 Blunt" }),
     item("sh", "weapon", "Warded Blade", { wielded: true, dmgMods: "Resist 3 Blunt" }), item("w2", "weapon", "Sheathed Axe", { wielded: false, dmgMods: "Resist 8 Slash" }),
-    item("tl", "talent", "Thick Skin", { settings: [setting("resist", "Bl", 1)] })],
+    item("tl", "talent", "Thick Skin", { rules: [setting("resist", "Bl", 1)] })],
   effects: [effect("fx", "Fire Ward", [setting("resist", "Fi", 3)], { type: "rounds", rounds: 3 }, 2), effect("hx", "Hex", [setting("weak", "Ho", 2)], { type: "eot" }), effect("cx", "Cursed", [setting("weak", "Co", 1)], {})]
 });
 const lines = creatureDamageLines(krag);

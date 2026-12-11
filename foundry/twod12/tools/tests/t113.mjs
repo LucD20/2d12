@@ -27,15 +27,14 @@ console.log("--- base vs. temporary: only temporary effects and Escalation passi
 const { isBaseSource } = await import(ROOTURL + "module/passives.mjs");
 const D = await import(ROOTURL + "module/defense.mjs");
 const { applySpeedMods } = await import(ROOTURL + "module/speedmods.mjs");
-const feature = (name, settings, defenses = []) => ({ id: name, name, system: { settings, defenses, description: "" } });
-const blank = { attrs: new Set(), all: new Set(), any: new Set(), none: new Set(), from: new Set(), tiers: new Set() };
+const feature = (name, rules) => ({ id: name, name, system: { rules, description: "" } });
 const fx = (name, flags) => ({ name, disabled: false, flags: { twod12: flags }, getFlag: (s, k) => flags[k] });
 const actor = (feats, effects, esc = 0) => ({ type: "character", system: { escalation: esc }, itemTypes: { feature: feats, talent: [] }, effects, statuses: new Set() });
-const bulwark = feature("Bulwark", [{ ...blank, type: "defense", defKind: "armor", defValue: 1, minEscalation: 0 }]);
-const vigil = feature("Divine Vigil", [{ ...blank, type: "defense", defKind: "armor", defValue: 2, minEscalation: 2 }]);
-const fleet = feature("Fleet", [{ ...blank, type: "speed", speedMode: "add", speedFormula: "1", minEscalation: 0 }]);
-const shield = fx("Shield of Faith", { defenses: [{ kind: "armor", bonus: 2 }] });
-const hindered = fx("Hindered", { speedMods: [{ mode: "override", formula: "floor(speed/2)" }] });
+const bulwark = feature("Bulwark", [{ kind: "value", stat: "defense", which: "armor", val: "1" }]);
+const vigil = feature("Divine Vigil", [{ kind: "value", stat: "defense", which: "armor", val: "2", gate: { minEsc: 2 } }]);
+const fleet = feature("Fleet", [{ kind: "value", stat: "speed", val: "1", mode: "inc" }]);
+const shield = fx("Shield of Faith", { rules: [{ kind: "value", stat: "defense", which: "armor", val: "2" }] });
+const hindered = fx("Hindered", { rules: [{ kind: "value", stat: "speed", val: "floor(speed/2)", mode: "set" }] });
 const S = new Set();
 for (const [label, a] of [
   ["always-on passive only", actor([bulwark], [])],

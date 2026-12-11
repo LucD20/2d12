@@ -19,8 +19,8 @@ export const ESC_MAX = TWOD12.escalation.max, ESC_MIN = TWOD12.escalation.min;
 export const escalationOf = actor => (actor?.type === "character" || (actor?.type === "npc" && actor.system?.useEscalation) ? Math.max(0, Math.min(ESC_MAX, Number(actor.system?.escalation) || 0)) : null);   // NPCs: only with Escalation switched on
 
 /** Is this applied effect off because its owner's Escalation is under the effect's minimum (or it is disabled)? */
-// v0.0.314 (pack AU): an applied effect with the "whileSeen" rule (Frightened) is off while its creature doesn't see the effect's origin;
-// the sight check is Foundry's (the map), set by conditions.mjs, so this file stays pure.
+// v0.0.314 (pack AU): a rule with "While they see the origin" (its gate's `sees`: Frightened) is off while its creature doesn't see the effect's
+// origin; the sight check is Foundry's (the map), set by conditions.mjs, so this file stays pure.
 let seenGate = null;
 export const setSeenGate = fn => { seenGate = typeof fn === "function" ? fn : null; };
 /** v0.0.323 (PACK EFFECT-SHEET): one rule's own "While they see the origin": false while the creature doesn't see the effect's origin. */
@@ -32,7 +32,6 @@ export function seesOrigin(actor, e) {
 export const isSpent = (e, m) => !!(m?.spend && m.ruleId && (e?.getFlag?.(F, "spent") ?? e?.flags?.[F]?.spent ?? []).includes(m.ruleId));
 export function effectOff(actor, e) {
   if (e?.disabled) return true;
-  if ((e?.getFlag?.(F, "whileSeen") ?? e?.flags?.[F]?.whileSeen) && seenGate) { try { if (seenGate(actor, e) === false) return true; } catch (err) { /* no map: it works */ } }
   const min = Number(e?.getFlag?.(F, "minEscalation") ?? e?.flags?.[F]?.minEscalation) || 0;
   return min > 0 && (escalationOf(actor) ?? 0) < min;
 }

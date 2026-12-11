@@ -33,6 +33,6 @@ combat.round = 2; combat.turn = 0; console.log("next round:", [wa, trip, smite].
 await us.markUsed(actor, enc); combat.round = 5; console.log("Encounter action later in the same combat:", us.isFaded(actor, enc).faded); game.combat = { ...combat, id: "c2" }; console.log("new combat:", us.isFaded(actor, enc).faded);
 // 5. effect item from an active effect
 const dr = await import(ROOTURL + "module/drag.mjs");
-const ae = { name: "Smite (3)", img: "i.svg", flags: { twod12: { modifiers: [{ boons: 1, banes: 0, all: ["strike"], any: [], none: [] }], notes: [{ attrs: ["body"], title: "T", text: "x" }], bonuses: [], description: "<p>d</p>" } } };
+const ae = { name: "Smite (3)", img: "i.svg", flags: { twod12: { rules: [{ kind: "act", filter: { all: ["strike"] }, bb: { on: true, boons: 1 } }, { kind: "act", attrs: ["body"], note: { on: true, title: "T", text: "x" } }], description: "<p>d</p>" } } };
 const e1 = dr.effectItemData(ae); console.log("effect item (fallback):", e1.type, e1.system.rules.map(r => r.kind).join(","));
-ae.flags.twod12.source = { description: "<p>src</p>", settings: [{ type: "light" }] }; console.log("effect item (source):", dr.effectItemData(ae).system.rules[0].kind);
+ae.flags.twod12.source = { description: "<p>src</p>", rules: [{kind: "sense", light: {on: true, bright: 0, dim: 0}}] }; console.log("effect item (source):", dr.effectItemData(ae).system.rules[0].kind);

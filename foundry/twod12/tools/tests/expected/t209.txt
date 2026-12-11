@@ -32,13 +32,13 @@ v0.0.275: a reactor can't Resolve: 0
 Resolve: the first to resolve: p2:cs | on Bandit
 v0.0.638: the Shot's damage is still to come: the stack waits: true | the GM's Continue
 then the next: p1:sof | on Krysta
-resolved: cs used (half), sof used | the message is resolved in place: true
+resolved: cs used, sof used | the message is resolved in place: true
 v0.0.275: not posted again (edited in place): true
 v0.0.274: the GM answers a player's row: pass | a player can't answer another's: wait
 a player can't Skip all others: pass,wait
 the GM can: pass,skip | nothing used: 0
 the damage moment's message: the base slab Strike → Krysta | 9 held | its face: Bandit | the Interrupt tag: true
-the held damage is halved: {"half":true,"halfBy":"Shot","id":"id9","gained":0,"never":false,"split":null}
+the held damage (no halving Reaction): {"half":false,"halfBy":"","id":"id9","gained":0,"never":false,"split":null}
 --- v0.0.273: the order, the clock, Move back, the Action's link
 resolves: 0,1,2 | 2 sooner (v0.0.638: order 1 resolves first): true 0,2,1 | the first can't go sooner: false | the last can't go later: false
 who manages: true false true | time left paused: 41000 3000

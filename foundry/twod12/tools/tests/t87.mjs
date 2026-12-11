@@ -152,7 +152,7 @@ place(allyTok, 3, 1); ally.itemTypes = { weapon: [], action: [], talent: [], fea
 // ------------------------------------------------------------------------------------------------ Empowered N and Enfeebled N in a roll
 for (const w of [sword, bow]) w.update ??= async () => {};   // a Reload shot marks the weapon as unloaded
 console.log("\n--- Empowered and Enfeebled: the two chips in the dialog (the player can change them) and the step the damage will use");
-const fxOf = (name, o) => ({ name, statuses: new Set(), getFlag: (sc, k) => (k === "modifiers" ? [{ against: false, boons: 0, banes: 0, empowered: 0, enfeebled: 0, all: [], any: [], none: [], from: [], ...o }] : undefined) });
+const fxOf = (name, { emp = 0, enf = 0, all = [] } = {}) => ({ name, statuses: new Set(), getFlag: (sc, k) => (k === "rules" ? [{ kind: "act", filter: { all }, emp: { on: true, emp, enf } }] : undefined) });
 const condFx = (name, id, value) => ({ name, statuses: new Set([id]), getFlag: (sc, k) => (k === "value" ? value : undefined) });   // a condition on the token: Empowered 2
 const stepRow = async (label, effects, extra = {}, opts = null) => {
   kai.effects = effects; chat.length = 0; notes.length = 0; script = [6, 7]; dialogExtra = extra; dialogContent = ""; game.user.targets.clear(); game.user.targets.add(goblinTok);
@@ -164,29 +164,28 @@ const stepRow = async (label, effects, extra = {}, opts = null) => {
 await stepRow("no effects, the chips left alone", [], {});
 await stepRow("no effects, the player raises Empowered to 1", [], { empowered: "1" });
 await stepRow("no effects, the player raises Enfeebled to 2", [], { enfeebled: "2" });
-await stepRow("Bloodlust (Empowered 1)", [fxOf("Bloodlust", { empowered: 1, all: ["melee", "weapon"] })]);
-await stepRow("Bloodlust and Rage (Empowered 2): the highest, no stacking", [fxOf("Bloodlust", { empowered: 1 }), fxOf("Rage", { empowered: 2 })]);
-await stepRow("Bloodlust and another Empowered 1: still 1", [fxOf("Bloodlust", { empowered: 1 }), fxOf("War Cry", { empowered: 1 })]);
-await stepRow("Empowered 1 and Enfeebled 1 cancel", [fxOf("Bloodlust", { empowered: 1 }), fxOf("Dread", { enfeebled: 1 })]);
-await stepRow("Empowered 3 and Enfeebled 1: net 2", [fxOf("Rage", { empowered: 3 }), fxOf("Dread", { enfeebled: 1 })]);
-await stepRow("Enfeebled 2 alone", [fxOf("Dread", { enfeebled: 2 })]);
-await stepRow("two Enfeebled 1 from different effects: 1, not 2", [fxOf("Dread", { enfeebled: 1 }), fxOf("Dismay", { enfeebled: 1 })]);
-await stepRow("Enfeebled 2, the player lowers it to 0", [fxOf("Dread", { enfeebled: 2 })], { enfeebled: "0" });
-await stepRow("Enfeebled 2, the player raises it to 3", [fxOf("Dread", { enfeebled: 2 })], { enfeebled: "3" });
-await stepRow("Bloodlust, the player lowers Empowered to 0", [fxOf("Bloodlust", { empowered: 1 })], { empowered: "0" });
-await stepRow("an effect that only matches [Ranged] Actions", [fxOf("Eagle Eye", { empowered: 2, all: ["ranged"] })]);
+await stepRow("Bloodlust (Empowered 1)", [fxOf("Bloodlust", { emp: 1, all: ["melee", "weapon"] })]);
+await stepRow("Bloodlust and Rage (Empowered 2): the highest, no stacking", [fxOf("Bloodlust", { emp: 1 }), fxOf("Rage", { emp: 2 })]);
+await stepRow("Bloodlust and another Empowered 1: still 1", [fxOf("Bloodlust", { emp: 1 }), fxOf("War Cry", { emp: 1 })]);
+await stepRow("Empowered 1 and Enfeebled 1 cancel", [fxOf("Bloodlust", { emp: 1 }), fxOf("Dread", { enf: 1 })]);
+await stepRow("Empowered 3 and Enfeebled 1: net 2", [fxOf("Rage", { emp: 3 }), fxOf("Dread", { enf: 1 })]);
+await stepRow("Enfeebled 2 alone", [fxOf("Dread", { enf: 2 })]);
+await stepRow("two Enfeebled 1 from different effects: 1, not 2", [fxOf("Dread", { enf: 1 }), fxOf("Dismay", { enf: 1 })]);
+await stepRow("Enfeebled 2, the player lowers it to 0", [fxOf("Dread", { enf: 2 })], { enfeebled: "0" });
+await stepRow("Enfeebled 2, the player raises it to 3", [fxOf("Dread", { enf: 2 })], { enfeebled: "3" });
+await stepRow("Bloodlust, the player lowers Empowered to 0", [fxOf("Bloodlust", { emp: 1 })], { empowered: "0" });
+await stepRow("an effect that only matches [Ranged] Actions", [fxOf("Eagle Eye", { emp: 2, all: ["ranged"] })]);
 await stepRow("a Reload shot by itself (Empowered 2)", [], { reloadshot: "on" });
-await stepRow("a Reload shot with Bloodlust: the highest, 2", [fxOf("Bloodlust", { empowered: 1 })], { reloadshot: "on" });
-await stepRow("a Reload shot with Enfeebled 1: 2 - 1", [fxOf("Dread", { enfeebled: 1 })], { reloadshot: "on" });
-await stepRow("a Reload shot, the player lowers Enfeebled to 0", [fxOf("Dread", { enfeebled: 1 })], { reloadshot: "on", enfeebled: "0" });
+await stepRow("a Reload shot with Bloodlust: the highest, 2", [fxOf("Bloodlust", { emp: 1 })], { reloadshot: "on" });
+await stepRow("a Reload shot with Enfeebled 1: 2 - 1", [fxOf("Dread", { enf: 1 })], { reloadshot: "on" });
+await stepRow("a Reload shot, the player lowers Enfeebled to 0", [fxOf("Dread", { enf: 1 })], { reloadshot: "on", enfeebled: "0" });
 await stepRow("granted by an Action (@Use ...|empowered:1)", [], {}, { empowered: 1, label: "Battering Charge" });
-await stepRow("granted Empowered 1 and Enfeebled 2", [fxOf("Dread", { enfeebled: 2 })], {}, { empowered: 1, label: "Battering Charge" });
-await stepRow("an older effect that stored true", [fxOf("Old Bloodlust", { empowered: true })]);
+await stepRow("granted Empowered 1 and Enfeebled 2", [fxOf("Dread", { enf: 2 })], {}, { empowered: 1, label: "Battering Charge" });
 console.log("--- the conditions Empowered N and Enfeebled N on the token");
 await stepRow("the condition Empowered 2", [condFx("Empowered", "empowered", 2)]);
 await stepRow("the condition Enfeebled 3", [condFx("Enfeebled", "enfeebled", 3)]);
-await stepRow("Empowered 2 (condition) and Enfeebled 1 (an effect)", [condFx("Empowered", "empowered", 2), fxOf("Dread", { enfeebled: 1 })]);
-await stepRow("Empowered 1 (condition) and Rage (Empowered 2): the highest", [condFx("Empowered", "empowered", 1), fxOf("Rage", { empowered: 2 })]);
+await stepRow("Empowered 2 (condition) and Enfeebled 1 (an effect)", [condFx("Empowered", "empowered", 2), fxOf("Dread", { enf: 1 })]);
+await stepRow("Empowered 1 (condition) and Rage (Empowered 2): the highest", [condFx("Empowered", "empowered", 1), fxOf("Rage", { emp: 2 })]);
 await stepRow("a condition without a value counts as 1", [condFx("Empowered", "empowered", undefined)]);
 kai.effects = [];
 // ------------------------------------------------------------------------------------------------ dark fights

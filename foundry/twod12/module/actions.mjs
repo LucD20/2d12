@@ -4,13 +4,13 @@ import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
-import { basicLineRules, lineState, spendDeCount, reactionGuardRules, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
+import { basicLineRules, lineState, spendDeCount, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation } from "./escalation.mjs";
 import { weaponUse, weaponRanges } from "./weaponrange.mjs";
 import { rollSource, rollTraits, saveDcOf } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
-import { parseArea, actsOnUser, TWOD12, poolTag, expandAsText, areaButton, isTalentAction, areaConfigOf, autoChip } from "./config.mjs";
+import { parseArea, actsOnUser, TWOD12, poolTag, expandAsText, areaButton, areaConfigOf, autoChip } from "./config.mjs";
 import { weaponsFor, hasProp, heldFirst } from "./fists.mjs";
 import { handOf, HAND_LABEL, handBanes, weaponWhere, weaponMove } from "./loadout.mjs";
 import { isFists } from "./fists.mjs";   // v0.0.412: the hands' Banes
@@ -20,7 +20,7 @@ import { offerWake } from "./down.mjs";
 import { performCheck, performMultiCheck, multiCheckHtml, collapseNames, uniqueLabels, checkHtml, esc, sgn, rollModeData } from "./roll.mjs";
 import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
-import { effectWhat } from "./rulequery.mjs";
+import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, doomStatus } from "./config.mjs";
 import { collectBonuses, expireOnUse, countedBoons, splitOnce, extraChoices, withChosen } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList } from "./effects.mjs";
@@ -47,7 +47,6 @@ import { reactionsOff, blockingEffect } from "./condrules.mjs";   // v0.0.314 (p
 import { hasCore, effectRules, rulesOfKind, shortName } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
-import { setHalfHint, halfHits } from "./halfhint.mjs";   // v0.0.261 (Covering Shot): on a Tier 3, the target's next damage card lights its Half button
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
 const { DialogV2 } = foundry.applications.api;
 import { ensureFreeHand } from "./hands.mjs";
@@ -151,15 +150,12 @@ export function isOutOfTurn(actor) {
   return !!me && combat.combatant?.id !== me.id;
 }
 
-/** Rules (`modact: actionText`) that modify this Action right now (with legacy fallback for Talent.modifiers in unit tests). */
+/** Rules (`modact: actionText`) that modify this Action right now. */
 export function talentModsFor(actor, item) {
   const out = isOutOfTurn(actor);
-  const fromRules = rulesOfKind(actor, "modact")
+  return rulesOfKind(actor, "modact")
     .filter(({ rule: r }) => r.mode === "actionText" && r.spec && grantMatches(r.spec, item) && (r.whenUse !== "outOfTurn" || out))
     .map(({ rule: r, effect: e }) => ({ spec: r.spec, when: r.whenUse || "always", critical: r.critical || "", effects: r.effects || "", talent: e.name }));
-  const legacy = [...(actor?.itemTypes?.talent ?? []), ...(actor?.itemTypes?.action ?? []).filter(isTalentAction)]
-    .flatMap(t => (t.system?.modifiers ?? []).filter(m => m.spec && grantMatches(m.spec, item) && (m.when === "always" || out)).map(m => ({ ...m, talent: t.name })));
-  return [...fromRules, ...legacy];
 }
 
 /** v0.0.532 (playtest 11, Judge's card): pure: do the creatures targeted now differ from the ones the roll dialog opened on (by token id)? */
@@ -1400,7 +1396,7 @@ export async function useAction(actor, item, opts = {}) {
   const dbl = !!chk?.doubles && !chk?.crit;
   const rolledTier = chk ? (chk.forced ? tier : chk.base) : 0;
   // v0.0.253 (Lucas): each effect's name on the card carries its hover card (the description, the duration, how it is applied)
-  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const d = it?.system?.duration; return { name: it?.name ?? "?", tip: it ? fxTipHtml({ name: it.name, dur: d?.type === "eot" ? "EoT" : d?.type === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : "until removed", text: hoverOf(it.system?.hover, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
+  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const t = itemEnds(it?.system).time, d = t.on ? { type: t.mode, rounds: t.rounds } : null; return { name: it?.name ?? "?", tip: it ? fxTipHtml({ name: it.name, dur: d?.type === "eot" ? "EoT" : d?.type === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : "until removed", text: hoverOf(it.system?.hover, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
   const fxn = { all: await fxName("all"), t1: await fxName("t1"), t2: await fxName("t2"), t3: await fxName("t3") };
   const fxNames = list => list.map(x => `<span class="fxname"${x.tip ? ` ${tipAttrs(x.tip)}` : ""}>${esc(x.name)}</span>`).join(", ");
   const cardCtx = { item, weapon: weapon ?? previewWeapon ?? null, isWeapon: modOnWeapon(src, useTraits) && !saveAct, attrMode: saveAct ? "none" : src.attrMode, attrVal: src.kind ? (Number(src.mod) || 0) : 0,
@@ -1504,7 +1500,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.294 (chat cards addendum, brief section 13): an Action that makes no roll gets the new card too: no category line, no Effects box,
   // the Trigger under the meta lines, the granted Action's row, the numbered steps of its chain, the Flavor at the foot
   if (!ccModel && version.noTiers && !saveAct) {
-    const NR = await import("./noroll.mjs"), { halfCtx } = await import("./halfhint.mjs");
+    const NR = await import("./noroll.mjs"), { heldRun } = await import("./moment.mjs");
     // v0.0.411: a Structure block's Special (Judge's 0 AP); Pack CARD-ONE step 3: it is a card line now (cardLines.before), drawn in its place
     // v0.0.525 (B2-015, Shake Off): a Version whose roll a button makes shows the card's Save line (its button) and its Tiers (cardLines), not its Effect text
     const chipCard = !!cardLines && (version.chipTiers ?? []).length === 3 && !!String(version.chipRoll ?? "").trim();
@@ -1530,7 +1526,7 @@ export async function useAction(actor, item, opts = {}) {
       effectHtml: NR.inlineUse(vHtml, { off: useOff, name: useName }), useHtml: "", useName, useOff, card: cardLines,
       steps, afterDone: from ? steps.filter(x => x.k === 0).map(x => `0|${x.side}`) : [],
       // used while a Strike's damage is held (the Reactions message): its "After the damage" step waits for that damage to land
-      afterWait: halfCtx.held && NR.waitsForDamage(after) && first ? { actor: first.uuid, token: targets[0].uuid } : null,
+      afterWait: heldRun.on && NR.waitsForDamage(after) && first ? { actor: first.uuid, token: targets[0].uuid } : null,
       flavor: it.flavor ?? "", designer: { mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}${it.automationNote ? ` (by hand: ${it.automationNote})` : ""}` : "" }
     };
   }
@@ -1789,22 +1785,8 @@ export async function useAction(actor, item, opts = {}) {
     }
   }
   // An Action that marks (Mark Quarry; v0.0.186 the Action's "Marks the target" box): the targeted creature becomes the marked one (mark.mjs).
-  // v0.0.411 (pack F3): the turn's Strike state (Shifting Aim, Blade and Bow: hooks.mjs)
+  // v0.0.411 (pack F3): the turn's Strike state (Shifting Aim: hooks.mjs)
   if (useTraits.has("strike")) { try { await (await import("./hooks.mjs")).noteStrike(actor, useTraits); } catch (e) { console.warn("twod12 | strike state", e); } }
-  // Canonical `moment` (`onReaction` + `guard`) rules (e.g. Armor of Faith): a matching Reaction grants its user Guard (higher kept)
-  if (it.reaction && it.markKind !== "judge") {
-    const { evalFormula, refValues } = await import("./fxrules.mjs");
-    for (const h of reactionGuardRules(actor, useTraits)) {
-      try {
-        const vals = refValues(actor);
-        const ev = evalFormula(String(h.rule.formula ?? "1 + @origin.pow").replace(/\bpow\b/g, "@origin.pow"), { origin: vals, target: vals });
-        const tot = Math.max(0, Math.floor(Number(ev.value) || 0)), now = Number(actor.system?.guard) || 0, next = Math.max(now, tot);
-        if (tot > 0) { const { grantGuardEffect } = await import("./effects.mjs"); await grantGuardEffect(actor, tot, { name: h.item.name, originUuid: actor.uuid }); }
-        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-heart", `<b>${srcLink(h.item.name, h.item.uuid)}</b> (${esc(actor.name)}'s Passive, for using ${srcLink(item.name, item.uuid)}): <b>${esc(actor.name)}</b> ${next > now ? `gains <b>Guard ${next}</b>` : `keeps Guard ${now} (the higher; the new Guard was ${tot})`}.`, "fxm") });
-        try { const { calloutFromDoc, emitTriggerCallout } = await import("./triggerfx.mjs"); emitTriggerCallout(calloutFromDoc(h.item, { kind: "gold", kicker: `${actor.name} · Passive`, sub: next > now ? `Gains Guard ${next}` : `Keeps Guard ${now}`, actorUuid: actor.uuid })); } catch (e) { /* no fx */ }
-      } catch (e) { console.warn("twod12 | Reaction Guard", e); }
-    }
-  }
   let markSkipped = false;   // v0.0.613 (B6): a free mark (the start of the encounter, a grant) skipped in its pick
   // v0.0.613 (I5): opts.markToken: the creature already picked (the Situational tab's question at the start of the encounter), whatever is targeted
   // v0.0.631 (playtest 25, B5: Aveline Judged Sylwen, an ally): a mark whose Target names an enemy takes only an enemy, targeted or picked
@@ -2022,9 +2004,6 @@ export async function useAction(actor, item, opts = {}) {
     }
   }
   if (opts.grant) await consumeGrant(actor, opts.grant, targets[0]?.uuid ?? "");
-  // v0.0.261 (Lucas, Covering Shot): a granted use that halves the target's next damage on a Tier 3: the target's next damage card lights its Half button
-  const gg = opts.grant?.grant, halves = gg && ((gg.does === "half" && halfHits(gg.on, tier ?? 0, !!chk?.crit)) || (gg.does2 === "half" && halfHits(gg.on2, tier ?? 0, !!chk?.crit)));   // v0.0.266: either line
-  if (halves && targets[0]?.uuid) { try { await setHalfHint(targets[0].uuid, { source: String(opts.grant.effect?.name ?? item.name).replace(/\s*\(.*\)\s*$/, ""), by: actor.name }); } catch (e) { console.warn("twod12 | half hint", e); } }
   opts.onUsed?.({ targets });
   // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally" + Armor Reaction moments (strikeTier12, meleeStrikeHit), "an enemy stands up"
   try {

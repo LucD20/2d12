@@ -90,13 +90,12 @@ export function bleedOf(e) {
   if (!mom && !over) return null;
   const ends = effectEnds(e);
   const sv = ends.save;
-  const legacyBleed = (flagOf(e, "bleeds") ?? [])[0] ?? null;
   const base = {
-    dmg: String(mom?.dmg ?? legacyBleed?.dmg ?? "1").trim(),
-    pool: mom ? (mom.pool || "") : (legacyBleed?.pool || ""),
-    sub: mom ? (mom.sub || "") : (legacyBleed?.sub || ""),
-    attrs: sv?.on ? saveAttrToList(sv.attr) : (legacyBleed?.attrs?.length ? [...legacyBleed.attrs] : ["body", "instinct"]),
-    dc: sv?.on ? (sv.dc === "set" ? (Number(sv.dcValue) || 13) : 13) : (Number(legacyBleed?.dc) || 13)
+    dmg: String(mom?.dmg ?? "1").trim(),
+    pool: mom?.pool || "",
+    sub: mom?.sub || "",
+    attrs: sv?.on ? saveAttrToList(sv.attr) : ["body", "instinct"],
+    dc: sv?.on && sv.dc === "set" ? (Number(sv.dcValue) || 13) : 13
   };
   for (const [k, v] of Object.entries(over ?? {})) if (v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length)) base[k] = v;
   return base;
@@ -113,7 +112,7 @@ export function parseAttrs(s) {
 
 /** Does an Effect item need an origin to work (Daunted, Provoked, Grabbed, etc.)? Read directly from canonical rules & ends. */
 export function needsOrigin(sys) {
-  if (sys?.whileSeen || sys?.originFromUser || sys?.endsWithOrigin) return true;
+  if (sys?.originFromUser) return true;
   const rs = itemRules(sys, "effect"), en = itemEnds(sys);
   if (en.originState.on || en.unthreatened.on) return true;
   return rs.some(r => r.gate?.sees || (r.kind === "act" && ["origin", "notorigin"].includes(r.vs)) || (r.kind === "limit" && (!!r.moveDir || r.noReactions === "vsOrigin")) || (r.kind === "core" && r.behavior === "heldInReach"));

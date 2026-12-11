@@ -31,10 +31,8 @@ console.log("before: Resolve and arrows for the GM only:", h0.includes('<div cla
 
 // 3. Daunted: a Movement limit as Difficult Terrain
 const R = await import(ROOTURL + "module/fxrules.mjs");
-const mig = R.migrate({ settings: [{ type: "move", text: "closer", moveHow: "difficult" }] }).rules[0];
-console.log("the rule:", mig.kind, mig.dirm, mig.how, "|", R.plainText(R.sentence(mig, { originName: "the Ogre" })), "| label:", R.ruleLabel(mig));
-const back = R.compile([mig], {}, "effect").settings.find(x => x.type === "move");
-console.log("compiled:", back.text, back.moveHow, "| the old one stays a refusal:", R.migrate({ settings: [{ type: "move", text: "closer" }] }).rules[0].how);
+const mig = R.normRule({ kind: "limit", moveDir: "closer", moveHow: "difficult" });
+console.log("the rule:", mig.kind, mig.moveDir, mig.moveHow, "|", R.plainText(R.sentence(mig, { originName: "the Ogre" })), "| label:", R.ruleLabel(mig));
 const { docs: docs0 , OLD_CLASS_DOCS } = await import(ROOTURL + "tools/content.mjs");
 const docs = [...docs0, ...OLD_CLASS_DOCS];   // v0.0.411 (pack F3): pack R's class cards (OLD_CLASS_DOCS) after the compendium's
 const fr = docs.find(d => d.name === "Daunted");
@@ -48,5 +46,5 @@ console.log("the line's label:", FL.fearLabel({ name: "Daunted", source: "Ogre C
 // 4. Marked Quarry: [Mod] of the weapon's subtype, shown before it
 const C = await import(ROOTURL + "module/chatcards.mjs");
 console.log("pool line:", C.poolBlock([{ pool: "B", sub: "Pi", total: 7 }, { pool: "B", sub: "Pi", total: 2 }]).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), "| two subtypes:", C.poolBlock([{ pool: "B", sub: "Sl", total: 6 }, { pool: "B", sub: "Fi", total: 4 }]).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
-const mq = docs.find(d => d.name === "Mark Quarry" && d.type === "action").system.settings.find(x => x.type === "bonusdamage");
-console.log("Marked Quarry's damage:", mq.dmg, mq.dmgSub, "| the roll resolves W to the weapon:", src("module/actions.mjs").includes('subtype: b.sub === "W" ? (weapon?.system?.subtype ?? "") : b.sub'), "| the sheet offers it:", src("module/fxsheet.mjs").includes('["W", "The weapon\'s"]'));
+const mq = docs.find(d => d.name === "Mark Quarry" && d.type === "action").system.rules.find(x => x.dmg?.on).dmg.list[0];
+console.log("Marked Quarry's damage:", mq.dice, mq.sub, "| the roll resolves W to the weapon:", src("module/actions.mjs").includes('subtype: b.sub === "W" ? (weapon?.system?.subtype ?? "") : b.sub'), "| the sheet offers it:", src("module/fxsheet.mjs").includes('["W", "The weapon\'s"]'));

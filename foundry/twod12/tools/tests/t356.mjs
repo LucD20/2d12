@@ -95,8 +95,8 @@ console.log("--- 2. enforceExclusivity (group cap + oldest removal)");
 console.log("--- 3. All 20 canonical Conditions + called-out removal + Spotter deprecated");
 {
   const conds = CN.docs.filter(d => d.pack === "conditions");
-  const allCanonical = conds.every(d => d.system.rulesOn === true && Array.isArray(d.system.rules) && d.system.rules.length > 0 && !d.system.settings?.length);
-  console.log("condition count:", conds.length, "| all canonical (rulesOn, rules[], no settings):", allCanonical);
+  const allCanonical = conds.every(d => !("rulesOn" in d.system) && Array.isArray(d.system.rules) && d.system.rules.length > 0 && !d.system.settings?.length);
+  console.log("condition count:", conds.length, "| all canonical (rules[], no rulesOn, no settings):", allCanonical);
   const tw = src("module/twod12.mjs");
   const stBlock = tw.slice(tw.indexOf("CONFIG.statusEffects = ["), tw.indexOf("].map(([id, img])"));
   console.log("called-out gone from twod12.mjs:", !stBlock.includes('"called-out"'), "| gone from statuspal.mjs:", !SP.STATUS_GROUPS.some(g => g.ids.includes("called-out")));

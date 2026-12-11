@@ -211,8 +211,7 @@ export function cardSystem(c, resolve = s => s) {
   // v0.0.429 (CARD-ONE step 6): a Basic Action's rules and notes are its Special lines on the card, as the book draws them (Weapon Attack's above
   // the roll, Steel Yourself's at the end); its description keeps them for the other surfaces
   else if (c.category === "Basic Action") { if (c.rules) sys.lines = [{ label: "Special", text: resolve(fxText(c.rules)) }]; if (c.notes) sys.special = resolve(fxText(c.notes)); }
-  if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); sys.rulesOn = true; }
-  if (c.foundry?.settings) sys.settings = JSON.parse(resolve(JSON.stringify(c.foundry.settings)));   // v0.0.360 (the audit's D17): an Action holds rules (Mark Quarry)
+  if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
   for (const k of ["weaponUse", "weaponNeeds", "ignoresGuard", "noOffhandBane", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "moment", "momentRange", "momentSelf", "momentTarget", "momentThreat", "momentSplit", "momentMarked", "momentPool", "momentState", "momentTag", "momentFreq", "momentHears", "momentTraits", "reqFlank", "engagedOk", "bloodRelease"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
   if (sys.ignoresGuard === undefined && /ignores\s+Guard/i.test(String(sys.special ?? ""))) sys.ignoresGuard = true;
   if (sys.noOffhandBane === undefined && /don't take the off-hand Bane/i.test(String(sys.special ?? ""))) sys.noOffhandBane = true;
@@ -230,8 +229,7 @@ export function featureSystem(c, resolve = s => s) {
   const category = String(c.category).replace(/\s*\(Passive\)$/, "");
   const text = [boldHtml(foundryLinks(c.text ?? "")), c.foundry?.append ?? ""].filter(Boolean).join(" ");
   const sys = { category, level: c.level ?? c.foundry?.level ?? 0, description: text ? resolve(`<p>${text}</p>`) : "" };
-  if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); sys.rulesOn = true; }
-  if (c.foundry?.settings) sys.settings = JSON.parse(resolve(JSON.stringify(c.foundry.settings)));
+  if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
   if (c.foundry?.actions) sys.actions = c.foundry.actions.map(n => resolve(`{{action:${n}}}`));
   if (c.flavor) sys.flavor = c.flavor;
   for (const k of ["automation", "automationNote", "talents"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
@@ -258,8 +256,7 @@ export function talentSystem(c, resolve = s => s) {
   if (actions.length) sys.actions = actions.map(n => resolve(`{{action:${n}}}`));
   if (t.modifiers) sys.modifiers = t.modifiers;
   if (t.choiceLabel) { sys.choiceLabel = t.choiceLabel; sys.choiceCount = t.choiceCount ?? 1; sys.choiceOptions = (t.choiceOptions ?? []).map(n => resolve(`{{action:${n}}}`)); }
-  if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); sys.rulesOn = true; }
-  if (c.foundry?.settings) sys.settings = JSON.parse(resolve(JSON.stringify(c.foundry.settings)));
+  if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
   if (c.flavor) sys.flavor = c.flavor;
   for (const k of ["automation", "automationNote"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
   return sys;

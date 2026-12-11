@@ -19,7 +19,7 @@ console.log("Chapter 8:", book("rules-src/08-conditions.md").includes("**A condi
   "| Chapter 2 points to it:", book("rules-src/02-turns.md").includes("A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]])."));
 
 console.log("--- sameSourceKeeps (pure)");
-const fright = { whileSeen: true, settings: [] }, slowed = { settings: [] };
+const fright = { rules: [{ kind: "act", bb: { on: true, banes: 1 }, gate: { sees: true } }] }, slowed = { rules: [] };
 console.log("Daunted of the Ogre, then of the Ogre again: kept (the longer duration):", E.sameSourceKeeps(fright, { origin: "Actor.ogre" }, "Actor.ogre"));
 console.log("Daunted of the Ogre, then of the Paladin: replaced:", !E.sameSourceKeeps(fright, { origin: "Actor.ogre" }, "Actor.paladin"));
 console.log("a condition with no source (Slowed) from two creatures: kept as one (Stacking):", E.sameSourceKeeps(slowed, { origin: "Actor.ogre" }, "Actor.paladin"));

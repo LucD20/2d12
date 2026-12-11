@@ -12,4 +12,4 @@ console.log("on a Critical:", show(F.withGrantLine(v, { on: "crit", does: "text"
 console.log("on a Tier 2 or more:", show(F.withGrantLine(v, { on: "t2", does: "text", text: "Pushed 2." })));
 console.log("on any result:", show(F.withGrantLine(v, { on: "all", does: "text", text: "Pushed 2." })));
 console.log("a no-tier Version:", show(F.withGrantLine({ ...v, noTiers: true }, { on: "t1", does: "text", text: "Pushed 2." })));
-console.log("the half, or no line, leaves it:", F.withGrantLine(v, { on: "t3", does: "half", text: "x" }) === v && F.withGrantLine(v, { on: "", does: "text", text: "x" }) === v && F.withGrantLine(v, { on: "t3", does: "text", text: "" }) === v && F.withGrantLine(v, null) === v);
+console.log("no line leaves it:", F.withGrantLine(v, { on: "", does: "text", text: "x" }) === v && F.withGrantLine(v, { on: "t3", does: "text", text: "" }) === v && F.withGrantLine(v, null) === v);

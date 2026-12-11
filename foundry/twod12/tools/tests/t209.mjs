@@ -100,7 +100,7 @@ M.hostAnswer(rx.id, -1, "resolve", "gm");   // the stack resolves (each run wait
 await new Promise(r => setTimeout(r, 20));
 const runs = emitted.filter(e => e.type === "rxRun");
 console.log("Resolve: the first to resolve:", runs.map(r => `${r.userId}:${r.data.itemId}`).join(" "), "| on", runs[0]?.data.targetName);
-M.onSocket({ type: "rxRunDone", reqId: runs[0].reqId, ok: true, half: { targetUuid: "Scene.s.Token.ban", source: "Shot", at: Date.now() } });
+M.onSocket({ type: "rxRunDone", reqId: runs[0].reqId, ok: true });
 await new Promise(r => setTimeout(r, 20));
 console.log("v0.0.638: the Shot's damage is still to come: the stack waits:", emitted.filter(e => e.type === "rxRun").length === 1, "| the GM's Continue");
 M.hostAnswer(rx.id, -1, "skipRun", "gm");
@@ -111,7 +111,7 @@ M.onSocket({ type: "rxRunDone", reqId: runs2[1].reqId, ok: true });
 await new Promise(r => setTimeout(r, 20));
 M.hostAnswer(rx.id, -1, "skipRun", "gm");   // v0.0.639: the last attack waits on its damage too: the GM's Continue
 const res = await wait;
-console.log("resolved:", res.used.map(u => `${u.itemId} ${u.ok ? "used" : "failed"}${u.half ? " (half)" : ""}`).join(", "), "| the message is resolved in place:", msg.content.includes("rx2 rx-done"));
+console.log("resolved:", res.used.map(u => `${u.itemId} ${u.ok ? "used" : "failed"}`).join(", "), "| the message is resolved in place:", msg.content.includes("rx2 rx-done"));
 console.log("v0.0.275: not posted again (edited in place):", created.at(-1) === msg);
 // the GM's Skip all others and the Pass
 const wait2 = M.openMoment({ kinds: ["strikeDamage"], subjects: [P(ally)], source: P(bandit), only: "interrupt", hold: true, plain: "p", lead: "l", text: "t" });
@@ -124,7 +124,7 @@ console.log("a player can't Skip all others:", rx2.rows.map(r => r.state).join("
 await M.hostAnswer(rx2.id, -1, "skipAll", "gm");
 console.log("the GM can:", rx2.rows.map(r => r.state).join(","), "| nothing used:", (await wait2).used.length);
 
-// the damage moment itself: a Strike's damage to Krysta; the archer's Tier 3 halves the held damage
+// the damage moment itself: a Strike's damage to Krysta (the Effects cleanup: no Tier 3 half rider; Shield of Faith's momentSplit halves, t293)
 globalThis.fromUuid = async u => ({ "Actor.ban": bandit.actor }[u] ?? null);
 const dm = M.damageMoment(ally.actor, { B: { l: 9, n: 0 }, M: { l: 0, n: 0 } }, { uuid: "Actor.ban", strike: true }, true);
 await new Promise(r => setTimeout(r, 20));
@@ -134,10 +134,10 @@ emitted.length = 0;
 await M.hostAnswer(rx3.id, 0, "pass", "p1");
 M.hostAnswer(rx3.id, 1, "use", "p2");
 await new Promise(r => setTimeout(r, 20));
-M.onSocket({ type: "rxRunDone", reqId: emitted.find(e => e.type === "rxRun").reqId, ok: true, half: { targetUuid: "Scene.s.Token.ban", source: "Shot", at: Date.now() } });
+M.onSocket({ type: "rxRunDone", reqId: emitted.find(e => e.type === "rxRun").reqId, ok: true });
 await new Promise(r => setTimeout(r, 20));
 M.sourceLanded(rx3.rows[1].actorUuid);   // v0.0.639: the shot's own damage lands, then the held damage goes on
-console.log("the held damage is halved:", JSON.stringify(await dm));
+console.log("the held damage (no halving Reaction):", JSON.stringify(await dm));
 
 console.log("--- v0.0.273: the order, the clock, Move back, the Action's link");
 const rr = [{ i: 0, state: "use", order: 1 }, { i: 1, state: "use", order: 2 }, { i: 2, state: "use", order: 3 }];

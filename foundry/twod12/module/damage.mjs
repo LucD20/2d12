@@ -5,7 +5,6 @@ import { esc } from "./roll.mjs";
 import { applyEffects, originInfo, applyCondition, applyBoonEffect } from "./effects.mjs";
 import { absorbGuard, guardBefore, guardAfter } from "./guard.mjs";
 import { sysLine } from "./sysmsg.mjs";
-import { clearHalfHint } from "./halfhint.mjs";   // v0.0.261 (Covering Shot)
 const SOCKET = "system.twod12";
 
 /**
@@ -205,7 +204,6 @@ export function registerSocket() {
       if (a) { const { applyGuardDamage, syncActorGuard } = await import("./effects.mjs"); await applyGuardDamage(a, data.taken); await syncActorGuard(a); }
       return;
     }
-    if (data?.type === "halfHint") { const a = await fromUuid(data.actorUuid); const actor = a?.documentName === "Actor" ? a : a?.actor; if (actor) await (data.info ? actor.setFlag("twod12", "halfHint", data.info) : actor.unsetFlag("twod12", "halfHint")); return; }   // v0.0.261 (Covering Shot)
     if (data?.type === "hurtBy") { const a = await fromUuid(data.actorUuid); const act = a?.documentName === "Actor" ? a : a?.actor; if (act) await noteHurtBy(act, data.by); return; }   // v0.0.411
     if (data?.type !== "applyDamage") return;
     const actor = await fromUuid(data.actorUuid);
@@ -296,7 +294,6 @@ async function apply(msg, button, factor) {
           if (taken) redParts.push(`Guard −${taken}`);
           logDamageCard({ origin: src, target: actor, v: mine.B.l + mine.B.n, r: mine.M.l + mine.M.n, raw: before, reducedBy: Math.max(0, before - dealt), reducedNote: redParts.join(", "), collision: /collision/i.test(String(f.name ?? "")) });
         } catch (e) { /* no log */ }
-        clearHalfHint(f.originUuid);   // v0.0.261 (Covering Shot): the lit Half was for this damage
         await applyDownEffects(f, actor, t.uuid);   // v0.0.266 (Deathmark): the effects that come when the target goes Down
         if (dealt > 0) await runDamageTriggers(src, actor, t.uuid, f.comps ?? []);   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
       }
@@ -369,7 +366,6 @@ async function applyRow(f, row, factor, selNl) {
       if (taken) redParts.push(`Guard −${taken}`);
       logDamageCard({ origin: src, target: actor, v: a.B.l + a.B.n, r: a.M.l + a.M.n, raw: before, reducedBy: Math.max(0, before - dealt), reducedNote: redParts.join(", "), collision: /collision/i.test(String(f.name ?? "")) });
     } catch (e) { /* no log */ }
-    clearHalfHint(f.originUuid);   // v0.0.261 (Covering Shot)
     await applyDownEffects({ ...f, fx: row.fx }, actor, row.uuid);   // v0.0.266 (Deathmark)
     await runDamageTriggers(src, actor, row.uuid, row.comps ?? []);   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
   }

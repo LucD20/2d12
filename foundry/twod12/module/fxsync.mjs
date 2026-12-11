@@ -35,9 +35,9 @@ export function appliedUpdate(fx, system, source, name, img) {
   if (isExhaustedFx(fx)) { /* "Exhausted N": the name follows its value (sleep.mjs) */ }
   else if (isValued(fx)) { update.name = `${name} ${Number(fx.getFlag(F, "value")) || 1}`; update[`flags.${F}.baseName`] = name; }
   else update.name = name;
-  const rawD = ends.time.on ? { type: ends.time.mode, rounds: ends.time.rounds } : (system.duration ?? { type: "", rounds: 1 });
+  const rawD = ends.time.on ? { type: ends.time.mode, rounds: ends.time.rounds } : { type: "", rounds: 1 };
   const d = rawD.type === "fading" && !system.valued ? { type: "rounds", rounds: 1 } : rawD, od = old.duration ?? {};
-  const sd = old.source?.ends?.time?.on ? { type: old.source.ends.time.mode, rounds: old.source.ends.time.rounds } : (old.source?.duration ?? null);
+  const sd = old.source?.ends?.time?.on ? { type: old.source.ends.time.mode, rounds: old.source.ends.time.rounds } : null;
   const keepFading = od.type === "fading" && (!sd || (d.type === sd.type && d.rounds === sd.rounds));
   if (!keepFading && (d.type !== od.type || (d.type === "rounds" && d.rounds !== od.rounds))) {
     update[`flags.${F}.duration`] = { type: d.type, rounds: d.rounds };
@@ -45,7 +45,7 @@ export function appliedUpdate(fx, system, source, name, img) {
   }
   const riderRulesOf = rs => (rs ?? []).filter(r => r.kind === "grant" && r.itemType === "effect" && r.when === "lasts" && r.item);
   const toRider = r => ({ uuid: r.item, name: r.itemName, value: r.val, valued: r.valued, mode: r.valMode });
-  const oldC = old.source?.rules ? riderRulesOf(old.source.rules).map(toRider) : (old.source?.conditions ?? []);
+  const oldC = riderRulesOf(old.source?.rules).map(toRider);
   const newRules = riderRulesOf(rules), newC = newRules.map(toRider);
   const addedRules = newRules.filter(r => !oldC.some(o => o.uuid === r.item));
   const updated = newC.filter(c => {
@@ -77,10 +77,8 @@ export function sourceFromFlags(fx) {
     description: f.description ?? fx.description ?? "",
     hover: f.hover ?? "",
     rules,
-    rulesOn: true,
     ends,
     lifecycle,
-    duration: ends.time.on ? { type: ends.time.mode, rounds: ends.time.rounds } : { type: "", rounds: 1 },
     valued: f.value != null && !isExhaustedFx(fx),
     isCondition: !!(fx.statuses?.size),
     selfApplied: false,

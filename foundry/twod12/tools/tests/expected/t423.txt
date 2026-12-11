@@ -7,7 +7,6 @@
   {"targetState":"strainedBefore"}: "the target isn't Strained" | active: false
   {"turnMove":"movedSinceStrike"}: "you haven't moved since your last Strike this turn" | active: false
   {"turnMove":"stayedThisTurn"}: "you left your square this turn" | active: false
-  {"turnMove":"alternatedStrike"}: "you haven't alternated Melee and Ranged Strikes this turn" | active: false
   {"hasCond":"Hidden"}: "it works while you have Hidden" | active: false
   {"lacksCond":"Prone"}: "it doesn't work while you have Prone" | active: false
 open gates say nothing: true | a Basic line's Target state is not a test: true

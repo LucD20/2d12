@@ -9,12 +9,12 @@ Vulnerable {"valued":true,"chosen":false,"own":"until removed","dur":"own","roun
 Daunted    {"valued":false,"chosen":false,"own":"until removed","dur":"own","rounds":1}
 --- Staggered's type, chosen when applied (chosenBlock)
 its sentence: (no sentence fn)
-"reactions"  -> label "Reactions" | noReactions "all" | blocks false freqs [] traits [] | chosen false chosenX reactions
-"round"      -> label "Round" | noReactions "" | blocks true freqs ["round"] traits [] | chosen false chosenX round
-"encounter"  -> label "Encounter" | noReactions "" | blocks true freqs ["encounter"] traits [] | chosen false chosenX encounter
-"strike"     -> label "[Strike]" | noReactions "" | blocks true freqs [] traits ["strike"] | chosen false chosenX strike
-""           -> label "Reactions" | noReactions "all" | blocks false freqs [] traits [] | chosen false chosenX reactions
-"nonsense"   -> label "[nonsense]" | noReactions "" | blocks true freqs [] traits [] | chosen false chosenX nonsense
+"reactions"  -> label "Reactions" | noReactions "all" | blocks false freqs [] traits [] | chosen false
+"round"      -> label "Round" | noReactions "" | blocks true freqs ["round"] traits [] | chosen false
+"encounter"  -> label "Encounter" | noReactions "" | blocks true freqs ["encounter"] traits [] | chosen false
+"strike"     -> label "[Strike]" | noReactions "" | blocks true freqs [] traits ["strike"] | chosen false
+""           -> label "Reactions" | noReactions "all" | blocks false freqs [] traits [] | chosen false
+"nonsense"   -> label "[nonsense]" | noReactions "" | blocks true freqs [] traits [] | chosen false
 a rule list with no chosen limit is left as it is: ""
 the window offers: Reactions, Round, Encounter, [Appeal] ... ( 49 in all; no __ traits: true )
 --- the window: its sentence, footer and answer

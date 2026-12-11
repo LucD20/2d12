@@ -7,7 +7,6 @@ globalThis.foundry = { utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } 
 globalThis.Hooks = { on() {}, once() {} };
 const R = await import(ROOTURL + "module/fxrules.mjs");
 const V = await import(ROOTURL + "module/fxsheet.mjs");
-const migrateZone = src => R.liftZone(src);
 const say = (z, ctx = {}) => R.plainText(R.zoneSentence(z, { originName: "Nari", ...ctx }));
 const row = o => R.insideDefault(o);
 
@@ -36,16 +35,9 @@ const r0 = { on: true, who: "allies", self: false };
 console.log(["ally", "enemy", "neutral", "origin"].map(k => `${k}: ${["allies", "enemies", "all"].map(who => `${who} ${R.rowReaches({ ...r0, who }, { originDisposition: 1, disposition: { ally: 1, enemy: -1, neutral: 0, origin: 1 }[k], isOrigin: k === "origin" })}`).join(", ")}`).join(" | "));
 console.log("the origin with self:", R.rowReaches({ ...r0, self: true }, { isOrigin: true }), "| a row that is off:", R.rowReaches({ ...r0, on: false }, { disposition: 1 }));
 
-console.log("--- migration: the old Zone, the old Aura; twice");
-const oldZone = { rules: [{ id: "a", kind: "zone", setting: { type: "zone", zoneWho: "enemies", fxUuid: "C" } }, { id: "b", kind: "zone", setting: { type: "zone", zoneWho: "allies", zoneHeal: "1d4" } }, { id: "c", kind: "light" }] };
-const once = migrateZone(JSON.parse(JSON.stringify(oldZone))), twice = migrateZone(JSON.parse(JSON.stringify(once)));
-console.log("where:", once.where, "| carry:", JSON.stringify(once.zone.inside.carry), "| heal:", JSON.stringify(once.zone.inside.heal), "| rules left:", once.rules.map(r => r.kind).join(","), "| idempotent:", JSON.stringify({ w: once.where, z: once.zone, r: once.rules }) === JSON.stringify({ w: twice.where, z: twice.zone, r: twice.rules }));
-const fromSettings = R.liftZone({ rules: R.migrate({ settings: [{ type: "zone", zoneWho: "allies", zoneHeal: "1d4 + 1" }] }).rules });
-console.log("from the old settings:", fromSettings.where, JSON.stringify(fromSettings.zone.inside.heal));
+console.log("--- the old Aura shape; a placed Zone's rows");
 const oldAura = R.normRule({ kind: "aura", size: "2", aff: "allies", self: true, carry: { on: true, fx: "W" } });
 console.log("an old Aura's Affects -> its Carries row:", JSON.stringify(oldAura.inside.carry), "| no old fields:", !("aff" in oldAura) && !("carry" in oldAura), "| twice:", JSON.stringify(R.normRule(oldAura)) === JSON.stringify(oldAura));
-const compiled = R.compile([oldAura], {}).settings[0];
-console.log("the Aura compiles to its Carries (auraWho, auraSelf, fxUuid) and its rows:", compiled.auraWho, compiled.auraSelf, compiled.fxUuid, !!compiled.areaRows, "| read back:", JSON.stringify(R.migrate({ settings: [compiled] }).rules[0].inside.carry));
 const { zoneRows } = R;
 console.log("a placed Zone of v0.0.261 (flags rules) read as rows:", zoneRows ? JSON.stringify(zoneRows({ rules: [{ who: "enemies", fxUuid: "C", heal: "" }, { who: "allies", fxUuid: "", heal: "1d4" }] }).heal) : "(areafx.mjs needs Foundry)");
 
@@ -61,7 +53,7 @@ console.log("--- the preview's footprints (Set here)");
 console.log("Emanation 1, 2:", R.previewCells("emanation", 1).cells.size, R.previewCells("emanation", 2).cells.size, "| Burst 1, 2:", R.previewCells("burst", 1).cells.size, R.previewCells("burst", 2).cells.size, "| Line 4:", R.previewCells("line", 4).cells.size);
 
 console.log("--- the view");
-const m = { host: "effect", name: "Consecrated Ground", rules: [R.defaultRule("light")], where: "map", originName: "Nari", canPlace: true, zone: cg, ends: { time: { on: true, rounds: 3 } },
+const m = { host: "effect", name: "Consecrated Ground", rules: [R.defaultRule("sense", { light: { on: true } })], where: "map", originName: "Nari", canPlace: true, zone: cg, ends: { time: { on: true, rounds: 3 } },
   zoneAction: { name: "Consecrated Ground", cost: "2/3 AP", freq: "Daily", area: "2 / 3 Emanation", dist: "10 sq." }, items: { C: { name: "Consecrated Ground (1 Bane)", type: "effect" } } };
 const h = V.fxTabHtml(m), hc = V.fxTabHtml({ ...m, where: "creature" });
 console.log("on the map: the sections:", ["Where it is", "The area", "What it does inside", "On the map", "Ends"].every(t => h.includes(`<h3>${t}`)), "| no rule list:", !h.includes("fr-md"), "| the Action's card:", /Area: 2 \/ 3 Emanation · Distance: 10 sq\./.test(h));

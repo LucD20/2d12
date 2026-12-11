@@ -12,10 +12,7 @@ Covering Fire's Zone: [{"dice":"2 + @origin.wpn","pool":"B","sub":"W"}] 2 rounds
 no quarry in the compendium (but the old cards' folder): true | the pregens: Sylwen: Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot, Slip Aside
 Projectile and Firearm (the keys are projectile and firearm since v0.0.594): Projectile Firearm
 --- the turn's Strike state (hooks.mjs)
-a fresh turn: {"key":"k","moved":false,"left":false,"last":"","altUsed":false} | another turn's state is fresh: true
-moved, a ranged Strike: [{"name":"Shifting Aim","boons":1,"field":true,"why":"you have left your square since your last Strike this turn"}] | not moved: 0
-a melee Strike after a ranged one: [{"name":"Blade and Bow","boons":1,"field":false,"why":"a [Melee, Strike] after a [Ranged, Strike] this turn (once a turn)"}] | spent: 0 | the same kind: 0
-strikeKind: melee ranged ""
+a fresh turn: {"key":"k","moved":false,"left":false} | another turn's state is fresh: true
 --- Slip Away and Snap Shot (moment.mjs), Spotter (senses.mjs)
 the moment: {"who":"enemy","move":true,"adjacent":true} | it comes back to the square before the first adjacent one: [3]
 Called Out: hidden→obscured obscured→clear clear→clear unsensed→unsensed

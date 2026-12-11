@@ -69,8 +69,8 @@ robe.system.worn = true;
 console.log("armor worn (any own Action):", RQ.resistRulesFor(ilsa, { originUuid: ilsa.uuid, traits: ["arms"] }).map(x => `${x.rule.rw} ${x.rule.rwSub}`).join(", "));
 
 console.log("--- 4. the readers: automation.mjs applyAfterActionMoments");
-const heat = { uuid: "Item.heat", name: "Heat", img: "icons/svg/fire.svg", type: "effect", system: { rulesOn: true, valued: true, rules: [], ends: R.normEnds({ time: { on: true, mode: "encounter" } }), lifecycle: R.normLifecycle({}) } };
-const poised = { uuid: "Item.poised", name: "Poised", img: "icons/svg/aura.svg", type: "effect", system: { rulesOn: true, valued: false, rules: [], ends: R.normEnds({ time: { on: true, mode: "eot" } }), lifecycle: R.normLifecycle({}) } };
+const heat = { uuid: "Item.heat", name: "Heat", img: "icons/svg/fire.svg", type: "effect", system: { valued: true, rules: [], ends: R.normEnds({ time: { on: true, mode: "encounter" } }), lifecycle: R.normLifecycle({}) } };
+const poised = { uuid: "Item.poised", name: "Poised", img: "icons/svg/aura.svg", type: "effect", system: { valued: false, rules: [], ends: R.normEnds({ time: { on: true, mode: "eot" } }), lifecycle: R.normLifecycle({}) } };
 globalThis.fromUuid = async u => ({ "Item.heat": heat, "Item.poised": poised }[u] ?? null);
 const act = (name, traits) => ({ name, system: { traits: new Set(traits) }, getFlag: () => undefined });
 const fight = { started: true, id: "c1", round: 1, turn: 0, combatant: null, combatants: Object.assign([], { find: () => null, get: () => null }) };
@@ -110,7 +110,7 @@ const h2 = tab([own]), h3 = tab([R.normRule({ id: "u3", kind: "value", stat: "re
 console.log("resist pane: the switch", h2.includes('data-f="own.on"') && h3.includes('data-f="own.on"'), "| its traits only when on:", h2.includes('data-fr-trait="own.traits"'), !h3.includes('data-fr-trait="own.traits"'), "| clean:", !/\b(NaN|undefined)\b/.test(h2 + h3));
 const saved = FS.saveUpdate([gain, own], {}, "feature", { "Item.heat": "Heat" });
 const back = saved["system.rules"].map(R.normRule);
-console.log("save round trip:", JSON.stringify(back[0]) === JSON.stringify(gain) && JSON.stringify(back[1]) === JSON.stringify(own), "| rulesOn:", saved["system.rulesOn"], "| hover:", saved["system.autoHover"]);
+console.log("save round trip:", JSON.stringify(back[0]) === JSON.stringify(gain) && JSON.stringify(back[1]) === JSON.stringify(own), "| no rulesOn:", !("system.rulesOn" in saved), "| hover:", saved["system.autoHover"]);
 const zEnds = R.normEnds({ time: { on: true, mode: "rounds", rounds: 2 }, recast: { on: true } });
 const hz = FS.fxTabHtml({ host: "effect", name: "Embers", where: "map", rules: [], ends: zEnds, zone: R.zoneDefault(), names: {}, items: {} });
 console.log("the Zone Ends \"recast\" row:", hz.includes('data-f="ends.recast.on"'), "| on:", /class="fr-tog on" data-fr="tog" data-f="ends\.recast\.on"/.test(hz), "| says:", R.zoneEndsSentence(zEnds, { originName: "Pyra" }));

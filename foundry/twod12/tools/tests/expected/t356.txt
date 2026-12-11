@@ -7,7 +7,7 @@ grantsFromRules: [{"spec":"Weapon Attack","count":2,"ap":1,"boons":1,"distinct":
 --- 2. enforceExclusivity (group cap + oldest removal)
 dropped oldest in group: ["a1"]
 --- 3. All 20 canonical Conditions + called-out removal + Spotter deprecated
-condition count: 21 | all canonical (rulesOn, rules[], no settings): true
+condition count: 21 | all canonical (rules[], no rulesOn, no settings): true
 called-out gone from twod12.mjs: true | gone from statuspal.mjs: true
 Spotter 3 in REMOVED_B5: true | not in active docs: true
 deprecated Called-Out uses canonical sense.perceiveShift -1: true

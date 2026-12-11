@@ -54,13 +54,8 @@ console.log("both creatures in the window:", html2.includes("Ogre Chieftain") &&
 // 6. Open Season: a rule's Extra damage on Rolls made against them (the allies' [Strike] Actions against the Quarry)
 const R = await import(ROOTURL + "module/fxrules.mjs");
 const B = await import(ROOTURL + "module/bonus.mjs");
-const old = [{ type: "bonusdamage", dmg: "1d6", dmgPool: "B", dmgSub: "Pi", all: ["strike"], against: true, vsOrigin: "not", tiers: ["t1", "t2", "t3"] }];
-const mig = R.migrate({ settings: old });
-const rule = mig.rules[0];
-console.log("the old setting becomes the rule:", rule.kind, rule.dir, rule.vs, rule.dmg.on, JSON.stringify(rule.dmg.list[0].dice));
-const comp = R.compile ? R.compile([rule], {}, "effect") : null;
-const st0 = comp?.settings?.find(x => x.type === "bonusdamage");
-console.log("compiled back:", st0 ? `${st0.dmg} ${st0.dmgSub} against:${st0.against} vsOrigin:${st0.vsOrigin}` : "(no compile export)");
+const rule = R.normRule({ kind: "act", dir: "against", vs: "notorigin", filter: { all: ["strike"] }, dmg: { on: true, list: [{ dice: "1d6", pool: "B", sub: "Pi", tiers: [1, 2, 3] }] } });
+console.log("the rule:", rule.kind, rule.dir, rule.vs, rule.dmg.on, JSON.stringify(rule.dmg.list[0].dice));
 console.log("its sentence:", R.plainText ? R.plainText(R.sentence(rule, { originName: "Kaela" })) : R.sentence(rule, { originName: "Kaela" }));
 const m = { all: ["strike"], tiers: ["t1", "t2", "t3"], vsOrigin: "not" };
 console.log("an ally's [Strike]:", B.againstOk(m, new Set(["strike", "weapon"]), 2, "Actor.kaela", "Actor.durgan"), "| Kaela's own:", B.againstOk(m, new Set(["strike"]), 2, "Actor.kaela", "Actor.kaela"), "| not a Strike:", B.againstOk(m, new Set(["spell"]), 2, "Actor.kaela", "Actor.durgan"));

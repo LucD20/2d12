@@ -2,7 +2,6 @@ import { registerAuraHooks } from "./aura.mjs";
 import { registerDownHooks } from "./down.mjs";
 import { registerConditionRules } from "./conditions.mjs";   // v0.0.314 (pack AU): Frightened, Dazed, Bleed, Grabbed
 import { registerZoneHooks } from "./zone.mjs";   // v0.0.261 (Consecrated Ground)
-import { markHalfHint } from "./halfhint.mjs";   // v0.0.261 (Covering Shot)
 import { rxRender, rxClick, registerReactionSettings, registerMomentHooks, closeStale } from "./moment.mjs";   // v0.0.272 (pack RX): the Reactions message
 import { registerLeanHooks } from "./lean.mjs";
 import { registerMasteryHooks } from "./mastery.mjs";
@@ -420,7 +419,6 @@ Hooks.on("renderTileConfig", (app, html) => { try { tileConfigSolid(app, html); 
 // v0.0.525 (B3-077): a "Thick wall" checkbox in the Wall settings (a thick wall blocks Hearing and Tremorsense)
 Hooks.on("renderWallConfig", (app, html) => { import("./senses.mjs").then(m => m.wallConfigThick(app, html)).catch(e => console.warn("twod12 | Wall settings", e)); });
 Hooks.on("renderChatMessageHTML", updateUseButtons);
-Hooks.on("renderChatMessageHTML", markHalfHint);
 Hooks.on("renderChatMessageHTML", frameMessage);   // v0.0.372 (Lucas: B): no Foundry box; the name, time and trash in the card (last, after the cards are drawn)
 Hooks.on("renderChatMessageHTML", rxRender);   // v0.0.272: Use / Pass for the row's owner, Skip all others for the GM, the timer
 Hooks.once("ready", registerVersionTabs);

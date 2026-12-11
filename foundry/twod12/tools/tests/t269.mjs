@@ -32,8 +32,8 @@ console.log("Trick Shots' Pin carries it:", card("Trick Shots").system.versions[
 console.log("--- Lingering, Shake Off, Empowered");
 const { endsWithEncounter } = await import(ROOTURL + "module/automation.mjs");
 const fx = (flags, statuses) => ({ statuses: new Set(statuses), getFlag: (_s, k) => flags[k] });
-console.log("ends with the encounter: a Lingering with no duration", endsWithEncounter(fx({ effectUuid: "x", duration: { type: "" } }, ["bleed"])), "| an encounter one", endsWithEncounter(fx({ duration: { type: "encounter" } }, [])),
-  "| not: Dying", endsWithEncounter(fx({ effectUuid: "x", duration: { type: "" } }, ["dying"])), "| not: a Save ends it", endsWithEncounter(fx({ effectUuid: "x", saveEnd: { on: true } }, ["frightened"])), "| not: 2 rounds", endsWithEncounter(fx({ effectUuid: "x", duration: { type: "rounds" } }, ["prone"])));
+console.log("ends with the encounter: a Lingering with no duration", endsWithEncounter(fx({ effectUuid: "x", ends: {} }, ["bleed"])), "| an encounter one", endsWithEncounter(fx({ ends: { time: { on: true, mode: "encounter" } } }, [])),
+  "| not: Dying", endsWithEncounter(fx({ effectUuid: "x", ends: {} }, ["dying"])), "| not: a Save ends it", endsWithEncounter(fx({ effectUuid: "x", ends: { save: { on: true } } }, ["frightened"])), "| not: 2 rounds", endsWithEncounter(fx({ effectUuid: "x", ends: { time: { on: true, mode: "rounds", rounds: 2 } } }, ["prone"])));
 console.log("Lingering keeps the higher average:", src("module/effects.mjs").includes("if (next !== null && now >= next) return;"));
 console.log("Shake Off on another player's creature goes through the GM:", src("module/inline.mjs").includes('game.socket.emit("system.twod12", { type: "shakeOff"') && src("module/damage.mjs").includes('data?.type === "shakeOff"'));
 const A = src("module/actions.mjs"), I = src("module/inline.mjs");

@@ -123,8 +123,7 @@ export async function buildWeaponCard(item) {
 /** Features, Talents and anything else with a description: what is shown in the chat when its icon is clicked. */
 /** The "Modifies ..." blocks of a Talent or of an Action that is a Talent (canonical `modact: actionText` rules). */
 export const modifierBlocks = s => {
-  const fromRules = (s.rules ?? []).filter(r => r?.kind === "modact" && r.mode === "actionText" && r.spec).map(r => ({ spec: r.spec, when: r.whenUse, critical: r.critical, effects: r.effects }));
-  const list = fromRules.length ? fromRules : (s.modifiers ?? []).filter(m => m.spec);
+  const list = (s.rules ?? []).filter(r => r?.kind === "modact" && r.mode === "actionText" && r.spec).map(r => ({ spec: r.spec, when: r.whenUse, critical: r.critical, effects: r.effects }));
   return list.map(m => {
     const what = m.spec.replace(/^category:/i, "").replace(/^trait:/i, "trait ");
     return `<div class="iblock"><div class="eh">Modifies ${esc(what)}${m.when === "outOfTurn" ? " (out of your turn)" : ""}</div><div class="et">${m.critical ? `<b>Critical:</b> ${esc(m.critical)} ` : ""}${m.effects ? esc(m.effects) : ""}</div></div>`;

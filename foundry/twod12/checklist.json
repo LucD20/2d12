@@ -91,6 +91,19 @@
      "rev": 1
     }
    ]
+  },
+  {
+   "name": "Windows",
+   "items": [
+    {
+     "id": "effects-cleanup",
+     "v": "v0.0.735",
+     "title": "Effects still work after the legacy code left",
+     "do": "In a new world, open the Effect **Take Aim** (compendium Effects) and the Condition **Prone**: look at their Rules and Ends panes, change an end, save. Apply Take Aim to **Sylwen (level 1)** and Prone to an **Orc Warrior**. Hover both on the HUD and in the Effects catalog.",
+     "expect": "The panes open with no error (no \"Old setting\" or legacy pane); Ends offers End of Turn and Shake Off saves only; the saved change sticks. Each Effect shows its duration (\"until the end of your turn\") on the HUD, the catalog and the tooltip. The console shows no twod12 error.",
+     "rev": 1
+    }
+   ]
   }
  ]
 }

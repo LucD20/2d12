@@ -64,7 +64,7 @@ const { TWOD12 } = await import(ROOTURL + "module/config.mjs");
 const R = await import(ROOTURL + "module/fxrules.mjs");
 console.log("a duration type of the Effect's data:", TWOD12.durationTypes.fading);
 const ends = R.normEnds({ time: { on: true, mode: "fading", rounds: 3 } });
-console.log("Ends keeps it:", ends.time.mode, "| the summary:", R.endsSummaries(ends).time, "| the sentence:", R.endsSentence(ends), "| compiled:", JSON.stringify(R.compile([], ends).duration));
+console.log("Ends keeps it:", ends.time.mode, "| the summary:", R.endsSummaries(ends).time, "| the sentence:", R.endsSentence(ends));
 console.log("a Zone's Ends reads it as Rounds:", R.zoneEndsSentence(ends));
 const FS = await import(ROOTURL + "module/fxsheet.mjs");
 const tab = h => FS.fxTabHtml({ host: "effect", name: "Shaken", rules: [], ends: { time: { on: true, mode: "fading", rounds: 1 } }, adv: { isCondition: true, valued: h } });
@@ -75,7 +75,7 @@ console.log("its help, valued:", txt(tv.match(/Fading \(Chapter 2\)[^<]*/)?.[0])
 console.log("the Details line:", R.endsSummaries(R.normEnds({ time: { on: true, mode: "fading", rounds: 1 } })).time, "|", R.endsSentence(R.normEnds({ time: { on: true, mode: "fading", rounds: 1 } })));
 const { appliedUpdate } = await import(ROOTURL + "module/fxsync.mjs");
 const fxOf = (flags, value) => ({ flags: { twod12: flags }, getFlag: (s, k) => (k === "value" ? value : flags[k]), name: "Shaken" });
-const sysOf = (valued, type = "fading") => ({ valued, duration: { type, rounds: 1 }, settings: [], conditions: [], expireOn: [], grants: [] });
+const sysOf = (valued, type = "fading") => ({ valued, ends: { time: { on: true, mode: type, rounds: 1 } }, rules: [] });
 let u = null;
 try { u = appliedUpdate(fxOf({ duration: { type: "rounds", rounds: 2 }, remaining: 2 }, 3), sysOf(true), {}, "Shaken", "x.svg"); } catch (e) { u = { error: String(e.message ?? e) }; }
 console.log("an applied Effect edited to Fading (value 3): its duration and rounds left:", JSON.stringify(u?.duration ?? u), u?.update?.["flags.twod12.remaining"]);

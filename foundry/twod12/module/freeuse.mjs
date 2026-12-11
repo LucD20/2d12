@@ -142,9 +142,9 @@ const escT = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": 
 export function withGrantLine(version, grant) {
   if (!version || !grant) return version;
   let v = version;
-  for (const [on, does, text] of [[grant.on, grant.does ?? "half", grant.text], [grant.on2, grant.does2 ?? "text", grant.text2]]) {   // v0.0.266: a second line
+  for (const [on, text] of [[grant.on, grant.text], [grant.on2, grant.text2]]) {   // v0.0.266: a second line
     const o = String(on ?? ""), t = String(text ?? "").trim();
-    if (!o || !t || does !== "text") continue;
+    if (!o || !t) continue;
     v = { ...v };
     const add = k => { v[k] = [v[k], t].filter(Boolean).join(" "); };
     if (o === "crit") add("critical");

@@ -8,7 +8,7 @@ const items = { "u:oa-act": { name: "Opportunity Attack", type: "action", system
 globalThis.fromUuid = async u => items[u] ?? null;
 const AC = await import(ROOTURL + "module/actioncard.mjs");   // v0.0.439 (CARD-ONE step 7): buildInfoCard retired: the Feature card
 const strip = h => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-const oa = await AC.buildSoloCard({ type: "talent", name: "Opportunity Attack", system: { category: "Talent", level: 1, frequency: "", traits: T(), requirements: "", description: "<p>You punish those who move near you.</p>", actions: ["u:oa-act"], choiceOptions: [], modifiers: [{ spec: "category:Weapon Technique", when: "outOfTurn", critical: "You disrupt the triggering Action before it happens.", effects: "" }] } });
+const oa = await AC.buildSoloCard({ type: "talent", name: "Opportunity Attack", system: { category: "Talent", level: 1, frequency: "", traits: T(), requirements: "", description: "<p>You punish those who move near you.</p>", actions: ["u:oa-act"], choiceOptions: [], rules: [{ kind: "modact", mode: "actionText", spec: "category:Weapon Technique", whenUse: "outOfTurn", critical: "You disrupt the triggering Action before it happens.", effects: "" }] } });
 console.log("OA:", strip(oa)); console.log("   the Feature card (no card color):", !oa.includes("--card-color"), "| its title:", oa.includes('class="ap-title"'));
 const lb = await AC.buildSoloCard({ type: "talent", name: "Lesser Blessing", system: { category: "Talent", level: 1, frequency: "", traits: T("divine", "power"), requirements: "", description: "<p>Pick one blessing related to a god you follow.</p>", actions: [], choiceOptions: ["u:rime"], choiceLabel: "", choiceCount: 1, modifiers: [] } });
 console.log("Lesser Blessing:", strip(lb));

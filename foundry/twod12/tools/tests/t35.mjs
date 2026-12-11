@@ -26,6 +26,6 @@ const tc = await AC.buildSoloCard(tal); console.log("talent card:", /Talent/.tes
 await pv.sendItemToChat({ ...smite, type: "action" }); await pv.sendItemToChat({ ...weapon, type: "weapon" }); console.log("sent:", msgs.length, "messages");
 const eff = await import(ROOTURL + "module/effects.mjs");
 console.log("shortName:", JSON.stringify(eff.shortName("Effect: Smite (3)")), JSON.stringify(eff.shortName("effect:Bless")), JSON.stringify(eff.shortName("Smite")));
-const fl = { modifiers: [{ boons: 1, banes: 0, all: [], any: [], none: [] }] };
+const fl = { rules: [{ kind: "act", bb: { on: true, boons: 1 } }] };
 const list = [{ id: "e1", name: "Effect: Smite (3)", getFlag: (s, k) => fl[k] }]; list.get = id => list.find(e => e.id === id); const actor = { effects: list };
 console.log("dialog chip name:", eff.modifierList(actor, new Set(["strike"]))[0]?.name, "| check card source:", eff.resolveModifiers(actor, ["e1:0"]).sources[0].name);

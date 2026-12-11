@@ -61,7 +61,7 @@ const A = await import(ROOTURL + "module/actions.mjs");
 const strip = h => String(h).replace(/data-tooltip="[^"]*"/g, "").replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
 // the dice: d12 d12 for all; Lonny has cover (a bane), Nari a boon from an effect on her (Prone: Melee against her gains a boon)
 const coll = arr => Object.assign(arr, { get: id => arr.find(e => e.id === id) });
-nari.effects = coll([{ id: "pr", name: "Prone", statuses: new Set(["prone"]), getFlag: (s, k) => (k === "modifiers" ? [{ against: true, boons: 1, banes: 0, all: [], any: ["melee"], none: [], from: [] }] : undefined), flags: {} }]);
+nari.effects = coll([{ id: "pr", name: "Prone", statuses: new Set(["prone"]), getFlag: (s, k) => (k === "rules" ? [{ kind: "act", dir: "against", filter: { any: ["melee"] }, bb: { on: true, boons: 1 } }] : undefined), flags: {} }]);
 script = [6, 7,   2, 1,  2];   // d12 d12, then boon dice for Nari (1 die: shows 2 → 1), bane dice for Lonny (cover: 2 banes: shows 2, 1 → 1, 0)
 const ev = await A.useAction(kai, whirl).catch(e => ({ error: e }));
 if (ev?.error) { console.log("useAction failed:", ev.error.stack.split("\n").slice(0, 4).join(" | ")); }

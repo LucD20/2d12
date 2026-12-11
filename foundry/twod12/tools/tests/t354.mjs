@@ -51,7 +51,7 @@ console.log("--- 1. saveRollAll resolves fxList + extraMods via x.match");
 {
   const inSrc = src("module/inline.mjs");
   console.log("no x.applies:", !inSrc.includes("x.applies"), "| uses [...fxList, ...extraMods].filter(x => x.match):", inSrc.includes("[...fxList, ...extraMods].filter(x => x.match)"));
-  const sickFx = mkFx("s1", "Sickened 2", { value: 2, baseName: "Sickened", modifiers: [{ against: false, boons: 0, banes: 1, byValue: true, all: ["__save"], any: ["body", "instinct"], none: [] }] });
+  const sickFx = mkFx("s1", "Sickened 2", { value: 2, baseName: "Sickened", rules: [{ kind: "act", filter: { all: ["__save"], any: ["body", "instinct"] }, bb: { on: true, banes: 1, byValue: true } }] });
   const a = mkActor("Orc", [sickFx]);
   const extra = IN.saveExtraMods({}, { bane: 2, why: "Vulnerable 2" });
   const fxList = FX.modifierList(a, new Set(["body", "__save"]));
@@ -65,8 +65,8 @@ console.log("--- 2. Disabled Empowered and disabled Vulnerable ignored");
   const empOn = mkFx("e2", "Empowered", {}, { disabled: false, statuses: ["empowered"] });
   console.log("Empowered disabled/active:", FX.damageSteps(mkActor("A", [empOff]), new Set(["strike"])).empowered.length, FX.damageSteps(mkActor("B", [empOn]), new Set(["strike"])).empowered.length);
 
-  const vul3Off = mkFx("v3", "Vulnerable 3", { value: 3, baseName: "Vulnerable", modifiers: [{ against: true, boons: 1, banes: 0, byValue: true, all: [], any: [], none: [] }] }, { disabled: true, statuses: ["vulnerable"] });
-  const vul1On = mkFx("v1", "Vulnerable 1", { value: 1, baseName: "Vulnerable", modifiers: [{ against: true, boons: 1, banes: 0, byValue: true, all: [], any: [], none: [] }] }, { disabled: false, statuses: ["vulnerable"] });
+  const vul3Off = mkFx("v3", "Vulnerable 3", { value: 3, baseName: "Vulnerable", rules: [{ kind: "act", dir: "against", bb: { on: true, boons: 1, byValue: true } }] }, { disabled: true, statuses: ["vulnerable"] });
+  const vul1On = mkFx("v1", "Vulnerable 1", { value: 1, baseName: "Vulnerable", rules: [{ kind: "act", dir: "against", bb: { on: true, boons: 1, byValue: true } }] }, { disabled: false, statuses: ["vulnerable"] });
   const target = mkActor("T", [vul3Off, vul1On]);
   const atk = mkActor("Atk");
   const list = FX.modifierList(atk, new Set(["strike"]), [target]);

@@ -17,7 +17,7 @@ no token, no actor: null | nothing: null
 the prompt reads it and skips a gone document quietly: true
 --- 3. Fading picked on an Effect item
 a duration type of the Effect's data: Fading
-Ends keeps it: fading | the summary: Fading | the sentence: Lasts Fading (its value falls by 1 each round, ending at 0). | compiled: {"type":"fading","rounds":3}
+Ends keeps it: fading | the summary: Fading | the sentence: Lasts Fading (its value falls by 1 each round, ending at 0).
 a Zone's Ends reads it as Rounds: Lasts 3 rounds.
 the Lasts choice (EoT, Rounds, Fading, EoE): eot, rounds, fading (on), encounter | no Rounds stepper with Fading: true
 its help, valued: Fading (Chapter 2): its value is the rounds left; it counts down like Rounds, the value −1 at each count, and ends at 0. | without a value: Fading (Chapter 2) needs a value to fade: without one (Advanced: It has a value), it lasts 1 round.

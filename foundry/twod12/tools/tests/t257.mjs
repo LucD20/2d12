@@ -27,12 +27,8 @@ console.log("Projectile and Firearm (the keys are projectile and firearm since v
 
 console.log("--- the turn's Strike state (hooks.mjs)");
 const H = await import(ROOTURL + "module/hooks.mjs");
-const moved = [{ hook: { kind: "movedBoon", traits: ["ranged", "strike"], boons: 1, bb: "field" }, item: { name: "Shifting Aim" } }], alt = [{ hook: { kind: "alternateBoon", boons: 1 }, item: { name: "Blade and Bow" } }];
 const T = (...t) => new Set(t);
 console.log("a fresh turn:", JSON.stringify(H.stateNow(null, "k")), "| another turn's state is fresh:", H.stateNow({ key: "j", moved: true }, "k").moved === false);
-console.log("moved, a ranged Strike:", JSON.stringify(H.strikeChips(moved, alt, T("ranged", "strike", "weapon"), { moved: true, last: "" })), "| not moved:", H.strikeChips(moved, alt, T("ranged", "strike"), { moved: false, last: "" }).length);
-console.log("a melee Strike after a ranged one:", JSON.stringify(H.strikeChips([], alt, T("melee", "strike"), { last: "ranged", altUsed: false })), "| spent:", H.strikeChips([], alt, T("melee", "strike"), { last: "ranged", altUsed: true }).length, "| the same kind:", H.strikeChips([], alt, T("ranged", "strike"), { last: "ranged" }).length);
-console.log("strikeKind:", H.strikeKind(T("melee", "strike")), H.strikeKind(T("ranged", "strike")), JSON.stringify(H.strikeKind(T("ranged"))));
 
 console.log("--- Slip Away and Snap Shot (moment.mjs), Spotter (senses.mjs)");
 const M = await import(ROOTURL + "module/moment.mjs");

@@ -18,7 +18,7 @@ console.log("renamed with the value:", calls.join(" | "));
 // ---------------------------------------------------------------- Vulnerable
 console.log("--- Vulnerable");
 const F = "twod12";
-const vulFx = (id, name, value, baseName = "Vulnerable", mods = [{ against: true, boons: 1, banes: 0, byValue: true, all: [], any: [], none: [], from: [] }]) => ({ id, name, statuses: new Set(value != null ? ["vulnerable"] : []), getFlag: (s, k) => ({ modifiers: mods, value, baseName: value != null ? baseName : undefined })[k] });
+const vulFx = (id, name, value, baseName = "Vulnerable", rules = [{ kind: "act", dir: "against", bb: { on: true, boons: 1, byValue: true } }]) => ({ id, name, statuses: new Set(value != null ? ["vulnerable"] : []), getFlag: (s, k) => ({ rules, value, baseName: value != null ? baseName : undefined })[k] });
 const target = (effects, name = "Goblin") => ({ name, uuid: "Actor." + name, effects, statuses: new Set(), system: {}, itemTypes: { weapon: [] } });
 const me = { name: "Kai", uuid: "Actor.Kai", effects: [], statuses: new Set(), system: { }, itemTypes: { weapon: [] }, items: [] };
 globalThis.fromUuidSync = u => (u === "Actor.Goblin" ? goblin : u === "Actor.Orc" ? orc : null);
@@ -28,9 +28,9 @@ goblin = target([vulFx("e1", "Vulnerable 1", 1)]); console.log("Vulnerable 1:", 
 goblin = target([vulFx("e1", "Vulnerable 3", 3)]); console.log("Vulnerable 3:", boonsAgainst(goblin));
 goblin = target([vulFx("e1", "Vulnerable 2", 2), vulFx("e2", "Vulnerable 3", 3)]); console.log("two Vulnerable effects (2 and 3): only the highest counts:", boonsAgainst(goblin));
 goblin = target([vulFx("e1", "Vulnerable 2", 2), vulFx("e2", "Vulnerable 2", 2)]); console.log("two with the same value count once:", boonsAgainst(goblin));
-goblin = target([vulFx("e1", "Vulnerable 1", undefined, undefined, [{ against: true, boons: 1, banes: 0, all: [], any: [], none: [], from: [] }])]); console.log("an older item named Vulnerable 1 (no value on it):", boonsAgainst(goblin));
-goblin = target([vulFx("e1", "Vulnerable 3", undefined, undefined, [{ against: true, boons: 3, banes: 0, all: [], any: [], none: [], from: [] }]), vulFx("e2", "Vulnerable 2", 2)]); console.log("an older Vulnerable 3 and a new Vulnerable 2: the 3 counts:", boonsAgainst(goblin));
-goblin = target([vulFx("e1", "Vulnerable 2", 2), vulFx("e2", "Prone", undefined, undefined, [{ against: true, boons: 1, banes: 0, all: [], any: ["melee"], none: [], from: [] }])]); const all = E.modifierList(me, new Set(["melee"]), [goblin]).filter(m => m.match);
+goblin = target([vulFx("e1", "Vulnerable 1", undefined, undefined, [{ kind: "act", dir: "against", bb: { on: true, boons: 1 } }])]); console.log("an older item named Vulnerable 1 (no value on it):", boonsAgainst(goblin));
+goblin = target([vulFx("e1", "Vulnerable 3", undefined, undefined, [{ kind: "act", dir: "against", bb: { on: true, boons: 3 } }]), vulFx("e2", "Vulnerable 2", 2)]); console.log("an older Vulnerable 3 and a new Vulnerable 2: the 3 counts:", boonsAgainst(goblin));
+goblin = target([vulFx("e1", "Vulnerable 2", 2), vulFx("e2", "Prone", undefined, undefined, [{ kind: "act", dir: "against", filter: { any: ["melee"] }, bb: { on: true, boons: 1 } }])]); const all = E.modifierList(me, new Set(["melee"]), [goblin]).filter(m => m.match);
 console.log("Vulnerable 2 and Prone together (Prone is another condition):", all.map(m => `${m.name}: ${m.boons}`).join(" ; "));
 const orc = target([vulFx("o1", "Vulnerable 3", 3)], "Orc"); goblin = target([vulFx("e1", "Vulnerable 1", 1)]);
 const both = E.modifierList(me, new Set(["melee"]), [goblin, orc]).filter(m => /Vulnerable/.test(m.name)).map(m => `${m.name}: ${m.boons}`).join(" ; "); console.log("two targets, each with its own value:", both);

@@ -15,7 +15,7 @@ console.log("a message keeps:", JSON.stringify(m.msg), "|", R.plainText(R.senten
 ok(!("action" in m.msg) && !("asReaction" in m.msg), "message");
 const ed = src("module/fxsheet.mjs");
 console.log("editor: no Action button:", !ed.includes('"Action button"') && !ed.includes('"Prompt as a Reaction"'));
-console.log("an old message's Action is a grant:", src("module/rulequery.mjs").includes('if (x.msgAction) add("grant", { ...base, item: "", itemName: x.msgAction, itemType: "action"'));
+console.log("the old message's Action conversion is gone (the Effects cleanup):", !src("module/rulequery.mjs").includes("x.msgAction"));
 console.log("the start card names no kind:", !src("module/startstack.mjs").includes("markKind"), "| postMessages asks only grants:", src("module/automation.mjs").includes("if (item && m.ask) {"));
 const p = src("docs/EFFECTS-PROTOCOL.md");
 console.log("EFFECTS-PROTOCOL section 7:", p.includes("### 7. The Situational tab: an offer, a question or a Reaction"), "| offers in the grant row:", p.includes("`has`/`uses`/**`offers`**"));

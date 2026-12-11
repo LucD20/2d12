@@ -106,11 +106,10 @@ export function grantBadges(g, effect) {
   if (g.boons) { short.push(`+${g.boons} Boon${g.boons === 1 ? "" : "s"}`); long.push(`${g.boons} Boon${g.boons === 1 ? "" : "s"} on it`); }
   // v0.0.264: "On [a result], [what happens]"; v0.0.266: both lines, the badge short (the chips as their labels, cut), the whole line in the body
   const plain = t => String(t ?? "").replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@(\w+)\[[^\]]*\]/g, "$1").replace(/\s+/g, " ").trim();
-  for (const [on, does, text] of [[g.on, g.does, g.text], [g.on2, g.does2 ?? "text", g.text2]]) {
-    if (!on || (does === "text" && !text)) continue;
+  for (const [on, text] of [[g.on, g.text], [g.on2, g.text2]]) {
+    if (!on || !text) continue;
     const w = TWOD12.grantOnChoices?.[on] ?? on, when = w.replace(/^a /, "").replace(" or more", "+");
-    if (does === "text") { const p = plain(text); short.push(`${when}: ${p.length > 28 ? `${p.slice(0, 27).trim()}…` : p}`); long.push(`On ${w}, the card says "${p}"`); }
-    else { short.push(`half on ${when}`); long.push(`On ${w}, the target's next damage is halved`); }
+    const p = plain(text); short.push(`${when}: ${p.length > 28 ? `${p.slice(0, 27).trim()}…` : p}`); long.push(`On ${w}, the card says "${p}"`);
   }
   for (const r of effectRules(effect)) {
     if (r.kind !== "act" || !r.dmg?.on) continue;

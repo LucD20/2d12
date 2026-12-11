@@ -57,7 +57,6 @@ a Reload shot with Enfeebled 1: 2 - 1                        chips: Empowered 0,
 a Reload shot, the player lowers Enfeebled to 0              chips: Empowered 0, Enfeebled - | the damage uses step 0
 granted by an Action (@Use ...|empowered:1)                  chips: Empowered 1, Enfeebled - | the damage uses step 1
 granted Empowered 1 and Enfeebled 2                          chips: Empowered 1, Enfeebled - | the damage uses step 1
-an older effect that stored true                             chips: Empowered 1, Enfeebled - | the damage uses step 1
 --- the conditions Empowered N and Enfeebled N on the token
 the condition Empowered 2                                    chips: Empowered 1, Enfeebled - | the damage uses step 1
 the condition Enfeebled 3                                    chips: Empowered 0, Enfeebled - | the damage uses step 0

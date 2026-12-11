@@ -6,7 +6,7 @@ globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class
 globalThis.Combat = class {}; globalThis.CONFIG = { statusEffects: [], time: {} }; globalThis.Hooks = { on() {}, once() {} };
 globalThis.ui = { notifications: { info() {}, warn() {}, error() {} } }; globalThis.game = { settings: { get: () => { throw new Error("no setting"); } }, user: { id: "u" }, socket: { on() {}, emit() {} } };
 globalThis.canvas = { grid: { size: 100 }, tokens: { placeables: [] } };
-const S = a => new Set(a), blank = { attrs: S([]), all: S([]), any: S([]), none: S([]), from: S([]), tiers: S([]) };
+const S = a => new Set(a);
 console.log("--- Split");
 const { splitModes, splitView } = await import(ROOTURL + "module/split.mjs");
 const { rollSource } = await import(ROOTURL + "module/rollsource.mjs");
@@ -30,8 +30,8 @@ console.log("Aura 3, allies, and the Paladin:", plan({ size: 3, who: "allies", s
 console.log("the module wires hooks and keeps the effects it made:", fs.readFileSync(ROOT + "module/aura.mjs", "utf8").includes("auraFrom: key") && fs.readFileSync(ROOT + "module/twod12.mjs", "utf8").includes("registerAuraHooks();"));
 console.log("--- On damage (Tags)");
 const T = await import(ROOTURL + "module/triggers.mjs");
-const feature = (settings, min = 0) => ({ id: "pj", name: "Profane Judgment", type: "feature", system: { settings: settings.map(x => ({ ...blank, minEscalation: min, ...x })) } });
-const trig = { type: "ondamage", trigSub: "Ho", trigTag: "Profane", fxUuid: "Compendium.twod12.effects.Item.enf" };
+const feature = (rules, min = 0) => ({ id: "pj", name: "Profane Judgment", type: "feature", system: { rules: rules.map(r => ({ ...r, gate: { minEsc: min } })) } });
+const trig = { kind: "grant", item: "Compendium.twod12.effects.Item.enf", itemType: "effect", when: "damage", sub: "Ho", tag: "Profane" };
 const paladin = (esc, min = 0) => ({ name: "Kai", type: "character", system: { escalation: esc }, effects: [], itemTypes: { feature: [feature([trig], min)], talent: [] } });
 const target = tags => ({ name: "Wight", system: { tags: S(tags) } });
 const hit = (src, tgt, comps) => T.matchingTriggers(src, tgt, comps).map(t => t.fxUuid.split(".").pop()).join(",") || "nothing";
@@ -40,10 +40,10 @@ console.log("an Escalation passive trigger (from 2): at 1:", hit(paladin(1, 2), 
 const dmg = fs.readFileSync(ROOT + "module/damage.mjs", "utf8");
 console.log("applied when the damage is applied:", dmg.includes("await runDamageTriggers(src, actor, row.uuid, row.comps ?? []);"));
 const FX = await import(ROOTURL + "module/fxrules.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs");
-const st = [{ ...blank, type: "aura", auraSize: 3, auraWho: "allies", auraSelf: true, fxUuid: "Compendium.x.Item.vigil" }, { ...blank, type: "ondamage", trigSub: "Ho", trigTag: "Profane", fxUuid: "Compendium.x.Item.enf" }];
-const stRules = RQ.itemRules({ settings: st });
+const st = [{ kind: "aura", size: "3", inside: { carries: [{ on: true, who: "allies", self: true, fx: "Compendium.x.Item.vigil" }] } }, { kind: "grant", item: "Compendium.x.Item.enf", itemType: "effect", when: "damage", sub: "Ho", tag: "Profane" }];
+const stRules = RQ.itemRules({ rules: st });
 console.log(stRules.map(r => FX.plainText(FX.sentence(r))).join(" | "));
-console.log("rules:", JSON.stringify(stRules.map(r => r.kind === "aura" ? { kind: r.kind, size: r.size, carry: r.inside.carry } : { kind: r.kind, trigger: r.trigger, fx: r.fx, dmgSub: r.dmgSub, dmgTag: r.dmgTag })));
+console.log("rules:", JSON.stringify(stRules.map(r => r.kind === "aura" ? { kind: r.kind, size: r.size, carry: r.inside.carry } : { kind: r.kind, when: r.when, item: r.item, sub: r.sub, tag: r.tag })));
 
 console.log("--- v0.0.127: the roll dialog and the chat say when a trigger or a damage effect is in play");
 const tn = (src, tgts, subs) => T.triggerNotices(src, tgts, S(subs)).map(n => n.text).join(" | ") || "nothing";
@@ -56,7 +56,7 @@ console.log("the dialog lists bonus damage effects and triggers:", acts2.include
 console.log("--- v0.0.128: hover texts live on the items; chips are short; per creature; the Aura's squares");
 const { hoverOf } = await import(ROOTURL + "module/util.mjs");
 console.log("hover of an item:", JSON.stringify(hoverOf("", "<p>When you deal <b>Holy</b> damage&nbsp;to a Profane creature, it is <i>Enfeebled 1</i> (EoT).</p>")), "| its own hover text wins:", JSON.stringify(hoverOf("Holy hurts the profane", "<p>long text</p>")), "| long descriptions are cut at:", hoverOf("", "x ".repeat(500)).length);
-const featH = { id: "pj2", name: "Profane Judgment", type: "feature", system: { description: "<p>Holy damage makes the Profane Enfeebled 1 (EoT).</p>", hover: "", settings: [{ ...blank, type: "ondamage", trigSub: "Ho", trigTag: "Profane", fxUuid: "Compendium.x.Item.enf", minEscalation: 0 }] } };
+const featH = { id: "pj2", name: "Profane Judgment", type: "feature", system: { description: "<p>Holy damage makes the Profane Enfeebled 1 (EoT).</p>", hover: "", rules: [{ kind: "grant", item: "Compendium.x.Item.enf", itemType: "effect", when: "damage", sub: "Ho", tag: "Profane" }] } };
 const palH = { name: "Kai", type: "character", system: { escalation: 0 }, effects: [], itemTypes: { feature: [featH], talent: [] } };
 const w1 = { uuid: "Actor.wight", name: "Wight", system: { tags: S(["profane"]) } }, w2 = { uuid: "Actor.ghoul", name: "Ghoul", system: { tags: S(["profane"]) } };
 const nn = T.triggerNotices(palH, [w1, w2], S(["Ho"]));
@@ -77,8 +77,8 @@ const ring = (token, size) => AU.auraCells(token, size, 100, tokenDistance);
 console.log("edges of the limit: one square", edges([{ x: 0, y: 0 }]), "| Aura 1 around one square (a 3x3 block)", edges(ring({ x: 0, y: 0, width: 1, height: 1 }, 1)), "| Aura 2 (a rounded square)", edges(ring({ x: 0, y: 0, width: 1, height: 1 }, 2)), "| two squares apart (two limits)", edges([{ x: 0, y: 0 }, { x: 300, y: 0 }]), "| two squares side by side (shared edge not drawn)", edges([{ x: 0, y: 0 }, { x: 100, y: 0 }]));
 const c = a => { const k = AU.auraColors(a); return `outline ${k.outline.toString(16).padStart(6, "0")}, squares ${k.fill.toString(16).padStart(6, "0")}`; };
 console.log("colors: allies by default:", c({ who: "allies" }), "| enemies:", c({ who: "enemies" }), "| its own:", c({ who: "allies", outline: "#d4a62a", fill: "#3fb68b" }), "| a bad value falls back:", c({ who: "all", outline: "gold" }));
-const rulesC = RQ.itemRules({ settings: [{ ...blank, type: "aura", auraSize: 3, auraWho: "allies", auraSelf: true, auraOutline: "#d4a62a", auraFill: "#d4a62a", fxUuid: "Compendium.x.Item.vigil" }] });
+const rulesC = RQ.itemRules({ rules: [{ kind: "aura", size: "3", inside: { carries: [{ on: true, who: "allies", self: true, fx: "Compendium.x.Item.vigil" }] }, outline: "#d4a62a", fill: "#d4a62a" }] });
 console.log("the rules carry the colors:", JSON.stringify(rulesC.map(r => ({ size: r.size, outline: r.outline, fill: r.fill, carry: r.inside.carry }))));
 const aur2 = fs.readFileSync(ROOT + "module/aura.mjs", "utf8"), fxs2 = fs.readFileSync(ROOT + "module/fxsheet.mjs", "utf8");
 console.log("drawn in combat, for every token with an Aura:", aur2.includes('const inCombat = !!game.combat?.started && outlinesOn()') && aur2.includes("if (!inCombat && t.id !== hoveredId) continue;"), "| the squares only on hover:", aur2.includes("if (t.id === hoveredId && grid?.highlightPosition)"), "| both PixiJS 7 and 8 drawing:", aur2.includes("typeof g.lineStyle === \"function\"") && aur2.includes("g.stroke({"), "| color pickers in the editor:", fxs2.includes(".outline") && fxs2.includes(".fill"), "| a setting turns the combat outlines off:", fs.readFileSync(ROOT + "module/twod12.mjs", "utf8").includes('"auraOutlines"'));
-console.log("the Paladin's auras have their own colors:", ["Brace", "Divine Vigil"].map(n => { const d = docs2.find(x => x.name === n && x.type !== "action") ?? REMOVED_B5FX.find(x => x.name === n); return `${n}: ${d?.system.rules?.find(r => r.kind === "aura")?.outline ?? d?.system.settings?.[0]?.auraOutline ?? d?.system.zone?.outline}`; }).join(" | "));
+console.log("the Paladin's auras have their own colors:", ["Brace", "Divine Vigil"].map(n => { const d = docs2.find(x => x.name === n && x.type !== "action") ?? REMOVED_B5FX.find(x => x.name === n); return `${n}: ${d?.system.rules?.find(r => r.kind === "aura")?.outline ?? d?.system.zone?.outline}`; }).join(" | "));

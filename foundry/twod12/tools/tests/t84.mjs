@@ -8,10 +8,10 @@ const fire = (h, ...args) => (hooks[h] ?? []).forEach(f => f(...args));
 globalThis.ChatMessage = { create: async () => {}, getSpeaker: () => ({}) };
 globalThis.ui = { notifications: { info() {}, error() {}, warn() {} } };
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async h => h } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
-const mkItem = (name, system = {}) => { const it = { uuid: `Item.${name}`, name, type: "effect", img: "i", system: { description: "", selfApplied: false, linked: "", duration: { type: "", rounds: 1 }, settings: [], expireOn: new Set(), expireAll: false, ...system }, toObject() { return { system: { name } }; } }; return it; };
-const prone = mkItem("Prone", { linked: "Hindered", settings: [{ type: "boonbane", boons: 1, banes: 0, all: [], any: [], none: [], from: [], tiers: [] }] });
-const hindered = mkItem("Hindered", { settings: [{ type: "speed", mode: "override", formula: "floor(speed/2)" }] });
-const stand = mkItem("Stand Up", { linked: "Prone, Nothing, Stand Up" });   // a loop and a name that doesn't exist
+const mkItem = (name, system = {}) => { const it = { uuid: `Item.${name}`, name, type: "effect", img: "i", system: { description: "", selfApplied: false, rules: [], ends: {}, ...system }, toObject() { return { system: { name } }; } }; return it; };
+const prone = mkItem("Prone", { rules: [{kind: "act", bb: {on: true, boons: 1}}, { kind: "grant", itemType: "effect", itemName: "Hindered" }] });
+const hindered = mkItem("Hindered", { rules: [{kind: "value", stat: "speed", val: "0", mode: "inc"}] });
+const stand = mkItem("Stand Up", { rules: [{ kind: "grant", itemType: "effect", itemName: "Prone" }, { kind: "grant", itemType: "effect", itemName: "Nothing" }, { kind: "grant", itemType: "effect", itemName: "Stand Up" }] });   // a loop and a name that doesn't exist
 const items = [prone, hindered, stand];
 globalThis.game = { settings: { get: () => true, register() {} }, time: { worldTime: 0 }, user: { isActiveGM: true, isGM: true, id: "u1" }, items, packs: new Map(), combat: null, socket: { emit() {}, on() {} }, actors: [] };
 globalThis.fromUuid = async u => items.find(i => i.uuid === u) ?? (u === "Actor.kai" ? kai : null);
@@ -38,7 +38,7 @@ kai = mkActor(); await E.applyEffects(["Item.Prone"], ["Actor.kai"], origin, { d
 console.log("a 3-round Prone: the linked Hindered lasts the same:", kai.effects.map(e => `${e.name} ${e.flags.twod12.duration.type} ${e.flags.twod12.duration.rounds}`).join(" | "));
 // ---------------------------------------------------------------- the same effect again keeps the longer duration (it doesn't stack)
 console.log("\n--- the same effect applied again");
-const rage = mkItem("Rage", { settings: [{ type: "boonbane", boons: 0, banes: 0, empowered: 2, enfeebled: 0, all: [], any: [], none: [], from: [], tiers: [] }] });
+const rage = mkItem("Rage", { rules: [{ kind: "act", emp: { on: true, emp: 2 } }] });
 items.push(rage);
 const remainingOf = () => kai.effects.filter(e => e.name === "Rage").map(e => `${e.flags.twod12.duration.type} ${e.flags.twod12.remaining}`).join(" | ") || "none";
 kai = mkActor(); await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { type: "rounds", rounds: 3 } });
@@ -51,14 +51,14 @@ await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { type: "
 console.log("--- Empowered and Enfeebled values on an effect");
 const mod = e => { const r = e.flags.twod12.rules[0]; return `empowered ${JSON.stringify(r?.emp?.on ? r.emp.emp : 0)}, enfeebled ${JSON.stringify(r?.emp?.on ? r.emp.enf : 0)}`; };
 kai = mkActor(); await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin); console.log("Rage (Empowered 2):", mod(kai.effects[0]));
-const dread = mkItem("Dread", { settings: [{ type: "boonbane", boons: 0, banes: 0, empowered: 0, enfeebled: 3, all: [], any: [], none: [], from: [], tiers: [] }] }); items.push(dread);
+const dread = mkItem("Dread", { rules: [{ kind: "act", emp: { on: true, emp: 0, enf: 3 } }] }); items.push(dread);
 kai = mkActor(); await E.applyEffects(["Item.Dread"], ["Actor.kai"], origin); console.log("Dread (Enfeebled 3):", mod(kai.effects[0]));
-const oldFx = mkItem("Old Bloodlust", { settings: [{ type: "boonbane", boons: 1, banes: 0, empowered: true, all: ["melee", "weapon"], any: [], none: [], from: [], tiers: [] }] }); items.push(oldFx);
+const oldFx = mkItem("Old Bloodlust", { rules: [{ kind: "act", filter: { all: ["melee", "weapon"] }, bb: { on: true, boons: 1 }, emp: { on: true } }] }); items.push(oldFx);
 kai = mkActor(); await E.applyEffects(["Item.Old Bloodlust"], ["Actor.kai"], origin); console.log("an older effect that stored true:", mod(kai.effects[0]));
-const junk = mkItem("Junk", { settings: [{ type: "boonbane", boons: 0, banes: 0, empowered: -4, enfeebled: "x", all: [], any: [], none: [], from: [], tiers: [] }] }); items.push(junk);
+const junk = mkItem("Junk", { rules: [{ kind: "act", emp: { on: true, emp: -4, enf: "x" } }] }); items.push(junk);
 kai = mkActor(); await E.applyEffects(["Item.Junk"], ["Actor.kai"], origin); console.log("negative and garbage values are cleaned:", mod(kai.effects[0]));
-const dsteps = E.damageSteps({ effects: [{ name: "Rage (4 rounds)", getFlag: (s, k) => (k === "modifiers" ? [{ against: false, empowered: 2, enfeebled: 0, all: ["melee"], any: [], none: [], from: [] }, { against: true, empowered: 5, enfeebled: 0, all: [], any: [], none: [], from: [] }] : undefined) }, { name: "Dread", getFlag: (s, k) => (k === "modifiers" ? [{ against: false, empowered: 0, enfeebled: 1, all: [], any: [], none: [], from: [] }] : undefined) }] }, new Set(["melee", "weapon"]));
-console.log("damageSteps for a [Melee] Action:", JSON.stringify(dsteps), "| for a [Ranged] one:", JSON.stringify(E.damageSteps({ effects: [{ name: "Rage", getFlag: (s, k) => (k === "modifiers" ? [{ against: false, empowered: 2, enfeebled: 0, all: ["melee"], any: [], none: [], from: [] }] : undefined) }] }, new Set(["ranged"]))), "| nobody:", JSON.stringify(E.damageSteps(null, new Set())));
+const dsteps = E.damageSteps({ effects: [{ name: "Rage (4 rounds)", getFlag: (s, k) => (k === "rules" ? [{ kind: "act", filter: { all: ["melee"] }, emp: { on: true, emp: 2 } }, { kind: "act", dir: "against", emp: { on: true, emp: 5 } }] : undefined) }, { name: "Dread", getFlag: (s, k) => (k === "rules" ? [{ kind: "act", emp: { on: true, emp: 0, enf: 1 } }] : undefined) }] }, new Set(["melee", "weapon"]));
+console.log("damageSteps for a [Melee] Action:", JSON.stringify(dsteps), "| for a [Ranged] one:", JSON.stringify(E.damageSteps({ effects: [{ name: "Rage", getFlag: (s, k) => (k === "rules" ? [{ kind: "act", filter: { all: ["melee"] }, emp: { on: true, emp: 2 } }] : undefined) }] }, new Set(["ranged"]))), "| nobody:", JSON.stringify(E.damageSteps(null, new Set())));
 // ---------------------------------------------------------------- conditions with a value, and the conditions an effect applies (riders)
 console.log("\n--- conditions with a value, and an effect that applies conditions");
 const empowered = mkItem("Empowered", { isCondition: true, valued: true }), enfeebled = mkItem("Enfeebled", { isCondition: true, valued: true });
@@ -70,7 +70,7 @@ await E.applyEffects(["Item.Empowered"], ["Actor.kai"], origin, { value: 2 }); c
 kai = mkActor(); await E.applyEffects(["Item.Enfeebled"], ["Actor.kai"], origin, { value: 0 }); console.log("a value of 0 counts as 1:", valuesOf());
 kai = mkActor(); await E.applyEffects(["Item.Enfeebled"], ["Actor.kai"], origin, { value: -4 }); console.log("a negative value counts as 1:", valuesOf());
 kai = mkActor(); await E.applyEffects(["Item.Prone"], ["Actor.kai"], origin, { value: 5 }); console.log("a condition without a value ignores it:", kai.effects.map(e => e.name + (e.flags.twod12.value != null ? " " + e.flags.twod12.value : "")).join(", "));
-const rider = (name, conditions, extra = {}) => { const it = mkItem(name, { conditions, ...extra }); items.push(it); return it; };
+const rider = (name, conditions, extra = {}) => { const it = mkItem(name, { rules: conditions.map(c => ({ kind: "grant", itemType: "effect", item: c.uuid, itemName: c.name, val: c.value, valued: c.valued, valMode: c.mode ?? "set" })), ...extra }); items.push(it); return it; };
 rider("Dreadful Presence", [{ uuid: "Item.Enfeebled", name: "Enfeebled", value: 2, valued: true }]);
 rider("Battle Fervor", [{ uuid: "Item.Empowered", name: "Empowered", value: 1, valued: true }, { uuid: "Item.Prone", name: "Prone", value: 1, valued: false }]);
 rider("Broken Link", [{ uuid: "Item.Nothing", name: "Nothing", value: 1, valued: true }, { uuid: "Item.Broken Link", name: "itself", value: 1, valued: false }, { uuid: "", name: "", value: 1, valued: false }]);
@@ -138,7 +138,7 @@ kai = mkActor(); await E.applyEffects(["Item.Empowered"], ["Actor.kai"], origin,
 console.log("\n--- world copies that shadow the compendium (Conditions and Effects)");
 const mkDoc = (name, system) => ({ name, _id: name.replace(/\W/g, ""), system });
 const mkPack = docs => ({ getIndex: async () => docs.map(d => ({ name: d.name, _id: d._id })), getDocument: async id => docs.find(d => d._id === id) });
-const base = { linked: "", description: "<p>a</p>", duration: { type: "", rounds: 1 }, settings: [], selfApplied: false, expireOn: [], valued: false, conditions: [], isCondition: true };
+const base = { description: "<p>a</p>", rules: [], ends: {}, selfApplied: false, valued: false, isCondition: true };
 const condPack = mkPack([mkDoc("Prone", base), mkDoc("Empowered", { ...base, valued: true }), mkDoc("Vulnerable", { ...base, valued: true })]);
 const effPack = mkPack([mkDoc("Rage", { ...base, isCondition: false })]);
 const wItem = (name, system) => ({ name, uuid: "Item." + name, type: "effect", system });

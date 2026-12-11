@@ -26,25 +26,33 @@
    "foundry": {
     "img": "icons/svg/sword.svg",
     "automation": "gold",
-    "settings": [
+    "rules": [
      {
-      "type": "bonusdamage",
-      "dmg": "2",
-      "dmgPool": "B",
-      "dmgSub": "",
-      "tiers": [
-       "t3"
-      ],
-      "text": "",
-      "fxUuid": "",
-      "all": [
-       "melee",
-       "strike",
-       "weapon",
-       "__twohanded"
-      ],
-      "any": [],
-      "none": []
+      "kind": "act",
+      "filter": {
+       "all": [
+        "melee",
+        "strike",
+        "weapon",
+        "__twohanded"
+       ]
+      },
+      "dmg": {
+       "on": true,
+       "list": [
+        {
+         "dice": "2",
+         "pool": "B",
+         "sub": "",
+         "tiers": [
+          3
+         ],
+         "fx": "",
+         "fxName": "",
+         "text": ""
+        }
+       ]
+      }
      }
     ]
    },
@@ -143,11 +151,13 @@
     "actions": [
      "Pummel"
     ],
-    "settings": [
+    "rules": [
      {
-      "type": "weaponprop",
-      "wpWhich": "fists",
-      "wpProp": "nonthreatening"
+      "kind": "modact",
+      "mode": "weaponProp",
+      "weapon": "fists",
+      "gl": "loses",
+      "prop": "nonthreatening"
      }
     ]
    },
@@ -320,15 +330,18 @@
    "foundry": {
     "img": "icons/svg/target.svg",
     "automation": "gold",
-    "settings": [
+    "rules": [
      {
-      "type": "ignore",
-      "ignoreRule": "rangeBane",
-      "all": [
-       "projectile"
-      ],
-      "any": [],
-      "none": []
+      "kind": "act",
+      "filter": {
+       "all": [
+        "projectile"
+       ]
+      },
+      "ign": {
+       "on": true,
+       "range": "one"
+      }
      }
     ]
    },
@@ -349,15 +362,18 @@
    "foundry": {
     "img": "icons/svg/target.svg",
     "automation": "gold",
-    "settings": [
+    "rules": [
      {
-      "type": "ignore",
-      "ignoreRule": "engagedSelf",
-      "all": [
-       "ranged"
-      ],
-      "any": [],
-      "none": []
+      "kind": "act",
+      "filter": {
+       "all": [
+        "ranged"
+       ]
+      },
+      "ign": {
+       "on": true,
+       "engaged": true
+      }
      }
     ]
    },

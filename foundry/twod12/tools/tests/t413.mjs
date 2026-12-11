@@ -64,7 +64,7 @@ console.log("the held line:", txt(h.match(/class="st-held">([\s\S]*?)<\/div>/)?.
 console.log("the GM's Skip passes the row being resolved:", h.includes('data-st-act="skipRun" data-st-id="s1"'));
 
 console.log("--- 5. the record under the triggering card");
-const done = { id: "s1", rows: [R(0, "Grave Wisp", "Dying Flare", { state: "use", result: "done", out: { tier: 2 }, kids: [{ name: "Aveline", itemName: "Shield of Faith", kind: "interrupt", result: "done", out: { half: true } }] }), R(1, "Aveline", "Judge", { state: "use", result: "done", out: {} }), R(2, "Orc", "Backhand", { state: "pass" })] };
+const done = { id: "s1", rows: [R(0, "Grave Wisp", "Dying Flare", { state: "use", result: "done", out: { tier: 2 }, kids: [{ name: "Aveline", itemName: "Shield of Faith", kind: "interrupt", result: "done", out: {} }] }), R(1, "Aveline", "Judge", { state: "use", result: "done", out: {} }), R(2, "Orc", "Backhand", { state: "pass" })] };
 const rec = SP.chainSummaryHtml(done);
 console.log("lines:", [...rec.matchAll(/<div class="rxc-row( kid)?">([\s\S]*?)<\/div>/g)].map(m => (m[1] ? "  " : "") + txt(m[2])).join(" | "));
 

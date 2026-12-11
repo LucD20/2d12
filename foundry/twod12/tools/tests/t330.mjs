@@ -11,8 +11,8 @@ const flags = { quarry: { uuid: "Scene.s.Token.gw", name: "Grave Wisp", kind: "j
 const durgan = { uuid: "Actor.du", getFlag: (s, k) => flags[k] };
 const fx = (id, name, origin, f = {}) => ({ id, name, origin, disabled: false, getFlag: (s, k) => f[k] });
 globalThis.canvas = { tokens: { placeables: [
-  { name: "Ogre Chieftain", actor: { uuid: "Scene.s.Token.oc.Actor.oc", effects: [fx("e1", "Taunted (Durgan)", "Actor.du", { endsWithOrigin: true }), fx("e2", "Vulnerable 1", "Actor.du", {}), fx("e3", "Daunted", "Actor.sy", { endsWithOrigin: true })] } },
-  { name: "Orc Warrior", actor: { uuid: "Scene.s.Token.ow.Actor.ow", effects: [fx("e4", "Grabbed", "Actor.du", { endsWithOrigin: true }), fx("e5", "Immobilized", "Actor.du", { endsWithOrigin: true, linkedTo: "e4" })] } },
+  { name: "Ogre Chieftain", actor: { uuid: "Scene.s.Token.oc.Actor.oc", effects: [fx("e1", "Taunted (Durgan)", "Actor.du", { ends: { down: { on: true } } }), fx("e2", "Vulnerable 1", "Actor.du", {}), fx("e3", "Daunted", "Actor.sy", { ends: { down: { on: true } } })] } },
+  { name: "Orc Warrior", actor: { uuid: "Scene.s.Token.ow.Actor.ow", effects: [fx("e4", "Grabbed", "Actor.du", { ends: { down: { on: true } } }), fx("e5", "Immobilized", "Actor.du", { ends: { down: { on: true } }, linkedTo: "e4" })] } },
   { name: "Durgan", actor: { uuid: "Actor.du", effects: [] } }
 ] } };
 const inp = MK.placedOf(durgan);
@@ -41,8 +41,8 @@ console.log("no Apply effect line after a mark lands (v0.0.613, M1):", !act.incl
   const fx2 = (id, name, origin, f, owner) => ({ id, name, origin, disabled: false, getFlag: (s, k) => f[k], delete: async () => { const i = owner().effects.findIndex(e => e.id === id); if (i >= 0) owner().effects.splice(i, 1); } });
   let orc, durg, ogre;
   const ave = mkActor("Actor.av", "Aveline", "Scene.s.Token.av");
-  orc = mkActor("Scene.s.Token.ow.Actor.ow", "Orc Warrior", "Scene.s.Token.ow", [fx2("t1", "Taunted (Durgan)", "Actor.du", { endsWithOrigin: true }, () => orc), fx2("v1", "Vulnerable 1", "Actor.du", {}, () => orc)]);
-  durg = mkActor("Actor.du", "Durgan", "Scene.s.Token.du", [fx2("d1", "Daunted", "Scene.s.Token.oc.Actor.oc", { endsWithOrigin: true }, () => durg)]);
+  orc = mkActor("Scene.s.Token.ow.Actor.ow", "Orc Warrior", "Scene.s.Token.ow", [fx2("t1", "Taunted (Durgan)", "Actor.du", { ends: { down: { on: true } } }, () => orc), fx2("v1", "Vulnerable 1", "Actor.du", {}, () => orc)]);
+  durg = mkActor("Actor.du", "Durgan", "Scene.s.Token.du", [fx2("d1", "Daunted", "Scene.s.Token.oc.Actor.oc", { ends: { down: { on: true } } }, () => durg)]);
   ogre = mkActor("Scene.s.Token.oc.Actor.oc", "Ogre Chieftain", "Scene.s.Token.oc");
   store["Actor.av"] = { quarry: { uuid: "Scene.s.Token.ow", name: "Orc Warrior", kind: "judge" } };
   const all = [ave, orc, durg, ogre];

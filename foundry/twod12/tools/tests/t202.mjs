@@ -5,11 +5,9 @@ import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL(".
 import fs from "node:fs";
 globalThis.foundry ??= { utils: {} };
 const src = f => fs.readFileSync(ROOT + f, "utf8");
-const H = await import(ROOTURL + "module/halfhint.mjs");
-const t = (h, tier, crit = false) => (H.halfHits(h, tier, crit) ? "y" : "n");
-console.log("halfHits t3:", [0, 1, 2, 3].map(n => t("t3", n)).join(""), "| t2:", [0, 1, 2, 3].map(n => t("t2", n)).join(""), "| t1:", [0, 1, 2, 3].map(n => t("t1", n)).join(""), "| crit:", t("crit", 3, false), t("crit", 2, true), "| all:", t("all", 0), "| never:", t("", 3), t(null, 3));
+console.log("the half rider is gone (the Effects cleanup):", !fs.existsSync(ROOT + "module/halfhint.mjs"));
 const rq = src("module/rulequery.mjs"), fxs = src("module/fxsheet.mjs"), ac = src("module/actions.mjs");
-console.log("the old fields read as before:", rq.includes('x.grantOn || x.halfOn || (x.halfT3 ? "t3" : "")') && rq.includes('text: String(a?.text ?? "").trim()'));   // v0.0.264 / v0.0.606
+console.log("a rider's line is read from its rule:", rq.includes('text: String(a?.text ?? "").trim()'));   // v0.0.264 / v0.0.606
 console.log("the editor: the result, what happens, the line:", fxs.includes("riders.${i}.tiers") && fxs.includes("riders.${i}.crit") && fxs.includes("fr-riders"));
 console.log("the granted use's card gets the line:", ac.includes("if (opts.grant?.grant) version = withGrantLine(version, opts.grant.grant);"));
 console.log("the Versions editor opens an effect by its name:", "retired in v0.0.415 (pack CL: the Versions editor; the Action sheet edits the Versions)");

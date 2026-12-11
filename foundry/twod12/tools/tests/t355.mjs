@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t355.mjs)
 // v0.0.605 (Effects Unification Pack 1): canonical 10-kind rule model, shared "When it works" gate & ruleActive(),
-// upgradeRule(), unified Ends & Lifecycle, repeatable carries[] + Guard on Aura & Zone, Details tab rendering across
+// unified Ends & Lifecycle, repeatable carries[] + Guard on Aura & Zone, Details tab rendering across
 // all 10 kinds and 8 host modes, and DataModel schema additions in data.mjs.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -31,24 +31,7 @@ console.log("all pass:", R.ruleActive(gRule, okCtx),
   "| missing cond:", R.ruleActive(gRule, { ...okCtx, statuses: new Set() }),
   "| forbidden cond:", R.ruleActive(gRule, { ...okCtx, effectNames: new Set(["Prone"]) }));
 console.log("sees gate:", R.ruleActive(D("act", { gate: { sees: true } }), { seesOrigin: true }), R.ruleActive(D("act", { gate: { sees: true } }), { seesOrigin: false }));
-console.log("stayed/alternated:", R.ruleActive(D("act", { gate: { turnMove: "stayedThisTurn" } }), { stayedThisTurn: true }),
-  R.ruleActive(D("act", { gate: { turnMove: "alternatedStrike" } }), { alternatedStrike: true }));
-
-console.log("--- 3. upgradeRule() legacy -> canonical");
-for (const leg of [
-  D("weap", { mode: "prop", weapon: "fists", prop: "nonthreatening" }),
-  D("weap", { mode: "mastery", mprop: "projectile", mval: 3 }),
-  D("esc", { trig: "allyState", n: 5 }),
-  D("uses", { which: "encounter" }),
-  D("light", { bright: 2, dim: 3 }),
-  D("move", { dirm: "closer", how: "difficult", sees: true }),
-  D("bleed", { setting: { dmg: "1d6", dmgPool: "B", dmgSub: "Fi" } }),
-  D("builtin", { which: "noReactions" }),
-  D("builtin", { which: "loseAp" })
-]) {
-  const up = R.upgradeRule(leg);
-  console.log(`${leg.kind} -> ${up.kind}: ${R.ruleLabel(up)} | ${say(up)}`);
-}
+console.log("stayed:", R.ruleActive(D("act", { gate: { turnMove: "stayedThisTurn" } }), { stayedThisTurn: true }));
 
 console.log("--- 4. Sentences & labels across all 10 canonical kinds");
 const names = { FX1: "Blessed", FX2: "Consecrated", FX3: "Hindered", ACT1: "Weapon Attack" };
@@ -89,7 +72,6 @@ const eNew = R.normEnds({
 });
 console.log("endsSentence:", R.endsSentence(eNew, { originName: "Aveline" }));
 console.log("endsSummaries:", JSON.stringify(R.endsSummaries(eNew, { originName: "Aveline" })));
-console.log("compile leave -> __leave:", JSON.stringify(R.compile([], { leave: { on: true } }).expireOn));
 const lc = R.normLifecycle({ stacking: "perSubtype", exclusiveGroup: "grab", exclusiveMax: 1 });
 console.log("lifecycle:", JSON.stringify(lc), "| summary:", R.lifecycleSummary(lc), "| default:", R.lifecycleSummary({}));
 

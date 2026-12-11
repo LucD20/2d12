@@ -2,12 +2,9 @@
 // The pure model of the Details tab's rules: no Foundry here, the tests load it.
 //   - the rule kinds, their defaults and a normalizer (numbers clamped, unknown traits dropped);
 //   - the Action filter ("Has all of / Has one of / But not") in the book's notation;
-//   - migrate: the old settings (and the effect's own fields) -> rules and Ends (every effect, Feature and Talent, on load);
-//   - compile: rules and Ends -> the old settings and fields every module already reads (appliedflags.mjs, passives, auras, zones, mastery,
-//     Bleed, the Escalation blocks...), so nothing that worked stops working; the new behaviors are new fields on those settings;
 //   - the sentences (the pane's colored one and the hover card's plain one), the list labels, the part summaries, the Ends sentence;
 //   - formulas: numbers, + - * / x ÷, ( ), floor( ), ceil( ), dice, @origin.<name> and @target.<name>.
-// A rule: { id, kind, ...its fields }. The view (fxsheet.mjs) draws them; the item sheet saves { rules, ends } and the compiled fields together.
+// A rule: { id, kind, ...its fields }. The view (fxsheet.mjs) draws them; the item sheet saves { rules, ends }; the runtime reads them (rulequery.mjs).
 import { TWOD12 } from "./config.mjs";
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
@@ -23,11 +20,7 @@ let seq = 0;
 export const newRuleId = () => `r${Date.now().toString(36)}${(seq++).toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 
 /* ------------------------------------------------------------------ the kinds */
-/**
- * Pack 1 (v0.0.605, Effects Unification): 10 canonical rule kinds across 4 menu groups.
- * Legacy kinds (weap, esc, uses, light, move, zone, bleed, builtin, raw) remain readable in Pack 1
- * until Pack 2/3 cuts all runtime modules and compendium docs over to the 10 canonical kinds.
- */
+/** Pack 1 (v0.0.605, Effects Unification): 10 canonical rule kinds across 4 menu groups (the legacy kinds were removed in the Effects cleanup). */
 export const RULE_KINDS = {
   act:    { title: "On matching Rolls", tile: "±", cls: "bb", group: "Rolls & Combat" },
   value:  { title: "Changes a value", tile: "V", cls: "rule", group: "Rolls & Combat" },
@@ -38,17 +31,7 @@ export const RULE_KINDS = {
   limit:  { title: "Limits & Movement", tile: "M", cls: "rule", group: "Limits & Senses" },
   sense:  { title: "Senses & Light", tile: "S", cls: "lt", group: "Limits & Senses" },
   aura:   { title: "Aura", tile: "A", cls: "au", group: "World & Core" },
-  core:   { title: "Core Engine Behavior", tile: "C", cls: "tk", group: "World & Core" },
-  // Pack 1 legacy aliases (excluded from "+ Add rule"; upgraded in Pack 2/3)
-  weap:    { title: "Weapons (properties, Mastery)", tile: "W", cls: "wp", legacy: true },
-  esc:     { title: "Escalation hook", tile: "E", cls: "esc", legacy: true },
-  uses:    { title: "More uses of a Frequency", tile: "U", cls: "esc", legacy: true },
-  light:   { title: "Light", tile: "L", cls: "lt", legacy: true },
-  move:    { title: "Movement limit", tile: "M", cls: "rule", legacy: true },
-  zone:    { title: "Zone (old layout)", tile: "Z", cls: "au", legacy: true },
-  bleed:   { title: "Lingering (condition)", tile: "B", cls: "tk", legacy: true },
-  builtin: { title: "Condition rule", tile: "C", cls: "cond", legacy: true },
-  raw:     { title: "Old setting", tile: "?", cls: "rule", legacy: true }
+  core:   { title: "Core Engine Behavior", tile: "C", cls: "tk", group: "World & Core" }
 };
 export const ADD_MENU = [
   ["Rolls & Combat", ["act", "value", "ap"]],
@@ -158,11 +141,6 @@ export function resistApplies(rIn, src = null) {
 const REF_NAMES = { pow: "Power Modifier", wpn: "Arms Modifier", sig: "Signature Modifier", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", stage: "Stage" };
 /** "@origin.pow + 2" -> "the origin's Power Modifier + 2" (sentences). */
 export const formulaWords = t => String(t ?? "").replace(/@(origin|target)\.(\w+)/g, (m, w, k) => `the ${w}'s ${REF_NAMES[k] ?? k}`).replace(/\*/g, "×").replace(/\//g, "÷");
-/** The old formula names (power, weapon...: the creature's own) -> the new syntax. */
-export function migrateFormula(t) {
-  const map = { power: "pow", magic: "pow", weapon: "wpn", signature: "sig", body: "body", mind: "mind", appeal: "appeal", instinct: "instinct" };
-  return String(t ?? "").replace(/(?<![@.\w])(power|magic|weapon|signature|body|mind|appeal|instinct)\b/g, (m, k) => `@target.${map[k]}`);
-}
 /** The new syntax -> the old names the readers know (rally.mjs). The origin's values are read as the creature's own there (a passive's origin is its owner). */
 export const oldFormula = t => String(t ?? "").replace(/@(?:origin|target)\.(pow|wpn|sig|body|mind|appeal|instinct)\b/g, (m, k) => ({ pow: "power", wpn: "weapon", sig: "signature" }[k] ?? k));
 /**
@@ -197,7 +175,7 @@ export function refValues(actor) {
 
 /* ------------------------------------------------------------------ shared "When it works" gate & lifecycle */
 export const GATE_STATES = { "": "Any state", bloodied: "Bloodied", strained: "Strained" };
-export const GATE_TURN_MOVES = { "": "Any turn state", movedSinceStrike: "Moved since last Strike this turn", stayedThisTurn: "Hasn't left square this turn", alternatedStrike: "Alternated Melee / Ranged Strike" };
+export const GATE_TURN_MOVES = { "": "Any turn state", movedSinceStrike: "Moved since last Strike this turn", stayedThisTurn: "Hasn't left square this turn" };
 
 /** v0.0.614: the gate's Target state options (the Basic Action line's State moved here). */
 /**
@@ -212,7 +190,7 @@ export function chosenBlock(rules = [], x = "reactions") {
     if (r.kind !== "limit" || !r.chosen) return r;
     const b = { ...(r.blockActions ?? {}), on: k !== "reactions", traits: [], basic: [], exceptBasic: [], freqs: [] };
     if (BLOCK_FREQS[k]) b.freqs = [k]; else if (k !== "reactions") b.traits = [k];
-    return normRule({ ...r, chosen: false, chosenX: k, noReactions: k === "reactions" ? "all" : "", blockActions: b });
+    return normRule({ ...r, chosen: false, noReactions: k === "reactions" ? "all" : "", blockActions: b });
   });
   return { rules: out, label };
 }
@@ -238,7 +216,7 @@ export function normGate(g = {}, r = {}) {
   // already Bloodied / Strained when the roll is made (Steady Draw), which is what the gate checks anyway (it reads the target before the roll)
   const legacy = r?.kind === "modact" && TARGET_STATES[r?.state] ? r.state : "";
   const targetState = TARGET_STATES[src.targetState] ? src.targetState : legacy;
-  const turnMove = ["", "movedSinceStrike", "stayedThisTurn", "alternatedStrike"].includes(src.turnMove) ? src.turnMove : "";
+  const turnMove = ["", "movedSinceStrike", "stayedThisTurn"].includes(src.turnMove) ? src.turnMove : "";
   const hasCond = String(src.hasCond ?? "").trim();
   const lacksCond = String(src.lacksCond ?? "").trim();
   return { minEsc, sees, origin, selfState, targetState, turnMove, hasCond, lacksCond };
@@ -253,7 +231,7 @@ export function gateSummary(gIn, ctx = {}) {
   if (g.sees) bits.push(`sees ${g.origin ? (ctx.names?.[g.origin] ?? ORIGIN(ctx)) : ORIGIN(ctx)}`);
   if (g.selfState) bits.push(`while ${cap(g.selfState)}`);
   if (g.targetState) bits.push(`vs ${TARGET_STATES[g.targetState] ?? cap(g.targetState)}`);
-  if (g.turnMove) bits.push({ movedSinceStrike: "moved since Strike", stayedThisTurn: "stayed in square", alternatedStrike: "alternated Strike" }[g.turnMove]);
+  if (g.turnMove) bits.push({ movedSinceStrike: "moved since Strike", stayedThisTurn: "stayed in square" }[g.turnMove]);
   if (g.hasCond) bits.push(`has ${g.hasCond}`);
   if (g.lacksCond) bits.push(`not ${g.lacksCond}`);
   return bits.join(" · ") || "Always";
@@ -264,7 +242,6 @@ export function gateClause(gIn, ctx = {}) {
   if (g.targetState) parts.push(TARGET_CLAUSE[g.targetState] ?? `against a ${cap(g.targetState)} target`);
   if (g.turnMove === "movedSinceStrike") parts.push("after moving since their last Strike this turn");
   else if (g.turnMove === "stayedThisTurn") parts.push("while they haven't left their square this turn");
-  else if (g.turnMove === "alternatedStrike") parts.push("after alternating Melee and Ranged Strikes this turn");
   if (g.hasCond) parts.push(`while they have ${g.hasCond}`);
   if (g.lacksCond) parts.push(`while they don't have ${g.lacksCond}`);
   return parts.length ? `, ${andJoin(parts)}` : "";
@@ -272,7 +249,7 @@ export function gateClause(gIn, ctx = {}) {
 /**
  * Pure runtime evaluator for a rule's shared `gate`.
  * ctx: { escalation, seesOrigin (bool), selfBloodied, selfStrained, targetBloodied, targetStrained,
- *        movedSinceStrike, stayedThisTurn, alternatedStrike, statuses (Set<string>), effectNames (Set<string>) }
+ *        movedSinceStrike, stayedThisTurn, statuses (Set<string>), effectNames (Set<string>) }
  */
 /**
  * v0.0.649 (the roll dialog, option D, step 5; Lucas, 2026-12-04: "All default, go", the form approved): why a rule's gate is closed now, in words, or
@@ -292,7 +269,6 @@ export function gateWhyNot(ruleIn, ctx = {}) {
   if (!ctx.targetAsLine && /^either/.test(g.targetState) && !ctx.targetBloodied && !ctx.targetStrained) return "the target isn't Bloodied or Strained";
   if (g.turnMove === "movedSinceStrike" && !ctx.movedSinceStrike) return "you haven't moved since your last Strike this turn";
   if (g.turnMove === "stayedThisTurn" && !ctx.stayedThisTurn) return "you left your square this turn";
-  if (g.turnMove === "alternatedStrike" && !ctx.alternatedStrike) return "you haven't alternated Melee and Ranged Strikes this turn";
   const hasC = nm => {
     const k = nm.toLowerCase();
     if (ctx.statuses?.has?.(k)) return true;
@@ -330,7 +306,7 @@ const DEFAULTS = {
     bb: { on: false, boons: 0, banes: 0, favored: false, doomed: false, name: "", byValue: false }, emp: { on: false, mode: "set", emp: 1, enf: 0 },
     dmg: { on: false, list: [dmgEntry()] }, ign: { on: false, low: false, medium: false, high: false, range: "none", engaged: false, engagedTarget: false, coverLower: false, coverHigher: false, daunted: false, ignoreCond: [], flankAny: false },
     note: { on: false, title: "", text: "" } }),
-  value: () => ({ stat: "defense", which: "all", val: "1", stype: "all", mode: "bonus", name: "", vs: "any", tags: [], byValue: false, min: "", sees: false, origin: "", rally: "@origin.pow + 2", rallyRange: 0, rw: "resist", rwSub: "", rwVal: 1, freqWhich: "round" }),
+  value: () => ({ stat: "defense", which: "all", val: "1", mode: "bonus", name: "", vs: "any", tags: [], byValue: false, min: "", sees: false, origin: "", rally: "@origin.pow + 2", rallyRange: 0, rw: "resist", rwSub: "", rwVal: 1, freqWhich: "round" }),
   ap: () => ({ mode: "turnStart", amount: "1", byValue: false, maxDelta: true, carryToRegain: false, endAfterSpend: false }),
   moment: () => ({ trigger: "turnEnd", do: "damage", dmg: "1d6", pool: "B", sub: "", formula: "1d4", fx: "", fxName: "", range: 0, dmgPool: "any", dmgSub: "", dmgTag: "",
     msg: { to: "owners", text: "" },   // v0.0.634 (I4 slice 3): a message is text only; an Action at a moment is a grant (its question) or a Reaction
@@ -344,17 +320,7 @@ const DEFAULTS = {
   limit: () => ({ chosen: false, noReactions: "", blockActions: { on: false, traits: [], basic: [], exceptBasic: [], freqs: [] }, blockDrag: false, moveDir: "", moveHow: "difficult", allTerrainDifficult: false, passCreatures: false, noCreatureDt: false, noConsumables: false, sees: false, origin: "" }),
   sense: () => ({ sight: "", perceiveShift: 0, shiftWho: "enemies", shiftExcludeOrigin: true, light: { on: false, bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 } }),
   aura: () => ({ size: "2", inside: insideDefault({ carry: { on: true, self: true } }), show: true, outline: "", fill: "" }),   // v0.0.327 (PACK ZONE): per-row Who
-  core: () => ({ behavior: "lowPosture" }),
-  // Legacy Pack 1 aliases
-  weap: () => ({ mode: "prop", weapon: "fists", wprop: "thrown", gl: "loses", prop: "nonthreatening", mprop: "projectile", mval: 3 }),
-  esc: () => ({ trig: "allyState", n: 5 }),
-  uses: () => ({ which: "round" }),
-  light: () => ({ bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 }),
-  move: () => ({ dirm: "closer", how: "cant", sees: false, origin: "" }),
-  zone: () => ({ setting: { type: "zone", zoneWho: "allies", zoneHeal: "", fxUuid: "" } }),
-  bleed: () => ({ setting: { type: "bleed", dmg: "1", dmgPool: "", dmgSub: "", attrs: ["body", "instinct"], bleedDc: 13 } }),
-  builtin: () => ({ which: "noReactions" }),
-  raw: () => ({ setting: { type: "note" } })
+  core: () => ({ behavior: "lowPosture" })
 };
 const deepMerge = (base, o) => { const out = { ...base }; for (const [k, v] of Object.entries(o ?? {})) out[k] = v && typeof v === "object" && !Array.isArray(v) && base[k] && typeof base[k] === "object" && !Array.isArray(base[k]) ? deepMerge(base[k], v) : v; return out; };
 /** A new rule of a kind, with its defaults. */
@@ -362,10 +328,13 @@ export const defaultRule = (kind, o = {}) => normRule({ id: newRuleId(), kind, .
 const tiersOf = t => [...new Set((Array.isArray(t) ? t : []).map(Number).filter(n => [1, 2, 3].includes(n)))].sort();
 const AFTER_ACTION_FIELDS = ["filter", "minAp", "oncePerTurn", "valMode", "val", "valMax", "notOnRelease"];   // a `moment` rule's fields that only its trigger "afterAction" reads
 const subOk = s => (s && s in (T().subtypes ?? {}) ? s : "");
-/** The rule with every field, numbers clamped, unknown traits dropped. */
+const warnedKinds = new Set();
+/** The rule with every field, numbers clamped, unknown traits dropped. A rule of an unknown kind becomes an `act` rule with every part off (it does
+ *  nothing; the console names the kind once). */
 export function normRule(r) {
-  const kind = RULE_KINDS[r?.kind] ? r.kind : "raw";
-  const x = deepMerge(DEFAULTS[kind](), r ?? {});
+  const kindOk = !!RULE_KINDS[r?.kind], kind = kindOk ? r.kind : "act";
+  if (!kindOk && !warnedKinds.has(String(r?.kind))) { warnedKinds.add(String(r?.kind)); console.warn(`twod12 | a rule of unknown kind "${r?.kind}" does nothing`); }
+  const x = kindOk ? deepMerge(DEFAULTS[kind](), r ?? {}) : DEFAULTS.act();
   x.kind = kind; x.id = String(r?.id || newRuleId());
   x.gate = normGate(r?.gate, r ?? {});
   // Keep top-level minEsc, sees, origin synced with gate for backward compatibility
@@ -386,11 +355,10 @@ export function normRule(r) {
     x.ign.ignoreCond = ic; x.ign.daunted = ic.includes("daunted");
     x.ign.flankAny = !!x.ign.flankAny;   // v0.0.678 (E5, Gang Up): you flank with any ally who threatens the creature (flanking.mjs)
   } else if (kind === "value") {
-    const legacySteady = r?.stat === "steadiness";
     x.stat = ["defense", "speed", "rally", "resist", "uses", "guard", "attribute"].includes(x.stat) ? x.stat : "defense";
     // the Scoundrel's Foundry pass (E2; Chapter 8, Riled, Winded): the Attributes it changes; kept on the rule only for that stat
     if (x.stat === "attribute") x.attrs = [...new Set((r?.attrs ?? []).filter(a => a in (T().attributes ?? {})))]; else delete x.attrs; x.mode = ["bonus", "inc", "set"].includes(x.mode) ? x.mode : "bonus";
-    x.name = ["field", "pressure", "support"].includes(x.name) ? x.name : ""; x.which = legacySteady ? "steadiness" : (x.which in T().defenseKinds ? x.which : "all");
+    x.name = ["field", "pressure", "support"].includes(x.name) ? x.name : ""; x.which = x.which in T().defenseKinds ? x.which : "all";
     x.vs = ["any", "origin", "marked"].includes(x.vs) ? x.vs : "any"; x.val = String(x.val ?? "0");
     x.tags = [...new Set((x.tags ?? []).map(s => String(s).trim().toLowerCase()).filter(Boolean))];
     x.byValue = !!x.byValue; x.min = x.min === "" || x.min === null || x.min === undefined ? "" : clamp(x.min, 0, 30);
@@ -406,7 +374,7 @@ export function normRule(r) {
     x.amount = String(x.amount ?? "1");
     x.byValue = !!x.byValue; x.maxDelta = !!x.maxDelta; x.carryToRegain = !!x.carryToRegain; x.endAfterSpend = !!x.endAfterSpend;
   } else if (kind === "moment") {
-    x.trigger = ["turnStart", "turnEnd", "encStart", "onDamage", "markDown", "allyState", "damagedDown", "onReaction", "afterAction", "enemyStrikeMiss"].includes(x.trigger) ? x.trigger : "turnEnd";
+    x.trigger = ["turnStart", "turnEnd", "encStart", "onDamage", "markDown", "allyState", "damagedDown", "afterAction", "enemyStrikeMiss"].includes(x.trigger) ? x.trigger : "turnEnd";
     x.do = ["damage", "heal", "guard", "grantEffect", "message", "escalation"].includes(x.do) ? x.do : "damage";
     x.dmg = String(x.dmg ?? "1d6"); x.pool = ["", "B", "M"].includes(x.pool) ? x.pool : "B"; x.sub = subOk(x.sub);
     x.formula = String(x.formula ?? "1d4"); x.fx = String(x.fx ?? ""); x.fxName = String(x.fxName ?? "");
@@ -427,7 +395,7 @@ export function normRule(r) {
     // (Prone: Stand and Crawl); only "while it lasts" (a moment's offer is a grant of uses, which asks its question)
     x.amode = x.amode === "uses" ? "uses" : (x.amode === "offers" && x.itemType === "action" && x.when === "lasts") ? "offers" : "has"; x.pool = ["any", "B", "M"].includes(x.pool) ? x.pool : "any"; x.sub = subOk(x.sub);
     x.wait = !!x.wait; x.asR = !!x.asR;
-    x.riders = (x.riders ?? []).slice(0, 2).map(rd => ({ tiers: tiersOf(rd.tiers ?? [3]), does: rd.does === "half" ? "half" : "text", text: String(rd.text ?? ""), crit: !!rd.crit }));
+    x.riders = (x.riders ?? []).slice(0, 2).map(rd => ({ tiers: tiersOf(rd.tiers ?? [3]), text: String(rd.text ?? ""), crit: !!rd.crit }));
     x.msg.to = ["owners", "all"].includes(x.msg.to) ? x.msg.to : "owners";
   } else if (kind === "modact") {
     x.mode = ["basicLine", "apCost", "evadeMore", "weaponProp", "mastery", "actionText"].includes(x.mode) ? x.mode : "mastery";
@@ -448,7 +416,7 @@ export function normRule(r) {
     x.noReactions = ["", "all", "vsOrigin"].includes(x.noReactions) ? x.noReactions : "";
     // the Scoundrel's Foundry pass (Chapter 8, Staggered (X)): what it blocks is chosen when it is applied (Reactions, a Frequency or a trait):
     // createEffect fills it in with chosenBlock (the condition window's type, a card's x:)
-    x.chosen = !!x.chosen; if (x.chosenX) x.chosenX = String(x.chosenX); else delete x.chosenX;
+    x.chosen = !!x.chosen;
     x.blockActions = {
       on: !!x.blockActions?.on,
       traits: [...new Set((x.blockActions?.traits ?? []).filter(known))],
@@ -475,37 +443,13 @@ export function normRule(r) {
     if (r?.grant?.name && r?.grant?.gives) x.grant = { name: String(r.grant.name), gives: String(r.grant.gives), range: clamp(r.grant.range, 0, 99), note: String(r.grant.note ?? ""), needs: String(r.grant.needs || "none") }; else delete x.grant;
   } else if (kind === "core") {
     x.behavior = x.behavior in CORE_BEHAVIORS ? x.behavior : "lowPosture";
-  } else if (kind === "weap") {
-    x.mode = x.mode === "mastery" ? "mastery" : "prop"; x.weapon = ["fists", "all"].includes(x.weapon) ? x.weapon : "fists"; x.gl = "loses";
-    x.prop = x.prop in (T().removableProps ?? {}) ? x.prop : "nonthreatening"; x.mprop = x.mprop in (T().weaponTraits ?? {}) ? x.mprop : "projectile"; x.mval = clamp(x.mval, 0, 15);
-  } else if (kind === "esc") { x.trig = x.trig in (T().escHookWhen ?? {}) ? x.trig : "allyState"; x.n = clamp(x.n, 0, 30); }
-  else if (kind === "uses") x.which = x.which === "encounter" ? "encounter" : "round";
-  else if (kind === "aura") {
+  } else if (kind === "aura") {
     x.size = String(x.size ?? "1") || "1";
     // v0.0.327 (PACK ZONE): the Aura's one Affects and "And this creature itself" became each row's Who (an older rule: its Carries row gets them)
     if (!r?.inside) x.inside = insideDefault({ carry: { on: r?.carry?.on ?? true, who: ["allies", "enemies", "all"].includes(r?.aff) ? r.aff : "allies", self: r?.self ?? true, fx: r?.carry?.fx ?? "", fxName: r?.carry?.fxName ?? "" } });
     x.inside = normInside(r?.inside ?? x.inside); delete x.aff; delete x.self; delete x.carry;
   }
-  else if (kind === "light") { x.bright = clamp(x.bright, 0, 30); x.dim = clamp(x.dim, 0, 30); x.alpha = Math.min(1, Math.max(0, Number(x.alpha) || 0)); x.aspeed = clamp(x.aspeed, 0, 10); x.aint = clamp(x.aint, 0, 10); }
-  else if (kind === "move") { x.dirm = x.dirm === "away" ? "away" : "closer"; x.how = x.how === "difficult" ? "difficult" : "cant"; }
-  else if (kind === "builtin") x.which = ["noReactions", "loseAp"].includes(x.which) ? x.which : "noReactions";
   return x;
-}
-
-/** Pure upgrade helper (used in Pack 2/3): converts any legacy rule kind into its canonical 10-kind equivalent. */
-export function upgradeRule(rIn) {
-  const r = normRule(rIn);
-  const base = { id: r.id, gate: r.gate };
-  if (r.kind === "weap") return normRule({ ...base, kind: "modact", mode: r.mode === "mastery" ? "mastery" : "weaponProp", weapon: r.weapon, gl: r.gl, prop: r.prop, mprop: r.mprop, mval: r.mval });
-  if (r.kind === "esc") return normRule({ ...base, kind: "moment", trigger: r.trig, do: "escalation", range: r.n });
-  if (r.kind === "uses") return normRule({ ...base, kind: "value", stat: "uses", freqWhich: r.which });
-  if (r.kind === "light") return normRule({ ...base, kind: "sense", light: { on: true, bright: r.bright, dim: r.dim, color: r.color, alpha: r.alpha, anim: r.anim, aspeed: r.aspeed, aint: r.aint } });
-  if (r.kind === "move") return normRule({ ...base, kind: "limit", moveDir: r.dirm, moveHow: r.how });
-  if (r.kind === "bleed") { const b = r.setting ?? {}; return normRule({ ...base, kind: "moment", trigger: "turnEnd", do: "damage", dmg: b.dmg || "1", pool: b.dmgPool || "", sub: b.dmgSub || "" }); }
-  if (r.kind === "builtin") return r.which === "noReactions"
-    ? normRule({ ...base, kind: "limit", noReactions: "all" })
-    : normRule({ ...base, kind: "ap", mode: "loseNow", amount: "1", byValue: true, maxDelta: false, carryToRegain: true });
-  return r;
 }
 
 /** Ends with every field (Pack 1 adds originState, leave, unthreatened, and Shake Off Save mode). */
@@ -526,7 +470,7 @@ export function normEnds(e = {}) {
   x.time.mode = ["eot", "rounds", "fading", "encounter"].includes(x.time.mode) ? x.time.mode : "rounds"; x.time.rounds = clamp(x.time.rounds, 1, 99);
   x.save.attr = ["body", "mind", "appeal", "instinct", "bodyinstinct", "mindappeal"].includes(x.save.attr) ? x.save.attr : "body";
   x.save.dc = ["13", "origin", "set"].includes(String(x.save.dc)) ? String(x.save.dc) : "13"; x.save.dcValue = clamp(x.save.dcValue, 1, 40);
-  x.save.when = ["eot", "interact", "shakeOff"].includes(x.save.when) ? x.save.when : "eot";
+  x.save.when = ["eot", "shakeOff"].includes(x.save.when) ? x.save.when : "eot";
   x.save.t2 = ["none", "eot", "ends", "halfEnd"].includes(x.save.t2) ? x.save.t2 : "eot";
   // Sync down.on <-> originState (so existing data with down.on:true enables originState["down"])
   const stIn = [...new Set((x.originState?.states ?? ["down"]).filter(s => ["down", "bloodied", "strained"].includes(s)))];
@@ -545,206 +489,6 @@ export function normEnds(e = {}) {
   x.someone = { on: !!x.someone.on, who: x.someone.who === "reach" ? "reach" : "origin", ap: clamp(x.someone.ap, 0, 3) };
   x.recast = { on: !!x.recast?.on };
   return x;
-}
-
-/* ------------------------------------------------------------------ migrate: old settings -> rules */
-const tierNums = t => tiersOf([...(t ?? [])].map(k => Number(String(k).replace(/^t/, ""))));
-const filterOf = x => normFilter({ all: [...(x.all ?? []), ...(x.predicate ? [x.predicate] : [])], any: [...(x.any ?? [])], not: [...(x.none ?? [])] });
-const IGN = { rangeBane: { range: "one" }, engagedSelf: { engaged: true }, engagedTarget: { engagedTarget: true }, coverLower: { coverLower: true }, coverHigher: { coverHigher: true }, daunted: { daunted: true } };
-/** Old "On [t3]" choices -> tiers. */
-const onTiers = on => ({ t1: [1, 2, 3], t2: [2, 3], t3: [3], all: [1, 2, 3], crit: [] }[on] ?? []);
-/**
- * The rules of an item from its old settings and fields. sys: the item's system (plain data). host: "effect", "feature", "talent".
- * Returns { rules, ends, notes: [what could not be converted cleanly] }.
- */
-export function migrate(sys, host = "effect") {
-  const out = [], notes = [];
-  let k = 0;   // stable ids: the same old settings give the same rules on every load
-  const add = (kind, o) => out.push(normRule({ id: `m${k++}`, kind, ...o }));
-  const seen = !!sys?.whileSeen;
-  for (const raw of sys?.settings ?? []) {
-    const x = raw ?? {}, minEsc = Math.max(0, Number(x.minEscalation) || 0), base = { minEsc };
-    const vs = x.vsMarked ? "marked" : x.vsOrigin === "only" ? "origin" : x.vsOrigin === "not" ? "notorigin" : "any";
-    switch (x.type) {
-      case "boonbane": {
-        const f = filterOf(x), attrs = [...(x.attrs ?? [])];
-        let extraAttrs = [];
-        if (attrs.length) { if (!f.any.length) f.any = attrs.length === 1 ? [] : attrs; if (attrs.length === 1 && !f.any.length) f.all = [...new Set([...f.all, attrs[0]])]; else if (f.any.join() !== attrs.join()) extraAttrs = attrs; }
-        add("act", { ...base, dir: x.against ? "against" : "by", filter: f, attrs: extraAttrs, from: [...(x.from ?? [])], vs, uses: x.oncePerRound ? "round" : "every", sees: seen, bb: { on: true, boons: x.boons || 0, banes: x.banes || 0, name: x.bbName || "", byValue: !!x.byValue } });
-        if (extraAttrs.length) notes.push(`${x.type}: its Attributes and its "any of" traits both kept (the filter has one "one of" line)`);
-        break;
-      }
-      case "damagestep": add("act", { ...base, filter: filterOf(x), vs, sees: seen, emp: { on: true, mode: "set", emp: x.empowered || 0, enf: x.enfeebled || 0 } }); break;
-      case "bonusdamage":
-        add("act", { ...base, dir: x.against ? "against" : "by", filter: filterOf(x), vs, uses: x.oncePerRound ? "round" : "every", sees: seen, dmg: { on: true, list: [dmgEntry({ dice: x.dmg ?? "", pool: x.dmgPool === "M" ? "M" : "B", sub: x.dmgSub || "", tiers: tierNums(x.tiers).length ? tierNums(x.tiers) : [1, 2, 3], fx: x.fxUuid || "", text: x.text || "" })] } });
-        break;
-      case "ignore": add("act", { ...base, filter: filterOf(x), ign: { on: true, ...(x.ignoreRule === "rangeBane" && x.rangeAll ? { range: "all" } : (IGN[x.ignoreRule] ?? { range: "one" })) } }); break;
-      case "cover": { const lv = new Set(x.coverLevels ?? []); add("act", { ...base, filter: filterOf(x), ign: { on: true, low: lv.has("low"), medium: lv.has("medium"), high: lv.has("high") } }); break; }
-      case "note": { const a = [...(x.attrs ?? [])]; add("act", { ...base, filter: { all: a.length === 1 ? a : [], any: a.length > 1 ? a : [], not: [] }, note: { on: true, title: x.title || "", text: x.text || "" } }); break; }
-      case "defense": add("value", { ...base, stat: "defense", which: x.defKind || "all", val: x.valFormula || String(Math.trunc(Number(x.defValue)) || 0), mode: "bonus", name: x.defName || "", sees: seen }); break;
-      case "speed": add("value", { ...base, stat: "speed", val: String(x.speedFormula ?? "0"), mode: x.speedMode === "override" ? "set" : "inc", sees: seen }); break;
-      case "rally": add("value", { ...base, stat: "rally", rally: migrateFormula(x.rallyBonus || "0"), rallyRange: x.rallyRange || 0 });
-        if (Number(x.rallyRange) > 0) notes.push(`Rally Points for allies within ${x.rallyRange}: kept as before (not turned into an Aura)`); break;
-      case "resist": add("value", { ...base, stat: "resist", rw: x.rwKind || "resist", rwSub: x.dmgSub || "", rwVal: x.valFormula || (x.rwValue ?? 1) }); break;
-      case "inline": add("grant", { ...base, item: x.inlineAction || "", itemName: /^(Compendium|Item|Actor)\./.test(x.inlineAction ?? "") ? "" : (x.inlineAction || ""), itemType: "action", when: "lasts", amode: "has" }); break;
-      case "grant": {
-        const riders = [];
-        const on1 = x.grantOn || x.halfOn || (x.halfT3 ? "t3" : "");
-        if (on1) riders.push({ tiers: onTiers(on1), crit: on1 === "crit", does: (x.grantDo || "half") === "half" ? "half" : "text", text: x.grantText || "" });
-        if (x.grantOn2) riders.push({ tiers: onTiers(x.grantOn2), crit: x.grantOn2 === "crit", does: x.grantDo2 === "half" ? "half" : "text", text: x.grantText2 || "" });
-        add("grant", { ...base, item: "", itemName: x.grantAction || "", itemType: "action", when: "lasts", amode: "uses", uses: x.grantCount || 1, ap: x.grantAp || 0, bbn: x.boons || x.banes || 0, bbk: x.banes && !x.boons ? "banes" : "boons", distinct: !!x.grantDistinct, wait: !!x.grantWait, riders });
-        break;
-      }
-      case "ondamage": add("grant", { ...base, item: x.fxUuid || "", itemType: "effect", when: "damage", sub: x.trigSub || "", tag: x.trigTag || "" }); break;
-      case "turnstart": add("grant", { ...base, item: x.fxUuid || "", itemType: "effect", when: "turn" }); break;
-      case "encstart": add("grant", { ...base, item: x.fxUuid || "", itemType: "effect", when: "enc" }); break;
-      case "move": add("move", { ...base, dirm: x.text === "away" ? "away" : "closer", how: x.moveHow === "difficult" ? "difficult" : "cant", sees: !!x.seen || seen }); break;
-      case "message": add("grant", { ...base, item: "", itemName: x.msgAction || "", itemType: x.msgAction ? "action" : "", when: x.msgWhen === "turn" ? "turn" : x.msgWhen === "markDown" ? "markDown" : "enc", amode: "uses", uses: 1, ap: x.msgAp || 0, ...(x.msgReaction ? { asR: true } : {}), msg: { on: true, to: x.msgTo || "owners", text: x.text || "" } }); break;
-      case "weaponprop": add("weap", { ...base, mode: "prop", weapon: x.wpWhich || "fists", gl: "loses", prop: x.wpProp || "nonthreatening" }); break;
-      case "mastery": add("weap", { ...base, mode: "mastery", mprop: x.mstTrait || "projectile", mval: x.mstValue ?? 3 }); break;
-      case "eschook": add("esc", { ...base, trig: x.hookWhen || "allyState", n: x.hookRange ?? 5 }); break;
-      case "freqmore": add("uses", { ...base, which: x.fmWhich || "round" }); break;
-      case "aura": add("aura", { ...base, size: x.sizeFormula || String(x.auraSize || 1), inside: x.areaRows?.carry ? x.areaRows : insideDefault({ carry: { on: !!x.fxUuid, who: x.auraWho || "allies", self: !!x.auraSelf, fx: x.fxUuid || "" } }), show: x.auraShow !== false, outline: x.auraOutline || "", fill: x.auraFill || "" }); break;
-      case "light": add("light", { ...base, bright: x.bright || 0, dim: Math.max(0, (Number(x.dim) || 0) - (Number(x.bright) || 0)), color: x.color || "#ffd27a", alpha: x.lightAlpha ?? 0.5, anim: x.lightAnim || "", aspeed: x.lightSpeed ?? 5, aint: x.lightIntensity ?? 5 }); break;
-      case "zone": add("zone", { ...base, setting: { ...x } }); break;
-      case "bleed": add("bleed", { ...base, setting: { ...x } }); break;
-      default: add("raw", { ...base, setting: { ...x } }); notes.push(`a "${x.type}" setting kept as it was`);
-    }
-  }
-  // the effect's own fields
-  if (sys?.noReactions) add("builtin", { which: "noReactions" });
-  if (sys?.loseAp) add("builtin", { which: "loseAp" });
-  for (const c of sys?.conditions ?? []) add("grant", { item: c.uuid || "", itemName: c.name || "", itemType: "effect", valued: !!c.valued, val: c.value ?? 1, valMode: c.mode || "set", when: "lasts" });
-  for (const nm of String(sys?.linked ?? "").split(",").map(s => s.trim()).filter(Boolean)) add("grant", { item: "", itemName: nm, itemType: "effect", when: "lasts" });
-  // Frightened's "can't willingly move closer" was only its hover text: no rule from it (the content update writes it)
-  const d = sys?.duration ?? {}, ex = [...(sys?.expireOn ?? [])];
-  const ends = normEnds({ time: { on: !!d.type, mode: d.type || "rounds", rounds: d.rounds || 1 }, down: { on: !!sys?.endsWithOrigin }, save: sys?.saveEnd ?? {},
-    action: { on: ex.length > 0, filter: sys?.expireAll ? { all: ex } : (ex.length === 1 ? { all: ex } : { any: ex }) } });
-  return { rules: out, ends, notes };
-}
-
-/* ------------------------------------------------------------------ compile: rules -> the old settings and fields */
-export const blankSetting = type => ({ type, attrs: [], title: "", text: "", bright: 0, dim: 0, color: "", lightAlpha: 0.5, lightAnim: "", lightSpeed: 5, lightIntensity: 5, boons: 0, banes: 0, bbName: "",
-  empowered: 0, enfeebled: 0, byValue: false, predicate: "", all: [], any: [], none: [], from: [], dmg: "", dmgPool: "B", dmgSub: "", tiers: ["t1", "t2", "t3"], fxUuid: "", against: false,
-  speedMode: "add", speedFormula: "", grantAction: "", grantCount: 1, grantAp: 0, grantDistinct: false, grantWait: false, halfT3: false, grantOn: "", grantDo: "half", grantText: "", halfOn: "", grantOn2: "", grantDo2: "text", grantText2: "",
-  coverLevels: [], zoneWho: "allies", zoneHeal: "", inlineAction: "", defKind: "all", defValue: 1, minEscalation: 0, auraSize: 1, auraWho: "allies", auraSelf: false, auraOutline: "", auraFill: "",
-  valFormula: "", trigSub: "", trigTag: "", oncePerRound: false, vsMarked: false, ignoreRule: "rangeBane", rallyBonus: "", rallyRange: 0, msgWhen: "encounter", msgTo: "owners", msgAction: "", msgAp: 0,
-  moveHow: "cant", wpWhich: "fists", wpProp: "nonthreatening", mstTrait: "projectile", mstValue: 3, hookWhen: "allyState", hookRange: 5, vsOrigin: "", bleedDc: 13, rwKind: "resist", rwValue: 1, fmWhich: "round",
-  // v0.0.323: the new fields the readers learn (see each module)
-  ruleId: "", spend: false, seen: false, empMode: "set", defMode: "bonus", defName: "", sizeFormula: "", trigPool: "", auraShow: true, rangeAll: false });
-const RIDER_ON = rd => (rd.crit ? "crit" : rd.tiers.length === 3 ? "all" : rd.tiers.join() === "2,3" ? "t2" : rd.tiers.join() === "3" ? "t3" : rd.tiers.join() === "1,2,3" ? "t1" : rd.tiers.length ? `t${Math.min(...rd.tiers)}` : "");
-/**
- * What the rules and Ends become: { settings, conditions, linked, duration, expireOn, expireAll, endsWithOrigin, whileSeen, noReactions, loseAp, saveEnd }.
- * whileSeen: on when every rule that can have "While they see the origin" has it (the old effect-wide rule, Frightened); otherwise each setting carries its own
- * `seen` (the readers check it). host: "effect", "feature", "talent" (a passive keeps each rule's Escalation minimum).
- */
-export function compile(rulesIn, endsIn, host = "effect") {
-  const rules = (rulesIn ?? []).map(normRule), ends = normEnds(endsIn);
-  const settings = [], conditions = [], linked = [];
-  let noReactions = false, loseAp = false;
-  const seeable = rules.filter(r => ["act", "value", "move", "limit"].includes(r.kind) && !(r.kind === "value" && ["rally", "resist", "uses"].includes(r.stat)));
-  const whileSeen = seeable.length > 0 && seeable.every(r => r.sees);
-  const S = (r, type, o) => settings.push({ ...blankSetting(type), ruleId: r.id, minEscalation: host === "effect" ? 0 : r.minEsc, seen: !whileSeen && !!r.sees, ...o });
-  for (const r of rules) {
-    switch (r.kind) {
-      case "act": {
-        const f = { all: [...r.filter.all], any: [...r.filter.any], none: [...r.filter.not], attrs: [...r.attrs], from: [...r.from] };
-        const lim = { vsMarked: r.vs === "marked", vsOrigin: r.vs === "origin" ? "only" : r.vs === "notorigin" ? "not" : "", oncePerRound: r.uses === "round", spend: r.uses === "next" };
-        if (r.bb.on && (r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) {
-          const boons = r.bb.favored ? Math.max(5, r.bb.boons) : r.bb.boons;
-          const banes = r.bb.doomed ? Math.max(5, r.bb.banes) : r.bb.banes;
-          S(r, "boonbane", { ...f, ...lim, boons, banes, bbName: r.bb.name, byValue: r.bb.byValue, against: r.dir === "against" });
-        }
-        // v0.0.343 (Open Season: "[Strike] Actions your allies make against them deal an extra [V] 1d6 Pi"): extra damage on Rolls made against them too
-        if (r.dmg.on) for (const d of r.dmg.list) if (String(d.dice).trim() || d.fx || d.text) S(r, "bonusdamage", { ...f, vsMarked: lim.vsMarked, vsOrigin: lim.vsOrigin, oncePerRound: lim.oncePerRound, spend: lim.spend, dmg: oldFormula(d.dice), dmgPool: d.pool, dmgSub: d.sub, tiers: d.tiers.map(t => `t${t}`), fxUuid: d.fx, text: d.text, against: r.dir === "against" });
-        if (r.dir === "by") {
-          if (r.emp.on && (r.emp.emp || r.emp.enf)) S(r, "damagestep", { ...f, vsMarked: lim.vsMarked, spend: lim.spend, empowered: r.emp.emp, enfeebled: r.emp.enf, empMode: r.emp.mode });
-          if (r.ign.on) {
-            const lv = ["low", "medium", "high"].filter(k => r.ign[k]);
-            if (lv.length) S(r, "cover", { ...f, coverLevels: lv });
-            if (r.ign.range !== "none") S(r, "ignore", { ...f, ignoreRule: "rangeBane", rangeAll: r.ign.range === "all" });
-            if (r.ign.engaged) S(r, "ignore", { ...f, ignoreRule: "engagedSelf" });
-            if (r.ign.engagedTarget) S(r, "ignore", { ...f, ignoreRule: "engagedTarget" });
-            if (r.ign.coverLower) S(r, "ignore", { ...f, ignoreRule: "coverLower" });
-            if (r.ign.coverHigher) S(r, "ignore", { ...f, ignoreRule: "coverHigher" });
-            if (r.ign.daunted || (r.ign.ignoreCond ?? []).includes("daunted")) S(r, "ignore", { ...f, ignoreRule: "daunted" });
-          }
-        }
-        if (r.note.on && (r.note.title || r.note.text)) S(r, "note", { attrs: [...new Set([...r.filter.all, ...r.filter.any, ...r.attrs].filter(k => k in T().attributes))], all: f.all, any: f.any, none: f.none, title: r.note.title, text: r.note.text });
-        break;
-      }
-      case "value":
-        if (r.stat === "defense") S(r, "defense", { defKind: r.which, defValue: isNum(r.val) ? Math.trunc(Number(r.val)) : 0, valFormula: isNum(r.val) ? "" : r.val, defMode: r.mode, defName: r.mode === "bonus" ? r.name : "", vsMarked: r.vs === "marked", vsOrigin: r.vs === "origin" ? "only" : "" });
-        else if (r.stat === "speed") S(r, "speed", { speedMode: r.mode === "set" ? "override" : "add", speedFormula: oldFormula(r.val), defMode: r.mode, defName: r.mode === "bonus" ? r.name : "" });
-        else if (r.stat === "rally") S(r, "rally", { rallyBonus: oldFormula(r.rally), rallyRange: r.rallyRange });
-        else if (r.stat === "resist" && r.rwSub) S(r, "resist", { rwKind: r.rw, dmgSub: r.rwSub, rwValue: r.rw === "immune" ? 0 : (isNum(r.rwVal) ? Number(r.rwVal) : 0), valFormula: r.rw !== "immune" && !isNum(r.rwVal) ? String(r.rwVal) : "" });
-        else if (r.stat === "uses") S(r, "freqmore", { fmWhich: r.freqWhich });
-        break;
-      case "ap":
-        if (r.mode === "loseNow" && r.byValue) loseAp = true;
-        break;
-      case "moment":
-        if (r.do === "escalation") S(r, "eschook", { hookWhen: r.trigger in (T().escHookWhen ?? {}) ? r.trigger : "allyState", hookRange: r.range });
-        else if (r.do === "damage" && r.trigger === "turnEnd") S(r, "bleed", { dmg: r.dmg, dmgPool: r.pool, dmgSub: r.sub });
-        else if (r.do === "grantEffect" && r.fx) {
-          if (r.trigger === "turnStart") S(r, "turnstart", { fxUuid: r.fx });
-          else if (r.trigger === "encStart") S(r, "encstart", { fxUuid: r.fx });
-          else if (r.trigger === "onDamage") S(r, "ondamage", { fxUuid: r.fx, trigSub: r.dmgSub, trigTag: r.dmgTag, trigPool: r.dmgPool === "any" ? "" : r.dmgPool });
-        } else if (r.do === "message") {
-          S(r, "message", { msgWhen: r.trigger === "turnStart" ? "turn" : r.trigger === "markDown" ? "markDown" : "encounter", msgTo: r.msg.to, text: r.msg.text });
-        }
-        break;
-      case "grant": {
-        const name = r.itemName || "", ref = r.item || "";
-        if (r.itemType === "effect") {
-          if (r.when === "lasts") { if (ref) conditions.push({ uuid: ref, name, value: r.val || 1, valued: !!r.valued, mode: r.valMode }); else if (name) linked.push(name); }
-          else if (r.when === "turn") S(r, "turnstart", { fxUuid: ref });
-          else if (r.when === "damage") S(r, "ondamage", { fxUuid: ref, trigSub: r.sub, trigTag: r.tag, trigPool: r.pool === "any" ? "" : r.pool });
-          else if (r.when === "enc") S(r, "encstart", { fxUuid: ref });
-          if (r.when !== "lasts" && r.msg.on) S(r, "message", { msgWhen: r.when === "turn" ? "turn" : r.when === "markDown" ? "markDown" : "encounter", msgTo: r.msg.to, text: r.msg.text });
-        } else {
-          const spec = name || ref;
-          if (r.amode === "offers") { /* v0.0.632: an offer compiles to nothing (the HUD reads it: rulequery.mjs offersOf) */ }
-          else if (r.when === "lasts" && r.amode === "has") S(r, "inline", { inlineAction: ref || name });
-          else if (r.when === "lasts") {
-            const [a, b] = r.riders;
-            S(r, "grant", { grantAction: spec, grantCount: r.uses, grantAp: r.ap, boons: r.bbk === "boons" ? r.bbn : 0, banes: r.bbk === "banes" ? r.bbn : 0, grantDistinct: r.distinct, grantWait: !!r.wait,
-              grantOn: a ? RIDER_ON(a) : "", grantDo: a?.does ?? "half", grantText: a?.text ?? "", grantOn2: b ? RIDER_ON(b) : "", grantDo2: b?.does ?? "text", grantText2: b?.text ?? "" });
-          } else S(r, "message", { msgWhen: r.when === "turn" ? "turn" : r.when === "markDown" ? "markDown" : "encounter", msgTo: r.msg.to, text: r.msg.on ? r.msg.text : "", msgAction: spec, msgAp: r.ap, ...(r.asR ? { msgReaction: true } : {}) });
-        }
-        break;
-      }
-      case "modact":
-        if (r.mode === "mastery") S(r, "mastery", { mstTrait: r.mprop, mstValue: r.mval });
-        else if (r.mode === "weaponProp") S(r, "weaponprop", { wpWhich: r.weapon, wpProp: r.prop });
-        break;
-      case "limit":
-        if (r.noReactions === "all") noReactions = true;
-        if (r.moveDir) settings.push({ ...blankSetting("move"), ruleId: r.id, seen: !!r.sees, text: r.moveDir, moveHow: r.moveHow });
-        break;
-      case "sense":
-        if (r.light?.on) S(r, "light", { bright: r.light.bright, dim: r.light.bright + r.light.dim, color: r.light.color, lightAlpha: r.light.alpha, lightAnim: r.light.anim, lightSpeed: r.light.aspeed, lightIntensity: r.light.aint });
-        break;
-      case "core": break;
-      case "weap": if (r.mode === "mastery") S(r, "mastery", { mstTrait: r.mprop, mstValue: r.mval }); else S(r, "weaponprop", { wpWhich: r.weapon, wpProp: r.prop }); break;
-      case "esc": S(r, "eschook", { hookWhen: r.trig, hookRange: r.n }); break;
-      case "uses": S(r, "freqmore", { fmWhich: r.which }); break;
-      case "aura": { const c = r.inside.carry;   // the Carries row is the Aura setting the readers know (aura.mjs); every row goes along (areaRows: Heals, Hazard, Difficult Terrain, Guard, carries[])
-        S(r, "aura", { auraSize: isNum(r.size) ? Math.max(1, Math.trunc(Number(r.size))) : 1, sizeFormula: isNum(r.size) ? "" : r.size, auraWho: c.who, auraSelf: c.self, fxUuid: c.on ? c.fx : "", auraOutline: r.outline, auraFill: r.fill, auraShow: r.show, areaRows: r.inside }); break; }
-      case "light": S(r, "light", { bright: r.bright, dim: r.bright + r.dim, color: r.color, lightAlpha: r.alpha, lightAnim: r.anim, lightSpeed: r.aspeed, lightIntensity: r.aint }); break;
-      case "move": settings.push({ ...blankSetting("move"), ruleId: r.id, seen: !!r.sees, text: r.dirm, moveHow: r.how }); break;
-      case "zone": case "bleed": case "raw": settings.push({ ...blankSetting(r.setting?.type || "note"), ...r.setting, ruleId: r.id, minEscalation: host === "effect" ? 0 : r.minEsc }); break;
-      case "builtin": if (r.which === "noReactions") noReactions = true; else loseAp = true; break;
-    }
-  }
-  const ex = [...ends.action.filter.all, ...ends.action.filter.any];
-  const expireOn = [...(ends.action.on ? ex : []), ...(ends.leave.on && !(ends.action.on && ex.includes("__leave")) ? ["__leave"] : [])];
-  return {
-    settings, conditions, linked: linked.join(", "), noReactions, loseAp, whileSeen,
-    duration: ends.time.on ? { type: ends.time.mode, rounds: ends.time.rounds } : { type: "", rounds: ends.time.rounds },
-    expireOn, expireAll: ends.action.on && ends.action.filter.all.length > 1 && !ends.action.filter.any.length && !ends.leave.on,
-    endsWithOrigin: ends.down.on, saveEnd: ends.save.on ? { ...ends.save, on: true } : { on: false }
-  };
 }
 
 /* ------------------------------------------------------------------ the sentences */
@@ -819,7 +563,6 @@ const MOMENT_TRIG = (r, who) => ({
   markDown: "When the creature it marked goes Down",
   allyState: `When an ally${Number(r.range) > 0 ? ` within ${r.range} squares` : ""} becomes Bloodied or goes Down`,
   damagedDown: "When an enemy it has damaged goes Down",
-  onReaction: "When it uses a Reaction",
   afterAction: `After it uses ${afterActionOne(r.filter)}${Number(r.minAp) > 0 ? ` that costs ${r.minAp} AP or more` : ""}${r.oncePerTurn ? " (once a turn)" : ""}`,
   enemyStrikeMiss: "When an enemy misses it with a Strike"
 }[r.trigger] ?? "At the trigger");
@@ -851,7 +594,6 @@ export function sentence(rIn, ctx = {}) {
       if (r.dmg.on) for (const d of r.dmg.list) { if (d.fx) s += `; the target gains ⟦a:${nm(d.fx) || d.fxName || "an Effect"}⟧${tiersT(d.tiers)}`; if (d.text) s += `; ${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}`; }
       return `${s}.`;
     }
-    case "move": return `${moveWords(r, `⟦a:${who}⟧`)}${r.sees ? `, while they see ⟦a:${who}⟧` : ""}${gc}.`;
     case "value": {
       if (r.stat === "attribute") {   // E2 (Chapter 8, Riled): "Mind and Appeal are 1 lower (times its value)"
         const n = Math.trunc(Number(r.val)) || 0, names = (r.attrs ?? []).map(a => T().attributes?.[a] ?? a);
@@ -869,7 +611,7 @@ export function sentence(rIn, ctx = {}) {
         const w = r.rw === "weak" ? "Weak" : "Resist";
         return isNum(r.rwVal) ? `Has ⟦a:${w} ${r.rwVal} ${SUB(r.rwSub)}⟧${ownT}${gc}${esc0}.` : `Has ⟦a:${w} N ${SUB(r.rwSub)}⟧, N equal to ${formulaWords(r.rwVal)}${ownT}${gc}${esc0}.`;
       }
-      const what = r.stat === "defense" ? (r.which === "all" ? "every Defense" : ({ armor: "Armor Defense", ward: "Ward Defense", steadiness: "Steadiness" }[r.which] ?? `Defense ${T().defenseKinds[r.which]}`)) : (r.stype === "all" ? "every Speed" : `${cap(r.stype)} Speed`);
+      const what = r.stat === "defense" ? (r.which === "all" ? "every Defense" : ({ armor: "Armor Defense", ward: "Ward Defense", steadiness: "Steadiness" }[r.which] ?? `Defense ${T().defenseKinds[r.which]}`)) : "every Speed";
       const amt = formulaWords(r.val), n = Number(r.val), sign = !isNum(r.val) || n >= 0 ? "+" : "";
       let s = r.mode === "set" ? `${cap(what)} becomes ${amt}` : r.mode === "inc" ? `${isNum(r.val) && n < 0 ? `Decrease ${what} by ${Math.abs(n)}` : `Increase ${what} by ${amt}`}`
         : isNum(r.val) ? `⟦o:${sign}${amt} ${r.name ? `${cap(r.name)} ` : ""}bonus⟧ to ${what}` : `⟦o:A ${r.name ? `${cap(r.name)} ` : ""}bonus⟧ to ${what} equal to ${formulaWords(r.val)}`;   // v0.0.325: a formula reads in words
@@ -926,7 +668,7 @@ export function sentence(rIn, ctx = {}) {
           if (r.bbn) s += `, with ${r.bbk === "boons" ? `⟦o:${plural(r.bbn, "Boon")}⟧` : `⟦b:${plural(r.bbn, "Bane")}⟧`}`;
           if (r.distinct) s += ", a different creature each time";
           if (r.wait) s += " (waits on HUD)";
-          for (const rd of r.riders) s += `; ${rd.crit ? "on a Critical" : (tiersT(rd.tiers).trim() || "on any tier")}, ${rd.does === "half" ? "the target's next damage is halved" : (rd.text || "…")}`;
+          for (const rd of r.riders) s += `; ${rd.crit ? "on a Critical" : (tiersT(rd.tiers).trim() || "on any tier")}, ${rd.text || "…"}`;
         }
       } else {
         const label = `⟦a:${name}${r.valued ? ` ${r.val}` : ""}${r.src ? ` ${r.src} ${who}` : ""}⟧`;
@@ -989,21 +731,11 @@ export function sentence(rIn, ctx = {}) {
       return `${parts.join("; ")}${gc}${esc0}.`;
     }
     case "core": return `${CORE_BEHAVIORS[r.behavior]?.sentence ?? "Core behavior."}${gc ? ` (${gc.slice(2)})` : ""}${esc0}`;
-    case "weap":
-      if (r.mode === "prop") return `${r.weapon === "fists" ? "Its Fists don't" : "Its weapons don't"} have the property ⟦a:${T().removableProps?.[r.prop] ?? r.prop}⟧${esc0}.`;
-      return `Choose one weapon with the property ⟦a:${T().weaponTraits?.[r.mprop] ?? r.mprop}⟧: it starts at ${r.mval} Mastery${esc0}.`;
-    case "esc": return `Once an encounter, when ${(T().escHookWhen?.[r.trig] ?? "").replace(/^An /, "an ").replace(/^The /, "the ").replace(" within N squares", Number(r.n) > 0 ? ` within ${r.n} squares` : "").replace(" N ", ` ${r.n} `)}: its Escalation rises by 1${esc0}.`;   // v0.0.409: 0 squares = any ally (Kindled Wrath)
-    case "uses": return `${cap(T().freqMore?.[r.which] ?? "")}${esc0}.`;
     case "aura": {
       const sz = isNum(r.size) ? r.size.trim() : `(equal to ${formulaWords(r.size)})`;
       const x = insideSentences(r.inside, { ...ctx, selfName: "this creature", names: ctx.names });
       return `Aura ${sz}: ${x.join(" ") || "…"}${gc}${esc0}`.replace(/\.?$/, ".");
     }
-    case "light": return `Sheds Bright light in a ${r.bright} Emanation and Dim light ${r.dim} squares further${esc0}.`;
-    case "zone": return `A Zone (the placed area) for ${r.setting?.zoneWho === "enemies" ? "enemies" : r.setting?.zoneWho === "all" ? "everyone" : "allies"} inside it${r.setting?.fxUuid ? `: they carry ⟦a:${nm(r.setting.fxUuid) || "an Effect"}⟧` : ""}${String(r.setting?.zoneHeal ?? "").trim() ? `; they heal ${r.setting.zoneHeal} at the start of their turns` : ""}.`;
-    case "bleed": { const b = r.setting ?? {}; return `At the end of each of its turns, it takes ⟦d:${b.dmgPool === "M" ? "R" : "V"}:${b.dmg || "1"}⟧${b.dmgSub ? ` ⟦s:${b.dmgSub}⟧` : ""} damage; Interact and a Save (DC ${b.bleedDc || 13}) end it.`; }
-    case "builtin": return r.which === "noReactions" ? "Can't use Reactions." : "Loses its value in AP, now (the rest from its next turn's AP); then it ends.";
-    case "raw": return `An older setting (${r.setting?.type ?? "?"}), kept as it was.`;
   }
   return "";
 }
@@ -1047,7 +779,7 @@ export function ruleLabel(rIn, ctx = {}) {
       break;
     }
     case "moment": {
-      const tr = { turnStart: "Turn start", turnEnd: "Turn end", encStart: "Encounter", onDamage: "On damage", markDown: "Mark Down", allyState: "Ally Bloodied/Down", damagedDown: "Damaged Down", onReaction: "On Reaction", afterAction: "After an Action", enemyStrikeMiss: "Enemy Strike miss" }[r.trigger] ?? r.trigger;
+      const tr = { turnStart: "Turn start", turnEnd: "Turn end", encStart: "Encounter", onDamage: "On damage", markDown: "Mark Down", allyState: "Ally Bloodied/Down", damagedDown: "Damaged Down", afterAction: "After an Action", enemyStrikeMiss: "Enemy Strike miss" }[r.trigger] ?? r.trigger;
       const up = r.trigger === "afterAction" && r.do === "grantEffect" ? (r.valMode === "increase" ? ` +${r.val}` : r.val > 1 ? ` ${r.val}` : "") : "";
       const act = r.do === "damage" ? `${r.dmg}${r.sub ? ` ${SUB(r.sub)}` : ""}` : r.do === "heal" ? `Heal ${r.formula}` : r.do === "guard" ? `Guard ${r.formula}` : r.do === "grantEffect" ? `${nm(r.fx) || r.fxName || "(empty)"}${up}` : r.do === "escalation" ? "Escalation +1" : "Message";
       t = `${tr}: ${act}`;
@@ -1088,21 +820,12 @@ export function ruleLabel(rIn, ctx = {}) {
       break;
     }
     case "core": t = CORE_BEHAVIORS[r.behavior]?.label ?? r.behavior; break;
-    case "esc": t = `Escalation +1: ${r.trig === "markDown" ? "mark Down" : "ally Bloodied / Down"}`; break;
-    case "uses": t = r.which === "encounter" ? "Own Encounter Actions a second time" : "Own Round Actions twice per turn-cycle"; break;
     case "aura": {
       const carries = r.inside.carries.filter(c => c.on).map(c => nm(c.fx) || c.fxName || "(empty)");
       const bits = [...carries, r.inside.heal.on ? `heal ${r.inside.heal.formula}` : "", r.inside.guard.on ? `guard ${r.inside.guard.formula}` : "", r.inside.ht.on ? `HT ${r.inside.ht.list.map(d => `${d.dice}${d.sub ? ` ${SUB(d.sub)}` : ""}`).join(" + ")}` : "", r.inside.diff.on ? "Difficult" : ""].filter(Boolean);
       t = `Aura ${String(r.size).replace(/@origin\./g, "")}: ${bits.join(" + ") || "(empty)"}`;
       break;
     }
-    case "weap": t = r.mode === "prop" ? `${r.weapon === "fists" ? "Fists" : "Weapons"} lose ${T().removableProps?.[r.prop] ?? r.prop}` : `Starting Mastery ${r.mval}`; break;
-    case "light": t = `Light ${r.bright} / ${r.dim}`; break;
-    case "move": t = r.how === "difficult" ? (r.dirm === "closer" ? "Closer: Difficult Terrain" : "Away: Difficult Terrain") : r.dirm === "closer" ? "Can't move closer" : "Can't move away"; break;
-    case "zone": t = "Zone (old layout)"; break;
-    case "bleed": t = `Lingering ${r.setting?.dmg ?? ""}`.trim(); break;
-    case "builtin": t = r.which === "noReactions" ? "No Reactions" : "Loses its value in AP"; break;
-    default: t = `Old setting: ${r.setting?.type ?? "?"}`;
   }
   return cap(t);
 }
@@ -1119,7 +842,7 @@ export function partSummary(rIn, key) {
 
 /* ------------------------------------------------------------------ Ends */
 const SAVE_ATTR = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", bodyinstinct: "Body / Instinct", mindappeal: "Mind / Appeal" };
-const SAVE_WHEN = { eot: "end of turn", interact: "Interact", shakeOff: "Shake Off" };
+const SAVE_WHEN = { eot: "end of turn", shakeOff: "Shake Off" };
 const ORIGIN_STATE_W = { down: "goes Down", bloodied: "becomes Bloodied", strained: "becomes Strained" };
 const an = w => (/^[AEIOU]/i.test(String(w).replace(/^\[/, "")) ? "an" : "a");
 /** "a [Strike] Action", "an [Area] Action that is ...", "any Action". */
@@ -1149,7 +872,7 @@ export function endsSentence(eIn, ctx = {}) {
   if (e.save.on) {
     const dc = e.save.dc === "13" ? "DC 13" : e.save.dc === "origin" ? "the origin's DC" : `DC ${e.save.dcValue}`;
     const save = e.save.attr.length > 8 ? `a Save with the better of ${SAVE_ATTR[e.save.attr]}` : `${an(SAVE_ATTR[e.save.attr])} ${SAVE_ATTR[e.save.attr]} Save`;
-    const when = e.save.when === "eot" ? "at the end of their turn" : e.save.when === "shakeOff" ? "with Shake Off (1 AP)" : "with Interact (1 AP)";
+    const when = e.save.when === "shakeOff" ? "with Shake Off (1 AP)" : "at the end of their turn";
     x.push(`until ${save} (${dc}) ${when} ends it`);
   }
   if (e.originState.on) x.push(`until ${ORIGIN(ctx)} ${orJoin(e.originState.states.map(s => ORIGIN_STATE_W[s] ?? s))}`);
@@ -1333,24 +1056,6 @@ export function previewCells(shape, size, k = 5) {
   }
   return { n, cells, N };
 }
-/**
- * v0.0.327: lift the old Zone (the "zone" settings, or the legacy "Zone (old layout)" rules) into the effect's Zone: where "map", each setting's
- * who to its rows (a dropped Effect -> Carries an Effect; a heal -> Heals, "self" off as the old block); the rest of the rules stay. Idempotent.
- * sys: { rules, where, zone }. Returns { where, zone, rules, lifted }.
- */
-export function liftZone(sys) {
-  const rules = (sys?.rules ?? []).map(r => (typeof r?.toObject === "function" ? r.toObject() : r));
-  const old = rules.filter(r => r?.kind === "zone");
-  if (!old.length) return { where: sys?.where === "map" ? "map" : "creature", zone: normZone(sys?.zone), rules, lifted: false };
-  const z = normZone(sys?.where === "map" ? sys.zone : { src: "action", inside: insideDefault() });
-  for (const r of old) {
-    const st = r.setting ?? {}, who = whoOk(st.zoneWho);
-    if (st.fxUuid && !z.inside.carry.fx) z.inside.carry = { ...z.inside.carry, on: true, who, self: false, fx: st.fxUuid };
-    else if (st.fxUuid && !z.inside.carry2?.fx && st.fxUuid !== z.inside.carry.fx) z.inside.carry2 = { ...(z.inside.carry2 ?? {}), on: true, who, self: false, fx: st.fxUuid };   // v0.0.351: the second one was dropped
-    if (String(st.zoneHeal ?? "").trim() && !(sys?.where === "map" && z.inside.heal.on)) z.inside.heal = { ...z.inside.heal, on: true, who, self: false, formula: String(st.zoneHeal).trim() };
-  }
-  return { where: "map", zone: normZone(z), rules: rules.filter(r => r?.kind !== "zone"), lifted: true };
-}
 
 /* ------------------------------------------------------------------ the hover card */
 /**
@@ -1367,13 +1072,13 @@ export function isEmptyRule(rIn) {
   if (r.kind === "limit") return !(r.chosen || r.noReactions || r.blockActions.on || r.blockDrag || r.moveDir || r.allTerrainDifficult || r.ignoreDifficultTerrain || r.passCreatures || r.noCreatureDt || r.noConsumables || r.noMoveReactions || r.noActionReactions);
   if (r.kind === "sense") return !(r.sight || r.perceiveShift || r.light.on || r.grant?.name);
   if (r.kind === "moment") return r.do === "grantEffect" && !r.fx && !r.fxName;
-  return r.kind === "raw";
+  return false;
 }
 export function hoverCardText(rulesIn, endsIn, ctx = {}) {
   const rules = (rulesIn ?? []).map(normRule).filter(r => !isEmptyRule(r));
   const groups = new Map(), out = [];
   for (const r of rules) {
-    const mergeMove = r.kind === "move" || (r.kind === "limit" && r.moveDir && !r.noReactions && !r.blockActions.on && !r.blockDrag && !r.allTerrainDifficult && !r.passCreatures && !r.noCreatureDt && !r.noConsumables && !r.ignoreDifficultTerrain && !r.noMoveReactions && !r.noActionReactions);
+    const mergeMove = (r.kind === "limit" && r.moveDir && !r.noReactions && !r.blockActions.on && !r.blockDrag && !r.allTerrainDifficult && !r.passCreatures && !r.noCreatureDt && !r.noConsumables && !r.ignoreDifficultTerrain && !r.noMoveReactions && !r.noActionReactions);
     if (r.sees && (r.kind === "act" || mergeMove)) { const k = r.origin || ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
     else out.push(plainText(sentence(r, ctx)));
   }
@@ -1381,8 +1086,8 @@ export function hoverCardText(rulesIn, endsIn, ctx = {}) {
     const who = k ? (ctx.names?.[k] ?? ORIGIN(ctx)) : ORIGIN(ctx);
     if (rs.length === 1) return plainText(sentence(rs[0], ctx));
     const lite = rs.map(r => {
-      if (r.kind === "move" || r.kind === "limit") {
-        const mv = r.kind === "move" ? r : { dirm: r.moveDir, how: r.moveHow };
+      if (r.kind === "limit") {
+        const mv = { dirm: r.moveDir, how: r.moveHow };
         return mv.how === "difficult" ? `${lowFirst(moveWords(mv, "it"))} for them` : `they ${lowFirst(moveWords(mv, "it"))}`;
       }
       return `${andJoin(payload(r).map(plainText))} on ${actScope(r, true)}${r.vs !== "any" ? `${r.dir === "by" ? " against " : " made by "}${plainText(VS_WORD(r.vs, who))}` : ""}${r.uses === "round" ? ", once a round" : ""}`;

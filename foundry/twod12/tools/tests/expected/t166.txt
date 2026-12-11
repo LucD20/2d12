@@ -1,5 +1,5 @@
 --- Weapon property
-Brawler's settings: [{"type":"weaponprop","wpWhich":"fists","wpProp":"nonthreatening"}]
+Brawler's rules: [{"kind":"modact","mode":"weaponProp","weapon":"fists","gl":"loses","prop":"nonthreatening"}]
 Fists threaten: without Brawler false | with Brawler true | Brawler doesn't touch a Non-threatening whip false
 made from scratch, "weapons": the whip threatens true | and the Fists true | lost: nonthreatening
 with its own Escalation minimum 2: at 1 false | at 2 true

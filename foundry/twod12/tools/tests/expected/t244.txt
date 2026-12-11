@@ -16,7 +16,7 @@ an Action's AP (no patch): as before: setFlag ap ; setFlag turnLog
 the snapshot is not a Combat flag: true | Reset Turn reads it from memory: true | asked in the pick window: true
 --- D33: the passives cache
 the same sources while the item is unchanged: true | 1 source
-an updated item (a new settings array) is read again: true | 2 sources
+an updated item (a new rules array) is read again: true | 2 sources
 a renamed item too: Keener Eye
 --- the wiring
 D27 sheets: one redraw each, none for a log: true | usage.mjs's copy gone: true | D40 createCombat asks the open windows: true

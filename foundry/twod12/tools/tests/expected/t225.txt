@@ -22,11 +22,8 @@ Lasts 1 round, or until Nari goes Down, or until Nari ends it with an Action (1 
 --- Who resolution (a neutral counts as an enemy; the origin only through self)
 ally: allies true, enemies false, all true | enemy: allies false, enemies true, all true | neutral: allies false, enemies true, all true | origin: allies false, enemies false, all false
 the origin with self: true | a row that is off: false
---- migration: the old Zone, the old Aura; twice
-where: map | carry: {"on":true,"who":"enemies","self":false,"fx":"C","fxName":""} | heal: {"on":true,"who":"allies","self":false,"formula":"1d4"} | rules left: light | idempotent: true
-from the old settings: map {"on":true,"who":"allies","self":false,"formula":"1d4 + 1"}
+--- the old Aura shape; a placed Zone's rows
 an old Aura's Affects -> its Carries row: {"on":true,"who":"allies","self":true,"fx":"W","fxName":""} | no old fields: true | twice: true
-the Aura compiles to its Carries (auraWho, auraSelf, fxUuid) and its rows: allies true W true | read back: {"on":true,"who":"allies","self":true,"fx":"W","fxName":""}
 a placed Zone of v0.0.261 (flags rules) read as rows: {"on":true,"who":"allies","self":false,"formula":"1d4"}
 --- Hazard: Entering and Turn share one hit per turn-cycle; Movement each time
 entering, hit this cycle: false | turn after an entering hit this cycle: false | next cycle: true | movement: false

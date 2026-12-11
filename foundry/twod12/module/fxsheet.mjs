@@ -1,7 +1,7 @@
 // v0.0.323 PACK EFFECT-SHEET: the Details tab of the Effect window (and the Passive of a Feature or Talent), Lucas's "Prototype C"
 // (foundry/mockups/effect-rules-mockups.html): the hover card preview, the rule list and the selected rule's pane, Ends, Automation, Advanced.
 //   fxTabHtml(model): the HTML, pure (the tests render it).
-//   wireFxTab(sheet, root): the events. Every change edits a copy of the rules and Ends, then saves them with what they compile to (fxrules.mjs compile)
+//   wireFxTab(sheet, root): the events. Every change edits a copy of the rules and Ends, then saves them (saveUpdate)
 //   and the built hover text, in one update (the item sheet, or the applied effect's editor, which writes it into the effect).
 import { TWOD12, tagChoices } from "./config.mjs";
 import * as R from "./fxrules.mjs";
@@ -160,7 +160,7 @@ function valuePane(r, m) {
     rows.push(["Only", tog("sees", r.sees, "While they see the origin")]);
     if (r.sees || r.vs === "origin") rows.push(["Origin", originChip(m, "origin", r.origin)]);
   } else if (r.stat === "speed") {
-    rows.push(["Amount", `${amount("val", r.val, -6, 6, "2")} ${sel("stype", r.stype, [["all", "every Speed"], ["walk", "Walk"], ["fly", "Fly (later)", true], ["climb", "Climb (later)", true], ["swim", "Swim (later)", true]], "Which Speed")}`]);
+    rows.push(["Amount", `${amount("val", r.val, -6, 6, "2")} <span class="fr-m">every Speed</span>`]);
     rows.push(["Counts as", seg("mode", r.mode, [["bonus", "A bonus"], ["inc", "An increase"], ["set", "Set to"]], "w")]);
     if (r.mode === "bonus") rows.push(["Named", seg("name", r.name, NAMES, "w")]);
     rows.push(["Options", tog("byValue", r.byValue, "Times the condition's value")]);
@@ -215,7 +215,6 @@ const MOMENT_TRIGS = [
   ["markDown", "When the creature it marked goes Down"],
   ["allyState", "When an ally becomes Bloodied or goes Down"],
   ["damagedDown", "When an enemy it damaged goes Down"],
-  ["onReaction", "When it uses a Reaction"],
   ["afterAction", "After it uses an Action"]   // v0.0.612 (Sorcerer S31)
 ];
 const MOMENT_DOS = [["damage", "Damage"], ["heal", "Heal"], ["guard", "Guard"], ["grantEffect", "Grant Effect"], ["message", "Message"], ["escalation", "+1 Escalation"]];
@@ -296,7 +295,7 @@ function grantPane(r, m) {
   if (isA && r.amode === "uses" && r.when === "lasts") {
     riders = `<div class="fr-addsh">On its tiers</div><div class="fr-riders">${r.riders.map((rd, i) => `<div class="fr-dent">${grid([
       ["On", [1, 2, 3].map(t => `<span class="fr-tog${rd.tiers.includes(t) ? " on" : ""}" data-fr="tier" data-f="riders.${i}.tiers" data-v="${t}" role="switch" aria-checked="${rd.tiers.includes(t)}" tabindex="0"><span class="box"></span>T${t}</span>`).join("") + tog(`riders.${i}.crit`, rd.crit, "Critical")],
-      ["Then", `${seg(`riders.${i}.does`, rd.does, [["half", "Next damage halved"], ["text", "A text"]])}${rd.does === "text" ? text(`riders.${i}.text`, rd.text, "What happens", "wide") : ""}<button type="button" class="fr-rm" data-fr="splice" data-f="riders" data-i="${i}">Remove</button>`]
+      ["Then", `${text(`riders.${i}.text`, rd.text, "What happens", "wide")}<button type="button" class="fr-rm" data-fr="splice" data-f="riders" data-i="${i}">Remove</button>`]
     ])}</div>`).join("")}${r.riders.length < 2 ? `<button type="button" class="fr-addd" data-fr="push" data-f="riders">+ On a tier</button>` : ""}</div>`;
   }
   let msg = "";
@@ -306,7 +305,6 @@ function grantPane(r, m) {
   return head + grid(rows) + riders + msg + help(note);
 }
 
-const PROPS = () => Object.entries(TWOD12.removableProps ?? {});
 const ALL_WPROPS = () => Object.entries({ ...(TWOD12.removableProps ?? {}), ...(TWOD12.weaponTraits ?? {}) });
 function modactPane(r) {
   const rows = [["Modifies", seg("mode", r.mode, [["basicLine", "Basic Action line"], ["apCost", "AP cost"], ["evadeMore", "Evade distance"], ["weaponProp", "Weapon property"], ["mastery", "Starting Mastery"], ["actionText", "Action text"]], "g")]];
@@ -394,17 +392,6 @@ function corePane(r) {
   return grid([["Behavior", sel("behavior", r.behavior, opts, "Core engine behavior")]]) + help(info?.help ?? "Attaches a built-in spatial or subsystem behavior to this Effect or item.");
 }
 
-function weapPane(r) {
-  const rows = [["Changes", seg("mode", r.mode, [["prop", "A property"], ["mastery", "Starting Mastery"]], "w")]];
-  if (r.mode === "prop") rows.push(["Weapon", sel("weapon", r.weapon, [["fists", "Fists"], ["all", "All its weapons"]], "Weapon")], ["Property", `<span class="fr-m">Loses</span> ${sel("prop", r.prop, PROPS(), "Property")}`]);
-  else rows.push(["Weapon", `<span class="fr-m">the player chooses one with</span> ${sel("mprop", r.mprop, Object.entries(TWOD12.weaponTraits ?? {}), "Property")}`], ["Starts at", `${step("mval", r.mval, 0, 15)} <span class="fr-m">Mastery</span>`]);
-  return grid(rows) + help(r.mode === "prop" ? "Only the properties listed can be taken away for now (Non-threatening)." : "Asked once, on the Mastery tab; the choice is kept.");
-}
-function escPane(r) {
-  const opts = Object.entries(TWOD12.escHookWhen ?? {});
-  return grid([["When", sel("trig", r.trig, opts, "Trigger")], (TWOD12.escHookWhen?.[r.trig] ?? "").includes(" N ") ? ["Within", `${step("n", r.n, 0, 12)} <span class="fr-m">squares</span>`] : null]) + help("Once an encounter, +1 Escalation (the class hook in Chapter 2).");
-}
-const usesPane = r => grid([["Gives", seg("which", r.which, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w")]]) + help("The Elite ladder (Bestiary, Elite Escalation). Its own Actions: not the Basic Actions.");
 const ASW = [["Gold", "#e8a33a"], ["Holy", "#ffd27a"], ["Ally", "#4a8fd8"], ["Enemy", "#c0392b"], ["Arcane", "#9b6bd8"], ["Nature", "#4caf6a"]];
 const colorRow = (f, v, sw) => `<span class="fr-colors"><input type="color" data-fr-in="${f}" value="${esc(/^#[0-9a-f]{6}$/i.test(v) ? v : "#e8a33a")}" aria-label="Color">${sw.map(([n, c]) => `<button type="button" class="fr-sw${v === c ? " on" : ""}" style="--c:${c}" data-fr="set" data-f="${f}" data-v="${c}">${n}</button>`).join("")}</span>`;
 /* v0.0.327 (PACK ZONE): what an area does inside, the Aura's and the Zone's one block: five part rows (Carries[], Heals, Guard, Hazard [HT], Difficult Terrain),
@@ -452,33 +439,8 @@ function auraPane(r, m) {
     + insideHtml("inside", r.inside, m, "And this creature itself")
     + `<div class="fr-addsh">On the map</div>${mapRow("", r, r.size)}`;
 }
-function lightPane(r, m) {
-  const anims = m.lightAnims ?? [["", "None"]];
-  return grid([["Bright", `${step("bright", r.bright, 0, 12)} <span class="fr-m">squares</span>`], ["Dim", `${step("dim", r.dim, 0, 12)} <span class="fr-m">squares beyond the Bright light</span>`], ["Color", colorRow("color", r.color, SWL)],
-    ["Intensity", `<input type="range" min="0" max="1" step="0.05" data-fr-in="alpha" value="${r.alpha}" aria-label="Intensity"> <span class="fr-m">${r.alpha}</span>`],
-    ["Animation", `${sel("anim", r.anim, anims, "Animation")}${r.anim ? ` <span class="fr-m">speed</span>${step("aspeed", r.aspeed, 1, 10)}<span class="fr-m">strength</span>${step("aint", r.aint, 1, 10)}` : ""}`]])
-    + help("The Bright and Dim light follow the book's Light rules (Obscured, the Hide penalty); color and animation are only the look.");   // v0.0.324: no preview (Lucas)
-}
-// v0.0.345 (Lucas, playtest 4: Frightened's "moving closer is Difficult Terrain"): the limit is either a refusal or Difficult Terrain
-const movePane = (r, m) => grid([["Moving", seg("dirm", r.dirm, [["closer", "closer to"], ["away", "away from"]], "w")], ["the origin", seg("how", r.how, [["difficult", "is Difficult Terrain"], ["cant", "is not allowed"]], "w")], ["Only", tog("sees", r.sees, "While they see the origin")], ["Origin", originChip(m, "origin", r.origin)]])
-  + help(r.how === "difficult" ? "Each square that brings them closer to (or farther from) the origin costs double (Difficult Terrain: no Evade there); Forced Movement ignores it (Frightened, Chapter 8)." : "It blocks a willing Move that ends nearer to (or farther from) the origin than it started; Forced Movement is not willing.");
-function legacyPane(r, m) {
-  if (r.kind === "zone") {
-    const z = r.setting ?? {};
-    return grid([["Affects", sel("setting.zoneWho", z.zoneWho || "allies", [["allies", "Allies"], ["enemies", "Enemies"], ["all", "Everyone"]], "Who")], ["Heals", text("setting.zoneHeal", z.zoneHeal ?? "", "at the start of their turns (optional)", "wide")],
-      ["Carry", dropped(m, "setting.fxUuid", z.fxUuid, "", "Drop the Effect they carry while inside (optional)", "from the Effects and Conditions compendiums")]]) + help("The Zone keeps its old layout until its own design pass: the Action's Area, kept on the map, holds it.");
-  }
-  if (r.kind === "bleed") {
-    const b = r.setting ?? {};
-    return grid([["Damage", `${text("setting.dmg", b.dmg ?? "1", "1d6", "dice")}${sel("setting.dmgPool", b.dmgPool ?? "", [["", "by the Attributes"], ["B", "[V]"], ["M", "[R]"]], "Pool")}${sel("setting.dmgSub", b.dmgSub ?? "", SUBS(), "Subtype")}`], ["DC", step("setting.bleedDc", b.bleedDc ?? 13, 5, 30)]])
-      + help("Lingering (Chapter 8; the key bleed) keeps its own setting: a damage card at the end of each of the creature's turns; Shake Off and a Save end it. A card's chip can set its own values.");
-  }
-  if (r.kind === "builtin") return help(r.which === "noReactions" ? "An old built-in rule: the creature can't use Reactions (Staggered's is now a Limit rule, its type chosen when applied)." : "Dazed's own rule: its value in AP is lost now, the rest from its next turn's AP; then it ends.") + `<p class="fr-m">This condition's own rule.</p>`;
-  return `<p class="fr-m">An older setting (${esc(r.setting?.type ?? "?")}) kept as it was; it still works. Edit it in the JSON tab, or remove it.</p>`;
-}
 const PANES = {
-  act: actPane, value: valuePane, ap: apPane, moment: momentPane, grant: grantPane, modact: modactPane, limit: limitPane, sense: sensePane, aura: auraPane, core: corePane,
-  weap: weapPane, esc: escPane, uses: usesPane, light: lightPane, move: movePane, zone: legacyPane, bleed: legacyPane, builtin: legacyPane, raw: legacyPane
+  act: actPane, value: valuePane, ap: apPane, moment: momentPane, grant: grantPane, modact: modactPane, limit: limitPane, sense: sensePane, aura: auraPane, core: corePane
 };
 
 /* ------------------------------------------------------------------ Ends */
@@ -493,7 +455,7 @@ function endsHtml(e, m) {
   return `<div class="fr-endlist">
     ${p("time", e.time.on, "Time", grid([["Lasts", seg("ends.time.mode", e.time.mode, [["eot", "EoT"], ["rounds", "Rounds"], ["fading", "Fading"], ["encounter", "EoE"]], "w")], e.time.mode === "rounds" ? ["Rounds", step("ends.time.rounds", e.time.rounds, 1, 20)] : null]) + help(e.time.mode === "fading" ? fadingHelp(m.adv?.valued) : "Rounds count down at the end of the origin's turn. EoT ends at the end of the affected creature's turn."))}
     ${p("save", e.save.on, "A Save / Shake Off", grid([["Save", sel("ends.save.attr", e.save.attr, ATTR_OPTS, "Save")], ["DC", `${seg("ends.save.dc", e.save.dc, [["13", "13"], ["origin", "The origin's"], ["set", "Set"]], "w")}${e.save.dc === "set" ? step("ends.save.dcValue", e.save.dcValue, 5, 30) : ""}`],
-      ["Rolled", seg("ends.save.when", e.save.when, [["eot", "End of their turn"], ["interact", "Interact (1 AP)"], ["shakeOff", "Shake Off (1 AP)"]], "w")], ["Tier 2", seg("ends.save.t2", e.save.t2, [["none", "Nothing"], ["eot", "Ends at EoT"], ["ends", "Ends"], ["halfEnd", "Halved & ends"]], "w")]]) + help("Tier 1: nothing. Tier 3: it ends."))}
+      ["Rolled", seg("ends.save.when", e.save.when, [["eot", "End of their turn"], ["shakeOff", "Shake Off (1 AP)"]], "w")], ["Tier 2", seg("ends.save.t2", e.save.t2, [["none", "Nothing"], ["eot", "Ends at EoT"], ["ends", "Ends"], ["halfEnd", "Halved & ends"]], "w")]]) + help("Tier 1: nothing. Tier 3: it ends."))}
     ${p("down", e.originState.on, "Origin state", grid([["Origin", originChip(m, "@origin")], ["Ends when", osTogs]]) + help("Unconscious or leaving the scene count as Down."))}
     ${p("action", e.action.on, "They use an Action", filterBox(m, "ends.action.filter", e.action.filter))}
     ${p("leave", e.leave.on, "They leave their square", help("Ends as soon as the affected creature leaves its current square."), sm.leave ?? "off")}
@@ -604,7 +566,6 @@ export function saveUpdate(rules, ends, host = "effect", names = {}, zone = null
   const clean = rules.map(R.normRule), normE = R.normEnds(ends);
   const upd = {
     "system.rules": clean,
-    "system.rulesOn": true,
     "system.autoHover": host === "effect"
       ? R.hoverCardText(clean, normE, { originName: "{origin}", names, host })
       : R.hoverCardText(clean, {}, { originName: "its origin", names, host }).replace(/\s*Lasts until removed\.$/, "")
@@ -614,9 +575,7 @@ export function saveUpdate(rules, ends, host = "effect", names = {}, zone = null
     if (where === "map") upd["system.autoHover"] = `${R.plainText(R.zoneSentence(zone, { originName: "{origin}", names, action }))} ${R.zoneEndsSentence(normE, { originName: "{origin}" })}`;
   }
   if (host === "effect") {
-    const t = normE.time;
     upd["system.ends"] = normE;
-    upd["system.duration"] = t.on ? { type: t.mode === "encounter" ? "" : t.mode, rounds: t.mode === "rounds" ? t.rounds : 1 } : { type: "", rounds: 1 };
     if (lifecycle) upd["system.lifecycle"] = R.normLifecycle(lifecycle);
   }
   return upd;
@@ -767,7 +726,7 @@ export function wireFxTab(sheet, root) {
     });
     if (a === "tier") return change(f, cur => { const t = Number(b.dataset.v), l = [...(cur ?? [])]; return (l.includes(t) ? l.filter(x => x !== t) : [...l, t]).sort(); });
     if (a === "untrait") return change(f, cur => (cur ?? []).filter(k => k !== b.dataset.v));
-    if (a === "push") return change(f, cur => [...(cur ?? []), f.endsWith("riders") ? { tiers: [3], does: "text", text: "", crit: false } : f.endsWith("ht.list") ? { dice: "1d4", pool: "B", sub: "" } : { dice: "1d4", pool: "B", sub: "", tiers: [1, 2, 3], fx: "", text: "" }]);
+    if (a === "push") return change(f, cur => [...(cur ?? []), f.endsWith("riders") ? { tiers: [3], text: "", crit: false } : f.endsWith("ht.list") ? { dice: "1d4", pool: "B", sub: "" } : { dice: "1d4", pool: "B", sub: "", tiers: [1, 2, 3], fx: "", text: "" }]);
     if (a === "splice") return change(f, cur => (cur ?? []).filter((x, i) => i !== Number(b.dataset.i)));
     if (a === "clr") return change(f, () => "");
     if (a === "placeZone") return sheet.placeZone?.();   // v0.0.327 (PACK ZONE): Set here, placed by hand

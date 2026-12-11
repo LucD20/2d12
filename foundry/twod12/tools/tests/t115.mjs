@@ -10,7 +10,7 @@ globalThis.game = { settings: { get: () => true }, user: { getFlag: () => undefi
 globalThis.ui = { notifications: {} };
 const T = (...t) => new Set(t);
 const items = [];
-const mk = (type, id, name, sys = {}, flags = {}) => { const it = { id, name, type, img: "i", getFlag: (s, k) => flags[k], system: { traits: T(), settings: [], actions: [], choiceOptions: [], talents: 0, description: `<p>${name} text.</p>`, hover: "", ...sys } }; items.push(it); return it; };
+const mk = (type, id, name, sys = {}, flags = {}) => { const it = { id, name, type, img: "i", getFlag: (s, k) => flags[k], system: { traits: T(), rules: [], actions: [], choiceOptions: [], talents: 0, description: `<p>${name} text.</p>`, hover: "", ...sys } }; items.push(it); return it; };
 const ver = ap => ({ ap, t1: [], t2: [], t3: [] });
 // Divine Power gives Smite; Encounter Pick is a choice (1 of 3) that chose Divine Retribution; Escalation Passive chose the Feature Divine Vigil (an Escalation passive with an Aura);
 // Profane Judgment is a passive; Field Training gives a Talent slot (filled by Brawler); one Talent is an extra; Bulwark was dropped by hand.
@@ -19,12 +19,12 @@ mk("action", "smite", "Smite", { traits: T("strike", "weapon"), frequency: "roun
 mk("feature", "ep", "Paladin Encounter Pick", { choiceOptions: ["a", "b", "c"], choiceCount: 1 }, { grantedBy: "class", choices: ["a"] });
 mk("action", "dr", "Divine Retribution", { reaction: true, frequency: "encounter", versions: [ver(2), ver(3)] }, { talentId: "ep", choice: true });
 mk("feature", "dpk", "Paladin Daily Pick", { choiceOptions: ["d1", "d2"] }, { grantedBy: "class" });
-mk("feature", "pj", "Profane Judgment", { settings: [{ type: "ondamage" }], hover: "Holy damage to a Profane creature: it is Enfeebled 1 (EoT)." }, { grantedBy: "class" });
+mk("feature", "pj", "Profane Judgment", { rules: [{kind: "grant", itemType: "effect", when: "damage"}], hover: "Holy damage to a Profane creature: it is Enfeebled 1 (EoT)." }, { grantedBy: "class" });
 mk("feature", "xp", "Escalation Passive", { choiceOptions: ["v", "w", "z"] }, { grantedBy: "class", choices: ["v"] });
-mk("feature", "dv", "Divine Vigil", { settings: [{ type: "aura", auraSize: 3, minEscalation: 2 }] }, { grantedBy: "choice", talentId: "xp", choice: true });
+mk("feature", "dv", "Divine Vigil", { rules: [{kind: "aura", size: "3", inside: {carry: {on: false, self: false}, carries: []}, gate: {minEsc: 2}}] }, { grantedBy: "choice", talentId: "xp", choice: true });
 mk("feature", "ft", "Field Training", { talents: 1 }, { grantedBy: "class" });
 mk("talent", "br", "Brawler", { requirements: "", group: "combat" }, { slot: "ft:0" });
-mk("feature", "rz", "Radiant Zeal", { category: "Paladin Escalation", settings: [{ type: "bonusdamage", minEscalation: 1 }] }, { grantedBy: "class" });   // v0.0.186: the Escalation section
+mk("feature", "rz", "Radiant Zeal", { category: "Paladin Escalation", rules: [{kind: "act", dmg: {on: true, list: [{dice: "", pool: "B", sub: "", tiers: [1, 2, 3], fx: "", fxName: "", text: ""}]}, gate: {minEsc: 1}}] }, { grantedBy: "class" });   // v0.0.186: the Escalation section
 mk("talent", "pa", "Patient Hunter", {}, {});
 mk("feature", "bw", "Bulwark", {}, { grantedBy: "manual" });
 mk("folk", "hu", "Human", { attributes: { body: 1, mind: 0, appeal: 1, instinct: 0 }, speed: 5, reach: 1, size: 3, chosen: [] });

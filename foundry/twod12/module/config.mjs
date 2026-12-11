@@ -206,9 +206,8 @@ export const TWOD12 = {
     meleeStrikeHit: "A Melee [Strike] Action hits you" },
   // v0.0.272: whom the Reaction is used on when its moment comes ("the triggering creature" of the card)
   momentTargets: { subject: "The creature of the moment (the ally, the enemy who moves)", source: "The creature that caused it (the attacker)", pick: "A creature you pick (an Action that marks one: Judge)" },   // v0.0.633: pick
-  // v0.0.264 (Lucas): a Grant's "On [a result], [what happens]": the result, and what happens (the target's next damage halved, or a line on the card)
+  // v0.0.264 (Lucas): a Grant's "On [a result], [what happens]": the result, and the line it adds to the card
   grantOnChoices: { "": "never", t1: "a Tier 1 or more", t2: "a Tier 2 or more", t3: "a Tier 3", crit: "a Critical", all: "any result" },
-  grantDoChoices: { half: "the target's next damage is halved", text: "the card says" },
   coverLevels: { low: "Low", medium: "Medium", high: "High" },   // v0.0.266 (Lucas, Aim): the "Ignores cover" setting's levels
   // v0.0.301 (PACK BB; book Ch. 1, Named Boons and Banes): the names that carry a limit of 2 (none: they always add up)
   bbNames: { "": "no name", field: "Field", pressure: "Pressure", support: "Support" },
@@ -222,7 +221,6 @@ export const TWOD12 = {
   // v0.0.340 (book, Rally Points: NPCs): what one Rally Point an NPC is given heals, by Stage. v0.0.407 (Stage 0 in Foundry): Stage 0 / 1 / 2 / 3;
   // Stage 0 heals 9 (the book); the later Stages keep pack R's rows until they are written.
   freqMore: { round: "its own Round Actions (not the Basic Actions) can be used twice per turn-cycle", encounter: "its own Encounter Actions can be used a second time" },   // v0.0.521 (the cleanup audit, B3-070): no "Special Actions"
-  escHookWhen: { allyState: "An ally within N squares becomes Bloodied or goes Down", markDown: "The creature it marked goes Down", damagedDown: "An enemy it has damaged goes Down" },   // v0.0.411 (Thrill of the Kill): damagedDown
   // v0.0.198 (Lucas, 2026-10-30): the Basic Actions section of the Actions tab, 4 groups in a 2x2 grid (row 1 Attack | Control, row 2
   // Movement | Utility), each in this order. By name: the Kind traits don't separate them. The items and the compendium don't change.
   basicGroups: [

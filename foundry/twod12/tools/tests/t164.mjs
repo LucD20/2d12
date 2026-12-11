@@ -43,8 +43,7 @@ console.log("--- the cards whose rules were hidden carry them on the item");
 const doc = (n, t) => docs.find(d => d.name === n && (!t || d.type === t));
 const types = n => {
   const sys = doc(n).system;
-  if (Array.isArray(sys.rules) && sys.rules.length) return sys.rules.map(r => r.kind === "modact" ? String(r.mode ?? "").toLowerCase() : r.kind).join(", ");
-  return (sys.settings ?? []).map(x => x.type === "message" ? `message/${x.msgWhen}/${x.msgAction}/${x.msgAp} AP` : x.type).join(", ");
+  return (sys.rules ?? []).map(r => r.kind === "modact" ? String(r.mode ?? "").toLowerCase() : r.kind === "grant" && r.msg?.on ? `grant+message/${r.when}/${r.itemName}` : r.kind).join(", ");
 };
 for (const n of ["Mark Quarry", "Sharpshooter", "Bow Mastery", "Brawler"]) console.log((n === "Mark Quarry" ? "Marked Quarry" : n).padEnd(14), types(n));
 console.log("Weapon used: Pummel", doc("Pummel", "action").system.weaponUse, "| Leg Sweep", doc("Leg Sweep", "action").system.weaponUse, "| the Fists Basic Action", BASIC_ACTIONS.fists.weaponUse);

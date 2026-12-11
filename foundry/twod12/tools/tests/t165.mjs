@@ -20,26 +20,25 @@ globalThis.foundry.applications.ux.TextEditor.implementation.enrichHTML = async 
 const AU = await import(ROOTURL + "module/automation.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs"), FX = await import(ROOTURL + "module/fxrules.mjs");
 const MK = await import(ROOTURL + "module/mark.mjs");
 const F = "twod12";
-const full = x => ({ all: [], any: [], none: [], from: [], tiers: ["t1", "t2", "t3"], attrs: [], minEscalation: 0, ...x });
 let nid = 0;
-/** A creature with Features made of these settings; owner: the player id that owns it. */
+/** A creature with Features made of these rules; owner: the player id that owns it. */
 function creature(name, features = [], { owner = "p1", escalation = 0 } = {}) {
   const flags = {};
-  const items = features.map(([n, st]) => ({ id: `it${++nid}`, name: n, type: "feature", system: { settings: st.map(full), description: "" }, getFlag: () => undefined }));
+  const items = features.map(([n, st]) => ({ id: `it${++nid}`, name: n, type: "feature", system: { rules: st, description: "" }, getFlag: () => undefined }));
   return {
     name, type: "character", uuid: `Actor.${name}`, isOwner: true, items, effects: [], itemTypes: { feature: items, talent: [], action: [] }, system: { escalation },
     getFlag: (s, k) => flags[k], setFlag: async (s, k, v) => { flags[k] = v; }, unsetFlag: async (s, k) => { delete flags[k]; },
     testUserPermission: u => u.isGM || u.id === owner, getActiveTokens: () => [{ document: { uuid: `Scene.s.Token.${name}` } }], flags
   };
 }
-const mq = docs.find(d => d.name === "Mark Quarry" && d.type === "action").system.settings;   // v0.0.360: on the Action
+const mq = docs.find(d => d.name === "Mark Quarry" && d.type === "action").system.rules;   // v0.0.360: on the Action
 
-console.log("--- the setting becomes canonical moment rules");
-const msgs = RQ.itemRules({ settings: mq.map(full) }).filter(r => r.kind === "moment" && r.do === "message").map(r => ({ when: r.trigger, to: r.msg.to, text: r.msg.text, action: r.msg.action, ap: r.msg.ap, reaction: !!r.msg.asReaction }));
+console.log("--- its rules post messages");
+const msgs = RQ.itemRules({ rules: mq }).filter(r => r.msg?.on).map(r => ({ kind: r.kind, when: r.trigger ?? r.when, to: r.msg.to, text: r.msg.text, action: r.msg.action, ap: r.msg.ap, reaction: !!r.msg.asReaction }));
 console.log(JSON.stringify(msgs));
-console.log("an empty one (no text, no Action) produces no message:", AU.messagesFor(creature("Test", [["Empty", [{ type: "message", text: "", msgAction: "" }]]]), "encounter").length);
+console.log("an empty one (no text, no Action) produces no message:", AU.messagesFor(creature("Test", [["Empty", [{ kind: "grant", when: "enc", amode: "uses", msg: { on: true } }]]]), "encounter").length);
 
-console.log("--- Marked Quarry: the start of an encounter (the old reminder, now from its settings)");
+console.log("--- Marked Quarry: the start of an encounter (the old reminder, now from its rules)");
 const lana = creature("Lana", [["Marked Quarry", mq]]), orc = creature("Orc", [], { owner: "none" });
 await lana.setFlag(F, "quarry", { uuid: "Scene.s.Token.Goblin", name: "Goblin" });
 game.actors.contents = [lana, orc];
@@ -61,7 +60,7 @@ for (const p of posted) console.log(`  whisper ${JSON.stringify(p.whisper)} | ${
 
 console.log("--- an item made from scratch: a turn-start message to everyone, Escalation 2+, no Action");
 posted.length = 0;
-const own = creature("Kai", [["War Cry", [{ type: "message", msgWhen: "turn", msgTo: "all", text: "{name} roars. Allies near {name} take heart.", minEscalation: 2 }]]], { escalation: 1 });
+const own = creature("Kai", [["War Cry", [{ kind: "grant", when: "turn", amode: "uses", msg: { on: true, to: "all", text: "{name} roars. Allies near {name} take heart." }, gate: { minEsc: 2 } }]]], { escalation: 1 });
 console.log("Escalation 1:", await AU.postMessages(own, "turn"), "| Escalation 2:", (own.system.escalation = 2, await AU.postMessages(own, "turn")), "| at the start of an encounter:", await AU.postMessages(own, "encounter"));
 console.log(`  whisper ${JSON.stringify(posted[0]?.whisper)} | ${posted[0]?.content}`);
 console.log("HTML in the text is escaped:", AU.messageHtml({ name: "Kai" }, { text: "<script>x</script>", action: "", ap: 0 }));
@@ -70,6 +69,6 @@ const cb = (await import("node:fs")).readFileSync(ROOT + "module/combat.mjs", "u
 console.log("turn start wired (after the Effect each turn, not on a thaw):", cb.indexOf('await postMessages(c.actor, "turn")') > cb.indexOf("await applyTurnStartEffects(c.actor);") && cb.indexOf('await postMessages(c.actor, "turn")') > cb.indexOf("} else {"));
 
 console.log("--- the editor's sentences");
-const S = x => RQ.itemRules({ settings: [full(x)] }).map(r => FX.plainText(FX.sentence(r))).join(" ; ");
-for (const x of mq.filter(x => x.type === "message")) console.log(S(x));
-console.log(S({ type: "message", msgWhen: "turn", msgTo: "all", text: "roars", msgAction: "" }), "|", S({ type: "message", msgWhen: "turn", msgAction: "" }));
+const S = x => RQ.itemRules({ rules: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; ");
+for (const x of mq.filter(x => x.msg?.on)) console.log(S(x));
+console.log(S({ kind: "grant", when: "turn", amode: "uses", msg: { on: true, to: "all", text: "roars" } }), "|", S({ kind: "grant", when: "turn", amode: "uses", msg: { on: true } }));

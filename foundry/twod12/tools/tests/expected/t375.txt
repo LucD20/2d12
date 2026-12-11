@@ -33,7 +33,7 @@ wired: the card's state carries the source and its traits: true | the effects it
 afterAction pane: the trigger true | the filter true | least AP true | once a turn true | value true | cap true | release true | clean: true
 another trigger shows none of them: true
 resist pane: the switch true | its traits only when on: true true | clean: true
-save round trip: true | rulesOn: true | hover: After it uses a [Fire, Spell] Action that costs 2 AP or more (once a turn): it gains Heat, its value raised by 1 (at most 3), unless a release went into that Action. Has Immune Fire, only against the damage of its own [Fire, Spell] Actions.
+save round trip: true | no rulesOn: true | hover: After it uses a [Fire, Spell] Action that costs 2 AP or more (once a turn): it gains Heat, its value raised by 1 (at most 3), unless a release went into that Action. Has Immune Fire, only against the damage of its own [Fire, Spell] Actions.
 the Zone Ends "recast" row: true | on: true | says: Lasts 2 rounds, or until Pyra places it again.
 --- 7. nothing retired came back
 activeHooks in the modules' code: none | bloodHook / ownImmune / bloodDown: none

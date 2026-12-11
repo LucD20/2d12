@@ -10,12 +10,11 @@ globalThis.game = { settings: { get: () => false }, combat: null, user: { getFla
 const R = await import(ROOTURL + "module/actionrows.mjs");
 const { buildActionCard } = await import(ROOTURL + "module/actioncard.mjs");
 const T = (...t) => new Set(t);
-const blank = { attrs: [], all: [], any: [], none: [], from: [], tiers: [] };
 const inst = o => ({ pool: "B", useW: false, wCount: 1, dice: "", useAt: false, subtype: "", ...o });
 const ver = o => ({ ap: 1, mode: "", noTiers: false, t1: [], t2: [], t3: [], x1: "", x2: "", x3: "", critical: "", effects: "", ...o });
 const action = (id, name, sys = {}, flags = {}) => ({ id, name, type: "action", getFlag: (s, k) => flags[k], system: { traits: T(), versions: [ver()], frequency: "", reaction: false, escalation: 0, targets: "", distance: "", area: "", ...sys } });
 const fx = (name, flags, extra = {}) => ({ id: name, name, disabled: false, statuses: T(), flags: { twod12: flags }, getFlag: (s, k) => flags[k], ...extra });
-const feature = (name, settings) => ({ id: name, name, system: { settings, defenses: [], description: "" } });
+const feature = (name, rules) => ({ id: name, name, system: { rules, description: "" } });
 const smite = action("smite", "Smite", { traits: T("strike", "divine", "weapon", "melee"), frequency: "round", distance: "Weapon", versions: [
   ver({ ap: 1, t1: [inst({ useW: true })], t2: [inst({ useW: true, wCount: 1 }), inst({ dice: "1d6", subtype: "Ho" })], t3: [inst({ useW: true, wCount: 2 }), inst({ dice: "1d6", subtype: "Ho" })], critical: "Dazed (EoT)." }),
   ver({ ap: 2, t1: [inst({ useW: true })], t2: [inst({ useW: true }), inst({ dice: "2d6", subtype: "Ho" })], t3: [inst({ useW: true, wCount: 2 }), inst({ dice: "2d6", subtype: "Ho" })], effects: "You regain 1 Rally Point." })
@@ -27,12 +26,12 @@ const actor = (effects = [], feats = [], sys = {}) => ({ type: "character", item
   system: { attributes: { body: 2, mind: 1, appeal: 1, instinct: 0 }, weaponAttribute: "body", weaponMod: 2, escalation: 0, ...sys } });
 
 console.log("--- what changes Smite right now (only temporary effects, Escalation passives and the creature's state)");
-const surge = fx("Divine Surge", { bonuses: [{ ...blank, all: ["__name:smite"], dmg: "1d8", dmgPool: "M", dmgSub: "Ho", tiers: ["t2", "t3"] }] });
+const surge = fx("Divine Surge", { rules: [{ kind: "act", filter: { all: ["__name:smite"] }, dmg: { on: true, list: [{ dice: "1d8", pool: "M", sub: "Ho", tiers: [2, 3] }] } }] });
 const weak = fx("Enfeebled 1", {}, { statuses: T("enfeebled"), getFlag: (s, k) => ({ value: 1 })[k], flags: { twod12: { value: 1 } } });
-const bless = fx("Bless", { modifiers: [{ ...blank, all: ["strike"], boons: 1, banes: 0 }] });
-const notMine = fx("Aim", { modifiers: [{ ...blank, all: ["ranged"], boons: 2, banes: 0 }] });
-const always = feature("Weapon Focus", [{ ...blank, type: "boonbane", all: ["weapon"], boons: 1, banes: 0, minEscalation: 0 }]);
-const vigil = feature("Hallowed Stance", [{ ...blank, type: "boonbane", all: ["strike"], boons: 1, banes: 0, minEscalation: 2 }]);
+const bless = fx("Bless", { rules: [{ kind: "act", filter: { all: ["strike"] }, bb: { on: true, boons: 1 } }] });
+const notMine = fx("Aim", { rules: [{ kind: "act", filter: { all: ["ranged"] }, bb: { on: true, boons: 2 } }] });
+const always = feature("Weapon Focus", [{ kind: "act", filter: { all: ["weapon"] }, bb: { on: true, boons: 1 } }]);
+const vigil = feature("Hallowed Stance", [{ kind: "act", filter: { all: ["strike"] }, bb: { on: true, boons: 1 }, gate: { minEsc: 2 } }]);
 for (const [label, a] of [["nothing", actor()], ["Divine Surge, Enfeebled 1, Bless, Aim", actor([surge, weak, bless, notMine])], ["always-on passive", actor([], [always])], ["Escalation passive at 2", actor([], [vigil], { escalation: 2 })], ["Escalation passive at 1", actor([], [vigil], { escalation: 1 })], ["Bloodied", actor([], [], { bloodied: true })]]) {
   const ch = R.actionChanges(a, smite);
   console.log(label.padEnd(38), JSON.stringify(ch.chips.map(c => `${c.text} ${c.cls} (${c.why})`)), "| net", ch.net, "| bonus T1/T2/T3:", [1, 2, 3].map(n => ch.bonuses[n].length).join("/"));

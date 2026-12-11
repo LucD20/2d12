@@ -1135,7 +1135,7 @@ export async function shadowedEffects() {
     const hit = indexes.map(([p, idx]) => [p, idx.find(same)]).find(([p, entry]) => entry);
     if (!hit) continue;
     const c = await hit[0].getDocument(hit[1]._id);
-    out.push({ name: w.name, uuid: w.uuid, differs: ["linked", "description", "duration", "settings", "selfApplied", "expireOn", "valued", "conditions", "isCondition"].filter(k => norm(w.system[k]) !== norm(c.system[k])) });
+    out.push({ name: w.name, uuid: w.uuid, differs: ["description", "rules", "ends", "lifecycle", "selfApplied", "valued", "valueMax", "isCondition", "where", "zone"].filter(k => norm(w.system[k]) !== norm(c.system[k])) });
   }
   console.table(out.map(o => ({ name: o.name, uuid: o.uuid, differs: o.differs.join(", ") || "(same)" })));
   const old = out.filter(o => o.differs.length);

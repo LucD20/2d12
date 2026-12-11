@@ -6,7 +6,7 @@ import fs from "node:fs";
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 const fxs = src("module/fxsheet.mjs"), fxr = src("module/fxrules.mjs");
 console.log("the Zone block:", fxs.includes("function zoneHtml(") && fxs.includes("insideHtml(") && fxs.includes("Drop the Effect they have while inside"));
-console.log("the canonical rules cover zone and grant:", fxr.includes("export function normZone(") && fxr.includes('x.grantOn || x.halfOn || (x.halfT3 ? "t3" : "")'));
+console.log("the canonical rules cover zone and grant:", fxr.includes("export function normZone(") && fxr.includes("riders"));
 console.log("the Grant's Tier 3 box:", fxs.includes("riders.${i}.tiers") && fxs.includes("riders.${i}.crit"));
 console.log("the Version's Area rounds:", src("module/actionsheet.mjs").includes("areaRounds"));
 console.log("the rule is offered:", fxr.includes('aura:   { title: "Aura"'));

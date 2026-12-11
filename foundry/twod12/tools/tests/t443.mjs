@@ -22,7 +22,7 @@ const stR = FX.normRule({ kind: "limit", chosen: true });
 console.log("its sentence:", FX.ruleSentence ? FX.ruleSentence(stR) : "(no sentence fn)");
 for (const x of ["reactions", "round", "encounter", "strike", "", "nonsense"]) {
   const { rules, label } = FX.chosenBlock([stR], x); const r = rules[0];
-  console.log(`${JSON.stringify(x).padEnd(12)} -> label ${JSON.stringify(label)} | noReactions ${JSON.stringify(r.noReactions)} | blocks ${r.blockActions?.on} freqs ${JSON.stringify(r.blockActions?.freqs)} traits ${JSON.stringify(r.blockActions?.traits)} | chosen ${r.chosen} chosenX ${r.chosenX}`);
+  console.log(`${JSON.stringify(x).padEnd(12)} -> label ${JSON.stringify(label)} | noReactions ${JSON.stringify(r.noReactions)} | blocks ${r.blockActions?.on} freqs ${JSON.stringify(r.blockActions?.freqs)} traits ${JSON.stringify(r.blockActions?.traits)} | chosen ${r.chosen}`);
 }
 console.log("a rule list with no chosen limit is left as it is:", JSON.stringify(FX.chosenBlock([FX.normRule({ kind: "limit", noReactions: "all" })], "round").label));
 const opts = FX.chosenOptions();

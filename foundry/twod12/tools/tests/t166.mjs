@@ -9,21 +9,20 @@ const { allDocs: docs } = await import(ROOTURL + "tools/content.mjs");
 const fx = await import(ROOTURL + "module/fists.mjs"), FX = await import(ROOTURL + "module/fxrules.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs");
 const T = (...t) => new Set(t);
 const W = (name, traits, o = {}) => ({ name, type: "weapon", system: { traits: T(...traits), wielded: true, hands: 1, ...o }, getFlag: (s, k) => o.flags?.[k] });
-const full = x => ({ all: [], any: [], none: [], from: [], tiers: ["t1", "t2", "t3"], attrs: [], minEscalation: 0, ...x });
-const talent = (name, settings) => ({ id: name, name, type: "talent", system: { settings: settings.map(full) }, getFlag: () => undefined });
+const talent = (name, rules) => ({ id: name, name, type: "talent", system: { rules }, getFlag: () => undefined });
 const actor = (weapons, { talents = [], effects = [], escalation = 0 } = {}) => ({ type: "character", system: { size: 3, speed: 5, escalation }, effects, itemTypes: { weapon: weapons, talent: talents, feature: [] } });
 const fists = W("Fists", ["barehanded", "melee", "nonthreatening"], { wielded: false, flags: { fists: true } });
 const whip = W("Whip", ["melee", "nonthreatening"]), sword = W("Sword", ["melee"]);
-const brawler = talent("Brawler", docs.find(d => d.name === "Brawler" && d.type === "talent").system.settings);
+const brawler = talent("Brawler", docs.find(d => d.name === "Brawler" && d.type === "talent").system.rules);
 
 console.log("--- Weapon property");
-console.log("Brawler's settings:", JSON.stringify(brawler.system.settings.map(x => ({ type: x.type, wpWhich: x.wpWhich, wpProp: x.wpProp }))));
+console.log("Brawler's rules:", JSON.stringify(brawler.system.rules.map(x => ({ kind: x.kind, mode: x.mode, weapon: x.weapon, gl: x.gl, prop: x.prop }))));
 console.log("Fists threaten: without Brawler", fx.weaponThreatens(actor([fists]), fists), "| with Brawler", fx.weaponThreatens(actor([fists], { talents: [brawler] }), fists), "| Brawler doesn't touch a Non-threatening whip", fx.weaponThreatens(actor([whip, fists], { talents: [brawler] }), whip));
-const allW = talent("Whip Master", [{ type: "weaponprop", wpWhich: "all", wpProp: "nonthreatening" }]);
+const allW = talent("Whip Master", [{ kind: "modact", mode: "weaponProp", weapon: "all", gl: "loses", prop: "nonthreatening" }]);
 console.log("made from scratch, \"weapons\": the whip threatens", fx.weaponThreatens(actor([whip, fists], { talents: [allW] }), whip), "| and the Fists", fx.weaponThreatens(actor([whip, fists], { talents: [allW] }), fists), "| lost:", [...fx.lostProps(actor([whip], { talents: [allW] }), whip)].join(","));
-const late = talent("Late Brawler", [{ type: "weaponprop", wpWhich: "fists", wpProp: "nonthreatening", minEscalation: 2 }]);
+const late = talent("Late Brawler", [{ kind: "modact", mode: "weaponProp", weapon: "fists", gl: "loses", prop: "nonthreatening", gate: { minEsc: 2 } }]);
 console.log("with its own Escalation minimum 2: at 1", fx.weaponThreatens(actor([fists], { talents: [late], escalation: 1 }), fists), "| at 2", fx.weaponThreatens(actor([fists], { talents: [late], escalation: 2 }), fists));
-const fl = { rules: RQ.itemRules({ settings: [full({ type: "weaponprop", wpWhich: "fists", wpProp: "nonthreatening" })] }) };
+const fl = { rules: RQ.itemRules({ rules: [{ kind: "modact", mode: "weaponProp", weapon: "fists", gl: "loses", prop: "nonthreatening" }] }) };
 const applied = { id: "ae1", name: "Iron Knuckles", disabled: false, flags: { twod12: fl }, getFlag: (s, k) => fl[k] };
 console.log("an applied Effect with it works too:", fx.weaponThreatens(actor([fists], { effects: [applied] }), fists), "| switched off:", fx.weaponThreatens(actor([fists], { effects: [{ ...applied, disabled: true }] }), fists));
 
@@ -38,4 +37,4 @@ for (const [label, it] of [["its weapon", act("")], ["only the Fists", act("fist
 console.log("the old hidden flag alone does nothing now:", names(fx.weaponsFor(actor(full2), { system: {}, getFlag: (s, k) => (k === "kick" ? true : undefined) })), "(the world update turns it into the field)");
 
 console.log("--- the editor's sentences");
-for (const x of [brawler.system.settings[0], allW.system.settings[0]]) console.log(RQ.itemRules({ settings: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));
+for (const x of [brawler.system.rules[0], allW.system.rules[0]]) console.log(RQ.itemRules({ rules: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));

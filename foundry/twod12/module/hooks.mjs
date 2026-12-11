@@ -1,5 +1,5 @@
 // Pack 3 (v0.0.607, Effects Unification): retired FeatureData.hooks and activeHooks.
-// Queries canonical rules via rulequery.mjs (modact, moment, act with gate.turnMove / filter.basic) and keeps turn/move state tracking.
+// Queries canonical rules via rulequery.mjs (modact, act with gate.turnMove / filter.basic) and keeps turn/move state tracking.
 import { effectEnds, effectRules, rulesOfKind } from "./rulequery.mjs";
 import { filterMatches, lineState } from "./fxrules.mjs";
 export { lineState };   // v0.0.614: the card line a Basic Action line rule writes into (its gate's Target state)
@@ -33,65 +33,29 @@ export function evadeBonus(actor) {
     .filter(({ rule: r }) => r.mode === "evadeMore")
     .reduce((t, { rule: r }) => t + Math.max(1, Number(r.squares) || 1), 0);
 }
-/** Canonical `moment` (`onReaction` + `guard`) rules matching the Reaction's traits. */
-export function reactionGuardRules(actor, traits) {
-  return rulesOfKind(actor, "moment")
-    .filter(({ rule: r }) => r.trigger === "onReaction" && r.do === "guard" && (!r.dmgTag || hasTraits(traits, [r.dmgTag])))
-    .map(({ rule, effect }) => ({ rule, item: effect }));
-}
 /** Pure: does an Action's trait set have every trait of a list? */
 export const hasTraits = (traits, need = []) => (need ?? []).every(t => traits?.has?.(t) ?? (traits ?? []).includes?.(t));
 
 /* ---- turn movement & Strike state tracking (actor flags moveState / strikeState), read by the roll dialog's chips ---- */
 const F = "twod12";
 /** Pure: the state of this turn (a state of another turn is a fresh one). */
-export const stateNow = (st, key) => (st && st.key === key ? st : { key, moved: false, left: false, last: "", altUsed: false });
-/** Pure: the kind of a Strike for Blade and Bow ("melee", "ranged" or ""). */
-export const strikeKind = traits => { const has = k => traits?.has?.(k) ?? (traits ?? []).includes?.(k); return has("strike") ? (has("melee") ? "melee" : has("ranged") ? "ranged" : "") : ""; };
-/** Pure: the chips turn-move rules give a roll: [{ name, boons, field, why }]. Accepts canonical `{ rule, item }` or legacy `{ hook, item }`. */
-export function strikeChips(moved, alternate, traits, st) {
-  const out = [], kind = strikeKind(traits);
-  for (const h of moved) {
-    const r = h.rule ?? h.hook ?? {};
-    const ok = h.rule ? filterMatches(r.filter, traits) : hasTraits(traits, r.traits ?? ["ranged", "strike"]);
-    if (st.moved && ok) {
-      const boons = Math.max(1, Number(h.rule ? r.bb?.boons : r.boons) || 1);
-      const field = h.rule ? r.bb?.name === "field" : (r.bb ?? "field") === "field";
-      out.push({ name: h.item.name, boons, field, why: "you have left your square since your last Strike this turn" });
-    }
-  }
-  for (const h of alternate) {
-    const r = h.rule ?? h.hook ?? {};
-    if (kind && st.last && st.last !== kind && !st.altUsed) {
-      const boons = Math.max(1, Number(h.rule ? r.bb?.boons : r.boons) || 1);
-      out.push({ name: h.item.name, boons, field: h.rule ? r.bb?.name === "field" : false, why: `a ${kind === "melee" ? "[Melee, Strike]" : "[Ranged, Strike]"} after a ${st.last === "melee" ? "[Melee, Strike]" : "[Ranged, Strike]"} this turn (once a turn)` });
-    }
-  }
-  return out;
-}
+export const stateNow = (st, key) => (st && st.key === key ? st : { key, moved: false, left: false });
 async function turnOf(actor) { try { const { turnKey } = await import("./explode.mjs"); return turnKey(game.combat, actor); } catch (e) { return null; } }
 /**
  * Pure: the key of the turn in progress (null: no started combat), and whether the creature moved during it with no [Strike] since (flag moveState).
  */
 export const turnNowKey = combat => (combat?.started ? `${combat.id}:${combat.round}:${combat.turn}` : null);
 export const movedThisTurn = (ms, key) => !!key && ms?.key === key && !!ms.moved;
-/** The roll dialog's chips for canonical `act` rules gated on `turnMove` (`movedSinceStrike` / `alternatedStrike`). */
+/** The roll dialog's chips for canonical `act` rules gated on `turnMove` `movedSinceStrike` (Shifting Aim). */
 export async function strikeHookChipsFor(actor, traits) {
   const now = turnNowKey(globalThis.game?.combat);
   const movedNow = !!(now && movedThisTurn(actor?.getFlag?.(F, "moveState"), now));
-  const key = await turnOf(actor);
-  const st = key ? stateNow(actor?.getFlag?.(F, "strikeState"), key) : null;
-  const kind = strikeKind(traits);
-  const altNow = !!(st && kind && st.last && st.last !== kind && !st.altUsed);
   const out = [];
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "act", { movedSinceStrike: movedNow, alternatedStrike: altNow })) {
+  for (const { rule: r, effect: e } of rulesOfKind(actor, "act", { movedSinceStrike: movedNow })) {
     if (r.dir !== "by" || !r.bb?.on || !(r.bb.boons > 0)) continue;
-    if (r.gate.turnMove !== "movedSinceStrike" && r.gate.turnMove !== "alternatedStrike") continue;
+    if (r.gate.turnMove !== "movedSinceStrike") continue;
     if (!filterMatches(r.filter, traits)) continue;
-    const why = r.gate.turnMove === "movedSinceStrike"
-      ? "you have left your square since your last Strike this turn"
-      : `a ${kind === "melee" ? "[Melee, Strike]" : "[Ranged, Strike]"} after a ${st?.last === "melee" ? "[Melee, Strike]" : "[Ranged, Strike]"} this turn (once a turn)`;
-    out.push({ name: e.name, boons: Math.max(1, Number(r.bb.boons) || 1), field: r.bb.name === "field", why });
+    out.push({ name: e.name, boons: Math.max(1, Number(r.bb.boons) || 1), field: r.bb.name === "field", why: "you have left your square since your last Strike this turn" });
   }
   return out;
 }
@@ -113,17 +77,15 @@ export function stateBoonChips(actor, item) {
       why: WORD[r.gate?.selfState] ? `while it is ${WORD[r.gate.selfState]}` : "on this Action"
     }));
 }
-/** A Strike was used (actions.mjs): the turn's state goes on (not moved since, the kind of the last Strike, Blade and Bow spent if it applied). */
+/** A Strike was used (actions.mjs): the turn's state goes on (not moved since its last Strike: Shifting Aim). */
 export async function noteStrike(actor, traits) {
   try {
-    const kind = strikeKind(traits); if (!kind && !(traits?.has?.("strike"))) return;
+    if (!(traits?.has?.("strike") ?? (traits ?? []).includes?.("strike"))) return;
     const now = turnNowKey(globalThis.game?.combat);
     if (now && actor?.isOwner && movedThisTurn(actor.getFlag(F, "moveState"), now)) await actor.setFlag(F, "moveState", { key: now, moved: false });
     const key = await turnOf(actor); if (!key || !actor?.isOwner) return;
     const st = stateNow(actor.getFlag(F, "strikeState"), key);
-    const hasAlt = rulesOfKind(actor, "act", { alternatedStrike: true }).some(x => x.rule.gate?.turnMove === "alternatedStrike");
-    const alt = hasAlt && kind && st.last && st.last !== kind;
-    await actor.setFlag(F, "strikeState", { ...st, moved: false, last: kind || st.last, altUsed: st.altUsed || !!alt });
+    await actor.setFlag(F, "strikeState", { ...st, moved: false });
   } catch (e) { console.warn("twod12 | strike state", e); }
 }
 /**

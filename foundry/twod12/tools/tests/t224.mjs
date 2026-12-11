@@ -1,7 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t224.mjs)
 // v0.0.323 PACK EFFECT-SHEET (Lucas's design, foundry/mockups/effect-sheet-brief.md, section 9): the rules model (module/fxrules.mjs), the view
-// (module/fxsheet.mjs), and what the readers learned. The brief's sentences word for word; every old setting of the packs migrated, compiled
-// back, and read the same by appliedFlags; the Action filter (Chapter 1's roll kinds); formulas; "Next one only"; named bonuses; "Increase by";
+// (module/fxsheet.mjs), and what the readers learned. The brief's sentences word for word; every rule of the packs read the same twice; the Action filter (Chapter 1's roll kinds); formulas; "Next one only"; named bonuses; "Increase by";
 // the Movement limit; the hover card's merged limits and the Ends sentence.
 import fs from "node:fs";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = new URL("../../", import.meta.url).pathname;
@@ -23,7 +22,7 @@ console.log(say(D("act", { filter: { all: ["projectile"] }, ign: { on: true, low
 console.log(say(D("act", { filter: { all: ["body"] }, note: { on: true, title: "Brute Force", text: "x" } })));
 console.log(say(D("act", { dir: "against", vs: "notorigin", bb: { on: true, banes: 1 } })), "|", say(D("act", { bb: { on: true, boons: 5 } })), "|", say(D("act")));
 console.log("filter in the book's notation:", [{ all: ["melee", "strike"], not: ["divine"] }, { all: ["strike"], any: ["melee", "ranged"], not: ["fear"] }, {}].map(f => R.filterText(f) || "any Action").join(" | "));
-console.log("list labels:", ["act", "grant", "aura", "light", "move", "weap", "esc", "uses"].map(k => R.ruleLabel(D(k))).join(" | "));
+console.log("list labels:", ["act", "grant", "aura", "value", "moment", "modact", "limit", "sense"].map(k => R.ruleLabel(D(k))).join(" | "));
 console.log("part summaries:", R.partSummary(D("act", { bb: { on: true, boons: 1 } }), "bb"), "|", R.partSummary(D("act", { bb: { on: false } }), "bb"), "|", R.partSummary(D("act", { ign: { on: true, low: true, range: "one" } }), "ign"));
 
 console.log("--- 5.2 to 5.8");
@@ -32,14 +31,14 @@ console.log([val({ name: "support" }), val({ which: "ward", mode: "inc" }), val(
 const names = { S: "Sickened", Z: "Radiant Zeal", B: "Beacon's Step", W: "Weapon Attack", M: "Mark Quarry", BW: "Beacon's Ward" };
 const g = o => say(D("grant", o), { names });
 console.log([g({ item: "S", itemType: "effect", valued: true, val: 1 }), g({ item: "Z", itemType: "effect", when: "turn" }), g({ item: "S", itemType: "effect", valued: true, when: "damage", pool: "B" }),
-  g({ item: "B", itemType: "action" }), g({ item: "W", itemType: "action", amode: "uses", riders: [{ tiers: [3], does: "half" }] }), g({ item: "M", itemType: "action", when: "enc", amode: "uses", msg: { on: true, text: "Choose a creature to mark." } })].join("\n"));
-console.log([say(D("weap")), say(D("weap", { mode: "mastery" })), say(D("esc")), say(D("uses", { which: "encounter" })), say(D("aura", { carry: { on: true, fx: "BW" } }), { names }), say(D("aura", { size: "@origin.pow", carry: { on: true, fx: "BW" } }), { names }), say(D("light")), say(D("move", { sees: true }))].join("\n"));
+  g({ item: "B", itemType: "action" }), g({ item: "W", itemType: "action", amode: "uses", riders: [{ tiers: [3], text: "the target is Hindered" }] }), g({ item: "M", itemType: "action", when: "enc", amode: "uses", msg: { on: true, text: "Choose a creature to mark." } })].join("\n"));
+console.log([say(D("modact", { mode: "weaponProp" })), say(D("modact", { mode: "mastery" })), say(D("moment", { trigger: "allyState", do: "escalation", range: 5 })), say(D("value", { stat: "uses", freqWhich: "encounter" })), say(D("aura", { carry: { on: true, fx: "BW" } }), { names }), say(D("aura", { size: "@origin.pow", carry: { on: true, fx: "BW" } }), { names }), say(D("sense", { light: { on: true } })), say(D("limit", { moveDir: "closer", moveHow: "cant", sees: true }))].join("\n"));
 
 console.log("--- the hover card: shared limits merged, then the rest; Ends");
-const fr = [D("act", { sees: true, bb: { on: true, banes: 1 } }), D("move", { sees: true })];
+const fr = [D("act", { sees: true, bb: { on: true, banes: 1 } }), D("limit", { moveDir: "closer", moveHow: "cant", sees: true })];
 console.log(R.hoverCardText(fr, { time: { on: true, mode: "rounds", rounds: 1 }, save: { on: true, attr: "appeal" }, down: { on: true } }, { originName: "Ogre Chieftain" }));
-console.log(R.hoverCardText([...fr, D("act"), D("light")], {}, { originName: "Ogre Chieftain" }), "(the empty rule is left out)");
-for (const e of [{}, { time: { on: true, mode: "eot" } }, { time: { on: true, mode: "encounter" } }, { save: { on: true, attr: "instinct", when: "interact", dc: "set", dcValue: 15 } }, { save: { on: true, attr: "mindappeal", dc: "origin" } }, { action: { on: true, filter: { all: ["strike"] } } }, { down: { on: true }, action: { on: true, filter: {} } }])
+console.log(R.hoverCardText([...fr, D("act"), D("sense", { light: { on: true } })], {}, { originName: "Ogre Chieftain" }), "(the empty rule is left out)");
+for (const e of [{}, { time: { on: true, mode: "eot" } }, { time: { on: true, mode: "encounter" } }, { save: { on: true, attr: "instinct", when: "shakeOff", dc: "set", dcValue: 15 } }, { save: { on: true, attr: "mindappeal", dc: "origin" } }, { action: { on: true, filter: { all: ["strike"] } } }, { down: { on: true }, action: { on: true, filter: {} } }])
   console.log(R.endsSentence(e, { originName: "Ogre Chieftain" }), "|", JSON.stringify(R.endsSummaries(e, { originName: "Ogre Chieftain" })));
 
 console.log("--- canonical rules across every Effect, Feature and Talent of the packs");
@@ -58,23 +57,6 @@ for (const it of items) {
   if (JSON.stringify(stripId(rs)) !== JSON.stringify(stripId(twice))) differ.push(it.name);
 }
 console.log(`${n} items checked; differ: ${differ.join(", ") || "none"}`);
-const old = s => R.migrate(s, "effect").rules.map(r => `${r.kind}${r.kind === "act" ? `[${["bb", "emp", "dmg", "ign", "note"].filter(k => r[k].on).join("+")}]` : ""}`).join(", ");
-console.log("one per old block:", [
-  ["Boons and Banes vs marked, first each round", { settings: [{ type: "boonbane", boons: 1, all: ["strike"], vsMarked: true, oncePerRound: true }] }],
-  ["Empowered and Enfeebled", { settings: [{ type: "damagestep", empowered: 1, all: ["melee"] }] }],
-  ["Bonus damage + effect", { settings: [{ type: "bonusdamage", dmg: "1d6", dmgSub: "Ho", tiers: ["t2", "t3"], fxUuid: "X" }] }],
-  ["Ignore a Bane, cover", { settings: [{ type: "ignore", ignoreRule: "engagedSelf" }, { type: "cover", coverLevels: ["low"] }] }],
-  ["Note", { settings: [{ type: "note", title: "T", attrs: ["body"] }] }],
-  ["Defense, Speed, Rally", { settings: [{ type: "defense", defKind: "ward", defValue: 1 }, { type: "speed", speedMode: "add", speedFormula: "2" }, { type: "rally", rallyBonus: "power + 2", rallyRange: 0 }] }],
-  ["Conditions, linked", { conditions: [{ uuid: "U", name: "Hindered", value: 1 }], linked: "Immobilized" }],
-  ["Grants: inline, use, on damage, each turn, message", { settings: [{ type: "inline", inlineAction: "Beacon's Step" }, { type: "grant", grantAction: "Weapon Attack", grantOn: "t3", grantDo: "half" }, { type: "ondamage", trigSub: "Ho", fxUuid: "E" }, { type: "turnstart", fxUuid: "E" }, { type: "message", msgWhen: "encounter", msgAction: "Mark Quarry", text: "t" }] }],
-  ["Weapons, Escalation, Aura, Light, Zone, Bleed, Resist, More uses", { settings: [{ type: "weaponprop" }, { type: "mastery" }, { type: "eschook" }, { type: "aura", auraSize: 2, fxUuid: "E" }, { type: "light", bright: 1, dim: 3 }, { type: "zone" }, { type: "bleed", dmg: "1" }, { type: "resist", dmgSub: "Fi", rwValue: 2 }, { type: "freqmore" }] }],
-  ["Rules: No Reactions, Loses AP", { noReactions: true, loseAp: true }]
-].map(([l, s]) => `\n  ${l}: ${old(s)}`).join(""));
-const lightM = R.migrate({ settings: [{ type: "light", bright: 1, dim: 3 }] }).rules[0];
-console.log("Light: old dim 3 (from the token) is 2 squares beyond the Bright light:", lightM.dim, "| compiled back:", R.compile([lightM], {}).settings[0].dim);
-const ends = R.migrate({ duration: { type: "rounds", rounds: 2 }, expireOn: ["strike"], endsWithOrigin: true }).ends;
-console.log("Ends from the old fields:", JSON.stringify({ time: ends.time, down: ends.down.on, action: ends.action }), "->", JSON.stringify(R.compile([], ends)));
 
 console.log("--- the Action filter (Chapter 1: an Attribute's Rolls are its Checks, Saves and Attribute Actions; Save and Check by roll kind)");
 const roll = (...k) => new Set(k);
@@ -86,12 +68,12 @@ console.log("the picker's Roll group:", R.filterGroups().find(x => x.key === "ro
 console.log("--- formulas");
 const vals = { origin: { pow: 3, body: 2 }, target: { pow: 1, body: 5 } };
 for (const f of ["@origin.pow + 2", "floor(@target.body / 2)", "ceil(@target.body ÷ 2) × 2", "2", "", "@origin.pow + banana", "@origin.luck", "1d6 + 2"]) console.log(JSON.stringify(f).padEnd(30), JSON.stringify(R.evalFormula(f, vals)));
-console.log("dice in damage:", JSON.stringify(R.evalFormula("1d6 + @origin.pow", vals, { dice: true })), "| words:", R.formulaWords("@origin.pow + 2"), "| old names:", R.migrateFormula("power + 2"), "->", R.oldFormula("@target.pow + 2"));
+console.log("dice in damage:", JSON.stringify(R.evalFormula("1d6 + @origin.pow", vals, { dice: true })), "| words:", R.formulaWords("@origin.pow + 2"), "| old names:", R.oldFormula("@target.pow + 2"));
 
 console.log("--- Next one only: spent rules; the effect ends when every spendable rule is spent");
-const r1 = D("act", { id: "a", uses: "next", bb: { on: true, boons: 1 } }), r2 = D("act", { id: "b", uses: "next", emp: { on: true, emp: 1 } }), r3 = D("move", { id: "c" });
+const r1 = D("act", { id: "a", uses: "next", bb: { on: true, boons: 1 } }), r2 = D("act", { id: "b", uses: "next", emp: { on: true, emp: 1 } }), r3 = D("limit", { id: "c", moveDir: "closer", moveHow: "cant" });
 console.log("none spent:", R.allSpent([r1, r2, r3], []), "| a:", R.allSpent([r1, r2, r3], ["a"]), "| a and b (the Movement limit is passive):", R.allSpent([r1, r2, r3], ["a", "b"]), "| only passive rules:", R.allSpent([r3], []));
-console.log("compiled: spend on the settings:", R.compile([r1, r2], {}).settings.map(x => `${x.type} spend ${x.spend} ${x.ruleId}`).join(", "), "| spendableIds:", JSON.stringify(spendableIds([r1, r2, r3])));
+console.log("spendableIds:", JSON.stringify(spendableIds([r1, r2, r3])));
 
 console.log("--- named bonuses (the book's Stacking): different names add, the same name the highest, an unnamed one never adds to another");
 const b = (...l) => R.bonusTotal(l.map(([name, n]) => ({ name, n })));
@@ -106,7 +88,6 @@ console.log("--- the Movement limit (move.mjs moveLimitBreaks)");
 const MLB = R.moveLimitBreaks;
 console.log("move.mjs uses it:", fs.readFileSync(ROOT + "module/move.mjs", "utf8").includes("moveLimitBreaks(l.dir"));
 console.log("closer 4 -> 3:", MLB("closer", 4, 3), "| closer 4 -> 4:", MLB("closer", 4, 4), "| closer 4 -> 5:", MLB("closer", 4, 5), "| away 4 -> 5:", MLB("away", 4, 5));
-console.log("Frightened compiles to its Bane and a Movement limit, both while seen:", JSON.stringify(R.compile(fr, {}).settings.map(x => x.type)), "whileSeen", R.compile(fr, {}).whileSeen);
 
 console.log("--- the view (fxsheet.mjs)");
 const all = Object.keys(R.RULE_KINDS).map(k => D(k));
@@ -121,7 +102,6 @@ console.log("the built hover text keeps {origin} for the applied copy:", up["sys
 console.log("--- v0.0.324 (Lucas on v0.0.323): Defense and Resist / Weak as formulas; no origin switch; the formula names at hand");
 const dF = D("value", { val: "@origin.pow" }), rF = D("value", { stat: "resist", rwSub: "Fi", rwVal: "@target.body + 1" });
 console.log(say(dF), "|", say(rF));
-console.log("compiled:", JSON.stringify(R.compile([dF, rF], {}).settings.map(x => [x.type, x.type === "resist" ? x.rwValue : x.defValue, x.valFormula])));
-console.log("read back:", JSON.stringify(R.migrate({ settings: R.compile([dF, rF], {}).settings }).rules.map(r => (r.stat === "resist" ? r.rwVal : r.val))), "| a number stays a number:", R.normRule(D("value", { stat: "resist", rwVal: "3" })).rwVal);
+console.log("a number stays a number:", R.normRule(D("value", { stat: "resist", rwVal: "3" })).rwVal);
 const html2 = V.fxTabHtml({ host: "effect", name: "X", rules: [dF], ends: {} });
-console.log("no origin switch:", !html2.includes("@originFromUser"), "| the names list beside the formula:", html2.includes("fr-fi") && V.FORMULA_TIP.includes("Power Modifier") && !/<name>/.test(V.FORMULA_TIP), "| no light preview:", !V.fxTabHtml({ host: "effect", rules: [D("light")] }).includes("fr-lightpv"));
+console.log("no origin switch:", !html2.includes("@originFromUser"), "| the names list beside the formula:", html2.includes("fr-fi") && V.FORMULA_TIP.includes("Power Modifier") && !/<name>/.test(V.FORMULA_TIP), "| no light preview:", !V.fxTabHtml({ host: "effect", rules: [D("sense", { light: { on: true } })] }).includes("fr-lightpv"));

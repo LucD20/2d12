@@ -16,7 +16,7 @@ console.log("the flanked creature's name on top:", src("module/flankoverlay.mjs"
 
 // The Zone's second carried Effect
 const R = await import(ROOTURL + "module/fxrules.mjs");
-const lifted = R.liftZone({ rules: [{ kind: "zone", setting: { zoneWho: "enemies", fxUuid: "E.bane" } }, { kind: "zone", setting: { zoneWho: "allies", fxUuid: "E.def" } }] });
+const lifted = { zone: { inside: R.normInside({ carry: { on: true, who: "enemies", fx: "E.bane" }, carry2: { on: true, who: "allies", fx: "E.def" } }) } };
 console.log("Covering Fire's two settings:", JSON.stringify([lifted.zone.inside.carry.who, lifted.zone.inside.carry.fx, lifted.zone.inside.carry2.who, lifted.zone.inside.carry2.fx]));
 console.log("its sentences:", R.insideSentences(lifted.zone.inside, { names: { "E.bane": "Covering Fire (1 Bane)", "E.def": "Covering Fire (+1 Defense)" } }).map(R.plainText).join(" "));
 const Z = await import(ROOTURL + "module/zone.mjs");

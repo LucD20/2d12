@@ -17,9 +17,9 @@ panel, sheet and Shift+click use it: 2 2 | registered: true | template has the A
 the form's own fields go to the temporary item: true | Exhausted opens it: true | Shift+click on Exhausted: true
 Exhausted keeps its name and picture: true | gets the bane: 1
 Lasts changed from 2 rounds to EoT: {"type":"eot","rounds":1}
---- v0.0.115: an applied effect with no copy of its settings
+--- v0.0.115: an applied effect rebuilds its source from its flags
 act 1/0 E1 all=melee not=ranged | act 1d6 M Ho 3 | act Careful body | value set floor(speed/2)
-ends: {"type":"rounds","rounds":3} {"on":true,"filter":{"all":["power"],"any":[],"not":[]}}
+ends: {"on":true,"mode":"rounds","rounds":3} {"on":true,"filter":{"all":["power"],"any":[],"not":[]}}
 round trip: rules ["melee"] | duration unchanged: true
 Exhausted with nothing stored: {"rules":[],"valued":false}
 an effect on an item keeps Foundry's window: true

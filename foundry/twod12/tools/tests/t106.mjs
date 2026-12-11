@@ -22,8 +22,9 @@ const gob = mkTarget(derive("medium", 1));
 for (const [name, it, src] of [["Weapon", action(["weapon"]), SRC.weapon], ["Power", action(["power"]), SRC.power], ["Vs. Body", action(["body"], { vs: "body" }), SRC.attr], ["Attribute, no Vs.", action(["handle"]), SRC.attr]]) { const r = D.computeDC(it, gob, "", src); console.log(name.padEnd(18), r.dc, "|", r.note || "(DC 13)"); }
 console.log("armor table:", Object.values(TWOD12.armors).map(a => `${a.label} ${11 + a.value}`).join(", "), "| no target:", D.computeDC(action(["weapon"]), null, "", SRC.weapon).note);
 console.log("--- bonuses don't add up: the highest bonus and the highest penalty");
-const feat = (name, attr, bonus, tags = "") => ({ name, system: { defenses: [{ attr, bonus, tags }] } });
-const fx = (name, defenses) => ({ name, disabled: false, getFlag: (s, k) => (k === "defenses" ? defenses : undefined) });
+const dRule = (which, bonus, tags = "") => ({ kind: "value", stat: "defense", which, val: String(bonus), tags: tags ? [tags] : [] });
+const feat = (name, which, bonus, tags = "") => ({ name, id: name, type: "feature", system: { rules: [dRule(which, bonus, tags)] }, getFlag: () => undefined });
+const fx = (name, defenses) => ({ name, disabled: false, getFlag: (s, k) => (k === "rules" ? defenses.map(d => dRule(d.kind, d.bonus)) : undefined) });
 const pal = mkTarget(derive("heavy"), [feat("Bulwark", "armor", 1)], [fx("Shield of Faith", [{ kind: "all", bonus: 2 }]), fx("Aura of Protection", [{ kind: "all", bonus: 2 }]), fx("Sundered", [{ kind: "armor", bonus: -1 }]), fx("Cracked", [{ kind: "all", bonus: -2 }])]);
 console.log("Armor:", D.computeDC(action(["weapon"]), pal, "", SRC.weapon).note);
 console.log("Ward: ", D.computeDC(action(["power"]), pal, "", SRC.power).note);
@@ -34,12 +35,11 @@ console.log("--- Armor Training");
 for (const [armor, training] of [["heavy", "light"], ["medium", "medium"], ["light", "light"], ["unarmored", "light"], ["heavy", "heavy"]]) { const t = mkTarget(derive(armor, 0, training)); const r = D.computeDC(action(["weapon"]), t, "", SRC.weapon); console.log(`${armor} with ${training} training:`, r.untrained ? "untrained (Actions against it Favored, its Rolls Doomed)" : "trained", "| Vs. Body is not affected:", !D.computeDC(action(["body"], { vs: "body" }), t, "", SRC.attr).untrained); }
 console.log("--- the Defense setting of an effect");
 const RQ = await import(ROOTURL + "module/rulequery.mjs");
-const blank = { attrs: S([]), all: S([]), any: S([]), none: S([]), from: S([]), tiers: S([]) };
-const sys = { description: "", settings: [{ ...blank, type: "defense", defKind: "all", defValue: 2 }, { ...blank, type: "defense", defKind: "ward", defValue: -1 }, { ...blank, type: "defense", defKind: "armor", defValue: 0 }], expireOn: S([]), expireAll: false };
+const sys = { description: "", rules: [dRule("all", 2), dRule("ward", -1), dRule("armor", 0)] };
 console.log("applied:", JSON.stringify(RQ.itemRules(sys).filter(r => r.kind === "value" && r.stat === "defense" && Number(r.val) !== 0).map(r => ({ kind: r.which, bonus: Number(r.val) }))));
 const FX = await import(ROOTURL + "module/fxrules.mjs");
 console.log(RQ.itemRules(sys).slice(0, 2).map(r => FX.plainText(FX.sentence(r))).join(" | "));
 const { sourceFromFlags } = await import(ROOTURL + "module/fxsync.mjs");
-console.log("rebuilt from an applied effect:", JSON.stringify(sourceFromFlags({ flags: { twod12: { defenses: [{ kind: "armor", bonus: 1 }] } }, statuses: S([]), getFlag: () => undefined }).rules.map(x => [x.stat, x.which, Number(x.val)])));
+console.log("rebuilt from an applied effect:", JSON.stringify(sourceFromFlags({ flags: { twod12: { rules: [dRule("armor", 1)] } }, statuses: S([]), getFlag: () => undefined }).rules.map(x => [x.stat, x.which, Number(x.val)])));
 const src = n => fs.readFileSync(ROOT + n, "utf8");
 console.log("--- data and sheets:", src("module/data.mjs").includes('"unarmored"), ward: int(0, 0)'), src("module/data.mjs").includes('armorTraining: choice(TWOD12.armorTrainings, "light")'), src("templates/actor-sheet-pc.hbs").includes('name="system.armor"'), src("templates/item-sheet.hbs").includes('name="system.armorTraining"') || src("module/classsheet.mjs").includes('data-field="system.armorTraining"'), "| compendium Paladin", JSON.parse(src("packs/_source/classes/paladin.class.json")).system.armorTraining, "Archer", JSON.parse(src("packs/_source/classes/archer.class.json")).system.armorTraining);

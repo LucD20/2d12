@@ -5,7 +5,7 @@ import { costWords } from "./cardmodel.mjs";   // v0.0.613 (I9): "2 or 3 AP"
 //   game.twod12.catalog({ journal: true })   writes it to a Journal Entry "2d12 Catalog" (one page per category) instead
 import { TWOD12, categoryText } from "./config.mjs";
 import { weaponTierText } from "./explode.mjs";
-import { RULE_KINDS } from "./fxrules.mjs";
+import { RULE_KINDS, normEnds } from "./fxrules.mjs";
 
 const dmg = d => weaponTierText(d);   // v0.0.407: "3 + 1d4!" (a weapon's die explodes)
 const link = i => `@UUID[${i.uuid}]{${i.name}}`;
@@ -19,7 +19,7 @@ const CATEGORIES = [
   ["techniques", "Weapon Techniques", i => i.type === "action" && /weapon technique/i.test(i.system.category), i => [traits(i), costWords(i.system.versions.map(v => `${v.ap} AP`))].filter(Boolean).join(" \u00b7 ")],
   ["talents", "Talents", i => i.type === "talent", i => [categoryText(i.system), traits(i), i.system.requirements ? `requires ${i.system.requirements}` : ""].filter(Boolean).join(" \u00b7 ")],
   ["actions", "Other Actions", i => i.type === "action" && !/weapon technique/i.test(i.system.category), i => [categoryText(i.system), traits(i), costWords(i.system.versions.map(v => `${v.ap} AP`))].filter(Boolean).join(" \u00b7 ")],
-  ["effects", "Effects and Conditions", i => i.type === "effect", i => `${TWOD12.durationTypes?.[i.system.duration?.type] ?? ""}${i.system.rules?.length ? ` \u00b7 ${i.system.rules.map(r => RULE_KINDS[r.kind]?.label ?? r.kind).join(", ")}` : ""}`]
+  ["effects", "Effects and Conditions", i => i.type === "effect", i => `${TWOD12.durationTypes?.[(t => (t.on ? t.mode : ""))(normEnds(i.system.ends ?? {}).time)] ?? ""}${i.system.rules?.length ? ` \u00b7 ${i.system.rules.map(r => RULE_KINDS[r.kind]?.label ?? r.kind).join(", ")}` : ""}`]
 ];
 
 export async function catalog(opts = {}) {

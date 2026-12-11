@@ -26,20 +26,12 @@ export function actionTags(item) {
 
 /**
  * The Defense bonus a creature has for one Defense ("armor", "ward" or an Attribute key) against an Action with these tags.
- * Sources: its Features' Defenses and canonical `value` (`stat === "defense"`) rules. A bonus for "all" counts for every Defense.
+ * Sources: canonical `value` (`stat === "defense"`) rules (every host: Features, Effects, equipment...). A bonus for "all" counts for every Defense.
  * Named bonuses follow Stacking rules: different names add, same name keeps highest, unnamed beats named only if higher; increases always add.
  * opts.baseOnly: only the creature's base (Features and always-on passives), for the sheet's green and red.
  */
 export function defenseBonus(actor, kind, tags, opts = {}) {
   const found = [];
-  for (const f of actor?.itemTypes?.feature ?? []) {
-    for (const d of f.system.defenses ?? []) {
-      if (d.attr !== kind && d.attr !== "all") continue;
-      const need = String(d.tags ?? "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
-      if (!need.every(t => tags?.has?.(t))) continue;
-      found.push({ name: f.name, bonus: Number(d.bonus) || 0 });
-    }
-  }
   for (const { rule: r, effect: e } of rulesOfKind(actor, "value", { baseOnly: opts.baseOnly })) {
     if (r.stat !== "defense") continue;
     if (r.which !== kind && r.which !== "all") continue;
@@ -61,12 +53,11 @@ export function defenseBonus(actor, kind, tags, opts = {}) {
 
 
 /**
- * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus canonical `value` (`which === "steadiness"`) rules and legacy Feature defenses.
+ * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus canonical `value` (`which === "steadiness"`) rules.
  * Bloodied lowers it by 1 (can go below 0). Returns { base, total, parts }.
  */
 export function steadinessOf(actor, opts = {}) {
   const base = Math.max(0, Number(actor?.system?.steadiness) || 0), found = [];
-  for (const f of actor?.itemTypes?.feature ?? []) for (const d of f.system.defenses ?? []) if (d.attr === "steadiness") found.push({ name: f.name, bonus: Number(d.bonus) || 0 });
   for (const { rule: r, effect: e } of rulesOfKind(actor, "value", { baseOnly: opts.baseOnly })) {
     if (r.stat !== "defense" || r.which !== "steadiness") continue;
     const mult = r.byValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;

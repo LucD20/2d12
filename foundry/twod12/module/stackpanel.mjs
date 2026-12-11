@@ -85,7 +85,6 @@ export function rowResult(r) {
   if (r?.result === "failed") return "not used";
   const parts = [];
   if (o.tier) parts.push(`Tier ${o.tier}${o.crit ? " Crit" : ""}`);
-  if (o.half) parts.push("half");
   if (o.blocked > 0) parts.push(`-${o.blocked}`);
   if (o.down) parts.push("Down");
   return parts.join(", ") || (r?.result === "done" ? "done" : "");

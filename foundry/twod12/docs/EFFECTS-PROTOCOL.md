@@ -23,6 +23,7 @@ config.mjs ──► fxrules.mjs (pure 10-kind model, gate, ends, lifecycle, zon
   - Host gating is automatic in [`passives.mjs`](../module/passives.mjs): *active* Feature/Talent/Action, *wielded* Weapon, *worn* Armor, *carried (`quantity > 0`)* Gear, *owned* Folk, *enabled* ActiveEffect.
 - **Class resources ride on the model too (v0.0.612, the Sorcerer):** a stack counter is a valued Effect raised by an `afterAction` `moment` rule; `blood.mjs` only reads it for the two Action fields `bloodRelease` and `diceRule: "heat"` (no hook, no counter on the actor).
 - **No legacy systems:** `appliedflags.mjs`, `Feature.hooks`, `Feature.defenses`, `Talent.modifiers`, `Weapon/Armor.dmgMods`, `Armor.properties`, `TWOD12.effectSettings`, and `hazard.mjs` are **retired**. Never re-introduce them.
+- **No old-data readers (the Effects cleanup):** `migrate`, `compile`, `upgradeRule`, `liftZone`, the nine legacy kinds (`weap`, `esc`, `uses`, `light`, `move`, `zone`, `bleed`, `builtin`, `raw`), `settings` on items, legacy applied-effect flags (`modifiers`, `bonuses`, `defenses`, `speedMods`...), `rulesOn` and the `half` rider are gone. A rule of an unknown kind does nothing (one console warning). Write data in canonical `rules[]` / `ends` only.
 - **Never hardcode card names in `module/`** (enforced by `t164.mjs` — only Basic Actions and Conditions may be referenced by name, and even Conditions should prefer `rulesOfKind()` / `hasCore()` / `effectEnds()` over name checks).
 
 ---
@@ -37,7 +38,7 @@ Before proposing **any** code change for a new Effect, Condition, Feature, Talen
 | `act` | Rolls `by` or `against` the bearer filtered by traits/roll kind/attributes/Basic Action, `vs` (`any`/`origin`/`marked`/`notorigin`/`target`), `uses` (`every`/`round`/`next`): Boons/Banes (`byValue` supported), Favored/Doomed, named (`field`/`pressure`/`support`), Empowered/Enfeebled, extra Damage instances (per tier, `[W]` subtype, optional rider), Ignore penalties (Cover, Range, Engaged, `ignoreCond[]`), Roll Note. |
 | `value` | `defense` (`all`/AD/WD, `vs`, `tags[]`, named, `byValue`), `speed` (`bonus`/`inc`/`set`, `byValue`, `min`), `guard` (per-source Guard Effect formula evaluated on apply, shown on HUD pill, reduced in parallel on Guard damage), `rally` (formula + range), `resist` (`resist`/`weak`/`immune` + subtype + number/formula; **`own`**, v0.0.612: only against the damage of the bearer's own Actions with the listed traits, its Zones' Hazardous Terrain and the Lingering it gives included: `rulequery.mjs:resistRulesFor(actor, { originUuid, traits })`), `uses` (extra `round`/`encounter` frequency uses). |
 | `ap` | `turnStart` / `regain` / `loseNow`, `amount` (number/formula, `byValue`), `maxDelta`, `carryToRegain`, `endAfterSpend`. |
-| `moment` | Triggers (`turnStart`, `turnEnd`, `encStart`, `onDamage`, `markDown`, `allyState`, `damagedDown`, `onReaction`, **`afterAction`**) → Do (`damage`, `heal`, `guard`, `grantEffect`, `message` (text only since v0.0.634: never an Action button), `escalation`), with pool/subtype/tag/range filters. **`afterAction`** (v0.0.612; runs `grantEffect` only): after the bearer uses an Action matching `filter` (traits, Basic Action) that cost `minAp` AP or more, `oncePerTurn`; a valued Effect is `valMode: "set"` or `"increase"` by `val`, at most `valMax`, and `notOnRelease` skips an Action a release went into (`automation.mjs:applyAfterActionMoments`, `rulequery.mjs:afterActionRules`). |
+| `moment` | Triggers (`turnStart`, `turnEnd`, `encStart`, `onDamage`, `markDown`, `allyState`, `damagedDown`, **`afterAction`**) → Do (`damage`, `heal`, `guard`, `grantEffect`, `message` (text only since v0.0.634: never an Action button), `escalation`), with pool/subtype/tag/range filters. **`afterAction`** (v0.0.612; runs `grantEffect` only): after the bearer uses an Action matching `filter` (traits, Basic Action) that cost `minAp` AP or more, `oncePerTurn`; a valued Effect is `valMode: "set"` or `"increase"` by `val`, at most `valMax`, and `notOnRelease` skips an Action a release went into (`automation.mjs:applyAfterActionMoments`, `rulequery.mjs:afterActionRules`). |
 | `grant` | Grants a linked Effect (valued `set`/`increase`/`halfLevel`, `lasts`/`turn`/`enc`/`damage`/`markDown`, optional `wait` HUD prompt) or Action (`has`/`uses`/**`offers`**, AP override, b/b, tier riders, `asR`; see section 7 for an Action at a moment). |
 | `modact` | `basicLine` (modify Basic Action line/extra dice/spend AP for dice), `apCost` (change Action/mark AP cost), `evadeMore` (+squares), `weaponProp` (gain/lose property), `mastery` (starting Mastery), `actionText` (Critical/Effects text). |
 | `limit` | `noReactions` (`all`/`vsOrigin`), `blockActions` (by traits, Basic Actions, or `exceptBasic`), `blockDrag`, `moveDir` (`closer`/`away` + `difficult`/`cant`), `allTerrainDifficult`, `passCreatures`, `noCreatureDt`, `noConsumables`, `ignoreDifficultTerrain`, `noMoveReactions` / `noActionReactions` (v0.0.703; read since v0.0.734: the creature triggers no enemy Reactions with its movement / its Actions, `condrules.mjs quietBy`). |
@@ -50,7 +51,7 @@ Every rule on every host already supports `ruleActive(rule, ctx)` with:
 - `minEsc` (Escalation ≥ N)
 - `sees` (can see `origin`: `""`/`origin`/`marked`)
 - `selfState` (`bloodied`/`strained`) & `targetState` (`bloodied`/`strained`/`bloodiedBefore`/`strainedBefore`; v0.0.614: a `modact` `basicLine` rule has no `state` of its own: its gate's `targetState` is the card line it writes, read with `fxrules.mjs lineState`, and its query passes `targetAsLine` so the state isn't tested)
-- `turnMove` (`movedSinceStrike` / `stayedThisTurn` / `alternatedStrike`)
+- `turnMove` (`movedSinceStrike` / `stayedThisTurn`)
 - `hasCond` / `lacksCond`
 
 **Why a gate is closed (v0.0.649):** `gateWhyNot(rule, ctx)` returns the first failing test as words ("your Escalation is 1 (it works at 2 or more)", "you don't see Ogre Chieftain now"), or `""`; `ruleActive` is `!gateWhyNot(...)`, so a new gate option is written once, in `gateWhyNot`, with its words. Two opt-in options carry the reasons to the roll dialog only: `rulequery.mjs rulesOfKind(actor, kind, { withInactive: true })` (the dropped entries come back with `inactive: true, why`) and `effects.mjs modifierList(..., { withDropped: true })` (also once-used, ignored Conditions and origin mismatches, with `match: false, naWhy`). Every other caller keeps the list of active rules. Since v0.0.652 (Lucas: "allow manually toggling on/off") the dialog lets the player switch such a line on by hand (the chip's `force`); its id is then sent in `fx` and `resolveModifiers` counts it, as it counts any id it is given.
@@ -117,7 +118,7 @@ Execute these steps **in order** so no layer is missed or left half-wired:
    - Add the control to the corresponding rule pane (`renderFxTab`) using existing STYLE-3 `.fr-*` classes (zero hardcoded `#hex`, zero unapproved `data-tooltip` / `title=`).
    - Wire event binding and `saveUpdate` so both Item sheets (all 8 hosts) and `AppliedEffect` edit it identically.
 5. **Compendium / Card Content (`tools/content.mjs` or `book/cards/stage0/*.json`):**
-   - Author the card/effect using the new canonical field (`rulesOn: true`).
+   - Author the card/effect using the new canonical field (in `rules[]`).
 6. **Tests & Verification:**
    - Add a dedicated unit test `tools/tests/tNNN.mjs` covering: `normRule` / sentence / hover card, `rulequery.mjs` evaluation (including `gate` + host gating), runtime behavior, and `fxsheet.mjs` render/save round-trip.
    - Run full verification: `node tools/tests/run.mjs` (0 changed, 0 failed — including `t164`, `t264`, `t337`, `t353`), `node book/ruler/spec.mjs --check`, `bash book/tools/guard.sh check`.
@@ -129,7 +130,8 @@ Execute these steps **in order** so no layer is missed or left half-wired:
 
 When pulling `pack-effects-unify-4` (or `v0.0.606+`) into a parallel feature branch (e.g. `pack-magic-kit`), follow these rules strictly during conflict resolution:
 
-1. **NEVER resurrect deleted legacy files.** Keep all 7 retired files deleted:
+1. **NEVER resurrect deleted legacy files.** Keep all 8 retired files deleted:
+   - `foundry/twod12/module/halfhint.mjs`
    - `foundry/twod12/module/appliedflags.mjs`
    - `foundry/twod12/module/hazard.mjs`
    - `foundry/twod12/module/fxdetails.mjs`
@@ -137,9 +139,9 @@ When pulling `pack-effects-unify-4` (or `v0.0.606+`) into a parallel feature bra
    - `foundry/twod12/module/settingsmigrate.mjs`
    - `foundry/twod12/templates/parts/settings.hbs`
    - `foundry/twod12/templates/parts/preds.hbs`
-2. **NEVER re-introduce retired schema/config keys.** Keep `TWOD12.effectSettings`, `"called-out"` (in `twod12.mjs` & `statuspal.mjs`), `"hazard"` `RegionBehavior` (in `system.json` & `lang/en.json`), `Feature.hooks`/`defenses`, `Talent.modifiers`, `Weapon/Armor.dmgMods`, `Armor.properties`, and `settingsField` removed.
+2. **NEVER re-introduce retired schema/config keys.** Keep `TWOD12.effectSettings`, `"called-out"` (in `twod12.mjs` & `statuspal.mjs`), `"hazard"` `RegionBehavior` (in `system.json` & `lang/en.json`), `Feature.hooks`/`defenses`, `Talent.modifiers`, `Weapon/Armor.dmgMods`, `Armor.properties`, and `settingsField` removed; also `rulesOn` and an Effect's `system.duration` (the Effects cleanup).
 3. **Preserve BOTH branches' new features on shared files** (`tools/content.mjs`, `actions.mjs`, `hud.mjs`, `actor-sheets.mjs`, `to-test.md`, `docs/reference.md`, `HANDOFF.md`) — never blindly accept `ours` or `theirs`.
-4. **Convert any new Effects, Features, Passives, Auras, or Zones from the target branch** to canonical `rules[]` (`rulesOn: true`), `ends`, `lifecycle`, `zone` (`flags.twod12.zone` / `areafx.mjs`), and `rulequery.mjs` imports — and grep the merged repo to verify **zero** remaining imports of `appliedflags.mjs` or `hazard.mjs` and **zero** legacy `settings:`/`hooks:` on active items.
+4. **Convert any new Effects, Features, Passives, Auras, or Zones from the target branch** to canonical `rules[]`, `ends`, `lifecycle`, `zone` (`flags.twod12.zone` / `areafx.mjs`), and `rulequery.mjs` imports — and grep the merged repo to verify **zero** remaining imports of `appliedflags.mjs` or `hazard.mjs` and **zero** legacy `settings:`/`hooks:` on active items.
 5. **Post-merge sync & verification gate (must all pass before committing the merge):**
    - Bump `foundry/twod12/system.json` to a version **higher than both branches** (above `0.0.609`), merge both branches' changelog entries into `docs/reference.md` (the copy `foundry/reference.md` is gone since 2026-12-09).
    - Merge `foundry/to-test.md` (keeping failed/open tests + new tests from both branches, without re-adding already-pruned passed tests) and run `node foundry/twod12/tools/build-checklist.mjs`.

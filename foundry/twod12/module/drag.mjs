@@ -9,10 +9,9 @@ export function effectItemData(ae) {
   let system = f.source ? foundry.utils.deepClone(f.source) : null;
   if (!system) {
     const rules = effectRules(ae), ends = effectEnds(ae), lifecycle = effectLifecycle(ae);
-    system = { description: f.description ?? "", rules, rulesOn: true, ends, lifecycle, duration: f.duration ?? { type: "", rounds: 1 } };
+    system = { description: f.description ?? "", rules, ends, lifecycle };
   } else if (!Array.isArray(system.rules)) {
     system.rules = itemRules(system, "effect");
-    system.rulesOn = true;
   }
   return { name: ae.name, type: "effect", img: ae.img ?? "icons/svg/aura.svg", system };
 }

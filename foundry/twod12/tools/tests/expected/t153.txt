@@ -2,14 +2,14 @@ Paladin: Repertoire Bulwark of Faith, Consecrated Ground, Word of Radiance | Pas
 Archer: Repertoire Volley, Covering Fire | Passives  | Actives 
 the book's Talents: 15
   Challenge          ok combat 1
-  Heavy Blows        ok combat 1 | Great Weapon | settings bonusdamage
+  Heavy Blows        ok combat 1 | Great Weapon | rules act
   Whirlwind          ok combat 1 | needs talent:Heavy Blows | Great Weapon | grants Whirlwind
   Bloodlust          ok combat 1 | grants Bloodlust
-  Brawler            ok combat 1 | Unarmed | grants Pummel | settings weaponprop
+  Brawler            ok combat 1 | Unarmed | grants Pummel | rules modact
   Kickboxer          ok combat 1 | needs talent:Brawler | Unarmed | grants Leg Sweep
   Aim                ok combat 1 | Marksman | grants Aim
-  Long Draw          ok combat 1 | Marksman | settings ignore
-  Steady Nerves      ok combat 1 | Marksman | settings ignore
+  Long Draw          ok combat 1 | Marksman | rules act
+  Steady Nerves      ok combat 1 | Marksman | rules act
   Battering Charge   ok mobility 1
   Cut Through        ok mobility 1 | grants Cut Through
   Lesser Blessing    ok magic 1 | Divine

@@ -4,8 +4,8 @@ the scan itself: a name in code is caught, in a comment or a migration it isn't:
 no name list of cards (an array of card names) left: true
 archer.mjs and paladin.mjs are gone (the mark is module/mark.mjs): true true true
 --- the cards whose rules were hidden carry them on the item
-Marked Quarry  boonbane, bonusdamage, message/encounter/Mark Quarry/0 AP, message/markDown/Mark Quarry/0 AP
-Sharpshooter   ignore, mastery
+Marked Quarry  act, act, grant+message/enc/Mark Quarry, grant+message/markDown/Mark Quarry
+Sharpshooter   act, mastery
 Bow Mastery    mastery
 Brawler        weaponprop
 Weapon used: Pummel fists | Leg Sweep kick | the Fists Basic Action fists

@@ -24,6 +24,6 @@ Advance outside combat                                     | granted: true | are
 a new scene: area gone: true
 --- tools
 refreshed on 2 creatures (not the one it doesn't own, not a vehicle) | Crawl added to the character: true | to the NPC: true | info: Basic Actions refreshed on 2 creatures.
-shadowed: Prone differs in [linked, description] | Hindered differs in [] | info: 1 world Effect differs from the compendium and is used instead of it: Prone (linked, description). Delete them, or edit them, to use the system's.
+shadowed: Prone differs in [description, rules] | Hindered differs in [] | info: 1 world Effect differs from the compendium and is used instead of it: Prone (description, rules). Delete them, or edit them, to use the system's.
 after deleting the old Prone: Hindered [same] | info: The world's Effects with a compendium name are the same as the compendium's.
 without the compendium: []

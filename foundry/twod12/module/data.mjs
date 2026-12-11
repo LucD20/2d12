@@ -17,7 +17,7 @@ const bool = (initial = false) => new BooleanField({ initial });
 const traitsField = choices => new SetField(new StringField({ required: true, blank: false, choices }));
 const attrSet = () => new SetField(new StringField({ required: true, blank: false, choices: TWOD12.attributes }));
 /** Unified Details rules host fields: canonical rules[], stored flag, and auto-built hover text (v0.0.605, Pack 1). */
-const rulesFields = () => ({ rules: new ArrayField(new ObjectField()), rulesOn: bool(), autoHover: str() });
+const rulesFields = () => ({ rules: new ArrayField(new ObjectField()), autoHover: str() });
 
 export class CharacterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
@@ -638,7 +638,6 @@ export class EffectData extends foundry.abstract.TypeDataModel {
       valueMax: int(0, 0),   // v0.0.616 (Lucas, 2026-12-03: "Value on details tab needs a limit"): the most its value can be (0: no cap; Fireblood 3)
       selfApplied: bool(),
       automation: choice(TWOD12.automationRanks, ""), automationNote: str(),
-      duration: new SchemaField({ type: choice(TWOD12.durationTypes, ""), rounds: int(1, 1) }),
       ...rulesFields(), ends: new ObjectField(), lifecycle: new ObjectField(),
       where: choice({ creature: "On a creature", map: "On the map (a Zone)" }, "creature"), zone: new ObjectField()
     };

@@ -21,7 +21,6 @@ function oldActive(ruleIn, ctx = {}) {
   if (!ctx.targetAsLine && /^either/.test(g.targetState) && !ctx.targetBloodied && !ctx.targetStrained) return false;   // v0.0.678 (E9): either state
   if (g.turnMove === "movedSinceStrike" && !ctx.movedSinceStrike) return false;
   if (g.turnMove === "stayedThisTurn" && !ctx.stayedThisTurn) return false;
-  if (g.turnMove === "alternatedStrike" && !ctx.alternatedStrike) return false;
   const hasC = nm => { const k = nm.toLowerCase(); if (ctx.statuses?.has?.(k)) return true; for (const n of ctx.effectNames ?? []) if (String(n).toLowerCase().startsWith(k)) return true; return false; };
   if (g.hasCond && !hasC(g.hasCond)) return false;
   if (g.lacksCond && hasC(g.lacksCond)) return false;
@@ -30,7 +29,7 @@ function oldActive(ruleIn, ctx = {}) {
 console.log("--- each gate option, closed, in words");
 const cases = [
   [{ minEsc: 2 }, { escalation: 1 }], [{ sees: true }, { seesOrigin: false, originName: "Ogre Chieftain" }], [{ selfState: "bloodied" }, {}], [{ selfState: "strained" }, {}],
-  [{ targetState: "bloodied" }, {}], [{ targetState: "strainedBefore" }, {}], [{ turnMove: "movedSinceStrike" }, {}], [{ turnMove: "stayedThisTurn" }, {}], [{ turnMove: "alternatedStrike" }, {}],
+  [{ targetState: "bloodied" }, {}], [{ targetState: "strainedBefore" }, {}], [{ turnMove: "movedSinceStrike" }, {}], [{ turnMove: "stayedThisTurn" }, {}],
   [{ hasCond: "Hidden" }, {}], [{ lacksCond: "Prone" }, { statuses: new Set(["prone"]) }]
 ];
 for (const [gate, ctx] of cases) { const r = { kind: "act", gate }; console.log(`  ${JSON.stringify(gate)}: "${F.gateWhyNot(r, ctx)}" | active: ${F.ruleActive(r, ctx)}`); }
@@ -41,7 +40,7 @@ const rules = [];
 const take = d => { for (const r of d?.system?.rules ?? []) rules.push(r); for (const e of d?.effects ?? []) for (const r of e?.system?.rules ?? []) rules.push(r); };
 for (const d of C.docs) take(d);
 for (const a of C.actors ?? []) for (const it of a.items ?? []) take(it);
-const ctxs = [{}, { escalation: 6, seesOrigin: true, selfBloodied: true, selfStrained: true, targetBloodied: true, targetStrained: true, movedSinceStrike: true, stayedThisTurn: true, alternatedStrike: true, statuses: new Set(["prone", "hidden"]), effectNames: ["Judged"] },
+const ctxs = [{}, { escalation: 6, seesOrigin: true, selfBloodied: true, selfStrained: true, targetBloodied: true, targetStrained: true, movedSinceStrike: true, stayedThisTurn: true, statuses: new Set(["prone", "hidden"]), effectNames: ["Judged"] },
   { escalation: 1, seesOrigin: false }, { targetAsLine: true }, { escalation: 3, statuses: new Set(["prone"]) }];
 let diff = 0, gated = 0;
 for (const r of rules) { if (F.hasGate(F.normRule(r).gate)) gated++; for (const ctx of ctxs) if (F.ruleActive(r, ctx) !== oldActive(r, ctx) || F.ruleActive(r, ctx) !== !F.gateWhyNot(r, ctx)) diff++; }

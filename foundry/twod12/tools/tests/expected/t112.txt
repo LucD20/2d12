@@ -23,7 +23,7 @@ Reckoning: Escalation 6 encounter 0 AP All enemies in the Area | 2 emanation (en
 Consecrated Ground: For 3 rounds, the Area is Difficult Terrain for enemies. Whenever you or an ally starts a turn in the Area, that creature gains @Guard[2+pow]{Guard 2 + Pow}. | the Zone: {"carry":{"on":false,"who":"allies","self":false,"fx":"","fxName":""},"carry2":{"on":false,"who":"enemies","self":false,"fx":"","fxName":""},"heal":{"on":false,"self":false,"who":"allies","formula":"1d4"},"ht":{"gives":{"on":false,"fx":"","fxName":""},"on":false,"self":false,"who":"all","list":[{"di
 --- the passives and effects
 Kindled Wrath: Paladin Feature, escalation passive false | Once an encounter, when an ally becomes Bloodied or goes Down, your Escalation increases by 1. | rules moment:allyState/escalation
-Armor of Faith: Paladin Escalation Passive, escalation passive true | When you use a [Divine] Reaction (not Judge's 0R), you gain Guard equal to 1 + your Power Modifier. | rules moment:onReaction/guard
+Armor of Faith: Paladin Escalation Passive, escalation passive true | When you use a [Divine] Reaction (not Judge's 0R), you gain Guard equal to 1 + your Power Modifier. | rules moment:turnEnd/guard
 Roving Judgment: Paladin Escalation Passive, escalation passive true | The 1 AP use of Judge costs you 0 AP. | rules modact:apCost
 Weight of Judgment: Paladin Escalation Passive, escalation passive true | A creature Judged by you has its Speed reduced by 2 (to a minimum of 1). | rules 
 Tireless Vigil: Paladin Escalation Passive, escalation passive true | When you regain AP, you also gain 1 AP that pays only for [Divine] Reactions. If you haven't spent it when your next turn starts, you lose it. | rules 

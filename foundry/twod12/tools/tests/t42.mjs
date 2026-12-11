@@ -20,6 +20,6 @@ const cf = await import(ROOTURL + "module/config.mjs");
 console.log(cf.metaRowHtml({ frequency: "round", targetText: "Two or more creatures", distance: "10 / 20 / 40" }).replace(/<i class="fa-solid fa-sparkle sep"><\/i>/g, "*").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|"), "||", JSON.stringify(cf.metaRowHtml({ frequency: "round", distance: "Self", self: true }).replace(/<[^>]+>/g, "")));
 // expire on all
 const bn = await import(ROOTURL + "module/bonus.mjs");
-const deleted = []; const fl = { expireOn: ["ranged", "strike", "weapon"], expireAll: true };
+const deleted = []; const fl = { ends: { action: { on: true, filter: { all: ["ranged", "strike", "weapon"] } } } };
 const actor = { effects: [{ id: "e1", getFlag: (s, k) => fl[k] }], deleteEmbeddedDocuments: async (t, ids) => deleted.push(...ids) };
 console.log("melee strike keeps it:", await bn.expireOnUse(actor, new Set(["strike", "weapon", "melee"])), "| ranged weapon strike ends it:", await bn.expireOnUse(actor, new Set(["strike", "weapon", "ranged"])), deleted);

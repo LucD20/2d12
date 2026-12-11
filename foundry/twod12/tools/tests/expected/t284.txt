@@ -6,7 +6,7 @@ nothing posted before Use: true
 --- D2
 2 Pi, Shield of Faith 3: Vigor: Pierce (1d4: 2) 2; Shield of Faith −3 = 0
 the reduction remembers its source: true | named in the row: true
-the right-click menu: true | a Reaction's half makes Apply 'Apply half': true
+the right-click menu: true | the half hint is gone (the Effects cleanup): true
 --- D3
 symbols: ad, wd, speed, reach, size, steady, guard, immune, resist, weak | none on the Attributes: true | on both sheets (v0.0.460, Lucas): true
 --- D4

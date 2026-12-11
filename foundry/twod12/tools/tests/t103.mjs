@@ -5,7 +5,6 @@ import fs from "node:fs";
 globalThis.foundry = { utils: { deepClone: o => JSON.parse(JSON.stringify(o)), getRoute: p => "/" + p, escapeHTML: s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]) } };
 const FX = await import(ROOTURL + "module/fxrules.mjs");
 const RQ = await import(ROOTURL + "module/rulequery.mjs");
-const S = a => new Set(a), blank = { attrs: S(), all: S(), any: S(), none: S(), from: S(), tiers: S() };
 
 console.log("--- retired legacy files are gone");
 for (const f of ["module/fxdetails.mjs", "module/settingsmigrate.mjs", "templates/parts/settings.hbs", "templates/parts/preds.hbs"])
@@ -13,18 +12,18 @@ for (const f of ["module/fxdetails.mjs", "module/settingsmigrate.mjs", "template
 
 console.log("--- canonical sentences (fxrules.mjs)");
 const cases = [
-  { type: "boonbane", boons: 1, banes: 0, all: S(["melee", "strike"]), none: S(["ranged"]) },
-  { type: "boonbane", boons: 0, banes: 2, against: true, any: S(["body", "mind"]), byValue: true },
-  { type: "damagestep", empowered: 2, all: S(["weapon"]) },
-  { type: "bonusdamage", dmg: "1d4", dmgPool: "B", dmgSub: "Fi", tiers: S(["t2", "t3"]), all: S(["weapon"]) },
-  { type: "grant", grantAction: "Weapon Attack", grantCount: 1, grantAp: 0, boons: 0 },
-  { type: "speed", speedMode: "add", speedFormula: "2" },
-  { type: "light", bright: 2, dim: 4 },
-  { type: "note", title: "Watch the flank", attrs: S(["body", "instinct"]) }
+  ["boonbane", { kind: "act", filter: { all: ["melee", "strike"], not: ["ranged"] }, bb: { on: true, boons: 1 } }],
+  ["boonbane", { kind: "act", dir: "against", filter: { any: ["body", "mind"] }, bb: { on: true, banes: 2, byValue: true } }],
+  ["damagestep", { kind: "act", filter: { all: ["weapon"] }, emp: { on: true, emp: 2 } }],
+  ["bonusdamage", { kind: "act", filter: { all: ["weapon"] }, dmg: { on: true, list: [{ dice: "1d4", pool: "B", sub: "Fi", tiers: [2, 3] }] } }],
+  ["grant", { kind: "grant", itemName: "Weapon Attack", itemType: "action", amode: "uses" }],
+  ["speed", { kind: "value", stat: "speed", val: "2", mode: "inc" }],
+  ["light", { kind: "sense", light: { on: true, bright: 2 } }],
+  ["note", { kind: "act", filter: { any: ["body", "instinct"] }, note: { on: true, title: "Watch the flank" } }]
 ];
-for (const c of cases) {
-  const rs = RQ.itemRules({ settings: [{ ...blank, ...c }] });
-  console.log(c.type.padEnd(12), "|", rs.map(r => FX.plainText(FX.sentence(r))).join(" ; "));
+for (const [type, r] of cases) {
+  const rs = RQ.itemRules({ rules: [r] });
+  console.log(type.padEnd(12), "|", rs.map(r => FX.plainText(FX.sentence(r))).join(" ; "));
 }
 console.log("--- unified Details tab (fxsheet.mjs + item-sheet.hbs)");
 const tpl = fs.readFileSync(ROOT + "templates/item-sheet.hbs", "utf8");

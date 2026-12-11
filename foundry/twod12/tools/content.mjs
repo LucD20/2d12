@@ -47,7 +47,7 @@ const LC = (lc = {}) => normLifecycle(lc);
 const timeEnds = (mode = "", rounds = 1, extra = {}) => E({ ...(mode ? { time: { on: true, mode, rounds } } : {}), ...extra });
 const fxSys = (description, rules = [], { ends = {}, lifecycle = {}, ...extra } = {}) => {
   const en = E(ends);
-  return { rulesOn: true, rules: R(rules), ends: en, lifecycle: LC(lifecycle), duration: { type: en.time.on ? en.time.mode : "", rounds: en.time.rounds }, description, ...extra };
+  return { rules: R(rules), ends: en, lifecycle: LC(lifecycle), description, ...extra };
 };
 const cond = (name, img, description, rules = [], extra = {}) => add("conditions", "effect", name, img, fxSys(description, rules, { isCondition: true, ...extra }), null);
 const rSpeed = (mode, val) => ({ kind: "value", stat: "speed", mode, val: String(val) });
@@ -56,13 +56,6 @@ const rBy = (boons, banes, filter = {}, extra = {}) => ({ kind: "act", dir: "by"
 const rDmg = (list, filter = {}, extra = {}) => ({ kind: "act", dir: extra.dir ?? "by", filter: { all: [], any: [], not: [], ...filter }, dmg: { on: true, list }, ...Object.fromEntries(Object.entries(extra).filter(([k]) => k !== "dir")) });
 const rLight = (bright, dim, extra = {}) => ({ kind: "sense", light: { on: true, bright, dim, color: "#ffd27a", alpha: 0.2, anim: "sunburst", aspeed: 2, aint: 3, ...extra } });
 const rGrantUse = (itemName, uses = 1, extra = {}) => ({ kind: "grant", itemType: "action", itemName, when: "lasts", amode: "uses", uses, ap: 0, ...extra });
-// Keep P/sBoon/sBonus/sIgnore/sMessage/sMastery helpers for legacy Feature entries until Pack 3 converts cards
-const P = (all = [], any = [], none = []) => ({ all, any, none });
-const sBoon = (boons, pred, extra = {}) => ({ type: "boonbane", boons, banes: 0, ...pred, ...extra });
-const sBonus = (dmg, pool, sub, pred, extra = {}) => ({ type: "bonusdamage", dmg, dmgPool: pool, dmgSub: sub, tiers: ["t1", "t2", "t3"], text: "", fxUuid: "", ...pred, ...extra });
-const sIgnore = (rule, pred, extra = {}) => ({ type: "ignore", ignoreRule: rule, ...pred, ...extra });
-const sMessage = (when, text, action = "", ap = 0, to = "owners") => ({ type: "message", msgWhen: when, text, msgAction: action, msgAp: ap, msgTo: to });
-const sMastery = (trait, value) => ({ type: "mastery", mstTrait: trait, mstValue: value });
 const CI = id => `systems/twod12/icons/conditions/token/${id}.svg`;   // v0.0.626: the token set
 // v0.0.407 (Stage 0 in Foundry; book, Chapter 8): Empowered has no value; Enfeebled is gone
 cond("Empowered", CI("empowered"), "<p>The first time you deal damage on each of your turns, add 1d6! damage of the Action's pool and type (it explodes).</p>", [
@@ -321,7 +314,7 @@ add("effects", "effect", "Covering Fire (+1 Defense)", "icons/svg/shield.svg", f
   "<p>+1 Defense while in the Covering Fire (the old card).</p>",
   [{ kind: "value", stat: "defense", which: "all", val: "1", mode: "bonus" }]
 ), "Archer");
-add("effects", "effect", "Covering Fire", "icons/svg/target.svg", { rulesOn: true, description: "<p>The covered ground (2 rounds): Difficult Terrain and Hazardous Terrain for enemies (Entering, Turn, Movement): [V] 2 + the origin's Weapon Modifier.</p>",
+add("effects", "effect", "Covering Fire", "icons/svg/target.svg", { description: "<p>The covered ground (2 rounds): Difficult Terrain and Hazardous Terrain for enemies (Entering, Turn, Movement): [V] 2 + the origin's Weapon Modifier.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, diff: { on: true, who: "enemies" }, ht: { on: true, who: "enemies", entering: true, turn: true, movement: true, list: [{ dice: "2 + @origin.wpn", pool: "B", sub: "W" }] } }, show: true, outline: "#c0603a", fill: "#c0603a" },
   ends: timeEnds("rounds", 2), lifecycle: LC() }, "Archer");
 // Leftover Spotter effects (moved to DEPRECATED in Pack 2; kept in deprecatedDocs for machinery tests, authored with canonical rules)
@@ -341,7 +334,7 @@ add("effects", "effect", "Keep Low", "icons/svg/shield.svg", fxSys(
   { selfApplied: true, ends: timeEnds("rounds", 1) }
 ), "Archer");
 // the Bestiary's rebuild (2026-11-25): Crack the Ground's broken floor (the Ogre Chieftain's Encounter Action)
-add("effects", "effect", "Crack the Ground", "icons/svg/ice-aura.svg", { rulesOn: true, description: "<p>The cracked floor (Crack the Ground): Difficult Terrain for every creature until the encounter ends.</p>",
+add("effects", "effect", "Crack the Ground", "icons/svg/ice-aura.svg", { description: "<p>The cracked floor (Crack the Ground): Difficult Terrain for every creature until the encounter ends.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, diff: { on: true, who: "all", self: true } } }, show: true, outline: "#8a6a3a", fill: "#8a6a3a",
   ends: timeEnds("encounter", 1), lifecycle: LC() }, "Bestiary");
 const wa = "@Use[Weapon Attack|label:[Ranged, Projectile] Weapon Attack (1A)]";
@@ -397,16 +390,16 @@ for (const [text, img] of [
 /* ------------------------------------------------------------------ Armor (v0.0.721, Architecture A + C: Base AD on class; 4 self-contained suits + 0R Encounter Reactions) */
 const armorDoc = (name, category, description, extra = {}) => add("weapons", "armor", name, "icons/svg/shield.svg", { description: `<p>${description}</p>`, category, bonus: 0, ward: 0, bulky: false, noisy: false, actions: [], worn: false, ...extra }, "Armor");
 armorDoc("Gambeson", "light", "Multi-layer quilted linen or wool: cheap, quiet, and built to drink blunt force. <b>Light.</b> <b>Passive:</b> Resistance Blunt 2. <b>Reaction:</b> Drop &amp; Absorb (0R, Encounter).", {
-  rulesOn: true, rules: [{ kind: "value", stat: "resist", rw: "resist", rwSub: "Bl", rwVal: 2 }]
+  rules: [{ kind: "value", stat: "resist", rw: "resist", rwSub: "Bl", rwVal: 2 }]
 });
 armorDoc("Buff Coat", "light", "Thick oil-tanned ox or elk hide: supple, weather-proof, and favored by scouts and officers. <b>Light.</b> <b>Passive:</b> Resistance Slash 1; +1 Boon on Break Free and Tumble. <b>Reaction:</b> Slip Aside (0R, Encounter).", {
-  rulesOn: true, rules: [{ kind: "value", stat: "resist", rw: "resist", rwSub: "Sl", rwVal: 1 }, rBy(1, 0, { any: ["__name:break-free", "__name:tumble"] })]
+  rules: [{ kind: "value", stat: "resist", rw: "resist", rwSub: "Sl", rwVal: 1 }, rBy(1, 0, { any: ["__name:break-free", "__name:tumble"] })]
 });
 armorDoc("Brigandine", "medium", "Small overlapping steel plates riveted inside heavy cloth or velvet: flexible and quiet. <b>Medium</b> (−1 starting Surge). <b>Passive:</b> Resistance Pierce 2. <b>Reaction:</b> Catch the Blade (0R, Encounter).", {
-  rulesOn: true, rules: [{ kind: "value", stat: "resist", rw: "resist", rwSub: "Pi", rwVal: 2 }]
+  rules: [{ kind: "value", stat: "resist", rw: "resist", rwSub: "Pi", rwVal: 2 }]
 });
 armorDoc("Gothic Harness", "heavy", "Articulated full steel plate sculpted with ridges and fluting. <b>Heavy</b> (Bulky: −1 Speed; Noisy: 1 Bane Stealth; −1 starting Surge, +1 Surge on first spell each turn). <b>Passive:</b> Steadiness +1; Resistance Slash 1. <b>Reaction:</b> Steel Rebound (0R, Encounter).", {
-  bulky: true, noisy: true, rulesOn: true,
+  bulky: true, noisy: true,
   rules: [{ kind: "value", stat: "defense", which: "steadiness", mode: "inc", val: "1" }, { kind: "value", stat: "resist", rw: "resist", rwSub: "Sl", rwVal: 1 }, { kind: "value", stat: "speed", mode: "inc", val: "-1" }, rBy(0, 1, { any: ["__skill:stealth"] })]
 });
 armorDoc("Light Armor", "light", "Retired generic Light Armor (replaced by Gambeson and Buff Coat).");
@@ -591,7 +584,7 @@ FX("Consecrated Ground (1 Bane)", "icons/svg/sun.svg", fxSys(
   "<p>1 Bane on [Weapon], [Power] and [Signature] Actions while in the Consecrated Ground.</p>",
   [rBy(0, 1, { any: ["weapon", "power", "signature"] })]
 ));
-FX("Consecrated Ground", "icons/svg/sun.svg", { rulesOn: true, description: "<p>The consecrated ground (3 rounds): Difficult Terrain for enemies; you and your allies who start a turn in it gain Guard equal to 2 + your Power Modifier.</p>",
+FX("Consecrated Ground", "icons/svg/sun.svg", { description: "<p>The consecrated ground (3 rounds): Difficult Terrain for enemies; you and your allies who start a turn in it gain Guard equal to 2 + your Power Modifier.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, diff: { on: true, who: "enemies" }, guard: { on: true, who: "allies", self: true, formula: "@origin.pow + 2" } }, show: true, outline: "#d4a62a", fill: "#d4a62a" },
   ends: timeEnds("rounds", 3), lifecycle: LC() });
 FX("Kindle (Bright light 3)", "icons/svg/light.svg", fxSys(
@@ -604,7 +597,7 @@ FX("Reveal (Bright light 1)", "icons/svg/light.svg", fxSys(
   [rLight(1, 1)],
   { ends: timeEnds("rounds", 1) }
 ));
-FX("Brace", "icons/svg/statue.svg", { rulesOn: true, description: "<p>For 1 round, the squares in a 1 Emanation around where you stood are Difficult Terrain for enemies (Hold the Line, Brace). They stay where they are if you move.</p>",
+FX("Brace", "icons/svg/statue.svg", { description: "<p>For 1 round, the squares in a 1 Emanation around where you stood are Difficult Terrain for enemies (Hold the Line, Brace). They stay where they are if you move.</p>",
   where: "map", zone: { src: "here", shape: "emanation", size: "1", inside: { carry: { on: false }, diff: { on: true, who: "enemies" } }, show: true, outline: "#9aa3ad", fill: "#9aa3ad" },
   ends: timeEnds("rounds", 1), lifecycle: LC() });
 FX("Courage (ignore Daunted)", "icons/svg/aura.svg", fxSys(
@@ -645,7 +638,7 @@ FX("Radiant Zeal", "icons/svg/sun.svg", fxSys(
 ));
 add("features", "feature", "Aegis", "icons/svg/shield.svg", { category: "Paladin Feature", level: 1, description: "<p>At the start of each encounter, choose one ally. While you are within 3 squares of them, you and they gain 1 Boon on Saves. (Not automated: choose the ally and add the Boon by hand.)</p>" });
 add("features", "feature", "Mercy's Reward", "icons/svg/regen.svg", { category: "Paladin Feature", level: 1, description: "<p>When you heal an ally with Lay On Hands, your next Smite is Empowered 2. It is used up by that Smite. (Not automated.)</p>" });
-add("features", "feature", "Divine Vigil", "icons/svg/aura.svg", { category: "Paladin Escalation", level: 1, description: "<p>While your Escalation is 2 or more, you and your allies in an Aura 3 around you gain 1 Boon on Saves against [Fear] Actions.</p>", rulesOn: true, rules: [{ id: "r0", kind: "aura", size: "3", show: true, outline: "#d4a62a", fill: "#d4a62a", gate: { minEsc: 2 }, inside: { carry: { on: true, who: "allies", self: true, fx: uuidOf("effects", "Divine Vigil (Boon against Fear)") } } }] });
+add("features", "feature", "Divine Vigil", "icons/svg/aura.svg", { category: "Paladin Escalation", level: 1, description: "<p>While your Escalation is 2 or more, you and your allies in an Aura 3 around you gain 1 Boon on Saves against [Fear] Actions.</p>", rules: [{ id: "r0", kind: "aura", size: "3", show: true, outline: "#d4a62a", fill: "#d4a62a", gate: { minEsc: 2 }, inside: { carry: { on: true, who: "allies", self: true, fx: uuidOf("effects", "Divine Vigil (Boon against Fear)") } } }] });
 add("features", "feature", "Avenger's Oath", "icons/svg/sword.svg", { category: "Paladin Escalation", level: 1, description: "<p>While your Escalation is 2 or more, when an ally within 5 squares becomes Bloodied, you gain 1 Boon on your next [Strike] Action. (Not automated.)</p>" });
 
 // Actions: the picks
@@ -671,7 +664,7 @@ const PE = "Paladin Escalation";
 add("actions", "action", "Call to Arms", "icons/svg/angel.svg", { category: PE, level: 1, traits: ["divine"], frequency: "round", escalation: 1, targets: "One Down ally", distance: "3", versions: [noRoll(0, "The ally can use 1 Rally Point.")] }, "Paladin");
 add("actions", "action", "Judgment", "icons/svg/sword.svg", { category: PE, level: 1, traits: ["divine", "power"], frequency: "round", escalation: 2, targets: "One enemy", distance: "reach", versions: [vt(1, [["", "No effect."], ["2d6MH", "Hindered (EoT)"], ["2d8MH", "Hindered (EoT)"]])] }, "Paladin");
 // v0.0.330 (Lucas: "create one yourself for testing purposes"): a test Action whose area deals damage, through a Zone (an Effect placed on the map).
-add("effects", "effect", "Fire Patch (test Zone)", "icons/svg/fire.svg", { rulesOn: true, description: "<p>Burning ground: a creature that enters it takes [V] 1d6 Fire (at most once per turn-cycle). Lasts 3 rounds. A test Zone.</p>",
+add("effects", "effect", "Fire Patch (test Zone)", "icons/svg/fire.svg", { description: "<p>Burning ground: a creature that enters it takes [V] 1d6 Fire (at most once per turn-cycle). Lasts 3 rounds. A test Zone.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: false, movement: false, list: [{ dice: "1d6", pool: "B", sub: "Fi" }] } }, show: true, outline: "#e8582a", fill: "#e8582a" },
   ends: timeEnds("rounds", 3), lifecycle: LC() }, "Testing");
 add("actions", "action", "Fire Patch (test)", "icons/svg/fire.svg", { category: "Testing", level: 0, traits: ["area"], frequency: "atwill", targets: "The squares of the Area", flavor: "The ground catches, and it does not go out.",
@@ -679,19 +672,19 @@ add("actions", "action", "Fire Patch (test)", "icons/svg/fire.svg", { category: 
   versions: [noRoll(1, "You set the ground on fire for 3 rounds. A creature that enters it takes [V] 1d6 Fire (once per turn-cycle).", [uuidOf("effects", "Fire Patch (test Zone)")])] }, "Testing");
 // v0.0.604 (the book, Chapter 10's first spells, a trial): Burning Ground's Zone, 2 rounds: Hazardous Terrain for every creature [HT: Entering, Turn],
 // [V] 1d8! Fi a hit (its origin too: Unburnt, an Immunity limited to its own [Fire, Spell] Actions, makes a Fire Sorcerer immune to it: the Zone keeps
-// the placing Action's traits); placing it again ends the earlier one (Ends: recast). v0.0.612: canonical (rulesOn, its Ends and lifecycle as written).
-add("effects", "effect", "Burning Ground", "icons/svg/fire.svg", { rulesOn: true, description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, once a turn-cycle. When its origin uses Burning Ground again, this one ends.</p>",
+// the placing Action's traits); placing it again ends the earlier one (Ends: recast). v0.0.612: canonical (its rules, its Ends and lifecycle as written).
+add("effects", "effect", "Burning Ground", "icons/svg/fire.svg", { description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, once a turn-cycle. When its origin uses Burning Ground again, this one ends.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "2 + 1d6!", pool: "B", sub: "Fi" }] } }, show: true, outline: "#e8582a", fill: "#e8582a" },
   ends: E({ time: { on: true, mode: "rounds", rounds: 2 }, recast: { on: true } }), lifecycle: LC() }, "Spells");
 // v0.0.613 (Sorcerer S23, S26): the 3 AP Version's Zone, a 2 Burst: the same fire, and Difficult Terrain for every creature while it burns
 // (EFFECTS-PROTOCOL step 1: a Zone's inside.ht and inside.diff; Safe, when it is bought, would be ht.who "enemies" with diff kept "all")
-add("effects", "effect", "Burning Ground (3 AP)", "icons/svg/fire.svg", { rulesOn: true, description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, once a turn-cycle, and Difficult Terrain for every creature while it burns. When its origin uses Burning Ground again, this one ends.</p>",
+add("effects", "effect", "Burning Ground (3 AP)", "icons/svg/fire.svg", { description: "<p>Burning ground (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 + 1d6! Fi, once a turn-cycle, and Difficult Terrain for every creature while it burns. When its origin uses Burning Ground again, this one ends.</p>",
   where: "map", zone: { src: "action", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "2 + 1d6!", pool: "B", sub: "Fi" }] }, diff: { on: true, who: "all", self: true } }, show: true, outline: "#e8582a", fill: "#e8582a" },
   ends: E({ time: { on: true, mode: "rounds", rounds: 2 }, recast: { on: true } }), lifecycle: LC() }, "Spells");
 // v0.0.613 (Sorcerer S28 to S33; book, Chapter 3, Trail): Cinder Stride's Trail, a Zone of the shape "trail" (the squares its user left during the
 // Advance, one area): 2 rounds, Hazardous Terrain for every creature [HT] Entering and Turn, [V] 2 Fi (its user too: Unburnt makes a Fire Sorcerer immune,
 // the Zone keeps the Action's traits). The card's @Move[advance|...|trail:...] places it once the Advance ends (trail.mjs).
-add("effects", "effect", "Cinder Stride (Trail)", "icons/svg/fire.svg", { rulesOn: true, description: "<p>Your Trail burns (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 Fi, once a turn-cycle, one area however many squares it has.</p>",
+add("effects", "effect", "Cinder Stride (Trail)", "icons/svg/fire.svg", { description: "<p>Your Trail burns (2 rounds): Hazardous Terrain for every creature [HT: Entering, Turn]: [V] 2 Fi, once a turn-cycle, one area however many squares it has.</p>",
   where: "map", zone: { src: "here", shape: "trail", size: "1", inside: { carry: { on: false }, ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [{ dice: "2", pool: "B", sub: "Fi" }] } }, show: true, outline: "#e8582a", fill: "#e8582a" },
   ends: E({ time: { on: true, mode: "rounds", rounds: 2 } }), lifecycle: LC() }, "Spells");
 // v0.0.613 (Sorcerer S32, S33): Cinder Mantle, on the user (1 round): its own Guard 2 + Power (a per-source Guard Effect, v0.0.610: it ends when that
@@ -745,7 +738,7 @@ add("effects", "effect", "Twin Shot", "icons/svg/target.svg", fxSys(
   { selfApplied: true, ends: timeEnds("eot", 1, { action: { on: true, filter: { all: ["strike"] } } }) }
 ), "Archer");
 add("actions", "action", "Perfect Shot", "icons/svg/target.svg", {"category": "Archer Escalation", "level": 1, "traits": ["focus"], "frequency": "round", "distance": "self", "escalation": 3, versions: [noRoll(0, "Your next [Projectile, Strike] is Favored and Empowered 2, and ignores Cover.")] }, "Archer");
-add("features", "feature", "Bow Mastery", "icons/svg/target.svg", { category: "Archer Feature", level: 1, description: "<p>Choose one Projectile weapon, such as a bow or a crossbow. You start with **3 Mastery** with it, so its Weapon Technique is unlocked (see Mastery).</p>", rulesOn: true, rules: [{ id: "r0", kind: "modact", mode: "mastery", mprop: "projectile", mval: 3 }] }, "Archer");
+add("features", "feature", "Bow Mastery", "icons/svg/target.svg", { category: "Archer Feature", level: 1, description: "<p>Choose one Projectile weapon, such as a bow or a crossbow. You start with **3 Mastery** with it, so its Weapon Technique is unlocked (see Mastery).</p>", rules: [{ id: "r0", kind: "modact", mode: "mastery", mprop: "projectile", mval: 3 }] }, "Archer");
 add("features", "feature", "Patient Hunter", "icons/svg/target.svg", { category: "Archer Escalation", level: 1, description: "<p>While your Escalation is 2 or more, if you have not left your square since the start of your last turn, gain 1 Boon on [Projectile, Strike] Actions until you leave your square.</p>" }, "Archer");
 add("effects", "effect", "Harried", "icons/svg/downgrade.svg", fxSys(
   "<p>1 Bane on [Strike] Actions (Harrying Shots, EoT).</p>",
@@ -913,7 +906,7 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   // v0.0.331: the Mastery tab's entry for the weapon (mastery.mjs: flags twod12.mastery by kind), and a Starting Mastery already chosen (Sharpshooter: 3)
   const mkey = String(weapon).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const startSys = start ? docOf("feature", start).system : null;
-  const startValue = startSys ? ((startSys.rules ?? []).find(r => r.kind === "modact" && r.mode === "mastery")?.mval ?? (startSys.settings ?? []).find(x => x.type === "mastery")?.mstValue ?? 0) : 0;
+  const startValue = startSys ? ((startSys.rules ?? []).find(r => r.kind === "modact" && r.mode === "mastery")?.mval ?? 0) : 0;
   const flags = { twod12: { mastery: { [mkey]: { name: weapon, value: startValue } }, ...(start ? { startMastery: { [idOf("Item", `${name}:feature:${start}`)]: weapon } } : {}) } };
   // the class's high Health value on Vigor or Resolve (the character's healthHigh; a Human's +3 goes with it: folkHigh "")
   // v0.0.662 (the Skills tab; book/skills-design.md, "The PCs' skills, DECIDED"): the 3 skill points and the two Knowledge subjects (placeholders there)
@@ -955,39 +948,25 @@ for (const c of ALL_CARDS) for (const d of docs) if (d.type === "effect" && d.na
 for (const d of docs) if (d.type === "feature" && (/escalation/i.test(d.system.category ?? ""))) d.system.escalationPassive = true;
 
 // v0.0.323 (PACK EFFECT-SHEET): every Effect, Feature and Talent carries its rules (the Details tab's source), its Ends and the hover text built from
-// them, read from its settings (fxrules.mjs migrate; the settings stay what the rolls read). The names of the dropped Effects come from the packs.
+// them. The names of the dropped Effects come from the packs.
 {
   const FX = await import("../module/fxrules.mjs");
   const names = Object.fromEntries(docs.map(d => [uuidOf(d.pack, d.name), d.name]));
   // the Area line as the data model writes it (data.mjs: "2 / 3 Emanation", the Versions' own sizes)
   const areaOfCfg = sy => { const c = sy?.areaCfg; if (!c?.size) return String(sy?.area ?? ""); const sizes = [...new Set([...(sy.versions ?? [])].sort((a, b) => a.ap - b.ap).map(v => v.areaSize || c.size))], sz = sizes.length > 1 ? sizes.join(" / ") : c.size; return c.shape === "line" ? `Line ${sz}` : `${sz} ${c.shape === "burst" ? "Burst" : "Emanation"}`; };
   const withRules = d => {
-    if (!["effect", "feature", "talent"].includes(d.type) && !(d.type === "action" && (d.system?.settings?.length || d.system?.rules?.length))) return;   // v0.0.360: an Action that holds rules
+    if (!["effect", "feature", "talent"].includes(d.type) && !(d.type === "action" && d.system?.rules?.length)) return;   // v0.0.360: an Action that holds rules
     const sys = (d.system ??= {});
     const ends0 = sys.ends;
-    if (sys.rulesOn) {
-      sys.rules = (sys.rules ?? []).map(FX.upgradeRule);
-      if (d.type === "effect") {
-        sys.ends = FX.normEnds(ends0 ?? {});
-        sys.lifecycle = FX.normLifecycle(sys.lifecycle ?? {});
-      }
-    } else {
-      const m = FX.migrate(sys, d.type);
-      sys.rules = m.rules.map(FX.upgradeRule); sys.rulesOn = true;
-      if (d.type === "effect") { sys.ends = m.ends; sys.lifecycle = FX.normLifecycle(sys.lifecycle ?? {}); }
+    // v0.0.735 (the Effects cleanup): every item is written in canonical rules (no old settings, no rulesOn switch)
+    sys.rules = (sys.rules ?? []).map(FX.normRule);
+    if (d.type === "effect") {
+      sys.ends = FX.normEnds(ends0 ?? {});
+      sys.lifecycle = FX.normLifecycle(sys.lifecycle ?? {});
     }
     // v0.0.327 (PACK ZONE): an old Zone (Consecrated Ground) is the effect placed on the map
     // v0.0.330: an Effect written already on the map (Fire Patch): its Zone as written
     if (d.type === "effect" && sys.where === "map" && sys.zone) { sys.zone = FX.normZone(sys.zone); sys.ends = FX.normEnds(ends0); const act = docs.find(a => a.type === "action" && (a.system?.versions ?? []).some(v => Object.values(v.fx ?? {}).some(l => (l ?? []).some(x => x?.uuid === uuidOf(d.pack, d.name))))); sys.autoHover = `${FX.plainText(FX.zoneSentence(sys.zone, { originName: "{origin}", names, action: act ? { area: areaOfCfg(act.system) } : null }))} ${FX.zoneEndsSentence(sys.ends, { originName: "{origin}" })}`; return; }
-    const z = d.type === "effect" ? FX.liftZone({ rules: sys.rules }) : null;
-    if (z?.lifted) {
-      // the Action that places it: its Area line and its rounds (the Version's own rounds still win when it is placed: 5 at 3 AP)
-      const me = uuidOf(d.pack, d.name), act = docs.find(a => a.type === "action" && (a.system?.versions ?? []).some(v => Object.values(v.fx ?? {}).some(l => (l ?? []).some(x => x?.uuid === me))));
-      const rounds = Number(act?.system?.areaCfg?.rounds) || 0;
-      if (rounds && !sys.ends.time.on) sys.ends = FX.normEnds({ ...sys.ends, time: { on: true, mode: "rounds", rounds } });
-      sys.rules = z.rules; sys.where = "map"; sys.zone = z.zone; sys.autoHover = `${FX.plainText(FX.zoneSentence(z.zone, { originName: "{origin}", names, action: act ? { area: areaOfCfg(act.system) } : null }))} ${FX.zoneEndsSentence(sys.ends, { originName: "{origin}" })}`;
-      return;
-    }
     sys.autoHover = d.type === "effect" ? FX.hoverCardText(sys.rules, sys.ends, { originName: "{origin}", names, host: d.type }) : FX.hoverCardText(sys.rules, {}, { originName: "its origin", names, host: d.type }).replace(/\s*Lasts until removed\.$/, "");
   };
   for (const d of docs) withRules(d);

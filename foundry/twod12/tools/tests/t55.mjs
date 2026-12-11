@@ -53,7 +53,7 @@ console.log("armor:", mi.armorRows.map(x => `${x.name} ${x.boxes.map(b => `${b.l
 console.log("gear:", mi.gear.map(g => `${g.name} x${g.qty} weight ${g.weight} cost ${g.cost} (${g.eachTip})${g.tip ? ` "${g.tip}"` : ""}`).join(" | "), "| total weight", mi.gearWeight);
 actor.getFlag = realFlag;
 // v0.0.134: the Effects tab: statuses are condition chips, other effects rows (what it does, duration, source), passives from Features.
-const vigil = { id: "dv", name: "Divine Vigil", img: "v", type: "feature", getFlag: () => undefined, system: { hover: "Allies in the aura gain 1 boon on Will.", description: "", settings: [{ type: "boonbane", all: [], any: [], none: [], from: [], attrs: [], tiers: [], boons: 1, banes: 0, minEscalation: 2 }] } };
+const vigil = { id: "dv", name: "Divine Vigil", img: "v", type: "feature", getFlag: () => undefined, system: { hover: "Allies in the aura gain 1 boon on Will.", description: "", rules: [{kind: "act", bb: {on: true, boons: 1}, gate: {minEsc: 2}}] } };
 actor.itemTypes.feature = [vigil]; const realGet = actor.items.get; actor.items.get = id => (id === "dv" ? vigil : realGet(id)); actor.system.escalation = 1;
 effects.push({ id: "e3", name: "Prone", img: "p", statuses: new Set(["prone"]), getFlag: () => undefined, duration: { label: "None" } });
 const mf = await sheet._sheetModel();

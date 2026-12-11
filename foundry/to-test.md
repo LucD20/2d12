@@ -82,3 +82,7 @@ Expect: The pick of which weapon gets +1 Mastery opens on the player's screen, n
 
 ## Windows
 
+### effects-cleanup · v0.0.735 · Effects still work after the legacy code left
+Do: In a new world, open the Effect **Take Aim** (compendium Effects) and the Condition **Prone**: look at their Rules and Ends panes, change an end, save. Apply Take Aim to **Sylwen (level 1)** and Prone to an **Orc Warrior**. Hover both on the HUD and in the Effects catalog.
+Expect: The panes open with no error (no "Old setting" or legacy pane); Ends offers End of Turn and Shake Off saves only; the saved change sticks. Each Effect shows its duration ("until the end of your turn") on the HUD, the catalog and the tooltip. The console shows no twod12 error.
+
