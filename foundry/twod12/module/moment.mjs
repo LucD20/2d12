@@ -467,8 +467,8 @@ export async function collectReactions(ev) {
         if (!ar) return 0;
         const n = Number(ar.size);
         if (Number.isFinite(n) && n > 0) return Math.trunc(n);
-        const { evalFormula, refValues } = await import("./fxrules.mjs");
-        return Math.max(0, Math.trunc(Number(evalFormula(String(ar.size || "0"), { origin: refValues(actor), target: refValues(actor) }).value) || 0));
+        const { numberOf } = await import("./rulequery.mjs");
+        return Math.max(0, numberOf(ar.size || "0", { actor, origin: actor }));
       })();
       const range = auraOf || Number(item.system.momentRange) || 0;
       // v0.0.303 (Lucas; book, Opportunity Attack): "a creature you threaten": within your threat (your melee weapon's Range, not the adjacent squares of a Long one)

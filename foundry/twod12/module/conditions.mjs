@@ -7,8 +7,8 @@
 // The pure parts are in condrules.mjs & rulequery.mjs.
 import { setSeenGate } from "./escalation.mjs";
 import { dazeSplit, bleedOf, bleedPool, bleedText, needsOrigin, hasBleed } from "./condrules.mjs";
-import { effectRules, effectEnds, itemRules, itemEnds } from "./rulequery.mjs";
-import { evalFormula, refValues, chosenOptions } from "./fxrules.mjs";
+import { effectRules, effectEnds, itemRules, itemEnds, numberOf } from "./rulequery.mjs";
+import { chosenOptions } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
 import { esc } from "./roll.mjs";
 import { TWOD12 } from "./config.mjs";
@@ -50,7 +50,7 @@ async function dazeOnApply(effect) {
   if (!apRule) return;
   const C = await import("./combat.mjs");
   const c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;
-  const amt = Math.max(1, Math.trunc(Number(evalFormula(apRule.amount, { origin: refValues(originActor(effect) ?? actor), target: refValues(actor) }).value) || 1));
+  const amt = Math.max(1, numberOf(apRule.amount, { actor, effect, origin: originActor(effect) ?? actor, fallback: 1 }));
   const v = apRule.byValue ? amt * valueOf(effect) : amt;
   const name = esc(c?.name ?? actor.name);
   if (!c) {

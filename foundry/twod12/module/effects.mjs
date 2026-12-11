@@ -1,6 +1,6 @@
 import { allEffects } from "./passives.mjs";
 import { seesOrigin, isSpent, effectOff } from "./escalation.mjs";
-import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
+import { numberOf, rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
 import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc, condGlyphHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
@@ -445,8 +445,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
           guardLeft = Math.max(0, Math.floor(Number(r.total) || 0));
         } else guardLeft = 0;
       } else {
-        const ev = evalFormula(rawF, fCtx, { dice: false });
-        guardLeft = ev.ok ? Math.max(0, Math.floor(Number(ev.value) || 0)) : 0;
+        guardLeft = Math.max(0, Math.floor(numberOf(rawF, { actor, origin: oActor, value: value ?? 1, round: "none" })));
       }
     }
   }

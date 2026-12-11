@@ -8,6 +8,7 @@
 import { TWOD12 } from "./config.mjs";
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
+import { REFERENCES, resolve, diceText, valuesOf } from "./formula.mjs";
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -137,40 +138,26 @@ export function resistApplies(rIn, src = null) {
   return (o.traits ?? []).every(k => tr.has(k));
 }
 
-/* ------------------------------------------------------------------ formulas */
+/* ------------------------------------------------------------------ formulas (v0.0.739: read by formula.mjs, the one resolver) */
 const REF_NAMES = { pow: "Power Modifier", wpn: "Arms Modifier", sig: "Signature Modifier", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", stage: "Stage" };
-/** "@origin.pow + 2" -> "the origin's Power Modifier + 2" (sentences). */
-export const formulaWords = t => String(t ?? "").replace(/@(origin|target)\.(\w+)/g, (m, w, k) => `the ${w}'s ${REF_NAMES[k] ?? k}`).replace(/\*/g, "×").replace(/\//g, "÷");
-/** The new syntax -> the old names the readers know (rally.mjs). The origin's values are read as the creature's own there (a passive's origin is its owner). */
-export const oldFormula = t => String(t ?? "").replace(/@(?:origin|target)\.(pow|wpn|sig|body|mind|appeal|instinct)\b/g, (m, k) => ({ pow: "power", wpn: "weapon", sig: "signature" }[k] ?? k));
+const refWord = k => REF_NAMES[k] ?? (REFERENCES[k] ? REFERENCES[k].label.replace(/\s*\(.*\)\s*$/, "") : k);
+const CONTEXT_WORDS = { tier: "Tier", ap: "AP spent" };
+/** "@origin.pow + 2" -> "the origin's Power Modifier + 2" (sentences); @self.k "its ...", @value "the value", @context.tier "the Tier". */
+export const formulaWords = t => String(t ?? "").replace(/@(origin|target)\.(\w+)/g, (m, w, k) => `the ${w}'s ${refWord(k)}`).replace(/@self\.(\w+)/g, (m, k) => `its ${refWord(k)}`)
+  .replace(/@value\b/g, "the value").replace(/@context\.(\w+)/g, (m, k) => `the ${CONTEXT_WORDS[k] ?? k}`).replace(/\*/g, "×").replace(/\//g, "÷");
 /**
- * Check and evaluate a formula. vals: { origin: { pow, ... }, target: { ... } }. dice: true keeps dice ("1d6 + 3" after the refs are numbers).
- * Returns { ok, value (a number, or the text with numbers when dice), error }. An invalid formula counts as 0.
+ * Check and evaluate a formula. vals: { origin: { pow, ... }, target: { ... }, self?, value?, context? }. dice: true keeps dice ("1d6 + 3" after the refs
+ * are numbers). Returns { ok, value (a number, or the text with numbers when dice), error }. An invalid formula counts as 0. (formula.mjs resolve / diceText)
  */
 export function evalFormula(text, vals = {}, { dice = false } = {}) {
-  const src = String(text ?? "").trim();
-  if (!src) return { ok: true, value: dice ? "" : 0, error: "" };
-  let bad = "";
-  const subst = src.replace(/@(origin|target)\.(\w+)/g, (m, w, k) => { if (!(k in REF_NAMES)) { bad = `unknown name ${k}`; return "0"; } const v = Number(vals?.[w]?.[k]); return String(Number.isFinite(v) ? v : 0); });
-  if (bad) return { ok: false, value: dice ? "0" : 0, error: bad };
-  const norm = subst.replace(/[×x](?=\s*[\d(@])/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
-  if (dice) {
-    if (!/^[\d\s+\-*/().d!]*$/i.test(norm.replace(/floor|ceil/g, "")) || /d\s*d/i.test(norm) || /(?<!\d)!/.test(norm)) return { ok: false, value: "0", error: "not a damage formula" };
-    return { ok: true, value: norm.replace(/\s+/g, " "), error: "" };
-  }
-  if (/\d\s*d\s*\d/i.test(norm)) return { ok: false, value: 0, error: "dice are only for damage" };
-  if (!/^[\d\s+\-*/().]*$/.test(norm.replace(/\b(floor|ceil)\b/g, ""))) return { ok: false, value: 0, error: "only numbers, + − × ÷, ( ), floor( ), ceil( ), @origin and @target" };
-  try {
-    const v = Function("floor", "ceil", `"use strict"; return (${norm.replace(/\bfloor\b/g, "floor").replace(/\bceil\b/g, "ceil") || 0});`)(Math.floor, Math.ceil);
-    return Number.isFinite(v) ? { ok: true, value: v, error: "" } : { ok: false, value: 0, error: "not a number" };
-  } catch (e) { return { ok: false, value: 0, error: "it doesn't read as a formula" }; }
+  return dice ? diceText(text, vals) : resolve(text, vals ?? {}, { missing: "zero" });
 }
 const isNum = t => /^\s*[+-]?\d+\s*$/.test(String(t ?? ""));
-/** The values a formula reads from a creature (@origin.x, @target.x): its Modifiers, Attributes and Stage. */
+/** The values a formula reads from a creature (@origin.x, @target.x): every name of the table (formula.mjs REFERENCES), 0 where it has none. */
 export function refValues(actor) {
-  const s = actor?.system ?? {}, a = s.attributes ?? {};
-  return { pow: Number(s.powerMod ?? s.magicMod) || 0, wpn: Number(s.weaponMod) || 0, sig: Number(s.signatureMod) || 0, body: Number(a.body) || 0, mind: Number(a.mind) || 0,
-    appeal: Number(a.appeal) || 0, instinct: Number(a.instinct) || 0, stage: Number.isFinite(Number(s.stage)) && s.stage !== undefined && s.stage !== null ? Number(s.stage) : 0 };   // v0.0.407: Stages 0 to 3
+  const v = valuesOf(actor);
+  for (const k of Object.keys(v)) if (!Number.isFinite(v[k])) v[k] = 0;
+  return v;
 }
 
 /* ------------------------------------------------------------------ shared "When it works" gate & lifecycle */

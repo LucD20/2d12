@@ -1,15 +1,14 @@
 // Speed changes from canonical `value` (`stat === "speed"`) rules: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
 import { rulesOfKind, shortName } from "./rulequery.mjs";
-import { bonusTotal, oldFormula } from "./fxrules.mjs";
+import { bonusTotal } from "./fxrules.mjs";
+import { resolve } from "./formula.mjs";
 import { isExhaustedFx } from "./sleep.mjs";
 
-/** Evaluate a formula such as floor(speed/2), ceil(speed*0.5), min(speed, 3) or 2. Returns null when it cannot be read. */
+/** Evaluate a formula such as floor(speed/2), ceil(speed*0.5), min(speed, 3) or 2 (formula.mjs resolve; speed, walk and move are the Speed). Returns null when it cannot be read. */
 export function evalSpeed(formula, speed) {
-  const src = String(oldFormula(formula ?? "")).toLowerCase().replace(/\s+/g, "");
-  if (!src) return null;
-  const expr = src.replace(/\b(speed|walk|move)\b/g, `(${speed})`).replace(/\b(floor|ceil|round|min|max|abs)\(/g, "Math.$1(");
-  if (!/^[0-9+\-*/().,Mathfloorceilroundminxabs]+$/.test(expr)) return null;
-  try { const v = Function(`"use strict";return (${expr})`)(); return Number.isFinite(v) ? v : null; } catch (e) { return null; }
+  if (!String(formula ?? "").trim()) return null;
+  const r = resolve(formula, { vars: { speed, walk: speed, move: speed } }, { missing: "fail" });
+  return r.ok ? r.value : null;
 }
 
 /** Named Speed modifiers active on `actor`, for Option A stat breakdown popovers: [{ name, delta, set }]. */

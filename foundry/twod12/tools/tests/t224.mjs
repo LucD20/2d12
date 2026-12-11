@@ -68,7 +68,7 @@ console.log("the picker's Roll group:", R.filterGroups().find(x => x.key === "ro
 console.log("--- formulas");
 const vals = { origin: { pow: 3, body: 2 }, target: { pow: 1, body: 5 } };
 for (const f of ["@origin.pow + 2", "floor(@target.body / 2)", "ceil(@target.body ÷ 2) × 2", "2", "", "@origin.pow + banana", "@origin.luck", "1d6 + 2"]) console.log(JSON.stringify(f).padEnd(30), JSON.stringify(R.evalFormula(f, vals)));
-console.log("dice in damage:", JSON.stringify(R.evalFormula("1d6 + @origin.pow", vals, { dice: true })), "| words:", R.formulaWords("@origin.pow + 2"), "| old names:", R.oldFormula("@target.pow + 2"));
+console.log("dice in damage:", JSON.stringify(R.evalFormula("1d6 + @origin.pow", vals, { dice: true })), "| words:", R.formulaWords("@origin.pow + 2"), "| oldFormula is gone (v0.0.739, formula.mjs reads @origin. itself):", R.oldFormula === undefined);
 
 console.log("--- Next one only: spent rules; the effect ends when every spendable rule is spent");
 const r1 = D("act", { id: "a", uses: "next", bb: { on: true, boons: 1 } }), r2 = D("act", { id: "b", uses: "next", emp: { on: true, emp: 1 } }), r3 = D("limit", { id: "c", moveDir: "closer", moveHow: "cant" });

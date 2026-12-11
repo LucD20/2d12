@@ -50,6 +50,14 @@ Expect: Each does what it does with no chat line saying so (no "Release (0 AP): 
 Do: In a new world, in a combat, give an **Orc Warrior** Prone, Immobilized and Daunted from the token HUD (Daunted with **Durgan (level 1)** as its origin), and hover each; then **Durgan (level 1)** uses Raise Shield; open the **Grave Wisp**'s sheet and **Kaela (level 1)**'s Fireblood.
 Expect: Each Condition does what it did in v0.0.737: Prone's Banes and Boons on melee and ranged rolls, Immobilized can't be moved, Daunted names Durgan; the hover texts read the same; Raise Shield's Guard and its end. The sheets' rules show as before. No console error.
 
+### formula-numbers · v0.0.739 · Formulas give the same numbers through the one resolver
+Do: In a combat, give an **Orc Warrior** Hindered and Slowed 2 from the token HUD and start its turn; **Durgan (level 1)** uses Charge (its distance reads speed+2*has(Battering Charge)); **Kaela (level 1)** applies Cinder Mantle to herself.
+Expect: The Orc's Speed is halved, rounded down, and it regains 2 fewer AP; Durgan's Charge moves his Speed + 0 (no Battering Charge), at least 3; Kaela gains Guard 2 + her Power Modifier and Fire Resistance of the same, its sentence "the origin's Power Modifier". No console error.
+
+### formula-rally · v0.0.739 · A per-creature heal reads Rally Points
+Do: Drag Miraculous Recovery onto **Aveline (level 1)**, target **Durgan (level 1)** and use it; press its Heal chip.
+Expect: Durgan's heal window offers twice his Rally Point heal (rp*2), as before v0.0.739. No console error.
+
 ## Movement
 
 ## Reactions and Judge

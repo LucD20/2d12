@@ -8,7 +8,8 @@
 import { matches } from "./effects.mjs";
 import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime } from "./util.mjs";
-import { normGate, oldFormula, grantedValue, capValue } from "./fxrules.mjs";
+import { normGate, grantedValue, capValue } from "./fxrules.mjs";
+import { resolve, valuesOf } from "./formula.mjs";
 import { effectRules, effectEnds, spendableIds, rulesOfKind, shortName, flagOf, afterActionRules } from "./rulequery.mjs";
 const F = "twod12";
 
@@ -133,15 +134,18 @@ export function adjustCover(cov, { lower = 0, higher = 0 } = {}) {
 }
 
 /* ------------------------------------------------------------------ Rally Points */
-/** A number from a formula with the creature's Modifiers: "power + 2", "signature", "ceil(level/2)". null when it can't be read. */
+/**
+ * A number from a formula with the creature's Modifiers: "power + 2", "signature", "ceil(level/2)", "@origin.pow + 1" (the creature is the origin).
+ * Rounded toward 0; null when it can't be read. (formula.mjs resolve: "Modifier" is dropped, [Mod] is the Signature Modifier.)
+ */
 export function evalStat(formula, actor) {
   const s = actor?.system ?? {};
   const vars = { power: s.powerMod, weapon: s.weaponMod, signature: s.signatureMod, body: s.attributes?.body, mind: s.attributes?.mind, appeal: s.attributes?.appeal, instinct: s.attributes?.instinct, level: s.level };
-  const src = String(formula ?? "").toLowerCase().replace(/\s+/g, "").replace(/modifier/g, "").replace(/\[mod\]/g, "signature");
-  if (!src) return null;
-  const expr = src.replace(/\b(power|weapon|signature|body|mind|appeal|instinct|level)\b/g, (k) => `(${Number(vars[k]) || 0})`).replace(/\b(floor|ceil|round|min|max|abs)\(/g, "Math.$1(");
-  if (!/^[0-9+\-*/().,Mathfloorceilroundminxabs]+$/.test(expr)) return null;
-  try { const v = Function(`"use strict";return (${expr})`)(); return Number.isFinite(v) ? Math.trunc(v) : null; } catch (e) { return null; }
+  for (const k of Object.keys(vars)) vars[k] = Number(vars[k]) || 0;
+  const src = String(formula ?? "").replace(/\s*modifier\b/gi, "").replace(/\[mod\]/gi, "signature");
+  if (!src.trim()) return null;
+  const me = valuesOf(actor), r = resolve(src, { vars, self: me, origin: me, target: me }, { round: "trunc", missing: "zero" });
+  return r.ok ? r.value : null;
 }
 
 /**
@@ -162,7 +166,7 @@ export async function rallyBonusFor(actor) {
     for (const { rule: r, effect: e } of rulesOfKind(h.a, "value")) {
       if (r.stat !== "rally") continue;
       if (!h.self && !(r.rallyRange > 0 && near(h.token, r.rallyRange))) continue;
-      const bonus = evalStat(oldFormula(r.rally), h.a);
+      const bonus = evalStat(r.rally, h.a);
       if (!bonus || bonus <= 0) continue;
       if (!best || bonus > best.bonus) best = { name: h.a.name, source: String(e.name ?? ""), bonus };
     }

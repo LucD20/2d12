@@ -4,13 +4,31 @@
 import { KINDS, normRule, normEnds, normLifecycle, normGate, hasGate, ruleActive, gateWhyNot, hoverCardText, plainText, afterActionMatches, resistApplies } from "./fxrules.mjs";
 import { allEffects, isBaseSource } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent } from "./escalation.mjs";
-import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
+import { deleteEffects } from "./util.mjs";
+import { resolve, valuesOf } from "./formula.mjs";
+import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
 
 const F = "twod12";
 
 export const flagOf = (e, k) => e?.getFlag?.(F, k) ?? e?.flags?.[F]?.[k];
 export const shortName = n => String(n ?? "").replace(/^\s*Effect:\s*/i, "");
 export const effectValue = e => Math.max(1, Math.trunc(Number(flagOf(e, "value"))) || 1);
+
+/** The creature that gave an applied effect (its `origin` uuid), or null. Pure but for fromUuidSync when Foundry has it. */
+export function effectOriginActor(e) {
+  try { const d = e?.origin ? globalThis.fromUuidSync?.(e.origin) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (err) { return null; }
+}
+/**
+ * v0.0.739 (the Effects engine, Stage 3): the number a rule's formula gives (formula.mjs resolve). actor: the bearer (@target., @self. and bare names);
+ * origin: the creature that gave it (default: the effect's origin, else the bearer); value: @value (default: the effect's value); context: @context.k.
+ * Rounded toward 0; `fallback` when the formula can't be read.
+ */
+export function numberOf(formula, { actor = null, effect = null, origin, value, context = {}, round = "trunc", fallback = 0 } = {}) {
+  const me = valuesOf(actor), o = origin === undefined ? (effectOriginActor(effect) ?? actor) : (origin ?? actor);
+  const scope = { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), context, has: name => hasNamed(actor, name) };
+  const r = resolve(String(formula ?? ""), scope, { round, missing: "zero" });
+  return r.ok ? r.value : fallback;
+}
 
 /** Extract canonical normalized rules from an Item's system data (an item without `rules` has none). */
 export function itemRules(sys) {   // callers may pass the host type: every host reads the same `rules[]`

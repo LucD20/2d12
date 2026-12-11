@@ -55,10 +55,10 @@ the picker's Roll group: Appeal, Arms, Attack, Attribute Action, Body, Check, In
 "ceil(@target.body ÷ 2) × 2"   {"ok":true,"value":6,"error":""}
 "2"                            {"ok":true,"value":2,"error":""}
 ""                             {"ok":true,"value":0,"error":""}
-"@origin.pow + banana"         {"ok":false,"value":0,"error":"only numbers, + − × ÷, ( ), floor( ), ceil( ), @origin and @target"}
+"@origin.pow + banana"         {"ok":false,"value":0,"error":"unknown name banana"}
 "@origin.luck"                 {"ok":false,"value":0,"error":"unknown name luck"}
 "1d6 + 2"                      {"ok":false,"value":0,"error":"dice are only for damage"}
-dice in damage: {"ok":true,"value":"1d6 + 3","error":""} | words: the origin's Power Modifier + 2 | old names: power + 2
+dice in damage: {"ok":true,"value":"1d6 + 3","error":""} | words: the origin's Power Modifier + 2 | oldFormula is gone (v0.0.739, formula.mjs reads @origin. itself): true
 --- Next one only: spent rules; the effect ends when every spendable rule is spent
 none spent: false | a: false | a and b (the Movement limit is passive): true | only passive rules: false
 spendableIds: ["a","b"]

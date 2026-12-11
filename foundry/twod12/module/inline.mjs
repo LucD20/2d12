@@ -24,6 +24,7 @@ import { gainGuard } from "./guard.mjs";
 import { handleUse } from "./freeuse.mjs";
 import { squaresBetween } from "./move.mjs";
 import { evalExpr } from "./refs.mjs";
+import { resolve } from "./formula.mjs";
 import { ignoredBy, adjustCover } from "./automation.mjs";
 
 /** Split on a separator that is not inside brackets, parentheses, braces or quotes. */
@@ -863,7 +864,8 @@ async function handleHeal(cfg, ctx) {
   const perCreature = /\brp\b/.test(formula);
   let shared = null, roll = null;
   if (!perCreature) { roll = await bookRoll(String(formula).replace(/\bpow\b/g, `(${pow})`).replace(/\bmod\b/g, `(${mod})`)).evaluate(); shared = roll.total; }
-  const amountFor = a => (perCreature ? Math.max(0, Math.round(Function("rp", `"use strict";return (${String(formula).replace(/\bpow\b/g, `(${pow})`).replace(/\bmod\b/g, `(${mod})`).replace(/[^0-9rp+\-*/(). ]/g, "")})`)(Number(a.system?.rallyHeal) || 0))) : shared);
+  // v0.0.739: per creature (rp, its Rally heal) through the one resolver (formula.mjs), rounded, never below 0
+  const amountFor = a => (perCreature ? resolve(formula, { vars: { rp: Number(a.system?.rallyHeal) || 0, pow, mod } }, { round: "round", min: 0 }).value : shared);
   const { sysCard } = await import("./sysmsg.mjs");
   const text = perCreature ? actors.map(a => `${esc(a.name)} ${amountFor(a)}`).join(" · ") : actors.map(a => esc(a.name)).join(", ");
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: origin ?? actors[0] }), rolls: roll ? [roll] : [],

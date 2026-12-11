@@ -10,7 +10,7 @@ import { tokenCells } from "./template.mjs";
 import { auraCells } from "./aura.mjs";
 import { tokenDistance } from "./light.mjs";
 import { isLeanMove } from "./lean.mjs";
-import { rulesOfKind, flagOf } from "./rulequery.mjs";
+import { rulesOfKind, flagOf, numberOf } from "./rulequery.mjs";
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
 const actorOf = uuid => { try { const d = uuid ? fromUuidSync(uuid) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
@@ -36,7 +36,7 @@ export function areasNow(scene = globalThis.canvas?.scene, { fresh = false } = {
         const rows = normInside(r.inside);
         if (!(rows.heal.on || rows.guard.on || rows.ht.on || rows.diff.on)) continue;
         const o = actorOf(e.origin) ?? t.actor;
-        const size = Math.max(1, Math.trunc(Number(evalFormula(String(r.size || "1"), { origin: refValues(o), target: refValues(t.actor) }).value) || 1));
+        const size = Math.max(1, numberOf(r.size || "1", { actor: t.actor, effect: e, origin: o, fallback: 1 }));
         const cells = auraCells(t, size, canvas.grid.size, tokenDistance);
         list.push({ key: `a|${t.actor.uuid}|${e.id}|${i}`, kind: "aura", name: String(e.name ?? "Aura"), cells: new Set(cells.map(c => key(canvas.grid.getOffset(c)))), rows, originUuid: t.actor.uuid, od: Number(t.document.disposition ?? 0), bearerId: t.id });
       }

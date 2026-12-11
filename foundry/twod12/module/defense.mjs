@@ -4,11 +4,9 @@
 //   An Attribute DC (an Action with a Vs. entry, which replaces Armor and Ward): 11 + the Attribute (the core rework A7, 2026-11-21; v0.0.307: 12 +).
 // A Signature Action uses Armor or Ward by the Modifier it rolls. An Action that faces none of these has DC 13.
 // Defense bonuses (Features and effects) don't add up: for each Defense, the highest bonus and the highest penalty count.
-import { rulesOfKind, shortName } from "./rulequery.mjs";
+import { rulesOfKind, shortName, numberOf } from "./rulequery.mjs";
 import { TWOD12 } from "./config.mjs";
-import { evalFormula, refValues } from "./fxrules.mjs";
 /** The actor an effect came from (its origin), or null. */
-const originOf = e => { try { const d = e?.origin ? globalThis.fromUuidSync?.(e.origin) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (err) { return null; } };
 
 /** Traits of the action plus mechanics found in its text (a @Move[pushed...] button makes it a "pushed" action). */
 export function actionTags(item) {
@@ -37,7 +35,7 @@ export function defenseBonus(actor, kind, tags, opts = {}) {
     if (r.which !== kind && r.which !== "all") continue;
     if (r.tags?.length && !r.tags.every(t => tags?.has?.(t))) continue;
     const mult = r.byValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
-    const bonus = Math.trunc(Number(evalFormula(r.val, { origin: refValues(originOf(e) ?? actor), target: refValues(actor) }).value) || 0) * mult;
+    const bonus = numberOf(r.val, { actor, effect: e }) * mult;
     if (!bonus) continue;
     found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus, inc: r.mode === "inc", bb: r.mode === "bonus" ? (r.name || "") : "" });
   }
@@ -61,7 +59,7 @@ export function steadinessOf(actor, opts = {}) {
   for (const { rule: r, effect: e } of rulesOfKind(actor, "value", { baseOnly: opts.baseOnly })) {
     if (r.stat !== "defense" || r.which !== "steadiness") continue;
     const mult = r.byValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
-    const bonus = Math.trunc(Number(evalFormula(r.val, { origin: refValues(originOf(e) ?? actor), target: refValues(actor) }).value) || 0) * mult;
+    const bonus = numberOf(r.val, { actor, effect: e }) * mult;
     if (bonus) found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus });
   }
   const best = found.filter(x => x.bonus > 0).sort((a, b) => b.bonus - a.bonus)[0], worst = found.filter(x => x.bonus < 0).sort((a, b) => a.bonus - b.bonus)[0];

@@ -7,8 +7,7 @@ import { stateLinesFor, moveAltFor, moveAddFor, isMoveAddLine } from "./statelin
 import * as CC from "./chatcards.mjs";
 import { esc } from "./util.mjs";
 import { damageOdds } from "./calc.mjs";
-import { resistRulesFor } from "./rulequery.mjs";
-import { evalFormula, refValues } from "./fxrules.mjs";
+import { resistRulesFor, numberOf } from "./rulequery.mjs";
 import { damageLinesFrom, damageLinesMods } from "./sheetmodel.mjs";
 import { TWOD12 } from "./config.mjs";
 import { buildDamageAnim, emitDamageAnim } from "./rollanim.mjs";
@@ -20,7 +19,7 @@ function resistLineOf(a, r, e) {
   if (r.rw === "immune") return { kind: "immune", sub: r.rwSub, n: 0 };
   if (typeof r.rwVal === "number" || /^\s*\d+\s*$/.test(String(r.rwVal ?? ""))) return { kind: r.rw, sub: r.rwSub, n: Math.trunc(Number(r.rwVal)) || 0 };
   let o = null; try { const d = e.origin ? fromUuidSync(e.origin) : null; o = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (err) { o = null; }
-  return { kind: r.rw, sub: r.rwSub, n: Math.trunc(Number(evalFormula(String(r.rwVal), { origin: refValues(o ?? a), target: refValues(a) }).value) || 0) };
+  return { kind: r.rw, sub: r.rwSub, n: numberOf(r.rwVal, { actor: a, effect: e, origin: o ?? a }) };
 }
 /**
  * v0.0.320 (pack AU part 2): the creature's Resist / Weak / Immune: its own line (system.dmgMods, the Builder's chips) and canonical `value` (`resist`)

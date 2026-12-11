@@ -37,7 +37,8 @@ export async function actionPlacing(uuid) {
  */
 export async function placeZoneItem(item) {
   if (!game.user.isGM) return ui.notifications.warn("Only the GM places a Zone by hand. A player places it with the Action that applies it (its Place Area button).");
-  const { normZone: nz, normEnds: ne, refValues, evalFormula } = await import("./fxrules.mjs");
+  const { normZone: nz, normEnds: ne } = await import("./fxrules.mjs");
+  const { numberOf } = await import("./rulequery.mjs");
   const s = item.system, z = nz(s.zone), ends = ne(s.ends);
   if (z.shape === "trail") return ui.notifications.info(`${item.name} is a Trail: it is placed by the movement that leaves it (its Action's Advance), not by hand.`);   // v0.0.613
   let shape = z.shape, size = 0, rounds = ends.time.on && ends.time.mode === "rounds" ? ends.time.rounds : 0, within = 0;
@@ -48,8 +49,8 @@ export async function placeZoneItem(item) {
     const v = [...(act.doc.system.versions ?? [])].sort((a, b) => a.ap - b.ap)[0];
     size = Number(v?.areaSize) || ac.size; rounds = Number(v?.areaRounds) || ac.rounds || rounds;
   } else {
-    const tok = canvas?.tokens?.controlled?.[0] ?? null, vals = refValues(tok?.actor ?? null);
-    size = Math.trunc(Number(evalFormula(z.size, { origin: vals, target: vals }).value) || 0);
+    const tok = canvas?.tokens?.controlled?.[0] ?? null;
+    size = numberOf(z.size, { actor: tok?.actor ?? null, origin: tok?.actor ?? null });
   }
   size = Math.max(1, size || 1);
   const { startTemplate } = await import("./template.mjs");

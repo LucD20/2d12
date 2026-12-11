@@ -12,8 +12,7 @@ import { TWOD12 } from "./config.mjs";
 import { forgetRestored } from "./effects.mjs";
 import { unset, deleteEffects } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { payReaction } from "./sheetmodel.mjs";
-import { rulesOfKind, effectRules } from "./rulequery.mjs";
-import { evalFormula, refValues } from "./fxrules.mjs";
+import { rulesOfKind, effectRules, numberOf } from "./rulequery.mjs";
 import { trace } from "./trace.mjs";
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
@@ -28,7 +27,7 @@ export function conditionValue(actor, id) {
   return v;
 }
 function apRuleAmount(actor, r, val) {
-  const n = Math.trunc(Number(evalFormula(r.amount, { origin: refValues(actor), target: refValues(actor) }).value) || 0);
+  const n = numberOf(r.amount, { actor, origin: actor, value: val });
   return r.byValue ? n * val : n;
 }
 /** Slowed: highest negative `ap` (`regain`) penalty across active effects/passives, plus any additive Slowed. v0.0.725: Imperiled no longer adds Slowed 1. */

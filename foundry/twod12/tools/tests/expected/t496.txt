@@ -1,0 +1,23 @@
+widened formula:@origin.speed: [{"ok":false,"value":0},{"ok":false,"value":0}] -> [{"ok":true,"value":5},{"ok":true,"value":0}]
+widened formula:min(1,2): [{"ok":false,"value":0},{"ok":false,"value":0}] -> [{"ok":true,"value":1},{"ok":true,"value":1}]
+widened formula:max(2,3): [{"ok":false,"value":0},{"ok":false,"value":0}] -> [{"ok":true,"value":3},{"ok":true,"value":3}]
+widened formula:2--1: [{"ok":false,"value":0},{"ok":false,"value":0}] -> [{"ok":true,"value":3},{"ok":true,"value":3}]
+widened speed:2x3: [null,null] -> [6,6]
+widened stat:stage: [null,null] -> [1,0]
+widened stat:pow: [null,null] -> [3,0]
+parity: 125 rows give what the old evaluators gave, 7 widened
+refValues keeps the old names: true | and reads the whole table: true
+--- the new names
+@value: {"ok":true,"value":6,"error":""} {"ok":false,"value":0,"error":"no @value here"}
+@self: {"ok":true,"value":8,"error":""} | bare names read @self: {"ok":true,"value":5,"error":""} | no self: {"ok":false,"value":0,"error":"unknown name speed"}
+@context: {"ok":true,"value":4,"error":""} | missing, zero: {"ok":true,"value":0,"error":""} | missing, fail: {"ok":false,"value":0,"error":"no value for @context.ap"}
+has( ): {"ok":true,"value":2,"error":""} | no creature: {"ok":false,"value":0,"error":"has( ) needs a creature"}
+aliases: pow=3 power=3 wpn=1 weapon=1 sig=3 signature=3
+rounding: none 3.5/-3.5, ceil 4/-3, trunc 3/-3, round 4/-3 | min 0: 0
+errors: @origin.zzz: unknown name zzz | @foo.pow: unknown @foo | 1d6: dice are only for damage | 2 +: it doesn't read as a formula | floor(1,2): floor( ) takes 1 | a$b: it can't read "$" | 1/0: not a number
+words: the value × 2 + its Power Modifier + the Tier + the origin's Speed
+--- numberOf (rulequery): the bearer, the origin, the value
+origin from the effect: 7 | given origin: 5 | @value from the effect: 6 | given: 4 | target: 3 | trunc: 3 | fallback: 1 | context: 3
+--- no Function( left
+files with Function( outside calc.mjs: none
+oldFormula gone: true
