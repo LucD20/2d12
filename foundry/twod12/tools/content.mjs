@@ -766,9 +766,9 @@ add("effects", "effect", "Light Step", "icons/svg/wingfoot.svg", fxSys(
   { selfApplied: true, ends: timeEnds("eot", 1) }
 ), "Folk");
 add("effects", "effect", "Never the Same Way Twice", "icons/svg/daze.svg", fxSys(
-  "<p>Your next Action this turn doesn't trigger enemies' Reactions. End this once that Action is done; it ends at the end of your turn (Never the Same Way Twice).</p>",
+  "<p>Your next Action this turn doesn't trigger enemies' Reactions; it ends once that Action is over, or at the end of your turn (Never the Same Way Twice).</p>",
   [{ kind: "limit", noActionReactions: true }],
-  { selfApplied: true, ends: timeEnds("eot", 1) }
+  { selfApplied: true, ends: timeEnds("eot", 1, { action: { on: true, after: true } }) }   // v0.0.736: ends.action.after (Lucas)
 ), "Folk");
 add("effects", "effect", "Rooted Line", "icons/svg/anchor.svg", fxSys(
   "<p>Steadiness increases by 2 (1 round; Rooted Line).</p>",

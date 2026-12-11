@@ -69,7 +69,7 @@ function whenSec(m) {
     ["Kind", seg("system.reactionKind", s.reactionKind ?? "trigger", [["interrupt", "Interrupt (before it)"], ["trigger", "Trigger (after it)"]], "w")],
     ["Moment", sel('name="system.moment"', s.moment ?? "", moments, "Moment")],
     // v0.0.359 (Lucas): a number or a formula
-    ["Within", `${field("@within", s.momentRangeExpr || String(s.momentRange ?? 0), "0", "amt")} <span class="fr-m">squares to the creature of the moment; a number or a formula (<code>pow+2</code>, <code>stage</code>, <code>speed/2</code>); 0: the Action's Distance${s.distance ? ` (${esc(s.distance)})` : ""}, or anywhere</span>`],
+    ["Within", `${field("@within", s.momentRangeExpr || String(s.momentRange ?? 0), "0", "amt")} <span class="fr-m">squares to the creature of the moment; a number or a formula (<code>pow+2</code>, <code>stage</code>, <code>speed/2</code>, <code>reach</code>); 0: the Action's Distance${s.distance ? ` (${esc(s.distance)})` : ""}, or anywhere</span>`],
     ["Counts", `${tog("system.momentSelf", s.momentSelf, "You too (\"you or an ally\")")}${tog("system.momentHears", s.momentHears, "Its target must hear you")}`],
     // v0.0.684 (E7, Heckle): the Frequencies of the Action a "would use an Action" moment answers (none ticked: any)
     s.moment === "wouldUse" ? ["Of", `${["atwill", "turn", "round", "encounter", "daily"].map(k => tog(`@freq.${k}`, (s.momentFreq ?? []).includes(k), TWOD12.frequencies[k])).join("")} <span class="fr-m">the held Action's Frequency; none: any</span>`] : null,
@@ -79,7 +79,7 @@ function whenSec(m) {
     ["Damage", sel('name="system.momentSplit"', s.momentSplit ?? "", [["", "As it is"], ["half", "Split: half to you (rounded up; your Resistance and Immunity don't count)"], ["halve", "The creature takes half (rounded up, after its Resistance and Weakness, before reductions and Guard)"], ["lands", "It lands even if the triggering creature goes Down first"]], "Damage")],
     // v0.0.535 (Shield of Faith): only when the triggering creature is the one you marked (Judged)
     ["Caused by", sel('name="system.momentMarked"', s.momentMarked ?? "", [["", "Any creature"], ["judge", "The creature you Judged"], ["bound", "The creature you marked as your Bound Ally"]], "Caused by")],
-    ["Used on", seg("system.momentTarget", s.momentTarget ?? "subject", [["subject", "The creature of the moment"], ["source", "The one that caused it"], ["pick", "A creature you pick"]], "w")],
+    ["Used on", seg("system.momentTarget", s.momentTarget ?? "subject", [["subject", "The creature of the moment"], ["source", "The one that caused it"], ["pick", "A creature you pick"], ["group", "You and each ally within N"]], "w")],
     ["Card line", named("system.trigger", s.trigger, "An enemy within 5 squares makes a [Strike] Action against an ally.", "wide")],
     s.momentThreat ? ["Old", tog("system.momentThreat", true, "Only a creature you threaten (turn it off: any creature within the range)")] : null
   ]) + help("When the moment comes, the Reactions message offers it (Use / Pass). An Interrupt holds the damage until answered; a Trigger is offered after. Moment None: used by hand.");

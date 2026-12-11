@@ -212,7 +212,7 @@ export function cardSystem(c, resolve = s => s) {
   // the roll, Steel Yourself's at the end); its description keeps them for the other surfaces
   else if (c.category === "Basic Action") { if (c.rules) sys.lines = [{ label: "Special", text: resolve(fxText(c.rules)) }]; if (c.notes) sys.special = resolve(fxText(c.notes)); }
   if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
-  for (const k of ["weaponUse", "weaponNeeds", "ignoresGuard", "noOffhandBane", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "moment", "momentRange", "momentSelf", "momentTarget", "momentThreat", "momentSplit", "momentMarked", "momentPool", "momentState", "momentTag", "momentFreq", "momentHears", "momentTraits", "reqFlank", "engagedOk", "bloodRelease"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
+  for (const k of ["weaponUse", "weaponNeeds", "ignoresGuard", "noOffhandBane", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "moment", "momentRange", "momentRangeExpr", "momentSelf", "momentTarget", "momentThreat", "momentSplit", "momentMarked", "momentPool", "momentState", "momentTag", "momentFreq", "momentHears", "momentTraits", "reqFlank", "engagedOk", "bloodRelease"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
   if (sys.ignoresGuard === undefined && /ignores\s+Guard/i.test(String(sys.special ?? ""))) sys.ignoresGuard = true;
   if (sys.noOffhandBane === undefined && /don't take the off-hand Bane/i.test(String(sys.special ?? ""))) sys.noOffhandBane = true;
   return sys;

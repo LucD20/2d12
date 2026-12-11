@@ -59,7 +59,7 @@ Every rule on every host already supports `ruleActive(rule, ctx)` with:
 ### 3. Unified Ending Triggers (`ends` in `fxrules.mjs`)
 - `time` (`turnStart` / `turnEnd` / `rounds` / `encounter` / `fading`)
 - `save` (End of Turn / Start of Turn / **Shake Off** — automatically surfaces Shake Off in HUD Situational; `t2: "halfEnd"` supported)
-- `action` (when bearer uses a matching Action), `leave` (leaves square), `unthreatened` (origin stops threatening), `originState` (origin becomes Down / Bloodied / Strained), `higherGuard` (bearer gains a strictly higher Guard, including unspent-AP Guard), `keepAfterCombat` (opt-out checkbox: by default EoT/rounds/Fading/EoE, Guard, and Lingering end when combat ends), `hit` (hit by attack/damage)
+- `action` (when bearer uses a matching Action; no filter = any Action, met only by an Action's use, never a Save or a Check; **`after`** (v0.0.736, Never the Same Way Twice): it lasts through that Action and ends once it is over: the first matching use arms it (`armed`, runtime state on the applied Effect's `flags.twod12.ends`), and `bonus.mjs endArmed` deletes it when its bearer starts another Action (not a use its card grants) or its turn ends), `leave` (leaves square), `unthreatened` (origin stops threatening), `originState` (origin becomes Down / Bloodied / Strained), `higherGuard` (bearer gains a strictly higher Guard, including unspent-AP Guard), `keepAfterCombat` (opt-out checkbox: by default EoT/rounds/Fading/EoE, Guard, and Lingering end when combat ends), `hit` (hit by attack/damage)
 
 ### 4. Lifecycle & Stacking (`lifecycle` in `fxrules.mjs`)
 - `stacking`: `default` (keep higher & longer), `perSubtype` (Lingering), `separate`, `replace`

@@ -1,0 +1,27 @@
+--- the moments
+wouldForcedMove: {"who":"ally"} | wouldSave: {"who":"self"}
+labels: An ally within N would be moved by Forced Movement (held before its Steadiness) | You would make a Save against an Action (held before the roll; Needs: its traits)
+used on: You and each ally within N (Rooted Line)
+--- a Forced Movement: Rooted Line
+Durgan pushed by the Ogre: offered Rooted Line (Durgan); blocked none
+Sylwen (1 sq.) pushed: offered Rooted Line (Durgan); blocked none
+Kaela (2 sq.) pushed: offered none; blocked none
+the Goblin (an enemy) pushed by Sylwen: offered none; blocked none
+Durgan pushed by an area (no source): offered Rooted Line (Durgan); blocked none
+Durgan pushed by the Quiet Ogre: offered none; blocked Rooted Line (Never the Same Way Twice: triggers no Reactions)
+--- a Save: Unbound Mind
+Sylwen saves vs. a [Magical] Action: offered Unbound Mind (Sylwen); blocked none
+vs. a non-magical one: offered none; blocked none
+Durgan saves vs. a [Magical] one: offered none; blocked none
+vs. the Quiet Ogre's [Magical] one: offered none; blocked Unbound Mind (Never the Same Way Twice: triggers no Reactions)
+--- you and each ally within N
+within 1: Durgan, Sylwen
+within 2: Durgan, Sylwen, Kaela
+within 0: Durgan | no token: 0
+reach: 2 1 | label: Reach
+--- the callers
+pushOne holds it before its Steadiness: true | not a Reposition: true
+Roll all: before its modifiers: true | one row: before the dialog: true
+runHere targets the group: true
+Rooted Line: interrupt wouldForcedMove reach true group gold
+Unbound Mind: interrupt wouldSave ["magical"] gold

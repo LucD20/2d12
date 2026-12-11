@@ -203,9 +203,12 @@ export const TWOD12 = {
     allyStrikeState: "An ally's [Strike] makes an enemy within N Bloodied or Strained (this blow), or is a Tier 3",
     wouldUse: "An enemy within N would use an Action (held before its roll; Of: which Frequencies)",
     strikeTier12: "A [Strike] Action against you gets a Tier 1 or Tier 2",
-    meleeStrikeHit: "A Melee [Strike] Action hits you" },
+    meleeStrikeHit: "A Melee [Strike] Action hits you",
+    // v0.0.736 (Lucas: Rooted Line and Unbound Mind as Reactions): two Interrupts
+    wouldForcedMove: "An ally within N would be moved by Forced Movement (held before its Steadiness)",
+    wouldSave: "You would make a Save against an Action (held before the roll; Needs: its traits)" },
   // v0.0.272: whom the Reaction is used on when its moment comes ("the triggering creature" of the card)
-  momentTargets: { subject: "The creature of the moment (the ally, the enemy who moves)", source: "The creature that caused it (the attacker)", pick: "A creature you pick (an Action that marks one: Judge)" },   // v0.0.633: pick
+  momentTargets: { subject: "The creature of the moment (the ally, the enemy who moves)", source: "The creature that caused it (the attacker)", pick: "A creature you pick (an Action that marks one: Judge)", group: "You and each ally within N (Rooted Line)" },   // v0.0.633: pick; v0.0.736: group
   // v0.0.264 (Lucas): a Grant's "On [a result], [what happens]": the result, and the line it adds to the card
   grantOnChoices: { "": "never", t1: "a Tier 1 or more", t2: "a Tier 2 or more", t3: "a Tier 3", crit: "a Critical", all: "any result" },
   coverLevels: { low: "Low", medium: "Medium", high: "High" },   // v0.0.266 (Lucas, Aim): the "Ignores cover" setting's levels

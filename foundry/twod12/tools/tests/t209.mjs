@@ -152,7 +152,7 @@ const cb = src("module/combat.mjs"), car = src("module/carousel.mjs");
 console.log("v0.0.310: the Initiative button: the GM opens the Initiative window, a player rolls their own:", car.includes('if (k === "init") return rollPendingInitiative(combat);') && cb.includes("btn.addEventListener(\"click\", () => rollPendingInitiative(combat));") && cb.includes("return openInitiative(combat);") && cb.includes("return combat.rollInitiative(ids);"), "| no chip on the strip any more:", !car.includes('data-tc="initskip"'));
 const MS = await import(ROOTURL + "module/moveseq.mjs");
 MS.newMoveAction("c1"); const k1 = MS.moveActionOf("c1"); MS.newMoveAction("c1");
-console.log("v0.0.274: a new Move Action, a new key (Opportunity Attack again after a second Advance):", k1, MS.moveActionOf("c1"), "| counted by move.mjs:", src("module/move.mjs").includes("if (spent && !useEvade) newMoveAction(c.id);") && src("module/move.mjs").includes('if (kind !== "evade") newMoveAction(c.id);'), "| the moment's key:", src("module/moment.mjs").includes("|${moveActionOf(cbt?.id)}`;"));
+console.log("v0.0.274: a new Move Action, a new key (Opportunity Attack again after a second Advance):", k1, MS.moveActionOf("c1"), "| counted by move.mjs:", src("module/move.mjs").includes("if (spent && !useEvade) { newMoveAction(c.id);") && src("module/move.mjs").includes('if (kind !== "evade") newMoveAction(c.id);'), "| the moment's key:", src("module/moment.mjs").includes("|${moveActionOf(cbt?.id)}`;"));
 
 console.log("--- the eight cards' moments (book texts unchanged)");
 const CG = await import(ROOTURL + "tools/cardgen.mjs");

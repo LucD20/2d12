@@ -13,7 +13,7 @@ import { tierDistance } from "./inline.mjs";
 import { TWOD12 } from "./config.mjs";
 import { applyToActor } from "./damage.mjs";
 import { getAP, setAP, combatantOf, apMax } from "./combat.mjs";
-import { expireOnUse } from "./bonus.mjs";
+import { expireOnUse, endArmed } from "./bonus.mjs";
 import { evalExpr } from "./refs.mjs";
 import { stepCorners, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
@@ -361,7 +361,9 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
   const sqs = at ?? (undoCtx?.doc ? { from: tokenSquare(undoCtx.doc, undoCtx.from), to: tokenSquare(undoCtx.doc, undoCtx.to) } : null);
   try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName, logVs, useEvade ? 0 : spent, sqs) || ""; } catch (e) { /* no log */ }
   if (snap) snap.enclogId = enclogId;
-  if (spent && !useEvade) newMoveAction(c.id);   // v0.0.274: a drag that spends AP is a new Advance (a new Move Action for the Reactions); before any await
+  // v0.0.736: a new Advance is a new Action: the Effects that lasted through the last one end (bonus.mjs endArmed), started before any await so
+  // the deletion goes out ahead of the move's Reactions (moment.mjs moveMoment)
+  if (spent && !useEvade) { newMoveAction(c.id); endArmed(c.actor).catch(() => {}); }   // v0.0.274: a drag that spends AP is a new Advance (a new Move Action for the Reactions); before any await
   const evadeEnded = useEvade > 0 && evade <= 0;
   // v0.0.532 (playtest 11, the Advance's area): a Crawl's "ignores Difficult Terrain" (the flag "dt") ends with its free squares; it stayed for the
   // rest of the turn, so a later Advance's area and cost ignored Difficult Terrain (an ally's space too)
@@ -371,7 +373,7 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
   if (evadeEnded) runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: Slip Away's Advance 2 after its Evade 1
   clearRange();
   // "Until it uses a Move Action": the effect lasts through this move and ends once it is resolved (an Evade is not a Move Action).
-  if (!useEvade) await expireOnUse(c.actor, new Set(["move"])).catch(() => {});
+  if (!useEvade) await expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true }).catch(() => {});
   const rem = free + evade + Math.round(left * 100) / 100;
   if (rem > 0 && dest) showRange(c, rem, dest, num(par) % 2);   // v0.0.532: the next diagonal's cost carries over
   const ap = getAP(c);
@@ -1607,6 +1609,9 @@ async function applySteadiness(target, N, label, origin = null, mode = "push") {
 
 async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   const label = MOVE_LABEL[mode];
+  // v0.0.736 (Rooted Line): a Forced Movement (not a Reposition) is held for the "would be moved by Forced Movement" Interrupts first, so the
+  // Steadiness read below counts an Effect they put on it
+  if (mode !== "reposition") { try { await (await import("./moment.mjs")).forcedMoveMoment(target, { by: opts.by?.document ? opts.by : origin, label, n: N0, msg: opts.msg ?? null }); } catch (e) { console.warn("twod12 | the would-be-moved moment", e); } }
   const st = await applySteadiness(target, N0, label, opts.by?.document ? opts.by : origin, mode), N = st.N;
   const { postFollow } = await import("./followup.mjs");   // v0.0.347 (Step 3): the lines go into the card that moved it (opts.msg)
   // v0.0.404 (Lucas: "just say 'X was Pushed Y by Z', one line, done, and merge with the Action that caused it"): one line into the card (opts.msg)

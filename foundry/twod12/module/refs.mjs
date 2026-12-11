@@ -17,7 +17,8 @@ export const REFERENCES = {
   sig: { label: "Signature Modifier", get: a => a.system.signatureMod },
   stage: { label: "Stage", get: a => a.system.stage },
   hp: { label: "Health Pool", get: a => a.system.pool },
-  rally: { label: "HP healed by a Rally Point", get: a => a.system.rallyHeal }
+  rally: { label: "HP healed by a Rally Point", get: a => a.system.rallyHeal },
+  reach: { label: "Reach", get: a => Math.max(1, Number(a.system.reach) || 1) }   // v0.0.736 (Rooted Line: "each ally within your Reach")
 };
 
 const norm = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");

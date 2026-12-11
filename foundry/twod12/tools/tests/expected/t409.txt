@@ -2,7 +2,7 @@ tags: Start of the encounter · 0 AP | Start of your turn · 1 AP | Mark fell ·
 a question for an Action that marks no creature: Mark Quarry Start of the encounter · 0 AP: Use it?
 one question at a time per creature (a queue): true
 the moment: {"who":"any"} | either side, never itself: true true false
-its label: The creature you marked goes Down | Used on: subject, source, pick
+its label: The creature you marked goes Down | Used on: subject, source, pick, group
 a Reaction use is collected: true | opened for the marker alone: true
 mark.mjs opens it: true | the data model: true
 a reaction use spends the Reaction Point: true

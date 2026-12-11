@@ -481,7 +481,12 @@ export function normEnds(e = {}) {
     x.down = { on: !!x.down.on };
     x.originState = { on: x.down.on, states: stIn.length ? stIn : ["down"] };
   }
-  x.action = x.action.targetUuid ? { on: !!x.action.on, filter: normFilter(x.action.filter), targetUuid: String(x.action.targetUuid) } : { on: !!x.action.on, filter: normFilter(x.action.filter) };
+  const act0 = x.action;
+  x.action = act0.targetUuid ? { on: !!act0.on, filter: normFilter(act0.filter), targetUuid: String(act0.targetUuid) } : { on: !!act0.on, filter: normFilter(act0.filter) };
+  // v0.0.736 (Lucas, Never the Same Way Twice): `after` = it lasts through the matching Action and ends once that Action is over (its user starts another
+  // Action, or its turn ends); `armed` = runtime state on an applied Effect (the Action has started). Each is kept only when true.
+  if (act0.after) x.action.after = true;
+  if (act0.after && act0.armed) x.action.armed = true;
   x.leave = { on: !!x.leave.on };
   x.unthreatened = { on: !!x.unthreatened.on };
   x.higherGuard = { on: !!x.higherGuard.on };
@@ -848,6 +853,7 @@ const an = w => (/^[AEIOU]/i.test(String(w).replace(/^\[/, "")) ? "an" : "a");
 /** "a [Strike] Action", "an [Area] Action that is ...", "any Action". */
 const leaves = f => (f?.all ?? []).length === 1 && f.all[0] === "__leave" && !(f.any ?? []).length;   // pack TALENTS-PT: "it ends when you leave your square" (Take Aim)
 const actionOne = f => { if (leaves(f)) return "leaving its square"; const t = filterText(f); return t ? `${an(t)} ${t.replace(/ Actions\b/, " Action").replace(/^Actions that are/, "Action that is").replace(/^Actions, not/, "Action, not")}` : "any Action"; };
+const actionAfterOne = a => (a.after ? `after ${actionOne(a.filter)}` : actionOne(a.filter));
 /** Each Ends row's summary: "1 round" / "EoT" / "EoE"; "Appeal, DC 13, end of turn"; the origin's name; "a [Strike] Action". */
 export function endsSummaries(eIn, ctx = {}) {
   const e = normEnds(eIn);
@@ -858,7 +864,7 @@ export function endsSummaries(eIn, ctx = {}) {
     time: e.time.on ? (e.time.mode === "eot" ? "EoT" : e.time.mode === "encounter" ? "EoE" : e.time.mode === "fading" ? "Fading" : plural(e.time.rounds, "round")) : "off",   // v0.0.602: Fading   // v0.0.476 (Lucas: "EoE", never spelled out beside it)
     save: e.save.on ? `${SAVE_ATTR[e.save.attr]}, ${dc}, ${SAVE_WHEN[e.save.when] ?? "end of turn"}` : "off",
     down: osText,
-    action: e.action.on ? actionOne(e.action.filter) : "off"
+    action: e.action.on ? actionAfterOne(e.action) : "off"
   };
   if (e.leave.on) out.leave = "leaves square";
   if (e.unthreatened.on) out.unthreatened = `not threatened by ${ORIGIN(ctx)}`;
@@ -876,7 +882,7 @@ export function endsSentence(eIn, ctx = {}) {
     x.push(`until ${save} (${dc}) ${when} ends it`);
   }
   if (e.originState.on) x.push(`until ${ORIGIN(ctx)} ${orJoin(e.originState.states.map(s => ORIGIN_STATE_W[s] ?? s))}`);
-  if (e.action.on) x.push(leaves(e.action.filter) ? "until they leave their square" : `until they use ${actionOne(e.action.filter)}`);
+  if (e.action.on) x.push(leaves(e.action.filter) ? "until they leave their square" : e.action.after ? `until they have used ${actionOne(e.action.filter)} (it lasts through that Action)` : `until they use ${actionOne(e.action.filter)}`);
   if (e.leave.on) x.push("until they leave their square");
   if (e.unthreatened.on) x.push(`until ${ORIGIN(ctx)} no longer threatens them`);
   if (e.higherGuard.on) x.push("until they gain a higher Guard");

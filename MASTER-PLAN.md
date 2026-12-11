@@ -7,7 +7,7 @@ Rule of the order (Lucas, 2026-11-11): decide what changes the numbers before bu
 ## 1. Now
 
 1. **Stage 0's fight: built and played through playtest 16** (the action economy and the level 1 Reactions v0.0.535, the fight's length v0.0.542, a Rally Point of a third v0.0.583; the whole account: `archive/old-notes/MASTER-PLAN-to-2026-12-09.md`). **Next:** more playtests to set the bands' edges, and Lucas's answer on the normal fight's line-up (`book/bestiary-design.md`, "Playtest 14 against the decisions"), then its Foundry notes (`foundry/foundry-backlog.md`, "PLAYTEST 14"). **Waiting its turn:** the classic HP display (Lucas, 2026-11-07; `book/rules-backlog.md`, "OPEN ... classic HP"; it would reword Dying Flare's trigger to "the wisp's Health reaches 0"). **After Stage 0:** Foundry's complete redesign (Lucas: a path search, Push's Tab, his other Foundry notes).
-2. **The Effects audit** (2026-12-10; `foundry/foundry-backlog.md`, "THE EFFECTS AUDIT"): step 1 built in v0.0.734, the cleanup in v0.0.735; next the engine changes, each with Lucas's approval.
+2. **The Effects audit** (2026-12-10; `foundry/foundry-backlog.md`, "THE EFFECTS AUDIT"): step 1 built in v0.0.734, the cleanup in v0.0.735, the two extensions in v0.0.736; next the engine changes, each with Lucas's approval.
 3. **The cleanup audit** (`book/audit-2026-11-25/`): answered and applied (the book, Foundry v0.0.520 to v0.0.527); 5 questions still held for Lucas (`work-order.json`, `do: "hold"`).
 
 ## 2. The Bestiary (`book/bestiary-design.md`)

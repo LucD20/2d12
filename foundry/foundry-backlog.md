@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.735**. Tests: `node tools/tests/run.mjs` (476 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.736**. Tests: `node tools/tests/run.mjs` (478 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -13,8 +13,9 @@ The order Lucas approved ("plan step 1 with fable, then start with opus"): step 
 - [x] **(v0.0.734: four Effects in folder Folk, applied from the Version's fx; t489)** Light Step, Never the Same Way Twice, Rooted Line and Unbound Mind held always-on rules on the Action (Light Step always ignored Difficult Terrain; Rooted Line gave its bearer +2 Steadiness forever).
 - [x] **(v0.0.734: `condrules.mjs quietBy`, read in `moment.mjs collectReactions`; t490)** `limit.noMoveReactions` / `noActionReactions` had no reader.
 - [x] **(v0.0.734)** Unbound Mind's filter could never match (now `__save` with `from: magical`). Stone-Sense lost `needs: "ground"` (`normRule` keeps it). The limit / sense sentences and editor toggles for v0.0.703's options (the hover read "Does nothing yet").
-- [ ] **Never the Same Way Twice ends by hand** (its Effect lasts to EoT). An automatic end ("once that Action is over") needs a new `ends.action` option: Lucas's approval (protocol Step 2). `ends.action` fires before the Reactions to that Action, so it can't be used as is.
-- [ ] **No Reaction prompt for Rooted Line ("would be moved by Forced Movement") and Unbound Mind ("would make a Save")**: two new `MOMENTS`; Lucas's approval.
+- [x] **(v0.0.736: `ends.action.after`, `bonus.mjs endArmed`; t491; Lucas: "Yes")** Never the Same Way Twice ended by hand: now the first Action arms it and it ends when Kaela starts another Action or her turn ends.
+- [x] **(v0.0.736: moments `wouldForcedMove` (move.mjs pushOne) and `wouldSave` (the Save card); `momentTarget: "group"`, the range word `reach`; t492)** Rooted Line and Unbound Mind are offered as Reactions.
+- [ ] **Left open by v0.0.736:** a Save rolled from the character sheet offers no Interrupt and doesn't end a Save-ending Effect; after Rooted Line, the user's targets stay on the group; the Advance's end of an armed Effect is not awaited before the move's Reactions (to check in Foundry).
 - [ ] **No editor control for `sense.grant`** (Stone-Sense's Tremorsense): data only.
 - [ ] **Still wrong (the audit):** `modact.spendPer` (Round) and `spendTiers` are ignored at runtime; the `ap` options `maxDelta`, Quickened's `endAfterSpend`, a positive `regain`, a negative `turnStart` have no reader; `gate.turnMove` opens only Boon chips on `act` rules, `stayedThisTurn` never opens; `originFromUser` is not in `EffectData`; most `moment` trigger × do pairs have no handler (no `heal`).
 - [x] **(v0.0.735: the cleanup pack; tests rewritten with canonical inputs, none deleted)** The legacy Effects code removed: `compile` / `blankSetting`, `migrate`, `liftZone`, `upgradeRule`, the nine legacy kinds and their panes, `legacyItemToRules`, `legacyFlagsToRules`, `rulesOn`, the readers of retired keys, `alternatedStrike`, `onReaction` guard, `chosenX`, `stype`, the `half` rider (`halfhint.mjs`), Save "interact", `system.duration` (read from `ends.time`); the stale `migrateEffects` line.

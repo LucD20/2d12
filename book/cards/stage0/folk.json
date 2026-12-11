@@ -63,9 +63,9 @@
    "foundry": {
     "img": "icons/svg/daze.svg",
     "folder": "Folk",
-    "automation": "silver",
+    "automation": "gold",
     "version": { "fx": { "all": ["{{fx:Never the Same Way Twice}}"] } },
-    "automationNote": "Use: applies the Effect Never the Same Way Twice to you (until EoT); while you have it, your Actions trigger no enemy Reactions (offered ones show as blocked). End it by hand once your next Action is done."
+    "automationNote": "Use: applies the Effect Never the Same Way Twice to you; your next Action triggers no enemy Reactions (offered ones show as blocked), and the Effect ends by itself once that Action is over (you start another Action, or your turn ends)."
    }
   },
   {
@@ -117,9 +117,13 @@
    "foundry": {
     "img": "icons/svg/anchor.svg",
     "folder": "Folk",
-    "automation": "silver",
+    "automation": "gold",
     "version": { "fx": { "all": ["{{fx:Rooted Line}}"] } },
-    "automationNote": "no Reaction prompt: target yourself and each ally within your Reach, then use it; the Effect Rooted Line (Steadiness +2, 1 round) goes on each target."
+    "moment": "wouldForcedMove",
+    "momentSelf": true,
+    "momentRangeExpr": "reach",
+    "momentTarget": "group",
+    "automationNote": "0R Interrupt offered when you or an ally within your Reach would be Pushed, Pulled or Slid (held before its Steadiness); used, the Effect Rooted Line (Steadiness +2, 1 round) goes on you and each ally within your Reach."
    }
   },
   {
@@ -209,9 +213,11 @@
    "foundry": {
     "img": "icons/svg/aura.svg",
     "folder": "Folk",
-    "automation": "silver",
+    "automation": "gold",
     "version": { "fx": { "all": ["{{fx:Unbound Mind}}"] } },
-    "automationNote": "no Reaction prompt: use it before you roll the Save; the Effect Unbound Mind makes your next Save against a [Magical] Action Favored and ends on your next roll (or EoT)."
+    "moment": "wouldSave",
+    "momentTraits": ["magical"],
+    "automationNote": "0R Interrupt offered when you would make a Save against a [Magical] Action (held before the roll); used, the Effect Unbound Mind makes that Save Favored and ends once you make it (or at EoT)."
    }
   }
  ]

@@ -8,4 +8,4 @@ const src = f => fs.readFileSync(ROOT + f, "utf8");
 const inl = src("module/inline.mjs"), mo = src("module/moment.mjs");
 console.log("a Reaction's card: its own targets:", inl.includes("export function reactionCardTokens(ctx)") && inl.includes("rx?.triggerUuid && rx.targets?.length ? cardTargetTokens({ message: ctx.message }) : []"));
 console.log("doDamage takes them before the selected tokens:", inl.includes("(reactionCardTokens(ctx).length ? reactionCardTokens(ctx) : handTargetTokens({}))"));
-console.log("a Reaction about its owner is not aimed at it:", mo.includes("const selfRx = actorOf(tdoc)?.uuid === actor.uuid;") && mo.includes("const tok = selfRx ? null :"));
+console.log("a Reaction about its owner is not aimed at it:", mo.includes("const selfRx = !group && actorOf(tdoc)?.uuid === actor.uuid;") && mo.includes("const tok = selfRx || group ? null :"));

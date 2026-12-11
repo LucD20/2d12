@@ -64,7 +64,13 @@ export const MOMENTS = {
   wouldUse: { who: "enemy", use: true },
   // v0.0.724 (Armor pass audit): Armor Reactions triggered by Strike outcome on the wearer (Buff Coat: Slip Aside; Brigandine: Catch the Blade; Gothic Harness: Steel Rebound)
   strikeTier12: { who: "self" },
-  meleeStrikeHit: { who: "self" }
+  meleeStrikeHit: { who: "self" },
+  // v0.0.736 (Lucas: Rooted Line's "Interrupt: A target would be moved by Forced Movement"): an ally within N (momentSelf: you too) would be Pushed,
+  // Pulled or Slid (move.mjs pushOne holds it before its Steadiness is read; a Reposition is no Forced Movement). The source is the creature moving it
+  wouldForcedMove: { who: "ally" },
+  // v0.0.736 (Lucas: Unbound Mind's "Interrupt: You would make a Save against a [Magical] Action"): the owner would roll a Save against an Action
+  // (inline.mjs, the Save card, before the roll); momentTraits are the Action's traits; the source is its user
+  wouldSave: { who: "self" }
 };
 /** Pure (v0.0.684, E7): does a Reaction that lists these Frequencies (momentFreq; empty: any) answer an Action of this one? */
 /** Pure (v0.0.729, Stone Blood): does the triggering Action have every trait the Reaction lists (momentTraits; empty: any)? An event that
@@ -973,8 +979,18 @@ export async function runHere(data) {
   }
   // v0.0.543 (Lucas, playtest 13: Dying Flare "glitched, targeting the Wisp"): a Reaction about its owner (the triggering creature is itself) is not
   // aimed at its owner: its targets are its Area's (or none), so the user's targets are cleared instead
-  const selfRx = actorOf(tdoc)?.uuid === actor.uuid;
-  const tok = selfRx ? null : (tdoc?.object ?? tokenOf(actorOf(tdoc)));
+  // v0.0.736 (Rooted Line: "You and each ally within your Reach"): "Used on: you and each ally within N": the user's targets become its owner and
+  // every creature of its side within its Within (momentRange), whoever the moment is about
+  const group = item.system.momentTarget === "group";
+  if (group) {
+    try {
+      const me = tokenOf(actor), toks = groupTargets(me, globalThis.canvas?.tokens?.placeables ?? [], Number(item.system.momentRange) || 0, tokenDistance);
+      for (const t of [...(game.user.targets ?? [])]) t.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: false });
+      for (const t of toks) t.setTarget(true, { user: game.user, releaseOthers: false, groupSelection: false });
+    } catch (e) { console.warn("twod12 | a group Reaction's targets", e); }
+  }
+  const selfRx = !group && actorOf(tdoc)?.uuid === actor.uuid;
+  const tok = selfRx || group ? null : (tdoc?.object ?? tokenOf(actorOf(tdoc)));
   if (tok) tok.setTarget(true, { user: game.user, releaseOthers: true, groupSelection: false });
   else if (selfRx) { try { for (const t of [...(game.user.targets ?? [])]) t.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: false }); } catch (e) { /* no map */ } }
   const before = new Set((game.messages?.contents ?? []).slice(-30).map(m => m.id));
@@ -1012,6 +1028,14 @@ export async function runHere(data) {
   if (!ok && fresh.some(m => (m.getFlag?.(F, "action") ?? m.flags?.[F]?.action)?.actorUuid === actor.uuid)) ok = true;
   const { tier, crit } = tierFromCards(fresh, actor.uuid, tdoc?.uuid ?? "");
   return { ok, tier, crit };
+}
+/** v0.0.736. Pure: the creatures a "you and each ally within N" Reaction is used on: its owner's token first, then each other token of the same side
+ *  (disposition) with a creature, within range of it (dist(a, b) in squares). */
+export function groupTargets(me, toks, range, dist) {
+  if (!me) return [];
+  const side = Number(me.document?.disposition ?? me.disposition ?? 0);
+  const others = (toks ?? []).filter(t => t && t !== me && t.id !== me.id && t.actor && Number(t.document?.disposition ?? t.disposition ?? 0) === side && dist(me, t) <= range);
+  return [me, ...others];
 }
 /** The socket (damage.mjs routes the rx messages here). */
 export async function onSocket(data) {
@@ -1390,6 +1414,36 @@ export async function endTurnMoment(actor) {
   const plain = `<b>${nameOf(subject)}</b> ends its turn`;
   const base = { kind: "turnend", label: "Ends its turn", face: faceOf(subject) };
   await openMoment({ kinds: ["enemyEndsTurn"], subjects: [subject], source: subject, only: "trigger", plain, lead: plain, base });
+}
+/**
+ * v0.0.736 (Rooted Line): a creature would be moved by Forced Movement (move.mjs pushOne, before its Steadiness is read, so an Effect a Reaction puts
+ * on it counts): the "would be moved by Forced Movement" Interrupts. by: the token moving it (none, itself or an area: no source); label "Pushed";
+ * msg: the card of the Action that moves it (its traits).
+ */
+export async function forcedMoveMoment(token, { by = null, label = "Moved", n = 0, msg = null } = {}) {
+  const actor = token?.actor;
+  if (!actor || !game.combat?.started) return { used: [] };
+  const subject = { actor, token, at: token };
+  const source = by?.actor && by.actor.uuid !== actor.uuid ? { actor: by.actor, token: by, at: by } : null;
+  const what = `${label}${n ? ` ${n}` : ""}`;
+  const plain = `<b>${nameOf(subject)}</b> would be ${esc(what)}${source ? ` by <b>${nameOf(source)}</b>` : ""}`;
+  const base = { kind: "use", label: what, face: faceOf(source ?? subject), target: faceOf(subject) };
+  const traits = msg?.getFlag?.(F, "action")?.traits ?? null;
+  return openMoment({ kinds: ["wouldForcedMove"], subjects: [subject], source, only: "interrupt", hold: true, traits: Array.isArray(traits) ? traits : null, plain, lead: plain, base });
+}
+/**
+ * v0.0.736 (Unbound Mind): a creature would make a Save against an Action (inline.mjs, the Save card's two rolls, before the modifiers are read): the
+ * "you would make a Save" Interrupts. fromUuid: the Action's user; traits: the Action's traits; label: "Mind Save".
+ */
+export async function saveMoment(actor, { fromUuid: by = "", traits = [], label = "Save" } = {}) {
+  if (!actor || !game.combat?.started) return { used: [] };
+  const subject = party(actor);
+  if (!subject) return { used: [] };
+  const source = by ? await sourceOf({ uuid: by }) : null;
+  const src = source?.actor && source.actor.uuid !== actor.uuid ? source : null;
+  const plain = `<b>${nameOf(subject)}</b> would make a ${esc(label)}${src ? ` against <b>${nameOf(src)}</b>` : ""}`;
+  const base = { kind: "use", label, face: faceOf(src ?? subject), target: faceOf(subject) };
+  return openMoment({ kinds: ["wouldSave"], subjects: [subject], source: src, only: "interrupt", hold: true, traits: Array.isArray(traits) ? traits : [...(traits ?? [])], plain, lead: plain, base });
 }
 /** v0.0.633 (I4 slice 2): the creature a marker marked went Down (mark.mjs, the active GM, after the mark ended): its Reactions to "the creature you
  *  marked goes Down" (Judge's 0R), offered to that marker alone (a Trigger). */

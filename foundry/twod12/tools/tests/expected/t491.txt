@@ -1,0 +1,26 @@
+--- the model
+a plain action Ends keeps its shape: {"on":true,"filter":{"all":["strike"],"any":[],"not":[]}}
+after: {"on":true,"filter":{"all":[],"any":[],"not":[]},"after":true} | round trip: true
+armed without after is dropped: {"on":true,"filter":{"all":[],"any":[],"not":[]}} | armed kept: true
+sentence: Lasts until the end of their turn, or until they have used any Action (it lasts through that Action).
+plain sentence: Lasts until they use a [Strike] Action.
+summary: after any Action | filtered: after a [Strike] Action
+--- expireOnUse and endArmed on a stand-in creature
+a Save roll doesn't arm it: true | deleted: 0
+an Action's use arms it: true | still there: true | deleted: 0
+an armed one isn't armed again: 1 | still there: true
+endArmed ends it: 1 | left: 0
+endArmed with nothing armed: 0 | left: 2
+a filtered after: a [Move] doesn't arm it: true
+a [Strike] does: true | endArmed: 1
+an 'any Action' end: a Save doesn't end it: true
+an Action's use does: true
+Unbound Mind: an Action doesn't end it: true
+a Save does: true
+pure match: true false
+--- the callers
+a new Action ends the armed ones before the would-use moment: true | its use arms: true
+a new Advance: true | a move's use: true
+the turn's end: true | Saves pass __save: 4
+the sheet's switch: true
+the compendium Effect: {"on":true,"filter":{"all":[],"any":[],"not":[]},"after":true} | time: eot

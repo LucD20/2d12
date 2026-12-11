@@ -457,7 +457,7 @@ function endsHtml(e, m) {
     ${p("save", e.save.on, "A Save / Shake Off", grid([["Save", sel("ends.save.attr", e.save.attr, ATTR_OPTS, "Save")], ["DC", `${seg("ends.save.dc", e.save.dc, [["13", "13"], ["origin", "The origin's"], ["set", "Set"]], "w")}${e.save.dc === "set" ? step("ends.save.dcValue", e.save.dcValue, 5, 30) : ""}`],
       ["Rolled", seg("ends.save.when", e.save.when, [["eot", "End of their turn"], ["shakeOff", "Shake Off (1 AP)"]], "w")], ["Tier 2", seg("ends.save.t2", e.save.t2, [["none", "Nothing"], ["eot", "Ends at EoT"], ["ends", "Ends"], ["halfEnd", "Halved & ends"]], "w")]]) + help("Tier 1: nothing. Tier 3: it ends."))}
     ${p("down", e.originState.on, "Origin state", grid([["Origin", originChip(m, "@origin")], ["Ends when", osTogs]]) + help("Unconscious or leaving the scene count as Down."))}
-    ${p("action", e.action.on, "They use an Action", filterBox(m, "ends.action.filter", e.action.filter))}
+    ${p("action", e.action.on, "They use an Action", filterBox(m, "ends.action.filter", e.action.filter) + tog("ends.action.after", !!e.action.after, "It lasts through that Action (ends when they start another, or their turn ends)"))}
     ${p("leave", e.leave.on, "They leave their square", help("Ends as soon as the affected creature leaves its current square."), sm.leave ?? "off")}
     ${p("unthreatened", e.unthreatened.on, "Origin stops threatening", grid([["Origin", originChip(m, "@origin")]]) + help("Ends when the origin no longer threatens this creature."), sm.unthreatened ?? "off")}
     ${p("higherGuard", e.higherGuard.on, "They gain a higher Guard", help("Ends if the creature gains a Guard strictly higher than this Effect's remaining Guard (including unspent-AP Guard)."), sm.higherGuard ?? "off")}

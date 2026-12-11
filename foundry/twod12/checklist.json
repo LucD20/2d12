@@ -39,27 +39,27 @@
     },
     {
      "id": "never-twice",
-     "v": "v0.0.734",
-     "title": "Never the Same Way Twice blocks the next Action's Reactions",
-     "do": "Set **Kaela (level 1)**'s token Hostile, within 5 squares of **Tobin (level 1)** and near **Durgan (level 1)**. Use her Never the Same Way Twice, then Advance near Durgan and use Blood Bloom. End the Effect by hand, then Advance again.",
-     "expect": "While the Effect is on, Rebuke and Heckle show as blocked \"Never the Same Way Twice: triggers no Reactions\". Once it is ended, the Advance offers Rebuke.",
-     "rev": 1
+     "v": "v0.0.736",
+     "title": "Never the Same Way Twice ends once its Action is over",
+     "do": "Set **Kaela (level 1)**'s token Hostile, within 5 squares of **Tobin (level 1)** and near **Durgan (level 1)**. Use her Never the Same Way Twice, then Blood Bloom on Tobin and Durgan (roll their Saves, apply the damage). Then Advance near Durgan.",
+     "expect": "Heckle and the Reactions to Blood Bloom's Saves and damage show blocked \"Never the Same Way Twice: triggers no Reactions\". The Effect is gone when she starts the Advance (no hand end), and that Advance offers Rebuke.",
+     "rev": 2
     },
     {
      "id": "rooted-line",
-     "v": "v0.0.734",
-     "title": "Rooted Line gives each target +2 Steadiness for 1 round",
-     "do": "Drag Rooted Line (Actions, Folk) onto **Durgan (level 1)**. Note his Steadiness. Target Durgan and **Aveline (level 1)**, use Rooted Line.",
-     "expect": "Before use, his Steadiness is unchanged (no always-on bonus). After: both have the Effect Rooted Line and Steadiness +2; it ends after 1 round.",
-     "rev": 1
+     "v": "v0.0.736",
+     "title": "Rooted Line is offered when an ally within Reach would be pushed",
+     "do": "Drag Rooted Line (Actions, Folk) onto **Durgan (level 1)**, with **Aveline (level 1)** adjacent. In combat, an **Orc Warrior** uses Shove (Basic Actions) on Aveline. Repeat with Durgan himself pushed, and with Aveline 2 squares away.",
+     "expect": "Before the push squares are chosen, Durgan is asked for Rooted Line. Used, Durgan and Aveline both get the Effect Rooted Line (+2 Steadiness, 1 round) and the push is 2 shorter. Durgan pushed: offered too. Aveline 2 squares away: not offered. Before any push, no Steadiness bonus.",
+     "rev": 2
     },
     {
      "id": "unbound-mind",
-     "v": "v0.0.734",
-     "title": "Unbound Mind makes the next Save against a [Magical] Action Favored",
-     "do": "Drag Unbound Mind (Actions, Folk) onto **Sylwen (level 1)**. Use it, then have **Kaela (level 1)** use Blood Bloom on her and roll Sylwen's Save.",
-     "expect": "The Save is Favored, named in the roll dialog; the Effect is gone after that Save. A Save against a non-[Magical] Action is not Favored.",
-     "rev": 1
+     "v": "v0.0.736",
+     "title": "Unbound Mind is offered before a Save against a [Magical] Action",
+     "do": "Drag Unbound Mind (Actions, Folk) onto **Sylwen (level 1)**. In combat, **Kaela (level 1)** uses Blood Bloom on her; click Sylwen's Save on the card (once as her player, once with the GM's Roll all). Then a Save from a non-[Magical] Action.",
+     "expect": "The Reaction prompt comes before the roll dialog; used, the dialog shows the Save Favored from Unbound Mind, and the Effect is gone after the roll. The non-[Magical] Save offers nothing and rolls at once.",
+     "rev": 2
     },
     {
      "id": "stone-sense",

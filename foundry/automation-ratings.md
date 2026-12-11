@@ -127,13 +127,13 @@ Text first (the plan's phase 3): each is raised one card at a time through EFFEC
 |---|---|---|
 | Quick Study (Human) | Bronze | the Assess without its AP; the next roll against the lowest Defense |
 | Push Through (Human) | Bronze | no Reaction prompt; the condition removed by hand |
-| Never the Same Way Twice (Human) | Silver | v0.0.734: its Effect blocks the enemies' Reactions to your Actions; ended by hand once the next Action is done |
+| Never the Same Way Twice (Human) | Gold | v0.0.736: its Effect blocks the enemies' Reactions to your next Action and ends by itself once that Action is over (`ends.action.after`) |
 | Stone Blood (Dwarf) | Bronze | no Reaction prompt when you become Bloodied; its Guard 6 is a chip on the card |
-| Rooted Line (Dwarf) | Silver | v0.0.734: its Effect gives each target +2 Steadiness for 1 round; no Reaction prompt (target and use it by hand) |
+| Rooted Line (Dwarf) | Gold | v0.0.736: 0R Interrupt offered when you or an ally within your Reach would be Pushed, Pulled or Slid (`wouldForcedMove`); used on you and each ally within your Reach (`momentTarget: "group"`): +2 Steadiness for 1 round, read after |
 | Stone-Sense (Dwarf) | Gold | v0.0.734: Lesser Tremorsense granted with its need (same ground, no thick wall) |
 | Light Step (Elf) | Gold | v0.0.734: its Effect (until EoT) ignores Difficult Terrain and blocks the enemies' Reactions to your movement |
 | Sharp Eyes (Elf) | Bronze | Seek used from the Basic Actions; what it finds shared by hand |
-| Unbound Mind (Elf) | Silver | v0.0.734: its Effect makes the next Save against a [Magical] Action Favored; no Reaction prompt (use it before the Save) |
+| Unbound Mind (Elf) | Gold | v0.0.736: 0R Interrupt offered when you would make a Save against a [Magical] Action (`wouldSave`, held before the roll); that Save is Favored and the Effect ends once it is made |
 
 ## The Skill Talents (v0.0.663, the sheets pass; `book/cards/stage0/skill-talents.json`; Chapter 11)
 A Skill Talent changes what a Check can do outside a fight; the GM rules the outcome, so text is what they need: the Check is rolled from the Skills tab.

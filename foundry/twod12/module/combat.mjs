@@ -396,6 +396,8 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
     extra: { rd: parseInt(String(key), 10) || prior?.round || combat.round, ...(slowed ? { sl: slowed } : {}), full: baseAP(c.actor) }, archive: key });
   try { const { dazeAtTurnStart } = await import("./conditions.mjs"); await dazeAtTurnStart(c); } catch (e) { console.warn("twod12 | Dazed", e); }   // the rest of a Dazed
   const a = c.actor;
+  // v0.0.736 (Never the Same Way Twice): its turn ending is the end of its last Action: the Effects that lasted through it end (bonus.mjs endArmed)
+  if (a?.isOwner) { try { const { endArmed } = await import("./bonus.mjs"); await endArmed(a); } catch (e) { console.warn("twod12 | end an armed Effect", e); } }
   if (slowed && a?.isOwner) {
     const cardSlowed = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "rider") !== "down" && (effectRules(e).some(r => r.kind === "ap" && r.mode === "regain" && r.endAfterSpend) || e.statuses?.has?.("slowed"))).map(e => e.id);
     if (cardSlowed.length) await deleteEffects(a, cardSlowed);

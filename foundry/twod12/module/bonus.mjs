@@ -140,18 +140,37 @@ export const withChosen = (r, chosen = []) => [...(r?.bonuses ?? []), ...(r?.hel
 
 /** "(T2/T3)" for a list of tiers; nothing when it is all of them. */
 
-/** Delete the effects that end when an action with one of these traits is used. */
-export async function expireOnUse(actor, traits, keep = new Set(), { rolled = false, targetUuids = null } = {}) {
+/**
+ * Delete the effects that end when an action with one of these traits is used. `use`: this is an Action's use (useAction, a Move Action), not a
+ * Save or a Check; an Ends "they use an Action" with no filter ("any Action") is met only by one. v0.0.736 (Lucas, Never the Same Way Twice):
+ * an Ends with `after` lasts through that Action: the first match arms it (flags.twod12.ends.action.armed) instead, and endArmed deletes it
+ * once that Action is over (its user starts another Action; its turn ending is its time Ends).
+ */
+export async function expireOnUse(actor, traits, keep = new Set(), { rolled = false, targetUuids = null, use = false } = {}) {
+  const arm = [];
   const gone = [...actor.effects].filter(e => !keep.has(e.id)).filter(e => {
     const act = effectEnds(e).action;
     if (!act?.on) return false;
-    const all = act.filter?.all ?? [], any = act.filter?.any ?? [], not = act.filter?.not ?? [];
-    if (!all.length && !any.length && !not.length) return false;
-    if (act.targetUuid && (!targetUuids || !targetUuids.includes(act.targetUuid))) return false;
-    if (rolled && (all.includes("__roll") || any.includes("__roll"))) return true;
-    const has = t => (t === "__roll" ? rolled : traits.has(t));
-    return all.every(has) && (!any.length || any.some(has)) && !not.some(t => traits.has(t));
+    if (!actionEndMatches(act, traits, { rolled, targetUuids, use })) return false;
+    if (act.after) { if (!act.armed) arm.push(e); return false; }
+    return true;
   }).map(e => e.id);   // v0.0.458: "__roll", the next roll of any kind (an Action's roll, a Save, a Check: rolled)
+  for (const e of arm) { try { const en = flagOf(e, "ends") ?? {}; await e.setFlag("twod12", "ends", { ...en, action: { ...(en.action ?? {}), armed: true } }); } catch (err) { console.warn("twod12 | arm an Effect's end", err); } }
   if (gone.length) await deleteEffects(actor, gone);
   return gone.length;
+}
+/** Pure: does this use meet an Ends "they use an Action" (normalized ends.action)? */
+export function actionEndMatches(act, traits, { rolled = false, targetUuids = null, use = false } = {}) {
+  const all = act.filter?.all ?? [], any = act.filter?.any ?? [], not = act.filter?.not ?? [];
+  if (!all.length && !any.length && !not.length) return !!use;   // v0.0.736: "any Action": an Action's use, never a Save or a Check
+  if (act.targetUuid && (!targetUuids || !targetUuids.includes(act.targetUuid))) return false;
+  if (rolled && (all.includes("__roll") || any.includes("__roll"))) return true;
+  const has = t => (t === "__roll" ? rolled : traits.has(t));
+  return all.every(has) && (!any.length || any.some(has)) && !not.some(t => traits.has(t));
+}
+/** v0.0.736: the start of a creature's new Action: its armed Effects (an Ends with `after` whose Action was used) end; how many. */
+export async function endArmed(actor) {
+  const ids = [...(actor?.effects ?? [])].filter(e => effectEnds(e).action?.armed).map(e => e.id);
+  if (ids.length) await deleteEffects(actor, ids);
+  return ids.length;
 }
